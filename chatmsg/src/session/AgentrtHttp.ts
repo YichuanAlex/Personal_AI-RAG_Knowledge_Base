@@ -1,0 +1,46 @@
+const strip = (s: string | undefined): string | undefined => s?.trim() || undefined
+
+/** 相对同源的 `/agentrt` 代理前缀。 */
+export function getAgentrtHttpPrefix(): string {
+  return "/agentrt"
+}
+
+export function withDirectory(url: string, directory: string): string {
+  const u = new URL(url, typeof window !== "undefined" ? window.location.origin : "http://localhost")
+  u.searchParams.set("directory", directory)
+  return u.pathname + u.search
+}
+
+/** 构造 SSE 事件流 URL（经反向代理到后端 `/event`，与 Session API 同属 Instance 作用域 Bus，避免 `/system/event` 广播全进程目录串流）。 */
+export function getAgentrtSSEUrl(directory: string): string {
+  const prefix = getAgentrtHttpPrefix()
+  return `${prefix}/event?directory=${encodeURIComponent(directory)}`
+}
+
+/**
+ * 开发联调时可在 `.env` 中设置默认 agent / 模型，对应 POST `prompt_async` 体。
+ */
+export function readAgentrtDefaultsFromEnv(): { agent: string; model: { providerID: string; modelID: string } } {
+  const env = import.meta.env as {
+    VITE_TEST_AGENT?: string
+    VITE_TEST_MODEL_PROVIDER?: string
+    VITE_TEST_MODEL_ID?: string
+  }
+  return {
+    agent: strip(env.VITE_TEST_AGENT) ?? "coordinator",
+    model: {
+      providerID: strip(env.VITE_TEST_MODEL_PROVIDER) ?? "wxp-dashscope",
+      modelID: strip(env.VITE_TEST_MODEL_ID) ?? "glm-5.1",
+    },
+  }
+}
+
+/**
+ * AgentRT 实例目录（ query `directory`），用于 `/agent`、`/provider` 等。
+ * 宿主未传 `pickerWorkspaceDirectory` 且未调用 `provideAgentrtSessionDirectory` 时，
+ * PromptArea 可回落到此环境变量（例如 `.env` 中 `VITE_AGENTRT_DIRECTORY=/path/to/instance`）。
+ */
+export function readAgentrtDefaultWorkspaceDirectory(): string {
+  const env = import.meta.env as { VITE_AGENTRT_DIRECTORY?: string }
+  return strip(env.VITE_AGENTRT_DIRECTORY) ?? ""
+}

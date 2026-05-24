@@ -1,0 +1,671 @@
+/* Chart container styles：固定高度避免加载→图表切换时抖动 */
+.markdown-chart-container {
+  margin: 0.75rem 0;
+  min-height: 400px;
+  max-width: 100%;
+  position: relative;
+}
+
+.markdown-chart-container > div {
+  max-width: 100%;
+  height: 400px;
+}
+
+/* A2UI container */
+.markdown-a2ui-container {
+  margin: 0.75rem 0;
+  /*min-height: 60px;*/
+  max-width: 100%;
+  position: relative;
+}
+
+.markdown-a2ui-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px;
+  color: var(--text-muted, #999);
+}
+
+.markdown-a2ui-spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--border-color, #ddd);
+  border-top-color: var(--primary-color, #409eff);
+  border-radius: 50%;
+  animation: a2ui-spin 0.8s linear infinite;
+}
+
+.markdown-a2ui-spinner-text {
+  font-size: 13px;
+}
+
+.markdown-a2ui-error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  color: var(--text-critical, #e54545);
+  background: var(--bg-critical-subtle, #fef0f0);
+  border-radius: 4px;
+}
+
+.markdown-a2ui-error-icon {
+  font-size: 16px;
+}
+
+.markdown-a2ui-error-text {
+  font-size: 13px;
+}
+
+@keyframes a2ui-spin {
+  to { transform: rotate(360deg); }
+}
+
+[data-component="markdown"][data-component="markdown"] {
+  /* Reset & Base Typography — doubled selector for specificity guard against host overrides */
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: break-word;
+  /* 防止内容溢出容器 */
+  overflow-x: hidden;
+  color: var(--text-base);
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-base); /* 14px */
+  line-height: var(--line-height-x-large);
+
+  /* Spacing for flow */
+  > *:first-child {
+    margin-top: 0;
+  }
+  > *:last-child {
+    margin-bottom: 0;
+  }
+
+  /* Headings: Same size, distinguished by color and spacing */
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-size: var(--font-size-base);
+    color: var(--text-strong);
+    font-weight: var(--font-weight-medium);
+    margin: 0;
+    line-height: var(--line-height-large);
+  }
+
+  /* Emphasis & Strong: Neutral strong color */
+  strong,
+  b {
+    color: var(--text-strong);
+    font-weight: var(--font-weight-medium);
+  }
+
+  /* Paragraphs */
+  p {
+    margin-bottom: 0.5rem;
+  }
+
+  /* Links */
+  a {
+    color: var(--text-interactive-base);
+    text-decoration: none;
+    font-weight: inherit;
+  }
+
+  a:hover {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  /* Lists */
+  ul,
+  ol {
+    margin-top: 0.375rem;
+    margin-bottom: 0.75rem;
+    padding-left: 1.5rem;
+    list-style-position: outside;
+  }
+
+  ul {
+    list-style-type: disc;
+  }
+
+  ol {
+    list-style-type: decimal;
+  }
+
+  li {
+    margin-bottom: 0.375rem;
+  }
+
+  li > p:first-child {
+    display: inline;
+    margin: 0;
+  }
+
+  li > p + p {
+    display: block;
+    margin-top: 0.5rem;
+  }
+
+  li::marker {
+    color: var(--text-weak);
+  }
+
+  /* Nested lists spacing */
+  li > ul,
+  li > ol {
+    margin-top: 0.25rem;
+    margin-bottom: 0.25rem;
+    padding-left: 1rem; /* Minimal indent for nesting only */
+  }
+
+  /* Blockquotes */
+  blockquote {
+    border-left: 2px solid var(--border-weak-base);
+    margin: 0.75rem 0;
+    padding-left: 0.5rem;
+    color: var(--text-weak);
+    font-style: normal;
+  }
+
+  /* Horizontal Rule - Invisible spacing only */
+  hr {
+    border: none;
+    height: 0;
+    margin: 0;
+  }
+
+  .shiki {
+    font-size: 13px;
+    padding: 8px 12px;
+    border-radius: 4px;
+    border: 0.5px solid var(--border-weak-base);
+  }
+
+  [data-component="markdown-code"] {
+    position: relative;
+  }
+
+  [data-slot="markdown-copy-button"] {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+    z-index: 1;
+  }
+
+  [data-component="markdown-code"]:hover [data-slot="markdown-copy-button"] {
+    opacity: 1;
+  }
+
+  [data-slot="markdown-copy-button"] [data-slot="check-icon"] {
+    display: none;
+  }
+
+  [data-slot="markdown-copy-button"][data-copied="true"] [data-slot="copy-icon"] {
+    display: none;
+  }
+
+  [data-slot="markdown-copy-button"][data-copied="true"] [data-slot="check-icon"] {
+    display: inline-flex;
+  }
+
+  pre {
+    margin-top: 0.75rem;
+    margin-bottom: 0.75rem;
+    overflow: auto;
+
+    scrollbar-width: none;
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  :not(pre) > code {
+    font-family: var(--font-family-mono);
+    font-feature-settings: var(--font-family-mono--font-feature-settings);
+    color: var(--syntax-string);
+    font-weight: var(--font-weight-medium);
+    /* font-size: 13px; */
+
+    /* padding: 2px 2px; */
+    /* margin: 0 1.5px; */
+    /* border-radius: 2px; */
+    /* background-color: white; */
+    /* box-shadow: 0 0 0 0.5px var(--border-weak-base); */
+  }
+
+  /* Tables：仅 markdown 管道打上 markdown-generated-table 的表格 */
+  table.markdown-generated-table {
+    width: 100%;
+    max-width: 100%;
+    border-collapse: collapse;
+    margin: 0.75rem 0;
+    font-size: var(--font-size-base);
+    /* 确保表格不会超出容器 */
+    box-sizing: border-box;
+    /* 关键：使用 contain 属性限制表格的布局影响 */
+    contain: layout style;
+    /* 添加表格外边框，形成清晰的轮廓 */
+    border: 1px solid var(--border-weak-base);
+    background-color: white;
+    /* 确保表格内容不会溢出 */
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+  }
+
+  table.markdown-generated-table th,
+  table.markdown-generated-table td {
+    /* 添加单元格边框，形成清晰的网格 */
+    border: 1px solid var(--border-weaker-base);
+    padding: 8px 12px;
+    text-align: left;
+    vertical-align: middle;
+  }
+
+  table.markdown-generated-table th {
+    color: var(--text-strong);
+    font-weight: var(--font-weight-medium);
+    /* 表头使用更明显的边框和背景色 */
+    background-color: #f3f6ff;
+    border: 1px solid var(--border-weak-base);
+    border-bottom: 1px solid var(--border-weak-base);
+  }
+
+  table.markdown-generated-table td {
+    /* 数据行纯白背景，对齐 WinDesign */
+    background-color: white;
+  }
+  
+  /* 表头行整体样式 */
+  table.markdown-generated-table thead th,
+  table.markdown-generated-table tr:first-child th {
+    /*background: var(--surface-weak);*/
+    font-weight: var(--font-weight-medium);
+  }
+
+  /* 表头不 sticky，随内容一起滚动，避免“滚动到某点表格整体动一下”及表体透出 */
+  [data-slot="markdown-table-scroll"] thead th,
+  [data-slot="markdown-table-scroll"] tr:first-child th {
+    background-color: #f3f6ff;
+    box-shadow: none;
+  }
+  
+  /* 表头容器样式 */
+  /* 表头容器：sticky 固定在 toolbar 下方，页面滚动时表头保持可见 */
+  [data-slot="markdown-table-header"] {
+    flex-shrink: 0;
+    background-color: #f3f6ff;
+    position: sticky;
+    top: 36px;
+    z-index: 2;
+  }
+
+  [data-slot="markdown-table-header"] table {
+    margin: 0 !important;
+    width: auto;
+    min-width: 100%;
+    border-collapse: collapse;
+    border: 1px solid var(--border-weak-base);
+    background-color: white;
+    table-layout: auto;
+  }
+  
+  [data-slot="markdown-table-header"] thead th,
+  [data-slot="markdown-table-header"] tr:first-child th {
+    background-color: #f3f6ff;
+    font-weight: var(--font-weight-medium);
+    border: 1px solid var(--border-weak-base);
+    border-bottom: 1px solid var(--border-weak-base);
+    white-space: nowrap;
+    min-width: 0;
+  }
+  
+  /* 内容区域：可滚动，滚动条只在这里显示。不设 z-index，避免与表头堆叠错乱。 */
+  [data-slot="markdown-table-body"] {
+    overflow-x: auto;
+    overflow-y: auto;
+    max-height: 60vh;
+    scrollbar-width: thin;
+    /* 仅在滚动条所在侧预留空间，避免与表头产生左侧偏移 */
+    scrollbar-gutter: stable;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    display: block;
+  }
+  
+  /* 确保内容区域的滚动条在最右侧 */
+  [data-slot="markdown-table-body"]::-webkit-scrollbar {
+    width: 3px;
+    height: 3px;
+  }
+  
+  [data-slot="markdown-table-body"]::-webkit-scrollbar-track {
+    background: var(--surface-weak);
+  }
+  
+  [data-slot="markdown-table-body"]::-webkit-scrollbar-thumb {
+    background: var(--border-weak-base);
+    border-radius: 4px;
+  }
+  
+  [data-slot="markdown-table-body"]::-webkit-scrollbar-thumb:hover {
+    background: var(--border-base);
+  }
+  
+  [data-slot="markdown-table-body"] table {
+    margin: 0 !important;
+    width: auto;
+    min-width: 100%;
+    border-collapse: collapse;
+    border: 1px solid var(--border-weak-base);
+    background-color: white;
+    border-top: none;
+    table-layout: auto;
+    /* 确保表格内容可见 */
+    display: table;
+    visibility: visible;
+    opacity: 1;
+  }
+  
+  [data-slot="markdown-table-body"] table tbody {
+    display: table-row-group;
+  }
+  
+  [data-slot="markdown-table-body"] table tr {
+    display: table-row;
+  }
+  
+  [data-slot="markdown-table-body"] table td {
+    border: 1px solid var(--border-weaker-base);
+    display: table-cell;
+  }
+  
+  /* 删除重复定义，使用上面的定义 */
+
+  /* 临时滚动容器中的表头也不 sticky，与上面一致 */
+  [data-slot="markdown-table-scroll-temp"] thead th,
+  [data-slot="markdown-table-scroll-temp"] tr:first-child th {
+    background-color: #f3f6ff;
+    box-shadow: none;
+    white-space: nowrap;
+  }
+
+  /* Table wrapper with toolbar */
+  [data-component="markdown-table"] {
+    border: 1px solid var(--border-weak-base);
+    border-radius: 8px;
+    background-color: white;
+    margin: 0.75rem 0;
+    /* 外层容器不滚动，只有内容区域滚动 */
+    overflow: hidden;
+    /* 确保内部元素没有额外的间距 */
+    display: flex;
+    flex-direction: column;
+    /* 确保容器宽度固定，避免内容变化导致对齐问题 */
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    /* 限制表格 wrapper 的高度，确保只有内容区域滚动 */
+    /* 操作栏 + 表头 + 内容区域(60vh) */
+    height: fit-content;
+    max-height: calc(60vh + 150px); /* 预留操作栏和表头的空间 */
+    /* 确保表格 wrapper 本身不产生滚动条 */
+    position: relative;
+    /* 统一堆叠上下文，避免外层滚动时表体被提升到表头之上 */
+    isolation: isolate;
+  }
+
+  [data-slot="markdown-table-toolbar"] {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    padding: 6px 12px;
+    border-bottom: 1px solid var(--border-weak-base);
+    background: #ffffff;
+    margin: 0;
+    width: 100%;
+    box-sizing: border-box;
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    min-width: 0;
+    visibility: visible;
+    opacity: 1;
+    /* 不再使用 sticky，避免随页面滚动时表格整体“动一下”导致表体滑入表头下方、出现透出/跳动 */
+  }
+
+  /* 最大化(描边)等图标统一灰阶；Excel/PDF 品牌色见 icon-button.css。略增描边线宽以接近填充图标的视觉重量 */
+  [data-slot="markdown-table-toolbar"]
+    [data-component="icon-button"][data-variant="secondary"]:not([data-action="export-excel"]):not([data-action="export-pdf"])
+    [data-slot="icon-svg"] {
+    color: var(--icon-base);
+  }
+
+  [data-slot="markdown-table-toolbar"] [data-slot="icon-svg"] path[stroke] {
+    stroke-width: 1.2;
+  }
+
+  [data-slot="markdown-table-scroll"] {
+    overflow-x: auto;
+    /* 只允许内容区滚动，外层容器本身不出现纵向滚动条 */
+    overflow-y: hidden;
+    max-height: 60vh;
+    /* 外层不需要显示滚动条 */
+    scrollbar-width: none;
+    scrollbar-gutter: auto;
+    /* 确保滚动容器不会超出父容器 */
+    max-width: 100%;
+    width: 100%;
+    box-sizing: border-box;
+    /* 确保表头固定功能正常工作 */
+    position: relative;
+    /* 移除所有 margin 和 padding，确保表格紧贴 toolbar */
+    margin: 0;
+    padding: 0;
+    /* 确保滚动容器与 toolbar 对齐 */
+    min-width: 0;
+    /* 作为布局容器，不再承担纵向滚动职责 */
+    display: flex;
+    flex-direction: column;
+  }
+  
+  /* 表头容器：不参与页面级 sticky，与表体一起随页面滚动，避免“滚动到某点表格整体动一下”的跳动和透出 */
+  [data-slot="markdown-table-header"] {
+    overflow-x: auto;
+    overflow-y: hidden;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    flex-shrink: 0;
+    background-color: #f3f6ff;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    position: sticky;
+    top: 36px;
+    z-index: 2;
+  }
+
+  [data-slot="markdown-table-header"]::-webkit-scrollbar {
+    display: none;
+  }
+  
+  /* 删除重复定义，使用上面的定义 */
+
+  [data-slot="markdown-table-scroll"]::-webkit-scrollbar {
+    /* 外层容器隐藏滚动条，只保留内容区滚动条 */
+    display: none;
+  }
+
+  [data-component="markdown-table"] {
+    /* 确保表格容器不会超出父容器 */
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  [data-component="markdown-table"] table {
+    margin: 0 !important;
+    /* 让表格根据内容自动调整宽度，但不超过容器 */
+    width: auto;
+    min-width: 100%;
+    /* 移除 max-width: 100%，允许表格超出容器宽度以显示所有列 */
+    /* max-width: 100%; */
+    /* 确保表格单元格不会被压缩 */
+    table-layout: auto;
+    box-sizing: border-box;
+    /* 确保表格有清晰的边框轮廓 */
+    border: 0;
+  }
+
+  [data-component="markdown-table"] table th {
+    /* 表头不换行，保持清晰 */
+    white-space: nowrap;
+    /* 确保表头样式明显 */
+    background: #f3f6ff;
+    font-weight: var(--font-weight-medium);
+    border: 1px solid var(--border-weaker-base);
+    border-bottom: 1px solid var(--border-weak-base);
+    /* 表头特别多时，设置最小宽度，避免过度压缩 */
+    min-width: 0;
+    /* 确保表头内容完整显示 */
+    overflow: visible;
+  }
+
+  [data-component="markdown-table"] table td {
+    /* 数据单元格可以换行，但优先保持内容完整 */
+    white-space: normal;
+    /* 确保单元格有边框 */
+    border: 1px solid var(--border-weaker-base);
+  }
+
+  /* 不完整的表格（没有表头）：稍微降低不透明度，但仍显示边框 */
+  table.markdown-generated-table[data-table-incomplete="true"] {
+    opacity: 0.6;
+    transition: opacity 0.2s ease-in-out;
+    /* 确保宽度不超出容器 */
+    max-width: 100%;
+    box-sizing: border-box;
+    /* 即使不完整，也显示边框 */
+    border: 1px solid var(--border-weak-base);
+    background-color: white;
+  }
+
+  table.markdown-generated-table[data-table-incomplete="true"] th,
+  table.markdown-generated-table[data-table-incomplete="true"] td {
+    border: 1px solid var(--border-weaker-base);
+  }
+
+  /* 临时滚动容器（用于生成过程中的表格） */
+  [data-slot="markdown-table-scroll-temp"] {
+    overflow-x: auto;
+    /* 临时容器也不需要单独的纵向滚动条，避免和正式容器重复 */
+    overflow-y: hidden;
+    max-width: 100%;
+    box-sizing: border-box;
+    scrollbar-width: none;
+    scrollbar-gutter: auto;
+    /* 确保表头固定功能正常工作 */
+    position: relative;
+  }
+
+  [data-slot="markdown-table-scroll-temp"]::-webkit-scrollbar {
+    display: none;
+  }
+
+  [data-slot="markdown-table-scroll-temp"] table {
+    margin: 0 !important;
+    width: auto;
+    min-width: 100%;
+    box-sizing: border-box;
+    /* 确保临时容器中的表格也有完整的边框和样式 */
+    border: 1px solid var(--border-weak-base);
+    background-color: white;
+  }
+
+  [data-slot="markdown-table-scroll-temp"] table th,
+  [data-slot="markdown-table-scroll-temp"] table td {
+    border: 1px solid var(--border-weaker-base);
+    /* 与 table.markdown-generated-table th/td 一致：流式阶段若尚未打上 class，仍保持相同内边距，避免表头从「扁」变「高」 */
+    padding: 8px 12px;
+    text-align: left;
+    vertical-align: middle;
+  }
+
+  [data-slot="markdown-table-scroll-temp"] table th {
+    background: #f3f6ff;
+    font-weight: var(--font-weight-medium);
+    border-bottom: 1px solid var(--border-weak-base);
+    white-space: nowrap;
+    min-width: 0;
+    overflow: visible;
+  }
+
+  /* Fullscreen overlay */
+  [data-component="markdown-table-fullscreen"] {
+    --surface-base: #ffffff;
+    --border-weak-base: #e5e5e5;
+    --border-weaker-base: #f0f0f0;
+    --text-base: #1a1a1a;
+    --text-strong: #000000;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    [data-component="markdown-table-fullscreen"] {
+      --surface-base: #1a1a1a;
+      --border-weak-base: #404040;
+      --border-weaker-base: #2a2a2a;
+      --text-base: #e5e5e5;
+      --text-strong: #ffffff;
+    }
+  }
+
+  [data-component="markdown-table-fullscreen-container"] {
+    background-color: white;
+    border-radius: 8px;
+    padding: 1rem;
+    max-width: 95vw;
+    max-height: 95vh;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.3);
+  }
+
+  [data-component="markdown-table-fullscreen"] [data-slot="markdown-table-scroll"] {
+    max-height: calc(95vh - 120px);
+    overflow: auto;
+  }
+
+  [data-component="markdown-table-fullscreen"] table {
+    background-color: white;
+    color: var(--text-base);
+  }
+
+  [data-component="markdown-table-fullscreen"] th {
+    color: var(--text-strong);
+  }
+
+  /* Images */
+  img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 4px;
+    margin: 0.75rem 0;
+    display: block;
+  }
+}

@@ -1,0 +1,271 @@
+package com.winning.ihs.agentrt.chat.loop;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import com.winning.ihs.agentrt.base.service.*;
+import com.winning.ihs.agentrt.base.utils.GlobalBus;
+import com.winning.ihs.agentrt.core.config.AgentRTProp;
+import com.winning.ihs.agentrt.core.project.Instance;
+import com.winning.ihs.agentrt.core.provider.ChatModelFactory;
+import com.winning.ihs.agentrt.base.mapper.MapperHolder;
+import com.winning.ihs.agentrt.core.agents.AgentInfo;
+import com.winning.ihs.agentrt.chat.handler.AfterLoopHandler;
+import com.winning.ihs.agentrt.chat.handler.AfterLoopResult;
+import com.winning.ihs.agentrt.chat.input.RunMainTurnInput;
+import com.winning.ihs.agentrt.chat.input.SessionProcessInput;
+import com.winning.ihs.agentrt.chat.state.ProcessorContext;
+import com.winning.ihs.agentrt.chat.core.PromptService;
+import com.winning.ihs.agentrt.chat.core.PromptTemplate;
+import com.winning.ihs.agentrt.chat.core.SystemPromptBuilder;
+import com.winning.ihs.agentrt.chat.core.ToolResolver;
+import com.winning.ihs.agentrt.chat.plan.PlanTurnGuard;
+import com.winning.ihs.agentrt.msg.convert.MessageConverter;
+import com.winning.ihs.agentrt.base.model.MessageInfo;
+import com.winning.ihs.agentrt.msg.core.MessageCreate;
+import org.springframework.ai.chat.messages.Message;
+import org.springframework.ai.chat.messages.SystemMessage;
+import org.springframework.ai.chat.messages.UserMessage;
+import org.springframework.ai.chat.model.ChatModel;
+import org.springframework.ai.tool.ToolCallback;
+
+import java.util.*;;
+
+import com.winning.ihs.agentrt.msg.core.ChatMessage;
+import com.winning.ihs.agentrt.msg.core.ChatMsgType;
+import com.winning.ihs.agentrt.base.model.MessagePart;
+import com.winning.ihs.agentrt.msg.core.MsgPartType;
+
+
+/**
+ * 正常轮次执行 — 对应 TS LoopTurn.ts 1:1。
+ *
+ * 系统提示构建已分离到 SystemPromptBuilder，工具解析已分离到 ToolResolver。
+ */
+public class LoopTurn {
+
+    private static final Logger log = LoggerFactory.getLogger(LoopTurn.class);
+
+
+    /**
+     * 运行一次正常的 LLM 轮次 — 对应 TS LoopTurn.runMainTurn(input)。
+     */
+    public static TurnResult runMainTurn(RunMainTurnInput input) {
+        String sessionId = input.sessionID;
+        int step = input.step;
+        List<ChatMessage> msgs = input.msgs;
+        MessageInfo lastUser = input.lastUser;
+        String modelId = input.modelID;
+        String providerId = input.providerID;
+        String agentName = input.agentName;
+
+        // 1. 解析 agent
+        AgentInfo agent = AgentService.INSTANCE.getAgent(agentName);
+        if (agent == null) agent = AgentService.INSTANCE.getDefaultAgent();
+        PromptTemplate template = getPromptTemplate(agentName);
+
+        // 2. 创建 assistant message
+        String parentID = lastUser != null ? lastUser.getId() : "";
+        ChatMessage assistantMessage = MessageCreate.createAssistantMessage(sessionId, modelId, providerId);
+        assistantMessage.getInfo().setParentId(parentID);
+        assistantMessage.getInfo().setAgent(agentName);
+        assistantMessage.getInfo().setModelID(modelId);
+        assistantMessage.getInfo().setProviderID(providerId);
+        assistantMessage.getInfo().setDirectory(Instance.directory());
+        //List<ChatMessage> sessionMsgs = MessageService.INSTANCE.getOrCreateSessionMessages(sessionId);
+        MessageService.INSTANCE.addMessage(sessionId, assistantMessage);
+        Map<String, Object> messageProperties = new LinkedHashMap<>();
+        messageProperties.put("info", assistantMessage.getInfo());
+        Map<String, Object> messageEvent = new LinkedHashMap<>();
+        messageEvent.put("type", "message.updated");
+        messageEvent.put("properties", messageProperties);
+        GlobalBus.INSTANCE.broadcast("message.updated", messageEvent);
+
+        // 3. 解析工具
+        List<ToolCallback> toolCallbacks = ToolResolver.resolveToolCallbacks(
+                agent, template, PromptService.INSTANCE.getBuiltinToolCallbacks());
+
+        // 4. 创建 ProcessorContext
+        ProcessorContext ctx = new ProcessorContext(assistantMessage, sessionId, modelId, providerId, GlobalBus.INSTANCE);
+
+        // 5. 获取 ChatModel
+        ChatModel chatModel = ChatModelFactory.INSTANCE.getChatModel(providerId);
+
+        // 6. 构建系统提示
+        String systemPrompt = SystemPromptBuilder.buildSystemPrompt(template, modelId, input.extraSystemPrompt);
+
+        // 7. 构建 prompt 消息
+        List<Message> aiMessages = new ArrayList<>();
+        aiMessages.add(new SystemMessage(systemPrompt));
+        aiMessages.addAll(MessageConverter.toModelMessages(msgs));
+
+        // Memory preload (step 1 only)
+        AgentRTProp props = AgentRTProp.INSTANCE;
+        if (step == 1 && props.getMemory().getEmbedding().isEnabled()) {
+            String preloadText = loadMemoryPreload(sessionId);
+            if (preloadText != null && !preloadText.isEmpty()) {
+                aiMessages.add(new SystemMessage(preloadText));
+            }
+        }
+
+        // Reminders
+        if (step > 1 && step % 5 == 0) {
+            String reminder = SystemPromptBuilder.buildReminder(modelId);
+            aiMessages.add(new SystemMessage(reminder));
+        }
+
+        // 8. 处理流
+        SessionProcessInput processInput = new SessionProcessInput(
+                ctx, aiMessages, toolCallbacks, chatModel, modelId, sessionId);
+        AfterLoopResult result = SessionProcessor.process(processInput);
+
+        String userText = userTextFrom(msgs, lastUser);
+        if (userText.isBlank()) {
+            userText = lastUserTextInSession(sessionId);
+        }
+        String planAgentKey = assistantMessage.getInfo().getAgent() != null
+                ? assistantMessage.getInfo().getAgent() : agentName;
+        if (PlanTurnGuard.isPlanAgent(planAgentKey)
+                && !ctx.isSuspended()
+                && result != AfterLoopResult.SUSPEND
+                && !PlanTurnGuard.isConversationalOnly(userText)
+                && !PlanTurnGuard.hasSuccessfulTodoWrite(assistantMessage)) {
+            log.info("Plan turn missing todo_add for session {}, running one finalize pass", sessionId);
+            String lang = AgentRTProp.INSTANCE.getLanguage();
+            aiMessages.add(new UserMessage(PlanTurnGuard.todoDeliverableReminder(lang)));
+            assistantMessage.getInfo().setFinish(null);
+            result = SessionProcessor.process(processInput);
+        }
+
+        // 9. 持久化 assistant message 更新
+        MessageService.INSTANCE.updateMessage(assistantMessage.getInfo());
+        for (MessagePart part : new ArrayList<>(assistantMessage.getParts())) {
+            if (MapperHolder.INSTANCE.messageMapper.getPartRow(part.getId()) == null) {
+                MessageService.INSTANCE.addPart(part);
+            } else {
+                MessageService.INSTANCE.updatePart(part);
+            }
+        }
+
+        return switch (result) {
+            case STOP -> TurnResult.STOP;
+            case COMPACT -> TurnResult.COMPACT;
+            case SUSPEND -> TurnResult.SUSPEND;
+            default -> TurnResult.CONTINUE;
+        };
+    }
+
+    // ===== Helpers =====
+
+    private static PromptTemplate getPromptTemplate(String agentName) {
+        AgentInfo agentInfo = AgentService.INSTANCE.getAgent(agentName);
+        if (agentInfo != null && agentInfo.getPrompt() != null) {
+            PromptTemplate template = PromptTemplate.fromContent(agentName, agentInfo.getPrompt());
+            applyAgentToolAllowList(template, agentInfo);
+            return template;
+        }
+        return PromptTemplate.defaultAsk();
+    }
+
+    /** Plan 等智能体在 AgentInfo.tools.allow 中声明白名单，需同步到 PromptTemplate.enabledTools。 */
+    private static void applyAgentToolAllowList(PromptTemplate template, AgentInfo agentInfo) {
+        if (template == null || agentInfo == null || agentInfo.getTools() == null) {
+            return;
+        }
+        List<String> allow = agentInfo.getTools().getAllow();
+        if (allow == null || allow.isEmpty() || allow.contains("*")) {
+            return;
+        }
+        template.setEnabledTools(allow);
+    }
+
+    private static String userTextFrom(List<ChatMessage> msgs, MessageInfo lastUser) {
+        if (lastUser == null || msgs == null) {
+            return "";
+        }
+        for (ChatMessage msg : msgs) {
+            if (msg.getInfo() == null || !lastUser.getId().equals(msg.getInfo().getId())) {
+                continue;
+            }
+            String text = textFromMessage(msg);
+            if (!text.isBlank()) {
+                return text;
+            }
+        }
+        return "";
+    }
+
+    private static String lastUserTextInSession(String sessionId) {
+        if (MessageService.INSTANCE == null || sessionId == null) {
+            return "";
+        }
+        List<ChatMessage> msgs = MessageService.INSTANCE.getMessages(sessionId);
+        for (int i = msgs.size() - 1; i >= 0; i--) {
+            ChatMessage msg = msgs.get(i);
+            if (msg == null || hasToolPart(msg)) {
+                continue;
+            }
+            if (msg.getInfo() != null && msg.getInfo().getMessageType() == ChatMsgType.USER) {
+                String text = textFromMessage(msg);
+                if (!text.isBlank()) {
+                    return text;
+                }
+            }
+        }
+        for (ChatMessage msg : msgs) {
+            if (msg == null || hasToolPart(msg)) {
+                continue;
+            }
+            String text = textFromMessage(msg);
+            if (!text.isBlank()) {
+                return text;
+            }
+        }
+        return "";
+    }
+
+    private static boolean hasToolPart(ChatMessage msg) {
+        if (msg.getParts() == null) {
+            return false;
+        }
+        for (MessagePart part : msg.getParts()) {
+            if (part != null && part.getType() == MsgPartType.TOOL) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static String textFromMessage(ChatMessage msg) {
+        if (msg.getParts() == null) {
+            return "";
+        }
+        for (MessagePart part : msg.getParts()) {
+            if (part == null) {
+                continue;
+            }
+            if (part.getType() == MsgPartType.TEXT && part.getText() != null && !part.getText().isBlank()) {
+                return part.getText();
+            }
+        }
+        return "";
+    }
+
+    private static String loadMemoryPreload(String sessionId) {
+        List<ChatMessage> msgs = MessageService.INSTANCE.getMessages(sessionId);
+        String userQuery = "";
+        for (ChatMessage msg : msgs) {
+            if (msg.getInfo().getMessageType() == ChatMsgType.USER) {
+                for (MessagePart part : msg.getParts()) {
+                    if (part.getType() == MsgPartType.TEXT && part.getText() != null) {
+                        userQuery = part.getText();
+                        break;
+                    }
+                }
+                break;
+            }
+        }
+        if (userQuery.isEmpty()) return "";
+        return MemoryService.INSTANCE.loadPreload(sessionId, userQuery, "usr_default");
+    }
+}

@@ -1,0 +1,217 @@
+# 使用 PMIS 本体(ontology) 时：请求头 X-Agentrt-Directory 设为 ontology 绝对路径；或设 AGENTRT_CONFIG_DIR / CHATBI_SELECT_DIRECTORY。详见仓库 ontology/README.md
+$schema: https://agentrt.ai/config.json
+
+spring:
+  application:
+    name: agentrt
+  main:
+    banner-mode: "off"
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    url: jdbc:postgresql://localhost:5434/agserver
+    username: agserver
+    password: agserver123
+    hikari:
+      minimum-idle: 5
+      maximum-pool-size: 20
+      idle-timeout: 300000
+      max-lifetime: 1200000
+      connection-timeout: 30000
+      pool-name: AgentRTHikariPool
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    open-in-view: false
+    properties:
+      hibernate:
+        default_schema: public
+  ai:
+    mcp:
+      server:
+        enabled: true
+        protocol: STATELESS
+        name: agentrt-mcp-server
+        version: 0.1.0
+        type: SYNC
+        annotation-scanner:
+          enabled: true
+        streamable-http:
+          mcp-endpoint: /mcp
+    openai:
+      base-url: https://dashscope.aliyuncs.com/compatible-mode
+      api-key: ${DASHSCOPE_API_KEY:sk-placeholder}
+      chat:
+        options:
+          model: glm-5.1
+
+mybatis:
+  mapper-locations: classpath:mapper/*.xml
+  type-aliases-package: com.winning.ihs.agentrt.model.entity
+  configuration:
+    map-underscore-to-camel-case: true
+
+springdoc:
+  api-docs:
+    path: /agentrt/openapi.json
+  swagger-ui:
+    path: /agentrt/doc
+
+logging:
+  level:
+    root: WARN
+    com.winning.ihs.agentrt: INFO
+    com.winning.ihs.agentrt.session: DEBUG
+    agentrt.session: DEBUG
+    reactor.netty.http.client: DEBUG
+
+server:
+  port: 5700
+  hostname: "0.0.0.0"
+
+profiles:
+  active: local
+
+
+
+job:
+  enabled: true
+
+memory:
+  enabled: false
+  embedding:
+    enabled: true
+    provider: embedding-bge
+    model: bge-m3
+    dimensions: 0
+  citations: auto
+  preload:
+    enabled: true
+    maxTokens: 2000
+    maxEntries: 10
+  rerank:
+    enabled: false
+    provider: wxp-dashscope
+    model: gte-rerank
+  schedule:
+    daily:
+      enabled: true
+      intervalMinutes: 5
+      lookbackHours: 24
+      maxSessionsPerRun: 50
+    longTerm:
+      enabled: true
+      intervalMinutes: 10
+      lookbackHours: 168
+      maxSessionsPerRun: 20
+
+
+
+
+compaction:
+  auto: true
+  prune: true
+  memoryFlush:
+    enabled: false
+
+# 会话时间线 / Web 展示偏好（与设置里三项开关语义对齐；供 bootstrap 等接口下发给前端）
+ui:
+  timeline:
+    # reasoning 展示模式：hidden | auto-collapse | always
+    reasoning_display: auto-collapse
+    expand_shell_tools: false
+    expand_edit_tools: false
+
+enabled_providers:
+  - wxp-dashscope
+  - wxp-copilot
+
+provider:
+  embedding-bge:
+    name: BGE-M3 Embedding
+    options:
+      baseURL: http://172.16.0.81:28033/v1
+      apiKey: EMPTY
+  wxp-dashscope:
+    name: DashScope (通义)
+    models:
+      glm-5.1:
+        id: glm-5.1
+        name: GLM5.1
+        thinking: true
+      deepseek-v4-pro:
+        id: deepseek-v4-pro
+        name: DeepSeek V4 Pro
+        thinking: true
+      qwen3.6-plus:
+        id: qwen3.6-plus
+        name: Qwen3.6 Plus
+    options:
+      baseURL: https://dashscope.aliyuncs.com/compatible-mode
+      apiKey: sk-32d9159dae1643468d60df41fb174ec4
+
+
+tools:
+  github-triage: false
+  github-pr-search: false
+
+
+
+default_agent: coordinator
+language: en
+model: wxp-dashscope/glm-5.1
+
+agent:
+  build:
+    enable: true
+  plan:
+    enable: true
+  ask:
+    enable: true
+
+# 稳定性与超时配置（防止上游服务异常导致系统卡死）
+stability:
+  # LLM API 请求超时，从发起请求到收到响应的最大等待时间（毫秒）
+  fetch_timeout: 300000
+  # LLM 流式响应 chunk 间隔超时，两个数据块之间的最大等待时间（毫秒）
+  stream_chunk_timeout: 120000
+  # 会话排队超时，同一会话多个请求排队等待的最大时间（毫秒）
+  queue_timeout: 300000
+  # 用户交互超时（弹窗提问、Surface UI 等），等待用户操作的最大时间（毫秒）
+  interaction_timeout: 300000
+  # 数据库连接超时，建立 PostgreSQL 连接的最大等待时间（毫秒）
+  db_connection_timeout: 30000
+  # 分享同步超时，向远端同步分享数据的 HTTP 请求最大等待时间（毫秒）
+  share_sync_timeout: 30000
+
+# 安全策略：工作空间隔离 + 高危命令禁止
+permission:
+  ext_dir:
+    allow: ["*"]
+    deny: []
+    ask: []
+  read:
+    allow: ["*"]
+    deny: []
+    ask: []
+  edit:
+    allow: ["*"]
+    deny: []
+    ask: []
+  web:
+    allow: ["*"]
+    deny: []
+    ask: []
+  bash:
+    allow: ["*"]
+    deny: [passwd, "passwd *", chpasswd, "chpasswd *", chsh, "chsh *", chfn, "chfn *", useradd, "useradd *", userdel, "userdel *", usermod, "usermod *", groupadd, "groupadd *", groupdel, "groupdel *", groupmod, "groupmod *", shutdown, "shutdown *", reboot, poweroff, halt, init, "init *", rm, "rm *", "rm -rf *", dd, "dd *", mkfs, "mkfs *", wipefs, "wipefs *", chown, "chown *", sudo, "sudo *", su, "su *", visudo, modprobe, "modprobe *", insmod, "insmod *", rmmod, "rmmod *", "sysctl -w", "sysctl -w *", crontab, "crontab *", at, "at *", "systemctl stop", "systemctl stop *", "systemctl restart", "systemctl restart *", "systemctl mask", "systemctl mask *", "systemctl disable", "systemctl disable *"]
+    ask: []
+
+    
+
+# MCP 客户端配置 — 连接外部 MCP Server（如 mdt-clinical）
+mcp:
+  mdt-clinical:
+    type: remote
+    url: http://127.0.0.1:8091/mcp
+    enabled: true

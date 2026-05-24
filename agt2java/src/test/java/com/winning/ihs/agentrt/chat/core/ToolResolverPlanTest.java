@@ -1,0 +1,51 @@
+package com.winning.ihs.agentrt.chat.core;
+
+import com.winning.ihs.agentrt.core.agents.PlanAgent;
+import org.junit.jupiter.api.Test;
+import org.springframework.ai.tool.ToolCallback;
+import org.springframework.ai.tool.definition.ToolDefinition;
+
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+class ToolResolverPlanTest {
+
+    @Test
+    void planAgentUsesExplicitAllowList() {
+        assertThat(ToolResolver.usesExplicitToolAllowList(PlanAgent.build())).isTrue();
+    }
+
+    @Test
+    void planAllowListExcludesWebsearch() {
+        var agent = PlanAgent.build();
+        List<ToolCallback> builtins = List.of(
+                stub("websearch"),
+                stub("todo_add"),
+                stub("read"),
+                stub("ask_question")
+        );
+        PromptTemplate template = PromptTemplate.fromContent("plan", agent.getPrompt());
+        template.setEnabledTools(agent.getTools().getAllow());
+
+        List<ToolCallback> resolved = ToolResolver.resolveToolCallbacks(
+                agent, template, builtins);
+
+        assertThat(resolved).extracting(cb -> cb.getToolDefinition().name())
+                .containsExactlyInAnyOrder("todo_add", "read", "ask_question");
+    }
+
+    private static ToolCallback stub(String name) {
+        return new ToolCallback() {
+            @Override
+            public ToolDefinition getToolDefinition() {
+                return ToolDefinition.builder().name(name).description(name).inputSchema("{}").build();
+            }
+
+            @Override
+            public String call(String toolInput) {
+                return "{}";
+            }
+        };
+    }
+}

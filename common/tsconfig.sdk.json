@@ -1,0 +1,14 @@
+{
+  // build:sdk 里 @hey-api/openapi-ts 的 tsConfigPath：生成 src/agtsdk/gen 时的 TS 上下文（NodeNext）。noEmit；本包对外导出源码。
+  "$schema": "https://json.schemastore.org/tsconfig.json",
+  "extends": "@tsconfig/node22/tsconfig.json",
+  "compilerOptions": {
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "lib": ["es2022", "dom", "dom.iterable"],
+    "skipLibCheck": true,
+    "noEmit": true
+  },
+  "include": ["src/agtsdk"],
+  "exclude": ["src/agtsdk/gen"]
+}

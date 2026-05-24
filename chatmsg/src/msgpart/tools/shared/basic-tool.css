@@ -1,0 +1,184 @@
+[data-component="tool-trigger"] {
+  content-visibility: auto;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  gap: 20px;
+  justify-content: space-between;
+
+  [data-slot="basic-tool-tool-trigger-content"] {
+    width: 100%;
+    display: flex;
+    align-items: center !important; /* override Tailwind items-start */
+    align-self: stretch;
+    gap: 20px;
+  }
+
+  [data-slot="icon-svg"] {
+    flex-shrink: 0;
+  }
+
+  [data-slot="basic-tool-tool-info"] {
+    flex-grow: 1;
+    min-width: 0;
+  }
+
+  [data-slot="basic-tool-tool-info-structured"] {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    justify-content: space-between;
+  }
+
+  [data-slot="basic-tool-tool-info-main"] {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  [data-slot="basic-tool-tool-title"] {
+    flex-shrink: 0;
+    font-family: var(--font-family-sans);
+    font-size: var(--font-size-small);
+    font-style: normal;
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-large);
+    letter-spacing: var(--letter-spacing-normal);
+    color: var(--text-base);
+
+    &.capitalize {
+      text-transform: capitalize;
+    }
+  }
+
+  [data-slot="basic-tool-tool-subtitle"] {
+    flex-shrink: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: var(--font-family-sans);
+    font-size: var(--font-size-small);
+    font-style: normal;
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-large);
+    letter-spacing: var(--letter-spacing-normal);
+    color: var(--text-weak);
+
+    &.clickable {
+      cursor: pointer;
+      text-decoration: underline;
+      transition: color 0.15s ease;
+
+      &:hover {
+        color: var(--text-base);
+      }
+    }
+  }
+
+  [data-slot="basic-tool-tool-arg"] {
+    flex-shrink: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: var(--font-family-sans);
+    font-size: var(--font-size-small);
+    font-style: normal;
+    font-weight: var(--font-weight-regular);
+    line-height: var(--line-height-large);
+    letter-spacing: var(--letter-spacing-normal);
+    color: var(--text-weak);
+  }
+}
+
+.basic-tool-root {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--surface-inset-base);
+  border: 1px solid var(--border-weaker-base);
+  border-radius: var(--radius-md);
+  overflow: clip;
+  transition: background-color 0.15s ease;
+  margin: 8px 0 8px;
+}
+
+.basic-tool-trigger {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 10px 8px 0;
+  text-align: left;
+  font-size: 14px;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  color: var(--text-base);
+  transition: background-color 0.15s ease;
+
+  &:hover {
+    background-color: var(--surface-base);
+  }
+}
+
+.basic-tool-content {
+  padding: 8px 10px;
+  font-size: 13px;
+}
+
+.basic-tool-persistent {
+  padding: 8px 10px;
+  font-size: 13px;
+}
+
+/* running：整卡圆角边框内横向浅底色扫光（无文字 clip、无 mix-blend）；keyframes 见 session-turn.css */
+[data-component="basic-tool"].basic-tool-root:has([data-slot="basic-tool-tool-trigger-content"][data-shimmer]) {
+  position: relative;
+}
+
+[data-component="basic-tool"].basic-tool-root:has([data-slot="basic-tool-tool-trigger-content"][data-shimmer])::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-md);
+  pointer-events: none;
+  z-index: 0;
+  /* 比 MCP 工具组 busy 扫光更内敛：低不透明度、窄光带、略慢于全局文案扫光 */
+  opacity: 0;
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    transparent 42%,
+    color-mix(in srgb, var(--text-base) 0.85%, var(--surface-base-hover)) 49%,
+    color-mix(in srgb, var(--text-base) 1.8%, var(--surface-base-hover)) 50%,
+    color-mix(in srgb, var(--text-base) 0.85%, var(--surface-base-hover)) 51%,
+    transparent 58%,
+    transparent 100%
+  );
+  background-size: 240% 100%;
+  background-repeat: no-repeat;
+  animation:
+    shimmer-sweep calc(var(--motion-shimmer-duration, 2s) * 1.35) linear infinite,
+    shimmer-busy-layer-enter-subtle var(--motion-shimmer-enter-duration, 1.05s) var(--motion-shimmer-enter-ease, cubic-bezier(0.16, 0, 0.22, 1)) both;
+  animation-delay: 0.2s, 0s;
+  animation-fill-mode: backwards, both;
+}
+
+[data-component="basic-tool"].basic-tool-root:has([data-slot="basic-tool-tool-trigger-content"][data-shimmer]) .basic-tool-trigger,
+[data-component="basic-tool"].basic-tool-root:has([data-slot="basic-tool-tool-trigger-content"][data-shimmer]) [data-slot="basic-tool-content"] {
+  position: relative;
+  z-index: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-component="basic-tool"].basic-tool-root:has([data-slot="basic-tool-tool-trigger-content"][data-shimmer])::before {
+    animation: none;
+    opacity: 0;
+  }
+}

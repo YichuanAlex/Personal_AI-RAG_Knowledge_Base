@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1920" />
+  <title>第 3 页 · Agent 集群与票据 · Q1 汇报</title>
+  <link rel="stylesheet" href="deck-shared.css" />
+</head>
+<body class="deck-embed s3">
+<div class="slide is-active s3" data-i="2" aria-label="第 3 页"><div class="canvas">
+            <header class="panorama-header deck-header">
+              <div class="panorama-title-block">
+                <h1>Agent 集群 · AgentCC + PostgreSQL + AgentRT</h1>
+              </div>
+            </header>
+            <div class="body-fill">
+              <div class="svg-box">
+                <svg viewBox="0 0 920 340" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                  <defs>
+                    <marker id="s3m1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                      <path d="M0,0 L8,4 L0,8 Z" fill="#5c6bc0" />
+                    </marker>
+                    <marker id="s3m2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                      <path d="M0,0 L8,4 L0,8 Z" fill="#00897b" />
+                    </marker>
+                    <marker id="s3m3" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                      <path d="M0,0 L8,4 L0,8 Z" fill="#1565c0" />
+                    </marker>
+                  </defs>
+                  <rect x="40" y="24" width="140" height="72" rx="10" fill="rgba(106,27,154,0.12)" stroke="#6a1b9a" stroke-width="2" />
+                  <text x="110" y="52" text-anchor="middle" font-size="13" font-weight="700" fill="#6a1b9a">业务系统</text>
+                  <text x="110" y="72" text-anchor="middle" font-size="10" fill="#b8c5dc">发起 Agent 会话</text>
+                  <rect x="40" y="220" width="140" height="72" rx="10" fill="rgba(21,101,192,0.1)" stroke="#1565c0" stroke-width="2" />
+                  <text x="110" y="248" text-anchor="middle" font-size="13" font-weight="700" fill="#1565c0">客户端</text>
+                  <text x="110" y="268" text-anchor="middle" font-size="10" fill="#b8c5dc">浏览器 / App</text>
+                  <rect x="260" y="24" width="200" height="100" rx="12" fill="rgba(92,107,192,0.12)" stroke="#5c6bc0" stroke-width="2" />
+                  <text x="360" y="52" text-anchor="middle" font-size="14" font-weight="800" fill="#5c6bc0">AgentCC</text>
+                  <text x="360" y="72" text-anchor="middle" font-size="10" fill="#b8c5dc">Agent Control Center</text>
+                  <text x="275" y="92" font-size="10" fill="#b8c5dc">· 配置写入 PG</text>
+                  <text x="275" y="108" font-size="10" fill="#b8c5dc">· 选可用 AgentRT</text>
+                  <text x="275" y="124" font-size="10" fill="#b8c5dc">· 签发会话票据</text>
+                  <rect x="560" y="100" width="160" height="140" rx="12" fill="rgba(230,81,0,0.1)" stroke="#e65100" stroke-width="2" />
+                  <text x="640" y="132" text-anchor="middle" font-size="14" font-weight="800" fill="#e65100">PostgreSQL</text>
+                  <text x="575" y="156" font-size="10" fill="#b8c5dc">配置 · 会话元数据</text>
+                  <text x="575" y="172" font-size="10" fill="#b8c5dc">消息（集中存储）</text>
+                  <text x="575" y="188" font-size="10" fill="#b8c5dc">实例注册 / 心跳</text>
+                  <text x="575" y="204" font-size="10" fill="#b8c5dc">ResolvedAgent 等</text>
+                  <rect x="260" y="200" width="240" height="120" rx="12" fill="rgba(0,137,123,0.06)" stroke="#00897b" stroke-width="2" stroke-dasharray="6 4" />
+                  <text x="380" y="228" text-anchor="middle" font-size="14" font-weight="800" fill="#00897b">AgentRT 集群</text>
+                  <rect x="280" y="242" width="62" height="36" rx="6" fill="rgba(30,38,58,0.95)" stroke="#00897b" />
+                  <text x="311" y="264" text-anchor="middle" font-size="11" font-weight="700" fill="#00897b">#1</text>
+                  <rect x="350" y="242" width="62" height="36" rx="6" fill="rgba(30,38,58,0.95)" stroke="#00897b" />
+                  <text x="381" y="264" text-anchor="middle" font-size="11" font-weight="700" fill="#00897b">#2</text>
+                  <rect x="420" y="242" width="62" height="36" rx="6" fill="rgba(30,38,58,0.95)" stroke="#00897b" />
+                  <text x="451" y="264" text-anchor="middle" font-size="11" font-weight="700" fill="#00897b">#N</text>
+                  <text x="380" y="298" text-anchor="middle" font-size="10" fill="#b8c5dc">运行配置从 PG 读取 · 推理与工具</text>
+                  <line x1="180" y1="60" x2="252" y2="60" stroke="#6a1b9a" stroke-width="2" marker-end="url(#s3m1)" />
+                  <line x1="468" y1="74" x2="552" y2="120" stroke="#5c6bc0" stroke-width="2" marker-end="url(#s3m1)" />
+                  <line x1="380" y1="200" x2="600" y2="170" stroke="#00897b" stroke-width="2" marker-end="url(#s3m2)" />
+                  <line x1="360" y1="124" x2="360" y2="196" stroke="#5c6bc0" stroke-width="1.5" stroke-dasharray="4 3" />
+                  <text x="368" y="162" font-size="9" fill="#5c6bc0">返回 URL + 票据</text>
+                  <!-- 蓝线①：客户端 → 业务系统 -->
+                  <line x1="110" y1="220" x2="110" y2="98" stroke="#1565c0" stroke-width="2.5" marker-end="url(#s3m3)" />
+                  <text x="118" y="168" font-size="9" fill="#1565c0">用户入口 / 上下文</text>
+                  <!-- 蓝线②：业务系统 → AgentRT 集群 -->
+                  <path
+                    d="M 182 78 Q 210 120 288 198"
+                    fill="none"
+                    stroke="#1565c0"
+                    stroke-width="2.5"
+                    marker-end="url(#s3m3)"
+                  />
+                  <text x="198" y="128" font-size="9" fill="#1565c0">携带票据 · 直连推理</text>
+                </svg>
+              </div>
+              <div class="cols-3" style="flex: 0 0 auto; min-height: 140px">
+                <article class="card">
+                  <h2>业务 / 客户端</h2>
+                  <ul>
+                    <li>业务：向 AgentCC 申请会话，不承载推理长连接</li>
+                    <li>客户端：仅对接业务系统（入口与上下文）；与 AgentRT 的推理通道由<strong>业务持票据</strong>建立，本页示意图不画客户端—AgentRT 连线。</li>
+                  </ul>
+                </article>
+                <article class="card">
+                  <h2>AgentCC</h2>
+                  <ul>
+                    <li>权威配置写入 PG；实例注册与健康调度</li>
+                    <li>创建会话、ResolvedAgent 引用；签发会话票据</li>
+                  </ul>
+                </article>
+                <article class="card">
+                  <h2>PostgreSQL / AgentRT</h2>
+                  <ul>
+                    <li>PG：配置版本、会话与消息集中存、实例心跳</li>
+                    <li>AgentRT：水平扩展，读配置并推理回写消息</li>
+                  </ul>
+                </article>
+              </div>
+            </div>
+            <footer class="foot">典型流程：申请 → PG 登记 → 选实例与票据 → 业务携票据直连 AgentRT → 校验与读写消息</footer>
+          </div>
+        </div>
+</body>
+</html>

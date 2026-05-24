@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="1920" />
+  <title>第 7 页 · 计划模式 · 灵犀智能体平台</title>
+  <link rel="stylesheet" href="deck-shared.css" />
+  <style>
+    .s7-new { background: linear-gradient(135deg, #0d1b2a 0%, #1b2a4a 50%, #162447 100%); color: #e0e6ed; }
+    .s7-new h1 { color: #fff; font-size: 40px; }
+    .s7-new .panorama-title-block p { color: #8ea4c8; font-size: 20px; }
+    .sb { border-radius: 14px; padding: 18px; border: 1.5px solid rgba(255,255,255,0.15); background: rgba(255,255,255,0.04); }
+    .sl { font-size:18px; font-weight:800; padding:8px 18px; border-radius:10px; margin-bottom:10px; display:inline-block; }
+    .layer-card { border-radius:12px; padding:12px 16px; border:1.5px solid; margin-bottom:8px; }
+    .layer-num { display:inline-block; padding:4px 14px; border-radius:8px; font-size:14px; font-weight:800; }
+    .layer-title { font-size:20px; font-weight:800; display:inline; }
+    .layer-trigger { font-size:14px; color:#8ea4c8; display:inline; margin-left:8px; }
+    .layer-flow { font-size:16px; color:#c8d6e5; margin-top:6px; line-height:1.45; }
+    .layer-flow b { color:#fff; }
+    .tp { display:inline-block; padding:5px 12px; border-radius:7px; font-size:16px; font-weight:700; margin:3px; }
+    .dc { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; padding: 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.3); }
+    .dc h2 { color: #fff; margin:0 0 14px; font-size: 22px; font-weight:800; }
+    .dc ul { color: #c8d6e5; font-size: 18px; line-height: 1.7; padding-left: 1.4rem; }
+    .dc li { margin: 5px 0; }
+    .step-box { border-radius:10px; padding:10px 16px; border:1.5px solid; display:flex; gap:10px; align-items:center; }
+  </style>
+</head>
+<body class="deck-embed s7-new">
+<div class="slide is-active s7-new" data-i="6" aria-label="第 7 页">
+<div class="canvas panorama-canvas" style="gap:10px;">
+  <div class="panorama-header">
+    <div class="panorama-title-block">
+      <h1>计划模式 · 人机协作收敛与逐条执行</h1>
+      <p>非Plan下自动识别复杂任务 → 调研收敛 → todowrite → 审阅确认 → 逐条执行 · SSE实时推送进度 · 会话区不显示待办</p>
+    </div>
+  </div>
+
+  <div style="flex:1; min-height:0; display:flex; gap:18px;">
+    <!-- 左栏：架构流程 -->
+    <div style="flex:1; display:flex; flex-direction:column;">
+      <div class="sb" style="flex:1; display:flex; flex-direction:column; gap:3px; overflow-y:auto;">
+        <div class="sl" style="background:rgba(0,137,123,0.3); color:#4db6ac; border:1px solid rgba(0,137,123,0.5);">Plan 模式交互流程 · 7 步收敛闭环</div>
+
+        <div class="layer-card" style="background:rgba(21,101,192,0.15); border-color:#1565c0;">
+          <span class="layer-num" style="background:#1565c0; color:#fff;">触发</span>
+          <span class="layer-title" style="color:#64b5f6;">非Plan模式下自动识别复杂任务</span>
+          <span class="layer-trigger">【模型识别到复杂任务自动进入Plan模式】</span>
+          <div class="layer-flow">用户输入消息 → 模型判断任务复杂度 → 自动进入Plan模式开始调研 · <b>关键约束</b>：Plan模式<b>不能执行todo</b>，只有切换到非Plan模式的智能体才能执行待办列表</div>
+        </div>
+
+        <div class="layer-card" style="background:rgba(0,137,123,0.15); border-color:#00897b;">
+          <span class="layer-num" style="background:#00897b; color:#fff;">Step 1-3</span>
+          <span class="layer-title" style="color:#4db6ac;">调研 → 提问 → 来回收敛</span>
+          <span class="layer-trigger">【人机协作核心交互段】</span>
+          <div class="layer-flow"><b>Step1</b>用户输入描述任务需求 → <b>Step2</b>模型开始调研和输出思路，中间<b>自然表达疑问</b>(文字中带问句或Ask) → <b>Step3</b>用户看到觉得有问题，<b>随时打字补充</b>自己的想法 → 模型收到新输入，继续调研和讨论 → 双方来回几轮，方向收敛</div>
+        </div>
+
+        <div class="layer-card" style="background:rgba(106,27,154,0.15); border-color:#6a1b9a;">
+          <span class="layer-num" style="background:#6a1b9a; color:#fff;">Step 4-5</span>
+          <span class="layer-title" style="color:#b39ddb;">todowrite 输出待办 → 审阅确认</span>
+          <span class="layer-trigger">【交付物：待办列表清单】</span>
+          <div class="layer-flow">方向收敛后模型用<b>todowrite输出最终待办</b> → 用户审阅待办列表 → 满意后点<b>"开始执行"退出Plan模式</b> → 同步更新Dock进度 · Plan生成的待办<b>必须审阅确认</b>后才执行(因为是AI规划出来的) vs 技能预设步骤<b>自动执行</b>(技能作者已定义好)</div>
+        </div>
+
+        <div class="layer-card" style="background:rgba(230,81,0,0.15); border-color:#e65100;">
+          <span class="layer-num" style="background:#e65100; color:#fff;">Step 6-7</span>
+          <span class="layer-title" style="color:#ff8a65;">逐条执行 + Dock进度展示</span>
+          <span class="layer-trigger">【SSE实时推送每步完成】</span>
+          <div class="layer-flow"><b>Step6</b>逐条推进执行(非Plan智能体) → Agent开始第N条自动标记<b>in_progress</b> → 完成自动标记<b>completed</b> → LLM不需要每次都调todowrite传完整列表 → <b>Step7</b>Dock实时进度条一格一格走 · 会话区<b>不再显示待办列表</b>(避免重复+防止重复点击)</div>
+        </div>
+
+        <div class="layer-card" style="background:rgba(92,107,192,0.15); border-color:#5c6bc0;">
+          <span class="layer-num" style="background:#5c6bc0; color:#fff;">SSE路径</span>
+          <span class="layer-title" style="color:#7c8cf8;">逐条更新推送管道</span>
+          <div class="layer-flow"><b>短路径</b>：SessionTodo.updateStatus(sessionID, index, status) → Bus.publish(EventUpdated) → SSE推送 → Store更新 → Dock读取进度 · 不需要等message.part.updated · 数据落地实时而非全部完成后一把写</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 右栏：待办 + 已实现 -->
+    <div style="flex:1; display:flex; flex-direction:column; gap:12px;">
+      <div class="dc" style="flex:1; overflow-y:auto; min-height:0;">
+        <h2 style="color:#ef5350;">待办项 · 未实现</h2>
+        <ul>
+          <li><span class="tp" style="background:#1565c0; color:#fff;">触发-P1</span> 非Plan模式下模型自动识别复杂任务 → 自动进入Plan模式 · Plan模式禁止执行todo(需切换到非Plan智能体)</li>
+          <li><span class="tp" style="background:#00897b; color:#fff;">收敛-P1</span> 模型调研中自然表达疑问(文字+Ask) · 用户随时打字补充想法 · 多轮来回收敛机制</li>
+          <li><span class="tp" style="background:#6a1b9a; color:#fff;">todowrite</span> 方向收敛后模型自动输出最终待办列表 · 用户审阅确认"开始执行"退出Plan模式</li>
+          <li><span class="tp" style="background:#e65100; color:#fff;">逐条更新</span> updateStatus(sessionID, index, status)接口 · Agent自动标记in_progress/completed · 无需LLM每次传完整待办列表</li>
+          <li><span class="tp" style="background:#5c6bc0; color:#fff;">SSE推送</span> SessionTodo.update → Bus.publish → SSE → Store → Dock短路径 · 逐条实时推送而非等全部完成</li>
+          <li><span class="tp" style="background:#d32f2f; color:#fff;">Dock展示</span> 待办列表在Dock中显示进度(不在会话区) · 每条可单独展开查看详情 · 完成后自动折叠聚焦未完成项</li>
+          <li><span class="tp" style="background:#4caf50; color:#fff;">区分</span> Plan生成待办(需审阅确认) vs 技能预设步骤(自动执行无需确认) 明确区分</li>
+        </ul>
+      </div>
+
+      <div class="dc" style="flex:0 0 auto;">
+        <h2 style="color:#4db6ac; display:inline;">已实现：</h2>
+        <span class="tp" style="background:#1565c0; color:#fff;">Plan模式入口</span>
+        <span class="tp" style="background:#00897b; color:#fff;">调研对话能力</span>
+        <span class="tp" style="background:#6a1b9a; color:#fff;">todowrite输出</span>
+        <span class="tp" style="background:#e65100; color:#fff;">用户审阅确认</span>
+        <span class="tp" style="background:#4caf50; color:#fff;">SSE基础推送</span>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+</body>
+</html>

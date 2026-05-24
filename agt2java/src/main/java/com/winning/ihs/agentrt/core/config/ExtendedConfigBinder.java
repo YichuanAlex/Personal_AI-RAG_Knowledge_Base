@@ -1,0 +1,158 @@
+package com.winning.ihs.agentrt.core.config;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+/**
+ * 扩展配置绑定器 — 负责绑定 compaction/ui/providers/agents/permission/bundles/tools/skills/logs/job 等配置。
+ * 从 YamlBinder 提取，各方法对应一个配置域的 YAML 解析逻辑。
+ */
+class ExtendedConfigBinder {
+    /** 绑定 compaction 配置 — 处理自动压缩、裁剪和内存刷盘开关 */
+    static void bindCompaction(AgentRTProp props, Map<String, Object> compMap) {
+        if (compMap == null) return;
+        if (compMap.get("auto") instanceof Boolean b) props.getCompaction().setAuto(b);
+        if (compMap.get("prune") instanceof Boolean b) props.getCompaction().setPrune(b);
+        // 兼容驼峰和下划线两种键名格式
+        Map<String, Object> flushMap = (Map<String, Object>) compMap.get("memoryFlush");
+        if (flushMap == null) flushMap = (Map<String, Object>) compMap.get("memory_flush"); // 下划线风格备选
+        if (flushMap != null && flushMap.get("enabled") instanceof Boolean b) {
+            props.getCompaction().getMemoryFlush().setEnabled(b);
+        }
+    }
+    /** 绑定 UI 配置 — 处理时间线展示选项（推理摘要、工具展开等） */
+    static void bindUi(AgentRTProp props, Map<String, Object> uiMap) {
+        if (uiMap == null) return;
+        Map<String, Object> timeline = (Map<String, Object>) uiMap.get("timeline");
+        if (timeline != null) {
+            if (boolVal(timeline, "showReasoningSummary", "show_reasoning_summary"))
+                props.getUi().getTimeline().setShowReasoningSummary(true);
+            if (boolVal(timeline, "expandShellTools", "expand_shell_tools"))
+                props.getUi().getTimeline().setExpandShellTools(true);
+            if (boolVal(timeline, "expandEditTools", "expand_edit_tools"))
+                props.getUi().getTimeline().setExpandEditTools(true);
+            if (timeline.get("reasoning_display") instanceof String s) props.getUi().getTimeline().setReasoningDisplay(s);
+            else if (timeline.get("reasoningDisplay") instanceof String s) props.getUi().getTimeline().setReasoningDisplay(s);
+        }
+    }
+    /** 绑定 Provider 配置 — 委托 ProviderAgentBinder 处理 */
+    static void bindProviders(AgentRTProp props, Map<String, Object> root) {
+        ProviderAgentBinder.bindProviders(props, root);
+    }
+    /** 绑定 Agent 配置 — 委托 ProviderAgentBinder 处理 */
+    static void bindAgents(AgentRTProp props, Map<String, Object> agentMap) {
+        ProviderAgentBinder.bindAgents(props, agentMap);
+    }
+    /** 绑定权限配置 — 将 YAML 中的权限规则映射解析到 PermissionConfig */
+    @SuppressWarnings("unchecked")
+    static void bindPermission(AgentRTProp props, Map<String, Object> permMap) {
+        if (permMap == null) return;
+        for (Map.Entry<String, Object> entry : permMap.entrySet()) {
+            String domain = entry.getKey(); // 权限域名称（如 bash/edit/ext_dir）
+            Object value = entry.getValue(); // 权限规则值（String 或 Map）
+            if (value instanceof String s) { // 简单动作值（如 "allow"/"deny"）
+                props.getPermission().getRules().put(domain, s);
+            } else if (value instanceof Map<?, ?> m) { // pattern→action 映射
+                Map<String, String> normalized = normalizePermissionRule(m); // 规范化 action-sets 格式
+                props.getPermission().getRules().put(domain, normalized);
+            }
+        }
+    }
+    /** 绑定 Bundle 配置 — 委托 ProviderAgentBinder 处理 */
+    static void bindBundles(AgentRTProp props, Map<String, Object> root) {
+        ProviderAgentBinder.bindBundles(props, root);
+    }
+    /** 绑定工具开关配置 — 将 YAML 中的工具启用/禁用标志映射到 ToolsConfig */
+    static void bindTools(AgentRTProp props, Map<String, Object> toolsMap) {
+        if (toolsMap == null) return;
+        for (Map.Entry<String, Object> entry : toolsMap.entrySet()) {
+            if (entry.getValue() instanceof Boolean b) {
+                props.getTools().getFlags().put(entry.getKey(), b);
+            }
+        }
+    }
+    /** 绑定 Skills 配置 — 解析本地路径列表、远程 URL 列表和禁用外部标志 */
+    static void bindSkills(AgentRTProp props, Map<String, Object> skillsMap) {
+        if (skillsMap == null) return;
+        SkillsConfig sc = props.getSkills();
+        if (skillsMap.get("paths") instanceof List<?> pathsList) {
+            List<String> paths = new ArrayList<>();
+            for (Object p : pathsList) { if (p instanceof String s) paths.add(s); }
+            sc.setPaths(paths);
+        }
+        if (skillsMap.get("urls") instanceof List<?> urlsList) {
+            List<String> urls = new ArrayList<>();
+            for (Object u : urlsList) { if (u instanceof String s) urls.add(s); }
+            sc.setUrls(urls);
+        }
+        if (boolVal(skillsMap, "disableExternal", "disable_external")) sc.setDisableExternal(true);
+    }
+    /** 绑定日志配置 — 解析应用日志的存储路径 */
+    static void bindLogs(AgentRTProp props, Map<String, Object> logsMap) {
+        if (logsMap == null) return;
+        Map<String, Object> appLog = (Map<String, Object>) logsMap.get("app");
+        if (appLog != null) {
+            if (appLog.get("dir") instanceof String s) props.getLogs().getApp().setDir(s);
+            if (appLog.get("filename") instanceof String s) props.getLogs().getApp().setFilename(s);
+        }
+    }
+    /** 绑定定时任务开关 — 解析 job.enabled 标志 */
+    static void bindJob(AgentRTProp props, Map<String, Object> jobMap) {
+        if (jobMap == null) return;
+        if (jobMap.get("enabled") instanceof Boolean b) props.getJob().setEnabled(b);
+    }
+    /** 从 Map 中读取布尔值，兼容驼峰和下划线两种键名格式 */
+    static boolean boolVal(Map<String, Object> map, String camel, String snake) {
+        Object v = map.get(camel); // 先尝试驼峰格式
+        if (v == null) v = map.get(snake); // 再尝试下划线格式
+        return v instanceof Boolean b && b;
+    }
+    /**
+     * 规范化权限规则 — 将 YAML 中的 action-sets 格式转换为 pattern→action 映射。
+     *
+     * action-sets 格式：{allow: [pattern1, ...], deny: [pattern2, ...], ask: [pattern3, ...]}
+     * 输出格式：{pattern1: "allow", pattern2: "deny", pattern3: "ask"}
+     * 如果输入已经是 pattern→action 格式，则直接转换类型返回。
+     */
+    @SuppressWarnings("unchecked")
+    static Map<String, String> normalizePermissionRule(Map<?, ?> raw) {
+        // 检测是否为 action-sets 格式（value 中包含 List 类型）
+        boolean isActionSets = false;
+        for (Object v : raw.values()) {
+            if (v instanceof List) { isActionSets = true; break; }
+        }
+        // 不是 action-sets 格式，直接将 value 转为 String
+        if (!isActionSets) {
+            Map<String, String> result = new LinkedHashMap<>();
+            for (Map.Entry<?, ?> e : raw.entrySet()) {
+                result.put(String.valueOf(e.getKey()), String.valueOf(e.getValue()));
+            }
+            return result;
+        }
+        // 是 action-sets 格式，展开 allow/deny/ask 列表为 pattern→action 映射
+        Map<String, String> result = new LinkedHashMap<>();
+        List<String> denyList = raw.get("deny") instanceof List<?> l // 提取 deny 动作列表
+                ? l.stream().map(String::valueOf).toList() : List.of();
+        List<String> askList = raw.get("ask") instanceof List<?> l // 提取 ask 动作列表
+                ? l.stream().map(String::valueOf).toList() : List.of();
+        List<String> allowList = raw.get("allow") instanceof List<?> l // 提取 allow 动作列表
+                ? l.stream().map(String::valueOf).toList() : List.of();
+        // 按优先级展开：deny 最优先 → ask → allow（后者覆盖前者）
+        for (String pattern : denyList) result.put(pattern, "deny");
+        for (String pattern : askList) result.put(pattern, "ask");
+        for (String pattern : allowList) result.put(pattern, "allow");
+        return result;
+    }
+    /** 判断环境变量是否为 truthy 值（true/1） */
+    private static boolean truthy(String key) {
+        String value = System.getenv(key); // 读取指定环境变量
+        if (value == null) return false; // 未设置则返回 false
+        value = value.toLowerCase(); // 统一转小写判断
+        return "true".equals(value) || "1".equals(value);
+    }
+    /** 绑定环境变量到 props — 读取 AGENTRT_EXPERIMENTAL 和 AGENTRT_EXPERIMENTAL_LSP_TOOL */
+    static void bindEnvVars(AgentRTProp props) {
+        props.experimental = truthy("AGENTRT_EXPERIMENTAL"); // 实验性功能开关
+        props.lspTool = props.experimental || truthy("AGENTRT_EXPERIMENTAL_LSP_TOOL"); // LSP 工具开关（experimental 开启时也自动启用）
+    }
+}

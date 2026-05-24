@@ -1,0 +1,259 @@
+package com.winning.ihs.agentrt.sess.content;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import com.winning.ihs.agentrt.base.mapper.MapperHolder;
+import com.winning.ihs.agentrt.base.model.Todo;
+import com.winning.ihs.agentrt.base.utils.Bus;
+import com.winning.ihs.agentrt.base.utils.BusEvent;
+import com.winning.ihs.agentrt.core.project.Storage;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
+// 会话待办事项服务，管理待办事项的创建、更新和获取，对应 TS 侧的 SessionTodo
+// standalone 模式写 JSON 文件到 {sessionDir}/todo/{sessionID}.json
+// cluster 模式写 agentrt_todo 数据库表（delete+insert，对齐 TS 基线）
+public class SessionTodo {
+
+    private static final Logger log = LoggerFactory.getLogger(SessionTodo.class);
+
+    // 待办事项信息内部类，对齐 TS Todo.Info：只有 content/status/priority 三字段，无 id
+    public static class Info {
+        private String content; // 待办事项内容
+        private String status; // 待办事项状态: pending/in_progress/completed/cancelled
+        private String priority; // 待办事项优先级: high/medium/low
+        private String source; // 待办来源: plan(需用户确认) / skill(自动执行)
+
+        public Info() { }
+
+        public Info(String content) {
+            this.content = content;
+        }
+
+        public String getContent() { return this.content; }
+        public void setContent(String content) { this.content = content; }
+        public String getStatus() { return status; }
+        public void setStatus(String status) { this.status = status; }
+        public String getPriority() { return priority; }
+        public void setPriority(String priority) { this.priority = priority; }
+        public String getSource() { return source; }
+        public void setSource(String source) { this.source = source; }
+    }
+
+    // 待办事项更新事件定义
+    public static final BusEvent.Definition<UpdatedPayload> EventUpdated = BusEvent.define(
+            "todo.updated",
+            UpdatedPayload.class
+    );
+
+    // 待办事项更新事件载荷内部类
+    public static class UpdatedPayload {
+        private String sessionID; // 所属会话标识
+        private List<Info> todos; // 更新后的待办事项列表
+
+        public UpdatedPayload() { }
+
+        public UpdatedPayload(String sessionID) {
+            this.sessionID = sessionID;
+        }
+
+        public String getSessionID() { return this.sessionID; }
+        public void setSessionID(String sessionID) { this.sessionID = sessionID; }
+        public List<Info> getTodos() { return todos; }
+        public void setTodos(List<Info> todos) { this.todos = todos; }
+
+        public static Builder builder() { return new Builder(); }
+
+        // 待办事项更新事件载荷构建器内部类
+        public static class Builder {
+            private String sessionID;
+            private List<Info> todos;
+
+            public Builder() { }
+
+            public Builder sessionID(String sessionID) { this.sessionID = sessionID; return this; }
+            public Builder todos(List<Info> todos) { this.todos = todos; return this; }
+            public UpdatedPayload build() {
+                UpdatedPayload payload = new UpdatedPayload(sessionID);
+                payload.setTodos(todos);
+                return payload;
+            }
+        }
+    }
+
+    // 内存存储：会话标识 -> 待办事项列表
+    private static final ConcurrentHashMap<String, List<Info>> todoStore =
+            new ConcurrentHashMap<>();
+
+    // 执行标记：「全部执行」触发后置 true，session idle 时清除
+    // 执行期间 todo_add 禁止新增 pending 条目，只允许更新已有条目状态
+    private static final ConcurrentHashMap<String, Boolean> executingTodos =
+            new ConcurrentHashMap<>();
+
+    public static boolean isExecutingTodos(String sessionID) {
+        return sessionID != null && executingTodos.containsKey(sessionID);
+    }
+
+    public static void setExecutingTodos(String sessionID, boolean flag) {
+        if (flag) executingTodos.put(sessionID, true);
+        else executingTodos.remove(sessionID);
+    }
+
+    public static List<Info> currentTodos(String sessionID) {
+        return resolveTodos(todoStore.get(sessionID));
+    }
+
+    // 安全解析待办列表，null 时返回空列表
+    private static List<Info> resolveTodos(List<Info> x) {
+        return x != null ? x : List.of();
+    }
+
+    // 更新指定会话的待办事项：存入内存 + 按部署模式持久化 + 发布更新事件
+    // 对齐 TS: standalone 写文件，cluster 写数据库（delete+insert）
+    public static void update(String sessionID, List<Info> todos) {
+        todoStore.put(sessionID, todos);
+
+        if (Storage.isStandalone()) {
+            // standalone：写 JSON 文件到 {sessionDir}/todo/{sessionID}.json
+            Storage.write(new String[]{"todo", sessionID}, todos);
+        } else {
+            // cluster：写数据库（delete+insert，对齐 TS Todo.update）
+            writeTodoToDb(sessionID, todos);
+            // cluster + sessionDisk=true 时，同时写文件（兼容旧行为）
+            if (Storage.shouldWriteSessionToDisk()) {
+                Storage.write(new String[]{"todo", sessionID}, todos);
+            }
+        }
+
+        Bus.publish(EventUpdated, UpdatedPayload.builder()
+                .sessionID(sessionID)
+                .todos(todos)
+                .build());
+    }
+
+    // 获取指定会话的待办事项列表
+    // 优先从内存读取，miss 时按部署模式从持久化层回填
+    public static List<Info> get(String sessionID) {
+        List<Info> cached = todoStore.get(sessionID);
+        if (cached != null) return cached;
+
+        // 内存 miss — 从持久化层回填
+        if (Storage.isStandalone()) {
+            return loadTodoFromFile(sessionID);
+        } else {
+            return loadTodoFromDb(sessionID);
+        }
+    }
+
+    // standalone: 从 JSON 文件读取 todo 列表
+    // Storage.read 返回 List<LinkedHashMap>，需手动转换为 List<Info>
+    private static List<Info> loadTodoFromFile(String sessionID) {
+        try {
+            Object raw = Storage.read(new String[]{"todo", sessionID}, Object.class);
+            List<Info> result = new ArrayList<>();
+            if (raw instanceof List<?> list) {
+                for (Object item : list) {
+                    if (!(item instanceof Map<?, ?>)) continue;
+                    Map<?, ?> map = (Map<?, ?>) item;
+                    Info info = new Info();
+                    info.setContent(map.containsKey("content") ? String.valueOf(map.get("content")) : "");
+                    info.setStatus(map.containsKey("status") ? String.valueOf(map.get("status")) : "pending");
+                    info.setPriority(map.containsKey("priority") ? String.valueOf(map.get("priority")) : "medium");
+                    info.setSource(map.containsKey("source") ? String.valueOf(map.get("source")) : null);
+                    result.add(info);
+                }
+            }
+            if (!result.isEmpty()) {
+                todoStore.put(sessionID, result);
+            }
+            return result;
+        } catch (Exception e) {
+            return List.of();
+        }
+    }
+
+    // cluster: 从数据库读取 todo 列表
+    private static List<Info> loadTodoFromDb(String sessionID) {
+        try {
+            List<Todo> rows = MapperHolder.INSTANCE.todoMapper.listBySession(sessionID);
+            List<Info> result = new ArrayList<>();
+            for (Todo row : rows) {
+                Info info = new Info();
+                info.setContent(row.getContent());
+                info.setStatus(row.getStatus());
+                info.setPriority(row.getPriority());
+                info.setSource(row.getSource());
+                result.add(info);
+            }
+            if (!result.isEmpty()) {
+                todoStore.put(sessionID, result);
+            }
+            return result;
+        } catch (Exception e) {
+            log.warn("loadTodoFromDb failed: {}", e.getMessage());
+            return List.of();
+        }
+    }
+
+    // cluster: 写 todo 到数据库（delete+insert，对齐 TS Todo.update）
+    private static void writeTodoToDb(String sessionID, List<Info> todos) {
+        try {
+            MapperHolder.INSTANCE.todoMapper.deleteBySession(sessionID);
+            if (todos.isEmpty()) return;
+            long now = System.currentTimeMillis();
+            for (int i = 0; i < todos.size(); i++) {
+                Info info = todos.get(i);
+                Todo row = new Todo();
+                row.setSessionId(sessionID);
+                row.setContent(info.getContent());
+                row.setStatus(info.getStatus());
+                row.setPriority(info.getPriority());
+                row.setSource(info.getSource());
+                row.setPosition(i);
+                row.setCreatedAt(now);
+                row.setUpdatedAt(now);
+                MapperHolder.INSTANCE.todoMapper.insert(row);
+            }
+        } catch (Exception e) {
+            log.error("writeTodoToDb failed: {}", e.getMessage());
+        }
+    }
+
+    // 逐条更新指定会话中某条待办的状态，其余条目不变
+    // index 为待办列表中的位置（从 0 开始），newStatus 为新状态
+    // 触发内存更新 + 持久化 + Bus 事件推送
+    public static void updateStatus(String sessionID, int index, String newStatus) {
+        List<Info> current = get(sessionID);
+        if (current == null || current.isEmpty() || index < 0 || index >= current.size()) {
+            log.warn("updateStatus: invalid session or index, sessionID={}, index={}, size={}",
+                    sessionID, index, current == null ? 0 : current.size());
+            return;
+        }
+
+        List<Info> updated = new ArrayList<>(current);
+        updated.get(index).setStatus(newStatus);
+
+        // 全量持久化（复用 update 逻辑，但内存中只有一条状态变了）
+        todoStore.put(sessionID, updated);
+
+        if (Storage.isStandalone()) {
+            Storage.write(new String[]{"todo", sessionID}, updated);
+        } else {
+            writeTodoToDb(sessionID, updated);
+            if (Storage.shouldWriteSessionToDisk()) {
+                Storage.write(new String[]{"todo", sessionID}, updated);
+            }
+        }
+
+        Bus.publish(EventUpdated, UpdatedPayload.builder()
+                .sessionID(sessionID)
+                .todos(updated)
+                .build());
+    }
+
+    public static ConcurrentHashMap<String, List<Info>> getTodoStore() { return todoStore; }
+}

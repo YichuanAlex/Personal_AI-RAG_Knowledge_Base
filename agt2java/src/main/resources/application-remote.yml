@@ -1,0 +1,35 @@
+# agentrt-remote.yaml — 直连远程服务器配置（部署/无隧道场景）
+# 激活方式：在主配置中设置 profiles.active: remote
+# 无需 SSH 隧道，直接访问远程 IP/端口
+
+datasources:
+  agentrt:
+    host: 172.17.1.56
+    port: 5432
+    user: postgres
+    password: Postgres@123
+    database: postgres
+
+logs:
+  app:
+    dir: /root/agentrt/logs
+    filename: agentrt.log
+
+deployment:
+  mode: cluster
+  standalone:
+    memoryDir: .run/data/memory
+    sessionDir: .run/data
+    jobLogDir: .run/logs/jobLog
+  cluster:
+    sessionDisk: false
+    session: agentrt
+    memory: agentrt
+    jobLog: agentrt
+
+bundles:
+  - id: ihs_mdt
+    path: /root/ai_mdt/mdtagt
+    enabled: true
+    priority: 100
+    ui_proto: a2ui

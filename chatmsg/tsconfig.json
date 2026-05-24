@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "compilerOptions": {
+    "target": "ESNext",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "skipLibCheck": true,
+    "jsx": "preserve",
+    "isolatedModules": true,
+    "resolveJsonModule": true,
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+    "jsxImportSource": "vue",
+    "types": ["vite/client", "bun"],
+    "baseUrl": ".",
+    "plugins": [{ "name": "@vue/typescript-plugin" }],
+    "noEmit": true
+  },
+  "include": ["src/**/*.ts", "src/**/*.vue", "src/**/*.d.ts", "demo/**/*.ts", "demo/**/*.vue", "vite.config.ts"],
+  "vueCompilerOptions": {
+    "target": 3.5,
+    "strictTemplates": false,
+    "checkUnknownProps": false
+  }
+}

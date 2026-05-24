@@ -1,0 +1,44 @@
+# agentrt-local.yaml — 本地开发配置（访问本地 Docker PostgreSQL）
+# 激活方式：在主配置中设置 profiles.active: local
+
+datasources:
+  agentrt:
+    host: localhost
+    port: 5434
+    user: agserver
+    password: agserver123
+    database: agserver
+
+logs:
+  app:
+    dir: .run/logs
+    filename: agentrt.log
+
+# standalone 下记忆工具落盘到 deployment.standalone.memoryDir，需开启 memory
+memory:
+  enabled: true
+
+deployment:
+  mode: cluster
+  standalone:
+    memoryDir: .run/data/memory
+    sessionDir: .run/data
+    jobLogDir: .run/logs/jobLog
+  cluster:
+    sessionDisk: false
+    session: agentrt
+    memory: agentrt
+    jobLog: agentrt
+
+bundles:
+  - id: ihs_mdt
+    path: /Users/admin/Documents/agentrt/ihsmdt/mdt-agt
+    enabled: true
+    priority: 100
+    ui_proto: a2ui
+    database:  /Users/admin/Documents/agentrt/ihsmdt/mdt-agt/dbs/dbs.yaml
+
+stability:
+  # 投研类长任务在连续工具调用后，模型可能超过 120s 才返回下一 chunk
+  # 本地调试将 chunk 超时放宽到 5 分钟，避免执行末尾被误判为 error。
+  stream_chunk_timeout: 300000

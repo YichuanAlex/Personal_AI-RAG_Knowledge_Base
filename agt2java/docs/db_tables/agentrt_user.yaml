@@ -1,0 +1,70 @@
+table: agentrt_user
+
+columns:
+  - name: id
+    type: TEXT
+    primary_key: true
+  - name: username
+    type: TEXT
+    not_null: true
+    unique: true
+  - name: password
+    type: TEXT
+    not_null: true
+  - name: display_name
+    type: TEXT
+  - name: role
+    type: TEXT
+    not_null: true
+    default: "'user'"
+  - name: status
+    type: INTEGER
+    not_null: true
+    default: 1
+  - name: created_at
+    type: CHAR(19)
+    not_null: true
+  - name: updated_at
+    type: CHAR(19)
+    not_null: true
+  - name: pmis_id
+    type: TEXT
+  - name: source
+    type: TEXT
+    default: "'local'"
+  - name: employee_code
+    type: TEXT
+  - name: email
+    type: TEXT
+  - name: phone
+    type: TEXT
+  - name: dept_id
+    type: TEXT
+  - name: dept_name
+    type: TEXT
+
+indexes:
+  - name: idx_agentrt_user_pmis_id
+    columns: [pmis_id]
+  - name: idx_agentrt_user_employee_code
+    columns: [employee_code]
+  - name: idx_agentrt_user_source
+    columns: [source]
+
+init:
+  insert_if_empty: true
+  rows:
+    - id: usr_admin
+      username: admin
+      password_plain: 19Uu17K#
+      display_name: 管理员
+      role: admin
+      status: 1
+  ensure_by: username
+  ensure_rows:
+    - id: anonymous
+      username: anonymous
+      password_plain: anonymous_nologin
+      display_name: 匿名用户
+      role: user
+      status: 1

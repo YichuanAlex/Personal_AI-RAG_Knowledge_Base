@@ -1,0 +1,52 @@
+# Agentrt 记忆表。unique_together 已由本 YAML 定义；GIN FTS、pgvector 由 PgMemoryStore.init() 管理。
+description: "记忆表。存储 AI 记忆条目（文件片段），按 (directory, user_id, path) 去重。FTS 和向量索引由运行时管理。"
+table: agentrt_memory
+
+columns:
+  - name: id
+    type: TEXT
+    primary_key: true
+    desc: "记忆条目唯一标识"
+  - name: directory
+    type: TEXT
+    not_null: true
+    desc: "记忆作用目录（ontology 路径）"
+  - name: user_id
+    type: TEXT
+    desc: "记忆所属用户 ID，引用 agentrt_user.id"
+  - name: path
+    type: TEXT
+    not_null: true
+    desc: "源文件路径，用于定位记忆来源"
+  - name: content
+    type: TEXT
+    not_null: true
+    desc: "记忆内容（原始文本）"
+  - name: content_tokens
+    type: TEXT
+    desc: "分词结果（全文检索 FTS 用）"
+  - name: content_hash
+    type: TEXT
+    desc: "内容哈希值（增量更新去重用）"
+  - name: created_at
+    type: CHAR(19)
+    not_null: true
+    desc: "创建时间（Unix 毫秒时间戳）"
+  - name: updated_at
+    type: CHAR(19)
+    not_null: true
+    desc: "更新时间（Unix 毫秒时间戳）"
+
+references:
+  - column: user_id
+    ref_table: agentrt_user
+    ref_column: id
+
+indexes:
+  - name: idx_memory_dir_user
+    columns: [directory, user_id]
+
+unique_together:
+  - [directory, user_id, path]
+
+init: null

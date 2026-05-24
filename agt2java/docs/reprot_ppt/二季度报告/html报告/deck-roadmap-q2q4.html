@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>灵犀智能体平台 · 2026 Q2–Q4 技术开发路线图</title>
+  <style>
+    :root {
+      --font: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+      --mono: ui-monospace, "SF Mono", "Cascadia Code", "Consolas", monospace;
+      --blue: #1950B7;
+      --blue-light: #618ACB;
+      --blue-pale: #EAF1F7;
+      --bg-start: #F7F9FD;
+      --bg-end: #EAF2FC;
+      --card-border: #E6ECF3;
+      --text-dark: #1a2332;
+      --text-body: #3d4f66;
+      --text-muted: #5a6578;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100vw; height: 100vh; overflow: hidden;
+      font-family: var(--font);
+      background: linear-gradient(172deg, #F7F9FD 0%, #EAF2FC 48%, #F2F5FA 100%);
+      color: var(--text-dark);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .canvas {
+      width: 100%; height: 100%;
+      padding: 20px 32px 14px;
+      display: flex; flex-direction: column;
+      gap: 0;
+    }
+
+    /* ---- 页眉 ---- */
+    .header {
+      flex-shrink: 0;
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .header h1 {
+      font-size: 52px; font-weight: 800; letter-spacing: 0.04em;
+      color: var(--blue);
+    }
+    .header .sub {
+      font-size: 22px; color: var(--text-muted);
+      display: flex; align-items: center; gap: 8px;
+    }
+    .header .sub strong { color: var(--blue); font-weight: 800; }
+    .header .sub .dot-sep { opacity: 0.35; }
+
+    /* ---- 时间轴 ---- */
+    .timeline-strip {
+      flex-shrink: 0;
+      padding: 0 6px 34px;
+      position: relative;
+      margin-bottom: 4px;
+    }
+    .timeline-bar {
+      width: 100%; height: 5px;
+      background: linear-gradient(90deg, #1950B7 0%, #618ACB 50%, #94B8E8 100%);
+      border-radius: 2px; position: relative;
+    }
+    .tl-dot {
+      position: absolute; top: 50%;
+      width: 16px; height: 16px; border-radius: 50%;
+      border: 3px solid;
+      transform: translate(-50%, -50%);
+    }
+    .tl-label {
+      position: absolute; top: 20px; left: 50%;
+      transform: translateX(-50%);
+      font-size: 20px; font-weight: 800; white-space: nowrap;
+      display: flex; align-items: center; gap: 4px;
+    }
+    .tl-q2 { left: 16.7%; border-color: #1950B7; background: #1950B7; }
+    .tl-q2 .tl-label { color: #1950B7; }
+    .tl-q3 { left: 50%; border-color: #618ACB; background: #618ACB; }
+    .tl-q3 .tl-label { color: #618ACB; }
+    .tl-q4 { left: 83.3%; border-color: #94B8E8; background: #94B8E8; }
+    .tl-q4 .tl-label { color: #94B8E8; }
+
+    /* ---- 三列主体 ---- */
+    .cols-3 {
+      flex: 1; min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    /* ---- 季度列 ---- */
+    .q-col {
+      display: flex; flex-direction: column; gap: 9px;
+      min-height: 0;
+    }
+    .q-head {
+      flex-shrink: 0;
+      text-align: center;
+      padding: 12px 14px; border-radius: 10px;
+      font-size: 30px; font-weight: 800; letter-spacing: 0.04em;
+    }
+    .q-head.q2 { background: #EAF1F7; color: #1950B7; border: 1px solid rgba(25,80,183,0.15); }
+    .q-head.q3 { background: #EAF1F7; color: #1950B7; border: 1px solid rgba(25,80,183,0.15); }
+    .q-head.q4 { background: #EAF1F7; color: #1950B7; border: 1px solid rgba(25,80,183,0.15); }
+    .q-head small { display: block; font-size: 17px; font-weight: 600; opacity: 0.7; margin-top: 3px; }
+
+    .q-body {
+      flex: 1; min-height: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: repeat(4, 1fr);
+      gap: 7px;
+    }
+
+    /* ---- 卡片 ---- */
+    .card {
+      background: #fff;
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      box-shadow: 0 4px 20px rgba(25,80,183,0.10);
+      overflow: hidden;
+      display: flex; flex-direction: column;
+    }
+    .card-header {
+      display: flex; align-items: center; gap: 8px;
+      margin-bottom: 6px; flex-shrink: 0;
+    }
+    .card-mod {
+      font-size: 15px; font-weight: 800; letter-spacing: 0.03em;
+      padding: 3px 8px; border-radius: 4px; white-space: nowrap;
+    }
+    .mod-kernel { background: rgba(25,80,183,0.08); color: #1950B7; border: 1px solid rgba(25,80,183,0.18); }
+    .mod-pool { background: rgba(97,138,203,0.08); color: #4169A0; border: 1px solid rgba(97,138,203,0.18); }
+    .mod-acm { background: rgba(70,130,180,0.08); color: #3A6B9F; border: 1px solid rgba(70,130,180,0.18); }
+    .mod-mcp { background: rgba(25,80,183,0.08); color: #1950B7; border: 1px solid rgba(25,80,183,0.18); }
+    .mod-ops { background: rgba(97,138,203,0.08); color: #4169A0; border: 1px solid rgba(97,138,203,0.18); }
+    .mod-designer { background: rgba(25,80,183,0.08); color: #1950B7; border: 1px solid rgba(25,80,183,0.18); }
+    .mod-platform { background: rgba(97,138,203,0.08); color: #4169A0; border: 1px solid rgba(97,138,203,0.18); }
+
+    .card-prio {
+      font-size: 15px; font-weight: 800; padding: 3px 8px; border-radius: 4px;
+      margin-left: auto; white-space: nowrap;
+    }
+    .p0 { background: #C53030; color: #fff; border: 1px solid #C53030; }
+    .p1 { background: rgba(25,80,183,0.10); color: #1950B7; border: 1px solid rgba(25,80,183,0.25); }
+    .p2 { background: rgba(97,138,203,0.10); color: #618ACB; border: 1px solid rgba(97,138,203,0.20); }
+
+    .card-icon {
+      width: 22px; height: 22px;
+      flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .card-icon svg {
+      display: block;
+    }
+
+    .card-title {
+      font-size: 20px; font-weight: 800; color: var(--text-dark);
+      line-height: 1.35; margin-bottom: 5px; flex-shrink: 0;
+    }
+    .card-items {
+      margin: 0; padding-left: 18px;
+      font-size: 17px; line-height: 1.5;
+      color: var(--text-body);
+      flex: 1; overflow: hidden;
+    }
+    .card-items li { margin: 2px 0; color: #2d3a4f; line-height: 1.45; }
+    .card-items li code {
+      font-size: 16px;
+      background: rgba(25,80,183,0.08); color: #1950B7;
+      padding: 1px 5px; border-radius: 3px;
+      font-family: var(--mono);
+    }
+
+    @media print {
+      html, body { background: #F7F9FD; -webkit-print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="canvas">
+
+  <div class="header">
+    <h1>
+        <svg style="width:52px;height:52px;vertical-align:middle;margin-right:6px;position:relative;top:-3px" viewBox="0 0 48 48" fill="none">
+          <rect x="8" y="8" width="32" height="32" rx="6" stroke="#1950B7" stroke-width="2.5" fill="rgba(25,80,183,0.06)"/>
+          <rect x="16" y="16" width="16" height="16" rx="3" stroke="#1950B7" stroke-width="2" fill="rgba(25,80,183,0.04)"/>
+          <circle cx="24" cy="24" r="4" fill="#1950B7"/>
+          <line x1="8" y1="20" x2="3" y2="20" stroke="#618ACB" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="8" y1="28" x2="3" y2="28" stroke="#618ACB" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="40" y1="20" x2="45" y2="20" stroke="#618ACB" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="40" y1="28" x2="45" y2="28" stroke="#618ACB" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="20" y1="8" x2="20" y2="3" stroke="#618ACB" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="28" y1="8" x2="28" y2="3" stroke="#618ACB" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="20" y1="40" x2="20" y2="45" stroke="#618ACB" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="28" y1="40" x2="28" y2="45" stroke="#618ACB" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        灵犀智能体平台 2026 技术开发路线图</h1>
+    <div class="sub">
+      <span><strong>灵犀智能体</strong>从 MVP 到 SaaS 全生命周期</span>
+      <span class="dot-sep">·</span>
+      <span>驱动 <strong>18+ 控制中心模块</strong>陆续上线</span>
+    </div>
+  </div>
+
+  <div class="timeline-strip">
+    <div class="timeline-bar">
+      <span class="tl-dot tl-q2" data-label="Q2 · 基础补齐">
+        <span class="tl-label">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1950B7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          Q2 · 基础补齐
+        </span>
+      </span>
+      <span class="tl-dot tl-q3" data-label="Q3 · 核心深化">
+        <span class="tl-label">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#618ACB" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+          Q3 · 核心深化
+        </span>
+      </span>
+      <span class="tl-dot tl-q4" data-label="Q4 · 生态商业化">
+        <span class="tl-label">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#94B8E8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15 9 22 9 16 14 18 21 12 17 6 21 8 14 2 9 9 9"/></svg>
+          Q4 · 生态商业化
+        </span>
+      </span>
+    </div>
+  </div>
+
+  <div class="cols-3">
+
+    <!-- ==================== Q2 ==================== -->
+    <div class="q-col">
+      <div class="q-head q2">
+        <svg style="width:26px;height:26px;vertical-align:middle;margin-right:2px;position:relative;top:-1px" viewBox="0 0 24 24" fill="none" stroke="#1950B7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        2026 Q2 <small>4月 – 6月 · 基础补齐 &amp; MVP 交付</small></div>
+      <div class="q-body">
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-mod mod-kernel">内核 AI</span>
+            <span class="card-prio p0">P0</span>
+          </div>
+          <div class="card-title">会话压缩升级（3→5+ 层）</div>
+          <ul class="card-items">
+            <li>增量摘要 + 分层摘要机制</li>
+            <li>关键消息 <code>tail</code> 保护（最后 N 条不截断）</li>
+            <li>Post-compact 上下文恢复与质量校验</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-mod mod-kernel">内核 AI</span>
+            <span class="card-prio p0">P0</span>
+          </div>
+          <div class="card-title">Plugin 安全机制强化</div>
+          <ul class="card-items">
+            <li>Hook 阻止语义（<code>exit code 2</code>）</li>
+            <li>Hook trust/sandbox 分级机制</li>
+            <li>Shell 命令注入防护 &amp; 参数脱敏</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-mod mod-kernel">内核 AI</span>
+            <span class="card-prio p0">P0</span>
+          </div>
+          <div class="card-title">Skill 与记忆机制扩展</div>
+          <ul class="card-items">
+            <li>Skill 指定 <code>model</code> / <code>tools</code> / <code>mcp</code> / <code>steps</code></li>
+            <li><code>user</code> / <code>feedback</code> / <code>project</code> / <code>reference</code> 四类记忆</li>
+            <li><code>MEMORY.md</code> 索引 + 衰减防护</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-mod mod-mcp">MCP+ 隔离</span>
+            <span class="card-prio p0">P0</span>
+          </div>
+          <div class="card-title">MCP 传输协议扩展</div>
+          <ul class="card-items">
+            <li>3→5 种传输（+WebSocket +HTTP-SSE）</li>
+            <li>连接健康检查与自动重连</li>
+            <li>请求路由与负载均衡基础</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-mod mod-pool">池化平台</span>
+            <span class="card-prio p1">P1</span>
+          </div>
+          <div class="card-title">Agent 实例池化</div>
+          <ul class="card-items">
+            <li>Agent 实例预创建 + 热启动</li>
+            <li>生命周期管理（创建→运行→销毁→回收）</li>
+            <li>K8S 基座部署（单集群 MVP）</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-mod mod-platform">控制中心</span>
+            <span class="card-prio p1">P1</span>
+          </div>
+          <div class="card-title">控制中心前端 MVP 上线</div>
+          <ul class="card-items">
+            <li>Dashboard 总览 + 8 个系统 Avatar 管理</li>
+            <li>6 个 MCP 服务管理 + 5 个知识库管理</li>
+            <li>会话管理 + 3 个工作区 + 定时任务</li>
+            <li>Bot 通道：企微 + Web 嵌入</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-mod mod-acm">ACM 上下文</span>
+            <span class="card-prio p0">P0</span>
+          </div>
+          <div class="card-title">上下文管理基础</div>
+          <ul class="card-items">
+            <li>会话级上下文生命周期（创建/累积/归档）</li>
+            <li>长会话自动摘要——与压缩联动</li>
+            <li>系统提示词 + 工具返回结果注入</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-mod mod-platform">A2UI</span>
+            <span class="card-prio p0">P0</span>
+          </div>
+          <div class="card-title">A2UI 渲染闭环收尾</div>
+          <ul class="card-items">
+            <li>chatmsg processMessages2 对接完成</li>
+            <li>主站（3400）SSE question 事件打通</li>
+            <li>模板元数据补全（推荐 mode + 通道）</li>
+          </ul>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ==================== Q3 ==================== -->
+    <div class="q-col">
+      <div class="q-head q3">
+        <svg style="width:26px;height:26px;vertical-align:middle;margin-right:2px;position:relative;top:-1px" viewBox="0 0 24 24" fill="none" stroke="#1950B7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+        2026 Q3 <small>7月 – 9月 · 核心能力深化</small></div>
+      <div class="q-body">
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-mod mod-kernel">内核 AI</span>
+            <span class="card-prio p0">P0</span>
+          </div>
+          <div class="card-title">Sub-Agent 体系升级</div>
+          <ul class="card-items">
+            <li>7 种 Agent 类型（增加 Swarm 模式）</li>
+            <li>Worktree 隔离执行 + 文件系统沙箱</li>
+            <li>MDT Coordinator 生产级：冲突解决 + 证据追溯</li>
+            <li>跨 Agent 状态同步与消息路由</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-mod mod-acm">ACM 上下文</span>
+            <span class="card-prio p0">P0</span>
+          </div>
+          <div class="card-title">多模态上下文管理</div>
+          <ul class="card-items">
+            <li>文本 + 图像 + 结构化数据统一管理</li>
+            <li>跨模态上下文关联与检索</li>
+            <li>上下文注入策略引擎（按场景可配）</li>
+            <li>跨会话上下文继承与共享</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-mod mod-mcp">MCP+ 隔离</span>
+            <span class="card-prio p0">P0</span>
+          </div>
+          <div class="card-title">MCP+ 安全隔离平台</div>
+          <ul class="card-items">
+            <li>协议转换网关：MCP → 内部协议统一代理</li>
+            <li>工具调用沙箱（网络 ACL + 文件系统限制）</li>
+            <li>身份穿透：用户身份 → 后端系统透传</li>
+            <li>数据脱敏与敏感字段拦截</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-mod mod-ops">AgentOps</span>
+            <span class="card-prio p1">P1</span>
+          </div>
+          <div class="card-title">AgentOps 智能运维上线</div>
+          <ul class="card-items">
+            <li>全链路追踪（Tracing）+ 指标（Metrics）+ 日志（Logging）</li>
+            <li>7 项服务健康诊断 + 告警（CRITICAL/WARNING/INFO）</li>
+            <li>根因分析 + 一键诊断报告导出</li>
+            <li>Token 消耗统计 / 模型成本分析</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-mod mod-platform">控制中心</span>
+            <span class="card-prio p1">P1</span>
+          </div>
+          <div class="card-title">ABAC 权限矩阵 &amp; 数据隔离</div>
+          <ul class="card-items">
+            <li>技能级 ABAC（属性访问控制）权限矩阵</li>
+            <li>5 级数据范围隔离规则 + 策略引擎</li>
+            <li>操作审计日志全量记录</li>
+            <li>角色管理 + 用户权限矩阵 UI</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-mod mod-platform">控制中心</span>
+            <span class="card-prio p2">P2</span>
+          </div>
+          <div class="card-title">开发者体验与通道扩展</div>
+          <ul class="card-items">
+            <li>agentrt CLI 工具（独立命令行入口）</li>
+            <li>Tools 25→40+ 扩展、Skill 远程发现与分发</li>
+            <li>6 通道：企微/钉钉/飞书/微信/Web/API</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-mod mod-pool">池化平台</span>
+            <span class="card-prio p1">P1</span>
+          </div>
+          <div class="card-title">弹性伸缩 &amp; GPU 调度</div>
+          <ul class="card-items">
+            <li>K8S HPA/VPA 集成（基于 QPS + 会话数）</li>
+            <li>GPU 节点动态调度（模型推理隔离）</li>
+            <li>有状态/无状态 Agent 分类调度</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-mod mod-platform">A2UI</span>
+            <span class="card-prio p0">P0</span>
+          </div>
+          <div class="card-title">A2UI 场景扩展</div>
+          <ul class="card-items">
+            <li>医疗模板 10→30+（诊断/报告/随访场景）</li>
+            <li>A2UI 协议 v0.9→v1.0 适配</li>
+            <li>控制中心内 A2UI 可视化预览面板</li>
+          </ul>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ==================== Q4 ==================== -->
+    <div class="q-col">
+      <div class="q-head q4">
+        <svg style="width:26px;height:26px;vertical-align:middle;margin-right:2px;position:relative;top:-1px" viewBox="0 0 24 24" fill="none" stroke="#1950B7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15 9 22 9 16 14 18 21 12 17 6 21 8 14 2 9 9 9"/></svg>
+        2026 Q4 <small>10月 – 12月 · 生态 &amp; 商业化</small></div>
+      <div class="q-body">
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-mod mod-pool">池化平台</span>
+            <span class="card-prio p0">P0</span>
+          </div>
+          <div class="card-title">多租户 SaaS 隔离</div>
+          <ul class="card-items">
+            <li>租户级 Agent 实例 / 数据 / 配置 / 会话全隔离</li>
+            <li>资源配额管理（CPU/内存/GPU/存储/Tokens）</li>
+            <li>按需计费模型（Token 用量 + 实例时长）</li>
+            <li>租户自助开通 + 管理后台</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-mod mod-designer">Designer</span>
+            <span class="card-prio p1">P1</span>
+          </div>
+          <div class="card-title">Agent Designer（低代码工作台）</div>
+          <ul class="card-items">
+            <li>拖拽式 Agent 工作流可视化编排</li>
+            <li>非专业开发者可创建 Agent（低代码）</li>
+            <li>开发即部署：设计完成一键上线</li>
+            <li>内置医疗场景模板库（MDT/诊断/报告）</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-mod mod-designer">Marketplace</span>
+            <span class="card-prio p1">P1</span>
+          </div>
+          <div class="card-title">Agent Marketplace 内市场</div>
+          <ul class="card-items">
+            <li>完整闭环：发布 → 审核 → 订阅 → 部署 → 初始化</li>
+            <li>Agent / Skill / Tool 三级发布粒度</li>
+            <li>版本管理 + 兼容性检查 + 评分评论</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-mod mod-ops">AgentOps</span>
+            <span class="card-prio p1">P1</span>
+          </div>
+          <div class="card-title">成本管控 &amp; 自愈体系</div>
+          <ul class="card-items">
+            <li>模型调用成本实时分析 + 预算告警</li>
+            <li>资源利用率优化（实例回收 / 降级策略）</li>
+            <li>自愈修复引擎（自动重启 / 降级 / 切换）</li>
+            <li>告警收敛 + 多通道通知（企微/邮件/短信）</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-mod mod-kernel">内核 AI</span>
+            <span class="card-prio p1">P1</span>
+          </div>
+          <div class="card-title">多模型路由 &amp; 灾备</div>
+          <ul class="card-items">
+            <li>多模型智能路由（成本/延迟/质量自动选择）</li>
+            <li>模型故障自动切换（failover）+ 降级策略</li>
+            <li>模型效果 A/B Test 平台</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-mod mod-platform">控制中心</span>
+            <span class="card-prio p2">P2</span>
+          </div>
+          <div class="card-title">生产就绪与合规</div>
+          <ul class="card-items">
+            <li>系统配置：模型/Key/存储/日志保留策略</li>
+            <li>8 节点集群管理 + K8S 生产级多 AZ 部署</li>
+            <li>灰度发布 + 等保三级合规审计</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-mod mod-acm">ACM 上下文</span>
+            <span class="card-prio p0">P0</span>
+          </div>
+          <div class="card-title">长周期记忆 &amp; 知识演化</div>
+          <ul class="card-items">
+            <li>跨会话用户画像积累（偏好/习惯/历史决策）</li>
+            <li>知识库自动更新与过期检测</li>
+            <li>记忆衰减模型 + 重要性评分自动调整</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-mod mod-platform">A2UI</span>
+            <span class="card-prio p0">P0</span>
+          </div>
+          <div class="card-title">A2UI 表单设计器与模板市场</div>
+          <ul class="card-items">
+            <li>可视化 A2UI 表单设计器（拖拽生成 JSON）</li>
+            <li>A2UI 模板市场上架（与 Marketplace 联动）</li>
+            <li>医疗场景模板库 50+</li>
+          </ul>
+        </div>
+
+      </div>
+    </div>
+
+  </div><!-- /cols-3 -->
+
+</div><!-- /canvas -->
+
+<script>
+(function() {
+  const icons = {
+    'mod-kernel': '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1950B7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15 9 22 9 16 14 18 21 12 17 6 21 8 14 2 9 9 9"/></svg>',
+    'mod-pool': '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1950B7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="7" rx="1"/><rect x="3" y="14" width="18" height="7" rx="1"/></svg>',
+    'mod-acm': '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1950B7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>',
+    'mod-mcp': '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1950B7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>',
+    'mod-ops': '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1950B7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>',
+    'mod-designer': '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1950B7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>',
+    'mod-platform': '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1950B7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>',
+  };
+  const a2uiIcon = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1950B7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="8" height="8" rx="1.5"/><rect x="14" y="2" width="8" height="8" rx="1.5"/><rect x="2" y="14" width="8" height="8" rx="1.5"/><rect x="14" y="14" width="8" height="8" rx="1.5"/></svg>';
+
+  document.querySelectorAll('.card-header').forEach(header => {
+    const mod = header.querySelector('.card-mod');
+    if (!mod) return;
+    const span = document.createElement('span');
+    span.className = 'card-icon';
+    if (mod.textContent.trim() === 'A2UI') {
+      span.innerHTML = a2uiIcon;
+    } else {
+      for (const [cls, icon] of Object.entries(icons)) {
+        if (mod.classList.contains(cls)) {
+          span.innerHTML = icon;
+          break;
+        }
+      }
+    }
+    header.insertBefore(span, mod);
+  });
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,36 @@
+# agentrt-tianchw.yaml — 天创环境配置（通过 SSH 隧道访问远程服务）
+# 激活方式：在主配置中设置 profiles.active: tianchw
+# 前置条件：先启动 SSH 隧道
+
+datasources:
+  agentrt:
+    host: 127.0.0.1
+    port: 8082
+    user: postgres
+    password: Postgres@123
+    database: postgres
+
+logs:
+  app:
+    dir: .run/logs
+    filename: agentrt.log
+
+deployment:
+  mode: standalone
+  standalone:
+    memoryDir: .run/data/memory
+    sessionDir: .run/data
+    jobLogDir: .run/logs/jobLog
+  cluster:
+    sessionDisk: false
+    session: agentrt
+    memory: agentrt
+    jobLog: agentrt
+
+
+bundles:
+  - id: ihs_mdt
+    path:  /Users/admin/Documents/agentrt/ihsmdt/mdt-agt
+    enabled: true
+    priority: 100
+    ui_proto: a2ui

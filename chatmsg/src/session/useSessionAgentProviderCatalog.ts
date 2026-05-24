@@ -1,0 +1,126 @@
+import { computed, ref, watch, type ComputedRef } from "vue"
+import { fetchAgents, fetchProviders } from "./SessionApi"
+import type { AgentOption, ProviderOption } from "../sespage/SessionMainColumn.types"
+
+/** 模块级缓存：同一 directory 的 catalog 数据供新组件实例立即使用，避免渲染时序竞争导致显示原始名称 */
+const catalogCache = new Map<string, { agents: AgentOption[]; providers: ProviderOption[] }>()
+
+function catalogWatchSignature(
+  dir: string,
+  agents: AgentOption[] | undefined,
+  providers: ProviderOption[] | undefined,
+): string {
+  const a = agents === undefined ? "fetch" : `override:${agents.length}`
+  const p = providers === undefined ? "fetch" : `override:${providers.length}`
+  return `${dir}|${a}|${p}`
+}
+
+function sameAgentCatalog(a: AgentOption[], b: AgentOption[]): boolean {
+  if (a.length !== b.length) return false
+  for (let i = 0; i < a.length; i++) {
+    if (a[i].name !== b[i].name) return false
+    if ((a[i].display_name ?? "") !== (b[i].display_name ?? "")) return false
+  }
+  return true
+}
+
+function sameProviderCatalog(a: ProviderOption[], b: ProviderOption[]): boolean {
+  if (a.length !== b.length) return false
+  for (let i = 0; i < a.length; i++) {
+    if (a[i].id !== b[i].id) return false
+    const am = a[i].models ?? {}
+    const bm = b[i].models ?? {}
+    const aKeys = Object.keys(am)
+    const bKeys = Object.keys(bm)
+    if (aKeys.length !== bKeys.length) return false
+    for (const k of aKeys) {
+      if (!bm[k]) return false
+      if ((am[k].name ?? am[k].id ?? k) !== (bm[k].name ?? bm[k].id ?? k)) return false
+    }
+  }
+  return true
+}
+
+/**
+ * 未由宿主传入 `agents` / `providers` 时，按工作区 directory 从 AgentRT 拉取 `/agent` 与 `/provider`。
+ * 显式传入（含空数组）则完全使用传入数据，不发起请求。
+ */
+export function useSessionAgentProviderCatalog(
+  getDirectory: () => string,
+  getPropsAgents: () => AgentOption[] | undefined,
+  getPropsProviders: () => ProviderOption[] | undefined,
+): { agents: ComputedRef<AgentOption[]>; providers: ComputedRef<ProviderOption[]> } {
+  const fetchedAgents = ref<AgentOption[]>([])
+  const fetchedProviders = ref<ProviderOption[]>([])
+  let loadSeq = 0
+  let lastWatchSig = ""
+
+  // 创建时立即从缓存填充，保证首帧渲染有正确的显示名称
+  const initDir = getDirectory()
+  const cached = initDir ? catalogCache.get(initDir) : undefined
+  if (cached) {
+    fetchedAgents.value = cached.agents
+    fetchedProviders.value = cached.providers
+  }
+
+  async function loadFromBackend() {
+    const needAgents = getPropsAgents() === undefined
+    const needProviders = getPropsProviders() === undefined
+    if (!needAgents && !needProviders) return
+
+    const dir = getDirectory()
+    if (!dir) return
+    const seq = ++loadSeq
+    try {
+      const [agents, providers] = await Promise.all([fetchAgents(dir), fetchProviders(dir)])
+      if (seq !== loadSeq) return
+      if (needAgents) {
+        const next = agents.filter((a) => !a.hidden && a.mode !== "subagent") as AgentOption[]
+        if (!sameAgentCatalog(fetchedAgents.value, next)) fetchedAgents.value = next
+      }
+      if (needProviders) {
+        const next = providers.all as ProviderOption[]
+        if (!sameProviderCatalog(fetchedProviders.value, next)) fetchedProviders.value = next
+      }
+      catalogCache.set(dir, { agents: fetchedAgents.value, providers: fetchedProviders.value })
+    } catch {
+      if (seq !== loadSeq) return
+      const fallback = catalogCache.get(dir)
+      if (needAgents && fetchedAgents.value.length === 0 && fallback?.agents.length) {
+        fetchedAgents.value = fallback.agents
+      }
+      if (needProviders && fetchedProviders.value.length === 0 && fallback?.providers.length) {
+        fetchedProviders.value = fallback.providers
+      }
+    }
+  }
+
+  watch(
+    () => {
+      const dir = getDirectory()
+      return catalogWatchSignature(dir, getPropsAgents(), getPropsProviders())
+    },
+    (sig) => {
+      if (sig === lastWatchSig) return
+      lastWatchSig = sig
+      const dir = getDirectory()
+      const cachedNow = dir ? catalogCache.get(dir) : undefined
+      if (cachedNow && getPropsAgents() === undefined) fetchedAgents.value = cachedNow.agents
+      if (cachedNow && getPropsProviders() === undefined) fetchedProviders.value = cachedNow.providers
+      void loadFromBackend()
+    },
+    { immediate: true },
+  )
+
+  const agents = computed(() => {
+    const p = getPropsAgents()
+    return p !== undefined ? p : fetchedAgents.value
+  })
+
+  const providers = computed(() => {
+    const p = getPropsProviders()
+    return p !== undefined ? p : fetchedProviders.value
+  })
+
+  return { agents, providers }
+}

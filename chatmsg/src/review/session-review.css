@@ -1,0 +1,28 @@
+[data-component="session-review"] {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 100%;
+  overflow-y: auto;
+  scrollbar-width: none;
+  contain: strict;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  [data-slot="session-review-diff-item"] {
+    &[data-selected] {
+      [data-slot="session-review-diff-wrapper"] {
+        box-shadow: var(--shadow-xs-border-select);
+        border-radius: var(--radius-lg);
+      }
+    }
+  }
+
+  [data-slot="session-review-diff-wrapper"] {
+    position: relative;
+    overflow: hidden;
+    --line-comment-z: 5;
+    --line-comment-popover-z: 30;
+  }
+}

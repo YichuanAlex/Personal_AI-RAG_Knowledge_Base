@@ -1,0 +1,131 @@
+package com.winning.ihs.agentrt.chat.core;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import com.winning.ihs.agentrt.core.project.Instance;
+import com.winning.ihs.agentrt.base.service.AgentService;
+import com.winning.ihs.agentrt.core.agents.AgentInfo;
+import com.winning.ihs.agentrt.core.skills.SkillService;
+import com.winning.ihs.agentrt.core.skills.SkillFmt;
+import com.winning.ihs.agentrt.chat.resolve.SystemPrompt;
+
+import java.util.Date;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * 系统提示构建器 — 组装 LLM 系统提示内容。
+ *
+ * 从 LoopTurn.java 提取：buildSystemPrompt()、buildReminder()、loadInstructionPrompt()。
+ */
+public class SystemPromptBuilder {
+
+    private static final Logger log = LoggerFactory.getLogger(SystemPromptBuilder.class); // 日志器
+
+    /**
+     * 构建完整的系统提示字符串。
+     *
+     * @param template          PromptTemplate（含 agent 和系统提示基础）
+     * @param modelId           模型 ID
+     * @param extraSystemPrompt 额外的系统提示内容
+     * @return 完整的系统提示字符串
+     */
+    public static String buildSystemPrompt(PromptTemplate template, String modelId, String extraSystemPrompt) {
+        StringBuilder sb = new StringBuilder();
+        sb.append(String.join("\n\n", SystemPrompt.provider(modelId)));
+        sb.append("\n\n");
+        sb.append(template.getSystemPrompt());
+        sb.append("\n\n");
+        sb.append(buildAgentIdentityGuard(template.getAgentName()));
+
+        String instructionContent = loadInstructionPrompt();
+        if (instructionContent != null && !instructionContent.isEmpty()) {
+            sb.append("\n\n<instructions>\n").append(instructionContent).append("\n</instructions>");
+        }
+
+        sb.append("\n\n<env>\n");
+        sb.append("  model: ").append(modelId).append("\n");
+        sb.append("  cwd: ").append(Instance.directory()).append("\n");
+        sb.append("  platform: ").append(System.getProperty("os.name").toLowerCase()).append("\n");
+        sb.append("  date: ").append(new Date()).append("\n");
+        sb.append("</env>");
+
+        if (extraSystemPrompt != null && !extraSystemPrompt.isBlank()) {
+            sb.append("\n\n<patient-context>\n").append(extraSystemPrompt).append("\n</patient-context>");
+        }
+
+        // 注入可用 skills
+        AgentInfo agent = AgentService.INSTANCE.getAgent(template.getAgentName());
+        if (SkillService.INSTANCE != null) {
+            List<SkillService.SkillInfo> skills = SkillService.INSTANCE.listSkills();
+            List<SkillService.SkillInfo> filtered = SkillFmt.filterByAgent(skills, agent);
+            if (!filtered.isEmpty()) {
+                sb.append("\n\nSkills provide specialized instructions and workflows for specific tasks.");
+                sb.append("\nUse the skill tool to load a skill when a task matches its description.");
+                sb.append("\n\n").append(SkillFmt.fmtVerbose(filtered));
+            }
+        }
+
+        return sb.toString();
+    }
+
+    private static String buildAgentIdentityGuard(String agentName) {
+        String normalized = (agentName == null || agentName.isBlank()) ? "unknown" : agentName.trim();
+        if ("zh".equalsIgnoreCase(com.winning.ihs.agentrt.core.config.AgentRTProp.INSTANCE.getLanguage())) {
+            return String.join("\n",
+                    "<agent-identity>",
+                    "当前回合必须以智能体 '" + normalized + "' 的身份执行与回答。",
+                    "若用户询问“你是哪个智能体/当前是谁在处理”，必须明确回答 '" + normalized + "'。",
+                    "除非当前智能体就是 coordinator，否则不要自称 coordinator。",
+                    "</agent-identity>"
+            );
+        }
+        return String.join("\n",
+                "<agent-identity>",
+                "This turn must execute and answer as agent '" + normalized + "'.",
+                "If asked which agent is handling the request, explicitly answer '" + normalized + "'.",
+                "Do not claim to be coordinator unless the current agent is coordinator.",
+                "</agent-identity>"
+        );
+    }
+
+    /**
+     * 构建周期性提醒消息。
+     *
+     * @param modelId 模型 ID
+     * @return 提醒消息字符串
+     */
+    public static String buildReminder(String modelId) {
+        return "<reminder>\nCurrent environment:\n  model: " + modelId +
+                "\n  cwd: " + Instance.directory() +
+                "\n  platform: " + System.getProperty("os.name").toLowerCase() +
+                "\n  date: " + new Date() +
+                "\nRemember to use appropriate tools for your task.\n</reminder>";
+    }
+
+    /**
+     * 从工作目录加载指令文件（AGENTS.md、CLAUDE.md 等）。
+     *
+     * @return 指令文件内容，没有找到则返回空字符串
+     */
+    public static String loadInstructionPrompt() {
+        String cwd = Instance.directory();
+        StringBuilder content = new StringBuilder();
+        String[] instructionFiles = {"AGENTS.md", "CLAUDE.md", ".llmbrain/instructions.md"};
+        for (String fileName : instructionFiles) {
+            java.nio.file.Path filePath = java.nio.file.Path.of(cwd, fileName);
+            if (java.nio.file.Files.exists(filePath)) {
+                try {
+                    String fileContent = java.nio.file.Files.readString(filePath);
+                    if (!fileContent.isEmpty()) {
+                        content.append("=== ").append(fileName).append(" ===\n").append(fileContent).append("\n\n");
+                    }
+                } catch (Exception e) {
+                    log.warn("Failed to read instruction file {}: {}", fileName, e.getMessage());
+                }
+            }
+        }
+        return content.toString();
+    }
+}

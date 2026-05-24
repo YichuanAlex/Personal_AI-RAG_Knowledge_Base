@@ -1,0 +1,132 @@
+package com.winning.ihs.agentrt.base.service;
+
+import com.winning.ihs.agentrt.core.agents.AgentInfo;
+import com.winning.ihs.agentrt.core.agents.AgentStateBuilder;
+import com.winning.ihs.agentrt.core.config.AgentRTProp;
+import com.winning.ihs.agentrt.core.config.BundleConfig;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
+
+import org.springframework.stereotype.Service;
+
+/**
+ * Agent 注册与扫描服务 — 管理 agent 定义信息的注册、扫描与获取。
+ * 先注册内置 agent，再扫描 bundle 目录中的自定义 .md 文件覆盖内置。
+ */
+@Service
+public class AgentService {
+
+    /** Spring 构造后设置静态实例，便于非 Spring 管理的类访问 */
+    public AgentService() { INSTANCE = this; }
+    /** 全局静态实例，供非 Spring 管理类直接访问 */
+    public static volatile AgentService INSTANCE;
+    private static final Logger log = LoggerFactory.getLogger(AgentService.class);
+
+    /** agent .md 文件解析器 */
+    private final AgentFileParser fileParser = new AgentFileParser();
+    /** agent 注册表：name → AgentInfo */
+    private final Map<String, AgentInfo> agentRegistry = new ConcurrentHashMap<>();
+
+    /**
+     * 列出所有已注册的 agent，默认 agent 排在最前。
+     */
+    public List<AgentInfo> listAgents() {
+        if (agentRegistry.isEmpty()) {
+            scanAgents();
+        }
+        return agentRegistry.values().stream()
+                .sorted(Comparator.comparingInt(a -> a.isDefault() ? 0 : 1))
+                .toList();
+    }
+
+    /** 按名称获取 agent 信息 */
+    public AgentInfo getAgent(String name) {
+        if (agentRegistry.isEmpty()) scanAgents();
+        return agentRegistry.get(name);
+    }
+
+    /** 获取默认 agent */
+    public AgentInfo getDefaultAgent() {
+        return getAgent(AgentRTProp.INSTANCE.getDefaultAgent());
+    }
+
+    /**
+     * 扫描并注册所有 agent：先注册内置，再扫描 bundle 目录中 .md 文件覆盖内置。
+     */
+    private void scanAgents() {
+        // 1. 注册内置 agent（从 AgentStateBuilder 构建）
+        Map<String, AgentInfo> builtIn = AgentStateBuilder.buildState(AgentRTProp.INSTANCE);
+        agentRegistry.putAll(builtIn);
+
+        // 2. 扫描 bundle 目录中的自定义 agent .md 文件（可覆盖内置）
+        for (BundleConfig bundle : AgentRTProp.INSTANCE.getBundles()) {
+            if (!bundle.isEnabled()) continue;
+            Path bundlePath = Path.of(bundle.getPath());
+            Path agentsDir = bundlePath.resolve(".agentrt").resolve("agent");
+            if (agentsDir.toFile().exists()) {
+                scanDirectory(agentsDir);
+            }
+            Path altAgentsDir = bundlePath.resolve("agent");
+            if (altAgentsDir.toFile().exists()) {
+                scanDirectory(altAgentsDir);
+            }
+        }
+
+        // 同时扫描默认 agent 目录
+        Path defaultAgentsDir = Path.of(System.getProperty("user.dir")).resolve(".agentrt").resolve("agent");
+        if (defaultAgentsDir.toFile().exists()) {
+            scanDirectory(defaultAgentsDir);
+        }
+        Path altDefaultAgentsDir = Path.of(System.getProperty("user.dir")).resolve("agent");
+        if (altDefaultAgentsDir.toFile().exists()) {
+            scanDirectory(altDefaultAgentsDir);
+        }
+
+        // 如果没找到任何 agent，添加默认 agent
+        if (agentRegistry.isEmpty()) {
+            AgentInfo defaultInfo = AgentInfo.builder()
+                    .name(AgentRTProp.INSTANCE.getDefaultAgent())
+                    .description("Default " + AgentRTProp.INSTANCE.getDefaultAgent() + " agent")
+                    .mode("primary")
+                    .native_(true)
+                    .build();
+            defaultInfo.setDefault(true);
+            agentRegistry.put(defaultInfo.getName(), defaultInfo);
+        }
+    }
+
+    /**
+     * 扫描目录中所有 .md 文件，解析为 AgentInfo 并注册。
+     * 如果 .md YAML 解析失败（策略字段缺失）且内置已存在同名 agent，则保留内置配置。
+     */
+    private void scanDirectory(Path dir) {
+        File[] files = dir.toFile().listFiles((d, name) -> name.endsWith(".md"));
+        if (files == null) return;
+        for (File file : files) {
+            try {
+                String name = file.getName().replace(".md", "");
+                String content = Files.readString(file.toPath());
+                AgentInfo info = fileParser.parseAgentMd(name, content);
+                if (info.getTools() == null && info.getSkills() == null && info.getMcp() == null
+                        && agentRegistry.containsKey(name)) {
+                    log.warn("Agent {} .md YAML parse failed (policies missing), keeping previous config", name);
+                    continue;
+                }
+                info.setDefault(name.equals(AgentRTProp.INSTANCE.getDefaultAgent()));
+                agentRegistry.put(name, info);
+            } catch (IOException e) {
+                log.warn("Failed to read agent file: {}", file.getAbsolutePath());
+            }
+        }
+    }
+
+    /** 获取 agent 注册表 */
+    public Map<String, AgentInfo> getAgentRegistry() { return agentRegistry; }
+}

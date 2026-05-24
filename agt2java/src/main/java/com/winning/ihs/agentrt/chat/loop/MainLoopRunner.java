@@ -1,0 +1,262 @@
+package com.winning.ihs.agentrt.chat.loop;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import com.winning.ihs.agentrt.base.model.MessageInfo;
+import com.winning.ihs.agentrt.base.utils.GlobalBus;
+import com.winning.ihs.agentrt.base.service.MessageService;
+import com.winning.ihs.agentrt.core.config.AgentRTProp;
+import com.winning.ihs.agentrt.core.provider.ChatModelFactory;
+import com.winning.ihs.agentrt.sess.state.SessionStateTracker;
+import com.winning.ihs.agentrt.chat.input.CompactionTaskInput;
+import com.winning.ihs.agentrt.chat.input.RunMainTurnInput;
+import com.winning.ihs.agentrt.chat.input.OverflowCreateInput;
+import com.winning.ihs.agentrt.chat.input.RunSubtaskInput;
+import com.winning.ihs.agentrt.sess.flow.SessionCompaction;
+
+import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicBoolean;
+
+import com.winning.ihs.agentrt.msg.core.ChatMessage;
+import com.winning.ihs.agentrt.msg.core.ChatMsgType;
+import com.winning.ihs.agentrt.base.model.MessagePart;
+import com.winning.ihs.agentrt.msg.core.MsgPartType;
+/**
+ * 主循环运行器 — 管理 PromptService 的主循环执行逻辑。
+ *
+ * 包含会话互斥锁、队列等待、中止控制、消息状态解析、分支执行等核心逻辑。
+ * 与 TS MainLoopRunner 1:1 对齐。
+ */
+public class MainLoopRunner {
+    private static final Logger log = LoggerFactory.getLogger(MainLoopRunner.class); // 日志器
+    private static final ConcurrentHashMap<String, AtomicBoolean> abortRequested = new ConcurrentHashMap<>(); // 中止请求标记
+    private final Map<String, PromptStateEntry> promptStates = new ConcurrentHashMap<>(); // 会话状态注册表
+    private final Set<String> memoryFlushedSessions = ConcurrentHashMap.newKeySet(); // 已执行内存刷写的会话集合
+    /** 请求中止会话推理 — 设置中止标记并结束会话状态追踪 */
+    public void requestAbort(String sessionId) {
+        PromptStateEntry stateEntry = promptStates.get(sessionId);
+        if (stateEntry != null && stateEntry.busy.get()) {
+            abortRequested.computeIfAbsent(sessionId, k -> new AtomicBoolean()).set(true);
+        } else {
+            abortRequested.remove(sessionId);
+            log.info("Abort requested for idle session {}, skip abort flag", sessionId);
+        }
+        SessionStateTracker.INSTANCE.finish(sessionId);
+        log.info("Abort requested for session {}", sessionId);
+    }
+
+    /**
+     * 查询会话是否已请求中止。
+     * 提供给流式处理与工具执行阶段快速感知中止状态。
+     */
+    public static boolean isAbortRequested(String sessionId) {
+        AtomicBoolean flag = abortRequested.get(sessionId);
+        return flag != null && flag.get();
+    }
+    /** ResumeWorker 重入入口 */
+    public ChatMessage mainLoopPublic(String sessionId) {
+        return mainLoop(sessionId, null, null);
+    }
+    /**
+     * 主循环核心方法 — 获取互斥锁后进入推理循环。
+     *
+     * 每轮解析消息状态，根据分支类型执行不同路径，
+     * 直到获得完整回复或遇到中止/错误时退出。
+     *
+     * pendingUserMsg: 在互斥锁获取后才加入消息存储的用户消息。
+     * 用于 synthetic-user 场景（全部执行等），避免正在运行的
+     * 主循环在下一轮迭代中提前看到此消息并为其创建 assistant 消息。
+     */
+    public ChatMessage mainLoop(String sessionId, String extraSystemPrompt) {
+        return mainLoop(sessionId, extraSystemPrompt, null);
+    }
+
+    public ChatMessage mainLoop(String sessionId, String extraSystemPrompt, ChatMessage pendingUserMsg) {
+        // 获取或创建会话状态条目
+        PromptStateEntry stateEntry = promptStates.computeIfAbsent(sessionId, k ->
+                new PromptStateEntry(new AtomicBoolean(false)));
+        // 互斥锁竞争 — 非空闲则排队等待
+        if (!stateEntry.busy.compareAndSet(false, true)) {
+            int queueTimeoutMs = AgentRTProp.INSTANCE.getStability().getQueueTimeout();
+            log.info("Session {} is busy, queueing for {}ms{}", sessionId, queueTimeoutMs,
+                    pendingUserMsg != null ? " (with pending synthetic user message)" : "");
+            try {
+                synchronized (stateEntry) { stateEntry.wait(queueTimeoutMs); }
+                if (!stateEntry.busy.compareAndSet(false, true)) {
+                    log.warn("Session {} still busy after queue timeout", sessionId);
+                    throw new IllegalStateException("Session " + sessionId + " is busy (queue timeout)");
+                }
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                throw new IllegalStateException("Session " + sessionId + " queue interrupted");
+            }
+        }
+        try {
+            // 互斥锁获取后，将 pending 用户消息加入消息存储
+            if (pendingUserMsg != null) {
+                log.info("Adding pending synthetic user message for session {} after mutex acquisition", sessionId);
+                MessageService.INSTANCE.getOrCreateSessionMessages(sessionId);
+                MessageService.INSTANCE.addMessage(sessionId, pendingUserMsg);
+                // 广播 SSE 事件，让前端看到用户消息
+                Map<String, Object> msgProps = new LinkedHashMap<>();
+                msgProps.put("info", pendingUserMsg.getInfo());
+                Map<String, Object> msgEvent = new LinkedHashMap<>();
+                msgEvent.put("type", "message.updated");
+                msgEvent.put("properties", msgProps);
+                GlobalBus.INSTANCE.broadcast("message.updated", msgEvent);
+                for (MessagePart part : pendingUserMsg.getParts()) {
+                    if (part != null) {
+                        Map<String, Object> partProps = new LinkedHashMap<>();
+                        partProps.put("part", part);
+                        Map<String, Object> partEvent = new LinkedHashMap<>();
+                        partEvent.put("type", "message.part.updated");
+                        partEvent.put("properties", partProps);
+                        GlobalBus.INSTANCE.broadcast("message.part.updated", partEvent);
+                    }
+                }
+            }
+            int step = 0; // 轮次计数
+            while (true) {
+                // 检查中止标记
+                AtomicBoolean ar = abortRequested.get(sessionId);
+                if (ar != null && ar.get()) {
+                    log.info("MainLoop abort flag set, exiting for session {}", sessionId);
+                    break;
+                }
+                SessionStateTracker.INSTANCE.start(sessionId);
+                log.info("MainLoop step {} for session {}", step, sessionId);
+                // 反向遍历查找最近的关键消息
+                List<ChatMessage> msgs = new ArrayList<>(MessageService.INSTANCE.getMessages(sessionId));
+                MessageInfo lastUser = null; // 最近的用户消息
+                MessageInfo lastAssistant = null; // 最近的助手消息
+                MessageInfo lastFinished = null; // 最近已完成的助手消息
+                List<MessagePart> tasks = new ArrayList<>(); // 待处理的任务列表
+                for (int i = msgs.size() - 1; i >= 0; i--) {
+                    ChatMessage msg = msgs.get(i);
+                    MessageInfo info = msg.getInfo();
+                    if (lastUser == null && info.getMessageType() == ChatMsgType.USER) lastUser = info;
+                    if (lastAssistant == null && info.getMessageType() == ChatMsgType.ASSISTANT) lastAssistant = info;
+                    if (lastFinished == null && info.getMessageType() == ChatMsgType.ASSISTANT && info.getFinish() != null)
+                        lastFinished = info;
+                    if (lastUser != null && lastFinished != null) break;
+                    for (MessagePart part : msg.getParts()) {
+                        if (part.getType() == MsgPartType.COMPACT ||
+                            part.getType() == MsgPartType.SUBTASK) {
+                            tasks.add(part);
+                        }
+                    }
+                }
+                if (lastUser == null) {
+                    log.error("No user message found in session {}", sessionId);
+                    break;
+                }
+                // 检查是否有完整助手回复
+                if (lastAssistant != null) {
+                    String finish = lastAssistant.getFinish();
+                    if (finish != null && !finish.equals("tool-calls") && !finish.equals("unknown")) {
+                        int lastUserIdx = -1, lastAssistantIdx = -1;
+                        for (int i = 0; i < msgs.size(); i++) {
+                            if (msgs.get(i).getInfo() == lastUser) lastUserIdx = i;
+                            if (msgs.get(i).getInfo() == lastAssistant) lastAssistantIdx = i;
+                        }
+                        if (lastAssistantIdx > lastUserIdx) {
+                            // agent 匹配检查：不同 agent 的 assistant 消息不视为当前 user 消息的回复
+                            String userAgent = lastUser.getAgent();
+                            String assistantAgent = lastAssistant.getAgent();
+                            if (userAgent != null && assistantAgent != null && !userAgent.equals(assistantAgent)) {
+                                log.info("Assistant agent ({}) differs from user agent ({}) for session {}, not a complete reply",
+                                        assistantAgent, userAgent, sessionId);
+                            } else {
+                                log.info("Complete reply found, exiting MainLoop for session {}", sessionId);
+                                break;
+                            }
+                        }
+                    }
+                }
+                step++; // 递增轮次
+                String modelId = lastUser.getModel() != null ? lastUser.getModel() : ChatModelFactory.INSTANCE.getDefaultModelId(); // 解析模型 ID
+                String providerId = AgentResolver.resolveProviderId(modelId); // 解析 Provider ID
+                MessagePart task = tasks.isEmpty() ? null : tasks.remove(tasks.size() - 1); // 取最近的任务
+                // 分支 A：子任务处理
+                if (task != null && task.getType() == MsgPartType.SUBTASK) {
+                    log.info("Processing subtask for session {}", sessionId);
+                    RunSubtaskInput subtaskInput = new RunSubtaskInput(sessionId);
+                    subtaskInput.lastUser = lastUser;
+                    subtaskInput.task = task;
+                    subtaskInput.modelID = modelId;
+                    subtaskInput.providerID = providerId;
+                    subtaskInput.msgs = msgs;
+                    LoopSubtask.runSubtask(subtaskInput);
+                    continue;
+                }
+                // 分支 B：上下文压缩
+                if (task != null && task.getType() == MsgPartType.COMPACT) {
+                    log.info("Processing compaction for session {}", sessionId);
+                    CompactionTaskInput compactionInput = new CompactionTaskInput(sessionId);
+                    compactionInput.lastUser = lastUser;
+                    compactionInput.msgs = msgs;
+                    compactionInput.task = task;
+                    CompactResult cr = LoopCompact.runCompactionTask(compactionInput);
+                    if (cr == CompactResult.STOP) break;
+                    continue;
+                }
+                // 分支 C：溢出处理
+                if (task == null && lastFinished != null && !Boolean.TRUE.equals(lastFinished.getSummary())) {
+                    if (SessionCompaction.INSTANCE.isOverflow(sessionId, lastFinished, modelId)) {
+                        log.info("Overflow detected for session {}", sessionId);
+                        OverflowCreateInput overflowInput =
+                                new OverflowCreateInput(sessionId);
+                        overflowInput.lastUser = lastUser;
+                        overflowInput.lastFinished = lastFinished;
+                        overflowInput.modelID = modelId;
+                        overflowInput.providerID = providerId;
+                        overflowInput.msgs = msgs;
+                        LoopCompact.runOverflowFlushAndCreate(overflowInput, memoryFlushedSessions);
+                        continue;
+                    }
+                }
+                // 分支 D：正常轮次执行
+                log.info("Running normal turn (step {}) for session {}", step, sessionId);
+                GlobalBus.INSTANCE.broadcast("prompt.turn", Map.of("sessionID", sessionId, "step", step)); // 广播轮次事件
+                RunMainTurnInput turnInput = new RunMainTurnInput(sessionId);
+                turnInput.step = step;
+                turnInput.lastUser = lastUser;
+                turnInput.lastFinished = lastFinished;
+                turnInput.msgs = msgs;
+                turnInput.modelID = modelId;
+                turnInput.providerID = providerId;
+                turnInput.agentName = lastUser != null && lastUser.getAgent() != null && !lastUser.getAgent().isBlank()
+                        ? lastUser.getAgent()
+                        : AgentResolver.effectiveAgent(sessionId);
+                turnInput.extraSystemPrompt = extraSystemPrompt;
+                TurnResult turnResult = LoopTurn.runMainTurn(turnInput);
+                if (turnResult == TurnResult.STOP) break;
+                if (turnResult == TurnResult.SUSPEND) break;
+                if (turnResult == TurnResult.COMPACT) {
+                    SessionCompaction.INSTANCE.createCompactionTask(sessionId);
+                }
+            }
+            // 压缩过长的历史消息
+            SessionCompaction.INSTANCE.prune(sessionId, MessageService.INSTANCE.getMessages(sessionId));
+            // 查找最终的非用户消息作为返回结果
+            List<ChatMessage> finalMsgs = MessageService.INSTANCE.getMessages(sessionId);
+            for (int i = finalMsgs.size() - 1; i >= 0; i--) {
+                if (finalMsgs.get(i).getInfo().getMessageType() != ChatMsgType.USER) {
+                    return finalMsgs.get(i);
+                }
+            }
+            return null;
+        } finally {
+            // 无论 STOP/COMPACT/SUSPEND，都要释放互斥锁。
+            // 否则 SUSPEND 后 ResumeWorker 重入 mainLoopPublic 会被 busy 锁阻塞，导致“提交后不继续推理”。
+            abortRequested.remove(sessionId); // 清除中止标记
+            stateEntry.busy.set(false); // 释放互斥锁
+            synchronized (stateEntry) { stateEntry.notifyAll(); } // 通知排队等待的线程
+            promptStates.remove(sessionId); // 清除状态条目
+            SessionStateTracker.INSTANCE.finish(sessionId); // 结束会话状态追踪
+            GlobalBus.INSTANCE.broadcast("prompt.complete", Map.of("sessionID", sessionId)); // 广播完成事件
+        }
+    }
+    public Map<String, PromptStateEntry> getPromptStates() { return promptStates; }
+}

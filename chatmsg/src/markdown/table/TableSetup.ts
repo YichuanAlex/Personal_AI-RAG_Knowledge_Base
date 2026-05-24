@@ -1,0 +1,137 @@
+import type { TableLabels } from "../core/markdown-types"
+import { TableExport } from "./TableExport"
+import { TableIdentity } from "./TableIdentity"
+import { TableMerge } from "./TableMerge"
+import { TableSplitLayout } from "./TableSplitLayout"
+import { TableToolbar } from "./TableToolbar"
+
+/**
+ * Markdown 表格包装与工具栏点击
+ *
+ * 为裸 table 加临时滚动或完整 markdown-table 壳，并绑定最大化/导出。
+ */
+export class TableSetup {
+  /**
+   * 扫描根内所有 table，按需包装并注册点击委托
+   *
+   * @param root - Markdown 根
+   * @param labels - 工具栏文案
+   * @param tableSignatures - 可选：流式签名表（由调用方维护）
+   * @returns 卸载函数
+   */
+  static setupTables(
+    root: HTMLDivElement,
+    labels: TableLabels,
+    tableSignatures?: Map<HTMLTableElement, { signature: string; stableCount: number; lastUpdate: number }>,
+  ): () => void {
+    void tableSignatures
+
+    const ensureWrapper = (table: HTMLTableElement) => {
+      const parent = table.parentElement
+      if (!parent) return
+      const tableId = table.getAttribute("data-table-id") || parent.getAttribute("data-table-id") || ""
+      if (tableId) table.setAttribute("data-table-id", tableId)
+      if (parent.getAttribute("data-component") === "markdown-table") return
+      if (parent.getAttribute("data-slot") === "markdown-table-scroll") return
+      if (parent.getAttribute("data-slot") === "markdown-table-header") return
+      if (parent.getAttribute("data-slot") === "markdown-table-body") return
+      const grandParent = parent.parentElement
+      if (grandParent && grandParent.getAttribute("data-component") === "markdown-table") return
+
+      const hasHeader = TableIdentity.hasTableHeader(table)
+      if (!hasHeader) {
+        table.setAttribute("data-table-incomplete", "true")
+        table.style.margin = "0"
+        const tempScrollContainer = document.createElement("div")
+        tempScrollContainer.setAttribute("data-slot", "markdown-table-scroll-temp")
+        if (tableId) tempScrollContainer.setAttribute("data-table-id", tableId)
+        tempScrollContainer.style.overflowX = "auto"
+        tempScrollContainer.style.overflowY = "auto"
+        tempScrollContainer.style.maxWidth = "100%"
+        tempScrollContainer.style.margin = "0"
+        tempScrollContainer.style.padding = "0"
+        parent.replaceChild(tempScrollContainer, table)
+        tempScrollContainer.appendChild(table)
+        return
+      }
+
+      table.style.margin = "0"
+
+      const headerRow = table.querySelector("thead tr") || table.querySelector("tr:first-child")
+      if (!headerRow) {
+        const wrapper = document.createElement("div")
+        wrapper.setAttribute("data-component", "markdown-table")
+        if (tableId) wrapper.setAttribute("data-table-id", tableId)
+        wrapper.style.margin = "0"
+        wrapper.style.width = "100%"
+        wrapper.style.maxWidth = "100%"
+        wrapper.style.boxSizing = "border-box"
+
+        const toolbar = TableToolbar.createTableToolbar(labels)
+        const scrollContainer = document.createElement("div")
+        scrollContainer.setAttribute("data-slot", "markdown-table-scroll")
+        if (tableId) scrollContainer.setAttribute("data-table-id", tableId)
+        scrollContainer.style.margin = "0"
+        scrollContainer.style.padding = "0"
+        scrollContainer.style.width = "100%"
+        scrollContainer.style.boxSizing = "border-box"
+
+        parent.replaceChild(wrapper, table)
+        wrapper.appendChild(toolbar)
+        wrapper.appendChild(scrollContainer)
+        scrollContainer.appendChild(table)
+
+        table.removeAttribute("data-table-incomplete")
+        table.removeAttribute("data-table-stabilizing")
+        return
+      }
+
+      TableSplitLayout.mount({
+        parent,
+        table,
+        tableId,
+        labels,
+        headerRow: headerRow as HTMLTableRowElement,
+      })
+    }
+
+    const handleClick = async (event: MouseEvent) => {
+      const target = event.target
+      if (!(target instanceof Element)) return
+      const button = target.closest("button[data-action]")
+      if (!(button instanceof HTMLButtonElement)) return
+      const action = button.getAttribute("data-action")
+      const tableWrapper = button.closest('[data-component="markdown-table"]')
+      if (!tableWrapper) return
+
+      const tbl = TableMerge.getCompleteTable(tableWrapper)
+      if (!tbl) return
+
+      if (action === "maximize") {
+        TableToolbar.createFullscreenOverlay(tbl, labels)
+        return
+      }
+      if (action === "export-excel") {
+        void TableExport.exportToExcel(tbl, `table-${Date.now()}.xlsx`)
+        return
+      }
+      if (action === "export-pdf") {
+        void TableExport.exportToPDF(tbl, `table-${Date.now()}.pdf`)
+        return
+      }
+    }
+
+    const tables = Array.from(root.querySelectorAll("table"))
+    for (const table of tables) {
+      if (table instanceof HTMLTableElement) {
+        ensureWrapper(table)
+      }
+    }
+
+    root.addEventListener("click", handleClick)
+
+    return () => {
+      root.removeEventListener("click", handleClick)
+    }
+  }
+}

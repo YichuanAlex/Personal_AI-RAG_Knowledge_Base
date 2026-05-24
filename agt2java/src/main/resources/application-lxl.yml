@@ -1,0 +1,30 @@
+# agentrt-lxl.yaml — lxl 环境配置（参照 agentrt-tianchw.yaml）
+# 激活方式：在主配置中设置 profiles.active: lxl
+# 前置条件：若 datasource 走隧道，请先启动 SSH 隧道
+
+datasources:
+  agentrt:
+    host: 172.17.1.56
+    port: 5432
+    user: postgres
+    password: Postgres@123
+    database: postgres
+
+deployment:
+  mode: standalone
+  standalone:
+    memoryDir: .run/data/memory
+    sessionDir: .run/data
+    jobLogDir: .run/logs/jobLog
+  cluster:
+    sessionDisk: false
+    session: agentrt
+    memory: agentrt
+    jobLog: agentrt
+
+bundles:
+  - id: ihs_mdt
+    path: /Users/kami/workspace/mdt-ai-platform/mdt-agt
+    enabled: true
+    priority: 100
+    ui_proto: a2ui

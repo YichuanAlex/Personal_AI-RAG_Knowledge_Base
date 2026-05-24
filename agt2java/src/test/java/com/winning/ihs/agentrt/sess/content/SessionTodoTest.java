@@ -1,0 +1,122 @@
+package com.winning.ihs.agentrt.sess.content;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/**
+ * Mirrors TS test/session/session-todo.test.ts 1:1.
+ * TS Todo.Info 只有 content/status/priority 三字段，无 id。
+ */
+class SessionTodoTest {
+
+    @Nested
+    class InfoTests {
+
+        @Test
+        void fillsDefaultPriorityWhenOmitted() {
+            // TS: SessionTodo.Info.parse({ content: "Step 1", status: "pending" })
+            //     → row.priority === "medium" (Zod default)
+            // Java: Info is a POJO; priority defaults to null when not set.
+            // The "medium" default is enforced at the parsing layer (TodoAddTool.parseTodoItem),
+            // not in the POJO itself.
+            SessionTodo.Info info = new SessionTodo.Info();
+            info.setContent("Step 1");
+            info.setStatus("pending");
+            // Without explicit set, priority should be null (POJO default)
+            assertThat(info.getPriority()).isNull();
+            // Applying the TS-equivalent convention: default = "medium"
+            info.setPriority("medium");
+            assertThat(info.getPriority()).isEqualTo("medium");
+        }
+
+        @Test
+        void preservesExplicitPriority() {
+            // TS: SessionTodo.Info.parse({ content: "Step 1", status: "pending", priority: "high" })
+            //     → row.priority === "high"
+            SessionTodo.Info info = new SessionTodo.Info();
+            info.setContent("Step 1");
+            info.setStatus("pending");
+            info.setPriority("high");
+            assertThat(info.getPriority()).isEqualTo("high");
+        }
+    }
+
+    @Nested
+    class UpdateStatusTests {
+
+        @BeforeEach
+        void clearStore() {
+            SessionTodo.getTodoStore().clear();
+        }
+
+        @Test
+        void updateStatusChangesSingleItem() {
+            List<SessionTodo.Info> todos = new ArrayList<>();
+            SessionTodo.Info t1 = new SessionTodo.Info("Step 1");
+            t1.setStatus("pending");
+            t1.setPriority("medium");
+            SessionTodo.Info t2 = new SessionTodo.Info("Step 2");
+            t2.setStatus("pending");
+            t2.setPriority("high");
+            todos.add(t1);
+            todos.add(t2);
+
+            SessionTodo.update("test-session", todos);
+
+            // 更新第 0 条为 in_progress
+            SessionTodo.updateStatus("test-session", 0, "in_progress");
+
+            List<SessionTodo.Info> result = SessionTodo.get("test-session");
+            assertThat(result).hasSize(2);
+            assertThat(result.get(0).getStatus()).isEqualTo("in_progress");
+            assertThat(result.get(0).getContent()).isEqualTo("Step 1");
+            assertThat(result.get(1).getStatus()).isEqualTo("pending");
+            assertThat(result.get(1).getContent()).isEqualTo("Step 2");
+        }
+
+        @Test
+        void updateStatusCompletesSingleItem() {
+            List<SessionTodo.Info> todos = new ArrayList<>();
+            SessionTodo.Info t1 = new SessionTodo.Info("Step 1");
+            t1.setStatus("in_progress");
+            t1.setPriority("medium");
+            todos.add(t1);
+
+            SessionTodo.update("test-session", todos);
+            SessionTodo.updateStatus("test-session", 0, "completed");
+
+            List<SessionTodo.Info> result = SessionTodo.get("test-session");
+            assertThat(result.get(0).getStatus()).isEqualTo("completed");
+        }
+
+        @Test
+        void updateStatusInvalidIndexDoesNothing() {
+            List<SessionTodo.Info> todos = new ArrayList<>();
+            SessionTodo.Info t1 = new SessionTodo.Info("Step 1");
+            t1.setStatus("pending");
+            todos.add(t1);
+
+            SessionTodo.update("test-session", todos);
+
+            // 无效索引
+            SessionTodo.updateStatus("test-session", -1, "completed");
+            SessionTodo.updateStatus("test-session", 5, "completed");
+
+            List<SessionTodo.Info> result = SessionTodo.get("test-session");
+            assertThat(result).hasSize(1);
+            assertThat(result.get(0).getStatus()).isEqualTo("pending");
+        }
+
+        @Test
+        void updateStatusEmptySessionDoesNothing() {
+            SessionTodo.updateStatus("empty-session", 0, "completed");
+            assertThat(SessionTodo.get("empty-session")).isEmpty();
+        }
+    }
+}

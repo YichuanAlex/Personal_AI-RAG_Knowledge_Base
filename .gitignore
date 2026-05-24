@@ -1,0 +1,16 @@
+target/
+.idea/
+*.iml
+.run/
+logs/
+*.log
+.DS_Store
+.claude/
+node_modules/
+dist/
+*.class
+*.jar
+*.war
+agt2java/logs/
+agt2java/data/
+.devctl/

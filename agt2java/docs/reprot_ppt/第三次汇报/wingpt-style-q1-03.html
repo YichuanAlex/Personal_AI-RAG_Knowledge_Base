@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>第 3 页 · Agent 集成方案</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+:root {
+      --bg-deep: #0c0618;
+      --bg-mid: #1a0d35;
+      --accent-hot: #ff6b9d;
+      --accent-warm: #ff8a65;
+      --card-glow: linear-gradient(165deg, #ff7043 0%, #ab47bc 45%, #5e35b1 100%);
+      --text-dim: rgba(255, 255, 255, 0.55);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      height: 100%;
+      overflow: hidden;
+      font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: #05030a;
+      color: #fff;
+    }
+
+    #viewport {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 16px 64px;
+      overflow: hidden;
+    }
+
+    #scale-frame {
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+      border-radius: 8px;
+      box-shadow: 0 20px 80px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.06);
+    }
+
+    #scale-wrap {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1920px;
+      height: 1080px;
+      transform-origin: 0 0;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.45s ease, visibility 0s linear 0.45s;
+      display: flex;
+      flex-direction: column;
+      padding: 3.2% 4.5% 4%;
+    }
+
+    .slide.is-active {
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 0.45s ease, visibility 0s;
+      z-index: 2;
+    }
+
+    /* 深紫背景 + 微光 */
+    .slide-bg {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background: radial-gradient(ellipse 120% 80% at 50% -20%, #3d1a6e 0%, transparent 55%),
+        radial-gradient(ellipse 90% 60% at 100% 50%, rgba(94, 53, 177, 0.35) 0%, transparent 50%),
+        radial-gradient(ellipse 80% 50% at 0% 80%, rgba(156, 39, 176, 0.2) 0%, transparent 45%),
+        linear-gradient(180deg, var(--bg-mid) 0%, var(--bg-deep) 55%, #060210 100%);
+    }
+
+    .slide-bg::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      mix-blend-mode: overlay;
+    }
+
+    .slide-top {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: start;
+      gap: 16px;
+      margin-bottom: 2.5%;
+      flex-shrink: 0;
+    }
+
+    .tag-new {
+      font-size: clamp(1.5rem, 2.8vw, 2.35rem);
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      color: #fff;
+      text-shadow: 0 4px 24px rgba(138, 43, 226, 0.5);
+      line-height: 1.1;
+    }
+
+    .tag-new span {
+      display: block;
+      font-size: 0.42em;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      color: var(--text-dim);
+      margin-top: 0.35em;
+    }
+
+    .slide-title-main {
+      grid-column: 2;
+      text-align: center;
+      max-width: 52vw;
+      margin: 0 auto;
+    }
+
+    .slide-title-main h1 {
+      margin: 0;
+      font-size: clamp(1.15rem, 2.1vw, 1.85rem);
+      font-weight: 800;
+      line-height: 1.35;
+      letter-spacing: 0.06em;
+      text-shadow: 0 2px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    .slide-title-main p {
+      margin: 0.5em 0 0;
+      font-size: clamp(0.72rem, 1.15vw, 0.95rem);
+      color: var(--text-dim);
+      font-weight: 500;
+    }
+
+    .logo-mark {
+      justify-self: end;
+      text-align: right;
+      font-size: 0.68rem;
+      color: var(--text-dim);
+      line-height: 1.4;
+      padding-top: 0.25rem;
+    }
+
+    .logo-mark strong {
+      display: block;
+      color: #90caf9;
+      font-size: 0.95rem;
+      letter-spacing: 0.08em;
+    }
+
+    /* 三卡弧形：两侧略矮半透明，中间加高 + 渐变高亮 */
+    .cards-stage {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: 1500px;
+      perspective-origin: 50% 42%;
+    }
+
+    .cards-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(14px, 2vw, 32px);
+      width: 100%;
+      max-width: 94%;
+      height: 82%;
+      transform-style: preserve-3d;
+    }
+
+    .wingpt-card {
+      --rot: 0deg;
+      --z: 0px;
+      --op: 0.5;
+      flex: 1 1 0;
+      min-width: 0;
+      max-width: 27%;
+      min-height: 70%;
+      max-height: 80%;
+      align-self: center;
+      border-radius: 16px;
+      padding: clamp(14px, 1.6vw, 24px) clamp(12px, 1.4vw, 20px);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      transform: rotateY(var(--rot)) translateZ(var(--z));
+      opacity: var(--op);
+      background: rgba(30, 20, 55, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+      transition: transform 0.35s ease, opacity 0.35s ease, box-shadow 0.35s ease, min-height 0.35s ease;
+    }
+
+    .wingpt-card:nth-child(1) {
+      --rot: 15deg;
+      --z: -24px;
+    }
+
+    .wingpt-card:nth-child(2) {
+      --rot: 0deg;
+      --z: 48px;
+      --op: 1;
+      min-height: 94%;
+      max-height: none;
+      max-width: 34%;
+      background: var(--card-glow);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12), 0 28px 70px rgba(255, 112, 67, 0.38),
+        0 0 90px rgba(171, 71, 188, 0.28);
+      z-index: 3;
+    }
+
+    .wingpt-card:nth-child(3) {
+      --rot: -15deg;
+      --z: -24px;
+    }
+
+    .card-num {
+      font-size: clamp(2.5rem, 5vw, 4.2rem);
+      font-weight: 900;
+      line-height: 0.9;
+      color: rgba(255, 255, 255, 0.12);
+      margin-bottom: 0.15em;
+    }
+
+    .wingpt-card:nth-child(2) .card-num {
+      color: rgba(255, 255, 255, 0.28);
+    }
+
+    .card-h {
+      font-size: clamp(0.95rem, 1.35vw, 1.25rem);
+      font-weight: 800;
+      margin: 0 0 0.2em;
+      line-height: 1.25;
+    }
+
+    .wingpt-card:nth-child(1) .card-h {
+      color: #ff8fab;
+    }
+
+    .wingpt-card:nth-child(2) .card-h {
+      color: #fff;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    .wingpt-card:nth-child(3) .card-h {
+      color: #ffb74d;
+    }
+
+    .card-en {
+      font-size: clamp(0.58rem, 0.85vw, 0.72rem);
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: rgba(255, 255, 255, 0.55);
+      margin-bottom: 0.65em;
+      text-transform: uppercase;
+    }
+
+    .wingpt-card:nth-child(2) .card-en {
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .card-body {
+      font-size: clamp(0.62rem, 0.95vw, 0.84rem);
+      line-height: 1.55;
+      color: rgba(255, 255, 255, 0.88);
+      margin: 0;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .wingpt-card:not(:nth-child(2)) .card-body {
+      color: rgba(255, 255, 255, 0.72);
+    }
+    #hud {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.5));
+      z-index: 100;
+    }
+
+    #hud button {
+      font: inherit;
+      cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(40, 30, 70, 0.9);
+      color: #e8e6f0;
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+
+    #hud button:hover {
+      background: rgba(70, 50, 120, 0.95);
+    }
+
+    #counter {
+      font-size: 13px;
+      color: #b39ddb;
+      min-width: 56px;
+      text-align: center;
+    }
+
+    @media (max-width: 720px) {
+      .cards-row {
+        flex-wrap: wrap;
+        height: auto;
+        perspective: none;
+      }
+
+      .wingpt-card {
+        max-width: 100%;
+        flex: 1 1 100%;
+        min-height: auto !important;
+        max-height: none !important;
+        transform: none !important;
+        opacity: 0.95 !important;
+      }
+
+      .wingpt-card:nth-child(2) {
+        order: -1;
+      }
+    }
+
+/* 单文件单页：始终显示 */
+body.wingpt-single .slide {
+  opacity: 1 !important;
+  visibility: visible !important;
+  transition: none !important;
+}
+
+
+    #hud a.nav-link {
+      color: #b39ddb;
+      text-decoration: none;
+      font-size: 13px;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+    #hud a.nav-link:hover { color: #e1bee7; }
+    #hud a.nav-link.is-current {
+      color: #fff;
+      font-weight: 800;
+      background: rgba(103, 58, 183, 0.5);
+    }
+    #hud a.nav-btn {
+      color: #e8e6f0;
+      text-decoration: none;
+      font-size: 13px;
+      padding: 6px 14px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(40, 30, 70, 0.9);
+    }
+    #hud a.nav-btn:hover { background: rgba(70, 50, 120, 0.95); }
+    #hud .nav-btn--disabled {
+      opacity: 0.35;
+      pointer-events: none;
+      padding: 6px 14px;
+      font-size: 13px;
+    }
+    #hud .nav-dots { display: flex; gap: 4px; align-items: center; }
+
+  </style>
+</head>
+<body class="wingpt-single">
+  <div id="viewport">
+    <div id="scale-frame">
+    <div id="scale-wrap">
+<section class="slide is-active" data-slide="2" aria-label="Agent 集成方案">
+        <div class="slide-bg" aria-hidden="true"></div>
+        <div class="slide-top">
+          <div class="tag-new">
+            集成
+            <span>INTEGRATION</span>
+          </div>
+          <div class="slide-title-main">
+            <h1>Agent 集成解决方案：业务智能体 ↔ 网关 ↔ AgentRT</h1>
+            <p>仅经统一网关访问推理运行时；业务数据走 MCP，不替代六接口职责</p>
+          </div>
+          <div class="logo-mark">
+            <strong>/agentrt</strong>
+            网关 · Widget · SSE
+          </div>
+        </div>
+        <div class="cards-stage">
+                    <div class="cards-row">
+            <article class="wingpt-card">
+              <div class="card-num">1</div>
+              <h2 class="card-h">统一入口与网关</h2>
+              <div class="card-en">Gateway &amp; context</div>
+              <p class="card-body">对外基址含 <code style="background:rgba(0,0,0,.25);padding:0 4px;border-radius:4px">/agentrt</code>；浏览器仅经网关访问；用户标识与 RequestCtx 对齐，透传目录头与（可选）ChatBI 会话元数据。</p>
+            </article>
+            <article class="wingpt-card">
+              <div class="card-num">2</div>
+              <h2 class="card-h">流式闭环</h2>
+              <div class="card-en">SSE + async prompt</div>
+              <p class="card-body"><strong>核心路径：</strong>建会话 →（可选 header）→ 订阅 <code>/event</code> → <code>prompt_async</code> → <code>message</code> 对账 → <code>abort</code> 停止生成；反代禁止缓冲 <code>text/event-stream</code>。</p>
+            </article>
+            <article class="wingpt-card">
+              <div class="card-num">3</div>
+              <h2 class="card-h">MCP 与交付</h2>
+              <div class="card-en">Tools, widget &amp; SDK</div>
+              <p class="card-body">业务域 API 供 MCP 调用；工具返回 <code>_ui</code>（widgetType、data）；<code>registerWidget</code> / <code>postAction</code> 协议；agt-util 与集成手册、Mock 与端到端联调。</p>
+            </article>
+          </div>
+        </div>
+      </section>
+    </div>
+    </div>
+  </div>
+
+  <div id="hud">
+    <a class="nav-btn" href="wingpt-style-q1-02.html">上一页</a>
+    <span class="nav-dots" aria-label="页码"><a class="nav-link" href="wingpt-style-q1-01.html">1</a> <a class="nav-link" href="wingpt-style-q1-02.html">2</a> <a class="nav-link is-current" href="wingpt-style-q1-03.html">3</a></span>
+    <span id="counter">3 / 3</span>
+    <span class="nav-btn nav-btn--disabled">下一页</span>
+    <button type="button" id="btn-fs">全屏</button>
+  </div>
+
+  <script>
+    (function () {
+      document.getElementById("btn-fs").onclick = function () {
+        var d = document.documentElement;
+        if (!document.fullscreenElement) d.requestFullscreen?.();
+        else document.exitFullscreen?.();
+      };
+      var frame = document.getElementById("scale-frame");
+      var wrap = document.getElementById("scale-wrap");
+      var DESK_W = 1920;
+      var DESK_H = 1080;
+      function applyScale() {
+        var padX = 32;
+        var padY = 80;
+        var vw = Math.max(320, window.innerWidth - padX);
+        var vh = Math.max(240, window.innerHeight - padY);
+        var w = Math.min(vw, (vh * DESK_W) / DESK_H);
+        var h = (w * DESK_H) / DESK_W;
+        frame.style.width = w + "px";
+        frame.style.height = h + "px";
+        wrap.style.transform = "scale(" + w / DESK_W + ")";
+      }
+      window.addEventListener("resize", applyScale);
+      document.addEventListener("fullscreenchange", applyScale);
+      applyScale();
+    })();
+  </script>
+</body>
+</html>

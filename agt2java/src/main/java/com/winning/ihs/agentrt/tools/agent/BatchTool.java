@@ -1,0 +1,161 @@
+package com.winning.ihs.agentrt.tools.agent;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import com.winning.ihs.agentrt.core.config.AgentRTProp;
+import org.springframework.ai.tool.annotation.Tool;
+import org.springframework.ai.tool.annotation.ToolParam;
+import org.springframework.ai.tool.ToolCallback;
+import com.winning.ihs.agentrt.chat.core.PromptService;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.*;
+
+/**
+ * Batch tool — mirrors TS agent/tools/agent/BatchTool.ts 1:1.
+ */
+public class BatchTool {
+
+    private static final String PROMPT_EN =
+            "Executes multiple independent tool calls concurrently to reduce latency.\n\n" +
+            "Payload Format (JSON array): [{tool, parameters}, ...]\n\n" +
+            "Notes: 1-25 tool calls per batch, all in parallel (order NOT guaranteed), partial failures don't stop others, no nested batch.\n\n" +
+            "Allowed (if registered): read, write, edit, multiedit, apply_patch, bash, list, glob, grep, websearch, webfetch, mcp_status, etc.\n" +
+            "Denied: batch (nested), todo_get/todo_add, task, plan_enter/plan_exit, ask_question, await_surface, display_surface.\n\n" +
+            "File mutations in batch (write, edit, multiedit, apply_patch):\n" +
+            "- CRITICAL: each file path may appear in at most ONE mutating tool call per batch (enforced at runtime).\n" +
+            "- Same file, multiple edits: use ONE multiedit (edits run sequentially inside that call).\n" +
+            "- Never batch write+edit, write+apply_patch, edit+edit, etc. on the same path in parallel.\n" +
+            "- apply_patch uses patch text on disk (NOT git); one apply_patch may touch multiple different files.\n" +
+            "- read/glob/grep: safe to parallelize freely.\n\n" +
+            "When NOT to use batch: ops needing prior tool output, flow/interaction tools.";
+    private static final String PROMPT_ZH =
+            "并发执行多个独立的工具调用以减少延迟。\n\n" +
+            "载荷格式（JSON 数组）：[{tool, parameters}, ...]\n\n" +
+            "说明：每批次 1-25 个调用，全部并行启动（不保证顺序），部分失败不影响其他调用，不支持嵌套 batch。\n\n" +
+            "默认允许（已注册即可）：read、write、edit、multiedit、apply_patch、bash、list、glob、grep、websearch、webfetch、mcp_status 等。\n" +
+            "默认禁止：batch（嵌套）、todo_get/todo_add、task、plan_enter/plan_exit、ask_question、await_surface、display_surface。\n\n" +
+            "批处理中的文件修改（write、edit、multiedit、apply_patch）：\n" +
+            "- 硬性规则：同一文件路径在一个 batch 里只能出现在一个写类工具调用中（运行时会校验）。\n" +
+            "- 同一文件多处修改：只用一次 multiedit（工具内部按顺序执行）。\n" +
+            "- 禁止对同一路径并行 write+edit、write+apply_patch、edit+edit 等任意组合。\n" +
+            "- apply_patch 用补丁文本直写磁盘（不依赖 Git）；一次 apply_patch 可改多个不同文件。\n" +
+            "- read/glob/grep：只读，可随意并行。\n\n" +
+            "不适用 batch：依赖上一步输出的操作、流程/交互类工具。";
+    /** 与 TS BatchTool.DISALLOWED 对齐：默认仅禁嵌套 batch + 流程/交互类工具；read/write/edit 等可由注册表执行。 */
+    private static final Set<String> DEFAULT_DENIED_TOOLS = Set.of(
+            "batch",
+            "task", "plan_enter", "plan_exit",
+            "todo_get", "todo_add", "todo_read", "todo_write",
+            "ask_question", "askquestion",
+            "await_surface", "display_surface"
+    );
+    public static String prompt() {
+        return "zh".equals(AgentRTProp.INSTANCE.getLanguage()) ? PROMPT_ZH : PROMPT_EN;
+    }
+
+    public BatchTool() { INSTANCE = this; }
+    public static volatile BatchTool INSTANCE; // 单例实例
+    private static final Logger log = LoggerFactory.getLogger(BatchTool.class); // 日志器
+    private final BatchInputParser parser = new BatchInputParser(); // 输入解析器
+    public static final String TOOL_ID = "batch"; // 工具 ID
+
+    @Tool(name = "batch", description = "Parallel independent tool calls. Each file path may only be mutated once per batch (write/edit/multiedit/apply_patch); use one multiedit for multiple edits on the same file.")
+    public Map<String, Object> batch(
+            @ToolParam(description = "Batch calls input. Supports [{tool, parameters}] or {tool_calls:[...]} format") Object tool_calls) {
+        log.info("=== Tool call: batch ===");
+        try {
+            List<BatchInputParser.BatchCall> calls = parser.parseBatchCalls(tool_calls);
+            if (calls.isEmpty()) return Map.of("error", "No valid tool calls provided", "resultsProcessed", 0);
+            if (calls.size() > 25) return Map.of("error", "Too many tool calls (max 25)", "resultsProcessed", 0);
+            String pathConflict = BatchPathGuard.validateUniqueMutationPaths(calls);
+            if (pathConflict != null) return Map.of("error", pathConflict, "resultsProcessed", 0);
+            ExecutorService executor = Executors.newFixedThreadPool(Math.min(calls.size(), 10));
+            List<Future<Map<String, Object>>> futures = new ArrayList<>();
+            List<ToolCallback> availableCallbacks = getAvailableToolCallbacks();
+            for (BatchInputParser.BatchCall call : calls)
+                futures.add(executor.submit(() -> executeSingleCall(call, availableCallbacks)));
+            List<Map<String, Object>> results = new ArrayList<>();
+            int successes = 0, failures = 0;
+            for (Future<Map<String, Object>> future : futures) {
+                try {
+                    Map<String, Object> result = future.get(60, TimeUnit.SECONDS);
+                    results.add(result);
+                    if (result.containsKey("error")) failures++; else successes++;
+                } catch (Exception e) {
+                    results.add(Map.of("error", "Call timed out or failed: " + e.getMessage()));
+                    failures++;
+                }
+            }
+            executor.shutdown();
+            return Map.of("results", results, "totalCalls", calls.size(), "successes", successes, "failures", failures);
+        } catch (Exception e) {
+            log.error("batch error: {}", e.getMessage());
+            return Map.of("error", "Batch execution failed: " + e.getMessage(), "resultsProcessed", 0);
+        }
+    }
+
+    private Map<String, Object> executeSingleCall(BatchInputParser.BatchCall call, List<ToolCallback> callbacks) {
+        try {
+            String canonicalTool = BatchPathGuard.canonicalToolName(call.tool);
+            String guardError = validateToolAllowed(canonicalTool);
+            if (guardError != null) {
+                return Map.of("tool", call.tool, "error", guardError, "status", "error");
+            }
+            ToolCallback matching = callbacks.stream()
+                    .filter(cb -> cb.getToolDefinition().name().equals(canonicalTool)).findFirst().orElse(null);
+            if (matching != null) {
+                String argsJson = toJson(call.parameters);
+                String result = matching.call(argsJson);
+                return Map.of("tool", call.tool, "result", result != null ? result : "", "status", "success");
+            }
+            Object toolResult = invokeToolByName(canonicalTool, toJson(call.parameters));
+            if (toolResult != null) return Map.of("tool", call.tool, "result", toolResult.toString(), "status", "success");
+            return Map.of("tool", call.tool, "error", "Tool not found: " + call.tool, "status", "error");
+        } catch (Exception e) {
+            return Map.of("tool", call.tool, "error", e.getMessage(), "status", "error");
+        }
+    }
+
+    private String validateToolAllowed(String toolName) {
+        String normalized = BatchPathGuard.canonicalToolName(toolName);
+        if (normalized.isEmpty()) return "Tool name is empty";
+        if (resolveDeniedTools().contains(normalized)) {
+            return "Tool is not allowed in batch: " + toolName;
+        }
+        return null;
+    }
+
+    private Set<String> resolveDeniedTools() {
+        Set<String> denied = new HashSet<>(DEFAULT_DENIED_TOOLS);
+        String extra = System.getenv("AGENTRT_BATCH_DENY_TOOLS");
+        if (extra != null && !extra.isBlank()) {
+            Arrays.stream(extra.split(","))
+                    .map(String::trim)
+                    .map(String::toLowerCase)
+                    .filter(s -> !s.isBlank())
+                    .forEach(denied::add);
+        }
+        return denied;
+    }
+
+    private Object invokeToolByName(String toolName, String paramsJson) {
+        return null;
+    }
+
+    private List<ToolCallback> getAvailableToolCallbacks() {
+        if (PromptService.INSTANCE == null) return List.of();
+        List<ToolCallback> callbacks = PromptService.INSTANCE.getBuiltinToolCallbacks();
+        return callbacks != null ? callbacks : List.of();
+    }
+
+    private String toJson(Map<String, Object> params) throws com.fasterxml.jackson.core.JsonProcessingException {
+        return new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(params != null ? params : Map.of());
+    }
+}

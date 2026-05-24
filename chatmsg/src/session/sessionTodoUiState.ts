@@ -1,0 +1,280 @@
+import { reactive } from "vue"
+import type { Todo, ToolPart } from "agt-util/sdk"
+import type { SessionDataStore } from "./SessionDataContext"
+
+/** GET /session/:id/todo 轮询缓存（SSE 推送失败时的 DB/磁盘兜底） */
+const persistedTodosBySession = reactive<Record<string, Todo[]>>({})
+
+const STATUS_PRIORITY: Record<string, number> = {
+  pending: 0,
+  in_progress: 1,
+  completed: 2,
+  complete: 2,
+  done: 2,
+  cancelled: -1,
+}
+
+export function normalizeTodoStatus(todo: Todo): string {
+  return typeof todo.status === "string" ? todo.status.toLowerCase() : "pending"
+}
+
+export function isTodoCompleted(todo: Todo): boolean {
+  const s = normalizeTodoStatus(todo)
+  return s === "completed" || s === "complete" || s === "done"
+}
+
+export function setPersistedSessionTodos(sessionID: string, todos: Todo[]): void {
+  if (!sessionID) return
+  persistedTodosBySession[sessionID] = todos.map((t) => ({ ...t }))
+}
+
+export function getPersistedSessionTodos(sessionID: string): Todo[] | undefined {
+  const list = persistedTodosBySession[sessionID]
+  return list?.length ? list : undefined
+}
+
+function statusPriority(todo: Todo): number {
+  return STATUS_PRIORITY[normalizeTodoStatus(todo)] ?? 0
+}
+
+function normalizeTodoContent(content: unknown): string {
+  return typeof content === "string" ? content.trim() : ""
+}
+
+function contentsAlign(shorter: string, longer: string): boolean {
+  if (!shorter || !longer) return shorter === longer
+  if (shorter === longer) return true
+  return longer.startsWith(shorter) || shorter.startsWith(longer)
+}
+
+/** SSE 实时数据与 DB 轮询数据对齐：每条待办取进度更高的状态 */
+export function reconcileTodoLists(primary: Todo[], secondary: Todo[]): Todo[] {
+  if (!secondary.length) return primary
+  if (!primary.length) return secondary
+  const base = primary.length >= secondary.length ? primary : secondary
+  const other = primary.length >= secondary.length ? secondary : primary
+  return base.map((todo, idx) => {
+    let best = todo
+    let bestPri = statusPriority(todo)
+    const content = normalizeTodoContent(todo.content)
+    const candidates = [
+      other[idx],
+      ...other.filter((t, i) => i !== idx && contentsAlign(content, normalizeTodoContent(t.content))),
+    ]
+    for (const candidate of candidates) {
+      if (!candidate) continue
+      const pri = statusPriority(candidate)
+      if (pri > bestPri) {
+        bestPri = pri
+        best = { ...best, status: candidate.status }
+      }
+    }
+    return best
+  })
+}
+
+/**
+ * UI 唯一待办数据源：SSE store.todo + DB 轮询 reconcile。
+ * fallback 仅用于会话冷启动、尚无 SSE/DB 数据时从消息流读取 Plan 列表。
+ */
+export function getSessionTodosForUi(
+  store: Pick<SessionDataStore, "todo">,
+  sessionID: string,
+  fallback: Todo[] = [],
+): Todo[] {
+  if (!sessionID) return fallback
+  const fromSse = store.todo?.[sessionID] ?? []
+  const fromDb = getPersistedSessionTodos(sessionID) ?? []
+  const merged = reconcileTodoLists(fromSse, fromDb)
+  return merged.length > 0 ? merged : fallback
+}
+
+/** @deprecated 使用 getSessionTodosForUi */
+export function getLiveSessionTodos(
+  store: Pick<SessionDataStore, "todo">,
+  sessionID: string,
+  fallback: Todo[] = [],
+): Todo[] {
+  return getSessionTodosForUi(store, sessionID, fallback)
+}
+
+/** Plan 待办清单（需用户确认后批量执行） */
+export function isPlanSourceTodoList(todos: Todo[]): boolean {
+  if (todos.some((t) => t.source === "plan")) return true
+  if (todos.some((t) => t.source === "skill")) return false
+  return false
+}
+
+/**
+ * 批量执行期：仅由 todo 真实状态 + 会话 busy 判定（不用前端抢先置 executingTodos）。
+ * 用于 Dock 展开、隐藏时间线 todo_add、过渡语等。
+ */
+export function isBatchExecutionActive(
+  store: Pick<SessionDataStore, "todo" | "session_status">,
+  sessionID: string,
+): boolean {
+  if (!sessionID) return false
+  const status = store.session_status[sessionID]
+  if (!status || status.type === "idle") return false
+  const todos = getSessionTodosForUi(store, sessionID)
+  if (!todos.length) return false
+  return !executionStepSummary(todos).allDone
+}
+
+export function executionStepSummary(todos: Todo[]): {
+  completed: number
+  total: number
+  /** 仅当存在 in_progress 时为 1-based 步号；否则为 0 */
+  currentStep: number
+  inProgressIndex: number
+  active?: Todo
+  hasInProgress: boolean
+  allDone: boolean
+} {
+  const total = todos.length
+  let completed = 0
+  let inProgressIndex = -1
+  let active: Todo | undefined
+  for (let i = 0; i < todos.length; i++) {
+    const t = todos[i]
+    if (isTodoCompleted(t)) completed++
+    else if (normalizeTodoStatus(t) === "in_progress") {
+      inProgressIndex = i
+      active = t
+    }
+  }
+  if (inProgressIndex < 0) active = todos.find((t) => !isTodoCompleted(t))
+  const allDone = total > 0 && completed >= total
+  const currentStep = allDone ? total : inProgressIndex >= 0 ? inProgressIndex + 1 : 0
+  return {
+    completed,
+    total,
+    currentStep,
+    inProgressIndex,
+    active: allDone ? todos[total - 1] : active,
+    hasInProgress: inProgressIndex >= 0,
+    allDone,
+  }
+}
+
+/** Dock 标题：步数与圆点颜色同源，均来自 todo.updated 的真实 status */
+export function dockProgressTitle(
+  todos: Todo[],
+): string {
+  const { completed, total, currentStep, hasInProgress, allDone } = executionStepSummary(todos)
+  if (allDone) return `已完成 ${total}/${total}`
+  if (hasInProgress) return `执行中 ${currentStep}/${total}`
+  if (completed > 0) return `待续 ${completed}/${total}`
+  return `待办 ${completed}/${total}`
+}
+
+export function truncateTodoContent(content: unknown, max = 36): string {
+  const text = typeof content === "string" ? content.trim() : ""
+  if (!text) return ""
+  return text.length <= max ? text : `${text.slice(0, max)}…`
+}
+
+export function todosFromTodowritePart(part: ToolPart): Todo[] {
+  const state = part.state as {
+    metadata?: { todos?: unknown }
+    input?: { todos?: unknown }
+  } | undefined
+  const meta = state?.metadata?.todos
+  if (Array.isArray(meta)) return meta.map((x) => ({ ...(x as Todo) }))
+  const inputTodos = state?.input?.todos
+  if (Array.isArray(inputTodos)) return inputTodos.map((x) => ({ ...(x as Todo) }))
+  return []
+}
+
+export function areAllTodosDone(todos: Todo[]): boolean {
+  return allTodosCompletedInList(todos)
+}
+
+function allTodosCompletedInList(todos: Todo[]): boolean {
+  if (todos.length === 0) return false
+  return todos.every((t) => {
+    const s = normalizeTodoStatus(t)
+    return isTodoCompleted(t) || s === "cancelled"
+  })
+}
+
+function isPlanTodowritePart(part: ToolPart, todos: Todo[]): boolean {
+  return (
+    todos.some((t) => t.source === "plan") ||
+    (part.state?.metadata as Record<string, unknown> | undefined)?.agent === "plan"
+  )
+}
+
+export function latestTodowritePartKey(store: SessionDataStore, sessionID: string): string | undefined {
+  if (!sessionID) return undefined
+  let bestKey = ""
+  let bestScore = -1
+  const msgs = store.message[sessionID] ?? []
+  const persisted = persistedTodosBySession[sessionID]
+  const executionDone = persisted?.length ? allTodosCompletedInList(persisted) : false
+  for (const msg of msgs) {
+    const parts = store.part[msg.id] ?? []
+    for (const p of parts) {
+      if (p?.type !== "tool") continue
+      const tp = p as ToolPart
+      if (tp.tool !== "todo_add" || tp.state?.status === "error") continue
+      const todos = todosFromTodowritePart(tp)
+      const isPlan = isPlanTodowritePart(tp, todos)
+      if (executionDone && !isPlan) continue
+      const score = todos.length * 10 + (isPlan ? 1000 : 0)
+      if (score >= bestScore) {
+        bestScore = score
+        bestKey = `${msg.id}:${tp.id}`
+      }
+    }
+  }
+  return bestKey || undefined
+}
+
+export function shouldShowTodosToolInTimeline(
+  store: SessionDataStore,
+  sessionID: string,
+  messageID: string,
+  partID: string,
+  part?: ToolPart,
+): boolean {
+  if (part?.tool === "todo_add" && todosFromTodowritePart(part).length === 0) return false
+  if (!sessionID) return true
+  if (!messageID || !partID) return true
+
+  if (part?.tool === "todo_add") {
+    const live = getSessionTodosForUi(store, sessionID)
+    if (live.length > 0) return false
+    const partTodos = todosFromTodowritePart(part)
+    if (partTodos.length > 0 && isPlanTodowritePart(part, partTodos)) return false
+  }
+
+  const todos = part ? todosFromTodowritePart(part) : []
+  const persisted = persistedTodosBySession[sessionID]
+  const executionDone = persisted?.length
+    ? allTodosCompletedInList(persisted)
+    : todos.length > 0 && allTodosCompletedInList(todos)
+  if (executionDone && part && todos.length > 0 && !isPlanTodowritePart(part, todos)) {
+    return false
+  }
+  const latest = latestTodowritePartKey(store, sessionID)
+  return latest === `${messageID}:${partID}`
+}
+
+export function shouldShowTodosToolPart(
+  store: SessionDataStore,
+  sessionID: string,
+  messageID: string,
+  part: ToolPart,
+): boolean {
+  if (part.tool !== "todo_add") return true
+  return shouldShowTodosToolInTimeline(store, sessionID, messageID, part.id, part)
+}
+
+/** 时间线 todo_add 卡片：消息内列表与 DB 缓存 reconcile */
+export function resolveSessionTodosForUi(sessionID: string, fromMessages: Todo[]): Todo[] {
+  if (!sessionID) return fromMessages
+  const fromDb = getPersistedSessionTodos(sessionID) ?? []
+  if (!fromDb.length) return fromMessages
+  return reconcileTodoLists(fromMessages, fromDb)
+}

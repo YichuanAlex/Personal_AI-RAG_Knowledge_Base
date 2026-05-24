@@ -1,0 +1,157 @@
+package com.winning.ihs.agentrt.core.provider;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import com.winning.ihs.agentrt.core.config.AgentRTProp;
+import com.winning.ihs.agentrt.core.config.ProviderConfig;
+import org.springframework.ai.chat.model.ChatModel;
+import org.springframework.ai.openai.OpenAiChatModel;
+import org.springframework.ai.openai.OpenAiChatOptions;
+import org.springframework.ai.openai.api.OpenAiApi;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
+import org.springframework.web.client.RestClient;
+import org.springframework.web.reactive.function.client.WebClient;
+
+import java.time.Duration;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * ChatModel 工厂 — 为不同 Provider 创建 OpenAI 兼容的 ChatModel 实例。
+ * 支持根据配置创建不同认证方式的 ChatModel。
+ */
+public class ChatModelFactory {
+
+    private static final Logger log = LoggerFactory.getLogger(ChatModelFactory.class);
+
+    public static final ChatModelFactory INSTANCE = new ChatModelFactory();
+
+    private final Map<String, ChatModel> chatModels = new ConcurrentHashMap<>();
+
+    private ChatModelFactory() {}
+
+    public ChatModel getChatModel(String providerId) {
+        return chatModels.computeIfAbsent(providerId, this::createChatModel);
+    }
+
+    public ChatModel getDefaultChatModel() {
+        AgentRTProp props = AgentRTProp.INSTANCE;
+        String firstProvider = props.getEnabledProviders().stream()
+                .filter(p -> !"embedding-bge".equals(p))
+                .findFirst().orElse("wxp-dashscope");
+        return getChatModel(firstProvider);
+    }
+
+    public String getDefaultModelId() {
+        AgentRTProp props = AgentRTProp.INSTANCE;
+        String firstProvider = props.getEnabledProviders().stream()
+                .filter(p -> !"embedding-bge".equals(p))
+                .findFirst().orElse("wxp-dashscope");
+        ProviderConfig config = props.getProvider().get(firstProvider);
+        if (config != null && !config.getModels().isEmpty()) {
+            return config.getModels().values().stream().findFirst()
+                    .map(ProviderConfig.ModelConfig::getId).orElse("glm-5.1");
+        }
+        return "glm-5.1";
+    }
+
+    private ChatModel createChatModel(String providerId) {
+        AgentRTProp props = AgentRTProp.INSTANCE;
+        ProviderConfig config = props.getProvider().get(providerId);
+        if (config == null) {
+            throw new IllegalArgumentException("Provider not configured: " + providerId);
+        }
+
+        String rawBaseURL = config.getOptions().getOrDefault("baseURL", "https://api.openai.com/v1");
+        String apiKey = resolveApiKey(config.getOptions().getOrDefault("apiKey", ""), providerId);
+
+        String baseURL;
+        String completionsPath;
+        try {
+            java.net.URI rawUri = new java.net.URI(rawBaseURL);
+            String rawPath = rawUri.getRawPath();
+            if (rawPath != null && !rawPath.isEmpty() && !rawPath.equals("/")) {
+                baseURL = new java.net.URI(rawUri.getScheme(), rawUri.getAuthority(), "/", null, null).toString();
+                completionsPath = rawPath + "/v1/chat/completions";
+            } else {
+                baseURL = rawBaseURL;
+                completionsPath = "/v1/chat/completions";
+            }
+        } catch (java.net.URISyntaxException e) {
+            baseURL = rawBaseURL;
+            completionsPath = "/v1/chat/completions";
+        }
+
+        String defaultModelId = config.getModels().values().stream()
+                .findFirst()
+                .map(ProviderConfig.ModelConfig::getId)
+                .orElse("gpt-3.5-turbo");
+
+        boolean hasThinkingModel = config.getModels().values().stream()
+                .anyMatch(ProviderConfig.ModelConfig::isThinking);
+
+        OpenAiApi api = OpenAiApi.builder()
+                .baseUrl(baseURL)
+                .apiKey(apiKey)
+                .completionsPath(completionsPath)
+                .restClientBuilder(createRestClientBuilder())
+                .webClientBuilder(createWebClientBuilder(hasThinkingModel))
+                .build();
+
+        OpenAiChatOptions options = OpenAiChatOptions.builder()
+                .model(defaultModelId)
+                .build();
+
+        OpenAiChatModel chatModel = OpenAiChatModel.builder()
+                .openAiApi(api)
+                .defaultOptions(options)
+                .build();
+
+        log.info("ChatModel created for {}: baseURL={}, apiKey={}, model={}, thinking={}", providerId, baseURL,
+            apiKey != null ? apiKey.substring(0, Math.min(8, apiKey.length())) + "..." : "null", defaultModelId,
+            hasThinkingModel);
+        return chatModel;
+    }
+
+    private String resolveApiKey(String apiKey, String providerId) {
+        if (apiKey != null && !apiKey.isEmpty() && !apiKey.startsWith("sk-placeholder") && !apiKey.equals("EMPTY")) {
+            return apiKey;
+        }
+        String envKey = providerId.toUpperCase().replace("-", "_") + "_API_KEY";
+        String envValue = System.getenv(envKey);
+        if (envValue != null && !envValue.isEmpty()) {
+            return envValue;
+        }
+        String globalKey = System.getenv("DASHSCOPE_API_KEY");
+        if (globalKey != null && !globalKey.isEmpty()) {
+            return globalKey;
+        }
+        log.warn("No API key found for provider {}, using placeholder", providerId);
+        return apiKey;
+    }
+
+    public void clearCache() {
+        chatModels.clear();
+    }
+
+    private RestClient.Builder createRestClientBuilder() {
+        int fetchTimeoutMs = AgentRTProp.INSTANCE.getStability().getFetchTimeout();
+        SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
+        requestFactory.setConnectTimeout(Duration.ofMillis(fetchTimeoutMs));
+        requestFactory.setReadTimeout(Duration.ofMillis(fetchTimeoutMs));
+        return RestClient.builder().requestFactory(requestFactory);
+    }
+
+    private WebClient.Builder createWebClientBuilder(boolean enableThinking) {
+        WebClient.Builder builder = WebClient.builder();
+        if (enableThinking) {
+            builder.filter(new EnableThinkingFilter());
+        }
+        return builder;
+    }
+
+    public Map<String, ChatModel> getChatModels() {
+        return chatModels;
+    }
+}

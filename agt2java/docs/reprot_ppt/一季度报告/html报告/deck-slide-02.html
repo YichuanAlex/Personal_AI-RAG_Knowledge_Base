@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1920" />
+  <title>第 2 页 · AgentRT 架构 · Q1 汇报</title>
+  <link rel="stylesheet" href="deck-shared.css" />
+</head>
+<body class="deck-embed s2">
+<div class="slide is-active s2" data-i="1" aria-label="第 2 页"><svg class="s2-symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" style="position:absolute;overflow:hidden">
+            <defs>
+              <symbol id="s2ic-route" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7.5-5.5 7.5-12a7.5 7.5 0 1 0-15 0c0 6.5 7.5 12 7.5 12z"/><circle cx="12" cy="9.5" r="2.5"/></g></symbol>
+              <symbol id="s2ic-monitor" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="12" rx="2"/><path d="M8 20h8"/><path d="M12 16v4"/></g></symbol>
+              <symbol id="s2ic-activity" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" d="M22 12h-4l-3 9L9 3l-3 9H2"/></symbol>
+              <symbol id="s2ic-layers" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m12.83 2.18 8 3.63v12.38l-8 3.63-8-3.63V5.81l8-3.63z"/><path d="M3.5 9.5 12 13l8.5-3.5"/><path d="M3.5 14.5 12 18l8.5-3.5"/></g></symbol>
+              <symbol id="s2ic-grid" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></g></symbol>
+              <symbol id="s2ic-globe" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.65"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a14.5 14.5 0 0 1 0 20M12 2a14.5 14.5 0 0 0 0 20"/></g></symbol>
+              <symbol id="s2ic-book" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></g></symbol>
+              <symbol id="s2ic-zap" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></symbol>
+              <symbol id="s2ic-network" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="2.5"/><circle cx="12" cy="5" r="2.5"/><circle cx="19" cy="12" r="2.5"/><path d="M7 11l4-3.5M17 11l-4-3.5M12 7.5V17"/><circle cx="12" cy="19" r="2.5"/><path d="M9.5 18l-2.5-4M14.5 18l2.5-4"/></g></symbol>
+              <symbol id="s2ic-bot" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="8" width="14" height="10" rx="2"/><path d="M12 8V5M9 5h6"/><circle cx="9" cy="13" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="13" r="1" fill="currentColor" stroke="none"/><path d="M9 17h6"/></g></symbol>
+              <symbol id="s2ic-cpu" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M11 7V5M13 7V5M11 17v2M13 17v2M7 11H5M7 13H5M17 11h2M17 13h2"/></g></symbol>
+              <symbol id="s2ic-plug" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a6 6 0 0 1-12 0V8"/><path d="M6 8h12"/></g></symbol>
+              <symbol id="s2ic-users" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="3"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></g></symbol>
+              <symbol id="s2ic-loop" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v7h-7"/></g></symbol>
+              <symbol id="s2ic-list" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></g></symbol>
+              <symbol id="s2ic-compress" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M15 9l-3-3-3 3M9 15l3 3 3-3"/><path d="M4 12h16"/></g></symbol>
+              <symbol id="s2ic-message" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+              <symbol id="s2ic-wrench" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" d="M14.7 6.3a6 6 0 0 0-8.4 8.4l-.3.3a2 2 0 0 0-.4 2.2l1.5 3.3a2 2 0 0 0 2.7 1.1l3.3-1.5a2 2 0 0 0 .4-2.2l-.3-.3a6 6 0 0 0 8.4-8.4l-3 3-3-3 3-3z"/></symbol>
+              <symbol id="s2ic-database" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v6c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 11v6c0 1.66 4 3 9 3s9-1.34 9-3v-6"/><path d="M3 17v2c0 1.66 4 3 9 3s9-1.34 9-3v-2"/></g></symbol>
+              <symbol id="s2ic-modules" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="8.5" y="14" width="7" height="7" rx="1"/></g></symbol>
+              <symbol id="s2ic-branch" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="12" r="2.5"/><path d="M6 8.5v2.5a4 4 0 0 0 4 4h4a4 4 0 0 1 4 4V15.5"/></g></symbol>
+              <symbol id="s2ic-disk" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h12a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><path d="M10 9h4M12 9v6"/></g></symbol>
+              <symbol id="s2ic-broadcast" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 10.5a7 7 0 0 1 9-9"/><path d="M9 6a9 9 0 0 1 6 6"/><path d="M4.5 15.5a7 7 0 0 0 9 9"/><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/></g></symbol>
+              <symbol id="s2ic-sliders" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-7M4 10V3"/><path d="M12 21v-9M12 12V3"/><path d="M20 21v-5M20 8V3"/><path d="M2 16h4M10 8h4M18 14h4"/></g></symbol>
+              <symbol id="s2ic-chart" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 16l4-4 3 3 5-6"/></g></symbol>
+            </defs>
+          </svg>
+          <div class="canvas">
+            <header class="panorama-header deck-header">
+              <div class="panorama-title-block">
+                <h1>AgentRT 推理引擎 · 六层架构成果</h1>
+                <p class="sub">一季度工作成果 · 成果二</p>
+              </div>
+            </header>
+            <div class="body-fill">
+              <div class="s2-entry" role="note">
+                <span class="s2-entry-ico" aria-hidden="true"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none"><use href="#s2ic-route"/></svg></span>
+                <div class="s2-entry-body">
+                  <strong>请求路径</strong>：入口 — 用户/会话自第 6 层进入 → 第 5 层 <code>AppRoutes</code>/<code>RootRoutes</code> 路由。
+                  <strong>处理</strong>：第 4 层 Agent / Provider / MCP / 人机 → 第 3 层 <code>MainLoop</code> 产出多种 Message Part → 第 2 层工具执行（权限池 + 插件门禁）。
+                  <strong>底座</strong>：第 1 层 Storage、事件总线、<code>agentrt.yaml</code>、可观测。
+                </div>
+              </div>
+              <div class="layer-grid">
+                <div class="layer-row">
+                  <div class="layer-rail lr6">第 6 层<small>前端展示层</small></div>
+                  <div class="layer-panel">
+                    <p class="layer-hook">合并展示 + SSE 消费 + 分片下行；多种 Part 经 Bus 上至本层增量渲染。</p>
+                    <div class="layer-cells">
+                      <div class="layer-cell">
+                        <div class="layer-cell__head">
+                          <span class="layer-cell-ico" aria-hidden="true"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none"><use href="#s2ic-monitor"/></svg></span>
+                          <strong>会话 UI（Solid）</strong>
+                        </div>
+                        <p>会话页、流式 Markdown、图表与代码高亮、主题与 i18n；与 ChatBI 共用可复用组件。</p>
+                        <ul>
+                          <li>按 Part 追加，减少整段重绘</li>
+                        </ul>
+                      </div>
+                      <div class="layer-cell">
+                        <div class="layer-cell__head">
+                          <span class="layer-cell-ico" aria-hidden="true"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none"><use href="#s2ic-activity"/></svg></span>
+                          <strong>SSE 订阅</strong>
+                        </div>
+                        <p><code>message.part.updated</code>、<code>session.status</code>、<code>permission</code> / <code>question</code> 等事件驱动界面。</p>
+                        <ul>
+                          <li>权限与待确认问题独立事件，不混在文本流</li>
+                        </ul>
+                      </div>
+                      <div class="layer-cell">
+                        <div class="layer-cell__head">
+                          <span class="layer-cell-ico" aria-hidden="true"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none"><use href="#s2ic-layers"/></svg></span>
+                          <strong>分片下行</strong>
+                        </div>
+                        <p>助手输出按 Part 增量渲染；工具态、思考链（CoT）片段经 SSE，可回放时间线。</p>
+                        <ul>
+                          <li>工具进行中/成功/失败可与最终回答分区展示</li>
+                        </ul>
+                      </div>
+                      <div class="layer-cell">
+                        <div class="layer-cell__head">
+                          <span class="layer-cell-ico" aria-hidden="true"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none"><use href="#s2ic-grid"/></svg></span>
+                          <strong>宿主装配</strong>
+                        </div>
+                        <p>产品壳：路由、布局、品牌；<code>prompt-input</code>、附件、<code>@</code> 提及等入口。</p>
+                        <ul>
+                          <li>多宿主复用 <code>agt-util/sdk</code> 会话与事件模型</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="layer-row">
+                  <div class="layer-rail lr5">第 5 层<small>接入与业务</small></div>
+                  <div class="layer-panel">
+                    <p class="layer-hook">HTTP / 扩展面与多协议入口；Skills / Plugins 在请求进入推理链前即可改写上下文与环境。</p>
+                    <div class="layer-cells">
+                      <div class="layer-cell">
+                        <div class="layer-cell__head">
+                          <span class="layer-cell-ico" aria-hidden="true"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none"><use href="#s2ic-globe"/></svg></span>
+                          <strong>HTTP / SSE / WS</strong>
+                        </div>
+                        <p><code>AppRoutes</code>、<code>RootRoutes</code>：会话、记忆、MCP、Provider、配置、文件等域聚合。</p>
+                        <ul>
+                          <li>REST 与流式端点分层，便于网关与鉴权</li>
+                        </ul>
+                      </div>
+                      <div class="layer-cell">
+                        <div class="layer-cell__head">
+                          <span class="layer-cell-ico" aria-hidden="true"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none"><use href="#s2ic-book"/></svg></span>
+                          <strong>Skills</strong>
+                        </div>
+                        <p>自配置路径加载 <code>SKILL.md</code>，注入领域流程、约束与 Ontology 场景说明。</p>
+                        <ul>
+                          <li>按环境切换技能包，同一引擎多租户领域</li>
+                        </ul>
+                      </div>
+                      <div class="layer-cell">
+                        <div class="layer-cell__head">
+                          <span class="layer-cell-ico" aria-hidden="true"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none"><use href="#s2ic-zap"/></svg></span>
+                          <strong>Plugins</strong>
+                        </div>
+                        <p>钩子：改写 system prompt、调整 chat 参数、工具执行前/后、Shell 环境合并。</p>
+                        <ul>
+                          <li>企业定制不改核心循环</li>
+                        </ul>
+                      </div>
+                      <div class="layer-cell">
+                        <div class="layer-cell__head">
+                          <span class="layer-cell-ico" aria-hidden="true"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none"><use href="#s2ic-network"/></svg></span>
+                          <strong>多入口</strong>
+                        </div>
+                        <p>AcProto、CLI/TUI、OpenAPI；与 <code>agt-util/sdk</code> 同源类型与工厂。</p>
+                        <ul>
+                          <li>脚本与 GUI 一致访问后端能力</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="layer-row">
+                  <div class="layer-rail lr4">第 4 层<small>智能体编排</small></div>
+                  <div class="layer-panel">
+                    <p class="layer-hook">内置 Agent 形态、Provider、远程 MCP 挂载与人机策略；决定子代理、模型与暴露工具。</p>
+                    <div class="layer-cells">
+                      <div class="layer-cell">
+                        <div class="layer-cell__head">
+                          <span class="layer-cell-ico" aria-hidden="true"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none"><use href="#s2ic-bot"/></svg></span>
+                          <strong>内置 Agent</strong>
+                        </div>
+                        <p><code>AgentDefaults.buildMap</code>：build / plan / ask；compaction、title、summary（hidden）等共 <strong>6</strong> 个。</p>
+                        <ul>
+                          <li>枚举见 <code>AgentDefaults.ts</code></li>
+                        </ul>
+                      </div>
+                      <div class="layer-cell">
+                        <div class="layer-cell__head">
+                          <span class="layer-cell-ico" aria-hidden="true"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none"><use href="#s2ic-cpu"/></svg></span>
+                          <strong>Provider</strong>
+                        </div>
+                        <p>多厂商模型列表、鉴权、流式调用抽象（AI SDK）；切换厂商上层循环保持稳定。</p>
+                        <ul>
+                          <li>可按场景覆盖默认模型</li>
+                        </ul>
+                      </div>
+                      <div class="layer-cell">
+                        <div class="layer-cell__head">
+                          <span class="layer-cell-ico" aria-hidden="true"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none"><use href="#s2ic-plug"/></svg></span>
+                          <strong>MCP 策略</strong>
+                        </div>
+                        <p>远程 MCP 握手、工具列表与调用配置；与问数、本体（Ontology）等服务对齐工具契约。</p>
+                        <ul>
+                          <li>schema 变更可热更新并推送前端</li>
+                        </ul>
+                      </div>
+                      <div class="layer-cell">
+                        <div class="layer-cell__head">
+                          <span class="layer-cell-ico" aria-hidden="true"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none"><use href="#s2ic-users"/></svg></span>
+                          <strong>人机协同</strong>
+                        </div>
+                        <p><code>Permission</code> 规划与规则合并；<code>question</code> 多选项；敏感工具执行前确认。</p>
+                        <ul>
+                          <li>与第 3 层联动：暂停等待用户后继续 <code>MainLoop</code></li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="layer-row">
+                  <div class="layer-rail lr3">第 3 层<small>推理循环</small></div>
+                  <div class="layer-panel">
+                    <p class="layer-hook">共享上下文、压缩与子任务调度与推理主链同属本层；产出 Part 经 Bus 上至第 6 层。</p>
+                    <div class="layer-cells">
+                      <div class="layer-cell">
+                        <div class="layer-cell__head">
+                          <span class="layer-cell-ico" aria-hidden="true"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none"><use href="#s2ic-loop"/></svg></span>
+                          <strong>MainLoop</strong>
+                        </div>
+                        <p><code>while(true)</code>：subtask、compaction、overflow 与正常轮次分支调度。</p>
+                        <ul>
+                          <li>长任务可分解、可恢复</li>
+                        </ul>
+                      </div>
+                      <div class="layer-cell">
+                        <div class="layer-cell__head">
+                          <span class="layer-cell-ico" aria-hidden="true"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none"><use href="#s2ic-list"/></svg></span>
+                          <strong>SessionProcessor</strong>
+                        </div>
+                        <p>消费 LLM 流式事件，写入多种 Message Part；Doom loop 防护与重试退避。</p>
+                        <ul>
+                          <li>Part 类型扩展时前端可按类型渲染卡片</li>
+                        </ul>
+                      </div>
+                      <div class="layer-cell">
+                        <div class="layer-cell__head">
+                          <span class="layer-cell-ico" aria-hidden="true"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none"><use href="#s2ic-compress"/></svg></span>
+                          <strong>压缩与子任务</strong>
+                        </div>
+                        <p>上下文溢出检测、摘要与修剪；Task 子 Agent 与主会话串行协同，共享 workspace。</p>
+                        <ul>
+                          <li>压缩策略可配置</li>
+                        </ul>
+                      </div>
+                      <div class="layer-cell">
+                        <div class="layer-cell__head">
+                          <span class="layer-cell-ico" aria-hidden="true"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none"><use href="#s2ic-message"/></svg></span>
+                          <strong>会话上下文</strong>
+                        </div>
+                        <p>多轮消息流、工具历史与工作区状态同会话一致可见。</p>
+                        <ul>
+                          <li>ChatBI 会话头/卡片与 PG 对齐元数据（cluster）</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="layer-row">
+                  <div class="layer-rail lr2">第 2 层<small>工具层</small></div>
+                  <div class="layer-panel">
+                    <p class="layer-hook">内置 + MCP 动态工具合并为统一 tool 列表；执行前经权限池与插件；列表可推送前端。</p>
+                    <div class="layer-cells">
+                      <div class="layer-cell">
+                        <div class="layer-cell__head">
+                          <span class="layer-cell-ico" aria-hidden="true"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none"><use href="#s2ic-wrench"/></svg></span>
+                          <strong>内置工具</strong>
+                        </div>
+                        <p>read / write / edit、bash、grep / glob、语义检索、patch、LSP；视策略可启用 webfetch / websearch。</p>
+                        <ul>
+                          <li>与 workspace 根路径、只读策略形成沙箱边界</li>
+                        </ul>
+                      </div>
+                      <div class="layer-cell">
+                        <div class="layer-cell__head">
+                          <span class="layer-cell-ico" aria-hidden="true"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none"><use href="#s2ic-database"/></svg></span>
+                          <strong>memory_*</strong>
+                        </div>
+                        <p><code>memory_get</code> / <code>search</code> / <code>append</code> / <code>write</code>：长期记忆与首轮预载协同。</p>
+                        <ul>
+                          <li>沉淀用户偏好、项目规范与跨轮约束</li>
+                        </ul>
+                      </div>
+                      <div class="layer-cell">
+                        <div class="layer-cell__head">
+                          <span class="layer-cell-ico" aria-hidden="true"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none"><use href="#s2ic-modules"/></svg></span>
+                          <strong>MCP 工具</strong>
+                        </div>
+                        <p>运行时注册远端工具；列表与 schema 变更经会话事件通知，可同步前端工具面板。</p>
+                        <ul>
+                          <li>与第 4 层 MCP 策略配置一致</li>
+                        </ul>
+                      </div>
+                      <div class="layer-cell">
+                        <div class="layer-cell__head">
+                          <span class="layer-cell-ico" aria-hidden="true"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none"><use href="#s2ic-branch"/></svg></span>
+                          <strong>编排扩展</strong>
+                        </div>
+                        <p><code>task</code> 派发子 Agent；<code>db_query</code> 等按环境启用；统一权限与审计管线。</p>
+                        <ul>
+                          <li>扩展与内置工具同一套执行面</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="layer-row">
+                  <div class="layer-rail lr1">第 1 层<small>存储与基础设施</small></div>
+                  <div class="layer-panel">
+                    <p class="layer-hook"><code>deployment.mode</code>：<strong>standalone</strong> 以本地 JSON 为主；<strong>cluster</strong> 下会话元数据与记忆/任务日志向 PG 演进（Part 现状仍多本地 JSON）。</p>
+                    <div class="layer-cells">
+                      <div class="layer-cell">
+                        <div class="layer-cell__head">
+                          <span class="layer-cell-ico" aria-hidden="true"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none"><use href="#s2ic-disk"/></svg></span>
+                          <strong>持久化</strong>
+                        </div>
+                        <p>会话与消息 Part 落盘；项目、工作区按 Instance / 目录头隔离。</p>
+                        <ul>
+                          <li>cluster 会话语义与业务键可向 PG 收敛</li>
+                        </ul>
+                      </div>
+                      <div class="layer-cell">
+                        <div class="layer-cell__head">
+                          <span class="layer-cell-ico" aria-hidden="true"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none"><use href="#s2ic-broadcast"/></svg></span>
+                          <strong>事件总线</strong>
+                        </div>
+                        <p>会话生命周期、<code>message.part</code>、权限、<code>question</code>、MCP 等统一发布 → 驱动 SSE / WS。</p>
+                        <ul>
+                          <li>解耦推理内核与传输适配，便于横向扩展</li>
+                        </ul>
+                      </div>
+                      <div class="layer-cell">
+                        <div class="layer-cell__head">
+                          <span class="layer-cell-ico" aria-hidden="true"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none"><use href="#s2ic-sliders"/></svg></span>
+                          <strong>配置</strong>
+                        </div>
+                        <p><code>agentrt.yaml</code> 多源合并；环境变量覆盖端口、模型、MCP、记忆后端、日志级别。</p>
+                        <ul>
+                          <li>按环境分层配置减少误连</li>
+                        </ul>
+                      </div>
+                      <div class="layer-cell">
+                        <div class="layer-cell__head">
+                          <span class="layer-cell-ico" aria-hidden="true"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none"><use href="#s2ic-chart"/></svg></span>
+                          <strong>可观测底座</strong>
+                        </div>
+                        <p>结构化日志、LLM 调用缓存、任务与审计日志；cluster 可落库或对接企业日志平台。</p>
+                        <ul>
+                          <li>排障、成本分析与合规审计抓手</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="s2-legend" aria-label="自下而上 ① 底座 至 ⑥ 前端">
+                <span class="lr6"><span class="s2-leg-ico" aria-hidden="true"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none"><use href="#s2ic-disk"/></svg></span>① 存储</span>
+                <span class="lr5"><span class="s2-leg-ico" aria-hidden="true"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none"><use href="#s2ic-wrench"/></svg></span>② 工具</span>
+                <span class="lr4"><span class="s2-leg-ico" aria-hidden="true"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none"><use href="#s2ic-loop"/></svg></span>③ 推理</span>
+                <span class="lr3"><span class="s2-leg-ico" aria-hidden="true"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none"><use href="#s2ic-bot"/></svg></span>④ 智能体</span>
+                <span class="lr2"><span class="s2-leg-ico" aria-hidden="true"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none"><use href="#s2ic-globe"/></svg></span>⑤ 接入</span>
+                <span class="lr1"><span class="s2-leg-ico" aria-hidden="true"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none"><use href="#s2ic-monitor"/></svg></span>⑥ 前端</span>
+              </div>
+            </div>
+          </div>
+        </div>
+</body>
+</html>

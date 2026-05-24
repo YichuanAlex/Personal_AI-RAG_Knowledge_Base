@@ -1,0 +1,279 @@
+<template>
+  <div
+    v-if="showToolWrapper"
+    data-component="tool-part-wrapper"
+    :data-permission="showPermission"
+    :data-surface="showAwaitSurface"
+    :data-question="showAskQuestion"
+  >
+    <div v-if="errorCard" data-component="tool-error-card" :class="errorCard.isDismiss ? 'tool-error-box-dismiss' : 'tool-error-box-error'">
+      <div :data-component="errorCard.isDismiss ? 'surface-dismissed' : 'tool-error'" class="tool-error-inner">
+        <Icon name="circle-ban-sign" size="small" />
+        <span data-slot="message-part-error-text">{{ errorCard.body }}</span>
+      </div>
+    </div>
+    <template v-else>
+      <component
+        :is="render"
+        v-bind="toolBind"
+      />
+      <div v-if="toolAttachments.length" data-slot="tool-attachments" class="mt-2 flex flex-wrap gap-2">
+        <a
+          v-for="att in toolAttachments"
+          :key="att.id"
+          :href="downloadUrl(att)"
+          :download="att.filename"
+          class="inline-flex items-center gap-1 rounded border border-zinc-200 bg-white px-2 py-1 text-xs text-zinc-700 hover:bg-zinc-50 hover:text-blue-600 transition-colors"
+        >
+          <Icon name="download" size="small" />
+          <span>{{ att.filename || 'Download' }}</span>
+        </a>
+      </div>
+    </template>
+    <div v-if="showPermission && perm" data-component="permission-prompt" class="mt-2">
+      <div data-slot="permission-actions" class="flex flex-wrap gap-2">
+        <button type="button" class="rounded border border-zinc-200 px-2 py-0.5 text-xs" @click="respond('reject')">
+          {{ t("ui.permission.deny") }}
+        </button>
+        <button type="button" class="rounded border border-zinc-200 px-2 py-0.5 text-xs" @click="respond('always')">
+          {{ t("ui.permission.allowAlways") }}
+        </button>
+        <button type="button" class="rounded bg-zinc-900 px-2 py-0.5 text-xs text-white" @click="respond('once')">
+          {{ t("ui.permission.allowOnce") }}
+        </button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { computed, onUnmounted, ref, watch } from "vue"
+import { SessionDataContext } from "../../session/SessionDataContext"
+import { shouldShowTodosToolPart, isBatchExecutionActive } from "../../session/sessionTodoUiState"
+import type { ToolPart } from "agt-util/sdk"
+import GenericTool from "../tools/shared/GenericTool.vue"
+import Icon from "../../widget/icon/Icon.vue"
+import { useLanguage } from "../../runtime/i18n/LanguageContext"
+import { ToolRegistry } from "../registry/ToolRegistry"
+import { parseToolResultError } from "../tools/shared/toolResultError"
+import type { MessagePartProps, ToolComponent } from "../registry/PartRenderer"
+import { BackendUrl } from "../../shared/utils/BackendUrl"
+
+const props = defineProps<MessagePartProps>()
+
+const data = SessionDataContext.use()
+const lang = useLanguage()
+const t = (k: string, params?: Record<string, string | number>) => lang.t(k, params)
+
+// Use a getter to preserve Vue reactivity for props.part
+const getPart = () => props.part as ToolPart
+const showPermission = ref(false)
+const showAwaitSurface = ref(false)
+const showAskQuestion = ref(false)
+const forceOpen = ref(false)
+let tPerm: ReturnType<typeof setTimeout> | undefined
+let tSurface: ReturnType<typeof setTimeout> | undefined
+let tQuestion: ReturnType<typeof setTimeout> | undefined
+
+const permission = computed(() => {
+  const next = data.store.permission?.[props.message.sessionID]?.[0]
+  if (!next?.tool) return undefined
+  if (next.tool.callID !== getPart().callID) return undefined
+  return next
+})
+
+// 检测 await_surface tool 是否处于 pending 状态
+const surfaceRequest = computed(() => {
+  const list = data.store.surface?.[props.message.sessionID]
+  if (!list) return undefined
+  for (const next of list) {
+    if (!next?.tool) continue
+    if (next.tool.callID === getPart().callID) return next
+  }
+  return undefined
+})
+
+// 检测 ask_question tool 是否处于 pending 状态
+const questionRequest = computed(() => {
+  const list = data.store.question?.[props.message.sessionID] ?? []
+  for (const next of list) {
+    if (!next?.tool) continue
+    if (next.tool.callID === getPart().callID) return next
+  }
+  return undefined
+})
+
+watch(permission, (perm) => {
+  if (tPerm) clearTimeout(tPerm)
+  if (perm) tPerm = setTimeout(() => { showPermission.value = true }, 50)
+  else showPermission.value = false
+}, { immediate: true })
+
+watch(surfaceRequest, (s) => {
+  if (tSurface) clearTimeout(tSurface)
+  if (s) tSurface = setTimeout(() => { showAwaitSurface.value = true }, 50)
+  else showAwaitSurface.value = false
+}, { immediate: true })
+
+watch(questionRequest, (q) => {
+  if (tQuestion) clearTimeout(tQuestion)
+  if (q) tQuestion = setTimeout(() => { showAskQuestion.value = true }, 50)
+  else showAskQuestion.value = false
+}, { immediate: true })
+
+watch(
+  [permission, surfaceRequest, questionRequest],
+  () => {
+    if (permission.value || surfaceRequest.value || questionRequest.value) forceOpen.value = true
+  },
+  { immediate: true },
+)
+
+onUnmounted(() => {
+  if (tPerm) clearTimeout(tPerm)
+  if (tSurface) clearTimeout(tSurface)
+  if (tQuestion) clearTimeout(tQuestion)
+  })
+
+const perm = permission
+
+function respond(response: "once" | "always" | "reject") {
+  const p = permission.value
+  if (!p || !data.respondToPermission) return
+  data.respondToPermission({ sessionID: p.sessionID, permissionID: p.id, response })
+}
+
+const input = () => getPart().state?.input ?? {}
+const partMetadata = () => (getPart().state as { metadata?: Record<string, any> } | undefined)?.metadata ?? {}
+const metadata = () => {
+  const p = permission.value
+  const base = p?.metadata ? { ...p.metadata, ...partMetadata() } : partMetadata()
+  return {
+    ...base,
+    callID: getPart().callID,
+    sessionID: props.message.sessionID,
+    messageID: props.message.id,
+    partID: getPart().id,
+    agent: (props.message as { info?: { agent?: string } }).info?.agent ?? (props.message as { agent?: string }).agent,
+  }
+}
+
+const render = computed((): ToolComponent | undefined => {
+  const c = ToolRegistry.render(getPart().tool)
+  return c ?? (GenericTool as unknown as ToolComponent)
+})
+
+/** 消息级 error.data.message，优先作为翻译上下文（比 tool part 级 error 更准确） */
+const messageError = computed(() => {
+  const msg = props.message as { error?: { data?: { message?: string }; name?: string } }
+  return msg.error?.data?.message as string | undefined
+})
+
+const errorCard = computed(() => {
+  const p = getPart()
+  const output = (p.state as { output?: string }).output
+  const embeddedError = parseToolResultError(output)
+  if (p.state.status !== "error" || !p.state.error) {
+    if (embeddedError) {
+      return { body: embeddedError, isDismiss: false }
+    }
+    return null
+  }
+  const errorStr = (p.state.error as string).replace("Error: ", "")
+  // Surface/Question 被用户关闭：显示友好中文提示（灰色，不警示）
+  const isDismiss = errorStr.startsWith("SurfaceRejected") || errorStr.startsWith("QuestionRejected")
+  if (isDismiss) {
+    return { body: t("ui.surface.dismissed"), isDismiss: true }
+  }
+  // 优先使用消息级错误来翻译（提供更准确的上下文，如超时/限流等）
+  const ctx = messageError.value ?? errorStr
+  const toolName = getPart().tool || ""
+  if (ctx.includes("Stream chunk timed out")) return { body: t("ui.error.streamTimeout", { tool: toolName }), isDismiss: false }
+  if (ctx.includes("rate limit") || ctx.includes("RateLimitError")) return { body: t("ui.error.rateLimit", { tool: toolName }), isDismiss: false }
+  if (ctx.includes("connection") || ctx.includes("network") || ctx.includes("NetworkError")) return { body: t("ui.error.networkError", { tool: toolName }), isDismiss: false }
+  // AbortError 无消息级超时上下文 → 用户主动取消
+  if (errorStr.includes("AbortError") || errorStr.includes("aborted")) return { body: t("ui.error.operationCancelled"), isDismiss: false }
+  // 其他已知错误（含 ": " 分隔）：保留 title/body 分割逻辑
+  const [title, ...rest] = errorStr.split(": ")
+  if (title && title.length < 30 && rest.length > 0) return { title, body: rest.join(": "), isDismiss: false }
+  if (ctx.trim()) return { body: ctx.trim(), isDismiss: false }
+  return { body: t("ui.error.toolUnavailable", { tool: toolName }), isDismiss: false }
+})
+
+interface FileAtt {
+  id?: string
+  type: "file"
+  mime: string
+  filename?: string
+  url: string
+}
+
+const toolAttachments = computed(() => {
+  const p = getPart()
+  if (p.state.status !== "completed") return []
+  const state = p.state as { attachments?: FileAtt[] }
+  return state.attachments ?? []
+})
+
+function downloadUrl(att: FileAtt): string {
+  const href = BackendUrl.join(BackendUrl.fromWindow(), att.url)
+  // GET /file/download 须带 directory（或 X-Agentrt-Directory），否则服务端回退 process.cwd()，
+  // containsPath 会拒绝会话工作区内的绝对路径，导致 403 / 无法落盘下载。
+  const dir = data.directory?.trim()
+  if (!dir) return href
+  const joiner = href.includes("?") ? "&" : "?"
+  return `${href}${joiner}directory=${encodeURIComponent(dir)}`
+}
+
+/** 隐藏的 / 空 todo_add 不渲染外层 wrapper，避免出现空白细条占位；执行中也不渲染 */
+const showToolWrapper = computed(() => {
+  const p = getPart()
+  if (errorCard.value) return true
+  if (permission.value || surfaceRequest.value || questionRequest.value) return true
+  if (toolAttachments.value.length > 0) return true
+  // 待办执行中：隐藏 wrapper，Dock 承担进度展示
+  const sid = props.message.sessionID
+  if (p.tool === "todo_add" && isBatchExecutionActive(data.store, sid)) return false
+  return shouldShowTodosToolPart(data.store, props.message.sessionID, props.message.id, p)
+})
+
+const toolBind = computed(() => ({
+  input: input(),
+  tool: getPart().tool,
+  metadata: metadata(),
+  output: (getPart().state as { output?: string }).output,
+  status: getPart().state.status,
+  hideDetails: props.hideDetails,
+  forceOpen: forceOpen.value,
+  locked: showPermission.value || showAwaitSurface.value || showAskQuestion.value,
+  defaultOpen: props.defaultOpen,
+}))
+</script>
+
+<style scoped>
+/* 错误卡片：与 basic-tool-root / basic-tool-trigger 尺寸一致 */
+.tool-error-box-error {
+  width: 100%;
+  margin: 0;
+  border-radius: 8px;
+  border: 1px solid rgb(254 202 202);
+  background-color: rgb(254 242 242 / 0.9);
+  overflow: clip;
+}
+.tool-error-box-dismiss {
+  width: 100%;
+  margin: 0;
+  border-radius: 8px;
+  border: 1px solid rgb(228 228 228);
+  background-color: rgb(250 250 250);
+  overflow: clip;
+}
+.tool-error-inner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  font-size: 13px;
+  line-height: 150%;
+}
+</style>

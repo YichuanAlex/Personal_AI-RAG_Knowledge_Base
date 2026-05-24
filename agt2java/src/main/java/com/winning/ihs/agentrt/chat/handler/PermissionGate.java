@@ -1,0 +1,154 @@
+package com.winning.ihs.agentrt.chat.handler;
+
+import java.util.Map;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import com.winning.ihs.agentrt.base.model.MessagePart;
+import com.winning.ihs.agentrt.base.service.AgentService;
+import com.winning.ihs.agentrt.base.service.PermissionEvaluationService;
+import com.winning.ihs.agentrt.base.service.PermissionService;
+import com.winning.ihs.agentrt.chat.core.ToolResolver;
+import com.winning.ihs.agentrt.chat.state.ProcessorContext;
+import com.winning.ihs.agentrt.core.agents.AgentInfo;
+import com.winning.ihs.agentrt.core.agents.AgentResourceAllow;
+import com.winning.ihs.agentrt.msg.core.MsgPartType;
+import com.winning.ihs.agentrt.msg.part.ToolState;
+import com.winning.ihs.agentrt.tools.base.ContextHolder;
+
+
+/**
+ * 权限门控 — 处理工具调用的权限检查和 human-in-the-loop 等待逻辑。
+ *
+ * 从 ToolCallHandler.java 提取：权限检查逻辑、waitForPermissionReply()。
+ */
+public class PermissionGate {
+
+    private static final Logger log = LoggerFactory.getLogger(PermissionGate.class);
+
+    /**
+     * 对工具调用执行权限评估。
+     *
+     * @param toolName    工具名称
+     * @param currentState 当前 ToolState（含 input 和 raw）
+     * @param ctx          ProcessorContext
+     * @return 权限结果（ALLOW/DENY/ASK_TIMEOUT），null 表示 ASK 且已批准
+     */
+    public static PermissionResult check(String toolName, ToolState currentState,
+                                          ProcessorContext ctx) {
+        Map<String, Object> input = currentState != null ? currentState.getInput() : Map.of();
+        Long startTime = currentState != null ? currentState.getStartTime() : System.currentTimeMillis();
+        PermissionResult agentPolicyResult = checkAgentToolPolicy(toolName, input, startTime);
+        if (agentPolicyResult != null) {
+            return agentPolicyResult;
+        }
+
+        PermissionEvaluationService.PermissionResult permResult;
+        if ("bash".equals(toolName) || "shell".equals(toolName)) {
+            String command = currentState != null && currentState.getInput() != null
+                    ? (String) currentState.getInput().getOrDefault("command", "")
+                    : "";
+            if (command.isEmpty() && currentState != null && currentState.getRaw() != null) {
+                command = currentState.getRaw();
+            }
+            permResult = PermissionService.INSTANCE.evaluateBash(command);
+        } else {
+            String action = currentState != null && currentState.getInput() != null
+                    ? (String) currentState.getInput().getOrDefault("path", "")
+                    : "";
+            if (action.isEmpty()) action = "*";
+            permResult = PermissionService.INSTANCE.evaluate(toolName, action);
+        }
+
+        if (permResult == PermissionEvaluationService.PermissionResult.DENY) {
+            log.warn("Tool {} DENIED by permission rules", toolName);
+            return buildDeniedResult(toolName, input, startTime);
+        }
+
+        if (permResult == PermissionEvaluationService.PermissionResult.ASK) {
+            log.info("Tool {} requires human approval (ASK)", toolName);
+            String requestId = "perm_" + System.nanoTime();
+            PermissionService.INSTANCE.createRequest(
+                    requestId, toolName,
+                    currentState != null ? currentState.getRaw() : "",
+                    ctx.getSessionID()
+            );
+            ctx.emit("session.permission.request", Map.of(
+                    "requestId", requestId,
+                    "toolName", toolName,
+                    "sessionID", ctx.getSessionID()
+            ));
+
+            String reply = waitForPermissionReply(requestId, 30000);
+            if (reply != null && "allow".equals(reply)) {
+                log.info("Human approved tool {}", toolName);
+                return null; // ALLOW
+            } else {
+                log.warn("Human denied/no response for tool {}", toolName);
+                return buildDeniedWithMessage("Permission request denied or timed out for tool " + toolName,
+                        toolName, input, startTime);
+            }
+        }
+
+        return null; // ALLOW
+    }
+
+    private static PermissionResult checkAgentToolPolicy(String toolName, Map<String, Object> input,
+                                                          Long startTime) {
+        String agentName = ContextHolder.getAgentName();
+        if (agentName == null || agentName.isBlank() || AgentService.INSTANCE == null) {
+            return null;
+        }
+        AgentInfo agent = AgentService.INSTANCE.getAgent(agentName);
+        if (agent == null || !ToolResolver.usesExplicitToolAllowList(agent)) {
+            return null;
+        }
+        AgentResourceAllow.Action action = AgentResourceAllow.actionForTool(agent, toolName);
+        if (action == AgentResourceAllow.Action.ALLOW) {
+            return null;
+        }
+        String msg = "Plan 模式下不允许调用工具 " + toolName
+                + "；请使用 question、read/list/glob/grep、websearch/webfetch、todo_add 完成计划。";
+        log.warn("Agent {} blocked tool {} (policy action={})", agentName, toolName, action);
+        return buildDeniedWithMessage(msg, toolName, input, startTime);
+    }
+
+    private static PermissionResult buildDeniedResult(String toolName, Map<String, Object> input, Long startTime) {
+        String msg = "Permission denied: tool " + toolName + " is not allowed for this action";
+        return new PermissionResult(PermissionResultType.DENY, msg, toolName, input, startTime);
+    }
+
+    private static PermissionResult buildDeniedWithMessage(String msg, String toolName,
+                                                            Map<String, Object> input, Long startTime) {
+        return new PermissionResult(PermissionResultType.DENY, msg, toolName, input, startTime);
+    }
+
+    private static String waitForPermissionReply(String requestId, long timeoutMs) {
+        long deadline = System.currentTimeMillis() + timeoutMs;
+        while (System.currentTimeMillis() < deadline) {
+            String reply = PermissionService.INSTANCE.getReply(requestId);
+            if (reply != null) return reply;
+            try { Thread.sleep(100); } catch (InterruptedException e) { return null; }
+        }
+        return null;
+    }
+
+    /**
+     * 应用拒绝结果到 ctx — 添加 error ToolPart、发送事件、设置 blocked。
+     */
+    public static void applyDenied(PermissionResult result, MessagePart toolPart, ProcessorContext ctx) {
+        MessagePart deniedPart = MessagePart.builder()
+                .type(MsgPartType.TOOL)
+                .id(toolPart.getId())
+                .sessionID(toolPart.getSessionID())
+                .messageID(toolPart.getMessageID())
+                .callID(toolPart.getCallID())
+                .tool(toolPart.getTool())
+                .state(ToolState.error(result.input, result.message, result.startTime))
+                .build();
+        ctx.updateToolCall(toolPart.getCallID(), deniedPart);
+        ctx.emitPartUpdated(deniedPart, null);
+        ctx.setBlocked(true);
+    }
+}

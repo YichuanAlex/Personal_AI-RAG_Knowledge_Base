@@ -1,0 +1,142 @@
+package com.winning.ihs.agentrt.chat.loop;
+
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.winning.ihs.agentrt.msg.part.ToolState;
+
+import com.winning.ihs.agentrt.chat.handler.ToolCallHandler;
+import com.winning.ihs.agentrt.chat.state.ProcessorContext;
+import com.winning.ihs.agentrt.core.interact.InteractRequest;
+import com.winning.ihs.agentrt.tools.base.ContextHolder;
+import org.springframework.ai.tool.ToolCallback;
+
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.regex.Pattern;
+import com.winning.ihs.agentrt.base.model.MessagePart;
+import com.winning.ihs.agentrt.msg.core.MsgPartType;
+
+
+/**
+ * 工具调用执行器 — 处理一轮流结束后的工具调用批量执行。
+ *
+ * 从 SessionProcessor.java 提取：工具调用执行循环、buildToolCallSignature()。
+ */
+public class ToolCallExecutor {
+    private static final ObjectMapper MAPPER = new ObjectMapper();
+    private static final Pattern SUSPEND_FALLBACK_PATTERN =
+            Pattern.compile("\"?__suspend\"?\\s*[:=]\\s*true", Pattern.CASE_INSENSITIVE);
+
+    /** 仅交互类工具可挂起会话；read/grep 等返回的文件内容可能含 __suspend 字面量，不得误判。 */
+    private static final Set<String> SUSPEND_CAPABLE_TOOLS = Set.of(
+            "question", "ask_question", "plan_enter", "plan_exit",
+            "await_surface", "display_surface");
+
+    /**
+     * 执行所有待处理的工具调用。
+     *
+     * @param toolCallParts     待执行的 ToolPart 列表
+     * @param ctx               ProcessorContext
+     * @param toolCallbacks     可用的 ToolCallback 列表
+     * @param sessionId         会话 ID
+     * @return 是否检测到 __suspend
+     */
+    public static boolean executeToolCalls(List<MessagePart> toolCallParts, ProcessorContext ctx,
+                                           List<ToolCallback> toolCallbacks, String sessionId) {
+        ToolCallHandler toolCallHandler = new ToolCallHandler();
+        Set<String> seenToolSignatures = new HashSet<>();
+        boolean suspended = false;
+
+        for (MessagePart toolPart : toolCallParts) {
+            if (MainLoopRunner.isAbortRequested(sessionId)) {
+                break;
+            }
+            String signature = buildToolCallSignature(toolPart);
+            if (!seenToolSignatures.add(signature)) {
+                // 同一轮内的重复工具调用兜底去重
+                ToolState currentState = toolPart.getState();
+                Map<String, Object> toolInput = currentState != null && currentState.getInput() != null
+                        ? currentState.getInput() : Map.of();
+                Long startTimeRaw = currentState != null ? currentState.getStartTime() : null;
+                long startTime = startTimeRaw != null ? startTimeRaw : System.currentTimeMillis();
+                MessagePart deduped = MessagePart.builder()
+                        .type(MsgPartType.TOOL)
+                        .id(toolPart.getId())
+                        .sessionID(toolPart.getSessionID())
+                        .messageID(toolPart.getMessageID())
+                        .callID(toolPart.getCallID())
+                        .tool(toolPart.getTool())
+                        .state(ToolState.completed(toolInput,
+                                "Skipped duplicated tool call in same turn", "", null, startTime))
+                        .build();
+                ctx.removeToolCall(toolPart.getCallID());
+                ctx.getAssistantMessage().getParts().add(deduped);
+                continue;
+            }
+
+            ContextHolder.set(new InteractRequest.ToolContext(
+                    ctx.getAssistantMessage().getInfo().getId(), toolPart.getCallID()));
+            ContextHolder.setSessionID(sessionId);
+            ContextHolder.setAgentName(ctx.getAssistantMessage().getInfo().getAgent());
+
+            String result = toolCallHandler.handleToolCall(toolPart, toolCallbacks, ctx);
+
+            if (isSuspendResult(result, toolPart.getTool())) {
+                suspended = true;
+            }
+
+            ContextHolder.clear();
+
+            if (toolCallHandler.isSameToolAndInput(ctx.getAssistantMessage(),
+                    toolPart.getTool(), toolPart.getState().getInput())) {
+                ctx.setBlocked(true);
+            }
+        }
+
+        return suspended;
+    }
+
+    /**
+     * 构建工具调用签名（用于去重）。
+     */
+    static String buildToolCallSignature(MessagePart toolPart) {
+        ToolState state = toolPart.getState();
+        String raw = state != null ? state.getRaw() : null;
+        Map<String, Object> input = state != null ? state.getInput() : null;
+        String normalizedArgs = raw != null && !raw.isBlank() ? raw : String.valueOf(input);
+        String canonicalTool = toolPart.getTool();
+        return canonicalTool + "|" + normalizedArgs;
+    }
+
+    /**
+     * 识别工具结果中的 suspend 标记。
+     *
+     * 优先按 JSON 结构解析（兼容 "__suspend": true / "true"），
+     * 失败时退化到文本匹配（兼容 Map.toString 的 "__suspend=true"）。
+     */
+    public static boolean isSuspendResult(String result, String toolName) {
+        if (toolName == null || toolName.isBlank()) {
+            return false;
+        }
+        if (!SUSPEND_CAPABLE_TOOLS.contains(toolName.toLowerCase(Locale.ROOT))) {
+            return false;
+        }
+        if (result == null || result.isBlank()) return false;
+        String trimmed = result.trim();
+        if (trimmed.startsWith("{") || trimmed.startsWith("[")) {
+            try {
+                Map<String, Object> parsed = MAPPER.readValue(trimmed, new TypeReference<>() {});
+                Object suspend = parsed.get("__suspend");
+                if (suspend instanceof Boolean b) return b;
+                if (suspend != null) return Boolean.parseBoolean(String.valueOf(suspend));
+            } catch (JsonProcessingException ignored) {
+                // Fall through to regex fallback.
+            }
+        }
+        return SUSPEND_FALLBACK_PATTERN.matcher(trimmed).find();
+    }
+}

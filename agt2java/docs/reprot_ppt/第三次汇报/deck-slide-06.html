@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="1920" />
+  <title>第 6 页 · 交互设计 · 灵犀智能体平台</title>
+  <link rel="stylesheet" href="deck-shared.css" />
+  <style>
+    .s6-new { background: linear-gradient(135deg, #0d1b2a 0%, #1b2a4a 50%, #162447 100%); color: #e0e6ed; }
+    .s6-new h1 { color: #fff; font-size: 40px; }
+    .s6-new .panorama-title-block p { color: #8ea4c8; font-size: 20px; }
+    .tp { display:inline-block; padding:6px 14px; border-radius:8px; font-size:16px; font-weight:700; margin:3px; }
+    .dc { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; padding: 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.3); }
+    .dc h2 { color: #fff; margin:0 0 14px; font-size: 22px; font-weight:800; }
+    .dc ul { color: #c8d6e5; font-size: 18px; line-height: 1.7; padding-left: 1.4rem; }
+    .dc li { margin: 5px 0; }
+    .arch-box { border-radius:12px; padding:16px 20px; border:1.5px solid; }
+    .arch-title { font-size:22px; font-weight:800; }
+    .arch-desc { font-size:18px; color:#c8d6e5; line-height:1.5; }
+    .arch-desc b { color:#fff; }
+    .arrow-down { text-align:center; color:#7c8cf8; font-size:18px; font-weight:800; line-height:1; padding:6px 0; }
+    .flow-label { font-size:16px; color:#8ea4c8; padding:4px 10px; border-radius:6px; background:rgba(0,0,0,0.3); }
+  </style>
+</head>
+<body class="deck-embed s6-new">
+<div class="slide is-active s6-new" data-i="5" aria-label="第 6 页">
+<div class="canvas panorama-canvas" style="gap:10px;">
+  <div class="panorama-header">
+    <div class="panorama-title-block">
+      <h1>交互设计 · 三原语架构 Ask / await / display</h1>
+      <p>Ask 发起提问 → display 推送展示面 → await 等待响应 → resolve-once 取首响应 → Agent 恢复继续推理</p>
+    </div>
+  </div>
+
+  <div style="flex:1; min-height:0; display:flex; gap:18px;">
+    <!-- 左栏：架构图 -->
+    <div style="flex:1; display:flex; flex-direction:column; gap:6px;">
+      <!-- 1. 展示面层 display_surface -->
+      <div style="display:flex; gap:8px;">
+        <div class="arch-box" style="background:rgba(21,101,192,0.15); border-color:#1565c0; flex:1;">
+          <div class="arch-title" style="color:#64b5f6;">display_surface · 展示面</div>
+          <div style="display:flex; gap:4px; margin-top:6px;">
+            <span class="tp" style="background:#1565c0; color:#fff;">chatmsg Web · SSE</span>
+            <span class="tp" style="background:#00897b; color:#fff;">✨飞书 Card</span>
+            <span class="tp" style="background:#e65100; color:#fff;">✨钉钉 AI Card</span>
+            <span class="tp" style="background:#6a1b9a; color:#fff;">✨企微 MD</span>
+          </div>
+          <div class="arch-desc" style="margin-top:6px;">SSE←message.part · ✨interact.asked · ✨tool.started/completed · ✨typing indicator · ✨seq防丢包 · ✨桌面通知</div>
+        </div>
+      </div>
+
+      <div class="arrow-down"><span class="flow-label">SSE推送 ←</span> ↓ <span class="flow-label">用户响应 →</span></div>
+
+      <!-- 2. InteractRouter -->
+      <div style="display:flex; gap:8px;">
+        <div class="arch-box" style="background:rgba(92,107,192,0.15); border-color:#5c6bc0; flex:1;">
+          <div class="arch-title" style="color:#7c8cf8;">✨ InteractRouter · 消息路由层（Q4）</div>
+          <div class="arch-desc" style="margin-top:4px;">统一入口 HTTP / WebSocket / API callback → 消息标准化 MsgContext → SessionKey路由 → Agent实例 → 按展示面能力Tier分层降级渲染</div>
+        </div>
+      </div>
+
+      <div class="arrow-down"><span class="flow-label">Ask发起 ↓</span> ↓ <span class="flow-label">await恢复 ↑</span></div>
+
+      <!-- 3. Agent运行层 -->
+      <div style="display:flex; flex-direction:column; gap:6px; flex:1;">
+        <div class="arch-box" style="background:rgba(0,137,123,0.15); border-color:#00897b; flex:1; display:flex; flex-direction:column; gap:6px;">
+          <div class="arch-title" style="color:#4db6ac;">Agent运行层 · MainLoopRunner</div>
+
+          <!-- Ask -->
+          <div style="border-radius:10px; padding:12px 16px; background:rgba(21,101,192,0.12); border:1px solid rgba(21,101,192,0.3);">
+            <div style="display:flex; gap:8px; align-items:center;">
+              <span class="tp" style="background:#1565c0; color:#fff;">Ask</span>
+              <span style="font-size:20px; font-weight:700; color:#64b5f6;">Agent向用户提问</span>
+            </div>
+            <div class="arch-desc">ask_question → InteractService → SSE推送 · ✨批量多问 · ✨multiSelect · ✨三档决策 · ✨超时fallback · ✨"其他"选项 · ✨preview预览</div>
+          </div>
+
+          <!-- await -->
+          <div style="border-radius:10px; padding:12px 16px; background:rgba(92,107,192,0.12); border:1px solid rgba(92,107,192,0.3);">
+            <div style="display:flex; gap:8px; align-items:center;">
+              <span class="tp" style="background:#5c6bc0; color:#fff;">await</span>
+              <span style="font-size:20px; font-weight:700; color:#7c8cf8;">等待用户响应</span>
+            </div>
+            <div class="arch-desc">suspend → 用户响应 → reply → ✨TTL超时+fallback · ✨resolve-once · ✨心跳保活 · ✨审批队列 · ✨拒绝→终止 · ✨反馈格式化</div>
+          </div>
+
+          <!-- display 产出 -->
+          <div style="border-radius:10px; padding:12px 16px; background:rgba(0,137,123,0.12); border:1px solid rgba(0,137,123,0.3);">
+            <div style="display:flex; gap:8px; align-items:center;">
+              <span class="tp" style="background:#00897b; color:#fff;">display</span>
+              <span style="font-size:20px; font-weight:700; color:#4db6ac;">推送结果/状态到展示面</span>
+            </div>
+            <div class="arch-desc">StreamDispatch → SSE · ✨工具进度 · ✨typing · ✨seq序号 · ✨桌面通知 · ✨Tier分层降级</div>
+          </div>
+
+          <!-- 流程闭环 -->
+          <div style="border-radius:10px; padding:10px 16px; background:rgba(0,0,0,0.4); text-align:center; font-size:18px; color:#c8d6e5;">
+            <b style="color:#fff;">完整闭环：</b>Ask提问 → display推送 → await等待 → resolve-once → Agent恢复 → 循环
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 右栏：待办 + 已实现 -->
+    <div style="flex:1; display:flex; flex-direction:column; gap:12px;">
+      <div class="dc" style="flex:1; overflow-y:auto; min-height:0;">
+        <h2 style="color:#ef5350;">待办项 · 未实现</h2>
+        <ul>
+          <li><span class="tp" style="background:#1565c0; color:#fff;">Ask-P1</span> 批量交互 · multiSelect多选 · 超时fallback(deny/full/allowlist)</li>
+          <li><span class="tp" style="background:#1565c0; color:#fff;">Ask-P2</span> 三档决策(allow-once/session/deny) · "其他"选项自由输入 · preview选项预览 · 交互结果格式化</li>
+          <li><span class="tp" style="background:#5c6bc0; color:#fff;">await-P1</span> TTL超时保护+ResumeWorker扫描 · 心跳保活防会话被清 · 默认决策策略配置</li>
+          <li><span class="tp" style="background:#5c6bc0; color:#fff;">await-P2</span> resolve-once原子守卫(多展示面竞争) · 审批队列排队逐个处理 · 拒绝→终止流程而非恢复 · 反馈格式化传给模型</li>
+          <li><span class="tp" style="background:#00897b; color:#fff;">display-P1</span> interact.timed_out/progress SSE事件 · 兼容chatmsg现有协议不改SSE</li>
+          <li><span class="tp" style="background:#00897b; color:#fff;">display-P2</span> tool.started/completed工具进度 · typing indicator"正在思考" · SSE seq序号防丢包 · 桌面通知窗口失焦</li>
+          <li><span class="tp" style="background:#6a1b9a; color:#fff;">display-P3</span> 多展示面Tier分层(High/Medium/Low/Minimal) · MsgContext消息标准化 · InteractRouter统一路由(HTTP/WS/API) · ChannelAdapter飞书/钉钉/企微接入</li>
+          <li><span class="tp" style="background:#e65100; color:#fff;">并发-P2</span> ToolCallExecutor并发增强 · 路径作用域判断可并行 · 破坏性操作串行 · MCP可并行ThreadPool max=8</li>
+          <li><span class="tp" style="background:#d32f2f; color:#fff;">子Agent-P3</span> DelegateTool子Agent委托 · 隔离上下文 · 受限工具集 · 共享迭代预算 · SSE delegate.started/completed</li>
+        </ul>
+      </div>
+
+      <div class="dc" style="flex:0 0 auto;">
+        <h2 style="color:#4db6ac; display:inline;">已实现：</h2>
+        <span class="tp" style="background:#1565c0; color:#fff;">ask_question</span>
+        <span class="tp" style="background:#5c6bc0; color:#fff;">Interact suspend/resume</span>
+        <span class="tp" style="background:#00897b; color:#fff;">SSE message.part</span>
+        <span class="tp" style="background:#4caf50; color:#fff;">InteractStore</span>
+        <span class="tp" style="background:#e65100; color:#fff;">chatmsg Web(不可改)</span>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+</body>
+</html>

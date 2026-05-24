@@ -1,0 +1,218 @@
+package com.winning.ihs.agentrt.tools.agent;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+
+import com.winning.ihs.agentrt.base.utils.GlobalBus;
+import com.winning.ihs.agentrt.tools.shell.BashTool;
+import org.springframework.ai.tool.annotation.Tool;
+import org.springframework.ai.tool.annotation.ToolParam;
+
+import com.winning.ihs.agentrt.core.config.AgentRTProp;
+
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * Task tool — mirrors TS agent/tools/agent/TaskTool.ts 1:1.
+ *
+ * Creates a subtask for an agent to handle independently.
+ * Subtasks run in child sessions with their own message context.
+ *
+ * TS TaskTool:
+ * - description: short task title
+ * - prompt: detailed instructions for the sub-agent
+ * - subagent_type: which agent template to use
+ * - session_id: optional existing task session to continue
+ */
+public class TaskTool {
+    private static final Pattern COMMAND_PREFIX = Pattern.compile("(?i)^(?:execute|run|执行)\\s+(.+)$");
+
+    private static final String PROMPT_EN =
+            "Launch a new agent to handle complex, multistep tasks autonomously.\n\n" +
+            "Available agent types and the tools they have access to vary by configuration.\n\n" +
+            "When using the Task tool, you must specify a subagent_type parameter to select which agent type to use.\n\n" +
+            "When to use the Task tool:\n" +
+            "- When you are instructed to execute custom slash commands\n\n" +
+            "When NOT to use the Task tool:\n" +
+            "- If you want to read a specific file path, use the Read or Glob tool instead\n" +
+            "- If you are searching for a specific class definition, use the Glob tool instead\n" +
+            "- If you are searching for code within specific files, use the Read tool instead\n\n" +
+            "Usage notes:\n" +
+            "1. Launch multiple agents concurrently whenever possible\n" +
+            "2. Each agent invocation is stateless unless you provide a session_id\n" +
+            "3. Clearly tell the agent whether you expect it to write code or just to do research";
+
+    private static final String PROMPT_ZH =
+            "启动一个新的智能体来自主处理复杂的多步骤任务。\n\n" +
+            "可用的智能体类型及其可访问的工具因配置而异。\n\n" +
+            "使用 Task 工具时，必须指定 subagent_type 参数来选择智能体类型。\n\n" +
+            "何时使用 Task 工具：\n" +
+            "- 当你需要执行自定义斜杠命令时\n\n" +
+            "何时不要使用 Task 工具：\n" +
+            "- 如果你想读取特定的文件路径，请使用 Read 或 Glob 工具\n" +
+            "- 如果你想搜索特定的类定义，请使用 Glob 工具\n" +
+            "- 如果你想在特定文件中搜索代码，请使用 Read 工具\n\n" +
+            "使用说明：\n" +
+            "1. 尽可能同时启动多个智能体\n" +
+            "2. 每次智能体调用是无状态的，除非你提供 session_id\n" +
+            "3. 明确告诉智能体你期望它编写代码还是仅做研究";
+
+    /** 根据语言配置返回提示词 */
+    public static String prompt() {
+        return "zh".equals(AgentRTProp.INSTANCE.getLanguage()) ? PROMPT_ZH : PROMPT_EN;
+    }
+
+    public TaskTool() { INSTANCE = this; }
+    public static volatile TaskTool INSTANCE;
+    private static final Logger log = LoggerFactory.getLogger(TaskTool.class);
+
+    public static final String TOOL_ID = "task";
+
+    /** 内存中的任务存储 — 任务 ID 到任务状态的映射 */
+    private final Map<String, TaskInfo> taskStore = new ConcurrentHashMap<>();
+    @Tool(name = "task", description = "Create a subtask for an agent to handle. The sub-agent works independently and returns results.")
+    public Map<String, Object> task(
+            @ToolParam(description = "A short (3-5 words) description of the task") String description,
+            @ToolParam(description = "The detailed task for the sub-agent to perform") String prompt,
+            @ToolParam(description = "The type of specialized agent to use") String subagentType,
+            @ToolParam(description = "Existing task session ID to continue") String sessionId) {
+        log.info("=== Tool call: task === description={}, agent={}", description, subagentType);
+
+        try {
+            // Create or continue a task session — mirrors TS TaskTool subtask creation
+            String taskId;
+            if (sessionId != null && !sessionId.isEmpty()) {
+                // Continue existing task
+                taskId = sessionId;
+                TaskInfo existing = taskStore.get(taskId);
+                if (existing == null) {
+                    return Map.of("error", "Task session not found: " + taskId);
+                }
+                existing.setStatus("running");
+                log.info("Continuing task: {}", taskId);
+            } else {
+                // Create new task — mirrors TS creating child session with parentID
+                taskId = "task_" + System.nanoTime();
+                TaskInfo info = new TaskInfo();
+                info.setId(taskId);
+                info.setDescription(description);
+                info.setSubagentType(subagentType);
+                info.setStatus("created");
+                info.setCreatedAt(System.currentTimeMillis());
+                taskStore.put(taskId, info);
+                log.info("Task created: {} with agent {}", taskId, subagentType);
+            }
+
+            // In a full implementation, this would:
+            // 1. Create a child session (SessionService.create with parentID)
+            // 2. Send prompt to child session (PromptService.promptAsync)
+            // 3. Wait for child agent to complete (SSE event subscription)
+            // For now, we create the task and emit an event for the prompt loop to handle
+
+            GlobalBus.INSTANCE.broadcast("task.created", Map.of(
+                    "taskId", taskId,
+                    "description", description,
+                    "subagentType", subagentType,
+                    "prompt", prompt
+            ));
+
+            TaskInfo taskInfo = taskStore.get(taskId);
+            if (isBashSubagent(subagentType)) {
+                String command = resolveCommandFromPrompt(prompt);
+                if (command == null || command.isBlank()) {
+                    return Map.of(
+                            "taskId", taskId,
+                            "description", description,
+                            "status", "error",
+                            "subagentType", subagentType,
+                            "error", "Empty bash command"
+                    );
+                }
+                Map<String, Object> shellResult = new BashTool().execute(command, 30);
+                int exitCode = (shellResult.get("exitCode") instanceof Number n) ? n.intValue() : -1;
+                if (taskInfo != null) {
+                    taskInfo.setStatus(exitCode == 0 ? "completed" : "failed");
+                    taskInfo.setResult(shellResult.toString());
+                }
+                return Map.of(
+                        "taskId", taskId,
+                        "description", description,
+                        "status", exitCode == 0 ? "completed" : "failed",
+                        "subagentType", subagentType,
+                        "result", shellResult
+                );
+            }
+
+            return Map.of(
+                    "taskId", taskId,
+                    "description", description,
+                    "status", "created",
+                    "subagentType", subagentType
+            );
+        } catch (Exception e) {
+            log.error("task error: {}", e.getMessage());
+            return Map.of("error", "Failed to create task: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Get task info by ID.
+     */
+    public TaskInfo getTask(String taskId) {
+        return taskStore.get(taskId);
+    }
+
+    /**
+     * Update task status.
+     */
+    public void updateTaskStatus(String taskId, String status) {
+        TaskInfo info = taskStore.get(taskId);
+        if (info != null) {
+            info.setStatus(status);
+        }
+    }
+
+    private boolean isBashSubagent(String subagentType) {
+        return subagentType != null && "bash".equalsIgnoreCase(subagentType.trim());
+    }
+
+    private String resolveCommandFromPrompt(String prompt) {
+        if (prompt == null) return "";
+        String normalized = prompt.trim();
+        Matcher matcher = COMMAND_PREFIX.matcher(normalized);
+        if (matcher.matches()) {
+            return matcher.group(1).trim();
+        }
+        return normalized;
+    }
+
+    /**
+     * Task info model.
+     */
+    /** 任务信息模型 */
+    public static class TaskInfo {
+        private String id; // 任务 ID
+        private String description; // 任务描述
+        private String subagentType; // 子 Agent 类型
+        private String status; // 任务状态
+        private String result; // 任务结果
+        private long createdAt; // 创建时间戳
+
+        public String getId() { return id; }
+        public void setId(String id) { this.id = id; }
+        public String getDescription() { return description; }
+        public void setDescription(String description) { this.description = description; }
+        public String getSubagentType() { return subagentType; }
+        public void setSubagentType(String subagentType) { this.subagentType = subagentType; }
+        public String getStatus() { return status; }
+        public void setStatus(String status) { this.status = status; }
+        public String getResult() { return result; }
+        public void setResult(String result) { this.result = result; }
+        public long getCreatedAt() { return createdAt; }
+        public void setCreatedAt(long createdAt) { this.createdAt = createdAt; }
+    }
+}

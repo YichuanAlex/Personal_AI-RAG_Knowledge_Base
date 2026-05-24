@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>灵犀智能体平台 · 第三次汇报待办脑图</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:#0d1b2a; color:#e0e6ed; font-family:"PingFang SC","Microsoft YaHei",sans-serif; min-height:100vh; }
+.header { background:linear-gradient(135deg,#1b2a4a,#162447); padding:22px 32px; text-align:center; border-bottom:2px solid rgba(255,255,255,0.1); }
+.header h1 { color:#fff; font-size:28px; margin-bottom:6px; }
+.header p { color:#8ea4c8; font-size:15px; }
+
+.container { display:flex; flex-wrap:wrap; gap:18px; padding:24px; justify-content:center; max-width:1800px; margin:0 auto; }
+
+.card { background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.12); border-radius:16px; width:560px; padding:20px; box-shadow:0 4px 24px rgba(0,0,0,0.3); display:flex; flex-direction:column; }
+.card-title { font-size:20px; font-weight:800; padding:10px 18px; border-radius:10px; margin-bottom:14px; }
+.card:nth-child(1) .card-title { background:rgba(106,27,154,0.3); color:#b39ddb; border:1px solid rgba(106,27,154,0.5); }
+.card:nth-child(2) .card-title { background:rgba(211,47,47,0.25); color:#ef5350; border:1px solid rgba(211,47,47,0.5); }
+.card:nth-child(3) .card-title { background:rgba(92,107,192,0.3); color:#7c8cf8; border:1px solid rgba(92,107,192,0.5); }
+.card:nth-child(4) .card-title { background:rgba(230,81,0,0.25); color:#ff8a65; border:1px solid rgba(230,81,0,0.5); }
+.card:nth-child(5) .card-title { background:rgba(0,137,123,0.3); color:#4db6ac; border:1px solid rgba(0,137,123,0.5); }
+.card:nth-child(6) .card-title { background:rgba(21,101,192,0.3); color:#64b5f6; border:1px solid rgba(21,101,192,0.5); }
+.card:nth-child(7) .card-title { background:rgba(76,175,80,0.25); color:#81c784; border:1px solid rgba(76,175,80,0.5); }
+.card:nth-child(8) .card-title { background:rgba(255,152,0,0.25); color:#ffb74d; border:1px solid rgba(255,152,0,0.5); }
+.card:nth-child(9) .card-title { background:rgba(156,39,176,0.25); color:#ce93d8; border:1px solid rgba(156,39,176,0.5); }
+
+.tree { list-style:none; padding-left:0; }
+.tree li { position:relative; padding:6px 0 6px 28px; font-size:15px; line-height:1.6; color:#c8d6e5; border-left:2px solid rgba(255,255,255,0.12); margin-left:6px; }
+.tree li::before { content:""; position:absolute; left:-2px; top:16px; width:12px; height:2px; background:rgba(255,255,255,0.12); }
+.tree li:last-child { border-left:2px solid transparent; }
+.tree > li { font-size:16px; font-weight:700; color:#fff; border-left:2px solid rgba(255,255,255,0.25); padding-left:24px; margin-left:0; }
+.tree > li::before { width:18px; background:rgba(255,255,255,0.25); }
+.tag { display:inline-block; padding:2px 8px; border-radius:5px; font-size:12px; font-weight:700; margin-right:6px; }
+.t-p1 { background:#e65100; color:#fff; }
+.t-p2 { background:#1565c0; color:#fff; }
+.t-p3 { background:#78909c; color:#fff; }
+
+.footer { text-align:center; padding:20px; color:#8ea4c8; font-size:13px; }
+
+@media (max-width:1200px) { .card { width:100%; } }
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>灵犀智能体平台 · 第三次汇报 — 待办脑图（大白话版）</h1>
+  <p>共 9 个模块，每个待办项用日常语言描述，一看就懂</p>
+</div>
+<div class="container">
+
+<!-- 1. 整体架构 -->
+<div class="card">
+  <div class="card-title">1. 整体架构：怎么部署、怎么管配置</div>
+  <ul class="tree">
+    <li>gentcc 配置中心：网页版配置管理界面，能在线编辑、灰度发布（先给几台试）、出问题一键回滚、变更通知到钉钉/企微</li>
+    <li>热加载：改完配置不用重启，30秒自动生效；能检测具体哪个目录变了，只刷新变的部分</li>
+    <li>敏感信息保护：数据库密码、API Key 不能明文写配置文件里，用 Vault 或环境变量注入</li>
+    <li>灰度发布：先在 staging 分支测试，验证没问题再合到 main 全量发布</li>
+    <li>分身分配：所有分身全量加载到每个节点还是按区域分片？注册表要能动态更新</li>
+    <li>长连接：SSE/WebSocket 超时 300 秒，Nginx 配 upgrade 头</li>
+    <li>支撑服务：PG、Milvus、MinIO、Prometheus 正式部署+监控集成</li>
+  </ul>
+</div>
+
+<!-- 2. 推理引擎 -->
+<div class="card">
+  <div class="card-title">2. 推理引擎：AI 怎么思考、怎么自我修复</div>
+  <ul class="tree">
+    <li>L1 主循环加固：用不可变状态对象替代散落变量；错误统一分类决定咋处理；预算线程安全能退款；终止前 Hook 可拦截</li>
+    <li>L2 单轮增强：工具在流式输出中并发执行；可恢复报错先不告诉用户自己修；幻觉自动修 3 次；参数 JSON 格式不对自动修 3 次；模型挂了换备用模型</li>
+    <li>L3 流式输出：边想边说模式，像老师直播解题一样逐步推送</li>
+    <li>压缩增强：L0 限制单工具输出量、L1 逐条裁剪、L5 紧急折叠；压缩完校验质量；有恢复机制</li>
+    <li>安全：Shell 命令注入扫描拦截；循环调用 3 次警告 5 次强制停；子 Agent 不能无限套娃</li>
+    <li>自改进：后台偷偷开子 Agent 整理笔记（提取记忆、改进技能）；每轮循环采集指标数据</li>
+    <li>Q4 多模型路由：根据场景选模型（省钱/快速/高质量），挂了自动换；管预算+多租户隔离+A/B 测试</li>
+  </ul>
+</div>
+
+<!-- 3. 工具设计 -->
+<div class="card">
+  <div class="card-title">3. 工具设计：AI 能用哪些工具、怎么管</div>
+  <ul class="tree">
+    <li>MCP 搜索引擎：轻量搜索引擎，AI 按需搜工具不一次性全给，省 80%+ token</li>
+    <li>MCP 命令行：ihs-mcp 脱离 Agent 独立运行，支持 list/call/search/serve</li>
+    <li>渐进式披露：always/auto:N/off 三种模式，记住已发现的工具避免重复推送</li>
+    <li>插件系统：4 种来源加载，7 种注册方式，可标记 optional、可 override</li>
+    <li>安全护栏：循环熔断+注入扫描+SHA256 校验+凭据剥离</li>
+    <li>策略叠加：6 层（Profile→Platform→Agent→Sandbox→User→alsoAllow），deny 优先</li>
+    <li>工具补充：<span class="tag t-p1">P1</span>notebook/plan <span class="tag t-p2">P2</span>vision/browser <span class="tag t-p3">P3</span>delegate/computer_use</li>
+  </ul>
+</div>
+
+<!-- 4. 压缩方案 -->
+<div class="card">
+  <div class="card-title">4. 压缩方案：上下文太长怎么办</div>
+  <ul class="tree">
+    <li>L0 限制输出：单工具结果最多占 30%，超出存硬盘+留 2K 预览</li>
+    <li>L1 裁剪旧内容：占一小半→留头尾各 1500 字；占一大半→整段删留标记；保护最新 3 条；5 分钟缓存不删</li>
+    <li>L2 扔旧工具结果：1 小时没用或数量超了删掉，保留最近 5 条</li>
+    <li>L3 写长期记忆：每会话只做 1 次，让模型自己把重要内容存记忆</li>
+    <li>L4 压缩成摘要：前 70% 压成摘要+后 30% 保留原文，重试 ≤3 次</li>
+    <li>L5 紧急折叠：超 5K 字折叠成标记，只留 system+最近 5 条+记忆，PTL 重试 ≤3 次</li>
+    <li>恢复管道：压缩完自动恢复最近文件、技能、计划、记忆、状态+校验</li>
+    <li>Token 估算：精度升级、去硬编码阈值、70/30 切割自适应</li>
+  </ul>
+</div>
+
+<!-- 5. 记忆方案 -->
+<div class="card">
+  <div class="card-title">5. 记忆方案：AI 怎么记住、怎么回想</div>
+  <ul class="tree">
+    <li>L6 工具层：新增 memory_delete 删除、memory_validate 检查过时；四类记忆+混合搜索升级</li>
+    <li>L5 门面层：写入前安全扫描、后台自动从对话提取记忆、定期合并同类记忆</li>
+    <li>L4 服务层：统一走 Factory；混合搜索=向量+全文+重排序；智能预加载 ≤5 条；MEMORY.md 索引；衰减计算</li>
+    <li>L3 搜索：pgvector 余弦 0.7+pg_trgm FTS 0.3→Reranker→衰减+过时验证→去重</li>
+    <li>L2 存储：PgMemoryStore 真正独立；pgvector 向量列+pg_trgm GIN；数据模型加 4 字段</li>
+    <li>L1 辅助：Embedding 写入时同步；后台 Agent 提取记忆（互斥≤5 轮）；24h 门控合并；指数衰减+强化；过时路径验证；索引限 200 行/25KB</li>
+  </ul>
+</div>
+
+<!-- 6. 交互设计 -->
+<div class="card">
+  <div class="card-title">6. 交互设计：AI 怎么跟人对话协作</div>
+  <ul class="tree">
+    <li>Ask 提问增强：一次问多个问题+多选；超时默认决策；三档权限（一次/本次/拒绝）；"其他"自由输入；选项预览</li>
+    <li>await 等待增强：TTL 超时保护；心跳保活防清理；多端 resolve-once 取首回复；审批排队；拒绝→终止</li>
+    <li>display 展示增强：工具开始/完成进度；"正在思考"提示；SSE 序号防丢包；失焦桌面通知；多端分层渲染</li>
+    <li>并发增强：判断路径能否并行；破坏性操作串行；MCP 并行 max=8</li>
+    <li>子 Agent 委托：隔离上下文、限制工具、共享预算、SSE 推送开始/完成</li>
+  </ul>
+</div>
+
+<!-- 7. 计划模式 -->
+<div class="card">
+  <div class="card-title">7. 计划模式：复杂任务怎么拆解执行</div>
+  <ul class="tree">
+    <li>自动进入：非 Plan 模式下模型识别复杂任务自动切换；Plan 模式只能调研不能执行</li>
+    <li>人机协作收敛：调研时自然提问，用户随时打字补充，多轮来回直到方向收敛</li>
+    <li>todowrite 输出：收敛后自动输出待办清单，用户审阅确认后"开始执行"退出 Plan</li>
+    <li>逐条更新：updateStatus 接口逐条更新，Agent 自动标 in_progress/completed，不用每次传完整列表</li>
+    <li>SSE 短路径：update→Bus.publish→SSE→Store→Dock，逐条实时推送不等全部完成</li>
+    <li>Dock 展示：待办在 Dock 不在聊天区；每条可展开；完成后折叠聚焦未完成</li>
+    <li>区分 AI 规划 vs 技能预设：AI 生成的需审阅确认，技能预设的自动执行无需确认</li>
+  </ul>
+</div>
+
+<!-- 8. RAG知识检索 -->
+<div class="card">
+  <div class="card-title">8. RAG 知识检索：怎么查医学知识更准</div>
+  <ul class="tree">
+    <li>本体 RAG 增强：按医学知识类边界切文档不用固定 token；每段标注类+属性；查时识别实体类型再搜；用本体约束过滤结果</li>
+    <li>本体约束生成：把医学知识结构注入 Prompt；生成结果用 OWL 校验属性和枚举合法性</li>
+    <li>本体 GraphRAG：LLM 抽实体关系建知识图谱；多跳遍历关系链；社区聚类高层概览；SWRL 推理自动补隐含关系</li>
+    <li>溯源可审计：每个断言追溯到图谱节点/边；失败自动重新遍历；溯源信息展示给用户</li>
+    <li>混合排序：图路径深度+社区相关性+向量相似度三路加权，权重可调</li>
+    <li>技术选型：Milvus/pgvector+Neo4j/Jena+OWL API+Jena Reasoner+医学 Embedding 微调</li>
+    <li>分阶段落地：本体 RAG 基础→图谱构建→多跳推理→SWRL 推理闭环+自我演化</li>
+  </ul>
+</div>
+
+<!-- 9. 权限设计 -->
+<div class="card">
+  <div class="card-title">9. 权限设计：安全怎么层层把关</div>
+  <ul class="tree">
+    <li>HTTP 认证：JWT 身份认证+Session 防重放+医院 SSO 桥接+限速防暴力破解，四 Filter 链</li>
+    <li>RBAC 角色：admin/operator/viewer 三角色+项目级隔离；@RequireRole 注解+AOP 拦截</li>
+    <li>工具权限 v2：四层规则（项目>用户>配置>会话），deny 优先；存 DB+Redis 重启不丢；扩展 db/memory 域</li>
+    <li>命令三级审批：hardline 绝对禁止→dangerous 需审批→normal 走策略；管道命令逐段拆分检查</li>
+    <li>输出安全：50+ 密钥格式自动隐藏；防 SSRF（禁内网/云元数据）；路径安全检查</li>
+    <li>数据库 6 新表：user 改造、role_permission、user_project_role、permission_request、permission_approval、audit_log</li>
+    <li>五阶段推进：基础认证 RBAC→命令审批+输出安全→持久化+多来源→医院 SSO→沙箱执行</li>
+  </ul>
+</div>
+
+</div>
+<div class="footer">灵犀智能体平台 · 第三次汇报 · 待办脑图（大白话版）</div>
+</body>
+</html>

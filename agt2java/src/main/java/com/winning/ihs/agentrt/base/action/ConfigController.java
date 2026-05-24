@@ -1,0 +1,110 @@
+package com.winning.ihs.agentrt.base.action;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import com.winning.ihs.agentrt.core.config.AgentRTProp;
+import com.winning.ihs.agentrt.base.model.Result;
+import com.winning.ihs.agentrt.base.service.ProviderService;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.*;
+
+/**
+ * 配置路由 — 对齐 TS config segment: global.config。
+ *
+ * 提供运行时配置查询与更新、Provider 详情列表等端点。
+ */
+@RestController
+@RequestMapping("/config")
+public class ConfigController {
+    /** 服务端统一日志记录器 */
+    private static final Logger log = LoggerFactory.getLogger(ConfigController.class);
+
+
+    /**
+     * GET /config — 获取当前运行时核心配置
+     * 返回默认 Agent/模型、启用 Provider 列表、内存压缩开关、部署模式及 UI 时间线配置。
+     */
+    @GetMapping
+    public Result<Map<String, Object>> getConfig() {
+        AgentRTProp props = AgentRTProp.INSTANCE;
+        return Result.success(Map.of(
+                "defaultAgent", props.getDefaultAgent(),
+                "defaultModel", props.getModel() != null ? props.getModel() : "",
+                "smallModel", props.getSmallModel() != null ? props.getSmallModel() : "",
+                "enabledProviders", props.getEnabledProviders(),
+                "memoryEnabled", props.getMemory().isEnabled(),
+                "compactionAuto", props.getCompaction().isAuto(),
+                "deploymentMode", props.getDeployment().getMode(),
+                "ui", Map.of(
+                        "timeline", Map.of(
+                                "expandShellTools", props.getUi().getTimeline().isExpandShellTools(),
+                                "expandEditTools", props.getUi().getTimeline().isExpandEditTools(),
+                                "showReasoningSummary", props.getUi().getTimeline().isShowReasoningSummary(),
+                                "reasoningDisplay", props.getUi().getTimeline().getReasoningDisplay()
+                        )
+                )
+        ));
+    }
+
+    /**
+     * PATCH /config — 安全更新运行时配置
+     * 仅支持 defaultAgent 和 defaultModel 的即时更新，其余配置需重启生效。
+     */
+    @PatchMapping
+    public Result<Void> updateConfig(@RequestBody Map<String, Object> config) {
+        log.info("Config update request: {}", config.keySet());
+        // 仅允许安全的运行时配置即时更新
+        if (config.containsKey("defaultAgent")) {
+            AgentRTProp.INSTANCE.setDefaultAgent((String) config.get("defaultAgent"));
+        }
+        if (config.containsKey("defaultModel")) {
+            AgentRTProp.INSTANCE.setModel((String) config.get("defaultModel"));
+        }
+        // 大部分配置变更需要重启应用才能生效（如数据源、Provider 密钥等）
+        return Result.success();
+    }
+
+    /**
+     * GET /config/providers — 列出 provider 详情，对齐 TS config.providers。
+     * 返回每个 provider 的 id, name, models(含 thinking), connected 状态及默认模型。
+     */
+    @GetMapping("/providers")
+    public Result<Map<String, Object>> listProviders() {
+        var providers = ProviderService.INSTANCE.listProviders();
+
+        // 构建 providers 数组：每个 provider 含 id, name, models(含 thinking), connected 状态
+        List<Map<String, Object>> providerList = providers.stream()
+                .map(p -> {
+                    Map<String, Object> info = new LinkedHashMap<>();
+                    info.put("id", p.id);
+                    info.put("name", p.name);
+                    info.put("connected", p.connected);
+
+                    // 将 List<ModelInfo> 转为 Map<key, {id, name}> 格式
+                    Map<String, Object> modelsMap = new LinkedHashMap<>();
+                    for (var m : p.models) {
+                        Map<String, Object> modelObj = new LinkedHashMap<>();
+                        modelObj.put("id", m.id);
+                        if (m.name != null) modelObj.put("name", m.name);
+                        modelsMap.put(m.key, modelObj);
+                    }
+                    info.put("models", modelsMap);
+                    return info;
+                })
+                .toList();
+
+        // 构建默认模型映射
+        Map<String, String> defaultModels = new LinkedHashMap<>();
+        String defaultModel = AgentRTProp.INSTANCE.getModel();
+        if (defaultModel != null && !defaultModel.isEmpty()) {
+            defaultModels.put("default", defaultModel);
+        }
+
+        return Result.success(Map.of(
+                "providers", providerList,
+                "default", defaultModels
+        ));
+    }
+}

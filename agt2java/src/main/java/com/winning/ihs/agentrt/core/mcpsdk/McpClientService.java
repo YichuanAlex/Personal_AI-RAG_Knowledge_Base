@@ -1,0 +1,206 @@
+package com.winning.ihs.agentrt.core.mcpsdk;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import com.winning.ihs.agentrt.core.config.AgentRTProp;
+import com.winning.ihs.agentrt.core.config.McpConfig;
+import com.winning.ihs.agentrt.base.utils.GlobalBus;
+import io.modelcontextprotocol.client.McpSyncClient;
+import io.modelcontextprotocol.spec.McpSchema;
+import jakarta.annotation.PostConstruct;
+import jakarta.annotation.PreDestroy;
+import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Collectors;
+import org.springframework.stereotype.Service;
+/**
+ * MCP 客户端服务 — MCP 连接管理的核心服务类。
+ * 负责初始化、连接、断开、添加、移除 MCP 服务端，以及聚合工具/提示/资源。
+ * 使用 ConcurrentHashMap 维护客户端实例和状态映射，支持重连和断线检测。
+ */
+@Service
+public class McpClientService {
+    /** 构造方法 — 初始化单例并创建子管理器 */
+    public McpClientService() {
+        INSTANCE = this;
+        this.connectionManager = new McpConnectionManager(clients);
+        this.reconnectManager = new McpReconnectManager(clients, statusMap, connectionManager);
+        this.toolAggregator = new McpToolAggregator(clients, statusMap, reconnectManager);
+    }
+    public static volatile McpClientService INSTANCE;           // 全局单例引用
+    private static final Logger log = LoggerFactory.getLogger(McpClientService.class);
+    private final Map<String, McpSyncClient> clients = new ConcurrentHashMap<>(); // 按名称索引的 MCP 客户端实例
+    private final Map<String, String> statusMap = new ConcurrentHashMap<>();       // 按名称索引的连接状态字符串
+    private final McpConnectionManager connectionManager;   // 连接管理器 — 处理底层连接操作
+    private final McpReconnectManager reconnectManager;     // 重连管理器 — 处理断线重连逻辑
+    private final McpToolAggregator toolAggregator;         // 工具聚合器 — 聚合工具/提示/资源
+    @PostConstruct
+    public void init() { initAll(); } // Spring 生命周期回调 — 初始化所有 MCP 服务端
+    /** 初始化所有已配置的 MCP 服务端 — 遍历配置并尝试连接，失败则安排重连 */
+    public void initAll() {
+        Map<String, McpConfig> mcpConfigs = AgentRTProp.INSTANCE.getMcp();
+        if (mcpConfigs == null || mcpConfigs.isEmpty()) {
+            log.info("No MCP servers configured");
+            return;
+        }
+        for (Map.Entry<String, McpConfig> entry : mcpConfigs.entrySet()) {
+            String name = entry.getKey();
+            McpConfig config = entry.getValue();
+            if (!config.isEnabled()) {
+                statusMap.put(name, "disabled"); // 标记为已禁用
+                log.info("MCP server {} is disabled", name);
+                continue;
+            }
+            try {
+                connect(name);
+                log.info("MCP server {} initialized successfully", name);
+            } catch (Exception e) {
+                McpConfig.McpRetryConfig retry = config.getRetry();
+                if (retry != null && retry.isEnabled()) {
+                    statusMap.put(name, "reconnecting");
+                    reconnectManager.initReconnectState(name);
+                    reconnectManager.scheduleReconnect(name, config);
+                    broadcast("mcp.reconnecting", Map.of("name", name, "attempt", 0, "maxAttempts", retry.getMaxAttempts()));
+                    log.info("MCP server {} connection failed, scheduling reconnect (attempt 0)", name);
+                } else {
+                    statusMap.put(name, "failed");
+                    log.error("Failed to initialize MCP server {}: {}", name, e.getMessage());
+                }
+            }
+        }
+    }
+    /** 连接指定 MCP 服务端 — 根据类型选择本地或远程连接方式，失败时安排重连 */
+    public McpClientInfo connect(String name) {
+        McpConfig config = AgentRTProp.INSTANCE.getMcp().get(name);
+        if (config == null) throw new IllegalArgumentException("MCP server not configured: " + name);
+        reconnectManager.cancelReconnect(name);
+        connectionManager.disconnectInternal(name);
+        try {
+            McpSyncClient client;
+            if ("local".equals(config.getType())) {
+                client = connectionManager.connectLocal(name, config);
+            } else if ("remote".equals(config.getType())) {
+                client = connectionManager.connectRemote(name, config);
+            } else {
+                throw new IllegalArgumentException("Unknown MCP server type: " + config.getType());
+            }
+            clients.put(name, client);
+            statusMap.put(name, "connected");
+            broadcast("mcp.connected", Map.of("name", name, "type", config.getType()));
+            return buildClientInfo(name, client, config);
+        } catch (Exception e) {
+            McpConfig.McpRetryConfig retry = config.getRetry();
+            if (retry != null && retry.isEnabled()) {
+                statusMap.put(name, "reconnecting");
+                reconnectManager.initReconnectState(name);
+                reconnectManager.scheduleReconnect(name, config);
+                broadcast("mcp.reconnecting", Map.of("name", name, "attempt", 0, "maxAttempts", retry.getMaxAttempts()));
+                log.info("MCP server {} connect failed, scheduling reconnect", name);
+                return new McpClientInfo(name, config.getType(), "reconnecting", config.getUrl(),
+                        configToMap(config), List.of(), List.of(), List.of());
+            }
+            statusMap.put(name, "failed");
+            log.error("Failed to connect MCP server {}: {}", name, e.getMessage());
+            throw new RuntimeException("MCP connection failed: " + name, e);
+        }
+    }
+    /** 断开指定 MCP 服务端 — 取消重连、关闭连接、标记为禁用 */
+    public McpClientInfo disconnect(String name) {
+        reconnectManager.cancelReconnect(name);           // 取消已有的重连任务
+        connectionManager.disconnectInternal(name);        // 关闭并移除客户端连接
+        statusMap.put(name, "disabled");
+        broadcast("mcp.disconnected", Map.of("name", name));
+        return new McpClientInfo(name, "disconnected", "disabled", null, Map.of(), List.of(), List.of(), List.of());
+    }
+    /** 动态添加新的 MCP 服务端 — 根据类型构造配置并立即连接 */
+    @SuppressWarnings("unchecked")
+    public McpClientInfo addClient(String name, String type, Map<String, Object> config) {
+        McpConfig mcpConfig = new McpConfig();
+        mcpConfig.setType(type);
+        mcpConfig.setEnabled(true);
+        if ("local".equals(type)) {
+            mcpConfig.setCommand((List<String>) config.getOrDefault("command", List.of()));
+            mcpConfig.setEnvironment((Map<String, String>) config.getOrDefault("environment", Map.of()));
+        } else {
+            mcpConfig.setUrl((String) config.get("url"));
+            mcpConfig.setHeaders((Map<String, String>) config.getOrDefault("headers", Map.of()));
+        }
+        AgentRTProp.INSTANCE.getMcp().put(name, mcpConfig);
+        return connect(name);
+    }
+    /** 移除 MCP 服务端 — 断开连接、删除配置、清除状态 */
+    public void removeClient(String name) {
+        reconnectManager.cancelReconnect(name);
+        connectionManager.disconnectInternal(name);
+        AgentRTProp.INSTANCE.getMcp().remove(name);
+        statusMap.remove(name);
+    }
+    /** 聚合所有已连接客户端的工具列表 */
+    public List<McpToolInfo> aggregateTools() { return toolAggregator.aggregateTools(); }
+    /** 调用指定客户端的指定工具 */
+    public McpSchema.CallToolResult callTool(String clientName, String toolName, Map<String, Object> arguments) {
+        return toolAggregator.callTool(clientName, toolName, arguments);
+    }
+    /** 聚合所有已连接客户端的提示列表 */
+    public List<McpPromptInfo> aggregatePrompts() { return toolAggregator.aggregatePrompts(); }
+    /** 聚合所有已连接客户端的资源列表 */
+    public List<McpResourceInfo> aggregateResources() { return toolAggregator.aggregateResources(); }
+    /** 列出所有客户端的完整状态信息 */
+    public List<McpClientInfo> listClients() { return toolAggregator.listClients(); }
+    /** 获取所有工具的 Spring AI ToolCallback 包装 — 用于注入到 AI 模型 */
+    public List<org.springframework.ai.tool.ToolCallback> getToolCallbacks() { return toolAggregator.getToolCallbacks(); }
+    /** 处理运行时断线 — 由工具调用异常触发重连 */
+    public void handleRuntimeDisconnect(String name, Exception e) { reconnectManager.handleRuntimeDisconnect(name, e); }
+    /** Spring 生命周期回调 — 销毁时关闭所有客户端和重连调度器 */
+    @PreDestroy
+    public void destroy() {
+        reconnectManager.shutdown();
+        clients.forEach((name, client) -> {
+            try { client.closeGracefully(); } catch (Exception ex) { /* ignore */ }
+        });
+    }
+    public Map<String, McpSyncClient> getClients() { return clients; }
+    public Map<String, String> getStatusMap() { return statusMap; }
+    public static Logger getLog() { return log; }
+    /** 通过 GlobalBus 广播 MCP 事件 — 连接/断开/重连等状态变更 */
+    static void broadcast(String event, Map<String, Object> data) {
+        if (GlobalBus.INSTANCE != null) GlobalBus.INSTANCE.broadcast(event, data);
+    }
+    /** 将 McpConfig 转为扁平 Map — 用于构建 McpClientInfo 的 config 字段 */
+    static Map<String, Object> configToMap(McpConfig config) {
+        Map<String, Object> map = new HashMap<>();
+        map.put("type", config.getType());
+        map.put("enabled", config.isEnabled());
+        map.put("timeout", config.getTimeout());
+        if (config.getUrl() != null) map.put("url", config.getUrl());
+        if (!config.getCommand().isEmpty()) map.put("command", config.getCommand());
+        if (!config.getEnvironment().isEmpty()) map.put("environment", config.getEnvironment());
+        if (!config.getHeaders().isEmpty()) map.put("headers", config.getHeaders());
+        McpConfig.McpRetryConfig retry = config.getRetry();
+        if (retry != null) {
+            Map<String, Object> retryMap = new HashMap<>();
+            retryMap.put("enabled", retry.isEnabled());
+            retryMap.put("maxAttempts", retry.getMaxAttempts());
+            retryMap.put("initialDelayMs", retry.getInitialDelayMs());
+            retryMap.put("multiplier", retry.getMultiplier());
+            retryMap.put("maxDelayMs", retry.getMaxDelayMs());
+            map.put("retry", retryMap);
+        }
+        return map;
+    }
+    /** 构建客户端状态信息 — 查询工具/提示/资源列表并组装 McpClientInfo */
+    private McpClientInfo buildClientInfo(String name, McpSyncClient client, McpConfig config) {
+        List<String> tools = List.of();
+        List<String> prompts = List.of();
+        List<String> resources = List.of();
+        try {
+            tools = client.listTools().tools().stream().map(McpSchema.Tool::name).collect(Collectors.toList());
+            prompts = client.listPrompts().prompts().stream().map(McpSchema.Prompt::name).collect(Collectors.toList());
+            resources = client.listResources().resources().stream().map(McpSchema.Resource::name).collect(Collectors.toList());
+        } catch (Exception e) {
+            log.warn("Failed to list capabilities for MCP client {}: {}", name, e.getMessage());
+        }
+        return new McpClientInfo(name, config.getType(), "connected", config.getUrl(),
+                configToMap(config), tools, prompts, resources);
+    }
+}

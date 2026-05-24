@@ -1,0 +1,241 @@
+import type { Message, Part, SessionStatus, Todo } from "agt-util/sdk"
+import type { QuestionRequestLite, SessionDataStore, SurfaceRequest } from "./SessionDataContext"
+import { setPersistedSessionTodos } from "./sessionTodoUiState"
+import { publishA2uiSurfaceStore } from "../shared/a2ui/a2uiSurfaceStoreBridge"
+import { logSessionSyncPartUpdated } from "./SessionSyncDebugLog"
+
+/** 替换 part 数组引用，确保 Vue reactive 必定触发时间线重绘 */
+function writePartToStore(store: SessionDataStore, messageID: string, part: Part): void {
+  const parts = store.part[messageID]
+  if (!parts) {
+    store.part[messageID] = [part]
+    return
+  }
+  const idx = parts.findIndex((p: Part) => p.id === part.id)
+  if (idx >= 0) {
+    const existing = parts[idx] as Part & { metadata?: { answers?: unknown } }
+    const incoming = part as Part & { metadata?: { answers?: unknown } }
+    if (
+      part.type === "plugin" &&
+      existing.metadata?.answers &&
+      typeof existing.metadata.answers === "object" &&
+      Object.keys(existing.metadata.answers as object).length > 0 &&
+      (!incoming.metadata?.answers ||
+        Object.keys(incoming.metadata.answers as object).length === 0)
+    ) {
+      const merged = {
+        ...part,
+        metadata: {
+          ...part.metadata,
+          answers: existing.metadata.answers,
+          interactionStatus:
+            existing.metadata?.interactionStatus ?? part.metadata?.interactionStatus,
+          interactionType: existing.metadata?.interactionType ?? part.metadata?.interactionType,
+          surfaceId: existing.metadata?.surfaceId ?? part.metadata?.surfaceId,
+        },
+      } as Part
+      store.part[messageID] = [...parts.slice(0, idx), merged, ...parts.slice(idx + 1)]
+      return
+    }
+    store.part[messageID] = [...parts.slice(0, idx), part, ...parts.slice(idx + 1)]
+    return
+  }
+  store.part[messageID] = [...parts, part]
+}
+
+function extractSessionId(payload: { type: string; properties: any }): string | undefined {
+  switch (payload.type) {
+    case "session.status":
+      return payload.properties.sessionID
+    case "message.updated":
+      return payload.properties.info?.sessionID
+    case "message.part.updated":
+      return payload.properties.part?.sessionID
+    case "interact.asked":
+      return payload.properties.sessionID
+    case "interact.replied":
+    case "interact.rejected":
+    case "interact.timed_out":
+      return payload.properties.sessionID
+    case "todo.updated":
+      return payload.properties.sessionID
+    default:
+      return undefined
+  }
+}
+
+/**
+ * SSE 事件 → Vue reactive store 变更。
+ *
+ * @param activeSessionId - 当前活跃会话 ID；非当前会话的事件会被忽略，避免串扰
+ */
+export function handleSSEEvent(
+  payload: { type: string; properties: any },
+  store: SessionDataStore,
+  activeSessionId?: string,
+): void {
+  const eventSessionId = extractSessionId(payload)
+  if (activeSessionId && eventSessionId && eventSessionId !== activeSessionId) {
+    return
+  }
+
+  switch (payload.type) {
+    case "session.status": {
+      const { sessionID, status } = payload.properties as { sessionID: string; status: SessionStatus }
+      store.session_status[sessionID] = status
+      break
+    }
+
+    case "message.updated": {
+      const info = payload.properties.info as Message
+      const sessionId = info.sessionID
+      const messages = store.message[sessionId]
+      if (!messages) {
+        store.message[sessionId] = [info]
+        break
+      }
+      const optimisticIdx = messages.findIndex(
+        (m: Message) => m.id.startsWith("optimistic-") && m.role === info.role && m.sessionID === info.sessionID,
+      )
+      if (optimisticIdx >= 0) {
+        messages.splice(optimisticIdx, 1, info)
+      } else {
+        const idx = messages.findIndex((m: Message) => m.id === info.id)
+        if (idx >= 0) {
+          messages[idx] = info
+        } else {
+          messages.push(info)
+        }
+      }
+      break
+    }
+
+    case "message.part.updated": {
+      const part = payload.properties.part as Part
+      writePartToStore(store, part.messageID, part)
+      logSessionSyncPartUpdated(part)
+      break
+    }
+
+    case "message.parts.cleanup": {
+      const { messageId, removeTypes } = payload.properties as {
+        messageId: string
+        removeTypes: string[]
+      }
+      const parts = store.part[messageId]
+      if (parts) {
+        store.part[messageId] = parts.filter((p: Part) => !removeTypes.includes(p.type))
+      }
+      break
+    }
+
+    case "interact.asked": {
+      const req = payload.properties as {
+        requestID: string
+        sessionID: string
+        type: "question" | "surface"
+        surfaceId?: string
+        payload: Record<string, unknown>
+        toolContext?: { messageID: string; callID: string }
+      }
+      const sessionID = req.sessionID
+
+      if (req.type === "question") {
+        const questions = (req.payload.questions ?? []) as QuestionRequestLite["questions"]
+        const questionReq: QuestionRequestLite = {
+          id: req.requestID,
+          sessionID,
+          questions,
+          tool: req.toolContext,
+        }
+        if (!store.question) store.question = {}
+        const bucket = store.question[sessionID]
+        if (!bucket) {
+          store.question[sessionID] = [questionReq]
+          break
+        }
+        const idx = bucket.findIndex((q) => q.id === req.requestID)
+        if (idx >= 0) {
+          bucket[idx] = questionReq
+        } else {
+          bucket.push(questionReq)
+        }
+      } else {
+        // surface
+        const surfaceReq: SurfaceRequest = {
+          id: req.requestID,
+          sessionID,
+          surfaceId: req.surfaceId ?? (req.payload.surfaceId as string) ?? "",
+          tool: req.toolContext,
+        }
+        if (!store.surface) store.surface = {}
+        const bucket = store.surface[sessionID]
+        if (!bucket) {
+          store.surface[sessionID] = [surfaceReq]
+          publishA2uiSurfaceStore(store.surface)
+          break
+        }
+        const idx = bucket.findIndex((s) => s.id === req.requestID)
+        if (idx >= 0) {
+          bucket[idx] = surfaceReq
+        } else {
+          bucket.push(surfaceReq)
+        }
+        publishA2uiSurfaceStore(store.surface)
+      }
+      break
+    }
+
+    case "interact.replied":
+    case "interact.rejected":
+    case "interact.timed_out": {
+      const { sessionID, requestID, type } = payload.properties as {
+        sessionID: string
+        requestID: string
+        type: "question" | "surface"
+      }
+      if (type === "question") {
+        const questions = store.question?.[sessionID]
+        if (questions) {
+          const idx = questions.findIndex((q) => q.id === requestID)
+          if (idx >= 0) questions.splice(idx, 1)
+        }
+      } else {
+        const surfaces = store.surface?.[sessionID]
+        if (surfaces) {
+          const idx = surfaces.findIndex((s) => s.id === requestID)
+          if (idx >= 0) surfaces.splice(idx, 1)
+        }
+        publishA2uiSurfaceStore(store.surface)
+      }
+      break
+    }
+
+    case "todo.updated": {
+      const { sessionID, todos } = payload.properties as { sessionID: string; todos: Todo[] }
+      if (!store.todo) store.todo = {}
+      store.todo[sessionID] = todos
+      setPersistedSessionTodos(sessionID, todos)
+      break
+    }
+
+    default:
+      break
+  }
+}
+
+/** 计算 SSE 事件的合并键（同键事件仅保留最新一条） */
+export function coalesceKey(payload: { type: string; properties: any }): string {
+  switch (payload.type) {
+    case "session.status":
+      return `session.status:${payload.properties.sessionID}`
+    case "message.part.updated":
+      return `message.part.updated:${payload.properties.part?.messageID}:${payload.properties.part?.id}`
+    case "message.updated":
+      return `message.updated:${payload.properties.info?.sessionID}:${payload.properties.info?.id}`
+    case "interact.asked":
+      return `interact.asked:${payload.properties.sessionID}:${payload.properties.requestID}`
+    default:
+      return ""
+  }
+}
