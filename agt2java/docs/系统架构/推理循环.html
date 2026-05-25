@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>灵犀智能体平台 · 推理循环架构</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #f5f7fa;
+    color: #2c3e50;
+    padding: 24px;
+    max-width: 1440px;
+    margin: 0 auto;
+  }
+  h1 { text-align: center; font-size: 22px; margin-bottom: 20px; color: #1a1a2e; }
+
+  .main-layout { display: flex; gap: 20px; }
+  .left-col { flex: 1; min-width: 0; }
+  .right-col { width: 380px; flex-shrink: 0; }
+
+  /* === 层间数据流箭头 === */
+  .flow-arrow {
+    text-align: center;
+    margin: -4px 0;
+    padding: 0;
+  }
+  .flow-arrow-inner {
+    display: flex; justify-content: center; gap: 40px;
+    font-size: 11px;
+  }
+  .flow-arrow .arrow-down {
+    display: inline-block;
+    color: #27ae60;
+    font-weight: 600;
+    font-size: 18px;
+    line-height: 1;
+  }
+  .flow-arrow .arrow-up {
+    display: inline-block;
+    color: #3498db;
+    font-weight: 600;
+    font-size: 18px;
+    line-height: 1;
+  }
+  .write-flow { color: #27ae60; font-size: 12px; }
+  .read-flow { color: #3498db; font-size: 12px; }
+
+  /* === 层通用样式 === */
+  .layer { margin-bottom: 6px; }
+  .layer-header {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-size: 15px; font-weight: 600;
+    color: #fff;
+  }
+
+  /* 接入层 - 蓝色系 */
+  .entry .layer-header { background: #3498db; }
+  .entry .group { background: #ebf5fb; border: 1px solid #3498db; }
+  .entry .group-title { color: #2980b9; }
+  .entry .item { border-left: 3px solid #3498db; }
+  .entry .item-title { color: #2980b9; }
+
+  /* 循环层 - 绿色系 */
+  .loop .layer-header { background: #27ae60; }
+  .loop .group { background: #e8f8f0; border: 1px solid #27ae60; }
+  .loop .group-title { color: #1e8449; }
+  .loop .item { border-left: 3px solid #27ae60; }
+  .loop .item-title { color: #1e8449; }
+
+  /* 流式层 - 青色系 */
+  .stream .layer-header { background: #16a085; }
+  .stream .group { background: #e8f8f5; border: 1px solid #16a085; }
+  .stream .group-title { color: #0e6655; }
+  .stream .item { border-left: 3px solid #16a085; }
+  .stream .item-title { color: #0e6655; }
+
+  /* 压缩层 - 紫色系 */
+  .compact .layer-header { background: #8e44ad; }
+  .compact .group { background: #f4ecf7; border: 1px solid #8e44ad; }
+  .compact .group-title { color: #8e44ad; }
+  .compact .item { border-left: 3px solid #8e44ad; }
+  .compact .item-title { color: #8e44ad; }
+
+  /* 恢复层 - 红色系 */
+  .recovery .layer-header { background: #c0392b; }
+  .recovery .group { background: #fdedec; border: 1px solid #c0392b; }
+  .recovery .group-title { color: #c0392b; }
+  .recovery .item { border-left: 3px solid #c0392b; }
+  .recovery .item-title { color: #c0392b; }
+
+  /* 安全层 - 橙色系 */
+  .security .layer-header { background: #e67e22; }
+  .security .group { background: #fef5e7; border: 1px solid #e67e22; }
+  .security .group-title { color: #d35400; }
+  .security .item { border-left: 3px solid #e67e22; }
+  .security .item-title { color: #d35400; }
+
+  /* 扩展层 - 灰蓝色 */
+  .extend .layer-header { background: #5d6d7e; }
+  .extend .group { background: #f2f4f4; border: 1px solid #5d6d7e; }
+  .extend .group-title { color: #34495e; }
+  .extend .item { border-left: 3px solid #5d6d7e; }
+  .extend .item-title { color: #34495e; }
+
+  .group { border-radius: 6px; padding: 12px 16px; margin-top: 8px; }
+  .group-title { font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+
+  .item { background: #fff; padding: 6px 10px; border-radius: 4px; margin-bottom: 6px; }
+  .item-title { font-size: 14px; font-weight: 600; }
+  .item-body { font-size: 13px; color: #555; margin-top: 2px; }
+
+  /* 三层循环卡片 */
+  .loop-three-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .loop-layer-card {
+    background: #fff;
+    border-radius: 6px;
+    padding: 8px 10px;
+    border-top: 3px solid;
+  }
+  .loop-layer-card .ll-name { font-size: 13px; font-weight: 600; margin-bottom: 3px; }
+  .loop-layer-card .ll-desc { font-size: 11px; color: #555; line-height: 1.5; }
+  .ll-l1 { border-top-color: #c0392b; }
+  .ll-l1 .ll-name { color: #c0392b; }
+  .ll-l2 { border-top-color: #e67e22; }
+  .ll-l2 .ll-name { color: #e67e22; }
+  .ll-l3 { border-top-color: #3498db; }
+  .ll-l3 .ll-name { color: #3498db; }
+
+  /* 节点卡片网格 */
+  .node-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .node-card {
+    background: #fff;
+    padding: 8px 10px;
+    border-radius: 4px;
+    border: 1px solid #a9dfbf;
+  }
+  .node-card .nc-name { font-size: 13px; font-weight: 600; color: #1e8449; }
+  .node-card .nc-desc { font-size: 11px; color: #555; margin-top: 2px; }
+
+  /* 新增标记 */
+  .new-badge {
+    display: inline-block;
+    background: #3498db;
+    color: #fff;
+    font-size: 10px;
+    padding: 1px 5px;
+    border-radius: 3px;
+    margin-left: 4px;
+    font-weight: 500;
+  }
+
+  /* 四阶段管道 */
+  .phase-row {
+    display: flex; align-items: center; gap: 6px;
+    margin-top: 8px;
+  }
+  .phase-card {
+    flex: 1;
+    background: #fff;
+    border-radius: 5px;
+    padding: 7px 8px;
+    border: 1px solid #a9dfbf;
+    text-align: center;
+    font-size: 11px;
+  }
+  .phase-card .ph-num {
+    font-size: 18px; font-weight: 700; color: #27ae60;
+  }
+  .phase-card .ph-name {
+    font-size: 12px; font-weight: 600; color: #1e8449; margin: 2px 0;
+  }
+  .phase-card .ph-desc { color: #555; font-size: 10px; }
+  .phase-arrow {
+    font-size: 16px;
+    color: #27ae60;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+
+  /* 五层压缩阶梯 */
+  .compact-ladder { margin-top: 8px; }
+  .compact-step {
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 4px;
+    font-size: 12px;
+  }
+  .compact-step .cs-level {
+    width: 70px; flex-shrink: 0;
+    background: #8e44ad;
+    color: #fff;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 11px;
+    text-align: center;
+  }
+  .compact-step .cs-level.cs-new { background: #3498db; }
+  .compact-step .cs-desc { color: #555; }
+
+  /* 错误分类网格 */
+  .error-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+  .error-tag {
+    font-size: 11px;
+    padding: 3px 6px;
+    border-radius: 4px;
+    background: #fff;
+    border: 1px solid #f5b7b1;
+    line-height: 1.4;
+  }
+  .error-tag .et-name { font-weight: 600; color: #c0392b; }
+  .error-tag .et-fix { color: #555; }
+
+  /* 恢复策略卡片 */
+  .recovery-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+  .recovery-card {
+    background: #fff;
+    border-radius: 5px;
+    padding: 7px 10px;
+    border-left: 3px solid;
+    font-size: 11px;
+    line-height: 1.5;
+  }
+  .recovery-card .rc-name { font-weight: 600; font-size: 12px; }
+  .rc-withhold { border-left-color: #8e44ad; }
+  .rc-withhold .rc-name { color: #8e44ad; }
+  .rc-fallback { border-left-color: #e67e22; }
+  .rc-fallback .rc-name { color: #e67e22; }
+  .rc-maxtoken { border-left-color: #3498db; }
+  .rc-maxtoken .rc-name { color: #3498db; }
+  .rc-backoff { border-left-color: #27ae60; }
+  .rc-backoff .rc-name { color: #27ae60; }
+
+  /* Sub-Agent 三种类型 */
+  .subagent-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .subagent-card {
+    background: #fff;
+    border-radius: 6px;
+    padding: 8px 10px;
+    border-top: 3px solid;
+  }
+  .subagent-card .sa-name { font-size: 12px; font-weight: 600; margin-bottom: 3px; }
+  .subagent-card .sa-desc { font-size: 11px; color: #555; line-height: 1.4; }
+  .sa-named { border-top-color: #8e44ad; }
+  .sa-named .sa-name { color: #8e44ad; }
+  .sa-fork { border-top-color: #3498db; }
+  .sa-fork .sa-name { color: #3498db; }
+  .sa-subtask { border-top-color: #e67e22; }
+  .sa-subtask .sa-name { color: #e67e22; }
+
+  /* Hook 分级 */
+  .trust-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .trust-card {
+    background: #fff;
+    border-radius: 5px;
+    padding: 6px 10px;
+    border: 1px solid #f0c78e;
+    font-size: 11px;
+    text-align: center;
+  }
+  .trust-card .tc-level { font-weight: 700; font-size: 13px; margin-bottom: 2px; }
+  .trust-card .tc-desc { color: #555; }
+  .tc-trusted .tc-level { color: #27ae60; }
+  .tc-verified .tc-level { color: #e67e22; }
+  .tc-untrusted .tc-level { color: #e74c3c; }
+
+  /* 流程条 */
+  .flow-bar {
+    background: #2c3e50;
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 6px;
+    margin-top: 16px;
+    display: flex; justify-content: space-around;
+    font-size: 13px; flex-wrap: wrap; gap: 6px;
+  }
+  .flow-bar span { font-weight: 500; }
+  .flow-bar .label { color: #ecf0f1; }
+  .flow-bar .path { color: #1abc9c; }
+
+  /* === 右栏 === */
+  .flow-panel {
+    background: #fff;
+    border-radius: 8px;
+    border: 2px solid #34495e;
+    padding: 0;
+    overflow: hidden;
+  }
+  .flow-panel-header {
+    background: #34495e;
+    color: #fff;
+    padding: 10px 16px;
+    font-size: 16px;
+    font-weight: 600;
+    text-align: center;
+  }
+  .flow-section {
+    padding: 10px 14px;
+    border-bottom: 1px solid #ecf0f1;
+  }
+  .flow-section:last-child { border-bottom: none; }
+  .flow-section-title {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .badge {
+    font-size: 10px;
+    padding: 1px 6px;
+    border-radius: 10px;
+    color: #fff;
+    font-weight: 500;
+  }
+  .badge-green { background: #27ae60; }
+  .badge-blue { background: #3498db; }
+  .badge-red { background: #e74c3c; }
+  .badge-purple { background: #8e44ad; }
+  .badge-orange { background: #e67e22; }
+  .badge-gray { background: #5d6d7e; }
+  .badge-cyan { background: #16a085; }
+  .flow-section-body {
+    font-size: 12px;
+    color: #555;
+    line-height: 1.6;
+  }
+  .flow-section-body .step {
+    background: #f8f9fa;
+    border: 1px dashed #bdc3c7;
+    border-radius: 4px;
+    padding: 3px 6px;
+    margin-top: 3px;
+    font-size: 11px;
+    color: #7f8c8d;
+  }
+  .flow-section-body .highlight {
+    background: #fef5e7;
+    border-radius: 4px;
+    padding: 3px 6px;
+    margin-top: 3px;
+    font-size: 12px;
+    color: #d35400;
+    font-weight: 500;
+  }
+
+  /* 排期时间轴 */
+  .timeline-row {
+    display: flex; gap: 0;
+    margin-top: 6px;
+  }
+  .timeline-q {
+    flex: 1;
+    padding: 6px 8px;
+    font-size: 11px;
+    text-align: center;
+    border-radius: 4px;
+    color: #fff;
+  }
+  .tl-q2 { background: #e67e22; }
+  .tl-q3 { background: #8e44ad; }
+  .tl-q4 { background: #3498db; }
+  .timeline-divider {
+    width: 2px; background: #fff; flex-shrink: 0;
+  }
+
+  @media (max-width: 900px) {
+    .main-layout { flex-direction: column; }
+    .right-col { width: 100%; }
+  }
+  @media (max-width: 600px) {
+    .loop-three-grid, .node-grid, .error-grid, .recovery-grid, .subagent-grid, .trust-grid { grid-template-columns: 1fr; }
+    .phase-row { flex-direction: column; }
+    .phase-arrow { transform: rotate(90deg); }
+    .flow-bar { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<h1>推理循环 · Agentic Loop 架构</h1>
+
+<div class="main-layout">
+
+<!-- ========== 左栏：架构图 ========== -->
+<div class="left-col">
+
+<!-- 入口层 -->
+<div class="layer entry">
+  <div class="layer-header">入口层 — PromptService + PromptState + AgentResolver</div>
+  <div class="group">
+    <div class="node-grid">
+      <div class="node-card">
+        <div class="nc-name">PromptService.prompt()</div>
+        <div class="nc-desc">推理入口 · prompt.start 广播(sessionID, agent, model) · 创建用户消息 emitMessageUpdated</div>
+      </div>
+      <div class="node-card">
+        <div class="nc-name">PromptState · 会话互斥锁</div>
+        <div class="nc-desc">CAS + synchronized wait/notify · 防止同一会话并发推理</div>
+      </div>
+      <div class="node-card">
+        <div class="nc-name">AgentResolver</div>
+        <div class="nc-desc">agent / provider 解析 · 当前单模型，Q4 升级为 ModelRouter</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 层间流向 -->
+<div class="flow-arrow">
+  <div class="flow-arrow-inner">
+    <span><span class="arrow-down">▼</span> <span class="write-flow">进入 MainLoop → 分支调度</span></span>
+  </div>
+</div>
+
+<!-- Layer 1: 外层主循环 -->
+<div class="layer loop">
+  <div class="layer-header">Layer 1: 外层主循环 — MainLoopRunner · while(true) 分支调度</div>
+  <div class="group">
+    <div class="group-title">核心组件（🔵 = Q2 新增模块）</div>
+    <div class="node-grid">
+      <div class="node-card">
+        <div class="nc-name">🔵 LoopState</div>
+        <div class="nc-desc">不可变状态对象<br>替代散落变量：step · messages · transition · 恢复计数 · 预算</div>
+      </div>
+      <div class="node-card">
+        <div class="nc-name">🔵 ErrorClassifier</div>
+        <div class="nc-desc">统一错误分类入口<br>9 种错误类别 → 独立恢复策略</div>
+      </div>
+      <div class="node-card">
+        <div class="nc-name">🔵 IterationBudget</div>
+        <div class="nc-desc">线程安全迭代预算(默认90)<br>AtomicInteger consume/refund · Grace Call</div>
+      </div>
+    </div>
+    <div style="margin-top:8px;">
+      <div class="item">
+        <div class="item-title">分支调度 — 5 条路径</div>
+        <div class="item-body">
+          <strong>SUBTASK</strong> → LoopSubtask · 子任务 &nbsp;
+          <strong>COMPACT</strong> → LoopCompaction · 压缩 &nbsp;
+          <strong>OVERFLOW</strong> → OverflowFlush · 溢出 &nbsp;
+          <strong>NORMAL</strong> → LoopTurn.runMainTurn · 正常轮次 &nbsp;
+          <strong>🔵 FORK</strong> → Fork Agent · 共享 prompt cache
+        </div>
+      </div>
+      <div class="item">
+        <div class="item-title">🔵 StopHookManager · Hook 阻止终止 + Trust/Sandbox 分级</div>
+        <div class="item-body">循环终止前检查 stop hooks → preventContinuation=true → 注入 blockingErrors 重试</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 层间流向 -->
+<div class="flow-arrow">
+  <div class="flow-arrow-inner">
+    <span><span class="arrow-down">▼</span> <span class="write-flow">SessionProcessor.process() · 每轮迭代</span></span>
+    <span><span class="arrow-up">▲</span> <span class="read-flow">AfterLoopHandler → COMPACT / STOP / SUSPEND / CONTINUE</span></span>
+  </div>
+</div>
+
+<!-- Layer 2: 单轮推理循环 -->
+<div class="layer loop">
+  <div class="layer-header">Layer 2: 单轮推理循环 — SessionProcessor · 四阶段迭代</div>
+  <div class="group">
+
+    <!-- 四阶段管道 -->
+    <div class="group-title">每轮迭代四阶段</div>
+    <div class="phase-row">
+      <div class="phase-card">
+        <div class="ph-num">P1</div>
+        <div class="ph-name">预处理管道</div>
+        <div class="ph-desc">备菜切料<br>ToolResultBudget → SnipCompact → Microcompact → MemoryFlush → Autocompact</div>
+      </div>
+      <span class="phase-arrow">→</span>
+      <div class="phase-card">
+        <div class="ph-num">P2</div>
+        <div class="ph-name">流式 API 调用</div>
+        <div class="ph-desc">开火炒菜<br>chatModel.stream() → Flux → StreamDispatch → Withholding 检查</div>
+      </div>
+      <span class="phase-arrow">→</span>
+      <div class="phase-card">
+        <div class="ph-num">P3</div>
+        <div class="ph-name">工具执行</div>
+        <div class="ph-desc">装盘端菜<br>StreamingToolExecutor · 并发/串行/悬停 · 幻觉修复 · 参数验证</div>
+      </div>
+      <span class="phase-arrow">→</span>
+      <div class="phase-card">
+        <div class="ph-num">P4</div>
+        <div class="ph-name">终止或恢复</div>
+        <div class="ph-desc">收盘结算<br>Withholding → 恢复路径 / 终止判断</div>
+      </div>
+    </div>
+
+    <!-- 工具执行流程 -->
+    <div class="group-title" style="margin-top:10px;">工具执行增强（🔵 = Q2–Q3 新增）</div>
+    <div class="node-grid">
+      <div class="node-card">
+        <div class="nc-name">🔵 StreamingToolExecutor</div>
+        <div class="nc-desc">流中并发工具执行<br>ThreadPool(max=8) 并行 · 非安全串行 · 悬停 SUSPEND · 错误级联取消</div>
+      </div>
+      <div class="node-card">
+        <div class="nc-name">🔵 工具幻觉修复</div>
+        <div class="nc-desc">无效工具名 → 编辑距离匹配 → 前缀匹配 → 注入提醒（3次上限）</div>
+      </div>
+      <div class="node-card">
+        <div class="nc-name">🔵 参数 JSON 验证</div>
+        <div class="nc-desc">格式校验 → Schema 校验 → 值域校验 · 失败注入提醒重试（3次上限）</div>
+      </div>
+    </div>
+
+    <!-- 现有处理器 -->
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px;">
+      <div class="item">
+        <div class="item-title">Step Start/Finish</div>
+        <div class="item-body">step-start Part(snapshot)<br>step-finish Part(reason, cost, tokens)</div>
+      </div>
+      <div class="item">
+        <div class="item-title">ToolCall Executor</div>
+        <div class="item-body">批量执行 · Result/ErrorHandler<br>pending→running→completed/error</div>
+      </div>
+      <div class="item">
+        <div class="item-title">AfterLoop Handler</div>
+        <div class="item-body">COMPACT / STOP / SUSPEND / CONTINUE · 工具 finalize · 消息 finish</div>
+      </div>
+      <div class="item">
+        <div class="item-title">Retry Handler</div>
+        <div class="item-body">指数退避重试 · 429/5xx/timeout · broadcast("prompt.retry")</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 层间流向 -->
+<div class="flow-arrow">
+  <div class="flow-arrow-inner">
+    <span><span class="arrow-down">▼</span> <span class="write-flow">chatModel.stream() → Flux&lt;ChatResponse&gt; → StreamDispatch.dispatch()</span></span>
+    <span><span class="arrow-up">▲</span> <span class="read-flow">SseEventEmitter → GlobalBus → 前端 SSE</span></span>
+  </div>
+</div>
+
+<!-- Layer 3: 流式事件处理 -->
+<div class="layer stream">
+  <div class="layer-header">Layer 3: 流式事件处理 — StreamDispatch + 三类 Handler</div>
+  <div class="group">
+    <div class="group-title">Flux&lt;ChatResponse&gt; → 三路分发 + 推理链</div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;">
+      <div class="item">
+        <div class="item-title">TextHandler</div>
+        <div class="item-body">文本生命周期<br>START: 创建 Part<br>DELTA: 累积 + emit delta<br>END: 最终文本</div>
+      </div>
+      <div class="item">
+        <div class="item-title">Tool Chunk 检测</div>
+        <div class="item-body">工具调用块提取<br>START: pending 状态<br>END: running 状态</div>
+      </div>
+      <div class="item">
+        <div class="item-title">🔵 ReasoningHandler</div>
+        <div class="item-body">推理生命周期<br>STREAM 模式: 边想边说直播<br>ON: 想完一次性展示<br>OFF: 黑箱不可见</div>
+      </div>
+      <div class="item">
+        <div class="item-title">Step / Finish Handler</div>
+        <div class="item-body">步骤标记 · 流级错误检测<br>→ SseEventEmitter → GlobalBus → 前端</div>
+      </div>
+    </div>
+
+    <!-- 推理双层控制 -->
+    <div style="margin-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <div class="item">
+        <div class="item-title">ThinkLevel · 认真想的程度</div>
+        <div class="item-body">OFF → 不想直接答 · MINIMAL → 简单想想 · HIGH → 深度推理如数学家解题</div>
+      </div>
+      <div class="item">
+        <div class="item-title">ReasoningLevel · 让用户看到的程度</div>
+        <div class="item-body">OFF → 黑箱 · ON → 批作业(想完展示) · 🔵 STREAM → 直播解题(边想边展示)</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 压缩体系 -->
+<div class="layer compact">
+  <div class="layer-header">压缩体系 — 五层压缩（从 3→5 层升级，🔵 = 新增）</div>
+  <div class="group">
+    <div class="compact-ladder">
+      <div class="compact-step">
+        <span class="cs-level cs-new">🔵 Layer 0</span>
+        <span class="cs-desc"><strong>ToolResultBudget</strong> — 限制每件行李大小（每件≤1.5倍平均份额）</span>
+      </div>
+      <div class="compact-step">
+        <span class="cs-level cs-new">🔵 Layer 1</span>
+        <span class="cs-desc"><strong>SnipCompact</strong> — 把旧衣服剪短（逐条截断最旧工具输出，时间衰减策略）</span>
+      </div>
+      <div class="compact-step">
+        <span class="cs-level">Layer 2</span>
+        <span class="cs-desc"><strong>Microcompact</strong> — 扔掉最旧的几件旧衣服（只截断工具输出，保留最近20条）</span>
+      </div>
+      <div class="compact-step">
+        <span class="cs-level">Layer 3</span>
+        <span class="cs-desc"><strong>Memory Flush</strong> — 先把贵重物品存保险箱（溢出前写入记忆）</span>
+      </div>
+      <div class="compact-step">
+        <span class="cs-level">Layer 4</span>
+        <span class="cs-desc"><strong>Autocompact</strong> — 写清单代替所有东西（LLM 生成摘要，保留最近20条）</span>
+      </div>
+      <div class="compact-step">
+        <span class="cs-level cs-new">🔵 Layer 5</span>
+        <span class="cs-desc"><strong>PTL Emergency</strong> — 箱子彻底炸了只带手机钱包（折叠成[已折叠]，保留系统提示+5条+恢复提示）</span>
+      </div>
+    </div>
+    <div class="highlight" style="margin-top:8px;background:#f4ecf7;padding:6px 10px;border-radius:4px;font-size:12px;color:#8e44ad;">
+      压缩恢复闭环：先 Layer 0-2(不动脑子快速裁剪) → 再 Layer 3(存保险箱) → 再 Layer 4(动脑子写摘要,最多3次) → 最后 Layer 5(紧急)
+    </div>
+  </div>
+</div>
+
+<!-- 恢复机制 -->
+<div class="layer recovery">
+  <div class="layer-header">恢复机制体系 — ErrorClassifier + Withholding + Model Fallback</div>
+  <div class="group">
+    <div class="group-title">🔵 ErrorClassifier · 9 种错误分类 → 独立恢复策略</div>
+    <div class="error-grid">
+      <div class="error-tag"><span class="et-name">RATE_LIMIT</span><br><span class="et-fix">→ exponential backoff + retry</span></div>
+      <div class="error-tag"><span class="et-name">AUTH_FAILURE</span><br><span class="et-fix">→ 刷新凭证 + retry</span></div>
+      <div class="error-tag"><span class="et-name">CONTEXT_OVERFLOW</span><br><span class="et-fix">→ 压缩恢复路径</span></div>
+      <div class="error-tag"><span class="et-name">MAX_OUTPUT_TOKENS</span><br><span class="et-fix">→ 升级 max_tokens(3次)</span></div>
+      <div class="error-tag"><span class="et-name">MODEL_FALLBACK</span><br><span class="et-fix">→ 切换备选模型(2次)</span></div>
+      <div class="error-tag"><span class="et-name">IMAGE_REJECTION</span><br><span class="et-fix">→ 降级描述 + retry</span></div>
+      <div class="error-tag"><span class="et-name">TRANSIENT_HTTP</span><br><span class="et-fix">→ retry with jitter</span></div>
+      <div class="error-tag"><span class="et-name">GUARDRAIL_BLOCK</span><br><span class="et-fix">→ 终止或注入提醒</span></div>
+      <div class="error-tag"><span class="et-name">FATAL</span><br><span class="et-fix">→ 终止循环</span></div>
+    </div>
+
+    <div class="group-title" style="margin-top:10px;">三种核心恢复机制</div>
+    <div class="recovery-grid">
+      <div class="recovery-card rc-withhold">
+        <div class="rc-name">🔵 Withholding 模式</div>
+        <div>飞机颠簸但乘客无感 — 流中检测到可恢复错误暂不暴露（压到 withheldMessages），先尝试自修：压缩 / 升级 max_tokens / 切换模型。修好→正常继续，修不好→转为终止原因</div>
+      </div>
+      <div class="recovery-card rc-fallback">
+        <div class="rc-name">🔵 模型 Fallback 切换</div>
+        <div>这辆车坏了换一辆 — 清除当前轮次累积 assistantMessages → 剥离 thinking signature blocks → 从 fallbackModels 选下一个 → 重新构建请求 retry（上限 2 次切换）</div>
+      </div>
+      <div class="recovery-card rc-maxtoken">
+        <div class="rc-name">🔵 max_output_tokens 恢复</div>
+        <div>话没说完被掐了给更多时间 — finish_reason=="length" → 升级 max_tokens(默认→32K→64K) → 注入 "你之前的回复被截断了请继续" → continue（上限 3 次）</div>
+      </div>
+      <div class="recovery-card rc-backoff">
+        <div class="rc-name">prompt_too_long 降级</div>
+        <div>车太重不管怎么减载都超限 — collapse_drain 折叠大段内容成 "[已折叠]" → reactive compact → 仍失败 → PROMPT_TOO_LONG_FATAL</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 迭代预算 -->
+<div class="layer entry">
+  <div class="layer-header">迭代预算系统 — IterationBudget + Grace Call + 轻量退款</div>
+  <div class="group">
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
+      <div class="item">
+        <div class="item-title">🔵 IterationBudget</div>
+        <div class="item-body">AtomicInteger 线程安全<br>默认 90 次迭代 · consume() 原子减1 · refund() 原子加1 · graceCall 默认开启</div>
+      </div>
+      <div class="item">
+        <div class="item-title">Grace Call · 最后一次机会</div>
+        <div class="item-body">预算耗尽 + graceCall → 剋除工具列表 + 注入 "已达迭代上限请用纯文本总结" → 最后一次 LLM 调用(禁用所有工具)</div>
+      </div>
+      <div class="item">
+        <div class="item-title">轻量工具退款</div>
+        <div class="item-body">只读操作不扣流量：memory_get · memory_search · glob · grep · execute_code → 用完退回来</div>
+      </div>
+    </div>
+    <div style="margin-top:8px;">
+      <div class="item">
+        <div class="item-title">8 种终止条件</div>
+        <div class="item-body">
+          COMPLETED(正常完成) · BUDGET_EXHAUSTED(预算耗尽) · ABORTED(用户中止) · MODEL_ERROR_FATAL(模型故障) · PROMPT_TOO_LONG_FATAL(压缩失败) · IMAGE_ERROR(图片错误) · GUARDRAIL_HALT(安全拦截) · MAX_OUTPUT_TOKENS_FATAL(截断耗尽)
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 安全防护 + Hook -->
+<div class="layer security">
+  <div class="layer-header">安全防护 + Hook 体系</div>
+  <div class="group">
+    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;">
+      <div>
+        <div class="group-title">🔵 Shell 命令注入防护</div>
+        <div class="item">
+          <div class="item-title">ShellSafetyScanner · 锤子用前安检</div>
+          <div class="item-body">禁止: rm -rf / · curl | sh · eval · exec · 路径穿越 · export TOKEN · curl ${KEY} · 参数脱敏 [REDACTED]</div>
+        </div>
+      </div>
+      <div>
+        <div class="group-title">🔵 Hook Trust/Sandbox 分级</div>
+        <div class="trust-grid">
+          <div class="trust-card tc-trusted">
+            <div class="tc-level">TRUSTED 家里人</div>
+            <div class="tc-desc">系统内置 · 完全信任 · 什么都让干</div>
+          </div>
+          <div class="trust-card tc-verified">
+            <div class="tc-level">VERIFIED 持证访客</div>
+            <div class="tc-desc">第三方已审核 · 只读文件 · 白名单网络</div>
+          </div>
+          <div class="trust-card tc-untrusted">
+            <div class="tc-level">UNTRUSTED 陌生人</div>
+            <div class="tc-desc">用户自定义 · 只看工具结果 · 完全隔离</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="group-title" style="margin-top:8px;">Hook 生命周期点位</div>
+    <div style="font-size:11px;color:#555;line-height:1.6;">
+      before_agent_start → agent_end &nbsp;|&nbsp; before_compaction → after_compaction &nbsp;|&nbsp; before_tool_call → after_tool_call → tool_result_persist &nbsp;|&nbsp; stop_hook(可阻止终止) &nbsp;|&nbsp; before_memory_flush → after_memory_write
+    </div>
+  </div>
+</div>
+
+<!-- Sub-Agent + 扩展 -->
+<div class="layer extend">
+  <div class="layer-header">Sub-Agent 嵌套循环 + 后台自改进 + 多模型路由（Q3–Q4）</div>
+  <div class="group">
+    <div class="group-title">三种 Sub-Agent</div>
+    <div class="subagent-grid">
+      <div class="subagent-card sa-named">
+        <div class="sa-name">Named Agent · 专职助理</div>
+        <div class="sa-desc">完全隔离(独立 system prompt) · 受限工具集 · 独立预算(默认50) · 如 code-reviewer</div>
+      </div>
+      <div class="subagent-card sa-fork">
+        <div class="sa-name">🔵 Fork Agent · 分身</div>
+        <div class="sa-desc">半隔离(继承父 prompt prefix) · 共享 prompt cache 省 API 费 · 继承父工具池 · 结果汇总返回</div>
+      </div>
+      <div class="subagent-card sa-subtask">
+        <div class="sa-name">Subtask Agent · 外包团队</div>
+        <div class="sa-desc">完全隔离(子会话) · 受限工具集 · 独立预算 · 现有 LoopSubtask</div>
+      </div>
+    </div>
+    <div style="margin-top:6px;font-size:11px;color:#c0392b;">
+      防递归：Fork 深度上限 2 · Named Agent 不允许嵌套 · Subtask 不可再委派 · 扫描消息链检测嵌套深度
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px;">
+      <div class="item">
+        <div class="item-title">🔵 后台自改进 Forked Agent</div>
+        <div class="item-body">每 N 个用户 Turn(默认5) 触发 → fork 快照 → 白名单工具(memory_write/search + skill_update) · 共享 prompt cache · 最多 5 turns · 静默写入</div>
+      </div>
+      <div class="item">
+        <div class="item-title">🔵 ModelRouter（Q4 预留）</div>
+        <div class="item-body">打车平台选车：cost_optimized(便宜车) / latency_optimized(最近车) / quality_optimized(商务车) · 主模型 + fallback 列表 · ErrorCategory 自动切换</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 底部总结 -->
+<div class="flow-bar">
+  <span><span class="label">核心原则</span></span>
+  <span><span class="path">自愈优先 — 能恢复不暴露</span></span>
+  <span><span class="path">不可变状态 — 每步留快照</span></span>
+  <span><span class="path">流式优先 — 边说边动手</span></span>
+  <span><span class="path">五层压缩 — 从 3→5 升级</span></span>
+  <span><span class="path">三层循环 — while(true) 心脏引擎</span></span>
+</div>
+
+</div><!-- 左栏结束 -->
+
+<!-- ========== 右栏：关键流程与概念 ========== -->
+<div class="right-col">
+
+<div class="flow-panel">
+  <div class="flow-panel-header">关键流程 · 核心概念</div>
+
+  <!-- 三层循环架构 -->
+  <div class="flow-section">
+    <div class="flow-section-title">
+      三层循环架构（比喻）
+      <span class="badge badge-red">核心</span>
+    </div>
+    <div class="flow-section-body">
+      <strong>Layer 1 · 餐厅经理</strong>
+      <div class="step">while(true) 分支调度：SUBTASK / COMPACT / OVERFLOW / NORMAL / 🔵 FORK<br>负责大局调度、压缩恢复、溢出处理、终止判断</div>
+      <strong>Layer 2 · 服务员跑堂</strong>
+      <div class="step">每轮四阶段：预处理 → 流式调用 → 工具执行 → 终止或恢复<br>LLM 调用、工具执行迭代、流式输出、单轮终止</div>
+      <strong>Layer 3 · 传菜员</strong>
+      <div class="step">Flux 流式解析：推理链 + 文本 + 工具块<br>START/DELTA/END 阶段处理 → SSE 推送</div>
+    </div>
+  </div>
+
+  <!-- 四阶段迭代流程 -->
+  <div class="flow-section">
+    <div class="flow-section-title">
+      四阶段迭代流程
+      <span class="badge badge-green">流程</span>
+    </div>
+    <div class="flow-section-body">
+      <strong>Phase 1: 预处理管道（备菜）</strong>
+      <div class="step">ToolResultBudget → SnipCompact → Microcompact → MemoryFlush → Autocompact → buildPrompt<br>阈值：AUTOCOMPACT_THRESHOLD = 85% 窗口 · BUFFER = 13000 tokens</div>
+      <strong>Phase 2: 流式 API 调用（炒菜）</strong>
+      <div class="step">StreamingToolExecutor 就绪 → stream LLM → reasoning/text/tool 事件 → Withholding 检查可恢复错误</div>
+      <strong>Phase 3: 工具执行（装盘）</strong>
+      <div class="step">并发安全(ThreadPool max=8) / 非安全串行 / 悬停 SUSPEND → 幻觉修复(3次) → 参数验证(3次) → budget.refund()</div>
+      <strong>Phase 4: 终止或恢复（收盘）</strong>
+      <div class="step">终止条件检查 → Withholding → 恢复路径(压缩/升级token/切换模型/exponential backoff)</div>
+    </div>
+  </div>
+
+  <!-- 状态机设计 -->
+  <div class="flow-section">
+    <div class="flow-section-title">
+      LoopState 不可变状态
+      <span class="badge badge-blue">状态</span>
+    </div>
+    <div class="flow-section-body">
+      <strong>核心字段（随身病历卡）</strong>
+      <div class="step">
+        messages(消息链) · sessionId · step(当前步数)<br>
+        恢复追踪: maxOutputTokensRecoveryCount(≤3) · compactionRetryCount(≤3) · modelFallbackCount(≤2) · hasAttemptedReactiveCompact · hasMemoryFlushed<br>
+        预算控制: iterationBudget(默认90) · tokenBudget<br>
+        转场记录: Transition(NEXT_TURN/OVERFLOW_RECOVERY/COMPACT_RECOVERY/MAX_TOKENS_RECOVERY/MODEL_FALLBACK/MEMORY_FLUSH/STOP_HOOK_RETRY)<br>
+        工具追踪: executedToolSignatures(防重复) · toolResultBudget<br>
+        推理控制: ThinkLevel(OFF/MINIMAL/HIGH) · ReasoningLevel(OFF/ON/STREAM)
+      </div>
+    </div>
+  </div>
+
+  <!-- 压缩策略升级 -->
+  <div class="flow-section">
+    <div class="flow-section-title">
+      五层压缩升级（3→5）
+      <span class="badge badge-purple">压缩</span>
+    </div>
+    <div class="flow-section-body">
+      <div class="step">
+        <strong>L0</strong> 🔵 ToolResultBudget: 限制每件行李大小（≤1.5倍平均）<br>
+        <strong>L1</strong> 🔵 SnipCompact: 逐条截断最旧工具输出（时间衰减）<br>
+        <strong>L2</strong> Microcompact: 截断工具输出，保留最近20条<br>
+        <strong>L3</strong> Memory Flush: 溢出前把重要信息写入记忆<br>
+        <strong>L4</strong> Autocompact: LLM 生成摘要（保留最近20条）<br>
+        <strong>L5</strong> 🔵 PTL Emergency: 折叠成[已折叠]，只保留系统提示+5条+恢复提示
+      </div>
+      <strong>质量校验（新增）</strong>
+      <div class="step">压缩后检查：用户关键意图保留？工具调用与结果配对？最近20条未误删？校验失败→标记低质量，下次跳过</div>
+    </div>
+  </div>
+
+  <!-- 恢复机制体系 -->
+  <div class="flow-section">
+    <div class="flow-section-title">
+      自愈恢复机制
+      <span class="badge badge-red">自愈</span>
+    </div>
+    <div class="flow-section-body">
+      <strong>Withholding 模式</strong>
+      <div class="step">流中检测可恢复错误 → 暂不暴露(压到withheldMessages) → 先自修(压缩/升级token/切换模型) → 修好继续/修不好转为终止</div>
+      <strong>模型 Fallback</strong>
+      <div class="step">主模型失败×N次 → ErrorClassifier分类 → FATAL终止 / MODEL_FALLBACK→清除assistantMessages→剥离thinking签名→选下一模型retry(≤2次)</div>
+      <strong>max_output_tokens 恢复</strong>
+      <div class="step">finish_reason=="length" → 升级(默认→32K→64K) → 注入恢复消息继续(≤3次) → 超出→MAX_OUTPUT_TOKENS_FATAL</div>
+    </div>
+  </div>
+
+  <!-- 迭代预算 -->
+  <div class="flow-section">
+    <div class="flow-section-title">
+      迭代预算 + Grace Call
+      <span class="badge badge-orange">预算</span>
+    </div>
+    <div class="flow-section-body">
+      <div class="step">
+        默认 90 次迭代 · AtomicInteger 线程安全<br>
+        consume() 每次减1 → remaining==0 → graceCall?<br>
+        → 是: 禁用工具 + 注入提示 + 最后一次 LLM 调用(纯文本总结) → COMPLETED<br>
+        → 否: BUDGET_EXHAUSTED 终止<br>
+        退款工具: memory_get · memory_search · glob · grep · execute_code
+      </div>
+    </div>
+  </div>
+
+  <!-- 工作排期 -->
+  <div class="flow-section">
+    <div class="flow-section-title">
+      工作排期
+      <span class="badge badge-gray">排期</span>
+    </div>
+    <div class="flow-section-body">
+      <div class="timeline-row">
+        <div class="timeline-q tl-q2">
+          <strong>Q2 · 基础补齐</strong><br>
+          LoopState · ErrorClassifier · Withholding · IterBudget · 压缩L0/L1/L5 · Stop Hook · Shell安全 · max_tokens恢复 · 幻觉修复 · 参数验证
+        </div>
+        <div class="timeline-divider"></div>
+        <div class="timeline-q tl-q3">
+          <strong>Q3 · 核心深化</strong><br>
+          Fork Agent · 递归防护 · StreamingToolExecutor · STREAM模式 · Fallback · drain降级 · 自改进 · metrics
+        </div>
+        <div class="timeline-divider"></div>
+        <div class="timeline-q tl-q4">
+          <strong>Q4 · 商业化</strong><br>
+          ModelRouter · TokenBudget · 多租户隔离 · AB Test · 质量校验自动化
+        </div>
+      </div>
+      <div class="highlight" style="margin-top:6px;">
+        关键依赖：LoopState → ErrorClassifier → Withholding → 五层压缩(LoopState追踪次数) → Fork Agent(依赖IterationBudget) → StreamingToolExecutor(依赖StreamDispatch) → ModelRouter(依赖ErrorClassifier)
+      </div>
+    </div>
+  </div>
+
+  <!-- 核心文件清单 -->
+  <div class="flow-section">
+    <div class="flow-section-title">
+      核心文件清单
+      <span class="badge badge-cyan">文件</span>
+    </div>
+    <div class="flow-section-body">
+      <strong>现有大改（🔵 = 新增）</strong>
+      <div class="step">
+        MainLoopRunner.java(大改) · SessionProcessor.java(大改) · LoopCompaction.java(大改) · LoopTurn.java(中改) · ToolCallExecutor.java(中改) · ReasoningHandler.java(中改) · ProcessorContext.java(中改) · AfterLoopHandler.java(中改)
+      </div>
+      <strong>新增文件</strong>
+      <div class="step">
+        🔵 LoopState.java · ErrorClassifier.java · IterationBudget.java · StreamingToolExecutor.java · ToolResultBudget.java · StopHookManager.java · ShellSafetyScanner.java · TokenBudgetManager.java(Q4) · ModelRouter.java(Q4)
+      </div>
+    </div>
+  </div>
+
+</div><!-- flow-panel -->
+
+</div><!-- 右栏结束 -->
+
+</div><!-- main-layout -->
+
+</body>
+</html>

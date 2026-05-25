@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>权限设计架构图</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #f5f7fa;
+    color: #2c3e50;
+    padding: 24px;
+    max-width: 1520px;
+    margin: 0 auto;
+  }
+  h1 { text-align: center; font-size: 22px; margin-bottom: 4px; color: #1a1a2e; }
+  .subtitle { text-align: center; font-size: 13px; color: #7f8c8d; margin-bottom: 20px; }
+
+  /* === 两栏主布局 === */
+  .main-layout {
+    display: flex;
+    gap: 20px;
+  }
+  .left-col {
+    flex: 1;
+    min-width: 0;
+  }
+  .right-col {
+    width: 370px;
+    flex-shrink: 0;
+  }
+
+  /* === 层通用 === */
+  .layer { margin-bottom: 14px; }
+  .layer-header {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 16px;
+    border-radius: 6px 6px 0 0;
+    font-size: 15px; font-weight: 600;
+    color: #fff;
+  }
+  .layer-body {
+    border: 1px solid #ddd;
+    border-top: none;
+    border-radius: 0 0 6px 6px;
+    padding: 12px 16px;
+    background: #fff;
+  }
+
+  /*
+    编号从顶向下：L6(顶)→L1(底)
+    L1=全局安全规则(红)  L2=工具权限(绿)  L3=MCP(紫)
+    L4=输出安全(橙)  L5=可见性(青)  L6=认证入口(蓝)
+  */
+  .l1 .layer-header { background: #c0392b; }
+  .l1 .layer-body { border-color: #c0392b; background: #fef9f9; }
+
+  .l2 .layer-header { background: #27ae60; }
+  .l2 .layer-body { border-color: #27ae60; }
+
+  .l3 .layer-header { background: #8e44ad; }
+  .l3 .layer-body { border-color: #8e44ad; }
+
+  .l4 .layer-header { background: #e67e22; }
+  .l4 .layer-body { border-color: #e67e22; }
+
+  .l5 .layer-header { background: #16a085; }
+  .l5 .layer-body { border-color: #16a085; }
+
+  .l6 .layer-header { background: #3498db; }
+  .l6 .layer-body { border-color: #3498db; }
+
+  /* === 审计 - 深灰系 === */
+  .audit .layer-header { background: #34495e; }
+  .audit .layer-body { border-color: #34495e; background: #f8f9fa; }
+
+  /* === 组件块 === */
+  .comp-row {
+    display: flex; gap: 10px;
+    margin-bottom: 8px;
+  }
+  .comp-row:last-child { margin-bottom: 0; }
+  .comp {
+    flex: 1;
+    background: #f8f9fa;
+    border-radius: 5px;
+    padding: 8px 12px;
+    border-left: 3px solid #bbb;
+  }
+  .comp-name {
+    font-size: 13px; font-weight: 600; color: #2c3e50;
+    margin-bottom: 3px;
+  }
+  .comp-desc {
+    font-size: 12px; color: #7f8c8d;
+    line-height: 1.5;
+  }
+
+  /* 组件块颜色跟随层 */
+  .l1 .comp { border-left-color: #e74c3c; background: #fff5f5; }
+  .l1 .comp-name { color: #c0392b; }
+  .l2 .comp { border-left-color: #27ae60; }
+  .l3 .comp { border-left-color: #8e44ad; }
+  .l4 .comp { border-left-color: #e67e22; }
+  .l5 .comp { border-left-color: #16a085; }
+  .l6 .comp { border-left-color: #3498db; }
+  .audit .comp { border-left-color: #34495e; }
+
+  /* === 标签 === */
+  .tag {
+    display: inline-block;
+    font-size: 10px;
+    padding: 1px 6px;
+    border-radius: 3px;
+    font-weight: 500;
+    color: #fff;
+    vertical-align: middle;
+  }
+  .tag-red { background: #e74c3c; }
+  .tag-blue { background: #3498db; }
+  .tag-green { background: #27ae60; }
+  .tag-purple { background: #8e44ad; }
+  .tag-orange { background: #e67e22; }
+  .tag-teal { background: #16a085; }
+  .tag-gray { background: #95a5a6; }
+  .tag-dark { background: #2c3e50; }
+
+  /* === 三闸门特殊布局 === */
+  .gate-flow {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+    margin: 8px 0;
+  }
+  .gate {
+    flex: 1;
+    text-align: center;
+    padding: 10px 8px;
+    border-radius: 5px;
+    position: relative;
+  }
+  .gate-1 { background: #f4ecf7; border: 2px solid #8e44ad; }
+  .gate-2 { background: #ebdef0; border: 2px solid #7d3c98; }
+  .gate-3 { background: #d7bde2; border: 2px solid #6c3483; }
+  .gate-title {
+    font-size: 14px; font-weight: 700; color: #6c3483;
+    margin-bottom: 4px;
+  }
+  .gate-desc {
+    font-size: 12px; color: #555;
+    line-height: 1.5;
+  }
+  .gate-arrow {
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; color: #8e44ad; font-weight: 700;
+    padding: 0 4px;
+  }
+
+  /* === 路径保护列表 === */
+  .path-list {
+    font-size: 12px; color: #555;
+    line-height: 1.8;
+  }
+  .path-list code {
+    background: #f0f0f0;
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-family: "SF Mono", "Fira Code", monospace;
+    font-size: 11px;
+    color: #2c3e50;
+  }
+  .path-list .role {
+    font-weight: 600;
+    color: #2980b9;
+  }
+
+  /* === hardline 列表 === */
+  .hardline-list {
+    font-size: 12px;
+    line-height: 1.8;
+    color: #555;
+  }
+  .hardline-list code {
+    background: #fde8e8;
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-family: "SF Mono", "Fira Code", monospace;
+    font-size: 11px;
+    color: #c0392b;
+  }
+
+  /* === 工具网格 === */
+  .tool-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  .tool-card {
+    background: #f0faf4;
+    border: 1px solid #a9dfbf;
+    border-radius: 4px;
+    padding: 8px 10px;
+  }
+  .tool-card-name {
+    font-size: 13px; font-weight: 600; color: #1e8449;
+    margin-bottom: 3px;
+  }
+  .tool-card-desc {
+    font-size: 11px; color: #7f8c8d;
+  }
+  .tool-card-actions {
+    display: flex; gap: 4px; margin-top: 4px;
+  }
+  .action-tag {
+    font-size: 10px;
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-weight: 500;
+  }
+  .action-allow { background: #d5f5e3; color: #27ae60; }
+  .action-deny { background: #fadbd8; color: #e74c3c; }
+  .action-ask { background: #fdebd0; color: #e67e22; }
+
+  /* === 输出安全网格 === */
+  .output-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  /* === 流程条 === */
+  .flow-bar {
+    background: #2c3e50;
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 6px;
+    margin-top: 14px;
+    display: flex;
+    justify-content: space-around;
+    font-size: 13px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .flow-bar .label { color: #ecf0f1; font-weight: 500; }
+  .flow-bar .path { color: #1abc9c; }
+
+  /* === 设计原则条 === */
+  .principles {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .principle {
+    flex: 1;
+    min-width: 140px;
+    background: #fff;
+    border: 1px solid #d5d8dc;
+    border-radius: 5px;
+    padding: 8px 12px;
+    text-align: center;
+  }
+  .principle-num {
+    font-size: 20px; font-weight: 700; color: #2c3e50;
+  }
+  .principle-name {
+    font-size: 12px; font-weight: 600; color: #34495e;
+    margin-top: 2px;
+  }
+  .principle-desc {
+    font-size: 11px; color: #7f8c8d;
+    margin-top: 2px;
+  }
+
+  /* ============ 右栏面板 ============ */
+  .algo-panel {
+    background: #fff;
+    border-radius: 8px;
+    border: 2px solid #34495e;
+    padding: 0;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+  .algo-panel-header {
+    background: #34495e;
+    color: #fff;
+    padding: 10px 16px;
+    font-size: 16px;
+    font-weight: 600;
+    text-align: center;
+  }
+  .algo-section {
+    padding: 12px 16px;
+    border-bottom: 1px solid #ecf0f1;
+  }
+  .algo-section:last-child { border-bottom: none; }
+  .algo-section-title {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .badge {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    color: #fff;
+    font-weight: 500;
+  }
+  .badge-green { background: #27ae60; }
+  .badge-blue { background: #3498db; }
+  .badge-red { background: #e74c3c; }
+  .badge-purple { background: #8e44ad; }
+  .badge-orange { background: #e67e22; }
+  .badge-teal { background: #16a085; }
+  .badge-dark { background: #34495e; }
+  .algo-section-body {
+    font-size: 13px;
+    color: #555;
+    line-height: 1.7;
+  }
+  .example {
+    background: #f8f9fa;
+    border: 1px dashed #bdc3c7;
+    border-radius: 4px;
+    padding: 6px 10px;
+    margin-top: 6px;
+    font-size: 12px;
+    color: #7f8c8d;
+    line-height: 1.7;
+  }
+  .formula {
+    background: #f4ecf7;
+    border-radius: 4px;
+    padding: 4px 8px;
+    margin-top: 4px;
+    font-size: 13px;
+    color: #8e44ad;
+    font-weight: 500;
+    display: inline-block;
+  }
+
+  /* === 五级优先级可视化 === */
+  .priority-chain {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .priority-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+  }
+  .priority-row .p-level {
+    font-weight: 700;
+    width: 16px;
+    text-align: center;
+    color: #fff;
+    font-size: 11px;
+    border-radius: 50%;
+    width: 20px; height: 20px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .priority-row .p-name {
+    font-weight: 600;
+    min-width: 56px;
+  }
+  .priority-row .p-desc {
+    color: #7f8c8d;
+    flex: 1;
+  }
+  .pr1 { background: #fef0ef; }
+  .pr1 .p-level { background: #c0392b; }
+  .pr1 .p-name { color: #c0392b; }
+  .pr2 { background: #ebf5fb; }
+  .pr2 .p-level { background: #2980b9; }
+  .pr2 .p-name { color: #2980b9; }
+  .pr3 { background: #e8f8f0; }
+  .pr3 .p-level { background: #27ae60; }
+  .pr3 .p-name { color: #27ae60; }
+  .pr4 { background: #fef9e7; }
+  .pr4 .p-level { background: #f39c12; }
+  .pr4 .p-name { color: #f39c12; }
+  .pr5 { background: #f4ecf7; }
+  .pr5 .p-level { background: #8e44ad; }
+  .pr5 .p-name { color: #8e44ad; }
+
+  /* === 会话模式表 === */
+  .mode-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+  }
+  .mode-card {
+    padding: 6px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+  }
+  .mode-card .mode-name {
+    font-weight: 700;
+    margin-bottom: 2px;
+  }
+  .mode-card .mode-desc {
+    color: #555;
+    line-height: 1.5;
+  }
+  .mode-default { background: #ebf5fb; border: 1px solid #3498db; }
+  .mode-default .mode-name { color: #2980b9; }
+  .mode-plan { background: #fef9e7; border: 1px solid #f39c12; }
+  .mode-plan .mode-name { color: #e67e22; }
+  .mode-accept { background: #e8f8f0; border: 1px solid #27ae60; }
+  .mode-accept .mode-name { color: #27ae60; }
+  .mode-bypass { background: #fef0ef; border: 1px solid #e74c3c; }
+  .mode-bypass .mode-name { color: #c0392b; }
+
+  
+  /* === 角色卡片 === */
+  .role-row {
+    display: flex; gap: 8px;
+  }
+  .role-card {
+    flex: 1;
+    text-align: center;
+    padding: 8px;
+    border-radius: 5px;
+  }
+  .role-admin { background: #fdebd0; border: 1px solid #e67e22; }
+  .role-operator { background: #d5f5e3; border: 1px solid #27ae60; }
+  .role-viewer { background: #ebf5fb; border: 1px solid #3498db; }
+  .role-name {
+    font-size: 14px; font-weight: 700;
+  }
+  .role-admin .role-name { color: #e67e22; }
+  .role-operator .role-name { color: #27ae60; }
+  .role-viewer .role-name { color: #3498db; }
+  .role-alias {
+    font-size: 11px; color: #7f8c8d;
+  }
+  .role-perms {
+    font-size: 11px; color: #555;
+    margin-top: 4px;
+    text-align: left;
+    line-height: 1.6;
+  }
+
+  /* === 响应式 === */
+  @media (max-width: 1000px) {
+    .main-layout { flex-direction: column; }
+    .right-col { width: 100%; }
+  }
+  @media (max-width: 600px) {
+    .tool-grid { grid-template-columns: repeat(2, 1fr); }
+    .output-grid { grid-template-columns: 1fr; }
+    .comp-row { flex-direction: column; }
+    .gate-flow { flex-direction: column; }
+    .gate-arrow { transform: rotate(90deg); padding: 4px 0; }
+    .role-row { flex-direction: column; }
+    .mode-grid { grid-template-columns: 1fr; }
+    .principles { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<h1>灵犀智能体 · 权限设计架构</h1>
+<p class="subtitle">6 层纵深防御（从顶向下 L6→L1）：请求从 L6 入口，逐层下穿到 L1 红线，执行后 L4 安检输出</p>
+
+<!-- 设计原则 -->
+<div class="principles">
+  <div class="principle">
+    <div class="principle-num">①</div>
+    <div class="principle-name">默认拒绝</div>
+    <div class="principle-desc">没说允许 = 禁止</div>
+  </div>
+  <div class="principle">
+    <div class="principle-num">②</div>
+    <div class="principle-name">纵深防御</div>
+    <div class="principle-desc">6层独立 层层兜底</div>
+  </div>
+  <div class="principle">
+    <div class="principle-num">③</div>
+    <div class="principle-name">优先级链</div>
+    <div class="principle-desc">全局 > 用户 > 项目 > 会话</div>
+  </div>
+  <div class="principle">
+    <div class="principle-num">④</div>
+    <div class="principle-name">hardline 不可绕过</div>
+    <div class="principle-desc">红线命令 死路一条</div>
+  </div>
+  <div class="principle">
+    <div class="principle-num">⑤</div>
+    <div class="principle-name">数字空间隔离</div>
+    <div class="principle-desc">只能在项目目录内活动</div>
+  </div>
+  <div class="principle">
+    <div class="principle-num">⑥</div>
+    <div class="principle-name">医疗合规</div>
+    <div class="principle-desc">审计录像 隐私脱敏</div>
+  </div>
+</div>
+
+<div class="main-layout">
+
+<!-- ========== 左栏：架构图（从顶向下 L6→L1） ========== -->
+<div class="left-col">
+
+<!-- L6 · HTTP 认证 + RBAC — 旧 L1 -->
+<div class="layer l6">
+  <div class="layer-header">L6 · HTTP 认证 + RBAC — "你是谁？你能进哪个门？请求入口"</div>
+  <div class="layer-body">
+    <div class="comp-row">
+      <div class="comp">
+        <div class="comp-name">🔑 JWT 认证</div>
+        <div class="comp-desc">登录发通行证（userId/role/scopes）<br>后续请求携带 → 系统验明身份</div>
+      </div>
+      <div class="comp">
+        <div class="comp-name">🏥 SSO 对接</div>
+        <div class="comp-desc">PMIS 用户直接用 SSO token 登录<br>无需重复注册</div>
+      </div>
+      <div class="comp">
+        <div class="comp-name">💾 Session 缓存</div>
+        <div class="comp-desc">Redis 存 session 状态<br>防重放攻击</div>
+      </div>
+      <div class="comp">
+        <div class="comp-name">🛡️ 限速防刷</div>
+        <div class="comp-desc">IP + 用户 滑动窗口<br>防暴力破解</div>
+      </div>
+    </div>
+
+    <div class="role-row" style="margin-top: 8px;">
+      <div class="role-card role-admin">
+        <div class="role-name">admin</div>
+        <div class="role-alias">院长 · 啥都能管</div>
+        <div class="role-perms">
+          project:* · user:* · session:*<br>
+          provider:* · permission:* · audit:read
+        </div>
+      </div>
+      <div class="role-card role-operator">
+        <div class="role-name">operator</div>
+        <div class="role-alias">医生 · 能干活</div>
+        <div class="role-perms">
+          project:read · session:create<br>
+          session:read · session:message<br>
+          permission:reply
+        </div>
+      </div>
+      <div class="role-card role-viewer">
+        <div class="role-name">viewer</div>
+        <div class="role-alias">家属 · 只能看</div>
+        <div class="role-perms">
+          project:read · session:read<br>
+          audit:read
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top: 8px;">
+      <div style="font-size:12px;font-weight:600;color:#2980b9;margin-bottom:4px;">路径保护</div>
+      <div class="path-list">
+        <code>/auth/**</code> → 公开（登录/注册/SSO）&nbsp;&nbsp;
+        <code>/admin/**</code> → <span class="role">admin</span>&nbsp;&nbsp;
+        <code>/prompt_async</code> → <span class="role">operator</span>&nbsp;&nbsp;
+        <code>/session/**</code> → <span class="role">operator</span> + 归属校验&nbsp;&nbsp;
+        <code>/view/**</code> → <span class="role">viewer</span>&nbsp;&nbsp;
+        <code>/permiss/**</code> → <span class="role">operator</span>&nbsp;&nbsp;
+        <code>/auth/provider</code> → <span class="role">admin</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- L5 · 工具可见性策略器 — 旧 L6 -->
+<div class="layer l5">
+  <div class="layer-header">L5 · 工具可见性策略器 — "LLM 能看到哪些工具"</div>
+  <div class="layer-body">
+    <div class="comp-row">
+      <div class="comp">
+        <div class="comp-name">核心思想</div>
+        <div class="comp-desc">
+          不让 LLM 知道某个工具存在 → 它就不会想用<br>
+          deny 的工具<b>不出现在 tool schema 中</b><br>
+          比执行时拦截更安全
+        </div>
+      </div>
+      <div class="comp">
+        <div class="comp-name">决策依据</div>
+        <div class="comp-desc">
+          <b>角色</b> → viewer 不看到 MCP 金融工具<br>
+          <b>项目配置</b> → 项目 A 开 bash，项目 B 没开<br>
+          <b>会话模式</b> → plan 模式不开 edit/write
+        </div>
+      </div>
+      <div class="comp">
+        <div class="comp-name">与 L2 配合</div>
+        <div class="comp-desc">
+          L5 = L2 的前置层<br>
+          看不到 → 不会调用<br>
+          看到了但被拒 → LLM 换策略
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- L4 · 输出安全 — 旧 L5 -->
+<div class="layer l4">
+  <div class="layer-header">L4 · 输出安全 — "出口安检"</div>
+  <div class="layer-body">
+    <div class="output-grid">
+      <div class="comp">
+        <div class="comp-name">🔐 密钥替换 <span class="tag tag-orange">强制</span></div>
+        <div class="comp-desc">
+          结果中出现 API Key、密码、Token → 自动替换为 <code>[已隐藏:type]</code><br>
+          识别 50+ 种密钥格式
+        </div>
+      </div>
+      <div class="comp">
+        <div class="comp-name">🌐 内网拦截 <span class="tag tag-orange">SSRF 防护</span></div>
+        <div class="comp-desc">
+          阻止访问：169.254.169.254（云元数据）<br>
+          192.168.x.x（医院内网）· localhost · metadata.google.internal
+        </div>
+      </div>
+      <div class="comp">
+        <div class="comp-name">👤 患者隐私遮盖 <span class="tag tag-orange">PII 脱敏</span></div>
+        <div class="comp-desc">
+          身份证号、手机号等自动部分遮盖<br>
+          例：310***********1234
+        </div>
+      </div>
+      <div class="comp">
+        <div class="comp-name">⚕️ 医疗内容审核 <span class="tag tag-orange">合规</span></div>
+        <div class="comp-desc">
+          未审核的诊断建议不得输出<br>
+          违规内容 → 拦住或加警告标识
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- L3 · MCP 数据权限 — 旧 L4 -->
+<div class="layer l3">
+  <div class="layer-header">L3 · MCP 数据权限 — "MCP 三道闸"</div>
+  <div class="layer-body">
+    <div class="gate-flow">
+      <div class="gate gate-1">
+        <div class="gate-title">Server 闸</div>
+        <div class="gate-desc">这个 MCP 服务<br>整体开不开？<br><br>
+          <span style="font-size:11px;color:#7f8c8d;">
+            例：tdx 金融数据<br>
+            viewer → 不开<br>
+            operator/admin → 开
+          </span>
+        </div>
+      </div>
+      <div class="gate-arrow">→</div>
+      <div class="gate gate-2">
+        <div class="gate-title">Tool 闸</div>
+        <div class="gate-desc">服务开了<br>里面哪些功能给用？<br><br>
+          <span style="font-size:11px;color:#7f8c8d;">
+            例：tdx 开了<br>
+            tdx_quotes → 给用<br>
+            tdx_api_data → 不给用
+          </span>
+        </div>
+      </div>
+      <div class="gate-arrow">→</div>
+      <div class="gate gate-3">
+        <div class="gate-title">Data 闸</div>
+        <div class="gate-desc">功能能用<br>数据能不能查？<br><br>
+          <span style="font-size:11px;color:#7f8c8d;">
+            例：tdx_quotes 能用了<br>
+            只能查 000001.SZ<br>
+            不能查所有股票
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- L2 · 工具级权限 — 旧 L3 -->
+<div class="layer l2">
+  <div class="layer-header">L2 · 工具级权限 — "每个工具三选一：放行 / 拒绝 / 问人"</div>
+  <div class="layer-body">
+    <div class="tool-grid">
+      <div class="tool-card">
+        <div class="tool-card-name">bash</div>
+        <div class="tool-card-desc">命令执行</div>
+        <div class="tool-card-actions">
+          <span class="action-tag action-allow">allow</span>
+          <span class="action-tag action-deny">deny</span>
+          <span class="action-tag action-ask">ask</span>
+        </div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-card-name">edit</div>
+        <div class="tool-card-desc">文件编辑</div>
+        <div class="tool-card-actions">
+          <span class="action-tag action-allow">allow</span>
+          <span class="action-tag action-deny">deny</span>
+          <span class="action-tag action-ask">ask</span>
+        </div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-card-name">read</div>
+        <div class="tool-card-desc">文件读取</div>
+        <div class="tool-card-actions">
+          <span class="action-tag action-allow">allow</span>
+          <span class="action-tag action-deny">deny</span>
+          <span class="action-tag action-ask">ask</span>
+        </div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-card-name">write</div>
+        <div class="tool-card-desc">文件写入</div>
+        <div class="tool-card-actions">
+          <span class="action-tag action-allow">allow</span>
+          <span class="action-tag action-deny">deny</span>
+          <span class="action-tag action-ask">ask</span>
+        </div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-card-name">webfetch</div>
+        <div class="tool-card-desc">网页抓取</div>
+        <div class="tool-card-actions">
+          <span class="action-tag action-allow">allow</span>
+          <span class="action-tag action-deny">deny</span>
+          <span class="action-tag action-ask">ask</span>
+        </div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-card-name">websearch</div>
+        <div class="tool-card-desc">网页搜索</div>
+        <div class="tool-card-actions">
+          <span class="action-tag action-allow">allow</span>
+          <span class="action-tag action-deny">deny</span>
+          <span class="action-tag action-ask">ask</span>
+        </div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-card-name">memory</div>
+        <div class="tool-card-desc">记忆读写</div>
+        <div class="tool-card-actions">
+          <span class="action-tag action-allow">allow</span>
+          <span class="action-tag action-deny">deny</span>
+          <span class="action-tag action-ask">ask</span>
+        </div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-card-name">MCP tools</div>
+        <div class="tool-card-desc">→ L3 单独控制</div>
+        <div class="tool-card-actions">
+          <span class="action-tag action-allow">allow</span>
+          <span class="action-tag action-deny">deny</span>
+          <span class="action-tag action-ask">ask</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="comp-row" style="margin-top: 8px;">
+      <div class="comp">
+        <div class="comp-name">CLI 工具</div>
+        <div class="comp-desc">通过 bash 域间接控制</div>
+      </div>
+      <div class="comp">
+        <div class="comp-name">A2UI 表单</div>
+        <div class="comp-desc">ask 动作的交互通道</div>
+      </div>
+      <div class="comp">
+        <div class="comp-name">Skills 集合</div>
+        <div class="comp-desc">权限 = 所调用工具权限的交集</div>
+      </div>
+    </div>
+
+    <div style="margin-top:6px;font-size:12px;color:#555;">
+      <b>默认值</b>：不在定义集合里的工具 = <span class="action-tag action-deny" style="font-size:11px;">deny</span>&nbsp;&nbsp;|&nbsp;&nbsp;
+      <b>粒度</b>：域级 → 工具级 → MCP server 级
+    </div>
+  </div>
+</div>
+
+<!-- L1 · 全局安全规则 — 旧 L2 -->
+<div class="layer l1">
+  <div class="layer-header">L1 · 全局安全规则 — "不可逾越的红线，最后一道防线"</div>
+  <div class="layer-body">
+    <div class="comp-row">
+      <div class="comp" style="flex: 1.2;">
+        <div class="comp-name">🚫 hardline 红线 <span class="tag tag-red">绝对禁止</span></div>
+        <div class="hardline-list">
+          威胁操作系统安全的命令 → 任何角色任何模式都绕不过<br>
+          <code>rm -rf /</code>
+          <code>shutdown</code>
+          <code>reboot</code>
+          <code>dd of=/dev/</code><br>
+          <code>passwd</code>
+          <code>chpasswd</code>
+          <code>sudo rm</code>
+          <code>su -</code>
+          <code>mkfs</code>
+        </div>
+      </div>
+      <div class="comp" style="flex: 1;">
+        <div class="comp-name">📁 数字空间边界 <span class="tag tag-red">不可越界</span></div>
+        <div class="comp-desc" style="margin-top:4px;">
+          智能体只能在 <b>workspace_root</b> 内活动<br>
+          read/edit/write/bash → 全部校验路径<br>
+          越界路径 → <b>直接拒绝</b>，不走 ask 流程<br>
+          memory 文件、缓存文件 → 放在项目目录下 = 空间内
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 旁路 · 审计日志 -->
+<div class="layer audit">
+  <div class="layer-header">旁路 · 审计日志 — "全程录像"</div>
+  <div class="layer-body">
+    <div class="comp-row">
+      <div class="comp">
+        <div class="comp-name">📋 记录内容</div>
+        <div class="comp-desc">
+          谁 + 什么时候 + 做了什么 + 结果如何<br>
+          认证登录 → 角色授权 → 工具调用 → 权限审批<br>
+          → 命令执行 → 输出安检
+        </div>
+      </div>
+      <div class="comp">
+        <div class="comp-name">💾 存储策略</div>
+        <div class="comp-desc">
+          PostgreSQL + Elasticsearch（后期）<br>
+          180 天热数据 / 归档冷存储<br>
+          满足医疗合规要求
+        </div>
+      </div>
+      <div class="comp">
+        <div class="comp-name">🏷️ 事件类型</div>
+        <div class="comp-desc">
+          auth_login · auth_fail · access_grant/deny<br>
+          tool_call · perm_request · perm_reply<br>
+          command_exec · secret_redact · pii_redact<br>
+          mcp_server/tool/data_deny
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 流程总结（从顶到底 L6→L1） -->
+<div class="flow-bar">
+  <span><span class="label">请求流程（顶→底→顶）：</span><span class="path">L6 入口认证 → L5 可见性过滤 → L2 工具权限 → L3 MCP闸 → L1 红线兜底 → 执行 → L4 输出安检 → 返回</span></span>
+  <span><span class="label">可见性：</span><span class="path">L5 在构建 prompt 时决定 LLM 能看到哪些工具</span></span>
+  <span><span class="label">旁路：</span><span class="path">审计日志贯穿全程</span></span>
+</div>
+
+</div><!-- 左栏结束 -->
+
+<!-- ========== 右栏：详解面板 ========== -->
+<div class="right-col">
+
+<!-- 五级优先级链 -->
+<div class="algo-panel">
+  <div class="algo-panel-header">五级优先级链 · 规则打架谁说了算</div>
+
+  <div class="algo-section">
+    <div class="algo-section-title">
+      优先级总览
+      <span class="badge badge-dark">强 → 弱</span>
+    </div>
+    <div class="algo-section-body">
+      <div class="priority-chain">
+        <div class="priority-row pr1">
+          <div class="p-level">1</div>
+          <div class="p-name">全局规则</div>
+          <div class="p-desc">代码写死，谁也改不了</div>
+        </div>
+        <div class="priority-row pr2">
+          <div class="p-level">2</div>
+          <div class="p-name">用户级</div>
+          <div class="p-desc">DB + 管理员配，管这个人</div>
+        </div>
+        <div class="priority-row pr3">
+          <div class="p-level">3</div>
+          <div class="p-name">项目级</div>
+          <div class="p-desc">DB + owner 配，管这个项目</div>
+        </div>
+        <div class="priority-row pr4">
+          <div class="p-level">4</div>
+          <div class="p-name">会话级</div>
+          <div class="p-desc">DB + 用户本次配，管这次对话</div>
+        </div>
+        <div class="priority-row pr5">
+          <div class="p-level">5</div>
+          <div class="p-name">运行时</div>
+          <div class="p-desc">刚才审批，只管这一次调用</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="algo-section">
+    <div class="algo-section-title">
+      第 1 级：全局规则
+      <span class="badge badge-red">法律</span>
+    </div>
+    <div class="algo-section-body">
+      存在代码里（HardlinePatterns / WorkspaceBoundary / SecretRedactor），不存数据库，管理员也改不了。
+      <div class="example">
+        ① hardline 命令列表 — 绝对禁止<br>
+        ② 数字空间边界 — 路径校验逻辑<br>
+        ③ 密钥替换 — 强制开启，不可关闭<br>
+        ④ 内网拦截 — 强制开启，不可关闭<br>
+        ⑤ PII 脱敏 — 强制开启，不可关闭<br>
+        ⑥ 默认值 — 未定义的工具 = deny
+      </div>
+    </div>
+  </div>
+
+  <div class="algo-section">
+    <div class="algo-section-title">
+      第 2 级：用户级
+      <span class="badge badge-blue">公司规定</span>
+    </div>
+    <div class="algo-section-body">
+      存在 DB（user / user_project_role / user_permission_override），管理员配置。
+      <div class="example">
+        ① 角色绑定 — 全局角色 + 项目角色<br>
+        ② 工具权限覆盖 — 高级运维 bash=allow<br>
+        ③ MCP 数据范围覆盖 — 研究员查全部股票<br>
+        ④ dangerous 命令覆盖 — 信任度高可绕过审批<br>
+        <b>限制</b>：不能覆盖全局 hardline
+      </div>
+    </div>
+  </div>
+
+  <div class="algo-section">
+    <div class="algo-section-title">
+      第 3 级：项目级
+      <span class="badge badge-green">部门规定</span>
+    </div>
+    <div class="algo-section-body">
+      存在 DB（project / permission / MCP 三张策略表），项目 owner 配置。
+      <div class="example">
+        ① workspace_root — 数字空间根目录<br>
+        ② 工具开关 — bash=ask, read=allow...<br>
+        ③ 工具规则 — git*=allow, rm*=deny<br>
+        ④ MCP Server/Tool/Data 三级开关<br>
+        ⑤ dangerous 命令列表 — 项目特有危险命令
+      </div>
+    </div>
+  </div>
+
+  <div class="algo-section">
+    <div class="algo-section-title">
+      第 4 级：会话级
+      <span class="badge badge-orange">临时约定</span>
+    </div>
+    <div class="algo-section-body">
+      存在 DB + 运行时内存，用户在对话中配置。
+      <div class="example">
+        ① 会话模式 — default/plan/acceptEdits/bypass<br>
+        ② always allow — "总是允许" 同类不再询问<br>
+        ③ one-time allow — "这次允许" 只管这一次<br>
+        ④ 临时工具开关 — 对话结束后自动失效
+      </div>
+    </div>
+  </div>
+
+  <div class="algo-section">
+    <div class="algo-section-title">
+      第 5 级：运行时授权
+      <span class="badge badge-purple">口头同意</span>
+    </div>
+    <div class="algo-section-body">
+      用户在 ask 弹窗中点击产生，最弱，不能推翻任何比它强的级。
+      <div class="example">
+        always allow → 写入 approval 表<br>
+        one-time allow → 写入 request 表<br>
+        项目级 deny → 用户点"总是允许"也没用
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 合并算法 -->
+<div class="algo-panel">
+  <div class="algo-panel-header">合并算法 · 逐级短路判决（顶→底）</div>
+
+  <div class="algo-section">
+    <div class="algo-section-title">
+      逐级检查流程
+      <span class="badge badge-dark">任何一级命中即返回</span>
+    </div>
+    <div class="algo-section-body" style="font-size:12px;">
+      <div style="line-height:2;">
+        <b style="color:#3498db;">Step 1</b> 可见性过滤(L5) → LLM 看不到就不会调用<br>
+        <b style="color:#c0392b;">Step 2</b> 全局规则(L1) → hardline 命中？→ <span class="action-tag action-deny">DENY</span> 不可绕过<br>
+        <b style="color:#2980b9;">Step 3</b> 用户级 → 有规则？→ deny/allow/ask<br>
+        <b style="color:#27ae60;">Step 4</b> 项目级 → 有规则？→ deny/allow/ask/默认deny<br>
+        <b style="color:#f39c12;">Step 5</b> 会话模式 → bypass/plan/acceptEdits<br>
+        <b style="color:#8e44ad;">Step 6</b> 运行时授权 → always/one-time allow<br>
+        <b style="color:#7f8c8d;">Step 7</b> 都没命中 → 进入 <span class="action-tag action-ask">ask</span> 流程
+      </div>
+      <div class="example">
+        <b>关键约束</b><br>
+        · Step 2 的 deny 是绝对的<br>
+        · Step 3 deny 能推翻 Step 4 allow<br>
+        · Step 3 allow 不能推翻 Step 2 hardline<br>
+        · Step 5 allow 不能推翻 Step 3/4 deny
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 会话模式 -->
+<div class="algo-panel">
+  <div class="algo-panel-header">会话模式 · 4 种工具集合</div>
+
+  <div class="algo-section">
+    <div class="algo-section-body">
+      <div class="mode-grid">
+        <div class="mode-card mode-default">
+          <div class="mode-name">default</div>
+          <div class="mode-desc">全部按项目级/用户级规则走<br>不增不减</div>
+        </div>
+        <div class="mode-card mode-plan">
+          <div class="mode-name">plan</div>
+          <div class="mode-desc">只开 read/bash(ls)/memory<br>只能看不能改</div>
+        </div>
+        <div class="mode-card mode-accept">
+          <div class="mode-name">acceptEdits</div>
+          <div class="mode-desc">edit/write 自动 allow<br>bash 仍 ask</div>
+        </div>
+        <div class="mode-card mode-bypass">
+          <div class="mode-name">bypass</div>
+          <div class="mode-desc">所有工具自动 allow<br>但 hardline 仍然生效</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- 右栏结束 -->
+
+</div><!-- main-layout 结束 -->
+
+</body>
+</html>

@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>记忆体系架构图</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #f5f7fa;
+    color: #2c3e50;
+    padding: 24px;
+    max-width: 1440px;
+    margin: 0 auto;
+  }
+  h1 { text-align: center; font-size: 22px; margin-bottom: 20px; color: #1a1a2e; }
+
+  /* === 两栏主布局 === */
+  .main-layout { display: flex; gap: 20px; }
+  .left-col { flex: 1; min-width: 0; }
+  .right-col { width: 340px; flex-shrink: 0; }
+
+  /* === 层间数据流箭头 === */
+  .flow-arrow {
+    text-align: center;
+    margin: -4px 0;
+    padding: 0;
+    position: relative;
+  }
+  .flow-arrow-inner {
+    display: flex; justify-content: center; gap: 60px;
+    font-size: 11px;
+  }
+  .flow-arrow .arrow-down {
+    display: inline-block;
+    color: #27ae60;
+    font-weight: 600;
+    font-size: 18px;
+    line-height: 1;
+  }
+  .flow-arrow .arrow-up {
+    display: inline-block;
+    color: #3498db;
+    font-weight: 600;
+    font-size: 18px;
+    line-height: 1;
+  }
+  .flow-arrow .arrow-label {
+    font-size: 11px;
+    color: #7f8c8d;
+  }
+  .write-flow { color: #27ae60; font-size: 12px; }
+  .read-flow { color: #3498db; font-size: 12px; }
+
+  /* === 层通用样式 === */
+  .layer { margin-bottom: 6px; }
+  .layer-header {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-size: 15px; font-weight: 600;
+    color: #fff;
+  }
+
+  /* 触发层 - 蓝色系 */
+  .trigger .layer-header { background: #3498db; }
+  .trigger .group { background: #ebf5fb; border: 1px solid #3498db; }
+  .trigger .group-title { color: #2980b9; }
+  .trigger .item { border-left: 3px solid #3498db; }
+  .trigger .item .arrow { color: #3498db; }
+  .trigger .card { padding: 8px 10px; border-radius: 4px; border: 1px solid #a9dfbf; background: #fff; }
+  .trigger .card-name { font-size: 13px; font-weight: 600; margin-bottom: 4px; color: #1e8449; }
+  .trigger .card-desc { font-size: 11px; color: #7f8c8d; margin-bottom: 4px; }
+  .trigger .algo-list { display: flex; flex-wrap: wrap; gap: 3px; }
+  .trigger .algo-tag { font-size: 11px; padding: 1px 6px; border-radius: 3px; background: #d5f5e3; color: #27ae60; }
+
+  /* 工具层 - 绿色系 */
+  .tool .layer-header { background: #27ae60; }
+  .tool .sub-group { background: #e8f8f0; border: 1px solid #27ae60; margin-top: 0; }
+  .tool .sub-title { color: #27ae60; font-weight: 600; }
+  .tool .card { border: 1px solid #a9dfbf; background: #fff; }
+  .tool .card-name { color: #1e8449; }
+  .tool .algo-tag { background: #d5f5e3; color: #27ae60; }
+
+  /* 存储层 - 深紫 */
+  .storage .layer-header { background: #8e44ad; }
+  .storage .group { background: #f4ecf7; border: 1px solid #8e44ad; }
+  .storage .item { border-left: 3px solid #8e44ad; }
+  .storage .item-title { color: #8e44ad; }
+
+  /* 生命周期 - 灰蓝 */
+  .lifecycle .layer-header { background: #5d6d7e; }
+  .lifecycle .group { background: #f2f4f4; border: 1px solid #5d6d7e; }
+
+  /* 横切面 - 红橙 */
+  .cross .layer-header { background: #e74c3c; }
+  .cross .group { background: #fdedec; border: 1px solid #e74c3c; }
+  .cross .item { border-left: 3px solid #e74c3c; }
+  .cross .item-title { color: #c0392b; }
+
+  .group { border-radius: 6px; padding: 12px 16px; margin-top: 8px; }
+  .group-title { font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+  .sub-group { border-radius: 6px; padding: 10px 14px; margin-top: 8px; }
+  .sub-title { font-size: 13px; margin-bottom: 8px; }
+
+  .trigger-row { display: flex; gap: 10px; margin-bottom: 10px; }
+  .trigger .item {
+    background: #fff;
+    padding: 6px 10px;
+    border-radius: 4px;
+    font-size: 13px;
+    flex: 1;
+  }
+  .trigger .item .arrow { font-weight: 600; }
+  .trigger .item .tool-name { color: #2c3e50; font-weight: 500; }
+  .trigger .item .desc { color: #7f8c8d; font-size: 12px; }
+
+  .tool-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .tool .card { padding: 8px 10px; border-radius: 4px; }
+  .tool .card-name { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  .tool .card-desc { font-size: 11px; color: #7f8c8d; margin-bottom: 4px; }
+  .tool .algo-list { display: flex; flex-wrap: wrap; gap: 3px; }
+  .tool .algo-tag { font-size: 11px; padding: 1px 6px; border-radius: 3px; }
+  .tool .no-algo { color: #bdc3c7; font-size: 11px; }
+
+  .storage .item { background: #fff; padding: 6px 10px; border-radius: 4px; margin-bottom: 6px; }
+  .storage .item-title { font-size: 14px; font-weight: 600; }
+  .storage .item-body { font-size: 13px; color: #555; margin-top: 2px; }
+  .cross .item { background: #fff; padding: 6px 10px; border-radius: 4px; margin-bottom: 6px; }
+  .cross .item-title { font-size: 14px; font-weight: 600; }
+  .cross .item-body { font-size: 13px; color: #555; margin-top: 2px; }
+
+  /* === 7类记忆卡片 === */
+  .type-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 8px; }
+  .type-card { background: #fff; border-radius: 4px; padding: 6px 8px; border: 1px solid #d5d8dc; }
+  .type-card .tc-name { font-size: 13px; font-weight: 600; color: #2c3e50; display: flex; align-items: center; gap: 4px; }
+  .type-card .tc-subtitle { font-size: 11px; color: #8e44ad; font-style: italic; }
+  .type-card .tc-desc { font-size: 11px; color: #7f8c8d; margin-top: 2px; }
+  .type-card .tc-mapping { font-size: 11px; color: #555; margin-top: 2px; }
+
+  /* 长短期标签 */
+  .duration-tag { font-size: 10px; padding: 1px 5px; border-radius: 3px; font-weight: 500; color: #fff; }
+  .duration-long { background: #2980b9; }
+  .duration-short { background: #e67e22; }
+  .duration-mid { background: #8e44ad; }
+
+  .timer-group-label { font-size: 12px; color: #7f8c8d; margin-top: 6px; margin-bottom: 4px; }
+
+  /* === 生命周期条 === */
+  .lifecycle-bar {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    background: #fff;
+    border-radius: 6px;
+    padding: 8px 12px;
+    margin-top: 6px;
+    font-size: 13px;
+    overflow-x: auto;
+  }
+  .lifecycle-stage {
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .lifecycle-arrow {
+    font-size: 16px;
+    color: #95a5a6;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+  .lc-write { background: #d5f5e3; color: #27ae60; }
+  .lc-use { background: #d4efdf; color: #1e8449; }
+  .lc-decay { background: #fdebd0; color: #e67e22; }
+  .lc-stale { background: #fadbd8; color: #e74c3c; }
+  .lc-consolidate { background: #eaf2f8; color: #2980b9; }
+  .lc-cold { background: #e8daef; color: #8e44ad; }
+  .lc-delete { background: #d6d6d6; color: #7f8c8d; }
+
+  .lifecycle-note {
+    font-size: 12px;
+    color: #7f8c8d;
+    margin-top: 6px;
+    line-height: 1.6;
+  }
+
+  /* 流程总结 */
+  .flow-bar {
+    background: #2c3e50;
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 6px;
+    margin-top: 16px;
+    display: flex; justify-content: space-around;
+    font-size: 13px;
+  }
+  .flow-bar span { font-weight: 500; }
+  .flow-bar .label { color: #ecf0f1; }
+  .flow-bar .path { color: #1abc9c; }
+
+  /* === 右栏：算法大白话 === */
+  .algo-panel {
+    background: #fff;
+    border-radius: 8px;
+    border: 2px solid #34495e;
+    padding: 0;
+    overflow: hidden;
+  }
+  .algo-panel-header {
+    background: #34495e;
+    color: #fff;
+    padding: 10px 16px;
+    font-size: 16px;
+    font-weight: 600;
+    text-align: center;
+  }
+  .algo-section {
+    padding: 10px 14px;
+    border-bottom: 1px solid #ecf0f1;
+  }
+  .algo-section:last-child { border-bottom: none; }
+  .algo-section-title {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .algo-section-title .badge {
+    font-size: 10px;
+    padding: 1px 6px;
+    border-radius: 10px;
+    color: #fff;
+    font-weight: 500;
+  }
+  .badge-green { background: #27ae60; }
+  .badge-blue { background: #3498db; }
+  .badge-red { background: #e74c3c; }
+  .badge-purple { background: #8e44ad; }
+  .badge-orange { background: #e67e22; }
+  .badge-gray { background: #5d6d7e; }
+  .algo-section-body {
+    font-size: 12px;
+    color: #555;
+    line-height: 1.6;
+  }
+  .algo-section-body .example {
+    background: #f8f9fa;
+    border: 1px dashed #bdc3c7;
+    border-radius: 4px;
+    padding: 3px 6px;
+    margin-top: 3px;
+    font-size: 11px;
+    color: #7f8c8d;
+  }
+  .algo-section-body .formula {
+    background: #f4ecf7;
+    border-radius: 4px;
+    padding: 3px 6px;
+    margin-top: 3px;
+    font-size: 12px;
+    color: #8e44ad;
+    font-weight: 500;
+    display: inline-block;
+  }
+
+  @media (max-width: 900px) {
+    .main-layout { flex-direction: column; }
+    .right-col { width: 100%; }
+  }
+  @media (max-width: 600px) {
+    .tool-grid { grid-template-columns: repeat(2, 1fr); }
+    .type-grid { grid-template-columns: repeat(2, 1fr); }
+    .trigger-row { flex-direction: column; }
+    .lifecycle-bar { flex-direction: column; align-items: flex-start; gap: 4px; }
+    .lifecycle-arrow { transform: rotate(90deg); }
+  }
+</style>
+</head>
+<body>
+
+<h1>推理循环 · 记忆体系架构</h1>
+
+<div class="main-layout">
+
+<!-- ========== 左栏：架构图 ========== -->
+<div class="left-col">
+
+<!-- 触发层 -->
+<div class="layer trigger">
+  <div class="layer-header">触发层 — 什么场景触发什么（含后台作业）</div>
+  <div class="group">
+    <div class="group-title">会话中（对话正在进行）</div>
+    <div class="trigger-row">
+      <div class="item">
+        <div><span class="arrow">→</span> <span class="tool-name">memory_write</span></div>
+        <div class="desc">主动写入 "记住我讨厌写注释"</div>
+      </div>
+      <div class="item">
+        <div><span class="arrow">→</span> <span class="tool-name">memory_append</span></div>
+        <div class="desc">主动追加 "还有一点补充"</div>
+      </div>
+      <div class="item">
+        <div><span class="arrow">→</span> <span class="tool-name">memory_search</span></div>
+        <div class="desc">主动检索 "我可能记得相关信息"</div>
+      </div>
+      <div class="item">
+        <div><span class="arrow">→</span> <span class="tool-name">memory_validate</span></div>
+        <div class="desc">主动校验 "这条旧记忆还靠谱吗"</div>
+      </div>
+    </div>
+
+    <div class="group-title">会话末（对话结束或上下文快溢出）— 后台作业</div>
+    <div class="tool-grid">
+      <div class="card">
+        <div class="card-name">MemoryFlush <span class="badge badge-green">后台</span></div>
+        <div class="card-desc">压缩联动 上下文80%被迫写要点</div>
+        <div class="algo-list">
+          <span class="algo-tag">安全扫描</span>
+          <span class="algo-tag">防重复flush</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-name">MemoryExtractor <span class="badge badge-green">后台</span></div>
+        <div class="card-desc">会话结束forked agent 后台提取</div>
+        <div class="algo-list">
+          <span class="algo-tag">分类推断</span>
+          <span class="algo-tag">互斥检查</span>
+          <span class="algo-tag">安全扫描</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="group-title">会话间（新会话刚开始）</div>
+    <div class="trigger-row">
+      <div class="item">
+        <div><span class="arrow">→</span> <span class="tool-name">SmartPreload + memory_search</span></div>
+        <div class="desc">自动注入 侧查询≤5条进上下文</div>
+      </div>
+    </div>
+
+    <div class="group-title">定时作业 — 后台作业</div>
+    <div class="tool-grid">
+      <div class="card">
+        <div class="card-name">DailyJob <span class="duration-tag duration-short">短期</span> <span class="badge badge-green">后台</span></div>
+        <div class="card-desc">每5min 扫描24h会话写摘要</div>
+        <div class="algo-list">
+          <span class="algo-tag">扫描24h会话</span>
+          <span class="algo-tag">自动写日志</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-name">Consolidator <span class="duration-tag duration-long">长期</span> <span class="badge badge-green">后台</span></div>
+        <div class="card-desc">≥24h触发 5零散→1精华</div>
+        <div class="algo-list">
+          <span class="algo-tag">聚类 emb>0.8</span>
+          <span class="algo-tag">双减</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-name">LongTermJob <span class="duration-tag duration-long">长期</span> <span class="badge badge-green">后台</span></div>
+        <div class="card-desc">周期更长 淘汰+补齐</div>
+        <div class="algo-list">
+          <span class="algo-tag">调Consolidator</span>
+          <span class="algo-tag">衰减淘汰</span>
+          <span class="algo-tag">embedding补齐</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 层间流向 ↓写 ↑读 -->
+<div class="flow-arrow">
+  <div class="flow-arrow-inner">
+    <span><span class="arrow-down">▼</span> <span class="write-flow">写流：触发(含后台)→LLM工具→安全扫描→分类→向量→索引→存储</span></span>
+    <span><span class="arrow-up">▲</span> <span class="read-flow">读流：触发→LLM工具→Hybrid搜索→衰减过滤→存储→上下文</span></span>
+  </div>
+</div>
+
+<!-- 工具层 -->
+<div class="layer tool">
+  <div class="layer-header">工具层 — LLM 可调用工具（7个）</div>
+  <div class="sub-group">
+    <div class="tool-grid">
+      <div class="card">
+        <div class="card-name">memory_write</div>
+        <div class="card-desc">写入 / 覆盖</div>
+        <div class="algo-list">
+          <span class="algo-tag">安全扫描</span>
+          <span class="algo-tag">分类推断</span>
+          <span class="algo-tag">向量生成</span>
+          <span class="algo-tag">索引更新</span>
+          <span class="algo-tag">算初始conf</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-name">memory_append</div>
+        <div class="card-desc">追加到已有条目</div>
+        <div class="algo-list">
+          <span class="algo-tag">hash比对</span>
+          <span class="algo-tag">回弹</span>
+          <span class="algo-tag">索引更新</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-name">memory_search</div>
+        <div class="card-desc">Hybrid 搜索</div>
+        <div class="algo-list">
+          <span class="algo-tag">向量0.7+BM25 0.3</span>
+          <span class="algo-tag">Reranker</span>
+          <span class="algo-tag">衰减过滤</span>
+          <span class="algo-tag">陈旧标记</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-name">memory_validate</div>
+        <div class="card-desc">校验陈旧</div>
+        <div class="algo-list">
+          <span class="algo-tag">文件检查</span>
+          <span class="algo-tag">grep确认</span>
+          <span class="algo-tag">URL可达</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-name">memory_get</div>
+        <div class="card-desc">按 path 精确读</div>
+        <div class="no-algo">无算法</div>
+      </div>
+      <div class="card">
+        <div class="card-name">memory_list</div>
+        <div class="card-desc">列举 path</div>
+        <div class="no-algo">无算法</div>
+      </div>
+      <div class="card">
+        <div class="card-name">memory_delete</div>
+        <div class="card-desc">删除指定记忆</div>
+        <div class="no-algo">无算法</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 层间流向 ↓写 ↑读 -->
+<div class="flow-arrow">
+  <div class="flow-arrow-inner">
+    <span><span class="arrow-down">▼</span> <span class="write-flow">写：4关安检后落入存储</span></span>
+    <span><span class="arrow-up">▲</span> <span class="read-flow">读：Hybrid搜索从存储取出</span></span>
+  </div>
+</div>
+
+<!-- 存储层 -->
+<div class="layer storage">
+  <div class="layer-header">存储层 — 记忆存哪、怎么分类、谁的记忆</div>
+  <div class="group">
+
+    <div class="group-title">七类记忆（7子类 → 4大类）</div>
+    <div class="type-grid">
+      <div class="type-card">
+        <div class="tc-name">身份记忆 <span class="duration-tag duration-long">长期</span></div>
+        <div class="tc-subtitle">"我是谁"</div>
+        <div class="tc-desc">职业、角色、语言习惯</div>
+        <div class="tc-mapping">→ user 核心子集</div>
+      </div>
+      <div class="type-card">
+        <div class="tc-name">偏好记忆 <span class="duration-tag duration-long">长期</span></div>
+        <div class="tc-subtitle">"我喜欢/讨厌什么"</div>
+        <div class="tc-desc">用中文回复、不要写注释</div>
+        <div class="tc-mapping">→ user 行为倾向</div>
+      </div>
+      <div class="type-card">
+        <div class="tc-name">情感记忆 <span class="duration-tag duration-short">短期</span></div>
+        <div class="tc-subtitle">"我当时的情绪"</div>
+        <div class="tc-desc">挫败感、满意度、语气偏好</div>
+        <div class="tc-mapping">→ 新维度</div>
+      </div>
+      <div class="type-card">
+        <div class="tc-name">事实记忆 <span class="duration-tag duration-mid">中期</span></div>
+        <div class="tc-subtitle">"客观上发生了什么"</div>
+        <div class="tc-desc">冻结合并、三月底上线</div>
+        <div class="tc-mapping">→ project</div>
+      </div>
+      <div class="type-card">
+        <div class="tc-name">程序记忆 <span class="duration-tag duration-long">长期</span></div>
+        <div class="tc-subtitle">"怎么做这件事"</div>
+        <div class="tc-desc">部署流程、测试步骤</div>
+        <div class="tc-mapping">→ project 方法论</div>
+      </div>
+      <div class="type-card">
+        <div class="tc-name">反馈记忆 <span class="duration-tag duration-short">短期</span></div>
+        <div class="tc-subtitle">"上次做得对不对"</div>
+        <div class="tc-desc">别用mock、这样做就对了</div>
+        <div class="tc-mapping">→ feedback</div>
+      </div>
+      <div class="type-card">
+        <div class="tc-name">项目记忆 <span class="duration-tag duration-long">长期</span></div>
+        <div class="tc-subtitle">"这个项目在干嘛"</div>
+        <div class="tc-desc">架构决策、团队约定</div>
+        <div class="tc-mapping">→ project 全景</div>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="item-title">双引擎</div>
+      <div class="item-body">File(.md) 可读·单机/开发 ／ PG(+pgvector+FTS) 可搜·集群/多租户</div>
+    </div>
+    <div class="item">
+      <div class="item-title">冷热分层</div>
+      <div class="item-body">热存储（PG主表） → confidence<0.2 + >90天无引用 → 冷存储（archive表） → 归档后180天可查</div>
+    </div>
+    <div class="item">
+      <div class="item-title">数据模型</div>
+      <div class="item-body">12 字段（8基础 + 4新增：type · description · confidence · embedding）</div>
+    </div>
+    <div class="item">
+      <div class="item-title">衰减率 λ（决定长短期）</div>
+      <div class="item-body">user(λ极小→长期) / feedback(λ较大→短期) / project(λ中等→中期) / reference(λ中等→中期)</div>
+    </div>
+    <div class="item">
+      <div class="item-title">隔离规则</div>
+      <div class="item-body">directory + user_id 双维度　用户私有 / Agent独立域 / 分身临时域→搬运回主域</div>
+    </div>
+    <div class="item">
+      <div class="item-title">索引文件 MEMORY.md</div>
+      <div class="item-body">翻目录比翻全书快10倍　双上限200行 AND 25KB · 每行≤150字</div>
+    </div>
+  </div>
+</div>
+
+<!-- 生命周期 -->
+<div class="layer lifecycle">
+  <div class="layer-header">记忆生命周期 — 一条记忆从诞生到消亡</div>
+  <div class="group">
+    <div class="lifecycle-bar">
+      <span class="lifecycle-stage lc-write">写入</span>
+      <span class="lifecycle-arrow">→</span>
+      <span class="lifecycle-stage lc-use">引用(回弹)</span>
+      <span class="lifecycle-arrow">→</span>
+      <span class="lifecycle-stage lc-decay">衰减</span>
+      <span class="lifecycle-arrow">→</span>
+      <span class="lifecycle-stage lc-stale">陈旧标记</span>
+      <span class="lifecycle-arrow">→</span>
+      <span class="lifecycle-stage lc-consolidate">整合提炼</span>
+      <span class="lifecycle-arrow">→</span>
+      <span class="lifecycle-stage lc-cold">冷存储归档</span>
+      <span class="lifecycle-arrow">→</span>
+      <span class="lifecycle-stage lc-delete">删除</span>
+    </div>
+    <div class="lifecycle-note">
+      回弹：再次引用旧记忆 → confidence 回弹至 init×0.8，越用越牢<br>
+      陈旧：confidence低于阈值 → 检索降权 + validate校验<br>
+      整合：Consolidator聚类+双减，5条零散→1条精华<br>
+      冷存储：confidence<0.2 + >90天无引用 → 从PG主表搬到archive表，180天可查<br>
+      删除：归档超期 / 用户主动删除 / 整合合并后被删
+    </div>
+  </div>
+</div>
+
+<!-- 横切面 -->
+<div class="layer cross">
+  <div class="layer-header">横切面 — 贯穿全程</div>
+  <div class="group">
+    <div class="item">
+      <div class="item-title">安全扫描 · ContentScanner</div>
+      <div class="item-body">写入前必过　防注入 · 防外泄 · Unicode穿越 · 阛路径穿越</div>
+    </div>
+    <div class="item">
+      <div class="item-title">旁路审计</div>
+      <div class="item-body">全程记录 谁+何时+写了什么+来源+confidence变化　180天可查</div>
+    </div>
+  </div>
+</div>
+
+</div><!-- 左栏结束 -->
+
+<!-- ========== 右栏：核心算法大白话 ========== -->
+<div class="right-col">
+
+<div class="algo-panel">
+  <div class="algo-panel-header">核心算法 · 大白话解读</div>
+
+  <!-- 1. 安全扫描 -->
+  <div class="algo-section">
+    <div class="algo-section-title">
+      安全扫描 ContentScanner
+      <span class="badge badge-red">横切面</span>
+    </div>
+    <div class="algo-section-body">
+      所有写入都要先过安检，就像机场安检一样，不过不让进。
+      <div class="example">
+        防注入：塞指令操控Agent，拦住<br>
+        防外泄：API Key输出前遮住<br>
+        Unicode穿越：特殊字符伪装路径，拦住<br>
+        路径穿越：读写项目目录外文件，拒绝
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. 分类推断 -->
+  <div class="algo-section">
+    <div class="algo-section-title">
+      分类推断
+      <span class="badge badge-green">write</span>
+      <span class="badge badge-green">Extractor</span>
+    </div>
+    <div class="algo-section-body">
+      写入时自动判断属于7类中的哪一类，靠内容推断而非用户手动选。
+      <div class="example">
+        "我是数据科学家" → 身份(长期)<br>
+        "我喜欢用 vim" → 偏好(长期)<br>
+        "今天很沮丧" → 情感(短期)<br>
+        "下周冻结合并" → 事实(中期)<br>
+        "你刚才回答有问题" → 反馈(短期)
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Hybrid搜索 -->
+  <div class="algo-section">
+    <div class="algo-section-title">
+      Hybrid 搜索
+      <span class="badge badge-blue">search</span>
+    </div>
+    <div class="algo-section-body">
+      搜记忆两种方式打配合：
+      <div class="example">
+        向量70%：意思相近能找到，"部署"搜到"上线"<br>
+        BM25 30%：关键词精准，"Redis"精确找Redis<br>
+        两路交Reranker重排，取最好返回
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. 衰减 -->
+  <div class="algo-section">
+    <div class="algo-section-title">
+      衰减淘汰（决定长短期）
+      <span class="badge badge-purple">存储层</span>
+    </div>
+    <div class="algo-section-body">
+      记忆像人脑一样"忘"，λ决定长短期。
+      <div class="formula">confidence(t) = init × e^(-λ×天数)</div>
+      <div class="example">
+        身份/偏好 λ极小 → 1年后97%，长期不忘<br>
+        情感/反馈 λ大 → 1年后0.2%，短期消退<br>
+        事实 λ中 → 1年后69%，中期慢慢淡
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. 回弹 -->
+  <div class="algo-section">
+    <div class="algo-section-title">
+      回弹机制
+      <span class="badge badge-green">append</span>
+      <span class="badge badge-purple">衰减补丁</span>
+    </div>
+    <div class="algo-section-body">
+      用户再次引用一条旧记忆时，confidence反弹回来——越用越牢，不用就忘。
+      <div class="formula">回弹 → confidence = init × 0.8</div>
+      <div class="example">
+        一条30天前的偏好记忆，confidence从0.9衰减到0.7<br>
+        用户再次说"我喜欢暗色主题" → 回弹到 0.9×0.8 = 0.72<br>
+        衰减又被推迟了，越常引用越不容易忘
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. 聚类+双减 -->
+  <div class="algo-section">
+    <div class="algo-section-title">
+      聚类 + 双减
+      <span class="badge badge-green">Consolidator</span>
+      <span class="badge badge-blue">长期作业</span>
+    </div>
+    <div class="algo-section-body">
+      记忆多了要瘦身：
+      <div class="example">
+        ①聚类：emb>0.8的归一组<br>
+        ②减条目：5条→1条精华<br>
+        ③减内容：废话去掉留核心<br>
+        ④减低价值：conf极低直接淘汰
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. 互斥 -->
+  <div class="algo-section">
+    <div class="algo-section-title">
+      互斥检查
+      <span class="badge badge-green">Extractor</span>
+    </div>
+    <div class="algo-section-body">
+      主动写了的，后台提取就跳过——主动>被动。
+      <div class="example">
+        Agent主动写了 → Extractor发现已有 → 跳过不重复
+      </div>
+    </div>
+  </div>
+
+  <!-- 8. hash+回弹(append) -->
+  <div class="algo-section">
+    <div class="algo-section-title">
+      hash比对
+      <span class="badge badge-green">append</span>
+    </div>
+    <div class="algo-section-body">
+      追加前比对hash，判断目标记忆是否还在、是否被改过。
+      <div class="example">
+        hash变了 → 回弹拒绝<br>
+        hash没变 → 安全追加<br>
+        防止往空气上贴纸
+      </div>
+    </div>
+  </div>
+
+  <!-- 9. 校验陈旧 -->
+  <div class="algo-section">
+    <div class="algo-section-title">
+      校验陈旧
+      <span class="badge badge-green">validate</span>
+    </div>
+    <div class="algo-section-body">
+      旧记忆引用的东西是否还存在？
+      <div class="example">
+        文件存在？grep内容对？URL可达？<br>
+        全过 → 还靠谱；不通过 → 陈旧降权
+      </div>
+    </div>
+  </div>
+
+  <!-- 10. 算初始conf -->
+  <div class="algo-section">
+    <div class="algo-section-title">
+      算初始 confidence
+      <span class="badge badge-green">write</span>
+    </div>
+    <div class="algo-section-body">
+      写入新记忆时打初始信心分数。
+      <div class="example">
+        主动写 → 0.9；被动提取 → 0.7；来源模糊 → 0.5<br>
+        起点越高越不容易被忘掉
+      </div>
+    </div>
+  </div>
+
+  <!-- 11. SmartPreload -->
+  <div class="algo-section">
+    <div class="algo-section-title">
+      SmartPreload 智能注入
+      <span class="badge badge-blue">会话间</span>
+    </div>
+    <div class="algo-section-body">
+      新会话开始时，系统自动侧查询≤5条悄悄注入上下文。
+      <div class="example">
+        打开新会话 → 侧查询搜到"上次踩坑记录"<br>
+        → 静默注入，LLM直接知道了
+      </div>
+    </div>
+  </div>
+
+  <!-- 12. 冷存储归档 -->
+  <div class="algo-section">
+    <div class="algo-section-title">
+      冷存储归档
+      <span class="badge badge-purple">存储层</span>
+      <span class="badge badge-gray">生命周期</span>
+    </div>
+    <div class="algo-section-body">
+      confidence太低又没人用的记忆，从热存储搬到冷存储，不删但降级。
+      <div class="example">
+        条件：confidence<0.2 + >90天无引用<br>
+        动作：从PG主表搬到archive表<br>
+        效果：日常检索不返回，但审计180天内可查<br>
+        真删：归档超期 / 用户主动删 / 整合合并后删
+      </div>
+    </div>
+  </div>
+
+  <!-- 13. Embedding补齐 -->
+  <div class="algo-section">
+    <div class="algo-section-title">
+      Embedding 补齐
+      <span class="badge badge-green">LongTermJob</span>
+    </div>
+    <div class="algo-section-body">
+      有些记忆条目写入时没生成向量（embedding IS NULL），LongTermJob定期扫描补上。
+      <div class="example">
+        为什么会缺？早期写入没开向量生成、或系统故障时写入的<br>
+        缺向量的后果：Hybrid搜索的向量路搜不到这条<br>
+        补齐后：这条记忆终于能被语义搜索找到了
+      </div>
+    </div>
+  </div>
+
+</div><!-- algo-panel -->
+
+</div><!-- 右栏结束 -->
+
+</div><!-- main-layout -->
+
+</body>
+</html>

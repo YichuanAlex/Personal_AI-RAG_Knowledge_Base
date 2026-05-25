@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>灵犀智能体平台 · 架构全景</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #f5f7fa;
+    color: #2c3e50;
+    padding: 32px 24px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  h1 { text-align: center; font-size: 24px; margin-bottom: 6px; color: #1a1a2e; }
+  .subtitle { text-align: center; font-size: 13px; color: #7f8c8d; margin-bottom: 28px; }
+
+  .card-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+
+  .card {
+    display: block;
+    background: #fff;
+    border-radius: 8px;
+    padding: 0;
+    text-decoration: none;
+    color: inherit;
+    overflow: hidden;
+    border: 1px solid #e0e4e8;
+    transition: transform .15s, box-shadow .15s;
+  }
+  .card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0,0,0,.1);
+  }
+
+  .card-bar {
+    height: 4px;
+  }
+  .cb-blue   { background: #3498db; }
+  .cb-green  { background: #27ae60; }
+  .cb-purple { background: #8e44ad; }
+  .cb-orange { background: #e67e22; }
+  .cb-red    { background: #e74c3c; }
+  .cb-teal   { background: #16a085; }
+  .cb-slate  { background: #5d6d7e; }
+  .cb-amber  { background: #f39c12; }
+
+  .card-body { padding: 16px 18px; }
+  .card-num {
+    font-size: 28px; font-weight: 700;
+    color: #bdc3c7; line-height: 1; margin-bottom: 6px;
+  }
+  .card-title { font-size: 16px; font-weight: 600; color: #2c3e50; margin-bottom: 4px; }
+  .card-tag {
+    display: inline-block;
+    font-size: 10px; padding: 1px 6px; border-radius: 10px;
+    color: #fff; font-weight: 500; margin-bottom: 8px;
+  }
+  .tag-blue   { background: #3498db; }
+  .tag-green  { background: #27ae60; }
+  .tag-purple { background: #8e44ad; }
+  .tag-orange { background: #e67e22; }
+  .tag-red    { background: #e74c3c; }
+  .tag-teal   { background: #16a085; }
+  .tag-slate  { background: #5d6d7e; }
+  .tag-amber  { background: #f39c12; }
+
+  .card-desc { font-size: 12px; color: #7f8c8d; line-height: 1.5; }
+
+  .section-header {
+    font-size: 14px; font-weight: 600; color: #95a5a6;
+    margin: 28px 0 12px 0;
+    padding-left: 4px;
+    letter-spacing: 1px;
+  }
+  .section-header:first-of-type { margin-top: 0; }
+
+  .footer-note {
+    text-align: center; font-size: 12px; color: #bdc3c7; margin-top: 32px;
+  }
+
+  @media (max-width: 800px) {
+    .card-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 500px) {
+    .card-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<h1>灵犀智能体平台 · 架构全景</h1>
+<p class="subtitle">设计文档架构图索引 — 按汇报顺序排列，点击卡片进入详情</p>
+
+<!-- ===== 第一组：核心基础 ===== -->
+<div class="section-header">核心基础</div>
+<div class="card-grid">
+
+  <a href="整体架构.html" class="card">
+    <div class="card-bar cb-blue"></div>
+    <div class="card-body">
+      <div class="card-num">01</div>
+      <div class="card-title">整体架构</div>
+      <span class="card-tag tag-blue">系统设计</span>
+      <div class="card-desc">部署拓扑与配置分发，多仓库协同、热加载配置更新、整体分层架构</div>
+    </div>
+  </a>
+
+  <a href="推理循环.html" class="card">
+    <div class="card-bar cb-red"></div>
+    <div class="card-body">
+      <div class="card-num">02</div>
+      <div class="card-title">推理循环</div>
+      <span class="card-tag tag-red">推理引擎</span>
+      <div class="card-desc">自愈状态机目标架构，三层循环、ErrorClassifier 九分类、压缩五层升级</div>
+    </div>
+  </a>
+
+  <a href="SSE设计.html" class="card">
+    <div class="card-bar cb-teal"></div>
+    <div class="card-body">
+      <div class="card-num">03</div>
+      <div class="card-title">SSE 流式机制</div>
+      <span class="card-tag tag-teal">事件流</span>
+      <div class="card-desc">GlobalBus 事件广播、StreamDispatch 管道、Chunk 三分类、ToolState 状态流转</div>
+    </div>
+  </a>
+
+</div>
+
+<!-- ===== 第二组：能力模块 ===== -->
+<div class="section-header">能力模块</div>
+<div class="card-grid">
+
+  <a href="工具架构.html" class="card">
+    <div class="card-bar cb-orange"></div>
+    <div class="card-body">
+      <div class="card-num">04</div>
+      <div class="card-title">工具设计</div>
+      <span class="card-tag tag-orange">工具系统</span>
+      <div class="card-desc">六层架构 + 渐进式披露，工具注册、参数校验、执行沙箱、Hook 生命周期</div>
+    </div>
+  </a>
+
+  <a href="压缩体系.html" class="card">
+    <div class="card-bar cb-purple"></div>
+    <div class="card-body">
+      <div class="card-num">05</div>
+      <div class="card-title">压缩方案</div>
+      <span class="card-tag tag-purple">压缩体系</span>
+      <div class="card-desc">六层渐进式保障，从 SnipCompact 到 PTL Emergency，TokenBudget 管理</div>
+    </div>
+  </a>
+
+  <a href="记忆系统.html" class="card">
+    <div class="card-bar cb-amber"></div>
+    <div class="card-body">
+      <div class="card-num">06</div>
+      <div class="card-title">记忆方案</div>
+      <span class="card-tag tag-amber">记忆系统</span>
+      <div class="card-desc">六层架构 + 四类分类 + Hybrid Search，短期/长期/工作/元记忆分层管理</div>
+    </div>
+  </a>
+
+</div>
+
+<!-- ===== 第三组：交互与通道 ===== -->
+<div class="section-header">交互与通道</div>
+<div class="card-grid">
+
+  <a href="交互设计.html" class="card">
+    <div class="card-bar cb-green"></div>
+    <div class="card-body">
+      <div class="card-num">07</div>
+      <div class="card-title">交互设计</div>
+      <span class="card-tag tag-green">人机交互</span>
+      <div class="card-desc">三原语架构 Ask / await_surface / display_surface，多展示面适配</div>
+    </div>
+  </a>
+
+  <a href="通道对接.html" class="card">
+    <div class="card-bar cb-slate"></div>
+    <div class="card-body">
+      <div class="card-num">08</div>
+      <div class="card-title">通道对接</div>
+      <span class="card-tag tag-slate">多渠道</span>
+      <div class="card-desc">InteractRouter 多入口路由、MsgContext 标准化、ChannelAdapter 三层降级</div>
+    </div>
+  </a>
+
+</div>
+
+<!-- ===== 第四组：高级特性 ===== -->
+<div class="section-header">高级特性</div>
+<div class="card-grid">
+
+  <a href="规划模式.html" class="card">
+    <div class="card-bar cb-green"></div>
+    <div class="card-body">
+      <div class="card-num">09</div>
+      <div class="card-title">规划模式（长任务）</div>
+      <span class="card-tag tag-green">规划系统</span>
+      <div class="card-desc">人机协作收敛与逐条执行，Plan 生命周期、Step 状态机、Fork 子任务</div>
+    </div>
+  </a>
+
+  <a href="本体RAG.html" class="card">
+    <div class="card-bar cb-teal"></div>
+    <div class="card-body">
+      <div class="card-num">10</div>
+      <div class="card-title">本体 RAG</div>
+      <span class="card-tag tag-teal">知识引擎</span>
+      <div class="card-desc">本体驱动的知识检索与图谱推理，实体链接、语义索引、多跳推理</div>
+    </div>
+  </a>
+
+  <a href="权限设计.html" class="card">
+    <div class="card-bar cb-red"></div>
+    <div class="card-body">
+      <div class="card-num">11</div>
+      <div class="card-title">权限设计</div>
+      <span class="card-tag tag-red">安全体系</span>
+      <div class="card-desc">六层纵深防御 + 审计旁路，RBAC 模型、工具级授权、操作审计日志</div>
+    </div>
+  </a>
+
+</div>
+
+<!-- ===== 第五组：工程支撑 ===== -->
+<div class="section-header">工程支撑</div>
+<div class="card-grid">
+
+  <a href="集成方案.html" class="card">
+    <div class="card-bar cb-blue"></div>
+    <div class="card-body">
+      <div class="card-num">12</div>
+      <div class="card-title">集成方案</div>
+      <span class="card-tag tag-blue">工程集成</span>
+      <div class="card-desc">多仓库工程结构、服务编排、配置管理、部署流程与 CI/CD 集成</div>
+    </div>
+  </a>
+
+</div>
+
+<p class="footer-note">共 12 张架构图 · 对应第三次汇报 deck-slide-01 ~ 09</p>
+
+</body>
+</html>
