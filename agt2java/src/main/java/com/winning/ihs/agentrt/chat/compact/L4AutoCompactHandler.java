@@ -45,7 +45,7 @@ public class L4AutoCompactHandler {
      * @param config   压缩配置
      * @return 压缩后的消息列表
      */
-    public List<ChatMessage> execute(List<ChatMessage> messages, CompactionConfig config) {
+    public List<ChatMessage> execute(List<ChatMessage> messages, CompactionConfig config, String sessionId) {
         if (messages == null || messages.isEmpty()) {
             return new ArrayList<>(messages != null ? messages : List.of());
         }
@@ -87,7 +87,7 @@ public class L4AutoCompactHandler {
         MessageInfo summaryInfo = MessageInfo.infoBuilder()
                 .type(MessageInfo.MessageType.SYSTEM)
                 .id("compact_summary")
-                .sessionId("compact_session")
+                .sessionId(sessionId != null ? sessionId : "compact_session")
                 .createdAt(System.currentTimeMillis())
                 .updatedAt(System.currentTimeMillis())
                 .build();
@@ -95,7 +95,7 @@ public class L4AutoCompactHandler {
         MessagePart summaryPart = MessagePart.builder()
                 .type(MsgPartType.COMPACT)
                 .id("compact_summary_part")
-                .sessionID("compact_session")
+                .sessionID(sessionId != null ? sessionId : "compact_session")
                 .messageID("compact_summary")
                 .text(summaryBuilder.toString())
                 .synthetic(true)

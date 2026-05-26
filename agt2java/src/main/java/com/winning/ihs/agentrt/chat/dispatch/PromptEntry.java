@@ -4,8 +4,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.winning.ihs.agentrt.base.utils.GlobalBus;
-import com.winning.ihs.agentrt.chat.loop.LoopResult;
-import com.winning.ihs.agentrt.chat.loop.MainLoop;
+import com.winning.ihs.agentrt.chat.loop.AgentResolver;
+import com.winning.ihs.agentrt.base.service.MessageService;
+import com.winning.ihs.agentrt.chat.core.PromptService;
 import com.winning.ihs.agentrt.chat.resolve.CreateUserMessage;
 import com.winning.ihs.agentrt.chat.input.CreateUserMessageInput;
 import com.winning.ihs.agentrt.chat.input.PromptEntryInput;
@@ -48,7 +49,7 @@ public class PromptEntry {
         // 解析有效的 agent、model、provider
         String effectiveAgent = input.agentName != null ? input.agentName : AgentRTProp.INSTANCE.getDefaultAgent();
         String effectiveModelId = input.modelID != null ? input.modelID : ChatModelFactory.INSTANCE.getDefaultModelId();
-        String effectiveProviderId = input.providerID != null ? input.providerID : MainLoop.resolveProviderId(effectiveModelId);
+        String effectiveProviderId = input.providerID != null ? input.providerID : AgentResolver.resolveProviderId(effectiveModelId);
 
         GlobalBus.INSTANCE.broadcast("prompt.start", Map.of(
                 "sessionID", input.sessionID,
@@ -63,7 +64,8 @@ public class PromptEntry {
         createInput.providerID = effectiveProviderId;
         ChatMessage userMsg = CreateUserMessage.createUserMessage(createInput);
 
-        MainLoop.getOrCreateSessionMessages(input.sessionID).add(userMsg);
+        MessageService.INSTANCE.getOrCreateSessionMessages(input.sessionID);
+        MessageService.INSTANCE.addMessage(input.sessionID, userMsg);
 
         // 使用 SseEventEmitter 发送 SSE 事件
         SseEventEmitter sse = new SseEventEmitter(input.sessionID, GlobalBus.INSTANCE);
@@ -78,8 +80,8 @@ public class PromptEntry {
             return userMsg;
         }
 
-        LoopResult result = MainLoop.loop(input.sessionID);
-        return result.message;
+        ChatMessage result = PromptService.INSTANCE.promptWithExistingMessage(input.sessionID, null);
+        return result;
     }
 
     /** 便捷入口 */

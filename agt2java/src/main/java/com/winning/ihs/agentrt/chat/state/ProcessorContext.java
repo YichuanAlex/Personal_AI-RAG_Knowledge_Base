@@ -3,6 +3,7 @@ package com.winning.ihs.agentrt.chat.state;
 import com.winning.ihs.agentrt.base.utils.Identifier;
 import com.winning.ihs.agentrt.base.utils.GlobalBus;
 import com.winning.ihs.agentrt.base.model.MessageInfo;
+import com.winning.ihs.agentrt.chat.loop.MessageReplacer;
 
 import java.util.*;
 import java.util.Map;
@@ -43,6 +44,7 @@ public class ProcessorContext {
     private int planTodoNudgeCount = 0; // Plan 模式：强制收束 todo_add 的提醒次数
     private int autoExecuteNudgeCount = 0; // 非 Plan 模式：todo_add 后推动自动执行的提醒次数
     private int finalReportNudgeCount = 0; // 批量执行：全部待办完成后推动输出完整报告
+    private MessageReplacer replacer; // 消息替换器（PTL 错误拦截时用于触发压缩管道）
 
     public ProcessorContext(ChatMessage assistantMessage, String sessionID,
                             String modelId, String providerId, GlobalBus eventBus) {
@@ -146,4 +148,7 @@ public class ProcessorContext {
     public int getStep() { return step; }
     public String getSnapshot() { return snapshot; }
     public MessagePart getCurrentText() { return currentText; }
+
+    public void setReplacer(MessageReplacer replacer) { this.replacer = replacer; }
+    public MessageReplacer getReplacer() { return replacer; }
 }

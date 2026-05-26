@@ -77,6 +77,15 @@ public class MessageService {
         return cacheManager.getOrCreateSessionMessages(sessionId);
     }
 
+    /**
+     * 替换会话的全部消息列表 — 委托给 MessageCacheManager。
+     * 同时触发 DB 同步（调用 MessagePersistenceService.replaceSessionMessages）。
+     */
+    public void replaceMessages(String sessionId, List<ChatMessage> newMessages) {
+        cacheManager.replaceMessages(sessionId, newMessages);
+        persistence.replaceSessionMessages(sessionId, newMessages);
+    }
+
     public void loadSessionToCache(String sessionId) {
         cacheManager.loadSessionToCache(sessionId, persistence);
     }

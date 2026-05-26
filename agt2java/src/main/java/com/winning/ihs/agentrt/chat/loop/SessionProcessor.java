@@ -2,6 +2,10 @@ package com.winning.ihs.agentrt.chat.loop;
 
 import com.winning.ihs.agentrt.base.model.MessagePart;
 import com.winning.ihs.agentrt.base.service.MessageService;
+import com.winning.ihs.agentrt.chat.compact.ErrorClassification;
+import com.winning.ihs.agentrt.chat.compact.ErrorClassifier;
+import com.winning.ihs.agentrt.chat.compact.EntryPoint;
+import com.winning.ihs.agentrt.chat.compact.PipelineResult;
 import com.winning.ihs.agentrt.chat.handler.AfterLoopHandler;
 import com.winning.ihs.agentrt.chat.handler.AfterLoopResult;
 import com.winning.ihs.agentrt.chat.handler.RetryHandler;
@@ -114,6 +118,25 @@ public class SessionProcessor {
                 return AfterLoopHandler.run(ctx);
 
             } catch (Exception e) {
+                // PTL 错误优先拦截：路由到压缩管道 L5 紧急降级
+                if (AgentRTProp.INSTANCE.getCompaction().isUsePipeline()) {
+                    String errMsg = e.getMessage() != null ? e.getMessage() : e.getClass().getName();
+                    ErrorClassification cls = ErrorClassifier.classify(errMsg);
+                    if (cls == ErrorClassification.PTL) {
+                        log.warn("PTL error detected in session {}, routing to L5 emergency", sessionId);
+                        List<ChatMessage> currentMsgs = MessageService.INSTANCE.getMessages(sessionId);
+                        MessageReplacer replacer = ctx.getReplacer();
+                        if (replacer != null) {
+                            PipelineResult result = CompactBridge.INSTANCE.runPipeline(
+                                    sessionId, currentMsgs, modelId, EntryPoint.PTL_ERROR, replacer);
+                            if (result != null && !result.isFatal()) {
+                                ctx.resetForNextIteration();
+                                continue; // 压缩成功，重试 LLM 调用
+                            }
+                        }
+                        log.warn("PTL L5 emergency failed for session {}, falling back to RetryHandler", sessionId);
+                    }
+                }
                 boolean shouldContinue = RetryHandler.handle(e, ctx);
                 if (!shouldContinue) {
                     return AfterLoopHandler.run(ctx);

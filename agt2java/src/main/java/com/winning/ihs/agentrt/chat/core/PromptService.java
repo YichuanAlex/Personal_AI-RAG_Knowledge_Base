@@ -98,6 +98,11 @@ public class PromptService {
         return mainLoopRunner.mainLoopPublic(sessionId);
     }
 
+    /** PromptEntry 已创建用户消息后直接进入主循环 — 不重复创建消息 */
+    public ChatMessage promptWithExistingMessage(String sessionId, String extraSystemPrompt) {
+        return mainLoopRunner.mainLoop(sessionId, extraSystemPrompt);
+    }
+
     /** 中止会话推理 */
     public void requestAbort(String sessionId) {
         mainLoopRunner.requestAbort(sessionId);

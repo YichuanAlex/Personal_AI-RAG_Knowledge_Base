@@ -35,6 +35,14 @@ public class MessageCacheManager {
     }
 
     /**
+     * 替换会话的全部消息列表 — 用于压缩管道返回替换后的消息。
+     * 同步更新缓存并返回新列表的引用。
+     */
+    public void replaceMessages(String sessionId, List<ChatMessage> newMessages) {
+        messageCache.put(sessionId, new ArrayList<>(newMessages));
+    }
+
+    /**
      * 从 DB 加载 session 消息到缓存。
      */
     public void loadSessionToCache(String sessionId, MessagePersistenceService persistence) {

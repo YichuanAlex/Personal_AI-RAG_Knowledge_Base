@@ -79,14 +79,14 @@ class L4AutoCompactHandlerTest {
 
     @Test
     void execute_nullMessages_returnsEmptyList() {
-        List<ChatMessage> result = handler.execute(null, config);
+        List<ChatMessage> result = handler.execute(null, config, "sess_test");
         assertNotNull(result);
         assertTrue(result.isEmpty());
     }
 
     @Test
     void execute_emptyMessages_returnsEmptyList() {
-        List<ChatMessage> result = handler.execute(new ArrayList<>(), config);
+        List<ChatMessage> result = handler.execute(new ArrayList<>(), config, "sess_test");
         assertNotNull(result);
         assertTrue(result.isEmpty());
     }
@@ -95,7 +95,7 @@ class L4AutoCompactHandlerTest {
     void execute_smallMessageList_withinTailProtection() {
         // tailProtection=20, 10条消息 <= 20 → 直接返回原列表
         List<ChatMessage> messages = buildMessageList(10);
-        List<ChatMessage> result = handler.execute(messages, config);
+        List<ChatMessage> result = handler.execute(messages, config, "sess_test");
         assertEquals(10, result.size());
         // 返回的是新列表，但内容相同
         for (int i = 0; i < messages.size(); i++) {
@@ -107,7 +107,7 @@ class L4AutoCompactHandlerTest {
     void execute_exactlyTailProtectionSize_returnsOriginal() {
         // tailProtection=20, 恰好20条 → 直接返回
         List<ChatMessage> messages = buildMessageList(20);
-        List<ChatMessage> result = handler.execute(messages, config);
+        List<ChatMessage> result = handler.execute(messages, config, "sess_test");
         assertEquals(20, result.size());
     }
 
@@ -120,7 +120,7 @@ class L4AutoCompactHandlerTest {
         // tailStartIndex = 50-20 = 30
         // summaryEndIndex(35) > tailStartIndex(30) → 调整为30
         List<ChatMessage> messages = buildMessageList(50);
-        List<ChatMessage> result = handler.execute(messages, config);
+        List<ChatMessage> result = handler.execute(messages, config, "sess_test");
 
         // 结果 = 1条摘要 + 20条尾部 = 21条
         assertEquals(21, result.size());
@@ -141,7 +141,7 @@ class L4AutoCompactHandlerTest {
     @Test
     void execute_tailMessagesPreserved() {
         List<ChatMessage> messages = buildMessageList(50);
-        List<ChatMessage> result = handler.execute(messages, config);
+        List<ChatMessage> result = handler.execute(messages, config, "sess_test");
 
         // 尾部20条应与原始尾部一致
         int tailProtection = config.getAutoCompact().getTailProtection();
@@ -163,7 +163,7 @@ class L4AutoCompactHandlerTest {
             messages.add(buildTextMessage(MessageInfo.MessageType.USER, "补充" + i));
         }
 
-        List<ChatMessage> result = handler.execute(messages, config);
+        List<ChatMessage> result = handler.execute(messages, config, "sess_test");
 
         // 检查摘要内容包含标签
         ChatMessage summaryMsg = result.get(0);
@@ -182,7 +182,7 @@ class L4AutoCompactHandlerTest {
             messages.add(buildTextMessage(MessageInfo.MessageType.USER, "消息" + i));
         }
 
-        List<ChatMessage> result = handler.execute(messages, config);
+        List<ChatMessage> result = handler.execute(messages, config, "sess_test");
         String summaryText = extractText(result.get(0));
         assertTrue(summaryText.contains("[系统]"), "摘要应包含系统标签");
     }
@@ -197,7 +197,7 @@ class L4AutoCompactHandlerTest {
             messages.add(buildTextMessage(MessageInfo.MessageType.USER, "补充消息" + i));
         }
 
-        List<ChatMessage> result = handler.execute(messages, config);
+        List<ChatMessage> result = handler.execute(messages, config, "sess_test");
         String summaryText = extractText(result.get(0));
         assertTrue(summaryText.contains("...[truncated]"),
                 "超200字符的工具输出应在摘要中被截断");
@@ -211,7 +211,7 @@ class L4AutoCompactHandlerTest {
             messages.add(buildTextMessage(MessageInfo.MessageType.USER, "补充消息" + i));
         }
 
-        List<ChatMessage> result = handler.execute(messages, config);
+        List<ChatMessage> result = handler.execute(messages, config, "sess_test");
         String summaryText = extractText(result.get(0));
         assertTrue(summaryText.contains("短结果"));
         assertFalse(summaryText.contains("...[truncated]"));
@@ -229,7 +229,7 @@ class L4AutoCompactHandlerTest {
         customConfig.getAutoCompact().setSummaryRatio(0.5);
 
         List<ChatMessage> messages = buildMessageList(40);
-        List<ChatMessage> result = handler.execute(messages, customConfig);
+        List<ChatMessage> result = handler.execute(messages, customConfig, "sess_test");
 
         // 结果 = 1条摘要 + 20条尾部 = 21条
         assertEquals(21, result.size());
@@ -242,7 +242,7 @@ class L4AutoCompactHandlerTest {
         customConfig.getAutoCompact().setTailProtection(5);
 
         List<ChatMessage> messages = buildMessageList(30);
-        List<ChatMessage> result = handler.execute(messages, customConfig);
+        List<ChatMessage> result = handler.execute(messages, customConfig, "sess_test");
 
         // 结果 = 1条摘要 + 5条尾部 = 6条
         assertEquals(6, result.size());
@@ -256,7 +256,7 @@ class L4AutoCompactHandlerTest {
         L4AutoCompactHandler handlerWithCb = new L4AutoCompactHandler(cb);
 
         List<ChatMessage> messages = buildMessageList(50);
-        List<ChatMessage> result = handlerWithCb.execute(messages, config);
+        List<ChatMessage> result = handlerWithCb.execute(messages, config, "sess_test");
 
         // 执行成功后，熔断器应记录成功（重置连续失败计数）
         assertEquals(L4CompactionCircuitBreaker.CircuitState.CLOSED, cb.getState());
@@ -267,7 +267,7 @@ class L4AutoCompactHandlerTest {
     void execute_noCircuitBreaker_worksNormally() {
         L4AutoCompactHandler handlerNoCb = new L4AutoCompactHandler(null);
         List<ChatMessage> messages = buildMessageList(50);
-        List<ChatMessage> result = handlerNoCb.execute(messages, config);
+        List<ChatMessage> result = handlerNoCb.execute(messages, config, "sess_test");
         assertEquals(21, result.size());
     }
 
@@ -283,7 +283,7 @@ class L4AutoCompactHandlerTest {
         customConfig.getAutoCompact().setSummaryRatio(0.9);
 
         List<ChatMessage> messages = buildMessageList(25);
-        List<ChatMessage> result = handler.execute(messages, customConfig);
+        List<ChatMessage> result = handler.execute(messages, customConfig, "sess_test");
 
         // 结果 = 1条摘要(只摘要前5条) + 20条尾部 = 21条
         assertEquals(21, result.size());
@@ -296,7 +296,7 @@ class L4AutoCompactHandlerTest {
         customConfig.getAutoCompact().setSummaryRatio(0.01);
 
         List<ChatMessage> messages = buildMessageList(30);
-        List<ChatMessage> result = handler.execute(messages, customConfig);
+        List<ChatMessage> result = handler.execute(messages, customConfig, "sess_test");
 
         // summaryEndIndex = ceil(30*0.01) = 1, tailStartIndex = 30-20 = 10
         // summaryEndIndex(1) < tailStartIndex(10), 所以正常执行

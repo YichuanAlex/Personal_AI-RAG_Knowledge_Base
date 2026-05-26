@@ -134,7 +134,7 @@ class CompactionPipelineTest {
         // 小量消息，不超限
         List<ChatMessage> messages = buildLargeMessageList(5, "短消息");
 
-        PipelineResult result = pipeline.execute(messages, defaultConfig, EntryPoint.PRE_CHECK, "glm-5.1");
+        PipelineResult result = pipeline.execute(messages, defaultConfig, EntryPoint.PRE_CHECK, "glm-5.1", "sess_test");
 
         assertNotNull(result);
         // 消息量不大，应在 L1 后停止
@@ -147,7 +147,7 @@ class CompactionPipelineTest {
     void execute_nullMessages_usesEmptyList() {
         CompactionPipeline pipeline = new CompactionPipeline(null, null, null, null, null, null, null, null, null);
 
-        PipelineResult result = pipeline.execute(null, defaultConfig, EntryPoint.PRE_CHECK, "glm-5.1");
+        PipelineResult result = pipeline.execute(null, defaultConfig, EntryPoint.PRE_CHECK, "glm-5.1", "sess_test");
 
         assertNotNull(result);
         assertFalse(result.isFatal());
@@ -160,7 +160,7 @@ class CompactionPipelineTest {
 
         List<ChatMessage> messages = buildLargeMessageList(3, "简单");
 
-        PipelineResult result = pipeline.execute(messages, null, EntryPoint.PRE_CHECK, "glm-5.1");
+        PipelineResult result = pipeline.execute(messages, null, EntryPoint.PRE_CHECK, "glm-5.1", "sess_test");
 
         assertNotNull(result);
         assertFalse(result.isFatal());
@@ -172,7 +172,7 @@ class CompactionPipelineTest {
 
         List<ChatMessage> messages = buildLargeMessageList(3, "简单");
 
-        PipelineResult result = pipeline.execute(messages, defaultConfig, null, "glm-5.1");
+        PipelineResult result = pipeline.execute(messages, defaultConfig, null, "glm-5.1", "sess_test");
 
         assertNotNull(result);
         assertEquals(EntryPoint.PRE_CHECK, result.getEntryPoint());
@@ -188,7 +188,7 @@ class CompactionPipelineTest {
 
         List<ChatMessage> messages = buildLargeMessageList(50, "消息");
 
-        PipelineResult result = pipeline.execute(messages, defaultConfig, EntryPoint.PTL_ERROR, "glm-5.1");
+        PipelineResult result = pipeline.execute(messages, defaultConfig, EntryPoint.PTL_ERROR, "glm-5.1", "sess_test");
 
         assertNotNull(result);
         assertEquals(5, result.getLayerReached());
@@ -201,7 +201,7 @@ class CompactionPipelineTest {
 
         List<ChatMessage> messages = buildLargeMessageList(10, "消息");
 
-        PipelineResult result = pipeline.execute(messages, defaultConfig, EntryPoint.PTL_ERROR, "glm-5.1");
+        PipelineResult result = pipeline.execute(messages, defaultConfig, EntryPoint.PTL_ERROR, "glm-5.1", "sess_test");
 
         assertTrue(result.isFatal());
         assertEquals(5, result.getLayerReached());
@@ -217,7 +217,7 @@ class CompactionPipelineTest {
 
         List<ChatMessage> messages = buildMessagesWithLargeToolResult();
 
-        PipelineResult result = pipeline.execute(messages, defaultConfig, EntryPoint.PRE_CHECK, "glm-5.1");
+        PipelineResult result = pipeline.execute(messages, defaultConfig, EntryPoint.PRE_CHECK, "glm-5.1", "sess_test");
 
         assertNotNull(result);
         assertTrue(result.getLayerReached() >= 1);
@@ -252,7 +252,7 @@ class CompactionPipelineTest {
         String hugeOutput = "Y".repeat(500000);
         messages.add(buildProtectedToolMessage("skill", hugeOutput));
 
-        PipelineResult result = pipeline.execute(messages, defaultConfig, EntryPoint.PRE_CHECK, "glm-5.1");
+        PipelineResult result = pipeline.execute(messages, defaultConfig, EntryPoint.PRE_CHECK, "glm-5.1", "sess_test");
 
         // skill 工具结果不应被截断
         List<ChatMessage> resultMessages = result.getResultMessages();
@@ -283,7 +283,7 @@ class CompactionPipelineTest {
         // 构建足够多的消息使管道到达 L4（需要总 token 远超阈值）
         List<ChatMessage> messages = buildLargeMessageList(500, "详细讨论");
 
-        PipelineResult result = pipeline.execute(messages, defaultConfig, EntryPoint.PRE_CHECK, "glm-5.1");
+        PipelineResult result = pipeline.execute(messages, defaultConfig, EntryPoint.PRE_CHECK, "glm-5.1", "sess_test");
 
         assertNotNull(result);
         // 应到达至少 L4 层（消息超限，L2/L3 无处理器，L4 执行摘要）
@@ -309,7 +309,7 @@ class CompactionPipelineTest {
         // 使用500条消息确保到达L4
         List<ChatMessage> messages = buildLargeMessageList(500, "详细讨论");
 
-        PipelineResult result = pipeline.execute(messages, defaultConfig, EntryPoint.PRE_CHECK, "glm-5.1");
+        PipelineResult result = pipeline.execute(messages, defaultConfig, EntryPoint.PRE_CHECK, "glm-5.1", "sess_test");
 
         assertTrue(result.getLayerReached() >= 4, "应到达 L4 层");
         // 最后 20 条消息应被完整保留
@@ -338,7 +338,7 @@ class CompactionPipelineTest {
             messages.add(buildTextMessage(MessageInfo.MessageType.USER, MsgPartType.TEXT, "短消息" + i));
         }
 
-        PipelineResult result = pipeline.execute(messages, defaultConfig, EntryPoint.PRE_CHECK, "glm-5.1");
+        PipelineResult result = pipeline.execute(messages, defaultConfig, EntryPoint.PRE_CHECK, "glm-5.1", "sess_test");
 
         // 应在 L1 就停止（不超限）
         assertTrue(result.getLayerReached() >= 1);
@@ -358,7 +358,7 @@ class CompactionPipelineTest {
         // 使用大量消息确保到达 L4（需要总 token 远超阈值 89400）
         List<ChatMessage> messages = buildLargeMessageList(500, "详细讨论");
 
-        PipelineResult result = pipeline.execute(messages, defaultConfig, EntryPoint.PRE_CHECK, "glm-5.1");
+        PipelineResult result = pipeline.execute(messages, defaultConfig, EntryPoint.PRE_CHECK, "glm-5.1", "sess_test");
 
         assertTrue(result.getLayerReached() >= 4, "应到达 L4 层");
         // L4 完成后应有恢复结果和质量校验结果
@@ -380,7 +380,7 @@ class CompactionPipelineTest {
 
         List<ChatMessage> messages = buildLargeMessageList(500, "详细讨论");
 
-        PipelineResult result = pipeline.execute(messages, defaultConfig, EntryPoint.PRE_CHECK, "glm-5.1");
+        PipelineResult result = pipeline.execute(messages, defaultConfig, EntryPoint.PRE_CHECK, "glm-5.1", "sess_test");
 
         // L4后如果不超限 → 有qualityResult，无recoveryResult
         // 如果仍超限跳L5 → recoveryResult和qualityResult都可能为null
@@ -398,7 +398,7 @@ class CompactionPipelineTest {
 
         List<ChatMessage> messages = buildLargeMessageList(500, "详细讨论");
 
-        PipelineResult result = pipeline.execute(messages, defaultConfig, EntryPoint.PRE_CHECK, "glm-5.1");
+        PipelineResult result = pipeline.execute(messages, defaultConfig, EntryPoint.PRE_CHECK, "glm-5.1", "sess_test");
 
         // L4后如果不超限 → 有recoveryResult，无qualityResult
         // 如果仍超限跳L5 → 都可能为null
@@ -427,7 +427,7 @@ class CompactionPipelineTest {
         // 使用大量消息确保超限，从而到达 L4/L5 的判断逻辑
         List<ChatMessage> messages = buildLargeMessageList(500, "详细讨论");
 
-        PipelineResult result = pipeline.execute(messages, defaultConfig, EntryPoint.PRE_CHECK, "glm-5.1");
+        PipelineResult result = pipeline.execute(messages, defaultConfig, EntryPoint.PRE_CHECK, "glm-5.1", "sess_test");
 
         // 熔断器 OPEN → 跳L4进入L5
         assertTrue(result.getLayerReached() >= 4, "熔断器OPEN时应跳L4，到达L4或L5层");
@@ -448,7 +448,7 @@ class CompactionPipelineTest {
         // 使用大量消息确保超限到达 L4
         List<ChatMessage> messages = buildLargeMessageList(500, "详细讨论");
 
-        PipelineResult result = pipeline.execute(messages, defaultConfig, EntryPoint.PRE_CHECK, "glm-5.1");
+        PipelineResult result = pipeline.execute(messages, defaultConfig, EntryPoint.PRE_CHECK, "glm-5.1", "sess_test");
 
         // 熔断器 CLOSED → 允许 L4 执行
         // 消息足够多应到达L4或更深层
@@ -466,7 +466,7 @@ class CompactionPipelineTest {
         // 使用大量消息确保超限，触发 L2
         List<ChatMessage> messages = buildLargeMessageList(200, "详细讨论");
 
-        PipelineResult result = pipeline.execute(messages, defaultConfig, EntryPoint.PRE_CHECK, "glm-5.1");
+        PipelineResult result = pipeline.execute(messages, defaultConfig, EntryPoint.PRE_CHECK, "glm-5.1", "sess_test");
 
         assertNotNull(result);
         // 如果消息超限且 L2 有处理器，应到达 L2 或更深层
@@ -482,7 +482,7 @@ class CompactionPipelineTest {
 
         List<ChatMessage> messages = buildLargeMessageList(200, "详细讨论");
 
-        PipelineResult result = pipeline.execute(messages, defaultConfig, EntryPoint.PRE_CHECK, "glm-5.1");
+        PipelineResult result = pipeline.execute(messages, defaultConfig, EntryPoint.PRE_CHECK, "glm-5.1", "sess_test");
 
         assertNotNull(result);
         // L3MicroCompact 可能不触发（取决于消息内容），但管道应正常运行
@@ -501,9 +501,9 @@ class CompactionPipelineTest {
         List<ChatMessage> messages = buildLargeMessageList(10, "中等消息");
 
         PipelineResult preCheckResult = pipeline.execute(messages, defaultConfig,
-                EntryPoint.PRE_CHECK, "glm-5.1");
+                EntryPoint.PRE_CHECK, "glm-5.1", "sess_test");
         PipelineResult postCheckResult = pipeline.execute(messages, defaultConfig,
-                EntryPoint.POST_CHECK, "glm-5.1");
+                EntryPoint.POST_CHECK, "glm-5.1", "sess_test");
 
         // PRE_CHECK 和 POST_CHECK 应有不同的阈值
         assertEquals(EntryPoint.PRE_CHECK, preCheckResult.getEntryPoint());
@@ -518,7 +518,7 @@ class CompactionPipelineTest {
 
         List<ChatMessage> messages = buildLargeMessageList(3, "简单");
 
-        PipelineResult result = pipeline.execute(messages, defaultConfig, EntryPoint.PRE_CHECK, "glm-5.1");
+        PipelineResult result = pipeline.execute(messages, defaultConfig, EntryPoint.PRE_CHECK, "glm-5.1", "sess_test");
 
         assertNotNull(result.getResultMessages());
         assertTrue(result.getLayerReached() >= 1);
@@ -541,7 +541,7 @@ class CompactionPipelineTest {
         // 构建包含超长工具结果的消息，确保 L1 有 token 节省
         List<ChatMessage> messages = buildMessagesWithLargeToolResult();
 
-        PipelineResult result = pipeline.execute(messages, defaultConfig, EntryPoint.PRE_CHECK, "glm-5.1");
+        PipelineResult result = pipeline.execute(messages, defaultConfig, EntryPoint.PRE_CHECK, "glm-5.1", "sess_test");
 
         // L1 截断后应有 token 节省
         if (result.getLayerReached() >= 1) {
@@ -568,7 +568,7 @@ class CompactionPipelineTest {
         // 用极小的模型限制 → L4后仍超限 → L5
         // 注意: 这里用 modelId 的 getTokenLimit 来控制，但标准模型限制较大
         // 所以直接用大消息量
-        PipelineResult result = pipeline.execute(messages, defaultConfig, EntryPoint.PRE_CHECK, "glm-5.1");
+        PipelineResult result = pipeline.execute(messages, defaultConfig, EntryPoint.PRE_CHECK, "glm-5.1", "sess_test");
 
         assertNotNull(result);
         // 大量消息可能导致到达 L5 或 L4

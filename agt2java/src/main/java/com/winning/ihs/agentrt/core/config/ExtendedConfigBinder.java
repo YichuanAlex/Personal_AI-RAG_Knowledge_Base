@@ -19,6 +19,107 @@ class ExtendedConfigBinder {
         if (flushMap != null && flushMap.get("enabled") instanceof Boolean b) {
             props.getCompaction().getMemoryFlush().setEnabled(b);
         }
+        // usePipeline 开关
+        if (compMap.get("usePipeline") instanceof Boolean b) props.getCompaction().setUsePipeline(b);
+        else if (compMap.get("use_pipeline") instanceof Boolean b) props.getCompaction().setUsePipeline(b);
+        // ===== overflow 溢出检测 =====
+        Map<String, Object> overflowMap = (Map<String, Object>) compMap.get("overflow");
+        if (overflowMap != null) {
+            if (overflowMap.get("preCheckRatio") instanceof Number n) props.getCompaction().getOverflow().setPreCheckRatio(n.doubleValue());
+            else if (overflowMap.get("pre_check_ratio") instanceof Number n) props.getCompaction().getOverflow().setPreCheckRatio(n.doubleValue());
+            if (overflowMap.get("postCheckRatio") instanceof Number n) props.getCompaction().getOverflow().setPostCheckRatio(n.doubleValue());
+            else if (overflowMap.get("post_check_ratio") instanceof Number n) props.getCompaction().getOverflow().setPostCheckRatio(n.doubleValue());
+        }
+        // ===== toolBudget L1 工具结果预算 =====
+        Map<String, Object> toolBudgetMap = (Map<String, Object>) compMap.get("toolBudget");
+        if (toolBudgetMap == null) toolBudgetMap = (Map<String, Object>) compMap.get("tool_budget");
+        if (toolBudgetMap != null) {
+            if (toolBudgetMap.get("maxResultRatio") instanceof Number n) props.getCompaction().getToolBudget().setMaxResultRatio(n.doubleValue());
+            else if (toolBudgetMap.get("max_result_ratio") instanceof Number n) props.getCompaction().getToolBudget().setMaxResultRatio(n.doubleValue());
+            if (toolBudgetMap.get("maxResultChars") instanceof Number n) props.getCompaction().getToolBudget().setMaxResultChars(n.intValue());
+            else if (toolBudgetMap.get("max_result_chars") instanceof Number n) props.getCompaction().getToolBudget().setMaxResultChars(n.intValue());
+            if (toolBudgetMap.get("aggregateMaxChars") instanceof Number n) props.getCompaction().getToolBudget().setAggregateMaxChars(n.intValue());
+            else if (toolBudgetMap.get("aggregate_max_chars") instanceof Number n) props.getCompaction().getToolBudget().setAggregateMaxChars(n.intValue());
+            if (toolBudgetMap.get("inlinePreviewChars") instanceof Number n) props.getCompaction().getToolBudget().setInlinePreviewChars(n.intValue());
+            else if (toolBudgetMap.get("inline_preview_chars") instanceof Number n) props.getCompaction().getToolBudget().setInlinePreviewChars(n.intValue());
+        }
+        // ===== snip L2 逐条截断 =====
+        Map<String, Object> snipMap = (Map<String, Object>) compMap.get("snip");
+        if (snipMap != null) {
+            if (snipMap.get("softTrimThreshold") instanceof Number n) props.getCompaction().getSnip().setSoftTrimThreshold(n.doubleValue());
+            else if (snipMap.get("soft_trim_threshold") instanceof Number n) props.getCompaction().getSnip().setSoftTrimThreshold(n.doubleValue());
+            if (snipMap.get("hardTrimThreshold") instanceof Number n) props.getCompaction().getSnip().setHardTrimThreshold(n.doubleValue());
+            else if (snipMap.get("hard_trim_threshold") instanceof Number n) props.getCompaction().getSnip().setHardTrimThreshold(n.doubleValue());
+            if (snipMap.get("headTailChars") instanceof Number n) props.getCompaction().getSnip().setHeadTailChars(n.intValue());
+            else if (snipMap.get("head_tail_chars") instanceof Number n) props.getCompaction().getSnip().setHeadTailChars(n.intValue());
+            if (snipMap.get("protectedRecent") instanceof Number n) props.getCompaction().getSnip().setProtectedRecent(n.intValue());
+            else if (snipMap.get("protected_recent") instanceof Number n) props.getCompaction().getSnip().setProtectedRecent(n.intValue());
+            if (snipMap.get("cacheTtlMinutes") instanceof Number n) props.getCompaction().getSnip().setCacheTtlMinutes(n.intValue());
+            else if (snipMap.get("cache_ttl_minutes") instanceof Number n) props.getCompaction().getSnip().setCacheTtlMinutes(n.intValue());
+        }
+        // ===== micro L3 微压缩 =====
+        Map<String, Object> microMap = (Map<String, Object>) compMap.get("micro");
+        if (microMap != null) {
+            if (microMap.get("gapThresholdMinutes") instanceof Number n) props.getCompaction().getMicro().setGapThresholdMinutes(n.intValue());
+            else if (microMap.get("gap_threshold_minutes") instanceof Number n) props.getCompaction().getMicro().setGapThresholdMinutes(n.intValue());
+            if (microMap.get("compactableThreshold") instanceof Number n) props.getCompaction().getMicro().setCompactableThreshold(n.intValue());
+            else if (microMap.get("compactable_threshold") instanceof Number n) props.getCompaction().getMicro().setCompactableThreshold(n.intValue());
+            if (microMap.get("keepCompactable") instanceof Number n) props.getCompaction().getMicro().setKeepCompactable(n.intValue());
+            else if (microMap.get("keep_compactable") instanceof Number n) props.getCompaction().getMicro().setKeepCompactable(n.intValue());
+        }
+        // ===== autoCompact L4 自动摘要 =====
+        Map<String, Object> autoCompactMap = (Map<String, Object>) compMap.get("autoCompact");
+        if (autoCompactMap == null) autoCompactMap = (Map<String, Object>) compMap.get("auto_compact");
+        if (autoCompactMap != null) {
+            if (autoCompactMap.get("summaryRatio") instanceof Number n) props.getCompaction().getAutoCompact().setSummaryRatio(n.doubleValue());
+            else if (autoCompactMap.get("summary_ratio") instanceof Number n) props.getCompaction().getAutoCompact().setSummaryRatio(n.doubleValue());
+            if (autoCompactMap.get("adaptiveMinChunkRatio") instanceof Number n) props.getCompaction().getAutoCompact().setAdaptiveMinChunkRatio(n.doubleValue());
+            else if (autoCompactMap.get("adaptive_min_chunk_ratio") instanceof Number n) props.getCompaction().getAutoCompact().setAdaptiveMinChunkRatio(n.doubleValue());
+            if (autoCompactMap.get("maxMessageRatio") instanceof Number n) props.getCompaction().getAutoCompact().setMaxMessageRatio(n.doubleValue());
+            else if (autoCompactMap.get("max_message_ratio") instanceof Number n) props.getCompaction().getAutoCompact().setMaxMessageRatio(n.doubleValue());
+            if (autoCompactMap.get("tailProtection") instanceof Number n) props.getCompaction().getAutoCompact().setTailProtection(n.intValue());
+            else if (autoCompactMap.get("tail_protection") instanceof Number n) props.getCompaction().getAutoCompact().setTailProtection(n.intValue());
+            if (autoCompactMap.get("maxConsecutiveFailures") instanceof Number n) props.getCompaction().getAutoCompact().setMaxConsecutiveFailures(n.intValue());
+            else if (autoCompactMap.get("max_consecutive_failures") instanceof Number n) props.getCompaction().getAutoCompact().setMaxConsecutiveFailures(n.intValue());
+            if (autoCompactMap.get("autoCompactBuffer") instanceof Number n) props.getCompaction().getAutoCompact().setAutoCompactBuffer(n.intValue());
+            else if (autoCompactMap.get("auto_compact_buffer") instanceof Number n) props.getCompaction().getAutoCompact().setAutoCompactBuffer(n.intValue());
+        }
+        // ===== emergency L5 紧急降级 =====
+        Map<String, Object> emergencyMap = (Map<String, Object>) compMap.get("emergency");
+        if (emergencyMap != null) {
+            if (emergencyMap.get("foldThresholdChars") instanceof Number n) props.getCompaction().getEmergency().setFoldThresholdChars(n.intValue());
+            else if (emergencyMap.get("fold_threshold_chars") instanceof Number n) props.getCompaction().getEmergency().setFoldThresholdChars(n.intValue());
+            if (emergencyMap.get("keepEmergency") instanceof Number n) props.getCompaction().getEmergency().setKeepEmergency(n.intValue());
+            else if (emergencyMap.get("keep_emergency") instanceof Number n) props.getCompaction().getEmergency().setKeepEmergency(n.intValue());
+            if (emergencyMap.get("ptlRetryDiscardRatio") instanceof Number n) props.getCompaction().getEmergency().setPtlRetryDiscardRatio(n.doubleValue());
+            else if (emergencyMap.get("ptl_retry_discard_ratio") instanceof Number n) props.getCompaction().getEmergency().setPtlRetryDiscardRatio(n.doubleValue());
+            if (emergencyMap.get("ptlMaxRetries") instanceof Number n) props.getCompaction().getEmergency().setPtlMaxRetries(n.intValue());
+            else if (emergencyMap.get("ptl_max_retries") instanceof Number n) props.getCompaction().getEmergency().setPtlMaxRetries(n.intValue());
+        }
+        // ===== recovery 恢复管道 =====
+        Map<String, Object> recoveryMap = (Map<String, Object>) compMap.get("recovery");
+        if (recoveryMap != null) {
+            if (recoveryMap.get("maxFiles") instanceof Number n) props.getCompaction().getRecovery().setMaxFiles(n.intValue());
+            else if (recoveryMap.get("max_files") instanceof Number n) props.getCompaction().getRecovery().setMaxFiles(n.intValue());
+            if (recoveryMap.get("fileMaxTokens") instanceof Number n) props.getCompaction().getRecovery().setFileMaxTokens(n.intValue());
+            else if (recoveryMap.get("file_max_tokens") instanceof Number n) props.getCompaction().getRecovery().setFileMaxTokens(n.intValue());
+            if (recoveryMap.get("fileTotalBudget") instanceof Number n) props.getCompaction().getRecovery().setFileTotalBudget(n.intValue());
+            else if (recoveryMap.get("file_total_budget") instanceof Number n) props.getCompaction().getRecovery().setFileTotalBudget(n.intValue());
+            if (recoveryMap.get("maxSkills") instanceof Number n) props.getCompaction().getRecovery().setMaxSkills(n.intValue());
+            else if (recoveryMap.get("max_skills") instanceof Number n) props.getCompaction().getRecovery().setMaxSkills(n.intValue());
+            if (recoveryMap.get("skillMaxTokens") instanceof Number n) props.getCompaction().getRecovery().setSkillMaxTokens(n.intValue());
+            else if (recoveryMap.get("skill_max_tokens") instanceof Number n) props.getCompaction().getRecovery().setSkillMaxTokens(n.intValue());
+            if (recoveryMap.get("skillTotalBudget") instanceof Number n) props.getCompaction().getRecovery().setSkillTotalBudget(n.intValue());
+            else if (recoveryMap.get("skill_total_budget") instanceof Number n) props.getCompaction().getRecovery().setSkillTotalBudget(n.intValue());
+            if (recoveryMap.get("memorySearchCount") instanceof Number n) props.getCompaction().getRecovery().setMemorySearchCount(n.intValue());
+            else if (recoveryMap.get("memory_search_count") instanceof Number n) props.getCompaction().getRecovery().setMemorySearchCount(n.intValue());
+        }
+        // ===== quality 质量校验 =====
+        Map<String, Object> qualityMap = (Map<String, Object>) compMap.get("quality");
+        if (qualityMap != null) {
+            if (qualityMap.get("keywordCoverageRatio") instanceof Number n) props.getCompaction().getQuality().setKeywordCoverageRatio(n.doubleValue());
+            else if (qualityMap.get("keyword_coverage_ratio") instanceof Number n) props.getCompaction().getQuality().setKeywordCoverageRatio(n.doubleValue());
+        }
     }
     /** 绑定 UI 配置 — 处理时间线展示选项（推理摘要、工具展开等） */
     static void bindUi(AgentRTProp props, Map<String, Object> uiMap) {

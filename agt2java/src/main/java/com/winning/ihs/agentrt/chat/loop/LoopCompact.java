@@ -102,6 +102,53 @@ public class LoopCompact {
     }
 
     /**
+     * [Memory Flush 已废弃] 5 层压缩管道(L0-L5)已覆盖长期记忆保存场景，memory flush 不再需要。
+     * 保留方法签名供旧调用方兼容，方法体已注释。
+     *
+     * 原逻辑：当 config.compaction.memoryFlush.enabled 且 session 未 flush 过时，
+     * 插入 synthetic user message 提示模型调用 memory_append 写入长期记忆，
+     * 然后运行一次 LLM turn 执行记忆写入。
+     *
+     * @param input                  溢出创建输入
+     * @param memoryFlushedSessions  已 flush 的会话集合
+     */
+    public static void runMemoryFlushOnly(OverflowCreateInput input,
+                                           Set<String> memoryFlushedSessions) {
+        // [Memory Flush 已废弃] 方法体已注释，保留签名避免编译错误
+        // String sessionId = input.sessionID;
+        // AgentRTProp props = AgentRTProp.INSTANCE;
+        //
+        // if (props.getCompaction().getMemoryFlush().isEnabled() &&
+        //     !memoryFlushedSessions.contains(sessionId)) {
+        //     try {
+        //         String flushPrompt = "上下文即将被压缩，请将重要信息用 memory_append 写入记忆。";
+        //         ChatMessage flushUserMsg = MessageCreate.createUserMessage(sessionId, flushPrompt);
+        //         flushUserMsg.getParts().get(0).setSynthetic(true);
+        //         MessageService.INSTANCE.getOrCreateSessionMessages(sessionId);
+        //         List<ChatMessage> sessionMsgs = MessageService.INSTANCE.getMessages(sessionId);
+        //         sessionMsgs.add(flushUserMsg);
+        //
+        //         // Run a turn for memory flush
+        //         RunMainTurnInput flushTurnInput = new RunMainTurnInput(sessionId);
+        //         flushTurnInput.step = 0;
+        //         flushTurnInput.lastUser = flushUserMsg.getInfo();
+        //         flushTurnInput.lastFinished = input.lastFinished;
+        //         flushTurnInput.msgs = input.msgs;
+        //         flushTurnInput.modelID = input.modelID;
+        //         flushTurnInput.providerID = input.providerID;
+        //         flushTurnInput.agentName = effectiveAgent(sessionId);
+        //
+        //         LoopTurn.runMainTurn(flushTurnInput);
+        //         memoryFlushedSessions.add(sessionId);
+        //         log.info("Memory flush completed for session {}", sessionId);
+        //     } catch (Exception e) {
+        //         log.warn("Memory flush failed for session {}: {}", sessionId, e.getMessage());
+        //     }
+        // }
+        log.debug("runMemoryFlushOnly called but skipped (memory flush deprecated, use 5-layer pipeline)");
+    }
+
+    /**
      * Run overflow flush and create compaction task — mirrors TS LoopCompaction.runOverflowFlushAndCreate(input).
      *
      * If memory flush is enabled and session hasn't been flushed yet:
@@ -113,37 +160,9 @@ public class LoopCompact {
      */
     public static void runOverflowFlushAndCreate(OverflowCreateInput input,
                                                  Set<String> memoryFlushedSessions) {
-        String sessionId = input.sessionID;
-        AgentRTProp props = AgentRTProp.INSTANCE;
-
-        if (props.getCompaction().getMemoryFlush().isEnabled() &&
-            !memoryFlushedSessions.contains(sessionId)) {
-            try {
-                String flushPrompt = "上下文即将被压缩，请将重要信息用 memory_append 写入记忆。";
-                ChatMessage flushUserMsg = MessageCreate.createUserMessage(sessionId, flushPrompt);
-                flushUserMsg.getParts().get(0).setSynthetic(true);
-                MessageService.INSTANCE.getOrCreateSessionMessages(sessionId);
-                List<ChatMessage> sessionMsgs = MessageService.INSTANCE.getMessages(sessionId);
-                sessionMsgs.add(flushUserMsg);
-
-                // Run a turn for memory flush
-                RunMainTurnInput flushTurnInput = new RunMainTurnInput(sessionId);
-                flushTurnInput.step = 0;
-                flushTurnInput.lastUser = flushUserMsg.getInfo();
-                flushTurnInput.lastFinished = input.lastFinished;
-                flushTurnInput.msgs = input.msgs;
-                flushTurnInput.modelID = input.modelID;
-                flushTurnInput.providerID = input.providerID;
-                flushTurnInput.agentName = effectiveAgent(sessionId);
-
-                LoopTurn.runMainTurn(flushTurnInput);
-                memoryFlushedSessions.add(sessionId);
-                log.info("Memory flush completed for session {}", sessionId);
-            } catch (Exception e) {
-                log.warn("Memory flush failed for session {}: {}", sessionId, e.getMessage());
-            }
-        }
-        SessionCompaction.INSTANCE.createCompactionTask(sessionId);
+        // [Memory Flush 已废弃] 5 层压缩管道已覆盖长期记忆保存，跳过 memory flush
+        // runMemoryFlushOnly(input, memoryFlushedSessions);
+        SessionCompaction.INSTANCE.createCompactionTask(input.sessionID);
     }
 
     private static String effectiveAgent(String sessionId) {

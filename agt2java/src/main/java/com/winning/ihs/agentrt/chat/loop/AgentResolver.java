@@ -15,9 +15,9 @@ import com.winning.ihs.agentrt.msg.core.MsgPartType;
  * Agent 和 Provider 解析器 — 从会话消息中解析有效的 agent 名称，
  * 并根据模型 ID 在配置中查找对应的 Provider ID。
  */
-class AgentResolver {
+public class AgentResolver {
     /** 从消息历史解析当前应使用的 agent（优先最近一条用户消息）。 */
-    static String effectiveAgent(String sessionId) {
+    public static String effectiveAgent(String sessionId) {
         List<ChatMessage> msgs = MessageService.INSTANCE.getMessages(sessionId);
         for (int i = msgs.size() - 1; i >= 0; i--) {
             ChatMessage msg = msgs.get(i);
@@ -47,7 +47,7 @@ class AgentResolver {
     }
 
     /** 根据模型 ID 解析 Provider ID — 在启用 Provider 配置中查找匹配的模型 */
-    static String resolveProviderId(String modelId) {
+    public static String resolveProviderId(String modelId) {
         Map<String, ProviderConfig> providers = AgentRTProp.INSTANCE.getProvider();
         List<String> enabled = AgentRTProp.INSTANCE.getEnabledProviders();
         if (providers == null || enabled == null) return "wxp-dashscope";

@@ -120,7 +120,7 @@ public class MessageConverter {
     static List<Message> toSystemMessage(ChatMessage msg) {
         List<Message> result = new ArrayList<>();
         for (MessagePart part : msg.getParts()) {
-            if (part.getType() == MsgPartType.TEXT && part.getText() != null) {
+            if ((part.getType() == MsgPartType.TEXT || part.getType() == MsgPartType.COMPACT) && part.getText() != null) {
                 result.add(new SystemMessage(part.getText()));
             }
         }

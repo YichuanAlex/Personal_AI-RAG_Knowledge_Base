@@ -22,6 +22,7 @@ public class CompactionConfig {
     // ===== 基础开关 =====
     private boolean auto = true;
     private boolean prune = true;
+    private boolean usePipeline = true;  // 是否使用新的五层压缩管道（默认关闭，灰度开启）
     private MemoryFlushConfig memoryFlush = new MemoryFlushConfig();
 
     // ===== 溢出检测 =====
@@ -55,6 +56,9 @@ public class CompactionConfig {
 
     public boolean isPrune() { return prune; }
     public void setPrune(boolean prune) { this.prune = prune; }
+
+    public boolean isUsePipeline() { return usePipeline; }
+    public void setUsePipeline(boolean usePipeline) { this.usePipeline = usePipeline; }
 
     public MemoryFlushConfig getMemoryFlush() { return memoryFlush; }
     public void setMemoryFlush(MemoryFlushConfig memoryFlush) { this.memoryFlush = memoryFlush; }

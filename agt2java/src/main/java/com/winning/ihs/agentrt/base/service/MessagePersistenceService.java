@@ -150,6 +150,26 @@ public class MessagePersistenceService {
         cacheManager.getCache().remove(sessionId);
     }
 
+    /**
+     * 全量替换会话消息 — 先删除旧记录，再逐条写入新记录。
+     * 用于压缩管道替换消息列表后的 DB 同步。
+     */
+    public void replaceSessionMessages(String sessionId, List<ChatMessage> newMessages) {
+        if (Storage.isStandalone()) {
+            return; // standalone 模式无 DB
+        }
+        // 1. 删除旧记录（方案A：直接调用现有方法，接受多余的缓存清除）
+        deleteMessagesBySession(sessionId);
+        // 2. 逐条写入新记录
+        for (ChatMessage msg : newMessages) {
+            MapperHolder.INSTANCE.messageMapper.insertMessageRow(toMessageRow(msg.getInfo(), true));
+            for (MessagePart part : msg.getParts()) {
+                partPersistence.upsertPartToDb(part);
+            }
+        }
+        touchSession(sessionId);
+    }
+
     public void flushSessionToDb(String sessionId) {
         if (Storage.isStandalone()) {
             return;

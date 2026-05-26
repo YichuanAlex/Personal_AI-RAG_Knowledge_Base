@@ -62,7 +62,7 @@ public class CompactionPipeline {
      * 执行压缩管道，根据入口类型选择路径。
      */
     public PipelineResult execute(List<ChatMessage> messages, CompactionConfig config,
-                                  EntryPoint entryPoint, String modelId) {
+                                  EntryPoint entryPoint, String modelId, String sessionId) {
         if (messages == null) { messages = new ArrayList<>(); }
         if (config == null) { config = new CompactionConfig(); }
         if (entryPoint == null) { entryPoint = EntryPoint.PRE_CHECK; }
@@ -120,7 +120,7 @@ public class CompactionPipeline {
         }
 
         // L4: 执行摘要
-        if (autoCompactHandler != null) { current = autoCompactHandler.execute(current, config); }
+        if (autoCompactHandler != null) { current = autoCompactHandler.execute(current, config, sessionId); }
         layerReached = 4;
         totalTokensSaved = originalTokens - L0TokenEstimatorV2.estimateTokens(current);
 

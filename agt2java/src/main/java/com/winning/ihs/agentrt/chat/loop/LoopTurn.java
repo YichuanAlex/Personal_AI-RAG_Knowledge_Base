@@ -87,6 +87,7 @@ public class LoopTurn {
 
         // 4. 创建 ProcessorContext
         ProcessorContext ctx = new ProcessorContext(assistantMessage, sessionId, modelId, providerId, GlobalBus.INSTANCE);
+        ctx.setReplacer(input.replacer);
 
         // 5. 获取 ChatModel
         ChatModel chatModel = ChatModelFactory.INSTANCE.getChatModel(providerId);

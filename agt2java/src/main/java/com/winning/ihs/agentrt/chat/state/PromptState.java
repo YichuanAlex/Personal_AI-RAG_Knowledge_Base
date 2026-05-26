@@ -71,32 +71,7 @@ public class PromptState {
 
     // ===== Queue callback (mirrors TS pushing resolve/reject onto callbacks) =====
 
-    /**
-     * Add a callback to be resolved when the current loop finishes.
-     * Mirrors TS pushing { resolve, reject } onto PromptStateItem.callbacks.
-     */
-    public static void addCallback(String sessionID, Consumer<ChatMessage> callback) {
-        PromptStateItem item = state.get(sessionID);
-        if (item != null) {
-            item.callbacks.add(callback);
-        }
-    }
-
-    // ===== Resolve callbacks (mirrors TS MainLoop resolving queued promises) =====
-
-    /**
-     * Resolve all queued callbacks with the final result.
-     * Mirrors TS MainLoop iterating s[sessionID].callbacks and calling q.resolve(item).
-     */
-    public static void resolveCallbacks(String sessionID, ChatMessage result) {
-        PromptStateItem item = state.get(sessionID);
-        if (item != null) {
-            for (Consumer<ChatMessage> callback : item.callbacks) {
-                callback.accept(result);
-            }
-            item.callbacks.clear();
-        }
-    }
+    // addCallback 和 resolveCallbacks 已删除 — MainLoop 合并后不再需要回调队列
 
     public static int getOutputTokenMax() {
         return OUTPUT_TOKEN_MAX;

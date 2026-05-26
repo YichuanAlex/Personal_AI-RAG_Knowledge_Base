@@ -5,7 +5,9 @@ import org.slf4j.LoggerFactory;
 
 import com.winning.ihs.agentrt.base.model.MessageInfo;
 import com.winning.ihs.agentrt.base.service.MessageService;
+import com.winning.ihs.agentrt.chat.compact.L0TokenEstimatorV2;
 import com.winning.ihs.agentrt.chat.state.ProcessorContext;
+import com.winning.ihs.agentrt.core.config.AgentRTProp;
 
 import com.winning.ihs.agentrt.base.utils.Identifier;
 import com.winning.ihs.agentrt.msg.token.TokenUsage;
@@ -57,7 +59,7 @@ public class StepFinishHandler {
         persistMessage(info);
         ctx.emitMessageUpdated(info);
 
-        if (safeTokens != null && isOverflow(safeTokens)) {
+        if (safeTokens != null && isOverflow(safeTokens, ctx.getModelId())) {
             ctx.setNeedsCompaction(true);
             log.info("Overflow detected for session {}, setting needsCompaction=true", ctx.getSessionID());
         }
@@ -74,13 +76,13 @@ public class StepFinishHandler {
 
     /**
      * Check if token usage exceeds context window limits.
-     * Mirrors TS SessionCompaction.isOverflow.
+     * Uses model-specific token limit and configurable post-check ratio.
      */
-    private static boolean isOverflow(TokenUsage tokens) {
+    private static boolean isOverflow(TokenUsage tokens, String modelId) {
         int total = tokens.getInput() + tokens.getOutput() + tokens.getReasoning();
-        // Typical context window: 128k for modern models
-        int contextLimit = 128000;
-        return total > contextLimit * 0.85; // 85% threshold
+        int contextLimit = L0TokenEstimatorV2.getModelTokenLimit(modelId);
+        double ratio = AgentRTProp.INSTANCE.getCompaction().getOverflow().getPostCheckRatio();
+        return total > contextLimit * ratio;
     }
 
     private static void persistPart(MessagePart part) {
