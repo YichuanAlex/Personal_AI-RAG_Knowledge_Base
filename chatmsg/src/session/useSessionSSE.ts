@@ -8,6 +8,8 @@ export interface UseSessionSSEOptions {
   store: SessionDataStore
   sessionId: string | (() => string)
   onSessionIdle?: () => void
+  /** SSE 断开后浏览器自动重连成功时触发，用于重新拉取会话状态防止 UI 卡在 busy */
+  onReconnect?: () => void
 }
 
 /**
@@ -20,6 +22,7 @@ export function useSessionSSE(options: UseSessionSSEOptions) {
 
   let eventSource: EventSource | undefined
   let flushTimer: ReturnType<typeof setTimeout> | undefined
+  let hasConnectedBefore = false
 
   const queue: Array<{ payload: { type: string; properties: any }; key: string; slot: number } | undefined> = []
   const keyIndex = new Map<string, number>()
@@ -130,7 +133,12 @@ export function useSessionSSE(options: UseSessionSSEOptions) {
     eventSource = new EventSource(url)
 
     eventSource.onopen = () => {
+      const isReconnect = hasConnectedBefore
+      hasConnectedBefore = true
       connected.value = true
+      if (isReconnect) {
+        options.onReconnect?.()
+      }
     }
 
     eventSource.onmessage = onMessage
@@ -146,6 +154,7 @@ export function useSessionSSE(options: UseSessionSSEOptions) {
       eventSource = undefined
     }
     connected.value = false
+    hasConnectedBefore = false
     clearQueue()
   }
 

@@ -289,12 +289,12 @@
       <div class="entry-card ec-a">
         <div class="ec-name">入口 A · 预检查（Turn 开始前）</div>
         <div class="ec-cond">SessionCompaction.isOverflow(sessionId) → 达模型 token 限制 80%</div>
-        <div class="ec-path">→ L0 始终生效 · L1→L2→L3→L4→L5 逐层试探</div>
+        <div class="ec-path">→ L1 始终生效 · L2→L3→L4→L5 逐层试探</div>
       </div>
       <div class="entry-card ec-b">
         <div class="ec-name">入口 B · 后检查（Turn 完成后）</div>
         <div class="ec-cond">FinishStepHandler.isOverflow(tokens, modelId) → 达模型 token 限制 85%</div>
-        <div class="ec-path">→ L0 始终生效 · L1→L2→L3→L4→L5 逐层试探</div>
+        <div class="ec-path">→ L1 始终生效 · L2→L3→L4→L5 逐层试探</div>
       </div>
     </div>
     <div class="entry-card ec-c">
@@ -313,45 +313,36 @@
   </div>
 </div>
 
-<!-- 六层压缩管道 -->
+<!-- 五层压缩管道 -->
 <div class="layer pipeline">
-  <div class="layer-header">六层压缩管道 — 渐进式 · 每层做完校验阈值，满足即返回</div>
+  <div class="layer-header">五层压缩管道 — 渐进式 · 每层做完校验阈值，满足即返回</div>
   <div class="group">
 
-    <!-- L0 -->
+    <!-- L1 -->
     <div class="layer-card" style="border: 1px solid #4caf50;">
-      <span class="lc-num" style="background:#4caf50;">0</span>
+      <span class="lc-num" style="background:#4caf50;">1</span>
       <span class="lc-name" style="color:#2e7d32;">工具结果预算 ToolResultBudget</span>
       <span class="lc-trigger">【预防层 · 始终生效】</span>
       <span class="lc-tag" style="background:#4caf50;">不消耗 LLM 调用</span>
       <div class="lc-desc">单工具结果 ≤ 窗口 30%（上限 400K 字符）· 单消息聚合 ≤ 200K 字符 · 超出→磁盘持久化 + 2K inline preview · Skill 工具受保护不截断</div>
     </div>
 
-    <!-- L1 -->
+    <!-- L2 -->
     <div class="layer-card" style="border: 1px solid #2196f3;">
-      <span class="lc-num" style="background:#2196f3;">1</span>
+      <span class="lc-num" style="background:#2196f3;">2</span>
       <span class="lc-name" style="color:#1565c0;">逐条截断 SnipCompact</span>
       <span class="lc-trigger">【入口 A/B 进入后执行】</span>
       <span class="lc-tag" style="background:#2196f3;">软裁剪/硬清除</span>
       <div class="lc-desc">软裁剪(30%–50%): head+tail 各保留 1500 字符 · 硬清除(≥50%): 直接替换为 placeholder · 保护最近 3 条 assistant + 首条 · 缓存 TTL<5min 跳过</div>
     </div>
 
-    <!-- L2 -->
+    <!-- L3 -->
     <div class="layer-card" style="border: 1px solid #5c6bc0;">
-      <span class="lc-num" style="background:#5c6bc0;">2</span>
+      <span class="lc-num" style="background:#5c6bc0;">3</span>
       <span class="lc-name" style="color:#283593;">微压缩 Microcompact</span>
-      <span class="lc-trigger">【L1 做完仍超限】</span>
+      <span class="lc-trigger">【L2 做完仍超限】</span>
       <span class="lc-tag" style="background:#5c6bc0;">时间/计数双重触发</span>
       <div class="lc-desc">时间触发(≥60min 无 assistant 消息) 或 计数触发(可 compact 工具数超阈值) · 只留最近 5 条 compactable 结果 · 更老的整条→placeholder · 清空计数器</div>
-    </div>
-
-    <!-- L3 -->
-    <div class="layer-card" style="border: 1px solid #e65100;">
-      <span class="lc-num" style="background:#e65100;">3</span>
-      <span class="lc-name" style="color:#bf360c;">记忆 Flush MemoryFlush</span>
-      <span class="lc-trigger">【L2 做完仍超限 · 每会话仅 1 次】</span>
-      <span class="lc-tag" style="background:#e65100;">消耗 1 Turn</span>
-      <div class="lc-desc">synthetic user 注入 → 模型调用 memory_append 写入长期记忆 → 标记已 flush · 若主 agent 已主动写过→跳过 · 信息不丢失，压缩后可恢复</div>
     </div>
 
     <!-- L4 -->
@@ -379,7 +370,6 @@
 <div class="flow-arrow">
   <div class="flow-arrow-inner">
     <span><span class="arrow-down">▼</span> <span class="write-flow">L4 摘要完成后自动触发 · 恢复丢失的上下文关键信息</span></span>
-    <span><span class="arrow-up">▲</span> <span class="read-flow">L3 MemoryFlush 写入的内容在下一轮自动注入</span></span>
   </div>
 </div>
 
@@ -464,7 +454,7 @@
       </div>
       <div class="item">
         <div class="item-title">最终兜底 FATAL</div>
-        <div class="item-body">L0–L5 全部失败→PROMPT_TOO_LONG_FATAL · 提示用户 /reset 或切换更大窗口模型</div>
+        <div class="item-body">L1–L5 全部失败→PROMPT_TOO_LONG_FATAL · 提示用户 /reset 或切换更大窗口模型</div>
       </div>
     </div>
   </div>
@@ -505,7 +495,7 @@
 <div class="flow-bar">
   <span><span class="label">设计原则</span></span>
   <span><span class="path">渐进式</span></span>
-  <span><span class="path">可逆性(Memory Flush)</span></span>
+  <span><span class="path">可逆性(恢复管道)</span></span>
   <span><span class="path">缓存友好</span></span>
   <span><span class="path">永不因溢出中断</span></span>
   <span><span class="path">熔断兜底</span></span>
@@ -531,13 +521,11 @@
         ↓<br>
         <strong>预检查</strong> isOverflow? → No: 正常执行 → Yes: 进入压缩管道<br>
         ↓<br>
-        L0 工具预算 → 校验 → 通过则返回<br>
+        L1 工具预算 → 校验 → 通过则返回<br>
         ↓ (仍超)<br>
-        L1 逐条截断 → 校验 → 通过则返回<br>
+        L2 逐条截断 → 校验 → 通过则返回<br>
         ↓ (仍超)<br>
-        L2 微压缩 → 校验 → 通过则返回<br>
-        ↓ (仍超)<br>
-        L3 记忆 Flush(仅 1 次/会话) → 校验 → 通过则返回<br>
+        L3 微压缩 → 校验 → 通过则返回<br>
         ↓ (仍超)<br>
         L4 自动摘要 → Post-Compact 恢复 → 校验 → 通过则返回<br>
         ↓ (熔断 3 次)<br>
@@ -555,18 +543,18 @@
     <div class="flow-section-body">
       <strong>渐进式</strong>
       <div class="step">
-        从最轻量(L0 工具截断)到最重量(L4 LLM 摘要)<br>
+        从最轻量(L1 工具截断)到最重量(L4 LLM 摘要)<br>
         逐层升级 · 每层仅在上一层不足以恢复时才触发
       </div>
       <strong>可逆性</strong>
       <div class="step">
-        L3 MemoryFlush 在压缩前把关键信息写入长期记忆<br>
-        压缩后通过 Post-Compact 恢复(文件/Skill/计划)补回必要上下文
+        L4 摘要通过 Post-Compact 恢复管道(文件/Skill/计划/记忆)补回必要上下文<br>
+        压缩前关键信息不丢失
       </div>
       <strong>缓存友好</strong>
       <div class="step">
         压缩时尽量保留 prompt prefix 不变(共享缓存前缀)<br>
-        L4 摘要用 forkedAgent 共享主对话缓存 · L1 检查 TTL 避免破坏热缓存
+        L4 摘要用 forkedAgent 共享主对话缓存 · L2 检查 TTL 避免破坏热缓存
       </div>
     </div>
   </div>
@@ -629,7 +617,7 @@
     <div class="flow-section-body">
       <span class="badge badge-green">已有</span>
       <div class="step">
-        L0 基础工具结果 prune · L1 基础截断 · L2 微压缩(时间/计数触发待增强) · L3 记忆 Flush(runOverflowFlushAndCreate)
+        L1 基础工具结果 prune · L2 基础截断 · L3 微压缩(时间/计数触发待增强)
       </div>
       <span class="badge badge-orange">缺失(P0)</span>
       <div class="step">
@@ -650,16 +638,12 @@
     </div>
     <div class="flow-section-body">
       <div class="step">
-        <strong>L3 MemoryFlush → 写入长期记忆</strong><br>
-        synthetic user 注入"上下文即将压缩，请写入重要信息"<br>
-        模型调用 memory_append 保存关键决策/偏好/未完成任务<br>
-        <br>
-        <strong>恢复管道④ MemoryPreload → 读回</strong><br>
+        <strong>恢复管道④ MemoryPreload → 注入记忆</strong><br>
         压缩后 hybridSearch 检索最相关 5 条记忆<br>
         自动注入 &lt;memory_preload&gt; 到 system prompt<br>
         <br>
-        <strong>互斥保护</strong><br>
-        同一会话只 flush 一次 · 主动写过记忆则跳过
+        <strong>主动记忆保护</strong><br>
+        用户或 LLM 主动写入的记忆不受压缩影响，衰减更慢
       </div>
     </div>
   </div>

@@ -82,7 +82,16 @@
   .tool .card-name { color: #1e8449; }
   .tool .algo-tag { background: #d5f5e3; color: #27ae60; }
 
-  /* 存储层 - 深紫 */
+  /* 主动/被动 写入来源层 - 琥珀+蓝色 */
+.source .layer-header { background: #f39c12; }
+.source .sub-group { border-radius: 6px; padding: 10px 14px; }
+.source .sub-title { font-size: 13px; margin-bottom: 8px; font-weight: 600; }
+.source .item { background: #fff; padding: 6px 10px; border-radius: 4px; margin-bottom: 6px; }
+.source .item-title { font-size: 13px; font-weight: 600; }
+.source .item-body { font-size: 12px; color: #555; margin-top: 2px; }
+.source .exclusion-box { border-radius: 4px; padding: 8px 12px; font-size: 12px; margin-top: 10px; }
+
+/* 存储层 - 深紫 */
   .storage .layer-header { background: #8e44ad; }
   .storage .group { background: #f4ecf7; border: 1px solid #8e44ad; }
   .storage .item { border-left: 3px solid #8e44ad; }
@@ -373,11 +382,73 @@
   </div>
 </div>
 
+<!-- 写入来源层 -->
+<div class="layer source">
+  <div class="layer-header">写入来源层 — 主动记忆 vs 被动记忆（L6 · 谁决定写）</div>
+  <div class="group" style="background:#fef9e7;border:1px solid #f39c12;">
+    <div class="group-title" style="color:#d35400;">六层架构顶层：区分写入来源，互斥规则防重复</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+
+      <!-- 主动记忆 -->
+      <div class="sub-group" style="background:#fff;border:2px solid #f39c12;">
+        <div class="sub-title" style="color:#d35400;">主动记忆 — "我主动要记住这个"</div>
+        <div class="item" style="border-left:3px solid #f39c12;">
+          <div class="item-title" style="color:#d35400;">LLM 显式调用 memory_write / memory_append</div>
+          <div class="item-body">模型在推理中说"这个很重要，我要记下来"</div>
+        </div>
+        <div class="item" style="border-left:3px solid #f39c12;">
+          <div class="item-title" style="color:#d35400;">用户直接指令 "记住我讨厌写注释"</div>
+          <div class="item-body">用户通过对话明确要求写入的内容</div>
+        </div>
+        <div class="item" style="border-left:3px solid #f39c12;">
+          <div class="item-title" style="color:#d35400;">Memory Flush（压缩联动 · 半主动）</div>
+          <div class="item-body">上下文快溢出时，模型被迫把要点写进记忆</div>
+        </div>
+        <div style="margin-top:8px;font-size:12px;color:#d35400;font-weight:600;">
+          confidence 初始 = 0.9~1.0 · 衰减慢(λ小) · 生命周期长
+        </div>
+      </div>
+
+      <!-- 被动记忆 -->
+      <div class="sub-group" style="background:#fff;border:2px solid #3498db;">
+        <div class="sub-title" style="color:#2980b9;">被动记忆 — "AI 帮我提炼的，我没主动说要记"</div>
+        <div class="item" style="border-left:3px solid #3498db;">
+          <div class="item-title" style="color:#2980b9;">MemoryExtractor 后台提取</div>
+          <div class="item-body">会话结束后，forked agent 从对话记录扫描提炼重点</div>
+        </div>
+        <div class="item" style="border-left:3px solid #3498db;">
+          <div class="item-title" style="color:#2980b9;">DailyJob 定时扫描</div>
+          <div class="item-body">每 5min 扫描近 24h 会话，自动写日志摘要</div>
+        </div>
+        <div class="item" style="border-left:3px solid #3498db;">
+          <div class="item-title" style="color:#2980b9;">Consolidator 整合提炼</div>
+          <div class="item-body">聚类 emb>0.8 · 5条零散 → 1条精华</div>
+        </div>
+        <div class="item" style="border-left:3px solid #3498db;">
+          <div class="item-title" style="color:#2980b9;">Smart Preload 被动注入</div>
+          <div class="item-body">新会话开始时，侧查询 ≤5 条静默注入上下文</div>
+        </div>
+        <div style="margin-top:8px;font-size:12px;color:#2980b9;font-weight:600;">
+          confidence 初始 = 0.7 · 衰减快(λ大) · 更容易被时间冲淡
+        </div>
+      </div>
+
+    </div>
+
+    <!-- 互斥规则 -->
+    <div class="exclusion-box" style="background:#fdedec;border:1px solid #e74c3c;">
+      <strong>互斥规则：</strong>主 Agent 已主动写过记忆（hasMemoryWritesSince() = true）→ 跳过被动提取。<br>
+      原因：主动写的比自动提取的更准确、更有针对性。同一件事如果主动写了，被动就不重复。<br>
+      来源影响衰减率 λ：主动 λ小（衰减慢），被动 λ大（衰减快）
+    </div>
+  </div>
+</div>
+
 <!-- 层间流向 ↓写 ↑读 -->
 <div class="flow-arrow">
   <div class="flow-arrow-inner">
-    <span><span class="arrow-down">▼</span> <span class="write-flow">写流：触发(含后台)→LLM工具→安全扫描→分类→向量→索引→存储</span></span>
-    <span><span class="arrow-up">▲</span> <span class="read-flow">读流：触发→LLM工具→Hybrid搜索→衰减过滤→存储→上下文</span></span>
+    <span><span class="arrow-down">▼</span> <span class="write-flow">写流：主动(用户/LLM显式)→Flush(半主动)→被动(后台提取)→安全扫描→分类→向量→索引→存储</span></span>
+    <span><span class="arrow-up">▲</span> <span class="read-flow">读流：被动(SmartPreload注入)→主动(memory_search检索)→Hybrid搜索→衰减过滤→存储</span></span>
   </div>
 </div>
 
@@ -516,8 +587,12 @@
       <div class="item-body">12 字段（8基础 + 4新增：type · description · confidence · embedding）</div>
     </div>
     <div class="item">
-      <div class="item-title">衰减率 λ（决定长短期）</div>
-      <div class="item-body">user(λ极小→长期) / feedback(λ较大→短期) / project(λ中等→中期) / reference(λ中等→中期)</div>
+      <div class="item-title">衰减率 λ（双重决定：type × 来源）</div>
+      <div class="item-body">
+        <strong>按 type：</strong>user(λ极小≈0.001→长期) / feedback(λ较大≈0.01→短期) / project(λ中等≈0.005→中期) / reference(λ中等≈0.005→中期)<br>
+        <strong>按来源：</strong>主动写入 λ 额外打折（衰减更慢），被动提取 λ 不打折（衰减更快）<br>
+        公式: confidence(t) = init × e^(-λ×天数)　·　来源决定 init，type 和来源共同决定 λ
+      </div>
     </div>
     <div class="item">
       <div class="item-title">隔离规则</div>
@@ -599,6 +674,26 @@
     </div>
   </div>
 
+  <!-- 主动 vs 被动 -->
+  <div class="algo-section">
+    <div class="algo-section-title">
+      主动记忆 vs 被动记忆
+      <span class="badge badge-orange">L6层</span>
+    </div>
+    <div class="algo-section-body">
+      谁决定写这条记忆？AI 自己提炼，还是用户/Agent 主动要求？
+      <div class="example">
+        <strong>主动记忆</strong> = 你自己拿笔写日记，写的是你觉得重要的<br>
+        · LLM 调用 memory_write/memory_append · 用户指令"记住这个" · Flush 压缩联动<br>
+        · confidence 初始=0.9~1.0，衰减慢，生命周期长<br><br>
+        <strong>被动记忆</strong> = 有个助手帮你整理笔记<br>
+        · Extractor 后台提取 · DailyJob 定时扫描 · Consolidator 聚类整合<br>
+        · confidence 初始=0.7，衰减快，更容易被时间冲淡<br>
+        · 互斥：主动已写 → 跳过被动提取，不重复
+      </div>
+    </div>
+  </div>
+
   <!-- 2. 分类推断 -->
   <div class="algo-section">
     <div class="algo-section-title">
@@ -637,16 +732,22 @@
   <!-- 4. 衰减 -->
   <div class="algo-section">
     <div class="algo-section-title">
-      衰减淘汰（决定长短期）
+      衰减淘汰（type × 来源双重决定）
       <span class="badge badge-purple">存储层</span>
+      <span class="badge badge-orange">来源</span>
     </div>
     <div class="algo-section-body">
-      记忆像人脑一样"忘"，λ决定长短期。
+      记忆像人脑一样"忘"，λ 由 type 和来源共同决定。来源影响 init 和 λ 两个维度。
       <div class="formula">confidence(t) = init × e^(-λ×天数)</div>
       <div class="example">
-        身份/偏好 λ极小 → 1年后97%，长期不忘<br>
-        情感/反馈 λ大 → 1年后0.2%，短期消退<br>
-        事实 λ中 → 1年后69%，中期慢慢淡
+        <strong>type 决定基础 λ：</strong><br>
+        身份/偏好 λ极小(0.001) → 1年后剩69%，长期不忘<br>
+        反馈 λ较大(0.01) → 47天后剩62%，短期消退<br>
+        事实/程序/项目 λ中等(0.005) → 中期慢慢淡<br><br>
+        <strong>来源调节 λ：</strong><br>
+        主动写入 → λ 额外打折 → 衰减更慢，存得更久<br>
+        被动提取 → λ 不打折 → 衰减更快，更容易冲淡<br>
+        同是 feedback 类型：主动写的记更久，被动提的忘更快
       </div>
     </div>
   </div>

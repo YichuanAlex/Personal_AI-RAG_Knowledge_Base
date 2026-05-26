@@ -71,6 +71,10 @@ public class SessionProcessor {
                 // 追加本轮的工具结果消息
                 List<Message> iterationMessages = new ArrayList<>(aiMessages);
                 iterationMessages.addAll(MessageConverter.toToolResultMessages(ctx.getAssistantMessage()));
+                // 合入轮次间传递的 nudge 提醒（仅一条，避免累积）
+                if (ctx.getNudgeMessage() != null) {
+                    iterationMessages.add(ctx.getNudgeMessage());
+                }
 
                 Prompt prompt = new Prompt(iterationMessages, chatOptions); // 构建 Prompt
 
@@ -113,7 +117,7 @@ public class SessionProcessor {
                     if (SessionTodo.isExecutingTodos(sessionId)
                             && PlanTurnGuard.allTodosCompleted(sessionId)) {
                         AfterLoopResult batchDone = finishBatchExecutionIfReady(
-                                ctx, sessionId, iterationMessages, aiMessages);
+                                ctx, sessionId);
                         if (batchDone != null) {
                             return batchDone;
                         }
@@ -127,9 +131,15 @@ public class SessionProcessor {
                         ctx.incrementAutoExecuteNudgeCount();
                         log.warn("Auto-execute nudge #{} (tool-calls path) for session {}",
                                 ctx.getAutoExecuteNudgeCount(), sessionId);
-                        String lang = AgentRTProp.INSTANCE.getLanguage();
-                        iterationMessages.add(new UserMessage(PlanTurnGuard.autoExecuteReminder(lang)));
-                        aiMessages.add(new UserMessage(PlanTurnGuard.autoExecuteReminder(lang)));
+                        ctx.setNudgeMessage(new UserMessage(PlanTurnGuard.autoExecuteReminder(AgentRTProp.INSTANCE.getLanguage())));
+                    }
+                    // Plan 智能体 todo_add 成功 → 计划已交付，结束本轮（避免反复调用 todo_add 死循环）
+                    if (PlanTurnGuard.isPlanAgent(agentAfterTools)
+                            && !SessionTodo.isExecutingTodos(sessionId)
+                            && PlanTurnGuard.hasSuccessfulTodoWrite(ctx.getAssistantMessage())) {
+                        log.info("Plan agent todo_add completed, ending turn for session {}", sessionId);
+                        ctx.getAssistantMessage().getInfo().setFinish("end-turn");
+                        return AfterLoopHandler.run(ctx);
                     }
                     continue;
                 }
@@ -141,15 +151,13 @@ public class SessionProcessor {
                         agentName, userText, ctx.getAssistantMessage(), ctx.isSuspended(),
                         ctx.getPlanTodoNudgeCount())) {
                     ctx.incrementPlanTodoNudgeCount();
-                    String lang = AgentRTProp.INSTANCE.getLanguage();
-                    iterationMessages.add(new UserMessage(PlanTurnGuard.todoDeliverableReminder(lang)));
-                    aiMessages.add(new UserMessage(PlanTurnGuard.todoDeliverableReminder(lang)));
+                    ctx.setNudgeMessage(new UserMessage(PlanTurnGuard.todoDeliverableReminder(AgentRTProp.INSTANCE.getLanguage())));
                     continue;
                 }
 
                 if (SessionTodo.isExecutingTodos(sessionId)) {
                     AfterLoopResult batchDone = finishBatchExecutionIfReady(
-                            ctx, sessionId, iterationMessages, aiMessages);
+                            ctx, sessionId);
                     if (batchDone != null) {
                         return batchDone;
                     }
@@ -165,9 +173,7 @@ public class SessionProcessor {
                     ctx.incrementAutoExecuteNudgeCount();
                     log.warn("Auto-execute nudge #{} for session {} — LLM output text without executing todos",
                             ctx.getAutoExecuteNudgeCount(), sessionId);
-                    String lang = AgentRTProp.INSTANCE.getLanguage();
-                    iterationMessages.add(new UserMessage(PlanTurnGuard.autoExecuteReminder(lang)));
-                    aiMessages.add(new UserMessage(PlanTurnGuard.autoExecuteReminder(lang)));
+                    ctx.setNudgeMessage(new UserMessage(PlanTurnGuard.autoExecuteReminder(AgentRTProp.INSTANCE.getLanguage())));
                     continue;
                 }
 
@@ -208,9 +214,7 @@ public class SessionProcessor {
      */
     private static AfterLoopResult finishBatchExecutionIfReady(
             ProcessorContext ctx,
-            String sessionId,
-            List<Message> iterationMessages,
-            List<Message> aiMessages) {
+            String sessionId) {
         String lang = AgentRTProp.INSTANCE.getLanguage();
         boolean allDone = PlanTurnGuard.allTodosCompleted(sessionId);
 
@@ -226,8 +230,7 @@ public class SessionProcessor {
             log.info("Batch execution todo continuation nudge #{} for session {}",
                     ctx.getFinalReportNudgeCount(), sessionId);
             String reminder = PlanTurnGuard.continueBatchExecutionReminder(lang);
-            iterationMessages.add(new UserMessage(reminder));
-            aiMessages.add(new UserMessage(reminder));
+            ctx.setNudgeMessage(new UserMessage(reminder));
             return null;
         }
 
@@ -238,8 +241,7 @@ public class SessionProcessor {
                     ctx.getFinalReportNudgeCount(), sessionId,
                     PlanTurnGuard.longestTextPartLength(ctx.getAssistantMessage()));
             String reminder = PlanTurnGuard.finalReportReminder(lang);
-            iterationMessages.add(new UserMessage(reminder));
-            aiMessages.add(new UserMessage(reminder));
+            ctx.setNudgeMessage(new UserMessage(reminder));
             return null;
         }
         trimTrailingAuxiliaryParts(ctx.getAssistantMessage().getParts());

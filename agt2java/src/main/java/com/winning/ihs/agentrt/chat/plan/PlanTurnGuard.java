@@ -244,6 +244,10 @@ public final class PlanTurnGuard {
         return MAX_FINAL_REPORT_NUDGES;
     }
 
+    public static int maxTodoNudgesPerTurn() {
+        return MAX_TODO_NUDGES_PER_TURN;
+    }
+
     /** 批量执行尚未完成全部待办时，阻止以短摘要 end-turn。 */
     public static String continueBatchExecutionReminder(String lang) {
         if ("zh".equals(lang)) {

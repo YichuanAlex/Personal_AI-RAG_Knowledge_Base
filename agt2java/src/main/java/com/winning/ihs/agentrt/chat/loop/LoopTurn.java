@@ -29,7 +29,7 @@ import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.tool.ToolCallback;
 
-import java.util.*;;
+import java.util.*;
 
 import com.winning.ihs.agentrt.msg.core.ChatMessage;
 import com.winning.ihs.agentrt.msg.core.ChatMsgType;
@@ -129,10 +129,12 @@ public class LoopTurn {
                 && !ctx.isSuspended()
                 && result != AfterLoopResult.SUSPEND
                 && !PlanTurnGuard.isConversationalOnly(userText)
-                && !PlanTurnGuard.hasSuccessfulTodoWrite(assistantMessage)) {
-            log.info("Plan turn missing todo_add for session {}, running one finalize pass", sessionId);
-            String lang = AgentRTProp.INSTANCE.getLanguage();
-            aiMessages.add(new UserMessage(PlanTurnGuard.todoDeliverableReminder(lang)));
+                && !PlanTurnGuard.hasSuccessfulTodoWrite(assistantMessage)
+                && ctx.getPlanTodoNudgeCount() < PlanTurnGuard.maxTodoNudgesPerTurn()) {
+            log.info("Plan turn missing todo_add for session {}, running one finalize pass (nudgeCount={})",
+                    sessionId, ctx.getPlanTodoNudgeCount());
+            ctx.incrementPlanTodoNudgeCount();
+            ctx.setNudgeMessage(new UserMessage(PlanTurnGuard.todoDeliverableReminder(AgentRTProp.INSTANCE.getLanguage())));
             assistantMessage.getInfo().setFinish(null);
             result = SessionProcessor.process(processInput);
         }

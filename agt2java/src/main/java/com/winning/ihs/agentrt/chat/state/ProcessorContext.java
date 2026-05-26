@@ -5,10 +5,11 @@ import com.winning.ihs.agentrt.base.utils.GlobalBus;
 import com.winning.ihs.agentrt.base.model.MessageInfo;
 
 import java.util.*;
-import java.util.Map;;
+import java.util.Map;
 
 import com.winning.ihs.agentrt.msg.core.ChatMessage;
 import com.winning.ihs.agentrt.base.model.MessagePart;
+import org.springframework.ai.chat.messages.Message;
 
 
 /**
@@ -37,6 +38,7 @@ public class ProcessorContext {
     private final Map<String, MessagePart> reasoningMap = new LinkedHashMap<>(); // 推理 Part 注册表
     private boolean shouldBreak = true; // 阻塞后是否应中断
         private boolean suspended = false; // 是否已挂起（交互等待）
+    private Message nudgeMessage = null; // 轮次间传递的 nudge 提醒（仅保留一条，避免累积）
     private int step = 0; // 轮次计数
     private int planTodoNudgeCount = 0; // Plan 模式：强制收束 todo_add 的提醒次数
     private int autoExecuteNudgeCount = 0; // 非 Plan 模式：todo_add 后推动自动执行的提醒次数
@@ -126,6 +128,9 @@ public class ProcessorContext {
     public boolean isNeedsCompaction() { return needsCompaction; }
     public boolean isShouldBreak() { return shouldBreak; }
     public boolean isSuspended() { return suspended; }
+
+    public void setNudgeMessage(Message nudgeMessage) { this.nudgeMessage = nudgeMessage; }
+    public Message getNudgeMessage() { return nudgeMessage; }
 
     public Map<String, MessagePart> getToolcalls() { return toolcalls; }
 

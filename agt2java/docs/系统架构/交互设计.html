@@ -432,24 +432,7 @@
       增强：超时自动恢复 + 拒绝恢复 + 批量交互 + 交互结果格式化
     </div>
 
-    <!-- 子 Agent 委托 -->
-    <div class="group-title" style="margin-top:10px;">子 Agent 委托 <span class="new-badge">Q3 新增</span></div>
-    <div class="item">
-      <div class="item-title">DelegateTool → 创建子 Agent 实例</div>
-      <div class="item-body">
-        隔离上下文(无父级历史) · 受限工具集(移除 delegate/interact/memory) · 共享迭代预算(父+子共用,上限90) · 子Agent完成→结果摘要返回 · SSE: delegate.started/completed
-      </div>
-    </div>
-
-    <!-- 工具并发 -->
-    <div class="group-title" style="margin-top:10px;">工具并发执行 <span class="new-badge">Q3 新增</span></div>
-    <div class="item">
-      <div class="item-title">ToolCallExecutor 并发增强</div>
-      <div class="item-body">
-        ToolConcurrencyPolicy：路径作用域判断可并行 · 破坏性操作串行 · 独立 MCP 调用可并行 · 并发结果收集后统一送入下一轮 LLM
-      </div>
-    </div>
-
+    
   </div>
 </div>
 
@@ -628,10 +611,8 @@
         · SSE 扩展：interact.timed_out / interact.progress<br>
         · E2E：超时/拒绝/批量场景
       </div>
-      <strong>Phase 2 · 工具并发 + 子Agent（Q3 · 4-6周）</strong>
+      <strong>Phase 2 · 多Agent配置（Q3 · 4-6周）</strong>
       <div class="step">
-        · ToolCallExecutor 并发增强<br>
-        · DelegateTool 子Agent委托<br>
         · AgentResolver 多Agent配置
       </div>
       <strong>Phase 3 · 消息路由层（Q4 · 3-4周）</strong>

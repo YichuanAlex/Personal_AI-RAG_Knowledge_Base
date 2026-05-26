@@ -355,6 +355,14 @@ const sse = useSessionSSE({
     const id = params.id ?? ""
     return id === pendingSessionKey() ? "" : id
   },
+  onReconnect: () => {
+    // SSE 断连后浏览器自动重连成功，重新拉取会话状态防止 UI 卡在 busy
+    const sid = params.id
+    const dir = props.directory
+    if (sid && sid !== pendingSessionKey() && dir) {
+      void rehydrateSessionRuntimeState(sid, dir)
+    }
+  },
   onSessionIdle: () => {
     stopTodoPolling()
     const sid = params.id
@@ -486,6 +494,10 @@ async function rehydrateSessionRuntimeState(sid: string, dir: string) {
     const st = statusMap[sid]
     if (st && st.type !== "idle") {
       sessionPagePromptHandler.sending.value = true
+    } else {
+      // 会话已 idle（含后端无记录的情况），清除可能因 SSE 断连残留的发送态
+      sessionPagePromptHandler.sending.value = false
+      sessionPagePromptHandler.onSessionIdle()
     }
   } catch { /* ignore */ }
 
