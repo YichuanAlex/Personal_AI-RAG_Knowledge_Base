@@ -1,4 +1,4 @@
-import { computed, ref, type Ref } from "vue"
+import { computed, ref, watch, type Ref } from "vue"
 import type { Todo } from "agt-util/sdk"
 import { SessionDataContext } from "./SessionDataContext"
 import {
@@ -23,7 +23,7 @@ function isInProgress(t: Todo): boolean {
  * 2. 调 PUT /todo/{todoId} 标 in_progress（通过宿主 onUpdateTodoStatus 回调）
  * 3. 调 POST /prompt_async 发送执行 prompt（通过宿主 onSendSinglePrompt 回调）
  * 4. 等待 SSE session.status.idle（宿主 onSessionIdle 触发编排器 advance）
- * 5. idle 到达 → 推进下一条（completed 由后端 todowrite/SSE 负责，前端不预标）
+ * 5. idle 到达 → 标当前条 completed → 推进下一条
  * 6. 全部完成 → 编排器结束
  */
 export function useTodoBatchExecution(sessionID: Ref<string>, todos: Ref<Todo[]>) {
@@ -89,6 +89,31 @@ export function useTodoBatchExecution(sessionID: Ref<string>, todos: Ref<Todo[]>
       currentContent: currentTodo?.content ?? "",
     }
   })
+
+  // ── 自动执行 ──
+
+  /** 检测是否应自动启动 skill 来源待办执行 */
+  function shouldAutoStart(): boolean {
+    if (orchestratorRunning.value) return false
+    if (isBusy.value) return false
+    if (isCurrentAgentPlan.value) return false
+    if (!canExecute.value) return false
+    if (isExecuting.value) return false
+    if (!data.sendSinglePrompt) return false
+
+    const list = todos.value
+    if (list.length === 0) return false
+
+    // 有 skill 来源且无 plan 来源时才自动执行
+    const hasSkill = list.some((t) => t.source === "skill")
+    const hasPlan = list.some((t) => t.source === "plan")
+    if (!hasSkill || hasPlan) return false
+
+    // 有可执行的 skill 来源待办（pending 或 in_progress）
+    return list.some(
+      (t) => t.source === "skill" && !isTodoCompleted(t) && normalizeTodoStatus(t) !== "cancelled",
+    )
+  }
 
   // ── 编排器核心 ──
 
@@ -159,18 +184,33 @@ export function useTodoBatchExecution(sessionID: Ref<string>, todos: Ref<Todo[]>
    * SSE idle 回调：LLM 完成当前待办执行。
    * 由宿主在 onSessionIdle 中调用此方法。
    *
-   * 只推进下一条，不标记 completed——completed 由后端 todowrite/SSE 负责。
-   * 若 cancelOrchestrator 已被调用（用户 Stop），orchestratorRunning 为 false，
-   * 此方法直接 return 不推进。
+   * 自动启动：skill 来源待办在 idle 时自动触发编排器。
+   * 手动推进：编排器运行中 → 标当前条 completed → 推进下一条。
    */
   async function onAgentIdle(): Promise<void> {
-    if (!orchestratorRunning.value) return
     const sid = sessionID.value
     if (!sid) return
 
-    const idx = orchestratorCurrentIndex.value
+    // 自动启动 skill 来源待办执行
+    if (!orchestratorRunning.value && shouldAutoStart()) {
+      await runBatchExecute()
+      return
+    }
 
-    // 推进到下一条（completed 由后端 todowrite/SSE 更新，前端不预标）
+    if (!orchestratorRunning.value) return
+
+    const idx = orchestratorCurrentIndex.value
+    const currentTodo = orchestratorQueue.value[idx]
+
+    // 标当前条 completed（TodoUpdateTool 已移除，前端编排器负责状态推进）
+    if (currentTodo?.id && data.updateTodoStatus) {
+      try {
+        await data.updateTodoStatus(sid, currentTodo.id, "completed")
+      } catch (e) {
+        // 标 completed 失败仍继续推进
+      }
+    }
+
     orchestratorCurrentIndex.value = idx + 1
     if (orchestratorCurrentIndex.value >= orchestratorQueue.value.length) {
       finishOrchestrator()
@@ -193,6 +233,13 @@ export function useTodoBatchExecution(sessionID: Ref<string>, todos: Ref<Todo[]>
     orchestratorCurrentIndex.value = -1
     orchestratorQueue.value = []
   }
+
+  // ── 安全网：todo SSE 在 session 已 idle 时到达的兜底触发 ──
+  watch(todos, () => {
+    if (shouldAutoStart()) {
+      runBatchExecute()
+    }
+  })
 
   return {
     isCurrentAgentPlan,

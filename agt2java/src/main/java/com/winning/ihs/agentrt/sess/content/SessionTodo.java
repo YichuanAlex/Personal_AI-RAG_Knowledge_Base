@@ -256,11 +256,12 @@ public class SessionTodo {
 
     // 按 todoId 更新指定会话中某条待办的状态，其余条目不变
     // 触发内存更新 + 单行 DB UPDATE + Bus 事件推送
-    public static boolean updateStatusById(String sessionID, String todoId, String newStatus) {
+    // 约束：同一会话只能有一条 in_progress，标新 in_progress 时必须先完成/取消旧的
+    public static UpdateResult updateStatusById(String sessionID, String todoId, String newStatus) {
         List<Info> current = get(sessionID);
         if (current == null || current.isEmpty()) {
             log.warn("updateStatusById: no todos for sessionID={}", sessionID);
-            return false;
+            return UpdateResult.error("no todos for session");
         }
 
         Info target = null;
@@ -272,7 +273,16 @@ public class SessionTodo {
         }
         if (target == null) {
             log.warn("updateStatusById: todoId={} not found in sessionID={}", todoId, sessionID);
-            return false;
+            return UpdateResult.error("todoId not found: " + todoId);
+        }
+
+        // 约束：同一会话只能一条 in_progress
+        if ("in_progress".equals(newStatus)) {
+            for (Info info : current) {
+                if (info != target && "in_progress".equals(info.getStatus())) {
+                    return UpdateResult.error("Cannot mark in_progress: another todo is already in_progress (id=" + info.getId() + ", content=" + info.getContent() + "). Complete or cancel it first.");
+                }
+            }
         }
 
         target.setStatus(newStatus);
@@ -291,7 +301,24 @@ public class SessionTodo {
                 .sessionID(sessionID)
                 .todos(current)
                 .build());
-        return true;
+        return UpdateResult.success();
+    }
+
+    /** updateStatusById 的返回值 — 带错误信息 */
+    public static class UpdateResult {
+        private final boolean ok;
+        private final String error;
+
+        private UpdateResult(boolean ok, String error) {
+            this.ok = ok;
+            this.error = error;
+        }
+
+        public static UpdateResult success() { return new UpdateResult(true, null); }
+        public static UpdateResult error(String msg) { return new UpdateResult(false, msg); }
+
+        public boolean isOk() { return ok; }
+        public String getError() { return error; }
     }
 
     // cluster: 单行 UPDATE todo 状态（按 id 定位）

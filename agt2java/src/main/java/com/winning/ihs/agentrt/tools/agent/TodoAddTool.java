@@ -18,7 +18,8 @@ import java.util.Map;
 
 /**
  * 待办写入工具 — 仅用于添加待办条目，所有条目默认 pending 状态。
- * 执行期间不要调用此工具更新状态——状态由前端编排器逐条推进。
+ * 状态推进由前端编排器自动驱动（skill 来源）或用户手动触发（plan 来源），
+ * LLM 不再拥有 todo_update 工具，避免随机调用破坏执行顺序。
  */
 public class TodoAddTool {
 
@@ -35,7 +36,7 @@ public class TodoAddTool {
             "- Trivial task\n" +
             "- Purely conversational/informational request\n\n" +
             "All items are created with pending status. " +
-            "Do NOT use this tool to update task status during execution — status is managed automatically.";
+            "The frontend orchestrator will auto-execute skill-sourced items; plan-sourced items need user confirmation.";
 
     private static final String PROMPT_ZH =
             "使用此工具为当前编码会话添加结构化的任务列表项。帮助跟踪进度、组织复杂任务（3步以上）并展示工作严谨性。\n\n" +
@@ -49,7 +50,7 @@ public class TodoAddTool {
             "- 微不足道的任务\n" +
             "- 纯对话性/信息性请求\n\n" +
             "所有条目默认创建为 pending 状态。" +
-            "执行期间不要调用此工具更新状态——状态由系统自动推进。";
+            "skill 来源的待办将由前端编排器自动执行，无需手动确认；plan 来源的待办需用户点击按钮确认执行。";
 
     /** 根据语言配置返回提示词 */
     public static String prompt() {
@@ -63,7 +64,7 @@ public class TodoAddTool {
     private static final ObjectMapper objectMapper = new ObjectMapper();
 
     @Tool(name = "todo_add",
-            description = "Add items to a structured task list. Each item has: content (description), priority (high/medium/low). All items are created with pending status. Do NOT use this to update status during execution — status is managed automatically by the system.")
+            description = "Add items to a structured task list. Each item has: content (description), priority (high/medium/low). All items are created with pending status. Skill-sourced items auto-execute via the frontend orchestrator; plan-sourced items require user confirmation.")
     public Map<String, Object> todoAdd(
             @ToolParam(description = "Array of todo items. Each item is an object with: content (string, brief task description), priority (string: high/medium/low). Must be an array even for a single item.", required = true)
             Object todos) {

@@ -175,9 +175,9 @@ public class SessionController {
         if (status == null || status.isEmpty()) {
             return Result.error(400, "status is required");
         }
-        boolean updated = SessionTodo.updateStatusById(sessionID, todoId, status);
-        if (!updated) {
-            return Result.error(404, "todoId not found: " + todoId);
+        SessionTodo.UpdateResult result = SessionTodo.updateStatusById(sessionID, todoId, status);
+        if (!result.isOk()) {
+            return Result.error(409, result.getError());
         }
         return Result.success(true);
     }

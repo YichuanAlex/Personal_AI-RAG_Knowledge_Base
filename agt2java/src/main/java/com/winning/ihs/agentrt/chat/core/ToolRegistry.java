@@ -80,7 +80,7 @@ public class ToolRegistry {
         callbacks.add(new CallbackInvoke(memCallbacks[4], MemoryTool.promptList()));
         callbacks.add(new CallbackInvoke(ToolCallbacks.from(new TodoGetTool())[0], TodoGetTool.prompt()));
         callbacks.add(new CallbackInvoke(ToolCallbacks.from(new TodoAddTool())[0], TodoAddTool.prompt()));
-        callbacks.add(new CallbackInvoke(ToolCallbacks.from(new WebSearchTool())[0], WebSearchTool.prompt()));
+                callbacks.add(new CallbackInvoke(ToolCallbacks.from(new WebSearchTool())[0], WebSearchTool.prompt()));
         callbacks.add(new CallbackInvoke(ToolCallbacks.from(new McpStatusTool())[0], McpStatusTool.prompt()));
         callbacks.add(new CallbackInvoke(ToolCallbacks.from(new ApplyPatchTool())[0], ApplyPatchTool.prompt()));
         callbacks.add(new CallbackInvoke(ToolCallbacks.from(new BatchTool())[0], BatchTool.prompt()));
