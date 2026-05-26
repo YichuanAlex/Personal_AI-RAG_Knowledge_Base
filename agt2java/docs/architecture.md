@@ -17,11 +17,11 @@ Interact 恢复：`ResumeWorker` → `mainLoopPublic`
 
 | 主题 | 文档 |
 |------|------|
-| 推理循环 | [architecture/inference-loop.md](./architecture/inference-loop.md) |
-| bash / read / write … | [architecture/builtin-tools.md](./architecture/builtin-tools.md) |
-| MCP | [architecture/mcp-tools.md](./architecture/mcp-tools.md) |
+| 推理循环 | [architecture/inference-loop.md](./architecture/mainloop.md) |
+| bash / read / write … | [architecture/builtin-tools.md](./architecture/builtintools.md) |
+| MCP | [architecture/mcp-tools.md](./architecture/mcptools.md) |
 | Interact | [architecture/interact.md](./architecture/interact.md) |
 | Skills | [architecture/skills.md](./architecture/skills.md) |
 | Memory | [architecture/memory.md](./architecture/memory.md) |
-| RAG | [architecture/rag.md](./architecture/rag.md) |
-| Compaction | [architecture/compaction.md](./architecture/compaction.md) |
+| RAG | [architecture/rag.md](./architecture/graphrag.md) |
+| Compaction | [architecture/compaction.md](./architecture/compact.md) |

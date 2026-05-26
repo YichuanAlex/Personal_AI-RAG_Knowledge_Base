@@ -10,10 +10,14 @@ import java.util.Objects;
  */
 @Entity
 @Table(name = "agentrt_todo", indexes = {
-        @Index(name = "idx_agentrt_todo_session", columnList = "session_id")
+        @Index(name = "idx_agentrt_todo_session", columnList = "session_id"),
+        @Index(name = "idx_agentrt_todo_id", columnList = "id")
 })
 @IdClass(Todo.TodoId.class)
 public class Todo {
+    @Column(name = "id", columnDefinition = "TEXT")
+    private String id;
+
     @Id
     @Column(name = "session_id", nullable = false, columnDefinition = "TEXT")
     private String sessionId;
@@ -44,6 +48,8 @@ public class Todo {
 
     public Todo() { }
 
+    public String getId() { return id; }
+    public void setId(String id) { this.id = id; }
     public String getSessionId() { return sessionId; }
     public void setSessionId(String sessionId) { this.sessionId = sessionId; }
     public String getContent() { return content; }

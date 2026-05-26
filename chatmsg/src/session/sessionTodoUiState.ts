@@ -37,38 +37,33 @@ function statusPriority(todo: Todo): number {
   return STATUS_PRIORITY[normalizeTodoStatus(todo)] ?? 0
 }
 
-function normalizeTodoContent(content: unknown): string {
-  return typeof content === "string" ? content.trim() : ""
-}
-
-function contentsAlign(shorter: string, longer: string): boolean {
-  if (!shorter || !longer) return shorter === longer
-  if (shorter === longer) return true
-  return longer.startsWith(shorter) || shorter.startsWith(longer)
-}
-
-/** SSE 实时数据与 DB 轮询数据对齐：每条待办取进度更高的状态 */
+/** SSE 实时数据与 DB 轮询数据对齐：按 id 匹配，取进度更高的状态 */
 export function reconcileTodoLists(primary: Todo[], secondary: Todo[]): Todo[] {
   if (!secondary.length) return primary
   if (!primary.length) return secondary
-  const base = primary.length >= secondary.length ? primary : secondary
-  const other = primary.length >= secondary.length ? secondary : primary
-  return base.map((todo, idx) => {
+
+  // 按 id 构建 secondary 映射
+  const byId = new Map<string, Todo>()
+  for (const t of secondary) {
+    if (t.id) byId.set(t.id, t)
+  }
+
+  return primary.map((todo) => {
     let best = todo
     let bestPri = statusPriority(todo)
-    const content = normalizeTodoContent(todo.content)
-    const candidates = [
-      other[idx],
-      ...other.filter((t, i) => i !== idx && contentsAlign(content, normalizeTodoContent(t.content))),
-    ]
-    for (const candidate of candidates) {
-      if (!candidate) continue
-      const pri = statusPriority(candidate)
-      if (pri > bestPri) {
-        bestPri = pri
-        best = { ...best, status: candidate.status }
+
+    // 按 id 匹配
+    if (todo.id) {
+      const candidate = byId.get(todo.id)
+      if (candidate) {
+        const pri = statusPriority(candidate)
+        if (pri > bestPri) {
+          bestPri = pri
+          best = { ...best, status: candidate.status }
+        }
       }
     }
+
     return best
   })
 }

@@ -5,8 +5,8 @@ import org.apache.ibatis.annotations.*;
 import java.util.List;
 
 /**
- * Todo Mapper — agentrt_todo 表的 CRUD 操作，1:1 镜像 TS TodoTable。
- * 对齐 TS 的 delete+insert 策略：每次 update 先清空再重写。
+ * Todo Mapper — agentrt_todo 表的 CRUD 操作。
+ * 支持按 id 单行 UPDATE（前端驱动逐条执行）和 delete+insert 全量写入（TodoAddTool 创建）。
  */
 @Mapper
 public interface TodoMapper {
@@ -17,14 +17,22 @@ public interface TodoMapper {
     @Delete("DELETE FROM agentrt_todo WHERE session_id = #{sessionId}")
     void deleteBySession(@Param("sessionId") String sessionId);
 
-    /** 插入单条 todo */
-    @Insert("INSERT INTO agentrt_todo (session_id, content, status, priority, position, created_at, updated_at) " +
-            "VALUES (#{sessionId}, #{content}, #{status}, #{priority}, #{position}, " +
+    /** 插入单条 todo（包含 id 和 source） */
+    @Insert("INSERT INTO agentrt_todo (id, session_id, content, status, priority, source, position, created_at, updated_at) " +
+            "VALUES (#{id}, #{sessionId}, #{content}, #{status}, #{priority}, #{source}, #{position}, " +
             "#{createdAt, typeHandler=" + CHAR19 + "}, #{updatedAt, typeHandler=" + CHAR19 + "})")
     void insert(Todo todo);
 
-    /** 按会话 ID 查询所有 todo，按 position 升序排列 */
-    @Select("SELECT session_id AS sessionId, content, status, priority, position, created_at, updated_at " +
+    /** 按 id 单行 UPDATE 状态（前端驱动逐条执行的核心方法） */
+    @Update("UPDATE agentrt_todo SET status = #{status}, updated_at = #{updatedAt, typeHandler=" + CHAR19 + "} " +
+            "WHERE session_id = #{sessionId} AND id = #{id}")
+    void updateStatusById(@Param("sessionId") String sessionId,
+                          @Param("id") String id,
+                          @Param("status") String status,
+                          @Param("updatedAt") Long updatedAt);
+
+    /** 按会话 ID 查询所有 todo，按 position 升序排列（包含 id 和 source） */
+    @Select("SELECT id, session_id AS sessionId, content, status, priority, source, position, created_at, updated_at " +
             "FROM agentrt_todo WHERE session_id = #{sessionId} ORDER BY position ASC")
     @Results({
         @Result(property = "createdAt", column = "created_at", typeHandler = com.winning.ihs.agentrt.base.mybatis.Char19TimestampTypeHandler.class),

@@ -8,14 +8,14 @@
 
 | 架构点 | 文档 | 核心包/类 |
 |--------|------|-----------|
-| 推理循环 | [inference-loop.md](./inference-loop.md) | `chat/loop/`、`chat/handler/` |
-| 内置 CLI 工具 | [builtin-tools.md](./builtin-tools.md) | `tools/fs/`、`tools/shell/`、`tools/net/`… |
-| MCP 工具 | [mcp-tools.md](./mcp-tools.md) | `core/mcpsdk/`、`tools/mcp/` |
+| 推理循环 | [inference-loop.md](./mainloop.md) | `chat/loop/`、`chat/handler/` |
+| 内置 CLI 工具 | [builtin-tools.md](./builtintools.md) | `tools/fs/`、`tools/shell/`、`tools/net/`… |
+| MCP 工具 | [mcp-tools.md](./mcptools.md) | `core/mcpsdk/`、`tools/mcp/` |
 | 人机交互 Interact | [interact.md](./interact.md) | `core/interact/`、`tools/interact/` |
 | Skills | [skills.md](./skills.md) | `core/skills/`、`tools/agent/SkillTool` |
 | 记忆 Memory | [memory.md](./memory.md) | `core/memory/`、`tools/mem/` |
-| RAG 检索增强 | [rag.md](./rag.md) | `MemoryPreload`、`EmbeddingService` |
-| 上下文压缩 Compaction | [compaction.md](./compaction.md) | `chat/loop/LoopCompaction`、`sess/flow/` |
+| RAG 检索增强 | [rag.md](./graphrag.md) | `MemoryPreload`、`EmbeddingService` |
+| 上下文压缩 Compaction | [compaction.md](./compact.md) | `chat/loop/LoopCompaction`、`sess/flow/` |
 
 ## 总览：一次对话里各块怎么串
 
@@ -51,7 +51,7 @@ Interact 恢复：ResumeWorker → mainLoopPublic            ← interact
 | **生产** | `PromptService` → `MainLoopRunner` | chatmsg `prompt_async` 走这条 |
 | **迁移** | `PromptEntry` → `MainLoop` | `/command` 等，与 TS 1:1 对齐中 |
 
-详见 [inference-loop.md](./inference-loop.md)。
+详见 [inference-loop.md](./mainloop.md)。
 
 ## 配置入口
 

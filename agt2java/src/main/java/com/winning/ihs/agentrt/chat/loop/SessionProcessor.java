@@ -10,8 +10,6 @@ import com.winning.ihs.agentrt.chat.handler.DispatchResult;
 import com.winning.ihs.agentrt.chat.input.SessionProcessInput;
 import com.winning.ihs.agentrt.chat.plan.PlanTurnGuard;
 import com.winning.ihs.agentrt.chat.state.ProcessorContext;
-import com.winning.ihs.agentrt.sess.content.SessionTodo;
-import com.winning.ihs.agentrt.sess.content.TodoExecutionTracker;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.msg.convert.MessageConverter;
 import com.winning.ihs.agentrt.msg.core.ChatMessage;
@@ -37,14 +35,12 @@ import java.util.List;
  * 会话处理器 — 对应 TS session/prompt/one/SessionProcessor.ts 1:1。
  *
  * 工具调用执行已分离到 ToolCallExecutor。
+ * 执行期 nudge 和批量执行逻辑已移除——前端编排器驱动 todo 状态推进。
  */
 public class SessionProcessor {
 
     private static final Logger log = LoggerFactory.getLogger(SessionProcessor.class);
 
-    /**
-     * 处理 LLM 流 — 对应 TS SessionProcessor.process(streamInput)。
-     */
     public static AfterLoopResult process(SessionProcessInput input) {
         ProcessorContext ctx = input.ctx;
         List<Message> aiMessages = input.aiMessages;
@@ -55,34 +51,28 @@ public class SessionProcessor {
 
         StreamDispatch streamDispatch = new StreamDispatch();
 
-        // 处理 LLM 流式响应
         while (true) {
             try {
-                ctx.resetForNextIteration(); // 重置上下文状态
+                ctx.resetForNextIteration();
 
-                // 构建工具调用选项
                 ToolCallingChatOptions chatOptions = ToolCallingChatOptions.builder()
                         .toolCallbacks(toolCallbacks)
-                        .internalToolExecutionEnabled(false) // 禁用内部自动执行，由我们手动处理
+                        .internalToolExecutionEnabled(false)
                         .model(modelId)
                         .build();
 
-                // 追加本轮的工具结果消息
                 List<Message> iterationMessages = new ArrayList<>(aiMessages);
                 iterationMessages.addAll(MessageConverter.toToolResultMessages(ctx.getAssistantMessage()));
-                // 合入轮次间传递的 nudge 提醒（仅一条，避免累积）
                 if (ctx.getNudgeMessage() != null) {
                     iterationMessages.add(ctx.getNudgeMessage());
                 }
 
-                Prompt prompt = new Prompt(iterationMessages, chatOptions); // 构建 Prompt
+                Prompt prompt = new Prompt(iterationMessages, chatOptions);
 
-                // 获取流式响应
                 Flux<ChatResponse> flux = chatModel.stream(prompt);
-                int chunkTimeoutMs = AgentRTProp.INSTANCE.getStability().getStreamChunkTimeout(); // 流 chunk 超时时间
-                flux = flux.timeout(Duration.ofMillis(chunkTimeoutMs)); // 设置超时
+                int chunkTimeoutMs = AgentRTProp.INSTANCE.getStability().getStreamChunkTimeout();
+                flux = flux.timeout(Duration.ofMillis(chunkTimeoutMs));
 
-                // 分发流式响应
                 DispatchResult dispatchResult = streamDispatch.dispatch(flux, ctx);
 
                 if (MainLoopRunner.isAbortRequested(sessionId)) {
@@ -90,7 +80,6 @@ public class SessionProcessor {
                     return AfterLoopResult.STOP;
                 }
 
-                // 如果有工具调用，执行工具后继续循环
                 if (dispatchResult.hasToolCalls()) {
                     if (MainLoopRunner.isAbortRequested(sessionId)) {
                         ctx.getAssistantMessage().getInfo().setFinish("aborted");
@@ -103,42 +92,9 @@ public class SessionProcessor {
                         return AfterLoopResult.STOP;
                     }
                     ctx.getAssistantMessage().getInfo().setFinish("tool-calls");
-                    if (SessionTodo.isExecutingTodos(sessionId)) {
-                        boolean needNudge = TodoExecutionTracker.onAssistantToolIteration(sessionId, ctx.getAssistantMessage());
-                        // 批量执行中 LLM 做了工作但没调 todo_add → 注入状态更新提醒
-                        if (needNudge && ctx.getAutoExecuteNudgeCount() < 3) {
-                            ctx.incrementAutoExecuteNudgeCount();
-                            log.warn("Batch-execute nudge #{} (work without todo_add) for session {}",
-                                    ctx.getAutoExecuteNudgeCount(), sessionId);
-                            ctx.setNudgeMessage(new SystemMessage(PlanTurnGuard.batchExecuteStatusReminder(
-                                    AgentRTProp.INSTANCE.getLanguage())));
-                        }
-                    }
                     if (suspended) {
-                        // __suspend 检测：agent turn 立即挂起，不再调用 LLM
-                        // 对齐 TS ToolResultHandler：ctx.suspended=true → AfterLoopHandler 返回 SUSPEND → MainLoop break
                         ctx.setSuspended(true);
                         return AfterLoopResult.SUSPEND;
-                    }
-                    String agentAfterTools = ctx.getAssistantMessage().getInfo().getAgent();
-                    if (SessionTodo.isExecutingTodos(sessionId)
-                            && PlanTurnGuard.allTodosCompleted(sessionId)) {
-                        AfterLoopResult batchDone = finishBatchExecutionIfReady(
-                                ctx, sessionId);
-                        if (batchDone != null) {
-                            return batchDone;
-                        }
-                        continue;
-                    }
-                    // 非 Plan 智能体 todo_add 成功 → 注入自动执行推动语，阻止 LLM 只创建不执行
-                    if (!PlanTurnGuard.isPlanAgent(agentAfterTools)
-                            && !SessionTodo.isExecutingTodos(sessionId)
-                            && PlanTurnGuard.hasSuccessfulTodoWrite(ctx.getAssistantMessage())
-                            && PlanTurnGuard.shouldNudgeForAutoExecute(agentAfterTools, false, ctx.getAutoExecuteNudgeCount())) {
-                        ctx.incrementAutoExecuteNudgeCount();
-                        log.warn("Auto-execute nudge #{} (tool-calls path) for session {}",
-                                ctx.getAutoExecuteNudgeCount(), sessionId);
-                        ctx.setNudgeMessage(new SystemMessage(PlanTurnGuard.autoExecuteReminder(AgentRTProp.INSTANCE.getLanguage())));
                     }
                     continue;
                 }
@@ -154,29 +110,6 @@ public class SessionProcessor {
                     continue;
                 }
 
-                if (SessionTodo.isExecutingTodos(sessionId)) {
-                    AfterLoopResult batchDone = finishBatchExecutionIfReady(
-                            ctx, sessionId);
-                    if (batchDone != null) {
-                        return batchDone;
-                    }
-                    continue;
-                }
-
-                // 非 Plan 模式：todo_add 后 LLM 输出纯文本未执行 → 再次推动自动执行
-                if (!PlanTurnGuard.isPlanAgent(agentName)
-                        && !SessionTodo.isExecutingTodos(sessionId)
-                        && PlanTurnGuard.hasSuccessfulTodoWrite(ctx.getAssistantMessage())
-                        && !PlanTurnGuard.hasStartedExecution(ctx.getAssistantMessage())
-                        && PlanTurnGuard.shouldNudgeForAutoExecute(agentName, ctx.isSuspended(), ctx.getAutoExecuteNudgeCount())) {
-                    ctx.incrementAutoExecuteNudgeCount();
-                    log.warn("Auto-execute nudge #{} for session {} — LLM output text without executing todos",
-                            ctx.getAutoExecuteNudgeCount(), sessionId);
-                    ctx.setNudgeMessage(new SystemMessage(PlanTurnGuard.autoExecuteReminder(AgentRTProp.INSTANCE.getLanguage())));
-                    continue;
-                }
-
-                // 无工具调用，标记为 end-turn 并运行 AfterLoopHandler
                 ctx.getAssistantMessage().getInfo().setFinish("end-turn");
                 return AfterLoopHandler.run(ctx);
 
@@ -204,72 +137,5 @@ public class SessionProcessor {
             return "";
         }
         return "";
-    }
-
-    /**
-     * 批量执行全部待办完成后的收束逻辑：
-     * - 报告正文不足时注入提醒并继续推理（避免 todo_add 后立即 end-turn 导致报告截断）
-     * - 报告已充分或提醒次数用尽时 end-turn
-     */
-    private static AfterLoopResult finishBatchExecutionIfReady(
-            ProcessorContext ctx,
-            String sessionId) {
-        String lang = AgentRTProp.INSTANCE.getLanguage();
-        boolean allDone = PlanTurnGuard.allTodosCompleted(sessionId);
-
-        if (!allDone) {
-            if (ctx.getFinalReportNudgeCount() >= PlanTurnGuard.maxFinalReportNudges()) {
-                trimTrailingAuxiliaryParts(ctx.getAssistantMessage().getParts());
-                ctx.getAssistantMessage().getInfo().setFinish("end-turn");
-                log.warn("Batch execution ending with incomplete todos for session {} after nudge limit",
-                        sessionId);
-                return AfterLoopHandler.run(ctx);
-            }
-            ctx.incrementFinalReportNudgeCount();
-            log.info("Batch execution todo continuation nudge #{} for session {}",
-                    ctx.getFinalReportNudgeCount(), sessionId);
-            String reminder = PlanTurnGuard.continueBatchExecutionReminder(lang);
-            ctx.setNudgeMessage(new SystemMessage(reminder));
-            return null;
-        }
-
-        if (PlanTurnGuard.shouldNudgeForFinalReport(
-                ctx.getAssistantMessage(), ctx.getFinalReportNudgeCount())) {
-            ctx.incrementFinalReportNudgeCount();
-            log.info("Final report nudge #{} for session {} (no text content)",
-                    ctx.getFinalReportNudgeCount(), sessionId);
-            String reminder = PlanTurnGuard.finalReportReminder(lang);
-            ctx.setNudgeMessage(new SystemMessage(reminder));
-            return null;
-        }
-        trimTrailingAuxiliaryParts(ctx.getAssistantMessage().getParts());
-        ctx.getAssistantMessage().getInfo().setFinish("end-turn");
-        log.info("Batch execution completed with final report for session {}", sessionId);
-        return AfterLoopHandler.run(ctx);
-    }
-
-    /** 执行收束时移除末尾未完成的 step-start / 空 reasoning，避免对话框底部残留思考过程 */
-    private static void trimTrailingAuxiliaryParts(List<MessagePart> parts) {
-        if (parts == null || parts.isEmpty()) {
-            return;
-        }
-        while (!parts.isEmpty()) {
-            MessagePart last = parts.get(parts.size() - 1);
-            if (last.getType() == MsgPartType.STEP_START) {
-                parts.remove(parts.size() - 1);
-                continue;
-            }
-            if (last.getType() == MsgPartType.REASONING) {
-                String text = last.getText();
-                if (text == null || text.isBlank()) {
-                    text = last.getReasoning();
-                }
-                if (text == null || text.isBlank()) {
-                    parts.remove(parts.size() - 1);
-                    continue;
-                }
-            }
-            break;
-        }
     }
 }

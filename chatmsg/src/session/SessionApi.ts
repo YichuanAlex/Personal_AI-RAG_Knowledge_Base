@@ -107,6 +107,51 @@ export async function fetchSessionTodos(sessionId: string, directory: string): P
   return Array.isArray(rows) ? rows : []
 }
 
+/** PUT /session/{sessionID}/todo/{todoId} — 单条更新 todo 状态 */
+export async function putTodoStatusById(sessionId: string, todoId: string, status: string, directory: string): Promise<void> {
+  const prefix = getAgentrtHttpPrefix()
+  const url = withDirectory(`${prefix}/session/${encodeURIComponent(sessionId)}/todo/${encodeURIComponent(todoId)}`, directory)
+  const res = await fetch(url, {
+    method: "PUT",
+    headers: jsonHeaders,
+    body: JSON.stringify({ status }),
+  })
+  if (!res.ok) {
+    throw new Error(`PUT /todo/${todoId}: ${res.status} ${await res.text()}`)
+  }
+}
+
+/** POST /session/{sessionID}/todo/execute_async — 单条 todo 执行 prompt */
+export async function sendSinglePromptAsync(
+  sessionId: string,
+  content: string,
+  agent?: string,
+  directory?: string,
+  system?: string,
+): Promise<void> {
+  const dir = directory ?? ""
+  const prefix = getAgentrtHttpPrefix()
+  const defaults = readAgentrtDefaultsFromEnv()
+  const url = withDirectory(`${prefix}/session/${encodeURIComponent(sessionId)}/todo/execute_async`, dir)
+  const body: Record<string, unknown> = {
+    parts: [{ type: "text", text: content }],
+    content,
+    agent: agent ?? defaults.agent,
+    model: defaults.model,
+  }
+  if (system) {
+    body.system = system
+  }
+  const res = await fetch(url, {
+    method: "POST",
+    headers: jsonHeaders,
+    body: JSON.stringify(body),
+  })
+  if (res.status !== 204) {
+    throw new Error(`todo_execute_async (single): ${res.status} ${await res.text()}`)
+  }
+}
+
 /** PUT /session/:id/todo — 持久化待办状态（开始执行后写回数据库） */
 export async function putSessionTodos(sessionId: string, directory: string, todos: Todo[]): Promise<void> {
   const prefix = getAgentrtHttpPrefix()

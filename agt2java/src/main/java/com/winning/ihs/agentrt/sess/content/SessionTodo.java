@@ -12,6 +12,7 @@ import com.winning.ihs.agentrt.core.project.Storage;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 // 会话待办事项服务，管理待办事项的创建、更新和获取，对应 TS 侧的 SessionTodo
@@ -21,8 +22,9 @@ public class SessionTodo {
 
     private static final Logger log = LoggerFactory.getLogger(SessionTodo.class);
 
-    // 待办事项信息内部类，对齐 TS Todo.Info：只有 content/status/priority 三字段，无 id
+    // 待办事项信息内部类，对齐 TS Todo.Info：content/status/priority/source + id
     public static class Info {
+        private String id; // 唯一标识，UUID 自动生成
         private String content; // 待办事项内容
         private String status; // 待办事项状态: pending/in_progress/completed/cancelled
         private String priority; // 待办事项优先级: high/medium/low
@@ -31,9 +33,12 @@ public class SessionTodo {
         public Info() { }
 
         public Info(String content) {
+            this.id = UUID.randomUUID().toString();
             this.content = content;
         }
 
+        public String getId() { return this.id; }
+        public void setId(String id) { this.id = id; }
         public String getContent() { return this.content; }
         public void setContent(String content) { this.content = content; }
         public String getStatus() { return status; }
@@ -160,6 +165,7 @@ public class SessionTodo {
                     if (!(item instanceof Map<?, ?>)) continue;
                     Map<?, ?> map = (Map<?, ?>) item;
                     Info info = new Info();
+                    info.setId(map.containsKey("id") ? String.valueOf(map.get("id")) : UUID.randomUUID().toString());
                     info.setContent(map.containsKey("content") ? String.valueOf(map.get("content")) : "");
                     info.setStatus(map.containsKey("status") ? String.valueOf(map.get("status")) : "pending");
                     info.setPriority(map.containsKey("priority") ? String.valueOf(map.get("priority")) : "medium");
@@ -183,6 +189,7 @@ public class SessionTodo {
             List<Info> result = new ArrayList<>();
             for (Todo row : rows) {
                 Info info = new Info();
+                info.setId(row.getId() != null ? row.getId() : UUID.randomUUID().toString());
                 info.setContent(row.getContent());
                 info.setStatus(row.getStatus());
                 info.setPriority(row.getPriority());
@@ -199,7 +206,7 @@ public class SessionTodo {
         }
     }
 
-    // cluster: 写 todo 到数据库（delete+insert，对齐 TS Todo.update）
+    // cluster: 写 todo 到数据库（delete+insert，保留兼容，但 insert 包含 id）
     private static void writeTodoToDb(String sessionID, List<Info> todos) {
         try {
             MapperHolder.INSTANCE.todoMapper.deleteBySession(sessionID);
@@ -207,7 +214,12 @@ public class SessionTodo {
             long now = System.currentTimeMillis();
             for (int i = 0; i < todos.size(); i++) {
                 Info info = todos.get(i);
+                // 确保 id 存在（兼容旧数据无 id 的情况）
+                if (info.getId() == null || info.getId().isEmpty()) {
+                    info.setId(UUID.randomUUID().toString());
+                }
                 Todo row = new Todo();
+                row.setId(info.getId());
                 row.setSessionId(sessionID);
                 row.setContent(info.getContent());
                 row.setStatus(info.getStatus());
@@ -253,6 +265,56 @@ public class SessionTodo {
                 .sessionID(sessionID)
                 .todos(updated)
                 .build());
+    }
+
+    // 按 todoId 更新指定会话中某条待办的状态，其余条目不变
+    // 触发内存更新 + 单行 DB UPDATE + Bus 事件推送
+    public static boolean updateStatusById(String sessionID, String todoId, String newStatus) {
+        List<Info> current = get(sessionID);
+        if (current == null || current.isEmpty()) {
+            log.warn("updateStatusById: no todos for sessionID={}", sessionID);
+            return false;
+        }
+
+        Info target = null;
+        for (Info info : current) {
+            if (info.getId() != null && info.getId().equals(todoId)) {
+                target = info;
+                break;
+            }
+        }
+        if (target == null) {
+            log.warn("updateStatusById: todoId={} not found in sessionID={}", todoId, sessionID);
+            return false;
+        }
+
+        target.setStatus(newStatus);
+        todoStore.put(sessionID, current);
+
+        if (Storage.isStandalone()) {
+            Storage.write(new String[]{"todo", sessionID}, current);
+        } else {
+            writeTodoStatusToDb(sessionID, todoId, newStatus);
+            if (Storage.shouldWriteSessionToDisk()) {
+                Storage.write(new String[]{"todo", sessionID}, current);
+            }
+        }
+
+        Bus.publish(EventUpdated, UpdatedPayload.builder()
+                .sessionID(sessionID)
+                .todos(current)
+                .build());
+        return true;
+    }
+
+    // cluster: 单行 UPDATE todo 状态（按 id 定位）
+    private static void writeTodoStatusToDb(String sessionID, String todoId, String status) {
+        try {
+            long now = System.currentTimeMillis();
+            MapperHolder.INSTANCE.todoMapper.updateStatusById(sessionID, todoId, status, now);
+        } catch (Exception e) {
+            log.error("writeTodoStatusToDb failed: {}", e.getMessage());
+        }
     }
 
     public static ConcurrentHashMap<String, List<Info>> getTodoStore() { return todoStore; }

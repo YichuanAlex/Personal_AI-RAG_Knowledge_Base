@@ -1,6 +1,6 @@
 # 记忆（Memory）
 
-跨会话持久化的**业务记忆**：用户/Agent 通过 `memory_*` 工具读写，后台 Job 归档，推理时可选 **Preload**（见 [rag.md](./rag.md)）。
+跨会话持久化的**业务记忆**：用户/Agent 通过 `memory_*` 工具读写，后台 Job 归档，推理时可选 **Preload**（见 [rag.md](./graphrag.md)）。
 
 > 非 IDE 的 Cursor/Claude「记忆」；配置项 `memory.enabled`。
 
@@ -58,7 +58,7 @@ memory:
 
 ## 与 Compaction 关系
 
-上下文过长触发 overflow 时，可配置 `compaction.memoryFlush`：先跑一轮让模型把要点写入 memory，再压缩会话（见 [compaction.md](./compaction.md)）。
+上下文过长触发 overflow 时，可配置 `compaction.memoryFlush`：先跑一轮让模型把要点写入 memory，再压缩会话（见 [compaction.md](./compact.md)）。
 
 ## 测试
 

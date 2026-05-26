@@ -16,6 +16,8 @@ import { encodeWorkspaceDirectoryForUrl } from "../runtime/paths/SessionPathUtil
 import {
   postPromptAsync,
   postTodoExecuteAsync,
+  putTodoStatusById,
+  sendSinglePromptAsync,
   fetchSessionMeta,
   fetchSessionMessages,
   fetchAgentrtConfig,
@@ -318,9 +320,23 @@ const sessionCtx = SessionDataContext.provide({
     }
   },
   requestScrollToBottom: () => state.autoScroll.forceScrollToBottom(),
+  onUpdateTodoStatus: async (sessionID, todoId, status) => {
+    await putTodoStatusById(sessionID, todoId, status, props.directory)
+  },
+  onSendSinglePrompt: (sessionID, content, agent) => {
+    sendSinglePromptAsync(sessionID, content, agent, props.directory, props.systemPrompt)
+      .catch((e) => {
+        const msg = e instanceof Error ? e.message : String(e)
+        ToastArk.showToast({ title: "待办执行失败", description: msg, variant: "error" })
+      })
+    startTodoPolling(sessionID)
+  },
 })
 Object.assign(sessionCtx, { locale: "zh-CN", t: deps.language.t })
 provide("i18n", { locale: "zh-CN", t: deps.language.t })
+
+// 提取编排器 idle 触发函数，供 SSE idle 回调使用（避免在非 setup 上下文调 use）
+const triggerOrchestratorIdle = sessionCtx.triggerOrchestratorIdle
 
 // ===== Todo 执行进度轮询 =====
 const todoPollTimer = ref<ReturnType<typeof setInterval> | undefined>(undefined)
@@ -331,8 +347,8 @@ function startTodoPolling(sid: string) {
     try {
       const todos = await fetchSessionTodos(sid, props.directory)
       if (todos.length > 0) {
+        // 仅更新 DB 缓存，供 reconcile 合并；不覆盖 store.todo（SSE 实时数据）
         setPersistedSessionTodos(sid, todos)
-        store.todo[sid] = todos
       }
     } catch {
       /* 轮询失败忽略，下个周期重试 */
@@ -379,21 +395,11 @@ const sse = useSessionSSE({
         .catch(() => {})
     }
     deps.promptSubmitHandler.onSessionIdle()
+    // 编排器 idle 推进：SSE idle 时通知编排器推进下一条待办
+    triggerOrchestratorIdle?.()
   },
 })
 
-// SSE todo.updated 更新 store.todo 后，同步到 globalSync.data.todo，
-// 让 Dock（读取 globalSync）能实时获取 SSE 推送的待办状态变更
-watch(
-  () => store.todo,
-  (todos) => {
-    if (!todos) return
-    for (const [sid, list] of Object.entries(todos)) {
-      deps.globalSync.data.todo[sid] = list as unknown[]
-    }
-  },
-  { deep: true },
-)
 
 deps.promptSubmitHandler.setTransport({
   postPrompt: (sid, dir, legacyTextSummary, opts, partsOverride) =>

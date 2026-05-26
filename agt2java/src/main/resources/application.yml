@@ -114,6 +114,64 @@ compaction:
   memoryFlush:
     enabled: false
 
+  # 溢出检测阈值 — 入口 A(预检查) / 入口 B(后检查)
+  overflow:
+    preCheckRatio: 0.80       # 入口A: Turn开始前，模型窗口×80%
+    postCheckRatio: 0.85      # 入口B: Turn完成后，模型窗口×85%
+
+  # L1 工具结果预算 — 预防层，始终生效，不消耗 LLM
+  toolBudget:
+    maxResultRatio: 0.30      # 单工具结果占窗口最大比例
+    maxResultChars: 400000    # 单工具结果字符上限
+    aggregateMaxChars: 200000 # 单消息聚合字符上限
+    inlinePreviewChars: 2000  # 磁盘持久化时内联预览字符数
+    protectedTools:           # 受保护不截断的工具
+      - skill
+
+  # L2 逐条截断 — 软裁剪/硬清除，不消耗 LLM
+  snip:
+    softTrimThreshold: 0.30  # 工具结果占消息比例30%触发软裁剪
+    hardTrimThreshold: 0.50  # 工具结果占消息比例≥50%触发硬清除
+    headTailChars: 1500      # 软裁剪 head/tail 各保留字符数
+    protectedRecent: 3       # 保护最近N条 assistant 消息不裁剪
+    cacheTtlMinutes: 5       # 缓存 TTL 阈值(分钟)，低于此不裁剪
+
+  # L3 微压缩 — 时间/计数双重触发，不消耗 LLM
+  micro:
+    gapThresholdMinutes: 60  # 时间触发: ≥60min 无 assistant 消息
+    compactableThreshold: 5  # 计数触发: 可 compact 工具数阈值
+    keepCompactable: 5       # 保留最近N条 compactable 结果
+
+  # L4 自动摘要 — 消耗 1 次 LLM 调用
+  autoCompact:
+    summaryRatio: 0.70       # 前70%消息→摘要
+    adaptiveMinChunkRatio: 0.15  # 自适应分割最小 chunk 比例
+    maxMessageRatio: 0.10    # 平均消息占比>此值则缩小 chunk ratio
+    tailProtection: 20       # 最近N条始终保护不参与分割
+    maxConsecutiveFailures: 3   # 熔断器: L4连续失败次数上限
+    autoCompactBuffer: 13000   # 摘要后预留 token buffer
+
+  # L5 紧急降级 — 不消耗 LLM，L4熔断或入口C跳入
+  emergency:
+    foldThresholdChars: 5000 # 超过此字符数的文本块折叠为"[已折叠]"
+    keepEmergency: 5         # 紧急模式保留最近N条消息
+    ptlRetryDiscardRatio: 0.20  # PTL 重试每次丢弃最旧比例
+    ptlMaxRetries: 3         # PTL 重试最大次数
+
+  # 恢复管道 — L4 摘要完成后自动执行
+  recovery:
+    maxFiles: 5              # 文件恢复最大文件数
+    fileMaxTokens: 5000      # 单文件最大 tokens
+    fileTotalBudget: 50000   # 文件恢复总 token 预算
+    maxSkills: 5             # Skill 恢复最大数
+    skillMaxTokens: 5000     # 单 Skill 最大 tokens
+    skillTotalBudget: 25000  # Skill 恢复总 token 预算
+    memorySearchCount: 5     # 记忆 hybridSearch 条数
+
+  # 质量校验 — 四项校验标准
+  quality:
+    keywordCoverageRatio: 0.50  # 关键意图关键词覆盖率阈值
+
 # 会话时间线 / Web 展示偏好（与设置里三项开关语义对齐；供 bootstrap 等接口下发给前端）
 ui:
   timeline:

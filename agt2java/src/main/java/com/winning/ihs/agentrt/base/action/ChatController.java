@@ -6,7 +6,6 @@ import org.slf4j.LoggerFactory;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.lang.reflect.Method;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -35,7 +34,6 @@ import com.winning.ihs.agentrt.core.config.ProviderConfig;
 import com.winning.ihs.agentrt.core.project.Instance;
 import com.winning.ihs.agentrt.core.project.InstanceContext;
 import com.winning.ihs.agentrt.sess.state.SessionStateTracker;
-import com.winning.ihs.agentrt.sess.content.SessionTodo;
 import com.winning.ihs.agentrt.msg.core.ChatMessage;
 import com.winning.ihs.agentrt.msg.core.MsgPartType;
 
@@ -146,52 +144,32 @@ public class ChatController {
     }
 
     /**
-     * POST /todo/execute_async — 后台执行待办（不在会话区显示用户输入文本）。
+     * POST /todo/execute_async — 前端编排器驱动待办执行。
+     * 与 prompt_async 逻辑一致，仅标记当前为待办执行模式。
      */
     @PostMapping("/todo/execute_async")
     public ResponseEntity<Void> executeTodoAsync(@PathVariable String sessionID,
                                                  @RequestBody PromptRequest request,
                                                  @RequestParam(required = false) String directory) {
-        try {
-            String content = request.getContent() != null ? request.getContent().trim() : "";
-            if (content.isEmpty()) {
-                return ResponseEntity.badRequest().build();
+        String content = request.getContent() != null ? request.getContent().trim() : "";
+        if (content.isEmpty()) {
+            return ResponseEntity.badRequest().build();
+        }
+        log.info("Async todo execute received for session {}: {}", sessionID, content);
+        String resolvedModelId = PromptRequestResolver.resolveModelId(request);
+        final String workspaceDir = resolveWorkspaceDirectory(directory, sessionID);
+        executor.submit(() -> InstanceContext.run(workspaceDir, () -> {
+            try {
+                PromptService.INSTANCE.prompt(sessionID, content, request.getAgent(), resolvedModelId, request.getSystem());
+                GlobalBus.INSTANCE.broadcast("prompt_complete", Map.of("sessionID", sessionID));
+            } catch (Exception e) {
+                String stackTrace = e.toString();
+                if (e.getCause() != null) stackTrace += " | Cause: " + e.getCause().toString();
+                GlobalBus.INSTANCE.broadcast("prompt_error", Map.of("sessionID", sessionID, "error", e.getMessage(), "stackTrace", stackTrace));
+                log.error("Todo execute async error: {}", stackTrace);
             }
-            log.info("Async todo execute received for session {}: {}", sessionID, content);
-            SessionTodo.setExecutingTodos(sessionID, true);
-            com.winning.ihs.agentrt.sess.content.TodoExecutionTracker.onBatchExecuteStart(sessionID);
-            String resolvedModelId = PromptRequestResolver.resolveModelId(request);
-            final String workspaceDir = resolveWorkspaceDirectory(directory, sessionID);
-            executor.submit(() -> InstanceContext.run(workspaceDir, () -> {
-                try {
-                    invokePromptSyntheticPreferred(sessionID, content, request, resolvedModelId);
-                    GlobalBus.INSTANCE.broadcast("prompt_complete", Map.of("sessionID", sessionID));
-                } catch (Exception e) {
-                    String stackTrace = e.toString();
-                    if (e.getCause() != null) stackTrace += " | Cause: " + e.getCause().toString();
-                    GlobalBus.INSTANCE.broadcast("prompt_error", Map.of("sessionID", sessionID, "error", e.getMessage(), "stackTrace", stackTrace));
-                    log.error("Todo execute async error: {}", stackTrace);
-                }
-            }));
-            return ResponseEntity.noContent().build();
-        } catch (Throwable t) {
-            log.error("Todo execute async endpoint failed for session {}: {}", sessionID, t.toString(), t);
-            return ResponseEntity.internalServerError().build();
-        }
-    }
-
-    private static void invokePromptSyntheticPreferred(String sessionID, String content, PromptRequest request, String resolvedModelId) {
-        try {
-            Method syntheticMethod = PromptService.class.getMethod(
-                    "promptSyntheticUser",
-                    String.class, String.class, String.class, String.class, String.class);
-            syntheticMethod.invoke(PromptService.INSTANCE, sessionID, content, request.getAgent(), resolvedModelId, request.getSystem());
-        } catch (NoSuchMethodException noSuchMethod) {
-            log.warn("promptSyntheticUser not found at runtime, fallback to prompt for session {}", sessionID);
-            PromptService.INSTANCE.prompt(sessionID, content, request.getAgent(), resolvedModelId, request.getSystem());
-        } catch (Exception invokeError) {
-            throw new RuntimeException("invoke promptSyntheticUser failed", invokeError);
-        }
+        }));
+        return ResponseEntity.noContent().build();
     }
 
     private static String resolveWorkspaceDirectory(String queryDirectory, String sessionId) {
