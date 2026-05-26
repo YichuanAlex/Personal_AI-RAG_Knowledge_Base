@@ -60,8 +60,12 @@ class StorageInitializer {
                 String mode = props.getDeployment().getMode();
                 if ("cluster".equals(mode)) {
                     var cluster = props.getDeployment().getCluster();
-                    if (cluster != null && "false".equals(cluster.get("sessionDisk"))) {
-                        return false;
+                    if (cluster != null) {
+                        Object val = cluster.get("sessionDisk");
+                        // YAML 解析 boolean 值为 Boolean 对象而非 String，需兼容两种类型
+                        if (val != null && "false".equalsIgnoreCase(String.valueOf(val))) {
+                            return false;
+                        }
                     }
                     return true; // cluster 默认写盘（兼容旧行为）
                 }
@@ -89,9 +93,9 @@ class StorageInitializer {
                 if (props != null && props.getDeployment() != null) {
                     var standalone = props.getDeployment().getStandalone();
                     if (standalone != null) {
-                        String configured = standalone.get("sessionDir");  // 获取配置中的 sessionDir
-                        if (configured != null && !configured.isEmpty()) {
-                            dir = configured;  // 使用配置覆盖默认目录
+                        Object configured = standalone.get("sessionDir");
+                        if (configured != null && !String.valueOf(configured).isEmpty()) {
+                            dir = String.valueOf(configured);
                         }
                     }
                 }

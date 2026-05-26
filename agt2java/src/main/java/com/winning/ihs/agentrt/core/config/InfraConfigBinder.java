@@ -41,7 +41,8 @@ class InfraConfigBinder {
         Map<String, Object> deployMap = (Map<String, Object>) root.get("deployment");
         if (deployMap == null) return;
         if (deployMap.get("mode") instanceof String s) props.getDeployment().setMode(s);
-        if (deployMap.get("cluster") instanceof Map m) props.getDeployment().setCluster(m);
-        if (deployMap.get("standalone") instanceof Map m) props.getDeployment().setStandalone(m);
+        // cluster/standalone 的值可以是 Boolean/Number/String，故用 Map<String, Object>
+        if (deployMap.get("cluster") instanceof Map<?, ?> m) props.getDeployment().setCluster((Map<String, Object>) m);
+        if (deployMap.get("standalone") instanceof Map<?, ?> m) props.getDeployment().setStandalone((Map<String, Object>) m);
     }
 }

@@ -85,9 +85,9 @@ public class MemoryFactory {
         if (properties.getDeployment() != null) {
             var standalone = properties.getDeployment().getStandalone();
             if (standalone != null) {
-                String configured = standalone.get("memoryDir");
-                if (configured != null && !configured.isBlank()) {
-                    memoryDir = configured;
+                Object configured = standalone.get("memoryDir");
+                if (configured != null && !String.valueOf(configured).isBlank()) {
+                    memoryDir = String.valueOf(configured);
                 }
             }
         }

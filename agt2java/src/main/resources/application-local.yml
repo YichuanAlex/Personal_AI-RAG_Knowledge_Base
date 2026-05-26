@@ -11,7 +11,7 @@ datasources:
 
 logs:
   app:
-    dir: .run/logs
+    dir: /Users/admin/Documents/agentrt/.run/logs
     filename: agentrt.log
 
 # standalone 下记忆工具落盘到 deployment.standalone.memoryDir，需开启 memory
@@ -21,9 +21,9 @@ memory:
 deployment:
   mode: cluster
   standalone:
-    memoryDir: .run/data/memory
-    sessionDir: .run/data
-    jobLogDir: .run/logs/jobLog
+    memoryDir: /Users/admin/Documents/agentrt/.run/data/memory
+    sessionDir: /Users/admin/Documents/agentrt/.run/data
+    jobLogDir: /Users/admin/Documents/agentrt/.run/logs/jobLog
   cluster:
     sessionDisk: false
     session: agentrt

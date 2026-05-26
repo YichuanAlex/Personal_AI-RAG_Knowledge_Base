@@ -18,7 +18,7 @@ class MemoryFactoryTest {
     Path tmpDir;
 
     private String savedMode;
-    private Map<String, String> savedStandalone;
+    private Map<String, Object> savedStandalone;
     private boolean savedEnabled;
 
     @BeforeEach

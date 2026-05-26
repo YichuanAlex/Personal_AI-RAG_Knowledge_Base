@@ -19,8 +19,7 @@ public final class PlanTurnGuard {
 
     private static final int MAX_TODO_NUDGES_PER_TURN = 3;
     private static final int MAX_AUTO_EXECUTE_NUDGES = 3;
-    private static final int MAX_FINAL_REPORT_NUDGES = 2;
-    private static final int MIN_FINAL_REPORT_CHARS = 2500;
+    private static final int MAX_FINAL_REPORT_NUDGES = 1;
 
     /** 寒暄、致谢及身份/能力类元问题——不要求 todo_add，也不应反复 nudge。 */
     private static final Pattern NON_TASK_TURN = Pattern.compile(
@@ -206,38 +205,17 @@ public final class PlanTurnGuard {
         return max;
     }
 
-    /** 正文是否已包含完整报告常见收束标记。 */
-    public static boolean hasFinalReportMarkers(ChatMessage assistantMessage) {
-        if (assistantMessage == null || assistantMessage.getParts() == null) {
-            return false;
-        }
-        for (MessagePart part : assistantMessage.getParts()) {
-            if (part == null || part.getType() != MsgPartType.TEXT) {
-                continue;
-            }
-            String text = part.getText();
-            if (text == null || text.isBlank()) {
-                continue;
-            }
-            if (text.contains("免责声明") || text.contains("报告完") || text.contains("---\n\n**报告完**")) {
-                return true;
-            }
-        }
-        return false;
-    }
-
+    
     /**
      * 批量执行全部待办完成后，当前轮正文是否仍不足以收束。
-     * 返回 true 时应注入 finalReportReminder 并继续推理，而非立即 end-turn。
+     * 只在模型完全没有文本输出时才提醒（纯工具调用、无可交付内容）。
+     * 模型自然结束且有任意文本内容 → 不再催促，尊重模型的判断。
      */
     public static boolean shouldNudgeForFinalReport(ChatMessage assistantMessage, int nudgeCount) {
         if (nudgeCount >= MAX_FINAL_REPORT_NUDGES) {
             return false;
         }
-        if (hasFinalReportMarkers(assistantMessage)) {
-            return false;
-        }
-        return longestTextPartLength(assistantMessage) < MIN_FINAL_REPORT_CHARS;
+        return longestTextPartLength(assistantMessage) == 0;
     }
 
     public static int maxFinalReportNudges() {
@@ -252,36 +230,29 @@ public final class PlanTurnGuard {
     public static String continueBatchExecutionReminder(String lang) {
         if ("zh".equals(lang)) {
             return """
-                    批量执行尚未完成：仍有 pending 待办，或最终报告正文不足。
+                    批量执行尚未完成：仍有 pending 待办，或最终报告尚未输出。
                     - 继续执行剩余待办；每次 todo_add 只推进一条（pending→in_progress 或 in_progress→completed）
-                    - 全部完成后，用 write 工具写入完整 Markdown 报告文件，并在对话中输出可交付全文（≥2500字）
+                    - 全部完成后，输出完整可交付报告
                     - 禁止以「报告文件已生成」「核心结论速览」等摘要代替完整报告
                     """;
         }
         return """
-                Batch execution is not finished: pending todos remain or the final report text is too short.
-                Continue executing todos one step per todo_add call, then use write for the full Markdown report file and output the full report in chat.
+                Batch execution is not finished: pending todos remain or the final report has not been delivered.
+                Continue executing todos one step per todo_add call, then deliver the full report.
                 """;
     }
 
-    /** 全部待办完成后，推动模型输出完整最终报告（禁止仅 todo_add 收束）。 */
+    /** 全部待办完成但模型没有输出文本内容时，提醒模型给出总结。 */
     public static String finalReportReminder(String lang) {
         if ("zh".equals(lang)) {
             return """
-                    所有待办项已全部标记完成。请在本轮交付完整最终报告，要求：
-                    - 用 write 工具将完整 Markdown 报告写入工作区 .md 文件
-                    - 在对话中输出完整报告全文或明确引用该文件路径，不要省略章节
-                    - 每次 todo_add 只能单步更新，勿一次标记多项 completed
-                    - 报告须包含各章节要点与免责声明或「报告完」收束
-                    - 不要以过渡语或「我将开始撰写」结束，必须给出可交付的全文
+                    所有待办项已全部完成，但本轮尚未输出任何可交付内容。
+                    请简要总结执行结果与关键发现，作为本次任务的收束。
                     """;
         }
         return """
-                All todos are marked completed. Deliver the full final report in this turn:
-                - Use write to save the full Markdown report as a .md file in the workspace
-                - Output the complete report in chat or cite the file path; do not truncate
-                - Only one todo_add status change per call
-                - End with a disclaimer or explicit report completion marker
+                All todos are completed, but no deliverable content has been output yet.
+                Please provide a brief summary of the execution results and key findings.
                 """;
     }
 
@@ -317,6 +288,7 @@ public final class PlanTurnGuard {
                     - 从第一条 pending 待办开始执行
                     - 调用 todo_add 将当前项标记为 in_progress；每次 todo_add 只能改一条状态
                     - 完成当前项后再 todo_add 标记 completed，并推进下一条 in_progress
+                    - 必须按顺序执行——完成当前项后才能开始下一项，禁止跳步
                     - 直接开始工作，不要询问，不要输出分析报告
                     - 禁止以「已创建待办」「请告诉我」「如需开始」等文案结束
                     """;
@@ -325,8 +297,28 @@ public final class PlanTurnGuard {
                 Immediately start executing the todo list you just created. Do NOT just create todos — execute them.
                 - Start with the first pending todo
                 - Mark the current item as in_progress via todo_add
+                - After completing it, mark as completed via todo_add, then start the next item
+                - You MUST execute sequentially — finish current item before starting the next, no skipping
                 - Begin working directly, do NOT ask questions, do NOT output analysis
                 - Do NOT end with any variation of "todos created" or "let me know"
+                """;
+    }
+
+    /** 批量执行中：LLM 做了工作但未调 todo_add 更新状态时的提醒 */
+    public static String batchExecuteStatusReminder(String lang) {
+        if ("zh".equals(lang)) {
+            return """
+                    你刚完成了一项工作，但没有通过 todo_add 更新待办状态。
+                    请立即调用 todo_add 将当前正在执行的待办标记为 completed，
+                    然后将下一条 pending 待办标记为 in_progress。
+                    必须按顺序推进——只有当前项完成后才能开始下一项，禁止跳步。
+                    """;
+        }
+        return """
+                You just completed a task but did not update the todo status via todo_add.
+                Immediately call todo_add to mark the current in_progress todo as completed,
+                then mark the next pending todo as in_progress.
+                You MUST advance sequentially — only start the next item after the current one is completed. No skipping.
                 """;
     }
 }

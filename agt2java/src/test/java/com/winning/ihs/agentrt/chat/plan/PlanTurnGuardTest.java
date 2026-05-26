@@ -59,7 +59,7 @@ class PlanTurnGuardTest {
     void conversationalOnlyMatchesIdentityQuestions() {
         assertThat(PlanTurnGuard.isConversationalOnly("你是谁")).isTrue();
         assertThat(PlanTurnGuard.isConversationalOnly("你能做什么？")).isTrue();
-        assertThat(PlanTurnGuard.shouldNudgeForTodoList(
+        assertThat(PlanTurnGuard.shouldNudgeForTodoWrite(
                 "plan", "你是谁", new ChatMessage(), false, 0)).isFalse();
     }
 
@@ -67,7 +67,7 @@ class PlanTurnGuardTest {
     void shouldNudgeWhenPlanEndsWithoutTodoList() {
         ChatMessage assistant = new ChatMessage();
         assistant.setInfo(new MessageInfo());
-        assertThat(PlanTurnGuard.shouldNudgeForTodoList(
+        assertThat(PlanTurnGuard.shouldNudgeForTodoWrite(
                 "plan", "请做计划", assistant, false, 0)).isTrue();
     }
 
@@ -87,8 +87,8 @@ class PlanTurnGuardTest {
         part.setState(completed);
         assistant.getParts().add(part);
 
-        assertThat(PlanTurnGuard.hasSuccessfulTodoList(assistant)).isTrue();
-        assertThat(PlanTurnGuard.shouldNudgeForTodoList(
+        assertThat(PlanTurnGuard.hasSuccessfulTodoWrite(assistant)).isTrue();
+        assertThat(PlanTurnGuard.shouldNudgeForTodoWrite(
                 "plan", "请做计划", assistant, false, 0)).isFalse();
     }
 
@@ -96,12 +96,22 @@ class PlanTurnGuardTest {
     void shouldNotNudgeForSmallTalk() {
         ChatMessage assistant = new ChatMessage();
         assistant.setInfo(new MessageInfo());
-        assertThat(PlanTurnGuard.shouldNudgeForTodoList(
+        assertThat(PlanTurnGuard.shouldNudgeForTodoWrite(
                 "plan", "你好", assistant, false, 0)).isFalse();
     }
 
     @Test
-    void shouldNudgeForFinalReportWhenTextTooShort() {
+    void shouldNudgeForFinalReportWhenNoTextContent() {
+        ChatMessage assistant = new ChatMessage();
+        assistant.setInfo(new MessageInfo());
+        assistant.setParts(new ArrayList<>());
+        // 无文本 part → 只有工具调用，没有可交付内容
+
+        assertThat(PlanTurnGuard.shouldNudgeForFinalReport(assistant, 0)).isTrue();
+    }
+
+    @Test
+    void shouldNotNudgeForFinalReportWhenAnyTextPresent() {
         ChatMessage assistant = new ChatMessage();
         assistant.setInfo(new MessageInfo());
         assistant.setParts(new ArrayList<>());
@@ -110,32 +120,12 @@ class PlanTurnGuardTest {
         shortText.setText("只有一段很短的过渡语");
         assistant.getParts().add(shortText);
 
-        assertThat(PlanTurnGuard.shouldNudgeForFinalReport(assistant, 0)).isTrue();
-    }
-
-    @Test
-    void shouldNotNudgeForFinalReportWhenLongEnough() {
-        ChatMessage assistant = new ChatMessage();
-        assistant.setInfo(new MessageInfo());
-        assistant.setParts(new ArrayList<>());
-        MessagePart longText = new MessagePart();
-        longText.setType(MsgPartType.TEXT);
-        longText.setText("x".repeat(3000));
-        assistant.getParts().add(longText);
-
+        // 任意文本内容 → 不催促，尊重模型判断
         assertThat(PlanTurnGuard.shouldNudgeForFinalReport(assistant, 0)).isFalse();
     }
 
     @Test
-    void shouldNotNudgeForFinalReportWhenDisclaimerPresent() {
-        ChatMessage assistant = new ChatMessage();
-        assistant.setInfo(new MessageInfo());
-        assistant.setParts(new ArrayList<>());
-        MessagePart text = new MessagePart();
-        text.setType(MsgPartType.TEXT);
-        text.setText("简短正文\n\n## 免责声明\n仅供研究参考");
-        assistant.getParts().add(text);
-
-        assertThat(PlanTurnGuard.shouldNudgeForFinalReport(assistant, 0)).isFalse();
+    void shouldNotNudgeForFinalReportWhenNudgeLimitReached() {
+        assertThat(PlanTurnGuard.shouldNudgeForFinalReport(new ChatMessage(), 1)).isFalse();
     }
 }

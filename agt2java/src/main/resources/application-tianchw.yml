@@ -12,15 +12,15 @@ datasources:
 
 logs:
   app:
-    dir: .run/logs
+    dir: /Users/admin/Documents/agentrt/.run/logs
     filename: agentrt.log
 
 deployment:
   mode: standalone
   standalone:
-    memoryDir: .run/data/memory
-    sessionDir: .run/data
-    jobLogDir: .run/logs/jobLog
+    memoryDir: /Users/admin/Documents/agentrt/.run/data/memory
+    sessionDir: /Users/admin/Documents/agentrt/.run/data
+    jobLogDir: /Users/admin/Documents/agentrt/.run/logs/jobLog
   cluster:
     sessionDisk: false
     session: agentrt

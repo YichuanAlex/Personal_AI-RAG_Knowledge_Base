@@ -18,7 +18,6 @@ import com.winning.ihs.agentrt.msg.core.ChatMessage;
 import com.winning.ihs.agentrt.msg.core.ChatMsgType;
 import com.winning.ihs.agentrt.msg.core.MsgPartType;
 import org.springframework.ai.chat.messages.Message;
-import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.chat.messages.SystemMessage;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.chat.model.ChatResponse;
@@ -105,7 +104,15 @@ public class SessionProcessor {
                     }
                     ctx.getAssistantMessage().getInfo().setFinish("tool-calls");
                     if (SessionTodo.isExecutingTodos(sessionId)) {
-                        TodoExecutionTracker.onAssistantToolIteration(sessionId, ctx.getAssistantMessage());
+                        boolean needNudge = TodoExecutionTracker.onAssistantToolIteration(sessionId, ctx.getAssistantMessage());
+                        // 批量执行中 LLM 做了工作但没调 todo_add → 注入状态更新提醒
+                        if (needNudge && ctx.getAutoExecuteNudgeCount() < 3) {
+                            ctx.incrementAutoExecuteNudgeCount();
+                            log.warn("Batch-execute nudge #{} (work without todo_add) for session {}",
+                                    ctx.getAutoExecuteNudgeCount(), sessionId);
+                            ctx.setNudgeMessage(new SystemMessage(PlanTurnGuard.batchExecuteStatusReminder(
+                                    AgentRTProp.INSTANCE.getLanguage())));
+                        }
                     }
                     if (suspended) {
                         // __suspend 检测：agent turn 立即挂起，不再调用 LLM
@@ -131,15 +138,7 @@ public class SessionProcessor {
                         ctx.incrementAutoExecuteNudgeCount();
                         log.warn("Auto-execute nudge #{} (tool-calls path) for session {}",
                                 ctx.getAutoExecuteNudgeCount(), sessionId);
-                        ctx.setNudgeMessage(new UserMessage(PlanTurnGuard.autoExecuteReminder(AgentRTProp.INSTANCE.getLanguage())));
-                    }
-                    // Plan 智能体 todo_add 成功 → 计划已交付，结束本轮（避免反复调用 todo_add 死循环）
-                    if (PlanTurnGuard.isPlanAgent(agentAfterTools)
-                            && !SessionTodo.isExecutingTodos(sessionId)
-                            && PlanTurnGuard.hasSuccessfulTodoWrite(ctx.getAssistantMessage())) {
-                        log.info("Plan agent todo_add completed, ending turn for session {}", sessionId);
-                        ctx.getAssistantMessage().getInfo().setFinish("end-turn");
-                        return AfterLoopHandler.run(ctx);
+                        ctx.setNudgeMessage(new SystemMessage(PlanTurnGuard.autoExecuteReminder(AgentRTProp.INSTANCE.getLanguage())));
                     }
                     continue;
                 }
@@ -151,7 +150,7 @@ public class SessionProcessor {
                         agentName, userText, ctx.getAssistantMessage(), ctx.isSuspended(),
                         ctx.getPlanTodoNudgeCount())) {
                     ctx.incrementPlanTodoNudgeCount();
-                    ctx.setNudgeMessage(new UserMessage(PlanTurnGuard.todoDeliverableReminder(AgentRTProp.INSTANCE.getLanguage())));
+                    ctx.setNudgeMessage(new SystemMessage(PlanTurnGuard.todoDeliverableReminder(AgentRTProp.INSTANCE.getLanguage())));
                     continue;
                 }
 
@@ -173,7 +172,7 @@ public class SessionProcessor {
                     ctx.incrementAutoExecuteNudgeCount();
                     log.warn("Auto-execute nudge #{} for session {} — LLM output text without executing todos",
                             ctx.getAutoExecuteNudgeCount(), sessionId);
-                    ctx.setNudgeMessage(new UserMessage(PlanTurnGuard.autoExecuteReminder(AgentRTProp.INSTANCE.getLanguage())));
+                    ctx.setNudgeMessage(new SystemMessage(PlanTurnGuard.autoExecuteReminder(AgentRTProp.INSTANCE.getLanguage())));
                     continue;
                 }
 
@@ -230,18 +229,17 @@ public class SessionProcessor {
             log.info("Batch execution todo continuation nudge #{} for session {}",
                     ctx.getFinalReportNudgeCount(), sessionId);
             String reminder = PlanTurnGuard.continueBatchExecutionReminder(lang);
-            ctx.setNudgeMessage(new UserMessage(reminder));
+            ctx.setNudgeMessage(new SystemMessage(reminder));
             return null;
         }
 
         if (PlanTurnGuard.shouldNudgeForFinalReport(
                 ctx.getAssistantMessage(), ctx.getFinalReportNudgeCount())) {
             ctx.incrementFinalReportNudgeCount();
-            log.info("Final report nudge #{} for session {} (longest text={} chars)",
-                    ctx.getFinalReportNudgeCount(), sessionId,
-                    PlanTurnGuard.longestTextPartLength(ctx.getAssistantMessage()));
+            log.info("Final report nudge #{} for session {} (no text content)",
+                    ctx.getFinalReportNudgeCount(), sessionId);
             String reminder = PlanTurnGuard.finalReportReminder(lang);
-            ctx.setNudgeMessage(new UserMessage(reminder));
+            ctx.setNudgeMessage(new SystemMessage(reminder));
             return null;
         }
         trimTrailingAuxiliaryParts(ctx.getAssistantMessage().getParts());

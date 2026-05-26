@@ -36,7 +36,8 @@ public class ProviderAuthManager {
     private ProviderAuthManager() {
         AgentRTProp props = AgentRTProp.INSTANCE;
         // 获取会话数据目录路径
-        String dataDir = props.getDeployment().getStandalone().getOrDefault("sessionDir", ".run/data");
+        Object dataDirVal = props.getDeployment().getStandalone().getOrDefault("sessionDir", ".run/data");
+        String dataDir = String.valueOf(dataDirVal);
         // 认证状态持久化文件路径
         Path authFilePath = Paths.get(dataDir, "provider-auth.json");
         // 创建持久化服务和 OAuth 流程处理器

@@ -263,6 +263,14 @@ public class TodoAddTool {
                         "执行期间每次 todo_add 只能单步推进：pending→in_progress 或 in_progress→completed。"
                                 + "不能从 pending 直接跳到 completed，也不要一次改多条。");
             }
+            // 顺序校验：将某条标为 in_progress 时，其前面所有待办必须已完成（禁止跳步）
+            String newStatus = normalizeStatus(merged.get(idx).getStatus());
+            if ("in_progress".equals(newStatus) && !allPriorCompleted(existing, idx)) {
+                int firstIncomplete = firstIncompleteIndexBefore(existing, idx);
+                return new MergeResult(copyExistingList(existing), 0, rejectedCount + 1,
+                        "顺序执行校验失败：第 " + (firstIncomplete + 1) + " 条待办尚未完成，"
+                                + "不能跳到第 " + (idx + 1) + " 条。必须按顺序逐条完成。");
+            }
             return new MergeResult(merged, 1, rejectedCount, null);
         }
 
@@ -271,6 +279,14 @@ public class TodoAddTool {
             return new MergeResult(copyExistingList(existing), 0, rejectedCount + changed.size(),
                     "执行期间每次 todo_add 只能更新一条待办状态（pending→in_progress 或 in_progress→completed）。"
                             + "请逐条推进，不要一次标记多项 completed。");
+        }
+        // 顺序校验（同上单条逻辑）
+        String newStatus = normalizeStatus(merged.get(keepIdx).getStatus());
+        if ("in_progress".equals(newStatus) && !allPriorCompleted(existing, keepIdx)) {
+            int firstIncomplete = firstIncompleteIndexBefore(existing, keepIdx);
+            return new MergeResult(copyExistingList(existing), 0, rejectedCount + changed.size(),
+                    "顺序执行校验失败：第 " + (firstIncomplete + 1) + " 条待办尚未完成，"
+                            + "不能跳到第 " + (keepIdx + 1) + " 条。必须按顺序逐条完成。");
         }
 
         List<SessionTodo.Info> clamped = copyExistingList(existing);
@@ -343,6 +359,26 @@ public class TodoAddTool {
             return "completed";
         }
         return s;
+    }
+
+    /** 检查 index 之前的所有待办是否都已完成（顺序校验） */
+    private static boolean allPriorCompleted(List<SessionTodo.Info> todos, int index) {
+        for (int i = 0; i < index; i++) {
+            if (!"completed".equals(normalizeStatus(todos.get(i).getStatus()))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** 找到 index 之前第一条未完成的待办索引（用于错误提示） */
+    private static int firstIncompleteIndexBefore(List<SessionTodo.Info> todos, int index) {
+        for (int i = 0; i < index; i++) {
+            if (!"completed".equals(normalizeStatus(todos.get(i).getStatus()))) {
+                return i;
+            }
+        }
+        return -1;
     }
 
     private static List<SessionTodo.Info> copyExistingList(List<SessionTodo.Info> existing) {
