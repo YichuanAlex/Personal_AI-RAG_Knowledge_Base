@@ -337,6 +337,11 @@ deps.promptSubmitHandler.setTransport({
   postPrompt: (sid, dir, legacyTextSummary, opts, partsOverride) =>
     postPromptAsync("", sid, dir, legacyTextSummary, opts, props.systemPrompt, partsOverride),
   abortApi: async (sid, dir) => {
+    // 同步触发编排器取消——必须在 abort fetch 之前，
+    // 因为 SSE idle 先于 abort HTTP 响应到达，
+    // 若 cancel 在 abort 之后才触发，onAgentIdle 已先执行推进了
+    triggerOrchestratorCancel?.()
+
     const base = deps.getSessionBase()
     const prefix = base ? `${base}` : getAgentrtHttpPrefix()
     const url = withDirectory(`${prefix}/session/${encodeURIComponent(sid)}/abort`, dir)
@@ -355,8 +360,6 @@ deps.promptSubmitHandler.setTransport({
     if (!res.ok) {
       throw new Error(`POST abort failed: ${res.status} ${await res.text()}`)
     }
-    // 用户点击 Stop → 通知编排器取消（停止推进，保留"继续执行"入口）
-    triggerOrchestratorCancel?.()
   },
 })
 

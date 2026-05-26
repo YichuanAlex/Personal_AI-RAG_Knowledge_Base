@@ -11,17 +11,20 @@ function isPending(t: Todo): boolean {
   return normalizeTodoStatus(t) === "pending"
 }
 
+function isInProgress(t: Todo): boolean {
+  return normalizeTodoStatus(t) === "in_progress"
+}
+
 /**
  * 前端驱动待办执行编排器。
  *
  * 核心流程（逐条驱动）：
- * 1. 取第一条 pending 待办
+ * 1. 取第一条 in_progress(重新执行) 或 pending 待办
  * 2. 调 PUT /todo/{todoId} 标 in_progress（通过宿主 onUpdateTodoStatus 回调）
  * 3. 调 POST /prompt_async 发送执行 prompt（通过宿主 onSendSinglePrompt 回调）
  * 4. 等待 SSE session.status.idle（宿主 onSessionIdle 触发编排器 advance）
- * 5. 调 PUT /todo/{todoId} 标 completed
- * 6. 取下一条 pending → 重复循环
- * 7. 全部完成 → 编排器结束
+ * 5. idle 到达 → 推进下一条（completed 由后端 todowrite/SSE 负责，前端不预标）
+ * 6. 全部完成 → 编排器结束
  */
 export function useTodoBatchExecution(sessionID: Ref<string>, todos: Ref<Todo[]>) {
   const data = SessionDataContext.use()
@@ -33,7 +36,12 @@ export function useTodoBatchExecution(sessionID: Ref<string>, todos: Ref<Todo[]>
   const orchestratorError = ref<string | null>(null)
 
   const doneCount = computed(() => todos.value.filter((t) => isTodoCompleted(t)).length)
-  const pendingCount = computed(() => todos.value.filter((t) => isPending(t) || normalizeTodoStatus(t) === "in_progress").length)
+  const hasRunnable = computed(() =>
+    todos.value.some((t) => !isTodoCompleted(t) && normalizeTodoStatus(t) !== "cancelled"),
+  )
+  const hasStarted = computed(() =>
+    todos.value.some((t) => isInProgress(t) || isTodoCompleted(t)),
+  )
   const allDone = computed(
     () =>
       todos.value.length > 0 &&
@@ -60,11 +68,11 @@ export function useTodoBatchExecution(sessionID: Ref<string>, todos: Ref<Todo[]>
   )
 
   const showExecuteAll = computed(
-    () => canExecute.value && pendingCount.value > 0 && doneCount.value === 0 && !isExecuting.value && !isBusy.value && !orchestratorRunning.value,
+    () => canExecute.value && hasRunnable.value && !hasStarted.value && !isExecuting.value && !isBusy.value && !orchestratorRunning.value,
   )
 
   const showContinue = computed(
-    () => canExecute.value && pendingCount.value > 0 && doneCount.value > 0 && !isExecuting.value && !isBusy.value && !orchestratorRunning.value,
+    () => canExecute.value && hasRunnable.value && hasStarted.value && !isExecuting.value && !isBusy.value && !orchestratorRunning.value,
   )
 
   const executeDisabled = computed(() => orchestratorRunning.value || isExecuting.value || isBusy.value)
@@ -88,30 +96,19 @@ export function useTodoBatchExecution(sessionID: Ref<string>, todos: Ref<Todo[]>
     const sid = sessionID.value
     if (!sid || executeDisabled.value) return
 
-    // 编排器启动前，清理上次取消遗留的 in_progress 状态：
-    // 取消时 onAgentIdle 不会触发，LLM 已完成的 todo 会卡在 in_progress
-    const stuckInProgress = todos.value.filter(
-      (t) => normalizeTodoStatus(t) === "in_progress" && !isTodoCompleted(t),
-    )
-    if (data.updateTodoStatus && stuckInProgress.length > 0) {
-      for (const t of stuckInProgress) {
-        if (t.id) {
-          try { await data.updateTodoStatus(sid, t.id, "completed") } catch {}
-        }
-      }
-    }
-
+    // 队列：in_progress（被中断的，重新执行）+ pending（未开始的）
+    const inProgressTodos = todos.value.filter((t) => isInProgress(t) && !isTodoCompleted(t))
     const pendingTodos = todos.value.filter((t) => isPending(t))
-    if (pendingTodos.length === 0) return
+    const queue = [...inProgressTodos, ...pendingTodos]
+    if (queue.length === 0) return
 
     orchestratorRunning.value = true
-    orchestratorQueue.value = [...pendingTodos]
+    orchestratorQueue.value = queue
     orchestratorCurrentIndex.value = 0
     orchestratorError.value = null
 
     data.requestScrollToBottom?.()
 
-    // 启动第一条待办
     await advanceToNext(sid)
   }
 
@@ -162,10 +159,9 @@ export function useTodoBatchExecution(sessionID: Ref<string>, todos: Ref<Todo[]>
    * SSE idle 回调：LLM 完成当前待办执行。
    * 由宿主在 onSessionIdle 中调用此方法。
    *
-   * always-advance 逻辑：idle 到达时，无论 store 中 todo 状态是否已更新
-   * （todo SSE 事件可能在 idle 之后才到达），都标记当前条 completed 并推进下一条。
-   * 若用户点击了 Stop（cancelOrchestrator 被调用），orchestratorRunning 已为 false，
-   * 此方法会直接 return 不推进。
+   * 只推进下一条，不标记 completed——completed 由后端 todowrite/SSE 负责。
+   * 若 cancelOrchestrator 已被调用（用户 Stop），orchestratorRunning 为 false，
+   * 此方法直接 return 不推进。
    */
   async function onAgentIdle(): Promise<void> {
     if (!orchestratorRunning.value) return
@@ -173,17 +169,10 @@ export function useTodoBatchExecution(sessionID: Ref<string>, todos: Ref<Todo[]>
     if (!sid) return
 
     const idx = orchestratorCurrentIndex.value
-    const queue = orchestratorQueue.value
-    const todo = queue[idx]
 
-    // 标当前条 completed（即使 SSE todo 更新还未到达，也主动标记）
-    if (todo?.id && data.updateTodoStatus) {
-      try { await data.updateTodoStatus(sid, todo.id, "completed") } catch {}
-    }
-
-    // 推进到下一条
+    // 推进到下一条（completed 由后端 todowrite/SSE 更新，前端不预标）
     orchestratorCurrentIndex.value = idx + 1
-    if (orchestratorCurrentIndex.value >= queue.length) {
+    if (orchestratorCurrentIndex.value >= orchestratorQueue.value.length) {
       finishOrchestrator()
       return
     }
