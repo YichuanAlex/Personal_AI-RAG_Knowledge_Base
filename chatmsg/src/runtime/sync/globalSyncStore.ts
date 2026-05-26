@@ -33,8 +33,7 @@ export interface GlobalSyncChildState {
   part: Record<string, Part[] | undefined>
   session_diff: Record<string, FileDiff[] | undefined>
   todo: Record<string, unknown[] | undefined>
-  executingTodos?: Record<string, boolean | undefined>
-  permission: Record<string, PermissionRequestRow[] | undefined>
+    permission: Record<string, PermissionRequestRow[] | undefined>
   session_status: Record<string, { type: string } | undefined>
   config?: { share?: string }
   limit: number

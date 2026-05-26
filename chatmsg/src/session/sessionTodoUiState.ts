@@ -101,7 +101,7 @@ export function isPlanSourceTodoList(todos: Todo[]): boolean {
 }
 
 /**
- * 批量执行期：仅由 todo 真实状态 + 会话 busy 判定（不用前端抢先置 executingTodos）。
+ * 批量执行期：由 todo 真实状态 + 会话 busy 判定。
  * 用于 Dock 展开、隐藏时间线 todo_add、过渡语等。
  */
 export function isBatchExecutionActive(

@@ -14,21 +14,7 @@
     }"
   >
     <div v-if="todosList.length" data-component="todos" class="todo-timeline-panel">
-      <div v-if="showBatchActions" class="todo-timeline-panel__batch">
-        <button
-          v-if="!isCurrentAgentPlan"
-          type="button"
-          :disabled="executeDisabled"
-          class="todo-timeline-btn todo-timeline-btn--primary"
-          @click.stop="executeAllPending"
-        >
-          开始执行
-        </button>
-        <div v-if="isCurrentAgentPlan" class="todo-timeline-panel__hint todo-timeline-panel__hint--warn">
-          Plan 模式不能执行待办，请切智能体
-        </div>
-      </div>
-
+      
       <div class="todo-timeline" role="list">
         <div
           v-for="(todo, i) in todosList"
@@ -58,8 +44,8 @@
       <div v-if="!isPlanSource" class="todo-timeline-panel__hint">
         待办将自动执行，无需手动确认。
       </div>
-      <div v-if="isPlanSource && !data.executeTodo" class="todo-timeline-panel__hint">
-        当前页面未绑定待办执行回调，仅支持查看。
+      <div v-if="isPlanSource" class="todo-timeline-panel__hint">
+        当前页面仅支持查看待办，请在 Dock 栏执行。
       </div>
     </div>
   </BasicTool>
@@ -86,7 +72,6 @@ const props = defineProps<ToolProps>()
 const data = SessionDataContext.use()
 
 const { t } = useI18n()
-const executingIndex = ref<number | null>(null)
 
 function isCompleted(t: Todo): boolean {
   return isTodoCompleted(t)
@@ -153,8 +138,6 @@ function statusLabel(todo: Todo): string {
   return "未执行"
 }
 
-const showBatchActions = computed(() => false)
-
 const showInTimeline = computed(() => {
   if (props.tool !== "todo_add") return true
   const sid = sessionID.value
@@ -177,50 +160,6 @@ const showInTimeline = computed(() => {
   return shouldShowTodosToolInTimeline(data.store, sid, messageID, partID, stub)
 })
 
-const executeDisabled = computed(() => executingIndex.value !== null)
-
-/** 当前输入区选中的智能体是否为 Plan（Plan 禁止执行待办） */
-const isCurrentAgentPlan = computed(() => {
-  const name = data.getCurrentAgentName?.() ?? ""
-  return name.toLowerCase() === "plan"
-})
-
-function executeAllPending() {
-  if (!sessionID.value || !data.executeTodo) return
-  if (executeDisabled.value) return
-  const pendingTodos = todosList.value.filter((x) => isPending(x))
-  if (pendingTodos.length === 0) return
-
-  const sid = sessionID.value!
-  const executeTodo = data.executeTodo
-  data.requestScrollToBottom?.()
-
-  const combinedContent =
-    "请逐一执行以下待办项：\n" +
-    pendingTodos
-      .map((t, i) => {
-        const content = typeof t.content === "string" ? t.content.trim() : ""
-        return `${i + 1}. ${content}`
-      })
-      .join("\n")
-
-  const firstIdx = todosList.value.findIndex((t) => t === pendingTodos[0])
-  if (firstIdx >= 0) executingIndex.value = firstIdx
-
-  void (async () => {
-    try {
-      await executeTodo({
-        sessionID: sid,
-        todo: { content: combinedContent, status: "pending" } as Todo,
-        index: firstIdx >= 0 ? firstIdx : 0,
-        sourceTool: props.tool,
-        executeAll: true,
-      })
-    } finally {
-      executingIndex.value = null
-    }
-  })()
-}
 </script>
 
 <style scoped>

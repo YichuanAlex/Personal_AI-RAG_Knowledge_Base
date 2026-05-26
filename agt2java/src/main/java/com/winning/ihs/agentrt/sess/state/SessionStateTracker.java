@@ -4,7 +4,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.winning.ihs.agentrt.base.utils.GlobalBus;
-import com.winning.ihs.agentrt.sess.content.SessionTodo;
 import org.springframework.stereotype.Component;
 
 import java.util.LinkedHashMap;
@@ -53,9 +52,7 @@ public class SessionStateTracker {
             state.busy = false;
             log.info("Session {} is now idle", sessionId);
         }
-        // 清除待办执行标记（全部执行结束）
-        SessionTodo.setExecutingTodos(sessionId, false);
-
+        
         // 推送 session.status SSE 事件 → 前端 WorkingModel 据此结束打字机状态
         Map<String, Object> properties = new LinkedHashMap<>();
         properties.put("sessionID", sessionId);

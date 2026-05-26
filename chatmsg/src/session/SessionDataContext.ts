@@ -79,11 +79,7 @@ export type SessionDataStore = {
   todo?: {
     [sessionID: string]: Todo[]
   }
-  /** 某会话是否正在执行待办（"开始执行"触发后置 true，idle 后清除） */
-  executingTodos?: {
-    [sessionID: string]: boolean
-  }
-  message: {
+    message: {
     [sessionID: string]: Message[]
   }
   part: {
@@ -107,14 +103,6 @@ export type QuestionReplyFn = (input: { requestID: string; answers: string[][] }
 export type QuestionRejectFn = (input: { requestID: string }) => void
 
 export type NavigateToSessionFn = (sessionID: string) => void
-export type TodoExecuteFn = (input: {
-  sessionID: string
-  todo: Todo
-  index: number
-  sourceTool: string
-  /** 是否为「开始执行」合并提交 */
-  executeAll?: boolean
-}) => void | Promise<void>
 
 /** 编排器回调：按 id 单条更新 todo 状态（调 PUT /session/{sid}/todo/{todoId}） */
 export type UpdateTodoStatusFn = (sessionID: string, todoId: string, status: string) => Promise<void>
@@ -139,8 +127,7 @@ export type SessionDataContextProviderProps = {
   onQuestionReply?: QuestionReplyFn
   onQuestionReject?: QuestionRejectFn
   onNavigateToSession?: NavigateToSessionFn
-  onTodoExecute?: TodoExecuteFn
-  /** 编排器回调：按 id 单条更新 todo 状态（调 PUT /session/{sid}/todo/{todoId}） */
+    /** 编排器回调：按 id 单条更新 todo 状态（调 PUT /session/{sid}/todo/{todoId}） */
   onUpdateTodoStatus?: UpdateTodoStatusFn
   /** 编排器回调：发送单条执行 prompt（调 POST /session/{sid}/prompt_async） */
   onSendSinglePrompt?: SendSinglePromptFn
@@ -161,8 +148,7 @@ export type SessionData = {
   rejectSurface?: SurfaceReplyFn
   replyToQuestion?: QuestionReplyFn
   rejectQuestion?: QuestionRejectFn
-  executeTodo?: TodoExecuteFn
-  /** 编排器回调：按 id 单条更新 todo 状态 */
+    /** 编排器回调：按 id 单条更新 todo 状态 */
   updateTodoStatus?: UpdateTodoStatusFn
   /** 编排器回调：发送单条执行 prompt */
   sendSinglePrompt?: SendSinglePromptFn
@@ -224,8 +210,7 @@ const bundle = SimpleContext.create({
       rejectSurface: props.onSurfaceReject,
       replyToQuestion: props.onQuestionReply,
       rejectQuestion: props.onQuestionReject,
-      executeTodo: props.onTodoExecute,
-      updateTodoStatus: props.onUpdateTodoStatus,
+            updateTodoStatus: props.onUpdateTodoStatus,
       sendSinglePrompt: props.onSendSinglePrompt,
       registerOrchestratorIdle: effectiveRegister,
       triggerOrchestratorIdle: props.onRegisterOrchestratorIdle ? undefined : triggerOrchestratorIdle,

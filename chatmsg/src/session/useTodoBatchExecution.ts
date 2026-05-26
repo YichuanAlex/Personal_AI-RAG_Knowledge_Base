@@ -33,7 +33,7 @@ export function useTodoBatchExecution(sessionID: Ref<string>, todos: Ref<Todo[]>
   const orchestratorError = ref<string | null>(null)
 
   const doneCount = computed(() => todos.value.filter((t) => isTodoCompleted(t)).length)
-  const pendingCount = computed(() => todos.value.filter((t) => isPending(t)).length)
+  const pendingCount = computed(() => todos.value.filter((t) => isPending(t) || normalizeTodoStatus(t) === "in_progress").length)
   const allDone = computed(
     () =>
       todos.value.length > 0 &&
@@ -56,7 +56,7 @@ export function useTodoBatchExecution(sessionID: Ref<string>, todos: Ref<Todo[]>
   })
 
   const canExecute = computed(() =>
-    Boolean(sessionID.value && (data.updateTodoStatus || data.executeTodo)),
+    Boolean(sessionID.value && data.updateTodoStatus),
   )
 
   const showExecuteAll = computed(
@@ -87,6 +87,20 @@ export function useTodoBatchExecution(sessionID: Ref<string>, todos: Ref<Todo[]>
   async function runBatchExecute() {
     const sid = sessionID.value
     if (!sid || executeDisabled.value) return
+
+    // 编排器启动前，清理上次取消遗留的 in_progress 状态：
+    // 取消时 onAgentIdle 不会触发，LLM 已完成的 todo 会卡在 in_progress
+    const stuckInProgress = todos.value.filter(
+      (t) => normalizeTodoStatus(t) === "in_progress" && !isTodoCompleted(t),
+    )
+    if (data.updateTodoStatus && stuckInProgress.length > 0) {
+      for (const t of stuckInProgress) {
+        if (t.id) {
+          try { await data.updateTodoStatus(sid, t.id, "completed") } catch {}
+        }
+      }
+    }
+
     const pendingTodos = todos.value.filter((t) => isPending(t))
     if (pendingTodos.length === 0) return
 
@@ -141,20 +155,16 @@ export function useTodoBatchExecution(sessionID: Ref<string>, todos: Ref<Todo[]>
     const agent = data.getCurrentAgentName?.() ?? ""
     if (data.sendSinglePrompt) {
       data.sendSinglePrompt(sid, content, agent)
-    } else if (data.executeTodo) {
-      // 降级：使用旧的 executeTodo 回调（不带 executeAll）
-      data.executeTodo({
-        sessionID: sid,
-        todo: { ...todo, status: "in_progress" } as Todo,
-        index: idx,
-        sourceTool: "todo_add",
-      })
     }
   }
 
   /**
    * SSE idle 回调：LLM 完成当前待办执行。
    * 由宿主在 onSessionIdle 中调用此方法。
+   *
+   * 判断逻辑：检查 store 中当前 todo 的实时状态。
+   * - completed → 正常完成，标 completed 并推进下一条
+   * - in_progress / pending → 用户 abort（输入区停止按钮），编排器暂停
    */
   async function onAgentIdle(): Promise<void> {
     if (!orchestratorRunning.value) return
@@ -165,13 +175,23 @@ export function useTodoBatchExecution(sessionID: Ref<string>, todos: Ref<Todo[]>
     const queue = orchestratorQueue.value
     const todo = queue[idx]
 
-    // 标当前条 completed
-    if (todo?.id && data.updateTodoStatus) {
-      try {
-        await data.updateTodoStatus(sid, todo.id, "completed")
-      } catch (e) {
-        // 标 completed 失败，但 LLM 已执行完，继续推进
+    // 检查 store 中当前 todo 的实时状态
+    const liveTodos = data.store.todo?.[sid]
+    const liveTodo = liveTodos?.find((t) => t.id === todo?.id)
+    const liveStatus = liveTodo ? normalizeTodoStatus(liveTodo) : ""
+
+    if (isTodoCompleted(liveTodo ?? todo)) {
+      // LLM 正常完成了此待办，确保 store 标为 completed
+      if (todo?.id && data.updateTodoStatus && liveStatus !== "completed") {
+        try {
+          await data.updateTodoStatus(sid, todo.id, "completed")
+        } catch {}
       }
+    } else {
+      // 用户通过输入区"停止"按钮 abort，LLM 没完成此待办
+      // 编排器暂停，保留"继续执行"入口
+      finishOrchestrator()
+      return
     }
 
     // 推进到下一条
@@ -212,6 +232,6 @@ export function useTodoBatchExecution(sessionID: Ref<string>, todos: Ref<Todo[]>
     orchestratorProgress,
     orchestratorError,
     onAgentIdle,
-    hasExecuteCallback: computed(() => Boolean(data.executeTodo || data.sendSinglePrompt)),
+    hasExecuteCallback: computed(() => Boolean(data.sendSinglePrompt)),
   }
 }

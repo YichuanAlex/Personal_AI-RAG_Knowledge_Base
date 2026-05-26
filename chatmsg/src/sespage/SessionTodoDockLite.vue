@@ -30,7 +30,6 @@ const {
   runBatchExecute,
   orchestratorRunning,
   orchestratorProgress,
-  cancelOrchestrator,
   onAgentIdle,
 } = batch
 
@@ -85,21 +84,13 @@ defineExpose({ onAgentIdle })
         <span class="session-todo-dock-lite__arrow">{{ collapsed ? "▾" : "▴" }}</span>
       </button>
       <div
-          v-if="showHeaderExecute || orchestratorRunning"
+          v-if="showHeaderExecute"
           class="session-todo-dock-lite__header-actions"
           @click.stop
           @mousedown.stop
         >
           <button
-            v-if="orchestratorRunning"
-            type="button"
-            class="session-todo-dock-lite__btn session-todo-dock-lite__btn--cancel"
-            @click="cancelOrchestrator()"
-          >
-            取消执行
-          </button>
-          <button
-            v-if="showExecuteAll && !orchestratorRunning"
+            v-if="showExecuteAll"
             type="button"
             class="session-todo-dock-lite__btn session-todo-dock-lite__btn--primary"
             :disabled="executeDisabled || isCurrentAgentPlan"
@@ -108,7 +99,7 @@ defineExpose({ onAgentIdle })
             开始执行
           </button>
           <button
-            v-if="showContinue && !orchestratorRunning"
+            v-if="showContinue"
             type="button"
             class="session-todo-dock-lite__btn session-todo-dock-lite__btn--primary"
             :disabled="executeDisabled || isCurrentAgentPlan"
@@ -252,15 +243,6 @@ defineExpose({ onAgentIdle })
   border-color: #4096ff;
 }
 
-.session-todo-dock-lite__btn--cancel {
-  border: 1px solid #ff4d4f;
-  background: transparent;
-  color: #ff4d4f;
-}
-
-.session-todo-dock-lite__btn--cancel:hover {
-  background: #fff1f0;
-}
 
 .session-todo-dock-lite__list {
   position: relative;
