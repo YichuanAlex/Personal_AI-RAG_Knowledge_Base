@@ -37,19 +37,25 @@ public final class TodoExecutionTracker {
     }
 
     /**
-     * 助手一轮 tool-calls 结束后：若本轮有实质性工具完成且未通过 todo_add 更新，自动推进一步。
+     * 助手一轮 tool-calls 结束后：检查是否需要注入 todo_add 状态更新提醒。
+     *
+     * 不再自动推进——旧逻辑盲标 in_progress→completed，不校验工作是否对应当前待办，
+     * 导致 LLM 跳步时仍把被跳过的待办标为 completed。
+     *
+     * @return true 表示 LLM 做了实质工作但没调 todo_add，需要注入 nudge 提醒
      */
-    public static void onAssistantToolIteration(String sessionId, ChatMessage assistantMessage) {
+    public static boolean onAssistantToolIteration(String sessionId, ChatMessage assistantMessage) {
         if (sessionId == null || sessionId.isBlank() || !SessionTodo.isExecutingTodos(sessionId)) {
-            return;
+            return false;
         }
         if (PlanTurnGuard.hasSuccessfulTodoWrite(assistantMessage)) {
-            return;
+            return false;
         }
         if (!hasCompletedWorkTool(assistantMessage)) {
-            return;
+            return false;
         }
-        advanceOneStep(sessionId);
+        log.info("onAssistantToolIteration: session {} — work done without todo_add, nudge needed", sessionId);
+        return true;
     }
 
     /** 会话 idle 时收束：将剩余 pending/in_progress 标为 completed（用户已触发全部执行）。 */
@@ -74,27 +80,7 @@ public final class TodoExecutionTracker {
         }
     }
 
-    private static void advanceOneStep(String sessionId) {
-        List<SessionTodo.Info> todos = SessionTodo.get(sessionId);
-        int inProgressIdx = firstIndexWithStatus(todos, "in_progress");
-        if (inProgressIdx >= 0) {
-            log.info("advanceOneStep: session {} complete index {}", sessionId, inProgressIdx);
-            SessionTodo.updateStatus(sessionId, inProgressIdx, "completed");
-            todos = SessionTodo.get(sessionId);
-            int nextPending = firstIndexWithStatus(todos, "pending");
-            if (nextPending >= 0) {
-                log.info("advanceOneStep: session {} start index {} in_progress", sessionId, nextPending);
-                SessionTodo.updateStatus(sessionId, nextPending, "in_progress");
-            }
-            return;
-        }
-        int firstPending = firstIndexWithStatus(todos, "pending");
-        if (firstPending >= 0) {
-            log.info("advanceOneStep: session {} start first pending index {}", sessionId, firstPending);
-            SessionTodo.updateStatus(sessionId, firstPending, "in_progress");
-        }
-    }
-
+    
     private static boolean hasCompletedWorkTool(ChatMessage assistantMessage) {
         if (assistantMessage == null || assistantMessage.getParts() == null) {
             return false;
