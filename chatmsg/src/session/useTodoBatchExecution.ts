@@ -162,9 +162,10 @@ export function useTodoBatchExecution(sessionID: Ref<string>, todos: Ref<Todo[]>
    * SSE idle 回调：LLM 完成当前待办执行。
    * 由宿主在 onSessionIdle 中调用此方法。
    *
-   * 判断逻辑：检查 store 中当前 todo 的实时状态。
-   * - completed → 正常完成，标 completed 并推进下一条
-   * - in_progress / pending → 用户 abort（输入区停止按钮），编排器暂停
+   * always-advance 逻辑：idle 到达时，无论 store 中 todo 状态是否已更新
+   * （todo SSE 事件可能在 idle 之后才到达），都标记当前条 completed 并推进下一条。
+   * 若用户点击了 Stop（cancelOrchestrator 被调用），orchestratorRunning 已为 false，
+   * 此方法会直接 return 不推进。
    */
   async function onAgentIdle(): Promise<void> {
     if (!orchestratorRunning.value) return
@@ -175,23 +176,9 @@ export function useTodoBatchExecution(sessionID: Ref<string>, todos: Ref<Todo[]>
     const queue = orchestratorQueue.value
     const todo = queue[idx]
 
-    // 检查 store 中当前 todo 的实时状态
-    const liveTodos = data.store.todo?.[sid]
-    const liveTodo = liveTodos?.find((t) => t.id === todo?.id)
-    const liveStatus = liveTodo ? normalizeTodoStatus(liveTodo) : ""
-
-    if (isTodoCompleted(liveTodo ?? todo)) {
-      // LLM 正常完成了此待办，确保 store 标为 completed
-      if (todo?.id && data.updateTodoStatus && liveStatus !== "completed") {
-        try {
-          await data.updateTodoStatus(sid, todo.id, "completed")
-        } catch {}
-      }
-    } else {
-      // 用户通过输入区"停止"按钮 abort，LLM 没完成此待办
-      // 编排器暂停，保留"继续执行"入口
-      finishOrchestrator()
-      return
+    // 标当前条 completed（即使 SSE todo 更新还未到达，也主动标记）
+    if (todo?.id && data.updateTodoStatus) {
+      try { await data.updateTodoStatus(sid, todo.id, "completed") } catch {}
     }
 
     // 推进到下一条

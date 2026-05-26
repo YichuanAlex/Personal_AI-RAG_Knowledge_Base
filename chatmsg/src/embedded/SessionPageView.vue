@@ -268,6 +268,7 @@ provide("i18n", { locale: "zh-CN", t: deps.language.t })
 
 // 提取编排器 idle 触发函数，供 SSE idle 回调使用（避免在非 setup 上下文调 use）
 const triggerOrchestratorIdle = sessionCtx.triggerOrchestratorIdle
+const triggerOrchestratorCancel = sessionCtx.triggerOrchestratorCancel
 
 // ===== Todo 执行进度轮询 =====
 const todoPollTimer = ref<ReturnType<typeof setInterval> | undefined>(undefined)
@@ -354,6 +355,8 @@ deps.promptSubmitHandler.setTransport({
     if (!res.ok) {
       throw new Error(`POST abort failed: ${res.status} ${await res.text()}`)
     }
+    // 用户点击 Stop → 通知编排器取消（停止推进，保留"继续执行"入口）
+    triggerOrchestratorCancel?.()
   },
 })
 

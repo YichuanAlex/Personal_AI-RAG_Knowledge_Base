@@ -113,7 +113,12 @@ export type SendSinglePromptFn = (sessionID: string, content: string, agent?: st
 /** 编排器 idle 推进回调：SSE idle 时宿主调用，编排器推进到下一条待办 */
 export type OrchestratorIdleFn = () => Promise<void>
 
+/** 编排器取消回调：用户点击 Stop 时宿主调用，编排器停止推进 */
+export type OrchestratorCancelFn = () => void
+
 export type RegisterOrchestratorIdleFn = (fn: OrchestratorIdleFn) => void
+
+export type RegisterOrchestratorCancelFn = (fn: OrchestratorCancelFn) => void
 
 export type GetCurrentAgentNameFn = () => string
 export type RequestScrollToBottomFn = () => void
@@ -133,6 +138,8 @@ export type SessionDataContextProviderProps = {
   onSendSinglePrompt?: SendSinglePromptFn
   /** 注册编排器 idle 回调：DockLite 组件注册其 orchestrator.onAgentIdle */
   onRegisterOrchestratorIdle?: RegisterOrchestratorIdleFn
+  /** 注册编排器 cancel 回调：DockLite 组件注册其 orchestrator.cancelOrchestrator */
+  onRegisterOrchestratorCancel?: RegisterOrchestratorCancelFn
   /** 输入区当前选中的智能体（用于待办执行门禁，不自动切换） */
   getCurrentAgentName?: GetCurrentAgentNameFn
   /** 请求滚动到底部（如点击"开始执行"时触发贴底滚动） */
@@ -156,6 +163,10 @@ export type SessionData = {
   triggerOrchestratorIdle?: OrchestratorIdleFn
   /** 注册编排器 idle 回调 */
   registerOrchestratorIdle?: RegisterOrchestratorIdleFn
+  /** 触发编排器取消（用户点击 Stop 时宿主调用） */
+  triggerOrchestratorCancel?: OrchestratorCancelFn
+  /** 注册编排器 cancel 回调 */
+  registerOrchestratorCancel?: RegisterOrchestratorCancelFn
   getCurrentAgentName?: GetCurrentAgentNameFn
   requestScrollToBottom?: RequestScrollToBottomFn
   /** 未传 `onNavigateToSession` 时由库内默认实现跳转（与 useSessionList 路径一致） */
@@ -200,7 +211,13 @@ const bundle = SimpleContext.create({
     const registerOrchestratorIdle: RegisterOrchestratorIdleFn = (fn) => { orchestratorIdleFn = fn }
     const triggerOrchestratorIdle: OrchestratorIdleFn = () => orchestratorIdleFn?.() ?? Promise.resolve()
 
+    // 编排器 cancel 回调桥接：DockLite 注册 → SessionPageView 在用户 Stop 时触发
+    let orchestratorCancelFn: OrchestratorCancelFn | undefined
+    const registerOrchestratorCancel: RegisterOrchestratorCancelFn = (fn) => { orchestratorCancelFn = fn }
+    const triggerOrchestratorCancel: OrchestratorCancelFn = () => orchestratorCancelFn?.()
+
     const effectiveRegister = props.onRegisterOrchestratorIdle ?? registerOrchestratorIdle
+    const effectiveRegisterCancel = props.onRegisterOrchestratorCancel ?? registerOrchestratorCancel
 
     return {
       store: props.data,
@@ -214,6 +231,8 @@ const bundle = SimpleContext.create({
       sendSinglePrompt: props.onSendSinglePrompt,
       registerOrchestratorIdle: effectiveRegister,
       triggerOrchestratorIdle: props.onRegisterOrchestratorIdle ? undefined : triggerOrchestratorIdle,
+      registerOrchestratorCancel: effectiveRegisterCancel,
+      triggerOrchestratorCancel: props.onRegisterOrchestratorCancel ? undefined : triggerOrchestratorCancel,
       getCurrentAgentName: props.getCurrentAgentName,
       requestScrollToBottom: props.requestScrollToBottom,
       navigateToSession,

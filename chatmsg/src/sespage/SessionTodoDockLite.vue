@@ -31,12 +31,16 @@ const {
   orchestratorRunning,
   orchestratorProgress,
   onAgentIdle,
+  cancelOrchestrator,
 } = batch
 
-// 注册编排器 idle 回调到 SessionDataContext，供宿主在 SSE idle 时触发推进
+// 注册编排器 idle 和 cancel 回调到 SessionDataContext
 const sessionData = SessionDataContext.use()
 if (sessionData.registerOrchestratorIdle) {
   sessionData.registerOrchestratorIdle(onAgentIdle)
+}
+if (sessionData.registerOrchestratorCancel) {
+  sessionData.registerOrchestratorCancel(cancelOrchestrator)
 }
 
 const progressTitle = computed(() => dockProgressTitle(props.todos))
