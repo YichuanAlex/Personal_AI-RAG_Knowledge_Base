@@ -34,6 +34,8 @@ export function useTodoBatchExecution(sessionID: Ref<string>, todos: Ref<Todo[]>
   const orchestratorQueue = ref<Todo[]>([])
   const orchestratorCurrentIndex = ref(-1)
   const orchestratorError = ref<string | null>(null)
+  /** 编排器已完成一轮，阻止因 SSE 时序差导致重复自动执行 */
+  const orchestratorFinishedOnce = ref(false)
 
   const doneCount = computed(() => todos.value.filter((t) => isTodoCompleted(t)).length)
   const hasRunnable = computed(() =>
@@ -95,6 +97,7 @@ export function useTodoBatchExecution(sessionID: Ref<string>, todos: Ref<Todo[]>
   /** 检测是否应自动启动 skill 来源待办执行 */
   function shouldAutoStart(): boolean {
     if (orchestratorRunning.value) return false
+    if (orchestratorFinishedOnce.value) return false
     if (isBusy.value) return false
     if (isCurrentAgentPlan.value) return false
     if (!canExecute.value) return false
@@ -131,6 +134,7 @@ export function useTodoBatchExecution(sessionID: Ref<string>, todos: Ref<Todo[]>
     orchestratorQueue.value = queue
     orchestratorCurrentIndex.value = 0
     orchestratorError.value = null
+    orchestratorFinishedOnce.value = false
 
     data.requestScrollToBottom?.()
 
@@ -226,16 +230,25 @@ export function useTodoBatchExecution(sessionID: Ref<string>, todos: Ref<Todo[]>
     orchestratorCurrentIndex.value = -1
     orchestratorQueue.value = []
     orchestratorError.value = null
+    orchestratorFinishedOnce.value = false
   }
 
   function finishOrchestrator(): void {
     orchestratorRunning.value = false
     orchestratorCurrentIndex.value = -1
     orchestratorQueue.value = []
+    orchestratorFinishedOnce.value = true
   }
 
   // ── 安全网：todo SSE 在 session 已 idle 时到达的兜底触发 ──
-  watch(todos, () => {
+  watch(todos, (newList, oldList) => {
+    // 新增 todo ID 时重置 finishedOnce 守卫（允许自动执行新待办）
+    const newIds = newList.map((t) => t.id)
+    const oldIds = oldList?.map((t) => t.id) ?? []
+    if (newIds.some((id) => id && !oldIds.includes(id))) {
+      orchestratorFinishedOnce.value = false
+    }
+
     if (shouldAutoStart()) {
       runBatchExecute()
     }
