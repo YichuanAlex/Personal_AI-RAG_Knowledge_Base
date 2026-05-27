@@ -1,0 +1,146 @@
+package com.winning.ihs.agentrt.chat.compact;
+
+import com.winning.ihs.agentrt.base.service.MessageService;
+import com.winning.ihs.agentrt.msg.core.ChatMessage;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * 压缩上下文管理门面 — 内存缓存 + DB 持久化 + LLM 拼接路径。
+ * 核心方法：
+ * - getLLMMessages(): 拼接 compactMessages + 新原始消息（LLM 读取路径）
+ * - save(): 压缩完成后保存（内存立即 + DB 异步）
+ * - loadFromDb(): 会话恢复时从 DB 加载到内存
+ * - clear(): 清除（会话删除时）
+ */
+@Service
+public class CompactService {
+
+    public CompactService() { INSTANCE = this; }
+    public static volatile CompactService INSTANCE;
+
+    private static final Logger log = LoggerFactory.getLogger(CompactService.class);
+
+    /** 内存缓存：sessionId → CompactContext */
+    private final ConcurrentHashMap<String, CompactContext> cache = new ConcurrentHashMap<>();
+
+    /** DB 持久化 */
+    private final CompactPersistence persistence = new CompactPersistence();
+
+    // ===== LLM 读取路径 =====
+
+    /**
+     * 获取 LLM 可见的消息列表。
+     * 拼接逻辑：
+     * 1. 如果无压缩上下文 → 返回原始消息（和之前一样）
+     * 2. 如果有压缩上下文 → compactMessages + 原始消息中 ID > lastOriginalMsgId 的部分
+     */
+    public List<ChatMessage> getLLMMessages(String sessionId) {
+        CompactContext ctx = cache.get(sessionId);
+
+        if (ctx == null) {
+            // 惰性加载：内存缓存无数据时，尝试从 DB 恢复（服务重启后冷启动）
+            loadFromDb(sessionId);
+            ctx = cache.get(sessionId);
+        }
+
+        if (ctx == null) {
+            return new ArrayList<>(MessageService.INSTANCE.getMessages(sessionId));
+        }
+
+        List<ChatMessage> originals = MessageService.INSTANCE.getMessages(sessionId);
+        List<ChatMessage> result = new ArrayList<>(ctx.getCompactMessages());
+
+        String lastId = ctx.getLastOriginalMsgId();
+        if (lastId != null) {
+            for (ChatMessage msg : originals) {
+                if (msg.getInfo() != null
+                        && msg.getInfo().getId() != null
+                        && msg.getInfo().getId().compareTo(lastId) > 0) {
+                    result.add(msg);
+                }
+            }
+        } else {
+            // 极端兜底：lastOriginalMsgId 为空时追加所有原始消息
+            result.addAll(originals);
+        }
+
+        log.debug("[CompactCtx] LLM 拼接: session={}, compact={}msgs, new={}msgs, total={}msgs",
+                sessionId, ctx.getCompactMessages().size(),
+                result.size() - ctx.getCompactMessages().size(), result.size());
+
+        return result;
+    }
+
+    // ===== 压缩完成后保存 =====
+
+    /**
+     * 保存压缩结果 — 内存立即写入 + DB 异步写入。
+     * 内存写入保证 LLM 下一 Turn 立即可用；
+     * DB 异步写入不阻塞主循环，失败也不影响运行。
+     */
+    public void save(String sessionId, PipelineResult pipelineResult) {
+        if (pipelineResult == null || pipelineResult.getResultMessages() == null) {
+            log.warn("[CompactCtx] 管道结果为空，跳过保存: session={}", sessionId);
+            return;
+        }
+
+        CompactContext ctx = CompactContext.fromPipelineResult(pipelineResult);
+        cache.put(sessionId, ctx);
+        persistence.saveAsync(sessionId, ctx);
+
+        log.info("[CompactCtx] 保存完成: session={}, layer={}, compact={}msgs, lastOriginalId={}, tokens={}",
+                sessionId, ctx.getLayer(), ctx.getCompactMessages().size(),
+                ctx.getLastOriginalMsgId(), ctx.getTokenCount());
+    }
+
+    /** 直接保存 CompactContext（用于 ensureUserMessagePreserved 修正后） */
+    public void save(String sessionId, CompactContext ctx) {
+        if (ctx == null) {
+            log.warn("[CompactCtx] CompactContext 为空，跳过保存: session={}", sessionId);
+            return;
+        }
+        cache.put(sessionId, ctx);
+        persistence.saveAsync(sessionId, ctx);
+
+        log.info("[CompactCtx] 保存完成: session={}, layer={}, compact={}msgs, lastOriginalId={}, tokens={}",
+                sessionId, ctx.getLayer(), ctx.getCompactMessages().size(),
+                ctx.getLastOriginalMsgId(), ctx.getTokenCount());
+    }
+
+    // ===== 会话恢复 =====
+
+    /** 从 DB 加载压缩上下文到内存。用于：服务重启后恢复、会话冷启动。 */
+    public void loadFromDb(String sessionId) {
+        CompactContext ctx = persistence.load(sessionId);
+        if (ctx != null) {
+            cache.put(sessionId, ctx);
+            log.info("[CompactCtx] DB 加载完成: session={}, layer={}, msgs={}",
+                    sessionId, ctx.getLayer(), ctx.getCompactMessages().size());
+        }
+    }
+
+    // ===== 清除 =====
+
+    /** 清除会话的压缩上下文（内存 + DB）。用于：会话删除、reset 命令。 */
+    public void clear(String sessionId) {
+        cache.remove(sessionId);
+        persistence.delete(sessionId);
+        log.info("[CompactCtx] 清除完成: session={}", sessionId);
+    }
+
+    /** 仅清除内存缓存（DB 保留）。用于：会话结束但需保留历史。 */
+    public void clearCache(String sessionId) {
+        cache.remove(sessionId);
+    }
+
+    /** 是否有压缩上下文 */
+    public boolean hasCompact(String sessionId) {
+        return cache.containsKey(sessionId);
+    }
+}
