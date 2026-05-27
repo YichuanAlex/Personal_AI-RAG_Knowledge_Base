@@ -113,7 +113,7 @@ public class L1ToolBudgetHandler {
                         newParts.add(newPart);
                         modified = true;
 
-                        log.info("[L1] 截断工具结果: tool={}, originalLen={}, truncatedLen={}",
+                        log.debug("[L1] 截断工具结果: tool={}, originalLen={}, truncatedLen={}",
                                 toolName, output.length(), truncatedLen);
                     } else {
                         newParts.add(part);

@@ -43,31 +43,15 @@ stability:
   # 本地调试将 chunk 超时放宽到 5 分钟，避免执行末尾被误判为 error。
   stream_chunk_timeout: 300000
 
-# ===== CompactionPipeline 测试配置 =====
+# ===== CompactionPipeline 配置 =====
+# 除显式覆盖项外，其余参数回退到 CompactionConfig.java 中的 Java 默认值（即生产最优值）
+# overflow 默认: preCheckRatio=0.80, postCheckRatio=0.85
+# toolBudget 默认: maxResultChars=400000, aggregateMaxChars=200000
+# snip 默认: softTrimThreshold=0.30, hardTrimThreshold=0.50, headTailChars=1500, protectedRecent=3, cacheTtlMinutes=5
+# micro 默认: gapThresholdMinutes=60, compactableThreshold=5, keepCompactable=5
+# autoCompact 默认: autoCompactBuffer=13000, tailProtection=20, maxCharsPerSummaryMsg=500, summaryRatio=0.70
+# emergency 默认: foldThresholdChars=5000, keepEmergency=5
 compaction:
   auto: true
   prune: true
   usePipeline: true
-  overflow:
-    preCheckRatio: 0.08        # 128K×8%=10240, -1000buffer=9240 tokens≈13860中文字（8~10条消息触发）
-    postCheckRatio: 0.10
-  autoCompact:
-    autoCompactBuffer: 1000
-    maxCharsPerSummaryMsg: 500       # 简化实现截断上限：每条消息摘要最多保留500字符
-    tailProtection: 2
-  toolBudget:
-    maxResultChars: 999999       # L1 不截断（极大值），让工具结果全留给 L2 处理
-    aggregateMaxChars: 10000
-  snip:
-    softTrimThreshold: 0.30
-    hardTrimThreshold: 0.50
-    headTailChars: 500
-    protectedRecent: 1
-    cacheTtlMinutes: 0
-  micro:
-    gapThresholdMinutes: 1
-    compactableThreshold: 3
-    keepCompactable: 2
-  emergency:
-    foldThresholdChars: 2000
-    keepEmergency: 2

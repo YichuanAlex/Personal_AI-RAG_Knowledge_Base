@@ -85,7 +85,7 @@ public class L2SnipCompact {
             if (ratio >= config.getHardTrimThreshold()) {
                 // 硬清除：直接删除工具结果块
                 SnipEntry entry = hardTrim(msg);
-                log.info("[L2] 硬清除: msgIdx={}, ratio={}, toolCharsRemoved={}",
+                log.debug("[L2] 硬清除: msgIdx={}, ratio={}, toolCharsRemoved={}",
                         i, String.format("%.2f", ratio), entry.tokensSaved);
                 result.add(entry.compactedMessage);
                 tokensSaved += entry.tokensSaved;
@@ -93,7 +93,7 @@ public class L2SnipCompact {
             } else if (ratio >= config.getSoftTrimThreshold()) {
                 // 软裁剪：保留 head+tail
                 SnipEntry entry = softTrim(msg);
-                log.info("[L2] 软裁剪: msgIdx={}, ratio={}, tokensSaved={}",
+                log.debug("[L2] 软裁剪: msgIdx={}, ratio={}, tokensSaved={}",
                         i, String.format("%.2f", ratio), entry.tokensSaved);
                 result.add(entry.compactedMessage);
                 tokensSaved += entry.tokensSaved;
@@ -108,7 +108,7 @@ public class L2SnipCompact {
         boolean shouldProceedToL3 = (currentTokenCount - tokensSaved) > modelTokenLimit;
 
         if (snippedCount > 0) {
-            log.info("[L2] 逐条截断完成: snipped={}条, tokensSaved={}, proceedToL3={}",
+            log.debug("[L2] 逐条截断完成: snipped={}条, tokensSaved={}, proceedToL3={}",
                     snippedCount, tokensSaved, shouldProceedToL3);
         }
 
