@@ -7,6 +7,9 @@ import com.winning.ihs.agentrt.msg.core.ChatMessage;
 import com.winning.ihs.agentrt.msg.core.MsgPartType;
 import com.winning.ihs.agentrt.msg.part.ToolState;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -27,6 +30,8 @@ import java.util.Set;
  * standalone 实现，不依赖 Spring。构造函数接收配置。
  */
 public class L2SnipCompact {
+
+    private static final Logger log = LoggerFactory.getLogger(L2SnipCompact.class);
 
     /** 字符到 token 的粗略估算比例（1 token ≈ 4 字符，中文约 2 字符/token） */
     private static final double CHAR_TO_TOKEN_RATIO = 0.25;
@@ -80,12 +85,16 @@ public class L2SnipCompact {
             if (ratio >= config.getHardTrimThreshold()) {
                 // 硬清除：直接删除工具结果块
                 SnipEntry entry = hardTrim(msg);
+                log.info("[L2] 硬清除: msgIdx={}, ratio={}, toolCharsRemoved={}",
+                        i, String.format("%.2f", ratio), entry.tokensSaved);
                 result.add(entry.compactedMessage);
                 tokensSaved += entry.tokensSaved;
                 snippedCount++;
             } else if (ratio >= config.getSoftTrimThreshold()) {
                 // 软裁剪：保留 head+tail
                 SnipEntry entry = softTrim(msg);
+                log.info("[L2] 软裁剪: msgIdx={}, ratio={}, tokensSaved={}",
+                        i, String.format("%.2f", ratio), entry.tokensSaved);
                 result.add(entry.compactedMessage);
                 tokensSaved += entry.tokensSaved;
                 snippedCount++;
@@ -97,6 +106,11 @@ public class L2SnipCompact {
 
         // 判断是否需要继续到 L3：截断后仍超限
         boolean shouldProceedToL3 = (currentTokenCount - tokensSaved) > modelTokenLimit;
+
+        if (snippedCount > 0) {
+            log.info("[L2] 逐条截断完成: snipped={}条, tokensSaved={}, proceedToL3={}",
+                    snippedCount, tokensSaved, shouldProceedToL3);
+        }
 
         return new L2SnipResult(result, tokensSaved, snippedCount, shouldProceedToL3);
     }

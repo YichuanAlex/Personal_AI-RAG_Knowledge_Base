@@ -64,12 +64,10 @@ public class CompactBridge {
         OverflowDetector detector = new OverflowDetector();
         int modelTokenLimit = L0TokenEstimatorV2.getModelTokenLimit(modelId);
         int threshold = detector.calculateThreshold(modelTokenLimit, EntryPoint.PRE_CHECK, config);
+        int estimated = L0TokenEstimatorV2.estimateTokens(msgs);
         boolean overflow = detector.isOverflow(msgs, threshold);
-        if (overflow) {
-            int estimated = L0TokenEstimatorV2.estimateTokens(msgs);
-            log.info("[Bridge] 溢出检测: session={}, tokens={}, threshold={}, model={}",
-                    sessionId, estimated, threshold, modelId);
-        }
+        log.info("[Bridge] 溢出检测: session={}, tokens={}, threshold={}, overflow={}, model={}, msgsCount={}",
+                sessionId, estimated, threshold, overflow, modelId, msgs.size());
         return overflow;
     }
 

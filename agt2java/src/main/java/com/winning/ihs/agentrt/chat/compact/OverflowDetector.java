@@ -50,7 +50,7 @@ public class OverflowDetector {
         int buffer = config.getAutoCompact().getAutoCompactBuffer();
         int threshold = (int) (modelTokenLimit * ratio) - buffer;
 
-        log.debug("[Overflow] entryPoint={}, modelLimit={}, ratio={}, buffer={}, threshold={}",
+        log.info("[Overflow] entryPoint={}, modelLimit={}, ratio={}, buffer={}, threshold={}",
                 entryPoint, modelTokenLimit, ratio, buffer, threshold);
         return threshold;
     }
@@ -65,8 +65,9 @@ public class OverflowDetector {
     public boolean isOverflow(List<ChatMessage> messages, int threshold) {
         int estimatedTokens = L0TokenEstimatorV2.estimateTokens(messages);
         boolean overflow = estimatedTokens >= threshold;
+        log.info("[Overflow] 检查结果: tokens={}, threshold={}, overflow={}", estimatedTokens, threshold, overflow);
         if (overflow) {
-            log.debug("[Overflow] 超限: tokens={}, threshold={}", estimatedTokens, threshold);
+            log.info("[Overflow] 超限: tokens={}, threshold={}", estimatedTokens, threshold);
         }
         return overflow;
     }

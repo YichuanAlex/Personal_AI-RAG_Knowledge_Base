@@ -49,14 +49,14 @@ compaction:
   prune: true
   usePipeline: true
   overflow:
-    preCheckRatio: 0.08        # 128K×8%=10240, -1000buffer=9240 tokens≈13860中文字
+    preCheckRatio: 0.08        # 128K×8%=10240, -1000buffer=9240 tokens≈13860中文字（8~10条消息触发）
     postCheckRatio: 0.10
   autoCompact:
     autoCompactBuffer: 1000
     maxCharsPerSummaryMsg: 500       # 简化实现截断上限：每条消息摘要最多保留500字符
     tailProtection: 2
   toolBudget:
-    maxResultChars: 5000
+    maxResultChars: 999999       # L1 不截断（极大值），让工具结果全留给 L2 处理
     aggregateMaxChars: 10000
   snip:
     softTrimThreshold: 0.30
