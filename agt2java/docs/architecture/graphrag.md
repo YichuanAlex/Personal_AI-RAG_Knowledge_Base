@@ -59,7 +59,7 @@ memory:
     enabled: false
 ```
 
-`LoopTurn` 仅在 **embedding.enabled** 为 true 时调用 preload（与 TS 行为对齐处见代码注释）。
+`LLMLoopTurn` 仅在 **embedding.enabled** 为 true 时调用 preload（与 TS 行为对齐处见代码注释）。
 
 ## 与 memory_* 工具的区别
 

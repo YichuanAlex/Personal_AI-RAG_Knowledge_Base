@@ -169,6 +169,7 @@ public class CompactionConfig {
         private int tailProtection = 20;               // 最近 N 条始终保护不参与分割
         private int maxConsecutiveFailures = 3;        // 熔断器: L4 连续失败次数上限
         private int autoCompactBuffer = 13000;         // 摘要后预留 token buffer
+        private int maxCharsPerSummaryMsg = 500;       // 简化实现：每条消息在摘要中最多保留字符数
 
         public double getSummaryRatio() { return summaryRatio; }
         public void setSummaryRatio(double summaryRatio) { this.summaryRatio = summaryRatio; }
@@ -182,6 +183,8 @@ public class CompactionConfig {
         public void setMaxConsecutiveFailures(int maxConsecutiveFailures) { this.maxConsecutiveFailures = maxConsecutiveFailures; }
         public int getAutoCompactBuffer() { return autoCompactBuffer; }
         public void setAutoCompactBuffer(int autoCompactBuffer) { this.autoCompactBuffer = autoCompactBuffer; }
+        public int getMaxCharsPerSummaryMsg() { return maxCharsPerSummaryMsg; }
+        public void setMaxCharsPerSummaryMsg(int maxCharsPerSummaryMsg) { this.maxCharsPerSummaryMsg = maxCharsPerSummaryMsg; }
     }
 
     /** L5 紧急降级配置 — PTL 错误后的应急处理 */

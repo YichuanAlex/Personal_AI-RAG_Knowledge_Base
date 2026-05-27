@@ -1,4 +1,4 @@
-package com.winning.ihs.agentrt.chat.plan;
+package com.winning.ihs.agentrt.chat.loop;
 
 import com.winning.ihs.agentrt.base.model.MessagePart;
 import com.winning.ihs.agentrt.msg.core.ChatMessage;

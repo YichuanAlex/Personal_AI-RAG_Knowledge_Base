@@ -357,7 +357,7 @@ public class MainLoopRunner {
         turnInput.extraSystemPrompt = extraSystemPrompt;
         turnInput.replacer = (sid, newMsgs) -> MessageService.INSTANCE.replaceMessages(sid, newMsgs);
 
-        TurnResult turnResult = LoopTurn.runMainTurn(turnInput);
+        TurnResult turnResult = LLMLoopTurn.runMainTurn(turnInput);
         if (turnResult == TurnResult.STOP) return LoopSignal.BREAK;
         if (turnResult == TurnResult.SUSPEND) return LoopSignal.BREAK;
         if (turnResult == TurnResult.COMPACT) {

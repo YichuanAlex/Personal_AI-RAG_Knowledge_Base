@@ -8,6 +8,7 @@ import com.winning.ihs.agentrt.msg.core.MsgPartType;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -73,30 +74,38 @@ public class L4AutoCompactHandler {
         summaryBuilder.append("[compact summary]\n");
         summaryBuilder.append("以下是对话历史的摘要，保留了关键信息:\n\n");
 
+        int maxCharsPerMsg = config.getAutoCompact().getMaxCharsPerSummaryMsg();
         for (int i = 0; i < summaryEndIndex; i++) {
             ChatMessage msg = messages.get(i);
             String text = extractPureText(msg);
             if (!text.isEmpty()) {
                 String typeLabel = getMessageTypeLabel(msg);
+                if (text.length() > maxCharsPerMsg) {
+                    text = text.substring(0, maxCharsPerMsg) + "...[truncated]";
+                }
                 summaryBuilder.append(typeLabel).append(": ").append(text).append("\n");
             }
         }
 
         summaryBuilder.append("\n[以上为摘要部分，以下是最近对话的完整内容]");
 
+        String compactMsgId = "compact_" + UUID.randomUUID().toString().substring(0, 12);
+        String compactPartId = "compact_part_" + UUID.randomUUID().toString().substring(0, 12);
+        String effectiveSessionId = sessionId != null ? sessionId : "compact_session";
+
         MessageInfo summaryInfo = MessageInfo.infoBuilder()
                 .type(MessageInfo.MessageType.SYSTEM)
-                .id("compact_summary")
-                .sessionId(sessionId != null ? sessionId : "compact_session")
+                .id(compactMsgId)
+                .sessionId(effectiveSessionId)
                 .createdAt(System.currentTimeMillis())
                 .updatedAt(System.currentTimeMillis())
                 .build();
 
         MessagePart summaryPart = MessagePart.builder()
                 .type(MsgPartType.COMPACT)
-                .id("compact_summary_part")
-                .sessionID(sessionId != null ? sessionId : "compact_session")
-                .messageID("compact_summary")
+                .id(compactPartId)
+                .sessionID(effectiveSessionId)
+                .messageID(compactMsgId)
                 .text(summaryBuilder.toString())
                 .synthetic(true)
                 .build();

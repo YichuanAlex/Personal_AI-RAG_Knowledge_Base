@@ -24,7 +24,7 @@ ChatController.prompt_async / PromptService.prompt
 |----|------|------|
 | `MainLoopRunner` | `chat/loop/` | 互斥锁、排队、abort、分支调度 |
 | `MainLoop` | `chat/loop/` | TS 对齐版主循环 |
-| `LoopTurn` | `chat/loop/` | 单轮：拼 prompt、preload、调 LLM |
+| `LLMLoopTurn` | `chat/loop/` | 单轮：拼 prompt、preload、调 LLM |
 | `SessionProcessor` | `chat/loop/` | 消费 `Flux<ChatResponse>` |
 | `StreamDispatch` | `chat/handler/` | 流式 Part + SSE |
 | `ToolCallExecutor` | `chat/loop/` | 批量执行 tool calls |
@@ -61,7 +61,7 @@ LoopTurn.runMainTurn
 | TS | Java |
 |----|------|
 | `session/prompt/one/MainLoop.ts` | `MainLoop` + `MainLoopRunner` |
-| `session/prompt/one/LoopTurn.ts` | `LoopTurn` |
+| `session/prompt/one/LoopTurn.ts` | `LLMLoopTurn` |
 | `session/prompt/one/SessionProcessor.ts` | `SessionProcessor` |
 | `session/prompt/run/PromptEntry.ts` | `PromptEntry` |
 

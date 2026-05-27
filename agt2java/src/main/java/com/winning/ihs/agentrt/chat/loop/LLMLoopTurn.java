@@ -10,7 +10,6 @@ import com.winning.ihs.agentrt.core.project.Instance;
 import com.winning.ihs.agentrt.core.provider.ChatModelFactory;
 import com.winning.ihs.agentrt.base.mapper.MapperHolder;
 import com.winning.ihs.agentrt.core.agents.AgentInfo;
-import com.winning.ihs.agentrt.chat.handler.AfterLoopHandler;
 import com.winning.ihs.agentrt.chat.handler.AfterLoopResult;
 import com.winning.ihs.agentrt.chat.input.RunMainTurnInput;
 import com.winning.ihs.agentrt.chat.input.SessionProcessInput;
@@ -19,7 +18,6 @@ import com.winning.ihs.agentrt.chat.core.PromptService;
 import com.winning.ihs.agentrt.chat.core.PromptTemplate;
 import com.winning.ihs.agentrt.chat.core.SystemPromptBuilder;
 import com.winning.ihs.agentrt.chat.core.ToolResolver;
-import com.winning.ihs.agentrt.chat.plan.PlanTurnGuard;
 import com.winning.ihs.agentrt.msg.convert.MessageConverter;
 import com.winning.ihs.agentrt.base.model.MessageInfo;
 import com.winning.ihs.agentrt.msg.core.MessageCreate;
@@ -42,9 +40,9 @@ import com.winning.ihs.agentrt.msg.core.MsgPartType;
  *
  * 系统提示构建已分离到 SystemPromptBuilder，工具解析已分离到 ToolResolver。
  */
-public class LoopTurn {
+public class LLMLoopTurn {
 
-    private static final Logger log = LoggerFactory.getLogger(LoopTurn.class);
+    private static final Logger log = LoggerFactory.getLogger(LLMLoopTurn.class);
 
 
     /**

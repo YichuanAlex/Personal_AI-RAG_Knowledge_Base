@@ -2,6 +2,7 @@ package com.winning.ihs.agentrt.chat.plan;
 
 import com.winning.ihs.agentrt.base.model.MessageInfo;
 import com.winning.ihs.agentrt.base.model.MessagePart;
+import com.winning.ihs.agentrt.chat.loop.PlanTurnGuard;
 import com.winning.ihs.agentrt.msg.core.ChatMessage;
 import com.winning.ihs.agentrt.msg.core.MsgPartType;
 import com.winning.ihs.agentrt.msg.part.ToolState;

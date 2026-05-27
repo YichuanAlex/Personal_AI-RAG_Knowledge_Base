@@ -158,9 +158,15 @@ public class MessagePersistenceService {
         if (Storage.isStandalone()) {
             return; // standalone 模式无 DB
         }
-        // 1. 删除旧记录（方案A：直接调用现有方法，接受多余的缓存清除）
-        deleteMessagesBySession(sessionId);
-        // 2. 逐条写入新记录
+        // 1. 仅从 DB 删除旧记录，不清除缓存（缓存已由 cacheManager.replaceMessages 写入新数据）
+        List<MessageInfo> rows = MapperHolder.INSTANCE.messageMapper.listMessageRows(sessionId);
+        if (rows != null) {
+            for (MessageInfo row : rows) {
+                MapperHolder.INSTANCE.messageMapper.deletePartsByMessage(row.getId());
+            }
+        }
+        MapperHolder.INSTANCE.messageMapper.deleteMessagesBySession(sessionId);
+        // 2. 逐条写入新记录到 DB
         for (ChatMessage msg : newMessages) {
             MapperHolder.INSTANCE.messageMapper.insertMessageRow(toMessageRow(msg.getInfo(), true));
             for (MessagePart part : msg.getParts()) {
