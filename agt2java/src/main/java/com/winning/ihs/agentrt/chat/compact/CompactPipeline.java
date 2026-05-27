@@ -23,7 +23,7 @@ import java.util.List;
  * <p>
  * L4完成后执行恢复管道 + 质量校验。
  */
-public class CompactionPipeline {
+public class CompactPipeline {
 
     private final L1ToolBudgetHandler toolBudgetHandler;
     private final L2SnipCompact snipCompact;
@@ -32,21 +32,21 @@ public class CompactionPipeline {
     private final L4CompactionCircuitBreaker circuitBreaker;
     private final L5PtlEmergencyHandler emergencyHandler;
     private final PostCompactRecovery postCompactRecovery;
-    private final CompactionQualityChecker qualityChecker;
+    private final CompactQualityChecker qualityChecker;
     private final OverflowDetector overflowDetector;
 
     /**
      * 全参数构造器。各层处理器可为 null，管道会跳过对应层级。
      */
-    public CompactionPipeline(L1ToolBudgetHandler toolBudgetHandler,
-                               L2SnipCompact snipCompact,
-                               L3MicroCompact microCompact,
-                               L4AutoCompactHandler autoCompactHandler,
-                               L4CompactionCircuitBreaker circuitBreaker,
-                               L5PtlEmergencyHandler emergencyHandler,
-                               PostCompactRecovery postCompactRecovery,
-                               CompactionQualityChecker qualityChecker,
-                               OverflowDetector overflowDetector) {
+    public CompactPipeline(L1ToolBudgetHandler toolBudgetHandler,
+                           L2SnipCompact snipCompact,
+                           L3MicroCompact microCompact,
+                           L4AutoCompactHandler autoCompactHandler,
+                           L4CompactionCircuitBreaker circuitBreaker,
+                           L5PtlEmergencyHandler emergencyHandler,
+                           PostCompactRecovery postCompactRecovery,
+                           CompactQualityChecker qualityChecker,
+                           OverflowDetector overflowDetector) {
         this.toolBudgetHandler = toolBudgetHandler;
         this.snipCompact = snipCompact;
         this.microCompact = microCompact;

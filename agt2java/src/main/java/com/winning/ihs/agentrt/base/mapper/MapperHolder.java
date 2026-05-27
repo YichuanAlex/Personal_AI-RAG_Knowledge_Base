@@ -27,6 +27,7 @@ public class MapperHolder {
     @Autowired public PermissionMapper permissionMapper;
     @Autowired public AdminGrantMapper adminGrantMapper;
     @Autowired public LoginLogMapper loginLogMapper;
+    @Autowired public CompactMapper compactMapper;
     @Autowired public DataSource dataSource;
 
     public DataSource getDataSource() {

@@ -25,6 +25,54 @@ CompactionPipeline（编排器）
 
 L0 和 OverflowDetector 是**基础设施**，不是压缩层。L1–L5 是压缩层，逐层递进，任一层解决溢出后即停止。
 
+## 双路径存储架构
+
+压缩结果与原始消息**分离存储**，两条读取路径互不干扰：
+
+```
+前端路径（原始消息）：
+  MessageService.getMessages(sessionId)
+  → MessageCacheManager → 原始消息列表（完整，不受压缩影响）
+  → 用户滚动查看所有历史消息
+
+LLM 路径（压缩上下文 + 新消息）：
+  CompactContextService.getLLMMessages(sessionId)
+  → CompactContext.compactMessages（压缩结果）
+  + 原始消息中 ID > last_covered_msg_id 的部分
+  → 仅供 LLM 使用，前端不可见
+```
+
+### agentrt_compact 表
+
+每个会话一行，重新压缩时 UPDATE 覆盖：
+
+```sql
+CREATE TABLE agentrt_compact (
+    session_id   VARCHAR(64)  PRIMARY KEY,
+    compact_data TEXT          NOT NULL,    -- PipelineResult JSON
+    last_covered_msg_id VARCHAR(64),        -- 管道输出中最后一条原始消息 ID
+    layer        INT           NOT NULL,
+    token_count  INT           NOT NULL,
+    compact_at   BIGINT        NOT NULL,
+    created_at   TIMESTAMP     DEFAULT CURRENT_TIMESTAMP,
+    updated_at   TIMESTAMP     DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+```
+
+### 内存与 DB
+
+- **内存**：`ConcurrentHashMap<sessionId, CompactContext>`，Java 对象格式，LLM 立即可读
+- **DB**：`compact_data` 为 JSON 字符串，加载时反序列化回内存
+- **写入**：内存立即写 + DB 异步写，DB 失败不阻塞
+- **CompactContextService**：门面类，提供 `getLLMMessages()` / `save()` / `loadFromDb()` / `clear()`
+
+### 关键改造点
+
+- `MainLoopRunner.scanMessageState()` → `CompactContextService.getLLMMessages()`（LLM 读取路径）
+- `CompactBridge` → 写入 `CompactContextService.save()`（不再调用 `MessageService.replaceMessages()`）
+- SSE 事件 → `session.compact.created`（不再广播 `message.removed`）
+- 原始消息始终完整保留，前端滚动不受压缩影响
+
 ## 三个触发入口
 
 - **入口 A — PRE_CHECK**：Turn 开始前预检查，阈值 = modelTokenLimit × 80% - buffer
@@ -87,7 +135,7 @@ L5 紧急降级 → 折叠长文本 → 保留最近消息 → PTL 重试循环
 **L4 完成后附加管道**：
 
 - `PostCompactRecovery` — 恢复管道，补充文件、Skill、计划、记忆等上下文
-- `CompactionQualityChecker` — 质量校验，检查关键词覆盖率等四项指标
+- `CompactQualityChecker` — 质量校验，检查关键词覆盖率等四项指标
 
 ### L5 — 紧急降级
 
@@ -99,7 +147,7 @@ L5 紧急降级 → 折叠长文本 → 保留最近消息 → PTL 重试循环
 
 ## 编排器
 
-`CompactionPipeline` 是管道的唯一入口，负责串联各层并根据溢出检测结果决定执行路径。
+`CompactPipeline` 是管道的唯一入口，负责串联各层并根据溢出检测结果决定执行路径。
 
 构造器注入 9 个组件（各层处理器可为 null，管道会跳过对应层级）：
 
@@ -110,16 +158,22 @@ L5 紧急降级 → 折叠长文本 → 保留最近消息 → PTL 重试循环
 5. `L4CompactionCircuitBreaker`
 6. `L5PtlEmergencyHandler`
 7. `PostCompactRecovery`
-8. `CompactionQualityChecker`
+8. `CompactQualityChecker`
 9. `OverflowDetector`
 
 返回 `PipelineResult`，包含：压缩后消息列表、到达层数、节省 token 数、恢复结果、质量校验结果、是否 FATAL。
 
 ## 类清单
 
+**压缩存储架构**：
+
+- `CompactService` — 压缩上下文管理门面（内存缓存 + DB 持久化 + LLM 拼接）
+- `CompactContext` — 压缩上下文数据结构（compactMessages + lastOriginalMsgId + layer + tokenCount + compactAt）
+- `CompactPersistence` — 压缩上下文 DB 持久化（agentrt_compact 表读写）
+
 **管道与基础设施**：
 
-- `CompactionPipeline` — 五层压缩管道编排器
+- `CompactPipeline` — 五层压缩管道编排器
 - `PipelineResult` — 管道执行结果封装
 - `EntryPoint` — 入口类型枚举（PRE_CHECK / POST_CHECK / PTL_ERROR）
 - `OverflowDetector` — 溢出检测器（阈值计算 + 超限判定）
@@ -139,7 +193,7 @@ L5 紧急降级 → 折叠长文本 → 保留最近消息 → PTL 重试循环
 - `PostCompactRecovery` — 压缩后恢复管道
 - `RecoveryContext` — 恢复上下文
 - `RecoveryResult` — 恢复结果
-- `CompactionQualityChecker` — 质量校验器
+- `CompactQualityChecker` — 质量校验器
 - `QualityCheckResult` — 质量校验结果
 
 **错误分类**：
@@ -200,8 +254,14 @@ compaction:
 
 ## 改这里时检查
 
-- 压缩后会话是否仍能继续 tool call
+- 压缩后 CompactContextService.getLLMMessages() 是否正确拼接 compact + 新原始消息
+- last_covered_msg_id 是否指向管道输出中最后一条原始消息（非摘要消息）
+- 原始消息是否始终完整（MessageService.replaceMessages 不再被压缩流程调用）
+- 前端滚动是否不受压缩影响（MessageService.getMessages 仍返回完整原始消息）
+- 前端会话是否仍能继续 tool call
 - summary Message 是否被 `MessageConverter` 正确纳入后续 prompt
 - 熔断器状态是否在会话间正确维护
 - 各层处理器为 null 时管道是否正确跳过
 - PipelineResult 的 `isFatal` 是否被上层正确处理（终止/reset）
+- DB 异步写入失败是否不影响主循环（内存数据仍有效）
+- 第二次压缩的 last_covered_msg_id 是否正确更新

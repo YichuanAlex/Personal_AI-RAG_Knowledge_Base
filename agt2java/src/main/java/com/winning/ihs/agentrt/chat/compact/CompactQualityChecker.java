@@ -11,12 +11,11 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 /**
  * 压缩质量校验器 — 对压缩结果进行四项质量校验。
  */
-public class CompactionQualityChecker {
+public class CompactQualityChecker {
 
     private static final Set<String> STOP_WORDS = buildStopWords();
 

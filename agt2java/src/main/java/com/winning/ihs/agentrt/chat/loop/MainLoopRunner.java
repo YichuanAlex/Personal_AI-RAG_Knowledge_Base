@@ -5,6 +5,7 @@ import org.slf4j.LoggerFactory;
 import com.winning.ihs.agentrt.base.model.MessageInfo;
 import com.winning.ihs.agentrt.base.utils.GlobalBus;
 import com.winning.ihs.agentrt.base.service.MessageService;
+import com.winning.ihs.agentrt.chat.compact.CompactService;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.provider.ChatModelFactory;
 import com.winning.ihs.agentrt.sess.state.SessionStateTracker;
@@ -204,7 +205,11 @@ public class MainLoopRunner {
 
     /** 反向遍历消息，解析 lastUser/lastAssistant/lastFinished 和待处理任务 */
     private void scanMessageState(LoopState state) {
-        state.msgs = new ArrayList<>(MessageService.INSTANCE.getMessages(state.sessionId));
+        if (AgentRTProp.INSTANCE.getCompaction().isUsePipeline()) {
+            state.msgs = CompactService.INSTANCE.getLLMMessages(state.sessionId);
+        } else {
+            state.msgs = new ArrayList<>(MessageService.INSTANCE.getMessages(state.sessionId));
+        }
         state.lastUser = null;
         state.lastAssistant = null;
         state.lastFinished = null;
@@ -320,9 +325,8 @@ public class MainLoopRunner {
         }
         // 新管道优先
         PipelineResult pr = CompactBridge.INSTANCE.runPipeline(state.sessionId,
-                MessageService.INSTANCE.getMessages(state.sessionId), state.modelId,
-                EntryPoint.PRE_CHECK,
-                (sid, newMsgs) -> MessageService.INSTANCE.replaceMessages(sid, newMsgs));
+                CompactService.INSTANCE.getLLMMessages(state.sessionId), state.modelId,
+                EntryPoint.PRE_CHECK);
         if (pr != null) {
             return pr.isFatal() ? LoopSignal.BREAK : LoopSignal.CONTINUE;
         }
@@ -355,16 +359,15 @@ public class MainLoopRunner {
         turnInput.providerID = state.providerId;
         turnInput.agentName = resolveAgentName(state);
         turnInput.extraSystemPrompt = extraSystemPrompt;
-        turnInput.replacer = (sid, newMsgs) -> MessageService.INSTANCE.replaceMessages(sid, newMsgs);
+        turnInput.replacer = null;
 
         TurnResult turnResult = LLMLoopTurn.runMainTurn(turnInput);
         if (turnResult == TurnResult.STOP) return LoopSignal.BREAK;
         if (turnResult == TurnResult.SUSPEND) return LoopSignal.BREAK;
         if (turnResult == TurnResult.COMPACT) {
             PipelineResult pr = CompactBridge.INSTANCE.runPipeline(state.sessionId,
-                    MessageService.INSTANCE.getMessages(state.sessionId), state.modelId,
-                    EntryPoint.POST_CHECK,
-                    (sid, newMsgs) -> MessageService.INSTANCE.replaceMessages(sid, newMsgs));
+                    CompactService.INSTANCE.getLLMMessages(state.sessionId), state.modelId,
+                    EntryPoint.POST_CHECK);
             if (pr != null) {
                 return pr.isFatal() ? LoopSignal.BREAK : LoopSignal.CONTINUE;
             }
@@ -400,9 +403,10 @@ public class MainLoopRunner {
 
     /** 后循环修剪 + 查找最终的非用户消息作为返回结果 */
     private ChatMessage resolveFinalResult(String sessionId) {
-        CompactBridge.INSTANCE.postLoopPrune(sessionId,
-                MessageService.INSTANCE.getMessages(sessionId),
-                (sid, newMsgs) -> MessageService.INSTANCE.replaceMessages(sid, newMsgs));
+        List<ChatMessage> pruneMsgs = AgentRTProp.INSTANCE.getCompaction().isUsePipeline()
+                ? CompactService.INSTANCE.getLLMMessages(sessionId)
+                : new ArrayList<>(MessageService.INSTANCE.getMessages(sessionId));
+        CompactBridge.INSTANCE.postLoopPrune(sessionId, pruneMsgs);
 
         List<ChatMessage> finalMsgs = MessageService.INSTANCE.getMessages(sessionId);
         for (int i = finalMsgs.size() - 1; i >= 0; i--) {

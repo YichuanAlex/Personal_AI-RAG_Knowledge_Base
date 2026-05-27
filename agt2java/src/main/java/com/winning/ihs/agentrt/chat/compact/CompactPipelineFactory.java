@@ -15,7 +15,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * L4CompactionCircuitBreaker 有状态（记录连续失败次数），按 sessionId 独立维护。
  */
 @Component
-public class CompactionPipelineFactory {
+public class CompactPipelineFactory {
 
     private final ConcurrentHashMap<String, L4CompactionCircuitBreaker> breakers = new ConcurrentHashMap<>();
 
@@ -26,7 +26,7 @@ public class CompactionPipelineFactory {
      * @param sessionId 会话 ID
      * @return 新的 CompactionPipeline 实例
      */
-    public CompactionPipeline create(String sessionId) {
+    public CompactPipeline create(String sessionId) {
         CompactionConfig config = AgentRTProp.INSTANCE.getCompaction();
 
         // 熔断器按 session 独立维护（有状态）
@@ -42,10 +42,10 @@ public class CompactionPipelineFactory {
         L4AutoCompactHandler l4 = new L4AutoCompactHandler(breaker);
         L5PtlEmergencyHandler l5 = new L5PtlEmergencyHandler();
         PostCompactRecovery recovery = new PostCompactRecovery();
-        CompactionQualityChecker quality = new CompactionQualityChecker();
+        CompactQualityChecker quality = new CompactQualityChecker();
         OverflowDetector overflow = new OverflowDetector();
 
-        return new CompactionPipeline(l1, l2, l3, l4, breaker, l5, recovery, quality, overflow);
+        return new CompactPipeline(l1, l2, l3, l4, breaker, l5, recovery, quality, overflow);
     }
 
     /**

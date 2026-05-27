@@ -15,7 +15,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 /**
  * 压缩桥接层 — 连接引擎主循环与 CompactionPipeline 的中间层。
@@ -36,7 +35,7 @@ public class CompactBridge {
 
     private static final Logger log = LoggerFactory.getLogger(CompactBridge.class);
 
-    private final CompactionPipelineFactory pipelineFactory = new CompactionPipelineFactory();
+    private final CompactPipelineFactory pipelineFactory = new CompactPipelineFactory();
 
     // ===== 核心方法 =====
 
@@ -75,20 +74,19 @@ public class CompactBridge {
     }
 
     /**
-     * 执行五层压缩管道，替换消息列表，广播 SSE 事件，同步 DB。
+     * 执行五层压缩管道，保存压缩上下文，广播 SSE 事件。
      * <p>
      * usePipeline=false 时返回 null，由调用方降级到旧系统。
+     * 原始消息不再被替换，而是保存到 CompactService 供 LLM 读取路径拼接。
      *
      * @param sessionId  会话 ID
      * @param msgs       原始消息列表
      * @param modelId    模型 ID
      * @param entryPoint 入口类型（PRE_CHECK / POST_CHECK / PTL_ERROR）
-     * @param replacer   消息替换函数（统一传 MessageService）
      * @return PipelineResult，或 null（usePipeline=false 时）
      */
     public PipelineResult runPipeline(String sessionId, List<ChatMessage> msgs,
-                                       String modelId, EntryPoint entryPoint,
-                                       MessageReplacer replacer) {
+                                       String modelId, EntryPoint entryPoint) {
         CompactionConfig config = AgentRTProp.INSTANCE.getCompaction();
 
         if (!config.isUsePipeline()) {
@@ -100,7 +98,7 @@ public class CompactBridge {
 
         try {
             // 创建管道实例（每个 session 独立熔断器）
-            CompactionPipeline pipeline = pipelineFactory.create(sessionId);
+            CompactPipeline pipeline = pipelineFactory.create(sessionId);
 
             // 执行管道
             PipelineResult result = pipeline.execute(msgs, config, entryPoint, modelId, sessionId);
@@ -115,16 +113,16 @@ public class CompactBridge {
             // 保证管道输出至少包含一条 USER 消息（L5 等深层压缩可能意外删除）
             newMessages = ensureUserMessagePreserved(newMessages, msgs);
 
-            // 替换消息列表（通过 replacer 统一处理缓存 + DB）
-            List<ChatMessage> oldMessages = new ArrayList<>(msgs);
-            replacer.replace(sessionId, newMessages);
+            // 保存压缩上下文到 CompactService（内存立即 + DB 异步）
+            CompactContext ctx = CompactContext.fromPipelineResult(result, newMessages);
+            CompactService.INSTANCE.save(sessionId, ctx);
 
             // 广播 SSE 事件通知前端
-            broadcastReplacementEvents(sessionId, oldMessages, newMessages);
+            broadcastCompactCreatedEvent(sessionId, ctx);
 
             log.info("[Bridge] 压缩管道完成: session={}, layer={}, saved={} tokens, {}→{} msgs",
                     sessionId, result.getLayerReached(), result.getTotalTokensSaved(),
-                    oldMessages.size(), newMessages.size());
+                    msgs.size(), newMessages.size());
 
             return result;
 
@@ -142,10 +140,8 @@ public class CompactBridge {
      *
      * @param sessionId 会话 ID
      * @param msgs      消息列表
-     * @param replacer  消息替换函数（当前未使用，预留）
      */
-    public void postLoopPrune(String sessionId, List<ChatMessage> msgs,
-                               MessageReplacer replacer) {
+    public void postLoopPrune(String sessionId, List<ChatMessage> msgs) {
         // 修剪逻辑与压缩管道正交，当前统一委托旧系统
         SessionCompaction.INSTANCE.prune(sessionId, msgs);
     }
@@ -198,65 +194,29 @@ public class CompactBridge {
         return fixed;
     }
 
-    // ===== SSE 广播（步骤 5.2） =====
+    // ===== SSE 广播 =====
 
     /**
-     * 广播消息替换事件 — 通知前端旧消息已移除、新消息已更新。
+     * 广播压缩上下文创建事件 — 通知前端压缩已完成。
      * <p>
-     * 策略：
-     * 1. 新消息中不存在的旧消息 → 广播 message.removed
-     * 2. 所有新消息 → 广播 message.updated
-     * 3. 广播 session.messages.replaced 自定义事件
+     * 原始消息不再被替换，前端通过 session.compact.created 事件
+     * 得知压缩已完成，可选择性刷新消息列表或显示压缩摘要。
      */
-    private void broadcastReplacementEvents(String sessionId,
-                                             List<ChatMessage> oldMessages,
-                                             List<ChatMessage> newMessages) {
+    private void broadcastCompactCreatedEvent(String sessionId, CompactContext ctx) {
         try {
-            // 收集新消息 ID 集合
-            Set<String> newIds = newMessages.stream()
-                    .filter(m -> m.getInfo() != null)
-                    .map(m -> m.getInfo().getId())
-                    .collect(Collectors.toSet());
-
-            // 广播旧消息移除事件
-            for (ChatMessage old : oldMessages) {
-                if (old.getInfo() == null) continue;
-                String msgId = old.getInfo().getId();
-                if (!newIds.contains(msgId)) {
-                    Map<String, Object> event = new LinkedHashMap<>();
-                    event.put("type", "message.removed");
-                    Map<String, Object> props = new LinkedHashMap<>();
-                    props.put("sessionID", sessionId);
-                    props.put("messageID", msgId);
-                    event.put("properties", props);
-                    GlobalBus.INSTANCE.broadcast("message.removed", event);
-                }
-            }
-
-            // 广播新消息更新事件
-            for (ChatMessage msg : newMessages) {
-                if (msg.getInfo() == null) continue;
-                Map<String, Object> event = new LinkedHashMap<>();
-                event.put("type", "message.updated");
-                Map<String, Object> props = new LinkedHashMap<>();
-                props.put("sessionID", sessionId);
-                props.put("info", msg.getInfo());
-                event.put("properties", props);
-                GlobalBus.INSTANCE.broadcast("message.updated", event);
-            }
-
-            // 广播整体替换事件（前端可选择性监听）
-            Map<String, Object> replaceEvent = new LinkedHashMap<>();
-            replaceEvent.put("type", "session.messages.replaced");
-            Map<String, Object> replaceProps = new LinkedHashMap<>();
-            replaceProps.put("sessionID", sessionId);
-            replaceProps.put("messageCount", newMessages.size());
-            replaceEvent.put("properties", replaceProps);
-            GlobalBus.INSTANCE.broadcast("session.messages.replaced", replaceEvent);
+            Map<String, Object> event = new LinkedHashMap<>();
+            event.put("type", "session.compact.created");
+            Map<String, Object> props = new LinkedHashMap<>();
+            props.put("sessionID", sessionId);
+            props.put("layer", ctx.getLayer());
+            props.put("compactMsgCount", ctx.getCompactMessages().size());
+            props.put("tokenCount", ctx.getTokenCount());
+            props.put("lastOriginalMsgId", ctx.getLastOriginalMsgId());
+            event.put("properties", props);
+            GlobalBus.INSTANCE.broadcast("session.compact.created", event);
 
         } catch (Exception e) {
             log.warn("[Bridge] SSE 广播失败: session={}, error={}", sessionId, e.getMessage());
-            // SSE 广播失败不影响核心逻辑
         }
     }
 

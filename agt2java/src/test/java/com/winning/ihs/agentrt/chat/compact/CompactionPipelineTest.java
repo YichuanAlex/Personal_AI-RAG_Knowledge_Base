@@ -11,7 +11,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -129,7 +128,7 @@ class CompactionPipelineTest {
 
     @Test
     void execute_emptyPipeline_withSmallMessages_stopsAfterL1() {
-        CompactionPipeline pipeline = new CompactionPipeline(null, null, null, null, null, null, null, null, null);
+        CompactPipeline pipeline = new CompactPipeline(null, null, null, null, null, null, null, null, null);
 
         // 小量消息，不超限
         List<ChatMessage> messages = buildLargeMessageList(5, "短消息");
@@ -145,7 +144,7 @@ class CompactionPipelineTest {
 
     @Test
     void execute_nullMessages_usesEmptyList() {
-        CompactionPipeline pipeline = new CompactionPipeline(null, null, null, null, null, null, null, null, null);
+        CompactPipeline pipeline = new CompactPipeline(null, null, null, null, null, null, null, null, null);
 
         PipelineResult result = pipeline.execute(null, defaultConfig, EntryPoint.PRE_CHECK, "glm-5.1", "sess_test");
 
@@ -156,7 +155,7 @@ class CompactionPipelineTest {
 
     @Test
     void execute_nullConfig_usesDefault() {
-        CompactionPipeline pipeline = new CompactionPipeline(null, null, null, null, null, null, null, null, null);
+        CompactPipeline pipeline = new CompactPipeline(null, null, null, null, null, null, null, null, null);
 
         List<ChatMessage> messages = buildLargeMessageList(3, "简单");
 
@@ -168,7 +167,7 @@ class CompactionPipelineTest {
 
     @Test
     void execute_nullEntryPoint_usesPreCheck() {
-        CompactionPipeline pipeline = new CompactionPipeline(null, null, null, null, null, null, null, null, null);
+        CompactPipeline pipeline = new CompactPipeline(null, null, null, null, null, null, null, null, null);
 
         List<ChatMessage> messages = buildLargeMessageList(3, "简单");
 
@@ -183,7 +182,7 @@ class CompactionPipelineTest {
     @Test
     void execute_ptlError_withEmergencyHandler_callsL5() {
         L5PtlEmergencyHandler emergencyHandler = new L5PtlEmergencyHandler();
-        CompactionPipeline pipeline = new CompactionPipeline(null, null, null, null,
+        CompactPipeline pipeline = new CompactPipeline(null, null, null, null,
                 null, emergencyHandler, null, null, null);
 
         List<ChatMessage> messages = buildLargeMessageList(50, "消息");
@@ -197,7 +196,7 @@ class CompactionPipelineTest {
 
     @Test
     void execute_ptlError_noEmergencyHandler_returnsFatal() {
-        CompactionPipeline pipeline = new CompactionPipeline(null, null, null, null, null, null, null, null, null);
+        CompactPipeline pipeline = new CompactPipeline(null, null, null, null, null, null, null, null, null);
 
         List<ChatMessage> messages = buildLargeMessageList(10, "消息");
 
@@ -213,7 +212,7 @@ class CompactionPipelineTest {
     @Test
     void execute_l1ToolBudget_truncatesLargeToolResult() {
         L1ToolBudgetHandler toolBudgetHandler = new L1ToolBudgetHandler();
-        CompactionPipeline pipeline = new CompactionPipeline(toolBudgetHandler, null, null, null, null, null, null, null, null);
+        CompactPipeline pipeline = new CompactPipeline(toolBudgetHandler, null, null, null, null, null, null, null, null);
 
         List<ChatMessage> messages = buildMessagesWithLargeToolResult();
 
@@ -244,7 +243,7 @@ class CompactionPipelineTest {
     @Test
     void execute_l1ToolBudget_protectedTool_notTruncated() {
         L1ToolBudgetHandler toolBudgetHandler = new L1ToolBudgetHandler();
-        CompactionPipeline pipeline = new CompactionPipeline(toolBudgetHandler, null, null, null, null, null, null, null, null);
+        CompactPipeline pipeline = new CompactPipeline(toolBudgetHandler, null, null, null, null, null, null, null, null);
 
         // skill 工具受保护不截断（protectedTools 包含 "skill"）
         List<ChatMessage> messages = new ArrayList<>();
@@ -277,7 +276,7 @@ class CompactionPipelineTest {
 
     @Test
     void execute_l4AutoCompact_createsSummaryMessage() {
-        CompactionPipeline pipeline = new CompactionPipeline(null, null, null,
+        CompactPipeline pipeline = new CompactPipeline(null, null, null,
                 new L4AutoCompactHandler(), null, null, null, null, null);
 
         // 构建足够多的消息使管道到达 L4（需要总 token 远超阈值）
@@ -303,7 +302,7 @@ class CompactionPipelineTest {
 
     @Test
     void execute_l4AutoCompact_preservesTailMessages() {
-        CompactionPipeline pipeline = new CompactionPipeline(null, null, null,
+        CompactPipeline pipeline = new CompactPipeline(null, null, null,
                 new L4AutoCompactHandler(), null, null, null, null, null);
 
         // 使用500条消息确保到达L4
@@ -329,7 +328,7 @@ class CompactionPipelineTest {
 
     @Test
     void execute_l4AutoCompact_smallMessageList_noSummaryNeeded() {
-        CompactionPipeline pipeline = new CompactionPipeline(null, null, null, null, null, null, null, null, null);
+        CompactPipeline pipeline = new CompactPipeline(null, null, null, null, null, null, null, null, null);
 
         // 少量短消息不需要压缩（不超限）
         // 使用更短的文本确保不超限
@@ -350,9 +349,9 @@ class CompactionPipelineTest {
     @Test
     void execute_l4Completed_withRecoveryAndQuality() {
         PostCompactRecovery postCompactRecovery = new PostCompactRecovery();
-        CompactionQualityChecker qualityChecker = new CompactionQualityChecker();
+        CompactQualityChecker qualityChecker = new CompactQualityChecker();
 
-        CompactionPipeline pipeline = new CompactionPipeline(null, null, null,
+        CompactPipeline pipeline = new CompactPipeline(null, null, null,
                 new L4AutoCompactHandler(), null, null, postCompactRecovery, qualityChecker, null);
 
         // 使用大量消息确保到达 L4（需要总 token 远超阈值 89400）
@@ -374,8 +373,8 @@ class CompactionPipelineTest {
 
     @Test
     void execute_l4Completed_noRecoveryHandler_nullRecoveryResult() {
-        CompactionQualityChecker qualityChecker = new CompactionQualityChecker();
-        CompactionPipeline pipeline = new CompactionPipeline(null, null, null,
+        CompactQualityChecker qualityChecker = new CompactQualityChecker();
+        CompactPipeline pipeline = new CompactPipeline(null, null, null,
                 new L4AutoCompactHandler(), null, null, null, qualityChecker, null);
 
         List<ChatMessage> messages = buildLargeMessageList(500, "详细讨论");
@@ -393,7 +392,7 @@ class CompactionPipelineTest {
     @Test
     void execute_l4Completed_noQualityChecker_nullQualityResult() {
         PostCompactRecovery postCompactRecovery = new PostCompactRecovery();
-        CompactionPipeline pipeline = new CompactionPipeline(null, null, null,
+        CompactPipeline pipeline = new CompactPipeline(null, null, null,
                 new L4AutoCompactHandler(), null, null, postCompactRecovery, null, null);
 
         List<ChatMessage> messages = buildLargeMessageList(500, "详细讨论");
@@ -421,7 +420,7 @@ class CompactionPipelineTest {
         assertTrue(circuitBreaker.getState() == L4CompactionCircuitBreaker.CircuitState.OPEN);
 
         L5PtlEmergencyHandler emergencyHandler = new L5PtlEmergencyHandler();
-        CompactionPipeline pipeline = new CompactionPipeline(null, null, null, null,
+        CompactPipeline pipeline = new CompactPipeline(null, null, null, null,
                 circuitBreaker, emergencyHandler, null, null, null);
 
         // 使用大量消息确保超限，从而到达 L4/L5 的判断逻辑
@@ -442,7 +441,7 @@ class CompactionPipelineTest {
         // 熔断器正常状态
         assertTrue(circuitBreaker.getState() == L4CompactionCircuitBreaker.CircuitState.CLOSED);
 
-        CompactionPipeline pipeline = new CompactionPipeline(null, null, null,
+        CompactPipeline pipeline = new CompactPipeline(null, null, null,
                 new L4AutoCompactHandler(), circuitBreaker, null, null, null, null);
 
         // 使用大量消息确保超限到达 L4
@@ -461,7 +460,7 @@ class CompactionPipelineTest {
     @Test
     void execute_withL2SnipCompact_callsL2() {
         L2SnipCompact snipCompact = new L2SnipCompact(defaultConfig.getSnip(), defaultConfig.getToolBudget().getProtectedTools());
-        CompactionPipeline pipeline = new CompactionPipeline(null, snipCompact, null, null, null, null, null, null, null);
+        CompactPipeline pipeline = new CompactPipeline(null, snipCompact, null, null, null, null, null, null, null);
 
         // 使用大量消息确保超限，触发 L2
         List<ChatMessage> messages = buildLargeMessageList(200, "详细讨论");
@@ -478,7 +477,7 @@ class CompactionPipelineTest {
     @Test
     void execute_withL3MicroCompact_callsL3() {
         L3MicroCompact microCompact = new L3MicroCompact(defaultConfig.getMicro());
-        CompactionPipeline pipeline = new CompactionPipeline(null, null, microCompact, null, null, null, null, null, null);
+        CompactPipeline pipeline = new CompactPipeline(null, null, microCompact, null, null, null, null, null, null);
 
         List<ChatMessage> messages = buildLargeMessageList(200, "详细讨论");
 
@@ -496,7 +495,7 @@ class CompactionPipelineTest {
         // PRE_CHECK: modelTokenLimit * 0.80 - buffer
         // POST_CHECK: modelTokenLimit * 0.85 - buffer
         // PRE_CHECK 阈值更宽松（更低），更容易触发
-        CompactionPipeline pipeline = new CompactionPipeline(null, null, null, null, null, null, null, null, null);
+        CompactPipeline pipeline = new CompactPipeline(null, null, null, null, null, null, null, null, null);
 
         List<ChatMessage> messages = buildLargeMessageList(10, "中等消息");
 
@@ -514,7 +513,7 @@ class CompactionPipelineTest {
 
     @Test
     void execute_resultContainsCorrectFields() {
-        CompactionPipeline pipeline = new CompactionPipeline(null, null, null, null, null, null, null, null, null);
+        CompactPipeline pipeline = new CompactPipeline(null, null, null, null, null, null, null, null, null);
 
         List<ChatMessage> messages = buildLargeMessageList(3, "简单");
 
@@ -536,7 +535,7 @@ class CompactionPipelineTest {
     @Test
     void execute_tokensSavedCalculated() {
         L1ToolBudgetHandler toolBudgetHandler = new L1ToolBudgetHandler();
-        CompactionPipeline pipeline = new CompactionPipeline(toolBudgetHandler, null, null, null, null, null, null, null, null);
+        CompactPipeline pipeline = new CompactPipeline(toolBudgetHandler, null, null, null, null, null, null, null, null);
 
         // 构建包含超长工具结果的消息，确保 L1 有 token 节省
         List<ChatMessage> messages = buildMessagesWithLargeToolResult();
@@ -559,7 +558,7 @@ class CompactionPipelineTest {
         tinyConfig.getAutoCompact().setAutoCompactBuffer(0);
 
         L5PtlEmergencyHandler emergencyHandler = new L5PtlEmergencyHandler();
-        CompactionPipeline pipeline = new CompactionPipeline(null, null, null,
+        CompactPipeline pipeline = new CompactPipeline(null, null, null,
                 new L4AutoCompactHandler(), null, emergencyHandler, null, null, null);
 
         // 大量消息

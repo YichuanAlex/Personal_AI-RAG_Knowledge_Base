@@ -2,6 +2,7 @@ package com.winning.ihs.agentrt.chat.loop;
 
 import com.winning.ihs.agentrt.base.model.MessagePart;
 import com.winning.ihs.agentrt.base.service.MessageService;
+import com.winning.ihs.agentrt.chat.compact.CompactService;
 import com.winning.ihs.agentrt.chat.compact.ErrorClassification;
 import com.winning.ihs.agentrt.chat.compact.ErrorClassifier;
 import com.winning.ihs.agentrt.chat.compact.EntryPoint;
@@ -123,15 +124,12 @@ public class SessionProcessor {
                     ErrorClassification cls = ErrorClassifier.classify(errMsg);
                     if (cls == ErrorClassification.PTL) {
                         log.warn("PTL error detected in session {}, routing to L5 emergency", sessionId);
-                        List<ChatMessage> currentMsgs = MessageService.INSTANCE.getMessages(sessionId);
-                        MessageReplacer replacer = ctx.getReplacer();
-                        if (replacer != null) {
-                            PipelineResult result = CompactBridge.INSTANCE.runPipeline(
-                                    sessionId, currentMsgs, modelId, EntryPoint.PTL_ERROR, replacer);
-                            if (result != null && !result.isFatal()) {
-                                ctx.resetForNextIteration();
-                                continue; // 压缩成功，重试 LLM 调用
-                            }
+                        List<ChatMessage> currentMsgs = CompactService.INSTANCE.getLLMMessages(sessionId);
+                        PipelineResult result = CompactBridge.INSTANCE.runPipeline(
+                                sessionId, currentMsgs, modelId, EntryPoint.PTL_ERROR);
+                        if (result != null && !result.isFatal()) {
+                            ctx.resetForNextIteration();
+                            continue; // 压缩成功，重试 LLM 调用
                         }
                         log.warn("PTL L5 emergency failed for session {}, falling back to RetryHandler", sessionId);
                     }

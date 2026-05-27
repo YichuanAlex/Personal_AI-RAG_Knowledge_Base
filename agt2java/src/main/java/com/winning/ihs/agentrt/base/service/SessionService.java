@@ -1,6 +1,8 @@
 package com.winning.ihs.agentrt.base.service;
 import com.winning.ihs.agentrt.base.mapper.MapperHolder;
 import com.winning.ihs.agentrt.base.store.SessionRowMapper;
+import com.winning.ihs.agentrt.chat.compact.CompactService;
+import com.winning.ihs.agentrt.chat.loop.CompactBridge;
 import com.winning.ihs.agentrt.core.project.Storage;
 import com.winning.ihs.agentrt.base.model.Session;
 import com.winning.ihs.agentrt.base.model.Share;
@@ -8,7 +10,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import java.util.List;
 import java.util.UUID;
-import java.util.Map;
+
 import org.springframework.stereotype.Service;
 /**
  * Session 服务 — 管理 session 的创建、查询、更新、删除、fork 和分享。
@@ -158,10 +160,13 @@ public class SessionService {
         }
         return session;
     }
-    /** 删除 session 及其所有消息 */
+    /** 删除 session 及其所有消息 + 压缩上下文 */
     public void delete(String id) {
         Session session = getById(id);
         String projectId = session != null ? session.getProjectId() : "default";
+        // 清理压缩上下文（内存缓存 + DB）和熔断器
+        CompactService.INSTANCE.clear(id);
+        CompactBridge.INSTANCE.removeSession(id);
         if (Storage.isStandalone()) {
             for (String[] msgKey : Storage.list(new String[]{"message", id})) {
                 String msgId = msgKey[msgKey.length - 1];

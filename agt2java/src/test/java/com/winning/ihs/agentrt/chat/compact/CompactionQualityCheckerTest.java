@@ -11,7 +11,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -24,14 +23,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class CompactionQualityCheckerTest {
 
-    private CompactionQualityChecker checker;
+    private CompactQualityChecker checker;
     private CompactionConfig.QualityConfig defaultConfig;
     private static final int DEFAULT_MODEL_LIMIT = 128000;
     private static final int DEFAULT_BUFFER = 13000;
 
     @BeforeEach
     void setUp() {
-        checker = new CompactionQualityChecker();
+        checker = new CompactQualityChecker();
         defaultConfig = new CompactionConfig.QualityConfig();
     }
 

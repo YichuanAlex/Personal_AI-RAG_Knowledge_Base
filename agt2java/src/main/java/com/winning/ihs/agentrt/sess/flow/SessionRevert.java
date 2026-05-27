@@ -11,6 +11,7 @@ import com.winning.ihs.agentrt.msg.schema.MessageSchema;
 import com.winning.ihs.agentrt.core.project.Snapshot;
 import com.winning.ihs.agentrt.base.service.MessageService;
 import com.winning.ihs.agentrt.base.service.SessionService;
+import com.winning.ihs.agentrt.chat.compact.CompactService;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -106,6 +107,9 @@ public class SessionRevert {
 
         // Cleanup messages
         cleanup(input.getSessionID(), marker, messages);
+
+        // 回退后清除压缩上下文，避免 lastOriginalMsgId 指向已删除的消息
+        CompactService.INSTANCE.clear(input.getSessionID());
 
         // Publish diff event
         Bus.publish(EventDiff, SessionDiffEvent.DiffPayload.builder()
