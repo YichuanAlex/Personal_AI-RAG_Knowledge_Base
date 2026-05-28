@@ -15,9 +15,9 @@ import com.winning.ihs.agentrt.base.service.AgentService;
 import com.winning.ihs.agentrt.core.skills.SkillService;
 import com.winning.ihs.agentrt.core.skills.SkillInfo;
 import com.winning.ihs.agentrt.core.skills.SkillFmt;
-import com.winning.ihs.agentrt.core.skills.SkillMetadataInjector;
-import com.winning.ihs.agentrt.core.skills.SkillDependencyChecker;
-import com.winning.ihs.agentrt.core.skills.DependencyCheckResult;
+import com.winning.ihs.agentrt.core.skills.SkillMDInjector;
+import com.winning.ihs.agentrt.core.skills.DependSkillChecker;
+import com.winning.ihs.agentrt.core.skills.DependCheckResult;
 import org.springframework.ai.tool.annotation.ToolParam;
 
 import java.net.URI;
@@ -139,9 +139,9 @@ public class SkillTool {
 
         // 技能元数据声明注入（模型推荐、MCP/技能依赖状态）
         String metaXml;
-        if (SkillDependencyChecker.INSTANCE != null) {
-            DependencyCheckResult result = SkillDependencyChecker.INSTANCE.checkAll(info);
-            metaXml = SkillMetadataInjector.fromCheckResult(result);
+        if (DependSkillChecker.INSTANCE != null) {
+            DependCheckResult result = DependSkillChecker.INSTANCE.checkAll(info);
+            metaXml = SkillMDInjector.fromCheckResult(result);
         } else {
             // SkillDependencyChecker 不可用时回退到内联检查
             Set<String> connectedMcpNames = SkillService.INSTANCE != null
@@ -149,7 +149,7 @@ public class SkillTool {
             Set<String> availableSkillNames = SkillService.INSTANCE != null
                     ? SkillService.INSTANCE.listSkills().stream()
                             .map(SkillInfo::getName).collect(Collectors.toSet()) : Set.of();
-            metaXml = SkillMetadataInjector.metadataSummary(info, connectedMcpNames, availableSkillNames);
+            metaXml = SkillMDInjector.metadataSummary(info, connectedMcpNames, availableSkillNames);
         }
         if (!metaXml.isEmpty()) {
             content.append("\n").append(metaXml);

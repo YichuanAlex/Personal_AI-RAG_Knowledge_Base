@@ -7,18 +7,17 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Collections;
 import java.util.List;
-import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 @DisplayName("SkillDependencyChecker")
 class SkillDependencyCheckerTest {
 
-    private SkillDependencyChecker checker;
+    private DependSkillChecker checker;
 
     @BeforeEach
     void setUp() {
-        checker = new SkillDependencyChecker();
+        checker = new DependSkillChecker();
         // McpClientService.INSTANCE 和 SkillService.INSTANCE 在单元测试中为 null
     }
 
@@ -111,7 +110,7 @@ class SkillDependencyCheckerTest {
             SkillInfo info = makeInfoWithAll("full-skill",
                     List.of("chrome-devtools"),
                     List.of("agentrt-devctl"));
-            DependencyCheckResult result = checker.checkAll(info);
+            DependCheckResult result = checker.checkAll(info);
 
             // McpClientService/SkillService 为 null → 全 missing
             assertEquals(1, result.getMcpStatuses().size());
@@ -127,7 +126,7 @@ class SkillDependencyCheckerTest {
                     .description("最小技能")
                     .metadata(SkillMetadata.builder().build())
                     .build();
-            DependencyCheckResult result = checker.checkAll(info);
+            DependCheckResult result = checker.checkAll(info);
             assertTrue(result.getMcpStatuses().isEmpty());
             assertTrue(result.getSkillStatuses().isEmpty());
             assertEquals("", result.getModelHint());

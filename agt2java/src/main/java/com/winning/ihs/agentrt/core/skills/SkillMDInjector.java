@@ -11,9 +11,9 @@ import java.util.Set;
  * 声明后 LLM 在调用 SkillTool 时可获得 MCP/技能可用性状态（available/missing），
  * 但不阻塞执行。
  */
-public final class SkillMetadataInjector {
+public final class SkillMDInjector {
 
-    private SkillMetadataInjector() {}
+    private SkillMDInjector() {}
 
     /** 生成模型推荐提示 XML — 仅当 model 有值时输出 */
     public static String modelHint(SkillMetadata meta) {
@@ -86,7 +86,7 @@ public final class SkillMetadataInjector {
     }
 
     /** 从 DependencyCheckResult 生成完整元数据 XML — SkillTool 调用级注入 */
-    public static String fromCheckResult(DependencyCheckResult result) {
+    public static String fromCheckResult(DependCheckResult result) {
         String mh = result.getModelHint();
         String mcpDecl = mcpDeclarationFromStatuses(result.getMcpStatuses());
         String skillDecl = skillDeclarationFromStatuses(result.getSkillStatuses());

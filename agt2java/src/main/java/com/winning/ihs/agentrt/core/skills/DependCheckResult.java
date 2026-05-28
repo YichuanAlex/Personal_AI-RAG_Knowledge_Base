@@ -2,19 +2,18 @@ package com.winning.ihs.agentrt.core.skills;
 
 import java.util.Collections;
 import java.util.List;
-import java.util.Objects;
 
 /**
  * 依赖检查结果 — MCP 依赖状态 + 前置技能依赖状态 + 模型提示。
  * 通过 Builder 构建，构造后不可变。
  */
-public final class DependencyCheckResult {
+public final class DependCheckResult {
 
     private final List<DependencyStatus> mcpStatuses;
     private final List<DependencyStatus> skillStatuses;
     private final String modelHint;  // SkillMetadataInjector.modelHint() 生成的 XML
 
-    private DependencyCheckResult(Builder builder) {
+    private DependCheckResult(Builder builder) {
         this.mcpStatuses = builder.mcpStatuses != null
                 ? Collections.unmodifiableList(builder.mcpStatuses) : Collections.emptyList();
         this.skillStatuses = builder.skillStatuses != null
@@ -43,7 +42,7 @@ public final class DependencyCheckResult {
             this.modelHint = modelHint; return this;
         }
 
-        public DependencyCheckResult build() { return new DependencyCheckResult(this); }
+        public DependCheckResult build() { return new DependCheckResult(this); }
     }
 
     @Override

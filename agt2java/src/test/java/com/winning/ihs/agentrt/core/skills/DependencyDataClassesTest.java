@@ -4,7 +4,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-import java.util.Collections;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -56,7 +55,7 @@ class DependencyDataClassesTest {
         @Test
         @DisplayName("Builder 构建 + Getter")
         void buildAndGet() {
-            DependencyCheckResult result = DependencyCheckResult.builder()
+            DependCheckResult result = DependCheckResult.builder()
                     .mcpStatuses(List.of(new DependencyStatus("mcp1", "available", null)))
                     .skillStatuses(List.of(new DependencyStatus("skill1", "missing", null)))
                     .modelHint("<model_hint>\n  <recommended>claude-sonnet</recommended>\n</model_hint>\n")
@@ -69,7 +68,7 @@ class DependencyDataClassesTest {
         @Test
         @DisplayName("空列表默认值")
         void emptyDefaults() {
-            DependencyCheckResult result = DependencyCheckResult.builder().build();
+            DependCheckResult result = DependCheckResult.builder().build();
             assertTrue(result.getMcpStatuses().isEmpty());
             assertTrue(result.getSkillStatuses().isEmpty());
             assertNull(result.getModelHint());
@@ -78,7 +77,7 @@ class DependencyDataClassesTest {
         @Test
         @DisplayName("mcpStatuses 列表不可变")
         void immutableMcpStatuses() {
-            DependencyCheckResult result = DependencyCheckResult.builder()
+            DependCheckResult result = DependCheckResult.builder()
                     .mcpStatuses(List.of(new DependencyStatus("x", "available", null)))
                     .build();
             assertThrows(UnsupportedOperationException.class,

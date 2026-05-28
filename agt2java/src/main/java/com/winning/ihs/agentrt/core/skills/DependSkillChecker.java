@@ -16,12 +16,12 @@ import java.util.stream.Collectors;
  * 策略 C：仅返回检查结果供 SkillMetadataInjector 生成声明 XML，不做自动加载。
  */
 @Component
-public class SkillDependencyChecker {
+public class DependSkillChecker {
 
-    public static volatile SkillDependencyChecker INSTANCE;
-    private static final Logger log = LoggerFactory.getLogger(SkillDependencyChecker.class);
+    public static volatile DependSkillChecker INSTANCE;
+    private static final Logger log = LoggerFactory.getLogger(DependSkillChecker.class);
 
-    public SkillDependencyChecker() { INSTANCE = this; }
+    public DependSkillChecker() { INSTANCE = this; }
 
     /** 检查 MCP 依赖 — 返回每个依赖的可用状态 */
     public List<DependencyStatus> checkMcpDependencies(SkillInfo skill) {
@@ -56,11 +56,11 @@ public class SkillDependencyChecker {
     }
 
     /** 综合检查 — 返回 DependencyCheckResult */
-    public DependencyCheckResult checkAll(SkillInfo skill) {
-        return DependencyCheckResult.builder()
+    public DependCheckResult checkAll(SkillInfo skill) {
+        return DependCheckResult.builder()
                 .mcpStatuses(checkMcpDependencies(skill))
                 .skillStatuses(checkSkillDependencies(skill))
-                .modelHint(SkillMetadataInjector.modelHint(skill.getMetadata()))
+                .modelHint(SkillMDInjector.modelHint(skill.getMetadata()))
                 .build();
     }
 
