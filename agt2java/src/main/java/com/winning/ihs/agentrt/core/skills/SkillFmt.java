@@ -40,6 +40,22 @@ public class SkillFmt {
             if (!skill.getMetadata().getTags().isEmpty()) {
                 sb.append("    <tags>").append(esc(joinTags(skill))).append("</tags>\n");
             }
+            SkillMetadata meta = skill.getMetadata();
+            if (meta.getModel() != null) {
+                sb.append("    <recommended_model>").append(esc(meta.getModel())).append("</recommended_model>\n");
+            }
+            if (meta.getModelFallback() != null) {
+                sb.append("    <model_fallback>").append(esc(meta.getModelFallback())).append("</model_fallback>\n");
+            }
+            if (!meta.getModelCapability().isEmpty()) {
+                sb.append("    <model_capability>").append(esc(joinList(meta.getModelCapability()))).append("</model_capability>\n");
+            }
+            if (!meta.getRequiresMcp().isEmpty()) {
+                sb.append("    <requires_mcp>").append(esc(joinList(meta.getRequiresMcp()))).append("</requires_mcp>\n");
+            }
+            if (!meta.getRequiresSkill().isEmpty()) {
+                sb.append("    <requires_skill>").append(esc(joinList(meta.getRequiresSkill()))).append("</requires_skill>\n");
+            }
             sb.append("  </skill>\n");
         }
         sb.append("</available_skills>");
@@ -131,6 +147,10 @@ public class SkillFmt {
 
     private static String joinTags(SkillInfo skill) {
         return skill.getMetadata().getTags().stream().collect(Collectors.joining(", "));
+    }
+
+    private static String joinList(List<String> list) {
+        return list.stream().collect(Collectors.joining(", "));
     }
 
     private static String esc(String text) {

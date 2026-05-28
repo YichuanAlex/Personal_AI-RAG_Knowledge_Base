@@ -53,6 +53,11 @@ public final class SkillMetadata {
     // 技能版本号，如 "1.0"。null 表示未指定
     private final String version;
 
+    // 技能专属系统提示片段。非空时注入到 LLM 系统提示中（始终生效层）。
+    // 与 content（按需注入）互补：systemPrompt 始终存在，content 仅 SkillTool 调用时注入。
+    // 默认 null → 不注入任何技能专属片段
+    private final String systemPrompt;
+
     private SkillMetadata(Builder builder) {
         this.category = builder.category;
         this.trigger = builder.trigger;
@@ -66,6 +71,7 @@ public final class SkillMetadata {
         this.hidden = builder.hidden;
         this.agents = copyOfList(builder.agents);
         this.version = builder.version;
+        this.systemPrompt = builder.systemPrompt;
     }
 
     private static List<String> copyOfList(List<String> list) {
@@ -87,6 +93,7 @@ public final class SkillMetadata {
     public boolean isHidden() { return hidden; }
     public List<String> getAgents() { return agents; }
     public String getVersion() { return version; }
+    public String getSystemPrompt() { return systemPrompt; }
 
     // --- Builder ---
     public static Builder builder() { return new Builder(); }
@@ -104,6 +111,7 @@ public final class SkillMetadata {
         private boolean hidden = false;          // 默认 false → 不隐藏
         private List<String> agents = Collections.emptyList();         // 默认空 → 所有代理可用
         private String version = null;           // 默认 null → 未指定版本
+        private String systemPrompt = null;     // 默认 null → 不注入技能专属系统提示
 
         public Builder category(String category) { this.category = category; return this; }
         public Builder trigger(String trigger) { this.trigger = trigger; return this; }
@@ -117,6 +125,7 @@ public final class SkillMetadata {
         public Builder hidden(boolean hidden) { this.hidden = hidden; return this; }
         public Builder agents(List<String> agents) { this.agents = agents; return this; }
         public Builder version(String version) { this.version = version; return this; }
+        public Builder systemPrompt(String systemPrompt) { this.systemPrompt = systemPrompt; return this; }
 
         public SkillMetadata build() { return new SkillMetadata(this); }
     }
@@ -131,6 +140,7 @@ public final class SkillMetadata {
                 + ", modelFallback=" + modelFallback
                 + ", hidden=" + hidden
                 + ", agents=" + agents
-                + ", version=" + version + "}";
+                + ", version=" + version
+                + ", systemPrompt=" + (systemPrompt != null ? "present" : "null") + "}";
     }
 }

@@ -71,6 +71,7 @@ class SkillFileParserTest {
             assertTrue(meta.isHidden());
             assertEquals(List.of("mdt"), meta.getAgents());
             assertEquals("1.2.0", meta.getVersion());
+            assertNull(meta.getSystemPrompt());
         }
 
         @Test
@@ -106,6 +107,7 @@ class SkillFileParserTest {
             assertEquals(Collections.emptyList(), meta.getRequiresMcp());
             assertEquals(Collections.emptyList(), meta.getRequiresSkill());
             assertNull(meta.getVersion());
+            assertNull(meta.getSystemPrompt());
         }
 
         @Test
@@ -155,6 +157,39 @@ class SkillFileParserTest {
             assertEquals(Collections.emptyList(), meta.getTags());
             assertNull(meta.getModel());
             assertFalse(meta.isHidden());
+            assertNull(meta.getSystemPrompt());
+        }
+
+        @Test
+        @DisplayName("metadata 内有 system_prompt — 正确解析")
+        void systemPromptParsed() {
+            String md = "---\n" +
+                    "name: sp-skill\n" +
+                    "description: 带系统提示的技能\n" +
+                    "metadata:\n" +
+                    "  category: clinical\n" +
+                    "  system_prompt: 始终遵循临床诊疗规范\n" +
+                    "---\n" +
+                    "正文";
+
+            SkillFileParser.FrontmatterResult fm = parser.parseFrontmatter(md);
+            assertEquals("clinical", fm.metadata.getCategory());
+            assertEquals("始终遵循临床诊疗规范", fm.metadata.getSystemPrompt());
+        }
+
+        @Test
+        @DisplayName("无 metadata 键 — systemPrompt 保持默认 null")
+        void systemPromptFallbackNull() {
+            String md = "---\n" +
+                    "name: no-sp\n" +
+                    "description: 无系统提示\n" +
+                    "category: devops\n" +
+                    "---\n" +
+                    "正文";
+
+            SkillFileParser.FrontmatterResult fm = parser.parseFrontmatter(md);
+            assertEquals("devops", fm.metadata.getCategory());
+            assertNull(fm.metadata.getSystemPrompt());
         }
 
         @Test

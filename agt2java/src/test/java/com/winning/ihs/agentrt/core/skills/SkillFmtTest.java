@@ -33,6 +33,32 @@ class SkillFmtTest {
                 .build();
     }
 
+    private static SkillInfo makeSkillWithMeta(String name, String desc, String category, String trigger,
+                                                List<String> tags, boolean hidden, List<String> agents,
+                                                String model, String modelFallback,
+                                                List<String> modelCapability,
+                                                List<String> requiresMcp, List<String> requiresSkill) {
+        return SkillInfo.builder()
+                .name(name)
+                .description(desc)
+                .content("正文")
+                .directory("/skills/" + name)
+                .bundleId("test")
+                .metadata(SkillMetadata.builder()
+                        .category(category)
+                        .trigger(trigger)
+                        .tags(tags)
+                        .hidden(hidden)
+                        .agents(agents)
+                        .model(model)
+                        .modelFallback(modelFallback)
+                        .modelCapability(modelCapability)
+                        .requiresMcp(requiresMcp)
+                        .requiresSkill(requiresSkill)
+                        .build())
+                .build();
+    }
+
     @Nested
     @DisplayName("fmtVerbose")
     class FmtVerbose {
@@ -66,6 +92,49 @@ class SkillFmtTest {
             assertTrue(out.contains("&gt;"));
             assertTrue(out.contains("&amp;"));
             assertTrue(out.contains("&quot;"));
+        }
+
+        @Test
+        @DisplayName("完整元数据字段输出 — model/modelFallback/modelCapability/requiresMcp/requiresSkill")
+        void verboseWithFullMetadata() {
+            SkillInfo skill = makeSkillWithMeta("clinical-report", "临床报告生成", "clinical", "/report",
+                    List.of("clinical", "report"), false, List.of("clinical-agent"),
+                    "claude-sonnet", "deepseek-chat",
+                    List.of("code", "vision"),
+                    List.of("chrome-devtools", "searxng"),
+                    List.of("agentrt-devctl"));
+            String out = SkillFmt.fmtVerbose(List.of(skill));
+            assertTrue(out.contains("<recommended_model>claude-sonnet</recommended_model>"));
+            assertTrue(out.contains("<model_fallback>deepseek-chat</model_fallback>"));
+            assertTrue(out.contains("<model_capability>code, vision</model_capability>"));
+            assertTrue(out.contains("<requires_mcp>chrome-devtools, searxng</requires_mcp>"));
+            assertTrue(out.contains("<requires_skill>agentrt-devctl</requires_skill>"));
+        }
+
+        @Test
+        @DisplayName("元数据字段全空 → 不输出额外标签")
+        void verboseWithNullMetadataFields() {
+            SkillInfo skill = makeSkill("simple", "简单技能", null, null,
+                    Collections.emptyList(), false, Collections.emptyList());
+            String out = SkillFmt.fmtVerbose(List.of(skill));
+            assertFalse(out.contains("<recommended_model>"));
+            assertFalse(out.contains("<model_fallback>"));
+            assertFalse(out.contains("<model_capability>"));
+            assertFalse(out.contains("<requires_mcp>"));
+            assertFalse(out.contains("<requires_skill>"));
+        }
+
+        @Test
+        @DisplayName("部分元数据字段 — 有 model 无 fallback")
+        void verboseWithPartialMetadata() {
+            SkillInfo skill = makeSkillWithMeta("partial", "部分元数据", null, null,
+                    Collections.emptyList(), false, Collections.emptyList(),
+                    "claude-sonnet", null,
+                    Collections.emptyList(), Collections.emptyList(), Collections.emptyList());
+            String out = SkillFmt.fmtVerbose(List.of(skill));
+            assertTrue(out.contains("<recommended_model>claude-sonnet</recommended_model>"));
+            assertFalse(out.contains("<model_fallback>"));
+            assertFalse(out.contains("<model_capability>"));
         }
     }
 

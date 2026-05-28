@@ -6,6 +6,7 @@ import org.slf4j.LoggerFactory;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.config.BundleConfig;
 import com.winning.ihs.agentrt.core.config.SkillsConfig;
+import com.winning.ihs.agentrt.core.mcpsdk.McpClientService;
 import com.winning.ihs.agentrt.core.project.Instance;
 import com.winning.ihs.agentrt.core.skills.SkillInfo;
 import org.springframework.stereotype.Service;
@@ -15,6 +16,9 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * 技能服务 — 技能发现、加载和管理的核心服务类。
@@ -129,5 +133,14 @@ public class SkillService {
     /** 清除缓存 — 强制下次调用时重新扫描所有技能来源 */
     public void invalidateCache() {
         cache = null;
+    }
+
+    /** 获取当前已连接的 MCP 服务名称集合 — 供 SkillTool 元数据注入使用 */
+    public Set<String> getConnectedMcpNames() {
+        if (McpClientService.INSTANCE == null) return Set.of();
+        return McpClientService.INSTANCE.getStatusMap().entrySet().stream()
+                .filter(e -> "connected".equals(e.getValue()))
+                .map(Map.Entry::getKey)
+                .collect(Collectors.toSet());
     }
 }

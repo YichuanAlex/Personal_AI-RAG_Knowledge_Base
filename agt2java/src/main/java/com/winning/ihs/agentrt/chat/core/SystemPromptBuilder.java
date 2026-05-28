@@ -7,11 +7,13 @@ import com.winning.ihs.agentrt.core.project.Instance;
 import com.winning.ihs.agentrt.core.skills.SkillService;
 import com.winning.ihs.agentrt.core.skills.SkillInfo;
 import com.winning.ihs.agentrt.core.skills.SkillFmt;
+import com.winning.ihs.agentrt.core.skills.SkillMetadata;
 import com.winning.ihs.agentrt.chat.resolve.SystemPrompt;
 
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * 系统提示构建器 — 组装 LLM 系统提示内容。
@@ -55,14 +57,31 @@ public class SystemPromptBuilder {
         }
 
         // 注入可用 skills
+        List<SkillInfo> filtered = List.of();
         if (SkillService.INSTANCE != null) {
             String agentName = template.getAgentName();
             List<SkillInfo> skills = SkillService.INSTANCE.listSkills();
-            List<SkillInfo> filtered = SkillFmt.filterByAgent(skills, agentName);
+            filtered = SkillFmt.filterByAgent(skills, agentName);
             if (!filtered.isEmpty()) {
                 sb.append("\n\nSkills provide specialized instructions and workflows for specific tasks.");
                 sb.append("\nUse the skill tool to load a skill when a task matches its description.");
                 sb.append("\n\n").append(SkillFmt.fmtVerbose(filtered));
+            }
+        }
+
+        // 注入可见技能的 systemPrompt 片段（始终生效层）
+        if (!filtered.isEmpty()) {
+            List<String> systemPrompts = filtered.stream()
+                    .map(SkillInfo::getMetadata)
+                    .map(SkillMetadata::getSystemPrompt)
+                    .filter(sp -> sp != null && !sp.isBlank())
+                    .collect(Collectors.toList());
+            if (!systemPrompts.isEmpty()) {
+                sb.append("\n\n<skill_system_prompts>\n");
+                for (String sp : systemPrompts) {
+                    sb.append(sp).append("\n");
+                }
+                sb.append("</skill_system_prompts>");
             }
         }
 

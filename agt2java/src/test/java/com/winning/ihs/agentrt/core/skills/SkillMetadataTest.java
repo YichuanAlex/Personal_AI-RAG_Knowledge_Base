@@ -33,6 +33,7 @@ class SkillMetadataTest {
             assertFalse(meta.isHidden());
             assertEquals(Collections.emptyList(), meta.getAgents());
             assertNull(meta.getVersion());
+            assertNull(meta.getSystemPrompt());
         }
     }
 
@@ -76,6 +77,7 @@ class SkillMetadataTest {
             assertTrue(meta.isHidden());
             assertEquals(agents, meta.getAgents());
             assertEquals("1.2.0", meta.getVersion());
+            assertNull(meta.getSystemPrompt());
         }
 
         @Test
@@ -94,6 +96,16 @@ class SkillMetadataTest {
             assertSame(b, b.hidden(true));
             assertSame(b, b.agents(Collections.emptyList()));
             assertSame(b, b.version("v"));
+            assertSame(b, b.systemPrompt("sp"));
+        }
+
+        @Test
+        @DisplayName("systemPrompt 设置和获取")
+        void systemPromptField() {
+            SkillMetadata meta = SkillMetadata.builder()
+                    .systemPrompt("始终遵循临床诊疗规范")
+                    .build();
+            assertEquals("始终遵循临床诊疗规范", meta.getSystemPrompt());
         }
     }
 
@@ -171,6 +183,16 @@ class SkillMetadataTest {
             assertTrue(s.contains("/mdt"));
             assertTrue(s.contains("true"));
             assertTrue(s.contains("1.0"));
+        }
+
+        @Test
+        @DisplayName("systemPrompt 显示为 present/null")
+        void systemPromptToString() {
+            SkillMetadata withSp = SkillMetadata.builder().systemPrompt("some prompt").build();
+            assertTrue(withSp.toString().contains("systemPrompt=present"));
+
+            SkillMetadata noSp = SkillMetadata.builder().build();
+            assertTrue(noSp.toString().contains("systemPrompt=null"));
         }
     }
 }

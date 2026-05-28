@@ -2,6 +2,9 @@ package com.winning.ihs.agentrt.core.skills;
 
 import com.winning.ihs.agentrt.core.skills.SkillInfo;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -15,6 +18,8 @@ import java.util.Map;
  * 已切换为 SkillInfo，支持 trigger 字段作为斜杠命令别名。
  */
 public class SlashSkillRegistry {
+
+    private static final Logger log = LoggerFactory.getLogger(SlashSkillRegistry.class);
 
     public SlashSkillRegistry() { INSTANCE = this; } // 构造方法 — 初始化全局单例
     public static volatile SlashSkillRegistry INSTANCE; // 全局单例引用
@@ -33,6 +38,9 @@ public class SlashSkillRegistry {
                     String triggerSlash = trigger.startsWith("/") ? trigger : "/" + trigger;
                     if (!slashCommands.containsKey(triggerSlash)) {
                         slashCommands.put(triggerSlash, skill);
+                    } else {
+                        log.warn("Slash command '{}' already registered, skipping trigger alias for skill '{}'",
+                                triggerSlash, skill.getName());
                     }
                 }
             }

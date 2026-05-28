@@ -15,6 +15,9 @@ import com.winning.ihs.agentrt.base.service.AgentService;
 import com.winning.ihs.agentrt.core.skills.SkillService;
 import com.winning.ihs.agentrt.core.skills.SkillInfo;
 import com.winning.ihs.agentrt.core.skills.SkillFmt;
+import com.winning.ihs.agentrt.core.skills.SkillMetadataInjector;
+import com.winning.ihs.agentrt.core.skills.SkillDependencyChecker;
+import com.winning.ihs.agentrt.core.skills.DependencyCheckResult;
 import org.springframework.ai.tool.annotation.ToolParam;
 
 import java.net.URI;
@@ -22,6 +25,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
@@ -131,6 +135,24 @@ public class SkillTool {
                 log.warn("Failed to list skill files: {}", e.getMessage());
             }
             content.append("</skill_files>\n");
+        }
+
+        // 技能元数据声明注入（模型推荐、MCP/技能依赖状态）
+        String metaXml;
+        if (SkillDependencyChecker.INSTANCE != null) {
+            DependencyCheckResult result = SkillDependencyChecker.INSTANCE.checkAll(info);
+            metaXml = SkillMetadataInjector.fromCheckResult(result);
+        } else {
+            // SkillDependencyChecker 不可用时回退到内联检查
+            Set<String> connectedMcpNames = SkillService.INSTANCE != null
+                    ? SkillService.INSTANCE.getConnectedMcpNames() : Set.of();
+            Set<String> availableSkillNames = SkillService.INSTANCE != null
+                    ? SkillService.INSTANCE.listSkills().stream()
+                            .map(SkillInfo::getName).collect(Collectors.toSet()) : Set.of();
+            metaXml = SkillMetadataInjector.metadataSummary(info, connectedMcpNames, availableSkillNames);
+        }
+        if (!metaXml.isEmpty()) {
+            content.append("\n").append(metaXml);
         }
 
         content.append("</skill_content>");

@@ -137,6 +137,7 @@ public class SkillFileParser {
             builder.hidden(getBoolean(metaMap, "hidden"));
             builder.agents(getList(metaMap, "agents"));
             builder.version(getString(metaMap, "version"));
+            builder.systemPrompt(getString(metaMap, "system_prompt"));
         } else {
             // 情况 2：无 metadata 键 → 从顶层降级读取
             builder.category(getString(data, "category"));
