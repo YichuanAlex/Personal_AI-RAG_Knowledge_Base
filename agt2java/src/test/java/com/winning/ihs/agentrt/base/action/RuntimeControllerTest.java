@@ -1,7 +1,10 @@
 package com.winning.ihs.agentrt.base.action;
 
 import com.winning.ihs.agentrt.base.model.Result;
+import com.winning.ihs.agentrt.tools.base.ToolRegistry;
 import org.junit.jupiter.api.*;
+import org.springframework.ai.tool.ToolCallback;
+import org.springframework.ai.tool.definition.ToolDefinition;
 
 import java.util.List;
 import java.util.Map;
@@ -26,7 +29,24 @@ class RuntimeControllerTest {
 
     @BeforeEach
     void setUp() {
+        // 注册桩工具到静态 ToolRegistry，供纯单元测试使用
+        ToolRegistry.register("bash", stubCallback("bash"));
+        ToolRegistry.register("read", stubCallback("read"));
+        ToolRegistry.register("write", stubCallback("write"));
         runtimeController = new RuntimeController();
+    }
+
+    private static ToolCallback stubCallback(String name) {
+        return new ToolCallback() {
+            @Override
+            public ToolDefinition getToolDefinition() {
+                return ToolDefinition.builder().name(name).description(name).inputSchema("{}").build();
+            }
+            @Override
+            public String call(String toolInput) {
+                return "{}";
+            }
+        };
     }
 
     // ===== 对齐 TS tool.ids =====

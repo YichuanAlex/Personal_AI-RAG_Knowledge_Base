@@ -44,11 +44,12 @@ class DisplaySurfaceToolTest {
 
         @Test
         void displaysSurfaceWithoutSuspending() {
-            Map<String, Object> result = tool.displaySurface("schedule_confirmation", "4.排班确认", null);
+            // "8.门诊记录" (surfaceId: outpatient_records) 是 mode=display 的模板
+            Map<String, Object> result = tool.displaySurface("outpatient_records", "8.门诊记录", null);
 
             assertThat(result).doesNotContainKey("__suspend");
             assertThat((String) result.get("output")).contains("<a2ui-surface");
-            assertThat((String) result.get("output")).contains("schedule_confirmation");
+            assertThat((String) result.get("output")).contains("outpatient_records");
             var requests = interactService.listBySession("test-session-display");
             assertThat(requests).isNotEmpty();
             assertThat(requests.stream().anyMatch(r -> "surface".equals(r.getType()))).isTrue();

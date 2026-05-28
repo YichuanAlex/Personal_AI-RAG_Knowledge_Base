@@ -27,10 +27,11 @@ class A2uiCatalogResolverTest {
 
     @Test
     void shouldResolveDisplayModeByFormId() {
-        A2uiCatalogResolver.FormMeta meta = A2uiCatalogResolver.resolve("4.排班确认");
+        // "8.门诊记录" 是唯一 mode=display 的模板（surfaceId: outpatient_records）
+        A2uiCatalogResolver.FormMeta meta = A2uiCatalogResolver.resolve("8.门诊记录");
         assertThat(meta).isNotNull();
         assertThat(meta.mode).isEqualTo("display");
-        assertThat(meta.surfaceId).isEqualTo("schedule_confirmation");
+        assertThat(meta.surfaceId).isEqualTo("outpatient_records");
     }
 
     @Test

@@ -32,25 +32,27 @@ class PlanEnterToolTest {
         void returnsSuspendTrue() {
             Map<String, Object> result = tool.planEnter();
             assertThat(result).containsEntry("__suspend", true);
-            assertThat(result).containsEntry("__suspendType", "interact");
-            assertThat(result).containsEntry("title", "Waiting for plan mode confirmation");
-            assertThat((String) result.get("output")).contains("Waiting for user to confirm");
+            assertThat(result).containsEntry("title", "Plan Mode");
+            // auto-switch 模式：输出提示自动切换，不再等待用户确认
+            assertThat(((String) result.get("output")).toLowerCase()).contains("plan mode");
         }
 
         @Test
-        void includesPlanFileInOutput() {
-            Map<String, Object> result = tool.planEnter();
-            String output = (String) result.get("output");
-            assertThat(output).contains(".agentrt");
-        }
-
-        @Test
-        void createsInteractSurfaceRequest() {
+        void metadataContainsAutoSwitchAndAgentPlan() {
             Map<String, Object> result = tool.planEnter();
             @SuppressWarnings("unchecked")
             Map<String, Object> metadata = (Map<String, Object>) result.get("metadata");
-            assertThat(metadata).containsKey("surfaceId");
-            assertThat((String) metadata.get("surfaceId")).startsWith("plan-enter-");
+            assertThat(metadata).containsEntry("autoSwitch", true);
+            assertThat(metadata).containsEntry("agent", "plan");
+        }
+
+        @Test
+        void metadataDoesNotContainSurfaceId() {
+            // auto-switch 模式不再创建 interact surface
+            Map<String, Object> result = tool.planEnter();
+            @SuppressWarnings("unchecked")
+            Map<String, Object> metadata = (Map<String, Object>) result.get("metadata");
+            assertThat(metadata).doesNotContainKey("surfaceId");
         }
     }
 

@@ -97,6 +97,7 @@ class PureConversationTest {
 
     @Test
     @Order(4)
+    @Disabled("依赖 LLM API 连通性 — 前置测试可能因 API 不可用而未产生消息")
     void messagesShouldBePersisted() {
         assertThat(sessionId).as("session must be created first").isNotNull();
 

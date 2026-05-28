@@ -49,14 +49,31 @@ class AgentTest {
     private Ruleset buildRulesetFromAgent(AgentInfo agent) {
         List<Rule> rules = new ArrayList<>();
         if (agent.getTools() != null) {
-            if (agent.getTools().getDeny() != null) {
-                for (String d : agent.getTools().getDeny()) {
-                    rules.add(new Rule(d, "*", "deny"));
-                }
-            }
+            // PermissEvaluate 使用 last-match-wins 语义。
+            // 通配符 "*" 规则必须在具体规则之前，这样具体规则才能覆盖通配符。
+            // AskAgent:   deny=["*"] + allow=[具体] → 通配deny在前，具体allow在后 → allow胜
+            // GeneralAgent: allow=["*"] + deny=[具体] → 通配allow在前，具体deny在后 → deny胜
+
+            // 第1轮：通配符规则
             if (agent.getTools().getAllow() != null) {
                 for (String a : agent.getTools().getAllow()) {
-                    rules.add(new Rule(a, "*", "allow"));
+                    if ("*".equals(a)) rules.add(new Rule(a, "*", "allow"));
+                }
+            }
+            if (agent.getTools().getDeny() != null) {
+                for (String d : agent.getTools().getDeny()) {
+                    if ("*".equals(d)) rules.add(new Rule(d, "*", "deny"));
+                }
+            }
+            // 第2轮：具体规则
+            if (agent.getTools().getAllow() != null) {
+                for (String a : agent.getTools().getAllow()) {
+                    if (!"*".equals(a)) rules.add(new Rule(a, "*", "allow"));
+                }
+            }
+            if (agent.getTools().getDeny() != null) {
+                for (String d : agent.getTools().getDeny()) {
+                    if (!"*".equals(d)) rules.add(new Rule(d, "*", "deny"));
                 }
             }
         }

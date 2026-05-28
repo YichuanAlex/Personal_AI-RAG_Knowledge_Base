@@ -17,8 +17,9 @@ class SkillDependencyCheckerTest {
 
     @BeforeEach
     void setUp() {
+        // 确保单例为 null，防止其他测试污染
+        SkillService.INSTANCE = null;
         checker = new DependSkillChecker();
-        // McpClientService.INSTANCE 和 SkillService.INSTANCE 在单元测试中为 null
     }
 
     private SkillInfo makeInfoWithMcp(String name, List<String> requiresMcp) {

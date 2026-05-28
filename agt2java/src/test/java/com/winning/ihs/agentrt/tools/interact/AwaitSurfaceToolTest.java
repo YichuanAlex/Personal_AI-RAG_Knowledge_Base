@@ -51,11 +51,12 @@ class AwaitSurfaceToolTest {
 
         @Test
         void redirectsToDisplayForDisplayModeForm() {
-            Map<String, Object> result = tool.awaitSurface("schedule_confirmation", "4.排班确认", null, null);
+            // "8.门诊记录" (surfaceId: outpatient_records) 是 mode=display 的模板
+            Map<String, Object> result = tool.awaitSurface("outpatient_records", "8.门诊记录", null, null);
 
             assertThat(result).doesNotContainKey("__suspend");
             assertThat((String) result.get("output")).contains("<a2ui-surface");
-            assertThat((String) result.get("output")).contains("schedule_confirmation");
+            assertThat((String) result.get("output")).contains("outpatient_records");
         }
 
         @Test

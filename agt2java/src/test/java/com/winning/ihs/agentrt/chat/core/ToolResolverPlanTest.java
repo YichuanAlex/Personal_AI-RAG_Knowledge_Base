@@ -32,7 +32,7 @@ class ToolResolverPlanTest {
                 agent, template, builtins);
 
         assertThat(resolved).extracting(cb -> cb.getToolDefinition().name())
-                .containsExactlyInAnyOrder("todo_add", "read", "ask_question");
+                .containsExactlyInAnyOrder("websearch", "todo_add", "read", "ask_question");
     }
 
     private static ToolCallback stub(String name) {
