@@ -1,4 +1,4 @@
-package com.winning.ihs.agentrt.core.skillsnew;
+package com.winning.ihs.agentrt.core.skills;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -13,9 +13,9 @@ import static org.junit.jupiter.api.Assertions.*;
 @DisplayName("SkillSearchTool")
 class SkillSearchToolTest {
 
-    private static SkillInfoV2 makeSkill(String name, String desc, String category,
+    private static SkillInfo makeSkill(String name, String desc, String category,
                                           List<String> tags, int priority, String trigger) {
-        return SkillInfoV2.builder()
+        return SkillInfo.builder()
                 .name(name)
                 .description(desc)
                 .content("正文")
@@ -39,7 +39,7 @@ class SkillSearchToolTest {
         @Test
         @DisplayName("name 包含 query → 权重 3.0")
         void nameMatchWeight() {
-            SkillInfoV2 s = makeSkill("mdt-admission", "其他描述", null, Collections.emptyList(), 10, null);
+            SkillInfo s = makeSkill("mdt-admission", "其他描述", null, Collections.emptyList(), 10, null);
             SkillSearchTool.SearchResult result = tool.execute(List.of(s), "mdt", null, null, 10);
             double score = result.getScores().get("mdt-admission");
             assertTrue(score >= 3.0, "name 匹配应至少得 3.0 分，实际 " + score);
@@ -48,7 +48,7 @@ class SkillSearchToolTest {
         @Test
         @DisplayName("tags 包含 query → 权重 2.5")
         void tagsMatchWeight() {
-            SkillInfoV2 s = makeSkill("other-skill", "描述", null, List.of("clinical", "mdt"), 10, null);
+            SkillInfo s = makeSkill("other-skill", "描述", null, List.of("clinical", "mdt"), 10, null);
             SkillSearchTool.SearchResult result = tool.execute(List.of(s), "mdt", null, null, 10);
             double score = result.getScores().get("other-skill");
             assertTrue(score >= 2.5, "tags 匹配应至少得 2.5 分，实际 " + score);
@@ -57,7 +57,7 @@ class SkillSearchToolTest {
         @Test
         @DisplayName("description 包含 query → 权重 1.5")
         void descMatchWeight() {
-            SkillInfoV2 s = makeSkill("tool", "MDT 入院流程", null, Collections.emptyList(), 10, null);
+            SkillInfo s = makeSkill("tool", "MDT 入院流程", null, Collections.emptyList(), 10, null);
             SkillSearchTool.SearchResult result = tool.execute(List.of(s), "mdt", null, null, 10);
             double score = result.getScores().get("tool");
             assertTrue(score >= 1.5, "description 匹配应至少得 1.5 分，实际 " + score);
@@ -66,7 +66,7 @@ class SkillSearchToolTest {
         @Test
         @DisplayName("priority 加权 → priority/100 * 0.5")
         void priorityWeight() {
-            SkillInfoV2 s = makeSkill("x", "描述", null, Collections.emptyList(), 5, null);
+            SkillInfo s = makeSkill("x", "描述", null, Collections.emptyList(), 5, null);
             SkillSearchTool.SearchResult result = tool.execute(List.of(s), "不匹配关键词", null, null, 10);
             double score = result.getScores().get("x");
             assertEquals(5.0 / 100.0 * 0.5, score, 0.01);
@@ -75,7 +75,7 @@ class SkillSearchToolTest {
         @Test
         @DisplayName("category 精确匹配 → bonus 1.0")
         void categoryExactBonus() {
-            SkillInfoV2 s = makeSkill("s1", "描述", "clinical", Collections.emptyList(), 10, null);
+            SkillInfo s = makeSkill("s1", "描述", "clinical", Collections.emptyList(), 10, null);
             SkillSearchTool.SearchResult result = tool.execute(List.of(s), "s1", "clinical", null, 10);
             double score = result.getScores().get("s1");
             assertTrue(score >= 4.0, "name + category 应至少得 4.0 分，实际 " + score);
@@ -84,7 +84,7 @@ class SkillSearchToolTest {
         @Test
         @DisplayName("tags 精确包含 → bonus 1.0 per match")
         void tagExactBonus() {
-            SkillInfoV2 s = makeSkill("skill", "描述", null, List.of("clinical", "mdt"), 10, null);
+            SkillInfo s = makeSkill("skill", "描述", null, List.of("clinical", "mdt"), 10, null);
             SkillSearchTool.SearchResult result = tool.execute(List.of(s), "skill", null, List.of("clinical"), 10);
             double score = result.getScores().get("skill");
             assertTrue(score >= 4.0, "name + tag bonus 应至少得 4.0 分，实际 " + score);
@@ -93,7 +93,7 @@ class SkillSearchToolTest {
         @Test
         @DisplayName("多标签 bonus 累加")
         void multipleTagBonuses() {
-            SkillInfoV2 s = makeSkill("skill", "描述", null, List.of("clinical", "mdt"), 10, null);
+            SkillInfo s = makeSkill("skill", "描述", null, List.of("clinical", "mdt"), 10, null);
             SkillSearchTool.SearchResult result = tool.execute(List.of(s), "skill", null, List.of("clinical", "mdt"), 10);
             double score = result.getScores().get("skill");
             assertTrue(score >= 5.0, "多标签应累加 bonus，实际 " + score);
@@ -107,8 +107,8 @@ class SkillSearchToolTest {
         @Test
         @DisplayName("category 过滤 — 不匹配不返回")
         void categoryFilter() {
-            SkillInfoV2 clinical = makeSkill("s1", "临床", "clinical", Collections.emptyList(), 10, null);
-            SkillInfoV2 general = makeSkill("s2", "通用", "general", Collections.emptyList(), 10, null);
+            SkillInfo clinical = makeSkill("s1", "临床", "clinical", Collections.emptyList(), 10, null);
+            SkillInfo general = makeSkill("s2", "通用", "general", Collections.emptyList(), 10, null);
 
             SkillSearchTool.SearchResult result = tool.execute(Arrays.asList(clinical, general), "s", "clinical", null, 10);
             assertEquals(1, result.getSkills().size());
@@ -118,9 +118,9 @@ class SkillSearchToolTest {
         @Test
         @DisplayName("tags 过滤 — OR 逻辑")
         void tagsFilterOrLogic() {
-            SkillInfoV2 s1 = makeSkill("a", "描述", null, List.of("clinical"), 10, null);
-            SkillInfoV2 s2 = makeSkill("b", "描述", null, List.of("mdt"), 10, null);
-            SkillInfoV2 s3 = makeSkill("c", "描述", null, List.of("other"), 10, null);
+            SkillInfo s1 = makeSkill("a", "描述", null, List.of("clinical"), 10, null);
+            SkillInfo s2 = makeSkill("b", "描述", null, List.of("mdt"), 10, null);
+            SkillInfo s3 = makeSkill("c", "描述", null, List.of("other"), 10, null);
 
             SkillSearchTool.SearchResult result = tool.execute(Arrays.asList(s1, s2, s3),
                     "a", null, List.of("clinical", "mdt"), 10);
@@ -135,7 +135,7 @@ class SkillSearchToolTest {
         @Test
         @DisplayName("topK 截断 — 只返回前 K 个")
         void topKTruncation() {
-            List<SkillInfoV2> skills = Arrays.asList(
+            List<SkillInfo> skills = Arrays.asList(
                     makeSkill("skill-1", "描述1", null, Collections.emptyList(), 1, null),
                     makeSkill("skill-2", "描述2", null, Collections.emptyList(), 2, null),
                     makeSkill("skill-3", "描述3", null, Collections.emptyList(), 3, null),
@@ -149,7 +149,7 @@ class SkillSearchToolTest {
         @Test
         @DisplayName("topK 大于匹配数 — 返回全部")
         void topKLargerThanMatches() {
-            SkillInfoV2 s = makeSkill("only-one", "描述", null, Collections.emptyList(), 10, null);
+            SkillInfo s = makeSkill("only-one", "描述", null, Collections.emptyList(), 10, null);
             SkillSearchTool.SearchResult result = tool.execute(List.of(s), "one", null, null, 10);
             assertEquals(1, result.getSkills().size());
         }
@@ -189,7 +189,7 @@ class SkillSearchToolTest {
         @Test
         @DisplayName("null query — 仅按 category/tags 过滤")
         void nullQuery() {
-            SkillInfoV2 s = makeSkill("test", "描述", "clinical", List.of("mdt"), 10, null);
+            SkillInfo s = makeSkill("test", "描述", "clinical", List.of("mdt"), 10, null);
             SkillSearchTool.SearchResult result = tool.execute(List.of(s), null, "clinical", null, 10);
             assertEquals(1, result.getSkills().size());
         }
@@ -197,7 +197,7 @@ class SkillSearchToolTest {
         @Test
         @DisplayName("搜索结果 toXml 格式化")
         void searchResultToXml() {
-            SkillInfoV2 s = makeSkill("mdt-admission", "MDT 入院", "clinical", List.of("mdt"), 5, "/mdt");
+            SkillInfo s = makeSkill("mdt-admission", "MDT 入院", "clinical", List.of("mdt"), 5, "/mdt");
             SkillSearchTool.SearchResult result = tool.execute(List.of(s), "mdt", null, null, 5);
             String xml = result.toXml();
             assertTrue(xml.contains("<skill_search_results>"));

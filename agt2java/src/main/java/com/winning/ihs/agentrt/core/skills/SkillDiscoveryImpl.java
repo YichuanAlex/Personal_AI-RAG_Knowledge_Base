@@ -72,8 +72,8 @@ public class SkillDiscoveryImpl implements SkillDiscovery {
         for (JsonNode skillNode : skillsNode) {
             SkillIndexEntry entry = parseIndexEntry(skillNode);
             if (entry == null) continue;
-            if (!entry.files.contains("SKILL.md")) {
-                log.warn("Skill entry missing SKILL.md: {} at {}", entry.name, indexUrl);
+            if (!entry.getFiles().contains("SKILL.md")) {
+                log.warn("Skill entry missing SKILL.md: {} at {}", entry.getName(), indexUrl);
                 continue;
             }
             entries.add(entry);
@@ -133,13 +133,13 @@ public class SkillDiscoveryImpl implements SkillDiscovery {
     }
 
     private String downloadSkill(SkillIndexEntry entry, String host) {
-        Path skillRoot = cacheDir.resolve(entry.name);
+        Path skillRoot = cacheDir.resolve(entry.getName());
 
         ExecutorService filePool = Executors.newFixedThreadPool(FILE_CONCURRENCY);
         List<Future<Boolean>> fileFutures = new ArrayList<>();
 
-        for (String file : entry.files) {
-            String fileUrl = URI.create(host + "/" + entry.name + "/").resolve(file).toString();
+        for (String file : entry.getFiles()) {
+            String fileUrl = URI.create(host + "/" + entry.getName() + "/").resolve(file).toString();
             Path dest = skillRoot.resolve(file);
             fileFutures.add(filePool.submit(() -> downloadFile(fileUrl, dest)));
         }
@@ -160,7 +160,7 @@ public class SkillDiscoveryImpl implements SkillDiscovery {
         if (Files.exists(skillRoot.resolve("SKILL.md"))) {
             return skillRoot.toAbsolutePath().toString();
         }
-        log.warn("SKILL.md missing after download for skill: {}", entry.name);
+        log.warn("SKILL.md missing after download for skill: {}", entry.getName());
         return null;
     }
 

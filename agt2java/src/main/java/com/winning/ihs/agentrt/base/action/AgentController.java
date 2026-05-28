@@ -86,9 +86,9 @@ public class AgentController {
         List<Map<String, Object>> result = skills.stream()
                 .map(s -> {
                     Map<String, Object> info = new LinkedHashMap<>();
-                    info.put("name", s.name);
-                    info.put("bundleId", s.bundleId);
-                    info.put("description", s.description);
+                    info.put("name", s.getName());
+                    info.put("bundleId", s.getBundleId());
+                    info.put("description", s.getDescription());
                     return info;
                 })
                 .toList();

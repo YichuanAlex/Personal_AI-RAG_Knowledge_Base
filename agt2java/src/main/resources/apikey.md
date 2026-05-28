@@ -6,5 +6,3 @@
     options:
       baseURL: https://dashscope.aliyuncs.com/compatible-mode/v1
       apiKey: sk-32d9159dae1643468d60df41fb174ec4
- 
-https://dashscope.aliyuncs.com/compatible-mode

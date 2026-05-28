@@ -20,6 +20,7 @@ import com.winning.ihs.agentrt.tools.agent.BatchTool;
 import com.winning.ihs.agentrt.tools.agent.PlanEnterTool;
 import com.winning.ihs.agentrt.tools.agent.PlanExitTool;
 import com.winning.ihs.agentrt.tools.agent.SkillTool;
+import com.winning.ihs.agentrt.tools.agent.SkillSearchCallback;
 import com.winning.ihs.agentrt.tools.agent.TaskTool;
 import com.winning.ihs.agentrt.tools.interact.AskQuestionTool;
 import com.winning.ihs.agentrt.tools.interact.AwaitSurfaceTool;
@@ -97,6 +98,7 @@ public class ToolRegistry {
             log.info("Skip db_query registration: no valid db_connection.yaml datasource found");
         }
         callbacks.add(new CallbackInvoke(ToolCallbacks.from(new LspTool())[0], LspTool.prompt()));
+        callbacks.add(new CallbackInvoke(ToolCallbacks.from(new SkillSearchCallback())[0], SkillSearchCallback.prompt()));
         callbacks.addAll(Arrays.asList(ToolCallbacks.from(new SkillTool())));
         callbacks.addAll(Arrays.asList(ToolCallbacks.from(new InvalidTool())));
         builtinToolCallbacks = callbacks;

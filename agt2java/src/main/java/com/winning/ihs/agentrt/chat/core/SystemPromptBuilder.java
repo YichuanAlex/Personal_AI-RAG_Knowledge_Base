@@ -4,9 +4,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.winning.ihs.agentrt.core.project.Instance;
-import com.winning.ihs.agentrt.base.service.AgentService;
-import com.winning.ihs.agentrt.core.agents.AgentInfo;
 import com.winning.ihs.agentrt.core.skills.SkillService;
+import com.winning.ihs.agentrt.core.skills.SkillInfo;
 import com.winning.ihs.agentrt.core.skills.SkillFmt;
 import com.winning.ihs.agentrt.chat.resolve.SystemPrompt;
 
@@ -56,10 +55,10 @@ public class SystemPromptBuilder {
         }
 
         // 注入可用 skills
-        AgentInfo agent = AgentService.INSTANCE.getAgent(template.getAgentName());
         if (SkillService.INSTANCE != null) {
-            List<SkillService.SkillInfo> skills = SkillService.INSTANCE.listSkills();
-            List<SkillService.SkillInfo> filtered = SkillFmt.filterByAgent(skills, agent);
+            String agentName = template.getAgentName();
+            List<SkillInfo> skills = SkillService.INSTANCE.listSkills();
+            List<SkillInfo> filtered = SkillFmt.filterByAgent(skills, agentName);
             if (!filtered.isEmpty()) {
                 sb.append("\n\nSkills provide specialized instructions and workflows for specific tasks.");
                 sb.append("\nUse the skill tool to load a skill when a task matches its description.");

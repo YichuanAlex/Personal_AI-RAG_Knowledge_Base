@@ -1,4 +1,4 @@
-package com.winning.ihs.agentrt.core.skillsnew;
+package com.winning.ihs.agentrt.core.skills;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -6,22 +6,51 @@ import java.util.List;
 
 /**
  * 技能扩展元数据 — 不可变数据类，包含 12 个扩展字段。
- * 所有字段均有默认值，通过 Builder 构建。
- * 兼容 agentskills.io 官方标准：自定义字段统一放在 metadata 键内。
+ *
+ * 兼容 agentskills.io 官方标准：只有 name 和 description 是顶层字段，
+ * 自定义扩展字段统一放在 SKILL.md YAML frontmatter 的 metadata 键内。
+ *
+ * 降级兼容：若 metadata 键不存在，则从顶层降级读取 hidden/agents/category。
+ * 所有缺失字段使用默认值（详见 Builder 内注释）。
+ *
+ * 通过 Builder 模式构建，构建后不可修改。
  */
 public final class SkillMetadata {
 
+    // 技能分类，如 "clinical"、"devops"。默认 null 表示未分类
     private final String category;
+
+    // Slash 命令触发别名，如 "/mdt"。同时用作 SlashSkillRegistry 的命令注册键
     private final String trigger;
+
+    // 技能标签列表，用于 SkillSearchTool 搜索评分（权重 2.5）
     private final List<String> tags;
+
+    // 技能优先级，1~100，数值越小优先级越高。默认 10，影响搜索评分加权
     private final int priority;
+
+    // 推荐使用的模型 ID，如 "claude-sonnet"。null 表示不限模型
     private final String model;
+
+    // 模型不可用时的备选模型 ID。null 表示无备选
     private final String modelFallback;
+
+    // 模型能力要求列表，如 ["code", "vision"]。空列表表示无特殊要求
     private final List<String> modelCapability;
+
+    // 执行前必须可用的 MCP 服务列表，如 ["chrome-devtools"]
     private final List<String> requiresMcp;
+
+    // 执行前必须加载的其他技能列表，如 ["agentrt-devctl"]
     private final List<String> requiresSkill;
+
+    // 是否在系统提示中隐藏此技能（仍可通过 SkillTool 精确加载）
     private final boolean hidden;
+
+    // 允许使用此技能的代理名称列表。空列表表示所有代理可用
     private final List<String> agents;
+
+    // 技能版本号，如 "1.0"。null 表示未指定
     private final String version;
 
     private SkillMetadata(Builder builder) {
@@ -45,7 +74,7 @@ public final class SkillMetadata {
                 : Collections.unmodifiableList(new ArrayList<>(list));
     }
 
-    // --- Getter 方法 ---
+    // --- Getter ---
     public String getCategory() { return category; }
     public String getTrigger() { return trigger; }
     public List<String> getTags() { return tags; }
@@ -63,18 +92,18 @@ public final class SkillMetadata {
     public static Builder builder() { return new Builder(); }
 
     public static class Builder {
-        private String category = null;
-        private String trigger = null;
-        private List<String> tags = Collections.emptyList();
-        private int priority = 10;
-        private String model = null;
-        private String modelFallback = null;
-        private List<String> modelCapability = Collections.emptyList();
-        private List<String> requiresMcp = Collections.emptyList();
-        private List<String> requiresSkill = Collections.emptyList();
-        private boolean hidden = false;
-        private List<String> agents = Collections.emptyList();
-        private String version = null;
+        private String category = null;          // 默认 null → 未分类，归入 "uncategorized"
+        private String trigger = null;           // 默认 null → 无 slash 命令别名
+        private List<String> tags = Collections.emptyList();      // 默认空 → 无标签
+        private int priority = 10;               // 默认 10 → 中等优先级
+        private String model = null;             // 默认 null → 不限模型
+        private String modelFallback = null;     // 默认 null → 无备选模型
+        private List<String> modelCapability = Collections.emptyList();  // 默认空 → 无能力要求
+        private List<String> requiresMcp = Collections.emptyList();     // 默认空 → 无 MCP 依赖
+        private List<String> requiresSkill = Collections.emptyList();   // 默认空 → 无技能依赖
+        private boolean hidden = false;          // 默认 false → 不隐藏
+        private List<String> agents = Collections.emptyList();         // 默认空 → 所有代理可用
+        private String version = null;           // 默认 null → 未指定版本
 
         public Builder category(String category) { this.category = category; return this; }
         public Builder trigger(String trigger) { this.trigger = trigger; return this; }

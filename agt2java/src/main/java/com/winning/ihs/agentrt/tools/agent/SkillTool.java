@@ -13,6 +13,7 @@ import com.winning.ihs.agentrt.core.agents.AgentResourceAllow;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.base.service.AgentService;
 import com.winning.ihs.agentrt.core.skills.SkillService;
+import com.winning.ihs.agentrt.core.skills.SkillInfo;
 import com.winning.ihs.agentrt.core.skills.SkillFmt;
 import org.springframework.ai.tool.annotation.ToolParam;
 
@@ -25,6 +26,7 @@ import java.util.stream.Collectors;
 
 /**
  * Skill tool — 动态列出可用技能、检查权限、返回 skill_content。
+ * 已切换为 SkillInfo + SkillFmt。
  */
 public class SkillTool {
 
@@ -77,15 +79,14 @@ public class SkillTool {
         }
         if (action == AgentResourceAllow.Action.ASK) {
             log.info("Skill permission ask required for: {} (agent: {})", name, agentName);
-            // Simplified: allow with log — full ask/reply flow via PermissAskReply
         }
 
         // Resolve skill from SkillService
-        SkillService.SkillInfo info = SkillService.INSTANCE.getSkill(name);
+        SkillInfo info = SkillService.INSTANCE.getSkill(name);
 
         if (info == null) {
             List<String> available = SkillService.INSTANCE.listSkills().stream()
-                    .map(s -> s.name)
+                    .map(SkillInfo::getName)
                     .toList();
             return Map.of(
                     "error", "Skill \"" + name + "\" not found.",
@@ -95,31 +96,33 @@ public class SkillTool {
         }
 
         // Build skill_content
-        String baseDirectory = info.directory != null ? info.directory.toAbsolutePath().toString() : "";
-        String baseUrl = pathToUrl(info.directory);
+        String baseDirectory = info.getDirectory() != null && !info.getDirectory().isEmpty()
+                ? info.getDirectory() : "";
+        Path dirPath = baseDirectory.isEmpty() ? null : Path.of(baseDirectory);
+        String baseUrl = pathToUrl(dirPath);
 
         StringBuilder content = new StringBuilder();
-        content.append("<skill_content name=\"").append(info.name).append("\"");
+        content.append("<skill_content name=\"").append(info.getName()).append("\"");
         if (!baseDirectory.isEmpty()) {
             content.append(" base_directory=\"").append(baseDirectory).append("\"");
         }
         content.append(">\n");
-        content.append("# Skill: ").append(info.name).append("\n\n");
-        content.append(info.content).append("\n\n");
+        content.append("# Skill: ").append(info.getName()).append("\n\n");
+        content.append(info.getContent()).append("\n\n");
 
-        if (!baseDirectory.isEmpty()) {
+        if (!baseDirectory.isEmpty() && dirPath != null) {
             content.append("Base directory for this skill: ").append(baseUrl).append("\n");
             content.append("Relative paths in this skill (e.g., scripts/, reference/) are relative to this base directory.\n");
             content.append("Note: file list is sampled.\n\n");
 
             // skill_files
             content.append("<skill_files>\n");
-            try (var stream = Files.walk(info.directory)) {
+            try (var stream = Files.walk(dirPath)) {
                 List<String> files = stream
                         .filter(Files::isRegularFile)
                         .filter(p -> !p.getFileName().toString().equals("SKILL.md"))
                         .limit(50)
-                        .map(p -> info.directory.relativize(p).toString())
+                        .map(p -> dirPath.relativize(p).toString())
                         .collect(Collectors.toList());
                 for (String f : files) {
                     content.append(f).append("\n");
@@ -133,9 +136,9 @@ public class SkillTool {
         content.append("</skill_content>");
 
         return Map.of(
-                "title", "Loaded skill: " + info.name,
+                "title", "Loaded skill: " + info.getName(),
                 "output", content.toString(),
-                "metadata", Map.of("name", info.name, "dir", baseDirectory)
+                "metadata", Map.of("name", info.getName(), "dir", baseDirectory)
         );
     }
 
@@ -147,10 +150,12 @@ public class SkillTool {
         desc.append("Use this tool to load a skill when a task matches one of the available skills listed in <available_skills> in the system prompt. ");
 
         if (SkillService.INSTANCE != null) {
-            List<SkillService.SkillInfo> skills = SkillService.INSTANCE.listSkills();
-            if (!skills.isEmpty()) {
+            List<SkillInfo> skills = SkillService.INSTANCE.listSkills();
+            String agentName = ContextHolder.getAgentName();
+            List<SkillInfo> filtered = SkillFmt.filterByAgent(skills, agentName);
+            if (!filtered.isEmpty()) {
                 desc.append("\n\nCurrently available skills:\n");
-                desc.append(SkillFmt.fmtBrief(SkillFmt.filterByAgent(skills, null)));
+                desc.append(SkillFmt.fmtBrief(filtered));
             }
         }
 

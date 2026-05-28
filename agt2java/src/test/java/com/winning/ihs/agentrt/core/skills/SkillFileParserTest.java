@@ -1,4 +1,4 @@
-package com.winning.ihs.agentrt.core.skillsnew;
+package com.winning.ihs.agentrt.core.skills;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -14,10 +14,10 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-@DisplayName("SkillFileParserV2")
-class SkillFileParserV2Test {
+@DisplayName("SkillFileParser")
+class SkillFileParserTest {
 
-    private final SkillFileParserV2 parser = new SkillFileParserV2();
+    private final SkillFileParser parser = new SkillFileParser();
 
     // --- parseFrontmatter 测试 ---
     @Nested
@@ -53,7 +53,7 @@ class SkillFileParserV2Test {
                     "# MDT 入院\n" +
                     "正文内容";
 
-            SkillFileParserV2.FrontmatterResultV2 fm = parser.parseFrontmatter(md);
+            SkillFileParser.FrontmatterResult fm = parser.parseFrontmatter(md);
             assertEquals("mdt-admission", fm.name);
             assertEquals("MDT 入院技能", fm.description);
             assertEquals("# MDT 入院\n正文内容", fm.bodyContent);
@@ -87,7 +87,7 @@ class SkillFileParserV2Test {
                     "---\n" +
                     "正文";
 
-            SkillFileParserV2.FrontmatterResultV2 fm = parser.parseFrontmatter(md);
+            SkillFileParser.FrontmatterResult fm = parser.parseFrontmatter(md);
             assertEquals("my-skill", fm.name);
             SkillMetadata meta = fm.metadata;
 
@@ -126,7 +126,7 @@ class SkillFileParserV2Test {
                     "---\n" +
                     "正文";
 
-            SkillFileParserV2.FrontmatterResultV2 fm = parser.parseFrontmatter(md);
+            SkillFileParser.FrontmatterResult fm = parser.parseFrontmatter(md);
             SkillMetadata meta = fm.metadata;
 
             // metadata 内优先
@@ -147,7 +147,7 @@ class SkillFileParserV2Test {
                     "---\n" +
                     "正文";
 
-            SkillFileParserV2.FrontmatterResultV2 fm = parser.parseFrontmatter(md);
+            SkillFileParser.FrontmatterResult fm = parser.parseFrontmatter(md);
             SkillMetadata meta = fm.metadata;
             assertEquals("clinical", meta.getCategory());
             assertEquals(3, meta.getPriority());
@@ -162,7 +162,7 @@ class SkillFileParserV2Test {
         void noFrontmatter() {
             String md = "# 没有frontmatter的技能\n正文内容";
 
-            SkillFileParserV2.FrontmatterResultV2 fm = parser.parseFrontmatter(md);
+            SkillFileParser.FrontmatterResult fm = parser.parseFrontmatter(md);
             assertNull(fm.name);
             assertNull(fm.description);
             assertEquals(md, fm.bodyContent);
@@ -180,7 +180,7 @@ class SkillFileParserV2Test {
                     "---\n" +
                     "正文";
 
-            SkillFileParserV2.FrontmatterResultV2 fm = parser.parseFrontmatter(md);
+            SkillFileParser.FrontmatterResult fm = parser.parseFrontmatter(md);
             assertNull(fm.name);
             // YAML 解析失败，metadata 全默认
             assertEquals(10, fm.metadata.getPriority());
@@ -190,7 +190,7 @@ class SkillFileParserV2Test {
         @DisplayName("frontmatter 只有结束标记无开始 — 整体作为正文")
         void noStartMarker() {
             String md = "一些文本\n---\nname: test\n---\n正文";
-            SkillFileParserV2.FrontmatterResultV2 fm = parser.parseFrontmatter(md);
+            SkillFileParser.FrontmatterResult fm = parser.parseFrontmatter(md);
             assertEquals(md, fm.bodyContent);
         }
     }
@@ -224,7 +224,7 @@ class SkillFileParserV2Test {
 
             Files.writeString(skillFile, md);
 
-            SkillInfoV2 skill = parser.loadSkillFile(skillFile, "test-bundle");
+            SkillInfo skill = parser.loadSkillFile(skillFile, "test-bundle");
             assertEquals("mdt-admission", skill.getName());
             assertEquals("MDT 入院技能", skill.getDescription());
             assertEquals("# MDT 入院\n正文内容", skill.getContent());
@@ -248,7 +248,7 @@ class SkillFileParserV2Test {
 
             Files.writeString(skillFile, md);
 
-            SkillInfoV2 skill = parser.loadSkillFile(skillFile, "bundle");
+            SkillInfo skill = parser.loadSkillFile(skillFile, "bundle");
             assertEquals("首行标题作为描述", skill.getDescription());
         }
 
@@ -262,7 +262,7 @@ class SkillFileParserV2Test {
             String md = "---\nname: wrong-name\n---\n正文";
             Files.writeString(skillFile, md);
 
-            assertThrows(SkillErrorsV2.NameMismatchError.class,
+            assertThrows(SkillErrors.NameMismatchError.class,
                     () -> parser.loadSkillFile(skillFile, "bundle"));
         }
 
@@ -276,7 +276,7 @@ class SkillFileParserV2Test {
             // inferNameFromFile 对 "some-file.md" 会推断出 "some-file"，所以不会抛
             // 用一个特殊场景：路径为根目录下的 SKILL.md（无父目录名）
             // 这个场景在实际中很少出现，测试推断逻辑即可
-            SkillInfoV2 skill = parser.loadSkillFile(skillFile, "bundle");
+            SkillInfo skill = parser.loadSkillFile(skillFile, "bundle");
             assertEquals("some-file", skill.getName());
         }
 
@@ -284,7 +284,7 @@ class SkillFileParserV2Test {
         @DisplayName("文件不存在 — 抛出 InvalidError")
         void fileNotFound() {
             Path nonExist = tempDir.resolve("nonexist/SKILL.md");
-            assertThrows(SkillErrorsV2.InvalidError.class,
+            assertThrows(SkillErrors.InvalidError.class,
                     () -> parser.loadSkillFile(nonExist, "bundle"));
         }
     }

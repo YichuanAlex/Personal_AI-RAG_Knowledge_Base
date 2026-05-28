@@ -1,4 +1,4 @@
-package com.winning.ihs.agentrt.core.skillsnew;
+package com.winning.ihs.agentrt.core.skills;
 
 import java.util.Objects;
 
@@ -6,7 +6,7 @@ import java.util.Objects;
  * 技能核心数据类 — 5 个基础字段 + SkillMetadata 扩展元数据。
  * 不可变，通过 Builder 构建。
  */
-public final class SkillInfoV2 {
+public final class SkillInfo {
 
     private final String name;
     private final String description;
@@ -15,7 +15,7 @@ public final class SkillInfoV2 {
     private final String bundleId;
     private final SkillMetadata metadata;
 
-    private SkillInfoV2(Builder builder) {
+    private SkillInfo(Builder builder) {
         this.name = builder.name;
         this.description = builder.description;
         this.content = builder.content;
@@ -42,8 +42,8 @@ public final class SkillInfoV2 {
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (!(o instanceof SkillInfoV2)) return false;
-        SkillInfoV2 that = (SkillInfoV2) o;
+        if (!(o instanceof SkillInfo)) return false;
+        SkillInfo that = (SkillInfo) o;
         return Objects.equals(name, that.name)
                 && Objects.equals(bundleId, that.bundleId);
     }
@@ -55,7 +55,7 @@ public final class SkillInfoV2 {
 
     @Override
     public String toString() {
-        return "SkillInfoV2{name=" + name
+        return "SkillInfo{name=" + name
                 + ", description=" + description
                 + ", bundleId=" + bundleId
                 + ", category=" + metadata.getCategory()
@@ -83,6 +83,6 @@ public final class SkillInfoV2 {
         public Builder bundleId(String bundleId) { this.bundleId = bundleId; return this; }
         public Builder metadata(SkillMetadata metadata) { this.metadata = metadata; return this; }
 
-        public SkillInfoV2 build() { return new SkillInfoV2(this); }
+        public SkillInfo build() { return new SkillInfo(this); }
     }
 }

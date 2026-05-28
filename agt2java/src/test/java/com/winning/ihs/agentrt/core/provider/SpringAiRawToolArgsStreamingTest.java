@@ -77,7 +77,7 @@ class SpringAiRawToolArgsStreamingTest {
 
         String rawBaseUrl = firstNonBlank(
                 System.getenv("SPRING_AI_EVIDENCE_BASE_URL"),
-                "https://dashscope.aliyuncs.com/compatible-mode"
+                "https://dashscope.aliyuncs.com/compatible-mode/v1"
         );
         String modelName = firstNonBlank(
                 System.getenv("SPRING_AI_EVIDENCE_MODEL"),
@@ -315,7 +315,9 @@ class SpringAiRawToolArgsStreamingTest {
             String rawPath = uri.getRawPath();
             if (rawPath != null && !rawPath.isEmpty() && !"/".equals(rawPath)) {
                 String root = new URI(uri.getScheme(), uri.getAuthority(), "/", null, null).toString();
-                return new BaseUrlParts(root, rawPath + "/v1/chat/completions");
+                // 路径已含 /v1 时只追加 /chat/completions，避免 /v1/v1 重复
+                String suffix = rawPath.endsWith("/v1") ? "/chat/completions" : "/v1/chat/completions";
+                return new BaseUrlParts(root, rawPath + suffix);
             }
             return new BaseUrlParts(rawBaseUrl, defaultPath);
         } catch (URISyntaxException e) {

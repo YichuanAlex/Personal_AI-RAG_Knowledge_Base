@@ -1,4 +1,4 @@
-package com.winning.ihs.agentrt.core.skillsnew;
+package com.winning.ihs.agentrt.core.skills;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;

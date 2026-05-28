@@ -39,7 +39,7 @@ spring:
         streamable-http:
           mcp-endpoint: /mcp
     openai:
-      base-url: https://dashscope.aliyuncs.com/compatible-mode
+      base-url: https://dashscope.aliyuncs.com/compatible-mode/v1
       api-key: ${DASHSCOPE_API_KEY:sk-placeholder}
       chat:
         options:
@@ -205,7 +205,7 @@ provider:
         id: qwen3.6-plus
         name: Qwen3.6 Plus
     options:
-      baseURL: https://dashscope.aliyuncs.com/compatible-mode
+      baseURL: https://dashscope.aliyuncs.com/compatible-mode/v1
       apiKey: sk-32d9159dae1643468d60df41fb174ec4
 
 

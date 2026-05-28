@@ -7,9 +7,10 @@ import com.winning.ihs.agentrt.core.bundle.BundleLoader;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.config.BundleConfig;
 import com.winning.ihs.agentrt.core.plugin.ChatbiOutputGuardSanitizer;
-import com.winning.ihs.agentrt.core.skills.SkillFileParser;
 import com.winning.ihs.agentrt.core.skills.SkillScanner;
 import com.winning.ihs.agentrt.core.skills.SkillService;
+import com.winning.ihs.agentrt.core.skills.SkillFileParser;
+import com.winning.ihs.agentrt.core.skills.SkillInfo;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -84,11 +85,11 @@ class AgentBundleSkillTest {
         var skills = skillService.listSkills();
         assertThat(skills).isNotNull();
         System.out.println("Skills found via SkillService: " + skills.size());
-        skills.forEach(s -> System.out.println("  - " + s.name + " (" + s.bundleId + "): " + s.description));
+        skills.forEach(s -> System.out.println("  - " + s.getName() + " (" + s.getBundleId() + "): " + s.getDescription()));
 
         // Also test SkillScanner
         var scanner = new SkillScanner(new SkillFileParser());
-        List<SkillService.SkillInfo> scannedSkills = new ArrayList<>();
+        List<SkillInfo> scannedSkills = new ArrayList<>();
         scanner.walkUpForSkills(Path.of(System.getProperty("user.dir")), scannedSkills);
         assertThat(scannedSkills).isNotNull();
         System.out.println("Skills found via SkillScanner: " + scannedSkills.size());

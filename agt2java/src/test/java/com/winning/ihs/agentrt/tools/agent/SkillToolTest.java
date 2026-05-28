@@ -1,6 +1,7 @@
 package com.winning.ihs.agentrt.tools.agent;
 
 import com.winning.ihs.agentrt.core.skills.SkillService;
+import com.winning.ihs.agentrt.core.skills.SkillInfo;
 import com.winning.ihs.agentrt.tools.base.ToolInfo;
 import org.junit.jupiter.api.*;
 
@@ -99,9 +100,9 @@ class SkillToolTest {
                 assertThat(result).containsKey("error");
                 return;
             }
-            List<SkillService.SkillInfo> skills = SkillService.INSTANCE.listSkills();
+            List<SkillInfo> skills = SkillService.INSTANCE.listSkills();
             if (!skills.isEmpty()) {
-                String skillName = skills.get(0).name;
+                String skillName = skills.get(0).getName();
                 Map<String, Object> result = skillTool.execute(skillName);
                 assertThat(result).containsKey("title");
                 assertThat((String) result.get("title")).contains(skillName);

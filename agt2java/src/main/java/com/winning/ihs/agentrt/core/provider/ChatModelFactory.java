@@ -73,7 +73,12 @@ public class ChatModelFactory {
             String rawPath = rawUri.getRawPath();
             if (rawPath != null && !rawPath.isEmpty() && !rawPath.equals("/")) {
                 baseURL = new java.net.URI(rawUri.getScheme(), rawUri.getAuthority(), "/", null, null).toString();
-                completionsPath = rawPath + "/v1/chat/completions";
+                // 路径已含 /v1 时只追加 /chat/completions，避免 /v1/v1 重复
+                if (rawPath.endsWith("/v1")) {
+                    completionsPath = rawPath + "/chat/completions";
+                } else {
+                    completionsPath = rawPath + "/v1/chat/completions";
+                }
             } else {
                 baseURL = rawBaseURL;
                 completionsPath = "/v1/chat/completions";

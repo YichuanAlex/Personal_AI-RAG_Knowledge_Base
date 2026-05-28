@@ -1,4 +1,4 @@
-package com.winning.ihs.agentrt.core.skillsnew;
+package com.winning.ihs.agentrt.core.skills;
 
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.tools.base.ToolDefintion;
@@ -40,7 +40,7 @@ public class SkillSearchTool {
      * @param topK      返回数量上限
      * @return 搜索结果列表（按评分降序）+ 评分映射
      */
-    public SearchResult execute(List<SkillInfoV2> skills, String query, String category,
+    public SearchResult execute(List<SkillInfo> skills, String query, String category,
                                 List<String> tags, int topK) {
         if (skills == null || skills.isEmpty()) {
             return new SearchResult(Collections.emptyList(), Collections.emptyMap());
@@ -51,9 +51,9 @@ public class SkillSearchTool {
                 .map(String::toLowerCase).collect(Collectors.toList()) : Collections.emptyList();
 
         Map<String, Double> scores = new HashMap<>();
-        List<SkillInfoV2> matched = new ArrayList<>();
+        List<SkillInfo> matched = new ArrayList<>();
 
-        for (SkillInfoV2 skill : skills) {
+        for (SkillInfo skill : skills) {
             // 硬性过滤：category 不匹配时排除
             if (category != null) {
                 String cat = skill.getMetadata().getCategory();
@@ -88,7 +88,7 @@ public class SkillSearchTool {
         return new SearchResult(matched, scores);
     }
 
-    private double computeScore(SkillInfoV2 skill, String query, String categoryFilter,
+    private double computeScore(SkillInfo skill, String query, String categoryFilter,
                                 List<String> tagFilters) {
         double score = 0.0;
         SkillMetadata meta = skill.getMetadata();
@@ -196,20 +196,20 @@ public class SkillSearchTool {
      * 搜索结果 — 匹配的技能列表 + 评分映射。
      */
     public static class SearchResult {
-        private final List<SkillInfoV2> skills;
+        private final List<SkillInfo> skills;
         private final Map<String, Double> scores;
 
-        public SearchResult(List<SkillInfoV2> skills, Map<String, Double> scores) {
+        public SearchResult(List<SkillInfo> skills, Map<String, Double> scores) {
             this.skills = skills;
             this.scores = scores;
         }
 
-        public List<SkillInfoV2> getSkills() { return skills; }
+        public List<SkillInfo> getSkills() { return skills; }
         public Map<String, Double> getScores() { return scores; }
 
         /** 格式化为 XML 搜索结果 */
         public String toXml() {
-            return SkillFmtV2.fmtSearchResult(skills, scores);
+            return SkillFmt.fmtSearchResult(skills, scores);
         }
     }
 }

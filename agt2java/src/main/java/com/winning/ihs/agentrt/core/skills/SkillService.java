@@ -7,6 +7,7 @@ import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.config.BundleConfig;
 import com.winning.ihs.agentrt.core.config.SkillsConfig;
 import com.winning.ihs.agentrt.core.project.Instance;
+import com.winning.ihs.agentrt.core.skills.SkillInfo;
 import org.springframework.stereotype.Service;
 
 import java.nio.file.Files;
@@ -14,12 +15,13 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 
 /**
  * 技能服务 — 技能发现、加载和管理的核心服务类。
  * 负责扫描所有技能来源（bundle 目录、项目/全局外部目录、向上遍历、配置额外路径、远程 URL），
  * 加载并缓存技能列表，注册斜杠命令。
+ *
+ * 缓存类型已切换为 SkillInfo（5+12 字段），旧版 SkillInfo 内部类已废弃。
  */
 @Service
 public class SkillService {
@@ -27,13 +29,11 @@ public class SkillService {
     public static volatile SkillService INSTANCE; // 全局单例引用
     private static final Logger log = LoggerFactory.getLogger(SkillService.class);
 
-    private final SkillScanner scanner;           // 技能目录扫描器
-    private final SkillFileParser fileParser;     // 技能文件解析器
+    private final SkillScanner scanner;           // 技能目录扫描器（内部已注入 SkillFileParser）
     private LinkedHashMap<String, SkillInfo> cache = null; // 技能缓存（按名称索引）
 
-    public SkillService(SkillScanner scanner, SkillFileParser fileParser) {
+    public SkillService(SkillScanner scanner) {
         this.scanner = scanner;
-        this.fileParser = fileParser;
         INSTANCE = this; // 设置全局单例
     }
 
@@ -101,10 +101,11 @@ public class SkillService {
 
         cache = new LinkedHashMap<>();
         for (SkillInfo s : discovered) {
-            if (cache.containsKey(s.name)) {
-                log.warn("Duplicate skill name '{}': existing={}, skipping={}", s.name, cache.get(s.name).directory, s.directory);
+            if (cache.containsKey(s.getName())) {
+                log.warn("Duplicate skill name '{}': existing={}, skipping={}",
+                        s.getName(), cache.get(s.getName()).getDirectory(), s.getDirectory());
             } else {
-                cache.put(s.name, s);
+                cache.put(s.getName(), s);
             }
         }
 
@@ -128,39 +129,5 @@ public class SkillService {
     /** 清除缓存 — 强制下次调用时重新扫描所有技能来源 */
     public void invalidateCache() {
         cache = null;
-    }
-
-    // ===== 技能信息模型 =====
-
-    /** 技能信息数据类 — 描述技能的完整元数据和内容 */
-    public static class SkillInfo {
-        public String name;          // 技能名称
-        public String bundleId;      // 所属 bundle 标识
-        public String description;   // 技能描述
-        public String content;       // 技能正文内容
-        public Path directory;       // 技能所在目录路径
-        public boolean hidden;       // 是否隐藏
-        public List<String> agents;  // 适用代理列表
-
-        public SkillInfo() { }
-
-        public SkillInfo(String name) {
-            this.name = name;
-        }
-
-        public String getName() { return this.name; }
-        public void setName(String name) { this.name = name; }
-        public String getBundleId() { return bundleId; }
-        public void setBundleId(String bundleId) { this.bundleId = bundleId; }
-        public String getDescription() { return description; }
-        public void setDescription(String description) { this.description = description; }
-        public String getContent() { return content; }
-        public void setContent(String content) { this.content = content; }
-        public Path getDirectory() { return directory; }
-        public void setDirectory(Path directory) { this.directory = directory; }
-        public boolean isHidden() { return hidden; }
-        public void setHidden(boolean hidden) { this.hidden = hidden; }
-        public List<String> getAgents() { return agents; }
-        public void setAgents(List<String> agents) { this.agents = agents; }
     }
 }
