@@ -22,66 +22,99 @@ import java.util.stream.Collectors;
 
 /**
  * 技能服务 — 技能发现、加载和管理的核心服务类。
- * 负责扫描所有技能来源（bundle 目录、项目/全局外部目录、向上遍历、配置额外路径、远程 URL），
- * 加载并缓存技能列表，注册斜杠命令。
- *
- * 缓存类型已切换为 SkillInfo（5+12 字段），旧版 SkillInfo 内部类已废弃。
+ * <p>
+ * 负责扫描 6 类技能来源并聚合为统一的技能列表：
+ * <ol>
+ *   <li>Bundle 目录 — agentrt.yaml 中配置的 bundles[].path 下扫描</li>
+ *   <li>项目级外部目录 — cwd/.claude/skills/、cwd/.agents/skills/、cwd/.agentrt/skill(s)/</li>
+ *   <li>全局外部目录 — ~/.claude/skills/、~/.agents/skills/</li>
+ *   <li>向上遍历 — 从 cwd 向上逐层检查约定目录</li>
+ *   <li>配置额外路径 — skills.paths 中指定的目录</li>
+ *   <li>远程 URL — skills.urls 中指定的远程 index.json，通过 SkillDiscovery 拉取</li>
+ * </ol>
+ * <p>
+ * 缓存策略：首次调用 listSkills() 触发全量扫描并缓存结果，
+ * 后续调用直接返回缓存。调用 invalidateCache() 可强制重新扫描。
+ * <p>
+ * 去重策略：同名技能只保留第一个发现的，后续重复记录 warn 日志。
+ * <p>
+ * Spring Bean（@Service），构造时设置全局 INSTANCE。
  */
 @Service
 public class SkillService {
 
-    public static volatile SkillService INSTANCE; // 全局单例引用
+    /** 全局单例引用 — 供 DependSkillChecker 等非 Spring 组件直接访问 */
+    public static volatile SkillService INSTANCE;
     private static final Logger log = LoggerFactory.getLogger(SkillService.class);
 
-    private final SkillScanner scanner;           // 技能目录扫描器（内部已注入 SkillFileParser）
-    private LinkedHashMap<String, SkillInfo> cache = null; // 技能缓存（按名称索引）
+    /** 技能目录扫描器（内部已注入 SkillFileParser） */
+    private final SkillScanner scanner;
+    /** 技能缓存 — 按名称索引的有序 Map，null 表示尚未加载 */
+    private LinkedHashMap<String, SkillInfo> cache = null;
 
+    /**
+     * @param scanner Spring 注入的技能扫描器
+     */
     public SkillService(SkillScanner scanner) {
         this.scanner = scanner;
         INSTANCE = this; // 设置全局单例
     }
 
-    /** 列出所有已发现的技能 — 使用缓存避免重复扫描 */
+    /**
+     * 列出所有已发现的技能 — 使用缓存避免重复扫描。
+     * <p>
+     * 首次调用时依次扫描 6 类来源，聚合去重后缓存。
+     * 后续调用直接返回缓存副本。
+     *
+     * @return 所有已发现的技能列表（防御性拷贝）
+     */
     public List<SkillInfo> listSkills() {
+        // 缓存命中 → 直接返回
         if (cache != null) return new ArrayList<>(cache.values());
 
         List<SkillInfo> discovered = new ArrayList<>();
-        String cwd = Instance.directory();
-        String home = System.getProperty("user.home");
+        String cwd = Instance.directory();  // 当前工作目录
+        String home = System.getProperty("user.home");  // 用户主目录
         SkillsConfig skillsConfig = AgentRTProp.INSTANCE.getSkills();
 
-        // 1. Bundle 目录扫描
+        // === 来源 1：Bundle 目录扫描 ===
+        // 遍历 agentrt.yaml 中所有 enabled 的 bundle，扫描其 path 下的 SKILL.md
         for (BundleConfig bundle : AgentRTProp.INSTANCE.getBundles()) {
             if (!bundle.isEnabled()) continue;
             Path bundlePath = Path.of(bundle.getPath());
             scanner.scanForSkills(bundlePath, bundle.getId(), discovered);
         }
 
-        // 2. 项目级外部目录扫描
+        // === 来源 2 & 3：外部目录扫描（项目级 + 全局） ===
         if (!skillsConfig.isDisableExternal()) {
+            // 来源 2a：项目级 .claude/skills 和 .agents/skills
             for (String extDir : SkillScanner.EXTERNAL_DIRS) {
                 for (String skillSubdir : SkillScanner.EXTERNAL_SKILL_SUBDIRS) {
                     scanner.scanExternalSkillDir(Path.of(cwd, extDir, skillSubdir), "project-" + extDir, discovered);
                 }
             }
+            // 来源 2b：项目级 .agentrt/skill(s)
             for (String skillSubdir : SkillScanner.AGENTRT_SKILL_SUBDIRS) {
                 scanner.scanExternalSkillDir(Path.of(cwd, ".agentrt", skillSubdir), "project-agentrt", discovered);
             }
 
-            // 3. 全局外部目录扫描
+            // 来源 3：全局 ~/.claude/skills 和 ~/.agents/skills
             for (String extDir : SkillScanner.EXTERNAL_DIRS) {
                 for (String skillSubdir : SkillScanner.EXTERNAL_SKILL_SUBDIRS) {
                     scanner.scanExternalSkillDir(Path.of(home, extDir, skillSubdir), "global-" + extDir, discovered);
                 }
             }
 
-            // 4. 从当前目录向上遍历查找
+            // === 来源 4：从当前目录向上遍历查找 ===
             scanner.walkUpForSkills(Path.of(cwd), discovered);
         }
 
-        // 5. 配置额外路径扫描
+        // === 来源 5：配置额外路径扫描 ===
+        // 支持绝对路径、相对路径（相对 cwd）和 ~ 开头的 home 路径
         for (String item : skillsConfig.getPaths()) {
+            // 展开 ~ 为用户主目录
             String expanded = item.startsWith("~/") ? Path.of(home, item.substring(2)).toString() : item;
+            // 相对路径以 cwd 为基准
             Path dir = Path.of(expanded).isAbsolute() ? Path.of(expanded) : Path.of(cwd, expanded);
             if (!Files.isDirectory(dir)) {
                 log.warn("Skill path not found: {}", dir);
@@ -90,8 +123,9 @@ public class SkillService {
             scanner.scanForSkills(dir, "config-path-" + item, discovered);
         }
 
-        // 6. 远程技能 URL 拉取
-        SkillDiscovery discovery = new SkillDiscoveryImpl();
+        // === 来源 6：远程技能 URL 拉取 ===
+        // 从远程 index.json 下载技能文件到本地缓存，再扫描
+        SkillDiscovery discovery = new SkillDiscovery();
         for (String url : skillsConfig.getUrls()) {
             try {
                 List<String> pulledDirs = discovery.pull(url);
@@ -103,9 +137,11 @@ public class SkillService {
             }
         }
 
+        // === 去重缓存构建 ===
         cache = new LinkedHashMap<>();
         for (SkillInfo s : discovered) {
             if (cache.containsKey(s.getName())) {
+                // 同名技能已存在 → 记录 warn 并跳过（先到先得）
                 log.warn("Duplicate skill name '{}': existing={}, skipping={}",
                         s.getName(), cache.get(s.getName()).getDirectory(), s.getDirectory());
             } else {
@@ -115,27 +151,42 @@ public class SkillService {
 
         log.info("Loaded {} skills", cache.size());
 
+        // === 注册斜杠命令 ===
         try {
             SlashSkillRegistry.INSTANCE.register(new ArrayList<>(cache.values()));
         } catch (Exception e) {
-            // SlashSkillRegistry 可能尚未初始化
+            // SlashSkillRegistry 可能尚未初始化（启动顺序问题），忽略
         }
 
         return new ArrayList<>(cache.values());
     }
 
-    /** 按名称获取技能 — 缓存未加载时先触发完整扫描 */
+    /**
+     * 按名称获取技能 — 缓存未加载时先触发完整扫描。
+     *
+     * @param name 技能名称
+     * @return 匹配的 SkillInfo；未找到时返回 null
+     */
     public SkillInfo getSkill(String name) {
         if (cache == null) listSkills();
         return cache.get(name);
     }
 
-    /** 清除缓存 — 强制下次调用时重新扫描所有技能来源 */
+    /**
+     * 清除缓存 — 强制下次调用 listSkills() 时重新扫描所有技能来源。
+     * 用于技能文件变更后刷新。
+     */
     public void invalidateCache() {
         cache = null;
     }
 
-    /** 获取当前已连接的 MCP 服务名称集合 — 供 SkillTool 元数据注入使用 */
+    /**
+     * 获取当前已连接的 MCP 服务名称集合。
+     * 通过 McpClientService 查询其 statusMap，过滤 status="connected" 的条目。
+     * 供 SkillTool 元数据注入时判断 MCP 依赖可用性。
+     *
+     * @return 已连接的 MCP 服务名称集合；McpClientService 未初始化时返回空集合
+     */
     public Set<String> getConnectedMcpNames() {
         if (McpClientService.INSTANCE == null) return Set.of();
         return McpClientService.INSTANCE.getStatusMap().entrySet().stream()

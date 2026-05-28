@@ -5,15 +5,39 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * 技能扩展元数据 — 不可变数据类，包含 12 个扩展字段。
- *
- * 兼容 agentskills.io 官方标准：只有 name 和 description 是顶层字段，
- * 自定义扩展字段统一放在 SKILL.md YAML frontmatter 的 metadata 键内。
- *
- * 降级兼容：若 metadata 键不存在，则从顶层降级读取 hidden/agents/category。
- * 所有缺失字段使用默认值（详见 Builder 内注释）。
- *
- * 通过 Builder 模式构建，构建后不可修改。
+ * 技能扩展元数据 — 不可变数据类，包含 13 个扩展字段。
+ * <p>
+ * <b>设计背景：</b>
+ * 兼容 agentskills.io 官方标准 — 只有 name 和 description 是 SKILL.md 顶层字段，
+ * 自定义扩展字段统一放在 YAML frontmatter 的 {@code metadata} 键内。
+ * <p>
+ * <b>降级兼容策略：</b>
+ * 若 {@code metadata} 键不存在，SkillFileParser 从顶层降级读取 hidden/agents/category
+ * （向后兼容旧格式 SKILL.md）。所有缺失字段使用 Builder 默认值。
+ * <p>
+ * <b>不可变保证：</b>
+ * <ul>
+ *   <li>所有字段声明为 final</li>
+ *   <li>所有 List 字段通过 {@link #copyOfList} 包装为 unmodifiableList</li>
+ *   <li>仅通过 Builder 构建，无 setter 方法</li>
+ * </ul>
+ * <p>
+ * <b>字段总览（13 个）：</b>
+ * <ul>
+ *   <li>category — 技能分类（如 "clinical"），null 表示未分类</li>
+ *   <li>trigger — 斜杠命令别名（如 "/mdt"），注册到 SlashSkillRegistry</li>
+ *   <li>tags — 标签列表，搜索评分权重 2.5</li>
+ *   <li>priority — 优先级 1~100，默认 10，影响搜索评分加权</li>
+ *   <li>model — 推荐模型 ID，null 不限</li>
+ *   <li>modelFallback — 备选模型 ID</li>
+ *   <li>modelCapability — 模型能力要求列表</li>
+ *   <li>requiresMcp — MCP 服务依赖列表</li>
+ *   <li>requiresSkill — 前置技能依赖列表</li>
+ *   <li>hidden — 是否在系统提示中隐藏</li>
+ *   <li>agents — 允许使用的代理白名单</li>
+ *   <li>version — 版本号</li>
+ *   <li>systemPrompt — 技能专属系统提示片段（始终注入层）</li>
+ * </ul>
  */
 public final class SkillMetadata {
 
@@ -58,6 +82,10 @@ public final class SkillMetadata {
     // 默认 null → 不注入任何技能专属片段
     private final String systemPrompt;
 
+    /**
+     * 私有构造 — 仅通过 Builder 构建。
+     * 所有 List 字段通过 {@link #copyOfList} 包装为不可变列表，确保外部无法修改内部状态。
+     */
     private SkillMetadata(Builder builder) {
         this.category = builder.category;
         this.trigger = builder.trigger;
@@ -74,6 +102,13 @@ public final class SkillMetadata {
         this.systemPrompt = builder.systemPrompt;
     }
 
+    /**
+     * 列表防御性拷贝 — null 或空列表返回 {@link Collections#emptyList()}（零开销），
+     * 非空列表返回 {@link Collections#unmodifiableList} 包装的副本（不可修改且与原始列表隔离）。
+     *
+     * @param list 原始列表（可能为 null）
+     * @return 不可变列表副本
+     */
     private static List<String> copyOfList(List<String> list) {
         return list == null || list.isEmpty()
                 ? Collections.emptyList()
@@ -96,8 +131,20 @@ public final class SkillMetadata {
     public String getSystemPrompt() { return systemPrompt; }
 
     // --- Builder ---
+    /** 创建 Builder — 所有字段使用默认值，按需覆盖 */
     public static Builder builder() { return new Builder(); }
 
+    /**
+     * SkillMetadata 构建器 — 所有字段有合理默认值，链式调用按需覆盖。
+     * <p>
+     * 默认值策略：
+     * <ul>
+     *   <li>category/trigger/model/modelFallback/version/systemPrompt → null（未设置）</li>
+     *   <li>tags/modelCapability/requiresMcp/requiresSkill/agents → emptyList（无依赖/无限制）</li>
+     *   <li>priority → 10（中等优先级）</li>
+     *   <li>hidden → false（默认不隐藏）</li>
+     * </ul>
+     */
     public static class Builder {
         private String category = null;          // 默认 null → 未分类，归入 "uncategorized"
         private String trigger = null;           // 默认 null → 无 slash 命令别名
@@ -130,6 +177,10 @@ public final class SkillMetadata {
         public SkillMetadata build() { return new SkillMetadata(this); }
     }
 
+    /**
+     * toString — 输出关键字段摘要用于调试日志。
+     * systemPrompt 字段仅输出 "present" 或 "null"（避免日志中出现大段提示词文本）。
+     */
     @Override
     public String toString() {
         return "SkillMetadata{category=" + category
