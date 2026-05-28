@@ -8,7 +8,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.ai.tool.ToolCallback;
 
-import java.lang.reflect.Field;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -30,10 +29,8 @@ class BuiltinToolRegistrationTest {
     @Autowired
     private PromptService promptService;
 
-    private List<ToolCallback> getCallbacks() throws Exception {
-        Field field = PromptService.class.getDeclaredField("builtinToolCallbacks");
-        field.setAccessible(true);
-        return (List<ToolCallback>) field.get(promptService);
+    private List<ToolCallback> getCallbacks() {
+        return promptService.getBuiltinToolCallbacks();
     }
 
     private List<String> getToolNames() throws Exception {

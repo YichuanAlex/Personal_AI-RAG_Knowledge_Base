@@ -7,7 +7,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.ai.tool.ToolCallback;
 
-import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -82,12 +81,9 @@ class McpToolCoexistenceTest {
     }
 
     @Test
-    void builtinToolCallbacksShouldBeRegistered() throws Exception {
+    void builtinToolCallbacksShouldBeRegistered() {
         // 验证 @PostConstruct initToolCallbacks() 已正确执行
-        Field field = PromptService.class.getDeclaredField("builtinToolCallbacks");
-        field.setAccessible(true);
-        @SuppressWarnings("unchecked")
-        List<ToolCallback> builtinCallbacks = (List<ToolCallback>) field.get(promptService);
+        List<ToolCallback> builtinCallbacks = promptService.getBuiltinToolCallbacks();
 
         assertThat(builtinCallbacks).as("builtinToolCallbacks should not be null").isNotNull();
         assertThat(builtinCallbacks).as("builtinToolCallbacks should not be empty").isNotEmpty();
@@ -104,7 +100,7 @@ class McpToolCoexistenceTest {
     }
 
     @Test
-    void builtinAndMcpToolsShouldNotOverlapByName() throws Exception {
+    void builtinAndMcpToolsShouldNotOverlapByName() {
         // 确保 MCP 工具名不会与内置工具重名导致覆盖
         List<ToolCallback> mcpTools = mcpClientService.getToolCallbacks();
         if (mcpTools.isEmpty()) {
@@ -112,10 +108,7 @@ class McpToolCoexistenceTest {
             return;
         }
 
-        Field field = PromptService.class.getDeclaredField("builtinToolCallbacks");
-        field.setAccessible(true);
-        @SuppressWarnings("unchecked")
-        List<ToolCallback> builtinCallbacks = (List<ToolCallback>) field.get(promptService);
+        List<ToolCallback> builtinCallbacks = promptService.getBuiltinToolCallbacks();
 
         List<String> builtinNames = builtinCallbacks.stream()
                 .map(cb -> cb.getToolDefinition().name())
