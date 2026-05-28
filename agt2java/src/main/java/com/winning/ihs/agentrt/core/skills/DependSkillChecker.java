@@ -1,15 +1,12 @@
 package com.winning.ihs.agentrt.core.skills;
 
-import com.winning.ihs.agentrt.core.mcpsdk.McpClientService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 /**
  * 技能依赖状态检查服务 — 检查 MCP 服务和前置技能的可用性。
@@ -42,7 +39,7 @@ public class DependSkillChecker {
         if (requiresMcp.isEmpty()) return List.of();
 
         // 获取当前所有已连接的 MCP 服务名称
-        Set<String> connectedNames = getConnectedMcpNames();
+        Set<String> connectedNames = SkillUtils.getConnectedMcpNames();
 
         List<DependencyStatus> result = new ArrayList<>();
         for (String mcpName : requiresMcp) {
@@ -92,20 +89,6 @@ public class DependSkillChecker {
     }
 
     // --- 辅助方法 ---
-
-    /**
-     * 获取当前已连接的 MCP 服务名称集合。
-     * 通过 McpClientService 全局单例获取其 statusMap，过滤 status="connected" 的条目。
-     *
-     * @return 已连接的 MCP 服务名称集合；McpClientService 未初始化时返回空集合
-     */
-    private Set<String> getConnectedMcpNames() {
-        if (McpClientService.INSTANCE == null) return Set.of();
-        return McpClientService.INSTANCE.getStatusMap().entrySet().stream()
-                .filter(e -> "connected".equals(e.getValue()))
-                .map(Map.Entry::getKey)
-                .collect(Collectors.toSet());
-    }
 
     /**
      * 按名称获取已加载的技能 — 通过 SkillService 全局单例查询。

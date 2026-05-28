@@ -5,14 +5,11 @@ import org.slf4j.LoggerFactory;
 
 import org.springframework.stereotype.Component;
 
-import com.winning.ihs.agentrt.core.skills.SkillFileParser;
-import com.winning.ihs.agentrt.core.skills.SkillInfo;
-import com.winning.ihs.agentrt.core.skills.SkillErrors;
-
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.function.Predicate;
 
 /**
  * 技能目录扫描器 — 遍历文件系统目录树发现 SKILL.md 文件并解析为 SkillInfo。
@@ -61,32 +58,9 @@ public class SkillScanner {
      * @param skills   收集解析结果的列表（追加模式）
      */
     public void scanForSkills(Path dir, String bundleId, List<SkillInfo> skills) {
-        if (!Files.isDirectory(dir)) return;
-        try (var stream = Files.walk(dir)) {
-            stream.filter(Files::isRegularFile)
-                  .filter(p -> {
-                      String name = p.getFileName().toString();
-                      // 匹配两种技能文件命名：SKILL.md（标准）和 *.skill.md（非标准）
-                      return name.equals("SKILL.md") || name.endsWith(".skill.md");
-                  })
-                  .forEach(p -> {
-                      try {
-                          SkillInfo skill = fileParser.loadSkillFile(p, bundleId);
-                          skills.add(skill);
-                      } catch (SkillErrors.InvalidError e) {
-                          // 文件格式无效 → 跳过并记录
-                          log.warn("Invalid skill: {}", e.getMessage());
-                      } catch (SkillErrors.NameMismatchError e) {
-                          // 名称不一致 → 跳过并记录
-                          log.warn("Skill name mismatch: {}", e.getMessage());
-                      } catch (Exception e) {
-                          // 其他意外异常 → 跳过并记录完整堆栈
-                          log.warn("Failed to load skill file: {}", p, e);
-                      }
-                  });
-        } catch (IOException e) {
-            log.warn("Failed to walk skill directory: {}", dir, e);
-        }
+        scanDir(dir, bundleId, skills,
+                name -> name.equals("SKILL.md") || name.endsWith(".skill.md"),
+                "Failed to walk skill directory");
     }
 
     /**
@@ -100,11 +74,28 @@ public class SkillScanner {
      * @param skills 收集解析结果的列表（追加模式）
      */
     public void scanExternalSkillDir(Path dir, String source, List<SkillInfo> skills) {
+        scanDir(dir, source, skills,
+                name -> name.equals("SKILL.md"),
+                "Failed to scan external skills dir");
+    }
+
+    /**
+     * 公共目录扫描逻辑 — 遍历目录树、按文件名规则过滤、解析并收集 SkillInfo。
+     * <p>
+     * 消除 scanForSkills 和 scanExternalSkillDir 之间的代码重复，唯一区别是文件名匹配规则。
+     *
+     * @param dir           扫描根目录（不存在时直接返回）
+     * @param source        来源标识
+     * @param skills        收集解析结果的列表
+     * @param fileNameMatch 文件名匹配规则（如 "SKILL.md" 或 "*.skill.md"）
+     * @param errorMsg      IO 异常时的日志消息
+     */
+    private void scanDir(Path dir, String source, List<SkillInfo> skills,
+                         Predicate<String> fileNameMatch, String errorMsg) {
         if (!Files.isDirectory(dir)) return;
         try (var stream = Files.walk(dir)) {
             stream.filter(Files::isRegularFile)
-                  // 外部目录只识别标准命名 SKILL.md
-                  .filter(p -> p.getFileName().toString().equals("SKILL.md"))
+                  .filter(p -> fileNameMatch.test(p.getFileName().toString()))
                   .forEach(p -> {
                       try {
                           SkillInfo skill = fileParser.loadSkillFile(p, source);
@@ -118,7 +109,7 @@ public class SkillScanner {
                       }
                   });
         } catch (IOException e) {
-            log.warn("Failed to scan external skills dir: {}", dir, e);
+            log.warn("{}: {}", errorMsg, dir, e);
         }
     }
 

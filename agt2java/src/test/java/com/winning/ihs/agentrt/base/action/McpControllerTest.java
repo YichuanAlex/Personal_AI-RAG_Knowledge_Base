@@ -1,11 +1,14 @@
 package com.winning.ihs.agentrt.base.action;
 
 import com.winning.ihs.agentrt.base.model.Result;
+import com.winning.ihs.agentrt.core.mcpsdk.McpAuth;
+import com.winning.ihs.agentrt.core.mcpsdk.McpClientService;
 import org.junit.jupiter.api.*;
 
 import java.util.*;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.*;
 
 /**
  * McpController 测试 — 对齐 TS apihub segment: mcpsvr.
@@ -29,7 +32,14 @@ class McpControllerTest {
 
     @BeforeEach
     void setUp() {
-        controller = new McpController(null);
+        // 确保 McpClientService 单例已初始化
+        if (McpClientService.INSTANCE == null) {
+            new McpClientService();
+        }
+        McpAuth mockAuth = mock(McpAuth.class);
+        when(mockAuth.getAuthInfo(anyString()))
+                .thenReturn(new McpAuth.AuthInfo(McpAuth.AuthType.NONE, null, null));
+        controller = new McpController(mockAuth);
     }
 
     // ===== 对齐 TS mcp.status =====

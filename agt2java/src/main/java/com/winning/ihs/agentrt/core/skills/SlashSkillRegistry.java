@@ -37,7 +37,13 @@ public class SlashSkillRegistry {
     /** 全局单例引用 — volatile 保证多线程可见性，供 UI 路由层等非 Spring 组件访问 */
     public static volatile SlashSkillRegistry INSTANCE;
 
-    /** 斜杠命令映射 — 键为 "/命令名"，值为对应的 SkillInfo；使用 LinkedHashMap 保持注册顺序 */
+    /**
+     * 斜杠命令映射 — 键为 "/命令名"，值为对应的 SkillInfo；使用 LinkedHashMap 保持注册顺序。
+     * <p>
+     * 线程安全说明：register() 仅在启动时和 invalidateCache() 后由单线程调用，
+     * resolve()/isSlashSkill() 在运行时只读访问。当前使用 LinkedHashMap 是安全的。
+     * 如果未来支持运行时动态注册，需改用 ConcurrentHashMap。
+     */
     private final Map<String, SkillInfo> slashCommands = new LinkedHashMap<>();
 
     /**

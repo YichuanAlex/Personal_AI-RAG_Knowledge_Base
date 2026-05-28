@@ -6,9 +6,7 @@ import org.slf4j.LoggerFactory;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.config.BundleConfig;
 import com.winning.ihs.agentrt.core.config.SkillsConfig;
-import com.winning.ihs.agentrt.core.mcpsdk.McpClientService;
 import com.winning.ihs.agentrt.core.project.Instance;
-import com.winning.ihs.agentrt.core.skills.SkillInfo;
 import org.springframework.stereotype.Service;
 
 import java.nio.file.Files;
@@ -18,7 +16,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 /**
  * 技能服务 — 技能发现、加载和管理的核心服务类。
@@ -69,8 +66,12 @@ public class SkillService {
      * @return 所有已发现的技能列表（防御性拷贝）
      */
     public List<SkillInfo> listSkills() {
-        // 缓存命中 → 直接返回
+        // 缓存命中 → 直接返回（无锁快速路径）
         if (cache != null) return new ArrayList<>(cache.values());
+
+        // Double-check locking: 防止多线程同时触发全量扫描
+        synchronized (this) {
+            if (cache != null) return new ArrayList<>(cache.values());
 
         List<SkillInfo> discovered = new ArrayList<>();
         String cwd = Instance.directory();  // 当前工作目录
@@ -125,7 +126,7 @@ public class SkillService {
 
         // === 来源 6：远程技能 URL 拉取 ===
         // 从远程 index.json 下载技能文件到本地缓存，再扫描
-        SkillDiscovery discovery = new SkillDiscovery();
+        SkillDiscovery discovery = new SkillDiscovery(skillsConfig.isForceRefresh());
         for (String url : skillsConfig.getUrls()) {
             try {
                 List<String> pulledDirs = discovery.pull(url);
@@ -159,6 +160,7 @@ public class SkillService {
         }
 
         return new ArrayList<>(cache.values());
+        } // end synchronized
     }
 
     /**
@@ -178,6 +180,10 @@ public class SkillService {
      */
     public void invalidateCache() {
         cache = null;
+        // 同步清空斜杠命令注册表，避免缓存刷新期间命令映射不一致 (#16)
+        if (SlashSkillRegistry.INSTANCE != null) {
+            SlashSkillRegistry.INSTANCE.register(List.of());
+        }
     }
 
     /**
@@ -188,10 +194,6 @@ public class SkillService {
      * @return 已连接的 MCP 服务名称集合；McpClientService 未初始化时返回空集合
      */
     public Set<String> getConnectedMcpNames() {
-        if (McpClientService.INSTANCE == null) return Set.of();
-        return McpClientService.INSTANCE.getStatusMap().entrySet().stream()
-                .filter(e -> "connected".equals(e.getValue()))
-                .map(Map.Entry::getKey)
-                .collect(Collectors.toSet());
+        return SkillUtils.getConnectedMcpNames();
     }
 }

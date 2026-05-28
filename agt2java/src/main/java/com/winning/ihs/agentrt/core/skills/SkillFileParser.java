@@ -79,14 +79,14 @@ public class SkillFileParser {
         // 2. 解析 YAML frontmatter（--- 分隔的部分）
         FrontmatterResult fm = parseFrontmatter(raw);
 
-        // 3. 确定技能名称：frontmatter name 优先，否则从文件路径推断
-        String name = fm.name != null ? fm.name : inferNameFromFile(file);
+        // 3. 从文件路径推断名称（仅调用一次）
+        String inferred = inferNameFromFile(file);
+        String name = fm.name != null ? fm.name : inferred;
         if (name == null || name.isEmpty()) {
             throw new SkillErrors.InvalidError(file.toString(), "技能名称在 frontmatter 或文件路径中缺失");
         }
 
         // 4. 名称一致性校验：frontmatter name 必须与文件路径推断的名称匹配
-        String inferred = inferNameFromFile(file);
         if (fm.name != null && !fm.name.equals(inferred)) {
             throw new SkillErrors.NameMismatchError(file.toString(), inferred, fm.name);
         }
@@ -299,15 +299,23 @@ public class SkillFileParser {
     /**
      * Frontmatter 解析结果 — 承载 parseFrontmatter() 的中间结果。
      * 包含顶层基础字段（name/description）、正文内容和解析后的 SkillMetadata。
+     * <p>
+     * 字段为 package-private，仅供 SkillFileParser 内部方法访问。
      */
     public static class FrontmatterResult {
         /** 技能名称（来自 frontmatter name 字段），可能为 null */
-        public String name;
+        String name;
         /** 技能描述（来自 frontmatter description 字段），可能为 null */
-        public String description;
+        String description;
         /** 去掉 frontmatter 后的 Markdown 正文 */
-        public String bodyContent;
+        String bodyContent;
         /** 解析后的扩展元数据，永不为 null */
-        public SkillMetadata metadata;
+        SkillMetadata metadata;
+
+        // --- Getter ---
+        public String getName() { return name; }
+        public String getDescription() { return description; }
+        public String getBodyContent() { return bodyContent; }
+        public SkillMetadata getMetadata() { return metadata; }
     }
 }

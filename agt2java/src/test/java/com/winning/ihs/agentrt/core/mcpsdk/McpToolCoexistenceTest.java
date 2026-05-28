@@ -19,7 +19,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * 验证 PromptService.resolveToolCallbacks() 将内置工具和 MCP 工具正确合并，
  * 确保 MCP 工具不会覆盖或破坏内置工具的正常注册。
  */
-@SpringBootTest
+@SpringBootTest(classes = com.winning.ihs.agentrt.app.main.AgentRTApplication.class)
 @ActiveProfiles("local")
 class McpToolCoexistenceTest {
 

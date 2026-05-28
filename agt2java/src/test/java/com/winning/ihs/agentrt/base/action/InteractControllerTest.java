@@ -112,6 +112,13 @@ class InteractControllerTest {
 
         @Test
         void shouldReplyToRequestSuccessfully() {
+            // 安全网：如果 Order(1) 未成功设置 testRequestId，则在此处创建
+            if (testRequestId == null) {
+                var toolCtx = new InteractRequest.ToolContext("msg_reply_fallback", "call_reply_fallback");
+                var payload = Map.of("question", (Object) "Fallback question for reply test?");
+                var req = service.request("session_ctrl_test", "question", payload, toolCtx, null);
+                testRequestId = req.getRequestID();
+            }
             var data = Map.of("answer", (Object) "Test answer from controller");
             Result<Boolean> result = controller.reply(testRequestId, data);
 

@@ -18,7 +18,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * 验证 McpClientService 可以正常查询 MCP 服务器状态和工具回调，
  * 即使 MCP 远端服务离线或未配置时也不应抛出异常。
  */
-@SpringBootTest
+@SpringBootTest(classes = com.winning.ihs.agentrt.app.main.AgentRTApplication.class)
 @ActiveProfiles("local")
 class McpConnectivityTest {
 

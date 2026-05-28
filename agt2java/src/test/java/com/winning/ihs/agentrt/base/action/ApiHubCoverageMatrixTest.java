@@ -142,7 +142,7 @@ class ApiHubCoverageMatrixTest {
         void shouldNowHaveFileController() {
             // After gap-fix: FileController exists
             assertThat(
-                java.util.Arrays.stream(new File("/Users/admin/Documents/agentrt/agt2java/src/main/java/com/winning/ihs/agentrt/action").list())
+                java.util.Arrays.stream(new File("/Users/admin/Documents/agentrt/agentrt/agt2java/src/main/java/com/winning/ihs/agentrt/base/action").list())
                     .anyMatch(f -> f.toLowerCase().contains("file"))
             ).isTrue();
         }
@@ -150,7 +150,7 @@ class ApiHubCoverageMatrixTest {
         @Test
         void shouldNowHaveFindController() {
             assertThat(
-                java.util.Arrays.stream(new File("/Users/admin/Documents/agentrt/agt2java/src/main/java/com/winning/ihs/agentrt/action").list())
+                java.util.Arrays.stream(new File("/Users/admin/Documents/agentrt/agentrt/agt2java/src/main/java/com/winning/ihs/agentrt/base/action").list())
                     .anyMatch(f -> f.toLowerCase().contains("find"))
             ).isTrue();
         }
@@ -158,7 +158,7 @@ class ApiHubCoverageMatrixTest {
         @Test
         void shouldNowHaveProjectController() {
             assertThat(
-                java.util.Arrays.stream(new File("/Users/admin/Documents/agentrt/agt2java/src/main/java/com/winning/ihs/agentrt/action").list())
+                java.util.Arrays.stream(new File("/Users/admin/Documents/agentrt/agentrt/agt2java/src/main/java/com/winning/ihs/agentrt/base/action").list())
                     .anyMatch(f -> f.toLowerCase().contains("project"))
             ).isTrue();
         }
@@ -166,7 +166,7 @@ class ApiHubCoverageMatrixTest {
         @Test
         void shouldNowHaveShareController() {
             assertThat(
-                java.util.Arrays.stream(new File("/Users/admin/Documents/agentrt/agt2java/src/main/java/com/winning/ihs/agentrt/action").list())
+                java.util.Arrays.stream(new File("/Users/admin/Documents/agentrt/agentrt/agt2java/src/main/java/com/winning/ihs/agentrt/base/action").list())
                     .anyMatch(f -> f.toLowerCase().contains("share"))
             ).isTrue();
         }
@@ -174,7 +174,7 @@ class ApiHubCoverageMatrixTest {
         @Test
         void shouldNowHaveSystemController() {
             assertThat(
-                java.util.Arrays.stream(new File("/Users/admin/Documents/agentrt/agt2java/src/main/java/com/winning/ihs/agentrt/action").list())
+                java.util.Arrays.stream(new File("/Users/admin/Documents/agentrt/agentrt/agt2java/src/main/java/com/winning/ihs/agentrt/base/action").list())
                     .anyMatch(f -> f.toLowerCase().contains("system"))
             ).isTrue();
         }
@@ -182,7 +182,7 @@ class ApiHubCoverageMatrixTest {
         @Test
         void shouldNowHaveApiHubController() {
             assertThat(
-                java.util.Arrays.stream(new File("/Users/admin/Documents/agentrt/agt2java/src/main/java/com/winning/ihs/agentrt/action").list())
+                java.util.Arrays.stream(new File("/Users/admin/Documents/agentrt/agentrt/agt2java/src/main/java/com/winning/ihs/agentrt/base/action").list())
                     .anyMatch(f -> f.toLowerCase().contains("apihub"))
             ).isTrue();
         }

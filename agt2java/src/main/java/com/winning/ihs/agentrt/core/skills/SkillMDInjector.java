@@ -217,23 +217,11 @@ public final class SkillMDInjector {
             sb.append("  <skill name=\"").append(ds.getName())
                     .append("\" status=\"").append(ds.getStatus());
             if (ds.getDescription() != null) {
-                sb.append("\" description=\"").append(esc(ds.getDescription()));
+                sb.append("\" description=\"").append(SkillUtils.esc(ds.getDescription()));
             }
             sb.append("\" />\n");
         }
         sb.append("</skill_dependency>\n");
         return sb.toString();
-    }
-
-    /**
-     * XML 特殊字符转义 — 防止技能描述中的特殊字符破坏 XML 结构。
-     * 转义 &、<、>、" 四个字符。
-     */
-    private static String esc(String text) {
-        if (text == null) return "";
-        return text.replace("&", "&amp;")
-                .replace("<", "&lt;")
-                .replace(">", "&gt;")
-                .replace("\"", "&quot;");
     }
 }

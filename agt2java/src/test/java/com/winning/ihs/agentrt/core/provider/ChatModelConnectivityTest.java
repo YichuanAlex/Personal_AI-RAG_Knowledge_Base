@@ -20,7 +20,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * Note: ChatModelFactory is a static singleton (not a Spring bean), so
  * we access it via INSTANCE rather than @Autowired.
  */
-@SpringBootTest
+@SpringBootTest(classes = com.winning.ihs.agentrt.app.main.AgentRTApplication.class)
 @ActiveProfiles("local")
 class ChatModelConnectivityTest {
 

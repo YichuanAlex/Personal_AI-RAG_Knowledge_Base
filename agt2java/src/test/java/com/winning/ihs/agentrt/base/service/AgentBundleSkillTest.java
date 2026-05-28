@@ -36,7 +36,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * 5. A2UI resource scanner works
  * 6. Agent switching during conversation
  */
-@SpringBootTest
+@SpringBootTest(classes = com.winning.ihs.agentrt.app.main.AgentRTApplication.class)
 @ActiveProfiles("local")
 class AgentBundleSkillTest {
 

@@ -34,7 +34,12 @@ public final class SkillIndexEntry {
     public String getName() { return name; }
     public List<String> getFiles() { return files; }
 
-    /** equals 仅基于 name — 同名技能视为同一条目 */
+    /**
+     * equals 仅基于 name — 同名技能视为同一条目（用于去重判断，不比较文件列表）。
+     * <p>
+     * 设计意图：SkillIndexEntry 是短期使用的中间对象，不放入 Set 或作为 Map key，
+     * equals 仅用于标识同名技能的版本冲突。
+     */
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;

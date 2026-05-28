@@ -39,37 +39,37 @@ public class SkillFmt {
         for (SkillInfo skill : skills) {
             sb.append("  <skill>\n");
             // 基础字段
-            sb.append("    <name>").append(esc(skill.getName())).append("</name>\n");
-            sb.append("    <description>").append(esc(skill.getDescription())).append("</description>\n");
+            sb.append("    <name>").append(SkillUtils.esc(skill.getName())).append("</name>\n");
+            sb.append("    <description>").append(SkillUtils.esc(skill.getDescription())).append("</description>\n");
             if (skill.getDirectory() != null) {
-                sb.append("    <location>").append(esc(skill.getDirectory())).append("</location>\n");
+                sb.append("    <location>").append(SkillUtils.esc(skill.getDirectory())).append("</location>\n");
             }
             if (skill.getCategory() != null) {
-                sb.append("    <category>").append(esc(skill.getCategory())).append("</category>\n");
+                sb.append("    <category>").append(SkillUtils.esc(skill.getCategory())).append("</category>\n");
             }
             if (skill.getTrigger() != null) {
-                sb.append("    <trigger>").append(esc(skill.getTrigger())).append("</trigger>\n");
+                sb.append("    <trigger>").append(SkillUtils.esc(skill.getTrigger())).append("</trigger>\n");
             }
             if (!skill.getMetadata().getTags().isEmpty()) {
-                sb.append("    <tags>").append(esc(joinTags(skill))).append("</tags>\n");
+                sb.append("    <tags>").append(SkillUtils.esc(joinTags(skill))).append("</tags>\n");
             }
             // 模型相关字段
             SkillMetadata meta = skill.getMetadata();
             if (meta.getModel() != null) {
-                sb.append("    <recommended_model>").append(esc(meta.getModel())).append("</recommended_model>\n");
+                sb.append("    <recommended_model>").append(SkillUtils.esc(meta.getModel())).append("</recommended_model>\n");
             }
             if (meta.getModelFallback() != null) {
-                sb.append("    <model_fallback>").append(esc(meta.getModelFallback())).append("</model_fallback>\n");
+                sb.append("    <model_fallback>").append(SkillUtils.esc(meta.getModelFallback())).append("</model_fallback>\n");
             }
             if (!meta.getModelCapability().isEmpty()) {
-                sb.append("    <model_capability>").append(esc(joinList(meta.getModelCapability()))).append("</model_capability>\n");
+                sb.append("    <model_capability>").append(SkillUtils.esc(joinList(meta.getModelCapability()))).append("</model_capability>\n");
             }
             // 依赖字段
             if (!meta.getRequiresMcp().isEmpty()) {
-                sb.append("    <requires_mcp>").append(esc(joinList(meta.getRequiresMcp()))).append("</requires_mcp>\n");
+                sb.append("    <requires_mcp>").append(SkillUtils.esc(joinList(meta.getRequiresMcp()))).append("</requires_mcp>\n");
             }
             if (!meta.getRequiresSkill().isEmpty()) {
-                sb.append("    <requires_skill>").append(esc(joinList(meta.getRequiresSkill()))).append("</requires_skill>\n");
+                sb.append("    <requires_skill>").append(SkillUtils.esc(joinList(meta.getRequiresSkill()))).append("</requires_skill>\n");
             }
             sb.append("  </skill>\n");
         }
@@ -91,8 +91,8 @@ public class SkillFmt {
         StringBuilder sb = new StringBuilder();
         sb.append("## Available Skills\n");
         for (SkillInfo skill : skills) {
-            sb.append("- **").append(esc(skill.getName())).append("**: ")
-                    .append(esc(skill.getDescription())).append("\n");
+            sb.append("- **").append(SkillUtils.esc(skill.getName())).append("**: ")
+                    .append(SkillUtils.esc(skill.getDescription())).append("\n");
         }
         return sb.toString();
     }
@@ -121,11 +121,11 @@ public class SkillFmt {
         StringBuilder sb = new StringBuilder();
         sb.append("<available_skills>\n");
         for (Map.Entry<String, List<SkillInfo>> entry : grouped.entrySet()) {
-            sb.append("  <category name=\"").append(esc(entry.getKey())).append("\">\n");
+            sb.append("  <category name=\"").append(SkillUtils.esc(entry.getKey())).append("\">\n");
             for (SkillInfo skill : entry.getValue()) {
                 // 自闭合标签，属性形式输出 name 和 description
-                sb.append("    <skill name=\"").append(esc(skill.getName()))
-                        .append("\" description=\"").append(esc(skill.getDescription()))
+                sb.append("    <skill name=\"").append(SkillUtils.esc(skill.getName()))
+                        .append("\" description=\"").append(SkillUtils.esc(skill.getDescription()))
                         .append("\" />\n");
             }
             sb.append("  </category>\n");
@@ -150,11 +150,11 @@ public class SkillFmt {
         sb.append("<skill_search_results>\n");
         for (SkillInfo skill : skills) {
             Double score = scores.getOrDefault(skill.getName(), 0.0);
-            sb.append("  <skill name=\"").append(esc(skill.getName()))
-                    .append("\" description=\"").append(esc(skill.getDescription()))
-                    .append("\" category=\"").append(esc(skill.getCategory() != null ? skill.getCategory() : ""))
-                    .append("\" tags=\"").append(esc(joinTags(skill)))
-                    .append("\" trigger=\"").append(esc(skill.getTrigger() != null ? skill.getTrigger() : ""))
+            sb.append("  <skill name=\"").append(SkillUtils.esc(skill.getName()))
+                    .append("\" description=\"").append(SkillUtils.esc(skill.getDescription()))
+                    .append("\" category=\"").append(SkillUtils.esc(skill.getCategory() != null ? skill.getCategory() : ""))
+                    .append("\" tags=\"").append(SkillUtils.esc(joinTags(skill)))
+                    .append("\" trigger=\"").append(SkillUtils.esc(skill.getTrigger() != null ? skill.getTrigger() : ""))
                     // 评分保留两位小数
                     .append("\" relevance-score=\"").append(String.format("%.2f", score))
                     .append("\" />\n");
@@ -210,17 +210,5 @@ public class SkillFmt {
     /** 将字符串列表拼接为逗号分隔字符串 */
     private static String joinList(List<String> list) {
         return list.stream().collect(Collectors.joining(", "));
-    }
-
-    /**
-     * XML 特殊字符转义 — 防止技能内容中的特殊字符破坏 XML 结构。
-     * 转义 &、<、>、" 四个字符。
-     */
-    private static String esc(String text) {
-        if (text == null) return "";
-        return text.replace("&", "&amp;")
-                .replace("<", "&lt;")
-                .replace(">", "&gt;")
-                .replace("\"", "&quot;");
     }
 }

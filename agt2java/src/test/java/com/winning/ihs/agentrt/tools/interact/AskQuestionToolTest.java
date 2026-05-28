@@ -54,7 +54,7 @@ class AskQuestionToolTest {
             Map<String, Object> result = tool.askQuestion(List.of(q), "User Info");
 
             assertThat(result).containsEntry("__suspend", true);
-            assertThat((String) result.get("message")).contains("Question sent");
+            assertThat((String) result.get("output")).contains("Waiting for user");
         }
 
         @Test

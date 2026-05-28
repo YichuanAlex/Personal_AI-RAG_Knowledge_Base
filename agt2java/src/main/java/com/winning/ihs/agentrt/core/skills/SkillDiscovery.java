@@ -15,7 +15,6 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.concurrent.*;
 
 /**
@@ -55,20 +54,31 @@ public class SkillDiscovery {
     /** HTTP 超时时间（秒） — 连接超时和请求超时共用此值 */
     private static final int HTTP_TIMEOUT_SECONDS = 30;
 
-    /** HTTP 客户端 — 支持重定向（NORMAL 模式）和 30 秒连接超时 */
-    private final HttpClient httpClient;
+    /** HTTP 客户端 — 全局单例，支持重定向（NORMAL 模式）和 30 秒连接超时。HttpClient 是重量级对象，内部维护线程池和连接池，故全局复用 */
+    private static final HttpClient HTTP_CLIENT = HttpClient.newBuilder()
+            .followRedirects(HttpClient.Redirect.NORMAL)
+            .connectTimeout(Duration.ofSeconds(30))
+            .build();
     /** 本地缓存根目录 — ~/.cache/agentrt/skills/ */
     private final Path cacheDir;
+    /** 是否强制重新下载已缓存的文件（默认 false） */
+    private final boolean forceRefresh;
 
     /**
-     * 构造 — 初始化 HttpClient（重定向 + 超时）和本地缓存目录。
-     * 缓存目录固定为 ~/.cache/agentrt/skills/，与 XDG Base Directory 规范对齐。
+     * 构造 — 默认不强制刷新缓存。
      */
     public SkillDiscovery() {
-        this.httpClient = HttpClient.newBuilder()
-                .followRedirects(HttpClient.Redirect.NORMAL)
-                .connectTimeout(Duration.ofSeconds(30))
-                .build();
+        this(false);
+    }
+
+    /**
+     * 构造 — 初始化缓存目录和强制刷新标志。
+     * 缓存目录固定为 ~/.cache/agentrt/skills/，与 XDG Base Directory 规范对齐。
+     *
+     * @param forceRefresh true 时忽略本地缓存，强制从远程重新下载所有文件
+     */
+    public SkillDiscovery(boolean forceRefresh) {
+        this.forceRefresh = forceRefresh;
         String home = System.getProperty("user.home");
         this.cacheDir = Path.of(home, ".cache", "agentrt", "skills");
     }
@@ -144,6 +154,14 @@ public class SkillDiscovery {
             }
         }
         skillPool.shutdown();
+        try {
+            if (!skillPool.awaitTermination(60, TimeUnit.SECONDS)) {
+                skillPool.shutdownNow();
+            }
+        } catch (InterruptedException e) {
+            skillPool.shutdownNow();
+            Thread.currentThread().interrupt();
+        }
 
         log.info("Pulled {} skill directories from {}", dirs.size(), url);
         return dirs;
@@ -163,7 +181,7 @@ public class SkillDiscovery {
                     .GET()
                     .timeout(Duration.ofSeconds(30))
                     .build();
-            HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+            HttpResponse<String> response = HTTP_CLIENT.send(request, HttpResponse.BodyHandlers.ofString());
             if (response.statusCode() != 200) {
                 log.warn("Failed to fetch index: HTTP {} from {}", response.statusCode(), indexUrl);
                 return null;
@@ -227,6 +245,14 @@ public class SkillDiscovery {
             }
         }
         filePool.shutdown();
+        try {
+            if (!filePool.awaitTermination(30, TimeUnit.SECONDS)) {
+                filePool.shutdownNow();
+            }
+        } catch (InterruptedException e) {
+            filePool.shutdownNow();
+            Thread.currentThread().interrupt();
+        }
 
         if (!allOk) return null;
 
@@ -249,8 +275,8 @@ public class SkillDiscovery {
      * @return true 下载成功或文件已缓存；false 下载失败（HTTP 非 200 或 IO 异常）
      */
     private boolean downloadFile(String url, Path dest) {
-        // 缓存优化：已存在的文件跳过下载
-        if (Files.exists(dest)) return true;
+        // 缓存优化：已存在且不强制刷新时跳过下载
+        if (Files.exists(dest) && !forceRefresh) return true;
 
         try {
             // 确保父目录存在（如 skills/my-skill/subdir/）
@@ -261,7 +287,7 @@ public class SkillDiscovery {
                     .GET()
                     .timeout(Duration.ofSeconds(30))
                     .build();
-            HttpResponse<byte[]> response = httpClient.send(request, HttpResponse.BodyHandlers.ofByteArray());
+            HttpResponse<byte[]> response = HTTP_CLIENT.send(request, HttpResponse.BodyHandlers.ofByteArray());
             if (response.statusCode() != 200) {
                 log.warn("Failed to download {}: HTTP {}", url, response.statusCode());
                 return false;

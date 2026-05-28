@@ -55,6 +55,17 @@ public class AskQuestionTool {
         String sessionID = ContextHolder.getSessionID();
         if (sessionID == null) sessionID = "unknown";
 
+        // 防御性空检查 — 无问题时返回挂起状态
+        if (questions == null || questions.isEmpty()) {
+            return Map.of(
+                    "__suspend", true,
+                    "__suspendType", "interact",
+                    "title", "Waiting for answers",
+                    "output", "No questions provided",
+                    "metadata", Map.of("questionCount", 0)
+            );
+        }
+
         // Runtime enforcement: choice/select questions must have at least 2 options
         for (QuestionInfo q : questions) {
             String qType = q.getType() != null ? q.getType() : "choice";

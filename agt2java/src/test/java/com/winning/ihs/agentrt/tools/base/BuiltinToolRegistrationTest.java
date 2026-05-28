@@ -23,7 +23,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * 2. 核心工具名称全部存在
  * 3. 新增工具（db_query, lsp, skill, invalid）已注册
  */
-@SpringBootTest
+@SpringBootTest(classes = com.winning.ihs.agentrt.app.main.AgentRTApplication.class)
 @ActiveProfiles("local")
 class BuiltinToolRegistrationTest {
 

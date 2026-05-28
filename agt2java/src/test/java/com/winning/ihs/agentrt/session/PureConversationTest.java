@@ -23,7 +23,7 @@ import com.winning.ihs.agentrt.msg.core.MsgPartType;
  * 验证流程：创建会话 → 发消息 → Agent 回复 → 多轮对话 → 消息持久化。
  * 使用 true LLM API (DashScope)，验证 PromptService.mainLoop 完整链路。
  */
-@SpringBootTest
+@SpringBootTest(classes = com.winning.ihs.agentrt.app.main.AgentRTApplication.class)
 @ActiveProfiles("local")
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
