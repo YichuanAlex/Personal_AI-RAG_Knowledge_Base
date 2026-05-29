@@ -5,10 +5,17 @@ import org.slf4j.LoggerFactory;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.winning.ihs.agentrt.core.config.AgentRTProp;
+import com.winning.ihs.agentrt.core.config.McpConfig;
 import io.modelcontextprotocol.client.McpSyncClient;
 import io.modelcontextprotocol.spec.McpSchema;
 
 import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import java.util.function.BiConsumer;
 
 /**
@@ -20,6 +27,13 @@ class McpToolCallback implements org.springframework.ai.tool.ToolCallback {
 
     private static final Logger log = LoggerFactory.getLogger(McpToolCallback.class); // 日志记录器
     private static final ObjectMapper JSON = new ObjectMapper(); // JSON 序列化/反序列化工具
+    /** 专用线程池 — 用于包裹 MCP 工具调用以实现超时控制，避免阻塞调用线程 */
+    private static final ExecutorService MCP_CALL_EXECUTOR =
+            Executors.newCachedThreadPool(r -> {
+                Thread t = new Thread(r, "mcp-tool-call");
+                t.setDaemon(true);
+                return t;
+            });
 
     private final String clientName; // MCP 客户端名称标识
     private McpSyncClient client; // MCP 同步客户端实例
@@ -64,38 +78,79 @@ class McpToolCallback implements org.springframework.ai.tool.ToolCallback {
                 .build();
     }
 
-    /** 执行 MCP 工具调用，将参数传递给 MCP 客户端并返回结果 */
+    /** 执行 MCP 工具调用 — 含熔断器检查 + 超时保护 + 选择性断连处理 */
     @Override
     public String call(String toolInput) {
-        // 从客户端映射中获取当前活跃的 MCP 连接
+        // 1. 熔断器检查 — allowCall() 只检查状态，不计数
+        McpCircuitBreaker breaker = McpClientService.INSTANCE.getCircuitBreaker(clientName);
+        if (breaker != null && !breaker.allowCall()) {
+            return breaker.getFailureMessage();
+        }
+
+        // 2. 获取活跃客户端
         McpSyncClient activeClient = clients.get(clientName);
         if (activeClient == null) {
-            // 客户端未连接时返回错误信息
+            if (breaker != null) breaker.recordFailure();
             return "Error calling MCP tool " + runtimeToolName + ": client not connected";
         }
+
         try {
-            // 解析工具输入参数为 Map
+            // 3. 解析参数
             Map<String, Object> arguments = parseToolInput(toolInput);
-            // 通过 MCP 客户端调用工具
-            McpSchema.CallToolResult result = activeClient.callTool(
-                    new McpSchema.CallToolRequest(tool.name(), arguments)
-            );
-            // 拼接工具返回的文本内容
+            int timeoutMs = getServerTimeoutMs();
+
+            // 4. 超时包裹 — 用专用线程池 + Future.get(timeout)
+            McpSchema.CallToolResult result;
+            if (timeoutMs > 0) {
+                Future<McpSchema.CallToolResult> future = MCP_CALL_EXECUTOR.submit(() ->
+                        activeClient.callTool(
+                                new McpSchema.CallToolRequest(tool.name(), arguments)));
+                try {
+                    result = future.get(timeoutMs, TimeUnit.MILLISECONDS);
+                } catch (TimeoutException e) {
+                    future.cancel(true);  // 尝试中断底层线程
+                    throw new McpTimeoutException(clientName, tool.name(), timeoutMs);
+                }
+            } else {
+                result = activeClient.callTool(
+                        new McpSchema.CallToolRequest(tool.name(), arguments));
+            }
+
+            // 5. 提取文本内容
             StringBuilder sb = new StringBuilder();
             if (result.content() != null) {
                 for (McpSchema.Content content : result.content()) {
-                    // 仅提取 TextContent 类型的内容
                     if (content instanceof McpSchema.TextContent text) {
                         sb.append(text.text());
                     }
                 }
             }
+
+            // 6. 成功 — 重置熔断器
+            if (breaker != null) breaker.recordSuccess();
             return sb.toString();
+
+        } catch (McpTimeoutException e) {
+            // 超时不触发 onDisconnect，仅记录警告（超时≠断连，可能只是工具执行慢）
+            if (breaker != null) breaker.recordFailure();
+            log.warn("MCP tool {} timed out on server {} after {}ms",
+                    tool.name(), clientName, e.getTimeoutMs());
+            return "MCP tool call timed out after " + e.getTimeoutMs() + "ms: "
+                    + "server=" + clientName + ", tool=" + tool.name();
+
         } catch (Exception e) {
-            // 调用异常时触发断连回调，通知上层清理失效连接
+            // 连接级错误才触发重连 + 熔断
+            if (breaker != null) breaker.recordFailure();
             onDisconnect.accept(clientName, e);
             return "Error calling MCP tool " + runtimeToolName + ": " + e.getMessage();
         }
+    }
+
+    /** 获取当前 server 的工具调用超时时间（毫秒） — 直接用 McpConfig，不走中间类型 */
+    private int getServerTimeoutMs() {
+        McpConfig config = AgentRTProp.INSTANCE.getMcp() != null
+                ? AgentRTProp.INSTANCE.getMcp().get(clientName) : null;
+        return config != null ? config.getToolTimeoutMs() : 30000;
     }
 
     /** 解析工具输入字符串为参数 Map，支持 JSON 格式和纯文本降级 */

@@ -31,6 +31,7 @@ public class McpClientService {
     private static final Logger log = LoggerFactory.getLogger(McpClientService.class);
     private final Map<String, McpSyncClient> clients = new ConcurrentHashMap<>(); // 按名称索引的 MCP 客户端实例
     private final Map<String, String> statusMap = new ConcurrentHashMap<>();       // 按名称索引的连接状态字符串
+    private final Map<String, McpCircuitBreaker> circuitBreakers = new ConcurrentHashMap<>(); // per-server 熔断器
     private final McpConnectionManager connectionManager;   // 连接管理器 — 处理底层连接操作
     private final McpReconnectManager reconnectManager;     // 重连管理器 — 处理断线重连逻辑
     private final McpToolAggregator toolAggregator;         // 工具聚合器 — 聚合工具/提示/资源
@@ -137,6 +138,8 @@ public class McpClientService {
     }
     /** 聚合所有已连接客户端的工具列表 */
     public List<McpToolInfo> aggregateTools() { return toolAggregator.aggregateTools(); }
+    /** 获取工具信息列表 — 供 mcp_search 遍历搜索 */
+    public List<McpToolInfo> getToolInfoList() { return toolAggregator.aggregateTools(); }
     /** 调用指定客户端的指定工具 */
     public McpSchema.CallToolResult callTool(String clientName, String toolName, Map<String, Object> arguments) {
         return toolAggregator.callTool(clientName, toolName, arguments);
@@ -151,6 +154,41 @@ public class McpClientService {
     public List<org.springframework.ai.tool.ToolCallback> getToolCallbacks() { return toolAggregator.getToolCallbacks(); }
     /** 处理运行时断线 — 由工具调用异常触发重连 */
     public void handleRuntimeDisconnect(String name, Exception e) { reconnectManager.handleRuntimeDisconnect(name, e); }
+    /** 获取指定 server 的熔断器 — 按需创建，配置来自 McpConfig */
+    public McpCircuitBreaker getCircuitBreaker(String serverName) {
+        return circuitBreakers.computeIfAbsent(serverName, name -> {
+            McpConfig config = AgentRTProp.INSTANCE.getMcp() != null
+                    ? AgentRTProp.INSTANCE.getMcp().get(name) : null;
+            int threshold = config != null && config.getCircuitBreaker() != null
+                    ? config.getCircuitBreaker().getThreshold() : 3;
+            long cooldownMs = config != null && config.getCircuitBreaker() != null
+                    ? config.getCircuitBreaker().getCooldownMs() : 60_000;
+            return new McpCircuitBreaker(name, threshold, cooldownMs);
+        });
+    }
+    /** 生成 server 概要文本 — 用于 System Prompt 注入（搜索模式下替代全量工具注入） */
+    public String buildServerSummary() {
+        StringBuilder sb = new StringBuilder("<mcp_servers>\n");
+        for (McpClientInfo info : listClients()) {
+            if ("connected".equals(info.getStatus())) {
+                sb.append(String.format("%s (%s): %d tools — %s\n",
+                        info.getName(), info.getType(),
+                        info.getTools() != null ? info.getTools().size() : 0,
+                        summarizeServer(info)));
+            }
+        }
+        sb.append("</mcp_servers>\n");
+        sb.append("When you need MCP data, call mcp_search(query=\"your need\")")
+          .append(" to find the right tool. Then call the returned tool name directly.");
+        return sb.toString();
+    }
+    /** 生成单个 server 的简要描述 — 取前 3 个工具名作为示例 */
+    private String summarizeServer(McpClientInfo info) {
+        if (info.getTools() == null || info.getTools().isEmpty()) return "no tools available";
+        int show = Math.min(3, info.getTools().size());
+        String examples = info.getTools().subList(0, show).toString();
+        return info.getTools().size() + " tools" + (show < info.getTools().size() ? " (e.g. " + examples + ")" : " " + examples);
+    }
     /** Spring 生命周期回调 — 销毁时关闭所有客户端和重连调度器 */
     @PreDestroy
     public void destroy() {
@@ -176,6 +214,14 @@ public class McpClientService {
         if (!config.getCommand().isEmpty()) map.put("command", config.getCommand());
         if (!config.getEnvironment().isEmpty()) map.put("environment", config.getEnvironment());
         if (!config.getHeaders().isEmpty()) map.put("headers", config.getHeaders());
+        map.put("toolTimeoutMs", config.getToolTimeoutMs());
+        McpConfig.McpCircuitBreakerConfig cb = config.getCircuitBreaker();
+        if (cb != null) {
+            Map<String, Object> cbMap = new HashMap<>();
+            cbMap.put("threshold", cb.getThreshold());
+            cbMap.put("cooldownMs", cb.getCooldownMs());
+            map.put("circuitBreaker", cbMap);
+        }
         McpConfig.McpRetryConfig retry = config.getRetry();
         if (retry != null) {
             Map<String, Object> retryMap = new HashMap<>();

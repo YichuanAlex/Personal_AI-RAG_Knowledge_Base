@@ -7,6 +7,7 @@ import org.slf4j.LoggerFactory;
 import com.winning.ihs.agentrt.chat.state.ProcessorContext;
 import com.winning.ihs.agentrt.msg.part.ToolState;
 import com.winning.ihs.agentrt.core.storage.ToolResultStorage;
+import com.winning.ihs.agentrt.tools.base.ToolGuardrail;
 import org.springframework.ai.tool.ToolCallback;
 
 import java.util.LinkedHashMap;
@@ -45,6 +46,23 @@ public class ToolInvoker {
                 .findFirst()
                 .orElse(null);
 
+        // 循环护栏：检测相同工具+相同参数的重复失败
+        String sessionId = ctx.getSessionID();
+        String argsJson = currentState != null && currentState.getRaw() != null && !currentState.getRaw().isEmpty()
+                ? currentState.getRaw()
+                : toJsonString(input);
+        ToolGuardrail.GuardResult guard = ToolGuardrail.INSTANCE.check(sessionId, toolName, argsJson);
+        String guardrailWarning = null;
+
+        if (guard.blocked()) {
+            // 硬拦截：工具不执行，直接返回错误
+            ToolResultHandler.handleError(callId, guard.message(), ctx);
+            return guard.message();
+        }
+        if (guard.message() != null) {
+            guardrailWarning = guard.message();
+        }
+
         String result;
         if (matchingCallback != null) {
             try {
@@ -71,10 +89,10 @@ public class ToolInvoker {
                 } else if ("todo_get".equals(toolName) && com.winning.ihs.agentrt.tools.agent.TodoGetTool.INSTANCE != null) {
                     result = toJsonString(com.winning.ihs.agentrt.tools.agent.TodoGetTool.INSTANCE.todoGet());
                 } else {
-                    String argsJson = currentState != null && currentState.getRaw() != null && !currentState.getRaw().isEmpty()
+                    String callbackArgsJson = currentState != null && currentState.getRaw() != null && !currentState.getRaw().isEmpty()
                             ? currentState.getRaw()
                             : toJsonString(normalizedInput);
-                    String safeArgsJson = argsJson == null ? "{}" : argsJson;
+                    String safeArgsJson = callbackArgsJson == null ? "{}" : callbackArgsJson;
                     result = matchingCallback.call(safeArgsJson);
                 }
                 log.info("Tool {} returned result length={}", toolName, result != null ? result.length() : 0);

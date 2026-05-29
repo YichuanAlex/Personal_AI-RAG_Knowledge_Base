@@ -34,6 +34,7 @@ import com.winning.ihs.agentrt.tools.agent.TodoAddTool;
 import com.winning.ihs.agentrt.tools.db.DbQueryTool;
 import com.winning.ihs.agentrt.tools.lsp.LspTool;
 import com.winning.ihs.agentrt.tools.mcp.McpStatusTool;
+import com.winning.ihs.agentrt.tools.mcp.McpSearchTool;
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.ai.support.ToolCallbacks;
 
@@ -85,6 +86,7 @@ public class ToolRegistry {
         callbacks.add(new CallbackInvoke(ToolCallbacks.from(new TodoAddTool())[0], TodoAddTool.prompt()));
         callbacks.add(new CallbackInvoke(ToolCallbacks.from(new WebSearchTool())[0], WebSearchTool.prompt()));
         callbacks.add(new CallbackInvoke(ToolCallbacks.from(new McpStatusTool())[0], McpStatusTool.prompt()));
+        callbacks.add(new CallbackInvoke(ToolCallbacks.from(new McpSearchTool())[0], McpSearchTool.prompt()));
         callbacks.add(new CallbackInvoke(ToolCallbacks.from(new ApplyPatchTool())[0], ApplyPatchTool.prompt()));
         callbacks.add(new CallbackInvoke(ToolCallbacks.from(new BatchTool())[0], BatchTool.prompt()));
         callbacks.add(new CallbackInvoke(ToolCallbacks.from(new TaskTool())[0], TaskTool.prompt()));

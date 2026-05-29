@@ -33,6 +33,7 @@ class McpToolAggregator {
     }
 
     /** 聚合所有已连接客户端的工具列表 — 构造 key = 客户端名_工具名，跳过非 connected 客户端 */
+    @SuppressWarnings("unchecked")
     List<McpToolInfo> aggregateTools() {
         List<McpToolInfo> allTools = new ArrayList<>();
         for (Map.Entry<String, McpSyncClient> entry : clients.entrySet()) {
@@ -42,7 +43,16 @@ class McpToolAggregator {
             try {
                 for (McpSchema.Tool tool : client.listTools().tools()) {
                     String toolKey = sanitize(clientName) + "_" + sanitize(tool.name());
-                    allTools.add(new McpToolInfo(toolKey, tool.name(), clientName, tool.description()));
+                    // 提取 inputSchema（MCP SDK 中为 JsonSchema record，转为 Map 表示）
+                    Map<String, Object> schema = null;
+                    if (tool.inputSchema() != null) {
+                        schema = new java.util.HashMap<>();
+                        schema.put("type", tool.inputSchema().type());
+                        if (tool.inputSchema().properties() != null) schema.put("properties", tool.inputSchema().properties());
+                        if (tool.inputSchema().required() != null) schema.put("required", tool.inputSchema().required());
+                        if (tool.inputSchema().additionalProperties() != null) schema.put("additionalProperties", tool.inputSchema().additionalProperties());
+                    }
+                    allTools.add(new McpToolInfo(toolKey, tool.name(), clientName, tool.description(), schema));
                 }
             } catch (Exception e) {
                 log.error("Failed to list tools from MCP client {}: {}", clientName, e.getMessage());
