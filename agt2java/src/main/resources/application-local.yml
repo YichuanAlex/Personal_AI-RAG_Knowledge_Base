@@ -11,19 +11,20 @@ datasources:
 
 logs:
   app:
-    dir: /Users/admin/Documents/agentrt/.run/logs
+    # dir 留空，从 deployment.rootDir 派生 → /Users/admin/Documents/agentrt/.run/logs
     filename: agentrt.log
+  llm:
+    chatModel: false    # ChatModel 装饰器日志（记录输入摘要、响应摘要、token、耗时）
+    http: true          # HTTP 原始报文日志（记录发送给 API 的完整 JSON）
 
 # standalone 下记忆工具落盘到 deployment.standalone.memoryDir，需开启 memory
 memory:
   enabled: true
 
 deployment:
+  rootDir: /Users/admin/Documents/agentrt/.run
   mode: cluster
-  standalone:
-    memoryDir: /Users/admin/Documents/agentrt/.run/data/memory
-    sessionDir: /Users/admin/Documents/agentrt/.run/data
-    jobLogDir: /Users/admin/Documents/agentrt/.run/logs/jobLog
+  standalone: {}  # 所有子路径从 rootDir 自动派生
   cluster:
     sessionDisk: false
     session: agentrt
@@ -55,3 +56,9 @@ compaction:
   auto: true
   prune: true
   usePipeline: true
+
+mcp:
+  mdt-clinical:
+    type: remote
+    url: http://127.0.0.1:8091/mcp
+    enabled: true

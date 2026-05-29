@@ -12,15 +12,13 @@ datasources:
 
 logs:
   app:
-    dir: /root/agentrt/logs
+    # dir 留空，从 deployment.rootDir 派生
     filename: agentrt.log
 
 deployment:
+  rootDir: .run
   mode: cluster
-  standalone:
-    memoryDir: .run/data/memory
-    sessionDir: .run/data
-    jobLogDir: .run/logs/jobLog
+  standalone: {}  # 所有子路径从 rootDir 自动派生
   cluster:
     sessionDisk: false
     session: agentrt

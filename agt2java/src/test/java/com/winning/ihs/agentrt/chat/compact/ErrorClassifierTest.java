@@ -89,6 +89,46 @@ class ErrorClassifierTest {
             assertThat(ErrorClassifier.classify("token 数超限，请缩短输入"))
                     .isEqualTo(ErrorClassification.PTL);
         }
+
+        @Test
+        @DisplayName("识别 输入长度 (DashScope)")
+        void inputLengthChinese() {
+            assertThat(ErrorClassifier.classify("输入长度超过模型限制"))
+                    .isEqualTo(ErrorClassification.PTL);
+        }
+
+        @Test
+        @DisplayName("识别 超出模型上下文 (DashScope)")
+        void exceedModelContext() {
+            assertThat(ErrorClassifier.classify("请求内容超出模型上下文限制"))
+                    .isEqualTo(ErrorClassification.PTL);
+        }
+    }
+
+    @Nested
+    @DisplayName("PTL 关键词识别 — DashScope / 通义千问")
+    class PtlDashScopeKeywords {
+
+        @Test
+        @DisplayName("识别 range of input length")
+        void rangeOfInputLength() {
+            assertThat(ErrorClassifier.classify("Range of input length should be [1, 128000]"))
+                    .isEqualTo(ErrorClassification.PTL);
+        }
+
+        @Test
+        @DisplayName("识别 input length should be")
+        void inputLengthShouldBe() {
+            assertThat(ErrorClassifier.classify("The input length should be within the limit"))
+                    .isEqualTo(ErrorClassification.PTL);
+        }
+
+        @Test
+        @DisplayName("识别 input_too_long 错误码")
+        void inputTooLongCode() {
+            assertThat(ErrorClassifier.classify("Error code: input_too_long"))
+                    .isEqualTo(ErrorClassification.PTL);
+        }
     }
 
     @Nested
@@ -114,6 +154,27 @@ class ErrorClassifierTest {
         void badRequestWithoutKeyword() {
             assertThat(ErrorClassifier.classify("400 bad request: invalid parameter"))
                     .isEqualTo(ErrorClassification.UNKNOWN);
+        }
+
+        @Test
+        @DisplayName("400 Bad Request 含 length 关键词 → PTL (DashScope)")
+        void badRequestWithLength() {
+            assertThat(ErrorClassifier.classify("400 bad request: Range of input length should be [1, 128000]"))
+                    .isEqualTo(ErrorClassification.PTL);
+        }
+
+        @Test
+        @DisplayName("400 Bad Request 含 长度 关键词 → PTL (DashScope 中文)")
+        void badRequestWithLengthChinese() {
+            assertThat(ErrorClassifier.classify("400 bad request: 输入长度超出限制"))
+                    .isEqualTo(ErrorClassification.PTL);
+        }
+
+        @Test
+        @DisplayName("400 Bad Request 含 exceed 关键词 → PTL")
+        void badRequestWithExceed() {
+            assertThat(ErrorClassifier.classify("400 bad request: request size exceed limit"))
+                    .isEqualTo(ErrorClassification.PTL);
         }
     }
 

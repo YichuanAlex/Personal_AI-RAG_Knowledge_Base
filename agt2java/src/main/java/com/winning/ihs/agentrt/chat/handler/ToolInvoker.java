@@ -6,6 +6,7 @@ import org.slf4j.LoggerFactory;
 
 import com.winning.ihs.agentrt.chat.state.ProcessorContext;
 import com.winning.ihs.agentrt.msg.part.ToolState;
+import com.winning.ihs.agentrt.core.storage.ToolResultStorage;
 import org.springframework.ai.tool.ToolCallback;
 
 import java.util.LinkedHashMap;
@@ -78,6 +79,15 @@ public class ToolInvoker {
                 }
                 log.info("Tool {} returned result length={}", toolName, result != null ? result.length() : 0);
 
+                // 持久化超大工具结果（claude-code 风格）：完整内容写磁盘，注入预览到上下文
+                ToolResultStorage.PersistResult persisted = null;
+                if (result != null && result.length() > ToolResultStorage.MAX_PERSIST_CHARS) {
+                    persisted = ToolResultStorage.maybePersist(toolName, result);
+                    if (persisted.isPersisted()) {
+                        result = persisted.getContent();
+                    }
+                }
+
                 // 对齐 TS ToolResultHandler: __suspend 工具的 part 状态仍为 completed，
                 // 但必须正确设置 title、metadata（含 requestID）以便前端匹配 SSE 数据渲染交互表单
                 String displayOutput = ToolOutputText.fromToolResult(toolName, result);
@@ -90,6 +100,17 @@ public class ToolInvoker {
                     String resultTitle = extractResultTitle(parsedResult);
                     String finalOutput = extractResultOutput(parsedResult, displayOutput);
                     Map<String, Object> resultMetadata = extractResultMetadata(parsedResult);
+
+                    // 持久化元数据：标记 persisted=true 和 outputPath，供前端展示
+                    if (persisted != null && persisted.isPersisted()) {
+                        Map<String, Object> merged = resultMetadata != null
+                                ? new LinkedHashMap<>(resultMetadata) : new LinkedHashMap<>();
+                        merged.put("persisted", true);
+                        merged.put("outputPath", persisted.getOutputPath());
+                        merged.put("totalChars", persisted.getTotalChars());
+                        merged.put("totalLines", persisted.getTotalLines());
+                        resultMetadata = merged;
+                    }
 
                     ToolResultHandler.handleResult(callId, finalOutput, resultMetadata, resultTitle, ctx);
                 }

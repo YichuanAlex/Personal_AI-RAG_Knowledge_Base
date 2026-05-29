@@ -6,6 +6,7 @@ import org.slf4j.LoggerFactory;
 import com.winning.ihs.agentrt.base.model.Memory;
 import com.winning.ihs.agentrt.base.service.MemoryService;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
+import com.winning.ihs.agentrt.core.storage.RunDirResolver;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -81,31 +82,16 @@ public class MemoryFactory {
     }
 
     static Path resolveMemoryBaseDir(AgentRTProp properties) {
-        String memoryDir = DEFAULT_MEMORY_DIR;
-        if (properties.getDeployment() != null) {
-            var standalone = properties.getDeployment().getStandalone();
-            if (standalone != null) {
-                Object configured = standalone.get("memoryDir");
-                if (configured != null && !String.valueOf(configured).isBlank()) {
-                    memoryDir = String.valueOf(configured);
-                }
+        try {
+            return RunDirResolver.resolveMemoryDir(properties);
+        } catch (Exception e) {
+            log.warn("Failed to resolve memoryDir via RunDirResolver, falling back to default", e);
+            Path path = Path.of(DEFAULT_MEMORY_DIR);
+            if (path.isAbsolute()) {
+                return path.normalize();
             }
+            return Path.of(System.getProperty("user.dir")).resolve(path).normalize();
         }
-        Path path = Path.of(memoryDir);
-        if (path.isAbsolute()) {
-            return path.normalize();
-        }
-        String configRoot = System.getenv("AGENTRT_CONFIG");
-        if (configRoot != null && !configRoot.isBlank()) {
-            Path root = Path.of(configRoot);
-            if (Files.isRegularFile(root)) {
-                root = root.getParent();
-            }
-            if (root != null) {
-                return root.resolve(path).normalize();
-            }
-        }
-        return Path.of(System.getProperty("user.dir")).resolve(path).normalize();
     }
 
     private static MemoryStore createFileStore(AgentRTProp properties) {

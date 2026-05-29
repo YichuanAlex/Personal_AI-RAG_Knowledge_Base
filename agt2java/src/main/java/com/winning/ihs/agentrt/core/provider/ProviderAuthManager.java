@@ -5,6 +5,7 @@ import org.slf4j.LoggerFactory;
 
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.config.ProviderConfig;
+import com.winning.ihs.agentrt.core.storage.RunDirResolver;
 import com.winning.ihs.agentrt.core.provider.AuthModels.*;
 
 import java.nio.file.*;
@@ -35,9 +36,8 @@ public class ProviderAuthManager {
     /** 私有构造器，初始化认证持久化和 OAuth 流程处理器 */
     private ProviderAuthManager() {
         AgentRTProp props = AgentRTProp.INSTANCE;
-        // 获取会话数据目录路径
-        Object dataDirVal = props.getDeployment().getStandalone().getOrDefault("sessionDir", ".run/data");
-        String dataDir = String.valueOf(dataDirVal);
+        // 通过 RunDirResolver 统一解析会话数据目录
+        String dataDir = RunDirResolver.resolveSessionDir(props).toString();
         // 认证状态持久化文件路径
         Path authFilePath = Paths.get(dataDir, "provider-auth.json");
         // 创建持久化服务和 OAuth 流程处理器

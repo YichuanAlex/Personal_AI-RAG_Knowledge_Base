@@ -13,8 +13,9 @@ import java.util.List;
  *           "too many tokens", "token limit exceeded"
  *   Anthropic: "prompt is too long", "input is too long"
  *   Google/Gemini: "context length exceeded"
- *   DashScope/Qwen: "超出上下文长度", "输入过长", "token 数超限"
- *   通用: "400 Bad Request"（仅当含 token/context 关键词时）
+ *   DashScope/Qwen: "超出上下文长度", "输入过长", "token 数超限",
+ *                   "range of input length", "input_too_long", "输入长度"
+ *   通用: "400 Bad Request"（含 token/context/length/长度 等关键词时）
  * <p>
  * 分类优先级：PTL > RATE_LIMIT > SERVER_ERROR > NETWORK_ERROR > UNKNOWN
  */
@@ -32,16 +33,22 @@ public class ErrorClassifier {
             "too many tokens",
             "input is too long",
             "token limit exceeded",
+            // DashScope / 通义千问
+            "range of input length",
+            "input length should be",
+            "input_too_long",
             // 中文
             "超出上下文长度",
             "输入过长",
-            "token 数超限"
+            "输入长度",
+            "token 数超限",
+            "超出模型上下文"
     );
 
-    /** PTL 特殊规则：含 "400 bad request" 时还需同时含 token/context 关键词才算 PTL */
+    /** PTL 特殊规则：含 "400 bad request" 时还需同时含 token/context/length 关键词才算 PTL */
     private static final String PTL_400_PREFIX = "400 bad request";
     private static final List<String> PTL_400_REQUIRED_SUBKEYWORDS = List.of(
-            "token", "context"
+            "token", "context", "length", "长度", "too long", "exceed"
     );
 
     // ==== RATE_LIMIT 关键词 ====

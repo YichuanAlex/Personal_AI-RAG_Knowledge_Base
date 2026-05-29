@@ -4,6 +4,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
+import com.winning.ihs.agentrt.core.storage.RunDirResolver;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -87,20 +88,11 @@ class StorageInitializer {
 
             String dir = DEFAULT_DIR;
 
-            // 读取配置中的自定义 sessionDir
+            // 通过 RunDirResolver 统一解析路径（支持 rootDir 派生和显式覆盖）
             try {
-                var props = AgentRTProp.INSTANCE;
-                if (props != null && props.getDeployment() != null) {
-                    var standalone = props.getDeployment().getStandalone();
-                    if (standalone != null) {
-                        Object configured = standalone.get("sessionDir");
-                        if (configured != null && !String.valueOf(configured).isEmpty()) {
-                            dir = String.valueOf(configured);
-                        }
-                    }
-                }
+                dir = RunDirResolver.resolveSessionDir(AgentRTProp.INSTANCE).toString();
             } catch (Exception e) {
-                log.warn("Failed to read AgentRTProperties, using default dir", Map.of("dir", dir));
+                log.warn("Failed to resolve sessionDir via RunDirResolver, using default dir", Map.of("dir", dir));
             }
 
             // 运行迁移（对应 TS 端的迁移循环）

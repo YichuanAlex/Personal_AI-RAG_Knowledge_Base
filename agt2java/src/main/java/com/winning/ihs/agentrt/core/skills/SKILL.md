@@ -22,6 +22,24 @@ metadata:
   version: "1.0"
 ---
 
+## 本文档 metadata 字段用途
+
+以下是本文档 frontmatter 中 metadata 的 13 个扩展字段及其用途说明：
+
+- **category** — 技能分类标签。此处设为 `reference` 表示本文档属于参考类资料，不参与业务执行。Loader 通过 `fmtByCategory` 按分类分组展示，搜索时按分类加权评分。
+- **trigger** — Slash 命令别名。注册到 `SlashSkillRegistry` 后，用户可在对话中输入 `/skill-ref` 直接加载本文档，无需通过 SkillTool 搜索。
+- **tags** — 标签列表。供 `SkillSearchTool` 做语义搜索时参考，标签匹配时评分权重为 2.5。本文档标签覆盖 `standard`、`format`、`frontmatter`、`metadata`、`reference`，确保格式相关的搜索能找到本文档。
+- **priority** — 搜索优先级（1~100，越小越高）。此处设为 `1`（最高），确保开发者在搜索格式相关的技能时本文档排在最前面。
+- **model** — 推荐模型 ID，如 `claude-sonnet`。`null` 表示不限模型。Phase 1 仅做提示注入，Phase 2 将实现运行时模型切换。
+- **model_fallback** — 备选模型 ID。当 `model` 指定的模型不可用时降级使用。降级链：`model → model_fallback → 当前模型 + 警告`。任何情况都不阻塞执行。
+- **model_capability** — 模型能力要求列表，如 `["code", "vision", "long-context"]`。供 LLM 判断当前模型是否满足技能需求，不强制校验。
+- **requires_mcp** — 建议可用的 MCP 服务列表（可选增强提示，非入口门槛）。声明后在调用 SkillTool 时可获得 MCP 可用性状态（available/missing），帮助 LLM 判断是否需要启用相关 MCP 服务。
+- **requires_skill** — 建议前置加载的技能列表（可选增强提示，非入口门槛）。声明后 LLM 可获得依赖技能的可用性提示（含 description），帮助判断是否需要先加载其他技能。
+- **system_prompt** — 技能专属的系统提示片段。当此技能对当前代理可见时自动注入到 LLM 系统提示中（始终生效）。与正文 `content`（SkillTool 调用时注入，按需）的区别：`system_prompt` 在系统提示构建阶段即注入。本文档的 `system_prompt` 提示 LLM 本文档仅做格式参考，不提供运行时功能。
+- **hidden** — 是否在系统提示中隐藏此技能。设为 `true` 后不会出现在 `<available_skills>` 输出中，但仍可通过 SkillTool 精确名称加载。格式参考文档不需要 LLM 自动发现，故隐藏。
+- **agents** — 允许使用此技能的代理名称列表。空列表表示所有代理可用。用于 `SkillFmt.filterByAgent()` 过滤。
+- **version** — 技能版本号，仅做标识，不影响运行时行为。必须加引号写成 `"1.0"` 避免 YAML 将 `1.0` 解析为浮点数。
+
 # SKILL.md 文件格式标准
 
 本文件是 AgentRT 项目中 SKILL.md 的格式参考标准，供技能开发者编写 SKILL.md 时使用。

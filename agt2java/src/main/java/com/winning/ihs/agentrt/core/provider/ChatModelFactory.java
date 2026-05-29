@@ -116,7 +116,13 @@ public class ChatModelFactory {
         log.info("ChatModel created for {}: baseURL={}, apiKey={}, model={}, thinking={}", providerId, baseURL,
             apiKey != null ? apiKey.substring(0, Math.min(8, apiKey.length())) + "..." : "null", defaultModelId,
             hasThinkingModel);
-        return chatModel;
+
+        ChatModel result = chatModel;
+        if (AgentRTProp.INSTANCE.getLogs().getLlm().isChatModel()) {
+            result = new LoggingChatModel(chatModel);
+            log.info("LoggingChatModel wrapper enabled for {}", providerId);
+        }
+        return result;
     }
 
     private String resolveApiKey(String apiKey, String providerId) {
@@ -145,13 +151,22 @@ public class ChatModelFactory {
         SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
         requestFactory.setConnectTimeout(Duration.ofMillis(fetchTimeoutMs));
         requestFactory.setReadTimeout(Duration.ofMillis(fetchTimeoutMs));
-        return RestClient.builder().requestFactory(requestFactory);
+        RestClient.Builder builder = RestClient.builder().requestFactory(requestFactory);
+        if (AgentRTProp.INSTANCE.getLogs().getLlm().isHttp()) {
+            builder.requestInterceptor(new LoggingInterceptor());
+            log.info("LlmHttpLoggingInterceptor enabled for RestClient");
+        }
+        return builder;
     }
 
     private WebClient.Builder createWebClientBuilder(boolean enableThinking) {
         WebClient.Builder builder = WebClient.builder();
-        if (enableThinking) {
-            builder.filter(new EnableThinkingFilter());
+        boolean logHttp = AgentRTProp.INSTANCE.getLogs().getLlm().isHttp();
+        // EnableThinkingFilter 内部已集成 HTTP 日志功能（记录原始请求 JSON）
+        // 无论 enableThinking 是否为 true，只要 logHttp 开启就需要注入 filter
+        if (enableThinking || logHttp) {
+            builder.filter(new EnableThinkingFilter(logHttp, enableThinking));
+            log.info("EnableThinkingFilter added to WebClient (thinking={}, logHttp={})", enableThinking, logHttp);
         }
         return builder;
     }

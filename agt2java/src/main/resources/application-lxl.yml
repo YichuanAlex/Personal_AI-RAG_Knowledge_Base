@@ -11,11 +11,9 @@ datasources:
     database: postgres
 
 deployment:
+  rootDir: .run
   mode: standalone
-  standalone:
-    memoryDir: .run/data/memory
-    sessionDir: .run/data
-    jobLogDir: .run/logs/jobLog
+  standalone: {}  # 所有子路径从 rootDir 自动派生
   cluster:
     sessionDisk: false
     session: agentrt

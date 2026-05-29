@@ -10,11 +10,14 @@ import java.util.Map;
  */
 public class DeploymentConfig {
     private String mode = "cluster";
+    private String rootDir = ".run"; // 运行根目录，所有子路径从此派生
     private Map<String, Object> cluster = Map.of();
     private Map<String, Object> standalone = Map.of();
 
     public String getMode() { return mode; }
     public void setMode(String mode) { this.mode = mode; }
+    public String getRootDir() { return rootDir; }
+    public void setRootDir(String rootDir) { this.rootDir = rootDir; }
     public Map<String, Object> getCluster() { return cluster; }
     public void setCluster(Map<String, Object> cluster) { this.cluster = cluster; }
     public Map<String, Object> getStandalone() { return standalone; }

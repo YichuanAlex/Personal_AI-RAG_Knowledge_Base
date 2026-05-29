@@ -33,7 +33,18 @@ import java.util.function.Supplier;
  */
 class EnableThinkingFilter implements ExchangeFilterFunction {
     private static final Logger log = LoggerFactory.getLogger(EnableThinkingFilter.class);
+    private static final Logger httpLog = LoggerFactory.getLogger("llm.http");
     private static final ObjectMapper mapper = new ObjectMapper();
+
+    /** logs.llm.http 开关 — 由 ChatModelFactory 注入 */
+    private final boolean logHttp;
+    /** 是否注入 enable_thinking — 由 ChatModelFactory 注入 */
+    private final boolean enableThinking;
+
+    EnableThinkingFilter(boolean logHttp, boolean enableThinking) {
+        this.logHttp = logHttp;
+        this.enableThinking = enableThinking;
+    }
 
     @Override
     public Mono<ClientResponse> filter(ClientRequest request, ExchangeFunction next) {
@@ -41,6 +52,7 @@ class EnableThinkingFilter implements ExchangeFilterFunction {
             return next.exchange(request);
         }
 
+        String url = request.url().toString();
         BodyInserter<?, ? super ClientHttpRequest> originalBody = request.body();
 
         BodyInserter<Void, ClientHttpRequest> wrappedBody =
@@ -53,9 +65,30 @@ class EnableThinkingFilter implements ExchangeFilterFunction {
                             .then(Mono.fromCallable(() -> {
                                 try {
                                     byte[] originalBytes = capture.getBodyBytes();
+
+                                    // 如果 HTTP 日志开关打开，记录原始请求 JSON
+                                    if (logHttp) {
+                                        String reqJson = new String(originalBytes, java.nio.charset.StandardCharsets.UTF_8);
+                                        String safeHeaders = request.headers().entrySet().stream()
+                                                .filter(e -> !e.getKey().equalsIgnoreCase("Authorization"))
+                                                .map(e -> e.getKey() + "=" + e.getValue())
+                                                .collect(java.util.stream.Collectors.joining("; "));
+                                        httpLog.info("[LLM-HTTP-REQ-STREAM] method={} url={} headers=[{}] body={}",
+                                                request.method().name(), url, safeHeaders, truncate(reqJson, 50000));
+                                        // 控制台输出格式化 JSON，方便开发调试
+//                                        try {
+//                                            Object jsonObj = mapper.readValue(originalBytes, Object.class);
+//                                            System.out.println(mapper.writerWithDefaultPrettyPrinter().writeValueAsString(jsonObj));
+//                                        } catch (Exception e) {
+//                                            System.out.println(reqJson);
+//                                        }
+                                    }
+
                                     Map<String, Object> map = mapper.readValue(originalBytes,
                                             new TypeReference<Map<String, Object>>() {});
-                                    map.put("enable_thinking", true);
+                                    if (enableThinking) {
+                                        map.put("enable_thinking", true);
+                                    }
                                     return mapper.writeValueAsBytes(map);
                                 } catch (Exception e) {
                                     log.warn("EnableThinkingFilter: failed to inject enable_thinking: {}",
@@ -80,7 +113,21 @@ class EnableThinkingFilter implements ExchangeFilterFunction {
         ClientRequest modifiedRequest = ClientRequest.from(request)
                 .body(wrappedBody)
                 .build();
-        return next.exchange(modifiedRequest);
+
+        Mono<ClientResponse> responseMono = next.exchange(modifiedRequest);
+
+        // streaming 响应开始标记
+        if (logHttp) {
+            httpLog.info("[LLM-HTTP-RES-STREAM-START] url={} (streaming response started)", url);
+        }
+
+        return responseMono;
+    }
+
+    private static String truncate(String text, int maxLen) {
+        if (text == null) return "";
+        if (text.length() <= maxLen) return text;
+        return text.substring(0, maxLen) + "...(truncated)";
     }
 
     /**

@@ -328,11 +328,22 @@ public class MainLoopRunner {
                 CompactService.INSTANCE.getLLMMessages(state.sessionId), state.modelId,
                 EntryPoint.PRE_CHECK);
         if (pr != null) {
-            // L5 已穷尽所有压缩层，即使 tokens 仍超 threshold 也必须退出——
-            // 再循环只会重复执行 L5，无法进一步降低 tokens。
-            if (pr.isFatal() || pr.getLayerReached() >= 5) {
-                log.info("[MainLoop] 管道到达 L5，退出循环: session={}, layer={}", state.sessionId, pr.getLayerReached());
+            if (pr.isFatal()) {
+                log.info("[MainLoop] 管道标记 FATAL，退出循环: session={}", state.sessionId);
                 return LoopSignal.BREAK;
+            }
+            if (pr.getLayerReached() >= 5) {
+                // L5 穷尽所有压缩层，但压缩可能成功降 tokens 到阈值以下
+                // 复检：压缩后的消息是否仍超限？
+                boolean stillOverflows = CompactBridge.INSTANCE.isOverflow(
+                        state.sessionId, pr.getResultMessages(), state.modelId, state.lastFinished);
+                if (stillOverflows) {
+                    log.info("[MainLoop] L5 压缩后仍超阈值，退出循环: session={}, layer={}",
+                            state.sessionId, pr.getLayerReached());
+                    return LoopSignal.BREAK;
+                }
+                log.info("[MainLoop] L5 压缩成功降至阈值以下，继续处理: session={}, layer={}",
+                        state.sessionId, pr.getLayerReached());
             }
             return LoopSignal.CONTINUE;
         }
@@ -375,9 +386,18 @@ public class MainLoopRunner {
                     CompactService.INSTANCE.getLLMMessages(state.sessionId), state.modelId,
                     EntryPoint.POST_CHECK);
             if (pr != null) {
-                if (pr.isFatal() || pr.getLayerReached() >= 5) {
-                    log.info("[MainLoop] POST_CHECK 管道到达 L5，退出循环: session={}", state.sessionId);
+                if (pr.isFatal()) {
+                    log.info("[MainLoop] POST_CHECK 管道标记 FATAL，退出循环: session={}", state.sessionId);
                     return LoopSignal.BREAK;
+                }
+                if (pr.getLayerReached() >= 5) {
+                    boolean stillOverflows = CompactBridge.INSTANCE.isOverflow(
+                            state.sessionId, pr.getResultMessages(), state.modelId, state.lastFinished);
+                    if (stillOverflows) {
+                        log.info("[MainLoop] POST_CHECK L5 压缩后仍超阈值，退出循环: session={}", state.sessionId);
+                        return LoopSignal.BREAK;
+                    }
+                    log.info("[MainLoop] POST_CHECK L5 压缩成功降至阈值以下，继续处理: session={}", state.sessionId);
                 }
                 return LoopSignal.CONTINUE;
             }

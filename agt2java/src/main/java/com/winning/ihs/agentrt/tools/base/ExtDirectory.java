@@ -1,6 +1,7 @@
 package com.winning.ihs.agentrt.tools.base;
 
 import com.winning.ihs.agentrt.core.config.PermissionConfig;
+import com.winning.ihs.agentrt.core.storage.ToolResultStorage;
 
 /**
  * External directory permission check — mirrors TS agent/tools/core/ExternalDirectory.ts 1:1.
@@ -22,8 +23,9 @@ public class ExtDirectory {
      */
     public static boolean isAllowed(String path, PermissionConfig permissionConfig) {
         if (path == null) return true;
-        // Truncate output directory is always allowed — mirrors TS ext_dir allow for Truncate.GLOB
-        if (path.startsWith("data/tool-output")) return true;
+        // tool-output directory is always allowed — mirrors TS ext_dir allow for tool result storage
+        String toolOutputDir = ToolResultStorage.getDir();
+        if (toolOutputDir != null && path.startsWith(toolOutputDir)) return true;
         // Default: allow all paths until permission system is fully integrated
         return true;
     }

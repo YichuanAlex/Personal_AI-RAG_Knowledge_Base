@@ -7,7 +7,8 @@
 set -e
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-PID_DIR="$SCRIPT_DIR/.devctl"
+RUN_ROOT="${AGENTRT_RUN_ROOT:-$SCRIPT_DIR/../.run}"
+PID_DIR="$RUN_ROOT/hup"
 AGT2JAVA_DIR="$SCRIPT_DIR/agt2java"
 CHATMSG_DIR="$SCRIPT_DIR/chatmsg"
 IHSMDT_DIR="$SCRIPT_DIR/../ihsmdt"
@@ -312,7 +313,7 @@ show_status() {
     fi
 
     # ihsmdt-backend（PID 写在 monorepo 根 .run/）
-    local ihsmdt_be_pid_file="$SCRIPT_DIR/../.run/ihsmdt_backend.pid"
+    local ihsmdt_be_pid_file="$PID_DIR/ihsmdt_backend.pid"
     if is_running "$ihsmdt_be_pid_file"; then
         local pid
         pid=$(cat "$ihsmdt_be_pid_file")
@@ -322,7 +323,7 @@ show_status() {
     fi
 
     # ihsmdt-frontend
-    local ihsmdt_fe_pid_file="$SCRIPT_DIR/../.run/ihsmdt_frontend.pid"
+    local ihsmdt_fe_pid_file="$PID_DIR/ihsmdt_frontend.pid"
     if is_running "$ihsmdt_fe_pid_file"; then
         local pid
         pid=$(cat "$ihsmdt_fe_pid_file")
@@ -453,10 +454,10 @@ cmd_log() {
             tail -f "$PID_DIR/chatmsg.log"
             ;;
         ihsmdt-backend)
-            tail -f "$SCRIPT_DIR/../.run/ihsmdt_backend.log"
+            tail -f "$PID_DIR/ihsmdt_backend.log"
             ;;
         ihsmdt-frontend)
-            tail -f "$SCRIPT_DIR/../.run/ihsmdt_frontend.log"
+            tail -f "$PID_DIR/ihsmdt_frontend.log"
             ;;
         *)
             log_error "请指定模块: agt2java, chatmsg, ihsmdt-backend 或 ihsmdt-frontend"

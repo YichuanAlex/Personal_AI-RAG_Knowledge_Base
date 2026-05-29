@@ -188,13 +188,18 @@ class ExtendedConfigBinder {
         }
         if (boolVal(skillsMap, "disableExternal", "disable_external")) sc.setDisableExternal(true);
     }
-    /** 绑定日志配置 — 解析应用日志的存储路径 */
+    /** 绑定日志配置 — 解析应用日志的存储路径和 LLM 观察开关 */
     static void bindLogs(AgentRTProp props, Map<String, Object> logsMap) {
         if (logsMap == null) return;
         Map<String, Object> appLog = (Map<String, Object>) logsMap.get("app");
         if (appLog != null) {
             if (appLog.get("dir") instanceof String s) props.getLogs().getApp().setDir(s);
             if (appLog.get("filename") instanceof String s) props.getLogs().getApp().setFilename(s);
+        }
+        Map<String, Object> llmLog = (Map<String, Object>) logsMap.get("llm");
+        if (llmLog != null) {
+            if (llmLog.get("chatModel") instanceof Boolean b) props.getLogs().getLlm().setChatModel(b);
+            if (llmLog.get("http") instanceof Boolean b) props.getLogs().getLlm().setHttp(b);
         }
     }
     /** 绑定定时任务开关 — 解析 job.enabled 标志 */

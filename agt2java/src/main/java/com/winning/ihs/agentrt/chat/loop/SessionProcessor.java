@@ -100,6 +100,36 @@ public class SessionProcessor {
                         ctx.setSuspended(true);
                         return AfterLoopResult.SUSPEND;
                     }
+
+                    // POST_CHECK: 工具执行后主动检测上下文是否溢出，
+                    // 在下一轮 LLM 调用前预防性压缩，避免 400 Bad Request
+                    if (AgentRTProp.INSTANCE.getCompaction().isUsePipeline()) {
+                        try {
+                            List<ChatMessage> currentMsgs =
+                                    CompactService.INSTANCE.getLLMMessages(sessionId);
+                            boolean overflow = CompactBridge.INSTANCE.isOverflow(
+                                    sessionId, currentMsgs, modelId, null);
+                            if (overflow) {
+                                log.warn("[POST_CHECK] Overflow detected after tool execution, "
+                                        + "session={}, running compaction pipeline", sessionId);
+                                PipelineResult postResult = CompactBridge.INSTANCE.runPipeline(
+                                        sessionId, currentMsgs, modelId, EntryPoint.POST_CHECK);
+                                if (postResult != null && !postResult.isFatal()) {
+                                    log.info("[POST_CHECK] Context compressed successfully, session={}", sessionId);
+                                    ctx.resetForNextIteration();
+                                } else {
+                                    log.warn("[POST_CHECK] Context compression failed, session={}", sessionId);
+                                }
+                            }
+                        } catch (Exception postCheckEx) {
+                            log.warn("[POST_CHECK] Error during overflow check: {}", postCheckEx.getMessage());
+                        }
+                    }
+
+                    if (MainLoopRunner.isAbortRequested(sessionId)) {
+                        ctx.getAssistantMessage().getInfo().setFinish("aborted");
+                        return AfterLoopResult.STOP;
+                    }
                     continue;
                 }
 

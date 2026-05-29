@@ -1,6 +1,6 @@
 package com.winning.ihs.agentrt.core.agents;
 
-import com.winning.ihs.agentrt.tools.base.Truncate;
+import com.winning.ihs.agentrt.core.storage.ToolResultStorage;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.config.AgentConfig;
 
@@ -59,7 +59,7 @@ public class AgentStateBuilder {
                 java.util.List<String> allow = agent.getTools().getAllow() != null
                         ? new java.util.ArrayList<>(agent.getTools().getAllow())
                         : new java.util.ArrayList<>();
-                allow.add(Truncate.GLOB);
+                allow.add(ToolResultStorage.getGlob());
                 agent.getTools().setAllow(allow);
             }
         }

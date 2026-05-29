@@ -8,6 +8,7 @@ import com.winning.ihs.agentrt.tools.base.ToolDefintion;
 import com.winning.ihs.agentrt.tools.base.ToolInfo;
 import org.springframework.ai.tool.annotation.Tool;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
+import com.winning.ihs.agentrt.core.storage.RunDirResolver;
 
 import com.winning.ihs.agentrt.core.project.Instance;
 import org.springframework.ai.tool.annotation.ToolParam;
@@ -44,32 +45,43 @@ public class ListTool {
     public ListTool() { INSTANCE = this; }
     public static volatile ListTool INSTANCE;
     private static final Logger log = LoggerFactory.getLogger(ListTool.class);
-    private static final List<String> IGNORE_PATTERNS = List.of(
-            "node_modules/",
-            "__pycache__/",
-            ".git/",
-            "dist/",
-            "build/",
-            "target/",
-            "vendor/",
-            "bin/",
-            "obj/",
-            ".idea/",
-            ".vscode/",
-            ".zig-cache/",
-            "zig-out",
-            ".coverage",
-            "coverage/",
-            "vendor/",
-            "tmp/",
-            "temp/",
-            ".cache/",
-            "cache/",
-            ".run/",
-            ".venv/",
-            "venv/",
-            "env/"
-    );
+    private static volatile List<String> cachedIgnorePatterns;
+
+    private static List<String> ignorePatterns() {
+        if (cachedIgnorePatterns != null) return cachedIgnorePatterns;
+        List<String> base = List.of(
+                "node_modules/",
+                "__pycache__/",
+                ".git/",
+                "dist/",
+                "build/",
+                "target/",
+                "vendor/",
+                "bin/",
+                "obj/",
+                ".idea/",
+                ".vscode/",
+                ".zig-cache/",
+                "zig-out",
+                ".coverage",
+                "coverage/",
+                "vendor/",
+                "tmp/",
+                "temp/",
+                ".cache/",
+                "cache/",
+                ".venv/",
+                "venv/",
+                "env/"
+        );
+        String runDir = RunDirResolver.rootDirName(AgentRTProp.INSTANCE) + "/";
+        List<String> patterns = new java.util.ArrayList<>(base);
+        patterns.add(runDir);
+        cachedIgnorePatterns = List.copyOf(patterns);
+        return cachedIgnorePatterns;
+    }
+
+    public static void resetIgnorePatterns() { cachedIgnorePatterns = null; }
     @Tool(name = "list", description = "List directory contents with name, type, and size")
     public Map<String, Object> list(
             @ToolParam(description = "Directory path to list, defaults to current directory", required = false) String path) {
@@ -127,7 +139,7 @@ public class ListTool {
 
     private boolean shouldIgnore(Path rootDir, Path entry) {
         String relative = rootDir.relativize(entry).toString().replace('\\', '/');
-        for (String pattern : IGNORE_PATTERNS) {
+        for (String pattern : ignorePatterns()) {
             if (matchesIgnorePattern(relative, pattern)) return true;
         }
         return false;
