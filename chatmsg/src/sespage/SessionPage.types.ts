@@ -1,8 +1,8 @@
-import type { Component } from "vue"
+﻿import type { Component } from "vue"
 import type { AddCommentToContextInput } from "../session/types"
-import type { UserMessage } from "agt-util/sdk"
+import type { UserMessage } from "../shared/sdk"
 import type { FileSelection } from "../shared/types/file-workspace"
-import type { Message, Part } from "agt-util/sdk/client"
+import type { Message, Part } from "../shared/sdk/client"
 
 /** Getter：与 Solid Accessor 等价的无参函数 */
 export type Getter<T> = () => T
@@ -150,7 +150,7 @@ export interface SessionPageState {
       }
     | undefined
   >
-  diffs: Getter<import("agt-util/sdk/client").FileDiff[]>
+  diffs: Getter<import("../shared/sdk/client").FileDiff[]>
   reviewCount: Getter<number>
   hasReview: Getter<boolean>
   revertMessageID: Getter<string | undefined>

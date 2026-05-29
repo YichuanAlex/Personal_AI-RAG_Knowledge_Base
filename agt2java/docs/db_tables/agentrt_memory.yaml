@@ -1,5 +1,6 @@
-# Agentrt 记忆表。unique_together 已由本 YAML 定义；GIN FTS、pgvector 由 PgMemoryStore.init() 管理。
-description: "记忆表。存储 AI 记忆条目（文件片段），按 (directory, user_id, path) 去重。FTS 和向量索引由运行时管理。"
+# Agentrt 记忆表。12字段数据模型：8基础 + 4新增(type · description · confidence · embedding)。
+# unique_together 已由本 YAML 定义；GIN FTS、pgvector 由 PgMemoryStore.init() 管理。
+description: "记忆表。存储 AI 记忆条目，按 (directory, user_id, path) 去重。FTS 和向量索引由运行时管理。"
 table: agentrt_memory
 
 columns:
@@ -28,6 +29,19 @@ columns:
   - name: content_hash
     type: TEXT
     desc: "内容哈希值（增量更新去重用）"
+  - name: type
+    type: TEXT
+    desc: "记忆分类（四大类 USER/FEEDBACK/PROJECT/REFERENCE 或七子类 USER_IDENTITY/USER_PREFERENCE/EMOTION/PROJECT_FACT/PROJECT_PROCEDURE/PROJECT_OVERVIEW/FEEDBACK_DETAIL）"
+  - name: description
+    type: TEXT
+    desc: "记忆简述（frontmatter description，用于相关性匹配）"
+  - name: confidence
+    type: FLOAT
+    default: 1.0
+    desc: "置信度分数（exponential decay: confidence(t) = init × e^(-λ×天数)）"
+  - name: embedding
+    type: vector
+    desc: "内容向量（pgvector 存储的 embedding，用于 Hybrid Search 向量路）"
   - name: created_at
     type: CHAR(19)
     not_null: true
@@ -45,8 +59,25 @@ references:
 indexes:
   - name: idx_memory_dir_user
     columns: [directory, user_id]
+  - name: idx_memory_type
+    columns: [type]
+  - name: idx_memory_confidence
+    columns: [confidence]
 
 unique_together:
   - [directory, user_id, path]
 
-init: null
+# pgvector 和 pg_trgm 索引由 PgMemoryStore.init() 或部署脚本创建
+vector_indexes:
+  - name: idx_memory_embedding_hnsw
+    column: embedding
+    method: hnsw
+    metric: cosine
+    desc: "pgvector HNSW 索引，用于向量相似度搜索"
+
+trgm_indexes:
+  - name: idx_memory_content_trgm
+    columns: [content, description]
+    method: gin
+    operator: pg_trgm
+    desc: "pg_trgm GIN 索引，用于全文 BM25 搜索"

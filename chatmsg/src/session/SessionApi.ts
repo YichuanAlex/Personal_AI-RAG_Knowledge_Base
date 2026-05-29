@@ -1,9 +1,20 @@
-import type { SessionStatus, Todo } from "agt-util/sdk"
+import type { SessionStatus, Todo } from "../shared/sdk"
 import { getAgentrtHttpPrefix, readAgentrtDefaultsFromEnv, withDirectory } from "./AgentrtHttp"
 import { getAgentrtSessionDirectory } from "./AgentrtSessionDirectory"
 import type { PromptPartBody } from "../prompt/chatUploadParts"
 
-const jsonHeaders = { "Content-Type": "application/json" }
+let currentUserId: string | null = null
+
+/** 设置当前用户 ID，后续请求自动注入 X-Agentrt-User-Id（数字分身 Git 与列表依赖此头） */
+export function setUserId(userId: string | null): void {
+  currentUserId = userId
+}
+
+function getHeaders(): Record<string, string> {
+  const h: Record<string, string> = { "Content-Type": "application/json" }
+  if (currentUserId) h["X-Agentrt-User-Id"] = currentUserId
+  return h
+}
 
 /** 会话摘要（列表项 / fetchSessionById） */
 export type SessionSummaryRow = {
@@ -30,6 +41,12 @@ interface AgentInfo {
   description?: string
   mode?: "subagent" | "primary" | "all"
   hidden?: boolean
+  __avatar?: {
+    userId: string
+    instanceId: string
+    avatarUrl?: string
+    instanceName?: string
+  }
 }
 
 interface ModelInfo {
@@ -55,7 +72,7 @@ export async function postCreateSession(directory: string, title?: string): Prom
   const url = withDirectory(`${prefix}/session`, directory)
   const res = await fetch(url, {
     method: "POST",
-    headers: jsonHeaders,
+    headers: getHeaders(),
     body: JSON.stringify({ title: title ?? "chatmsg 测试" }),
   })
   if (!res.ok) {
@@ -107,58 +124,13 @@ export async function fetchSessionTodos(sessionId: string, directory: string): P
   return Array.isArray(rows) ? rows : []
 }
 
-/** PUT /session/{sessionID}/todo/{todoId} — 单条更新 todo 状态 */
-export async function putTodoStatusById(sessionId: string, todoId: string, status: string, directory: string): Promise<void> {
-  const prefix = getAgentrtHttpPrefix()
-  const url = withDirectory(`${prefix}/session/${encodeURIComponent(sessionId)}/todo/${encodeURIComponent(todoId)}`, directory)
-  const res = await fetch(url, {
-    method: "PUT",
-    headers: jsonHeaders,
-    body: JSON.stringify({ status }),
-  })
-  if (!res.ok) {
-    throw new Error(`PUT /todo/${todoId}: ${res.status} ${await res.text()}`)
-  }
-}
-
-/** POST /session/{sessionID}/todo/execute_async — 单条 todo 执行 prompt */
-export async function sendSinglePromptAsync(
-  sessionId: string,
-  content: string,
-  agent?: string,
-  directory?: string,
-  system?: string,
-): Promise<void> {
-  const dir = directory ?? ""
-  const prefix = getAgentrtHttpPrefix()
-  const defaults = readAgentrtDefaultsFromEnv()
-  const url = withDirectory(`${prefix}/session/${encodeURIComponent(sessionId)}/todo/execute_async`, dir)
-  const body: Record<string, unknown> = {
-    parts: [{ type: "text", text: content }],
-    content,
-    agent: agent ?? defaults.agent,
-    model: defaults.model,
-  }
-  if (system) {
-    body.system = system
-  }
-  const res = await fetch(url, {
-    method: "POST",
-    headers: jsonHeaders,
-    body: JSON.stringify(body),
-  })
-  if (res.status !== 204) {
-    throw new Error(`todo_execute_async (single): ${res.status} ${await res.text()}`)
-  }
-}
-
 /** PUT /session/:id/todo — 持久化待办状态（开始执行后写回数据库） */
 export async function putSessionTodos(sessionId: string, directory: string, todos: Todo[]): Promise<void> {
   const prefix = getAgentrtHttpPrefix()
   const url = withDirectory(`${prefix}/session/${encodeURIComponent(sessionId)}/todo`, directory)
   const res = await fetch(url, {
     method: "PUT",
-    headers: jsonHeaders,
+    headers: getHeaders(),
     body: JSON.stringify(todos.map((t) => ({ content: t.content, status: t.status, priority: t.priority }))),
   })
   if (!res.ok) {
@@ -204,7 +176,7 @@ export async function postPromptAsync(
   }
   const res = await fetch(url, {
     method: "POST",
-    headers: jsonHeaders,
+    headers: getHeaders(),
     body: JSON.stringify(body),
   })
   if (res.status !== 204) {
@@ -234,7 +206,7 @@ export async function postTodoExecuteAsync(
   }
   const res = await fetch(url, {
     method: "POST",
-    headers: jsonHeaders,
+    headers: getHeaders(),
     body: JSON.stringify(body),
   })
   if (res.status !== 204) {
@@ -264,7 +236,7 @@ export async function deleteSession(sessionId: string, directory: string): Promi
 export async function fetchAgents(directory: string): Promise<AgentInfo[]> {
   const prefix = getAgentrtHttpPrefix()
   const url = withDirectory(`${prefix}/agent`, directory)
-  const res = await fetch(url, { method: "GET" })
+  const res = await fetch(url, { method: "GET", headers: getHeaders() })
   if (!res.ok) throw new Error(`GET /agent failed: ${res.status}`)
   return (await res.json()) as AgentInfo[]
 }
@@ -272,7 +244,7 @@ export async function fetchAgents(directory: string): Promise<AgentInfo[]> {
 export async function fetchProviders(directory: string): Promise<ProviderListResponse> {
   const prefix = getAgentrtHttpPrefix()
   const url = withDirectory(`${prefix}/provider`, directory)
-  const res = await fetch(url, { method: "GET" })
+  const res = await fetch(url, { method: "GET", headers: getHeaders() })
   if (!res.ok) throw new Error(`GET /provider failed: ${res.status}`)
   return (await res.json()) as ProviderListResponse
 }
@@ -290,7 +262,7 @@ export async function postQuestionReply(requestID: string, directory: string, an
   const url = withDirectory(`${prefix}/interact/${encodeURIComponent(requestID)}/reply`, directory)
   const res = await fetch(url, {
     method: "POST",
-    headers: jsonHeaders,
+    headers: getHeaders(),
     body: JSON.stringify({ data: { answers } }),
   })
   if (!res.ok) {
@@ -303,7 +275,7 @@ export async function postQuestionReject(requestID: string, directory: string): 
   const url = withDirectory(`${prefix}/interact/${encodeURIComponent(requestID)}/reject`, directory)
   const res = await fetch(url, {
     method: "POST",
-    headers: jsonHeaders,
+    headers: getHeaders(),
   })
   if (!res.ok) {
     throw new Error(`POST interact/reject failed: ${res.status} ${await res.text()}`)
@@ -343,7 +315,7 @@ async function patchSessionTitle(directory: string, sessionId: string, title: st
   const url = withDirectory(`${prefix}/session/${encodeURIComponent(sessionId)}`, directory)
   const res = await fetch(url, {
     method: "PATCH",
-    headers: jsonHeaders,
+    headers: getHeaders(),
     body: JSON.stringify({ title }),
   })
   if (!res.ok) {

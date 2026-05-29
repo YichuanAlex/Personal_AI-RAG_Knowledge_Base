@@ -6,7 +6,7 @@
 
 <script setup lang="ts">
 import { computed } from "vue"
-import type { FilePart, AgentPart } from "agt-util/sdk"
+import type { FilePart, AgentPart } from "../shared/sdk"
 
 type Seg = { text: string; type?: "file" | "query" | "agent" | "patient" }
 

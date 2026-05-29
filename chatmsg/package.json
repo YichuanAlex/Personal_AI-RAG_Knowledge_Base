@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/package.json",
   "name": "agentrt-chatmsg",
-  "version": "0.3.4",
+  "version": "0.3.6",
   "type": "module",
   "files": [
     "dist"
@@ -19,19 +19,15 @@
     "dev:test": "vite --open /index.html",
     "build": "vite build",
     "build:lib": "vite build --config vite.lib.config.ts",
-    "prepublishOnly": "bun run build:lib",
+    "prepublishOnly": "npm run build:lib",
     "typecheck": "vue-tsc --noEmit -p tsconfig.json",
-    "test": "bun test",
+    "test": "vitest run",
     "restart": "powershell -ExecutionPolicy Bypass -File restart.ps1"
-  },
-  "peerDependencies": {
-    "vue": "^3.5.0"
   },
   "dependencies": {
     "@flyfish-group/file-viewer3": "1.0.9",
     "@pierre/diffs": "1.0.2",
     "@vueuse/core": "^12.0.0",
-    "agt-util": "^1.1.51",
     "diff": "^8.0.0",
     "docx": "^9.6.1",
     "dompurify": "^3.3.0",
@@ -51,9 +47,9 @@
     "shiki": "^3.0.0",
     "ulid": "^3.0.0",
     "vue": "^3.5.0",
-    "win-design-a2ui-vue": "0.4.3",
-    "win-design-ai": "0.1.6",
-    "win-design-next": "1.1.19",
+    "win-design-a2ui-vue": "^0.4.6",
+    "win-design-ai": "^0.1.6",
+    "win-design-next": "^1.1.19",
     "xlsx": "^0.18.5",
     "zod": "^4.0.0"
   },

@@ -1,4 +1,4 @@
-import type { UserMessage } from "agt-util/sdk"
+import type { UserMessage } from "../shared/sdk"
 
 export interface SessionTurnsRendererProps {
   sessionID: string

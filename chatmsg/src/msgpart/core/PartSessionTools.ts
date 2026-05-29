@@ -1,4 +1,4 @@
-import type { ToolPart } from "agt-util/sdk"
+import type { ToolPart } from "../../shared/sdk"
 import type { SessionDataContext } from "../../session/SessionDataContext"
 
 type SessionStore = ReturnType<typeof import("../../session/SessionDataContext").SessionDataContext.use>["store"]

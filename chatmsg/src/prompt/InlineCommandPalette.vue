@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from "vue"
+import { computed, nextTick, ref, watch } from "vue"
 import type { InlinePaletteContext, InlineTriggerSpec } from "./inline-trigger.types"
 
 const props = defineProps<{
@@ -51,6 +51,20 @@ function rowLabel(t: InlineTriggerSpec): string {
 function onRowClick(i: number) {
   emit("pick", i)
 }
+
+const scrollRef = ref<HTMLElement | null>(null)
+
+function scrollActiveIntoView() {
+  const el = scrollRef.value?.querySelector<HTMLElement>('[data-cmd-row-active="1"]')
+  el?.scrollIntoView({ block: "nearest", behavior: "smooth" })
+}
+
+watch(
+  () => props.activeIndex,
+  () => {
+    void nextTick(() => scrollActiveIntoView())
+  },
+)
 </script>
 
 <template>
@@ -76,13 +90,14 @@ function onRowClick(i: number) {
           </span>
         </header>
 
-        <div class="inline-cmd-palette__scroll">
+        <div ref="scrollRef" class="inline-cmd-palette__scroll">
           <button
             v-for="(t, i) in context.candidates"
             :key="`${t.id}:${t.prefix}`"
             type="button"
             class="inline-cmd-palette__row"
             :class="{ 'inline-cmd-palette__row--active': i === activeIndex }"
+            :data-cmd-row-active="i === activeIndex ? '1' : undefined"
             role="option"
             :aria-selected="i === activeIndex"
             @mousedown.prevent

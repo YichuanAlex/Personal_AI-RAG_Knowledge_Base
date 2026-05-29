@@ -8,8 +8,9 @@ export interface UseSessionSSEOptions {
   store: SessionDataStore
   sessionId: string | (() => string)
   onSessionIdle?: () => void
-  /** SSE 断开后浏览器自动重连成功时触发，用于重新拉取会话状态防止 UI 卡在 busy */
-  onReconnect?: () => void
+  onPromptError?: (errorMessage: string) => void
+  /** SSE 重连后拉取全量 session status，修正因断线丢失的 idle/busy 状态 */
+  rehydrateStatus?: (dir: string) => Promise<Record<string, { type: string }>>
 }
 
 /**
@@ -22,7 +23,7 @@ export function useSessionSSE(options: UseSessionSSEOptions) {
 
   let eventSource: EventSource | undefined
   let flushTimer: ReturnType<typeof setTimeout> | undefined
-  let hasConnectedBefore = false
+  let hadConnected = false // track whether we've connected at least once (distinguishes reconnect from first connect)
 
   const queue: Array<{ payload: { type: string; properties: any }; key: string; slot: number } | undefined> = []
   const keyIndex = new Map<string, number>()
@@ -82,6 +83,21 @@ export function useSessionSSE(options: UseSessionSSEOptions) {
           options.onSessionIdle?.()
         }
       }
+      // prompt_error：后端 prompt 处理异常时广播，需重置发送态并通知用户
+      if (entry.payload.type === "prompt_error") {
+        const eventSid = entry.payload.properties?.sessionID
+        if (activeSessionId && eventSid === activeSessionId) {
+          options.onSessionIdle?.()
+          options.onPromptError?.(entry.payload.properties?.error ?? "Prompt failed")
+        }
+      }
+      // prompt.complete：后端主循环正常结束，作为 idle 兜底信号
+      if (entry.payload.type === "prompt.complete") {
+        const eventSid = entry.payload.properties?.sessionID
+        if (activeSessionId && eventSid === activeSessionId) {
+          options.onSessionIdle?.()
+        }
+      }
     }
     queue.length = 0
     keyIndex.clear()
@@ -133,12 +149,25 @@ export function useSessionSSE(options: UseSessionSSEOptions) {
     eventSource = new EventSource(url)
 
     eventSource.onopen = () => {
-      const isReconnect = hasConnectedBefore
-      hasConnectedBefore = true
       connected.value = true
-      if (isReconnect) {
-        options.onReconnect?.()
+      // On reconnect (not first connect), re-fetch session status from backend
+      // to correct store state that may have gone stale during the disconnect.
+      if (hadConnected && options.rehydrateStatus) {
+        const dir = getDirectory()
+        if (dir) {
+          options.rehydrateStatus(dir).then((statusMap) => {
+            for (const [sid, status] of Object.entries(statusMap)) {
+              options.store.session_status[sid] = status as any
+            }
+            // If active session is now idle, fire onSessionIdle to unstick sending
+            const activeSid = getActiveSessionId()
+            if (activeSid && statusMap[activeSid]?.type === "idle") {
+              options.onSessionIdle?.()
+            }
+          }).catch(() => {})
+        }
       }
+      hadConnected = true
     }
 
     eventSource.onmessage = onMessage
@@ -154,7 +183,6 @@ export function useSessionSSE(options: UseSessionSSEOptions) {
       eventSource = undefined
     }
     connected.value = false
-    hasConnectedBefore = false
     clearQueue()
   }
 

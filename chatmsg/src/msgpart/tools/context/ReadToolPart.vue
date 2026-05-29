@@ -27,7 +27,7 @@
 
 <script setup lang="ts">
 import { computed } from "vue"
-import { PathUtil } from "agt-util/PathUtil"
+import { PathUtil } from "../../../shared/agutils/PathUtil"
 import { SessionDataContext } from "../../../session/SessionDataContext"
 import BasicTool from "../shared/BasicTool.vue"
 import Icon from "../../../widget/icon/Icon.vue"

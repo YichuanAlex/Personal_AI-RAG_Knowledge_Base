@@ -34,7 +34,7 @@
         :show-content-area="true"
         :show-prompt-bar="true"
         :show-turn-actions="false"
-        bot-name="AgentRT"
+        user-id="1776648119381707"
         placeholder="随便问点什么..."
       />
     </div>

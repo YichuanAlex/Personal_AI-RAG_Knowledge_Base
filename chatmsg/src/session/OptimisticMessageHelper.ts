@@ -1,4 +1,4 @@
-import type { Message, Part } from "agt-util/sdk/client"
+import type { Message, Part } from "../shared/sdk/client"
 /** Vue 版 SetStoreFunction：修改 reactive 对象的回调 */
 type VueSetStoreFunction<T> = (fn: (draft: T) => void) => void
 

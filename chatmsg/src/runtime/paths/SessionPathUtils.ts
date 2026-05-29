@@ -1,4 +1,4 @@
-import { Encode } from "agt-util/Encode"
+import { Encode } from "../../shared/agutils/Encode"
 
 /** `/:b64session/session/...` 的 session 段解析 */
 export function parseAgentrtSessionPath(path: string): { encodedDirectory: string; sessionId: string } | null {

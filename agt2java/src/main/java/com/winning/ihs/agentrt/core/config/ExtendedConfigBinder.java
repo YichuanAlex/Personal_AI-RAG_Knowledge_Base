@@ -163,6 +163,10 @@ class ExtendedConfigBinder {
     static void bindBundles(AgentRTProp props, Map<String, Object> root) {
         ProviderAgentBinder.bindBundles(props, root);
     }
+    /** 绑定 Avatar 配置 — 委托 ProviderAgentBinder 处理 */
+    static void bindAvatar(AgentRTProp props, Map<String, Object> root) {
+        ProviderAgentBinder.bindAvatar(props, root);
+    }
     /** 绑定工具开关配置 — 将 YAML 中的工具启用/禁用标志映射到 ToolsConfig */
     static void bindTools(AgentRTProp props, Map<String, Object> toolsMap) {
         if (toolsMap == null) return;

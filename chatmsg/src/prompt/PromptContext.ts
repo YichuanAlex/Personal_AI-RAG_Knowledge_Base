@@ -1,9 +1,9 @@
-import { computed } from "vue"
+﻿import { computed } from "vue"
 import type { Draft } from "immer"
 import { SimpleContext } from "../runtime/context/SimpleContext"
 import type { FileSelection } from "../shared/types/file-workspace"
 import { Persist } from "../shared/utils/Persist"
-import { Encode } from "agt-util/Encode"
+import { Encode } from "../shared/agutils/Encode"
 import { SessionRouteId } from "../session/SessionRouteId"
 import { useSessionRouteParams } from "../session/SessionRouteParams"
 

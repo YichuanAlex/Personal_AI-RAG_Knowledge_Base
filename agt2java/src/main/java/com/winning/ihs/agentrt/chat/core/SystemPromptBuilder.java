@@ -1,18 +1,21 @@
 package com.winning.ihs.agentrt.chat.core;
 
+import com.winning.ihs.agentrt.core.skills.SkillInfo;
+import com.winning.ihs.agentrt.core.skills.SkillMetadata;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.winning.ihs.agentrt.core.project.Instance;
+import com.winning.ihs.agentrt.base.service.AgentService;
+import com.winning.ihs.agentrt.core.agents.AgentInfo;
+import com.winning.ihs.agentrt.core.avatar.AvatarHelper;
 import com.winning.ihs.agentrt.core.skills.SkillService;
-import com.winning.ihs.agentrt.core.skills.SkillInfo;
 import com.winning.ihs.agentrt.core.skills.SkillFmt;
-import com.winning.ihs.agentrt.core.skills.SkillMetadata;
 import com.winning.ihs.agentrt.chat.resolve.SystemPrompt;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
-import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
@@ -33,6 +36,49 @@ public class SystemPromptBuilder {
      * @return 完整的系统提示字符串
      */
     public static String buildSystemPrompt(PromptTemplate template, String modelId, String extraSystemPrompt) {
+        return String.join("\n\n", buildSystemPromptSegments(template, modelId, extraSystemPrompt));
+    }
+
+    /**
+     * 分段构建 system prompt — 身份段与环境/指令段分离，对齐 TS LlmClientCore。
+     */
+    public static List<String> buildSystemPromptSegments(PromptTemplate template, String modelId, String extraSystemPrompt) {
+        List<String> segments = new ArrayList<>();
+        AgentInfo agent = AgentService.INSTANCE.getAgent(template.getAgentName());
+
+        String identity = buildIdentitySegment(template, modelId, agent);
+        if (identity != null && !identity.isBlank()) {
+            log.info("system-prompt-source agent={} length={}", template.getAgentName(), identity.length());
+            segments.add(identity);
+        }
+
+        String context = buildContextSegment(template, modelId, extraSystemPrompt, agent);
+        if (context != null && !context.isBlank()) {
+            segments.add(context);
+        }
+        return segments;
+    }
+
+    private static String buildIdentitySegment(PromptTemplate template, String modelId, AgentInfo agent) {
+        if (agent != null && agent.getPrompt() != null && !agent.getPrompt().isBlank()) {
+            return agent.getPrompt();
+        }
+        if (AvatarHelper.isAvatar(agent)) {
+            String avatarName = AvatarHelper.avatarDisplayName(agent);
+            log.info("system-prompt-source avatar-fallback name={}", avatarName);
+            return "You are " + avatarName + ", an AI assistant. Follow the instructions below to assist the user.";
+        }
+        if (template.getSystemPrompt() != null && !template.getSystemPrompt().isBlank()) {
+            return template.getSystemPrompt();
+        }
+        List<String> providerPrompt = SystemPrompt.provider(modelId);
+        if (providerPrompt == null || providerPrompt.isEmpty()) {
+            return null;
+        }
+        return String.join("\n\n", providerPrompt);
+    }
+
+    private static String buildContextSegment(PromptTemplate template, String modelId, String extraSystemPrompt, AgentInfo agent) {
         StringBuilder sb = new StringBuilder();
         sb.append(String.join("\n\n", SystemPrompt.provider(modelId)));
         sb.append("\n\n");

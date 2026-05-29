@@ -1,4 +1,4 @@
-import type { FileDiff } from "agt-util/sdk/client"
+import type { FileDiff } from "../shared/sdk/client"
 import type { SelectedLineRange } from "../shared/types/file-workspace"
 import type { LineComment } from "../runtime/providers/CommentsProvider"
 

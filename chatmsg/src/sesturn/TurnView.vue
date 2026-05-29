@@ -93,7 +93,7 @@
 
 <script setup lang="ts">
 import { computed } from "vue"
-import type { FileDiff } from "agt-util/sdk"
+import type { FileDiff } from "../shared/sdk"
 import { SessionDataContext } from "../session/SessionDataContext"
 import { GlobalSyncContext } from "../runtime/sync/GlobalSyncContext"
 import { useLanguage, languageToI18n } from "../runtime/i18n/LanguageContext"

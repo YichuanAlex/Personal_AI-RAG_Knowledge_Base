@@ -1,54 +1,33 @@
 package com.winning.ihs.agentrt.core.agents;
 
+import java.util.List;
+import java.util.Map;
+
 /**
  * Agent resource allow — mirrors TS agent/agents/AgentResourceAllow.ts 1:1.
- *
- * TS AgentResourceAllow checks permission actions across 4 resource domains:
- * - Skills: actionForSkill, isAllowedSkill, validateSkillsPolicy
- * - A2UI: actionForA2ui, isAllowedA2uiForm, validateA2uiPolicy
- * - Tools: actionForTool, isAllowedTool, validateToolsPolicy
- * - MCP: actionForMcpTool, isAllowedMcpTool, validateMcpPolicy
- *
- * Each domain uses a 3-tier action system: allow | deny | ask
- * Deny is checked first, then allow, then ask. Fallback is "ask".
- *
- * MCP tool IDs have format: ${sanitizedServer}_${sanitizedTool}
  */
 public class AgentResourceAllow {
-
-    // ===== Action 枚举 — 对应 TS action 值 =====
 
     public enum Action {
         ALLOW, DENY, ASK
     }
 
-    /** 判断工具的动作权限 — 对应 TS AgentResourceAllow.actionForTool
-     * @param agent 智能体配置
-     * @param toolName 工具名称
-     * @return 动作：ALLOW（允许）、DENY（拒绝）或 ASK（询问） */
     public static Action actionForTool(AgentInfo agent, String toolName) {
-        if (agent == null || agent.getTools() == null) return Action.ASK; // 无工具策略时默认询问
+        if (agent == null || agent.getTools() == null) return Action.ASK;
 
-        // 拒绝优先 — 对应 TS deny-before-allow 优先级
         if (agent.getTools().getDeny() != null && matchesAny(toolName, agent.getTools().getDeny())) {
             return Action.DENY;
         }
-
-        // 允许其次 — 对应 TS allow 检查
         if (agent.getTools().getAllow() != null && matchesAny(toolName, agent.getTools().getAllow())) {
             return Action.ALLOW;
         }
-
-        // 询问第三 — 对应 TS ask 检查
         if (agent.getTools().getAsk() != null && matchesAny(toolName, agent.getTools().getAsk())) {
             return Action.ASK;
         }
-
-        // 默认：询问 — 对应 TS 回退策略
+        if (hasExplicitAllowList(agent.getTools().getAllow())) return Action.DENY;
         return Action.ASK;
     }
 
-    /** 判断技能的动作权限 — 对应 TS AgentResourceAllow.actionForSkill */
     public static Action actionForSkill(AgentInfo agent, String skillName) {
         if (agent == null || agent.getSkills() == null) return Action.ASK;
 
@@ -61,17 +40,25 @@ public class AgentResourceAllow {
         if (agent.getSkills().getAsk() != null && matchesAny(skillName, agent.getSkills().getAsk())) {
             return Action.ASK;
         }
+        if (hasExplicitAllowList(agent.getSkills().getAllow())) return Action.DENY;
         return Action.ASK;
     }
 
-    /** 判断 MCP 工具的动作权限 — 对应 TS AgentResourceAllow.actionForMcpTool */
+    public static Action actionForA2ui(AgentInfo agent, String formId) {
+        if (agent == null || agent.getA2ui() == null) return Action.ASK;
+
+        if (matchA2uiTarget(agent.getA2ui().getDeny(), formId)) return Action.DENY;
+        if (matchA2uiTarget(agent.getA2ui().getAllow(), formId)) return Action.ALLOW;
+        if (matchA2uiTarget(agent.getA2ui().getAsk(), formId)) return Action.ASK;
+        if (hasExplicitAllowList(agent.getA2ui().getAllow())) return Action.DENY;
+        return Action.ASK;
+    }
+
     public static Action actionForMcpTool(AgentInfo agent, String mcpToolName) {
         if (agent == null || agent.getMcp() == null) return Action.ASK;
 
-        // MCP 使用服务器级别通配符 — 对应 TS mcpConfigIdToRuntimeTool
         String serverName = extractServerName(mcpToolName);
 
-        // Deny first
         if (agent.getMcp().getDeny() != null) {
             for (java.util.Map.Entry<String, java.util.List<String>> entry : agent.getMcp().getDeny().entrySet()) {
                 if (matchesAny(mcpToolName, entry.getValue()) || matchesAny(serverName + "_*", entry.getValue())) {
@@ -80,7 +67,6 @@ public class AgentResourceAllow {
             }
         }
 
-        // Allow second
         if (agent.getMcp().getAllow() != null) {
             for (java.util.Map.Entry<String, java.util.List<String>> entry : agent.getMcp().getAllow().entrySet()) {
                 if (matchesAny(mcpToolName, entry.getValue()) || matchesAny(serverName + "_*", entry.getValue())) {
@@ -89,13 +75,41 @@ public class AgentResourceAllow {
             }
         }
 
+        if (agent.getMcp().getAsk() != null) {
+            for (java.util.Map.Entry<String, java.util.List<String>> entry : agent.getMcp().getAsk().entrySet()) {
+                if (matchesAny(mcpToolName, entry.getValue()) || matchesAny(serverName + "_*", entry.getValue())) {
+                    return Action.ASK;
+                }
+            }
+        }
+
+        if (hasExplicitMcpAllow(agent.getMcp().getAllow())) return Action.DENY;
         return Action.ASK;
     }
 
-    // ===== 通配符匹配 — 对应 TS 通配符匹配逻辑 =====
+    private static boolean hasExplicitAllowList(java.util.List<String> allow) {
+        return allow != null && !allow.isEmpty();
+    }
 
-    /** 检查名称是否匹配列表中的任一模式
-     * 支持通配符 "*" 匹配 — 对应 TS 模式匹配逻辑 */
+    private static boolean hasExplicitMcpAllow(java.util.Map<String, java.util.List<String>> allow) {
+        if (allow == null || allow.isEmpty()) return false;
+        return allow.values().stream().anyMatch(list -> list != null && !list.isEmpty());
+    }
+
+    private static boolean matchA2uiTarget(java.util.List<String> patterns, String formId) {
+        if (patterns == null || formId == null) return false;
+        String fileName = formId;
+        int slash = Math.max(formId.lastIndexOf('/'), formId.lastIndexOf('\\'));
+        if (slash >= 0) fileName = formId.substring(slash + 1);
+        String stem = fileName.endsWith(".json") ? fileName.substring(0, fileName.length() - 5) : fileName;
+        for (String pattern : patterns) {
+            if (pattern.equals("*") || pattern.equals(formId) || pattern.equals(fileName) || pattern.equals(stem)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private static boolean matchesAny(String name, java.util.List<String> patterns) {
         if (patterns == null) return false;
         for (String pattern : patterns) {
@@ -107,8 +121,51 @@ public class AgentResourceAllow {
         return false;
     }
 
-    /** 从 MCP 运行时工具 ID 中提取服务器名称
-     * 运行时工具 ID 格式：serverName_toolName — 对应 TS splitRuntimeMcpTool */
+    /**
+     * 统一资源权限路由 — 根据工具名自动判断是内置工具还是 MCP 工具，
+     * 分发到 actionForTool / actionForMcpTool。
+     */
+    public static Action actionForResource(AgentInfo agent, String toolName) {
+        if (agent != null && agent.getMcp() != null) {
+            String serverName = extractServerName(toolName);
+            if (isMcpServerKey(serverName, agent.getMcp())) {
+                return actionForMcpTool(agent, toolName);
+            }
+        }
+        return actionForTool(agent, toolName);
+    }
+
+    /** Agent 是否配置了显式策略（tools 或 mcp），需要做权限过滤。 */
+    public static boolean hasExplicitPolicy(AgentInfo agent) {
+        return hasExplicitToolPolicy(agent) || hasExplicitMcpPolicy(agent);
+    }
+
+    private static boolean hasExplicitToolPolicy(AgentInfo agent) {
+        if (agent == null || agent.getTools() == null) return false;
+        List<String> allow = agent.getTools().getAllow();
+        return allow != null && !allow.isEmpty() && !allow.contains("*");
+    }
+
+    private static boolean hasExplicitMcpPolicy(AgentInfo agent) {
+        if (agent == null || agent.getMcp() == null) return false;
+        McpPolicy mcp = agent.getMcp();
+        return hasExplicitMcpAllow(mcp.getAllow())
+                || hasExplicitMcpMap(mcp.getDeny())
+                || hasExplicitMcpMap(mcp.getAsk());
+    }
+
+    private static boolean isMcpServerKey(String serverName, McpPolicy mcp) {
+        if (mcp.getAllow() != null && mcp.getAllow().containsKey(serverName)) return true;
+        if (mcp.getDeny() != null && mcp.getDeny().containsKey(serverName)) return true;
+        if (mcp.getAsk() != null && mcp.getAsk().containsKey(serverName)) return true;
+        return false;
+    }
+
+    private static boolean hasExplicitMcpMap(Map<String, List<String>> map) {
+        if (map == null || map.isEmpty()) return false;
+        return map.values().stream().anyMatch(list -> list != null && !list.isEmpty());
+    }
+
     private static String extractServerName(String runtimeToolId) {
         int underscore = runtimeToolId.indexOf('_');
         if (underscore > 0) {

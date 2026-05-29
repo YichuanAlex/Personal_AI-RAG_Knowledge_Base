@@ -1,4 +1,4 @@
-import type { FileDiff } from "agt-util/sdk/client"
+import type { FileDiff } from "../shared/sdk/client"
 
 /** 单个文件或目录的 diff 类型：新增 / 删除 / 混合 */
 export type DiffKind = "add" | "del" | "mix"

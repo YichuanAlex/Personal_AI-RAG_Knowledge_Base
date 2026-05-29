@@ -1,0 +1,75 @@
+package com.winning.ihs.agentrt.base.server;
+
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
+import org.springframework.stereotype.Component;
+import org.springframework.web.filter.OncePerRequestFilter;
+
+import java.io.IOException;
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * 每个 HTTP 请求绑定 userId/sessionId — 对齐 TS Server.registerRequestContext。
+ */
+@Component
+@Order(Ordered.HIGHEST_PRECEDENCE + 3)
+public class RequestCtxFilter extends OncePerRequestFilter {
+
+    private static final Pattern SESSION_PATH = Pattern.compile("/session/([^/]+)");
+
+    @Override
+    protected boolean shouldNotFilter(HttpServletRequest request) {
+        String path = stripPrefix(request.getRequestURI());
+        return "/log".equals(path)
+                || path.startsWith("/openapi")
+                || path.startsWith("/doc");
+    }
+
+    @Override
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
+            throws ServletException, IOException {
+        String userId = resolveUserId(request);
+        String sessionId = resolveSessionId(request);
+        RequestCtx.setCurrent(sessionId, userId, null);
+        try {
+            filterChain.doFilter(request, response);
+        } finally {
+            RequestCtx.clear();
+        }
+    }
+
+    private static String resolveUserId(HttpServletRequest request) {
+        String raw = request.getHeader("X-Agentrt-User-Id");
+        if (raw == null || raw.isBlank()) {
+            raw = request.getParameter("userId");
+        }
+        if (raw == null || raw.isBlank()) return null;
+        try {
+            return URLDecoder.decode(raw, StandardCharsets.UTF_8);
+        } catch (Exception e) {
+            return raw;
+        }
+    }
+
+    private static String resolveSessionId(HttpServletRequest request) {
+        Matcher matcher = SESSION_PATH.matcher(request.getRequestURI());
+        if (matcher.find()) {
+            return matcher.group(1);
+        }
+        String sid = request.getParameter("sessionID");
+        if (sid == null || sid.isBlank()) sid = request.getParameter("sessionId");
+        return (sid == null || sid.isBlank()) ? null : sid;
+    }
+
+    private static String stripPrefix(String uri) {
+        if (uri == null) return "";
+        return uri.startsWith("/agentrt") ? uri.substring("/agentrt".length()) : uri;
+    }
+}

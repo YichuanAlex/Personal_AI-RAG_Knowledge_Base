@@ -1,6 +1,6 @@
 import { produce } from "immer"
-import type { Message, Part } from "agt-util/sdk/client"
-import type { FileDiff } from "agt-util/sdk/client"
+import type { Message, Part } from "../../shared/sdk/client"
+import type { FileDiff } from "../../shared/sdk/client"
 
 export type GlobalSyncSessionRow = {
   id: string

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, toRef } from "vue"
-import type { Todo } from "agt-util/sdk"
+import type { Todo } from "../shared/sdk"
 import {
   isTodoCompleted,
   normalizeTodoStatus,

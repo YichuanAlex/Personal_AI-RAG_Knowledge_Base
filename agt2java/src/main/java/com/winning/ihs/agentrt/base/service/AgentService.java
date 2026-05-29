@@ -2,6 +2,8 @@ package com.winning.ihs.agentrt.base.service;
 
 import com.winning.ihs.agentrt.core.agents.AgentInfo;
 import com.winning.ihs.agentrt.core.agents.AgentStateBuilder;
+import com.winning.ihs.agentrt.core.avatar.AvatarService;
+import com.winning.ihs.agentrt.base.server.RequestCtx;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.config.BundleConfig;
 import org.slf4j.Logger;
@@ -41,15 +43,32 @@ public class AgentService {
         if (agentRegistry.isEmpty()) {
             scanAgents();
         }
-        return agentRegistry.values().stream()
+        List<AgentInfo> agents = new ArrayList<>(agentRegistry.values());
+        String userId = RequestCtx.currentUserId();
+        if (userId != null && !userId.isBlank() && AvatarService.isEnabled()) {
+            List<AgentInfo> avatars = AvatarService.listAvatars(userId);
+            if (!avatars.isEmpty()) {
+                log.debug("Listed {} avatar agent(s) for user {}", avatars.size(), userId);
+            }
+            agents.addAll(avatars);
+        } else if (AvatarService.isEnabled()) {
+            log.debug("Avatar enabled but no X-Agentrt-User-Id on request; skipping avatar list");
+        }
+        return agents.stream()
                 .sorted(Comparator.comparingInt(a -> a.isDefault() ? 0 : 1))
                 .toList();
     }
 
-    /** 按名称获取 agent 信息 */
+    /** 按名称获取 agent 信息（含数字分身） */
     public AgentInfo getAgent(String name) {
         if (agentRegistry.isEmpty()) scanAgents();
-        return agentRegistry.get(name);
+        AgentInfo agent = agentRegistry.get(name);
+        if (agent != null) return agent;
+        String userId = RequestCtx.currentUserId();
+        if (userId != null && !userId.isBlank() && AvatarService.isEnabled()) {
+            return AvatarService.getAvatar(userId, name);
+        }
+        return null;
     }
 
     /** 获取默认 agent */

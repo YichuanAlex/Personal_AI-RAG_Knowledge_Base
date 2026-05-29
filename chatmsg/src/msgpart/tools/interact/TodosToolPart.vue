@@ -53,7 +53,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from "vue"
-import type { Todo, ToolPart } from "agt-util/sdk"
+import type { Todo, ToolPart } from "../../../shared/sdk"
 import { SessionDataContext } from "../../../session/SessionDataContext"
 import {
   isTodoCompleted,

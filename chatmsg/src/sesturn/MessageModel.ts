@@ -5,8 +5,8 @@ import {
   Part as PartType,
   TextPart,
   UserMessage,
-} from "agt-util/sdk/client"
-import { Binary } from "agt-util/Binary"
+} from "../shared/sdk/client"
+import { Binary } from "../shared/agutils/Binary"
 import { computed, type ComputedRef } from "vue"
 import type { SessionDataContext } from "../session/SessionDataContext"
 import type { I18nLike } from "../shared/types/i18n"

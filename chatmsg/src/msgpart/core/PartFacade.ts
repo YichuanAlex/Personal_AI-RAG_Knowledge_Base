@@ -1,4 +1,4 @@
-import type { ToolPart } from "agt-util/sdk"
+import type { ToolPart } from "../../shared/sdk"
 import { SessionDataContext } from "../../session/SessionDataContext"
 import { PartRenderer, type PartComponent } from "../registry/PartRenderer"
 import { PartSessionTools } from "./PartSessionTools"

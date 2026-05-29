@@ -1,7 +1,7 @@
-import { computed, reactive, onUnmounted, ref, watch } from "vue"
+﻿import { computed, reactive, onUnmounted, ref, watch } from "vue"
 import { inject, provide, type InjectionKey, type Ref } from "vue"
-import type { PermissionRequest } from "agt-util/sdk/client"
-import { Encode } from "agt-util/Encode"
+import type { PermissionRequest } from "../shared/sdk/client"
+import { Encode } from "../shared/agutils/Encode"
 
 type PermissionRespondFn = (input: {
   sessionID: string

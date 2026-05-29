@@ -72,6 +72,9 @@ public class AfterLoopHandler {
         }
         persistMessage(info);
 
+        // Broadcast final message.updated so frontend knows the assistant turn is finished
+        ctx.emitMessageUpdated(info);
+
         // 3. Determine result (mirrors TS return logic)
         if (ctx.isNeedsCompaction()) return AfterLoopResult.COMPACT;
         if (ctx.isBlocked()) return AfterLoopResult.STOP;

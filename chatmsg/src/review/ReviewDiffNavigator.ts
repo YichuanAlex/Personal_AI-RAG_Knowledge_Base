@@ -1,4 +1,4 @@
-import { Encode } from "agt-util/Encode"
+import { Encode } from "../shared/agutils/Encode"
 
 /** 评审 diff 导航依赖：reviewScroll 容器、viewSetScroll、reviewOpen/setOpen、setTree */
 export interface ReviewDiffNavigatorDeps {

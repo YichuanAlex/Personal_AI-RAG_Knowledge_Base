@@ -1,4 +1,4 @@
-import { PathUtil } from "agt-util/PathUtil"
+import { PathUtil } from "../../shared/agutils/PathUtil"
 
 /**
  * 文本 Part 的路径处理（与 UI 框架无关）

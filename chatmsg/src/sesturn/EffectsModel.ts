@@ -1,4 +1,4 @@
-import type { UserMessage } from "agt-util/sdk/client"
+import type { UserMessage } from "../shared/sdk/client"
 import { computed, onUnmounted, reactive, ref, watch, type ComputedRef, type Ref } from "vue"
 import { DateTime, DurationUnit, Interval } from "luxon"
 import { useAutoScroll } from "../shared/hooks/useAutoScroll"

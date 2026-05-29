@@ -9,6 +9,7 @@ import type {
   InlineTriggerSubmitResult,
 } from "./inline-trigger.types"
 import InlineCommandPalette from "./InlineCommandPalette.vue"
+import { isMentionChip, tagMentionChipsInSubtree } from "./mention-chip"
 
 const props = defineProps<{
   class?: string
@@ -43,6 +44,47 @@ const activeTriggerCtx = ref<InlineTriggerContext | null>(null)
 /** 前缀未写完时的命令面板 */
 const activePaletteCtx = ref<InlinePaletteContext | null>(null)
 const paletteActiveIndex = ref(0)
+/** IME 组字中（compositionstart → compositionend） */
+const imeComposing = ref(false)
+/**
+ * compositionend 后可能再收到一次 Enter keydown（macOS）。
+ * 若该 keydown 未出现，须在微任务中清除，避免误拦用户下一次回车。
+ */
+let ignoreNextEnterForSubmit = false
+let compositionEndToken = 0
+
+function onCompositionStart() {
+  imeComposing.value = true
+  ignoreNextEnterForSubmit = false
+  compositionEndToken++
+}
+
+function onCompositionEnd() {
+  imeComposing.value = false
+  const token = ++compositionEndToken
+  ignoreNextEnterForSubmit = true
+  queueMicrotask(() => {
+    if (compositionEndToken === token && ignoreNextEnterForSubmit) {
+      ignoreNextEnterForSubmit = false
+    }
+  })
+}
+
+/**
+ * 本次 Enter 交给输入法，不发送。
+ * 组字中不 preventDefault，以免打断 IME；composition 已结束则 preventDefault，避免 contenteditable 插入换行。
+ */
+function blockEnterSubmitForIme(e: KeyboardEvent): boolean {
+  if (e.isComposing || imeComposing.value) return true
+  if (e.keyCode === 229) return true
+  if (ignoreNextEnterForSubmit) {
+    ignoreNextEnterForSubmit = false
+    compositionEndToken++
+    e.preventDefault()
+    return true
+  }
+  return false
+}
 
 function notifyRef() {
   if (props.inputRef && root.value) props.inputRef(root.value)
@@ -166,9 +208,10 @@ function replaceRangeWithHtml(start: number, end: number, html: string): void {
   const tpl = document.createElement("template")
   tpl.innerHTML = html.trim()
   const frag = tpl.content
+  tagMentionChipsInSubtree(frag)
   const anchor = frag.lastChild ?? frag.firstChild
   range.insertNode(frag)
-  if (anchor.parentNode) {
+  if (anchor?.parentNode) {
     range.setStartAfter(anchor)
     range.collapse(true)
   }
@@ -204,12 +247,11 @@ function focus(): void {
   root.value?.focus()
 }
 
-/** 宿主插入的不可编辑患者 chip：浏览器常无法在一次退格中删掉，需在边界整颗移除 */
-const MDT_PATIENT_CHIP_SEL = ".mdt-patient-chip"
-/** 与 PatientMentionPopup 插入的尾随桥接一致，避免「先删 ZWSP、再删 chip、偶发多一次边界退格」 */
+/** 不可编辑提及 chip：浏览器常无法在一次退格中删掉，需在边界整颗移除（标记由 replaceRangeWithHtml 自动写入） */
+/** 与宿主 chip 尾随 ZWSP 桥接一致，避免「先删 ZWSP、再删 chip、偶发多一次边界退格」 */
 const ZWSP = "\u200b"
 
-function removePatientChipAndZwspBridge(chip: HTMLElement, sel: Selection): void {
+function removeMentionChipAndZwspBridge(chip: HTMLElement, sel: Selection): void {
   const parent = chip.parentNode
   if (!parent) return
   const idx = Array.prototype.indexOf.call(parent.childNodes, chip)
@@ -235,35 +277,35 @@ function removePatientChipAndZwspBridge(chip: HTMLElement, sel: Selection): void
 /**
  * 折叠选区下退格「左侧」即将被删的是 chip 或 chip 后桥接 ZWSP（Chrome 常把光标放在根上 offset，前一子节点是仅 ZWSP 的文本）
  */
-function findPatientChipForCollapsedBackspace(el: HTMLDivElement, range: Range): HTMLElement | null {
+function findMentionChipForCollapsedBackspace(el: HTMLDivElement, range: Range): HTMLElement | null {
   const { startContainer, startOffset } = range
 
   if (startContainer.nodeType === Node.TEXT_NODE) {
     const tn = startContainer as Text
     const prevChip = tn.previousElementSibling
-    if (startOffset === 0 && prevChip?.matches(MDT_PATIENT_CHIP_SEL)) {
-      return prevChip as HTMLElement
+    if (startOffset === 0 && isMentionChip(prevChip)) {
+      return prevChip
     }
     if (
-      prevChip?.matches(MDT_PATIENT_CHIP_SEL) &&
+      isMentionChip(prevChip) &&
       tn.length > 0 &&
       tn.data === ZWSP &&
       startOffset === tn.length
     ) {
-      return prevChip as HTMLElement
+      return prevChip
     }
     return null
   }
 
   if (startContainer === el && startOffset > 0) {
-    const left = el.childNodes[startOffset - 1]
-    if (left instanceof HTMLElement && left.matches(MDT_PATIENT_CHIP_SEL)) {
+    const left = el.childNodes[startOffset - 1] as Element
+    if (isMentionChip(left)) {
       return left
     }
     if (left?.nodeType === Node.TEXT_NODE) {
-      const t = left as Text
+      const t = left as unknown as Text
       const chip = t.previousElementSibling
-      if (chip instanceof HTMLElement && chip.matches(MDT_PATIENT_CHIP_SEL) && t.length > 0 && t.data === ZWSP) {
+      if (isMentionChip(chip) && t.length > 0 && t.data === ZWSP) {
         return chip
       }
     }
@@ -272,18 +314,19 @@ function findPatientChipForCollapsedBackspace(el: HTMLDivElement, range: Range):
   return null
 }
 
-function tryRemoveAdjacentPatientChip(el: HTMLDivElement, e: KeyboardEvent): boolean {
+function tryRemoveAdjacentMentionChip(el: HTMLDivElement, e: KeyboardEvent): boolean {
   if (e.key !== "Backspace" && e.key !== "Delete") return false
+  tagMentionChipsInSubtree(el)
   const sel = window.getSelection()
   if (!sel || sel.rangeCount === 0 || !sel.isCollapsed) return false
   const range = sel.getRangeAt(0)
   const { startContainer, startOffset, endContainer, endOffset } = range
 
   if (e.key === "Backspace") {
-    const chip = findPatientChipForCollapsedBackspace(el, range)
+    const chip = findMentionChipForCollapsedBackspace(el, range)
     if (chip) {
       e.preventDefault()
-      removePatientChipAndZwspBridge(chip, sel)
+      removeMentionChipAndZwspBridge(chip, sel)
       return true
     }
   }
@@ -293,18 +336,18 @@ function tryRemoveAdjacentPatientChip(el: HTMLDivElement, e: KeyboardEvent): boo
       const tn = endContainer as Text
       if (endOffset === tn.length) {
         const nextEl = tn.nextElementSibling
-        if (nextEl?.matches(MDT_PATIENT_CHIP_SEL)) {
+        if (isMentionChip(nextEl)) {
           e.preventDefault()
-          removePatientChipAndZwspBridge(nextEl as HTMLElement, sel)
+          removeMentionChipAndZwspBridge(nextEl, sel)
           return true
         }
       }
     }
     if (startContainer === el && startOffset < el.childNodes.length) {
-      const next = el.childNodes[startOffset]
-      if (next instanceof HTMLElement && next.matches(MDT_PATIENT_CHIP_SEL)) {
+      const next = el.childNodes[startOffset] as Element
+      if (isMentionChip(next)) {
         e.preventDefault()
-        removePatientChipAndZwspBridge(next, sel)
+        removeMentionChipAndZwspBridge(next, sel)
         return true
       }
     }
@@ -359,7 +402,12 @@ function dedupeTriggersByPrefix(list: InlineTriggerSpec[]): InlineTriggerSpec[] 
     seen.add(t.prefix)
     out.push(t)
   }
-  return out.sort((a, b) => a.prefix.localeCompare(b.prefix))
+  return out.sort((a, b) => {
+    const ao = a.paletteOrder ?? Number.POSITIVE_INFINITY
+    const bo = b.paletteOrder ?? Number.POSITIVE_INFINITY
+    if (ao !== bo) return ao - bo
+    return a.prefix.localeCompare(b.prefix)
+  })
 }
 
 function resolveInlineUi(): void {
@@ -441,6 +489,13 @@ function pickPaletteCandidate(index: number): void {
   })
 }
 
+function onPaste(e: ClipboardEvent) {
+  const text = e.clipboardData?.getData("text/plain")
+  if (text == null) return
+  e.preventDefault()
+  insertAtCaret(text)
+}
+
 function onInput() {
   resolveInlineUi()
 }
@@ -488,7 +543,7 @@ function onPaletteHover(i: number) {
 
 function onKeydown(e: KeyboardEvent) {
   if (root.value && (e.key === "Backspace" || e.key === "Delete")) {
-    if (tryRemoveAdjacentPatientChip(root.value, e)) {
+    if (tryRemoveAdjacentMentionChip(root.value, e)) {
       void nextTick(() => onInput())
       return
     }
@@ -508,6 +563,7 @@ function onKeydown(e: KeyboardEvent) {
       return
     }
     if (e.key === "Enter" || e.key === "Tab") {
+      if (e.key === "Enter" && blockEnterSubmitForIme(e)) return
       e.preventDefault()
       if (n > 0) pickPaletteCandidate(paletteActiveIndex.value)
       return
@@ -521,7 +577,10 @@ function onKeydown(e: KeyboardEvent) {
 
   if (triggerActive.value) {
     if (e.key === "Enter" || e.key === "Tab") {
-      if (e.key === "Enter") e.preventDefault()
+      if (e.key === "Enter") {
+        if (blockEnterSubmitForIme(e)) return
+        e.preventDefault()
+      }
       return
     }
     if (e.key === "Escape") {
@@ -532,6 +591,7 @@ function onKeydown(e: KeyboardEvent) {
   }
 
   if (e.key === "Enter" && !e.shiftKey) {
+    if (blockEnterSubmitForIme(e)) return
     if (inlineUiActive.value) {
       e.preventDefault()
       return
@@ -562,6 +622,9 @@ function onKeydown(e: KeyboardEvent) {
     contenteditable="true"
     data-component="prompt-input-stub"
     @keydown="onKeydown"
+    @paste="onPaste"
+    @compositionstart="onCompositionStart"
+    @compositionend="onCompositionEnd"
     @input="onInput"
   />
     <InlineCommandPalette

@@ -39,7 +39,7 @@
 
 <script setup lang="ts">
 import { computed, onUnmounted, ref, watch } from "vue"
-import type { AssistantMessage, ToolPart } from "agt-util/sdk/client"
+import type { AssistantMessage, ToolPart } from "../shared/sdk/client"
 import Icon from "../widget/icon/Icon.vue"
 import { useLanguage } from "../runtime/i18n/LanguageContext"
 import FileToolStreamingPreview from "../msgpart/tools/edit/FileToolStreamingPreview.vue"

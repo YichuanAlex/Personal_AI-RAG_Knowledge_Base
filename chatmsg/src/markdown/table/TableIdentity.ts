@@ -1,4 +1,4 @@
-import { Encode } from "agt-util/Encode"
+import { Encode } from "../../shared/agutils/Encode"
 import { ENABLE_TABLE_DEDUPE, TABLE_SIGNATURE_SAMPLE_ROWS } from "../core/markdown-types"
 import { TableMerge } from "./TableMerge"
 

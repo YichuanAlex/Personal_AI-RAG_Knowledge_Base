@@ -4,7 +4,7 @@ import type {
   ReasoningPart,
   TextPart,
   ToolPart,
-} from "agt-util/sdk/client"
+} from "../shared/sdk/client"
 import type { UiI18nKey, UiI18nParams } from "../shared/types/i18n"
 import type { ReasoningDisplay } from "./ViewProps"
 

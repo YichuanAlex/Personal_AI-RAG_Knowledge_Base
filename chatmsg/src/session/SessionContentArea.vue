@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue"
-import { Encode } from "agt-util/Encode"
+import { Encode } from "../shared/agutils/Encode"
 import { Button } from "../widget/button/Button"
 import { Icon } from "../widget/icon/Icon"
 import { SaveQueryProvider } from "../widget/context/SaveQuery"

@@ -44,3 +44,9 @@ export function readAgentrtDefaultWorkspaceDirectory(): string {
   const env = import.meta.env as { VITE_AGENTRT_DIRECTORY?: string }
   return strip(env.VITE_AGENTRT_DIRECTORY) ?? ""
 }
+
+/** 开发联调默认用户 ID（写入 X-Agentrt-User-Id，触发数字分身 Git clone） */
+export function readAgentrtUserIdFromEnv(): string {
+  const env = import.meta.env as { VITE_AGENTRT_USER_ID?: string }
+  return strip(env.VITE_AGENTRT_USER_ID) ?? ""
+}

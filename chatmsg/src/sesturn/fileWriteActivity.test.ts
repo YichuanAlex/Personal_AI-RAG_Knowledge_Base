@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { extractPartialJsonStringField, resolveFileWriteActivity } from "./fileWriteActivity"
-import type { ToolPart } from "agt-util/sdk"
+import type { ToolPart } from "../shared/sdk"
 
 describe("fileWriteActivity", () => {
   it("extracts partial content from incomplete JSON raw", () => {

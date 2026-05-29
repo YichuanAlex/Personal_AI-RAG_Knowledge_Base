@@ -31,7 +31,7 @@ import type { I18nLike } from "../../shared/types/i18n"
 import MarkdownView from "../../markdown/core/MarkdownView.vue"
 import Icon from "../../widget/icon/Icon.vue"
 import type { MessagePartProps } from "../registry/PartRenderer"
-import type { TextPart } from "agt-util/sdk"
+import type { TextPart } from "../../shared/sdk"
 
 const props = defineProps<MessagePartProps>()
 

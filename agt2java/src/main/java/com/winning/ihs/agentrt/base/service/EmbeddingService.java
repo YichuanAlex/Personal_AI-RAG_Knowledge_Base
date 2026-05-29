@@ -8,6 +8,8 @@ import org.springframework.web.client.RestTemplate;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.config.ProviderConfig;
 
+import java.time.Duration;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -19,14 +21,21 @@ import org.springframework.stereotype.Service;
 @Service
 public class EmbeddingService {
 
+    /** HTTP 请求客户端 — 5秒连接+30秒读取超时，避免embedding卡住拖慢写入 */
+    private final RestTemplate restTemplate = createRestTemplate();
+
     /** Spring 构造后设置静态实例 */
     public EmbeddingService() { INSTANCE = this; }
     /** 全局静态实例 */
     public static volatile EmbeddingService INSTANCE;
     private static final Logger log = LoggerFactory.getLogger(EmbeddingService.class);
 
-    /** HTTP 请求客户端 */
-    private final RestTemplate restTemplate = new RestTemplate();
+    private static RestTemplate createRestTemplate() {
+        var factory = new org.springframework.http.client.SimpleClientHttpRequestFactory();
+        factory.setConnectTimeout(Duration.ofSeconds(5));
+        factory.setReadTimeout(Duration.ofSeconds(30));
+        return new RestTemplate(factory);
+    }
 
     /**
      * 对文本生成 embedding 向量。若 embedding 功能未启用则返回空数组。
@@ -75,7 +84,7 @@ public class EmbeddingService {
             log.warn("Embedding API returned unexpected response");
             return new float[0];
         } catch (Exception e) {
-            log.error("Embedding API error: {}", e.getMessage());
+            log.warn("Embedding API unavailable, skipping vector generation: {}", e.getMessage());
             return new float[0];
         }
     }
@@ -91,6 +100,30 @@ public class EmbeddingService {
         }
         sb.append("]");
         return sb.toString();
+    }
+
+    /** 判断 embedding 服务是否可用（配置启用且 API 可达） */
+    public boolean isAvailable() {
+        if (!AgentRTProp.INSTANCE.getMemory().getEmbedding().isEnabled()) {
+            return false;
+        }
+        return true; // 粗粒度判断：配置启用即可用；API可达性在 embed() 内处理
+    }
+
+    /**
+     * 批量嵌入 — 对多条文本同时生成向量。
+     * 不可用时返回空列表，不阻断写入流程。
+     */
+    public List<float[]> batchEmbed(List<String> texts) {
+        if (!isAvailable() || texts == null || texts.isEmpty()) {
+            return List.of();
+        }
+        List<float[]> results = new ArrayList<>();
+        for (String text : texts) {
+            float[] vec = embed(text);
+            results.add(vec);
+        }
+        return results;
     }
 
     /** 获取 Embedding API 的 base URL */

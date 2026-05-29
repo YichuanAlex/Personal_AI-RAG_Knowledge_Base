@@ -26,6 +26,8 @@ export interface SessionPageViewProps {
   sessionId?: string
   /** 默认 agent 名称，不传则从后端 /agent 接口获取 */
   defaultAgent?: string
+  /** 当前用户 ID，用于数字分身（写入 X-Agentrt-User-Id header） */
+  userId?: string
   /** 默认模型配置 */
   defaultModel?: { providerID: string; modelID: string }
 
@@ -73,6 +75,16 @@ export interface SessionPageViewProps {
   welcomeSubmit?: (text: string) => void | Promise<void>
   /** 错误回调 */
   onError?: (error: string) => void
+  /**
+   * 嵌入场景：挂载后向宿主暴露程序化 `submitPrompt`（卸载时若返回函数则调用）。
+   * 不含业务语义，仅用于宿主在外部触发与本页手动发送相同的路径。
+   */
+  onPromptSubmitReady?: (
+    api: {
+      submitText: (text: string) => void | Promise<void>
+      getSessionId: () => string | undefined
+    },
+  ) => void | (() => void)
 
   // ===== 透传 SessionMainColumn UI 配置 =====
   /** 是否显示列顶会话标题栏；为 false 时不显示任何会话标题条（含内容区内联标题），默认 true */
@@ -115,4 +127,9 @@ export interface SessionPageViewProps {
   transformBeforeSubmit?: (rawText: string) => string | Promise<string>
   /** 将输入框 DOM 序列化为提交用纯文本（如 chip → `@patient:id`） */
   serializePromptForSubmit?: (inputEl: HTMLDivElement) => string
+  /**
+   * SSE 推送 session.status → idle 时回调。
+   * 在内部 PromptSubmitHandler.onSessionIdle() 之后触发，供宿主（如 MDT 工作台）刷新右侧面板等。
+   */
+  onSessionIdle?: (info: { sessionId: string }) => void
 }

@@ -105,10 +105,53 @@ class ProviderAgentBinder {
                     // uiProtocol 也兼容下划线风格键名
                     if (m.get("uiProtocol") instanceof String s) bc.setUiProtocol(s);
                     else if (m.get("ui_protocol") instanceof String s) bc.setUiProtocol(s); // 下划线风格备选
+                    // git 配置
+                    parseGitConfig(m, bc);
                     list.add(bc);
                 }
             }
             props.setBundles(list);
         }
+    }
+
+    /** 绑定 Avatar 配置 — 从 YAML 的 avatar 段解析数字分身全局配置 */
+    @SuppressWarnings("unchecked")
+    static void bindAvatar(AgentRTProp props, Map<String, Object> root) {
+        if (root == null) return;
+        Map<String, Object> avatarMap = (Map<String, Object>) root.get("avatar");
+        if (avatarMap == null) return;
+        AvatarConfig ac = props.getAvatar();
+        if (avatarMap.get("repoBaseUrl") instanceof String s) ac.setRepoBaseUrl(s);
+        else if (avatarMap.get("repo_base_url") instanceof String s) ac.setRepoBaseUrl(s);
+        if (avatarMap.get("cacheDir") instanceof String s) ac.setCacheDir(s);
+        else if (avatarMap.get("cache_dir") instanceof String s) ac.setCacheDir(s);
+        if (avatarMap.get("cacheTtl") instanceof Number n) ac.setCacheTtl(n.intValue());
+        else if (avatarMap.get("cache_ttl") instanceof Number n) ac.setCacheTtl(n.intValue());
+        if (avatarMap.get("maxCachedUsers") instanceof Number n) ac.setMaxCachedUsers(n.intValue());
+        else if (avatarMap.get("max_cached_users") instanceof Number n) ac.setMaxCachedUsers(n.intValue());
+        if (avatarMap.get("pullInterval") instanceof Number n) ac.setPullInterval(n.intValue());
+        else if (avatarMap.get("pull_interval") instanceof Number n) ac.setPullInterval(n.intValue());
+        ac.setAuth(parseAuthConfig(avatarMap));
+    }
+
+    @SuppressWarnings("unchecked")
+    private static AvatarAuthConfig parseAuthConfig(Map<String, Object> map) {
+        Map<String, Object> authMap = (Map<String, Object>) map.get("auth");
+        if (authMap == null) return null;
+        AvatarAuthConfig auth = new AvatarAuthConfig();
+        if (authMap.get("username") instanceof String s) auth.setUsername(s);
+        if (authMap.get("password") instanceof String s) auth.setPassword(s);
+        return auth;
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void parseGitConfig(Map<String, Object> m, BundleConfig bc) {
+        Map<String, Object> gitMap = (Map<String, Object>) m.get("git");
+        if (gitMap == null) return;
+        BundleGitConfig git = new BundleGitConfig();
+        if (gitMap.get("url") instanceof String s) git.setUrl(s);
+        if (gitMap.get("branch") instanceof String s) git.setBranch(s);
+        git.setAuth(parseAuthConfig(gitMap));
+        bc.setGit(git);
     }
 }

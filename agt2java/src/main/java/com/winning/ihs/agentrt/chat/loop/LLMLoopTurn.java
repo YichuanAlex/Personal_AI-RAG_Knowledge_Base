@@ -5,11 +5,15 @@ import org.slf4j.LoggerFactory;
 
 import com.winning.ihs.agentrt.base.service.*;
 import com.winning.ihs.agentrt.base.utils.GlobalBus;
+import com.winning.ihs.agentrt.base.utils.Identifier;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.project.Instance;
 import com.winning.ihs.agentrt.core.provider.ChatModelFactory;
 import com.winning.ihs.agentrt.base.mapper.MapperHolder;
 import com.winning.ihs.agentrt.core.agents.AgentInfo;
+import com.winning.ihs.agentrt.core.avatar.AvatarHelper;
+import com.winning.ihs.agentrt.base.server.RequestCtx;
+import com.winning.ihs.agentrt.chat.handler.AfterLoopHandler;
 import com.winning.ihs.agentrt.chat.handler.AfterLoopResult;
 import com.winning.ihs.agentrt.chat.input.RunMainTurnInput;
 import com.winning.ihs.agentrt.chat.input.SessionProcessInput;
@@ -32,6 +36,7 @@ import java.util.*;
 import com.winning.ihs.agentrt.msg.core.ChatMessage;
 import com.winning.ihs.agentrt.msg.core.ChatMsgType;
 import com.winning.ihs.agentrt.base.model.MessagePart;
+import com.winning.ihs.agentrt.msg.core.MsgPartBuilder;
 import com.winning.ihs.agentrt.msg.core.MsgPartType;
 
 
@@ -60,7 +65,16 @@ public class LLMLoopTurn {
         // 1. 解析 agent
         AgentInfo agent = AgentService.INSTANCE.getAgent(agentName);
         if (agent == null) agent = AgentService.INSTANCE.getDefaultAgent();
-        PromptTemplate template = getPromptTemplate(agentName);
+        log.info("loop-turn-agent-resolution requestedAgent={} resolved={} isDefault={} promptLength={} hasAvatar={} userId={}",
+                agentName,
+                agent != null ? agent.getName() : "null",
+                agent != null && !agent.getName().equals(agentName),
+                agent != null && agent.getPrompt() != null ? agent.getPrompt().length() : 0,
+                AvatarHelper.isAvatar(agent),
+                RequestCtx.currentUserId());
+        PromptTemplate template = getPromptTemplate(agentName, agent);
+
+        insertAgentSwitchReminder(input, agentName, agent, msgs);
 
         // 2. 创建 assistant message
         String parentID = lastUser != null ? lastUser.getId() : "";
@@ -90,18 +104,24 @@ public class LLMLoopTurn {
         // 5. 获取 ChatModel
         ChatModel chatModel = ChatModelFactory.INSTANCE.getChatModel(providerId);
 
-        // 6. 构建系统提示
-        String systemPrompt = SystemPromptBuilder.buildSystemPrompt(template, modelId, input.extraSystemPrompt);
+        // 6. 构建系统提示（分段独立 system message）
+        List<String> systemSegments = SystemPromptBuilder.buildSystemPromptSegments(template, modelId, input.extraSystemPrompt);
 
         // 7. 构建 prompt 消息
         List<Message> aiMessages = new ArrayList<>();
-        aiMessages.add(new SystemMessage(systemPrompt));
+        for (String segment : systemSegments) {
+            if (segment != null && !segment.isBlank()) {
+                aiMessages.add(new SystemMessage(segment));
+            }
+        }
         aiMessages.addAll(MessageConverter.toModelMessages(msgs));
 
         // Memory preload (step 1 only)
         AgentRTProp props = AgentRTProp.INSTANCE;
-        if (step == 1 && props.getMemory().getEmbedding().isEnabled()) {
+        if (step == 1 && props.getMemory().isEnabled() && props.getMemory().getPreload().isEnabled()) {
             String preloadText = loadMemoryPreload(sessionId);
+            log.info("Memory preload result: length={}, content={}", preloadText != null ? preloadText.length() : 0,
+                preloadText != null && preloadText.length() > 200 ? preloadText.substring(0, 200) + "..." : preloadText);
             if (preloadText != null && !preloadText.isEmpty()) {
                 aiMessages.add(new SystemMessage(preloadText));
             }
@@ -158,14 +178,63 @@ public class LLMLoopTurn {
 
     // ===== Helpers =====
 
-    private static PromptTemplate getPromptTemplate(String agentName) {
-        AgentInfo agentInfo = AgentService.INSTANCE.getAgent(agentName);
+    private static PromptTemplate getPromptTemplate(String agentName, AgentInfo agentInfo) {
+        if (agentInfo == null) {
+            agentInfo = AgentService.INSTANCE.getAgent(agentName);
+        }
         if (agentInfo != null && agentInfo.getPrompt() != null) {
             PromptTemplate template = PromptTemplate.fromContent(agentName, agentInfo.getPrompt());
             applyAgentToolAllowList(template, agentInfo);
             return template;
         }
         return PromptTemplate.defaultAsk();
+    }
+
+    private static void insertAgentSwitchReminder(RunMainTurnInput input, String agentName, AgentInfo agent, List<ChatMessage> msgs) {
+        MessageInfo lastFinished = input.lastFinished;
+        if (lastFinished == null || lastFinished.getAgent() == null || lastFinished.getAgent().equals(agentName)) {
+            return;
+        }
+        ChatMessage lastUserMsg = null;
+        for (int i = msgs.size() - 1; i >= 0; i--) {
+            ChatMessage msg = msgs.get(i);
+            if (msg.getInfo() != null && msg.getInfo().getMessageType() == ChatMsgType.USER) {
+                lastUserMsg = msg;
+                break;
+            }
+        }
+        if (lastUserMsg == null) return;
+
+        StringBuilder reminder = new StringBuilder();
+        reminder.append("<system-reminder>\n");
+        reminder.append("The active agent has changed from \"").append(lastFinished.getAgent())
+                .append("\" to \"").append(agentName).append("\".\n");
+        reminder.append("You are now acting as the new agent. Follow YOUR system instructions and personality — do NOT continue the previous agent's persona, tone, or behavior.\n");
+        if (!AvatarHelper.isAvatar(agent)) {
+            reminder.append("You are a regular agent without avatar personality customization. Use your own configured prompt and identity.\n");
+        }
+        reminder.append("</system-reminder>");
+
+        MessagePart reminderPart = new MsgPartBuilder()
+                .type(MsgPartType.TEXT)
+                .id(Identifier.ascending("part"))
+                .messageID(lastUserMsg.getInfo().getId())
+                .sessionID(input.sessionID)
+                .text(reminder.toString())
+                .synthetic(true)
+                .build();
+        List<MessagePart> parts = lastUserMsg.getParts();
+        try {
+            parts.add(reminderPart);
+        } catch (UnsupportedOperationException e) {
+            List<MessagePart> mutable = new ArrayList<>(parts);
+            mutable.add(reminderPart);
+            lastUserMsg.setParts(mutable);
+        }
+    }
+
+    private static PromptTemplate getPromptTemplate(String agentName) {
+        return getPromptTemplate(agentName, AgentService.INSTANCE.getAgent(agentName));
     }
 
     /** Plan 等智能体在 AgentInfo.tools.allow 中声明白名单，需同步到 PromptTemplate.enabledTools。 */
@@ -267,6 +336,8 @@ public class LLMLoopTurn {
             }
         }
         if (userQuery.isEmpty()) return "";
-        return MemoryService.INSTANCE.loadPreload(sessionId, userQuery, "usr_default");
+        String userId = RequestCtx.currentUserId();
+        if (userId == null) userId = "usr_default";
+        return MemoryService.INSTANCE.loadPreload(sessionId, userQuery, userId);
     }
 }

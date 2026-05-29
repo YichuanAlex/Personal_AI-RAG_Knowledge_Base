@@ -59,6 +59,9 @@ public class AgentController {
                     info.put("prompt", a.getPrompt());
                     info.put("steps", a.getSteps());
                     info.put("options", a.getOptions());
+                    if (a.getOptions() != null && a.getOptions().get("__avatar") != null) {
+                        info.put("__avatar", a.getOptions().get("__avatar"));
+                    }
                     info.put("variant", a.getVariant());
                     info.put("temperature", a.getTemperature());
                     info.put("topP", a.getTopP());

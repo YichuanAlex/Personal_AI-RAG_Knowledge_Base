@@ -6,7 +6,7 @@
 
 <script setup lang="ts">
 import { computed } from "vue"
-import type { Part as PartType, PluginField } from "agt-util/sdk"
+import type { Part as PartType, PluginField } from "../../shared/sdk"
 import ReadonlyPart from "../plugin/ReadonlyPart.vue"
 import type { MessagePartProps } from "../registry/PartRenderer"
 

@@ -1,6 +1,6 @@
 import { computed, reactive, ref, type ComputedRef } from "vue"
 import { CreateAutoScroll } from "../widget/hooks/CreateAutoScroll"
-import type { UserMessage } from "agt-util/sdk"
+import type { UserMessage } from "../shared/sdk"
 import { Base64 } from "../shared/utils/Base64"
 import type { PendingPromptFile, SessionPageDeps, SessionPageState } from "./SessionPage.types"
 import { SessionRouteId } from "../session/SessionRouteId"

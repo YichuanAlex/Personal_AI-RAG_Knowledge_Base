@@ -19,15 +19,6 @@ export default defineConfig({
       // Externalize deps that consumers should provide
       external: [
         "vue",
-        "agt-util",
-        "agt-util/sdk",
-        "agt-util/sdk/client",
-        "agt-util/sdk/server",
-        "agt-util/Binary",
-        "agt-util/Encode",
-        "agt-util/ArrayUtil",
-        "agt-util/PathUtil",
-        "agt-util/Retry",
         "@pierre/diffs",
         "@pierre/diffs/ssr",
         "@vueuse/core",

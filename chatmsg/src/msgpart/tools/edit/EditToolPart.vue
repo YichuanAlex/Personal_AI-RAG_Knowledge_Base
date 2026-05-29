@@ -40,7 +40,7 @@
 
 <script setup lang="ts">
 import { computed, inject, type Component } from "vue"
-import { PathUtil } from "agt-util/PathUtil"
+import { PathUtil } from "../../../shared/agutils/PathUtil"
 import { SessionDataContext } from "../../../session/SessionDataContext"
 import { DiffChangesKey, DiffComponentKey } from "../../../widget/context/render-keys"
 import BasicTool from "../shared/BasicTool.vue"

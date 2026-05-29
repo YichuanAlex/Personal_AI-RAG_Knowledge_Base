@@ -1,4 +1,4 @@
-import type { Part, ToolPart, TextPart, Message } from "agt-util/sdk"
+import type { Part, ToolPart, TextPart, Message } from "../shared/sdk"
 
 /**
  * SQL 提取器

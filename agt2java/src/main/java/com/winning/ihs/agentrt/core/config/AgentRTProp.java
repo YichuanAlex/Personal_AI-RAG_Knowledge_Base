@@ -41,6 +41,7 @@ public class AgentRTProp {
     private SkillsConfig skills = new SkillsConfig(); // Skills 配置
     private LogsConfig logs = new LogsConfig(); // 日志配置
     private JobEnabledConfig job = new JobEnabledConfig(); // 定时任务配置
+    private AvatarConfig avatar = new AvatarConfig(); // 数字分身配置
     private String model; // 默认主模型名称
     private String smallModel; // 默认小模型名称（用于轻量任务）
     private String language = "en"; // 系统语言设置
@@ -81,6 +82,7 @@ public class AgentRTProp {
     public void setSkills(SkillsConfig skills) { this.skills = skills; }
     public LogsConfig getLogs() { return logs; }
     public JobEnabledConfig getJob() { return job; }
+    public AvatarConfig getAvatar() { return avatar; }
     public String getModel() { return model; }
     public void setModel(String model) { this.model = model; }
     public String getSmallModel() { return smallModel; }

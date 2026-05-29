@@ -32,7 +32,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from "vue"
-import { type AssistantMessage } from "agt-util/sdk/client"
+import { type AssistantMessage } from "../shared/sdk/client"
 import { useLanguage } from "../runtime/i18n/LanguageContext"
 import Icon from "../widget/icon/Icon.vue"
 import PartRendererView from "../msgpart/registry/PartRendererView.vue"

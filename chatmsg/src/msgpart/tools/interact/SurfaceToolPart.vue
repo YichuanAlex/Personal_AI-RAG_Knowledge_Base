@@ -42,7 +42,7 @@
 
 <script setup lang="ts">
 import { computed, ref, onMounted, onUnmounted, watch, nextTick } from "vue"
-import { A2UI_ACTION_AGENT_RELY_ANSWER_KEY } from "../../../shared/types/a2ui"
+import { A2UI_ACTION_AGENT_RELY_ANSWER_KEY, type A2uiParamEntry } from "../../../shared/types/a2ui"
 import { A2uiRender } from "../../../shared/a2ui/A2uiRender"
 import { A2uiDom } from "../../../shared/a2ui/A2uiDom"
 import { SessionDataContext, isInteractFormExpired, type SurfaceRequest } from "../../../session/SessionDataContext"
@@ -274,8 +274,37 @@ async function renderA2uiForm() {
   // 6. add loading spinner
   A2uiDom.ensureLoadingSpinner(container)
 
+  // 6.5. 存储 a2uiParams 和 agentData 到 container，供 renderContainer 内部 onSurfaceCreated/onSurfaceUpdated 回调使用
+  const a2uiParamsListPreRender = A2uiRender.extractA2uiParams(template.content)
+  const a2uiParamsFromInteractPayloadPreRender = (pendingRequest.value?.payload?.a2uiParams ?? []) as A2uiParamEntry[]
+  const a2uiParamsFromToolInputPreRender = (props.input?.a2uiParams ?? []) as A2uiParamEntry[]
+  const a2uiParamsFromPayloadPreRender = a2uiParamsFromInteractPayloadPreRender.length > 0 ? a2uiParamsFromInteractPayloadPreRender : a2uiParamsFromToolInputPreRender
+  const mergedA2uiParamsPreRender = (a2uiParamsListPreRender && a2uiParamsListPreRender.length > 0) ? a2uiParamsListPreRender : a2uiParamsFromPayloadPreRender
+  const dataFromInteractPayloadPreRender = (pendingRequest.value?.payload?.data ?? {}) as Record<string, unknown>
+  const dataFromToolInputPreRender = (props.input?.data ?? {}) as Record<string, unknown>
+  const agentDataPreRender = Object.keys(dataFromInteractPayloadPreRender).length > 0 ? dataFromInteractPayloadPreRender : dataFromToolInputPreRender
+  ;(container as any).__a2ui_agent_data = agentDataPreRender
+  ;(container as any).__a2ui_payload_a2uiParams = a2uiParamsFromPayloadPreRender
+
   // 7. render
   await A2uiRender.renderContainer(container)
+
+  // 7a. a2uiParams 推理填充 — 需在 loadEventHandler 数据加载后写入才能不被覆盖
+  // await_surface 的 loadEventHandler 由模板内部异步处理，用 setTimeout 确保后写入
+  if (mergedA2uiParamsPreRender.length > 0) {
+    const sid = container.getAttribute("data-a2ui-surface-id") ?? ""
+    const processor = (container as any).__a2ui_processor
+    if (sid && processor?.processMessages) {
+      // 首次立即尝试（surface 可能已创建）
+      A2uiRender.applyA2uiParamsFromAgentData(processor, sid, mergedA2uiParamsPreRender, agentDataPreRender)
+      // 延迟重试：loadEventHandler 数据异步加载后会覆盖数组，需重新写入 a2uiParams 子字段
+      setTimeout(() => {
+        if (processor?.processMessages) {
+          A2uiRender.applyA2uiParamsFromAgentData(processor, sid, mergedA2uiParamsPreRender, agentDataPreRender)
+        }
+      }, 2000)
+    }
+  }
 
   // 8. track Vue app for cleanup
   a2uiApp = (container as any).__a2ui_app
@@ -401,7 +430,16 @@ async function renderDisplayA2uiForm() {
   // 6. add loading spinner
   A2uiDom.ensureLoadingSpinner(container)
 
-  // 7. render
+  // 6.5. 存储 a2uiParams 和 agentData 到 container，供 renderContainer 内部 onSurfaceCreated/onSurfaceUpdated 回调使用
+  const a2uiParamsListPreRender = A2uiRender.extractA2uiParams(template.content)
+  const a2uiParamsFromToolInputPreRender = (props.input?.a2uiParams ?? []) as A2uiParamEntry[]
+  const a2uiParamsFromPayloadPreRender = a2uiParamsFromToolInputPreRender
+  const mergedA2uiParamsPreRender = (a2uiParamsListPreRender && a2uiParamsListPreRender.length > 0) ? a2uiParamsListPreRender : a2uiParamsFromPayloadPreRender
+  const agentDataPreRender = (props.input?.data ?? {}) as Record<string, unknown>
+  ;(container as any).__a2ui_agent_data = agentDataPreRender
+  ;(container as any).__a2ui_payload_a2uiParams = a2uiParamsFromPayloadPreRender
+
+  // 7. render (display_surface)
   await A2uiRender.renderContainer(container)
 
   // 7b. 将 loadEventHandler 加载的数据写入 data model
@@ -419,6 +457,15 @@ async function renderDisplayA2uiForm() {
       } catch {
         // 更新失败不影响主流程
       }
+    }
+  }
+
+  // 7c. a2uiParams 推理填充（直接调用，onSurfaceCreated 回调由 renderContainer 内部处理）
+  if (mergedA2uiParamsPreRender.length > 0) {
+    const sid = container.getAttribute("data-a2ui-surface-id") ?? ""
+    const processor = (container as any).__a2ui_processor
+    if (sid && processor?.processMessages) {
+      A2uiRender.applyA2uiParamsFromAgentData(processor, sid, mergedA2uiParamsPreRender, agentDataPreRender)
     }
   }
 

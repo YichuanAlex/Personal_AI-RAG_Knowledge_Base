@@ -1,11 +1,11 @@
-import { computed, reactive, unref } from "vue"
+﻿import { computed, reactive, unref } from "vue"
 import { produce } from "immer"
-import { Binary } from "agt-util/Binary"
-import { Retry } from "agt-util/Retry"
+import { Binary } from "../shared/agutils/Binary"
+import { Retry } from "../shared/agutils/Retry"
 import { SimpleContext } from "../runtime/context/SimpleContext"
 import { GlobalSyncContext } from "../runtime/sync/GlobalSyncContext"
 import { useSDK } from "../runtime/sdk/SdkContext"
-import type { Message, Part } from "agt-util/sdk/client"
+import type { Message, Part } from "../shared/sdk/client"
 import type { GlobalSyncChildState, GlobalSyncSetter } from "../runtime/sync/globalSyncStore"
 
 const keyFor = (directory: string, id: string) => `${directory}\n${id}`

@@ -44,7 +44,7 @@
 
 <script setup lang="ts">
 import { computed, defineAsyncComponent, onUnmounted, ref, watch } from "vue"
-import { PathUtil } from "agt-util/PathUtil"
+import { PathUtil } from "../../../shared/agutils/PathUtil"
 import Icon from "../../../widget/icon/Icon.vue"
 import { useI18n } from "../../../widget/context"
 

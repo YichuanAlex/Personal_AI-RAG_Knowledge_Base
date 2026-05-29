@@ -1,5 +1,6 @@
 package com.winning.ihs.agentrt.base.action;
 
+import com.winning.ihs.agentrt.base.server.RequestCtx;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -164,24 +165,6 @@ public class SessionController {
         return Result.success(true);
     }
 
-    /**
-     * PUT /{sessionID}/todo/{todoId} — 按 id 单条更新待办状态（前端驱动逐条执行）
-     */
-    @PutMapping("/{sessionID}/todo/{todoId}")
-    public Result<Boolean> updateTodoStatus(@PathVariable String sessionID,
-                                             @PathVariable String todoId,
-                                             @RequestBody Map<String, String> body) {
-        String status = body.get("status");
-        if (status == null || status.isEmpty()) {
-            return Result.error(400, "status is required");
-        }
-        SessionTodo.UpdateResult result = SessionTodo.updateStatusById(sessionID, todoId, status);
-        if (!result.isOk()) {
-            return Result.error(409, result.getError());
-        }
-        return Result.success(true);
-    }
-
     // ── 修改 ──
 
     /**
@@ -191,7 +174,10 @@ public class SessionController {
     @PostMapping
     public Result<Session> createSession(@RequestBody SessionCreateRequest request,
                                          @RequestParam(required = false) String directory) {
-        String userId = request.getUserId() != null ? request.getUserId() : "usr_default";
+        // userId优先级：RequestCtx header > request body > 默认值
+        String headerUserId = RequestCtx.currentUserId();
+        String userId = headerUserId != null ? headerUserId
+                : (request.getUserId() != null ? request.getUserId() : "usr_default");
         String projectId = request.getProjectId() != null ? request.getProjectId() : "default";
         String dir = directory != null ? directory
                 : (request.getDirectory() != null ? request.getDirectory() : System.getProperty("user.dir"));

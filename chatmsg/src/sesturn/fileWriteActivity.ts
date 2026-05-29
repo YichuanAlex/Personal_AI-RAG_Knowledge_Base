@@ -1,4 +1,4 @@
-import type { ToolPart } from "agt-util/sdk"
+import type { ToolPart } from "../shared/sdk"
 
 export type FileWriteDisplayMode = "waiting" | "streaming" | "flyfish"
 

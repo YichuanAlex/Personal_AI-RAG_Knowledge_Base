@@ -62,8 +62,8 @@
 
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from "vue"
-import { ArrayUtil } from "agt-util/ArrayUtil"
-import type { Message, ToolPart } from "agt-util/sdk"
+import { ArrayUtil } from "../../../shared/agutils/ArrayUtil"
+import type { Message, ToolPart } from "../../../shared/sdk"
 import { SessionDataContext } from "../../../session/SessionDataContext"
 import GenericTool from "../shared/GenericTool.vue"
 import BasicTool from "../shared/BasicTool.vue"

@@ -43,13 +43,10 @@ public class A2uiTemplateController {
         }
     }
 
+    /** @deprecated a2uiParams 推理已迁移到 agent session 内（通过 get_a2ui_template_info + data 参数），此端点仅保留兼容空 stub */
     @PostMapping("/a2ui-template/reasoning")
     public Map<String, Object> reasoning(@RequestBody(required = false) Map<String, Object> body) {
-        // 兼容路由：当前先返回空推理结果，避免前端在无参数时失败。
-        return Map.of(
-                "values", Map.of(),
-                "errors", List.of()
-        );
+        return Map.of("values", Map.of(), "errors", List.of());
     }
 }
 

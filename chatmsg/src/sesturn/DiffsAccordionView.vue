@@ -53,8 +53,8 @@
 
 <script setup lang="ts">
 import { inject, type Component } from "vue"
-import type { FileDiff } from "agt-util/sdk"
-import { PathUtil } from "agt-util/PathUtil"
+import type { FileDiff } from "../shared/sdk"
+import { PathUtil } from "../shared/agutils/PathUtil"
 import { DiffChangesKey, DiffComponentKey } from "../widget/context/render-keys"
 import type { TurnTypes } from "./TurnTypes"
 

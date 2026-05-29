@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { UserMessage } from "agt-util/sdk"
+import type { UserMessage } from "../shared/sdk"
 import { computed, nextTick, onBeforeUnmount, onMounted, provide, reactive, ref, watch } from "vue"
 import { PageState } from "../sespage/PageState"
 import { PageHandlers } from "../sespage/PageHandlers"
@@ -10,13 +10,17 @@ import { MarkedContext } from "../markdown/context/MarkedContext"
 import { SessionDataContext } from "../session/SessionDataContext"
 import { A2uiHttpConfig } from "../shared/a2ui/A2uiHttpConfig"
 import { provideAgentrtSessionDirectory } from "../session/AgentrtSessionDirectory"
-import { readAgentrtDefaultsFromEnv, getAgentrtHttpPrefix, withDirectory } from "../session/AgentrtHttp"
+import {
+  readAgentrtDefaultsFromEnv,
+  readAgentrtUserIdFromEnv,
+  getAgentrtHttpPrefix,
+  withDirectory,
+} from "../session/AgentrtHttp"
 import { useSessionSSE } from "../session/useSessionSSE"
 import { encodeWorkspaceDirectoryForUrl } from "../runtime/paths/SessionPathUtils"
 import {
   postPromptAsync,
-  putTodoStatusById,
-  sendSinglePromptAsync,
+  postTodoExecuteAsync,
   fetchSessionMeta,
   fetchSessionMessages,
   fetchAgentrtConfig,
@@ -25,10 +29,8 @@ import {
   postQuestionReject,
   fetchPendingInteracts,
   fetchAllSessionStatus,
-  fetchSessionTodos,
+  fetchSessionTodos, setUserId,
 } from "../session/SessionApi"
-import { setPersistedSessionTodos } from "../session/sessionTodoUiState"
-import type { SessionStatus } from "agt-util/sdk"
 import { buildPromptPartsForUpload, extractDocxWithMammoth, type PromptPartBody } from "../prompt/chatUploadParts"
 import { applyApiMessagesToStore } from "../session/ApiMessageAdapter"
 import { publishA2uiSurfaceStore, publishA2uiResolvedSurfaceIds } from "../shared/a2ui/a2uiSurfaceStoreBridge"
@@ -39,8 +41,7 @@ import type { SessionPageViewProps } from "./SessionPageView.types"
 import { MDT_EMBED_PENDING_SESSION_ID } from "./SessionPageView.types"
 import type { ShortcutItem } from "../sespage/SessionMainColumn.types"
 import { randomUUID } from "../shared/utils/secureRandom"
-import { ToastArk } from "../widget/toast/ToastArk"
-
+import {ToastArk} from "../widget/toast/Toast";
 
 const props = withDefaults(defineProps<SessionPageViewProps>(), {
   apiBase: "/agentrt",
@@ -49,6 +50,12 @@ const props = withDefaults(defineProps<SessionPageViewProps>(), {
   bootstrapPromptText: "",
   bootstrapPromptFiles: () => [],
 })
+
+watch(
+  () => (props.userId ?? readAgentrtUserIdFromEnv()) || null,
+  (uid) => setUserId(uid && uid.length > 0 ? uid : null),
+  { immediate: true },
+)
 
 const emit = defineEmits<{
   shortcutClick: [shortcut: ShortcutItem]
@@ -69,7 +76,7 @@ const store = reactive<DataStore>({
   surface: {},
   message: {},
   part: {},
-  } as DataStore)
+} as DataStore)
 
 const params = reactive({ id: props.sessionId ?? undefined, dir: props.directory })
 
@@ -126,9 +133,17 @@ function wrapExternalPrepareSubmit(
   }
 }
 
-const preparePromptSubmitEffective = props.embedFirstTurnCreateSession
-  ? mdtFirstTurnPreparePromptSubmit
-  : wrapExternalPrepareSubmit(props.preparePromptSubmit)
+const preparePromptSubmitEffective = async (text: string): Promise<boolean | void> => {
+  const hostPrep = wrapExternalPrepareSubmit(props.preparePromptSubmit)
+  if (hostPrep) {
+    const hostResult = await hostPrep(text)
+    if (hostResult === false) return false
+  }
+  if (props.embedFirstTurnCreateSession) {
+    return mdtFirstTurnPreparePromptSubmit(text)
+  }
+  return undefined
+}
 
 const skipPromptAbortEffective =
   props.skipPromptAbort
@@ -217,9 +232,6 @@ async function defaultWelcomeSubmit(text: string) {
 
     if (props.onSessionCreated) await props.onSessionCreated(sid)
 
-    sessionStorage.setItem(SESSION_STORAGE_KEY_AGENT, selectedAgent.value)
-    sessionStorage.setItem(SESSION_STORAGE_KEY_MODEL, JSON.stringify(selectedModel.value))
-
     const encodedDir = encodeWorkspaceDirectoryForUrl(dir)
     const path = `/${encodedDir}/session/${sid}`
     props.navigate ? props.navigate(path) : (window.location.href = path)
@@ -247,53 +259,11 @@ MarkedContext.provide({})
 const sessionCtx = SessionDataContext.provide({
   data: store,
   directory: props.directory,
-  getCurrentAgentName: () => selectedAgent.value ?? "",
   onQuestionReply: ({ requestID, answers }) => postQuestionReply(requestID, props.directory, answers),
   onQuestionReject: ({ requestID }) => postQuestionReject(requestID, props.directory),
-  requestScrollToBottom: () => state.autoScroll.forceScrollToBottom(),
-  onUpdateTodoStatus: async (sessionID, todoId, status) => {
-    await putTodoStatusById(sessionID, todoId, status, props.directory)
-  },
-  onSendSinglePrompt: (sessionID, content, agent) => {
-    sendSinglePromptAsync(sessionID, content, agent, props.directory, props.systemPrompt)
-      .catch((e) => {
-        const msg = e instanceof Error ? e.message : String(e)
-        ToastArk.showToast({ title: "待办执行失败", description: msg, variant: "error" })
-      })
-    startTodoPolling(sessionID)
-  },
 })
 Object.assign(sessionCtx, { locale: "zh-CN", t: deps.language.t })
 provide("i18n", { locale: "zh-CN", t: deps.language.t })
-
-// 提取编排器 idle 触发函数，供 SSE idle 回调使用（避免在非 setup 上下文调 use）
-const triggerOrchestratorIdle = sessionCtx.triggerOrchestratorIdle
-const triggerOrchestratorCancel = sessionCtx.triggerOrchestratorCancel
-
-// ===== Todo 执行进度轮询 =====
-const todoPollTimer = ref<ReturnType<typeof setInterval> | undefined>(undefined)
-
-function startTodoPolling(sid: string) {
-  stopTodoPolling()
-  todoPollTimer.value = setInterval(async () => {
-    try {
-      const todos = await fetchSessionTodos(sid, props.directory)
-      if (todos.length > 0) {
-        // 仅更新 DB 缓存，供 reconcile 合并；不覆盖 store.todo（SSE 实时数据）
-        setPersistedSessionTodos(sid, todos)
-      }
-    } catch {
-      /* 轮询失败忽略，下个周期重试 */
-    }
-  }, 2000)
-}
-
-function stopTodoPolling() {
-  if (todoPollTimer.value !== undefined) {
-    clearInterval(todoPollTimer.value)
-    todoPollTimer.value = undefined
-  }
-}
 
 // ===== SSE + Transport =====
 const sse = useSessionSSE({
@@ -303,45 +273,34 @@ const sse = useSessionSSE({
     const id = params.id ?? ""
     return id === pendingSessionKey() ? "" : id
   },
-  onReconnect: () => {
-    // SSE 断连后浏览器自动重连成功，重新拉取会话状态防止 UI 卡在 busy
-    const sid = params.id
-    const dir = props.directory
-    if (sid && sid !== pendingSessionKey() && dir) {
-      void rehydrateSessionRuntimeState(sid, dir)
+  onSessionIdle: () => {
+    deps.promptSubmitHandler.onSessionIdle()
+    const sid = params.id ?? ""
+    if (sid && sid !== pendingSessionKey() && props.onSessionIdle) {
+      props.onSessionIdle({ sessionId: sid })
     }
   },
-  onSessionIdle: () => {
-    stopTodoPolling()
-    const sid = params.id
-    const dir = props.directory
-    if (sid && sid !== pendingSessionKey()) {
-      void fetchSessionTodos(sid, dir)
-        .then((todos) => {
-          if (todos.length > 0) {
-            setPersistedSessionTodos(sid, todos)
-            if (!store.todo) store.todo = {}
-            store.todo[sid] = todos
-          }
-        })
-        .catch(() => {})
+  onPromptError: (errorMessage: string) => {
+    deps.promptSubmitHandler.lastError.value = errorMessage
+    ToastArk.showToast({
+      title: deps.language.t("common.requestFailed"),
+      description: errorMessage,
+      variant: "error",
+    })
+  },
+  rehydrateStatus: async (dir: string) => {
+    try {
+      return await fetchAllSessionStatus(dir)
+    } catch {
+      return {}
     }
-    deps.promptSubmitHandler.onSessionIdle()
-    // 编排器 idle 推进：SSE idle 时通知编排器推进下一条待办
-    triggerOrchestratorIdle?.()
   },
 })
-
 
 deps.promptSubmitHandler.setTransport({
   postPrompt: (sid, dir, legacyTextSummary, opts, partsOverride) =>
     postPromptAsync("", sid, dir, legacyTextSummary, opts, props.systemPrompt, partsOverride),
   abortApi: async (sid, dir) => {
-    // 同步触发编排器取消——必须在 abort fetch 之前，
-    // 因为 SSE idle 先于 abort HTTP 响应到达，
-    // 若 cancel 在 abort 之后才触发，onAgentIdle 已先执行推进了
-    triggerOrchestratorCancel?.()
-
     const base = deps.getSessionBase()
     const prefix = base ? `${base}` : getAgentrtHttpPrefix()
     const url = withDirectory(`${prefix}/session/${encodeURIComponent(sid)}/abort`, dir)
@@ -428,33 +387,6 @@ function applyPendingInteractsToStore(sid: string, items: PendingInteractItem[])
   publishA2uiSurfaceStore(store.surface)
 }
 
-async function rehydrateSessionRuntimeState(sid: string, dir: string) {
-  try {
-    const statusMap = await fetchAllSessionStatus(dir)
-    for (const [sessionId, status] of Object.entries(statusMap)) {
-      store.session_status[sessionId] = status as SessionStatus
-    }
-    const st = statusMap[sid]
-    if (st && st.type !== "idle") {
-      sessionPagePromptHandler.sending.value = true
-    } else {
-      // 会话已 idle（含后端无记录的情况），清除可能因 SSE 断连残留的发送态
-      sessionPagePromptHandler.sending.value = false
-      sessionPagePromptHandler.onSessionIdle()
-    }
-  } catch { /* ignore */ }
-
-  try {
-    const todos = await fetchSessionTodos(sid, dir)
-    if (todos.length > 0) {
-      setPersistedSessionTodos(sid, todos)
-      // API 返回的 todos 也写入 store.todo，触发 watch → globalSync.data.todo，
-      // 保证 Dock 在初始加载（无 SSE 推送）时也能拿到实时数据
-      store.todo[sid] = todos
-    }
-  } catch { /* ignore */ }
-}
-
 async function loadPersistedSessionMessages(sid: string, dir: string) {
   try {
     const meta = await fetchSessionMeta("", sid, dir)
@@ -471,7 +403,6 @@ async function loadPersistedSessionMessages(sid: string, dir: string) {
       store.message[sid] = []
     }
   }
-  await rehydrateSessionRuntimeState(sid, dir)
   // 恢复 pending 交互请求（页面重载后 SSE 状态丢失，需从 API 重新拉取）
   try {
     const pendingItems = await fetchPendingInteracts(dir)
@@ -489,6 +420,7 @@ watch(
         if (store.message[sid] === undefined) store.message[sid] = []
       } else {
         await loadPersistedSessionMessages(sid, dir)
+        recoverAgentModelFromMessages(sid)
       }
     }
     sse.disconnect()
@@ -497,35 +429,51 @@ watch(
   { flush: "post", immediate: true },
 )
 
+let teardownPromptSubmitReady: void | (() => void)
+
+function recoverAgentModelFromMessages(sid: string): void {
+  const msgs = store.message[sid]
+  if (!msgs || msgs.length === 0) return
+  const lastUser = [...msgs].reverse().find((m) => m.role === "user")
+  if (!lastUser) return
+  if (lastUser.agent) selectedAgent.value = lastUser.agent
+  if (lastUser.model) {
+    selectedModel.value = {
+      providerID: lastUser.model.providerID,
+      modelID: lastUser.model.modelID,
+    }
+  }
+}
+
 // ===== 生命周期 =====
 onMounted(async () => {
   try { deps.globalSync.data.config = await fetchAgentrtConfig(props.directory) } catch { /* ignore */ }
 
-  const savedAgent = sessionStorage.getItem(SESSION_STORAGE_KEY_AGENT)
-  const savedModel = sessionStorage.getItem(SESSION_STORAGE_KEY_MODEL)
-  if (savedAgent) {
-    selectedAgent.value = savedAgent
-  } else {
-    selectedAgent.value = props.defaultAgent ?? readAgentrtDefaultsFromEnv().agent
+  const sid = props.sessionId
+  if (!sid || sid === pendingSessionKey()) {
+    const savedAgent = sessionStorage.getItem(SESSION_STORAGE_KEY_AGENT)
+    const savedModel = sessionStorage.getItem(SESSION_STORAGE_KEY_MODEL)
+    if (savedAgent) {
+      selectedAgent.value = savedAgent
+    } else {
+      selectedAgent.value = props.defaultAgent ?? readAgentrtDefaultsFromEnv().agent
+    }
+    if (savedModel) {
+      try { selectedModel.value = JSON.parse(savedModel) } catch { /* ignore */ }
+    } else {
+      selectedModel.value = props.defaultModel ?? readAgentrtDefaultsFromEnv().model
+    }
   }
-  if (savedModel) {
-    try { selectedModel.value = JSON.parse(savedModel) } catch { /* ignore */ }
-  } else {
-    selectedModel.value = props.defaultModel ?? readAgentrtDefaultsFromEnv().model
+  if (props.onPromptSubmitReady) {
+    teardownPromptSubmitReady = props.onPromptSubmitReady({
+      submitText: (text) => handlers.submitPrompt(text),
+      getSessionId: () => params.id,
+    })
   }
 })
-
-/** 每次 agent/model 变更时持久化到 sessionStorage，保证页面刷新后仍保留用户选择 */
-watch(() => selectedAgent.value, (agent) => {
-  if (agent) sessionStorage.setItem(SESSION_STORAGE_KEY_AGENT, agent)
-})
-
-watch(() => selectedModel.value, (model) => {
-  if (model) sessionStorage.setItem(SESSION_STORAGE_KEY_MODEL, JSON.stringify(model))
-}, { deep: true })
 
 onBeforeUnmount(() => {
-  stopTodoPolling()
+  teardownPromptSubmitReady?.()
   deps.promptSubmitHandler.clearWatchdog()
   sse.disconnect()
   // 恢复 A2uiHttpConfig

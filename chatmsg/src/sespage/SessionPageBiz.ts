@@ -1,6 +1,6 @@
 import { h } from "vue"
 import type { Component } from "vue"
-import type { Message, Part } from "agt-util/sdk/client"
+import type { Message, Part } from "../shared/sdk/client"
 import type { SessionPageDeps, SessionPageState } from "./SessionPage.types"
 import { BackendUrl } from "../shared/utils/BackendUrl"
 import { SqlExtractor } from "../session/SqlExtractor"

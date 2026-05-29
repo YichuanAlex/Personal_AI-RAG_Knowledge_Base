@@ -6,8 +6,8 @@ import type {
   TextPart,
   ToolPart,
   UserMessage,
-} from "agt-util/sdk/client"
-import type { FileDiff } from "agt-util/sdk"
+} from "../shared/sdk/client"
+import type { FileDiff } from "../shared/sdk"
 import type { ComputedRef, Ref } from "vue"
 
 /**

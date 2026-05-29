@@ -1,8 +1,8 @@
 import type { SessionPageDeps, SessionPageState, SessionPageHandlers } from "./SessionPage.types"
 import type { CommandRegistryDeps } from "../runtime/commands/command-types"
-import type { Part } from "agt-util/sdk/client"
+import type { Part } from "../shared/sdk/client"
 import type { FileSelection, SelectedLineRange } from "../shared/types/file-workspace"
-import { ArrayUtil } from "agt-util/ArrayUtil"
+import { ArrayUtil } from "../shared/agutils/ArrayUtil"
 import { FileContextSelection } from "../shared/utils/FileContextSelection"
 import { PromptParts } from "../shared/utils/PromptParts"
 import { ToastArk, type ToastOptions } from "../widget/toast/ToastArk"
@@ -45,7 +45,7 @@ export class PageCommand {
       showToast: (opts) => ToastArk.showToast(opts as ToastOptions),
       activeMessage: state.activeMessage,
       setActiveMessage: (msg: unknown) =>
-        handlers.setActiveMessage(msg as import("agt-util/sdk").UserMessage | undefined),
+        handlers.setActiveMessage(msg as import("../shared/sdk").UserMessage | undefined),
       visibleUserMessages: state.visibleUserMessages,
       userMessages: state.userMessages,
       info: state.info,

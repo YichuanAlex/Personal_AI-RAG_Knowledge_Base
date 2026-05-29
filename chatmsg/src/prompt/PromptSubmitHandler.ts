@@ -1,5 +1,5 @@
-import { ref, type Ref } from "vue"
-import type { UserMessage } from "agt-util/sdk"
+﻿import { ref, type Ref } from "vue"
+import type { UserMessage } from "../shared/sdk"
 import type { SessionDataStore } from "../session/SessionDataContext"
 import type { PromptPartBody } from "./chatUploadParts"
 
@@ -97,7 +97,29 @@ export class PromptSubmitHandler {
   ): Promise<void> {
     const sid = d.sessionId
     const dir = d.directory
-    if (parts.length === 0 || this.sending.value || this.aborting.value || !sid || !dir) return
+
+    // Cross-validate: if store says idle but sending.value is still true,
+    // reset it — the SSE idle event may have been lost or filtered out,
+    // leaving sending stuck and silently blocking all subsequent prompts.
+    const currentStatus = sid ? d.store.session_status[sid] : undefined
+    if (currentStatus && currentStatus.type === "idle" && this.sending.value) {
+      console.warn("[submitParts] sending stuck while session idle — resetting")
+      this.sending.value = false
+      this.clearWatchdog()
+    }
+
+    if (parts.length === 0 || this.sending.value || this.aborting.value || !sid || !dir) {
+      if (parts.length > 0 && (this.sending.value || this.aborting.value)) {
+        console.warn("[submitParts] blocked by guard", {
+          sending: this.sending.value,
+          aborting: this.aborting.value,
+          sid,
+          dir,
+          statusType: currentStatus?.type,
+        })
+      }
+      return
+    }
 
     const hasPayload = parts.some(
       (p) => p.type === "file" || (p.type === "text" && p.text.trim().length > 0),

@@ -4,6 +4,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
+import com.winning.ihs.agentrt.core.bundle.BundlePullScheduler;
+import com.winning.ihs.agentrt.core.bundle.GitBundleSyncer;
+import com.winning.ihs.agentrt.core.avatar.AvatarService;
 import com.winning.ihs.agentrt.base.model.Result;
 import com.winning.ihs.agentrt.base.service.ProviderService;
 import org.springframework.web.bind.annotation.*;
@@ -106,5 +109,41 @@ public class ConfigController {
                 "providers", providerList,
                 "default", defaultModels
         ));
+    }
+
+    /**
+     * POST /config/reload — git pull bundles 并重载 Agent/Skill 状态。
+     */
+    @PostMapping("/reload")
+    public Result<Map<String, String>> reloadConfig() {
+        log.info("Config reload requested");
+        try {
+            GitBundleSyncer.ensureConfiguredBundles();
+            GitBundleSyncer.syncAllBundles(AgentRTProp.INSTANCE.getBundles(), GitBundleSyncer.configBaseDir());
+            BundlePullScheduler.reloadAllBundles();
+        } catch (Exception e) {
+            log.warn("Config reload partial failure: {}", e.getMessage());
+        }
+        return Result.success(Map.of("status", "reloaded"));
+    }
+
+    /**
+     * POST /config/avatar-sync — 同步指定用户的数字分身仓库。
+     */
+    @PostMapping("/avatar-sync")
+    public Result<Map<String, String>> syncAvatar(@RequestParam String userId) {
+        if (userId == null || userId.isBlank()) {
+            return Result.error(400, "userId is required");
+        }
+        if (!AvatarService.isEnabled()) {
+            return Result.error(400, "Avatar config not enabled");
+        }
+        try {
+            AvatarService.syncUser(userId);
+            return Result.success(Map.of("status", "synced", "userId", userId));
+        } catch (Exception e) {
+            log.error("Avatar sync failed for {}: {}", userId, e.getMessage());
+            return Result.error(500, "Avatar sync failed: " + e.getMessage());
+        }
     }
 }

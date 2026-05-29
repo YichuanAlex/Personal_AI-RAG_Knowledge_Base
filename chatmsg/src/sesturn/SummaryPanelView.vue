@@ -37,7 +37,7 @@
 </template>
 
 <script setup lang="ts">
-import type { FileDiff } from "agt-util/sdk"
+import type { FileDiff } from "../shared/sdk"
 import type { I18nLike } from "../shared/types/i18n"
 import ChatActionsView from "./ChatActionsView.vue"
 import DiffsAccordionView from "./DiffsAccordionView.vue"

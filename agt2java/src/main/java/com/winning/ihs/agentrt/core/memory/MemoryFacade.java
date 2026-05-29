@@ -5,6 +5,8 @@ import org.slf4j.LoggerFactory;
 
 import com.winning.ihs.agentrt.base.model.Memory;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
+import com.winning.ihs.agentrt.core.memory.ContentScanner;
+import com.winning.ihs.agentrt.core.memory.MemoryType;
 import com.winning.ihs.agentrt.base.service.MemoryService;
 
 import java.util.List;
@@ -60,9 +62,19 @@ public class MemoryFacade {
         return memoryService.write(directory, userId, path, content);
     }
 
+    /** 写入记忆条目（带 type 和 description） — 首次持久化包含分类字段+置信度 */
+    public Memory write(String directory, String userId, String path, String content, MemoryType type, String description) {
+        return memoryService.write(directory, userId, path, content, type, description);
+    }
+
     /** 追加内容到记忆条目 — 对应 TS Memory.append() */
     public Memory append(String directory, String userId, String path, String content) {
         return memoryService.append(directory, userId, path, content);
+    }
+
+    /** 追加记忆条目（带 type 和 description） — 首次持久化包含分类字段 */
+    public Memory append(String directory, String userId, String path, String content, MemoryType type, String description) {
+        return memoryService.append(directory, userId, path, content, type, description);
     }
 
     /** 删除记忆条目 — 对应 TS Memory.remove() */
@@ -88,6 +100,31 @@ public class MemoryFacade {
     /** 归档会话记忆 — 对应 TS Memory.archiveSession() */
     public void archiveSession(String sessionId, String userId, String directory) {
         memoryService.archiveSession(sessionId, userId, directory);
+    }
+
+    /** 校验内容安全性 — 委托 ContentScanner */
+    public ContentScanner.ScanResult validateContent(String content) {
+        return ContentScanner.scan(content);
+    }
+
+    /** 后台提取 — 签名（Phase 6 实现） */
+    public void extractFromSession(String sessionId, String userId) {
+        log.info("extractFromSession called: sessionId={}, userId={} — Phase 6 implementation pending", sessionId, userId);
+    }
+
+    /** 整合器 — 聚类+精炼+降权（不直接删除，低价值降到0.15让冷存储归档接管） */
+    public void consolidate(String directory, String userId) {
+        memoryService.consolidate(directory, userId);
+    }
+
+    /** 搬运临时域至主域 — Phase 7-2 */
+    public int migrateDirectory(String fromDirectory, String toDirectory, String userId) {
+        return memoryService.migrateDirectory(fromDirectory, toDirectory, userId);
+    }
+
+    /** 团队共享搜索 — Phase 7-3 */
+    public List<Memory> searchTeam(String query, String teamName, int maxResults) {
+        return memoryService.searchTeam(query, teamName, maxResults, 0.5);
     }
 
 }

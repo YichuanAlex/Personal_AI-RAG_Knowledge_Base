@@ -52,6 +52,13 @@ const {
 
 const agentDropdownStylePlain = computed(() => unref(agentDropdownStyle))
 const modelDropdownStylePlain = computed(() => unref(modelDropdownStyle))
+
+const groupedAgents = computed(() => {
+  const agents = dropdownAgents.value
+  const regular = agents.filter((a) => !a.__avatar)
+  const avatars = agents.filter((a) => !!a.__avatar)
+  return { regular, avatars }
+})
 </script>
 
 <template>
@@ -83,7 +90,24 @@ const modelDropdownStylePlain = computed(() => unref(modelDropdownStyle))
       @click.stop
     >
       <button
-        v-for="agent in dropdownAgents"
+        v-for="agent in groupedAgents.regular"
+        :key="agent.name"
+        type="button"
+        class="session-dropdown-item"
+        :class="{ 'session-dropdown-item--active': agent.name === selectedAgentName }"
+        @click="selectAgent(agent.name)"
+      >
+        <span class="session-dropdown-item-name">{{ agent.display_name ?? agent.name }}</span>
+        <span v-if="agent.description" class="session-dropdown-item-desc">{{ agent.description }}</span>
+      </button>
+      <div
+        v-if="groupedAgents.avatars.length > 0"
+        class="session-dropdown-section-header"
+      >
+        数字分身
+      </div>
+      <button
+        v-for="agent in groupedAgents.avatars"
         :key="agent.name"
         type="button"
         class="session-dropdown-item"
@@ -243,5 +267,14 @@ const modelDropdownStylePlain = computed(() => unref(modelDropdownStyle))
   font-size: 13px;
   color: var(--text-weaker);
   text-align: center;
+}
+
+.session-dropdown-section-header {
+  padding: 6px 10px 2px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-weaker);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
 }
 </style>

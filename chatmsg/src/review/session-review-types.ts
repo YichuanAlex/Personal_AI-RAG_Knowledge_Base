@@ -1,5 +1,5 @@
 import type { Component } from "vue"
-import type { FileContent, FileDiff } from "agt-util/sdk"
+import type { FileContent, FileDiff } from "../shared/sdk"
 import type { PreloadMultiFileDiffResult } from "@pierre/diffs/ssr"
 import type { SelectedLineRange } from "@pierre/diffs"
 

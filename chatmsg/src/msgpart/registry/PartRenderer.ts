@@ -1,5 +1,5 @@
 import type { Component } from "vue"
-import type { Message as MessageType, Part as PartType } from "agt-util/sdk"
+import type { Message as MessageType, Part as PartType } from "../../shared/sdk"
 export interface MessageProps {
   message: MessageType
   parts: PartType[]

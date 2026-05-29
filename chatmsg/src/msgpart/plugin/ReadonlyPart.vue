@@ -30,7 +30,7 @@
 
 <script setup lang="ts">
 import { computed } from "vue"
-import type { PluginField } from "agt-util/sdk"
+import type { PluginField } from "../../shared/sdk"
 import BasicTool from "../tools/shared/BasicTool.vue"
 
 const props = withDefaults(

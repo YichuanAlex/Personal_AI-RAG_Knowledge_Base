@@ -20,8 +20,8 @@ import com.winning.ihs.agentrt.tools.agent.BatchTool;
 import com.winning.ihs.agentrt.tools.agent.PlanEnterTool;
 import com.winning.ihs.agentrt.tools.agent.PlanExitTool;
 import com.winning.ihs.agentrt.tools.agent.SkillTool;
-import com.winning.ihs.agentrt.tools.agent.SkillSearchCallback;
 import com.winning.ihs.agentrt.tools.agent.TaskTool;
+import com.winning.ihs.agentrt.tools.interact.A2uiTemplateInfoTool;
 import com.winning.ihs.agentrt.tools.interact.AskQuestionTool;
 import com.winning.ihs.agentrt.tools.interact.AwaitSurfaceTool;
 import com.winning.ihs.agentrt.tools.interact.DisplaySurfaceTool;
@@ -79,9 +79,11 @@ public class ToolRegistry {
         callbacks.add(new CallbackInvoke(memCallbacks[2], MemoryTool.promptWrite()));
         callbacks.add(new CallbackInvoke(memCallbacks[3], MemoryTool.promptSearch()));
         callbacks.add(new CallbackInvoke(memCallbacks[4], MemoryTool.promptList()));
+        callbacks.add(new CallbackInvoke(memCallbacks[5], MemoryTool.promptDelete()));
+        callbacks.add(new CallbackInvoke(memCallbacks[6], MemoryTool.promptValidate()));
         callbacks.add(new CallbackInvoke(ToolCallbacks.from(new TodoGetTool())[0], TodoGetTool.prompt()));
         callbacks.add(new CallbackInvoke(ToolCallbacks.from(new TodoAddTool())[0], TodoAddTool.prompt()));
-                callbacks.add(new CallbackInvoke(ToolCallbacks.from(new WebSearchTool())[0], WebSearchTool.prompt()));
+        callbacks.add(new CallbackInvoke(ToolCallbacks.from(new WebSearchTool())[0], WebSearchTool.prompt()));
         callbacks.add(new CallbackInvoke(ToolCallbacks.from(new McpStatusTool())[0], McpStatusTool.prompt()));
         callbacks.add(new CallbackInvoke(ToolCallbacks.from(new ApplyPatchTool())[0], ApplyPatchTool.prompt()));
         callbacks.add(new CallbackInvoke(ToolCallbacks.from(new BatchTool())[0], BatchTool.prompt()));
@@ -92,13 +94,13 @@ public class ToolRegistry {
         callbacks.add(new CallbackInvoke(ToolCallbacks.from(new AskQuestionTool())[0], AskQuestionTool.prompt()));
         callbacks.add(new CallbackInvoke(ToolCallbacks.from(new AwaitSurfaceTool())[0], AwaitSurfaceTool.prompt()));
         callbacks.add(new CallbackInvoke(ToolCallbacks.from(new DisplaySurfaceTool())[0], DisplaySurfaceTool.prompt()));
+        callbacks.add(new CallbackInvoke(ToolCallbacks.from(new A2uiTemplateInfoTool())[0], A2uiTemplateInfoTool.prompt()));
         if (DbQueryTool.hasConfig()) {
             callbacks.add(new CallbackInvoke(ToolCallbacks.from(new DbQueryTool())[0], DbQueryTool.prompt()));
         } else {
             log.info("Skip db_query registration: no valid db_connection.yaml datasource found");
         }
         callbacks.add(new CallbackInvoke(ToolCallbacks.from(new LspTool())[0], LspTool.prompt()));
-        callbacks.add(new CallbackInvoke(ToolCallbacks.from(new SkillSearchCallback())[0], SkillSearchCallback.prompt()));
         callbacks.addAll(Arrays.asList(ToolCallbacks.from(new SkillTool())));
         callbacks.addAll(Arrays.asList(ToolCallbacks.from(new InvalidTool())));
         builtinToolCallbacks = callbacks;

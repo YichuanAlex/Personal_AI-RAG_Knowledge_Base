@@ -4,9 +4,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.winning.ihs.agentrt.base.model.Memory;
+import com.winning.ihs.agentrt.base.mapper.MapperHolder;
+import com.winning.ihs.agentrt.base.mapper.MemoryMapper;
+import com.winning.ihs.agentrt.base.service.EmbeddingService;
 import com.winning.ihs.agentrt.base.service.MemoryService;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
-import com.winning.ihs.agentrt.core.storage.RunDirResolver;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -14,10 +16,12 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 记忆存储工厂 — 与 TS memory/MemoryFactory.ts 1:1 对应。
+ * 记忆存储工厂 — 解耦版本。
  * standalone → FileMemoryStore（deployment.standalone.memoryDir）；
- * cluster 且配置 memory/db 数据源 → PgMemoryStoreAdapter；
+ * cluster → PgMemoryStore（直接持有 Mapper + EmbeddingService，不委托 MemoryService）；
  * memory.enabled === false → NullMemoryStore。
+ *
+ * 解耦后调用链：Factory → Store → Mapper（直链，无 Service 中间层）
  */
 public class MemoryFactory {
 
@@ -62,13 +66,16 @@ public class MemoryFactory {
                 _store = createFileStore(properties);
                 return _store;
             }
-            if (memoryService == null) {
-                log.warn("PgMemoryStore requested but MemoryService unavailable, falling back to file store");
+            // 解耦：直接创建 PgMemoryStore 持有 Mapper + EmbeddingService
+            log.info("creating PgMemoryStore");
+            MemoryMapper mapper = MapperHolder.INSTANCE != null ? MapperHolder.INSTANCE.memoryMapper : null;
+            EmbeddingService embedding = EmbeddingService.INSTANCE;
+            if (mapper == null) {
+                log.warn("MemoryMapper unavailable, falling back to file store");
                 _store = createFileStore(properties);
                 return _store;
             }
-            log.info("creating PgMemoryStoreAdapter");
-            _store = new PgMemoryStoreAdapter(memoryService);
+            _store = new PgMemoryStore(mapper, embedding);
             return _store;
         }
 
@@ -82,16 +89,31 @@ public class MemoryFactory {
     }
 
     static Path resolveMemoryBaseDir(AgentRTProp properties) {
-        try {
-            return RunDirResolver.resolveMemoryDir(properties);
-        } catch (Exception e) {
-            log.warn("Failed to resolve memoryDir via RunDirResolver, falling back to default", e);
-            Path path = Path.of(DEFAULT_MEMORY_DIR);
-            if (path.isAbsolute()) {
-                return path.normalize();
+        String memoryDir = DEFAULT_MEMORY_DIR;
+        if (properties.getDeployment() != null) {
+            var standalone = properties.getDeployment().getStandalone();
+            if (standalone != null) {
+                String configured = (String) standalone.get("memoryDir");
+                if (configured != null && !configured.isBlank()) {
+                    memoryDir = configured;
+                }
             }
-            return Path.of(System.getProperty("user.dir")).resolve(path).normalize();
         }
+        Path path = Path.of(memoryDir);
+        if (path.isAbsolute()) {
+            return path.normalize();
+        }
+        String configRoot = System.getenv("AGENTRT_CONFIG");
+        if (configRoot != null && !configRoot.isBlank()) {
+            Path root = Path.of(configRoot);
+            if (Files.isRegularFile(root)) {
+                root = root.getParent();
+            }
+            if (root != null) {
+                return root.resolve(path).normalize();
+            }
+        }
+        return Path.of(System.getProperty("user.dir")).resolve(path).normalize();
     }
 
     private static MemoryStore createFileStore(AgentRTProp properties) {
@@ -101,7 +123,7 @@ public class MemoryFactory {
         } catch (Exception e) {
             log.warn("Failed to create memory base dir: " + e.getMessage());
         }
-        log.info("creating FileMemoryStore", Map.of("baseDir", baseDir.toString()));
+        log.info("creating FileMemoryStore");
         return new FileMemoryStore(baseDir);
     }
 
@@ -112,22 +134,5 @@ public class MemoryFactory {
         @Override public void remove(String d, String u, String p) {}
         @Override public List<Memory> search(String q, String d, String u, int m, double s) { return List.of(); }
         @Override public List<String> listPaths(String d, String u) { return List.of(); }
-    }
-
-    private static class PgMemoryStoreAdapter implements MemoryStore {
-        private final MemoryService memoryService;
-
-        PgMemoryStoreAdapter(MemoryService memoryService) {
-            this.memoryService = memoryService;
-        }
-
-        @Override public Memory get(String d, String u, String p) { return memoryService.get(d, u, p); }
-        @Override public Memory write(String d, String u, String p, String c) { return memoryService.write(d, u, p, c); }
-        @Override public Memory append(String d, String u, String p, String c) { return memoryService.append(d, u, p, c); }
-        @Override public void remove(String d, String u, String p) { memoryService.remove(d, u, p); }
-        @Override public List<Memory> search(String q, String d, String u, int m, double s) {
-            return memoryService.search(q, d, u, m, s);
-        }
-        @Override public List<String> listPaths(String d, String u) { return memoryService.listPaths(d, u); }
     }
 }

@@ -1,4 +1,4 @@
-import type { AgentPart as MessageAgentPart, FilePart, Part } from "agt-util/sdk"
+import type { AgentPart as MessageAgentPart, FilePart, Part } from "../sdk"
 import type { AgentPart, FileAttachmentPart, ImageAttachmentPart, Prompt } from "../../prompt/PromptContext"
 
 type Inline =

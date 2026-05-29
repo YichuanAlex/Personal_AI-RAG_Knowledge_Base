@@ -1,5 +1,5 @@
 import { computed, ref, watch, type Ref } from "vue"
-import type { Todo } from "agt-util/sdk"
+import type { Todo } from "../shared/sdk"
 import { SessionDataContext } from "./SessionDataContext"
 import {
   isTodoCompleted,

@@ -1,5 +1,5 @@
 import { reactive } from "vue"
-import type { Todo, ToolPart } from "agt-util/sdk"
+import type { Todo, ToolPart } from "../shared/sdk"
 import type { SessionDataStore } from "./SessionDataContext"
 
 /** GET /session/:id/todo 轮询缓存（SSE 推送失败时的 DB/磁盘兜底） */

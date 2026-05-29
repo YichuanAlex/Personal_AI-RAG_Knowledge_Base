@@ -1,8 +1,8 @@
-import { produce } from "immer"
+﻿import { produce } from "immer"
 import type { DragEvent } from "../runtime/stubs/SolidDndDraggable"
 import { ToastArk } from "../widget/toast/ToastArk"
 import { unref } from "vue"
-import { Binary } from "agt-util/Binary"
+import { Binary } from "../shared/agutils/Binary"
 import type { FileSelection } from "../shared/types/file-workspace"
 import { FileContextSelection } from "../shared/utils/FileContextSelection"
 import { SessionLocal } from "../session/SessionLocal"
@@ -170,7 +170,7 @@ function createSessionPageHandlers(
       if (path) deps.file.load(path)
     },
 
-    setActiveMessage: (message: import("agt-util/sdk").UserMessage | undefined): void => {
+    setActiveMessage: (message: import("../shared/sdk").UserMessage | undefined): void => {
       state.setStore("messageId", message?.id)
     },
 
@@ -327,10 +327,11 @@ function createSessionPageHandlers(
       const snapshot = [...state.store.pendingPromptFiles]
       const prepText = userText || snapshot[0]?.file.name || " "
       const transformed = deps.transformBeforeSubmit ? await deps.transformBeforeSubmit(prepText) : prepText
+      const submitText = deps.transformBeforeSubmit ? transformed.trim() : userText
       const prep = await deps.preparePromptSubmit?.(transformed)
       if (prep === false) return
 
-      if (!userText && snapshot.length === 0) return
+      if (!submitText && snapshot.length === 0) return
 
       for (const { file: f } of snapshot) {
         try {
@@ -341,7 +342,7 @@ function createSessionPageHandlers(
         }
       }
 
-      let est = userText.length
+      let est = submitText.length
       for (const { file: f } of snapshot) est += f.size
       if (est > CHAT_UPLOAD_MAX_TOTAL_BYTES) {
         deps.promptSubmitHandler.lastError.value = deps.language.t("prompt.attach.totalTooLarge")
@@ -352,7 +353,7 @@ function createSessionPageHandlers(
       try {
         parts = await buildPromptPartsForUpload(
           snapshot.map((x) => x.file),
-          userText,
+          submitText,
           extractDocxWithMammoth,
         )
       } catch (e) {

@@ -9,7 +9,6 @@ import com.winning.ihs.agentrt.base.model.MessagePart;
 import com.winning.ihs.agentrt.base.service.AgentService;
 import com.winning.ihs.agentrt.base.service.PermissionEvaluationService;
 import com.winning.ihs.agentrt.base.service.PermissionService;
-import com.winning.ihs.agentrt.chat.core.ToolResolver;
 import com.winning.ihs.agentrt.chat.state.ProcessorContext;
 import com.winning.ihs.agentrt.core.agents.AgentInfo;
 import com.winning.ihs.agentrt.core.agents.AgentResourceAllow;
@@ -101,10 +100,10 @@ public class PermissionGate {
             return null;
         }
         AgentInfo agent = AgentService.INSTANCE.getAgent(agentName);
-        if (agent == null || !ToolResolver.usesExplicitToolAllowList(agent)) {
+        if (agent == null || !AgentResourceAllow.hasExplicitPolicy(agent)) {
             return null;
         }
-        AgentResourceAllow.Action action = AgentResourceAllow.actionForTool(agent, toolName);
+        AgentResourceAllow.Action action = AgentResourceAllow.actionForResource(agent, toolName);
         if (action == AgentResourceAllow.Action.ALLOW) {
             return null;
         }

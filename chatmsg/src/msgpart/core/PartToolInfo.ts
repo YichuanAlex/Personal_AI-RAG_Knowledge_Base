@@ -1,4 +1,4 @@
-import { PathUtil } from "agt-util/PathUtil"
+import { PathUtil } from "../../shared/agutils/PathUtil"
 import type { I18nLike } from "../../shared/types/i18n"
 
 /** 工具条展示用图标与文案 */

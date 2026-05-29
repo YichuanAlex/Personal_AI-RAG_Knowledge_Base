@@ -1,4 +1,4 @@
-import { Encode } from "agt-util/Encode"
+import { Encode } from "../agutils/Encode"
 
 export class Base64 {
   static decode(value: string | undefined): string | undefined {

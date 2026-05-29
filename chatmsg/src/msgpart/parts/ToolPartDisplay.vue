@@ -50,7 +50,7 @@
 import { computed, onUnmounted, ref, watch } from "vue"
 import { SessionDataContext } from "../../session/SessionDataContext"
 import { shouldShowTodosToolPart, isBatchExecutionActive } from "../../session/sessionTodoUiState"
-import type { ToolPart } from "agt-util/sdk"
+import type { ToolPart } from "../../shared/sdk"
 import GenericTool from "../tools/shared/GenericTool.vue"
 import Icon from "../../widget/icon/Icon.vue"
 import { useLanguage } from "../../runtime/i18n/LanguageContext"

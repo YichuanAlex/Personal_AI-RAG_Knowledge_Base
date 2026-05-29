@@ -10,7 +10,7 @@
 </template>
 
 <script setup lang="ts">
-import { Encode } from "agt-util/Encode"
+import { Encode } from "../../shared/agutils/Encode"
 import { marked } from "marked"
 import { inject, onUnmounted, ref, useAttrs, watch } from "vue"
 import { MarkedContext } from "../context/MarkedContext"

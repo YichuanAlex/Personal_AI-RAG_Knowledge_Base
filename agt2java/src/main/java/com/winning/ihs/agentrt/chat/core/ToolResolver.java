@@ -54,12 +54,12 @@ public class ToolResolver {
             log.debug("No MCP tools available: {}", e.getMessage());
         }
 
-        if (agent != null && usesExplicitToolAllowList(agent)) {
+        if (agent != null && AgentResourceAllow.hasExplicitPolicy(agent)) {
             callbacks = callbacks.stream()
-                    .filter(cb -> AgentResourceAllow.actionForTool(agent, cb.getToolDefinition().name())
+                    .filter(cb -> AgentResourceAllow.actionForResource(agent, cb.getToolDefinition().name())
                             == AgentResourceAllow.Action.ALLOW)
                     .collect(java.util.stream.Collectors.toList());
-            log.info("Agent {} tool allow-list applied, {} callbacks remaining",
+            log.info("Agent {} policy applied, {} callbacks remaining",
                     agent.getName(), callbacks.size());
         }
 

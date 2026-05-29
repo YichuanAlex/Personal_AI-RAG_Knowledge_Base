@@ -119,7 +119,7 @@ import {
   type TextPart,
   type ToolPart,
   type UserMessage,
-} from "agt-util/sdk"
+} from "../../shared/sdk"
 import type { MessageProps } from "../registry/PartRenderer"
 import HighlightedText from "../../sesturn/HighlightedTextView.vue"
 import Icon from "../../widget/icon/Icon.vue"

@@ -51,8 +51,8 @@
 
 <script setup lang="ts">
 import { computed, inject, ref, type Component } from "vue"
-import { PathUtil } from "agt-util/PathUtil"
-import { Encode } from "agt-util/Encode"
+import { PathUtil } from "../../../shared/agutils/PathUtil"
+import { Encode } from "../../../shared/agutils/Encode"
 import { SessionDataContext } from "../../../session/SessionDataContext"
 import { CodeComponentKey } from "../../../widget/context/render-keys"
 import BasicTool from "../shared/BasicTool.vue"

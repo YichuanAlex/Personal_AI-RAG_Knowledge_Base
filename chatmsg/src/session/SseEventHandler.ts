@@ -1,4 +1,4 @@
-import type { Message, Part, SessionStatus, Todo } from "agt-util/sdk"
+﻿import type { Message, Part, SessionStatus, Todo } from "../shared/sdk"
 import type { QuestionRequestLite, SessionDataStore, SurfaceRequest } from "./SessionDataContext"
 import { setPersistedSessionTodos } from "./sessionTodoUiState"
 import { publishA2uiSurfaceStore } from "../shared/a2ui/a2uiSurfaceStoreBridge"
@@ -17,21 +17,22 @@ function writePartToStore(store: SessionDataStore, messageID: string, part: Part
     const incoming = part as Part & { metadata?: { answers?: unknown } }
     if (
       part.type === "plugin" &&
-      existing.metadata?.answers &&
-      typeof existing.metadata.answers === "object" &&
-      Object.keys(existing.metadata.answers as object).length > 0 &&
-      (!incoming.metadata?.answers ||
-        Object.keys(incoming.metadata.answers as object).length === 0)
+      ((existing.metadata as Record<string, unknown> | undefined)?.answers &&
+      typeof (existing.metadata as Record<string, unknown>)["answers"] === "object" &&
+      Object.keys((existing.metadata as Record<string, unknown>)["answers"] as object).length > 0 &&
+      (!(incoming.metadata as Record<string, unknown> | undefined)?.answers ||
+        Object.keys((incoming.metadata as Record<string, unknown>)["answers"] as object).length === 0))
     ) {
+      const existingMeta = existing.metadata as Record<string, unknown>
+      const incomingMeta = incoming.metadata as Record<string, unknown>
       const merged = {
         ...part,
         metadata: {
           ...part.metadata,
-          answers: existing.metadata.answers,
-          interactionStatus:
-            existing.metadata?.interactionStatus ?? part.metadata?.interactionStatus,
-          interactionType: existing.metadata?.interactionType ?? part.metadata?.interactionType,
-          surfaceId: existing.metadata?.surfaceId ?? part.metadata?.surfaceId,
+          answers: existingMeta.answers,
+          interactionStatus: (existingMeta.interactionStatus ?? incomingMeta.interactionStatus) as string | undefined,
+          interactionType: (existingMeta.interactionType ?? incomingMeta.interactionType) as string | undefined,
+          surfaceId: (existingMeta.surfaceId ?? incomingMeta.surfaceId) as string | undefined,
         },
       } as Part
       store.part[messageID] = [...parts.slice(0, idx), merged, ...parts.slice(idx + 1)]
@@ -167,6 +168,7 @@ export function handleSSEEvent(
           sessionID,
           surfaceId: req.surfaceId ?? (req.payload.surfaceId as string) ?? "",
           tool: req.toolContext,
+          payload: req.payload,
         }
         if (!store.surface) store.surface = {}
         const bucket = store.surface[sessionID]
@@ -211,6 +213,13 @@ export function handleSSEEvent(
       break
     }
 
+    case "prompt_error": {
+      const { sessionID, error } = payload.properties as { sessionID: string; error?: string; stackTrace?: string }
+      // 将错误写入 session_status 便于 useSessionSSE flush 检测并重置 sending
+      store.session_status[sessionID] = { type: "idle", error: error ?? "Prompt failed" }
+      break
+    }
+
     case "todo.updated": {
       const { sessionID, todos } = payload.properties as { sessionID: string; todos: Todo[] }
       if (!store.todo) store.todo = {}
@@ -235,6 +244,8 @@ export function coalesceKey(payload: { type: string; properties: any }): string 
       return `message.updated:${payload.properties.info?.sessionID}:${payload.properties.info?.id}`
     case "interact.asked":
       return `interact.asked:${payload.properties.sessionID}:${payload.properties.requestID}`
+    case "prompt_error":
+      return `prompt_error:${payload.properties.sessionID}`
     default:
       return ""
   }

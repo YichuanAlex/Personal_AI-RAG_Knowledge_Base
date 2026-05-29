@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div v-if="!syntheticUserTurn && attachmentParts.length" data-slot="session-turn-attachments" aria-live="off">
     <MessageView :message="userMessage" :parts="attachmentParts" />
   </div>
@@ -49,8 +49,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from "vue"
-import { FilePart, type Part as PartType, type UserMessage } from "agt-util/sdk/client"
+import { computed, inject } from "vue"
+import { FilePart, type Part as PartType, type UserMessage } from "../shared/sdk/client"
 import { Message } from "../msgpart/message/Message"
 import type { I18nLike } from "../shared/types/i18n"
 import botAvatarUrl from "../widget/assets/机器人.svg"
@@ -86,11 +86,24 @@ const props = defineProps<{
   setStickyRef: (el: HTMLDivElement | undefined) => void
 }>()
 
+const resolveAgentInfo = inject<(rawName: string) => { displayName: string; avatarUrl?: string } | null>("agentInfoResolver", () => null)
+
 const resolvedUserAvatar = computed(() => props.userAvatar || maleAvatarUrl)
-const resolvedBotAvatar = computed(() => props.botAvatar || botAvatarUrl)
+
+const perMessageAgentInfo = computed(() => {
+  const messageAgent = (props.userMessage as unknown as { agent?: string | { name?: string; id?: string; display_name?: string } }).agent
+  if (!messageAgent) return null
+  const rawName = typeof messageAgent === "string" ? messageAgent : (messageAgent.name || messageAgent.id || "")
+  return rawName ? resolveAgentInfo(rawName) : null
+})
+
 const resolvedBotName = computed(() => {
-  const messageAgent = (props.userMessage as unknown as { agent?: string | { name?: string; id?: string } }).agent
-  return props.botName || (typeof messageAgent === "string" ? messageAgent : messageAgent?.name || messageAgent?.id) || ""
+  if (perMessageAgentInfo.value) return perMessageAgentInfo.value.displayName
+  return props.botName || ""
+})
+const resolvedBotAvatar = computed(() => {
+  if (perMessageAgentInfo.value?.avatarUrl) return perMessageAgentInfo.value.avatarUrl
+  return props.botAvatar || botAvatarUrl
 })
 </script>
 

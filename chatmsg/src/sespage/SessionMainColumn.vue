@@ -1,5 +1,5 @@
-<script setup lang="ts">
-import { computed, ref, watch } from "vue"
+﻿<script setup lang="ts">
+import { computed, provide, ref, watch } from "vue"
 import type { Component } from "vue"
 import { ResizeHandle } from "../widget/resize-handle/ResizeHandle"
 import { NewSessionView } from "./NewSessionView"
@@ -12,13 +12,14 @@ import { getSessionTodosForUi } from "../session/sessionTodoUiState"
 import type { PermissionRequest } from "../prompt/PromptArea.types"
 import { resolveQueryFileContent } from "../prompt/resolveQueryFileContent"
 import { SessionPageBiz } from "./SessionPageBiz"
-import { Encode } from "agt-util/Encode"
+import { Encode } from "../shared/agutils/Encode"
 import botAvatarUrl from "../widget/assets/机器人.svg"
 import maleAvatarUrl from "../widget/assets/男性.svg"
 import type { SessionMainColumnProps, ShortcutItem, TitleBarMenuItem, AgentOption, ProviderOption } from "./SessionMainColumn.types"
 import { fileExtDisplayLabel } from "../msgpart/message/formatBytes"
 import type { InlineTriggerSubmitResult } from "../prompt/inline-trigger.types"
-import type { Todo } from "agt-util/sdk"
+import type { Todo } from "../shared/sdk"
+import { useSessionAgentProviderCatalog } from "../session/useSessionAgentProviderCatalog"
 
 
 /** 须与 withDefaults 里 contentBg 默认值一致：只铺外层 .session-content，内层对话「纸张」仍为白底 */
@@ -47,12 +48,25 @@ const contentColumnCentered = computed(() => props.state.centered() && !useMainA
 const effectiveColumnCentered = computed(() => contentColumnCentered.value && !props.embeddedReadableLayout)
 const maxResizePx = computed(() => (typeof globalThis !== "undefined" ? globalThis.innerWidth * 0.45 : 800))
 
+const { agents: resolvedAgents } = useSessionAgentProviderCatalog(
+  () => props.deps.params?.dir ?? props.deps.sync.directory ?? "",
+  () => props.agents,
+  () => props.providers,
+)
+
+const selectedAgent = computed(() => props.deps.local.agent.current())
+const selectedModel = computed(() => props.deps.local.model.current())
+
 // ===== Turn identity =====
 const turnIdentity = computed(() => {
-  if (props.botName || props.botAvatar || props.userName || props.userAvatar) {
+  const agentName = selectedAgent.value?.name
+  const currentAgent = agentName ? resolvedAgents.value.find((a) => a.name === agentName) : undefined
+  const avatarOverride = currentAgent?.__avatar
+
+  if (props.botName || props.botAvatar || props.userName || props.userAvatar || avatarOverride) {
     return {
-      botName: props.botName ?? "",
-      botAvatar: props.botAvatar ?? botAvatarUrl,
+      botName: props.botName ?? currentAgent?.display_name ?? avatarOverride?.instanceName ?? agentName ?? "",
+      botAvatar: props.botAvatar ?? avatarOverride?.avatarUrl ?? botAvatarUrl,
       userName: props.userName ?? "",
       userAvatar: props.userAvatar ?? maleAvatarUrl,
     }
@@ -60,12 +74,22 @@ const turnIdentity = computed(() => {
   const u = props.deps.hostedUser.user() as { display_name?: string; username?: string } | undefined
   const layoutIdentity = props.deps.agentLayout?.turnIdentity?.()
   return layoutIdentity ?? {
-    botName: "AgentRT",
     userName: u?.display_name ?? u?.username ?? "",
     userAvatar: maleAvatarUrl,
     botAvatar: botAvatarUrl,
   }
 })
+
+const resolveAgentInfo = (rawName: string): { displayName: string; avatarUrl?: string } | null => {
+  if (!rawName) return null
+  const found = resolvedAgents.value.find((a) => a.name === rawName)
+  if (!found) return null
+  return {
+    displayName: found.display_name ?? found.__avatar?.instanceName ?? found.name,
+    avatarUrl: found.__avatar?.avatarUrl,
+  }
+}
+provide("agentInfoResolver", resolveAgentInfo)
 
 // ===== Export / Share / Query handlers =====
 const exportHandlers = computed(() => SessionPageBiz.createExportHandlers(props.state, props.deps))
@@ -110,9 +134,6 @@ function onCloseAutoFocus(event: Event) {
 }
 
 // ===== Agent / Model（catalog 拉取在 PromptArea 内，与原先 useSessionAgentProviderCatalog 行为一致） =====
-
-const selectedAgent = computed(() => props.deps.local.agent.current())
-const selectedModel = computed(() => props.deps.local.model.current())
 
 function getPermissionRequest(): PermissionRequest | undefined {
   const r = props.state.request()
@@ -282,8 +303,20 @@ function abort() {
 }
 
 function onPromptSubmit() {
+  // Safety: if SSE idle was lost, sending.value stays true while session is idle.
+  // Reset sending before any further action so the prompt can actually be submitted.
+  if (!props.welcomePromptMode && !sessionBusy.value && props.state.sending()) {
+    console.warn("[onPromptSubmit] sending stuck while session idle — resetting sending")
+    props.deps.promptSubmitHandler.sending.value = false
+    props.deps.promptSubmitHandler.clearWatchdog()
+  }
+
   // 已有会话：工作中 + 输入为空 → 点击等同于停止
   if (!props.welcomePromptMode && sessionBusy.value) {
+    console.warn("[onPromptSubmit] sessionBusy=true, aborting instead of submitting", {
+      statusType: props.state.status()?.type,
+      sending: props.state.sending(),
+    })
     abort()
     return
   }

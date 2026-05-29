@@ -5,7 +5,11 @@ import org.slf4j.LoggerFactory;
 
 import com.winning.ihs.agentrt.base.utils.GlobalBus;
 import com.winning.ihs.agentrt.base.service.MessageService;
+import com.winning.ihs.agentrt.base.service.AgentService;
+import com.winning.ihs.agentrt.core.agents.AgentInfo;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
+import com.winning.ihs.agentrt.core.avatar.AvatarHelper;
+import com.winning.ihs.agentrt.core.avatar.AvatarSessionBinder;
 import com.winning.ihs.agentrt.core.provider.ChatModelFactory;
 import com.winning.ihs.agentrt.core.project.Instance;
 import com.winning.ihs.agentrt.base.model.MessageInfo;
@@ -84,7 +88,7 @@ public class PromptService {
     }
 
     /**
-     * 创建“隐藏用户文本”的合成用户消息并进入 MainLoop。
+     * 创建"隐藏用户文本"的合成用户消息并进入 MainLoop。
      * 用于「全部执行」等后台触发场景：模型可见输入文本，但会话区不显示用户文本气泡。
      */
     public ChatMessage promptSyntheticUser(String sessionId, String userContent,
@@ -136,12 +140,19 @@ public class PromptService {
     private ChatMessage promptInternal(String sessionId, String userContent,
                                        String agentName, String modelId, String extraSystemPrompt,
                                        boolean syntheticUserText) {
-        // 解析有效的 agent 和 model
-        String effectiveAgent = agentName != null ? agentName : AgentRTProp.INSTANCE.getDefaultAgent(); // 默认 Agent
-        String effectiveModelId = modelId != null ? modelId : ChatModelFactory.INSTANCE.getDefaultModelId(); // 默认模型
+        String effectiveAgent = resolveEffectiveAgent(sessionId, agentName);
+        String effectiveModelId = modelId != null ? modelId : ChatModelFactory.INSTANCE.getDefaultModelId();
+
+        AgentInfo resolvedAgent = AgentService.INSTANCE.getAgent(effectiveAgent);
+        if (resolvedAgent != null && AvatarHelper.isAvatar(resolvedAgent)) {
+            AvatarSessionBinder.bindIfNeeded(sessionId, effectiveAgent);
+        } else {
+            AvatarSessionBinder.unbindIfNeeded(sessionId, effectiveAgent);
+        }
 
         GlobalBus.INSTANCE.broadcast("prompt.start", Map.of(
-                "sessionID", sessionId, "agent", effectiveAgent, "model", effectiveModelId));
+                "type", "prompt.start", "properties", Map.of(
+                        "sessionID", sessionId, "agent", effectiveAgent, "model", effectiveModelId)));
 
         ChatMessage userMsg = MessageCreate.createUserMessage(sessionId, userContent);
         userMsg.getInfo().setAgent(effectiveAgent);
@@ -171,5 +182,16 @@ public class PromptService {
 
             return mainLoopRunner.mainLoop(sessionId, extraSystemPrompt);
         }
+    }
+
+    private static String resolveEffectiveAgent(String sessionId, String agentName) {
+        if (agentName != null && !agentName.isBlank()) {
+            return agentName;
+        }
+        String bound = AvatarSessionBinder.getBoundAvatar(sessionId);
+        if (bound != null && !bound.isBlank()) {
+            return bound;
+        }
+        return AgentRTProp.INSTANCE.getDefaultAgent();
     }
 }

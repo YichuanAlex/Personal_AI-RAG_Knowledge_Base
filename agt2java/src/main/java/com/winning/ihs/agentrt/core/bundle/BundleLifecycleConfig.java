@@ -16,16 +16,21 @@ public class BundleLifecycleConfig {
     /** 应用启动后初始化 Bundle 加载与文件监控 */
     @PostConstruct
     public void init() {
-        // 确保 BundleLoader 单例存在（其构造器会赋值 INSTANCE）
-        if (BundleLoader.INSTANCE == null) {
-            new BundleLoader();  // 创建并注册全局单例
+        var log = org.slf4j.LoggerFactory.getLogger(BundleLifecycleConfig.class);
+        // 先 clone git bundle，再加载本地目录（对齐 TS ConfigStateLoader）
+        try {
+            GitBundleSyncer.ensureConfiguredBundles();
+        } catch (Exception e) {
+            log.warn("Git bundle ensure on startup failed: {}", e.getMessage());
         }
-        // 获取或创建 BundleHotReloader 单例
+        if (BundleLoader.INSTANCE == null) {
+            new BundleLoader();
+        }
         BundleHotReloader reloader = BundleHotReloader.INSTANCE;
         if (reloader == null) {
-            reloader = new BundleHotReloader(BundleLoader.INSTANCE);  // 传入 BundleLoader 实例
+            reloader = new BundleHotReloader(BundleLoader.INSTANCE);
         }
-        reloader.init();  // 初始化：加载 Bundle + 启动文件监控
+        reloader.init();
     }
 
     /** 应用停止前关闭文件监控服务 */

@@ -1,4 +1,4 @@
-import type { Part as PartType, ToolPart } from "agt-util/sdk"
+import type { Part as PartType, ToolPart } from "../shared/sdk"
 import type { ReasoningDisplay } from "./types"
 
 /**

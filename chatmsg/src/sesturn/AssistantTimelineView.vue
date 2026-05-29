@@ -62,7 +62,7 @@ import {
   type Part as PartType,
   type ReasoningPart,
   type ToolPart,
-} from "agt-util/sdk/client"
+} from "../shared/sdk/client"
 import { SessionDataContext } from "../session/SessionDataContext"
 import { GlobalSyncContext } from "../runtime/sync/GlobalSyncContext"
 import { timelineToolDefaultOpen, timelineUxFromConfig } from "../session/TimelineUxConfig"

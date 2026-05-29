@@ -1,5 +1,5 @@
-import { AssistantMessage, Message as MessageType, Part as PartType, TextPart, ToolPart, UserMessage } from "agt-util/sdk/client"
-import type { FileDiff } from "agt-util/sdk"
+import { AssistantMessage, Message as MessageType, Part as PartType, TextPart, ToolPart, UserMessage } from "../shared/sdk/client"
+import type { FileDiff } from "../shared/sdk"
 import { computed, type ComputedRef } from "vue"
 import type { SessionDataContext } from "../session/SessionDataContext"
 import type { I18nLike } from "../shared/types/i18n"

@@ -7,8 +7,8 @@ import { SyncContext } from "../session/SyncContext"
 import { useLanguage } from "../runtime/i18n/LanguageContext"
 import { AgentSessionLayout } from "../titlebar/AgentSessionLayout"
 import { useSessionRouteParams } from "../session/SessionRouteParams"
-import type { AssistantMessage } from "agt-util/sdk/client"
-import { ArrayUtil } from "agt-util/ArrayUtil"
+import type { AssistantMessage } from "../shared/sdk/client"
+import { ArrayUtil } from "../shared/agutils/ArrayUtil"
 
 const props = withDefaults(defineProps<{ variant?: "button" | "indicator" }>(), { variant: "button" })
 

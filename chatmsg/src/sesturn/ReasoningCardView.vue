@@ -52,7 +52,7 @@ import { computed, ref } from "vue"
 import {
   type AssistantMessage,
   type ReasoningPart,
-} from "agt-util/sdk/client"
+} from "../shared/sdk/client"
 import { useLanguage } from "../runtime/i18n/LanguageContext"
 import { useThrottledString } from "../shared/hooks/useThrottledString"
 import { PartText } from "../msgpart/core/PartText"

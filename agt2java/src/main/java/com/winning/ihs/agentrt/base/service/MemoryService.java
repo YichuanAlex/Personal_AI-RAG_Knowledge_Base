@@ -1,20 +1,36 @@
 package com.winning.ihs.agentrt.base.service;
 import com.winning.ihs.agentrt.base.mapper.MapperHolder;
 
+import com.winning.ihs.agentrt.base.service.EmbeddingService;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
+import com.winning.ihs.agentrt.core.memory.AuditLog;
+import com.winning.ihs.agentrt.core.memory.ContentScanner;
+import com.winning.ihs.agentrt.core.memory.ConfidenceCalculator;
+import com.winning.ihs.agentrt.core.memory.MemoryConsolidator;
+import com.winning.ihs.agentrt.core.memory.MemoryDomain;
+import com.winning.ihs.agentrt.core.memory.MemoryExtractor;
+import com.winning.ihs.agentrt.core.memory.MemoryFacade;
+import com.winning.ihs.agentrt.core.memory.MemoryFactory;
+import com.winning.ihs.agentrt.core.memory.MemorySource;
+import com.winning.ihs.agentrt.core.memory.MemoryStore;
+import com.winning.ihs.agentrt.core.memory.MemoryType;
+import com.winning.ihs.agentrt.core.memory.SmartPreload;
+import com.winning.ihs.agentrt.core.memory.StaleValidator;
 import com.winning.ihs.agentrt.base.model.Memory;
+import com.winning.ihs.agentrt.base.mapper.MapperHolder;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
-import java.util.Map;
 
 import org.springframework.stereotype.Service;
 
 /**
- * 记忆存储与检索服务 — 提供记忆的读写、追加、搜索与预加载。
+ * 记忆存储与检索服务 — 解耦版本。
+ * CRUD 统一走 MemoryFactory.get() 获取 Store 后操作，不再直接调 MapperHolder。
+ * search 降级为关键词匹配（Phase 1 升级为 Hybrid Search）。
  */
 @Service
 public class MemoryService {
@@ -25,113 +41,165 @@ public class MemoryService {
     public static volatile MemoryService INSTANCE;
     private static final Logger log = LoggerFactory.getLogger(MemoryService.class);
 
-    /** 静态实例引用，供非 Spring 管理类访问 */
-
-
+    /** 获取当前 Store（通过 Factory 解耦） */
+    private MemoryStore store() {
+        return MemoryFactory.get();
+    }
 
     /** 按路径获取记忆 */
     public Memory get(String directory, String userId, String path) {
-        return MapperHolder.INSTANCE.memoryMapper.getByPath(directory, userId, path);
+        return store().get(directory, userId, path);
     }
 
-    /** 写入或更新记忆 */
+    /** 写入或更新记忆 — 写入前经过 ContentScanner 安全扫描 + AuditLog审计 + 互斥标记 */
     public Memory write(String directory, String userId, String path, String content) {
-        long now = System.currentTimeMillis();
-        String hash = String.valueOf(content.hashCode());
-        Memory existing = MapperHolder.INSTANCE.memoryMapper.getByPath(directory, userId, path);
-        if (existing != null) {
-            existing.setContent(content);
-            existing.setContentHash(hash);
-            existing.setUpdatedAt(now);
-            MapperHolder.INSTANCE.memoryMapper.updateContent(existing);
-            return existing;
-        }
-        Memory memory = new Memory();
-        memory.setId(UUID.randomUUID().toString());
-        memory.setDirectory(directory);
-        memory.setUserId(userId);
-        memory.setPath(path);
-        memory.setContent(content);
-        memory.setContentHash(hash);
-        memory.setCreatedAt(now);
-        memory.setUpdatedAt(now);
-        MapperHolder.INSTANCE.memoryMapper.insertOrUpdate(memory);
-        return memory;
+        return write(directory, userId, path, content, null, null);
     }
 
-    /** 追加内容到已有记忆（若无则新建） */
-    public Memory append(String directory, String userId, String path, String content) {
-        Memory existing = MapperHolder.INSTANCE.memoryMapper.getByPath(directory, userId, path);
-        if (existing != null) {
-            String newContent = existing.getContent() + "\n" + content;
-            return write(directory, userId, path, newContent);
+    /** 写入(含sessionId) — 主动写入时标记会话互斥 */
+    public Memory write(String directory, String userId, String path, String content, String sessionId) {
+        return write(directory, userId, path, content, null, null, sessionId);
+    }
+
+    /** 写入(含type/description) — 首次持久化包含分类字段+置信度 */
+    public Memory write(String directory, String userId, String path, String content,
+                         MemoryType type, String description) {
+        return write(directory, userId, path, content, type, description, null);
+    }
+
+    /** 写入(含type/description+sessionId) — 主动写入时标记会话互斥+置信度按来源初始化 */
+    public Memory write(String directory, String userId, String path, String content,
+                         MemoryType type, String description, String sessionId) {
+        ContentScanner.ScanResult scan = ContentScanner.scan(content);
+        if (scan.isDanger()) {
+            log.warn("Memory write BLOCKED by ContentScanner: {}", scan.getReasons());
+            return null;
         }
-        return write(directory, userId, path, content);
+        if (scan.isWarning()) {
+            log.warn("Memory write WARNING from ContentScanner: {}", scan.getReasons());
+        }
+        if (sessionId != null) {
+            MemoryExtractor.markSessionWrite(sessionId);
+        }
+        MemoryType inferredType = type != null ? type : MemoryType.inferFromPath(path);
+        double confidence = MemorySource.ACTIVE.getInitConfidence();
+        log.info("Memory write: dir={}, userId={}, path={}, type={}, desc={}, conf={}", directory, userId, path, inferredType, description, confidence);
+        Memory result = store().write(directory, userId, path, content, inferredType, description, confidence, MemorySource.ACTIVE);
+        auditLog("write", directory, userId, path, MemorySource.ACTIVE.name(),
+            result != null ? confidence : null, content);
+        return result;
+    }
+
+    /** 追加内容到已有记忆（若无则新建） — 写入前经过 ContentScanner 安全扫描 + AuditLog审计 + 互斥标记 */
+    public Memory append(String directory, String userId, String path, String content) {
+        return append(directory, userId, path, content, null, null);
+    }
+
+    /** 追加(含sessionId) — 主动追加时标记会话互斥 */
+    public Memory append(String directory, String userId, String path, String content, String sessionId) {
+        return append(directory, userId, path, content, null, null, sessionId);
+    }
+
+    /** 追加(含type/description) — 首次持久化包含分类字段 */
+    public Memory append(String directory, String userId, String path, String content,
+                          MemoryType type, String description) {
+        return append(directory, userId, path, content, type, description, null);
+    }
+
+    /** 追加(含type/description+sessionId) — 主动追加时标记会话互斥+置信度按来源初始化 */
+    public Memory append(String directory, String userId, String path, String content,
+                          MemoryType type, String description, String sessionId) {
+        ContentScanner.ScanResult scan = ContentScanner.scan(content);
+        if (scan.isDanger()) {
+            log.warn("Memory append BLOCKED by ContentScanner: {}", scan.getReasons());
+            return null;
+        }
+        if (scan.isWarning()) {
+            log.warn("Memory append WARNING from ContentScanner: {}", scan.getReasons());
+        }
+        if (sessionId != null) {
+            MemoryExtractor.markSessionWrite(sessionId);
+        }
+        MemoryType inferredType = type != null ? type : MemoryType.inferFromPath(path);
+        Memory result = store().append(directory, userId, path, content, inferredType, description);
+        auditLog("append", directory, userId, path, MemorySource.ACTIVE.name(),
+            result != null ? MemorySource.ACTIVE.getInitConfidence() : null, content);
+        return result;
     }
 
     /** 删除指定路径的记忆 */
     public void remove(String directory, String userId, String path) {
-        MapperHolder.INSTANCE.memoryMapper.deleteByPath(directory, userId, path);
+        store().remove(directory, userId, path);
+        auditLog("remove", directory, userId, path, MemorySource.ACTIVE.name(), null, null);
         log.info("Memory removed: {}/{}/{}", directory, userId, path);
     }
 
     /** 列出指定目录和用户下的所有记忆路径 */
     public List<String> listPaths(String directory, String userId) {
-        return MapperHolder.INSTANCE.memoryMapper.listPaths(directory, userId);
+        return store().listPaths(directory, userId);
     }
 
-    /** 搜索记忆（按内容关键词匹配）。 */
+    /** 搜索记忆 — 降级关键词搜索 */
     public List<Memory> search(String query, String directory, String userId, int maxResults, double minScore) {
-        log.info("Memory search: query={}, dir={}, userId={}, max={}, minScore={}", query, directory, userId, maxResults, minScore);
         String effectiveDir = directory != null ? directory : "memory";
         String effectiveUser = userId != null ? userId : "usr_default";
-        List<Memory> allMemories = MapperHolder.INSTANCE.memoryMapper.listByDirectory(effectiveDir, effectiveUser);
-        List<Memory> results = new ArrayList<>();
-        for (Memory m : allMemories) {
-            Memory full = MapperHolder.INSTANCE.memoryMapper.getByPath(m.getDirectory(), m.getUserId(), m.getPath());
-            if (full != null && full.getContent() != null &&
-                full.getContent().toLowerCase().contains(query.toLowerCase())) {
-                results.add(full);
-                if (results.size() >= maxResults) break;
-            }
+        return store().search(query, effectiveDir, effectiveUser, maxResults, minScore);
+    }
+
+    /** Hybrid Search — 自动生成query向量后混合搜索(向量+BM25+Reranker) */
+    public List<Memory> hybridSearch(String query, String directory, String userId, int maxResults, double minScore) {
+        // directory=null时不限定目录，搜索所有directory（preload场景）
+        String effectiveUser = userId != null ? userId : "usr_default";
+        float[] queryVector = null;
+        boolean embeddingAvailable = EmbeddingService.INSTANCE != null && EmbeddingService.INSTANCE.isAvailable();
+        log.info("hybridSearch: query='{}', dir={}, user={}, embeddingAvailable={}", query, directory, effectiveUser, embeddingAvailable);
+        if (embeddingAvailable) {
+            queryVector = EmbeddingService.INSTANCE.embed(query);
         }
-        log.info("Keyword search returned {} results", results.size());
+        List<Memory> results;
+        if (queryVector != null) {
+            results = store().hybridSearch(query, queryVector, directory, effectiveUser, maxResults, minScore, null);
+        } else {
+            log.info("hybridSearch: falling back to keyword search (no embedding)");
+            results = store().search(query, directory, effectiveUser, maxResults, minScore);
+        }
+        // 衰减过滤 — 确保即使persistDecay尚未运行，搜索结果也排除过度衰减的记忆
+        results = ConfidenceCalculator.filterDecayed(results, minScore);
+        // 搜索命中reinforce — 被引用的记忆confidence回升到init×0.8
+        reinforceAsync(results);
         return results;
     }
 
-    /**
-     * 加载记忆预加载 — 为 session 注入相关的历史上下文。
-     * 由 PromptService 在步骤 1 中调用。
-     */
+    /** Hybrid Search — 向量+BM25+Reranker混合搜索（手动提供queryVector） */
+    public List<Memory> hybridSearch(String query, float[] queryVector, String directory, String userId, int maxResults, double minScore) {
+        String effectiveUser = userId != null ? userId : "usr_default";
+        return store().hybridSearch(query, queryVector, directory, effectiveUser, maxResults, minScore, null);
+    }
+
+    /** 加载记忆预加载 — hybridSearch + SmartPreload.dedup + selectTopK + format */
     public String loadPreload(String sessionId, String userQuery, String userId) {
         if (!AgentRTProp.INSTANCE.getMemory().isEnabled() || !AgentRTProp.INSTANCE.getMemory().getPreload().isEnabled()) {
+            log.info("Memory preload skipped: memory.enabled={}, preload.enabled={}",
+                AgentRTProp.INSTANCE.getMemory().isEnabled(), AgentRTProp.INSTANCE.getMemory().getPreload().isEnabled());
             return "";
         }
 
         try {
             int maxEntries = AgentRTProp.INSTANCE.getMemory().getPreload().getMaxEntries();
             int maxTokens = AgentRTProp.INSTANCE.getMemory().getPreload().getMaxTokens();
+            log.info("Memory preload: sessionId={}, userId={}, query={}, maxEntries={}", sessionId, userId, userQuery, maxEntries);
 
-            List<Memory> relevant = search(userQuery, null, userId, maxEntries, 0.5);
+            // hybridSearch: 向量+BM25混合检索（embedding不可用时降级为关键词）
+            List<Memory> relevant = hybridSearch(userQuery, null, userId, maxEntries, 0.5);
+            log.info("Memory preload search: found {} results", relevant.size());
             if (relevant.isEmpty()) return "";
 
-            StringBuilder sb = new StringBuilder();
-            sb.append("<memory_preload>\n");
-            sb.append("Relevant context from previous interactions:\n\n");
-
-            int estimatedTokens = 0;
-            for (Memory m : relevant) {
-                String entry = "- [" + m.getPath() + "] " + m.getContent() + "\n";
-                int entryTokens = entry.length() / 3;
-                if (estimatedTokens + entryTokens > maxTokens) break;
-                sb.append(entry);
-                estimatedTokens += entryTokens;
-            }
-
-            sb.append("</memory_preload>");
-            return sb.toString();
+            // SmartPreload: dedup去重 → selectTopK筛选 → format格式化
+            List<Memory> deduped = SmartPreload.dedup(relevant, List.of()); // 首次preload无alreadySurfaced
+            List<Memory> selected = SmartPreload.selectTopK(deduped, maxEntries);
+            return SmartPreload.format(selected, maxTokens);
         } catch (Exception e) {
-            log.warn("Memory preload failed: {}", e.getMessage());
+            log.warn("Memory preload failed: {}", e.getMessage(), e);
             return "";
         }
     }
@@ -141,5 +209,196 @@ public class MemoryService {
         log.info("Memory archive session: sessionId={}, userId={}, directory={}", sessionId, userId, directory);
         String archivePath = "sessions/" + sessionId + "/summary";
         write(directory, userId, archivePath, "Session " + sessionId + " archived at " + System.currentTimeMillis());
+    }
+
+    /** 会话结束后触发后台记忆提取(若无主动写入) — 委托 MemoryExtractor */
+    public MemoryExtractor.ExtractionResult triggerExtraction(String sessionId, String userId,
+                                                               String directory, List<String> transcript) {
+        if (!AgentRTProp.INSTANCE.getMemory().isEnabled()) {
+            return MemoryExtractor.ExtractionResult.safe("", MemoryType.PROJECT_FACT, "");
+        }
+        try {
+            MemoryExtractor.ExtractionResult result = MemoryExtractor.extract(sessionId, userId, directory, transcript);
+            if (result.isSafe() && result.getContent() != null && !result.getContent().isEmpty()) {
+                // 被动提取: source=PASSIVE, confidence=0.7 — 直接调store传入参数，不走ACTIVE默认
+                MemoryType type = result.getType() != null ? result.getType() : MemoryType.inferFromContent(result.getContent());
+                store().write(directory, userId, result.getPath(), result.getContent(), type, null, MemorySource.PASSIVE.getInitConfidence(), MemorySource.PASSIVE);
+                log.info("Memory extraction completed for session {}: type={}, source=PASSIVE, conf=0.7", sessionId, type);
+            } else if (!result.isSafe()) {
+                log.warn("Memory extraction blocked for session {}: {}", sessionId, result.getReasons());
+            }
+            return result;
+        } finally {
+            MemoryExtractor.clearSessionTracking(sessionId);
+        }
+    }
+
+    /** 搬运临时域记忆至主域 — 分身(avatar)结束后搬运(Phase 7-2) */
+    public int migrateDirectory(String fromDirectory, String toDirectory, String userId) {
+        log.info("Migrating memories: {} → {}, userId={}", fromDirectory, toDirectory, userId);
+        int migrated = 0;
+        try {
+            List<String> paths = listPaths(fromDirectory, userId);
+            for (String path : paths) {
+                Memory m = get(fromDirectory, userId, path);
+                if (m != null && m.getContent() != null) {
+                    String newPath = MemoryDomain.transformPath(path);
+                    write(toDirectory, userId, newPath, m.getContent());
+                    remove(fromDirectory, userId, path);
+                    migrated++;
+                }
+            }
+            log.info("Migration completed: {} memories migrated from {} to {}", migrated, fromDirectory, toDirectory);
+        } catch (Exception e) {
+            log.error("Migration failed: {}", e.getMessage());
+        }
+        return migrated;
+    }
+
+    /** 团队共享查询 — directory=/team/时组内可见(Phase 7-3) */
+    public List<Memory> searchTeam(String query, String teamName, int maxResults, double minScore) {
+        String teamDir = MemoryDomain.teamDirectory(teamName);
+        MemoryDomain.TeamShareConfig config = MemoryDomain.teamShareConfig(teamName);
+        return store().search(query, teamDir, config.getUserId() != null ? config.getUserId() : "usr_default",
+            maxResults, minScore);
+    }
+
+    /** 批量降权 — 将指定记忆的confidence降到目标值，由冷存储归档接管 */
+    public int downgradeConfidence(List<Memory> candidates) {
+        if (candidates == null || candidates.isEmpty()) return 0;
+        int count = 0;
+        for (Memory m : candidates) {
+            try {
+                var mapper = MapperHolder.INSTANCE != null ? MapperHolder.INSTANCE.memoryMapper : null;
+                if (mapper != null) {
+                    m.setUpdatedAt(System.currentTimeMillis());
+                    mapper.updateConfidence(m.getId(), m.getConfidence(), m.getUpdatedAt());
+                    count++;
+                    auditLog("downgrade", m.getDirectory(), m.getUserId(), m.getPath(),
+                        "CONSOLIDATOR", m.getConfidence(), null);
+                }
+            } catch (Exception e) {
+                log.warn("downgradeConfidence failed for path {}: {}", m.getPath(), e.getMessage());
+            }
+        }
+        log.info("Downgraded {} memories to confidence {}", count, candidates.get(0).getConfidence());
+        return count;
+    }
+
+    /** 衰减持久化 — 计算decay()，若衰减值与stored差异>threshold则持久化+重置updatedAt */
+    public int persistDecay(String userId, int maxResults) {
+        var mapper = MapperHolder.INSTANCE != null ? MapperHolder.INSTANCE.memoryMapper : null;
+        if (mapper == null) return 0;
+
+        List<Memory> memories = mapper.findAllForDecay(userId != null ? userId : "usr_default");
+        if (memories.isEmpty()) return 0;
+
+        double threshold = 0.05; // 差异>0.05才持久化，避免频繁写DB
+        int updated = 0;
+        long now = System.currentTimeMillis();
+
+        for (Memory m : memories) {
+            if (updated >= maxResults) break;
+            double decayed = ConfidenceCalculator.decay(m);
+            double stored = m.getConfidence() != null ? m.getConfidence() : 1.0;
+            if (stored - decayed > threshold) {
+                try {
+                    m.setConfidence(decayed);
+                    m.setUpdatedAt(now);
+                    mapper.updateConfidence(m.getId(), decayed, now);
+                    auditLog("decay", m.getDirectory(), m.getUserId(), m.getPath(),
+                        "DECAY_JOB", decayed, null);
+                    updated++;
+                } catch (Exception e) {
+                    log.warn("persistDecay failed for path {}: {}", m.getPath(), e.getMessage());
+                }
+            }
+        }
+        log.info("persistDecay: userId={}, processed={}, updated={}", userId, memories.size(), updated);
+        return updated;
+    }
+
+    /** 记忆整合 — 聚类+精炼+降权（不直接删除） */
+    public void consolidate(String directory, String userId) {
+        if (!AgentRTProp.INSTANCE.getMemory().isEnabled()) return;
+        if (!MemoryConsolidator.tryAcquireLock(userId)) {
+            log.info("Consolidate skipped: lock held for userId={}", userId);
+            return;
+        }
+        try {
+            // 获取该用户所有记忆
+            List<Memory> allMemories = store().search("", directory, userId, 100, 0);
+            if (allMemories.size() < MemoryConsolidator.MIN_CLUSTER_SIZE) {
+                log.info("Consolidate skipped: only {} memories for userId={}", allMemories.size(), userId);
+                return;
+            }
+
+            // 聚类
+            List<List<Memory>> clusters = MemoryConsolidator.cluster(allMemories, 0.8);
+            int refinedCount = 0;
+            int downgradedCount = 0;
+
+            for (List<Memory> cluster : clusters) {
+                // 精炼：≥5条→1条精华
+                MemoryConsolidator.ConsolidationResult result = MemoryConsolidator.refine(cluster, userId, directory);
+                if (!result.isSkipped()) {
+                    // 写入精炼后的记忆（被动来源，conf=0.7）
+                    MemoryType type = result.getType();
+                    store().write(directory, userId, result.getPath(), result.getRefinedContent(), type, result.getRefinedContent(), MemorySource.PASSIVE.getInitConfidence(), MemorySource.PASSIVE);
+                    refinedCount++;
+
+                    // 对原cluster中低价值记忆降权（不删除）
+                    List<Memory> lowValue = MemoryConsolidator.findDowngradeCandidates(cluster, 0.3);
+                    if (!lowValue.isEmpty()) {
+                        MemoryConsolidator.downgrade(lowValue);
+                        downgradeConfidence(lowValue);
+                        downgradedCount += lowValue.size();
+                    }
+                }
+            }
+            log.info("Consolidation completed: userId={}, clusters={}, refined={}, downgraded={}",
+                userId, clusters.size(), refinedCount, downgradedCount);
+        } catch (Exception e) {
+            log.warn("Consolidation failed: {}", e.getMessage(), e);
+        } finally {
+            MemoryConsolidator.releaseLock(userId);
+        }
+    }
+
+    /** 搜索命中reinforce — 被引用的记忆confidence回升到init×0.8，异步持久化 */
+    private void reinforceAsync(List<Memory> results) {
+        if (results == null || results.isEmpty()) return;
+        var mapper = MapperHolder.INSTANCE != null ? MapperHolder.INSTANCE.memoryMapper : null;
+        if (mapper == null) return;
+        for (Memory m : results) {
+            try {
+                MemorySource source = MemorySource.fromString(m.getSource());
+                double initConf = source != null ? source.getInitConfidence() : MemorySource.ACTIVE.getInitConfidence();
+                double reinforced = ConfidenceCalculator.reinforce(initConf);
+                double currentConf = m.getConfidence() != null ? m.getConfidence() : 0;
+                if (reinforced > currentConf) {
+                    long now = System.currentTimeMillis();
+                    m.setConfidence(reinforced);
+                    m.setUpdatedAt(now);
+                    mapper.updateConfidence(m.getId(), reinforced, now);
+                    auditLog("reinforce", m.getDirectory(), m.getUserId(), m.getPath(),
+                        source != null ? source.name() : "UNKNOWN", reinforced, null);
+                }
+            } catch (Exception e) {
+                log.warn("reinforceAsync failed for path {}: {}", m.getPath(), e.getMessage());
+            }
+        }
+    }
+
+    /** 异步审计 — 不阻塞主流程 */
+    private void auditLog(String operation, String directory, String userId, String path,
+                          String source, Double confidence, String content) {
+        try {
+            var mapper = MapperHolder.INSTANCE != null ? MapperHolder.INSTANCE.memoryMapper : null;
+            AuditLog auditLog = new AuditLog(mapper);
+            auditLog.logAsync(AuditLog.record(operation, directory, userId, path, source, confidence, content));
+        } catch (Exception e) {
+            log.warn("AuditLog failed: {}", e.getMessage());
+        }
     }
 }

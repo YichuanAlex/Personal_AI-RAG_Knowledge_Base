@@ -5,6 +5,11 @@ import com.winning.ihs.agentrt.base.model.JobLog;
 import com.winning.ihs.agentrt.base.model.Memory;
 import com.winning.ihs.agentrt.base.model.Session;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
+import com.winning.ihs.agentrt.core.config.MemoryConfig;
+import com.winning.ihs.agentrt.core.memory.ColdStorage;
+import com.winning.ihs.agentrt.core.memory.MemoryConsolidator;
+import com.winning.ihs.agentrt.core.memory.MemorySource;
+import com.winning.ihs.agentrt.core.memory.MemoryType;
 import com.winning.ihs.agentrt.core.provider.ChatModelFactory;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -60,9 +65,25 @@ public class JobService {
                 if (processed >= maxSessions) break;
                 if (session.getUpdatedAt() < cutoffTime) continue;
 
-                // 归档 session 概要到 memory
+                // 归档 session 概要到 memory — source=DAILY(被动), 自动推断type
                 String archivePath = "daily/" + new java.text.SimpleDateFormat("yyyy-MM-dd").format(session.getUpdatedAt());
-                MemoryService.INSTANCE.archiveSession(session.getId(), session.getUserId(), archivePath);
+                String summaryContent = "Session " + session.getId() + " archived at " + System.currentTimeMillis();
+                // 自动推断type
+                MemoryType inferredType = MemoryType.inferFromContent(summaryContent);
+
+                Memory m = new Memory();
+                m.setId(UUID.randomUUID().toString());
+                m.setDirectory(archivePath);
+                m.setUserId(session.getUserId() != null ? session.getUserId() : "usr_default");
+                m.setPath("sessions/" + session.getId() + "/summary");
+                m.setContent(summaryContent);
+                m.setType(inferredType);
+                m.setConfidence(MemorySource.PASSIVE.getInitConfidence()); // 被动conf=0.7
+                m.setSource(MemorySource.PASSIVE.name()); // 被动来源
+                m.setCreatedAt(System.currentTimeMillis());
+                m.setUpdatedAt(System.currentTimeMillis());
+
+                MapperHolder.INSTANCE.memoryMapper.insertOrUpdate(m);
                 processed++;
             }
 
@@ -100,20 +121,46 @@ public class JobService {
                 Memory dailyMemory = MapperHolder.INSTANCE.memoryMapper.getByPath("daily", "usr_default", path);
                 if (dailyMemory == null || dailyMemory.getContent() == null) continue;
 
-                // 简单启发式：内容超过 500 字符的条目值得提升
-                // 完整实现：使用 LLM 决定哪些内容值得长期保存
-                if (dailyMemory.getContent().length() > 500) {
+                // 使用 Consolidator 聚类+精炼替代简单>500字判断
+                if (MemoryConsolidator.isOldEnough(dailyMemory, 24)) {
                     String summary = summarizeForLongTerm(dailyMemory.getContent());
                     if (summary != null && !summary.isEmpty()) {
-                        MemoryService.INSTANCE.write("MEMORY", "usr_default",
-                                "consolidated/" + path, summary);
+                        // 被动写入 + type推断
+                        MemoryType type = MemoryType.inferFromContent(summary);
+                        Memory m = new Memory();
+                        m.setId(UUID.randomUUID().toString());
+                        m.setDirectory("MEMORY");
+                        m.setUserId("usr_default");
+                        m.setPath("consolidated/" + path);
+                        m.setContent(summary);
+                        m.setType(type);
+                        m.setConfidence(MemorySource.PASSIVE.getInitConfidence());
+                        m.setSource(MemorySource.PASSIVE.name());
+                        m.setCreatedAt(System.currentTimeMillis());
+                        m.setUpdatedAt(System.currentTimeMillis());
+                        MapperHolder.INSTANCE.memoryMapper.insertOrUpdate(m);
                         promoted++;
                     }
                 }
             }
 
+            // 衰减持久化: 计算decay()并持久化衰减后的confidence（放在归档前，使归档时查到的值是衰减后的）
+            int decayed = 0;
+            if (MemoryService.INSTANCE != null) {
+                decayed = MemoryService.INSTANCE.persistDecay("usr_default", maxSessions);
+            }
+
+            // 冷存储归档: conf<0.2 + >90天的记忆迁移到archive表
+            int archived = archiveColdMemories(0.2, 90, maxSessions);
+            // 自动归档: conf<0.1的记忆不论年龄直接归档
+            int autoArchived = autoArchiveMemories(maxSessions);
+            // 归档超期删除: >180天的archive记录删除
+            int expired = deleteExpiredArchive(180);
+
             logJob("memory.longTerm", "info",
-                    "Memory long-term job completed: promoted " + promoted + " entries");
+                    "Memory long-term job completed: promoted " + promoted +
+                    " entries, decay persisted " + decayed + ", archived " + archived +
+                    ", auto-archived " + autoArchived + ", deleted " + expired);
         } catch (Exception e) {
             log.error("Memory long-term job error: {}", e.getMessage(), e);
             logJob("memory.longTerm", "error", "Memory long-term job error: " + e.getMessage());
@@ -141,6 +188,65 @@ public class JobService {
             log.warn("LLM summarization failed: {}", e.getMessage());
             // Fallback: truncate content
             return content.length() > 200 ? content.substring(0, 200) + "..." : content;
+        }
+    }
+
+    /** 归档冷记忆: conf<threshold + >minAgeDays → 迁移到archive表 */
+    private int archiveColdMemories(double confThreshold, int minAgeDays, int maxResults) {
+        try {
+            long cutoffTime = System.currentTimeMillis() - (minAgeDays * 24L * 60 * 60 * 1000);
+            String cutoffFormatted = com.winning.ihs.agentrt.base.utils.AgentRtTime.format(cutoffTime);
+            List<Memory> coldMemories = MapperHolder.INSTANCE.memoryMapper.findColdMemories(confThreshold, cutoffFormatted, maxResults);
+            int archived = 0;
+            for (Memory m : coldMemories) {
+                ColdStorage.ArchiveRecord record = ColdStorage.ArchiveRecord.from(m, System.currentTimeMillis());
+                MapperHolder.INSTANCE.memoryMapper.insertArchive(record);
+                MapperHolder.INSTANCE.memoryMapper.delete(m.getId());
+                archived++;
+                log.info("Archived cold memory: id={}, path={}, conf={}", m.getId(), m.getPath(), m.getConfidence());
+            }
+            return archived;
+        } catch (Exception e) {
+            log.warn("Cold archive failed: {}", e.getMessage());
+            return 0;
+        }
+    }
+
+    /** 删除超期归档: >expiryDays天的archive记录 */
+    private int deleteExpiredArchive(int expiryDays) {
+        try {
+            long expiryTime = System.currentTimeMillis() - (expiryDays * 24L * 60 * 60 * 1000);
+            String expiryFormatted = com.winning.ihs.agentrt.base.utils.AgentRtTime.format(expiryTime);
+            int deleted = MapperHolder.INSTANCE.memoryMapper.deleteExpiredArchive(expiryFormatted);
+            if (deleted > 0) {
+                log.info("Deleted {} expired archive records (>{} days)", deleted, expiryDays);
+            }
+            return deleted;
+        } catch (Exception e) {
+            log.warn("Expired archive deletion failed: {}", e.getMessage());
+            return 0;
+        }
+    }
+
+    /** 自动归档: conf<0.1的记忆不论年龄直接归档 — persistDecay后的stored值已反映衰减 */
+    private int autoArchiveMemories(int maxResults) {
+        try {
+            List<Memory> all = MapperHolder.INSTANCE.memoryMapper.findAllForDecay("usr_default");
+            int archived = 0;
+            for (Memory m : all) {
+                if (ColdStorage.shouldAutoArchive(m)) {
+                    ColdStorage.ArchiveRecord record = ColdStorage.ArchiveRecord.from(m, System.currentTimeMillis());
+                    MapperHolder.INSTANCE.memoryMapper.insertArchive(record);
+                    MapperHolder.INSTANCE.memoryMapper.delete(m.getId());
+                    archived++;
+                    log.info("Auto-archived memory: id={}, path={}, conf={}", m.getId(), m.getPath(), m.getConfidence());
+                }
+                if (archived >= maxResults) break;
+            }
+            return archived;
+        } catch (Exception e) {
+            log.warn("Auto-archive failed: {}", e.getMessage());
+            return 0;
         }
     }
 

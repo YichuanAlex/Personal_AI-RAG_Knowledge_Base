@@ -1,0 +1,52 @@
+table: agentrt_audit_log
+description: 记忆旁路审计日志表 — 记录所有记忆写入操作(who/when/what/source/confidence)，异步写入不阻塞主流程，无Mapper时降级为内存存储。180天可查。
+phase: 3-4
+columns:
+  - name: id
+    type: TEXT
+    nullable: false
+    description: 审计记录唯一标识(UUID)，由AuditLog.record()自动生成
+  - name: operation
+    type: TEXT
+    nullable: false
+    description: 操作类型(write / append / remove)
+  - name: directory
+    type: TEXT
+    nullable: true
+    description: 记忆作用域目录
+  - name: user_id
+    type: TEXT
+    nullable: true
+    description: 操作用户ID
+  - name: path
+    type: TEXT
+    nullable: true
+    description: 记忆路径
+  - name: source
+    type: TEXT
+    nullable: true
+    description: 写入来源(ACTIVE / FLUSH / PASSIVE)，见MemorySource枚举
+  - name: confidence
+    type: FLOAT
+    nullable: true
+    description: 操作时的置信度值
+  - name: content_snippet
+    type: TEXT
+    nullable: true
+    description: 内容摘要(自动截断至100字符)
+  - name: timestamp
+    type: CHAR(19)
+    nullable: false
+    description: 操作时间戳(Unix毫秒)
+indexes:
+  - name: idx_audit_user_id
+    columns: [user_id]
+  - name: idx_audit_timestamp
+    columns: [timestamp]
+constraints:
+  - type: primary_key
+    columns: [id]
+notes:
+  - 降级机制: 无Mapper时审计记录存内存(CopyOnWriteArrayList)，不阻塞主流程
+  - 查询方法: queryByUserId(按用户)、queryByPath(按路径)，均限制100条
+  - 异步写入: MemoryService.write/append/remove操作后调auditLog()异步记录

@@ -1,4 +1,4 @@
-import type { Session } from "agt-util/sdk/client"
+import type { Session } from "../shared/sdk/client"
 
 type SessionRoot = {
   session: Session[]

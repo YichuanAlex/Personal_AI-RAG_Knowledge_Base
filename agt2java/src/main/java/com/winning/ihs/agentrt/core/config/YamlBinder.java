@@ -76,6 +76,9 @@ class YamlBinder {
             // Bundles
             ExtendedConfigBinder.bindBundles(props, root);
 
+            // Avatar
+            ExtendedConfigBinder.bindAvatar(props, root);
+
             // Tools
             ExtendedConfigBinder.bindTools(props, (Map<String, Object>) root.get("tools"));
 

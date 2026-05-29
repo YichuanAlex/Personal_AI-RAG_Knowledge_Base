@@ -1,6 +1,6 @@
 import { reactive, toRaw, watch } from "vue"
 import { produce, type Draft } from "immer"
-import { Encode } from "agt-util/Encode"
+import { Encode } from "../agutils/Encode"
 import { usePlatform } from "../../runtime/platform/PlatformContext"
 
 type PersistTarget = { key: string; legacy?: string[] }

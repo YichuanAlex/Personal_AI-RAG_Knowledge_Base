@@ -3,8 +3,8 @@ import {
   Part as PartType,
   type PermissionRequest,
   ToolPart,
-} from "agt-util/sdk/client"
-import { ArrayUtil } from "agt-util/ArrayUtil"
+} from "../shared/sdk/client"
+import { ArrayUtil } from "../shared/agutils/ArrayUtil"
 import { computed, type ComputedRef } from "vue"
 import type { SessionDataContext } from "../session/SessionDataContext"
 import type { QuestionRequestLite, SurfaceRequest } from "../session/SessionDataContext"

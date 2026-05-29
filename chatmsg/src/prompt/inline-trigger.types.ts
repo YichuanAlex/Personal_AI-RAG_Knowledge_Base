@@ -32,6 +32,10 @@ export interface InlineTriggerSpec {
   label?: string
   /** 命令面板副文案 */
   description?: string
+  /**
+   * 命令面板排序权重（越小越靠前）；未设置时按 {@link prefix} 字母序排在已设置项之后。
+   */
+  paletteOrder?: number
   /** 触发后：阻止默认 Enter 发送（补全/弹窗场景通常需要） */
   interceptEnter?: boolean
   /**
