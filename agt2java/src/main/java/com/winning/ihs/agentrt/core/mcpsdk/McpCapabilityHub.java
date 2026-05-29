@@ -14,18 +14,19 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
- * MCP 工具聚合器 — 从已连接的 MCP 客户端聚合工具、提示和资源信息。
+ * MCP 能力中枢 — 从已连接的 MCP 客户端聚合工具/提示/资源。
  * 从 McpClientService 中提取的独立类，负责遍历所有客户端并汇总能力列表。
  * 跳过非 connected 状态的客户端，处理聚合过程中的运行时断线。
+ * 工具调用执行（含熔断+超时）由 McpClientService.callTool() 统一处理。
  */
-class McpToolAggregator {
+class McpCapabilityHub {
 
-    private static final Logger log = LoggerFactory.getLogger(McpToolAggregator.class);
+    private static final Logger log = LoggerFactory.getLogger(McpCapabilityHub.class);
     private final Map<String, McpSyncClient> clients;
     private final Map<String, String> statusMap;
     private final McpReconnectManager reconnectManager;
 
-    McpToolAggregator(Map<String, McpSyncClient> clients, Map<String, String> statusMap,
+    McpCapabilityHub(Map<String, McpSyncClient> clients, Map<String, String> statusMap,
                       McpReconnectManager reconnectManager) {
         this.clients = clients;
         this.statusMap = statusMap;
@@ -33,6 +34,7 @@ class McpToolAggregator {
     }
 
     /** 聚合所有已连接客户端的工具列表 — 构造 key = 客户端名_工具名，跳过非 connected 客户端 */
+    @SuppressWarnings("unchecked")
     List<McpToolInfo> aggregateTools() {
         List<McpToolInfo> allTools = new ArrayList<>();
         for (Map.Entry<String, McpSyncClient> entry : clients.entrySet()) {
@@ -42,7 +44,16 @@ class McpToolAggregator {
             try {
                 for (McpSchema.Tool tool : client.listTools().tools()) {
                     String toolKey = sanitize(clientName) + "_" + sanitize(tool.name());
-                    allTools.add(new McpToolInfo(toolKey, tool.name(), clientName, tool.description()));
+                    // 提取 inputSchema（MCP SDK 中为 JsonSchema record，转为 Map 表示）
+                    Map<String, Object> schema = null;
+                    if (tool.inputSchema() != null) {
+                        schema = new java.util.HashMap<>();
+                        schema.put("type", tool.inputSchema().type());
+                        if (tool.inputSchema().properties() != null) schema.put("properties", tool.inputSchema().properties());
+                        if (tool.inputSchema().required() != null) schema.put("required", tool.inputSchema().required());
+                        if (tool.inputSchema().additionalProperties() != null) schema.put("additionalProperties", tool.inputSchema().additionalProperties());
+                    }
+                    allTools.add(new McpToolInfo(toolKey, tool.name(), clientName, tool.description(), schema));
                 }
             } catch (Exception e) {
                 log.error("Failed to list tools from MCP client {}: {}", clientName, e.getMessage());
@@ -50,19 +61,6 @@ class McpToolAggregator {
             }
         }
         return allTools;
-    }
-
-    /** 调用指定客户端的指定工具 — 直接委托给 MCP 客户端执行，失败时触发重连 */
-    McpSchema.CallToolResult callTool(String clientName, String toolName, Map<String, Object> arguments) {
-        McpSyncClient client = clients.get(clientName);
-        if (client == null) throw new IllegalArgumentException("MCP client not connected: " + clientName);
-        try {
-            return client.callTool(new McpSchema.CallToolRequest(toolName, arguments));
-        } catch (Exception e) {
-            log.error("Failed to call tool {} on MCP client {}: {}", toolName, clientName, e.getMessage());
-            reconnectManager.handleRuntimeDisconnect(clientName, e);
-            throw new RuntimeException("MCP tool call failed", e);
-        }
     }
 
     /** 聚合所有已连接客户端的提示列表 — key = 客户端名:提示名 */
@@ -107,7 +105,7 @@ class McpToolAggregator {
             if ("connected".equals(statusMap.get(name))) {
                 try {
                     for (McpSchema.Tool tool : entry.getValue().listTools().tools()) {
-                        String rtName = name + "_" + tool.name();
+                        String rtName = sanitize(name) + "_" + sanitize(tool.name());
                         result.add(new McpToolCallback(name, entry.getValue(), tool, rtName,
                                 clients, reconnectManager::handleRuntimeDisconnect));
                     }

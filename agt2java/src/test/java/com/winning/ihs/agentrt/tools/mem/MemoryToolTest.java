@@ -48,7 +48,7 @@ class MemoryToolTest {
         @Test
         void memoryServiceNotAvailableReturnsError() {
             if (MemoryService.INSTANCE == null) {
-                Map<String, Object> result = tool.memoryAppend("MEMORY", "usr_default", "test", "content");
+                Map<String, Object> result = tool.memoryAppend("MEMORY", "usr_default", "test", "content", null, null);
                 assertThat(result).containsKey("code");
             }
         }
@@ -60,7 +60,7 @@ class MemoryToolTest {
         @Test
         void memoryServiceNotAvailableReturnsError() {
             if (MemoryService.INSTANCE == null) {
-                Map<String, Object> result = tool.memoryWrite("MEMORY", "usr_default", "test", "content");
+                Map<String, Object> result = tool.memoryWrite("MEMORY", "usr_default", "test", "content", null, null);
                 assertThat(result).containsKey("code");
             }
         }

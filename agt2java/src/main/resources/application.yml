@@ -66,7 +66,7 @@ logging:
     reactor.netty.http.client: DEBUG
 
 server:
-  port: 5700
+  port: 5600
   hostname: "0.0.0.0"
 
 profiles:

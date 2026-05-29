@@ -103,7 +103,7 @@
 McpSearchTool.execute(query, server, topK)
 
 Step 1: 获取候选集
-    → McpToolAggregator.getToolCallbacks() 获取所有 MCP 工具
+    → McpCapabilityHub.getToolCallbacks() 获取所有 MCP 工具
     → 如果 server 参数非空 → 仅保留该 server 的工具
     → 按 AgentInfo 权限过滤（同 ToolResolver 的 allowList 过滤）
 
@@ -192,7 +192,7 @@ McpSearchTool（tools/mcp/）
 
 McpToolIndex（core/mcpsdk/）— 工具索引（可选优化）
   → 维护 toolName → (serverName, description, schemaKeywords) 的倒排索引
-  → McpToolAggregator 注册工具时同步更新索引
+  → McpCapabilityHub 注册工具时同步更新索引
   → McpSearchTool 查询时直接用索引而非遍历全部工具
   → 搜索性能从 O(N) 降到 O(K)
 
@@ -378,8 +378,8 @@ McpToolCallback.call() 改造：
   · dangerous → 拒绝注册 + warn 日志 + GlobalBus 事件
 
 集成点：
-  McpToolAggregator.getToolCallbacks() 注册前 → scanner.scan(tool.description)
-  McpToolAggregator.getResources()/getPrompts() 同理扫描
+  McpCapabilityHub.getToolCallbacks() 注册前 → scanner.scan(tool.description)
+  McpCapabilityHub.getResources()/getPrompts() 同理扫描
 ```
 
 ### 3.2 工具注解映射（MCP Annotations）
@@ -398,7 +398,7 @@ McpToolCallback 扩展：
     boolean destructive   // annotations.destructiveHint
     boolean openWorld     // annotations.openWorldHint
 
-  McpToolAggregator.getToolCallbacks() 注册时：
+  McpCapabilityHub.getToolCallbacks() 注册时：
     从 CallToolResult 的 tool.annotations 读取注解
     设置到 McpToolCallback 对象
 
@@ -566,10 +566,10 @@ McpConnectionManager.buildSyncClient() 改造：
 
   McpClientService 新增 refreshToolList(name)：
     → 对指定 server 重新调用 client.listTools()
-    → McpToolAggregator 重建该 server 的工具列表
+    → McpCapabilityHub 重建该 server 的工具列表
     → 不影响其他 server
 
-  McpToolAggregator 新增 replaceServerTools(name, newCallbacks)：
+  McpCapabilityHub 新增 replaceServerTools(name, newCallbacks)：
     → 移除旧工具 → 添加新工具 → 保持其他 server 工具不变
 ```
 
@@ -664,7 +664,7 @@ Spring AI @Tool 方法参数校验：
 ```
 agentrt-mcp-server 工具代理：
 
-  McpToolAggregator.getToolCallbacks() → 遍历所有已连接 MCP Server 的工具
+  McpCapabilityHub.getToolCallbacks() → 遍历所有已连接 MCP Server 的工具
   → 对每个工具创建代理 @Tool 方法
   → 代理方法调用底层 McpSyncClient.callTool()
 
@@ -734,21 +734,21 @@ McpRootsHandler（core/mcpsdk/）：
 
 ## 6. 架构重构建议
 
-### 6.1 McpToolAggregator 拆分
+### 6.1 McpCapabilityHub 拆分
 
-**现状**：McpToolAggregator 同时负责工具聚合、资源聚合、提示词聚合、工具列表刷新。职责过重。
+**现状**：McpCapabilityHub 同时负责工具聚合、资源聚合、提示词聚合、工具列表刷新。职责过重。
 
 **方案**：
 
 ```
 拆分为 4 个聚合器：
 
-  McpToolAggregator     — 仅聚合工具（ToolCallback）
+  McpCapabilityHub     — 仅聚合工具（ToolCallback）
   McpResourceAggregator — 仅聚合资源（McpResource）
   McpPromptAggregator   — 仅聚合提示词（McpPrompt）
   McpDiscoveryManager   — 统一编排三者，对外提供 getToolCallbacks() / getResources() / getPrompts()
 
-  McpClientService 持有 McpDiscoveryManager 而非直接持有 McpToolAggregator
+  McpClientService 持有 McpDiscoveryManager 而非直接持有 McpCapabilityHub
 ```
 
 ### 6.2 McpClientService 状态封装
