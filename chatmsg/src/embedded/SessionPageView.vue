@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { UserMessage } from "../shared/sdk"
+import type { UserMessage, SessionStatus, Todo } from "../shared/sdk"
 import { computed, nextTick, onBeforeUnmount, onMounted, provide, reactive, ref, watch } from "vue"
 import { PageState } from "../sespage/PageState"
 import { PageHandlers } from "../sespage/PageHandlers"
@@ -20,7 +20,8 @@ import { useSessionSSE } from "../session/useSessionSSE"
 import { encodeWorkspaceDirectoryForUrl } from "../runtime/paths/SessionPathUtils"
 import {
   postPromptAsync,
-  postTodoExecuteAsync,
+  putTodoStatusById,
+  sendSinglePromptAsync,
   fetchSessionMeta,
   fetchSessionMessages,
   fetchAgentrtConfig,
@@ -31,7 +32,7 @@ import {
   fetchAllSessionStatus,
   fetchSessionTodos, setUserId,
 } from "../session/SessionApi"
-import { setPersistedSessionTodos } from "../session/sessionTodoUiState"
+import { setPersistedSessionTodos, isTodoCompleted } from "../session/sessionTodoUiState"
 import { buildPromptPartsForUpload, extractDocxWithMammoth, type PromptPartBody } from "../prompt/chatUploadParts"
 import { applyApiMessagesToStore } from "../session/ApiMessageAdapter"
 import { publishA2uiSurfaceStore, publishA2uiResolvedSurfaceIds } from "../shared/a2ui/a2uiSurfaceStoreBridge"
@@ -266,8 +267,8 @@ function startTodoPolling(sid: string) {
     try {
       const todos = await fetchSessionTodos(sid, props.directory)
       if (todos.length > 0) {
+        // 仅更新 DB 缓存，供 reconcile 合并；不覆盖 store.todo（SSE 实时数据）
         setPersistedSessionTodos(sid, todos)
-        store.todo[sid] = todos
       }
     } catch {
       /* 轮询失败忽略，下个周期重试 */
@@ -288,77 +289,25 @@ const sessionCtx = SessionDataContext.provide({
   getCurrentAgentName: () => selectedAgent.value ?? "",
   onQuestionReply: ({ requestID, answers }) => postQuestionReply(requestID, props.directory, answers),
   onQuestionReject: ({ requestID }) => postQuestionReject(requestID, props.directory),
-  onTodoExecute: async ({ todo, sessionID, executeAll }) => {
-    const content = typeof todo.content === "string" ? todo.content.trim() : ""
-    if (!content) return
-    const sid = sessionID || params.id
-    if (!sid || sid === pendingSessionKey()) return
-    const isExecuteAllRequest = Boolean(executeAll)
-    if (!isExecuteAllRequest && (deps.promptSubmitHandler.sending.value || deps.promptSubmitHandler.aborting.value)) return
-    if (isExecuteAllRequest && deps.promptSubmitHandler.aborting.value) return
-
-    // 「开始执行」使用当前下拉框选中的智能体，不做自动切换
-    // 用户先手动切换到想要的智能体（如 mdt、build 等），再点击「开始执行」
-    const effectiveAgent = selectedAgent.value
-
-    deps.promptSubmitHandler.sending.value = true
-    store.session_status[sid] = { type: "busy" }
-    // 批量执行态由 todo.updated（in_progress）+ session busy 推导，见 isBatchExecutionActive
-    const prompt = isExecuteAllRequest ? `请执行以下待办项：${content}` : content
-    try {
-      if (isExecuteAllRequest) {
-        /** "开始执行"用 todo/execute_async，后端触发 promptSyntheticUser，
-         *  消息标记为 synthetic，前端自动隐藏用户消息，只显示 agent 执行过程。 */
-        await postTodoExecuteAsync(
-          "",
-          sid,
-          props.directory,
-          prompt,
-          {
-            agent: effectiveAgent,
-            model: {
-              providerID: selectedModel.value.providerID,
-              modelID: selectedModel.value.modelID,
-            },
-          },
-          props.systemPrompt,
-          true,
-        )
-      } else {
-        await postTodoExecuteAsync(
-          "",
-          sid,
-          props.directory,
-          prompt,
-          {
-            agent: effectiveAgent,
-            model: {
-              providerID: selectedModel.value.providerID,
-              modelID: selectedModel.value.modelID,
-            },
-          },
-          props.systemPrompt,
-          true,
-        )
-      }
-      // 启动待办进度轮询（执行期间每 2s 拉取最新 todo 状态）
-      startTodoPolling(sid)
-    } catch (e) {
-      deps.promptSubmitHandler.sending.value = false
-      store.session_status[sid] = { type: "idle" }
-      const msg = e instanceof Error ? e.message : String(e)
-      deps.promptSubmitHandler.lastError.value = msg
-      ToastArk.showToast({
-        title: "待办执行失败",
-        description: msg,
-        variant: "error",
-      })
-    }
-  },
   requestScrollToBottom: () => state.autoScroll.forceScrollToBottom(),
+  onUpdateTodoStatus: async (sessionID, todoId, status) => {
+    await putTodoStatusById(sessionID, todoId, status, props.directory)
+  },
+  onSendSinglePrompt: (sessionID, content, agent) => {
+    sendSinglePromptAsync(sessionID, content, agent, props.directory, props.systemPrompt)
+      .catch((e) => {
+        const msg = e instanceof Error ? e.message : String(e)
+        ToastArk.showToast({ title: "待办执行失败", description: msg, variant: "error" })
+      })
+    startTodoPolling(sessionID)
+  },
 })
 Object.assign(sessionCtx, { locale: "zh-CN", t: deps.language.t })
 provide("i18n", { locale: "zh-CN", t: deps.language.t })
+
+// 提取编排器 idle 触发函数，供 SSE idle 回调使用（避免在非 setup 上下文调 use）
+const triggerOrchestratorIdle = sessionCtx.triggerOrchestratorIdle
+const triggerOrchestratorCancel = sessionCtx.triggerOrchestratorCancel
 
 // ===== SSE + Transport =====
 const sse = useSessionSSE({
@@ -368,12 +317,19 @@ const sse = useSessionSSE({
     const id = params.id ?? ""
     return id === pendingSessionKey() ? "" : id
   },
+  onReconnect: () => {
+    // SSE 断连后浏览器自动重连成功，重新拉取会话状态防止 UI 卡在 busy
+    const sid = params.id
+    const dir = props.directory
+    if (sid && sid !== pendingSessionKey() && dir) {
+      void rehydrateSessionRuntimeState(sid, dir)
+    }
+  },
   onSessionIdle: () => {
-    stopTodoPolling()
-    deps.promptSubmitHandler.onSessionIdle()
     const sid = params.id ?? ""
+    const dir = props.directory
     if (sid && sid !== pendingSessionKey()) {
-      void fetchSessionTodos(sid, props.directory)
+      void fetchSessionTodos(sid, dir)
         .then((todos) => {
           if (todos.length > 0) {
             setPersistedSessionTodos(sid, todos)
@@ -383,6 +339,9 @@ const sse = useSessionSSE({
         })
         .catch(() => {})
     }
+    deps.promptSubmitHandler.onSessionIdle()
+    // 编排器 idle 推进：SSE idle 时通知编排器推进下一条待办
+    triggerOrchestratorIdle?.()
     if (props.onSessionIdle) {
       props.onSessionIdle({ sessionId: sid })
     }
@@ -408,6 +367,11 @@ deps.promptSubmitHandler.setTransport({
   postPrompt: (sid, dir, legacyTextSummary, opts, partsOverride) =>
     postPromptAsync("", sid, dir, legacyTextSummary, opts, props.systemPrompt, partsOverride),
   abortApi: async (sid, dir) => {
+    // 同步触发编排器取消——必须在 abort fetch 之前，
+    // 因为 SSE idle 先于 abort HTTP 响应到达，
+    // 若 cancel 在 abort 之后才触发，onAgentIdle 已先执行推进了
+    triggerOrchestratorCancel?.()
+
     const base = deps.getSessionBase()
     const prefix = base ? `${base}` : getAgentrtHttpPrefix()
     const url = withDirectory(`${prefix}/session/${encodeURIComponent(sid)}/abort`, dir)
@@ -442,11 +406,44 @@ watch(
   { deep: true },
 )
 
+// 所有待办完成时停止轮询（编排器执行结束后清理定时器）
+watch(
+  () => store.todo,
+  (todos) => {
+    if (!todos || !todoPollTimer.value) return
+    const sid = params.id
+    if (!sid) return
+    const list = todos[sid] as Todo[] | undefined
+    if (!list || list.length === 0) return
+    if (list.every((t) => isTodoCompleted(t))) {
+      stopTodoPolling()
+    }
+  },
+  { deep: true },
+)
+
 async function rehydrateSessionRuntimeState(sid: string, dir: string) {
+  try {
+    const statusMap = await fetchAllSessionStatus(dir)
+    for (const [sessionId, status] of Object.entries(statusMap)) {
+      store.session_status[sessionId] = status as SessionStatus
+    }
+    const st = statusMap[sid]
+    if (st && st.type !== "idle") {
+      sessionPagePromptHandler.sending.value = true
+    } else {
+      // 会话已 idle（含后端无记录的情况），清除可能因 SSE 断连残留的发送态
+      sessionPagePromptHandler.sending.value = false
+      sessionPagePromptHandler.onSessionIdle()
+    }
+  } catch { /* ignore */ }
+
   try {
     const todos = await fetchSessionTodos(sid, dir)
     if (todos.length > 0) {
       setPersistedSessionTodos(sid, todos)
+      // API 返回的 todos 也写入 store.todo，触发 watch → globalSync.data.todo，
+      // 保证 Dock 在初始加载（无 SSE 推送）时也能拿到实时数据
       store.todo[sid] = todos
     }
   } catch { /* ignore */ }

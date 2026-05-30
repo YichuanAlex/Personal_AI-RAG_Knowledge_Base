@@ -257,6 +257,60 @@ export async function fetchAgentrtConfig(directory: string): Promise<Record<stri
   return (await res.json()) as Record<string, unknown>
 }
 
+/** PUT /session/:id/todo/:todoId — 前端编排器按 id 单条更新待办状态 */
+export async function putTodoStatusById(
+  sessionId: string,
+  todoId: string,
+  status: string,
+  directory: string,
+): Promise<void> {
+  const prefix = getAgentrtHttpPrefix()
+  const url = withDirectory(
+    `${prefix}/session/${encodeURIComponent(sessionId)}/todo/${encodeURIComponent(todoId)}`,
+    directory,
+  )
+  const res = await fetch(url, {
+    method: "PUT",
+    headers: getHeaders(),
+    body: JSON.stringify({ status }),
+  })
+  if (!res.ok) {
+    throw new Error(`PUT /session/${sessionId}/todo/${todoId} failed: ${res.status}`)
+  }
+}
+
+/** POST /session/:id/prompt_async — 前端编排器发送单条待办执行 prompt */
+export async function sendSinglePromptAsync(
+  sessionId: string,
+  content: string,
+  agent: string,
+  directory: string,
+  system?: string,
+  defaults = readAgentrtDefaultsFromEnv(),
+): Promise<void> {
+  const prefix = getAgentrtHttpPrefix()
+  const url = withDirectory(
+    `${prefix}/session/${encodeURIComponent(sessionId)}/prompt_async`,
+    directory,
+  )
+  const body: Record<string, unknown> = {
+    parts: [{ type: "text", text: content }],
+    agent,
+    model: defaults.model,
+  }
+  if (system) {
+    body.system = system
+  }
+  const res = await fetch(url, {
+    method: "POST",
+    headers: getHeaders(),
+    body: JSON.stringify(body),
+  })
+  if (res.status !== 204) {
+    throw new Error(`sendSinglePromptAsync: ${res.status} ${await res.text()}`)
+  }
+}
+
 export async function postQuestionReply(requestID: string, directory: string, answers: string[][]): Promise<void> {
   const prefix = getAgentrtHttpPrefix()
   const url = withDirectory(`${prefix}/interact/${encodeURIComponent(requestID)}/reply`, directory)

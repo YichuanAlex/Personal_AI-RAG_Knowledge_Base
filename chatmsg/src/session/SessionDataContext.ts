@@ -1,4 +1,4 @@
-﻿import type {
+import type {
   Message,
   Session,
   Part,
@@ -18,7 +18,6 @@ export type SurfaceRequest = {
   sessionID: string
   surfaceId: string
   tool?: { messageID: string; callID: string }
-  payload?: Record<string, unknown>
 }
 
 /** 问题控件类型 */
@@ -80,11 +79,7 @@ export type SessionDataStore = {
   todo?: {
     [sessionID: string]: Todo[]
   }
-  /** 某会话是否正在执行待办（"开始执行"触发后置 true，idle 后清除） */
-  executingTodos?: {
-    [sessionID: string]: boolean
-  }
-  message: {
+    message: {
     [sessionID: string]: Message[]
   }
   part: {
@@ -108,14 +103,22 @@ export type QuestionReplyFn = (input: { requestID: string; answers: string[][] }
 export type QuestionRejectFn = (input: { requestID: string }) => void
 
 export type NavigateToSessionFn = (sessionID: string) => void
-export type TodoExecuteFn = (input: {
-  sessionID: string
-  todo: Todo
-  index: number
-  sourceTool: string
-  /** 是否为「开始执行」合并提交 */
-  executeAll?: boolean
-}) => void | Promise<void>
+
+/** 编排器回调：按 id 单条更新 todo 状态（调 PUT /session/{sid}/todo/{todoId}） */
+export type UpdateTodoStatusFn = (sessionID: string, todoId: string, status: string) => Promise<void>
+
+/** 编排器回调：发送单条执行 prompt（调 POST /session/{sid}/prompt_async） */
+export type SendSinglePromptFn = (sessionID: string, content: string, agent?: string) => void
+
+/** 编排器 idle 推进回调：SSE idle 时宿主调用，编排器推进到下一条待办 */
+export type OrchestratorIdleFn = () => Promise<void>
+
+/** 编排器取消回调：用户点击 Stop 时宿主调用，编排器停止推进 */
+export type OrchestratorCancelFn = () => void
+
+export type RegisterOrchestratorIdleFn = (fn: OrchestratorIdleFn) => void
+
+export type RegisterOrchestratorCancelFn = (fn: OrchestratorCancelFn) => void
 
 export type GetCurrentAgentNameFn = () => string
 export type RequestScrollToBottomFn = () => void
@@ -129,7 +132,14 @@ export type SessionDataContextProviderProps = {
   onQuestionReply?: QuestionReplyFn
   onQuestionReject?: QuestionRejectFn
   onNavigateToSession?: NavigateToSessionFn
-  onTodoExecute?: TodoExecuteFn
+    /** 编排器回调：按 id 单条更新 todo 状态（调 PUT /session/{sid}/todo/{todoId}） */
+  onUpdateTodoStatus?: UpdateTodoStatusFn
+  /** 编排器回调：发送单条执行 prompt（调 POST /session/{sid}/prompt_async） */
+  onSendSinglePrompt?: SendSinglePromptFn
+  /** 注册编排器 idle 回调：DockLite 组件注册其 orchestrator.onAgentIdle */
+  onRegisterOrchestratorIdle?: RegisterOrchestratorIdleFn
+  /** 注册编排器 cancel 回调：DockLite 组件注册其 orchestrator.cancelOrchestrator */
+  onRegisterOrchestratorCancel?: RegisterOrchestratorCancelFn
   /** 输入区当前选中的智能体（用于待办执行门禁，不自动切换） */
   getCurrentAgentName?: GetCurrentAgentNameFn
   /** 请求滚动到底部（如点击"开始执行"时触发贴底滚动） */
@@ -142,10 +152,21 @@ export type SessionData = {
   directory: string
   respondToPermission?: PermissionRespondFn
   replyToSurface?: SurfaceReplyFn
-  rejectSurface?: SurfaceRejectFn
+  rejectSurface?: SurfaceReplyFn
   replyToQuestion?: QuestionReplyFn
   rejectQuestion?: QuestionRejectFn
-  executeTodo?: TodoExecuteFn
+    /** 编排器回调：按 id 单条更新 todo 状态 */
+  updateTodoStatus?: UpdateTodoStatusFn
+  /** 编排器回调：发送单条执行 prompt */
+  sendSinglePrompt?: SendSinglePromptFn
+  /** 触发编排器 idle 推进（SSE idle 时宿主调用） */
+  triggerOrchestratorIdle?: OrchestratorIdleFn
+  /** 注册编排器 idle 回调 */
+  registerOrchestratorIdle?: RegisterOrchestratorIdleFn
+  /** 触发编排器取消（用户点击 Stop 时宿主调用） */
+  triggerOrchestratorCancel?: OrchestratorCancelFn
+  /** 注册编排器 cancel 回调 */
+  registerOrchestratorCancel?: RegisterOrchestratorCancelFn
   getCurrentAgentName?: GetCurrentAgentNameFn
   requestScrollToBottom?: RequestScrollToBottomFn
   /** 未传 `onNavigateToSession` 时由库内默认实现跳转（与 useSessionList 路径一致） */
@@ -185,6 +206,19 @@ const bundle = SimpleContext.create({
   init: (props: SessionDataContextProviderProps) => {
     const navigateToSession: NavigateToSessionFn =
       props.onNavigateToSession ?? ((sessionID) => defaultNavigateToSession(props.directory, sessionID))
+    // 编排器 idle 回调桥接：DockLite 注册 → SessionPageView 在 SSE idle 时触发
+    let orchestratorIdleFn: OrchestratorIdleFn | undefined
+    const registerOrchestratorIdle: RegisterOrchestratorIdleFn = (fn) => { orchestratorIdleFn = fn }
+    const triggerOrchestratorIdle: OrchestratorIdleFn = () => orchestratorIdleFn?.() ?? Promise.resolve()
+
+    // 编排器 cancel 回调桥接：DockLite 注册 → SessionPageView 在用户 Stop 时触发
+    let orchestratorCancelFn: OrchestratorCancelFn | undefined
+    const registerOrchestratorCancel: RegisterOrchestratorCancelFn = (fn) => { orchestratorCancelFn = fn }
+    const triggerOrchestratorCancel: OrchestratorCancelFn = () => orchestratorCancelFn?.()
+
+    const effectiveRegister = props.onRegisterOrchestratorIdle ?? registerOrchestratorIdle
+    const effectiveRegisterCancel = props.onRegisterOrchestratorCancel ?? registerOrchestratorCancel
+
     return {
       store: props.data,
       directory: props.directory,
@@ -193,7 +227,12 @@ const bundle = SimpleContext.create({
       rejectSurface: props.onSurfaceReject,
       replyToQuestion: props.onQuestionReply,
       rejectQuestion: props.onQuestionReject,
-      executeTodo: props.onTodoExecute,
+            updateTodoStatus: props.onUpdateTodoStatus,
+      sendSinglePrompt: props.onSendSinglePrompt,
+      registerOrchestratorIdle: effectiveRegister,
+      triggerOrchestratorIdle: props.onRegisterOrchestratorIdle ? undefined : triggerOrchestratorIdle,
+      registerOrchestratorCancel: effectiveRegisterCancel,
+      triggerOrchestratorCancel: props.onRegisterOrchestratorCancel ? undefined : triggerOrchestratorCancel,
       getCurrentAgentName: props.getCurrentAgentName,
       requestScrollToBottom: props.requestScrollToBottom,
       navigateToSession,

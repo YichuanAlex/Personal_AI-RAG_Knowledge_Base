@@ -165,6 +165,24 @@ public class SessionController {
         return Result.success(true);
     }
 
+    /**
+     * PUT /{sessionID}/todo/{todoId} — 前端编排器按 id 单条更新待办状态
+     */
+    @PutMapping("/{sessionID}/todo/{todoId}")
+    public Result<Boolean> updateTodoStatusById(@PathVariable String sessionID,
+                                                 @PathVariable String todoId,
+                                                 @RequestBody Map<String, String> body) {
+        String status = body != null ? body.get("status") : null;
+        if (status == null) {
+            return Result.error(400, "status is required");
+        }
+        SessionTodo.UpdateResult result = SessionTodo.updateStatusById(sessionID, todoId, status);
+        if (!result.isOk()) {
+            return Result.error(409, result.getError());
+        }
+        return Result.success(true);
+    }
+
     // ── 修改 ──
 
     /**
