@@ -2,8 +2,9 @@ package com.winning.ihs.agentrt.core.bundle;
 
 import com.winning.ihs.agentrt.core.avatar.GitCommandRunner;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
-import com.winning.ihs.agentrt.core.config.AvatarAuthConfig;
 import com.winning.ihs.agentrt.core.config.BundleConfig;
+import com.winning.ihs.agentrt.core.digitalspace.DigitalSpaceRepoType;
+import com.winning.ihs.agentrt.core.digitalspace.DigitalSpaceSyncService;
 import com.winning.ihs.agentrt.core.config.BundleGitConfig;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -63,6 +64,18 @@ public class GitBundleSyncer {
     }
 
     public static Set<String> syncAllBundles(List<BundleConfig> bundles, Path baseDir) {
+        AgentRTProp props = AgentRTProp.INSTANCE;
+        if (props.getDigitalSpace().getAgents().isConfigured()) {
+            Set<String> changed = new HashSet<>();
+            try {
+                if (DigitalSpaceSyncService.pullRepo(props, DigitalSpaceRepoType.AGENTS, null)) {
+                    changed.add("agents");
+                }
+            } catch (Exception e) {
+                log.warn("Sync agents repo failed: {}", e.getMessage());
+            }
+            return changed;
+        }
         Set<String> changed = new HashSet<>();
         for (BundleConfig bundle : bundles) {
             if (!bundle.isEnabled() || !bundle.hasGit()) continue;
@@ -107,7 +120,16 @@ public class GitBundleSyncer {
     }
 
     public static void ensureConfiguredBundles() {
-        ensureBundles(AgentRTProp.INSTANCE.getBundles(), configBaseDir());
+        AgentRTProp props = AgentRTProp.INSTANCE;
+        if (props.getDigitalSpace().getAgents().isConfigured()) {
+            try {
+                DigitalSpaceSyncService.ensureRepo(props, DigitalSpaceRepoType.AGENTS, null);
+            } catch (Exception e) {
+                log.warn("Ensure agents repo failed: {}", e.getMessage());
+            }
+            return;
+        }
+        ensureBundles(props.getBundles(), configBaseDir());
     }
 
     private static boolean isGitRepo(Path localPath) {

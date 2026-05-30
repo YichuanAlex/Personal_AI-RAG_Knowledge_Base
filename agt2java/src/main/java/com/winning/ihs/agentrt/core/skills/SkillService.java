@@ -7,6 +7,10 @@ import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.config.BundleConfig;
 import com.winning.ihs.agentrt.core.config.SkillsConfig;
 import com.winning.ihs.agentrt.core.project.Instance;
+import com.winning.ihs.agentrt.core.resource.ResourceEntry;
+import com.winning.ihs.agentrt.core.resource.ResourceService;
+import com.winning.ihs.agentrt.core.resource.ResourceType;
+import com.winning.ihs.agentrt.core.skills.SkillFileParser;
 import org.springframework.stereotype.Service;
 
 import java.nio.file.Files;
@@ -46,14 +50,16 @@ public class SkillService {
 
     /** 技能目录扫描器（内部已注入 SkillFileParser） */
     private final SkillScanner scanner;
+    private final SkillFileParser fileParser;
     /** 技能缓存 — 按名称索引的有序 Map，null 表示尚未加载 */
     private LinkedHashMap<String, SkillInfo> cache = null;
 
     /**
      * @param scanner Spring 注入的技能扫描器
      */
-    public SkillService(SkillScanner scanner) {
+    public SkillService(SkillScanner scanner, SkillFileParser fileParser) {
         this.scanner = scanner;
+        this.fileParser = fileParser;
         INSTANCE = this; // 设置全局单例
     }
 
@@ -78,12 +84,16 @@ public class SkillService {
         String home = System.getProperty("user.home");  // 用户主目录
         SkillsConfig skillsConfig = AgentRTProp.INSTANCE.getSkills();
 
-        // === 来源 1：Bundle 目录扫描 ===
-        // 遍历 agentrt.yaml 中所有 enabled 的 bundle，扫描其 path 下的 SKILL.md
-        for (BundleConfig bundle : AgentRTProp.INSTANCE.getBundles()) {
-            if (!bundle.isEnabled()) continue;
-            Path bundlePath = Path.of(bundle.getPath());
-            scanner.scanForSkills(bundlePath, bundle.getId(), discovered);
+        // === 来源 0：数字空间 system / users 仓库 ===
+        if (ResourceService.isDigitalSpaceEnabled() && ResourceService.INSTANCE != null) {
+            contributeDigitalSpaceSkills(discovered);
+        } else {
+            // === 来源 1：Bundle 目录扫描（legacy） ===
+            for (BundleConfig bundle : AgentRTProp.INSTANCE.getBundles()) {
+                if (!bundle.isEnabled()) continue;
+                Path bundlePath = Path.of(bundle.getPath());
+                scanner.scanForSkills(bundlePath, bundle.getId(), discovered);
+            }
         }
 
         // === 来源 2 & 3：外部目录扫描（项目级 + 全局） ===
@@ -183,6 +193,18 @@ public class SkillService {
         // 同步清空斜杠命令注册表，避免缓存刷新期间命令映射不一致 (#16)
         if (SlashSkillRegistry.INSTANCE != null) {
             SlashSkillRegistry.INSTANCE.register(List.of());
+        }
+    }
+
+    private void contributeDigitalSpaceSkills(List<SkillInfo> discovered) {
+        for (ResourceEntry entry : ResourceService.INSTANCE.listByType(ResourceType.SKILL)) {
+            try {
+                discovered.add(fileParser.loadSkillFile(entry.getFilePath(), entry.getSourceId()));
+            } catch (SkillErrors.InvalidError | SkillErrors.NameMismatchError e) {
+                log.warn("Invalid digital space skill {}: {}", entry.getFilePath(), e.getMessage());
+            } catch (Exception e) {
+                log.warn("Failed to load digital space skill {}: {}", entry.getFilePath(), e.getMessage());
+            }
         }
     }
 

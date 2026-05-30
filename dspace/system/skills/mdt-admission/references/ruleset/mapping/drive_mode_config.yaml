@@ -1,0 +1,93 @@
+# 准入驱动模式配置、识别规则与范围预检策略
+# 从 rule_mapping.yaml 拆分而出，按需加载
+
+# ======== 准入驱动模式配置 ========
+# ⚠ 规则隔离原则：不同驱动模式的规则文件互不交叉执行
+#   - DISEASE_DRIVEN: common_rules.yaml + 病种专属规则
+#   - STATUS_DRIVEN: 仅 status_driven_rules.yaml
+drive_modes:
+  DISEASE_DRIVEN:
+    label_zh: "病种驱动"
+    description: "特定病种目录触发的MDT会诊（专病专库模式）"
+    scope_precheck: required
+    default: true
+    rule_files:
+      - "common_rules.yaml"
+      - "{DISEASE}_rules.yaml"
+  STATUS_DRIVEN:
+    label_zh: "状态驱动"
+    description: "急会诊模式，不限病种，基于患者危急状态触发"
+    scope_precheck: none
+    rule_files:
+      - "status_driven_rules.yaml"
+    sub_modes:
+      EMERGENCY:
+        label_zh: "急会诊"
+        sla_minutes: 10
+        priority_override: Priority_High
+        description: "不限病种，触发条件为生命体征不稳定/突发危及生命的急症，10分钟内响应"
+
+# ======== 驱动模式识别规则 ========
+# 识别依据：consultationLevelCode（会诊级别代码）
+# 优先级：STATUS_DRIVEN > DISEASE_DRIVEN
+drive_mode_detection:
+  priority_order:
+    - STATUS_DRIVEN
+    - DISEASE_DRIVEN
+  consultation_level_code_mapping:
+    "977578":
+      mode: STATUS_DRIVEN
+      sub_mode: EMERGENCY
+      label_zh: "急会诊"
+  default_mode: DISEASE_DRIVEN
+  rules:
+    - field: "consultationLevelCode"
+      values: ["977578"]
+      mode: STATUS_DRIVEN
+      sub_mode: EMERGENCY
+
+# ======== 范围预检配置 ========
+# 仅病种驱动模式使用
+# ⚠ 档案扫描兜底：申请诊断与患者档案信息不匹配的情况在临床中常见，可能由多种原因导致
+#   （如数据录入时序差异、信息更新滞后、记录遗漏等）。从患者安全角度，当患者档案中存在
+#   与MDT病种相关的客观证据时，即使申请诊断与MDT病种不匹配，系统也应至少转人工复核而非
+#   直接拒绝。
+scope_precheck:
+  icd_match_first: true
+  text_match_fallback: true
+  profile_scan_fallback: true                    # ICD+文本均无命中时，扫描患者档案兜底
+  
+  # 声明式扫描配置：定义扫描哪些字段、优先级、是否必需
+  # 未来扩展字段只需在此添加配置项，无需修改SKILL.md逻辑
+  profile_scan_config:
+    - field: "conditionSummary"        # 病情摘要
+      priority: 1                      # 扫描优先级（数字越小优先级越高）
+      required: false                  # 是否必需（false表示该字段为空不影响整体扫描）
+      description: "临床概要，包含病情总结"
+    - field: "examinationResults"      # 检查结果
+      priority: 2
+      required: false
+      description: "影像学、内镜等检查结果"
+    - field: "testResults"             # 检验结果
+      priority: 3
+      required: false
+      description: "实验室检验结果（血液、病理等）"
+    - field: "mdtPurpose"              # 会诊目的
+      priority: 4
+      required: false
+      description: "会诊目的描述，可能包含疾病信息"
+    - field: "treatmentSituation"      # 诊疗情况
+      priority: 5
+      required: false
+      description: "当前诊疗情况描述"
+  
+  # 扫描策略：扫描所有配置字段并汇总命中结果，为复核医生提供完整证据链
+  scan_strategy: "all_match"
+  profile_scan_target: "disease_configs.label_zh"  # 匹配目标词表
+  
+  on_profile_match: "manual_review"              # 档案命中→转人工复核
+  profile_match_reason_code: "PROFILE_DISEASE_SUSPECTED"
+  on_no_match: "reject"                          # 档案也未命中→快速拒绝（on_no_match仅在所有兜底均失败后生效）
+  reject_reason_code: "OUT_OF_SCOPE"
+  on_specialty_only: "profile_resolve"
+  specialty_only_reason_code: "DISEASE_TYPE_PENDING_CONFIRMATION"

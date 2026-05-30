@@ -1,0 +1,94 @@
+{
+  "surfaceId": "outpatient_records",
+  "catalogMeta": {
+    "description": "展示患者最新门诊记录（标题、时间、医生）",
+    "mode": "display",
+    "keywords": ["门诊记录", "患者记录", "病历"],
+    "stage": "consultation",
+    "statusCode": "399825205"
+  },
+  "components": [
+    {
+      "id": "page_root",
+      "component": "WSpace",
+      "direction": "vertical",
+      "size": 12,
+      "alignment": "start",
+      "children": ["txt_reply_message", "card_outpatient_block"]
+    },
+    {
+      "id": "txt_reply_message",
+      "component": "WText",
+      "text": { "path": "/replyMessage" },
+      "size": "default"
+    },
+    {
+      "id": "card_outpatient_block",
+      "component": "WCard",
+      "shadow": "always",
+      "children": ["space_card_body"]
+    },
+    {
+      "id": "space_card_body",
+      "component": "WSpace",
+      "direction": "horizontal",
+      "size": 10,
+      "alignment": "start",
+      "children": ["txt_record_icon", "space_content"]
+    },
+    {
+      "id": "txt_record_icon",
+      "component": "WText",
+      "text": { "path": "/recordIcon" },
+      "type": "primary",
+      "size": "large"
+    },
+    {
+      "id": "space_content",
+      "component": "WSpace",
+      "direction": "vertical",
+      "size": 4,
+      "alignment": "start",
+      "children": ["txt_record_title", "space_meta"]
+    },
+    {
+      "id": "txt_record_title",
+      "component": "WText",
+      "text": { "path": "/recordTitle" },
+      "size": "small",
+      "type": "default",
+      "style": {
+        "fontWeight": "500"
+      }
+    },
+    {
+      "id": "space_meta",
+      "component": "WSpace",
+      "direction": "horizontal",
+      "size": 24,
+      "alignment": "center",
+      "children": ["txt_create_time", "txt_create_doctor"]
+    },
+    {
+      "id": "txt_create_time",
+      "component": "WText",
+      "text": { "path": "/createTimeLine" },
+      "type": "info",
+      "size": "small"
+    },
+    {
+      "id": "txt_create_doctor",
+      "component": "WText",
+      "text": { "path": "/createDoctorLine" },
+      "type": "info",
+      "size": "small"
+    }
+  ],
+  "data": {
+    "replyMessage": "好的，已帮您获取该患者最新门诊记录。",
+    "recordIcon": "▣",
+    "recordTitle": "门诊记录",
+    "createTimeLine": "创建时间：03-23 15:45",
+    "createDoctorLine": "创建医生：张医生"
+  }
+}

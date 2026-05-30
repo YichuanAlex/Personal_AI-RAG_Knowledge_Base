@@ -42,6 +42,7 @@ public class AgentFileParser {
                         // String fields
                         if (fm.get("description") instanceof String d) info.setDescription(d);
                         if (fm.get("display_name") instanceof String dn) info.setDisplayName(dn);
+                        if (fm.get("name") instanceof String n && !n.isBlank()) info.setName(n.trim());
                         if (fm.get("mode") instanceof String m) info.setMode(m);
                         if (fm.get("variant") instanceof String v) info.setVariant(v);
                         if (fm.get("color") instanceof String c) info.setColor(c);

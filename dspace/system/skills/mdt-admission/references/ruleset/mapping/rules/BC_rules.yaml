@@ -1,0 +1,40 @@
+# 乳腺癌(BC) MDT准入专属规则
+# 维护者：乳腺肿瘤MDT团队
+# 更新日期：2026-04-29
+# 规则依据：乳腺癌综合治疗强调多学科协作决策
+
+disease_type: BC
+disease_name_zh: "乳腺癌"
+
+rules:
+  - id: BC_ADM_002
+    name: "局部晚期或转移性乳腺癌需MDT综合决策"
+    priority: 95
+    enabled: true
+    conditions:
+      - fact_class: StageFact
+        property: clinicalStageValue
+        operator: in
+        value: ["III", "IIIa", "IIIb", "IIIC", "IV"]
+    conclusion:
+      eligibility_status: Eligible
+      priority_level: Priority_Normal
+      reason_code: STAGE_DECISION
+
+  - id: BC_ADM_003
+    name: "早期可手术候选必须MDT评估"
+    priority: 98
+    enabled: true
+    conditions:
+      - fact_class: StageFact
+        property: clinicalStageValue
+        operator: in
+        value: ["I", "II", "IIa", "IIb"]
+      - fact_class: StageFact
+        property: tnmPattern
+        operator: regex
+        value: "T[1-2]N[0-1]M0"
+    conclusion:
+      eligibility_status: Eligible
+      priority_level: Priority_High
+      reason_code: EARLY_SURGICAL_CANDIDATE

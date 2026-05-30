@@ -1,0 +1,230 @@
+{
+  "surfaceId": "consult_team_selection",
+  "catalogMeta": {
+    "description": "在多个MDT团队方案中进行单选并提交所选方案",
+    "keywords": ["选团队", "团队排期", "会诊方案", "排班", "方案选择"],
+    "stage": "scheduling",
+    "statusCode": "399825203",
+    "mode": "blocking"
+  },
+  "components": [
+    {
+      "id": "page_root",
+      "component": "WSpace",
+      "direction": "vertical",
+      "size": 12,
+      "alignment": "start",
+      "children": [
+        "txt_recognized",
+        "space_time",
+        "radio_group_team",
+        "space_actions"
+      ]
+    },
+    {
+      "id": "txt_recognized",
+      "component": "Text",
+      "text": { "path": "/diagnosisDesc" },
+      "variant": "body"
+    },
+    {
+      "id": "space_time",
+      "component": "WSpace",
+      "size": "small",
+      "alignment": "center",
+      "children": ["txt_time_label", "txt_time_value"]
+    },
+    {
+      "id": "txt_time_label",
+      "component": "Text",
+      "text": "会诊时间：",
+      "variant": "h4"
+    },
+    {
+      "id": "txt_time_value",
+      "component": "Text",
+      "text": { "path": "/selectedTeam/time" },
+      "variant": "h4"
+    },
+    {
+      "id": "radio_group_team",
+      "component": "WiRadioGroup",
+      "modelValue": { "path": "/selectedTeam" },
+      "dataSource": "/teams",
+      "allowDeselect": false,
+      "child": "radio-slot-template",
+      "action": {
+        "event": {
+          "name": "onConsultTeamChange",
+          "context": [
+            {
+              "key": "selectedTeam",
+              "value": { "path": "/selectedTeam" }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "radio-slot-template",
+      "component": "WSpace",
+      "direction": "vertical",
+      "size": "mini",
+      "alignment": "start",
+      "children": ["space_team_title", "desc_team"]
+    },
+    {
+      "id": "space_team_title",
+      "component": "WSpace",
+      "size": "small",
+      "alignment": "center",
+      "style": { "height": "28px" },
+      "children": ["txt_team_name", "txt_team_tag"]
+    },
+    {
+      "id": "txt_team_name",
+      "component": "Text",
+      "text": { "path": "@row.label" },
+      "variant": "body"
+    },
+    {
+      "id": "txt_team_tag",
+      "component": "WTag",
+      "type": { "path": "@row.tagType" },
+      "child": "txt_team_tag_text"
+    },
+    {
+      "id": "txt_team_tag_text",
+      "component": "Text",
+      "text": { "path": "@row.tag" },
+      "variant": "body"
+    },
+    {
+      "id": "desc_team",
+      "component": "WDescriptions",
+      "border": false,
+      "column": 1,
+      "size": "mini",
+      "children": ["desc_team_time", "desc_team_location", "desc_team_doctors"]
+    },
+    {
+      "id": "desc_team_time",
+      "component": "WDescriptionsItem",
+      "label": "会诊时间：",
+      "children": ["txt_team_time"]
+    },
+    {
+      "id": "txt_team_time",
+      "component": "Text",
+      "text": { "path": "@row.timeText" },
+      "variant": "body",
+      "fontWeight": "bold"
+    },
+    {
+      "id": "desc_team_location",
+      "component": "WDescriptionsItem",
+      "label": "会诊地点：",
+      "children": ["txt_team_location"]
+    },
+    {
+      "id": "txt_team_location",
+      "component": "Text",
+      "text": { "path": "@row.location" },
+      "variant": "body"
+    },
+    {
+      "id": "desc_team_doctors",
+      "component": "WDescriptionsItem",
+      "label": "参与医生：",
+      "children": ["space_team_doctors"]
+    },
+    {
+      "id": "space_team_doctors",
+      "component": "WList",
+      "dataSource": "@row.doctors",
+      "child": "doctor-template",
+      "size": "small",
+      "style": { "display": "inline-flex" }
+    },
+    {
+      "id": "doctor-template",
+      "component": "WText",
+      "text": { "path": "@row.doctor" },
+      "size": "small"
+    },
+    {
+      "id": "space_actions",
+      "component": "WSpace",
+      "size": "small",
+      "children": ["btn_select_plan"]
+    },
+    {
+      "id": "btn_select_plan",
+      "component": "WButton",
+      "type": "primary",
+      "size": "default",
+      "action": {
+        "event": {
+          "name": "onSelectConsultPlan",
+          "desc": "保存会诊安排及参与者",
+          "api": {
+            "url": "/apimdt/api/mdt/biz/consultation/arrangement/create"
+          },
+          "context": [
+            {
+              "key": "selectedTeam",
+              "value": { "path": "/selectedTeam" }
+            }
+          ]
+        }
+      },
+      "child": "txt_btn_select_plan"
+    },
+    {
+      "id": "txt_btn_select_plan",
+      "component": "Text",
+      "text": "选择该方案",
+      "variant": "body"
+    }
+  ],
+  "sessionCtxParams": [
+    {
+      "name": "applicationId",
+      "type": "string",
+      "desc": "会诊申请ID"
+    },
+    {
+      "name": "modifierBy",
+      "type": "string",
+      "desc": "当前登录用户"
+    }
+  ],
+  "sessionCtxOutParams": [
+    {
+      "name": "arrangementId",
+      "type": "string",
+      "desc": "排期ID"
+    }
+  ],
+  "a2uiParams": [
+    {
+      "tar": "/teams",
+      "dateType" : "array",
+      "desc": "团队列表",
+      "itemFields": [
+        {
+          "tar":"@row.label",
+          "desc": "团队名称"
+        },
+        {
+          "tar": "@row.time",
+          "desc": "需要推理出的团队会诊时间"
+        },
+        {
+          "tar": "@row.timeText",
+          "desc": "用于显示的时间格式化后的文本，格式：[相对周定位][空格][MM-DD][空格][时段词][空格][HH:MM-HH:MM] 示例： 本周五 04-29 下午 09:30-10:30"
+        }
+      ]
+    }
+  ]
+}

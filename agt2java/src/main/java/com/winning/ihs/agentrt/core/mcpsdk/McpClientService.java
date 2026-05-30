@@ -4,6 +4,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.config.McpConfig;
+import com.winning.ihs.agentrt.core.resource.ResourceService;
 import com.winning.ihs.agentrt.base.utils.GlobalBus;
 import io.modelcontextprotocol.client.McpSyncClient;
 import io.modelcontextprotocol.spec.McpSchema;
@@ -65,10 +66,13 @@ public class McpClientService {
                     log.info("MCP server {} connection failed, scheduling reconnect (attempt 0)", name);
                 } else {
                     statusMap.put(name, "failed");
-                    log.error("Failed to initialize MCP server {}: {}", name, e.getMessage());
-                }
+                log.error("Failed to initialize MCP server {}: {}", name, e.getMessage());
             }
         }
+        if (ResourceService.INSTANCE != null && ResourceService.isDigitalSpaceEnabled()) {
+            ResourceService.INSTANCE.registerNewMcps(AgentRTProp.INSTANCE);
+        }
+    }
     }
     /** 连接指定 MCP 服务端 — 根据类型选择本地或远程连接方式，失败时安排重连 */
     public McpClientInfo connect(String name) {

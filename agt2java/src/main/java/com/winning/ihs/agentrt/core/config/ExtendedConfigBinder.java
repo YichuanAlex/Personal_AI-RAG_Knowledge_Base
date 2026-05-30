@@ -167,6 +167,68 @@ class ExtendedConfigBinder {
     static void bindAvatar(AgentRTProp props, Map<String, Object> root) {
         ProviderAgentBinder.bindAvatar(props, root);
     }
+    /** 绑定数字空间配置 — 从 YAML 的 digital_space 段解析 repo_root、repos、sync、auth */
+    @SuppressWarnings("unchecked")
+    static void bindDigitalSpace(AgentRTProp props, Map<String, Object> root) {
+        if (root == null) return;
+        Map<String, Object> map = (Map<String, Object>) root.get("digital_space");
+        if (map == null) map = (Map<String, Object>) root.get("digitalSpace");
+        if (map == null) return;
+
+        DigitalSpaceConfig cfg = props.getDigitalSpace();
+        if (map.get("repo_root") instanceof String s) cfg.setRepoRoot(s);
+        else if (map.get("repoRoot") instanceof String s) cfg.setRepoRoot(s);
+
+        Map<String, Object> syncMap = (Map<String, Object>) map.get("sync");
+        if (syncMap != null) bindDigitalSpaceSync(cfg.getSync(), syncMap);
+
+        Map<String, Object> reposMap = (Map<String, Object>) map.get("repos");
+        if (reposMap != null) {
+            Map<String, Object> systemMap = (Map<String, Object>) reposMap.get("system");
+            if (systemMap != null) bindRepoConfig(systemMap, cfg.getSystem(), "system");
+            Map<String, Object> agentsMap = (Map<String, Object>) reposMap.get("agents");
+            if (agentsMap != null) bindRepoConfig(agentsMap, cfg.getAgents(), "agents");
+            Map<String, Object> usersMap = (Map<String, Object>) reposMap.get("users");
+            if (usersMap != null) bindUsersRepoConfig(usersMap, cfg.getUsers());
+        }
+
+        cfg.setAuth(parseDigitalSpaceAuthConfig(map));
+    }
+    static void bindDigitalSpaceSync(DigitalSpaceSyncConfig sync, Map<String, Object> syncMap) {
+        if (syncMap.get("pullInterval") instanceof Number n) sync.setPullInterval(n.intValue());
+        else if (syncMap.get("pull_interval") instanceof Number n) sync.setPullInterval(n.intValue());
+        if (syncMap.get("cacheTtl") instanceof Number n) sync.setCacheTtl(n.intValue());
+        else if (syncMap.get("cache_ttl") instanceof Number n) sync.setCacheTtl(n.intValue());
+        if (syncMap.get("maxCachedUsers") instanceof Number n) sync.setMaxCachedUsers(n.intValue());
+        else if (syncMap.get("max_cached_users") instanceof Number n) sync.setMaxCachedUsers(n.intValue());
+        if (syncMap.get("gitEnabled") instanceof Boolean b) sync.setGitEnabled(b);
+        else if (syncMap.get("git_enabled") instanceof Boolean b) sync.setGitEnabled(b);
+    }
+    static void bindRepoConfig(Map<String, Object> repoMap, DigitalSpaceRepoConfig repo, String defaultLocal) {
+        if (repoMap.get("enabled") instanceof Boolean b) repo.setEnabled(b);
+        if (repoMap.get("url") instanceof String s) repo.setUrl(s);
+        if (repoMap.get("branch") instanceof String s) repo.setBranch(s);
+        if (repoMap.get("local") instanceof String s) repo.setLocal(s);
+        else if (repo.getLocal() == null || repo.getLocal().isBlank()) repo.setLocal(defaultLocal);
+    }
+    static void bindUsersRepoConfig(Map<String, Object> usersMap, DigitalSpaceUsersRepoConfig users) {
+        if (usersMap.get("enabled") instanceof Boolean b) users.setEnabled(b);
+        if (usersMap.get("baseUrl") instanceof String s) users.setBaseUrl(s);
+        else if (usersMap.get("base_url") instanceof String s) users.setBaseUrl(s);
+        if (usersMap.get("urlTemplate") instanceof String s) users.setUrlTemplate(s);
+        else if (usersMap.get("url_template") instanceof String s) users.setUrlTemplate(s);
+        if (usersMap.get("branch") instanceof String s) users.setBranch(s);
+        if (usersMap.get("local") instanceof String s) users.setLocal(s);
+    }
+    @SuppressWarnings("unchecked")
+    static AvatarAuthConfig parseDigitalSpaceAuthConfig(Map<String, Object> map) {
+        Map<String, Object> authMap = (Map<String, Object>) map.get("auth");
+        if (authMap == null) return null;
+        AvatarAuthConfig auth = new AvatarAuthConfig();
+        if (authMap.get("username") instanceof String s) auth.setUsername(s);
+        if (authMap.get("password") instanceof String s) auth.setPassword(s);
+        return auth;
+    }
     /** 绑定工具开关配置 — 将 YAML 中的工具启用/禁用标志映射到 ToolsConfig */
     static void bindTools(AgentRTProp props, Map<String, Object> toolsMap) {
         if (toolsMap == null) return;

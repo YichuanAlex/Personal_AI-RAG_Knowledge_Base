@@ -58,8 +58,12 @@ public class BundleHotReloader {
             }
         }
 
-        // 启动事件消费线程
-        startWatchThread();
+        // 无有效监控路径时不启动线程（避免 watchService 为 null 空转）
+        if (watchService != null) {
+            startWatchThread();
+        } else {
+            log.info("No bundle paths to watch, skipping watch thread");
+        }
     }
 
     /** 启动 WatchService 事件消费线程 */

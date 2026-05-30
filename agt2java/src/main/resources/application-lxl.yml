@@ -4,25 +4,18 @@
 
 datasources:
   agentrt:
-    host: 172.17.1.56
+    host: 172.20.16.21
     port: 5432
     user: postgres
     password: Postgres@123
-    database: postgres
+    database: winning123
 
 deployment:
   rootDir: .run
-  mode: standalone
+  mode: cluster
   standalone: {}  # 所有子路径从 rootDir 自动派生
   cluster:
     sessionDisk: false
     session: agentrt
     memory: agentrt
     jobLog: agentrt
-
-bundles:
-  - id: ihs_mdt
-    path: /Users/kami/workspace/mdt-ai-platform/mdt-agt
-    enabled: true
-    priority: 100
-    ui_proto: a2ui

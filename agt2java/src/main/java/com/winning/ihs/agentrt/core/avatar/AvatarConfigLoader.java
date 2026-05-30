@@ -1,8 +1,10 @@
 package com.winning.ihs.agentrt.core.avatar;
 
+import com.winning.ihs.agentrt.base.service.AgentFileParser;
 import com.winning.ihs.agentrt.core.agents.*;
 import com.winning.ihs.agentrt.core.config.AvatarAuthConfig;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
+import com.winning.ihs.agentrt.core.digitalspace.AvatarSpaceScanner;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.yaml.snakeyaml.Yaml;
@@ -19,8 +21,29 @@ import java.util.*;
 public class AvatarConfigLoader {
 
     private static final Logger log = LoggerFactory.getLogger(AvatarConfigLoader.class);
+    private static final AgentFileParser FILE_PARSER = new AgentFileParser();
 
-    public static List<AgentInfo> loadAvatars(Path repoPath, String userId) {
+    public static List<AgentInfo> loadAvatars(Path userRepoPath, String userId) {
+        try {
+            List<AvatarSpaceScanner.Entry> entries = AvatarSpaceScanner.scan(userRepoPath);
+            if (entries.isEmpty()) {
+                return loadAvatarsFromInstanceDir(userRepoPath, userId);
+            }
+            List<AgentInfo> result = new ArrayList<>();
+            for (AvatarSpaceScanner.Entry entry : entries) {
+                AgentInfo info = entry.legacy()
+                        ? loadOneAvatar(entry.configFile().getParent(), userId, entry.avatarDir())
+                        : loadFromAgentMd(entry, userId);
+                if (info != null) result.add(info);
+            }
+            return result;
+        } catch (IOException e) {
+            log.warn("Failed to scan avatars under {}: {}", userRepoPath, e.getMessage());
+            return List.of();
+        }
+    }
+
+    private static List<AgentInfo> loadAvatarsFromInstanceDir(Path repoPath, String userId) {
         Path instanceDir = repoPath.resolve("instance");
         if (!Files.isDirectory(instanceDir)) {
             return List.of();
@@ -35,6 +58,28 @@ public class AvatarConfigLoader {
             log.warn("Failed to scan avatar instances under {}: {}", instanceDir, e.getMessage());
         }
         return result;
+    }
+
+    private static AgentInfo loadFromAgentMd(AvatarSpaceScanner.Entry entry, String userId) {
+        try {
+            String content = Files.readString(entry.configFile());
+            AgentInfo info = FILE_PARSER.parseAgentMd(entry.avatarDir(), content);
+            Path workspaceRoot = entry.configFile().getParent().getParent();
+
+            Map<String, Object> avatarMeta = new LinkedHashMap<>();
+            avatarMeta.put("userId", userId);
+            avatarMeta.put("instanceId", entry.avatarDir());
+            avatarMeta.put("workspace_root", workspaceRoot.toString());
+
+            Map<String, Object> options = info.getOptions() != null
+                    ? new LinkedHashMap<>(info.getOptions()) : new LinkedHashMap<>();
+            options.put("__avatar", avatarMeta);
+            info.setOptions(options);
+            return info;
+        } catch (IOException e) {
+            log.warn("Failed to load avatar from {}: {}", entry.configFile(), e.getMessage());
+            return null;
+        }
     }
 
     @SuppressWarnings("unchecked")

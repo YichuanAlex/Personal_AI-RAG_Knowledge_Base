@@ -1,0 +1,73 @@
+package com.winning.ihs.agentrt.core.digitalspace;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+
+public final class AgentSpaceScanner {
+
+    private AgentSpaceScanner() {}
+
+    public static List<Path> listAgentConfigFiles(Path agentsRoot) throws IOException {
+        if (!Files.isDirectory(agentsRoot)) return List.of();
+        List<Path> result = new ArrayList<>();
+        try (var stream = Files.list(agentsRoot)) {
+            for (Path dir : stream.filter(Files::isDirectory).toList()) {
+                String name = dir.getFileName().toString();
+                if (DigitalSpacePathResolver.isHiddenOrResourceDir(name)) continue;
+                Path configFile = resolveAgentConfigFile(dir);
+                if (configFile != null) {
+                    result.add(configFile);
+                }
+            }
+        }
+        return result;
+    }
+
+    /**
+     * 解析 agent 主配置：优先 {@code .agent/{agentId}.md}，否则 {@code .agent/*.md}（PRD xxx.md），
+     * 最后 fallback 根目录 {@code {agentId}.md}。
+     */
+    static Path resolveAgentConfigFile(Path agentDir) throws IOException {
+        String agentId = agentDir.getFileName().toString();
+        Path dotAgent = agentDir.resolve(DigitalSpacePathResolver.AGENT_CONFIG_DIR);
+        Path canonical = dotAgent.resolve(agentId + ".md");
+        if (Files.isRegularFile(canonical)) {
+            return canonical;
+        }
+        if (Files.isDirectory(dotAgent)) {
+            List<Path> mdFiles;
+            try (var stream = Files.list(dotAgent)) {
+                mdFiles = stream
+                        .filter(Files::isRegularFile)
+                        .filter(p -> p.getFileName().toString().endsWith(".md"))
+                        .sorted()
+                        .toList();
+            }
+            if (!mdFiles.isEmpty()) {
+                return mdFiles.get(0);
+            }
+        }
+        Path legacy = agentDir.resolve(agentId + ".md");
+        if (Files.isRegularFile(legacy)) {
+            return legacy;
+        }
+        return null;
+    }
+
+    public static String agentIdFromConfigPath(Path configFile) {
+        Path agentDir = configFile.getParent().getParent();
+        return agentDir.getFileName().toString();
+    }
+
+    /** 运行时 agent 名称：优先取配置文件名（不含 .md），与 default_agent / 会话 agent 字段对齐 */
+    public static String agentNameFromConfigPath(Path configFile) {
+        String fileName = configFile.getFileName().toString();
+        if (fileName.endsWith(".md")) {
+            return fileName.substring(0, fileName.length() - 3);
+        }
+        return agentIdFromConfigPath(configFile);
+    }
+}
