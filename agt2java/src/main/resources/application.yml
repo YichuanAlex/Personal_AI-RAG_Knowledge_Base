@@ -97,6 +97,12 @@ memory:
       intervalMinutes: 5
       lookbackHours: 24
       maxSessionsPerRun: 50
+      maxMessageSnippets: 3
+      maxSnippetChars: 200
+      maxContentChars: 4000
+      maxDescriptionChars: 150
+      extractorPreviewChars: 300
+      skipIfUnchanged: true
     longTerm:
       enabled: true
       intervalMinutes: 10
