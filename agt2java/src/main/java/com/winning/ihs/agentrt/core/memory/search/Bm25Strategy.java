@@ -2,26 +2,44 @@ package com.winning.ihs.agentrt.core.memory.search;
 
 import com.winning.ihs.agentrt.base.mapper.MemoryMapper;
 import com.winning.ihs.agentrt.base.model.Memory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.List;
 
 /**
- * pg_trgm BM25 全文搜索策略 — 委托 MemoryMapper.searchByTrgm。
- * 无 Mapper 时优雅降级返回空列表。
+ * BM25 全文搜索策略 — 委托 MemoryMapper.searchByTrgm。
+ * pg_trgm 不可用时自动降级为 ILIKE 关键词搜索。
  */
 public class Bm25Strategy implements HybridSearchStrategy {
 
+    private static final Logger log = LoggerFactory.getLogger(Bm25Strategy.class);
     private final MemoryMapper memoryMapper;
+    private volatile boolean pgTrgmAvailable = true; // 默认可用，首次失败后降级
 
     public Bm25Strategy(MemoryMapper memoryMapper) {
         this.memoryMapper = memoryMapper;
+        // 启动时尝试创建 pg_trgm 扩展
+        tryCreateExtension();
+    }
+
+    private void tryCreateExtension() {
+        if (memoryMapper == null) return;
+        try {
+            memoryMapper.createPgTrgmExtension();
+            pgTrgmAvailable = true;
+            log.info("pg_trgm extension created/verified successfully");
+        } catch (Exception e) {
+            pgTrgmAvailable = false;
+            log.warn("pg_trgm extension not available, BM25 will fall back to ILIKE: {}", e.getMessage());
+        }
     }
 
     @Override
     public List<Memory> search(String query, float[] queryVector, String directory, String userId,
                                int maxResults, double minScore) {
         if (memoryMapper == null) return List.of();
-        return memoryMapper.searchByTrgm(directory, userId, query, maxResults);
+        return doSearch(query, directory, userId, maxResults);
     }
 
     /**
@@ -29,9 +47,33 @@ public class Bm25Strategy implements HybridSearchStrategy {
      */
     public List<Memory> search(String query, String directory, String userId, int maxResults) {
         if (memoryMapper == null) return List.of();
-        if (directory != null) {
-            return memoryMapper.searchByTrgm(directory, userId, query, maxResults);
+        return doSearch(query, directory, userId, maxResults);
+    }
+
+    private List<Memory> doSearch(String query, String directory, String userId, int maxResults) {
+        if (memoryMapper == null) return List.of();
+
+        if (pgTrgmAvailable) {
+            try {
+                List<Memory> results;
+                if (directory != null) {
+                    results = memoryMapper.searchByTrgm(directory, userId, query, maxResults);
+                } else {
+                    results = memoryMapper.searchByTrgmNoDir(userId, query, maxResults);
+                }
+                return results;
+            } catch (Exception e) {
+                // pg_trgm 函数调用失败 — 降级到 ILIKE
+                pgTrgmAvailable = false;
+                log.warn("pg_trgm search failed, falling back to ILIKE: {}", e.getMessage());
+            }
         }
-        return memoryMapper.searchByTrgmNoDir(userId, query, maxResults);
+
+        // 降级: ILIKE 关键词搜索
+        String pattern = "%" + query + "%";
+        if (directory != null) {
+            return memoryMapper.searchByIlike(directory, userId, pattern, maxResults);
+        }
+        return memoryMapper.searchByIlikeNoDir(userId, pattern, maxResults);
     }
 }

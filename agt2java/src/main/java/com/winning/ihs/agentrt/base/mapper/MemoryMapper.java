@@ -143,6 +143,36 @@ public interface MemoryMapper {
     List<Memory> searchByTrgmNoDir(@Param("userId") String userId,
                                      @Param("query") String query, @Param("maxResults") int maxResults);
 
+    // ── ILIKE 降级搜索（pg_trgm 不可用时使用） ──
+
+    /** ILIKE关键词搜索 — 限定directory和userId，pg_trgm不可用时的降级方案 */
+    @Select("SELECT id, directory, user_id, path, content, type, description, confidence, source, content_hash, created_at, updated_at " +
+            "FROM agentrt_memory WHERE directory = #{directory} AND user_id = #{userId} " +
+            "AND (content ILIKE #{queryPattern} OR description ILIKE #{queryPattern}) " +
+            "ORDER BY updated_at DESC LIMIT #{maxResults}")
+    @Results({
+        @Result(property = "createdAt", column = "created_at", typeHandler = com.winning.ihs.agentrt.base.mybatis.Char19TimestampTypeHandler.class),
+        @Result(property = "updatedAt", column = "updated_at", typeHandler = com.winning.ihs.agentrt.base.mybatis.Char19TimestampTypeHandler.class)
+    })
+    List<Memory> searchByIlike(@Param("directory") String directory, @Param("userId") String userId,
+                                @Param("queryPattern") String queryPattern, @Param("maxResults") int maxResults);
+
+    /** ILIKE关键词搜索 — 不限directory，pg_trgm不可用时的降级方案 */
+    @Select("SELECT id, directory, user_id, path, content, type, description, confidence, source, content_hash, created_at, updated_at " +
+            "FROM agentrt_memory WHERE user_id = #{userId} " +
+            "AND (content ILIKE #{queryPattern} OR description ILIKE #{queryPattern}) " +
+            "ORDER BY updated_at DESC LIMIT #{maxResults}")
+    @Results({
+        @Result(property = "createdAt", column = "created_at", typeHandler = com.winning.ihs.agentrt.base.mybatis.Char19TimestampTypeHandler.class),
+        @Result(property = "updatedAt", column = "updated_at", typeHandler = com.winning.ihs.agentrt.base.mybatis.Char19TimestampTypeHandler.class)
+    })
+    List<Memory> searchByIlikeNoDir(@Param("userId") String userId,
+                                     @Param("queryPattern") String queryPattern, @Param("maxResults") int maxResults);
+
+    /** 创建 pg_trgm 扩展（若尚未安装） */
+    @Update("CREATE EXTENSION IF NOT EXISTS pg_trgm")
+    void createPgTrgmExtension();
+
     /** 查找 embedding 为 NULL 的记忆条目（补齐用） */
     @Select("SELECT id, content FROM agentrt_memory WHERE embedding IS NULL LIMIT #{limit}")
     List<Memory> findNullEmbedding(@Param("limit") int limit);
