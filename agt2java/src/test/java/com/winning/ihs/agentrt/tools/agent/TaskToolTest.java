@@ -65,10 +65,13 @@ class TaskToolTest {
         }
 
         @Test
-        void continueNonexistentTaskReturnsError() {
+        void continueNonexistentTaskFallsBackToNewTask() {
             Map<String, Object> result = tool.task("Bad", "Work", "general-purpose", "nonexistent_task_id");
-            assertThat(result).containsKey("error");
-            assertThat((String) result.get("error")).contains("not found");
+            assertThat(result).containsKey("taskId");
+            assertThat(result.get("taskId")).isNotEqualTo("nonexistent_task_id");
+            if (result.get("error") instanceof String error) {
+                assertThat(error).doesNotContain("Task session not found");
+            }
         }
     }
 

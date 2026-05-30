@@ -31,6 +31,7 @@ public class AgentInfo {
     private A2uiPolicy a2ui; // A2UI 交互权限策略
     private ToolsPolicy tools; // 工具权限策略
     private McpPolicy mcp; // MCP 工具权限策略
+    private Integer maxDepth; // 子智能体最大嵌套深度（null=无限制，0=不可再委派）
     private boolean isDefault = false; // 是否为默认智能体
 
     public AgentInfo() {
@@ -178,6 +179,14 @@ public class AgentInfo {
 
     public void setMcp(McpPolicy mcp) {
         this.mcp = mcp;
+    }
+
+    public Integer getMaxDepth() {
+        return this.maxDepth;
+    }
+
+    public void setMaxDepth(Integer maxDepth) {
+        this.maxDepth = maxDepth;
     }
 
     public boolean isDefault() {

@@ -5,12 +5,22 @@ import org.slf4j.LoggerFactory;
 
 
 import com.winning.ihs.agentrt.base.utils.GlobalBus;
+import com.winning.ihs.agentrt.base.service.MessageService;
+import com.winning.ihs.agentrt.msg.core.ChatMessage;
+import com.winning.ihs.agentrt.msg.part.ToolState;
 import com.winning.ihs.agentrt.tools.shell.BashTool;
+import com.winning.ihs.agentrt.tools.base.ContextHolder;
+import com.winning.ihs.agentrt.chat.loop.LoopSubtask;
+import com.winning.ihs.agentrt.chat.loop.SessionHierarchy;
+import com.winning.ihs.agentrt.chat.input.RunSubtaskInput;
+import com.winning.ihs.agentrt.base.model.MessagePart;
+import com.winning.ihs.agentrt.msg.core.MsgPartType;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
 
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Matcher;
@@ -85,16 +95,20 @@ public class TaskTool {
         try {
             // Create or continue a task session — mirrors TS TaskTool subtask creation
             String taskId;
+            TaskInfo existing = null;
             if (sessionId != null && !sessionId.isEmpty()) {
+                existing = taskStore.get(sessionId);
+            }
+            if (existing != null) {
                 // Continue existing task
                 taskId = sessionId;
-                TaskInfo existing = taskStore.get(taskId);
-                if (existing == null) {
-                    return Map.of("error", "Task session not found: " + taskId);
-                }
                 existing.setStatus("running");
                 log.info("Continuing task: {}", taskId);
             } else {
+                if (sessionId != null && !sessionId.isEmpty()) {
+                    // session_id 只用于续跑；不存在时降级为新任务，避免一次错误参数导致 task 直接失败。
+                    log.warn("Task session not found: {}, creating a new task instead", sessionId);
+                }
                 // Create new task — mirrors TS creating child session with parentID
                 taskId = "task_" + System.nanoTime();
                 TaskInfo info = new TaskInfo();
@@ -107,52 +121,90 @@ public class TaskTool {
                 log.info("Task created: {} with agent {}", taskId, subagentType);
             }
 
-            // In a full implementation, this would:
-            // 1. Create a child session (SessionService.create with parentID)
-            // 2. Send prompt to child session (PromptService.promptAsync)
-            // 3. Wait for child agent to complete (SSE event subscription)
-            // For now, we create the task and emit an event for the prompt loop to handle
+            // === 真正调用 LoopSubtask 执行子任务 ===
+            String parentSessionId = ContextHolder.getSessionID();
+            String modelId = ContextHolder.getModelID();
 
-            GlobalBus.INSTANCE.broadcast("task.created", Map.of(
-                    "taskId", taskId,
-                    "description", description,
-                    "subagentType", subagentType,
-                    "prompt", prompt
-            ));
+            if (parentSessionId == null || parentSessionId.isEmpty()) {
+                log.warn("TaskTool: no parent session ID in ContextHolder, falling back to event-only");
+                GlobalBus.INSTANCE.broadcast("task.created", Map.of(
+                        "taskId", taskId, "description", description,
+                        "subagentType", subagentType, "prompt", prompt));
+                return Map.of("taskId", taskId, "status", "error",
+                        "error", "No parent session context for subtask delegation");
+            }
 
-            TaskInfo taskInfo = taskStore.get(taskId);
+            // bash 子代理走 BashTool 快速路径
             if (isBashSubagent(subagentType)) {
                 String command = resolveCommandFromPrompt(prompt);
                 if (command == null || command.isBlank()) {
-                    return Map.of(
-                            "taskId", taskId,
-                            "description", description,
-                            "status", "error",
-                            "subagentType", subagentType,
-                            "error", "Empty bash command"
-                    );
+                    return Map.of("taskId", taskId, "description", description,
+                            "status", "error", "subagentType", subagentType,
+                            "error", "Empty bash command");
                 }
                 Map<String, Object> shellResult = new BashTool().execute(command, 30);
                 int exitCode = (shellResult.get("exitCode") instanceof Number n) ? n.intValue() : -1;
+                TaskInfo taskInfo = taskStore.get(taskId);
                 if (taskInfo != null) {
                     taskInfo.setStatus(exitCode == 0 ? "completed" : "failed");
                     taskInfo.setResult(shellResult.toString());
                 }
-                return Map.of(
-                        "taskId", taskId,
-                        "description", description,
+                return Map.of("taskId", taskId, "description", description,
                         "status", exitCode == 0 ? "completed" : "failed",
-                        "subagentType", subagentType,
-                        "result", shellResult
-                );
+                        "subagentType", subagentType, "result", shellResult);
             }
 
-            return Map.of(
-                    "taskId", taskId,
-                    "description", description,
-                    "status", "created",
-                    "subagentType", subagentType
-            );
+            // 预生成子会话 ID — TaskTool 和 LoopSubtask 共用同一个，确保前端 metadata.sessionId 一致
+            String childSessionId = "task_" + System.nanoTime() + "_child";
+
+            int depth = SessionHierarchy.INSTANCE.getDepth(parentSessionId);
+            log.info("Delegating task to sub-agent: type={}, parentSession={}, depth={}, childSession={}",
+                    subagentType, parentSessionId, depth, childSessionId);
+
+            RunSubtaskInput input = new RunSubtaskInput(parentSessionId);
+            input.modelID = modelId != null ? modelId : "glm-5.1";
+            input.depth = depth;
+            input.childSessionId = childSessionId;
+
+            // 构造 task MessagePart — LoopSubtask 读取 task.getTool() 作为 agent 名称
+            MessagePart taskPart = MessagePart.builder()
+                    .type(MsgPartType.TOOL)
+                    .tool(subagentType != null ? subagentType : "general")
+                    .text(prompt)
+                    .metadata(description != null ? Map.of("description", description) : Map.of())
+                    .build();
+            input.task = taskPart;
+
+            // 同步执行子任务（LoopSubtask 内部有超时控制）
+            try {
+                LoopSubtask.runSubtask(input);
+                TaskInfo taskInfo = taskStore.get(taskId);
+                if (taskInfo != null) {
+                    taskInfo.setStatus("completed");
+                }
+                // 收集子代理工具调用摘要 — 前端 TaskToolPart.vue 的 metadata.summary 依赖此数据
+                List<Map<String, Object>> summary = collectChildToolSummary(childSessionId);
+                Map<String, Object> metadata = new java.util.LinkedHashMap<>();
+                metadata.put("sessionId", childSessionId);
+                metadata.put("summary", summary);
+                return Map.of("taskId", taskId, "description", description,
+                        "status", "completed", "subagentType", subagentType,
+                        "result", "Subtask delegated to " + subagentType + " agent",
+                        "metadata", metadata);
+            } catch (Exception e) {
+                log.error("Subtask delegation failed: {}", e.getMessage(), e);
+                TaskInfo taskInfo = taskStore.get(taskId);
+                if (taskInfo != null) {
+                    taskInfo.setStatus("failed");
+                }
+                // 即使失败也返回 sessionId — 前端可导航到子会话查看错误详情
+                Map<String, Object> metadata = new java.util.LinkedHashMap<>();
+                metadata.put("sessionId", childSessionId);
+                return Map.of("taskId", taskId, "description", description,
+                        "status", "error", "subagentType", subagentType,
+                        "error", e.getMessage(),
+                        "metadata", metadata);
+            }
         } catch (Exception e) {
             log.error("task error: {}", e.getMessage());
             return Map.of("error", "Failed to create task: " + e.getMessage());
@@ -188,6 +240,41 @@ public class TaskTool {
             return matcher.group(1).trim();
         }
         return normalized;
+    }
+
+    /**
+     * 收集子会话中的工具调用摘要 — 供前端 TaskToolPart.vue 的 metadata.summary 使用。
+     *
+     * 扫描子会话的所有消息，提取 ToolPart 的 id、tool 名称、状态和标题，
+     * 排除 task 工具本身（避免循环引用）。
+     */
+    @SuppressWarnings("unchecked")
+    private List<Map<String, Object>> collectChildToolSummary(String childSessionId) {
+        List<Map<String, Object>> summary = new java.util.ArrayList<>();
+        try {
+            List<ChatMessage> childMessages = MessageService.INSTANCE.getMessages(childSessionId);
+            if (childMessages == null) return summary;
+            for (ChatMessage msg : childMessages) {
+                if (msg.getParts() == null) continue;
+                for (MessagePart part : msg.getParts()) {
+                    if (part.getType() != MsgPartType.TOOL) continue;
+                    if ("task".equals(part.getTool())) continue; // 排除嵌套 task 工具
+                    ToolState state = part.getState();
+                    if (state == null) continue;
+                    Map<String, Object> entry = new java.util.LinkedHashMap<>();
+                    entry.put("id", part.getId());
+                    entry.put("tool", part.getTool());
+                    Map<String, Object> stateInfo = new java.util.LinkedHashMap<>();
+                    stateInfo.put("status", state.getStatus().getValue());
+                    if (state.getTitle() != null) stateInfo.put("title", state.getTitle());
+                    entry.put("state", stateInfo);
+                    summary.add(entry);
+                }
+            }
+        } catch (Exception e) {
+            log.warn("Failed to collect child tool summary for session {}: {}", childSessionId, e.getMessage());
+        }
+        return summary;
     }
 
     /**

@@ -10,6 +10,8 @@ import com.winning.ihs.agentrt.base.server.RequestCtx;
 import com.winning.ihs.agentrt.base.mapper.MapperHolder;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.provider.ChatModelFactory;
+import com.winning.ihs.agentrt.core.agents.AgentInfo;
+import com.winning.ihs.agentrt.core.agents.AgentRegistry;
 import com.winning.ihs.agentrt.sess.state.SessionStateTracker;
 import com.winning.ihs.agentrt.chat.input.CompactionTaskInput;
 import com.winning.ihs.agentrt.chat.input.RunMainTurnInput;
@@ -36,7 +38,7 @@ public class MainLoopRunner {
     private static final ConcurrentHashMap<String, AtomicBoolean> abortRequested = new ConcurrentHashMap<>(); // 中止请求标记
     private final Map<String, PromptStateEntry> promptStates = new ConcurrentHashMap<>(); // 会话状态注册表
     private final Set<String> memoryFlushedSessions = ConcurrentHashMap.newKeySet(); // 已执行内存刷写的会话集合
-    /** 请求中止会话推理 — 设置中止标记并结束会话状态追踪 */
+    /** 请求中止会话推理 — 设置中止标记并级联中止所有子会话 */
     public void requestAbort(String sessionId) {
         PromptStateEntry stateEntry = promptStates.get(sessionId);
         if (stateEntry != null && stateEntry.busy.get()) {
@@ -44,6 +46,18 @@ public class MainLoopRunner {
         } else {
             abortRequested.remove(sessionId);
             log.info("Abort requested for idle session {}, skip abort flag", sessionId);
+        }
+        // P0-3: 级联中止所有后代会话
+        Set<String> descendants = SessionHierarchy.INSTANCE.getAllDescendants(sessionId);
+        if (!descendants.isEmpty()) {
+            log.info("Cascade abort to {} descendant sessions of {}", descendants.size(), sessionId);
+            for (String childId : descendants) {
+                abortRequested.computeIfAbsent(childId, k -> new AtomicBoolean()).set(true);
+                PromptStateEntry childState = promptStates.get(childId);
+                if (childState != null && childState.busy.get()) {
+                    log.info("Cascade abort flag set for child session {}", childId);
+                }
+            }
         }
         SessionStateTracker.INSTANCE.finish(sessionId);
         log.info("Abort requested for session {}", sessionId);
@@ -79,6 +93,8 @@ public class MainLoopRunner {
         // 获取或创建会话状态条目
         PromptStateEntry stateEntry = promptStates.computeIfAbsent(sessionId, k ->
                 new PromptStateEntry(new AtomicBoolean(false)));
+        // P0-1: 从会话层级计算并设置嵌套深度（顶层=0）
+        stateEntry.depth = SessionHierarchy.INSTANCE.getDepth(sessionId);
         // 互斥锁竞争 — 非空闲则排队等待
         if (!stateEntry.busy.compareAndSet(false, true)) {
             int queueTimeoutMs = AgentRTProp.INSTANCE.getStability().getQueueTimeout();
@@ -185,6 +201,18 @@ public class MainLoopRunner {
                         }
                     }
                     step++; // 递增轮次
+                    // P0-2: 步数限制检查 — 超过 agent 配置的最大步数时中止循环
+                    String currentAgentName = lastUser.getAgent() != null && !lastUser.getAgent().isBlank()
+                            ? lastUser.getAgent() : AgentResolver.effectiveAgent(sessionId);
+                    AgentInfo currentAgentInfo = AgentRegistry.get(currentAgentName);
+                    if (currentAgentInfo != null && currentAgentInfo.getSteps() != null) {
+                        int maxTurns = currentAgentInfo.getSteps();
+                        if (step > maxTurns) {
+                            log.warn("Session {} exceeded max turns {} for agent '{}', stopping loop",
+                                    sessionId, maxTurns, currentAgentName);
+                            break;
+                        }
+                    }
                     String modelId = lastUser.getModel() != null ? lastUser.getModel() : ChatModelFactory.INSTANCE.getDefaultModelId(); // 解析模型 ID
                     String providerId = AgentResolver.resolveProviderId(modelId); // 解析 Provider ID
                     MessagePart task = tasks.isEmpty() ? null : tasks.remove(tasks.size() - 1); // 取最近的任务
@@ -197,6 +225,7 @@ public class MainLoopRunner {
                         subtaskInput.modelID = modelId;
                         subtaskInput.providerID = providerId;
                         subtaskInput.msgs = msgs;
+                        subtaskInput.depth = stateEntry.depth + 1; // P0-1: 子任务深度+1
                         LoopSubtask.runSubtask(subtaskInput);
                         continue;
                     }
