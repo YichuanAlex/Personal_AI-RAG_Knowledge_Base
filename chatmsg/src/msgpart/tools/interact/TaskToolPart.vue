@@ -46,6 +46,10 @@
         data-scrollable
         @scroll="onScroll"
       >
+        <div v-if="finalText" data-slot="task-final-text" class="mb-2 rounded bg-zinc-50 p-2 text-sm text-zinc-800">
+          <div class="mb-1 text-xs font-medium text-zinc-500">子代理结论</div>
+          <pre class="whitespace-pre-wrap break-words font-sans">{{ finalText }}</pre>
+        </div>
         <div ref="contentRef" data-component="task-tools" class="space-y-1">
           <div v-for="(item, i) in summary" :key="i" data-slot="task-tool-item" class="flex items-center gap-1 text-sm">
             <span class="text-zinc-500">{{ getToolInfo(item.tool).icon }}</span>
@@ -92,6 +96,12 @@ const taskTrigger = computed(() => ({
 const summary = computed(
   () => (toolProps.metadata?.summary ?? []) as { id: string; tool: string; state: { status: string; title?: string } }[],
 )
+const finalText = computed(() => {
+  const fromMetadata = toolProps.metadata?.finalText
+  if (typeof fromMetadata === "string" && fromMetadata.trim().length > 0) return fromMetadata.trim()
+  if (typeof toolProps.output === "string" && toolProps.output.trim().length > 0) return toolProps.output.trim()
+  return ""
+})
 
 const childSessionId = computed(() => toolProps.metadata?.sessionId as string | undefined)
 
@@ -173,7 +183,7 @@ function scrollToBottom() {
   el.scrollTop = el.scrollHeight
 }
 watch(
-  () => summary.value,
+  () => [summary.value, finalText.value],
   () => {
     nextTick(() => {
       requestAnimationFrame(scrollToBottom)

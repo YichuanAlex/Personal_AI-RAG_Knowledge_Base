@@ -179,17 +179,20 @@ public class TaskTool {
             try {
                 LoopSubtask.runSubtask(input);
                 TaskInfo taskInfo = taskStore.get(taskId);
+                String finalText = collectChildFinalText(childSessionId);
                 if (taskInfo != null) {
                     taskInfo.setStatus("completed");
+                    taskInfo.setResult(finalText);
                 }
                 // 收集子代理工具调用摘要 — 前端 TaskToolPart.vue 的 metadata.summary 依赖此数据
                 List<Map<String, Object>> summary = collectChildToolSummary(childSessionId);
                 Map<String, Object> metadata = new java.util.LinkedHashMap<>();
                 metadata.put("sessionId", childSessionId);
                 metadata.put("summary", summary);
+                metadata.put("finalText", finalText);
                 return Map.of("taskId", taskId, "description", description,
                         "status", "completed", "subagentType", subagentType,
-                        "result", "Subtask delegated to " + subagentType + " agent",
+                        "result", finalText,
                         "metadata", metadata);
             } catch (Exception e) {
                 log.error("Subtask delegation failed: {}", e.getMessage(), e);
@@ -275,6 +278,45 @@ public class TaskTool {
             log.warn("Failed to collect child tool summary for session {}: {}", childSessionId, e.getMessage());
         }
         return summary;
+    }
+
+    /**
+     * 提取子会话最终文本结论（opencode 风格）：
+     * - 优先取最后一条 assistant 消息中的最后一段非空 text；
+     * - 退化为会话最后一段非空 text；
+     * - 仍为空则返回统一提示，避免主会话仅看到 completed 而无结论。
+     */
+    private String collectChildFinalText(String childSessionId) {
+        try {
+            List<ChatMessage> childMessages = MessageService.INSTANCE.getMessages(childSessionId);
+            if (childMessages == null || childMessages.isEmpty()) {
+                return "子代理执行完成，但未产生文本结论。";
+            }
+            for (int i = childMessages.size() - 1; i >= 0; i--) {
+                ChatMessage msg = childMessages.get(i);
+                if (msg == null || msg.getInfo() == null || msg.getParts() == null) continue;
+                if (msg.getInfo().getMessageType() != com.winning.ihs.agentrt.msg.core.ChatMsgType.ASSISTANT) continue;
+                for (int j = msg.getParts().size() - 1; j >= 0; j--) {
+                    MessagePart part = msg.getParts().get(j);
+                    if (part != null && part.getType() == MsgPartType.TEXT && part.getText() != null && !part.getText().isBlank()) {
+                        return part.getText();
+                    }
+                }
+            }
+            for (int i = childMessages.size() - 1; i >= 0; i--) {
+                ChatMessage msg = childMessages.get(i);
+                if (msg == null || msg.getParts() == null) continue;
+                for (int j = msg.getParts().size() - 1; j >= 0; j--) {
+                    MessagePart part = msg.getParts().get(j);
+                    if (part != null && part.getType() == MsgPartType.TEXT && part.getText() != null && !part.getText().isBlank()) {
+                        return part.getText();
+                    }
+                }
+            }
+        } catch (Exception e) {
+            log.warn("Failed to collect child final text for session {}: {}", childSessionId, e.getMessage());
+        }
+        return "子代理执行完成，但未产生文本结论。";
     }
 
     /**

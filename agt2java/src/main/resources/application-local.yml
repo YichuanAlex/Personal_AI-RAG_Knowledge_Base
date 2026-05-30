@@ -31,34 +31,12 @@ deployment:
     memory: agentrt
     jobLog: agentrt
 
-bundles:
-  - id: ihs_mdt
-    path: /Users/admin/Documents/agentrt/ihsmdt/mdt-agt
-    enabled: true
-    priority: 100
-    ui_proto: a2ui
-    database:  /Users/admin/Documents/agentrt/ihsmdt/mdt-agt/dbs/dbs.yaml
-
-stability:
-  # 投研类长任务在连续工具调用后，模型可能超过 120s 才返回下一 chunk
-  # 本地调试将 chunk 超时放宽到 5 分钟，避免执行末尾被误判为 error。
-  stream_chunk_timeout: 300000
-
-# ===== CompactionPipeline 配置 =====
-# 除显式覆盖项外，其余参数回退到 CompactionConfig.java 中的 Java 默认值（即生产最优值）
-# overflow 默认: preCheckRatio=0.80, postCheckRatio=0.85
-# toolBudget 默认: maxResultChars=400000, aggregateMaxChars=200000
-# snip 默认: softTrimThreshold=0.30, hardTrimThreshold=0.50, headTailChars=1500, protectedRecent=3, cacheTtlMinutes=5
-# micro 默认: gapThresholdMinutes=60, compactableThreshold=5, keepCompactable=5
-# autoCompact 默认: autoCompactBuffer=13000, tailProtection=20, maxCharsPerSummaryMsg=500, summaryRatio=0.70
-# emergency 默认: foldThresholdChars=5000, keepEmergency=5
-compaction:
-  auto: true
-  prune: true
-  usePipeline: true
 
 mcp:
   mdt-clinical:
     type: remote
     url: http://127.0.0.1:8091/mcp
     enabled: true
+
+digital_space:
+  repo_root: /Users/admin/Documents/agentrt/agentrt/dspace

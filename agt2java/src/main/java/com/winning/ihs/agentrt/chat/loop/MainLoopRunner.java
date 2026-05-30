@@ -149,6 +149,14 @@ public class MainLoopRunner {
                 try {
                     // 反向遍历查找最近的关键消息
                     List<ChatMessage> msgs = new ArrayList<>(MessageService.INSTANCE.getMessages(sessionId));
+                    if (shouldRepairDanglingAssistant(msgs)) {
+                        repairDanglingAssistant(msgs, sessionId);
+                        break;
+                    }
+                    if (shouldStopForTerminalAssistant(msgs)) {
+                        log.info("Terminal assistant already completed for session {}, stop main loop", sessionId);
+                        break;
+                    }
                     MessageInfo lastUser = null; // 最近的用户消息
                     MessageInfo lastAssistant = null; // 最近的助手消息
                     MessageInfo lastFinished = null; // 最近已完成的助手消息
@@ -336,5 +344,44 @@ public class MainLoopRunner {
         } catch (Exception e) {
             log.warn("Memory extraction trigger failed for session {}: {}", sessionId, e.getMessage());
         }
+    }
+
+    /** 若尾消息已是完成态 assistant，主循环应直接收敛，避免重复追加 assistant。 */
+    static boolean shouldStopForTerminalAssistant(List<ChatMessage> msgs) {
+        if (msgs == null || msgs.isEmpty()) return false;
+        ChatMessage tail = msgs.get(msgs.size() - 1);
+        if (tail == null || tail.getInfo() == null) return false;
+        MessageInfo info = tail.getInfo();
+        if (info.getMessageType() != ChatMsgType.ASSISTANT) return false;
+        String finish = info.getFinish();
+        return finish != null && !finish.equals("tool-calls") && !finish.equals("unknown");
+    }
+
+    /** 若尾消息是未完成 assistant（仅 step-start 等），修复为 error，避免 UI 一直显示运行中。 */
+    static boolean shouldRepairDanglingAssistant(List<ChatMessage> msgs) {
+        if (msgs == null || msgs.isEmpty()) return false;
+        ChatMessage tail = msgs.get(msgs.size() - 1);
+        if (tail == null || tail.getInfo() == null) return false;
+        MessageInfo info = tail.getInfo();
+        if (info.getMessageType() != ChatMsgType.ASSISTANT) return false;
+        return info.getFinish() == null || info.getFinish().isBlank();
+    }
+
+    private static void repairDanglingAssistant(List<ChatMessage> msgs, String sessionId) {
+        ChatMessage tail = msgs.get(msgs.size() - 1);
+        MessageInfo info = tail.getInfo();
+        long now = System.currentTimeMillis();
+        info.setFinish("error");
+        info.setError("Recovered dangling assistant turn");
+        info.setCompletedAt(now);
+        info.setUpdatedAt(now);
+        MessageService.INSTANCE.updateMessage(info);
+        Map<String, Object> props = new LinkedHashMap<>();
+        props.put("info", info);
+        Map<String, Object> event = new LinkedHashMap<>();
+        event.put("type", "message.updated");
+        event.put("properties", props);
+        GlobalBus.INSTANCE.broadcast("message.updated", event);
+        log.warn("Recovered dangling assistant turn for session {}, message={}", sessionId, info.getId());
     }
 }
