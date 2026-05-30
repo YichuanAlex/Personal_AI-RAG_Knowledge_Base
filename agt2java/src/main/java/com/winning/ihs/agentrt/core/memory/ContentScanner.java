@@ -72,12 +72,25 @@ public class ContentScanner {
     }
 
     private static void checkPathTraversal(String content, List<String> reasons) {
-        if (content.contains("..") && (content.contains("/") || content.contains("\\") || content.contains("/etc/") || content.contains("\\etc\\"))) {
+        if (hasDirectoryTraversalSegment(content)) {
             reasons.add("PATH_TRAVERSAL: directory traversal pattern detected");
         }
         if (content.contains("/etc/") || content.contains("/proc/") || content.contains("/dev/") || content.contains("/root/")) {
             reasons.add("PATH_TRAVERSAL: absolute system path detected");
         }
+    }
+
+    /** 仅匹配 {@code ../} / {@code ..\}，避免省略号 {@code ...} 与绝对路径组合误报 */
+    private static boolean hasDirectoryTraversalSegment(String content) {
+        for (int i = 0; i + 2 < content.length(); i++) {
+            if (content.charAt(i) == '.' && content.charAt(i + 1) == '.') {
+                char sep = content.charAt(i + 2);
+                if (sep == '/' || sep == '\\') {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     /**

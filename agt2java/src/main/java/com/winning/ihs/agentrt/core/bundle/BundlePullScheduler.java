@@ -34,14 +34,38 @@ public class BundlePullScheduler implements SchedulingConfigurer {
     @Override
     public void configureTasks(ScheduledTaskRegistrar registrar) {
         AgentRTProp props = AgentRTProp.INSTANCE;
+        if (!needsScheduler(props)) {
+            log.info("Bundle pull scheduler skipped (digital_space.sync.git_enabled=false, no periodic work)");
+            return;
+        }
         long intervalMs = Math.max(30_000L, resolvePullIntervalSeconds(props) * 1000L);
         long initialDelayMs = 10_000L;
         registrar.addFixedDelayTask(new IntervalTask(this::tick, intervalMs, initialDelayMs));
         boolean digitalSpace = props.getDigitalSpace().isConfigured();
+        boolean gitEnabled = !digitalSpace || DigitalSpaceSyncService.isGitSyncEnabled(props);
         long gitBundles = digitalSpace ? 0
                 : props.getBundles().stream().filter(BundleConfig::hasGit).count();
-        log.info("Bundle pull scheduler started (intervalMs={}, initialDelayMs={}, digitalSpace={}, gitBundles={})",
-                intervalMs, initialDelayMs, digitalSpace, gitBundles);
+        if (digitalSpace && !gitEnabled) {
+            log.info("Digital space cache scheduler started (git sync disabled, intervalMs={}, initialDelayMs={})",
+                    intervalMs, initialDelayMs);
+        } else {
+            log.info("Bundle pull scheduler started (intervalMs={}, initialDelayMs={}, digitalSpace={}, gitEnabled={}, gitBundles={})",
+                    intervalMs, initialDelayMs, digitalSpace, gitEnabled, gitBundles);
+        }
+    }
+
+    /** digital_space 且 git 关闭时，仅在有 users 仓需 LRU 驱逐时才保留定时任务 */
+    private static boolean needsScheduler(AgentRTProp props) {
+        if (props.getDigitalSpace().isConfigured()) {
+            if (DigitalSpaceSyncService.isGitSyncEnabled(props)) {
+                return true;
+            }
+            return props.getDigitalSpace().getUsers().isConfigured();
+        }
+        if (props.getBundles().stream().anyMatch(BundleConfig::hasGit)) {
+            return true;
+        }
+        return AvatarService.isEnabled();
     }
 
     private static int resolvePullIntervalSeconds(AgentRTProp props) {

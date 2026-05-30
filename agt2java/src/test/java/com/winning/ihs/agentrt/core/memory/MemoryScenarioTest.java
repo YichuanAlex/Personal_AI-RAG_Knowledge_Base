@@ -660,6 +660,13 @@ class MemoryScenarioTest {
         }
 
         @Test
+        void scenario_allow_ellipsis_with_unix_path() {
+            String content = "/Users/kami/workspace/app/.run/bundle ... truncated";
+            ContentScanner.ScanResult result = ContentScanner.scan(content);
+            assertThat(result.isSafe()).isTrue();
+        }
+
+        @Test
         void scenario_block_unicode_traversal() {
             // 零宽字符
             String content = "normal​hidden"; // U+200B zero-width space
