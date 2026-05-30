@@ -31,6 +31,7 @@ import {
   fetchAllSessionStatus,
   fetchSessionTodos, setUserId,
 } from "../session/SessionApi"
+import { setPersistedSessionTodos } from "../session/sessionTodoUiState"
 import { buildPromptPartsForUpload, extractDocxWithMammoth, type PromptPartBody } from "../prompt/chatUploadParts"
 import { applyApiMessagesToStore } from "../session/ApiMessageAdapter"
 import { publishA2uiSurfaceStore, publishA2uiResolvedSurfaceIds } from "../shared/a2ui/a2uiSurfaceStoreBridge"
@@ -256,11 +257,105 @@ provide("welcome-context", {
 GlobalSyncContext.provide(deps.globalSync)
 MarkedContext.provide({})
 
+// ===== Todo 执行进度轮询 =====
+const todoPollTimer = ref<ReturnType<typeof setInterval> | undefined>(undefined)
+
+function startTodoPolling(sid: string) {
+  stopTodoPolling()
+  todoPollTimer.value = setInterval(async () => {
+    try {
+      const todos = await fetchSessionTodos(sid, props.directory)
+      if (todos.length > 0) {
+        setPersistedSessionTodos(sid, todos)
+        store.todo[sid] = todos
+      }
+    } catch {
+      /* 轮询失败忽略，下个周期重试 */
+    }
+  }, 2000)
+}
+
+function stopTodoPolling() {
+  if (todoPollTimer.value !== undefined) {
+    clearInterval(todoPollTimer.value)
+    todoPollTimer.value = undefined
+  }
+}
+
 const sessionCtx = SessionDataContext.provide({
   data: store,
   directory: props.directory,
+  getCurrentAgentName: () => selectedAgent.value ?? "",
   onQuestionReply: ({ requestID, answers }) => postQuestionReply(requestID, props.directory, answers),
   onQuestionReject: ({ requestID }) => postQuestionReject(requestID, props.directory),
+  onTodoExecute: async ({ todo, sessionID, executeAll }) => {
+    const content = typeof todo.content === "string" ? todo.content.trim() : ""
+    if (!content) return
+    const sid = sessionID || params.id
+    if (!sid || sid === pendingSessionKey()) return
+    const isExecuteAllRequest = Boolean(executeAll)
+    if (!isExecuteAllRequest && (deps.promptSubmitHandler.sending.value || deps.promptSubmitHandler.aborting.value)) return
+    if (isExecuteAllRequest && deps.promptSubmitHandler.aborting.value) return
+
+    // 「开始执行」使用当前下拉框选中的智能体，不做自动切换
+    // 用户先手动切换到想要的智能体（如 mdt、build 等），再点击「开始执行」
+    const effectiveAgent = selectedAgent.value
+
+    deps.promptSubmitHandler.sending.value = true
+    store.session_status[sid] = { type: "busy" }
+    // 批量执行态由 todo.updated（in_progress）+ session busy 推导，见 isBatchExecutionActive
+    const prompt = isExecuteAllRequest ? `请执行以下待办项：${content}` : content
+    try {
+      if (isExecuteAllRequest) {
+        /** "开始执行"用 todo/execute_async，后端触发 promptSyntheticUser，
+         *  消息标记为 synthetic，前端自动隐藏用户消息，只显示 agent 执行过程。 */
+        await postTodoExecuteAsync(
+          "",
+          sid,
+          props.directory,
+          prompt,
+          {
+            agent: effectiveAgent,
+            model: {
+              providerID: selectedModel.value.providerID,
+              modelID: selectedModel.value.modelID,
+            },
+          },
+          props.systemPrompt,
+          true,
+        )
+      } else {
+        await postTodoExecuteAsync(
+          "",
+          sid,
+          props.directory,
+          prompt,
+          {
+            agent: effectiveAgent,
+            model: {
+              providerID: selectedModel.value.providerID,
+              modelID: selectedModel.value.modelID,
+            },
+          },
+          props.systemPrompt,
+          true,
+        )
+      }
+      // 启动待办进度轮询（执行期间每 2s 拉取最新 todo 状态）
+      startTodoPolling(sid)
+    } catch (e) {
+      deps.promptSubmitHandler.sending.value = false
+      store.session_status[sid] = { type: "idle" }
+      const msg = e instanceof Error ? e.message : String(e)
+      deps.promptSubmitHandler.lastError.value = msg
+      ToastArk.showToast({
+        title: "待办执行失败",
+        description: msg,
+        variant: "error",
+      })
+    }
+  },
+  requestScrollToBottom: () => state.autoScroll.forceScrollToBottom(),
 })
 Object.assign(sessionCtx, { locale: "zh-CN", t: deps.language.t })
 provide("i18n", { locale: "zh-CN", t: deps.language.t })
@@ -274,9 +369,21 @@ const sse = useSessionSSE({
     return id === pendingSessionKey() ? "" : id
   },
   onSessionIdle: () => {
+    stopTodoPolling()
     deps.promptSubmitHandler.onSessionIdle()
     const sid = params.id ?? ""
-    if (sid && sid !== pendingSessionKey() && props.onSessionIdle) {
+    if (sid && sid !== pendingSessionKey()) {
+      void fetchSessionTodos(sid, props.directory)
+        .then((todos) => {
+          if (todos.length > 0) {
+            setPersistedSessionTodos(sid, todos)
+            if (!store.todo) store.todo = {}
+            store.todo[sid] = todos
+          }
+        })
+        .catch(() => {})
+    }
+    if (props.onSessionIdle) {
       props.onSessionIdle({ sessionId: sid })
     }
   },
@@ -321,6 +428,29 @@ deps.promptSubmitHandler.setTransport({
     }
   },
 })
+
+// SSE todo.updated 更新 store.todo 后，同步到 globalSync.data.todo，
+// 让 Dock（读取 globalSync）能实时获取 SSE 推送的待办状态变更
+watch(
+  () => store.todo,
+  (todos) => {
+    if (!todos) return
+    for (const [sessionId, list] of Object.entries(todos)) {
+      deps.globalSync.data.todo[sessionId] = list as unknown[]
+    }
+  },
+  { deep: true },
+)
+
+async function rehydrateSessionRuntimeState(sid: string, dir: string) {
+  try {
+    const todos = await fetchSessionTodos(sid, dir)
+    if (todos.length > 0) {
+      setPersistedSessionTodos(sid, todos)
+      store.todo[sid] = todos
+    }
+  } catch { /* ignore */ }
+}
 
 function applyPendingInteractsToStore(sid: string, items: PendingInteractItem[]): void {
   const sessionItems = items.filter((x) => x.sessionID === sid)
@@ -403,6 +533,7 @@ async function loadPersistedSessionMessages(sid: string, dir: string) {
       store.message[sid] = []
     }
   }
+  await rehydrateSessionRuntimeState(sid, dir)
   // 恢复 pending 交互请求（页面重载后 SSE 状态丢失，需从 API 重新拉取）
   try {
     const pendingItems = await fetchPendingInteracts(dir)
@@ -473,6 +604,7 @@ onMounted(async () => {
 })
 
 onBeforeUnmount(() => {
+  stopTodoPolling()
   teardownPromptSubmitReady?.()
   deps.promptSubmitHandler.clearWatchdog()
   sse.disconnect()
