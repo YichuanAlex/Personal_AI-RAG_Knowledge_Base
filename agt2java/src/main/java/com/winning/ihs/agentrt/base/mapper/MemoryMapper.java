@@ -174,7 +174,7 @@ public interface MemoryMapper {
     void createPgTrgmExtension();
 
     /** 查找 embedding 为 NULL 的记忆条目（补齐用） */
-    @Select("SELECT id, content FROM agentrt_memory WHERE embedding IS NULL LIMIT #{limit}")
+    @Select("SELECT id, directory, user_id, path, content FROM agentrt_memory WHERE embedding IS NULL LIMIT #{limit}")
     List<Memory> findNullEmbedding(@Param("limit") int limit);
 
     /** 查找所有记忆(用于衰减持久化) — 含confidence/type/source/updatedAt */

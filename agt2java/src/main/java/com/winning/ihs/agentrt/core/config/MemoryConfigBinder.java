@@ -69,6 +69,18 @@ class MemoryConfigBinder {
         else if (m.get("lookback_hours") instanceof Number n) dc.setLookbackHours(n.intValue());
         if (m.get("maxSessionsPerRun") instanceof Number n) dc.setMaxSessionsPerRun(n.intValue());
         else if (m.get("max_sessions_per_run") instanceof Number n) dc.setMaxSessionsPerRun(n.intValue());
+        if (m.get("maxMessageSnippets") instanceof Number n) dc.setMaxMessageSnippets(n.intValue());
+        else if (m.get("max_message_snippets") instanceof Number n) dc.setMaxMessageSnippets(n.intValue());
+        if (m.get("maxSnippetChars") instanceof Number n) dc.setMaxSnippetChars(n.intValue());
+        else if (m.get("max_snippet_chars") instanceof Number n) dc.setMaxSnippetChars(n.intValue());
+        if (m.get("maxContentChars") instanceof Number n) dc.setMaxContentChars(n.intValue());
+        else if (m.get("max_content_chars") instanceof Number n) dc.setMaxContentChars(n.intValue());
+        if (m.get("maxDescriptionChars") instanceof Number n) dc.setMaxDescriptionChars(n.intValue());
+        else if (m.get("max_description_chars") instanceof Number n) dc.setMaxDescriptionChars(n.intValue());
+        if (m.get("extractorPreviewChars") instanceof Number n) dc.setExtractorPreviewChars(n.intValue());
+        else if (m.get("extractor_preview_chars") instanceof Number n) dc.setExtractorPreviewChars(n.intValue());
+        if (m.get("skipIfUnchanged") instanceof Boolean b) dc.setSkipIfUnchanged(b);
+        else if (m.get("skip_if_unchanged") instanceof Boolean b) dc.setSkipIfUnchanged(b);
     }
 
     /** 绑定长期记忆调度配置 — 解析间隔、回溯窗口和最大会话数（兼容驼峰/下划线键名） */

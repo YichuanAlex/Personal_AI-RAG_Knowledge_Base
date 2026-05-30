@@ -84,6 +84,12 @@ public class MemoryConfig {
         private int intervalMinutes = 5; // 调度间隔（分钟）
         private int lookbackHours = 24; // 回溯时间窗口（小时）
         private int maxSessionsPerRun = 50; // 每次调度最多处理的会话数
+        private int maxMessageSnippets = 3; // 用户要点条数上限
+        private int maxSnippetChars = 200; // 单条要点字符上限
+        private int maxContentChars = 4000; // content 硬上限
+        private int maxDescriptionChars = 150; // description 上限
+        private int extractorPreviewChars = 300; // Extractor 引用预览长度
+        private boolean skipIfUnchanged = true; // 消息指纹未变则跳过写入
 
         public boolean isEnabled() { return enabled; }
         public void setEnabled(boolean enabled) { this.enabled = enabled; }
@@ -93,6 +99,18 @@ public class MemoryConfig {
         public void setLookbackHours(int lookbackHours) { this.lookbackHours = lookbackHours; }
         public int getMaxSessionsPerRun() { return maxSessionsPerRun; }
         public void setMaxSessionsPerRun(int maxSessionsPerRun) { this.maxSessionsPerRun = maxSessionsPerRun; }
+        public int getMaxMessageSnippets() { return maxMessageSnippets; }
+        public void setMaxMessageSnippets(int maxMessageSnippets) { this.maxMessageSnippets = maxMessageSnippets; }
+        public int getMaxSnippetChars() { return maxSnippetChars; }
+        public void setMaxSnippetChars(int maxSnippetChars) { this.maxSnippetChars = maxSnippetChars; }
+        public int getMaxContentChars() { return maxContentChars; }
+        public void setMaxContentChars(int maxContentChars) { this.maxContentChars = maxContentChars; }
+        public int getMaxDescriptionChars() { return maxDescriptionChars; }
+        public void setMaxDescriptionChars(int maxDescriptionChars) { this.maxDescriptionChars = maxDescriptionChars; }
+        public int getExtractorPreviewChars() { return extractorPreviewChars; }
+        public void setExtractorPreviewChars(int extractorPreviewChars) { this.extractorPreviewChars = extractorPreviewChars; }
+        public boolean isSkipIfUnchanged() { return skipIfUnchanged; }
+        public void setSkipIfUnchanged(boolean skipIfUnchanged) { this.skipIfUnchanged = skipIfUnchanged; }
     }
 
     /** 长期记忆调度配置 — 控制近一周（168 小时）会话记忆的定时索引构建 */

@@ -13,6 +13,7 @@ import com.winning.ihs.agentrt.core.memory.MemoryFacade;
 import com.winning.ihs.agentrt.core.memory.MemoryFactory;
 import com.winning.ihs.agentrt.core.memory.MemorySource;
 import com.winning.ihs.agentrt.core.memory.MemoryStore;
+import com.winning.ihs.agentrt.core.memory.PgMemoryStore;
 import com.winning.ihs.agentrt.core.memory.MemoryType;
 import com.winning.ihs.agentrt.core.memory.SmartPreload;
 import com.winning.ihs.agentrt.core.memory.StaleValidator;
@@ -94,6 +95,12 @@ public class MemoryService {
     /** 被动写入 — 定时 Job / 后台归档；不标记会话互斥，source=PASSIVE，confidence=0.7 */
     public Memory writePassive(String directory, String userId, String path, String content,
                               MemoryType type, String description) {
+        return writePassive(directory, userId, path, content, type, description, null);
+    }
+
+    /** 被动写入（含消息指纹）— DailyJob 用指纹跳过无变化写入 */
+    public Memory writePassive(String directory, String userId, String path, String content,
+                              MemoryType type, String description, String messageFingerprint) {
         ContentScanner.ScanResult scan = ContentScanner.scan(content);
         if (scan.isDanger()) {
             log.warn("Memory writePassive BLOCKED by ContentScanner: {}", scan.getReasons());
@@ -105,9 +112,17 @@ public class MemoryService {
         MemoryType inferredType = type != null ? type : MemoryType.inferFromPath(path);
         double confidence = MemorySource.PASSIVE.getInitConfidence();
         log.info("Memory writePassive: dir={}, userId={}, path={}, type={}, conf={}", directory, userId, path, inferredType, confidence);
-        Memory result = store().write(directory, userId, path, content, inferredType, description, confidence, MemorySource.PASSIVE);
+        MemoryStore memoryStore = store();
+        Memory result;
+        if (memoryStore instanceof PgMemoryStore pg) {
+            result = pg.write(directory, userId, path, content, inferredType, description,
+                    confidence, MemorySource.PASSIVE, messageFingerprint);
+        } else {
+            result = memoryStore.write(directory, userId, path, content, inferredType, description,
+                    confidence, MemorySource.PASSIVE);
+        }
         auditLog("write", directory, userId, path, MemorySource.PASSIVE.name(),
-            result != null ? confidence : null, content);
+            result != null ? (result.getConfidence() != null ? result.getConfidence() : confidence) : null, content);
         return result;
     }
 

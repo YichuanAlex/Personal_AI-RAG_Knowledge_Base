@@ -45,19 +45,34 @@ public class PgMemoryStore implements MemoryStore {
     @Override
     public Memory write(String directory, String userId, String path, String content,
                          MemoryType type, String description, double confidence, MemorySource source) {
+        return write(directory, userId, path, content, type, description, confidence, source, null);
+    }
+
+    /**
+     * 写入记忆；contentHashOverride 用于 DailyJob 消息指纹；PASSIVE 更新时保留已有 confidence（衰减值）。
+     */
+    public Memory write(String directory, String userId, String path, String content,
+                         MemoryType type, String description, double confidence, MemorySource source,
+                         String contentHashOverride) {
         long now = System.currentTimeMillis();
-        String hash = String.valueOf(content.hashCode());
+        String hash = contentHashOverride != null && !contentHashOverride.isBlank()
+                ? contentHashOverride
+                : String.valueOf(content.hashCode());
         Memory existing = memoryMapper.getByPath(directory, userId, path);
 
         MemoryType inferredType = type != null ? type : MemoryType.inferFromPath(path);
 
         if (existing != null) {
+            double effectiveConf = confidence;
+            if (source == MemorySource.PASSIVE && existing.getConfidence() != null) {
+                effectiveConf = existing.getConfidence();
+            }
             existing.setContent(content);
             existing.setContentHash(hash);
             existing.setUpdatedAt(now);
             existing.setType(inferredType);
             if (description != null && !description.isBlank()) existing.setDescription(description);
-            existing.setConfidence(confidence);
+            existing.setConfidence(effectiveConf);
             if (source != null) existing.setSource(source.name());
             if (embeddingService != null && embeddingService.isAvailable()) {
                 float[] vec = embeddingService.embed(content);
