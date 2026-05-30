@@ -113,8 +113,10 @@ public enum MemoryType {
         if (lower.matches(".*我喜欢.*|.*我讨厌.*|.*i prefer.*|.*i hate.*|.*不要.*|.*don't.*|.*always.*|.*never.*")) return USER_PREFERENCE;
         // 情感推断："今天很沮丧" / "I'm frustrated"
         if (lower.matches(".*沮丧.*|.*开心.*|.*frustrated.*|.*happy.*|.*satisfied.*|.*挫败.*")) return EMOTION;
-        // 反馈推断："你回答有问题" / "这样做就对了"
-        if (lower.matches(".*你.*问题.*|.*做得.*|.*wrong.*|.*right.*|.*别用.*|.*correct.*|.*别.*mock.*")) return FEEDBACK_DETAIL;
+        // 反馈推断："你回答有问题" / "这样做就对了" / "你回答错了"
+        //   中文: .你.*问题. | .问题.*你. | .做得. | .对了. | .对的. | .错了. | .不对. | .别用. | .别.*mock.
+        //   英文: .wrong. | .right. | .correct. | .incorrect.
+        if (lower.matches(".*你.*问题.*|.*问题.*你.*|.*做得.*|.*对了.*|.*对的.*|.*错了.*|.*不对.*|.*别用.*|.*别.*mock.*|.*wrong.*|.*right.*|.*correct.*|.*incorrect.*")) return FEEDBACK_DETAIL;
         // 程序推断："部署流程" / "how to deploy"
         if (lower.matches(".*流程.*|.*步骤.*|.*how to.*|.*deploy.*|.*procedure.*|.*run.*")) return PROJECT_PROCEDURE;
         // 项目全景推断："架构决策" / "团队约定"
