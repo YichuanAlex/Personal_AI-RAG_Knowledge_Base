@@ -65,26 +65,32 @@ public class JobService {
                 if (processed >= maxSessions) break;
                 if (session.getUpdatedAt() < cutoffTime) continue;
 
-                // 归档 session 概要到 memory — source=DAILY(被动), 自动推断type
-                String archivePath = "daily/" + new java.text.SimpleDateFormat("yyyy-MM-dd").format(session.getUpdatedAt());
+                String effectiveUserId = session.getUserId() != null ? session.getUserId() : "usr_default";
+                String archiveDir = "daily";
+                String archivePath = "sessions/" + session.getId() + "/summary";
                 String summaryContent = "Session " + session.getId() + " archived at " + System.currentTimeMillis();
-                // 自动推断type
-                MemoryType inferredType = MemoryType.inferFromContent(summaryContent);
 
-                Memory m = new Memory();
-                m.setId(UUID.randomUUID().toString());
-                m.setDirectory(archivePath);
-                m.setUserId(session.getUserId() != null ? session.getUserId() : "usr_default");
-                m.setPath("sessions/" + session.getId() + "/summary");
-                m.setContent(summaryContent);
-                m.setType(inferredType);
-                m.setConfidence(MemorySource.PASSIVE.getInitConfidence()); // 被动conf=0.7
-                m.setSource(MemorySource.PASSIVE.name()); // 被动来源
-                m.setCreatedAt(System.currentTimeMillis());
-                m.setUpdatedAt(System.currentTimeMillis());
-
-                MapperHolder.INSTANCE.memoryMapper.insertOrUpdate(m);
-                processed++;
+                // 通过 MemoryService 写入 — 走完整管线(ContentScanner+AuditLog+embedding+file-store)
+                if (MemoryService.INSTANCE != null) {
+                    Memory result = MemoryService.INSTANCE.write(archiveDir, effectiveUserId, archivePath,
+                        summaryContent, MemoryType.inferFromContent(summaryContent), null);
+                    if (result != null) processed++;
+                } else {
+                    // fallback: 直接写入mapper(无Spring上下文时)
+                    Memory m = new Memory();
+                    m.setId(UUID.randomUUID().toString());
+                    m.setDirectory(archiveDir);
+                    m.setUserId(effectiveUserId);
+                    m.setPath(archivePath);
+                    m.setContent(summaryContent);
+                    m.setType(MemoryType.inferFromContent(summaryContent));
+                    m.setConfidence(MemorySource.PASSIVE.getInitConfidence());
+                    m.setSource(MemorySource.PASSIVE.name());
+                    m.setCreatedAt(System.currentTimeMillis());
+                    m.setUpdatedAt(System.currentTimeMillis());
+                    MapperHolder.INSTANCE.memoryMapper.insertOrUpdate(m);
+                    processed++;
+                }
             }
 
             logJob("memory.daily", "info", "Memory daily job completed: processed " + processed + " sessions");
@@ -108,46 +114,58 @@ public class JobService {
             int lookbackHours = AgentRTProp.INSTANCE.getMemory().getSchedule().getLongTerm().getLookbackHours();
             int maxSessions = AgentRTProp.INSTANCE.getMemory().getSchedule().getLongTerm().getMaxSessionsPerRun();
 
+            // 遍历所有用户，不再硬编码 "usr_default"
+            List<String> allUsers = MapperHolder.INSTANCE.memoryMapper.listAllUserIds();
+            if (allUsers.isEmpty()) allUsers = List.of("usr_default"); // fallback
+
             // 扫描每日记忆条目，查找值得提升为长期记忆的内容
-            List<String> dailyPaths = MapperHolder.INSTANCE.memoryMapper.listPaths("daily", "usr_default");
-            List<String> memoryPaths = MapperHolder.INSTANCE.memoryMapper.listPaths("MEMORY", "usr_default");
-
-            log.info("Long-term job: {} daily entries, {} MEMORY entries", dailyPaths.size(), memoryPaths.size());
-
-            // 对每条每日记忆，判断是否值得提升
             int promoted = 0;
-            for (String path : dailyPaths) {
-                if (promoted >= maxSessions) break;
-                Memory dailyMemory = MapperHolder.INSTANCE.memoryMapper.getByPath("daily", "usr_default", path);
-                if (dailyMemory == null || dailyMemory.getContent() == null) continue;
+            for (String userId : allUsers) {
+                List<String> dailyPaths = MapperHolder.INSTANCE.memoryMapper.listPaths("daily", userId);
+                List<String> memoryPaths = MapperHolder.INSTANCE.memoryMapper.listPaths("MEMORY", userId);
+                log.info("Long-term job: userId={}, {} daily entries, {} MEMORY entries", userId, dailyPaths.size(), memoryPaths.size());
 
-                // 使用 Consolidator 聚类+精炼替代简单>500字判断
-                if (MemoryConsolidator.isOldEnough(dailyMemory, 24)) {
-                    String summary = summarizeForLongTerm(dailyMemory.getContent());
-                    if (summary != null && !summary.isEmpty()) {
-                        // 被动写入 + type推断
-                        MemoryType type = MemoryType.inferFromContent(summary);
-                        Memory m = new Memory();
-                        m.setId(UUID.randomUUID().toString());
-                        m.setDirectory("MEMORY");
-                        m.setUserId("usr_default");
-                        m.setPath("consolidated/" + path);
-                        m.setContent(summary);
-                        m.setType(type);
-                        m.setConfidence(MemorySource.PASSIVE.getInitConfidence());
-                        m.setSource(MemorySource.PASSIVE.name());
-                        m.setCreatedAt(System.currentTimeMillis());
-                        m.setUpdatedAt(System.currentTimeMillis());
-                        MapperHolder.INSTANCE.memoryMapper.insertOrUpdate(m);
-                        promoted++;
+                for (String path : dailyPaths) {
+                    if (promoted >= maxSessions) break;
+                    Memory dailyMemory = MapperHolder.INSTANCE.memoryMapper.getByPath("daily", userId, path);
+                    if (dailyMemory == null || dailyMemory.getContent() == null) continue;
+
+                    if (MemoryConsolidator.isOldEnough(dailyMemory, 24)) {
+                        String summary = summarizeForLongTerm(dailyMemory.getContent());
+                        if (summary != null && !summary.isEmpty()) {
+                            String promotePath = "consolidated/" + path;
+                            // 通过 MemoryService 写入 — 走完整管线(ContentScanner+AuditLog+embedding+file-store)
+                            if (MemoryService.INSTANCE != null) {
+                                Memory result = MemoryService.INSTANCE.write("MEMORY", userId, promotePath,
+                                    summary, MemoryType.inferFromContent(summary), null);
+                                if (result != null) promoted++;
+                            } else {
+                                // fallback: 直接写入mapper
+                                Memory m = new Memory();
+                                m.setId(UUID.randomUUID().toString());
+                                m.setDirectory("MEMORY");
+                                m.setUserId(userId);
+                                m.setPath(promotePath);
+                                m.setContent(summary);
+                                m.setType(MemoryType.inferFromContent(summary));
+                                m.setConfidence(MemorySource.PASSIVE.getInitConfidence());
+                                m.setSource(MemorySource.PASSIVE.name());
+                                m.setCreatedAt(System.currentTimeMillis());
+                                m.setUpdatedAt(System.currentTimeMillis());
+                                MapperHolder.INSTANCE.memoryMapper.insertOrUpdate(m);
+                                promoted++;
+                            }
+                        }
                     }
                 }
             }
 
-            // 衰减持久化: 计算decay()并持久化衰减后的confidence（放在归档前，使归档时查到的值是衰减后的）
+            // 衰减持久化: 遍历所有用户
             int decayed = 0;
             if (MemoryService.INSTANCE != null) {
-                decayed = MemoryService.INSTANCE.persistDecay("usr_default", maxSessions);
+                for (String userId : allUsers) {
+                    decayed += MemoryService.INSTANCE.persistDecay(userId, maxSessions);
+                }
             }
 
             // 冷存储归档: conf<0.2 + >90天的记忆迁移到archive表
@@ -231,17 +249,22 @@ public class JobService {
     /** 自动归档: conf<0.1的记忆不论年龄直接归档 — persistDecay后的stored值已反映衰减 */
     private int autoArchiveMemories(int maxResults) {
         try {
-            List<Memory> all = MapperHolder.INSTANCE.memoryMapper.findAllForDecay("usr_default");
+            List<String> allUsers = MapperHolder.INSTANCE.memoryMapper.listAllUserIds();
+            if (allUsers.isEmpty()) allUsers = List.of("usr_default");
             int archived = 0;
-            for (Memory m : all) {
-                if (ColdStorage.shouldAutoArchive(m)) {
-                    ColdStorage.ArchiveRecord record = ColdStorage.ArchiveRecord.from(m, System.currentTimeMillis());
-                    MapperHolder.INSTANCE.memoryMapper.insertArchive(record);
-                    MapperHolder.INSTANCE.memoryMapper.delete(m.getId());
-                    archived++;
-                    log.info("Auto-archived memory: id={}, path={}, conf={}", m.getId(), m.getPath(), m.getConfidence());
-                }
+            for (String userId : allUsers) {
                 if (archived >= maxResults) break;
+                List<Memory> all = MapperHolder.INSTANCE.memoryMapper.findAllForDecay(userId);
+                for (Memory m : all) {
+                    if (archived >= maxResults) break;
+                    if (ColdStorage.shouldAutoArchive(m)) {
+                        ColdStorage.ArchiveRecord record = ColdStorage.ArchiveRecord.from(m, System.currentTimeMillis());
+                        MapperHolder.INSTANCE.memoryMapper.insertArchive(record);
+                        MapperHolder.INSTANCE.memoryMapper.delete(m.getId());
+                        archived++;
+                        log.info("Auto-archived memory: id={}, path={}, conf={}, userId={}", m.getId(), m.getPath(), m.getConfidence(), userId);
+                    }
+                }
             }
             return archived;
         } catch (Exception e) {

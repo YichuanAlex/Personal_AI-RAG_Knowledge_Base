@@ -101,7 +101,7 @@ public class PgMemoryStore implements MemoryStore {
 
     @Override
     public Memory append(String directory, String userId, String path, String content,
-                          MemoryType type, String description) {
+                          MemoryType type, String description, MemorySource source) {
         Memory existing = memoryMapper.getByPath(directory, userId, path);
         if (existing != null) {
             String currentHash = String.valueOf(existing.getContent().hashCode());
@@ -110,10 +110,16 @@ public class PgMemoryStore implements MemoryStore {
             }
             String newContent = existing.getContent() + "\n" + content;
             double existingConf = existing.getConfidence() != null ? existing.getConfidence() : 1.0;
-            return write(directory, userId, path, newContent, type, description, existingConf);
+            return write(directory, userId, path, newContent, type, description, existingConf, source);
         }
-        double confidence = MemorySource.ACTIVE.getInitConfidence();
-        return write(directory, userId, path, content, type, description, confidence);
+        double confidence = source != null ? source.getInitConfidence() : MemorySource.ACTIVE.getInitConfidence();
+        return write(directory, userId, path, content, type, description, confidence, source);
+    }
+
+    @Override
+    public Memory append(String directory, String userId, String path, String content,
+                          MemoryType type, String description) {
+        return append(directory, userId, path, content, type, description, MemorySource.ACTIVE);
     }
 
     @Override

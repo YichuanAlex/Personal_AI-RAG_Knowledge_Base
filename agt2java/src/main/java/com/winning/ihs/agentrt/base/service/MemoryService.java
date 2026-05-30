@@ -17,6 +17,7 @@ import com.winning.ihs.agentrt.core.memory.MemoryType;
 import com.winning.ihs.agentrt.core.memory.SmartPreload;
 import com.winning.ihs.agentrt.core.memory.StaleValidator;
 import com.winning.ihs.agentrt.base.model.Memory;
+import com.winning.ihs.agentrt.base.model.Session;
 import com.winning.ihs.agentrt.base.mapper.MapperHolder;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -121,7 +122,7 @@ public class MemoryService {
             MemoryExtractor.markSessionWrite(sessionId);
         }
         MemoryType inferredType = type != null ? type : MemoryType.inferFromPath(path);
-        Memory result = store().append(directory, userId, path, content, inferredType, description);
+        Memory result = store().append(directory, userId, path, content, inferredType, description, MemorySource.ACTIVE);
         auditLog("append", directory, userId, path, MemorySource.ACTIVE.name(),
             result != null ? MemorySource.ACTIVE.getInitConfidence() : null, content);
         return result;
@@ -204,14 +205,35 @@ public class MemoryService {
         }
     }
 
-    /** 归档 session 概要到记忆 */
+    /** 归档 session 概要到记忆 — PASSIVE来源，后台操作，经ContentScanner扫描 */
     public void archiveSession(String sessionId, String userId, String directory) {
         log.info("Memory archive session: sessionId={}, userId={}, directory={}", sessionId, userId, directory);
         String archivePath = "sessions/" + sessionId + "/summary";
-        write(directory, userId, archivePath, "Session " + sessionId + " archived at " + System.currentTimeMillis());
+        // 尝试获取session标题生成更有意义的内容
+        String title = "";
+        try {
+            var sessionMapper = MapperHolder.INSTANCE != null ? MapperHolder.INSTANCE.sessionMapper : null;
+            if (sessionMapper != null) {
+                Session session = sessionMapper.getById(sessionId);
+                if (session != null && session.getTitle() != null) title = session.getTitle();
+            }
+        } catch (Exception ignored) {}
+        String timestamp = new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm").format(System.currentTimeMillis());
+        String content = title.isEmpty()
+            ? "Session " + sessionId + " archived at " + timestamp + " (userId: " + userId + ")"
+            : "Session \"" + title + "\" (" + sessionId + ") archived at " + timestamp + " (userId: " + userId + ")";
+        // 被动写入也需安全扫描
+        ContentScanner.ScanResult scan = ContentScanner.scan(content);
+        if (scan.isDanger()) {
+            log.warn("Memory archiveSession BLOCKED by ContentScanner: {}", scan.getReasons());
+            return;
+        }
+        store().write(directory, userId, archivePath, content, MemoryType.PROJECT_FACT, null, MemorySource.PASSIVE.getInitConfidence(), MemorySource.PASSIVE);
+        auditLog("archive_session", directory, userId, archivePath, MemorySource.PASSIVE.name(),
+            MemorySource.PASSIVE.getInitConfidence(), content);
     }
 
-    /** 会话结束后触发后台记忆提取(若无主动写入) — 委托 MemoryExtractor */
+    /** 会话结束后触发后台记忆提取(若无主动写入) — 委托 MemoryExtractor，最终写入经ContentScanner二次验证 */
     public MemoryExtractor.ExtractionResult triggerExtraction(String sessionId, String userId,
                                                                String directory, List<String> transcript) {
         if (!AgentRTProp.INSTANCE.getMemory().isEnabled()) {
@@ -220,9 +242,19 @@ public class MemoryService {
         try {
             MemoryExtractor.ExtractionResult result = MemoryExtractor.extract(sessionId, userId, directory, transcript);
             if (result.isSafe() && result.getContent() != null && !result.getContent().isEmpty()) {
-                // 被动提取: source=PASSIVE, confidence=0.7 — 直接调store传入参数，不走ACTIVE默认
+                // 被动提取: source=PASSIVE, confidence=0.7 — 优先使用ExtractionResult携带的directory/userId
                 MemoryType type = result.getType() != null ? result.getType() : MemoryType.inferFromContent(result.getContent());
-                store().write(directory, userId, result.getPath(), result.getContent(), type, null, MemorySource.PASSIVE.getInitConfidence(), MemorySource.PASSIVE);
+                String effectiveDir = result.getDirectory() != null ? result.getDirectory() : directory;
+                String effectiveUser = result.getUserId() != null ? result.getUserId() : userId;
+                // 二次安全扫描 — MemoryExtractor.scanAndClassify已做一次，此处对最终内容再次验证
+                ContentScanner.ScanResult scan = ContentScanner.scan(result.getContent());
+                if (scan.isDanger()) {
+                    log.warn("Memory extraction BLOCKED by ContentScanner(2nd check): sessionId={}, reasons={}", sessionId, scan.getReasons());
+                    return MemoryExtractor.ExtractionResult.blocked("ContentScanner blocked: " + scan.getReasons(), result.getPath());
+                }
+                store().write(effectiveDir, effectiveUser, result.getPath(), result.getContent(), type, null, MemorySource.PASSIVE.getInitConfidence(), MemorySource.PASSIVE);
+                auditLog("extraction", effectiveDir, effectiveUser, result.getPath(), MemorySource.PASSIVE.name(),
+                    MemorySource.PASSIVE.getInitConfidence(), result.getContent());
                 log.info("Memory extraction completed for session {}: type={}, source=PASSIVE, conf=0.7", sessionId, type);
             } else if (!result.isSafe()) {
                 log.warn("Memory extraction blocked for session {}: {}", sessionId, result.getReasons());
@@ -243,7 +275,9 @@ public class MemoryService {
                 Memory m = get(fromDirectory, userId, path);
                 if (m != null && m.getContent() != null) {
                     String newPath = MemoryDomain.transformPath(path);
-                    write(toDirectory, userId, newPath, m.getContent());
+                    MemorySource source = MemorySource.fromString(m.getSource());
+                    double conf = m.getConfidence() != null ? m.getConfidence() : MemorySource.ACTIVE.getInitConfidence();
+                    store().write(toDirectory, userId, newPath, m.getContent(), m.getType(), m.getDescription(), conf, source);
                     remove(fromDirectory, userId, path);
                     migrated++;
                 }
@@ -342,9 +376,17 @@ public class MemoryService {
                 // 精炼：≥5条→1条精华
                 MemoryConsolidator.ConsolidationResult result = MemoryConsolidator.refine(cluster, userId, directory);
                 if (!result.isSkipped()) {
+                    // 被动写入也需安全扫描
+                    ContentScanner.ScanResult scan = ContentScanner.scan(result.getRefinedContent());
+                    if (scan.isDanger()) {
+                        log.warn("Memory consolidate BLOCKED by ContentScanner: path={}, reasons={}", result.getPath(), scan.getReasons());
+                        continue;
+                    }
                     // 写入精炼后的记忆（被动来源，conf=0.7）
                     MemoryType type = result.getType();
                     store().write(directory, userId, result.getPath(), result.getRefinedContent(), type, result.getRefinedContent(), MemorySource.PASSIVE.getInitConfidence(), MemorySource.PASSIVE);
+                    auditLog("consolidate", directory, userId, result.getPath(), MemorySource.PASSIVE.name(),
+                        MemorySource.PASSIVE.getInitConfidence(), result.getRefinedContent());
                     refinedCount++;
 
                     // 对原cluster中低价值记忆降权（不删除）

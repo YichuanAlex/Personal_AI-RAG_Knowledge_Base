@@ -29,7 +29,7 @@ public interface MemoryMapper {
     Memory getByPath(@Param("directory") String directory, @Param("userId") String userId, @Param("path") String path);
 
     /** 按目录和用户列出记忆条目（不含 content） */
-    @Select("SELECT id, directory, user_id, path, type, description, confidence, content_hash, created_at, updated_at FROM agentrt_memory WHERE directory = #{directory} AND user_id = #{userId}")
+    @Select("SELECT id, directory, user_id, path, type, description, confidence, source, content_hash, created_at, updated_at FROM agentrt_memory WHERE directory = #{directory} AND user_id = #{userId}")
     @Results({
         @Result(property = "createdAt", column = "created_at", typeHandler = com.winning.ihs.agentrt.base.mybatis.Char19TimestampTypeHandler.class),
         @Result(property = "updatedAt", column = "updated_at", typeHandler = com.winning.ihs.agentrt.base.mybatis.Char19TimestampTypeHandler.class)
@@ -37,7 +37,7 @@ public interface MemoryMapper {
     List<Memory> listByDirectory(@Param("directory") String directory, @Param("userId") String userId);
 
     /** 按用户列出记忆条目（不限目录） — preload场景 */
-    @Select("SELECT id, directory, user_id, path, type, description, confidence, content_hash, created_at, updated_at FROM agentrt_memory WHERE user_id = #{userId}")
+    @Select("SELECT id, directory, user_id, path, type, description, confidence, source, content_hash, created_at, updated_at FROM agentrt_memory WHERE user_id = #{userId}")
     @Results({
         @Result(property = "createdAt", column = "created_at", typeHandler = com.winning.ihs.agentrt.base.mybatis.Char19TimestampTypeHandler.class),
         @Result(property = "updatedAt", column = "updated_at", typeHandler = com.winning.ihs.agentrt.base.mybatis.Char19TimestampTypeHandler.class)
@@ -49,7 +49,7 @@ public interface MemoryMapper {
     List<String> listPaths(@Param("directory") String directory, @Param("userId") String userId);
 
     /** 按类型列出记忆条目 */
-    @Select("SELECT id, directory, user_id, path, type, description, confidence, content_hash, created_at, updated_at FROM agentrt_memory WHERE directory = #{directory} AND user_id = #{userId} AND type = #{type}")
+    @Select("SELECT id, directory, user_id, path, type, description, confidence, source, content_hash, created_at, updated_at FROM agentrt_memory WHERE directory = #{directory} AND user_id = #{userId} AND type = #{type}")
     @Results({
         @Result(property = "createdAt", column = "created_at", typeHandler = com.winning.ihs.agentrt.base.mybatis.Char19TimestampTypeHandler.class),
         @Result(property = "updatedAt", column = "updated_at", typeHandler = com.winning.ihs.agentrt.base.mybatis.Char19TimestampTypeHandler.class)
@@ -92,7 +92,7 @@ public interface MemoryMapper {
     // ── Hybrid Search 方法签名（Phase 1 实现 SQL） ──
 
     /** 向量相似度搜索（pgvector cosine） — 限定directory和userId */
-    @Select("SELECT id, directory, user_id, path, content, type, description, confidence, content_hash, created_at, updated_at, " +
+    @Select("SELECT id, directory, user_id, path, content, type, description, confidence, source, content_hash, created_at, updated_at, " +
             "1 - (embedding <=> #{queryVector}::vector) AS score " +
             "FROM agentrt_memory WHERE directory = #{directory} AND user_id = #{userId} AND embedding IS NOT NULL " +
             "ORDER BY embedding <=> #{queryVector}::vector LIMIT #{maxResults}")
@@ -105,7 +105,7 @@ public interface MemoryMapper {
                                 @Param("queryVector") String queryVector, @Param("maxResults") int maxResults);
 
     /** 向量相似度搜索（不限directory） — preload场景 */
-    @Select("SELECT id, directory, user_id, path, content, type, description, confidence, content_hash, created_at, updated_at, " +
+    @Select("SELECT id, directory, user_id, path, content, type, description, confidence, source, content_hash, created_at, updated_at, " +
             "1 - (embedding <=> #{queryVector}::vector) AS score " +
             "FROM agentrt_memory WHERE user_id = #{userId} AND embedding IS NOT NULL " +
             "ORDER BY embedding <=> #{queryVector}::vector LIMIT #{maxResults}")
@@ -118,7 +118,7 @@ public interface MemoryMapper {
                                       @Param("queryVector") String queryVector, @Param("maxResults") int maxResults);
 
     /** 全文搜索（pg_trgm BM25） — 限定directory和userId */
-    @Select("SELECT id, directory, user_id, path, content, type, description, confidence, content_hash, created_at, updated_at, " +
+    @Select("SELECT id, directory, user_id, path, content, type, description, confidence, source, content_hash, created_at, updated_at, " +
             "similarity(content, #{query}::text) + similarity(description, #{query}::text) AS score " +
             "FROM agentrt_memory WHERE directory = #{directory} AND user_id = #{userId} " +
             "AND (content % #{query}::text OR description % #{query}::text) " +
@@ -131,7 +131,7 @@ public interface MemoryMapper {
                               @Param("query") String query, @Param("maxResults") int maxResults);
 
     /** 全文搜索（pg_trgm BM25） — 不限directory，preload场景 */
-    @Select("SELECT id, directory, user_id, path, content, type, description, confidence, content_hash, created_at, updated_at, " +
+    @Select("SELECT id, directory, user_id, path, content, type, description, confidence, source, content_hash, created_at, updated_at, " +
             "similarity(content, #{query}::text) + similarity(description, #{query}::text) AS score " +
             "FROM agentrt_memory WHERE user_id = #{userId} " +
             "AND (content % #{query}::text OR description % #{query}::text) " +
@@ -154,6 +154,10 @@ public interface MemoryMapper {
         @Result(property = "updatedAt", column = "updated_at", typeHandler = com.winning.ihs.agentrt.base.mybatis.Char19TimestampTypeHandler.class)
     })
     List<Memory> findAllForDecay(@Param("userId") String userId);
+
+    /** 查找所有不重复的userId — 用于遍历所有用户的衰减/归档 */
+    @Select("SELECT DISTINCT user_id FROM agentrt_memory")
+    List<String> listAllUserIds();
 
     /** 按置信度和无引用天数归档冷记忆 — cutoffTimeFormatted为CHAR(19)格式字符串 */
     @Select("SELECT * FROM agentrt_memory WHERE confidence < #{minConf} AND updated_at < #{cutoffTimeFormatted} LIMIT #{maxResults}")
@@ -181,11 +185,11 @@ public interface MemoryMapper {
 
     // ── 冷存储归档方法（Phase 8-3） ──
 
-    /** 插入归档记录 — archivedAtFormatted为CHAR(19)格式字符串 */
+    /** 插入归档记录 — 含source字段，archivedAtFormatted为CHAR(19)格式字符串 */
     @Insert("INSERT INTO agentrt_memory_archive (id, original_id, original_path, content, confidence, type, " +
-            "directory, user_id, archived_at) " +
+            "source, directory, user_id, archived_at) " +
             "VALUES (#{id}, #{originalId}, #{originalPath}, #{content}, #{confidence}, #{type}, " +
-            "#{directory}, #{userId}, #{archivedAtFormatted})")
+            "#{source}, #{directory}, #{userId}, #{archivedAtFormatted})")
     void insertArchive(ColdStorage.ArchiveRecord record);
 
     /** 查询归档记录(180天内) — cutoffTimeFormatted为CHAR(19)格式字符串 */
