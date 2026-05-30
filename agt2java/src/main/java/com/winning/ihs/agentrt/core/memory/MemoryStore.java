@@ -62,6 +62,16 @@ public interface MemoryStore {
         return m;
     }
 
+    /** 追加内容到记忆条目（含分类字段+来源） — 追加时更新 type/description/source */
+    default Memory append(String directory, String userId, String path, String content,
+                          MemoryType type, String description, MemorySource source) {
+        Memory m = append(directory, userId, path, content, type, description);
+        if (m != null && source != null) {
+            m.setSource(source.name());
+        }
+        return m;
+    }
+
     /** 删除记忆条目 */
     void remove(String directory, String userId, String path);
 

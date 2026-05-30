@@ -86,7 +86,7 @@ public class MemoryExtractor {
 
     // ── 提取主流程 ──
 
-    /** 从会话transcript提取记忆 */
+    /** 从会话transcript提取记忆 — 使用传入的directory/userId */
     public static ExtractionResult extract(String sessionId, String userId, String directory, List<String> transcript) {
         // 互斥检测
         if (shouldSkipExtraction(sessionId)) {
@@ -94,7 +94,7 @@ public class MemoryExtractor {
         }
 
         if (transcript == null || transcript.isEmpty()) {
-            return ExtractionResult.safe("", MemoryType.PROJECT_FACT, "");
+            return ExtractionResult.safe("", MemoryType.PROJECT_FACT, "", directory, userId);
         }
 
         String cappedTranscript = capTranscript(transcript);
@@ -102,11 +102,15 @@ public class MemoryExtractor {
         // 尝试使用LLM提取 — 若不可用则用启发式降级
         String extractedContent = extractWithHeuristic(cappedTranscript);
         if (extractedContent == null || extractedContent.isEmpty()) {
-            return ExtractionResult.safe("", MemoryType.PROJECT_FACT, "");
+            return ExtractionResult.safe("", MemoryType.PROJECT_FACT, "", directory, userId);
         }
 
         String path = "extracted/" + sessionId + "/summary";
         ExtractionResult result = scanAndClassify(extractedContent, path);
+        // 重新构建结果携带directory/userId
+        if (result.isSafe()) {
+            result = ExtractionResult.safe(result.getContent(), result.getType(), result.getPath(), directory, userId);
+        }
 
         // 清理会话追踪
         clearSessionTracking(sessionId);
@@ -153,40 +157,53 @@ public class MemoryExtractor {
 
     // ── ExtractionResult ──
 
-    /** 提取结果 — 含安全状态、内容、类型、来源 */
+    /** 提取结果 — 含安全状态、内容、类型、来源、directory/userId */
     public static class ExtractionResult {
         private final boolean safe;
         private final String content;
         private final MemoryType type;
         private final String path;
+        private final String directory;
+        private final String userId;
         private final List<String> reasons;
         private final MemorySource source;
         private final double initConfidence;
 
         private ExtractionResult(boolean safe, String content, MemoryType type, String path,
-                                 List<String> reasons, MemorySource source, double initConfidence) {
+                                 String directory, String userId, List<String> reasons,
+                                 MemorySource source, double initConfidence) {
             this.safe = safe;
             this.content = content;
             this.type = type;
             this.path = path;
+            this.directory = directory;
+            this.userId = userId;
             this.reasons = reasons;
             this.source = source;
             this.initConfidence = initConfidence;
         }
 
         public static ExtractionResult safe(String content, MemoryType type, String path) {
-            return new ExtractionResult(true, content, type, path, List.of(),
+            return new ExtractionResult(true, content, type, path, null, null, List.of(),
+                MemorySource.PASSIVE, MemorySource.PASSIVE.getInitConfidence());
+        }
+
+        public static ExtractionResult safe(String content, MemoryType type, String path,
+                                              String directory, String userId) {
+            return new ExtractionResult(true, content, type, path, directory, userId, List.of(),
                 MemorySource.PASSIVE, MemorySource.PASSIVE.getInitConfidence());
         }
 
         public static ExtractionResult blocked(String reason, String path) {
-            return new ExtractionResult(false, "", null, path, List.of(reason), null, 0);
+            return new ExtractionResult(false, "", null, path, null, null, List.of(reason), null, 0);
         }
 
         public boolean isSafe() { return safe; }
         public String getContent() { return content; }
         public MemoryType getType() { return type; }
         public String getPath() { return path; }
+        public String getDirectory() { return directory; }
+        public String getUserId() { return userId; }
         public List<String> getReasons() { return reasons; }
         public MemorySource getSource() { return source; }
         public double getInitConfidence() { return initConfidence; }

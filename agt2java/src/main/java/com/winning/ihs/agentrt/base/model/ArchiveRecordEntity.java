@@ -39,6 +39,9 @@ public class ArchiveRecordEntity {
     @Column(name = "user_id", columnDefinition = "TEXT")
     private String userId;
 
+    @Column(columnDefinition = "TEXT")
+    private String source;
+
     @Convert(converter = Char19TimestampConverter.class)
     @Column(name = "archived_at", nullable = false, columnDefinition = "CHAR(19)")
     private Long archivedAt;
@@ -61,6 +64,8 @@ public class ArchiveRecordEntity {
     public void setDirectory(String directory) { this.directory = directory; }
     public String getUserId() { return userId; }
     public void setUserId(String userId) { this.userId = userId; }
+    public String getSource() { return source; }
+    public void setSource(String source) { this.source = source; }
     public Long getArchivedAt() { return archivedAt; }
     public void setArchivedAt(Long archivedAt) { this.archivedAt = archivedAt; }
 }

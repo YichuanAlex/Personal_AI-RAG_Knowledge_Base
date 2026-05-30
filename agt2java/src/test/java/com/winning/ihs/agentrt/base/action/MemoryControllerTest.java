@@ -2,6 +2,7 @@ package com.winning.ihs.agentrt.base.action;
 
 import com.winning.ihs.agentrt.base.agtdto.MemoryWriteRequest;
 import com.winning.ihs.agentrt.base.agtdto.MemorySearchRequest;
+import com.winning.ihs.agentrt.base.service.MemoryService;
 import com.winning.ihs.agentrt.core.memory.FileMemoryStore;
 import com.winning.ihs.agentrt.core.memory.MemoryFactory;
 import com.winning.ihs.agentrt.base.model.Result;
@@ -45,7 +46,12 @@ class MemoryControllerTest {
         // 使用文件存储而非 PostgreSQL
         FileMemoryStore fileStore = new FileMemoryStore(tempDir);
 
-        // 通过 MemoryFactory 直接设置 _store（MemoryController 使用 MemoryFactory.get()）
+        // 初始化 MemoryService 单例（MemoryController 委托 MemoryService.INSTANCE）
+        if (MemoryService.INSTANCE == null) {
+            new MemoryService(); // 构造函数设置 INSTANCE
+        }
+
+        // 通过 MemoryFactory 直接设置 _store
         MemoryFactory.reset();
         Field storeField = MemoryFactory.class.getDeclaredField("_store");
         storeField.setAccessible(true);

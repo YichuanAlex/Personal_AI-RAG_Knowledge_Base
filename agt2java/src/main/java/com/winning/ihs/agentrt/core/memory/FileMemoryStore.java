@@ -25,6 +25,7 @@ public class FileMemoryStore implements MemoryStore {
 
     private static final Logger log = LoggerFactory.getLogger(FileMemoryStore.class);
     private static final String FILE_EXT = ".md";
+    private static final String META_EXT = ".meta.json";
     private final FileKeywordStrategy keywordStrategy = new FileKeywordStrategy();
 
     private final Path baseDir; // 文件存储根目录
@@ -51,13 +52,7 @@ public class FileMemoryStore implements MemoryStore {
 
         try {
             String content = Files.readString(filePath, StandardCharsets.UTF_8);
-            Memory entry = new Memory();
-            entry.setPath(path);
-            entry.setDirectory(directory);
-            entry.setUserId(userId);
-            entry.setContent(content);
-            entry.setCreatedAt(Long.valueOf(System.currentTimeMillis()));
-            entry.setUpdatedAt(Long.valueOf(System.currentTimeMillis()));
+            Memory entry = readMetaAndBuildMemory(directory, userId, path, filePath, content);
             cache.put(key, entry);
             return entry;
         } catch (IOException e) {
@@ -73,6 +68,7 @@ public class FileMemoryStore implements MemoryStore {
         try {
             Files.createDirectories(filePath.getParent());
             Files.writeString(filePath, content, StandardCharsets.UTF_8);
+            writeMeta(filePath, type, description, confidence, source);
 
             String key = key(directory, userId, path);
             Memory entry = new Memory();
@@ -111,17 +107,47 @@ public class FileMemoryStore implements MemoryStore {
 
     @Override
     public Memory append(String directory, String userId, String path, String content,
-                          MemoryType type, String description) {
+                          MemoryType type, String description, MemorySource source) {
         Path filePath = resolvePath(directory, userId, path);
         try {
             Files.createDirectories(filePath.getParent());
+
+            // 读取已有元数据，保留衰减后的confidence而非重置为initConfidence
+            double existingConfidence = source != null ? source.getInitConfidence() : MemorySource.ACTIVE.getInitConfidence();
+            MemoryType existingType = type;
+            String existingDescription = description;
+            String existingSource = source != null ? source.name() : null;
+
             if (Files.exists(filePath)) {
+                Path metaPath = resolveMetaPath(filePath);
+                if (Files.exists(metaPath)) {
+                    String metaJson = Files.readString(metaPath, StandardCharsets.UTF_8);
+                    String confVal = extractJsonField(metaJson, "confidence");
+                    if (confVal != null && !confVal.isEmpty()) {
+                        try { existingConfidence = Double.parseDouble(confVal); } catch (Exception ignored) {}
+                    }
+                    String typeVal = extractJsonField(metaJson, "type");
+                    if (existingType == null && typeVal != null && !typeVal.isEmpty()) {
+                        try { existingType = MemoryType.valueOf(typeVal); } catch (Exception ignored) {}
+                    }
+                    String descVal = extractJsonField(metaJson, "description");
+                    if (existingDescription == null && descVal != null && !descVal.isEmpty()) {
+                        existingDescription = descVal;
+                    }
+                    String srcVal = extractJsonField(metaJson, "source");
+                    if (existingSource == null && srcVal != null && !srcVal.isEmpty()) {
+                        existingSource = srcVal;
+                    }
+                }
+
                 String existing = Files.readString(filePath, StandardCharsets.UTF_8);
                 String newContent = existing + "\n" + content;
                 Files.writeString(filePath, newContent, StandardCharsets.UTF_8);
             } else {
                 Files.writeString(filePath, content, StandardCharsets.UTF_8);
             }
+            // 追加时保留已有confidence（衰减值），不重置
+            writeMeta(filePath, existingType, existingDescription, existingConfidence, source);
 
             String fileContent = Files.readString(filePath, StandardCharsets.UTF_8);
             String key = key(directory, userId, path);
@@ -130,8 +156,10 @@ public class FileMemoryStore implements MemoryStore {
             entry.setDirectory(directory);
             entry.setUserId(userId);
             entry.setContent(fileContent);
-            entry.setType(type != null ? type : MemoryType.inferFromPath(path));
-            if (description != null && !description.isBlank()) entry.setDescription(description);
+            entry.setType(existingType != null ? existingType : MemoryType.inferFromPath(path));
+            if (existingDescription != null && !existingDescription.isBlank()) entry.setDescription(existingDescription);
+            entry.setConfidence(existingConfidence); // 使用保留的confidence而非默认1.0
+            if (existingSource != null) entry.setSource(existingSource);
             entry.setCreatedAt(Long.valueOf(System.currentTimeMillis()));
             entry.setUpdatedAt(Long.valueOf(System.currentTimeMillis()));
             cache.put(key, entry);
@@ -140,6 +168,12 @@ public class FileMemoryStore implements MemoryStore {
             log.warn("FileMemoryStore append failed: " + e.getMessage());
             return null;
         }
+    }
+
+    @Override
+    public Memory append(String directory, String userId, String path, String content,
+                          MemoryType type, String description) {
+        return append(directory, userId, path, content, type, description, MemorySource.ACTIVE);
     }
 
     @Override
@@ -152,8 +186,10 @@ public class FileMemoryStore implements MemoryStore {
         String key = key(directory, userId, path);
         cache.remove(key); // 先清缓存
         Path filePath = resolvePath(directory, userId, path);
+        Path metaPath = resolveMetaPath(filePath);
         try {
             Files.deleteIfExists(filePath);
+            Files.deleteIfExists(metaPath);
         } catch (IOException ignored) {}
         // 同步删除索引行（不阻塞主流程）
         try {
@@ -237,13 +273,7 @@ public class FileMemoryStore implements MemoryStore {
                         String fileName = relative.toString();
                         String memPath = fileName.substring(0, fileName.length() - FILE_EXT.length());
                         String content = Files.readString(entry, StandardCharsets.UTF_8);
-                        Memory mem = new Memory();
-                        mem.setPath(memPath);
-                        mem.setDirectory(directory);
-                        mem.setUserId(userId);
-                        mem.setContent(content);
-                        mem.setCreatedAt(System.currentTimeMillis());
-                        mem.setUpdatedAt(System.currentTimeMillis());
+                        Memory mem = readMetaAndBuildMemory(directory, userId, memPath, entry, content);
                         all.add(mem);
                     } catch (IOException ignored) {}
                 });
@@ -251,6 +281,95 @@ public class FileMemoryStore implements MemoryStore {
             log.warn("loadAllMemories failed: " + e.getMessage());
         }
         return all;
+    }
+
+    // ── 元数据持久化辅助方法 ──
+
+    /** 解析元数据文件路径 — {contentFile}.meta.json */
+    private Path resolveMetaPath(Path contentFilePath) {
+        return Path.of(contentFilePath.toString() + META_EXT);
+    }
+
+    /** 写入元数据JSON文件 — source/confidence/type/description */
+    private void writeMeta(Path contentFilePath, MemoryType type, String description,
+                            double confidence, MemorySource source) {
+        Path metaPath = resolveMetaPath(contentFilePath);
+        try {
+            StringBuilder json = new StringBuilder("{");
+            json.append("\"type\":\"").append(type != null ? type.name() : "").append("\"");
+            json.append(",\"description\":\"").append(description != null ? escapeJson(description) : "").append("\"");
+            json.append(",\"confidence\":").append(confidence);
+            json.append(",\"source\":\"").append(source != null ? source.name() : "").append("\"");
+            json.append("}");
+            Files.writeString(metaPath, json.toString(), StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            log.warn("writeMeta failed: " + e.getMessage());
+        }
+    }
+
+    /** 读取元数据并构建Memory对象 — 从.meta.json还原source/confidence/type/description */
+    private Memory readMetaAndBuildMemory(String directory, String userId, String path,
+                                            Path contentFilePath, String content) {
+        Memory entry = new Memory();
+        entry.setPath(path);
+        entry.setDirectory(directory);
+        entry.setUserId(userId);
+        entry.setContent(content);
+        entry.setType(MemoryType.inferFromPath(path));
+        entry.setCreatedAt(System.currentTimeMillis());
+        entry.setUpdatedAt(System.currentTimeMillis());
+
+        Path metaPath = resolveMetaPath(contentFilePath);
+        if (Files.exists(metaPath)) {
+            try {
+                String metaJson = Files.readString(metaPath, StandardCharsets.UTF_8);
+                // 简单JSON解析（无第三方依赖）
+                String typeVal = extractJsonField(metaJson, "type");
+                String descVal = extractJsonField(metaJson, "description");
+                String confVal = extractJsonField(metaJson, "confidence");
+                String sourceVal = extractJsonField(metaJson, "source");
+
+                if (typeVal != null && !typeVal.isEmpty()) {
+                    try { entry.setType(MemoryType.valueOf(typeVal)); } catch (Exception ignored) {}
+                }
+                if (descVal != null && !descVal.isEmpty()) entry.setDescription(descVal);
+                if (confVal != null && !confVal.isEmpty()) {
+                    try { entry.setConfidence(Double.parseDouble(confVal)); } catch (Exception ignored) {}
+                }
+                if (sourceVal != null && !sourceVal.isEmpty()) entry.setSource(sourceVal);
+            } catch (IOException e) {
+                log.warn("readMeta failed: " + e.getMessage());
+            }
+        }
+        return entry;
+    }
+
+    /** 从简单JSON字符串提取字段值 — 无第三方依赖 */
+    private String extractJsonField(String json, String fieldName) {
+        String key = "\"" + fieldName + "\"";
+        int keyIdx = json.indexOf(key);
+        if (keyIdx < 0) return null;
+        int colonIdx = json.indexOf(':', keyIdx + key.length());
+        if (colonIdx < 0) return null;
+        int valueStart = colonIdx + 1;
+        // 跳过空白
+        while (valueStart < json.length() && json.charAt(valueStart) == ' ') valueStart++;
+        if (valueStart >= json.length()) return null;
+        if (json.charAt(valueStart) == '"') {
+            // 字符串值
+            int end = json.indexOf('"', valueStart + 1);
+            if (end < 0) return null;
+            return json.substring(valueStart + 1, end);
+        }
+        // 数值值
+        int end = valueStart;
+        while (end < json.length() && json.charAt(end) != ',' && json.charAt(end) != '}') end++;
+        return json.substring(valueStart, end).trim();
+    }
+
+    /** JSON字符串简单转义 */
+    private String escapeJson(String s) {
+        return s.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n");
     }
 
     public Path getBaseDir() { return baseDir; }

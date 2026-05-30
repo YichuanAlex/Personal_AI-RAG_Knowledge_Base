@@ -64,7 +64,7 @@ public class ColdStorage {
 
     // ── ArchiveRecord ──
 
-    /** 归档记录 — 含id(PK) + 原始字段 + archivedAt(CHAR(19)格式字符串) */
+    /** 归档记录 — 含id(PK) + 原始字段 + source + archivedAt(CHAR(19)格式字符串) */
     public static class ArchiveRecord {
         private final String id;
         private final String originalId;
@@ -74,11 +74,12 @@ public class ColdStorage {
         private final String type;
         private final String directory;
         private final String userId;
+        private final String source;
         private final String archivedAtFormatted;
 
         public ArchiveRecord(String id, String originalId, String originalPath, String content,
                              Double confidence, String type, String directory,
-                             String userId, String archivedAtFormatted) {
+                             String userId, String source, String archivedAtFormatted) {
             this.id = id;
             this.originalId = originalId;
             this.originalPath = originalPath;
@@ -87,10 +88,11 @@ public class ColdStorage {
             this.type = type;
             this.directory = directory;
             this.userId = userId;
+            this.source = source;
             this.archivedAtFormatted = archivedAtFormatted;
         }
 
-        /** 从Memory对象创建归档记录 */
+        /** 从Memory对象创建归档记录 — 保留source字段以支持恢复后的lambdaDiscount */
         public static ArchiveRecord from(Memory m, long archivedAt) {
             return new ArchiveRecord(
                 java.util.UUID.randomUUID().toString(),
@@ -101,6 +103,7 @@ public class ColdStorage {
                 m != null ? m.getTypeString() : null,
                 m != null ? m.getDirectory() : null,
                 m != null ? m.getUserId() : null,
+                m != null ? m.getSource() : null,
                 com.winning.ihs.agentrt.base.utils.AgentRtTime.format(archivedAt)
             );
         }
@@ -113,6 +116,7 @@ public class ColdStorage {
         public String getType() { return type; }
         public String getDirectory() { return directory; }
         public String getUserId() { return userId; }
+        public String getSource() { return source; }
         public String getArchivedAtFormatted() { return archivedAtFormatted; }
     }
 }
