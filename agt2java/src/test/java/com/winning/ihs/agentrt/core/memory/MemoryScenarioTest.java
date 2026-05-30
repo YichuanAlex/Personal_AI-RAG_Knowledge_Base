@@ -569,10 +569,11 @@ class MemoryScenarioTest {
 
         @Test
         void scenario_infer_feedback_from_content() {
-            // 场景: 反馈推断 — 正则匹配".你.*问题.*"或".做得."等
+            // 场景: 反馈推断 — 正则匹配多种反馈表达
             assertThat(MemoryType.inferFromContent("你回答有问题")).isEqualTo(MemoryType.FEEDBACK_DETAIL);
-            assertThat(MemoryType.inferFromContent("别用mock测试")).isEqualTo(MemoryType.FEEDBACK_DETAIL); // ".别.*mock.*"
-            assertThat(MemoryType.inferFromContent("这样做就对了")).isEqualTo(MemoryType.PROJECT_FACT); // "就对了"不匹配任何反馈正则→默认FACT
+            assertThat(MemoryType.inferFromContent("这样做就对了")).isEqualTo(MemoryType.FEEDBACK_DETAIL); // ".对了."
+            assertThat(MemoryType.inferFromContent("别用mock测试")).isEqualTo(MemoryType.FEEDBACK_DETAIL); // ".别.*mock."
+            assertThat(MemoryType.inferFromContent("回答错了")).isEqualTo(MemoryType.FEEDBACK_DETAIL); // ".错了."
         }
 
         @Test
