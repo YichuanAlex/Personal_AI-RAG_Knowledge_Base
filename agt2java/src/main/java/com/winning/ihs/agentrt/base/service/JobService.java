@@ -7,9 +7,12 @@ import com.winning.ihs.agentrt.base.model.Session;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.config.MemoryConfig;
 import com.winning.ihs.agentrt.core.memory.ColdStorage;
+import com.winning.ihs.agentrt.core.memory.DailySessionLogBuilder;
+import com.winning.ihs.agentrt.core.memory.DailySessionLogBuilder.DailyLogDraft;
 import com.winning.ihs.agentrt.core.memory.MemoryConsolidator;
 import com.winning.ihs.agentrt.core.memory.MemorySource;
 import com.winning.ihs.agentrt.core.memory.MemoryType;
+import com.winning.ihs.agentrt.msg.core.ChatMessage;
 import com.winning.ihs.agentrt.core.provider.ChatModelFactory;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,6 +23,7 @@ import org.springframework.ai.chat.messages.SystemMessage;
 import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.scheduling.annotation.Scheduled;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.Map;
@@ -59,41 +63,62 @@ public class JobService {
             // 获取近期活跃的 session（在回溯窗口内更新过的）
             List<Session> recentSessions = MapperHolder.INSTANCE.sessionMapper.listRecent(cutoffTime, maxSessions);
 
-            // 对每个尚未归档的 session，创建记忆条目
-            int processed = 0;
+            MemoryConfig.DailyConfig dailyConfig = AgentRTProp.INSTANCE.getMemory().getSchedule().getDaily();
+            int written = 0;
+            int skippedUnchanged = 0;
             for (Session session : recentSessions) {
-                if (processed >= maxSessions) break;
+                if (written >= maxSessions) break;
                 if (session.getUpdatedAt() < cutoffTime) continue;
 
                 String effectiveUserId = session.getUserId() != null ? session.getUserId() : "usr_default";
-                String archiveDir = "daily";
-                String archivePath = "sessions/" + session.getId() + "/summary";
-                String summaryContent = "Session " + session.getId() + " archived at " + System.currentTimeMillis();
+                String archivePath = DailySessionLogBuilder.sessionSummaryPath(session.getId());
 
-                // 通过 MemoryService 写入 — 走完整管线(ContentScanner+AuditLog+embedding+file-store)
+                List<ChatMessage> messages = loadSessionMessages(session.getId());
+                Memory extractor = null;
+                if (MapperHolder.INSTANCE != null && MapperHolder.INSTANCE.memoryMapper != null) {
+                    extractor = MapperHolder.INSTANCE.memoryMapper.getByPath(
+                            DailySessionLogBuilder.MEMORY_DIRECTORY, effectiveUserId,
+                            DailySessionLogBuilder.extractorSummaryPath(session.getId()));
+                }
+                DailyLogDraft draft = DailySessionLogBuilder.build(session, messages, extractor, dailyConfig);
+
+                Memory existing = MapperHolder.INSTANCE != null && MapperHolder.INSTANCE.memoryMapper != null
+                        ? MapperHolder.INSTANCE.memoryMapper.getByPath(DailySessionLogBuilder.DAILY_DIRECTORY, effectiveUserId, archivePath)
+                        : null;
+                if (DailySessionLogBuilder.shouldSkipUnchanged(existing, draft.messageFingerprint(), dailyConfig.isSkipIfUnchanged())) {
+                    skippedUnchanged++;
+                    continue;
+                }
+
+                MemoryType type = MemoryType.inferFromContent(draft.content());
                 if (MemoryService.INSTANCE != null) {
-                    Memory result = MemoryService.INSTANCE.write(archiveDir, effectiveUserId, archivePath,
-                        summaryContent, MemoryType.inferFromContent(summaryContent), null);
-                    if (result != null) processed++;
-                } else {
-                    // fallback: 直接写入mapper(无Spring上下文时)
+                    Memory result = MemoryService.INSTANCE.writePassive(
+                            DailySessionLogBuilder.DAILY_DIRECTORY, effectiveUserId, archivePath,
+                            draft.content(), type, draft.description(), draft.messageFingerprint());
+                    if (result != null) written++;
+                } else if (MapperHolder.INSTANCE != null && MapperHolder.INSTANCE.memoryMapper != null) {
                     Memory m = new Memory();
-                    m.setId(UUID.randomUUID().toString());
-                    m.setDirectory(archiveDir);
+                    m.setId(existing != null ? existing.getId() : UUID.randomUUID().toString());
+                    m.setDirectory(DailySessionLogBuilder.DAILY_DIRECTORY);
                     m.setUserId(effectiveUserId);
                     m.setPath(archivePath);
-                    m.setContent(summaryContent);
-                    m.setType(MemoryType.inferFromContent(summaryContent));
-                    m.setConfidence(MemorySource.PASSIVE.getInitConfidence());
+                    m.setContent(draft.content());
+                    m.setDescription(draft.description());
+                    m.setContentHash(draft.messageFingerprint());
+                    m.setType(type);
+                    m.setConfidence(existing != null && existing.getConfidence() != null
+                            ? existing.getConfidence() : MemorySource.PASSIVE.getInitConfidence());
                     m.setSource(MemorySource.PASSIVE.name());
-                    m.setCreatedAt(System.currentTimeMillis());
-                    m.setUpdatedAt(System.currentTimeMillis());
+                    long now = System.currentTimeMillis();
+                    m.setCreatedAt(existing != null ? existing.getCreatedAt() : now);
+                    m.setUpdatedAt(now);
                     MapperHolder.INSTANCE.memoryMapper.insertOrUpdate(m);
-                    processed++;
+                    written++;
                 }
             }
 
-            logJob("memory.daily", "info", "Memory daily job completed: processed " + processed + " sessions");
+            logJob("memory.daily", "info",
+                    "Memory daily job completed: written=" + written + " skippedUnchanged=" + skippedUnchanged);
         } catch (Exception e) {
             log.error("Memory daily job error: {}", e.getMessage(), e);
             logJob("memory.daily", "error", "Memory daily job error: " + e.getMessage());
@@ -118,47 +143,17 @@ public class JobService {
             List<String> allUsers = MapperHolder.INSTANCE.memoryMapper.listAllUserIds();
             if (allUsers.isEmpty()) allUsers = List.of("usr_default"); // fallback
 
-            // 扫描每日记忆条目，查找值得提升为长期记忆的内容
-            int promoted = 0;
+            int embeddingFilled = backfillNullEmbeddings(maxSessions);
+            int consolidated = 0;
+            int llmFallback = 0;
             for (String userId : allUsers) {
-                List<String> dailyPaths = MapperHolder.INSTANCE.memoryMapper.listPaths("daily", userId);
-                List<String> memoryPaths = MapperHolder.INSTANCE.memoryMapper.listPaths("MEMORY", userId);
-                log.info("Long-term job: userId={}, {} daily entries, {} MEMORY entries", userId, dailyPaths.size(), memoryPaths.size());
-
-                for (String path : dailyPaths) {
-                    if (promoted >= maxSessions) break;
-                    Memory dailyMemory = MapperHolder.INSTANCE.memoryMapper.getByPath("daily", userId, path);
-                    if (dailyMemory == null || dailyMemory.getContent() == null) continue;
-
-                    if (MemoryConsolidator.isOldEnough(dailyMemory, 24)) {
-                        String summary = summarizeForLongTerm(dailyMemory.getContent());
-                        if (summary != null && !summary.isEmpty()) {
-                            String promotePath = "consolidated/" + path;
-                            // 通过 MemoryService 写入 — 走完整管线(ContentScanner+AuditLog+embedding+file-store)
-                            if (MemoryService.INSTANCE != null) {
-                                Memory result = MemoryService.INSTANCE.write("MEMORY", userId, promotePath,
-                                    summary, MemoryType.inferFromContent(summary), null);
-                                if (result != null) promoted++;
-                            } else {
-                                // fallback: 直接写入mapper
-                                Memory m = new Memory();
-                                m.setId(UUID.randomUUID().toString());
-                                m.setDirectory("MEMORY");
-                                m.setUserId(userId);
-                                m.setPath(promotePath);
-                                m.setContent(summary);
-                                m.setType(MemoryType.inferFromContent(summary));
-                                m.setConfidence(MemorySource.PASSIVE.getInitConfidence());
-                                m.setSource(MemorySource.PASSIVE.name());
-                                m.setCreatedAt(System.currentTimeMillis());
-                                m.setUpdatedAt(System.currentTimeMillis());
-                                MapperHolder.INSTANCE.memoryMapper.insertOrUpdate(m);
-                                promoted++;
-                            }
-                        }
-                    }
-                }
+                if (consolidated >= maxSessions) break;
+                int userConsolidated = consolidateDailyMemories(userId, maxSessions - consolidated);
+                consolidated += userConsolidated;
+                if (consolidated >= maxSessions) break;
+                llmFallback += promoteDailyViaLlmFallback(userId, maxSessions - consolidated);
             }
+            int promoted = consolidated + llmFallback;
 
             // 衰减持久化: 遍历所有用户
             int decayed = 0;
@@ -176,8 +171,9 @@ public class JobService {
             int expired = deleteExpiredArchive(180);
 
             logJob("memory.longTerm", "info",
-                    "Memory long-term job completed: promoted " + promoted +
-                    " entries, decay persisted " + decayed + ", archived " + archived +
+                    "Memory long-term job completed: consolidated=" + consolidated +
+                    " llmFallback=" + llmFallback + " embeddingFilled=" + embeddingFilled +
+                    ", decay persisted " + decayed + ", archived " + archived +
                     ", auto-archived " + autoArchived + ", deleted " + expired);
         } catch (Exception e) {
             log.error("Memory long-term job error: {}", e.getMessage(), e);
@@ -271,6 +267,124 @@ public class JobService {
             log.warn("Auto-archive failed: {}", e.getMessage());
             return 0;
         }
+    }
+
+    private List<ChatMessage> loadSessionMessages(String sessionId) {
+        try {
+            if (MessageService.INSTANCE != null) {
+                List<ChatMessage> cached = MessageService.INSTANCE.getMessages(sessionId);
+                if (cached != null && !cached.isEmpty()) {
+                    return cached;
+                }
+                return MessageService.INSTANCE.getMessagesFromDb(sessionId);
+            }
+        } catch (Exception e) {
+            log.warn("Daily job: load messages failed for {}: {}", sessionId, e.getMessage());
+        }
+        return List.of();
+    }
+
+    /** embedding IS NULL 批量补齐 */
+    private int backfillNullEmbeddings(int maxResults) {
+        if (MapperHolder.INSTANCE == null || MapperHolder.INSTANCE.memoryMapper == null
+                || EmbeddingService.INSTANCE == null || !EmbeddingService.INSTANCE.isAvailable()) {
+            return 0;
+        }
+        List<Memory> missing = MapperHolder.INSTANCE.memoryMapper.findNullEmbedding(maxResults);
+        int filled = 0;
+        for (Memory row : missing) {
+            if (filled >= maxResults) break;
+            if (row.getContent() == null || row.getContent().isBlank()) continue;
+            try {
+                if (row.getDirectory() == null || row.getUserId() == null || row.getPath() == null) continue;
+                Memory full = MapperHolder.INSTANCE.memoryMapper.getByPath(row.getDirectory(), row.getUserId(), row.getPath());
+                if (full == null || full.getContent() == null || full.getContent().isBlank()) continue;
+                float[] vec = EmbeddingService.INSTANCE.embed(full.getContent());
+                if (vec == null || vec.length == 0) continue;
+                full.setEmbedding(vec);
+                full.setUpdatedAt(System.currentTimeMillis());
+                MapperHolder.INSTANCE.memoryMapper.updateContent(full);
+                filled++;
+            } catch (Exception e) {
+                log.warn("Embedding backfill failed for id={}: {}", row.getId(), e.getMessage());
+            }
+        }
+        return filled;
+    }
+
+    /** Consolidator 聚类整合 daily 域 ≥24h 记忆 */
+    private int consolidateDailyMemories(String userId, int maxPromoted) {
+        if (MapperHolder.INSTANCE == null || MapperHolder.INSTANCE.memoryMapper == null
+                || MemoryService.INSTANCE == null || maxPromoted <= 0) {
+            return 0;
+        }
+        if (!MemoryConsolidator.tryAcquireLock(userId)) {
+            return 0;
+        }
+        int promoted = 0;
+        try {
+            List<Memory> refs = MapperHolder.INSTANCE.memoryMapper.findAllForDecay(userId);
+            List<Memory> candidates = new ArrayList<>();
+            for (Memory ref : refs) {
+                if (!DailySessionLogBuilder.DAILY_DIRECTORY.equals(ref.getDirectory())) continue;
+                Memory full = MapperHolder.INSTANCE.memoryMapper.getByPath(ref.getDirectory(), ref.getUserId(), ref.getPath());
+                if (full == null || full.getContent() == null || full.getContent().isBlank()) continue;
+                if (!MemoryConsolidator.isOldEnough(full, 24)) continue;
+                candidates.add(full);
+            }
+            if (candidates.size() < MemoryConsolidator.MIN_CLUSTER_SIZE) {
+                return 0;
+            }
+            List<List<Memory>> clusters = MemoryConsolidator.cluster(candidates, 0.8);
+            for (List<Memory> cluster : clusters) {
+                if (promoted >= maxPromoted) break;
+                MemoryConsolidator.ConsolidationResult result = MemoryConsolidator.refine(cluster, userId, DailySessionLogBuilder.DAILY_DIRECTORY);
+                if (result.isSkipped()) continue;
+                Memory written = MemoryService.INSTANCE.writePassive("MEMORY", userId, result.getPath(),
+                        result.getRefinedContent(), result.getType(), null);
+                if (written == null) continue;
+                promoted++;
+                List<Memory> downgraded = MemoryConsolidator.downgrade(
+                        MemoryConsolidator.findDowngradeCandidates(cluster, 0.3));
+                MemoryService.INSTANCE.downgradeConfidence(downgraded);
+            }
+        } finally {
+            MemoryConsolidator.releaseLock(userId);
+        }
+        return promoted;
+    }
+
+    /** Consolidator 未命中时，对单条足够长的 daily 日志做 LLM 提升（fallback） */
+    private int promoteDailyViaLlmFallback(String userId, int maxPromoted) {
+        if (MapperHolder.INSTANCE == null || MapperHolder.INSTANCE.memoryMapper == null
+                || MemoryService.INSTANCE == null || maxPromoted <= 0) {
+            return 0;
+        }
+        int promoted = 0;
+        List<String> dailyPaths = MapperHolder.INSTANCE.memoryMapper.listPaths(DailySessionLogBuilder.DAILY_DIRECTORY, userId);
+        for (String path : dailyPaths) {
+            if (promoted >= maxPromoted) break;
+            Memory dailyMemory = MapperHolder.INSTANCE.memoryMapper.getByPath(DailySessionLogBuilder.DAILY_DIRECTORY, userId, path);
+            if (dailyMemory == null || dailyMemory.getContent() == null) continue;
+            if (!MemoryConsolidator.isOldEnough(dailyMemory, 24)) continue;
+            if (dailyMemory.getContent().length() < 80) continue;
+            if (dailyMemory.getContent().matches("(?s).*Session\\s+\\S+\\s+archived at\\s+\\d{10,}.*")) {
+                continue;
+            }
+            String promotePath = "consolidated/" + path;
+            if (MapperHolder.INSTANCE.memoryMapper.getByPath("MEMORY", userId, promotePath) != null) {
+                continue;
+            }
+            String summary = summarizeForLongTerm(dailyMemory.getContent());
+            if (summary == null || summary.isBlank()) continue;
+            Memory result = MemoryService.INSTANCE.writePassive("MEMORY", userId, promotePath,
+                    summary, MemoryType.inferFromContent(summary), null);
+            if (result != null) {
+                promoted++;
+                log.info("Long-term LLM fallback promoted: userId={}, path={}", userId, promotePath);
+            }
+        }
+        return promoted;
     }
 
     /** 记录定时任务日志到数据库 */

@@ -1,0 +1,867 @@
+<?xml version="1.0"?>
+<rdf:RDF xmlns="http://www.mdtai.org/ontology/record#"
+     xml:base="http://www.mdtai.org/ontology/record"
+     xmlns:owl="http://www.w3.org/2002/07/owl#"
+     xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+     xmlns:xml="http://www.w3.org/XML/1998/namespace"
+     xmlns:xsd="http://www.w3.org/2001/XMLSchema#"
+     xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+     xmlns:core="http://www.mdtai.org/ontology/core#"
+     xmlns:dc="http://purl.org/dc/elements/1.1/"
+     xmlns:dct="http://purl.org/dc/terms/"
+     xmlns:prov="http://www.w3.org/ns/prov#">
+
+    <owl:Ontology rdf:about="http://www.mdtai.org/ontology/record">
+        <rdfs:label xml:lang="zh">MDT诊中记录本体</rdfs:label>
+        <rdfs:label xml:lang="en">MDT In-Consultation Record Ontology</rdfs:label>
+        <rdfs:comment xml:lang="zh">MDT诊中记录应用层本体模型，定义会诊上下文绑定、音频与文本接入、医学转写、发言人身份映射、术语校准、议题提炼、异常人工修正、文书审核签发与归档等概念。</rdfs:comment>
+        <rdfs:comment xml:lang="en">Application ontology for MDT in-consultation recording, covering context binding, audio and transcript ingestion, medical transcription, speaker mapping, terminology normalization, issue summarization, manual correction, document review, signature and archive traces.</rdfs:comment>
+        <owl:versionInfo>v1.0.0</owl:versionInfo>
+        <owl:versionIRI rdf:resource="http://www.mdtai.org/ontology/v1.0.0/record"/>
+        <dc:title xml:lang="zh">MDT诊中记录本体</dc:title>
+        <dc:title xml:lang="en">MDT In-Consultation Record Ontology</dc:title>
+        <dc:description xml:lang="zh">定义诊中记录Agent在MDT会诊全过程中的核心记录实体、状态枚举、依赖工具、业务规则、异常留痕和文书审核归档关系。</dc:description>
+        <dc:description xml:lang="en">Defines core record entities, status enumerations, dependent tools, business rules, exception traces, and document review/archive relations for the MDT record agent.</dc:description>
+        <dc:creator>MDT本体工程团队</dc:creator>
+        <dc:publisher>MDT项目组</dc:publisher>
+        <dct:created>2026-04-27</dct:created>
+        <dct:modified>2026-04-28</dct:modified>
+        <dct:license>企业内部使用</dct:license>
+        <dct:rights>版权所有 © 2026 MDT项目组</dct:rights>
+        <owl:imports rdf:resource="http://www.mdtai.org/ontology/core"/>
+    </owl:Ontology>
+
+    <!-- ========================================== -->
+    <!-- Section 1: 诊中记录核心类 (Record Core Classes) -->
+    <!-- ========================================== -->
+
+    <owl:Class rdf:about="#RecordSession">
+        <rdfs:subClassOf rdf:resource="http://www.mdtai.org/ontology/core#MDTSession"/>
+        <rdfs:label xml:lang="zh">诊中记录会话</rdfs:label>
+        <rdfs:label xml:lang="en">RecordSession</rdfs:label>
+        <rdfs:comment xml:lang="zh">诊中记录Agent围绕一次MDT会诊建立的记录会话，承载上下文、记录流、异常、文书草稿与归档链路。</rdfs:comment>
+        <prov:wasAttributedTo>MDT本体工程团队</prov:wasAttributedTo>
+    </owl:Class>
+
+    <owl:Class rdf:about="#RecordContextPackage">
+        <rdfs:subClassOf rdf:resource="http://www.mdtai.org/ontology/core#MDTEntity"/>
+        <rdfs:label xml:lang="zh">会诊上下文包</rdfs:label>
+        <rdfs:label xml:lang="en">RecordContextPackage</rdfs:label>
+        <rdfs:comment xml:lang="zh">会诊开始前绑定的患者、会诊任务、参会专家、核心议题、病历摘要和文书模板结构。</rdfs:comment>
+        <prov:wasAttributedTo>MDT本体工程团队</prov:wasAttributedTo>
+    </owl:Class>
+
+    <owl:Class rdf:about="#RecordStream">
+        <rdfs:subClassOf rdf:resource="http://www.mdtai.org/ontology/core#MDTEntity"/>
+        <rdfs:label xml:lang="zh">统一诊中记录流</rdfs:label>
+        <rdfs:label xml:lang="en">RecordStream</rdfs:label>
+        <rdfs:comment xml:lang="zh">整合实时音频转写和外部会话文本导入的带时间戳诊中记录流。</rdfs:comment>
+        <prov:wasAttributedTo>MDT本体工程团队</prov:wasAttributedTo>
+    </owl:Class>
+
+    <owl:Class rdf:about="#RecordSegment">
+        <rdfs:subClassOf rdf:resource="http://www.mdtai.org/ontology/core#MDTEntity"/>
+        <rdfs:label xml:lang="zh">带时间戳发言片段</rdfs:label>
+        <rdfs:label xml:lang="en">RecordSegment</rdfs:label>
+        <rdfs:comment xml:lang="zh">记录流中的最小发言片段，包含原始转写、标准化文本、起止时间、身份与置信度信息。</rdfs:comment>
+        <prov:wasAttributedTo>MDT本体工程团队</prov:wasAttributedTo>
+    </owl:Class>
+
+    <owl:Class rdf:about="#SpeakerIdentityMapping">
+        <rdfs:subClassOf rdf:resource="http://www.mdtai.org/ontology/core#MDTEntity"/>
+        <rdfs:label xml:lang="zh">发言人身份映射</rdfs:label>
+        <rdfs:label xml:lang="en">SpeakerIdentityMapping</rdfs:label>
+        <rdfs:comment xml:lang="zh">基于声纹、席位麦克风、线上账号或人工点名将发言片段映射到专家和专科角色的结果。</rdfs:comment>
+        <prov:wasAttributedTo>MDT本体工程团队</prov:wasAttributedTo>
+    </owl:Class>
+
+    <owl:Class rdf:about="#MedicalTermNormalization">
+        <rdfs:subClassOf rdf:resource="http://www.mdtai.org/ontology/core#MDTEntity"/>
+        <rdfs:label xml:lang="zh">医学术语校准结果</rdfs:label>
+        <rdfs:label xml:lang="en">MedicalTermNormalization</rdfs:label>
+        <rdfs:comment xml:lang="zh">对转写文本中的药物、指标、术式、缩写和专科术语进行纠错、标准化与置信度标记的结果。</rdfs:comment>
+        <prov:wasAttributedTo>MDT本体工程团队</prov:wasAttributedTo>
+    </owl:Class>
+
+    <owl:Class rdf:about="#DiscussionIssue">
+        <rdfs:subClassOf rdf:resource="http://www.mdtai.org/ontology/core#DiscussionIssue"/>
+        <rdfs:label xml:lang="zh">核心讨论议题</rdfs:label>
+        <rdfs:label xml:lang="en">DiscussionIssue</rdfs:label>
+        <rdfs:comment xml:lang="zh">会诊中被持续追踪的核心医学议题，如分期判断、手术可行性、治疗时机或补充检查。</rdfs:comment>
+        <prov:wasAttributedTo>MDT本体工程团队</prov:wasAttributedTo>
+    </owl:Class>
+
+    <owl:Class rdf:about="#DepartmentOpinion">
+        <rdfs:subClassOf rdf:resource="http://www.mdtai.org/ontology/core#DepartmentOpinion"/>
+        <rdfs:label xml:lang="zh">分科室意见</rdfs:label>
+        <rdfs:label xml:lang="en">DepartmentOpinion</rdfs:label>
+        <rdfs:comment xml:lang="zh">按专家所属科室或角色收拢的医学观点、风险提示和诊疗建议。</rdfs:comment>
+        <prov:wasAttributedTo>MDT本体工程团队</prov:wasAttributedTo>
+    </owl:Class>
+
+    <owl:Class rdf:about="#DisagreementFocus">
+        <rdfs:subClassOf rdf:resource="http://www.mdtai.org/ontology/core#DisagreementFocus"/>
+        <rdfs:label xml:lang="zh">争议焦点</rdfs:label>
+        <rdfs:label xml:lang="en">DisagreementFocus</rdfs:label>
+        <rdfs:comment xml:lang="zh">不同专家或科室围绕治疗路径、风险收益、检查补充或决策时机形成的分歧点。</rdfs:comment>
+        <prov:wasAttributedTo>MDT本体工程团队</prov:wasAttributedTo>
+    </owl:Class>
+
+    <owl:Class rdf:about="#ConsensusSummary">
+        <rdfs:subClassOf rdf:resource="http://www.mdtai.org/ontology/core#ConsensusSummary"/>
+        <rdfs:label xml:lang="zh">阶段性或最终共识</rdfs:label>
+        <rdfs:label xml:lang="en">ConsensusSummary</rdfs:label>
+        <rdfs:comment xml:lang="zh">讨论过程中形成的阶段性共识或由主持专家拍板确认的最终共识。</rdfs:comment>
+        <prov:wasAttributedTo>MDT本体工程团队</prov:wasAttributedTo>
+    </owl:Class>
+
+    <owl:Class rdf:about="#PendingConfirmationItem">
+        <rdfs:subClassOf rdf:resource="http://www.mdtai.org/ontology/core#MDTEntity"/>
+        <rdfs:label xml:lang="zh">待人工确认事项</rdfs:label>
+        <rdfs:label xml:lang="en">PendingConfirmationItem</rdfs:label>
+        <rdfs:comment xml:lang="zh">因身份不明、术语低置信度、结论冲突或缺少最终拍板而需要人工确认的事项。</rdfs:comment>
+        <prov:wasAttributedTo>MDT本体工程团队</prov:wasAttributedTo>
+    </owl:Class>
+
+    <owl:Class rdf:about="#RecordExceptionEvent">
+        <rdfs:subClassOf rdf:resource="http://www.mdtai.org/ontology/core#MDTEntity"/>
+        <rdfs:label xml:lang="zh">记录异常事件</rdfs:label>
+        <rdfs:label xml:lang="en">RecordExceptionEvent</rdfs:label>
+        <rdfs:comment xml:lang="zh">诊中记录过程中出现的音频质量、多人同时发言、身份无法判定、术语低置信度、结论冲突或缺少定论等异常。</rdfs:comment>
+        <prov:wasAttributedTo>MDT本体工程团队</prov:wasAttributedTo>
+    </owl:Class>
+
+    <owl:Class rdf:about="#ManualCorrectionTrace">
+        <rdfs:subClassOf rdf:resource="http://www.mdtai.org/ontology/core#MDTEntity"/>
+        <rdfs:label xml:lang="zh">人工修正留痕</rdfs:label>
+        <rdfs:label xml:lang="en">ManualCorrectionTrace</rdfs:label>
+        <rdfs:comment xml:lang="zh">会诊秘书、主持专家或授权医生对转写、身份、术语或结论进行人工修正时形成的责任留痕。</rdfs:comment>
+        <prov:wasAttributedTo>MDT本体工程团队</prov:wasAttributedTo>
+    </owl:Class>
+
+    <owl:Class rdf:about="#RecordDocumentDraft">
+        <rdfs:subClassOf rdf:resource="http://www.mdtai.org/ontology/core#MDTEntity"/>
+        <rdfs:label xml:lang="zh">MDT文书草稿</rdfs:label>
+        <rdfs:label xml:lang="en">RecordDocumentDraft</rdfs:label>
+        <rdfs:comment xml:lang="zh">由诊中记录Agent按院内模板生成的MDT综合会诊意见书草稿、会议纪要草稿或分科室意见摘要。</rdfs:comment>
+        <prov:wasAttributedTo>MDT本体工程团队</prov:wasAttributedTo>
+    </owl:Class>
+
+    <owl:Class rdf:about="#ReviewSignatureTrace">
+        <rdfs:subClassOf rdf:resource="http://www.mdtai.org/ontology/core#MDTEntity"/>
+        <rdfs:label xml:lang="zh">审核签发记录</rdfs:label>
+        <rdfs:label xml:lang="en">ReviewSignatureTrace</rdfs:label>
+        <rdfs:comment xml:lang="zh">文书草稿经过人工复核、退回、修改和授权签发时形成的审核签发记录。</rdfs:comment>
+        <prov:wasAttributedTo>MDT本体工程团队</prov:wasAttributedTo>
+    </owl:Class>
+
+    <owl:Class rdf:about="#ArchiveTrace">
+        <rdfs:subClassOf rdf:resource="http://www.mdtai.org/ontology/core#MDTEntity"/>
+        <rdfs:label xml:lang="zh">归档记录</rdfs:label>
+        <rdfs:label xml:lang="en">ArchiveTrace</rdfs:label>
+        <rdfs:comment xml:lang="zh">正式签发文书进入病历系统、会议纪要库或后续流程时形成的归档留痕。</rdfs:comment>
+        <prov:wasAttributedTo>MDT本体工程团队</prov:wasAttributedTo>
+    </owl:Class>
+
+    <owl:Class rdf:about="#RecordRule">
+        <rdfs:subClassOf rdf:resource="http://www.mdtai.org/ontology/core#MDTRule"/>
+        <rdfs:label xml:lang="zh">诊中记录规则</rdfs:label>
+        <rdfs:label xml:lang="en">RecordRule</rdfs:label>
+        <rdfs:comment xml:lang="zh">诊中记录Agent执行上下文绑定、置信度提示、人工审核、医嘱阻断和过程留痕时遵循的业务规则。</rdfs:comment>
+        <prov:wasAttributedTo>MDT本体工程团队</prov:wasAttributedTo>
+    </owl:Class>
+
+    <owl:Class rdf:about="#RecordTool">
+        <rdfs:subClassOf rdf:resource="http://www.mdtai.org/ontology/core#MDTTool"/>
+        <rdfs:label xml:lang="zh">诊中记录依赖工具</rdfs:label>
+        <rdfs:label xml:lang="en">RecordTool</rdfs:label>
+        <rdfs:comment xml:lang="zh">诊中记录Agent在会前装载、音频接入、转写、身份映射、术语校准和文书生成过程中依赖的外部工具。</rdfs:comment>
+        <prov:wasAttributedTo>MDT本体工程团队</prov:wasAttributedTo>
+    </owl:Class>
+
+    <!-- ========================================== -->
+    <!-- Section 2: 状态与类型枚举 (Status and Type Enumerations) -->
+    <!-- ========================================== -->
+
+    <owl:Class rdf:about="#RecordSessionStatus">
+        <rdfs:label xml:lang="zh">诊中记录会话状态</rdfs:label>
+        <rdfs:label xml:lang="en">RecordSessionStatus</rdfs:label>
+        <rdfs:comment xml:lang="zh">诊中记录会话从上下文绑定到签发归档的生命周期状态。</rdfs:comment>
+        <owl:equivalentClass>
+            <owl:Class>
+                <owl:oneOf rdf:parseType="Collection">
+                    <rdf:Description rdf:about="#ContextBound"/>
+                    <rdf:Description rdf:about="#RecordingActive"/>
+                    <rdf:Description rdf:about="#RecordingPaused"/>
+                    <rdf:Description rdf:about="#DraftGenerating"/>
+                    <rdf:Description rdf:about="#PendingHumanReview"/>
+                    <rdf:Description rdf:about="#SignedArchived"/>
+                    <rdf:Description rdf:about="#BlockedPendingManualConfirm"/>
+                </owl:oneOf>
+            </owl:Class>
+        </owl:equivalentClass>
+    </owl:Class>
+
+    <owl:NamedIndividual rdf:about="#ContextBound">
+        <rdf:type rdf:resource="#RecordSessionStatus"/>
+        <rdfs:label xml:lang="zh">上下文已绑定</rdfs:label>
+        <rdfs:comment xml:lang="zh">患者、会诊任务、参会专家、核心议题与文书模板已完成绑定。</rdfs:comment>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="#RecordingActive">
+        <rdf:type rdf:resource="#RecordSessionStatus"/>
+        <rdfs:label xml:lang="zh">记录进行中</rdfs:label>
+        <rdfs:comment xml:lang="zh">实时音频或外部文本正在持续进入诊中记录流。</rdfs:comment>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="#RecordingPaused">
+        <rdf:type rdf:resource="#RecordSessionStatus"/>
+        <rdfs:label xml:lang="zh">记录暂停</rdfs:label>
+        <rdfs:comment xml:lang="zh">会诊暂停期间保留记录流状态，恢复后追加记录。</rdfs:comment>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="#DraftGenerating">
+        <rdf:type rdf:resource="#RecordSessionStatus"/>
+        <rdfs:label xml:lang="zh">文书草稿生成中</rdfs:label>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="#PendingHumanReview">
+        <rdf:type rdf:resource="#RecordSessionStatus"/>
+        <rdfs:label xml:lang="zh">待人工审核</rdfs:label>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="#SignedArchived">
+        <rdf:type rdf:resource="#RecordSessionStatus"/>
+        <rdfs:label xml:lang="zh">已签发归档</rdfs:label>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="#BlockedPendingManualConfirm">
+        <rdf:type rdf:resource="#RecordSessionStatus"/>
+        <rdfs:label xml:lang="zh">阻断待人工确认</rdfs:label>
+        <rdfs:comment xml:lang="zh">存在高风险异常、未确认身份或未确认共识时阻断确定性输出。</rdfs:comment>
+    </owl:NamedIndividual>
+
+    <owl:Class rdf:about="#InputSourceType">
+        <rdfs:label xml:lang="zh">输入来源类型</rdfs:label>
+        <rdfs:label xml:lang="en">InputSourceType</rdfs:label>
+        <owl:equivalentClass>
+            <owl:Class>
+                <owl:oneOf rdf:parseType="Collection">
+                    <rdf:Description rdf:about="#RealtimeAudioSource"/>
+                    <rdf:Description rdf:about="#ExternalTranscriptSource"/>
+                    <rdf:Description rdf:about="#HybridMeetingSource"/>
+                </owl:oneOf>
+            </owl:Class>
+        </owl:equivalentClass>
+    </owl:Class>
+
+    <owl:NamedIndividual rdf:about="#RealtimeAudioSource">
+        <rdf:type rdf:resource="#InputSourceType"/>
+        <rdfs:label xml:lang="zh">实时音频来源</rdfs:label>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="#ExternalTranscriptSource">
+        <rdf:type rdf:resource="#InputSourceType"/>
+        <rdfs:label xml:lang="zh">外部转写文本来源</rdfs:label>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="#HybridMeetingSource">
+        <rdf:type rdf:resource="#InputSourceType"/>
+        <rdfs:label xml:lang="zh">混合会诊来源</rdfs:label>
+    </owl:NamedIndividual>
+
+    <owl:Class rdf:about="#ConfidenceStatus">
+        <rdfs:label xml:lang="zh">置信度状态</rdfs:label>
+        <rdfs:label xml:lang="en">ConfidenceStatus</rdfs:label>
+        <rdfs:subClassOf rdf:resource="http://www.mdtai.org/ontology/healthcare-core#ConfidenceStatus"/>
+        <owl:equivalentClass>
+            <owl:Class>
+                <owl:oneOf rdf:parseType="Collection">
+                    <rdf:Description rdf:about="http://www.mdtai.org/ontology/healthcare-core#HighConfidence"/>
+                    <rdf:Description rdf:about="http://www.mdtai.org/ontology/healthcare-core#LowConfidence"/>
+                    <rdf:Description rdf:about="http://www.mdtai.org/ontology/healthcare-core#NeedsManualConfirmation"/>
+                </owl:oneOf>
+            </owl:Class>
+        </owl:equivalentClass>
+    </owl:Class>
+
+    <owl:NamedIndividual rdf:about="#HighConfidence">
+        <rdf:type rdf:resource="#ConfidenceStatus"/>
+        <rdfs:label xml:lang="zh">高置信度</rdfs:label>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="#LowConfidence">
+        <rdf:type rdf:resource="#ConfidenceStatus"/>
+        <rdfs:label xml:lang="zh">低置信度</rdfs:label>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="#NeedsManualConfirmation">
+        <rdf:type rdf:resource="#ConfidenceStatus"/>
+        <rdfs:label xml:lang="zh">需要人工确认</rdfs:label>
+    </owl:NamedIndividual>
+
+    <owl:Class rdf:about="#ExceptionType">
+        <rdfs:label xml:lang="zh">异常类型</rdfs:label>
+        <rdfs:label xml:lang="en">ExceptionType</rdfs:label>
+        <owl:equivalentClass>
+            <owl:Class>
+                <owl:oneOf rdf:parseType="Collection">
+                    <rdf:Description rdf:about="#AudioQualityLow"/>
+                    <rdf:Description rdf:about="#SpeakerOverlap"/>
+                    <rdf:Description rdf:about="#SpeakerUnidentified"/>
+                    <rdf:Description rdf:about="#TermLowConfidence"/>
+                    <rdf:Description rdf:about="#ConclusionConflict"/>
+                    <rdf:Description rdf:about="#MissingFinalDecision"/>
+                </owl:oneOf>
+            </owl:Class>
+        </owl:equivalentClass>
+    </owl:Class>
+
+    <owl:NamedIndividual rdf:about="#AudioQualityLow">
+        <rdf:type rdf:resource="#ExceptionType"/>
+        <rdfs:label xml:lang="zh">音频质量低</rdfs:label>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="#SpeakerOverlap">
+        <rdf:type rdf:resource="#ExceptionType"/>
+        <rdfs:label xml:lang="zh">多人同时发言</rdfs:label>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="#SpeakerUnidentified">
+        <rdf:type rdf:resource="#ExceptionType"/>
+        <rdfs:label xml:lang="zh">发言人身份无法判定</rdfs:label>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="#TermLowConfidence">
+        <rdf:type rdf:resource="#ExceptionType"/>
+        <rdfs:label xml:lang="zh">医学术语低置信度</rdfs:label>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="#ConclusionConflict">
+        <rdf:type rdf:resource="#ExceptionType"/>
+        <rdfs:label xml:lang="zh">专家结论冲突</rdfs:label>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="#MissingFinalDecision">
+        <rdf:type rdf:resource="#ExceptionType"/>
+        <rdfs:label xml:lang="zh">缺少最终拍板意见</rdfs:label>
+    </owl:NamedIndividual>
+
+    <owl:Class rdf:about="#DraftStatus">
+        <rdfs:label xml:lang="zh">文书草稿状态</rdfs:label>
+        <rdfs:label xml:lang="en">DraftStatus</rdfs:label>
+        <owl:equivalentClass>
+            <owl:Class>
+                <owl:oneOf rdf:parseType="Collection">
+                    <rdf:Description rdf:about="#AiDraft"/>
+                    <rdf:Description rdf:about="#PendingReview"/>
+                    <rdf:Description rdf:about="#ReturnedForRevision"/>
+                    <rdf:Description rdf:about="#Signed"/>
+                    <rdf:Description rdf:about="#Archived"/>
+                </owl:oneOf>
+            </owl:Class>
+        </owl:equivalentClass>
+    </owl:Class>
+
+    <owl:NamedIndividual rdf:about="#AiDraft">
+        <rdf:type rdf:resource="#DraftStatus"/>
+        <rdfs:label xml:lang="zh">AI草稿</rdfs:label>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="#PendingReview">
+        <rdf:type rdf:resource="#DraftStatus"/>
+        <rdfs:label xml:lang="zh">待审核</rdfs:label>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="#ReturnedForRevision">
+        <rdf:type rdf:resource="#DraftStatus"/>
+        <rdfs:label xml:lang="zh">退回修改</rdfs:label>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="#Signed">
+        <rdf:type rdf:resource="#DraftStatus"/>
+        <rdfs:label xml:lang="zh">已签发</rdfs:label>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="#Archived">
+        <rdf:type rdf:resource="#DraftStatus"/>
+        <rdfs:label xml:lang="zh">已归档</rdfs:label>
+    </owl:NamedIndividual>
+
+    <!-- ========================================== -->
+    <!-- Section 3: 对象属性 (Object Properties) -->
+    <!-- ========================================== -->
+
+    <owl:ObjectProperty rdf:about="#hasRecordSession">
+        <rdfs:domain rdf:resource="http://www.mdtai.org/ontology/core#MDTApplication"/>
+        <rdfs:range rdf:resource="#RecordSession"/>
+        <rdfs:label xml:lang="zh">拥有诊中记录会话</rdfs:label>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="#hasRecordContext">
+        <rdfs:domain rdf:resource="#RecordSession"/>
+        <rdfs:range rdf:resource="#RecordContextPackage"/>
+        <rdfs:label xml:lang="zh">拥有会诊上下文包</rdfs:label>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="#hasRecordStream">
+        <rdfs:domain rdf:resource="#RecordSession"/>
+        <rdfs:range rdf:resource="#RecordStream"/>
+        <rdfs:label xml:lang="zh">拥有统一记录流</rdfs:label>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="#hasRecordSegment">
+        <rdfs:domain rdf:resource="#RecordStream"/>
+        <rdfs:range rdf:resource="#RecordSegment"/>
+        <rdfs:label xml:lang="zh">包含发言片段</rdfs:label>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="#hasInputSourceType">
+        <rdfs:domain rdf:resource="#RecordSession"/>
+        <rdfs:range rdf:resource="#InputSourceType"/>
+        <rdfs:label xml:lang="zh">拥有输入来源类型</rdfs:label>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="#hasRecordStatus">
+        <rdfs:domain rdf:resource="#RecordSession"/>
+        <rdfs:range rdf:resource="#RecordSessionStatus"/>
+        <rdfs:label xml:lang="zh">拥有记录会话状态</rdfs:label>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="#hasSpeakerMapping">
+        <rdfs:domain rdf:resource="#RecordSegment"/>
+        <rdfs:range rdf:resource="#SpeakerIdentityMapping"/>
+        <rdfs:label xml:lang="zh">拥有发言人身份映射</rdfs:label>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="#hasTermNormalization">
+        <rdfs:domain rdf:resource="#RecordSegment"/>
+        <rdfs:range rdf:resource="#MedicalTermNormalization"/>
+        <rdfs:label xml:lang="zh">拥有医学术语校准结果</rdfs:label>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="#discussesIssue">
+        <rdfs:domain rdf:resource="#RecordSegment"/>
+        <rdfs:range rdf:resource="#DiscussionIssue"/>
+        <rdfs:label xml:lang="zh">讨论议题</rdfs:label>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="#hasDepartmentOpinion">
+        <rdfs:domain rdf:resource="#DiscussionIssue"/>
+        <rdfs:range rdf:resource="#DepartmentOpinion"/>
+        <rdfs:label xml:lang="zh">拥有分科室意见</rdfs:label>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="#hasDisagreementFocus">
+        <rdfs:domain rdf:resource="#DiscussionIssue"/>
+        <rdfs:range rdf:resource="#DisagreementFocus"/>
+        <rdfs:label xml:lang="zh">拥有争议焦点</rdfs:label>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="#hasConsensusSummary">
+        <rdfs:domain rdf:resource="#DiscussionIssue"/>
+        <rdfs:range rdf:resource="#ConsensusSummary"/>
+        <rdfs:label xml:lang="zh">拥有共识摘要</rdfs:label>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="#hasPendingConfirmation">
+        <rdfs:domain rdf:resource="#RecordSession"/>
+        <rdfs:range rdf:resource="#PendingConfirmationItem"/>
+        <rdfs:label xml:lang="zh">拥有待确认事项</rdfs:label>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="#hasExceptionEvent">
+        <rdfs:domain rdf:resource="#RecordSession"/>
+        <rdfs:range rdf:resource="#RecordExceptionEvent"/>
+        <rdfs:label xml:lang="zh">拥有记录异常事件</rdfs:label>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="#hasExceptionType">
+        <rdfs:domain rdf:resource="#RecordExceptionEvent"/>
+        <rdfs:range rdf:resource="#ExceptionType"/>
+        <rdfs:label xml:lang="zh">拥有异常类型</rdfs:label>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="#hasManualCorrectionTrace">
+        <rdfs:domain rdf:resource="#RecordExceptionEvent"/>
+        <rdfs:range rdf:resource="#ManualCorrectionTrace"/>
+        <rdfs:label xml:lang="zh">关联人工修正留痕</rdfs:label>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="#generatesDocumentDraft">
+        <rdfs:domain rdf:resource="#RecordSession"/>
+        <rdfs:range rdf:resource="#RecordDocumentDraft"/>
+        <rdfs:label xml:lang="zh">生成文书草稿</rdfs:label>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="#hasReviewSignatureTrace">
+        <rdfs:domain rdf:resource="#RecordDocumentDraft"/>
+        <rdfs:range rdf:resource="#ReviewSignatureTrace"/>
+        <rdfs:label xml:lang="zh">拥有审核签发记录</rdfs:label>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="#hasArchiveTrace">
+        <rdfs:domain rdf:resource="#RecordDocumentDraft"/>
+        <rdfs:range rdf:resource="#ArchiveTrace"/>
+        <rdfs:label xml:lang="zh">拥有归档记录</rdfs:label>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="#usesRecordTool">
+        <rdfs:domain rdf:resource="#RecordSession"/>
+        <rdfs:range rdf:resource="#RecordTool"/>
+        <rdfs:label xml:lang="zh">使用诊中记录工具</rdfs:label>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="#hasConfidenceStatus">
+        <rdfs:domain rdf:resource="#RecordSegment"/>
+        <rdfs:range rdf:resource="#ConfidenceStatus"/>
+        <rdfs:label xml:lang="zh">拥有置信度状态</rdfs:label>
+    </owl:ObjectProperty>
+
+    <owl:ObjectProperty rdf:about="#hasDraftStatus">
+        <rdfs:domain rdf:resource="#RecordDocumentDraft"/>
+        <rdfs:range rdf:resource="#DraftStatus"/>
+        <rdfs:label xml:lang="zh">拥有文书草稿状态</rdfs:label>
+    </owl:ObjectProperty>
+
+    <!-- ========================================== -->
+    <!-- Section 4: 数据属性 (Data Properties) -->
+    <!-- ========================================== -->
+
+    <owl:DatatypeProperty rdf:about="#recordSessionId">
+        <rdfs:domain rdf:resource="#RecordSession"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:label xml:lang="zh">记录会话ID</rdfs:label>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="#recordSegmentId">
+        <rdfs:domain rdf:resource="#RecordSegment"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:label xml:lang="zh">发言片段ID</rdfs:label>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="#recordStartedAt">
+        <rdfs:domain rdf:resource="#RecordSession"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#dateTime"/>
+        <rdfs:label xml:lang="zh">记录开始时间</rdfs:label>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="#recordEndedAt">
+        <rdfs:domain rdf:resource="#RecordSession"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#dateTime"/>
+        <rdfs:label xml:lang="zh">记录结束时间</rdfs:label>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="#segmentStartTime">
+        <rdfs:domain rdf:resource="#RecordSegment"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#dateTime"/>
+        <rdfs:label xml:lang="zh">片段开始时间</rdfs:label>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="#segmentEndTime">
+        <rdfs:domain rdf:resource="#RecordSegment"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#dateTime"/>
+        <rdfs:label xml:lang="zh">片段结束时间</rdfs:label>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="#rawTranscriptText">
+        <rdfs:domain rdf:resource="#RecordSegment"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:label xml:lang="zh">原始转写文本</rdfs:label>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="#normalizedTranscriptText">
+        <rdfs:domain rdf:resource="#RecordSegment"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:label xml:lang="zh">标准化转写文本</rdfs:label>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="#speakerDisplayName">
+        <rdfs:domain rdf:resource="#SpeakerIdentityMapping"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:label xml:lang="zh">发言人显示名称</rdfs:label>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="#departmentOpinionText">
+        <rdfs:domain rdf:resource="#DepartmentOpinion"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:label xml:lang="zh">分科室意见文本</rdfs:label>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="#disagreementText">
+        <rdfs:domain rdf:resource="#DisagreementFocus"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:label xml:lang="zh">争议焦点文本</rdfs:label>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="#consensusText">
+        <rdfs:domain rdf:resource="#ConsensusSummary"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:label xml:lang="zh">共识文本</rdfs:label>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="#speakerConfidenceScore">
+        <rdfs:domain rdf:resource="#SpeakerIdentityMapping"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+        <rdfs:label xml:lang="zh">发言人识别置信度</rdfs:label>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="#termConfidenceScore">
+        <rdfs:domain rdf:resource="#MedicalTermNormalization"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+        <rdfs:label xml:lang="zh">术语识别置信度</rdfs:label>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="#audioQualityScore">
+        <rdfs:domain rdf:resource="#RecordSegment"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+        <rdfs:label xml:lang="zh">音频质量评分</rdfs:label>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="#correctionBeforeValue">
+        <rdfs:domain rdf:resource="#ManualCorrectionTrace"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:label xml:lang="zh">修正前内容</rdfs:label>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="#correctionAfterValue">
+        <rdfs:domain rdf:resource="#ManualCorrectionTrace"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:label xml:lang="zh">修正后内容</rdfs:label>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="#correctionReason">
+        <rdfs:domain rdf:resource="#ManualCorrectionTrace"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:label xml:lang="zh">修正理由</rdfs:label>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="#correctedBy">
+        <rdfs:domain rdf:resource="#ManualCorrectionTrace"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:label xml:lang="zh">修正人</rdfs:label>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="#correctedAt">
+        <rdfs:domain rdf:resource="#ManualCorrectionTrace"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#dateTime"/>
+        <rdfs:label xml:lang="zh">修正时间</rdfs:label>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="#draftTitle">
+        <rdfs:domain rdf:resource="#RecordDocumentDraft"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:label xml:lang="zh">文书草稿标题</rdfs:label>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="#draftAiGeneratedNotice">
+        <rdfs:domain rdf:resource="#RecordDocumentDraft"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:label xml:lang="zh">AI生成标识说明</rdfs:label>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="#clinicalExecutionBlocked">
+        <rdfs:domain rdf:resource="#RecordDocumentDraft"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#boolean"/>
+        <rdfs:label xml:lang="zh">是否阻断临床执行链路</rdfs:label>
+        <rdfs:comment xml:lang="zh">true表示未签发AI草稿不得进入正式病历、医嘱、处方、检查申请或治疗申请链路。</rdfs:comment>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="#reviewedBy">
+        <rdfs:domain rdf:resource="#ReviewSignatureTrace"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:label xml:lang="zh">审核人</rdfs:label>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="#signedAt">
+        <rdfs:domain rdf:resource="#ReviewSignatureTrace"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#dateTime"/>
+        <rdfs:label xml:lang="zh">签发时间</rdfs:label>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="#archivedAt">
+        <rdfs:domain rdf:resource="#ArchiveTrace"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#dateTime"/>
+        <rdfs:label xml:lang="zh">归档时间</rdfs:label>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="#ruleId">
+        <rdfs:domain rdf:resource="#RecordRule"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:label xml:lang="zh">规则ID</rdfs:label>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="#ruleName">
+        <rdfs:domain rdf:resource="#RecordRule"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:label xml:lang="zh">规则名称</rdfs:label>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="#rulePriority">
+        <rdfs:domain rdf:resource="#RecordRule"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+        <rdfs:label xml:lang="zh">规则优先级</rdfs:label>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="#ruleEnabled">
+        <rdfs:domain rdf:resource="#RecordRule"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#boolean"/>
+        <rdfs:label xml:lang="zh">是否启用</rdfs:label>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="#toolId">
+        <rdfs:domain rdf:resource="#RecordTool"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:label xml:lang="zh">工具ID</rdfs:label>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="#toolName">
+        <rdfs:domain rdf:resource="#RecordTool"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:label xml:lang="zh">工具名称</rdfs:label>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="#toolPurpose">
+        <rdfs:domain rdf:resource="#RecordTool"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:label xml:lang="zh">工具用途</rdfs:label>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="#toolTrigger">
+        <rdfs:domain rdf:resource="#RecordTool"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:label xml:lang="zh">典型调用时机</rdfs:label>
+    </owl:DatatypeProperty>
+
+    <!-- ========================================== -->
+    <!-- Section 5: 诊中记录依赖工具实例 (Record Tool Instances) -->
+    <!-- ========================================== -->
+
+    <owl:NamedIndividual rdf:about="#Tool_ConsultationTaskQuery">
+        <rdf:type rdf:resource="#RecordTool"/>
+        <rdfs:label xml:lang="zh">会诊任务查询工具</rdfs:label>
+        <toolId rdf:datatype="http://www.w3.org/2001/XMLSchema#string">REC_TOOL_001</toolId>
+        <toolName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">会诊任务查询工具</toolName>
+        <toolPurpose rdf:datatype="http://www.w3.org/2001/XMLSchema#string">查询本次会诊任务、患者基本信息、会诊编号、会诊主题、参会科室、参会专家名单及会议状态。</toolPurpose>
+        <toolTrigger rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Agent被唤醒接手诊中记录任务并执行会前上下文装载时首要调用。</toolTrigger>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="#Tool_ConsultationMaterialRead">
+        <rdf:type rdf:resource="#RecordTool"/>
+        <rdfs:label xml:lang="zh">会诊资料读取工具</rdfs:label>
+        <toolId rdf:datatype="http://www.w3.org/2001/XMLSchema#string">REC_TOOL_002</toolId>
+        <toolName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">会诊资料读取工具</toolName>
+        <toolPurpose rdf:datatype="http://www.w3.org/2001/XMLSchema#string">读取患者病历、检查检验、影像病理摘要、既往治疗经过、前置病情摘要和待讨论问题。</toolPurpose>
+        <toolTrigger rdf:datatype="http://www.w3.org/2001/XMLSchema#string">会诊开始前构建医学上下文，或会中需要将专家发言与既有病历依据关联时调用。</toolTrigger>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="#Tool_SpeechTranscription">
+        <rdf:type rdf:resource="#RecordTool"/>
+        <rdfs:label xml:lang="zh">语音识别文字转写工具</rdfs:label>
+        <toolId rdf:datatype="http://www.w3.org/2001/XMLSchema#string">REC_TOOL_003</toolId>
+        <toolName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">语音识别文字转写工具</toolName>
+        <toolPurpose rdf:datatype="http://www.w3.org/2001/XMLSchema#string">接入会议室麦克风阵列或线上会议音频流，进行实时语音识别、医学术语增强转写、时间戳标记和原始转写流缓存。</toolPurpose>
+        <toolTrigger rdf:datatype="http://www.w3.org/2001/XMLSchema#string">主持人点击开始记录或口述开始讨论后立即启动，并在会诊讨论期间持续运行。</toolTrigger>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="#Tool_SpeakerIdentification">
+        <rdf:type rdf:resource="#RecordTool"/>
+        <rdfs:label xml:lang="zh">语音人声识别/对应修改工具</rdfs:label>
+        <toolId rdf:datatype="http://www.w3.org/2001/XMLSchema#string">REC_TOOL_004</toolId>
+        <toolName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">语音人声识别/对应修改工具</toolName>
+        <toolPurpose rdf:datatype="http://www.w3.org/2001/XMLSchema#string">根据专家声纹档案、会议室座席麦克风编号、线上会议账号或人工点名结果，将发言文本映射到具体专家身份与科室角色。</toolPurpose>
+        <toolTrigger rdf:datatype="http://www.w3.org/2001/XMLSchema#string">自动语音识别输出转写片段后同步调用；身份无法确定时触发人工确认或临时身份标注。</toolTrigger>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="#Tool_MedicalTermNormalization">
+        <rdf:type rdf:resource="#RecordTool"/>
+        <rdfs:label xml:lang="zh">医学术语本体与专科词库校准工具</rdfs:label>
+        <toolId rdf:datatype="http://www.w3.org/2001/XMLSchema#string">REC_TOOL_005</toolId>
+        <toolName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">医学术语本体与专科词库校准工具</toolName>
+        <toolPurpose rdf:datatype="http://www.w3.org/2001/XMLSchema#string">结合疾病类型、专科词库、药物目录、检查指标、手术术式和英文缩写，对转写结果中的医学术语进行纠错与标准化。</toolPurpose>
+        <toolTrigger rdf:datatype="http://www.w3.org/2001/XMLSchema#string">实时转写完成后进行术语校准；生成纪要草稿前再次执行全文术语归一化。</toolTrigger>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="#Tool_MDTDocumentTemplateGeneration">
+        <rdf:type rdf:resource="#RecordTool"/>
+        <rdfs:label xml:lang="zh">MDT文书模板生成工具</rdfs:label>
+        <toolId rdf:datatype="http://www.w3.org/2001/XMLSchema#string">REC_TOOL_006</toolId>
+        <toolName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">MDT文书模板生成工具</toolName>
+        <toolPurpose rdf:datatype="http://www.w3.org/2001/XMLSchema#string">按照本院MDT综合会诊意见书或会议纪要模板，将患者摘要、讨论过程、各科意见、争议焦点、最终建议和执行计划组装为标准草稿。</toolPurpose>
+        <toolTrigger rdf:datatype="http://www.w3.org/2001/XMLSchema#string">主持专家宣布讨论结束，且核心议题均已有明确或待确认结论后调用。</toolTrigger>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="#Tool_ExternalSessionTextImport">
+        <rdf:type rdf:resource="#RecordTool"/>
+        <rdfs:label xml:lang="zh">外部会话文本导入工具</rdfs:label>
+        <toolId rdf:datatype="http://www.w3.org/2001/XMLSchema#string">REC_TOOL_007</toolId>
+        <toolName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">外部会话文本导入工具</toolName>
+        <toolPurpose rdf:datatype="http://www.w3.org/2001/XMLSchema#string">将腾讯会议、豆包等外部语音会话记录文本导入到Agent中进行解析与处理，作为诊中记录的文本来源。</toolPurpose>
+        <toolTrigger rdf:datatype="http://www.w3.org/2001/XMLSchema#string">无法直接接入会议实时音频流，或通过第三方平台完成会诊后需要离线导入已有语音转写记录时调用。</toolTrigger>
+    </owl:NamedIndividual>
+
+    <!-- ========================================== -->
+    <!-- Section 6: 诊中记录规则实例 (Record Rule Instances) -->
+    <!-- ========================================== -->
+
+    <owl:NamedIndividual rdf:about="#Rule_REC_001_Instance">
+        <rdf:type rdf:resource="#RecordRule"/>
+        <rdfs:label xml:lang="zh">唯一会诊任务与患者绑定规则</rdfs:label>
+        <ruleId rdf:datatype="http://www.w3.org/2001/XMLSchema#string">REC_RULE_001</ruleId>
+        <ruleName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">唯一会诊任务与患者绑定规则</ruleName>
+        <rulePriority rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">100</rulePriority>
+        <ruleEnabled rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</ruleEnabled>
+        <rdfs:comment xml:lang="zh">未完成唯一患者和唯一会诊任务确认前，不得进入正式记录流程。</rdfs:comment>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="#Rule_REC_002_Instance">
+        <rdf:type rdf:resource="#RecordRule"/>
+        <rdfs:label xml:lang="zh">低置信度发言人身份需人工确认规则</rdfs:label>
+        <ruleId rdf:datatype="http://www.w3.org/2001/XMLSchema#string">REC_RULE_002</ruleId>
+        <ruleName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">低置信度发言人身份需人工确认规则</ruleName>
+        <rulePriority rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">98</rulePriority>
+        <ruleEnabled rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</ruleEnabled>
+        <rdfs:comment xml:lang="zh">发言人身份低置信度或无法识别时，不得直接归属到具体专家名下，必须提示人工确认。</rdfs:comment>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="#Rule_REC_003_Instance">
+        <rdf:type rdf:resource="#RecordRule"/>
+        <rdfs:label xml:lang="zh">低置信度医学术语需候选校准规则</rdfs:label>
+        <ruleId rdf:datatype="http://www.w3.org/2001/XMLSchema#string">REC_RULE_003</ruleId>
+        <ruleName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">低置信度医学术语需候选校准规则</ruleName>
+        <rulePriority rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">96</rulePriority>
+        <ruleEnabled rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</ruleEnabled>
+        <rdfs:comment xml:lang="zh">生僻并发症、英文药名、检查指标缩写和专科术语低置信度时，必须提供候选项和快捷人工修正能力。</rdfs:comment>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="#Rule_REC_004_Instance">
+        <rdf:type rdf:resource="#RecordRule"/>
+        <rdfs:label xml:lang="zh">未签发AI草稿医嘱链路阻断规则</rdfs:label>
+        <ruleId rdf:datatype="http://www.w3.org/2001/XMLSchema#string">REC_RULE_004</ruleId>
+        <ruleName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">未签发AI草稿医嘱链路阻断规则</ruleName>
+        <rulePriority rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">100</rulePriority>
+        <ruleEnabled rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</ruleEnabled>
+        <rdfs:comment xml:lang="zh">人工审核签发前，AI生成诊疗意见书不得自动进入病历归档、治疗申请、处方、检查申请或其他医嘱执行链路。</rdfs:comment>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="#Rule_REC_005_Instance">
+        <rdf:type rdf:resource="#RecordRule"/>
+        <rdfs:label xml:lang="zh">人工修正责任留痕规则</rdfs:label>
+        <ruleId rdf:datatype="http://www.w3.org/2001/XMLSchema#string">REC_RULE_005</ruleId>
+        <ruleName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">人工修正责任留痕规则</ruleName>
+        <rulePriority rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">95</rulePriority>
+        <ruleEnabled rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</ruleEnabled>
+        <rdfs:comment xml:lang="zh">所有人工修正必须记录修改人、修改时间、修改前内容、修改后内容和修改理由，支持后续质量追溯与医疗安全审查。</rdfs:comment>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="#Rule_REC_006_Instance">
+        <rdf:type rdf:resource="#RecordRule"/>
+        <rdfs:label xml:lang="zh">未确认最终共识不得生成确定性治疗建议规则</rdfs:label>
+        <ruleId rdf:datatype="http://www.w3.org/2001/XMLSchema#string">REC_RULE_006</ruleId>
+        <ruleName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">未确认最终共识不得生成确定性治疗建议规则</ruleName>
+        <rulePriority rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">99</rulePriority>
+        <ruleEnabled rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</ruleEnabled>
+        <rdfs:comment xml:lang="zh">若系统无法确认最终共识，只能输出待主持专家确认的草案状态，不得擅自生成确定性治疗建议。</rdfs:comment>
+    </owl:NamedIndividual>
+
+</rdf:RDF>

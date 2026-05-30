@@ -1,0 +1,44 @@
+# 宫颈癌(CC) MDT准入专属规则
+# 维护者：妇瘤MDT团队
+# 更新日期：2026-04-29
+# 规则依据：FIGO分期及CSCO《宫颈癌诊疗指南》强调局部晚期与复发转移患者需MDT讨论手术、放疗与系统治疗序贯。
+
+disease_type: CC
+disease_name_zh: "宫颈癌"
+
+rules:
+  - id: CC_ADM_002
+    name: "局部晚期或转移性宫颈癌需MDT综合决策"
+    name_en: "Locally advanced or metastatic cervical cancer requires MDT decision"
+    priority: 95
+    enabled: true
+    conditions:
+      - fact_class: StageFact
+        property: clinicalStageValue
+        operator: in
+        value: ["III", "IIIa", "IIIb", "IIIC", "IV"]
+    conclusion:
+      eligibility_status: Eligible
+      priority_level: Priority_Normal
+      reason_code: STAGE_DECISION
+    description: "局部晚期或转移性宫颈癌需MDT讨论放化疗与手术策略。"
+
+  - id: CC_ADM_003
+    name: "早期可手术候选必须MDT评估"
+    name_en: "Early surgical candidate requires mandatory MDT evaluation"
+    priority: 98
+    enabled: true
+    conditions:
+      - fact_class: StageFact
+        property: clinicalStageValue
+        operator: in
+        value: ["I", "II", "IIa"]
+      - fact_class: StageFact
+        property: tnmPattern
+        operator: regex
+        value: "T[1-2]N[0-1]M0"
+    conclusion:
+      eligibility_status: Eligible
+      priority_level: Priority_High
+      reason_code: EARLY_SURGICAL_CANDIDATE
+    description: "早期可手术候选需MDT评估手术与辅助放化疗路径。"

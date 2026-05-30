@@ -1,0 +1,157 @@
+# 病种与专科类别部署配置
+# 从 rule_mapping.yaml 拆分而出，按需加载
+# 每新增一个病种，在此添加对应配置
+
+disease_configs:
+  SCLC:
+    owl_class: "SCLC"
+    label_zh: "小细胞肺癌"
+  NSCLC:
+    owl_class: "NSCLC"
+    label_zh: "非小细胞肺癌"
+  CRC:
+    owl_class: "CRC"
+    label_zh: "结直肠癌"
+  GC:
+    owl_class: "GC"
+    label_zh: "胃癌"
+  HCC:
+    owl_class: "HCC"
+    label_zh: "原发性肝癌"
+  PDAC:
+    owl_class: "PDAC"
+    label_zh: "胰腺导管腺癌"
+  BC:
+    owl_class: "BC"
+    label_zh: "乳腺癌"
+  EC:
+    owl_class: "EC"
+    label_zh: "食管癌"
+  OC:
+    owl_class: "OC"
+    label_zh: "卵巢癌"
+  CC:
+    owl_class: "CC"
+    label_zh: "宫颈癌"
+  PC:
+    owl_class: "PC"
+    label_zh: "前列腺癌"
+  RCC:
+    owl_class: "RCC"
+    label_zh: "肾细胞癌"
+  TC:
+    owl_class: "TC"
+    label_zh: "甲状腺癌"
+  BLCA:
+    owl_class: "BLCA"
+    label_zh: "膀胱癌"
+  EMC:
+    owl_class: "EMC"
+    label_zh: "子宫内膜癌"
+  SALC:
+    owl_class: "SALC"
+    label_zh: "唾液腺癌"
+  TONC:
+    owl_class: "TONC"
+    label_zh: "扁桃体癌"
+  OPC:
+    owl_class: "OPC"
+    label_zh: "口咽癌"
+  NPC:
+    owl_class: "NPC"
+    label_zh: "鼻咽癌"
+  HPC:
+    owl_class: "HPC"
+    label_zh: "下咽癌"
+  LIPC:
+    owl_class: "LIPC"
+    label_zh: "唇癌"
+  TOC:
+    owl_class: "TOC"
+    label_zh: "舌癌"
+  DUC:
+    owl_class: "DUC"
+    label_zh: "十二指肠癌"
+  JEJC:
+    owl_class: "JEJC"
+    label_zh: "空肠癌"
+  ILEC:
+    owl_class: "ILEC"
+    label_zh: "回肠癌"
+  LARYC:
+    owl_class: "LARYC"
+    label_zh: "喉癌"
+  NASC:
+    owl_class: "NASC"
+    label_zh: "鼻腔癌"
+  SINC:
+    owl_class: "SINC"
+    label_zh: "鼻窦癌"
+  MEC:
+    owl_class: "MEC"
+    label_zh: "中耳癌"
+  THYC:
+    owl_class: "THYC"
+    label_zh: "胸腺癌"
+  HEAC:
+    owl_class: "HEAC"
+    label_zh: "心脏恶性肿瘤"
+  MEDC:
+    owl_class: "MEDC"
+    label_zh: "纵隔恶性肿瘤"
+  BMC:
+    owl_class: "BMC"
+    label_zh: "骨恶性肿瘤"
+  MELC:
+    owl_class: "MELC"
+    label_zh: "皮肤恶性黑色素瘤"
+  ADRC:
+    owl_class: "ADRC"
+    label_zh: "肾上腺癌"
+
+specialty_configs:
+  LungCancerMDT:
+    owl_class: "LungCancerMDT"
+    label_zh: "肺癌MDT"
+    diseases: [SCLC, NSCLC]
+    fallback_message: "明确属于肺癌范畴，需补充病理确认具体亚型（SCLC/NSCLC），建议人工复核"
+  DigestiveOncologyMDT:
+    owl_class: "DigestiveOncologyMDT"
+    label_zh: "消化系统肿瘤MDT"
+    diseases: [CRC, GC, HCC, PDAC, EC, DUC, JEJC, ILEC]
+    fallback_message: "明确属于消化系统肿瘤范畴，需补充病理确认具体病种，建议人工复核"
+  BreastCancerMDT:
+    owl_class: "BreastCancerMDT"
+    label_zh: "乳腺肿瘤MDT"
+    diseases: [BC]
+    fallback_message: "明确属于乳腺肿瘤范畴，建议人工复核"
+  GynecologicOncologyMDT:
+    owl_class: "GynecologicOncologyMDT"
+    label_zh: "妇科肿瘤MDT"
+    diseases: [OC, CC, EMC]
+    fallback_message: "明确属于妇科肿瘤范畴，需补充病理确认具体病种，建议人工复核"
+  UrologicOncologyMDT:
+    owl_class: "UrologicOncologyMDT"
+    label_zh: "泌尿系统肿瘤MDT"
+    diseases: [PC, RCC, BLCA]
+    fallback_message: "明确属于泌尿系统肿瘤范畴，需补充病理确认具体病种，建议人工复核"
+  HeadNeckOncologyMDT:
+    owl_class: "HeadNeckOncologyMDT"
+    label_zh: "头颈肿瘤MDT"
+    diseases: [SALC, TONC, OPC, NPC, HPC, LIPC, TOC, LARYC, NASC, SINC, MEC, TC]
+    fallback_message: "明确属于头颈肿瘤范畴，需补充病理确认具体病种，建议人工复核"
+  ThoracicOncologyMDT:
+    owl_class: "ThoracicOncologyMDT"
+    label_zh: "胸部肿瘤MDT"
+    diseases: [THYC, HEAC, MEDC]
+    fallback_message: "明确属于胸部/纵隔肿瘤范畴，需补充病理确认具体病种，建议人工复核"
+  MusculoskeletalOncologyMDT:
+    owl_class: "MusculoskeletalOncologyMDT"
+    label_zh: "骨与软组织肿瘤MDT"
+    diseases: [BMC, MELC]
+    fallback_message: "明确属于骨与软组织肿瘤范畴，需补充病理确认具体病种，建议人工复核"
+  EndocrineOncologyMDT:
+    owl_class: "EndocrineOncologyMDT"
+    label_zh: "内分泌肿瘤MDT"
+    diseases: [ADRC]
+    fallback_message: "明确属于内分泌肿瘤范畴，建议人工复核"

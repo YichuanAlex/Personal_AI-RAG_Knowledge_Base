@@ -1,0 +1,54 @@
+# 胰腺导管腺癌(PDAC) MDT准入专属规则
+# 维护者：胰腺肿瘤MDT团队
+# 更新日期：2026-04-29
+# 规则依据：国家卫健委《胰腺癌诊疗指南（2022版）》强调任何分期均应MDT
+
+disease_type: PDAC
+disease_name_zh: "胰腺导管腺癌"
+
+rules:
+  - id: PDAC_ADM_002
+    name: "局部晚期或转移性胰腺导管腺癌需MDT综合决策"
+    priority: 95
+    enabled: true
+    conditions:
+      - fact_class: StageFact
+        property: clinicalStageValue
+        operator: in
+        value: ["III", "IV"]
+    conclusion:
+      eligibility_status: Eligible
+      priority_level: Priority_Normal
+      reason_code: STAGE_DECISION
+
+  - id: PDAC_ADM_003
+    name: "可手术候选必须MDT评估"
+    priority: 98
+    enabled: true
+    conditions:
+      - fact_class: StageFact
+        property: clinicalStageValue
+        operator: in
+        value: ["I", "II"]
+      - fact_class: StageFact
+        property: tnmPattern
+        operator: regex
+        value: "T[1-3]N[0-1]M0"
+    conclusion:
+      eligibility_status: Eligible
+      priority_level: Priority_High
+      reason_code: EARLY_SURGICAL_CANDIDATE
+
+  - id: PDAC_ADM_004
+    name: "脑转移复杂场景优先进入MDT"
+    priority: 99
+    enabled: true
+    conditions:
+      - fact_class: ComplexityFact
+        property: brainMetastasis
+        operator: eq
+        value: true
+    conclusion:
+      eligibility_status: Eligible
+      priority_level: Priority_High
+      reason_code: COMPLEX_SCENARIO

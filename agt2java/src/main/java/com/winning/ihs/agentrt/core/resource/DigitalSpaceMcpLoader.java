@@ -1,0 +1,110 @@
+package com.winning.ihs.agentrt.core.resource;
+
+import com.winning.ihs.agentrt.core.config.McpConfig;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.yaml.snakeyaml.Yaml;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * 从数字空间 {@code mcp/{mcpId}/connection.md|connection.yaml} 解析 MCP 连接配置。
+ */
+public final class DigitalSpaceMcpLoader {
+
+    private static final Logger log = LoggerFactory.getLogger(DigitalSpaceMcpLoader.class);
+
+    private DigitalSpaceMcpLoader() {}
+
+    public static List<McpResource> scanMcpDir(Path mcpRoot, String sourceId, int priority) {
+        List<McpResource> result = new ArrayList<>();
+        if (!Files.isDirectory(mcpRoot)) {
+            return result;
+        }
+        try (var stream = Files.list(mcpRoot)) {
+            for (Path dir : stream.filter(Files::isDirectory).sorted().toList()) {
+                String name = dir.getFileName().toString();
+                if (name.startsWith(".")) continue;
+                McpConfig config = parseConnection(dir);
+                if (config == null) {
+                    log.debug("Skip MCP dir without connection config: {}", dir);
+                    continue;
+                }
+                result.add(new McpResource(name, config, sourceId, priority));
+            }
+        } catch (Exception e) {
+            log.warn("Failed to scan MCP dir {}: {}", mcpRoot, e.getMessage());
+        }
+        return result;
+    }
+
+    @SuppressWarnings("unchecked")
+    static McpConfig parseConnection(Path mcpDir) {
+        for (String fileName : List.of("connection.yaml", "connection.yml", "connection.md")) {
+            Path file = mcpDir.resolve(fileName);
+            if (!Files.isRegularFile(file)) continue;
+            try {
+                String raw = Files.readString(file);
+                Map<String, Object> map = parseYamlMap(raw, fileName.endsWith(".md"));
+                if (map == null || map.isEmpty()) continue;
+                return toMcpConfig(map);
+            } catch (Exception e) {
+                log.warn("Failed to parse MCP connection {}: {}", file, e.getMessage());
+            }
+        }
+        return null;
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> parseYamlMap(String raw, boolean markdown) {
+        Yaml yaml = new Yaml();
+        if (markdown && raw.startsWith("---")) {
+            int end = raw.indexOf("---", 3);
+            if (end > 0) {
+                Object loaded = yaml.load(raw.substring(3, end).trim());
+                if (loaded instanceof Map<?, ?> map) {
+                    return (Map<String, Object>) map;
+                }
+            }
+        }
+        Object loaded = yaml.load(raw);
+        if (loaded instanceof Map<?, ?> map) {
+            return (Map<String, Object>) map;
+        }
+        return null;
+    }
+
+    @SuppressWarnings("unchecked")
+    private static McpConfig toMcpConfig(Map<String, Object> map) {
+        McpConfig config = new McpConfig();
+        if (map.get("type") instanceof String s) config.setType(s);
+        if (map.get("url") instanceof String s) config.setUrl(s);
+        if (map.get("enabled") instanceof Boolean b) config.setEnabled(b);
+        if (map.get("timeout") instanceof Number n) config.setTimeout(n.intValue());
+        if (map.get("toolTimeoutMs") instanceof Number n) config.setToolTimeoutMs(n.intValue());
+        else if (map.get("tool_timeout_ms") instanceof Number n) config.setToolTimeoutMs(n.intValue());
+        if (map.get("command") instanceof List<?> list) {
+            config.setCommand(list.stream().map(String::valueOf).toList());
+        }
+        if (map.get("environment") instanceof Map<?, ?> env) {
+            config.setEnvironment((Map<String, String>) env);
+        }
+        if (map.get("headers") instanceof Map<?, ?> headers) {
+            config.setHeaders((Map<String, String>) headers);
+        }
+        if (map.get("retry") instanceof Map<?, ?> retryMap) {
+            McpConfig.McpRetryConfig retry = new McpConfig.McpRetryConfig();
+            if (retryMap.get("enabled") instanceof Boolean b) retry.setEnabled(b);
+            if (retryMap.get("maxAttempts") instanceof Number n) retry.setMaxAttempts(n.intValue());
+            else if (retryMap.get("max_attempts") instanceof Number n) retry.setMaxAttempts(n.intValue());
+            config.setRetry(retry);
+        }
+        return config;
+    }
+
+    public record McpResource(String name, McpConfig config, String sourceId, int priority) {}
+}

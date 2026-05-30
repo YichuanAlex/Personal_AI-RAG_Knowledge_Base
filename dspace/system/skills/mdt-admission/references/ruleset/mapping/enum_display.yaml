@@ -1,0 +1,153 @@
+# MDT准入枚举显示映射配置
+# 更新日期：2026-05-06
+
+domain: mdt_enum_display
+
+# ======== 准入状态显示映射 ========
+eligibility_status:
+  Eligible:
+    display_text: "符合准入条件"
+    display_icon: "✓"
+    display_full: "符合准入条件 ✓"
+  NeedManualReview:
+    display_text: "需人工复核"
+    display_icon: "⚠"
+    display_full: "需人工复核 ⚠"
+  Rejected:
+    display_text: "不符合准入条件"
+    display_icon: "✗"
+    display_full: "不符合准入条件 ✗"
+
+# ======== 优先级显示映射 ========
+priority_level:
+  Priority_High:
+    display_text: "高优先级"
+    display_icon: "🔴"
+    display_full: "🔴 高优先级"
+  Priority_Normal:
+    display_text: "普通优先级"
+    display_icon: "🟢"
+    display_full: "🟢 普通优先级"
+
+# ======== 原因代码显示映射 ========
+reason_code:
+  # ---- 病种驱动 ----
+  DIAGNOSIS_MATCH:
+    chat_template: "疑诊或确诊{diseaseName}"
+    description: "诊断匹配准入"
+  STAGE_DECISION:
+    chat_template: "分期决策需求"
+    description: "需MDT讨论分期治疗策略"
+  EARLY_SURGICAL_CANDIDATE:
+    chat_template: "早期可手术候选"
+    description: "早期+TNM可手术，必须MDT评估"
+  RECURRENCE_OR_PROGRESSION:
+    chat_template: "复发或进展"
+    description: "疾病复发或进展需重新进入MDT"
+  HIGH_RISK_NODULE:
+    chat_template: "高危结节需多学科讨论"
+    description: "高危肺结节符合指南推荐，需进入MDT"
+  COMPLEX_SCENARIO:
+    chat_template: "复杂特殊场景"
+    description: "脑转移/副肿瘤综合征等复杂情况"
+  GENOMIC_PROFILE_REQUIRED:
+    chat_template: "基因检测指导治疗"
+    description: "驱动基因阳性需MDT讨论靶向治疗"
+  DISEASE_CATEGORY_MATCH:
+    chat_template: "属于{diseaseCategory}范畴"
+    description: "明确属于某MDT专科类别"
+  DISEASE_TYPE_PENDING_CONFIRMATION:
+    chat_template: "病种待确认"
+    description: "专科类别明确但病种亚型未确认"
+  # ---- 状态驱动（急会诊） ----
+  EMERGENCY_CONSULTATION:
+    chat_template: "急会诊准入"
+    description: "危及生命的急症，不限病种，10分钟内响应"
+  # ---- 范围预检兜底 ----
+  PROFILE_DISEASE_SUSPECTED:
+    chat_template: "档案中发现疑似MDT病种证据，但申请诊断信息未匹配"
+    description: "患者档案中有MDT病种客观证据，但申请诊断编码/名称未命中MDT病种目录"
+  # ---- 通用/异常 ----
+  STAGE_AMBIGUOUS:
+    chat_template: "分期信息描述不明确，需人工复核"
+    description: "分期相关证据存在不确定性或冲突"
+  EVIDENCE_INSUFFICIENT:
+    chat_template: "关键证据不足，需人工复核"
+    description: "关键字段缺失或无法确认"
+  OUT_OF_SCOPE:
+    chat_template: "不属于MDT范畴"
+    description: "不属于任何已部署的MDT病种"
+
+# ======== 驱动模式显示映射 ========
+drive_mode:
+  DISEASE_DRIVEN:
+    display_text: "病种驱动"
+    display_icon: "🩺"
+    display_full: "🩺 病种驱动"
+  STATUS_DRIVEN:
+    display_text: "状态驱动（急会诊）"
+    display_icon: "🚨"
+    display_full: "🚨 状态驱动（急会诊）"
+
+# ======== 事实类显示名称映射 ========
+fact_class_display:
+  DiagnosisFact:
+    display_name: "诊断事实"
+    properties:
+      clinicalDiagnosis: "临床诊断"
+      suspectedDiagnosis: "疑诊状态"
+      confirmedDiagnosis: "确诊状态"
+      combinedDiagnosis: "复合型诊断"
+      transformedDiagnosis: "转化型诊断"
+  StageFact:
+    display_name: "分期事实"
+    properties:
+      clinicalStageValue: "临床分期"
+      tnmPattern: "TNM分期模式"
+  ComplexityFact:
+    display_name: "复杂度事实"
+    properties:
+      brainMetastasis: "脑转移状态"
+      paraneoplasticSyndrome: "副肿瘤综合征状态"
+  ProgressionFact:
+    display_name: "进展事实"
+    properties:
+      diseaseProgression: "疾病进展状态"
+      diseaseRecurrence: "疾病复发状态"
+  NoduleRiskFact:
+    display_name: "结节风险事实"
+    properties:
+      highRiskPulmonaryNodule: "高危肺结节状态"
+  NSCLCGenomicFact:
+    display_name: "基因组事实"
+    properties:
+      genomicProfileRequired: "基因检测需求"
+      hasDriverMutation: "驱动突变状态"
+      driverMutationType: "驱动突变类型"
+      pdl1HighExpression: "PD-L1高表达状态"
+  StatusFact:
+    display_name: "状态事实"
+    properties:
+      vitalSignsUnstable: "生命体征不稳定"
+      lifeThreateningEmergency: "危及生命的急症"
+
+# ======== 状态路由行为显示映射 ========
+state_routing_action:
+  full_pipeline: { display_text: "正式准入审核", display_full: "📋 正式准入审核" }
+  auto_transit: { display_text: "自动接收并审核", display_full: "📋 自动接收并准入审核" }
+  info_only: { display_text: "状态提示", display_full: "ℹ️ 状态提示" }
+
+# ======== MDT申请状态显示映射 ========
+mdt_status_display:
+  "399825201": "待接收"
+  "399825202": "待审查"
+  "399825203": "待排期"
+  "399825204": "已退回"
+  "399825205": "待准备"
+  "399825206": "已延期"
+  "399825207": "待开始"
+  "399825208": "已取消"
+  "399825209": "待总结"
+  "399825210": "待归档"
+  "399825211": "已归档"
+

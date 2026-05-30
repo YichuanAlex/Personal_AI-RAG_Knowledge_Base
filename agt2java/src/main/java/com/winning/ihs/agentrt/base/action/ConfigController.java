@@ -7,6 +7,8 @@ import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.bundle.BundlePullScheduler;
 import com.winning.ihs.agentrt.core.bundle.GitBundleSyncer;
 import com.winning.ihs.agentrt.core.avatar.AvatarService;
+import com.winning.ihs.agentrt.core.digitalspace.DigitalSpaceRepoType;
+import com.winning.ihs.agentrt.core.digitalspace.DigitalSpaceSyncService;
 import com.winning.ihs.agentrt.base.model.Result;
 import com.winning.ihs.agentrt.base.service.ProviderService;
 import org.springframework.web.bind.annotation.*;
@@ -125,6 +127,49 @@ public class ConfigController {
             log.warn("Config reload partial failure: {}", e.getMessage());
         }
         return Result.success(Map.of("status", "reloaded"));
+    }
+
+    /**
+     * POST /config/digital-space/sync — 同步数字空间 Git 仓库。
+     */
+    @PostMapping("/digital-space/sync")
+    public Result<Map<String, String>> syncDigitalSpace(
+            @RequestParam(defaultValue = "agents") String type,
+            @RequestParam(required = false) String userId) {
+        AgentRTProp props = AgentRTProp.INSTANCE;
+        if (!props.getDigitalSpace().isConfigured()) {
+            return Result.error(400, "digital_space not configured");
+        }
+        if (!DigitalSpaceSyncService.isGitSyncEnabled(props)) {
+            return Result.error(400, "digital_space.sync.git_enabled is false");
+        }
+        DigitalSpaceRepoType repoType;
+        try {
+            repoType = DigitalSpaceRepoType.valueOf(type.toUpperCase());
+        } catch (IllegalArgumentException e) {
+            return Result.error(400, "type must be system, agents, or users");
+        }
+        if (repoType == DigitalSpaceRepoType.USERS && (userId == null || userId.isBlank())) {
+            return Result.error(400, "userId is required for type=users");
+        }
+        try {
+            boolean changed = DigitalSpaceSyncService.pullRepo(props, repoType, userId);
+            if (repoType == DigitalSpaceRepoType.AGENTS && changed) {
+                BundlePullScheduler.reloadAllBundles();
+            } else if (repoType == DigitalSpaceRepoType.USERS && changed) {
+                AvatarService.invalidateUser(userId);
+            }
+            Map<String, String> result = new LinkedHashMap<>();
+            result.put("status", "synced");
+            result.put("type", type);
+            if (userId != null && !userId.isBlank()) {
+                result.put("userId", userId);
+            }
+            return Result.success(result);
+        } catch (Exception e) {
+            log.error("Digital space sync failed for type={} userId={}: {}", type, userId, e.getMessage());
+            return Result.error(500, "Digital space sync failed: " + e.getMessage());
+        }
     }
 
     /**

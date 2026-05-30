@@ -1,0 +1,44 @@
+# 子宫内膜癌(EMC) MDT准入专属规则
+# 维护者：妇瘤MDT团队
+# 更新日期：2026-04-29
+# 规则依据：CSCO《子宫内膜癌诊疗指南》及临床路径强调手术分期、放疗与系统治疗需MDT综合决策。
+
+disease_type: EMC
+disease_name_zh: "子宫内膜癌"
+
+rules:
+  - id: EMC_ADM_002
+    name: "局部晚期或转移性子宫内膜癌需MDT综合决策"
+    name_en: "Locally advanced or metastatic endometrial cancer requires MDT decision"
+    priority: 95
+    enabled: true
+    conditions:
+      - fact_class: StageFact
+        property: clinicalStageValue
+        operator: in
+        value: ["III", "IIIa", "IIIb", "IIIC", "IV"]
+    conclusion:
+      eligibility_status: Eligible
+      priority_level: Priority_Normal
+      reason_code: STAGE_DECISION
+    description: "局部晚期或转移性子宫内膜癌需MDT讨论手术、放疗与系统治疗策略。"
+
+  - id: EMC_ADM_003
+    name: "早期可手术候选必须MDT评估"
+    name_en: "Early surgical candidate requires mandatory MDT evaluation"
+    priority: 98
+    enabled: true
+    conditions:
+      - fact_class: StageFact
+        property: clinicalStageValue
+        operator: in
+        value: ["I", "II", "IIa"]
+      - fact_class: StageFact
+        property: tnmPattern
+        operator: regex
+        value: "T[1-2]N[0-1]M0"
+    conclusion:
+      eligibility_status: Eligible
+      priority_level: Priority_High
+      reason_code: EARLY_SURGICAL_CANDIDATE
+    description: "早期可手术候选需MDT评估术式、分期手术与辅助治疗路径。"

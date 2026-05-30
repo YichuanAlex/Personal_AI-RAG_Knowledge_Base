@@ -1,5 +1,10 @@
 package com.winning.ihs.agentrt.core.bundle;
 
+import com.winning.ihs.agentrt.core.config.AgentRTProp;
+import com.winning.ihs.agentrt.core.digitalspace.DigitalSpaceLegacyBridge;
+import com.winning.ihs.agentrt.core.digitalspace.DigitalSpaceRepoType;
+import com.winning.ihs.agentrt.core.digitalspace.DigitalSpaceSyncService;
+import com.winning.ihs.agentrt.core.resource.ResourceService;
 import org.springframework.context.annotation.Configuration;
 
 import jakarta.annotation.PostConstruct;
@@ -17,20 +22,40 @@ public class BundleLifecycleConfig {
     @PostConstruct
     public void init() {
         var log = org.slf4j.LoggerFactory.getLogger(BundleLifecycleConfig.class);
-        // 先 clone git bundle，再加载本地目录（对齐 TS ConfigStateLoader）
-        try {
-            GitBundleSyncer.ensureConfiguredBundles();
-        } catch (Exception e) {
-            log.warn("Git bundle ensure on startup failed: {}", e.getMessage());
+        AgentRTProp props = AgentRTProp.INSTANCE;
+        DigitalSpaceLegacyBridge.apply(props);
+        if (props.getDigitalSpace().isConfigured()) {
+            try {
+                if (props.getDigitalSpace().getSystem().isConfigured()) {
+                    DigitalSpaceSyncService.ensureRepo(props, DigitalSpaceRepoType.SYSTEM, null);
+                }
+                if (props.getDigitalSpace().getAgents().isConfigured()) {
+                    DigitalSpaceSyncService.ensureRepo(props, DigitalSpaceRepoType.AGENTS, null);
+                }
+            } catch (Exception e) {
+                log.warn("Digital space ensure on startup failed: {}", e.getMessage());
+            }
+            if (ResourceService.INSTANCE != null) {
+                ResourceService.INSTANCE.scanAll();
+            }
+        } else {
+            try {
+                GitBundleSyncer.ensureConfiguredBundles();
+            } catch (Exception e) {
+                log.warn("Git bundle ensure on startup failed: {}", e.getMessage());
+            }
         }
-        if (BundleLoader.INSTANCE == null) {
-            new BundleLoader();
+        // digital_space 模式下资源由 Git pull / ResourceService 刷新，不走 legacy bundle 热重载
+        if (!props.getDigitalSpace().isConfigured()) {
+            if (BundleLoader.INSTANCE == null) {
+                new BundleLoader();
+            }
+            BundleHotReloader reloader = BundleHotReloader.INSTANCE;
+            if (reloader == null) {
+                reloader = new BundleHotReloader(BundleLoader.INSTANCE);
+            }
+            reloader.init();
         }
-        BundleHotReloader reloader = BundleHotReloader.INSTANCE;
-        if (reloader == null) {
-            reloader = new BundleHotReloader(BundleLoader.INSTANCE);
-        }
-        reloader.init();
     }
 
     /** 应用停止前关闭文件监控服务 */

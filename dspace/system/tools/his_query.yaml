@@ -1,0 +1,78 @@
+kind: tool
+tool_code: his_query
+tool_name: HIS数据查询
+tool_desc: 查询HIS系统患者基本信息、就诊记录、处方医嘱等数据
+tool_type: 1
+tool_status: 1
+access_type: 2
+version_no: 1.0.0
+icon_config:
+  endColor: "#00e5ff"
+  iconName: DatabaseOutlined
+  startColor: "#2d5afa"
+input_schema:
+  type: object
+  required:
+    - patientId
+  properties:
+    dateRange:
+      type: object
+      properties:
+        endDate:
+          type: string
+          format: date
+        startDate:
+          type: string
+          format: date
+    patientId:
+      type: string
+      maxLength: 50
+      minLength: 1
+      description: 患者唯一标识符
+    queryType:
+      enum:
+        - basic
+        - history
+        - orders
+        - exams
+      type: string
+      default: basic
+      description: 查询类型
+output_schema:
+  type: object
+  properties:
+    age:
+      type: integer
+    name:
+      type: string
+    phone:
+      type: string
+    gender:
+      enum:
+        - 男
+        - 女
+        - 未知
+      type: string
+    idCard:
+      type: string
+    records:
+      type: array
+      items:
+        type: object
+    patientId:
+      type: string
+    totalCount:
+      type: integer
+config:
+  timeout: 30000
+  authType: 3
+  authConfig:
+    type: bearer
+    tokenKey: HIS_API_TOKEN
+    tokenSource: 2
+  endpointUrl: mcp://his-api.internal:8443
+  mcpServiceId: 1001
+  connectionPool:
+    maxConnections: 20
+    minConnections: 5
+    connectionTimeout: 5000

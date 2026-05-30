@@ -1,0 +1,188 @@
+{
+  "surfaceId": "schedule_confirmation_expert_combo",
+  "catalogMeta": {
+    "description": "确认科室组合参会专家方案，选择并提交排期",
+    "mode": "blocking",
+    "keywords": ["排班确认", "参会专家", "科室组合", "选择方案"],
+    "stage": "scheduling",
+    "statusCode": "399825205"
+  },
+  "components": [
+    {
+      "id": "page_root",
+      "component": "WSpace",
+      "direction": "vertical",
+      "size": 12,
+      "alignment": "start",
+
+      "children": ["txt_confirmed", "row_time", "card_plan", "space_actions"]
+    },
+    {
+      "id": "txt_confirmed",
+      "component": "WText",
+      "text": "已确认科室组合参会专家",
+      "size": "small"
+    },
+    {
+      "id": "row_time",
+      "component": "WSpace",
+      "size": "small",
+      "alignment": "center",
+      "children": ["txt_time_label", "txt_time_value"]
+    },
+    {
+      "id": "txt_time_label",
+      "component": "WText",
+      "text": "可安排会诊时间：",
+      "style": {
+        "fontWeight": 600,
+        "fontSize": "20px"
+      }
+    },
+    {
+      "id": "txt_time_value",
+      "component": "WText",
+      "text": "本周四 04-28 下午 14:00-15:00",
+      "type": "primary",
+      "style": {
+        "fontWeight": 600,
+        "fontSize": "20px"
+      }
+    },
+    {
+      "id": "card_plan",
+      "component": "WCard",
+      "bodyStyle": {
+        "padding": "20px",
+        "borderRadius": "10px",
+        "width": "420px"
+      },
+      "children": ["space_plan"]
+    },
+    {
+      "id": "space_plan",
+      "component": "WSpace",
+      "direction": "vertical",
+      "alignment": "start",
+      "size": "small",
+      "children": ["title_plan", "desc_plan"]
+    },
+    {
+      "id": "title_plan",
+      "component": "WText",
+      "text": "推荐科室组合参会方案",
+      "size": "default",
+      "style": {
+        "fontWeight": 600
+      }
+    },
+    {
+      "id": "desc_plan",
+      "component": "WDescriptions",
+      "border": false,
+      "column": 1,
+      "size": "mini",
+      "children": ["item_time", "item_location", "item_doctors"]
+    },
+    {
+      "id": "item_time",
+      "component": "WDescriptionsItem",
+      "label": "会诊时间：",
+      "children": ["txt_item_time"]
+    },
+    {
+      "id": "txt_item_time",
+      "component": "Text",
+      "text": "本周四 04-28 下午 14:00-15:00",
+      "variant": "body"
+    },
+    {
+      "id": "item_location",
+      "component": "WDescriptionsItem",
+      "label": "会诊地点：",
+      "children": ["txt_item_location"]
+    },
+    {
+      "id": "txt_item_location",
+      "component": "Text",
+      "text": "南院区肿瘤科1205室",
+      "variant": "body"
+    },
+    {
+      "id": "item_doctors",
+      "component": "WDescriptionsItem",
+      "label": "参与医生：",
+      "children": ["row_doctors"]
+    },
+    {
+      "id": "row_doctors",
+      "component": "WList",
+      "split": false,
+      "border": false,
+      "dataSource": "/doctors",
+      "child": "expert-template",
+      "style": {
+        "display": "inline-flex"
+      }
+    },
+    {
+      "id": "expert-template",
+      "component": "WText",
+      "size": "small",
+      "text": {
+        "path": "@row"
+      }
+    },
+    {
+      "id": "space_actions",
+      "component": "WSpace",
+      "size": "small",
+      "children": ["btn_select_plan"]
+    },
+    {
+      "id": "btn_select_plan",
+      "component": "WButton",
+      "type": "primary",
+      "size": "default",
+      "action": {
+        "event": {
+          "name": "onSelectConsultPlan",
+          "context": [
+            {
+              "key": "planId",
+              "value": {
+                "path": "/planId"
+              }
+            },
+            {
+              "key": "consultTime",
+              "value": {
+                "path": "/consultTime"
+              }
+            }
+          ]
+        }
+      },
+      "child": "txt_btn_select_plan"
+    },
+    {
+      "id": "txt_btn_select_plan",
+      "component": "Text",
+      "text": "选择该方案",
+      "variant": "body"
+    }
+  ],
+  "data": {
+    "planId": "plan_recommend_001",
+    "consultTime": "本周四 04-28 下午 14:00-15:00",
+    "consultLocation": "南院区肿瘤科1205室",
+    "doctors": [
+      "张旭东 - 肿瘤科",
+      "胡晓璐 - 内分泌科",
+      "王剑锋 - 胸外科",
+      "王剑锋 - 胸外科",
+      "苏晓棠 - 病理科",
+      "苏晓棠 - 病理科"
+    ]
+  }
+}

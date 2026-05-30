@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE catalog PUBLIC "-//OASIS//DTD Entity Resolution XML Catalog V1.0//EN"
+                      "http://www.oasis-open.org/committees/entity/release/1.0/catalog.dtd">
+<catalog xmlns="urn:oasis:names:tc:entity:xmlns:xml:catalog" prefer="public">
+    <!-- ========================================== -->
+    <!-- 本地本体文件映射 (Local Ontology File Mappings) -->
+    <!-- 按依赖层级从低到高排列：Layer 0 → Layer 1 → Layer 2 → Layer 3 -->
+    <!-- ========================================== -->
+    
+    <!-- Layer 0: BFO基础本体（最底层，无依赖） -->
+    <uri name="http://www.mdtai.org/ontology/bfo-simple" uri="../../layer0-meta/BFO_Simple.owl"/>
+    
+    <!-- Layer 1: 医疗核心本体（依赖 Layer 0） -->
+    <uri name="http://www.mdtai.org/ontology/healthcare-core" uri="../../layer1-healthcare/Healthcare_Core.owl"/>
+    
+    <!-- Layer 2: MDT领域核心本体（依赖 Layer 0 + Layer 1） -->
+    <uri name="http://www.mdtai.org/ontology/core" uri="../../layer2-mdt-domain/MDT_Core.owl"/>
+    
+    <!-- Layer 3: 应用层本体 - 当前目录（依赖 Layer 2） -->
+    <uri name="http://www.mdtai.org/ontology/document" uri="MDT_Document_Management.owl"/>
+    
+    <!-- ========================================== -->
+    <!-- 注意：标准本体命名空间不需要本地映射 -->
+    <!-- 以下W3C和Dublin Core标准使用在线URI访问 -->
+    <!-- ========================================== -->
+    <!-- 
+    标准本体命名空间（使用在线URI，无需本地映射）：
+    - http://www.w3.org/2002/07/owl# (OWL)
+    - http://www.w3.org/1999/02/22-rdf-syntax-ns# (RDF)
+    - http://www.w3.org/2000/01/rdf-schema# (RDFS)
+    - http://www.w3.org/2001/XMLSchema# (XSD)
+    - http://purl.org/dc/elements/1.1/ (Dublin Core Elements)
+    - http://purl.org/dc/terms/ (Dublin Core Terms)
+    - http://www.w3.org/ns/prov# (PROV-O)
+    -->
+</catalog>

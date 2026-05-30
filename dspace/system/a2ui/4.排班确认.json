@@ -1,0 +1,130 @@
+{
+  "surfaceId": "schedule_confirmation",
+  "catalogMeta": {
+    "description": "展示已确认排班信息（时间、地点、参会医生），支持申请科室动作",
+    "keywords": ["排班确认", "会诊时间", "会诊地点", "申请科室", "会诊安排"],
+    "stage": "scheduling",
+    "statusCode": "399825205",
+    "mode": "blocking"
+  },
+  "components": [
+    {
+      "id": "row_root",
+      "component": "WSpace",
+      "direction": "vertical",
+      "alignment": "start",
+      "size": 12,
+      "children": ["text_confirm", "card_main"]
+    },
+    {
+      "id": "text_confirm",
+      "component": "WText",
+      "text": { "path": "/confirmText" },
+      "size": "small"
+    },
+    {
+      "id": "card_main",
+      "component": "WCard",
+      "children": ["card_vspace"]
+    },
+    {
+      "id": "card_vspace",
+      "component": "WSpace",
+      "direction": "vertical",
+      "size": "mini",
+      "alignment": "start",
+      "children": ["time_row", "desc_001"]
+    },
+    {
+      "id": "time_row",
+      "component": "WSpace",
+      "size": "mini",
+      "children": ["time_label", "time_value"]
+    },
+    {
+      "id": "time_label",
+      "component": "WText",
+      "text": "会诊时间: ",
+      "style": { "fontWeight": 600, "color": "#000" }
+    },
+    {
+      "id": "time_value",
+      "component": "WText",
+      "text": { "path": "/consultTime" },
+      "type": "primary",
+      "style": { "fontWeight": 600 }
+    },
+    {
+      "id": "desc_001",
+      "component": "WDescriptions",
+      "border": false,
+      "column": 1,
+      "size": "mini",
+      "style": {
+        "paddingTop": "8px",
+        "borderTop": "1px solid #eee",
+        "minWidth": "210px"
+      },
+      "children": ["desc_item_place", "desc_item_gender"]
+    },
+    {
+      "id": "desc_item_place",
+      "component": "WDescriptionsItem",
+      "label": "会诊地点：",
+      "children": ["desc_item_age_text"]
+    },
+    {
+      "id": "desc_item_age_text",
+      "component": "Text",
+      "text": { "path": "/consultPlace" },
+      "variant": "body"
+    },
+    {
+      "id": "desc_item_gender",
+      "component": "WDescriptionsItem",
+      "label": "参会医生：",
+      "children": ["desc_item_gender_cols"]
+    },
+    {
+      "id": "desc_item_gender_cols",
+      "component": "WList",
+      "dataSource": "/experts",
+      "child": "doctor-template",
+      "size": "small",
+      "style": {
+        "display": "inline-flex"
+      }
+    },
+    {
+      "id": "doctor-template",
+      "component": "WSpace",
+      "children": ["desc_item_gender_space", "tag_dept"]
+    },
+    {
+      "id": "desc_item_gender_space",
+      "component": "WText",
+      "text": { "path": "@row.nameDept" },
+      "size": "small"
+    },
+    {
+      "id": "tag_dept",
+      "component": "WTag",
+      "type": {
+        "path": "@row.statusType"
+      },
+      "child": "dept_text"
+    },
+    {
+      "id": "dept_text",
+      "component": "Text",
+      "text": { "path": "@row.applicationDeptTag" },
+      "variant": "body"
+    }
+  ],
+  "sessionCtxParams": [
+    { "name": "arrangementId", "type": "string", "desc": "会诊安排ID" }
+  ],
+  "loadEventHandler": {
+    "url": "/apimdt/api/mdt/biz/consultation/arrangement/query"
+  }
+}

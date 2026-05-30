@@ -6,6 +6,9 @@ import com.winning.ihs.agentrt.core.avatar.AvatarService;
 import com.winning.ihs.agentrt.base.server.RequestCtx;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.config.BundleConfig;
+import com.winning.ihs.agentrt.core.config.DigitalSpaceConfig;
+import com.winning.ihs.agentrt.core.digitalspace.AgentSpaceScanner;
+import com.winning.ihs.agentrt.core.digitalspace.DigitalSpacePathResolver;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -84,7 +87,10 @@ public class AgentService {
         Map<String, AgentInfo> builtIn = AgentStateBuilder.buildState(AgentRTProp.INSTANCE);
         agentRegistry.putAll(builtIn);
 
-        // 2. 扫描 bundle 目录中的自定义 agent .md 文件（可覆盖内置）
+        // 2. 扫描 digital space agents-repo（优先于 bundle）
+        scanDigitalSpaceAgents();
+
+        // 3. 扫描 bundle 目录中的自定义 agent .md 文件（可覆盖内置，fallback）
         for (BundleConfig bundle : AgentRTProp.INSTANCE.getBundles()) {
             if (!bundle.isEnabled()) continue;
             Path bundlePath = Path.of(bundle.getPath());
@@ -118,6 +124,29 @@ public class AgentService {
                     .build();
             defaultInfo.setDefault(true);
             agentRegistry.put(defaultInfo.getName(), defaultInfo);
+        }
+    }
+
+    private void scanDigitalSpaceAgents() {
+        DigitalSpaceConfig ds = AgentRTProp.INSTANCE.getDigitalSpace();
+        if (!ds.getAgents().isConfigured()) return;
+        Path agentsRoot = DigitalSpacePathResolver.agentsRepo(AgentRTProp.INSTANCE);
+        try {
+            for (Path configFile : AgentSpaceScanner.listAgentConfigFiles(agentsRoot)) {
+                String agentDirId = AgentSpaceScanner.agentIdFromConfigPath(configFile);
+                String name = AgentSpaceScanner.agentNameFromConfigPath(configFile);
+                String content = Files.readString(configFile);
+                AgentInfo info = fileParser.parseAgentMd(name, content);
+                String registeredName = info.getName();
+                info.setDefault(registeredName.equals(AgentRTProp.INSTANCE.getDefaultAgent()));
+                Map<String, Object> opts = info.getOptions() != null
+                        ? new LinkedHashMap<>(info.getOptions()) : new LinkedHashMap<>();
+                opts.put("workspace_root", agentsRoot.resolve(agentDirId).toString());
+                info.setOptions(opts);
+                agentRegistry.put(registeredName, info);
+            }
+        } catch (IOException e) {
+            log.warn("Failed to scan digital space agents: {}", e.getMessage());
         }
     }
 

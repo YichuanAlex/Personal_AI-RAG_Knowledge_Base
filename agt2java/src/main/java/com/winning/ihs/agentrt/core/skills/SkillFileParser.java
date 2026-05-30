@@ -231,11 +231,15 @@ public class SkillFileParser {
     public String inferNameFromFile(Path file) {
         String fileName = file.getFileName().toString();
         if ("SKILL.md".equals(fileName)) {
-            // 标准命名：取父目录名作为技能名称
             Path parent = file.getParent();
+            if (parent != null && "package".equals(parent.getFileName().toString())) {
+                Path skillIdDir = parent.getParent();
+                if (skillIdDir != null) {
+                    return skillIdDir.getFileName().toString();
+                }
+            }
             return parent != null ? parent.getFileName().toString() : null;
         }
-        // 非标准命名：去掉后缀
         return fileName.replace(".skill.md", "").replace(".md", "");
     }
 

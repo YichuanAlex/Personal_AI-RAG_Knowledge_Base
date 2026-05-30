@@ -97,6 +97,12 @@ memory:
       intervalMinutes: 5
       lookbackHours: 24
       maxSessionsPerRun: 50
+      maxMessageSnippets: 3
+      maxSnippetChars: 200
+      maxContentChars: 4000
+      maxDescriptionChars: 150
+      extractorPreviewChars: 300
+      skipIfUnchanged: true
     longTerm:
       enabled: true
       intervalMinutes: 10
@@ -273,7 +279,32 @@ permission:
     deny: [passwd, "passwd *", chpasswd, "chpasswd *", chsh, "chsh *", chfn, "chfn *", useradd, "useradd *", userdel, "userdel *", usermod, "usermod *", groupadd, "groupadd *", groupdel, "groupdel *", groupmod, "groupmod *", shutdown, "shutdown *", reboot, poweroff, halt, init, "init *", rm, "rm *", "rm -rf *", dd, "dd *", mkfs, "mkfs *", wipefs, "wipefs *", chown, "chown *", sudo, "sudo *", su, "su *", visudo, modprobe, "modprobe *", insmod, "insmod *", rmmod, "rmmod *", "sysctl -w", "sysctl -w *", crontab, "crontab *", at, "at *", "systemctl stop", "systemctl stop *", "systemctl restart", "systemctl restart *", "systemctl mask", "systemctl mask *", "systemctl disable", "systemctl disable *"]
     ask: []
 
-    
-
-
-
+# 数字空间 Git checkout（替代原 bundles / avatar 配置）
+digital_space:
+  repo_root: /Users/kami/workspace/ihs_agtjava/dspace
+  sync:
+    pull_interval: 300
+    cache_ttl: 3600
+    max_cached_users: 500
+    git_enabled: false   # false = 不 clone/pull，仅使用 repo_root 下本地目录
+  repos:
+    system:
+      enabled: true
+      url: "http://172.17.1.56:3000/admin/system-repo.git"
+      branch: main
+      local: system
+    agents:
+      enabled: true
+      url: "http://172.17.1.56:3000/admin/agents-repo.git"
+      branch: main
+      local: agents
+    users:
+      enabled: true
+      base_url: "http://172.17.1.56:3000/admin"
+      url_template: "{base}/user-{userId}-repo.git"
+      branch: main
+      local: users
+  auth:
+    type: basic
+    username: admin
+    password: winning123
