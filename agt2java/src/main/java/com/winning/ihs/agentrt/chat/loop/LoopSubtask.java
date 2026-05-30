@@ -10,8 +10,11 @@ import com.winning.ihs.agentrt.base.model.MessageInfo;
 import com.winning.ihs.agentrt.msg.core.MessageCreate;
 import com.winning.ihs.agentrt.chat.core.PromptService;
 import com.winning.ihs.agentrt.chat.input.RunSubtaskInput;
+import com.winning.ihs.agentrt.core.agents.AgentInfo;
+import com.winning.ihs.agentrt.core.agents.AgentRegistry;
 
 import java.util.*;
+import java.util.concurrent.*;
 
 import com.winning.ihs.agentrt.msg.core.ChatMessage;
 import com.winning.ihs.agentrt.base.model.MessagePart;
@@ -31,6 +34,16 @@ public class LoopSubtask {
 
     private static final Logger log =
             LoggerFactory.getLogger(LoopSubtask.class);
+
+    /** 默认子任务超时时间（毫秒）— 5 分钟 */
+    private static final long DEFAULT_TIMEOUT_MS = 300_000L;
+
+    /** 子任务执行线程池 — 用于超时控制 */
+    private static final ExecutorService subtaskExecutor = Executors.newCachedThreadPool(r -> {
+        Thread t = new Thread(r, "subtask-worker");
+        t.setDaemon(true);
+        return t;
+    });
 
 
 
@@ -54,8 +67,41 @@ public class LoopSubtask {
             Map<String, Object> meta = (Map<String, Object>) task.getMetadata();
             if (meta.get("model") instanceof String) taskModelId = (String) meta.get("model");
         }
+        final String resolvedModelId = taskModelId; // effectively final for lambda capture
 
         String taskPrompt = task.getText() != null ? task.getText() : "";
+
+        // === P0-1: 嵌套深度检查 ===
+        int currentDepth = input.depth;
+        AgentInfo agentInfo = AgentRegistry.get(taskAgent);
+        if (agentInfo != null && agentInfo.getMaxDepth() != null) {
+            int maxDepth = agentInfo.getMaxDepth();
+            if (currentDepth > maxDepth) {
+                log.warn("Subtask depth {} exceeds maxDepth {} for agent '{}', rejecting delegation",
+                        currentDepth, maxDepth, taskAgent);
+                // 直接创建错误 ToolPart，不创建子会话
+                ChatMessage rejectMsg = MessageCreate.createAssistantMessage(sessionId, taskModelId, "wxp-dashscope");
+                rejectMsg.getInfo().setAgent(taskAgent);
+                rejectMsg.getInfo().setFinish("tool-calls");
+                MessageService.INSTANCE.getOrCreateSessionMessages(sessionId);
+                MessageService.INSTANCE.getMessages(sessionId).add(rejectMsg);
+                MessagePart rejectPart = MessagePart.builder()
+                        .type(MsgPartType.TOOL).id("part_tool_task_" + System.nanoTime())
+                        .sessionID(sessionId).messageID(rejectMsg.getInfo().getId())
+                        .callID("call_" + System.nanoTime()).tool("task")
+                        .state(ToolState.error(Map.of("prompt", taskPrompt),
+                                "Nested delegation blocked: agent '" + taskAgent + "' maxDepth=" + maxDepth
+                                        + ", current depth=" + currentDepth,
+                                System.currentTimeMillis()))
+                        .build();
+                rejectMsg.getParts().add(rejectPart);
+                ChatMessage continueMsg = MessageCreate.createUserMessage(sessionId,
+                        "The subtask was rejected due to depth limit. Continue with your task.");
+                continueMsg.getParts().get(0).setSynthetic(true);
+                MessageService.INSTANCE.getMessages(sessionId).add(continueMsg);
+                return;
+            }
+        }
 
         // Create assistant message in parent session (represents the "tool call" step)
         ChatMessage subtaskAssistantMsg = MessageCreate.createAssistantMessage(sessionId, taskModelId,
@@ -77,13 +123,38 @@ public class LoopSubtask {
                 .build();
         subtaskAssistantMsg.getParts().add(toolPart);
 
-        // Create child session and execute subtask
-        String childSessionId = UUID.randomUUID().toString();
-        log.info("Creating child session {} for subtask (parent={})", childSessionId, sessionId);
+        // Create child session — use pre-generated ID from TaskTool if provided (enables frontend navigation)
+        String childSessionId = (input.childSessionId != null && !input.childSessionId.isEmpty())
+                ? input.childSessionId
+                : UUID.randomUUID().toString();
+        log.info("Creating child session {} for subtask (parent={}, depth={})", childSessionId, sessionId, currentDepth);
+
+        // === P0-3: 注册父子会话关系 ===
+        SessionHierarchy.INSTANCE.register(sessionId, childSessionId);
+
+        // 解析超时配置（从 agent options 或默认值）
+        long timeoutMs = resolveTimeout(agentInfo);
 
         try {
-            ChatMessage childResultMsg = PromptService.INSTANCE.prompt(
-                    childSessionId, taskPrompt, taskAgent, taskModelId);
+            // === P0-2: 超时控制 — 使用 Future.get(timeout) ===
+            Future<ChatMessage> future = subtaskExecutor.submit(() ->
+                    PromptService.INSTANCE.prompt(childSessionId, taskPrompt, taskAgent, resolvedModelId));
+
+            ChatMessage childResultMsg;
+            try {
+                childResultMsg = future.get(timeoutMs, TimeUnit.MILLISECONDS);
+            } catch (TimeoutException te) {
+                future.cancel(true);
+                String timeoutMsg = "Subtask timed out after " + (timeoutMs / 1000) + "s (agent=" + taskAgent + ")";
+                log.warn(timeoutMsg);
+                toolPart.setState(ToolState.error(
+                        Map.of("prompt", taskPrompt), timeoutMsg, toolPart.getState().getStartTime()));
+                appendContinueMessage(sessionId);
+                return;
+            } catch (ExecutionException ee) {
+                throw ee.getCause() instanceof Exception ? (Exception) ee.getCause() : ee;
+            }
+
             String childResult;
             if (childResultMsg != null) {
                 childResult = childResultMsg.getParts().stream()
@@ -105,12 +176,29 @@ public class LoopSubtask {
             log.error("Subtask execution error for session {}: {}", sessionId, e.getMessage(), e);
             toolPart.setState(ToolState.error(
                     Map.of("prompt", taskPrompt), e.getMessage(), toolPart.getState().getStartTime()));
+        } finally {
+            // === P0-3: 注销父子会话关系 ===
+            SessionHierarchy.INSTANCE.unregister(childSessionId);
         }
 
         // Append synthetic user message — mirrors TS LoopSubtask appending continue prompt
+        appendContinueMessage(sessionId);
+    }
+
+    /** 追加剧续处理的 synthetic user 消息 */
+    private static void appendContinueMessage(String sessionId) {
         ChatMessage continueMsg = MessageCreate.createUserMessage(sessionId,
                 "Summarize the task tool output above and continue with your task.");
         continueMsg.getParts().get(0).setSynthetic(true);
         MessageService.INSTANCE.getMessages(sessionId).add(continueMsg);
+    }
+
+    /** 从 AgentInfo.options 解析超时配置，默认 300s */
+    private static long resolveTimeout(AgentInfo agentInfo) {
+        if (agentInfo != null && agentInfo.getOptions() != null) {
+            Object timeout = agentInfo.getOptions().get("subtaskTimeoutMs");
+            if (timeout instanceof Number n) return n.longValue();
+        }
+        return DEFAULT_TIMEOUT_MS;
     }
 }

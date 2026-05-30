@@ -195,7 +195,10 @@ const errorCard = computed(() => {
   if (errorStr.includes("AbortError") || errorStr.includes("aborted")) return { body: t("ui.error.operationCancelled"), isDismiss: false }
   // 其他已知错误（含 ": " 分隔）：保留 title/body 分割逻辑
   const [title, ...rest] = errorStr.split(": ")
-  if (title && title.length < 30 && rest.length > 0) return { title, body: rest.join(": "), isDismiss: false }
+  if (title && title.length < 30 && rest.length > 0) {
+    // 保留完整错误文案，避免只显示尾段（如仅显示 session id）造成误判
+    return { title, body: errorStr, isDismiss: false }
+  }
   if (ctx.trim()) return { body: ctx.trim(), isDismiss: false }
   return { body: t("ui.error.toolUnavailable", { tool: toolName }), isDismiss: false }
 })

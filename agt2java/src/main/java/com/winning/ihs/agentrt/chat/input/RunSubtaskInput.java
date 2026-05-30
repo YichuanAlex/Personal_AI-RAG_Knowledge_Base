@@ -14,6 +14,8 @@ public class RunSubtaskInput {
     public String modelID;
     public String providerID;
     public List<ChatMessage> msgs;
+    public int depth; // 当前嵌套深度（0=顶层）
+    public String childSessionId; // 预设的子会话 ID（由 TaskTool 生成，用于前端导航）
 
     public RunSubtaskInput() { }
 

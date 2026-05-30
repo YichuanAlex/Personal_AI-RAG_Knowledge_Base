@@ -26,6 +26,7 @@ public class GeneralAgent {
                 .native_(true)
                 .hidden(false)
                 .prompt("zh".equals(lang) ? PROMPT_ZH : PROMPT_EN)
+                .maxDepth(0)
                 .options(Map.of())
                 .tools(ToolsPolicy.builder()
                         .allow(List.of("*"))

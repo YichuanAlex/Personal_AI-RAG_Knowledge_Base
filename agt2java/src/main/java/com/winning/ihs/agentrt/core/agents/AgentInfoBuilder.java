@@ -27,6 +27,7 @@ public class AgentInfoBuilder {
     private A2uiPolicy a2ui; // A2UI 权限策略
     private ToolsPolicy tools; // 工具权限策略
     private McpPolicy mcp; // MCP 权限策略
+    private Integer maxDepth; // 子智能体最大嵌套深度
 
     public AgentInfoBuilder name(String name) { this.name = name; return this; }
     public AgentInfoBuilder displayName(String displayName) { this.displayName = displayName; return this; }
@@ -46,6 +47,7 @@ public class AgentInfoBuilder {
     public AgentInfoBuilder a2ui(A2uiPolicy a2ui) { this.a2ui = a2ui; return this; }
     public AgentInfoBuilder tools(ToolsPolicy tools) { this.tools = tools; return this; }
     public AgentInfoBuilder mcp(McpPolicy mcp) { this.mcp = mcp; return this; }
+    public AgentInfoBuilder maxDepth(Integer maxDepth) { this.maxDepth = maxDepth; return this; }
     public AgentInfo build() { // 构建 AgentInfo 实例并设置所有字段
         AgentInfo ai = new AgentInfo();
         ai.setName(name); ai.setDisplayName(displayName); ai.setDescription(description); ai.setMode(mode);
@@ -53,7 +55,7 @@ public class AgentInfoBuilder {
         ai.setVariant(variant); ai.setPrompt(prompt); ai.setOptions(options);
         ai.setSteps(steps); ai.setTemperature(temperature); ai.setTopP(topP);
         ai.setColor(color); ai.setSkills(skills); ai.setA2ui(a2ui);
-        ai.setTools(tools); ai.setMcp(mcp);
+        ai.setTools(tools); ai.setMcp(mcp); ai.setMaxDepth(maxDepth);
         return ai;
     }
 

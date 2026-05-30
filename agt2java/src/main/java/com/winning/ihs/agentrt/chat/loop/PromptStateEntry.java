@@ -7,10 +7,11 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 
-/** 会话状态条目 — 包含忙标记和回调列表 */
+/** 会话状态条目 — 包含忙标记、嵌套深度和回调列表 */
 public class PromptStateEntry {
     public final AtomicBoolean busy;
     public final List<Consumer<ChatMessage>> callbacks = new ArrayList<>();
+    public volatile int depth; // 嵌套深度（0=顶层主会话）
 
     public PromptStateEntry(AtomicBoolean busy) { this.busy = busy; }
 }

@@ -82,6 +82,7 @@ public class ToolCallExecutor {
                     ctx.getAssistantMessage().getInfo().getId(), toolPart.getCallID()));
             ContextHolder.setSessionID(sessionId);
             ContextHolder.setAgentName(ctx.getAssistantMessage().getInfo().getAgent());
+            ContextHolder.setModelID(ctx.getModelId());
 
             String result = toolCallHandler.handleToolCall(toolPart, toolCallbacks, ctx);
 
