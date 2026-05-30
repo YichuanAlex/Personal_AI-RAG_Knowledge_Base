@@ -91,6 +91,26 @@ public class MemoryService {
         return result;
     }
 
+    /** 被动写入 — 定时 Job / 后台归档；不标记会话互斥，source=PASSIVE，confidence=0.7 */
+    public Memory writePassive(String directory, String userId, String path, String content,
+                              MemoryType type, String description) {
+        ContentScanner.ScanResult scan = ContentScanner.scan(content);
+        if (scan.isDanger()) {
+            log.warn("Memory writePassive BLOCKED by ContentScanner: {}", scan.getReasons());
+            return null;
+        }
+        if (scan.isWarning()) {
+            log.warn("Memory writePassive WARNING from ContentScanner: {}", scan.getReasons());
+        }
+        MemoryType inferredType = type != null ? type : MemoryType.inferFromPath(path);
+        double confidence = MemorySource.PASSIVE.getInitConfidence();
+        log.info("Memory writePassive: dir={}, userId={}, path={}, type={}, conf={}", directory, userId, path, inferredType, confidence);
+        Memory result = store().write(directory, userId, path, content, inferredType, description, confidence, MemorySource.PASSIVE);
+        auditLog("write", directory, userId, path, MemorySource.PASSIVE.name(),
+            result != null ? confidence : null, content);
+        return result;
+    }
+
     /** 追加内容到已有记忆（若无则新建） — 写入前经过 ContentScanner 安全扫描 + AuditLog审计 + 互斥标记 */
     public Memory append(String directory, String userId, String path, String content) {
         return append(directory, userId, path, content, null, null);

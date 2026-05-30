@@ -70,9 +70,9 @@ public class JobService {
                 String archivePath = "sessions/" + session.getId() + "/summary";
                 String summaryContent = "Session " + session.getId() + " archived at " + System.currentTimeMillis();
 
-                // 通过 MemoryService 写入 — 走完整管线(ContentScanner+AuditLog+embedding+file-store)
+                // 通过 MemoryService 被动写入 — PASSIVE/conf=0.7，走 ContentScanner+AuditLog+embedding
                 if (MemoryService.INSTANCE != null) {
-                    Memory result = MemoryService.INSTANCE.write(archiveDir, effectiveUserId, archivePath,
+                    Memory result = MemoryService.INSTANCE.writePassive(archiveDir, effectiveUserId, archivePath,
                         summaryContent, MemoryType.inferFromContent(summaryContent), null);
                     if (result != null) processed++;
                 } else {
@@ -134,9 +134,9 @@ public class JobService {
                         String summary = summarizeForLongTerm(dailyMemory.getContent());
                         if (summary != null && !summary.isEmpty()) {
                             String promotePath = "consolidated/" + path;
-                            // 通过 MemoryService 写入 — 走完整管线(ContentScanner+AuditLog+embedding+file-store)
+                            // 通过 MemoryService 被动写入 — 后台提炼，source=PASSIVE
                             if (MemoryService.INSTANCE != null) {
-                                Memory result = MemoryService.INSTANCE.write("MEMORY", userId, promotePath,
+                                Memory result = MemoryService.INSTANCE.writePassive("MEMORY", userId, promotePath,
                                     summary, MemoryType.inferFromContent(summary), null);
                                 if (result != null) promoted++;
                             } else {
