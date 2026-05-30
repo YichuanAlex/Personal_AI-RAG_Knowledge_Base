@@ -7,7 +7,11 @@ import org.slf4j.LoggerFactory;
 import com.winning.ihs.agentrt.chat.state.ProcessorContext;
 import com.winning.ihs.agentrt.msg.part.ToolState;
 import com.winning.ihs.agentrt.core.storage.ToolResultStorage;
+import com.winning.ihs.agentrt.tools.base.ToolGuardrail;
+import com.winning.ihs.agentrt.core.mcpsdk.McpClientService;
+import com.winning.ihs.agentrt.core.mcpsdk.McpToolInfo;
 import org.springframework.ai.tool.ToolCallback;
+import org.springframework.ai.tool.definition.ToolDefinition;
 
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -45,6 +49,29 @@ public class ToolInvoker {
                 .findFirst()
                 .orElse(null);
 
+        // MCP 动态回退：搜索模式下 MCP 工具未注入到静态 callbacks，
+        // 但 LLM 通过 mcp_search 发现工具后会直接按名称调用，此处回退到 McpClientService 动态调度
+        if (matchingCallback == null) {
+            matchingCallback = resolveMcpCallback(toolName);
+        }
+
+        // 循环护栏：检测相同工具+相同参数的重复失败
+        String sessionId = ctx.getSessionID();
+        String argsJson = currentState != null && currentState.getRaw() != null && !currentState.getRaw().isEmpty()
+                ? currentState.getRaw()
+                : toJsonString(input);
+        ToolGuardrail.GuardResult guard = ToolGuardrail.INSTANCE.check(sessionId, toolName, argsJson);
+        String guardrailWarning = null;
+
+        if (guard.blocked()) {
+            // 硬拦截：工具不执行，直接返回错误
+            ToolResultHandler.handleError(callId, guard.message(), ctx);
+            return guard.message();
+        }
+        if (guard.message() != null) {
+            guardrailWarning = guard.message();
+        }
+
         String result;
         if (matchingCallback != null) {
             try {
@@ -71,10 +98,10 @@ public class ToolInvoker {
                 } else if ("todo_get".equals(toolName) && com.winning.ihs.agentrt.tools.agent.TodoGetTool.INSTANCE != null) {
                     result = toJsonString(com.winning.ihs.agentrt.tools.agent.TodoGetTool.INSTANCE.todoGet());
                 } else {
-                    String argsJson = currentState != null && currentState.getRaw() != null && !currentState.getRaw().isEmpty()
+                    String callbackArgsJson = currentState != null && currentState.getRaw() != null && !currentState.getRaw().isEmpty()
                             ? currentState.getRaw()
                             : toJsonString(normalizedInput);
-                    String safeArgsJson = argsJson == null ? "{}" : argsJson;
+                    String safeArgsJson = callbackArgsJson == null ? "{}" : callbackArgsJson;
                     result = matchingCallback.call(safeArgsJson);
                 }
                 log.info("Tool {} returned result length={}", toolName, result != null ? result.length() : 0);
@@ -307,5 +334,72 @@ public class ToolInvoker {
             return (Map<String, Object>) m;
         }
         return null;
+    }
+
+    /**
+     * MCP 动态回退解析 — 当工具不在静态 ToolCallback 列表中时，
+     * 尝试从已连接的 MCP 服务器动态匹配工具名并返回可执行的 ToolCallback。
+     *
+     * 匹配规则：先精确匹配 tool key（如 mdt_clinical_consultation_application_page），
+     * 再匹配原始工具名（如 consultation_application_page）。
+     *
+     * @return ToolCallback 或 null（未找到任何 MCP 匹配）
+     */
+    private static ToolCallback resolveMcpCallback(String toolName) {
+        if (McpClientService.INSTANCE == null) return null;
+        try {
+            List<McpToolInfo> allTools = McpClientService.INSTANCE.getToolInfoList();
+            if (allTools == null || allTools.isEmpty()) return null;
+
+            for (McpToolInfo info : allTools) {
+                if (info.key().equals(toolName) || info.originalName().equals(toolName)) {
+                    String clientName = info.clientName();
+                    String originalName = info.originalName();
+                    log.info("MCP dynamic dispatch: {} → {}.{}", toolName, clientName, originalName);
+                    return new ToolCallback() {
+                        @Override
+                        public ToolDefinition getToolDefinition() {
+                            return ToolDefinition.builder()
+                                    .name(toolName)
+                                    .description(info.description() != null ? info.description() : "")
+                                    .inputSchema("{}")
+                                    .build();
+                        }
+                        @Override
+                        public String call(String toolInput) {
+                            try {
+                                Map<String, Object> args = parseMcpArgs(toolInput);
+                                var result = McpClientService.INSTANCE.callTool(clientName, originalName, args);
+                                StringBuilder sb = new StringBuilder();
+                                if (result.content() != null) {
+                                    for (var content : result.content()) {
+                                        if (content instanceof io.modelcontextprotocol.spec.McpSchema.TextContent text) {
+                                            sb.append(text.text());
+                                        }
+                                    }
+                                }
+                                return sb.toString();
+                            } catch (Exception e) {
+                                log.error("MCP dynamic dispatch failed: {}.{} → {}", clientName, originalName, e.getMessage());
+                                return "Error calling MCP tool " + originalName + " on " + clientName + ": " + e.getMessage();
+                            }
+                        }
+                    };
+                }
+            }
+        } catch (Exception e) {
+            log.warn("MCP dynamic resolution failed for {}: {}", toolName, e.getMessage());
+        }
+        return null;
+    }
+
+    private static Map<String, Object> parseMcpArgs(String toolInput) {
+        if (toolInput == null || toolInput.isBlank()) return Map.of();
+        try {
+            return new com.fasterxml.jackson.databind.ObjectMapper().readValue(
+                    toolInput, new com.fasterxml.jackson.core.type.TypeReference<Map<String, Object>>() {});
+        } catch (Exception e) {
+            return Map.of("input", toolInput);
+        }
     }
 }

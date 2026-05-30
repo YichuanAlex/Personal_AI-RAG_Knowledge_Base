@@ -8,7 +8,6 @@ import {
   executionStepSummary,
 } from "../session/sessionTodoUiState"
 import { useTodoBatchExecution } from "../session/useTodoBatchExecution"
-import { SessionDataContext } from "../session/SessionDataContext"
 
 const props = defineProps<{
   sessionID: string
@@ -28,20 +27,7 @@ const {
   isExecuting,
   isBusy,
   runBatchExecute,
-  orchestratorRunning,
-  orchestratorProgress,
-  onAgentIdle,
-  cancelOrchestrator,
 } = batch
-
-// 注册编排器 idle 和 cancel 回调到 SessionDataContext
-const sessionData = SessionDataContext.use()
-if (sessionData.registerOrchestratorIdle) {
-  sessionData.registerOrchestratorIdle(onAgentIdle)
-}
-if (sessionData.registerOrchestratorCancel) {
-  sessionData.registerOrchestratorCancel(cancelOrchestrator)
-}
 
 const progressTitle = computed(() => dockProgressTitle(props.todos))
 const activeTodo = computed(() => {
@@ -55,18 +41,12 @@ const summary = computed(() => executionStepSummary(props.todos))
 /** 最左侧进度标签：如 "待办 0/6" / "执行中 1/6" / "已完成 3/3" */
 const badgeText = computed(() => progressTitle.value)
 
-/** Plan 模式：头部标题显示警告文案；非 Plan 模式：显示编排器进度或第一条待办摘要 */
+/** Plan 模式：头部标题显示警告文案；非 Plan 模式：显示第一条待办摘要 */
 const headerTitle = computed(() => {
   if (isCurrentAgentPlan.value) return "Plan 模式不能执行待办，请切换智能体"
-  if (orchestratorRunning.value && orchestratorProgress.value) {
-    const { step, total } = orchestratorProgress.value
-    return `编排器 ${step}/${total}`
-  }
   return activeTodo.value?.content ?? ""
 })
 const showHeaderExecute = computed(() => showExecuteAll.value || showContinue.value)
-
-defineExpose({ onAgentIdle })
 </script>
 
 <template>
@@ -88,37 +68,37 @@ defineExpose({ onAgentIdle })
         <span class="session-todo-dock-lite__arrow">{{ collapsed ? "▾" : "▴" }}</span>
       </button>
       <div
-          v-if="showHeaderExecute"
-          class="session-todo-dock-lite__header-actions"
-          @click.stop
-          @mousedown.stop
+        v-if="showHeaderExecute"
+        class="session-todo-dock-lite__header-actions"
+        @click.stop
+        @mousedown.stop
+      >
+        <button
+          v-if="showExecuteAll"
+          type="button"
+          class="session-todo-dock-lite__btn session-todo-dock-lite__btn--primary"
+          :disabled="executeDisabled || isCurrentAgentPlan"
+          @click="runBatchExecute()"
         >
-          <button
-            v-if="showExecuteAll"
-            type="button"
-            class="session-todo-dock-lite__btn session-todo-dock-lite__btn--primary"
-            :disabled="executeDisabled || isCurrentAgentPlan"
-            @click="runBatchExecute()"
-          >
-            开始执行
-          </button>
-          <button
-            v-if="showContinue"
-            type="button"
-            class="session-todo-dock-lite__btn session-todo-dock-lite__btn--primary"
-            :disabled="executeDisabled || isCurrentAgentPlan"
-            @click="runBatchExecute()"
-          >
-            继续执行
-          </button>
-        </div>
+          开始执行
+        </button>
+        <button
+          v-if="showContinue"
+          type="button"
+          class="session-todo-dock-lite__btn session-todo-dock-lite__btn--primary"
+          :disabled="executeDisabled || isCurrentAgentPlan"
+          @click="runBatchExecute()"
+        >
+          继续执行
+        </button>
+      </div>
     </div>
 
     <div v-if="!collapsed" class="session-todo-dock-lite__body">
       <div class="session-todo-dock-lite__list" role="list">
         <div
           v-for="(todo, idx) in todos"
-          :key="todo.id || idx"
+          :key="idx"
           role="listitem"
           class="session-todo-dock-lite__item"
           :data-status="normalizeTodoStatus(todo)"
@@ -246,7 +226,6 @@ defineExpose({ onAgentIdle })
   background: #4096ff;
   border-color: #4096ff;
 }
-
 
 .session-todo-dock-lite__list {
   position: relative;

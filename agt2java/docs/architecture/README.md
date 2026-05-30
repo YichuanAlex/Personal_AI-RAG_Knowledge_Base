@@ -11,6 +11,7 @@
 | 推理循环 | [inference-loop.md](./mainloop.md) | `chat/loop/`、`chat/handler/` |
 | 内置 CLI 工具 | [builtin-tools.md](./builtintools.md) | `tools/fs/`、`tools/shell/`、`tools/net/`… |
 | MCP 工具 | [mcp-tools.md](./mcptools.md) | `core/mcpsdk/`、`tools/mcp/` |
+| MCP 四大特性实现计划 | [mcp-four-features-plan.md](./mcp-four-features-plan.md) | mcp_search、熔断器、超时、循环护栏 |
 | 人机交互 Interact | [interact.md](./interact.md) | `core/interact/`、`tools/interact/` |
 | Skills | [skills.md](./skills.md) | `core/skills/`、`tools/agent/SkillTool` |
 | 记忆 Memory | [memory.md](./memory.md) | `core/memory/`、`tools/mem/` |

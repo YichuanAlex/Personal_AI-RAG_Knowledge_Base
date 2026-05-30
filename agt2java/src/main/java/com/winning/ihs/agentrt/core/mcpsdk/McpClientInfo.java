@@ -35,4 +35,18 @@ public class McpClientInfo {
 
     public String getName() { return this.name; }
     public void setName(String name) { this.name = name; }
+    public String getType() { return this.type; }
+    public void setType(String type) { this.type = type; }
+    public String getStatus() { return this.status; }
+    public void setStatus(String status) { this.status = status; }
+    public String getUrl() { return this.url; }
+    public void setUrl(String url) { this.url = url; }
+    public Map<String, Object> getConfig() { return this.config; }
+    public void setConfig(Map<String, Object> config) { this.config = config; }
+    public List<String> getTools() { return this.tools; }
+    public void setTools(List<String> tools) { this.tools = tools; }
+    public List<String> getPrompts() { return this.prompts; }
+    public void setPrompts(List<String> prompts) { this.prompts = prompts; }
+    public List<String> getResources() { return this.resources; }
+    public void setResources(List<String> resources) { this.resources = resources; }
 }

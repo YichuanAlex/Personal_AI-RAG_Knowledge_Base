@@ -10,7 +10,7 @@ import io.modelcontextprotocol.spec.McpSchema;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
 import java.util.*;
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.*;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 /**
@@ -25,15 +25,16 @@ public class McpClientService {
         INSTANCE = this;
         this.connectionManager = new McpConnectionManager(clients);
         this.reconnectManager = new McpReconnectManager(clients, statusMap, connectionManager);
-        this.toolAggregator = new McpToolAggregator(clients, statusMap, reconnectManager);
+        this.capabilityHub = new McpCapabilityHub(clients, statusMap, reconnectManager);
     }
     public static volatile McpClientService INSTANCE;           // 全局单例引用
     private static final Logger log = LoggerFactory.getLogger(McpClientService.class);
     private final Map<String, McpSyncClient> clients = new ConcurrentHashMap<>(); // 按名称索引的 MCP 客户端实例
     private final Map<String, String> statusMap = new ConcurrentHashMap<>();       // 按名称索引的连接状态字符串
+    private final Map<String, McpCircuitBreaker> circuitBreakers = new ConcurrentHashMap<>(); // per-server 熔断器
     private final McpConnectionManager connectionManager;   // 连接管理器 — 处理底层连接操作
     private final McpReconnectManager reconnectManager;     // 重连管理器 — 处理断线重连逻辑
-    private final McpToolAggregator toolAggregator;         // 工具聚合器 — 聚合工具/提示/资源
+    private final McpCapabilityHub capabilityHub;         // 能力中枢 — 聚合工具/提示/资源 + 执行工具调用
     @PostConstruct
     public void init() { initAll(); } // Spring 生命周期回调 — 初始化所有 MCP 服务端
     /** 初始化所有已配置的 MCP 服务端 — 遍历配置并尝试连接，失败则安排重连 */
@@ -136,21 +137,120 @@ public class McpClientService {
         statusMap.remove(name);
     }
     /** 聚合所有已连接客户端的工具列表 */
-    public List<McpToolInfo> aggregateTools() { return toolAggregator.aggregateTools(); }
-    /** 调用指定客户端的指定工具 */
+    public List<McpToolInfo> aggregateTools() { return capabilityHub.aggregateTools(); }
+    /** 获取工具信息列表 — 供 mcp_search 遍历搜索 */
+    public List<McpToolInfo> getToolInfoList() { return capabilityHub.aggregateTools(); }
+    /** 专用线程池 — 用于包裹 MCP callTool 以实现超时控制，避免阻塞调用线程 */
+    private static final ExecutorService MCP_CALL_EXECUTOR =
+            Executors.newCachedThreadPool(r -> {
+                Thread t = new Thread(r, "mcp-calltool");
+                t.setDaemon(true);
+                return t;
+            });
+
+    /** 调用指定客户端的指定工具 — 含熔断器检查 + 超时保护，所有调用路径共享此保护 */
     public McpSchema.CallToolResult callTool(String clientName, String toolName, Map<String, Object> arguments) {
-        return toolAggregator.callTool(clientName, toolName, arguments);
+        // 1. 熔断器检查
+        McpCircuitBreaker breaker = getCircuitBreaker(clientName);
+        if (breaker != null && !breaker.allowCall()) {
+            throw new RuntimeException(breaker.getFailureMessage());
+        }
+
+        McpSyncClient client = clients.get(clientName);
+        if (client == null) {
+            if (breaker != null) breaker.recordFailure();
+            throw new IllegalArgumentException("MCP client not connected: " + clientName);
+        }
+
+        int timeoutMs = getToolTimeoutMs(clientName);
+
+        try {
+            McpSchema.CallToolResult result;
+            if (timeoutMs > 0) {
+                Future<McpSchema.CallToolResult> future = MCP_CALL_EXECUTOR.submit(() ->
+                        client.callTool(new McpSchema.CallToolRequest(toolName, arguments)));
+                try {
+                    result = future.get(timeoutMs, TimeUnit.MILLISECONDS);
+                } catch (TimeoutException e) {
+                    future.cancel(true);
+                    throw new McpTimeoutException(clientName, toolName, timeoutMs);
+                } catch (InterruptedException e) {
+                    future.cancel(true);
+                    Thread.currentThread().interrupt();
+                    throw new RuntimeException("MCP tool call interrupted: " + toolName, e);
+                }
+            } else {
+                result = client.callTool(new McpSchema.CallToolRequest(toolName, arguments));
+            }
+
+            if (breaker != null) breaker.recordSuccess();
+            return result;
+
+        } catch (McpTimeoutException e) {
+            if (breaker != null) breaker.recordFailure();
+            log.warn("MCP tool {} timed out on server {} after {}ms",
+                    toolName, clientName, e.getTimeoutMs());
+            throw new RuntimeException("MCP tool call timed out after " + e.getTimeoutMs()
+                    + "ms: server=" + clientName + ", tool=" + toolName, e);
+
+        } catch (Exception e) {
+            if (breaker != null) breaker.recordFailure();
+            log.error("Failed to call tool {} on MCP client {}: {}", toolName, clientName, e.getMessage());
+            reconnectManager.handleRuntimeDisconnect(clientName, e);
+            throw new RuntimeException("MCP tool call failed: " + e.getMessage(), e);
+        }
+    }
+
+    private int getToolTimeoutMs(String serverName) {
+        McpConfig config = AgentRTProp.INSTANCE.getMcp() != null
+                ? AgentRTProp.INSTANCE.getMcp().get(serverName) : null;
+        return config != null ? config.getToolTimeoutMs() : 30000;
     }
     /** 聚合所有已连接客户端的提示列表 */
-    public List<McpPromptInfo> aggregatePrompts() { return toolAggregator.aggregatePrompts(); }
+    public List<McpPromptInfo> aggregatePrompts() { return capabilityHub.aggregatePrompts(); }
     /** 聚合所有已连接客户端的资源列表 */
-    public List<McpResourceInfo> aggregateResources() { return toolAggregator.aggregateResources(); }
+    public List<McpResourceInfo> aggregateResources() { return capabilityHub.aggregateResources(); }
     /** 列出所有客户端的完整状态信息 */
-    public List<McpClientInfo> listClients() { return toolAggregator.listClients(); }
+    public List<McpClientInfo> listClients() { return capabilityHub.listClients(); }
     /** 获取所有工具的 Spring AI ToolCallback 包装 — 用于注入到 AI 模型 */
-    public List<org.springframework.ai.tool.ToolCallback> getToolCallbacks() { return toolAggregator.getToolCallbacks(); }
+    public List<org.springframework.ai.tool.ToolCallback> getToolCallbacks() { return capabilityHub.getToolCallbacks(); }
     /** 处理运行时断线 — 由工具调用异常触发重连 */
     public void handleRuntimeDisconnect(String name, Exception e) { reconnectManager.handleRuntimeDisconnect(name, e); }
+    /** 获取指定 server 的熔断器 — 按需创建，配置来自 McpConfig */
+    public McpCircuitBreaker getCircuitBreaker(String serverName) {
+        return circuitBreakers.computeIfAbsent(serverName, name -> {
+            McpConfig config = AgentRTProp.INSTANCE.getMcp() != null
+                    ? AgentRTProp.INSTANCE.getMcp().get(name) : null;
+            int threshold = config != null && config.getCircuitBreaker() != null
+                    ? config.getCircuitBreaker().getThreshold() : 3;
+            long cooldownMs = config != null && config.getCircuitBreaker() != null
+                    ? config.getCircuitBreaker().getCooldownMs() : 60_000;
+            return new McpCircuitBreaker(name, threshold, cooldownMs);
+        });
+    }
+    /** 生成 server 概要文本 — 用于 System Prompt 注入（搜索模式下替代全量工具注入） */
+    public String buildServerSummary() {
+        StringBuilder sb = new StringBuilder("<mcp_servers>\n");
+        for (McpClientInfo info : listClients()) {
+            if ("connected".equals(info.getStatus())) {
+                sb.append(String.format("%s (%s): %d tools — %s\n",
+                        info.getName(), info.getType(),
+                        info.getTools() != null ? info.getTools().size() : 0,
+                        summarizeServer(info)));
+            }
+        }
+        sb.append("</mcp_servers>\n");
+        sb.append("When you need MCP data, call mcp_search(query=\"your need\")")
+          .append(" to find the right tool. Then call the returned tool name directly.");
+        return sb.toString();
+    }
+    /** 生成单个 server 的简要描述 — 取前 3 个工具名作为示例 */
+    private String summarizeServer(McpClientInfo info) {
+        if (info.getTools() == null || info.getTools().isEmpty()) return "no tools available";
+        int show = Math.min(3, info.getTools().size());
+        String examples = info.getTools().subList(0, show).toString();
+        return info.getTools().size() + " tools" + (show < info.getTools().size() ? " (e.g. " + examples + ")" : " " + examples);
+    }
     /** Spring 生命周期回调 — 销毁时关闭所有客户端和重连调度器 */
     @PreDestroy
     public void destroy() {
@@ -176,6 +276,14 @@ public class McpClientService {
         if (!config.getCommand().isEmpty()) map.put("command", config.getCommand());
         if (!config.getEnvironment().isEmpty()) map.put("environment", config.getEnvironment());
         if (!config.getHeaders().isEmpty()) map.put("headers", config.getHeaders());
+        map.put("toolTimeoutMs", config.getToolTimeoutMs());
+        McpConfig.McpCircuitBreakerConfig cb = config.getCircuitBreaker();
+        if (cb != null) {
+            Map<String, Object> cbMap = new HashMap<>();
+            cbMap.put("threshold", cb.getThreshold());
+            cbMap.put("cooldownMs", cb.getCooldownMs());
+            map.put("circuitBreaker", cbMap);
+        }
         McpConfig.McpRetryConfig retry = config.getRetry();
         if (retry != null) {
             Map<String, Object> retryMap = new HashMap<>();

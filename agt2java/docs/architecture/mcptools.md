@@ -11,7 +11,7 @@ application.yml  mcp.mdt-clinical.url → http://127.0.0.1:8091/mcp
 McpClientService          @PostConstruct initAll，维护 McpSyncClient
         ├─ McpConnectionManager
         ├─ McpReconnectManager
-        └─ McpToolAggregator    聚合各 server 的 tools → ToolCallback
+        └─ McpCapabilityHub    聚合各 server 的 tools → ToolCallback
                 │
                 ▼
 ToolResolver / ResolveTools   合并内置 + MCP 工具列表
@@ -25,7 +25,7 @@ ToolCallExecutor              LLM 选中 MCP 工具名时 invoke
 | 类 | 路径 | 作用 |
 |----|------|------|
 | `McpClientService` | `core/mcpsdk/` | 连接生命周期、状态 |
-| `McpToolAggregator` | `core/mcpsdk/` | 工具名 → callback |
+| `McpCapabilityHub` | `core/mcpsdk/` | 工具/提示/资源聚合 |
 | `McpToolCallback` | `core/mcpsdk/` | 单次 MCP tool 调用适配 |
 | `McpStatusTool` | `tools/mcp/` | Agent 可查连接与工具数量 |
 | `McpPolicyBuilder` | `core/agents/` | Agent 级 MCP 策略 |
@@ -47,7 +47,7 @@ mcp:
 | | 内置工具 | MCP 工具 |
 |---|----------|----------|
 | 实现 | `tools/*` Java 类 | 远程 server 提供 schema |
-| 注册 | `ToolRegistry.register` | `McpToolAggregator` 动态聚合 |
+| 注册 | `ToolRegistry.register` | `McpCapabilityHub` 动态聚合 |
 | 典型 | bash、read、write | `application_get_by_id` 等临床工具 |
 
 工具名在 LLM 视野中**扁平列表**；MCP 工具通常带 server 前缀或原名（以 aggregator 为准）。

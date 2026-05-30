@@ -17,6 +17,8 @@ public class McpConfig {
     private int timeout = 30000; // MCP 连接超时时间（毫秒）
     private McpOAuthConfig oauth; // OAuth 认证配置（可选）
     private McpRetryConfig retry = new McpRetryConfig(); // 重连配置
+    private McpCircuitBreakerConfig circuitBreaker = new McpCircuitBreakerConfig(); // 熔断器配置
+    private int toolTimeoutMs = 30000; // 工具调用超时（毫秒），独立于连接超时
 
     public String getType() { return type; }
     public void setType(String type) { this.type = type; }
@@ -36,6 +38,10 @@ public class McpConfig {
     public void setOauth(McpOAuthConfig oauth) { this.oauth = oauth; }
     public McpRetryConfig getRetry() { return retry; }
     public void setRetry(McpRetryConfig retry) { this.retry = retry; }
+    public McpCircuitBreakerConfig getCircuitBreaker() { return circuitBreaker; }
+    public void setCircuitBreaker(McpCircuitBreakerConfig circuitBreaker) { this.circuitBreaker = circuitBreaker; }
+    public int getToolTimeoutMs() { return toolTimeoutMs; }
+    public void setToolTimeoutMs(int toolTimeoutMs) { this.toolTimeoutMs = toolTimeoutMs; }
 
     /** MCP OAuth 认证配置 — 用于需要 OAuth 授权的远程 MCP 服务器 */
     public static class McpOAuthConfig {
@@ -75,5 +81,16 @@ public class McpConfig {
         public void setMultiplier(double multiplier) { this.multiplier = multiplier; }
         public long getMaxDelayMs() { return maxDelayMs; }
         public void setMaxDelayMs(long maxDelayMs) { this.maxDelayMs = maxDelayMs; }
+    }
+
+    /** MCP 熔断器配置 — 控制 per-server 熔断器的阈值和冷却时间 */
+    public static class McpCircuitBreakerConfig {
+        private int threshold = 3;       // 连续失败次数阈值
+        private long cooldownMs = 60000; // 熔断冷却时间（毫秒）
+
+        public int getThreshold() { return threshold; }
+        public void setThreshold(int threshold) { this.threshold = threshold; }
+        public long getCooldownMs() { return cooldownMs; }
+        public void setCooldownMs(long cooldownMs) { this.cooldownMs = cooldownMs; }
     }
 }
