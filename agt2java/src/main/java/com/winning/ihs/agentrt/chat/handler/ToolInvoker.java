@@ -127,6 +127,7 @@ public class ToolInvoker {
                     String resultTitle = extractResultTitle(parsedResult);
                     String finalOutput = extractResultOutput(parsedResult, displayOutput);
                     Map<String, Object> resultMetadata = extractResultMetadata(parsedResult);
+                    String resultStatus = extractResultStatus(parsedResult);
 
                     // 持久化元数据：标记 persisted=true 和 outputPath，供前端展示
                     if (persisted != null && persisted.isPersisted()) {
@@ -139,7 +140,12 @@ public class ToolInvoker {
                         resultMetadata = merged;
                     }
 
-                    ToolResultHandler.handleResult(callId, finalOutput, resultMetadata, resultTitle, ctx);
+                    // task 并行后台模式：保持 running，待 ToolCallExecutor 汇总等待后再置为 completed
+                    if ("task".equals(toolName) && "running".equalsIgnoreCase(resultStatus)) {
+                        ToolResultHandler.handleRunning(callId, finalOutput, resultMetadata, resultTitle, ctx);
+                    } else {
+                        ToolResultHandler.handleResult(callId, finalOutput, resultMetadata, resultTitle, ctx);
+                    }
                 }
 
             } catch (Exception e) {
@@ -314,6 +320,13 @@ public class ToolInvoker {
         if (parsedResult == null) return "";
         Object title = parsedResult.get("title");
         if (title instanceof String s && !s.isBlank()) return s;
+        return "";
+    }
+
+    static String extractResultStatus(Map<String, Object> parsedResult) {
+        if (parsedResult == null) return "";
+        Object status = parsedResult.get("status");
+        if (status instanceof String s) return s;
         return "";
     }
 

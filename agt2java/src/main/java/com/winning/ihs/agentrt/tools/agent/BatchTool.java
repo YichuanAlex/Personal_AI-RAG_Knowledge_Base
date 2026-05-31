@@ -28,6 +28,7 @@ public class BatchTool {
             "Notes: 1-25 tool calls per batch, all in parallel (order NOT guaranteed), partial failures don't stop others, no nested batch.\n\n" +
             "Allowed (if registered): read, write, edit, multiedit, apply_patch, bash, list, glob, grep, websearch, webfetch, mcp_status, etc.\n" +
             "Denied: batch (nested), todo_get/todo_add, task, plan_enter/plan_exit, ask_question, await_surface, display_surface.\n\n" +
+            "Important: batch does NOT support task delegation. If you need multiple subagents, emit multiple task calls directly in one turn.\n\n" +
             "File mutations in batch (write, edit, multiedit, apply_patch):\n" +
             "- CRITICAL: each file path may appear in at most ONE mutating tool call per batch (enforced at runtime).\n" +
             "- Same file, multiple edits: use ONE multiedit (edits run sequentially inside that call).\n" +
@@ -41,6 +42,7 @@ public class BatchTool {
             "说明：每批次 1-25 个调用，全部并行启动（不保证顺序），部分失败不影响其他调用，不支持嵌套 batch。\n\n" +
             "默认允许（已注册即可）：read、write、edit、multiedit、apply_patch、bash、list、glob、grep、websearch、webfetch、mcp_status 等。\n" +
             "默认禁止：batch（嵌套）、todo_get/todo_add、task、plan_enter/plan_exit、ask_question、await_surface、display_surface。\n\n" +
+            "重要：batch 不支持 task 委派；如需多个子智能体并行，请在同一轮直接发起多个 task 调用。\n\n" +
             "批处理中的文件修改（write、edit、multiedit、apply_patch）：\n" +
             "- 硬性规则：同一文件路径在一个 batch 里只能出现在一个写类工具调用中（运行时会校验）。\n" +
             "- 同一文件多处修改：只用一次 multiedit（工具内部按顺序执行）。\n" +
@@ -66,7 +68,7 @@ public class BatchTool {
     private final BatchInputParser parser = new BatchInputParser(); // 输入解析器
     public static final String TOOL_ID = "batch"; // 工具 ID
 
-    @Tool(name = "batch", description = "Parallel independent tool calls. Each file path may only be mutated once per batch (write/edit/multiedit/apply_patch); use one multiedit for multiple edits on the same file.")
+    @Tool(name = "batch", description = "Parallel independent tool calls. Task delegation is NOT supported in batch: emit multiple task calls directly in one turn. Each file path may only be mutated once per batch (write/edit/multiedit/apply_patch); use one multiedit for multiple edits on the same file.")
     public Map<String, Object> batch(
             @ToolParam(description = "Batch calls input. Supports [{tool, parameters}] or {tool_calls:[...]} format") Object tool_calls) {
         log.info("=== Tool call: batch ===");
@@ -126,6 +128,9 @@ public class BatchTool {
     private String validateToolAllowed(String toolName) {
         String normalized = BatchPathGuard.canonicalToolName(toolName);
         if (normalized.isEmpty()) return "Tool name is empty";
+        if ("task".equals(normalized)) {
+            return "batch 不支持 task；请在同一轮直接发起多个 task 调用（每个 task 独立一条）。";
+        }
         if (resolveDeniedTools().contains(normalized)) {
             return "Tool is not allowed in batch: " + toolName;
         }

@@ -69,6 +69,46 @@ public class ToolResultHandler {
     }
 
     /**
+     * Handle running tool update — keep ToolPart in running state but attach
+     * output/title/metadata so frontend can show live task info.
+     */
+    public static void handleRunning(String toolCallId, String output,
+                                     Map<String, Object> metadata, String title,
+                                     ProcessorContext ctx) {
+        MessagePart match = ctx.getToolcalls().get(toolCallId);
+        if (match == null || match.getState() == null ||
+                match.getState().getStatus() != ToolState.ToolStatus.RUNNING) {
+            return;
+        }
+
+        ToolState runningState = ToolState.builder()
+                .status(ToolState.ToolStatus.RUNNING)
+                .input(match.getState().getInput())
+                .output(output != null ? output : "")
+                .title(title != null ? title : "")
+                .metadata(metadata)
+                .startTime(match.getState().getStartTime())
+                .build();
+
+        MessagePart updated = MessagePart.builder()
+                .type(MsgPartType.TOOL)
+                .id(match.getId())
+                .sessionID(match.getSessionID())
+                .messageID(match.getMessageID())
+                .callID(match.getCallID())
+                .tool(match.getTool())
+                .state(runningState)
+                .build();
+
+        persistPart(updated);
+        ctx.updateToolCall(toolCallId, updated);
+        List<MessagePart> parts = ctx.getAssistantMessage().getParts();
+        parts.removeIf(p -> p.getType() == MsgPartType.TOOL && toolCallId.equals(p.getCallID()));
+        parts.add(updated);
+        ctx.emitPartUpdated(updated, null);
+    }
+
+    /**
      * Handle tool error — update ToolPart to error state, possibly set ctx.blocked.
      * Mirrors TS ToolResultHandler.handleError(value, ctx).
      */

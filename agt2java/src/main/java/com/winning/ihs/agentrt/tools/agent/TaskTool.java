@@ -106,7 +106,7 @@ public class TaskTool {
             @ToolParam(description = "The type of specialized agent to use") String subagentType,
             @ToolParam(description = "Existing task session ID to continue") String sessionId,
             @ToolParam(description = "Execution strategy: serial or parallel") String executionMode,
-            @ToolParam(description = "Parallel group id for task batching") String parallelGroupId,
+            @ToolParam(description = "Parallel group id for concurrent task calls") String parallelGroupId,
             @ToolParam(description = "Run task in background without blocking current turn") Boolean runInBackground) {
         log.info("=== Tool call: task === description={}, agent={}", description, subagentType);
 
@@ -314,6 +314,25 @@ public class TaskTool {
 
     static void resetSubtaskRunnerForTest() {
         subtaskRunner = LoopSubtask::runSubtask;
+    }
+
+    public static TaskInfo awaitTaskCompletion(String taskId, long timeoutMs) {
+        long deadline = System.currentTimeMillis() + Math.max(timeoutMs, 1000);
+        while (System.currentTimeMillis() < deadline) {
+            TaskTool tool = INSTANCE;
+            if (tool == null) return null;
+            TaskInfo info = tool.getTask(taskId);
+            if (info != null && ("completed".equals(info.getStatus()) || "failed".equals(info.getStatus()))) {
+                return info;
+            }
+            try {
+                Thread.sleep(80);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return null;
+            }
+        }
+        return null;
     }
 
     /**
