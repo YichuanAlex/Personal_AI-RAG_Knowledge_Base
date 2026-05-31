@@ -55,12 +55,11 @@ const summary = computed(() => executionStepSummary(props.todos))
 /** 最左侧进度标签：如 "待办 0/6" / "执行中 1/6" / "已完成 3/3" */
 const badgeText = computed(() => progressTitle.value)
 
-/** Plan 模式：头部标题显示警告文案；非 Plan 模式：显示编排器进度或第一条待办摘要 */
+/** Plan 模式：头部标题显示警告文案；非 Plan 模式：显示当前执行中的待办摘要 */
 const headerTitle = computed(() => {
   if (isCurrentAgentPlan.value) return "Plan 模式不能执行待办，请切换智能体"
   if (orchestratorRunning.value && orchestratorProgress.value) {
-    const { step, total } = orchestratorProgress.value
-    return `编排器 ${step}/${total}`
+    return orchestratorProgress.value.currentContent || activeTodo.value?.content || ""
   }
   return activeTodo.value?.content ?? ""
 })
