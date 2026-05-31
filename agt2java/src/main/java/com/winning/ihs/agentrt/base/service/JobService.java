@@ -189,19 +189,21 @@ public class JobService {
             ChatModel chatModel = ChatModelFactory.INSTANCE.getDefaultChatModel();
             String promptText = "请从以下内容中提取值得长期保存的关键信息。" +
                     "包括：偏好、决策、重要事实、模式与规律。" +
-                    "忽略临时信息和具体任务细节。输出简洁的总结。\n\n" +
+                    "忽略临时信息和具体任务细节。" +
+                    "仅输出 Markdown：以 ## 为标题，用列表归纳要点。\n\n" +
                     content;
 
             ChatResponse response = chatModel.call(new Prompt(List.of(
-                    new SystemMessage("你是一个记忆整理助手，负责从对话记录中提取长期有价值的信息。"),
+                    new SystemMessage("你是一个记忆整理助手，负责从对话记录中提取长期有价值的信息。输出必须是 Markdown。"),
                     new UserMessage(promptText)
             )));
 
-            return response.getResult().getOutput().getText();
+            return com.winning.ihs.agentrt.core.memory.MemoryMarkdown.longTermSummary(
+                    response.getResult().getOutput().getText());
         } catch (Exception e) {
             log.warn("LLM summarization failed: {}", e.getMessage());
-            // Fallback: truncate content
-            return content.length() > 200 ? content.substring(0, 200) + "..." : content;
+            String fallback = content.length() > 200 ? content.substring(0, 200) + "..." : content;
+            return com.winning.ihs.agentrt.core.memory.MemoryMarkdown.longTermSummary(fallback);
         }
     }
 

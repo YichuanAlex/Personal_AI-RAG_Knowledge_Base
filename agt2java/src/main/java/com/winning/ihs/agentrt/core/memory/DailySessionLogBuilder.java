@@ -1,13 +1,11 @@
 package com.winning.ihs.agentrt.core.memory;
 
 import com.winning.ihs.agentrt.base.model.Memory;
-import com.winning.ihs.agentrt.base.model.MessagePart;
 import com.winning.ihs.agentrt.base.model.Session;
 import com.winning.ihs.agentrt.base.utils.AgentRtTime;
 import com.winning.ihs.agentrt.core.config.MemoryConfig;
 import com.winning.ihs.agentrt.msg.core.ChatMessage;
 import com.winning.ihs.agentrt.msg.core.ChatMsgType;
-import com.winning.ihs.agentrt.msg.core.MsgPartType;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -68,60 +66,58 @@ public final class DailySessionLogBuilder {
                 lastMsgUpdated = updated;
             }
             ChatMsgType type = msg.getInfo().getMessageType();
-            String text = extractPlainText(msg, cfg.getMaxSnippetChars() * 2);
+            String text = MemoryMarkdown.plainTextFromMessage(msg, cfg.getMaxSnippetChars() * 2);
             if (text.contains(COMPACTION_MARKER)) {
-                compactionSummary = trimTo(text, cfg.getMaxContentChars());
+                compactionSummary = MemoryMarkdown.trimTo(text, cfg.getMaxContentChars());
             }
             if (type == ChatMsgType.USER) {
                 userCount++;
-                if (!text.isBlank() && userSnippets.size() < cfg.getMaxMessageSnippets()) {
-                    userSnippets.add(trimTo(text, cfg.getMaxSnippetChars()));
+                if (!text.equals("- （无文本内容）") && userSnippets.size() < cfg.getMaxMessageSnippets()) {
+                    userSnippets.add(MemoryMarkdown.trimTo(text, cfg.getMaxSnippetChars()));
                 }
-            } else if (type == ChatMsgType.ASSISTANT && assistantSnippet == null && !text.isBlank()) {
-                assistantSnippet = trimTo(text, cfg.getMaxSnippetChars());
+            } else if (type == ChatMsgType.ASSISTANT && assistantSnippet == null
+                    && !text.equals("- （无文本内容）")) {
+                assistantSnippet = MemoryMarkdown.trimTo(text, cfg.getMaxSnippetChars());
             }
         }
 
         String created = session != null ? AgentRtTime.format(session.getCreatedAt()) : "-";
         String updated = session != null ? AgentRtTime.format(session.getUpdatedAt()) : "-";
 
-        StringBuilder content = new StringBuilder();
-        content.append("[会话日志] ").append(title).append(" · ").append(sessionId).append('\n');
-        content.append("时间: ").append(created).append(" ~ ").append(updated)
-                .append(" · 消息: ").append(userCount).append('/').append(total).append('\n');
-        content.append("要点:\n");
+        String bodySection = buildBodySection(userSnippets, assistantSnippet, compactionSummary);
+        String extractorRef = buildExtractorReference(extractorMemory, sessionId, cfg.getExtractorPreviewChars());
 
-        if (compactionSummary != null && !compactionSummary.isBlank()) {
-            content.append(compactionSummary.trim()).append('\n');
-        } else if (userSnippets.isEmpty() && assistantSnippet == null) {
-            content.append("- （暂无用户/助手文本要点）\n");
-        } else {
-            for (String snippet : userSnippets) {
-                content.append("- ").append(snippet).append('\n');
-            }
-            if (assistantSnippet != null) {
-                content.append("助手: ").append(assistantSnippet).append('\n');
-            }
-        }
-
-        appendExtractorReference(content, extractorMemory, sessionId, cfg.getExtractorPreviewChars());
-
-        String finalContent = trimTo(content.toString().trim(), cfg.getMaxContentChars());
+        String finalContent = MemoryMarkdown.trimTo(
+                MemoryMarkdown.dailySessionLog(title, sessionId, created, updated, userCount, total,
+                        bodySection, extractorRef),
+                cfg.getMaxContentChars());
         String description = buildDescription(title, sessionId, userSnippets, cfg.getMaxDescriptionChars());
-        MemoryType type = MemoryType.inferFromContent(finalContent);
         String fingerprint = computeFingerprint(sessionId, total, userCount, lastMsgUpdated, userSnippets, assistantSnippet, compactionSummary);
 
         return new DailyLogDraft(finalContent, description, fingerprint);
     }
 
-    private static void appendExtractorReference(StringBuilder content, Memory extractorMemory, String sessionId,
-                                                 int previewChars) {
-        if (extractorMemory == null || extractorMemory.getContent() == null || extractorMemory.getContent().isBlank()) {
-            return;
+    private static String buildBodySection(List<String> userSnippets, String assistantSnippet, String compactionSummary) {
+        if (compactionSummary != null && !compactionSummary.isBlank()) {
+            return compactionSummary.trim();
         }
-        content.append("---\n提取记忆: memory/").append(extractorSummaryPath(sessionId))
-                .append(" · ").append(trimTo(extractorMemory.getContent().replace('\n', ' '), previewChars))
-                .append('\n');
+        StringBuilder sb = new StringBuilder();
+        for (String snippet : userSnippets) {
+            sb.append("- ").append(snippet).append('\n');
+        }
+        if (assistantSnippet != null) {
+            sb.append("- **助手**: ").append(assistantSnippet).append('\n');
+        }
+        return sb.toString().trim();
+    }
+
+    private static String buildExtractorReference(Memory extractorMemory, String sessionId, int previewChars) {
+        if (extractorMemory == null || extractorMemory.getContent() == null || extractorMemory.getContent().isBlank()) {
+            return null;
+        }
+        String preview = MemoryMarkdown.trimTo(
+                extractorMemory.getContent().replace('\n', ' ').trim(), previewChars);
+        return MemoryMarkdown.extractorReferenceLine(sessionId, preview);
     }
 
     private static String buildDescription(String title, String sessionId, List<String> userSnippets, int maxChars) {
@@ -133,28 +129,12 @@ public final class DailySessionLogBuilder {
         }
         if (!userSnippets.isEmpty()) {
             String hint = userSnippets.get(userSnippets.size() - 1).replace('\n', ' ');
-            if (desc.length() > 0) {
+            if (!desc.isEmpty()) {
                 desc.append("：");
             }
             desc.append(hint);
         }
-        return trimTo(desc.toString(), maxChars);
-    }
-
-    private static String extractPlainText(ChatMessage msg, int maxChars) {
-        StringBuilder sb = new StringBuilder();
-        if (msg.getParts() != null) {
-            for (MessagePart part : msg.getParts()) {
-                if (part == null || part.getType() != MsgPartType.TEXT || part.getText() == null) {
-                    continue;
-                }
-                sb.append(part.getText().trim()).append('\n');
-            }
-        }
-        if (sb.isEmpty() && msg.getInfo().getData() != null && !msg.getInfo().getData().isBlank()) {
-            sb.append(msg.getInfo().getData().trim());
-        }
-        return trimTo(sb.toString().trim(), maxChars);
+        return MemoryMarkdown.trimTo(desc.toString(), maxChars);
     }
 
     static String computeFingerprint(String sessionId, int total, int userCount, long lastMsgUpdated,
@@ -166,16 +146,12 @@ public final class DailySessionLogBuilder {
                 lastMsgUpdated,
                 String.join("|", userSnippets),
                 assistantSnippet != null ? assistantSnippet : "",
-                compactionSummary != null ? compactionSummary : ""));
+                compactionSummary != null ? compactionSummary : "",
+                "md-v1"));
     }
 
+    /** @deprecated 仅供测试；生产路径使用 {@link MemoryMarkdown#trimTo} */
     static String trimTo(String text, int maxChars) {
-        if (text == null) {
-            return "";
-        }
-        if (maxChars <= 0 || text.length() <= maxChars) {
-            return text;
-        }
-        return text.substring(0, maxChars) + "...";
+        return MemoryMarkdown.trimTo(text, maxChars);
     }
 }
