@@ -3,16 +3,19 @@ package com.winning.ihs.agentrt.chat.loop;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.winning.ihs.agentrt.chat.handler.ToolResultHandler;
 import com.winning.ihs.agentrt.msg.part.ToolState;
 
 import com.winning.ihs.agentrt.chat.handler.ToolCallHandler;
 import com.winning.ihs.agentrt.chat.state.ProcessorContext;
 import com.winning.ihs.agentrt.core.interact.InteractRequest;
+import com.winning.ihs.agentrt.tools.agent.TaskTool;
 import com.winning.ihs.agentrt.tools.base.ContextHolder;
 import org.springframework.ai.tool.ToolCallback;
 
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -37,6 +40,7 @@ public class ToolCallExecutor {
             "question", "ask_question", "plan_enter", "plan_exit",
             "await_surface", "display_surface");
     private static final String EXECUTION_MODE_PARALLEL = "parallel";
+    private static final long TASK_WAIT_TIMEOUT_MS = 10 * 60 * 1000L;
 
     /**
      * 执行所有待处理的工具调用。
@@ -52,6 +56,7 @@ public class ToolCallExecutor {
         ToolCallHandler toolCallHandler = new ToolCallHandler();
         Set<String> seenToolSignatures = new HashSet<>();
         boolean suspended = false;
+        List<PendingTaskCall> pendingTaskCalls = new ArrayList<>();
 
         for (MessagePart toolPart : toolCallParts) {
             if (MainLoopRunner.isAbortRequested(sessionId)) {
@@ -88,6 +93,10 @@ public class ToolCallExecutor {
             ContextHolder.setModelID(ctx.getModelId());
 
             String result = toolCallHandler.handleToolCall(toolPart, toolCallbacks, ctx);
+            PendingTaskCall pending = parsePendingTaskCall(toolPart, result);
+            if (pending != null) {
+                pendingTaskCalls.add(pending);
+            }
 
             if (isSuspendResult(result, toolPart.getTool())) {
                 suspended = true;
@@ -100,6 +109,8 @@ public class ToolCallExecutor {
                 ctx.setBlocked(true);
             }
         }
+
+        awaitParallelTaskCalls(pendingTaskCalls, sessionId, ctx);
 
         return suspended;
     }
@@ -118,6 +129,42 @@ public class ToolCallExecutor {
         Map<String, Object> nextInput = new LinkedHashMap<>(input);
         nextInput.put("run_in_background", true);
         toolPart.getState().setInput(nextInput);
+    }
+
+    private static PendingTaskCall parsePendingTaskCall(MessagePart toolPart, String rawResult) {
+        if (toolPart == null || !"task".equals(toolPart.getTool())) return null;
+        if (rawResult == null || rawResult.isBlank()) return null;
+        try {
+            Map<String, Object> parsed = MAPPER.readValue(rawResult, new TypeReference<>() {});
+            String status = parsed.get("status") == null ? "" : String.valueOf(parsed.get("status"));
+            if (!"running".equalsIgnoreCase(status)) return null;
+            Object taskIdRaw = parsed.get("taskId");
+            if (!(taskIdRaw instanceof String taskId) || taskId.isBlank()) return null;
+            return new PendingTaskCall(toolPart.getCallID(), taskId);
+        } catch (Exception ignored) {
+            return null;
+        }
+    }
+
+    private static void awaitParallelTaskCalls(List<PendingTaskCall> pendingTaskCalls, String sessionId, ProcessorContext ctx) {
+        if (pendingTaskCalls == null || pendingTaskCalls.isEmpty()) return;
+        for (PendingTaskCall pending : pendingTaskCalls) {
+            if (MainLoopRunner.isAbortRequested(sessionId)) return;
+            TaskTool.TaskInfo done = TaskTool.awaitTaskCompletion(pending.taskId(), TASK_WAIT_TIMEOUT_MS);
+            if (done == null) {
+                ToolResultHandler.handleError(pending.callId(), "Parallel subtask timed out: " + pending.taskId(), ctx);
+                continue;
+            }
+            String result = done.getResult() == null ? "" : done.getResult();
+            if ("failed".equals(done.getStatus())) {
+                ToolResultHandler.handleError(pending.callId(), result.isBlank() ? "Subtask failed" : result, ctx);
+            } else {
+                ToolResultHandler.handleResult(pending.callId(), result, null, "", ctx);
+            }
+        }
+    }
+
+    private record PendingTaskCall(String callId, String taskId) {
     }
 
     /**

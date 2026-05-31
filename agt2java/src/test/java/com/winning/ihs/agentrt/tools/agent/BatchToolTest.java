@@ -154,6 +154,22 @@ class BatchToolTest {
         }
 
         @Test
+        void taskIsRejectedInBatchWithGuidance() {
+            Map<String, Object> result = tool.batch("""
+                    {"tool_calls":[{"tool":"task","parameters":{"description":"d","prompt":"p","subagent_type":"general"}}]}
+                    """);
+            assertThat(result).containsEntry("totalCalls", 1);
+            @SuppressWarnings("unchecked")
+            List<Map<String, Object>> results = (List<Map<String, Object>>) result.get("results");
+            assertThat(results).hasSize(1);
+            assertThat(results.get(0)).containsEntry("tool", "task");
+            assertThat(results.get(0)).containsEntry("status", "error");
+            String error = String.valueOf(results.get(0).get("error"));
+            assertThat(error).contains("batch 不支持 task");
+            assertThat(error).contains("同一轮");
+        }
+
+        @Test
         void writeIsNotRejectedByDenylist() {
             Map<String, Object> result = tool.batch("""
                     {"tool_calls":[{"tool":"write","parameters":{"path":"/tmp/batch-write-test.txt","content":"ok"}}]}
