@@ -2,6 +2,7 @@
   <div
     v-if="showToolWrapper"
     data-component="tool-part-wrapper"
+    :data-tool="getPart().tool"
     :data-permission="showPermission"
     :data-surface="showAwaitSurface"
     :data-question="showAskQuestion"

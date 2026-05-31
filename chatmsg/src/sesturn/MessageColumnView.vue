@@ -112,8 +112,10 @@ const resolvedBotAvatar = computed(() => {
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 0 6px 13px;
+  padding: 0 0 0 13px;
+  margin: 0;
   font-size: 13px;
+  line-height: 1.5;
   color: rgba(0, 0, 0, 0.65);
 }
 

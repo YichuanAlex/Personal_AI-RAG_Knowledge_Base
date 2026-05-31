@@ -2,6 +2,8 @@
   <div
     data-component="session-turn"
     data-variant="chat"
+    :data-synthetic-user-turn="msg.isSyntheticUserMessage.value ? '' : undefined"
+    :data-no-transition-text="msg.isSyntheticUserMessage.value && !todoTransitionText ? '' : undefined"
     :class="props.classes?.root"
     :ref="(el) => fx.setRootRef(el as HTMLDivElement | undefined)"
   >
@@ -16,6 +18,7 @@
           <div
             :ref="(el) => fx.autoScroll.contentRef(el as HTMLDivElement | undefined)"
             :data-message="msg.message.value.id"
+            :data-synthetic-user-turn="msg.isSyntheticUserMessage.value ? '' : undefined"
             data-slot="session-turn-message-container"
             :class="props.classes?.container"
           >

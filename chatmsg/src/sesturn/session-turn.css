@@ -727,8 +727,21 @@
 /* ========== Chat variant 样式（会话对话模式） ========== */
 
 [data-component="session-turn"][data-variant="chat"] {
+  /*
+   * synthetic 用户 turn 若没有可见过渡文案，会因为会话级 30px turn-gap 看起来像“空白断层”。
+   * 仅对该场景回收部分顶部间距，不影响常规 turn。
+   */
+  &[data-synthetic-user-turn][data-no-transition-text] {
+    margin-top: -24px;
+  }
+
   [data-slot="session-turn-message-container"] {
     gap: 6px;
+  }
+
+  /* synthetic 用户过渡 turn（如“正在执行 x/y”）收紧上下间距，避免视觉断层 */
+  [data-slot="session-turn-message-container"][data-synthetic-user-turn] {
+    gap: 2px;
   }
 
   [data-slot="session-turn-sticky"] {
@@ -750,6 +763,11 @@
     flex-direction: column;
     gap: 3px;
     padding-top: 4px;
+  }
+
+  [data-slot="session-turn-message-container"][data-synthetic-user-turn] [data-slot="session-turn-timeline"] {
+    gap: 2px;
+    padding-top: 0;
   }
 
   /* 组间分隔：仅当“进入下一组 reasoning”时分隔，避免影响“思考 -> 同组文本”紧贴 */
@@ -1212,9 +1230,20 @@
     border: 1px solid var(--border-weaker-base);
     border-radius: 8px;
     background: transparent;
-    margin: 0;
+    margin: 0 !important;
     overflow: hidden;
     transition: border-color 0.15s ease;
+  }
+
+  /* plan_enter / plan_exit 与普通时间线行保持相同的上下紧凑度 */
+  [data-slot="session-turn-timeline"] [data-component="tool-part-wrapper"][data-tool="plan_enter"] [data-component="basic-tool"].basic-tool-root,
+  [data-slot="session-turn-timeline"] [data-component="tool-part-wrapper"][data-tool="plan_exit"] [data-component="basic-tool"].basic-tool-root {
+    margin: 0 !important;
+  }
+
+  [data-slot="session-turn-timeline"] [data-component="tool-part-wrapper"][data-tool="plan_enter"],
+  [data-slot="session-turn-timeline"] [data-component="tool-part-wrapper"][data-tool="plan_exit"] {
+    margin: 0 !important;
   }
 
   [data-component="basic-tool"] .basic-tool-trigger {
