@@ -15,6 +15,28 @@ function isInProgress(t: Todo): boolean {
   return normalizeTodoStatus(t) === "in_progress"
 }
 
+function needsUserClarification(text: string): boolean {
+  const normalized = text.trim().toLowerCase()
+  if (!normalized) return false
+  const hints = [
+    "需要你确认",
+    "请你确认",
+    "请确认",
+    "请补充",
+    "请提供",
+    "无法继续",
+    "缺少",
+    "需要更多信息",
+    "请明确",
+    "need your confirmation",
+    "please confirm",
+    "please provide",
+    "cannot continue",
+    "missing information",
+  ]
+  return hints.some((hint) => normalized.includes(hint))
+}
+
 /**
  * 前端驱动待办执行编排器。
  *
@@ -309,8 +331,13 @@ export function useTodoBatchExecution(sessionID: Ref<string>, todos: Ref<Todo[]>
       if (requiredMarker) {
         const text = latestAssistantText(sid)
         if (!text.includes(requiredMarker)) {
-          orchestratorError.value = `未检测到当前待办完成标记，已暂停：${currentTodo?.content ?? ""}`
-          if (currentTodo?.id && data.updateTodoStatus) {
+          const blockedByClarification = needsUserClarification(text)
+          orchestratorError.value = blockedByClarification
+            ? `当前待办需要补充信息后再继续：${currentTodo?.content ?? ""}`
+            : `未检测到当前待办完成标记，已暂停：${currentTodo?.content ?? ""}`
+          // 需要用户补充信息的场景：保持 in_progress，避免步号回退到 1/3 造成“回滚”错觉。
+          // 普通执行失败场景：回退 pending，允许重新执行该条。
+          if (!blockedByClarification && currentTodo?.id && data.updateTodoStatus) {
             await data.updateTodoStatus(sid, currentTodo.id, "pending").catch(() => {})
           }
           finishOrchestrator(false)
