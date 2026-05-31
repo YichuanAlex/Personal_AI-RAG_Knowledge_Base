@@ -159,6 +159,8 @@ public class PromptService {
                 "type", "prompt.start", "properties", Map.of(
                         "sessionID", sessionId, "agent", effectiveAgent, "model", effectiveModelId)));
 
+        MainLoopRunner.clearAbortRequest(sessionId);
+
         ChatMessage userMsg = MessageCreate.createUserMessage(sessionId, userContent);
         userMsg.getInfo().setAgent(effectiveAgent);
         userMsg.getInfo().setModel(effectiveModelId);
