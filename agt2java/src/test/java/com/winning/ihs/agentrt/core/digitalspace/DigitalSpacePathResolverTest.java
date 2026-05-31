@@ -52,6 +52,7 @@ class DigitalSpacePathResolverTest {
     void isHiddenOrResourceDir() {
         assertThat(DigitalSpacePathResolver.isHiddenOrResourceDir("skills")).isTrue();
         assertThat(DigitalSpacePathResolver.isHiddenOrResourceDir(".agent")).isTrue();
+        assertThat(DigitalSpacePathResolver.isHiddenOrResourceDir("resource")).isTrue();
         assertThat(DigitalSpacePathResolver.isHiddenOrResourceDir("normal-dir")).isFalse();
     }
 }

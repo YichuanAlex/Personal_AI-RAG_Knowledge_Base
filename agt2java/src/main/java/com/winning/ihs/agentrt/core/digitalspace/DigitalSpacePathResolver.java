@@ -2,12 +2,15 @@ package com.winning.ihs.agentrt.core.digitalspace;
 
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.storage.RunDirResolver;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 
 public final class DigitalSpacePathResolver {
     public static final String AGENT_CONFIG_DIR = ".agent";
-    public static final List<String> HIDDEN_DIRS = List.of(".agent", ".git", ".gitkeep");
+    public static final String AVATAR_MANIFEST_FILE = "manifest.yaml";
+    public static final String USER_RESOURCE_DIR = "resource";
+    public static final List<String> HIDDEN_DIRS = List.of(".agent", ".git", ".gitkeep", USER_RESOURCE_DIR);
     public static final List<String> USER_RESOURCE_DIRS =
             List.of("skills", "tools", "mcp", "knowledge", "a2ui");
 
@@ -34,13 +37,23 @@ public final class DigitalSpacePathResolver {
     }
 
     public static Path userRepo(Path repoRoot, String userId) {
-        return repoRoot.resolve("users").resolve(userId);
+        String localKey = DigitalSpaceUserResolver.localDirKey(userId);
+        return repoRoot.resolve("users").resolve(localKey);
     }
 
     public static Path userRepo(AgentRTProp props, String userId) {
         String local = props.getDigitalSpace().getUsers().getLocal();
         Path usersRoot = repoRoot(props).resolve(local != null && !local.isBlank() ? local : "users");
-        return usersRoot.resolve(userId);
+        return usersRoot.resolve(DigitalSpaceUserResolver.localDirKey(userId));
+    }
+
+    /** 用户仓资源根：优先 {@code resource/}，否则仓根（legacy） */
+    public static Path resolveResourceRoot(Path repoRoot) {
+        Path nested = repoRoot.resolve(USER_RESOURCE_DIR);
+        if (Files.isDirectory(nested)) {
+            return nested;
+        }
+        return repoRoot;
     }
 
     public static Path agentDir(Path agentsRoot, String agentId) {
@@ -55,6 +68,12 @@ public final class DigitalSpacePathResolver {
 
     public static Path avatarDir(Path userRepoRoot, String avatarDir) {
         return userRepoRoot.resolve(avatarDir);
+    }
+
+    public static Path avatarManifestFile(Path userRepoRoot, String avatarDir) {
+        return avatarDir(userRepoRoot, avatarDir)
+                .resolve(AGENT_CONFIG_DIR)
+                .resolve(AVATAR_MANIFEST_FILE);
     }
 
     public static Path avatarConfigFile(Path userRepoRoot, String avatarDir) {

@@ -20,13 +20,16 @@ public interface MemoryMapper {
     MemoryMapper INSTANCE = null;
 
     /** 按目录、用户和路径查询记忆条目 */
-    @Select("SELECT * FROM agentrt_memory WHERE directory = #{directory} AND user_id = #{userId} AND path = #{path}")
+    @Select("SELECT * FROM agentrt_memory WHERE directory = #{directory} AND user_id = #{userId} "
+            + "AND workspace_scope = #{workspaceScope} AND path = #{path}")
     @Results({
         @Result(property = "createdAt", column = "created_at", typeHandler = com.winning.ihs.agentrt.base.mybatis.Char19TimestampTypeHandler.class),
         @Result(property = "updatedAt", column = "updated_at", typeHandler = com.winning.ihs.agentrt.base.mybatis.Char19TimestampTypeHandler.class),
-        @Result(property = "embeddingVector", column = "embedding", typeHandler = com.winning.ihs.agentrt.base.mybatis.VectorTypeHandler.class)
+        @Result(property = "embeddingVector", column = "embedding", typeHandler = com.winning.ihs.agentrt.base.mybatis.VectorTypeHandler.class),
+        @Result(property = "workspaceScope", column = "workspace_scope")
     })
-    Memory getByPath(@Param("directory") String directory, @Param("userId") String userId, @Param("path") String path);
+    Memory getByPath(@Param("directory") String directory, @Param("userId") String userId,
+                     @Param("workspaceScope") String workspaceScope, @Param("path") String path);
 
     /** 按目录和用户列出记忆条目（不含 content） */
     @Select("SELECT id, directory, user_id, path, type, description, confidence, source, content_hash, created_at, updated_at FROM agentrt_memory WHERE directory = #{directory} AND user_id = #{userId}")
@@ -37,7 +40,7 @@ public interface MemoryMapper {
     List<Memory> listByDirectory(@Param("directory") String directory, @Param("userId") String userId);
 
     /** 按用户列出记忆条目（不限目录） — preload场景 */
-    @Select("SELECT id, directory, user_id, path, type, description, confidence, source, content_hash, created_at, updated_at FROM agentrt_memory WHERE user_id = #{userId}")
+    @Select("SELECT id, directory, user_id, workspace_scope, path, type, description, confidence, source, content_hash, created_at, updated_at FROM agentrt_memory WHERE user_id = #{userId}")
     @Results({
         @Result(property = "createdAt", column = "created_at", typeHandler = com.winning.ihs.agentrt.base.mybatis.Char19TimestampTypeHandler.class),
         @Result(property = "updatedAt", column = "updated_at", typeHandler = com.winning.ihs.agentrt.base.mybatis.Char19TimestampTypeHandler.class)
@@ -57,13 +60,13 @@ public interface MemoryMapper {
     List<Memory> listByType(@Param("directory") String directory, @Param("userId") String userId, @Param("type") String type);
 
     /** 插入或更新记忆条目（UPSERT：冲突时更新内容+新字段+embedding） */
-    @Insert("INSERT INTO agentrt_memory (id, directory, user_id, path, content, content_tokens, content_hash, " +
+    @Insert("INSERT INTO agentrt_memory (id, directory, user_id, workspace_scope, path, content, content_tokens, content_hash, " +
             "type, description, confidence, embedding, source, created_at, updated_at) " +
-            "VALUES (#{id}, #{directory}, #{userId}, #{path}, #{content}, #{contentTokens}, #{contentHash}, " +
+            "VALUES (#{id}, #{directory}, #{userId}, #{workspaceScope}, #{path}, #{content}, #{contentTokens}, #{contentHash}, " +
             "#{typeString}, #{description}, #{confidence}, " +
             "#{embedding, typeHandler=" + VEC + "}::vector, #{source}, " +
             "#{createdAt, typeHandler=" + CHAR19 + "}, #{updatedAt, typeHandler=" + CHAR19 + "}) " +
-            "ON CONFLICT (directory, user_id, path) DO UPDATE SET " +
+            "ON CONFLICT (directory, user_id, workspace_scope, path) DO UPDATE SET " +
             "content = #{content}, content_tokens = #{contentTokens}, content_hash = #{contentHash}, " +
             "type = #{typeString}, description = #{description}, confidence = #{confidence}, " +
             "embedding = #{embedding, typeHandler=" + VEC + "}::vector, source = #{source}, " +
@@ -86,8 +89,10 @@ public interface MemoryMapper {
     void delete(@Param("id") String id);
 
     /** 按目录、用户和路径删除记忆条目 */
-    @Delete("DELETE FROM agentrt_memory WHERE directory = #{directory} AND user_id = #{userId} AND path = #{path}")
-    void deleteByPath(@Param("directory") String directory, @Param("userId") String userId, @Param("path") String path);
+    @Delete("DELETE FROM agentrt_memory WHERE directory = #{directory} AND user_id = #{userId} "
+            + "AND workspace_scope = #{workspaceScope} AND path = #{path}")
+    void deleteByPath(@Param("directory") String directory, @Param("userId") String userId,
+                      @Param("workspaceScope") String workspaceScope, @Param("path") String path);
 
     // ── Hybrid Search 方法签名（Phase 1 实现 SQL） ──
 
@@ -104,17 +109,19 @@ public interface MemoryMapper {
     List<Memory> searchByVector(@Param("directory") String directory, @Param("userId") String userId,
                                 @Param("queryVector") String queryVector, @Param("maxResults") int maxResults);
 
-    /** 向量相似度搜索（不限directory） — preload场景 */
-    @Select("SELECT id, directory, user_id, path, content, type, description, confidence, source, content_hash, created_at, updated_at, " +
+    /** 向量相似度搜索 — preload：当前 workspace + global */
+    @Select("SELECT id, directory, user_id, workspace_scope, path, content, type, description, confidence, source, content_hash, created_at, updated_at, " +
             "1 - (embedding <=> #{queryVector}::vector) AS score " +
-            "FROM agentrt_memory WHERE user_id = #{userId} AND embedding IS NOT NULL " +
-            "ORDER BY embedding <=> #{queryVector}::vector LIMIT #{maxResults}")
+            "FROM agentrt_memory WHERE user_id = #{userId} AND embedding IS NOT NULL "
+            + "AND (workspace_scope = '' OR workspace_scope = 'global' OR workspace_scope = #{workspaceScope}) "
+            + "ORDER BY embedding <=> #{queryVector}::vector LIMIT #{maxResults}")
     @Results({
         @Result(property = "createdAt", column = "created_at", typeHandler = com.winning.ihs.agentrt.base.mybatis.Char19TimestampTypeHandler.class),
         @Result(property = "updatedAt", column = "updated_at", typeHandler = com.winning.ihs.agentrt.base.mybatis.Char19TimestampTypeHandler.class),
-        @Result(property = "embeddingVector", column = "embedding", typeHandler = com.winning.ihs.agentrt.base.mybatis.VectorTypeHandler.class)
+        @Result(property = "embeddingVector", column = "embedding", typeHandler = com.winning.ihs.agentrt.base.mybatis.VectorTypeHandler.class),
+        @Result(property = "workspaceScope", column = "workspace_scope")
     })
-    List<Memory> searchByVectorNoDir(@Param("userId") String userId,
+    List<Memory> searchByVectorScoped(@Param("userId") String userId, @Param("workspaceScope") String workspaceScope,
                                       @Param("queryVector") String queryVector, @Param("maxResults") int maxResults);
 
     /** 全文搜索（pg_trgm BM25） — 限定directory和userId */
@@ -130,18 +137,20 @@ public interface MemoryMapper {
     List<Memory> searchByTrgm(@Param("directory") String directory, @Param("userId") String userId,
                               @Param("query") String query, @Param("maxResults") int maxResults);
 
-    /** 全文搜索（pg_trgm BM25） — 不限directory，preload场景 */
-    @Select("SELECT id, directory, user_id, path, content, type, description, confidence, source, content_hash, created_at, updated_at, " +
+    /** 全文搜索（pg_trgm BM25） — preload：当前 workspace + global */
+    @Select("SELECT id, directory, user_id, workspace_scope, path, content, type, description, confidence, source, content_hash, created_at, updated_at, " +
             "similarity(content, #{query}::text) + similarity(description, #{query}::text) AS score " +
-            "FROM agentrt_memory WHERE user_id = #{userId} " +
-            "AND (content % #{query}::text OR description % #{query}::text) " +
+            "FROM agentrt_memory WHERE user_id = #{userId} "
+            + "AND (workspace_scope = '' OR workspace_scope = 'global' OR workspace_scope = #{workspaceScope}) "
+            + "AND (content % #{query}::text OR description % #{query}::text) " +
             "ORDER BY similarity(content, #{query}::text) + similarity(description, #{query}::text) DESC LIMIT #{maxResults}")
     @Results({
         @Result(property = "createdAt", column = "created_at", typeHandler = com.winning.ihs.agentrt.base.mybatis.Char19TimestampTypeHandler.class),
-        @Result(property = "updatedAt", column = "updated_at", typeHandler = com.winning.ihs.agentrt.base.mybatis.Char19TimestampTypeHandler.class)
+        @Result(property = "updatedAt", column = "updated_at", typeHandler = com.winning.ihs.agentrt.base.mybatis.Char19TimestampTypeHandler.class),
+        @Result(property = "workspaceScope", column = "workspace_scope")
     })
-    List<Memory> searchByTrgmNoDir(@Param("userId") String userId,
-                                     @Param("query") String query, @Param("maxResults") int maxResults);
+    List<Memory> searchByTrgmScoped(@Param("userId") String userId, @Param("workspaceScope") String workspaceScope,
+                                    @Param("query") String query, @Param("maxResults") int maxResults);
 
     // ── ILIKE 降级搜索（pg_trgm 不可用时使用） ──
 
@@ -157,16 +166,18 @@ public interface MemoryMapper {
     List<Memory> searchByIlike(@Param("directory") String directory, @Param("userId") String userId,
                                 @Param("queryPattern") String queryPattern, @Param("maxResults") int maxResults);
 
-    /** ILIKE关键词搜索 — 不限directory，pg_trgm不可用时的降级方案 */
-    @Select("SELECT id, directory, user_id, path, content, type, description, confidence, source, content_hash, created_at, updated_at " +
-            "FROM agentrt_memory WHERE user_id = #{userId} " +
-            "AND (content ILIKE #{queryPattern} OR description ILIKE #{queryPattern}) " +
+    /** ILIKE — preload：当前 workspace + global */
+    @Select("SELECT id, directory, user_id, workspace_scope, path, content, type, description, confidence, source, content_hash, created_at, updated_at " +
+            "FROM agentrt_memory WHERE user_id = #{userId} "
+            + "AND (workspace_scope = '' OR workspace_scope = 'global' OR workspace_scope = #{workspaceScope}) "
+            + "AND (content ILIKE #{queryPattern} OR description ILIKE #{queryPattern}) " +
             "ORDER BY updated_at DESC LIMIT #{maxResults}")
     @Results({
         @Result(property = "createdAt", column = "created_at", typeHandler = com.winning.ihs.agentrt.base.mybatis.Char19TimestampTypeHandler.class),
-        @Result(property = "updatedAt", column = "updated_at", typeHandler = com.winning.ihs.agentrt.base.mybatis.Char19TimestampTypeHandler.class)
+        @Result(property = "updatedAt", column = "updated_at", typeHandler = com.winning.ihs.agentrt.base.mybatis.Char19TimestampTypeHandler.class),
+        @Result(property = "workspaceScope", column = "workspace_scope")
     })
-    List<Memory> searchByIlikeNoDir(@Param("userId") String userId,
+    List<Memory> searchByIlikeScoped(@Param("userId") String userId, @Param("workspaceScope") String workspaceScope,
                                      @Param("queryPattern") String queryPattern, @Param("maxResults") int maxResults);
 
     /** 创建 pg_trgm 扩展（若尚未安装） */
@@ -174,14 +185,15 @@ public interface MemoryMapper {
     void createPgTrgmExtension();
 
     /** 查找 embedding 为 NULL 的记忆条目（补齐用） */
-    @Select("SELECT id, directory, user_id, path, content FROM agentrt_memory WHERE embedding IS NULL LIMIT #{limit}")
+    @Select("SELECT id, directory, user_id, workspace_scope, path, content FROM agentrt_memory WHERE embedding IS NULL LIMIT #{limit}")
     List<Memory> findNullEmbedding(@Param("limit") int limit);
 
     /** 查找所有记忆(用于衰减持久化) — 含confidence/type/source/updatedAt */
-    @Select("SELECT id, directory, user_id, path, content, type, description, confidence, source, content_hash, created_at, updated_at FROM agentrt_memory WHERE user_id = #{userId}")
+    @Select("SELECT id, directory, user_id, workspace_scope, path, content, type, description, confidence, source, content_hash, created_at, updated_at FROM agentrt_memory WHERE user_id = #{userId}")
     @Results({
         @Result(property = "createdAt", column = "created_at", typeHandler = com.winning.ihs.agentrt.base.mybatis.Char19TimestampTypeHandler.class),
-        @Result(property = "updatedAt", column = "updated_at", typeHandler = com.winning.ihs.agentrt.base.mybatis.Char19TimestampTypeHandler.class)
+        @Result(property = "updatedAt", column = "updated_at", typeHandler = com.winning.ihs.agentrt.base.mybatis.Char19TimestampTypeHandler.class),
+        @Result(property = "workspaceScope", column = "workspace_scope")
     })
     List<Memory> findAllForDecay(@Param("userId") String userId);
 

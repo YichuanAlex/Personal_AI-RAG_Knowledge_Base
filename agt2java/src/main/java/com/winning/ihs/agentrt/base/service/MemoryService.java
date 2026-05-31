@@ -13,10 +13,14 @@ import com.winning.ihs.agentrt.core.memory.MemoryFacade;
 import com.winning.ihs.agentrt.core.memory.MemoryFactory;
 import com.winning.ihs.agentrt.core.memory.MemorySource;
 import com.winning.ihs.agentrt.core.memory.MemoryStore;
+import com.winning.ihs.agentrt.core.memory.FileMemoryStore;
 import com.winning.ihs.agentrt.core.memory.PgMemoryStore;
 import com.winning.ihs.agentrt.core.memory.MemoryType;
 import com.winning.ihs.agentrt.core.memory.SmartPreload;
 import com.winning.ihs.agentrt.core.memory.StaleValidator;
+import com.winning.ihs.agentrt.core.memory.MemoryWorkspaceScope;
+import com.winning.ihs.agentrt.core.memory.search.HybridSearchOptions;
+import com.winning.ihs.agentrt.base.server.RequestCtx;
 import com.winning.ihs.agentrt.base.model.Memory;
 import com.winning.ihs.agentrt.base.model.Session;
 import com.winning.ihs.agentrt.base.mapper.MapperHolder;
@@ -48,9 +52,29 @@ public class MemoryService {
         return MemoryFactory.get();
     }
 
-    /** 按路径获取记忆 */
+    /** 当前请求的工作空间 scope（每轮 prompt 刷新，不固化 session） */
+    public static String currentReadScope() {
+        String ctx = RequestCtx.currentWorkspaceScope();
+        if (ctx != null && !ctx.isBlank()) {
+            return MemoryWorkspaceScope.normalize(ctx);
+        }
+        return MemoryWorkspaceScope.storageGlobal();
+    }
+
+    private static String writeScopeFor(MemoryType type) {
+        return MemoryWorkspaceScope.scopeForWrite(type, currentReadScope());
+    }
+
+    private static HybridSearchOptions preloadSearchOptions() {
+        HybridSearchOptions opts = new HybridSearchOptions();
+        opts.setWorkspaceScope(currentReadScope());
+        opts.setIncludeGlobal(AgentRTProp.INSTANCE.getMemory().getPreload().isIncludeGlobal());
+        return opts;
+    }
+
+    /** 按路径获取记忆（当前 workspace scope） */
     public Memory get(String directory, String userId, String path) {
-        return store().get(directory, userId, path);
+        return store().get(directory, userId, currentReadScope(), path);
     }
 
     /** 写入或更新记忆 — 写入前经过 ContentScanner 安全扫描 + AuditLog审计 + 互斥标记 */
@@ -86,7 +110,8 @@ public class MemoryService {
         MemoryType inferredType = type != null ? type : MemoryType.inferFromPath(path);
         double confidence = MemorySource.ACTIVE.getInitConfidence();
         log.info("Memory write: dir={}, userId={}, path={}, type={}, desc={}, conf={}", directory, userId, path, inferredType, description, confidence);
-        Memory result = store().write(directory, userId, path, content, inferredType, description, confidence, MemorySource.ACTIVE);
+        Memory result = writeToStore(directory, userId, currentReadScope(), path, content, inferredType, description,
+                confidence, MemorySource.ACTIVE, null);
         auditLog("write", directory, userId, path, MemorySource.ACTIVE.name(),
             result != null ? confidence : null, content);
         return result;
@@ -98,8 +123,18 @@ public class MemoryService {
         return writePassive(directory, userId, path, content, type, description, null);
     }
 
+    public Memory writePassive(String directory, String userId, String workspaceScope, String path, String content,
+                              MemoryType type, String description) {
+        return writePassive(directory, userId, workspaceScope, path, content, type, description, null);
+    }
+
     /** 被动写入（含消息指纹）— DailyJob 用指纹跳过无变化写入 */
     public Memory writePassive(String directory, String userId, String path, String content,
+                              MemoryType type, String description, String messageFingerprint) {
+        return writePassive(directory, userId, currentReadScope(), path, content, type, description, messageFingerprint);
+    }
+
+    public Memory writePassive(String directory, String userId, String workspaceScope, String path, String content,
                               MemoryType type, String description, String messageFingerprint) {
         ContentScanner.ScanResult scan = ContentScanner.scan(content);
         if (scan.isDanger()) {
@@ -114,8 +149,9 @@ public class MemoryService {
         log.info("Memory writePassive: dir={}, userId={}, path={}, type={}, conf={}", directory, userId, path, inferredType, confidence);
         MemoryStore memoryStore = store();
         Memory result;
+        String scope = MemoryWorkspaceScope.normalize(workspaceScope);
         if (memoryStore instanceof PgMemoryStore pg) {
-            result = pg.write(directory, userId, path, content, inferredType, description,
+            result = pg.write(directory, userId, scope, path, content, inferredType, description,
                     confidence, MemorySource.PASSIVE, messageFingerprint);
         } else {
             result = memoryStore.write(directory, userId, path, content, inferredType, description,
@@ -157,7 +193,15 @@ public class MemoryService {
             MemoryExtractor.markSessionWrite(sessionId);
         }
         MemoryType inferredType = type != null ? type : MemoryType.inferFromPath(path);
-        Memory result = store().append(directory, userId, path, content, inferredType, description, MemorySource.ACTIVE);
+        MemoryStore memoryStore = store();
+        Memory result;
+        if (memoryStore instanceof PgMemoryStore pg) {
+            result = pg.append(directory, userId, currentReadScope(), path, content, inferredType, description, MemorySource.ACTIVE);
+        } else if (memoryStore instanceof FileMemoryStore file) {
+            result = file.appendScoped(directory, userId, currentReadScope(), path, content, inferredType, description, MemorySource.ACTIVE);
+        } else {
+            result = memoryStore.append(directory, userId, path, content, inferredType, description, MemorySource.ACTIVE);
+        }
         auditLog("append", directory, userId, path, MemorySource.ACTIVE.name(),
             result != null ? MemorySource.ACTIVE.getInitConfidence() : null, content);
         return result;
@@ -165,7 +209,7 @@ public class MemoryService {
 
     /** 删除指定路径的记忆 */
     public void remove(String directory, String userId, String path) {
-        store().remove(directory, userId, path);
+        store().remove(directory, userId, currentReadScope(), path);
         auditLog("remove", directory, userId, path, MemorySource.ACTIVE.name(), null, null);
         log.info("Memory removed: {}/{}/{}", directory, userId, path);
     }
@@ -193,8 +237,9 @@ public class MemoryService {
             queryVector = EmbeddingService.INSTANCE.embed(query);
         }
         List<Memory> results;
+        HybridSearchOptions opts = preloadSearchOptions();
         if (queryVector != null) {
-            results = store().hybridSearch(query, queryVector, directory, effectiveUser, maxResults, minScore, null);
+            results = store().hybridSearch(query, queryVector, directory, effectiveUser, maxResults, minScore, opts);
         } else {
             log.info("hybridSearch: falling back to keyword search (no embedding)");
             results = store().search(query, directory, effectiveUser, maxResults, minScore);
@@ -209,7 +254,8 @@ public class MemoryService {
     /** Hybrid Search — 向量+BM25+Reranker混合搜索（手动提供queryVector） */
     public List<Memory> hybridSearch(String query, float[] queryVector, String directory, String userId, int maxResults, double minScore) {
         String effectiveUser = userId != null ? userId : "usr_default";
-        return store().hybridSearch(query, queryVector, directory, effectiveUser, maxResults, minScore, null);
+        HybridSearchOptions opts = preloadSearchOptions();
+        return store().hybridSearch(query, queryVector, directory, effectiveUser, maxResults, minScore, opts);
     }
 
     /** 加载记忆预加载 — hybridSearch + SmartPreload.dedup + selectTopK + format */
@@ -227,6 +273,7 @@ public class MemoryService {
 
             // hybridSearch: 向量+BM25混合检索（embedding不可用时降级为关键词）
             List<Memory> relevant = hybridSearch(userQuery, null, userId, maxEntries, 0.5);
+            log.info("Memory preload scope={}", currentReadScope());
             log.info("Memory preload search: found {} results", relevant.size());
             if (relevant.isEmpty()) return "";
 
@@ -262,7 +309,9 @@ public class MemoryService {
             log.warn("Memory archiveSession BLOCKED by ContentScanner: {}", scan.getReasons());
             return;
         }
-        store().write(directory, userId, archivePath, content, MemoryType.PROJECT_FACT, null, MemorySource.PASSIVE.getInitConfidence(), MemorySource.PASSIVE);
+        String scope = currentReadScope();
+        writeToStore(directory, userId, scope, archivePath, content, MemoryType.PROJECT_FACT, null,
+                MemorySource.PASSIVE.getInitConfidence(), MemorySource.PASSIVE, null);
         auditLog("archive_session", directory, userId, archivePath, MemorySource.PASSIVE.name(),
             MemorySource.PASSIVE.getInitConfidence(), content);
     }
@@ -287,7 +336,9 @@ public class MemoryService {
                     log.warn("Memory extraction BLOCKED by ContentScanner(2nd check): sessionId={}, reasons={}", sessionId, scan.getReasons());
                     return MemoryExtractor.ExtractionResult.blocked("ContentScanner blocked: " + scan.getReasons(), result.getPath());
                 }
-                store().write(effectiveDir, effectiveUser, result.getPath(), result.getContent(), type, null, MemorySource.PASSIVE.getInitConfidence(), MemorySource.PASSIVE);
+                String scope = writeScopeFor(type);
+                writeToStore(effectiveDir, effectiveUser, scope, result.getPath(), result.getContent(), type, null,
+                        MemorySource.PASSIVE.getInitConfidence(), MemorySource.PASSIVE, null);
                 auditLog("extraction", effectiveDir, effectiveUser, result.getPath(), MemorySource.PASSIVE.name(),
                     MemorySource.PASSIVE.getInitConfidence(), result.getContent());
                 log.info("Memory extraction completed for session {}: type={}, source=PASSIVE, conf=0.7", sessionId, type);
@@ -419,7 +470,10 @@ public class MemoryService {
                     }
                     // 写入精炼后的记忆（被动来源，conf=0.7）
                     MemoryType type = result.getType();
-                    store().write(directory, userId, result.getPath(), result.getRefinedContent(), type, result.getRefinedContent(), MemorySource.PASSIVE.getInitConfidence(), MemorySource.PASSIVE);
+                    String scope = cluster.get(0).getWorkspaceScope() != null
+                            ? cluster.get(0).getWorkspaceScope() : MemoryWorkspaceScope.storageGlobal();
+                    writeToStore(directory, userId, scope, result.getPath(), result.getRefinedContent(), type,
+                            result.getRefinedContent(), MemorySource.PASSIVE.getInitConfidence(), MemorySource.PASSIVE, null);
                     auditLog("consolidate", directory, userId, result.getPath(), MemorySource.PASSIVE.name(),
                         MemorySource.PASSIVE.getInitConfidence(), result.getRefinedContent());
                     refinedCount++;
@@ -468,6 +522,21 @@ public class MemoryService {
     }
 
     /** 异步审计 — 不阻塞主流程 */
+    private Memory writeToStore(String directory, String userId, String workspaceScope, String path, String content,
+                                MemoryType type, String description, double confidence, MemorySource source,
+                                String contentHashOverride) {
+        MemoryStore memoryStore = store();
+        if (memoryStore instanceof PgMemoryStore pg) {
+            return pg.write(directory, userId, workspaceScope, path, content, type, description,
+                    confidence, source, contentHashOverride);
+        }
+        if (memoryStore instanceof FileMemoryStore file) {
+            return file.writeScoped(directory, userId, workspaceScope, path, content, type, description,
+                    confidence, source);
+        }
+        return memoryStore.write(directory, userId, path, content, type, description, confidence, source);
+    }
+
     private void auditLog(String operation, String directory, String userId, String path,
                           String source, Double confidence, String content) {
         try {

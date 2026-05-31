@@ -17,7 +17,8 @@ import java.util.List;
         @Index(name = "idx_memory_type", columnList = "type"),
         @Index(name = "idx_memory_confidence", columnList = "confidence")
 }, uniqueConstraints = {
-        @UniqueConstraint(name = "uq_memory_dir_user_path", columnNames = {"directory", "user_id", "path"})
+        @UniqueConstraint(name = "uq_memory_dir_user_scope_path",
+                columnNames = {"directory", "user_id", "workspace_scope", "path"})
 })
 public class Memory {
     @Id
@@ -29,6 +30,10 @@ public class Memory {
 
     @Column(name = "user_id", columnDefinition = "TEXT")
     private String userId;
+
+    /** 工作空间 scope：''/global、agent:{id}、avatar:{dir} */
+    @Column(name = "workspace_scope", nullable = false, columnDefinition = "TEXT")
+    private String workspaceScope = "";
 
     @Column(nullable = false, columnDefinition = "TEXT")
     private String path;
@@ -100,6 +105,10 @@ public class Memory {
     public void setDirectory(String directory) { this.directory = directory; }
     public String getUserId() { return userId; }
     public void setUserId(String userId) { this.userId = userId; }
+    public String getWorkspaceScope() { return workspaceScope; }
+    public void setWorkspaceScope(String workspaceScope) {
+        this.workspaceScope = workspaceScope != null ? workspaceScope : "";
+    }
     public String getPath() { return path; }
     public void setPath(String path) { this.path = path; }
     public String getContent() { return content; }

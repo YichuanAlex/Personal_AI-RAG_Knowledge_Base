@@ -10,6 +10,8 @@ import com.winning.ihs.agentrt.core.agents.AgentInfo;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.avatar.AvatarHelper;
 import com.winning.ihs.agentrt.core.avatar.AvatarSessionBinder;
+import com.winning.ihs.agentrt.core.memory.MemoryWorkspaceScope;
+import com.winning.ihs.agentrt.base.server.RequestCtx;
 import com.winning.ihs.agentrt.core.provider.ChatModelFactory;
 import com.winning.ihs.agentrt.core.project.Instance;
 import com.winning.ihs.agentrt.base.model.MessageInfo;
@@ -144,6 +146,9 @@ public class PromptService {
         String effectiveModelId = modelId != null ? modelId : ChatModelFactory.INSTANCE.getDefaultModelId();
 
         AgentInfo resolvedAgent = AgentService.INSTANCE.getAgent(effectiveAgent);
+        String workspaceScope = MemoryWorkspaceScope.resolveFromAgent(resolvedAgent);
+        RequestCtx.setWorkspaceScope(workspaceScope);
+        log.debug("Prompt workspace scope for session {}: {}", sessionId, workspaceScope);
         if (resolvedAgent != null && AvatarHelper.isAvatar(resolvedAgent)) {
             AvatarSessionBinder.bindIfNeeded(sessionId, effectiveAgent);
         } else {

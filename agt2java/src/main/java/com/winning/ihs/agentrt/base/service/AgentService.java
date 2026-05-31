@@ -142,6 +142,7 @@ public class AgentService {
                 Map<String, Object> opts = info.getOptions() != null
                         ? new LinkedHashMap<>(info.getOptions()) : new LinkedHashMap<>();
                 opts.put("workspace_root", agentsRoot.resolve(agentDirId).toString());
+                opts.put(com.winning.ihs.agentrt.core.memory.MemoryWorkspaceScope.OPTION_DIGITAL_SPACE_AGENT_ID, agentDirId);
                 info.setOptions(opts);
                 agentRegistry.put(registeredName, info);
             }

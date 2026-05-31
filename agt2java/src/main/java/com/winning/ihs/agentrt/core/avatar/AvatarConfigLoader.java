@@ -31,9 +31,14 @@ public class AvatarConfigLoader {
             }
             List<AgentInfo> result = new ArrayList<>();
             for (AvatarSpaceScanner.Entry entry : entries) {
-                AgentInfo info = entry.legacy()
-                        ? loadOneAvatar(entry.configFile().getParent(), userId, entry.avatarDir())
-                        : loadFromAgentMd(entry, userId);
+                AgentInfo info;
+                if (entry.manifest()) {
+                    info = AvatarManifestLoader.load(entry, userId);
+                } else if (entry.legacy()) {
+                    info = loadOneAvatar(entry.configFile().getParent(), userId, entry.avatarDir());
+                } else {
+                    info = loadFromAgentMd(entry, userId);
+                }
                 if (info != null) result.add(info);
             }
             return result;
@@ -115,7 +120,7 @@ public class AvatarConfigLoader {
             }
         }
 
-        if (avatarYaml.get("tools") instanceof Map<?, ?> m) info.setTools(parseAllowPolicy(m));
+        if (avatarYaml.get("tools") instanceof Map<?, ?> m) info.setTools(parseToolsPolicy(m));
         else info.setTools(ToolsPolicy.builder().allow(List.of()).deny(List.of()).build());
         if (avatarYaml.get("skills") instanceof Map<?, ?> m) info.setSkills(parseSkillsPolicy(m));
         else info.setSkills(SkillsPolicy.builder().allow(List.of()).deny(List.of()).build());
@@ -159,7 +164,7 @@ public class AvatarConfigLoader {
     }
 
     @SuppressWarnings("unchecked")
-    private static ToolsPolicy parseAllowPolicy(Map<?, ?> map) {
+    public static ToolsPolicy parseToolsPolicy(Map<?, ?> map) {
         ToolsPolicy policy = ToolsPolicy.builder().build();
         if (map.get("allow") instanceof List<?> l) policy.setAllow(toStringList(l));
         if (map.get("deny") instanceof List<?> l) policy.setDeny(toStringList(l));
@@ -167,7 +172,7 @@ public class AvatarConfigLoader {
         return policy;
     }
 
-    private static SkillsPolicy parseSkillsPolicy(Map<?, ?> map) {
+    public static SkillsPolicy parseSkillsPolicy(Map<?, ?> map) {
         SkillsPolicy policy = SkillsPolicy.builder().build();
         if (map.get("allow") instanceof List<?> l) policy.setAllow(toStringList(l));
         if (map.get("deny") instanceof List<?> l) policy.setDeny(toStringList(l));
@@ -175,7 +180,7 @@ public class AvatarConfigLoader {
         return policy;
     }
 
-    private static A2uiPolicy parseA2uiPolicy(Map<?, ?> map) {
+    public static A2uiPolicy parseA2uiPolicy(Map<?, ?> map) {
         A2uiPolicy policy = A2uiPolicy.builder().build();
         if (map.get("allow") instanceof List<?> l) policy.setAllow(toStringList(l));
         if (map.get("deny") instanceof List<?> l) policy.setDeny(toStringList(l));
@@ -183,8 +188,7 @@ public class AvatarConfigLoader {
         return policy;
     }
 
-    @SuppressWarnings("unchecked")
-    private static McpPolicy parseMcpPolicy(Map<?, ?> map) {
+    public static McpPolicy parseMcpPolicy(Map<?, ?> map) {
         McpPolicy policy = McpPolicy.builder().build();
         if (map.get("allow") instanceof Map<?, ?> allow) policy.setAllow(toStringListMap(allow));
         if (map.get("deny") instanceof Map<?, ?> deny) policy.setDeny(toStringListMap(deny));

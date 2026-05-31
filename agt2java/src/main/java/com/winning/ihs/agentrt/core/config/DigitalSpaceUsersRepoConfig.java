@@ -1,12 +1,12 @@
 package com.winning.ihs.agentrt.core.config;
 
 /**
- * 数字空间用户仓配置 — 按 userId 派生 Git URL。
+ * 数字空间用户仓配置 — 按 username 派生 Git URL。
  */
 public class DigitalSpaceUsersRepoConfig {
     private boolean enabled = true;
     private String baseUrl;
-    private String urlTemplate = "{base}/user-{userId}-repo.git";
+    private String urlTemplate = "{base}/user-{username}-repo.git";
     private String branch = "main";
     private String local = "users";
 
@@ -16,9 +16,11 @@ public class DigitalSpaceUsersRepoConfig {
 
     public String resolveUrl(String userId) {
         String base = baseUrl.replaceAll("/$", "");
+        String username = com.winning.ihs.agentrt.core.digitalspace.DigitalSpaceUserResolver.resolveUsername(userId);
         return urlTemplate
                 .replace("{base}", base)
-                .replace("{userId}", userId);
+                .replace("{username}", username)
+                .replace("{userId}", userId != null ? userId : "");
     }
 
     public boolean isEnabled() { return enabled; }
