@@ -48,7 +48,7 @@ export function timelineUxFromConfig(config: unknown): TimelineUx {
   const timeline = ui?.timeline as Record<string, unknown> | undefined
   return {
     reasoning_display: normalizeReasoningDisplay(timeline?.reasoning_display),
-    expand_shell_tools: timeline?.expand_shell_tools !== false,
+    expand_shell_tools: timeline?.expand_shell_tools === true,
     expand_edit_tools: timeline?.expand_edit_tools !== false,
   }
 }

@@ -728,10 +728,10 @@
 
 [data-component="session-turn"][data-variant="chat"] {
   /*
-   * synthetic 用户 turn 若没有可见过渡文案，会因为会话级 30px turn-gap 看起来像“空白断层”。
-   * 仅对该场景回收部分顶部间距，不影响常规 turn。
+   * synthetic 用户 turn 会叠加会话级 30px turn-gap，看起来像“空白断层”。
+   * 统一回收到同一档，保证「进入/退出规划」「启动执行」等过渡段的节奏一致。
    */
-  &[data-synthetic-user-turn][data-no-transition-text] {
+  &[data-synthetic-user-turn] {
     margin-top: -24px;
   }
 

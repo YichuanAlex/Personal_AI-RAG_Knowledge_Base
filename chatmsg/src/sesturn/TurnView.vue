@@ -23,7 +23,7 @@
             :class="props.classes?.container"
           >
             <template v-if="pending.isShellMode.value">
-              <PartRendererView :part="pending.shellModePart.value!" :message="msg.message.value" :default-open="true" />
+              <PartRendererView :part="pending.shellModePart.value!" :message="msg.message.value" :default-open="false" />
             </template>
             <template v-else>
               <MessageColumnView
