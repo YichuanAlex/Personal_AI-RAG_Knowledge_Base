@@ -14,7 +14,8 @@
       <BasicTool
         v-else
         icon="task"
-        :default-open="true"
+        :default-open="false"
+        :loading="isRunning"
         :trigger="taskTrigger"
         :on-subtitle-click="handleSubtitleClick"
       />
@@ -35,7 +36,8 @@
     <BasicTool
       v-else
       icon="task"
-      :default-open="true"
+      :default-open="false"
+      :loading="isRunning"
       :trigger="taskTrigger"
       :on-subtitle-click="handleSubtitleClick"
     >
@@ -96,6 +98,7 @@ const taskTrigger = computed(() => ({
 const summary = computed(
   () => (toolProps.metadata?.summary ?? []) as { id: string; tool: string; state: { status: string; title?: string } }[],
 )
+const isRunning = computed(() => toolProps.status === "running" || toolProps.status === "pending")
 const finalText = computed(() => {
   const fromMetadata = toolProps.metadata?.finalText
   if (typeof fromMetadata === "string" && fromMetadata.trim().length > 0) return fromMetadata.trim()

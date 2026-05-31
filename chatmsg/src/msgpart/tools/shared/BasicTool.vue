@@ -5,6 +5,7 @@
       class="basic-tool-trigger"
       data-component="tool-trigger"
       @click="toggle"
+      :aria-disabled="props.loading ? 'true' : undefined"
     >
       <div
         data-slot="basic-tool-tool-trigger-content"
@@ -59,9 +60,16 @@
       </div>
       <Icon
         v-if="hasSlotContent && !hideDetails && !locked && !hideCollapseIcon"
+        v-show="!props.loading"
         :name="open ? 'chevron-down' : 'chevron-right'"
         size="small"
         class="text-zinc-400 shrink-0 self-center"
+        aria-hidden="true"
+      />
+      <span
+        v-if="hasSlotContent && !hideDetails && !hideCollapseIcon && props.loading"
+        data-component="spinner"
+        class="basic-tool-spinner"
         aria-hidden="true"
       />
     </button>
@@ -99,6 +107,7 @@ const props = withDefaults(
     forceOpen?: boolean
     locked?: boolean
     hideCollapseIcon?: boolean
+    loading?: boolean
     onSubtitleClick?: () => void
     /** 详情尚未就绪时在触发条上显示整卡横向底色扫光 */
     triggerShimmer?: boolean
@@ -109,6 +118,7 @@ const props = withDefaults(
     forceOpen: false,
     locked: false,
     hideCollapseIcon: false,
+    loading: false,
     triggerShimmer: false,
   },
 )
@@ -131,7 +141,25 @@ watch(
 )
 
 function toggle() {
+  if (props.loading) return
   if (props.locked && open.value) return
   open.value = !open.value
 }
 </script>
+
+<style scoped>
+.basic-tool-spinner {
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid rgba(161, 161, 170, 0.35);
+  border-top-color: rgba(113, 113, 122, 0.95);
+  border-radius: 9999px;
+  animation: basic-tool-spin 0.9s linear infinite;
+  flex-shrink: 0;
+}
+
+@keyframes basic-tool-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+</style>
