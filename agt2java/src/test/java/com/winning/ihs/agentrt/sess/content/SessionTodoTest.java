@@ -118,5 +118,55 @@ class SessionTodoTest {
             SessionTodo.updateStatus("empty-session", 0, "completed");
             assertThat(SessionTodo.get("empty-session")).isEmpty();
         }
+
+        @Test
+        void updateStatusByIdAllowsOnlySingleInProgress() {
+            List<SessionTodo.Info> todos = new ArrayList<>();
+            SessionTodo.Info t1 = new SessionTodo.Info("Step 1");
+            t1.setStatus("pending");
+            t1.setPriority("high");
+            SessionTodo.Info t2 = new SessionTodo.Info("Step 2");
+            t2.setStatus("pending");
+            t2.setPriority("medium");
+            SessionTodo.Info t3 = new SessionTodo.Info("Step 3");
+            t3.setStatus("pending");
+            t3.setPriority("low");
+            todos.add(t1);
+            todos.add(t2);
+            todos.add(t3);
+            SessionTodo.update("test-session", todos);
+
+            SessionTodo.UpdateResult first = SessionTodo.updateStatusById("test-session", t1.getId(), "in_progress");
+            assertThat(first.isOk()).isTrue();
+
+            SessionTodo.UpdateResult second = SessionTodo.updateStatusById("test-session", t2.getId(), "in_progress");
+            assertThat(second.isOk()).isFalse();
+            assertThat(second.getError()).contains("another todo is already in_progress");
+
+            List<SessionTodo.Info> result = SessionTodo.get("test-session");
+            assertThat(result.stream().filter(x -> "in_progress".equals(x.getStatus())).count()).isEqualTo(1);
+            assertThat(result.stream().filter(x -> "in_progress".equals(x.getStatus())).findFirst().orElseThrow().getId())
+                    .isEqualTo(t1.getId());
+        }
+
+        @Test
+        void updateNormalizesMultipleInProgressToSingle() {
+            List<SessionTodo.Info> todos = new ArrayList<>();
+            SessionTodo.Info t1 = new SessionTodo.Info("Step 1");
+            t1.setStatus("in_progress");
+            SessionTodo.Info t2 = new SessionTodo.Info("Step 2");
+            t2.setStatus("in_progress");
+            SessionTodo.Info t3 = new SessionTodo.Info("Step 3");
+            t3.setStatus("pending");
+            todos.add(t1);
+            todos.add(t2);
+            todos.add(t3);
+
+            SessionTodo.update("test-session", todos);
+            List<SessionTodo.Info> result = SessionTodo.get("test-session");
+            assertThat(result.stream().filter(x -> "in_progress".equals(x.getStatus())).count()).isEqualTo(1);
+            assertThat(result.get(0).getStatus()).isEqualTo("in_progress");
+            assertThat(result.get(1).getStatus()).isEqualTo("pending");
+        }
     }
 }

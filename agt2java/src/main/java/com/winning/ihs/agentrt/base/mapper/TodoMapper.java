@@ -26,10 +26,10 @@ public interface TodoMapper {
     /** 按 id 单行 UPDATE 状态（前端驱动逐条执行的核心方法） */
     @Update("UPDATE agentrt_todo SET status = #{status}, updated_at = #{updatedAt, typeHandler=" + CHAR19 + "} " +
             "WHERE session_id = #{sessionId} AND id = #{id}")
-    void updateStatusById(@Param("sessionId") String sessionId,
-                          @Param("id") String id,
-                          @Param("status") String status,
-                          @Param("updatedAt") Long updatedAt);
+    int updateStatusById(@Param("sessionId") String sessionId,
+                         @Param("id") String id,
+                         @Param("status") String status,
+                         @Param("updatedAt") Long updatedAt);
 
     /** 按会话 ID 查询所有 todo，按 position 升序排列（包含 id 和 source） */
     @Select("SELECT id, session_id AS sessionId, content, status, priority, source, position, created_at, updated_at " +

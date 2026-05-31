@@ -93,6 +93,9 @@ public class SessionTodo {
     // 内存存储：会话标识 -> 待办事项列表
     private static final ConcurrentHashMap<String, List<Info>> todoStore =
             new ConcurrentHashMap<>();
+    // 会话级状态锁：保证同一 session 的待办状态更新串行执行
+    private static final ConcurrentHashMap<String, Object> SESSION_LOCKS =
+            new ConcurrentHashMap<>();
 
     // 执行标记：「全部执行」触发后置 true，session idle 时清除
     // 执行期间 todo_add 禁止新增 pending 条目，只允许更新已有条目状态
@@ -120,24 +123,27 @@ public class SessionTodo {
     // 更新指定会话的待办事项：存入内存 + 按部署模式持久化 + 发布更新事件
     // 对齐 TS: standalone 写文件，cluster 写数据库（delete+insert）
     public static void update(String sessionID, List<Info> todos) {
-        todoStore.put(sessionID, todos);
+        synchronized (lockForSession(sessionID)) {
+            List<Info> normalized = normalizeSingleInProgress(sessionID, todos);
+            todoStore.put(sessionID, normalized);
 
-        if (Storage.isStandalone()) {
-            // standalone：写 JSON 文件到 {sessionDir}/todo/{sessionID}.json
-            Storage.write(new String[]{"todo", sessionID}, todos);
-        } else {
-            // cluster：写数据库（delete+insert，对齐 TS Todo.update）
-            writeTodoToDb(sessionID, todos);
-            // cluster + sessionDisk=true 时，同时写文件（兼容旧行为）
-            if (Storage.shouldWriteSessionToDisk()) {
-                Storage.write(new String[]{"todo", sessionID}, todos);
+            if (Storage.isStandalone()) {
+                // standalone：写 JSON 文件到 {sessionDir}/todo/{sessionID}.json
+                Storage.write(new String[]{"todo", sessionID}, normalized);
+            } else {
+                // cluster：写数据库（delete+insert，对齐 TS Todo.update）
+                writeTodoToDb(sessionID, normalized);
+                // cluster + sessionDisk=true 时，同时写文件（兼容旧行为）
+                if (Storage.shouldWriteSessionToDisk()) {
+                    Storage.write(new String[]{"todo", sessionID}, normalized);
+                }
             }
-        }
 
-        Bus.publish(EventUpdated, UpdatedPayload.builder()
-                .sessionID(sessionID)
-                .todos(todos)
-                .build());
+            Bus.publish(EventUpdated, UpdatedPayload.builder()
+                    .sessionID(sessionID)
+                    .todos(normalized)
+                    .build());
+        }
     }
 
     // 获取指定会话的待办事项列表
@@ -239,82 +245,103 @@ public class SessionTodo {
     // index 为待办列表中的位置（从 0 开始），newStatus 为新状态
     // 触发内存更新 + 持久化 + Bus 事件推送
     public static void updateStatus(String sessionID, int index, String newStatus) {
-        List<Info> current = get(sessionID);
-        if (current == null || current.isEmpty() || index < 0 || index >= current.size()) {
-            log.warn("updateStatus: invalid session or index, sessionID={}, index={}, size={}",
-                    sessionID, index, current == null ? 0 : current.size());
-            return;
-        }
-
-        List<Info> updated = new ArrayList<>(current);
-        updated.get(index).setStatus(newStatus);
-
-        // 全量持久化（复用 update 逻辑，但内存中只有一条状态变了）
-        todoStore.put(sessionID, updated);
-
-        if (Storage.isStandalone()) {
-            Storage.write(new String[]{"todo", sessionID}, updated);
-        } else {
-            writeTodoToDb(sessionID, updated);
-            if (Storage.shouldWriteSessionToDisk()) {
-                Storage.write(new String[]{"todo", sessionID}, updated);
+        synchronized (lockForSession(sessionID)) {
+            List<Info> current = get(sessionID);
+            if (current == null || current.isEmpty() || index < 0 || index >= current.size()) {
+                log.warn("updateStatus: invalid session or index, sessionID={}, index={}, size={}",
+                        sessionID, index, current == null ? 0 : current.size());
+                return;
             }
-        }
+            // 约束：同一会话只允许一条 in_progress
+            if ("in_progress".equals(newStatus)) {
+                for (int i = 0; i < current.size(); i++) {
+                    if (i == index) continue;
+                    if ("in_progress".equals(current.get(i).getStatus())) {
+                        log.warn("updateStatus rejected: sessionID={}, index={}, another in_progress index={}",
+                                sessionID, index, i);
+                        return;
+                    }
+                }
+            }
+            List<Info> updated = new ArrayList<>(current);
+            updated.get(index).setStatus(newStatus);
+            updated = normalizeSingleInProgress(sessionID, updated);
 
-        Bus.publish(EventUpdated, UpdatedPayload.builder()
-                .sessionID(sessionID)
-                .todos(updated)
-                .build());
+            // 全量持久化（复用 update 逻辑，但内存中只有一条状态变了）
+            todoStore.put(sessionID, updated);
+
+            if (Storage.isStandalone()) {
+                Storage.write(new String[]{"todo", sessionID}, updated);
+            } else {
+                writeTodoToDb(sessionID, updated);
+                if (Storage.shouldWriteSessionToDisk()) {
+                    Storage.write(new String[]{"todo", sessionID}, updated);
+                }
+            }
+
+            Bus.publish(EventUpdated, UpdatedPayload.builder()
+                    .sessionID(sessionID)
+                    .todos(updated)
+                    .build());
+        }
     }
 
     // 按 todoId 更新指定会话中某条待办的状态，其余条目不变
     // 触发内存更新 + 单行 DB UPDATE + Bus 事件推送
     // 约束：同一会话只能有一条 in_progress，标新 in_progress 时必须先完成/取消旧的
     public static UpdateResult updateStatusById(String sessionID, String todoId, String newStatus) {
-        List<Info> current = get(sessionID);
-        if (current == null || current.isEmpty()) {
-            log.warn("updateStatusById: no todos for sessionID={}", sessionID);
-            return UpdateResult.error("no todos for session");
-        }
-
-        Info target = null;
-        for (Info info : current) {
-            if (info.getId() != null && info.getId().equals(todoId)) {
-                target = info;
-                break;
+        synchronized (lockForSession(sessionID)) {
+            List<Info> current = get(sessionID);
+            if (current == null || current.isEmpty()) {
+                log.warn("updateStatusById: no todos for sessionID={}", sessionID);
+                return UpdateResult.error("no todos for session");
             }
-        }
-        if (target == null) {
-            log.warn("updateStatusById: todoId={} not found in sessionID={}", todoId, sessionID);
-            return UpdateResult.error("todoId not found: " + todoId);
-        }
 
-        // 约束：同一会话只能一条 in_progress
-        if ("in_progress".equals(newStatus)) {
+            Info target = null;
             for (Info info : current) {
-                if (info != target && "in_progress".equals(info.getStatus())) {
-                    return UpdateResult.error("Cannot mark in_progress: another todo is already in_progress (id=" + info.getId() + ", content=" + info.getContent() + "). Complete or cancel it first.");
+                if (info.getId() != null && info.getId().equals(todoId)) {
+                    target = info;
+                    break;
                 }
             }
-        }
-
-        target.setStatus(newStatus);
-        todoStore.put(sessionID, current);
-
-        if (Storage.isStandalone()) {
-            Storage.write(new String[]{"todo", sessionID}, current);
-        } else {
-            writeTodoStatusToDb(sessionID, todoId, newStatus);
-            if (Storage.shouldWriteSessionToDisk()) {
-                Storage.write(new String[]{"todo", sessionID}, current);
+            if (target == null) {
+                log.warn("updateStatusById: todoId={} not found in sessionID={}", todoId, sessionID);
+                return UpdateResult.error("todoId not found: " + todoId);
             }
-        }
 
-        Bus.publish(EventUpdated, UpdatedPayload.builder()
-                .sessionID(sessionID)
-                .todos(current)
-                .build());
-        return UpdateResult.success();
+            // 约束：同一会话只能一条 in_progress
+            if ("in_progress".equals(newStatus)) {
+                for (Info info : current) {
+                    if (info != target && "in_progress".equals(info.getStatus())) {
+                        String err = "Cannot mark in_progress: another todo is already in_progress (id=" + info.getId() + ", content=" + info.getContent() + "). Complete or cancel it first.";
+                        log.warn("updateStatusById rejected: sessionID={}, todoId={}, reason={}", sessionID, todoId, err);
+                        return UpdateResult.error(err);
+                    }
+                }
+            }
+
+            if (Storage.isStandalone()) {
+                target.setStatus(newStatus);
+                Storage.write(new String[]{"todo", sessionID}, current);
+            } else {
+                boolean ok = writeTodoStatusToDb(sessionID, todoId, newStatus);
+                if (!ok) {
+                    return UpdateResult.error("todo status update failed in db");
+                }
+                target.setStatus(newStatus);
+                if (Storage.shouldWriteSessionToDisk()) {
+                    Storage.write(new String[]{"todo", sessionID}, current);
+                }
+            }
+
+            current = normalizeSingleInProgress(sessionID, current);
+            todoStore.put(sessionID, current);
+            Bus.publish(EventUpdated, UpdatedPayload.builder()
+                    .sessionID(sessionID)
+                    .todos(current)
+                    .build());
+            return UpdateResult.success();
+        }
     }
 
     /** updateStatusById 的返回值 — 带错误信息 */
@@ -335,13 +362,50 @@ public class SessionTodo {
     }
 
     // cluster: 单行 UPDATE todo 状态（按 id 定位）
-    private static void writeTodoStatusToDb(String sessionID, String todoId, String status) {
+    private static boolean writeTodoStatusToDb(String sessionID, String todoId, String status) {
         try {
+            if (MapperHolder.INSTANCE == null || MapperHolder.INSTANCE.todoMapper == null) {
+                // 测试或降级场景下允许仅以内存状态推进；生产集群应保证 mapper 可用
+                log.warn("writeTodoStatusToDb skipped: todoMapper unavailable, sessionID={}, todoId={}", sessionID, todoId);
+                return true;
+            }
             long now = System.currentTimeMillis();
-            MapperHolder.INSTANCE.todoMapper.updateStatusById(sessionID, todoId, status, now);
+            int affected = MapperHolder.INSTANCE.todoMapper.updateStatusById(sessionID, todoId, status, now);
+            if (affected <= 0) {
+                log.warn("writeTodoStatusToDb no rows affected: sessionID={}, todoId={}, status={}", sessionID, todoId, status);
+                return false;
+            }
+            return true;
         } catch (Exception e) {
             log.error("writeTodoStatusToDb failed: {}", e.getMessage());
+            return false;
         }
+    }
+
+    private static Object lockForSession(String sessionID) {
+        if (sessionID == null || sessionID.isBlank()) return SessionTodo.class;
+        return SESSION_LOCKS.computeIfAbsent(sessionID, __ -> new Object());
+    }
+
+    private static List<Info> normalizeSingleInProgress(String sessionID, List<Info> todos) {
+        if (todos == null || todos.isEmpty()) return resolveTodos(todos);
+        int firstIdx = -1;
+        int demoted = 0;
+        for (int i = 0; i < todos.size(); i++) {
+            Info info = todos.get(i);
+            if (info == null) continue;
+            if (!"in_progress".equals(info.getStatus())) continue;
+            if (firstIdx < 0) {
+                firstIdx = i;
+            } else {
+                info.setStatus("pending");
+                demoted++;
+            }
+        }
+        if (demoted > 0) {
+            log.warn("normalizeSingleInProgress: sessionID={}, demotedExtras={}", sessionID, demoted);
+        }
+        return todos;
     }
 
     public static ConcurrentHashMap<String, List<Info>> getTodoStore() { return todoStore; }
