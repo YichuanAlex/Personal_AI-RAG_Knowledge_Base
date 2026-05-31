@@ -87,17 +87,39 @@ const t = i18n.t
 
 const toolProps = props
 const tool = computed(() => toolProps.tool)
-const input = computed(() => toolProps.input as { subagent_type?: string; description?: string })
+const input = computed(() => toolProps.input as {
+  subagent_type?: string
+  subagentType?: string
+  description?: string
+  execution_mode?: string
+  executionMode?: string
+  parallel_group_id?: string
+  parallelGroupId?: string
+  run_in_background?: boolean
+  runInBackground?: boolean
+})
 
 const subagentTypeLabel = computed(() => {
-  const raw = input.value.subagent_type || tool.value
+  const raw = input.value.subagent_type || input.value.subagentType || tool.value
   return typeof raw === "string" && raw.trim().length > 0 ? raw.trim() : "general"
+})
+const executionModeLabel = computed(() => {
+  const raw = input.value.execution_mode ?? input.value.executionMode ?? toolProps.metadata?.executionMode
+  const mode = typeof raw === "string" ? raw.trim().toLowerCase() : ""
+  if (mode === "parallel") return "并行"
+  if (mode === "serial") return "串行"
+  return ""
+})
+const taskSubtitle = computed(() => {
+  const desc = typeof input.value.description === "string" ? input.value.description.trim() : ""
+  if (!executionModeLabel.value) return desc
+  return desc ? `${desc} · ${executionModeLabel.value}` : executionModeLabel.value
 })
 
 const taskTrigger = computed(() => ({
   title: `智能体（${subagentTypeLabel.value}）`,
   titleClass: "capitalize",
-  subtitle: input.value.description,
+  subtitle: taskSubtitle.value,
 }))
 
 const summary = computed(

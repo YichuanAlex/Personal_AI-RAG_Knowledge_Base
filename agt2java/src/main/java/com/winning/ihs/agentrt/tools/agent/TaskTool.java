@@ -23,6 +23,8 @@ import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -79,6 +81,19 @@ public class TaskTool {
     public TaskTool() { INSTANCE = this; }
     public static volatile TaskTool INSTANCE;
     private static final Logger log = LoggerFactory.getLogger(TaskTool.class);
+    private static final String EXECUTION_MODE_SERIAL = "serial";
+    private static final String EXECUTION_MODE_PARALLEL = "parallel";
+    private static final int MAX_BACKGROUND_TASKS = 4;
+    @FunctionalInterface
+    interface SubtaskRunner {
+        void run(RunSubtaskInput input) throws Exception;
+    }
+    private static volatile SubtaskRunner subtaskRunner = LoopSubtask::runSubtask;
+    private static final ExecutorService BACKGROUND_EXECUTOR = Executors.newFixedThreadPool(MAX_BACKGROUND_TASKS, r -> {
+        Thread t = new Thread(r, "tasktool-bg");
+        t.setDaemon(true);
+        return t;
+    });
 
     public static final String TOOL_ID = "task";
 
@@ -89,10 +104,15 @@ public class TaskTool {
             @ToolParam(description = "A short (3-5 words) description of the task") String description,
             @ToolParam(description = "The detailed task for the sub-agent to perform") String prompt,
             @ToolParam(description = "The type of specialized agent to use") String subagentType,
-            @ToolParam(description = "Existing task session ID to continue") String sessionId) {
+            @ToolParam(description = "Existing task session ID to continue") String sessionId,
+            @ToolParam(description = "Execution strategy: serial or parallel") String executionMode,
+            @ToolParam(description = "Parallel group id for task batching") String parallelGroupId,
+            @ToolParam(description = "Run task in background without blocking current turn") Boolean runInBackground) {
         log.info("=== Tool call: task === description={}, agent={}", description, subagentType);
 
         try {
+            String normalizedExecutionMode = normalizeExecutionMode(executionMode);
+            boolean shouldRunInBackground = shouldRunInBackground(normalizedExecutionMode, runInBackground);
             // Create or continue a task session — mirrors TS TaskTool subtask creation
             String taskId;
             TaskInfo existing = null;
@@ -121,19 +141,6 @@ public class TaskTool {
                 log.info("Task created: {} with agent {}", taskId, subagentType);
             }
 
-            // === 真正调用 LoopSubtask 执行子任务 ===
-            String parentSessionId = ContextHolder.getSessionID();
-            String modelId = ContextHolder.getModelID();
-
-            if (parentSessionId == null || parentSessionId.isEmpty()) {
-                log.warn("TaskTool: no parent session ID in ContextHolder, falling back to event-only");
-                GlobalBus.INSTANCE.broadcast("task.created", Map.of(
-                        "taskId", taskId, "description", description,
-                        "subagentType", subagentType, "prompt", prompt));
-                return Map.of("taskId", taskId, "status", "error",
-                        "error", "No parent session context for subtask delegation");
-            }
-
             // bash 子代理走 BashTool 快速路径
             if (isBashSubagent(subagentType)) {
                 String command = resolveCommandFromPrompt(prompt);
@@ -152,6 +159,26 @@ public class TaskTool {
                 return Map.of("taskId", taskId, "description", description,
                         "status", exitCode == 0 ? "completed" : "failed",
                         "subagentType", subagentType, "result", shellResult);
+            }
+
+            // === 真正调用 LoopSubtask 执行子任务 ===
+            String parentSessionId = ContextHolder.getSessionID();
+            String modelId = ContextHolder.getModelID();
+
+            if (parentSessionId == null || parentSessionId.isEmpty()) {
+                log.warn("TaskTool: no parent session ID in ContextHolder, falling back to event-only");
+                GlobalBus.INSTANCE.broadcast("task.created", Map.of(
+                        "taskId", taskId, "description", description,
+                        "subagentType", subagentType, "prompt", prompt));
+                Map<String, Object> metadata = new java.util.LinkedHashMap<>();
+                metadata.put("executionMode", normalizedExecutionMode);
+                metadata.put("parallelGroupId", parallelGroupId == null ? "" : parallelGroupId);
+                metadata.put("runInBackground", shouldRunInBackground);
+                return Map.of("taskId", taskId, "description", description,
+                        "status", existing != null ? "running" : "created",
+                        "subagentType", subagentType,
+                        "result", "Task created and waiting for parent session context",
+                        "metadata", metadata);
             }
 
             // 预生成子会话 ID — TaskTool 和 LoopSubtask 共用同一个，确保前端 metadata.sessionId 一致
@@ -175,43 +202,118 @@ public class TaskTool {
                     .build();
             input.task = taskPart;
 
-            // 同步执行子任务（LoopSubtask 内部有超时控制）
-            try {
-                LoopSubtask.runSubtask(input);
-                TaskInfo taskInfo = taskStore.get(taskId);
-                String finalText = collectChildFinalText(childSessionId);
-                if (taskInfo != null) {
-                    taskInfo.setStatus("completed");
-                    taskInfo.setResult(finalText);
-                }
-                // 收集子代理工具调用摘要 — 前端 TaskToolPart.vue 的 metadata.summary 依赖此数据
-                List<Map<String, Object>> summary = collectChildToolSummary(childSessionId);
-                Map<String, Object> metadata = new java.util.LinkedHashMap<>();
-                metadata.put("sessionId", childSessionId);
-                metadata.put("summary", summary);
-                metadata.put("finalText", finalText);
-                return Map.of("taskId", taskId, "description", description,
-                        "status", "completed", "subagentType", subagentType,
-                        "result", finalText,
-                        "metadata", metadata);
-            } catch (Exception e) {
-                log.error("Subtask delegation failed: {}", e.getMessage(), e);
+            if (shouldRunInBackground) {
                 TaskInfo taskInfo = taskStore.get(taskId);
                 if (taskInfo != null) {
-                    taskInfo.setStatus("failed");
+                    taskInfo.setStatus("running");
                 }
-                // 即使失败也返回 sessionId — 前端可导航到子会话查看错误详情
+                GlobalBus.INSTANCE.broadcast("task.updated", Map.of(
+                        "taskId", taskId,
+                        "sessionId", childSessionId,
+                        "status", "running",
+                        "executionMode", normalizedExecutionMode,
+                        "parallelGroupId", parallelGroupId == null ? "" : parallelGroupId
+                ));
+                final String bgTaskId = taskId;
+                final String bgDescription = description;
+                final String bgSubagentType = subagentType;
+                final String bgParallelGroupId = parallelGroupId;
+                final String bgExecutionMode = normalizedExecutionMode;
+                BACKGROUND_EXECUTOR.submit(() -> executeSubtask(bgTaskId, childSessionId, bgDescription, bgSubagentType, input, bgExecutionMode, bgParallelGroupId));
                 Map<String, Object> metadata = new java.util.LinkedHashMap<>();
                 metadata.put("sessionId", childSessionId);
+                metadata.put("summary", List.of());
+                metadata.put("finalText", "");
+                metadata.put("executionMode", normalizedExecutionMode);
+                metadata.put("parallelGroupId", parallelGroupId == null ? "" : parallelGroupId);
+                metadata.put("runInBackground", true);
                 return Map.of("taskId", taskId, "description", description,
-                        "status", "error", "subagentType", subagentType,
-                        "error", e.getMessage(),
+                        "status", "running", "subagentType", subagentType,
+                        "result", "Subtask is running in background",
                         "metadata", metadata);
             }
+
+            return executeSubtask(taskId, childSessionId, description, subagentType, input, normalizedExecutionMode, parallelGroupId);
         } catch (Exception e) {
             log.error("task error: {}", e.getMessage());
             return Map.of("error", "Failed to create task: " + e.getMessage());
         }
+    }
+
+    private Map<String, Object> executeSubtask(String taskId, String childSessionId, String description, String subagentType,
+                                               RunSubtaskInput input, String executionMode, String parallelGroupId) {
+        try {
+            subtaskRunner.run(input);
+            TaskInfo taskInfo = taskStore.get(taskId);
+            String finalText = collectChildFinalText(childSessionId);
+            if (taskInfo != null) {
+                taskInfo.setStatus("completed");
+                taskInfo.setResult(finalText);
+            }
+            List<Map<String, Object>> summary = collectChildToolSummary(childSessionId);
+            Map<String, Object> metadata = new java.util.LinkedHashMap<>();
+            metadata.put("sessionId", childSessionId);
+            metadata.put("summary", summary);
+            metadata.put("finalText", finalText);
+            metadata.put("executionMode", executionMode);
+            metadata.put("parallelGroupId", parallelGroupId == null ? "" : parallelGroupId);
+            metadata.put("runInBackground", false);
+            GlobalBus.INSTANCE.broadcast("task.updated", Map.of(
+                    "taskId", taskId,
+                    "sessionId", childSessionId,
+                    "status", "completed",
+                    "finalText", finalText,
+                    "executionMode", executionMode,
+                    "parallelGroupId", parallelGroupId == null ? "" : parallelGroupId
+            ));
+            return Map.of("taskId", taskId, "description", description,
+                    "status", "completed", "subagentType", subagentType,
+                    "result", finalText,
+                    "metadata", metadata);
+        } catch (Exception e) {
+            log.error("Subtask delegation failed: {}", e.getMessage(), e);
+            TaskInfo taskInfo = taskStore.get(taskId);
+            if (taskInfo != null) {
+                taskInfo.setStatus("failed");
+            }
+            Map<String, Object> metadata = new java.util.LinkedHashMap<>();
+            metadata.put("sessionId", childSessionId);
+            metadata.put("executionMode", executionMode);
+            metadata.put("parallelGroupId", parallelGroupId == null ? "" : parallelGroupId);
+            metadata.put("runInBackground", false);
+            GlobalBus.INSTANCE.broadcast("task.updated", Map.of(
+                    "taskId", taskId,
+                    "sessionId", childSessionId,
+                    "status", "failed",
+                    "error", e.getMessage(),
+                    "executionMode", executionMode,
+                    "parallelGroupId", parallelGroupId == null ? "" : parallelGroupId
+            ));
+            return Map.of("taskId", taskId, "description", description,
+                    "status", "error", "subagentType", subagentType,
+                    "error", e.getMessage(),
+                    "metadata", metadata);
+        }
+    }
+
+    private String normalizeExecutionMode(String executionMode) {
+        if (executionMode == null || executionMode.isBlank()) return EXECUTION_MODE_SERIAL;
+        String normalized = executionMode.trim().toLowerCase();
+        if (EXECUTION_MODE_PARALLEL.equals(normalized)) return EXECUTION_MODE_PARALLEL;
+        return EXECUTION_MODE_SERIAL;
+    }
+
+    private boolean shouldRunInBackground(String executionMode, Boolean runInBackground) {
+        if (Boolean.TRUE.equals(runInBackground)) return true;
+        return EXECUTION_MODE_PARALLEL.equals(executionMode);
+    }
+
+    static void setSubtaskRunnerForTest(SubtaskRunner runner) {
+        subtaskRunner = runner == null ? LoopSubtask::runSubtask : runner;
+    }
+
+    static void resetSubtaskRunnerForTest() {
+        subtaskRunner = LoopSubtask::runSubtask;
     }
 
     /**

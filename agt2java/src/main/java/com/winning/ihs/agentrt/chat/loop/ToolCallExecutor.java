@@ -12,6 +12,7 @@ import com.winning.ihs.agentrt.tools.base.ContextHolder;
 import org.springframework.ai.tool.ToolCallback;
 
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -35,6 +36,7 @@ public class ToolCallExecutor {
     private static final Set<String> SUSPEND_CAPABLE_TOOLS = Set.of(
             "question", "ask_question", "plan_enter", "plan_exit",
             "await_surface", "display_surface");
+    private static final String EXECUTION_MODE_PARALLEL = "parallel";
 
     /**
      * 执行所有待处理的工具调用。
@@ -55,6 +57,7 @@ public class ToolCallExecutor {
             if (MainLoopRunner.isAbortRequested(sessionId)) {
                 break;
             }
+            adaptTaskExecutionStrategy(toolPart);
             String signature = buildToolCallSignature(toolPart);
             if (!seenToolSignatures.add(signature)) {
                 // 同一轮内的重复工具调用兜底去重
@@ -99,6 +102,22 @@ public class ToolCallExecutor {
         }
 
         return suspended;
+    }
+
+    /** 模型声明 execution_mode=parallel 时，强制 task 走后台执行以获得真实并行。 */
+    static void adaptTaskExecutionStrategy(MessagePart toolPart) {
+        if (toolPart == null || toolPart.getState() == null) return;
+        if (!"task".equals(toolPart.getTool())) return;
+        Map<String, Object> input = toolPart.getState().getInput();
+        if (input == null || input.isEmpty()) return;
+        Object modeRaw = input.get("execution_mode");
+        String mode = modeRaw == null ? "" : String.valueOf(modeRaw).trim().toLowerCase(Locale.ROOT);
+        if (!EXECUTION_MODE_PARALLEL.equals(mode)) return;
+        Object runBg = input.get("run_in_background");
+        if (runBg instanceof Boolean b && b) return;
+        Map<String, Object> nextInput = new LinkedHashMap<>(input);
+        nextInput.put("run_in_background", true);
+        toolPart.getState().setInput(nextInput);
     }
 
     /**
