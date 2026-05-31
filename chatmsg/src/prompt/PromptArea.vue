@@ -253,15 +253,6 @@ function handleSendOrAbort() {
           <button
             type="button"
             class="session-footer-icon-btn session-footer-icon-btn--placeholder"
-            :aria-label="language.t('prompt.toolbar.subAgent')"
-            :title="language.t('prompt.toolbar.subAgent')"
-            tabindex="-1"
-          >
-            <Icon name="robot" size="small" />
-          </button>
-          <button
-            type="button"
-            class="session-footer-icon-btn session-footer-icon-btn--placeholder"
             :aria-label="language.t('prompt.toolbar.diffFile')"
             :title="language.t('prompt.toolbar.diffFile')"
             tabindex="-1"
