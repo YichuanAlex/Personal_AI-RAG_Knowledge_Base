@@ -59,6 +59,20 @@ class PlanExitToolTest {
             assertThat(metadata).containsEntry("originAgent", "dev");
             assertThat(metadata).containsEntry("autoExecutePlanTodos", true);
         }
+
+        @Test
+        void noOriginAgentMeansManualExecutionOnly() {
+            PlanTransitionStore.clear("test-session-plan-exit");
+
+            Map<String, Object> result = tool.planExit();
+            @SuppressWarnings("unchecked")
+            Map<String, Object> metadata = (Map<String, Object>) result.get("metadata");
+
+            assertThat(metadata).containsEntry("autoSwitch", false);
+            assertThat(metadata).containsEntry("autoExecutePlanTodos", false);
+            assertThat(metadata).containsEntry("requiresManualExecution", true);
+            assertThat(metadata).doesNotContainKeys("agent", "originAgent");
+        }
     }
 
     @Nested

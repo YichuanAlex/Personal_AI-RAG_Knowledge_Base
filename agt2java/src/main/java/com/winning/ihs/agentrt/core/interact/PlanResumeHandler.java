@@ -65,6 +65,10 @@ class PlanResumeHandler {
 
         String sessionID = req.getSessionID();
         String agent = resolveTargetAgent(isPlanEnter, sessionID);
+        if (isPlanExit && (agent == null || agent.isBlank())) {
+            log.info("plan resume: no origin agent, keep manual exit flow", Map.of("surfaceId", surfaceId, "sessionID", sessionID));
+            return;
+        }
 
         // 获取会话对应的计划文件路径
         Session session = SessionService.INSTANCE.getById(sessionID);
@@ -121,6 +125,6 @@ class PlanResumeHandler {
         if (origin != null && !origin.isBlank()) {
             return origin.trim();
         }
-        return "build";
+        return null;
     }
 }

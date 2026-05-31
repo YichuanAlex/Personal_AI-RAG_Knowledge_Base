@@ -13,7 +13,6 @@ import com.winning.ihs.agentrt.base.mapper.MapperHolder;
 import com.winning.ihs.agentrt.core.agents.AgentInfo;
 import com.winning.ihs.agentrt.core.avatar.AvatarHelper;
 import com.winning.ihs.agentrt.base.server.RequestCtx;
-import com.winning.ihs.agentrt.chat.handler.AfterLoopHandler;
 import com.winning.ihs.agentrt.chat.handler.AfterLoopResult;
 import com.winning.ihs.agentrt.chat.input.RunMainTurnInput;
 import com.winning.ihs.agentrt.chat.input.SessionProcessInput;
@@ -22,6 +21,7 @@ import com.winning.ihs.agentrt.chat.core.PromptService;
 import com.winning.ihs.agentrt.chat.core.PromptTemplate;
 import com.winning.ihs.agentrt.chat.core.SystemPromptBuilder;
 import com.winning.ihs.agentrt.chat.core.ToolResolver;
+import com.winning.ihs.agentrt.sess.content.PlanTransitionStore;
 import com.winning.ihs.agentrt.msg.convert.MessageConverter;
 import com.winning.ihs.agentrt.base.model.MessageInfo;
 import com.winning.ihs.agentrt.msg.core.MessageCreate;
@@ -72,7 +72,7 @@ public class LLMLoopTurn {
                 agent != null && agent.getPrompt() != null ? agent.getPrompt().length() : 0,
                 AvatarHelper.isAvatar(agent),
                 RequestCtx.currentUserId());
-        PromptTemplate template = getPromptTemplate(agentName, agent);
+        PromptTemplate template = getPromptTemplate(agentName, agent, sessionId);
 
         insertAgentSwitchReminder(input, agentName, agent, msgs);
 
@@ -144,16 +144,20 @@ public class LLMLoopTurn {
         }
         String planAgentKey = assistantMessage.getInfo().getAgent() != null
                 ? assistantMessage.getInfo().getAgent() : agentName;
+        String rememberedOriginAgent = PlanTransitionStore.peekOriginAgent(sessionId);
+        boolean enteredViaPlanEnter = rememberedOriginAgent != null && !rememberedOriginAgent.isBlank();
         if (PlanTurnGuard.isPlanAgent(planAgentKey)
+                && enteredViaPlanEnter
                 && !ctx.isSuspended()
                 && result != AfterLoopResult.SUSPEND
                 && !PlanTurnGuard.isConversationalOnly(userText)
                 && !PlanTurnGuard.hasSuccessfulTodoWrite(assistantMessage)
                 && ctx.getPlanTodoNudgeCount() < PlanTurnGuard.maxTodoNudgesPerTurn()) {
+            String lang = AgentRTProp.INSTANCE.getLanguage() == null ? "en" : AgentRTProp.INSTANCE.getLanguage();
             log.info("Plan turn missing todo_add for session {}, running one finalize pass (nudgeCount={})",
                     sessionId, ctx.getPlanTodoNudgeCount());
             ctx.incrementPlanTodoNudgeCount();
-            ctx.setNudgeMessage(new UserMessage(PlanTurnGuard.todoDeliverableReminder(AgentRTProp.INSTANCE.getLanguage())));
+            ctx.setNudgeMessage(new UserMessage(PlanTurnGuard.todoDeliverableReminder(lang)));
             assistantMessage.getInfo().setFinish(null);
             result = SessionProcessor.process(processInput);
         }
@@ -178,13 +182,13 @@ public class LLMLoopTurn {
 
     // ===== Helpers =====
 
-    private static PromptTemplate getPromptTemplate(String agentName, AgentInfo agentInfo) {
+    private static PromptTemplate getPromptTemplate(String agentName, AgentInfo agentInfo, String sessionId) {
         if (agentInfo == null) {
             agentInfo = AgentService.INSTANCE.getAgent(agentName);
         }
         if (agentInfo != null && agentInfo.getPrompt() != null) {
             PromptTemplate template = PromptTemplate.fromContent(agentName, agentInfo.getPrompt());
-            applyAgentToolAllowList(template, agentInfo);
+            applyAgentToolAllowList(template, agentInfo, sessionId);
             return template;
         }
         return PromptTemplate.defaultAsk();
@@ -233,12 +237,8 @@ public class LLMLoopTurn {
         }
     }
 
-    private static PromptTemplate getPromptTemplate(String agentName) {
-        return getPromptTemplate(agentName, AgentService.INSTANCE.getAgent(agentName));
-    }
-
     /** Plan 等智能体在 AgentInfo.tools.allow 中声明白名单，需同步到 PromptTemplate.enabledTools。 */
-    private static void applyAgentToolAllowList(PromptTemplate template, AgentInfo agentInfo) {
+    private static void applyAgentToolAllowList(PromptTemplate template, AgentInfo agentInfo, String sessionId) {
         if (template == null || agentInfo == null || agentInfo.getTools() == null) {
             return;
         }
@@ -246,7 +246,20 @@ public class LLMLoopTurn {
         if (allow == null || allow.isEmpty() || allow.contains("*")) {
             return;
         }
-        template.setEnabledTools(allow);
+        List<String> enabledTools = new ArrayList<>(allow);
+        // 手动切到 plan 智能体（无 plan_enter 记录）时，不向模型暴露 plan_exit，
+        // 退出规划由“切换到非 plan 智能体”承载。
+        if ("plan".equalsIgnoreCase(agentInfo.getName())) {
+            String originAgent = PlanTransitionStore.peekOriginAgent(sessionId);
+            boolean enteredViaPlanEnter = originAgent != null && !originAgent.isBlank();
+            if (!enteredViaPlanEnter) {
+                enabledTools.removeIf(t -> "plan_exit".equalsIgnoreCase(t));
+                // 手动 Plan 以自然对话为主，避免 ask_question/question 把会话挂成“等待答题表单”。
+                enabledTools.removeIf(t -> "ask_question".equalsIgnoreCase(t));
+                enabledTools.removeIf(t -> "question".equalsIgnoreCase(t));
+            }
+        }
+        template.setEnabledTools(enabledTools);
     }
 
     private static String userTextFrom(List<ChatMessage> msgs, MessageInfo lastUser) {

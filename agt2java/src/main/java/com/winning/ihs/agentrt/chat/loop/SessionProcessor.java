@@ -15,6 +15,7 @@ import com.winning.ihs.agentrt.chat.handler.DispatchResult;
 import com.winning.ihs.agentrt.chat.input.SessionProcessInput;
 import com.winning.ihs.agentrt.chat.state.ProcessorContext;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
+import com.winning.ihs.agentrt.sess.content.PlanTransitionStore;
 import com.winning.ihs.agentrt.msg.convert.MessageConverter;
 import com.winning.ihs.agentrt.msg.core.ChatMessage;
 import com.winning.ihs.agentrt.msg.core.ChatMsgType;
@@ -100,6 +101,18 @@ public class SessionProcessor {
                         ctx.setSuspended(true);
                         return AfterLoopResult.SUSPEND;
                     }
+                    // 手动进入 Plan（无 originAgent）时，todo_add 成功后应立即收束本轮并等待用户下一步，
+                    // 避免模型在同一轮反复追加 todo_add 导致“规划停不下来”。
+                    String currentAgent = ctx.getAssistantMessage().getInfo().getAgent();
+                    if (PlanTurnGuard.isPlanAgent(currentAgent)
+                            && PlanTurnGuard.hasSuccessfulTodoWrite(ctx.getAssistantMessage())) {
+                        String rememberedOriginAgent = PlanTransitionStore.peekOriginAgent(sessionId);
+                        boolean enteredViaPlanEnter = rememberedOriginAgent != null && !rememberedOriginAgent.isBlank();
+                        if (!enteredViaPlanEnter) {
+                            ctx.getAssistantMessage().getInfo().setFinish("end-turn");
+                            return AfterLoopHandler.run(ctx);
+                        }
+                    }
 
                     // POST_CHECK: 工具执行后主动检测上下文是否溢出，
                     // 在下一轮 LLM 调用前预防性压缩，避免 400 Bad Request
@@ -136,11 +149,14 @@ public class SessionProcessor {
                 // Plan 模式：禁止以纯文本长文收束，必须 todo_add 待办列表
                 String agentName = ctx.getAssistantMessage().getInfo().getAgent();
                 String userText = latestUserText(sessionId);
-                if (PlanTurnGuard.shouldNudgeForTodoWrite(
+                String rememberedOriginAgent = PlanTransitionStore.peekOriginAgent(sessionId);
+                boolean enteredViaPlanEnter = rememberedOriginAgent != null && !rememberedOriginAgent.isBlank();
+                if (enteredViaPlanEnter && PlanTurnGuard.shouldNudgeForTodoWrite(
                         agentName, userText, ctx.getAssistantMessage(), ctx.isSuspended(),
                         ctx.getPlanTodoNudgeCount())) {
+                    String lang = AgentRTProp.INSTANCE.getLanguage() == null ? "en" : AgentRTProp.INSTANCE.getLanguage();
                     ctx.incrementPlanTodoNudgeCount();
-                    ctx.setNudgeMessage(new SystemMessage(PlanTurnGuard.todoDeliverableReminder(AgentRTProp.INSTANCE.getLanguage())));
+                    ctx.setNudgeMessage(new SystemMessage(PlanTurnGuard.todoDeliverableReminder(lang)));
                     continue;
                 }
 

@@ -23,14 +23,14 @@ import java.util.Map;
 public class PlanExitTool {
 
     private static final String PROMPT_EN =
-            "Call this tool when planning is complete and you are ready to leave plan mode.\n\n" +
+            "Call this tool only when the plan flow was entered via plan_enter and planning is complete.\n\n" +
             "Use it after todo_add has produced a pending plan and no further planning steps are needed.\n\n" +
-            "This tool exits plan mode and returns control to the origin agent so execution can continue there.";
+            "If plan agent was selected manually by the user, do NOT call this tool; user switching to a non-plan agent is the manual exit.";
 
     private static final String PROMPT_ZH =
-            "当规划完成并准备退出 Plan 模式时调用此工具。\n\n" +
+            "仅当本轮规划是通过 plan_enter 进入，且规划完成时，才调用此工具。\n\n" +
             "应在 todo_add 已输出 pending 计划、且无需继续规划时调用。\n\n" +
-            "该工具会退出 Plan 模式，并把控制权回切到进入 Plan 前的 originAgent 继续执行。";
+            "若是用户手动选择了 plan 智能体，不要调用此工具；用户切换到非 plan 智能体即视为手动退出规划。";
 
     /** 根据语言配置返回提示词 */
     public static String prompt() {
@@ -43,17 +43,17 @@ public class PlanExitTool {
 
     public static final String TOOL_ID = "plan_exit";
 
-    @Tool(name = "plan_exit", description = "Call this tool when planning is complete. It exits plan mode, switches back to the origin agent (the agent before plan_enter), and emits an auto-run signal so pending todos can continue execution outside plan mode.")
+    @Tool(name = "plan_exit", description = "Call this tool only for plan_enter -> plan_exit auto-planning flows. It exits plan mode, switches back to the origin agent (the agent before plan_enter), and emits an auto-run signal so pending todos can continue execution outside plan mode. If user selected plan agent manually, do not call this tool.")
     public Map<String, Object> planExit() {
         log.info("=== Tool call: plan_exit ===");
         String sessionID = ContextHolder.getSessionID();
         if (sessionID == null) sessionID = "unknown";
 
         String lang = AgentRTProp.INSTANCE.getLanguage();
-        String originAgent = PlanTransitionStore.consumeOriginAgent(sessionID);
-        if (originAgent == null || originAgent.isBlank()) {
-            originAgent = fallbackOriginAgent();
-        }
+        String rememberedOriginAgent = PlanTransitionStore.consumeOriginAgent(sessionID);
+        String normalizedOriginAgent = rememberedOriginAgent == null ? "" : rememberedOriginAgent.trim();
+        boolean autoResumeEnabled = !normalizedOriginAgent.isBlank();
+        String originAgent = autoResumeEnabled ? normalizedOriginAgent : null;
 
         // 计算 plan 文件路径（与 PlanResumeHandler 对齐）
         String worktree = Instance.worktree();
@@ -63,28 +63,34 @@ public class PlanExitTool {
         } catch (Exception ignored) {}
 
         Map<String, Object> metadata = new LinkedHashMap<>();
-        metadata.put("autoSwitch", true);
-        metadata.put("agent", originAgent);
-        metadata.put("originAgent", originAgent);
         metadata.put("planFile", planFile);
-        metadata.put("autoExecutePlanTodos", true);
         metadata.put("trigger", "plan_exit");
+        if (autoResumeEnabled) {
+            metadata.put("autoSwitch", true);
+            metadata.put("agent", originAgent);
+            metadata.put("originAgent", originAgent);
+            metadata.put("autoExecutePlanTodos", true);
+            metadata.put("requiresManualExecution", false);
+        } else {
+            // 手动选择 plan 智能体的场景：退出后不自动切换、不自动执行，交由用户手动触发。
+            metadata.put("autoSwitch", false);
+            metadata.put("autoExecutePlanTodos", false);
+            metadata.put("requiresManualExecution", true);
+        }
+
+        String output = autoResumeEnabled
+                ? ("zh".equals(lang)
+                    ? ("已退出规划模式，回切到 " + originAgent + " 并准备自动执行待办")
+                    : ("Exited plan mode, switching back to " + originAgent + " and preparing auto execution"))
+                : ("zh".equals(lang)
+                    ? "已退出规划模式。请手动切换到目标智能体并点击“开始执行”。"
+                    : "Exited plan mode. Please switch to the target agent and click Start Execution.");
 
         return Map.of(
                 "__suspend", true,
                 "title", "zh".equals(lang) ? "退出规划模式" : "Exit Plan Mode",
-                "output", "zh".equals(lang)
-                        ? ("已退出规划模式，回切到 " + originAgent + " 并准备自动执行待办")
-                        : ("Exited plan mode, switching back to " + originAgent + " and preparing auto execution"),
+                "output", output,
                 "metadata", metadata
         );
-    }
-
-    private static String fallbackOriginAgent() {
-        String defaultAgent = AgentRTProp.INSTANCE.getDefaultAgent();
-        if (defaultAgent != null && !defaultAgent.isBlank() && !"plan".equalsIgnoreCase(defaultAgent.trim())) {
-            return defaultAgent.trim();
-        }
-        return "build";
     }
 }
