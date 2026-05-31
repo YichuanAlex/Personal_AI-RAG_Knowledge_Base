@@ -44,6 +44,7 @@ public class ProcessorContext {
     private int planTodoNudgeCount = 0; // Plan 模式：强制收束 todo_add 的提醒次数
     private int autoExecuteNudgeCount = 0; // 非 Plan 模式：todo_add 后推动自动执行的提醒次数
     private int finalReportNudgeCount = 0; // 批量执行：全部待办完成后推动输出完整报告
+    private int todoExecutionNudgeCount = 0; // 单条待办执行：过早宣称全部完成时的纠正次数
     private MessageReplacer replacer; // 消息替换器（PTL 错误拦截时用于触发压缩管道）
 
     public ProcessorContext(ChatMessage assistantMessage, String sessionID,
@@ -125,6 +126,10 @@ public class ProcessorContext {
     public int incrementFinalReportNudgeCount() { return ++finalReportNudgeCount; }
 
     public int getFinalReportNudgeCount() { return finalReportNudgeCount; }
+
+    public int incrementTodoExecutionNudgeCount() { return ++todoExecutionNudgeCount; }
+
+    public int getTodoExecutionNudgeCount() { return todoExecutionNudgeCount; }
 
     public boolean isBlocked() { return blocked; }
     public boolean isNeedsCompaction() { return needsCompaction; }

@@ -168,7 +168,8 @@ public class ChatController {
             if (content.isEmpty()) {
                 return ResponseEntity.badRequest().build();
             }
-            log.info("Async todo execute received for session {}: {}", sessionID, content);
+            String enrichedContent = com.winning.ihs.agentrt.chat.loop.TodoTurnGuard.enrichExecutionPrompt(sessionID, content);
+            log.info("Async todo execute received for session {}: {}", sessionID, enrichedContent);
             String resolvedModelId = PromptRequestResolver.resolveModelId(request);
             final String workspaceDir = resolveWorkspaceDirectory(directory, sessionID);
             final String capturedUserId = RequestCtx.currentUserId();
@@ -177,7 +178,7 @@ public class ChatController {
                     InstanceContext.run(workspaceDir, () -> {
                 try {
                     PromptService.INSTANCE.promptSyntheticUser(
-                            sessionID, content, request.getAgent(), resolvedModelId, request.getSystem());
+                            sessionID, enrichedContent, request.getAgent(), resolvedModelId, request.getSystem());
                     // prompt.complete / prompt.error are already broadcast by MainLoopRunner's finally block.
                 } catch (Exception e) {
                     String stackTrace = e.toString();

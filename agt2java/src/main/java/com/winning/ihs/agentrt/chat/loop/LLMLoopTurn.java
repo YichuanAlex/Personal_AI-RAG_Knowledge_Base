@@ -22,6 +22,7 @@ import com.winning.ihs.agentrt.chat.core.PromptTemplate;
 import com.winning.ihs.agentrt.chat.core.SystemPromptBuilder;
 import com.winning.ihs.agentrt.chat.core.ToolResolver;
 import com.winning.ihs.agentrt.sess.content.PlanTransitionStore;
+import com.winning.ihs.agentrt.sess.content.SessionTodo;
 import com.winning.ihs.agentrt.msg.convert.MessageConverter;
 import com.winning.ihs.agentrt.base.model.MessageInfo;
 import com.winning.ihs.agentrt.msg.core.MessageCreate;
@@ -160,6 +161,39 @@ public class LLMLoopTurn {
             ctx.setNudgeMessage(new UserMessage(PlanTurnGuard.todoDeliverableReminder(lang)));
             assistantMessage.getInfo().setFinish(null);
             result = SessionProcessor.process(processInput);
+        }
+
+        String lang = AgentRTProp.INSTANCE.getLanguage() == null ? "en" : AgentRTProp.INSTANCE.getLanguage();
+        TodoTurnGuard.ExecutionPrompt executionPrompt = TodoTurnGuard.parseExecutionPrompt(userText);
+        if (executionPrompt != null
+                && !ctx.isSuspended()
+                && result != AfterLoopResult.SUSPEND
+                && TodoTurnGuard.shouldNudgeForPrematureBatchCompletion(
+                        sessionId, userText, assistantMessage, ctx.isSuspended(), ctx.getTodoExecutionNudgeCount())) {
+            log.info("Todo execution turn claimed batch completion prematurely for session {}, nudgeCount={}",
+                    sessionId, ctx.getTodoExecutionNudgeCount());
+            ctx.incrementTodoExecutionNudgeCount();
+            ctx.setNudgeMessage(new UserMessage(
+                    TodoTurnGuard.prematureBatchCompletionReminder(lang, executionPrompt)));
+            assistantMessage.getInfo().setFinish(null);
+            result = SessionProcessor.process(processInput);
+        }
+
+        if (executionPrompt != null
+                && !ctx.isSuspended()
+                && TodoTurnGuard.isSuccessfulExecutionFinish(assistantMessage.getInfo().getFinish(), ctx.isSuspended())
+                && executionPrompt.todoContent() != null
+                && !executionPrompt.todoContent().isBlank()) {
+            SessionTodo.UpdateResult completion = TodoTurnGuard.tryCompleteMatchingInProgressTodo(
+                    sessionId, executionPrompt.todoContent());
+            if (completion.isOk()) {
+                log.info("Todo execution end-turn safety net marked in_progress todo completed for session {}",
+                        sessionId);
+            } else if (!"no in_progress todo".equals(completion.getError())
+                    && !"in_progress content mismatch".equals(completion.getError())) {
+                log.warn("Todo execution end-turn safety net skipped for session {}: {}",
+                        sessionId, completion.getError());
+            }
         }
 
         // 9. 持久化 assistant message 更新
@@ -337,16 +371,12 @@ public class LLMLoopTurn {
     private static String loadMemoryPreload(String sessionId) {
         List<ChatMessage> msgs = MessageService.INSTANCE.getMessages(sessionId);
         String userQuery = "";
-        for (ChatMessage msg : msgs) {
-            if (msg.getInfo().getMessageType() == ChatMsgType.USER) {
-                for (MessagePart part : msg.getParts()) {
-                    if (part.getType() == MsgPartType.TEXT && part.getText() != null) {
-                        userQuery = part.getText();
-                        break;
-                    }
-                }
-                break;
-            }
+        for (int i = msgs.size() - 1; i >= 0; i--) {
+            ChatMessage msg = msgs.get(i);
+            if (msg == null || msg.getInfo() == null) continue;
+            if (msg.getInfo().getMessageType() != ChatMsgType.USER) continue;
+            userQuery = textFromMessage(msg);
+            if (!userQuery.isBlank()) break;
         }
         if (userQuery.isEmpty()) return "";
         String userId = RequestCtx.currentUserId();

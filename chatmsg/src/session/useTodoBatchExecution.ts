@@ -153,6 +153,8 @@ export function useTodoBatchExecution(sessionID: Ref<string>, todos: Ref<Todo[]>
   const pendingLivePlanExitSignal = ref<PlanExitAutoRunSignal | null>(null)
   /** 本轮 execute 发出前已有的 assistant 消息数，busy 阶段忽略旧消息 */
   let executionBaselineAssistantCount = 0
+  /** 本轮 execute 发出后至少应有的 user 消息数（防止 prompt 尚未入库时误用上一轮 assistant） */
+  let executionRequiredMinUserCount = 0
   /** 当前待办 execute 请求发出时间（ms）；完成判定必须匹配该时间之后的 assistant 回复 */
   let currentExecutionStartedAt = 0
   /** 已发出 execute prompt、等待 idle 完成判定的队列下标；-1 表示不在等待 */
@@ -336,44 +338,10 @@ export function useTodoBatchExecution(sessionID: Ref<string>, todos: Ref<Todo[]>
     ].join("\n")
   }
 
-  function evaluateCurrentTodoCompletion(sid: string): {
-    complete: boolean
-    pause: boolean
-    reason?: string
-  } {
-    if (awaitingIdleForIndex < 0 || awaitingIdleForIndex !== orchestratorCurrentIndex.value) {
-      return { complete: false, pause: false }
-    }
-
-    const sessionIdle = data.store.session_status[sid]?.type === "idle"
-    if (!sessionIdle) {
-      return { complete: false, pause: false }
-    }
-
-    const turn =
-      assistantAfterLastUserMessage(sid, data.store) ?? latestAssistantMessage(sid, data.store)
-    if (!turn) {
-      return { complete: false, pause: false }
-    }
-    if (assistantMessageTimestamp(turn.message) < currentExecutionStartedAt) {
-      return { complete: false, pause: false }
-    }
-
-    const messages = (data.store.message?.[sid] ?? []) as AssistantMessageLite[]
-    const assistantCount = countAssistantMessages(messages)
-    if (assistantCount <= executionBaselineAssistantCount) {
-      // 同一条 assistant 被原地更新 finish 时 count 不变，session 已 idle 则仍视为本轮回复
-      const latest = latestAssistantMessage(sid, data.store)
-      if (
-        !latest ||
-        assistantMessageTimestamp(latest.message) < currentExecutionStartedAt ||
-        !isAssistantTurnComplete(latest.message.finish)
-      ) {
-        return { complete: false, pause: false }
-      }
-    }
-
-    const { message, text } = turn
+  function evaluateAssistantTurn(
+    message: AssistantMessageLite,
+    text: string,
+  ): { complete: boolean; pause: boolean; reason?: string } {
     const finish = message.finish
 
     if (finish === "aborted" || finish === "error" || message.error) {
@@ -400,6 +368,53 @@ export function useTodoBatchExecution(sessionID: Ref<string>, todos: Ref<Todo[]>
       return { complete: true, pause: false }
     }
 
+    return { complete: false, pause: false }
+  }
+
+  function evaluateCurrentTodoCompletion(sid: string): {
+    complete: boolean
+    pause: boolean
+    reason?: string
+  } {
+    if (awaitingIdleForIndex < 0 || awaitingIdleForIndex !== orchestratorCurrentIndex.value) {
+      return { complete: false, pause: false }
+    }
+
+    const sessionIdle = data.store.session_status[sid]?.type === "idle"
+    if (!sessionIdle) {
+      return { complete: false, pause: false }
+    }
+
+    const messages = (data.store.message?.[sid] ?? []) as AssistantMessageLite[]
+    const userCount = messages.filter((m) => m.role === "user").length
+    if (userCount < executionRequiredMinUserCount) {
+      return { complete: false, pause: false }
+    }
+
+    const turn = assistantAfterLastUserMessage(sid, data.store)
+    const assistantCount = countAssistantMessages(messages)
+
+    if (turn) {
+      if (assistantMessageTimestamp(turn.message) < currentExecutionStartedAt) {
+        return { complete: false, pause: false }
+      }
+      return evaluateAssistantTurn(turn.message, turn.text)
+    }
+
+    if (assistantCount <= executionBaselineAssistantCount) {
+      // 同一条 assistant 被原地更新 finish 时 count 不变，session 已 idle 则仍视为本轮回复
+      const latest = latestAssistantMessage(sid, data.store)
+      if (
+        !latest ||
+        assistantMessageTimestamp(latest.message) < currentExecutionStartedAt ||
+        !isAssistantTurnComplete(latest.message.finish)
+      ) {
+        return { complete: false, pause: false }
+      }
+      return evaluateAssistantTurn(latest.message, latest.text)
+    }
+
+    // execute prompt 已入库但尚无对应 assistant 回复
     return { complete: false, pause: false }
   }
 
@@ -471,6 +486,7 @@ export function useTodoBatchExecution(sessionID: Ref<string>, todos: Ref<Todo[]>
     const prompt = buildSingleTodoExecutionPrompt(todo, idx + 1, queue.length)
     const messages = (data.store.message?.[sid] ?? []) as AssistantMessageLite[]
     executionBaselineAssistantCount = countAssistantMessages(messages)
+    executionRequiredMinUserCount = messages.filter((m) => m.role === "user").length + 1
     currentExecutionStartedAt = Date.now()
     if (data.sendSinglePrompt) {
       data.sendSinglePrompt(sid, prompt, agent)
@@ -515,9 +531,9 @@ export function useTodoBatchExecution(sessionID: Ref<string>, todos: Ref<Todo[]>
       }
 
       orchestratorError.value = null
-      awaitingIdleForIndex = -1
 
       // 标当前条 completed（TodoUpdateTool 已移除，前端编排器负责状态推进）
+      // 必须在 updateTodoStatus 成功后才清除 awaitingIdle 并推进索引，防止 pendingIdleRetry 误判或 UI 先行宣告完成
       if (currentTodo?.id && data.updateTodoStatus) {
         try {
           await data.updateTodoStatus(sid, currentTodo.id, "completed")
@@ -526,7 +542,13 @@ export function useTodoBatchExecution(sessionID: Ref<string>, todos: Ref<Todo[]>
           finishOrchestrator(false)
           return
         }
+      } else if (currentTodo?.id) {
+        orchestratorError.value = `标记 completed 失败: 缺少 updateTodoStatus 回调`
+        finishOrchestrator(false)
+        return
       }
+
+      awaitingIdleForIndex = -1
 
       orchestratorCurrentIndex.value = idx + 1
       if (orchestratorCurrentIndex.value >= orchestratorQueue.value.length) {
@@ -553,6 +575,7 @@ export function useTodoBatchExecution(sessionID: Ref<string>, todos: Ref<Todo[]>
     orchestratorError.value = null
     orchestratorFinishedOnce.value = false
     executionBaselineAssistantCount = 0
+    executionRequiredMinUserCount = 0
     currentExecutionStartedAt = 0
     awaitingIdleForIndex = -1
     pendingIdleRetry = false
@@ -565,6 +588,7 @@ export function useTodoBatchExecution(sessionID: Ref<string>, todos: Ref<Todo[]>
     orchestratorQueue.value = []
     orchestratorFinishedOnce.value = markFinishedOnce
     executionBaselineAssistantCount = 0
+    executionRequiredMinUserCount = 0
     currentExecutionStartedAt = 0
     awaitingIdleForIndex = -1
     pendingIdleRetry = false
