@@ -42,6 +42,54 @@ public final class DigitalSpaceMcpLoader {
         return result;
     }
 
+    /** 用户仓 {@code resource/mcp/}：catalog yaml + 子目录 connection */
+    public static List<McpResource> scanUserMcpRoot(Path mcpRoot, String sourceId, int priority) {
+        if (!Files.isDirectory(mcpRoot)) {
+            return List.of();
+        }
+        List<McpResource> result = new ArrayList<>();
+        result.addAll(scanMcpCatalog(mcpRoot.resolve("mcp.yaml"), sourceId, priority));
+        try (var stream = Files.list(mcpRoot)) {
+            for (Path dir : stream.filter(Files::isDirectory).sorted().toList()) {
+                String name = dir.getFileName().toString();
+                if (name.startsWith(".")) continue;
+                if (result.stream().anyMatch(r -> r.name().equals(name))) continue;
+                McpConfig config = parseConnection(dir);
+                if (config == null) continue;
+                result.add(new McpResource(name, config, sourceId, priority));
+            }
+        } catch (Exception e) {
+            log.warn("Failed to scan user MCP root {}: {}", mcpRoot, e.getMessage());
+        }
+        return result;
+    }
+
+    @SuppressWarnings("unchecked")
+    static List<McpResource> scanMcpCatalog(Path catalogFile, String sourceId, int priority) {
+        if (!Files.isRegularFile(catalogFile)) {
+            return List.of();
+        }
+        try {
+            Map<String, Object> root = parseYamlMap(Files.readString(catalogFile), false);
+            if (root == null) return List.of();
+            Object mcpNode = root.get("mcp");
+            if (!(mcpNode instanceof Map<?, ?> mcpMap) || mcpMap.isEmpty()) {
+                return List.of();
+            }
+            List<McpResource> result = new ArrayList<>();
+            for (Map.Entry<?, ?> entry : mcpMap.entrySet()) {
+                if (!(entry.getValue() instanceof Map<?, ?> cfgMap)) continue;
+                McpConfig config = toMcpConfig((Map<String, Object>) cfgMap);
+                if (config == null) continue;
+                result.add(new McpResource(String.valueOf(entry.getKey()), config, sourceId, priority));
+            }
+            return result;
+        } catch (Exception e) {
+            log.warn("Failed to parse MCP catalog {}: {}", catalogFile, e.getMessage());
+            return List.of();
+        }
+    }
+
     @SuppressWarnings("unchecked")
     static McpConfig parseConnection(Path mcpDir) {
         for (String fileName : List.of("connection.yaml", "connection.yml", "connection.md")) {

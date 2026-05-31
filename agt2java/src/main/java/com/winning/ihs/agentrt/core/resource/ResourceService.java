@@ -3,6 +3,7 @@ package com.winning.ihs.agentrt.core.resource;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.config.McpConfig;
 import com.winning.ihs.agentrt.core.digitalspace.DigitalSpacePathResolver;
+import com.winning.ihs.agentrt.core.digitalspace.DigitalSpaceUserResolver;
 import com.winning.ihs.agentrt.core.mcpsdk.McpClientService;
 import com.winning.ihs.agentrt.core.skills.SkillService;
 import org.slf4j.Logger;
@@ -159,7 +160,7 @@ public class ResourceService {
                               List<DigitalSpaceMcpLoader.McpResource> mcps,
                               List<ResourceScanner.A2uiScanDir> a2ui) {
         Path userRepo = DigitalSpacePathResolver.userRepo(props, userId);
-        scanRepoRoot(props, userRepo, "user-" + userId, PRIORITY_USER, allEntries, mcps, a2ui);
+        scanRepoRoot(props, userRepo, "user-" + DigitalSpaceUserResolver.resolveUsername(userId), PRIORITY_USER, allEntries, mcps, a2ui);
     }
 
     private void scanRepoRoot(AgentRTProp props, Path repoRoot, String sourceLabel, int priority,
@@ -168,17 +169,23 @@ public class ResourceService {
                               List<ResourceScanner.A2uiScanDir> a2ui) {
         if (!Files.isDirectory(repoRoot)) return;
 
-        Path skillsRoot = repoRoot.resolve(ResourceType.SKILL.dirName());
+        Path resourceRoot = DigitalSpacePathResolver.resolveResourceRoot(repoRoot);
+
+        Path skillsRoot = resourceRoot.resolve(ResourceType.SKILL.dirName());
         allEntries.addAll(scanner.scanSkillRoots(skillsRoot, sourceLabel, priority));
 
-        Path mcpRoot = repoRoot.resolve(ResourceType.MCP.dirName());
-        for (DigitalSpaceMcpLoader.McpResource mcp : DigitalSpaceMcpLoader.scanMcpDir(mcpRoot, sourceLabel, priority)) {
+        Path mcpRoot = resourceRoot.resolve(ResourceType.MCP.dirName());
+        boolean userResourceLayout = !resourceRoot.equals(repoRoot);
+        List<DigitalSpaceMcpLoader.McpResource> mcpScanned = userResourceLayout
+                ? DigitalSpaceMcpLoader.scanUserMcpRoot(mcpRoot, sourceLabel, priority)
+                : DigitalSpaceMcpLoader.scanMcpDir(mcpRoot, sourceLabel, priority);
+        for (DigitalSpaceMcpLoader.McpResource mcp : mcpScanned) {
             if (mcps.stream().noneMatch(m -> m.name().equals(mcp.name()))) {
                 mcps.add(mcp);
             }
         }
 
-        Path a2uiRoot = repoRoot.resolve(ResourceType.A2UI.dirName());
+        Path a2uiRoot = resourceRoot.resolve(ResourceType.A2UI.dirName());
         if (Files.isDirectory(a2uiRoot)) {
             a2ui.add(new ResourceScanner.A2uiScanDir(sourceLabel, a2uiRoot));
             allEntries.addAll(scanner.scanA2uiRoots(a2uiRoot, sourceLabel, priority));

@@ -58,7 +58,12 @@ public class ResourceScanner {
             return entries;
         }
         try (var stream = Files.list(a2uiRoot)) {
-            for (Path child : stream.filter(Files::isDirectory).sorted().toList()) {
+            for (Path child : stream.sorted().toList()) {
+                if (Files.isRegularFile(child)) {
+                    addFlatA2uiFile(child, sourceId, priority, entries);
+                    continue;
+                }
+                if (!Files.isDirectory(child)) continue;
                 String templateId = child.getFileName().toString();
                 if (DigitalSpacePathResolver.isHiddenOrResourceDir(templateId)) continue;
                 collectA2uiFiles(child, templateId, sourceId, priority, entries);
@@ -68,6 +73,24 @@ public class ResourceScanner {
         }
         collectA2uiFiles(a2uiRoot, "root", sourceId, priority, entries);
         return entries;
+    }
+
+    private void addFlatA2uiFile(Path file, String sourceId, int priority, List<ResourceEntry> entries) {
+        String lower = file.getFileName().toString().toLowerCase();
+        if (!lower.endsWith(".json") && !lower.endsWith(".yaml") && !lower.endsWith(".yml")) {
+            return;
+        }
+        String templateId = file.getFileName().toString();
+        int dot = templateId.lastIndexOf('.');
+        if (dot > 0) templateId = templateId.substring(0, dot);
+        entries.add(new ResourceEntry(
+                ResourceType.A2UI,
+                templateId,
+                file,
+                file.getParent(),
+                sourceId,
+                priority
+        ));
     }
 
     private void collectA2uiFiles(Path dir, String templateId, String sourceId, int priority,

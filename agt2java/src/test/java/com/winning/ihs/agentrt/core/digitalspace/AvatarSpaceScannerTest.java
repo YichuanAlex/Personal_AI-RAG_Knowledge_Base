@@ -90,6 +90,7 @@ class AvatarSpaceScannerTest {
     void skipsHiddenAndResourceDirs() throws IOException {
         Path userRepo = tempDir.resolve("users/chen");
         Files.createDirectories(userRepo.resolve("skills"));
+        Files.createDirectories(userRepo.resolve("resource"));
         Files.createDirectories(userRepo.resolve(".git"));
         Files.createDirectories(userRepo.resolve("instance"));
 
