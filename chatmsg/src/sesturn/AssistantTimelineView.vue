@@ -298,7 +298,9 @@ function collapseReasoningRuns(groups: Group[]): Group[] {
       continue
     }
     let j = i
-    while (j < groups.length && groups[j].kind === "part" && groups[j].part.type === "reasoning") {
+    while (j < groups.length) {
+      const candidate = groups[j]
+      if (candidate.kind !== "part" || candidate.part.type !== "reasoning") break
       j++
     }
     const run = groups.slice(i, j)

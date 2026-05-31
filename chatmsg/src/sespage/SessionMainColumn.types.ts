@@ -24,6 +24,12 @@ export interface AgentOption {
   description?: string
   mode?: string
   hidden?: boolean
+  __avatar?: {
+    userId: string
+    instanceId: string
+    avatarUrl?: string
+    instanceName?: string
+  }
 }
 
 /** 模型提供商选项（从后端 /provider 接口获取） */

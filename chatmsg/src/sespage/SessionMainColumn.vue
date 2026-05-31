@@ -12,7 +12,6 @@ import { getSessionTodosForUi } from "../session/sessionTodoUiState"
 import type { PermissionRequest } from "../prompt/PromptArea.types"
 import { resolveQueryFileContent } from "../prompt/resolveQueryFileContent"
 import { SessionPageBiz } from "./SessionPageBiz"
-import { Encode } from "../shared/agutils/Encode"
 import botAvatarUrl from "../widget/assets/机器人.svg"
 import maleAvatarUrl from "../widget/assets/男性.svg"
 import type { SessionMainColumnProps, ShortcutItem, TitleBarMenuItem, AgentOption, ProviderOption } from "./SessionMainColumn.types"
@@ -20,6 +19,7 @@ import { fileExtDisplayLabel } from "../msgpart/message/formatBytes"
 import type { InlineTriggerSubmitResult } from "../prompt/inline-trigger.types"
 import type { Todo } from "../shared/sdk"
 import { useSessionAgentProviderCatalog } from "../session/useSessionAgentProviderCatalog"
+import type { SessionDataStore } from "../session/SessionDataContext"
 
 
 /** 须与 withDefaults 里 contentBg 默认值一致：只铺外层 .session-content，内层对话「纸张」仍为白底 */
@@ -111,7 +111,9 @@ const onSaveAsQuery = computed(() => saveQueryHandlers.value.handleSessionSaveAs
 const titleBarLanguage = computed(() => props.deps.language as unknown as { t: (key: string) => string })
 
 function navigateBack() {
-  props.deps.navigate(`/${Encode.base64Encode(props.deps.params.dir ?? "")}/session/${props.state.info()?.parentID}`)
+  const parentID = props.state.info()?.parentID
+  if (!parentID) return
+  props.deps.navigate(`/session/${parentID}`)
 }
 
 function onTitleKeyDown(event: KeyboardEvent) {
@@ -158,7 +160,7 @@ const latestSessionTodosRaw = computed((): Todo[] => {
   const sid = props.state.persistedSessionId()
   if (sid) {
     const fromStore = props.deps.sync.data.todo?.[sid]
-    if (fromStore && fromStore.length > 0) return fromStore
+    if (Array.isArray(fromStore) && fromStore.length > 0) return fromStore as Todo[]
   }
   // Fallback：从消息流中反向扫描 todo_add/todo_get part
   const messages = props.state.messages()
@@ -186,11 +188,7 @@ const latestSessionTodos = computed((): Todo[] => {
   const sid = props.state.persistedSessionId()
   if (!sid) return latestSessionTodosRaw.value
   const raw = latestSessionTodosRaw.value
-  const store = props.deps.sync.data as {
-    todo?: Record<string, Todo[] | undefined>
-    message?: Record<string, { id: string }[] | undefined>
-    part?: Record<string, Part[] | undefined>
-  }
+  const store = props.deps.sync.data as Pick<SessionDataStore, "todo">
   return getSessionTodosForUi(store, sid, raw)
 })
 

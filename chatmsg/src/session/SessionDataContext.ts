@@ -9,7 +9,6 @@ import type {
 } from "../shared/sdk"
 import type { PermissionResponse } from "./types"
 import { SimpleContext } from "../runtime/context/SimpleContext"
-import { encodeWorkspaceDirectoryForUrl } from "../runtime/paths/SessionPathUtils"
 import { PreloadMultiFileDiffResult } from "@pierre/diffs/ssr"
 
 /** Surface 请求类型（对应后端 SurfaceRequest schema） */
@@ -18,6 +17,7 @@ export type SurfaceRequest = {
   sessionID: string
   surfaceId: string
   tool?: { messageID: string; callID: string }
+  payload?: Record<string, unknown>
 }
 
 /** 问题控件类型 */
@@ -103,6 +103,7 @@ export type QuestionReplyFn = (input: { requestID: string; answers: string[][] }
 export type QuestionRejectFn = (input: { requestID: string }) => void
 
 export type NavigateToSessionFn = (sessionID: string) => void
+export type OpenChildSessionOverlayFn = (sessionID: string) => void
 
 /** 编排器回调：按 id 单条更新 todo 状态（调 PUT /session/{sid}/todo/{todoId}） */
 export type UpdateTodoStatusFn = (sessionID: string, todoId: string, status: string) => Promise<void>
@@ -132,6 +133,7 @@ export type SessionDataContextProviderProps = {
   onQuestionReply?: QuestionReplyFn
   onQuestionReject?: QuestionRejectFn
   onNavigateToSession?: NavigateToSessionFn
+  onOpenChildSessionOverlay?: OpenChildSessionOverlayFn
     /** 编排器回调：按 id 单条更新 todo 状态（调 PUT /session/{sid}/todo/{todoId}） */
   onUpdateTodoStatus?: UpdateTodoStatusFn
   /** 编排器回调：发送单条执行 prompt（调 POST /session/{sid}/prompt_async） */
@@ -171,6 +173,8 @@ export type SessionData = {
   requestScrollToBottom?: RequestScrollToBottomFn
   /** 未传 `onNavigateToSession` 时由库内默认实现跳转（与 useSessionList 路径一致） */
   navigateToSession: NavigateToSessionFn
+  /** 子会话覆盖层打开（宿主可选实现） */
+  openChildSessionOverlay?: OpenChildSessionOverlayFn
 }
 
 /**
@@ -192,11 +196,10 @@ export function isInteractFormExpired(
 }
 
 function defaultNavigateToSession(directory: string, sessionID: string) {
-  const dir = directory?.trim()
-  if (!dir || !sessionID) return
-  const encoded = encodeWorkspaceDirectoryForUrl(dir)
+  void directory
+  if (!sessionID) return
   if (typeof window !== "undefined") {
-    window.location.assign(`/${encoded}/session/${sessionID}`)
+    window.location.assign(`/session/${sessionID}`)
   }
 }
 
@@ -236,6 +239,7 @@ const bundle = SimpleContext.create({
       getCurrentAgentName: props.getCurrentAgentName,
       requestScrollToBottom: props.requestScrollToBottom,
       navigateToSession,
+      openChildSessionOverlay: props.onOpenChildSessionOverlay,
     }
   },
 })

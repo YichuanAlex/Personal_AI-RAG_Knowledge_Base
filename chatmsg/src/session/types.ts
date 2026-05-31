@@ -73,7 +73,6 @@ export type AppMode = "demo" | "agentrt"
 /** 首屏模式检测结果 */
 export type AppInitialDetect = {
   mode: AppMode
-  encodedDir?: string
   sessionId?: string
   routeIsNew?: boolean
 }

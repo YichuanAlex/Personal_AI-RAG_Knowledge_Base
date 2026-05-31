@@ -70,7 +70,7 @@ export interface SessionPageViewProps {
   newSessionView?: Component
   /**
    * 欢迎页（与 `newSessionView` 配套，如 demo WelcomeView）首条消息提交。
-   * 不传时内置：创建会话、乐观写入 store、发起 prompt、跳转 `/{encodedDir}/session/{id}`。
+   * 不传时内置：创建会话、乐观写入 store、发起 prompt、跳转 `/session/{id}`。
    */
   welcomeSubmit?: (text: string) => void | Promise<void>
   /** 错误回调 */

@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test"
+import { describe, expect, test } from "vitest"
 import { CHAT_UPLOAD_MAX_FILE_BYTES } from "./chatUploadConstants"
 import {
   assertAllowedUpload,

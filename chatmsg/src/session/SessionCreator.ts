@@ -1,4 +1,3 @@
-import { decodeWorkspaceDirectoryFromUrl } from "../runtime/paths/SessionPathUtils"
 import { postCreateSession } from "./SessionApi"
 import { readAgentrtDefaultsFromEnv } from "./AgentrtHttp"
 import type { AppInitialDetect } from "./types"
@@ -11,34 +10,31 @@ export class SessionCreator {
   static async runIfNewRoute(
     initial: AppInitialDetect,
     initialRouteIsNew: boolean,
+    directory: string,
     options: Ref<{ directory: string; sessionId: string; agent: string; model: { providerID: string; modelID: string } } | null>,
     sessionKeyRef: Ref<string>,
-    onCreated: (created: { id: string; encodedDir: string }) => void,
+    onCreated: (created: { id: string }) => void,
     onError: () => void,
   ): Promise<void> {
-    if (initial.mode !== "agentrt" || !initialRouteIsNew || !initial.encodedDir) {
-      return
-    }
-    const dir = decodeWorkspaceDirectoryFromUrl(initial.encodedDir)
-    if (!dir) {
+    if (initial.mode !== "agentrt" || !initialRouteIsNew || !directory) {
       return
     }
     try {
-      const created = await postCreateSession(dir, "chatmsg 联调")
+      const created = await postCreateSession(directory, "chatmsg 联调")
       sessionKeyRef.value = created.id
-      options.value = { directory: dir, sessionId: created.id, ...readAgentrtDefaultsFromEnv() }
-      onCreated({ id: created.id, encodedDir: initial.encodedDir })
+      options.value = { directory, sessionId: created.id, ...readAgentrtDefaultsFromEnv() }
+      onCreated({ id: created.id })
     } catch (e) {
       window.console.error("[chatmsg-demo] postCreateSession", e)
       onError()
     }
   }
 
-  static replaceUrlAfterCreate(createdId: string, encodedDir: string): void {
+  static replaceUrlAfterCreate(createdId: string): void {
     if (typeof window === "undefined") {
       return
     }
-    const nextPath = `/${encodedDir}/session/${encodeURIComponent(createdId)}`
+    const nextPath = `/session/${encodeURIComponent(createdId)}`
     const p = window.location.pathname.replace(/\/+$/, "") || "/"
     if (p === "/test.html" || p === "/" || p === "/index.html") {
       const u = new URL(window.location.href)

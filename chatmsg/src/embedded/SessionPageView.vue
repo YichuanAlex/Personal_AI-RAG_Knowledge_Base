@@ -17,7 +17,6 @@ import {
   withDirectory,
 } from "../session/AgentrtHttp"
 import { useSessionSSE } from "../session/useSessionSSE"
-import { encodeWorkspaceDirectoryForUrl } from "../runtime/paths/SessionPathUtils"
 import {
   postPromptAsync,
   putTodoStatusById,
@@ -44,6 +43,7 @@ import { MDT_EMBED_PENDING_SESSION_ID } from "./SessionPageView.types"
 import type { ShortcutItem } from "../sespage/SessionMainColumn.types"
 import { randomUUID } from "../shared/utils/secureRandom"
 import {ToastArk} from "../widget/toast/Toast";
+import Icon from "../widget/icon/Icon.vue"
 
 const props = withDefaults(defineProps<SessionPageViewProps>(), {
   apiBase: "/agentrt",
@@ -234,8 +234,7 @@ async function defaultWelcomeSubmit(text: string) {
 
     if (props.onSessionCreated) await props.onSessionCreated(sid)
 
-    const encodedDir = encodeWorkspaceDirectoryForUrl(dir)
-    const path = `/${encodedDir}/session/${sid}`
+    const path = `/session/${sid}`
     props.navigate ? props.navigate(path) : (window.location.href = path)
   } catch (e) {
     h.lastError.value = e instanceof Error ? e.message : String(e)
@@ -294,13 +293,14 @@ const sessionCtx = SessionDataContext.provide({
     await putTodoStatusById(sessionID, todoId, status, props.directory)
   },
   onSendSinglePrompt: (sessionID, content, agent) => {
-    sendSinglePromptAsync(sessionID, content, agent, props.directory, props.systemPrompt)
+    sendSinglePromptAsync(sessionID, content, agent ?? selectedAgent.value, props.directory, props.systemPrompt)
       .catch((e) => {
         const msg = e instanceof Error ? e.message : String(e)
         ToastArk.showToast({ title: "待办执行失败", description: msg, variant: "error" })
       })
     startTodoPolling(sessionID)
   },
+  onOpenChildSessionOverlay: openChildSessionOverlay,
 })
 Object.assign(sessionCtx, { locale: "zh-CN", t: deps.language.t })
 provide("i18n", { locale: "zh-CN", t: deps.language.t })
@@ -308,6 +308,21 @@ provide("i18n", { locale: "zh-CN", t: deps.language.t })
 // 提取编排器 idle 触发函数，供 SSE idle 回调使用（避免在非 setup 上下文调 use）
 const triggerOrchestratorIdle = sessionCtx.triggerOrchestratorIdle
 const triggerOrchestratorCancel = sessionCtx.triggerOrchestratorCancel
+const childOverlaySessionId = ref<string | undefined>(undefined)
+const childOverlayTitle = computed(() => {
+  const sid = childOverlaySessionId.value
+  if (!sid) return ""
+  const meta = store.session.find((s) => s.id === sid)
+  return meta?.title ?? sid
+})
+function openChildSessionOverlay(sessionID: string) {
+  if (!sessionID) return
+  childOverlaySessionId.value = sessionID
+}
+
+function closeChildSessionOverlay() {
+  childOverlaySessionId.value = undefined
+}
 
 // ===== SSE + Transport =====
 const sse = useSessionSSE({
@@ -316,14 +331,6 @@ const sse = useSessionSSE({
   sessionId: () => {
     const id = params.id ?? ""
     return id === pendingSessionKey() ? "" : id
-  },
-  onReconnect: () => {
-    // SSE 断连后浏览器自动重连成功，重新拉取会话状态防止 UI 卡在 busy
-    const sid = params.id
-    const dir = props.directory
-    if (sid && sid !== pendingSessionKey() && dir) {
-      void rehydrateSessionRuntimeState(sid, dir)
-    }
   },
   onSessionIdle: () => {
     const sid = params.id ?? ""
@@ -399,8 +406,10 @@ watch(
   () => store.todo,
   (todos) => {
     if (!todos) return
+    const globalData = deps.globalSync.data as { todo?: Record<string, unknown[]> }
+    if (!globalData.todo) globalData.todo = {}
     for (const [sessionId, list] of Object.entries(todos)) {
-      deps.globalSync.data.todo[sessionId] = list as unknown[]
+      globalData.todo[sessionId] = list as unknown[]
     }
   },
   { deep: true },
@@ -444,6 +453,7 @@ async function rehydrateSessionRuntimeState(sid: string, dir: string) {
       setPersistedSessionTodos(sid, todos)
       // API 返回的 todos 也写入 store.todo，触发 watch → globalSync.data.todo，
       // 保证 Dock 在初始加载（无 SSE 推送）时也能拿到实时数据
+      if (!store.todo) store.todo = {}
       store.todo[sid] = todos
     }
   } catch { /* ignore */ }
@@ -685,6 +695,28 @@ watch(
         :inlinePopupSlot="props.inlinePopupSlot"
         @shortcut-click="(s) => emit('shortcutClick', s)"
       />
+      <div
+        v-if="childOverlaySessionId"
+        class="session-child-overlay"
+        data-component="child-session-overlay"
+      >
+        <div class="session-child-overlay__header">
+          <div class="session-child-overlay__title">子会话 · {{ childOverlayTitle }}</div>
+          <button type="button" class="session-child-overlay__close" @click="closeChildSessionOverlay">
+            <Icon name="close-small" size="small" />
+          </button>
+        </div>
+        <SessionPageView
+          class="session-child-overlay__frame"
+          :directory="props.directory"
+          :session-id="childOverlaySessionId"
+          :api-base="props.apiBase"
+          :show-title-bar="false"
+          :show-content-area="true"
+          :show-prompt-bar="true"
+          :navigate="() => {}"
+        />
+      </div>
     </template>
   </div>
 </template>
@@ -698,6 +730,7 @@ watch(
   display: flex;
   flex-direction: column;
   height: 100%;
+  position: relative;
 }
 
 .session-page-view-main {
@@ -717,5 +750,57 @@ watch(
   padding: 12px 16px;
   color: var(--text-weaker);
   font-size: 14px;
+}
+
+.session-child-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--background-base, #f5f5f5);
+}
+
+.session-child-overlay__header {
+  height: 44px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+  background: rgba(255, 255, 255, 0.95);
+}
+
+.session-child-overlay__title {
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-base, #18181b);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.session-child-overlay__close {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  background: #fff;
+  color: #52525b;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.session-child-overlay__frame {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  border: 0;
+  background: #fff;
 }
 </style>

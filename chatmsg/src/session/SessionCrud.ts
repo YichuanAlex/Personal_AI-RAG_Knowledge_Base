@@ -49,12 +49,12 @@ export class SessionActions {
       }) as unknown as (state: SyncDraft) => SyncDraft)
 
       if (deps.currentSessionID() !== sessionID) return { ok: true }
-      if (session.parentID) { deps.navigate(`/${deps.paramsDir()}/session/${session.parentID}`); return { ok: true } }
+      if (session.parentID) { deps.navigate(`/session/${session.parentID}`); return { ok: true } }
       const sessions = deps.syncSessions()
       const index = sessions.findIndex((s) => s.id === sessionID)
       const nextSession = index === -1 ? undefined : (sessions[index + 1] ?? sessions[index - 1])
-      if (nextSession) { deps.navigate(`/${deps.paramsDir()}/session/${nextSession.id}`); return { ok: true } }
-      deps.navigate(`/${deps.paramsDir()}/session`)
+      if (nextSession) { deps.navigate(`/session/${nextSession.id}`); return { ok: true } }
+      deps.navigate("/session")
       return { ok: true }
     } catch (err: unknown) {
       ToastArk.showToast({ title: deps.language.t("common.requestFailed"), description: deps.errorMessage(err) })
@@ -82,9 +82,9 @@ export class SessionActions {
       }) as unknown as (state: SyncDraft) => SyncDraft)
 
       if (deps.currentSessionID() !== sessionID) return { ok: true }
-      if (session.parentID) { deps.navigate(`/${deps.paramsDir()}/session/${session.parentID}`); return { ok: true } }
-      if (nextSession) { deps.navigate(`/${deps.paramsDir()}/session/${nextSession.id}`); return { ok: true, nextId: nextSession.id } }
-      deps.navigate(`/${deps.paramsDir()}/session`)
+      if (session.parentID) { deps.navigate(`/session/${session.parentID}`); return { ok: true } }
+      if (nextSession) { deps.navigate(`/session/${nextSession.id}`); return { ok: true, nextId: nextSession.id } }
+      deps.navigate("/session")
       return { ok: true }
     } catch (err: unknown) {
       ToastArk.showToast({ title: deps.language.t("session.delete.failed.title"), description: deps.errorMessage(err) })

@@ -1,4 +1,3 @@
-import { Encode } from "../shared/agutils/Encode"
 import { NavigationPerf } from "../shared/utils/NavigationPerf"
 import { SessionApi } from "../session/SessionApi"
 import { BackendUrl } from "../shared/utils/BackendUrl"
@@ -277,13 +276,12 @@ export class SessionPageEffects {
             title: session.title ?? "",
           })
           void this.deps.globalSync.project?.loadSessions?.(session.directory)
-          const encodedDir = Encode.base64Encode(session.directory)
-          this.deps.layout.handoff.setTabs(encodedDir, session.id)
+          this.deps.layout.handoff.setTabs(session.directory, session.id)
           const pathSegs =
             typeof window !== "undefined" ? window.location.pathname.split("/").filter(Boolean) : []
-          const inMainAppWorkspace = pathSegs[1] === "mainapp"
+          const inMainAppWorkspace = pathSegs[0] === "mainapp"
           this.deps.navigate(
-            inMainAppWorkspace ? `/${encodedDir}/mainapp/${session.id}` : `/${encodedDir}/session/${session.id}`,
+            inMainAppWorkspace ? `/mainapp/${session.id}` : `/session/${session.id}`,
           )
         })
         .catch((err) => {

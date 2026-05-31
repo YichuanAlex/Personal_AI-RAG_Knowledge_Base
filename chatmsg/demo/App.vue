@@ -48,7 +48,7 @@ import { SessionRouter } from "../src/session/SessionRouter"
 import { SessionCreator } from "../src/session/SessionCreator"
 import { provideAgentrtSessionDirectory } from "../src/session/AgentrtSessionDirectory"
 import { getSessionDirectoryFromEnv } from "../src/session/SessionEnv"
-import { decodeWorkspaceDirectoryFromUrl } from "../src/runtime/paths/SessionPathUtils"
+import { parseAgentrtSessionPath } from "../src/runtime/paths/SessionPathUtils"
 import SessionPageView from "../src/embedded/SessionPageView.vue"
 import WelcomeView from "./welcome/WelcomeView.vue"
 import { useSessionList } from "./sidebar/useSidebar"
@@ -65,10 +65,7 @@ function syncRouteDetectFromWindow() {
 }
 
 function sessionDir(detect: AppInitialDetect): string {
-  if (detect.encodedDir) {
-    const fromUrl = decodeWorkspaceDirectoryFromUrl(detect.encodedDir)
-    if (fromUrl) return fromUrl
-  }
+  void detect
   return getSessionDirectoryFromEnv() ?? "chatmsg-test"
 }
 
@@ -88,18 +85,32 @@ const setupError = ref<string | null>(null)
 const sessionPageReady = ref(false)
 
 onMounted(async () => {
+  if (typeof window !== "undefined") {
+    const parsed = parseAgentrtSessionPath(window.location.pathname)
+    if (parsed) {
+      const canonicalPath = parsed.route === "mainapp"
+        ? `/mainapp/${parsed.sessionId}`.replace(/\/+$/, "")
+        : parsed.sessionId
+          ? `/session/${parsed.sessionId}`
+          : "/session"
+      if (window.location.pathname !== canonicalPath) {
+        window.history.replaceState({}, "", canonicalPath)
+      }
+    }
+  }
   syncRouteDetectFromWindow()
   window.addEventListener("popstate", syncRouteDetectFromWindow)
 
   const initial = routeDetect.value
-  if (initial.mode === "agentrt" && initial.sessionId === "new" && initial.encodedDir) {
+  if (initial.mode === "agentrt" && initial.sessionId === "new") {
     const sk = ref("")
     await SessionCreator.runIfNewRoute(
       initial,
       true,
+      directory.value,
       ref(null),
       sk,
-      (c) => SessionCreator.replaceUrlAfterCreate(c.id, c.encodedDir),
+      (c) => SessionCreator.replaceUrlAfterCreate(c.id),
       () => {
         setupError.value = "创建会话失败"
       },

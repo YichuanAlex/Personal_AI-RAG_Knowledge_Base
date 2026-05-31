@@ -199,9 +199,10 @@ function allTodosCompletedInList(todos: Todo[]): boolean {
 }
 
 function isPlanTodowritePart(part: ToolPart, todos: Todo[]): boolean {
+  const state = part.state as { metadata?: Record<string, unknown> } | undefined
   return (
     todos.some((t) => t.source === "plan") ||
-    (part.state?.metadata as Record<string, unknown> | undefined)?.agent === "plan"
+    state?.metadata?.agent === "plan"
   )
 }
 

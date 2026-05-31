@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed } from "vue"
-import { Encode } from "../shared/agutils/Encode"
 import { Button } from "../widget/button/Button"
 import { Icon } from "../widget/icon/Icon"
 import { SaveQueryProvider } from "../widget/context/SaveQuery"
@@ -51,7 +50,9 @@ const contentAreaPaperWhiteClass = computed(() => {
 const titleBarLanguage = computed(() => props.deps.language as unknown as { t: (key: string) => string })
 
 function navigateBack() {
-  props.deps.navigate(`/${Encode.base64Encode(props.deps.params.dir ?? "")}/session/${props.state.info()?.parentID}`)
+  const parentID = props.state.info()?.parentID
+  if (!parentID) return
+  props.deps.navigate(`/session/${parentID}`)
 }
 
 function onTitleKeyDownTitleBar(event: KeyboardEvent) {

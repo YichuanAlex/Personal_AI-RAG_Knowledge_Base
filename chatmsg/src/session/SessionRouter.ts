@@ -1,5 +1,4 @@
 import {
-  decodeWorkspaceDirectoryFromUrl,
   parseAgentrtSessionPath,
   persistedSessionIdFromRoute,
 } from "../runtime/paths/SessionPathUtils"
@@ -35,17 +34,13 @@ export class SessionRouter {
     if (!parsed) {
       return { mode: "agentrt" as AppMode }
     }
-    const dir = decodeWorkspaceDirectoryFromUrl(parsed.encodedDirectory)
-    if (!dir) {
-      return { mode: "agentrt" as AppMode }
-    }
     if (parsed.sessionId === "new") {
-      return { mode: "agentrt" as AppMode, encodedDir: parsed.encodedDirectory, sessionId: "new", routeIsNew: true }
+      return { mode: "agentrt" as AppMode, sessionId: "new", routeIsNew: true }
     }
     const sid = persistedSessionIdFromRoute(parsed.sessionId)
     if (!sid) {
       return { mode: "agentrt" as AppMode }
     }
-    return { mode: "agentrt" as AppMode, encodedDir: parsed.encodedDirectory, sessionId: sid }
+    return { mode: "agentrt" as AppMode, sessionId: sid }
   }
 }

@@ -215,8 +215,8 @@ export function handleSSEEvent(
 
     case "prompt_error": {
       const { sessionID, error } = payload.properties as { sessionID: string; error?: string; stackTrace?: string }
-      // 将错误写入 session_status 便于 useSessionSSE flush 检测并重置 sending
-      store.session_status[sessionID] = { type: "idle", error: error ?? "Prompt failed" }
+      // 会话重置为 idle；具体错误通过 prompt_error 事件透传给调用方处理
+      store.session_status[sessionID] = { type: "idle" }
       break
     }
 

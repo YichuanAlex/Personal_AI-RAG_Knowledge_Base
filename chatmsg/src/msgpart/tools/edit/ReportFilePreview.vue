@@ -44,15 +44,17 @@
 
 <script setup lang="ts">
 import { computed, defineAsyncComponent, onUnmounted, ref, watch } from "vue"
+import type { Component } from "vue"
 import { PathUtil } from "../../../shared/agutils/PathUtil"
 import Icon from "../../../widget/icon/Icon.vue"
 import { useI18n } from "../../../widget/context"
 
 import "@flyfish-group/file-viewer3/dist/file-viewer3.css"
 
-const FileViewer = defineAsyncComponent(() =>
-  import("@flyfish-group/file-viewer3").then((m) => m.FileViewer),
-)
+const FileViewer = defineAsyncComponent(async () => {
+  const m = await import("@flyfish-group/file-viewer3")
+  return m.FileViewer as unknown as Component
+})
 
 const props = defineProps<{
   filePath?: string

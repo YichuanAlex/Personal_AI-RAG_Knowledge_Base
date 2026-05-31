@@ -18,7 +18,19 @@
         :loading="isRunning"
         :trigger="taskTrigger"
         :on-subtitle-click="handleSubtitleClick"
-      />
+      >
+        <template #action>
+          <button
+            v-if="childSessionId"
+            type="button"
+            class="task-overlay-btn"
+            title="查看子会话"
+            @click.stop="openChildOverlay"
+          >
+            <Icon name="expand" size="small" />
+          </button>
+        </template>
+      </BasicTool>
       <div data-component="permission-prompt" class="mt-2">
         <div data-slot="permission-actions" class="flex flex-wrap gap-2">
           <button type="button" class="rounded border border-zinc-200 px-2 py-0.5 text-xs" @click="respond('reject')">
@@ -41,6 +53,17 @@
       :trigger="taskTrigger"
       :on-subtitle-click="handleSubtitleClick"
     >
+      <template #action>
+        <button
+          v-if="childSessionId"
+          type="button"
+          class="task-overlay-btn"
+          title="查看子会话"
+          @click.stop="openChildOverlay"
+        >
+          <Icon name="expand" size="small" />
+        </button>
+      </template>
       <div
         ref="scrollRef"
         class="max-h-64 overflow-y-auto"
@@ -77,6 +100,7 @@ import { useLanguage, languageToI18n } from "../../../runtime/i18n/LanguageConte
 import { Part } from "../../core/PartFacade"
 import { ToolRegistry, type ToolProps } from "../../registry/ToolRegistry"
 import type { ToolComponent } from "../../registry/PartRenderer"
+import Icon from "../../../widget/icon/Icon.vue"
 
 const props = defineProps<ToolProps>()
 
@@ -164,8 +188,17 @@ function respond(response: "once" | "always" | "reject") {
 }
 
 function handleSubtitleClick() {
+  openChildOverlay()
+}
+
+function openChildOverlay() {
   const id = childSessionId.value
-  if (id && data.navigateToSession) data.navigateToSession(id)
+  if (!id) return
+  if (data.openChildSessionOverlay) {
+    data.openChildSessionOverlay(id)
+    return
+  }
+  if (data.navigateToSession) data.navigateToSession(id)
 }
 
 function getToolInfo(tname: string) {
@@ -195,3 +228,17 @@ watch(
   { deep: true },
 )
 </script>
+
+<style scoped>
+.task-overlay-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  background: rgba(255, 255, 255, 0.9);
+  color: #71717a;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+</style>

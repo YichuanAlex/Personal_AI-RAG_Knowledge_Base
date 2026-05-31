@@ -1,6 +1,5 @@
 import { ref, computed, watch, type Ref, type ComputedRef } from "vue"
 import { fetchSessionList, deleteSession as apiDeleteSession, postCreateSession, type SessionRow } from "./SessionApi"
-import { encodeWorkspaceDirectoryForUrl } from "../runtime/paths/SessionPathUtils"
 
 export interface SessionItem {
   id: string
@@ -38,7 +37,7 @@ export interface UseSessionListOptions {
   /** 导航回调 */
   onNavigate: (path: string) => void
   /** 新建会话成功后的回调 */
-  onSessionCreated?: (id: string, encodedDir: string) => void
+  onSessionCreated?: (id: string) => void
 }
 
 /** 侧边栏会话列表 composable 返回值类型 */
@@ -98,16 +97,14 @@ export function useSessionList(opts: UseSessionListOptions): UseSessionListRetur
   async function createNewSession() {
     const dir = opts.directory()
     if (!dir) return
-    const encodedDir = encodeWorkspaceDirectoryForUrl(dir)
-    opts.onNavigate(`/${encodedDir}/session`)
+    opts.onNavigate("/session")
   }
 
   // 切换到指定会话
   function navigateToSession(session: SessionItem) {
     const dir = opts.directory()
     if (!dir) return
-    const encodedDir = encodeWorkspaceDirectoryForUrl(dir)
-    opts.onNavigate(`/${encodedDir}/session/${session.id}`)
+    opts.onNavigate(`/session/${session.id}`)
   }
 
   // 确认删除弹窗
