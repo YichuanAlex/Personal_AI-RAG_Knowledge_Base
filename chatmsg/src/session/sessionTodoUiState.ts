@@ -83,9 +83,16 @@ export function getSessionTodosForUi(
   fallback: Todo[] = [],
 ): Todo[] {
   if (!sessionID) return fallback
-  const fromSse = store.todo?.[sessionID] ?? []
+  const todoBucket = store.todo ?? {}
+  const hasSseEntry = Object.prototype.hasOwnProperty.call(todoBucket, sessionID)
+  const fromSse = hasSseEntry ? todoBucket[sessionID] : undefined
   const fromDb = getPersistedSessionTodos(sessionID) ?? []
-  const merged = reconcileTodoLists(fromSse, fromDb)
+
+  // SSE 已推送空列表：会话内全部 completed 后 15s 整表物理删除，忽略过期 DB 轮询缓存
+  if (hasSseEntry && fromSse!.length === 0) return []
+
+  const sseList = fromSse ?? []
+  const merged = reconcileTodoLists(sseList, fromDb)
   return merged.length > 0 ? merged : fallback
 }
 

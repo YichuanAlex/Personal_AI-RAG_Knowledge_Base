@@ -29,6 +29,7 @@ public class SessionTodo {
         private String status; // 待办事项状态: pending/in_progress/completed/cancelled
         private String priority; // 待办事项优先级: high/medium/low
         private String source; // 待办来源: plan(需用户确认) / skill(自动执行)
+        private Long updatedAt; // 最后更新时间（completed 时作为完成时间戳）
 
         public Info() { }
 
@@ -47,6 +48,8 @@ public class SessionTodo {
         public void setPriority(String priority) { this.priority = priority; }
         public String getSource() { return source; }
         public void setSource(String source) { this.source = source; }
+        public Long getUpdatedAt() { return updatedAt; }
+        public void setUpdatedAt(Long updatedAt) { this.updatedAt = updatedAt; }
     }
 
     // 待办事项更新事件定义
@@ -129,20 +132,22 @@ public class SessionTodo {
                     .sessionID(sessionID)
                     .todos(normalized)
                     .build());
+
+            maybeScheduleSessionDeletion(sessionID, normalized);
         }
     }
 
     // 获取指定会话的待办事项列表
-    // 优先从内存读取，miss 时按部署模式从持久化层回填
+    // 优先从内存读取，miss 时按部署模式从持久化层回填；加载后清理过期 completed 并重调度未过期项
     public static List<Info> get(String sessionID) {
-        List<Info> cached = todoStore.get(sessionID);
-        if (cached != null) return cached;
-
-        // 内存 miss — 从持久化层回填
-        if (Storage.isStandalone()) {
-            return loadTodoFromFile(sessionID);
-        } else {
-            return loadTodoFromDb(sessionID);
+        synchronized (lockForSession(sessionID)) {
+            List<Info> todos = todoStore.get(sessionID);
+            if (todos == null) {
+                todos = Storage.isStandalone()
+                        ? loadTodoFromFile(sessionID)
+                        : loadTodoFromDb(sessionID);
+            }
+            return reconcileCompletedDeletion(sessionID, todos);
         }
     }
 
@@ -162,6 +167,9 @@ public class SessionTodo {
                     info.setStatus(map.containsKey("status") ? String.valueOf(map.get("status")) : "pending");
                     info.setPriority(map.containsKey("priority") ? String.valueOf(map.get("priority")) : "medium");
                     info.setSource(map.containsKey("source") ? String.valueOf(map.get("source")) : null);
+                    if (map.containsKey("updatedAt") && map.get("updatedAt") != null) {
+                        info.setUpdatedAt(parseUpdatedAt(map.get("updatedAt")));
+                    }
                     result.add(info);
                 }
             }
@@ -186,6 +194,7 @@ public class SessionTodo {
                 info.setStatus(row.getStatus());
                 info.setPriority(row.getPriority());
                 info.setSource(row.getSource());
+                info.setUpdatedAt(row.getUpdatedAt());
                 result.add(info);
             }
             if (!result.isEmpty()) {
@@ -219,7 +228,7 @@ public class SessionTodo {
                 row.setSource(info.getSource());
                 row.setPosition(i);
                 row.setCreatedAt(now);
-                row.setUpdatedAt(now);
+                row.setUpdatedAt(info.getUpdatedAt() != null ? info.getUpdatedAt() : now);
                 MapperHolder.INSTANCE.todoMapper.insert(row);
             }
         } catch (Exception e) {
@@ -250,7 +259,11 @@ public class SessionTodo {
                 }
             }
             List<Info> updated = new ArrayList<>(current);
-            updated.get(index).setStatus(newStatus);
+            Info target = updated.get(index);
+            target.setStatus(newStatus);
+            if ("completed".equals(newStatus)) {
+                target.setUpdatedAt(System.currentTimeMillis());
+            }
             updated = normalizeSingleInProgress(sessionID, updated);
 
             // 全量持久化（复用 update 逻辑，但内存中只有一条状态变了）
@@ -269,6 +282,8 @@ public class SessionTodo {
                     .sessionID(sessionID)
                     .todos(updated)
                     .build());
+
+            maybeScheduleSessionDeletion(sessionID, updated);
         }
     }
 
@@ -307,14 +322,21 @@ public class SessionTodo {
             }
 
             if (Storage.isStandalone()) {
+                if ("completed".equals(newStatus)) {
+                    target.setUpdatedAt(System.currentTimeMillis());
+                }
                 target.setStatus(newStatus);
                 Storage.write(new String[]{"todo", sessionID}, current);
             } else {
-                boolean ok = writeTodoStatusToDb(sessionID, todoId, newStatus);
+                long completedAt = System.currentTimeMillis();
+                boolean ok = writeTodoStatusToDb(sessionID, todoId, newStatus, completedAt);
                 if (!ok) {
                     return UpdateResult.error("todo status update failed in db");
                 }
                 target.setStatus(newStatus);
+                if ("completed".equals(newStatus)) {
+                    target.setUpdatedAt(completedAt);
+                }
                 if (Storage.shouldWriteSessionToDisk()) {
                     Storage.write(new String[]{"todo", sessionID}, current);
                 }
@@ -326,6 +348,8 @@ public class SessionTodo {
                     .sessionID(sessionID)
                     .todos(current)
                     .build());
+
+            maybeScheduleSessionDeletion(sessionID, current);
             return UpdateResult.success();
         }
     }
@@ -349,14 +373,17 @@ public class SessionTodo {
 
     // cluster: 单行 UPDATE todo 状态（按 id 定位）
     private static boolean writeTodoStatusToDb(String sessionID, String todoId, String status) {
+        return writeTodoStatusToDb(sessionID, todoId, status, System.currentTimeMillis());
+    }
+
+    private static boolean writeTodoStatusToDb(String sessionID, String todoId, String status, long updatedAt) {
         try {
             if (MapperHolder.INSTANCE == null || MapperHolder.INSTANCE.todoMapper == null) {
                 // 测试或降级场景下允许仅以内存状态推进；生产集群应保证 mapper 可用
                 log.warn("writeTodoStatusToDb skipped: todoMapper unavailable, sessionID={}, todoId={}", sessionID, todoId);
                 return true;
             }
-            long now = System.currentTimeMillis();
-            int affected = MapperHolder.INSTANCE.todoMapper.updateStatusById(sessionID, todoId, status, now);
+            int affected = MapperHolder.INSTANCE.todoMapper.updateStatusById(sessionID, todoId, status, updatedAt);
             if (affected <= 0) {
                 log.warn("writeTodoStatusToDb no rows affected: sessionID={}, todoId={}, status={}", sessionID, todoId, status);
                 return false;
@@ -395,6 +422,201 @@ public class SessionTodo {
     }
 
     public static ConcurrentHashMap<String, List<Info>> getTodoStore() { return todoStore; }
+
+    /**
+     * 物理删除单条待办：内存 + 持久化 + Bus 事件。
+     * 由 {@link TodoDeletionScheduler} 到期回调或外部显式调用。
+     */
+    public static void removeById(String sessionID, String todoId) {
+        synchronized (lockForSession(sessionID)) {
+            List<Info> current = todoStore.get(sessionID);
+            if (current == null || current.isEmpty()) {
+                return;
+            }
+
+            List<Info> updated = new ArrayList<>();
+            boolean removed = false;
+            for (Info info : current) {
+                if (info != null && todoId.equals(info.getId())) {
+                    removed = true;
+                    continue;
+                }
+                updated.add(info);
+            }
+            if (!removed) {
+                return;
+            }
+
+            todoStore.put(sessionID, updated);
+            deleteTodoFromPersistence(sessionID, todoId, updated);
+
+            Bus.publish(EventUpdated, UpdatedPayload.builder()
+                    .sessionID(sessionID)
+                    .todos(updated)
+                    .build());
+
+            maybeScheduleSessionDeletion(sessionID, updated);
+        }
+    }
+
+    /** 列表非空且每条 status 均为 completed */
+    static boolean isAllCompleted(List<Info> todos) {
+        if (todos == null || todos.isEmpty()) {
+            return false;
+        }
+        for (Info info : todos) {
+            if (info == null || !"completed".equals(info.getStatus())) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * 物理删除会话全部待办：内存 + 持久化 + Bus 推送空列表。
+     * 由 {@link TodoDeletionScheduler} 到期回调或外部显式调用。
+     */
+    public static void removeAllForSession(String sessionID) {
+        synchronized (lockForSession(sessionID)) {
+            TodoDeletionScheduler.cancelSession(sessionID);
+            clearSessionTodos(sessionID, true);
+        }
+    }
+
+    /**
+     * 全部 completed 时按 max(updatedAt)+15s 调度会话级删除；否则取消倒计时。
+     */
+    static void maybeScheduleSessionDeletion(String sessionID, List<Info> todos) {
+        if (sessionID == null || sessionID.isBlank()) {
+            return;
+        }
+        List<Info> list = resolveTodos(todos);
+        if (!isAllCompleted(list)) {
+            TodoDeletionScheduler.cancelSession(sessionID);
+            return;
+        }
+        long now = System.currentTimeMillis();
+        long maxUpdatedAt = maxUpdatedAt(list, now);
+        long deleteAt = maxUpdatedAt + TodoDeletionScheduler.COMPLETED_DELETE_DELAY_MS;
+        TodoDeletionScheduler.scheduleSessionDeletion(sessionID, Math.max(0L, deleteAt - now));
+    }
+
+    /**
+     * 加载/读取时：非全 completed 不删；全 completed 且已过期则静默清空，否则重调度剩余时间。
+     * 静默持久化，不发布 Bus 事件。
+     */
+    private static List<Info> reconcileCompletedDeletion(String sessionID, List<Info> todos) {
+        if (todos == null || todos.isEmpty()) {
+            TodoDeletionScheduler.cancelSession(sessionID);
+            return resolveTodos(todos);
+        }
+
+        if (!isAllCompleted(todos)) {
+            TodoDeletionScheduler.cancelSession(sessionID);
+            return todos;
+        }
+
+        long now = System.currentTimeMillis();
+        boolean patched = false;
+        for (Info info : todos) {
+            if (info == null) continue;
+            if (info.getUpdatedAt() == null) {
+                info.setUpdatedAt(now);
+                patched = true;
+            }
+        }
+
+        long maxUpdatedAt = maxUpdatedAt(todos, now);
+        long deleteAt = maxUpdatedAt + TodoDeletionScheduler.COMPLETED_DELETE_DELAY_MS;
+        if (deleteAt <= now) {
+            TodoDeletionScheduler.cancelSession(sessionID);
+            clearSessionTodos(sessionID, false);
+            return List.of();
+        }
+
+        TodoDeletionScheduler.scheduleSessionDeletion(sessionID, deleteAt - now);
+        if (patched) {
+            todoStore.put(sessionID, todos);
+            persistSessionTodosWithoutEvent(sessionID, todos);
+        }
+        return todos;
+    }
+
+    private static long maxUpdatedAt(List<Info> todos, long fallback) {
+        long max = 0L;
+        for (Info info : todos) {
+            if (info == null) continue;
+            Long updatedAt = info.getUpdatedAt();
+            if (updatedAt != null && updatedAt > max) {
+                max = updatedAt;
+            }
+        }
+        return max > 0L ? max : fallback;
+    }
+
+    private static void clearSessionTodos(String sessionID, boolean publishEvent) {
+        todoStore.put(sessionID, List.of());
+        persistSessionTodosWithoutEvent(sessionID, List.of());
+        if (publishEvent) {
+            Bus.publish(EventUpdated, UpdatedPayload.builder()
+                    .sessionID(sessionID)
+                    .todos(List.of())
+                    .build());
+        }
+    }
+
+    private static void persistSessionTodosWithoutEvent(String sessionID, List<Info> todos) {
+        if (Storage.isStandalone()) {
+            Storage.write(new String[]{"todo", sessionID}, todos);
+            return;
+        }
+
+        try {
+            if (MapperHolder.INSTANCE != null && MapperHolder.INSTANCE.todoMapper != null) {
+                MapperHolder.INSTANCE.todoMapper.deleteBySession(sessionID);
+            }
+        } catch (Exception e) {
+            log.error("persistSessionTodosWithoutEvent deleteBySession failed: sessionID={}, err={}",
+                    sessionID, e.getMessage());
+        }
+        if (Storage.shouldWriteSessionToDisk()) {
+            Storage.write(new String[]{"todo", sessionID}, todos);
+        }
+    }
+
+    private static void deleteTodoFromPersistence(String sessionID, String todoId, List<Info> remaining) {
+        if (Storage.isStandalone()) {
+            Storage.write(new String[]{"todo", sessionID}, remaining);
+            return;
+        }
+
+        deleteTodoRowFromDb(sessionID, todoId);
+        if (Storage.shouldWriteSessionToDisk()) {
+            Storage.write(new String[]{"todo", sessionID}, remaining);
+        }
+    }
+
+    private static void deleteTodoRowFromDb(String sessionID, String todoId) {
+        try {
+            if (MapperHolder.INSTANCE == null || MapperHolder.INSTANCE.todoMapper == null) {
+                return;
+            }
+            MapperHolder.INSTANCE.todoMapper.deleteById(sessionID, todoId);
+        } catch (Exception e) {
+            log.error("deleteTodoRowFromDb failed: sessionID={}, todoId={}, err={}", sessionID, todoId, e.getMessage());
+        }
+    }
+
+    private static Long parseUpdatedAt(Object raw) {
+        if (raw instanceof Number number) {
+            return number.longValue();
+        }
+        try {
+            return Long.parseLong(String.valueOf(raw));
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
 
     /**
      * 将会话中 plan 来源待办提升为 skill 来源。

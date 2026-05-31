@@ -17,6 +17,10 @@ public interface TodoMapper {
     @Delete("DELETE FROM agentrt_todo WHERE session_id = #{sessionId}")
     void deleteBySession(@Param("sessionId") String sessionId);
 
+    /** 按会话 ID 与 todo id 删除单条 todo */
+    @Delete("DELETE FROM agentrt_todo WHERE session_id = #{sessionId} AND id = #{id}")
+    int deleteById(@Param("sessionId") String sessionId, @Param("id") String id);
+
     /** 插入单条 todo（包含 id 和 source） */
     @Insert("INSERT INTO agentrt_todo (id, session_id, content, status, priority, source, position, created_at, updated_at) " +
             "VALUES (#{id}, #{sessionId}, #{content}, #{status}, #{priority}, #{source}, #{position}, " +

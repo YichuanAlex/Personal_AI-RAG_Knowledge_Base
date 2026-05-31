@@ -31,7 +31,7 @@ import {
   fetchAllSessionStatus,
   fetchSessionTodos, setUserId,
 } from "../session/SessionApi"
-import { setPersistedSessionTodos, isTodoCompleted } from "../session/sessionTodoUiState"
+import { setPersistedSessionTodos } from "../session/sessionTodoUiState"
 import { buildPromptPartsForUpload, extractDocxWithMammoth, type PromptPartBody } from "../prompt/chatUploadParts"
 import { applyApiMessagesToStore } from "../session/ApiMessageAdapter"
 import { publishA2uiSurfaceStore, publishA2uiResolvedSurfaceIds } from "../shared/a2ui/a2uiSurfaceStoreBridge"
@@ -265,10 +265,8 @@ function startTodoPolling(sid: string) {
   todoPollTimer.value = setInterval(async () => {
     try {
       const todos = await fetchSessionTodos(sid, props.directory)
-      if (todos.length > 0) {
-        // 仅更新 DB 缓存，供 reconcile 合并；不覆盖 store.todo（SSE 实时数据）
-        setPersistedSessionTodos(sid, todos)
-      }
+      // 含空列表：全部 completed 后 15s 整表删除时同步清除 DB 缓存；不覆盖 store.todo（SSE 为实时权威）
+      setPersistedSessionTodos(sid, todos)
     } catch {
       /* 轮询失败忽略，下个周期重试 */
     }
@@ -356,11 +354,8 @@ const sse = useSessionSSE({
     if (sid && sid !== pendingSessionKey()) {
       void fetchSessionTodos(sid, dir)
         .then((todos) => {
-          if (todos.length > 0) {
-            setPersistedSessionTodos(sid, todos)
-            if (!store.todo) store.todo = {}
-            store.todo[sid] = todos
-          }
+          // 仅更新 DB 缓存供 reconcile；store.todo 由 SSE todo.updated 维护
+          setPersistedSessionTodos(sid, todos)
         })
         .catch(() => {})
     }
@@ -447,7 +442,7 @@ watch(
   { deep: true },
 )
 
-// 所有待办完成时停止轮询（编排器执行结束后清理定时器）
+// 全部 completed 后 15s 等待期内列表仍非空，需继续轮询；SSE 推送空列表后停止
 watch(
   () => store.todo,
   (todos) => {
@@ -455,8 +450,7 @@ watch(
     const sid = params.id
     if (!sid) return
     const list = todos[sid] as Todo[] | undefined
-    if (!list || list.length === 0) return
-    if (list.every((t) => isTodoCompleted(t))) {
+    if (Object.prototype.hasOwnProperty.call(todos, sid) && list?.length === 0) {
       stopTodoPolling()
     }
   },
@@ -481,13 +475,10 @@ async function rehydrateSessionRuntimeState(sid: string, dir: string) {
 
   try {
     const todos = await fetchSessionTodos(sid, dir)
-    if (todos.length > 0) {
-      setPersistedSessionTodos(sid, todos)
-      // API 返回的 todos 也写入 store.todo，触发 watch → globalSync.data.todo，
-      // 保证 Dock 在初始加载（无 SSE 推送）时也能拿到实时数据
-      if (!store.todo) store.todo = {}
-      store.todo[sid] = todos
-    }
+    setPersistedSessionTodos(sid, todos)
+    // 刷新/冷启动以 GET 为准（含空列表 = 已全部物理删除）
+    if (!store.todo) store.todo = {}
+    store.todo[sid] = todos
   } catch { /* ignore */ }
 }
 

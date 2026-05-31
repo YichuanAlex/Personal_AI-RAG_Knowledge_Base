@@ -597,11 +597,15 @@ export function useTodoBatchExecution(sessionID: Ref<string>, todos: Ref<Todo[]>
 
   // plan_exit 后 todo 可能晚于信号到达；todo 更新时再尝试自动启动
   watch(todos, (newList, oldList) => {
-    const newIds = newList.map((t) => t.id)
-    const oldIds = oldList?.map((t) => t.id) ?? []
-    if (newIds.some((id) => id && !oldIds.includes(id))) {
+    const newIdSet = new Set(newList.map((t) => t.id).filter(Boolean))
+    const oldIds = oldList?.map((t) => t.id).filter(Boolean) ?? []
+    const hasNewIds = [...newIdSet].some((id) => !oldIds.includes(id))
+    if (hasNewIds) {
       orchestratorFinishedOnce.value = false
     }
+
+    // 全部 completed 后 15s 整表物理删除（SSE 空列表）：列表变短/变空时勿误触发 plan_exit 自动执行
+    if (oldList?.length && newList.length < oldList.length && !hasNewIds) return
 
     if (shouldAutoStart()) {
       runBatchExecute()
