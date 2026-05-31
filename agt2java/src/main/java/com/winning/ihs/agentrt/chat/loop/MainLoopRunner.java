@@ -38,14 +38,16 @@ public class MainLoopRunner {
     private static final ConcurrentHashMap<String, AtomicBoolean> abortRequested = new ConcurrentHashMap<>(); // 中止请求标记
     private final Map<String, PromptStateEntry> promptStates = new ConcurrentHashMap<>(); // 会话状态注册表
     private final Set<String> memoryFlushedSessions = ConcurrentHashMap.newKeySet(); // 已执行内存刷写的会话集合
-    /** 请求中止会话推理 — 设置中止标记并级联中止所有子会话 */
+    /** 请求中止会话推理 — 幂等设置中止标记、唤醒排队线程，并级联中止所有子会话 */
     public void requestAbort(String sessionId) {
+        abortRequested.computeIfAbsent(sessionId, k -> new AtomicBoolean()).set(true);
         PromptStateEntry stateEntry = promptStates.get(sessionId);
-        if (stateEntry != null && stateEntry.busy.get()) {
-            abortRequested.computeIfAbsent(sessionId, k -> new AtomicBoolean()).set(true);
-        } else {
-            abortRequested.remove(sessionId);
-            log.info("Abort requested for idle session {}, skip abort flag", sessionId);
+        boolean loopBusy = stateEntry != null && stateEntry.busy.get();
+        if (stateEntry != null) {
+            synchronized (stateEntry) { stateEntry.notifyAll(); }
+        }
+        if (!loopBusy) {
+            log.info("Abort requested for session {} (no active mainLoop mutex holder)", sessionId);
         }
         // P0-3: 级联中止所有后代会话
         Set<String> descendants = SessionHierarchy.INSTANCE.getAllDescendants(sessionId);
@@ -54,13 +56,21 @@ public class MainLoopRunner {
             for (String childId : descendants) {
                 abortRequested.computeIfAbsent(childId, k -> new AtomicBoolean()).set(true);
                 PromptStateEntry childState = promptStates.get(childId);
-                if (childState != null && childState.busy.get()) {
-                    log.info("Cascade abort flag set for child session {}", childId);
+                if (childState != null) {
+                    synchronized (childState) { childState.notifyAll(); }
                 }
             }
         }
-        SessionStateTracker.INSTANCE.finish(sessionId);
+        // 主循环未持锁但 tracker 仍 busy（例如 SSE 丢失后的僵死态）时补发 idle
+        if (!loopBusy && SessionStateTracker.INSTANCE.isBusy(sessionId)) {
+            SessionStateTracker.INSTANCE.finish(sessionId);
+        }
         log.info("Abort requested for session {}", sessionId);
+    }
+
+    /** 新一轮 prompt 开始前清除中止标记，避免影响后续正常推理 */
+    public static void clearAbortRequest(String sessionId) {
+        abortRequested.remove(sessionId);
     }
 
     /**
@@ -113,6 +123,10 @@ public class MainLoopRunner {
         }
         boolean errored = false;
         try {
+            if (isAbortRequested(sessionId)) {
+                log.info("MainLoop abort already requested before work, exiting for session {}", sessionId);
+                return null;
+            }
             // 互斥锁获取后，将 pending 用户消息加入消息存储
             if (pendingUserMsg != null) {
                 log.info("Adding pending synthetic user message for session {} after mutex acquisition", sessionId);
@@ -183,7 +197,7 @@ public class MainLoopRunner {
                     // 检查是否有完整助手回复
                     if (lastAssistant != null) {
                         String finish = lastAssistant.getFinish();
-                        if (finish != null && !finish.equals("tool-calls") && !finish.equals("unknown")) {
+                        if (isTerminalAssistantFinish(finish)) {
                             int lastUserIdx = -1, lastAssistantIdx = -1;
                             for (int i = 0; i < msgs.size(); i++) {
                                 if (msgs.get(i).getInfo() == lastUser) lastUserIdx = i;
@@ -309,10 +323,9 @@ public class MainLoopRunner {
             return null;
         } finally {
             // 无论 STOP/COMPACT/SUSPEND/ERROR，都要释放互斥锁。
-            abortRequested.remove(sessionId); // 清除中止标记
             stateEntry.busy.set(false); // 释放互斥锁
             synchronized (stateEntry) { stateEntry.notifyAll(); } // 通知排队等待的线程
-            promptStates.remove(sessionId); // 清除状态条目
+            // 保留 promptStates 条目，避免排队线程仍持有 stateEntry 时 requestAbort 误判 idle
             SessionStateTracker.INSTANCE.finish(sessionId); // 结束会话状态追踪
             // On error, prompt_error is already broadcast by the catch block inside the while loop.
             // On success, broadcast prompt.complete so frontend knows the full prompt cycle ended.
@@ -341,15 +354,36 @@ public class MainLoopRunner {
         }
     }
 
-    /** 若尾消息已是完成态 assistant，主循环应直接收敛，避免重复追加 assistant。 */
+    /**
+     * 与前端 end-turn 判定对齐：仅当「最后一条 user 之后已有终态 assistant」时收敛主循环。
+     * 若仍有未回复的 user（含 execute_async 延迟入库的 synthetic user），不得因历史 assistant 提前退出。
+     */
     static boolean shouldStopForTerminalAssistant(List<ChatMessage> msgs) {
         if (msgs == null || msgs.isEmpty()) return false;
-        ChatMessage tail = msgs.get(msgs.size() - 1);
-        if (tail == null || tail.getInfo() == null) return false;
-        MessageInfo info = tail.getInfo();
-        if (info.getMessageType() != ChatMsgType.ASSISTANT) return false;
-        String finish = info.getFinish();
-        return finish != null && !finish.equals("tool-calls") && !finish.equals("unknown");
+        int lastUserIdx = -1;
+        int lastAssistantIdx = -1;
+        for (int i = msgs.size() - 1; i >= 0; i--) {
+            ChatMessage msg = msgs.get(i);
+            if (msg == null || msg.getInfo() == null) continue;
+            ChatMsgType type = msg.getInfo().getMessageType();
+            if (lastAssistantIdx < 0 && type == ChatMsgType.ASSISTANT) {
+                lastAssistantIdx = i;
+            }
+            if (lastUserIdx < 0 && type == ChatMsgType.USER) {
+                lastUserIdx = i;
+            }
+            if (lastUserIdx >= 0 && lastAssistantIdx >= 0) break;
+        }
+        if (lastAssistantIdx < 0) return false;
+        if (lastUserIdx > lastAssistantIdx) return false;
+        MessageInfo info = msgs.get(lastAssistantIdx).getInfo();
+        return isTerminalAssistantFinish(info.getFinish());
+    }
+
+    /** 与前端 isAssistantTurnComplete / MainLoop「完整回复」判定一致 */
+    static boolean isTerminalAssistantFinish(String finish) {
+        if (finish == null || finish.isBlank()) return false;
+        return !finish.equals("tool-calls") && !finish.equals("unknown");
     }
 
     /** 若尾消息是未完成 assistant（仅 step-start 等），修复为 error，避免 UI 一直显示运行中。 */

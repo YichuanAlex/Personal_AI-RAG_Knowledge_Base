@@ -6,7 +6,6 @@ import org.slf4j.LoggerFactory;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.lang.reflect.Method;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -36,7 +35,6 @@ import com.winning.ihs.agentrt.core.config.ProviderConfig;
 import com.winning.ihs.agentrt.core.project.Instance;
 import com.winning.ihs.agentrt.core.project.InstanceContext;
 import com.winning.ihs.agentrt.sess.state.SessionStateTracker;
-import com.winning.ihs.agentrt.sess.content.SessionTodo;
 import com.winning.ihs.agentrt.msg.core.ChatMessage;
 import com.winning.ihs.agentrt.msg.core.MsgPartType;
 
@@ -158,7 +156,8 @@ public class ChatController {
     }
 
     /**
-     * POST /todo/execute_async — 后台执行待办（不在会话区显示用户输入文本）。
+     * POST /todo/execute_async — 后台执行单条待办 prompt（合成 user 消息，不在会话区展示输入文本）。
+     * 待办队列推进与状态变更由前端编排器负责（PUT /todo/{id}）；本端点只跑一轮 Agent 主循环。
      */
     @PostMapping("/todo/execute_async")
     public ResponseEntity<Void> executeTodoAsync(@PathVariable String sessionID,
@@ -170,8 +169,6 @@ public class ChatController {
                 return ResponseEntity.badRequest().build();
             }
             log.info("Async todo execute received for session {}: {}", sessionID, content);
-            SessionTodo.setExecutingTodos(sessionID, true);
-            com.winning.ihs.agentrt.sess.content.TodoExecutionTracker.onBatchExecuteStart(sessionID);
             String resolvedModelId = PromptRequestResolver.resolveModelId(request);
             final String workspaceDir = resolveWorkspaceDirectory(directory, sessionID);
             final String capturedUserId = RequestCtx.currentUserId();
@@ -179,7 +176,8 @@ public class ChatController {
             executor.submit(() -> runWithRequestContext(sessionID, capturedUserId, capturedProviderId, () ->
                     InstanceContext.run(workspaceDir, () -> {
                 try {
-                    invokePromptSyntheticPreferred(sessionID, content, request, resolvedModelId);
+                    PromptService.INSTANCE.promptSyntheticUser(
+                            sessionID, content, request.getAgent(), resolvedModelId, request.getSystem());
                     // prompt.complete / prompt.error are already broadcast by MainLoopRunner's finally block.
                 } catch (Exception e) {
                     String stackTrace = e.toString();
@@ -195,20 +193,6 @@ public class ChatController {
         } catch (Throwable t) {
             log.error("Todo execute async endpoint failed for session {}: {}", sessionID, t.toString(), t);
             return ResponseEntity.internalServerError().build();
-        }
-    }
-
-    private static void invokePromptSyntheticPreferred(String sessionID, String content, PromptRequest request, String resolvedModelId) {
-        try {
-            Method syntheticMethod = PromptService.class.getMethod(
-                    "promptSyntheticUser",
-                    String.class, String.class, String.class, String.class, String.class);
-            syntheticMethod.invoke(PromptService.INSTANCE, sessionID, content, request.getAgent(), resolvedModelId, request.getSystem());
-        } catch (NoSuchMethodException noSuchMethod) {
-            log.warn("promptSyntheticUser not found at runtime, fallback to prompt for session {}", sessionID);
-            PromptService.INSTANCE.prompt(sessionID, content, request.getAgent(), resolvedModelId, request.getSystem());
-        } catch (Exception invokeError) {
-            throw new RuntimeException("invoke promptSyntheticUser failed", invokeError);
         }
     }
 

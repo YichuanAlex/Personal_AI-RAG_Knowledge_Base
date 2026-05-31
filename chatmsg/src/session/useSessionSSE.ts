@@ -2,15 +2,23 @@ import { ref, onBeforeUnmount } from "vue"
 import { getAgentrtSSEUrl } from "./AgentrtHttp"
 import { handleSSEEvent, coalesceKey } from "./SseEventHandler"
 import type { SessionDataStore } from "./SessionDataContext"
+import type { Part } from "../shared/sdk"
+import { extractPlanExitAutoRunSignal } from "./planExitAutoRun"
 
 export interface UseSessionSSEOptions {
   directory: string | (() => string)
   store: SessionDataStore
   sessionId: string | (() => string)
   onSessionIdle?: () => void
+  /** 助手消息终态（end-turn 等）时触发编排器复查；与 onSessionIdle 分离，避免 busy 时误清 sending */
+  onOrchestratorAdvance?: () => void
   onPromptError?: (errorMessage: string) => void
   /** SSE 重连后拉取全量 session status，修正因断线丢失的 idle/busy 状态 */
   rehydrateStatus?: (dir: string) => Promise<Record<string, { type: string }>>
+  /** plan_exit 工具 part 完成时触发（仅 SSE 实时流，不含 API 历史加载） */
+  onPlanExitAutoRun?: (info: { sessionId: string; signal: { key: string; targetAgent?: string } }) => void
+  /** 用户 Stop 后忽略迟到的 session.status busy（由 PromptSubmitHandler 提供） */
+  suppressSessionBusy?: () => boolean
 }
 
 /**
@@ -51,7 +59,27 @@ export function useSessionSSE(options: UseSessionSSEOptions) {
     const activeSessionId = getActiveSessionId()
     for (const entry of queue) {
       if (!entry) continue
+      if (
+        entry.payload.type === "session.status" &&
+        options.suppressSessionBusy?.() &&
+        entry.payload.properties?.status?.type === "busy"
+      ) {
+        const eventSid = entry.payload.properties?.sessionID
+        if (activeSessionId && eventSid === activeSessionId) {
+          continue
+        }
+      }
       handleSSEEvent(entry.payload, options.store, activeSessionId)
+      if (entry.payload.type === "message.part.updated") {
+        const part = entry.payload.properties?.part as Part | undefined
+        const eventSid = part?.sessionID ?? activeSessionId
+        if (part && eventSid && activeSessionId && eventSid === activeSessionId) {
+          const signal = extractPlanExitAutoRunSignal(part.messageID, part)
+          if (signal) {
+            options.onPlanExitAutoRun?.({ sessionId: eventSid, signal })
+          }
+        }
+      }
       if (entry.payload.type === "session.status") {
         const status = entry.payload.properties?.status
         if (status?.type === "idle") {
@@ -69,17 +97,22 @@ export function useSessionSSE(options: UseSessionSSEOptions) {
         const finish = info?.finish
         const role = info?.role
         const eventSid = info?.sessionID
-        const sessionIdle =
-          activeSessionId &&
-          options.store.session_status[activeSessionId]?.type === "idle"
-        if (
-          sessionIdle &&
+        const isTerminalAssistantFinish =
           eventSid === activeSessionId &&
           role === "assistant" &&
           typeof finish === "string" &&
           finish !== "tool-calls" &&
-          finish !== "unknown"
-        ) {
+          finish !== "unknown" &&
+          finish !== "aborted" &&
+          finish !== "error"
+        if (isTerminalAssistantFinish) {
+          // 终态可能先于 session.status idle 到达；编排器需在此复查，避免漏推进
+          options.onOrchestratorAdvance?.()
+        }
+        const sessionIdle =
+          activeSessionId &&
+          options.store.session_status[activeSessionId]?.type === "idle"
+        if (sessionIdle && isTerminalAssistantFinish) {
           options.onSessionIdle?.()
         }
       }
@@ -188,5 +221,5 @@ export function useSessionSSE(options: UseSessionSSEOptions) {
 
   onBeforeUnmount(disconnect)
 
-  return { connected, connect, disconnect }
+  return { connected, connect, disconnect, clearQueue }
 }

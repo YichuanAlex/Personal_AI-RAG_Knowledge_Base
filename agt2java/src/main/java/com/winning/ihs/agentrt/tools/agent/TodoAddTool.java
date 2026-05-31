@@ -118,9 +118,21 @@ public class TodoAddTool {
 
     private List<SessionTodo.Info> parseTodos(Object todosInput) throws Exception {
         List<SessionTodo.Info> result = new ArrayList<>();
-        Object node = todosInput instanceof String
-                ? objectMapper.readValue((String) todosInput, Object.class)
-                : todosInput;
+        Object node;
+        if (todosInput instanceof String raw) {
+            String normalized = normalizeTodosString(raw);
+            try {
+                node = objectMapper.readValue(normalized, Object.class);
+            } catch (Exception first) {
+                String repaired = tryRepairJsonArrayOrObject(normalized);
+                if (repaired.equals(normalized)) {
+                    throw first;
+                }
+                node = objectMapper.readValue(repaired, Object.class);
+            }
+        } else {
+            node = todosInput;
+        }
 
         if (node instanceof Map<?, ?>) {
             node = List.of(node);
@@ -133,6 +145,26 @@ public class TodoAddTool {
             }
         }
         return result;
+    }
+
+    private String normalizeTodosString(String raw) {
+        return raw == null ? "" : raw.trim();
+    }
+
+    /**
+     * LLM 偶发输出不完整 JSON（常见为缺失末尾 ] 或 }）。
+     * 在不改变既有结构的前提下做最小补齐，避免 todo_add 因轻微格式问题完全失败。
+     */
+    private String tryRepairJsonArrayOrObject(String input) {
+        if (input == null || input.isBlank()) return input;
+        String s = input.trim();
+        if (s.startsWith("[") && !s.endsWith("]")) {
+            return s + "]";
+        }
+        if (s.startsWith("{") && !s.endsWith("}")) {
+            return s + "}";
+        }
+        return s;
     }
 
     private SessionTodo.Info parseTodoItem(Map<?, ?> map) {

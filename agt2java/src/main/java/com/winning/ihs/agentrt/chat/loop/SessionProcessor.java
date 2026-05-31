@@ -2,6 +2,7 @@ package com.winning.ihs.agentrt.chat.loop;
 
 import com.winning.ihs.agentrt.base.model.MessagePart;
 import com.winning.ihs.agentrt.base.service.MessageService;
+import com.winning.ihs.agentrt.base.utils.Identifier;
 import com.winning.ihs.agentrt.chat.compact.CompactService;
 import com.winning.ihs.agentrt.chat.compact.ErrorClassification;
 import com.winning.ihs.agentrt.chat.compact.ErrorClassifier;
@@ -96,7 +97,8 @@ public class SessionProcessor {
                         ctx.getAssistantMessage().getInfo().setFinish("aborted");
                         return AfterLoopResult.STOP;
                     }
-                    ctx.getAssistantMessage().getInfo().setFinish("tool-calls");
+                    // 工具轮次结束后继续主循环：不在此处写 tool-calls，避免 SSE 在仍 busy 时
+                    // 以 tool-calls 终态误导前端编排器；终态由下一轮 stream 的 StepFinishHandler 写入。
                     if (suspended) {
                         ctx.setSuspended(true);
                         return AfterLoopResult.SUSPEND;
@@ -109,6 +111,7 @@ public class SessionProcessor {
                         String rememberedOriginAgent = PlanTransitionStore.peekOriginAgent(sessionId);
                         boolean enteredViaPlanEnter = rememberedOriginAgent != null && !rememberedOriginAgent.isBlank();
                         if (!enteredViaPlanEnter) {
+                            appendPlanTodoSummaryTextIfMissing(ctx);
                             ctx.getAssistantMessage().getInfo().setFinish("end-turn");
                             return AfterLoopHandler.run(ctx);
                         }
@@ -203,5 +206,36 @@ public class SessionProcessor {
             return "";
         }
         return "";
+    }
+
+    /**
+     * 仅在本轮没有任何文本回复时，为 plan todo_add 结果补一条简短说明，
+     * 避免前端因隐藏 todo_add 卡片后出现“会话区空白”。
+     */
+    private static void appendPlanTodoSummaryTextIfMissing(ProcessorContext ctx) {
+        if (ctx == null || ctx.getAssistantMessage() == null) return;
+        List<MessagePart> parts = ctx.getAssistantMessage().getParts();
+        if (parts != null) {
+            for (MessagePart part : parts) {
+                if (part != null
+                        && part.getType() == MsgPartType.TEXT
+                        && part.getText() != null
+                        && !part.getText().isBlank()) {
+                    return;
+                }
+            }
+        }
+
+        String sessionId = ctx.getAssistantMessage().getInfo().getSessionId();
+        String messageId = ctx.getAssistantMessage().getInfo().getId();
+        MessagePart summary = MessagePart.textPart(
+                Identifier.ascending("part"),
+                sessionId,
+                messageId,
+                "已创建待办列表，请在待办面板中确认并继续执行。"
+        );
+        MessageService.INSTANCE.updatePart(summary);
+        ctx.emitPartUpdated(summary, null);
+        ctx.getAssistantMessage().getParts().add(summary);
     }
 }

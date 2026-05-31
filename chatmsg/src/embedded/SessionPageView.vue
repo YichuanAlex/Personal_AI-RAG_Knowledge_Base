@@ -323,6 +323,8 @@ provide("i18n", { locale: "zh-CN", t: deps.language.t })
 // 提取编排器 idle 触发函数，供 SSE idle 回调使用（避免在非 setup 上下文调 use）
 const triggerOrchestratorIdle = sessionCtx.triggerOrchestratorIdle
 const triggerOrchestratorCancel = sessionCtx.triggerOrchestratorCancel
+const triggerPlanExitAutoRun = sessionCtx.triggerPlanExitAutoRun
+const notifyPlanExitHistoryLoaded = sessionCtx.notifyPlanExitHistoryLoaded
 const childOverlaySessionId = ref<string | undefined>(undefined)
 const childOverlayTitle = computed(() => {
   const sid = childOverlaySessionId.value
@@ -350,6 +352,7 @@ const sse = useSessionSSE({
   onSessionIdle: () => {
     const sid = params.id ?? ""
     const dir = props.directory
+    const abortInFlight = deps.promptSubmitHandler.aborting.value
     if (sid && sid !== pendingSessionKey()) {
       void fetchSessionTodos(sid, dir)
         .then((todos) => {
@@ -362,11 +365,20 @@ const sse = useSessionSSE({
         .catch(() => {})
     }
     deps.promptSubmitHandler.onSessionIdle()
-    // 编排器 idle 推进：SSE idle 时通知编排器推进下一条待办
-    triggerOrchestratorIdle?.()
+    // Stop 期间迟到的 idle 不得推进编排器，否则 cancel 后仍会发下一条 execute
+    if (!abortInFlight && !deps.promptSubmitHandler.shouldSuppressSessionBusy()) {
+      triggerOrchestratorIdle?.()
+    }
     if (props.onSessionIdle) {
       props.onSessionIdle({ sessionId: sid })
     }
+  },
+  suppressSessionBusy: () => deps.promptSubmitHandler.shouldSuppressSessionBusy(),
+  onOrchestratorAdvance: () => {
+    if (deps.promptSubmitHandler.aborting.value || deps.promptSubmitHandler.shouldSuppressSessionBusy()) {
+      return
+    }
+    triggerOrchestratorIdle?.()
   },
   onPromptError: (errorMessage: string) => {
     deps.promptSubmitHandler.lastError.value = errorMessage
@@ -383,12 +395,17 @@ const sse = useSessionSSE({
       return {}
     }
   },
+  onPlanExitAutoRun: ({ signal }) => {
+    triggerPlanExitAutoRun?.(signal)
+  },
 })
 
 deps.promptSubmitHandler.setTransport({
   postPrompt: (sid, dir, legacyTextSummary, opts, partsOverride) =>
     postPromptAsync("", sid, dir, legacyTextSummary, opts, props.systemPrompt, partsOverride),
   abortApi: async (sid, dir) => {
+    // 丢弃已排队未 flush 的 SSE，避免 abort 后迟到的 busy 覆盖乐观 idle
+    sse.clearQueue()
     // 同步触发编排器取消——必须在 abort fetch 之前，
     // 因为 SSE idle 先于 abort HTTP 响应到达，
     // 若 cancel 在 abort 之后才触发，onAgentIdle 已先执行推进了
@@ -547,6 +564,7 @@ async function loadPersistedSessionMessages(sid: string, dir: string) {
   try {
     const rows = await fetchSessionMessages("", sid, dir)
     applyApiMessagesToStore(store, sid, rows)
+    notifyPlanExitHistoryLoaded?.(sid)
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e)
     props.onError?.(msg)

@@ -97,20 +97,6 @@ public class SessionTodo {
     private static final ConcurrentHashMap<String, Object> SESSION_LOCKS =
             new ConcurrentHashMap<>();
 
-    // 执行标记：「全部执行」触发后置 true，session idle 时清除
-    // 执行期间 todo_add 禁止新增 pending 条目，只允许更新已有条目状态
-    private static final ConcurrentHashMap<String, Boolean> executingTodos =
-            new ConcurrentHashMap<>();
-
-    public static boolean isExecutingTodos(String sessionID) {
-        return sessionID != null && executingTodos.containsKey(sessionID);
-    }
-
-    public static void setExecutingTodos(String sessionID, boolean flag) {
-        if (flag) executingTodos.put(sessionID, true);
-        else executingTodos.remove(sessionID);
-    }
-
     public static List<Info> currentTodos(String sessionID) {
         return resolveTodos(todoStore.get(sessionID));
     }

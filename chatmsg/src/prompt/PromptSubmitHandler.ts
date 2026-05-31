@@ -54,12 +54,17 @@ const noopAsync = async () => {}
  * 会话内 prompt 提交与 abort 的流程编排（乐观更新、状态位、watchdog）。
  * 具体 HTTP/SSE 行为通过 {@link PromptSubmitTransport} 注入。
  */
+/** abort 后忽略 SSE session.status=busy 的时长（覆盖 16ms 合并窗口后的迟到事件） */
+const ABORT_BUSY_SUPPRESS_MS = 4000
+
 export class PromptSubmitHandler {
   readonly sending: Ref<boolean>
   readonly aborting: Ref<boolean>
   readonly lastError: Ref<string | null>
   transport: PromptSubmitTransport
   private sendingWatchdog: ReturnType<typeof setTimeout> | undefined
+  /** 用户点击停止后一段时间内拒绝 busy 回写 store */
+  private suppressSessionBusyUntil = 0
 
   constructor(transport?: Partial<PromptSubmitTransport>) {
     this.sending = ref(false)
@@ -78,6 +83,11 @@ export class PromptSubmitHandler {
   clearWatchdog(): void {
     clearTimeout(this.sendingWatchdog)
     this.sendingWatchdog = undefined
+  }
+
+  /** 用户 Stop 后：忽略迟到的 session.status busy，避免 UI 反复进入工作中 */
+  shouldSuppressSessionBusy(): boolean {
+    return this.aborting.value || Date.now() < this.suppressSessionBusyUntil
   }
 
   /** SSE 收到会话 idle 时由宿主调用，与 demo 原 onSessionIdle 语义一致 */
@@ -181,21 +191,27 @@ export class PromptSubmitHandler {
     const dir = d.directory
     if (!sid || !dir) return
 
-    /** 防止重复 abort 调用 */
+    this.clearWatchdog()
+    this.suppressSessionBusyUntil = Date.now() + ABORT_BUSY_SUPPRESS_MS
+    /** 乐观收敛：不等待 HTTP/SSE，避免 stop 后 busy 闪烁或二次点击被 aborting 挡住 */
+    this.sending.value = false
+    d.store.session_status[sid] = { type: "idle" }
+
     if (this.aborting.value) return
 
-    this.clearWatchdog()
     this.aborting.value = true
-
     try {
       await this.transport.abortApi(sid, dir)
-      /** abort 成功：正式迁移到 idle */
-      this.sending.value = false
-      d.store.session_status[sid] = { type: "idle" }
     } catch (e) {
       console.error("[abort] 调用后端 abort API 失败:", e instanceof Error ? e.message : String(e))
       window.alert("停止请求发送失败，后端 AI 可能仍在运行，请稍后重试")
-      /** 保持 busy 状态，用户可以重试停止 */
+      /** API 失败：取消 busy 抑制，恢复与后端一致的状态供用户重试 */
+      this.suppressSessionBusyUntil = 0
+      const st = d.store.session_status[sid]
+      if (!st || st.type === "idle") {
+        d.store.session_status[sid] = { type: "busy" }
+      }
+      this.sending.value = d.store.session_status[sid]?.type !== "idle"
     } finally {
       this.aborting.value = false
     }

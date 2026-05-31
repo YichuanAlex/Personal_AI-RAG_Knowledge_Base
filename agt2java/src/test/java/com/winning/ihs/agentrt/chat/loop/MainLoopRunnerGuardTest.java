@@ -42,6 +42,16 @@ class MainLoopRunnerGuardTest {
         assertThat(MainLoopRunner.shouldRepairDanglingAssistant(List.of(user))).isFalse();
     }
 
+    @Test
+    void doesNotStopWhenSyntheticUserAwaitingReplyAfterTerminalAssistant() {
+        ChatMessage user = msg("u1", ChatMsgType.USER, null, null);
+        ChatMessage assistantDone = msg("a1", ChatMsgType.ASSISTANT, "u1", "end-turn");
+        ChatMessage syntheticUser = msg("u2", ChatMsgType.USER, null, null);
+
+        assertThat(MainLoopRunner.shouldStopForTerminalAssistant(
+                List.of(user, assistantDone, syntheticUser))).isFalse();
+    }
+
     private static ChatMessage msg(String id, ChatMsgType type, String parentId, String finish) {
         MessageInfo info = MessageInfo.builder()
                 .id(id)

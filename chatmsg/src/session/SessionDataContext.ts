@@ -151,6 +151,15 @@ export type SessionDataContextProviderProps = {
   requestScrollToBottom?: RequestScrollToBottomFn
 }
 
+/** plan_exit 触发的待办自动执行信号（仅 SSE 实时到达时生效） */
+export type PlanExitAutoRunSignal = {
+  key: string
+  targetAgent?: string
+}
+
+export type PlanExitAutoRunHandler = (signal: PlanExitAutoRunSignal) => void
+export type PlanExitHistoryLoadedHandler = (sessionId: string) => void
+
 /** `SessionDataContext.use()` 返回的注入对象 */
 export type SessionData = {
   store: SessionDataStore
@@ -179,6 +188,16 @@ export type SessionData = {
   navigateToSession: NavigateToSessionFn
   /** 子会话覆盖层打开（宿主可选实现） */
   openChildSessionOverlay?: OpenChildSessionOverlayFn
+  /** 注册 plan_exit 实时自动执行信号回调（DockLite 挂载时注册） */
+  registerPlanExitAutoRun?: (fn: PlanExitAutoRunHandler) => void
+  /** SSE 收到 plan_exit 完成时触发（SessionPageView 调用） */
+  triggerPlanExitAutoRun?: PlanExitAutoRunHandler
+  /** 注册历史消息加载完成回调（用于标记历史 plan_exit 已消费） */
+  registerPlanExitHistoryLoaded?: (fn: PlanExitHistoryLoadedHandler) => void
+  /** 历史消息已从 API 加载完成（SessionPageView 在 rehydrate 前调用） */
+  notifyPlanExitHistoryLoaded?: (sessionId: string) => void
+  /** 该会话历史消息是否已加载（供编排器判断是否可消费历史 plan_exit） */
+  isPlanExitHistoryLoaded?: (sessionId: string) => boolean
 }
 
 /**
@@ -226,6 +245,29 @@ const bundle = SimpleContext.create({
     const effectiveRegister = props.onRegisterOrchestratorIdle ?? registerOrchestratorIdle
     const effectiveRegisterCancel = props.onRegisterOrchestratorCancel ?? registerOrchestratorCancel
 
+    const planExitHistoryLoadedSessions = new Set<string>()
+    let planExitAutoRunHandler: PlanExitAutoRunHandler | undefined
+    let planExitHistoryLoadedHandler: PlanExitHistoryLoadedHandler | undefined
+
+    const registerPlanExitAutoRun: (fn: PlanExitAutoRunHandler) => void = (fn) => {
+      planExitAutoRunHandler = fn
+    }
+    const triggerPlanExitAutoRun: PlanExitAutoRunHandler = (signal) => {
+      planExitAutoRunHandler?.(signal)
+    }
+    const registerPlanExitHistoryLoaded: (fn: PlanExitHistoryLoadedHandler) => void = (fn) => {
+      planExitHistoryLoadedHandler = fn
+      for (const sid of planExitHistoryLoadedSessions) {
+        fn(sid)
+      }
+    }
+    const notifyPlanExitHistoryLoaded = (sessionId: string) => {
+      if (!sessionId) return
+      planExitHistoryLoadedSessions.add(sessionId)
+      planExitHistoryLoadedHandler?.(sessionId)
+    }
+    const isPlanExitHistoryLoaded = (sessionId: string) => planExitHistoryLoadedSessions.has(sessionId)
+
     return {
       store: props.data,
       directory: props.directory,
@@ -245,6 +287,11 @@ const bundle = SimpleContext.create({
       requestScrollToBottom: props.requestScrollToBottom,
       navigateToSession,
       openChildSessionOverlay: props.onOpenChildSessionOverlay,
+      registerPlanExitAutoRun,
+      triggerPlanExitAutoRun,
+      registerPlanExitHistoryLoaded,
+      notifyPlanExitHistoryLoaded,
+      isPlanExitHistoryLoaded,
     }
   },
 })
