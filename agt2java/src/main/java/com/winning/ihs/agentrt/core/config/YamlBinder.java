@@ -44,7 +44,8 @@ class YamlBinder {
                 }
             }
 
-            // Infra: datasources, server, deployment
+            // Infra: rootDir, datasources, server, deployment
+            InfraConfigBinder.bindRootDir(props, root);
             InfraConfigBinder.bindDatasources(props, root);
             InfraConfigBinder.bindServer(props, root);
             InfraConfigBinder.bindDeployment(props, root);

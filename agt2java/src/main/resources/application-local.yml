@@ -1,35 +1,30 @@
 # agentrt-local.yaml — 本地开发配置（访问本地 Docker PostgreSQL）
 # 激活方式：在主配置中设置 profiles.active: local
 
-datasources:
-  agentrt:
-    host: localhost
-    port: 5434
-    user: agserver
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5434/agentrt
+    username: agserver
     password: agserver123
-    database: agserver
+
+
+rootDir: /Users/admin/Documents/agentrt/.run
+deployment: cluster
 
 logs:
   app:
-    # dir 留空，从 deployment.rootDir 派生 → /Users/admin/Documents/agentrt/.run/logs
+    # dir 兼容保留，目录统一从 rootDir 派生
     filename: agentrt.log
   llm:
     chatModel: false    # ChatModel 装饰器日志（记录输入摘要、响应摘要、token、耗时）
-    http: true          # HTTP 原始报文日志（记录发送给 API 的完整 JSON）
+    http: false          # HTTP 原始报文日志（记录发送给 API 的完整 JSON）
 
-# standalone 下记忆工具落盘到 deployment.standalone.memoryDir，需开启 memory
+# 记忆能力开关
 memory:
   enabled: true
 
-deployment:
-  rootDir: /Users/admin/Documents/agentrt/.run
-  mode: cluster
-  standalone: {}  # 所有子路径从 rootDir 自动派生
-  cluster:
-    sessionDisk: false
-    session: agentrt
-    memory: agentrt
-    jobLog: agentrt
+
+
 
 
 mcp:

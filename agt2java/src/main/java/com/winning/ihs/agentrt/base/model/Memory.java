@@ -32,7 +32,7 @@ public class Memory {
     private String userId;
 
     /** 工作空间 scope：''/global、agent:{id}、avatar:{dir} */
-    @Column(name = "workspace_scope", nullable = false, columnDefinition = "TEXT")
+    @Column(name = "workspace_scope", columnDefinition = "TEXT")
     private String workspaceScope = "";
 
     @Column(nullable = false, columnDefinition = "TEXT")

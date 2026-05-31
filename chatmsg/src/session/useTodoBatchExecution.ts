@@ -335,11 +335,7 @@ export function useTodoBatchExecution(sessionID: Ref<string>, todos: Ref<Todo[]>
           orchestratorError.value = blockedByClarification
             ? `当前待办需要补充信息后再继续：${currentTodo?.content ?? ""}`
             : `未检测到当前待办完成标记，已暂停：${currentTodo?.content ?? ""}`
-          // 需要用户补充信息的场景：保持 in_progress，避免步号回退到 1/3 造成“回滚”错觉。
-          // 普通执行失败场景：回退 pending，允许重新执行该条。
-          if (!blockedByClarification && currentTodo?.id && data.updateTodoStatus) {
-            await data.updateTodoStatus(sid, currentTodo.id, "pending").catch(() => {})
-          }
+          // 未命中完成标记时保持当前条 in_progress，不做 pending 回滚。
           finishOrchestrator(false)
           return
         }
@@ -371,15 +367,7 @@ export function useTodoBatchExecution(sessionID: Ref<string>, todos: Ref<Todo[]>
 
   /** 取消编排器执行 */
   function cancelOrchestrator(): void {
-    // 重置当前 in_progress 的 todo 回 pending（避免 UI 卡在"执行中"）
-    const idx = orchestratorCurrentIndex.value
-    const currentTodo = orchestratorQueue.value[idx]
-    if (currentTodo?.id && data.updateTodoStatus) {
-      const sid = sessionID.value
-      if (sid) {
-        data.updateTodoStatus(sid, currentTodo.id, "pending").catch(() => {})
-      }
-    }
+    // 手动停止后保留当前条 in_progress，避免状态“回滚”造成错觉。
     orchestratorRunning.value = false
     orchestratorCurrentIndex.value = -1
     orchestratorQueue.value = []

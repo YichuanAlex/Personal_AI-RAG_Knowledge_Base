@@ -9,15 +9,15 @@ import com.winning.ihs.agentrt.base.mapper.MemoryMapper;
 import com.winning.ihs.agentrt.base.service.EmbeddingService;
 import com.winning.ihs.agentrt.base.service.MemoryService;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
+import com.winning.ihs.agentrt.core.storage.RunDirResolver;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Map;
 
 /**
  * 记忆存储工厂 — 解耦版本。
- * standalone → FileMemoryStore（deployment.standalone.memoryDir）；
+ * standalone → FileMemoryStore（{rootDir}/data/memory）；
  * cluster → PgMemoryStore（直接持有 Mapper + EmbeddingService，不委托 MemoryService）；
  * memory.enabled === false → NullMemoryStore。
  *
@@ -26,8 +26,6 @@ import java.util.Map;
 public class MemoryFactory {
 
     private static final Logger log = LoggerFactory.getLogger(MemoryFactory.class);
-
-    static final String DEFAULT_MEMORY_DIR = ".run/data/memory";
 
     private static volatile MemoryStore _store;
 
@@ -58,14 +56,6 @@ public class MemoryFactory {
                 ? properties.getDeployment().getMode()
                 : "standalone";
         if ("cluster".equals(mode)) {
-            var cluster = properties.getDeployment().getCluster();
-            boolean hasMemoryDs = cluster != null
-                    && (cluster.get("memory") != null || cluster.get("db") != null);
-            if (!hasMemoryDs) {
-                log.warn("cluster mode but no memory datasource (cluster.memory or cluster.db), falling back to file store");
-                _store = createFileStore(properties);
-                return _store;
-            }
             // 解耦：直接创建 PgMemoryStore 持有 Mapper + EmbeddingService
             log.info("creating PgMemoryStore");
             MemoryMapper mapper = MapperHolder.INSTANCE != null ? MapperHolder.INSTANCE.memoryMapper : null;
@@ -89,31 +79,7 @@ public class MemoryFactory {
     }
 
     static Path resolveMemoryBaseDir(AgentRTProp properties) {
-        String memoryDir = DEFAULT_MEMORY_DIR;
-        if (properties.getDeployment() != null) {
-            var standalone = properties.getDeployment().getStandalone();
-            if (standalone != null) {
-                String configured = (String) standalone.get("memoryDir");
-                if (configured != null && !configured.isBlank()) {
-                    memoryDir = configured;
-                }
-            }
-        }
-        Path path = Path.of(memoryDir);
-        if (path.isAbsolute()) {
-            return path.normalize();
-        }
-        String configRoot = System.getenv("AGENTRT_CONFIG");
-        if (configRoot != null && !configRoot.isBlank()) {
-            Path root = Path.of(configRoot);
-            if (Files.isRegularFile(root)) {
-                root = root.getParent();
-            }
-            if (root != null) {
-                return root.resolve(path).normalize();
-            }
-        }
-        return Path.of(System.getProperty("user.dir")).resolve(path).normalize();
+        return RunDirResolver.resolveMemoryDir(properties);
     }
 
     private static MemoryStore createFileStore(AgentRTProp properties) {

@@ -10,7 +10,7 @@ public class LogsConfig {
 
     /** 应用日志配置 — 控制应用主日志文件的存储路径和文件名 */
     public static class AppLogConfig {
-        private String dir = ""; // 空字符串表示从 deployment.rootDir 派生
+        private String dir = ""; // 兼容字段，目录由全局 rootDir 统一派生
         private String filename = "agentrt.log";
 
         public String getDir() { return dir; }

@@ -1,6 +1,7 @@
 package com.winning.ihs.agentrt.base.logger;
 
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
+import com.winning.ihs.agentrt.core.storage.RunDirResolver;
 import java.util.List;
 
 /**
@@ -25,12 +26,10 @@ public class LoggingBootstrap {
         }
 
         AgentRTProp prop = AgentRTProp.INSTANCE;
-        String appDir = prop.getLogs().getApp().getDir();
+        String appDir = RunDirResolver.resolveLogDir(prop).toString();
         String appFilename = prop.getLogs().getApp().getFilename();
 
-        if (appDir != null && !appDir.isBlank()) {
-            System.setProperty(SYS_LOG_DIR, appDir);
-        }
+        System.setProperty(SYS_LOG_DIR, appDir);
         if (appFilename != null && !appFilename.isBlank()) {
             System.setProperty(SYS_LOG_FILENAME, appFilename);
         }

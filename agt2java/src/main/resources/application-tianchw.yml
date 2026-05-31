@@ -2,28 +2,13 @@
 # 激活方式：在主配置中设置 profiles.active: tianchw
 # 前置条件：先启动 SSH 隧道
 
-datasources:
-  agentrt:
-    host: 127.0.0.1
-    port: 8082
-    user: postgres
-    password: Postgres@123
-    database: postgres
-
 logs:
   app:
-    # dir 留空，从 deployment.rootDir 派生 → /Users/admin/Documents/agentrt/.run/logs
+    # dir 兼容保留，目录统一从 rootDir 派生
     filename: agentrt.log
 
-deployment:
-  rootDir: /Users/admin/Documents/agentrt/.run
-  mode: standalone
-  standalone: {}  # 所有子路径从 rootDir 自动派生
-  cluster:
-    sessionDisk: false
-    session: agentrt
-    memory: agentrt
-    jobLog: agentrt
+rootDir: /Users/admin/Documents/agentrt/.run
+deployment: standalone
 
 
 bundles:

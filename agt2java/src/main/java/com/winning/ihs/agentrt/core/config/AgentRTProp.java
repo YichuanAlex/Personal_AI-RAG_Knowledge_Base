@@ -23,6 +23,7 @@ public class AgentRTProp {
 
     // ===== YAML 配置字段 =====
 
+    private String rootDir = ".run"; // 运行时根目录（统一派生 data/logs 等子路径）
     private ServerConfig server = new ServerConfig(); // HTTP 服务器配置
     private Map<String, DatasourceConfig> datasources = new LinkedHashMap<>(); // 数据源配置映射（按名称索引）
     private DeploymentConfig deployment = new DeploymentConfig(); // 部署模式配置
@@ -60,6 +61,8 @@ public class AgentRTProp {
 
     // ===== YAML 配置 Getters & Setters =====
 
+    public String getRootDir() { return rootDir; }
+    public void setRootDir(String rootDir) { this.rootDir = rootDir; }
     public ServerConfig getServer() { return server; }
     public Map<String, DatasourceConfig> getDatasources() { return datasources; }
     public DeploymentConfig getDeployment() { return deployment; }

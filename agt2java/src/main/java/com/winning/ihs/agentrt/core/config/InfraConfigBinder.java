@@ -35,15 +35,22 @@ class InfraConfigBinder {
         if (serverMap.get("hostname") instanceof String s) props.getServer().setHostname(s);
     }
 
-    /** 绑定部署配置 — 解析部署模式（cluster/standalone）及对应参数 */
-    @SuppressWarnings("unchecked")
+    /** 绑定全局 rootDir 配置 */
+    static void bindRootDir(AgentRTProp props, Map<String, Object> root) {
+        if (root.get("rootDir") instanceof String s && !s.isBlank()) props.setRootDir(s);
+    }
+
+    /** 绑定部署配置 — 支持 deployment: cluster 与 deployment.mode 两种写法 */
     static void bindDeployment(AgentRTProp props, Map<String, Object> root) {
-        Map<String, Object> deployMap = (Map<String, Object>) root.get("deployment");
-        if (deployMap == null) return;
-        if (deployMap.get("mode") instanceof String s) props.getDeployment().setMode(s);
-        if (deployMap.get("rootDir") instanceof String s) props.getDeployment().setRootDir(s);
-        // cluster/standalone 的值可以是 Boolean/Number/String，故用 Map<String, Object>
-        if (deployMap.get("cluster") instanceof Map<?, ?> m) props.getDeployment().setCluster((Map<String, Object>) m);
-        if (deployMap.get("standalone") instanceof Map<?, ?> m) props.getDeployment().setStandalone((Map<String, Object>) m);
+        Object deploymentObj = root.get("deployment");
+        if (deploymentObj == null) return;
+        if (deploymentObj instanceof String s && !s.isBlank()) {
+            props.getDeployment().setMode(s);
+            return;
+        }
+        if (deploymentObj instanceof Map<?, ?> deployMap) {
+            Object mode = deployMap.get("mode");
+            if (mode instanceof String s && !s.isBlank()) props.getDeployment().setMode(s);
+        }
     }
 }

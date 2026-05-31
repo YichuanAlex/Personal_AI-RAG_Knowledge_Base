@@ -30,7 +30,7 @@ public class ToolResultStorage {
     /** 预览头部占比 */
     private static final double HEAD_RATIO = 0.7;
 
-    /** 工具输出目录 — 从 RunDirResolver 动态解析，支持 deployment.rootDir 配置 */
+    /** 工具输出目录 — 从 RunDirResolver 动态解析，跟随全局 rootDir */
     private static volatile String dir; // 懒初始化
 
     private static String resolveDir() {

@@ -2,28 +2,13 @@
 # 激活方式：在主配置中设置 profiles.active: remote
 # 无需 SSH 隧道，直接访问远程 IP/端口
 
-datasources:
-  agentrt:
-    host: 172.17.1.56
-    port: 5432
-    user: postgres
-    password: Postgres@123
-    database: postgres
-
 logs:
   app:
-    # dir 留空，从 deployment.rootDir 派生
+    # dir 兼容保留，目录统一从 rootDir 派生
     filename: agentrt.log
 
-deployment:
-  rootDir: .run
-  mode: cluster
-  standalone: {}  # 所有子路径从 rootDir 自动派生
-  cluster:
-    sessionDisk: false
-    session: agentrt
-    memory: agentrt
-    jobLog: agentrt
+rootDir: .run
+deployment: cluster
 
 bundles:
   - id: ihs_mdt

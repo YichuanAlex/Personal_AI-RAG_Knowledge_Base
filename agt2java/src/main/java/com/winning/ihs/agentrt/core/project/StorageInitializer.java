@@ -52,29 +52,10 @@ class StorageInitializer {
 
     /**
      * 是否应写会话文件到磁盘 — 对齐 TS shouldWriteSessionToDisk()。
-     * standalone → 始终 true；cluster → sessionDisk !== false 时写。
+     * 简化后不再区分 deployment.cluster.sessionDisk，统一写盘。
      */
     static boolean shouldWriteSessionToDisk() {
-        try {
-            var props = AgentRTProp.INSTANCE;
-            if (props != null && props.getDeployment() != null) {
-                String mode = props.getDeployment().getMode();
-                if ("cluster".equals(mode)) {
-                    var cluster = props.getDeployment().getCluster();
-                    if (cluster != null) {
-                        Object val = cluster.get("sessionDisk");
-                        // YAML 解析 boolean 值为 Boolean 对象而非 String，需兼容两种类型
-                        if (val != null && "false".equalsIgnoreCase(String.valueOf(val))) {
-                            return false;
-                        }
-                    }
-                    return true; // cluster 默认写盘（兼容旧行为）
-                }
-                // standalone 或未知模式 → 始终写盘
-                return true;
-            }
-        } catch (Exception ignored) {}
-        return true; // 无法判断时兜底写盘
+        return true;
     }
 
     /**

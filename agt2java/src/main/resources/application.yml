@@ -51,19 +51,9 @@ mybatis:
   configuration:
     map-underscore-to-camel-case: true
 
-springdoc:
-  api-docs:
-    path: /agentrt/openapi.json
-  swagger-ui:
-    path: /agentrt/doc
-
 logging:
   level:
     root: WARN
-    com.winning.ihs.agentrt: INFO
-    com.winning.ihs.agentrt.session: DEBUG
-    agentrt.session: DEBUG
-    reactor.netty.http.client: DEBUG
 
 server:
   port: 5600
@@ -215,7 +205,7 @@ tools:
 
 
 
-default_agent: coordinator
+default_agent: build
 language: en
 model: wxp-dashscope/glm-5.1
 
