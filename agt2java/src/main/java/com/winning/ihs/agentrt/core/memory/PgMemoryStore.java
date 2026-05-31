@@ -38,8 +38,9 @@ public class PgMemoryStore implements MemoryStore {
     }
 
     @Override
-    public Memory get(String directory, String userId, String path) {
-        return memoryMapper.getByPath(directory, userId, path);
+    public Memory get(String directory, String userId, String workspaceScope, String path) {
+        return memoryMapper.getByPath(directory, userId,
+                MemoryWorkspaceScope.normalize(workspaceScope), path);
     }
 
     @Override
@@ -54,11 +55,21 @@ public class PgMemoryStore implements MemoryStore {
     public Memory write(String directory, String userId, String path, String content,
                          MemoryType type, String description, double confidence, MemorySource source,
                          String contentHashOverride) {
+        return write(directory, userId, MemoryWorkspaceScope.storageGlobal(), path, content, type,
+                description, confidence, source, contentHashOverride);
+    }
+
+    public Memory write(String directory, String userId, String workspaceScope, String path, String content,
+                         MemoryType type, String description, double confidence, MemorySource source,
+                         String contentHashOverride) {
         long now = System.currentTimeMillis();
+        String scope = MemoryWorkspaceScope.scopeForWrite(
+                type != null ? type : MemoryType.inferFromPath(path),
+                workspaceScope);
         String hash = contentHashOverride != null && !contentHashOverride.isBlank()
                 ? contentHashOverride
                 : String.valueOf(content.hashCode());
-        Memory existing = memoryMapper.getByPath(directory, userId, path);
+        Memory existing = memoryMapper.getByPath(directory, userId, scope, path);
 
         MemoryType inferredType = type != null ? type : MemoryType.inferFromPath(path);
 
@@ -86,6 +97,7 @@ public class PgMemoryStore implements MemoryStore {
         memory.setId(UUID.randomUUID().toString());
         memory.setDirectory(directory);
         memory.setUserId(userId);
+        memory.setWorkspaceScope(scope);
         memory.setPath(path);
         memory.setContent(content);
         memory.setContentHash(hash);
@@ -117,7 +129,14 @@ public class PgMemoryStore implements MemoryStore {
     @Override
     public Memory append(String directory, String userId, String path, String content,
                           MemoryType type, String description, MemorySource source) {
-        Memory existing = memoryMapper.getByPath(directory, userId, path);
+        return append(directory, userId, MemoryWorkspaceScope.storageGlobal(), path, content, type, description, source);
+    }
+
+    public Memory append(String directory, String userId, String workspaceScope, String path, String content,
+                          MemoryType type, String description, MemorySource source) {
+        String scope = MemoryWorkspaceScope.scopeForWrite(
+                type != null ? type : MemoryType.inferFromPath(path), workspaceScope);
+        Memory existing = memoryMapper.getByPath(directory, userId, scope, path);
         if (existing != null) {
             String currentHash = String.valueOf(existing.getContent().hashCode());
             if (existing.getContentHash() != null && !existing.getContentHash().equals(currentHash)) {
@@ -125,10 +144,10 @@ public class PgMemoryStore implements MemoryStore {
             }
             String newContent = existing.getContent() + "\n" + content;
             double existingConf = existing.getConfidence() != null ? existing.getConfidence() : 1.0;
-            return write(directory, userId, path, newContent, type, description, existingConf, source);
+            return write(directory, userId, scope, path, newContent, type, description, existingConf, source, null);
         }
         double confidence = source != null ? source.getInitConfidence() : MemorySource.ACTIVE.getInitConfidence();
-        return write(directory, userId, path, content, type, description, confidence, source);
+        return write(directory, userId, scope, path, content, type, description, confidence, source, null);
     }
 
     @Override
@@ -143,8 +162,8 @@ public class PgMemoryStore implements MemoryStore {
     }
 
     @Override
-    public void remove(String directory, String userId, String path) {
-        memoryMapper.deleteByPath(directory, userId, path);
+    public void remove(String directory, String userId, String workspaceScope, String path) {
+        memoryMapper.deleteByPath(directory, userId, MemoryWorkspaceScope.normalize(workspaceScope), path);
     }
 
     @Override
@@ -155,7 +174,8 @@ public class PgMemoryStore implements MemoryStore {
             : memoryMapper.listByUser(effectiveUser);
         List<Memory> results = new ArrayList<>();
         for (Memory m : allMemories) {
-            Memory full = memoryMapper.getByPath(m.getDirectory(), m.getUserId(), m.getPath());
+            String scope = m.getWorkspaceScope() != null ? m.getWorkspaceScope() : MemoryWorkspaceScope.storageGlobal();
+            Memory full = memoryMapper.getByPath(m.getDirectory(), m.getUserId(), scope, m.getPath());
             if (full != null && full.getContent() != null &&
                 full.getContent().toLowerCase().contains(query.toLowerCase())) {
                 results.add(full);
@@ -180,7 +200,7 @@ public class PgMemoryStore implements MemoryStore {
         try {
             if (queryVector != null && embeddingService != null && embeddingService.isAvailable()) {
                 PgVectorStrategy vectorStrat = new PgVectorStrategy(memoryMapper);
-                vectorResults = vectorStrat.search(query, queryVector, directory, effectiveUser, candidates, minScore);
+                vectorResults = vectorStrat.search(query, queryVector, directory, effectiveUser, candidates, minScore, opts);
                 log.info("hybridSearch vector: {} results", vectorResults.size());
             }
         } catch (Exception e) {
@@ -190,7 +210,7 @@ public class PgMemoryStore implements MemoryStore {
         // BM25文本搜索（单独try-catch，失败不阻断向量）
         try {
             Bm25Strategy textStrat = new Bm25Strategy(memoryMapper);
-            textResults = textStrat.search(query, directory, effectiveUser, candidates);
+            textResults = textStrat.search(query, directory, effectiveUser, candidates, opts);
             log.info("hybridSearch BM25: {} results", textResults.size());
         } catch (Exception e) {
             log.warn("hybridSearch BM25 failed: {}", e.getMessage());

@@ -35,6 +35,8 @@ class MemoryConfigBinder {
         if (m == null) return;
         MemoryConfig.PreloadConfig p = props.getMemory().getPreload();
         if (m.get("enabled") instanceof Boolean b) p.setEnabled(b);
+        if (m.get("includeGlobal") instanceof Boolean b) p.setIncludeGlobal(b);
+        else if (m.get("include_global") instanceof Boolean b) p.setIncludeGlobal(b);
         if (m.get("maxTokens") instanceof Number n) p.setMaxTokens(n.intValue());
         else if (m.get("max_tokens") instanceof Number n) p.setMaxTokens(n.intValue());
         if (m.get("maxEntries") instanceof Number n) p.setMaxEntries(n.intValue());

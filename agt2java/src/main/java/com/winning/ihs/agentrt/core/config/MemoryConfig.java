@@ -46,6 +46,7 @@ public class MemoryConfig {
         private boolean enabled = true; // 是否启用预加载
         private int maxTokens = 2000; // 预加载内容最大 token 数
         private int maxEntries = 10; // 预加载条目最大数量
+        private boolean includeGlobal = true; // 检索时合并 global 层（''/global）
 
         public boolean isEnabled() { return enabled; }
         public void setEnabled(boolean enabled) { this.enabled = enabled; }
@@ -53,6 +54,8 @@ public class MemoryConfig {
         public void setMaxTokens(int maxTokens) { this.maxTokens = maxTokens; }
         public int getMaxEntries() { return maxEntries; }
         public void setMaxEntries(int maxEntries) { this.maxEntries = maxEntries; }
+        public boolean isIncludeGlobal() { return includeGlobal; }
+        public void setIncludeGlobal(boolean includeGlobal) { this.includeGlobal = includeGlobal; }
     }
 
     /** 重排序配置 — 控制记忆检索结果的重排序（二次精排） */

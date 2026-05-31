@@ -3,62 +3,64 @@ package com.winning.ihs.agentrt.base.server;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-
-import java.util.Map;
-
-
 /**
- * Request context holder — mirrors TS RequestCtx.ts 1:1.
- *
- * ThreadLocal-based request context: sessionId, userId, providerId.
- * Methods: setCurrent(...), getCurrent(), clear()
+ * Request context holder — mirrors TS RequestCtx.ts 1:1。
+ * <p>
+ * ThreadLocal：sessionId、userId、providerId、workspaceScope（每轮 prompt 刷新，不固化到 session）。
  */
 public class RequestCtx {
-    /** 服务端统一日志记录器 */
     private static final Logger log = LoggerFactory.getLogger(RequestCtx.class);
-
-    /** 线程级请求上下文存储 */
     private static final ThreadLocal<RequestCtx> CONTEXT = new ThreadLocal<>();
 
-    /** 当前请求关联的会话 ID */
     private String sessionId;
-    /** 当前请求关联的用户 ID */
     private String userId;
-    /** 当前请求关联的 Provider ID */
     private String providerId;
+    private String workspaceScope;
 
     public RequestCtx() {
     }
 
     public RequestCtx(String sessionId, String userId, String providerId) {
+        this(sessionId, userId, providerId, null);
+    }
+
+    public RequestCtx(String sessionId, String userId, String providerId, String workspaceScope) {
         this.sessionId = sessionId;
         this.userId = userId;
         this.providerId = providerId;
+        this.workspaceScope = workspaceScope;
     }
 
-    /**
-     * Set current request context — mirrors TS RequestCtx.setCurrent(ctx).
-     */
     public static void setCurrent(String sessionId, String userId, String providerId) {
-        RequestCtx ctx = new RequestCtx(sessionId, userId, providerId);
-        CONTEXT.set(ctx);
+        setCurrent(sessionId, userId, providerId, null);
     }
 
-    /**
-     * Get current request context — mirrors TS RequestCtx.getCurrent().
-     */
+    public static void setCurrent(String sessionId, String userId, String providerId, String workspaceScope) {
+        RequestCtx ctx = getCurrent();
+        if (ctx != null) {
+            ctx.sessionId = sessionId;
+            ctx.userId = userId;
+            ctx.providerId = providerId;
+            ctx.workspaceScope = workspaceScope;
+        } else {
+            CONTEXT.set(new RequestCtx(sessionId, userId, providerId, workspaceScope));
+        }
+    }
+
+    public static void setWorkspaceScope(String workspaceScope) {
+        RequestCtx ctx = getCurrent();
+        if (ctx != null) {
+            ctx.workspaceScope = workspaceScope;
+        }
+    }
+
     public static RequestCtx getCurrent() {
         return CONTEXT.get();
     }
 
-    /**
-     * Clear current request context — mirrors TS RequestCtx.clear().
-     */
     public static void clear() {
         CONTEXT.remove();
     }
-
-    // ===== Getters =====
 
     public String getSessionId() {
         return sessionId;
@@ -72,7 +74,9 @@ public class RequestCtx {
         return providerId;
     }
 
-    // ===== Convenience static accessors =====
+    public String getWorkspaceScope() {
+        return workspaceScope;
+    }
 
     public static String currentSessionId() {
         RequestCtx ctx = getCurrent();
@@ -89,5 +93,8 @@ public class RequestCtx {
         return ctx != null ? ctx.providerId : null;
     }
 
-
+    public static String currentWorkspaceScope() {
+        RequestCtx ctx = getCurrent();
+        return ctx != null ? ctx.workspaceScope : null;
+    }
 }

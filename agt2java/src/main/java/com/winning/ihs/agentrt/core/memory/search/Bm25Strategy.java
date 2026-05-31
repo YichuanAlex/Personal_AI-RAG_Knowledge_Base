@@ -39,18 +39,24 @@ public class Bm25Strategy implements HybridSearchStrategy {
     public List<Memory> search(String query, float[] queryVector, String directory, String userId,
                                int maxResults, double minScore) {
         if (memoryMapper == null) return List.of();
-        return doSearch(query, directory, userId, maxResults);
+        return doSearch(query, directory, userId, maxResults, null);
     }
 
     /**
      * BM25 搜索（不需要 queryVector） — 供 Pipeline 直接调用。
      */
     public List<Memory> search(String query, String directory, String userId, int maxResults) {
-        if (memoryMapper == null) return List.of();
-        return doSearch(query, directory, userId, maxResults);
+        return doSearch(query, directory, userId, maxResults, null);
     }
 
-    private List<Memory> doSearch(String query, String directory, String userId, int maxResults) {
+    public List<Memory> search(String query, String directory, String userId, int maxResults,
+                               HybridSearchOptions opts) {
+        if (memoryMapper == null) return List.of();
+        return doSearch(query, directory, userId, maxResults, opts);
+    }
+
+    private List<Memory> doSearch(String query, String directory, String userId, int maxResults,
+                                  HybridSearchOptions opts) {
         if (memoryMapper == null) return List.of();
 
         if (pgTrgmAvailable) {
@@ -59,7 +65,8 @@ public class Bm25Strategy implements HybridSearchStrategy {
                 if (directory != null) {
                     results = memoryMapper.searchByTrgm(directory, userId, query, maxResults);
                 } else {
-                    results = memoryMapper.searchByTrgmNoDir(userId, query, maxResults);
+                    String scope = PgVectorStrategy.scopedRead(opts);
+                    results = memoryMapper.searchByTrgmScoped(userId, scope, query, maxResults);
                 }
                 return results;
             } catch (Exception e) {
@@ -74,6 +81,7 @@ public class Bm25Strategy implements HybridSearchStrategy {
         if (directory != null) {
             return memoryMapper.searchByIlike(directory, userId, pattern, maxResults);
         }
-        return memoryMapper.searchByIlikeNoDir(userId, pattern, maxResults);
+        String scope = PgVectorStrategy.scopedRead(opts);
+        return memoryMapper.searchByIlikeScoped(userId, scope, pattern, maxResults);
     }
 }

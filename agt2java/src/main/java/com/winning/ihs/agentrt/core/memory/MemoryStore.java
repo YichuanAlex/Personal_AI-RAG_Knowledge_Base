@@ -20,8 +20,12 @@ import java.util.List;
  */
 public interface MemoryStore {
 
-    /** 获取记忆条目 */
-    Memory get(String directory, String userId, String path);
+    /** 获取记忆条目（默认 global scope） */
+    default Memory get(String directory, String userId, String path) {
+        return get(directory, userId, com.winning.ihs.agentrt.core.memory.MemoryWorkspaceScope.storageGlobal(), path);
+    }
+
+    Memory get(String directory, String userId, String workspaceScope, String path);
 
     /** 写入/覆盖记忆条目（不含分类字段） */
     Memory write(String directory, String userId, String path, String content);
@@ -72,8 +76,12 @@ public interface MemoryStore {
         return m;
     }
 
-    /** 删除记忆条目 */
-    void remove(String directory, String userId, String path);
+    /** 删除记忆条目（默认 global scope） */
+    default void remove(String directory, String userId, String path) {
+        remove(directory, userId, com.winning.ihs.agentrt.core.memory.MemoryWorkspaceScope.storageGlobal(), path);
+    }
+
+    void remove(String directory, String userId, String workspaceScope, String path);
 
     /** 搜索记忆条目（降级关键词搜索） */
     List<Memory> search(String query, String directory, String userId, int maxResults, double minScore);

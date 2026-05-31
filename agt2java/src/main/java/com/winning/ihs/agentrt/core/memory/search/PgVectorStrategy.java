@@ -2,12 +2,12 @@ package com.winning.ihs.agentrt.core.memory.search;
 
 import com.winning.ihs.agentrt.base.mapper.MemoryMapper;
 import com.winning.ihs.agentrt.base.model.Memory;
+import com.winning.ihs.agentrt.core.memory.MemoryWorkspaceScope;
 
 import java.util.List;
 
 /**
- * pgvector 向量相似度搜索策略 — 委托 MemoryMapper.searchByVector。
- * 无 Mapper 时优雅降级返回空列表。
+ * pgvector 向量相似度搜索策略 — 委托 MemoryMapper。
  */
 public class PgVectorStrategy implements HybridSearchStrategy {
 
@@ -20,6 +20,11 @@ public class PgVectorStrategy implements HybridSearchStrategy {
     @Override
     public List<Memory> search(String query, float[] queryVector, String directory, String userId,
                                int maxResults, double minScore) {
+        return search(query, queryVector, directory, userId, maxResults, minScore, null);
+    }
+
+    public List<Memory> search(String query, float[] queryVector, String directory, String userId,
+                               int maxResults, double minScore, HybridSearchOptions opts) {
         if (memoryMapper == null) return List.of();
         if (queryVector == null || queryVector.length == 0) return List.of();
 
@@ -27,7 +32,15 @@ public class PgVectorStrategy implements HybridSearchStrategy {
         if (directory != null) {
             return memoryMapper.searchByVector(directory, userId, vectorStr, maxResults);
         }
-        return memoryMapper.searchByVectorNoDir(userId, vectorStr, maxResults);
+        String scope = scopedRead(opts);
+        return memoryMapper.searchByVectorScoped(userId, scope, vectorStr, maxResults);
+    }
+
+    static String scopedRead(HybridSearchOptions opts) {
+        if (opts == null || opts.getWorkspaceScope() == null || opts.getWorkspaceScope().isBlank()) {
+            return MemoryWorkspaceScope.storageGlobal();
+        }
+        return MemoryWorkspaceScope.normalize(opts.getWorkspaceScope());
     }
 
     static String vectorToString(float[] vec) {

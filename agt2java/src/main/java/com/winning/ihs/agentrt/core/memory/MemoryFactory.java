@@ -128,10 +128,10 @@ public class MemoryFactory {
     }
 
     private static class NullMemoryStore implements MemoryStore {
-        @Override public Memory get(String d, String u, String p) { return null; }
+        @Override public Memory get(String d, String u, String s, String p) { return null; }
         @Override public Memory write(String d, String u, String p, String c) { return null; }
         @Override public Memory append(String d, String u, String p, String c) { return null; }
-        @Override public void remove(String d, String u, String p) {}
+        @Override public void remove(String d, String u, String s, String p) {}
         @Override public List<Memory> search(String q, String d, String u, int m, double s) { return List.of(); }
         @Override public List<String> listPaths(String d, String u) { return List.of(); }
     }

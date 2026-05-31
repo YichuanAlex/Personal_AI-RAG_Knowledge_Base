@@ -42,17 +42,18 @@ public class FileMemoryStore implements MemoryStore {
     }
 
     @Override
-    public Memory get(String directory, String userId, String path) {
-        String key = key(directory, userId, path);
+    public Memory get(String directory, String userId, String workspaceScope, String path) {
+        String scope = MemoryWorkspaceScope.normalize(workspaceScope);
+        String key = key(directory, userId, scope, path);
         Memory cached = cache.get(key);
         if (cached != null) return cached;
 
-        Path filePath = resolvePath(directory, userId, path);
+        Path filePath = resolvePath(directory, userId, scope, path);
         if (!Files.exists(filePath)) return null;
 
         try {
             String content = Files.readString(filePath, StandardCharsets.UTF_8);
-            Memory entry = readMetaAndBuildMemory(directory, userId, path, filePath, content);
+            Memory entry = readMetaAndBuildMemory(directory, userId, scope, path, filePath, content);
             cache.put(key, entry);
             return entry;
         } catch (IOException e) {
@@ -64,17 +65,26 @@ public class FileMemoryStore implements MemoryStore {
     @Override
     public Memory write(String directory, String userId, String path, String content,
                          MemoryType type, String description, double confidence, MemorySource source) {
-        Path filePath = resolvePath(directory, userId, path);
+        return writeScoped(directory, userId, MemoryWorkspaceScope.storageGlobal(), path, content,
+                type, description, confidence, source);
+    }
+
+    public Memory writeScoped(String directory, String userId, String workspaceScope, String path, String content,
+                              MemoryType type, String description, double confidence, MemorySource source) {
+        String scope = MemoryWorkspaceScope.scopeForWrite(
+                type != null ? type : MemoryType.inferFromPath(path), workspaceScope);
+        Path filePath = resolvePath(directory, userId, scope, path);
         try {
             Files.createDirectories(filePath.getParent());
             Files.writeString(filePath, content, StandardCharsets.UTF_8);
             writeMeta(filePath, type, description, confidence, source);
 
-            String key = key(directory, userId, path);
+            String key = key(directory, userId, scope, path);
             Memory entry = new Memory();
             entry.setPath(path);
             entry.setDirectory(directory);
             entry.setUserId(userId);
+            entry.setWorkspaceScope(scope);
             entry.setContent(content);
             entry.setType(type != null ? type : MemoryType.inferFromPath(path));
             if (description != null && !description.isBlank()) entry.setDescription(description);
@@ -108,7 +118,14 @@ public class FileMemoryStore implements MemoryStore {
     @Override
     public Memory append(String directory, String userId, String path, String content,
                           MemoryType type, String description, MemorySource source) {
-        Path filePath = resolvePath(directory, userId, path);
+        return appendScoped(directory, userId, MemoryWorkspaceScope.storageGlobal(), path, content, type, description, source);
+    }
+
+    public Memory appendScoped(String directory, String userId, String workspaceScope, String path, String content,
+                               MemoryType type, String description, MemorySource source) {
+        String scope = MemoryWorkspaceScope.scopeForWrite(
+                type != null ? type : MemoryType.inferFromPath(path), workspaceScope);
+        Path filePath = resolvePath(directory, userId, scope, path);
         try {
             Files.createDirectories(filePath.getParent());
 
@@ -150,11 +167,12 @@ public class FileMemoryStore implements MemoryStore {
             writeMeta(filePath, existingType, existingDescription, existingConfidence, source);
 
             String fileContent = Files.readString(filePath, StandardCharsets.UTF_8);
-            String key = key(directory, userId, path);
+            String key = key(directory, userId, scope, path);
             Memory entry = new Memory();
             entry.setPath(path);
             entry.setDirectory(directory);
             entry.setUserId(userId);
+            entry.setWorkspaceScope(scope);
             entry.setContent(fileContent);
             entry.setType(existingType != null ? existingType : MemoryType.inferFromPath(path));
             if (existingDescription != null && !existingDescription.isBlank()) entry.setDescription(existingDescription);
@@ -182,10 +200,11 @@ public class FileMemoryStore implements MemoryStore {
     }
 
     @Override
-    public void remove(String directory, String userId, String path) {
-        String key = key(directory, userId, path);
-        cache.remove(key); // 先清缓存
-        Path filePath = resolvePath(directory, userId, path);
+    public void remove(String directory, String userId, String workspaceScope, String path) {
+        String scope = MemoryWorkspaceScope.normalize(workspaceScope);
+        String key = key(directory, userId, scope, path);
+        cache.remove(key);
+        Path filePath = resolvePath(directory, userId, scope, path);
         Path metaPath = resolveMetaPath(filePath);
         try {
             Files.deleteIfExists(filePath);
@@ -248,14 +267,41 @@ public class FileMemoryStore implements MemoryStore {
     }
 
     /** 解析文件路径 — 将 directory/userId/path 组合为完整的文件系统路径 */
-    private Path resolvePath(String directory, String userId, String path) {
-        return baseDir.resolve(directory).resolve(userId).resolve(path + FILE_EXT);
+    private Path resolvePath(String directory, String userId, String workspaceScope, String path) {
+        return baseDir.resolve(directory).resolve(userId).resolve(scopeDirSegment(workspaceScope)).resolve(path + FILE_EXT);
     }
 
-    /** 构造缓存 key — 格式为 directory/userId/path */
-    private String key(String directory, String userId, String path) {
-        return directory + "/" + userId + "/" + path;
+    private static String scopeDirSegment(String workspaceScope) {
+        if (MemoryWorkspaceScope.isGlobal(workspaceScope)) {
+            return "_global";
+        }
+        return workspaceScope.replace(':', '_');
     }
+
+    private String key(String directory, String userId, String workspaceScope, String path) {
+        return directory + "/" + userId + "/" + workspaceScope + "/" + path;
+    }
+
+    /** 从磁盘相对路径解析 scope 与逻辑 path（首段为 {@code _global} / {@code agent_*} / {@code avatar_*}）。 */
+    private static ScopePath parseScopeFromRelativePath(String relNoExt) {
+        int slash = relNoExt.indexOf('/');
+        String first = slash >= 0 ? relNoExt.substring(0, slash) : relNoExt;
+        String rest = slash >= 0 ? relNoExt.substring(slash + 1) : "";
+        if ("_global".equals(first)) {
+            return new ScopePath(MemoryWorkspaceScope.storageGlobal(), rest.isEmpty() ? first : rest);
+        }
+        if (first.startsWith("agent_")) {
+            String id = first.substring("agent_".length());
+            return new ScopePath(MemoryWorkspaceScope.agent(id), rest);
+        }
+        if (first.startsWith("avatar_")) {
+            String id = first.substring("avatar_".length());
+            return new ScopePath(MemoryWorkspaceScope.avatar(id), rest);
+        }
+        return new ScopePath(MemoryWorkspaceScope.storageGlobal(), relNoExt);
+    }
+
+    private record ScopePath(String workspaceScope, String memoryPath) {}
 
     /** 加载指定目录/用户下的所有记忆条目（用于委托搜索策略） */
     private List<Memory> loadAllMemories(String directory, String userId) {
@@ -270,10 +316,12 @@ public class FileMemoryStore implements MemoryStore {
                 .forEach(entry -> {
                     try {
                         Path relative = dirPath.relativize(entry);
-                        String fileName = relative.toString();
-                        String memPath = fileName.substring(0, fileName.length() - FILE_EXT.length());
+                        String fileName = relative.toString().replace('\\', '/');
+                        String relNoExt = fileName.substring(0, fileName.length() - FILE_EXT.length());
+                        ScopePath parsed = parseScopeFromRelativePath(relNoExt);
                         String content = Files.readString(entry, StandardCharsets.UTF_8);
-                        Memory mem = readMetaAndBuildMemory(directory, userId, memPath, entry, content);
+                        Memory mem = readMetaAndBuildMemory(directory, userId,
+                                parsed.workspaceScope(), parsed.memoryPath(), entry, content);
                         all.add(mem);
                     } catch (IOException ignored) {}
                 });
@@ -308,12 +356,13 @@ public class FileMemoryStore implements MemoryStore {
     }
 
     /** 读取元数据并构建Memory对象 — 从.meta.json还原source/confidence/type/description */
-    private Memory readMetaAndBuildMemory(String directory, String userId, String path,
+    private Memory readMetaAndBuildMemory(String directory, String userId, String workspaceScope, String path,
                                             Path contentFilePath, String content) {
         Memory entry = new Memory();
         entry.setPath(path);
         entry.setDirectory(directory);
         entry.setUserId(userId);
+        entry.setWorkspaceScope(workspaceScope != null ? workspaceScope : MemoryWorkspaceScope.storageGlobal());
         entry.setContent(content);
         entry.setType(MemoryType.inferFromPath(path));
         entry.setCreatedAt(System.currentTimeMillis());

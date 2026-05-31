@@ -59,7 +59,7 @@ class MemoryFactoryTest {
         var store = MemoryFactory.create(props, null);
         store.write("my-project", "usr_default", "MEMORY", "hello disk");
 
-        Path file = memoryRoot.resolve("my-project/usr_default/MEMORY.md");
+        Path file = memoryRoot.resolve("my-project/usr_default/_global/MEMORY.md");
         assertThat(Files.exists(file)).isTrue();
         assertThat(Files.readString(file)).isEqualTo("hello disk");
     }

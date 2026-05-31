@@ -15,6 +15,11 @@ columns:
   - name: user_id
     type: TEXT
     desc: "记忆所属用户 ID，引用 agentrt_user.id"
+  - name: workspace_scope
+    type: TEXT
+    not_null: true
+    default: "''"
+    desc: "工作空间 scope：''/global、agent:{agentDirId}、avatar:{avatarDir}"
   - name: path
     type: TEXT
     not_null: true
@@ -65,7 +70,7 @@ indexes:
     columns: [confidence]
 
 unique_together:
-  - [directory, user_id, path]
+  - [directory, user_id, workspace_scope, path]
 
 # pgvector 和 pg_trgm 索引由 PgMemoryStore.init() 或部署脚本创建
 vector_indexes:

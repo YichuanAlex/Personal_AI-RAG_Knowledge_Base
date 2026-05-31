@@ -74,16 +74,19 @@ public class JobService {
                 String archivePath = DailySessionLogBuilder.sessionSummaryPath(session.getId());
 
                 List<ChatMessage> messages = loadSessionMessages(session.getId());
+                String sessionScope = com.winning.ihs.agentrt.core.memory.MemoryWorkspaceScope
+                        .resolveFromSessionMessages(messages);
                 Memory extractor = null;
                 if (MapperHolder.INSTANCE != null && MapperHolder.INSTANCE.memoryMapper != null) {
                     extractor = MapperHolder.INSTANCE.memoryMapper.getByPath(
-                            DailySessionLogBuilder.MEMORY_DIRECTORY, effectiveUserId,
+                            DailySessionLogBuilder.MEMORY_DIRECTORY, effectiveUserId, sessionScope,
                             DailySessionLogBuilder.extractorSummaryPath(session.getId()));
                 }
                 DailyLogDraft draft = DailySessionLogBuilder.build(session, messages, extractor, dailyConfig);
 
                 Memory existing = MapperHolder.INSTANCE != null && MapperHolder.INSTANCE.memoryMapper != null
-                        ? MapperHolder.INSTANCE.memoryMapper.getByPath(DailySessionLogBuilder.DAILY_DIRECTORY, effectiveUserId, archivePath)
+                        ? MapperHolder.INSTANCE.memoryMapper.getByPath(
+                                DailySessionLogBuilder.DAILY_DIRECTORY, effectiveUserId, sessionScope, archivePath)
                         : null;
                 if (DailySessionLogBuilder.shouldSkipUnchanged(existing, draft.messageFingerprint(), dailyConfig.isSkipIfUnchanged())) {
                     skippedUnchanged++;
@@ -93,7 +96,7 @@ public class JobService {
                 MemoryType type = MemoryType.inferFromContent(draft.content());
                 if (MemoryService.INSTANCE != null) {
                     Memory result = MemoryService.INSTANCE.writePassive(
-                            DailySessionLogBuilder.DAILY_DIRECTORY, effectiveUserId, archivePath,
+                            DailySessionLogBuilder.DAILY_DIRECTORY, effectiveUserId, sessionScope, archivePath,
                             draft.content(), type, draft.description(), draft.messageFingerprint());
                     if (result != null) written++;
                 } else if (MapperHolder.INSTANCE != null && MapperHolder.INSTANCE.memoryMapper != null) {
@@ -101,6 +104,7 @@ public class JobService {
                     m.setId(existing != null ? existing.getId() : UUID.randomUUID().toString());
                     m.setDirectory(DailySessionLogBuilder.DAILY_DIRECTORY);
                     m.setUserId(effectiveUserId);
+                    m.setWorkspaceScope(sessionScope);
                     m.setPath(archivePath);
                     m.setContent(draft.content());
                     m.setDescription(draft.description());
@@ -299,7 +303,9 @@ public class JobService {
             if (row.getContent() == null || row.getContent().isBlank()) continue;
             try {
                 if (row.getDirectory() == null || row.getUserId() == null || row.getPath() == null) continue;
-                Memory full = MapperHolder.INSTANCE.memoryMapper.getByPath(row.getDirectory(), row.getUserId(), row.getPath());
+                String scope = row.getWorkspaceScope() != null ? row.getWorkspaceScope() : "";
+                Memory full = MapperHolder.INSTANCE.memoryMapper.getByPath(
+                        row.getDirectory(), row.getUserId(), scope, row.getPath());
                 if (full == null || full.getContent() == null || full.getContent().isBlank()) continue;
                 float[] vec = EmbeddingService.INSTANCE.embed(full.getContent());
                 if (vec == null || vec.length == 0) continue;
@@ -329,7 +335,9 @@ public class JobService {
             List<Memory> candidates = new ArrayList<>();
             for (Memory ref : refs) {
                 if (!DailySessionLogBuilder.DAILY_DIRECTORY.equals(ref.getDirectory())) continue;
-                Memory full = MapperHolder.INSTANCE.memoryMapper.getByPath(ref.getDirectory(), ref.getUserId(), ref.getPath());
+                String scope = ref.getWorkspaceScope() != null ? ref.getWorkspaceScope() : "";
+                Memory full = MapperHolder.INSTANCE.memoryMapper.getByPath(
+                        ref.getDirectory(), ref.getUserId(), scope, ref.getPath());
                 if (full == null || full.getContent() == null || full.getContent().isBlank()) continue;
                 if (!MemoryConsolidator.isOldEnough(full, 24)) continue;
                 candidates.add(full);
@@ -342,7 +350,9 @@ public class JobService {
                 if (promoted >= maxPromoted) break;
                 MemoryConsolidator.ConsolidationResult result = MemoryConsolidator.refine(cluster, userId, DailySessionLogBuilder.DAILY_DIRECTORY);
                 if (result.isSkipped()) continue;
-                Memory written = MemoryService.INSTANCE.writePassive("MEMORY", userId, result.getPath(),
+                String clusterScope = cluster.get(0).getWorkspaceScope() != null
+                        ? cluster.get(0).getWorkspaceScope() : "";
+                Memory written = MemoryService.INSTANCE.writePassive("MEMORY", userId, clusterScope, result.getPath(),
                         result.getRefinedContent(), result.getType(), null);
                 if (written == null) continue;
                 promoted++;
@@ -363,23 +373,26 @@ public class JobService {
             return 0;
         }
         int promoted = 0;
-        List<String> dailyPaths = MapperHolder.INSTANCE.memoryMapper.listPaths(DailySessionLogBuilder.DAILY_DIRECTORY, userId);
-        for (String path : dailyPaths) {
+        List<Memory> refs = MapperHolder.INSTANCE.memoryMapper.findAllForDecay(userId);
+        for (Memory ref : refs) {
             if (promoted >= maxPromoted) break;
-            Memory dailyMemory = MapperHolder.INSTANCE.memoryMapper.getByPath(DailySessionLogBuilder.DAILY_DIRECTORY, userId, path);
+            if (!DailySessionLogBuilder.DAILY_DIRECTORY.equals(ref.getDirectory())) continue;
+            String scope = ref.getWorkspaceScope() != null ? ref.getWorkspaceScope() : "";
+            Memory dailyMemory = MapperHolder.INSTANCE.memoryMapper.getByPath(
+                    DailySessionLogBuilder.DAILY_DIRECTORY, userId, scope, ref.getPath());
             if (dailyMemory == null || dailyMemory.getContent() == null) continue;
             if (!MemoryConsolidator.isOldEnough(dailyMemory, 24)) continue;
             if (dailyMemory.getContent().length() < 80) continue;
             if (dailyMemory.getContent().matches("(?s).*Session\\s+\\S+\\s+archived at\\s+\\d{10,}.*")) {
                 continue;
             }
-            String promotePath = "consolidated/" + path;
-            if (MapperHolder.INSTANCE.memoryMapper.getByPath("MEMORY", userId, promotePath) != null) {
+            String promotePath = "consolidated/" + ref.getPath();
+            if (MapperHolder.INSTANCE.memoryMapper.getByPath("MEMORY", userId, scope, promotePath) != null) {
                 continue;
             }
             String summary = summarizeForLongTerm(dailyMemory.getContent());
             if (summary == null || summary.isBlank()) continue;
-            Memory result = MemoryService.INSTANCE.writePassive("MEMORY", userId, promotePath,
+            Memory result = MemoryService.INSTANCE.writePassive("MEMORY", userId, scope, promotePath,
                     summary, MemoryType.inferFromContent(summary), null);
             if (result != null) {
                 promoted++;

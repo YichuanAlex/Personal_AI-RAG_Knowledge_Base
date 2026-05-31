@@ -56,6 +56,20 @@ memory:
 
 数据目录（local）：`agt2java/.run/data/memory`
 
+## 工作空间 scope（`workspace_scope`）
+
+与 `directory`（记忆逻辑域）正交，用于检索边界：
+
+| 存库值 | 含义 |
+|--------|------|
+| `''` / `global` | 用户级通用（身份、跨 agent 偏好） |
+| `agent:{agentDirId}` | 应用智能体（Git 目录 ID，见 `AgentInfo.options.digital_space_agent_id`） |
+| `avatar:{avatarDir}` | 数字分身 |
+
+- **每轮 prompt** 按当前 agent 刷新 `RequestCtx.workspaceScope`（不固化到 session）
+- **Preload**：`当前 scope + global`（`memory.preload.includeGlobal`，默认 true）
+- **迁移**：`docs/db_tables/migrations/20260530_memory_workspace_scope.sql`；历史行保持 `''`
+
 ## 与 Compaction 关系
 
 上下文过长触发 overflow 时，可配置 `compaction.memoryFlush`：先跑一轮让模型把要点写入 memory，再压缩会话（见 [compaction.md](./compact.md)）。
