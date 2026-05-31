@@ -21,9 +21,9 @@ function isInProgress(t: Todo): boolean {
  * 核心流程（逐条驱动）：
  * 1. 取第一条 in_progress(重新执行) 或 pending 待办
  * 2. 调 PUT /todo/{todoId} 标 in_progress（通过宿主 onUpdateTodoStatus 回调）
- * 3. 调 POST /prompt_async 发送执行 prompt（通过宿主 onSendSinglePrompt 回调）
+ * 3. 发送系统执行 prompt（通过宿主 onSendSinglePrompt 回调）
  * 4. 等待 SSE session.status.idle（宿主 onSessionIdle 触发编排器 advance）
- * 5. idle 到达 → 标当前条 completed → 推进下一条
+ * 5. idle 到达且检测到完成标记 → 标当前条 completed → 推进下一条
  * 6. 全部完成 → 编排器结束
  */
 export function useTodoBatchExecution(sessionID: Ref<string>, todos: Ref<Todo[]>) {
@@ -36,6 +36,10 @@ export function useTodoBatchExecution(sessionID: Ref<string>, todos: Ref<Todo[]>
   const orchestratorError = ref<string | null>(null)
   /** 编排器已完成一轮，阻止因 SSE 时序差导致重复自动执行 */
   const orchestratorFinishedOnce = ref(false)
+  /** 已消费的 plan_exit 自动执行信号（messageID:partID） */
+  const consumedPlanExitSignals = ref<Set<string>>(new Set())
+  /** 当前待办完成标记，idle 时必须在回复中命中后才允许推进 */
+  const currentDoneMarker = ref<string | null>(null)
   /** 防止 onAgentIdle 并发执行导致索引错乱 */
   let onAgentIdleRunning = false
 
@@ -96,12 +100,53 @@ export function useTodoBatchExecution(sessionID: Ref<string>, todos: Ref<Todo[]>
 
   // ── 自动执行 ──
 
-  /** 检测是否应自动启动 skill 来源待办执行 */
+  function latestPlanExitAutoRunSignal(): { key: string; targetAgent?: string } | null {
+    const sid = sessionID.value
+    if (!sid) return null
+    const messages = data.store.message?.[sid] ?? []
+    for (let m = messages.length - 1; m >= 0; m--) {
+      const msg = messages[m] as { id?: string; role?: string }
+      if (!msg?.id || msg.role !== "assistant") continue
+      const parts = data.store.part?.[msg.id] ?? []
+      for (let p = parts.length - 1; p >= 0; p--) {
+        const part = parts[p] as {
+          id?: string
+          type?: string
+          tool?: string
+          state?: { status?: string; metadata?: Record<string, unknown> }
+          metadata?: Record<string, unknown>
+        }
+        if (part?.type !== "tool" || part?.tool !== "plan_exit" || !part.id) continue
+        if (part.state?.status === "error") continue
+        const metadata = (part.state?.metadata ?? part.metadata ?? {}) as Record<string, unknown>
+        const autoSwitch = metadata.autoSwitch === true
+        const autoExecute = metadata.autoExecutePlanTodos === true || metadata.trigger === "plan_exit"
+        if (!autoSwitch || !autoExecute) continue
+        const target = typeof metadata.originAgent === "string"
+          ? metadata.originAgent.trim()
+          : typeof metadata.agent === "string"
+            ? metadata.agent.trim()
+            : ""
+        return { key: `${msg.id}:${part.id}`, targetAgent: target || undefined }
+      }
+    }
+    return null
+  }
+
+  /** 检测是否应自动启动待办执行（skill 自动 + plan_exit 信号自动） */
   function shouldAutoStart(): boolean {
+    const planExitSignal = latestPlanExitAutoRunSignal()
+    const hasUnconsumedPlanExitSignal = Boolean(
+      planExitSignal && !consumedPlanExitSignals.value.has(planExitSignal.key),
+    )
+    if (hasUnconsumedPlanExitSignal && planExitSignal?.targetAgent) {
+      data.switchCurrentAgent?.(planExitSignal.targetAgent)
+    }
+
     if (orchestratorRunning.value) return false
     if (orchestratorFinishedOnce.value) return false
     if (isBusy.value) return false
-    if (isCurrentAgentPlan.value) return false
+    if (isCurrentAgentPlan.value && !hasUnconsumedPlanExitSignal) return false
     if (!canExecute.value) return false
     if (isExecuting.value) return false
     if (!data.sendSinglePrompt) return false
@@ -109,7 +154,20 @@ export function useTodoBatchExecution(sessionID: Ref<string>, todos: Ref<Todo[]>
     const list = todos.value
     if (list.length === 0) return false
 
-    // 有 skill 来源且无 plan 来源时才自动执行
+    // plan_exit 信号：允许 plan 来源待办自动执行一次
+    if (hasUnconsumedPlanExitSignal && planExitSignal) {
+      const hasRunnableBySignal = list.some(
+        (t) =>
+          (t.source === "plan" || t.source === "skill") &&
+          !isTodoCompleted(t) &&
+          normalizeTodoStatus(t) !== "cancelled",
+      )
+      if (!hasRunnableBySignal) return false
+      consumedPlanExitSignals.value.add(planExitSignal.key)
+      return true
+    }
+
+    // 兼容旧逻辑：有 skill 来源且无 plan 来源时自动执行
     const hasSkill = list.some((t) => t.source === "skill")
     const hasPlan = list.some((t) => t.source === "plan")
     if (!hasSkill || hasPlan) return false
@@ -121,6 +179,38 @@ export function useTodoBatchExecution(sessionID: Ref<string>, todos: Ref<Todo[]>
   }
 
   // ── 编排器核心 ──
+
+  function buildSingleTodoExecutionPrompt(todo: Todo, step: number, total: number): string {
+    const marker = `TODO_DONE:${todo.id}`
+    return [
+      `你现在只执行第 ${step}/${total} 条待办。`,
+      "严格约束：",
+      "1) 只能执行当前待办，不得开始或承诺下一条待办。",
+      "2) 当前待办未完成时，不得输出“继续下一步/进入下一步”。",
+      "3) 仅当当前待办已完成时，最后一行单独输出完成标记。",
+      "",
+      `当前待办：${todo.content}`,
+      "",
+      `完成标记（必须原样输出在最后一行）：${marker}`,
+    ].join("\n")
+  }
+
+  function latestAssistantText(sessionId: string): string {
+    const messages = data.store.message?.[sessionId] ?? []
+    for (let i = messages.length - 1; i >= 0; i--) {
+      const msg = messages[i] as { id?: string; role?: string }
+      if (msg.role !== "assistant" || !msg.id) continue
+      const parts = data.store.part?.[msg.id] ?? []
+      const chunks: string[] = []
+      for (const part of parts as Array<{ type?: string; text?: string }>) {
+        if (part?.type === "text" && typeof part.text === "string" && part.text.trim()) {
+          chunks.push(part.text.trim())
+        }
+      }
+      if (chunks.length > 0) return chunks.join("\n")
+    }
+    return ""
+  }
 
   async function runBatchExecute() {
     const sid = sessionID.value
@@ -155,7 +245,7 @@ export function useTodoBatchExecution(sessionID: Ref<string>, todos: Ref<Todo[]>
     const queue = orchestratorQueue.value
 
     if (idx < 0 || idx >= queue.length) {
-      finishOrchestrator()
+      finishOrchestrator(true)
       return
     }
 
@@ -175,14 +265,17 @@ export function useTodoBatchExecution(sessionID: Ref<string>, todos: Ref<Todo[]>
         await data.updateTodoStatus(sid, todoId, "in_progress")
       } catch (e) {
         orchestratorError.value = `标记 in_progress 失败: ${todoId}`
-        // 仍继续发送 prompt，即使标状态失败
+        finishOrchestrator(false)
+        return
       }
     }
 
     // 2. 发送执行 prompt
     const agent = data.getCurrentAgentName?.() ?? ""
+    const prompt = buildSingleTodoExecutionPrompt(todo, idx + 1, queue.length)
+    currentDoneMarker.value = `TODO_DONE:${todo.id}`
     if (data.sendSinglePrompt) {
-      data.sendSinglePrompt(sid, content, agent)
+      data.sendSinglePrompt(sid, prompt, agent)
     }
   }
 
@@ -210,19 +303,36 @@ export function useTodoBatchExecution(sessionID: Ref<string>, todos: Ref<Todo[]>
 
       const idx = orchestratorCurrentIndex.value
       const currentTodo = orchestratorQueue.value[idx]
+      const requiredMarker = currentDoneMarker.value
+
+      // 仅当检测到当前条完成标记，才允许推进 completed
+      if (requiredMarker) {
+        const text = latestAssistantText(sid)
+        if (!text.includes(requiredMarker)) {
+          orchestratorError.value = `未检测到当前待办完成标记，已暂停：${currentTodo?.content ?? ""}`
+          if (currentTodo?.id && data.updateTodoStatus) {
+            await data.updateTodoStatus(sid, currentTodo.id, "pending").catch(() => {})
+          }
+          finishOrchestrator(false)
+          return
+        }
+      }
 
       // 标当前条 completed（TodoUpdateTool 已移除，前端编排器负责状态推进）
       if (currentTodo?.id && data.updateTodoStatus) {
         try {
           await data.updateTodoStatus(sid, currentTodo.id, "completed")
         } catch (e) {
-          // 标 completed 失败仍继续推进
+          orchestratorError.value = `标记 completed 失败: ${currentTodo.id}`
+          finishOrchestrator(false)
+          return
         }
       }
 
       orchestratorCurrentIndex.value = idx + 1
+      currentDoneMarker.value = null
       if (orchestratorCurrentIndex.value >= orchestratorQueue.value.length) {
-        finishOrchestrator()
+        finishOrchestrator(true)
         return
       }
 
@@ -248,14 +358,16 @@ export function useTodoBatchExecution(sessionID: Ref<string>, todos: Ref<Todo[]>
     orchestratorQueue.value = []
     orchestratorError.value = null
     orchestratorFinishedOnce.value = false
+    currentDoneMarker.value = null
     onAgentIdleRunning = false
   }
 
-  function finishOrchestrator(): void {
+  function finishOrchestrator(markFinishedOnce: boolean): void {
     orchestratorRunning.value = false
     orchestratorCurrentIndex.value = -1
     orchestratorQueue.value = []
-    orchestratorFinishedOnce.value = true
+    orchestratorFinishedOnce.value = markFinishedOnce
+    currentDoneMarker.value = null
     onAgentIdleRunning = false
   }
 

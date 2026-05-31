@@ -127,6 +127,7 @@ export function executionStepSummary(todos: Todo[]): {
   /** 仅当存在 in_progress 时为 1-based 步号；否则为 0 */
   currentStep: number
   inProgressIndex: number
+  inProgressCount: number
   active?: Todo
   hasInProgress: boolean
   allDone: boolean
@@ -134,13 +135,18 @@ export function executionStepSummary(todos: Todo[]): {
   const total = todos.length
   let completed = 0
   let inProgressIndex = -1
+  let inProgressCount = 0
   let active: Todo | undefined
   for (let i = 0; i < todos.length; i++) {
     const t = todos[i]
     if (isTodoCompleted(t)) completed++
     else if (normalizeTodoStatus(t) === "in_progress") {
-      inProgressIndex = i
-      active = t
+      inProgressCount++
+      // 仅取第一条 in_progress，避免并发状态抖动时步号被后续条目“跳跃覆盖”
+      if (inProgressIndex < 0) {
+        inProgressIndex = i
+        active = t
+      }
     }
   }
   if (inProgressIndex < 0) active = todos.find((t) => !isTodoCompleted(t))
@@ -151,6 +157,7 @@ export function executionStepSummary(todos: Todo[]): {
     total,
     currentStep,
     inProgressIndex,
+    inProgressCount,
     active: allDone ? todos[total - 1] : active,
     hasInProgress: inProgressIndex >= 0,
     allDone,
@@ -161,8 +168,9 @@ export function executionStepSummary(todos: Todo[]): {
 export function dockProgressTitle(
   todos: Todo[],
 ): string {
-  const { completed, total, currentStep, hasInProgress, allDone } = executionStepSummary(todos)
+  const { completed, total, currentStep, hasInProgress, inProgressCount, allDone } = executionStepSummary(todos)
   if (allDone) return `已完成 ${total}/${total}`
+  if (inProgressCount > 1) return `执行中同步 ${completed + 1}/${total}`
   if (hasInProgress) return `执行中 ${currentStep}/${total}`
   if (completed > 0) return `待续 ${completed}/${total}`
   return `待办 ${completed}/${total}`

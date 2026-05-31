@@ -6,6 +6,7 @@ import org.slf4j.LoggerFactory;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.provider.ChatModelFactory;
 import com.winning.ihs.agentrt.chat.core.PromptService;
+import com.winning.ihs.agentrt.sess.content.PlanTransitionStore;
 import com.winning.ihs.agentrt.tools.base.ContextHolder;
 import org.springframework.ai.tool.annotation.Tool;
 
@@ -59,6 +60,11 @@ public class PlanEnterTool {
         log.info("=== Tool call: plan_enter (auto-switch) ===");
         String sessionID = ContextHolder.getSessionID();
         if (sessionID == null) sessionID = "unknown";
+        String currentAgent = ContextHolder.getAgentName();
+        String normalizedCurrentAgent = currentAgent != null ? currentAgent.trim().toLowerCase() : "";
+        if (!normalizedCurrentAgent.isEmpty() && !"plan".equals(normalizedCurrentAgent) && !"unknown".equals(sessionID)) {
+            PlanTransitionStore.rememberOriginAgent(sessionID, currentAgent.trim());
+        }
 
         String lang = AgentRTProp.INSTANCE.getLanguage();
         String switchText = "zh".equals(lang)
@@ -72,13 +78,17 @@ public class PlanEnterTool {
                 "__suspend", true,
                 "title", "Plan Mode",
                 "output", "zh".equals(lang) ? "已自动切换到规划模式" : "Automatically switching to plan mode",
-                "metadata", Map.of("autoSwitch", true, "agent", "plan")
+                "metadata", Map.of(
+                        "autoSwitch", true,
+                        "agent", "plan",
+                        "originAgent", currentAgent != null ? currentAgent : "")
         );
     }
 
     /** 调度异步智能体切换 — 等当前 mainLoop SUSPEND 释放 mutex 后进入新轮次 */
     private static void scheduleAutoSwitch(String sessionID, String agent, String switchText) {
         String modelId = ChatModelFactory.INSTANCE.getDefaultModelId();
+        String shortSession = shortSessionId(sessionID);
         new Thread(() -> {
             try {
                 // 等当前 mainLoop 退出释放 mutex（SUSPEND → finally → busy=false → notifyAll）
@@ -89,6 +99,12 @@ public class PlanEnterTool {
             } catch (Exception e) {
                 log.error("Auto-switch failed: sessionID={}, agent={}", sessionID, agent, e);
             }
-        }, "plan-auto-switch-" + sessionID.substring(0, 8)).start();
+        }, "plan-auto-switch-" + shortSession).start();
+    }
+
+    private static String shortSessionId(String sessionID) {
+        if (sessionID == null || sessionID.isBlank()) return "unknown";
+        int len = Math.min(8, sessionID.length());
+        return sessionID.substring(0, len);
     }
 }

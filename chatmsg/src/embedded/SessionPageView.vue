@@ -20,7 +20,7 @@ import { useSessionSSE } from "../session/useSessionSSE"
 import {
   postPromptAsync,
   putTodoStatusById,
-  sendSinglePromptAsync,
+  postTodoExecuteAsync,
   fetchSessionMeta,
   fetchSessionMessages,
   fetchAgentrtConfig,
@@ -286,6 +286,10 @@ const sessionCtx = SessionDataContext.provide({
   data: store,
   directory: props.directory,
   getCurrentAgentName: () => selectedAgent.value ?? "",
+  onSwitchCurrentAgent: (agent) => {
+    if (!agent) return
+    selectedAgent.value = agent
+  },
   onQuestionReply: ({ requestID, answers }) => postQuestionReply(requestID, props.directory, answers),
   onQuestionReject: ({ requestID }) => postQuestionReject(requestID, props.directory),
   requestScrollToBottom: () => state.autoScroll.forceScrollToBottom(),
@@ -293,7 +297,18 @@ const sessionCtx = SessionDataContext.provide({
     await putTodoStatusById(sessionID, todoId, status, props.directory)
   },
   onSendSinglePrompt: (sessionID, content, agent) => {
-    sendSinglePromptAsync(sessionID, content, agent ?? selectedAgent.value, props.directory, props.systemPrompt)
+    postTodoExecuteAsync(
+      "",
+      sessionID,
+      props.directory,
+      content,
+      {
+        agent: agent ?? selectedAgent.value,
+        model: selectedModel.value,
+      },
+      props.systemPrompt,
+      true,
+    )
       .catch((e) => {
         const msg = e instanceof Error ? e.message : String(e)
         ToastArk.showToast({ title: "待办执行失败", description: msg, variant: "error" })

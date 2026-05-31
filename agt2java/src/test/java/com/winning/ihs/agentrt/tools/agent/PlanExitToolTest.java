@@ -1,6 +1,7 @@
 package com.winning.ihs.agentrt.tools.agent;
 
 import com.winning.ihs.agentrt.tools.base.ContextHolder;
+import com.winning.ihs.agentrt.sess.content.PlanTransitionStore;
 import org.junit.jupiter.api.*;
 
 import java.util.Map;
@@ -18,10 +19,12 @@ class PlanExitToolTest {
     void setUp() {
         tool = new PlanExitTool();
         ContextHolder.setSessionID("test-session-plan-exit");
+        PlanTransitionStore.rememberOriginAgent("test-session-plan-exit", "dev");
     }
 
     @AfterEach
     void tearDown() {
+        PlanTransitionStore.clear("test-session-plan-exit");
         ContextHolder.clear();
     }
 
@@ -32,9 +35,8 @@ class PlanExitToolTest {
         void returnsSuspendTrue() {
             Map<String, Object> result = tool.planExit();
             assertThat(result).containsEntry("__suspend", true);
-            assertThat(result).containsEntry("title", "Build Agent");
-            // auto-switch 模式：输出提示自动切换，不再等待用户确认
-            assertThat(((String) result.get("output")).toLowerCase()).contains("build mode");
+            assertThat(result).containsKey("title");
+            assertThat(result).containsKey("output");
         }
 
         @Test
@@ -48,12 +50,14 @@ class PlanExitToolTest {
         }
 
         @Test
-        void metadataContainsAutoSwitchAndAgentBuild() {
+        void metadataContainsAutoSwitchAndOriginAgent() {
             Map<String, Object> result = tool.planExit();
             @SuppressWarnings("unchecked")
             Map<String, Object> metadata = (Map<String, Object>) result.get("metadata");
             assertThat(metadata).containsEntry("autoSwitch", true);
-            assertThat(metadata).containsEntry("agent", "build");
+            assertThat(metadata).containsEntry("agent", "dev");
+            assertThat(metadata).containsEntry("originAgent", "dev");
+            assertThat(metadata).containsEntry("autoExecutePlanTodos", true);
         }
     }
 

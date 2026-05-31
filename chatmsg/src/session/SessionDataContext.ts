@@ -108,7 +108,7 @@ export type OpenChildSessionOverlayFn = (sessionID: string) => void
 /** 编排器回调：按 id 单条更新 todo 状态（调 PUT /session/{sid}/todo/{todoId}） */
 export type UpdateTodoStatusFn = (sessionID: string, todoId: string, status: string) => Promise<void>
 
-/** 编排器回调：发送单条执行 prompt（调 POST /session/{sid}/prompt_async） */
+/** 编排器回调：发送单条执行 prompt（推荐调 POST /session/{sid}/todo/execute_async） */
 export type SendSinglePromptFn = (sessionID: string, content: string, agent?: string) => void
 
 /** 编排器 idle 推进回调：SSE idle 时宿主调用，编排器推进到下一条待办 */
@@ -123,6 +123,7 @@ export type RegisterOrchestratorCancelFn = (fn: OrchestratorCancelFn) => void
 
 export type GetCurrentAgentNameFn = () => string
 export type RequestScrollToBottomFn = () => void
+export type SwitchCurrentAgentFn = (agent: string) => void
 
 export type SessionDataContextProviderProps = {
   data: SessionDataStore
@@ -136,7 +137,7 @@ export type SessionDataContextProviderProps = {
   onOpenChildSessionOverlay?: OpenChildSessionOverlayFn
     /** 编排器回调：按 id 单条更新 todo 状态（调 PUT /session/{sid}/todo/{todoId}） */
   onUpdateTodoStatus?: UpdateTodoStatusFn
-  /** 编排器回调：发送单条执行 prompt（调 POST /session/{sid}/prompt_async） */
+  /** 编排器回调：发送单条执行 prompt（推荐调 POST /session/{sid}/todo/execute_async） */
   onSendSinglePrompt?: SendSinglePromptFn
   /** 注册编排器 idle 回调：DockLite 组件注册其 orchestrator.onAgentIdle */
   onRegisterOrchestratorIdle?: RegisterOrchestratorIdleFn
@@ -144,6 +145,8 @@ export type SessionDataContextProviderProps = {
   onRegisterOrchestratorCancel?: RegisterOrchestratorCancelFn
   /** 输入区当前选中的智能体（用于待办执行门禁，不自动切换） */
   getCurrentAgentName?: GetCurrentAgentNameFn
+  /** 系统信号触发的智能体切换（如 plan_exit 回切 originAgent） */
+  onSwitchCurrentAgent?: SwitchCurrentAgentFn
   /** 请求滚动到底部（如点击"开始执行"时触发贴底滚动） */
   requestScrollToBottom?: RequestScrollToBottomFn
 }
@@ -170,6 +173,7 @@ export type SessionData = {
   /** 注册编排器 cancel 回调 */
   registerOrchestratorCancel?: RegisterOrchestratorCancelFn
   getCurrentAgentName?: GetCurrentAgentNameFn
+  switchCurrentAgent?: SwitchCurrentAgentFn
   requestScrollToBottom?: RequestScrollToBottomFn
   /** 未传 `onNavigateToSession` 时由库内默认实现跳转（与 useSessionList 路径一致） */
   navigateToSession: NavigateToSessionFn
@@ -237,6 +241,7 @@ const bundle = SimpleContext.create({
       registerOrchestratorCancel: effectiveRegisterCancel,
       triggerOrchestratorCancel: props.onRegisterOrchestratorCancel ? undefined : triggerOrchestratorCancel,
       getCurrentAgentName: props.getCurrentAgentName,
+      switchCurrentAgent: props.onSwitchCurrentAgent,
       requestScrollToBottom: props.requestScrollToBottom,
       navigateToSession,
       openChildSessionOverlay: props.onOpenChildSessionOverlay,

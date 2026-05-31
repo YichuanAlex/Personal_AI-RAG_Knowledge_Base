@@ -13,12 +13,13 @@ import com.winning.ihs.agentrt.base.service.SessionService;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;;
+import java.util.Map;
 
 import com.winning.ihs.agentrt.msg.core.ChatMessage;
 import com.winning.ihs.agentrt.msg.core.ChatMsgType;
 import com.winning.ihs.agentrt.base.model.MessagePart;
 import com.winning.ihs.agentrt.msg.core.MsgPartType;
+import com.winning.ihs.agentrt.sess.content.PlanTransitionStore;
 
 
 /**
@@ -32,7 +33,7 @@ class PlanResumeHandler {
     /**
      * Plan-enter / plan-exit 确认后的合成消息注入 — 对应 TS ResumeWorker.handlePlanResume。
      *
-     * 用户确认后：创建一条 role=user, agent="plan"/"build" 的合成消息，
+     * 用户确认后：创建一条 role=user, agent="plan"/originAgent 的合成消息，
      * 切换代理模式。用户选 "No" 时不创建合成消息。
      */
     static void handlePlanResume(InteractRequest req) {
@@ -62,8 +63,8 @@ class PlanResumeHandler {
             return;
         }
 
-        String agent = isPlanEnter ? "plan" : "build";
         String sessionID = req.getSessionID();
+        String agent = resolveTargetAgent(isPlanEnter, sessionID);
 
         // 获取会话对应的计划文件路径
         Session session = SessionService.INSTANCE.getById(sessionID);
@@ -82,7 +83,7 @@ class PlanResumeHandler {
 
         String text = isPlanEnter
                 ? "User has requested to enter plan mode. Switch to plan mode and begin planning."
-                : "The plan at " + planFile + " has been approved, you can now edit files. Execute the plan";
+                : "The plan at " + planFile + " has been approved, switch back to " + agent + " and execute the plan";
 
         MessageInfo info = MessageInfo.infoBuilder()
                 .type(ChatMsgType.USER)
@@ -112,5 +113,14 @@ class PlanResumeHandler {
         MessageService.INSTANCE.addMessage(sessionID, userMsg);
 
         log.info("plan resume: synthetic message created", Map.of("agent", agent, "surfaceId", surfaceId));
+    }
+
+    private static String resolveTargetAgent(boolean isPlanEnter, String sessionID) {
+        if (isPlanEnter) return "plan";
+        String origin = PlanTransitionStore.consumeOriginAgent(sessionID);
+        if (origin != null && !origin.isBlank()) {
+            return origin.trim();
+        }
+        return "build";
     }
 }

@@ -5,35 +5,32 @@ import org.slf4j.LoggerFactory;
 
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.project.Instance;
-import com.winning.ihs.agentrt.core.provider.ChatModelFactory;
-import com.winning.ihs.agentrt.chat.core.PromptService;
+import com.winning.ihs.agentrt.sess.content.PlanTransitionStore;
 import com.winning.ihs.agentrt.tools.base.ContextHolder;
 import org.springframework.ai.tool.annotation.Tool;
 
 import java.nio.file.Path;
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Plan exit tool — 自动切换到构建智能体，不阻塞用户确认。
+ * Plan exit tool — 退出规划模式并回切到 originAgent。
  *
  * 行为:
  * - 返回 {__suspend: true} 结束当前 plan 智能体轮次
- * - 异步创建合成用户消息 (agent="build") 并启动 build 智能体轮次
- *
- * 注意：设计上要求用户通过「全部执行」按钮触发退出，而非模型调用 plan_exit。
- * 但若模型误调此工具，仍然优雅地自动切换到 build 智能体。
+ * - 通过 metadata 返回系统信号：回切目标智能体与一次性自动执行待办
  */
 public class PlanExitTool {
 
     private static final String PROMPT_EN =
-            "Do NOT call this tool. The system handles plan mode exit automatically — " +
-            "the user will click \"Execute all\" to switch to build agent. " +
-            "If you accidentally call this tool, it will auto-switch to build mode.";
+            "Call this tool when planning is complete and you are ready to leave plan mode.\n\n" +
+            "Use it after todo_add has produced a pending plan and no further planning steps are needed.\n\n" +
+            "This tool exits plan mode and returns control to the origin agent so execution can continue there.";
 
     private static final String PROMPT_ZH =
-            "不要调用此工具。系统自动处理规划模式退出 — " +
-            "用户点击「全部执行」后自动切换到构建智能体。 " +
-            "如果误调此工具，系统会自动切换到构建模式。";
+            "当规划完成并准备退出 Plan 模式时调用此工具。\n\n" +
+            "应在 todo_add 已输出 pending 计划、且无需继续规划时调用。\n\n" +
+            "该工具会退出 Plan 模式，并把控制权回切到进入 Plan 前的 originAgent 继续执行。";
 
     /** 根据语言配置返回提示词 */
     public static String prompt() {
@@ -46,13 +43,17 @@ public class PlanExitTool {
 
     public static final String TOOL_ID = "plan_exit";
 
-    @Tool(name = "plan_exit", description = "Do NOT call this tool. The system handles plan mode exit automatically — the user clicks \"Execute all\" to switch to build agent. This tool is a fallback that auto-switches to build mode if accidentally called.")
+    @Tool(name = "plan_exit", description = "Call this tool when planning is complete. It exits plan mode, switches back to the origin agent (the agent before plan_enter), and emits an auto-run signal so pending todos can continue execution outside plan mode.")
     public Map<String, Object> planExit() {
-        log.info("=== Tool call: plan_exit (auto-switch) ===");
+        log.info("=== Tool call: plan_exit ===");
         String sessionID = ContextHolder.getSessionID();
         if (sessionID == null) sessionID = "unknown";
 
         String lang = AgentRTProp.INSTANCE.getLanguage();
+        String originAgent = PlanTransitionStore.consumeOriginAgent(sessionID);
+        if (originAgent == null || originAgent.isBlank()) {
+            originAgent = fallbackOriginAgent();
+        }
 
         // 计算 plan 文件路径（与 PlanResumeHandler 对齐）
         String worktree = Instance.worktree();
@@ -61,33 +62,29 @@ public class PlanExitTool {
             planFile = Path.of(worktree).relativize(Path.of(planFile)).toString();
         } catch (Exception ignored) {}
 
-        String switchText = "zh".equals(lang)
-                ? "计划已获批准，切换到构建智能体执行计划。计划文件：" + planFile
-                : "The plan at " + planFile + " has been approved. Switch to build mode and execute the plan.";
-
-        // 异步启动 build 智能体轮次
-        scheduleAutoSwitch(sessionID, "build", switchText);
+        Map<String, Object> metadata = new LinkedHashMap<>();
+        metadata.put("autoSwitch", true);
+        metadata.put("agent", originAgent);
+        metadata.put("originAgent", originAgent);
+        metadata.put("planFile", planFile);
+        metadata.put("autoExecutePlanTodos", true);
+        metadata.put("trigger", "plan_exit");
 
         return Map.of(
                 "__suspend", true,
-                "title", "Build Agent",
-                "output", "zh".equals(lang) ? "已自动切换到构建模式" : "Automatically switching to build mode",
-                "metadata", Map.of("autoSwitch", true, "agent", "build", "planFile", planFile)
+                "title", "zh".equals(lang) ? "退出规划模式" : "Exit Plan Mode",
+                "output", "zh".equals(lang)
+                        ? ("已退出规划模式，回切到 " + originAgent + " 并准备自动执行待办")
+                        : ("Exited plan mode, switching back to " + originAgent + " and preparing auto execution"),
+                "metadata", metadata
         );
     }
 
-    /** 调度异步智能体切换 */
-    private static void scheduleAutoSwitch(String sessionID, String agent, String switchText) {
-        String modelId = ChatModelFactory.INSTANCE.getDefaultModelId();
-        new Thread(() -> {
-            try {
-                Thread.sleep(300);
-            } catch (InterruptedException ignored) {}
-            try {
-                PromptService.INSTANCE.promptSyntheticUser(sessionID, switchText, agent, modelId, null);
-            } catch (Exception e) {
-                log.error("Auto-switch failed: sessionID={}, agent={}", sessionID, agent, e);
-            }
-        }, "plan-auto-switch-" + sessionID.substring(0, 8)).start();
+    private static String fallbackOriginAgent() {
+        String defaultAgent = AgentRTProp.INSTANCE.getDefaultAgent();
+        if (defaultAgent != null && !defaultAgent.isBlank() && !"plan".equalsIgnoreCase(defaultAgent.trim())) {
+            return defaultAgent.trim();
+        }
+        return "build";
     }
 }

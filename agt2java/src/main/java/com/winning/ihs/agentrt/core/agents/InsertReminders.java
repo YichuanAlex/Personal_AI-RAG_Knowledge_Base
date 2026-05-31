@@ -1,7 +1,7 @@
 package com.winning.ihs.agentrt.core.agents;
 
 import java.util.ArrayList;
-import java.util.List;;
+import java.util.List;
 import com.winning.ihs.agentrt.msg.core.ChatMessage;
 import com.winning.ihs.agentrt.msg.core.ChatMsgType;
 import com.winning.ihs.agentrt.base.model.MessagePart;
@@ -16,7 +16,7 @@ import com.winning.ihs.agentrt.msg.core.MsgPartType;
  * 2. Based on the current agent name and previous assistant agent:
  *    - "ask" agent → append ASK_REMINDER synthetic text
  *    - "plan" agent → append PLAN_REMINDER synthetic text
- *    - Switching from "plan" → "build" → append BUILD_SWITCH reminder
+ *    - Switching from "plan" → 任意执行智能体 → append EXECUTION_SWITCH reminder
  *    - Plan mode: append detailed Phase 1-5 workflow reminder
  * 3. Reminders are synthetic TextPart (ignored by LLM but visible in context)
  *
@@ -35,9 +35,9 @@ public class InsertReminders {
             "You are the 'plan' agent. Analyze the task and create a structured plan. " +
             "Do not execute the plan — just design it. Use plan_enter to enter plan mode.";
 
-    private static final String BUILD_SWITCH = // Plan→Build 切换提醒文本
-            "You are now the 'build' agent. Execute the plan created by the 'plan' agent. " +
-            "Focus on implementing the changes described in the plan.";
+    private static final String EXECUTION_SWITCH = // Plan→执行智能体切换提醒文本
+            "You are now in execution mode outside the 'plan' agent. " +
+            "Execute the approved plan from planning mode step by step.";
 
     /** 输入类型 — 对应 TS InsertRemindersInput */
     public static class InsertRemindersInput {
@@ -76,8 +76,8 @@ public class InsertReminders {
             reminderText = ASK_REMINDER;
         } else if ("plan".equals(input.agentName)) {
             reminderText = PLAN_REMINDER;
-        } else if ("build".equals(input.agentName) && "plan".equals(lastAssistantAgent)) {
-            reminderText = BUILD_SWITCH;
+        } else if (!"plan".equals(input.agentName) && !"ask".equals(input.agentName) && "plan".equals(lastAssistantAgent)) {
+            reminderText = EXECUTION_SWITCH;
         }
 
         if (reminderText == null) return input.messages;

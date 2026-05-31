@@ -194,9 +194,32 @@ const timelineDerived = computed(() => {
 const visibleCount = computed(() => timelineDerived.value.visible)
 const reasoningHeading = computed(() => timelineDerived.value.heading)
 
+const latestSyntheticUserMessageId = computed(() => {
+  const sid = props.sessionID
+  if (!sid) return undefined
+  const messages = data.store.message?.[sid] ?? []
+  for (let i = messages.length - 1; i >= 0; i--) {
+    const m = messages[i] as { id?: string; role?: string }
+    if (m.role !== "user" || !m.id) continue
+    const parts = data.store.part?.[m.id] ?? []
+    const hasSyntheticText = parts.some(
+      (p: unknown) =>
+        (p as { type?: string; synthetic?: boolean })?.type === "text" &&
+        (p as { synthetic?: boolean }).synthetic === true,
+    )
+    if (hasSyntheticText) return m.id
+  }
+  return undefined
+})
+
+const isLatestSyntheticUserTurn = computed(
+  () => msg.message.value?.id != null && msg.message.value.id === latestSyntheticUserMessageId.value,
+)
+
 /** 待办执行过渡语：synthetic turn 且含待办编号内容时持久显示执行启动标识 */
 const todoTransitionText = computed(() => {
   if (!msg.isSyntheticUserMessage.value) return undefined
+  if (!isLatestSyntheticUserTurn.value) return undefined
   const sid = props.sessionID
   const isExecuting = sid ? isBatchExecutionActive(data.store, sid) : false
 
@@ -223,7 +246,7 @@ const todoTransitionText = computed(() => {
 
     const liveTodos = sid ? getSessionTodosForUi(data.store, sid) : []
     if (liveTodos.length) {
-      const { currentStep, total, active, hasInProgress, completed, allDone } = executionStepSummary(liveTodos)
+      const { currentStep, total, active, hasInProgress, inProgressCount, completed, allDone } = executionStepSummary(liveTodos)
       if (allDone || completed >= total) return "正在生成最终报告…"
 
       let phase = "准备中"
@@ -258,6 +281,11 @@ const todoTransitionText = computed(() => {
       }
 
       const title = active ? truncateTodoContent(active.content, 32) : ""
+      if (inProgressCount > 1) {
+        return title
+          ? `执行中同步 ${completed + 1}/${total}：${title}（${phase}）`
+          : `执行中同步 ${completed + 1}/${total}（${phase}）`
+      }
       if (!hasInProgress) {
         return title ? `启动执行：${title}（${phase}）` : `启动执行（${phase}）`
       }
