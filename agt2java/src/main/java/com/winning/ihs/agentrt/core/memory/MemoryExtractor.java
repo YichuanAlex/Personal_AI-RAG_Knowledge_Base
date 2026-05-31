@@ -1,7 +1,6 @@
 package com.winning.ihs.agentrt.core.memory;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import com.winning.ihs.agentrt.msg.core.ChatMessage;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -14,10 +13,11 @@ import java.util.concurrent.ConcurrentHashMap;
  *  ② ForkedAgent配置：白名单工具(memory_write/append) + 5turn上限
  *  ③ 提取结果经ContentScanner安全扫描
  *  ④ 自动推断type + 来源标记PASSIVE
+ *  ⑤ content 统一 Markdown（见 {@link MemoryMarkdown}）
  */
 public class MemoryExtractor {
 
-    private static final Logger log = LoggerFactory.getLogger(MemoryExtractor.class);
+    private static final int SNIPPET_MAX_CHARS = 500;
 
     /** 已有主动写入的会话集合 — 互斥检测 */
     private static final Set<String> sessionsWithActiveWrites = ConcurrentHashMap.newKeySet();
@@ -73,7 +73,6 @@ public class MemoryExtractor {
         }
 
         MemoryType type = MemoryType.inferFromPath(path);
-        // 如果路径推断得出大类，尝试用内容推断子类
         if (type.isCategory() || type == MemoryType.PROJECT_FACT) {
             MemoryType contentBased = MemoryType.inferFromContent(content);
             if (contentBased.isSubType()) {
@@ -86,41 +85,81 @@ public class MemoryExtractor {
 
     // ── 提取主流程 ──
 
-    /** 从会话transcript提取记忆 — 使用传入的directory/userId */
-    public static ExtractionResult extract(String sessionId, String userId, String directory, List<String> transcript) {
-        // 互斥检测
+    /** 从会话消息提取记忆（主路径） */
+    public static ExtractionResult extractFromMessages(String sessionId, String userId, String directory,
+                                                     List<ChatMessage> messages) {
         if (shouldSkipExtraction(sessionId)) {
             return ExtractionResult.blocked("MUTUAL_EXCLUSION: active writes detected", "skipped");
         }
 
-        if (transcript == null || transcript.isEmpty()) {
+        if (messages == null || messages.isEmpty()) {
             return ExtractionResult.safe("", MemoryType.PROJECT_FACT, "", directory, userId);
         }
 
-        String cappedTranscript = capTranscript(transcript);
+        List<ChatMessage> capped = MemoryMarkdown.capMessages(messages, ForkedAgentConfig.getMaxTurns());
+        List<String> userBullets = new ArrayList<>();
+        List<String> assistantBullets = new ArrayList<>();
+        MemoryMarkdown.collectRoleSnippets(capped, 5, SNIPPET_MAX_CHARS, userBullets, assistantBullets);
 
-        // 尝试使用LLM提取 — 若不可用则用启发式降级
-        String extractedContent = extractWithHeuristic(cappedTranscript);
-        if (extractedContent == null || extractedContent.isEmpty()) {
+        List<String> heuristicLines = new ArrayList<>();
+        for (ChatMessage msg : capped) {
+            if (msg == null || msg.getInfo() == null) {
+                continue;
+            }
+            String role = msg.getInfo().getMessageType() != null
+                    ? msg.getInfo().getMessageType().name() : "UNKNOWN";
+            String text = MemoryMarkdown.plainTextFromMessage(msg, SNIPPET_MAX_CHARS);
+            if (!text.equals("- （无文本内容）")) {
+                heuristicLines.add(role + ": " + text);
+            }
+        }
+
+        String heuristicBody = extractWithHeuristic(String.join("\n", heuristicLines));
+        String highlights = (heuristicBody != null && !heuristicBody.isEmpty())
+                ? MemoryMarkdown.highlightsFromHeuristic(heuristicBody) : "";
+        if (highlights.isBlank() && userBullets.isEmpty() && assistantBullets.isEmpty()) {
             return ExtractionResult.safe("", MemoryType.PROJECT_FACT, "", directory, userId);
         }
+
+        String mdContent = MemoryMarkdown.sessionExcerpt(sessionId, highlights, userBullets, assistantBullets);
 
         String path = "extracted/" + sessionId + "/summary";
-        ExtractionResult result = scanAndClassify(extractedContent, path);
-        // 重新构建结果携带directory/userId
+        ExtractionResult result = scanAndClassify(mdContent, path);
         if (result.isSafe()) {
             result = ExtractionResult.safe(result.getContent(), result.getType(), result.getPath(), directory, userId);
         }
-
-        // 清理会话追踪
         clearSessionTracking(sessionId);
+        return result;
+    }
 
+    /** 兼容旧 transcript 调用（测试）；生产使用 {@link #extractFromMessages}。 */
+    public static ExtractionResult extractFromTranscript(String sessionId, String userId, String directory,
+                                                       List<String> transcript) {
+        if (shouldSkipExtraction(sessionId)) {
+            return ExtractionResult.blocked("MUTUAL_EXCLUSION: active writes detected", "skipped");
+        }
+        if (transcript == null || transcript.isEmpty()) {
+            return ExtractionResult.safe("", MemoryType.PROJECT_FACT, "", directory, userId);
+        }
+        String cappedTranscript = capTranscript(transcript);
+        String heuristicBody = extractWithHeuristic(cappedTranscript);
+        if (heuristicBody == null || heuristicBody.isEmpty()) {
+            return ExtractionResult.safe("", MemoryType.PROJECT_FACT, "", directory, userId);
+        }
+        String highlights = MemoryMarkdown.highlightsFromHeuristic(heuristicBody);
+        String mdContent = MemoryMarkdown.sessionExcerpt(sessionId, highlights, List.of(), List.of());
+        String path = "extracted/" + sessionId + "/summary";
+        ExtractionResult result = scanAndClassify(mdContent, path);
+        if (result.isSafe()) {
+            result = ExtractionResult.safe(result.getContent(), result.getType(), result.getPath(), directory, userId);
+        }
+        clearSessionTracking(sessionId);
         return result;
     }
 
     /** 截断transcript到5turn上限(每turn=1user+1assistant) */
     public static String capTranscript(List<String> transcript) {
-        int maxMessages = ForkedAgentConfig.getMaxTurns() * 2; // 5 turns = 10 messages
+        int maxMessages = ForkedAgentConfig.getMaxTurns() * 2;
         List<String> capped = transcript.size() <= maxMessages
             ? transcript
             : transcript.subList(0, maxMessages);
@@ -132,8 +171,7 @@ public class MemoryExtractor {
     }
 
     /** 启发式提取 — 无LLM时的降级方案 */
-    private static String extractWithHeuristic(String transcript) {
-        // 简单启发式：提取包含偏好/身份/反馈关键词的行
+    static String extractWithHeuristic(String transcript) {
         List<String> keywords = List.of("我喜欢", "我讨厌", "我是", "偏好", "不要", "I prefer",
             "I am", "don't", "always", "never", "纠正", "feedback", "错误", "wrong", "correct");
         StringBuilder extracted = new StringBuilder();
@@ -146,12 +184,13 @@ public class MemoryExtractor {
                 }
             }
         }
-        if (extracted.length() > 0) {
+        if (!extracted.isEmpty()) {
             return extracted.toString();
         }
-        // 无关键词匹配→降级返回首尾摘要
         String[] lines = transcript.split("\n");
-        if (lines.length <= 2) return transcript.trim();
+        if (lines.length <= 2) {
+            return transcript.trim();
+        }
         return lines[0].trim() + " ... " + lines[lines.length - 1].trim();
     }
 

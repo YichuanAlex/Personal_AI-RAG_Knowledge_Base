@@ -329,18 +329,13 @@ public class MainLoopRunner {
         try {
             if (MemoryService.INSTANCE == null) return;
             List<ChatMessage> msgs = MessageService.INSTANCE.getMessages(sessionId);
-            List<String> transcript = new ArrayList<>();
-            for (ChatMessage msg : msgs) {
-                transcript.add(msg.getInfo().getMessageType() + ": " +
-                    (msg.getInfo().getData() != null ? msg.getInfo().getData() : ""));
-            }
             String userId = RequestCtx.currentUserId();
             if (userId == null) {
                 com.winning.ihs.agentrt.base.model.Session session =
                     MapperHolder.INSTANCE.sessionMapper.getById(sessionId);
                 userId = session != null && session.getUserId() != null ? session.getUserId() : "usr_default";
             }
-            MemoryService.INSTANCE.triggerExtraction(sessionId, userId, "memory", transcript);
+            MemoryService.INSTANCE.triggerExtraction(sessionId, userId, "memory", msgs);
         } catch (Exception e) {
             log.warn("Memory extraction trigger failed for session {}: {}", sessionId, e.getMessage());
         }

@@ -28,7 +28,8 @@ class DailySessionLogBuilderTest {
 
         DailyLogDraft draft = DailySessionLogBuilder.build(session, messages, null, new MemoryConfig.DailyConfig());
 
-        assertThat(draft.content()).contains("[会话日志]").contains("记忆系统改造").contains("ses_test_001");
+        assertThat(draft.content()).startsWith("## 会话日志").contains("记忆系统改造").contains("ses_test_001");
+        assertThat(draft.content()).contains("### 要点");
         assertThat(draft.content()).contains("如何实现 DailyJob 摘要");
         assertThat(draft.content()).doesNotMatch("(?s).*archived at\\s+\\d{13}.*");
         assertThat(draft.description()).isNotBlank();
@@ -49,7 +50,8 @@ class DailySessionLogBuilderTest {
 
         DailyLogDraft draft = DailySessionLogBuilder.build(session, List.of(), extractor, new MemoryConfig.DailyConfig());
 
-        assertThat(draft.content()).contains("提取记忆: memory/extracted/ses_ext/summary");
+        assertThat(draft.content()).contains("### 关联");
+        assertThat(draft.content()).contains("`memory/extracted/ses_ext/summary`");
         assertThat(draft.content()).contains("PostgreSQL");
     }
 

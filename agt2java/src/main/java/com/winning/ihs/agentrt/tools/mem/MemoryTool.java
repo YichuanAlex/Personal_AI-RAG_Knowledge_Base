@@ -47,7 +47,7 @@ public class MemoryTool {
             "- MEMORY — long-term memory; use Markdown sections\n" +
             "- memory/YYYY-MM-DD — daily memory\n" +
             "- memory/YYYY-MM-DD-slug — named daily entry\n\n" +
-            "Content should be Markdown formatted.\n\n" +
+            "Content must be Markdown with at least one ## heading.\n\n" +
             "Optional type parameter — one of: USER_IDENTITY, USER_PREFERENCE, EMOTION, PROJECT_FACT, PROJECT_PROCEDURE, PROJECT_OVERVIEW, FEEDBACK_DETAIL. " +
             "If omitted, type is inferred from path and content automatically.";
 
@@ -58,7 +58,7 @@ public class MemoryTool {
             "- MEMORY — 长期记忆；使用 Markdown 分节\n" +
             "- memory/YYYY-MM-DD — 日常记忆\n" +
             "- memory/YYYY-MM-DD-slug — 带名称的日常条目\n\n" +
-            "内容应为 Markdown 格式。\n\n" +
+            "内容必须为 Markdown，且至少包含一个 ## 标题。\n\n" +
             "可选 type 参数 — 取值: USER_IDENTITY(身份), USER_PREFERENCE(偏好), EMOTION(情感), PROJECT_FACT(事实), " +
             "PROJECT_PROCEDURE(程序), PROJECT_OVERVIEW(项目全景), FEEDBACK_DETAIL(反馈明细)。省略则自动推断。";
 
@@ -75,7 +75,7 @@ public class MemoryTool {
             "- MEMORY — long-term memory\n" +
             "- memory/YYYY-MM-DD — daily notes\n" +
             "- memory/YYYY-MM-DD-slug — named daily entry\n\n" +
-            "Content should be Markdown formatted.\n\n" +
+            "Content must be Markdown with at least one ## heading.\n\n" +
             "Optional type parameter — one of: USER_IDENTITY, USER_PREFERENCE, EMOTION, PROJECT_FACT, PROJECT_PROCEDURE, PROJECT_OVERVIEW, FEEDBACK_DETAIL. " +
             "If omitted, type is inferred from path and content automatically.";
 
@@ -86,7 +86,7 @@ public class MemoryTool {
             "- MEMORY — 长期记忆\n" +
             "- memory/YYYY-MM-DD — 日常笔记\n" +
             "- memory/YYYY-MM-DD-slug — 带名称的日常条目\n\n" +
-            "内容应为 Markdown 格式。\n\n" +
+            "内容必须为 Markdown，且至少包含一个 ## 标题。\n\n" +
             "可选 type 参数 — 取值: USER_IDENTITY(身份), USER_PREFERENCE(偏好), EMOTION(情感), PROJECT_FACT(事实), " +
             "PROJECT_PROCEDURE(程序), PROJECT_OVERVIEW(项目全景), FEEDBACK_DETAIL(反馈明细)。省略则自动推断。";
 

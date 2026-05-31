@@ -254,9 +254,8 @@ public class MemoryService {
             }
         } catch (Exception ignored) {}
         String timestamp = new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm").format(System.currentTimeMillis());
-        String content = title.isEmpty()
-            ? "Session " + sessionId + " archived at " + timestamp + " (userId: " + userId + ")"
-            : "Session \"" + title + "\" (" + sessionId + ") archived at " + timestamp + " (userId: " + userId + ")";
+        String content = com.winning.ihs.agentrt.core.memory.MemoryMarkdown.archiveSession(
+                sessionId, userId, title, timestamp);
         // 被动写入也需安全扫描
         ContentScanner.ScanResult scan = ContentScanner.scan(content);
         if (scan.isDanger()) {
@@ -270,12 +269,13 @@ public class MemoryService {
 
     /** 会话结束后触发后台记忆提取(若无主动写入) — 委托 MemoryExtractor，最终写入经ContentScanner二次验证 */
     public MemoryExtractor.ExtractionResult triggerExtraction(String sessionId, String userId,
-                                                               String directory, List<String> transcript) {
+                                                               String directory, List<com.winning.ihs.agentrt.msg.core.ChatMessage> messages) {
         if (!AgentRTProp.INSTANCE.getMemory().isEnabled()) {
             return MemoryExtractor.ExtractionResult.safe("", MemoryType.PROJECT_FACT, "");
         }
         try {
-            MemoryExtractor.ExtractionResult result = MemoryExtractor.extract(sessionId, userId, directory, transcript);
+            MemoryExtractor.ExtractionResult result =
+                    MemoryExtractor.extractFromMessages(sessionId, userId, directory, messages);
             if (result.isSafe() && result.getContent() != null && !result.getContent().isEmpty()) {
                 // 被动提取: source=PASSIVE, confidence=0.7 — 优先使用ExtractionResult携带的directory/userId
                 MemoryType type = result.getType() != null ? result.getType() : MemoryType.inferFromContent(result.getContent());

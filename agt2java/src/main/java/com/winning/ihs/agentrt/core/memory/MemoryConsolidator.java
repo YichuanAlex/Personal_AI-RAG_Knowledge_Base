@@ -101,21 +101,9 @@ public class MemoryConsolidator {
         return ConsolidationResult.refined(merged, type, path, cluster);
     }
 
-    /** 合并cluster内容(启发式) */
+    /** 合并cluster内容为 Markdown */
     private static String mergeContents(List<Memory> cluster) {
-        StringBuilder sb = new StringBuilder();
-        sb.append("[整合] ");
-        for (Memory m : cluster) {
-            String content = m.getContent();
-            if (content != null && !content.isEmpty()) {
-                sb.append(content.trim()).append(" | ");
-            }
-        }
-        // 去末尾 " | "
-        if (sb.length() > 2 && sb.toString().endsWith(" | ")) {
-            sb.setLength(sb.length() - 2);
-        }
-        return sb.toString();
+        return MemoryMarkdown.consolidatedMemory(cluster);
     }
 
     /** 推断cluster主导类型 */

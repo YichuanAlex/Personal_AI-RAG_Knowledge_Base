@@ -328,7 +328,7 @@ class MemoryScenarioTest {
 
             MemoryConsolidator.ConsolidationResult result = MemoryConsolidator.refine(cluster, USER, DIR);
             assertThat(result.isSkipped()).isFalse();
-            assertThat(result.getRefinedContent()).contains("[整合]");
+            assertThat(result.getRefinedContent()).startsWith("## 整合记忆");
             assertThat(result.getType()).isEqualTo(MemoryType.PROJECT); // 主导大类
         }
 
@@ -930,9 +930,10 @@ class MemoryScenarioTest {
                 "Assistant: 明白了"
             );
 
-            MemoryExtractor.ExtractionResult result = MemoryExtractor.extract("session-heuristic", USER, DIR, transcript);
+            MemoryExtractor.ExtractionResult result =
+                    MemoryExtractor.extractFromTranscript("session-heuristic", USER, DIR, transcript);
             assertThat(result.isSafe()).isTrue();
-            assertThat(result.getContent()).isNotEmpty();
+            assertThat(result.getContent()).startsWith("## 会话摘录");
         }
 
         @Test
@@ -940,7 +941,7 @@ class MemoryScenarioTest {
             String sessionId = "session-with-active";
             MemoryExtractor.markSessionWrite(sessionId);
 
-            MemoryExtractor.ExtractionResult result = MemoryExtractor.extract(sessionId, USER, DIR,
+            MemoryExtractor.ExtractionResult result = MemoryExtractor.extractFromTranscript(sessionId, USER, DIR,
                 List.of("User: test", "Assistant: response"));
             assertThat(result.isSafe()).isFalse();
             assertThat(result.getReasons()).anyMatch(r -> r.contains("MUTUAL_EXCLUSION"));
@@ -950,7 +951,8 @@ class MemoryScenarioTest {
 
         @Test
         void scenario_extract_empty_transcript() {
-            MemoryExtractor.ExtractionResult result = MemoryExtractor.extract("session-empty", USER, DIR, List.of());
+            MemoryExtractor.ExtractionResult result =
+                    MemoryExtractor.extractFromTranscript("session-empty", USER, DIR, List.of());
             assertThat(result.isSafe()).isTrue();
             assertThat(result.getContent()).isEmpty();
         }
