@@ -48,7 +48,7 @@ public class NetTool {
     public static volatile NetTool INSTANCE;
     private static final Logger log = LoggerFactory.getLogger(NetTool.class);
 
-    private final RestTemplate restTemplate = new RestTemplate(); // HTTP 客户端
+    private final RestTemplate restTemplate = NetHttpTemplates.create(); // HTTP 客户端（带超时）
     @Tool(name = "webfetch", description = "Fetch and extract content from a web URL")
     public Map<String, Object> webFetch(
             @ToolParam(description = "URL to fetch") String url,

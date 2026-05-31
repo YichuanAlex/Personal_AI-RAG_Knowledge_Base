@@ -14,6 +14,10 @@ public class StabilityConfig {
     private int dbConnectionTimeout = 30_000;
     /** 分享同步超时（毫秒，默认 30000） */
     private int shareSyncTimeout = 30_000;
+    /** webfetch/websearch HTTP 连接超时（毫秒，默认 10000） */
+    private int webFetchConnectTimeout = 10_000;
+    /** webfetch/websearch HTTP 读取超时（毫秒，默认 30000） */
+    private int webFetchReadTimeout = 30_000;
 
     public int getFetchTimeout() { return fetchTimeout; }
     public void setFetchTimeout(int fetchTimeout) { this.fetchTimeout = fetchTimeout; }
@@ -27,4 +31,8 @@ public class StabilityConfig {
     public void setDbConnectionTimeout(int dbConnectionTimeout) { this.dbConnectionTimeout = dbConnectionTimeout; }
     public int getShareSyncTimeout() { return shareSyncTimeout; }
     public void setShareSyncTimeout(int shareSyncTimeout) { this.shareSyncTimeout = shareSyncTimeout; }
+    public int getWebFetchConnectTimeout() { return webFetchConnectTimeout; }
+    public void setWebFetchConnectTimeout(int webFetchConnectTimeout) { this.webFetchConnectTimeout = webFetchConnectTimeout; }
+    public int getWebFetchReadTimeout() { return webFetchReadTimeout; }
+    public void setWebFetchReadTimeout(int webFetchReadTimeout) { this.webFetchReadTimeout = webFetchReadTimeout; }
 }

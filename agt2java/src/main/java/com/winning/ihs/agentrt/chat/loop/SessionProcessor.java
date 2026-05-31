@@ -83,19 +83,19 @@ public class SessionProcessor {
 
                 if (MainLoopRunner.isAbortRequested(sessionId)) {
                     ctx.getAssistantMessage().getInfo().setFinish("aborted");
-                    return AfterLoopResult.STOP;
+                    return AfterLoopHandler.run(ctx);
                 }
 
                 if (dispatchResult.hasToolCalls()) {
                     if (MainLoopRunner.isAbortRequested(sessionId)) {
                         ctx.getAssistantMessage().getInfo().setFinish("aborted");
-                        return AfterLoopResult.STOP;
+                        return AfterLoopHandler.run(ctx);
                     }
                     boolean suspended = ToolCallExecutor.executeToolCalls(
                             dispatchResult.toolCallParts(), ctx, toolCallbacks, sessionId);
                     if (MainLoopRunner.isAbortRequested(sessionId)) {
                         ctx.getAssistantMessage().getInfo().setFinish("aborted");
-                        return AfterLoopResult.STOP;
+                        return AfterLoopHandler.run(ctx);
                     }
                     // 工具轮次结束后继续主循环：不在此处写 tool-calls，避免 SSE 在仍 busy 时
                     // 以 tool-calls 终态误导前端编排器；终态由下一轮 stream 的 StepFinishHandler 写入。
@@ -144,7 +144,7 @@ public class SessionProcessor {
 
                     if (MainLoopRunner.isAbortRequested(sessionId)) {
                         ctx.getAssistantMessage().getInfo().setFinish("aborted");
-                        return AfterLoopResult.STOP;
+                        return AfterLoopHandler.run(ctx);
                     }
                     continue;
                 }

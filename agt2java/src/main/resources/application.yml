@@ -231,6 +231,10 @@ stability:
   db_connection_timeout: 30000
   # 分享同步超时，向远端同步分享数据的 HTTP 请求最大等待时间（毫秒）
   share_sync_timeout: 30000
+  # webfetch/websearch HTTP 连接超时（毫秒）
+  web_fetch_connect_timeout: 10000
+  # webfetch/websearch HTTP 读取超时（毫秒），防止慢站点拖死主循环
+  web_fetch_read_timeout: 30000
 # 安全策略：工作空间隔离 + 高危命令禁止
 permission:
   ext_dir:

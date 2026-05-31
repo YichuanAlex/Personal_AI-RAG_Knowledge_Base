@@ -48,6 +48,10 @@ public class MainLoopRunner {
         }
         if (!loopBusy) {
             log.info("Abort requested for session {} (no active mainLoop mutex holder)", sessionId);
+        } else {
+            log.info("Abort requested for session {} while mainLoop is active; "
+                    + "will take effect after current step/tool returns (HTTP tools honor read timeout)",
+                    sessionId);
         }
         // P0-3: 级联中止所有后代会话
         Set<String> descendants = SessionHierarchy.INSTANCE.getAllDescendants(sessionId);
@@ -62,7 +66,9 @@ public class MainLoopRunner {
             }
         }
         // 主循环未持锁但 tracker 仍 busy（例如 SSE 丢失后的僵死态）时补发 idle
-        if (!loopBusy && SessionStateTracker.INSTANCE.isBusy(sessionId)) {
+        if (!loopBusy
+                && SessionStateTracker.INSTANCE != null
+                && SessionStateTracker.INSTANCE.isBusy(sessionId)) {
             SessionStateTracker.INSTANCE.finish(sessionId);
         }
         log.info("Abort requested for session {}", sessionId);

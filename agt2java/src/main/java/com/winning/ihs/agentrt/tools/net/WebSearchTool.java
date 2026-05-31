@@ -57,7 +57,7 @@ public class WebSearchTool {
     private static final String SEARXNG_BASE_URL = "http://127.0.0.1:9999"; // SearXNG 搜索服务地址
     private static final int DEFAULT_NUM_RESULTS = 8; // 默认返回结果数量
 
-    private final RestTemplate restTemplate = new RestTemplate(); // HTTP 客户端
+    private final RestTemplate restTemplate = NetHttpTemplates.create(); // HTTP 客户端（带超时）
     @Tool(name = "websearch", description = "搜索网页获取最新信息。支持配置结果数量、搜索类型。")
     public Map<String, Object> webSearch(
             @ToolParam(description = "搜索查询字符串", required = true)
