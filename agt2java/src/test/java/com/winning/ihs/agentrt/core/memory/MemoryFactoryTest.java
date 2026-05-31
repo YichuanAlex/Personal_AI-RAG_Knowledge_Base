@@ -8,7 +8,6 @@ import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -18,14 +17,14 @@ class MemoryFactoryTest {
     Path tmpDir;
 
     private String savedMode;
-    private Map<String, Object> savedStandalone;
+    private String savedRootDir;
     private boolean savedEnabled;
 
     @BeforeEach
     void captureConfig() {
         var props = AgentRTProp.INSTANCE;
         savedMode = props.getDeployment().getMode();
-        savedStandalone = props.getDeployment().getStandalone();
+        savedRootDir = props.getRootDir();
         savedEnabled = props.getMemory().isEnabled();
     }
 
@@ -34,17 +33,18 @@ class MemoryFactoryTest {
         MemoryFactory.reset();
         var props = AgentRTProp.INSTANCE;
         props.getDeployment().setMode(savedMode);
-        props.getDeployment().setStandalone(savedStandalone);
+        props.setRootDir(savedRootDir);
         props.getMemory().setEnabled(savedEnabled);
     }
 
     @Test
     void resolveMemoryBaseDirUsesStandaloneConfig() {
         var props = AgentRTProp.INSTANCE;
-        props.getDeployment().setStandalone(Map.of("memoryDir", tmpDir.resolve("custom-memory").toString()));
+        // rootDir 控制所有运行路径的根，memory 目录为 {rootDir}/data/memory
+        props.setRootDir(tmpDir.resolve("custom-memory").toString());
 
         Path resolved = MemoryFactory.resolveMemoryBaseDir(props);
-        assertThat(resolved).isEqualTo(tmpDir.resolve("custom-memory").normalize());
+        assertThat(resolved).isEqualTo(tmpDir.resolve("custom-memory/data/memory").normalize());
     }
 
     @Test
@@ -52,14 +52,15 @@ class MemoryFactoryTest {
         Path memoryRoot = tmpDir.resolve("mem-root");
         var props = AgentRTProp.INSTANCE;
         props.getDeployment().setMode("standalone");
-        props.getDeployment().setStandalone(Map.of("memoryDir", memoryRoot.toString()));
+        // rootDir 控制运行路径根，memory 目录为 {rootDir}/data/memory
+        props.setRootDir(memoryRoot.toString());
         props.getMemory().setEnabled(true);
 
         MemoryFactory.reset();
         var store = MemoryFactory.create(props, null);
         store.write("my-project", "usr_default", "MEMORY", "hello disk");
 
-        Path file = memoryRoot.resolve("my-project/usr_default/_global/MEMORY.md");
+        Path file = memoryRoot.resolve("data/memory/my-project/usr_default/_global/MEMORY.md");
         assertThat(Files.exists(file)).isTrue();
         assertThat(Files.readString(file)).isEqualTo("hello disk");
     }

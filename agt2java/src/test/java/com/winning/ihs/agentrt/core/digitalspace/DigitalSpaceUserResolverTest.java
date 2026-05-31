@@ -7,7 +7,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
-import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -18,19 +17,19 @@ class DigitalSpaceUserResolverTest {
 
     private String originalRootDir;
     private String originalRepoRoot;
-    private Map<String, Object> originalStandalone;
+    private String originalMode;
     private String originalUrlTemplate;
 
     @BeforeEach
     void setUp() {
         AgentRTProp props = AgentRTProp.INSTANCE;
-        originalRootDir = props.getDeployment().getRootDir();
+        originalRootDir = props.getRootDir();
         originalRepoRoot = props.getDigitalSpace().getRepoRoot();
-        originalStandalone = props.getDeployment().getStandalone();
+        originalMode = props.getDeployment().getMode();
         originalUrlTemplate = props.getDigitalSpace().getUsers().getUrlTemplate();
 
-        props.getDeployment().setRootDir(tempDir.toString());
-        props.getDeployment().setStandalone(Map.of());
+        props.setRootDir(tempDir.toString());
+        props.getDeployment().setMode("standalone");
         props.getDigitalSpace().setRepoRoot("dspace");
         props.getDigitalSpace().getUsers().setBaseUrl("http://example.invalid/admin");
         props.getDigitalSpace().getUsers().setUrlTemplate("{base}/user-{username}-repo.git");
@@ -39,9 +38,9 @@ class DigitalSpaceUserResolverTest {
     @AfterEach
     void tearDown() {
         AgentRTProp props = AgentRTProp.INSTANCE;
-        props.getDeployment().setRootDir(originalRootDir);
+        props.setRootDir(originalRootDir);
         props.getDigitalSpace().setRepoRoot(originalRepoRoot);
-        props.getDeployment().setStandalone(originalStandalone);
+        props.getDeployment().setMode(originalMode);
         props.getDigitalSpace().getUsers().setUrlTemplate(originalUrlTemplate);
     }
 

@@ -8,7 +8,6 @@ import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -19,21 +18,21 @@ class DigitalSpaceSyncServiceTest {
 
     private String originalRootDir;
     private String originalRepoRoot;
-    private Map<String, Object> originalStandalone;
+    private String originalMode;
     private boolean originalGitEnabled;
     private String originalAgentsUrl;
 
     @BeforeEach
     void setUp() {
         AgentRTProp props = AgentRTProp.INSTANCE;
-        originalRootDir = props.getDeployment().getRootDir();
+        originalRootDir = props.getRootDir();
         originalRepoRoot = props.getDigitalSpace().getRepoRoot();
-        originalStandalone = props.getDeployment().getStandalone();
+        originalMode = props.getDeployment().getMode();
         originalGitEnabled = props.getDigitalSpace().getSync().isGitEnabled();
         originalAgentsUrl = props.getDigitalSpace().getAgents().getUrl();
 
-        props.getDeployment().setRootDir(tempDir.toString());
-        props.getDeployment().setStandalone(Map.of());
+        props.setRootDir(tempDir.toString());
+        props.getDeployment().setMode("standalone");
         props.getDigitalSpace().setRepoRoot("dspace");
         props.getDigitalSpace().getAgents().setEnabled(true);
         props.getDigitalSpace().getAgents().setUrl("http://example.invalid/agents.git");
@@ -43,9 +42,9 @@ class DigitalSpaceSyncServiceTest {
     @AfterEach
     void tearDown() {
         AgentRTProp props = AgentRTProp.INSTANCE;
-        props.getDeployment().setRootDir(originalRootDir);
+        props.setRootDir(originalRootDir);
         props.getDigitalSpace().setRepoRoot(originalRepoRoot);
-        props.getDeployment().setStandalone(originalStandalone);
+        props.getDeployment().setMode(originalMode);
         props.getDigitalSpace().getSync().setGitEnabled(originalGitEnabled);
         props.getDigitalSpace().getAgents().setUrl(originalAgentsUrl);
     }

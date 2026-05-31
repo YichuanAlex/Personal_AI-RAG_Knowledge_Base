@@ -24,7 +24,7 @@ class AvatarBundleManagerTest {
     @BeforeEach
     void saveConfig() {
         AgentRTProp props = AgentRTProp.INSTANCE;
-        originalRootDir = props.getDeployment().getRootDir();
+        originalRootDir = props.getRootDir();
         originalRepoRoot = props.getDigitalSpace().getRepoRoot();
         originalUsersBaseUrl = props.getDigitalSpace().getUsers().getBaseUrl();
         originalAvatarRepoBaseUrl = props.getAvatar().getRepoBaseUrl();
@@ -33,7 +33,7 @@ class AvatarBundleManagerTest {
     @AfterEach
     void restoreConfig() {
         AgentRTProp props = AgentRTProp.INSTANCE;
-        props.getDeployment().setRootDir(originalRootDir);
+        props.setRootDir(originalRootDir);
         props.getDigitalSpace().setRepoRoot(originalRepoRoot);
         props.getDigitalSpace().getUsers().setBaseUrl(originalUsersBaseUrl);
         props.getAvatar().setRepoBaseUrl(originalAvatarRepoBaseUrl);
@@ -42,7 +42,7 @@ class AvatarBundleManagerTest {
     @Test
     void fromConfigUsesDigitalSpaceUsersWhenAvatarYamlAbsent() {
         AgentRTProp props = AgentRTProp.INSTANCE;
-        props.getDeployment().setRootDir(tempDir.toString());
+        props.setRootDir(tempDir.toString());
         props.getDigitalSpace().setRepoRoot("avatar-spaces/repos");
         props.getDigitalSpace().getUsers().setEnabled(true);
         props.getDigitalSpace().getUsers().setBaseUrl("http://example.com/admin");
