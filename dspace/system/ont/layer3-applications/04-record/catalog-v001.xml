@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<catalog prefer="public" xmlns="urn:oasis:names:tc:entity:xmlns:xml:catalog">
-    <uri id="User Coverage: 1" name="http://www.mdtai.org/ontology/core" uri="../../layer2-mdt-domain/MDT_Core.owl"/>
-    <uri id="User Coverage: 2" name="http://www.mdtai.org/ontology/bfo-simple" uri="../../layer0-meta/BFO_Simple.owl"/>
-    <uri id="User Coverage: 3" name="http://www.mdtai.org/ontology/healthcare-core" uri="../../layer1-healthcare/Healthcare_Core.owl"/>
-</catalog>

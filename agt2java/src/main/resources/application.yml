@@ -261,7 +261,7 @@ permission:
 
 # 数字空间 Git checkout（替代原 bundles / avatar 配置）
 digital_space:
-  repo_root: /Users/kami/workspace/ihs_agtjava/dspace
+  repo_root: /Users/kami/workspace/ihs_agtjava/.run/dspace
   sync:
     pull_interval: 300
     cache_ttl: 3600
@@ -281,7 +281,7 @@ digital_space:
     users:
       enabled: true
       base_url: "http://172.17.1.56:3000/admin"
-      url_template: "{base}/user-{userId}-repo.git"
+      url_template: "{base}/user-{username}-repo.git"
       branch: main
       local: users
   auth:
