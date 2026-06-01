@@ -1,0 +1,76 @@
+package com.winning.ihs.agentrt.core.digitalspace;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+class DigitalSpacePathGuardTest {
+
+    @Test
+    void resolvesRelativePathUnderMaterialsRoot(@TempDir Path root) throws Exception {
+        Files.writeString(root.resolve("病例.md"), "content");
+        Path resolved = DigitalSpacePathGuard.resolveReadPath("病例.md", root);
+        assertThat(resolved).isEqualTo(root.resolve("病例.md").toAbsolutePath().normalize());
+    }
+
+    @Test
+    void resolvesEmptyPathToMaterialsRoot(@TempDir Path root) {
+        Path resolved = DigitalSpacePathGuard.resolveReadPath("", root);
+        assertThat(resolved).isEqualTo(root.toAbsolutePath().normalize());
+    }
+
+    @Test
+    void rejectsPathEscapingMaterialsRoot(@TempDir Path root) throws Exception {
+        Path other = root.getParent().resolve("other");
+        Files.createDirectories(other);
+        Files.writeString(other.resolve("secret.txt"), "secret");
+        assertThatThrownBy(() -> DigitalSpacePathGuard.resolveReadPath("../other/secret.txt", root))
+                .isInstanceOf(DigitalSpacePathGuard.ForbiddenPathException.class);
+    }
+
+    @Test
+    void rejectsDotAgentPath(@TempDir Path root) throws Exception {
+        Files.createDirectories(root.resolve(".agent"));
+        Files.writeString(root.resolve(".agent/manifest.yaml"), "x: 1");
+        assertThatThrownBy(() -> DigitalSpacePathGuard.resolveReadPath(".agent/manifest.yaml", root))
+                .isInstanceOf(DigitalSpacePathGuard.ForbiddenPathException.class);
+    }
+
+    @Test
+    void rejectsSiblingAvatarPath(@TempDir Path usersRoot) throws Exception {
+        Path avatarA = usersRoot.resolve("avatar-a-repo");
+        Path avatarB = usersRoot.resolve("avatar-b-repo");
+        Files.createDirectories(avatarA);
+        Files.createDirectories(avatarB);
+        Files.writeString(avatarB.resolve("secret.pdf"), "b");
+        assertThatThrownBy(() ->
+                DigitalSpacePathGuard.resolveReadPath(avatarB.resolve("secret.pdf").toString(), avatarA))
+                .isInstanceOf(DigitalSpacePathGuard.ForbiddenPathException.class);
+    }
+
+    @Test
+    void writeRejectsMaterialsRoot(@TempDir Path root) throws Exception {
+        Path materials = root.resolve("avatar-a");
+        Files.createDirectories(materials);
+        Path cwd = root.resolve("session-workspace");
+        Files.createDirectories(cwd);
+        assertThatThrownBy(() ->
+                DigitalSpacePathGuard.resolveWritePath(materials.resolve("note.txt").toString(), cwd, materials))
+                .isInstanceOf(DigitalSpacePathGuard.ForbiddenPathException.class);
+    }
+
+    @Test
+    void writeAllowsCwdOutsideMaterials(@TempDir Path root) throws Exception {
+        Path materials = root.resolve("avatar-a");
+        Path cwd = root.resolve("session-workspace");
+        Files.createDirectories(materials);
+        Files.createDirectories(cwd);
+        Path resolved = DigitalSpacePathGuard.resolveWritePath("note.txt", cwd, materials);
+        assertThat(resolved).isEqualTo(cwd.resolve("note.txt").toAbsolutePath().normalize());
+    }
+}

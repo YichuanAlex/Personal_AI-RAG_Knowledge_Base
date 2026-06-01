@@ -1,7 +1,10 @@
 package com.winning.ihs.agentrt.base.server;
 
+import com.winning.ihs.agentrt.core.digitalspace.DigitalSpaceSpaceRef;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import java.nio.file.Path;
 
 /**
  * Request context holder — mirrors TS RequestCtx.ts 1:1。
@@ -16,6 +19,7 @@ public class RequestCtx {
     private String userId;
     private String providerId;
     private String workspaceScope;
+    private DigitalSpaceSpaceRef digitalSpaceRef;
 
     public RequestCtx() {
     }
@@ -52,6 +56,23 @@ public class RequestCtx {
         if (ctx != null) {
             ctx.workspaceScope = workspaceScope;
         }
+    }
+
+    public static void setDigitalSpaceRef(DigitalSpaceSpaceRef ref) {
+        RequestCtx ctx = getCurrent();
+        if (ctx != null) {
+            ctx.digitalSpaceRef = ref;
+        }
+    }
+
+    public static DigitalSpaceSpaceRef currentDigitalSpaceRef() {
+        RequestCtx ctx = getCurrent();
+        return ctx != null ? ctx.digitalSpaceRef : null;
+    }
+
+    public static Path currentMaterialsRoot() {
+        DigitalSpaceSpaceRef ref = currentDigitalSpaceRef();
+        return ref != null ? ref.materialsRoot() : null;
     }
 
     public static RequestCtx getCurrent() {

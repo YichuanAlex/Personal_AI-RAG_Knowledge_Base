@@ -178,11 +178,16 @@ Interact 恢复链路：`ResumeWorker → mainLoopPublic`
 | **ProviderConfig** | Provider 配置：models/options/baseURL/apiKey |
 | **PermissionConfig** | 权限配置：read/edit/bash/web/ext_dir 的 allow/deny/ask 策略 |
 
-### 5.6 数字空间（digitalspace，7 文件）
+### 5.6 数字空间（digitalspace）
 
 | 类 | 核心职责 |
 |---|----------|
 | **DigitalSpacePathResolver** | 路径解析：repoRoot → systemRepo → agentsRepo → userRepo 的层级映射 |
+| **DigitalSpacePathGuard** | Runtime Bridge：资料路径边界校验（禁 `.agent`、跨分身） |
+| **DigitalSpaceSpaceRef** | 运行时空间引用（materialsRoot、type、runtimeId） |
+| **DigitalSpaceRuntimeContext** | agent/avatar → SpaceRef |
+| **DigitalSpaceRuntimeBinder** | Prompt/MainLoop 绑定 RequestCtx |
+| **DigitalSpaceMaterialsLister** | materialsRoot 顶层文件摘要（system prompt） |
 | **DigitalSpaceSyncService** | Git 同步服务：pull/clone 用户仓库 |
 | **DigitalSpaceLegacyBridge** | Legacy 兼容桥 |
 | **DigitalSpaceUserResolver** | 用户 ID → user_code → 本地目录名 |

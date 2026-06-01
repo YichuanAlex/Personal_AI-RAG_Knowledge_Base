@@ -5,6 +5,9 @@ import com.winning.ihs.agentrt.core.skills.SkillMetadata;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.winning.ihs.agentrt.base.server.RequestCtx;
+import com.winning.ihs.agentrt.core.digitalspace.DigitalSpaceMaterialsLister;
+import com.winning.ihs.agentrt.core.digitalspace.DigitalSpaceSpaceRef;
 import com.winning.ihs.agentrt.core.project.Instance;
 import com.winning.ihs.agentrt.base.service.AgentService;
 import com.winning.ihs.agentrt.core.agents.AgentInfo;
@@ -97,6 +100,7 @@ public class SystemPromptBuilder {
         sb.append("  platform: ").append(System.getProperty("os.name").toLowerCase()).append("\n");
         sb.append("  date: ").append(new Date()).append("\n");
         sb.append("</env>");
+        sb.append(buildDigitalSpaceBlock());
 
         if (extraSystemPrompt != null && !extraSystemPrompt.isBlank()) {
             sb.append("\n\n<patient-context>\n").append(extraSystemPrompt).append("\n</patient-context>");
@@ -131,6 +135,28 @@ public class SystemPromptBuilder {
             }
         }
 
+        return sb.toString();
+    }
+
+    static String buildDigitalSpaceBlock() {
+        DigitalSpaceSpaceRef ref = RequestCtx.currentDigitalSpaceRef();
+        if (ref == null) {
+            return "";
+        }
+        List<String> files = DigitalSpaceMaterialsLister.listTopLevel(ref.materialsRoot());
+        StringBuilder sb = new StringBuilder("\n\n<digital-space>\n");
+        sb.append("  type: ").append(ref.type().name().toLowerCase()).append("\n");
+        sb.append("  runtime_id: ").append(ref.runtimeId()).append("\n");
+        sb.append("  materials_root: ").append(ref.materialsRoot()).append("\n");
+        if ("zh".equalsIgnoreCase(com.winning.ihs.agentrt.core.config.AgentRTProp.INSTANCE.getLanguage())) {
+            sb.append("  note: 用户业务资料在 materials_root。read/list/grep/glob 未指定路径时以此目录为根；")
+                    .append("仅可读此目录，不可访问其他分身或 resource/。\n");
+        } else {
+            sb.append("  note: User materials live under materials_root. read/list/grep/glob default to this directory; ")
+                    .append("only this space is readable.\n");
+        }
+        sb.append("  files: ").append(files).append("\n");
+        sb.append("</digital-space>");
         return sb.toString();
     }
 
