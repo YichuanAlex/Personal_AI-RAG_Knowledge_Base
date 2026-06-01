@@ -28,7 +28,7 @@ metadata:
 
 - **category** — 技能分类标签。此处设为 `reference` 表示本文档属于参考类资料，不参与业务执行。Loader 通过 `fmtByCategory` 按分类分组展示，搜索时按分类加权评分。
 - **trigger** — Slash 命令别名。注册到 `SlashSkillRegistry` 后，用户可在对话中输入 `/skill-ref` 直接加载本文档，无需通过 SkillTool 搜索。
-- **tags** — 标签列表。供 `SkillSearchTool` 做语义搜索时参考，标签匹配时评分权重为 2.5。本文档标签覆盖 `standard`、`format`、`frontmatter`、`metadata`、`reference`，确保格式相关的搜索能找到本文档。
+- **tags** — 标签列表。供 `SkillSearchUtil` 做语义搜索时参考，标签匹配时评分权重为 2.5。本文档标签覆盖 `standard`、`format`、`frontmatter`、`metadata`、`reference`，确保格式相关的搜索能找到本文档。
 - **priority** — 搜索优先级（1~100，越小越高）。此处设为 `1`（最高），确保开发者在搜索格式相关的技能时本文档排在最前面。
 - **model** — 推荐模型 ID，如 `claude-sonnet`。`null` 表示不限模型。Phase 1 仅做提示注入，Phase 2 将实现运行时模型切换。
 - **model_fallback** — 备选模型 ID。当 `model` 指定的模型不可用时降级使用。降级链：`model → model_fallback → 当前模型 + 警告`。任何情况都不阻塞执行。
