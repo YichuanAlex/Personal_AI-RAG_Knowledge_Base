@@ -8,6 +8,7 @@ import com.winning.ihs.agentrt.tools.base.ToolDefintion;
 import com.winning.ihs.agentrt.tools.base.ToolInfo;
 import org.springframework.ai.tool.annotation.Tool;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
+import com.winning.ihs.agentrt.core.digitalspace.DigitalSpacePathGuard;
 
 import com.winning.ihs.agentrt.core.project.Instance;
 import org.springframework.ai.tool.annotation.ToolParam;
@@ -60,7 +61,12 @@ public class GlobTool {
             @ToolParam(description = "Base directory to search in, defaults to current working directory", required = false) String path) {
         log.info("=== Tool call: glob === pattern={}, path={}", pattern, path);
         try {
-            Path baseDir = Path.of(path != null ? path : Instance.directory()).toAbsolutePath();
+            Path baseDir;
+            try {
+                baseDir = DigitalSpaceFsPathHelper.resolveReadRoot(path).toAbsolutePath();
+            } catch (DigitalSpacePathGuard.ForbiddenPathException e) {
+                return Map.of("error", DigitalSpaceFsPathHelper.readPathError(e));
+            }
             if (!Files.isDirectory(baseDir)) {
                 return Map.of("error", "glob path must be a directory: " + baseDir);
             }

@@ -8,6 +8,7 @@ import com.winning.ihs.agentrt.tools.base.ToolDefintion;
 import com.winning.ihs.agentrt.tools.base.ToolInfo;
 import org.springframework.ai.tool.annotation.Tool;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
+import com.winning.ihs.agentrt.core.digitalspace.DigitalSpacePathGuard;
 import com.winning.ihs.agentrt.core.storage.RunDirResolver;
 
 import com.winning.ihs.agentrt.core.project.Instance;
@@ -87,7 +88,12 @@ public class ListTool {
             @ToolParam(description = "Directory path to list, defaults to current directory", required = false) String path) {
         log.info("=== Tool call: list === path={}", path);
         try {
-            Path dir = path != null ? Path.of(path) : Path.of(Instance.directory());
+            Path dir;
+            try {
+                dir = DigitalSpaceFsPathHelper.resolveReadRoot(path);
+            } catch (DigitalSpacePathGuard.ForbiddenPathException e) {
+                return Map.of("error", DigitalSpaceFsPathHelper.readPathError(e));
+            }
             if (!Files.isDirectory(dir)) {
                 return Map.of("error", "Not a directory: " + (path != null ? path : "."));
             }

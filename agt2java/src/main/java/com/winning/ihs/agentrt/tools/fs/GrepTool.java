@@ -8,6 +8,7 @@ import com.winning.ihs.agentrt.tools.base.ToolDefintion;
 import com.winning.ihs.agentrt.tools.base.ToolInfo;
 import org.springframework.ai.tool.annotation.Tool;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
+import com.winning.ihs.agentrt.core.digitalspace.DigitalSpacePathGuard;
 
 import com.winning.ihs.agentrt.core.project.Instance;
 import org.springframework.ai.tool.annotation.ToolParam;
@@ -68,7 +69,12 @@ public class GrepTool {
         log.info("=== Tool call: grep === pattern={}, path={}, include={}", pattern, path, include);
         try {
             Pattern regex = Pattern.compile(pattern);
-            Path searchPath = Path.of(path != null ? path : Instance.directory()).toAbsolutePath();
+            Path searchPath;
+            try {
+                searchPath = DigitalSpaceFsPathHelper.resolveReadRoot(path).toAbsolutePath();
+            } catch (DigitalSpacePathGuard.ForbiddenPathException e) {
+                return Map.of("error", DigitalSpaceFsPathHelper.readPathError(e));
+            }
 
             PathMatcher globMatcher = include != null
                     ? FileSystems.getDefault().getPathMatcher("glob:" + include)

@@ -1,7 +1,6 @@
 package com.winning.ihs.agentrt.base.service;
 import com.winning.ihs.agentrt.base.mapper.MapperHolder;
 
-import com.winning.ihs.agentrt.base.service.EmbeddingService;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.memory.AuditLog;
 import com.winning.ihs.agentrt.core.memory.ContentScanner;
@@ -9,7 +8,6 @@ import com.winning.ihs.agentrt.core.memory.ConfidenceCalculator;
 import com.winning.ihs.agentrt.core.memory.MemoryConsolidator;
 import com.winning.ihs.agentrt.core.memory.MemoryDomain;
 import com.winning.ihs.agentrt.core.memory.MemoryExtractor;
-import com.winning.ihs.agentrt.core.memory.MemoryFacade;
 import com.winning.ihs.agentrt.core.memory.MemoryFactory;
 import com.winning.ihs.agentrt.core.memory.MemorySource;
 import com.winning.ihs.agentrt.core.memory.MemoryStore;
@@ -17,19 +15,15 @@ import com.winning.ihs.agentrt.core.memory.FileMemoryStore;
 import com.winning.ihs.agentrt.core.memory.PgMemoryStore;
 import com.winning.ihs.agentrt.core.memory.MemoryType;
 import com.winning.ihs.agentrt.core.memory.SmartPreload;
-import com.winning.ihs.agentrt.core.memory.StaleValidator;
 import com.winning.ihs.agentrt.core.memory.MemoryWorkspaceScope;
-import com.winning.ihs.agentrt.core.memory.search.HybridSearchOptions;
+import com.winning.ihs.agentrt.core.memory.HybridSearchOptions;
 import com.winning.ihs.agentrt.base.server.RequestCtx;
 import com.winning.ihs.agentrt.base.model.Memory;
 import com.winning.ihs.agentrt.base.model.Session;
-import com.winning.ihs.agentrt.base.mapper.MapperHolder;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 

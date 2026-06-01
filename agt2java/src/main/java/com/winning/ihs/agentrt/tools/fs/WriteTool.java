@@ -9,6 +9,9 @@ import com.winning.ihs.agentrt.tools.base.ToolInfo;
 import org.springframework.ai.tool.annotation.Tool;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 
+import com.winning.ihs.agentrt.core.config.AgentRTProp;
+import com.winning.ihs.agentrt.core.digitalspace.DigitalSpacePathGuard;
+
 import org.springframework.ai.tool.annotation.ToolParam;
 
 import java.io.IOException;
@@ -53,8 +56,11 @@ public class WriteTool {
             @ToolParam(description = "Content to write to the file") String content) {
         log.info("=== Tool call: write === path={}", path);
         try {
-            Files.writeString(Path.of(path), content);
-            return Map.of("path", path, "chars_written", content.length());
+            Path target = DigitalSpaceFsPathHelper.resolveWritePath(path);
+            Files.writeString(target, content);
+            return Map.of("path", target.toString(), "chars_written", content.length());
+        } catch (DigitalSpacePathGuard.ForbiddenPathException e) {
+            return Map.of("error", DigitalSpaceFsPathHelper.readPathError(e), "path", path);
         } catch (IOException e) {
             log.error("write error: {}", e.getMessage());
             return Map.of("error", "Failed to write file: " + e.getMessage(), "path", path);

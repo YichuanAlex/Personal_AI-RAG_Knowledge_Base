@@ -2,9 +2,9 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or executing-plans。任务用 `- [ ]` 跟踪。
 
-**Goal:** 对齐新版用户仓 `user-{username}-repo` 约定：username 建库、个人资源迁入 `resource/`、分身策略迁入 `.agent/manifest.yaml`，agentrt 能正确 clone/扫描/加载分身与资源。
+**Goal:** 对齐新版用户仓 `user-{usercode}-repo` 约定：user_code 建库、个人资源迁入 `resource/`、分身策略迁入 `.agent/manifest.yaml`，agentrt 能正确 clone/扫描/加载分身与资源。
 
-**Architecture:** 新增 `DigitalSpaceUserResolver` 统一「请求 userId → username → 本地路径 / Git URL」；扩展 `DigitalSpacePathResolver` 与 `ResourceService` 支持 `resource/` 前缀；重写 `AvatarSpaceScanner` + `AvatarConfigLoader` 以 `manifest.yaml` 为主配置，`.agent/{SOUL,IDENTITY,USER}.md` 组 prompt。保留旧路径 fallback，便于本地未迁移仓仍可读。
+**Architecture:** 新增 `DigitalSpaceUserResolver` 统一「请求 userId → user_code → 本地路径 / Git URL」；扩展 `DigitalSpacePathResolver` 与 `ResourceService` 支持 `resource/` 前缀；重写 `AvatarSpaceScanner` + `AvatarConfigLoader` 以 `manifest.yaml` 为主配置，`.agent/{SOUL,IDENTITY,USER}.md` 组 prompt。保留旧路径 fallback，便于本地未迁移仓仍可读。
 
 **Tech Stack:** Java 17、Spring Boot、SnakeYAML、现有 digital_space / ResourceService / AvatarService 栈。
 
@@ -16,11 +16,11 @@
 
 | # | 议题 | **结论** |
 |---|------|----------|
-| 1 | 本地 checkout / Git 路径键 | **`username`**（`users/{username}/`，URL `user-{username}-repo.git`） |
+| 1 | 本地 checkout / Git 路径键 | **`user_code`**（`users/{usercode}/`，URL `user-{usercode}-repo.git`） |
 | 2 | 分身运行时 agent 名 | **`manifest.instance_id`**（UI 用 `display_name`） |
 | 3 | 用户 MCP 来源 vs 策略 | **连接定义**走 `resource/mcp/mcp.yaml`（现为空占位，后续填内容）；**`manifest.yaml` 的 `mcp.*` 仅为权限策略**（allow/deny/ask，引用已注册 MCP 名） |
 
-**请求头不变：** 仍用 `X-Agentrt-User-Id`（内部 id）→ DB 查 `username` → 拼 URL / 本地路径。memory 域仍用 userId。
+**请求头不变：** 仍用 `X-Agentrt-User-Id`（内部 id）→ DB 查 `agentcc_users.user_code` → 拼 URL / 本地路径。memory 域仍用 userId。
 
 **MCP 运行时两层模型：**
 
@@ -62,9 +62,9 @@ user-tester_user-repo/
 
 | 维度 | 当前实现 | 新约定 | 影响 |
 |------|----------|--------|------|
-| Git URL | `{base}/user-{userId}-repo.git` | `{base}/user-{username}-repo.git` | `DigitalSpaceUsersRepoConfig.resolveUrl` |
-| 本地 checkout | `{repo_root}/users/{userId}/` | 建议 `{repo_root}/users/{username}/` | `DigitalSpacePathResolver.userRepo` |
-| 请求身份 | `X-Agentrt-User-Id` → 内部 id | 仍需 id 鉴权，但建库用 **username** | 需 DB 查 `agentrt_user.username` |
+| Git URL | `{base}/user-{userId}-repo.git` | `{base}/user-{usercode}-repo.git` | `DigitalSpaceUsersRepoConfig.resolveUrl` |
+| 本地 checkout | `{repo_root}/users/{userId}/` | `{repo_root}/users/{usercode}/` | `DigitalSpacePathResolver.userRepo` |
+| 请求身份 | `X-Agentrt-User-Id` → 内部 id | 仍需 id 鉴权，建库用 **user_code** | DB 查 `agentcc_users.user_code` |
 | 用户资源 | 仓根 `skills/`、`mcp/`、`a2ui/` | 仓根 `resource/skills/` 等 | `ResourceService.scanRepoRoot` |
 | 扫描排除 | 根级 resource 目录名 | 还需排除 `resource` 目录本身 | `DigitalSpacePathResolver.HIDDEN_DIRS` |
 | 分身目录 | 任意 `{avatarDir}/`，跳过 skills/mcp 等 | `avatar-{instanceId}-repo/`，跳过 `resource/` | `AvatarSpaceScanner` |
@@ -81,9 +81,9 @@ user-tester_user-repo/
 
 ```
 X-Agentrt-User-Id (内部 id)
-    → UserMapper 查 username（查不到则 fallback：若 id 本身像 username 则直接用）
-    → Git URL: user-{username}-repo.git
-    → 本地: {repo_root}/users/{username}/
+    → UserMapper 查 agentcc_users.user_code（查不到则 fallback 为原 userId，便于 dev 直接传 user_code）
+    → Git URL: user-{usercode}-repo.git
+    → 本地: {repo_root}/users/{usercode}/
     → 内存/DB memory 仍用 userId（不改 memory 域）
 ```
 
@@ -93,8 +93,7 @@ X-Agentrt-User-Id (内部 id)
 digital_space:
   repos:
     users:
-      url_template: "{base}/user-{username}-repo.git"   # 新增占位符
-      local_key: username   # 可选，默认 username；legacy 可设 userId
+      url_template: "{base}/user-{usercode}-repo.git"
 ```
 
 ### 3.2 资源扫描
@@ -154,8 +153,8 @@ mcp:
 
 | 文件 | 动作 |
 |------|------|
-| `core/digitalspace/DigitalSpaceUserResolver.java` | **新建** userId→username、localDirKey |
-| `core/config/DigitalSpaceUsersRepoConfig.java` | `resolveUrl(userId)` 内调 resolver；支持 `{username}` |
+| `core/digitalspace/DigitalSpaceUserResolver.java` | **新建** userId→user_code、localDirKey |
+| `core/config/DigitalSpaceUsersRepoConfig.java` | `resolveUrl(userId)` 内调 resolver；支持 `{usercode}`（`{username}` 兼容同值） |
 | `core/config/ExtendedConfigBinder.java` | 绑定 `local_key`、`url_template` |
 | `core/digitalspace/DigitalSpacePathResolver.java` | `userRepo` 用 username；`USER_RESOURCE_ROOT=resource`；HIDDEN 加 `resource` |
 | `core/digitalspace/DigitalSpaceSyncService.java` | ensure/pull 传 resolver 解析后的 local key |
@@ -177,7 +176,7 @@ mcp:
 
 | 测试类 | 覆盖 |
 |--------|------|
-| `DigitalSpaceUserResolverTest` | id→username、URL 模板、local 路径 |
+| `DigitalSpaceUserResolverTest` | id→user_code、URL 模板、local 路径 |
 | `ResourceServiceUserResourceRootTest` | `resource/` 下 skill 扫描 |
 | `AvatarSpaceScannerManifestTest` | manifest.yaml + avatar-*-repo 目录 |
 | `AvatarManifestLoaderTest` | tools/mcp/skills 策略解析 |
@@ -191,9 +190,9 @@ mcp:
 
 ### Task 1 — 用户标识与 Git 路径
 
-- [ ] 新建 `DigitalSpaceUserResolver`（依赖 `UserMapper.getById` / `getByUsername`）
-- [ ] `DigitalSpaceUsersRepoConfig.resolveUrl` 支持 `{username}`，默认模板改为 `user-{username}-repo.git`
-- [ ] `DigitalSpacePathResolver.userRepo(props, userId)` 内部 resolve 为 `users/{username}/`
+- [x] 新建 `DigitalSpaceUserResolver`（依赖 `UserMapper.getUserCodeById`）
+- [x] `DigitalSpaceUsersRepoConfig.resolveUrl` 支持 `{usercode}`，默认模板 `user-{usercode}-repo.git`
+- [x] `DigitalSpacePathResolver.userRepo(props, userId)` 内部 resolve 为 `users/{usercode}/`
 - [ ] `DigitalSpaceSyncService` / `AvatarBundleManager` 全链路改用 resolver
 - [ ] 测试 + 更新 `application.yml`
 

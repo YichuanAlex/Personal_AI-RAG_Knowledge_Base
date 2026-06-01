@@ -160,7 +160,7 @@ public class ResourceService {
                               List<DigitalSpaceMcpLoader.McpResource> mcps,
                               List<ResourceScanner.A2uiScanDir> a2ui) {
         Path userRepo = DigitalSpacePathResolver.userRepo(props, userId);
-        scanRepoRoot(props, userRepo, "user-" + DigitalSpaceUserResolver.resolveUsername(userId), PRIORITY_USER, allEntries, mcps, a2ui);
+        scanRepoRoot(props, userRepo, "user-" + DigitalSpaceUserResolver.resolveUserCode(userId), PRIORITY_USER, allEntries, mcps, a2ui);
     }
 
     private void scanRepoRoot(AgentRTProp props, Path repoRoot, String sourceLabel, int priority,
