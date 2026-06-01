@@ -32,7 +32,7 @@ class DigitalSpaceUserResolverTest {
         props.getDeployment().setMode("standalone");
         props.getDigitalSpace().setRepoRoot("dspace");
         props.getDigitalSpace().getUsers().setBaseUrl("http://example.invalid/admin");
-        props.getDigitalSpace().getUsers().setUrlTemplate("{base}/user-{username}-repo.git");
+        props.getDigitalSpace().getUsers().setUrlTemplate("{base}/user-{usercode}-repo.git");
     }
 
     @AfterEach
@@ -45,17 +45,17 @@ class DigitalSpaceUserResolverTest {
     }
 
     @Test
-    void resolveUsernameFallsBackToUserIdWithoutDb() {
-        assertThat(DigitalSpaceUserResolver.resolveUsername("tester_user")).isEqualTo("tester_user");
+    void resolveUserCodeFallsBackToUserIdWithoutDb() {
+        assertThat(DigitalSpaceUserResolver.resolveUserCode("tester_user")).isEqualTo("tester_user");
     }
 
     @Test
-    void localDirKeyUsesUsername() {
+    void localDirKeyUsesUserCode() {
         assertThat(DigitalSpaceUserResolver.localDirKey("tester_user")).isEqualTo("tester_user");
     }
 
     @Test
-    void userRepoPathUsesUsernameSegment() {
+    void userRepoPathUsesUserCodeSegment() {
         AgentRTProp props = AgentRTProp.INSTANCE;
         Path path = DigitalSpacePathResolver.userRepo(props, "tester_user");
         assertThat(path).isEqualTo(
@@ -63,7 +63,7 @@ class DigitalSpaceUserResolverTest {
     }
 
     @Test
-    void resolveUrlUsesUsernameInTemplate() {
+    void resolveUrlUsesUserCodeInTemplate() {
         AgentRTProp props = AgentRTProp.INSTANCE;
         String url = props.getDigitalSpace().getUsers().resolveUrl("tester_user");
         assertThat(url).isEqualTo("http://example.invalid/admin/user-tester_user-repo.git");

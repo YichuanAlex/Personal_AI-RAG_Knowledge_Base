@@ -185,7 +185,7 @@ Interact 恢复链路：`ResumeWorker → mainLoopPublic`
 | **DigitalSpacePathResolver** | 路径解析：repoRoot → systemRepo → agentsRepo → userRepo 的层级映射 |
 | **DigitalSpaceSyncService** | Git 同步服务：pull/clone 用户仓库 |
 | **DigitalSpaceLegacyBridge** | Legacy 兼容桥 |
-| **DigitalSpaceUserResolver** | 用户 ID → 本地目录名映射 |
+| **DigitalSpaceUserResolver** | 用户 ID → user_code → 本地目录名 |
 | **AvatarSpaceScanner** | 用户 Avatar 空间扫描 |
 | **AgentSpaceScanner** | Agent 空间扫描 |
 
