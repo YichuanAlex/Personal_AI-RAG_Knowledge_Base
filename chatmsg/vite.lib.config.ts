@@ -3,12 +3,14 @@ import { defineConfig } from "vite"
 import vue from "@vitejs/plugin-vue"
 import tailwindcss from "@tailwindcss/vite"
 import { resolve } from "node:path"
+import { isLibExternal } from "./scripts/vite-lib-external"
 
 const pkgRoot = fileURLToPath(new URL(".", import.meta.url))
 
 export default defineConfig({
   plugins: [vue(), tailwindcss()],
   build: {
+    cssCodeSplit: false,
     lib: {
       entry: {
         index: resolve(pkgRoot, "src/index.ts"),
@@ -16,33 +18,8 @@ export default defineConfig({
       formats: ["es"],
     },
     rollupOptions: {
-      // Externalize deps that consumers should provide
-      external: [
-        "vue",
-        "@pierre/diffs",
-        "@pierre/diffs/ssr",
-        "@vueuse/core",
-        "immer",
-        "marked",
-        "shiki",
-        "dompurify",
-        "morphdom",
-        "katex",
-        "marked-katex-extension",
-        "marked-shiki",
-        "luxon",
-        "remeda",
-        "zod",
-        "xlsx",
-        "jspdf",
-        "jspdf-autotable",
-        "echarts",
-        "diff",
-        "ulid",
-        "win-design-next",
-        "win-design-a2ui-vue",
-        "win-design-ai",
-      ],
+      // 宿主提供 peer 依赖；file-viewer / mermaid 等不打入 dist，避免 dist 碎片化
+      external: (id) => isLibExternal(id),
     },
     outDir: resolve(pkgRoot, "dist"),
     emptyOutDir: true,

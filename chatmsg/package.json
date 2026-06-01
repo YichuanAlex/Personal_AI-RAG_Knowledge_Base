@@ -1,14 +1,14 @@
 {
   "$schema": "https://json.schemastore.org/package.json",
-  "name": "agentrt-chatmsg",
-  "version": "0.3.6",
+  "name": "agentrt-chatmsg-java",
+  "version": "0.1.5",
   "type": "module",
   "files": [
     "dist"
   ],
   "exports": {
     ".": "./dist/index.js",
-    "./dist/agentrt-chatmsg.css": "./dist/agentrt-chatmsg.css",
+    "./dist/agentrt-chatmsg-java.css": "./dist/agentrt-chatmsg-java.css",
     "./standalone": "./dist/standalone.js"
   },
   "publishConfig": {
