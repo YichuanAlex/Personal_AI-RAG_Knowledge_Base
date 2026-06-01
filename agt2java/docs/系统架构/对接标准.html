@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>灵犀智能体平台 · Bundle 对接标准</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #f5f7fa;
+    color: #2c3e50;
+    padding: 24px;
+    max-width: 1440px;
+    margin: 0 auto;
+  }
+  h1 { text-align: center; font-size: 22px; margin-bottom: 4px; color: #1a1a2e; }
+  .page-meta { text-align: center; font-size: 12px; color: #7f8c8d; margin-bottom: 20px; }
+
+  .main-layout { display: flex; gap: 20px; }
+  .left-col { flex: 1; min-width: 0; }
+  .right-col { width: 380px; flex-shrink: 0; }
+
+  .flow-arrow { text-align: center; margin: -4px 0; }
+  .flow-arrow-inner { display: flex; justify-content: center; gap: 40px; font-size: 11px; flex-wrap: wrap; }
+  .arrow-down { display: inline-block; color: #27ae60; font-weight: 600; font-size: 18px; line-height: 1; }
+  .arrow-up { display: inline-block; color: #3498db; font-weight: 600; font-size: 18px; line-height: 1; }
+  .write-flow { color: #27ae60; font-size: 12px; }
+  .read-flow { color: #3498db; font-size: 12px; }
+
+  .layer { margin-bottom: 6px; }
+  .layer-header {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 16px; border-radius: 6px;
+    font-size: 15px; font-weight: 600; color: #fff;
+  }
+
+  .meta .layer-header { background: #34495e; }
+  .meta .group { background: #f2f4f4; border: 1px solid #5d6d7e; }
+  .meta .group-title { color: #34495e; }
+  .meta .item { border-left: 3px solid #5d6d7e; }
+  .meta .item-title { color: #34495e; }
+
+  .layout .layer-header { background: #3498db; }
+  .layout .group { background: #ebf5fb; border: 1px solid #3498db; }
+  .layout .group-title { color: #2980b9; }
+  .layout .item { border-left: 3px solid #3498db; }
+  .layout .item-title { color: #2980b9; }
+
+  .agent-hub .layer-header { background: #2980b9; }
+  .agent-hub .group { background: #d6eaf8; border: 1px solid #2980b9; }
+  .agent-hub .group-title { color: #1a5276; }
+  .agent-hub .item { border-left: 3px solid #2980b9; }
+  .agent-hub .item-title { color: #1a5276; }
+
+  .resource .layer-header { background: #16a085; }
+  .resource .group { background: #e8f8f5; border: 1px solid #16a085; }
+  .resource .group-title { color: #0e6655; }
+  .resource .item { border-left: 3px solid #16a085; }
+  .resource .item-title { color: #0e6655; }
+
+  .loadbus .layer-header { background: #8e44ad; }
+  .loadbus .group { background: #f4ecf7; border: 1px solid #8e44ad; }
+  .loadbus .group-title { color: #8e44ad; }
+  .loadbus .item { border-left: 3px solid #8e44ad; }
+  .loadbus .item-title { color: #8e44ad; }
+
+  .runtime .layer-header { background: #27ae60; }
+  .runtime .group { background: #e8f8f0; border: 1px solid #27ae60; }
+  .runtime .group-title { color: #1e8449; }
+  .runtime .item { border-left: 3px solid #27ae60; }
+  .runtime .item-title { color: #1e8449; }
+
+  .ref .layer-header { background: #e67e22; }
+  .ref .group { background: #fef5e7; border: 1px solid #e67e22; }
+  .ref .group-title { color: #d35400; }
+  .ref .item { border-left: 3px solid #e67e22; }
+  .ref .item-title { color: #d35400; }
+
+  .group { border-radius: 6px; padding: 12px 16px; margin-top: 8px; }
+  .group-title { font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+  .item { background: #fff; padding: 6px 10px; border-radius: 4px; margin-bottom: 6px; }
+  .item-title { font-size: 14px; font-weight: 600; }
+  .item-body { font-size: 13px; color: #555; margin-top: 2px; line-height: 1.5; }
+
+  .phase-row { display: flex; align-items: center; gap: 4px; margin-top: 8px; flex-wrap: wrap; }
+  .phase-card {
+    flex: 1; min-width: 88px;
+    background: #fff; border-radius: 5px; padding: 7px 8px;
+    border: 1px solid #aed6f1; text-align: center; font-size: 11px;
+  }
+  .phase-card .ph-num { font-size: 16px; font-weight: 700; color: #3498db; }
+  .phase-card .ph-name { font-size: 12px; font-weight: 600; color: #2980b9; margin: 2px 0; }
+  .phase-card .ph-desc { color: #555; font-size: 10px; line-height: 1.4; }
+  .phase-arrow { font-size: 16px; color: #3498db; font-weight: 600; flex-shrink: 0; }
+
+  .res-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .res-card {
+    background: #fff; border-radius: 6px; padding: 8px 10px;
+    border-top: 3px solid #16a085;
+  }
+  .res-card .rc-dir { font-size: 12px; font-weight: 600; color: #0e6655; font-family: monospace; }
+  .res-card .rc-type {
+    font-size: 10px; padding: 1px 5px; border-radius: 8px;
+    background: #e8f8f5; color: #0e6655; font-weight: 500; margin-top: 4px; display: inline-block;
+  }
+  .res-card .rc-desc { font-size: 11px; color: #555; margin-top: 4px; line-height: 1.45; }
+  .res-card.rc-agent { border-top-color: #3498db; } .res-card.rc-agent .rc-dir { color: #2980b9; }
+  .res-card.rc-mcp { border-top-color: #8e44ad; } .res-card.rc-mcp .rc-dir { color: #8e44ad; }
+  .res-card.rc-a2ui { border-top-color: #e67e22; } .res-card.rc-a2ui .rc-dir { color: #d35400; }
+
+  .dual-source {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px;
+  }
+  .source-box {
+    background: #fff; border-radius: 6px; padding: 10px 12px;
+    border: 2px dashed;
+  }
+  .source-box.bundle { border-color: #8e44ad; }
+  .source-box.git { border-color: #3498db; }
+  .source-box .sb-label {
+    font-size: 10px; font-weight: 600; padding: 1px 6px; border-radius: 10px;
+    color: #fff; display: inline-block; margin-bottom: 6px;
+  }
+  .sb-label-bundle { background: #8e44ad; }
+  .sb-label-git { background: #3498db; }
+  .source-box .sb-content { font-size: 12px; color: #555; line-height: 1.5; }
+
+  .code-tree {
+    background: #1e1e2e; color: #cdd6f4;
+    font-family: "SF Mono", "Monaco", "Menlo", monospace;
+    font-size: 11px; padding: 10px 14px; border-radius: 4px;
+    line-height: 1.55; overflow-x: auto; white-space: pre;
+  }
+  .code-tree .dir { color: #89b4fa; }
+  .code-tree .file { color: #a6e3a1; }
+  .code-tree .comment { color: #6c7086; }
+  .code-tree .highlight { color: #fab387; }
+  .code-tree .opt { color: #6c7086; font-style: italic; }
+
+  .status-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+  .status-item {
+    background: #fff; border-radius: 4px; padding: 6px 8px;
+    font-size: 11px; border-left: 3px solid;
+  }
+  .status-done { border-left-color: #27ae60; }
+  .status-partial { border-left-color: #f39c12; }
+  .status-todo { border-left-color: #e74c3c; }
+  .status-item strong { display: block; font-size: 12px; color: #2c3e50; }
+
+  .flow-bar {
+    background: #2980b9; color: #fff; padding: 10px 16px;
+    border-radius: 6px; margin-top: 16px;
+    display: flex; justify-content: space-around; flex-wrap: wrap; gap: 8px;
+    font-size: 13px;
+  }
+  .flow-bar .label { color: #d6eaf8; }
+  .flow-bar .path { color: #fff; font-weight: 500; }
+
+  .flow-panel {
+    background: #fff; border-radius: 8px;
+    border: 2px solid #2980b9; overflow: hidden;
+  }
+  .flow-panel-header {
+    background: #2980b9; color: #fff;
+    padding: 10px 16px; font-size: 16px; font-weight: 600; text-align: center;
+  }
+  .flow-section { padding: 10px 14px; border-bottom: 1px solid #ecf0f1; }
+  .flow-section:last-child { border-bottom: none; }
+  .flow-section-title {
+    font-size: 13px; font-weight: 600; margin-bottom: 4px;
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  }
+  .badge { font-size: 10px; padding: 1px 6px; border-radius: 10px; color: #fff; font-weight: 500; }
+  .badge-green { background: #27ae60; }
+  .badge-blue { background: #3498db; }
+  .badge-purple { background: #8e44ad; }
+  .badge-orange { background: #e67e22; }
+  .badge-red { background: #e74c3c; }
+  .badge-gray { background: #5d6d7e; }
+  .badge-teal { background: #16a085; }
+  .flow-section-body { font-size: 12px; color: #555; line-height: 1.6; }
+  .flow-section-body .step {
+    background: #f8f9fa; border: 1px dashed #bdc3c7;
+    border-radius: 4px; padding: 3px 6px; margin-top: 3px;
+    font-size: 11px; color: #7f8c8d;
+  }
+  .flow-section-body .highlight {
+    background: #ebf5fb; border-radius: 4px; padding: 3px 6px;
+    margin-top: 3px; font-size: 12px; color: #2980b9; font-weight: 500;
+  }
+  .principle-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+  .principle-tag {
+    font-size: 11px; padding: 2px 8px; border-radius: 3px;
+    background: #ebf5fb; color: #2980b9; font-weight: 500;
+  }
+
+  .cfg-table { width: 100%; border-collapse: collapse; font-size: 11px; margin-top: 4px; }
+  .cfg-table th, .cfg-table td {
+    border: 1px solid #ecf0f1; padding: 4px 6px; text-align: left;
+  }
+  .cfg-table th { background: #f8f9fa; color: #2c3e50; font-weight: 600; }
+  .cfg-table .cfg-key { font-family: monospace; color: #2980b9; }
+
+  @media (max-width: 900px) {
+    .main-layout { flex-direction: column; }
+    .right-col { width: 100%; }
+  }
+  @media (max-width: 600px) {
+    .res-grid, .dual-source, .status-grid { grid-template-columns: 1fr; }
+    .phase-row { flex-direction: column; }
+    .phase-arrow { transform: rotate(90deg); }
+  }
+</style>
+</head>
+<body>
+
+<h1>灵犀智能体平台 · Bundle 对接标准</h1>
+<p class="page-meta">系统集成 · 资源包 Canonical Layout · 参考实现 ihsmdt/mdt-agt · v0.1 · 2026-06-01</p>
+
+<div class="main-layout">
+
+<!-- ========== 左栏 ========== -->
+<div class="left-col">
+
+<!-- 定位 -->
+<div class="layer meta">
+  <div class="layer-header">定位 — 可移植能力单元 · Reference Bundle = mdt-agt</div>
+  <div class="group">
+    <div class="group-title">有 Bundle 就能加载 · 声明优先 · 与 REST/SSE 协议正交</div>
+    <div class="item">
+      <div class="item-title">四条原则</div>
+      <div class="item-body">
+        <span class="principle-tag">目录即契约</span>
+        <span class="principle-tag">智能体是装配中心</span>
+        <span class="principle-tag">先注册者优先</span>
+        <span class="principle-tag">可验证可发布</span>
+      </div>
+    </div>
+    <div class="phase-row">
+      <div class="phase-card">
+        <div class="ph-num">装</div>
+        <div class="ph-name">Bundle</div>
+        <div class="ph-desc">agent/skills/mcp/a2ui…</div>
+      </div>
+      <span class="phase-arrow">+</span>
+      <div class="phase-card">
+        <div class="ph-num">连</div>
+        <div class="ph-name">集成协议</div>
+        <div class="ph-desc">集成方案 · SSE/WS</div>
+      </div>
+      <span class="phase-arrow">=</span>
+      <div class="phase-card">
+        <div class="ph-num">玩</div>
+        <div class="ph-name">用户自组合</div>
+        <div class="ph-desc">fork mdt-agt 骨架</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="flow-arrow">
+  <div class="flow-arrow-inner">
+    <span><span class="arrow-down">▼</span> <span class="write-flow">Bundle 规范 v1 目录结构</span></span>
+  </div>
+</div>
+
+<!-- 目录结构 -->
+<div class="layer layout">
+  <div class="layer-header">标准目录 — Canonical Layout · bundle.yaml（推荐）</div>
+  <div class="group">
+    <div class="code-tree"><span class="dir">{bundle-id}/</span>                    <span class="comment"># mdt-agt · finance-agt</span>
+<span class="file">├── bundle.yaml</span>              <span class="opt">推荐 · apiVersion agentrt.bundle/v1</span>
+<span class="file">├── README.md</span> · <span class="file">AGENTS.md</span>      <span class="comment">包级路由/生命周期</span>
+<span class="file">├── agent/</span>                   <span class="highlight">coordinator.md</span>
+<span class="file">├── skills/{name}/SKILL.md</span>
+<span class="file">├── mcp/mcp.yaml</span>
+<span class="file">├── a2ui/*.json</span>
+<span class="file">├── ont/**/*.owl</span>
+<span class="file">├── dbs/*.yaml</span>
+<span class="file">├── person/soul.md</span>           <span class="comment">分身模板</span>
+<span class="file">├── tools/{id}/manifest.md</span>   <span class="comment">CLI 工具包</span>
+<span class="file">├── knowledge/</span> · <span class="file">references/</span>
+<span class="file">└── tests/</span>                   <span class="comment">test_hello_world.py</span></div>
+  </div>
+</div>
+
+<div class="flow-arrow">
+  <div class="flow-arrow-inner">
+    <span><span class="arrow-down">▼</span> <span class="write-flow">agent/*.md 装配 tools · mcp · skills · a2ui</span></span>
+  </div>
+</div>
+
+<!-- Agent 装配中心 -->
+<div class="layer agent-hub">
+  <div class="layer-header">装配中心 — agent/{agentId}.md · 策略 frontmatter</div>
+  <div class="group">
+    <div class="group-title">mdt-agt 范例：agent/coordinator.md</div>
+    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;">
+      <div class="item">
+        <div class="item-title">tools</div>
+        <div class="item-body">allow=["*"] deny=["todowrite"] · 内置工具域</div>
+      </div>
+      <div class="item">
+        <div class="item-title">mcp</div>
+        <div class="item-body">mdt-clinical: ["*"] · 对齐 mcp/mcp.yaml server 名</div>
+      </div>
+      <div class="item">
+        <div class="item-title">skills</div>
+        <div class="item-body">mdt-admission · scheduling · precheck · record · PPT_skill</div>
+      </div>
+      <div class="item">
+        <div class="item-title">a2ui</div>
+        <div class="item-body">allow=["*"] · await_surface(surfaceId, formId)</div>
+      </div>
+    </div>
+    <div class="item" style="margin-top:6px;">
+      <div class="item-title">default_agent</div>
+      <div class="item-body">agentrt.yaml → default_agent: coordinator · GET /agent 验证加载</div>
+    </div>
+  </div>
+</div>
+
+<div class="flow-arrow">
+  <div class="flow-arrow-inner">
+    <span><span class="arrow-down">▼</span> <span class="write-flow">七类 ResourceType 扫描索引</span></span>
+  </div>
+</div>
+
+<!-- 资源类型 -->
+<div class="layer resource">
+  <div class="layer-header">资源类型 — 目录 → ResourceService → 各 Service</div>
+  <div class="group">
+    <div class="res-grid">
+      <div class="res-card rc-agent">
+        <div class="rc-dir">agent/</div>
+        <span class="rc-type">AGENT</span>
+        <div class="rc-desc">AgentRegistry · frontmatter 策略</div>
+      </div>
+      <div class="res-card">
+        <div class="rc-dir">skills/</div>
+        <span class="rc-type">SKILL</span>
+        <div class="rc-desc">SkillService · SKILL.md 标准</div>
+      </div>
+      <div class="res-card rc-mcp">
+        <div class="rc-dir">mcp/</div>
+        <span class="rc-type">MCP</span>
+        <div class="rc-desc">McpClientService · toolTimeoutMs</div>
+      </div>
+      <div class="res-card rc-a2ui">
+        <div class="rc-dir">a2ui/</div>
+        <span class="rc-type">A2UI</span>
+        <div class="rc-desc">surfaceId · catalogMeta.statusCode</div>
+      </div>
+      <div class="res-card">
+        <div class="rc-dir">ont/</div>
+        <span class="rc-type">ONT</span>
+        <div class="rc-desc">路径索引 · MCP/Skill 消费 OWL</div>
+      </div>
+      <div class="res-card">
+        <div class="rc-dir">dbs/</div>
+        <span class="rc-type">DBS</span>
+        <div class="rc-desc">声明不连接 · DbQueryTool</div>
+      </div>
+      <div class="res-card">
+        <div class="rc-dir">person/</div>
+        <span class="rc-type">PERSON</span>
+        <div class="rc-desc">soul.md · 用户仓可覆盖</div>
+      </div>
+      <div class="res-card">
+        <div class="rc-dir">tools/</div>
+        <span class="rc-type">TOOLS</span>
+        <div class="rc-desc">manifest.md · 安全域</div>
+      </div>
+      <div class="res-card">
+        <div class="rc-dir">knowledge/</div>
+        <span class="rc-type">KNOWLEDGE</span>
+        <div class="rc-desc">documents/ · RAG 挂载</div>
+      </div>
+    </div>
+    <div class="item" style="margin-top:8px;">
+      <div class="item-title">references/ · AGENTS.md</div>
+      <div class="item-body">非 ResourceType · intent_mapping.yaml 供 coordinator 路由 · 不进 skill 搜索</div>
+    </div>
+  </div>
+</div>
+
+<div class="flow-arrow">
+  <div class="flow-arrow-inner">
+    <span><span class="arrow-down">▼</span> <span class="write-flow">多来源合并 · 去重 (type, name)</span></span>
+  </div>
+</div>
+
+<!-- 加载总线 -->
+<div class="layer loadbus">
+  <div class="layer-header">加载总线 — bundles[] · 数字空间 · 项目/全局</div>
+  <div class="group">
+    <div class="dual-source">
+      <div class="source-box bundle">
+        <span class="sb-label sb-label-bundle">来源 A · 最高</span>
+        <div class="sb-content">
+          agentrt.yaml bundles[]<br>
+          id: ihs_mdt<br>
+          path: ihsmdt/mdt-agt<br>
+          priority: 100 · ui_proto: a2ui
+        </div>
+      </div>
+      <div class="source-box git">
+        <span class="sb-label sb-label-git">来源 B · Git</span>
+        <div class="sb-content">
+          system-repo · agents-repo<br>
+          user-*-repo/resource/<br>
+          BundlePullScheduler · 热加载
+        </div>
+      </div>
+    </div>
+    <div class="item" style="margin-top:8px;">
+      <div class="item-title">来源 C / D</div>
+      <div class="item-body">项目 .agentrt/ priority=2 · 全局 ~/.agentrt/ priority=3 · 同名先注册者优先 + warn</div>
+    </div>
+    <div class="phase-row" style="margin-top:8px;">
+      <div class="phase-card">
+        <div class="ph-num">1</div>
+        <div class="ph-name">scanAll</div>
+        <div class="ph-desc">ResourceScanner</div>
+      </div>
+      <span class="phase-arrow">→</span>
+      <div class="phase-card">
+        <div class="ph-num">2</div>
+        <div class="ph-name">index</div>
+        <div class="ph-desc">(type,name)</div>
+      </div>
+      <span class="phase-arrow">→</span>
+      <div class="phase-card">
+        <div class="ph-num">3</div>
+        <div class="ph-name">refresh</div>
+        <div class="ph-desc">Skill/Agent/A2ui/MCP</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="flow-arrow">
+  <div class="flow-arrow-inner">
+    <span><span class="arrow-down">▼</span> <span class="write-flow">运行时消费 · 用户一句话端到端</span></span>
+  </div>
+</div>
+
+<!-- 运行时 -->
+<div class="layer runtime">
+  <div class="layer-header">运行时对接 — ResourceService · BundleHotReloader · MainLoop</div>
+  <div class="group">
+    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;">
+      <div class="item">
+        <div class="item-title">BundleLoader</div>
+        <div class="item-body">loadAll · Git pull · invalidateCache</div>
+      </div>
+      <div class="item">
+        <div class="item-title">DigitalSpacePathResolver</div>
+        <div class="item-body">三类仓 → 资源根 · 与 Bundle 同构</div>
+      </div>
+      <div class="item">
+        <div class="item-title">MainLoopRunner</div>
+        <div class="item-body">Agent 策略过滤 tool/skill/mcp/a2ui</div>
+      </div>
+      <div class="item">
+        <div class="item-title">集成协议</div>
+        <div class="item-body">POST prompt_stream · interact · permiss（集成方案）</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- mdt-agt 参考 -->
+<div class="layer ref">
+  <div class="layer-header">参考实现 — ihsmdt/mdt-agt · MDT Agent Bundle</div>
+  <div class="group">
+    <div class="group-title">已落地对照（✅ / ⚠️ / ❌）</div>
+    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;font-size:12px;">
+      <div class="item"><div class="item-title">✅ agent/coordinator</div><div class="item-body">生命周期路由 AGENTS.md</div></div>
+      <div class="item"><div class="item-title">✅ 5 Skills + MCP</div><div class="item-body">mdt-clinical 73+ 工具</div></div>
+      <div class="item"><div class="item-title">✅ a2ui 10+ 表单</div><div class="item-body">资格审核单 · 排期确认</div></div>
+      <div class="item"><div class="item-title">✅ ont/ 三层 OWL</div><div class="item-body">准入/排期应用本体</div></div>
+      <div class="item"><div class="item-title">⚠️ bundle.yaml</div><div class="item-body">v1 推荐 · 目录扫描仍可加载</div></div>
+      <div class="item"><div class="item-title">❌ tools/ 目录</div><div class="item-body">临床写操作走 MCP</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- 核心链路 -->
+<div class="group" style="background:#fff;border:1px solid #bdc3c7;border-radius:6px;padding:12px 16px;margin-top:8px;">
+  <div class="group-title" style="color:#2c3e50;">端到端链路（用户发一句话）</div>
+  <div class="code-tree"><span class="comment"># Bundle 资源 → 会话执行</span>
+<span class="file">POST /session/{id}/prompt_stream</span>     <span class="comment">← 集成方案 SSE</span>
+<span class="file">  └─ default_agent: coordinator</span>      <span class="highlight">agent/coordinator.md 策略</span>
+<span class="file">      └─ AGENTS.md + intent_mapping</span>    <span class="comment">路由 Skill</span>
+<span class="file">          └─ skills/mdt-admission/SKILL.md</span>
+<span class="file">              └─ mcp.yaml → mdt-clinical</span>
+<span class="file">                  └─ await_surface</span>   <span class="highlight">a2ui/1.资格审核单.json</span>
+<span class="file">                      └─ ont/ → ontology_* MCP</span></div>
+</div>
+
+<div class="flow-bar">
+  <span><span class="label">系统集成</span></span>
+  <span><span class="path">mdt-agt 参考</span></span>
+  <span><span class="path">目录即契约</span></span>
+  <span><span class="path">Agent 装配</span></span>
+  <span><span class="path">bundles[].path</span></span>
+  <span><span class="path">数字空间同构</span></span>
+  <span><span class="path">声明不写 Java</span></span>
+</div>
+
+</div><!-- 左栏 -->
+
+<!-- ========== 右栏 ========== -->
+<div class="right-col">
+
+<div class="flow-panel">
+  <div class="flow-panel-header">配置 · 发布 · 路线图 · FAQ</div>
+
+  <div class="flow-section">
+    <div class="flow-section-title">
+      bundles[] 配置
+      <span class="badge badge-blue">agentrt.yaml</span>
+    </div>
+    <div class="flow-section-body">
+      <table class="cfg-table">
+        <tr><th>字段</th><th>说明</th></tr>
+        <tr><td class="cfg-key">id</td><td>Bundle 逻辑 ID → sourceId</td></tr>
+        <tr><td class="cfg-key">path</td><td>根目录（mdt-agt）</td></tr>
+        <tr><td class="cfg-key">enabled</td><td>false 跳过扫描</td></tr>
+        <tr><td class="cfg-key">priority</td><td>大者优先（默认 100）</td></tr>
+        <tr><td class="cfg-key">ui_proto</td><td>a2ui 默认协议</td></tr>
+        <tr><td class="cfg-key">git</td><td>BundlePullScheduler</td></tr>
+      </table>
+      <div class="step" style="margin-top:6px;">
+        default_agent: coordinator
+      </div>
+    </div>
+  </div>
+
+  <div class="flow-section">
+    <div class="flow-section-title">
+      bundle.yaml（推荐）
+      <span class="badge badge-teal">v1</span>
+    </div>
+    <div class="flow-section-body">
+      <div class="step">
+        apiVersion: agentrt.bundle/v1<br>
+        id · name · version · defaultAgent<br>
+        provides: agents/skills/mcpServers…<br>
+        requires: agentrt · python · features<br>
+        无文件时仅靠目录扫描（兼容 mdt-agt）
+      </div>
+    </div>
+  </div>
+
+  <div class="flow-section">
+    <div class="flow-section-title">
+      数字空间 Git
+      <span class="badge badge-purple">三仓</span>
+    </div>
+    <div class="flow-section-body">
+      <strong>system-repo</strong>
+      <div class="step">公共 tools/mcp/skills · 与 Bundle 同构</div>
+      <strong>agents-repo</strong>
+      <div class="step">{agentId}/.agent/xxx.md ≈ agent/</div>
+      <strong>user-*-repo</strong>
+      <div class="step">resource/ 覆盖同名资源</div>
+      <div class="highlight">发布：tests 通过 → push → scanAll → 热加载</div>
+    </div>
+  </div>
+
+  <div class="flow-section">
+    <div class="flow-section-title">
+      用户「自己玩」
+      <span class="badge badge-green">路径</span>
+    </div>
+    <div class="flow-section-body">
+      <strong>业务实施</strong>
+      <div class="step">Fork mdt-agt → 改 skills/mcp/a2ui → bundles.path</div>
+      <strong>个人开发者</strong>
+      <div class="step">~/.agentrt/ 或 .agentrt/ 按子目录放资源</div>
+      <strong>Hello Bundle</strong>
+      <div class="step">
+        bundle.yaml + agent/hello.md<br>
+        + skills/demo/SKILL.md + tests/
+      </div>
+    </div>
+  </div>
+
+  <div class="flow-section">
+    <div class="flow-section-title">
+      mdt-agt 资源速查
+      <span class="badge badge-orange">Reference</span>
+    </div>
+    <div class="flow-section-body">
+      <div class="step">
+        Agent: coordinator<br>
+        Skills: admission · scheduling · precheck · record · PPT<br>
+        MCP: mdt-clinical (mcp.yaml)<br>
+        A2UI: 1.资格审核单.json …<br>
+        路由: references/intent_mapping.yaml
+      </div>
+    </div>
+  </div>
+
+  <div class="flow-section">
+    <div class="flow-section-title">
+      实现状态
+      <span class="badge badge-gray">v0.1</span>
+    </div>
+    <div class="flow-section-body">
+      <div class="status-grid">
+        <div class="status-item status-done"><strong>✅ mdt-agt 挂载</strong>bundles.path 加载</div>
+        <div class="status-item status-done"><strong>✅ skills/agents</strong>扫描分发</div>
+        <div class="status-item status-done"><strong>✅ mcp/a2ui</strong>动态连接/表单</div>
+        <div class="status-item status-partial"><strong>⚠️ ResourceService</strong>七类未全齐</div>
+        <div class="status-item status-partial"><strong>⚠️ bundle.yaml</strong>解析校验待做</div>
+        <div class="status-item status-todo"><strong>❌ bundle install CLI</strong>P3</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="flow-section">
+    <div class="flow-section-title">
+      路线图
+      <span class="badge badge-teal">P0–P3</span>
+    </div>
+    <div class="flow-section-body">
+      <div class="step">
+        <strong>P0</strong> mdt-agt + bundles[] ✅<br>
+        <strong>P1</strong> ResourceService 统一扫描 · bundle.yaml CLI<br>
+        <strong>P2</strong> permissions/ · 数字空间双向同步<br>
+        <strong>P3</strong> Bundle 市场 / agentrt bundle install
+      </div>
+    </div>
+  </div>
+
+  <div class="flow-section">
+    <div class="flow-section-title">
+      关联文档
+      <span class="badge badge-gray">设计方案</span>
+    </div>
+    <div class="flow-section-body">
+      <div class="step">
+        对接标准.md（本文详述）<br>
+        资源加载.md · 集成方案.md<br>
+        技能架构.md · MCP设计.md<br>
+        数字空间功能PRD.md
+      </div>
+    </div>
+  </div>
+
+  <div class="flow-section">
+    <div class="flow-section-title">
+      FAQ
+      <span class="badge badge-gray">Q&amp;A</span>
+    </div>
+    <div class="flow-section-body">
+      <strong>Bundle vs 数字空间？</strong>
+      <div class="step">Bundle=目录契约；Git=发布与多租户存储</div>
+      <strong>无 bundle.yaml 能加载吗？</strong>
+      <div class="step">能，扫描以目录为准</div>
+      <strong>与 MCP/Skills 开放标准？</strong>
+      <div class="step">格式遵循开放标准；Bundle 是 AgentRT 打包约定</div>
+    </div>
+  </div>
+
+  <div class="flow-section">
+    <div class="flow-section-title">
+      校验
+      <span class="badge badge-red">tests/</span>
+    </div>
+    <div class="flow-section-body">
+      <div class="step">
+        mdt-agt/tests/test_hello_world.py<br>
+        目录存在 · rdflib · 四核心 Skill<br>
+        CI：Agent 引用 · MCP 连通 · surfaceId 唯一
+      </div>
+    </div>
+  </div>
+
+</div><!-- flow-panel -->
+
+</div><!-- 右栏 -->
+
+</div><!-- main-layout -->
+
+</body>
+</html>
