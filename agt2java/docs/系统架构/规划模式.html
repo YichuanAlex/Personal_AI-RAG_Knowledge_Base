@@ -197,7 +197,7 @@
 <body>
 
 <h1>灵犀智能体平台 · 规划模式架构</h1>
-<p class="page-meta">规划-执行分离 + 前端编排 · v0.2 · Phase 1 已落地 · Phase 2 收敛中</p>
+<p class="page-meta">规划-执行分离 + 前端编排 · v0.2 · Phase 1/2 已落地</p>
 
 <div class="main-layout">
 
@@ -581,10 +581,10 @@
         <div class="status-item status-done"><strong>✅ end-turn 判定</strong>完成推进</div>
         <div class="status-item status-done"><strong>✅ 15s 物理删除</strong>TodoDeletionScheduler</div>
         <div class="status-item status-done"><strong>✅ 单 in_progress</strong>禁止跳步</div>
-        <div class="status-item status-partial"><strong>⚠️ 自动执行时序</strong>SSE 与 todo 顺序</div>
-        <div class="status-item status-partial"><strong>⚠️ finish 同步</strong>推进偶发延迟</div>
-        <div class="status-item status-partial"><strong>⚠️ 继续执行</strong>单次点击可靠</div>
-        <div class="status-item status-todo"><strong>❌ Dock 标题</strong>当前待办内容</div>
+        <div class="status-item status-done"><strong>✅ 自动执行时序</strong>tryAutoStart + watch retry</div>
+        <div class="status-item status-done"><strong>✅ finish 同步</strong>finish 先于 idle 可推进</div>
+        <div class="status-item status-done"><strong>✅ 继续执行</strong>idle 补调 onAgentIdle</div>
+        <div class="status-item status-done"><strong>✅ Dock 标题</strong>当前待办正文 + 2/5 badge</div>
       </div>
     </div>
   </div>

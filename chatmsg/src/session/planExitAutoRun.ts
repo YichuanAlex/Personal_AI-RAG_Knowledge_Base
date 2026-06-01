@@ -57,3 +57,20 @@ export function persistConsumedPlanExitSignals(sessionId: string, keys: Set<stri
     /* ignore quota errors */
   }
 }
+
+/**
+ * 历史 plan_exit 信号 bootstrap：全部标记已消费，但保留当次 live / SSE buffer 中的键。
+ */
+export function applyHistoricalPlanExitConsumption(
+  historicalKeys: string[],
+  existingConsumed: Set<string>,
+  protectedKeys: string[] | null,
+): Set<string> {
+  const protectedSet = new Set(protectedKeys ?? [])
+  const consumed = new Set(existingConsumed)
+  for (const key of historicalKeys) {
+    if (protectedSet.has(key)) continue
+    consumed.add(key)
+  }
+  return consumed
+}

@@ -10,6 +10,7 @@ import {
   extractPlanExitAutoRunSignal,
   loadPersistedConsumedPlanExitSignals,
   persistConsumedPlanExitSignals,
+  applyHistoricalPlanExitConsumption,
   type PlanExitAutoRunSignal,
 } from "./planExitAutoRun"
 
@@ -243,13 +244,15 @@ export function useTodoBatchExecution(sessionID: Ref<string>, todos: Ref<Todo[]>
     if (!sid || sid !== sessionID.value) return
     if (historyBootstrappedForSession === sid) return
 
-    const consumed = loadPersistedConsumedPlanExitSignals(sid)
-    for (const signal of collectAllPlanExitAutoRunSignals()) {
-      consumed.add(signal.key)
-    }
+    const historicalKeys = collectAllPlanExitAutoRunSignals().map((s) => s.key)
+    const protectedKeys = pendingLivePlanExitSignal.value ? [pendingLivePlanExitSignal.value.key] : null
+    const consumed = applyHistoricalPlanExitConsumption(
+      historicalKeys,
+      loadPersistedConsumedPlanExitSignals(sid),
+      protectedKeys,
+    )
     consumedPlanExitSignals.value = consumed
     persistConsumedPlanExitSignals(sid, consumed)
-    pendingLivePlanExitSignal.value = null
     historyBootstrappedForSession = sid
   }
 
@@ -263,17 +266,13 @@ export function useTodoBatchExecution(sessionID: Ref<string>, todos: Ref<Todo[]>
     pendingLivePlanExitSignal.value = null
   }
 
-  /** 检测是否应自动启动待办执行（仅 plan_exit 当次 SSE 信号） */
-  function shouldAutoStart(): boolean {
+  /** 检测是否满足 plan_exit 自动启动条件（不消费信号） */
+  function canAutoStart(): boolean {
     const planExitSignal = pendingLivePlanExitSignal.value
     if (!planExitSignal) return false
     if (consumedPlanExitSignals.value.has(planExitSignal.key)) {
       pendingLivePlanExitSignal.value = null
       return false
-    }
-
-    if (planExitSignal.targetAgent) {
-      data.switchCurrentAgent?.(planExitSignal.targetAgent)
     }
 
     if (orchestratorRunning.value) return false
@@ -287,16 +286,21 @@ export function useTodoBatchExecution(sessionID: Ref<string>, todos: Ref<Todo[]>
     const list = todos.value
     if (list.length === 0) return false
 
-    const hasRunnableBySignal = list.some(
-      (t) =>
-        (t.source === "plan" || t.source === "skill") &&
-        !isTodoCompleted(t) &&
-        normalizeTodoStatus(t) !== "cancelled",
+    const hasRunnable = list.some(
+      (t) => !isTodoCompleted(t) && normalizeTodoStatus(t) !== "cancelled",
     )
-    if (!hasRunnableBySignal) return false
+    return hasRunnable
+  }
 
+  /** 条件满足时消费 plan_exit 信号并启动编排器 */
+  async function tryAutoStart(): Promise<void> {
+    const planExitSignal = pendingLivePlanExitSignal.value
+    if (!canAutoStart() || !planExitSignal) return
+    if (planExitSignal.targetAgent) {
+      data.switchCurrentAgent?.(planExitSignal.targetAgent)
+    }
     consumePlanExitSignal(planExitSignal)
-    return true
+    await runBatchExecute()
   }
 
   function onLivePlanExitSignal(signal: PlanExitAutoRunSignal): void {
@@ -304,9 +308,7 @@ export function useTodoBatchExecution(sessionID: Ref<string>, todos: Ref<Todo[]>
     if (!sid) return
     if (consumedPlanExitSignals.value.has(signal.key)) return
     pendingLivePlanExitSignal.value = signal
-    if (shouldAutoStart()) {
-      void runBatchExecute()
-    }
+    void tryAutoStart()
   }
 
   data.registerPlanExitAutoRun?.(onLivePlanExitSignal)
@@ -371,6 +373,32 @@ export function useTodoBatchExecution(sessionID: Ref<string>, todos: Ref<Todo[]>
     return { complete: false, pause: false }
   }
 
+  function resolveExecutionAssistantTurn(sid: string): {
+    message: AssistantMessageLite
+    text: string
+  } | null {
+    const messages = (data.store.message?.[sid] ?? []) as AssistantMessageLite[]
+    const userCount = messages.filter((m) => m.role === "user").length
+    if (userCount < executionRequiredMinUserCount) {
+      return null
+    }
+
+    const turn = assistantAfterLastUserMessage(sid, data.store)
+    if (turn && assistantMessageTimestamp(turn.message) >= currentExecutionStartedAt) {
+      return turn
+    }
+
+    const assistantCount = countAssistantMessages(messages)
+    if (assistantCount <= executionBaselineAssistantCount) {
+      const latest = latestAssistantMessage(sid, data.store)
+      if (latest && assistantMessageTimestamp(latest.message) >= currentExecutionStartedAt) {
+        return latest
+      }
+    }
+
+    return null
+  }
+
   function evaluateCurrentTodoCompletion(sid: string): {
     complete: boolean
     pause: boolean
@@ -381,40 +409,25 @@ export function useTodoBatchExecution(sessionID: Ref<string>, todos: Ref<Todo[]>
     }
 
     const sessionIdle = data.store.session_status[sid]?.type === "idle"
+    const turn = resolveExecutionAssistantTurn(sid)
+
+    if (turn) {
+      const result = evaluateAssistantTurn(turn.message, turn.text)
+      // finish=end-turn 可能先于 session.status idle 到达（message.updated 路径）
+      if (result.complete || result.pause) {
+        return result
+      }
+      // 已有 assistant 回复但尚未终态：会话仍 busy 时继续等待
+      if (!sessionIdle) {
+        return { complete: false, pause: false }
+      }
+    }
+
     if (!sessionIdle) {
       return { complete: false, pause: false }
     }
 
-    const messages = (data.store.message?.[sid] ?? []) as AssistantMessageLite[]
-    const userCount = messages.filter((m) => m.role === "user").length
-    if (userCount < executionRequiredMinUserCount) {
-      return { complete: false, pause: false }
-    }
-
-    const turn = assistantAfterLastUserMessage(sid, data.store)
-    const assistantCount = countAssistantMessages(messages)
-
-    if (turn) {
-      if (assistantMessageTimestamp(turn.message) < currentExecutionStartedAt) {
-        return { complete: false, pause: false }
-      }
-      return evaluateAssistantTurn(turn.message, turn.text)
-    }
-
-    if (assistantCount <= executionBaselineAssistantCount) {
-      // 同一条 assistant 被原地更新 finish 时 count 不变，session 已 idle 则仍视为本轮回复
-      const latest = latestAssistantMessage(sid, data.store)
-      if (
-        !latest ||
-        assistantMessageTimestamp(latest.message) < currentExecutionStartedAt ||
-        !isAssistantTurnComplete(latest.message.finish)
-      ) {
-        return { complete: false, pause: false }
-      }
-      return evaluateAssistantTurn(latest.message, latest.text)
-    }
-
-    // execute prompt 已入库但尚无对应 assistant 回复
+    // session 已 idle 但尚无匹配 assistant 终态 → 等待 message.updated 触发 onOrchestratorAdvance
     return { complete: false, pause: false }
   }
 
@@ -511,8 +524,8 @@ export function useTodoBatchExecution(sessionID: Ref<string>, todos: Ref<Todo[]>
       const sid = sessionID.value
       if (!sid) return
 
-      if (!orchestratorRunning.value && shouldAutoStart()) {
-        await runBatchExecute()
+      if (!orchestratorRunning.value && canAutoStart()) {
+        await tryAutoStart()
         return
       }
 
@@ -595,7 +608,7 @@ export function useTodoBatchExecution(sessionID: Ref<string>, todos: Ref<Todo[]>
     onAgentIdleRunning = false
   }
 
-  // plan_exit 后 todo 可能晚于信号到达；todo 更新时再尝试自动启动
+  // plan_exit 后 todo 可能晚于信号到达；todo / busy 变化时再尝试自动启动或推进
   watch(todos, (newList, oldList) => {
     const newIdSet = new Set(newList.map((t) => t.id).filter(Boolean))
     const oldIds = oldList?.map((t) => t.id).filter(Boolean) ?? []
@@ -607,8 +620,21 @@ export function useTodoBatchExecution(sessionID: Ref<string>, todos: Ref<Todo[]>
     // 全部 completed 后 15s 整表物理删除（SSE 空列表）：列表变短/变空时勿误触发 plan_exit 自动执行
     if (oldList?.length && newList.length < oldList.length && !hasNewIds) return
 
-    if (shouldAutoStart()) {
-      runBatchExecute()
+    if (pendingLivePlanExitSignal.value) {
+      void tryAutoStart()
+    } else if (orchestratorRunning.value && awaitingIdleForIndex >= 0) {
+      void onAgentIdle()
+    }
+  })
+
+  watch(isBusy, (busy, wasBusy) => {
+    if (busy || wasBusy === undefined) return
+    if (pendingLivePlanExitSignal.value) {
+      void tryAutoStart()
+      return
+    }
+    if (orchestratorRunning.value && awaitingIdleForIndex >= 0) {
+      void onAgentIdle()
     }
   })
 

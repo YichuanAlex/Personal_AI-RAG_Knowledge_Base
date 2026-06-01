@@ -4,7 +4,9 @@ import type { Todo } from "../shared/sdk"
 import {
   isTodoCompleted,
   normalizeTodoStatus,
-  dockProgressTitle,
+  dockBadgeText,
+  dockHeaderTitle,
+  truncateTodoContent,
   executionStepSummary,
 } from "../session/sessionTodoUiState"
 import { useTodoBatchExecution } from "../session/useTodoBatchExecution"
@@ -43,25 +45,18 @@ if (sessionData.registerOrchestratorCancel) {
   sessionData.registerOrchestratorCancel(cancelOrchestrator)
 }
 
-const progressTitle = computed(() => dockProgressTitle(props.todos))
-const activeTodo = computed(() => {
-  const inProg = props.todos.find((t) => normalizeTodoStatus(t) === "in_progress")
-  if (inProg) return inProg
-  return props.todos.find((t) => !isTodoCompleted(t)) ?? props.todos.at(-1)
-})
-
 const summary = computed(() => executionStepSummary(props.todos))
 
-/** 最左侧进度标签：如 "待办 0/6" / "执行中 1/6" / "已完成 3/3" */
-const badgeText = computed(() => progressTitle.value)
+/** 左侧紧凑步数：如 2/5、3/3 */
+const badgeText = computed(() => dockBadgeText(props.todos))
 
-/** Plan 模式：头部标题显示警告文案；非 Plan 模式：显示当前执行中的待办摘要 */
+/** 主标题：当前待办正文（执行中优先取编排器 currentContent） */
 const headerTitle = computed(() => {
   if (isCurrentAgentPlan.value) return "Plan 模式不能执行待办，请切换智能体"
-  if (orchestratorRunning.value && orchestratorProgress.value) {
-    return orchestratorProgress.value.currentContent || activeTodo.value?.content || ""
+  if (orchestratorRunning.value && orchestratorProgress.value?.currentContent) {
+    return truncateTodoContent(orchestratorProgress.value.currentContent, 48)
   }
-  return activeTodo.value?.content ?? ""
+  return dockHeaderTitle(props.todos)
 })
 const showHeaderExecute = computed(() => showExecuteAll.value || showContinue.value)
 

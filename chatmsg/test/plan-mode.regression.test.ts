@@ -5,6 +5,8 @@ import {
 } from "../src/session/planExitAutoRun"
 import {
   dockProgressTitle,
+  dockBadgeText,
+  dockHeaderTitle,
   executionStepSummary,
   getSessionTodosForUi,
   setPersistedSessionTodos,
@@ -132,11 +134,15 @@ describe("sessionTodoUiState — 3/3 completion consistency", () => {
     expect(executionStepSummary(todos).currentStep).toBe(1)
   })
 
-  test("in_progress on step 2 → 执行中 2/3", () => {
-    const todos = [todo("1", "completed"), todo("2", "in_progress"), todo("3", "pending")]
+  test("in_progress on step 2 → badge 2/3, header 为当前待办正文", () => {
+    const todos = [
+      todo("1", "completed"),
+      { id: "2", content: "调研工作区目录结构并列出关键模块", status: "in_progress" as const, source: "plan" as const },
+      todo("3", "pending"),
+    ]
+    expect(dockBadgeText(todos)).toBe("2/3")
+    expect(dockHeaderTitle(todos)).toContain("调研工作区")
     expect(dockProgressTitle(todos)).toBe("执行中 2/3")
-    expect(executionStepSummary(todos).completed).toBe(1)
-    expect(executionStepSummary(todos).currentStep).toBe(2)
   })
 
   test("multiple in_progress → 执行中同步 2/3", () => {

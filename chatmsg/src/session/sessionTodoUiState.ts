@@ -171,7 +171,30 @@ export function executionStepSummary(todos: Todo[]): {
   }
 }
 
-/** Dock 标题：步数与圆点颜色同源，均来自 todo.updated 的真实 status */
+/** Dock 左侧紧凑步数标签：2/5、3/3（不含「执行中」等前缀） */
+export function dockBadgeText(todos: Todo[]): string {
+  const { completed, total, currentStep, hasInProgress, inProgressCount, allDone } = executionStepSummary(todos)
+  if (allDone) return `${total}/${total}`
+  if (inProgressCount > 1) return `${completed + 1}/${total}`
+  if (hasInProgress) return `${currentStep}/${total}`
+  if (completed > 0) return `${completed}/${total}`
+  return `0/${total}`
+}
+
+/** Dock 主标题：展示当前待办正文（截断），而非泛化步数文案 */
+export function dockHeaderTitle(todos: Todo[], maxLen = 48): string {
+  const { allDone, active } = executionStepSummary(todos)
+  if (allDone) {
+    return truncateTodoContent(active?.content, maxLen) || "全部完成"
+  }
+  const inProg = todos.find((t) => normalizeTodoStatus(t) === "in_progress")
+  const next =
+    inProg ??
+    todos.find((t) => !isTodoCompleted(t) && normalizeTodoStatus(t) !== "cancelled")
+  return truncateTodoContent(next?.content, maxLen) || "待办列表"
+}
+
+/** @deprecated 保留兼容；新 UI 请用 dockBadgeText + dockHeaderTitle */
 export function dockProgressTitle(
   todos: Todo[],
 ): string {
