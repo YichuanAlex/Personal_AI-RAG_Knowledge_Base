@@ -29,6 +29,10 @@ public class PermissionService {
         return evaluationService.evaluate(toolName, action);
     }
 
+    public PermissionEvaluationService.PermissionResult evaluateGlobalOnly(String toolName, String action) {
+        return evaluationService.evaluateGlobalOnly(toolName, action);
+    }
+
     public PermissionEvaluationService.PermissionResult evaluateBash(String command) {
         return evaluationService.evaluateBash(command);
     }

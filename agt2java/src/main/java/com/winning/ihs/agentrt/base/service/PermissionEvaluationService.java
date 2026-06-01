@@ -56,6 +56,12 @@ public class PermissionEvaluationService {
         Ruleset merged = PermissRules.merge(globalRuleset, agentRuleset);
 
         Rule result = PermissEvaluate.evaluate(permission, action, merged);
+        if ("ask".equals(result.getAction())) {
+            Rule globalResult = PermissEvaluate.evaluate(permission, action, globalRuleset);
+            if (!"ask".equals(globalResult.getAction())) {
+                result = globalResult;
+            }
+        }
         log.debug("Permission evaluated: tool={}, action={}, result={}", toolName, action, result.getAction());
 
         return switch (result.getAction()) {
@@ -101,18 +107,36 @@ public class PermissionEvaluationService {
     /**
      * 将工具名映射为权限类别。
      */
-    public String mapToolToPermission(String toolName) {
+    public static String mapToolToPermission(String toolName) {
         if (toolName.equals("bash") || toolName.equals("shell")) return "bash";
         if (List.of("edit", "write", "patch", "multiedit", "apply_patch").contains(toolName)) return "edit";
         if (toolName.equals("ext_dir") || toolName.equals("external_directory")) return "ext_dir";
         if (List.of("webfetch", "websearch", "code_search").contains(toolName)) return "web";
+        if ("task".equals(toolName)) return "task";
         if (List.of(
                 "read", "glob", "grep", "list", "file",
-                "batch", "task",
+                "batch",
                 "todo_get", "todo_add", "todo_del", "todo_read", "todo_write",
                 "ask_question", "askquestion"
         ).contains(toolName)) return "read";
         return toolName;
+    }
+
+    /**
+     * 仅按 application.yml 全局规则评估（不含 agent 策略）。
+     */
+    public PermissionResult evaluateGlobalOnly(String toolName, String action) {
+        if (isConfiguredMcpRuntimeTool(toolName)) {
+            return PermissionResult.ALLOW;
+        }
+        String permission = mapToolToPermission(toolName);
+        Ruleset globalRuleset = buildRulesetFromConfig(toolName);
+        Rule result = PermissEvaluate.evaluate(permission, action, globalRuleset);
+        return switch (result.getAction()) {
+            case "allow" -> PermissionResult.ALLOW;
+            case "deny" -> PermissionResult.DENY;
+            default -> PermissionResult.ASK;
+        };
     }
 
     /**

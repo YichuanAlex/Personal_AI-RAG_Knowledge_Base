@@ -42,15 +42,12 @@ public class AgentRulesetBuilder {
         List<Rule> rules = new ArrayList<>();
 
         if (agent.getTools() != null) {
-            addPolicyRules(rules, agent.getTools().getAllow(), "allow");
-            addPolicyRules(rules, agent.getTools().getDeny(), "deny");
-            addPolicyRules(rules, agent.getTools().getAsk(), "ask");
+            addToolPolicyRuleset(rules, agent.getTools());
         }
 
         if (agent.getSkills() != null) {
-            addPolicyRules(rules, agent.getSkills().getAllow(), "allow");
-            addPolicyRules(rules, agent.getSkills().getDeny(), "deny");
-            addPolicyRules(rules, agent.getSkills().getAsk(), "ask");
+            addDomainPolicyRuleset(rules, "skills",
+                    agent.getSkills().getAllow(), agent.getSkills().getDeny(), agent.getSkills().getAsk());
         }
 
         if (agent.getMcp() != null) {
@@ -58,9 +55,8 @@ public class AgentRulesetBuilder {
         }
 
         if (agent.getA2ui() != null) {
-            addPolicyRules(rules, agent.getA2ui().getAllow(), "allow");
-            addPolicyRules(rules, agent.getA2ui().getDeny(), "deny");
-            addPolicyRules(rules, agent.getA2ui().getAsk(), "ask");
+            addDomainPolicyRuleset(rules, "a2ui",
+                    agent.getA2ui().getAllow(), agent.getA2ui().getDeny(), agent.getA2ui().getAsk());
         }
 
         if (!rules.isEmpty()) {
@@ -69,15 +65,81 @@ public class AgentRulesetBuilder {
         return new Ruleset(rules);
     }
 
+    private void addToolPolicyRuleset(List<Rule> rules, com.winning.ihs.agentrt.core.agents.ToolsPolicy policy) {
+        java.util.function.Function<String, String> permissionFor = PermissionEvaluationService::mapToolToPermission;
+        addWildcardPolicyRules(rules, policy.getAllow(), "allow", permissionFor);
+        addWildcardPolicyRules(rules, policy.getDeny(), "deny", permissionFor);
+        // tools.ask:["*"] 若写成 Rule("*","*","ask") 会让 list/read 等全部进入 ASK；
+        // 通配 ask 由 PermissionGate + AgentResourceAllow 处理，此处只展开具体工具名。
+        addSpecificPolicyRules(rules, policy.getAllow(), "allow", permissionFor);
+        addSpecificPolicyRules(rules, policy.getDeny(), "deny", permissionFor);
+        addSpecificPolicyRules(rules, policy.getAsk(), "ask", permissionFor);
+    }
+
+    private void addDomainPolicyRuleset(List<Rule> rules, String permission,
+                                        List<String> allow, List<String> deny, List<String> ask) {
+        addPolicyRuleset(rules, allow, deny, ask, ignored -> permission);
+    }
+
     /**
-     * 将 allow/deny/ask 列表转换为权限规则。
+     * last-match-wins：通配符 deny/allow 在前，具体条目在后（与 AgentTest.buildRulesetFromAgent 一致）。
      */
-    public void addPolicyRules(List<Rule> rules, List<String> patterns, String action) {
+    private void addPolicyRuleset(List<Rule> rules, List<String> allow, List<String> deny, List<String> ask,
+                                    java.util.function.Function<String, String> permissionFor) {
+        addWildcardPolicyRules(rules, allow, "allow", permissionFor);
+        addWildcardPolicyRules(rules, deny, "deny", permissionFor);
+        addWildcardPolicyRules(rules, ask, "ask", permissionFor);
+        addSpecificPolicyRules(rules, allow, "allow", permissionFor);
+        addSpecificPolicyRules(rules, deny, "deny", permissionFor);
+        addSpecificPolicyRules(rules, ask, "ask", permissionFor);
+    }
+
+    private void addWildcardPolicyRules(List<Rule> rules, List<String> patterns, String action,
+                                        java.util.function.Function<String, String> permissionFor) {
         if (patterns == null) return;
         for (String pattern : patterns) {
-            String permission = PermissionEvaluationService.INSTANCE.mapToolToPermission(pattern);
-            rules.add(new Rule(permission, "*", action));
+            if ("*".equals(pattern)) {
+                addPolicyRule(rules, pattern, action, permissionFor);
+            }
         }
+    }
+
+    private void addSpecificPolicyRules(List<Rule> rules, List<String> patterns, String action,
+                                        java.util.function.Function<String, String> permissionFor) {
+        if (patterns == null) return;
+        for (String pattern : patterns) {
+            if (!"*".equals(pattern)) {
+                addPolicyRule(rules, pattern, action, permissionFor);
+            }
+        }
+    }
+
+    /**
+     * 内置工具策略 → 权限域规则（list/read 等映射到 read 域）。
+     */
+    public void addToolPolicyRules(List<Rule> rules, List<String> patterns, String action) {
+        addPolicyRules(rules, patterns, action, PermissionEvaluationService::mapToolToPermission);
+    }
+
+    /**
+     * skills/a2ui 策略 → 独立权限域，避免 allow:["*"] 污染内置工具评估。
+     */
+    public void addDomainPolicyRules(List<Rule> rules, String permission, List<String> patterns, String action) {
+        addPolicyRules(rules, patterns, action, ignored -> permission);
+    }
+
+    /**
+     * 将 allow/deny/ask 列表转换为权限规则（wildcard 先于 specific）。
+     */
+    public void addPolicyRules(List<Rule> rules, List<String> patterns, String action,
+                               java.util.function.Function<String, String> permissionFor) {
+        addWildcardPolicyRules(rules, patterns, action, permissionFor);
+        addSpecificPolicyRules(rules, patterns, action, permissionFor);
+    }
+
+    private void addPolicyRule(List<Rule> rules, String pattern, String action,
+                               java.util.function.Function<String, String> permissionFor) {
+        rules.add(new Rule(permissionFor.apply(pattern), "*", action));
     }
 
     /**
