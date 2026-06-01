@@ -10,14 +10,16 @@ import com.winning.ihs.agentrt.base.utils.BusEvent;
 import com.winning.ihs.agentrt.core.project.Storage;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 // 会话待办事项服务，管理待办事项的创建、更新和获取，对应 TS 侧的 SessionTodo
 // standalone 模式写 JSON 文件到 {sessionDir}/todo/{sessionID}.json
-// cluster 模式写 agentrt_todo 数据库表（delete+insert，对齐 TS 基线）
+// cluster 模式写 agentrt_todo：todo_add 逐条 INSERT；全量替换走 update（delete+insert）
 public class SessionTodo {
 
     private static final Logger log = LoggerFactory.getLogger(SessionTodo.class);
@@ -137,6 +139,63 @@ public class SessionTodo {
         }
     }
 
+    /**
+     * 向会话追加待办（不删除已有条目）。内存追加；cluster 仅 INSERT 新行；standalone 写回完整 JSON。
+     *
+     * @return 追加后的完整列表
+     */
+    public static List<Info> add(String sessionID, List<Info> items) {
+        synchronized (lockForSession(sessionID)) {
+            if (items == null || items.isEmpty()) {
+                return resolveTodos(get(sessionID));
+            }
+            List<Info> current = new ArrayList<>(get(sessionID));
+            Set<String> existingIds = new HashSet<>();
+            for (Info info : current) {
+                if (info != null && info.getId() != null && !info.getId().isBlank()) {
+                    existingIds.add(info.getId());
+                }
+            }
+
+            long now = System.currentTimeMillis();
+            List<Info> inserted = new ArrayList<>();
+            for (Info item : items) {
+                if (item == null) continue;
+                ensureTodoId(item, existingIds);
+                existingIds.add(item.getId());
+                if (item.getUpdatedAt() == null) {
+                    item.setUpdatedAt(now);
+                }
+                current.add(item);
+                inserted.add(item);
+            }
+            if (inserted.isEmpty()) {
+                return resolveTodos(current);
+            }
+
+            List<Info> normalized = normalizeSingleInProgress(sessionID, current);
+            todoStore.put(sessionID, normalized);
+
+            int startPosition = normalized.size() - inserted.size();
+            if (Storage.isStandalone()) {
+                Storage.write(new String[]{"todo", sessionID}, normalized);
+            } else {
+                insertTodosToDb(sessionID, inserted, startPosition);
+                if (Storage.shouldWriteSessionToDisk()) {
+                    Storage.write(new String[]{"todo", sessionID}, normalized);
+                }
+            }
+
+            Bus.publish(EventUpdated, UpdatedPayload.builder()
+                    .sessionID(sessionID)
+                    .todos(normalized)
+                    .build());
+
+            maybeScheduleSessionDeletion(sessionID, normalized);
+            return normalized;
+        }
+    }
+
     // 获取指定会话的待办事项列表
     // 优先从内存读取，miss 时按部署模式从持久化层回填；加载后清理过期 completed 并重调度未过期项
     public static List<Info> get(String sessionID) {
@@ -207,18 +266,33 @@ public class SessionTodo {
         }
     }
 
-    // cluster: 写 todo 到数据库（delete+insert，保留兼容，但 insert 包含 id）
+    // cluster: 全量覆写（delete+insert），仅供 update / 前端 PUT 全量同步等场景
     private static void writeTodoToDb(String sessionID, List<Info> todos) {
         try {
+            if (MapperHolder.INSTANCE == null || MapperHolder.INSTANCE.todoMapper == null) {
+                log.warn("writeTodoToDb skipped: todoMapper unavailable, sessionID={}", sessionID);
+                return;
+            }
             MapperHolder.INSTANCE.todoMapper.deleteBySession(sessionID);
-            if (todos.isEmpty()) return;
+            insertTodosToDb(sessionID, todos, 0);
+        } catch (Exception e) {
+            log.error("writeTodoToDb failed: {}", e.getMessage());
+        }
+    }
+
+    /** cluster: 仅 INSERT 新行，不删已有记录（todo_add 追加路径） */
+    private static void insertTodosToDb(String sessionID, List<Info> todos, int startPosition) {
+        if (todos == null || todos.isEmpty()) return;
+        try {
+            if (MapperHolder.INSTANCE == null || MapperHolder.INSTANCE.todoMapper == null) {
+                log.warn("insertTodosToDb skipped: todoMapper unavailable, sessionID={}", sessionID);
+                return;
+            }
             long now = System.currentTimeMillis();
             for (int i = 0; i < todos.size(); i++) {
                 Info info = todos.get(i);
-                // 确保 id 存在（兼容旧数据无 id 的情况）
-                if (info.getId() == null || info.getId().isEmpty()) {
-                    info.setId(UUID.randomUUID().toString());
-                }
+                if (info == null) continue;
+                ensureTodoId(info, Set.of());
                 Todo row = new Todo();
                 row.setId(info.getId());
                 row.setSessionId(sessionID);
@@ -226,13 +300,23 @@ public class SessionTodo {
                 row.setStatus(info.getStatus());
                 row.setPriority(info.getPriority());
                 row.setSource(info.getSource());
-                row.setPosition(i);
+                row.setPosition(startPosition + i);
                 row.setCreatedAt(now);
                 row.setUpdatedAt(info.getUpdatedAt() != null ? info.getUpdatedAt() : now);
                 MapperHolder.INSTANCE.todoMapper.insert(row);
             }
         } catch (Exception e) {
-            log.error("writeTodoToDb failed: {}", e.getMessage());
+            log.error("insertTodosToDb failed: {}", e.getMessage());
+        }
+    }
+
+    private static void ensureTodoId(Info info, Set<String> reservedIds) {
+        if (info == null) return;
+        if (info.getId() == null || info.getId().isBlank()) {
+            info.setId(UUID.randomUUID().toString());
+        }
+        while (reservedIds.contains(info.getId())) {
+            info.setId(UUID.randomUUID().toString());
         }
     }
 
@@ -428,27 +512,82 @@ public class SessionTodo {
      * 由 {@link TodoDeletionScheduler} 到期回调或外部显式调用。
      */
     public static void removeById(String sessionID, String todoId) {
+        if (sessionID == null || sessionID.isBlank() || todoId == null || todoId.isBlank()) {
+            return;
+        }
+        removeByIds(sessionID, List.of(todoId.trim()));
+    }
+
+    /** 按 id 批量物理删除待办，返回删除结果（单次 Bus 推送）。 */
+    public static RemoveResult removeByIds(String sessionID, List<String> ids) {
+        RemoveResult result = new RemoveResult();
+        if (sessionID == null || sessionID.isBlank() || ids == null || ids.isEmpty()) {
+            result.setRemaining(resolveTodos(get(sessionID)));
+            return result;
+        }
         synchronized (lockForSession(sessionID)) {
-            List<Info> current = todoStore.get(sessionID);
-            if (current == null || current.isEmpty()) {
-                return;
+            List<Info> current = new ArrayList<>(get(sessionID));
+            Set<String> requested = new HashSet<>();
+            for (String id : ids) {
+                if (id != null && !id.isBlank()) {
+                    requested.add(id.trim());
+                }
+            }
+            if (requested.isEmpty()) {
+                result.setRemaining(current);
+                return result;
+            }
+
+            Set<String> existingIds = new HashSet<>();
+            for (Info info : current) {
+                if (info != null && info.getId() != null && !info.getId().isBlank()) {
+                    existingIds.add(info.getId());
+                }
+            }
+            for (String id : requested) {
+                if (!existingIds.contains(id)) {
+                    result.getNotFoundIds().add(id);
+                }
             }
 
             List<Info> updated = new ArrayList<>();
-            boolean removed = false;
             for (Info info : current) {
-                if (info != null && todoId.equals(info.getId())) {
-                    removed = true;
+                if (info == null || info.getId() == null) {
+                    updated.add(info);
                     continue;
                 }
-                updated.add(info);
+                if (!requested.contains(info.getId())) {
+                    updated.add(info);
+                    continue;
+                }
+                if ("in_progress".equals(info.getStatus())) {
+                    result.getBlockedInProgressIds().add(info.getId());
+                    updated.add(info);
+                    continue;
+                }
+                result.getDeletedIds().add(info.getId());
             }
-            if (!removed) {
-                return;
+
+            if (!result.getBlockedInProgressIds().isEmpty()) {
+                result.setRemaining(current);
+                return result;
+            }
+            if (result.getDeletedIds().isEmpty()) {
+                result.setRemaining(current);
+                return result;
             }
 
             todoStore.put(sessionID, updated);
-            deleteTodoFromPersistence(sessionID, todoId, updated);
+            if (Storage.isStandalone()) {
+                Storage.write(new String[]{"todo", sessionID}, updated);
+            } else {
+                for (String deletedId : result.getDeletedIds()) {
+                    deleteTodoRowFromDb(sessionID, deletedId);
+                }
+                if (Storage.shouldWriteSessionToDisk()) {
+                    Storage.write(new String[]{"todo", sessionID}, updated);
+                }
+            }
 
             Bus.publish(EventUpdated, UpdatedPayload.builder()
                     .sessionID(sessionID)
@@ -456,7 +595,23 @@ public class SessionTodo {
                     .build());
 
             maybeScheduleSessionDeletion(sessionID, updated);
+            result.setRemaining(updated);
+            return result;
         }
+    }
+
+    /** {@link #removeByIds} 的删除结果 */
+    public static class RemoveResult {
+        private List<Info> remaining = List.of();
+        private final List<String> deletedIds = new ArrayList<>();
+        private final List<String> notFoundIds = new ArrayList<>();
+        private final List<String> blockedInProgressIds = new ArrayList<>();
+
+        public List<Info> getRemaining() { return remaining; }
+        public void setRemaining(List<Info> remaining) { this.remaining = remaining != null ? remaining : List.of(); }
+        public List<String> getDeletedIds() { return deletedIds; }
+        public List<String> getNotFoundIds() { return notFoundIds; }
+        public List<String> getBlockedInProgressIds() { return blockedInProgressIds; }
     }
 
     /** 列表非空且每条 status 均为 completed */

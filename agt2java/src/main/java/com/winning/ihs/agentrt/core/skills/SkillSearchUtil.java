@@ -30,7 +30,7 @@ import java.util.stream.Collectors;
  * <p>
  * 工具定义通过 {@link #define()} 生成 JSON Schema，供 LLM 工具调用层注册。
  */
-public class SkillSearchTool {
+public class SkillSearchUtil {
 
     /** 工具唯一标识 — 注册到 LLM 工具调用层的 tool name */
     public static final String TOOL_ID = "skill_search";

@@ -3,10 +3,9 @@ package com.winning.ihs.agentrt.tools.agent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.skills.SkillService;
 import com.winning.ihs.agentrt.core.skills.SkillInfo;
-import com.winning.ihs.agentrt.core.skills.SkillSearchTool;
+import com.winning.ihs.agentrt.core.skills.SkillSearchUtil;
 import com.winning.ihs.agentrt.core.skills.SkillFmt;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
@@ -19,9 +18,9 @@ import java.util.stream.Collectors;
  * SkillSearch 工具回调 — LLM 通过此工具搜索可用技能。
  * 包装 SkillSearchTool 搜索逻辑，从 SkillService 获取技能列表后执行搜索。
  */
-public class SkillSearchCallback {
+public class SkillSearchTool {
 
-    private static final Logger log = LoggerFactory.getLogger(SkillSearchCallback.class);
+    private static final Logger log = LoggerFactory.getLogger(SkillSearchTool.class);
 
     public static final String TOOL_ID = "skill_search";
 
@@ -69,8 +68,8 @@ public class SkillSearchCallback {
         String categoryFilter = (category != null && !category.isBlank()) ? category.trim() : null;
 
         // 执行搜索
-        SkillSearchTool searchTool = new SkillSearchTool();
-        SkillSearchTool.SearchResult result = searchTool.execute(skills, query, categoryFilter, tagList, topK);
+        SkillSearchUtil searchTool = new SkillSearchUtil();
+        SkillSearchUtil.SearchResult result = searchTool.execute(skills, query, categoryFilter, tagList, topK);
 
         return Map.of(
                 "title", "Skill search results for: " + query,
@@ -81,6 +80,6 @@ public class SkillSearchCallback {
 
     /** 提示词 — 供 CallbackInvoke 包装使用，根据语言配置返回中英双语 */
     public static String prompt() {
-        return SkillSearchTool.prompt();
+        return SkillSearchUtil.prompt();
     }
 }
