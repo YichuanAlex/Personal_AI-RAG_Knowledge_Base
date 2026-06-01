@@ -6,7 +6,7 @@ import java.util.List;
 
 /**
  * Todo Mapper — agentrt_todo 表的 CRUD 操作。
- * 支持按 id 单行 UPDATE（前端驱动逐条执行）和 delete+insert 全量写入（TodoAddTool 创建）。
+ * 支持按 id 单行 UPDATE（前端驱动逐条执行）、INSERT 追加（SessionTodo.add / todo_add）、delete+insert 全量（SessionTodo.update）。
  */
 @Mapper
 public interface TodoMapper {

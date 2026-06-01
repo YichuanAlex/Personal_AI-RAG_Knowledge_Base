@@ -59,7 +59,7 @@ class BuiltinToolRegistrationTest {
         assertThat(toolNames).contains("memory_get", "memory_append", "memory_search", "memory_write", "memory_list");
 
         // Todo 工具 (独立工具，1:1 对齐 TS)
-        assertThat(toolNames).contains("todo_get", "todo_add");
+        assertThat(toolNames).contains("todo_get", "todo_add", "todo_del");
 
         // Web 搜索工具
         assertThat(toolNames).contains("websearch");

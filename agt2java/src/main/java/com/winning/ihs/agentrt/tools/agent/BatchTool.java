@@ -54,7 +54,7 @@ public class BatchTool {
     private static final Set<String> DEFAULT_DENIED_TOOLS = Set.of(
             "batch",
             "task", "plan_enter", "plan_exit",
-            "todo_get", "todo_add", "todo_read", "todo_write",
+            "todo_get", "todo_add", "todo_del", "todo_read", "todo_write",
             "ask_question", "askquestion",
             "await_surface", "display_surface"
     );

@@ -31,6 +31,7 @@ import com.winning.ihs.agentrt.tools.net.WebSearchTool;
 import com.winning.ihs.agentrt.tools.mem.MemoryTool;
 import com.winning.ihs.agentrt.tools.agent.TodoGetTool;
 import com.winning.ihs.agentrt.tools.agent.TodoAddTool;
+import com.winning.ihs.agentrt.tools.agent.TodoDelTool;
 import com.winning.ihs.agentrt.tools.db.DbQueryTool;
 import com.winning.ihs.agentrt.tools.lsp.LspTool;
 import com.winning.ihs.agentrt.tools.mcp.McpCallBridgeTool;
@@ -85,6 +86,7 @@ public class ToolRegistry {
         callbacks.add(new CallbackInvoke(memCallbacks[6], MemoryTool.promptValidate()));
         callbacks.add(new CallbackInvoke(ToolCallbacks.from(new TodoGetTool())[0], TodoGetTool.prompt()));
         callbacks.add(new CallbackInvoke(ToolCallbacks.from(new TodoAddTool())[0], TodoAddTool.prompt()));
+        callbacks.add(new CallbackInvoke(ToolCallbacks.from(new TodoDelTool())[0], TodoDelTool.prompt()));
         callbacks.add(new CallbackInvoke(ToolCallbacks.from(new WebSearchTool())[0], WebSearchTool.prompt()));
         callbacks.add(new CallbackInvoke(ToolCallbacks.from(new McpStatusTool())[0], McpStatusTool.prompt()));
         callbacks.add(new CallbackInvoke(ToolCallbacks.from(new McpSearchTool())[0], McpSearchTool.prompt()));

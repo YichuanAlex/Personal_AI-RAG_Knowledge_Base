@@ -109,7 +109,7 @@ public class PermissionEvaluationService {
         if (List.of(
                 "read", "glob", "grep", "list", "file",
                 "batch", "task",
-                "todo_get", "todo_add", "todo_read", "todo_write",
+                "todo_get", "todo_add", "todo_del", "todo_read", "todo_write",
                 "ask_question", "askquestion"
         ).contains(toolName)) return "read";
         return toolName;

@@ -79,7 +79,7 @@ public class PlanAgent {
                 .tools(ToolsPolicy.builder()
                         .allow(List.of(
                                 "ask_question", "question",
-                                "plan_exit", "todo_get", "todo_add",
+                                "plan_exit", "todo_get", "todo_add", "todo_del",
                                 "read", "list", "glob", "grep", "code_search",
                                 "websearch", "webfetch", "batch"))
                         .deny(List.of("edit", "write", "apply_patch", "multiedit", "bash", "task", "skill"))

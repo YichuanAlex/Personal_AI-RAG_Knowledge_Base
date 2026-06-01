@@ -30,7 +30,7 @@ public class GeneralAgent {
                 .options(Map.of())
                 .tools(ToolsPolicy.builder()
                         .allow(List.of("*"))
-                        .deny(List.of("todo_get", "todo_add"))
+                        .deny(List.of("todo_get", "todo_add", "todo_del"))
                         .ask(List.of())
                         .build())
                 .mcp(McpPolicy.builder()

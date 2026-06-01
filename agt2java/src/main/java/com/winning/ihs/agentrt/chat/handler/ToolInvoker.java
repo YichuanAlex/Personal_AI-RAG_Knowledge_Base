@@ -97,6 +97,13 @@ public class ToolInvoker {
                     result = toJsonString(com.winning.ihs.agentrt.tools.agent.TodoAddTool.INSTANCE.todoAdd(todosArg));
                 } else if ("todo_get".equals(toolName) && com.winning.ihs.agentrt.tools.agent.TodoGetTool.INSTANCE != null) {
                     result = toJsonString(com.winning.ihs.agentrt.tools.agent.TodoGetTool.INSTANCE.todoGet());
+                } else if ("todo_del".equals(toolName) && com.winning.ihs.agentrt.tools.agent.TodoDelTool.INSTANCE != null) {
+                    Object idsArg = normalizedInput.containsKey("ids")
+                            ? normalizedInput.get("ids")
+                            : normalizedInput;
+                    log.info("todo_del manual call: idsArg type={}, keys={}",
+                            idsArg != null ? idsArg.getClass().getSimpleName() : "null", normalizedInput.keySet());
+                    result = toJsonString(com.winning.ihs.agentrt.tools.agent.TodoDelTool.INSTANCE.todoDel(idsArg));
                 } else {
                     String callbackArgsJson = currentState != null && currentState.getRaw() != null && !currentState.getRaw().isEmpty()
                             ? currentState.getRaw()

@@ -5,7 +5,6 @@ import org.slf4j.LoggerFactory;
 
 import com.winning.ihs.agentrt.tools.base.ContextHolder;
 
-import com.winning.ihs.agentrt.base.utils.Bus;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.winning.ihs.agentrt.sess.content.SessionTodo;
@@ -17,40 +16,19 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 待办写入工具 — 仅用于添加待办条目，所有条目默认 pending 状态。
- * 状态推进由前端编排器自动驱动（skill 来源）或用户手动触发（plan 来源），
- * LLM 不再拥有 todo_update 工具，避免随机调用破坏执行顺序。
+ * 待办写入工具 — 向当前会话追加待办（逐条或批量），持久化由 {@link SessionTodo#add} 完成。
  */
 public class TodoAddTool {
 
     private static final String PROMPT_EN =
-            "Use this tool to add items to a structured task list for your current coding session. " +
-            "Helps track progress, organize complex tasks (3+ steps), and demonstrate thoroughness.\n\n" +
-            "When to Use:\n" +
-            "- Complex multistep tasks (3+ steps)\n" +
-            "- Non-trivial tasks requiring planning\n" +
-            "- User explicitly requests todo list\n" +
-            "- After receiving new instructions\n\n" +
-            "When NOT to Use:\n" +
-            "- Single straightforward task\n" +
-            "- Trivial task\n" +
-            "- Purely conversational/informational request\n\n" +
-            "All items are created with pending status. " +
-            "The frontend orchestrator will auto-execute skill-sourced items; plan-sourced items need user confirmation.";
+            "Append tasks to the session todo list. Pass only new items (one or many); existing items are kept.\n" +
+            "Use for multistep or non-trivial work, when the user asks for todos, or after new instructions.\n" +
+            "Do not use for trivial one-step tasks or casual Q&A.";
 
     private static final String PROMPT_ZH =
-            "使用此工具为当前编码会话添加结构化的任务列表项。帮助跟踪进度、组织复杂任务（3步以上）并展示工作严谨性。\n\n" +
-            "何时使用：\n" +
-            "- 复杂的多步骤任务（3步以上）\n" +
-            "- 需要规划的非简单任务\n" +
-            "- 用户明确要求待办列表\n" +
-            "- 收到新指令后\n\n" +
-            "何时不要使用：\n" +
-            "- 单一的简单任务\n" +
-            "- 微不足道的任务\n" +
-            "- 纯对话性/信息性请求\n\n" +
-            "所有条目默认创建为 pending 状态。" +
-            "skill 来源的待办将由前端编排器自动执行，无需手动确认；plan 来源的待办需用户点击按钮确认执行。";
+            "向当前会话追加待办。只传新增条目（一条或多条），已有条目保留。\n" +
+            "适用于多步骤/非简单任务、用户要求待办、收到新指令后。\n" +
+            "不用于简单一步任务或纯闲聊问答。";
 
     /** 根据语言配置返回提示词 */
     public static String prompt() {
@@ -64,9 +42,9 @@ public class TodoAddTool {
     private static final ObjectMapper objectMapper = new ObjectMapper();
 
     @Tool(name = "todo_add",
-            description = "Add items to a structured task list. Each item has: content (description), priority (high/medium/low). All items are created with pending status. Skill-sourced items auto-execute via the frontend orchestrator; plan-sourced items require user confirmation.")
+            description = "Append new items to the session todo list. Each item: content, priority (high/medium/low). Existing todos are preserved.")
     public Map<String, Object> todoAdd(
-            @ToolParam(description = "Array of todo items. Each item is an object with: content (string, brief task description), priority (string: high/medium/low). Must be an array even for a single item.", required = true)
+            @ToolParam(description = "Array of new todo items to append. Each item: content (string), priority (high/medium/low). Must be an array even for a single item.", required = true)
             Object todos) {
         String effectiveSessionId = ContextHolder.getSessionID();
         String agentName = ContextHolder.getAgentName();
@@ -89,8 +67,6 @@ public class TodoAddTool {
                 return Map.of("error", "No valid todos provided");
             }
 
-            // 标记来源：plan 智能体产出 → source=plan（需用户确认）；
-            // 其他智能体（build/skill 等）产出 → source=skill（自动执行）
             String source = ("plan".equalsIgnoreCase(agentName)) ? "plan" : "skill";
             for (SessionTodo.Info info : parsed) {
                 if (info.getSource() == null || info.getSource().isBlank()) {
@@ -98,17 +74,16 @@ public class TodoAddTool {
                 }
             }
 
-            // 写入 todoStore + 持久化 + SSE 推送
-            SessionTodo.update(effectiveSessionId, parsed);
+            List<SessionTodo.Info> all = SessionTodo.add(effectiveSessionId, parsed);
+            log.info("todo_add appended {} items, session total={}", parsed.size(), all.size());
 
-            // TS 基线: title 计数过滤掉 completed 状态
-            long pending = parsed.stream().filter(t -> !"completed".equals(t.getStatus())).count();
-            String json = objectMapper.writeValueAsString(parsed);
+            long pending = all.stream().filter(t -> !"completed".equals(t.getStatus())).count();
+            String json = objectMapper.writeValueAsString(all);
 
             return Map.of(
                     "title", pending + " todos",
                     "output", json,
-                    "metadata", Map.of("todos", parsed, "agent", agentName != null ? agentName : "", "sessionID", effectiveSessionId)
+                    "metadata", Map.of("todos", all, "agent", agentName != null ? agentName : "", "sessionID", effectiveSessionId)
             );
         } catch (Exception e) {
             log.error("todo_add parse error: {}", e.getMessage());
@@ -151,10 +126,6 @@ public class TodoAddTool {
         return raw == null ? "" : raw.trim();
     }
 
-    /**
-     * LLM 偶发输出不完整 JSON（常见为缺失末尾 ] 或 }）。
-     * 在不改变既有结构的前提下做最小补齐，避免 todo_add 因轻微格式问题完全失败。
-     */
     private String tryRepairJsonArrayOrObject(String input) {
         if (input == null || input.isBlank()) return input;
         String s = input.trim();
@@ -172,6 +143,9 @@ public class TodoAddTool {
         info.setContent(map.containsKey("content") ? String.valueOf(map.get("content")) : "");
         info.setStatus(map.containsKey("status") ? String.valueOf(map.get("status")) : "pending");
         info.setPriority(map.containsKey("priority") ? String.valueOf(map.get("priority")) : "medium");
+        if (map.containsKey("source") && map.get("source") != null) {
+            info.setSource(String.valueOf(map.get("source")));
+        }
         return info;
     }
 
