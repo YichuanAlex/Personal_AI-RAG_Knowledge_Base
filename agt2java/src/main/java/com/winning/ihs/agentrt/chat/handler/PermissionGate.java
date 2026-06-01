@@ -42,6 +42,9 @@ public class PermissionGate {
         if (agentPolicyResult != null) {
             return agentPolicyResult;
         }
+        if (isAgentToolExplicitlyAllowed(toolName)) {
+            return null;
+        }
 
         PermissionEvaluationService.PermissionResult permResult;
         if ("bash".equals(toolName) || "shell".equals(toolName)) {
@@ -66,6 +69,10 @@ public class PermissionGate {
         }
 
         if (permResult == PermissionEvaluationService.PermissionResult.ASK) {
+            if (isGloballyAllowed(toolName, actionForPermissionEval(currentState))) {
+                log.debug("Auto-allowing tool {} — global permission allow (chatmsg has no approval UI)", toolName);
+                return null;
+            }
             log.info("Tool {} requires human approval (ASK)", toolName);
             String requestId = "perm_" + System.nanoTime();
             PermissionService.INSTANCE.createRequest(
@@ -91,6 +98,33 @@ public class PermissionGate {
         }
 
         return null; // ALLOW
+    }
+
+    private static String actionForPermissionEval(ToolState currentState) {
+        String action = currentState != null && currentState.getInput() != null
+                ? (String) currentState.getInput().getOrDefault("path", "")
+                : "";
+        return action.isEmpty() ? "*" : action;
+    }
+
+    private static boolean isAgentToolExplicitlyAllowed(String toolName) {
+        String agentName = ContextHolder.getAgentName();
+        if (agentName == null || agentName.isBlank() || AgentService.INSTANCE == null) {
+            return false;
+        }
+        AgentInfo agent = AgentService.INSTANCE.getAgent(agentName);
+        if (agent == null || !AgentResourceAllow.hasExplicitPolicy(agent)) {
+            return false;
+        }
+        return AgentResourceAllow.actionForResource(agent, toolName) == AgentResourceAllow.Action.ALLOW;
+    }
+
+    private static boolean isGloballyAllowed(String toolName, String action) {
+        if (PermissionService.INSTANCE == null) {
+            return false;
+        }
+        return PermissionService.INSTANCE.evaluateGlobalOnly(toolName, action)
+                == PermissionEvaluationService.PermissionResult.ALLOW;
     }
 
     private static PermissionResult checkAgentToolPolicy(String toolName, Map<String, Object> input,
