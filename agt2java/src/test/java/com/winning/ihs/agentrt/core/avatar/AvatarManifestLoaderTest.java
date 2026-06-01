@@ -46,6 +46,7 @@ class AvatarManifestLoaderTest {
             """);
         Files.writeString(dotAgent.resolve("SOUL.md"), "# soul\n耐心细致");
         Files.writeString(dotAgent.resolve("IDENTITY.md"), "# id\n随访助手");
+        Files.writeString(dotAgent.resolve("AGENTS.md"), "# rules\n禁止编造检验结果");
         Files.writeString(dotAgent.resolve("USER.md"), "# user\n面向患者");
 
         AvatarSpaceScanner.Entry entry = new AvatarSpaceScanner.Entry(
@@ -62,6 +63,7 @@ class AvatarManifestLoaderTest {
         assertThat(info.getSkills().getAsk()).contains("skill_consultation");
         assertThat(info.getMcp().getAsk()).containsKey("mdt-clinical");
         assertThat(info.getPrompt()).contains("随访助手");
+        assertThat(info.getPrompt()).contains("禁止编造检验结果");
     }
 
     @Test
