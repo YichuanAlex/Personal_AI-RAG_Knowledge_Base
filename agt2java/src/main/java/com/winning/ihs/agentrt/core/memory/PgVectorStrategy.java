@@ -1,8 +1,7 @@
-package com.winning.ihs.agentrt.core.memory.search;
+package com.winning.ihs.agentrt.core.memory;
 
 import com.winning.ihs.agentrt.base.mapper.MemoryMapper;
 import com.winning.ihs.agentrt.base.model.Memory;
-import com.winning.ihs.agentrt.core.memory.MemoryWorkspaceScope;
 
 import java.util.List;
 

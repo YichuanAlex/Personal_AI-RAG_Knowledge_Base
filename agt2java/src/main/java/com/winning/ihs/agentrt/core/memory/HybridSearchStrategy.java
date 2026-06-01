@@ -1,4 +1,4 @@
-package com.winning.ihs.agentrt.core.memory.search;
+package com.winning.ihs.agentrt.core.memory;
 
 import com.winning.ihs.agentrt.base.model.Memory;
 

@@ -1,4 +1,4 @@
-package com.winning.ihs.agentrt.core.memory.search;
+package com.winning.ihs.agentrt.core.memory;
 
 /**
  * Hybrid Search 搜索选项 DTO。

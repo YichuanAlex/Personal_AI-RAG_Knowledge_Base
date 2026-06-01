@@ -1,7 +1,6 @@
 package com.winning.ihs.agentrt.core.memory;
 
 import com.winning.ihs.agentrt.base.model.Memory;
-import com.winning.ihs.agentrt.core.memory.search.HybridSearchOptions;
 
 import java.util.List;
 

@@ -4,9 +4,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.winning.ihs.agentrt.base.model.Memory;
-import com.winning.ihs.agentrt.core.memory.search.FileKeywordStrategy;
-import com.winning.ihs.agentrt.core.memory.search.HybridSearchOptions;
-import com.winning.ihs.agentrt.core.memory.MemoryType;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
