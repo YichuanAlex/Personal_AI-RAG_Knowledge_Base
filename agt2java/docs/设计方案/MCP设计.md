@@ -88,7 +88,7 @@ agentrt:
 | 发现机制 | `mcp_search` / 全量注入 | `skill_search` / 分类注入 | — |
 | 权限控制 | `McpPolicy`（allow/deny/ask） | `AgentResourceAllow` | Agent 级 tools.allow |
 | 依赖声明 | 技能 `requires_mcp` | SKILL.md metadata | — |
-| 大输出保护 | `McpResultProcessor`（待做） | read 工具截断 | 同 MCP |
+| 大输出保护 | `ToolResultStorage`（ToolInvoker 统一）✅ | read 工具截断 | 同 MCP |
 
 ---
 
@@ -162,7 +162,7 @@ McpClientService.callTool(server, tool, args)
 | 工具发现 | ✅ 三层路由（部分） | 全量 + annotations | 预设 + CLI 勾选 |
 | 连接管理 | 重连 + ✅ 熔断 | 状态机 + Elicitation | 熔断 + 401 去重 |
 | 安全防护 | OAuth PKCE | 企业管控 + allowlist | 注入检测 + 凭证脱敏 |
-| 大输出 | ❌ 无截断 | 持久化到文件 | — |
+| 大输出 | ✅ ToolResultStorage 落盘+预览 | 持久化到文件 | — |
 | 可观测性 | statusMap + GlobalBus | 可扩展 | 可扩展 |
 
 ### 3.2 不需要对标的能力
@@ -222,25 +222,21 @@ Then use mcp_call with the returned tool_key to invoke it.
 - `McpTimeoutException` + 超时触发重连评估
 - 配置：`mcp.{server}.toolTimeoutMs`（默认 30s）
 
-#### 4.4 工具调用结果大输出处理 ❌
+#### 4.4 工具调用结果大输出处理 ✅
 
 **痛点**：大输出（如数据库全表查询）可能撑爆 LLM 上下文。
 
-**方案**（待实现 `McpResultProcessor`）：
+**已实现**（`ToolInvoker` + `core/storage/ToolResultStorage.java`，**无**独立 `McpResultProcessor`；MCP 经 `McpToolCallback` 返回字符串后走同一工具结果路径）：
 
 ```
-策略：
-  1. 输出 < MAX_MCP_OUTPUT_CHARS（默认 25000）→ 直接返回
-  2. ≥ 阈值 + enableLargeOutputFiles=true → 持久化到 mcp-results/{server}/{tool}/{ts}.txt
-     返回："Result too large, saved to {filePath}. Use read tool to view."
-  3. enableLargeOutputFiles=false → 截断 + "[TRUNCATED: {originalLength} chars]"
-  4. 图片内容 → 强制截断
-
-配置：
-  mcp:
-    maxOutputChars: 25000
-    enableLargeOutputFiles: false
+策略（对齐 claude-code maybePersistLargeToolResult）：
+  1. 输出 ≤ MAX_PERSIST_CHARS（50_000）→ 原样进入上下文
+  2. 超过阈值 → 完整内容写入 .run/data/tool-output/{id}.txt
+  3. 上下文注入结构化预览：约 2K 字符头尾 + 省略标记 + 文件路径 + Read 工具引导
+  4. ToolPart metadata：persisted / outputPath / totalChars / totalLines
 ```
+
+> 设计稿中的 `mcp.maxOutputChars: 25000` 与独立落盘类尚未落地；当前阈值为代码常量 `ToolResultStorage.MAX_PERSIST_CHARS`。
 
 #### 4.5 凭证脱敏 ❌
 
@@ -352,7 +348,7 @@ MCP 规范 annotations（readOnlyHint / destructiveHint / openWorldHint）当前
 1.4  熔断器                             McpCircuitBreaker                      ✅
 1.5  工具调用超时                       McpToolCallback + McpTimeoutException  ✅
 1.6  server 概要注入 System Prompt      SystemPromptBuilder + buildServerSummary ⚠️
-1.7  大输出处理                         McpResultProcessor                     ❌
+1.7  大输出处理                         ToolResultStorage + ToolInvoker        ✅
 1.8  凭证脱敏                           McpSanitizer                           ❌
 1.9  McpToolIndex 倒排索引（可选）      McpToolIndex                           ❌
 ```
@@ -407,7 +403,7 @@ Elicitation、参数校验、工具代理链、Sampling、Roots、`McpCapability
 | `DigitalSpaceMcpLoaderTest` | 数字空间 MCP 目录 | ✅ |
 | `ToolResolverMcpThresholdTest` | 全量 vs 搜索模式分支 | ❌ 待补 |
 | `McpCallBridgeToolTest` | tool_key 分发 | ❌ 待补 |
-| `McpResultProcessorTest` | 大输出截断/落盘 | ❌ 类未实现 |
+| `ToolResultStorageTest` | 大输出落盘+预览 | ✅ |
 | `McpSanitizerTest` | 凭证脱敏 | ❌ 类未实现 |
 
 ### 6.2 集成 / E2E
@@ -434,7 +430,7 @@ server 概要注入 System Prompt   ⚠️
 mcp_search → mcp_call 链路      ✅
 熔断器三态                      ✅
 工具调用超时                    ✅
-大输出截断/落盘                 ❌
+大输出落盘+预览注入             ✅
 凭证脱敏                        ❌
 Prompt 注入检测                 —           ❌
 企业管控 exclusive              —           ❌
@@ -469,7 +465,7 @@ Prompt 注入检测                 —           ❌
 ### Q6：MCP 改进如何与技能架构联动？
 
 - 技能 `metadata.requires_mcp`：加载时检查 MCP Server 可用性 → 依赖 `McpConnectionStatus` enum
-- 技能步骤 MCP 工具调用：大输出截断 → 依赖 `McpResultProcessor`
+- 技能步骤 MCP 工具调用：大输出 → `ToolInvoker` 统一 `ToolResultStorage`
 - 技能 destructive MCP 工具：Agent 需确认 → 依赖 Annotations 映射
 - 技能配置企业管控：exclusive 限制 MCP Server → 依赖 `McpGovernancePolicy`
 
@@ -500,7 +496,7 @@ McpFacade.java / McpController.java           ✅        REST 管理面
 McpConfig.java                                ✅        配置绑定
 AgentRTProp.java                              ✅        mcpSearchThreshold
 buildServerSummary()                          ⚠️        已实现，未接入 Prompt
-McpResultProcessor.java                       ❌        大输出处理
+ToolResultStorage.java                        ✅        大输出落盘+预览（ToolInvoker）
 McpSanitizer.java                             ❌        凭证脱敏
 McpDescriptionScanner.java                    ❌        注入检测
 McpGovernancePolicy.java                      ❌        企业管控
@@ -519,7 +515,7 @@ McpToolIndex.java                             ❌        倒排索引
 4. **技能 bypass**：技能步骤声明工具名时，LLM 可直接调用（全量模式）或经 mcp_call（搜索模式）
 5. **熔断**：连续 3 次失败 → OPEN 快速失败 → 60s 冷却后 HALF_OPEN 探测
 6. **超时**：toolTimeoutMs 内无响应 → 返回超时错误 + 触发重连评估
-7. **大输出**：超过 25K 字符 → 落盘或截断，不撑爆 LLM 上下文
+7. **大输出**：超过 50K 字符 → `ToolResultStorage` 落盘 + 头尾预览注入上下文（非简单截断）
 8. **凭证脱敏**：错误信息中 API Key / Token 替换为 [REDACTED]
 9. **注入检测**：恶意工具 description 被拒绝或标记警告
 10. **企业管控**：exclusive 模式下用户配置 MCP Server 被忽略
@@ -532,12 +528,12 @@ McpToolIndex.java                             ❌        倒排索引
 |------|----------|------|
 | 搜索模式下 LLM 不知道有哪些 MCP Server | `buildServerSummary()` 未接入 System Prompt | Phase 1 |
 | 200+ 工具搜索慢 | O(N) 遍历，无倒排索引 | Phase 1（可选） |
-| 大查询结果撑爆上下文 | `McpResultProcessor` 未实现 | Phase 1 |
+| 大查询结果撑爆上下文 | 已通过 `ToolResultStorage` 落盘+预览缓解 | ✅ |
 | 错误日志可能泄露凭证 | `McpSanitizer` 未实现 | Phase 1 |
 | 恶意 MCP Server description 无扫描 | `McpDescriptionScanner` 未实现 | Phase 2 |
 | Server 工具变更后不刷新 | `tools_changed` 仅广播，无 refresh | Phase 3 |
 
-以上问题归一为：**P0 核心链路已通（搜索 + 熔断 + 超时），但 Layer 1 概要注入与大输出/脱敏尚未闭环**，需在 Phase 1 收尾后再启动 P1 安全管控。
+以上问题归一为：**P0 核心链路已通（搜索 + 熔断 + 超时 + 大输出落盘），Layer 1 概要注入与脱敏尚未闭环**，需在 Phase 1 收尾后再启动 P1 安全管控。
 
 ---
 
@@ -547,10 +543,9 @@ McpToolIndex.java                             ❌        倒排索引
 agentrt:
   mcpSearchThreshold: 30
 
-mcp:
-  maxOutputChars: 25000
-  enableLargeOutputFiles: false
+# 大输出落盘：ToolResultStorage.MAX_PERSIST_CHARS=50000（ToolInvoker 统一，无 mcp.maxOutputChars 配置项）
 
+mcp:
   mdt-clinical:
     type: remote
     url: http://127.0.0.1:8091/mcp

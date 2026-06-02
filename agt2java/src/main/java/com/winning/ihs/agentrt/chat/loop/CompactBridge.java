@@ -53,6 +53,17 @@ public class CompactBridge {
      */
     public boolean isOverflow(String sessionId, List<ChatMessage> msgs,
                                String modelId, MessageInfo lastFinished) {
+        return isOverflow(sessionId, msgs, modelId, lastFinished, EntryPoint.PRE_CHECK);
+    }
+
+    /**
+     * 检测会话消息是否溢出（超限），按入口类型使用对应阈值。
+     *
+     * @param entryPoint PRE_CHECK / POST_CHECK（PTL_ERROR 不用于溢出预检）
+     */
+    public boolean isOverflow(String sessionId, List<ChatMessage> msgs,
+                               String modelId, MessageInfo lastFinished,
+                               EntryPoint entryPoint) {
         CompactionConfig config = AgentRTProp.INSTANCE.getCompaction();
 
         if (!config.isUsePipeline()) {
@@ -63,12 +74,72 @@ public class CompactBridge {
         // 新系统：使用 OverflowDetector
         OverflowDetector detector = new OverflowDetector();
         int modelTokenLimit = L0TokenEstimatorV2.getModelTokenLimit(modelId);
-        int threshold = detector.calculateThreshold(modelTokenLimit, EntryPoint.PRE_CHECK, config);
+        EntryPoint effectiveEntry = entryPoint != null ? entryPoint : EntryPoint.PRE_CHECK;
+        int threshold = detector.calculateThreshold(modelTokenLimit, effectiveEntry, config);
         int estimated = L0TokenEstimatorV2.estimateTokens(msgs);
         boolean overflow = detector.isOverflow(msgs, threshold);
-        log.info("[Bridge] 溢出检测: session={}, tokens={}, threshold={}, overflow={}, model={}, msgsCount={}",
-                sessionId, estimated, threshold, overflow, modelId, msgs.size());
+        log.info("[Bridge] 溢出检测: session={}, entryPoint={}, tokens={}, threshold={}, overflow={}, model={}, msgsCount={}",
+                sessionId, effectiveEntry, estimated, threshold, overflow, modelId, msgs.size());
         return overflow;
+    }
+
+    /**
+     * Turn 开始前 PRE_CHECK：若 LLM 可见消息已溢出则执行压缩管道。
+     *
+     * @return PipelineResult（已压缩），或 null（未开启管道 / 未溢出）
+     */
+    public PipelineResult runPreCheckIfNeeded(String sessionId, String modelId) {
+        CompactionConfig config = AgentRTProp.INSTANCE.getCompaction();
+        if (!config.isUsePipeline()) {
+            return null;
+        }
+
+        List<ChatMessage> msgs = CompactService.INSTANCE.getLLMMessages(sessionId);
+        if (!isOverflow(sessionId, msgs, modelId, null, EntryPoint.PRE_CHECK)) {
+            return null;
+        }
+
+        log.warn("[PRE_CHECK] Overflow detected before turn, session={}, running compaction pipeline", sessionId);
+        return runPipeline(sessionId, msgs, modelId, EntryPoint.PRE_CHECK);
+    }
+
+    /**
+     * StepFinish / POST_CHECK 入口：Turn 完成后执行压缩管道。
+     * <p>
+     * 调用方（如 AfterLoopHandler → MainLoopRunner COMPACT 分支）已确认需要压缩时直接调用，
+     * 不再重复溢出检测（StepFinish 基于实际 token usage 判定）。
+     *
+     * @return PipelineResult（已压缩），或 null（未开启管道）
+     */
+    public PipelineResult runPostCheckCompaction(String sessionId, String modelId) {
+        CompactionConfig config = AgentRTProp.INSTANCE.getCompaction();
+        if (!config.isUsePipeline()) {
+            return null;
+        }
+
+        List<ChatMessage> msgs = CompactService.INSTANCE.getLLMMessages(sessionId);
+        log.warn("[POST_CHECK] StepFinish compaction triggered, session={}, running compaction pipeline", sessionId);
+        return runPipeline(sessionId, msgs, modelId, EntryPoint.POST_CHECK);
+    }
+
+    /**
+     * POST_CHECK 条件触发：工具执行后检测溢出再压缩（与 SessionProcessor 一致）。
+     *
+     * @return PipelineResult（已压缩），或 null（未开启管道 / 未溢出）
+     */
+    public PipelineResult runPostCheckIfNeeded(String sessionId, String modelId) {
+        CompactionConfig config = AgentRTProp.INSTANCE.getCompaction();
+        if (!config.isUsePipeline()) {
+            return null;
+        }
+
+        List<ChatMessage> msgs = CompactService.INSTANCE.getLLMMessages(sessionId);
+        if (!isOverflow(sessionId, msgs, modelId, null, EntryPoint.POST_CHECK)) {
+            return null;
+        }
+
+        log.warn("[POST_CHECK] Overflow detected after turn, session={}, running compaction pipeline", sessionId);
+        return runPipeline(sessionId, msgs, modelId, EntryPoint.POST_CHECK);
     }
 
     /**

@@ -31,7 +31,8 @@ public class CompactPipelineFactory {
 
         // 熔断器按 session 独立维护（有状态）
         L4CompactionCircuitBreaker breaker = breakers.computeIfAbsent(
-                sessionId, k -> new L4CompactionCircuitBreaker());
+                sessionId, k -> new L4CompactionCircuitBreaker(
+                        config.getAutoCompact().getMaxConsecutiveFailures()));
 
         // 各处理器无状态，每次新建
         L1ToolBudgetHandler l1 = new L1ToolBudgetHandler();

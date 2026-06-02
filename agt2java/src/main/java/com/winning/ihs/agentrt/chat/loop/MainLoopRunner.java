@@ -18,6 +18,9 @@ import com.winning.ihs.agentrt.chat.input.RunMainTurnInput;
 import com.winning.ihs.agentrt.chat.input.OverflowCreateInput;
 import com.winning.ihs.agentrt.chat.input.RunSubtaskInput;
 import com.winning.ihs.agentrt.core.digitalspace.DigitalSpaceRuntimeBinder;
+import com.winning.ihs.agentrt.chat.compact.CompactService;
+import com.winning.ihs.agentrt.chat.compact.EntryPoint;
+import com.winning.ihs.agentrt.chat.compact.PipelineResult;
 import com.winning.ihs.agentrt.sess.flow.SessionCompaction;
 
 import java.util.*;
@@ -260,6 +263,14 @@ public class MainLoopRunner {
                     }
                     // 分支 B：上下文压缩
                     if (task != null && task.getType() == MsgPartType.COMPACT) {
+                        if (AgentRTProp.INSTANCE.getCompaction().isUsePipeline()) {
+                            log.info("Processing compaction via pipeline for session {}", sessionId);
+                            List<ChatMessage> llmMsgs = CompactService.INSTANCE.getLLMMessages(sessionId);
+                            PipelineResult pr = CompactBridge.INSTANCE.runPipeline(
+                                    sessionId, llmMsgs, modelId, EntryPoint.POST_CHECK);
+                            if (pr != null && pr.isFatal()) break;
+                            continue;
+                        }
                         log.info("Processing compaction for session {}", sessionId);
                         CompactionTaskInput compactionInput = new CompactionTaskInput(sessionId);
                         compactionInput.lastUser = lastUser;
@@ -305,7 +316,12 @@ public class MainLoopRunner {
                     if (turnResult == TurnResult.STOP) break;
                     if (turnResult == TurnResult.SUSPEND) break;
                     if (turnResult == TurnResult.COMPACT) {
-                        SessionCompaction.INSTANCE.createCompactionTask(sessionId);
+                        if (AgentRTProp.INSTANCE.getCompaction().isUsePipeline()) {
+                            PipelineResult pr = CompactBridge.INSTANCE.runPostCheckCompaction(sessionId, modelId);
+                            if (pr != null && pr.isFatal()) break;
+                        } else {
+                            SessionCompaction.INSTANCE.createCompactionTask(sessionId);
+                        }
                     }
                 } catch (Exception e) {
                     errored = true;

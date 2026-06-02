@@ -29,6 +29,7 @@ class CompactionPipelineTest {
     @BeforeEach
     void setUp() {
         defaultConfig = new CompactionConfig();
+        defaultConfig.getAutoCompact().setUseLlmSummary(false);
     }
 
     // ==== 辅助方法：构建消息 ====

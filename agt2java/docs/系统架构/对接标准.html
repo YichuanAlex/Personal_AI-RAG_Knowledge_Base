@@ -215,7 +215,7 @@
 <body>
 
 <h1>灵犀智能体平台 · Bundle 对接标准</h1>
-<p class="page-meta">系统集成 · 资源包 Canonical Layout · 参考实现 ihsmdt/mdt-agt · v0.1 · 2026-06-01</p>
+<p class="page-meta">系统集成 · 资源包 Canonical Layout · 参考实现 ihsmdt/mdt-agt · v0.2 · 2026-06-02</p>
 
 <div class="main-layout">
 
@@ -278,9 +278,9 @@
 <span class="file">├── ont/**/*.owl</span>
 <span class="file">├── dbs/*.yaml</span>
 <span class="file">├── person/soul.md</span>           <span class="comment">分身模板</span>
-<span class="file">├── tools/{id}/manifest.md</span>   <span class="comment">CLI 工具包</span>
-<span class="file">├── knowledge/</span> · <span class="file">references/</span>
-<span class="file">└── tests/</span>                   <span class="comment">test_hello_world.py</span></div>
+<span class="file">├── tools/cli-index.yaml</span>     <span class="comment">CLI 索引 · 或 manifest.md</span>
+<span class="file">├── knowledge/</span> · <span class="file">references/</span>  <span class="opt">可选</span>
+<span class="file">└── tests/</span>                   <span class="comment">推荐 · mdt-agt 待补齐</span></div>
   </div>
 </div>
 
@@ -302,7 +302,7 @@
       </div>
       <div class="item">
         <div class="item-title">mcp</div>
-        <div class="item-body">mdt-clinical: ["*"] · 对齐 mcp/mcp.yaml server 名</div>
+        <div class="item-body">mdt-clinical: ["*"] · 对齐 mcp/mcp.yaml · agentrt.yaml 注册</div>
       </div>
       <div class="item">
         <div class="item-title">skills</div>
@@ -311,6 +311,10 @@
       <div class="item">
         <div class="item-title">a2ui</div>
         <div class="item-body">allow=["*"] · await_surface(surfaceId, formId)</div>
+      </div>
+      <div class="item">
+        <div class="item-title">coordinator 职责</div>
+        <div class="item-body">AGENTS.md 路由 + 状态机矩阵 · 中文输出规范 · model: glm-5.1</div>
       </div>
     </div>
     <div class="item" style="margin-top:6px;">
@@ -322,19 +326,19 @@
 
 <div class="flow-arrow">
   <div class="flow-arrow-inner">
-    <span><span class="arrow-down">▼</span> <span class="write-flow">七类 ResourceType 扫描索引</span></span>
+    <span><span class="arrow-down">▼</span> <span class="write-flow">规范七类 · 双通道加载（Bundle + 数字空间）</span></span>
   </div>
 </div>
 
 <!-- 资源类型 -->
 <div class="layer resource">
-  <div class="layer-header">资源类型 — 目录 → ResourceService → 各 Service</div>
+  <div class="layer-header">资源类型 — 规范七类 · 分散/数字空间加载</div>
   <div class="group">
     <div class="res-grid">
       <div class="res-card rc-agent">
         <div class="rc-dir">agent/</div>
         <span class="rc-type">AGENT</span>
-        <div class="rc-desc">AgentRegistry · frontmatter 策略</div>
+        <div class="rc-desc">AgentService · frontmatter 策略</div>
       </div>
       <div class="res-card">
         <div class="rc-dir">skills/</div>
@@ -344,7 +348,7 @@
       <div class="res-card rc-mcp">
         <div class="rc-dir">mcp/</div>
         <span class="rc-type">MCP</span>
-        <div class="rc-desc">McpClientService · toolTimeoutMs</div>
+        <div class="rc-desc">McpClientService · agentrt.yaml 注册</div>
       </div>
       <div class="res-card rc-a2ui">
         <div class="rc-dir">a2ui/</div>
@@ -369,7 +373,7 @@
       <div class="res-card">
         <div class="rc-dir">tools/</div>
         <span class="rc-type">TOOLS</span>
-        <div class="rc-desc">manifest.md · 安全域</div>
+        <div class="rc-desc">cli-index.yaml · manifest.md</div>
       </div>
       <div class="res-card">
         <div class="rc-dir">knowledge/</div>
@@ -378,8 +382,8 @@
       </div>
     </div>
     <div class="item" style="margin-top:8px;">
-      <div class="item-title">references/ · AGENTS.md</div>
-      <div class="item-body">非 ResourceType · intent_mapping.yaml 供 coordinator 路由 · 不进 skill 搜索</div>
+      <div class="item-title">AGENTS.md · references/</div>
+      <div class="item-body">非 ResourceType · mdt-agt 路由在 AGENTS.md + coordinator 状态机 · 不进 skill 搜索</div>
     </div>
   </div>
 </div>
@@ -392,48 +396,47 @@
 
 <!-- 加载总线 -->
 <div class="layer loadbus">
-  <div class="layer-header">加载总线 — bundles[] · 数字空间 · 项目/全局</div>
+  <div class="layer-header">加载总线 — bundles[] · digital_space · 双通道</div>
   <div class="group">
     <div class="dual-source">
       <div class="source-box bundle">
-        <span class="sb-label sb-label-bundle">来源 A · 最高</span>
+        <span class="sb-label sb-label-bundle">通道 A · bundles[]</span>
         <div class="sb-content">
           agentrt.yaml bundles[]<br>
-          id: ihs_mdt<br>
-          path: ihsmdt/mdt-agt<br>
-          priority: 100 · ui_proto: a2ui
+          id: ihs_mdt · path: ihsmdt/mdt-agt<br>
+          → AgentService · SkillService · A2uiCatalogResolver
         </div>
       </div>
       <div class="source-box git">
-        <span class="sb-label sb-label-git">来源 B · Git</span>
+        <span class="sb-label sb-label-git">通道 B · 数字空间</span>
         <div class="sb-content">
-          system-repo · agents-repo<br>
-          user-*-repo/resource/<br>
-          BundlePullScheduler · 热加载
+          digital_space.repo_root<br>
+          system / agents / user-*-repo<br>
+          → ResourceService.scanAll()（skills+mcp+a2ui）
         </div>
       </div>
     </div>
     <div class="item" style="margin-top:8px;">
-      <div class="item-title">来源 C / D</div>
-      <div class="item-body">项目 .agentrt/ priority=2 · 全局 ~/.agentrt/ priority=3 · 同名先注册者优先 + warn</div>
+      <div class="item-title">来源 C / D · MCP 双配置</div>
+      <div class="item-body">.agentrt/ · ~/.agentrt/ · Bundle mcp.yaml=声明 · agentrt.yaml mcp:=实际连接</div>
     </div>
     <div class="phase-row" style="margin-top:8px;">
       <div class="phase-card">
-        <div class="ph-num">1</div>
-        <div class="ph-name">scanAll</div>
-        <div class="ph-desc">ResourceScanner</div>
+        <div class="ph-num">A</div>
+        <div class="ph-name">Bundle</div>
+        <div class="ph-desc">agent/skills/a2ui</div>
       </div>
-      <span class="phase-arrow">→</span>
+      <span class="phase-arrow">+</span>
       <div class="phase-card">
-        <div class="ph-num">2</div>
-        <div class="ph-name">index</div>
-        <div class="ph-desc">(type,name)</div>
+        <div class="ph-num">B</div>
+        <div class="ph-name">DSpace</div>
+        <div class="ph-desc">ResourceService</div>
       </div>
       <span class="phase-arrow">→</span>
       <div class="phase-card">
         <div class="ph-num">3</div>
         <div class="ph-name">refresh</div>
-        <div class="ph-desc">Skill/Agent/A2ui/MCP</div>
+        <div class="ph-desc">HotReloader</div>
       </div>
     </div>
   </div>
@@ -447,24 +450,24 @@
 
 <!-- 运行时 -->
 <div class="layer runtime">
-  <div class="layer-header">运行时对接 — ResourceService · BundleHotReloader · MainLoop</div>
+  <div class="layer-header">运行时对接 — AgentService · ResourceService · MainLoop</div>
   <div class="group">
     <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;">
       <div class="item">
         <div class="item-title">BundleLoader</div>
-        <div class="item-body">loadAll · Git pull · invalidateCache</div>
+        <div class="item-body">loadAll · Git pull · BundleHotReloader</div>
       </div>
       <div class="item">
-        <div class="item-title">DigitalSpacePathResolver</div>
-        <div class="item-body">三类仓 → 资源根 · 与 Bundle 同构</div>
+        <div class="item-title">ResourceService</div>
+        <div class="item-body">数字空间 skills/mcp/a2ui · system=0 user=1</div>
       </div>
       <div class="item">
         <div class="item-title">MainLoopRunner</div>
         <div class="item-body">Agent 策略过滤 tool/skill/mcp/a2ui</div>
       </div>
       <div class="item">
-        <div class="item-title">集成协议</div>
-        <div class="item-body">POST prompt_stream · interact · permiss（集成方案）</div>
+        <div class="item-title">MCP 连接</div>
+        <div class="item-body">agentrt.yaml mcp: 注册 · 非 Bundle 自动读 mcp.yaml</div>
       </div>
     </div>
   </div>
@@ -476,12 +479,14 @@
   <div class="group">
     <div class="group-title">已落地对照（✅ / ⚠️ / ❌）</div>
     <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;font-size:12px;">
-      <div class="item"><div class="item-title">✅ agent/coordinator</div><div class="item-body">生命周期路由 AGENTS.md</div></div>
-      <div class="item"><div class="item-title">✅ 5 Skills + MCP</div><div class="item-body">mdt-clinical 73+ 工具</div></div>
-      <div class="item"><div class="item-title">✅ a2ui 10+ 表单</div><div class="item-body">资格审核单 · 排期确认</div></div>
-      <div class="item"><div class="item-title">✅ ont/ 三层 OWL</div><div class="item-body">准入/排期应用本体</div></div>
+      <div class="item"><div class="item-title">✅ agent/coordinator</div><div class="item-body">状态机 + AGENTS.md 路由</div></div>
+      <div class="item"><div class="item-title">✅ 5 Skills + MCP</div><div class="item-body">mdt-clinical 73 工具 · agentrt.yaml 注册</div></div>
+      <div class="item"><div class="item-title">✅ a2ui 11 表单</div><div class="item-body">资格审核单 · 排期 · 记录 · 意见书</div></div>
+      <div class="item"><div class="item-title">✅ ont/ 4 层 OWL</div><div class="item-body">5 套应用本体 admission…sclc</div></div>
+      <div class="item"><div class="item-title">⚠️ tools/ mail+tfs</div><div class="item-body">cli-index.yaml · 临床写操作走 MCP</div></div>
       <div class="item"><div class="item-title">⚠️ bundle.yaml</div><div class="item-body">v1 推荐 · 目录扫描仍可加载</div></div>
-      <div class="item"><div class="item-title">❌ tools/ 目录</div><div class="item-body">临床写操作走 MCP</div></div>
+      <div class="item"><div class="item-title">❌ tests/</div><div class="item-body">Bundle CI 待补齐</div></div>
+      <div class="item"><div class="item-title">❌ references/</div><div class="item-body">无 intent_mapping · 路由在 AGENTS.md</div></div>
     </div>
   </div>
 </div>
@@ -492,9 +497,9 @@
   <div class="code-tree"><span class="comment"># Bundle 资源 → 会话执行</span>
 <span class="file">POST /session/{id}/prompt_stream</span>     <span class="comment">← 集成方案 SSE</span>
 <span class="file">  └─ default_agent: coordinator</span>      <span class="highlight">agent/coordinator.md 策略</span>
-<span class="file">      └─ AGENTS.md + intent_mapping</span>    <span class="comment">路由 Skill</span>
+<span class="file">      └─ AGENTS.md + 状态机矩阵</span>        <span class="comment">路由 Skill</span>
 <span class="file">          └─ skills/mdt-admission/SKILL.md</span>
-<span class="file">              └─ mcp.yaml → mdt-clinical</span>
+<span class="file">              └─ agentrt.yaml → mdt-clinical</span>
 <span class="file">                  └─ await_surface</span>   <span class="highlight">a2ui/1.资格审核单.json</span>
 <span class="file">                      └─ ont/ → ontology_* MCP</span></div>
 </div>
@@ -504,8 +509,8 @@
   <span><span class="path">mdt-agt 参考</span></span>
   <span><span class="path">目录即契约</span></span>
   <span><span class="path">Agent 装配</span></span>
-  <span><span class="path">bundles[].path</span></span>
-  <span><span class="path">数字空间同构</span></span>
+  <span><span class="path">双通道加载</span></span>
+  <span><span class="path">MCP 双配置</span></span>
   <span><span class="path">声明不写 Java</span></span>
 </div>
 
@@ -533,7 +538,8 @@
         <tr><td class="cfg-key">git</td><td>BundlePullScheduler</td></tr>
       </table>
       <div class="step" style="margin-top:6px;">
-        default_agent: coordinator
+        default_agent: coordinator<br>
+        mcp: mdt-clinical（运行时注册，与 Bundle mcp.yaml 同名）
       </div>
     </div>
   </div>
@@ -577,7 +583,7 @@
     </div>
     <div class="flow-section-body">
       <strong>业务实施</strong>
-      <div class="step">Fork mdt-agt → 改 skills/mcp/a2ui → bundles.path</div>
+      <div class="step">Fork mdt-agt → 改 skills/mcp/a2ui → bundles.path + agentrt.yaml mcp:</div>
       <strong>个人开发者</strong>
       <div class="step">~/.agentrt/ 或 .agentrt/ 按子目录放资源</div>
       <strong>Hello Bundle</strong>
@@ -595,11 +601,12 @@
     </div>
     <div class="flow-section-body">
       <div class="step">
-        Agent: coordinator<br>
+        Agent: coordinator (glm-5.1)<br>
         Skills: admission · scheduling · precheck · record · PPT<br>
-        MCP: mdt-clinical (mcp.yaml)<br>
-        A2UI: 1.资格审核单.json …<br>
-        路由: references/intent_mapping.yaml
+        MCP: mdt-clinical（73 工具 · agentrt.yaml 注册）<br>
+        A2UI: 11 个 JSON<br>
+        Tools: mail(2) + tfs(14) via cli-index.yaml<br>
+        路由: AGENTS.md + coordinator 状态机
       </div>
     </div>
   </div>
@@ -607,14 +614,14 @@
   <div class="flow-section">
     <div class="flow-section-title">
       实现状态
-      <span class="badge badge-gray">v0.1</span>
+      <span class="badge badge-gray">v0.2</span>
     </div>
     <div class="flow-section-body">
       <div class="status-grid">
         <div class="status-item status-done"><strong>✅ mdt-agt 挂载</strong>bundles.path 加载</div>
-        <div class="status-item status-done"><strong>✅ skills/agents</strong>扫描分发</div>
-        <div class="status-item status-done"><strong>✅ mcp/a2ui</strong>动态连接/表单</div>
-        <div class="status-item status-partial"><strong>⚠️ ResourceService</strong>七类未全齐</div>
+        <div class="status-item status-done"><strong>✅ agent/skills/a2ui</strong>Bundle 通道分发</div>
+        <div class="status-item status-done"><strong>✅ MCP 双配置</strong>Bundle 声明 + yaml 注册</div>
+        <div class="status-item status-partial"><strong>⚠️ ResourceService</strong>数字空间 3 类 · enum 5 类</div>
         <div class="status-item status-partial"><strong>⚠️ bundle.yaml</strong>解析校验待做</div>
         <div class="status-item status-todo"><strong>❌ bundle install CLI</strong>P3</div>
       </div>
@@ -658,7 +665,9 @@
     </div>
     <div class="flow-section-body">
       <strong>Bundle vs 数字空间？</strong>
-      <div class="step">Bundle=目录契约；Git=发布与多租户存储</div>
+      <div class="step">Bundle=目录契约+bundles[]；数字空间=Git 三仓+ResourceService</div>
+      <strong>Bundle mcp.yaml 自动连接？</strong>
+      <div class="step">否 · 须在 agentrt.yaml mcp: 注册同名 server</div>
       <strong>无 bundle.yaml 能加载吗？</strong>
       <div class="step">能，扫描以目录为准</div>
       <strong>与 MCP/Skills 开放标准？</strong>
@@ -673,9 +682,9 @@
     </div>
     <div class="flow-section-body">
       <div class="step">
-        mdt-agt/tests/test_hello_world.py<br>
-        目录存在 · rdflib · 四核心 Skill<br>
-        CI：Agent 引用 · MCP 连通 · surfaceId 唯一
+        平台推荐 CI：目录契约 · Agent 引用 · MCP 连通<br>
+        A2UI surfaceId 唯一 · dbs 无明文密码<br>
+        mdt-agt tests/ 待补齐
       </div>
     </div>
   </div>

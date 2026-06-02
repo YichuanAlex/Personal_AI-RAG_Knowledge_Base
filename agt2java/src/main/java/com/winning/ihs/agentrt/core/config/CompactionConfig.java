@@ -169,7 +169,9 @@ public class CompactionConfig {
         private int tailProtection = 20;               // 最近 N 条始终保护不参与分割
         private int maxConsecutiveFailures = 3;        // 熔断器: L4 连续失败次数上限
         private int autoCompactBuffer = 13000;         // 摘要后预留 token buffer
-        private int maxCharsPerSummaryMsg = 500;       // 简化实现：每条消息在摘要中最多保留字符数
+        private int maxCharsPerSummaryMsg = 500;       // 规则 fallback：每条消息在摘要中最多保留字符数
+        private boolean useLlmSummary = true;          // 是否调用 CompactionAgent LLM 摘要
+        private boolean useStructuralFallback = false; // fallback 时使用 SummaryGenerator 结构化摘要
 
         public double getSummaryRatio() { return summaryRatio; }
         public void setSummaryRatio(double summaryRatio) { this.summaryRatio = summaryRatio; }
@@ -185,6 +187,10 @@ public class CompactionConfig {
         public void setAutoCompactBuffer(int autoCompactBuffer) { this.autoCompactBuffer = autoCompactBuffer; }
         public int getMaxCharsPerSummaryMsg() { return maxCharsPerSummaryMsg; }
         public void setMaxCharsPerSummaryMsg(int maxCharsPerSummaryMsg) { this.maxCharsPerSummaryMsg = maxCharsPerSummaryMsg; }
+        public boolean isUseLlmSummary() { return useLlmSummary; }
+        public void setUseLlmSummary(boolean useLlmSummary) { this.useLlmSummary = useLlmSummary; }
+        public boolean isUseStructuralFallback() { return useStructuralFallback; }
+        public void setUseStructuralFallback(boolean useStructuralFallback) { this.useStructuralFallback = useStructuralFallback; }
     }
 
     /** L5 紧急降级配置 — PTL 错误后的应急处理 */

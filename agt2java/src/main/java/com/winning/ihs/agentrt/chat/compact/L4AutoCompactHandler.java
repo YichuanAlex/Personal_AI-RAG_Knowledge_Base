@@ -5,6 +5,7 @@ import com.winning.ihs.agentrt.base.model.MessagePart;
 import com.winning.ihs.agentrt.core.config.CompactionConfig;
 import com.winning.ihs.agentrt.msg.core.ChatMessage;
 import com.winning.ihs.agentrt.msg.core.MsgPartType;
+import com.winning.ihs.agentrt.sess.flow.SummaryGenerator;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -14,14 +15,12 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * L4 自动摘要处理器 — 将前 70% 消息拼接为摘要，保留尾部保护消息。
+ * L4 自动摘要处理器 — 优先调用 CompactionAgent LLM 摘要，失败时降级为规则摘要。
  * <p>
- * 当前阶段为简化实现（不调用 LLM），等引擎接入后替换为真正的 LLM 摘要调用。
- * <p>
- * 简化实现流程：
- * 1. 取前 summaryRatio(70%) 的消息
- * 2. 从这些消息中提取纯文本
- * 3. 拼接为一条摘要消息（COMPACT 类型）
+ * 流程：
+ * 1. 取前 summaryRatio 的消息
+ * 2. 调用 CompactionAgent LLM 生成摘要（可配置关闭）
+ * 3. LLM 失败时降级为规则拼接 / SummaryGenerator
  * 4. 保留最后 tailProtection 条原始消息
  * 5. 合并为 [摘要消息] + [尾部保护消息] 的列表
  */
@@ -30,13 +29,19 @@ public class L4AutoCompactHandler {
     private static final Logger log = LoggerFactory.getLogger(L4AutoCompactHandler.class);
 
     private final L4CompactionCircuitBreaker circuitBreaker;
+    private final L4LlmSummarizer llmSummarizer;
 
     public L4AutoCompactHandler() {
-        this(null);
+        this(null, L4LlmSummarizer.DEFAULT);
     }
 
     public L4AutoCompactHandler(L4CompactionCircuitBreaker circuitBreaker) {
+        this(circuitBreaker, L4LlmSummarizer.DEFAULT);
+    }
+
+    L4AutoCompactHandler(L4CompactionCircuitBreaker circuitBreaker, L4LlmSummarizer llmSummarizer) {
         this.circuitBreaker = circuitBreaker;
+        this.llmSummarizer = llmSummarizer != null ? llmSummarizer : L4LlmSummarizer.DEFAULT;
     }
 
     /**
@@ -70,24 +75,8 @@ public class L4AutoCompactHandler {
             return new ArrayList<>(messages);
         }
 
-        StringBuilder summaryBuilder = new StringBuilder();
-        summaryBuilder.append("[compact summary]\n");
-        summaryBuilder.append("以下是对话历史的摘要，保留了关键信息:\n\n");
-
-        int maxCharsPerMsg = config.getAutoCompact().getMaxCharsPerSummaryMsg();
-        for (int i = 0; i < summaryEndIndex; i++) {
-            ChatMessage msg = messages.get(i);
-            String text = extractPureText(msg);
-            if (!text.isEmpty()) {
-                String typeLabel = getMessageTypeLabel(msg);
-                if (text.length() > maxCharsPerMsg) {
-                    text = text.substring(0, maxCharsPerMsg) + "...[truncated]";
-                }
-                summaryBuilder.append(typeLabel).append(": ").append(text).append("\n");
-            }
-        }
-
-        summaryBuilder.append("\n[以上为摘要部分，以下是最近对话的完整内容]");
+        List<ChatMessage> toSummarize = messages.subList(0, summaryEndIndex);
+        String summaryText = generateSummaryText(toSummarize, config);
 
         String compactMsgId = "compact_" + UUID.randomUUID().toString().substring(0, 12);
         String compactPartId = "compact_part_" + UUID.randomUUID().toString().substring(0, 12);
@@ -106,7 +95,7 @@ public class L4AutoCompactHandler {
                 .id(compactPartId)
                 .sessionID(effectiveSessionId)
                 .messageID(compactMsgId)
-                .text(summaryBuilder.toString())
+                .text(summaryText)
                 .synthetic(true)
                 .build();
 
@@ -126,6 +115,51 @@ public class L4AutoCompactHandler {
         log.debug("[L4] 自动摘要完成, 原始={}条, 摘要={}, 结果={}条",
                 messages.size(), summaryEndIndex, result.size());
         return result;
+    }
+
+    /**
+     * 生成摘要文本：优先 LLM，失败时降级规则摘要。
+     */
+    private String generateSummaryText(List<ChatMessage> toSummarize, CompactionConfig config) {
+        CompactionConfig.AutoCompactConfig autoConfig = config.getAutoCompact();
+        if (autoConfig.isUseLlmSummary()) {
+            try {
+                String llmSummary = llmSummarizer.summarize(toSummarize);
+                log.info("[L4] CompactionAgent LLM 摘要成功, 消息数={}", toSummarize.size());
+                return llmSummary;
+            } catch (Exception e) {
+                log.warn("[L4] LLM 摘要失败，降级规则摘要: {}", e.getMessage());
+            }
+        }
+        return buildRuleBasedSummary(toSummarize, config);
+    }
+
+    /**
+     * 规则摘要 — LLM 不可用时的 fallback。
+     */
+    private String buildRuleBasedSummary(List<ChatMessage> toSummarize, CompactionConfig config) {
+        if (config.getAutoCompact().isUseStructuralFallback()) {
+            return SummaryGenerator.generateStructuralSummary(toSummarize);
+        }
+
+        StringBuilder summaryBuilder = new StringBuilder();
+        summaryBuilder.append("[compact summary]\n");
+        summaryBuilder.append("以下是对话历史的摘要，保留了关键信息:\n\n");
+
+        int maxCharsPerMsg = config.getAutoCompact().getMaxCharsPerSummaryMsg();
+        for (ChatMessage msg : toSummarize) {
+            String text = extractPureText(msg);
+            if (!text.isEmpty()) {
+                String typeLabel = getMessageTypeLabel(msg);
+                if (text.length() > maxCharsPerMsg) {
+                    text = text.substring(0, maxCharsPerMsg) + "...[truncated]";
+                }
+                summaryBuilder.append(typeLabel).append(": ").append(text).append("\n");
+            }
+        }
+
+        summaryBuilder.append("\n[以上为摘要部分，以下是最近对话的完整内容]");
+        return summaryBuilder.toString();
     }
 
     /**
