@@ -77,13 +77,6 @@
   .stream .item { border-left: 3px solid #16a085; }
   .stream .item-title { color: #0e6655; }
 
-  /* 压缩层 - 紫色系 */
-  .compact .layer-header { background: #8e44ad; }
-  .compact .group { background: #f4ecf7; border: 1px solid #8e44ad; }
-  .compact .group-title { color: #8e44ad; }
-  .compact .item { border-left: 3px solid #8e44ad; }
-  .compact .item-title { color: #8e44ad; }
-
   /* 恢复层 - 红色系 */
   .recovery .layer-header { background: #c0392b; }
   .recovery .group { background: #fdedec; border: 1px solid #c0392b; }
@@ -97,13 +90,6 @@
   .security .group-title { color: #d35400; }
   .security .item { border-left: 3px solid #e67e22; }
   .security .item-title { color: #d35400; }
-
-  /* 扩展层 - 灰蓝色 */
-  .extend .layer-header { background: #5d6d7e; }
-  .extend .group { background: #f2f4f4; border: 1px solid #5d6d7e; }
-  .extend .group-title { color: #34495e; }
-  .extend .item { border-left: 3px solid #5d6d7e; }
-  .extend .item-title { color: #34495e; }
 
   .group { border-radius: 6px; padding: 12px 16px; margin-top: 8px; }
   .group-title { font-size: 14px; font-weight: 600; margin-bottom: 8px; }
@@ -180,26 +166,6 @@
     flex-shrink: 0;
   }
 
-  /* 五层压缩阶梯 */
-  .compact-ladder { margin-top: 8px; }
-  .compact-step {
-    display: flex; align-items: center; gap: 8px;
-    margin-bottom: 4px;
-    font-size: 12px;
-  }
-  .compact-step .cs-level {
-    width: 70px; flex-shrink: 0;
-    background: #8e44ad;
-    color: #fff;
-    padding: 3px 8px;
-    border-radius: 4px;
-    font-weight: 600;
-    font-size: 11px;
-    text-align: center;
-  }
-  .compact-step .cs-level.cs-new { background: #3498db; }
-  .compact-step .cs-desc { color: #555; }
-
   /* 错误分类网格 */
   .error-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
   .error-tag {
@@ -232,23 +198,6 @@
   .rc-maxtoken .rc-name { color: #3498db; }
   .rc-backoff { border-left-color: #27ae60; }
   .rc-backoff .rc-name { color: #27ae60; }
-
-  /* Sub-Agent 三种类型 */
-  .subagent-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  .subagent-card {
-    background: #fff;
-    border-radius: 6px;
-    padding: 8px 10px;
-    border-top: 3px solid;
-  }
-  .subagent-card .sa-name { font-size: 12px; font-weight: 600; margin-bottom: 3px; }
-  .subagent-card .sa-desc { font-size: 11px; color: #555; line-height: 1.4; }
-  .sa-named { border-top-color: #8e44ad; }
-  .sa-named .sa-name { color: #8e44ad; }
-  .sa-fork { border-top-color: #3498db; }
-  .sa-fork .sa-name { color: #3498db; }
-  .sa-subtask { border-top-color: #e67e22; }
-  .sa-subtask .sa-name { color: #e67e22; }
 
   /* Hook 分级 */
   .trust-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
@@ -373,7 +322,7 @@
     .right-col { width: 100%; }
   }
   @media (max-width: 600px) {
-    .loop-three-grid, .node-grid, .error-grid, .recovery-grid, .subagent-grid, .trust-grid { grid-template-columns: 1fr; }
+    .loop-three-grid, .node-grid, .error-grid, .recovery-grid, .trust-grid { grid-template-columns: 1fr; }
     .phase-row { flex-direction: column; }
     .phase-arrow { transform: rotate(90deg); }
     .flow-bar { flex-direction: column; }
@@ -404,7 +353,7 @@
       </div>
       <div class="node-card">
         <div class="nc-name">AgentResolver</div>
-        <div class="nc-desc">agent / provider 解析 · 当前单模型，Q4 升级为 ModelRouter</div>
+        <div class="nc-desc">agent / provider 解析 · 当前单模型</div>
       </div>
     </div>
   </div>
@@ -438,13 +387,10 @@
     </div>
     <div style="margin-top:8px;">
       <div class="item">
-        <div class="item-title">分支调度 — 5 条路径</div>
+        <div class="item-title">分支调度 — 2 条路径</div>
         <div class="item-body">
-          <strong>SUBTASK</strong> → LoopSubtask · 子任务 &nbsp;
-          <strong>COMPACT</strong> → LoopCompaction · 压缩 &nbsp;
           <strong>OVERFLOW</strong> → OverflowFlush · 溢出 &nbsp;
-          <strong>NORMAL</strong> → LoopTurn.runMainTurn · 正常轮次 &nbsp;
-          <strong>🔵 FORK</strong> → Fork Agent · 共享 prompt cache
+          <strong>NORMAL</strong> → LoopTurn.runMainTurn · 正常轮次
         </div>
       </div>
       <div class="item">
@@ -459,7 +405,7 @@
 <div class="flow-arrow">
   <div class="flow-arrow-inner">
     <span><span class="arrow-down">▼</span> <span class="write-flow">SessionProcessor.process() · 每轮迭代</span></span>
-    <span><span class="arrow-up">▲</span> <span class="read-flow">AfterLoopHandler → COMPACT / STOP / SUSPEND / CONTINUE</span></span>
+    <span><span class="arrow-up">▲</span> <span class="read-flow">AfterLoopHandler → STOP / SUSPEND / CONTINUE</span></span>
   </div>
 </div>
 
@@ -474,7 +420,7 @@
       <div class="phase-card">
         <div class="ph-num">P1</div>
         <div class="ph-name">预处理管道</div>
-        <div class="ph-desc">备菜切料<br>ToolResultBudget → SnipCompact → Microcompact → MemoryFlush → Autocompact</div>
+        <div class="ph-desc">备菜切料<br>上下文预处理 → buildPrompt</div>
       </div>
       <span class="phase-arrow">→</span>
       <div class="phase-card">
@@ -525,7 +471,7 @@
       </div>
       <div class="item">
         <div class="item-title">AfterLoop Handler</div>
-        <div class="item-body">COMPACT / STOP / SUSPEND / CONTINUE · 工具 finalize · 消息 finish</div>
+        <div class="item-body">STOP / SUSPEND / CONTINUE · 工具 finalize · 消息 finish</div>
       </div>
       <div class="item">
         <div class="item-title">Retry Handler</div>
@@ -581,42 +527,6 @@
   </div>
 </div>
 
-<!-- 压缩体系 -->
-<div class="layer compact">
-  <div class="layer-header">压缩体系 — 五层压缩（从 3→5 层升级，🔵 = 新增）</div>
-  <div class="group">
-    <div class="compact-ladder">
-      <div class="compact-step">
-        <span class="cs-level cs-new">🔵 Layer 0</span>
-        <span class="cs-desc"><strong>ToolResultBudget</strong> — 限制每件行李大小（每件≤1.5倍平均份额）</span>
-      </div>
-      <div class="compact-step">
-        <span class="cs-level cs-new">🔵 Layer 1</span>
-        <span class="cs-desc"><strong>SnipCompact</strong> — 把旧衣服剪短（逐条截断最旧工具输出，时间衰减策略）</span>
-      </div>
-      <div class="compact-step">
-        <span class="cs-level">Layer 2</span>
-        <span class="cs-desc"><strong>Microcompact</strong> — 扔掉最旧的几件旧衣服（只截断工具输出，保留最近20条）</span>
-      </div>
-      <div class="compact-step">
-        <span class="cs-level">Layer 3</span>
-        <span class="cs-desc"><strong>Memory Flush</strong> — 先把贵重物品存保险箱（溢出前写入记忆）</span>
-      </div>
-      <div class="compact-step">
-        <span class="cs-level">Layer 4</span>
-        <span class="cs-desc"><strong>Autocompact</strong> — 写清单代替所有东西（LLM 生成摘要，保留最近20条）</span>
-      </div>
-      <div class="compact-step">
-        <span class="cs-level cs-new">🔵 Layer 5</span>
-        <span class="cs-desc"><strong>PTL Emergency</strong> — 箱子彻底炸了只带手机钱包（折叠成[已折叠]，保留系统提示+5条+恢复提示）</span>
-      </div>
-    </div>
-    <div class="highlight" style="margin-top:8px;background:#f4ecf7;padding:6px 10px;border-radius:4px;font-size:12px;color:#8e44ad;">
-      压缩恢复闭环：先 Layer 0-2(不动脑子快速裁剪) → 再 Layer 3(存保险箱) → 再 Layer 4(动脑子写摘要,最多3次) → 最后 Layer 5(紧急)
-    </div>
-  </div>
-</div>
-
 <!-- 恢复机制 -->
 <div class="layer recovery">
   <div class="layer-header">恢复机制体系 — ErrorClassifier + Withholding + Model Fallback</div>
@@ -625,7 +535,7 @@
     <div class="error-grid">
       <div class="error-tag"><span class="et-name">RATE_LIMIT</span><br><span class="et-fix">→ exponential backoff + retry</span></div>
       <div class="error-tag"><span class="et-name">AUTH_FAILURE</span><br><span class="et-fix">→ 刷新凭证 + retry</span></div>
-      <div class="error-tag"><span class="et-name">CONTEXT_OVERFLOW</span><br><span class="et-fix">→ 压缩恢复路径</span></div>
+      <div class="error-tag"><span class="et-name">CONTEXT_OVERFLOW</span><br><span class="et-fix">→ 溢出恢复路径</span></div>
       <div class="error-tag"><span class="et-name">MAX_OUTPUT_TOKENS</span><br><span class="et-fix">→ 升级 max_tokens(3次)</span></div>
       <div class="error-tag"><span class="et-name">MODEL_FALLBACK</span><br><span class="et-fix">→ 切换备选模型(2次)</span></div>
       <div class="error-tag"><span class="et-name">IMAGE_REJECTION</span><br><span class="et-fix">→ 降级描述 + retry</span></div>
@@ -638,7 +548,7 @@
     <div class="recovery-grid">
       <div class="recovery-card rc-withhold">
         <div class="rc-name">🔵 Withholding 模式</div>
-        <div>飞机颠簸但乘客无感 — 流中检测到可恢复错误暂不暴露（压到 withheldMessages），先尝试自修：压缩 / 升级 max_tokens / 切换模型。修好→正常继续，修不好→转为终止原因</div>
+        <div>飞机颠簸但乘客无感 — 流中检测到可恢复错误暂不暴露（压到 withheldMessages），先尝试自修：升级 max_tokens / 切换模型。修好→正常继续，修不好→转为终止原因</div>
       </div>
       <div class="recovery-card rc-fallback">
         <div class="rc-name">🔵 模型 Fallback 切换</div>
@@ -650,7 +560,7 @@
       </div>
       <div class="recovery-card rc-backoff">
         <div class="rc-name">prompt_too_long 降级</div>
-        <div>车太重不管怎么减载都超限 — collapse_drain 折叠大段内容成 "[已折叠]" → reactive compact → 仍失败 → PROMPT_TOO_LONG_FATAL</div>
+        <div>提示过长无法继续 — collapse_drain 折叠大段内容成 "[已折叠]" → 仍失败 → PROMPT_TOO_LONG_FATAL</div>
       </div>
     </div>
   </div>
@@ -678,7 +588,7 @@
       <div class="item">
         <div class="item-title">8 种终止条件</div>
         <div class="item-body">
-          COMPLETED(正常完成) · BUDGET_EXHAUSTED(预算耗尽) · ABORTED(用户中止) · MODEL_ERROR_FATAL(模型故障) · PROMPT_TOO_LONG_FATAL(压缩失败) · IMAGE_ERROR(图片错误) · GUARDRAIL_HALT(安全拦截) · MAX_OUTPUT_TOKENS_FATAL(截断耗尽)
+          COMPLETED(正常完成) · BUDGET_EXHAUSTED(预算耗尽) · ABORTED(用户中止) · MODEL_ERROR_FATAL(模型故障) · PROMPT_TOO_LONG_FATAL(提示过长) · IMAGE_ERROR(图片错误) · GUARDRAIL_HALT(安全拦截) · MAX_OUTPUT_TOKENS_FATAL(截断耗尽)
         </div>
       </div>
     </div>
@@ -717,43 +627,7 @@
     </div>
     <div class="group-title" style="margin-top:8px;">Hook 生命周期点位</div>
     <div style="font-size:11px;color:#555;line-height:1.6;">
-      before_agent_start → agent_end &nbsp;|&nbsp; before_compaction → after_compaction &nbsp;|&nbsp; before_tool_call → after_tool_call → tool_result_persist &nbsp;|&nbsp; stop_hook(可阻止终止) &nbsp;|&nbsp; before_memory_flush → after_memory_write
-    </div>
-  </div>
-</div>
-
-<!-- Sub-Agent + 扩展 -->
-<div class="layer extend">
-  <div class="layer-header">Sub-Agent 嵌套循环 + 后台自改进 + 多模型路由（Q3–Q4）</div>
-  <div class="group">
-    <div class="group-title">三种 Sub-Agent</div>
-    <div class="subagent-grid">
-      <div class="subagent-card sa-named">
-        <div class="sa-name">Named Agent · 专职助理</div>
-        <div class="sa-desc">完全隔离(独立 system prompt) · 受限工具集 · 独立预算(默认50) · 如 code-reviewer</div>
-      </div>
-      <div class="subagent-card sa-fork">
-        <div class="sa-name">🔵 Fork Agent · 分身</div>
-        <div class="sa-desc">半隔离(继承父 prompt prefix) · 共享 prompt cache 省 API 费 · 继承父工具池 · 结果汇总返回</div>
-      </div>
-      <div class="subagent-card sa-subtask">
-        <div class="sa-name">Subtask Agent · 外包团队</div>
-        <div class="sa-desc">完全隔离(子会话) · 受限工具集 · 独立预算 · 现有 LoopSubtask</div>
-      </div>
-    </div>
-    <div style="margin-top:6px;font-size:11px;color:#c0392b;">
-      防递归：Fork 深度上限 2 · Named Agent 不允许嵌套 · Subtask 不可再委派 · 扫描消息链检测嵌套深度
-    </div>
-
-    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px;">
-      <div class="item">
-        <div class="item-title">🔵 后台自改进 Forked Agent</div>
-        <div class="item-body">每 N 个用户 Turn(默认5) 触发 → fork 快照 → 白名单工具(memory_write/search + skill_update) · 共享 prompt cache · 最多 5 turns · 静默写入</div>
-      </div>
-      <div class="item">
-        <div class="item-title">🔵 ModelRouter（Q4 预留）</div>
-        <div class="item-body">打车平台选车：cost_optimized(便宜车) / latency_optimized(最近车) / quality_optimized(商务车) · 主模型 + fallback 列表 · ErrorCategory 自动切换</div>
-      </div>
+      before_agent_start → agent_end &nbsp;|&nbsp; before_tool_call → after_tool_call → tool_result_persist &nbsp;|&nbsp; stop_hook(可阻止终止) &nbsp;|&nbsp; before_memory_flush → after_memory_write
     </div>
   </div>
 </div>
@@ -764,7 +638,6 @@
   <span><span class="path">自愈优先 — 能恢复不暴露</span></span>
   <span><span class="path">不可变状态 — 每步留快照</span></span>
   <span><span class="path">流式优先 — 边说边动手</span></span>
-  <span><span class="path">五层压缩 — 从 3→5 升级</span></span>
   <span><span class="path">三层循环 — while(true) 心脏引擎</span></span>
 </div>
 
@@ -784,7 +657,7 @@
     </div>
     <div class="flow-section-body">
       <strong>Layer 1 · 餐厅经理</strong>
-      <div class="step">while(true) 分支调度：SUBTASK / COMPACT / OVERFLOW / NORMAL / 🔵 FORK<br>负责大局调度、压缩恢复、溢出处理、终止判断</div>
+      <div class="step">while(true) 分支调度：OVERFLOW / NORMAL<br>负责大局调度、溢出处理、终止判断</div>
       <strong>Layer 2 · 服务员跑堂</strong>
       <div class="step">每轮四阶段：预处理 → 流式调用 → 工具执行 → 终止或恢复<br>LLM 调用、工具执行迭代、流式输出、单轮终止</div>
       <strong>Layer 3 · 传菜员</strong>
@@ -800,13 +673,13 @@
     </div>
     <div class="flow-section-body">
       <strong>Phase 1: 预处理管道（备菜）</strong>
-      <div class="step">ToolResultBudget → SnipCompact → Microcompact → MemoryFlush → Autocompact → buildPrompt<br>阈值：AUTOCOMPACT_THRESHOLD = 85% 窗口 · BUFFER = 13000 tokens</div>
+      <div class="step">上下文预处理 → buildPrompt</div>
       <strong>Phase 2: 流式 API 调用（炒菜）</strong>
       <div class="step">StreamingToolExecutor 就绪 → stream LLM → reasoning/text/tool 事件 → Withholding 检查可恢复错误</div>
       <strong>Phase 3: 工具执行（装盘）</strong>
       <div class="step">并发安全(ThreadPool max=8) / 非安全串行 / 悬停 SUSPEND → 幻觉修复(3次) → 参数验证(3次) → budget.refund()</div>
       <strong>Phase 4: 终止或恢复（收盘）</strong>
-      <div class="step">终止条件检查 → Withholding → 恢复路径(压缩/升级token/切换模型/exponential backoff)</div>
+      <div class="step">终止条件检查 → Withholding → 恢复路径(升级token/切换模型/exponential backoff)</div>
     </div>
   </div>
 
@@ -820,32 +693,12 @@
       <strong>核心字段（随身病历卡）</strong>
       <div class="step">
         messages(消息链) · sessionId · step(当前步数)<br>
-        恢复追踪: maxOutputTokensRecoveryCount(≤3) · compactionRetryCount(≤3) · modelFallbackCount(≤2) · hasAttemptedReactiveCompact · hasMemoryFlushed<br>
+        恢复追踪: maxOutputTokensRecoveryCount(≤3) · modelFallbackCount(≤2)<br>
         预算控制: iterationBudget(默认90) · tokenBudget<br>
-        转场记录: Transition(NEXT_TURN/OVERFLOW_RECOVERY/COMPACT_RECOVERY/MAX_TOKENS_RECOVERY/MODEL_FALLBACK/MEMORY_FLUSH/STOP_HOOK_RETRY)<br>
-        工具追踪: executedToolSignatures(防重复) · toolResultBudget<br>
+        转场记录: Transition(NEXT_TURN/OVERFLOW_RECOVERY/MAX_TOKENS_RECOVERY/MODEL_FALLBACK/STOP_HOOK_RETRY)<br>
+        工具追踪: executedToolSignatures(防重复)<br>
         推理控制: ThinkLevel(OFF/MINIMAL/HIGH) · ReasoningLevel(OFF/ON/STREAM)
       </div>
-    </div>
-  </div>
-
-  <!-- 压缩策略升级 -->
-  <div class="flow-section">
-    <div class="flow-section-title">
-      五层压缩升级（3→5）
-      <span class="badge badge-purple">压缩</span>
-    </div>
-    <div class="flow-section-body">
-      <div class="step">
-        <strong>L0</strong> 🔵 ToolResultBudget: 限制每件行李大小（≤1.5倍平均）<br>
-        <strong>L1</strong> 🔵 SnipCompact: 逐条截断最旧工具输出（时间衰减）<br>
-        <strong>L2</strong> Microcompact: 截断工具输出，保留最近20条<br>
-        <strong>L3</strong> Memory Flush: 溢出前把重要信息写入记忆<br>
-        <strong>L4</strong> Autocompact: LLM 生成摘要（保留最近20条）<br>
-        <strong>L5</strong> 🔵 PTL Emergency: 折叠成[已折叠]，只保留系统提示+5条+恢复提示
-      </div>
-      <strong>质量校验（新增）</strong>
-      <div class="step">压缩后检查：用户关键意图保留？工具调用与结果配对？最近20条未误删？校验失败→标记低质量，下次跳过</div>
     </div>
   </div>
 
@@ -857,7 +710,7 @@
     </div>
     <div class="flow-section-body">
       <strong>Withholding 模式</strong>
-      <div class="step">流中检测可恢复错误 → 暂不暴露(压到withheldMessages) → 先自修(压缩/升级token/切换模型) → 修好继续/修不好转为终止</div>
+      <div class="step">流中检测可恢复错误 → 暂不暴露(压到withheldMessages) → 先自修(升级token/切换模型) → 修好继续/修不好转为终止</div>
       <strong>模型 Fallback</strong>
       <div class="step">主模型失败×N次 → ErrorClassifier分类 → FATAL终止 / MODEL_FALLBACK→清除assistantMessages→剥离thinking签名→选下一模型retry(≤2次)</div>
       <strong>max_output_tokens 恢复</strong>
@@ -892,21 +745,21 @@
       <div class="timeline-row">
         <div class="timeline-q tl-q2">
           <strong>Q2 · 基础补齐</strong><br>
-          LoopState · ErrorClassifier · Withholding · IterBudget · 压缩L0/L1/L5 · Stop Hook · Shell安全 · max_tokens恢复 · 幻觉修复 · 参数验证
+          LoopState · ErrorClassifier · Withholding · IterBudget · Stop Hook · Shell安全 · max_tokens恢复 · 幻觉修复 · 参数验证
         </div>
         <div class="timeline-divider"></div>
         <div class="timeline-q tl-q3">
           <strong>Q3 · 核心深化</strong><br>
-          Fork Agent · 递归防护 · StreamingToolExecutor · STREAM模式 · Fallback · drain降级 · 自改进 · metrics
+          StreamingToolExecutor · STREAM模式 · Fallback · metrics
         </div>
         <div class="timeline-divider"></div>
         <div class="timeline-q tl-q4">
           <strong>Q4 · 商业化</strong><br>
-          ModelRouter · TokenBudget · 多租户隔离 · AB Test · 质量校验自动化
+          TokenBudget · 多租户隔离 · AB Test
         </div>
       </div>
       <div class="highlight" style="margin-top:6px;">
-        关键依赖：LoopState → ErrorClassifier → Withholding → 五层压缩(LoopState追踪次数) → Fork Agent(依赖IterationBudget) → StreamingToolExecutor(依赖StreamDispatch) → ModelRouter(依赖ErrorClassifier)
+        关键依赖：LoopState → ErrorClassifier → Withholding → StreamingToolExecutor(依赖StreamDispatch)
       </div>
     </div>
   </div>
@@ -920,11 +773,11 @@
     <div class="flow-section-body">
       <strong>现有大改（🔵 = 新增）</strong>
       <div class="step">
-        MainLoopRunner.java(大改) · SessionProcessor.java(大改) · LoopCompaction.java(大改) · LoopTurn.java(中改) · ToolCallExecutor.java(中改) · ReasoningHandler.java(中改) · ProcessorContext.java(中改) · AfterLoopHandler.java(中改)
+        MainLoopRunner.java(大改) · SessionProcessor.java(大改) · LoopTurn.java(中改) · ToolCallExecutor.java(中改) · ReasoningHandler.java(中改) · ProcessorContext.java(中改) · AfterLoopHandler.java(中改)
       </div>
       <strong>新增文件</strong>
       <div class="step">
-        🔵 LoopState.java · ErrorClassifier.java · IterationBudget.java · StreamingToolExecutor.java · ToolResultBudget.java · StopHookManager.java · ShellSafetyScanner.java · TokenBudgetManager.java(Q4) · ModelRouter.java(Q4)
+        🔵 LoopState.java · ErrorClassifier.java · IterationBudget.java · StreamingToolExecutor.java · StopHookManager.java · ShellSafetyScanner.java
       </div>
     </div>
   </div>
