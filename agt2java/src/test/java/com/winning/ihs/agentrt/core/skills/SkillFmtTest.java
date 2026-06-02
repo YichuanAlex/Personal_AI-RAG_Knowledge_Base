@@ -265,4 +265,47 @@ class SkillFmtTest {
             assertEquals(0, SkillFmt.filterByAgent(Collections.emptyList(), "any").size());
         }
     }
+
+    @Nested
+    @DisplayName("filterForAgent")
+    class FilterForAgent {
+
+        @Test
+        @DisplayName("skills.allow 白名单仅保留授权技能")
+        void explicitAllowList() {
+            SkillInfo allowed = makeSkill("mdt-admission", "入院", null, null,
+                    Collections.emptyList(), false, Collections.emptyList());
+            SkillInfo denied = makeSkill("other-skill", "其他", null, null,
+                    Collections.emptyList(), false, Collections.emptyList());
+
+            com.winning.ihs.agentrt.core.agents.AgentInfo agent = new com.winning.ihs.agentrt.core.agents.AgentInfo();
+            agent.setName("nutrition_bot");
+            agent.setSkills(com.winning.ihs.agentrt.core.agents.SkillsPolicy.builder()
+                    .allow(List.of("mdt-admission"))
+                    .build());
+
+            List<SkillInfo> filtered = SkillFmt.filterForAgent(List.of(allowed, denied), agent);
+            assertEquals(1, filtered.size());
+            assertEquals("mdt-admission", filtered.get(0).getName());
+        }
+
+        @Test
+        @DisplayName("skills.deny 排除指定技能")
+        void denyList() {
+            SkillInfo allowed = makeSkill("keep", "保留", null, null,
+                    Collections.emptyList(), false, Collections.emptyList());
+            SkillInfo denied = makeSkill("blocked", "禁止", null, null,
+                    Collections.emptyList(), false, Collections.emptyList());
+
+            com.winning.ihs.agentrt.core.agents.AgentInfo agent = new com.winning.ihs.agentrt.core.agents.AgentInfo();
+            agent.setName("bot");
+            agent.setSkills(com.winning.ihs.agentrt.core.agents.SkillsPolicy.builder()
+                    .deny(List.of("blocked"))
+                    .build());
+
+            List<SkillInfo> filtered = SkillFmt.filterForAgent(List.of(allowed, denied), agent);
+            assertEquals(1, filtered.size());
+            assertEquals("keep", filtered.get(0).getName());
+        }
+    }
 }

@@ -90,7 +90,7 @@ public class SkillTool {
         SkillInfo info = SkillService.INSTANCE.getSkill(name);
 
         if (info == null) {
-            List<String> available = SkillService.INSTANCE.listSkills().stream()
+            List<String> available = visibleSkillsForCurrentAgent().stream()
                     .map(SkillInfo::getName)
                     .toList();
             RequestCtx.setSkillReadRoot(null);
@@ -154,7 +154,7 @@ public class SkillTool {
             Set<String> connectedMcpNames = SkillService.INSTANCE != null
                     ? SkillService.INSTANCE.getConnectedMcpNames() : Set.of();
             Set<String> availableSkillNames = SkillService.INSTANCE != null
-                    ? SkillService.INSTANCE.listSkills().stream()
+                    ? visibleSkillsForCurrentAgent().stream()
                             .map(SkillInfo::getName).collect(Collectors.toSet()) : Set.of();
             metaXml = SkillMDInjector.metadataSummary(info, connectedMcpNames, availableSkillNames);
         }
@@ -179,9 +179,7 @@ public class SkillTool {
         desc.append("Use this tool to load a skill when a task matches one of the available skills listed in <available_skills> in the system prompt. ");
 
         if (SkillService.INSTANCE != null) {
-            List<SkillInfo> skills = SkillService.INSTANCE.listSkills();
-            String agentName = ContextHolder.getAgentName();
-            List<SkillInfo> filtered = SkillFmt.filterByAgent(skills, agentName);
+            List<SkillInfo> filtered = visibleSkillsForCurrentAgent();
             if (!filtered.isEmpty()) {
                 desc.append("\n\nCurrently available skills:\n");
                 desc.append(SkillFmt.fmtBrief(filtered));
@@ -201,6 +199,15 @@ public class SkillTool {
                   "required": ["name"]
                 }
                 """);
+    }
+
+    private static List<SkillInfo> visibleSkillsForCurrentAgent() {
+        if (SkillService.INSTANCE == null) {
+            return List.of();
+        }
+        String agentName = ContextHolder.getAgentName();
+        AgentInfo agent = AgentService.INSTANCE != null ? AgentService.INSTANCE.getAgent(agentName) : null;
+        return SkillFmt.filterForAgent(SkillService.INSTANCE.listSkills(), agent);
     }
 
     private static String pathToUrl(Path path) {

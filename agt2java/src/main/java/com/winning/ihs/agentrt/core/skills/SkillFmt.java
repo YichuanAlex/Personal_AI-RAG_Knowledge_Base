@@ -1,5 +1,8 @@
 package com.winning.ihs.agentrt.core.skills;
 
+import com.winning.ihs.agentrt.core.agents.AgentInfo;
+import com.winning.ihs.agentrt.core.agents.AgentResourceAllow;
+
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -13,7 +16,8 @@ import java.util.stream.Collectors;
  *   <li>{@link #fmtBrief} — Markdown 列表格式，仅 name + description，用于简洁展示</li>
  *   <li>{@link #fmtByCategory} — XML 分类分组格式，按 category 分组展示</li>
  *   <li>{@link #fmtSearchResult} — XML 搜索结果格式，包含 relevance-score 评分</li>
- *   <li>{@link #filterByAgent} — 按代理过滤技能列表（隐藏 + agents 白名单）</li>
+ *   <li>{@link #filterByAgent} — 声明层：hidden + SKILL.md agents 白名单</li>
+ *   <li>{@link #filterForAgent} — 声明层 + AgentInfo.skills allow/deny/ask 策略层</li>
  * </ul>
  * <p>
  * 所有 XML 输出均通过 {@link #esc} 方法进行 HTML 实体转义，防止注入。
@@ -184,6 +188,18 @@ public class SkillFmt {
                         || s.getMetadata().getAgents().contains(agentName))
                 // 按名称字母排序确保输出稳定
                 .sorted((a, b) -> a.getName().compareTo(b.getName()))
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * 按智能体可见性过滤 — 声明层（{@link #filterByAgent}）+ 策略层（{@link AgentResourceAllow#actionForSkill}）。
+     * 列表/系统提示/ skill 工具描述应使用此方法，避免暴露 allow 未授权的技能。
+     */
+    public static List<SkillInfo> filterForAgent(List<SkillInfo> skills, AgentInfo agent) {
+        String agentName = agent != null ? agent.getName() : null;
+        return filterByAgent(skills, agentName).stream()
+                .filter(s -> agent == null
+                        || AgentResourceAllow.actionForSkill(agent, s.getName()) != AgentResourceAllow.Action.DENY)
                 .collect(Collectors.toList());
     }
 

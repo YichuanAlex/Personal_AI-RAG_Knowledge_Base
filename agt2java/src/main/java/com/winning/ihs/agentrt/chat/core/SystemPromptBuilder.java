@@ -113,9 +113,8 @@ public class SystemPromptBuilder {
         // 注入可用 skills
         List<SkillInfo> filtered = List.of();
         if (SkillService.INSTANCE != null) {
-            String agentName = template.getAgentName();
             List<SkillInfo> skills = SkillService.INSTANCE.listSkills();
-            filtered = SkillFmt.filterByAgent(skills, agentName);
+            filtered = SkillFmt.filterForAgent(skills, agent);
             if (!filtered.isEmpty()) {
                 sb.append("\n\nSkills provide specialized instructions and workflows for specific tasks.");
                 sb.append("\nUse the skill tool to load a skill when a task matches its description.");

@@ -3,6 +3,9 @@ package com.winning.ihs.agentrt.tools.agent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.winning.ihs.agentrt.base.server.RequestCtx;
+import com.winning.ihs.agentrt.core.agents.AgentInfo;
+import com.winning.ihs.agentrt.base.service.AgentService;
 import com.winning.ihs.agentrt.core.skills.SkillService;
 import com.winning.ihs.agentrt.core.skills.SkillInfo;
 import com.winning.ihs.agentrt.core.skills.SkillSearchUtil;
@@ -44,9 +47,9 @@ public class SkillSearchTool {
         // 获取技能列表（SkillService 已直接缓存 SkillInfo）
         List<SkillInfo> skills = SkillService.INSTANCE.listSkills();
 
-        // 按当前 agent 过滤（移除隐藏 + agents 限制）
         String agentName = ContextHolder.getAgentName();
-        skills = SkillFmt.filterByAgent(skills, agentName);
+        AgentInfo agent = AgentService.INSTANCE != null ? AgentService.INSTANCE.getAgent(agentName) : null;
+        skills = SkillFmt.filterForAgent(skills, agent);
 
         // 解析 tags 参数（逗号分隔）
         List<String> tagList = null;
