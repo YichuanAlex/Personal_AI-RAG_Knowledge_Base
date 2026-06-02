@@ -8,6 +8,7 @@ import com.winning.ihs.agentrt.tools.base.ToolInfo;
 import org.springframework.ai.tool.annotation.Tool;
 import com.winning.ihs.agentrt.tools.base.ContextHolder;
 
+import com.winning.ihs.agentrt.base.server.RequestCtx;
 import com.winning.ihs.agentrt.core.agents.AgentInfo;
 import com.winning.ihs.agentrt.core.agents.AgentResourceAllow;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
@@ -92,6 +93,7 @@ public class SkillTool {
             List<String> available = SkillService.INSTANCE.listSkills().stream()
                     .map(SkillInfo::getName)
                     .toList();
+            RequestCtx.setSkillReadRoot(null);
             return Map.of(
                     "error", "Skill \"" + name + "\" not found.",
                     "available", available,
@@ -103,6 +105,11 @@ public class SkillTool {
         String baseDirectory = info.getDirectory() != null && !info.getDirectory().isEmpty()
                 ? info.getDirectory() : "";
         Path dirPath = baseDirectory.isEmpty() ? null : Path.of(baseDirectory);
+        if (dirPath != null) {
+            RequestCtx.setSkillReadRoot(dirPath.toAbsolutePath().normalize());
+        } else {
+            RequestCtx.setSkillReadRoot(null);
+        }
         String baseUrl = pathToUrl(dirPath);
 
         StringBuilder content = new StringBuilder();

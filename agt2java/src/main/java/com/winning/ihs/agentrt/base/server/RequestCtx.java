@@ -20,6 +20,7 @@ public class RequestCtx {
     private String providerId;
     private String workspaceScope;
     private DigitalSpaceSpaceRef digitalSpaceRef;
+    private Path skillReadRoot;
 
     public RequestCtx() {
     }
@@ -73,6 +74,18 @@ public class RequestCtx {
     public static Path currentMaterialsRoot() {
         DigitalSpaceSpaceRef ref = currentDigitalSpaceRef();
         return ref != null ? ref.materialsRoot() : null;
+    }
+
+    public static void setSkillReadRoot(Path skillReadRoot) {
+        RequestCtx ctx = getCurrent();
+        if (ctx != null) {
+            ctx.skillReadRoot = skillReadRoot;
+        }
+    }
+
+    public static Path currentSkillReadRoot() {
+        RequestCtx ctx = getCurrent();
+        return ctx != null ? ctx.skillReadRoot : null;
     }
 
     public static RequestCtx getCurrent() {

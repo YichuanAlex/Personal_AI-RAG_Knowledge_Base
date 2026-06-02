@@ -1,6 +1,7 @@
 package com.winning.ihs.agentrt.tools.fs;
 
 import com.winning.ihs.agentrt.base.server.RequestCtx;
+import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.digitalspace.DigitalSpacePathGuard;
 import com.winning.ihs.agentrt.core.digitalspace.DigitalSpaceSpaceRef;
 import org.junit.jupiter.api.AfterEach;
@@ -130,5 +131,60 @@ class DigitalSpaceFsToolsTest {
         ReadTool tool = new ReadTool();
         Map<String, Object> result = tool.read("note.md", null);
         assertThat(result).containsEntry("content", "hello");
+    }
+
+    @Test
+    void readAllowsSystemSkillReferencesWhenAgentBound() throws Exception {
+        AgentRTProp props = AgentRTProp.INSTANCE;
+        String originalRoot = props.getRootDir();
+        String originalRepoRoot = props.getDigitalSpace().getRepoRoot();
+        try {
+            props.setRootDir(tempDir.toString());
+            props.getDigitalSpace().setRepoRoot("dspace");
+            props.getDigitalSpace().getSystem().setLocal("system");
+
+            Path materials = tempDir.resolve("dspace/agents/coordinator");
+            Path skillDir = tempDir.resolve("dspace/system/skills/qc-skill");
+            Files.createDirectories(materials);
+            Files.createDirectories(skillDir.resolve("references"));
+            Files.writeString(skillDir.resolve("references/rules.json"), "{\"ok\":true}");
+
+            RequestCtx.setDigitalSpaceRef(new DigitalSpaceSpaceRef(
+                    DigitalSpaceSpaceRef.SpaceType.AGENT,
+                    "coordinator",
+                    materials,
+                    "coordinator",
+                    null,
+                    null));
+
+            ReadTool readTool = new ReadTool();
+            Path refFile = skillDir.resolve("references/rules.json");
+            Map<String, Object> result = readTool.read(refFile.toString(), null);
+            assertThat(result).doesNotContainKey("error");
+            assertThat(String.valueOf(result.get("content"))).contains("ok");
+        } finally {
+            props.setRootDir(originalRoot);
+            props.getDigitalSpace().setRepoRoot(originalRepoRoot);
+        }
+    }
+
+    @Test
+    void readUsesSkillReadRootForRelativePaths() throws Exception {
+        Path materials = tempDir.resolve("avatar-a");
+        Path skillDir = tempDir.resolve("skills/qc");
+        Files.createDirectories(skillDir.resolve("references"));
+        Files.writeString(skillDir.resolve("references/rules.json"), "rules");
+
+        RequestCtx.setDigitalSpaceRef(new DigitalSpaceSpaceRef(
+                DigitalSpaceSpaceRef.SpaceType.AGENT,
+                "coordinator",
+                materials,
+                "coordinator",
+                null,
+                null));
+        RequestCtx.setSkillReadRoot(skillDir);
+
+        ReadTool readTool = new ReadTool();
+        assertThat(readTool.read("references/rules.json", null)).containsEntry("content", "rules");
     }
 }

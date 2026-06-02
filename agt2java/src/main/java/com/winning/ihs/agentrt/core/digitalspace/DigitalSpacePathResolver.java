@@ -4,6 +4,7 @@ import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.storage.RunDirResolver;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 
 public final class DigitalSpacePathResolver {
@@ -44,6 +45,19 @@ public final class DigitalSpacePathResolver {
         String local = props.getDigitalSpace().getUsers().getLocal();
         Path usersRoot = repoRoot(props).resolve(local != null && !local.isBlank() ? local : "users");
         return resolveUserRepoPath(usersRoot, userId);
+    }
+
+    /** system 仓下的 skills/tools/mcp 等结构化资源根（供 fs 读 skill 引用文件） */
+    public static List<Path> systemResourceRoots(AgentRTProp props) {
+        Path system = systemRepo(props);
+        List<Path> roots = new ArrayList<>();
+        for (String dirName : USER_RESOURCE_DIRS) {
+            Path dir = system.resolve(dirName).toAbsolutePath().normalize();
+            if (Files.isDirectory(dir)) {
+                roots.add(dir);
+            }
+        }
+        return List.copyOf(roots);
     }
 
     /** 优先 {@code user-{usercode}}；兼容旧版 {@code users/{userId}} / {@code users/{usercode}} */

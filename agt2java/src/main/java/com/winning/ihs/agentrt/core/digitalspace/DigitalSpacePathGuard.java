@@ -1,6 +1,7 @@
 package com.winning.ihs.agentrt.core.digitalspace;
 
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Set;
 
 /** 数字空间资料路径校验 — 只读区边界与禁入段。 */
@@ -17,6 +18,40 @@ public final class DigitalSpacePathGuard {
     private DigitalSpacePathGuard() {}
 
     public static Path resolveReadPath(String userPath, Path materialsRoot) {
+        return resolveReadPathAnyRoot(userPath, List.of(materialsRoot));
+    }
+
+    /** 在多个只读根下解析路径（如 materialsRoot + system/skills）；任一匹配即通过 */
+    public static Path resolveReadPathAnyRoot(String userPath, List<Path> roots) {
+        if (roots == null || roots.isEmpty()) {
+            throw new ForbiddenPathException("materialsRoot not set");
+        }
+        ForbiddenPathException lastOutside = null;
+        ForbiddenPathException lastForbidden = null;
+        for (Path root : roots) {
+            if (root == null) {
+                continue;
+            }
+            try {
+                return resolveReadPathUnderRoot(userPath, root);
+            } catch (ForbiddenPathException e) {
+                if (e.getMessage() != null && e.getMessage().startsWith("Path outside digital space")) {
+                    lastOutside = e;
+                } else {
+                    lastForbidden = e;
+                }
+            }
+        }
+        if (lastForbidden != null) {
+            throw lastForbidden;
+        }
+        if (lastOutside != null) {
+            throw lastOutside;
+        }
+        throw new ForbiddenPathException("Path not allowed");
+    }
+
+    private static Path resolveReadPathUnderRoot(String userPath, Path materialsRoot) {
         if (materialsRoot == null) {
             throw new ForbiddenPathException("materialsRoot not set");
         }
@@ -69,14 +104,28 @@ public final class DigitalSpacePathGuard {
         }
     }
 
-    /** write 工具：禁止写入 materialsRoot */
+    /** write 工具：禁止写入数字空间只读区（materials + system 资源 + 当前 skill 目录） */
     public static Path resolveWritePath(String userPath, Path cwd, Path materialsRoot) {
+        return resolveWritePath(userPath, cwd, materialsRoot, List.of());
+    }
+
+    public static Path resolveWritePath(String userPath, Path cwd, Path materialsRoot, List<Path> extraReadOnlyRoots) {
         Path resolved = Path.of(userPath).isAbsolute()
                 ? Path.of(userPath).toAbsolutePath().normalize()
                 : Path.of(cwd.toString(), userPath).toAbsolutePath().normalize();
+        List<Path> roots = new java.util.ArrayList<>();
         if (materialsRoot != null) {
-            Path root = materialsRoot.toAbsolutePath().normalize();
-            if (resolved.startsWith(root)) {
+            roots.add(materialsRoot);
+        }
+        if (extraReadOnlyRoots != null) {
+            roots.addAll(extraReadOnlyRoots);
+        }
+        for (Path root : roots) {
+            if (root == null) {
+                continue;
+            }
+            Path normalizedRoot = root.toAbsolutePath().normalize();
+            if (resolved.startsWith(normalizedRoot)) {
                 throw new ForbiddenPathException("Write to digital space materials is not allowed");
             }
         }
