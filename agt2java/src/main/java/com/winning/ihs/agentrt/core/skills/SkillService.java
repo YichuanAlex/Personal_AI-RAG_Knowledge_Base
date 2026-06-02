@@ -197,7 +197,15 @@ public class SkillService {
     }
 
     private void contributeDigitalSpaceSkills(List<SkillInfo> discovered) {
-        for (ResourceEntry entry : ResourceService.INSTANCE.listByType(ResourceType.SKILL)) {
+        ResourceService resources = ResourceService.INSTANCE;
+        if (resources == null) {
+            return;
+        }
+        if (resources.listByType(ResourceType.SKILL).isEmpty() && ResourceService.isDigitalSpaceEnabled()) {
+            log.info("Digital space skill index empty, triggering scanAll()");
+            resources.scanAll();
+        }
+        for (ResourceEntry entry : resources.listByType(ResourceType.SKILL)) {
             try {
                 discovered.add(fileParser.loadSkillFile(entry.getFilePath(), entry.getSourceId()));
             } catch (SkillErrors.InvalidError | SkillErrors.NameMismatchError e) {

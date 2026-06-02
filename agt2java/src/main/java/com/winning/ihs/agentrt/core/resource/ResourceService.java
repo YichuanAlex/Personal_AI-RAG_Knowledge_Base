@@ -1,6 +1,7 @@
 package com.winning.ihs.agentrt.core.resource;
 
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
+import com.winning.ihs.agentrt.core.config.DigitalSpaceConfig;
 import com.winning.ihs.agentrt.core.config.McpConfig;
 import com.winning.ihs.agentrt.core.digitalspace.DigitalSpacePathResolver;
 import com.winning.ihs.agentrt.core.digitalspace.DigitalSpaceUserResolver;
@@ -45,7 +46,15 @@ public class ResourceService {
     }
 
     public static boolean isDigitalSpaceEnabled() {
-        return AgentRTProp.INSTANCE.getDigitalSpace().isConfigured();
+        DigitalSpaceConfig cfg = AgentRTProp.INSTANCE.getDigitalSpace();
+        if (cfg.isConfigured()) {
+            return true;
+        }
+        String repoRoot = cfg.getRepoRoot();
+        if (repoRoot == null || repoRoot.isBlank()) {
+            return false;
+        }
+        return Files.isDirectory(DigitalSpacePathResolver.repoRoot(AgentRTProp.INSTANCE));
     }
 
     /** 全量扫描 system + 已 checkout 的 users 仓库 */
@@ -133,24 +142,29 @@ public class ResourceService {
         return a2uiDirs;
     }
 
-    /** 将数字空间 MCP 合并进 AgentRTProp 并连接尚未连接的 server */
+    /** 将数字空间 MCP 合并进 AgentRTProp；若 McpClientService 已就绪则连接尚未连接的 server */
     public void registerNewMcps(AgentRTProp props) {
-        if (McpClientService.INSTANCE == null) return;
         Map<String, McpConfig> configured = props.getMcp();
         for (DigitalSpaceMcpLoader.McpResource resource : mcpResources) {
-            if (configured.containsKey(resource.name())) {
+            configured.putIfAbsent(resource.name(), resource.config());
+        }
+        if (McpClientService.INSTANCE == null) {
+            return;
+        }
+        for (DigitalSpaceMcpLoader.McpResource resource : mcpResources) {
+            String name = resource.name();
+            if (!resource.config().isEnabled()) {
+                McpClientService.INSTANCE.getStatusMap().putIfAbsent(name, "disabled");
                 continue;
             }
-            configured.put(resource.name(), resource.config());
-            if (!resource.config().isEnabled()) {
-                McpClientService.INSTANCE.getStatusMap().put(resource.name(), "disabled");
+            if ("connected".equals(McpClientService.INSTANCE.getStatusMap().get(name))) {
                 continue;
             }
             try {
-                McpClientService.INSTANCE.connect(resource.name());
-                log.info("Connected digital space MCP {} from {}", resource.name(), resource.sourceId());
+                McpClientService.INSTANCE.connect(name);
+                log.info("Connected digital space MCP {} from {}", name, resource.sourceId());
             } catch (Exception e) {
-                log.warn("Failed to connect digital space MCP {}: {}", resource.name(), e.getMessage());
+                log.warn("Failed to connect digital space MCP {}: {}", name, e.getMessage());
             }
         }
     }
@@ -170,25 +184,52 @@ public class ResourceService {
         if (!Files.isDirectory(repoRoot)) return;
 
         Path resourceRoot = DigitalSpacePathResolver.resolveResourceRoot(repoRoot);
+        scanSkillsUnder(allEntries, resourceRoot, sourceLabel, priority);
+        // 兼容 system/skills 与 system/resource/skills 并存（有 resource/ 时不再只扫 resource/skills）
+        if (!resourceRoot.equals(repoRoot)) {
+            scanSkillsUnder(allEntries, repoRoot, sourceLabel, priority);
+        }
 
-        Path skillsRoot = resourceRoot.resolve(ResourceType.SKILL.dirName());
-        allEntries.addAll(scanner.scanSkillRoots(skillsRoot, sourceLabel, priority));
-
-        Path mcpRoot = resourceRoot.resolve(ResourceType.MCP.dirName());
-        boolean userResourceLayout = !resourceRoot.equals(repoRoot);
-        List<DigitalSpaceMcpLoader.McpResource> mcpScanned = userResourceLayout
-                ? DigitalSpaceMcpLoader.scanUserMcpRoot(mcpRoot, sourceLabel, priority)
-                : DigitalSpaceMcpLoader.scanMcpDir(mcpRoot, sourceLabel, priority);
-        for (DigitalSpaceMcpLoader.McpResource mcp : mcpScanned) {
-            if (mcps.stream().noneMatch(m -> m.name().equals(mcp.name()))) {
-                mcps.add(mcp);
-            }
+        scanMcpUnder(mcps, resourceRoot, sourceLabel, priority);
+        if (!resourceRoot.equals(repoRoot)) {
+            scanMcpUnder(mcps, repoRoot, sourceLabel, priority);
         }
 
         Path a2uiRoot = resourceRoot.resolve(ResourceType.A2UI.dirName());
         if (Files.isDirectory(a2uiRoot)) {
             a2ui.add(new ResourceScanner.A2uiScanDir(sourceLabel, a2uiRoot));
             allEntries.addAll(scanner.scanA2uiRoots(a2uiRoot, sourceLabel, priority));
+        }
+    }
+
+    private void scanMcpUnder(List<DigitalSpaceMcpLoader.McpResource> mcps, Path base,
+                              String sourceLabel, int priority) {
+        Path mcpRoot = base.resolve(ResourceType.MCP.dirName());
+        for (DigitalSpaceMcpLoader.McpResource mcp :
+                DigitalSpaceMcpLoader.scanUserMcpRoot(mcpRoot, sourceLabel, priority)) {
+            if (mcps.stream().noneMatch(m -> m.name().equals(mcp.name()))) {
+                mcps.add(mcp);
+            }
+        }
+    }
+
+    private void scanSkillsUnder(List<ResourceEntry> allEntries, Path base, String sourceLabel, int priority) {
+        Path skillsRoot = base.resolve(ResourceType.SKILL.dirName());
+        if (!Files.isDirectory(skillsRoot)) {
+            return;
+        }
+        List<ResourceEntry> found = scanner.scanSkillRoots(skillsRoot, sourceLabel, priority);
+        for (ResourceEntry entry : found) {
+            boolean duplicate = allEntries.stream().anyMatch(
+                    e -> e.getType() == ResourceType.SKILL
+                            && e.getName().equals(entry.getName())
+                            && e.getFilePath().equals(entry.getFilePath()));
+            if (!duplicate) {
+                allEntries.add(entry);
+            }
+        }
+        if (!found.isEmpty()) {
+            log.debug("Scanned {} skills under {} (source={})", found.size(), skillsRoot, sourceLabel);
         }
     }
 

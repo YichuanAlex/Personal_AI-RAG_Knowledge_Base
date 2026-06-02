@@ -24,7 +24,7 @@ public class BundleLifecycleConfig {
         var log = org.slf4j.LoggerFactory.getLogger(BundleLifecycleConfig.class);
         AgentRTProp props = AgentRTProp.INSTANCE;
         DigitalSpaceLegacyBridge.apply(props);
-        if (props.getDigitalSpace().isConfigured()) {
+        if (props.getDigitalSpace().isConfigured() || ResourceService.isDigitalSpaceEnabled()) {
             try {
                 if (props.getDigitalSpace().getSystem().isConfigured()) {
                     DigitalSpaceSyncService.ensureRepo(props, DigitalSpaceRepoType.SYSTEM, null);
@@ -46,7 +46,7 @@ public class BundleLifecycleConfig {
             }
         }
         // digital_space 模式下资源由 Git pull / ResourceService 刷新，不走 legacy bundle 热重载
-        if (!props.getDigitalSpace().isConfigured()) {
+        if (!props.getDigitalSpace().isConfigured() && !ResourceService.isDigitalSpaceEnabled()) {
             if (BundleLoader.INSTANCE == null) {
                 new BundleLoader();
             }

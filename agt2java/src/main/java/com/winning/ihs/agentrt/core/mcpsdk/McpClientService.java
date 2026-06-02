@@ -40,6 +40,9 @@ public class McpClientService {
     public void init() { initAll(); } // Spring 生命周期回调 — 初始化所有 MCP 服务端
     /** 初始化所有已配置的 MCP 服务端 — 遍历配置并尝试连接，失败则安排重连 */
     public void initAll() {
+        if (ResourceService.INSTANCE != null && ResourceService.isDigitalSpaceEnabled()) {
+            ResourceService.INSTANCE.scanAll();
+        }
         Map<String, McpConfig> mcpConfigs = AgentRTProp.INSTANCE.getMcp();
         if (mcpConfigs == null || mcpConfigs.isEmpty()) {
             log.info("No MCP servers configured");
@@ -51,6 +54,9 @@ public class McpClientService {
             if (!config.isEnabled()) {
                 statusMap.put(name, "disabled"); // 标记为已禁用
                 log.info("MCP server {} is disabled", name);
+                continue;
+            }
+            if ("connected".equals(statusMap.get(name))) {
                 continue;
             }
             try {
@@ -66,13 +72,10 @@ public class McpClientService {
                     log.info("MCP server {} connection failed, scheduling reconnect (attempt 0)", name);
                 } else {
                     statusMap.put(name, "failed");
-                log.error("Failed to initialize MCP server {}: {}", name, e.getMessage());
+                    log.error("Failed to initialize MCP server {}: {}", name, e.getMessage());
+                }
             }
         }
-        if (ResourceService.INSTANCE != null && ResourceService.isDigitalSpaceEnabled()) {
-            ResourceService.INSTANCE.registerNewMcps(AgentRTProp.INSTANCE);
-        }
-    }
     }
     /** 连接指定 MCP 服务端 — 根据类型选择本地或远程连接方式，失败时安排重连 */
     public McpClientInfo connect(String name) {
