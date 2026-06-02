@@ -247,8 +247,12 @@ public class McpClientService {
             }
         }
         sb.append("</mcp_servers>\n");
-        sb.append("When you need MCP data, call mcp_search(query=\"your need\")")
-          .append(" to find the right tool. Then call the returned tool name directly.");
+        sb.append("<mcp_usage>\n");
+        sb.append("Individual MCP tools are NOT in your tool list (too many). Use this workflow:\n");
+        sb.append("1. mcp_search(query=\"what you need\") → returns tool_key\n");
+        sb.append("2. mcp_call(tool_key=\"...\", arguments=\"{...}\") → executes the MCP tool\n");
+        sb.append("mcp_status shows connection health only; it does not invoke clinical/data tools.\n");
+        sb.append("</mcp_usage>");
         return sb.toString();
     }
     /** 生成单个 server 的简要描述 — 取前 3 个工具名作为示例 */

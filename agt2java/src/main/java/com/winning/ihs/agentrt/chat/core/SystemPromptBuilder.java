@@ -15,6 +15,8 @@ import com.winning.ihs.agentrt.core.avatar.AvatarHelper;
 import com.winning.ihs.agentrt.core.skills.SkillService;
 import com.winning.ihs.agentrt.core.skills.SkillFmt;
 import com.winning.ihs.agentrt.chat.resolve.SystemPrompt;
+import com.winning.ihs.agentrt.core.config.AgentRTProp;
+import com.winning.ihs.agentrt.core.mcpsdk.McpClientService;
 
 import java.util.ArrayList;
 import java.util.Date;
@@ -102,6 +104,7 @@ public class SystemPromptBuilder {
         sb.append("</env>");
         sb.append(buildDigitalSpaceBlock());
         sb.append(buildAvatarConflictPolicyBlock(agent));
+        sb.append(buildMcpUsageBlock());
 
         if (extraSystemPrompt != null && !extraSystemPrompt.isBlank()) {
             sb.append("\n\n<patient-context>\n").append(extraSystemPrompt).append("\n</patient-context>");
@@ -172,6 +175,40 @@ public class SystemPromptBuilder {
             return "";
         }
         return "\n\n" + com.winning.ihs.agentrt.core.avatar.AvatarMemoryConflictPolicy.promptBlock();
+    }
+
+    /** MCP 连接与调用说明 — 搜索模式下注入 server 概要 + mcp_search/mcp_call 工作流 */
+    static String buildMcpUsageBlock() {
+        if (McpClientService.INSTANCE == null) {
+            return "";
+        }
+        int mcpToolCount;
+        try {
+            mcpToolCount = McpClientService.INSTANCE.getToolCallbacks().size();
+        } catch (Exception e) {
+            return "";
+        }
+        if (mcpToolCount <= 0) {
+            return "";
+        }
+        int threshold = AgentRTProp.INSTANCE.getMcpSearchThreshold();
+        if (mcpToolCount >= threshold) {
+            return "\n\n" + McpClientService.INSTANCE.buildServerSummary();
+        }
+        boolean zh = "zh".equalsIgnoreCase(AgentRTProp.INSTANCE.getLanguage());
+        if (zh) {
+            return "\n\n<mcp_tools>\n"
+                    + "已连接 MCP，工具以 {服务器名}_{工具名} 注册在你的工具列表中（例如 mdt_clinical_xxx）。\n"
+                    + "请直接调用带前缀的工具名，不要假设存在无前缀的 consultation_* 函数。\n"
+                    + "可用 mcp_status 查看连接状态。\n"
+                    + "</mcp_tools>";
+        }
+        return "\n\n<mcp_tools>\n"
+                + "MCP is connected. Tools appear in your tool list as {server}_{tool_name} "
+                + "(e.g. mdt_clinical_consultation_application_get_by_id).\n"
+                + "Invoke the prefixed name directly; bare names like consultation_* are not registered.\n"
+                + "Use mcp_status for connection health.\n"
+                + "</mcp_tools>";
     }
 
     private static String buildAgentIdentityGuard(String agentName) {
