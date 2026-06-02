@@ -215,7 +215,7 @@
 <body>
 
 <h1>灵犀智能体平台 · 超时治理架构</h1>
-<p class="page-meta">稳定运行 · 六层时间边界 · application.yml stability.* · v0.1 · 2026-06-01</p>
+<p class="page-meta">稳定运行 · 五层时间边界 · application.yml stability.* · v0.1 · 2026-06-01</p>
 
 <div class="main-layout">
 
@@ -266,12 +266,6 @@
         <div class="cv">30000 ms</div>
         <div class="cd">Hikari 建连</div>
         <span class="cs cs-ok">✅ DbConnectionPool</span>
-      </div>
-      <div class="cfg-card">
-        <div class="ck">share_sync_timeout</div>
-        <div class="cv">30000 ms</div>
-        <div class="cd">分享远端 HTTP 同步</div>
-        <span class="cs cs-todo">❌ 调用点待接线</span>
       </div>
       <div class="cfg-card">
         <div class="ck">web_fetch_connect_timeout</div>
@@ -427,23 +421,13 @@
 
 <div class="flow-arrow">
   <div class="flow-arrow-inner">
-    <span><span class="arrow-down">▼</span> <span class="write-flow">基础设施 · 非推理热路径</span></span>
+    <span><span class="arrow-down">▼</span> <span class="write-flow">集群调度（引用）· 非 stability 块</span></span>
   </div>
 </div>
 
-<!-- L5 L6 -->
-<div class="layer l5">
-  <div class="layer-header">L5 数据与分享 — share_sync_timeout（待接线）</div>
-  <div class="group">
-    <div class="item">
-      <div class="item-title">ShareSync / ShareService</div>
-      <div class="item-body">目标：HTTP 同步使用 getShareSyncTimeout() · 失败标记 dirty · 异步重试 · 不阻塞主会话</div>
-    </div>
-  </div>
-</div>
-
+<!-- L5 集群 -->
 <div class="layer l6" style="margin-top:6px;">
-  <div class="layer-header">L6 集群调度（agentcc）— 引用调度引擎 · 非 stability 块</div>
+  <div class="layer-header">L5 集群调度（agentcc）— 引用调度引擎 · 非 stability 块</div>
   <div class="group">
     <div class="item">
       <div class="item-title">任务 timeout · 慢任务 80% 预警</div>
@@ -540,7 +524,6 @@
         <tr><td class="cfg-key">queue_timeout</td><td class="cfg-val">300s</td><td>MainLoopRunner</td></tr>
         <tr><td class="cfg-key">interaction_timeout</td><td class="cfg-val">300s</td><td>⚠️ 待接线</td></tr>
         <tr><td class="cfg-key">db_connection_timeout</td><td class="cfg-val">30s</td><td>DbConnectionPool</td></tr>
-        <tr><td class="cfg-key">share_sync_timeout</td><td class="cfg-val">30s</td><td>待接线</td></tr>
         <tr><td class="cfg-key">web_fetch_*</td><td class="cfg-val">10s/30s</td><td>NetHttpTemplates</td></tr>
       </table>
     </div>
@@ -622,7 +605,6 @@
         <div class="status-item status-done"><strong>✅ subtask</strong>LoopSubtask 300s</div>
         <div class="status-item status-partial"><strong>⚠️ web_fetch YAML</strong>bindStability 未解析</div>
         <div class="status-item status-partial"><strong>⚠️ interaction</strong>配置已绑 · 运行时待闭环</div>
-        <div class="status-item status-todo"><strong>❌ share_sync</strong>HTTP 未接线</div>
         <div class="status-item status-todo"><strong>❌ 指标</strong>agentrt_timeout_total</div>
       </div>
     </div>
@@ -638,7 +620,7 @@
         <strong>P0</strong> bindStability 补 web_fetch_* · Bash 文档统一 30s<br><br>
         <strong>P1</strong> interaction_timeout 接线 · ResumeWorker TTL · E2E<br><br>
         <strong>P2</strong> 分域指标与结构化超时日志<br><br>
-        <strong>P3</strong> subtask/bash 默认入 stability · share_sync 接线
+        <strong>P3</strong> subtask/bash 默认入 stability
       </div>
     </div>
   </div>
@@ -654,7 +636,7 @@
         多智能体.html — L4 子任务 / abort 级联<br>
         MCP设计.html — toolTimeoutMs 独立域<br>
         交互设计.html — L3 人机超时事件<br>
-        调度引擎.html — L6 任务 timeout<br>
+        调度引擎.html — L5 任务 timeout<br>
         设计方案/超时治理.md — 完整文字规范
       </div>
     </div>

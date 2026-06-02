@@ -13,8 +13,8 @@ import com.winning.ihs.agentrt.chat.state.ProcessorContext;
  * TS RetryHandler.handle(e, ctx):
  * 1. Convert error to MessageV2.fromError
  * 2. Check if error is retryable via SessionRetry.retryable(error)
- * 3. If retryable and attempts < RETRY_MAX_ATTEMPTS → sleep with backoff, return true (continue)
- * 4. If not retryable or max attempts reached → write error to message, publish Session.Event.Error, return false (break)
+ * 3. If retryable and attempts < RETRY_MAX_ATTEMPTS → log + sleep with backoff, return true (continue); no SSE (Withholding)
+ * 4. If not retryable or max attempts reached → write error to message, return false (break); terminal error via AfterLoopHandler message.updated
  *
  * P2 增强：遍历异常链查找 WebClientResponseException，提取 HTTP 响应体用于错误分类和日志。
  * DashScope 等 LLM 提供商返回 400 时，真正的错误信息在响应体中，e.getMessage() 只有 "400 Bad Request"。
@@ -56,16 +56,10 @@ public class RetryHandler {
             ctx.setAttempt(nextAttempt);
             long delay = calculateDelay(nextAttempt);
 
-            log.warn("Retryable error on attempt {} for session {} (sleeping {}ms): {}",
-                    nextAttempt, ctx.getSessionID(), delay, errorMessage);
+            log.warn("Retryable error on attempt {}/{} for session {} (sleeping {}ms, no SSE): {}",
+                    nextAttempt, RETRY_MAX_ATTEMPTS, ctx.getSessionID(), delay, errorMessage);
 
-            ctx.emit("prompt.retry", java.util.Map.of(
-                    "attempt", nextAttempt,
-                    "message", errorMessage,
-                    "nextDelay", delay
-            ));
-
-            // Sleep with backoff (mirrors TS SessionRetry.sleep)
+            // Sleep with backoff (mirrors TS SessionRetry.sleep); withholding — no prompt.retry broadcast
             try {
                 Thread.sleep(delay);
             } catch (InterruptedException ie) {

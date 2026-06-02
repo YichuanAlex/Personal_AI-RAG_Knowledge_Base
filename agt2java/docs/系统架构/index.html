@@ -108,30 +108,24 @@
 <h1>灵犀智能体平台 · 架构全景</h1>
 <p class="subtitle">稳定运行 · 易用好用 · 系统集成 — 点击卡片进入架构图</p>
 
-<!-- ===== 总览 ===== -->
-<div class="section-header">总览</div>
+<!-- ===== 稳定运行 ===== -->
+<div class="section-header">稳定运行</div>
 <div class="card-grid">
 
   <a href="整体架构.html" class="card">
     <div class="card-bar cb-blue"></div>
     <div class="card-body">
-      <div class="card-num">00</div>
+      <div class="card-num">01</div>
       <div class="card-title">整体架构</div>
       <span class="card-tag tag-blue">系统设计</span>
       <div class="card-desc">部署拓扑与配置分发，多仓库协同、热加载、整体分层架构</div>
     </div>
   </a>
 
-</div>
-
-<!-- ===== 稳定运行 ===== -->
-<div class="section-header">稳定运行</div>
-<div class="card-grid">
-
   <a href="推理循环.html" class="card">
     <div class="card-bar cb-red"></div>
     <div class="card-body">
-      <div class="card-num">01</div>
+      <div class="card-num">02</div>
       <div class="card-title">推理循环</div>
       <span class="card-tag tag-red">推理</span>
       <div class="card-desc">三层循环、ErrorClassifier 九分类、自愈状态机与流式优先</div>
@@ -141,7 +135,7 @@
   <a href="压缩体系.html" class="card">
     <div class="card-bar cb-purple"></div>
     <div class="card-body">
-      <div class="card-num">02</div>
+      <div class="card-num">03</div>
       <div class="card-title">压缩体系</div>
       <span class="card-tag tag-purple">压缩</span>
       <div class="card-desc">六层渐进式保障，SnipCompact → PTL Emergency，TokenBudget 管理</div>
@@ -151,72 +145,62 @@
   <a href="规划模式.html" class="card">
     <div class="card-bar cb-green"></div>
     <div class="card-body">
-      <div class="card-num">03</div>
+      <div class="card-num">04</div>
       <div class="card-title">规划模式</div>
       <span class="card-tag tag-green">长任务</span>
       <div class="card-desc">Plan 生命周期、Step 状态机、Fork 子任务、人机协作收敛</div>
     </div>
   </a>
 
-  <a href="超时治理.html" class="card">
-    <div class="card-bar cb-red"></div>
-    <div class="card-body">
-      <div class="card-num">04</div>
-      <div class="card-title">超时治理</div>
-      <span class="card-tag tag-red">超时</span>
-      <div class="card-desc">stability.* 六层时间边界，queue/fetch/stream_chunk/工具/交互/子任务</div>
-    </div>
-  </a>
-
-  <a href="权限设计.html" class="card">
-    <div class="card-bar cb-red"></div>
-    <div class="card-body">
-      <div class="card-num">05</div>
-      <div class="card-title">权限设计</div>
-      <span class="card-tag tag-red">权限</span>
-      <div class="card-desc">六层纵深防御 + 审计旁路，工具/MCP/A2UI 授权与默认拒绝</div>
-    </div>
-  </a>
-
   <a href="工具架构.html" class="card">
     <div class="card-bar cb-orange"></div>
     <div class="card-body">
-      <div class="card-num">06</div>
+      <div class="card-num">05</div>
       <div class="card-title">工具架构</div>
       <span class="card-tag tag-orange">工具</span>
       <div class="card-desc">六层工具系统，内置 bash/read/write、Hook 生命周期与执行沙箱</div>
     </div>
   </a>
 
+  <a href="权限设计.html" class="card">
+    <div class="card-bar cb-red"></div>
+    <div class="card-body">
+      <div class="card-num">06</div>
+      <div class="card-title">权限设计</div>
+      <span class="card-tag tag-red">权限</span>
+      <div class="card-desc">六层纵深防御 + 审计旁路，工具/MCP/A2UI 授权与默认拒绝</div>
+    </div>
+  </a>
+
+  <a href="超时治理.html" class="card">
+    <div class="card-bar cb-red"></div>
+    <div class="card-body">
+      <div class="card-num">07</div>
+      <div class="card-title">超时治理</div>
+      <span class="card-tag tag-red">超时</span>
+      <div class="card-desc">stability.* 五层时间边界，queue/fetch/stream_chunk/工具/交互/子任务</div>
+    </div>
+  </a>
+
   <a href="SSE设计.html" class="card">
     <div class="card-bar cb-teal"></div>
     <div class="card-body">
-      <div class="card-num">07</div>
+      <div class="card-num">08</div>
       <div class="card-title">SSE 流式机制</div>
       <span class="card-tag tag-teal">SSE 流式</span>
       <div class="card-desc">GlobalBus、StreamDispatch、Chunk 三分类、ToolState 与 session 事件</div>
     </div>
   </a>
 
-  <div class="card card-placeholder">
-    <div class="card-bar cb-gray"></div>
-    <div class="card-body">
-      <div class="card-num">08</div>
-      <div class="card-title">存储设计</div>
-      <span class="card-tag tag-gray">待补充</span>
-      <div class="card-desc">会话/消息/文件/压缩与数字空间存储分层，持久化与 Git 协同（架构图待制作）</div>
-    </div>
-  </div>
-
-  <div class="card card-placeholder">
-    <div class="card-bar cb-gray"></div>
+  <a href="存储设计.html" class="card">
+    <div class="card-bar cb-slate"></div>
     <div class="card-body">
       <div class="card-num">09</div>
-      <div class="card-title">集群运行</div>
-      <span class="card-tag tag-gray">待补充</span>
-      <div class="card-desc">执行器多实例、路由亲和、健康检查与故障转移（架构图待制作）</div>
+      <div class="card-title">存储设计</div>
+      <span class="card-tag tag-slate">存储</span>
+      <div class="card-desc">L1–L5 五层存储、19 张 DB 表、JSON KV 与 Git 工作树、压缩双路径</div>
     </div>
-  </div>
+  </a>
 
 </div>
 
@@ -224,13 +208,13 @@
 <div class="section-header">易用好用</div>
 <div class="card-grid">
 
-  <a href="工具架构.html" class="card">
-    <div class="card-bar cb-orange"></div>
+  <a href="交互设计.html" class="card">
+    <div class="card-bar cb-green"></div>
     <div class="card-body">
       <div class="card-num">10</div>
-      <div class="card-title">CLI 工具</div>
-      <span class="card-tag tag-orange">CLI</span>
-      <div class="card-desc">内置 bash/read/write、CLI 桥接 MCP、Hook 生命周期（详见工具架构）</div>
+      <div class="card-title">交互设计</div>
+      <span class="card-tag tag-green">人机交互</span>
+      <div class="card-desc">Ask / await_surface / display_surface，agentrt-chatmsg 展示面</div>
     </div>
   </a>
 
@@ -294,13 +278,13 @@
     </div>
   </a>
 
-  <a href="交互设计.html" class="card">
-    <div class="card-bar cb-green"></div>
+  <a href="工具架构.html" class="card">
+    <div class="card-bar cb-orange"></div>
     <div class="card-body">
       <div class="card-num">17</div>
-      <div class="card-title">交互设计</div>
-      <span class="card-tag tag-green">人机交互</span>
-      <div class="card-desc">Ask / await_surface / display_surface，agentrt-chatmsg 展示面</div>
+      <div class="card-title">CLI 工具</div>
+      <span class="card-tag tag-orange">CLI</span>
+      <div class="card-desc">内置 bash/read/write、CLI 桥接 MCP、Hook 生命周期（详见工具架构）</div>
     </div>
   </a>
 
@@ -353,7 +337,7 @@
 </div>
 
 <p class="footer-note">
-  共 19 张可浏览架构图 + 2 项待补充（存储设计、集群运行）<br>
+  共 20 张可浏览架构图<br>
   设计方案见 agt2java/docs/设计方案/
 </p>
 

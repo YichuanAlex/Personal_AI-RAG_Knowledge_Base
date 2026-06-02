@@ -399,8 +399,8 @@
         <div class="item-body">toolTimeoutMs 默认 30s · McpTimeoutException · 触发重连评估</div>
       </div>
       <div class="item">
-        <div class="item-title">大输出 ❌</div>
-        <div class="item-body">McpResultProcessor 待做 · maxOutputChars=25000 · 截断/落盘</div>
+        <div class="item-title">大输出 ✅</div>
+        <div class="item-body">ToolInvoker → ToolResultStorage（非独立 McpResultProcessor）· 超 50K 字符落盘 · 头尾预览 + 路径注入上下文 · MCP 与内置工具共用</div>
       </div>
       <div class="item">
         <div class="item-title">凭证脱敏 ❌</div>
@@ -590,7 +590,7 @@
         <div class="status-item status-done"><strong>✅ REST 管理</strong>McpFacade/Controller</div>
         <div class="status-item status-partial"><strong>⚠️ server 概要</strong>未接入 System Prompt</div>
         <div class="status-item status-partial"><strong>⚠️ tools_changed</strong>仅广播无 refresh</div>
-        <div class="status-item status-todo"><strong>❌ 大输出</strong>McpResultProcessor</div>
+        <div class="status-item status-done"><strong>✅ 大输出</strong>ToolResultStorage · 落盘+预览注入</div>
         <div class="status-item status-todo"><strong>❌ 脱敏/注入</strong>Sanitizer/Scanner</div>
       </div>
     </div>
@@ -605,7 +605,7 @@
     <div class="flow-section-body">
       <div class="step">
         <strong>Phase 1 P0</strong>（进行中 ~60%）<br>
-        搜索/熔断/超时 ✅ · 概要注入 ⚠️ · 大输出/脱敏 ❌<br><br>
+        搜索/熔断/超时 ✅ · 大输出落盘 ✅ · 概要注入 ⚠️ · 脱敏 ❌<br><br>
         <strong>Phase 2 P1</strong> 注入检测 · 注解 · 企业管控 · env 过滤<br><br>
         <strong>Phase 3 P2</strong> 指标 · 状态 enum · 工具 refresh · WebSocket<br><br>
         <strong>Phase 4 P3</strong> Elicitation · Hub 拆分 · Registry 封装
@@ -624,7 +624,7 @@
         1. &lt;30 全量注入 · 2. ≥30 概要+mcp_search<br>
         3. search→call 链路 · 4. 技能 bypass<br>
         5. 熔断三态 · 6. 超时重连<br>
-        7. 大输出截断/落盘 · 8. 凭证脱敏<br>
+        7. 大输出落盘+预览注入 ✅ · 8. 凭证脱敏<br>
         9. 注入检测 · 10. 企业 exclusive
       </div>
     </div>

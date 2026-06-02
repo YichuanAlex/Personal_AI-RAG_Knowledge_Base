@@ -124,7 +124,7 @@ public class SessionProcessor {
                             List<ChatMessage> currentMsgs =
                                     CompactService.INSTANCE.getLLMMessages(sessionId);
                             boolean overflow = CompactBridge.INSTANCE.isOverflow(
-                                    sessionId, currentMsgs, modelId, null);
+                                    sessionId, currentMsgs, modelId, null, EntryPoint.POST_CHECK);
                             if (overflow) {
                                 log.warn("[POST_CHECK] Overflow detected after tool execution, "
                                         + "session={}, running compaction pipeline", sessionId);

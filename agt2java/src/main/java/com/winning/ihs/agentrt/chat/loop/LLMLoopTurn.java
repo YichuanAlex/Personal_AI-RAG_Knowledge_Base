@@ -6,6 +6,8 @@ import org.slf4j.LoggerFactory;
 import com.winning.ihs.agentrt.base.service.*;
 import com.winning.ihs.agentrt.base.utils.GlobalBus;
 import com.winning.ihs.agentrt.base.utils.Identifier;
+import com.winning.ihs.agentrt.chat.compact.CompactService;
+import com.winning.ihs.agentrt.chat.compact.PipelineResult;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.project.Instance;
 import com.winning.ihs.agentrt.core.provider.ChatModelFactory;
@@ -75,7 +77,19 @@ public class LLMLoopTurn {
                 RequestCtx.currentUserId());
         PromptTemplate template = getPromptTemplate(agentName, agent, sessionId);
 
-        insertAgentSwitchReminder(input, agentName, agent, msgs);
+        // PRE_CHECK: Turn 开始前检测并压缩（在创建 assistant 消息之前）
+        PipelineResult preCheckResult = CompactBridge.INSTANCE.runPreCheckIfNeeded(sessionId, modelId);
+        if (preCheckResult != null && preCheckResult.isFatal()) {
+            log.warn("[PRE_CHECK] Compaction pipeline returned fatal for session {}, stopping turn", sessionId);
+            return TurnResult.STOP;
+        }
+
+        boolean usePipeline = AgentRTProp.INSTANCE.getCompaction().isUsePipeline();
+        List<ChatMessage> promptMsgs = usePipeline
+                ? CompactService.INSTANCE.getLLMMessages(sessionId)
+                : msgs;
+
+        insertAgentSwitchReminder(input, agentName, agent, promptMsgs);
 
         // 2. 创建 assistant message
         String parentID = lastUser != null ? lastUser.getId() : "";
@@ -115,7 +129,7 @@ public class LLMLoopTurn {
                 aiMessages.add(new SystemMessage(segment));
             }
         }
-        aiMessages.addAll(MessageConverter.toModelMessages(msgs));
+        aiMessages.addAll(MessageConverter.toModelMessages(promptMsgs));
 
         // Memory preload (step 1 only)
         AgentRTProp props = AgentRTProp.INSTANCE;
@@ -139,7 +153,7 @@ public class LLMLoopTurn {
                 ctx, aiMessages, toolCallbacks, chatModel, modelId, sessionId);
         AfterLoopResult result = SessionProcessor.process(processInput);
 
-        String userText = userTextFrom(msgs, lastUser);
+        String userText = userTextFrom(promptMsgs, lastUser);
         if (userText.isBlank()) {
             userText = lastUserTextInSession(sessionId);
         }

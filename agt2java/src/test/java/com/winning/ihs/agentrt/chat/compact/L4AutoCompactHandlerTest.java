@@ -30,6 +30,7 @@ class L4AutoCompactHandlerTest {
     void setUp() {
         handler = new L4AutoCompactHandler();
         config = new CompactionConfig();
+        config.getAutoCompact().setUseLlmSummary(false);
     }
 
     // ==== 辅助方法 ====
@@ -269,6 +270,37 @@ class L4AutoCompactHandlerTest {
         List<ChatMessage> messages = buildMessageList(50);
         List<ChatMessage> result = handlerNoCb.execute(messages, config, "sess_test");
         assertEquals(21, result.size());
+    }
+
+    @Test
+    void execute_llmSummaryUsedWhenEnabled() {
+        L4LlmSummarizer mockSummarizer = new L4LlmSummarizer(messages -> "LLM 生成的摘要内容");
+        L4AutoCompactHandler llmHandler = new L4AutoCompactHandler(null, mockSummarizer);
+        CompactionConfig llmConfig = new CompactionConfig();
+        llmConfig.getAutoCompact().setUseLlmSummary(true);
+
+        List<ChatMessage> messages = buildMessageList(50);
+        List<ChatMessage> result = llmHandler.execute(messages, llmConfig, "sess_test");
+
+        assertEquals(21, result.size());
+        String summaryText = extractText(result.get(0));
+        assertEquals("LLM 生成的摘要内容", summaryText);
+    }
+
+    @Test
+    void execute_llmFailureFallsBackToRuleBased() {
+        L4LlmSummarizer failingSummarizer = new L4LlmSummarizer(messages -> {
+            throw new RuntimeException("LLM unavailable");
+        });
+        L4AutoCompactHandler llmHandler = new L4AutoCompactHandler(null, failingSummarizer);
+        CompactionConfig llmConfig = new CompactionConfig();
+        llmConfig.getAutoCompact().setUseLlmSummary(true);
+
+        List<ChatMessage> messages = buildMessageList(50);
+        List<ChatMessage> result = llmHandler.execute(messages, llmConfig, "sess_test");
+
+        String summaryText = extractText(result.get(0));
+        assertTrue(summaryText.contains("[compact summary]"), "LLM 失败应降级规则摘要");
     }
 
     // ==== 7. summaryEndIndex 调整逻辑 ====

@@ -97,7 +97,7 @@ class MemoryConfigBinder {
         else if (m.get("max_sessions_per_run") instanceof Number n) ltc.setMaxSessionsPerRun(n.intValue());
     }
 
-    /** 绑定稳定性超时配置 — 解析 LLM 请求/流式/排队/交互/数据库/分享同步各超时参数 */
+    /** 绑定稳定性超时配置 — 解析 LLM 请求/流式/排队/交互/数据库等各超时参数 */
     static void bindStability(AgentRTProp props, Map<String, Object> m) {
         if (m == null) return;
         StabilityConfig s = props.getStability();
@@ -106,6 +106,5 @@ class MemoryConfigBinder {
         if (m.get("queue_timeout") instanceof Number n) s.setQueueTimeout(n.intValue());
         if (m.get("interaction_timeout") instanceof Number n) s.setInteractionTimeout(n.intValue());
         if (m.get("db_connection_timeout") instanceof Number n) s.setDbConnectionTimeout(n.intValue());
-        if (m.get("share_sync_timeout") instanceof Number n) s.setShareSyncTimeout(n.intValue());
     }
 }

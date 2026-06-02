@@ -83,13 +83,6 @@
   .config .item { border-left: 3px solid #8e44ad; }
   .config .item-title { color: #8e44ad; }
 
-  /* 管理层 - 橙色系 */
-  .mgmt .layer-header { background: #e67e22; }
-  .mgmt .group { background: #fef5e7; border: 1px solid #e67e22; }
-  .mgmt .group-title { color: #d35400; }
-  .mgmt .item { border-left: 3px solid #e67e22; }
-  .mgmt .item-title { color: #d35400; }
-
   /* 支撑层 - 灰蓝色 */
   .support .layer-header { background: #5d6d7e; }
   .support .group { background: #f2f4f4; border: 1px solid #5d6d7e; }
@@ -486,48 +479,6 @@
   </div>
 </div>
 
-<!-- 层间流向 -->
-<div class="flow-arrow">
-  <div class="flow-arrow-inner">
-    <span><span class="arrow-down">▼</span> <span class="write-flow">管理员编辑 → git push 发布</span></span>
-    <span><span class="arrow-up">▲</span> <span class="read-flow">gentcc 配置中心（未来）</span></span>
-  </div>
-</div>
-
-<!-- 管理层 -->
-<div class="layer mgmt">
-  <div class="layer-header">管理层 — gentcc 配置中心（未来规划）</div>
-  <div class="group">
-    <div class="group-title">六大核心功能</div>
-    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
-      <div class="item">
-        <div class="item-title">配置编辑</div>
-        <div class="item-body">Web 界面编辑 agent · skills · mcp · dbs 等配置</div>
-      </div>
-      <div class="item">
-        <div class="item-title">版本管理</div>
-        <div class="item-body">每次编辑产生新 commit，支持历史查看与回滚</div>
-      </div>
-      <div class="item">
-        <div class="item-title">灰度发布</div>
-        <div class="item-body">staging 分支验证 → 合并 main → 全量生效</div>
-      </div>
-      <div class="item">
-        <div class="item-title">权限控制</div>
-        <div class="item-body">按分身/智能体分配编辑权限</div>
-      </div>
-      <div class="item">
-        <div class="item-title">仓库管理</div>
-        <div class="item-body">自动创建/删除 Gitea 仓库，维护注册表并下发</div>
-      </div>
-      <div class="item">
-        <div class="item-title">变更通知</div>
-        <div class="item-body">push 后推送到钉钉/企微通知相关人</div>
-      </div>
-    </div>
-  </div>
-</div>
-
 <!-- 支撑层 -->
 <div class="layer support">
   <div class="layer-header">支撑层 — 基础设施服务</div>
@@ -670,21 +621,6 @@
     </div>
   </div>
 
-  <!-- 灰度发布 -->
-  <div class="flow-section">
-    <div class="flow-section-title">
-      灰度发布策略（未来）
-      <span class="badge badge-orange">gentcc</span>
-    </div>
-    <div class="flow-section-body">
-      <div class="step">
-        staging 分支：部分节点拉取验证<br>
-        main 分支：验证通过后合并，全量生效<br>
-        支持按节点粒度控制发布范围
-      </div>
-    </div>
-  </div>
-
   <!-- 待定事项 -->
   <div class="flow-section">
     <div class="flow-section-title">
@@ -693,10 +629,8 @@
     </div>
     <div class="flow-section-body">
       <div class="step">
-        · gentcc 配置中心的详细功能规格<br>
         · 热加载引擎具体实现方案（Java/Python/Go）<br>
         · 敏感信息处理（db密码不入仓库，需 vault）<br>
-        · 灰度发布的分支策略细节<br>
         · 集群节点分身分配策略<br>
         · 仓库注册表动态更新机制
       </div>

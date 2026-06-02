@@ -83,6 +83,12 @@ class ExtendedConfigBinder {
             else if (autoCompactMap.get("max_consecutive_failures") instanceof Number n) props.getCompaction().getAutoCompact().setMaxConsecutiveFailures(n.intValue());
             if (autoCompactMap.get("autoCompactBuffer") instanceof Number n) props.getCompaction().getAutoCompact().setAutoCompactBuffer(n.intValue());
             else if (autoCompactMap.get("auto_compact_buffer") instanceof Number n) props.getCompaction().getAutoCompact().setAutoCompactBuffer(n.intValue());
+            if (autoCompactMap.get("maxCharsPerSummaryMsg") instanceof Number n) props.getCompaction().getAutoCompact().setMaxCharsPerSummaryMsg(n.intValue());
+            else if (autoCompactMap.get("max_chars_per_summary_msg") instanceof Number n) props.getCompaction().getAutoCompact().setMaxCharsPerSummaryMsg(n.intValue());
+            if (autoCompactMap.get("useLlmSummary") instanceof Boolean b) props.getCompaction().getAutoCompact().setUseLlmSummary(b);
+            else if (autoCompactMap.get("use_llm_summary") instanceof Boolean b) props.getCompaction().getAutoCompact().setUseLlmSummary(b);
+            if (autoCompactMap.get("useStructuralFallback") instanceof Boolean b) props.getCompaction().getAutoCompact().setUseStructuralFallback(b);
+            else if (autoCompactMap.get("use_structural_fallback") instanceof Boolean b) props.getCompaction().getAutoCompact().setUseStructuralFallback(b);
         }
         // ===== emergency L5 紧急降级 =====
         Map<String, Object> emergencyMap = (Map<String, Object>) compMap.get("emergency");
