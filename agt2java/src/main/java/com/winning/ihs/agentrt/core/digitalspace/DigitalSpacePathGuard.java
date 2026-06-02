@@ -104,31 +104,42 @@ public final class DigitalSpacePathGuard {
         }
     }
 
-    /** write 工具：禁止写入数字空间只读区（materials + system 资源 + 当前 skill 目录） */
+    /**
+     * write/edit 路径解析。
+     * <ul>
+     *   <li>已绑定 materialsRoot：仅允许写入该资料根下（禁止 ../ 逃逸、.agent 等禁入段、system/skills 等只读根）</li>
+     *   <li>未绑定：相对路径解析到会话 cwd</li>
+     * </ul>
+     */
     public static Path resolveWritePath(String userPath, Path cwd, Path materialsRoot) {
         return resolveWritePath(userPath, cwd, materialsRoot, List.of());
     }
 
     public static Path resolveWritePath(String userPath, Path cwd, Path materialsRoot, List<Path> extraReadOnlyRoots) {
+        if (materialsRoot != null) {
+            Path resolved = resolveReadPathUnderRoot(userPath, materialsRoot);
+            assertWritableNotUnderReadOnlyRoots(resolved, extraReadOnlyRoots);
+            return resolved;
+        }
         Path resolved = Path.of(userPath).isAbsolute()
                 ? Path.of(userPath).toAbsolutePath().normalize()
                 : Path.of(cwd.toString(), userPath).toAbsolutePath().normalize();
-        List<Path> roots = new java.util.ArrayList<>();
-        if (materialsRoot != null) {
-            roots.add(materialsRoot);
+        assertWritableNotUnderReadOnlyRoots(resolved, extraReadOnlyRoots);
+        return resolved;
+    }
+
+    private static void assertWritableNotUnderReadOnlyRoots(Path resolved, List<Path> readOnlyRoots) {
+        if (readOnlyRoots == null) {
+            return;
         }
-        if (extraReadOnlyRoots != null) {
-            roots.addAll(extraReadOnlyRoots);
-        }
-        for (Path root : roots) {
+        for (Path root : readOnlyRoots) {
             if (root == null) {
                 continue;
             }
             Path normalizedRoot = root.toAbsolutePath().normalize();
             if (resolved.startsWith(normalizedRoot)) {
-                throw new ForbiddenPathException("Write to digital space materials is not allowed");
+                throw new ForbiddenPathException("Write to read-only path is not allowed: " + resolved);
             }
         }
-        return resolved;
     }
 }
