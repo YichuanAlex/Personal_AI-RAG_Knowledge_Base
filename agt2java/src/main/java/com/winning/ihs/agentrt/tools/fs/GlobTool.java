@@ -7,6 +7,7 @@ import org.slf4j.LoggerFactory;
 import com.winning.ihs.agentrt.tools.base.ToolDefintion;
 import com.winning.ihs.agentrt.tools.base.ToolInfo;
 import org.springframework.ai.tool.annotation.Tool;
+import com.winning.ihs.agentrt.base.server.RequestCtx;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.digitalspace.DigitalSpacePathGuard;
 
@@ -73,8 +74,11 @@ public class GlobTool {
             PathMatcher matcher = FileSystems.getDefault().getPathMatcher("glob:" + pattern);
             List<FileEntry> entries = new ArrayList<>();
 
+            Path materialsRoot = RequestCtx.currentMaterialsRoot();
             try (var stream = Files.walk(baseDir)) {
                 stream.filter(Files::isRegularFile)
+                      .filter(p -> materialsRoot == null
+                              || DigitalSpacePathGuard.isVisibleUnderMaterialsRoot(materialsRoot, p))
                       .filter(p -> matcher.matches(baseDir.relativize(p)))
                       .forEach(p -> {
                           try {

@@ -43,9 +43,9 @@ class DigitalSpacePathResolverTest {
     }
 
     @Test
-    void userRepoPathIncludesUserId() {
+    void userRepoPathIncludesUserPrefix() {
         Path userRepo = DigitalSpacePathResolver.userRepo(Path.of("/data/repos"), "zhangsan");
-        assertThat(userRepo).isEqualTo(Path.of("/data/repos/users/zhangsan"));
+        assertThat(userRepo).isEqualTo(Path.of("/data/repos/users/user-zhangsan"));
     }
 
     @Test

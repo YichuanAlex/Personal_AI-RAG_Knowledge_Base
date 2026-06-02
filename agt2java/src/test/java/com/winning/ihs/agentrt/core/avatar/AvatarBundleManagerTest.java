@@ -55,6 +55,6 @@ class AvatarBundleManagerTest {
         AvatarBundleManager manager = AvatarBundleManager.fromConfig();
         assertThat(manager).isNotNull();
         assertThat(manager.getLocalPath("zhangsan")).isEqualTo(
-                tempDir.resolve("avatar-spaces/repos/users/zhangsan").toAbsolutePath().normalize());
+                tempDir.resolve("avatar-spaces/repos/users/user-zhangsan").toAbsolutePath().normalize());
     }
 }

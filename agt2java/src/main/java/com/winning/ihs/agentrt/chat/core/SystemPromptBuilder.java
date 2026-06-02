@@ -150,10 +150,16 @@ public class SystemPromptBuilder {
         sb.append("  materials_root: ").append(ref.materialsRoot()).append("\n");
         if ("zh".equalsIgnoreCase(com.winning.ihs.agentrt.core.config.AgentRTProp.INSTANCE.getLanguage())) {
             sb.append("  note: 用户业务资料在 materials_root。read/list/grep/glob 未指定路径时以此目录为根；")
-                    .append("仅可读此目录，不可访问其他分身或 resource/。\n");
+                    .append("仅可读此目录，不可访问其他分身或 resource/。")
+                    .append(".agent/ 为系统运行时配置（已通过身份段加载，fs 工具不可读）；")
+                    .append("用户询问数字空间有哪些文件/内容时，只依据 files 或 list 工具结果回答，")
+                    .append("不得列举 .agent/ 下文件，不得声称 read 读到了 .agent 内容。\n");
         } else {
             sb.append("  note: User materials live under materials_root. read/list/grep/glob default to this directory; ")
-                    .append("only this space is readable.\n");
+                    .append("only this space is readable. ")
+                    .append(".agent/ is internal runtime config (loaded via identity segment, not readable via fs tools). ")
+                    .append("When asked what is in the digital space, answer only from files or successful list output; ")
+                    .append("do not enumerate .agent/ or claim read access to it.\n");
         }
         sb.append("  files: ").append(files).append("\n");
         sb.append("</digital-space>");

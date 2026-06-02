@@ -53,6 +53,27 @@ class DigitalSpaceFsToolsTest {
     }
 
     @Test
+    void listHidesDotAgentUnderMaterialsRoot() throws Exception {
+        Path materials = tempDir.resolve("avatar-a");
+        Files.createDirectories(materials.resolve(".agent"));
+        Files.writeString(materials.resolve(".agent/IDENTITY.md"), "secret");
+        Files.writeString(materials.resolve("note.pdf"), "ok");
+
+        RequestCtx.setDigitalSpaceRef(new DigitalSpaceSpaceRef(
+                DigitalSpaceSpaceRef.SpaceType.AVATAR,
+                "bot-a",
+                materials,
+                null,
+                "avatar-a",
+                "user-1"));
+
+        ListTool tool = new ListTool();
+        @SuppressWarnings("unchecked")
+        List<Map<String, Object>> files = (List<Map<String, Object>>) tool.list(null).get("files");
+        assertThat(files).extracting(m -> m.get("name")).containsExactly("note.pdf");
+    }
+
+    @Test
     void readRejectsSiblingAvatarFile() throws Exception {
         Path usersRoot = tempDir.resolve("users");
         Path avatarA = usersRoot.resolve("avatar-a-repo");

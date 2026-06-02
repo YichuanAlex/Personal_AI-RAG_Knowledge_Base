@@ -46,6 +46,7 @@ class SystemPromptBuilderDigitalSpaceTest {
         assertThat(block).contains("materials_root: " + materials.toAbsolutePath().normalize());
         assertThat(block).contains("doc.pdf");
         assertThat(block).contains("runtime_id: nutrition_bot");
+        assertThat(block).contains(".agent/");
     }
 
     @Test

@@ -7,6 +7,7 @@ import org.slf4j.LoggerFactory;
 import com.winning.ihs.agentrt.tools.base.ToolDefintion;
 import com.winning.ihs.agentrt.tools.base.ToolInfo;
 import org.springframework.ai.tool.annotation.Tool;
+import com.winning.ihs.agentrt.base.server.RequestCtx;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.digitalspace.DigitalSpacePathGuard;
 import com.winning.ihs.agentrt.core.storage.RunDirResolver;
@@ -100,7 +101,11 @@ public class ListTool {
 
             List<Map<String, Object>> files = new ArrayList<>();
             try (Stream<Path> stream = Files.list(dir)) {
+                Path materialsRoot = RequestCtx.currentMaterialsRoot();
                 for (Path entry : stream.toList()) {
+                    if (materialsRoot != null && !DigitalSpacePathGuard.isVisibleUnderMaterialsRoot(materialsRoot, entry)) {
+                        continue;
+                    }
                     if (shouldIgnore(dir, entry)) continue;
                     Map<String, Object> info = new java.util.HashMap<>();
                     info.put("name", entry.getFileName().toString());

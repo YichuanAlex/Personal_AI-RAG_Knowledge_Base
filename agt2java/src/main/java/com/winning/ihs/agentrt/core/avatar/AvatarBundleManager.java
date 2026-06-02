@@ -5,6 +5,7 @@ import com.winning.ihs.agentrt.core.config.AvatarAuthConfig;
 import com.winning.ihs.agentrt.core.config.AvatarConfig;
 import com.winning.ihs.agentrt.core.digitalspace.DigitalSpacePathResolver;
 import com.winning.ihs.agentrt.core.digitalspace.DigitalSpaceRepoType;
+import com.winning.ihs.agentrt.core.digitalspace.DigitalSpaceUserResolver;
 import com.winning.ihs.agentrt.core.digitalspace.DigitalSpaceSyncService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -117,7 +118,7 @@ public class AvatarBundleManager {
     public void pullRepo(Path localPath) throws Exception {
         AgentRTProp props = AgentRTProp.INSTANCE;
         if (props.getDigitalSpace().getUsers().isConfigured()) {
-            String userId = localPath.getFileName().toString();
+            String userId = DigitalSpaceUserResolver.resolveUserIdFromRepoDir(localPath);
             DigitalSpaceSyncService.pullRepo(props, DigitalSpaceRepoType.USERS, userId);
             return;
         }
@@ -136,7 +137,12 @@ public class AvatarBundleManager {
     public List<String> listCachedUsers() {
         if (!GitCommandRunner.pathExists(cacheDir)) return List.of();
         try (var stream = Files.list(cacheDir)) {
-            return stream.filter(Files::isDirectory).map(p -> p.getFileName().toString()).toList();
+            return stream
+                    .filter(Files::isDirectory)
+                    .map(DigitalSpaceUserResolver::resolveUserIdFromRepoDir)
+                    .filter(id -> id != null && !id.isBlank())
+                    .distinct()
+                    .toList();
         } catch (Exception e) {
             log.warn("Failed to list cached avatar users: {}", e.getMessage());
             return List.of();

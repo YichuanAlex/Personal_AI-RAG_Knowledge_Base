@@ -37,14 +37,36 @@ public final class DigitalSpacePathResolver {
     }
 
     public static Path userRepo(Path repoRoot, String userId) {
-        String localKey = DigitalSpaceUserResolver.localDirKey(userId);
-        return repoRoot.resolve("users").resolve(localKey);
+        return resolveUserRepoPath(repoRoot.resolve("users"), userId);
     }
 
     public static Path userRepo(AgentRTProp props, String userId) {
         String local = props.getDigitalSpace().getUsers().getLocal();
         Path usersRoot = repoRoot(props).resolve(local != null && !local.isBlank() ? local : "users");
-        return usersRoot.resolve(DigitalSpaceUserResolver.localDirKey(userId));
+        return resolveUserRepoPath(usersRoot, userId);
+    }
+
+    /** 优先 {@code user-{usercode}}；兼容旧版 {@code users/{userId}} / {@code users/{usercode}} */
+    private static Path resolveUserRepoPath(Path usersRoot, String userId) {
+        if (userId == null || userId.isBlank() || "_".equals(userId) || "_placeholder".equals(userId)) {
+            return usersRoot.resolve(DigitalSpaceUserResolver.localDirKey(userId)).normalize();
+        }
+        Path preferred = usersRoot.resolve(DigitalSpaceUserResolver.localDirKey(userId)).normalize();
+        if (Files.exists(preferred)) {
+            return preferred;
+        }
+        Path legacyById = usersRoot.resolve(userId.trim()).normalize();
+        if (Files.exists(legacyById)) {
+            return legacyById;
+        }
+        String userCode = DigitalSpaceUserResolver.resolveUserCode(userId);
+        if (!userCode.equals(userId.trim())) {
+            Path legacyByCode = usersRoot.resolve(userCode).normalize();
+            if (Files.exists(legacyByCode)) {
+                return legacyByCode;
+            }
+        }
+        return preferred;
     }
 
     /** 用户仓资源根：优先 {@code resource/}，否则仓根（legacy） */

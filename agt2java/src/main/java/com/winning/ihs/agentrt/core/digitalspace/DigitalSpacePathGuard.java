@@ -48,6 +48,27 @@ public final class DigitalSpacePathGuard {
         }
     }
 
+    /** list/glob/grep 在 materials_root 下是否可见（跳过 .agent/.git 等禁入段） */
+    public static boolean isVisibleUnderMaterialsRoot(Path materialsRoot, Path candidate) {
+        if (materialsRoot == null || candidate == null) {
+            return true;
+        }
+        Path root = materialsRoot.toAbsolutePath().normalize();
+        Path normalized = candidate.toAbsolutePath().normalize();
+        if (!normalized.startsWith(root)) {
+            return true;
+        }
+        if (normalized.equals(root)) {
+            return true;
+        }
+        try {
+            assertNoForbiddenSegment(root.relativize(normalized));
+            return true;
+        } catch (ForbiddenPathException e) {
+            return false;
+        }
+    }
+
     /** write 工具：禁止写入 materialsRoot */
     public static Path resolveWritePath(String userPath, Path cwd, Path materialsRoot) {
         Path resolved = Path.of(userPath).isAbsolute()

@@ -12,7 +12,7 @@ public interface UserMapper {
 
     public static UserMapper INSTANCE = null;
 
-    @Select("SELECT user_code FROM agentcc_users WHERE id = #{id}")
+    @Select("SELECT user_code FROM agentcc_users WHERE user_id::text = #{id} AND is_del = 0")
     String getUserCodeById(@Param("id") String id);
 
     @Select("SELECT * FROM agentrt_user WHERE id = #{id}")

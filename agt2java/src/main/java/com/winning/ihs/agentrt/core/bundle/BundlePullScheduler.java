@@ -10,6 +10,7 @@ import com.winning.ihs.agentrt.core.config.BundleConfig;
 import com.winning.ihs.agentrt.core.digitalspace.DigitalSpacePathResolver;
 import com.winning.ihs.agentrt.core.digitalspace.DigitalSpaceRepoType;
 import com.winning.ihs.agentrt.core.digitalspace.DigitalSpaceSyncService;
+import com.winning.ihs.agentrt.core.digitalspace.DigitalSpaceUserResolver;
 import com.winning.ihs.agentrt.core.resource.ResourceService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -152,8 +153,10 @@ public class BundlePullScheduler implements SchedulingConfigurer {
         try (var stream = Files.list(usersRoot)) {
             return stream
                     .filter(Files::isDirectory)
-                    .filter(p -> DigitalSpaceSyncService.isGitRepo(p))
-                    .map(p -> p.getFileName().toString())
+                    .filter(DigitalSpaceSyncService::isGitRepo)
+                    .map(DigitalSpaceUserResolver::resolveUserIdFromRepoDir)
+                    .filter(id -> id != null && !id.isBlank())
+                    .distinct()
                     .toList();
         } catch (Exception e) {
             log.warn("Failed to list cached digital space users: {}", e.getMessage());

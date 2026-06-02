@@ -42,6 +42,14 @@ class DigitalSpacePathGuardTest {
     }
 
     @Test
+    void hidesDotAgentFromMaterialsListing(@TempDir Path root) throws Exception {
+        Files.createDirectories(root.resolve(".agent"));
+        Files.writeString(root.resolve("doc.pdf"), "x");
+        assertThat(DigitalSpacePathGuard.isVisibleUnderMaterialsRoot(root, root.resolve(".agent"))).isFalse();
+        assertThat(DigitalSpacePathGuard.isVisibleUnderMaterialsRoot(root, root.resolve("doc.pdf"))).isTrue();
+    }
+
+    @Test
     void rejectsSiblingAvatarPath(@TempDir Path usersRoot) throws Exception {
         Path avatarA = usersRoot.resolve("avatar-a-repo");
         Path avatarB = usersRoot.resolve("avatar-b-repo");

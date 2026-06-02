@@ -7,6 +7,7 @@ import org.slf4j.LoggerFactory;
 import com.winning.ihs.agentrt.tools.base.ToolDefintion;
 import com.winning.ihs.agentrt.tools.base.ToolInfo;
 import org.springframework.ai.tool.annotation.Tool;
+import com.winning.ihs.agentrt.base.server.RequestCtx;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.digitalspace.DigitalSpacePathGuard;
 
@@ -83,9 +84,12 @@ public class GrepTool {
             List<Match> allMatches = new ArrayList<>();
             boolean partial = false;
 
+            Path materialsRoot = RequestCtx.currentMaterialsRoot();
             if (Files.isDirectory(searchPath)) {
                 try (var stream = Files.walk(searchPath)) {
                     var files = stream.filter(Files::isRegularFile)
+                            .filter(p -> materialsRoot == null
+                                    || DigitalSpacePathGuard.isVisibleUnderMaterialsRoot(materialsRoot, p))
                             .filter(p -> globMatcher == null || globMatcher.matches(searchPath.relativize(p)))
                             .toList();
                     for (Path file : files) {

@@ -118,6 +118,9 @@ public final class DigitalSpaceSyncService {
         log.info("Cloning digital space repo {} for {}", type, userId != null ? userId : type.name().toLowerCase());
         GitCommandRunner.runGit(List.of(
                 "clone", "--depth", "1", "--branch", branch, authUrl, local.toString()), null);
+        if (type == DigitalSpaceRepoType.USERS && userId != null) {
+            DigitalSpaceUserRepoHealth.write(local, userId);
+        }
     }
 
     private static AvatarAuthConfig resolveAuth(AgentRTProp props) {
