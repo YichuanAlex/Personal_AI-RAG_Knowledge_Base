@@ -1,6 +1,7 @@
 package com.winning.ihs.agentrt.base.service;
 import com.winning.ihs.agentrt.base.mapper.MapperHolder;
 
+import com.winning.ihs.agentrt.core.avatar.AvatarMemoryConflictPolicy;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.memory.AuditLog;
 import com.winning.ihs.agentrt.core.memory.ContentScanner;
@@ -102,6 +103,12 @@ public class MemoryService {
             MemoryExtractor.markSessionWrite(sessionId);
         }
         MemoryType inferredType = type != null ? type : MemoryType.inferFromPath(path);
+        String avatarBaseline = AvatarMemoryConflictPolicy.resolveBaselinePrompt();
+        if (AvatarMemoryConflictPolicy.shouldRejectWrite(inferredType, content, avatarBaseline)) {
+            log.info("Memory write skipped: content duplicates avatar .agent baseline, path={}, type={}",
+                    path, inferredType);
+            return null;
+        }
         double confidence = MemorySource.ACTIVE.getInitConfidence();
         log.info("Memory write: dir={}, userId={}, path={}, type={}, desc={}, conf={}", directory, userId, path, inferredType, description, confidence);
         Memory result = writeToStore(directory, userId, currentReadScope(), path, content, inferredType, description,
@@ -187,6 +194,12 @@ public class MemoryService {
             MemoryExtractor.markSessionWrite(sessionId);
         }
         MemoryType inferredType = type != null ? type : MemoryType.inferFromPath(path);
+        String avatarBaseline = AvatarMemoryConflictPolicy.resolveBaselinePrompt();
+        if (AvatarMemoryConflictPolicy.shouldRejectWrite(inferredType, content, avatarBaseline)) {
+            log.info("Memory append skipped: content duplicates avatar .agent baseline, path={}, type={}",
+                    path, inferredType);
+            return null;
+        }
         MemoryStore memoryStore = store();
         Memory result;
         if (memoryStore instanceof PgMemoryStore pg) {
@@ -271,10 +284,21 @@ public class MemoryService {
             log.info("Memory preload search: found {} results", relevant.size());
             if (relevant.isEmpty()) return "";
 
+            String avatarBaseline = AvatarMemoryConflictPolicy.resolveBaselinePrompt();
+            if (avatarBaseline != null) {
+                relevant = AvatarMemoryConflictPolicy.filterPreload(relevant, avatarBaseline);
+                log.info("Memory preload after avatar filter: {} results", relevant.size());
+                if (relevant.isEmpty()) return "";
+            }
+
             // SmartPreload: dedup去重 → selectTopK筛选 → format格式化
             List<Memory> deduped = SmartPreload.dedup(relevant, List.of()); // 首次preload无alreadySurfaced
             List<Memory> selected = SmartPreload.selectTopK(deduped, maxEntries);
-            return SmartPreload.format(selected, maxTokens);
+            String formatted = SmartPreload.format(selected, maxTokens);
+            if (avatarBaseline != null && formatted != null && !formatted.isBlank()) {
+                formatted = AvatarMemoryConflictPolicy.preloadPreamble() + formatted;
+            }
+            return formatted;
         } catch (Exception e) {
             log.warn("Memory preload failed: {}", e.getMessage(), e);
             return "";

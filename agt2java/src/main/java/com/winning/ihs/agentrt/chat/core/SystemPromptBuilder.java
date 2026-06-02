@@ -101,6 +101,7 @@ public class SystemPromptBuilder {
         sb.append("  date: ").append(new Date()).append("\n");
         sb.append("</env>");
         sb.append(buildDigitalSpaceBlock());
+        sb.append(buildAvatarConflictPolicyBlock(agent));
 
         if (extraSystemPrompt != null && !extraSystemPrompt.isBlank()) {
             sb.append("\n\n<patient-context>\n").append(extraSystemPrompt).append("\n</patient-context>");
@@ -164,6 +165,13 @@ public class SystemPromptBuilder {
         sb.append("  files: ").append(files).append("\n");
         sb.append("</digital-space>");
         return sb.toString();
+    }
+
+    static String buildAvatarConflictPolicyBlock(AgentInfo agent) {
+        if (!AvatarHelper.isAvatar(agent)) {
+            return "";
+        }
+        return "\n\n" + com.winning.ihs.agentrt.core.avatar.AvatarMemoryConflictPolicy.promptBlock();
     }
 
     private static String buildAgentIdentityGuard(String agentName) {

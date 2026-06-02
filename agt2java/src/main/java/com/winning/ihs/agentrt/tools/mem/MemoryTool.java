@@ -211,7 +211,7 @@ public class MemoryTool {
             MemoryType inferredType = inferType(type, path, content);
             var memory = svc().append(directory, effectiveUserId(userId), path, content, inferredType, description);
             if (memory == null) {
-                return Map.of("code", 409, "message", "Append rejected: content hash mismatch or blocked by ContentScanner");
+                return Map.of("code", 409, "message", "Append rejected: content hash mismatch, blocked by ContentScanner, or duplicates avatar .agent baseline");
             }
             return Map.of("code", 200, "path", memory.getPath(), "type", memory.getType() != null ? memory.getType().name() : inferredType.name(), "updatedAt", memory.getUpdatedAt());
         } catch (Exception e) {
@@ -233,6 +233,13 @@ public class MemoryTool {
             MemoryType inferredType = inferType(type, path, content);
             var memory = svc().write(directory, effectiveUserId(userId), path, content, inferredType, description);
             if (memory == null) {
+                String baseline = com.winning.ihs.agentrt.core.avatar.AvatarMemoryConflictPolicy.resolveBaselinePrompt();
+                if (baseline != null
+                        && com.winning.ihs.agentrt.core.avatar.AvatarMemoryConflictPolicy.shouldRejectWrite(
+                                inferredType, content, baseline)) {
+                    return Map.of("code", 409,
+                            "message", "Write rejected: content duplicates avatar .agent baseline; update .agent and republish for durable persona changes");
+                }
                 return Map.of("code", 403, "message", "Write blocked by ContentScanner (dangerous content detected)");
             }
             return Map.of("code", 200, "path", memory.getPath(), "type", memory.getType() != null ? memory.getType().name() : inferredType.name(), "updatedAt", memory.getUpdatedAt());
