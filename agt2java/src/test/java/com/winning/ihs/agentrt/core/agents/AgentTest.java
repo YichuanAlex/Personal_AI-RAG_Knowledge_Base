@@ -116,7 +116,8 @@ class AgentTest {
 
             assertThat(evalPerm(ask, "read")).isEqualTo("allow");
             assertThat(evalPerm(ask, "grep")).isEqualTo("allow");
-            assertThat(evalPerm(ask, "mcp")).isEqualTo("allow");
+            assertThat(evalPerm(ask, "mcp_search")).isEqualTo("allow");
+            assertThat(evalPerm(ask, "mcp_call")).isEqualTo("allow");
             assertThat(evalPerm(ask, "memory_append")).isEqualTo("allow");
             assertThat(evalPerm(ask, "memory_write")).isEqualTo("allow");
         }

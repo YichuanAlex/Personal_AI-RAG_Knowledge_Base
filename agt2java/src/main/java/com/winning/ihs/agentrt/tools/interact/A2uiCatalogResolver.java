@@ -79,7 +79,7 @@ public final class A2uiCatalogResolver {
         return MAPPER.readTree(filePath.toFile());
     }
 
-    static List<Path> configuredBundleA2uiDirs() {
+    public static List<Path> configuredBundleA2uiDirs() {
         return bundleA2uiDirs().stream().map(d -> d.path).toList();
     }
 

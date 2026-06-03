@@ -141,8 +141,8 @@ public class PermissionGate {
         if (action == AgentResourceAllow.Action.ALLOW) {
             return null;
         }
-        String msg = "Plan 模式下不允许调用工具 " + toolName
-                + "；请使用 question、read/list/glob/grep、websearch/webfetch、todo_add 完成计划。";
+        String msg = "智能体「" + agentName + "」不允许调用工具 " + toolName
+                + "；请使用该智能体白名单内的工具，或切换到 build。";
         log.warn("Agent {} blocked tool {} (policy action={})", agentName, toolName, action);
         return buildDeniedWithMessage(msg, toolName, input, startTime);
     }

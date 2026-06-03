@@ -15,6 +15,17 @@ public class AgentResourceAllow {
     public static Action actionForTool(AgentInfo agent, String toolName) {
         if (agent == null || agent.getTools() == null) return Action.ASK;
 
+        // 显式白名单（Ask/Plan/Explore）：具体 allow 优先于通配 deny("*")，对齐 PermissEvaluate last-match-wins
+        if (hasExplicitAllowList(agent.getTools().getAllow())) {
+            if (agent.getTools().getAllow() != null && matchesAny(toolName, agent.getTools().getAllow())) {
+                return Action.ALLOW;
+            }
+            if (agent.getTools().getDeny() != null && matchesAny(toolName, agent.getTools().getDeny())) {
+                return Action.DENY;
+            }
+            return Action.DENY;
+        }
+
         if (agent.getTools().getDeny() != null && matchesAny(toolName, agent.getTools().getDeny())) {
             return Action.DENY;
         }
@@ -24,7 +35,6 @@ public class AgentResourceAllow {
         if (agent.getTools().getAsk() != null && matchesAny(toolName, agent.getTools().getAsk())) {
             return Action.ASK;
         }
-        if (hasExplicitAllowList(agent.getTools().getAllow())) return Action.DENY;
         return Action.ASK;
     }
 
@@ -88,7 +98,7 @@ public class AgentResourceAllow {
     }
 
     private static boolean hasExplicitAllowList(java.util.List<String> allow) {
-        return allow != null && !allow.isEmpty();
+        return allow != null && !allow.isEmpty() && !allow.contains("*");
     }
 
     private static boolean hasExplicitMcpAllow(java.util.Map<String, java.util.List<String>> allow) {
