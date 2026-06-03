@@ -16,6 +16,7 @@ import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Stream;
 
 /**
  * 解析 A2UI 模板的 catalogMeta（mode）和 surfaceId。
@@ -83,38 +84,53 @@ public final class A2uiCatalogResolver {
     }
 
     private static FormMeta findInDir(Path a2uiDir, String target) {
-        if (!Files.isDirectory(a2uiDir)) return null;
-        try {
-            List<Path> files = Files.list(a2uiDir)
-                    .filter(Files::isRegularFile)
-                    .filter(p -> {
-                        String n = p.getFileName().toString().toLowerCase();
-                        return n.endsWith(".json") || n.endsWith(".yaml") || n.endsWith(".yml");
-                    })
-                    .sorted(Comparator.comparing(Path::toString))
-                    .toList();
-            for (Path file : files) {
-                FormMeta meta = parseFile(file);
-                if (meta == null) continue;
-                if (target.equals(meta.formId) || target.equals(meta.surfaceId)) {
-                    return meta;
-                }
+        for (Path file : listTemplateFiles(a2uiDir)) {
+            FormMeta meta = parseFile(file);
+            if (meta == null) continue;
+            if (matchesTarget(meta, target, file)) {
+                return meta;
             }
-        } catch (IOException ignored) {
-            // Ignore invalid directories/files; caller will fallback.
         }
         return null;
     }
 
+    private static boolean matchesTarget(FormMeta meta, String target, Path file) {
+        if (target.equals(meta.formId) || target.equals(meta.surfaceId)) {
+            return true;
+        }
+        // 允许以 surfaceId 命名的文件（如 schedule_confirm.json）用 surfaceId 直接查找
+        if (target.equals(stripExt(file.getFileName().toString()))) {
+            return true;
+        }
+        Path parent = file.getParent();
+        if (parent != null && target.equals(parent.getFileName().toString())) {
+            return true;
+        }
+        return false;
+    }
+
     private static FormMeta parseFile(Path file) {
         String fileName = file.getFileName().toString();
-        String formId = stripExt(fileName);
+        String fallbackFormId = stripExt(fileName);
         try {
             JsonNode root = MAPPER.readTree(file.toFile());
             if (root == null || !root.isObject()) return null;
+            String formId = text(root.get("formId"));
+            JsonNode catalogMeta = root.get("catalogMeta");
+            if (formId == null && catalogMeta != null && catalogMeta.isObject()) {
+                formId = text(catalogMeta.get("formId"));
+            }
+            if (formId == null) {
+                Path parent = file.getParent();
+                if (parent != null && !parent.equals(file.getRoot())) {
+                    formId = parent.getFileName().toString();
+                }
+            }
+            if (formId == null) {
+                formId = fallbackFormId;
+            }
             String surfaceId = text(root.get("surfaceId"));
             if (surfaceId == null) surfaceId = formId;
-            JsonNode catalogMeta = root.get("catalogMeta");
             String mode = null;
             if (catalogMeta != null && catalogMeta.isObject()) {
                 mode = text(catalogMeta.get("mode"));
@@ -148,32 +164,59 @@ public final class A2uiCatalogResolver {
 
     private static TemplateHit findTemplateInDir(A2uiDir dir, String target) {
         if (!Files.isDirectory(dir.path)) return null;
-        try {
-            List<Path> files = Files.list(dir.path)
-                    .filter(Files::isRegularFile)
-                    .filter(p -> {
-                        String n = p.getFileName().toString().toLowerCase();
-                        return n.endsWith(".json") || n.endsWith(".yaml") || n.endsWith(".yml");
-                    })
-                    .sorted(Comparator.comparing(Path::toString))
-                    .toList();
-            for (Path file : files) {
-                FormMeta meta = parseFile(file);
-                if (meta == null) continue;
-                if (target.equals(meta.formId) || target.equals(meta.surfaceId)) {
-                    return new TemplateHit(file, dir.bundleId, meta);
-                }
+        for (Path file : listTemplateFiles(dir.path)) {
+            FormMeta meta = parseFile(file);
+            if (meta == null) continue;
+            if (matchesTarget(meta, target, file)) {
+                return new TemplateHit(file, dir.bundleId, meta);
             }
-        } catch (IOException ignored) {
-            // Ignore invalid directories/files; caller will fallback.
         }
         return null;
     }
 
-    private static List<A2uiDir> bundleA2uiDirs() {
-        if (ResourceService.isDigitalSpaceEnabled()) {
-            return digitalSpaceA2uiDirs();
+    private static List<Path> listTemplateFiles(Path a2uiDir) {
+        if (!Files.isDirectory(a2uiDir)) {
+            return List.of();
         }
+        List<Path> files = new ArrayList<>();
+        try (Stream<Path> stream = Files.walk(a2uiDir, 4)) {
+            stream.filter(Files::isRegularFile)
+                    .filter(A2uiCatalogResolver::isTemplateFile)
+                    .sorted(Comparator.comparing(Path::toString))
+                    .forEach(files::add);
+        } catch (IOException ignored) {
+            // caller handles missing template
+        }
+        return files;
+    }
+
+    private static boolean isTemplateFile(Path file) {
+        String lower = file.getFileName().toString().toLowerCase();
+        if (lower.endsWith("manifest.md") || lower.endsWith("schema.md") || lower.endsWith("preview.md")) {
+            return false;
+        }
+        return lower.endsWith(".json") || lower.endsWith(".yaml") || lower.endsWith(".yml");
+    }
+
+    private static List<A2uiDir> bundleA2uiDirs() {
+        List<A2uiDir> dirs = new ArrayList<>();
+        Set<Path> seen = new HashSet<>();
+        if (ResourceService.isDigitalSpaceEnabled()) {
+            for (A2uiDir dir : digitalSpaceA2uiDirs()) {
+                if (seen.add(dir.path.normalize())) {
+                    dirs.add(dir);
+                }
+            }
+        }
+        for (A2uiDir dir : legacyBundleA2uiDirs()) {
+            if (seen.add(dir.path.normalize())) {
+                dirs.add(dir);
+            }
+        }
+        return dirs;
+    }
+
+    private static List<A2uiDir> legacyBundleA2uiDirs() {
         List<A2uiDir> dirs = new ArrayList<>();
         Set<Path> seen = new HashSet<>();
         List<BundleConfig> bundles = AgentRTProp.INSTANCE.getBundles();
@@ -192,6 +235,9 @@ public final class A2uiCatalogResolver {
 
     private static List<A2uiDir> digitalSpaceA2uiDirs() {
         if (ResourceService.INSTANCE == null) return List.of();
+        if (ResourceService.INSTANCE.getA2uiDirs().isEmpty()) {
+            ResourceService.INSTANCE.scanAll();
+        }
         List<A2uiDir> dirs = new ArrayList<>();
         Set<Path> seen = new HashSet<>();
         for (ResourceScanner.A2uiScanDir scanDir : ResourceService.INSTANCE.getA2uiDirs()) {
