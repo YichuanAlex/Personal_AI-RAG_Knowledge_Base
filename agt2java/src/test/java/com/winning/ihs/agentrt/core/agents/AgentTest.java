@@ -77,6 +77,11 @@ class AgentTest {
                 }
             }
         }
+        if (agent.getName() != null && !"plan".equalsIgnoreCase(agent.getName())) {
+            for (String bridge : AgentResourceAllow.MCP_BUILTIN_BRIDGE_TOOLS) {
+                rules.add(new Rule(bridge, "*", "allow"));
+            }
+        }
         return new Ruleset(rules);
     }
 
@@ -118,6 +123,8 @@ class AgentTest {
             assertThat(evalPerm(ask, "grep")).isEqualTo("allow");
             assertThat(evalPerm(ask, "mcp_search")).isEqualTo("allow");
             assertThat(evalPerm(ask, "mcp_call")).isEqualTo("allow");
+            assertThat(AgentResourceAllow.actionForResource(ask, "mcp_search"))
+                    .isEqualTo(AgentResourceAllow.Action.ALLOW);
             assertThat(evalPerm(ask, "memory_append")).isEqualTo("allow");
             assertThat(evalPerm(ask, "memory_write")).isEqualTo("allow");
         }

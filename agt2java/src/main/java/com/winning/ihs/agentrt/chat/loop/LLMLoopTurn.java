@@ -13,6 +13,7 @@ import com.winning.ihs.agentrt.core.project.Instance;
 import com.winning.ihs.agentrt.core.provider.ChatModelFactory;
 import com.winning.ihs.agentrt.base.mapper.MapperHolder;
 import com.winning.ihs.agentrt.core.agents.AgentInfo;
+import com.winning.ihs.agentrt.core.agents.AgentResourceAllow;
 import com.winning.ihs.agentrt.core.avatar.AvatarHelper;
 import com.winning.ihs.agentrt.base.server.RequestCtx;
 import com.winning.ihs.agentrt.chat.handler.AfterLoopResult;
@@ -305,6 +306,13 @@ public class LLMLoopTurn {
                 // 手动 Plan 以自然对话为主，避免 ask_question/question 把会话挂成“等待答题表单”。
                 enabledTools.removeIf(t -> "ask_question".equalsIgnoreCase(t));
                 enabledTools.removeIf(t -> "question".equalsIgnoreCase(t));
+            }
+        }
+        if (!"plan".equalsIgnoreCase(agentInfo.getName())) {
+            for (String bridge : AgentResourceAllow.MCP_BUILTIN_BRIDGE_TOOLS) {
+                if (!enabledTools.contains(bridge)) {
+                    enabledTools.add(bridge);
+                }
             }
         }
         template.setEnabledTools(enabledTools);

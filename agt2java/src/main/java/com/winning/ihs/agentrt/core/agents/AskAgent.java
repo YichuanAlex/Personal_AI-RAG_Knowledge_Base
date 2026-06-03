@@ -74,7 +74,6 @@ public class AskAgent {
                                 "grep", "glob", "list", "read",
                                 "webfetch", "websearch", "code_search",
                                 "todo_get", "todo_add", "todo_del",
-                                "mcp_status", "mcp_search", "mcp_call",
                                 "db_query",
                                 "memory_get", "memory_search", "memory_append", "memory_write"))
                         .deny(List.of("*"))

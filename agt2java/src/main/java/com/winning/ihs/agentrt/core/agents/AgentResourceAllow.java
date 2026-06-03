@@ -2,17 +2,33 @@ package com.winning.ihs.agentrt.core.agents;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Agent resource allow — mirrors TS agent/agents/AgentResourceAllow.ts 1:1.
  */
 public class AgentResourceAllow {
 
+    /** MCP 发现/调用桥 — 除 plan 外不纳入各 Agent tools.allow，运行时始终放行。 */
+    public static final Set<String> MCP_BUILTIN_BRIDGE_TOOLS = Set.of(
+            "mcp_status", "mcp_search", "mcp_call");
+
     public enum Action {
         ALLOW, DENY, ASK
     }
 
+    /** 是否跳过 Agent 工具白名单（仅 MCP 内置桥；plan 智能体仍禁止）。 */
+    public static boolean isMcpBuiltinBridgeExempt(AgentInfo agent, String toolName) {
+        if (toolName == null || !MCP_BUILTIN_BRIDGE_TOOLS.contains(toolName)) {
+            return false;
+        }
+        return agent == null || !"plan".equalsIgnoreCase(agent.getName());
+    }
+
     public static Action actionForTool(AgentInfo agent, String toolName) {
+        if (isMcpBuiltinBridgeExempt(agent, toolName)) {
+            return Action.ALLOW;
+        }
         if (agent == null || agent.getTools() == null) return Action.ASK;
 
         // 显式白名单（Ask/Plan/Explore）：具体 allow 优先于通配 deny("*")，对齐 PermissEvaluate last-match-wins
@@ -136,6 +152,9 @@ public class AgentResourceAllow {
      * 分发到 actionForTool / actionForMcpTool。
      */
     public static Action actionForResource(AgentInfo agent, String toolName) {
+        if (isMcpBuiltinBridgeExempt(agent, toolName)) {
+            return Action.ALLOW;
+        }
         if (agent != null && agent.getMcp() != null) {
             String serverName = extractServerName(toolName);
             if (isMcpServerKey(serverName, agent.getMcp())) {
