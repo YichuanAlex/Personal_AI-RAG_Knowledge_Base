@@ -117,4 +117,42 @@ public final class DigitalSpacePathResolver {
     public static boolean isHiddenOrResourceDir(String name) {
         return HIDDEN_DIRS.contains(name) || USER_RESOURCE_DIRS.contains(name);
     }
+
+    /**
+     * 数字空间 FS 浏览只读根：agents / system / doppel / 当前用户 doppel 子仓 / repo 顶。
+     * 供 list/read/glob 访问 {@code dspace/agents} 等会话工作区外的三仓目录（仍禁 .agent 直读）。
+     */
+    public static List<Path> fsBrowseReadRoots(AgentRTProp props, String userId) {
+        if (props == null) {
+            return List.of();
+        }
+        String configured = props.getDigitalSpace().getRepoRoot();
+        if (configured == null || configured.isBlank()) {
+            return List.of();
+        }
+        List<Path> roots = new ArrayList<>();
+        Path repo = repoRoot(props);
+        if (Files.isDirectory(repo)) {
+            roots.add(repo);
+        }
+        Path agents = agentsRepo(props);
+        if (Files.isDirectory(agents)) {
+            roots.add(agents);
+        }
+        Path system = systemRepo(props);
+        if (Files.isDirectory(system)) {
+            roots.add(system);
+        }
+        Path doppel = doppelRoot(props);
+        if (Files.isDirectory(doppel)) {
+            roots.add(doppel);
+        }
+        if (userId != null && !userId.isBlank()) {
+            Path userRepo = doppelUserRepo(props, userId);
+            if (Files.isDirectory(userRepo)) {
+                roots.add(userRepo);
+            }
+        }
+        return List.copyOf(roots);
+    }
 }

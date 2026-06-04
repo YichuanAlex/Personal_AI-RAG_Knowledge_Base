@@ -103,7 +103,7 @@ public class ListTool {
             try (Stream<Path> stream = Files.list(dir)) {
                 Path materialsRoot = RequestCtx.currentMaterialsRoot();
                 for (Path entry : stream.toList()) {
-                    if (materialsRoot != null && !DigitalSpacePathGuard.isVisibleUnderMaterialsRoot(materialsRoot, entry)) {
+                    if (!DigitalSpacePathGuard.isVisibleListingEntry(dir, entry, materialsRoot)) {
                         continue;
                     }
                     if (shouldIgnore(dir, entry)) continue;

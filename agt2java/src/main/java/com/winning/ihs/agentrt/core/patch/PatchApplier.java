@@ -3,7 +3,9 @@ package com.winning.ihs.agentrt.core.patch;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.winning.ihs.agentrt.core.digitalspace.DigitalSpacePathGuard;
 import com.winning.ihs.agentrt.core.patch.PatchHunks.*;
+import com.winning.ihs.agentrt.tools.fs.DigitalSpaceFsPathHelper;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -38,7 +40,7 @@ class PatchApplier {
             switch (hunk.getType()) {
                 case "add": {  // 处理新增文件操作
                     AddHunk addHunk = (AddHunk) hunk;
-                    Path filePath = Paths.get(addHunk.getPath());
+                    Path filePath = resolveWritablePatchPath(addHunk.getPath());
                     // 确保父目录存在
                     Path parentDir = filePath.getParent();
                     if (parentDir != null && !parentDir.toString().equals(".") && !parentDir.toString().equals("/")) {
@@ -52,7 +54,7 @@ class PatchApplier {
                 }
                 case "delete": {  // 处理删除文件操作
                     DeleteHunk deleteHunk = (DeleteHunk) hunk;
-                    Path filePath = Paths.get(deleteHunk.getPath());
+                    Path filePath = resolveWritablePatchPath(deleteHunk.getPath());
                     // 校验文件存在性
                     if (!Files.exists(filePath)) {
                         throw new IOException("Cannot delete non-existent file: " + deleteHunk.getPath());
@@ -64,7 +66,7 @@ class PatchApplier {
                 }
                 case "update": {  // 处理更新文件操作
                     UpdateHunk updateHunk = (UpdateHunk) hunk;
-                    Path filePath = Paths.get(updateHunk.getPath());
+                    Path filePath = resolveWritablePatchPath(updateHunk.getPath());
                     // 校验文件存在性
                     if (!Files.exists(filePath)) {
                         throw new IOException("Cannot update non-existent file: " + updateHunk.getPath());
@@ -73,7 +75,7 @@ class PatchApplier {
                     String newContent = deriveNewContents(filePath, updateHunk.getChunks());
 
                     if (updateHunk.getMovePath() != null) {  // 需要移动文件
-                        Path newPath = Paths.get(updateHunk.getMovePath());
+                        Path newPath = resolveWritablePatchPath(updateHunk.getMovePath());
                         // 确保新路径的父目录存在
                         Path newParentDir = newPath.getParent();
                         if (newParentDir != null && !newParentDir.toString().equals(".") && !newParentDir.toString().equals("/")) {
@@ -95,6 +97,14 @@ class PatchApplier {
 
         // 返回受影响的路径集合
         return new AffectedPaths(added, modified, deleted);
+    }
+
+    private static Path resolveWritablePatchPath(String path) {
+        try {
+            return DigitalSpaceFsPathHelper.resolveWritePath(path);
+        } catch (DigitalSpacePathGuard.ForbiddenPathException e) {
+            throw new IllegalArgumentException(e.getMessage());
+        }
     }
 
     /**

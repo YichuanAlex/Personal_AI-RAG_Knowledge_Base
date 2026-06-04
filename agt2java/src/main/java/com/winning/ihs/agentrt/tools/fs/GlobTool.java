@@ -77,8 +77,7 @@ public class GlobTool {
             Path materialsRoot = RequestCtx.currentMaterialsRoot();
             try (var stream = Files.walk(baseDir)) {
                 stream.filter(Files::isRegularFile)
-                      .filter(p -> materialsRoot == null
-                              || DigitalSpacePathGuard.isVisibleUnderMaterialsRoot(materialsRoot, p))
+                      .filter(p -> DigitalSpacePathGuard.isVisibleListingEntry(baseDir, p, materialsRoot))
                       .filter(p -> matcher.matches(baseDir.relativize(p)))
                       .forEach(p -> {
                           try {

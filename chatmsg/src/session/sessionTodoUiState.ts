@@ -128,6 +128,52 @@ export function isBatchExecutionActive(
   return !executionStepSummary(todos).allDone
 }
 
+/** SSE 推送空列表：全部 completed 后 15s 整表物理删除 */
+export function isSessionTodoSseCleared(
+  store: Pick<SessionDataStore, "todo">,
+  sessionID: string,
+): boolean {
+  if (!sessionID) return false
+  const todoBucket = store.todo ?? {}
+  return (
+    Object.prototype.hasOwnProperty.call(todoBucket, sessionID) &&
+    (todoBucket[sessionID]?.length ?? 0) === 0
+  )
+}
+
+/** 全部待办 completed 但 session 仍 busy：最终报告生成阶段 */
+export function isTodoFinalReportPhase(
+  store: Pick<SessionDataStore, "todo" | "session_status">,
+  sessionID: string,
+): boolean {
+  if (!sessionID) return false
+  const status = store.session_status[sessionID]
+  if (!status || status.type === "idle") return false
+  const todos = getSessionTodosForUi(store, sessionID)
+  return todos.length > 0 && executionStepSummary(todos).allDone
+}
+
+/** synthetic turn 过渡行是否应隐藏（批量执行已结束） */
+export function shouldHideTodoTransitionLine(
+  store: Pick<SessionDataStore, "todo" | "session_status">,
+  sessionID: string,
+): boolean {
+  if (!sessionID) return false
+  if (isSessionTodoSseCleared(store, sessionID)) return true
+  const todos = getSessionTodosForUi(store, sessionID)
+  if (!todos.length) return false
+  if (!executionStepSummary(todos).allDone) return false
+  return !isTodoFinalReportPhase(store, sessionID)
+}
+
+/** 过渡行是否处于活跃进度展示期（含最终报告阶段） */
+export function isTodoTransitionProgressActive(
+  store: Pick<SessionDataStore, "todo" | "session_status">,
+  sessionID: string,
+): boolean {
+  return isBatchExecutionActive(store, sessionID) || isTodoFinalReportPhase(store, sessionID)
+}
+
 export function executionStepSummary(todos: Todo[]): {
   completed: number
   total: number

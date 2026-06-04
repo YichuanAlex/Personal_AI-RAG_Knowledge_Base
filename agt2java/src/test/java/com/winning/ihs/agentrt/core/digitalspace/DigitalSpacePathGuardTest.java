@@ -42,6 +42,19 @@ class DigitalSpacePathGuardTest {
     }
 
     @Test
+    void hidesDotAgentWhenListingAgentsRepo(@TempDir Path repo) throws Exception {
+        Path agents = repo.resolve("agents");
+        Path agentDir = agents.resolve("emrqc");
+        Files.createDirectories(agentDir.resolve(".agent"));
+        Files.writeString(agentDir.resolve(".agent/agent.md"), "x");
+        Files.writeString(agentDir.resolve("note.pdf"), "x");
+
+        assertThat(DigitalSpacePathGuard.isVisibleListingEntry(agents, agentDir, null)).isTrue();
+        assertThat(DigitalSpacePathGuard.isVisibleListingEntry(agents, agentDir.resolve(".agent"), null)).isFalse();
+        assertThat(DigitalSpacePathGuard.isVisibleListingEntry(agentDir, agentDir.resolve("note.pdf"), agentDir)).isTrue();
+    }
+
+    @Test
     void hidesDotAgentFromMaterialsListing(@TempDir Path root) throws Exception {
         Files.createDirectories(root.resolve(".agent"));
         Files.writeString(root.resolve("doc.pdf"), "x");

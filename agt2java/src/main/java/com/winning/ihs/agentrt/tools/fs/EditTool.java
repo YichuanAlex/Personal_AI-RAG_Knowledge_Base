@@ -8,6 +8,7 @@ import com.winning.ihs.agentrt.tools.base.ToolDefintion;
 import com.winning.ihs.agentrt.tools.base.ToolInfo;
 import org.springframework.ai.tool.annotation.Tool;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
+import com.winning.ihs.agentrt.core.digitalspace.DigitalSpacePathGuard;
 
 import org.springframework.ai.tool.annotation.ToolParam;
 
@@ -59,7 +60,13 @@ public class EditTool {
             @ToolParam(description = "Replace all occurrences, defaults to false", required = false) Boolean replaceAll) {
         log.info("=== Tool call: edit === path={}", path);
         try {
-            String content = Files.readString(Path.of(path));
+            Path target;
+            try {
+                target = DigitalSpaceFsPathHelper.resolveWritePath(path);
+            } catch (DigitalSpacePathGuard.ForbiddenPathException e) {
+                return Map.of("error", DigitalSpaceFsPathHelper.readPathError(e), "path", path);
+            }
+            String content = Files.readString(target);
 
             int occurrences;
             String updated;
@@ -80,8 +87,8 @@ public class EditTool {
                 occurrences = 1;
             }
 
-            Files.writeString(Path.of(path), updated);
-            return Map.of("path", path, "replacements", occurrences);
+            Files.writeString(target, updated);
+            return Map.of("path", target.toString(), "replacements", occurrences);
         } catch (IOException e) {
             log.error("edit error: {}", e.getMessage());
             return Map.of("error", "Failed to edit file: " + e.getMessage(), "path", path);
