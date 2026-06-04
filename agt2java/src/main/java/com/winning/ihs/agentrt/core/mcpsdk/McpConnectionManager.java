@@ -14,6 +14,7 @@ import io.modelcontextprotocol.json.jackson2.JacksonMcpJsonMapperSupplier;
 import io.modelcontextprotocol.spec.McpClientTransport;
 import io.modelcontextprotocol.spec.McpSchema;
 
+import java.net.URI;
 import java.time.Duration;
 import java.util.HashMap;
 import java.util.List;
@@ -100,15 +101,14 @@ class McpConnectionManager {
      * 尝试连接远程 MCP 服务端 — 阶段1 优先 StreamableHTTP，阶段2 回退 SSE。
      */
     McpSyncClient tryConnectRemote(String name, String url, McpConfig config, int timeout) {
+        RemoteTransportTarget target = resolveRemoteTransportTarget(url);
+
         // 阶段1：尝试 StreamableHTTP 传输（更新的 MCP 协议）
         try {
-            HttpClientStreamableHttpTransport.Builder transportBuilder = HttpClientStreamableHttpTransport.builder(url);
-            // 从配置中注入自定义请求头
-            if (config.getHeaders() != null && !config.getHeaders().isEmpty()) {
-                transportBuilder.customizeRequest(rb -> {
-                    config.getHeaders().forEach(rb::header);
-                });
-            }
+            HttpClientStreamableHttpTransport.Builder transportBuilder =
+                    HttpClientStreamableHttpTransport.builder(target.baseUri())
+                            .endpoint(target.relativeEndpoint());
+            applyRemoteHeaders(transportBuilder, config);
             transportBuilder.connectTimeout(Duration.ofMillis(timeout));
 
             McpSyncClient client = buildSyncClient(transportBuilder.build(), name, timeout);
@@ -121,12 +121,10 @@ class McpConnectionManager {
 
         // 阶段2：尝试 SSE 传输作为回退（旧版 MCP 协议）
         try {
-            HttpClientSseClientTransport.Builder transportBuilder = HttpClientSseClientTransport.builder(url);
-            if (config.getHeaders() != null && !config.getHeaders().isEmpty()) {
-                transportBuilder.customizeRequest(rb -> {
-                    config.getHeaders().forEach(rb::header);
-                });
-            }
+            HttpClientSseClientTransport.Builder transportBuilder =
+                    HttpClientSseClientTransport.builder(target.baseUri())
+                            .sseEndpoint(target.relativeEndpoint());
+            applyRemoteHeaders(transportBuilder, config);
             transportBuilder.connectTimeout(Duration.ofMillis(timeout));
 
             McpSyncClient client = buildSyncClient(transportBuilder.build(), name, timeout);
@@ -137,6 +135,42 @@ class McpConnectionManager {
             throw new RuntimeException("Both StreamableHTTP and SSE connections failed for MCP " + name, e);
         }
     }
+
+    /**
+     * MCP Java SDK 默认 endpoint 为 {@code /mcp}，会对 baseUri 做 {@code resolve("/mcp")}，
+     * 从而丢掉 {@code ?token=} 等 query（Cursor / mcp.json 写法不受影响）。将 path+query 拆到 endpoint。
+     */
+    static RemoteTransportTarget resolveRemoteTransportTarget(String url) {
+        URI uri = URI.create(url);
+        String path = uri.getPath();
+        if (path != null && !path.isBlank() && !"/".equals(path)) {
+            String endpoint = path;
+            String query = uri.getRawQuery();
+            if (query != null && !query.isBlank()) {
+                endpoint = endpoint + "?" + query;
+            }
+            String authority = uri.getRawAuthority();
+            String baseUri = uri.getScheme() + "://" + authority;
+            return new RemoteTransportTarget(baseUri, endpoint);
+        }
+        return new RemoteTransportTarget(url, "/mcp");
+    }
+
+    private static void applyRemoteHeaders(
+            HttpClientStreamableHttpTransport.Builder transportBuilder, McpConfig config) {
+        if (config.getHeaders() != null && !config.getHeaders().isEmpty()) {
+            transportBuilder.customizeRequest(rb -> config.getHeaders().forEach(rb::header));
+        }
+    }
+
+    private static void applyRemoteHeaders(
+            HttpClientSseClientTransport.Builder transportBuilder, McpConfig config) {
+        if (config.getHeaders() != null && !config.getHeaders().isEmpty()) {
+            transportBuilder.customizeRequest(rb -> config.getHeaders().forEach(rb::header));
+        }
+    }
+
+    record RemoteTransportTarget(String baseUri, String relativeEndpoint) {}
 
     /**
      * 构建通用 McpSyncClient — 统一处理 SSE 和 StreamableHTTP 的公共配置。
