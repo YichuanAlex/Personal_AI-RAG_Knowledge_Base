@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <configuration>
-    <!-- ===== 由 LoggingBootstrap.bootstrapLoggingConfig 注入的系统属性 ===== -->
-    <property name="LOG_DIR" value="${agentrt.logs.app.dir:-.run/logs}"/>
+    <!-- ===== 从 rootDir 派生日志目录（app / 测试统一路径） ===== -->
+    <define name="LOG_DIR" class="com.winning.ihs.agentrt.base.logger.LogDirPropertyDefiner"/>
     <property name="LOG_FILENAME" value="${agentrt.logs.app.filename:-agentrt.log}"/>
 
     <!-- ===== Appender: 控制台（开发环境带颜色） ===== -->

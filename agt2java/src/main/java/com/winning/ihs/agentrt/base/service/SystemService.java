@@ -67,6 +67,7 @@ public class SystemService {
         config.put("defaultModel", props.getModel());
         config.put("smallModel", props.getSmallModel());
         config.put("enabledProviders", props.getEnabledProviders());
+        config.put("storeMode", props.getStore().getModeName());
         config.put("deploymentMode", props.getDeployment().getMode());
         config.put("memoryEnabled", props.getMemory().isEnabled());
         config.put("compactionAuto", props.getCompaction().isAuto());

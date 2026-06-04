@@ -1,7 +1,7 @@
 package com.winning.ihs.agentrt.core.memory;
 
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
-import com.winning.ihs.agentrt.core.config.DeploymentConfig;
+import com.winning.ihs.agentrt.core.config.StoreConfig;
 import com.winning.ihs.agentrt.core.config.MemoryConfig;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.io.TempDir;
@@ -16,14 +16,14 @@ class MemoryFactoryTest {
     @TempDir
     Path tmpDir;
 
-    private String savedMode;
+    private String savedStoreMode;
     private String savedRootDir;
     private boolean savedEnabled;
 
     @BeforeEach
     void captureConfig() {
         var props = AgentRTProp.INSTANCE;
-        savedMode = props.getDeployment().getMode();
+        savedStoreMode = props.getStore().getModeName();
         savedRootDir = props.getRootDir();
         savedEnabled = props.getMemory().isEnabled();
     }
@@ -32,7 +32,8 @@ class MemoryFactoryTest {
     void restoreConfig() {
         MemoryFactory.reset();
         var props = AgentRTProp.INSTANCE;
-        props.getDeployment().setMode(savedMode);
+        props.getStore().setMode(savedStoreMode);
+        props.getDeployment().setMode(props.getStore().legacyDeploymentMode());
         props.setRootDir(savedRootDir);
         props.getMemory().setEnabled(savedEnabled);
     }
@@ -51,7 +52,7 @@ class MemoryFactoryTest {
     void standaloneCreatesFileStoreUnderMemoryDir() throws Exception {
         Path memoryRoot = tmpDir.resolve("mem-root");
         var props = AgentRTProp.INSTANCE;
-        props.getDeployment().setMode("standalone");
+        props.getStore().setMode("disk");
         // rootDir 控制运行路径根，memory 目录为 {rootDir}/data/memory
         props.setRootDir(memoryRoot.toString());
         props.getMemory().setEnabled(true);

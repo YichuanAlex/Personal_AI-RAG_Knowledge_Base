@@ -116,10 +116,10 @@ class ConfigResolveTest {
         }
 
         @Test
-        void defaultModeWhenNotConfigured() {
-            // DeploymentConfig 默认 mode="cluster"
-            DeploymentConfig defaults = new DeploymentConfig();
-            assertThat(defaults.getMode()).isEqualTo("cluster");
+        void defaultStoreWhenNotConfigured() {
+            StoreConfig defaults = new StoreConfig();
+            assertThat(defaults.isDb()).isTrue();
+            assertThat(defaults.getModeName()).isEqualTo("db");
         }
 
         @Test

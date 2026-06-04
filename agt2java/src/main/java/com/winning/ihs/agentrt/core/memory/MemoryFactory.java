@@ -52,10 +52,7 @@ public class MemoryFactory {
             return _store;
         }
 
-        String mode = properties.getDeployment() != null
-                ? properties.getDeployment().getMode()
-                : "standalone";
-        if ("cluster".equals(mode)) {
+        if (properties.getStore() != null && properties.getStore().isDb()) {
             // 解耦：直接创建 PgMemoryStore 持有 Mapper + EmbeddingService
             log.info("creating PgMemoryStore");
             MemoryMapper mapper = MapperHolder.INSTANCE != null ? MapperHolder.INSTANCE.memoryMapper : null;

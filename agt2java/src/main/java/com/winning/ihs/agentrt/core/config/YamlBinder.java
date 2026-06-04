@@ -44,11 +44,12 @@ class YamlBinder {
                 }
             }
 
-            // Infra: rootDir, datasources, server, deployment
+            // Infra: rootDir, datasources, server, deployment, store
             InfraConfigBinder.bindRootDir(props, root);
             InfraConfigBinder.bindDatasources(props, root);
             InfraConfigBinder.bindServer(props, root);
             InfraConfigBinder.bindDeployment(props, root);
+            InfraConfigBinder.bindStore(props, root);
 
             // Memory
             MemoryConfigBinder.bindMemory(props, (Map<String, Object>) root.get("memory"));

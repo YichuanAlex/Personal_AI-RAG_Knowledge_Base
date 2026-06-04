@@ -38,16 +38,16 @@ class StorageInitializer {
     }
 
     /**
-     * 是否为 standalone 模式 — standalone 模式下文件为主存储，不写数据库。
+     * 是否为 disk 存储模式 — disk 模式下 JSON 文件为主存储，不写数据库。
      */
     static boolean isStandalone() {
         try {
             var props = AgentRTProp.INSTANCE;
-            if (props != null && props.getDeployment() != null) {
-                return !"cluster".equals(props.getDeployment().getMode());
+            if (props != null && props.getStore() != null) {
+                return props.getStore().isDisk();
             }
         } catch (Exception ignored) {}
-        return true; // 默认 standalone 模式
+        return false; // 与 StoreConfig 默认 db 一致
     }
 
     /**

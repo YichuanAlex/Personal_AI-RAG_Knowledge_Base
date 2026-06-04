@@ -9,7 +9,7 @@ spring:
 
 
 rootDir: /Users/admin/Documents/agentrt/.run
-deployment: cluster
+store: disk
 
 logs:
   app:
