@@ -90,7 +90,18 @@
   .trigger .item { padding: 6px 10px; border-radius: 4px; font-size: 13px; flex: 1; min-width: 140px; }
   .tool-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 
-  .type-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 8px; }
+  .type-stack { display: flex; flex-direction: column; gap: 10px; margin-bottom: 8px; }
+  .duration-section { border-radius: 6px; padding: 8px 10px; }
+  .duration-section-long { background: #ebf5fb; border: 1px solid #85c1e9; }
+  .duration-section-short { background: #fef5e7; border: 1px solid #f5cba7; }
+  .duration-section-title {
+    font-size: 12px; font-weight: 600; margin-bottom: 6px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .duration-section-long .duration-section-title { color: #2980b9; }
+  .duration-section-short .duration-section-title { color: #d35400; }
+  .type-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .type-grid-3 { grid-template-columns: repeat(3, 1fr); }
   .type-card { background: #fff; border-radius: 4px; padding: 6px 8px; border: 1px solid #d5d8dc; }
   .type-card .tc-name { font-size: 13px; font-weight: 600; color: #2c3e50; display: flex; align-items: center; gap: 4px; }
   .type-card .tc-subtitle { font-size: 11px; color: #8e44ad; font-style: italic; }
@@ -100,7 +111,6 @@
   .duration-tag { font-size: 10px; padding: 1px 5px; border-radius: 3px; font-weight: 500; color: #fff; }
   .duration-long { background: #2980b9; }
   .duration-short { background: #e67e22; }
-  .duration-mid { background: #8e44ad; }
 
   .lifecycle-bar {
     display: flex; align-items: center; gap: 0;
@@ -140,6 +150,28 @@
   .code-tree .file { color: #a6e3a1; }
   .code-tree .comment { color: #6c7086; }
   .code-tree .highlight { color: #fab387; }
+
+  .algo-panel { background: #fff; border: 1px solid #bdc3c7; border-radius: 6px; padding: 12px 16px; margin-top: 8px; }
+  .algo-panel .group-title { color: #2c3e50; margin-bottom: 10px; }
+  .algo-block { background: #f8f9fa; border-radius: 5px; padding: 8px 10px; margin-bottom: 8px; border-left: 3px solid #8e44ad; }
+  .algo-block:last-child { margin-bottom: 0; }
+  .algo-block .ab-title { font-size: 13px; font-weight: 600; color: #6c3483; margin-bottom: 4px; }
+  .algo-block .ab-formula {
+    font-family: "SF Mono", Monaco, Menlo, monospace;
+    font-size: 12px; color: #2c3e50; background: #fff;
+    padding: 6px 8px; border-radius: 4px; border: 1px dashed #d5d8dc;
+    margin: 4px 0;
+  }
+  .algo-block .ab-body { font-size: 12px; color: #555; line-height: 1.55; }
+  .algo-block .ab-note { font-size: 11px; color: #7f8c8d; margin-top: 4px; }
+  .algo-block.decay { border-left-color: #2980b9; }
+  .algo-block.decay .ab-title { color: #2980b9; }
+  .algo-block.reinforce { border-left-color: #27ae60; }
+  .algo-block.reinforce .ab-title { color: #1e8449; }
+  .algo-block.search { border-left-color: #e67e22; }
+  .algo-block.search .ab-title { color: #d35400; }
+  .algo-block.cold { border-left-color: #5d6d7e; }
+  .algo-block.cold .ab-title { color: #34495e; }
 
   .flow-bar {
     background: #2c3e50; color: #fff; padding: 10px 16px;
@@ -201,7 +233,7 @@
     .right-col { width: 100%; }
   }
   @media (max-width: 600px) {
-    .tool-grid, .type-grid, .dual-path, .status-grid { grid-template-columns: 1fr; }
+    .tool-grid, .type-grid, .type-grid-3, .dual-path, .status-grid { grid-template-columns: 1fr; max-width: 100%; }
     .trigger-row { flex-direction: column; }
     .lifecycle-bar { flex-direction: column; align-items: flex-start; gap: 4px; }
     .lifecycle-arrow { transform: rotate(90deg); }
@@ -392,85 +424,95 @@
 
 <div class="flow-arrow">
   <div class="flow-arrow-inner">
-    <span><span class="arrow-down">▼</span> <span class="write-flow">MemoryFactory → FileMemoryStore / PgMemoryStore</span></span>
+    <span><span class="arrow-down">▼</span> <span class="write-flow">记忆工厂 → 文件存储 / PostgreSQL 存储</span></span>
     <span><span class="arrow-up">▲</span> <span class="read-flow">workspace_scope + directory 双维隔离检索</span></span>
   </div>
 </div>
 
 <!-- 存储层 -->
 <div class="layer storage">
-  <div class="layer-header">存储层 — MemoryFactory · 双引擎 · 七类记忆</div>
+  <div class="layer-header">存储层 — 记忆工厂 · 双引擎 · 七类记忆</div>
   <div class="group">
-    <div class="group-title">MemoryType 七子类 → 四大类（MemoryType.java）</div>
-    <div class="type-grid">
-      <div class="type-card">
-        <div class="tc-name">USER_IDENTITY <span class="duration-tag duration-long">长期</span></div>
-        <div class="tc-subtitle">「我是谁」</div>
-        <div class="tc-desc">职业、角色、语言习惯</div>
-        <div class="tc-mapping">λ=0.001</div>
+    <div class="group-title">记忆类型 · 七子类 → 四大类（用户 / 反馈 / 项目 / 引用）· 上长期下短期</div>
+    <div class="type-stack">
+      <div class="duration-section duration-section-long">
+        <div class="duration-section-title"><span class="duration-tag duration-long">长期</span> 衰减慢 · λ≈0.001–0.005</div>
+        <div class="type-grid">
+          <div class="type-card">
+            <div class="tc-name">身份记忆</div>
+            <div class="tc-subtitle">「我是谁」</div>
+            <div class="tc-desc">职业、角色、语言习惯</div>
+            <div class="tc-mapping">衰减 λ=0.001</div>
+          </div>
+          <div class="type-card">
+            <div class="tc-name">偏好记忆</div>
+            <div class="tc-subtitle">「我喜欢/讨厌什么」</div>
+            <div class="tc-desc">用中文回复、不要写注释</div>
+            <div class="tc-mapping">衰减 λ=0.001</div>
+          </div>
+          <div class="type-card">
+            <div class="tc-name">程序记忆</div>
+            <div class="tc-subtitle">「怎么做」</div>
+            <div class="tc-desc">部署流程、测试步骤</div>
+            <div class="tc-mapping">衰减 λ=0.005</div>
+          </div>
+          <div class="type-card">
+            <div class="tc-name">项目全景</div>
+            <div class="tc-subtitle">「项目在干嘛」</div>
+            <div class="tc-desc">架构决策、团队约定</div>
+            <div class="tc-mapping">衰减 λ=0.005</div>
+          </div>
+        </div>
       </div>
-      <div class="type-card">
-        <div class="tc-name">USER_PREFERENCE <span class="duration-tag duration-long">长期</span></div>
-        <div class="tc-subtitle">「我喜欢/讨厌什么」</div>
-        <div class="tc-desc">用中文回复、不要写注释</div>
-        <div class="tc-mapping">λ=0.001</div>
-      </div>
-      <div class="type-card">
-        <div class="tc-name">EMOTION <span class="duration-tag duration-short">短期</span></div>
-        <div class="tc-subtitle">「当时的情绪」</div>
-        <div class="tc-desc">挫败感、满意度</div>
-        <div class="tc-mapping">λ=0.01</div>
-      </div>
-      <div class="type-card">
-        <div class="tc-name">PROJECT_FACT <span class="duration-tag duration-mid">中期</span></div>
-        <div class="tc-subtitle">「发生了什么」</div>
-        <div class="tc-desc">冻结合并、上线日期</div>
-        <div class="tc-mapping">λ=0.005</div>
-      </div>
-      <div class="type-card">
-        <div class="tc-name">PROJECT_PROCEDURE <span class="duration-tag duration-long">长期</span></div>
-        <div class="tc-subtitle">「怎么做」</div>
-        <div class="tc-desc">部署流程、测试步骤</div>
-        <div class="tc-mapping">λ=0.005</div>
-      </div>
-      <div class="type-card">
-        <div class="tc-name">FEEDBACK_DETAIL <span class="duration-tag duration-short">短期</span></div>
-        <div class="tc-subtitle">「做得对不对」</div>
-        <div class="tc-desc">别用 mock、这样做对了</div>
-        <div class="tc-mapping">λ=0.01</div>
-      </div>
-      <div class="type-card">
-        <div class="tc-name">PROJECT_OVERVIEW <span class="duration-tag duration-long">长期</span></div>
-        <div class="tc-subtitle">「项目在干嘛」</div>
-        <div class="tc-desc">架构决策、团队约定</div>
-        <div class="tc-mapping">λ=0.005</div>
+      <div class="duration-section duration-section-short">
+        <div class="duration-section-title"><span class="duration-tag duration-short">短期</span> 衰减较快 · λ=0.005–0.01</div>
+        <div class="type-grid type-grid-3">
+          <div class="type-card">
+            <div class="tc-name">事实记忆</div>
+            <div class="tc-subtitle">「发生了什么」</div>
+            <div class="tc-desc">冻结合并、上线日期</div>
+            <div class="tc-mapping">衰减 λ=0.005</div>
+          </div>
+          <div class="type-card">
+            <div class="tc-name">情感记忆</div>
+            <div class="tc-subtitle">「当时的情绪」</div>
+            <div class="tc-desc">挫败感、满意度</div>
+            <div class="tc-mapping">衰减 λ=0.01</div>
+          </div>
+          <div class="type-card">
+            <div class="tc-name">反馈明细</div>
+            <div class="tc-subtitle">「做得对不对」</div>
+            <div class="tc-desc">别用 mock、这样做对了</div>
+            <div class="tc-mapping">衰减 λ=0.01</div>
+          </div>
+        </div>
       </div>
     </div>
 
     <div class="item">
-      <div class="item-title">双引擎 MemoryFactory</div>
-      <div class="item-body">standalone → FileMemoryStore（.run/data/memory）／ cluster → PgMemoryStore（pgvector + FTS）</div>
+      <div class="item-title">双引擎 · 记忆工厂</div>
+      <div class="item-body">单机模式 → 文件存储（.run/data/memory）／ 集群模式 → PostgreSQL 存储（向量检索 pgvector + 全文检索 FTS）</div>
     </div>
     <div class="item">
-      <div class="item-title">workspace_scope（与 directory 正交）</div>
+      <div class="item-title">工作空间作用域（与目录维度正交）</div>
       <div class="item-body">
-        <span class="principle-tag">global / ''</span>
-        <span class="principle-tag">agent:{agentDirId}</span>
-        <span class="principle-tag">avatar:{avatarDir}</span>
-        · MemoryWorkspaceScope.resolveFromSessionMessages()
+        <span class="principle-tag">全局 global</span>
+        <span class="principle-tag">智能体 agent:{目录ID}</span>
+        <span class="principle-tag">分身 avatar:{目录}</span>
+        · 由会话消息解析作用域
       </div>
     </div>
     <div class="item">
-      <div class="item-title">冷热分层 ColdStorage</div>
-      <div class="item-body">conf≤0.2 + ≥90 天无引用 → agentrt_memory_archive · 180 天可查 · 超期删除</div>
+      <div class="item-title">冷热分层</div>
+      <div class="item-body">置信度≤0.2 且 ≥90 天无引用 → 归档表 agentrt_memory_archive · 归档后 180 天可查 · 超期删除</div>
     </div>
     <div class="item">
-      <div class="item-title">衰减 ConfidenceCalculator</div>
-      <div class="item-body">confidence(t) = init × e^(-λ×天数) · ACTIVE/FLUSH 来源 λ×0.5 · 引用回弹 init×0.8</div>
+      <div class="item-title">置信度衰减</div>
+      <div class="item-body">置信度(t) = 初始值 × e^(-λ×天数) · 主动写入/刷盘来源 λ×0.5 · 被引用回弹至初始值×0.8</div>
     </div>
     <div class="item">
-      <div class="item-title">索引 IndexManager（File 模式）</div>
-      <div class="item-body">.memory-index/ 维护 MEMORY.md 索引 · 双上限 200 行 AND 25KB</div>
+      <div class="item-title">索引管理（单机文件模式）</div>
+      <div class="item-body">.memory-index/ 维护 MEMORY.md 索引 · 双上限 200 行且 25KB</div>
     </div>
   </div>
 </div>
@@ -519,28 +561,60 @@
   </div>
 </div>
 
-<!-- 核心调用链 -->
-<div class="group" style="background:#fff;border:1px solid #bdc3c7;border-radius:6px;padding:12px 16px;margin-top:8px;">
-  <div class="group-title" style="color:#2c3e50;">核心调用链</div>
-  <div class="code-tree"><span class="comment"># 读路径 — 会话首条 Preload</span>
-<span class="dir">LLMLoopTurn</span>
-<span class="file">  └─ loadMemoryPreload()</span>
-<span class="file">      └─ MemoryService.loadPreload()</span>
-<span class="file">          ├─ hybridSearch()</span>           <span class="comment">← HybridSearchPipeline</span>
-<span class="file">          └─ SmartPreload.dedup/selectTopK/format</span>
+<!-- 核心算法 -->
+<div class="algo-panel">
+  <div class="group-title">核心算法 · ConfidenceCalculator / HybridSearch / ColdStorage</div>
 
-<span class="comment"># 写路径 — LLM 工具调用</span>
-<span class="dir">MemoryTool</span> → <span class="file">MemoryService.write/append()</span>
-<span class="file">  ├─ ContentScanner.scan()</span>
-<span class="file">  ├─ MemoryExtractor.markSessionWrite()</span>  <span class="comment">← 互斥标记</span>
-<span class="file">  ├─ AuditLog.logAsync()</span>
-<span class="file">  └─ MemoryFactory.get()</span> → <span class="highlight">FileMemoryStore / PgMemoryStore</span>
+  <div class="algo-block decay">
+    <div class="ab-title">① 置信度衰减（检索前有效分）</div>
+    <div class="ab-formula">有效置信度 = init × e^(−λ<sub>有效</sub> × 天数)</div>
+    <div class="ab-body">
+      <strong>init</strong>：库中 confidence（写入时多为来源初始值 0.9 / 0.85 / 0.7）<br>
+      <strong>天数</strong>：距 <code>updatedAt</code> 的自然日<br>
+      <strong>λ</strong>：由记忆类型决定（长期 0.001、短期 0.005–0.01，见存储层）
+    </div>
+    <div class="ab-note">实现：ConfidenceCalculator.decay() · 低于 minScore 的记忆由 filterDecayed() 剔除，不注入上下文</div>
+  </div>
 
-<span class="comment"># 后台路径 — 定时 + 会话结束</span>
-<span class="dir">JobService</span>
-<span class="file">  ├─ memoryDailyJob()</span>     → DailySessionLogBuilder + Consolidator
-<span class="file">  └─ memoryLongTermJob()</span>    → LLM 摘要 + ColdStorage + embedding 补齐
-<span class="file">MemoryService.triggerExtraction()</span> → MemoryExtractor.extractFromMessages()</div>
+  <div class="algo-block decay">
+    <div class="ab-title">② 来源加权（主动写入衰减慢）</div>
+    <div class="ab-formula">若来源为 ACTIVE 或 FLUSH → λ<sub>有效</sub> = λ × 0.5；PASSIVE 不打折</div>
+    <div class="ab-body">
+      ACTIVE（memory_write/append）初始 0.9 · FLUSH（压缩联动）初始 0.85 · PASSIVE（后台提取）初始 0.7<br>
+      同样天数下，主动写入的记忆有效置信度掉得更慢，更易被搜到
+    </div>
+    <div class="ab-note">实现：MemorySource.isLambdaDiscount() + LAMBDA_DISCOUNT_FACTOR=0.5</div>
+  </div>
+
+  <div class="algo-block reinforce">
+    <div class="ab-title">③ 搜索命中回弹</div>
+    <div class="ab-formula">回弹目标 = 来源初始置信度 × 0.8（仅当 &gt; 当前存库 confidence 时更新）</div>
+    <div class="ab-body">
+      例：ACTIVE 命中 → 0.9×0.8=0.72；同时刷新 updatedAt，衰减时钟从引用时刻重计<br>
+      被动提取 PASSIVE 命中 → 0.7×0.8=0.56
+    </div>
+    <div class="ab-note">实现：memory_search / preload 结果集 → MemoryService.reinforceAsync() → ConfidenceCalculator.reinforce()</div>
+  </div>
+
+  <div class="algo-block search">
+    <div class="ab-title">④ Hybrid 检索融合</div>
+    <div class="ab-formula">向量路 ∪ BM25 路（按 path 去重）→ 可选 Reranker 重排 → TopK → 再 decay 过滤</div>
+    <div class="ab-body">
+      PG 模式：PgVectorStrategy + Bm25Strategy，默认权重向量 0.7、全文 0.3<br>
+      无 PG：降级 FileKeywordStrategy；SmartPreload 再 dedup / selectTopK / 陈旧标注
+    </div>
+    <div class="ab-note">实现：HybridSearchPipeline.search() · MemoryService.hybridSearch()</div>
+  </div>
+
+  <div class="algo-block cold">
+    <div class="ab-title">⑤ 冷归档与整合（生命周期后段）</div>
+    <div class="ab-formula">归档：confidence ≤ 阈值 且 距 updatedAt ≥ 90 天 · 归档表保留 180 天后删除</div>
+    <div class="ab-body">
+      整合：MemoryConsolidator 对 embedding 相似簇（&gt;0.8）合并为精华条，低价值 conf&lt;0.3 淘汰<br>
+      陈旧：StaleValidator ≥30 天打 ⚠️，memory_validate 可触发路径/内容校验
+    </div>
+    <div class="ab-note">实现：ColdStorage.shouldArchive() · JobService 长周期任务 · 与衰减公式串联</div>
+  </div>
 </div>
 
 <!-- 底部总结条 -->

@@ -24,14 +24,38 @@ memory:
   enabled: true
 
 
-
-
-
 mcp:
   mdt-clinical:
     type: remote
     url: http://127.0.0.1:8091/mcp
     enabled: true
 
+
 digital_space:
-  repo_root: /Users/admin/Documents/agentrt/agentrt/dspace
+  repo_root: /Users/admin/Documents/agentrt/dspace
+  sync:
+    pull_interval: 300
+    cache_ttl: 3600
+    max_cached_users: 500
+    git_enabled: false   # false = 不 clone/pull，仅使用 repo_root 下本地目录
+  repos:
+    system:
+      enabled: true
+      url: "http://127.0.0.1:8064/admin/system-repo.git"
+      branch: main
+      local: system
+    agents:
+      enabled: true
+      url: "http://127.0.0.1:8064/admin/agents-repo.git"
+      branch: main
+      local: agents
+    users:
+      enabled: true
+      base_url: "http://127.0.0.1:8064/admin"
+      url_template: "{base}/user-{username}-repo.git"
+      branch: main
+      local: users
+  auth:
+    type: basic
+    username: admin
+    password: winning123

@@ -259,7 +259,7 @@ permission:
 
 # 数字空间 Git checkout（替代原 bundles / avatar 配置）
 digital_space:
-  repo_root: /Users/kami/workspace/ihs_agtjava/.run/dspace
+  repo_root: /Users/admin/Documents/agentrt/dspace
   sync:
     pull_interval: 300
     cache_ttl: 3600
@@ -268,17 +268,17 @@ digital_space:
   repos:
     system:
       enabled: true
-      url: "http://172.17.1.56:3000/admin/system-repo.git"
+      url: "http://127.0.0.1:8064/admin/system-repo.git"
       branch: main
       local: system
     agents:
       enabled: true
-      url: "http://172.17.1.56:3000/admin/agents-repo.git"
+      url: "http://127.0.0.1:8064/admin/agents-repo.git"
       branch: main
       local: agents
     users:
       enabled: true
-      base_url: "http://172.17.1.56:3000/admin"
+      base_url: "http://127.0.0.1:8064/admin"
       url_template: "{base}/user-{username}-repo.git"
       branch: main
       local: users

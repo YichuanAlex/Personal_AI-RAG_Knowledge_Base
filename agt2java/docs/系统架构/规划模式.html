@@ -58,12 +58,6 @@
   .execute .item { border-left: 3px solid #16a085; }
   .execute .item-title { color: #0e6655; }
 
-  .guard .layer-header { background: #e67e22; }
-  .guard .group { background: #fef5e7; border: 1px solid #e67e22; }
-  .guard .group-title { color: #d35400; }
-  .guard .item { border-left: 3px solid #e67e22; }
-  .guard .item-title { color: #d35400; }
-
   .data .layer-header { background: #5d6d7e; }
   .data .group { background: #f2f4f4; border: 1px solid #5d6d7e; }
   .data .group-title { color: #34495e; }
@@ -361,37 +355,6 @@
     <div class="item">
       <div class="item-title">完成判定</div>
       <div class="item-body">前端：idle + finish=end-turn（非 tool-calls/aborted/error）→ PUT completed · 后端兜底：tryCompleteMatchingInProgressTodo</div>
-    </div>
-  </div>
-</div>
-
-<div class="flow-arrow">
-  <div class="flow-arrow-inner">
-    <span><span class="arrow-down">▼</span> <span class="write-flow">横切守卫 + 待办持久化</span></span>
-  </div>
-</div>
-
-<!-- 守卫与数据层 -->
-<div class="layer guard">
-  <div class="layer-header">横切能力 — 守卫 · 待办存储 · 延时删除</div>
-  <div class="group">
-    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;">
-      <div class="item">
-        <div class="item-title">PlanTurnGuard</div>
-        <div class="item-body">Plan 轮次 todo_add 收束 · MAX_TODO_NUDGES=3 · allTodosCompleted()</div>
-      </div>
-      <div class="item">
-        <div class="item-title">TodoTurnGuard</div>
-        <div class="item-body">execute prompt 解析 · 过早 batch 完成 nudge · end-turn 兜底 completed</div>
-      </div>
-      <div class="item">
-        <div class="item-title">SessionTodo</div>
-        <div class="item-body">Info.id · updateStatusById · Bus todo.updated · maybeScheduleSessionDeletion</div>
-      </div>
-      <div class="item">
-        <div class="item-title">TodoDeletionScheduler</div>
-        <div class="item-body">全 completed → max(updatedAt)+15s → removeAllForSession · 无 archive</div>
-      </div>
     </div>
   </div>
 </div>
