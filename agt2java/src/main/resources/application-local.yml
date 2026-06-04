@@ -49,12 +49,12 @@ digital_space:
       url: "http://127.0.0.1:8064/admin/agents-repo.git"
       branch: main
       local: agents
-    users:
+    doppel:
       enabled: true
       base_url: "http://127.0.0.1:8064/admin"
-      url_template: "{base}/user-{username}-repo.git"
+      url_template: "{base}/doppel-{usercode}-repo.git"
       branch: main
-      local: users
+      local: doppel
   auth:
     type: basic
     username: admin

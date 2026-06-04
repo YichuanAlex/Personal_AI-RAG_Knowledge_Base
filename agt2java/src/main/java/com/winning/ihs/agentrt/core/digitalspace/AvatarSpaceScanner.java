@@ -23,8 +23,11 @@ public final class AvatarSpaceScanner {
                 if (DigitalSpacePathResolver.isHiddenOrResourceDir(dirName)) continue;
                 if (INSTANCE_DIR.equals(dirName)) continue;
 
-                Path manifest = dir.resolve(DigitalSpacePathResolver.AGENT_CONFIG_DIR)
-                        .resolve(DigitalSpacePathResolver.AVATAR_MANIFEST_FILE);
+                Path manifest = DigitalSpacePathResolver.avatarManifestFile(userRepoRoot, dirName);
+                if (!Files.isRegularFile(manifest)) {
+                    manifest = dir.resolve(DigitalSpacePathResolver.AGENT_CONFIG_DIR)
+                            .resolve(DigitalSpacePathResolver.AVATAR_MANIFEST_FILE);
+                }
                 if (Files.isRegularFile(manifest)) {
                     result.add(new Entry(dirName, manifest, false, true));
                     continue;

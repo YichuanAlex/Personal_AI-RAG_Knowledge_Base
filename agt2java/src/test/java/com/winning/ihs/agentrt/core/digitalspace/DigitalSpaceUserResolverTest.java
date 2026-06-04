@@ -32,13 +32,14 @@ class DigitalSpaceUserResolverTest {
         originalRootDir = props.getRootDir();
         originalRepoRoot = props.getDigitalSpace().getRepoRoot();
         originalMode = props.getDeployment().getMode();
-        originalUrlTemplate = props.getDigitalSpace().getUsers().getUrlTemplate();
+        originalUrlTemplate = props.getDigitalSpace().getDoppel().getUrlTemplate();
 
         props.setRootDir(tempDir.toString());
         props.getDeployment().setMode("standalone");
         props.getDigitalSpace().setRepoRoot("dspace");
-        props.getDigitalSpace().getUsers().setBaseUrl("http://example.invalid/admin");
-        props.getDigitalSpace().getUsers().setUrlTemplate("{base}/user-{usercode}-repo.git");
+        props.getDigitalSpace().getDoppel().setLocal("doppel");
+        props.getDigitalSpace().getDoppel().setBaseUrl("http://example.invalid/admin");
+        props.getDigitalSpace().getDoppel().setUrlTemplate("{base}/doppel-{usercode}-repo.git");
     }
 
     @AfterEach
@@ -48,7 +49,7 @@ class DigitalSpaceUserResolverTest {
         props.setRootDir(originalRootDir);
         props.getDigitalSpace().setRepoRoot(originalRepoRoot);
         props.getDeployment().setMode(originalMode);
-        props.getDigitalSpace().getUsers().setUrlTemplate(originalUrlTemplate);
+        props.getDigitalSpace().getDoppel().setUrlTemplate(originalUrlTemplate);
     }
 
     @Test
@@ -59,44 +60,33 @@ class DigitalSpaceUserResolverTest {
     @Test
     void resolveUserCodeMapsNumericUserIdViaDb() {
         UserMapper userMapper = mock(UserMapper.class);
-        when(userMapper.getUserCodeById("1776648119381707")).thenReturn("tester_user");
+        when(userMapper.getUserCodeById("1776648119381707")).thenReturn("admin");
         MapperHolder holder = new MapperHolder();
         holder.userMapper = userMapper;
         MapperHolder.INSTANCE = holder;
 
-        assertThat(DigitalSpaceUserResolver.resolveUserCode("1776648119381707")).isEqualTo("tester_user");
-        assertThat(DigitalSpaceUserResolver.localDirKey("1776648119381707")).isEqualTo("user-tester_user");
+        assertThat(DigitalSpaceUserResolver.resolveUserCode("1776648119381707")).isEqualTo("admin");
+        assertThat(DigitalSpaceUserResolver.localDirKey("1776648119381707")).isEqualTo("admin");
     }
 
     @Test
-    void localDirKeyUsesUserPrefix() {
-        assertThat(DigitalSpaceUserResolver.localDirKey("tester_user")).isEqualTo("user-tester_user");
-        assertThat(DigitalSpaceUserResolver.userRepoDirName("tester_user")).isEqualTo("user-tester_user");
-        assertThat(DigitalSpaceUserResolver.userCodeFromRepoDirName("user-tester_user")).isEqualTo("tester_user");
+    void localDirKeyIsBareUserCode() {
+        assertThat(DigitalSpaceUserResolver.localDirKey("admin")).isEqualTo("admin");
+        assertThat(DigitalSpaceUserResolver.userCodeFromRepoDirName("user-admin")).isEqualTo("admin");
     }
 
     @Test
-    void userRepoPathUsesUserPrefixSegment() {
+    void doppelUserRepoPathUsesBareUserCode() {
         AgentRTProp props = AgentRTProp.INSTANCE;
-        Path path = DigitalSpacePathResolver.userRepo(props, "tester_user");
+        Path path = DigitalSpacePathResolver.doppelUserRepo(props, "admin");
         assertThat(path).isEqualTo(
-                tempDir.resolve("dspace/users/user-tester_user").toAbsolutePath().normalize());
+                tempDir.resolve("dspace/doppel/admin").toAbsolutePath().normalize());
     }
 
     @Test
-    void userRepoPathFallsBackToLegacyUserIdDir() throws Exception {
-        Path usersRoot = tempDir.resolve("dspace/users");
-        java.nio.file.Files.createDirectories(usersRoot.resolve("1776648119381707"));
+    void resolveUrlUsesDoppelTemplate() {
         AgentRTProp props = AgentRTProp.INSTANCE;
-        Path path = DigitalSpacePathResolver.userRepo(props, "1776648119381707");
-        assertThat(path).isEqualTo(
-                usersRoot.resolve("1776648119381707").toAbsolutePath().normalize());
-    }
-
-    @Test
-    void resolveUrlUsesUserCodeInTemplate() {
-        AgentRTProp props = AgentRTProp.INSTANCE;
-        String url = props.getDigitalSpace().getUsers().resolveUrl("tester_user");
-        assertThat(url).isEqualTo("http://example.invalid/admin/user-tester_user-repo.git");
+        String url = props.getDigitalSpace().getDoppel().resolveUrl("admin");
+        assertThat(url).isEqualTo("http://example.invalid/admin/doppel-admin-repo.git");
     }
 }

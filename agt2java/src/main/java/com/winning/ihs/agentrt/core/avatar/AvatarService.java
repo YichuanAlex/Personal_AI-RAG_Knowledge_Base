@@ -27,7 +27,7 @@ public class AvatarService {
 
     public static boolean isEnabled() {
         AgentRTProp props = AgentRTProp.INSTANCE;
-        return props.getDigitalSpace().getUsers().isConfigured() || props.getAvatar().isConfigured();
+        return props.getDigitalSpace().getDoppel().isConfigured() || props.getAvatar().isConfigured();
     }
 
     private static AvatarBundleManager getBundleManager() {
@@ -108,7 +108,7 @@ public class AvatarService {
         try {
             Path repoPath = manager.ensureUserBundle(userId);
             if (ResourceService.INSTANCE != null && ResourceService.isDigitalSpaceEnabled()) {
-                ResourceService.INSTANCE.scanUserRepo(userId);
+                ResourceService.INSTANCE.scanDoppelUserRepo(userId);
             }
             List<AgentInfo> avatars = AvatarConfigLoader.loadAvatars(repoPath, userId);
             for (AgentInfo agent : avatars) {

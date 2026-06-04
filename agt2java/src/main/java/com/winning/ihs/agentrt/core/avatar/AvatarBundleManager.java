@@ -37,18 +37,16 @@ public class AvatarBundleManager {
         this.auth = auth;
     }
 
-    /** 从全局配置创建实例；digital_space.users 或 avatar 任一配置即可 */
+    /** 从全局配置创建实例；digital_space.doppel 或 avatar 任一配置即可 */
     public static AvatarBundleManager fromConfig() {
         AgentRTProp props = AgentRTProp.INSTANCE;
-        if (props.getDigitalSpace().getUsers().isConfigured()) {
+        if (props.getDigitalSpace().getDoppel().isConfigured()) {
             var ds = props.getDigitalSpace();
-            String local = ds.getUsers().getLocal();
-            Path usersRoot = DigitalSpacePathResolver.repoRoot(props)
-                    .resolve(local != null && !local.isBlank() ? local : "users");
+            Path doppelRoot = DigitalSpacePathResolver.doppelRoot(props);
             AvatarAuthConfig auth = ds.getAuth() != null ? ds.getAuth() : props.getAvatar().getAuth();
             return new AvatarBundleManager(
-                    ds.getUsers().getBaseUrl(),
-                    usersRoot,
+                    ds.getDoppel().getBaseUrl(),
+                    doppelRoot,
                     ds.getSync().getCacheTtl(),
                     auth
             );
@@ -67,19 +65,19 @@ public class AvatarBundleManager {
 
     public Path getLocalPath(String userId) {
         AgentRTProp props = AgentRTProp.INSTANCE;
-        if (props.getDigitalSpace().getUsers().isConfigured()) {
-            return DigitalSpacePathResolver.userRepo(props, userId);
+        if (props.getDigitalSpace().getDoppel().isConfigured()) {
+            return DigitalSpacePathResolver.doppelUserRepo(props, userId);
         }
         return cacheDir.resolve(userId);
     }
 
     public String resolveRepoUrl(String userId) {
         AgentRTProp props = AgentRTProp.INSTANCE;
-        if (props.getDigitalSpace().getUsers().isConfigured()) {
+        if (props.getDigitalSpace().getDoppel().isConfigured()) {
             AvatarAuthConfig dsAuth = props.getDigitalSpace().getAuth();
             AvatarAuthConfig effectiveAuth = dsAuth != null && dsAuth.getUsername() != null ? dsAuth : auth;
             return GitCommandRunner.buildAuthenticatedUrl(
-                    DigitalSpaceSyncService.remoteUrl(props, DigitalSpaceRepoType.USERS, userId),
+                    DigitalSpaceSyncService.remoteUrl(props, DigitalSpaceRepoType.DOPPEL, userId),
                     effectiveAuth);
         }
         String base = repoBaseUrl.replaceAll("/$", "");
@@ -89,8 +87,8 @@ public class AvatarBundleManager {
 
     public Path ensureUserBundle(String userId) throws Exception {
         AgentRTProp props = AgentRTProp.INSTANCE;
-        if (props.getDigitalSpace().getUsers().isConfigured()) {
-            return DigitalSpaceSyncService.ensureRepo(props, DigitalSpaceRepoType.USERS, userId);
+        if (props.getDigitalSpace().getDoppel().isConfigured()) {
+            return DigitalSpaceSyncService.ensureRepo(props, DigitalSpaceRepoType.DOPPEL, userId);
         }
         Object lock = pendingClones.computeIfAbsent(userId, k -> new Object());
         synchronized (lock) {
@@ -117,9 +115,9 @@ public class AvatarBundleManager {
 
     public void pullRepo(Path localPath) throws Exception {
         AgentRTProp props = AgentRTProp.INSTANCE;
-        if (props.getDigitalSpace().getUsers().isConfigured()) {
+        if (props.getDigitalSpace().getDoppel().isConfigured()) {
             String userId = DigitalSpaceUserResolver.resolveUserIdFromRepoDir(localPath);
-            DigitalSpaceSyncService.pullRepo(props, DigitalSpaceRepoType.USERS, userId);
+            DigitalSpaceSyncService.pullRepo(props, DigitalSpaceRepoType.DOPPEL, userId);
             return;
         }
         if (auth != null) {

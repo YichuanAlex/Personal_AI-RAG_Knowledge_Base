@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "jobs": [
+    {
+      "id": "3d33f0e2-433a-4e3e-8996-59e5313ba9b8",
+      "agentId": "quant-analyst",
+      "name": "量化晨报-卫宁健康",
+      "description": "每天早上8点获取卫宁健康(300253.SZ)量化数据并计算因子评分",
+      "enabled": true,
+      "createdAtMs": 1780538715646,
+      "updatedAtMs": 1780538715646,
+      "schedule": {
+        "kind": "cron",
+        "expr": "0 8 * * *",
+        "tz": "Asia/Shanghai"
+      },
+      "sessionTarget": "isolated",
+      "wakeMode": "now",
+      "payload": {
+        "kind": "agentTurn",
+        "message": "请对卫宁健康(300253.SZ)进行量化因子分析：使用 tushare_tool.py 获取全量数据(fundamental+daily+market)，然后按照 SOUL.md 中的量化分析框架计算六大因子评分(估值/成长/质量/动量/波动/情绪)，生成完整的量化分析报告，并将关键结论写入 memory 目录。",
+        "timeoutSeconds": 120
+      },
+      "delivery": {
+        "mode": "announce",
+        "channel": "last"
+      },
+      "state": {
+        "nextRunAtMs": 1780617600000
+      }
+    },
+    {
+      "id": "161ae5c7-bd6c-4fef-85ab-a8a93480cde5",
+      "agentId": "quant-analyst",
+      "name": "量化晨报-长江电力",
+      "description": "每天早上8点获取长江电力(600900.SH)量化数据并计算因子评分",
+      "enabled": true,
+      "createdAtMs": 1780538724651,
+      "updatedAtMs": 1780538724651,
+      "schedule": {
+        "kind": "cron",
+        "expr": "0 8 * * *",
+        "tz": "Asia/Shanghai"
+      },
+      "sessionTarget": "isolated",
+      "wakeMode": "now",
+      "payload": {
+        "kind": "agentTurn",
+        "message": "请对长江电力(600900.SH)进行量化因子分析：使用 tushare_tool.py 获取全量数据(fundamental+daily+market)，然后按照 SOUL.md 中的量化分析框架计算六大因子评分(估值/成长/质量/动量/波动/情绪)，生成完整的量化分析报告，并将关键结论写入 memory 目录。",
+        "timeoutSeconds": 120
+      },
+      "delivery": {
+        "mode": "announce",
+        "channel": "last"
+      },
+      "state": {
+        "nextRunAtMs": 1780617600000
+      }
+    }
+  ]
+}

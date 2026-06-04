@@ -84,11 +84,11 @@ public class SkillService {
         String home = System.getProperty("user.home");  // 用户主目录
         SkillsConfig skillsConfig = AgentRTProp.INSTANCE.getSkills();
 
-        // === 来源 0：数字空间 system / users 仓库 ===
+        // === 来源 0：数字空间 system / agents / doppel ===
         if (ResourceService.isDigitalSpaceEnabled() && ResourceService.INSTANCE != null) {
             contributeDigitalSpaceSkills(discovered);
-        } else {
-            // === 来源 1：Bundle 目录扫描（legacy） ===
+        } else if (!AgentRTProp.INSTANCE.getBundles().isEmpty()) {
+            // === 来源 1：Bundle 目录扫描（仅未启用数字空间时） ===
             for (BundleConfig bundle : AgentRTProp.INSTANCE.getBundles()) {
                 if (!bundle.isEnabled()) continue;
                 Path bundlePath = Path.of(bundle.getPath());

@@ -1,14 +1,14 @@
 package com.winning.ihs.agentrt.core.config;
 
 /**
- * 数字空间用户仓配置 — 按 user_code 派生 Git URL。
+ * 数字空间用户分身仓（doppel）配置 — 按 user_code 派生 Git URL。
  */
-public class DigitalSpaceUsersRepoConfig {
+public class DigitalSpaceDoppelRepoConfig {
     private boolean enabled = true;
     private String baseUrl;
-    private String urlTemplate = "{base}/user-{usercode}-repo.git";
+    private String urlTemplate = "{base}/doppel-{usercode}-repo.git";
     private String branch = "main";
-    private String local = "users";
+    private String local = "doppel";
 
     public boolean isConfigured() {
         return enabled && baseUrl != null && !baseUrl.isBlank();

@@ -27,7 +27,7 @@ export function readAgentrtDefaultsFromEnv(): { agent: string; model: { provider
     VITE_TEST_MODEL_ID?: string
   }
   return {
-    agent: strip(env.VITE_TEST_AGENT) ?? "coordinator",
+    agent: strip(env.VITE_TEST_AGENT) ?? "build",
     model: {
       providerID: strip(env.VITE_TEST_MODEL_PROVIDER) ?? "wxp-dashscope",
       modelID: strip(env.VITE_TEST_MODEL_ID) ?? "glm-5.1",

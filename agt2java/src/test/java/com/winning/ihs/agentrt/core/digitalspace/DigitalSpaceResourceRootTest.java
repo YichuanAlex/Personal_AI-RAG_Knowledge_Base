@@ -42,8 +42,8 @@ class DigitalSpaceResourceRootTest {
     void avatarScannerSkipsResourceDir() throws IOException {
         Path userRepo = tempDir.resolve("users/tester_user");
         Files.createDirectories(userRepo.resolve("resource/skills"));
-        Files.createDirectories(userRepo.resolve("avatar-1/.agent"));
-        Files.writeString(userRepo.resolve("avatar-1/.agent/manifest.yaml"), """
+        Files.createDirectories(userRepo.resolve("avatar-1/.agent/person"));
+        Files.writeString(userRepo.resolve("avatar-1/.agent/person/manifest.yaml"), """
             instance_id: "1"
             display_name: 测试分身
             """);

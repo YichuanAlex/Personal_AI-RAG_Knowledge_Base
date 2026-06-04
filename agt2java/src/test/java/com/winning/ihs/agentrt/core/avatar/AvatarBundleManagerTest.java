@@ -26,7 +26,7 @@ class AvatarBundleManagerTest {
         AgentRTProp props = AgentRTProp.INSTANCE;
         originalRootDir = props.getRootDir();
         originalRepoRoot = props.getDigitalSpace().getRepoRoot();
-        originalUsersBaseUrl = props.getDigitalSpace().getUsers().getBaseUrl();
+        originalUsersBaseUrl = props.getDigitalSpace().getDoppel().getBaseUrl();
         originalAvatarRepoBaseUrl = props.getAvatar().getRepoBaseUrl();
     }
 
@@ -35,17 +35,18 @@ class AvatarBundleManagerTest {
         AgentRTProp props = AgentRTProp.INSTANCE;
         props.setRootDir(originalRootDir);
         props.getDigitalSpace().setRepoRoot(originalRepoRoot);
-        props.getDigitalSpace().getUsers().setBaseUrl(originalUsersBaseUrl);
+        props.getDigitalSpace().getDoppel().setBaseUrl(originalUsersBaseUrl);
         props.getAvatar().setRepoBaseUrl(originalAvatarRepoBaseUrl);
     }
 
     @Test
-    void fromConfigUsesDigitalSpaceUsersWhenAvatarYamlAbsent() {
+    void fromConfigUsesDigitalSpaceDoppelWhenAvatarYamlAbsent() {
         AgentRTProp props = AgentRTProp.INSTANCE;
         props.setRootDir(tempDir.toString());
         props.getDigitalSpace().setRepoRoot("avatar-spaces/repos");
-        props.getDigitalSpace().getUsers().setEnabled(true);
-        props.getDigitalSpace().getUsers().setBaseUrl("http://example.com/admin");
+        props.getDigitalSpace().getDoppel().setLocal("doppel");
+        props.getDigitalSpace().getDoppel().setEnabled(true);
+        props.getDigitalSpace().getDoppel().setBaseUrl("http://example.com/admin");
         AvatarAuthConfig auth = new AvatarAuthConfig();
         auth.setUsername("u");
         auth.setPassword("p");
@@ -55,6 +56,6 @@ class AvatarBundleManagerTest {
         AvatarBundleManager manager = AvatarBundleManager.fromConfig();
         assertThat(manager).isNotNull();
         assertThat(manager.getLocalPath("zhangsan")).isEqualTo(
-                tempDir.resolve("avatar-spaces/repos/users/user-zhangsan").toAbsolutePath().normalize());
+                tempDir.resolve("avatar-spaces/repos/doppel/zhangsan").toAbsolutePath().normalize());
     }
 }

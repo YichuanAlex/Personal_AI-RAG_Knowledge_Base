@@ -118,17 +118,17 @@ class DigitalSpaceRuntimeContextTest {
     void returnsEmptyWhenDigitalSpaceNotConfigured() {
         AgentRTProp props = AgentRTProp.INSTANCE;
         boolean agentsEnabled = props.getDigitalSpace().getAgents().isEnabled();
-        boolean usersEnabled = props.getDigitalSpace().getUsers().isEnabled();
+        boolean usersEnabled = props.getDigitalSpace().getDoppel().isEnabled();
         boolean systemEnabled = props.getDigitalSpace().getSystem().isEnabled();
         props.getDigitalSpace().getAgents().setEnabled(false);
-        props.getDigitalSpace().getUsers().setEnabled(false);
+        props.getDigitalSpace().getDoppel().setEnabled(false);
         props.getDigitalSpace().getSystem().setEnabled(false);
 
         AgentInfo agent = AgentInfo.builder().name("x").build();
         assertThat(DigitalSpaceRuntimeContext.resolve(agent, null)).isEmpty();
 
         props.getDigitalSpace().getAgents().setEnabled(agentsEnabled);
-        props.getDigitalSpace().getUsers().setEnabled(usersEnabled);
+        props.getDigitalSpace().getDoppel().setEnabled(usersEnabled);
         props.getDigitalSpace().getSystem().setEnabled(systemEnabled);
     }
 }

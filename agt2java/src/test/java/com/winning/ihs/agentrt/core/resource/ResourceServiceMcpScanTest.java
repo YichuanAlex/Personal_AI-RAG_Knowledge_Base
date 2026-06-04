@@ -30,7 +30,7 @@ class ResourceServiceMcpScanTest {
         originalMcp = new HashMap<>(props.getMcp());
         props.getDigitalSpace().getSystem().setUrl(null);
         props.getDigitalSpace().getAgents().setUrl(null);
-        props.getDigitalSpace().getUsers().setBaseUrl(null);
+        props.getDigitalSpace().getDoppel().setBaseUrl(null);
     }
 
     @AfterEach
@@ -47,6 +47,7 @@ class ResourceServiceMcpScanTest {
         AgentRTProp props = AgentRTProp.INSTANCE;
         props.setRootDir(tempDir.toString());
         props.getDigitalSpace().setRepoRoot("dspace");
+        props.getDigitalSpace().getDoppel().setLocal("doppel");
 
         Path system = tempDir.resolve("dspace/system");
         Files.createDirectories(system.resolve("resource/skills"));
@@ -71,6 +72,7 @@ class ResourceServiceMcpScanTest {
         AgentRTProp props = AgentRTProp.INSTANCE;
         props.setRootDir(tempDir.toString());
         props.getDigitalSpace().setRepoRoot("dspace");
+        props.getDigitalSpace().getDoppel().setLocal("doppel");
 
         Path mcpRoot = tempDir.resolve("dspace/system/resource/mcp");
         Files.createDirectories(mcpRoot);

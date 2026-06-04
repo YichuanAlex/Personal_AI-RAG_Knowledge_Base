@@ -61,7 +61,7 @@ public class BundlePullScheduler implements SchedulingConfigurer {
             if (DigitalSpaceSyncService.isGitSyncEnabled(props)) {
                 return true;
             }
-            return props.getDigitalSpace().getUsers().isConfigured();
+            return props.getDigitalSpace().getDoppel().isConfigured();
         }
         if (props.getBundles().stream().anyMatch(BundleConfig::hasGit)) {
             return true;
@@ -106,18 +106,18 @@ public class BundlePullScheduler implements SchedulingConfigurer {
                     reloadDigitalSpaceResources();
                 }
             }
-            if (props.getDigitalSpace().getUsers().isConfigured()) {
+            if (props.getDigitalSpace().getDoppel().isConfigured()) {
                 for (String userId : listCachedDigitalSpaceUsers(props)) {
                     try {
-                        Path localPath = DigitalSpacePathResolver.userRepo(props, userId);
+                        Path localPath = DigitalSpacePathResolver.doppelUserRepo(props, userId);
                         String before = GitCommandRunner.gitHead(localPath);
-                        DigitalSpaceSyncService.pullRepo(props, DigitalSpaceRepoType.USERS, userId);
+                        DigitalSpaceSyncService.pullRepo(props, DigitalSpaceRepoType.DOPPEL, userId);
                         String after = GitCommandRunner.gitHead(localPath);
                         if (before != null && after != null && !before.equals(after)) {
                             AvatarService.invalidateUser(userId);
                             if (ResourceService.INSTANCE != null) {
                                 ResourceService.INSTANCE.invalidateUser(userId);
-                                ResourceService.INSTANCE.scanUserRepo(userId);
+                                ResourceService.INSTANCE.scanDoppelUserRepo(userId);
                             }
                             log.info("Digital space user repo updated, cache invalidated for user {}", userId);
                         }
@@ -146,11 +146,11 @@ public class BundlePullScheduler implements SchedulingConfigurer {
                 return cached;
             }
         }
-        Path usersRoot = DigitalSpacePathResolver.userRepo(props, "_").getParent();
-        if (!Files.isDirectory(usersRoot)) {
+        Path doppelRoot = DigitalSpacePathResolver.doppelRoot(props);
+        if (!Files.isDirectory(doppelRoot)) {
             return List.of();
         }
-        try (var stream = Files.list(usersRoot)) {
+        try (var stream = Files.list(doppelRoot)) {
             return stream
                     .filter(Files::isDirectory)
                     .filter(DigitalSpaceSyncService::isGitRepo)
