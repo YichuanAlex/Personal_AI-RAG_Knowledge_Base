@@ -65,6 +65,9 @@ public class AgentRulesetBuilder {
             for (String bridge : AgentResourceAllow.MCP_BUILTIN_BRIDGE_TOOLS) {
                 rules.add(new Rule(PermissionEvaluationService.mapToolToPermission(bridge), "*", "allow"));
             }
+            for (String bridge : AgentResourceAllow.CLI_BUILTIN_BRIDGE_TOOLS) {
+                rules.add(new Rule(PermissionEvaluationService.mapToolToPermission(bridge), "*", "allow"));
+            }
         }
 
         if (!rules.isEmpty()) {

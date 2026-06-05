@@ -314,6 +314,11 @@ public class LLMLoopTurn {
                     enabledTools.add(bridge);
                 }
             }
+            for (String bridge : AgentResourceAllow.CLI_BUILTIN_BRIDGE_TOOLS) {
+                if (!enabledTools.contains(bridge)) {
+                    enabledTools.add(bridge);
+                }
+            }
         }
         template.setEnabledTools(enabledTools);
     }

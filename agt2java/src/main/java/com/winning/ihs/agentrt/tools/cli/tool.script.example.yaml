@@ -1,0 +1,56 @@
+# =============================================================================
+# AgentRT 工具声明 · v1 单脚本工具样例（emrqc 类 Node 脚本）
+# 复制到：dspace/agents/{agent}/.agent/tools/{tool_code}/tool.yaml
+# 执行：node script.js，stdin JSON，stdout 统一信封（result 字段执行器兼容为 data）
+# =============================================================================
+
+apiVersion: agentrt.tool/v1
+kind: tool
+
+tool_code: medical_evidence_locate
+expose_as: medical_evidence_locate
+display_name: 质控证据定位
+description: |
+  在病历 XML/正文中定位质控证据（字段路径、段落路径、脱敏片段）。
+  长说明也可写在脚本 README；运行时一般不调用 --help（非 CLI 子命令模型）。
+permission: R
+tags: [clinical, qc, emrqc]
+version: 1.0.0
+status: active
+
+input_schema:
+  type: object
+  properties:
+    bodyText:
+      type: string
+      description: 病历正文；缺省时从 xml/filePath 解析
+    fields:
+      type: array
+      description: 已解析字段列表（可跳过 XML 解析）
+    sections:
+      type: array
+      description: 已切分段落列表
+    target:
+      type: object
+      description: 定位目标，支持 field / section / keywords
+    rule:
+      type: object
+      description: 与 target 等价的规则对象
+    limit:
+      type: number
+      default: 20
+    xml:
+      type: string
+    filePath:
+      type: string
+      description: 本地 XML 路径（平台做路径守卫）
+
+runtime:
+  type: node-script
+  script: ./scripts/medical_evidence_locate_1780391490753.js
+  workingDir: .
+  io:
+    input: stdin-json
+    output: stdout-json
+
+timeoutMs: 30000

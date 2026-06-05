@@ -49,6 +49,7 @@ public class AgentRTProp {
     private String smallModel; // 默认小模型名称（用于轻量任务）
     private String language = "en"; // 系统语言设置
     private int mcpSearchThreshold = 30; // MCP 工具数 >= 该阈值时启用搜索模式（mcp_search）
+    private int cliSearchThreshold = 30; // CLI 工具数 >= 该阈值时启用搜索模式（cli_search + cli_tool）
 
     // ===== 环境变量字段（包级可见，由 YamlBinder 直接赋值） =====
 
@@ -100,6 +101,8 @@ public class AgentRTProp {
     public void setLanguage(String language) { this.language = language; }
     public int getMcpSearchThreshold() { return mcpSearchThreshold; }
     public void setMcpSearchThreshold(int mcpSearchThreshold) { this.mcpSearchThreshold = mcpSearchThreshold; }
+    public int getCliSearchThreshold() { return cliSearchThreshold; }
+    public void setCliSearchThreshold(int cliSearchThreshold) { this.cliSearchThreshold = cliSearchThreshold; }
 
     // ===== 环境变量 Getters（仅保留实际被外部调用的） =====
 

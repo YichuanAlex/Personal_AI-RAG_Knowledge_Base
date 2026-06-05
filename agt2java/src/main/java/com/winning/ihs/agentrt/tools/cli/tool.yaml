@@ -1,0 +1,210 @@
+# =============================================================================
+# AgentRT 工具声明标准 · v1 模拟版（规范样例）
+# 路径：agt2java/.../tools/cli/tool.yaml
+#
+# 用途：
+#   - 作为 dspace/system/tools/{mail,tfs}/tool.yaml 的编写模板
+#   - 作为 CliToolLoader / CliToolSearch / CliTool 解析契约的参考实现
+#
+# v1 范围：
+#   - 含：身份、最小 input_schema、runtime/cli、--help 渐进披露、统一 IO 信封
+#   - 不含：sandbox（v2 再加）
+#
+# kind 取值：
+#   - cli-package  CLI 多命令包（system-mail-cli / system-tfs-cli），展开为多个 expose_as 工具
+#   - tool         单工具（配合 runtime.type: node-script | python-script | shell-script | http | cli）
+#
+# 渐进披露（与 MCP mcp_search 对齐，阈值默认 30）：
+#   - CLI 工具数 < 30：全量注册 expose_as + 最小 schema 到 LLM
+#   - CLI 工具数 ≥ 30：仅暴露 cli_search + cli_tool；包级/子命令细节用 --help 按需拉取
+#
+# --help 与 input_schema 分工：
+#   - input_schema：机器契约（必填项、类型、LLM tool_call、cli_search 索引）— 不可省略
+#   - --help：人类/模型可读的长说明（参数含义、示例、注意事项）— 按需 cli_tool(mode=help)
+#
+# 统一 subprocess 输出信封（script / cli 共用）：
+#   成功: { "success": true, "data": { ... } }
+#   失败: { "success": false, "error": "..." }   # 进程 exit != 0
+# =============================================================================
+
+apiVersion: agentrt.tool/v1
+kind: cli-package
+
+# ── 包身份 ────────────────────────────────────────────────────────────────────
+package: mail
+display_name: 邮件 CLI
+description: |
+  IMAP 读取与 SMTP 发送。办公协同类能力，临床写操作请走 MCP。
+  本文件为 mail 包的标准模拟版，可复制到 dspace/system/tools/system_mail/tool.yaml。
+version: 1.0.0
+status: active
+tags: [office, mail, cli]
+
+# ── 安装（可选；Loader 可据此提示 pip install -e）────────────────────────────
+install:
+  python:
+    path: .
+    editable: true
+
+# ── CLI 进程契约 ──────────────────────────────────────────────────────────────
+cli:
+  entryPoint: mail-cli
+  # 工作目录：相对本 tool.yaml 所在目录
+  workingDir: .
+
+  # 子命令模板（Loader 拼 ProcessBuilder 时使用）
+  commands:
+    list: ["list", "--json"]
+    run: ["run", "{code}", "--json", "{args}", "--json-output"]
+
+  # 渐进披露：--help 拉取详细用法（不替代 input_schema）
+  help:
+    # 包级总览：mail-cli --help
+    package: ["--help"]
+    # 子命令级：mail-cli run read_email --help（click 等框架支持时）
+    tool: ["run", "{code}", "--help"]
+    # 若不支持子命令 help，可回退仅使用 yaml 中的 description + input_schema
+
+  # 动态发现（可选；与静态 tools[] 二选一或并用）
+  discovery:
+    # static        — 仅使用下方 tools[]（mail+tfs 等 <30 工具推荐）
+    # cli-list-json — 额外执行 list --json 校验/补全工具名
+    # help-augmented— list 只有名字时，首次执行前拉 --help 补说明
+    mode: static
+
+# ── 暴露名前缀（避免与 MCP / 内置工具冲突）──────────────────────────────────
+expose:
+  prefix: mail_
+
+timeoutMs: 120000
+
+# ── 配置与密钥（不入库）──────────────────────────────────────────────────────
+config:
+  example: config/email.example.yaml
+  secrets:
+    - SMTP_PASSWORD
+    - IMAP_PASSWORD
+
+# ── 子工具清单（每个 code 展开为一个 LLM 工具 expose_as）──────────────────────
+tools:
+  - code: read_email
+    expose_as: mail_read_email
+    display_name: 读取邮件
+    description: IMAP 拉取最近邮件摘要。详细参数说明可 cli_tool(mode=help, tool_key=mail_read_email)。
+    permission: R
+    input_schema:
+      type: object
+      required: [account]
+      properties:
+        account:
+          type: string
+          description: 邮箱账号标识，对应 email.yaml 中的账号名
+        folder:
+          type: string
+          default: INBOX
+          description: 邮箱文件夹
+        limit:
+          type: integer
+          minimum: 1
+          maximum: 50
+          default: 10
+          description: 拉取封数上限
+    # v1 可不声明 output_schema；data 形状由 CLI 信封返回，文档写在 description 或 --help
+
+  - code: send_email
+    expose_as: mail_send_email
+    display_name: 发送邮件
+    description: SMTP 发信，支持 cc/bcc/附件。写操作，生产环境建议 Agent deny 或 ask。
+    permission: W
+    input_schema:
+      type: object
+      required: [account, to, subject, body]
+      properties:
+        account:
+          type: string
+        to:
+          type: string
+          description: 收件人，多个用逗号分隔
+        subject:
+          type: string
+        body:
+          type: string
+        cc:
+          type: string
+        bcc:
+          type: string
+        attachments:
+          type: array
+          description: 附件列表
+          items:
+            type: object
+            properties:
+              filename:
+                type: string
+              contentBase64:
+                type: string
+              filePath:
+                type: string
+
+# =============================================================================
+# 附录 A · kind: tool + runtime.type: node-script（单脚本工具，非本文件主体）
+# 典型路径：dspace/agents/emrqc/.agent/tools/medical_evidence_locate/tool.yaml
+# -----------------------------------------------------------------------------
+# apiVersion: agentrt.tool/v1
+# kind: tool
+# tool_code: medical_evidence_locate
+# expose_as: medical_evidence_locate
+# display_name: 质控证据定位
+# description: 返回字段路径、段落路径、原文位置和脱敏证据片段
+# permission: R
+# version: 1.0.0
+# status: active
+# input_schema:
+#   type: object
+#   properties:
+#     bodyText: { type: string }
+#     target: { type: object }
+#     limit: { type: number, default: 20 }
+# runtime:
+#   type: node-script
+#   script: ./scripts/medical_evidence_locate_*.js
+#   workingDir: .
+#   io:
+#     input: stdin-json
+#     output: stdout-json
+# timeoutMs: 30000
+# =============================================================================
+
+# =============================================================================
+# 附录 B · kind: tool + runtime.type: http（无子进程）
+# -----------------------------------------------------------------------------
+# apiVersion: agentrt.tool/v1
+# kind: tool
+# tool_code: web_search
+# expose_as: web_search
+# display_name: Web 搜索
+# permission: R
+# input_schema:
+#   type: object
+#   required: [query]
+#   properties:
+#     query: { type: string }
+#     limit: { type: integer, default: 10 }
+# runtime:
+#   type: http
+#   method: GET
+#   url: https://api.example.com/v1/search
+#   auth:
+#     type: apikey
+#     header: X-API-Key
+#     env: SEARCH_API_KEY
+# timeoutMs: 10000
+# =============================================================================
+
+# =============================================================================
+# 附录 C · 平台内置桥接工具（Java 实现，非磁盘 tool.yaml）
+# 当已注册 CLI 工具数 ≥ cliSearchThreshold（默认 30）时注入：
+#   - cli_search  按自然语言搜索 expose_as / description / 参数名
+#   - cli_tool    mode=help → 执行 entryPoint ... --help；mode=run → 执行 run 子命令
+# 当 < 30 时：每个 expose_as 直接注册为独立 ToolCallback，无需 cli_search。
+# =============================================================================

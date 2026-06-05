@@ -37,6 +37,8 @@ import com.winning.ihs.agentrt.tools.lsp.LspTool;
 import com.winning.ihs.agentrt.tools.mcp.McpCallBridgeTool;
 import com.winning.ihs.agentrt.tools.mcp.McpStatusTool;
 import com.winning.ihs.agentrt.tools.mcp.McpSearchTool;
+import com.winning.ihs.agentrt.tools.cli.CliToolBridgeTool;
+import com.winning.ihs.agentrt.tools.cli.CliToolSearchTool;
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.ai.support.ToolCallbacks;
 
@@ -65,6 +67,8 @@ public class ToolRegistry {
         // Initialize InteractService before tool registration
         new InteractService();
         InteractService.INSTANCE.init(AgentRTProp.INSTANCE);
+        new CliToolSearchTool();
+        new CliToolBridgeTool();
 
         List<ToolCallback> callbacks = new ArrayList<>();
         callbacks.add(new CallbackInvoke(ToolCallbacks.from(new BashTool())[0], BashTool.prompt()));
@@ -91,6 +95,8 @@ public class ToolRegistry {
         callbacks.add(new CallbackInvoke(ToolCallbacks.from(new McpStatusTool())[0], McpStatusTool.prompt()));
         callbacks.add(new CallbackInvoke(ToolCallbacks.from(new McpSearchTool())[0], McpSearchTool.prompt()));
         callbacks.add(new CallbackInvoke(ToolCallbacks.from(new McpCallBridgeTool())[0], McpCallBridgeTool.prompt()));
+        callbacks.add(new CallbackInvoke(ToolCallbacks.from(new CliToolSearchTool())[0], CliToolSearchTool.prompt()));
+        callbacks.add(new CallbackInvoke(ToolCallbacks.from(new CliToolBridgeTool())[0], CliToolBridgeTool.prompt()));
         callbacks.add(new CallbackInvoke(ToolCallbacks.from(new ApplyPatchTool())[0], ApplyPatchTool.prompt()));
         callbacks.add(new CallbackInvoke(ToolCallbacks.from(new BatchTool())[0], BatchTool.prompt()));
         callbacks.add(new CallbackInvoke(ToolCallbacks.from(new TaskTool())[0], TaskTool.prompt()));

@@ -26,7 +26,7 @@ class ResourceServiceA2uiScanTest {
         originalSystemUrl = props.getDigitalSpace().getSystem().getUrl();
         props.getDigitalSpace().getSystem().setUrl(null);
         props.getDigitalSpace().getAgents().setUrl(null);
-        props.getDigitalSpace().getUsers().setBaseUrl(null);
+        props.getDigitalSpace().getDoppel().setBaseUrl(null);
     }
 
     @AfterEach

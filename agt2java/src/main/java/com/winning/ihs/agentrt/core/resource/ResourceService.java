@@ -7,10 +7,12 @@ import com.winning.ihs.agentrt.core.digitalspace.DigitalSpaceRuntimeContext;
 import com.winning.ihs.agentrt.core.digitalspace.DigitalSpacePathResolver;
 import com.winning.ihs.agentrt.core.mcpsdk.McpClientService;
 import com.winning.ihs.agentrt.core.skills.SkillService;
+import com.winning.ihs.agentrt.tools.cli.CliToolService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -88,6 +90,7 @@ public class ResourceService {
                 mcpResources.size(),
                 a2uiDirs.size());
         registerNewMcps(AgentRTProp.INSTANCE);
+        refreshCliTools(roots);
         invalidateSkillCache();
     }
 
@@ -117,6 +120,11 @@ public class ResourceService {
             mcpResources = List.copyOf(mcps);
             a2uiDirs = List.copyOf(a2ui);
             registerNewMcps(AgentRTProp.INSTANCE);
+            try {
+                refreshCliTools(DigitalSpaceRuntimeContext.resolveAllResourceRoots());
+            } catch (IOException io) {
+                log.warn("CLI tool refresh after doppel scan failed: {}", io.getMessage());
+            }
             invalidateSkillCache();
         } catch (Exception e) {
             scannedDoppelUsers.remove(userId);
@@ -140,6 +148,16 @@ public class ResourceService {
         mcpResources = List.of();
         a2uiDirs = List.of();
         scannedDoppelUsers.clear();
+        if (CliToolService.INSTANCE != null) {
+            CliToolService.INSTANCE.refresh(List.of());
+        }
+    }
+
+    private static void refreshCliTools(List<ResourceRoot> roots) {
+        if (CliToolService.INSTANCE == null) {
+            return;
+        }
+        CliToolService.INSTANCE.refresh(roots);
     }
 
     private static void invalidateSkillCache() {

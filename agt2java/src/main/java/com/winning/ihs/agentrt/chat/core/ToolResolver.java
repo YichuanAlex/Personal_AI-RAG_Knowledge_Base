@@ -7,6 +7,7 @@ import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.agents.AgentInfo;
 import com.winning.ihs.agentrt.core.agents.AgentResourceAllow;
 import com.winning.ihs.agentrt.core.mcpsdk.McpClientService;
+import com.winning.ihs.agentrt.tools.cli.CliToolService;
 import org.springframework.ai.tool.ToolCallback;
 
 import java.util.ArrayList;
@@ -29,6 +30,7 @@ public class ToolResolver {
     private static final Logger log = LoggerFactory.getLogger(ToolResolver.class);
 
     private static final Set<String> MCP_DISCOVERY_TOOLS = AgentResourceAllow.MCP_BUILTIN_BRIDGE_TOOLS;
+    private static final Set<String> CLI_DISCOVERY_TOOLS = AgentResourceAllow.CLI_BUILTIN_BRIDGE_TOOLS;
 
     /**
      * 解析工具回调 — 对应 TS ResolveTools.resolveTools。
@@ -39,7 +41,7 @@ public class ToolResolver {
 
         int mcpToolCount = 0;
         Set<String> injectedMcpToolNames = Set.of();
-        boolean searchMode = false;
+        boolean mcpSearchMode = false;
         try {
             if (McpClientService.INSTANCE != null) {
                 List<ToolCallback> mcpTools = McpClientService.INSTANCE.getToolCallbacks();
@@ -54,7 +56,7 @@ public class ToolResolver {
                     callbacks.removeIf(cb -> "mcp_search".equals(cb.getToolDefinition().name()));
                     log.debug("MCP full-inject mode: {} tools (< threshold {})", mcpToolCount, threshold);
                 } else if (mcpToolCount >= threshold) {
-                    searchMode = true;
+                    mcpSearchMode = true;
                     log.debug("MCP search mode: {} tools (>= threshold {}), mcp_search + mcp_call enabled",
                             mcpToolCount, threshold);
                 }
@@ -69,7 +71,41 @@ public class ToolResolver {
             callbacks.removeIf(cb -> MCP_DISCOVERY_TOOLS.contains(cb.getToolDefinition().name()));
         }
 
-        callbacks = applyEnabledToolsFilter(callbacks, agent, template, mcpToolCount, searchMode, injectedMcpToolNames);
+        int cliToolCount = 0;
+        Set<String> injectedCliToolNames = Set.of();
+        boolean cliSearchMode = false;
+        try {
+            if (CliToolService.INSTANCE != null) {
+                List<ToolCallback> cliTools = CliToolService.INSTANCE.getToolCallbacks();
+                cliToolCount = cliTools != null ? cliTools.size() : 0;
+                int cliThreshold = AgentRTProp.INSTANCE.getCliSearchThreshold();
+
+                if (cliToolCount > 0 && cliToolCount < cliThreshold) {
+                    callbacks.addAll(cliTools);
+                    injectedCliToolNames = cliTools.stream()
+                            .map(cb -> cb.getToolDefinition().name())
+                            .collect(Collectors.toUnmodifiableSet());
+                    callbacks.removeIf(cb -> CLI_DISCOVERY_TOOLS.contains(cb.getToolDefinition().name()));
+                    log.debug("CLI full-inject mode: {} tools (< threshold {})", cliToolCount, cliThreshold);
+                } else if (cliToolCount >= cliThreshold) {
+                    cliSearchMode = true;
+                    log.debug("CLI search mode: {} tools (>= threshold {}), cli_search + cli_tool enabled",
+                            cliToolCount, cliThreshold);
+                }
+                if (cliToolCount == 0) {
+                    callbacks.removeIf(cb -> CLI_DISCOVERY_TOOLS.contains(cb.getToolDefinition().name()));
+                }
+            } else {
+                callbacks.removeIf(cb -> CLI_DISCOVERY_TOOLS.contains(cb.getToolDefinition().name()));
+            }
+        } catch (Exception e) {
+            log.debug("No CLI tools available: {}", e.getMessage());
+            callbacks.removeIf(cb -> CLI_DISCOVERY_TOOLS.contains(cb.getToolDefinition().name()));
+        }
+
+        callbacks = applyEnabledToolsFilter(callbacks, agent, template,
+                mcpToolCount, mcpSearchMode, injectedMcpToolNames,
+                cliToolCount, cliSearchMode, injectedCliToolNames);
 
         if (agent != null && AgentResourceAllow.hasExplicitPolicy(agent)) {
             callbacks = callbacks.stream()
@@ -85,7 +121,9 @@ public class ToolResolver {
 
     private static List<ToolCallback> applyEnabledToolsFilter(List<ToolCallback> callbacks, AgentInfo agent,
                                                             PromptTemplate template, int mcpToolCount,
-                                                            boolean searchMode, Set<String> injectedMcpToolNames) {
+                                                            boolean mcpSearchMode, Set<String> injectedMcpToolNames,
+                                                            int cliToolCount, boolean cliSearchMode,
+                                                            Set<String> injectedCliToolNames) {
         if (template.getEnabledTools() == null || template.getEnabledTools().isEmpty()) {
             return callbacks;
         }
@@ -94,13 +132,22 @@ public class ToolResolver {
             return callbacks;
         }
         Set<String> alwaysAllow = new HashSet<>();
-        if (mcpToolCount > 0 && (agent == null || !"plan".equalsIgnoreCase(agent.getName()))) {
+        boolean notPlan = agent == null || !"plan".equalsIgnoreCase(agent.getName());
+        if (mcpToolCount > 0 && notPlan) {
             alwaysAllow.addAll(MCP_DISCOVERY_TOOLS);
         }
-        if (searchMode) {
+        if (mcpSearchMode) {
             alwaysAllow.addAll(MCP_DISCOVERY_TOOLS);
         } else if (mcpToolCount > 0) {
             alwaysAllow.addAll(injectedMcpToolNames);
+        }
+        if (cliToolCount > 0 && notPlan) {
+            alwaysAllow.addAll(CLI_DISCOVERY_TOOLS);
+        }
+        if (cliSearchMode) {
+            alwaysAllow.addAll(CLI_DISCOVERY_TOOLS);
+        } else if (cliToolCount > 0) {
+            alwaysAllow.addAll(injectedCliToolNames);
         }
         return callbacks.stream()
                 .filter(cb -> {
