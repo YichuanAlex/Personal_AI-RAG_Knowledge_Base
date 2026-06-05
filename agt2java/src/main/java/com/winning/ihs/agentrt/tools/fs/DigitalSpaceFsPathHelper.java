@@ -34,9 +34,19 @@ public final class DigitalSpaceFsPathHelper {
         List<Path> readOnly = allowedReadRoots();
         Path materialsRoot = RequestCtx.currentMaterialsRoot();
         List<Path> extra = readOnly.stream()
-                .filter(p -> materialsRoot == null || !p.equals(materialsRoot.toAbsolutePath().normalize()))
+                .filter(p -> !coversMaterialsRoot(p, materialsRoot))
                 .toList();
         return DigitalSpacePathGuard.resolveWritePath(userPath, cwd, materialsRoot, extra);
+    }
+
+    /** 可写 materialsRoot 本身及其祖先路径不应作为 extra 只读根拦截写入。 */
+    static boolean coversMaterialsRoot(Path readOnlyRoot, Path materialsRoot) {
+        if (materialsRoot == null || readOnlyRoot == null) {
+            return false;
+        }
+        Path ro = readOnlyRoot.toAbsolutePath().normalize();
+        Path mat = materialsRoot.toAbsolutePath().normalize();
+        return mat.equals(ro) || mat.startsWith(ro);
     }
 
     /** 写/改文件前校验：数字空间三仓、materials、system 资源、skill 目录均不可写。 */

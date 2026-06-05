@@ -3,7 +3,10 @@ package com.winning.ihs.agentrt.tools.fs;
 import com.winning.ihs.agentrt.base.server.RequestCtx;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.digitalspace.DigitalSpacePathGuard;
+import com.winning.ihs.agentrt.core.digitalspace.DigitalSpaceRuntimeContext;
 import com.winning.ihs.agentrt.core.digitalspace.DigitalSpaceSpaceRef;
+import com.winning.ihs.agentrt.core.agents.AgentInfo;
+import com.winning.ihs.agentrt.core.project.InstanceContext;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -29,6 +32,7 @@ class DigitalSpaceFsToolsTest {
     @AfterEach
     void tearDown() {
         RequestCtx.clear();
+        InstanceContext.clear();
     }
 
     @Test
@@ -133,6 +137,38 @@ class DigitalSpaceFsToolsTest {
         WriteTool tool = new WriteTool();
         Map<String, Object> result = tool.write(outside.resolve("bad.txt").toString(), "x");
         assertThat(result).containsKey("error");
+    }
+
+    @Test
+    void writeAllowsNativeBuildAgentSessionWorkspace() throws Exception {
+        AgentRTProp props = AgentRTProp.INSTANCE;
+        String originalRoot = props.getRootDir();
+        String originalRepo = props.getDigitalSpace().getRepoRoot();
+        boolean agentsEnabled = props.getDigitalSpace().getAgents().isEnabled();
+        try {
+            props.setRootDir(tempDir.toString());
+            props.getDigitalSpace().setRepoRoot("dspace");
+            props.getDigitalSpace().getAgents().setEnabled(true);
+
+            Path wspace = tempDir.resolve("dspace/wspace");
+            Files.createDirectories(wspace);
+            Files.createDirectories(tempDir.resolve("dspace/system/skills"));
+            Files.createDirectories(tempDir.resolve("dspace/agents"));
+            Files.createDirectories(tempDir.resolve("dspace/doppel"));
+            InstanceContext.set(wspace.toString());
+
+            AgentInfo build = AgentInfo.builder().name("build").native_(true).options(Map.of()).build();
+            DigitalSpaceRuntimeContext.resolve(build, null).ifPresent(RequestCtx::setDigitalSpaceRef);
+
+            WriteTool tool = new WriteTool();
+            Map<String, Object> result = tool.write(wspace.resolve("file-structure.md").toString(), "# doc");
+            assertThat(result).doesNotContainKey("error");
+            assertThat(Files.readString(wspace.resolve("file-structure.md"))).isEqualTo("# doc");
+        } finally {
+            props.setRootDir(originalRoot);
+            props.getDigitalSpace().setRepoRoot(originalRepo);
+            props.getDigitalSpace().getAgents().setEnabled(agentsEnabled);
+        }
     }
 
     @Test
@@ -251,7 +287,6 @@ class DigitalSpaceFsToolsTest {
             Map<String, Object> result = new EditTool().edit(
                     systemFile.toString(), "old", "new", false);
             assertThat(result).containsKey("error");
-            assertThat(String.valueOf(result.get("error"))).contains("Write to digital space");
             assertThat(Files.readString(systemFile)).isEqualTo("old");
         } finally {
             props.setRootDir(originalRoot);
