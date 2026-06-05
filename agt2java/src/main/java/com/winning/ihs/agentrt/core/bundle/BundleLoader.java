@@ -7,6 +7,7 @@ import com.winning.ihs.agentrt.core.agents.AgentInfo;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.config.BundleConfig;
 import com.winning.ihs.agentrt.base.service.AgentService;
+import com.winning.ihs.agentrt.core.job.def.JobDefScanner;
 import com.winning.ihs.agentrt.core.skills.SkillService;
 
 import java.nio.file.Files;
@@ -80,6 +81,9 @@ public class BundleLoader {
         // 执行加载（校验路径 + 标记状态）
         if (bundle.load()) {
             loadedBundles.put(id, bundle);  // 加载成功后存入缓存
+            if (JobDefScanner.INSTANCE != null) {
+                JobDefScanner.INSTANCE.scanBundle(id, bundlePath);
+            }
             log.info("Bundle {} loaded successfully (checksum={})", id, checksum);
             return bundle;
         }
@@ -111,6 +115,9 @@ public class BundleLoader {
             // 重载成功后刷新 Skill 和 Agent 缓存
             invalidateSkillCache();  // 刷新 Skill 缓存
             invalidateAgentCache();  // 刷新 Agent 缓存
+            if (JobDefScanner.INSTANCE != null) {
+                JobDefScanner.INSTANCE.scanBundle(id, Path.of(path));
+            }
             log.info("Bundle {} reload completed", id);
             return true;
         }

@@ -20,6 +20,10 @@ public class MapperHolder {
     @Autowired public ShareMapper shareMapper;
     @Autowired public MemoryMapper memoryMapper;
     @Autowired public JobLogMapper jobLogMapper;
+    @Autowired public JobDefMapper jobDefMapper;
+    @Autowired public JobTodoMapper jobTodoMapper;
+    @Autowired public JobLeaderMapper jobLeaderMapper;
+    @Autowired public JobInstanceMapper jobInstanceMapper;
     @Autowired public MessageMapper messageMapper;
     @Autowired public TodoMapper todoMapper;
     @Autowired public ProjectMapper projectMapper;

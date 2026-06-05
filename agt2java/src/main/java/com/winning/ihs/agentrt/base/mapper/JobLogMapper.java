@@ -24,7 +24,7 @@ public interface JobLogMapper {
     List<JobLog> listByService(@Param("service") String service, @Param("limit") int limit);
 
     /** 插入一条定时任务日志 */
-    @Insert("INSERT INTO agentrt_job_log (id, service, level, message, extra, created_at) " +
-            "VALUES (#{id}, #{service}, #{level}, #{message}, #{extra}, #{createdAt, typeHandler=" + CHAR19 + "})")
+    @Insert("INSERT INTO agentrt_job_log (id, service, level, message, extra, todo_id, job_key, created_at) " +
+            "VALUES (#{id}, #{service}, #{level}, #{message}, #{extra}, #{todoId}, #{jobKey}, #{createdAt, typeHandler=" + CHAR19 + "})")
     void insert(JobLog jobLog);
 }

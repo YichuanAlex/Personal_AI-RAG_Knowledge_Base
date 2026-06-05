@@ -1,0 +1,13 @@
+apiVersion: agentrt.io/job/v1
+kind: JobDefinition
+
+metadata:
+  name: sample-cron
+  displayName: Sample Cron Job
+
+spec:
+  handler: memory.daily
+  trigger:
+    type: cron
+    expression: "0 0 8 * * ?"
+    timezone: Asia/Shanghai

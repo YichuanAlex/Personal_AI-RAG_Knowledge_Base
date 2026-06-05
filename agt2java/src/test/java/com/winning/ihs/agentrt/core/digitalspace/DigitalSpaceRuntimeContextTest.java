@@ -3,6 +3,7 @@ package com.winning.ihs.agentrt.core.digitalspace;
 import com.winning.ihs.agentrt.core.agents.AgentInfo;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.memory.MemoryWorkspaceScope;
+import com.winning.ihs.agentrt.core.project.InstanceContext;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -40,6 +41,7 @@ class DigitalSpaceRuntimeContextTest {
 
     @AfterEach
     void tearDown() {
+        InstanceContext.clear();
         AgentRTProp props = AgentRTProp.INSTANCE;
         props.setRootDir(originalRootDir);
         props.getDigitalSpace().setRepoRoot(originalRepoRoot);
@@ -76,6 +78,20 @@ class DigitalSpaceRuntimeContextTest {
         Optional<DigitalSpaceSpaceRef> ref = DigitalSpaceRuntimeContext.resolve(agent, null);
         assertThat(ref).isPresent();
         assertThat(ref.get().materialsRoot()).isEqualTo(agentDir.toAbsolutePath().normalize());
+    }
+
+    @Test
+    void nativeAgentWithoutAgentsDirUsesSessionDirectoryAsMaterialsRoot() throws Exception {
+        Path wspace = repoRoot.resolve("dspace/wspace");
+        Files.createDirectories(wspace);
+        InstanceContext.set(wspace.toString());
+
+        AgentInfo build = AgentInfo.builder().name("build").native_(true).options(Map.of()).build();
+
+        Optional<DigitalSpaceSpaceRef> ref = DigitalSpaceRuntimeContext.resolve(build, null);
+        assertThat(ref).isPresent();
+        assertThat(ref.get().materialsRoot()).isEqualTo(wspace.toAbsolutePath().normalize());
+        assertThat(ref.get().agentDirId()).isEqualTo("build");
     }
 
     @Test

@@ -27,20 +27,27 @@ class YamlBinder {
                 throw new RuntimeException("application.yml is empty");
             }
 
-            // 加载 profile 文件（如 application-local.yml）并合并到 root
-            // profile 优先级：System Property > Env > YAML 默认值
-            String activeProfile = resolveActiveProfile(root);
-            if (activeProfile != null && !activeProfile.isEmpty()) { // profile 非空时加载对应配置文件
-                String profileFile = "application-" + activeProfile + ".yml"; // 构建 profile 文件名
-                try (InputStream ps = AgentRTProp.class.getClassLoader().getResourceAsStream(profileFile)) {
-                    if (ps != null) {
-                        Map<String, Object> profileRoot = yaml.load(ps); // 解析 profile 配置文件
-                        if (profileRoot != null) {
-                            root.putAll(profileRoot); // 合并 profile 配置到主配置（覆盖同键）
-                        }
+            // 加载 profile 文件（如 application-local.yml,e2e-standalone）并依次合并
+            // profile 优先级：System Property > Env > YAML 默认值；多 profile 时后者覆盖前者
+            String activeProfiles = resolveActiveProfiles(root);
+            if (activeProfiles != null && !activeProfiles.isEmpty()) {
+                Yaml yamlParser = yaml;
+                for (String profile : activeProfiles.split(",")) {
+                    String trimmed = profile.trim();
+                    if (trimmed.isEmpty()) {
+                        continue;
                     }
-                } catch (Exception e) {
-                    // profile 文件不存在或格式错误，忽略
+                    String profileFile = "application-" + trimmed + ".yml";
+                    try (InputStream ps = AgentRTProp.class.getClassLoader().getResourceAsStream(profileFile)) {
+                        if (ps != null) {
+                            Map<String, Object> profileRoot = yamlParser.load(ps);
+                            if (profileRoot != null) {
+                                root.putAll(profileRoot);
+                            }
+                        }
+                    } catch (Exception e) {
+                        // profile 文件不存在或格式错误，忽略
+                    }
                 }
             }
 
@@ -103,30 +110,30 @@ class YamlBinder {
         }
     }
 
-    private static String resolveActiveProfile(Map<String, Object> root) {
-        String fromSystemProperty = firstProfile(System.getProperty("spring.profiles.active"));
-        if (fromSystemProperty != null) return fromSystemProperty;
-        String fromEnv = firstProfile(System.getenv("SPRING_PROFILES_ACTIVE"));
-        if (fromEnv != null) return fromEnv;
+    private static String resolveActiveProfiles(Map<String, Object> root) {
+        String fromSystemProperty = System.getProperty("spring.profiles.active");
+        if (fromSystemProperty != null && !fromSystemProperty.isBlank()) {
+            return fromSystemProperty.trim();
+        }
+        String fromEnv = System.getenv("SPRING_PROFILES_ACTIVE");
+        if (fromEnv != null && !fromEnv.isBlank()) {
+            return fromEnv.trim();
+        }
         Object profileVal = root.get("profiles");
-        if (profileVal instanceof Map<?, ?> pm) { // profiles: {active: xxx} 格式
+        if (profileVal instanceof Map<?, ?> pm) {
             profileVal = pm.get("active");
         }
-        if (profileVal == null) { // 兼容 spring.profiles.active 展平格式
+        if (profileVal == null && root.get("spring") instanceof Map<?, ?> spring) {
+            Object profiles = spring.get("profiles");
+            if (profiles instanceof Map<?, ?> pm) {
+                profileVal = pm.get("active");
+            }
+        }
+        if (profileVal == null) {
             profileVal = root.get("spring.profiles.active");
         }
-        if (profileVal instanceof String s) {
-            return firstProfile(s);
-        }
-        return null;
-    }
-
-    private static String firstProfile(String value) {
-        if (value == null || value.isBlank()) return null;
-        String[] profiles = value.split(",");
-        for (String profile : profiles) {
-            String trimmed = profile.trim();
-            if (!trimmed.isEmpty()) return trimmed;
+        if (profileVal instanceof String s && !s.isBlank()) {
+            return s.trim();
         }
         return null;
     }

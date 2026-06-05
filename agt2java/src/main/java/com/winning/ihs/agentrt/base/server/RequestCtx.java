@@ -21,6 +21,8 @@ public class RequestCtx {
     private String workspaceScope;
     private DigitalSpaceSpaceRef digitalSpaceRef;
     private Path skillReadRoot;
+    /** 前端 ?directory= 传入的会话目录，不随数字空间 agent 绑定而改变 */
+    private String sessionDirectory;
 
     public RequestCtx() {
     }
@@ -86,6 +88,26 @@ public class RequestCtx {
     public static Path currentSkillReadRoot() {
         RequestCtx ctx = getCurrent();
         return ctx != null ? ctx.skillReadRoot : null;
+    }
+
+    /** 在绑定数字空间 agent 前调用，保存前端会话目录（如 wspace）。 */
+    public static void captureSessionDirectory() {
+        RequestCtx ctx = getCurrent();
+        if (ctx == null) {
+            return;
+        }
+        String fromInstance = com.winning.ihs.agentrt.core.project.InstanceContext.get();
+        if (fromInstance != null && !fromInstance.isBlank()) {
+            ctx.sessionDirectory = fromInstance.trim();
+        }
+    }
+
+    public static String sessionDirectory() {
+        RequestCtx ctx = getCurrent();
+        if (ctx != null && ctx.sessionDirectory != null && !ctx.sessionDirectory.isBlank()) {
+            return ctx.sessionDirectory;
+        }
+        return com.winning.ihs.agentrt.core.project.InstanceContext.get();
     }
 
     public static RequestCtx getCurrent() {

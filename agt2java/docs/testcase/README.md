@@ -21,6 +21,8 @@ testcase/
 
 | 用例 | 文件 | 说明 |
 |------|------|------|
+| 智能体任务调度（71 条 UT/IT/E2E） | [agent-job-scheduler-test.md](./agent-job-scheduler-test.md) | Job 调度；门禁脚本见下 |
+| Job 测试门禁脚本 | [scripts/run-agent-job-tests.sh](./scripts/run-agent-job-tests.sh) | `--unit` / `--it` / `--live` / `--all` |
 | 全工具自然语言（51 条） | [basic-tools-natural-language-test.md](./basic-tools-natural-language-test.md) | 内置 + MCP 工具 |
 | 批量 curl 发送 | [scripts/run-basic-tools-batch.sh](./scripts/run-basic-tools-batch.sh) | 需 session id |
 

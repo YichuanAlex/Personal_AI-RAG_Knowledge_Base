@@ -2,7 +2,10 @@ package com.winning.ihs.agentrt.base.logger;
 
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.storage.RunDirResolver;
-import java.util.List;
+import org.yaml.snakeyaml.Yaml;
+
+import java.io.InputStream;
+import java.util.Map;
 
 /**
  * 日志启动配置整合器。
@@ -15,14 +18,14 @@ public class LoggingBootstrap {
 
     /**
      * 启动前整合日志配置：
-     * - 解析 active profile 并注入为系统属性（供配置绑定读取）
+     * - 解析 active profile 并注入为系统属性（供 Spring 与 application-{profile}.yml 读取）
      * - 通过 AgentRTProp 读取 logs 配置
      * - 注入为 System Property，供 logback-spring.xml 使用
      */
     public static void bootstrapLoggingConfig(String[] args) {
-        String profile = resolveActiveProfile(args);
-        if (profile != null && !profile.isBlank() && System.getProperty("spring.profiles.active") == null) {
-            System.setProperty("spring.profiles.active", profile);
+        String profiles = resolveActiveProfiles(args);
+        if (profiles != null && !profiles.isBlank() && System.getProperty("spring.profiles.active") == null) {
+            System.setProperty("spring.profiles.active", profiles);
         }
 
         AgentRTProp prop = AgentRTProp.INSTANCE;
@@ -35,32 +38,52 @@ public class LoggingBootstrap {
         }
     }
 
-    private static String resolveActiveProfile(String[] args) {
+    private static String resolveActiveProfiles(String[] args) {
         if (args != null) {
             for (String arg : args) {
-                if (arg == null) continue;
+                if (arg == null) {
+                    continue;
+                }
                 if (arg.startsWith("--spring.profiles.active=")) {
-                    String value = arg.substring("--spring.profiles.active=".length());
-                    return firstProfile(value);
+                    return arg.substring("--spring.profiles.active=".length()).trim();
                 }
             }
         }
         String fromProp = System.getProperty("spring.profiles.active");
-        if (fromProp != null && !fromProp.isBlank()) return firstProfile(fromProp);
+        if (fromProp != null && !fromProp.isBlank()) {
+            return fromProp.trim();
+        }
         String fromEnv = System.getenv("SPRING_PROFILES_ACTIVE");
-        if (fromEnv != null && !fromEnv.isBlank()) return firstProfile(fromEnv);
-        // 未显式指定时返回 null，由 YamlBinder 读取 application.yml 的 profiles.active
-        return null;
+        if (fromEnv != null && !fromEnv.isBlank()) {
+            return fromEnv.trim();
+        }
+        return readProfilesActiveFromApplicationYaml();
     }
 
-    private static String firstProfile(String value) {
-        if (value == null) return null;
-        String trimmed = value.trim();
-        if (trimmed.isBlank()) return null;
-        List<String> parts = List.of(trimmed.split(","));
-        for (String p : parts) {
-            String s = p.trim();
-            if (!s.isBlank()) return s;
+    @SuppressWarnings("unchecked")
+    private static String readProfilesActiveFromApplicationYaml() {
+        try (InputStream is = LoggingBootstrap.class.getClassLoader().getResourceAsStream("application.yml")) {
+            if (is == null) {
+                return null;
+            }
+            Map<String, Object> root = new Yaml().load(is);
+            if (root == null) {
+                return null;
+            }
+            Object profileVal = root.get("profiles");
+            if (profileVal instanceof Map<?, ?> pm) {
+                profileVal = pm.get("active");
+            }
+            if (profileVal == null && root.get("spring") instanceof Map<?, ?> spring) {
+                Object profiles = spring.get("profiles");
+                if (profiles instanceof Map<?, ?> pm) {
+                    profileVal = pm.get("active");
+                }
+            }
+            if (profileVal instanceof String s && !s.isBlank()) {
+                return s.trim();
+            }
+        } catch (Exception ignored) {
         }
         return null;
     }

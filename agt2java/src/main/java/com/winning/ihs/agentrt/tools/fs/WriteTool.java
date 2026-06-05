@@ -57,6 +57,10 @@ public class WriteTool {
         log.info("=== Tool call: write === path={}", path);
         try {
             Path target = DigitalSpaceFsPathHelper.resolveWritePath(path);
+            Path parent = target.getParent();
+            if (parent != null && !Files.isDirectory(parent)) {
+                Files.createDirectories(parent);
+            }
             Files.writeString(target, content);
             return Map.of("path", target.toString(), "chars_written", content.length());
         } catch (DigitalSpacePathGuard.ForbiddenPathException e) {

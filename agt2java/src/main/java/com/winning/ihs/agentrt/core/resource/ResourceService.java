@@ -6,6 +6,7 @@ import com.winning.ihs.agentrt.core.config.McpConfig;
 import com.winning.ihs.agentrt.core.digitalspace.DigitalSpaceRuntimeContext;
 import com.winning.ihs.agentrt.core.digitalspace.DigitalSpacePathResolver;
 import com.winning.ihs.agentrt.core.mcpsdk.McpClientService;
+import com.winning.ihs.agentrt.core.job.def.JobDefScanner;
 import com.winning.ihs.agentrt.core.skills.SkillService;
 import com.winning.ihs.agentrt.tools.cli.CliToolService;
 import org.slf4j.Logger;
@@ -92,6 +93,7 @@ public class ResourceService {
         registerNewMcps(AgentRTProp.INSTANCE);
         refreshCliTools(roots);
         invalidateSkillCache();
+        scanJobDefs();
     }
 
     /** 扫描单个 doppel 用户仓（首次加载分身时调用） */
@@ -126,6 +128,7 @@ public class ResourceService {
                 log.warn("CLI tool refresh after doppel scan failed: {}", io.getMessage());
             }
             invalidateSkillCache();
+            scanJobDefs();
         } catch (Exception e) {
             scannedDoppelUsers.remove(userId);
             log.warn("Failed to scan doppel user {}: {}", userId, e.getMessage());
@@ -163,6 +166,12 @@ public class ResourceService {
     private static void invalidateSkillCache() {
         if (SkillService.INSTANCE != null) {
             SkillService.INSTANCE.invalidateCache();
+        }
+    }
+
+    private static void scanJobDefs() {
+        if (JobDefScanner.INSTANCE != null) {
+            JobDefScanner.INSTANCE.scanDigitalSpaceRepos();
         }
     }
 

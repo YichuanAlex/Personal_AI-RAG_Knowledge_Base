@@ -149,6 +149,7 @@ public class PromptService {
         AgentInfo resolvedAgent = AgentService.INSTANCE.getAgent(effectiveAgent);
         String workspaceScope = MemoryWorkspaceScope.resolveFromAgent(resolvedAgent);
         RequestCtx.setWorkspaceScope(workspaceScope);
+        RequestCtx.captureSessionDirectory();
         DigitalSpaceRuntimeBinder.bindForAgent(resolvedAgent);
         log.debug("Prompt workspace scope for session {}: {}", sessionId, workspaceScope);
         if (resolvedAgent != null && AvatarHelper.isAvatar(resolvedAgent)) {

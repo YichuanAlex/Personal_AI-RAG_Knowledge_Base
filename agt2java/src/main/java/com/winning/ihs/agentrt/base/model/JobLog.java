@@ -27,6 +27,12 @@ public class JobLog {
     @Column(columnDefinition = "TEXT")
     private String extra;
 
+    @Column(name = "todo_id", columnDefinition = "TEXT")
+    private String todoId;
+
+    @Column(name = "job_key", columnDefinition = "TEXT")
+    private String jobKey;
+
     @Column(name = "created_at", nullable = false, columnDefinition = "CHAR(19)")
     private Long createdAt;
 
@@ -42,6 +48,10 @@ public class JobLog {
     public void setMessage(String message) { this.message = message; }
     public String getExtra() { return extra; }
     public void setExtra(String extra) { this.extra = extra; }
+    public String getTodoId() { return todoId; }
+    public void setTodoId(String todoId) { this.todoId = todoId; }
+    public String getJobKey() { return jobKey; }
+    public void setJobKey(String jobKey) { this.jobKey = jobKey; }
     public Long getCreatedAt() { return createdAt; }
     public void setCreatedAt(Long createdAt) { this.createdAt = createdAt; }
 }

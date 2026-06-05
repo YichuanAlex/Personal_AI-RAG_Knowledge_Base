@@ -4,6 +4,7 @@ import com.winning.ihs.agentrt.core.agents.AgentInfo;
 import com.winning.ihs.agentrt.core.avatar.AvatarHelper;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.memory.MemoryWorkspaceScope;
+import com.winning.ihs.agentrt.core.project.Instance;
 import com.winning.ihs.agentrt.core.resource.ResourceRoot;
 
 import java.io.IOException;
@@ -183,8 +184,19 @@ public final class DigitalSpaceRuntimeContext {
             if (agentDirId == null) {
                 agentDirId = agent.getName();
             }
-            materialsRoot = DigitalSpacePathResolver.agentDir(
+            Path agentDir = DigitalSpacePathResolver.agentDir(
                     DigitalSpacePathResolver.agentsRepo(AgentRTProp.INSTANCE), agentDirId);
+            if (Files.isDirectory(agentDir)) {
+                materialsRoot = agentDir;
+            } else {
+                // 原生 agent（如 build）无 agents/{id}/ 目录时，与会话 cwd 对齐，避免 write 与 <env> cwd 不一致
+                String sessionDir = Instance.directory();
+                if (sessionDir != null && !sessionDir.isBlank()) {
+                    materialsRoot = Path.of(sessionDir.trim()).toAbsolutePath().normalize();
+                } else {
+                    materialsRoot = agentDir;
+                }
+            }
         } else if (agentDirId == null) {
             agentDirId = materialsRoot.getFileName().toString();
         }
