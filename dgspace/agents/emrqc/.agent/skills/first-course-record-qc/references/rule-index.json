@@ -1,0 +1,17 @@
+{
+  "skillCode": "first-course-record-qc",
+  "ruleCount": 47,
+  "sourceSheets": [
+    "医学部（规则清单)"
+  ],
+  "documentTypes": [
+    "FIRST_COURSE_RECORD"
+  ],
+  "executionModes": [
+    "cross_document",
+    "deterministic",
+    "knowledge",
+    "semantic",
+    "structured"
+  ]
+}

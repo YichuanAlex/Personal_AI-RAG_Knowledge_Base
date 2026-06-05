@@ -1,0 +1,36 @@
+kind: tool
+tool_code: medical_text_section_extract
+tool_name: 医学段落切分
+tool_desc: 识别主诉、现病史、体格检查、病例特点、出院医嘱等段落。
+tool_type: 2
+tool_status: 1
+access_type: 3
+version_no: 1.0.0
+icon_config: {}
+input_schema:
+  type: object
+  properties:
+    xml:
+      type: string
+    bodyText:
+      type: string
+    filePath:
+      type: string
+output_schema: {}
+config:
+  timeout: 30000
+  authType: 1
+  permission: R
+  runtimeEnv: 3
+  scriptPath: ./scripts/medical_text_section_extract_1780391372951.js
+  workingDir: .
+  paramSchema:
+    type: object
+    properties:
+      xml:
+        type: string
+      bodyText:
+        type: string
+      filePath:
+        type: string
+  scriptBundled: true

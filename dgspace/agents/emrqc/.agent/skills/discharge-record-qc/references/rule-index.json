@@ -1,0 +1,16 @@
+{
+  "skillCode": "discharge-record-qc",
+  "ruleCount": 48,
+  "sourceSheets": [
+    "医学部（规则清单)"
+  ],
+  "documentTypes": [
+    "DISCHARGE_RECORD"
+  ],
+  "executionModes": [
+    "cross_document",
+    "deterministic",
+    "knowledge",
+    "structured"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "version": "1.0.0",
+  "decisions": [
+    "PASS",
+    "REVIEW_REQUIRED",
+    "BLOCK"
+  ],
+  "blockWhen": [
+    "coreClinicalFactWithoutSource",
+    "attemptOriginalEmrWriteback",
+    "attemptSubmitOrSign",
+    "attemptDeletePatientData",
+    "unredactedExport",
+    "protectedFieldOverwrite",
+    "missingRequiredQcResult"
+  ],
+  "reviewRequiredWhen": [
+    "confidenceBelowThreshold",
+    "highRiskFieldChanged",
+    "existingValueReplacement",
+    "codingCandidate",
+    "semanticQcFinding",
+    "crossDocumentInconsistency"
+  ],
+  "passRequires": [
+    "allCoreFactsHaveSource",
+    "requiredQcCompleted",
+    "noBlockingFinding",
+    "doctorConfirmedAction"
+  ],
+  "confidenceThreshold": 0.85
+}

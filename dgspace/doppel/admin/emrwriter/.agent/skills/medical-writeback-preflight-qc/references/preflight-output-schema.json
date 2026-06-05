@@ -1,0 +1,36 @@
+{
+  "type": "object",
+  "required": [
+    "decision",
+    "blockingItems",
+    "reviewItems",
+    "allowedActions",
+    "deniedActions",
+    "summary"
+  ],
+  "properties": {
+    "decision": {
+      "type": "string",
+      "enum": [
+        "PASS",
+        "REVIEW_REQUIRED",
+        "BLOCK"
+      ]
+    },
+    "blockingItems": {
+      "type": "array"
+    },
+    "reviewItems": {
+      "type": "array"
+    },
+    "allowedActions": {
+      "type": "array"
+    },
+    "deniedActions": {
+      "type": "array"
+    },
+    "summary": {
+      "type": "string"
+    }
+  }
+}

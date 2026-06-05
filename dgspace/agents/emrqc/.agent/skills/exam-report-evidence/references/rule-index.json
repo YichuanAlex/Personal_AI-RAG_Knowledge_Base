@@ -1,0 +1,20 @@
+{
+  "skillCode": "exam-report-evidence",
+  "ruleCount": 129,
+  "sourceSheets": [
+    "医学部（规则清单)"
+  ],
+  "documentTypes": [
+    "ADMISSION_RECORD",
+    "DISCHARGE_RECORD",
+    "EXAM_REPORT",
+    "FIRST_COURSE_RECORD"
+  ],
+  "executionModes": [
+    "cross_document",
+    "deterministic",
+    "knowledge",
+    "semantic",
+    "structured"
+  ]
+}

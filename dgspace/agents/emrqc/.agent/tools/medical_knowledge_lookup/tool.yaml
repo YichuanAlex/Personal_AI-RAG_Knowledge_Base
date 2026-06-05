@@ -1,0 +1,44 @@
+kind: tool
+tool_code: medical_knowledge_lookup
+tool_name: 本地医学知识查询
+tool_desc: 查询本地医学知识表，不携带患者身份信息外传。
+tool_type: 2
+tool_status: 1
+access_type: 3
+version_no: 1.0.0
+icon_config: {}
+input_schema:
+  type: object
+  properties:
+    limit:
+      type: number
+    query:
+      type: string
+    terms:
+      type: array
+    knowledge:
+      type: array
+    knowledgePath:
+      type: string
+output_schema: {}
+config:
+  timeout: 30000
+  authType: 1
+  permission: R
+  runtimeEnv: 3
+  scriptPath: ./scripts/medical_knowledge_lookup_1780391953962.js
+  workingDir: .
+  paramSchema:
+    type: object
+    properties:
+      limit:
+        type: number
+      query:
+        type: string
+      terms:
+        type: array
+      knowledge:
+        type: array
+      knowledgePath:
+        type: string
+  scriptBundled: true

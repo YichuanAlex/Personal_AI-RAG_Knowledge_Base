@@ -1,0 +1,491 @@
+{
+  "surfaceId": "schedule_exception_alert",
+  "catalogMeta": {
+    "description": "提醒排班异常（专家无法参会），提供顺延/换专家/查看排班操作",
+    "mode": "blocking",
+    "keywords": ["排班异常", "专家缺席", "顺延", "换专家", "排班提醒"],
+    "stage": "scheduling",
+    "statusCode": "399825206"
+  },
+  "components": [
+    {
+      "id": "root_panel",
+      "component": "WRow",
+      "style": { "padding": "12px" },
+      "children": ["header_line", "body_row", "footer_actions"]
+    },
+    {
+      "id": "header_line",
+      "component": "WCol",
+      "span": 24,
+      "style": { "marginBottom": "16px" },
+      "children": [
+        "header_label",
+        "header_divider_left",
+        "header_doctor",
+        "header_divider_right",
+        "header_state"
+      ]
+    },
+    {
+      "id": "header_label",
+      "component": "WText",
+      "text": "会诊主诊专家"
+    },
+    {
+      "id": "header_divider_left",
+      "component": "WText",
+      "text": "【"
+    },
+    {
+      "id": "header_divider_right",
+      "component": "WText",
+      "text": "】"
+    },
+    {
+      "id": "header_divider_right",
+      "component": "WText",
+      "text": "】"
+    },
+    {
+      "id": "header_doctor",
+      "component": "WText",
+      "text": {
+        "path": "/arrangement/chiefExpertName"
+      },
+      "style": { "fontWeight": 700 }
+    },
+    {
+      "id": "header_state",
+      "component": "WText",
+      "text": "无法按时参会",
+      "style": { "color": "#e54d42", "fontWeight": 700 }
+    },
+    {
+      "id": "body_row",
+      "component": "WCol",
+      "children": ["body_row_inner"]
+    },
+    {
+      "id": "body_row_inner",
+      "component": "WRow",
+      "gutter": 12,
+      "children": ["left_schedule_col", "right_detail_col"]
+    },
+    {
+      "id": "left_schedule_col",
+      "component": "WCol",
+      "span": 7,
+      "children": ["schedule_card"]
+    },
+    {
+      "id": "right_detail_col",
+      "component": "WCol",
+      "span": 17,
+      "children": ["detail_card"]
+    },
+
+    {
+      "id": "schedule_card",
+      "component": "WCard",
+      "children": ["schedule_stack"],
+      "style": { "height": "100%" }
+    },
+    {
+      "id": "schedule_stack",
+      "component": "WSpace",
+      "direction": "vertical",
+      "alignment": "start",
+      "size": "mini",
+      "children": [
+        "date_label",
+        "time_label",
+        "room_label",
+        "doctor_title",
+        "doctor_line_1"
+      ]
+    },
+    {
+      "id": "date_label",
+      "component": "WText",
+      "text": {
+        "path": "/consultDate"
+      }
+    },
+    {
+      "id": "time_label",
+      "component": "WText",
+      "text": {
+        "path": "/consultTime"
+      },
+      "style": { "fontSize": "42px", "fontWeight": 700, "color": "#2d86f7" }
+    },
+    {
+      "id": "room_label",
+      "component": "WText",
+      "text": {
+        "path": "/consultPlace"
+      },
+      "style": { "color": "#666666" }
+    },
+    {
+      "id": "doctor_title",
+      "component": "WText",
+      "text": "会诊医生",
+      "style": { "marginTop": "8px", "color": "#666666" }
+    },
+    {
+      "id": "doctor_line_1",
+      "component": "WList",
+      "split": false,
+      "border": false,
+      "dataSource": "/experts",
+      "child": "expert-template"
+    },
+    {
+      "id": "expert-template",
+      "component": "WSpace",
+      "size": "mini",
+      "children": ["doctor_name_1", "doctor_tag_1"],
+      "style": { "width": "100%", "justifyContent": "space-between" }
+    },
+    {
+      "id": "doctor_name_1",
+      "component": "WText",
+      "text": {
+        "path": "@row.nameDept"
+      }
+    },
+    {
+      "id": "doctor_tag_1",
+      "component": "WTag",
+      "type": {
+        "path": "@row.statusType"
+      },
+      "child": "doctor_tag_1_text"
+    },
+    {
+      "id": "doctor_tag_1_text",
+      "component": "Text",
+      "text": {
+        "path": "@row.currentDept"
+      }
+    },
+    {
+      "id": "detail_card",
+      "component": "WCard",
+      "children": ["detail_stack"],
+      "style": { "height": "100%" }
+    },
+    {
+      "id": "detail_stack",
+      "component": "WSpace",
+      "direction": "vertical",
+      "alignment": "start",
+      "style": { "width": "100%" },
+      "size": 10,
+      "children": [
+        "patient_title",
+        "patient_header_line",
+        "patient_desc",
+        "illness_title",
+        "illness_stack"
+      ]
+    },
+    {
+      "id": "patient_title",
+      "component": "WTitle",
+      "title": "患者详情",
+      "margin": "0",
+      "size": "small"
+    },
+    {
+      "id": "patient_header_line",
+      "component": "WSpace",
+      "size": "mini",
+      "children": ["desc_name_text", "desc_gender_age_text", "tag_group"]
+    },
+    {
+      "id": "patient_desc",
+      "component": "WDescriptions",
+      "border": false,
+      "column": 3,
+      "size": "mini",
+      "children": [
+        "desc_out_no",
+        "desc_apply_doc",
+        "desc_apply_time",
+        "desc_diagnosis",
+        "desc_visit_no",
+        "desc_dept"
+      ]
+    },
+
+    {
+      "id": "desc_name_text",
+      "component": "Text",
+      "text": {
+        "path": "/patientInfo/patientName"
+      }
+    },
+    {
+      "id": "desc_gender_age_text",
+      "component": "Text",
+      "text": {
+        "path": "/patientInfo/genderAge"
+      }
+    },
+    {
+      "id": "tag_group",
+      "component": "WSpace",
+      "size": "mini",
+      "children": ["tag_high", "tag_diabetes", "tag_liver"]
+    },
+    {
+      "id": "tag_high",
+      "component": "WiTag",
+      "type": "danger",
+      "child": "tag_high_text"
+    },
+    {
+      "id": "tag_high_text",
+      "component": "Text",
+      "text": {
+        "path": "/patientInfo/patientTags1"
+      }
+    },
+    {
+      "id": "tag_diabetes",
+      "component": "WiTag",
+      "type": "warning",
+      "child": "tag_diabetes_text"
+    },
+    {
+      "id": "tag_diabetes_text",
+      "component": "Text",
+      "text": {
+        "path": "/patientInfo/patientTags2"
+      }
+    },
+    {
+      "id": "tag_liver",
+      "component": "WiTag",
+      "type": "urgent",
+      "child": "tag_liver_text"
+    },
+    {
+      "id": "tag_liver_text",
+      "component": "Text",
+      "text": {
+        "path": "/patientInfo/patientTags3"
+      }
+    },
+
+    {
+      "id": "desc_out_no",
+      "component": "WDescriptionsItem",
+      "label": "门诊号",
+      "children": ["desc_out_no_text"]
+    },
+    {
+      "id": "desc_out_no_text",
+      "component": "Text",
+      "text": {
+        "path": "/patientInfo/outpatientNo"
+      }
+    },
+    {
+      "id": "desc_apply_doc",
+      "component": "WDescriptionsItem",
+      "label": "申请医生",
+      "children": ["desc_apply_doc_text"]
+    },
+    {
+      "id": "desc_apply_doc_text",
+      "component": "Text",
+      "text": {
+        "path": "/applyDoctorName"
+      }
+    },
+    {
+      "id": "desc_apply_time",
+      "component": "WDescriptionsItem",
+      "label": "申请时间",
+      "children": ["desc_apply_time_text"]
+    },
+    {
+      "id": "desc_apply_time_text",
+      "component": "Text",
+      "text": {
+        "path": "/arrangement/modifyAt"
+      }
+    },
+    {
+      "id": "desc_diagnosis",
+      "component": "WDescriptionsItem",
+      "label": "诊断",
+      "children": ["desc_diagnosis_text"]
+    },
+    {
+      "id": "desc_diagnosis_text",
+      "component": "Text",
+      "text": {
+        "path": "/patientInfo/diagnosis"
+      }
+    },
+    {
+      "id": "desc_visit_no",
+      "component": "WDescriptionsItem",
+      "label": "就诊号",
+      "children": ["desc_visit_no_text"]
+    },
+    {
+      "id": "desc_visit_no_text",
+      "component": "Text",
+      "text": {
+        "path": "/patientInfo/outpatientNo"
+      }
+    },
+    {
+      "id": "desc_dept",
+      "component": "WDescriptionsItem",
+      "label": "科室",
+      "children": ["desc_dept_text"]
+    },
+    {
+      "id": "desc_dept_text",
+      "component": "Text",
+      "text": {
+        "path": "/applyDept"
+      }
+    },
+
+    {
+      "id": "illness_title",
+      "component": "WTitle",
+      "title": "病情概览",
+      "size": "small",
+      "margin": "24px 0 0 0"
+    },
+    {
+      "id": "illness_stack",
+      "component": "WSpace",
+      "direction": "vertical",
+      "alignment": "start",
+      "size": "mini",
+      "children": ["illness_1", "illness_2", "illness_3"]
+    },
+    {
+      "id": "illness_1",
+      "component": "WText",
+      "text": {
+        "path": "/patientInfo/chiefComplaint"
+      }
+    },
+    {
+      "id": "illness_2",
+      "component": "WText",
+      "text": {
+        "path": "/patientInfo/diagnosisDesc"
+      }
+    },
+    {
+      "id": "illness_3",
+      "component": "WText",
+      "text": {
+        "path": "/patientInfo/keyIndicators"
+      }
+    },
+    {
+      "id": "footer_actions",
+      "component": "WCol",
+      "span": 24,
+      "children": ["footer_actions_stack"],
+      "style": {
+        "paddingTop": "12px",
+        "borderTop": "1px solid #eee",
+        "marginTop": "16px"
+      }
+    },
+    {
+      "id": "footer_actions_stack",
+      "component": "WSpace",
+      "size": 12,
+      "children": ["btn_delay_24h", "btn_change_expert", "btn_view_schedule"]
+    },
+    {
+      "id": "btn_delay_24h",
+      "component": "WButton",
+      "type": "primary",
+      "action": {
+        "event": {
+          "name": "onDelay24Hours",
+          "context": [
+            {
+              "key": "consultationId",
+              "value": { "path": "/consultationId" }
+            }
+          ]
+        }
+      },
+      "child": "btn_delay_24h_text"
+    },
+    {
+      "id": "btn_delay_24h_text",
+      "component": "Text",
+      "text": "顺延24小时"
+    },
+    {
+      "id": "btn_change_expert",
+      "component": "WButton",
+      "type": "primary",
+      "action": {
+        "event": {
+          "name": "onReplaceExpert",
+          "context": [
+            {
+              "key": "consultationId",
+              "value": { "path": "/consultationId" }
+            }
+          ]
+        }
+      },
+      "child": "btn_change_expert_text"
+    },
+    {
+      "id": "btn_change_expert_text",
+      "component": "Text",
+      "text": {
+        "path": "/replaceExpertName"
+      }
+    },
+    {
+      "id": "btn_view_schedule",
+      "component": "WButton",
+      "action": {
+        "event": {
+          "name": "onViewSchedule",
+          "context": [
+            {
+              "key": "consultationId",
+              "value": { "path": "/consultationId" }
+            }
+          ]
+        }
+      },
+      "child": "btn_view_schedule_text"
+    },
+    {
+      "id": "btn_view_schedule_text",
+      "component": "Text",
+      "text": "查看排班"
+    }
+  ],
+  "sessionCtxParams": [
+    { "name": "arrangementId", "type": "string", "desc": "会诊安排ID" }
+  ],
+  "loadEventHandler": {
+    "url": "/apimdt/api/mdt/biz/consultation/arrangement/patient-detail/query"
+  }
+
+}

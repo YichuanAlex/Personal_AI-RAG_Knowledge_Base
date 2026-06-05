@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<XTextDocument redacted="true" template="medical-qc-fixture">
+  <DocumentName>CT检查报告</DocumentName>
+  <BodyText>CT检查报告
+检查项目：胸部CT。
+检查所见：双肺纹理增多，未见明显实变影。
+影像诊断：双肺轻度炎性改变可能。</BodyText>
+  <XInputField Name="姓名" BackgroundText="姓名" InnerValue="&lt;PATIENT_NAME&gt;" CanEmpty="false" />
+  <XInputField Name="检查号" BackgroundText="检查号" InnerValue="&lt;EXAM_NO&gt;" CanEmpty="false" />
+  <XInputField Name="病历名称" BackgroundText="病历名称" InnerValue="CT检查报告" CanEmpty="false" />
+  <XInputField Name="检查项目" BackgroundText="检查项目" InnerValue="胸部CT" CanEmpty="false" />
+  <XInputField Name="影像诊断" BackgroundText="影像诊断" InnerValue="双肺轻度炎性改变可能" CanEmpty="false" />
+</XTextDocument>

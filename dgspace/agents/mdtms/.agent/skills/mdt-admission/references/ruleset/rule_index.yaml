@@ -1,0 +1,89 @@
+# 规则索引文件
+# 已从单一 rule_mapping.yaml 拆分为多个独立配置文件，按步骤按需加载
+# extraction 策略已合入各 rules 文件，不再独立维护
+
+base_files:
+  drive_mode_config: "mapping/drive_mode_config.yaml"
+  disease_configs: "mapping/disease_configs.yaml"
+  icd_mapping: "mapping/icd_mapping.yaml"
+  manual_review_config: "mapping/manual_review_config.yaml"
+  enum_display: "mapping/enum_display.yaml"
+  common_rules: "mapping/rules/common_rules.yaml"  # ⚠ 仅 DISEASE_DRIVEN 模式下加载，含公共提取策略
+
+# 病种驱动模式规则文件
+disease_rule_files:
+  SCLC:
+    file: "mapping/rules/SCLC_rules.yaml"
+  NSCLC:
+    file: "mapping/rules/NSCLC_rules.yaml"
+  CRC:
+    file: "mapping/rules/CRC_rules.yaml"
+  GC:
+    file: "mapping/rules/GC_rules.yaml"
+  HCC:
+    file: "mapping/rules/HCC_rules.yaml"
+  PDAC:
+    file: "mapping/rules/PDAC_rules.yaml"
+  BC:
+    file: "mapping/rules/BC_rules.yaml"
+  EC:
+    file: "mapping/rules/EC_rules.yaml"
+  OC:
+    file: "mapping/rules/OC_rules.yaml"
+  CC:
+    file: "mapping/rules/CC_rules.yaml"
+  PC:
+    file: "mapping/rules/PC_rules.yaml"
+  RCC:
+    file: "mapping/rules/RCC_rules.yaml"
+  TC:
+    file: "mapping/rules/TC_rules.yaml"
+  BLCA:
+    file: "mapping/rules/BLCA_rules.yaml"
+  EMC:
+    file: "mapping/rules/EMC_rules.yaml"
+  SALC:
+    file: "mapping/rules/SALC_rules.yaml"
+  TONC:
+    file: "mapping/rules/TONC_rules.yaml"
+  OPC:
+    file: "mapping/rules/OPC_rules.yaml"
+  NPC:
+    file: "mapping/rules/NPC_rules.yaml"
+  HPC:
+    file: "mapping/rules/HPC_rules.yaml"
+  LIPC:
+    file: "mapping/rules/LIPC_rules.yaml"
+  TOC:
+    file: "mapping/rules/TOC_rules.yaml"
+  DUC:
+    file: "mapping/rules/DUC_rules.yaml"
+  JEJC:
+    file: "mapping/rules/JEJC_rules.yaml"
+  ILEC:
+    file: "mapping/rules/ILEC_rules.yaml"
+  LARYC:
+    file: "mapping/rules/LARYC_rules.yaml"
+  NASC:
+    file: "mapping/rules/NASC_rules.yaml"
+  SINC:
+    file: "mapping/rules/SINC_rules.yaml"
+  MEC:
+    file: "mapping/rules/MEC_rules.yaml"
+  THYC:
+    file: "mapping/rules/THYC_rules.yaml"
+  HEAC:
+    file: "mapping/rules/HEAC_rules.yaml"
+  MEDC:
+    file: "mapping/rules/MEDC_rules.yaml"
+  BMC:
+    file: "mapping/rules/BMC_rules.yaml"
+  MELC:
+    file: "mapping/rules/MELC_rules.yaml"
+  ADRC:
+    file: "mapping/rules/ADRC_rules.yaml"
+
+# 状态驱动模式规则文件（急会诊）
+drive_mode_rule_files:
+  STATUS_DRIVEN:
+    file: "mapping/rules/status_driven_rules.yaml"

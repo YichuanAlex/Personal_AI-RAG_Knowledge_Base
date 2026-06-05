@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>2048 游戏</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif;background:#faf8ef;display:flex;justify-content:center;align-items:center;min-height:100vh;overflow:hidden;touch-action:none}
+.game-container{width:500px;max-width:95vw;padding:20px}
+.header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px}
+.title{font-size:64px;font-weight:700;color:#776e65;line-height:1}
+.scores{display:flex;gap:8px}
+.score-box{background:#bbada0;color:#fff;padding:10px 20px;border-radius:6px;text-align:center;min-width:80px}
+.score-box .label{font-size:13px;font-weight:600;text-transform:uppercase}
+.score-box .value{font-size:22px;font-weight:700}
+.subtitle{color:#776e65;font-size:18px;margin-bottom:15px}
+.actions{display:flex;gap:8px;margin-bottom:20px}
+.btn{background:#8f7a66;color:#f9f6f2;border:none;padding:12px 24px;border-radius:6px;font-size:16px;font-weight:700;cursor:pointer;transition:background .15s}
+.btn:hover{background:#9f8b77}
+.board-wrapper{position:relative;width:100%;aspect-ratio:1;background:#bbada0;border-radius:10px;padding:10px}
+.board{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);gap:10px;width:100%;height:100%}
+.cell{background:rgba(238,228,218,.35);border-radius:6px}
+.tiles-layer{position:absolute;top:10px;left:10px;right:10px;bottom:10px}
+.tile{position:absolute;display:flex;justify-content:center;align-items:center;border-radius:6px;font-weight:700;transition:top .13s ease-out,left .13s ease-out}
+.tile.tile-new{animation:pop-in .2s ease forwards}
+.tile.tile-merged{animation:pop-merge .2s ease forwards;z-index:10}
+@keyframes pop-in{0%{transform:scale(0);opacity:0}50%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
+@keyframes pop-merge{0%{transform:scale(1)}40%{transform:scale(1.2)}100%{transform:scale(1)}}
+.tile-2{background:#eee4da;color:#776e65}
+.tile-4{background:#ede0c8;color:#776e65}
+.tile-8{background:#f2b179;color:#f9f6f2}
+.tile-16{background:#f59563;color:#f9f6f2}
+.tile-32{background:#f67c5f;color:#f9f6f2}
+.tile-64{background:#f65e3b;color:#f9f6f2}
+.tile-128{background:#edcf72;color:#f9f6f2}
+.tile-256{background:#edcc61;color:#f9f6f2}
+.tile-512{background:#edc850;color:#f9f6f2}
+.tile-1024{background:#edc53f;color:#f9f6f2}
+.tile-2048{background:#edc22e;color:#f9f6f2}
+.tile-super{background:#3c3a32;color:#f9f6f2}
+.overlay{position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(238,228,218,.73);border-radius:10px;display:flex;flex-direction:column;justify-content:center;align-items:center;z-index:100;animation:fade-in .5s ease forwards}
+.overlay.hidden{display:none}
+@keyframes fade-in{0%{opacity:0}100%{opacity:1}}
+.overlay .msg{font-size:48px;font-weight:700;color:#776e65;margin-bottom:20px}
+.overlay .sub-msg{font-size:18px;color:#776e65;margin-bottom:20px}
+.game-explanation{margin-top:20px;color:#776e65;font-size:14px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="game-container">
+  <div class="header">
+    <div class="title">2048</div>
+    <div class="scores">
+      <div class="score-box"><div class="label">得分</div><div class="value" id="score">0</div></div>
+      <div class="score-box"><div class="label">最高</div><div class="value" id="best">0</div></div>
+    </div>
+  </div>
+  <div class="subtitle">合并数字，达到 <strong>2048</strong>！</div>
+  <div class="actions">
+    <button class="btn" id="btn-new">新游戏</button>
+  </div>
+  <div class="board-wrapper" id="board-wrapper">
+    <div class="board" id="board"></div>
+    <div class="tiles-layer" id="tiles-layer"></div>
+    <div class="overlay hidden" id="overlay">
+      <div class="msg" id="overlay-msg">游戏结束！</div>
+      <div class="sub-msg" id="overlay-sub"></div>
+      <button class="btn" id="btn-try">再试一次</button>
+      <button class="btn" id="btn-keep" style="margin-top:8px;display:none;">继续游戏</button>
+    </div>
+  </div>
+  <div class="game-explanation">
+    <p><strong>玩法：</strong>使用方向键或触摸滑动来移动方块。相同数字的方块碰撞时会合并为它们的总和！</p>
+  </div>
+</div>
+
+<script>
+(function(){
+  const SIZE=4;
+  let grid,score,best,won,over,moving;
+  const $score=document.getElementById('score');
+  const $best=document.getElementById('best');
+  const $tiles=document.getElementById('tiles-layer');
+  const $overlay=document.getElementById('overlay');
+  const $overlayMsg=document.getElementById('overlay-msg');
+  const $overlaySub=document.getElementById('overlay-sub');
+  const $btnKeep=document.getElementById('btn-keep');
+
+  /* ---- layout helpers ---- */
+  function metrics(){
+    const w=document.getElementById('board-wrapper').clientWidth-20;
+    const gap=10;
+    const cellW=(w-gap*3)/4;
+    return{cellW,gap,total:w};
+  }
+  function posLeft(c){const m=metrics();return c*(m.cellW+m.gap)}
+  function posTop(r){const m=metrics();return r*(m.cellW+m.gap)}
+  function tileSize(){return metrics().cellW}
+  function fSize(v){
+    const w=tileSize();
+    if(v<100)return w*.45;
+    if(v<1000)return w*.38;
+    return w*.28;
+  }
+  function tClass(v){return v<=2048?'tile-'+v:'tile-super'}
+
+  /* ---- board background ---- */
+  function initBoard(){
+    const b=document.getElementById('board');b.innerHTML='';
+    for(let i=0;i<16;i++){const d=document.createElement('div');d.className='cell';b.appendChild(d)}
+  }
+
+  /* ---- best score ---- */
+  function loadBest(){try{best=parseInt(localStorage.getItem('2048-best'))||0}catch(e){best=0}$best.textContent=best}
+  function saveBest(){try{localStorage.setItem('2048-best',best)}catch(e){}}
+
+  /* ---- core game state ---- */
+  function newGame(){
+    grid=Array.from({length:SIZE},()=>Array(SIZE).fill(0));
+    score=0;won=false;over=false;moving=false;
+    $score.textContent=score;loadBest();
+    $overlay.classList.add('hidden');
+    $btnKeep.style.display='none';
+    $btnKeep.dataset.shown='';
+    $tiles.innerHTML='';
+    addRandom();addRandom();render();
+  }
+
+  function addRandom(){
+    const empty=[];
+    for(let r=0;r<SIZE;r++)for(let c=0;c<SIZE;c++)if(grid[r][c]===0)empty.push({r,c});
+    if(!empty.length)return null;
+    const p=empty[Math.floor(Math.random()*empty.length)];
+    grid[p.r][p.c]=Math.random()<.9?2:4;
+    return p;
+  }
+
+  /* ---- rendering ---- */
+  function render(newPos,mergeds){
+    $tiles.innerHTML='';
+    const sz=tileSize();
+    for(let r=0;r<SIZE;r++)for(let c=0;c<SIZE;c++){
+      const v=grid[r][c];if(!v)continue;
+      const el=document.createElement('div');
+      el.className='tile '+tClass(v);
+      if(newPos&&newPos.r===r&&newPos.c===c)el.classList.add('tile-new');
+      if(mergeds&&mergeds.has(r+','+c))el.classList.add('tile-merged');
+      el.style.width=sz+'px';el.style.height=sz+'px';
+      el.style.top=posTop(r)+'px';el.style.left=posLeft(c)+'px';
+      el.style.fontSize=fSize(v)+'px';
+      el.textContent=v;
+      $tiles.appendChild(el);
+    }
+  }
+
+  /* ---- slide one line toward index 0 ---- */
+  function slideLine(line){
+    let f=line.filter(v=>v!==0),added=0,mi=[],i=0;
+    while(i<f.length-1){
+      if(f[i]===f[i+1]){f[i]*=2;added+=f[i];f.splice(i+1,1);mi.push(i)}
+      i++;
+    }
+    while(f.length<SIZE)f.push(0);
+    return{result:f,added,mi};
+  }
+
+  /* ---- move with per-tile animation ---- */
+  function move(dir){
+    if(moving||over)return;
+    moving=true;
+
+    const old=grid.map(r=>[...r]);
+    let totalAdded=0;
+    const mergedSet=new Set();
+
+    /* Compute new grid */
+    if(dir==='left'){
+      for(let r=0;r<SIZE;r++){
+        const res=slideLine(grid[r]);grid[r]=res.result;totalAdded+=res.added;
+        res.mi.forEach(i=>mergedSet.add(r+','+i));
+      }
+    }else if(dir==='right'){
+      for(let r=0;r<SIZE;r++){
+        const rev=[...grid[r]].reverse();
+        const res=slideLine(rev);
+        grid[r]=res.result.reverse();totalAdded+=res.added;
+        res.mi.forEach(i=>mergedSet.add(r+','+(SIZE-1-i)));
+      }
+    }else if(dir==='up'){
+      for(let c=0;c<SIZE;c++){
+        const col=[0,1,2,3].map(r=>grid[r][c]);
+        const res=slideLine(col);
+        for(let r=0;r<SIZE;r++)grid[r][c]=res.result[r];
+        totalAdded+=res.added;
+        res.mi.forEach(i=>mergedSet.add(i+','+c));
+      }
+    }else if(dir==='down'){
+      for(let c=0;c<SIZE;c++){
+        const col=[3,2,1,0].map(r=>grid[r][c]);
+        const res=slideLine(col);
+        const out=res.result.reverse();
+        for(let r=0;r<SIZE;r++)grid[r][c]=out[r];
+        totalAdded+=res.added;
+        res.mi.forEach(i=>mergedSet.add((SIZE-1-i)+','+c));
+      }
+    }
+
+    /* Did anything change? */
+    let moved=false;
+    for(let r=0;r<SIZE;r++)for(let c=0;c<SIZE;c++)if(grid[r][c]!==old[r][c])moved=true;
+    if(!moved){moving=false;return}
+
+    /* Phase 1: render tiles at OLD positions, then transition to NEW positions */
+    // For each tile in the NEW grid, figure out where it came from in the OLD grid
+    // Then place it at old position and animate to new
+
+    const sz=tileSize();
+    $tiles.innerHTML='';
+    const animTiles=[]; // {fromR,fromC,toR,toC,val,isMerge}
+
+    // Build per-direction tile mapping
+    // We trace each tile's journey more carefully by simulating the slide
+    function traceSlide(oldRow,dir){
+      // dir: 1 = toward index 0 (left/up), -1 = toward index SIZE-1 (right/down)
+      let positions=[];
+      // Where each original non-zero cell ends up
+      let srcIdx=[];
+      for(let i=0;i<SIZE;i++)if(oldRow[i]!==0)srcIdx.push(i);
+
+      // Simulate merge
+      let dest=0;
+      let skip=false;
+      let mergedAt=[];
+      for(let s=0;s<srcIdx.length;s++){
+        if(skip){skip=false;continue}
+        let curVal=oldRow[srcIdx[s]];
+        if(s+1<srcIdx.length&&oldRow[srcIdx[s+1]]===curVal){
+          // merge: srcIdx[s] and srcIdx[s+1] both go to dest position
+          positions.push({from:srcIdx[s],to:dest,val:curVal*2,merged:true});
+          positions.push({from:srcIdx[s+1],to:dest,val:curVal,merged:true}); // absorbed
+          mergedAt.push(dest);
+          dest++;
+          skip=true;
+        }else{
+          positions.push({from:srcIdx[s],to:dest,val:curVal,merged:false});
+          dest++;
+        }
+      }
+      return{positions,mergedAt};
+    }
+
+    function buildAnimTiles(){
+      const tiles=[];
+      if(dir==='left'){
+        for(let r=0;r<SIZE;r++){
+          const res=traceSlide(old[r],1);
+          res.positions.forEach(p=>tiles.push({fromR:r,fromC:p.from,toR:r,toC:p.to,val:p.merged?grid[r][p.to]:p.val,isMerge:p.merged}));
+        }
+      }else if(dir==='right'){
+        for(let r=0;r<SIZE;r++){
+          const rev=[...old[r]].reverse();
+          const res=traceSlide(rev,1);
+          res.positions.forEach(p=>{
+            let fromC=SIZE-1-p.from, toC=SIZE-1-p.to;
+            tiles.push({fromR:r,fromC,toR:r,toC,val:p.merged?grid[r][toC]:p.val,isMerge:p.merged});
+          });
+        }
+      }else if(dir==='up'){
+        for(let c=0;c<SIZE;c++){
+          const col=[0,1,2,3].map(r=>old[r][c]);
+          const res=traceSlide(col,1);
+          res.positions.forEach(p=>{
+            tiles.push({fromR:p.from,fromC:c,toR:p.to,toC:c,val:p.merged?grid[p.to][c]:p.val,isMerge:p.merged});
+          });
+        }
+      }else if(dir==='down'){
+        for(let c=0;c<SIZE;c++){
+          const col=[3,2,1,0].map(r=>old[r][c]);
+          const res=traceSlide(col,1);
+          res.positions.forEach(p=>{
+            let fromR=SIZE-1-p.from, toR=SIZE-1-p.to;
+            tiles.push({fromR,fromC:c,toR,toC:c,val:p.merged?grid[toR][c]:p.val,isMerge:p.merged});
+          });
+        }
+      }
+      return tiles;
+    }
+
+    animTiles=buildAnimTiles();
+
+    // Place all tiles at FROM positions first (no transition)
+    const els=[];
+    animTiles.forEach(t=>{
+      // Skip absorbed tiles in merges (they slide into the same position then disappear)
+      // We still show them sliding to the merge target, then they'll be replaced
+      const el=document.createElement('div');
+      el.className='tile '+tClass(t.val);
+      el.style.width=sz+'px';el.style.height=sz+'px';
+      el.style.fontSize=fSize(t.val)+'px';
+      el.textContent=t.val;
+      // Start position (no transition yet)
+      el.style.transition='none';
+      el.style.top=posTop(t.fromR)+'px';
+      el.style.left=posLeft(t.fromC)+'px';
+      $tiles.appendChild(el);
+      els.push({el,t});
+    });
+
+    // Force reflow, then add transition and move to TO positions
+    $tiles.offsetHeight; // force reflow
+
+    els.forEach(({el,t})=>{
+      el.style.transition='top .13s ease-out, left .13s ease-out';
+      el.style.top=posTop(t.toR)+'px';
+      el.style.left=posLeft(t.toC)+'px';
+    });
+
+    // After slide animation completes (~130ms), do merge pop + new tile
+    setTimeout(()=>{
+      score+=totalAdded;
+      $score.textContent=score;
+      if(score>best){best=score;$best.textContent=best;saveBest()}
+
+      // Render final state with merge & new tile animations
+      const newPos=addRandom();
+      render(newPos,mergedSet);
+
+      // Check win
+      if(won&&!$btnKeep.dataset.shown){
+        $overlayMsg.textContent='恭喜你赢了！';
+        $overlaySub.textContent='你成功达到了 2048！';
+        $btnKeep.style.display='inline-block';
+        $overlay.classList.remove('hidden');
+        $btnKeep.dataset.shown='1';
+      }
+
+      // Check game over
+      if(isGameOver()){
+        over=true;
+        $overlayMsg.textContent='游戏结束！';
+        $overlaySub.textContent='最终得分：'+score;
+        $btnKeep.style.display='none';
+        $overlay.classList.remove('hidden');
+      }
+
+      moving=false;
+    },140);
+  }
+
+  function isGameOver(){
+    for(let r=0;r<SIZE;r++)for(let c=0;c<SIZE;c++)if(grid[r][c]===0)return false;
+    for(let r=0;r<SIZE;r++)for(let c=0;c<SIZE;c++){
+      if(c<SIZE-1&&grid[r][c]===grid[r][c+1])return false;
+      if(r<SIZE-1&&grid[r][c]===grid[r+1][c])return false;
+    }
+    return true;
+  }
+
+  /* ---- keyboard ---- */
+  document.addEventListener('keydown',function(e){
+    const map={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',a:'left',d:'right',w:'up',s:'down'};
+    if(map[e.key]){e.preventDefault();move(map[e.key])}
+  });
+
+  /* ---- touch ---- */
+  let tx,ty;
+  const bw=document.getElementById('board-wrapper');
+  bw.addEventListener('touchstart',function(e){if(e.touches.length===1){tx=e.touches[0].clientX;ty=e.touches[0].clientY}},{passive:true});
+  bw.addEventListener('touchmove',function(e){e.preventDefault()}, {passive:false});
+  bw.addEventListener('touchend',function(e){
+    if(tx==null)return;
+    const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;
+    if(Math.max(Math.abs(dx),Math.abs(dy))<20)return;
+    if(Math.abs(dx)>Math.abs(dy))move(dx>0?'right':'left');
+    else move(dy>0?'down':'up');
+    tx=null;ty=null;
+  },{passive:true});
+
+  /* ---- buttons ---- */
+  document.getElementById('btn-new').addEventListener('click',newGame);
+  document.getElementById('btn-try').addEventListener('click',newGame);
+  document.getElementById('btn-keep').addEventListener('click',function(){won=false;over=false;$overlay.classList.add('hidden')});
+
+  /* ---- resize ---- */
+  window.addEventListener('resize',()=>render());
+
+  /* ---- init ---- */
+  initBoard();newGame();
+})();
+</script>
+</body>
+</html>

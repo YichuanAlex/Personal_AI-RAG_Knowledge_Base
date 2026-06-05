@@ -1,0 +1,17 @@
+{
+  "skillCode": "cross-document-consistency",
+  "ruleCount": 190,
+  "sourceSheets": [
+    "医学部（规则清单)"
+  ],
+  "documentTypes": [
+    "ADMISSION_RECORD",
+    "DISCHARGE_RECORD",
+    "EXAM_REPORT",
+    "FIRST_COURSE_RECORD",
+    "MEDICAL_RECORD_HOME"
+  ],
+  "executionModes": [
+    "cross_document"
+  ]
+}

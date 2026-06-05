@@ -1,0 +1,70 @@
+kind: tool
+tool_code: medical_rule_match
+tool_name: 质控规则匹配
+tool_desc: 按文书类型、段落、字段、规则属性和执行模式匹配规则。
+tool_type: 2
+tool_status: 1
+access_type: 3
+version_no: 1.0.0
+icon_config: {}
+input_schema:
+  type: object
+  anyOf:
+    - required:
+        - rules
+    - required:
+        - rulesPath
+  properties:
+    field:
+      type: string
+    limit:
+      type: number
+    rules:
+      type: array
+    section:
+      type: string
+    category:
+      type: string
+    attribute:
+      type: string
+    rulesPath:
+      type: string
+    documentType:
+      type: string
+    executionMode:
+      type: string
+output_schema: {}
+config:
+  timeout: 30000
+  authType: 1
+  permission: R
+  runtimeEnv: 3
+  scriptPath: ./scripts/medical_rule_match_1780391093573.js
+  workingDir: .
+  paramSchema:
+    type: object
+    anyOf:
+      - required:
+          - rules
+      - required:
+          - rulesPath
+    properties:
+      field:
+        type: string
+      limit:
+        type: number
+      rules:
+        type: array
+      section:
+        type: string
+      category:
+        type: string
+      attribute:
+        type: string
+      rulesPath:
+        type: string
+      documentType:
+        type: string
+      executionMode:
+        type: string
+  scriptBundled: true

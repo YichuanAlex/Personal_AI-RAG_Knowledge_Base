@@ -1,0 +1,415 @@
+{
+  "surfaceId": "recommended_department_combo",
+  "catalogMeta": {
+    "description": "推荐科室组合参会方案，支持必须/推荐科室选择并提交排期",
+    "mode": "blocking",
+    "keywords": ["科室组合", "推荐科室", "参会专家", "排期提交"],
+    "stage": "scheduling",
+    "statusCode": "399825203"
+  },
+  "components": [
+    {
+      "id": "page_root",
+      "component": "WSpace",
+      "direction": "vertical",
+      "size": 16,
+      "alignment": "start",
+      "children": ["card_main", "space_footer"]
+    },
+    {
+      "id": "card_main",
+      "component": "WCard",
+      "bodyStyle": {
+        "padding": "20px",
+        "borderRadius": "12px"
+      },
+      "children": ["space_main"]
+    },
+    {
+      "id": "space_main",
+      "component": "WSpace",
+      "direction": "vertical",
+      "size": 12,
+      "alignment": "start",
+      "children": [
+        "txt_title",
+        "txt_required_label",
+        "select_required",
+        "txt_recommend_label",
+        "select_recommend"
+      ]
+    },
+    {
+      "id": "txt_title",
+      "component": "WText",
+      "text": "已为您推荐科室组合模式下方案：",
+      "size": "default"
+    },
+    {
+      "id": "txt_required_label",
+      "component": "WText",
+      "text": "必须参会：",
+      "type": "primary",
+      "size": "small"
+    },
+    {
+      "id": "select_required",
+      "component": "WiListTableSelect",
+      "modelValue": {
+        "path": "/requiredSelections"
+      },
+      "dataSource": "/requiredItems",
+      "layout": "horizontal",
+      "columnGap": 12,
+      "disabled": true,
+      "addable": false,
+      "deletable": false,
+      "clearable": false,
+      "items": []
+    },
+    {
+      "id": "txt_recommend_label",
+      "component": "WText",
+      "text": "推荐参会：",
+      "size": "small"
+    },
+    {
+      "id": "select_recommend",
+      "component": "WiListTableSelect",
+      "modelValue": {
+        "path": "/recommendSelections"
+      },
+      "dataSource": "/recommendItems",
+      "layout": "horizontal",
+      "columnGap": 12,
+      "addable": true,
+      "deletable": true,
+      "clearable": true,
+      "action": {
+        "event": {
+          "name": "onRecommendChange",
+          "context": [
+            {
+              "key": "recommendSelections",
+              "value": {
+                "path": "/recommendSelections"
+              }
+            },
+            {
+              "key": "requiredSelections",
+              "value": {
+                "path": "/requiredSelections"
+              }
+            },
+            {
+              "key": "recommendItems",
+              "value": {
+                "path": "/recommendItems"
+              }
+            },
+            {
+              "key": "deptOptions",
+              "value": {
+                "path": "/deptOptions"
+              }
+            }
+          ]
+        }
+      },
+      "items": []
+    },
+    {
+      "id": "space_footer",
+      "component": "WSpace",
+      "children": ["btn_submit_schedule"]
+    },
+    {
+      "id": "btn_submit_schedule",
+      "component": "WButton",
+      "type": "primary",
+      "action": {
+        "event": {
+          "name": "onSubmitSchedule",
+          "context": [
+            {
+              "key": "requiredSelections",
+              "value": {
+                "path": "/requiredSelections"
+              }
+            },
+            {
+              "key": "recommendSelections",
+              "value": {
+                "path": "/recommendSelections"
+              }
+            }
+          ]
+        }
+      },
+      "child": "txt_submit_schedule"
+    },
+    {
+      "id": "txt_submit_schedule",
+      "component": "Text",
+      "text": "提交并排期",
+      "variant": "body"
+    }
+  ],
+  "data": {
+    "deptOptions": [
+      {
+        "deptCode": "ONCOLOGY",
+        "deptName": "肿瘤内科",
+        "doctorCode": "D001",
+        "doctorName": "张医生"
+      },
+      {
+        "deptCode": "LUNG_ONCOLOGY",
+        "deptName": "肺癌内科",
+        "doctorCode": "D002",
+        "doctorName": "张医生"
+      },
+      {
+        "deptCode": "THORACIC",
+        "deptName": "胸外科",
+        "doctorCode": "D003",
+        "doctorName": "张医生"
+      },
+      {
+        "deptCode": "PATHOLOGY",
+        "deptName": "病理科",
+        "doctorCode": "D004",
+        "doctorName": "李医生"
+      },
+      {
+        "deptCode": "RADIOTHERAPY",
+        "deptName": "放疗科",
+        "doctorCode": "D005",
+        "doctorName": "王医生"
+      }
+    ],
+    "requiredItems": [
+      {
+        "key": "required_1",
+        "placeholder": "选择科室",
+        "disabled": true,
+        "deletable": false,
+        "options": [
+          {
+            "deptCode": "ONCOLOGY",
+            "deptName": "肿瘤内科",
+            "doctorCode": "D001",
+            "doctorName": "张医生"
+          },
+          {
+            "deptCode": "LUNG_ONCOLOGY",
+            "deptName": "肺癌内科",
+            "doctorCode": "D002",
+            "doctorName": "张医生"
+          },
+          {
+            "deptCode": "THORACIC",
+            "deptName": "胸外科",
+            "doctorCode": "D003",
+            "doctorName": "张医生"
+          },
+          {
+            "deptCode": "PATHOLOGY",
+            "deptName": "病理科",
+            "doctorCode": "D004",
+            "doctorName": "李医生"
+          },
+          {
+            "deptCode": "RADIOTHERAPY",
+            "deptName": "放疗科",
+            "doctorCode": "D005",
+            "doctorName": "王医生"
+          }
+        ],
+        "columns": [
+          {
+            "prop": "deptName",
+            "label": "科室"
+          },
+          {
+            "prop": "doctorName",
+            "label": "医生"
+          }
+        ],
+        "props": {
+          "label": "doctorName",
+          "value": "deptCode",
+          "prefixLabel": "deptName"
+        }
+      },
+      {
+        "key": "required_2",
+        "placeholder": "选择科室",
+        "disabled": true,
+        "deletable": false,
+        "options": [
+          {
+            "deptCode": "ONCOLOGY",
+            "deptName": "肿瘤内科",
+            "doctorCode": "D001",
+            "doctorName": "张医生"
+          },
+          {
+            "deptCode": "LUNG_ONCOLOGY",
+            "deptName": "肺癌内科",
+            "doctorCode": "D002",
+            "doctorName": "张医生"
+          },
+          {
+            "deptCode": "THORACIC",
+            "deptName": "胸外科",
+            "doctorCode": "D003",
+            "doctorName": "张医生"
+          },
+          {
+            "deptCode": "PATHOLOGY",
+            "deptName": "病理科",
+            "doctorCode": "D004",
+            "doctorName": "李医生"
+          },
+          {
+            "deptCode": "RADIOTHERAPY",
+            "deptName": "放疗科",
+            "doctorCode": "D005",
+            "doctorName": "王医生"
+          }
+        ],
+        "columns": [
+          {
+            "prop": "deptName",
+            "label": "科室"
+          },
+          {
+            "prop": "doctorName",
+            "label": "医生"
+          }
+        ],
+        "props": {
+          "label": "doctorName",
+          "value": "deptCode",
+          "prefixLabel": "deptName"
+        }
+      },
+      {
+        "key": "required_3",
+        "placeholder": "选择科室",
+        "disabled": true,
+        "deletable": false,
+        "options": [
+          {
+            "deptCode": "ONCOLOGY",
+            "deptName": "肿瘤内科",
+            "doctorCode": "D001",
+            "doctorName": "张医生"
+          },
+          {
+            "deptCode": "LUNG_ONCOLOGY",
+            "deptName": "肺癌内科",
+            "doctorCode": "D002",
+            "doctorName": "张医生"
+          },
+          {
+            "deptCode": "THORACIC",
+            "deptName": "胸外科",
+            "doctorCode": "D003",
+            "doctorName": "张医生"
+          },
+          {
+            "deptCode": "PATHOLOGY",
+            "deptName": "病理科",
+            "doctorCode": "D004",
+            "doctorName": "李医生"
+          },
+          {
+            "deptCode": "RADIOTHERAPY",
+            "deptName": "放疗科",
+            "doctorCode": "D005",
+            "doctorName": "王医生"
+          }
+        ],
+        "columns": [
+          {
+            "prop": "deptName",
+            "label": "科室"
+          },
+          {
+            "prop": "doctorName",
+            "label": "医生"
+          }
+        ],
+        "props": {
+          "label": "doctorName",
+          "value": "deptCode",
+          "prefixLabel": "deptName"
+        }
+      }
+    ],
+    "recommendItems": [
+      {
+        "key": "recommend_1",
+        "placeholder": "选择科室",
+        "deletable": true,
+        "options": [
+          {
+            "deptCode": "ONCOLOGY",
+            "deptName": "肿瘤内科",
+            "doctorCode": "D001",
+            "doctorName": "张医生"
+          },
+          {
+            "deptCode": "LUNG_ONCOLOGY",
+            "deptName": "肺癌内科",
+            "doctorCode": "D002",
+            "doctorName": "张医生"
+          },
+          {
+            "deptCode": "THORACIC",
+            "deptName": "胸外科",
+            "doctorCode": "D003",
+            "doctorName": "张医生"
+          },
+          {
+            "deptCode": "PATHOLOGY",
+            "deptName": "病理科",
+            "doctorCode": "D004",
+            "doctorName": "李医生"
+          },
+          {
+            "deptCode": "RADIOTHERAPY",
+            "deptName": "放疗科",
+            "doctorCode": "D005",
+            "doctorName": "王医生"
+          }
+        ],
+        "columns": [
+          {
+            "prop": "deptName",
+            "label": "科室"
+          },
+          {
+            "prop": "doctorName",
+            "label": "医生"
+          }
+        ],
+        "props": {
+          "label": "doctorName",
+          "value": "deptCode",
+          "prefixLabel": "deptName"
+        }
+      }
+    ],
+    "requiredSelections": {
+      "required_1": "LUNG_ONCOLOGY",
+      "required_2": "THORACIC",
+      "required_3": "PATHOLOGY"
+    },
+    "recommendSelections": {
+      "recommend_1": "ONCOLOGY"
+    }
+  }
+}

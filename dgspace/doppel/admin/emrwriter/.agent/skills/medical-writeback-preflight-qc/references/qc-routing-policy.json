@@ -1,0 +1,16 @@
+{
+  "version": "1.0.0",
+  "routes": {
+    "ADMISSION_RECORD": "quality-control-of-admission-records",
+    "FIRST_COURSE_RECORD": "first-course-record-qc",
+    "DISCHARGE_RECORD": "discharge-record-qc",
+    "MEDICAL_RECORD_HOME": "medical-homepage-qc",
+    "OUTPATIENT_RECORD": "outpatient-record-qc"
+  },
+  "evidenceOnlyRoutes": {
+    "CONSULTATION_RECORD": "consultation-evidence",
+    "EXAM_REPORT": "exam-report-evidence"
+  },
+  "crossDocumentRoute": "cross-document-consistency",
+  "reportRoute": "qc-report-generation"
+}

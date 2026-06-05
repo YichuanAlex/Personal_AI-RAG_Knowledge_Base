@@ -1,0 +1,82 @@
+apiVersion: agentrt.tool/v1
+kind: cli-package
+
+package: system_mail
+display_name: 系统邮件 CLI
+description: IMAP 读取与 SMTP 发送，用于 CliTool 流程验证。
+version: 1.0.0
+status: active
+tags: [system, mail, cli]
+
+install:
+  python:
+    path: .
+    editable: true
+
+cli:
+  entryPoint: system-mail-cli
+  workingDir: .
+  commands:
+    list: [list, --json]
+    run: [run, "{code}", --json, "{args}", --json-output]
+
+expose:
+  prefix: system_mail_
+
+timeoutMs: 120000
+
+config:
+  example: config/email.example.yaml
+
+tools:
+  - code: read_email
+    display_name: 读取邮件
+    description: IMAP 拉取最近邮件摘要。
+    permission: R
+    input_schema:
+      type: object
+      properties:
+        account:
+          type: string
+          description: 邮箱账号标识，对应 email.yaml；可省略则用默认账号
+        folder:
+          type: string
+          default: INBOX
+        limit:
+          type: integer
+          minimum: 1
+          maximum: 50
+          default: 10
+
+  - code: send_email
+    display_name: 发送邮件
+    description: SMTP 发信，支持 cc/bcc/附件。
+    permission: W
+    input_schema:
+      type: object
+      required: [to, subject]
+      properties:
+        account:
+          type: string
+        to:
+          type: string
+          description: 收件人，多个用逗号分隔
+        subject:
+          type: string
+        body:
+          type: string
+        cc:
+          type: string
+        bcc:
+          type: string
+        attachments:
+          type: array
+          items:
+            type: object
+            properties:
+              filename:
+                type: string
+              contentBase64:
+                type: string
+              filePath:
+                type: string

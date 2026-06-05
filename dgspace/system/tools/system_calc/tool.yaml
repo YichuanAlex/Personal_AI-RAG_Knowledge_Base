@@ -1,0 +1,38 @@
+apiVersion: agentrt.tool/v1
+kind: tool
+
+tool_code: system_calc
+expose_as: system_calc
+display_name: 演示计算器
+description: 对两个数字做加减乘除，用于验证带枚举参数的 tool 调用。
+permission: R
+tags: [demo, smoke]
+version: 1.0.0
+status: active
+
+input_schema:
+  type: object
+  required:
+    - a
+    - b
+    - op
+  properties:
+    a:
+      type: number
+      description: 左操作数
+    b:
+      type: number
+      description: 右操作数
+    op:
+      type: string
+      enum: ['+', '-', '*', '/']
+      description: 运算符
+
+runtime:
+  type: node-script
+  script: ./scripts/run.js
+  io:
+    input: stdin-json
+    output: stdout-json
+
+timeoutMs: 5000

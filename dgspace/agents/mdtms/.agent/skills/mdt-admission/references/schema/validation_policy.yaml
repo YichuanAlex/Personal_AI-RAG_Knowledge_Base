@@ -1,0 +1,30 @@
+version: "1.2.0"
+
+policy:
+  on_unknown_fact_class: "remove_and_warn"
+  on_unknown_property: "remove_and_warn"
+  on_type_mismatch: "coerce_or_null"
+  on_required_field_missing: "trigger_manual_review"
+  on_critical_validation_failure: "trigger_manual_review"
+  on_schema_parse_error: "trigger_manual_review"
+
+critical_fields:
+  - "DiagnosisFact.confirmedDiagnosis"
+  - "StageFact.clinicalStageValue"
+  - "ComplexityFact.brainMetastasis"
+  - "StatusFact.lifeThreateningEmergency"
+
+# 按驱动模式区分的关键字段
+drive_mode_critical_fields:
+  DISEASE_DRIVEN:
+    - "DiagnosisFact.confirmedDiagnosis"
+    - "StageFact.clinicalStageValue"
+  STATUS_DRIVEN:
+    - "StatusFact.vitalSignsUnstable"
+    - "StatusFact.lifeThreateningEmergency"
+
+manual_review_defaults:
+  reason_code: "SCHEMA_VALIDATION_FAILED"
+  reason_text: "事实结构校验未通过，需人工复核"
+  sla_hours: 48
+  escalation_target: "MDT团队秘书"

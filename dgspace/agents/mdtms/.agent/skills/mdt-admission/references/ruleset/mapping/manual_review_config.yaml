@@ -1,0 +1,52 @@
+# 人工复核门控配置
+# 从 rule_mapping.yaml 拆分而出，Step5 质量门控时按需加载
+# 原则：LLM主判不确定性，配置仅做阈值与兜底约束
+
+manual_review:
+  confidence_threshold: 0.80
+  sla_hours: 48
+  escalation_target: "MDT团队秘书"
+  high_impact_fields:
+    - "StageFact.clinicalStageValue"
+    - "ComplexityFact.brainMetastasis"
+    - "NSCLCGenomicFact.pdl1HighExpression"
+    - "DiagnosisFact.confirmedDiagnosis"
+    - "StatusFact.lifeThreateningEmergency"
+  fallback_uncertain_patterns:
+    - "待排"
+    - "不除外"
+    - "考虑"
+    - "倾向"
+    - "疑似"
+  # 不确定措辞归因判定逻辑（适用于所有 fallback_uncertain_patterns）
+  # 当患者档案文本命中兜底不确定模式时，不得机械触发黄灯，必须执行三步归因判定：
+  #   1. 定位：该不确定措辞出现在哪个档案字段/来源中？
+  #   2. 归因：该来源是否是此高影响字段的判定依据？
+  #   3. 覆盖：该高影响字段的判定依据来源是否已给出确定性结论？
+  #   判定结果：
+  #     - 措辞存在于非判定依据来源 → 已解决，不触发
+  #     - 措辞存在于判定依据来源，但更高权威来源已给出确定性结论 → 已解决，不触发
+  #     - 措辞存在于判定依据来源，且无更高权威来源覆盖 → 触发黄灯
+  uncertain_pattern_attribution_logic:
+    authority_hierarchy:  # 来源权威层级（从高到低），用于判定"更高权威来源覆盖"
+      - "病理报告/免疫组化"    # 对 DiagnosisFact 等诊断类字段为最高权威
+      - "影像报告"             # 对 StageFact/ComplexityFact 等分期/转移类字段为最高权威
+      - "实验室检查"
+      - "临床概要/病史"
+      - "初步诊断名称"
+    determination_basis_guide:  # 各高影响字段的判定依据来源指引
+      DiagnosisFact.confirmedDiagnosis: "判定依据为病理报告/免疫组化中的确诊结论；临床概要中的描述性文字不是判定依据"
+      StageFact.clinicalStageValue: "判定依据为影像报告中的远处转移灶描述；区域淋巴结性质的定性措辞不是判定依据（参考病种规则文件的分期定义注释和 field_hints）"
+      ComplexityFact.brainMetastasis: "判定依据为影像报告中的脑转移描述"
+      NSCLCGenomicFact.pdl1HighExpression: "判定依据为基因检测报告中的PD-L1数值"
+      StatusFact.lifeThreateningEmergency: "判定依据为生命体征记录和临床概要中的危急描述"
+  conflict_checks:
+    - field_path: "ComplexityFact.brainMetastasis"
+      conflict_when:
+        - '同次记录同时出现"脑转移明确"与"脑转移已排除"'
+    - field_path: "DiagnosisFact.confirmedDiagnosis"
+      conflict_when:
+        - '同次记录同时出现"病理确诊"与"病理待确认"'
+    - field_path: "StatusFact.vitalSignsUnstable"
+      conflict_when:
+        - '同次记录同时出现"生命体征稳定"与"生命体征不稳定"'

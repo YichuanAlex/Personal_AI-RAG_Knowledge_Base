@@ -1,0 +1,107 @@
+# 非小细胞肺癌(NSCLC) MDT准入专属规则
+# 维护者：胸部肿瘤MDT团队
+# 更新日期：2026-04-29
+# 规则依据：CSCO及国家卫健委肺癌诊疗规范强调局限Ⅲ期与晚期NSCLC需多学科讨论综合治疗与局部处理时机。
+
+disease_type: NSCLC
+disease_name_zh: "非小细胞肺癌"
+
+extraction:
+  fact_classes: [DiagnosisFact, NoduleRiskFact, StageFact, ComplexityFact, ProgressionFact, NSCLCGenomicFact]
+  focus_hint: "重点关注确诊状态、高危结节、分期、驱动基因突变和PD-L1表达"
+  extraction_order: [DiagnosisFact, NoduleRiskFact, StageFact, NSCLCGenomicFact, ComplexityFact, ProgressionFact]
+  field_hints:
+    # 病种专属覆盖项（公共项继承 common_rules.yaml）
+    StageFact.clinicalStageValue: "明确 TNM 分期 → 取该值；未提 → null"
+    NSCLCGenomicFact.driverGeneMutation: "提及驱动基因突变 → true；明确'无突变' → false；未检测 → null"
+    NSCLCGenomicFact.pdl1HighExpression: "PD-L1≥50% → true；<50% → false；未检测 → null"
+    NoduleRiskFact.highRiskPulmonaryNodule: "已有病理确诊的肿块 → null；未确诊且描述为高危结节 → true"
+
+rules:
+  - id: NSCLC_ADM_002
+    name: "晚期NSCLC需MDT讨论综合治疗方案"
+    priority: 95
+    enabled: true
+    conditions:
+      - fact_class: StageFact
+        property: clinicalStageValue
+        operator: in
+        value: ["II", "IIIa", "IIIb", "IV"]
+    conclusion:
+      eligibility_status: Eligible
+      priority_level: Priority_Normal
+      reason_code: STAGE_DECISION
+
+  - id: NSCLC_ADM_004
+    name: "肺部高危结节进入MDT"
+    priority: 97
+    enabled: true
+    conditions:
+      - fact_class: NoduleRiskFact
+        property: highRiskPulmonaryNodule
+        operator: eq
+        value: true
+    conclusion:
+      eligibility_status: Eligible
+      priority_level: Priority_Normal
+      reason_code: HIGH_RISK_NODULE
+
+  - id: NSCLC_ADM_003
+    name: "早期可手术候选必须MDT评估"
+    priority: 98
+    enabled: true
+    conditions:
+      - fact_class: StageFact
+        property: clinicalStageValue
+        operator: eq
+        value: "I"
+      - fact_class: StageFact
+        property: tnmPattern
+        operator: regex
+        value: "T[1-2]N0M0"
+    conclusion:
+      eligibility_status: Eligible
+      priority_level: Priority_High
+      reason_code: EARLY_SURGICAL_CANDIDATE
+
+  - id: NSCLC_ADM_005
+    name: "驱动基因阳性需MDT讨论靶向治疗"
+    priority: 99
+    enabled: true
+    conditions:
+      - fact_class: NSCLCGenomicFact
+        property: hasDriverMutation
+        operator: eq
+        value: true
+    conclusion:
+      eligibility_status: Eligible
+      priority_level: Priority_High
+      reason_code: GENOMIC_PROFILE_REQUIRED
+
+  - id: NSCLC_ADM_005b
+    name: "PD-L1高表达需MDT讨论免疫治疗"
+    priority: 99
+    enabled: true
+    conditions:
+      - fact_class: NSCLCGenomicFact
+        property: pdl1HighExpression
+        operator: eq
+        value: true
+    conclusion:
+      eligibility_status: Eligible
+      priority_level: Priority_High
+      reason_code: GENOMIC_PROFILE_REQUIRED
+
+  - id: NSCLC_ADM_006
+    name: "脑转移优先进入MDT"
+    priority: 99
+    enabled: true
+    conditions:
+      - fact_class: ComplexityFact
+        property: brainMetastasis
+        operator: eq
+        value: true
+    conclusion:
+      eligibility_status: Eligible
+      priority_level: Priority_High
+      reason_code: COMPLEX_SCENARIO

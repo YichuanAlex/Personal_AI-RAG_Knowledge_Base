@@ -1,0 +1,58 @@
+kind: tool
+tool_code: medical_qc_report_export
+tool_name: 质控报告导出
+tool_desc: 导出 JSON 或 Markdown 质控报告；写文件需 allowWrite=true
+tool_type: 2
+tool_status: 1
+access_type: 3
+version_no: 1.0.0
+icon_config: {}
+input_schema:
+  type: object
+  required:
+    - findings
+  properties:
+    format:
+      enum:
+        - json
+        - markdown
+      type: string
+    summary:
+      type: object
+    findings:
+      type: array
+    documents:
+      type: array
+    allowWrite:
+      type: boolean
+    outputPath:
+      type: string
+output_schema: {}
+config:
+  timeout: 30000
+  authType: 1
+  permission: R
+  runtimeEnv: 3
+  scriptPath: ./scripts/medical_qc_report_export_1780392000593.js
+  workingDir: .
+  paramSchema:
+    type: object
+    required:
+      - findings
+    properties:
+      format:
+        enum:
+          - json
+          - markdown
+        type: string
+      summary:
+        type: object
+      findings:
+        type: array
+      documents:
+        type: array
+      allowWrite:
+        type: boolean
+      outputPath:
+        type: string
+  scriptBundled: true

@@ -1,0 +1,27 @@
+{
+  "version": "1.0.0",
+  "codingSystems": [
+    "ICD-10",
+    "ICD-10-CM",
+    "ICD-9-CM-3"
+  ],
+  "candidateLimit": 5,
+  "minimumConfidence": 0.75,
+  "doNotInfer": [
+    "病因",
+    "分期",
+    "并发症",
+    "合并症",
+    "病理类型",
+    "手术级别"
+  ],
+  "sourcePriority": [
+    "医生明确输入",
+    "病案首页字段",
+    "出院记录",
+    "手术记录",
+    "诊疗经过",
+    "检查检验",
+    "会诊意见"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "skillCode": "medical-homepage-qc",
+  "ruleCount": 9,
+  "sourceSheets": [
+    "医学部（规则清单)"
+  ],
+  "documentTypes": [
+    "MEDICAL_RECORD_HOME"
+  ],
+  "executionModes": [
+    "cross_document"
+  ]
+}

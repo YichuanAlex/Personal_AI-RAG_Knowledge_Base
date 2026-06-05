@@ -1,0 +1,37 @@
+{
+  "version": "1.0.0",
+  "sourceTypes": [
+    "doctor_input",
+    "current_document_field",
+    "current_document_section",
+    "prior_document",
+    "exam_report",
+    "lab_report",
+    "order",
+    "consultation",
+    "template"
+  ],
+  "templateIsEvidence": false,
+  "requiredEvidenceForSections": {
+    "诊断依据": [
+      "症状体征",
+      "检查检验",
+      "诊断字段或医生输入"
+    ],
+    "诊疗经过": [
+      "医嘱",
+      "病程记录",
+      "检查检验"
+    ],
+    "出院诊断": [
+      "医生输入",
+      "出院记录字段",
+      "病案首页字段"
+    ],
+    "出院医嘱": [
+      "医生输入",
+      "医嘱",
+      "出院记录字段"
+    ]
+  }
+}

@@ -32,7 +32,7 @@ mcp:
 
 
 digital_space:
-  repo_root: /Users/admin/Documents/agentrt/dspace
+  repo_root: /Users/admin/Documents/agentrt/agentrt/dgspace
   sync:
     pull_interval: 300
     cache_ttl: 3600

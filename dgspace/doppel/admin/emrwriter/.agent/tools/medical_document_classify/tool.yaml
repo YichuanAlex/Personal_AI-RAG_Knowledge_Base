@@ -1,0 +1,44 @@
+kind: tool
+tool_code: medical_document_classify
+tool_name: 病历文书分类
+tool_desc: 按病历名称字段、BodyText 标题、关键段落特征、文件名四级优先级识别文书类型。
+tool_type: 2
+tool_status: 1
+access_type: 3
+version_no: 1.0.0
+icon_config: {}
+input_schema:
+  type: object
+  properties:
+    xml:
+      type: string
+    fields:
+      type: array
+    bodyText:
+      type: string
+    fileName:
+      type: string
+    documentName:
+      type: string
+output_schema: {}
+config:
+  timeout: 30000
+  authType: 1
+  permission: R
+  runtimeEnv: 3
+  scriptPath: ./scripts/medical_document_classify_1780390949614.js
+  workingDir: .
+  paramSchema:
+    type: object
+    properties:
+      xml:
+        type: string
+      fields:
+        type: array
+      bodyText:
+        type: string
+      fileName:
+        type: string
+      documentName:
+        type: string
+  scriptBundled: true

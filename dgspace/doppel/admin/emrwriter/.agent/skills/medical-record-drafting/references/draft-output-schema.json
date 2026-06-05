@@ -1,0 +1,30 @@
+{
+  "type": "object",
+  "required": [
+    "documentType",
+    "draftSections",
+    "sourceMap",
+    "needsConfirm",
+    "excludedFacts"
+  ],
+  "properties": {
+    "documentType": {
+      "type": "string"
+    },
+    "draftSections": {
+      "type": "array"
+    },
+    "sourceMap": {
+      "type": "array"
+    },
+    "needsConfirm": {
+      "type": "array"
+    },
+    "excludedFacts": {
+      "type": "array"
+    },
+    "confidence": {
+      "type": "number"
+    }
+  }
+}

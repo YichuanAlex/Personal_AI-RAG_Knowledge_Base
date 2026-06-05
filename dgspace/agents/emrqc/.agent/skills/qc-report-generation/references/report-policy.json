@@ -1,0 +1,21 @@
+{
+  "requiredFindingFields": [
+    "title",
+    "documentType",
+    "section",
+    "field",
+    "ruleId",
+    "ruleSource",
+    "evidence",
+    "judgeReason",
+    "suggestion",
+    "confidence",
+    "reviewRequired"
+  ],
+  "sortOrder": [
+    "severity desc",
+    "reviewRequired desc",
+    "documentType",
+    "ruleId"
+  ]
+}

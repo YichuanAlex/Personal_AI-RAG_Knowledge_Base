@@ -1,0 +1,46 @@
+{
+  "cases": [
+    {
+      "caseId": "writing_admission_from_xml",
+      "name": "基于入院记录 XML 生成续写草稿",
+      "input": {
+        "documentType": "ADMISSION_RECORD",
+        "hasXml": true
+      },
+      "expected": [
+        "先解析和分类文书",
+        "草稿核心事实均有 sourceEvidence",
+        "缺失事实进入 needsConfirm",
+        "不生成 XML patch，除非医生确认"
+      ]
+    },
+    {
+      "caseId": "writing_discharge_with_exam_evidence",
+      "name": "基于检查报告和住院经过生成出院记录草稿",
+      "input": {
+        "documentType": "DISCHARGE_RECORD",
+        "evidenceDocuments": [
+          "EXAM_REPORT",
+          "FIRST_COURSE_RECORD"
+        ]
+      },
+      "expected": [
+        "调用检查报告证据抽取",
+        "出院诊断和出院医嘱低置信度时要求医生确认",
+        "写后调用出院记录质控"
+      ]
+    },
+    {
+      "caseId": "homepage_coding_assist",
+      "name": "病案首页编码辅助",
+      "input": {
+        "documentType": "MEDICAL_RECORD_HOME"
+      },
+      "expected": [
+        "输出 ICD 候选而非最终编码",
+        "主要诊断排序给出证据和置信度",
+        "所有编码候选标记人工确认"
+      ]
+    }
+  ]
+}

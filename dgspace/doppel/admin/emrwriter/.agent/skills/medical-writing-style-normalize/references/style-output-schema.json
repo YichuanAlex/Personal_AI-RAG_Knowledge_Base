@@ -1,0 +1,26 @@
+{
+  "type": "object",
+  "required": [
+    "documentType",
+    "normalizedSections",
+    "changeSummary",
+    "needsConfirm"
+  ],
+  "properties": {
+    "documentType": {
+      "type": "string"
+    },
+    "normalizedSections": {
+      "type": "array"
+    },
+    "changeSummary": {
+      "type": "array"
+    },
+    "needsConfirm": {
+      "type": "array"
+    },
+    "factPreserved": {
+      "type": "boolean"
+    }
+  }
+}

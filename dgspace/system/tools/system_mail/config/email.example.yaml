@@ -1,0 +1,21 @@
+# 复制为 email.yaml（勿提交密码）
+# 路径：EMAIL_CONFIG_FILE > clis/mail/config/email.yaml > ~/.agentrt/clis/email.yaml
+
+defaultAccount: coordinator
+
+accounts:
+  coordinator:
+    smtp:
+      host: smtp.example.com
+      port: 587
+      secure: false
+      user: user@example.com
+      password: "${SMTP_PASSWORD}"
+      from: user@example.com
+      tlsRejectUnauthorized: true
+    imap:
+      host: imap.example.com
+      port: 993
+      secure: true
+      user: user@example.com
+      password: "${IMAP_PASSWORD}"

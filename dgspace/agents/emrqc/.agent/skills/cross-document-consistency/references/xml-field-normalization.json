@@ -1,0 +1,55 @@
+{
+  "xmlRoot": "XTextDocument",
+  "textNodes": [
+    "BodyText"
+  ],
+  "fieldNodes": [
+    "XInputField"
+  ],
+  "fieldAttributes": {
+    "name": [
+      "Name",
+      "BackgroundText"
+    ],
+    "value": [
+      "InnerValue",
+      "Value"
+    ],
+    "dataElementCode": [
+      "deValueCode"
+    ],
+    "editStyle": [
+      "EditStyle"
+    ],
+    "canEmpty": [
+      "CanEmpty"
+    ]
+  },
+  "normalizedField": {
+    "documentId": "string",
+    "documentType": "STANDARD_DOC_TYPES key",
+    "path": "XTextDocument/XInputField[index]",
+    "name": "string",
+    "value": "string",
+    "dataElementCode": "string|null",
+    "canEmpty": "boolean|null"
+  },
+  "sectionExtraction": [
+    "主诉",
+    "现病史",
+    "既往史",
+    "体格检查",
+    "病例特点",
+    "诊断依据",
+    "鉴别诊断",
+    "诊疗计划",
+    "入院情况",
+    "诊疗经过",
+    "出院诊断",
+    "出院情况",
+    "出院医嘱",
+    "会诊意见",
+    "检查所见",
+    "影像诊断"
+  ]
+}

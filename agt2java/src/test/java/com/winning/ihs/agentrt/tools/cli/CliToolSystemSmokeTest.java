@@ -93,8 +93,8 @@ class CliToolSystemSmokeTest {
             case "system_mail_read_email" -> Map.of("limit", 1);
             case "system_mail_send_email" -> Map.of(
                     "to", "nobody@example.com", "subject", "smoke", "body", "test");
-            case "system_tfs_tfs_get_collections" -> Map.of();
-            case "system_tfs_tfs_set_collection" -> Map.of("collection", "WINNING-6.0");
+            case "system_tfs_get_collections" -> Map.of();
+            case "system_tfs_set_collection" -> Map.of("collection", "WINNING-6.0");
             default -> Map.of();
         };
     }

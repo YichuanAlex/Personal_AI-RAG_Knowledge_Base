@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<XTextDocument redacted="true" template="medical-qc-fixture">
+  <DocumentName>病案首页</DocumentName>
+  <BodyText>病案首页
+姓名：&lt;PATIENT_NAME&gt;
+病案号：&lt;CASE_NO&gt;
+入院日期：&lt;ADMISSION_DATE&gt;
+出院日期：&lt;DISCHARGE_DATE&gt;
+主要诊断：急性上呼吸道感染。</BodyText>
+  <XInputField Name="姓名" BackgroundText="姓名" InnerValue="&lt;PATIENT_NAME&gt;" CanEmpty="false" />
+  <XInputField Name="病案号" BackgroundText="病案号" InnerValue="&lt;CASE_NO&gt;" CanEmpty="false" />
+  <XInputField Name="身份证件号码" BackgroundText="身份证件号码" InnerValue="&lt;ID_NO&gt;" CanEmpty="false" />
+  <XInputField Name="入院日期时间" BackgroundText="入院日期时间" InnerValue="&lt;ADMISSION_DATETIME&gt;" CanEmpty="false" />
+  <XInputField Name="出院日期时间" BackgroundText="出院日期时间" InnerValue="&lt;DISCHARGE_DATETIME&gt;" CanEmpty="false" />
+  <XInputField Name="主要诊断" BackgroundText="主要诊断" InnerValue="急性上呼吸道感染" CanEmpty="false" />
+</XTextDocument>

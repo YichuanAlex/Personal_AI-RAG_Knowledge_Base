@@ -1,0 +1,16 @@
+{
+  "version": "1.0.0",
+  "matchPriority": [
+    "stableFieldPath",
+    "dataElementCode",
+    "fieldNameExact",
+    "fieldNameAlias",
+    "sectionAlias",
+    "visibleLabel"
+  ],
+  "defaultOperation": "insert",
+  "replaceExistingValueRequiresConfirmation": true,
+  "highRiskFieldsRequireConfirmation": true,
+  "minimumConfidenceForAutoSuggestion": 0.85,
+  "neverAutoApply": true
+}

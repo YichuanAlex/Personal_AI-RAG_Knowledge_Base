@@ -1,0 +1,52 @@
+kind: tool
+tool_code: medical_field_validate
+tool_name: 医学字段校验
+tool_desc: 执行非空、格式、枚举、数值范围、时间格式和可空策略校验。
+tool_type: 2
+tool_status: 1
+access_type: 3
+version_no: 1.0.0
+icon_config: {}
+input_schema:
+  type: object
+  required:
+    - fields
+  properties:
+    rules:
+      type: array
+    fields:
+      type: array
+    rulesPath:
+      type: string
+    validators:
+      type: array
+    documentType:
+      type: string
+    requiredFields:
+      type: array
+output_schema: {}
+config:
+  timeout: 30000
+  authType: 1
+  permission: R
+  runtimeEnv: 3
+  scriptPath: ./scripts/medical_field_validate_1780391257808.js
+  workingDir: .
+  paramSchema:
+    type: object
+    required:
+      - fields
+    properties:
+      rules:
+        type: array
+      fields:
+        type: array
+      rulesPath:
+        type: string
+      validators:
+        type: array
+      documentType:
+        type: string
+      requiredFields:
+        type: array
+  scriptBundled: true

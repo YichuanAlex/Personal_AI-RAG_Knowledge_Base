@@ -253,7 +253,7 @@ permission:
 
 # 数字空间 Git checkout（替代原 bundles / avatar 配置）
 digital_space:
-  repo_root: /Users/admin/Documents/agentrt/dspace
+  repo_root: /Users/admin/Documents/agentrt/agentrt/dgspace
   sync:
     pull_interval: 300
     cache_ttl: 3600

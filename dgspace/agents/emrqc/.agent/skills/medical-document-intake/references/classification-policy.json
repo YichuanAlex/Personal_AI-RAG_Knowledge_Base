@@ -1,0 +1,23 @@
+{
+  "classificationPriority": [
+    "病历名称字段",
+    "BodyText 标题",
+    "关键段落特征",
+    "文件名"
+  ],
+  "standardTypes": {
+    "ADMISSION_RECORD": "入院记录",
+    "FIRST_COURSE_RECORD": "首次病程记录",
+    "DISCHARGE_RECORD": "出院记录",
+    "MEDICAL_RECORD_HOME": "病案首页",
+    "CONSULTATION_RECORD": "会诊意见记录",
+    "EXAM_REPORT": "检查/影像报告"
+  },
+  "specialCases": [
+    {
+      "sourceHint": "入院记录（癫痫）.xml",
+      "classification": "CONSULTATION_RECORD",
+      "reason": "正文和字段为会诊申请、会诊目的、会诊意见，应按会诊意见记录处理，不按文件名归入入院记录。"
+    }
+  ]
+}

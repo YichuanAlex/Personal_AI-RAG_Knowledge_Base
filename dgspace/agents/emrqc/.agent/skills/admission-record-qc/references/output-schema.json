@@ -1,0 +1,79 @@
+{
+  "type": "object",
+  "required": [
+    "caseId",
+    "documents",
+    "findings",
+    "summary"
+  ],
+  "properties": {
+    "caseId": {
+      "type": "string"
+    },
+    "documents": {
+      "type": "array"
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "title",
+          "documentType",
+          "section",
+          "field",
+          "ruleSource",
+          "evidence",
+          "judgeReason",
+          "suggestion",
+          "confidence",
+          "reviewRequired"
+        ],
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "documentType": {
+            "type": "string"
+          },
+          "section": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ruleId": {
+            "type": "string"
+          },
+          "ruleSource": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": "object"
+          },
+          "judgeReason": {
+            "type": "string"
+          },
+          "suggestion": {
+            "type": "string"
+          },
+          "confidence": {
+            "type": "number"
+          },
+          "reviewRequired": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "summary": {
+      "type": "object"
+    }
+  }
+}

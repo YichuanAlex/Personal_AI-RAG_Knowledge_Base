@@ -1,0 +1,50 @@
+kind: tool
+tool_code: medical_xml_parse
+tool_name: 医学 XML 解析
+tool_desc: 解析 XML 中的 BodyText、XInputField、字段值、数据元编码、控件类型和 CanEmpty
+tool_type: 2
+tool_status: 1
+access_type: 3
+version_no: 1.0.0
+icon_config: {}
+input_schema:
+  type: object
+  anyOf:
+    - required:
+        - xml
+    - required:
+        - filePath
+  properties:
+    xml:
+      type: string
+      description: XML 文本。
+    fileName:
+      type: string
+    filePath:
+      type: string
+      description: 本地 XML 文件路径。
+output_schema: {}
+config:
+  timeout: 30000
+  authType: 1
+  permission: R
+  runtimeEnv: 3
+  scriptPath: ./scripts/medical_xml_parse_1780390789780.js
+  workingDir: .
+  paramSchema:
+    type: object
+    anyOf:
+      - required:
+          - xml
+      - required:
+          - filePath
+    properties:
+      xml:
+        type: string
+        description: XML 文本。
+      fileName:
+        type: string
+      filePath:
+        type: string
+        description: 本地 XML 文件路径。
+  scriptBundled: true

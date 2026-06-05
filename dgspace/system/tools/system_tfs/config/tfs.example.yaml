@@ -1,0 +1,22 @@
+# 复制为 tfs.yaml（勿将真实 PAT 提交 Git，可用 ${TFS_PAT}）
+
+defaultProject: mdt
+
+projects:
+  mdt:
+    url: http://your-tfs-host:8080/tfs
+    collection: WINNING-6.0
+    project: YOUR_TEAM_PROJECT
+    pat: "${TFS_PAT}"
+
+queries:
+  - name: open_tasks
+    wiql: "SELECT [System.Id] FROM WorkItems WHERE [System.TeamProject] = @project AND [System.State] <> 'Closed' ORDER BY [System.ChangedDate] DESC"
+
+collections:
+  available:
+    - WINNING-6.0
+    - WN_PH-Platform
+    - WN_TECH
+    - wn_his
+  default: WINNING-6.0

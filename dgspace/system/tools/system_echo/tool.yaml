@@ -1,0 +1,32 @@
+apiVersion: agentrt.tool/v1
+kind: tool
+
+tool_code: system_echo
+expose_as: system_echo
+display_name: 演示 Echo
+description: 回显输入消息，用于验证 stdin JSON 参数传递。
+permission: R
+tags: [demo, smoke]
+version: 1.0.0
+status: active
+
+input_schema:
+  type: object
+  required:
+    - message
+  properties:
+    message:
+      type: string
+      description: 要回显的文本
+    prefix:
+      type: string
+      description: 可选前缀，默认 Echo
+
+runtime:
+  type: node-script
+  script: ./scripts/run.js
+  io:
+    input: stdin-json
+    output: stdout-json
+
+timeoutMs: 5000

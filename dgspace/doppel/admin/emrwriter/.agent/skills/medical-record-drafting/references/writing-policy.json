@@ -1,0 +1,30 @@
+{
+  "version": "1.0.0",
+  "principles": [
+    "source_required_for_clinical_facts",
+    "no_fabrication",
+    "question_when_evidence_missing",
+    "draft_not_final_record",
+    "doctor_confirmation_before_save"
+  ],
+  "highRiskFacts": [
+    "诊断",
+    "出院诊断",
+    "主要诊断",
+    "检查结果",
+    "检验结果",
+    "治疗经过",
+    "手术操作",
+    "出院医嘱",
+    "死亡原因",
+    "病情转归"
+  ],
+  "confidencePolicy": {
+    "directDoctorInput": 0.95,
+    "structuredField": 0.92,
+    "sameDocumentSection": 0.9,
+    "crossDocumentEvidence": 0.85,
+    "semanticRewriteOnly": 0.8,
+    "templateOnly": 0.4
+  }
+}
