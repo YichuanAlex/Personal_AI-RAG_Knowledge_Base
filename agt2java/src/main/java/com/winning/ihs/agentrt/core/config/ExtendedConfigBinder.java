@@ -194,8 +194,11 @@ class ExtendedConfigBinder {
             if (systemMap != null) bindRepoConfig(systemMap, cfg.getSystem(), "system");
             Map<String, Object> agentsMap = (Map<String, Object>) reposMap.get("agents");
             if (agentsMap != null) bindRepoConfig(agentsMap, cfg.getAgents(), "agents");
-            Map<String, Object> usersMap = (Map<String, Object>) reposMap.get("users");
-            if (usersMap != null) bindUsersRepoConfig(usersMap, cfg.getUsers());
+            Map<String, Object> doppelMap = (Map<String, Object>) reposMap.get("doppel");
+            if (doppelMap == null) {
+                doppelMap = (Map<String, Object>) reposMap.get("users");
+            }
+            if (doppelMap != null) bindDoppelRepoConfig(doppelMap, cfg.getDoppel());
         }
 
         cfg.setAuth(parseDigitalSpaceAuthConfig(map));
@@ -217,14 +220,14 @@ class ExtendedConfigBinder {
         if (repoMap.get("local") instanceof String s) repo.setLocal(s);
         else if (repo.getLocal() == null || repo.getLocal().isBlank()) repo.setLocal(defaultLocal);
     }
-    static void bindUsersRepoConfig(Map<String, Object> usersMap, DigitalSpaceUsersRepoConfig users) {
-        if (usersMap.get("enabled") instanceof Boolean b) users.setEnabled(b);
-        if (usersMap.get("baseUrl") instanceof String s) users.setBaseUrl(s);
-        else if (usersMap.get("base_url") instanceof String s) users.setBaseUrl(s);
-        if (usersMap.get("urlTemplate") instanceof String s) users.setUrlTemplate(s);
-        else if (usersMap.get("url_template") instanceof String s) users.setUrlTemplate(s);
-        if (usersMap.get("branch") instanceof String s) users.setBranch(s);
-        if (usersMap.get("local") instanceof String s) users.setLocal(s);
+    static void bindDoppelRepoConfig(Map<String, Object> doppelMap, DigitalSpaceDoppelRepoConfig doppel) {
+        if (doppelMap.get("enabled") instanceof Boolean b) doppel.setEnabled(b);
+        if (doppelMap.get("baseUrl") instanceof String s) doppel.setBaseUrl(s);
+        else if (doppelMap.get("base_url") instanceof String s) doppel.setBaseUrl(s);
+        if (doppelMap.get("urlTemplate") instanceof String s) doppel.setUrlTemplate(s);
+        else if (doppelMap.get("url_template") instanceof String s) doppel.setUrlTemplate(s);
+        if (doppelMap.get("branch") instanceof String s) doppel.setBranch(s);
+        if (doppelMap.get("local") instanceof String s) doppel.setLocal(s);
     }
     @SuppressWarnings("unchecked")
     static AvatarAuthConfig parseDigitalSpaceAuthConfig(Map<String, Object> map) {

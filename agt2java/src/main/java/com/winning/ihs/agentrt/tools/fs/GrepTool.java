@@ -88,8 +88,7 @@ public class GrepTool {
             if (Files.isDirectory(searchPath)) {
                 try (var stream = Files.walk(searchPath)) {
                     var files = stream.filter(Files::isRegularFile)
-                            .filter(p -> materialsRoot == null
-                                    || DigitalSpacePathGuard.isVisibleUnderMaterialsRoot(materialsRoot, p))
+                            .filter(p -> DigitalSpacePathGuard.isVisibleListingEntry(searchPath, p, materialsRoot))
                             .filter(p -> globMatcher == null || globMatcher.matches(searchPath.relativize(p)))
                             .toList();
                     for (Path file : files) {

@@ -9,7 +9,10 @@ import {
   dockHeaderTitle,
   executionStepSummary,
   getSessionTodosForUi,
+  isTodoFinalReportPhase,
+  isTodoTransitionProgressActive,
   setPersistedSessionTodos,
+  shouldHideTodoTransitionLine,
 } from "../src/session/sessionTodoUiState"
 import type { Todo } from "../src/shared/sdk"
 
@@ -171,5 +174,55 @@ describe("sessionTodoUiState — 3/3 completion consistency", () => {
     setPersistedSessionTodos(sid, [todo("1", "completed"), todo("2", "completed")])
     const store = { todo: { [sid]: [] as Todo[] } }
     expect(getSessionTodosForUi(store, sid)).toEqual([])
+  })
+})
+
+describe("sessionTodoUiState — todo transition line visibility", () => {
+  function todo(id: string, status: Todo["status"]): Todo {
+    return { id, content: `task-${id}`, status, source: "plan" }
+  }
+
+  const allCompleted = [todo("1", "completed"), todo("2", "completed"), todo("3", "completed")]
+
+  test("全部 completed 且 session idle → 隐藏过渡行", () => {
+    const sid = "sess-done-idle"
+    const store = {
+      todo: { [sid]: allCompleted },
+      session_status: { [sid]: { type: "idle" as const } },
+    }
+    expect(shouldHideTodoTransitionLine(store, sid)).toBe(true)
+    expect(isTodoTransitionProgressActive(store, sid)).toBe(false)
+  })
+
+  test("全部 completed 但 session busy → 最终报告阶段，仍显示过渡行", () => {
+    const sid = "sess-done-busy"
+    const store = {
+      todo: { [sid]: allCompleted },
+      session_status: { [sid]: { type: "busy" as const } },
+    }
+    expect(shouldHideTodoTransitionLine(store, sid)).toBe(false)
+    expect(isTodoFinalReportPhase(store, sid)).toBe(true)
+    expect(isTodoTransitionProgressActive(store, sid)).toBe(true)
+  })
+
+  test("SSE 空列表 → 隐藏过渡行", () => {
+    const sid = "sess-sse-cleared"
+    setPersistedSessionTodos(sid, allCompleted)
+    const store = {
+      todo: { [sid]: [] as Todo[] },
+      session_status: { [sid]: { type: "idle" as const } },
+    }
+    expect(shouldHideTodoTransitionLine(store, sid)).toBe(true)
+  })
+
+  test("执行中 in_progress → 不隐藏过渡行", () => {
+    const sid = "sess-running"
+    const running = [todo("1", "completed"), todo("2", "completed"), todo("3", "in_progress")]
+    const store = {
+      todo: { [sid]: running },
+      session_status: { [sid]: { type: "busy" as const } },
+    }
+    expect(shouldHideTodoTransitionLine(store, sid)).toBe(false)
+    expect(isTodoTransitionProgressActive(store, sid)).toBe(true)
   })
 })

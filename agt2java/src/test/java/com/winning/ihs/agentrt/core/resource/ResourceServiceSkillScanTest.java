@@ -27,7 +27,7 @@ class ResourceServiceSkillScanTest {
         originalSystemUrl = props.getDigitalSpace().getSystem().getUrl();
         props.getDigitalSpace().getSystem().setUrl(null);
         props.getDigitalSpace().getAgents().setUrl(null);
-        props.getDigitalSpace().getUsers().setBaseUrl(null);
+        props.getDigitalSpace().getDoppel().setBaseUrl(null);
     }
 
     @AfterEach
@@ -45,6 +45,7 @@ class ResourceServiceSkillScanTest {
         AgentRTProp props = AgentRTProp.INSTANCE;
         props.setRootDir(tempDir.toString());
         props.getDigitalSpace().setRepoRoot("dspace");
+        props.getDigitalSpace().getDoppel().setLocal("doppel");
         Files.createDirectories(tempDir.resolve("dspace/system"));
 
         assertThat(ResourceService.isDigitalSpaceEnabled()).isTrue();
@@ -55,6 +56,7 @@ class ResourceServiceSkillScanTest {
         AgentRTProp props = AgentRTProp.INSTANCE;
         props.setRootDir(tempDir.toString());
         props.getDigitalSpace().setRepoRoot("dspace");
+        props.getDigitalSpace().getDoppel().setLocal("doppel");
 
         Path system = tempDir.resolve("dspace/system");
         Files.createDirectories(system.resolve("resource/mcp"));

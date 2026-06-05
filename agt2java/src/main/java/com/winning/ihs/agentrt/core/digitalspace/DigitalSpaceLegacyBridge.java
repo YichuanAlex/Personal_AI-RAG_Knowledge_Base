@@ -46,8 +46,8 @@ public final class DigitalSpaceLegacyBridge {
         }
 
         if (avatar != null && avatar.isConfigured()) {
-            ds.getUsers().setEnabled(true);
-            ds.getUsers().setBaseUrl(avatar.getRepoBaseUrl());
+            ds.getDoppel().setEnabled(true);
+            ds.getDoppel().setBaseUrl(avatar.getRepoBaseUrl());
             ds.getSync().setCacheTtl(avatar.getCacheTtl());
             ds.getSync().setMaxCachedUsers(avatar.getMaxCachedUsers());
             ds.getSync().setPullInterval(avatar.getPullInterval());
@@ -56,7 +56,7 @@ public final class DigitalSpaceLegacyBridge {
             if (inferredRoot != null) {
                 ds.setRepoRoot(inferredRoot);
             }
-            log.warn("digital_space not configured; mapped avatar -> digital_space.repos.users");
+            log.warn("digital_space not configured; mapped avatar -> digital_space.repos.doppel");
         }
     }
 

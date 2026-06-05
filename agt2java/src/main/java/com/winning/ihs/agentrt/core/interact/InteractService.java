@@ -33,8 +33,7 @@ public class InteractService {
 
     /** 初始化 store（由调用方在启动时调用） */
     public void init(AgentRTProp props) {
-        String mode = props.getDeployment().getMode();
-        if ("cluster".equals(mode)) {
+        if (props.getStore().isDb()) {
             this.store = new PgInteractStore();
         } else {
             this.store = new FileInteractStore();

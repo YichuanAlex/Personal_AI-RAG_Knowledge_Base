@@ -37,12 +37,17 @@ public final class AgentSpaceScanner {
         if (Files.isRegularFile(canonical)) {
             return canonical;
         }
+        Path genericAgent = dotAgent.resolve("agent.md");
+        if (Files.isRegularFile(genericAgent)) {
+            return genericAgent;
+        }
         if (Files.isDirectory(dotAgent)) {
             List<Path> mdFiles;
             try (var stream = Files.list(dotAgent)) {
                 mdFiles = stream
                         .filter(Files::isRegularFile)
                         .filter(p -> p.getFileName().toString().endsWith(".md"))
+                        .filter(p -> !"agent.md".equals(p.getFileName().toString()))
                         .sorted()
                         .toList();
             }
@@ -62,12 +67,20 @@ public final class AgentSpaceScanner {
         return agentDir.getFileName().toString();
     }
 
-    /** 运行时 agent 名称：优先取配置文件名（不含 .md），与 default_agent / 会话 agent 字段对齐 */
+    /**
+     * 运行时 agent 名称：{@code {agentId}.md} / {@code coordinator.md} 等取文件名；
+     * v2 通用 {@code agent.md} 取目录名 {@code agents/{agentId}/}，避免多个智能体都注册成 {@code agent}。
+     */
     public static String agentNameFromConfigPath(Path configFile) {
+        String agentDirId = agentIdFromConfigPath(configFile);
         String fileName = configFile.getFileName().toString();
-        if (fileName.endsWith(".md")) {
-            return fileName.substring(0, fileName.length() - 3);
+        if (!fileName.endsWith(".md")) {
+            return agentDirId;
         }
-        return agentIdFromConfigPath(configFile);
+        String stem = fileName.substring(0, fileName.length() - 3);
+        if ("agent".equals(stem)) {
+            return agentDirId;
+        }
+        return stem;
     }
 }

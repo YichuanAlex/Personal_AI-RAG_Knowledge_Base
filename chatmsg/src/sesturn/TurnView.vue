@@ -106,7 +106,8 @@ import {
   getSessionTodosForUi,
   executionStepSummary,
   truncateTodoContent,
-  isBatchExecutionActive,
+  shouldHideTodoTransitionLine,
+  isTodoTransitionProgressActive,
 } from "../session/sessionTodoUiState"
 import PartRendererView from "../msgpart/registry/PartRendererView.vue"
 import AssistantTimelineView from "./AssistantTimelineView.vue"
@@ -224,7 +225,10 @@ const todoTransitionText = computed(() => {
   if (!msg.isSyntheticUserMessage.value) return undefined
   if (!isLatestSyntheticUserTurn.value) return undefined
   const sid = props.sessionID
-  const isExecuting = sid ? isBatchExecutionActive(data.store, sid) : false
+  if (!sid) return undefined
+  if (shouldHideTodoTransitionLine(data.store, sid)) return undefined
+
+  const isExecuting = isTodoTransitionProgressActive(data.store, sid)
 
   if (isExecuting) {
     for (let mi = msg.assistantMessages.value.length - 1; mi >= 0; mi--) {
@@ -313,6 +317,6 @@ const todoTransitionText = computed(() => {
 
 const todoTransitionActive = computed(() => {
   const sid = props.sessionID
-  return sid ? isBatchExecutionActive(data.store, sid) : false
+  return sid ? isTodoTransitionProgressActive(data.store, sid) : false
 })
 </script>

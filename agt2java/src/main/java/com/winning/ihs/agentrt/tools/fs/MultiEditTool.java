@@ -4,6 +4,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
+import com.winning.ihs.agentrt.core.digitalspace.DigitalSpacePathGuard;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
 
@@ -99,7 +100,12 @@ public class MultiEditTool {
     }
 
     private Map<String, Object> applyEdit(EditInputParser.EditEntry edit) throws IOException {
-        Path target = DigitalSpaceFsPathHelper.resolveWritePath(edit.filePath);
+        Path target;
+        try {
+            target = DigitalSpaceFsPathHelper.resolveWritePath(edit.filePath);
+        } catch (DigitalSpacePathGuard.ForbiddenPathException e) {
+            return Map.of("error", DigitalSpaceFsPathHelper.readPathError(e), "filePath", edit.filePath);
+        }
         String content = Files.readString(target);
         int occurrences;
         String updated;

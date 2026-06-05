@@ -103,10 +103,10 @@ memory:
 
 
 compaction:
+  # 压缩完成后自动插入 synthetic「Continue」消息，让 Agent 继续推理（LoopCompact /api/config 下发 compactionAuto）
   auto: true
+  # 裁剪较早消息中已完成的工具输出，保留最近 10 条；false 则跳过（SessionCompaction.prune、MainLoopRunner）
   prune: true
-  memoryFlush:
-    enabled: false
   # 溢出检测阈值 — 入口 A(预检查) / 入口 B(后检查)
   overflow:
     preCheckRatio: 0.80       # 入口A: Turn开始前，模型窗口×80%
@@ -199,12 +199,6 @@ provider:
       apiKey: sk-32d9159dae1643468d60df41fb174ec4
 
 
-tools:
-  github-triage: false
-  github-pr-search: false
-
-
-
 default_agent: build
 language: en
 model: wxp-dashscope/glm-5.1
@@ -276,12 +270,12 @@ digital_space:
       url: "http://127.0.0.1:8064/admin/agents-repo.git"
       branch: main
       local: agents
-    users:
+    doppel:
       enabled: true
       base_url: "http://127.0.0.1:8064/admin"
-      url_template: "{base}/user-{username}-repo.git"
+      url_template: "{base}/doppel-{usercode}-repo.git"
       branch: main
-      local: users
+      local: doppel
   auth:
     type: basic
     username: admin

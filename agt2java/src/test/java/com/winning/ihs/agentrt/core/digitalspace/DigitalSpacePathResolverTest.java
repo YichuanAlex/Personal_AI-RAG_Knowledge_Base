@@ -5,7 +5,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
-import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -13,26 +12,6 @@ class DigitalSpacePathResolverTest {
 
     @TempDir
     Path tempDir;
-
-    @Test
-    void repoRootDerivesFromDeploymentRootDir() {
-//        String originalRootDir = AgentRTProp.INSTANCE.getDeployment().getRootDir();
-//        String originalRepoRoot = AgentRTProp.INSTANCE.getDigitalSpace().getRepoRoot();
-//        Map<String, Object> originalStandalone = AgentRTProp.INSTANCE.getDeployment().getStandalone();
-//        try {
-//            AgentRTProp.INSTANCE.getDeployment().setRootDir(tempDir.toString());
-//            AgentRTProp.INSTANCE.getDeployment().setStandalone(Map.of());
-//            AgentRTProp.INSTANCE.getDigitalSpace().setRepoRoot("avatar-spaces/repos");
-//
-//            Path repoRoot = DigitalSpacePathResolver.repoRoot(AgentRTProp.INSTANCE);
-//            assertThat(repoRoot).isEqualTo(
-//                    tempDir.resolve("avatar-spaces/repos").toAbsolutePath().normalize());
-//        } finally {
-//            AgentRTProp.INSTANCE.getDeployment().setRootDir(originalRootDir);
-//            AgentRTProp.INSTANCE.getDigitalSpace().setRepoRoot(originalRepoRoot);
-//            AgentRTProp.INSTANCE.getDeployment().setStandalone(originalStandalone);
-//        }
-    }
 
     @Test
     void agentConfigFileResolvesDotAgentMd() {
@@ -43,9 +22,17 @@ class DigitalSpacePathResolverTest {
     }
 
     @Test
-    void userRepoPathIncludesUserPrefix() {
-        Path userRepo = DigitalSpacePathResolver.userRepo(Path.of("/data/repos"), "zhangsan");
-        assertThat(userRepo).isEqualTo(Path.of("/data/repos/users/user-zhangsan"));
+    void doppelUserRepoUsesBareUserCode() {
+        Path doppelRepo = DigitalSpacePathResolver.doppelUserRepo(Path.of("/data/repos/doppel"), "zhangsan");
+        assertThat(doppelRepo).isEqualTo(Path.of("/data/repos/doppel/zhangsan"));
+    }
+
+    @Test
+    void avatarManifestUnderPersonDir() {
+        Path manifest = DigitalSpacePathResolver.avatarManifestFile(
+                Path.of("/data/doppel/admin"), "emrwriter");
+        assertThat(manifest).isEqualTo(
+                Path.of("/data/doppel/admin/emrwriter/.agent/person/manifest.yaml"));
     }
 
     @Test

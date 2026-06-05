@@ -25,7 +25,7 @@ class ResourceScannerTest {
         AgentRTProp props = AgentRTProp.INSTANCE;
         originalRootDir = props.getRootDir();
         originalRepoRoot = props.getDigitalSpace().getRepoRoot();
-        originalUsersBaseUrl = props.getDigitalSpace().getUsers().getBaseUrl();
+        originalUsersBaseUrl = props.getDigitalSpace().getDoppel().getBaseUrl();
     }
 
     @AfterEach
@@ -33,7 +33,7 @@ class ResourceScannerTest {
         AgentRTProp props = AgentRTProp.INSTANCE;
         props.setRootDir(originalRootDir);
         props.getDigitalSpace().setRepoRoot(originalRepoRoot);
-        props.getDigitalSpace().getUsers().setBaseUrl(originalUsersBaseUrl);
+        props.getDigitalSpace().getDoppel().setBaseUrl(originalUsersBaseUrl);
     }
 
     @Test

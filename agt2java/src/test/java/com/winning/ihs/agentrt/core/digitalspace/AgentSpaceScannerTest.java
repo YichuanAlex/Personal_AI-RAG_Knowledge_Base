@@ -100,4 +100,24 @@ class AgentSpaceScannerTest {
         Path agentsRoot = tempDir.resolve("missing");
         assertThat(AgentSpaceScanner.listAgentConfigFiles(agentsRoot)).isEmpty();
     }
+
+    @Test
+    void genericAgentMdUsesDirectoryIdAsRuntimeName() throws IOException {
+        Path agentsRoot = tempDir.resolve("agents");
+        for (String id : List.of("mdtms", "emrqc")) {
+            Path agentDir = agentsRoot.resolve(id);
+            Files.createDirectories(agentDir.resolve(".agent"));
+            Files.writeString(agentDir.resolve(".agent/agent.md"), """
+                ---
+                display_name: %s
+                ---
+                body
+                """.formatted(id));
+        }
+
+        List<Path> configs = AgentSpaceScanner.listAgentConfigFiles(agentsRoot);
+        assertThat(configs).hasSize(2);
+        assertThat(configs.stream().map(AgentSpaceScanner::agentNameFromConfigPath).toList())
+                .containsExactlyInAnyOrder("mdtms", "emrqc");
+    }
 }

@@ -8,11 +8,11 @@ public class DigitalSpaceConfig {
     private DigitalSpaceSyncConfig sync = new DigitalSpaceSyncConfig();
     private DigitalSpaceRepoConfig system = new DigitalSpaceRepoConfig();
     private DigitalSpaceRepoConfig agents = new DigitalSpaceRepoConfig();
-    private DigitalSpaceUsersRepoConfig users = new DigitalSpaceUsersRepoConfig();
+    private DigitalSpaceDoppelRepoConfig doppel = new DigitalSpaceDoppelRepoConfig();
     private AvatarAuthConfig auth;
 
     public boolean isConfigured() {
-        return agents.isConfigured() || users.isConfigured() || system.isConfigured();
+        return agents.isConfigured() || doppel.isConfigured() || system.isConfigured();
     }
 
     public String getRepoRoot() { return repoRoot; }
@@ -23,8 +23,8 @@ public class DigitalSpaceConfig {
     public void setSystem(DigitalSpaceRepoConfig system) { this.system = system; }
     public DigitalSpaceRepoConfig getAgents() { return agents; }
     public void setAgents(DigitalSpaceRepoConfig agents) { this.agents = agents; }
-    public DigitalSpaceUsersRepoConfig getUsers() { return users; }
-    public void setUsers(DigitalSpaceUsersRepoConfig users) { this.users = users; }
+    public DigitalSpaceDoppelRepoConfig getDoppel() { return doppel; }
+    public void setDoppel(DigitalSpaceDoppelRepoConfig doppel) { this.doppel = doppel; }
     public AvatarAuthConfig getAuth() { return auth; }
     public void setAuth(AvatarAuthConfig auth) { this.auth = auth; }
 }

@@ -3,8 +3,8 @@ package com.winning.ihs.agentrt.core.resource;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.config.DigitalSpaceConfig;
 import com.winning.ihs.agentrt.core.config.McpConfig;
+import com.winning.ihs.agentrt.core.digitalspace.DigitalSpaceRuntimeContext;
 import com.winning.ihs.agentrt.core.digitalspace.DigitalSpacePathResolver;
-import com.winning.ihs.agentrt.core.digitalspace.DigitalSpaceUserResolver;
 import com.winning.ihs.agentrt.core.mcpsdk.McpClientService;
 import com.winning.ihs.agentrt.core.skills.SkillService;
 import org.slf4j.Logger;
@@ -20,10 +20,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * 数字空间资源扫描编排 — system / users 三层来源，分发给 SkillService / MCP / A2UI。
- *
- * <p>优先级（数值越小越优先，同名资源先注册者保留）：
- * system=0, user=1。</p>
+ * 数字空间资源扫描编排 — system / agents / doppel 资源组，分发给 SkillService / MCP / A2UI。
  */
 @Service
 public class ResourceService {
@@ -31,15 +28,13 @@ public class ResourceService {
     public static volatile ResourceService INSTANCE;
 
     private static final Logger log = LoggerFactory.getLogger(ResourceService.class);
-    private static final int PRIORITY_SYSTEM = 0;
-    private static final int PRIORITY_USER = 1;
 
     private final ResourceScanner scanner = new ResourceScanner();
 
     private volatile Map<ResourceType, List<ResourceEntry>> index = Map.of();
     private volatile List<DigitalSpaceMcpLoader.McpResource> mcpResources = List.of();
     private volatile List<ResourceScanner.A2uiScanDir> a2uiDirs = List.of();
-    private final Map<String, Boolean> scannedUsers = new ConcurrentHashMap<>();
+    private final Map<String, Boolean> scannedDoppelUsers = new ConcurrentHashMap<>();
 
     public ResourceService() {
         INSTANCE = this;
@@ -57,75 +52,94 @@ public class ResourceService {
         return Files.isDirectory(DigitalSpacePathResolver.repoRoot(AgentRTProp.INSTANCE));
     }
 
-    /** 全量扫描 system + 已 checkout 的 users 仓库 */
+    /** 全量扫描 system + agents + doppel */
     public synchronized void scanAll() {
         if (!isDigitalSpaceEnabled()) {
-            index = Map.of();
-            mcpResources = List.of();
-            a2uiDirs = List.of();
-            scannedUsers.clear();
+            clearIndex();
             return;
         }
-        AgentRTProp props = AgentRTProp.INSTANCE;
+        try {
+            scanForRoots(DigitalSpaceRuntimeContext.resolveAllResourceRoots());
+        } catch (Exception e) {
+            log.warn("Digital space full scan failed: {}", e.getMessage());
+            clearIndex();
+        }
+    }
+
+    public synchronized void scanForRoots(List<ResourceRoot> roots) {
+        if (!isDigitalSpaceEnabled()) {
+            clearIndex();
+            return;
+        }
         List<ResourceEntry> allEntries = new ArrayList<>();
         List<DigitalSpaceMcpLoader.McpResource> mcps = new ArrayList<>();
         List<ResourceScanner.A2uiScanDir> a2ui = new ArrayList<>();
 
-        scanRepoRoot(props, DigitalSpacePathResolver.systemRepo(props),
-                "system", PRIORITY_SYSTEM, allEntries, mcps, a2ui);
-
-        Path usersRoot = userReposRoot(props);
-        if (Files.isDirectory(usersRoot)) {
-            try (var stream = Files.list(usersRoot)) {
-                for (Path userDir : stream.filter(Files::isDirectory).sorted().toList()) {
-                    String userId = userDir.getFileName().toString();
-                    if (userId.startsWith(".")) continue;
-                    scanUserRepo(props, userId, allEntries, mcps, a2ui);
-                }
-            } catch (Exception e) {
-                log.warn("Failed to list user repos: {}", e.getMessage());
-            }
+        for (ResourceRoot root : roots) {
+            scanResourceRoot(root.path(), root.sourceId(), root.priority(), allEntries, mcps, a2ui);
         }
 
         index = mergeByType(allEntries);
         mcpResources = List.copyOf(mcps);
         a2uiDirs = List.copyOf(a2ui);
-        log.info("Digital space resources scanned: skills={}, mcp={}, a2uiDirs={}",
+        log.info("Digital space resources scanned: roots={}, skills={}, mcp={}, a2uiDirs={}",
+                roots.size(),
                 listByType(ResourceType.SKILL).size(),
                 mcpResources.size(),
                 a2uiDirs.size());
-        registerNewMcps(props);
+        registerNewMcps(AgentRTProp.INSTANCE);
         invalidateSkillCache();
     }
 
-    /** 扫描单个用户仓（首次加载分身时调用） */
-    public synchronized void scanUserRepo(String userId) {
-        if (!isDigitalSpaceEnabled() || userId == null || userId.isBlank()) return;
-        if (scannedUsers.putIfAbsent(userId, Boolean.TRUE) != null) return;
-
-        AgentRTProp props = AgentRTProp.INSTANCE;
-        List<ResourceEntry> merged = new ArrayList<>();
-        for (List<ResourceEntry> list : index.values()) {
-            merged.addAll(list);
+    /** 扫描单个 doppel 用户仓（首次加载分身时调用） */
+    public synchronized void scanDoppelUserRepo(String userId) {
+        if (!isDigitalSpaceEnabled() || userId == null || userId.isBlank()) {
+            return;
         }
-        List<DigitalSpaceMcpLoader.McpResource> mcps = new ArrayList<>(mcpResources);
-        List<ResourceScanner.A2uiScanDir> a2ui = new ArrayList<>(a2uiDirs);
-
-        scanUserRepo(props, userId, merged, mcps, a2ui);
-        index = mergeByType(merged);
-        mcpResources = List.copyOf(mcps);
-        a2uiDirs = List.copyOf(a2ui);
-        registerNewMcps(props);
-        invalidateSkillCache();
+        if (scannedDoppelUsers.putIfAbsent(userId, Boolean.TRUE) != null) {
+            return;
+        }
+        try {
+            List<ResourceRoot> incremental = DigitalSpaceRuntimeContext.resolveDoppelUserResourceRoots(userId);
+            List<ResourceEntry> merged = new ArrayList<>();
+            for (List<ResourceEntry> list : index.values()) {
+                merged.addAll(list);
+            }
+            List<DigitalSpaceMcpLoader.McpResource> mcps = new ArrayList<>(mcpResources);
+            List<ResourceScanner.A2uiScanDir> a2ui = new ArrayList<>(a2uiDirs);
+            for (ResourceRoot root : incremental) {
+                if ("system".equals(root.sourceId())) {
+                    continue;
+                }
+                scanResourceRoot(root.path(), root.sourceId(), root.priority(), merged, mcps, a2ui);
+            }
+            index = mergeByType(merged);
+            mcpResources = List.copyOf(mcps);
+            a2uiDirs = List.copyOf(a2ui);
+            registerNewMcps(AgentRTProp.INSTANCE);
+            invalidateSkillCache();
+        } catch (Exception e) {
+            scannedDoppelUsers.remove(userId);
+            log.warn("Failed to scan doppel user {}: {}", userId, e.getMessage());
+        }
     }
 
     public void invalidateUser(String userId) {
-        if (userId != null) scannedUsers.remove(userId);
+        if (userId != null) {
+            scannedDoppelUsers.remove(userId);
+        }
     }
 
     public void invalidateCache() {
-        scannedUsers.clear();
+        scannedDoppelUsers.clear();
         scanAll();
+    }
+
+    private void clearIndex() {
+        index = Map.of();
+        mcpResources = List.of();
+        a2uiDirs = List.of();
+        scannedDoppelUsers.clear();
     }
 
     private static void invalidateSkillCache() {
@@ -142,7 +156,6 @@ public class ResourceService {
         return a2uiDirs;
     }
 
-    /** 将数字空间 MCP 合并进 AgentRTProp；若 McpClientService 已就绪则连接尚未连接的 server */
     public void registerNewMcps(AgentRTProp props) {
         Map<String, McpConfig> configured = props.getMcp();
         for (DigitalSpaceMcpLoader.McpResource resource : mcpResources) {
@@ -169,49 +182,36 @@ public class ResourceService {
         }
     }
 
-    private void scanUserRepo(AgentRTProp props, String userId,
-                              List<ResourceEntry> allEntries,
-                              List<DigitalSpaceMcpLoader.McpResource> mcps,
-                              List<ResourceScanner.A2uiScanDir> a2ui) {
-        Path userRepo = DigitalSpacePathResolver.userRepo(props, userId);
-        scanRepoRoot(props, userRepo, "user-" + DigitalSpaceUserResolver.resolveUserCode(userId), PRIORITY_USER, allEntries, mcps, a2ui);
-    }
-
-    private void scanRepoRoot(AgentRTProp props, Path repoRoot, String sourceLabel, int priority,
-                              List<ResourceEntry> allEntries,
-                              List<DigitalSpaceMcpLoader.McpResource> mcps,
-                              List<ResourceScanner.A2uiScanDir> a2ui) {
-        if (!Files.isDirectory(repoRoot)) return;
-
-        Path resourceRoot = DigitalSpacePathResolver.resolveResourceRoot(repoRoot);
-        scanSkillsUnder(allEntries, resourceRoot, sourceLabel, priority);
-        // 兼容 system/skills 与 system/resource/skills 并存（有 resource/ 时不再只扫 resource/skills）
-        if (!resourceRoot.equals(repoRoot)) {
-            scanSkillsUnder(allEntries, repoRoot, sourceLabel, priority);
+    private void scanResourceRoot(Path root, String sourceId, int priority,
+                                  List<ResourceEntry> allEntries,
+                                  List<DigitalSpaceMcpLoader.McpResource> mcps,
+                                  List<ResourceScanner.A2uiScanDir> a2ui) {
+        if (!Files.isDirectory(root)) {
+            return;
         }
-
-        scanMcpUnder(mcps, resourceRoot, sourceLabel, priority);
-        if (!resourceRoot.equals(repoRoot)) {
-            scanMcpUnder(mcps, repoRoot, sourceLabel, priority);
-        }
-
-        scanA2uiUnder(allEntries, a2ui, resourceRoot, sourceLabel, priority);
-        if (!resourceRoot.equals(repoRoot)) {
-            scanA2uiUnder(allEntries, a2ui, repoRoot, sourceLabel, priority);
+        scanResourceRootLayer(root, sourceId, priority, allEntries, mcps, a2ui);
+        Path nested = DigitalSpacePathResolver.resolveResourceRoot(root);
+        if (!nested.equals(root)) {
+            scanResourceRootLayer(nested, sourceId, priority, allEntries, mcps, a2ui);
         }
     }
 
-    private void scanA2uiUnder(List<ResourceEntry> allEntries, List<ResourceScanner.A2uiScanDir> a2ui,
-                               Path base, String sourceLabel, int priority) {
-        Path a2uiRoot = base.resolve(ResourceType.A2UI.dirName());
+    private void scanResourceRootLayer(Path root, String sourceId, int priority,
+                                       List<ResourceEntry> allEntries,
+                                       List<DigitalSpaceMcpLoader.McpResource> mcps,
+                                       List<ResourceScanner.A2uiScanDir> a2ui) {
+        scanSkillsUnder(allEntries, root, sourceId, priority);
+        scanMcpUnder(mcps, root, sourceId, priority);
+        Path a2uiRoot = root.resolve(ResourceType.A2UI.dirName());
         if (!Files.isDirectory(a2uiRoot)) {
             return;
         }
-        boolean duplicate = a2ui.stream().anyMatch(d -> d.path().equals(a2uiRoot.toAbsolutePath().normalize()));
-        if (!duplicate) {
-            a2ui.add(new ResourceScanner.A2uiScanDir(sourceLabel, a2uiRoot));
+        boolean duplicateDir = a2ui.stream()
+                .anyMatch(d -> d.path().equals(a2uiRoot.toAbsolutePath().normalize()));
+        if (!duplicateDir) {
+            a2ui.add(new ResourceScanner.A2uiScanDir(sourceId, a2uiRoot));
         }
-        for (ResourceEntry entry : scanner.scanA2uiRoots(a2uiRoot, sourceLabel, priority)) {
+        for (ResourceEntry entry : scanner.scanA2uiRoots(a2uiRoot, sourceId, priority)) {
             boolean exists = allEntries.stream().anyMatch(
                     e -> e.getType() == ResourceType.A2UI
                             && e.getName().equals(entry.getName())
@@ -223,38 +223,36 @@ public class ResourceService {
     }
 
     private void scanMcpUnder(List<DigitalSpaceMcpLoader.McpResource> mcps, Path base,
-                              String sourceLabel, int priority) {
+                              String sourceId, int priority) {
         Path mcpRoot = base.resolve(ResourceType.MCP.dirName());
         for (DigitalSpaceMcpLoader.McpResource mcp :
-                DigitalSpaceMcpLoader.scanUserMcpRoot(mcpRoot, sourceLabel, priority)) {
+                DigitalSpaceMcpLoader.scanUserMcpRoot(mcpRoot, sourceId, priority)) {
             if (mcps.stream().noneMatch(m -> m.name().equals(mcp.name()))) {
                 mcps.add(mcp);
+            } else {
+                log.warn("Skipping duplicate MCP {} from {}", mcp.name(), sourceId);
             }
         }
     }
 
-    private void scanSkillsUnder(List<ResourceEntry> allEntries, Path base, String sourceLabel, int priority) {
+    private void scanSkillsUnder(List<ResourceEntry> allEntries, Path base, String sourceId, int priority) {
         Path skillsRoot = base.resolve(ResourceType.SKILL.dirName());
         if (!Files.isDirectory(skillsRoot)) {
             return;
         }
-        List<ResourceEntry> found = scanner.scanSkillRoots(skillsRoot, sourceLabel, priority);
+        List<ResourceEntry> found = scanner.scanSkillRoots(skillsRoot, sourceId, priority);
         for (ResourceEntry entry : found) {
             boolean duplicate = allEntries.stream().anyMatch(
-                    e -> e.getType() == ResourceType.SKILL
-                            && e.getName().equals(entry.getName())
-                            && e.getFilePath().equals(entry.getFilePath()));
+                    e -> e.getType() == ResourceType.SKILL && e.getName().equals(entry.getName()));
             if (!duplicate) {
                 allEntries.add(entry);
+            } else {
+                log.warn("Skipping duplicate skill {} from {}", entry.getName(), sourceId);
             }
         }
         if (!found.isEmpty()) {
-            log.debug("Scanned {} skills under {} (source={})", found.size(), skillsRoot, sourceLabel);
+            log.debug("Scanned {} skills under {} (source={})", found.size(), skillsRoot, sourceId);
         }
-    }
-
-    private static Path userReposRoot(AgentRTProp props) {
-        return DigitalSpacePathResolver.userRepo(props, "_placeholder").getParent();
     }
 
     private static Map<ResourceType, List<ResourceEntry>> mergeByType(List<ResourceEntry> entries) {

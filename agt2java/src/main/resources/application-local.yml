@@ -9,7 +9,7 @@ spring:
 
 
 rootDir: /Users/admin/Documents/agentrt/.run
-deployment: cluster
+store: disk
 
 logs:
   app:
@@ -25,9 +25,9 @@ memory:
 
 
 mcp:
-  mdt-clinical:
+  tushareMcp:
     type: remote
-    url: http://127.0.0.1:8091/mcp
+    url: https://api.tushare.pro/mcp/?token=a8aaf6d27454cababec4ce49fa1c6ef029b4a7e344a4cc20733cb415
     enabled: true
 
 
@@ -49,12 +49,12 @@ digital_space:
       url: "http://127.0.0.1:8064/admin/agents-repo.git"
       branch: main
       local: agents
-    users:
+    doppel:
       enabled: true
       base_url: "http://127.0.0.1:8064/admin"
-      url_template: "{base}/user-{username}-repo.git"
+      url_template: "{base}/doppel-{usercode}-repo.git"
       branch: main
-      local: users
+      local: doppel
   auth:
     type: basic
     username: admin

@@ -1,5 +1,9 @@
 import { ref, computed, onMounted, onBeforeUnmount, unref, type ComputedRef, type Ref } from "vue"
 import type { AgentOption, ProviderOption } from "../sespage/SessionMainColumn.types"
+import {
+  sessionAgentDropdownLabel,
+  sortSessionDropdownAgents,
+} from "./sortSessionDropdownAgents"
 
 /** useAgentModelSelector 的参数 */
 export interface UseAgentModelSelectorOptions {
@@ -34,7 +38,8 @@ export function useAgentModelSelector(options: UseAgentModelSelectorOptions) {
   // 过滤后的智能体列表（排除 hidden 和 subagent）
   const dropdownAgents = computed(() => {
     const agents = unref(options.agents) ?? []
-    return agents.filter((a) => Boolean(a?.name) && !a.hidden && a.mode !== "subagent")
+    const filtered = agents.filter((a) => Boolean(a?.name) && !a.hidden && a.mode !== "subagent")
+    return sortSessionDropdownAgents(filtered)
   })
 
   const dropdownProviders = computed(() => unref(options.providers) ?? [])
@@ -46,8 +51,11 @@ export function useAgentModelSelector(options: UseAgentModelSelectorOptions) {
   const agentDisplay = computed(() => {
     const name = unref(options.selectedAgentName)
     const current = dropdownAgents.value.find((a) => a.name === name)
-    if (current?.display_name && name) agentLabelByName.set(name, current.display_name)
-    if (current?.display_name) return current.display_name
+    if (current && name) {
+      const label = sessionAgentDropdownLabel(current)
+      agentLabelByName.set(name, label)
+      return label
+    }
     const cached = name ? agentLabelByName.get(name) : undefined
     if (cached && name) return cached
     return name ?? "默认"

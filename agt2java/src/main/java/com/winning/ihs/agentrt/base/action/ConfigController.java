@@ -41,6 +41,7 @@ public class ConfigController {
                 "enabledProviders", props.getEnabledProviders(),
                 "memoryEnabled", props.getMemory().isEnabled(),
                 "compactionAuto", props.getCompaction().isAuto(),
+                "storeMode", props.getStore().getModeName(),
                 "deploymentMode", props.getDeployment().getMode(),
                 "ui", Map.of(
                         "timeline", Map.of(
@@ -147,16 +148,16 @@ public class ConfigController {
         try {
             repoType = DigitalSpaceRepoType.valueOf(type.toUpperCase());
         } catch (IllegalArgumentException e) {
-            return Result.error(400, "type must be system, agents, or users");
+            return Result.error(400, "type must be system, agents, or doppel");
         }
-        if (repoType == DigitalSpaceRepoType.USERS && (userId == null || userId.isBlank())) {
-            return Result.error(400, "userId is required for type=users");
+        if (repoType == DigitalSpaceRepoType.DOPPEL && (userId == null || userId.isBlank())) {
+            return Result.error(400, "userId is required for type=doppel");
         }
         try {
             boolean changed = DigitalSpaceSyncService.pullRepo(props, repoType, userId);
             if (repoType == DigitalSpaceRepoType.AGENTS && changed) {
                 BundlePullScheduler.reloadAllBundles();
-            } else if (repoType == DigitalSpaceRepoType.USERS && changed) {
+            } else if (repoType == DigitalSpaceRepoType.DOPPEL && changed) {
                 AvatarService.invalidateUser(userId);
             }
             Map<String, String> result = new LinkedHashMap<>();

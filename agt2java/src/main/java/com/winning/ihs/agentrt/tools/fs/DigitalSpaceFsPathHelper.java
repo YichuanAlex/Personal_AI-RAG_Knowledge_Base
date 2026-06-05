@@ -6,6 +6,7 @@ import com.winning.ihs.agentrt.core.digitalspace.DigitalSpacePathGuard;
 import com.winning.ihs.agentrt.core.digitalspace.DigitalSpacePathResolver;
 import com.winning.ihs.agentrt.core.project.Instance;
 
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -35,11 +36,12 @@ public final class DigitalSpaceFsPathHelper {
         List<Path> extra = readOnly.stream()
                 .filter(p -> materialsRoot == null || !p.equals(materialsRoot.toAbsolutePath().normalize()))
                 .toList();
-        try {
-            return DigitalSpacePathGuard.resolveWritePath(userPath, cwd, materialsRoot, extra);
-        } catch (DigitalSpacePathGuard.ForbiddenPathException e) {
-            throw e;
-        }
+        return DigitalSpacePathGuard.resolveWritePath(userPath, cwd, materialsRoot, extra);
+    }
+
+    /** 写/改文件前校验：数字空间三仓、materials、system 资源、skill 目录均不可写。 */
+    public static void assertWritable(String userPath) {
+        resolveWritePath(userPath);
     }
 
     public static String readPathError(DigitalSpacePathGuard.ForbiddenPathException e) {
@@ -65,6 +67,31 @@ public final class DigitalSpaceFsPathHelper {
                 && !props.getDigitalSpace().getRepoRoot().isBlank()) {
             ordered.addAll(DigitalSpacePathResolver.systemResourceRoots(props));
         }
+        if (shouldAttachBrowseRoots(props)) {
+            for (Path root : DigitalSpacePathResolver.fsBrowseReadRoots(props, RequestCtx.currentUserId())) {
+                ordered.add(root);
+            }
+        }
         return List.copyOf(ordered);
+    }
+
+    /** 已绑定数字空间智能体/分身，或会话 cwd 落在 repo_root 下时，附加三仓浏览根。 */
+    private static boolean shouldAttachBrowseRoots(AgentRTProp props) {
+        if (props == null) {
+            return false;
+        }
+        String repoRootStr = props.getDigitalSpace().getRepoRoot();
+        if (repoRootStr == null || repoRootStr.isBlank()) {
+            return false;
+        }
+        Path repo = DigitalSpacePathResolver.repoRoot(props);
+        if (!Files.isDirectory(repo)) {
+            return false;
+        }
+        if (RequestCtx.currentDigitalSpaceRef() != null) {
+            return true;
+        }
+        Path cwd = Path.of(Instance.directory()).toAbsolutePath().normalize();
+        return cwd.startsWith(repo);
     }
 }

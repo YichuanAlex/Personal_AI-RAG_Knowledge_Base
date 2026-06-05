@@ -83,6 +83,33 @@ public final class DigitalSpacePathGuard {
         }
     }
 
+    /** list/glob/grep：在 listDir 下列举时是否展示该条目（隐藏 .agent/.git 等禁入段）。 */
+    public static boolean isVisibleListingEntry(Path listDir, Path entry, Path materialsRoot) {
+        if (listDir == null || entry == null) {
+            return true;
+        }
+        Path listRoot = listDir.toAbsolutePath().normalize();
+        Path normalized = entry.toAbsolutePath().normalize();
+        if (materialsRoot != null) {
+            Path mat = materialsRoot.toAbsolutePath().normalize();
+            if (normalized.startsWith(mat)) {
+                return isVisibleUnderMaterialsRoot(materialsRoot, entry);
+            }
+        }
+        if (!normalized.startsWith(listRoot)) {
+            return true;
+        }
+        if (normalized.equals(listRoot)) {
+            return true;
+        }
+        try {
+            assertNoForbiddenSegment(listRoot.relativize(normalized));
+            return true;
+        } catch (ForbiddenPathException e) {
+            return false;
+        }
+    }
+
     /** list/glob/grep 在 materials_root 下是否可见（跳过 .agent/.git 等禁入段） */
     public static boolean isVisibleUnderMaterialsRoot(Path materialsRoot, Path candidate) {
         if (materialsRoot == null || candidate == null) {

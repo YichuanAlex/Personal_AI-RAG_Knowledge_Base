@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 测试环境复用主 logback 配置，LOG_DIR 由 LogDirPropertyDefiner 从 rootDir 派生 -->
+<configuration>
+    <include resource="logback-spring.xml"/>
+</configuration>

@@ -1,6 +1,7 @@
 package com.winning.ihs.agentrt.core.config;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -20,7 +21,11 @@ class McpConfigBinder {
         }
         if (m.get("environment") instanceof Map env) mc.setEnvironment(env);
         if (m.get("url") instanceof String s) mc.setUrl(s);
-        if (m.get("headers") instanceof Map h) mc.setHeaders(h);
+        if (m.get("headers") instanceof Map<?, ?> h) {
+            Map<String, String> headers = new LinkedHashMap<>();
+            h.forEach((k, v) -> headers.put(String.valueOf(k), String.valueOf(v)));
+            mc.setHeaders(headers);
+        }
         if (m.get("enabled") instanceof Boolean b) mc.setEnabled(b);
         if (m.get("timeout") instanceof Number n) mc.setTimeout(n.intValue());
         if (m.get("retry") instanceof Map retryMap) {

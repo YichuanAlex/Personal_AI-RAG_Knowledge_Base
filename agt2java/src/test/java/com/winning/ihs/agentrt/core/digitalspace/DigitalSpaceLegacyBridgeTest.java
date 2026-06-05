@@ -71,7 +71,7 @@ class DigitalSpaceLegacyBridgeTest {
         assertThat(ds.getAgents().getUrl()).isEqualTo("http://172.17.1.56:3000/admin/agent-bundle.git");
         assertThat(ds.getAgents().getBranch()).isEqualTo("develop");
         assertThat(ds.getAgents().isEnabled()).isTrue();
-        assertThat(ds.getUsers().isConfigured()).isFalse();
+        assertThat(ds.getDoppel().isConfigured()).isFalse();
     }
 
     @Test
@@ -100,8 +100,8 @@ class DigitalSpaceLegacyBridgeTest {
 
         DigitalSpaceLegacyBridge.apply(props);
 
-        assertThat(ds.getUsers().getBaseUrl()).isEqualTo("http://172.17.1.56:3000/admin");
-        assertThat(ds.getUsers().isEnabled()).isTrue();
+        assertThat(ds.getDoppel().getBaseUrl()).isEqualTo("http://172.17.1.56:3000/admin");
+        assertThat(ds.getDoppel().isEnabled()).isTrue();
         assertThat(ds.getSync().getCacheTtl()).isEqualTo(7200);
         assertThat(ds.getSync().getMaxCachedUsers()).isEqualTo(100);
         assertThat(ds.getSync().getPullInterval()).isEqualTo(600);

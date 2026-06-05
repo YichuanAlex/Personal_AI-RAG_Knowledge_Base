@@ -190,6 +190,97 @@ class DigitalSpaceFsToolsTest {
     }
 
     @Test
+    void listAllowsDspaceAgentsRepoAbsolutePath() throws Exception {
+        AgentRTProp props = AgentRTProp.INSTANCE;
+        String originalRoot = props.getRootDir();
+        String originalRepoRoot = props.getDigitalSpace().getRepoRoot();
+        try {
+            Path repo = tempDir.resolve("dspace");
+            Path agentDir = repo.resolve("agents/emrqc");
+            Files.createDirectories(agentDir);
+            Files.writeString(agentDir.resolve("readme.txt"), "ok");
+            props.setRootDir(tempDir.toString());
+            props.getDigitalSpace().setRepoRoot(repo.toString());
+            props.getDigitalSpace().getAgents().setEnabled(true);
+            props.getDigitalSpace().getSystem().setEnabled(true);
+            props.getDigitalSpace().getDoppel().setEnabled(true);
+
+            RequestCtx.setDigitalSpaceRef(new DigitalSpaceSpaceRef(
+                    DigitalSpaceSpaceRef.SpaceType.AGENT,
+                    "emrqc",
+                    agentDir,
+                    "emrqc",
+                    null,
+                    null));
+
+            Map<String, Object> result = new ListTool().list(repo.resolve("agents").toString());
+            assertThat(result).doesNotContainKey("error");
+            @SuppressWarnings("unchecked")
+            List<Map<String, Object>> files = (List<Map<String, Object>>) result.get("files");
+            assertThat(files).extracting(m -> m.get("name")).contains("emrqc");
+        } finally {
+            props.setRootDir(originalRoot);
+            props.getDigitalSpace().setRepoRoot(originalRepoRoot);
+        }
+    }
+
+    @Test
+    void editRejectsSystemRepoPath() throws Exception {
+        AgentRTProp props = AgentRTProp.INSTANCE;
+        String originalRoot = props.getRootDir();
+        String originalRepoRoot = props.getDigitalSpace().getRepoRoot();
+        try {
+            Path repo = tempDir.resolve("dspace");
+            Path systemFile = repo.resolve("system/skills/demo/SKILL.md");
+            Files.createDirectories(systemFile.getParent());
+            Files.writeString(systemFile, "old");
+            props.setRootDir(tempDir.toString());
+            props.getDigitalSpace().setRepoRoot(repo.toString());
+            props.getDigitalSpace().getSystem().setEnabled(true);
+
+            Path agentDir = repo.resolve("agents/coordinator");
+            Files.createDirectories(agentDir);
+            RequestCtx.setDigitalSpaceRef(new DigitalSpaceSpaceRef(
+                    DigitalSpaceSpaceRef.SpaceType.AGENT,
+                    "coordinator",
+                    agentDir,
+                    "coordinator",
+                    null,
+                    null));
+
+            Map<String, Object> result = new EditTool().edit(
+                    systemFile.toString(), "old", "new", false);
+            assertThat(result).containsKey("error");
+            assertThat(String.valueOf(result.get("error"))).contains("Write to digital space");
+            assertThat(Files.readString(systemFile)).isEqualTo("old");
+        } finally {
+            props.setRootDir(originalRoot);
+            props.getDigitalSpace().setRepoRoot(originalRepoRoot);
+        }
+    }
+
+    @Test
+    void editRejectsAvatarDotAgentPath() throws Exception {
+        Path avatarDir = tempDir.resolve("doppel/admin/emrwriter");
+        Path manifest = avatarDir.resolve(".agent/person/manifest.yaml");
+        Files.createDirectories(manifest.getParent());
+        Files.writeString(manifest, "version: 1");
+
+        RequestCtx.setDigitalSpaceRef(new DigitalSpaceSpaceRef(
+                DigitalSpaceSpaceRef.SpaceType.AVATAR,
+                "emrwriter",
+                avatarDir,
+                null,
+                "emrwriter",
+                "user-1"));
+
+        Map<String, Object> result = new EditTool().edit(
+                manifest.toString(), "version: 1", "version: 2", false);
+        assertThat(result).containsKey("error");
+        assertThat(Files.readString(manifest)).isEqualTo("version: 1");
+    }
+
+    @Test
     void readUsesSkillReadRootForRelativePaths() throws Exception {
         Path materials = tempDir.resolve("avatar-a");
         Path skillDir = tempDir.resolve("skills/qc");

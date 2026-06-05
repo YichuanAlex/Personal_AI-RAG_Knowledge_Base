@@ -32,7 +32,7 @@ public final class DigitalSpaceSyncService {
         return switch (type) {
             case SYSTEM -> DigitalSpacePathResolver.systemRepo(props);
             case AGENTS -> DigitalSpacePathResolver.agentsRepo(props);
-            case USERS -> DigitalSpacePathResolver.userRepo(props, userId);
+            case DOPPEL -> DigitalSpacePathResolver.doppelUserRepo(props, userId);
         };
     }
 
@@ -40,7 +40,7 @@ public final class DigitalSpaceSyncService {
         String raw = switch (type) {
             case SYSTEM -> props.getDigitalSpace().getSystem().getUrl();
             case AGENTS -> props.getDigitalSpace().getAgents().getUrl();
-            case USERS -> props.getDigitalSpace().getUsers().resolveUrl(userId);
+            case DOPPEL -> props.getDigitalSpace().getDoppel().resolveUrl(userId);
         };
         return GitCommandRunner.buildAuthenticatedUrl(raw, resolveAuth(props));
     }
@@ -108,7 +108,7 @@ public final class DigitalSpaceSyncService {
         String branch = switch (type) {
             case SYSTEM -> props.getDigitalSpace().getSystem().getBranch();
             case AGENTS -> props.getDigitalSpace().getAgents().getBranch();
-            case USERS -> props.getDigitalSpace().getUsers().getBranch();
+            case DOPPEL -> props.getDigitalSpace().getDoppel().getBranch();
         };
         if (branch == null || branch.isBlank()) {
             branch = "main";
@@ -118,7 +118,7 @@ public final class DigitalSpaceSyncService {
         log.info("Cloning digital space repo {} for {}", type, userId != null ? userId : type.name().toLowerCase());
         GitCommandRunner.runGit(List.of(
                 "clone", "--depth", "1", "--branch", branch, authUrl, local.toString()), null);
-        if (type == DigitalSpaceRepoType.USERS && userId != null) {
+        if (type == DigitalSpaceRepoType.DOPPEL && userId != null) {
             DigitalSpaceUserRepoHealth.write(local, userId);
         }
     }
