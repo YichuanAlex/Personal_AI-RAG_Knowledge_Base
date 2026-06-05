@@ -97,7 +97,7 @@ class DigitalSpaceFsToolsTest {
     }
 
     @Test
-    void writeRejectsMaterialsRoot() throws Exception {
+    void writeAllowsFileUnderMaterialsRoot() throws Exception {
         Path materials = tempDir.resolve("avatar-a");
         Files.createDirectories(materials);
 
@@ -110,7 +110,28 @@ class DigitalSpaceFsToolsTest {
                 "user-1"));
 
         WriteTool tool = new WriteTool();
-        Map<String, Object> result = tool.write(materials.resolve("bad.txt").toString(), "x");
+        Map<String, Object> result = tool.write("report.md", "hello");
+        assertThat(result).doesNotContainKey("error");
+        assertThat(Files.readString(materials.resolve("report.md"))).isEqualTo("hello");
+    }
+
+    @Test
+    void writeRejectsPathOutsideMaterialsRoot() throws Exception {
+        Path materials = tempDir.resolve("avatar-a");
+        Path outside = tempDir.resolve("outside");
+        Files.createDirectories(materials);
+        Files.createDirectories(outside);
+
+        RequestCtx.setDigitalSpaceRef(new DigitalSpaceSpaceRef(
+                DigitalSpaceSpaceRef.SpaceType.AVATAR,
+                "bot-a",
+                materials,
+                null,
+                "avatar-a",
+                "user-1"));
+
+        WriteTool tool = new WriteTool();
+        Map<String, Object> result = tool.write(outside.resolve("bad.txt").toString(), "x");
         assertThat(result).containsKey("error");
     }
 

@@ -159,8 +159,49 @@ public class ToolCallExecutor {
             if ("failed".equals(done.getStatus())) {
                 ToolResultHandler.handleError(pending.callId(), result.isBlank() ? "Subtask failed" : result, ctx);
             } else {
-                ToolResultHandler.handleResult(pending.callId(), result, null, "", ctx);
+                Map<String, Object> metadata = resolveParallelTaskMetadata(pending.callId(), done, ctx);
+                ToolResultHandler.handleResult(pending.callId(), result, metadata, "", ctx);
             }
+        }
+    }
+
+    /**
+     * 并行后台 task 完成时保留 metadata.sessionId 等字段（此前传 null 会导致前端无法打开子会话）。
+     */
+    private static Map<String, Object> resolveParallelTaskMetadata(String callId, TaskTool.TaskInfo done,
+                                                                   ProcessorContext ctx) {
+        String childSessionId = done != null ? done.getChildSessionId() : null;
+        MessagePart match = ctx.getToolcalls().get(callId);
+        Map<String, Object> runningMeta = match != null && match.getState() != null
+                ? match.getState().getMetadata() : null;
+
+        if (childSessionId == null || childSessionId.isBlank()) {
+            if (runningMeta != null) {
+                Object sid = runningMeta.get("sessionId");
+                if (sid != null && !String.valueOf(sid).isBlank()) {
+                    childSessionId = String.valueOf(sid);
+                }
+            }
+        }
+
+        String finalText = done != null && done.getResult() != null ? done.getResult() : "";
+        if (childSessionId != null && !childSessionId.isBlank()) {
+            Map<String, Object> metadata = TaskTool.completionMetadataForChild(childSessionId, finalText);
+            if (runningMeta != null) {
+                copyIfPresent(runningMeta, metadata, "executionMode");
+                copyIfPresent(runningMeta, metadata, "parallelGroupId");
+            }
+            return metadata;
+        }
+        if (runningMeta != null && !runningMeta.isEmpty()) {
+            return new LinkedHashMap<>(runningMeta);
+        }
+        return null;
+    }
+
+    private static void copyIfPresent(Map<String, Object> from, Map<String, Object> to, String key) {
+        if (from.containsKey(key)) {
+            to.put(key, from.get(key));
         }
     }
 

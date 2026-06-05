@@ -1,6 +1,7 @@
 package com.winning.ihs.agentrt.base.service;
 
 import com.winning.ihs.agentrt.core.agents.AgentInfo;
+import com.winning.ihs.agentrt.core.agents.AgentResourceAllow;
 import com.winning.ihs.agentrt.core.agents.McpPolicy;
 import com.winning.ihs.agentrt.core.permiss.Rule;
 import com.winning.ihs.agentrt.core.permiss.Ruleset;
@@ -57,6 +58,13 @@ public class AgentRulesetBuilder {
         if (agent.getA2ui() != null) {
             addDomainPolicyRuleset(rules, "a2ui",
                     agent.getA2ui().getAllow(), agent.getA2ui().getDeny(), agent.getA2ui().getAsk());
+        }
+
+        // MCP 发现桥：除 plan 外始终 allow（置于末尾，last-match-wins 覆盖通配 deny）
+        if (!"plan".equalsIgnoreCase(agent.getName())) {
+            for (String bridge : AgentResourceAllow.MCP_BUILTIN_BRIDGE_TOOLS) {
+                rules.add(new Rule(PermissionEvaluationService.mapToolToPermission(bridge), "*", "allow"));
+            }
         }
 
         if (!rules.isEmpty()) {

@@ -99,7 +99,8 @@ public class MultiEditTool {
     }
 
     private Map<String, Object> applyEdit(EditInputParser.EditEntry edit) throws IOException {
-        String content = Files.readString(Path.of(edit.filePath));
+        Path target = DigitalSpaceFsPathHelper.resolveWritePath(edit.filePath);
+        String content = Files.readString(target);
         int occurrences;
         String updated;
         if (edit.replaceAll) {
@@ -114,8 +115,8 @@ public class MultiEditTool {
             updated = content.substring(0, idx) + edit.newString + content.substring(idx + edit.oldString.length());
             occurrences = 1;
         }
-        Files.writeString(Path.of(edit.filePath), updated);
-        return Map.of("filePath", edit.filePath, "replacements", occurrences);
+        Files.writeString(target, updated);
+        return Map.of("filePath", target.toString(), "replacements", occurrences);
     }
 
     private int countOccurrences(String content, String target) {

@@ -28,7 +28,7 @@ public class ToolResolver {
 
     private static final Logger log = LoggerFactory.getLogger(ToolResolver.class);
 
-    private static final Set<String> MCP_DISCOVERY_TOOLS = Set.of("mcp_status", "mcp_search", "mcp_call");
+    private static final Set<String> MCP_DISCOVERY_TOOLS = AgentResourceAllow.MCP_BUILTIN_BRIDGE_TOOLS;
 
     /**
      * 解析工具回调 — 对应 TS ResolveTools.resolveTools。
@@ -69,7 +69,7 @@ public class ToolResolver {
             callbacks.removeIf(cb -> MCP_DISCOVERY_TOOLS.contains(cb.getToolDefinition().name()));
         }
 
-        callbacks = applyEnabledToolsFilter(callbacks, template, mcpToolCount, searchMode, injectedMcpToolNames);
+        callbacks = applyEnabledToolsFilter(callbacks, agent, template, mcpToolCount, searchMode, injectedMcpToolNames);
 
         if (agent != null && AgentResourceAllow.hasExplicitPolicy(agent)) {
             callbacks = callbacks.stream()
@@ -83,9 +83,9 @@ public class ToolResolver {
         return callbacks;
     }
 
-    private static List<ToolCallback> applyEnabledToolsFilter(List<ToolCallback> callbacks, PromptTemplate template,
-                                                            int mcpToolCount, boolean searchMode,
-                                                            Set<String> injectedMcpToolNames) {
+    private static List<ToolCallback> applyEnabledToolsFilter(List<ToolCallback> callbacks, AgentInfo agent,
+                                                            PromptTemplate template, int mcpToolCount,
+                                                            boolean searchMode, Set<String> injectedMcpToolNames) {
         if (template.getEnabledTools() == null || template.getEnabledTools().isEmpty()) {
             return callbacks;
         }
@@ -94,8 +94,8 @@ public class ToolResolver {
             return callbacks;
         }
         Set<String> alwaysAllow = new HashSet<>();
-        if (mcpToolCount > 0) {
-            alwaysAllow.add("mcp_status");
+        if (mcpToolCount > 0 && (agent == null || !"plan".equalsIgnoreCase(agent.getName()))) {
+            alwaysAllow.addAll(MCP_DISCOVERY_TOOLS);
         }
         if (searchMode) {
             alwaysAllow.addAll(MCP_DISCOVERY_TOOLS);

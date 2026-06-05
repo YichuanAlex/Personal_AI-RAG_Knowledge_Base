@@ -62,23 +62,42 @@ class DigitalSpacePathGuardTest {
     }
 
     @Test
-    void writeRejectsMaterialsRoot(@TempDir Path root) throws Exception {
+    void writeAllowsUnderMaterialsRoot(@TempDir Path root) throws Exception {
         Path materials = root.resolve("avatar-a");
         Files.createDirectories(materials);
         Path cwd = root.resolve("session-workspace");
         Files.createDirectories(cwd);
+        Path resolved = DigitalSpacePathGuard.resolveWritePath("note.txt", cwd, materials);
+        assertThat(resolved).isEqualTo(materials.resolve("note.txt").toAbsolutePath().normalize());
+    }
+
+    @Test
+    void writeRejectsPathOutsideMaterialsRoot(@TempDir Path root) throws Exception {
+        Path materials = root.resolve("avatar-a");
+        Path cwd = root.resolve("session-workspace");
+        Files.createDirectories(materials);
+        Files.createDirectories(cwd);
         assertThatThrownBy(() ->
-                DigitalSpacePathGuard.resolveWritePath(materials.resolve("note.txt").toString(), cwd, materials))
+                DigitalSpacePathGuard.resolveWritePath(cwd.resolve("note.txt").toString(), cwd, materials))
+                .isInstanceOf(DigitalSpacePathGuard.ForbiddenPathException.class)
+                .hasMessageContaining("outside digital space");
+    }
+
+    @Test
+    void writeRejectsDotAgentUnderMaterials(@TempDir Path root) throws Exception {
+        Path materials = root.resolve("avatar-a");
+        Files.createDirectories(materials.resolve(".agent"));
+        Path cwd = root.resolve("session-workspace");
+        assertThatThrownBy(() ->
+                DigitalSpacePathGuard.resolveWritePath(".agent/x.yaml", cwd, materials))
                 .isInstanceOf(DigitalSpacePathGuard.ForbiddenPathException.class);
     }
 
     @Test
-    void writeAllowsCwdOutsideMaterials(@TempDir Path root) throws Exception {
-        Path materials = root.resolve("avatar-a");
+    void writeAllowsCwdWhenMaterialsNotBound(@TempDir Path root) throws Exception {
         Path cwd = root.resolve("session-workspace");
-        Files.createDirectories(materials);
         Files.createDirectories(cwd);
-        Path resolved = DigitalSpacePathGuard.resolveWritePath("note.txt", cwd, materials);
+        Path resolved = DigitalSpacePathGuard.resolveWritePath("note.txt", cwd, null);
         assertThat(resolved).isEqualTo(cwd.resolve("note.txt").toAbsolutePath().normalize());
     }
 }

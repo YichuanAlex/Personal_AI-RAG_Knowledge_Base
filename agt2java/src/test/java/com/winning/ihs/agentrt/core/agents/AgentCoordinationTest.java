@@ -154,11 +154,9 @@ class AgentCoordinationTest {
         void actionForResourceRoutesBuiltinToolCorrectly() {
             AgentInfo explore = AgentRegistry.get("explore");
 
-            // explore 有 deny=["*"]，actionForResource 对非 MCP 工具走 actionForTool，
-            // deny-first 语义下 "*" 先匹配，所有内置工具返回 DENY。
-            // 实际运行时通过 PermissEvaluate (findLast) 实现正确的 deny+allow 叠加。
+            // explore：白名单 allow 优先于 deny("*")
             assertThat(AgentResourceAllow.actionForResource(explore, "read"))
-                    .isEqualTo(AgentResourceAllow.Action.DENY);
+                    .isEqualTo(AgentResourceAllow.Action.ALLOW);
             assertThat(AgentResourceAllow.actionForResource(explore, "edit"))
                     .isEqualTo(AgentResourceAllow.Action.DENY);
         }

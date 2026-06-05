@@ -39,8 +39,9 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(RuntimeException.class)
     public ResponseEntity<Map<String, Object>> handleRuntime(RuntimeException e) {
         log.error("Internal error: {}", e.getMessage(), e);
+        String detail = e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName();
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(Map.of("error", "Internal server error: " + e.getMessage()));
+                .body(Map.of("error", "Internal server error: " + detail));
     }
 
     /** 兜底异常处理器，优先识别客户端断连，其余返回 500 */

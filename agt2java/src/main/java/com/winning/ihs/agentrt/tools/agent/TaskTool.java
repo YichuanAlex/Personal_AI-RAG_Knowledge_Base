@@ -183,6 +183,10 @@ public class TaskTool {
 
             // 预生成子会话 ID — TaskTool 和 LoopSubtask 共用同一个，确保前端 metadata.sessionId 一致
             String childSessionId = "task_" + System.nanoTime() + "_child";
+            TaskInfo tracked = taskStore.get(taskId);
+            if (tracked != null) {
+                tracked.setChildSessionId(childSessionId);
+            }
 
             int depth = SessionHierarchy.INSTANCE.getDepth(parentSessionId);
             log.info("Delegating task to sub-agent: type={}, parentSession={}, depth={}, childSession={}",
@@ -314,6 +318,18 @@ public class TaskTool {
 
     static void resetSubtaskRunnerForTest() {
         subtaskRunner = LoopSubtask::runSubtask;
+    }
+
+    /**
+     * 并行 task 汇总完成时构建 metadata（供 ToolCallExecutor 写入 completed part）。
+     */
+    public static Map<String, Object> completionMetadataForChild(String childSessionId, String finalText) {
+        Map<String, Object> metadata = new java.util.LinkedHashMap<>();
+        metadata.put("sessionId", childSessionId);
+        metadata.put("finalText", finalText != null ? finalText : "");
+        metadata.put("summary", INSTANCE != null ? INSTANCE.collectChildToolSummary(childSessionId) : List.of());
+        metadata.put("runInBackground", true);
+        return metadata;
     }
 
     public static TaskInfo awaitTaskCompletion(String taskId, long timeoutMs) {
@@ -450,6 +466,8 @@ public class TaskTool {
         private String subagentType; // 子 Agent 类型
         private String status; // 任务状态
         private String result; // 任务结果
+        /** 子智能体会话 ID（task_*_child），并行等待完成后供前端打开子会话 */
+        private String childSessionId;
         private long createdAt; // 创建时间戳
 
         public String getId() { return id; }
@@ -462,6 +480,8 @@ public class TaskTool {
         public void setStatus(String status) { this.status = status; }
         public String getResult() { return result; }
         public void setResult(String result) { this.result = result; }
+        public String getChildSessionId() { return childSessionId; }
+        public void setChildSessionId(String childSessionId) { this.childSessionId = childSessionId; }
         public long getCreatedAt() { return createdAt; }
         public void setCreatedAt(long createdAt) { this.createdAt = createdAt; }
     }

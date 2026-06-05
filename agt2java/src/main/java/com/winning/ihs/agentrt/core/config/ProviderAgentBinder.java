@@ -29,6 +29,13 @@ class ProviderAgentBinder {
         // 解析默认模型配置
         if (root.get("model") instanceof String s) props.setModel(s);
         if (root.get("smallModel") instanceof String s) props.setSmallModel(s);
+        Object mcpSearchThreshold = root.get("mcpSearchThreshold");
+        if (mcpSearchThreshold == null) {
+            mcpSearchThreshold = root.get("mcp-search-threshold");
+        }
+        if (mcpSearchThreshold instanceof Number n) {
+            props.setMcpSearchThreshold(n.intValue());
+        }
         // 解析各 Provider 详情配置
         Map<String, Object> providerMap = (Map<String, Object>) root.get("provider");
         if (providerMap != null) {

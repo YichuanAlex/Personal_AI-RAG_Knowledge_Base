@@ -27,6 +27,15 @@ class TaskToolTest {
         ContextHolder.clear();
     }
 
+    @Test
+    void completionMetadataForChildIncludesSessionId() {
+        Map<String, Object> meta = TaskTool.completionMetadataForChild("task_123_child", "done text");
+        assertThat(meta).containsEntry("sessionId", "task_123_child");
+        assertThat(meta).containsEntry("finalText", "done text");
+        assertThat(meta).containsKey("summary");
+        assertThat(meta).containsEntry("runInBackground", true);
+    }
+
     @Nested
     class TaskCreation {
 

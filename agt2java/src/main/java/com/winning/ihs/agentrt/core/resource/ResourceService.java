@@ -195,10 +195,30 @@ public class ResourceService {
             scanMcpUnder(mcps, repoRoot, sourceLabel, priority);
         }
 
-        Path a2uiRoot = resourceRoot.resolve(ResourceType.A2UI.dirName());
-        if (Files.isDirectory(a2uiRoot)) {
+        scanA2uiUnder(allEntries, a2ui, resourceRoot, sourceLabel, priority);
+        if (!resourceRoot.equals(repoRoot)) {
+            scanA2uiUnder(allEntries, a2ui, repoRoot, sourceLabel, priority);
+        }
+    }
+
+    private void scanA2uiUnder(List<ResourceEntry> allEntries, List<ResourceScanner.A2uiScanDir> a2ui,
+                               Path base, String sourceLabel, int priority) {
+        Path a2uiRoot = base.resolve(ResourceType.A2UI.dirName());
+        if (!Files.isDirectory(a2uiRoot)) {
+            return;
+        }
+        boolean duplicate = a2ui.stream().anyMatch(d -> d.path().equals(a2uiRoot.toAbsolutePath().normalize()));
+        if (!duplicate) {
             a2ui.add(new ResourceScanner.A2uiScanDir(sourceLabel, a2uiRoot));
-            allEntries.addAll(scanner.scanA2uiRoots(a2uiRoot, sourceLabel, priority));
+        }
+        for (ResourceEntry entry : scanner.scanA2uiRoots(a2uiRoot, sourceLabel, priority)) {
+            boolean exists = allEntries.stream().anyMatch(
+                    e -> e.getType() == ResourceType.A2UI
+                            && e.getName().equals(entry.getName())
+                            && e.getFilePath().equals(entry.getFilePath()));
+            if (!exists) {
+                allEntries.add(entry);
+            }
         }
     }
 
