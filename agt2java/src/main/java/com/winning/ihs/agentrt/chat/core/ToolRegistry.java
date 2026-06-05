@@ -28,6 +28,12 @@ import com.winning.ihs.agentrt.tools.interact.DisplaySurfaceTool;
 import com.winning.ihs.agentrt.tools.net.CodeSearchTool;
 import com.winning.ihs.agentrt.tools.net.NetTool;
 import com.winning.ihs.agentrt.tools.net.WebSearchTool;
+import com.winning.ihs.agentrt.tools.job.JobCancelTool;
+import com.winning.ihs.agentrt.tools.job.JobListTool;
+import com.winning.ihs.agentrt.tools.job.JobPauseTool;
+import com.winning.ihs.agentrt.tools.job.JobResumeTool;
+import com.winning.ihs.agentrt.tools.job.JobScheduleTool;
+import com.winning.ihs.agentrt.tools.job.JobToolSupport;
 import com.winning.ihs.agentrt.tools.mem.MemoryTool;
 import com.winning.ihs.agentrt.tools.agent.TodoGetTool;
 import com.winning.ihs.agentrt.tools.agent.TodoAddTool;
@@ -107,6 +113,14 @@ public class ToolRegistry {
             log.info("Skip db_query registration: no valid db_connection.yaml datasource found");
         }
         callbacks.add(new CallbackInvoke(ToolCallbacks.from(new LspTool())[0], LspTool.prompt()));
+        if (JobToolSupport.isEnabled()) {
+            callbacks.add(new CallbackInvoke(ToolCallbacks.from(new JobScheduleTool())[0], JobScheduleTool.prompt()));
+            callbacks.add(new CallbackInvoke(ToolCallbacks.from(new JobListTool())[0], JobListTool.prompt()));
+            callbacks.add(new CallbackInvoke(ToolCallbacks.from(new JobPauseTool())[0], JobPauseTool.prompt()));
+            callbacks.add(new CallbackInvoke(ToolCallbacks.from(new JobResumeTool())[0], JobResumeTool.prompt()));
+            callbacks.add(new CallbackInvoke(ToolCallbacks.from(new JobCancelTool())[0], JobCancelTool.prompt()));
+            log.info("Registered job_* tools (cluster job scheduling)");
+        }
         callbacks.addAll(Arrays.asList(ToolCallbacks.from(new SkillTool())));
         callbacks.addAll(Arrays.asList(ToolCallbacks.from(new InvalidTool())));
         builtinToolCallbacks = callbacks;

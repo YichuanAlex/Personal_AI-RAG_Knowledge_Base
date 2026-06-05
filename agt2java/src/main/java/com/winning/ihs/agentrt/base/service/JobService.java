@@ -28,6 +28,8 @@ import java.util.List;
 import java.util.UUID;
 import java.util.Map;
 
+import com.winning.ihs.agentrt.core.job.config.JobProperties;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 /**
@@ -37,20 +39,35 @@ import org.springframework.stereotype.Service;
 @Service
 public class JobService {
 
-    /** Spring 构造后设置静态实例 */
-    public JobService() { INSTANCE = this; }
     /** 全局静态实例 */
     public static volatile JobService INSTANCE;
     private static final Logger log = LoggerFactory.getLogger(JobService.class);
 
+    private final JobProperties jobProperties;
+
+    @Autowired
+    public JobService(JobProperties jobProperties) {
+        this.jobProperties = jobProperties != null ? jobProperties : new JobProperties();
+        INSTANCE = this;
+    }
 
     /**
      * 每日记忆整理任务 — 扫描近期 session 并将摘要写入 memory 条目。
      * 定时执行（默认间隔 5 分钟）。
      */
     @Scheduled(fixedDelayString = "${agentrt.memory.schedule.daily.intervalMinutes:300000}")
-
     public void memoryDailyJob() {
+        if (shouldSkipLegacySchedule()) return;
+        if (!AgentRTProp.INSTANCE.getMemory().getSchedule().getDaily().isEnabled()) return;
+        runDaily();
+    }
+
+    private boolean shouldSkipLegacySchedule() {
+        return jobProperties.isEnabled();
+    }
+
+    /** 供 JobHandler memory.daily 调用（与 @Scheduled 双写期共用逻辑）。 */
+    public void runDaily() {
         if (!AgentRTProp.INSTANCE.getMemory().getSchedule().getDaily().isEnabled()) return;
         log.info("Running memory daily job...");
         logJob("memory.daily", "info", "Memory daily job started");
@@ -135,6 +152,13 @@ public class JobService {
      */
     @Scheduled(fixedDelayString = "${agentrt.memory.schedule.longTerm.intervalMinutes:600000}")
     public void memoryLongTermJob() {
+        if (shouldSkipLegacySchedule()) return;
+        if (!AgentRTProp.INSTANCE.getMemory().getSchedule().getLongTerm().isEnabled()) return;
+        runLongTerm();
+    }
+
+    /** 供 JobHandler memory.longTerm 调用。 */
+    public void runLongTerm() {
         if (!AgentRTProp.INSTANCE.getMemory().getSchedule().getLongTerm().isEnabled()) return;
         log.info("Running memory long-term job...");
         logJob("memory.longTerm", "info", "Memory long-term job started");

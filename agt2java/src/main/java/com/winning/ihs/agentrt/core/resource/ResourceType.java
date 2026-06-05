@@ -8,7 +8,8 @@ public enum ResourceType {
     MCP("mcp"),
     A2UI("a2ui"),
     TOOLS("tools"),
-    KNOWLEDGE("knowledge");
+    KNOWLEDGE("knowledge"),
+    JOB("jobs");
 
     private final String dirName;
 
