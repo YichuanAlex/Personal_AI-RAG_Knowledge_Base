@@ -17,6 +17,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Stream;
@@ -34,6 +35,17 @@ public final class A2uiCatalogResolver {
 
     private A2uiCatalogResolver() {}
 
+    public record CatalogMeta(
+            String surfaceId,
+            String description,
+            List<String> keywords,
+            String stage,
+            String statusCode,
+            String mode
+    ) {}
+
+    public record CatalogMetaEntry(String formId, CatalogMeta meta) {}
+
     public static class FormMeta {
         public final String formId;
         public final String surfaceId;
@@ -43,6 +55,16 @@ public final class A2uiCatalogResolver {
             this.formId = formId;
             this.surfaceId = surfaceId;
             this.mode = mode;
+        }
+    }
+
+    private static final class TemplateEntry {
+        final FormMeta meta;
+        final CatalogMeta catalogMeta;
+
+        TemplateEntry(FormMeta meta, CatalogMeta catalogMeta) {
+            this.meta = meta;
+            this.catalogMeta = catalogMeta;
         }
     }
 
@@ -86,6 +108,36 @@ public final class A2uiCatalogResolver {
         return bundleA2uiDirs().stream().map(d -> d.path).toList();
     }
 
+    /** 列出 agent 可见的模板 formId（用于 A2uiPrompt 注入） */
+    public static List<String> listFormIdsForAgent(AgentInfo agent) {
+        LinkedHashSet<String> formIds = new LinkedHashSet<>();
+        for (A2uiDir dir : bundleA2uiDirs()) {
+            for (Path file : listTemplateFiles(dir.path)) {
+                TemplateEntry entry = parseTemplateEntry(file);
+                if (entry == null) continue;
+                if (!isTemplateVisible(agent, entry.meta, file)) continue;
+                formIds.add(entry.meta.formId);
+            }
+        }
+        return List.copyOf(formIds);
+    }
+
+    /** 列出 agent 可见且含 catalogMeta 的模板（用于 A2uiPrompt formCatalog） */
+    public static List<CatalogMetaEntry> listCatalogMetaForAgent(AgentInfo agent) {
+        List<CatalogMetaEntry> entries = new ArrayList<>();
+        Set<String> seen = new HashSet<>();
+        for (A2uiDir dir : bundleA2uiDirs()) {
+            for (Path file : listTemplateFiles(dir.path)) {
+                TemplateEntry entry = parseTemplateEntry(file);
+                if (entry == null || entry.catalogMeta == null) continue;
+                if (!isTemplateVisible(agent, entry.meta, file)) continue;
+                if (!seen.add(entry.meta.formId)) continue;
+                entries.add(new CatalogMetaEntry(entry.meta.formId, entry.catalogMeta));
+            }
+        }
+        return entries;
+    }
+
     private static FormMeta findInDir(Path a2uiDir, String target) {
         AgentInfo agent = resolveCurrentAgent();
         for (Path file : listTemplateFiles(a2uiDir)) {
@@ -115,15 +167,20 @@ public final class A2uiCatalogResolver {
     }
 
     private static FormMeta parseFile(Path file) {
+        TemplateEntry entry = parseTemplateEntry(file);
+        return entry != null ? entry.meta : null;
+    }
+
+    private static TemplateEntry parseTemplateEntry(Path file) {
         String fileName = file.getFileName().toString();
         String fallbackFormId = stripExt(fileName);
         try {
             JsonNode root = MAPPER.readTree(file.toFile());
             if (root == null || !root.isObject()) return null;
             String formId = text(root.get("formId"));
-            JsonNode catalogMeta = root.get("catalogMeta");
-            if (formId == null && catalogMeta != null && catalogMeta.isObject()) {
-                formId = text(catalogMeta.get("formId"));
+            JsonNode catalogMetaNode = root.get("catalogMeta");
+            if (formId == null && catalogMetaNode != null && catalogMetaNode.isObject()) {
+                formId = text(catalogMetaNode.get("formId"));
             }
             if (formId == null) {
                 Path parent = file.getParent();
@@ -137,14 +194,45 @@ public final class A2uiCatalogResolver {
             String surfaceId = text(root.get("surfaceId"));
             if (surfaceId == null) surfaceId = formId;
             String mode = null;
-            if (catalogMeta != null && catalogMeta.isObject()) {
-                mode = text(catalogMeta.get("mode"));
+            if (catalogMetaNode != null && catalogMetaNode.isObject()) {
+                mode = text(catalogMetaNode.get("mode"));
             }
             mode = normalizeMode(mode);
-            return new FormMeta(formId, surfaceId, mode);
+            FormMeta meta = new FormMeta(formId, surfaceId, mode);
+            CatalogMeta catalogMeta = null;
+            if (catalogMetaNode != null && catalogMetaNode.isObject()) {
+                catalogMeta = new CatalogMeta(
+                        surfaceId,
+                        textOrEmpty(catalogMetaNode.get("description")),
+                        parseStringList(catalogMetaNode.get("keywords")),
+                        textOrEmpty(catalogMetaNode.get("stage")),
+                        text(catalogMetaNode.get("statusCode")),
+                        mode
+                );
+            }
+            return new TemplateEntry(meta, catalogMeta);
         } catch (IOException | RuntimeException ignored) {
             return null;
         }
+    }
+
+    private static String textOrEmpty(JsonNode node) {
+        String value = text(node);
+        return value != null ? value : "";
+    }
+
+    private static List<String> parseStringList(JsonNode node) {
+        if (node == null || !node.isArray()) {
+            return List.of();
+        }
+        List<String> values = new ArrayList<>();
+        for (JsonNode item : node) {
+            String value = text(item);
+            if (value != null) {
+                values.add(value);
+            }
+        }
+        return values;
     }
 
     static String normalizeMode(String rawMode) {

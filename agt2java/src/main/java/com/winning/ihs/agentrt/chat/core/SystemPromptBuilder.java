@@ -14,6 +14,7 @@ import com.winning.ihs.agentrt.core.agents.AgentInfo;
 import com.winning.ihs.agentrt.core.avatar.AvatarHelper;
 import com.winning.ihs.agentrt.core.skills.SkillService;
 import com.winning.ihs.agentrt.core.skills.SkillFmt;
+import com.winning.ihs.agentrt.chat.resolve.A2uiPrompt;
 import com.winning.ihs.agentrt.chat.resolve.SystemPrompt;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.mcpsdk.McpClientService;
@@ -60,6 +61,13 @@ public class SystemPromptBuilder {
         String context = buildContextSegment(template, modelId, extraSystemPrompt, agent);
         if (context != null && !context.isBlank()) {
             segments.add(context);
+        }
+
+        // A2UI 通道规则 + 表单 catalog（对齐 TS LoopTurn systemA2ui）
+        for (String a2uiSegment : A2uiPrompt.instructions(agent)) {
+            if (a2uiSegment != null && !a2uiSegment.isBlank()) {
+                segments.add(a2uiSegment);
+            }
         }
         return segments;
     }
