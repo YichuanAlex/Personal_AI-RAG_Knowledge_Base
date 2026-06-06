@@ -235,7 +235,7 @@ public final class A2uiCatalogResolver {
         return values;
     }
 
-    static String normalizeMode(String rawMode) {
+    public static String normalizeMode(String rawMode) {
         if (rawMode == null || rawMode.isBlank()) return "blocking";
         String mode = rawMode.trim().toLowerCase();
         return "display".equals(mode) ? "display" : "blocking";

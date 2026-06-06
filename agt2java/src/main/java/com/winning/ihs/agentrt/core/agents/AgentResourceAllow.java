@@ -240,6 +240,11 @@ public class AgentResourceAllow {
         return actionForA2ui(agent, formId) != Action.DENY;
     }
 
+    /** 模板路径/formId 是否允许访问 — mirrors TS isAllowedA2uiForm。 */
+    public static boolean isAllowedA2uiForm(AgentInfo agent, String formIdOrPath) {
+        return actionForA2ui(agent, formIdOrPath) != Action.DENY;
+    }
+
     private static boolean hasEntries(List<String> list) {
         return list != null && !list.isEmpty();
     }

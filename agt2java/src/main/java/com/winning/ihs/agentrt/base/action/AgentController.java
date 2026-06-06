@@ -3,7 +3,6 @@ package com.winning.ihs.agentrt.base.action;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -15,11 +14,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.winning.ihs.agentrt.base.model.Result;
 import com.winning.ihs.agentrt.base.service.AgentService;
-import com.winning.ihs.agentrt.core.agt2ui.A2ui;
-import com.winning.ihs.agentrt.core.agt2ui.A2uiSchema;
+import com.winning.ihs.agentrt.core.agt2ui.A2uiResourceIndex;
+import com.winning.ihs.agentrt.core.agt2ui.A2uiResourceService;
 import com.winning.ihs.agentrt.core.agents.AgentInfo;
-import com.winning.ihs.agentrt.core.config.AgentRTProp;
-import com.winning.ihs.agentrt.core.config.BundleConfig;
 import com.winning.ihs.agentrt.core.skills.SkillService;
 
 /**
@@ -105,66 +102,29 @@ public class AgentController {
     @GetMapping("/a2ui")
     public Result<Map<String, Object>> getA2ui(@RequestParam(required = false) String summary,
                                                  @RequestParam(required = false) String bundle,
+                                                 @RequestParam(required = false) String bundleId,
                                                  @RequestParam(required = false) String agent) {
-        // 判断是否使用摘要模式
         boolean useSummary = summary != null && ("1".equals(summary) || "true".equals(summary));
+        String resolvedBundleId = bundleId != null && !bundleId.isBlank() ? bundleId : bundle;
 
-        // 解析目标 Agent 名称
-        String scanAgent = agent != null ? agent : AgentRTProp.INSTANCE.getDefaultAgent();
-        List<A2uiSchema.A2uiResource> resources = A2ui.INSTANCE.scanResources(scanAgent);
-
-        // 验证指定的 Agent 是否存在
-        if (agent != null) {
+        if (agent != null && !agent.isBlank()) {
             AgentInfo agentInfo = AgentService.INSTANCE.getAgent(agent);
             if (agentInfo == null) {
                 return Result.error(400, "Agent '" + agent + "' not found");
             }
         }
 
-        // 构建 A2UI 资源索引结果（摘要模式或详情模式）
-        Map<String, Object> result = new LinkedHashMap<>();
-        if (useSummary) {
-            result.put("rootsCount", 0);
-            result.put("schemasCount", resources.stream().filter(r -> "schema".equals(r.getType())).count());
-            result.put("templatesCount", resources.stream().filter(r -> "template".equals(r.getType())).count());
-            result.put("examplesCount", resources.stream().filter(r -> "example".equals(r.getType())).count());
-            result.put("invalidJsonFilesCount", 0);
-        } else {
-            result.put("roots", resources.stream().map(A2uiSchema.A2uiResource::getPath).toList());
-            result.put("schemas", resources.stream().filter(r -> "schema".equals(r.getType())).map(A2uiSchema.A2uiResource::getPath).toList());
-            result.put("templates", resources.stream().filter(r -> "template".equals(r.getType())).map(A2uiSchema.A2uiResource::getPath).toList());
-            result.put("examples", resources.stream().filter(r -> "example".equals(r.getType())).map(A2uiSchema.A2uiResource::getPath).toList());
-            result.put("invalidJsonFiles", List.of());
+        A2uiResourceIndex.Index index = A2uiResourceService.filteredIndex(resolvedBundleId);
+        if (agent != null && !agent.isBlank()) {
+            AgentInfo agentInfo = AgentService.INSTANCE.getAgent(agent);
+            index = A2uiResourceService.filterIndexByAgent(index, agentInfo);
         }
 
-        result.put("bundleId", bundle);
+        Map<String, Object> result = useSummary
+                ? A2uiResourceService.toSummary(index)
+                : A2uiResourceService.toDetail(index);
+        result = A2uiResourceService.withFilterMeta(result, resolvedBundleId);
         result.put("agent", agent);
-        result.put("matchedBundles", bundle != null ? 1 : AgentRTProp.INSTANCE.getBundles().size());
-
-        // 构建每个 Bundle 的资源统计信息
-        List<Map<String, Object>> bundles = new ArrayList<>();
-        for (BundleConfig bc : AgentRTProp.INSTANCE.getBundles()) {
-            // 跳过已禁用的 Bundle 和不匹配的 Bundle
-            if (!bc.isEnabled()) continue;
-            if (bundle != null && !bundle.equals(bc.getId())) continue;
-            Map<String, Object> b = new LinkedHashMap<>();
-            b.put("id", bc.getId());
-            b.put("root", bc.getPath());
-            if (useSummary) {
-                b.put("schemasCount", 0);
-                b.put("templatesCount", 0);
-                b.put("examplesCount", 0);
-                b.put("invalidJsonFilesCount", 0);
-            } else {
-                b.put("schemas", List.of());
-                b.put("templates", List.of());
-                b.put("examples", List.of());
-                b.put("invalidJsonFiles", List.of());
-            }
-            bundles.add(b);
-        }
-        result.put("bundles", bundles);
-
         return Result.success(result);
     }
 }
