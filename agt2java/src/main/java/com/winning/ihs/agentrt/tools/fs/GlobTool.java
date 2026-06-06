@@ -9,7 +9,7 @@ import com.winning.ihs.agentrt.tools.base.ToolInfo;
 import org.springframework.ai.tool.annotation.Tool;
 import com.winning.ihs.agentrt.base.server.RequestCtx;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
-import com.winning.ihs.agentrt.core.digitalspace.DigitalSpacePathGuard;
+import com.winning.ihs.agentrt.core.dgspace.DgSpacePathGuard;
 
 import com.winning.ihs.agentrt.core.project.Instance;
 import org.springframework.ai.tool.annotation.ToolParam;
@@ -64,9 +64,9 @@ public class GlobTool {
         try {
             Path baseDir;
             try {
-                baseDir = DigitalSpaceFsPathHelper.resolveReadRoot(path).toAbsolutePath();
-            } catch (DigitalSpacePathGuard.ForbiddenPathException e) {
-                return Map.of("error", DigitalSpaceFsPathHelper.readPathError(e));
+                baseDir = DgSpaceFsPathHelper.resolveReadRoot(path).toAbsolutePath();
+            } catch (DgSpacePathGuard.ForbiddenPathException e) {
+                return Map.of("error", DgSpaceFsPathHelper.readPathError(e));
             }
             if (!Files.isDirectory(baseDir)) {
                 return Map.of("error", "glob path must be a directory: " + baseDir);
@@ -77,7 +77,7 @@ public class GlobTool {
             Path materialsRoot = RequestCtx.currentMaterialsRoot();
             try (var stream = Files.walk(baseDir)) {
                 stream.filter(Files::isRegularFile)
-                      .filter(p -> DigitalSpacePathGuard.isVisibleListingEntry(baseDir, p, materialsRoot))
+                      .filter(p -> DgSpacePathGuard.isVisibleListingEntry(baseDir, p, materialsRoot))
                       .filter(p -> matcher.matches(baseDir.relativize(p)))
                       .forEach(p -> {
                           try {

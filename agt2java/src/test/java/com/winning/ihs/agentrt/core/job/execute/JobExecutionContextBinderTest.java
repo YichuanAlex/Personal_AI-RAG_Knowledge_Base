@@ -25,7 +25,7 @@ class JobExecutionContextBinderTest {
         AgentInfo coordinator = AgentInfo.builder().name("coordinator").build();
         Map<String, Object> opts = new LinkedHashMap<>();
         opts.put("workspace_root", AGENT_ROOT);
-        opts.put("digital_space_agent_id", "coordinator");
+        opts.put("dgspace_agent_id", "coordinator");
         coordinator.setOptions(opts);
         svc.getAgentRegistry().put("coordinator", coordinator);
     }

@@ -1,9 +1,7 @@
 package com.winning.ihs.agentrt.tools.cli;
 
-import com.winning.ihs.agentrt.core.config.AgentRTProp;
-import com.winning.ihs.agentrt.core.config.BundleConfig;
-import com.winning.ihs.agentrt.core.digitalspace.DigitalSpacePathResolver;
-import com.winning.ihs.agentrt.core.resource.ResourceRoot;
+import com.winning.ihs.agentrt.core.dgspace.DgSpacePathResolver;
+import com.winning.ihs.agentrt.core.bundle.BundleRef;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -17,9 +15,7 @@ import java.util.Map;
 import java.util.stream.Stream;
 
 /**
- * 扫描数字空间 ResourceRoot 与 legacy Bundle 下的 tools/ 目录。
- *
- * <p>覆盖：system、agents 下 .agent、doppel 用户 resource（分身公共）、doppel 分身 .agent（分身专属）。
+ * 扫描数字空间 BundleRef 下的 tools/ 目录。
  */
 public final class CliToolScanner {
 
@@ -27,42 +23,30 @@ public final class CliToolScanner {
 
     private CliToolScanner() {}
 
-    static List<CliToolEntry> scanAll(List<ResourceRoot> roots, List<BundleConfig> bundles) {
+    public static List<CliToolEntry> scanRoots(List<BundleRef> roots) {
         List<CliToolEntry> collected = new ArrayList<>();
         if (roots != null) {
-            for (ResourceRoot root : roots) {
-                collected.addAll(scanResourceRoot(root.path(), root.sourceId(), root.priority()));
-            }
-        }
-        if (bundles != null) {
-            for (BundleConfig bundle : bundles) {
-                if (bundle == null || !bundle.isEnabled() || bundle.getPath() == null || bundle.getPath().isBlank()) {
-                    continue;
-                }
-                Path bundlePath = Path.of(bundle.getPath());
-                if (!Files.isDirectory(bundlePath)) {
-                    continue;
-                }
-                collected.addAll(scanResourceRoot(bundlePath, "bundle-" + bundle.getId(), 0));
+            for (BundleRef root : roots) {
+                collected.addAll(scanResourceRoot(root.path(), root.bundleId(), root.priority()));
             }
         }
         return dedupeByExposeAs(collected);
     }
 
-    static List<CliToolEntry> scanResourceRoot(Path root, String sourceId, int priority) {
+    public static List<CliToolEntry> scanResourceRoot(Path root, String bundleId, int priority) {
         if (root == null || !Files.isDirectory(root)) {
             return List.of();
         }
         List<CliToolEntry> found = new ArrayList<>();
-        scanToolsAt(root.resolve("tools"), sourceId, priority, found);
-        Path nested = DigitalSpacePathResolver.resolveResourceRoot(root);
-        if (!nested.equals(root)) {
-            scanToolsAt(nested.resolve("tools"), sourceId, priority, found);
+        scanToolsAt(root.resolve("tools"), bundleId, priority, found);
+        Path nested = DgSpacePathResolver.nestedSharedDir(root);
+        if (nested != null) {
+            scanToolsAt(nested.resolve("tools"), bundleId, priority, found);
         }
         return found;
     }
 
-    private static void scanToolsAt(Path toolsRoot, String sourceId, int priority, List<CliToolEntry> found) {
+    private static void scanToolsAt(Path toolsRoot, String bundleId, int priority, List<CliToolEntry> found) {
         if (toolsRoot == null || !Files.isDirectory(toolsRoot)) {
             return;
         }
@@ -72,12 +56,12 @@ public final class CliToolScanner {
                     continue;
                 }
                 String name = child.getFileName().toString();
-                if (name.startsWith(".") || DigitalSpacePathResolver.isHiddenOrResourceDir(name)) {
+                if (name.startsWith(".") || DgSpacePathResolver.isHiddenOrSharedDir(name)) {
                     continue;
                 }
                 Path manifest = child.resolve("tool.yaml");
                 if (Files.isRegularFile(manifest)) {
-                    found.addAll(CliToolManifestParser.parseFile(manifest, sourceId, priority));
+                    found.addAll(CliToolManifestParser.parseFile(manifest, bundleId, priority));
                 }
             }
         } catch (IOException e) {
@@ -85,7 +69,7 @@ public final class CliToolScanner {
         }
     }
 
-    static List<CliToolEntry> dedupeByExposeAs(List<CliToolEntry> entries) {
+    public static List<CliToolEntry> dedupeByExposeAs(List<CliToolEntry> entries) {
         Map<String, CliToolEntry> map = new LinkedHashMap<>();
         for (CliToolEntry entry : entries) {
             if (entry.exposeAs() == null || entry.exposeAs().isBlank()) {
@@ -99,16 +83,5 @@ public final class CliToolScanner {
             map.put(entry.exposeAs(), entry);
         }
         return List.copyOf(map.values());
-    }
-
-    static List<CliToolEntry> scanConfiguredWorkspace() {
-        AgentRTProp props = AgentRTProp.INSTANCE;
-        List<ResourceRoot> roots = List.of();
-        try {
-            roots = com.winning.ihs.agentrt.core.digitalspace.DigitalSpaceRuntimeContext.resolveAllResourceRoots();
-        } catch (IOException e) {
-            log.warn("resolveAllResourceRoots failed: {}", e.getMessage());
-        }
-        return scanAll(roots, props.getBundles());
     }
 }

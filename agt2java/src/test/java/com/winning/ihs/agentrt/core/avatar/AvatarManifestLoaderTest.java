@@ -1,6 +1,6 @@
 package com.winning.ihs.agentrt.core.avatar;
 
-import com.winning.ihs.agentrt.core.digitalspace.AvatarSpaceScanner;
+import com.winning.ihs.agentrt.core.dgspace.AvatarSpaceScanner;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 

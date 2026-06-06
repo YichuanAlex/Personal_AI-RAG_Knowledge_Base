@@ -25,7 +25,7 @@ class MemoryWorkspaceScopeTest {
         AgentInfo info = new AgentInfo();
         info.setName("display-name");
         Map<String, Object> opts = new LinkedHashMap<>();
-        opts.put(MemoryWorkspaceScope.OPTION_DIGITAL_SPACE_AGENT_ID, "repo-agent-id");
+        opts.put(MemoryWorkspaceScope.OPTION_DGSPACE_AGENT_ID, "repo-agent-id");
         info.setOptions(opts);
 
         assertThat(MemoryWorkspaceScope.resolveFromAgent(info)).isEqualTo("agent:repo-agent-id");
@@ -40,7 +40,7 @@ class MemoryWorkspaceScopeTest {
 
         AgentInfo b = new AgentInfo();
         b.setName("agent-b");
-        b.setOptions(Map.of(MemoryWorkspaceScope.OPTION_DIGITAL_SPACE_AGENT_ID, "dir-b"));
+        b.setOptions(Map.of(MemoryWorkspaceScope.OPTION_DGSPACE_AGENT_ID, "dir-b"));
         AgentRegistry.register("agent-b", b);
 
         String scope = MemoryWorkspaceScope.resolveFromSessionMessages(List.of(u1, u2));

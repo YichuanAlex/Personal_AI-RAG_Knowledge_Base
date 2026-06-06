@@ -1,6 +1,8 @@
 package com.winning.ihs.agentrt.tools.cli;
 
-import com.winning.ihs.agentrt.core.resource.ResourceRoot;
+import com.winning.ihs.agentrt.core.config.AgentRTProp;
+import com.winning.ihs.agentrt.core.bundle.BundleScopeService;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -18,14 +20,16 @@ class CliToolServiceTest {
     Path tempDir;
 
     private CliToolService service;
+    private BundleScopeService scopeService;
 
     @BeforeEach
-    void setUp() {
-        service = new CliToolService();
-    }
+    void setUp() throws Exception {
+        AgentRTProp props = AgentRTProp.INSTANCE;
+        props.setRootDir(tempDir.toString());
+        props.getDgSpace().setRepoRoot(".");
+        props.getDgSpace().getSystem().setLocal("system");
+        props.getDgSpace().getSystem().setUrl(null);
 
-    @Test
-    void refreshBuildsCallbacksFromRoots() throws Exception {
         Path systemRoot = tempDir.resolve("system");
         Path pkg = systemRoot.resolve("tools/demo_tool");
         Files.createDirectories(pkg);
@@ -49,8 +53,18 @@ class CliToolServiceTest {
                       properties: {}
                 """);
 
-        service.refresh(List.of(new ResourceRoot(systemRoot, 0, "system")));
+        scopeService = new BundleScopeService();
+        service = new CliToolService(scopeService);
+        scopeService.getCurrentBundle();
+    }
 
+    @AfterEach
+    void tearDown() {
+        scopeService.invalidateAll();
+    }
+
+    @Test
+    void loadsCallbacksFromCurrentScope() {
         assertThat(service.getToolCount()).isEqualTo(1);
         List<ToolCallback> callbacks = service.getToolCallbacks();
         assertThat(callbacks).hasSize(1);

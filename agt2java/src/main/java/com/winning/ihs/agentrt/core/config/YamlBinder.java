@@ -89,7 +89,7 @@ class YamlBinder {
             ExtendedConfigBinder.bindAvatar(props, root);
 
             // Digital space
-            ExtendedConfigBinder.bindDigitalSpace(props, root);
+            ExtendedConfigBinder.bindDgSpace(props, root);
 
             // Tools
             ExtendedConfigBinder.bindTools(props, (Map<String, Object>) root.get("tools"));

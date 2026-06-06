@@ -3,8 +3,8 @@ package com.winning.ihs.agentrt.tools.cli;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
-import com.winning.ihs.agentrt.core.digitalspace.DigitalSpaceRuntimeContext;
-import com.winning.ihs.agentrt.core.resource.ResourceRoot;
+import com.winning.ihs.agentrt.core.dgspace.DgSpaceRuntimeContext;
+import com.winning.ihs.agentrt.core.bundle.BundleScopeService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -22,26 +22,26 @@ class CliToolDspaceIntegrationTest {
     private static final ObjectMapper JSON = new ObjectMapper();
 
     private CliToolService service;
+    private BundleScopeService scopeService;
     private String originalRepoRoot;
 
     @BeforeEach
     void setUp() throws Exception {
-        service = new CliToolService();
+        scopeService = new BundleScopeService();
+        service = new CliToolService(scopeService);
         AgentRTProp props = AgentRTProp.INSTANCE;
-        originalRepoRoot = props.getDigitalSpace().getRepoRoot();
+        originalRepoRoot = props.getDgSpace().getRepoRoot();
         Path dspace = Path.of("/Users/admin/Documents/agentrt/agentrt/dgspace").toAbsolutePath().normalize();
-        props.getDigitalSpace().setRepoRoot(dspace.toString());
-        props.getDigitalSpace().getSystem().setUrl(null);
-        props.getDigitalSpace().getAgents().setUrl(null);
-        props.getDigitalSpace().getDoppel().setBaseUrl(null);
-
-        List<ResourceRoot> roots = DigitalSpaceRuntimeContext.resolveAllResourceRoots();
-        service.refresh(roots);
+        props.getDgSpace().setRepoRoot(dspace.toString());
+        props.getDgSpace().getSystem().setUrl(null);
+        props.getDgSpace().getAgents().setUrl(null);
+        props.getDgSpace().getDoppel().setBaseUrl(null);
+        scopeService.getCurrentBundle();
     }
 
     @org.junit.jupiter.api.AfterEach
     void tearDown() {
-        AgentRTProp.INSTANCE.getDigitalSpace().setRepoRoot(originalRepoRoot);
+        AgentRTProp.INSTANCE.getDgSpace().setRepoRoot(originalRepoRoot);
     }
 
     @Test

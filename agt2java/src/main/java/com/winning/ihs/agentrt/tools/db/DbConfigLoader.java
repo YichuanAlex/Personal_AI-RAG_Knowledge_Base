@@ -3,8 +3,9 @@ package com.winning.ihs.agentrt.tools.db;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.winning.ihs.agentrt.core.bundle.BundleRuntime;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
-import com.winning.ihs.agentrt.core.config.BundleConfig;
+import com.winning.ihs.agentrt.core.dgspace.DgSpacePathResolver;
 import org.yaml.snakeyaml.Yaml;
 
 import java.io.InputStream;
@@ -16,19 +17,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/**
- * DB configuration loader — handles db_connection.yaml discovery and validation.
- * Extracted from DbQueryTool.
- */
+/** 在数字空间 system/agents 下查找 db_connection.yaml。 */
 class DbConfigLoader {
 
     private static final Logger log = LoggerFactory.getLogger(DbConfigLoader.class);
     private static final String DB_CONFIG_FILENAME = "db_connection.yaml";
 
-    /**
-     * 是否存在可用的 db_connection.yaml 配置（对齐 TS DbQueryTool.hasConfig 语义）。
-     * 规则：在启用 bundle 下查找 db_connection.yaml，并校验至少一个有效数据源。
-     */
     static boolean hasConfig() {
         Optional<Path> configPathOpt = findDbConfigPath();
         if (configPathOpt.isEmpty()) {
@@ -54,16 +48,28 @@ class DbConfigLoader {
     }
 
     static Optional<Path> findDbConfigPath() {
+        if (!BundleRuntime.isDgSpaceEnabled()) {
+            return Optional.empty();
+        }
+        AgentRTProp props = AgentRTProp.INSTANCE;
         List<Path> candidates = new ArrayList<>();
-        for (BundleConfig bundle : AgentRTProp.INSTANCE.getBundles()) {
-            if (!bundle.isEnabled() || bundle.getPath() == null || bundle.getPath().isBlank()) continue;
-            Path bundlePath = Path.of(bundle.getPath());
-            candidates.add(bundlePath.resolve("dbs").resolve(DB_CONFIG_FILENAME));
-            candidates.add(bundlePath.resolve(DB_CONFIG_FILENAME));
+        Path system = DgSpacePathResolver.systemRepo(props);
+        candidates.add(system.resolve("dbs").resolve(DB_CONFIG_FILENAME));
+        candidates.add(system.resolve(DB_CONFIG_FILENAME));
+        Path agentsRoot = DgSpacePathResolver.agentsRepo(props);
+        if (Files.isDirectory(agentsRoot)) {
+            try (var stream = Files.list(agentsRoot)) {
+                for (Path agentDir : stream.filter(Files::isDirectory).sorted().toList()) {
+                    Path dotAgent = agentDir.resolve(DgSpacePathResolver.AGENT_CONFIG_DIR);
+                    candidates.add(dotAgent.resolve("dbs").resolve(DB_CONFIG_FILENAME));
+                }
+            } catch (Exception ignored) {
+                // skip
+            }
         }
         candidates.sort(Comparator.comparing(Path::toString));
         for (Path candidate : candidates) {
-            if (Files.exists(candidate) && Files.isRegularFile(candidate)) {
+            if (Files.isRegularFile(candidate)) {
                 return Optional.of(candidate);
             }
         }

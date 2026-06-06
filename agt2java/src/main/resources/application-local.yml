@@ -31,7 +31,7 @@ mcp:
     enabled: true
 
 
-digital_space:
+dgspace:
   repo_root: /Users/admin/Documents/agentrt/agentrt/dgspace
   sync:
     pull_interval: 300

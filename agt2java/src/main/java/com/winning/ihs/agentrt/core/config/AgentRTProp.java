@@ -44,7 +44,7 @@ public class AgentRTProp {
     private LogsConfig logs = new LogsConfig(); // 日志配置
     private JobEnabledConfig job = new JobEnabledConfig(); // 定时任务配置
     private AvatarConfig avatar = new AvatarConfig(); // 数字分身配置
-    private DigitalSpaceConfig digitalSpace = new DigitalSpaceConfig(); // 数字空间配置
+    private DgSpaceConfig dgSpace = new DgSpaceConfig(); // 数字空间配置
     private String model; // 默认主模型名称
     private String smallModel; // 默认小模型名称（用于轻量任务）
     private String language = "en"; // 系统语言设置
@@ -91,8 +91,8 @@ public class AgentRTProp {
     public LogsConfig getLogs() { return logs; }
     public JobEnabledConfig getJob() { return job; }
     public AvatarConfig getAvatar() { return avatar; }
-    public DigitalSpaceConfig getDigitalSpace() { return digitalSpace; }
-    public void setDigitalSpace(DigitalSpaceConfig digitalSpace) { this.digitalSpace = digitalSpace; }
+    public DgSpaceConfig getDgSpace() { return dgSpace; }
+    public void setDgSpace(DgSpaceConfig dgSpace) { this.dgSpace = dgSpace; }
     public String getModel() { return model; }
     public void setModel(String model) { this.model = model; }
     public String getSmallModel() { return smallModel; }

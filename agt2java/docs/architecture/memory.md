@@ -63,7 +63,7 @@ memory:
 | 存库值 | 含义 |
 |--------|------|
 | `''` / `global` | 用户级通用（身份、跨 agent 偏好） |
-| `agent:{agentDirId}` | 应用智能体（Git 目录 ID，见 `AgentInfo.options.digital_space_agent_id`） |
+| `agent:{agentDirId}` | 应用智能体（Git 目录 ID，见 `AgentInfo.options.dgspace_agent_id`） |
 | `avatar:{avatarDir}` | 数字分身 |
 
 - **每轮 prompt** 按当前 agent 刷新 `RequestCtx.workspaceScope`（不固化到 session）

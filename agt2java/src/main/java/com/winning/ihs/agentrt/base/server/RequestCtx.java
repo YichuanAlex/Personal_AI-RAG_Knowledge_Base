@@ -1,6 +1,6 @@
 package com.winning.ihs.agentrt.base.server;
 
-import com.winning.ihs.agentrt.core.digitalspace.DigitalSpaceSpaceRef;
+import com.winning.ihs.agentrt.core.dgspace.DgSpaceSpaceRef;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -19,7 +19,7 @@ public class RequestCtx {
     private String userId;
     private String providerId;
     private String workspaceScope;
-    private DigitalSpaceSpaceRef digitalSpaceRef;
+    private DgSpaceSpaceRef dgSpaceRef;
     private Path skillReadRoot;
     /** 前端 ?directory= 传入的会话目录，不随数字空间 agent 绑定而改变 */
     private String sessionDirectory;
@@ -61,20 +61,20 @@ public class RequestCtx {
         }
     }
 
-    public static void setDigitalSpaceRef(DigitalSpaceSpaceRef ref) {
+    public static void setDgSpaceRef(DgSpaceSpaceRef ref) {
         RequestCtx ctx = getCurrent();
         if (ctx != null) {
-            ctx.digitalSpaceRef = ref;
+            ctx.dgSpaceRef = ref;
         }
     }
 
-    public static DigitalSpaceSpaceRef currentDigitalSpaceRef() {
+    public static DgSpaceSpaceRef currentDgSpaceRef() {
         RequestCtx ctx = getCurrent();
-        return ctx != null ? ctx.digitalSpaceRef : null;
+        return ctx != null ? ctx.dgSpaceRef : null;
     }
 
     public static Path currentMaterialsRoot() {
-        DigitalSpaceSpaceRef ref = currentDigitalSpaceRef();
+        DgSpaceSpaceRef ref = currentDgSpaceRef();
         return ref != null ? ref.materialsRoot() : null;
     }
 

@@ -2,15 +2,18 @@ package com.winning.ihs.agentrt.tools.interact;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.winning.ihs.agentrt.core.config.AgentRTProp;
-import com.winning.ihs.agentrt.core.config.BundleConfig;
-import com.winning.ihs.agentrt.core.resource.ResourceScanner;
-import com.winning.ihs.agentrt.core.resource.ResourceService;
+import com.winning.ihs.agentrt.base.service.AgentService;
+import com.winning.ihs.agentrt.core.agents.AgentInfo;
+import com.winning.ihs.agentrt.core.agents.AgentResourceAllow;
+import com.winning.ihs.agentrt.core.bundle.BundleScopeService;
+import com.winning.ihs.agentrt.core.bundle.BundleRuntime;
+import com.winning.ihs.agentrt.tools.base.ContextHolder;
+import com.winning.ihs.agentrt.core.bundle.BundleContentScanner;
+import com.winning.ihs.agentrt.core.bundle.ScopedBundle;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
@@ -84,9 +87,11 @@ public final class A2uiCatalogResolver {
     }
 
     private static FormMeta findInDir(Path a2uiDir, String target) {
+        AgentInfo agent = resolveCurrentAgent();
         for (Path file : listTemplateFiles(a2uiDir)) {
             FormMeta meta = parseFile(file);
             if (meta == null) continue;
+            if (!isTemplateVisible(agent, meta, file)) continue;
             if (matchesTarget(meta, target, file)) {
                 return meta;
             }
@@ -164,14 +169,39 @@ public final class A2uiCatalogResolver {
 
     private static TemplateHit findTemplateInDir(A2uiDir dir, String target) {
         if (!Files.isDirectory(dir.path)) return null;
+        AgentInfo agent = resolveCurrentAgent();
         for (Path file : listTemplateFiles(dir.path)) {
             FormMeta meta = parseFile(file);
             if (meta == null) continue;
+            if (!isTemplateVisible(agent, meta, file)) continue;
             if (matchesTarget(meta, target, file)) {
                 return new TemplateHit(file, dir.bundleId, meta);
             }
         }
         return null;
+    }
+
+    private static boolean isTemplateVisible(AgentInfo agent, FormMeta meta, Path file) {
+        if (!AgentResourceAllow.isVisibleA2ui(agent, meta.formId)) {
+            return false;
+        }
+        if (meta.surfaceId != null && !meta.surfaceId.equals(meta.formId)
+                && !AgentResourceAllow.isVisibleA2ui(agent, meta.surfaceId)) {
+            return false;
+        }
+        String fileStem = stripExt(file.getFileName().toString());
+        if (!fileStem.equals(meta.formId) && !AgentResourceAllow.isVisibleA2ui(agent, fileStem)) {
+            return false;
+        }
+        return true;
+    }
+
+    private static AgentInfo resolveCurrentAgent() {
+        String agentName = ContextHolder.getAgentName();
+        if (agentName == null || agentName.isBlank() || AgentService.INSTANCE == null) {
+            return null;
+        }
+        return AgentService.INSTANCE.getAgent(agentName);
     }
 
     private static List<Path> listTemplateFiles(Path a2uiDir) {
@@ -199,60 +229,29 @@ public final class A2uiCatalogResolver {
     }
 
     private static List<A2uiDir> bundleA2uiDirs() {
+        if (!BundleRuntime.isDgSpaceEnabled() || BundleScopeService.INSTANCE == null) {
+            return List.of();
+        }
+        ScopedBundle bundle = BundleScopeService.INSTANCE.getCurrentBundle();
         List<A2uiDir> dirs = new ArrayList<>();
         Set<Path> seen = new HashSet<>();
-        if (ResourceService.isDigitalSpaceEnabled()) {
-            for (A2uiDir dir : digitalSpaceA2uiDirs()) {
-                if (seen.add(dir.path.normalize())) {
-                    dirs.add(dir);
-                }
-            }
-        }
-        for (A2uiDir dir : legacyBundleA2uiDirs()) {
-            if (seen.add(dir.path.normalize())) {
-                dirs.add(dir);
-            }
-        }
-        return dirs;
-    }
-
-    private static List<A2uiDir> legacyBundleA2uiDirs() {
-        List<A2uiDir> dirs = new ArrayList<>();
-        Set<Path> seen = new HashSet<>();
-        List<BundleConfig> bundles = AgentRTProp.INSTANCE.getBundles();
-        if (bundles == null) return List.of();
-        for (BundleConfig b : bundles) {
-            if (b == null || !b.isEnabled() || b.getPath() == null || b.getPath().isBlank()) continue;
-            Path root = Paths.get(b.getPath().trim()).toAbsolutePath().normalize();
-            Path a2uiDir = root.getFileName() != null && "a2ui".equalsIgnoreCase(root.getFileName().toString())
-                    ? root
-                    : root.resolve("a2ui").normalize();
-            if (!Files.isDirectory(a2uiDir) || !seen.add(a2uiDir)) continue;
-            dirs.add(new A2uiDir(b.getId(), a2uiDir));
-        }
-        return dirs;
-    }
-
-    private static List<A2uiDir> digitalSpaceA2uiDirs() {
-        if (ResourceService.INSTANCE == null) return List.of();
-        if (ResourceService.INSTANCE.getA2uiDirs().isEmpty()) {
-            ResourceService.INSTANCE.scanAll();
-        }
-        List<A2uiDir> dirs = new ArrayList<>();
-        Set<Path> seen = new HashSet<>();
-        for (ResourceScanner.A2uiScanDir scanDir : ResourceService.INSTANCE.getA2uiDirs()) {
+        for (BundleContentScanner.A2uiScanDir scanDir : bundle.a2uiDirs()) {
             Path root = scanDir.path();
-            if (!Files.isDirectory(root)) continue;
+            if (!Files.isDirectory(root)) {
+                continue;
+            }
             try (var stream = Files.list(root)) {
                 for (Path child : stream.filter(Files::isDirectory).sorted().toList()) {
-                    if (!seen.add(child.normalize())) continue;
-                    dirs.add(new A2uiDir(scanDir.sourceId() + "/" + child.getFileName(), child));
+                    if (!seen.add(child.normalize())) {
+                        continue;
+                    }
+                    dirs.add(new A2uiDir(scanDir.bundleId() + "/" + child.getFileName(), child));
                 }
             } catch (IOException ignored) {
                 // skip invalid a2ui root
             }
             if (seen.add(root.normalize())) {
-                dirs.add(new A2uiDir(scanDir.sourceId(), root));
+                dirs.add(new A2uiDir(scanDir.bundleId(), root));
             }
         }
         return dirs;

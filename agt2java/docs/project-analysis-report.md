@@ -149,7 +149,7 @@ Interact 恢复：`ResumeWorker → mainLoopPublic`
 
 ### 5.3 配置体系
 
-`agentrt.yaml` + `application.yml` + 环境变量 → `YamlBinder` → `AgentRTProp`（静态单例），覆盖 server/datasources/memory/compaction/stability/provider/mcp/agent/permission/digitalSpace 全量配置。
+`agentrt.yaml` + `application.yml` + 环境变量 → `YamlBinder` → `AgentRTProp`（静态单例），覆盖 server/datasources/memory/compaction/stability/provider/mcp/agent/permission/dgSpace 全量配置。
 
 ### 5.4 智能体与 Skills
 

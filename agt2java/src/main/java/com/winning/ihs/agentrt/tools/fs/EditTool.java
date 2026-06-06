@@ -8,7 +8,7 @@ import com.winning.ihs.agentrt.tools.base.ToolDefintion;
 import com.winning.ihs.agentrt.tools.base.ToolInfo;
 import org.springframework.ai.tool.annotation.Tool;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
-import com.winning.ihs.agentrt.core.digitalspace.DigitalSpacePathGuard;
+import com.winning.ihs.agentrt.core.dgspace.DgSpacePathGuard;
 
 import org.springframework.ai.tool.annotation.ToolParam;
 
@@ -62,9 +62,9 @@ public class EditTool {
         try {
             Path target;
             try {
-                target = DigitalSpaceFsPathHelper.resolveWritePath(path);
-            } catch (DigitalSpacePathGuard.ForbiddenPathException e) {
-                return Map.of("error", DigitalSpaceFsPathHelper.readPathError(e), "path", path);
+                target = DgSpaceFsPathHelper.resolveWritePath(path);
+            } catch (DgSpacePathGuard.ForbiddenPathException e) {
+                return Map.of("error", DgSpaceFsPathHelper.readPathError(e), "path", path);
             }
             String content = Files.readString(target);
 

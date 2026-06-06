@@ -197,6 +197,17 @@ class AgentCoordinationTest {
             AgentInfo withTools = AgentRegistry.get("explore");
             assertThat(AgentResourceAllow.hasExplicitPolicy(withTools)).isTrue();
 
+            AgentInfo allowStarDeny = AgentInfo.builder()
+                    .name("scoped")
+                    .tools(ToolsPolicy.builder()
+                            .allow(java.util.List.of("*"))
+                            .deny(java.util.List.of("bash"))
+                            .build())
+                    .options(Map.of())
+                    .build();
+            assertThat(AgentResourceAllow.hasToolPolicy(allowStarDeny)).isTrue();
+            assertThat(AgentResourceAllow.hasExplicitPolicy(allowStarDeny)).isTrue();
+
             AgentInfo withMcp = AgentInfo.builder()
                     .name("mcp_only")
                     .mcp(McpPolicy.builder()

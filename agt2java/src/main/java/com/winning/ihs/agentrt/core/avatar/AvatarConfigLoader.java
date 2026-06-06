@@ -4,7 +4,7 @@ import com.winning.ihs.agentrt.base.service.AgentFileParser;
 import com.winning.ihs.agentrt.core.agents.*;
 import com.winning.ihs.agentrt.core.config.AvatarAuthConfig;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
-import com.winning.ihs.agentrt.core.digitalspace.AvatarSpaceScanner;
+import com.winning.ihs.agentrt.core.dgspace.AvatarSpaceScanner;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.yaml.snakeyaml.Yaml;

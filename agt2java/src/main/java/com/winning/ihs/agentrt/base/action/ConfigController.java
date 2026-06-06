@@ -5,10 +5,11 @@ import org.slf4j.LoggerFactory;
 
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.bundle.BundlePullScheduler;
-import com.winning.ihs.agentrt.core.bundle.GitBundleSyncer;
+import com.winning.ihs.agentrt.core.bundle.BundlePullScheduler;
+import com.winning.ihs.agentrt.core.bundle.BundleRuntime;
 import com.winning.ihs.agentrt.core.avatar.AvatarService;
-import com.winning.ihs.agentrt.core.digitalspace.DigitalSpaceRepoType;
-import com.winning.ihs.agentrt.core.digitalspace.DigitalSpaceSyncService;
+import com.winning.ihs.agentrt.core.dgspace.DgSpaceRepoType;
+import com.winning.ihs.agentrt.core.dgspace.DgSpaceSyncService;
 import com.winning.ihs.agentrt.base.model.Result;
 import com.winning.ihs.agentrt.base.service.ProviderService;
 import org.springframework.web.bind.annotation.*;
@@ -115,15 +116,13 @@ public class ConfigController {
     }
 
     /**
-     * POST /config/reload — git pull bundles 并重载 Agent/Skill 状态。
+     * POST /config/reload — 失效数字空间 Bundle 缓存并重扫 Agent。
      */
     @PostMapping("/reload")
     public Result<Map<String, String>> reloadConfig() {
         log.info("Config reload requested");
         try {
-            GitBundleSyncer.ensureConfiguredBundles();
-            GitBundleSyncer.syncAllBundles(AgentRTProp.INSTANCE.getBundles(), GitBundleSyncer.configBaseDir());
-            BundlePullScheduler.reloadAllBundles();
+            BundlePullScheduler.reloadBundles();
         } catch (Exception e) {
             log.warn("Config reload partial failure: {}", e.getMessage());
         }
@@ -131,33 +130,37 @@ public class ConfigController {
     }
 
     /**
-     * POST /config/digital-space/sync — 同步数字空间 Git 仓库。
+     * POST /config/dgspace/sync — 同步数字空间 Git 仓库。
      */
-    @PostMapping("/digital-space/sync")
-    public Result<Map<String, String>> syncDigitalSpace(
+    @PostMapping("/dgspace/sync")
+    public Result<Map<String, String>> syncDgSpace(
             @RequestParam(defaultValue = "agents") String type,
             @RequestParam(required = false) String userId) {
         AgentRTProp props = AgentRTProp.INSTANCE;
-        if (!props.getDigitalSpace().isConfigured()) {
-            return Result.error(400, "digital_space not configured");
+        if (!props.getDgSpace().isConfigured()) {
+            return Result.error(400, "dgspace not configured");
         }
-        if (!DigitalSpaceSyncService.isGitSyncEnabled(props)) {
-            return Result.error(400, "digital_space.sync.git_enabled is false");
+        if (!DgSpaceSyncService.isGitSyncEnabled(props)) {
+            return Result.error(400, "dgspace.sync.git_enabled is false");
         }
-        DigitalSpaceRepoType repoType;
+        DgSpaceRepoType repoType;
         try {
-            repoType = DigitalSpaceRepoType.valueOf(type.toUpperCase());
+            repoType = DgSpaceRepoType.valueOf(type.toUpperCase());
         } catch (IllegalArgumentException e) {
             return Result.error(400, "type must be system, agents, or doppel");
         }
-        if (repoType == DigitalSpaceRepoType.DOPPEL && (userId == null || userId.isBlank())) {
+        if (repoType == DgSpaceRepoType.DOPPEL && (userId == null || userId.isBlank())) {
             return Result.error(400, "userId is required for type=doppel");
         }
         try {
-            boolean changed = DigitalSpaceSyncService.pullRepo(props, repoType, userId);
-            if (repoType == DigitalSpaceRepoType.AGENTS && changed) {
-                BundlePullScheduler.reloadAllBundles();
-            } else if (repoType == DigitalSpaceRepoType.DOPPEL && changed) {
+            boolean changed = DgSpaceSyncService.pullRepo(props, repoType, userId);
+            if (repoType == DgSpaceRepoType.AGENTS && changed) {
+                BundlePullScheduler.reloadBundles();
+            } else if (repoType == DgSpaceRepoType.SYSTEM && changed) {
+                if (BundleRuntime.INSTANCE != null) {
+                    BundleRuntime.INSTANCE.invalidateCache();
+                }
+            } else if (repoType == DgSpaceRepoType.DOPPEL && changed) {
                 AvatarService.invalidateUser(userId);
             }
             Map<String, String> result = new LinkedHashMap<>();

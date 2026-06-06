@@ -198,8 +198,7 @@ public class SkillFmt {
     public static List<SkillInfo> filterForAgent(List<SkillInfo> skills, AgentInfo agent) {
         String agentName = agent != null ? agent.getName() : null;
         return filterByAgent(skills, agentName).stream()
-                .filter(s -> agent == null
-                        || AgentResourceAllow.actionForSkill(agent, s.getName()) != AgentResourceAllow.Action.DENY)
+                .filter(s -> AgentResourceAllow.isVisibleSkill(agent, s.getName()))
                 .collect(Collectors.toList());
     }
 

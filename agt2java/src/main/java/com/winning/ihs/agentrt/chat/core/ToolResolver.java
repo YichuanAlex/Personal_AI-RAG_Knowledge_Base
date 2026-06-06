@@ -7,6 +7,8 @@ import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.agents.AgentInfo;
 import com.winning.ihs.agentrt.core.agents.AgentResourceAllow;
 import com.winning.ihs.agentrt.core.mcpsdk.McpClientService;
+import com.winning.ihs.agentrt.core.bundle.BundleScopeService;
+import com.winning.ihs.agentrt.core.bundle.BundleRuntime;
 import com.winning.ihs.agentrt.tools.cli.CliToolService;
 import org.springframework.ai.tool.ToolCallback;
 
@@ -44,7 +46,11 @@ public class ToolResolver {
         boolean mcpSearchMode = false;
         try {
             if (McpClientService.INSTANCE != null) {
-                List<ToolCallback> mcpTools = McpClientService.INSTANCE.getToolCallbacks();
+                if (BundleScopeService.INSTANCE != null && BundleRuntime.isDgSpaceEnabled()) {
+                    BundleScopeService.INSTANCE.ensureScopeMcpsConnected();
+                }
+                List<ToolCallback> mcpTools = filterMcpToolsByScope(
+                        McpClientService.INSTANCE.getToolCallbacks(), agent);
                 mcpToolCount = (mcpTools != null) ? mcpTools.size() : 0;
                 int threshold = AgentRTProp.INSTANCE.getMcpSearchThreshold();
 
@@ -76,7 +82,7 @@ public class ToolResolver {
         boolean cliSearchMode = false;
         try {
             if (CliToolService.INSTANCE != null) {
-                List<ToolCallback> cliTools = CliToolService.INSTANCE.getToolCallbacks();
+                List<ToolCallback> cliTools = CliToolService.INSTANCE.getToolCallbacksForAgent(agent);
                 cliToolCount = cliTools != null ? cliTools.size() : 0;
                 int cliThreshold = AgentRTProp.INSTANCE.getCliSearchThreshold();
 
@@ -107,12 +113,11 @@ public class ToolResolver {
                 mcpToolCount, mcpSearchMode, injectedMcpToolNames,
                 cliToolCount, cliSearchMode, injectedCliToolNames);
 
-        if (agent != null && AgentResourceAllow.hasExplicitPolicy(agent)) {
+        if (agent != null && (AgentResourceAllow.hasToolPolicy(agent) || AgentResourceAllow.hasMcpPolicy(agent))) {
             callbacks = callbacks.stream()
-                    .filter(cb -> AgentResourceAllow.actionForResource(agent, cb.getToolDefinition().name())
-                            == AgentResourceAllow.Action.ALLOW)
+                    .filter(cb -> AgentResourceAllow.isCallableTool(agent, cb.getToolDefinition().name()))
                     .collect(Collectors.toList());
-            log.info("Agent {} policy applied, {} callbacks remaining",
+            log.info("Agent {} resource policy applied, {} callbacks remaining",
                     agent.getName(), callbacks.size());
         }
 
@@ -164,5 +169,38 @@ public class ToolResolver {
         }
         List<String> allow = agent.getTools().getAllow();
         return allow != null && !allow.isEmpty() && !allow.contains("*");
+    }
+
+    private static List<ToolCallback> filterMcpToolsByScope(List<ToolCallback> mcpTools, AgentInfo agent) {
+        if (mcpTools == null || mcpTools.isEmpty()) {
+            return List.of();
+        }
+        List<ToolCallback> scoped = mcpTools;
+        if (BundleScopeService.INSTANCE != null && BundleRuntime.isDgSpaceEnabled()) {
+            Set<String> allowedServers = BundleScopeService.INSTANCE.getCurrentMcpServerNames();
+            if (allowedServers.isEmpty()) {
+                return List.of();
+            }
+            scoped = mcpTools.stream()
+                    .filter(cb -> allowedServers.contains(extractMcpServerName(cb.getToolDefinition().name())))
+                    .collect(Collectors.toList());
+        }
+        if (agent != null && (AgentResourceAllow.hasToolPolicy(agent) || AgentResourceAllow.hasMcpPolicy(agent))) {
+            scoped = scoped.stream()
+                    .filter(cb -> AgentResourceAllow.isCallableTool(agent, cb.getToolDefinition().name()))
+                    .collect(Collectors.toList());
+        }
+        return scoped;
+    }
+
+    private static String extractMcpServerName(String runtimeToolId) {
+        if (runtimeToolId == null) {
+            return "";
+        }
+        int underscore = runtimeToolId.indexOf('_');
+        if (underscore > 0) {
+            return runtimeToolId.substring(0, underscore);
+        }
+        return runtimeToolId;
     }
 }

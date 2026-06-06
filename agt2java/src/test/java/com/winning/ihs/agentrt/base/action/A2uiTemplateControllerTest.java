@@ -1,7 +1,7 @@
 package com.winning.ihs.agentrt.base.action;
 
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
-import com.winning.ihs.agentrt.core.resource.ResourceService;
+import com.winning.ihs.agentrt.core.bundle.BundleScopeService;
 import com.winning.ihs.agentrt.tools.interact.A2uiCatalogResolver;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -27,18 +27,18 @@ class A2uiTemplateControllerTest {
     @BeforeEach
     void saveConfig() {
         AgentRTProp props = AgentRTProp.INSTANCE;
-        originalRepoRoot = props.getDigitalSpace().getRepoRoot();
-        originalSystemUrl = props.getDigitalSpace().getSystem().getUrl();
-        props.getDigitalSpace().getSystem().setUrl(null);
-        props.getDigitalSpace().getAgents().setUrl(null);
-        props.getDigitalSpace().getDoppel().setBaseUrl(null);
+        originalRepoRoot = props.getDgSpace().getRepoRoot();
+        originalSystemUrl = props.getDgSpace().getSystem().getUrl();
+        props.getDgSpace().getSystem().setUrl(null);
+        props.getDgSpace().getAgents().setUrl(null);
+        props.getDgSpace().getDoppel().setBaseUrl(null);
     }
 
     @AfterEach
     void restoreConfig() {
         AgentRTProp props = AgentRTProp.INSTANCE;
-        props.getDigitalSpace().setRepoRoot(originalRepoRoot);
-        props.getDigitalSpace().getSystem().setUrl(originalSystemUrl);
+        props.getDgSpace().setRepoRoot(originalRepoRoot);
+        props.getDgSpace().getSystem().setUrl(originalSystemUrl);
     }
 
     @Test
@@ -54,7 +54,7 @@ class A2uiTemplateControllerTest {
     void loadsTemplateWithDotInFormId() throws Exception {
         AgentRTProp props = AgentRTProp.INSTANCE;
         props.setRootDir(tempDir.toString());
-        props.getDigitalSpace().setRepoRoot("dspace");
+        props.getDgSpace().setRepoRoot("dspace");
 
         Path form = tempDir.resolve("dspace/system/a2ui/schedule_confirm.json");
         Files.createDirectories(form.getParent());
@@ -68,7 +68,7 @@ class A2uiTemplateControllerTest {
                 }
                 """);
 
-        new ResourceService().scanAll();
+        new BundleScopeService().getCurrentBundle();
         assertThat(A2uiCatalogResolver.findTemplate("4.排班确认")).isNotNull();
 
         A2uiTemplateController controller = new A2uiTemplateController();

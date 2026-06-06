@@ -3,9 +3,9 @@ package com.winning.ihs.agentrt.core.patch;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.winning.ihs.agentrt.core.digitalspace.DigitalSpacePathGuard;
+import com.winning.ihs.agentrt.core.dgspace.DgSpacePathGuard;
 import com.winning.ihs.agentrt.core.patch.PatchHunks.*;
-import com.winning.ihs.agentrt.tools.fs.DigitalSpaceFsPathHelper;
+import com.winning.ihs.agentrt.tools.fs.DgSpaceFsPathHelper;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -101,8 +101,8 @@ class PatchApplier {
 
     private static Path resolveWritablePatchPath(String path) {
         try {
-            return DigitalSpaceFsPathHelper.resolveWritePath(path);
-        } catch (DigitalSpacePathGuard.ForbiddenPathException e) {
+            return DgSpaceFsPathHelper.resolveWritePath(path);
+        } catch (DgSpacePathGuard.ForbiddenPathException e) {
             throw new IllegalArgumentException(e.getMessage());
         }
     }

@@ -8,8 +8,8 @@ import com.winning.ihs.agentrt.tools.base.ToolDefintion;
 import com.winning.ihs.agentrt.tools.base.ToolInfo;
 import org.springframework.ai.tool.annotation.Tool;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
-import com.winning.ihs.agentrt.core.digitalspace.DigitalSpacePathGuard;
-import com.winning.ihs.agentrt.tools.fs.DigitalSpaceFsPathHelper;
+import com.winning.ihs.agentrt.core.dgspace.DgSpacePathGuard;
+import com.winning.ihs.agentrt.tools.fs.DgSpaceFsPathHelper;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -63,14 +63,14 @@ public class ReadTool {
             @ToolParam(description = "Maximum number of characters to read, defaults to 10000", required = false) Integer maxChars) {
         log.info("=== Tool call: read === path={}", path);
         try {
-            Path target = DigitalSpaceFsPathHelper.resolveReadRoot(path);
+            Path target = DgSpaceFsPathHelper.resolveReadRoot(path);
             String content = Files.readString(target);
             int max = maxChars != null ? maxChars : 10000;
             boolean truncated = content.length() > max;
             String result = truncated ? content.substring(0, max) + "\n...(truncated)" : content;
             return Map.of("content", result, "path", target.toString(), "chars_read", result.length(), "truncated", truncated);
-        } catch (DigitalSpacePathGuard.ForbiddenPathException e) {
-            return Map.of("error", DigitalSpaceFsPathHelper.readPathError(e), "path", path);
+        } catch (DgSpacePathGuard.ForbiddenPathException e) {
+            return Map.of("error", DgSpaceFsPathHelper.readPathError(e), "path", path);
         } catch (IOException e) {
             log.error("read error: {}", e.getMessage());
             return Map.of("error", "Failed to read file: " + e.getMessage(), "path", path);

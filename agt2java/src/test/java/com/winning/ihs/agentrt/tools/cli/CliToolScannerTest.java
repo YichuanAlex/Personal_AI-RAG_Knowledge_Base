@@ -1,6 +1,6 @@
 package com.winning.ihs.agentrt.tools.cli;
 
-import com.winning.ihs.agentrt.core.resource.ResourceRoot;
+import com.winning.ihs.agentrt.core.bundle.BundleRef;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -23,27 +23,27 @@ class CliToolScannerTest {
         Path agentRoot = tempDir.resolve("agents/emrqc/.agent");
         writeScriptTool(agentRoot.resolve("tools/agent_script"), "agent_script", "agent-only");
 
-        Path doppelRoot = tempDir.resolve("doppel/admin/resource");
+        Path doppelRoot = tempDir.resolve("doppel/admin/shared");
         writeScriptTool(doppelRoot.resolve("tools/shared_script"), "shared_script", "doppel-shared");
 
-        List<ResourceRoot> roots = List.of(
-                new ResourceRoot(systemRoot, 0, "system"),
-                new ResourceRoot(agentRoot, 10, "agents-emrqc"),
-                new ResourceRoot(doppelRoot, 20, "doppel-user-admin"));
+        List<BundleRef> roots = List.of(
+                new BundleRef(systemRoot, 0, "system"),
+                new BundleRef(agentRoot, 10, "agents-emrqc"),
+                new BundleRef(doppelRoot, 20, "doppel-shared-admin"));
 
-        List<CliToolEntry> entries = CliToolScanner.scanAll(roots, List.of());
+        List<CliToolEntry> entries = CliToolScanner.scanRoots(roots);
 
         assertThat(entries).extracting(CliToolEntry::exposeAs)
                 .containsExactlyInAnyOrder("system-script", "agent-only", "doppel-shared");
         assertThat(entries).filteredOn(e -> "doppel-shared".equals(e.exposeAs()))
                 .singleElement()
-                .satisfies(e -> assertThat(e.sourceId()).isEqualTo("doppel-user-admin"));
+                .satisfies(e -> assertThat(e.sourceId()).isEqualTo("doppel-shared-admin"));
     }
 
     @Test
     void dedupesByExposeAsKeepingFirst() {
         CliToolEntry first = entry("mail_read", "system", 0);
-        CliToolEntry second = entry("mail_read", "doppel-user-admin", 20);
+        CliToolEntry second = entry("mail_read", "doppel-shared-admin", 20);
 
         List<CliToolEntry> deduped = CliToolScanner.dedupeByExposeAs(List.of(first, second));
 

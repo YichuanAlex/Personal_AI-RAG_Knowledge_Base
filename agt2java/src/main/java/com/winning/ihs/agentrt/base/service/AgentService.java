@@ -5,10 +5,9 @@ import com.winning.ihs.agentrt.core.agents.AgentStateBuilder;
 import com.winning.ihs.agentrt.core.avatar.AvatarService;
 import com.winning.ihs.agentrt.base.server.RequestCtx;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
-import com.winning.ihs.agentrt.core.config.BundleConfig;
-import com.winning.ihs.agentrt.core.config.DigitalSpaceConfig;
-import com.winning.ihs.agentrt.core.digitalspace.AgentSpaceScanner;
-import com.winning.ihs.agentrt.core.digitalspace.DigitalSpacePathResolver;
+import com.winning.ihs.agentrt.core.config.DgSpaceConfig;
+import com.winning.ihs.agentrt.core.dgspace.AgentSpaceScanner;
+import com.winning.ihs.agentrt.core.dgspace.DgSpacePathResolver;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -87,24 +86,10 @@ public class AgentService {
         Map<String, AgentInfo> builtIn = AgentStateBuilder.buildState(AgentRTProp.INSTANCE);
         agentRegistry.putAll(builtIn);
 
-        // 2. 扫描 digital space agents-repo（优先于 bundle）
-        scanDigitalSpaceAgents();
+        // 2. 扫描 digital space agents-repo
+        scanDgSpaceAgents();
 
-        // 3. 扫描 bundle 目录中的自定义 agent .md 文件（可覆盖内置，fallback）
-        for (BundleConfig bundle : AgentRTProp.INSTANCE.getBundles()) {
-            if (!bundle.isEnabled()) continue;
-            Path bundlePath = Path.of(bundle.getPath());
-            Path agentsDir = bundlePath.resolve(".agentrt").resolve("agent");
-            if (agentsDir.toFile().exists()) {
-                scanDirectory(agentsDir);
-            }
-            Path altAgentsDir = bundlePath.resolve("agent");
-            if (altAgentsDir.toFile().exists()) {
-                scanDirectory(altAgentsDir);
-            }
-        }
-
-        // 同时扫描默认 agent 目录
+        // 3. 扫描项目本地 .agentrt/agent（开发兜底）
         Path defaultAgentsDir = Path.of(System.getProperty("user.dir")).resolve(".agentrt").resolve("agent");
         if (defaultAgentsDir.toFile().exists()) {
             scanDirectory(defaultAgentsDir);
@@ -127,10 +112,10 @@ public class AgentService {
         }
     }
 
-    private void scanDigitalSpaceAgents() {
-        DigitalSpaceConfig ds = AgentRTProp.INSTANCE.getDigitalSpace();
+    private void scanDgSpaceAgents() {
+        DgSpaceConfig ds = AgentRTProp.INSTANCE.getDgSpace();
         if (!ds.getAgents().isConfigured()) return;
-        Path agentsRoot = DigitalSpacePathResolver.agentsRepo(AgentRTProp.INSTANCE);
+        Path agentsRoot = DgSpacePathResolver.agentsRepo(AgentRTProp.INSTANCE);
         try {
             for (Path configFile : AgentSpaceScanner.listAgentConfigFiles(agentsRoot)) {
                 String agentDirId = AgentSpaceScanner.agentIdFromConfigPath(configFile);
@@ -142,7 +127,7 @@ public class AgentService {
                 Map<String, Object> opts = info.getOptions() != null
                         ? new LinkedHashMap<>(info.getOptions()) : new LinkedHashMap<>();
                 opts.put("workspace_root", agentsRoot.resolve(agentDirId).toString());
-                opts.put(com.winning.ihs.agentrt.core.memory.MemoryWorkspaceScope.OPTION_DIGITAL_SPACE_AGENT_ID, agentDirId);
+                opts.put(com.winning.ihs.agentrt.core.memory.MemoryWorkspaceScope.OPTION_DGSPACE_AGENT_ID, agentDirId);
                 info.setOptions(opts);
                 agentRegistry.put(registeredName, info);
             }

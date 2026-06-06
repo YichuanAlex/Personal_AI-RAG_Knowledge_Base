@@ -113,10 +113,10 @@ public class PermissionGate {
             return false;
         }
         AgentInfo agent = AgentService.INSTANCE.getAgent(agentName);
-        if (agent == null || !AgentResourceAllow.hasExplicitPolicy(agent)) {
+        if (agent == null || !(AgentResourceAllow.hasToolPolicy(agent) || AgentResourceAllow.hasMcpPolicy(agent))) {
             return false;
         }
-        return AgentResourceAllow.actionForResource(agent, toolName) == AgentResourceAllow.Action.ALLOW;
+        return AgentResourceAllow.isCallableTool(agent, toolName);
     }
 
     private static boolean isGloballyAllowed(String toolName, String action) {
@@ -134,7 +134,7 @@ public class PermissionGate {
             return null;
         }
         AgentInfo agent = AgentService.INSTANCE.getAgent(agentName);
-        if (agent == null || !AgentResourceAllow.hasExplicitPolicy(agent)) {
+        if (agent == null || !(AgentResourceAllow.hasToolPolicy(agent) || AgentResourceAllow.hasMcpPolicy(agent))) {
             return null;
         }
         AgentResourceAllow.Action action = AgentResourceAllow.actionForResource(agent, toolName);

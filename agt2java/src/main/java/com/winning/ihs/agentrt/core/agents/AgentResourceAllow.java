@@ -176,23 +176,84 @@ public class AgentResourceAllow {
         return actionForTool(agent, toolName);
     }
 
-    /** Agent 是否配置了显式策略（tools 或 mcp），需要做权限过滤。 */
+    /** Agent 是否配置了 tools 或 mcp 策略（含 allow:["*"]+deny 默认模式）。 */
     public static boolean hasExplicitPolicy(AgentInfo agent) {
-        return hasExplicitToolPolicy(agent) || hasExplicitMcpPolicy(agent);
+        return hasToolPolicy(agent) || hasMcpPolicy(agent);
     }
 
-    private static boolean hasExplicitToolPolicy(AgentInfo agent) {
-        if (agent == null || agent.getTools() == null) return false;
-        List<String> allow = agent.getTools().getAllow();
-        return allow != null && !allow.isEmpty() && !allow.contains("*");
+    /** agent.md tools 段是否配置了 allow/deny/ask（非空即视为启用池内策略）。 */
+    public static boolean hasToolPolicy(AgentInfo agent) {
+        if (agent == null || agent.getTools() == null) {
+            return false;
+        }
+        ToolsPolicy tools = agent.getTools();
+        return hasEntries(tools.getAllow()) || hasEntries(tools.getDeny()) || hasEntries(tools.getAsk());
     }
 
-    private static boolean hasExplicitMcpPolicy(AgentInfo agent) {
-        if (agent == null || agent.getMcp() == null) return false;
+    /** agent.md skills 段是否配置了 allow/deny/ask。 */
+    public static boolean hasSkillPolicy(AgentInfo agent) {
+        if (agent == null || agent.getSkills() == null) {
+            return false;
+        }
+        SkillsPolicy skills = agent.getSkills();
+        return hasEntries(skills.getAllow()) || hasEntries(skills.getDeny()) || hasEntries(skills.getAsk());
+    }
+
+    /** agent.md a2ui 段是否配置了 allow/deny/ask。 */
+    public static boolean hasA2uiPolicy(AgentInfo agent) {
+        if (agent == null || agent.getA2ui() == null) {
+            return false;
+        }
+        A2uiPolicy a2ui = agent.getA2ui();
+        return hasEntries(a2ui.getAllow()) || hasEntries(a2ui.getDeny()) || hasEntries(a2ui.getAsk());
+    }
+
+    /** agent.md mcp 段是否配置了 allow/deny/ask。 */
+    public static boolean hasMcpPolicy(AgentInfo agent) {
+        if (agent == null || agent.getMcp() == null) {
+            return false;
+        }
         McpPolicy mcp = agent.getMcp();
         return hasExplicitMcpAllow(mcp.getAllow())
                 || hasExplicitMcpMap(mcp.getDeny())
                 || hasExplicitMcpMap(mcp.getAsk());
+    }
+
+    /** Scope 池内工具/MCP/CLI 是否可注入 LLM（仅 ALLOW）。 */
+    public static boolean isCallableTool(AgentInfo agent, String toolName) {
+        return actionForResource(agent, toolName) == Action.ALLOW;
+    }
+
+    /** Scope 池内技能是否可见（deny 剔除，allow/ask 保留）。 */
+    public static boolean isVisibleSkill(AgentInfo agent, String skillName) {
+        if (!hasSkillPolicy(agent)) {
+            return true;
+        }
+        return actionForSkill(agent, skillName) != Action.DENY;
+    }
+
+    /** Scope 池内 A2UI 模板是否可见（deny 剔除，allow/ask 保留）。 */
+    public static boolean isVisibleA2ui(AgentInfo agent, String formId) {
+        if (!hasA2uiPolicy(agent)) {
+            return true;
+        }
+        return actionForA2ui(agent, formId) != Action.DENY;
+    }
+
+    private static boolean hasEntries(List<String> list) {
+        return list != null && !list.isEmpty();
+    }
+
+    /** @deprecated 使用 {@link #hasToolPolicy} */
+    @Deprecated
+    private static boolean hasExplicitToolPolicy(AgentInfo agent) {
+        return hasToolPolicy(agent);
+    }
+
+    /** @deprecated 使用 {@link #hasMcpPolicy} */
+    @Deprecated
+    private static boolean hasExplicitMcpPolicy(AgentInfo agent) {
+        return hasMcpPolicy(agent);
     }
 
     private static boolean isMcpServerKey(String serverName, McpPolicy mcp) {

@@ -2,7 +2,7 @@ package com.winning.ihs.agentrt.core.avatar;
 
 import com.winning.ihs.agentrt.base.model.Memory;
 import com.winning.ihs.agentrt.base.server.RequestCtx;
-import com.winning.ihs.agentrt.core.digitalspace.DigitalSpaceSpaceRef;
+import com.winning.ihs.agentrt.core.dgspace.DgSpaceSpaceRef;
 import com.winning.ihs.agentrt.core.memory.MemorySource;
 import com.winning.ihs.agentrt.core.memory.MemoryType;
 import org.junit.jupiter.api.AfterEach;
@@ -73,8 +73,8 @@ class AvatarMemoryConflictPolicyTest {
     @Test
     void resolveBaselinePromptNullWhenNotAvatarSpace() {
         RequestCtx.setCurrent("s1", "u1", null);
-        RequestCtx.setDigitalSpaceRef(new DigitalSpaceSpaceRef(
-                DigitalSpaceSpaceRef.SpaceType.AGENT,
+        RequestCtx.setDgSpaceRef(new DgSpaceSpaceRef(
+                DgSpaceSpaceRef.SpaceType.AGENT,
                 "coordinator",
                 tempDir,
                 "coordinator",

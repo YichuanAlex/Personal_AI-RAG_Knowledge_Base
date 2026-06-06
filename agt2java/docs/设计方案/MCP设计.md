@@ -400,7 +400,7 @@ Elicitation、参数校验、工具代理链、Sampling、Roots、`McpCapability
 | `McpToolCoexistenceTest` | 工具共存 | ✅ |
 | `McpControllerTest` | REST 路由 | ✅ |
 | `McpClientServiceToolSchemaTest` | tool schema | ✅ |
-| `DigitalSpaceMcpLoaderTest` | 数字空间 MCP 目录 | ✅ |
+| `DgSpaceMcpLoaderTest` | 数字空间 MCP 目录 | ✅ |
 | `ToolResolverMcpThresholdTest` | 全量 vs 搜索模式分支 | ❌ 待补 |
 | `McpCallBridgeToolTest` | tool_key 分发 | ❌ 待补 |
 | `ToolResultStorageTest` | 大输出落盘+预览 | ✅ |

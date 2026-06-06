@@ -2,7 +2,7 @@ package com.winning.ihs.agentrt.core.avatar;
 
 import com.winning.ihs.agentrt.core.agents.AgentInfo;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
-import com.winning.ihs.agentrt.core.resource.ResourceService;
+import com.winning.ihs.agentrt.core.bundle.BundleRuntime;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -27,7 +27,7 @@ public class AvatarService {
 
     public static boolean isEnabled() {
         AgentRTProp props = AgentRTProp.INSTANCE;
-        return props.getDigitalSpace().getDoppel().isConfigured() || props.getAvatar().isConfigured();
+        return props.getDgSpace().getDoppel().isConfigured() || props.getAvatar().isConfigured();
     }
 
     private static AvatarBundleManager getBundleManager() {
@@ -107,8 +107,8 @@ public class AvatarService {
         if (manager == null) return List.of();
         try {
             Path repoPath = manager.ensureUserBundle(userId);
-            if (ResourceService.INSTANCE != null && ResourceService.isDigitalSpaceEnabled()) {
-                ResourceService.INSTANCE.scanDoppelUserRepo(userId);
+            if (BundleRuntime.INSTANCE != null && BundleRuntime.isDgSpaceEnabled()) {
+                BundleRuntime.INSTANCE.invalidateUser(userId);
             }
             List<AgentInfo> avatars = AvatarConfigLoader.loadAvatars(repoPath, userId);
             for (AgentInfo agent : avatars) {

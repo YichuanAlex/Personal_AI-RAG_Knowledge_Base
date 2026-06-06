@@ -9,7 +9,7 @@ import com.winning.ihs.agentrt.tools.base.ToolInfo;
 import org.springframework.ai.tool.annotation.Tool;
 import com.winning.ihs.agentrt.base.server.RequestCtx;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
-import com.winning.ihs.agentrt.core.digitalspace.DigitalSpacePathGuard;
+import com.winning.ihs.agentrt.core.dgspace.DgSpacePathGuard;
 import com.winning.ihs.agentrt.core.storage.RunDirResolver;
 
 import com.winning.ihs.agentrt.core.project.Instance;
@@ -91,9 +91,9 @@ public class ListTool {
         try {
             Path dir;
             try {
-                dir = DigitalSpaceFsPathHelper.resolveReadRoot(path);
-            } catch (DigitalSpacePathGuard.ForbiddenPathException e) {
-                return Map.of("error", DigitalSpaceFsPathHelper.readPathError(e));
+                dir = DgSpaceFsPathHelper.resolveReadRoot(path);
+            } catch (DgSpacePathGuard.ForbiddenPathException e) {
+                return Map.of("error", DgSpaceFsPathHelper.readPathError(e));
             }
             if (!Files.isDirectory(dir)) {
                 return Map.of("error", "Not a directory: " + (path != null ? path : "."));
@@ -103,7 +103,7 @@ public class ListTool {
             try (Stream<Path> stream = Files.list(dir)) {
                 Path materialsRoot = RequestCtx.currentMaterialsRoot();
                 for (Path entry : stream.toList()) {
-                    if (!DigitalSpacePathGuard.isVisibleListingEntry(dir, entry, materialsRoot)) {
+                    if (!DgSpacePathGuard.isVisibleListingEntry(dir, entry, materialsRoot)) {
                         continue;
                     }
                     if (shouldIgnore(dir, entry)) continue;

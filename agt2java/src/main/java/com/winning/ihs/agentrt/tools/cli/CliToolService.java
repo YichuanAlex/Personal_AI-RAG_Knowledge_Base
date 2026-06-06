@@ -1,21 +1,21 @@
 package com.winning.ihs.agentrt.tools.cli;
 
-import com.winning.ihs.agentrt.core.config.AgentRTProp;
-import com.winning.ihs.agentrt.core.config.BundleConfig;
-import com.winning.ihs.agentrt.core.resource.ResourceRoot;
+import com.winning.ihs.agentrt.core.agents.AgentInfo;
+import com.winning.ihs.agentrt.core.agents.AgentResourceAllow;
+import com.winning.ihs.agentrt.core.bundle.BundleScopeService;
+import com.winning.ihs.agentrt.core.bundle.BundleRuntime;
+import com.winning.ihs.agentrt.core.bundle.ScopedBundle;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * 数字空间 CLI / 脚本工具目录 — 扫描、去重、注册 ToolCallback。
+ * 数字空间 CLI 工具 — 从当前会话 Scope 读取 catalog 并执行。
  */
 @Service
 public class CliToolService {
@@ -24,57 +24,62 @@ public class CliToolService {
 
     private static final Logger log = LoggerFactory.getLogger(CliToolService.class);
 
-    private final Map<String, CliToolEntry> entriesByExpose = new ConcurrentHashMap<>();
-    private volatile List<ToolCallback> toolCallbacks = List.of();
+    private final BundleScopeService resourceScopeService;
 
-    public CliToolService() {
+    public CliToolService(BundleScopeService resourceScopeService) {
+        this.resourceScopeService = resourceScopeService;
         INSTANCE = this;
     }
 
-    public synchronized void refresh(List<ResourceRoot> roots) {
-        List<BundleConfig> bundles = AgentRTProp.INSTANCE.getBundles();
-        List<CliToolEntry> scanned = CliToolScanner.scanAll(roots, bundles);
-        applyEntries(scanned);
-    }
-
-    public synchronized void refreshAll() {
-        applyEntries(CliToolScanner.scanConfiguredWorkspace());
-    }
-
-    private void applyEntries(List<CliToolEntry> scanned) {
-        entriesByExpose.clear();
-        for (CliToolEntry entry : scanned) {
-            entriesByExpose.put(entry.exposeAs(), entry);
+    private ScopedBundle currentBundle() {
+        if (!BundleRuntime.isDgSpaceEnabled()) {
+            return new ScopedBundle("__none__", List.of(), List.of(), List.of(), List.of(), List.of(), List.of());
         }
-        List<ToolCallback> callbacks = new ArrayList<>();
-        for (CliToolEntry entry : scanned) {
-            callbacks.add(new CliToolCallback(entry));
-        }
-        toolCallbacks = List.copyOf(callbacks);
-        log.info("CLI tools catalog refreshed: {} tool(s) from digital space / bundles", scanned.size());
+        return resourceScopeService.getCurrentBundle();
     }
 
     public int getToolCount() {
-        return entriesByExpose.size();
+        return currentBundle().cliTools().size();
     }
 
     public List<CliToolEntry> getEntries() {
-        return List.copyOf(entriesByExpose.values());
+        return currentBundle().cliTools();
+    }
+
+    public List<CliToolEntry> getEntriesForAgent(AgentInfo agent) {
+        return filterByToolPolicy(getEntries(), agent);
     }
 
     public Optional<CliToolEntry> findByExposeAs(String exposeAs) {
         if (exposeAs == null) {
             return Optional.empty();
         }
-        return Optional.ofNullable(entriesByExpose.get(exposeAs));
+        return currentBundle().cliTools().stream()
+                .filter(e -> exposeAs.equals(e.exposeAs()))
+                .findFirst();
     }
 
     public List<ToolCallback> getToolCallbacks() {
-        return toolCallbacks;
+        return getToolCallbacksForAgent(null);
+    }
+
+    public List<ToolCallback> getToolCallbacksForAgent(AgentInfo agent) {
+        return filterByToolPolicy(currentBundle().cliTools(), agent).stream()
+                .<ToolCallback>map(CliToolCallback::new)
+                .toList();
+    }
+
+    private static List<CliToolEntry> filterByToolPolicy(List<CliToolEntry> entries, AgentInfo agent) {
+        if (agent == null || !AgentResourceAllow.hasToolPolicy(agent)) {
+            return entries;
+        }
+        return entries.stream()
+                .filter(e -> AgentResourceAllow.isCallableTool(agent, e.exposeAs()))
+                .toList();
     }
 
     public String execute(String exposeAs, Map<String, Object> args) {
-        CliToolEntry entry = entriesByExpose.get(exposeAs);
+        CliToolEntry entry = findByExposeAs(exposeAs).orElse(null);
         if (entry == null) {
             return "{\"success\":false,\"error\":\"CLI tool not found: " + exposeAs + "\"}";
         }
@@ -82,7 +87,7 @@ public class CliToolService {
     }
 
     public String help(String exposeAs, boolean toolLevel) {
-        CliToolEntry entry = entriesByExpose.get(exposeAs);
+        CliToolEntry entry = findByExposeAs(exposeAs).orElse(null);
         if (entry == null) {
             return "CLI tool not found: " + exposeAs;
         }

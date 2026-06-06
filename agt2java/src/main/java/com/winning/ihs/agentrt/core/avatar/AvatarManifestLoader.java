@@ -1,7 +1,7 @@
 package com.winning.ihs.agentrt.core.avatar;
 
 import com.winning.ihs.agentrt.core.agents.*;
-import com.winning.ihs.agentrt.core.digitalspace.AvatarSpaceScanner;
+import com.winning.ihs.agentrt.core.dgspace.AvatarSpaceScanner;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.yaml.snakeyaml.Yaml;

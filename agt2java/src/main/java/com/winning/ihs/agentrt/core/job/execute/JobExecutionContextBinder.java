@@ -4,8 +4,8 @@ import com.winning.ihs.agentrt.base.model.JobDef;
 import com.winning.ihs.agentrt.base.server.RequestCtx;
 import com.winning.ihs.agentrt.base.service.AgentService;
 import com.winning.ihs.agentrt.core.agents.AgentInfo;
-import com.winning.ihs.agentrt.core.digitalspace.DigitalSpaceRuntimeBinder;
-import com.winning.ihs.agentrt.core.digitalspace.DigitalSpaceSpaceRef;
+import com.winning.ihs.agentrt.core.dgspace.DgSpaceRuntimeBinder;
+import com.winning.ihs.agentrt.core.dgspace.DgSpaceSpaceRef;
 import com.winning.ihs.agentrt.core.memory.MemoryWorkspaceScope;
 import com.winning.ihs.agentrt.core.project.Instance;
 import com.winning.ihs.agentrt.core.project.InstanceContext;
@@ -52,7 +52,7 @@ public final class JobExecutionContextBinder {
         String workspace = resolveWorkspaceDirectory(def, agentName);
         String previousCtx = InstanceContext.get();
         RequestCtx previousRequest = RequestCtx.getCurrent();
-        DigitalSpaceSpaceRef previousDs = RequestCtx.currentDigitalSpaceRef();
+        DgSpaceSpaceRef previousDs = RequestCtx.currentDgSpaceRef();
         String previousScope = RequestCtx.currentWorkspaceScope();
         try {
             RequestCtx.setCurrent(sessionId, "usr_system", null);
@@ -61,7 +61,7 @@ public final class JobExecutionContextBinder {
                     ? AgentService.INSTANCE.getAgent(agentName) : null;
             if (agent != null) {
                 RequestCtx.setWorkspaceScope(MemoryWorkspaceScope.resolveFromAgent(agent));
-                DigitalSpaceRuntimeBinder.bindForAgent(agent);
+                DgSpaceRuntimeBinder.bindForAgent(agent);
             }
             log.debug("Job execution context session={} workspace={} agent={}", sessionId, workspace, agentName);
             return action.get();
@@ -73,7 +73,7 @@ public final class JobExecutionContextBinder {
                         previousRequest.getUserId(),
                         previousRequest.getProviderId(),
                         previousScope);
-                RequestCtx.setDigitalSpaceRef(previousDs);
+                RequestCtx.setDgSpaceRef(previousDs);
             }
             if (previousCtx != null && !previousCtx.isBlank()) {
                 InstanceContext.set(previousCtx);

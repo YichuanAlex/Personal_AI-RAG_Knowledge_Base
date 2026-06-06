@@ -1,6 +1,9 @@
 package com.winning.ihs.agentrt.tools.cli;
 
+import com.winning.ihs.agentrt.base.service.AgentService;
+import com.winning.ihs.agentrt.core.agents.AgentInfo;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
+import com.winning.ihs.agentrt.tools.base.ContextHolder;
 import jakarta.annotation.PostConstruct;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -52,7 +55,7 @@ public class CliToolSearchTool {
         if (CliToolService.INSTANCE == null) {
             return "Error: CliToolService not initialized.";
         }
-        List<CliToolEntry> all = CliToolService.INSTANCE.getEntries();
+        List<CliToolEntry> all = CliToolService.INSTANCE.getEntriesForAgent(resolveCurrentAgent());
         if (all.isEmpty()) {
             return "No CLI tools in catalog. Check digital space tools/ and tool.yaml.";
         }
@@ -97,6 +100,14 @@ public class CliToolSearchTool {
                 .append("', mode='run', arguments='{...}') to invoke.");
         log.debug("cli_search query='{}' hits={}", query, Math.min(limit, scored.size()));
         return sb.toString();
+    }
+
+    private static AgentInfo resolveCurrentAgent() {
+        String agentName = ContextHolder.getAgentName();
+        if (agentName == null || agentName.isBlank() || AgentService.INSTANCE == null) {
+            return null;
+        }
+        return AgentService.INSTANCE.getAgent(agentName);
     }
 
     private double scoreEntry(CliToolEntry entry, String[] tokens) {

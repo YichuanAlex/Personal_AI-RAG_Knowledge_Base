@@ -173,20 +173,18 @@ class ExtendedConfigBinder {
     static void bindAvatar(AgentRTProp props, Map<String, Object> root) {
         ProviderAgentBinder.bindAvatar(props, root);
     }
-    /** 绑定数字空间配置 — 从 YAML 的 digital_space 段解析 repo_root、repos、sync、auth */
+    /** 绑定数字空间配置 — 从 YAML 的 dgspace 段解析 repo_root、repos、sync、auth */
     @SuppressWarnings("unchecked")
-    static void bindDigitalSpace(AgentRTProp props, Map<String, Object> root) {
+    static void bindDgSpace(AgentRTProp props, Map<String, Object> root) {
         if (root == null) return;
-        Map<String, Object> map = (Map<String, Object>) root.get("digital_space");
-        if (map == null) map = (Map<String, Object>) root.get("digitalSpace");
+        Map<String, Object> map = (Map<String, Object>) root.get("dgspace");
         if (map == null) return;
 
-        DigitalSpaceConfig cfg = props.getDigitalSpace();
+        DgSpaceConfig cfg = props.getDgSpace();
         if (map.get("repo_root") instanceof String s) cfg.setRepoRoot(s);
-        else if (map.get("repoRoot") instanceof String s) cfg.setRepoRoot(s);
 
         Map<String, Object> syncMap = (Map<String, Object>) map.get("sync");
-        if (syncMap != null) bindDigitalSpaceSync(cfg.getSync(), syncMap);
+        if (syncMap != null) bindDgSpaceSync(cfg.getSync(), syncMap);
 
         Map<String, Object> reposMap = (Map<String, Object>) map.get("repos");
         if (reposMap != null) {
@@ -195,15 +193,12 @@ class ExtendedConfigBinder {
             Map<String, Object> agentsMap = (Map<String, Object>) reposMap.get("agents");
             if (agentsMap != null) bindRepoConfig(agentsMap, cfg.getAgents(), "agents");
             Map<String, Object> doppelMap = (Map<String, Object>) reposMap.get("doppel");
-            if (doppelMap == null) {
-                doppelMap = (Map<String, Object>) reposMap.get("users");
-            }
             if (doppelMap != null) bindDoppelRepoConfig(doppelMap, cfg.getDoppel());
         }
 
-        cfg.setAuth(parseDigitalSpaceAuthConfig(map));
+        cfg.setAuth(parseDgSpaceAuthConfig(map));
     }
-    static void bindDigitalSpaceSync(DigitalSpaceSyncConfig sync, Map<String, Object> syncMap) {
+    static void bindDgSpaceSync(DgSpaceSyncConfig sync, Map<String, Object> syncMap) {
         if (syncMap.get("pullInterval") instanceof Number n) sync.setPullInterval(n.intValue());
         else if (syncMap.get("pull_interval") instanceof Number n) sync.setPullInterval(n.intValue());
         if (syncMap.get("cacheTtl") instanceof Number n) sync.setCacheTtl(n.intValue());
@@ -213,14 +208,14 @@ class ExtendedConfigBinder {
         if (syncMap.get("gitEnabled") instanceof Boolean b) sync.setGitEnabled(b);
         else if (syncMap.get("git_enabled") instanceof Boolean b) sync.setGitEnabled(b);
     }
-    static void bindRepoConfig(Map<String, Object> repoMap, DigitalSpaceRepoConfig repo, String defaultLocal) {
+    static void bindRepoConfig(Map<String, Object> repoMap, DgSpaceRepoConfig repo, String defaultLocal) {
         if (repoMap.get("enabled") instanceof Boolean b) repo.setEnabled(b);
         if (repoMap.get("url") instanceof String s) repo.setUrl(s);
         if (repoMap.get("branch") instanceof String s) repo.setBranch(s);
         if (repoMap.get("local") instanceof String s) repo.setLocal(s);
         else if (repo.getLocal() == null || repo.getLocal().isBlank()) repo.setLocal(defaultLocal);
     }
-    static void bindDoppelRepoConfig(Map<String, Object> doppelMap, DigitalSpaceDoppelRepoConfig doppel) {
+    static void bindDoppelRepoConfig(Map<String, Object> doppelMap, DgSpaceDoppelRepoConfig doppel) {
         if (doppelMap.get("enabled") instanceof Boolean b) doppel.setEnabled(b);
         if (doppelMap.get("baseUrl") instanceof String s) doppel.setBaseUrl(s);
         else if (doppelMap.get("base_url") instanceof String s) doppel.setBaseUrl(s);
@@ -230,7 +225,7 @@ class ExtendedConfigBinder {
         if (doppelMap.get("local") instanceof String s) doppel.setLocal(s);
     }
     @SuppressWarnings("unchecked")
-    static AvatarAuthConfig parseDigitalSpaceAuthConfig(Map<String, Object> map) {
+    static AvatarAuthConfig parseDgSpaceAuthConfig(Map<String, Object> map) {
         Map<String, Object> authMap = (Map<String, Object>) map.get("auth");
         if (authMap == null) return null;
         AvatarAuthConfig auth = new AvatarAuthConfig();

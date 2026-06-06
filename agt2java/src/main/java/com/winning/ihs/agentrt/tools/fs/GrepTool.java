@@ -9,7 +9,7 @@ import com.winning.ihs.agentrt.tools.base.ToolInfo;
 import org.springframework.ai.tool.annotation.Tool;
 import com.winning.ihs.agentrt.base.server.RequestCtx;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
-import com.winning.ihs.agentrt.core.digitalspace.DigitalSpacePathGuard;
+import com.winning.ihs.agentrt.core.dgspace.DgSpacePathGuard;
 
 import com.winning.ihs.agentrt.core.project.Instance;
 import org.springframework.ai.tool.annotation.ToolParam;
@@ -72,9 +72,9 @@ public class GrepTool {
             Pattern regex = Pattern.compile(pattern);
             Path searchPath;
             try {
-                searchPath = DigitalSpaceFsPathHelper.resolveReadRoot(path).toAbsolutePath();
-            } catch (DigitalSpacePathGuard.ForbiddenPathException e) {
-                return Map.of("error", DigitalSpaceFsPathHelper.readPathError(e));
+                searchPath = DgSpaceFsPathHelper.resolveReadRoot(path).toAbsolutePath();
+            } catch (DgSpacePathGuard.ForbiddenPathException e) {
+                return Map.of("error", DgSpaceFsPathHelper.readPathError(e));
             }
 
             PathMatcher globMatcher = include != null
@@ -88,7 +88,7 @@ public class GrepTool {
             if (Files.isDirectory(searchPath)) {
                 try (var stream = Files.walk(searchPath)) {
                     var files = stream.filter(Files::isRegularFile)
-                            .filter(p -> DigitalSpacePathGuard.isVisibleListingEntry(searchPath, p, materialsRoot))
+                            .filter(p -> DgSpacePathGuard.isVisibleListingEntry(searchPath, p, materialsRoot))
                             .filter(p -> globMatcher == null || globMatcher.matches(searchPath.relativize(p)))
                             .toList();
                     for (Path file : files) {

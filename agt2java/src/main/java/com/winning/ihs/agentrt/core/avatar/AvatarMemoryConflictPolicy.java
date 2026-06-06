@@ -5,7 +5,7 @@ import com.winning.ihs.agentrt.base.server.RequestCtx;
 import com.winning.ihs.agentrt.base.service.AgentService;
 import com.winning.ihs.agentrt.core.agents.AgentInfo;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
-import com.winning.ihs.agentrt.core.digitalspace.DigitalSpaceSpaceRef;
+import com.winning.ihs.agentrt.core.dgspace.DgSpaceSpaceRef;
 import com.winning.ihs.agentrt.core.memory.ConfidenceCalculator;
 import com.winning.ihs.agentrt.core.memory.MemorySource;
 import com.winning.ihs.agentrt.core.memory.MemoryType;
@@ -76,8 +76,8 @@ public final class AvatarMemoryConflictPolicy {
 
     /** 当前请求的分身 .agent 组合 prompt；非分身返回 null */
     public static String resolveBaselinePrompt() {
-        DigitalSpaceSpaceRef ref = RequestCtx.currentDigitalSpaceRef();
-        if (ref == null || ref.type() != DigitalSpaceSpaceRef.SpaceType.AVATAR) {
+        DgSpaceSpaceRef ref = RequestCtx.currentDgSpaceRef();
+        if (ref == null || ref.type() != DgSpaceSpaceRef.SpaceType.AVATAR) {
             return null;
         }
         String agentName = ref.runtimeId();

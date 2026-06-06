@@ -169,11 +169,11 @@ Interact 恢复链路：`ResumeWorker → mainLoopPublic`
 
 | 类 | 核心职责 |
 |---|----------|
-| **AgentRTProp** | 配置总入口（静态单例）：server/datasources/memory/compaction/stability/provider/mcp/agent/permission/digitalSpace 等全量配置字段 |
+| **AgentRTProp** | 配置总入口（静态单例）：server/datasources/memory/compaction/stability/provider/mcp/agent/permission/dgSpace 等全量配置字段 |
 | **YamlBinder** | YAML 配置绑定器：解析 agentrt.yaml + application.yml + 环境变量 → AgentRTProp |
 | **MemoryConfig** | 记忆配置：embedding/citations/preload/rerank/daily/longTerm 定时参数 |
 | **CompactionConfig** | 压缩配置：5 级阈值 + 恢复 + 质量校验参数 |
-| **DigitalSpaceConfig** | 数字空间配置：repo_root/repos/sync/auth |
+| **DgSpaceConfig** | 数字空间配置：repo_root/repos/sync/auth |
 | **McpConfig** | MCP 配置：type/command/url/headers/retry |
 | **ProviderConfig** | Provider 配置：models/options/baseURL/apiKey |
 | **PermissionConfig** | 权限配置：read/edit/bash/web/ext_dir 的 allow/deny/ask 策略 |
@@ -182,15 +182,15 @@ Interact 恢复链路：`ResumeWorker → mainLoopPublic`
 
 | 类 | 核心职责 |
 |---|----------|
-| **DigitalSpacePathResolver** | 路径解析：repoRoot → systemRepo → agentsRepo → userRepo 的层级映射 |
-| **DigitalSpacePathGuard** | Runtime Bridge：资料路径边界校验（禁 `.agent`、跨分身） |
-| **DigitalSpaceSpaceRef** | 运行时空间引用（materialsRoot、type、runtimeId） |
-| **DigitalSpaceRuntimeContext** | agent/avatar → SpaceRef |
-| **DigitalSpaceRuntimeBinder** | Prompt/MainLoop 绑定 RequestCtx |
-| **DigitalSpaceMaterialsLister** | materialsRoot 顶层文件摘要（system prompt） |
-| **DigitalSpaceSyncService** | Git 同步服务：pull/clone 用户仓库 |
-| **DigitalSpaceLegacyBridge** | Legacy 兼容桥 |
-| **DigitalSpaceUserResolver** | 用户 ID → user_code → 本地目录名 |
+| **DgSpacePathResolver** | 路径解析：repoRoot → systemRepo → agentsRepo → userRepo 的层级映射 |
+| **DgSpacePathGuard** | Runtime Bridge：资料路径边界校验（禁 `.agent`、跨分身） |
+| **DgSpaceSpaceRef** | 运行时空间引用（materialsRoot、type、runtimeId） |
+| **DgSpaceRuntimeContext** | agent/avatar → SpaceRef |
+| **DgSpaceRuntimeBinder** | Prompt/MainLoop 绑定 RequestCtx |
+| **DgSpaceMaterialsLister** | materialsRoot 顶层文件摘要（system prompt） |
+| **DgSpaceSyncService** | Git 同步服务：pull/clone 用户仓库 |
+| **DgSpaceLegacyBridge** | Legacy 兼容桥 |
+| **DgSpaceUserResolver** | 用户 ID → user_code → 本地目录名 |
 | **AvatarSpaceScanner** | 用户 Avatar 空间扫描 |
 | **AgentSpaceScanner** | Agent 空间扫描 |
 

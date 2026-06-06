@@ -25,8 +25,8 @@ class AvatarBundleManagerTest {
     void saveConfig() {
         AgentRTProp props = AgentRTProp.INSTANCE;
         originalRootDir = props.getRootDir();
-        originalRepoRoot = props.getDigitalSpace().getRepoRoot();
-        originalUsersBaseUrl = props.getDigitalSpace().getDoppel().getBaseUrl();
+        originalRepoRoot = props.getDgSpace().getRepoRoot();
+        originalUsersBaseUrl = props.getDgSpace().getDoppel().getBaseUrl();
         originalAvatarRepoBaseUrl = props.getAvatar().getRepoBaseUrl();
     }
 
@@ -34,23 +34,23 @@ class AvatarBundleManagerTest {
     void restoreConfig() {
         AgentRTProp props = AgentRTProp.INSTANCE;
         props.setRootDir(originalRootDir);
-        props.getDigitalSpace().setRepoRoot(originalRepoRoot);
-        props.getDigitalSpace().getDoppel().setBaseUrl(originalUsersBaseUrl);
+        props.getDgSpace().setRepoRoot(originalRepoRoot);
+        props.getDgSpace().getDoppel().setBaseUrl(originalUsersBaseUrl);
         props.getAvatar().setRepoBaseUrl(originalAvatarRepoBaseUrl);
     }
 
     @Test
-    void fromConfigUsesDigitalSpaceDoppelWhenAvatarYamlAbsent() {
+    void fromConfigUsesDgSpaceDoppelWhenAvatarYamlAbsent() {
         AgentRTProp props = AgentRTProp.INSTANCE;
         props.setRootDir(tempDir.toString());
-        props.getDigitalSpace().setRepoRoot("avatar-spaces/repos");
-        props.getDigitalSpace().getDoppel().setLocal("doppel");
-        props.getDigitalSpace().getDoppel().setEnabled(true);
-        props.getDigitalSpace().getDoppel().setBaseUrl("http://example.com/admin");
+        props.getDgSpace().setRepoRoot("avatar-spaces/repos");
+        props.getDgSpace().getDoppel().setLocal("doppel");
+        props.getDgSpace().getDoppel().setEnabled(true);
+        props.getDgSpace().getDoppel().setBaseUrl("http://example.com/admin");
         AvatarAuthConfig auth = new AvatarAuthConfig();
         auth.setUsername("u");
         auth.setPassword("p");
-        props.getDigitalSpace().setAuth(auth);
+        props.getDgSpace().setAuth(auth);
         props.getAvatar().setRepoBaseUrl(null);
 
         AvatarBundleManager manager = AvatarBundleManager.fromConfig();

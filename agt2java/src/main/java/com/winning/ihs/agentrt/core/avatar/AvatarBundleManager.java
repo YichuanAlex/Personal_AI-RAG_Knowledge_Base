@@ -3,10 +3,10 @@ package com.winning.ihs.agentrt.core.avatar;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.config.AvatarAuthConfig;
 import com.winning.ihs.agentrt.core.config.AvatarConfig;
-import com.winning.ihs.agentrt.core.digitalspace.DigitalSpacePathResolver;
-import com.winning.ihs.agentrt.core.digitalspace.DigitalSpaceRepoType;
-import com.winning.ihs.agentrt.core.digitalspace.DigitalSpaceUserResolver;
-import com.winning.ihs.agentrt.core.digitalspace.DigitalSpaceSyncService;
+import com.winning.ihs.agentrt.core.dgspace.DgSpacePathResolver;
+import com.winning.ihs.agentrt.core.dgspace.DgSpaceRepoType;
+import com.winning.ihs.agentrt.core.dgspace.DgSpaceUserResolver;
+import com.winning.ihs.agentrt.core.dgspace.DgSpaceSyncService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -37,12 +37,12 @@ public class AvatarBundleManager {
         this.auth = auth;
     }
 
-    /** 从全局配置创建实例；digital_space.doppel 或 avatar 任一配置即可 */
+    /** 从全局配置创建实例；dgspace.doppel 或 avatar 任一配置即可 */
     public static AvatarBundleManager fromConfig() {
         AgentRTProp props = AgentRTProp.INSTANCE;
-        if (props.getDigitalSpace().getDoppel().isConfigured()) {
-            var ds = props.getDigitalSpace();
-            Path doppelRoot = DigitalSpacePathResolver.doppelRoot(props);
+        if (props.getDgSpace().getDoppel().isConfigured()) {
+            var ds = props.getDgSpace();
+            Path doppelRoot = DgSpacePathResolver.doppelRoot(props);
             AvatarAuthConfig auth = ds.getAuth() != null ? ds.getAuth() : props.getAvatar().getAuth();
             return new AvatarBundleManager(
                     ds.getDoppel().getBaseUrl(),
@@ -65,19 +65,19 @@ public class AvatarBundleManager {
 
     public Path getLocalPath(String userId) {
         AgentRTProp props = AgentRTProp.INSTANCE;
-        if (props.getDigitalSpace().getDoppel().isConfigured()) {
-            return DigitalSpacePathResolver.doppelUserRepo(props, userId);
+        if (props.getDgSpace().getDoppel().isConfigured()) {
+            return DgSpacePathResolver.doppelUserRepo(props, userId);
         }
         return cacheDir.resolve(userId);
     }
 
     public String resolveRepoUrl(String userId) {
         AgentRTProp props = AgentRTProp.INSTANCE;
-        if (props.getDigitalSpace().getDoppel().isConfigured()) {
-            AvatarAuthConfig dsAuth = props.getDigitalSpace().getAuth();
+        if (props.getDgSpace().getDoppel().isConfigured()) {
+            AvatarAuthConfig dsAuth = props.getDgSpace().getAuth();
             AvatarAuthConfig effectiveAuth = dsAuth != null && dsAuth.getUsername() != null ? dsAuth : auth;
             return GitCommandRunner.buildAuthenticatedUrl(
-                    DigitalSpaceSyncService.remoteUrl(props, DigitalSpaceRepoType.DOPPEL, userId),
+                    DgSpaceSyncService.remoteUrl(props, DgSpaceRepoType.DOPPEL, userId),
                     effectiveAuth);
         }
         String base = repoBaseUrl.replaceAll("/$", "");
@@ -87,8 +87,8 @@ public class AvatarBundleManager {
 
     public Path ensureUserBundle(String userId) throws Exception {
         AgentRTProp props = AgentRTProp.INSTANCE;
-        if (props.getDigitalSpace().getDoppel().isConfigured()) {
-            return DigitalSpaceSyncService.ensureRepo(props, DigitalSpaceRepoType.DOPPEL, userId);
+        if (props.getDgSpace().getDoppel().isConfigured()) {
+            return DgSpaceSyncService.ensureRepo(props, DgSpaceRepoType.DOPPEL, userId);
         }
         Object lock = pendingClones.computeIfAbsent(userId, k -> new Object());
         synchronized (lock) {
@@ -115,9 +115,9 @@ public class AvatarBundleManager {
 
     public void pullRepo(Path localPath) throws Exception {
         AgentRTProp props = AgentRTProp.INSTANCE;
-        if (props.getDigitalSpace().getDoppel().isConfigured()) {
-            String userId = DigitalSpaceUserResolver.resolveUserIdFromRepoDir(localPath);
-            DigitalSpaceSyncService.pullRepo(props, DigitalSpaceRepoType.DOPPEL, userId);
+        if (props.getDgSpace().getDoppel().isConfigured()) {
+            String userId = DgSpaceUserResolver.resolveUserIdFromRepoDir(localPath);
+            DgSpaceSyncService.pullRepo(props, DgSpaceRepoType.DOPPEL, userId);
             return;
         }
         if (auth != null) {
@@ -137,7 +137,7 @@ public class AvatarBundleManager {
         try (var stream = Files.list(cacheDir)) {
             return stream
                     .filter(Files::isDirectory)
-                    .map(DigitalSpaceUserResolver::resolveUserIdFromRepoDir)
+                    .map(DgSpaceUserResolver::resolveUserIdFromRepoDir)
                     .filter(id -> id != null && !id.isBlank())
                     .distinct()
                     .toList();

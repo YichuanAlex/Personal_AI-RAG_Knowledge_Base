@@ -10,7 +10,7 @@ import com.winning.ihs.agentrt.core.agents.AgentInfo;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.avatar.AvatarHelper;
 import com.winning.ihs.agentrt.core.avatar.AvatarSessionBinder;
-import com.winning.ihs.agentrt.core.digitalspace.DigitalSpaceRuntimeBinder;
+import com.winning.ihs.agentrt.core.dgspace.DgSpaceRuntimeBinder;
 import com.winning.ihs.agentrt.core.memory.MemoryWorkspaceScope;
 import com.winning.ihs.agentrt.base.server.RequestCtx;
 import com.winning.ihs.agentrt.core.provider.ChatModelFactory;
@@ -150,7 +150,7 @@ public class PromptService {
         String workspaceScope = MemoryWorkspaceScope.resolveFromAgent(resolvedAgent);
         RequestCtx.setWorkspaceScope(workspaceScope);
         RequestCtx.captureSessionDirectory();
-        DigitalSpaceRuntimeBinder.bindForAgent(resolvedAgent);
+        DgSpaceRuntimeBinder.bindForAgent(resolvedAgent);
         log.debug("Prompt workspace scope for session {}: {}", sessionId, workspaceScope);
         if (resolvedAgent != null && AvatarHelper.isAvatar(resolvedAgent)) {
             AvatarSessionBinder.bindIfNeeded(sessionId, effectiveAgent);

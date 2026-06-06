@@ -4,7 +4,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.config.McpConfig;
-import com.winning.ihs.agentrt.core.resource.ResourceService;
+import com.winning.ihs.agentrt.core.bundle.BundleRuntime;
 import com.winning.ihs.agentrt.base.utils.GlobalBus;
 import io.modelcontextprotocol.client.McpSyncClient;
 import io.modelcontextprotocol.spec.McpSchema;
@@ -40,9 +40,6 @@ public class McpClientService {
     public void init() { initAll(); } // Spring 生命周期回调 — 初始化所有 MCP 服务端
     /** 初始化所有已配置的 MCP 服务端 — 遍历配置并尝试连接，失败则安排重连 */
     public void initAll() {
-        if (ResourceService.INSTANCE != null && ResourceService.isDigitalSpaceEnabled()) {
-            ResourceService.INSTANCE.scanAll();
-        }
         Map<String, McpConfig> mcpConfigs = AgentRTProp.INSTANCE.getMcp();
         if (mcpConfigs == null || mcpConfigs.isEmpty()) {
             log.info("No MCP servers configured");

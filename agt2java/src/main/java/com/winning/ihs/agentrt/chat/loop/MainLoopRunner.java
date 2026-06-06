@@ -17,7 +17,7 @@ import com.winning.ihs.agentrt.chat.input.CompactionTaskInput;
 import com.winning.ihs.agentrt.chat.input.RunMainTurnInput;
 import com.winning.ihs.agentrt.chat.input.OverflowCreateInput;
 import com.winning.ihs.agentrt.chat.input.RunSubtaskInput;
-import com.winning.ihs.agentrt.core.digitalspace.DigitalSpaceRuntimeBinder;
+import com.winning.ihs.agentrt.core.dgspace.DgSpaceRuntimeBinder;
 import com.winning.ihs.agentrt.chat.compact.CompactService;
 import com.winning.ihs.agentrt.chat.compact.EntryPoint;
 import com.winning.ihs.agentrt.chat.compact.PipelineResult;
@@ -309,7 +309,7 @@ public class MainLoopRunner {
                     turnInput.agentName = lastUser != null && lastUser.getAgent() != null && !lastUser.getAgent().isBlank()
                             ? lastUser.getAgent()
                             : AgentResolver.effectiveAgent(sessionId);
-                    DigitalSpaceRuntimeBinder.bindForAgentName(turnInput.agentName);
+                    DgSpaceRuntimeBinder.bindForAgentName(turnInput.agentName);
                     turnInput.extraSystemPrompt = extraSystemPrompt;
                     TurnResult turnResult = LLMLoopTurn.runMainTurn(turnInput);
                     log.info("Turn result for session {}: {}", sessionId, turnResult);

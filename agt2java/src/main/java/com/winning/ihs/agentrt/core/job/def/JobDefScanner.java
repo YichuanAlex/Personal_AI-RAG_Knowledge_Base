@@ -1,10 +1,10 @@
 package com.winning.ihs.agentrt.core.job.def;
 
 import com.winning.ihs.agentrt.base.model.JobDef;
-import com.winning.ihs.agentrt.core.bundle.BundleHotReloadUtils;
+import com.winning.ihs.agentrt.core.bundle.BundleChecksum;
+import com.winning.ihs.agentrt.core.bundle.BundleRuntime;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
-import com.winning.ihs.agentrt.core.config.BundleConfig;
-import com.winning.ihs.agentrt.core.digitalspace.DigitalSpacePathResolver;
+import com.winning.ihs.agentrt.core.dgspace.DgSpacePathResolver;
 import com.winning.ihs.agentrt.core.job.execute.JobHandlerRegistry;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -39,17 +39,9 @@ public class JobDefScanner {
         INSTANCE = this;
     }
 
-    /** 扫描 legacy bundles + 数字空间仓库。 */
+    /** 扫描数字空间 system / doppel 下的 jobs。 */
     public int scanAll() {
-        int count = 0;
-        for (BundleConfig bundle : AgentRTProp.INSTANCE.getBundles()) {
-            if (!bundle.isEnabled() || bundle.getPath() == null) {
-                continue;
-            }
-            count += scanBundle(bundle.getId(), Path.of(bundle.getPath()));
-        }
-        count += scanDigitalSpaceRepos();
-        return count;
+        return scanDgSpaceRepos();
     }
 
     public int scanBundle(String bundleId, Path bundleRoot) {
@@ -58,17 +50,30 @@ public class JobDefScanner {
         return scanDirectory(jobsRoot, scope);
     }
 
-    public int scanDigitalSpaceRepos() {
-        if (!com.winning.ihs.agentrt.core.resource.ResourceService.isDigitalSpaceEnabled()) {
+    public int scanDgSpaceRepos() {
+        if (!com.winning.ihs.agentrt.core.bundle.BundleRuntime.isDgSpaceEnabled()) {
             return 0;
         }
         AgentRTProp props = AgentRTProp.INSTANCE;
-        int count = 0;
-        Path systemRepo = DigitalSpacePathResolver.systemRepo(props);
-        count += scanRepoJobs(systemRepo, "workspace:system");
-        Path usersRoot = DigitalSpacePathResolver.doppelUserRepo(props, "_placeholder").getParent();
-        if (Files.isDirectory(usersRoot)) {
-            try (Stream<Path> stream = Files.list(usersRoot)) {
+        int count = scanRepoJobs(DgSpacePathResolver.systemRepo(props), "workspace:system");
+        Path agentsRoot = DgSpacePathResolver.agentsRepo(props);
+        if (Files.isDirectory(agentsRoot)) {
+            try (Stream<Path> stream = Files.list(agentsRoot)) {
+                for (Path agentDir : stream.filter(Files::isDirectory).sorted().toList()) {
+                    String agentId = agentDir.getFileName().toString();
+                    if (agentId.startsWith(".")) {
+                        continue;
+                    }
+                    Path dotAgent = agentDir.resolve(DgSpacePathResolver.AGENT_CONFIG_DIR);
+                    count += scanDirectory(dotAgent.resolve("jobs"), "workspace:agent-" + agentId);
+                }
+            } catch (IOException e) {
+                log.warn("Failed to list agents for job scan: {}", e.getMessage());
+            }
+        }
+        Path doppelRoot = DgSpacePathResolver.doppelRoot(props);
+        if (Files.isDirectory(doppelRoot)) {
+            try (Stream<Path> stream = Files.list(doppelRoot)) {
                 for (Path userDir : stream.filter(Files::isDirectory).sorted().toList()) {
                     String userId = userDir.getFileName().toString();
                     if (userId.startsWith(".")) {
@@ -77,7 +82,7 @@ public class JobDefScanner {
                     count += scanRepoJobs(userDir, "workspace:user-" + userId);
                 }
             } catch (IOException e) {
-                log.warn("Failed to list user repos for job scan: {}", e.getMessage());
+                log.warn("Failed to list doppel users for job scan: {}", e.getMessage());
             }
         }
         return count;
@@ -87,11 +92,12 @@ public class JobDefScanner {
         if (!Files.isDirectory(repoRoot)) {
             return 0;
         }
-        Path resourceRoot = DigitalSpacePathResolver.resolveResourceRoot(repoRoot);
-        int count = scanDirectory(resourceRoot.resolve("jobs"), scope);
-        if (!resourceRoot.equals(repoRoot)) {
-            count += scanDirectory(repoRoot.resolve("jobs"), scope);
+        Path sharedRoot = DgSpacePathResolver.userSharedDir(repoRoot);
+        int count = 0;
+        if (Files.isDirectory(sharedRoot)) {
+            count += scanDirectory(sharedRoot.resolve("jobs"), scope);
         }
+        count += scanDirectory(repoRoot.resolve("jobs"), scope);
         return count;
     }
 
@@ -125,7 +131,7 @@ public class JobDefScanner {
 
     boolean upsertFile(Path file, String scope) {
         try {
-            String checksum = BundleHotReloadUtils.calculateChecksum(file.toString());
+            String checksum = BundleChecksum.calculateChecksum(file.toString());
             JobDefYamlParser.ParsedJobDef parsed = parser.parse(file);
             String jobKey = JobKey.of("resource", scope, parsed.getName()).canonical();
             Optional<JobDef> existing = repository.getByKey(jobKey);

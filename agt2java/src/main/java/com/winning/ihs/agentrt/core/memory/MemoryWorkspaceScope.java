@@ -23,7 +23,7 @@ public final class MemoryWorkspaceScope {
     /** 存库用空串表示 global（唯一约束友好） */
     public static final String STORAGE_GLOBAL = "";
 
-    public static final String OPTION_DIGITAL_SPACE_AGENT_ID = "digital_space_agent_id";
+    public static final String OPTION_DGSPACE_AGENT_ID = "dgspace_agent_id";
 
     private static final Pattern SAFE_ID = Pattern.compile("^[a-zA-Z0-9_.-]{1,128}$");
 
@@ -83,7 +83,7 @@ public final class MemoryWorkspaceScope {
             }
             return avatar(agent.getName() != null ? agent.getName() : "unknown");
         }
-        String dirId = digitalSpaceAgentId(agent);
+        String dirId = dgSpaceAgentId(agent);
         if (dirId != null && !dirId.isBlank()) {
             return agent(dirId);
         }
@@ -136,11 +136,11 @@ public final class MemoryWorkspaceScope {
         };
     }
 
-    public static String digitalSpaceAgentId(AgentInfo agent) {
+    public static String dgSpaceAgentId(AgentInfo agent) {
         if (agent == null || agent.getOptions() == null) {
             return null;
         }
-        Object v = agent.getOptions().get(OPTION_DIGITAL_SPACE_AGENT_ID);
+        Object v = agent.getOptions().get(OPTION_DGSPACE_AGENT_ID);
         if (v instanceof String s && !s.isBlank()) {
             return s.trim();
         }

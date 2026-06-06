@@ -2,7 +2,11 @@ package com.winning.ihs.agentrt.tools.cli;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.winning.ihs.agentrt.base.service.AgentService;
+import com.winning.ihs.agentrt.core.agents.AgentInfo;
+import com.winning.ihs.agentrt.core.agents.AgentResourceAllow;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
+import com.winning.ihs.agentrt.tools.base.ContextHolder;
 import jakarta.annotation.PostConstruct;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -51,6 +55,11 @@ public class CliToolBridgeTool {
         if (CliToolService.INSTANCE.findByExposeAs(tool_key).isEmpty()) {
             return "Error: CLI tool '" + tool_key + "' not found. Use cli_search first.";
         }
+        AgentInfo agent = resolveCurrentAgent();
+        if (agent != null && AgentResourceAllow.hasToolPolicy(agent)
+                && !AgentResourceAllow.isCallableTool(agent, tool_key)) {
+            return "Error: agent policy denies CLI tool '" + tool_key + "'.";
+        }
 
         String m = mode == null || mode.isBlank() ? "run" : mode.trim().toLowerCase();
         if ("help".equals(m)) {
@@ -72,5 +81,13 @@ public class CliToolBridgeTool {
         String result = CliToolService.INSTANCE.execute(tool_key, args);
         log.info("cli_tool run {}", tool_key);
         return result;
+    }
+
+    private static AgentInfo resolveCurrentAgent() {
+        String agentName = ContextHolder.getAgentName();
+        if (agentName == null || agentName.isBlank() || AgentService.INSTANCE == null) {
+            return null;
+        }
+        return AgentService.INSTANCE.getAgent(agentName);
     }
 }
