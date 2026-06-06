@@ -1,7 +1,7 @@
 package com.winning.ihs.agentrt.tools.job;
 
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
-import com.winning.ihs.agentrt.core.job.def.JobDefRepository;
+import com.winning.ihs.agentrt.job.definition.JobDefRepository;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
 

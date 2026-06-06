@@ -28,7 +28,7 @@ import java.util.List;
 import java.util.UUID;
 import java.util.Map;
 
-import com.winning.ihs.agentrt.core.job.config.JobProperties;
+import com.winning.ihs.agentrt.job.config.JobProperties;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 

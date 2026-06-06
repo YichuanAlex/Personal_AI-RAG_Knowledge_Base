@@ -1,6 +1,6 @@
 package com.winning.ihs.agentrt.base.service;
 
-import com.winning.ihs.agentrt.core.job.config.JobProperties;
+import com.winning.ihs.agentrt.job.config.JobProperties;
 import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Method;

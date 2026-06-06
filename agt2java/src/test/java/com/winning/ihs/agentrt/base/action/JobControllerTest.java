@@ -4,7 +4,7 @@ import com.winning.ihs.agentrt.base.mapper.JobDefMapper;
 import com.winning.ihs.agentrt.base.mapper.JobTodoMapper;
 import com.winning.ihs.agentrt.base.model.JobDef;
 import com.winning.ihs.agentrt.base.model.JobTodo;
-import com.winning.ihs.agentrt.core.job.config.JobProperties;
+import com.winning.ihs.agentrt.job.config.JobProperties;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

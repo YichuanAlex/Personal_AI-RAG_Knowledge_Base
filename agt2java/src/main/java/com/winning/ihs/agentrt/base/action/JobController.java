@@ -4,7 +4,7 @@ import com.winning.ihs.agentrt.base.mapper.JobDefMapper;
 import com.winning.ihs.agentrt.base.mapper.JobTodoMapper;
 import com.winning.ihs.agentrt.base.model.JobDef;
 import com.winning.ihs.agentrt.base.model.JobTodo;
-import com.winning.ihs.agentrt.core.job.config.JobProperties;
+import com.winning.ihs.agentrt.job.config.JobProperties;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;

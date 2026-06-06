@@ -6,8 +6,8 @@ import com.winning.ihs.agentrt.base.server.RequestCtx;
 import com.winning.ihs.agentrt.base.service.AgentService;
 import com.winning.ihs.agentrt.core.agents.AgentInfo;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
-import com.winning.ihs.agentrt.core.job.def.JobDefRepository;
-import com.winning.ihs.agentrt.core.job.def.JobKey;
+import com.winning.ihs.agentrt.job.definition.JobDefRepository;
+import com.winning.ihs.agentrt.job.definition.JobKey;
 import com.winning.ihs.agentrt.core.project.Instance;
 
 import java.nio.file.Path;

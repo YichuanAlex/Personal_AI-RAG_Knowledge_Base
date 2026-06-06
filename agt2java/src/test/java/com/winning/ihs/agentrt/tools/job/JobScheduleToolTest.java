@@ -2,8 +2,8 @@ package com.winning.ihs.agentrt.tools.job;
 
 import com.winning.ihs.agentrt.base.mapper.JobDefMapper;
 import com.winning.ihs.agentrt.base.model.JobDef;
-import com.winning.ihs.agentrt.core.job.def.JobDefRepository;
-import com.winning.ihs.agentrt.core.job.schedule.JobNextFireSupport;
+import com.winning.ihs.agentrt.job.definition.JobDefRepository;
+import com.winning.ihs.agentrt.job.schedule.JobNextFireSupport;
 
 import java.time.Instant;
 import java.time.ZoneId;

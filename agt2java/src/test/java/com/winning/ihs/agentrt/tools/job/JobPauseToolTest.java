@@ -2,7 +2,7 @@ package com.winning.ihs.agentrt.tools.job;
 
 import com.winning.ihs.agentrt.base.mapper.JobDefMapper;
 import com.winning.ihs.agentrt.base.model.JobDef;
-import com.winning.ihs.agentrt.core.job.def.JobDefRepository;
+import com.winning.ihs.agentrt.job.definition.JobDefRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -11,7 +11,6 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.Map;
-import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.eq;
