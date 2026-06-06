@@ -26,15 +26,15 @@ class DigitalSpaceV2IntegrationTest {
     }
 
     @Test
-    void dspaceLayoutHasThreeReposAndAdminEmrwriter() {
+    void dspaceLayoutHasThreeReposAndAdminEmrwrt() {
         Path dspace = workspaceDspace();
         Assumptions.assumeTrue(Files.isDirectory(dspace), "dspace checkout not present at " + dspace);
         assertThat(Files.isDirectory(dspace.resolve("system"))).isTrue();
         assertThat(Files.isDirectory(dspace.resolve("agents"))).isTrue();
         assertThat(Files.isDirectory(dspace.resolve("doppel/admin"))).isTrue();
-        assertThat(Files.isDirectory(dspace.resolve("doppel/admin/emrwriter/.agent"))).isTrue();
+        assertThat(Files.isDirectory(dspace.resolve("doppel/admin/emrwrt/.agent"))).isTrue();
         assertThat(Files.isRegularFile(
-                dspace.resolve("doppel/admin/emrwriter/.agent/person/manifest.yaml"))).isTrue();
+                dspace.resolve("doppel/admin/emrwrt/.agent/person/manifest.yaml"))).isTrue();
     }
 
     @Test

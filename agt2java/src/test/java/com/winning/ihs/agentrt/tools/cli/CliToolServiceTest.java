@@ -31,16 +31,22 @@ class CliToolServiceTest {
         Files.createDirectories(pkg);
         Files.writeString(pkg.resolve("tool.yaml"), """
                 apiVersion: agentrt.tool/v1
-                kind: tool
-                tool_code: demo_tool
-                expose_as: demo_tool
-                description: demo
-                input_schema:
-                  type: object
-                  properties: {}
-                runtime:
-                  type: node-script
-                  script: ./run.js
+                kind: cli-package
+                package: demo_tool
+                status: active
+                cli:
+                  entryPoint: bin/demo-cli
+                  commands:
+                    run: [run, "{code}", "--json", "{args}", "--json-output"]
+                expose:
+                  prefix: demo_
+                tools:
+                  - code: ping
+                    expose_as: demo_tool
+                    description: demo
+                    input_schema:
+                      type: object
+                      properties: {}
                 """);
 
         service.refresh(List.of(new ResourceRoot(systemRoot, 0, "system")));

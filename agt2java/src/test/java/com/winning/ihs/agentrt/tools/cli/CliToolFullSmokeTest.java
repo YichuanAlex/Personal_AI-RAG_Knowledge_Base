@@ -32,7 +32,7 @@ class CliToolFullSmokeTest {
         service = new CliToolService();
         AgentRTProp props = AgentRTProp.INSTANCE;
         originalRepoRoot = props.getDigitalSpace().getRepoRoot();
-        Path dspace = Path.of("/Users/admin/Documents/agentrt/dspace").toAbsolutePath().normalize();
+        Path dspace = Path.of("/Users/admin/Documents/agentrt/agentrt/dgspace").toAbsolutePath().normalize();
         props.getDigitalSpace().setRepoRoot(dspace.toString());
         props.getDigitalSpace().getSystem().setUrl(null);
         props.getDigitalSpace().getAgents().setUrl(null);
@@ -82,6 +82,53 @@ class CliToolFullSmokeTest {
 
     private static Map<String, Object> sampleArgs(CliToolEntry entry) {
         String expose = entry.exposeAs();
+        if (expose.startsWith("emrqc_xml_parse")) {
+            return Map.of("xml", "<BodyText>主诉：头痛</BodyText>");
+        }
+        if (expose.startsWith("emrqc_document_classify")) {
+            return Map.of("bodyText", "入院记录\n主诉：头痛");
+        }
+        if (expose.startsWith("emrqc_text_section_extract")) {
+            return Map.of("bodyText", "主诉：头痛\n现病史：昨日起病");
+        }
+        if (expose.startsWith("emrqc_rule_match")) {
+            return Map.of("rules", List.of(Map.of("id", "r1", "documentType", "ADMISSION_RECORD")));
+        }
+        if (expose.startsWith("emrqc_field_validate")) {
+            return Map.of("fields", List.of(Map.of("name", "主诉", "value", "头痛")));
+        }
+        if (expose.startsWith("emrqc_evidence_locate")) {
+            return Map.of("bodyText", "主诉：头痛", "fields", List.of(Map.of("name", "主诉", "value", "头痛")));
+        }
+        if (expose.startsWith("emrqc_cross_doc_compare")) {
+            return Map.of("documents", List.of(
+                    Map.of("documentType", "ADMISSION_RECORD", "fields", List.of(Map.of("name", "诊断", "value", "头痛"))),
+                    Map.of("documentType", "DISCHARGE_RECORD", "fields", List.of(Map.of("name", "诊断", "value", "头痛")))));
+        }
+        if (expose.startsWith("emrqc_knowledge_lookup")) {
+            return Map.of("query", "头痛", "limit", 3);
+        }
+        if (expose.startsWith("emrqc_qc_report_export")) {
+            return Map.of("findings", List.of(Map.of("title", "smoke", "severity", "low")));
+        }
+        if (expose.startsWith("emrqc_xml_redact_fixture")) {
+            return Map.of("xml", "<BodyText>患者姓名：张三</BodyText>");
+        }
+        if (expose.startsWith("emrwrt_xml_parse")) {
+            return Map.of("xml", "<BodyText>主诉：头痛</BodyText>");
+        }
+        if (expose.startsWith("emrwrt_document_classify")) {
+            return Map.of("bodyText", "入院记录\n主诉：头痛");
+        }
+        if (expose.startsWith("emrwrt_text_section_extract")) {
+            return Map.of("bodyText", "主诉：头痛\n现病史：昨日起病");
+        }
+        if (expose.startsWith("emrwrt_field_validate")) {
+            return Map.of("fields", List.of(Map.of("name", "主诉", "value", "头痛")));
+        }
+        if (expose.startsWith("emrwrt_knowledge_lookup")) {
+            return Map.of("query", "头痛", "limit", 3);
+        }
         if (expose.startsWith("system_ping")) return Map.of();
         if (expose.startsWith("system_echo")) return Map.of("message", "full smoke");
         if (expose.startsWith("system_calc")) return Map.of("a", 8, "b", 2, "op", "+");
@@ -91,7 +138,6 @@ class CliToolFullSmokeTest {
         }
         if (expose.contains("get_collections")) return Map.of();
         if (expose.contains("set_collection")) return Map.of("collection", "WINNING-6.0");
-        if (expose.startsWith("medical_")) return medicalArgs(expose);
         if (expose.contains("fetch_query_results")) {
             return Map.of("queryName", "open_tasks", "top", 3);
         }
@@ -126,48 +172,12 @@ class CliToolFullSmokeTest {
         return Map.of();
     }
 
-    private static Map<String, Object> medicalArgs(String expose) {
-        if (expose.contains("xml_parse") || expose.contains("xml_redact")) {
-            return Map.of("xml", "<doc><section>test</section></doc>");
-        }
-        if (expose.contains("text_section_extract")) {
-            return Map.of("bodyText", "入院记录\n主诉：测试");
-        }
-        if (expose.contains("evidence_locate")) {
-            return Map.of("bodyText", "测试正文", "limit", 5);
-        }
-        if (expose.contains("field_validate")) {
-            return Map.of("fields", List.of(Map.of("name", "主诉", "value", "测试")));
-        }
-        if (expose.contains("document_classify")) {
-            return Map.of("bodyText", "出院小结");
-        }
-        if (expose.contains("rule_match")) {
-            return Map.of("bodyText", "测试", "rules", List.of());
-        }
-        if (expose.contains("knowledge_lookup")) {
-            return Map.of("query", "质控");
-        }
-        if (expose.contains("qc_report_export")) {
-            return Map.of("findings", List.of());
-        }
-        if (expose.contains("cross_doc_compare")) {
-            return Map.of("docA", "A", "docB", "B");
-        }
-        return Map.of("bodyText", "smoke test content");
-    }
-
     private static boolean isExpectedSoftFailure(CliToolEntry entry, JsonNode node) {
         String err = node.path("error").asText("").toLowerCase();
         if (err.isBlank()) return false;
         String expose = entry.exposeAs();
         if (expose.startsWith("system_tfs_") && !expose.contains("get_collections") && !expose.contains("set_collection")) {
             return true;
-        }
-        if (expose.startsWith("medical_")) {
-            return err.contains("script") || err.contains("not found") || err.contains("enoent")
-                    || err.contains("cannot") || err.contains("timeout") || err.contains("invalid")
-                    || err.contains("required") || err.contains("missing") || err.contains("parse");
         }
         return false;
     }

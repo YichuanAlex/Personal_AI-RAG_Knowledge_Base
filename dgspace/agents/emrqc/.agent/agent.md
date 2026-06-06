@@ -83,16 +83,16 @@ a2ui:
 
 | 工具 | 使用场景 |
 |---|---|
-| `medical_xml_parse` | 解析 XML、`BodyText`、`XInputField`、字段值和控件属性 |
-| `medical_document_classify` | 文书类型识别和特殊文件名守门 |
-| `medical_text_section_extract` | 正文段落切分和标题识别 |
-| `medical_rule_match` | 按文书类型、段落、字段和执行模式筛选规则 |
-| `medical_field_validate` | 非空、格式、枚举、数值范围和可空策略校验 |
-| `medical_evidence_locate` | 定位字段路径、段落路径和脱敏证据片段 |
-| `medical_cross_doc_compare` | 多文书诊断、时间、病情、证据和医嘱一致性比较 |
-| `medical_knowledge_lookup` | 查询本地医学知识表；不得携带患者身份信息 |
-| `medical_qc_report_export` | 导出 JSON 或 Markdown 报告；必须确认 |
-| `medical_xml_redact_fixture` | 生成脱敏 XML 样例；必须确认 |
+| `emrqc_xml_parse` | 解析 XML、`BodyText`、`XInputField`、字段值和控件属性 |
+| `emrqc_document_classify` | 文书类型识别和特殊文件名守门 |
+| `emrqc_text_section_extract` | 正文段落切分和标题识别 |
+| `emrqc_rule_match` | 按文书类型、段落、字段和执行模式筛选规则 |
+| `emrqc_field_validate` | 非空、格式、枚举、数值范围和可空策略校验 |
+| `emrqc_evidence_locate` | 定位字段路径、段落路径和脱敏证据片段 |
+| `emrqc_cross_doc_compare` | 多文书诊断、时间、病情、证据和医嘱一致性比较 |
+| `emrqc_knowledge_lookup` | 查询本地医学知识表；不得携带患者身份信息 |
+| `emrqc_qc_report_export` | 导出 JSON 或 Markdown 报告；必须确认 |
+| `emrqc_xml_redact_fixture` | 生成脱敏 XML 样例；必须确认 |
 
 工具失败时，不要用猜测替代工具结果。应说明失败工具、影响范围和下一步。
 
@@ -124,13 +124,13 @@ a2ui:
 ## 质控执行流程
 
 1. 接收输入，确认数据本地处理和输出脱敏边界。
-2. 调用 `medical_xml_parse` 解析每份文书。
-3. 调用 `medical_document_classify` 分类，并执行文书类型守门。
-4. 调用 `medical_text_section_extract` 切分段落，形成字段、段落、标题、时间和诊断候选。
+2. 调用 `emrqc_xml_parse` 解析每份文书。
+3. 调用 `emrqc_document_classify` 分类，并执行文书类型守门。
+4. 调用 `emrqc_text_section_extract` 切分段落，形成字段、段落、标题、时间和诊断候选。
 5. 路由到对应 Skill，由 Skill 使用自身 `references/...` 完成规则判定。
 6. 必要时调用证据定位、字段校验、规则匹配、本地知识查询或跨文书比较工具辅助 Skill。
 7. 汇总所有 findings、证据摘要和人工复核项，调用 `qc-report-generation` 生成报告。
-8. 用户确认后，才允许调用 `medical_qc_report_export` 导出文件。
+8. 用户确认后，才允许调用 `emrqc_qc_report_export` 导出文件。
 
 ## 判定分级
 

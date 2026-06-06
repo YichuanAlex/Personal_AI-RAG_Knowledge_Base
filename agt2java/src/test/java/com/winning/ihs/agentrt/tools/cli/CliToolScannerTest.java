@@ -65,17 +65,23 @@ class CliToolScannerTest {
         Files.createDirectories(pkg);
         Files.writeString(pkg.resolve("tool.yaml"), """
                 apiVersion: agentrt.tool/v1
-                kind: tool
-                tool_code: %s
-                expose_as: %s
-                description: test
-                input_schema:
-                  type: object
-                  properties: {}
-                runtime:
-                  type: node-script
-                  script: ./run.js
-                """.formatted(toolCode, exposeAs));
+                kind: cli-package
+                package: %s
+                status: active
+                cli:
+                  entryPoint: bin/%s-cli
+                  commands:
+                    run: [run, "{code}", "--json", "{args}", "--json-output"]
+                expose:
+                  prefix: %s_
+                tools:
+                  - code: run
+                    expose_as: %s
+                    description: test
+                    input_schema:
+                      type: object
+                      properties: {}
+                """.formatted(toolCode, toolCode, toolCode, exposeAs));
     }
 
     private static CliToolEntry entry(String exposeAs, String sourceId, int priority) {

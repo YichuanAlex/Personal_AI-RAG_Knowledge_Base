@@ -12,7 +12,7 @@
 #
 # kind 取值：
 #   - cli-package  CLI 多命令包（system-mail-cli / system-tfs-cli），展开为多个 expose_as 工具
-#   - tool         单工具（配合 runtime.type: node-script | python-script | shell-script | http | cli）
+#   - tool         单工具（配合 runtime.type: shell-script | cli-subcommand；node/python 已废弃）
 #
 # 渐进披露（与 MCP mcp_search 对齐，阈值默认 30）：
 #   - CLI 工具数 < 30：全量注册 expose_as + 最小 schema 到 LLM

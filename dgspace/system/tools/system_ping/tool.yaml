@@ -1,26 +1,39 @@
 apiVersion: agentrt.tool/v1
-kind: tool
+kind: cli-package
 
-tool_code: system_ping
-expose_as: system_ping
-display_name: 演示 Ping
-description: |
-  健康检查工具，用于验证 CliTool 扫描与执行链路。
-  无参数，返回 pong 与时间戳。
-permission: R
-tags: [demo, smoke]
+package: system_ping
+display_name: 演示 Ping CLI
+description: 健康检查工具，用于验证 CliTool 扫描与执行链路。
 version: 1.0.0
 status: active
+tags: [demo, smoke, cli]
 
-input_schema:
-  type: object
-  properties: {}
+install:
+  bundle:
+    path: dev
+    command: npm run build:bundle
+    note: 开发机在 dev/ 执行；运行时只需 dist/cli.bundle.cjs，无需 node_modules
 
-runtime:
-  type: node-script
-  script: ./scripts/run.js
-  io:
-    input: stdin-json
-    output: stdout-json
+cli:
+  entryPoint: bin/system-ping-cli
+  workingDir: .
+  commands:
+    list: [list, --json]
+    run: [run, "{code}", --json, "{args}", --json-output]
+
+expose:
+  prefix: system_ping_
 
 timeoutMs: 5000
+
+tools:
+  - code: ping
+    expose_as: system_ping
+    display_name: 演示 Ping
+    description: |
+      健康检查工具，用于验证 CliTool 扫描与执行链路。
+      无参数，返回 pong 与时间戳。
+    permission: R
+    input_schema:
+      type: object
+      properties: {}

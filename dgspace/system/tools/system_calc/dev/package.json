@@ -1,0 +1,12 @@
+{
+  "name": "system-calc-cli",
+  "private": true,
+  "version": "1.0.0",
+  "description": "System calc CLI for AgentRT CliTool smoke test",
+  "scripts": {
+    "build:bundle": "./build-bundle.sh"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.12"
+  }
+}

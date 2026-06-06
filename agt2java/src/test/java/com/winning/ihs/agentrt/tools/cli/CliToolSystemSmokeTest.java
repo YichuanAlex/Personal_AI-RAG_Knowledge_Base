@@ -33,7 +33,7 @@ class CliToolSystemSmokeTest {
         service = new CliToolService();
         AgentRTProp props = AgentRTProp.INSTANCE;
         originalRepoRoot = props.getDigitalSpace().getRepoRoot();
-        Path dspace = Path.of("/Users/admin/Documents/agentrt/dspace").toAbsolutePath().normalize();
+        Path dspace = Path.of("/Users/admin/Documents/agentrt/agentrt/dgspace").toAbsolutePath().normalize();
         props.getDigitalSpace().setRepoRoot(dspace.toString());
         props.getDigitalSpace().getSystem().setUrl(null);
         props.getDigitalSpace().getAgents().setUrl(null);

@@ -40,7 +40,7 @@ class ResourceServiceDoppelSkillScanTest {
         props.getDigitalSpace().setRepoRoot("dspace");
         props.getDigitalSpace().getDoppel().setLocal("doppel");
 
-        Path skillDir = tempDir.resolve("dspace/doppel/admin/emrwriter/.agent/skills/medical-record-drafting");
+        Path skillDir = tempDir.resolve("dspace/doppel/admin/emrwrt/.agent/skills/medical-record-drafting");
         Files.createDirectories(skillDir);
         Files.writeString(skillDir.resolve("SKILL.md"), """
                 ---

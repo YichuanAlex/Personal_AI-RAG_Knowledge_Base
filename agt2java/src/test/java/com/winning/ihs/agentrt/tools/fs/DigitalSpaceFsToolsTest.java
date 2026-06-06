@@ -296,17 +296,17 @@ class DigitalSpaceFsToolsTest {
 
     @Test
     void editRejectsAvatarDotAgentPath() throws Exception {
-        Path avatarDir = tempDir.resolve("doppel/admin/emrwriter");
+        Path avatarDir = tempDir.resolve("doppel/admin/emrwrt");
         Path manifest = avatarDir.resolve(".agent/person/manifest.yaml");
         Files.createDirectories(manifest.getParent());
         Files.writeString(manifest, "version: 1");
 
         RequestCtx.setDigitalSpaceRef(new DigitalSpaceSpaceRef(
                 DigitalSpaceSpaceRef.SpaceType.AVATAR,
-                "emrwriter",
+                "emrwrt",
                 avatarDir,
                 null,
-                "emrwriter",
+                "emrwrt",
                 "user-1"));
 
         Map<String, Object> result = new EditTool().edit(

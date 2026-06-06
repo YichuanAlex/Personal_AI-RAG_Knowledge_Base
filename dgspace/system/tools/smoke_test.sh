@@ -12,29 +12,6 @@ green() { printf '\033[32m%s\033[0m\n' "$*"; }
 red()   { printf '\033[31m%s\033[0m\n' "$*"; }
 yellow(){ printf '\033[33m%s\033[0m\n' "$*"; }
 
-run_node() {
-  local name="$1" args="$2"
-  local script="$ROOT/$name/scripts/run.js"
-  if [[ ! -f "$script" ]]; then
-    red "  ✗ $name — script missing"
-    ((FAIL++)) || true
-    return
-  fi
-  local out
-  if out=$(echo "$args" | node "$script" 2>&1); then
-    if echo "$out" | grep -q '"success":true'; then
-      green "  ✓ $name"
-      ((PASS++)) || true
-    else
-      red "  ✗ $name — no success envelope: $out"
-      ((FAIL++)) || true
-    fi
-  else
-    red "  ✗ $name — exit $? : $out"
-    ((FAIL++)) || true
-  fi
-}
-
 run_cli_pkg() {
   local pkg="$1" entry="$2" tool="$3" args="$4" expect="${5:-success}"
   local dir="$ROOT/$pkg"
@@ -81,17 +58,40 @@ echo "=== dspace/system/tools CLI 冒烟测试 ==="
 echo "目录: $ROOT"
 echo
 
-echo "[1] Node 脚本工具 (system_ping / system_echo / system_calc)"
-run_node system_ping '{}'
-run_node system_echo '{"message":"smoke test"}'
-run_node system_calc '{"a":6,"b":3,"op":"*"}'
+echo "[1] 演示 CLI 包 (system_ping / system_echo / system_calc)"
+run_demo_cli() {
+  local pkg="$1" entry="$2" tool="$3" args="$4"
+  local cli="$ROOT/$pkg/$entry"
+  if [[ ! -f "$ROOT/$pkg/dist/cli.bundle.cjs" ]]; then
+    red "  ✗ $pkg — 缺少 dist/cli.bundle.cjs（cd $pkg/dev && npm install && npm run build:bundle）"
+    ((FAIL++)) || true
+    return
+  fi
+  if [[ ! -x "$cli" ]]; then
+    red "  ✗ $pkg — 不可执行: $cli"
+    ((FAIL++)) || true
+    return
+  fi
+  "$cli" list --json >/dev/null 2>&1 && green "  ✓ $pkg list" || red "  ✗ $pkg list"
+  run_cli_pkg "$pkg" "$cli" "$tool" "$args"
+}
+run_demo_cli system_ping bin/system-ping-cli ping '{}'
+run_demo_cli system_echo bin/system-echo-cli echo '{"message":"smoke test"}'
+run_demo_cli system_calc bin/system-calc-cli calc '{"a":6,"b":3,"op":"*"}'
 echo
 
 echo "[2] system-mail-cli"
-if check_entry system-mail-cli; then
-  system-mail-cli list --json >/dev/null 2>&1 && green "  ✓ system-mail-cli list" || red "  ✗ system-mail-cli list"
-  run_cli_pkg system_mail system-mail-cli read_email '{"limit":1}'
-  run_cli_pkg system_mail system-mail-cli send_email '{"to":"303240304@qq.com","subject":"[smoke] agentrt","body":"cli smoke test"}'
+MAIL_ENTRY="$ROOT/system_mail/bin/system-mail-cli"
+if [[ ! -f "$ROOT/system_mail/dist/cli.bundle.cjs" ]]; then
+  red "  ✗ 缺少 dist/cli.bundle.cjs（开发机执行: cd system_mail/dev && npm install && npm run build:bundle）"
+  ((FAIL++)) || true
+elif [[ -x "$MAIL_ENTRY" ]]; then
+  "$MAIL_ENTRY" list --json >/dev/null 2>&1 && green "  ✓ system-mail-cli list" || red "  ✗ system-mail-cli list"
+  run_cli_pkg system_mail "$MAIL_ENTRY" read_email '{"limit":1}'
+  run_cli_pkg system_mail "$MAIL_ENTRY" send_email '{"to":"303240304@qq.com","subject":"[smoke] agentrt","body":"cli smoke test"}'
+else
+  red "  ✗ system-mail-cli 不可执行: $MAIL_ENTRY"
+  ((FAIL++)) || true
 fi
 echo
 

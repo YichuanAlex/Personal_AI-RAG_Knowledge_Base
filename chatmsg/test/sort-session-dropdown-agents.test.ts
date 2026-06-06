@@ -14,13 +14,13 @@ describe("sortSessionDropdownAgents", () => {
     const input = [
       agent("mdtms", { display_name: "MDT秘书" }),
       agent("ask"),
-      agent("emrwriter", { __avatar: { userId: "u1", instanceId: "1" }, display_name: "病历书写" }),
+      agent("emrwrt", { __avatar: { userId: "u1", instanceId: "1" }, display_name: "病历书写" }),
       agent("build"),
       agent("emrqc", { display_name: "病历质控" }),
       agent("plan"),
     ]
     const names = sortSessionDropdownAgents(input).map((a) => a.name)
-    expect(names).toEqual(["build", "plan", "ask", "mdtms", "emrqc", "emrwriter"])
+    expect(names).toEqual(["build", "plan", "ask", "mdtms", "emrqc", "emrwrt"])
   })
 
   it("keeps relative order within app agents and avatars", () => {

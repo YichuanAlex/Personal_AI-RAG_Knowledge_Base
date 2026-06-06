@@ -132,9 +132,15 @@ public final class CliToolManifestParser {
         Map<String, Object> runtime = mapVal(doc.get("runtime"));
         String runtimeType = stringVal(runtime.get("type"));
         CliToolRuntimeKind kind = mapRuntimeType(runtimeType);
+        if (kind == null) {
+            return null;
+        }
         String script = stringVal(runtime.get("script"));
         if (script.isBlank()) {
             script = stringVal(mapVal(doc.get("config")).get("scriptPath"));
+        }
+        if (kind == CliToolRuntimeKind.SHELL_SCRIPT && script.isBlank()) {
+            return null;
         }
         return new CliToolEntry(
                 exposeAs,
@@ -178,6 +184,9 @@ public final class CliToolManifestParser {
         Map<String, Object> config = mapVal(doc.get("config"));
         String script = stringVal(config.get("scriptPath"));
         CliToolRuntimeKind kind = mapLegacyRuntimeEnv(config.get("runtimeEnv"), script);
+        if (kind == null) {
+            return null;
+        }
         return new CliToolEntry(
                 toolCode,
                 packageDir.getFileName() != null ? packageDir.getFileName().toString() : toolCode,
@@ -207,11 +216,14 @@ public final class CliToolManifestParser {
             v1.put("description", doc.get("tool_desc"));
         }
         if (!v1.containsKey("runtime") && !config.isEmpty()) {
-            Map<String, Object> runtime = new LinkedHashMap<>();
-            runtime.put("type", runtimeKindToType(
-                    mapLegacyRuntimeEnv(config.get("runtimeEnv"), stringVal(config.get("scriptPath")))));
-            runtime.put("script", config.get("scriptPath"));
-            v1.put("runtime", runtime);
+            CliToolRuntimeKind kind = mapLegacyRuntimeEnv(
+                    config.get("runtimeEnv"), stringVal(config.get("scriptPath")));
+            if (kind != null) {
+                Map<String, Object> runtime = new LinkedHashMap<>();
+                runtime.put("type", runtimeKindToType(kind));
+                runtime.put("script", config.get("scriptPath"));
+                v1.put("runtime", runtime);
+            }
         }
         if (!v1.containsKey("permission")) {
             v1.put("permission", config.get("permission"));
@@ -225,43 +237,27 @@ public final class CliToolManifestParser {
     static String runtimeKindToType(CliToolRuntimeKind kind) {
         return switch (kind) {
             case CLI_SUBCOMMAND -> "cli-subcommand";
-            case PYTHON_SCRIPT -> "python-script";
             case SHELL_SCRIPT -> "shell-script";
-            case NODE_SCRIPT -> "node-script";
         };
     }
 
     static CliToolRuntimeKind mapRuntimeType(String type) {
         if (type == null || type.isBlank()) {
-            return CliToolRuntimeKind.NODE_SCRIPT;
+            return null;
         }
         return switch (type.toLowerCase()) {
             case "cli", "cli-subcommand" -> CliToolRuntimeKind.CLI_SUBCOMMAND;
-            case "python-script", "python" -> CliToolRuntimeKind.PYTHON_SCRIPT;
             case "shell-script", "shell", "sh" -> CliToolRuntimeKind.SHELL_SCRIPT;
-            default -> CliToolRuntimeKind.NODE_SCRIPT;
+            default -> null;
         };
     }
 
     static CliToolRuntimeKind mapLegacyRuntimeEnv(Object runtimeEnv, String scriptPath) {
         String lower = scriptPath == null ? "" : scriptPath.toLowerCase();
-        if (lower.endsWith(".py")) {
-            return CliToolRuntimeKind.PYTHON_SCRIPT;
-        }
         if (lower.endsWith(".sh")) {
             return CliToolRuntimeKind.SHELL_SCRIPT;
         }
-        if (lower.endsWith(".js")) {
-            return CliToolRuntimeKind.NODE_SCRIPT;
-        }
-        if (runtimeEnv instanceof Number n) {
-            return switch (n.intValue()) {
-                case 2 -> CliToolRuntimeKind.PYTHON_SCRIPT;
-                case 3 -> CliToolRuntimeKind.SHELL_SCRIPT;
-                default -> CliToolRuntimeKind.NODE_SCRIPT;
-            };
-        }
-        return CliToolRuntimeKind.NODE_SCRIPT;
+        return null;
     }
 
     private static String toJsonSchema(Object schema) {

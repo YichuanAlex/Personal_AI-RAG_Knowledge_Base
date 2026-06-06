@@ -1,0 +1,223 @@
+apiVersion: agentrt.tool/v1
+kind: cli-package
+
+package: emrqc
+display_name: 病历质控 CLI
+description: 病历质控全链路结构化处理——解析、分类、段落切分、规则匹配、字段校验、证据定位、跨文书比较、知识查询、报告导出与脱敏样例。
+version: 1.0.0
+status: active
+tags: [emrqc, medical, qc, cli]
+
+install:
+  bundle:
+    path: dev
+    command: npm run build:bundle
+    note: 开发机在 dev/ 执行；运行时只需 dist/cli.bundle.cjs，无需 node_modules
+
+cli:
+  entryPoint: bin/emrqc-cli
+  workingDir: .
+  commands:
+    list: [list, --json]
+    run: [run, "{code}", --json, "{args}", --json-output]
+
+expose:
+  prefix: emrqc_
+
+timeoutMs: 30000
+
+tools:
+  - code: xml_parse
+    display_name: 医学 XML 解析
+    description: 解析 XML 中的 BodyText、XInputField、字段值、数据元编码、控件类型和 CanEmpty。
+    permission: R
+    input_schema:
+      type: object
+      anyOf:
+        - required: [xml]
+        - required: [filePath]
+      properties:
+        xml:
+          type: string
+          description: XML 文本。
+        fileName:
+          type: string
+        filePath:
+          type: string
+          description: 本地 XML 文件路径。
+
+  - code: document_classify
+    display_name: 病历文书分类
+    description: 按病历名称字段、BodyText 标题、关键段落特征、文件名四级优先级识别文书类型。
+    permission: R
+    input_schema:
+      type: object
+      properties:
+        xml:
+          type: string
+        fields:
+          type: array
+        bodyText:
+          type: string
+        fileName:
+          type: string
+        documentName:
+          type: string
+
+  - code: text_section_extract
+    display_name: 医学段落切分
+    description: 识别主诉、现病史、体格检查、病例特点、出院医嘱等段落。
+    permission: R
+    input_schema:
+      type: object
+      properties:
+        xml:
+          type: string
+        bodyText:
+          type: string
+        filePath:
+          type: string
+
+  - code: rule_match
+    display_name: 质控规则匹配
+    description: 按文书类型、段落、字段、规则属性和执行模式匹配规则。
+    permission: R
+    input_schema:
+      type: object
+      anyOf:
+        - required: [rules]
+        - required: [rulesPath]
+      properties:
+        field:
+          type: string
+        limit:
+          type: number
+        rules:
+          type: array
+        section:
+          type: string
+        category:
+          type: string
+        attribute:
+          type: string
+        rulesPath:
+          type: string
+        documentType:
+          type: string
+        executionMode:
+          type: string
+
+  - code: field_validate
+    display_name: 医学字段校验
+    description: 执行非空、格式、枚举、数值范围、时间格式和可空策略校验。
+    permission: R
+    input_schema:
+      type: object
+      required: [fields]
+      properties:
+        rules:
+          type: array
+        fields:
+          type: array
+        rulesPath:
+          type: string
+        validators:
+          type: array
+        documentType:
+          type: string
+        requiredFields:
+          type: array
+
+  - code: evidence_locate
+    display_name: 质控证据定位
+    description: 返回字段路径、段落路径、原文位置和脱敏证据片段。
+    permission: R
+    input_schema:
+      type: object
+      properties:
+        rule:
+          type: object
+        limit:
+          type: number
+        fields:
+          type: array
+        target:
+          type: object
+        bodyText:
+          type: string
+        sections:
+          type: array
+
+  - code: cross_doc_compare
+    display_name: 跨文书比较
+    description: 比较入院、首次病程、出院、首页、会诊、检查报告中的诊断、时间和证据。
+    permission: R
+    input_schema:
+      type: object
+      required: [documents]
+      properties:
+        keys:
+          type: array
+        documents:
+          type: array
+        comparisons:
+          type: array
+
+  - code: knowledge_lookup
+    display_name: 本地医学知识查询
+    description: 查询本地医学知识表，不携带患者身份信息外传。
+    permission: R
+    input_schema:
+      type: object
+      properties:
+        limit:
+          type: number
+        query:
+          type: string
+        terms:
+          type: array
+        knowledge:
+          type: array
+        knowledgePath:
+          type: string
+
+  - code: qc_report_export
+    display_name: 质控报告导出
+    description: 导出 JSON 或 Markdown 质控报告；写文件需 allowWrite=true。
+    permission: R
+    input_schema:
+      type: object
+      required: [findings]
+      properties:
+        format:
+          type: string
+          enum: [json, markdown]
+        summary:
+          type: object
+        findings:
+          type: array
+        documents:
+          type: array
+        allowWrite:
+          type: boolean
+        outputPath:
+          type: string
+
+  - code: xml_redact_fixture
+    display_name: 脱敏 XML 样例生成
+    description: 生成脱敏测试 XML 样例；写文件需 allowWrite=true。
+    permission: R
+    input_schema:
+      type: object
+      anyOf:
+        - required: [xml]
+        - required: [filePath]
+      properties:
+        xml:
+          type: string
+        filePath:
+          type: string
+        allowWrite:
+          type: boolean
+        outputPath:
+          type: string

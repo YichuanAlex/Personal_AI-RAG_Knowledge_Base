@@ -41,14 +41,14 @@ class DigitalSpaceResourceRootsTest {
         Files.createDirectories(agentSkills);
         Path userRepo = tempDir.resolve("dspace/doppel/admin");
         Files.createDirectories(userRepo.resolve("resource/mcp"));
-        Path avatarAgent = userRepo.resolve("emrwriter/.agent/skills/s1");
+        Path avatarAgent = userRepo.resolve("emrwrt/.agent/skills/s1");
         Files.createDirectories(avatarAgent);
         Files.writeString(avatarAgent.resolve("SKILL.md"), "---\nname: s1\n---\n");
 
         List<ResourceRoot> roots = DigitalSpaceRuntimeContext.resolveResourceRoots(
-                "emrqc", "admin", "emrwriter");
+                "emrqc", "admin", "emrwrt");
 
         assertThat(roots).extracting(ResourceRoot::sourceId)
-                .contains("system", "agent-emrqc", "doppel-user-admin", "doppel-avatar-emrwriter");
+                .contains("system", "agent-emrqc", "doppel-user-admin", "doppel-avatar-emrwrt");
     }
 }

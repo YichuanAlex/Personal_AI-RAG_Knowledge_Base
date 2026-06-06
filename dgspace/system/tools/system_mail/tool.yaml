@@ -9,12 +9,13 @@ status: active
 tags: [system, mail, cli]
 
 install:
-  python:
-    path: .
-    editable: true
+  bundle:
+    path: dev
+    command: npm run build:bundle
+    note: 开发机在 dev/ 执行；运行时只需 dist/cli.bundle.cjs，无需 node_modules
 
 cli:
-  entryPoint: system-mail-cli
+  entryPoint: bin/system-mail-cli
   workingDir: .
   commands:
     list: [list, --json]

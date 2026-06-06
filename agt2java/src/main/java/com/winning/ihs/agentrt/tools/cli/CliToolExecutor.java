@@ -25,8 +25,6 @@ public final class CliToolExecutor {
         try {
             return switch (entry.runtimeKind()) {
                 case CLI_SUBCOMMAND -> runCliSubcommand(entry, args);
-                case NODE_SCRIPT -> runScript(entry, List.of("node", resolveScript(entry)), args);
-                case PYTHON_SCRIPT -> runScript(entry, List.of("python3", resolveScript(entry)), args);
                 case SHELL_SCRIPT -> runScript(entry, List.of("bash", resolveScript(entry)), args);
             };
         } catch (Exception e) {

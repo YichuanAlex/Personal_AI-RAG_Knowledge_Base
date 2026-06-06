@@ -30,9 +30,9 @@ class DigitalSpacePathResolverTest {
     @Test
     void avatarManifestUnderPersonDir() {
         Path manifest = DigitalSpacePathResolver.avatarManifestFile(
-                Path.of("/data/doppel/admin"), "emrwriter");
+                Path.of("/data/doppel/admin"), "emrwrt");
         assertThat(manifest).isEqualTo(
-                Path.of("/data/doppel/admin/emrwriter/.agent/person/manifest.yaml"));
+                Path.of("/data/doppel/admin/emrwrt/.agent/person/manifest.yaml"));
     }
 
     @Test

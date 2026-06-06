@@ -1,0 +1,12 @@
+{
+  "name": "system-echo-cli",
+  "private": true,
+  "version": "1.0.0",
+  "description": "System echo CLI for AgentRT CliTool smoke test",
+  "scripts": {
+    "build:bundle": "./build-bundle.sh"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.12"
+  }
+}

@@ -1,38 +1,51 @@
 apiVersion: agentrt.tool/v1
-kind: tool
+kind: cli-package
 
-tool_code: system_calc
-expose_as: system_calc
-display_name: 演示计算器
+package: system_calc
+display_name: 演示计算器 CLI
 description: 对两个数字做加减乘除，用于验证带枚举参数的 tool 调用。
-permission: R
-tags: [demo, smoke]
 version: 1.0.0
 status: active
+tags: [demo, smoke, cli]
 
-input_schema:
-  type: object
-  required:
-    - a
-    - b
-    - op
-  properties:
-    a:
-      type: number
-      description: 左操作数
-    b:
-      type: number
-      description: 右操作数
-    op:
-      type: string
-      enum: ['+', '-', '*', '/']
-      description: 运算符
+install:
+  bundle:
+    path: dev
+    command: npm run build:bundle
+    note: 开发机在 dev/ 执行；运行时只需 dist/cli.bundle.cjs，无需 node_modules
 
-runtime:
-  type: node-script
-  script: ./scripts/run.js
-  io:
-    input: stdin-json
-    output: stdout-json
+cli:
+  entryPoint: bin/system-calc-cli
+  workingDir: .
+  commands:
+    list: [list, --json]
+    run: [run, "{code}", --json, "{args}", --json-output]
+
+expose:
+  prefix: system_calc_
 
 timeoutMs: 5000
+
+tools:
+  - code: calc
+    expose_as: system_calc
+    display_name: 演示计算器
+    description: 对两个数字做加减乘除，用于验证带枚举参数的 tool 调用。
+    permission: R
+    input_schema:
+      type: object
+      required:
+        - a
+        - b
+        - op
+      properties:
+        a:
+          type: number
+          description: 左操作数
+        b:
+          type: number
+          description: 右操作数
+        op:
+          type: string
+          enum: ['+', '-', '*', '/']
+          description: 运算符

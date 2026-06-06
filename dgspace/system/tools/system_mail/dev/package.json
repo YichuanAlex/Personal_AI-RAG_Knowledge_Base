@@ -1,0 +1,22 @@
+{
+  "name": "system-mail-cli",
+  "private": true,
+  "version": "1.0.0",
+  "description": "System mail CLI for AgentRT CliTool (IMAP read / SMTP send)",
+  "bin": {
+    "system-mail-cli": "scripts/cli.js"
+  },
+  "dependencies": {
+    "imapflow": "^1.0.171",
+    "mailparser": "^3.7.2",
+    "nodemailer": "^6.10.0",
+    "yaml": "^2.7.0"
+  },
+  "scripts": {
+    "build:bundle": "./build-bundle.sh",
+    "pack:offline": "./pack-offline.sh"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.12"
+  }
+}

@@ -15,7 +15,7 @@ class CliToolManifestParserTest {
     Path tempDir;
 
     @Test
-    void parsesV1ScriptTool() throws Exception {
+    void skipsUnsupportedNodeScriptTool() throws Exception {
         Path pkg = tempDir.resolve("medical_evidence_locate");
         Files.createDirectories(pkg);
         Files.writeString(pkg.resolve("tool.yaml"), """
@@ -39,13 +39,7 @@ class CliToolManifestParserTest {
 
         List<CliToolEntry> entries = CliToolManifestParser.parseFile(pkg.resolve("tool.yaml"), "agents-emrqc", 10);
 
-        assertThat(entries).hasSize(1);
-        CliToolEntry e = entries.get(0);
-        assertThat(e.exposeAs()).isEqualTo("medical_evidence_locate");
-        assertThat(e.runtimeKind()).isEqualTo(CliToolRuntimeKind.NODE_SCRIPT);
-        assertThat(e.scriptRelativePath()).isEqualTo("./scripts/run.js");
-        assertThat(e.inputSchemaJson()).contains("bodyText");
-        assertThat(e.sourceId()).isEqualTo("agents-emrqc");
+        assertThat(entries).isEmpty();
     }
 
     @Test
@@ -88,8 +82,39 @@ class CliToolManifestParserTest {
     }
 
     @Test
-    void parsesLegacyAgentccTool() throws Exception {
+    void parsesLegacyShellScriptTool() throws Exception {
         Path pkg = tempDir.resolve("legacy_tool");
+        Files.createDirectories(pkg);
+        Files.writeString(pkg.resolve("tool.yaml"), """
+                kind: tool
+                tool_code: legacy_script
+                tool_name: Legacy
+                tool_desc: legacy desc
+                input_schema:
+                  type: object
+                  properties:
+                    q:
+                      type: string
+                config:
+                  timeout: 15000
+                  permission: W
+                  runtimeEnv: 3
+                  scriptPath: ./scripts/legacy.sh
+                """);
+
+        List<CliToolEntry> entries = CliToolManifestParser.parseFile(pkg.resolve("tool.yaml"), "agents-x", 5);
+
+        assertThat(entries).hasSize(1);
+        CliToolEntry e = entries.get(0);
+        assertThat(e.exposeAs()).isEqualTo("legacy_script");
+        assertThat(e.runtimeKind()).isEqualTo(CliToolRuntimeKind.SHELL_SCRIPT);
+        assertThat(e.permission()).isEqualTo("W");
+        assertThat(e.timeoutMs()).isEqualTo(15_000L);
+    }
+
+    @Test
+    void skipsLegacyJsScriptTool() throws Exception {
+        Path pkg = tempDir.resolve("legacy_js");
         Files.createDirectories(pkg);
         Files.writeString(pkg.resolve("tool.yaml"), """
                 kind: tool
@@ -110,18 +135,13 @@ class CliToolManifestParserTest {
 
         List<CliToolEntry> entries = CliToolManifestParser.parseFile(pkg.resolve("tool.yaml"), "agents-x", 5);
 
-        assertThat(entries).hasSize(1);
-        CliToolEntry e = entries.get(0);
-        assertThat(e.exposeAs()).isEqualTo("legacy_script");
-        assertThat(e.runtimeKind()).isEqualTo(CliToolRuntimeKind.NODE_SCRIPT);
-        assertThat(e.permission()).isEqualTo("W");
-        assertThat(e.timeoutMs()).isEqualTo(15_000L);
+        assertThat(entries).isEmpty();
     }
 
     @Test
-    void mapRuntimeType_handlesAliases() {
-        assertThat(CliToolManifestParser.mapRuntimeType("node-script")).isEqualTo(CliToolRuntimeKind.NODE_SCRIPT);
-        assertThat(CliToolManifestParser.mapRuntimeType("python")).isEqualTo(CliToolRuntimeKind.PYTHON_SCRIPT);
+    void mapRuntimeType_handlesSupportedKinds() {
+        assertThat(CliToolManifestParser.mapRuntimeType("node-script")).isNull();
+        assertThat(CliToolManifestParser.mapRuntimeType("python")).isNull();
         assertThat(CliToolManifestParser.mapRuntimeType("shell")).isEqualTo(CliToolRuntimeKind.SHELL_SCRIPT);
         assertThat(CliToolManifestParser.mapRuntimeType("cli-subcommand")).isEqualTo(CliToolRuntimeKind.CLI_SUBCOMMAND);
     }

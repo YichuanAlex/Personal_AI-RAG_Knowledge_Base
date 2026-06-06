@@ -1,32 +1,45 @@
 apiVersion: agentrt.tool/v1
-kind: tool
+kind: cli-package
 
-tool_code: system_echo
-expose_as: system_echo
-display_name: 演示 Echo
-description: 回显输入消息，用于验证 stdin JSON 参数传递。
-permission: R
-tags: [demo, smoke]
+package: system_echo
+display_name: 演示 Echo CLI
+description: 回显输入消息，用于验证 CliTool 子命令与 JSON 参数传递。
 version: 1.0.0
 status: active
+tags: [demo, smoke, cli]
 
-input_schema:
-  type: object
-  required:
-    - message
-  properties:
-    message:
-      type: string
-      description: 要回显的文本
-    prefix:
-      type: string
-      description: 可选前缀，默认 Echo
+install:
+  bundle:
+    path: dev
+    command: npm run build:bundle
+    note: 开发机在 dev/ 执行；运行时只需 dist/cli.bundle.cjs，无需 node_modules
 
-runtime:
-  type: node-script
-  script: ./scripts/run.js
-  io:
-    input: stdin-json
-    output: stdout-json
+cli:
+  entryPoint: bin/system-echo-cli
+  workingDir: .
+  commands:
+    list: [list, --json]
+    run: [run, "{code}", --json, "{args}", --json-output]
+
+expose:
+  prefix: system_echo_
 
 timeoutMs: 5000
+
+tools:
+  - code: echo
+    expose_as: system_echo
+    display_name: 演示 Echo
+    description: 回显输入消息，用于验证 stdin JSON 参数传递。
+    permission: R
+    input_schema:
+      type: object
+      required:
+        - message
+      properties:
+        message:
+          type: string
+          description: 要回显的文本
+        prefix:
+          type: string
+          description: 可选前缀，默认 Echo
