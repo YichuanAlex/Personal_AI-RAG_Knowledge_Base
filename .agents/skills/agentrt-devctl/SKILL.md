@@ -25,8 +25,8 @@ cd /Users/admin/Documents/agentrt
 
 | 服务 | 端口 | URL |
 |------|------|-----|
-| agt2java | 5700 | http://127.0.0.1:5700/agentrt |
-| chatmsg | 3700 | http://127.0.0.1:3700 |
+| agt2java | 5600 | http://127.0.0.1:5600/agentrt |
+| chatmsg | 3600 | http://127.0.0.1:3600 |
 | ihsmdt 后端 | 8091 | MCP `mdt-clinical` |
 | ihsmdt 前端 | 5010 | 可选 |
 | PostgreSQL | 5434 | 库 `agserver` |

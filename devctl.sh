@@ -13,7 +13,7 @@ AGT2JAVA_DIR="$SCRIPT_DIR/agt2java"
 CHATMSG_DIR="$SCRIPT_DIR/chatmsg"
 IHSMDT_DIR="$SCRIPT_DIR/../ihsmdt"
 AGT2JAVA_PORT=5600
-CHATMSG_PORT=3700
+CHATMSG_PORT=3600
 IHSMDT_BACKEND_PORT=8091
 IHSMDT_FRONTEND_PORT=5010
 
@@ -480,8 +480,8 @@ show_help() {
     echo "  log      <模块>   查看模块日志 (tail -f)"
     echo ""
     echo "模块:"
-    echo "  agt2java          Java 后端 (端口 5700)"
-    echo "  chatmsg           Vue 前端 (端口 3700)"
+    echo "  agt2java          Java 后端 (端口 5600)"
+    echo "  chatmsg           Vue 前端 (端口 3600)"
     echo "  ihsmdt            IHSMDT 后端+前端 (端口 8091+5010)"
     echo "  ihsmdt-backend    IHSMDT 后端 (端口 8091)"
     echo "  ihsmdt-frontend   IHSMDT 前端 (端口 5010)"
