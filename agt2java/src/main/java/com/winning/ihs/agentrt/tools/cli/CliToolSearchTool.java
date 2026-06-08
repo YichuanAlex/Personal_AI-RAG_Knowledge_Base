@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * CLI 工具搜索 — 工具数 ≥ cliSearchThreshold 时启用，对齐 mcp_search 渐进披露。
+    * CLI 工具搜索 — 工具数 ≥ cliSearchThreshold 时启用，对齐 mcp_search 渐进披露
  */
 public class CliToolSearchTool {
 

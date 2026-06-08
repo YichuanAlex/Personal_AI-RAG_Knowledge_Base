@@ -375,39 +375,40 @@
 
 <!-- L4: 发现层 -->
 <div class="layer discovery">
-  <div class="layer-header">L4 — ToolDiscovery 渐进式披露 · MCP 工具搜索引擎</div>
+  <div class="layer-header">L4 — ToolResolver（工具解析器）渐进披露 · mcp_search / cli_search</div>
   <div class="group">
     <div class="comp-grid">
       <div class="comp-card" style="border-color:#ce93d8;">
-        <div class="cc-name" style="color:#7b1fa2;">披露模式</div>
-        <div class="cc-desc">always · auto:N · off<br>非核心工具延迟到 mcp_search</div>
+        <div class="cc-name" style="color:#7b1fa2;">阈值路由</div>
+        <div class="cc-desc">mcpSearchThreshold / cliSearchThreshold 默认 30<br>工具数 ≥ 阈值 → 搜索模式</div>
       </div>
       <div class="comp-card" style="border-color:#ce93d8;">
-        <div class="cc-name" style="color:#7b1fa2;">MCPSearch 引擎</div>
-        <div class="cc-desc">query / server / category<br>轻量索引 ~50 tokens/工具</div>
+        <div class="cc-name" style="color:#7b1fa2;">McpSearchTool</div>
+        <div class="cc-desc">McpClientService 索引<br>→ mcp_call 调用远程工具</div>
       </div>
       <div class="comp-card" style="border-color:#ce93d8;">
-        <div class="cc-name" style="color:#7b1fa2;">discovered 集合</div>
-        <div class="cc-desc">已发现工具注入后续轮次<br>压缩时保存 · 恢复时重建</div>
+        <div class="cc-name" style="color:#7b1fa2;">CliToolSearchTool</div>
+        <div class="cc-desc">CliToolService 索引<br>→ cli_tool 调用外部 CLI</div>
       </div>
     </div>
     <div style="display:flex;gap:12px;margin-top:8px;">
       <div style="flex:1;">
-        <div class="group-title">常驻核心工具 ~15 个</div>
+        <div class="group-title">常驻核心工具（示例）</div>
         <div class="tool-grid">
           <span class="tool-chip">read</span><span class="tool-chip">write</span><span class="tool-chip">edit</span>
           <span class="tool-chip">bash</span><span class="tool-chip">glob</span><span class="tool-chip">grep</span>
           <span class="tool-chip">list</span><span class="tool-chip">task</span><span class="tool-chip">batch</span>
-          <span class="tool-chip">todowrite</span><span class="tool-chip">plan_enter</span><span class="tool-chip">plan_exit</span>
+          <span class="tool-chip">todo_add</span><span class="tool-chip">plan_enter</span><span class="tool-chip">plan_exit</span>
           <span class="tool-chip">ask_question</span><span class="tool-chip">skill</span><span class="tool-chip">mcp_search</span>
         </div>
       </div>
       <div style="flex:1;">
-        <div class="group-title">延迟工具（MCP + 可选内置 + 插件）</div>
+        <div class="group-title">延迟工具（MCP + CLI 外部包）</div>
         <div class="step">
-          轻量索引：name + toolset + brief_desc + keywords<br>
-          模型调用 mcp_search("查询患者") → 返回匹配 schema → 注入后续 prompt<br>
-          <strong>收益：首轮 prompt 减少 80%+ MCP 工具 token</strong>
+          轻量索引：name + server/toolset + brief_desc<br>
+          模型调用 mcp_search("查询患者") → 返回 schema → mcp_call 执行<br>
+          CLI 同理：cli_search → cli_tool<br>
+          <strong>实现：ToolResolver.resolveTools() + AgentRTProp 阈值</strong>
         </div>
       </div>
     </div>
@@ -436,8 +437,8 @@
           <span class="ts-chip" style="background:#f3e5f5;color:#7b1fa2;border:1px solid #ce93d8;">agent: task/batch/plan/skill</span>
           <span class="ts-chip" style="background:#e0f7fa;color:#00695c;border:1px solid #80cbc4;">interact: ask/await/display</span>
           <span class="ts-chip" style="background:#fff8e1;color:#ff8f00;border:1px solid #ffe082;">mem: memory_*</span>
-          <span class="ts-chip" style="background:#ede7f6;color:#4527a0;border:1px solid #b39ddb;">mcp: search/status/list</span>
-          <span class="ts-chip" style="background:#efebe9;color:#4e342e;border:1px solid #bcaaa4;">cli: mcp_call</span>
+          <span class="ts-chip" style="background:#ede7f6;color:#4527a0;border:1px solid #b39ddb;">mcp: status/search/call</span>
+          <span class="ts-chip" style="background:#efebe9;color:#4e342e;border:1px solid #bcaaa4;">cli: search/tool</span>
           <span class="ts-chip" style="background:#e8eaf6;color:#283593;border:1px solid #9fa8da;">vision: analyze/browser</span>
           <span class="ts-chip" style="background:#f1f8e9;color:#33691e;border:1px solid #aed581;">scheduling: cron_*</span>
         </div>
@@ -472,45 +473,32 @@
 
 <!-- L2: 注册层 -->
 <div class="layer registry">
-  <div class="layer-header">L2 — ToolRegistry 注册中心 · 7 种注册能力</div>
+  <div class="layer-header">L2 — ToolRegistry（工具注册中心）· initToolCallbacks 静态注册</div>
   <div class="group">
     <div class="comp-grid">
       <div class="comp-card" style="border-color:#90caf9;">
-        <div class="cc-name" style="color:#1565c0;">registerTool()</div>
-        <div class="cc-desc">注册工具实现 + 描述 + Schema</div>
+        <div class="cc-name" style="color:#1565c0;">chat/core/ToolRegistry</div>
+        <div class="cc-desc">@PostConstruct 注册全部内置 @Tool 类<br>CallbackInvoke 包装 prompt</div>
       </div>
       <div class="comp-card" style="border-color:#90caf9;">
-        <div class="cc-name" style="color:#1565c0;">registerHook()</div>
-        <div class="cc-desc">pre/post_tool_call 等 8 种钩子</div>
+        <div class="cc-name" style="color:#1565c0;">McpClientService</div>
+        <div class="cc-desc">mcp.yaml 热加载 · tools/list 动态发现<br>→ McpToolCallback 注册</div>
       </div>
       <div class="comp-card" style="border-color:#90caf9;">
-        <div class="cc-name" style="color:#1565c0;">registerToolset()</div>
-        <div class="cc-desc">注册工具组 · 批量归类</div>
+        <div class="cc-name" style="color:#1565c0;">CliToolService</div>
+        <div class="cc-desc">tool.yaml cli-package 声明<br>→ cli_search / cli_tool 桥接</div>
       </div>
       <div class="comp-card" style="border-color:#90caf9;">
-        <div class="cc-name" style="color:#1565c0;">registerProvider()</div>
-        <div class="cc-desc">注册 LLM Provider 扩展</div>
-      </div>
-      <div class="comp-card" style="border-color:#90caf9;">
-        <div class="cc-name" style="color:#1565c0;">registerCommand()</div>
-        <div class="cc-desc">注册快捷命令 /skill</div>
-      </div>
-      <div class="comp-card" style="border-color:#90caf9;">
-        <div class="cc-name" style="color:#1565c0;">registerMcpServer()</div>
-        <div class="cc-desc">注册 MCP Server 配置</div>
-      </div>
-      <div class="comp-card" style="border-color:#90caf9;">
-        <div class="cc-name" style="color:#1565c0;">registerDisplay()</div>
-        <div class="cc-desc">注册工具显示规则</div>
+        <div class="cc-name" style="color:#1565c0;">ToolResolver</div>
+        <div class="cc-desc">按 Agent allow/deny 过滤<br>合并内置 + MCP + CLI 可见集</div>
       </div>
     </div>
-    <div class="group-title" style="margin-top:8px;">4 种来源 · 自动发现</div>
+    <div class="group-title" style="margin-top:8px;">条件注册</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
-      <span class="tag" style="background:#e3f2fd;color:#1565c0;">bundled — jar 内置</span>
-      <span class="tag" style="background:#e8f5e9;color:#2e7d32;">user — ~/.ihs/plugins/</span>
-      <span class="tag" style="background:#fff3e0;color:#e65100;">project — .ihs/plugins/</span>
-      <span class="tag" style="background:#f3e5f5;color:#7b1fa2;">spi — Java ServiceLoader</span>
-      <span class="tag" style="background:#e0f7fa;color:#00695c;">mcp — MCP tools/list 自动发现</span>
+      <span class="tag" style="background:#e3f2fd;color:#1565c0;">db_query — 需 db_connection.yaml</span>
+      <span class="tag" style="background:#e8f5e9;color:#2e7d32;">job_* — JobToolSupport.isEnabled()</span>
+      <span class="tag" style="background:#fff3e0;color:#e65100;">lsp — 始终注册</span>
+      <span class="tag" style="background:#f3e5f5;color:#7b1fa2;">invalid — 未映射工具兜底</span>
     </div>
   </div>
 </div>
@@ -524,7 +512,7 @@
 
 <!-- L1: 池层 -->
 <div class="layer pool">
-  <div class="layer-header">L1 · 底层 — ToolPool 工具池 · 四类来源</div>
+  <div class="layer-header">L1 · 底层 — 三类工具来源（已实现）</div>
   <div class="group">
     <div class="source-cards">
       <div class="source-card sc-builtin">
@@ -557,20 +545,19 @@
         </div>
       </div>
       <div class="source-card sc-cli">
-        <div class="sc-name">CLI 桥接</div>
-        <div class="sc-count">待建设</div>
+        <div class="sc-name">CLI 外部工具</div>
+        <div class="sc-count">cli_search / cli_tool</div>
         <div class="sc-items">
-          ihs-mcp list/call/search<br>
-          ihs-mcp status/config<br>
-          ihs-mcp serve (MCP Server)<br>
-          脱离 Agent 独立运行
+          tool.yaml cli-package 声明<br>
+          CliToolService 索引<br>
+          ≥ cliSearchThreshold（默认 30）启用搜索模式
         </div>
       </div>
     </div>
     <div class="item" style="margin-top:8px;">
-      <div class="item-title">MCP → CLI → Bash 桥接链路</div>
+      <div class="item-title">Agent 内 MCP / CLI 调用路径</div>
       <div class="item-body">
-        BashTool 通过 <code>ihs-mcp call</code> 间接调用 MCP 工具 → Bash → CLI → MCP 的完整链路。Agent 内部优先使用 McpToolCallback 直接调用（更低延迟）。
+        内置：McpCallBridgeTool / CliToolBridgeTool 直接桥接（非 Bash 间接）· McpClientService / CliToolService 管理连接与索引
       </div>
     </div>
   </div>
@@ -692,24 +679,21 @@
     </div>
   </div>
 
-  <!-- MCP → CLI 桥接 -->
+  <!-- MCP / CLI 桥接（Agent 内已实现） -->
   <div class="flow-section">
     <div class="flow-section-title">
-      MCP → CLI 桥接
-      <span class="badge badge-teal">CLI</span>
-      <span class="badge badge-gray">待建设</span>
+      MCP / CLI 桥接
+      <span class="badge badge-teal">已实现</span>
     </div>
     <div class="flow-section-body">
       <div class="step">
-        <code>ihs-mcp list</code> — 列出所有 MCP Server 及其工具<br>
-        <code>ihs-mcp call &lt;server.tool&gt; [args]</code> — 调用指定工具<br>
-        <code>ihs-mcp search &lt;query&gt;</code> — 搜索 MCP 工具<br>
-        <code>ihs-mcp status</code> — 显示连接状态<br>
-        <code>ihs-mcp config</code> — 添加/移除 Server 配置<br>
-        <code>ihs-mcp serve</code> — 将内置工具暴露为 MCP Server
+        <code>mcp_status</code> — MCP 连接状态<br>
+        <code>mcp_search</code> — 搜索 MCP 工具（≥ 阈值时）<br>
+        <code>mcp_call</code> — 调用远程 MCP 工具<br>
+        <code>cli_search</code> / <code>cli_tool</code> — 外部 CLI 包搜索与调用
       </div>
       <div class="highlight">
-        价值: 运维排查 · CI/CD 集成 · 成为 MCP 生态节点 · BashTool 间接调用
+        实现：McpClientService + CliToolService · ToolResolver 按 Agent 过滤 · 独立 ihs-mcp CLI 为运维扩展（非 Agent 主路径）
       </div>
     </div>
   </div>

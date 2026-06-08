@@ -13,7 +13,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
-/** fs 工具路径解析 — 数字空间 materialsRoot + system/skills 等只读根。 */
+/** fs 工具路径解析 — 数字空间 materialsRoot + system/skills 等只读根 */
 public final class DgSpaceFsPathHelper {
 
     private DgSpaceFsPathHelper() {}
@@ -39,7 +39,7 @@ public final class DgSpaceFsPathHelper {
         return DgSpacePathGuard.resolveWritePath(userPath, cwd, materialsRoot, extra);
     }
 
-    /** 可写 materialsRoot 本身及其祖先路径不应作为 extra 只读根拦截写入。 */
+    /** 可写 materialsRoot 本身及其祖先路径不应作为 extra 只读根拦截写入 */
     static boolean coversMaterialsRoot(Path readOnlyRoot, Path materialsRoot) {
         if (materialsRoot == null || readOnlyRoot == null) {
             return false;
@@ -49,7 +49,7 @@ public final class DgSpaceFsPathHelper {
         return mat.equals(ro) || mat.startsWith(ro);
     }
 
-    /** 写/改文件前校验：数字空间三仓、materials、system 资源、skill 目录均不可写。 */
+    /** 写/改文件前校验：数字空间三仓、materials、system 资源、skill 目录均不可写 */
     public static void assertWritable(String userPath) {
         resolveWritePath(userPath);
     }
@@ -59,8 +59,8 @@ public final class DgSpaceFsPathHelper {
     }
 
     /**
-     * 只读根顺序：当前 skill 目录 → agent/avatar materials → system/skills|tools|...
-     * 分身场景不包含 doppel/{userCode}/shared/（由 Scope 单独挂载）。
+        * 只读根顺序：当前 skill 目录 → agent/avatar materials → system/skills|tools|
+        * 分身场景不包含 doppel/{userCode}/shared/（由 Scope 单独挂载）
      */
     static List<Path> allowedReadRoots() {
         Set<Path> ordered = new LinkedHashSet<>();
@@ -85,7 +85,7 @@ public final class DgSpaceFsPathHelper {
         return List.copyOf(ordered);
     }
 
-    /** 已绑定数字空间智能体/分身，或会话 cwd 落在 repo_root 下时，附加三仓浏览根。 */
+    /** 已绑定数字空间智能体/分身，或会话 cwd 落在 repo_root 下时，附加三仓浏览根 */
     private static boolean shouldAttachBrowseRoots(AgentRTProp props) {
         if (props == null) {
             return false;

@@ -4,7 +4,7 @@ import com.winning.ihs.agentrt.base.jpa.Char19TimestampConverter;
 import jakarta.persistence.*;
 
 /**
- * 同步日志模型 — 记录数据同步任务的执行情况（类型、计数、错误等）。
+    * 同步日志模型 — 记录数据同步任务的执行情况（类型、计数、错误等）
  */
 @Entity
 @Table(name = "agentrt_sync_log", indexes = {

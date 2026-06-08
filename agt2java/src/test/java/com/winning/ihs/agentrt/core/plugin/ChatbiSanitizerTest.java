@@ -6,10 +6,8 @@ import org.junit.jupiter.api.Nested;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Mirrors TS test/plugin/chatbi-output-guard.sanitizer.test.ts 1:1.
- *
- * Tests ChatbiOutputGuardSanitizer.sanitizeFinalText() -- assumes this
- * static method exists on the Java class, matching the TS API.
+    * Tests ChatbiOutputGuardSanitizer.sanitizeFinalText() -- assumes this
+    * static method exists on the Java class
  */
 class ChatbiSanitizerTest {
 

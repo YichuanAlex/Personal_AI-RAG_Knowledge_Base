@@ -4,11 +4,10 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * MCP schema 定义 — 纯数据 record + enum，替代原手写 getter/setter 内嵌类。
- *
- * McpToolInfo/McpPromptInfo/McpResourceInfo 结构相同（key + originalName + clientName + description），
- * 但语义不同（工具 vs 提示 vs 资源），保持独立 record 以维持类型安全。
- * 统一定义 MCP 客户端连接状态、服务端配置、工具/提示/资源信息及客户端状态等核心数据结构。
+    * MCP schema 定义 — 纯数据 record + enum，替代原手写 getter/setter 内嵌类
+    * McpToolInfo/McpPromptInfo/McpResourceInfo 结构相同（key + originalName + clientName + description）
+    * 但语义不同（工具 vs 提示 vs 资源），保持独立 record 以维持类型安全
+    * 统一定义 MCP 客户端连接状态、服务端配置、工具/提示/资源信息及客户端状态等核心数据结构
  */
 public final class McpSchemas {
 

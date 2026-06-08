@@ -110,6 +110,7 @@
 
   .duration-tag { font-size: 10px; padding: 1px 5px; border-radius: 3px; font-weight: 500; color: #fff; }
   .duration-long { background: #2980b9; }
+  .duration-mid { background: #16a085; }
   .duration-short { background: #e67e22; }
 
   .lifecycle-bar {
@@ -433,55 +434,72 @@
 <div class="layer storage">
   <div class="layer-header">存储层 — 记忆工厂 · 双引擎 · 七类记忆</div>
   <div class="group">
-    <div class="group-title">记忆类型 · 七子类 → 四大类（用户 / 反馈 / 项目 / 引用）· 上长期下短期</div>
+    <div class="group-title">记忆类型 · 七子类 → 四大类（用户 / 反馈 / 项目 / 引用）</div>
     <div class="type-stack">
       <div class="duration-section duration-section-long">
-        <div class="duration-section-title"><span class="duration-tag duration-long">长期</span> 衰减慢 · λ≈0.001–0.005</div>
-        <div class="type-grid">
+        <div class="duration-section-title"><span class="duration-tag duration-long">长期</span> 衰减慢 · λ=0.001</div>
+        <div class="type-grid type-grid-2">
           <div class="type-card">
-            <div class="tc-name">身份记忆</div>
+            <div class="tc-name">身份记忆 USER_IDENTITY</div>
             <div class="tc-subtitle">「我是谁」</div>
             <div class="tc-desc">职业、角色、语言习惯</div>
             <div class="tc-mapping">衰减 λ=0.001</div>
           </div>
           <div class="type-card">
-            <div class="tc-name">偏好记忆</div>
+            <div class="tc-name">偏好记忆 USER_PREFERENCE</div>
             <div class="tc-subtitle">「我喜欢/讨厌什么」</div>
             <div class="tc-desc">用中文回复、不要写注释</div>
             <div class="tc-mapping">衰减 λ=0.001</div>
           </div>
+        </div>
+      </div>
+      <div class="duration-section" style="background:#e8f6f3;border-radius:6px;padding:8px;margin:6px 0;">
+        <div class="duration-section-title"><span class="duration-tag duration-mid">中期</span> 中等衰减 · λ=0.005</div>
+        <div class="type-grid">
           <div class="type-card">
-            <div class="tc-name">程序记忆</div>
+            <div class="tc-name">事实记忆 PROJECT_FACT</div>
+            <div class="tc-subtitle">「发生了什么」</div>
+            <div class="tc-desc">冻结合并、上线日期</div>
+            <div class="tc-mapping">衰减 λ=0.005 · 大类 PROJECT</div>
+          </div>
+          <div class="type-card">
+            <div class="tc-name">程序记忆 PROJECT_PROCEDURE</div>
             <div class="tc-subtitle">「怎么做」</div>
             <div class="tc-desc">部署流程、测试步骤</div>
             <div class="tc-mapping">衰减 λ=0.005</div>
           </div>
           <div class="type-card">
-            <div class="tc-name">项目全景</div>
+            <div class="tc-name">项目全景 PROJECT_OVERVIEW</div>
             <div class="tc-subtitle">「项目在干嘛」</div>
             <div class="tc-desc">架构决策、团队约定</div>
             <div class="tc-mapping">衰减 λ=0.005</div>
           </div>
+          <div class="type-card">
+            <div class="tc-name">引用记忆 REFERENCE</div>
+            <div class="tc-subtitle">「去哪查」</div>
+            <div class="tc-desc">文档链接、外部参考 · 路径/内容推断</div>
+            <div class="tc-mapping">衰减 λ=0.005 · 四大类之一</div>
+          </div>
         </div>
       </div>
       <div class="duration-section duration-section-short">
-        <div class="duration-section-title"><span class="duration-tag duration-short">短期</span> 衰减较快 · λ=0.005–0.01</div>
+        <div class="duration-section-title"><span class="duration-tag duration-short">短期</span> 衰减较快 · λ=0.01</div>
         <div class="type-grid type-grid-3">
           <div class="type-card">
-            <div class="tc-name">事实记忆</div>
-            <div class="tc-subtitle">「发生了什么」</div>
-            <div class="tc-desc">冻结合并、上线日期</div>
-            <div class="tc-mapping">衰减 λ=0.005</div>
-          </div>
-          <div class="type-card">
-            <div class="tc-name">情感记忆</div>
+            <div class="tc-name">情感记忆 EMOTION</div>
             <div class="tc-subtitle">「当时的情绪」</div>
             <div class="tc-desc">挫败感、满意度</div>
+            <div class="tc-mapping">衰减 λ=0.01 · 归属 USER 大类扩展</div>
+          </div>
+          <div class="type-card">
+            <div class="tc-name">反馈大类 FEEDBACK</div>
+            <div class="tc-subtitle">「做得对不对」</div>
+            <div class="tc-desc">正误反馈汇总</div>
             <div class="tc-mapping">衰减 λ=0.01</div>
           </div>
           <div class="type-card">
-            <div class="tc-name">反馈明细</div>
-            <div class="tc-subtitle">「做得对不对」</div>
+            <div class="tc-name">反馈明细 FEEDBACK_DETAIL</div>
+            <div class="tc-subtitle">「具体纠正点」</div>
             <div class="tc-desc">别用 mock、这样做对了</div>
             <div class="tc-mapping">衰减 λ=0.01</div>
           </div>
@@ -490,8 +508,8 @@
     </div>
 
     <div class="item">
-      <div class="item-title">双引擎 · 记忆工厂</div>
-      <div class="item-body">单机模式 → 文件存储（.run/data/memory）／ 集群模式 → PostgreSQL 存储（向量检索 pgvector + 全文检索 FTS）</div>
+      <div class="item-title">存储引擎 · MemoryFactory 二选一</div>
+      <div class="item-body">store.isDb() → PgMemoryStore（PostgreSQL content 列 + pgvector）／ 否则 FileMemoryStore（.md + .meta.json）· 非双写</div>
     </div>
     <div class="item">
       <div class="item-title">工作空间作用域（与目录维度正交）</div>
@@ -571,7 +589,7 @@
     <div class="ab-body">
       <strong>init</strong>：库中 confidence（写入时多为来源初始值 0.9 / 0.85 / 0.7）<br>
       <strong>天数</strong>：距 <code>updatedAt</code> 的自然日<br>
-      <strong>λ</strong>：由记忆类型决定（长期 0.001、短期 0.005–0.01，见存储层）
+      <strong>λ</strong>：由 MemoryType（记忆类型）决定（长期 0.001、中期 0.005、短期 0.01，见存储层）
     </div>
     <div class="ab-note">实现：ConfidenceCalculator.decay() · 低于 minScore 的记忆由 filterDecayed() 剔除，不注入上下文</div>
   </div>
@@ -758,7 +776,7 @@
         <div class="status-item status-done"><strong>✅ Hybrid Search</strong>向量+BM25+Reranker</div>
         <div class="status-item status-done"><strong>✅ SmartPreload</strong>LLMLoopTurn 集成</div>
         <div class="status-item status-done"><strong>✅ 衰减回弹</strong>ConfidenceCalculator</div>
-        <div class="status-item status-done"><strong>✅ 双存储</strong>File + PgMemoryStore</div>
+        <div class="status-item status-done"><strong>✅ 双模式</strong>FileMemoryStore / PgMemoryStore 二选一</div>
         <div class="status-item status-done"><strong>✅ 定时 Job</strong>Daily + LongTerm</div>
         <div class="status-item status-done"><strong>✅ 冷存储</strong>ColdStorage + archive 表</div>
         <div class="status-item status-done"><strong>✅ 安全审计</strong>ContentScanner + AuditLog</div>

@@ -1,7 +1,7 @@
 package com.winning.ihs.agentrt.base.agtdto;
 
 /**
- * 分享创建请求 — 包含 session ID、用户 ID、消息 ID 和是否允许继续提问。
+    * 分享创建请求 — 包含 session ID、用户 ID、消息 ID 和是否允许继续提问
  */
 public class ShareCreateRequest {
     private String sessionID; // 关联的 session ID

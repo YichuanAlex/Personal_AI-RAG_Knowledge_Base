@@ -6,7 +6,7 @@ import org.springframework.web.client.RestTemplate;
 
 import java.time.Duration;
 
-/** 网络工具共用的 RestTemplate 工厂 — 统一 connect/read 超时，避免 webfetch 无限挂死会话。 */
+/** 网络工具共用的 RestTemplate 工厂 — 统一 connect/read 超时，避免 webfetch 无限挂死会话 */
 final class NetHttpTemplates {
 
     private NetHttpTemplates() {

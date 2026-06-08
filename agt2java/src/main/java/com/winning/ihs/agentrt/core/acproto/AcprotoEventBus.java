@@ -5,8 +5,8 @@ import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
- * ACP 事件总线 — 与 TS agent/acproto/AcprotoEventBus.ts 1:1 对齐。
- * 采用发布-订阅模式，支持多个事件处理器监听 ACP 事件。
+    * ACP 事件总线
+    * 采用发布-订阅模式，支持多个事件处理器监听 ACP 事件
  */
 public class AcprotoEventBus {
 

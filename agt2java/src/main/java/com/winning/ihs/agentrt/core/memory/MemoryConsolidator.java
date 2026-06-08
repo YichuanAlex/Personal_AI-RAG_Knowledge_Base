@@ -9,17 +9,15 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
 /**
- * 记忆整合器 — Phase 6-2。
- *
- * 核心算法：
- *  ① 聚类：embedding cosine > 0.8 → 归入同一cluster
- *  ② 精炼：≥5条零散→1条精华(LLM或启发式)
- *  ③ 低价值降权：cluster中conf<0.3的条目→降到0.15，由冷存储归档接管
- *  ④ 时间门控：≥24h才触发整合
- *  ⑤ 会话门控：≥5新transcript才触发
- *  ⑥ 互斥锁：同一userId不可并发整合
- *
- * 生命周期闭环：整合降权(conf→0.15) → 冷存储归档(conf<0.2+>90天) → archive 180天过期删除
+    * 记忆整合器 — Phase 6-2
+    * 核心算法：
+    * ① 聚类：embedding cosine > 0.8 → 归入同一cluster
+    * ② 精炼：≥5条零散→1条精华(LLM或启发式)
+    * ③ 低价值降权：cluster中conf<0.3的条目→降到0.15，由冷存储归档接管
+    * ④ 时间门控：≥24h才触发整合
+    * ⑤ 会话门控：≥5新transcript才触发
+    * ⑥ 互斥锁：同一userId不可并发整合
+    * 生命周期闭环：整合降权(conf→0.15) → 冷存储归档(conf<0.2+>90天) → archive 180天过期删除
  */
 public class MemoryConsolidator {
 

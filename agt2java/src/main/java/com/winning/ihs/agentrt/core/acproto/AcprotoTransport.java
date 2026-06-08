@@ -1,7 +1,7 @@
 package com.winning.ihs.agentrt.core.acproto;
 
 /**
- * Transport layer for ACP — mirrors TS agent/acproto/AcprotoTransport.ts 1:1.
+    * Transport layer for ACP
  */
 public class AcprotoTransport {
 

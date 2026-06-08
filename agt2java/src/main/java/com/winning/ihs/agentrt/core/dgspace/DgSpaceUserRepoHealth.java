@@ -9,7 +9,7 @@ import java.nio.file.Path;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/** 用户仓 {@code .avatar-health} — 记录 userId/userCode，供定时 pull 与目录名解耦。 */
+/** 用户仓 {@code .avatar-health} — 记录 userId/userCode，供定时 pull 与目录名解耦 */
 public final class DgSpaceUserRepoHealth {
 
     private static final Logger log = LoggerFactory.getLogger(DgSpaceUserRepoHealth.class);

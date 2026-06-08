@@ -25,28 +25,26 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
- * 系统提示构建器 — 组装 LLM 系统提示内容。
- *
- * 从 LoopTurn.java 提取：buildSystemPrompt()、buildReminder()、loadInstructionPrompt()。
+    * 系统提示构建器 — 组装 LLM 系统提示内容
+    * 从 LoopTurn.java 提取：buildSystemPrompt()、buildReminder()、loadInstructionPrompt()
  */
 public class SystemPromptBuilder {
 
     private static final Logger log = LoggerFactory.getLogger(SystemPromptBuilder.class); // 日志器
 
     /**
-     * 构建完整的系统提示字符串。
-     *
-     * @param template          PromptTemplate（含 agent 和系统提示基础）
-     * @param modelId           模型 ID
-     * @param extraSystemPrompt 额外的系统提示内容
-     * @return 完整的系统提示字符串
+        * 构建完整的系统提示字符串
+        * @param template          PromptTemplate（含 agent 和系统提示基础）
+        * @param modelId           模型 ID
+        * @param extraSystemPrompt 额外的系统提示内容
+        * @return 完整的系统提示字符串
      */
     public static String buildSystemPrompt(PromptTemplate template, String modelId, String extraSystemPrompt) {
         return String.join("\n\n", buildSystemPromptSegments(template, modelId, extraSystemPrompt));
     }
 
     /**
-     * 分段构建 system prompt — 身份段与环境/指令段分离，对齐 TS LlmClientCore。
+        * 分段构建 system prompt — 身份段与环境/指令段分离
      */
     public static List<String> buildSystemPromptSegments(PromptTemplate template, String modelId, String extraSystemPrompt) {
         List<String> segments = new ArrayList<>();
@@ -63,7 +61,7 @@ public class SystemPromptBuilder {
             segments.add(context);
         }
 
-        // A2UI 通道规则 + 表单 catalog（对齐 TS LoopTurn systemA2ui）
+        // A2UI 通道规则 + 表单 catalog
         for (String a2uiSegment : A2uiPrompt.instructions(agent)) {
             if (a2uiSegment != null && !a2uiSegment.isBlank()) {
                 segments.add(a2uiSegment);
@@ -240,10 +238,9 @@ public class SystemPromptBuilder {
     }
 
     /**
-     * 构建周期性提醒消息。
-     *
-     * @param modelId 模型 ID
-     * @return 提醒消息字符串
+        * 构建周期性提醒消息
+        * @param modelId 模型 ID
+        * @return 提醒消息字符串
      */
     public static String buildReminder(String modelId) {
         return "<reminder>\nCurrent environment:\n  model: " + modelId +
@@ -254,9 +251,8 @@ public class SystemPromptBuilder {
     }
 
     /**
-     * 从工作目录加载指令文件（AGENTS.md、CLAUDE.md 等）。
-     *
-     * @return 指令文件内容，没有找到则返回空字符串
+        * 从工作目录加载指令文件（AGENTS.md、CLAUDE.md 等）
+        * @return 指令文件内容，没有找到则返回空字符串
      */
     public static String loadInstructionPrompt() {
         String cwd = Instance.directory();

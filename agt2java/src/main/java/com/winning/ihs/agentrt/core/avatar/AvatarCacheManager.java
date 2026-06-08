@@ -7,7 +7,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * 分身 L1 访问记录与 LRU 驱逐 — 对应 TS AvatarCacheManager.ts。
+    * 分身 L1 访问记录与 LRU 驱逐
  */
 public class AvatarCacheManager {
 

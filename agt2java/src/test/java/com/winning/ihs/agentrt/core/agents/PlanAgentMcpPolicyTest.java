@@ -4,7 +4,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** plan 模式保持禁止 MCP 发现桥工具。 */
+/** plan 模式保持禁止 MCP 发现桥工具 */
 class PlanAgentMcpPolicyTest {
 
     @Test

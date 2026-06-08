@@ -12,7 +12,7 @@ import java.nio.file.Path;
 import java.util.Map;
 
 /**
- * 解析资源包 {@code jobs/*.job.yaml}，对齐 {@code docs/设计方案/智能体任务调度.md} §5.1。
+    * 解析资源包 {@code jobs/*.job.yaml}，对齐 {@code docs/设计方案/智能体任务调度.md} §5.1
  */
 @Component
 public class JobDefYamlParser {

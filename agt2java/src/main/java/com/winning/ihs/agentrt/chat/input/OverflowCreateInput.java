@@ -5,7 +5,7 @@ import com.winning.ihs.agentrt.msg.core.ChatMessage;
 
 import java.util.List;
 
-/** 溢出刷写+创建输入类型 — 对应 TS LoopCompaction RunOverflowFlushAndCreateInput */
+/** 溢出刷写+创建输入类型 */
 public class OverflowCreateInput {
     public String sessionID;
     public MessageInfo lastUser;

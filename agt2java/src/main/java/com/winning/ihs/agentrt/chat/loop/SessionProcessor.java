@@ -36,12 +36,10 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 
-
 /**
- * 会话处理器 — 对应 TS session/prompt/one/SessionProcessor.ts 1:1。
- *
- * 工具调用执行已分离到 ToolCallExecutor。
- * 执行期 nudge 和批量执行逻辑已移除——前端编排器驱动 todo 状态推进。
+    * 会话处理器
+    * 工具调用执行已分离到 ToolCallExecutor
+    * 执行期 nudge 和批量执行逻辑已移除——前端编排器驱动 todo 状态推进
  */
 public class SessionProcessor {
 
@@ -98,13 +96,13 @@ public class SessionProcessor {
                         return AfterLoopHandler.run(ctx);
                     }
                     // 工具轮次结束后继续主循环：不在此处写 tool-calls，避免 SSE 在仍 busy 时
-                    // 以 tool-calls 终态误导前端编排器；终态由下一轮 stream 的 StepFinishHandler 写入。
+                    // 以 tool-calls 终态误导前端编排器；终态由下一轮 stream 的 StepFinishHandler 写入
                     if (suspended) {
                         ctx.setSuspended(true);
                         return AfterLoopResult.SUSPEND;
                     }
-                    // 手动进入 Plan（无 originAgent）时，todo_add 成功后应立即收束本轮并等待用户下一步，
-                    // 避免模型在同一轮反复追加 todo_add 导致“规划停不下来”。
+                    // 手动进入 Plan（无 originAgent）时，todo_add 成功后应立即收束本轮并等待用户下一步
+                    // 避免模型在同一轮反复追加 todo_add 导致“规划停不下来”
                     String currentAgent = ctx.getAssistantMessage().getInfo().getAgent();
                     if (PlanTurnGuard.isPlanAgent(currentAgent)
                             && PlanTurnGuard.hasSuccessfulTodoWrite(ctx.getAssistantMessage())) {
@@ -117,7 +115,7 @@ public class SessionProcessor {
                         }
                     }
 
-                    // POST_CHECK: 工具执行后主动检测上下文是否溢出，
+                    // POST_CHECK: 工具执行后主动检测上下文是否溢出
                     // 在下一轮 LLM 调用前预防性压缩，避免 400 Bad Request
                     if (AgentRTProp.INSTANCE.getCompaction().isUsePipeline()) {
                         try {
@@ -209,8 +207,8 @@ public class SessionProcessor {
     }
 
     /**
-     * 仅在本轮没有任何文本回复时，为 plan todo_add 结果补一条简短说明，
-     * 避免前端因隐藏 todo_add 卡片后出现“会话区空白”。
+        * 仅在本轮没有任何文本回复时，为 plan todo_add 结果补一条简短说明
+        * 避免前端因隐藏 todo_add 卡片后出现“会话区空白”
      */
     private static void appendPlanTodoSummaryTextIfMissing(ProcessorContext ctx) {
         if (ctx == null || ctx.getAssistantMessage() == null) return;

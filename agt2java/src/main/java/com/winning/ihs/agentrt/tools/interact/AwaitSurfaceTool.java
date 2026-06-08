@@ -13,10 +13,9 @@ import org.springframework.ai.tool.annotation.ToolParam;
 import java.util.Map;
 
 /**
- * Await surface tool — mirrors TS AwaitSurfaceTool.ts 1:1.
- *
- * Payload structure aligned with TS: {formId, header, data}.
- * Returns __suspend + __suspendType + title + output + metadata.
+    * Await surface tool
+    * Payload structure {formId, header, data}
+    * Returns __suspend + __suspendType + title + output + metadata
  */
 public class AwaitSurfaceTool {
 
@@ -73,7 +72,7 @@ public class AwaitSurfaceTool {
             );
         }
 
-        // TS-aligned payload: {formId, header, data, a2uiParams}
+        // payload: {formId, header, data, a2uiParams}
         Map<String, Object> payload = new java.util.LinkedHashMap<>();
         payload.put("formId", resolvedFormId);
         payload.put("header", header != null ? header : "");

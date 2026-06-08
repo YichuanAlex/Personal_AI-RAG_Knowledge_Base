@@ -3,7 +3,7 @@ package com.winning.ihs.agentrt.base.model;
 import jakarta.persistence.*;
 
 /**
- * 用户模型 — 对应 agentrt_user 表。
+    * 用户模型 — 对应 agentrt_user 表
  */
 @Entity
 @Table(name = "agentrt_user", indexes = {

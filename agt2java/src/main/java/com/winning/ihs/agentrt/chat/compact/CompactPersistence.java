@@ -11,9 +11,9 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 /**
- * 压缩上下文 DB 持久化 — 将 CompactContext 写入 agentrt_compact 表。
- * 写入策略：先查是否已存在行，再决定 INSERT/UPDATE。
- * DB 写入失败不阻塞主循环——内存数据仍有效。
+    * 压缩上下文 DB 持久化 — 将 CompactContext 写入 agentrt_compact 表
+    * 写入策略：先查是否已存在行，再决定 INSERT/UPDATE
+    * DB 写入失败不阻塞主循环——内存数据仍有效
  */
 public class CompactPersistence {
 

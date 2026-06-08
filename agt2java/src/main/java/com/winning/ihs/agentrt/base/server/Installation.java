@@ -3,15 +3,12 @@ package com.winning.ihs.agentrt.base.server;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-
-
 import java.util.Map;
 
 /**
- * Installation status tracker — mirrors TS Installation.ts 1:1.
- *
- * @Component, tracks installation/first-run state.
- * Method: isInstalled() → boolean, getInstallInfo() → Map
+    * Installation status tracker
+    * @Component, tracks installation/first-run state
+    * Method: isInstalled() → boolean, getInstallInfo() → Map
  */
 public class Installation {
 
@@ -24,7 +21,7 @@ public class Installation {
     private volatile boolean installed = false;
 
     /**
-     * Check if the application has been installed — mirrors TS Installation.isInstalled().
+        * Check if the application has been installed
      */
 
     public boolean isInstalled() {
@@ -32,7 +29,7 @@ public class Installation {
     }
 
     /**
-     * Mark as installed — mirrors TS Installation.markInstalled().
+        * Mark as installed
      */
     public void markInstalled() {
         installed = true;
@@ -40,7 +37,7 @@ public class Installation {
     }
 
     /**
-     * Get installation info — mirrors TS Installation.getInstallInfo().
+        * Get installation info
      */
     public Map<String, Object> getInstallInfo() {
         return Map.of(
@@ -51,7 +48,7 @@ public class Installation {
     }
 
     /**
-     * Reset installation state (for testing or re-install).
+        * Reset installation state (for testing or re-install)
      */
     public void reset() {
         installed = false;

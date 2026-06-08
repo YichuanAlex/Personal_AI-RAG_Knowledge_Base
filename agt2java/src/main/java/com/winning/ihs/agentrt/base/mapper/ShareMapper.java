@@ -6,7 +6,7 @@ import org.apache.ibatis.annotations.*;
 import java.util.List;
 
 /**
- * 分享 Mapper — agentrt_share 和 agentrt_share_saved 表的 CRUD 操作。
+    * 分享 Mapper — agentrt_share 和 agentrt_share_saved 表的 CRUD 操作
  */
 @Mapper
 public interface ShareMapper {

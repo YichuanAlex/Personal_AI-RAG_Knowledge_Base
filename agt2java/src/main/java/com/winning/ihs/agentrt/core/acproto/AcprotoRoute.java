@@ -1,7 +1,7 @@
 package com.winning.ihs.agentrt.core.acproto;
 
 /**
- * HTTP routes placeholder for ACP — mirrors TS agent/acproto/AcprotoRoute.ts 1:1.
+    * HTTP routes placeholder for ACP
  */
 public class AcprotoRoute {
 

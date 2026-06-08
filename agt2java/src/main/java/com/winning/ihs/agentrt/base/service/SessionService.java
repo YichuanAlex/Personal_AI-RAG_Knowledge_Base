@@ -13,8 +13,8 @@ import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 /**
- * Session 服务 — 管理 session 的创建、查询、更新、删除、fork 和分享。
- * 支持 standalone（文件存储）和 cluster（数据库）两种模式。
+    * Session 服务 — 管理 session 的创建、查询、更新、删除、fork 和分享
+    * 支持 standalone（文件存储）和 cluster（数据库）两种模式
  */
 @Service
 public class SessionService {

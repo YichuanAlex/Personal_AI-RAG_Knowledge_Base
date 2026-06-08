@@ -10,17 +10,15 @@ import java.nio.file.Path;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Mirrors TS test/session/instruction.test.ts 1:1.
- *
- * TS tests InstructionPrompt.resolve and InstructionPrompt.systemPaths.
- * Java adaptation: tests the instruction file loading logic directly.
- * Since PromptService.loadInstructionPrompt is private, we test the
- * underlying file reading behavior directly (same logic, different access path).
+    * InstructionPrompt.resolve and InstructionPrompt.systemPaths
+    * Java adaptation: tests the instruction file loading logic directly
+    * Since PromptService.loadInstructionPrompt is private, we test the
+    * underlying file reading behavior directly (same logic, different access path)
  */
 class InstructionTest {
 
     // ================================================================
-    // Instruction file discovery — mirrors TS InstructionPrompt.resolve
+    // Instruction file discovery
     // ================================================================
 
     @Nested
@@ -28,7 +26,7 @@ class InstructionTest {
 
         @Test
         void returnsEmptyWhenNoInstructionFilesExist() throws IOException {
-            // TS: returns empty when AGENTS.md is at project root (already in systemPaths)
+            // returns empty when AGENTS.md is at project root (already in systemPaths)
             Path tmpDir = Files.createTempDirectory("instruction-test");
             try {
                 // No instruction files → empty content
@@ -41,7 +39,7 @@ class InstructionTest {
 
         @Test
         void returnsContentWhenAgentsMdExists() throws IOException {
-            // TS: returns AGENTS.md from subdirectory (not in systemPaths)
+            // returns AGENTS.md from subdirectory (not in systemPaths)
             Path tmpDir = Files.createTempDirectory("instruction-test");
             try {
                 String content = "# Root Instructions\nSome instruction content";
@@ -58,12 +56,12 @@ class InstructionTest {
 
         @Test
         void doesNotReloadWhenReadingDirectly() throws IOException {
-            // TS: doesn't reload AGENTS.md when reading it directly
+            // doesn't reload AGENTS.md when reading it directly
             Path tmpDir = Files.createTempDirectory("instruction-test");
             try {
                 String filepath = tmpDir.resolve("AGENTS.md").toString();
                 // When filepath is the file itself, reading should not duplicate
-                // This mirrors TS: reading the same file that's already in systemPaths → empty
+                // This
                 assertThat(Files.exists(Path.of(filepath))).isFalse();
             } finally {
                 Files.deleteIfExists(tmpDir);
@@ -95,7 +93,7 @@ class InstructionTest {
     }
 
     // ================================================================
-    // Config directory preference — mirrors TS LLMBRAIN_CONFIG_DIR tests
+    // Config directory preference
     // ================================================================
 
     @Nested
@@ -103,7 +101,7 @@ class InstructionTest {
 
         @Test
         void prefersExplicitConfigWhenBothExist() throws IOException {
-            // TS: prefers LLMBRAIN_CONFIG_DIR AGENTS.md over global when both exist
+            // prefers LLMBRAIN_CONFIG_DIR AGENTS.md over global when both exist
             Path tmpDir = Files.createTempDirectory("instruction-test");
             try {
                 String content = "# Profile Instructions";

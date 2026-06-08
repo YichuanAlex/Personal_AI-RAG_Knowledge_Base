@@ -4,7 +4,7 @@ import com.winning.ihs.agentrt.core.agents.AgentInfo;
 
 import java.util.Map;
 
-/** Avatar 元数据辅助方法。 */
+/** Avatar 元数据辅助方法 */
 public final class AvatarHelper {
 
     private AvatarHelper() {}

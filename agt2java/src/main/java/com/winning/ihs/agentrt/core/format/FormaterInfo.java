@@ -1,7 +1,7 @@
 package com.winning.ihs.agentrt.core.format;
 
 /**
- * 格式化器信息定义 — 描述一个已注册的格式化器。
+    * 格式化器信息定义 — 描述一个已注册的格式化器
  */
 public class FormaterInfo {
     private String id;              // 格式化器唯一标识
@@ -20,7 +20,7 @@ public class FormaterInfo {
         this.priority = priority;
     }
 
-    // --- getter/setter ---
+    // --- getter/setter
     public String getId() { return id; }
     public void setId(String id) { this.id = id; }
     public String getName() { return name; }

@@ -3,8 +3,8 @@ package com.winning.ihs.agentrt.core.agents;
 import java.util.List;
 
 /**
- * 技能策略构建器，用于构造 SkillsPolicy 对象。
- * 定义技能的允许、拒绝和需确认策略列表。
+       * 技能策略构建器，用于构造 SkillsPolicy 对象
+       * 定义技能的允许、拒绝和需确认策略列表
  */
 public class SkillsPolicyBuilder {
     private List<String> allow; // 允许使用的技能列表

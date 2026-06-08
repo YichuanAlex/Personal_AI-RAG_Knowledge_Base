@@ -3,7 +3,6 @@ package com.winning.ihs.agentrt.tools.net;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-
 import com.winning.ihs.agentrt.tools.base.ToolDefintion;
 import com.winning.ihs.agentrt.tools.base.ToolInfo;
 import org.springframework.ai.tool.annotation.Tool;
@@ -18,7 +17,7 @@ import java.util.Map;
 import java.util.stream.Stream;
 
 /**
- * Code search tool — mirrors TS agent/tools/fs/CodeSearchTool.ts 1:1.
+    * Code search tool
  */
 public class CodeSearchTool {
 
@@ -57,7 +56,7 @@ public class CodeSearchTool {
 
     public static final String TOOL_ID = "code_search"; // 工具 ID
 
-    /** JSON schema parameters — mirrors TS Zod definition. */
+    /** JSON schema parameters */
     private static final String PARAMETERS = """
         {
           "type": "object",
@@ -78,7 +77,7 @@ public class CodeSearchTool {
         }
         """;
 
-    /** Return the tool definition — mirrors TS tool() method. */
+    /** Return the tool definition */
     public ToolInfo tool() {
         return ToolDefintion.define(TOOL_ID, "Search code in project", PARAMETERS, PROMPT_EN, PROMPT_ZH);
     }
@@ -149,7 +148,6 @@ public class CodeSearchTool {
             return Map.of("code", 500, "error", "Search failed: " + e.getMessage());
         }
     }
-
 
     private boolean isSourceFile(Path p) {
         String name = p.getFileName().toString().toLowerCase();

@@ -5,7 +5,7 @@ import org.apache.ibatis.annotations.*;
 import java.util.List;
 
 /**
- * 同步日志 Mapper — agentrt_sync_log 表的 CRUD 操作。
+    * 同步日志 Mapper — agentrt_sync_log 表的 CRUD 操作
  */
 @Mapper
 public interface SyncLogMapper {

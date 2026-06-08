@@ -6,7 +6,7 @@ import org.apache.ibatis.annotations.*;
 import java.util.List;
 
 /**
- * Message / Part 持久化 — 对齐 TS PgSessionStore（data JSON 列）。
+    * Message / Part 持久化
  */
 @Mapper
 public interface MessageMapper {

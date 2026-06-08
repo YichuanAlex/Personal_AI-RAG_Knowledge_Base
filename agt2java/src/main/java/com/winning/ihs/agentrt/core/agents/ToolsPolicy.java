@@ -3,10 +3,9 @@ package com.winning.ihs.agentrt.core.agents;
 import java.util.List;
 
 /**
- * 工具权限策略 — mirrors TS AgentInfo.tools 1:1。
- *
- * 控制智能体对内置工具的访问权限。
- * allow/deny/ask 列表中的项是工具名（如 "bash"、"read"、"edit"）。
+       * 工具权限策略
+       * 控制智能体对内置工具的访问权限
+       * allow/deny/ask 列表中的项是工具名（如 "bash"、"read"、"edit"）
  */
 public class ToolsPolicy {
 

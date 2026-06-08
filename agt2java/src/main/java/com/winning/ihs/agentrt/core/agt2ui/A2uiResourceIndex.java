@@ -6,7 +6,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** A2UI 资源索引结构 — mirrors TS A2uiResourceIndex / A2uiBundleIndex. */
+/** A2UI 资源索引结构 */
 public final class A2uiResourceIndex {
 
     private A2uiResourceIndex() {}

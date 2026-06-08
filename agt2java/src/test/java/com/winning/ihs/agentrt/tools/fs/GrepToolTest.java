@@ -11,9 +11,6 @@ import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/**
- * Mirrors TS test/tool/grep.test.ts 1:1.
- */
 class GrepToolTest {
 
     private GrepTool grepTool;

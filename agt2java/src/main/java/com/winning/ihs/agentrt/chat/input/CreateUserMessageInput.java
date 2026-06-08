@@ -2,7 +2,7 @@ package com.winning.ihs.agentrt.chat.input;
 
 import java.util.List;
 
-/** 用户消息创建输入类型 — 对应 TS CreateUserMessage.CreateUserMessageInput */
+/** 用户消息创建输入类型 */
 public class CreateUserMessageInput {
     public String sessionID;
     public String content;

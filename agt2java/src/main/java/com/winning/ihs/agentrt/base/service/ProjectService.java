@@ -16,8 +16,8 @@ import java.util.Map;
 import org.springframework.stereotype.Service;
 
 /**
- * 项目元数据持久化服务 — 对齐 TS project/Project.ts。
- * standalone → 读写 Storage 文件；cluster → 读写 agentrt_project 表。
+    * 项目元数据持久化服务
+    * standalone → 读写 Storage 文件；cluster → 读写 agentrt_project 表
  */
 @Service
 public class ProjectService {

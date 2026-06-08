@@ -14,7 +14,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Message / Part 行 ↔ 领域对象 — 对齐 TS {@code SessionRowMapper.ts}（data JSON 列）。
+    * Message / Part 行 ↔ 领域对象
  */
 public final class SessionRowMapper {
 
@@ -30,7 +30,7 @@ public final class SessionRowMapper {
         return JSON;
     }
 
-    /** MessageV2.Info → data 列（不含 id / sessionID）。 */
+    /** MessageV2.Info → data 列（不含 id / sessionID） */
     public static String messageInfoToDataJson(MessageInfo info) {
         normalizeMessageInfo(info);
         try {
@@ -62,7 +62,7 @@ public final class SessionRowMapper {
         }
     }
 
-    /** MessageV2.Part → data 列（不含 id / sessionID / messageID）。 */
+    /** MessageV2.Part → data 列（不含 id / sessionID / messageID） */
     public static String partToDataJson(MessagePart part) {
         try {
             Map<String, Object> map = JSON.convertValue(part, new TypeReference<LinkedHashMap<String, Object>>() {});
@@ -93,7 +93,7 @@ public final class SessionRowMapper {
         }
     }
 
-    /** Session.Info 扩展字段 → data 列。 */
+    /** Session.Info 扩展字段 → data 列 */
     public static String sessionToDataJson(Session session) {
         try {
             if (session.getData() != null && !session.getData().isBlank()) {

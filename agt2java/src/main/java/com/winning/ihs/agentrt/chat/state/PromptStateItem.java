@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 
-/** 会话状态条目 — 对应 TS PromptState StateItem { abort, callbacks } */
+/** 会话状态条目 */
 class PromptStateItem {
     final AtomicBoolean busy;
     final List<Consumer<ChatMessage>> callbacks;

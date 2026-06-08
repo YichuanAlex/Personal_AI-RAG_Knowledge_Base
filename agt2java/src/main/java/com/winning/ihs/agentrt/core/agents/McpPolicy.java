@@ -4,10 +4,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * MCP 工具权限策略 — mirrors TS AgentInfo.mcp 1:1。
- *
- * 控制智能体对 MCP 服务器工具的访问权限。
- * allow/deny/ask 的 key 是 MCP 服务器名，value 是该服务器下的工具名列表。
+       * MCP 工具权限策略
+       * 控制智能体对 MCP 服务器工具的访问权限
+       * allow/deny/ask 的 key 是 MCP 服务器名，value 是该服务器下的工具名列表
  */
 public class McpPolicy {
 

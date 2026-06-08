@@ -14,7 +14,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Git 命令执行工具 — AvatarBundleManager 与 GitBundleSyncer 共享。
+    * Git 命令执行工具 — AvatarBundleManager 与 GitBundleSyncer 共享
  */
 public final class GitCommandRunner {
 

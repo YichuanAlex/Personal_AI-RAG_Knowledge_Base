@@ -6,12 +6,11 @@ import org.slf4j.LoggerFactory;
 import java.util.Map;
 
 /**
- * ChatBI 输出守卫清洗器 — 对应 TS 端 ont-tian/plugins/guard/sanitizer.ts。
- *
- * 在展示给用户之前清洗 LLM 输出文本：
- * 1. 剔除 Markdown 表格前的前言（第一个非空行必须是管道符）
- * 2. 保留"未查到数据。"开头
- * 3. 将"未查到数据"前的垃圾内容移除，以"未查到数据"开头
+    * ChatBI 输出守卫清洗器
+    * 在展示给用户之前清洗 LLM 输出文本：
+    * 1. 剔除 Markdown 表格前的前言（第一个非空行必须是管道符）
+    * 2. 保留"未查到数据。"开头
+    * 3. 将"未查到数据"前的垃圾内容移除，以"未查到数据"开头
  */
 public class ChatbiOutputGuardSanitizer {
 
@@ -19,15 +18,13 @@ public class ChatbiOutputGuardSanitizer {
     private static final Logger log = LoggerFactory.getLogger(ChatbiOutputGuardSanitizer.class);
 
     /**
-     * 清洗最终文本输出 — 对应 TS 端 ChatbiOutputGuardSanitizer.sanitizeFinalText(text)。
-     *
-     * 规则：
-     * - 如果文本包含 Markdown 表格（以 | 开头的行），剔除表格之前的所有内容
-     * - 如果文本 trim 后以"未查到数据。"开头，保留该内容
-     * - 如果"未查到数据。"出现在文本中间，截取其之后的内容作为起始
-     *
-     * @param text 原始 LLM 输出文本
-     * @return 清洗后的文本
+        * 清洗最终文本输出
+        * 规则：
+        * - 如果文本包含 Markdown 表格（以 | 开头的行），剔除表格之前的所有内容
+        * - 如果文本 trim 后以"未查到数据。"开头，保留该内容
+        * - 如果"未查到数据。"出现在文本中间，截取其之后的内容作为起始
+        * @param text 原始 LLM 输出文本
+        * @return 清洗后的文本
      */
     public static String sanitizeFinalText(String text) {
         if (text == null || text.isEmpty()) return text;  // 空文本直接返回

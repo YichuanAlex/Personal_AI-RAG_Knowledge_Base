@@ -13,9 +13,9 @@ import java.nio.file.*;
 import java.util.*;
 
 /**
- * Patch 应用器 — 将解析后的 hunks 应用到文件系统。
- * 处理文件的新增、删除、更新和移动操作。
- * 从 PatchFacade 提取。
+    * Patch 应用器 — 将解析后的 hunks 应用到文件系统
+    * 处理文件的新增、删除、更新和移动操作
+    * 从 PatchFacade 提取
  */
 class PatchApplier {
 
@@ -23,7 +23,7 @@ class PatchApplier {
     private static final Logger log = LoggerFactory.getLogger(PatchApplier.class);
 
     /**
-     * 解析并应用 Patch 到文件系统 — 对应 TS 端 Patch.applyPatch()。
+        * 解析并应用 Patch 到文件系统
      */
     static AffectedPaths applyPatch(String patchText) throws IOException {
         ParseResult result = PatchParser.parsePatch(patchText);  // 先解析 Patch 文本
@@ -108,7 +108,7 @@ class PatchApplier {
     }
 
     /**
-     * 根据更新块推导新文件内容 — 将更新块应用到原始文件行。
+        * 根据更新块推导新文件内容 — 将更新块应用到原始文件行
      */
     private static String deriveNewContents(Path filePath, List<UpdateChunk> chunks) throws IOException {
         // 读取原始文件内容并按行拆分

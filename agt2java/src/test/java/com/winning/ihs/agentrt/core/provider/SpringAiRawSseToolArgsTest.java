@@ -20,14 +20,12 @@ import static org.junit.jupiter.api.Assertions.fail;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /**
- * 裸 SSE 实证测试（绕过 Spring AI 的 windowUntil+reduce 聚合层）。
- *
- * <p>直接用 java.net.http.HttpClient 调 DashScope OpenAI-compatible 流式接口，
- * 逐行解析 SSE {@code data:} 帧，观察 tool-call arguments 是否跨多个 SSE 帧增量推送。
- *
- * <p>与 {@link SpringAiRawToolArgsStreamingTest} 的区别：
- * 后者走 Spring AI ChatModel.stream()，工具调用参数已被 OpenAiApi 内部聚合；
- * 本测试直接解析原始 SSE，能看到 API 真正的逐帧行为。
+    * 裸 SSE 实证测试（绕过 Spring AI 的 windowUntil+reduce 聚合层）
+    * <p>直接用 java.net.http.HttpClient 调 DashScope OpenAI-compatible 流式接口
+    * 逐行解析 SSE {@code data:} 帧，观察 tool-call arguments 是否跨多个 SSE 帧增量推送
+    * <p>与 {@link SpringAiRawToolArgsStreamingTest} 的区别：
+    * 后者走 Spring AI ChatModel.stream()，工具调用参数已被 OpenAiApi 内部聚合；
+    * 本测试直接解析原始 SSE，能看到 API 真正的逐帧行为
  */
 class SpringAiRawSseToolArgsTest {
 

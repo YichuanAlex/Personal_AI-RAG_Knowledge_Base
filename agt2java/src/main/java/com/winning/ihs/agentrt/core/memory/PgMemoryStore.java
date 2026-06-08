@@ -10,9 +10,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * PostgreSQL 记忆存储 — 独立实现，直接操作 MemoryMapper。
- * 解耦后不再委托 MemoryService，消除 Factory→Adapter→Service→Mapper 循环。
- * CRUD 直调 Mapper，search 降级为关键词匹配（Phase 1 升级为 Hybrid Search）。
+    * PostgreSQL 记忆存储 — 独立实现，直接操作 MemoryMapper
+    * 解耦后不再委托 MemoryService，消除 Factory→Adapter→Service→Mapper 循环
+    * CRUD 直调 Mapper，search 降级为关键词匹配（Phase 1 升级为 Hybrid Search）
  */
 public class PgMemoryStore implements MemoryStore {
 
@@ -44,7 +44,7 @@ public class PgMemoryStore implements MemoryStore {
     }
 
     /**
-     * 写入记忆；contentHashOverride 用于 DailyJob 消息指纹；PASSIVE 更新时保留已有 confidence（衰减值）。
+        * 写入记忆；contentHashOverride 用于 DailyJob 消息指纹；PASSIVE 更新时保留已有 confidence（衰减值）
      */
     public Memory write(String directory, String userId, String path, String content,
                          MemoryType type, String description, double confidence, MemorySource source,

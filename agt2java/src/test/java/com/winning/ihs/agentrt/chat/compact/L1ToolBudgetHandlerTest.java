@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * L1ToolBudgetHandler 测试类 — 覆盖工具预算截断的所有场景。
+    * L1ToolBudgetHandler 测试类 — 覆盖工具预算截断的所有场景
  */
 class L1ToolBudgetHandlerTest {
 

@@ -1,11 +1,11 @@
 package com.winning.ihs.agentrt.core.permiss;
 
 /**
- * 权限错误类型 — 对应 TS 端 ProviderAuth 相关错误。
- * 用户拒绝权限时抛出，包含反馈信息或相关规则集。
+    * 权限错误类型
+    * 用户拒绝权限时抛出，包含反馈信息或相关规则集
  */
 
-/** 用户带反馈拒绝时抛出 — 对应 TS 端 PermissionCorrectedError */
+/** 用户带反馈拒绝时抛出 */
 class PermissionCorrectedError extends RuntimeException {
     private final String feedback;  // 用户反馈信息
 
@@ -17,7 +17,7 @@ class PermissionCorrectedError extends RuntimeException {
     public String getFeedback() { return feedback; }
 }
 
-/** 配置规则拒绝时抛出 — 对应 TS 端 PermissionDeniedError */
+/** 配置规则拒绝时抛出 */
 class PermissionDeniedError extends RuntimeException {
     private final Ruleset ruleset;  // 相关的拒绝规则集
 

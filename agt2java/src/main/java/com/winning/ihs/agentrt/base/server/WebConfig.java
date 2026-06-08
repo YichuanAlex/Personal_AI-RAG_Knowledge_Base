@@ -5,15 +5,14 @@ import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 /**
- * Web MVC 全局配置 — 对齐 TS 的 CORS 跨域策略。
- *
- * 允许所有来源和方法访问，支持前端开发调试和 API 调用。
+    * Web MVC 全局配置
+    * 允许所有来源和方法访问，支持前端开发调试和 API 调用
  */
 @Configuration
 public class WebConfig implements WebMvcConfigurer {
 
     /**
-     * 配置全局 CORS 映射 — 允许所有来源、所有常用 HTTP 方法的跨域请求。
+        * 配置全局 CORS 映射 — 允许所有来源、所有常用 HTTP 方法的跨域请求
      */
     @Override
     public void addCorsMappings(CorsRegistry registry) {

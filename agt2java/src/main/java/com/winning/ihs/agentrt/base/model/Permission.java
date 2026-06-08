@@ -3,7 +3,7 @@ package com.winning.ihs.agentrt.base.model;
 import jakarta.persistence.*;
 
 /**
- * 权限模型 — 对应 agentrt_permission 表，存储项目级权限规则集（JSON）。
+    * 权限模型 — 对应 agentrt_permission 表，存储项目级权限规则集（JSON）
  */
 @Entity
 @Table(name = "agentrt_permission")

@@ -6,12 +6,10 @@ import com.winning.ihs.agentrt.msg.core.ChatMessage;
 import com.winning.ihs.agentrt.base.model.MessagePart;
 import com.winning.ihs.agentrt.msg.core.MsgPartType;
 
-
 /**
- * Token estimation utility — counts approximate token usage from messages.
- * Mirrors TS SessionCompaction token estimation logic.
+    * Token estimation utility — counts approximate token usage from messages
  */
-// 令牌估算工具，从消息中计算近似令牌使用量，对应 TS 侧的 SessionCompaction 令牌估算逻辑
+// 令牌估算工具，从消息中计算近似令牌使用量
 public class TokenEstimator {
 
     private TokenEstimator() { /* utility class */ }
@@ -30,7 +28,7 @@ public class TokenEstimator {
     private static final int DEFAULT_TOKEN_LIMIT = 128000;
 
     /**
-     * Estimate token count from messages. Rough estimate: 1 token ~ 3 chars.
+        * Estimate token count from messages. Rough estimate: 1 token ~ 3 chars
      */
     // 从消息估算令牌数，粗略估算：1 令牌约等于 3 个字符
     public static int estimateTokens(List<ChatMessage> messages) {
@@ -48,7 +46,7 @@ public class TokenEstimator {
     }
 
     /**
-     * Get token limit for a given model ID.
+        * Get token limit for a given model ID
      */
     // 获取指定模型的令牌上限，先精确匹配再前缀匹配，最后使用默认值
     public static int getTokenLimit(String modelId) {

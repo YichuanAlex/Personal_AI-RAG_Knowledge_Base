@@ -3,12 +3,10 @@ package com.winning.ihs.agentrt.core.acproto;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-
 import java.util.Map;
 
-
 /**
- * Request handler for ACP — mirrors TS agent/acproto/AcprotoHandler.ts 1:1.
+    * Request handler for ACP
  */
 public class AcprotoHandler {
     private static final Logger log = LoggerFactory.getLogger(AcprotoHandler.class);

@@ -4,7 +4,7 @@ import com.winning.ihs.agentrt.base.jpa.Char19TimestampConverter;
 import jakarta.persistence.*;
 
 /**
- * 交互请求模型 — 对应 agentrt_interact 表。
+    * 交互请求模型 — 对应 agentrt_interact 表
  */
 @Entity
 @Table(name = "agentrt_interact", indexes = {

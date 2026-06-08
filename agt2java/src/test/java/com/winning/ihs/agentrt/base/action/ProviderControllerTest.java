@@ -8,18 +8,8 @@ import java.util.*;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * ProviderController 测试 — 对齐 TS apihub segment: provider.
- *
- * TS apihub 对应:
- * - provider.list          → GET /provider ✅
- * - provider.auth          → GET /provider/auth ✅
- * - auth.set               → PUT /auth/{providerID} ❌ (在 RootController 中，非 ProviderController)
- * - auth.remove            → DELETE /auth/{providerID} ❌ (在 RootController 中，非 ProviderController)
- * - provider.oauth.authorize → POST /provider/{id}/oauth/authorize ✅
- * - provider.oauth.callback  → POST /provider/{id}/oauth/callback ✅
- *
- * 注意: auth.set/remove 路由在 RootController 而非 ProviderController，
- * 但从 TS apihub 角度，它们属于 provider segment。
+    * ProviderController 测试
+    * 注意: auth.set/remove 路由在 RootController 而非 ProviderController
  */
 class ProviderControllerTest {
 
@@ -29,8 +19,6 @@ class ProviderControllerTest {
     void setUp() {
         controller = new ProviderController();
     }
-
-    // ===== 对齐 TS provider.list =====
 
     @Nested
     class ListProviders {
@@ -44,7 +32,6 @@ class ProviderControllerTest {
             assertThat(result.getData()).containsKey("default");
             assertThat(result.getData()).containsKey("connected");
 
-            // 对齐 TS apihub provider.json: all 数组中每个 provider 应含 id, name, models, connected
             List<Map<String, Object>> all = (List<Map<String, Object>>) result.getData().get("all");
             if (!all.isEmpty()) {
                 for (Map<String, Object> provider : all) {
@@ -60,7 +47,6 @@ class ProviderControllerTest {
 
         @Test
         void shouldFilterByType() {
-            // TS apihub provider.json: provider.list 支持 type 参数 (all/default/connected)
             Result<Map<String, Object>> allResult = controller.listProviders(null);
             Result<Map<String, Object>> filteredResult = controller.listProviders("connected");
 
@@ -68,8 +54,6 @@ class ProviderControllerTest {
             assertThat(filteredResult.getCode()).isEqualTo(200);
         }
     }
-
-    // ===== 对齐 TS provider.auth =====
 
     @Nested
     class GetAuthMethods {
@@ -83,8 +67,6 @@ class ProviderControllerTest {
             assertThat(result.getData()).isInstanceOf(Map.class);
         }
     }
-
-    // ===== 对齐 TS provider.oauth.authorize =====
 
     @Nested
     class OAuthAuthorize {
@@ -106,8 +88,6 @@ class ProviderControllerTest {
         }
     }
 
-    // ===== 对齐 TS provider.oauth.callback =====
-
     @Nested
     class OAuthCallback {
 
@@ -128,11 +108,6 @@ class ProviderControllerTest {
         }
     }
 
-    // ===== TS apihub 覆盖矩阵 =====
-    // provider.list          → ✅
-    // provider.auth          → ✅
     // auth.set               → ⚠️ (功能对齐但路由在 RootController: PUT /auth/{id})
     // auth.remove            → ⚠️ (功能对齐但路由在 RootController: DELETE /auth/{id})
-    // provider.oauth.authorize → ✅
-    // provider.oauth.callback  → ✅
 }

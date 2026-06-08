@@ -27,7 +27,7 @@ import java.util.Set;
 import java.util.stream.Stream;
 
 /**
- * A2UI bundle 资源索引 — mirrors TS A2uiResource.ts。
+    * A2UI bundle 资源索引
  */
 public final class A2uiResourceService {
 

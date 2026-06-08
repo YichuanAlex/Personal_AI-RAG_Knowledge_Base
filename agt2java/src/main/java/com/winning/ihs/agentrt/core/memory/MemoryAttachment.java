@@ -3,8 +3,8 @@ package com.winning.ihs.agentrt.core.memory;
 import java.util.List;
 
 /**
- * 记忆附件 — Phase 8-1 多模态记忆。
- * 支持图片/文件/链接三种附件类型，每种附件含URL和描述。
+    * 记忆附件 — Phase 8-1 多模态记忆
+    * 支持图片/文件/链接三种附件类型，每种附件含URL和描述
  */
 public class MemoryAttachment {
 

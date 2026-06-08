@@ -4,14 +4,11 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * 动态权限配置 — 1:1 镜像 TS ConfigPermission.Permission。
- *
- * rules 的 value 可能是:
- * - String: 简单动作值（如 "allow"/"deny"/"ask"），表示该域全部通配
- * - Map<String,String>: pattern → action 映射（如 {"*": "allow", "rm": "deny"})
- *
- * YAML 中的 action-sets 格式（{allow: [...], deny: [...], ask: [...]}）
- * 会在 loadFromYaml() 中自动 normalize 为 pattern→action 格式。
+    * 动态权限配置 — 1:1
+    * rules 的 value 可能是:
+    * - String: 简单动作值（如 "allow"/"deny"/"ask"），表示该域全部通配
+    * YAML 中的 action-sets 格式（{allow: [...], deny: [...], ask: [...]}）
+    * 会在 loadFromYaml() 中自动 normalize 为 pattern→action 格式
  */
 public class PermissionConfig {
     /** 动态权限规则 — key 为权限域(如 bash/edit/ext_dir)，value 为 String 或 Map<String,String> */

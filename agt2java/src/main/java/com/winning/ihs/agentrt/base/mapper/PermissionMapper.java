@@ -4,8 +4,8 @@ import org.apache.ibatis.annotations.*;
 import java.util.Map;
 
 /**
- * Permission Mapper — agentrt_permission 表的 CRUD 操作。
- * 以 project_id 为主键存储项目级权限规则集（JSON）。
+    * Permission Mapper — agentrt_permission 表的 CRUD 操作
+    * 以 project_id 为主键存储项目级权限规则集（JSON）
  */
 @Mapper
 public interface PermissionMapper {

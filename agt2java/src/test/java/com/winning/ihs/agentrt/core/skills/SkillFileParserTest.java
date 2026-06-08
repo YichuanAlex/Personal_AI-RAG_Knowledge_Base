@@ -19,7 +19,7 @@ class SkillFileParserTest {
 
     private final SkillFileParser parser = new SkillFileParser();
 
-    // --- parseFrontmatter 测试 ---
+    // --- parseFrontmatter 测试
     @Nested
     @DisplayName("parseFrontmatter")
     class ParseFrontmatter {
@@ -230,7 +230,7 @@ class SkillFileParserTest {
         }
     }
 
-    // --- loadSkillFile 测试 ---
+    // --- loadSkillFile 测试
     @Nested
     @DisplayName("loadSkillFile")
     class LoadSkillFile {
@@ -324,7 +324,7 @@ class SkillFileParserTest {
         }
     }
 
-    // --- inferNameFromFile 测试 ---
+    // --- inferNameFromFile 测试
     @Nested
     @DisplayName("inferNameFromFile")
     class InferName {
@@ -351,7 +351,7 @@ class SkillFileParserTest {
         }
     }
 
-    // --- extractDescriptionFallback 测试 ---
+    // --- extractDescriptionFallback 测试
     @Nested
     @DisplayName("extractDescriptionFallback")
     class DescriptionFallback {

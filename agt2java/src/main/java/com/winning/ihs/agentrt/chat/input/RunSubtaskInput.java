@@ -6,7 +6,7 @@ import com.winning.ihs.agentrt.msg.core.ChatMessage;
 
 import java.util.List;
 
-/** 子任务输入类型 — 对应 TS LoopSubtask RunSubtaskInput */
+/** 子任务输入类型 */
 public class RunSubtaskInput {
     public String sessionID;
     public MessageInfo lastUser;

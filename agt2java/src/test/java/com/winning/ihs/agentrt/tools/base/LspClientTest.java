@@ -12,10 +12,9 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Tests LspClient and LspTool — currently "not configured" by design.
- *
- * When LSP servers are configured, these tests should be updated with mock
- * LSP connections and real operation verification.
+    * Tests LspClient and LspTool — currently "not configured" by design
+    * When LSP servers are configured, these tests should be updated with mock
+    * LSP connections and real operation verification
  */
 class LspClientTest {
 

@@ -5,14 +5,11 @@ import org.junit.jupiter.api.*;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * ToolGuardrail 单元测试 — 覆盖循环护栏的全部检测逻辑。
- *
- * 规则：
- * - 相同工具+参数 SHA256 签名 → 连续失败计数
- * - 第 1-2 次：ALLOW
- * - 第 3-4 次：warn（注入警告但不拦截）
- * - 第 5 次起：blocked（硬拦截）
- * - 成功调用 / 不同参数 → 重置计数
+    * ToolGuardrail 单元测试 — 覆盖循环护栏的全部检测逻辑
+    * 规则：
+    * - 第 1-2 次：ALLOW
+    * - 第 3-4 次：warn（注入警告但不拦截）
+    * - 第 5 次起：blocked（硬拦截）
  */
 class ToolGuardrailTest {
 

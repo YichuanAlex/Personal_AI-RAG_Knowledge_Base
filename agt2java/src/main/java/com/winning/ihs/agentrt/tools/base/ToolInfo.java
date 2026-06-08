@@ -1,13 +1,13 @@
 package com.winning.ihs.agentrt.tools.base;
 
 /**
- * 完整工具定义 — 对应 TS Tool.Info，包含工具元数据和本地化提示词。
+    * 完整工具定义
  */
 public class ToolInfo {
     private String id; // 工具 ID
     private String description; // 工具描述
     private String parameters;     // JSON Schema 参数定义字符串
-    private String promptEn;       // 详细英文提示词（来自 TS 基线 .txt）
+    private String promptEn;       // 详细英文提示词（来自 .txt）
     private String promptZh;       // 详细中文提示词（英文提示词的翻译）
 
     public ToolInfo() {}

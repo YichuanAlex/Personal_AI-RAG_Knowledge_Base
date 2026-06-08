@@ -4,7 +4,7 @@ import java.nio.file.Path;
 import java.util.List;
 
 /**
- * 数字空间扫描得到的可注册工具条目（CLI 子命令或本地脚本）。
+    * 数字空间扫描得到的可注册工具条目（CLI 子命令或本地脚本）
  */
 public record CliToolEntry(
         String exposeAs,

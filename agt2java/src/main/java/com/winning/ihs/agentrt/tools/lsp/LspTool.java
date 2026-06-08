@@ -14,7 +14,7 @@ import java.io.File;
 import java.util.Map;
 
 /**
- * LSP tool — mirrors TS agent/tools/agent/LspTool.ts 1:1.
+    * LSP tool
  */
 public class LspTool {
 
@@ -121,7 +121,7 @@ public class LspTool {
         );
     }
 
-    /** Tool.define() — returns Tool.Info with JSON Schema for parameters. */
+    /** Tool.define() — returns Tool.Info with JSON Schema for parameters */
     public static ToolInfo define() {
         return ToolDefintion.define(TOOL_ID,
                 "Language Server Protocol operations",

@@ -7,15 +7,12 @@ import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Mirrors TS test/config/agent-color.test.ts 1:1.
- *
- * NOTE: TS test has 3 parts:
- * 1. "agent color parsed from project config" -- requires Instance/Config/AgentSvc which are not ported yet
- * 2. "Agent.get includes color from config" -- same, requires config system
- * 3. "Color.hexToAnsiBold" -- purely tests Color utility, can be fully ported
- *
- * Since the Java project config system (Instance.provide, Config.get, AgentSvc.get) does not exist yet,
- * only the Color utility tests are ported. Agent color config tests will be added when the config system is ported.
+    * NOTE: TS test has 3 parts:
+    * 1. "agent color parsed from project config" -- requires Instance/Config/AgentSvc which are not ported yet
+    * 2. "Agent.get includes color from config" -- same, requires config system
+    * 3. "Color.hexToAnsiBold" -- purely tests Color utility, can be fully ported
+    * Since the Java project config system (Instance.provide, Config.get, AgentSvc.get) does not exist yet
+    * only the Color utility tests are ported. Agent color config tests will be added when the config system is ported
  */
 class AgentColorTest {
 

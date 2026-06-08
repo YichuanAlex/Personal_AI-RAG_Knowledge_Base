@@ -13,9 +13,8 @@ import org.springframework.web.bind.annotation.RestController;
 import com.winning.ihs.agentrt.base.model.Result;
 
 /**
- * 客户端远程日志路由 — 从 RootController 拆分。
- *
- * 挂载在 /agentrt，接收客户端日志并写入服务端。
+    * 客户端远程日志路由 — 从 RootController 拆分
+    * 挂载在 /agentrt，接收客户端日志并写入服务端
  */
 @RestController
 @RequestMapping("/")
@@ -24,8 +23,7 @@ public class ClientLogController {
     private static final Logger log = LoggerFactory.getLogger(ClientLogController.class);
 
     /**
-     * POST /log — 客户端远程写日志
-     * 对齐 TS: LoggerFactory.getLogger(ClientLogController.class)
+        * POST /log — 客户端远程写日志
      */
     @PostMapping("/log")
     public Result<Boolean> writeLog(@RequestBody Map<String, Object> logEntry) {

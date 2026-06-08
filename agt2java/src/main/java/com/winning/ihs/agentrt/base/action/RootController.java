@@ -18,7 +18,7 @@ import com.winning.ihs.agentrt.base.model.Result;
 import com.winning.ihs.agentrt.base.service.SystemService;
 
 /**
- * Root HTTP 路由 — health / version / ping / command 列表。
+    * Root HTTP 路由 — health / version / ping / command 列表
  */
 @RestController
 @RequestMapping("/")
@@ -53,7 +53,7 @@ public class RootController {
     }
 
     /**
-     * GET /event — SSE 事件流，对齐 /system/event 的别名，兼容前端 /agentrt/event 代理路径。
+        * GET /event — SSE 事件流，对齐 /system/event 的别名，兼容前端 /agentrt/event 代理路径
      */
     @GetMapping("/event")
     public SseEmitter eventStream() {
@@ -63,8 +63,7 @@ public class RootController {
     // ── 预设命令列表 ──
 
     /**
-     * GET /command — 获取所有可用命令列表
-     * 对齐 TS: Preset.list() → Preset.Info[]
+        * GET /command — 获取所有可用命令列表
      */
     @GetMapping("/command")
     public Result<List<Map<String, Object>>> listCommands() {

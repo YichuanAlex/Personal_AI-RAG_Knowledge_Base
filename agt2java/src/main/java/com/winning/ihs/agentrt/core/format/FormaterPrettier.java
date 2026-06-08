@@ -3,16 +3,14 @@ package com.winning.ihs.agentrt.core.format;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-
-
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Map;
 
 /**
- * Prettier 格式化器 — 对应 TS 端 agent/formater/FormaterPrettier.ts。
- * 通过 Prettier CLI 工具对代码内容进行格式化。
+    * Prettier 格式化器
+    * 通过 Prettier CLI 工具对代码内容进行格式化
  */
 public class FormaterPrettier {
     /** 日志记录器 */

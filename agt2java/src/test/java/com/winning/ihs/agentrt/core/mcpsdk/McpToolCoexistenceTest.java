@@ -13,10 +13,9 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * CP3c — MCP 工具与内置工具共存验证。
- *
- * 验证 PromptService.resolveToolCallbacks() 将内置工具和 MCP 工具正确合并，
- * 确保 MCP 工具不会覆盖或破坏内置工具的正常注册。
+    * CP3c — MCP 工具与内置工具共存验证
+    * 验证 PromptService.resolveToolCallbacks() 将内置工具和 MCP 工具正确合并
+    * 确保 MCP 工具不会覆盖或破坏内置工具的正常注册
  */
 @SpringBootTest(classes = com.winning.ihs.agentrt.app.main.AgentRTApplication.class)
 @ActiveProfiles("local")

@@ -3,9 +3,8 @@ package com.winning.ihs.agentrt.core.agents;
 import java.util.Map;
 
 /**
- * AgentInfo Builder — 从 AgentInfo.java 中拆出。
- *
- * 字段类型使用独立文件中的类（ModelConfig, SkillsPolicy, ToolsPolicy, McpPolicy, A2uiPolicy）。
+       * AgentInfo Builder — 从 AgentInfo.java 中拆出
+       * 字段类型使用独立文件中的类（ModelConfig, SkillsPolicy, ToolsPolicy, McpPolicy, A2uiPolicy）
  */
 public class AgentInfoBuilder {
 

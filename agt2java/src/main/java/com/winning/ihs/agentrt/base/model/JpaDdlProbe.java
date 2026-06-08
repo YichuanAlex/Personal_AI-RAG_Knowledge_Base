@@ -6,8 +6,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 /**
- * JPA DDL 探针表：用于验证 ddl-auto=update 是否正常创建基础表结构。
- * 不依赖 pgvector 等扩展，便于排查自动建表链路问题。
+    * JPA DDL 探针表：用于验证 ddl-auto=update 是否正常创建基础表结构
+    * 不依赖 pgvector 等扩展，便于排查自动建表链路问题
  */
 @Entity
 @Table(name = "agentrt_jpa_probe")

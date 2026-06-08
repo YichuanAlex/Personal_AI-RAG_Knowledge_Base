@@ -10,10 +10,8 @@ import java.nio.file.Path;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Mirrors TS test/util/filesystem.test.ts 1:1.
- *
- * Tests Filesystem.exists() and isDir() static methods.
- * Uses @TempDir for filesystem tests.
+    * Tests Filesystem.exists() and isDir() static methods
+    * Uses @TempDir for filesystem tests
  */
 class FilesystemTest {
 

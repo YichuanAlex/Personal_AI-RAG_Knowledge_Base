@@ -4,9 +4,6 @@ import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/**
- * Mirrors TS test/permission/arity.test.ts 1:1.
- */
 class BashArityTest {
 
     @Test

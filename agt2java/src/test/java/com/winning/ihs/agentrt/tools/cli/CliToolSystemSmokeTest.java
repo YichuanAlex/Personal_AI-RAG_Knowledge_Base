@@ -17,7 +17,7 @@ import java.util.stream.Collectors;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * 通过 CliToolService（AgentRT CLI 执行链）冒烟测试 system/tools 下工具。
+    * 通过 CliToolService（AgentRT CLI 执行链）冒烟测试 system/tools 下工具
  */
 class CliToolSystemSmokeTest {
 

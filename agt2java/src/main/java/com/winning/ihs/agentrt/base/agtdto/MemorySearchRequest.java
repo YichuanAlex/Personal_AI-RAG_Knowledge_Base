@@ -1,7 +1,7 @@
 package com.winning.ihs.agentrt.base.agtdto;
 
 /**
- * 记忆搜索请求 — 包含查询关键词、最大结果数、最低相似度分数和路径前缀。
+    * 记忆搜索请求 — 包含查询关键词、最大结果数、最低相似度分数和路径前缀
  */
 public class MemorySearchRequest {
     private String query; // 搜索关键词

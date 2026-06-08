@@ -4,15 +4,15 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * 依赖检查结果 — 聚合 MCP 依赖状态、前置技能依赖状态和模型推荐提示。
- * <p>
- * 由 DependSkillChecker.checkAll() 生成，包含三类信息：
- * <ul>
- *   <li>mcpStatuses — 每个 MCP 依赖的 available/missing 状态</li>
- *   <li>skillStatuses — 每个前置技能依赖的 available/missing 状态（含 description）</li>
- *   <li>modelHint — 由 SkillMDInjector.modelHint() 生成的模型推荐 XML 片段</li>
- * </ul>
- * 通过 Builder 构建，构造后所有字段不可变（列表使用 unmodifiableList 包装）。
+    * 依赖检查结果 — 聚合 MCP 依赖状态、前置技能依赖状态和模型推荐提示
+    * <p>
+    * 由 DependSkillChecker.checkAll() 生成，包含三类信息：
+    * <ul>
+    * <li>mcpStatuses — 每个 MCP 依赖的 available/missing 状态</li>
+    * <li>skillStatuses — 每个前置技能依赖的 available/missing 状态（含 description）</li>
+    * <li>modelHint — 由 SkillMDInjector.modelHint() 生成的模型推荐 XML 片段</li>
+    * </ul>
+    * 通过 Builder 构建，构造后所有字段不可变（列表使用 unmodifiableList 包装）
  */
 public final class DependCheckResult {
 
@@ -42,7 +42,7 @@ public final class DependCheckResult {
     public static Builder builder() { return new Builder(); }
 
     /**
-     * DependCheckResult 构建器 — 链式设置三类依赖信息后 build()。
+        * DependCheckResult 构建器 — 链式设置三类依赖信息后 build()
      */
     public static class Builder {
         private List<DependencyStatus> mcpStatuses;

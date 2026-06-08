@@ -8,13 +8,8 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * PermissionController 测试 — 对齐 TS apihub segment: permiss.
- *
- * TS apihub 对应:
- * - permission.list  → GET /permiss ✅
- * - permission.reply → POST /permiss/{requestID}/reply ✅
- *
- * TS session 上下文中的 permission.respond (POST /session/{id}/permissions/{permID}) ❌ Java 路径不同
+    * PermissionController 测试
+    * 上下文中的 permission.respond (POST /session/{id}/permissions/{permID}) ❌ Java 路径不同
  */
 class PermissionControllerTest {
 
@@ -31,8 +26,6 @@ class PermissionControllerTest {
     void tearDown() {
         controller.getPendingRequests().clear();
     }
-
-    // ===== 对齐 TS permission.list =====
 
     @Nested
     class ListPending {
@@ -60,8 +53,6 @@ class PermissionControllerTest {
             assertThat(pending).hasSize(2);
         }
     }
-
-    // ===== 对齐 TS permission.reply =====
 
     @Nested
     class ReplyRequest {
@@ -120,8 +111,5 @@ class PermissionControllerTest {
         }
     }
 
-    // ===== TS apihub 覆盖矩阵 =====
-    // permission.list  → ✅
-    // permission.reply → ✅
     // permission.respond (session 路径) → ❌ Java 用 /permiss/{id}/reply 而非 /session/{sid}/permissions/{id}
 }

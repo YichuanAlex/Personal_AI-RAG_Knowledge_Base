@@ -4,8 +4,8 @@ import java.time.Instant;
 import java.util.List;
 
 /**
- * Provider 认证数据类 — 包含认证相关的 record/class。
- * 从 ProviderAuthManager 提取出的独立数据结构定义。
+    * Provider 认证数据类 — 包含认证相关的 record/class
+    * 从 ProviderAuthManager 提取出的独立数据结构定义
  */
 public class AuthModels {
 

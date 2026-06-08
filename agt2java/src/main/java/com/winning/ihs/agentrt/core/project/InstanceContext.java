@@ -7,9 +7,9 @@ import java.nio.charset.StandardCharsets;
 import java.util.function.Supplier;
 
 /**
- * 请求级智能体工作目录 — 对齐 TS 端 Server.resolveRequestContext + Instance.provide。
- * 前端 ?directory= / X-Agentrt-Directory 表示智能体工作区（如 mdt-agt），
- * 与 JVM 启动目录（agt2java）无关。
+    * 请求级智能体工作目录
+    * 前端 ?directory= / X-Agentrt-Directory 表示智能体工作区（如 mdt-agt）
+    * 与 JVM 启动目录（agt2java）无关
  */
 public final class InstanceContext {
 
@@ -38,8 +38,8 @@ public final class InstanceContext {
     }
 
     /**
-     * 解析 HTTP 请求中的工作目录：优先 query 参数 directory > header X-Agentrt-Directory。
-     * 与 TS 一致，不在此处回退 user.dir（由 Instance.directory() 统一回退）。
+        * 解析 HTTP 请求中的工作目录：优先 query 参数 directory > header X-Agentrt-Directory
+        * 与 TS 一致，不在此处回退 user.dir（由 Instance.directory() 统一回退）
      */
     public static String resolveFromRequest(HttpServletRequest request) {
         if (request == null) {  // 请求为空时返回 null

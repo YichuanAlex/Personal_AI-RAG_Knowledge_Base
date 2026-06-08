@@ -13,19 +13,17 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * L5 紧急降级处理器 — 不消耗 LLM，仅做消息裁剪与折叠。
- * <p>
- * 触发条件：L4 熔断器打开或入口 C（PTL 错误直接跳入）。
- * <p>
- * 处理逻辑：
- *   1. 首次进入：折叠长文本块 (> foldThresholdChars 5000) → "[已折叠: 原文 N 字符]"
- *   2. 保留最近 keepEmergency (5) 条消息
- *   3. 对更旧的消息，按时间排序丢弃
- *   4. PTL 重试循环：
- *      - 每次重试丢弃最旧 ptlRetryDiscardRatio (20%) 的消息
- *      - 重试最多 ptlMaxRetries (3) 次
- *      - 如果重试后仍超限 → FATAL (返回 isFatal=true)
- *      - 如果重试后不再超限 → ok
+    * L5 紧急降级处理器 — 不消耗 LLM，仅做消息裁剪与折叠
+    * <p>
+    * 触发条件：L4 熔断器打开或入口 C（PTL 错误直接跳入）
+    * <p>
+    * 处理逻辑：
+    * 1. 首次进入：折叠长文本块 (> foldThresholdChars 5000) → "[已折叠: 原文 N 字符]"
+    * 2. 保留最近 keepEmergency (5) 条消息
+    * 3. 对更旧的消息，按时间排序丢弃
+    * 4. PTL 重试循环：
+    * - 每次重试丢弃最旧 ptlRetryDiscardRatio (20%) 的消息
+    * - 重试最多 ptlMaxRetries (3) 次
  */
 public class L5PtlEmergencyHandler {
 
@@ -35,12 +33,11 @@ public class L5PtlEmergencyHandler {
     private static final String FOLD_TEMPLATE = "[已折叠: 原文 %d 字符]";
 
     /**
-     * 紧急降级核心方法 — 处理 PTL 错误后的应急压缩。
-     *
-     * @param messages        原始消息列表
-     * @param config          L5 紧急降级配置
-     * @param modelTokenLimit 模型的 token 上限
-     * @return 紧急降级结果（含是否 FATAL、重试次数、到达层数）
+        * 紧急降级核心方法 — 处理 PTL 错误后的应急压缩
+        * @param messages        原始消息列表
+        * @param config          L5 紧急降级配置
+        * @param modelTokenLimit 模型的 token 上限
+        * @return 紧急降级结果（含是否 FATAL、重试次数、到达层数）
      */
     public L5EmergencyResult handle(List<ChatMessage> messages,
                                   CompactionConfig.EmergencyConfig config,
@@ -96,7 +93,7 @@ public class L5PtlEmergencyHandler {
     }
 
     /**
-     * 折叠消息中 > threshold 字符的文本块。
+        * 折叠消息中 > threshold 字符的文本块
      */
     private List<ChatMessage> foldLargeBlocks(List<ChatMessage> messages, int threshold) {
         List<ChatMessage> result = new ArrayList<>(messages.size());
@@ -136,7 +133,7 @@ public class L5PtlEmergencyHandler {
     }
 
     /**
-     * 保留最近 N 条消息（包括所有 system 消息）。
+        * 保留最近 N 条消息（包括所有 system 消息）
      */
     private List<ChatMessage> keepRecent(List<ChatMessage> messages, int keepCount) {
         List<ChatMessage> systemMessages = new ArrayList<>();
@@ -157,7 +154,7 @@ public class L5PtlEmergencyHandler {
     }
 
     /**
-     * 从原始消息列表中提取所有 system 消息。
+        * 从原始消息列表中提取所有 system 消息
      */
     private List<ChatMessage> filterSystemMessages(List<ChatMessage> messages) {
         List<ChatMessage> systemMessages = new ArrayList<>();

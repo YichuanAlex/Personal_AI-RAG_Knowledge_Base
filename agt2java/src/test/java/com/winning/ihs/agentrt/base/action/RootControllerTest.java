@@ -9,10 +9,9 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * RootController 测试 — health / version / ping / command 列表。
- *
- * 其他端点（vcs/path/dispose/auth/log/formatter/lsp）已移至
- * RuntimeController、SystemController 等独立 Controller 测试。
+    * RootController 测试 — health / version / ping / command 列表
+    * 其他端点（vcs/path/dispose/auth/log/formatter/lsp）已移至
+    * RuntimeController、SystemController 等独立 Controller 测试
  */
 class RootControllerTest {
 

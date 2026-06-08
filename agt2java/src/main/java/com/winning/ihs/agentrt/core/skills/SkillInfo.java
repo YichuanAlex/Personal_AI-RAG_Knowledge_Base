@@ -3,13 +3,13 @@ package com.winning.ihs.agentrt.core.skills;
 import java.util.Objects;
 
 /**
- * 技能核心数据类 — 封装一个技能的完整信息，包含 5 个基础字段 + SkillMetadata 扩展元数据。
- * <p>
- * 基础字段：name（唯一标识）、description（描述）、content（SKILL.md 正文）、directory（文件所在目录）、bundleId（所属 bundle）。
- * 扩展元数据：通过 SkillMetadata 承载 category/trigger/tags/priority/model 等 13 个可选字段。
- * <p>
- * 不可变设计：通过 Builder 模式构建，构建后所有字段不可修改。
- * equals/hashCode 基于 name + bundleId 判断唯一性。
+    * 技能核心数据类 — 封装一个技能的完整信息，包含 5 个基础字段 + SkillMetadata 扩展元数据
+    * <p>
+    * 基础字段：name（唯一标识）、description（描述）、content（SKILL.md 正文）、directory（文件所在目录）、bundleId（所属 bundle）
+    * 扩展元数据：通过 SkillMetadata 承载 category/trigger/tags/priority/model 等 13 个可选字段
+    * <p>
+    * 不可变设计：通过 Builder 模式构建，构建后所有字段不可修改
+    * equals/hashCode 基于 name + bundleId 判断唯一性
  */
 public final class SkillInfo {
 
@@ -38,7 +38,7 @@ public final class SkillInfo {
                 : SkillMetadata.builder().build();
     }
 
-    // --- 基础字段 Getter ---
+    // --- 基础字段 Getter
     public String getName() { return name; }
     public String getDescription() { return description; }
     public String getContent() { return content; }
@@ -46,7 +46,7 @@ public final class SkillInfo {
     public String getBundleId() { return bundleId; }
     public SkillMetadata getMetadata() { return metadata; }
 
-    // --- 快捷访问 metadata 字段（避免调用方写 info.getMetadata().getCategory() 的长链） ---
+    // --- 快捷访问 metadata 字段（避免调用方写 info.getMetadata().getCategory() 的长链）
     /** 获取技能分类，等价于 metadata.getCategory() */
     public String getCategory() { return metadata.getCategory(); }
     /** 获取斜杠命令触发别名，等价于 metadata.getTrigger() */
@@ -84,12 +84,12 @@ public final class SkillInfo {
                 + "}";
     }
 
-    // --- Builder 模式 ---
+    // --- Builder 模式
     public static Builder builder() { return new Builder(); }
 
     /**
-     * SkillInfo 构建器 — 链式设置字段后调用 build() 生成不可变实例。
-     * 唯一必填字段是 name，其余字段有合理默认值（description/content 为 null，metadata 为全默认）。
+        * SkillInfo 构建器 — 链式设置字段后调用 build() 生成不可变实例
+        * 唯一必填字段是 name，其余字段有合理默认值（description/content 为 null，metadata 为全默认）
      */
     public static class Builder {
         private String name;

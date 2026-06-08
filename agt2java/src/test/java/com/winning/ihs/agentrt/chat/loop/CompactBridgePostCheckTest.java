@@ -27,7 +27,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 /**
- * CompactBridge POST_CHECK / StepFinish 集成测试。
+    * CompactBridge POST_CHECK / StepFinish 集成测试
  */
 class CompactBridgePostCheckTest {
 

@@ -8,7 +8,7 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * PlanEnterTool 单元测试 — verify interact __suspend pattern aligns with TS PlanEnterTool 1:1.
+    * PlanEnterTool 单元测试 — verify interact __suspend pattern
  */
 class PlanEnterToolTest {
 

@@ -27,7 +27,7 @@ public class JobMonitor {
         }
     }
 
-    /** 任务完成时检查是否触发慢任务告警（duration &lt; 0.8 * timeout 不告警）。 */
+    /** 任务完成时检查是否触发慢任务告警（duration &lt; 0.8 * timeout 不告警） */
     public void onTaskComplete(JobDef def, String todoId, long durationMs) {
         if (def == null) {
             return;

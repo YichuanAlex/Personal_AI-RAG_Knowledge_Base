@@ -5,8 +5,8 @@ import com.winning.ihs.agentrt.base.model.ProjectInfo;
 import java.util.Map;
 
 /**
- * 项目 Schema 定义 — 对应 TS 端 project/ProjectSchema.ts。
- * ProjectInfo / Icon / Commands / TimeInfo 已迁移到 base.model.ProjectInfo。
+    * 项目 Schema 定义
+    * ProjectInfo / Icon / Commands / TimeInfo 已迁移到 base.model.ProjectInfo
  */
 public class ProjectSchema {
 

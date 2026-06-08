@@ -13,10 +13,10 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.Map;
 
 /**
- * 文件型记忆存储 — 与 TS memory/FileMemoryStore.ts 1:1 对应。
- * 将记忆条目以 Markdown 文件存储在磁盘上，路径格式为 {data}/memory/{directory}/{userId}/{path}.md。
- * 使用 java.nio.file API 实现持久化，ConcurrentHashMap 实现内存缓存加速读取。
- * 不支持语义搜索，退化为关键词匹配。
+    * 文件型记忆存储
+    * 将记忆条目以 Markdown 文件存储在磁盘上，路径格式为 {data}/memory/{directory}/{userId}/{path}.md
+    * 使用 java.nio.file API 实现持久化，ConcurrentHashMap 实现内存缓存加速读取
+    * 不支持语义搜索，退化为关键词匹配
  */
 public class FileMemoryStore implements MemoryStore {
 
@@ -279,7 +279,7 @@ public class FileMemoryStore implements MemoryStore {
         return directory + "/" + userId + "/" + workspaceScope + "/" + path;
     }
 
-    /** 从磁盘相对路径解析 scope 与逻辑 path（首段为 {@code _global} / {@code agent_*} / {@code avatar_*}）。 */
+    /** 从磁盘相对路径解析 scope 与逻辑 path（首段为 {@code _global} / {@code agent_*} / {@code avatar_*}） */
     private static ScopePath parseScopeFromRelativePath(String relNoExt) {
         int slash = relNoExt.indexOf('/');
         String first = slash >= 0 ? relNoExt.substring(0, slash) : relNoExt;

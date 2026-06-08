@@ -20,15 +20,13 @@ import com.winning.ihs.agentrt.msg.core.ChatMessage;
 import com.winning.ihs.agentrt.base.model.MessagePart;
 import com.winning.ihs.agentrt.msg.core.MsgPartType;
 
-
 /**
- * Subtask execution — mirrors TS LoopSubtask.ts 1:1.
- *
- * TS LoopSubtask.runSubtask(input):
- * 1. Create assistant message with ToolPart (status "running")
- * 2. Create child session and execute via PromptEntry.prompt or TaskTool
- * 3. Update ToolPart state (completed/error)
- * 4. Append synthetic user message asking parent to summarize and continue
+    * Subtask execution
+    * TS LoopSubtask.runSubtask(input):
+    * 1. Create assistant message with ToolPart (status "running")
+    * 2. Create child session and execute via PromptEntry.prompt or TaskTool
+    * 3. Update ToolPart state (completed/error)
+    * 4. Append synthetic user message asking parent to summarize and continue
  */
 public class LoopSubtask {
 
@@ -45,15 +43,11 @@ public class LoopSubtask {
         return t;
     });
 
-
-
     /**
-     * Run a subtask — mirrors TS LoopSubtask.runSubtask(input).
-     *
-     * Creates a child session, runs the full MainLoop, and returns results
-     * to the parent session via a ToolPart state update.
-     *
-     * @param input RunSubtaskInput with session, task, model details
+        * Run a subtask
+        * Creates a child session, runs the full MainLoop, and returns results
+        * to the parent session via a ToolPart state update
+        * @param input RunSubtaskInput with session, task, model details
      */
     public static void runSubtask(RunSubtaskInput input) {
         String sessionId = input.sessionID;
@@ -181,7 +175,7 @@ public class LoopSubtask {
             SessionHierarchy.INSTANCE.unregister(childSessionId);
         }
 
-        // Append synthetic user message — mirrors TS LoopSubtask appending continue prompt
+        // Append synthetic user message
         appendContinueMessage(sessionId);
     }
 

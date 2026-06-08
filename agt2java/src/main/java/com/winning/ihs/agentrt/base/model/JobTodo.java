@@ -1,7 +1,7 @@
 package com.winning.ihs.agentrt.base.model;
 
 /**
- * 任务实例 — agentrt_job_todo。
+    * 任务实例 — agentrt_job_todo
  */
 public class JobTodo {
     private String id;

@@ -1,7 +1,7 @@
 package com.winning.ihs.agentrt.core.bundle;
 
 /**
- * 数字空间可扫描的资源类型 — 对应 PRD system/users 仓库内资源目录。
+    * 数字空间可扫描的资源类型 — 对应 PRD system/users 仓库内资源目录
  */
 public enum BundleAssetType {
     SKILL("skills"),

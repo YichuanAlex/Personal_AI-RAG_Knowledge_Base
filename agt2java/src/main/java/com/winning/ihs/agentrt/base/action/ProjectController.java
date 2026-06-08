@@ -16,12 +16,11 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Project 路由 — 纯项目 CRUD。
- *
- * 端点:
- * - GET /project           — 项目列表
- * - GET /project/current   — 当前项目
- * - PATCH /project/{id}    — 更新项目
+    * Project 路由 — 纯项目 CRUD
+    * 端点:
+    * - GET /project           — 项目列表
+    * - GET /project/current   — 当前项目
+    * - PATCH /project/{id}    — 更新项目
  */
 @RestController
 @RequestMapping("/project")
@@ -31,7 +30,7 @@ public class ProjectController {
             LoggerFactory.getLogger(ProjectController.class);
 
     /**
-     * GET / — 列出所有项目
+        * GET / — 列出所有项目
      */
     @GetMapping
     public Result<List<ProjectInfo>> listProjects() {
@@ -39,8 +38,8 @@ public class ProjectController {
     }
 
     /**
-     * GET /current — 获取当前项目
-     * 基于 Instance.directory() 查找当前工作目录对应的项目。
+        * GET /current — 获取当前项目
+        * 基于 Instance.directory() 查找当前工作目录对应的项目
      */
     @GetMapping("/current")
     public Result<ProjectInfo> currentProject() {
@@ -67,8 +66,8 @@ public class ProjectController {
     }
 
     /**
-     * PATCH /{projectID} — 更新项目，对齐 TS project.update。
-     * 支持 name, icon, commands 字段更新。
+        * PATCH /{projectID} — 更新项目
+        * 支持 name, icon, commands 字段更新
      */
     @PatchMapping("/{projectID}")
     public Result<ProjectInfo> updateProject(

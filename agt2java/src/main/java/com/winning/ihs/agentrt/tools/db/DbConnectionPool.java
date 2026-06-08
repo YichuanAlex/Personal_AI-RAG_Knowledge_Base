@@ -9,8 +9,8 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * DB connection pool manager — caches HikariCP DataSource instances per named datasource.
- * Extracted from DbQueryTool.
+    * DB connection pool manager — caches HikariCP DataSource instances per named datasource
+    * Extracted from DbQueryTool
  */
 class DbConnectionPool {
 
@@ -18,7 +18,7 @@ class DbConnectionPool {
     private static final Map<String, HikariDataSource> poolCache = new ConcurrentHashMap<>();
 
     /**
-     * Get or create a HikariCP connection pool for a named datasource.
+        * Get or create a HikariCP connection pool for a named datasource
      */
     static HikariDataSource getOrCreatePool(String name, DatasourceConfig config) {
         return poolCache.computeIfAbsent(name, k -> {

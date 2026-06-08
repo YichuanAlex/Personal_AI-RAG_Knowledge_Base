@@ -5,10 +5,10 @@ import com.winning.ihs.agentrt.msg.core.ChatMessage;
 import java.util.List;
 
 /**
- * 紧急降级结果 — L5 处理后的输出封装。
- * <p>
- * 包含降级后的消息列表、是否需要终止/reset（FATAL）、
- * PTL 重试次数以及到达的层数标识。
+    * 紧急降级结果 — L5 处理后的输出封装
+    * <p>
+    * 包含降级后的消息列表、是否需要终止/reset（FATAL）、
+    * PTL 重试次数以及到达的层数标识
  */
 public class L5EmergencyResult {
 
@@ -25,12 +25,11 @@ public class L5EmergencyResult {
     private final int layerReached;
 
     /**
-     * 构造紧急降级结果。
-     *
-     * @param messages    降级后的消息列表
-     * @param isFatal     是否需要终止/reset
-     * @param retryCount  PTL 重试次数
-     * @param layerReached 到达的层数
+        * 构造紧急降级结果
+        * @param messages    降级后的消息列表
+        * @param isFatal     是否需要终止/reset
+        * @param retryCount  PTL 重试次数
+        * @param layerReached 到达的层数
      */
     public L5EmergencyResult(List<ChatMessage> messages, boolean isFatal, int retryCount, int layerReached) {
         this.messages = messages;

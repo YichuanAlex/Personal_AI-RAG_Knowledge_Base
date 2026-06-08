@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 从分身 {@code .agent/manifest.yaml} 加载 AgentInfo（策略 + 元数据；prompt 由人格 md 组合）。
+    * 从分身 {@code .agent/manifest.yaml} 加载 AgentInfo（策略 + 元数据；prompt 由人格 md 组合）
  */
 public final class AvatarManifestLoader {
 

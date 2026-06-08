@@ -8,11 +8,9 @@ import java.util.Map;;
 
 import com.winning.ihs.agentrt.base.model.MessagePart;
 
-
 /**
- * SSE 事件发送器 — 封装 message.part.updated / message.updated / blocked 等事件的推送。
- *
- * 从 ProcessorContext.java 提取：emit()、emitPartUpdated()、emitMessageUpdated()、blocked()。
+    * SSE 事件发送器 — 封装 message.part.updated / message.updated / blocked 等事件的推送
+    * 从 ProcessorContext.java 提取：emit()、emitPartUpdated()、emitMessageUpdated()、blocked()
  */
 public class SseEventEmitter {
 
@@ -32,11 +30,10 @@ public class SseEventEmitter {
     }
 
     /**
-     * 推送 message.part.updated 事件 — chatmsg 兼容格式。
-     * SSE data: {"type":"message.part.updated","properties":{"part":{...},"delta":"..."}}
-     *
-     * @param part  完整的 Part 对象
-     * @param delta 文本增量（仅 TextPart 有值）
+        * 推送 message.part.updated 事件 — chatmsg 兼容格式
+        * SSE data: {"type":"message.part.updated","properties":{"part":{...},"delta":"..."}}
+        * @param part  完整的 Part 对象
+        * @param delta 文本增量（仅 TextPart 有值）
      */
     public void emitPartUpdated(MessagePart part, String delta) {
         Map<String, Object> properties = new LinkedHashMap<>();
@@ -51,10 +48,9 @@ public class SseEventEmitter {
     }
 
     /**
-     * 推送 message.updated 事件 — chatmsg 兼容格式。
-     * SSE data: {"type":"message.updated","properties":{"info":{...}}}
-     *
-     * @param info 完整的 Message Info 对象
+        * 推送 message.updated 事件 — chatmsg 兼容格式
+        * SSE data: {"type":"message.updated","properties":{"info":{...}}}
+        * @param info 完整的 Message Info 对象
      */
     public void emitMessageUpdated(MessageInfo info) {
         Map<String, Object> properties = new LinkedHashMap<>();
@@ -66,15 +62,14 @@ public class SseEventEmitter {
     }
 
     /**
-     * 设置 blocked 状态并发送 blocked 事件。
-     *
-     * @param reason 阻塞原因
+        * 设置 blocked 状态并发送 blocked 事件
+        * @param reason 阻塞原因
      */
     public void blocked(String reason) {
         emit("session.blocked", Map.of("reason", reason));
     }
 
-    /** 推送 message.parts.cleanup 事件 — 通知前端移除已渲染的冗余文本 part。 */
+    /** 推送 message.parts.cleanup 事件 — 通知前端移除已渲染的冗余文本 part */
     public void emitPartsCleanup(String messageId) {
         Map<String, Object> properties = new LinkedHashMap<>();
         properties.put("messageId", messageId);

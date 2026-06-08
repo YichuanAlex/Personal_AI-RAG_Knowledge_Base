@@ -27,8 +27,8 @@ public final class AgentSpaceScanner {
     }
 
     /**
-     * 解析 agent 主配置：优先 {@code .agent/{agentId}.md}，否则 {@code .agent/*.md}（PRD xxx.md），
-     * 最后 fallback 根目录 {@code {agentId}.md}。
+        * 解析 agent 主配置：优先 {@code .agent/{agentId}.md}，否则 {@code .agent/*.md}（PRD xxx.md）
+        * 最后 fallback 根目录 {@code {agentId}.md}
      */
     static Path resolveAgentConfigFile(Path agentDir) throws IOException {
         String agentId = agentDir.getFileName().toString();
@@ -68,8 +68,8 @@ public final class AgentSpaceScanner {
     }
 
     /**
-     * 运行时 agent 名称：{@code {agentId}.md} / {@code coordinator.md} 等取文件名；
-     * v2 通用 {@code agent.md} 取目录名 {@code agents/{agentId}/}，避免多个智能体都注册成 {@code agent}。
+        * 运行时 agent 名称：{@code {agentId}.md} / {@code coordinator.md} 等取文件名；
+        * v2 通用 {@code agent.md} 取目录名 {@code agents/{agentId}/}，避免多个智能体都注册成 {@code agent}
      */
     public static String agentNameFromConfigPath(Path configFile) {
         String agentDirId = agentIdFromConfigPath(configFile);

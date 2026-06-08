@@ -6,8 +6,8 @@ import org.springframework.stereotype.Component;
 import javax.sql.DataSource;
 
 /**
- * Mapper 持有者 — 存储所有 Spring 管理的 Mapper Bean 的静态引用。
- * 供非 Spring 管理类（如 PromptService、SessionCompaction 等）通过 MapperHolder.INSTANCE.xxxMapper 访问。
+    * Mapper 持有者 — 存储所有 Spring 管理的 Mapper Bean 的静态引用
+    * 供非 Spring 管理类（如 PromptService、SessionCompaction 等）通过 MapperHolder.INSTANCE.xxxMapper 访问
  */
 @Component
 public class MapperHolder {

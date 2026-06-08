@@ -19,13 +19,9 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * 工具解析器 — 根据 agent 和 template 配置解析可用的 ToolCallback 列表。
- *
- * 从 LoopTurn.java 提取：resolveToolCallbacks()。
- *
- * MCP 工具三层路由（设计文档 2.1）：
- *   - MCP 工具数 < threshold → 全量注入所有 MCP 工具，移除 mcp_search
- *   - MCP 工具数 ≥ threshold → 仅注入 mcp_search + mcp_call + mcp_status，System Prompt 注入 server 概要
+    * 工具解析器 — 根据 agent 和 template 配置解析可用的 ToolCallback 列表
+    * 从 LoopTurn.java 提取：resolveToolCallbacks()
+    * MCP 工具三层路由（设计文档 2.1）：
  */
 public class ToolResolver {
 
@@ -35,7 +31,7 @@ public class ToolResolver {
     private static final Set<String> CLI_DISCOVERY_TOOLS = AgentResourceAllow.CLI_BUILTIN_BRIDGE_TOOLS;
 
     /**
-     * 解析工具回调 — 对应 TS ResolveTools.resolveTools。
+        * 解析工具回调
      */
     public static List<ToolCallback> resolveToolCallbacks(AgentInfo agent, PromptTemplate template,
                                                            List<ToolCallback> builtinToolCallbacks) {
@@ -162,7 +158,7 @@ public class ToolResolver {
                 .collect(Collectors.toList());
     }
 
-    /** Plan 等：tools.allow 为显式白名单（无 *），仅向模型暴露 ALLOW 工具。 */
+    /** Plan 等：tools.allow 为显式白名单（无 *），仅向模型暴露 ALLOW 工具 */
     public static boolean usesExplicitToolAllowList(AgentInfo agent) {
         if (agent == null || agent.getTools() == null) {
             return false;

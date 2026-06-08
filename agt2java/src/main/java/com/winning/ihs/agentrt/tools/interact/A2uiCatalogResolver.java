@@ -23,12 +23,10 @@ import java.util.Set;
 import java.util.stream.Stream;
 
 /**
- * 解析 A2UI 模板的 catalogMeta（mode）和 surfaceId。
- *
- * 对齐 TS 运行时模式纠偏语义：
- * - mode: display  -> display_surface
- * - mode: blocking -> await_surface
- * - 无 mode         -> 默认 blocking
+    * 解析 A2UI 模板的 catalogMeta（mode）和 surfaceId
+    * - mode: display  -> display_surface
+    * - mode: blocking -> await_surface
+    * - 无 mode         -> 默认 blocking
  */
 public final class A2uiCatalogResolver {
     private static final ObjectMapper MAPPER = new ObjectMapper();

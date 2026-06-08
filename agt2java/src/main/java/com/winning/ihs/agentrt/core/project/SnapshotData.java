@@ -1,8 +1,8 @@
 package com.winning.ihs.agentrt.core.project;
 
 /**
- * 快照数据记录 — 对应 TS 端 Snapshot.SnapshotData。
- * 从 Snapshot 内部类提取到独立文件。
+    * 快照数据记录
+    * 从 Snapshot 内部类提取到独立文件
  */
 public class SnapshotData {
     String id;                                  // 快照唯一标识

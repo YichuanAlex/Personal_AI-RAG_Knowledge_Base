@@ -10,26 +10,25 @@ import org.slf4j.LoggerFactory;
 import com.winning.ihs.agentrt.msg.core.ChatMessage;
 
 /**
- * 溢出检测器 — 计算 token 阈值并判定消息列表是否超限。
- * <p>
- * 检测逻辑：
- *   入口A (PRE_CHECK): threshold = modelTokenLimit × preCheckRatio - autoCompactBuffer
- *   入口B (POST_CHECK): threshold = modelTokenLimit × postCheckRatio - autoCompactBuffer
- *   入口C (PTL_ERROR): 不计算阈值，直接跳到 L5
- * <p>
- * 溢出判定：estimatedTokens >= threshold → 超限，需要压缩
+    * 溢出检测器 — 计算 token 阈值并判定消息列表是否超限
+    * <p>
+    * 检测逻辑：
+    * 入口A (PRE_CHECK): threshold = modelTokenLimit × preCheckRatio - autoCompactBuffer
+    * 入口B (POST_CHECK): threshold = modelTokenLimit × postCheckRatio - autoCompactBuffer
+    * 入口C (PTL_ERROR): 不计算阈值，直接跳到 L5
+    * <p>
+    * 溢出判定：estimatedTokens >= threshold → 超限，需要压缩
  */
 public class OverflowDetector {
 
     private static final Logger log = LoggerFactory.getLogger(OverflowDetector.class);
 
     /**
-     * 计算 token 阈值。
-     *
-     * @param modelTokenLimit 模型的 token 上限
-     * @param entryPoint      入口类型
-     * @param config          压缩配置
-     * @return token 阈值（超过此值视为溢出）
+        * 计算 token 阈值
+        * @param modelTokenLimit 模型的 token 上限
+        * @param entryPoint      入口类型
+        * @param config          压缩配置
+        * @return token 阈值（超过此值视为溢出）
      */
     public int calculateThreshold(int modelTokenLimit, EntryPoint entryPoint,
                                   CompactionConfig config) {
@@ -56,11 +55,10 @@ public class OverflowDetector {
     }
 
     /**
-     * 检查消息列表是否溢出（超限）。
-     *
-     * @param messages  消息列表
-     * @param threshold token 阈值
-     * @return true=超限，需要继续压缩；false=不超限，可停止
+        * 检查消息列表是否溢出（超限）
+        * @param messages  消息列表
+        * @param threshold token 阈值
+        * @return true=超限，需要继续压缩；false=不超限，可停止
      */
     public boolean isOverflow(List<ChatMessage> messages, int threshold) {
         int estimatedTokens = L0TokenEstimatorV2.estimateTokens(messages);
@@ -73,10 +71,9 @@ public class OverflowDetector {
     }
 
     /**
-     * 估算消息列表的 token 数。
-     *
-     * @param messages 消息列表
-     * @return 估算的 token 数
+        * 估算消息列表的 token 数
+        * @param messages 消息列表
+        * @return 估算的 token 数
      */
     public int estimateTokens(List<ChatMessage> messages) {
         return L0TokenEstimatorV2.estimateTokens(messages);

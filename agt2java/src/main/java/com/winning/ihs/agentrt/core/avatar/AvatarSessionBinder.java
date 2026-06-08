@@ -11,7 +11,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * 会话与数字分身绑定 — 对应 TS AvatarSessionBinder.ts。
+    * 会话与数字分身绑定
  */
 public class AvatarSessionBinder {
     private static final Logger log = LoggerFactory.getLogger(AvatarSessionBinder.class);

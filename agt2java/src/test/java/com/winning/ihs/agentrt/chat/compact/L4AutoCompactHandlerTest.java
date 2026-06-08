@@ -19,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * L4AutoCompactHandler 测试 — 覆盖自动摘要压缩的所有场景。
+    * L4AutoCompactHandler 测试 — 覆盖自动摘要压缩的所有场景
  */
 class L4AutoCompactHandlerTest {
 

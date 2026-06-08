@@ -1,15 +1,11 @@
 package com.winning.ihs.agentrt.core.project;
 
-
 import java.util.Map;
 
 /**
- * 项目定义 — 与 TS project/Project.ts 1:1 对齐。
- *
- * TS Project 定义项目配置：
- * - id, name, directory, agents, models, settings
- *
- * Java 适配：结构化 1:1 对齐。
+    * 项目定义
+    * 定义项目配置：
+    * - id, name, directory, agents, models, settings
  */
 public class Project {
 
@@ -54,7 +50,7 @@ public class Project {
     public boolean isInitialized() { return this.initialized; }
     public void setInitialized(boolean initialized) { this.initialized = initialized; }
 
-    /** 检查项目是否就绪可用 — 与 TS Project 对齐 */
+    /** 检查项目是否就绪可用 */
     public boolean isReady() {
         // 项目就绪条件：id 和 directory 不为空，且已初始化
         return id != null && directory != null && initialized;

@@ -11,12 +11,12 @@ import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * 压缩上下文管理门面 — 内存缓存 + DB 持久化 + LLM 拼接路径。
- * 核心方法：
- * - getLLMMessages(): 拼接 compactMessages + 新原始消息（LLM 读取路径）
- * - save(): 压缩完成后保存（内存立即 + DB 异步）
- * - loadFromDb(): 会话恢复时从 DB 加载到内存
- * - clear(): 清除（会话删除时）
+    * 压缩上下文管理门面 — 内存缓存 + DB 持久化 + LLM 拼接路径
+    * 核心方法：
+    * - getLLMMessages(): 拼接 compactMessages + 新原始消息（LLM 读取路径）
+    * - save(): 压缩完成后保存（内存立即 + DB 异步）
+    * - loadFromDb(): 会话恢复时从 DB 加载到内存
+    * - clear(): 清除（会话删除时）
  */
 @Service
 public class CompactService {
@@ -35,10 +35,10 @@ public class CompactService {
     // ===== LLM 读取路径 =====
 
     /**
-     * 获取 LLM 可见的消息列表。
-     * 拼接逻辑：
-     * 1. 如果无压缩上下文 → 返回原始消息（和之前一样）
-     * 2. 如果有压缩上下文 → compactMessages + 原始消息中 ID > lastOriginalMsgId 的部分
+        * 获取 LLM 可见的消息列表
+        * 拼接逻辑：
+        * 1. 如果无压缩上下文 → 返回原始消息（和之前一样）
+        * 2. 如果有压缩上下文 → compactMessages + 原始消息中 ID > lastOriginalMsgId 的部分
      */
     public List<ChatMessage> getLLMMessages(String sessionId) {
         CompactContext ctx = cache.get(sessionId);
@@ -80,9 +80,9 @@ public class CompactService {
     // ===== 压缩完成后保存 =====
 
     /**
-     * 保存压缩结果 — 内存立即写入 + DB 异步写入。
-     * 内存写入保证 LLM 下一 Turn 立即可用；
-     * DB 异步写入不阻塞主循环，失败也不影响运行。
+        * 保存压缩结果 — 内存立即写入 + DB 异步写入
+        * 内存写入保证 LLM 下一 Turn 立即可用；
+        * DB 异步写入不阻塞主循环，失败也不影响运行
      */
     public void save(String sessionId, PipelineResult pipelineResult) {
         if (pipelineResult == null || pipelineResult.getResultMessages() == null) {
@@ -115,7 +115,7 @@ public class CompactService {
 
     // ===== 会话恢复 =====
 
-    /** 从 DB 加载压缩上下文到内存。用于：服务重启后恢复、会话冷启动。 */
+    /** 从 DB 加载压缩上下文到内存。用于：服务重启后恢复、会话冷启动 */
     public void loadFromDb(String sessionId) {
         CompactContext ctx = persistence.load(sessionId);
         if (ctx != null) {
@@ -127,14 +127,14 @@ public class CompactService {
 
     // ===== 清除 =====
 
-    /** 清除会话的压缩上下文（内存 + DB）。用于：会话删除、reset 命令。 */
+    /** 清除会话的压缩上下文（内存 + DB）。用于：会话删除、reset 命令 */
     public void clear(String sessionId) {
         cache.remove(sessionId);
         persistence.delete(sessionId);
         log.info("[CompactCtx] 清除完成: session={}", sessionId);
     }
 
-    /** 仅清除内存缓存（DB 保留）。用于：会话结束但需保留历史。 */
+    /** 仅清除内存缓存（DB 保留）。用于：会话结束但需保留历史 */
     public void clearCache(String sessionId) {
         cache.remove(sessionId);
     }

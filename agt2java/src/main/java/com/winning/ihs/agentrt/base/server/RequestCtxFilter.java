@@ -16,7 +16,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * 每个 HTTP 请求绑定 userId/sessionId — 对齐 TS Server.registerRequestContext。
+    * 每个 HTTP 请求绑定 userId/sessionId
  */
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE + 3)

@@ -16,13 +16,13 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
-/** 对话 job_* tools 共享逻辑。 */
+/** 对话 job_* tools 共享逻辑 */
 public final class JobToolSupport {
 
     public static final Set<String> HANDLER_WHITELIST = Set.of(
             "prompt.run", "memory.daily", "memory.longTerm", "memory.flush", "noop");
 
-    /** 单元测试可强制视为已启用。 */
+    /** 单元测试可强制视为已启用 */
     private static volatile Boolean forceEnabled;
 
     private JobToolSupport() {}
@@ -66,7 +66,7 @@ public final class JobToolSupport {
         return "workspace:" + Instance.directory();
     }
 
-    /** 数字空间 agent 的 {@code options.workspace_root}；无则 null。 */
+    /** 数字空间 agent 的 {@code options.workspace_root}；无则 null */
     public static String agentWorkspaceDirectory(AgentInfo agent) {
         if (agent == null || agent.getOptions() == null) {
             return null;
@@ -79,7 +79,7 @@ public final class JobToolSupport {
     }
 
     /**
-     * dialog 任务 scope：数字空间 agent 用其资料根目录，否则用当前对话 workspace。
+        * dialog 任务 scope：数字空间 agent 用其资料根目录，否则用当前对话 workspace
      */
     public static String jobScopeForAgent(String agentName) {
         if (AgentService.INSTANCE != null && agentName != null && !agentName.isBlank()) {
@@ -104,8 +104,8 @@ public final class JobToolSupport {
     }
 
     /**
-     * 将模型传入的 jobKey 或任务名（如 {@code daily-mini-game}）解析为库表 canonical job_key。
-     * 优先精确匹配；短名在当前 workspace scope 内按 {@code metadata.name} 或 dialog job_key 查找。
+        * 将模型传入的 jobKey 或任务名（如 {@code daily-mini-game}）解析为库表 canonical job_key
+        * 优先精确匹配；短名在当前 workspace scope 内按 {@code metadata.name} 或 dialog job_key 查找
      */
     public static Optional<String> resolveJobKey(JobDefRepository repository, String jobKeyOrName) {
         if (repository == null || jobKeyOrName == null || jobKeyOrName.isBlank()) {

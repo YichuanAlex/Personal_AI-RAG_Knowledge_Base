@@ -8,19 +8,19 @@ import java.io.InputStream;
 import java.util.Map;
 
 /**
- * 日志启动配置整合器。
- * 在 Spring Boot 启动前读取 AgentRTProp 中的日志配置并注入系统属性，
- * 供 logback-spring.xml 使用。
+    * 日志启动配置整合器
+    * 在 Spring Boot 启动前读取 AgentRTProp 中的日志配置并注入系统属性
+    * 供 logback-spring.xml 使用
  */
 public class LoggingBootstrap {
     private static final String SYS_LOG_DIR = "agentrt.logs.app.dir";
     private static final String SYS_LOG_FILENAME = "agentrt.logs.app.filename";
 
     /**
-     * 启动前整合日志配置：
-     * - 解析 active profile 并注入为系统属性（供 Spring 与 application-{profile}.yml 读取）
-     * - 通过 AgentRTProp 读取 logs 配置
-     * - 注入为 System Property，供 logback-spring.xml 使用
+        * 启动前整合日志配置：
+        * - 解析 active profile 并注入为系统属性（供 Spring 与 application-{profile}.yml 读取）
+        * - 通过 AgentRTProp 读取 logs 配置
+        * - 注入为 System Property，供 logback-spring.xml 使用
      */
     public static void bootstrapLoggingConfig(String[] args) {
         String profiles = resolveActiveProfiles(args);

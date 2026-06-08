@@ -51,9 +51,8 @@ import org.springframework.ai.support.ToolCallbacks;
 import java.util.*;
 
 /**
- * 工具注册中心 — 管理内置 ToolCallback 的初始化和注册。
- *
- * 从 PromptService.java 提取：initToolCallbacks()、builtinToolCallbacks、getBuiltinToolCallbacks()。
+    * 工具注册中心 — 管理内置 ToolCallback 的初始化和注册
+    * 从 PromptService.java 提取：initToolCallbacks()、builtinToolCallbacks、getBuiltinToolCallbacks()
  */
 public class ToolRegistry {
 
@@ -67,7 +66,7 @@ public class ToolRegistry {
     }
 
     /**
-     * 初始化所有内置工具回调 — 由 PromptService.@PostConstruct 调用。
+        * 初始化所有内置工具回调 — 由 PromptService.@PostConstruct 调用
      */
     public void initToolCallbacks() {
         // Initialize InteractService before tool registration

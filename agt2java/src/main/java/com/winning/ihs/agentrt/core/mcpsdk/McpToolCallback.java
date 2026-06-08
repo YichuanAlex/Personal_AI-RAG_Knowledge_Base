@@ -19,9 +19,9 @@ import java.util.concurrent.TimeoutException;
 import java.util.function.BiConsumer;
 
 /**
- * Spring AI ToolCallback 的 MCP 工具封装。
- * 将工具调用委托给底层 MCP 客户端执行。
- * 从 McpClientService 中提取而来。
+    * Spring AI ToolCallback 的 MCP 工具封装
+    * 将工具调用委托给底层 MCP 客户端执行
+    * 从 McpClientService 中提取而来
  */
 class McpToolCallback implements org.springframework.ai.tool.ToolCallback {
 

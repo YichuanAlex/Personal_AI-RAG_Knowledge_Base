@@ -17,9 +17,8 @@ import org.springframework.web.bind.annotation.*;
 import java.util.*;
 
 /**
- * 配置路由 — 对齐 TS config segment: global.config。
- *
- * 提供运行时配置查询与更新、Provider 详情列表等端点。
+    * 配置路由
+    * 提供运行时配置查询与更新、Provider 详情列表等端点
  */
 @RestController
 @RequestMapping("/config")
@@ -27,10 +26,9 @@ public class ConfigController {
     /** 服务端统一日志记录器 */
     private static final Logger log = LoggerFactory.getLogger(ConfigController.class);
 
-
     /**
-     * GET /config — 获取当前运行时核心配置
-     * 返回默认 Agent/模型、启用 Provider 列表、内存压缩开关、部署模式及 UI 时间线配置。
+        * GET /config — 获取当前运行时核心配置
+        * 返回默认 Agent/模型、启用 Provider 列表、内存压缩开关、部署模式及 UI 时间线配置
      */
     @GetMapping
     public Result<Map<String, Object>> getConfig() {
@@ -56,8 +54,8 @@ public class ConfigController {
     }
 
     /**
-     * PATCH /config — 安全更新运行时配置
-     * 仅支持 defaultAgent 和 defaultModel 的即时更新，其余配置需重启生效。
+        * PATCH /config — 安全更新运行时配置
+        * 仅支持 defaultAgent 和 defaultModel 的即时更新，其余配置需重启生效
      */
     @PatchMapping
     public Result<Void> updateConfig(@RequestBody Map<String, Object> config) {
@@ -74,8 +72,8 @@ public class ConfigController {
     }
 
     /**
-     * GET /config/providers — 列出 provider 详情，对齐 TS config.providers。
-     * 返回每个 provider 的 id, name, models(含 thinking), connected 状态及默认模型。
+        * GET /config/providers — 列出 provider 详情
+        * 返回每个 provider 的 id, name, models(含 thinking), connected 状态及默认模型
      */
     @GetMapping("/providers")
     public Result<Map<String, Object>> listProviders() {
@@ -116,7 +114,7 @@ public class ConfigController {
     }
 
     /**
-     * POST /config/reload — 失效数字空间 Bundle 缓存并重扫 Agent。
+        * POST /config/reload — 失效数字空间 Bundle 缓存并重扫 Agent
      */
     @PostMapping("/reload")
     public Result<Map<String, String>> reloadConfig() {
@@ -130,7 +128,7 @@ public class ConfigController {
     }
 
     /**
-     * POST /config/dgspace/sync — 同步数字空间 Git 仓库。
+        * POST /config/dgspace/sync — 同步数字空间 Git 仓库
      */
     @PostMapping("/dgspace/sync")
     public Result<Map<String, String>> syncDgSpace(
@@ -177,7 +175,7 @@ public class ConfigController {
     }
 
     /**
-     * POST /config/avatar-sync — 同步指定用户的数字分身仓库。
+        * POST /config/avatar-sync — 同步指定用户的数字分身仓库
      */
     @PostMapping("/avatar-sync")
     public Result<Map<String, String>> syncAvatar(@RequestParam String userId) {

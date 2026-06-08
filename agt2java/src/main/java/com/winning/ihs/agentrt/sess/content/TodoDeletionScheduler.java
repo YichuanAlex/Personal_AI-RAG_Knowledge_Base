@@ -9,8 +9,8 @@ import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 
 /**
- * 会话级 completed 待办延时物理删除调度器。
- * 当会话内全部待办均为 completed 后，自最近完成时间起 15s 到期，一次性清空该会话全部待办。
+    * 会话级 completed 待办延时物理删除调度器
+    * 当会话内全部待办均为 completed 后，自最近完成时间起 15s 到期，一次性清空该会话全部待办
  */
 public final class TodoDeletionScheduler {
 

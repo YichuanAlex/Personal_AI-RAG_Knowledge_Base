@@ -6,12 +6,11 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * 父子会话层级管理 — 跟踪主智能体与子智能体之间的会话关系。
- *
- * 用途：
- * 1. 中止信号级联传播 — 主会话 abort 时，递归中止所有子会话
- * 2. 嵌套深度计算 — 通过 getParent 链计算当前 depth
- * 3. 资源清理 — 子任务完成后注销关系
+    * 父子会话层级管理 — 跟踪主智能体与子智能体之间的会话关系
+    * 用途：
+    * 1. 中止信号级联传播 — 主会话 abort 时，递归中止所有子会话
+    * 2. 嵌套深度计算 — 通过 getParent 链计算当前 depth
+    * 3. 资源清理 — 子任务完成后注销关系
  */
 public class SessionHierarchy {
 
@@ -24,10 +23,9 @@ public class SessionHierarchy {
     private final ConcurrentHashMap<String, String> childToParent = new ConcurrentHashMap<>();
 
     /**
-     * 注册父子会话关系。
-     *
-     * @param parentSessionId 父会话 ID（主智能体）
-     * @param childSessionId  子会话 ID（子智能体）
+        * 注册父子会话关系
+        * @param parentSessionId 父会话 ID（主智能体）
+        * @param childSessionId  子会话 ID（子智能体）
      */
     public void register(String parentSessionId, String childSessionId) {
         if (parentSessionId == null || childSessionId == null) return;
@@ -36,8 +34,8 @@ public class SessionHierarchy {
     }
 
     /**
-     * 注销会话关系（子任务完成时调用）。
-     * 同时清除该会话作为父和作为子的关系。
+        * 注销会话关系（子任务完成时调用）
+        * 同时清除该会话作为父和作为子的关系
      */
     public void unregister(String sessionId) {
         if (sessionId == null) return;
@@ -66,8 +64,8 @@ public class SessionHierarchy {
     }
 
     /**
-     * 递归获取所有后代会话（包含子、孙、曾孙...）。
-     * 用于级联中止场景。
+        * 递归获取所有后代会话（包含子、孙、曾孙...）
+        * 用于级联中止场景
      */
     public Set<String> getAllDescendants(String sessionId) {
         Set<String> result = new HashSet<>();
@@ -91,8 +89,8 @@ public class SessionHierarchy {
     }
 
     /**
-     * 计算会话的嵌套深度。
-     * 顶层会话 depth=0，每向下一层 depth+1。
+        * 计算会话的嵌套深度
+        * 顶层会话 depth=0，每向下一层 depth+1
      */
     public int getDepth(String sessionId) {
         int depth = 0;

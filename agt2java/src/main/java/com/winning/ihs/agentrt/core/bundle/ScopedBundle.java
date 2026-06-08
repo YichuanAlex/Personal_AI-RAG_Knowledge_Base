@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-/** 单个 Scope（BundleRef 组合）下的数字空间资源快照。 */
+/** 单个 Scope（BundleRef 组合）下的数字空间资源快照 */
 public record ScopedBundle(
         String scopeKey,
         List<BundleRef> roots,

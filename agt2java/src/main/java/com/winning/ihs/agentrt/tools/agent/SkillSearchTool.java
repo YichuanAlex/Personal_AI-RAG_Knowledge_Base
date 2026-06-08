@@ -18,8 +18,8 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 /**
- * SkillSearch 工具回调 — LLM 通过此工具搜索可用技能。
- * 包装 SkillSearchTool 搜索逻辑，从 SkillService 获取技能列表后执行搜索。
+    * SkillSearch 工具回调 — LLM 通过此工具搜索可用技能
+    * 包装 SkillSearchTool 搜索逻辑，从 SkillService 获取技能列表后执行搜索
  */
 public class SkillSearchTool {
 

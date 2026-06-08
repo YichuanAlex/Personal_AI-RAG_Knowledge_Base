@@ -1,6 +1,5 @@
 package com.winning.ihs.agentrt.tools.interact;
 
-
 import com.winning.ihs.agentrt.core.interact.InteractRequest;
 import com.winning.ihs.agentrt.core.interact.InteractService;
 import com.winning.ihs.agentrt.tools.base.ContextHolder;
@@ -13,9 +12,8 @@ import org.springframework.ai.tool.annotation.ToolParam;
 import java.util.Map;
 
 /**
- * Display surface tool — mirrors TS DisplaySurfaceTool.ts 1:1.
- *
- * 默认非阻断；若误用于 blocking 表单，运行时自动纠偏为阻断。
+    * Display surface tool
+    * 默认非阻断；若误用于 blocking 表单，运行时自动纠偏为阻断
  */
 public class DisplaySurfaceTool {
 

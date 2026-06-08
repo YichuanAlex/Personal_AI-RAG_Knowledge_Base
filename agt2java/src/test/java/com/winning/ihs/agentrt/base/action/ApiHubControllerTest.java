@@ -8,11 +8,7 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * ApiHubController 测试 — 对齐 TS apihub segment: apihub。
- *
- * TS apihub 对应:
- * - GET /openapi.json → OpenAPI 规范 ✅
- * - GET /api-console-defaults.json → 控制台默认值 ✅
+    * ApiHubController 测试
  */
 class ApiHubControllerTest {
 
@@ -55,7 +51,4 @@ class ApiHubControllerTest {
         }
     }
 
-    // ===== TS apihub 覆盖矩阵 =====
-    // GET /openapi.json → ✅ (元数据入口，完整规范由 springdoc 在 /agentrt/openapi.json 提供)
-    // GET /api-console-defaults.json → ✅
 }

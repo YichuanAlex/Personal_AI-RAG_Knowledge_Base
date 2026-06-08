@@ -9,18 +9,15 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 快照管理 — 对应 TS 端 project/Snapshot.ts。
- *
- * TS Snapshot：
- * - track()：对当前工作目录文件状态拍照（git stash + 记录）
- * - restore()：从之前跟踪的快照恢复文件状态
- * - diff()：计算两个快照间的文件差异
- * - create()：创建快照信息对象
- *
- * Java 适配：使用 git CLI + 内存文件状态追踪。
- * 每个追踪的快照记录 git HEAD ref + 修改的文件路径列表。
- *
- * 详细实现委托给 SnapshotEngine。
+    * 快照管理
+    * TS Snapshot：
+    * - track()：对当前工作目录文件状态拍照（git stash + 记录）
+    * - restore()：从之前跟踪的快照恢复文件状态
+    * - diff()：计算两个快照间的文件差异
+    * - create()：创建快照信息对象
+    * Java 适配：使用 git CLI + 内存文件状态追踪
+    * 每个追踪的快照记录 git HEAD ref + 修改的文件路径列表
+    * 详细实现委托给 SnapshotEngine
  */
 public class Snapshot {
 
@@ -34,7 +31,7 @@ public class Snapshot {
     private List<String> filePaths = List.of();  // 快照涉及的文件路径列表
 
     /**
-     * 创建快照信息 — 对应 TS 端 Snapshot.create()。
+        * 创建快照信息
      */
     public static Snapshot create(String sessionID, String description) {
         Snapshot snapshot = new Snapshot();

@@ -6,14 +6,13 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * 后台记忆提取器 — Phase 6-1。
- *
- * 设计要点：
- *  ① 互斥检测：主agent已主动写入(ACTIVE)→跳过被动提取
- *  ② ForkedAgent配置：白名单工具(memory_write/append) + 5turn上限
- *  ③ 提取结果经ContentScanner安全扫描
- *  ④ 自动推断type + 来源标记PASSIVE
- *  ⑤ content 统一 Markdown（见 {@link MemoryMarkdown}）
+    * 后台记忆提取器 — Phase 6-1
+    * 设计要点：
+    * ① 互斥检测：主agent已主动写入(ACTIVE)→跳过被动提取
+    * ② ForkedAgent配置：白名单工具(memory_write/append) + 5turn上限
+    * ③ 提取结果经ContentScanner安全扫描
+    * ④ 自动推断type + 来源标记PASSIVE
+    * ⑤ content 统一 Markdown（见 {@link MemoryMarkdown}）
  */
 public class MemoryExtractor {
 
@@ -132,7 +131,7 @@ public class MemoryExtractor {
         return result;
     }
 
-    /** 兼容旧 transcript 调用（测试）；生产使用 {@link #extractFromMessages}。 */
+    /** 兼容旧 transcript 调用（测试）；生产使用 {@link #extractFromMessages} */
     public static ExtractionResult extractFromTranscript(String sessionId, String userId, String directory,
                                                        List<String> transcript) {
         if (shouldSkipExtraction(sessionId)) {

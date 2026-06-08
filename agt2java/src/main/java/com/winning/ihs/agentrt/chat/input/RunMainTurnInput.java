@@ -6,7 +6,7 @@ import com.winning.ihs.agentrt.msg.core.ChatMessage;
 
 import java.util.List;
 
-/** 轮次输入类型 — 对应 TS LoopTurn RunMainTurnInput */
+/** 轮次输入类型 */
 public class RunMainTurnInput {
     public String sessionID;
     public int step;

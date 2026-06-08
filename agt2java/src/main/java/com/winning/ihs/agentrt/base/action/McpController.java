@@ -12,9 +12,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * MCP 服务器管理路由 — 对齐 TS mcpsvr segment。
- *
- * 提供 MCP Server 的列表查询、新增、连接/断开及 OAuth 鉴权端点。
+    * MCP 服务器管理路由
+    * 提供 MCP Server 的列表查询、新增、连接/断开及 OAuth 鉴权端点
  */
 @RestController
 @RequestMapping("/mcpsvr")
@@ -31,7 +30,7 @@ public class McpController {
     }
 
     /**
-     * GET /mcpsvr — 获取所有已注册 MCP Server 的列表信息
+        * GET /mcpsvr — 获取所有已注册 MCP Server 的列表信息
      */
     @GetMapping
     public Result<List<Map<String, Object>>> listMcpServers() {
@@ -51,7 +50,7 @@ public class McpController {
     }
 
     /**
-     * POST /mcpsvr — 新增 MCP Server 连接配置并注册
+        * POST /mcpsvr — 新增 MCP Server 连接配置并注册
      */
     @PostMapping
     public Result<Map<String, Object>> addMcpServer(@RequestBody Map<String, Object> config) {
@@ -62,7 +61,7 @@ public class McpController {
     }
 
     /**
-     * POST /mcpsvr/{name}/connect — 连接指定 MCP Server
+        * POST /mcpsvr/{name}/connect — 连接指定 MCP Server
      */
     @PostMapping("/{name}/connect")
     public Result<Map<String, Object>> connect(@PathVariable String name) {
@@ -71,7 +70,7 @@ public class McpController {
     }
 
     /**
-     * POST /mcpsvr/{name}/disconnect — 断开指定 MCP Server
+        * POST /mcpsvr/{name}/disconnect — 断开指定 MCP Server
      */
     @PostMapping("/{name}/disconnect")
     public Result<Map<String, Object>> disconnect(@PathVariable String name) {
@@ -80,7 +79,7 @@ public class McpController {
     }
 
     /**
-     * POST /mcpsvr/{name}/auth — 查询 MCP Server 的鉴权方式信息
+        * POST /mcpsvr/{name}/auth — 查询 MCP Server 的鉴权方式信息
      */
     @PostMapping("/{name}/auth")
     public Result<Map<String, Object>> startAuth(@PathVariable String name) {
@@ -92,7 +91,7 @@ public class McpController {
     }
 
     /**
-     * POST /mcpsvr/{name}/auth/callback — 处理 OAuth 回调，存储授权令牌
+        * POST /mcpsvr/{name}/auth/callback — 处理 OAuth 回调，存储授权令牌
      */
     @PostMapping("/{name}/auth/callback")
     public Result<Map<String, Object>> authCallback(@PathVariable String name,
@@ -104,7 +103,7 @@ public class McpController {
     }
 
     /**
-     * POST /mcpsvr/{name}/auth/authenticate — 直接认证（简易模式）
+        * POST /mcpsvr/{name}/auth/authenticate — 直接认证（简易模式）
      */
     @PostMapping("/{name}/auth/authenticate")
     public Result<Map<String, Object>> authenticate(@PathVariable String name) {
@@ -112,7 +111,7 @@ public class McpController {
     }
 
     /**
-     * DELETE /mcpsvr/{name}/auth — 移除指定 MCP Server 的鉴权凭据
+        * DELETE /mcpsvr/{name}/auth — 移除指定 MCP Server 的鉴权凭据
      */
     @DeleteMapping("/{name}/auth")
     public Result<Void> removeAuth(@PathVariable String name) {

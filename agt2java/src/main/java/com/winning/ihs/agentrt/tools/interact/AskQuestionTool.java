@@ -14,10 +14,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Ask question tool — mirrors TS AskQuestionTool.ts 1:1.
- *
- * Payload structure aligned with TS: {questions: QuestionInfo[], header: String}.
- * Returns __suspend + __suspendType + title + output + metadata.
+    * Ask question tool
+    * Payload structure {questions: QuestionInfo[], header: String}
+    * Returns __suspend + __suspendType + title + output + metadata
  */
 public class AskQuestionTool {
 
@@ -87,7 +86,7 @@ public class AskQuestionTool {
             }
         }
 
-        // TS-aligned payload: {questions, header}
+        // payload: {questions, header}
         Map<String, Object> payload = new java.util.LinkedHashMap<>();
         payload.put("questions", questions);
         payload.put("header", header != null ? header : "");

@@ -10,10 +10,8 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Mirrors TS test/memory/file-memory-store.test.ts 1:1.
- *
- * Java FileMemoryStore is synchronous (no init/close lifecycle needed).
- * Tests are adapted to the Java API (synchronous calls, void remove, different search params).
+    * Java FileMemoryStore is synchronous (no init/close lifecycle needed)
+    * Tests are adapted to the Java API (synchronous calls, void remove, different search params)
  */
 class FileMemoryStoreTest {
 

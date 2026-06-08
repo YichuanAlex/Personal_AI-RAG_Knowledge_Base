@@ -11,7 +11,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** 取消 pending/running todo；{@code deleteDef=true} 时从库中删除 {@code agentrt_job_def} 行。 */
+/** 取消 pending/running todo；{@code deleteDef=true} 时从库中删除 {@code agentrt_job_def} 行 */
 public class JobCancelTool {
 
     private final JobDefRepository repository;

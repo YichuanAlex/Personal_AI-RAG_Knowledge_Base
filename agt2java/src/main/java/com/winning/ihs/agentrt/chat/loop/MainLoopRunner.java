@@ -32,10 +32,8 @@ import com.winning.ihs.agentrt.msg.core.ChatMsgType;
 import com.winning.ihs.agentrt.base.model.MessagePart;
 import com.winning.ihs.agentrt.msg.core.MsgPartType;
 /**
- * 主循环运行器 — 管理 PromptService 的主循环执行逻辑。
- *
- * 包含会话互斥锁、队列等待、中止控制、消息状态解析、分支执行等核心逻辑。
- * 与 TS MainLoopRunner 1:1 对齐。
+    * 主循环运行器 — 管理 PromptService 的主循环执行逻辑
+    * 包含会话互斥锁、队列等待、中止控制、消息状态解析、分支执行等核心逻辑
  */
 public class MainLoopRunner {
     private static final Logger log = LoggerFactory.getLogger(MainLoopRunner.class); // 日志器
@@ -84,8 +82,8 @@ public class MainLoopRunner {
     }
 
     /**
-     * 查询会话是否已请求中止。
-     * 提供给流式处理与工具执行阶段快速感知中止状态。
+        * 查询会话是否已请求中止
+        * 提供给流式处理与工具执行阶段快速感知中止状态
      */
     public static boolean isAbortRequested(String sessionId) {
         AtomicBoolean flag = abortRequested.get(sessionId);
@@ -96,14 +94,12 @@ public class MainLoopRunner {
         return mainLoop(sessionId, null, null);
     }
     /**
-     * 主循环核心方法 — 获取互斥锁后进入推理循环。
-     *
-     * 每轮解析消息状态，根据分支类型执行不同路径，
-     * 直到获得完整回复或遇到中止/错误时退出。
-     *
-     * pendingUserMsg: 在互斥锁获取后才加入消息存储的用户消息。
-     * 用于 synthetic-user 场景（全部执行等），避免正在运行的
-     * 主循环在下一轮迭代中提前看到此消息并为其创建 assistant 消息。
+        * 主循环核心方法 — 获取互斥锁后进入推理循环
+        * 每轮解析消息状态，根据分支类型执行不同路径
+        * 直到获得完整回复或遇到中止/错误时退出
+        * pendingUserMsg: 在互斥锁获取后才加入消息存储的用户消息
+        * 用于 synthetic-user 场景（全部执行等），避免正在运行的
+        * 主循环在下一轮迭代中提前看到此消息并为其创建 assistant 消息
      */
     public ChatMessage mainLoop(String sessionId, String extraSystemPrompt) {
         return mainLoop(sessionId, extraSystemPrompt, null);
@@ -346,13 +342,13 @@ public class MainLoopRunner {
             }
             return null;
         } finally {
-            // 无论 STOP/COMPACT/SUSPEND/ERROR，都要释放互斥锁。
+            // 无论 STOP/COMPACT/SUSPEND/ERROR，都要释放互斥锁
             stateEntry.busy.set(false); // 释放互斥锁
             synchronized (stateEntry) { stateEntry.notifyAll(); } // 通知排队等待的线程
             // 保留 promptStates 条目，避免排队线程仍持有 stateEntry 时 requestAbort 误判 idle
             SessionStateTracker.INSTANCE.finish(sessionId); // 结束会话状态追踪
-            // On error, prompt_error is already broadcast by the catch block inside the while loop.
-            // On success, broadcast prompt.complete so frontend knows the full prompt cycle ended.
+            // On error, prompt_error is already broadcast by the catch block inside the while loop
+            // On success, broadcast prompt.complete so frontend knows the full prompt cycle ended
             if (!errored) {
                 GlobalBus.INSTANCE.broadcast("prompt.complete", Map.of(
                         "type", "prompt.complete", "properties", Map.of("sessionID", sessionId)));
@@ -379,8 +375,8 @@ public class MainLoopRunner {
     }
 
     /**
-     * 与前端 end-turn 判定对齐：仅当「最后一条 user 之后已有终态 assistant」时收敛主循环。
-     * 若仍有未回复的 user（含 execute_async 延迟入库的 synthetic user），不得因历史 assistant 提前退出。
+        * 与前端 end-turn 判定对齐：仅当「最后一条 user 之后已有终态 assistant」时收敛主循环
+        * 若仍有未回复的 user（含 execute_async 延迟入库的 synthetic user），不得因历史 assistant 提前退出
      */
     static boolean shouldStopForTerminalAssistant(List<ChatMessage> msgs) {
         if (msgs == null || msgs.isEmpty()) return false;
@@ -410,7 +406,7 @@ public class MainLoopRunner {
         return !finish.equals("tool-calls") && !finish.equals("unknown");
     }
 
-    /** 若尾消息是未完成 assistant（仅 step-start 等），修复为 error，避免 UI 一直显示运行中。 */
+    /** 若尾消息是未完成 assistant（仅 step-start 等），修复为 error，避免 UI 一直显示运行中 */
     static boolean shouldRepairDanglingAssistant(List<ChatMessage> msgs) {
         if (msgs == null || msgs.isEmpty()) return false;
         ChatMessage tail = msgs.get(msgs.size() - 1);

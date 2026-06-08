@@ -18,7 +18,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * 数字分身 Git 仓库管理 — 对应 TS AvatarBundleManager.ts。
+    * 数字分身 Git 仓库管理
  */
 public class AvatarBundleManager {
 

@@ -14,7 +14,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 /**
- * standalone 降级执行：从内存队列拉取 due 任务并调用 Handler，不写 agentrt_job_* 表。
+    * standalone 降级执行：从内存队列拉取 due 任务并调用 Handler，不写 agentrt_job_* 表
  */
 @Component
 public class StandaloneJobRunner {

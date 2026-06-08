@@ -15,7 +15,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * batch 内写文件工具的路径冲突检测：同一文件路径只能出现在一个写类工具调用中。
+    * batch 内写文件工具的路径冲突检测：同一文件路径只能出现在一个写类工具调用中
  */
 final class BatchPathGuard {
 

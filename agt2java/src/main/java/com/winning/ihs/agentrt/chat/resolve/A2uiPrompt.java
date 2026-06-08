@@ -9,11 +9,10 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * A2UI 系统提示 — mirrors TS session/prompt/sys/A2uiPrompt.ts.
- *
- * 在每轮 LLM 调用前注入：
- * - a2ui 通道单选规则
- * - 可用预置表单清单（基于 agent a2ui allow/deny 策略过滤）
+    * A2UI 系统提示
+    * 在每轮 LLM 调用前注入：
+    * - a2ui 通道单选规则
+    * - 可用预置表单清单（基于 agent a2ui allow/deny 策略过滤）
  */
 public final class A2uiPrompt {
 

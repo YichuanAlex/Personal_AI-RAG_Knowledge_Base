@@ -13,8 +13,8 @@ import java.util.Set;
 import java.util.regex.Pattern;
 
 /**
- * Plan 模式轮次守卫：任务类用户输入必须以 todo_add 待办列表收束，不能用长文报告代替。
- * 执行推动逻辑已移除——前端编排器驱动 todo 状态推进。
+    * Plan 模式轮次守卫：任务类用户输入必须以 todo_add 待办列表收束，不能用长文报告代替
+    * 执行推动逻辑已移除——前端编排器驱动 todo 状态推进
  */
 public final class PlanTurnGuard {
 
@@ -61,7 +61,7 @@ public final class PlanTurnGuard {
         return false;
     }
 
-    /** 模型试图以纯文本结束本轮且尚未 todo_add → 注入提醒继续推理。 */
+    /** 模型试图以纯文本结束本轮且尚未 todo_add → 注入提醒继续推理 */
     public static boolean shouldNudgeForTodoWrite(String agentName, String userText,
                                                   ChatMessage assistantMessage,
                                                   boolean suspended, int nudgeCount) {
@@ -132,7 +132,7 @@ public final class PlanTurnGuard {
         return max;
     }
 
-    /** 全部待办完成但模型没有输出文本内容 → 提醒给出总结。 */
+    /** 全部待办完成但模型没有输出文本内容 → 提醒给出总结 */
     public static boolean shouldNudgeForFinalReport(ChatMessage assistantMessage, int nudgeCount) {
         if (nudgeCount >= MAX_FINAL_REPORT_NUDGES) return false;
         return longestTextPartLength(assistantMessage) == 0;
@@ -159,7 +159,7 @@ public final class PlanTurnGuard {
         return MAX_TODO_NUDGES_PER_TURN;
     }
 
-    /** 会话内全部待办是否已完成（cancelled 不计入未完成）。 */
+    /** 会话内全部待办是否已完成（cancelled 不计入未完成） */
     public static boolean allTodosCompleted(String sessionId) {
         if (sessionId == null || sessionId.isBlank()) return false;
         List<SessionTodo.Info> todos = SessionTodo.get(sessionId);

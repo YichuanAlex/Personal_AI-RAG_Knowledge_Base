@@ -18,8 +18,8 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * ChatModel 工厂 — 为不同 Provider 创建 OpenAI 兼容的 ChatModel 实例。
- * 支持根据配置创建不同认证方式的 ChatModel。
+    * ChatModel 工厂 — 为不同 Provider 创建 OpenAI 兼容的 ChatModel 实例
+    * 支持根据配置创建不同认证方式的 ChatModel
  */
 public class ChatModelFactory {
 

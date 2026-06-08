@@ -1,8 +1,7 @@
 package com.winning.ihs.agentrt.core.acproto;
 
-
 /**
- * Schema types for Agent Client Protocol — mirrors TS agent/acproto/AcprotoSchemas.ts 1:1.
+    * Schema types for Agent Client Protocol
  */
 public class AcprotoSchemas {
 

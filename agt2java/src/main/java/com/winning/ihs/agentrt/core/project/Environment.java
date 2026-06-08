@@ -1,12 +1,10 @@
 package com.winning.ihs.agentrt.core.project;
 
 /**
- * 环境信息 — 对应 TS 端 project/Environment.ts。
- *
- * TS Environment 收集运行时环境信息：
- * - 操作系统、Shell、Git 版本、Node 版本、项目路径
- *
- * Java 适配：使用 System 属性获取环境信息的结构化对齐。
+    * 环境信息
+    * 收集运行时环境信息：
+    * - 操作系统、Shell、Git 版本、Node 版本、项目路径
+    * Java 适配：使用 System 属性获取环境信息的结构化对齐
  */
 public class Environment {
 
@@ -19,7 +17,7 @@ public class Environment {
     private boolean initialized;        // 是否已初始化
 
     /**
-     * 收集当前环境信息 — 对应 TS 端 Environment.collect()。
+        * 收集当前环境信息
      */
     public static Environment collect() {
         Environment env = new Environment();
@@ -35,7 +33,7 @@ public class Environment {
     /** 默认无参构造器 */
     public Environment() { }
 
-    // --- getter/setter ---
+    // --- getter/setter
     public void setOsName(String osName) { this.osName = osName; }
     public String getOsVersion() { return osVersion; }
     public void setOsVersion(String osVersion) { this.osVersion = osVersion; }

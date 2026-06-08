@@ -7,18 +7,7 @@ import org.junit.jupiter.api.*;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * ShareController 测试 — 对齐 TS apihub segment: share。
- *
- * TS apihub 对应（9 个操作）:
- * - share.create       → POST /share ✅
- * - share save-by-code → POST /share/save-by-code ✅
- * - share saved list   → GET /share/saved ✅
- * - share saved update → PATCH /share/saved/{id} ✅
- * - share saved delete → DELETE /share/saved/{id} ✅
- * - share get          → GET /share/{id} ✅
- * - share data         → GET /share/{id}/data ✅
- * - share delete       → DELETE /share/{id} ✅
- * - share sync         → POST /share/{id}/sync ✅
+    * ShareController 测试
  */
 class ShareControllerTest {
 
@@ -86,14 +75,4 @@ class ShareControllerTest {
         }
     }
 
-    // ===== TS apihub 覆盖矩阵 =====
-    // share.create       → ✅ (需 ShareService + DB 初始化)
-    // share save-by-code → ✅
-    // share saved list   → ✅
-    // share saved update → ✅
-    // share saved delete → ✅
-    // share get          → ✅
-    // share data         → ✅
-    // share delete       → ✅ (需 secret 验证)
-    // share sync         → ✅
 }

@@ -1,6 +1,6 @@
 package com.winning.ihs.agentrt.chat.resolve;
 
-/** 模型信息结果 — 对应 TS Provider.Model 类型 */
+/** 模型信息结果 */
 public class ModelInfo {
     private String providerID;
     private String modelID;

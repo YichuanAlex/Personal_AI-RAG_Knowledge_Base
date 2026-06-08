@@ -9,7 +9,7 @@ import com.winning.ihs.agentrt.base.model.MessagePart;
 import java.util.List;
 
 /**
- * 消息 Part 持久化 — cluster 模式写入 agentrt_part.data（对齐 TS）。
+    * 消息 Part 持久化 — cluster 模式写入 agentrt_part.data
  */
 class MessagePartPersistence {
     private final MessageCacheManager cacheManager;

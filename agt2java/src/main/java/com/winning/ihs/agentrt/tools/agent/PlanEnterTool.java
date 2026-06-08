@@ -13,12 +13,11 @@ import org.springframework.ai.tool.annotation.Tool;
 import java.util.Map;
 
 /**
- * Plan enter tool — 自动切换到规划智能体，不阻塞用户确认。
- *
- * 行为:
- * - 返回 {__suspend: true} 结束当前 build 智能体轮次
- * - 异步创建合成用户消息 (agent="plan") 并启动 plan 智能体轮次
- * - 前端无需用户确认，仅看到轻量提示"已切换到规划模式"
+    * Plan enter tool — 自动切换到规划智能体，不阻塞用户确认
+    * 行为:
+    * - 返回 {__suspend: true} 结束当前 build 智能体轮次
+    * - 异步创建合成用户消息 (agent="plan") 并启动 plan 智能体轮次
+    * - 前端无需用户确认，仅看到轻量提示"已切换到规划模式"
  */
 public class PlanEnterTool {
 

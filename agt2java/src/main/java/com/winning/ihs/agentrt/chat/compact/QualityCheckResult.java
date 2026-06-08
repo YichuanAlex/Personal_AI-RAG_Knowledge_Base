@@ -1,13 +1,13 @@
 package com.winning.ihs.agentrt.chat.compact;
 
 /**
- * 质量校验结果 — 压缩后对结果进行四项质量校验的输出封装。
- * <p>
- * 四项校验：
- * 1. 完整性：tool_use/tool_result 配对不被拆分
- * 2. Tail 保护：最近 tailProtection 条消息完整保留
- * 3. 覆盖度：原始消息中的关键意图关键词覆盖率 ≥ keywordCoverageRatio
- * 4. Token：压缩后 token 估算 < autocompactThreshold
+    * 质量校验结果 — 压缩后对结果进行四项质量校验的输出封装
+    * <p>
+    * 四项校验：
+    * 1. 完整性：tool_use/tool_result 配对不被拆分
+    * 2. Tail 保护：最近 tailProtection 条消息完整保留
+    * 3. 覆盖度：原始消息中的关键意图关键词覆盖率 ≥ keywordCoverageRatio
+    * 4. Token：压缩后 token 估算 < autocompactThreshold
  */
 public class QualityCheckResult {
 
@@ -42,18 +42,17 @@ public class QualityCheckResult {
     private final int thresholdTokens;
 
     /**
-     * 构造质量校验结果。
-     *
-     * @param passed              总体是否通过
-     * @param integrityPassed     完整性校验
-     * @param tailProtectionPassed Tail 保护校验
-     * @param coveragePassed      覆盖度校验
-     * @param tokenBudgetPassed   Token 校验
-     * @param coverageRatio       实际覆盖率
-     * @param originalMessageCount 原始消息数
-     * @param compactedMessageCount 压缩后消息数
-     * @param estimatedTokensAfter 压缩后估算 tokens
-     * @param thresholdTokens     阈值 tokens
+        * 构造质量校验结果
+        * @param passed              总体是否通过
+        * @param integrityPassed     完整性校验
+        * @param tailProtectionPassed Tail 保护校验
+        * @param coveragePassed      覆盖度校验
+        * @param tokenBudgetPassed   Token 校验
+        * @param coverageRatio       实际覆盖率
+        * @param originalMessageCount 原始消息数
+        * @param compactedMessageCount 压缩后消息数
+        * @param estimatedTokensAfter 压缩后估算 tokens
+        * @param thresholdTokens     阈值 tokens
      */
     public QualityCheckResult(boolean passed, boolean integrityPassed, boolean tailProtectionPassed,
                                boolean coveragePassed, boolean tokenBudgetPassed, double coverageRatio,
@@ -72,12 +71,11 @@ public class QualityCheckResult {
     }
 
     /**
-     * 返回校验摘要字符串。
-     * <p>
-     * 包含每项校验的通过/失败状态、覆盖率数值、消息数量变化、
-     * token 估算和阈值等关键信息。
-     *
-     * @return 校验摘要
+        * 返回校验摘要字符串
+        * <p>
+        * 包含每项校验的通过/失败状态、覆盖率数值、消息数量变化、
+        * token 估算和阈值等关键信息
+        * @return 校验摘要
      */
     public String summary() {
         StringBuilder sb = new StringBuilder();

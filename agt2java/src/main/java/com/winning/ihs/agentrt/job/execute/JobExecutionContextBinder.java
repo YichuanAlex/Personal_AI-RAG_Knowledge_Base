@@ -15,7 +15,7 @@ import org.slf4j.LoggerFactory;
 
 import java.util.function.Supplier;
 
-/** Job 执行线程绑定 workspace / 数字空间 agent 上下文（无 HTTP 请求）。 */
+/** Job 执行线程绑定 workspace / 数字空间 agent 上下文（无 HTTP 请求） */
 public final class JobExecutionContextBinder {
 
     private static final Logger log = LoggerFactory.getLogger(JobExecutionContextBinder.class);
@@ -32,7 +32,7 @@ public final class JobExecutionContextBinder {
     }
 
     /**
-     * prompt.run 等工作目录：数字空间 agent 优先用 {@code workspace_root}，否则 def.scope，最后 Instance。
+        * prompt.run 等工作目录：数字空间 agent 优先用 {@code workspace_root}，否则 def.scope，最后 Instance
      */
     public static String resolveWorkspaceDirectory(JobDef def, String agentName) {
         if (agentName != null && !agentName.isBlank() && AgentService.INSTANCE != null) {

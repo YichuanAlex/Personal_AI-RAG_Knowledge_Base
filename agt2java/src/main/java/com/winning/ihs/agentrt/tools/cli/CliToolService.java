@@ -15,7 +15,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * 数字空间 CLI 工具 — 从当前会话 Scope 读取 catalog 并执行。
+    * 数字空间 CLI 工具 — 从当前会话 Scope 读取 catalog 并执行
  */
 @Service
 public class CliToolService {

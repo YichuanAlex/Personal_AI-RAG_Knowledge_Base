@@ -1,13 +1,11 @@
 package com.winning.ihs.agentrt.core.project;
 
 /**
- * 项目初始化 — 对应 TS 端 project/Bootstrap.ts。
- *
- * TS Bootstrap 初始化项目：
- * - 创建项目目录、设置配置
- * - 在运行时中注册项目
- *
- * Java 适配：结构化一对一对齐。
+    * 项目初始化
+    * 初始化项目：
+    * - 创建项目目录、设置配置
+    * - 在运行时中注册项目
+    * Java 适配：结构化一对一对齐
  */
 public class Bootstrap {
 
@@ -16,9 +14,8 @@ public class Bootstrap {
     /** 全局单例引用 */
     public static volatile Bootstrap INSTANCE;  // volatile 保证多线程可见性
 
-
     /**
-     * Initialize project — mirrors TS Bootstrap.init().
+        * Initialize project
      */
 
     public Project init(String projectDirectory) {
@@ -31,7 +28,7 @@ public class Bootstrap {
     }
 
     /**
-     * Load existing project — mirrors TS Bootstrap.load().
+        * Load existing project
      */
     public Project load(String projectDirectory) {
         Project project = new Project();

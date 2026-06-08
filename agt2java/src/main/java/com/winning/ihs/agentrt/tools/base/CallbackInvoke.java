@@ -5,15 +5,14 @@ import org.springframework.ai.tool.definition.ToolDefinition;
 import org.springframework.lang.Nullable;
 
 /**
- * ToolCallback wrapper that replaces the original tool description with a localized
- * detailed prompt (PROMPT_EN / PROMPT_ZH). The delegate handles actual tool execution.
- *
- * The LLM sees the rich prompt text via getToolDefinition().description(),
- * while call() delegates to the original MethodToolCallback.
+    * ToolCallback wrapper that replaces the original tool description with a localized
+    * detailed prompt (PROMPT_EN / PROMPT_ZH). The delegate handles actual tool execution
+    * The LLM sees the rich prompt text via getToolDefinition().description()
+    * while call() delegates to the original MethodToolCallback
  */
 /**
- * ToolCallback 包装器 — 用本地化详细提示词（PROMPT_EN / PROMPT_ZH）替换原始工具描述。
- * 原始委托（delegate）处理实际工具执行，LLM 通过 getToolDefinition().description() 看到丰富提示文本。
+    * ToolCallback 包装器 — 用本地化详细提示词（PROMPT_EN / PROMPT_ZH）替换原始工具描述
+    * 原始委托（delegate）处理实际工具执行，LLM 通过 getToolDefinition().description() 看到丰富提示文本
  */
 public class CallbackInvoke implements ToolCallback {
 

@@ -14,12 +14,9 @@ import com.winning.ihs.agentrt.core.permiss.Rule;
 import com.winning.ihs.agentrt.core.permiss.Ruleset;
 
 /**
- * Mirrors TS test/permission/next.test.ts lines 1-427 (fromConfig/merge/evaluate/disabled) 1:1.
- *
- * TS Permission.fromConfig takes a simple config object like { bash: "allow" },
- * but Java uses PermissRules.fromConfig(AgentRTProperties).
- * For pure function tests we build Ruleset directly with helper methods,
- * matching the TS test data structures.
+    * takes a simple config object like { bash: "allow" }
+    * but Java uses PermissRules.fromConfig(AgentRTProperties)
+    * For pure function tests we build Ruleset directly with helper methods
  */
 class PermissEvaluateTest {
 
@@ -53,14 +50,14 @@ class PermissEvaluateTest {
         return new Ruleset(rules);
     }
 
-    // ===== fromConfig tests — mirrors TS lines 12-67 =====
+    // ===== fromConfig tests
 
     @Nested
     class FromConfig {
 
         @Test
         void stringValueBecomesWildcardRule() {
-            // TS: Permission.fromConfig({ bash: "allow" }) => [{ permission: "bash", pattern: "*", action: "allow" }]
+            // Permission.fromConfig({ bash: "allow" }) => [{ permission: "bash", pattern: "*", action: "allow" }]
             Ruleset result = fromConfigSingle("bash", "allow");
             assertThat(result.getRules()).containsExactly(
                     rule("bash", "*", "allow")
@@ -69,7 +66,7 @@ class PermissEvaluateTest {
 
         @Test
         void objectValueConvertsToRulesArray() {
-            // TS: Permission.fromConfig({ bash: { "*": "allow", rm: "deny" } })
+            // Permission.fromConfig({ bash: { "*": "allow", rm: "deny" } })
             Ruleset result = fromConfigObject("bash", "*", "allow", "rm", "deny");
             assertThat(result.getRules()).containsExactly(
                     rule("bash", "*", "allow"),
@@ -79,7 +76,7 @@ class PermissEvaluateTest {
 
         @Test
         void mixedStringAndObjectValues() {
-            // TS: Permission.fromConfig({ bash: { "*": "allow", rm: "deny" }, edit: "allow", webfetch: "ask" })
+            // Permission.fromConfig({ bash: { "*": "allow", rm: "deny" }, edit: "allow", webfetch: "ask" })
             List<Rule> all = new ArrayList<>();
             all.addAll(fromConfigObject("bash", "*", "allow", "rm", "deny").getRules());
             all.addAll(fromConfigSingle("edit", "allow").getRules());
@@ -96,14 +93,14 @@ class PermissEvaluateTest {
 
         @Test
         void emptyObject() {
-            // TS: Permission.fromConfig({})
+            // Permission.fromConfig({})
             Ruleset result = new Ruleset();
             assertThat(result.getRules()).isEmpty();
         }
 
         @Test
         void expandsTildeToHomeDirectory() {
-            // TS: Permission.fromConfig({ ext_dir: { "~/projects/*": "allow" } })
+            // Permission.fromConfig({ ext_dir: { "~/projects/*": "allow" } })
             String homeDir = System.getProperty("user.home");
             Ruleset result = fromConfigObject("ext_dir", "~/projects/*", "allow");
             assertThat(result.getRules()).containsExactly(
@@ -113,7 +110,7 @@ class PermissEvaluateTest {
 
         @Test
         void expandsHomeEnvToHomeDirectory() {
-            // TS: Permission.fromConfig({ ext_dir: { "$HOME/projects/*": "allow" } })
+            // Permission.fromConfig({ ext_dir: { "$HOME/projects/*": "allow" } })
             String homeDir = System.getProperty("user.home");
             Ruleset result = fromConfigObject("ext_dir", "$HOME/projects/*", "allow");
             assertThat(result.getRules()).containsExactly(
@@ -123,7 +120,7 @@ class PermissEvaluateTest {
 
         @Test
         void expandsHomeEnvWithoutTrailingSlash() {
-            // TS: Permission.fromConfig({ ext_dir: { $HOME: "allow" } })
+            // Permission.fromConfig({ ext_dir: { $HOME: "allow" } })
             String homeDir = System.getProperty("user.home");
             Ruleset result = fromConfigObject("ext_dir", "$HOME", "allow");
             assertThat(result.getRules()).containsExactly(
@@ -133,7 +130,7 @@ class PermissEvaluateTest {
 
         @Test
         void doesNotExpandTildeInMiddleOfPath() {
-            // TS: Permission.fromConfig({ ext_dir: { "/some/~/path": "allow" } })
+            // Permission.fromConfig({ ext_dir: { "/some/~/path": "allow" } })
             Ruleset result = fromConfigObject("ext_dir", "/some/~/path", "allow");
             assertThat(result.getRules()).containsExactly(
                     rule("ext_dir", "/some/~/path", "allow")
@@ -142,7 +139,7 @@ class PermissEvaluateTest {
 
         @Test
         void expandsExactTildeToHomeDirectory() {
-            // TS: Permission.fromConfig({ ext_dir: { "~": "allow" } })
+            // Permission.fromConfig({ ext_dir: { "~": "allow" } })
             String homeDir = System.getProperty("user.home");
             Ruleset result = fromConfigObject("ext_dir", "~", "allow");
             assertThat(result.getRules()).containsExactly(
@@ -151,14 +148,14 @@ class PermissEvaluateTest {
         }
     }
 
-    // ===== evaluate with expanded path tests — mirrors TS lines 69-79 =====
+    // ===== evaluate with expanded path tests
 
     @Nested
     class EvaluateExpandedPath {
 
         @Test
         void matchesExpandedTildePattern() {
-            // TS: evaluate("ext_dir", `${os.homedir()}/projects/file.txt`, ruleset from ~/projects/*)
+            // evaluate("ext_dir", `${os.homedir()}/projects/file.txt`, ruleset from ~/projects/*)
             String homeDir = System.getProperty("user.home");
             Ruleset ruleset = fromConfigObject("ext_dir", "~/projects/*", "allow");
             Rule result = PermissEvaluate.evaluate("ext_dir", homeDir + "/projects/file.txt", ruleset);
@@ -167,7 +164,7 @@ class PermissEvaluateTest {
 
         @Test
         void matchesExpandedHomeEnvPattern() {
-            // TS: evaluate("ext_dir", `${os.homedir()}/projects/file.txt`, ruleset from $HOME/projects/*)
+            // evaluate("ext_dir", `${os.homedir()}/projects/file.txt`, ruleset from $HOME/projects/*)
             String homeDir = System.getProperty("user.home");
             Ruleset ruleset = fromConfigObject("ext_dir", "$HOME/projects/*", "allow");
             Rule result = PermissEvaluate.evaluate("ext_dir", homeDir + "/projects/file.txt", ruleset);
@@ -175,14 +172,14 @@ class PermissEvaluateTest {
         }
     }
 
-    // ===== merge tests — mirrors TS lines 83-169 =====
+    // ===== merge tests
 
     @Nested
     class Merge {
 
         @Test
         void simpleConcatenation() {
-            // TS: merge([{ bash, *, allow }], [{ bash, *, deny }])
+            // merge([{ bash, *, allow }], [{ bash, *, deny }])
             Ruleset result = PermissRules.merge(
                     ruleset(rule("bash", "*", "allow")),
                     ruleset(rule("bash", "*", "deny"))
@@ -195,7 +192,7 @@ class PermissEvaluateTest {
 
         @Test
         void addsNewPermission() {
-            // TS: merge([{ bash, *, allow }], [{ edit, *, deny }])
+            // merge([{ bash, *, allow }], [{ edit, *, deny }])
             Ruleset result = PermissRules.merge(
                     ruleset(rule("bash", "*", "allow")),
                     ruleset(rule("edit", "*", "deny"))
@@ -208,7 +205,7 @@ class PermissEvaluateTest {
 
         @Test
         void concatenatesRulesForSamePermission() {
-            // TS: merge([{ bash, foo, ask }], [{ bash, *, deny }])
+            // merge([{ bash, foo, ask }], [{ bash, *, deny }])
             Ruleset result = PermissRules.merge(
                     ruleset(rule("bash", "foo", "ask")),
                     ruleset(rule("bash", "*", "deny"))
@@ -221,7 +218,7 @@ class PermissEvaluateTest {
 
         @Test
         void multipleRulesets() {
-            // TS: merge([{ bash, *, allow }], [{ bash, rm, ask }], [{ edit, *, allow }])
+            // merge([{ bash, *, allow }], [{ bash, rm, ask }], [{ edit, *, allow }])
             Ruleset result = PermissRules.merge(
                     ruleset(rule("bash", "*", "allow")),
                     ruleset(rule("bash", "rm", "ask")),
@@ -236,7 +233,7 @@ class PermissEvaluateTest {
 
         @Test
         void emptyRulesetDoesNothing() {
-            // TS: merge([{ bash, *, allow }], [])
+            // merge([{ bash, *, allow }], [])
             Ruleset result = PermissRules.merge(
                     ruleset(rule("bash", "*", "allow")),
                     new Ruleset()
@@ -248,7 +245,7 @@ class PermissEvaluateTest {
 
         @Test
         void preservesRuleOrder() {
-            // TS: merge([{ edit, src/*, allow }, { edit, src/secret/*, deny }], [{ edit, src/secret/ok.ts, allow }])
+            // merge([{ edit, src/*, allow }, { edit, src/secret/*, deny }], [{ edit, src/secret/ok.ts, allow }])
             Ruleset result = PermissRules.merge(
                     ruleset(
                             rule("edit", "src/*", "allow"),
@@ -265,7 +262,7 @@ class PermissEvaluateTest {
 
         @Test
         void configPermissionOverridesDefaultAsk() {
-            // TS: defaults have "*": "ask", config sets bash: "allow"
+            // defaults have "*": "ask", config sets bash: "allow"
             Ruleset defaults = ruleset(rule("*", "*", "ask"));
             Ruleset config = ruleset(rule("bash", "*", "allow"));
             Ruleset merged = PermissRules.merge(defaults, config);
@@ -278,7 +275,7 @@ class PermissEvaluateTest {
 
         @Test
         void configAskOverridesDefaultAllow() {
-            // TS: defaults have bash: "allow", config sets bash: "ask"
+            // defaults have bash: "allow", config sets bash: "ask"
             Ruleset defaults = ruleset(rule("bash", "*", "allow"));
             Ruleset config = ruleset(rule("bash", "*", "ask"));
             Ruleset merged = PermissRules.merge(defaults, config);
@@ -288,14 +285,14 @@ class PermissEvaluateTest {
         }
     }
 
-    // ===== evaluate tests — mirrors TS lines 173-368 =====
+    // ===== evaluate tests
 
     @Nested
     class Evaluate {
 
         @Test
         void agentrtJsoncStyleBashDenyBlocksDangerousCommands() {
-            // TS: configPermission = { bash: { rm: "deny", "rm *": "deny", ... } }
+            // configPermission = { bash: { rm: "deny", "rm *": "deny", ... } }
             Ruleset ruleset = fromConfigObject("bash",
                     "rm", "deny",
                     "rm *", "deny",
@@ -320,7 +317,7 @@ class PermissEvaluateTest {
 
         @Test
         void exactPatternMatch() {
-            // TS: evaluate("bash", "rm", [{ bash, rm, deny }])
+            // evaluate("bash", "rm", [{ bash, rm, deny }])
             Rule result = PermissEvaluate.evaluate("bash", "rm",
                     ruleset(rule("bash", "rm", "deny")));
             assertThat(result.getAction()).isEqualTo("deny");
@@ -328,7 +325,7 @@ class PermissEvaluateTest {
 
         @Test
         void wildcardPatternMatch() {
-            // TS: evaluate("bash", "rm", [{ bash, *, allow }])
+            // evaluate("bash", "rm", [{ bash, *, allow }])
             Rule result = PermissEvaluate.evaluate("bash", "rm",
                     ruleset(rule("bash", "*", "allow")));
             assertThat(result.getAction()).isEqualTo("allow");
@@ -336,7 +333,7 @@ class PermissEvaluateTest {
 
         @Test
         void lastMatchingRuleWins() {
-            // TS: evaluate("bash", "rm", [{ bash, *, allow }, { bash, rm, deny }])
+            // evaluate("bash", "rm", [{ bash, *, allow }, { bash, rm, deny }])
             Rule result = PermissEvaluate.evaluate("bash", "rm",
                     ruleset(rule("bash", "*", "allow"), rule("bash", "rm", "deny")));
             assertThat(result.getAction()).isEqualTo("deny");
@@ -344,7 +341,7 @@ class PermissEvaluateTest {
 
         @Test
         void lastMatchingRuleWinsWildcardAfterSpecific() {
-            // TS: evaluate("bash", "rm", [{ bash, rm, deny }, { bash, *, allow }])
+            // evaluate("bash", "rm", [{ bash, rm, deny }, { bash, *, allow }])
             Rule result = PermissEvaluate.evaluate("bash", "rm",
                     ruleset(rule("bash", "rm", "deny"), rule("bash", "*", "allow")));
             assertThat(result.getAction()).isEqualTo("allow");
@@ -352,7 +349,7 @@ class PermissEvaluateTest {
 
         @Test
         void globPatternMatch() {
-            // TS: evaluate("edit", "src/foo.ts", [{ edit, src/*, allow }])
+            // evaluate("edit", "src/foo.ts", [{ edit, src/*, allow }])
             Rule result = PermissEvaluate.evaluate("edit", "src/foo.ts",
                     ruleset(rule("edit", "src/*", "allow")));
             assertThat(result.getAction()).isEqualTo("allow");
@@ -360,7 +357,7 @@ class PermissEvaluateTest {
 
         @Test
         void lastMatchingGlobWins() {
-            // TS: evaluate("edit", "src/components/Button.tsx", [{ edit, src/*, deny }, { edit, src/components/*, allow }])
+            // evaluate("edit", "src/components/Button.tsx", [{ edit, src/*, deny }, { edit, src/components/*, allow }])
             Rule result = PermissEvaluate.evaluate("edit", "src/components/Button.tsx",
                     ruleset(rule("edit", "src/*", "deny"), rule("edit", "src/components/*", "allow")));
             assertThat(result.getAction()).isEqualTo("allow");
@@ -368,7 +365,7 @@ class PermissEvaluateTest {
 
         @Test
         void orderMattersForSpecificity() {
-            // TS: If more specific rule comes first, later wildcard overrides it
+            // If more specific rule comes first, later wildcard overrides it
             Rule result = PermissEvaluate.evaluate("edit", "src/components/Button.tsx",
                     ruleset(rule("edit", "src/components/*", "allow"), rule("edit", "src/*", "deny")));
             assertThat(result.getAction()).isEqualTo("deny");
@@ -376,7 +373,7 @@ class PermissEvaluateTest {
 
         @Test
         void unknownPermissionReturnsAsk() {
-            // TS: evaluate("unknown_tool", "anything", [{ bash, *, allow }])
+            // evaluate("unknown_tool", "anything", [{ bash, *, allow }])
             Rule result = PermissEvaluate.evaluate("unknown_tool", "anything",
                     ruleset(rule("bash", "*", "allow")));
             assertThat(result.getAction()).isEqualTo("ask");
@@ -384,14 +381,14 @@ class PermissEvaluateTest {
 
         @Test
         void emptyRulesetReturnsAsk() {
-            // TS: evaluate("bash", "rm", [])
+            // evaluate("bash", "rm", [])
             Rule result = PermissEvaluate.evaluate("bash", "rm", new Ruleset());
             assertThat(result.getAction()).isEqualTo("ask");
         }
 
         @Test
         void noMatchingPatternReturnsAsk() {
-            // TS: evaluate("edit", "etc/passwd", [{ edit, src/*, allow }])
+            // evaluate("edit", "etc/passwd", [{ edit, src/*, allow }])
             Rule result = PermissEvaluate.evaluate("edit", "etc/passwd",
                     ruleset(rule("edit", "src/*", "allow")));
             assertThat(result.getAction()).isEqualTo("ask");
@@ -399,14 +396,14 @@ class PermissEvaluateTest {
 
         @Test
         void emptyRulesArrayReturnsAsk() {
-            // TS: evaluate("bash", "rm", [])
+            // evaluate("bash", "rm", [])
             Rule result = PermissEvaluate.evaluate("bash", "rm", new Ruleset());
             assertThat(result.getAction()).isEqualTo("ask");
         }
 
         @Test
         void multipleMatchingPatternsLastWins() {
-            // TS: evaluate("edit", "src/secret.ts", [{ edit, *, ask }, { edit, src/*, allow }, { edit, src/secret.ts, deny }])
+            // evaluate("edit", "src/secret.ts", [{ edit, *, ask }, { edit, src/*, allow }, { edit, src/secret.ts, deny }])
             Rule result = PermissEvaluate.evaluate("edit", "src/secret.ts",
                     ruleset(
                             rule("edit", "*", "ask"),
@@ -418,7 +415,7 @@ class PermissEvaluateTest {
 
         @Test
         void nonMatchingPatternsAreSkipped() {
-            // TS: evaluate("edit", "src/foo.ts", [{ edit, *, ask }, { edit, test/*, deny }, { edit, src/*, allow }])
+            // evaluate("edit", "src/foo.ts", [{ edit, *, ask }, { edit, test/*, deny }, { edit, src/*, allow }])
             Rule result = PermissEvaluate.evaluate("edit", "src/foo.ts",
                     ruleset(
                             rule("edit", "*", "ask"),
@@ -430,7 +427,7 @@ class PermissEvaluateTest {
 
         @Test
         void exactMatchAtEndWinsOverEarlierWildcard() {
-            // TS: evaluate("bash", "/bin/rm", [{ bash, *, allow }, { bash, /bin/rm, deny }])
+            // evaluate("bash", "/bin/rm", [{ bash, *, allow }, { bash, /bin/rm, deny }])
             Rule result = PermissEvaluate.evaluate("bash", "/bin/rm",
                     ruleset(rule("bash", "*", "allow"), rule("bash", "/bin/rm", "deny")));
             assertThat(result.getAction()).isEqualTo("deny");
@@ -438,21 +435,21 @@ class PermissEvaluateTest {
 
         @Test
         void wildcardAtEndOverridesEarlierExactMatch() {
-            // TS: evaluate("bash", "/bin/rm", [{ bash, /bin/rm, deny }, { bash, *, allow }])
+            // evaluate("bash", "/bin/rm", [{ bash, /bin/rm, deny }, { bash, *, allow }])
             Rule result = PermissEvaluate.evaluate("bash", "/bin/rm",
                     ruleset(rule("bash", "/bin/rm", "deny"), rule("bash", "*", "allow")));
             assertThat(result.getAction()).isEqualTo("allow");
         }
     }
 
-    // ===== wildcard permission tests — mirrors TS lines 309-368 =====
+    // ===== wildcard permission tests
 
     @Nested
     class EvaluateWildcardPermission {
 
         @Test
         void wildcardPermissionMatchesAnyPermission() {
-            // TS: evaluate("bash", "rm", [{ *, *, deny }])
+            // evaluate("bash", "rm", [{ *, *, deny }])
             Rule result = PermissEvaluate.evaluate("bash", "rm",
                     ruleset(rule("*", "*", "deny")));
             assertThat(result.getAction()).isEqualTo("deny");
@@ -460,7 +457,7 @@ class PermissEvaluateTest {
 
         @Test
         void wildcardPermissionWithSpecificPattern() {
-            // TS: evaluate("bash", "rm", [{ *, rm, deny }])
+            // evaluate("bash", "rm", [{ *, rm, deny }])
             Rule result = PermissEvaluate.evaluate("bash", "rm",
                     ruleset(rule("*", "rm", "deny")));
             assertThat(result.getAction()).isEqualTo("deny");
@@ -468,7 +465,7 @@ class PermissEvaluateTest {
 
         @Test
         void globPermissionPattern() {
-            // TS: evaluate("mcp_server_tool", "anything", [{ mcp_*, *, allow }])
+            // evaluate("mcp_server_tool", "anything", [{ mcp_*, *, allow }])
             Rule result = PermissEvaluate.evaluate("mcp_server_tool", "anything",
                     ruleset(rule("mcp_*", "*", "allow")));
             assertThat(result.getAction()).isEqualTo("allow");
@@ -476,7 +473,7 @@ class PermissEvaluateTest {
 
         @Test
         void specificPermissionAndWildcardPermissionCombined() {
-            // TS: evaluate("bash", "rm", [{ *, *, deny }, { bash, *, allow }])
+            // evaluate("bash", "rm", [{ *, *, deny }, { bash, *, allow }])
             Rule result = PermissEvaluate.evaluate("bash", "rm",
                     ruleset(rule("*", "*", "deny"), rule("bash", "*", "allow")));
             assertThat(result.getAction()).isEqualTo("allow");
@@ -484,7 +481,7 @@ class PermissEvaluateTest {
 
         @Test
         void wildcardPermissionDoesNotMatchWhenSpecificExists() {
-            // TS: evaluate("edit", "src/foo.ts", [{ *, *, deny }, { edit, src/*, allow }])
+            // evaluate("edit", "src/foo.ts", [{ *, *, deny }, { edit, src/*, allow }])
             Rule result = PermissEvaluate.evaluate("edit", "src/foo.ts",
                     ruleset(rule("*", "*", "deny"), rule("edit", "src/*", "allow")));
             assertThat(result.getAction()).isEqualTo("allow");
@@ -492,7 +489,7 @@ class PermissEvaluateTest {
 
         @Test
         void multipleMatchingPermissionPatternsCombineRules() {
-            // TS: evaluate("mcp_dangerous", "anything", [{ *, *, ask }, { mcp_*, *, allow }, { mcp_dangerous, *, deny }])
+            // evaluate("mcp_dangerous", "anything", [{ *, *, ask }, { mcp_*, *, allow }, { mcp_dangerous, *, deny }])
             Rule result = PermissEvaluate.evaluate("mcp_dangerous", "anything",
                     ruleset(
                             rule("*", "*", "ask"),
@@ -504,7 +501,7 @@ class PermissEvaluateTest {
 
         @Test
         void wildcardPermissionFallbackForUnknownTool() {
-            // TS: evaluate("unknown_tool", "anything", [{ *, *, ask }, { bash, *, allow }])
+            // evaluate("unknown_tool", "anything", [{ *, *, ask }, { bash, *, allow }])
             Rule result = PermissEvaluate.evaluate("unknown_tool", "anything",
                     ruleset(rule("*", "*", "ask"), rule("bash", "*", "allow")));
             assertThat(result.getAction()).isEqualTo("ask");
@@ -512,7 +509,7 @@ class PermissEvaluateTest {
 
         @Test
         void permissionPatternsSortedByLengthRegardlessOfObjectOrder() {
-            // TS: With flat list, last matching rule wins
+            // With flat list, last matching rule wins
             Rule result = PermissEvaluate.evaluate("bash", "rm",
                     ruleset(rule("bash", "*", "allow"), rule("*", "*", "deny")));
             assertThat(result.getAction()).isEqualTo("deny");
@@ -520,7 +517,7 @@ class PermissEvaluateTest {
 
         @Test
         void mergesMultipleRulesets() {
-            // TS: evaluate("bash", "rm", config, approved) — approved comes after
+            // evaluate("bash", "rm", config, approved) — approved comes after
             Ruleset config = ruleset(rule("bash", "*", "allow"));
             Ruleset approved = ruleset(rule("bash", "rm", "deny"));
             Rule result = PermissEvaluate.evaluate("bash", "rm", config, approved);
@@ -528,14 +525,14 @@ class PermissEvaluateTest {
         }
     }
 
-    // ===== disabled tests — mirrors TS lines 379-426 =====
+    // ===== disabled tests
 
     @Nested
     class Disabled {
 
         @Test
         void returnsEmptySetWhenAllToolsAllowed() {
-            // TS: disabled(["bash", "edit", "read"], [{ *, *, allow }])
+            // disabled(["bash", "edit", "read"], [{ *, *, allow }])
             Set<String> result = PermissEvaluate.disabled(
                     List.of("bash", "edit", "read"),
                     ruleset(rule("*", "*", "allow"))
@@ -545,7 +542,7 @@ class PermissEvaluateTest {
 
         @Test
         void disablesToolWhenDenied() {
-            // TS: disabled(["bash", "edit", "read"], [{ *, *, allow }, { bash, *, deny }])
+            // disabled(["bash", "edit", "read"], [{ *, *, allow }, { bash, *, deny }])
             Set<String> result = PermissEvaluate.disabled(
                     List.of("bash", "edit", "read"),
                     ruleset(rule("*", "*", "allow"), rule("bash", "*", "deny"))
@@ -556,7 +553,7 @@ class PermissEvaluateTest {
 
         @Test
         void disablesEditWritePatchMultieditWhenEditDenied() {
-            // TS: disabled(["edit", "write", "patch", "multiedit", "bash"], [{ *, *, allow }, { edit, *, deny }])
+            // disabled(["edit", "write", "patch", "multiedit", "bash"], [{ *, *, allow }, { edit, *, deny }])
             Set<String> result = PermissEvaluate.disabled(
                     List.of("edit", "write", "patch", "multiedit", "bash"),
                     ruleset(rule("*", "*", "allow"), rule("edit", "*", "deny"))
@@ -567,7 +564,7 @@ class PermissEvaluateTest {
 
         @Test
         void doesNotDisableWhenPartiallyDenied() {
-            // TS: disabled(["bash"], [{ bash, *, allow }, { bash, "rm *", deny }])
+            // disabled(["bash"], [{ bash, *, allow }, { bash, "rm *", deny }])
             Set<String> result = PermissEvaluate.disabled(
                     List.of("bash"),
                     ruleset(rule("bash", "*", "allow"), rule("bash", "rm *", "deny"))
@@ -577,7 +574,7 @@ class PermissEvaluateTest {
 
         @Test
         void doesNotDisableWhenActionIsAsk() {
-            // TS: disabled(["bash", "edit"], [{ *, *, ask }])
+            // disabled(["bash", "edit"], [{ *, *, ask }])
             Set<String> result = PermissEvaluate.disabled(
                     List.of("bash", "edit"),
                     ruleset(rule("*", "*", "ask"))

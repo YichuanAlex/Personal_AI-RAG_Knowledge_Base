@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * AdminGrant Mapper — agentrt_admin_grant 表的 CRUD 操作。
+    * AdminGrant Mapper — agentrt_admin_grant 表的 CRUD 操作
  */
 @Mapper
 public interface AdminGrantMapper {

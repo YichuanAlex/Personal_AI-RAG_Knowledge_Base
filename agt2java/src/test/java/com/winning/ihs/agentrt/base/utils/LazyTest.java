@@ -9,10 +9,8 @@ import java.util.function.Supplier;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Mirrors TS test/util/lazy.test.ts 1:1.
- *
- * NOTE: Java Lazy.value() returns LazyValue<T> (with get/reset/isInitialized),
- * not a bare Supplier. Tests are adapted accordingly.
+    * NOTE: Java Lazy.value() returns LazyValue<T> (with get/reset/isInitialized)
+    * not a bare Supplier. Tests are adapted accordingly
  */
 class LazyTest {
 

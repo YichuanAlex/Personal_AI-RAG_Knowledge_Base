@@ -3,14 +3,13 @@ package com.winning.ihs.agentrt.core.memory;
 import com.winning.ihs.agentrt.base.model.Memory;
 
 /**
- * 冷存储与知识演化闭环 — Phase 8-3。
- *
- * 核心逻辑：
- *  ① 归档条件: conf<0.2 + >90天无引用 → archive表
- *  ② 自动归档: conf<0.1 → ConfidenceCalculator检测触发
- *  ③ 高频引用提升: 引用次数→conf回升(不超过1.0)
- *  ④ 归档超期删除: >180天 → 从archive表删除
- *  ⑤ 归档不在日常检索返回(通过ConfidenceCalculator衰减过滤)
+    * 冷存储与知识演化闭环 — Phase 8-3
+    * 核心逻辑：
+    * ① 归档条件: conf<0.2 + >90天无引用 → archive表
+    * ② 自动归档: conf<0.1 → ConfidenceCalculator检测触发
+    * ③ 高频引用提升: 引用次数→conf回升(不超过1.0)
+    * ④ 归档超期删除: >180天 → 从archive表删除
+    * ⑤ 归档不在日常检索返回(通过ConfidenceCalculator衰减过滤)
  */
 public class ColdStorage {
 

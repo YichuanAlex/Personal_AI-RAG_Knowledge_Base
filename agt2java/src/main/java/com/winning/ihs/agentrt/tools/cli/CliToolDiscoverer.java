@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.concurrent.TimeUnit;
 
 /**
- * 通过 {@code entryPoint list --json} 动态发现 CLI 子工具（tool.yaml discovery 扩展预留）。
+    * 通过 {@code entryPoint list --json} 动态发现 CLI 子工具（tool.yaml discovery 扩展预留）
  */
 public final class CliToolDiscoverer {
 

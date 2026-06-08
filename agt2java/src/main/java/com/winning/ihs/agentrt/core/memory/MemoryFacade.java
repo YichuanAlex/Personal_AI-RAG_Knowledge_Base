@@ -13,11 +13,11 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 记忆门面 — 与 TS memory/Memory.ts 1:1 对应。
- * TS Memory 是所有记忆操作的中央门面。
- * Java 版命名为 MemoryFacade 以避免与 model.entity.Memory 冲突。
- * 使用静态 INSTANCE 单例模式（通过 init() 初始化），无 DI、无 Spring 注解。
- * 委托 MemoryService 执行实际操作。
+    * 记忆门面
+    * 是所有记忆操作的中央门面
+    * Java 版命名为 MemoryFacade 以避免与 model.entity.Memory 冲突
+    * 使用静态 INSTANCE 单例模式（通过 init() 初始化），无 DI、无 Spring 注解
+    * 委托 MemoryService 执行实际操作
  */
 public class MemoryFacade {
 
@@ -34,7 +34,7 @@ public class MemoryFacade {
     }
 
     /**
-     * 初始化单例 — 在应用启动时调用一次。
+        * 初始化单例 — 在应用启动时调用一次
      */
     public static void init(MemoryService memoryService, AgentRTProp properties) {
         if (INSTANCE != null) return;
@@ -43,7 +43,7 @@ public class MemoryFacade {
     }
 
     /**
-     * 获取单例实例 — 未初始化时抛出 IllegalStateException。
+        * 获取单例实例 — 未初始化时抛出 IllegalStateException
      */
     public static MemoryFacade getInstance() {
         if (INSTANCE == null) {
@@ -52,12 +52,12 @@ public class MemoryFacade {
         return INSTANCE;
     }
 
-    /** 获取记忆条目 — 对应 TS Memory.get() */
+    /** 获取记忆条目 */
     public Memory get(String directory, String userId, String path) {
         return memoryService.get(directory, userId, path);
     }
 
-    /** 写入/覆盖记忆条目 — 对应 TS Memory.write() */
+    /** 写入/覆盖记忆条目 */
     public Memory write(String directory, String userId, String path, String content) {
         return memoryService.write(directory, userId, path, content);
     }
@@ -67,7 +67,7 @@ public class MemoryFacade {
         return memoryService.write(directory, userId, path, content, type, description);
     }
 
-    /** 追加内容到记忆条目 — 对应 TS Memory.append() */
+    /** 追加内容到记忆条目 */
     public Memory append(String directory, String userId, String path, String content) {
         return memoryService.append(directory, userId, path, content);
     }
@@ -77,27 +77,27 @@ public class MemoryFacade {
         return memoryService.append(directory, userId, path, content, type, description);
     }
 
-    /** 删除记忆条目 — 对应 TS Memory.remove() */
+    /** 删除记忆条目 */
     public void remove(String directory, String userId, String path) {
         memoryService.remove(directory, userId, path);
     }
 
-    /** 搜索记忆条目 — 对应 TS Memory.search() */
+    /** 搜索记忆条目 */
     public List<Memory> search(String query, String directory, String userId, int maxResults) {
         return memoryService.search(query, directory, userId, maxResults, 0.5);
     }
 
-    /** 列出所有路径 — 对应 TS Memory.listPaths() */
+    /** 列出所有路径 */
     public List<String> listPaths(String directory, String userId) {
         return memoryService.listPaths(directory, userId);
     }
 
-    /** 加载预置上下文 — 对应 TS Memory.preload() */
+    /** 加载预置上下文 */
     public String preload(String sessionId, String userQuery, String userId) {
         return memoryService.loadPreload(sessionId, userQuery, userId);
     }
 
-    /** 归档会话记忆 — 对应 TS Memory.archiveSession() */
+    /** 归档会话记忆 */
     public void archiveSession(String sessionId, String userId, String directory) {
         memoryService.archiveSession(sessionId, userId, directory);
     }

@@ -1,17 +1,14 @@
 package com.winning.ihs.agentrt.core.agtjob;
 
 /**
- * Job 运行器 — 对应 TS 端 base/job/JobRunner.ts。
- *
- * TS JobRunner 管理 Job 生命周期：
- * - startIfConfigured()：若配置启用则注册并启动 memory daily/longTerm Job
- * - stopAll()：停止所有运行中的 Job，关闭 JobLogFactory
- *
- * Java 适配：测试用途的简化版本。
- * 完整的生产版本会依赖 AgentRTProperties 获取配置，
- * 以及 MemoryDailyJob/MemoryLongTermJob 实现实际 Job。
- *
- * 测试用途：提供直接传入 ScheduleConfig 的最小版本（不依赖 Spring Boot 上下文）。
+    * Job 运行器
+    * 管理 Job 生命周期：
+    * - startIfConfigured()：若配置启用则注册并启动 memory daily/longTerm Job
+    * - stopAll()：停止所有运行中的 Job，关闭 JobLogFactory
+    * Java 适配：测试用途的简化版本
+    * 完整的生产版本会依赖 AgentRTProperties 获取配置
+    * 以及 MemoryDailyJob/MemoryLongTermJob 实现实际 Job
+    * 测试用途：提供直接传入 ScheduleConfig 的最小版本（不依赖 Spring Boot 上下文）
  */
 public class JobRunner {
 
@@ -29,9 +26,8 @@ public class JobRunner {
     }
 
     /**
-     * 若配置启用则启动调度 — 对应 TS 端 JobRunner.startIfConfigured()。
-     *
-     * @param config ScheduleConfig，包含 daily/longTerm 的启用标志
+        * 若配置启用则启动调度
+        * @param config ScheduleConfig，包含 daily/longTerm 的启用标志
      */
     public void startIfConfigured(ScheduleConfig config) {
         if (config == null) return;  // 配置为空时不启动
@@ -59,23 +55,23 @@ public class JobRunner {
     }
 
     /**
-     * 停止所有运行中的 Job — 对应 TS 端 JobRunner.stopAll()。
+        * 停止所有运行中的 Job
      */
     public void stopAll() {
         registry.stopAll();  // 通过注册器停止所有 Job
     }
 
     /**
-     * 获取底层注册器，用于状态检查。
+        * 获取底层注册器，用于状态检查
      */
     public JobRegistry getRegistry() {
         return registry;  // 返回内部 JobRegistry 实例
     }
 
-    // ===== ScheduleConfig — 对应 TS 端 memory.schedule 配置结构 =====
+    // ===== ScheduleConfig
 
     /**
-     * 调度配置 — 对应 TS 端 Config.Info.memory.schedule。
+        * 调度配置
      */
     public static class ScheduleConfig {
         public ScheduleEntry daily;        // 每日调度配置
@@ -89,10 +85,10 @@ public class JobRunner {
         }
     }
 
-    // ===== ScheduleEntry — 对应 TS 端调度条目 =====
+    // ===== ScheduleEntry
 
     /**
-     * 调度条目 — 对应 TS 端 Config.Info.memory.schedule.daily/longTerm。
+        * 调度条目
      */
     public static class ScheduleEntry {
         public boolean enabled;            // 是否启用
@@ -109,8 +105,8 @@ public class JobRunner {
     // ===== MemoryScheduleJob — 简化的调度 Job =====
 
     /**
-     * Memory 调度 Job — TS 端 MemoryDailyJob/MemoryLongTermJob 的简化版本。
-     * 用于测试，仅追踪是否在运行中。
+        * Memory 调度 Job — TS 端 MemoryDailyJob/MemoryLongTermJob 的简化版本
+        * 用于测试，仅追踪是否在运行中
      */
     static class MemoryScheduleJob implements JobRegistry.Job {
         private final String id;                    // Job 唯一标识
@@ -136,13 +132,13 @@ public class JobRunner {
 
         @Override
         public void start() {
-            // TS: 实际的 memory 调度实现
+            // 实际的 memory 调度实现
             // Java: 简化版 — 仅通过注册器标记为运行中
         }
 
         @Override
         public void stop() {
-            // TS: 实际的清理逻辑
+            // 实际的清理逻辑
             // Java: 简化版
         }
     }

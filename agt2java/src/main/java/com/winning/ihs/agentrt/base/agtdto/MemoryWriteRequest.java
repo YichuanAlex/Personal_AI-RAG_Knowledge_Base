@@ -1,7 +1,7 @@
 package com.winning.ihs.agentrt.base.agtdto;
 
 /**
- * 记忆写入请求 — 包含目录、路径、内容、类型和描述。
+    * 记忆写入请求 — 包含目录、路径、内容、类型和描述
  */
 public class MemoryWriteRequest {
     private String directory; // 记忆目录

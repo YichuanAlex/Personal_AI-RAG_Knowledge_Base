@@ -3,13 +3,11 @@ package com.winning.ihs.agentrt.core.format;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-
 import java.util.Map;
 
-
 /**
- * Group 3 格式化器 — HTML、CSS、Markdown 格式化工具。
- * 提供基础的规范化（去除行尾空白、规范化缩进）。
+    * Group 3 格式化器 — HTML、CSS、Markdown 格式化工具
+    * 提供基础的规范化（去除行尾空白、规范化缩进）
  */
 public class FormaterGroup3 {
     /** 日志记录器 */

@@ -7,7 +7,7 @@ import org.springframework.context.annotation.Configuration;
 
 import jakarta.annotation.PostConstruct;
 
-/** 数字空间 Bundle 启动：确保 system/agents Git checkout 就绪。 */
+/** 数字空间 Bundle 启动：确保 system/agents Git checkout 就绪 */
 @Configuration
 public class BundleLifecycleConfig {
 

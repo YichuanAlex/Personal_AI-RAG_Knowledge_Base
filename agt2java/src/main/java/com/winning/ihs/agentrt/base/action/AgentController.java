@@ -20,9 +20,8 @@ import com.winning.ihs.agentrt.core.agents.AgentInfo;
 import com.winning.ihs.agentrt.core.skills.SkillService;
 
 /**
- * Agent/Skill/A2UI 路由 — 从 RootController 拆分。
- *
- * 挂载在 /agentrt，提供 Agent 列表、Skill 列表及 A2UI 资源索引。
+    * Agent/Skill/A2UI 路由 — 从 RootController 拆分
+    * 挂载在 /agentrt，提供 Agent 列表、Skill 列表及 A2UI 资源索引
  */
 @RestController
 @RequestMapping("/")
@@ -31,8 +30,7 @@ public class AgentController {
     private static final Logger log = LoggerFactory.getLogger(AgentController.class);
 
     /**
-     * GET /agent — 获取所有可用 Agent 列表
-     * 对齐 TS: Agent.list() → Agent.Info[]
+        * GET /agent — 获取所有可用 Agent 列表
      */
     @GetMapping("/agent")
     public Result<List<Map<String, Object>>> listAgents() {
@@ -75,8 +73,7 @@ public class AgentController {
     }
 
     /**
-     * GET /skill — 获取所有可用 Skill 列表
-     * 对齐 TS: Skill.all() → Skill.Info[]
+        * GET /skill — 获取所有可用 Skill 列表
      */
     @GetMapping("/skill")
     public Result<List<Map<String, Object>>> listSkills() {
@@ -96,8 +93,7 @@ public class AgentController {
     }
 
     /**
-     * GET /a2ui — 获取 A2UI 资源索引
-     * 对齐 TS: A2uiResource.filteredIndex(bundleId) + filterIndexByAgent + toSummary/withFilterMeta
+        * GET /a2ui — 获取 A2UI 资源索引
      */
     @GetMapping("/a2ui")
     public Result<Map<String, Object>> getA2ui(@RequestParam(required = false) String summary,

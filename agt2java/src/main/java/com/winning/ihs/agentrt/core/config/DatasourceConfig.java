@@ -1,8 +1,7 @@
 package com.winning.ihs.agentrt.core.config;
 
 /**
- * 数据源配置 — 描述一个数据库连接的信息。
- * 镜像 TS ConfigInfoDatasource。
+    * 数据源配置 — 描述一个数据库连接的信息
  */
 public class DatasourceConfig {
     private String host = "localhost"; // 数据库主机地址

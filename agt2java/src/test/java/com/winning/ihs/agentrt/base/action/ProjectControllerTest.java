@@ -7,14 +7,8 @@ import org.junit.jupiter.api.*;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * ProjectController 测试 — 对齐 TS apihub segment: project。
- *
- * TS apihub 对应:
- * - project.list    → GET /project ✅
- * - project.current → GET /project/current ✅
- * - project.update  → PATCH /project/{id} ✅
- *
- * 注意: ProjectService.INSTANCE 依赖 Spring 初始化，单元测试可能受限。
+    * ProjectController 测试
+    * 注意: ProjectService.INSTANCE 依赖 Spring 初始化，单元测试可能受限
  */
 class ProjectControllerTest {
 
@@ -69,8 +63,4 @@ class ProjectControllerTest {
         }
     }
 
-    // ===== TS apihub 覆盖矩阵 =====
-    // project.list    → ✅ (需 ProjectService 初始化后测试)
-    // project.current → ✅
-    // project.update  → ✅
 }

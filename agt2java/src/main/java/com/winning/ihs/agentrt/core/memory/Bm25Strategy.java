@@ -8,8 +8,8 @@ import org.slf4j.LoggerFactory;
 import java.util.List;
 
 /**
- * BM25 全文搜索策略 — 委托 MemoryMapper.searchByTrgm。
- * pg_trgm 不可用时自动降级为 ILIKE 关键词搜索。
+    * BM25 全文搜索策略 — 委托 MemoryMapper.searchByTrgm
+    * pg_trgm 不可用时自动降级为 ILIKE 关键词搜索
  */
 public class Bm25Strategy implements HybridSearchStrategy {
 
@@ -43,7 +43,7 @@ public class Bm25Strategy implements HybridSearchStrategy {
     }
 
     /**
-     * BM25 搜索（不需要 queryVector） — 供 Pipeline 直接调用。
+        * BM25 搜索（不需要 queryVector） — 供 Pipeline 直接调用
      */
     public List<Memory> search(String query, String directory, String userId, int maxResults) {
         return doSearch(query, directory, userId, maxResults, null);

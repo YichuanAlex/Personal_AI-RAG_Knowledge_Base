@@ -11,8 +11,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * 待办单条执行轮次守卫：约束 execute_async prompt，并在模型过早宣称「全部完成」时注入纠正。
- * 状态推进主责仍在前端编排器；本类提供 prompt 增强与 end-turn 兜底对齐。
+    * 待办单条执行轮次守卫：约束 execute_async prompt，并在模型过早宣称「全部完成」时注入纠正
+    * 状态推进主责仍在前端编排器；本类提供 prompt 增强与 end-turn 兜底对齐
  */
 public final class TodoTurnGuard {
 
@@ -79,7 +79,7 @@ public final class TodoTurnGuard {
     }
 
     /**
-     * 模型在单条执行轮次中宣称「全部/整批完成」，但会话待办尚未全部 completed，或当前并非最后一步。
+        * 模型在单条执行轮次中宣称「全部/整批完成」，但会话待办尚未全部 completed，或当前并非最后一步
      */
     public static boolean shouldNudgeForPrematureBatchCompletion(String sessionId,
                                                                  String userText,
@@ -117,7 +117,7 @@ public final class TodoTurnGuard {
         return MAX_EXECUTION_NUDGES_PER_TURN;
     }
 
-    /** 为 execute_async 注入待办快照与更严格的执行约束（幂等：已含快照则跳过）。 */
+    /** 为 execute_async 注入待办快照与更严格的执行约束（幂等：已含快照则跳过） */
     public static String enrichExecutionPrompt(String sessionId, String content) {
         if (content == null || content.isBlank()) return content;
         if (content.contains("【待办队列状态")) return content;
@@ -163,8 +163,8 @@ public final class TodoTurnGuard {
     }
 
     /**
-     * end-turn 兜底：将内容与 prompt 匹配的 in_progress 待办标为 completed。
-     * 前端编排器仍是主路径；此处仅在单 in_progress 且内容匹配时补写，避免文案与状态脱节。
+        * end-turn 兜底：将内容与 prompt 匹配的 in_progress 待办标为 completed
+        * 前端编排器仍是主路径；此处仅在单 in_progress 且内容匹配时补写，避免文案与状态脱节
      */
     public static SessionTodo.UpdateResult tryCompleteMatchingInProgressTodo(String sessionId,
                                                                            String expectedContent) {

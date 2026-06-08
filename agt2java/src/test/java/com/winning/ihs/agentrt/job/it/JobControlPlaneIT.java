@@ -6,7 +6,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThatCode;
 
-/** JOB-IT-015：NoOp 控制面不发起 HTTP。 */
+/** JOB-IT-015：NoOp 控制面不发起 HTTP */
 class JobControlPlaneIT {
 
     @Test

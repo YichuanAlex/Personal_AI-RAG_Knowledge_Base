@@ -15,9 +15,9 @@ import java.util.concurrent.*;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 /**
- * MCP 客户端服务 — MCP 连接管理的核心服务类。
- * 负责初始化、连接、断开、添加、移除 MCP 服务端，以及聚合工具/提示/资源。
- * 使用 ConcurrentHashMap 维护客户端实例和状态映射，支持重连和断线检测。
+    * MCP 客户端服务 — MCP 连接管理的核心服务类
+    * 负责初始化、连接、断开、添加、移除 MCP 服务端，以及聚合工具/提示/资源
+    * 使用 ConcurrentHashMap 维护客户端实例和状态映射，支持重连和断线检测
  */
 @Service
 public class McpClientService {

@@ -10,8 +10,7 @@ import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 
 /**
- * CompletableFuture 超时与竞态封装。
- * Mirrors TS Timeout.ts 1:1.
+    * CompletableFuture 超时与竞态封装
  */
 public class Timeout {
 
@@ -26,11 +25,10 @@ public class Timeout {
             });
 
     /**
-     * 在 `ms` 毫秒内未完成则拒绝；先完成的一方会取消定时器。
-     *
-     * @param future 被包装的 CompletableFuture
-     * @param ms     超时毫秒数
-     * @throws 超时时抛出带明确文案的 RuntimeException
+        * 在 `ms` 毫秒内未完成则拒绝；先完成的一方会取消定时器
+        * @param future 被包装的 CompletableFuture
+        * @param ms     超时毫秒数
+        * @throws 超时时抛出带明确文案的 RuntimeException
      */
     public static <T> CompletableFuture<T> withTimeout(CompletableFuture<T> future, long ms) {
         CompletableFuture<T> timeoutFuture = new CompletableFuture<>();
@@ -52,7 +50,7 @@ public class Timeout {
         return timeoutFuture;
     }
 
-    /** 便捷别名：withPromise = withTimeout（对齐 TS export const withTimeout = Timeout.withPromise） */
+    /** 便捷别名：withPromise = withTimeout */
     public static <T> CompletableFuture<T> withPromise(CompletableFuture<T> promise, long ms) {
         return withTimeout(promise, ms);
     }

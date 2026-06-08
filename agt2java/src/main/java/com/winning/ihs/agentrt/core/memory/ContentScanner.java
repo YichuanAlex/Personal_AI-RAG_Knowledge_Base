@@ -4,14 +4,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 内容安全扫描器 — 写入前必过，4类检测：
- *  ① Prompt injection (指令注入)
- *  ② 数据外泄 (API key/password/token)
- *  ③ 零宽 Unicode 穿越检测
- *  ④ 路径穿越检测
- *
- * 返回 ScanResult(safe/warning/danger + 原因列表)。
- * danger → 拒绝写入；warning → 记日志但仍写入；safe → 正常通过。
+    * 内容安全扫描器 — 写入前必过，4类检测：
+    * ① Prompt injection (指令注入)
+    * ② 数据外泄 (API key/password/token)
+    * ③ 零宽 Unicode 穿越检测
+    * ④ 路径穿越检测
+    * 返回 ScanResult(safe/warning/danger + 原因列表)
+    * danger → 拒绝写入；warning → 记日志但仍写入；safe → 正常通过
  */
 public class ContentScanner {
 
@@ -94,7 +93,7 @@ public class ContentScanner {
     }
 
     /**
-     * 扫描结果 — safe / warning / danger + 原因列表。
+        * 扫描结果 — safe / warning / danger + 原因列表
      */
     public static class ScanResult {
         private final String level; // "safe", "warning", "danger"

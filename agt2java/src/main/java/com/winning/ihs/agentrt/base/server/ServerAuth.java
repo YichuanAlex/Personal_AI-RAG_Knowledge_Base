@@ -9,11 +9,10 @@ import java.util.Base64;
 import java.util.Map;
 
 /**
- * Server authentication — mirrors TS ServerAuth.ts 1:1.
- *
- * @Component, validates API key/token for requests.
- * Method: authenticate(String token) → boolean
- * Method: getAuthHeader() → String
+    * Server authentication
+    * @Component, validates API key/token for requests
+    * Method: authenticate(String token) → boolean
+    * Method: getAuthHeader() → String
  */
 public class ServerAuth {
 
@@ -22,10 +21,9 @@ public class ServerAuth {
     /** 服务端统一日志记录器 */
     private static final Logger log = LoggerFactory.getLogger(ServerAuth.class);
 
-
     /**
-     * Authenticate a request token — mirrors TS ServerAuth.authenticate(token).
-     * Checks against configured server username/password.
+        * Authenticate a request token
+        * Checks against configured server username/password
      */
 
     public boolean authenticate(String token) {
@@ -56,8 +54,8 @@ public class ServerAuth {
     }
 
     /**
-     * Get the expected auth header value — mirrors TS ServerAuth.getAuthHeader().
-     * Returns Base64-encoded username:password for Basic auth.
+        * Get the expected auth header value
+        * Returns Base64-encoded username:password for Basic auth
      */
     public String getAuthHeader() {
         String username = AgentRTProp.INSTANCE.getServer().getUsername();

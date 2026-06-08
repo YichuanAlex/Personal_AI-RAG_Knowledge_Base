@@ -6,10 +6,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * ask 智能体定义 — mirrors TS AgentDefaults.buildAsk() 1:1。
- *
- * 问答智能体，只读探索 + 记忆写入，禁止所有编辑和子任务派发。
- * 白名单策略：deny("*") + 显式 allow 列表。
+       * ask 智能体定义
+       * 问答智能体，只读探索 + 记忆写入，禁止所有编辑和子任务派发
+       * 白名单策略：deny("*") + 显式 allow 列表
  */
 public class AskAgent {
 

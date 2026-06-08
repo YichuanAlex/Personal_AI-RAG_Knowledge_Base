@@ -19,7 +19,7 @@ import java.util.stream.Collectors;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * 全量 CLI 工具冒烟 — 扫描数字空间全部条目并尝试 execute。
+    * 全量 CLI 工具冒烟 — 扫描数字空间全部条目并尝试 execute
  */
 class CliToolFullSmokeTest {
 

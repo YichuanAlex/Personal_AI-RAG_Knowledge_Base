@@ -13,17 +13,15 @@ import com.winning.ihs.agentrt.msg.core.ChatMessage;
 import com.winning.ihs.agentrt.base.model.MessagePart;
 import com.winning.ihs.agentrt.msg.core.MsgPartType;
 
-
 /**
- * Converts MessageV2 messages to Spring AI ModelMessages for ChatModel calls.
- * Mirrors TS session/msgv2/MessageConverter.ts.
+    * Converts MessageV2 messages to Spring AI ModelMessages for ChatModel calls
  */
-// 消息转换器，将 MessageV2 消息转换为 Spring AI 的 ModelMessage 以供 ChatModel 调用，对应 TS 侧的 MessageConverter.ts
+// 消息转换器，将 MessageV2 消息转换为 Spring AI 的 ModelMessage 以供 ChatModel 调用
 public class MessageConverter {
 
     /**
-     * Convert a list of MessageV2 messages into Spring AI messages for ChatModel.
-     * Delegates to toUserMessage, toAssistantMessage, and toSystemMessage.
+        * Convert a list of MessageV2 messages into Spring AI messages for ChatModel
+        * Delegates to toUserMessage, toAssistantMessage, and toSystemMessage
      */
     public static List<Message> toModelMessages(
             List<ChatMessage> messages) {
@@ -45,7 +43,7 @@ public class MessageConverter {
     }
 
     /**
-     * Convert a USER message: collect text parts into a UserMessage.
+        * Convert a USER message: collect text parts into a UserMessage
      */
     static List<Message> toUserMessage(ChatMessage msg) {
         // 收集文本内容并构建 UserMessage
@@ -62,7 +60,7 @@ public class MessageConverter {
     }
 
     /**
-     * Convert an ASSISTANT message: text content + tool calls + tool responses.
+        * Convert an ASSISTANT message: text content + tool calls + tool responses
      */
     static List<Message> toAssistantMessage(ChatMessage msg) {
         List<Message> result = new ArrayList<>();
@@ -115,7 +113,7 @@ public class MessageConverter {
     }
 
     /**
-     * Convert a SYSTEM message: collect text parts into a SystemMessage.
+        * Convert a SYSTEM message: collect text parts into a SystemMessage
      */
     static List<Message> toSystemMessage(ChatMessage msg) {
         List<Message> result = new ArrayList<>();
@@ -128,7 +126,7 @@ public class MessageConverter {
     }
 
     /**
-     * Extract tool result messages from an assistant message's tool parts.
+        * Extract tool result messages from an assistant message's tool parts
      */
     public static List<Message> toToolResultMessages(
             ChatMessage assistantMessage) {

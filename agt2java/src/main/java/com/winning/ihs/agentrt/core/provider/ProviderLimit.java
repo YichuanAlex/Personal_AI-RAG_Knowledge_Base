@@ -1,6 +1,6 @@
 package com.winning.ihs.agentrt.core.provider;
 
-/** Model 限制信息 — 对应 TS 端 ProviderModel.limit { context, input, output } */
+/** Model 限制信息 */
 public class ProviderLimit {
     private int context = 0;   // 上下文窗口大小限制
     private int input = 0;    // 输入 token 限制

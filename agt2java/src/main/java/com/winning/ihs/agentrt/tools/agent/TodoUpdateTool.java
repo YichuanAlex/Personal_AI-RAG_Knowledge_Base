@@ -12,17 +12,14 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 待办状态推进工具 — 逐条推进 todo 状态，不允许批量操作。
- *
- * 设计原则：工具不给 id 和 status 自由参数，只接受 action：
- * - start: 把第一条 pending 标为 in_progress（开始下一任务）
- * - complete: 把当前 in_progress 标为 completed（完成当前任务）
- * - cancel: 把当前 in_progress 标为 cancelled（取消当前任务）
- *
- * 后端自动决定操作哪条，大模型无法跳步或批量推进。
- * 手动触发（编排器）走 PUT /todo/{todoId} API，不受此约束。
- *
- * ⚠️ 当前未注册到工具注册中心 — 等待动态注册/过滤策略确定后再启用。
+    * 待办状态推进工具 — 逐条推进 todo 状态，不允许批量操作
+    * 设计原则：工具不给 id 和 status 自由参数，只接受 action：
+    * - start: 把第一条 pending 标为 in_progress（开始下一任务）
+    * - complete: 把当前 in_progress 标为 completed（完成当前任务）
+    * - cancel: 把当前 in_progress 标为 cancelled（取消当前任务）
+    * 后端自动决定操作哪条，大模型无法跳步或批量推进
+    * 手动触发（编排器）走 PUT /todo/{todoId} API，不受此约束
+    * ⚠️ 当前未注册到工具注册中心 — 等待动态注册/过滤策略确定后再启用
  */
 public class TodoUpdateTool {
 

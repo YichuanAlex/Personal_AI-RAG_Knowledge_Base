@@ -6,9 +6,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * build 智能体定义 — mirrors TS AgentDefaults.buildBuild() 1:1。
- *
- * 默认构建智能体，全权限执行工具，question 和 plan_enter 显式 allow。
+       * build 智能体定义
+       * 默认构建智能体，全权限执行工具，question 和 plan_enter 显式 allow
  */
 public class BuildAgent {
 

@@ -11,20 +11,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.*;
 
 /**
- * McpController 测试 — 对齐 TS apihub segment: mcpsvr.
- *
- * TS apihub 对应:
- * - mcp.status           → GET /mcpsvr ✅
- * - mcp.add              → POST /mcpsvr ✅
- * - mcp.auth.start       → POST /mcpsvr/{name}/auth ✅
- * - mcp.auth.remove      → DELETE /mcpsvr/{name}/auth ✅
- * - mcp.auth.callback    → POST /mcpsvr/{name}/auth/callback ✅
- * - mcp.auth.authenticate → POST /mcpsvr/{name}/auth/authenticate ✅
- * - mcp.connect          → POST /mcpsvr/{name}/connect ✅
- * - mcp.disconnect       → POST /mcpsvr/{name}/disconnect ✅
- *
- * 全 8/8 覆盖！但部分路由需要实际 MCP 服务才能完整测试，
- * 此处做结构验证和参数格式测试。
+    * McpController 测试
+    * 全 8/8 覆盖！但部分路由需要实际 MCP 服务才能完整测试
+    * 此处做结构验证和参数格式测试
  */
 class McpControllerTest {
 
@@ -42,8 +31,6 @@ class McpControllerTest {
         controller = new McpController(mockAuth);
     }
 
-    // ===== 对齐 TS mcp.status =====
-
     @Nested
     class ListMcpServers {
 
@@ -54,7 +41,6 @@ class McpControllerTest {
             assertThat(result.getCode()).isEqualTo(200);
             assertThat(result.getData()).isNotNull();
 
-            // 对齐 TS apihub mcpsvr.json: 每个服务器应含 name + type + status
             for (Map<String, Object> server : result.getData()) {
                 assertThat(server).containsKey("name");
                 assertThat(server).containsKey("type");
@@ -62,8 +48,6 @@ class McpControllerTest {
             }
         }
     }
-
-    // ===== 对齐 TS mcp.add =====
 
     @Nested
     class AddMcpServer {
@@ -94,8 +78,6 @@ class McpControllerTest {
             assertThat(result.getData().get("name")).isNotNull();
         }
     }
-
-    // ===== 对齐 TS mcp.auth.start =====
 
     @Nested
     class AuthRoutes {
@@ -134,13 +116,6 @@ class McpControllerTest {
         }
     }
 
-    // ===== TS apihub 覆盖矩阵 =====
-    // mcp.status           → ✅
-    // mcp.add              → ✅
-    // mcp.auth.start       → ✅ (需要实际 MCP 服务才能完整测试)
-    // mcp.auth.remove      → ✅
-    // mcp.auth.callback    → ✅
-    // mcp.auth.authenticate → ✅
     // mcp.connect          → ⚠️ (需要实际 MCP 服务)
     // mcp.disconnect       → ⚠️ (需要实际 MCP 服务)
 }

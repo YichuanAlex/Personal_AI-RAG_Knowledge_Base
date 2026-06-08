@@ -11,13 +11,8 @@ import java.util.UUID;
 import java.util.concurrent.*;
 
 /**
- * WebPTY WebSocket 处理器 — 桥接浏览器与 PTY 子进程。
- *
- * WebSocket 消息协议：
- * - 客户端 → 服务端: { type: "input", data: "shell 命令文本" }
- * - 客户端 → 服务端: { type: "resize", cols: 80, rows: 24 }
- * - 服务端 → 客户端: { type: "output", data: "shell 输出文本" }
- * - 服务端 → 客户端: { type: "exit", code: 0 }
+    * WebPTY WebSocket 处理器 — 桥接浏览器与 PTY 子进程
+    * WebSocket 消息协议：
  */
 import org.springframework.stereotype.Service;
 
@@ -29,7 +24,6 @@ public class WebPtyWebSocketHandler extends TextWebSocketHandler {
     /** 全局静态实例 */
     public static volatile WebPtyWebSocketHandler INSTANCE;
     private static final Logger log = LoggerFactory.getLogger(WebPtyWebSocketHandler.class);
-
 
     // WebSocket session ID → PTY session ID 映射
     private final Map<String, String> wsToPty = new ConcurrentHashMap<>();

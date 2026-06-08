@@ -9,10 +9,9 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Tests DbQueryTool SQL validation and schema.
- *
- * SQL enforcement tests run without database.
- * Integration tests (actual query execution) require @SpringBootTest.
+    * Tests DbQueryTool SQL validation and schema
+    * SQL enforcement tests run without database
+    * Integration tests (actual query execution) require @SpringBootTest
  */
 class DbQueryToolTest {
 

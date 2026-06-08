@@ -15,8 +15,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 记忆管理路由 — 对齐 TS memory segment。
- * 所有操作委托 MemoryService（含 ContentScanner + AuditLog + 互斥标记 + 衰减过滤）。
+    * 记忆管理路由
+    * 所有操作委托 MemoryService（含 ContentScanner + AuditLog + 互斥标记 + 衰减过滤）
  */
 @RestController
 @RequestMapping("/memory")

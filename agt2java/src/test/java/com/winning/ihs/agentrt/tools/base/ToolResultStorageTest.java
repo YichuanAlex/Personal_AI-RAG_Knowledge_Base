@@ -14,9 +14,8 @@ import java.util.stream.IntStream;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * ToolResultStorage 单元测试 — 验证 claude-code 风格的持久化+预览机制。
- *
- * <p>对应 TruncationTest.java 的测试风格（JUnit5 + AssertJ + @Nested）。</p>
+    * ToolResultStorage 单元测试 — 验证 claude-code 风格的持久化+预览机制
+    * <p>对应 TruncationTest.java 的测试风格（JUnit5 + AssertJ + @Nested）。</p>
  */
 class ToolResultStorageTest {
 
@@ -232,10 +231,10 @@ class ToolResultStorageTest {
         }
     }
 
-    // ---- 辅助方法 ----
+    // ---- 辅助方法 -
 
     /**
-     * 生成指定字符数的大内容（多行文本）。
+        * 生成指定字符数的大内容（多行文本）
      */
     private String generateLargeContent(int targetChars) {
         StringBuilder sb = new StringBuilder();
@@ -248,7 +247,7 @@ class ToolResultStorageTest {
     }
 
     /**
-     * 清理持久化测试文件，避免污染 .run/data/tool-output 目录。
+        * 清理持久化测试文件，避免污染 .run/data/tool-output 目录
      */
     private void cleanupFile(String outputPath) {
         if (outputPath == null) return;

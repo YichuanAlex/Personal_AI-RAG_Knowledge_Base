@@ -18,29 +18,29 @@ import java.util.List;
 import java.util.concurrent.*;
 
 /**
- * 技能发现 — 从远程 URL 下载技能文件并缓存到本地 ~/.cache/agentrt/skills/ 目录。
- * <p>
- * <b>管道流程（3 步）：</b>
- * <ol>
- *   <li>拉取 index.json — HTTP GET 远程索引文件，解析为 JSON</li>
- *   <li>解析技能列表 — 提取 skills 数组中每个条目的 name + files</li>
- *   <li>并发下载 — 使用两层线程池下载所有技能文件</li>
- * </ol>
- * <p>
- * <b>并发策略（两层线程池）：</b>
- * <ul>
- *   <li>外层 skillPool（{@value #SKILL_CONCURRENCY} 线程）— 每个技能一个任务，并发下载不同技能</li>
- *   <li>内层 filePool（{@value #FILE_CONCURRENCY} 线程）— 每个文件一个任务，并发下载同一技能的多个文件</li>
- * </ul>
- * <p>
- * <b>缓存策略：</b>
- * 已存在的本地文件跳过下载（增量更新），目录结构为 {cacheDir}/{skillName}/{file}。
- * <p>
- * <b>容错策略：</b>
- * 单个文件下载失败时该技能整体标记为失败（返回 null），不影响其他技能。
- * SKILL.md 不存在的技能也会被跳过。
- * <p>
- * 非 Spring Bean，由 SkillService.listSkills() 按需 new 出。
+    * 技能发现 — 从远程 URL 下载技能文件并缓存到本地 ~/.cache/agentrt/skills/ 目录
+    * <p>
+    * <b>管道流程（3 步）：</b>
+    * <ol>
+    * <li>拉取 index.json — HTTP GET 远程索引文件，解析为 JSON</li>
+    * <li>解析技能列表 — 提取 skills 数组中每个条目的 name + files</li>
+    * <li>并发下载 — 使用两层线程池下载所有技能文件</li>
+    * </ol>
+    * <p>
+    * <b>并发策略（两层线程池）：</b>
+    * <ul>
+    * <li>外层 skillPool（{@value #SKILL_CONCURRENCY} 线程）— 每个技能一个任务，并发下载不同技能</li>
+    * <li>内层 filePool（{@value #FILE_CONCURRENCY} 线程）— 每个文件一个任务，并发下载同一技能的多个文件</li>
+    * </ul>
+    * <p>
+    * <b>缓存策略：</b>
+    * 已存在的本地文件跳过下载（增量更新），目录结构为 {cacheDir}/{skillName}/{file}
+    * <p>
+    * <b>容错策略：</b>
+    * 单个文件下载失败时该技能整体标记为失败（返回 null），不影响其他技能
+    * SKILL.md 不存在的技能也会被跳过
+    * <p>
+    * 非 Spring Bean，由 SkillService.listSkills() 按需 new 出
  */
 public class SkillDiscovery {
 
@@ -65,17 +65,16 @@ public class SkillDiscovery {
     private final boolean forceRefresh;
 
     /**
-     * 构造 — 默认不强制刷新缓存。
+        * 构造 — 默认不强制刷新缓存
      */
     public SkillDiscovery() {
         this(false);
     }
 
     /**
-     * 构造 — 初始化缓存目录和强制刷新标志。
-     * 缓存目录固定为 ~/.cache/agentrt/skills/，与 XDG Base Directory 规范对齐。
-     *
-     * @param forceRefresh true 时忽略本地缓存，强制从远程重新下载所有文件
+        * 构造 — 初始化缓存目录和强制刷新标志
+        * 缓存目录固定为 ~/.cache/agentrt/skills/，与 XDG Base Directory 规范对齐
+        * @param forceRefresh true 时忽略本地缓存，强制从远程重新下载所有文件
      */
     public SkillDiscovery(boolean forceRefresh) {
         this.forceRefresh = forceRefresh;
@@ -84,20 +83,19 @@ public class SkillDiscovery {
     }
 
     /**
-     * 从远程 URL 拉取技能 — 完整的 3 步管道。
-     * <p>
-     * 步骤：
-     * <ol>
-     *   <li>拉取 index.json — 调用 {@link #fetchIndex}，解析 JSON</li>
-     *   <li>解析技能列表 — 从 skills 数组提取 SkillIndexEntry，过滤缺少 SKILL.md 的条目</li>
-     *   <li>并发下载 — 外层 skillPool（4 线程）并发处理每个技能，
-     *       内层 filePool（8 线程）并发下载同一技能的所有文件</li>
-     * </ol>
-     * <p>
-     * 超时控制：每个技能的下载 Future 有 60 秒超时。
-     *
-     * @param url 指向技能索引的基础 URL（如 https://example.com/.well-known/skills/）
-     * @return 成功下载的技能本地目录列表（绝对路径）；全部失败时返回空列表
+        * 从远程 URL 拉取技能 — 完整的 3 步管道
+        * <p>
+        * 步骤：
+        * <ol>
+        * <li>拉取 index.json — 调用 {@link #fetchIndex}，解析 JSON</li>
+        * <li>解析技能列表 — 从 skills 数组提取 SkillIndexEntry，过滤缺少 SKILL.md 的条目</li>
+        * <li>并发下载 — 外层 skillPool（4 线程）并发处理每个技能
+        * 内层 filePool（8 线程）并发下载同一技能的所有文件</li>
+        * </ol>
+        * <p>
+        * 超时控制：每个技能的下载 Future 有 60 秒超时
+        * @param url 指向技能索引的基础 URL（如 https://example.com/.well-known/skills/）
+        * @return 成功下载的技能本地目录列表（绝对路径）；全部失败时返回空列表
      */
     public List<String> pull(String url) {
         // 规范化 base URL（确保以 "/" 结尾）
@@ -168,10 +166,9 @@ public class SkillDiscovery {
     }
 
     /**
-     * 拉取 index.json — HTTP GET 请求并解析为 Jackson JsonNode。
-     *
-     * @param indexUrl index.json 的完整 URL
-     * @return 解析后的 JSON 根节点；HTTP 非 200 或解析失败时返回 null
+        * 拉取 index.json — HTTP GET 请求并解析为 Jackson JsonNode
+        * @param indexUrl index.json 的完整 URL
+        * @return 解析后的 JSON 根节点；HTTP 非 200 或解析失败时返回 null
      */
     private JsonNode fetchIndex(String indexUrl) {
         try {
@@ -194,10 +191,9 @@ public class SkillDiscovery {
     }
 
     /**
-     * 解析索引中的单个技能条目 — 从 JSON 节点提取 name 和 files 字段。
-     *
-     * @param node JSON 技能节点（需包含 "name" 和 "files" 字段）
-     * @return 解析后的 SkillIndexEntry；缺少必要字段时返回 null
+        * 解析索引中的单个技能条目 — 从 JSON 节点提取 name 和 files 字段
+        * @param node JSON 技能节点（需包含 "name" 和 "files" 字段）
+        * @return 解析后的 SkillIndexEntry；缺少必要字段时返回 null
      */
     private SkillIndexEntry parseIndexEntry(JsonNode node) {
         if (!node.has("name") || !node.has("files")) return null;
@@ -210,15 +206,14 @@ public class SkillDiscovery {
     }
 
     /**
-     * 下载单个技能的全部文件 — 内层线程池并发下载，全部成功后验证 SKILL.md 存在。
-     * <p>
-     * 文件 URL 拼接规则：{host}/{skillName}/{file}（如 https://example.com/skills/my-skill/SKILL.md）
-     * <p>
-     * 容错：任一文件下载失败 → 整个技能返回 null（不返回部分下载结果）。
-     *
-     * @param entry 技能索引条目（含 name + files 列表）
-     * @param host  远程主机基础 URL（不含末尾 "/"）
-     * @return 技能本地目录的绝对路径；下载失败或 SKILL.md 缺失时返回 null
+        * 下载单个技能的全部文件 — 内层线程池并发下载，全部成功后验证 SKILL.md 存在
+        * <p>
+        * 文件 URL 拼接规则：{host}/{skillName}/{file}（如 https://example.com/skills/my-skill/SKILL.md）
+        * <p>
+        * 容错：任一文件下载失败 → 整个技能返回 null（不返回部分下载结果）
+        * @param entry 技能索引条目（含 name + files 列表）
+        * @param host  远程主机基础 URL（不含末尾 "/"）
+        * @return 技能本地目录的绝对路径；下载失败或 SKILL.md 缺失时返回 null
      */
     private String downloadSkill(SkillIndexEntry entry, String host) {
         Path skillRoot = cacheDir.resolve(entry.getName());
@@ -265,14 +260,13 @@ public class SkillDiscovery {
     }
 
     /**
-     * 下载单个文件 — HTTP GET 并写入本地目标路径。
-     * <p>
-     * 缓存优化：目标文件已存在时直接返回 true（跳过下载），实现增量更新。
-     * 下载前自动创建父目录（Files.createDirectories）。
-     *
-     * @param url  文件的完整下载 URL
-     * @param dest 本地目标路径（如 ~/.cache/agentrt/skills/my-skill/SKILL.md）
-     * @return true 下载成功或文件已缓存；false 下载失败（HTTP 非 200 或 IO 异常）
+        * 下载单个文件 — HTTP GET 并写入本地目标路径
+        * <p>
+        * 缓存优化：目标文件已存在时直接返回 true（跳过下载），实现增量更新
+        * 下载前自动创建父目录（Files.createDirectories）
+        * @param url  文件的完整下载 URL
+        * @param dest 本地目标路径（如 ~/.cache/agentrt/skills/my-skill/SKILL.md）
+        * @return true 下载成功或文件已缓存；false 下载失败（HTTP 非 200 或 IO 异常）
      */
     private boolean downloadFile(String url, Path dest) {
         // 缓存优化：已存在且不强制刷新时跳过下载

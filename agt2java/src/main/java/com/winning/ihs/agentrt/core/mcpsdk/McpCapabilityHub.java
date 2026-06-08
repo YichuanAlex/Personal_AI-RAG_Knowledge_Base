@@ -14,10 +14,10 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
- * MCP 能力中枢 — 从已连接的 MCP 客户端聚合工具/提示/资源。
- * 从 McpClientService 中提取的独立类，负责遍历所有客户端并汇总能力列表。
- * 跳过非 connected 状态的客户端，处理聚合过程中的运行时断线。
- * 工具调用执行（含熔断+超时）由 McpClientService.callTool() 统一处理。
+    * MCP 能力中枢 — 从已连接的 MCP 客户端聚合工具/提示/资源
+    * 从 McpClientService 中提取的独立类，负责遍历所有客户端并汇总能力列表
+    * 跳过非 connected 状态的客户端，处理聚合过程中的运行时断线
+    * 工具调用执行（含熔断+超时）由 McpClientService.callTool() 统一处理
  */
 class McpCapabilityHub {
 

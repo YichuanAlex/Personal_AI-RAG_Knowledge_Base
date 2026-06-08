@@ -1,9 +1,9 @@
 package com.winning.ihs.agentrt.sess.flow;
 
 /**
- * Revert marker — mirrors TS Session.Info.revert.
+    * Revert marker
  */
-// 回退标记，对应 TS 侧的 Session.Info.revert，记录回退操作的位置和状态
+// 回退标记
 public class RevertMarker {
     private String messageID; // 回退目标消息标识
     private String partID; // 回退目标分片标识

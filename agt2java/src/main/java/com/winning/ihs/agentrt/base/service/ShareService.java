@@ -12,10 +12,9 @@ import java.time.Instant;
 import java.util.*;
 
 /**
- * 分享管理服务 — 对齐 TS agent/share/Share.ts + ShareStore.ts。
- *
- * 提供 share 创建、保存、列表、删除等完整 CRUD 操作。
- * cluster 模式下写入数据库；standalone 模式下仅写 Storage。
+    * 分享管理服务
+    * 提供 share 创建、保存、列表、删除等完整 CRUD 操作
+    * cluster 模式下写入数据库；standalone 模式下仅写 Storage
  */
 @Service
 public class ShareService {
@@ -32,8 +31,8 @@ public class ShareService {
     }
 
     /**
-     * 创建分享 — 对齐 TS ShareStore.insertShare。
-     * 生成 6 位 shareCode + UUID secret，插入 agentrt_share 表。
+        * 创建分享
+        * 生成 6 位 shareCode + UUID secret，插入 agentrt_share 表
      */
     public Share create(String sessionID, String userId, String messageId, Boolean allowContinueAsk) {
         Share share = new Share();
@@ -52,7 +51,7 @@ public class ShareService {
     }
 
     /**
-     * 通过 shareCode 保存到自己的列表 — 对齐 TS ShareStore.insertSavedShare。
+        * 通过 shareCode 保存到自己的列表
      */
     public ShareSaved saveByCode(String code, String userId, String title) {
         Share share = mapper().getByShareCode(code);
@@ -72,35 +71,35 @@ public class ShareService {
     }
 
     /**
-     * 列出用户已保存的分享 — 对齐 TS ShareStore.listSavedShares。
+        * 列出用户已保存的分享
      */
     public List<ShareSaved> listSaved(String userId) {
         return mapper().listSavedByUser(userId != null ? userId : "usr_default");
     }
 
     /**
-     * 更新 saved 分享标题 — 对齐 TS ShareStore.updateSavedTitleForUser。
+        * 更新 saved 分享标题
      */
     public void updateSavedTitle(String savedId, String title) {
         mapper().updateSavedTitle(savedId, title);
     }
 
     /**
-     * 删除 saved 分享 — 对齐 TS ShareStore.deleteSavedForUser。
+        * 删除 saved 分享
      */
     public void deleteSaved(String savedId) {
         mapper().deleteSaved(savedId);
     }
 
     /**
-     * 获取分享详情 — 对齐 TS ShareStore.getShareById。
+        * 获取分享详情
      */
     public Share getShare(String shareId) {
         return mapper().getById(shareId);
     }
 
     /**
-     * 获取分享数据（session + message + part 导出） — 对齐 TS exportSessionData。
+        * 获取分享数据（session + message + part 导出）
      */
     public List<Map<String, Object>> getShareData(String shareId, String userMessageID) {
         Share share = mapper().getById(shareId);
@@ -137,7 +136,7 @@ public class ShareService {
     }
 
     /**
-     * 删除分享（需 secret 验证） — 对齐 TS ShareStore.deleteShare。
+        * 删除分享（需 secret 验证）
      */
     public boolean deleteShare(String shareId, String secret) {
         Share share = mapper().getById(shareId);
@@ -154,7 +153,7 @@ public class ShareService {
     }
 
     /**
-     * 同步分享 — 对齐 TS ShareSync.sync，简化实现返回成功。
+        * 同步分享
      */
     public Map<String, Object> syncShare(String shareId, String secret) {
         Share share = mapper().getById(shareId);
@@ -168,7 +167,7 @@ public class ShareService {
     }
 
     /**
-     * 生成 6 位 shareCode — 对齐 TS 的短码生成。
+        * 生成 6 位 shareCode
      */
     private String generateShareCode() {
         String chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";

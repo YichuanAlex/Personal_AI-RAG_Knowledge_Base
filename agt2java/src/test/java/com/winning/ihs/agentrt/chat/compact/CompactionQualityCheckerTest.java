@@ -19,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * CompactionQualityChecker JUnit 5 测试类 — 覆盖四项质量校验的所有场景。
+    * CompactionQualityChecker JUnit 5 测试类 — 覆盖四项质量校验的所有场景
  */
 class CompactionQualityCheckerTest {
 

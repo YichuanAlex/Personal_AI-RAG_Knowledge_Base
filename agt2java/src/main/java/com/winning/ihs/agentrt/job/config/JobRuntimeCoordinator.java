@@ -14,7 +14,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 /**
- * cluster + job.enabled 时启动 DB 调度 tick。
+    * cluster + job.enabled 时启动 DB 调度 tick
  */
 @Component
 @ConditionalOnProperty(prefix = "job", name = "enabled", havingValue = "true")

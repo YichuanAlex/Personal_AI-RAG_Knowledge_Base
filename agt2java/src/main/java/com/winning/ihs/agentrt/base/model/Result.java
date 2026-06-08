@@ -1,8 +1,8 @@
 package com.winning.ihs.agentrt.base.model;
 
 /**
- * 通用响应结果封装类 — 包含 code、message、data 三个字段。
- * 提供 success/error 静态工厂方法方便构建。
+    * 通用响应结果封装类 — 包含 code、message、data 三个字段
+    * 提供 success/error 静态工厂方法方便构建
  */
 public class Result<T> {
     private int code; // 状态码（200=成功，500=错误）

@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Multi-edit tool — mirrors TS agent/tools/fs/MultiEditTool.ts 1:1.
+    * Multi-edit tool
  */
 public class MultiEditTool {
 

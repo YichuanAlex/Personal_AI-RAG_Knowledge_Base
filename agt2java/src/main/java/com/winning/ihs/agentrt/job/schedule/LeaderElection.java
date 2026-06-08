@@ -52,7 +52,7 @@ public class LeaderElection {
         }
     }
 
-    /** 库表缺 seed 时自愈（常见于 JPA 建表未跑迁移脚本）。 */
+    /** 库表缺 seed 时自愈（常见于 JPA 建表未跑迁移脚本） */
     private JobLeader bootstrapLeaderRow() {
         Long epoch = AgentRtTime.parse("1970-01-01 08:00:00");
         long seedTs = epoch != null ? epoch : 0L;

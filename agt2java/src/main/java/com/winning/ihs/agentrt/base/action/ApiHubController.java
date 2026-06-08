@@ -12,14 +12,9 @@ import java.nio.file.Files;
 import java.util.*;
 
 /**
- * ApiHub 路由 — 对齐 TS apihub segment: apihub。
- *
- * TS apihub 对应:
- * - GET /openapi.json            → OpenAPI 规范 JSON    ✅
- * - GET /api-console-defaults.json → 控制台默认值 JSON ✅
- *
- * springdoc 已自动在 /agentrt/openapi.json 生成 OpenAPI，
- * 此 Controller 提供无前缀的 /openapi.json 重定向 + 控制台默认值。
+    * ApiHub 路由
+    * springdoc 已自动在 /agentrt/openapi.json 生成 OpenAPI
+    * 此 Controller 提供无前缀的 /openapi.json 重定向 + 控制台默认值
  */
 @RestController
 public class ApiHubController {
@@ -28,8 +23,8 @@ public class ApiHubController {
             LoggerFactory.getLogger(ApiHubController.class);
 
     /**
-     * GET /openapi.json — OpenAPI 规范，对齐 TS ApiHubRoute.handleOpenApiJson。
-     * 从 springdoc 的 OpenApiService 获取规范，或读取已生成的 JSON 文件。
+        * GET /openapi.json — OpenAPI 规范
+        * 从 springdoc 的 OpenApiService 获取规范，或读取已生成的 JSON 文件
      */
     @GetMapping("/openapi.json")
     public Result<Map<String, Object>> getOpenApiJson() {
@@ -57,8 +52,8 @@ public class ApiHubController {
     }
 
     /**
-     * GET /api-console-defaults.json — API 控制台默认值，对齐 TS ApiHubRoute.handleApiConsoleDefaults。
-     * 读取 api-json 目录下的 JSON 文件并合并返回。
+        * GET /api-console-defaults.json — API 控制台默认值
+        * 读取 api-json 目录下的 JSON 文件并合并返回
      */
     @GetMapping("/api-console-defaults.json")
     public Result<Map<String, Object>> getConsoleDefaults() {
@@ -72,7 +67,7 @@ public class ApiHubController {
     }
 
     /**
-     * 加载并合并 api-json 目录下的默认值文件。
+        * 加载并合并 api-json 目录下的默认值文件
      */
     private Map<String, Object> loadApiDefaults() {
         Map<String, Object> merged = new LinkedHashMap<>();
@@ -114,7 +109,7 @@ public class ApiHubController {
     }
 
     /**
-     * 查找 api-json 目录位置。
+        * 查找 api-json 目录位置
      */
     private String findApiJsonDir() {
         // 优先从 classpath 搜索

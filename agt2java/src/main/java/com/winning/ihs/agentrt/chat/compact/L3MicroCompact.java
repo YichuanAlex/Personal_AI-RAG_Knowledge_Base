@@ -11,24 +11,24 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * L3 微压缩 — 不消耗 LLM，时间/计数双重触发，折叠旧的 compactable 工具结果。
- * <p>
- * 触发条件（满足任一）：
- * <ul>
- *   <li>时间触发: 最近 assistant 消息与上一条 assistant 消息间隔 ≥ gapThresholdMinutes</li>
- *   <li>计数触发: compactable 工具结果数量 ≥ compactableThreshold</li>
- * </ul>
- * <p>
- * compactable = 工具状态为 COMPLETED 的结果块
- * <p>
- * 处理逻辑：
- * <ol>
- *   <li>检查触发条件是否满足</li>
- *   <li>从旧到新收集 compactable 工具结果</li>
- *   <li>保留最近 keepCompactable 条不折叠</li>
- *   <li>对其余的，将长结果替换为 "[工具名 完成: 前100字摘要...]"</li>
- *   <li>计算节省的 token</li>
- * </ol>
+    * L3 微压缩 — 不消耗 LLM，时间/计数双重触发，折叠旧的 compactable 工具结果
+    * <p>
+    * 触发条件（满足任一）：
+    * <ul>
+    * <li>时间触发: 最近 assistant 消息与上一条 assistant 消息间隔 ≥ gapThresholdMinutes</li>
+    * <li>计数触发: compactable 工具结果数量 ≥ compactableThreshold</li>
+    * </ul>
+    * <p>
+    * compactable = 工具状态为 COMPLETED 的结果块
+    * <p>
+    * 处理逻辑：
+    * <ol>
+    * <li>检查触发条件是否满足</li>
+    * <li>从旧到新收集 compactable 工具结果</li>
+    * <li>保留最近 keepCompactable 条不折叠</li>
+    * <li>对其余的，将长结果替换为 "[工具名 完成: 前100字摘要...]"</li>
+    * <li>计算节省的 token</li>
+    * </ol>
  */
 public class L3MicroCompact {
 
@@ -42,12 +42,11 @@ public class L3MicroCompact {
     }
 
     /**
-     * 执行微压缩，返回压缩结果。
-     *
-     * @param messages           原始消息列表
-     * @param currentTokenCount  当前 token 使用量
-     * @param modelTokenLimit    模型 token 上限
-     * @return 微压缩结果
+        * 执行微压缩，返回压缩结果
+        * @param messages           原始消息列表
+        * @param currentTokenCount  当前 token 使用量
+        * @param modelTokenLimit    模型 token 上限
+        * @return 微压缩结果
      */
     public L3MicroCompactResult compact(List<ChatMessage> messages, int currentTokenCount, int modelTokenLimit) {
         if (messages == null || messages.isEmpty()) {

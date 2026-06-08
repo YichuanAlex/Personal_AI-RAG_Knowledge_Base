@@ -4,7 +4,7 @@ import jakarta.persistence.*;
 import java.time.Instant;
 
 /**
- * 已保存的分享模型 — 用户收藏的分享记录。
+    * 已保存的分享模型 — 用户收藏的分享记录
  */
 @Entity
 @Table(name = "agentrt_share_saved", indexes = {

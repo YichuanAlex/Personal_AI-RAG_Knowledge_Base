@@ -38,9 +38,8 @@ import com.winning.ihs.agentrt.sess.state.SessionStateTracker;
 import com.winning.ihs.agentrt.msg.core.ChatMessage;
 import com.winning.ihs.agentrt.msg.core.MsgPartType;
 
-
 /**
- * 会话对话与执行路由 — 消息 / 命令 / Shell / 初始化 / 中止。
+    * 会话对话与执行路由 — 消息 / 命令 / Shell / 初始化 / 中止
  */
 @RestController
 @RequestMapping("/session/{sessionID}")
@@ -51,7 +50,7 @@ public class ChatController {
     // ── 消息 ──
 
     /**
-     * POST /message — mirrors TS /:sessionID/message → PromptEntry.prompt
+        * POST /message
      */
     @PostMapping("/message")
     public Result<Map<String, Object>> prompt(@PathVariable String sessionID,
@@ -89,7 +88,7 @@ public class ChatController {
     }
 
     /**
-     * POST /prompt_stream — mirrors TS /:sessionID/prompt_stream (SSE)
+        * POST /prompt_stream
      */
     @PostMapping("/prompt_stream")
     public SseEmitter promptStream(@PathVariable String sessionID,
@@ -123,7 +122,7 @@ public class ChatController {
     }
 
     /**
-     * POST /prompt_async — mirrors TS /:sessionID/prompt_async (fire-and-forget)
+        * POST /prompt_async
      */
     @PostMapping("/prompt_async")
     public ResponseEntity<Void> promptAsync(@PathVariable String sessionID,
@@ -139,10 +138,10 @@ public class ChatController {
             try {
                 PromptService.INSTANCE.prompt(sessionID, request.getContent(), request.getAgent(), resolvedModelId, request.getSystem());
                 // prompt.complete / prompt.error are already broadcast by MainLoopRunner's finally block;
-                // no need to broadcast a duplicate prompt_complete here.
+                // no need to broadcast a duplicate prompt_complete here
             } catch (Exception e) {
-                // Fallback for errors that occur outside MainLoopRunner (e.g., in promptInternal before mainLoop).
-                // MainLoopRunner errors are caught inside its while loop and broadcast prompt_error via SSE.
+                // Fallback for errors that occur outside MainLoopRunner (e.g., in promptInternal before mainLoop)
+                // MainLoopRunner errors are caught inside its while loop and broadcast prompt_error via SSE
                 String stackTrace = e.toString();
                 if (e.getCause() != null) stackTrace += " | Cause: " + e.getCause().toString();
                 GlobalBus.INSTANCE.broadcast("prompt_error", Map.of(
@@ -156,8 +155,8 @@ public class ChatController {
     }
 
     /**
-     * POST /todo/execute_async — 后台执行单条待办 prompt（合成 user 消息，不在会话区展示输入文本）。
-     * 待办队列推进与状态变更由前端编排器负责（PUT /todo/{id}）；本端点只跑一轮 Agent 主循环。
+        * POST /todo/execute_async — 后台执行单条待办 prompt（合成 user 消息，不在会话区展示输入文本）
+        * 待办队列推进与状态变更由前端编排器负责（PUT /todo/{id}）；本端点只跑一轮 Agent 主循环
      */
     @PostMapping("/todo/execute_async")
     public ResponseEntity<Void> executeTodoAsync(@PathVariable String sessionID,
@@ -179,7 +178,7 @@ public class ChatController {
                 try {
                     PromptService.INSTANCE.promptSyntheticUser(
                             sessionID, enrichedContent, request.getAgent(), resolvedModelId, request.getSystem());
-                    // prompt.complete / prompt.error are already broadcast by MainLoopRunner's finally block.
+                    // prompt.complete / prompt.error are already broadcast by MainLoopRunner's finally block
                 } catch (Exception e) {
                     String stackTrace = e.toString();
                     if (e.getCause() != null) stackTrace += " | Cause: " + e.getCause().toString();
@@ -215,8 +214,7 @@ public class ChatController {
     // ── 命令与 Shell ──
 
     /**
-     * POST /command — 执行命名命令（如 init、review、/commit）
-     * 对齐 TS: SessionPrompt.command → PromptCommand.command
+        * POST /command — 执行命名命令（如 init、review、/commit）
      */
     @PostMapping("/command")
     public Result<Map<String, Object>> command(@PathVariable String sessionID,
@@ -266,8 +264,7 @@ public class ChatController {
     }
 
     /**
-     * POST /shell — 执行 shell 命令
-     * 对齐 TS: SessionPrompt.shell → PromptShell.shell
+        * POST /shell — 执行 shell 命令
      */
     @PostMapping("/shell")
     public Result<Map<String, Object>> shell(@PathVariable String sessionID,
@@ -313,8 +310,7 @@ public class ChatController {
     // ── 会话控制 ──
 
     /**
-     * POST /init — 初始化会话（如生成 AGENTS.md）
-     * 对齐 TS: Session.initialize({ sessionID })
+        * POST /init — 初始化会话（如生成 AGENTS.md）
      */
     @PostMapping("/init")
     public Result<Boolean> initSession(@PathVariable String sessionID,
@@ -324,8 +320,7 @@ public class ChatController {
     }
 
     /**
-     * POST /abort — 中止当前推理循环
-     * 对齐 TS: SessionPrompt.cancel(sessionID)
+        * POST /abort — 中止当前推理循环
      */
     @PostMapping("/abort")
     public Result<Boolean> abortSession(@PathVariable String sessionID) {
@@ -341,9 +336,9 @@ public class ChatController {
     // ── 工具方法 ──
 
     /**
-     * 解析 model 字符串（providerID/modelKey 格式），查找 provider 配置中的实际模型 ID。
-     * 与 PromptRequestResolver 逻辑一致，适用于 command/shell 的 Map 请求体。
-     * 返回 [providerID, resolvedModelID]，model 为 null 时返回 null。
+        * 解析 model 字符串（providerID/modelKey 格式），查找 provider 配置中的实际模型 ID
+        * 与 PromptRequestResolver 逻辑一致，适用于 command/shell 的 Map 请求体
+        * 返回 [providerID, resolvedModelID]，model 为 null 时返回 null
      */
     private static String[] resolveModel(String model) {
         if (model == null) return null;

@@ -9,20 +9,18 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 权限规则集构建与合并 — 对应 TS 端 permiss/PermissRules.ts。
- *
- * TS PermissionRules 构建和合并权限规则集：
- * - fromConfig(permission) -> Ruleset：从配置构建规则集
- * - merge(...rulesets) -> combined Ruleset：合并多个规则集
- * - expand(pattern) -> resolved path pattern：展开路径模式
- *
- * Java 适配：纯静态方法，不使用 DI，不使用 Spring 注解。
+    * 权限规则集构建与合并
+    * 构建和合并权限规则集：
+    * - fromConfig(permission) -> Ruleset：从配置构建规则集
+    * - merge(...rulesets) -> combined Ruleset：合并多个规则集
+    * - expand(pattern) -> resolved path pattern：展开路径模式
+    * Java 适配：纯静态方法，不使用 DI，不使用 Spring 注解
  */
 public class PermissRules {
 
     /**
-     * Expand path patterns with ~/ and $HOME/ -- mirrors TS PermissionRules.expand().
-     * In Java, resolves to user home directory.
+        * Expand path patterns with ~/ and $HOME/
+        * In Java, resolves to user home directory
      */
     public static String expand(String pattern) {
         if (pattern.startsWith("~/")) return System.getProperty("user.home") + pattern.substring(1);
@@ -35,11 +33,8 @@ public class PermissRules {
     }
 
     /**
-     * Build ruleset from AgentRTProperties -- 1:1 镜像 TS PermissionRules.fromConfig()。
-     *
-     * 动态遍历 permission 配置的所有条目:
-     * - String 值 → 通配规则 {permission: key, pattern: "*", action: value}
-     * - Map 值 → 展开每个 pattern→action 对
+        * Build ruleset from AgentRTProperties -- 1:1
+        * 动态遍历 permission 配置的所有条目:
      */
     public static Ruleset fromConfig(AgentRTProp properties) {
         Map<String, Object> permRules = properties.getPermission().getRules();
@@ -66,8 +61,8 @@ public class PermissRules {
     }
 
     /**
-     * Merge multiple rulesets into one -- mirrors TS PermissionRules.merge().
-     * Order matters: latter rulesets override earlier ones.
+        * Merge multiple rulesets into one
+        * Order matters: latter rulesets override earlier ones
      */
     public static Ruleset merge(Ruleset... rulesets) {
         List<Rule> merged = new ArrayList<>();

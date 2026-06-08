@@ -10,15 +10,14 @@ import java.util.Map;
 import java.util.regex.Pattern;
 
 /**
- * 类 shell 的通配符匹配（`*` / `?`）与模式表路由。
- * Mirrors TS Wildcard.ts 1:1.
+    * 类 shell 的通配符匹配（`*` / `?`）与模式表路由
  */
 public class Wildcard {
 
     private static final Logger log = LoggerFactory.getLogger(Wildcard.class);
 
     /**
-     * 全串匹配：`pattern` 中 `*`、`?` 按通配语义，其余字符转义为正则。
+        * 全串匹配：`pattern` 中 `*`、`?` 按通配语义，其余字符转义为正则
      */
     public static boolean match(String str, String pattern) {
         String escaped = pattern
@@ -35,7 +34,7 @@ public class Wildcard {
     }
 
     /**
-     * 在按模式键长、字典序排序后的表中，找到最后一个仍匹配 `input` 的值（后者覆盖前者）。
+        * 在按模式键长、字典序排序后的表中，找到最后一个仍匹配 `input` 的值（后者覆盖前者）
      */
     public static Object all(String input, Map<String, Object> patterns) {
         List<Map.Entry<String, Object>> sorted = new ArrayList<>(patterns.entrySet());
@@ -53,7 +52,7 @@ public class Wildcard {
     }
 
     /**
-     * 头词与尾词序列的结构化匹配：首段对 `head`，其余对 `tail` 逐项或 `*` 吞段。
+        * 头词与尾词序列的结构化匹配：首段对 `head`，其余对 `tail` 逐项或 `*` 吞段
      */
     public static Object allStructured(StructuredInput input, Map<String, Object> patterns) {
         List<Map.Entry<String, Object>> sorted = new ArrayList<>(patterns.entrySet());

@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
 
-/** 扫描 jobs 目录下 {@code *.job.yaml} 并幂等 upsert {@code agentrt_job_def}。 */
+/** 扫描 jobs 目录下 {@code *.job.yaml} 并幂等 upsert {@code agentrt_job_def} */
 @Component
 @ConditionalOnProperty(prefix = "job", name = "enabled", havingValue = "true")
 public class JobDefScanner {
@@ -38,7 +38,7 @@ public class JobDefScanner {
         INSTANCE = this;
     }
 
-    /** 扫描数字空间 system / doppel 下的 jobs。 */
+    /** 扫描数字空间 system / doppel 下的 jobs */
     public int scanAll() {
         return scanDgSpaceRepos();
     }
@@ -101,7 +101,7 @@ public class JobDefScanner {
     }
 
     /**
-     * @return upsert 次数（checksum 未变则跳过）
+        * @return upsert 次数（checksum 未变则跳过）
      */
     public int scanDirectory(Path jobsRoot, String scope) {
         if (!Files.isDirectory(jobsRoot)) {

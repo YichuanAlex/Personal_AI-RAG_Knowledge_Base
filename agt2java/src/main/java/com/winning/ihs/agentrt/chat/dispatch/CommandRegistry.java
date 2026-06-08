@@ -10,16 +10,15 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 命令注册中心 — 管理内置命令和自定义命令的定义与查询。
- *
- * 从 PromptCommand.java 提取：BUILTIN_COMMANDS、customCommands、
- * registerCommand()、getCommand()、listCommands()、CommandDefinition、CommandDefinitionBuilder。
+    * 命令注册中心 — 管理内置命令和自定义命令的定义与查询
+    * 从 PromptCommand.java 提取：BUILTIN_COMMANDS、customCommands、
+    * registerCommand()、getCommand()、listCommands()、CommandDefinition、CommandDefinitionBuilder
  */
 public class CommandRegistry {
 
     private static final Logger log = LoggerFactory.getLogger(CommandRegistry.class);
 
-    /** 内置命令定义 — 对应 TS Preset.Default { INIT, REVIEW } */
+    /** 内置命令定义 */
     static final Map<String, CmdDefintion> BUILTIN_COMMANDS = Map.of(
             "init", CmdDefintion.builder()
                     .name("init")
@@ -38,14 +37,13 @@ public class CommandRegistry {
                     .build()
     );
 
-    /** 自定义命令注册表 — 对应 TS config.command entries */
+    /** 自定义命令注册表 */
     private static final Map<String, CmdDefintion> customCommands =
             new java.util.concurrent.ConcurrentHashMap<>();
 
     /**
-     * 注册自定义命令 — 对应 TS config.command[name] entries。
-     *
-     * @param def 命令定义
+        * 注册自定义命令
+        * @param def 命令定义
      */
     public static void registerCommand(CmdDefintion def) {
         customCommands.put(def.getName(), def);
@@ -53,12 +51,10 @@ public class CommandRegistry {
     }
 
     /**
-     * 按名称获取命令定义 — 对应 TS Preset.get(name)。
-     *
-     * 查找顺序：自定义命令 → 内置命令 → Preset 注册表。
-     *
-     * @param name 命令名称（如 "init"、"review"、"/commit"）
-     * @return CommandDefinition，未找到返回 null
+        * 按名称获取命令定义
+        * 查找顺序：自定义命令 → 内置命令 → Preset 注册表
+        * @param name 命令名称（如 "init"、"review"、"/commit"）
+        * @return CommandDefinition，未找到返回 null
      */
     public static CmdDefintion getCommand(String name) {
         String cleanName = name.startsWith("/") ? name.substring(1) : name;
@@ -85,9 +81,8 @@ public class CommandRegistry {
     }
 
     /**
-     * 列出所有可用命令 — 对应 TS Preset.list()。
-     *
-     * @return 所有命令定义列表（内置 + 自定义）
+        * 列出所有可用命令
+        * @return 所有命令定义列表（内置 + 自定义）
      */
     public static List<CmdDefintion> listCommands() {
         List<CmdDefintion> all = new ArrayList<>();

@@ -10,8 +10,7 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Mirrors TS test/session/session-todo.test.ts 1:1.
- * TS Todo.Info 只有 content/status/priority 三字段，无 id。
+    * 只有 content/status/priority 三字段，无 id
  */
 class SessionTodoTest {
 
@@ -20,25 +19,25 @@ class SessionTodoTest {
 
         @Test
         void fillsDefaultPriorityWhenOmitted() {
-            // TS: SessionTodo.Info.parse({ content: "Step 1", status: "pending" })
-            //     → row.priority === "medium" (Zod default)
-            // Java: Info is a POJO; priority defaults to null when not set.
-            // The "medium" default is enforced at the parsing layer (TodoAddTool.parseTodoItem),
-            // not in the POJO itself.
+            // SessionTodo.Info.parse({ content: "Step 1", status: "pending" })
+            // → row.priority === "medium" (Zod default)
+            // Java: Info is a POJO; priority defaults to null when not set
+            // The "medium" default is enforced at the parsing layer (TodoAddTool.parseTodoItem)
+            // not in the POJO itself
             SessionTodo.Info info = new SessionTodo.Info();
             info.setContent("Step 1");
             info.setStatus("pending");
             // Without explicit set, priority should be null (POJO default)
             assertThat(info.getPriority()).isNull();
-            // Applying the TS-equivalent convention: default = "medium"
+            // Applying the
             info.setPriority("medium");
             assertThat(info.getPriority()).isEqualTo("medium");
         }
 
         @Test
         void preservesExplicitPriority() {
-            // TS: SessionTodo.Info.parse({ content: "Step 1", status: "pending", priority: "high" })
-            //     → row.priority === "high"
+            // SessionTodo.Info.parse({ content: "Step 1", status: "pending", priority: "high" })
+            // → row.priority === "high"
             SessionTodo.Info info = new SessionTodo.Info();
             info.setContent("Step 1");
             info.setStatus("pending");

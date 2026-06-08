@@ -12,15 +12,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
- * Mirrors TS test/permission/next.test.ts lines 488-718 1:1.
- *
- * TS tests Permission ask/reply/disabled:
- * - ask: allow resolves immediately, deny throws DeniedError, ask returns pending
- * - reply: once resolves, reject throws RejectedError, always persists and resolves
- * - disabled: cascade reject for same session
- *
- * Java adaptation: PermissAskReply.ask/reply are synchronous.
- * The "ask returns pending request" behavior maps to PermissStore.storePending().
+    * Permission ask/reply/disabled:
+    * - ask: allow resolves immediately, deny throws DeniedError, ask returns pending
+    * - reply: once resolves, reject throws RejectedError, always persists and resolves
+    * - disabled: cascade reject for same session
+    * Java adaptation: PermissAskReply.ask/reply are synchronous
+    * The "ask returns pending request" behavior maps to PermissStore.storePending()
  */
 class PermissAskReplyTest {
 
@@ -34,7 +31,7 @@ class PermissAskReplyTest {
         // Reset approved rules — PermissStore doesn't have clearApproved, but
         // approvedRules list is static. We clear by consuming all pending and
         // the approved list persists. For isolated tests, we need to be aware
-        // of this shared state limitation.
+        // of this shared state limitation
     }
 
     @Nested
@@ -42,7 +39,7 @@ class PermissAskReplyTest {
 
         @Test
         void resolvesImmediatelyWhenActionIsAllow() {
-            // TS: Permission.ask({permission:"bash", patterns:["ls"], ruleset:[{bash,*:allow}]})
+            // Permission.ask({permission:"bash", patterns:["ls"], ruleset:[{bash,*:allow}]})
             PermissionRequest request = new PermissionRequest();
             request.setSessionID("session_test");
             request.setPermission("bash");
@@ -119,7 +116,7 @@ class PermissAskReplyTest {
             PermissAskReply.ask(request, new Ruleset());
 
             // Reply once resolves without throwing
-            // TS: reply({requestID, reply:"once"}) → resolves promise
+            // reply({requestID, reply:"once"}) → resolves promise
             // Java: reply() for "once" just returns normally (no exception)
             PermissAskReply.reply("permission_test1", "once", null);
             // Verify the pending request was consumed

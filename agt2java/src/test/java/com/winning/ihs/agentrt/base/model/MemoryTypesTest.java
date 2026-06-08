@@ -6,12 +6,10 @@ import org.junit.jupiter.api.Nested;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Mirrors TS test/memory/memory-types.test.ts 1:1.
- *
- * Tests Memory.validatePath() -- assumes this static method will be added
- * to the Java Memory class by another agent, matching the TS API:
- *   static boolean validatePath(String p)
- *   Pattern: ^(MEMORY|memory/\d{4}-\d{2}-\d{2}(-[a-z0-9-]+)?)$
+    * Tests Memory.validatePath() -- assumes this static method will be added
+    * to the Java Memory class by another agent
+    * static boolean validatePath(String p)
+    * Pattern: ^(MEMORY|memory/\d{4}-\d{2}-\d{2}(-[a-z0-9-]+)?)$
  */
 class MemoryTypesTest {
 

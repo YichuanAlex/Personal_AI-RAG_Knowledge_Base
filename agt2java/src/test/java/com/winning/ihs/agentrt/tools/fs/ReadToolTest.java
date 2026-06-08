@@ -12,9 +12,7 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Mirrors TS test/tool/read.test.ts 1:1.
- *
- * Tests ReadTool.read() method for file reading, truncation, and path permissions.
+    * Tests ReadTool.read() method for file reading, truncation, and path permissions
  */
 class ReadToolTest {
 

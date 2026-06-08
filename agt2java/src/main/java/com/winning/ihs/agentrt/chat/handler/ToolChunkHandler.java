@@ -14,7 +14,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
- * 处理流式工具输入生命周期（pending/running）。
+    * 处理流式工具输入生命周期（pending/running）
  */
 final class ToolChunkHandler {
     private static final Logger log = LoggerFactory.getLogger(ToolChunkHandler.class);

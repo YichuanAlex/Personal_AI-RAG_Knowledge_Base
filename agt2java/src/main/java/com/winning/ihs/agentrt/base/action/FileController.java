@@ -13,12 +13,7 @@ import java.nio.file.Path;
 import java.util.*;
 
 /**
- * File 路由 — 对齐 TS apihub segment: file。
- *
- * TS apihub 对应:
- * - file.list   → GET /file?path=          ✅
- * - file.read   → GET /file/content?path=   ✅
- * - file.status → GET /file/status          ✅
+    * File 路由
  */
 @RestController
 @RequestMapping("/file")
@@ -28,8 +23,8 @@ public class FileController {
             LoggerFactory.getLogger(FileController.class);
 
     /**
-     * GET /file — 列出文件目录树，对齐 TS file.list。
-     * 递归读取目录结构，限制 maxDepth=3。
+        * GET /file — 列出文件目录树
+        * 递归读取目录结构，限制 maxDepth=3
      */
     @GetMapping
     public Result<List<Map<String, Object>>> fileList(
@@ -55,8 +50,8 @@ public class FileController {
     }
 
     /**
-     * GET /file/content — 读取文件内容，对齐 TS file.read。
-     * 支持 withDiff 参数获取 git diff。
+        * GET /file/content — 读取文件内容
+        * 支持 withDiff 参数获取 git diff
      */
     @GetMapping("/content")
     public Result<Map<String, Object>> fileContent(
@@ -105,8 +100,8 @@ public class FileController {
     }
 
     /**
-     * GET /file/status — 获取 git 变更状态，对齐 TS file.status。
-     * 返回所有 modified/added/deleted 文件列表。
+        * GET /file/status — 获取 git 变更状态
+        * 返回所有 modified/added/deleted 文件列表
      */
     @GetMapping("/status")
     public Result<List<Map<String, Object>>> fileStatus(

@@ -10,7 +10,7 @@ import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
- * 从 Spring AI 流式 {@link ChatResponse} 各层 metadata 提取 token 用量（兼容 DashScope OpenAI 兼容模式）。
+    * 从 Spring AI 流式 {@link ChatResponse} 各层 metadata 提取 token 用量（兼容 DashScope OpenAI 兼容模式）
  */
 final class UsageExtractor {
 

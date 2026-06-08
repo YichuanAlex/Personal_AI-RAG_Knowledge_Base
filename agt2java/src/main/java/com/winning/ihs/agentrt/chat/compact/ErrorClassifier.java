@@ -6,18 +6,18 @@ import org.slf4j.LoggerFactory;
 import java.util.List;
 
 /**
- * 错误分类器 — 从 LLM 提供商的错误消息中识别 PTL (Prompt Too Long) 及其他错误类型。
- * <p>
- * 覆盖多个 LLM 提供商的错误格式：
- *   OpenAI: "prompt is too long", "context length exceeded", "maximum context length",
- *           "too many tokens", "token limit exceeded"
- *   Anthropic: "prompt is too long", "input is too long"
- *   Google/Gemini: "context length exceeded"
- *   DashScope/Qwen: "超出上下文长度", "输入过长", "token 数超限",
- *                   "range of input length", "input_too_long", "输入长度"
- *   通用: "400 Bad Request"（含 token/context/length/长度 等关键词时）
- * <p>
- * 分类优先级：PTL > RATE_LIMIT > SERVER_ERROR > NETWORK_ERROR > UNKNOWN
+    * 错误分类器 — 从 LLM 提供商的错误消息中识别 PTL (Prompt Too Long) 及其他错误类型
+    * <p>
+    * 覆盖多个 LLM 提供商的错误格式：
+    * OpenAI: "prompt is too long", "context length exceeded", "maximum context length"
+    * "too many tokens", "token limit exceeded"
+    * Anthropic: "prompt is too long", "input is too long"
+    * Google/Gemini: "context length exceeded"
+    * DashScope/Qwen: "超出上下文长度", "输入过长", "token 数超限"
+    * "range of input length", "input_too_long", "输入长度"
+    * 通用: "400 Bad Request"（含 token/context/length/长度 等关键词时）
+    * <p>
+    * 分类优先级：PTL > RATE_LIMIT > SERVER_ERROR > NETWORK_ERROR > UNKNOWN
  */
 public class ErrorClassifier {
 
@@ -85,13 +85,12 @@ public class ErrorClassifier {
     }
 
     /**
-     * 对错误消息字符串进行分类。
-     * <p>
-     * 分类优先级：PTL > RATE_LIMIT > SERVER_ERROR > NETWORK_ERROR > UNKNOWN。
-     * PTL 特殊规则："400 Bad Request" 仅当同时含 token/context 关键词时才归类为 PTL。
-     *
-     * @param errorMessage 错误消息字符串
-     * @return 错误分类结果
+        * 对错误消息字符串进行分类
+        * <p>
+        * 分类优先级：PTL > RATE_LIMIT > SERVER_ERROR > NETWORK_ERROR > UNKNOWN
+        * PTL 特殊规则："400 Bad Request" 仅当同时含 token/context 关键词时才归类为 PTL
+        * @param errorMessage 错误消息字符串
+        * @return 错误分类结果
      */
     public static ErrorClassification classify(String errorMessage) {
         if (errorMessage == null || errorMessage.isEmpty()) {
@@ -129,14 +128,13 @@ public class ErrorClassifier {
     }
 
     /**
-     * 判断错误消息是否为 PTL 错误。
-     * <p>
-     * 匹配规则：
-     * 1. 直接匹配 PTL_KEYWORDS 中的任一关键词
-     * 2. 含 "400 bad request" 时，还需同时含 token/context 关键词才算 PTL
-     *
-     * @param lowerMessage 已转为小写的错误消息
-     * @return true 表示是 PTL 错误
+        * 判断错误消息是否为 PTL 错误
+        * <p>
+        * 匹配规则：
+        * 1. 直接匹配 PTL_KEYWORDS 中的任一关键词
+        * 2. 含 "400 bad request" 时，还需同时含 token/context 关键词才算 PTL
+        * @param lowerMessage 已转为小写的错误消息
+        * @return true 表示是 PTL 错误
      */
     private static boolean isPtl(String lowerMessage) {
         // 规则 1：直接匹配 PTL 关键词
@@ -157,11 +155,10 @@ public class ErrorClassifier {
     }
 
     /**
-     * 通用关键词匹配 — 检查消息是否包含关键词列表中的任一关键词。
-     *
-     * @param lowerMessage 已转为小写的消息
-     * @param keywords     关键词列表（均为小写）
-     * @return true 表示匹配到任一关键词
+        * 通用关键词匹配 — 检查消息是否包含关键词列表中的任一关键词
+        * @param lowerMessage 已转为小写的消息
+        * @param keywords     关键词列表（均为小写）
+        * @return true 表示匹配到任一关键词
      */
     private static boolean matchesAny(String lowerMessage, List<String> keywords) {
         for (String keyword : keywords) {

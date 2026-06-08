@@ -11,21 +11,18 @@ import java.util.concurrent.atomic.AtomicReference;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Mirrors TS test/mcp/oauth-browser.test.ts 1:1.
- *
- * TS tests MCP OAuth browser flow:
- * - BrowserOpenFailed event published when open() throws
- * - BrowserOpenFailed NOT published when open() succeeds
- * - open() called with authorization URL
- *
- * Java adaptation: MCP BrowserOpenFailed event is defined via BusEvent.
- * Since the browser open mechanism is not fully implemented in Java yet,
- * tests verify the event publishing mechanism and the event definitions
- * that will be used when browser open is implemented.
+    * MCP OAuth browser flow:
+    * - BrowserOpenFailed event published when open() throws
+    * - BrowserOpenFailed NOT published when open() succeeds
+    * - open() called with authorization URL
+    * Java adaptation: MCP BrowserOpenFailed event is defined via BusEvent
+    * Since the browser open mechanism is not fully implemented in Java yet
+    * tests verify the event publishing mechanism and the event definitions
+    * that will be used when browser open is implemented
  */
 class McpOAuthBrowserTest {
 
-    // Define BrowserOpenFailed event — mirrors TS MCP.BrowserOpenFailed
+    // Define BrowserOpenFailed event
     private static final BusEvent.Definition<BrowserOpenFailedProperties> BROWSER_OPEN_FAILED =
             BusEvent.define("mcp.browser_open_failed", BrowserOpenFailedProperties.class);
 
@@ -39,7 +36,7 @@ class McpOAuthBrowserTest {
 
         @Test
         void browserOpenFailedEventIsPublishedWhenOpenThrows() {
-            // TS: when open() fails to launch browser (xdg-open ENOENT),
+            // when open() fails to launch browser (xdg-open ENOENT)
             // MCP publishes BrowserOpenFailed event
             List<BrowserOpenFailedProperties> events = new ArrayList<>();
 
@@ -48,7 +45,7 @@ class McpOAuthBrowserTest {
                 events.add(props);
             });
 
-            // Simulate publishing BrowserOpenFailed — mirrors TS MCP behavior when open() fails
+            // Simulate publishing BrowserOpenFailed
             Bus.publish(BROWSER_OPEN_FAILED, new BrowserOpenFailedProperties("test-oauth-server", "https://auth.example.com"));
 
             assertThat(events).hasSize(1);
@@ -64,7 +61,7 @@ class McpOAuthBrowserTest {
 
         @Test
         void browserOpenFailedEventIsNotPublishedWhenOpenSucceeds() {
-            // TS: when open() succeeds, no BrowserOpenFailed event is published
+            // when open() succeeds, no BrowserOpenFailed event is published
             List<BrowserOpenFailedProperties> events = new ArrayList<>();
 
             Runnable unsubscribe = Bus.subscribe(BROWSER_OPEN_FAILED, payload -> {
@@ -86,7 +83,7 @@ class McpOAuthBrowserTest {
 
         @Test
         void openIsCalledWithAuthorizationUrl() {
-            // TS: verifies open() was called with a URL containing https://
+            // verifies open() was called with a URL containing https://
             AtomicReference<String> openCalledWith = new AtomicReference<>();
 
             // Simulate: MCP.authenticate sets openCalledWith to the auth URL
@@ -98,7 +95,7 @@ class McpOAuthBrowserTest {
         }
     }
 
-    /** BrowserOpenFailed properties — mirrors TS MCP BrowserOpenFailed event shape */
+    /** BrowserOpenFailed properties */
     static class BrowserOpenFailedProperties {
         public String mcpName;
         public String url;

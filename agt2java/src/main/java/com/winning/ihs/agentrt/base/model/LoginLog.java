@@ -3,7 +3,7 @@ package com.winning.ihs.agentrt.base.model;
 import jakarta.persistence.*;
 
 /**
- * 登录日志模型 — 对应 agentrt_login_log 表。
+    * 登录日志模型 — 对应 agentrt_login_log 表
  */
 @Entity
 @Table(name = "agentrt_login_log", indexes = {

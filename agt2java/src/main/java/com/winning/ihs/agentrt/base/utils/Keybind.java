@@ -4,19 +4,17 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Keybind utility — mirrors TS base/util/Keybind.ts 1:1.
- *
- * TS Keybind provides:
- * - Info: keybind info record (ctrl, meta, shift, super, leader, name)
- * - toString(info): converts info to string format
- * - match(a, b): checks if two keybind infos match
- * - parse(input): parses keybind string into Info array
- *
- * Java adaptation: structural 1:1 alignment using standard Java conventions.
+    * Keybind utility
+    * provides:
+    * - Info: keybind info record (ctrl, meta, shift, super, leader, name)
+    * - toString(info): converts info to string format
+    * - match(a, b): checks if two keybind infos match
+    * - parse(input): parses keybind string into Info array
+    * Java adaptation: structural 1:1 alignment using standard Java conventions
  */
 public class Keybind {
 
-    // ===== Info — 快捷键信息记录（对齐 TS Keybind.Info） =====
+    // ===== Info — 快捷键信息记录 =====
 
     public static class Info {
         private boolean ctrl; // Ctrl 修饰键
@@ -51,7 +49,7 @@ public class Keybind {
         public void setName(String name) { this.name = name != null ? name : ""; }
     }
 
-    // ===== toString — 将 Info 转为字符串格式（对齐 TS Keybind.toString） =====
+    // ===== toString — 将 Info 转为字符串格式 =====
 
     /** 将快捷键 Info 转为人类可读字符串（如 "ctrl+alt+x"、"<leader> ctrl+x"） */
     public static String toString(Info info) {
@@ -83,7 +81,7 @@ public class Keybind {
         return parts.stream().reduce((a, b) -> a + " " + b).orElse("");
     }
 
-    // ===== match — 判断两个快捷键 Info 是否匹配（对齐 TS Keybind.match） =====
+    // ===== match — 判断两个快捷键 Info 是否匹配 =====
 
     /** 判断两个快捷键 Info 是否完全匹配（修饰键 + 键名） */
     public static boolean match(Info a, Info b) {
@@ -95,7 +93,7 @@ public class Keybind {
                 && a.getName().equals(b.getName());
     }
 
-    // ===== parse — 将字符串解析为快捷键 Info 数组（对齐 TS Keybind.parse） =====
+    // ===== parse — 将字符串解析为快捷键 Info 数组 =====
 
     /** 已知的修饰键列表 */
     private static final List<String> KNOWN_MODIFIERS = List.of("ctrl", "alt", "meta", "shift", "super");

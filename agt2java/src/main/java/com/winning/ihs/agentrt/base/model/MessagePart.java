@@ -25,7 +25,7 @@ import java.util.Map;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 /**
- * 消息分片 — JPA 表 agentrt_part（对齐 TS）+ 协议字段（存 data JSON）。
+    * 消息分片 — JPA 表 agentrt_part+ 协议字段（存 data JSON）
  */
 @Entity
 @Table(name = "agentrt_part", indexes = {

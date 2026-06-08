@@ -4,20 +4,17 @@ import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
- * Abort 工具 — 对齐 TS AbortUtil.ts 1:1。
- *
- * 方法：after(ms)、afterAny(ms, ...signals)
- * TS 还导出 abortAfter = AbortUtil.after、abortAfterAny = AbortUtil.afterAny
- *
- * Java 适配：使用 AtomicBoolean 作为中断标志 + Timer 实现超时。
+    * Abort 工具
+    * 方法：after(ms)、afterAny(ms, ...signals)
+    * TS 还导出 abortAfter = AbortUtil.after、abortAfterAny = AbortUtil.afterAny
+    * Java 适配：使用 AtomicBoolean 作为中断标志 + Timer 实现超时
  */
 public class AbortUtil {
 
     /**
-     * 创建指定毫秒数后自动中断的 AbortController — 对齐 TS AbortUtil.after(ms)。
-     *
-     * 返回 { controller, signal, clearTimeout }
-     * Java 中使用 AtomicBoolean 作为中断标志 + ScheduledExecutorService 实现超时。
+        * 创建指定毫秒数后自动中断的 AbortController
+        * 返回 { controller, signal, clearTimeout }
+        * Java 中使用 AtomicBoolean 作为中断标志 + ScheduledExecutorService 实现超时
      */
     public static AbortResult after(long ms) {
         AtomicBoolean aborted = new AtomicBoolean(false);
@@ -39,10 +36,9 @@ public class AbortUtil {
     }
 
     /**
-     * 组合超时信号与任意数量的外部中断信号 — 对齐 TS AbortUtil.afterAny(ms, ...signals)。
-     *
-     * 返回 { signal, clearTimeout }
-     * 任何一个信号中断时，组合信号也会中断。
+        * 组合超时信号与任意数量的外部中断信号
+        * 返回 { signal, clearTimeout }
+        * 任何一个信号中断时，组合信号也会中断
      */
     public static AbortAnyResult afterAny(long ms, AtomicBoolean... signals) {
         AtomicBoolean combined = new AtomicBoolean(false);
@@ -83,8 +79,8 @@ public class AbortUtil {
     // ===== 结果类型 =====
 
     /**
-     * after() 的返回结果 — 对齐 TS return { controller, signal, clearTimeout }。
-     * Java 中 controller 和 signal 均为 AtomicBoolean（中断标志）。
+        * after() 的返回结果
+        * Java 中 controller 和 signal 均为 AtomicBoolean（中断标志）
      */
     public static class AbortResult {
         public final AtomicBoolean controller;
@@ -104,7 +100,7 @@ public class AbortUtil {
     }
 
     /**
-     * afterAny() 的返回结果 — 对齐 TS return { signal, clearTimeout }。
+        * afterAny() 的返回结果
      */
     public static class AbortAnyResult {
         public final AtomicBoolean signal;
@@ -117,7 +113,7 @@ public class AbortUtil {
 
     }
 
-    // ===== 便捷别名（对齐 TS abortAfter = AbortUtil.after） =====
+    // ===== 便捷别名 =====
 
     /** 便捷别名：abortAfter(ms) = after(ms) */
     public static AbortResult abortAfter(long ms) {

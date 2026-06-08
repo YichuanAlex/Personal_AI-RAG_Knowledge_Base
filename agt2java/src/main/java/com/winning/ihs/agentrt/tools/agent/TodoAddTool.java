@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 待办写入工具 — 向当前会话追加待办（逐条或批量），持久化由 {@link SessionTodo#add} 完成。
+    * 待办写入工具 — 向当前会话追加待办（逐条或批量），持久化由 {@link SessionTodo#add} 完成
  */
 public class TodoAddTool {
 

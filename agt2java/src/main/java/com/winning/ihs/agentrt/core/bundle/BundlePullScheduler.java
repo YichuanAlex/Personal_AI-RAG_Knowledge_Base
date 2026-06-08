@@ -21,7 +21,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 
-/** 定时拉取 dgspace 三仓并失效 Bundle 缓存。 */
+/** 定时拉取 dgspace 三仓并失效 Bundle 缓存 */
 @Component
 public class BundlePullScheduler implements SchedulingConfigurer {
 

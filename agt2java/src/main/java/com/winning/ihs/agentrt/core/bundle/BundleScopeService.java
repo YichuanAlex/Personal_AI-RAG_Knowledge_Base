@@ -15,7 +15,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
 /**
- * 数字空间 v3 — 按会话 Scope 加载并缓存 ScopedBundle。
+    * 数字空间 v3 — 按会话 Scope 加载并缓存 ScopedBundle
  */
 @Service
 public class BundleScopeService {
@@ -60,7 +60,7 @@ public class BundleScopeService {
         return getCurrentBundle().mcpServerNames();
     }
 
-    /** 连接当前 Scope 内（含 platform YAML）尚未连接的 MCP。 */
+    /** 连接当前 Scope 内（含 platform YAML）尚未连接的 MCP */
     public void ensureScopeMcpsConnected() {
         if (McpClientService.INSTANCE == null) {
             return;

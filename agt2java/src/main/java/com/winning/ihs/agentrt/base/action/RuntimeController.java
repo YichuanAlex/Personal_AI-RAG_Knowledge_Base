@@ -17,16 +17,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 /**
- * Runtime API routes — mirrors TS /runtime routes 1:1.
- *
- * TS apihub 对应:
- * - tool.ids          → GET /runtime/tool/ids       ✅
- * - tool.list         → GET /runtime/tool            ✅
- * - worktree.list     → GET /runtime/worktree        ✅ (新增)
- * - worktree.create   → POST /runtime/worktree       ✅ (新增)
- * - worktree.remove   → DELETE /runtime/worktree     ✅ (新增)
- * - worktree.reset    → POST /runtime/worktree/reset ✅ (新增)
- * - resource.list     → GET /runtime/resource        ✅ (新增)
+    * Runtime API routes
  */
 @RestController
 @RequestMapping("/runtime")
@@ -38,7 +29,7 @@ public class RuntimeController {
     // ===== Tool Routes =====
 
     /**
-     * GET /runtime/tool/ids — 获取所有工具 ID 列表
+        * GET /runtime/tool/ids — 获取所有工具 ID 列表
      */
     @GetMapping("/tool/ids")
     public Result<List<String>> toolIds() {
@@ -46,7 +37,7 @@ public class RuntimeController {
     }
 
     /**
-     * GET /runtime/tool — 获取所有工具的详细定义列表（含名称、描述、参数 Schema）
+        * GET /runtime/tool — 获取所有工具的详细定义列表（含名称、描述、参数 Schema）
      */
     @GetMapping("/tool")
     public Result<List<Map<String, Object>>> toolList(
@@ -67,11 +58,11 @@ public class RuntimeController {
         return Result.success(tools);
     }
 
-    // ===== Worktree Routes — 对齐 TS runtime.json worktree 操作 =====
+    // ===== Worktree Routes
 
     /**
-     * GET /runtime/worktree — 列出 worktree，对齐 TS worktree.list。
-     * 调用 git worktree list --porcelain 解析当前项目的 worktree 列表。
+        * GET /runtime/worktree — 列出 worktree
+        * 调用 git worktree list --porcelain 解析当前项目的 worktree 列表
      */
     @GetMapping("/worktree")
     public Result<List<Map<String, Object>>> worktreeList() {
@@ -115,8 +106,8 @@ public class RuntimeController {
     }
 
     /**
-     * POST /runtime/worktree — 创建 worktree，对齐 TS worktree.create。
-     * 接收 { name, startCommand }，调用 git worktree add 创建新的工作树。
+        * POST /runtime/worktree — 创建 worktree
+        * 接收 { name, startCommand }，调用 git worktree add 创建新的工作树
      */
     @PostMapping("/worktree")
     public Result<Map<String, Object>> worktreeCreate(@RequestBody Map<String, Object> body) {
@@ -141,8 +132,8 @@ public class RuntimeController {
     }
 
     /**
-     * DELETE /runtime/worktree — 删除 worktree，对齐 TS worktree.remove。
-     * 接收 { directory }，调用 git worktree remove --force 删除。
+        * DELETE /runtime/worktree — 删除 worktree
+        * 接收 { directory }，调用 git worktree remove --force 删除
      */
     @DeleteMapping("/worktree")
     public Result<Boolean> worktreeRemove(@RequestBody Map<String, String> body) {
@@ -161,8 +152,8 @@ public class RuntimeController {
     }
 
     /**
-     * POST /runtime/worktree/reset — 重置 worktree，对齐 TS worktree.reset。
-     * 接收 { directory }，在指定 worktree 中执行 git reset --hard。
+        * POST /runtime/worktree/reset — 重置 worktree
+        * 接收 { directory }，在指定 worktree 中执行 git reset --hard
      */
     @PostMapping("/worktree/reset")
     public Result<Boolean> worktreeReset(@RequestBody Map<String, String> body) {
@@ -189,7 +180,7 @@ public class RuntimeController {
     // ===== VCS & Path — 运行环境信息 =====
 
     /**
-     * GET /runtime/vcs — 获取版本控制系统信息（当前分支等）
+        * GET /runtime/vcs — 获取版本控制系统信息（当前分支等）
      */
     @GetMapping("/vcs")
     public Result<Map<String, String>> getVcs() {
@@ -220,7 +211,7 @@ public class RuntimeController {
     }
 
     /**
-     * GET /runtime/path — 获取路径信息（home, state, config, worktree, directory）
+        * GET /runtime/path — 获取路径信息（home, state, config, worktree, directory）
      */
     @GetMapping("/path")
     public Result<Map<String, String>> getPaths() {
@@ -242,12 +233,11 @@ public class RuntimeController {
     // ===== Resource Route =====
 
     /**
-     * GET /runtime/resource — MCP 资源列表，对齐 TS experimental.resource.list。
-     * 从所有已连接的 MCP server 获取资源列表。
+        * GET /runtime/resource — MCP 资源列表
+        * 从所有已连接的 MCP server 获取资源列表
      */
     @GetMapping("/resource")
     public Result<Map<String, Object>> resourceList() {
-        // 对齐 TS: MCP.resources() — 从连接的 MCP server 获取资源
         Map<String, Object> resources = new LinkedHashMap<>();
         try {
             var clients = McpClientService.INSTANCE.listClients();

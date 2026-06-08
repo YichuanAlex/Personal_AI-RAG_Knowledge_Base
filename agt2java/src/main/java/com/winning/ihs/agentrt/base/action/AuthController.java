@@ -19,9 +19,8 @@ import com.winning.ihs.agentrt.core.project.Instance;
 import com.winning.ihs.agentrt.core.provider.ProviderAuthManager;
 
 /**
- * Auth + Instance HTTP 路由 — 从 RootController 拆分。
- *
- * 挂载在 /agentrt，提供鉴权设置/移除及实例销毁操作。
+    * Auth + Instance HTTP 路由 — 从 RootController 拆分
+    * 挂载在 /agentrt，提供鉴权设置/移除及实例销毁操作
  */
 @RestController
 @RequestMapping("/")
@@ -30,8 +29,7 @@ public class AuthController {
     private static final Logger log = LoggerFactory.getLogger(AuthController.class);
 
     /**
-     * PUT /auth/{providerID} — 设置鉴权凭据
-     * 对齐 TS: Auth.set(providerID, info) → true
+        * PUT /auth/{providerID} — 设置鉴权凭据
      */
     @PutMapping("/auth/{providerID}")
     public Result<Boolean> setAuth(@PathVariable String providerID,
@@ -50,8 +48,7 @@ public class AuthController {
     }
 
     /**
-     * DELETE /auth/{providerID} — 移除鉴权凭据
-     * 对齐 TS: Auth.remove(providerID) → true
+        * DELETE /auth/{providerID} — 移除鉴权凭据
      */
     @DeleteMapping("/auth/{providerID}")
     public Result<Boolean> removeAuth(@PathVariable String providerID) {
@@ -61,8 +58,7 @@ public class AuthController {
     }
 
     /**
-     * POST /instance/dispose — 清理并释放当前实例资源
-     * 对齐 TS: Instance.dispose() → true
+        * POST /instance/dispose — 清理并释放当前实例资源
      */
     @PostMapping("/instance/dispose")
     public Result<Boolean> disposeInstance() {

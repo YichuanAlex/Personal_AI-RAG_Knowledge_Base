@@ -15,35 +15,28 @@ import java.util.Map;
 import com.winning.ihs.agentrt.base.model.MessagePart;
 import com.winning.ihs.agentrt.msg.core.MsgPartType;
 
-
 /**
- * Post-loop cleanup handler. Mirrors TS AfterLoopHandler.
- *
- * TS AfterLoopHandler.run(ctx) does:
- * 1. If ctx.snapshot exists → generate patch from snapshot, write PatchPart
- * 2. Finalize all incomplete tool parts (status != completed && status != error) → set error
- * 3. Write finish on assistant message (time.completed)
- * 4. Return "compact" | "stop" | "continue" based on:
- *    - ctx.needsCompaction → "compact"
- *    - ctx.blocked → "stop"
- *    - assistantMessage.error → "stop"
- *    - otherwise → "continue"
+    * Post-loop cleanup handler
+    * TS AfterLoopHandler.run(ctx) does:
+    * 1. If ctx.snapshot exists → generate patch from snapshot, write PatchPart
+    * 2. Finalize all incomplete tool parts (status != completed && status != error) → set error
+    * 3. Write finish on assistant message (time.completed)
+    * 4. Return "compact" | "stop" | "continue" based on:
  */
 public class AfterLoopHandler {
     private static final Logger log = LoggerFactory.getLogger(AfterLoopHandler.class);
 
-
     /**
-     * Run post-loop cleanup. Mirrors TS AfterLoopHandler.run(ctx).
+        * Run post-loop cleanup
      */
     public static AfterLoopResult run(ProcessorContext ctx) {
-        // 1. Finalize incomplete tool parts (mirrors TS AfterLoopHandler incomplete tool cleanup)
+        // 1. Finalize incomplete tool parts (
         List<MessagePart> parts = ctx.getAssistantMessage().getParts();
         for (MessagePart part : parts) {
             if (part.getType() == MsgPartType.TOOL && part.getState() != null) {
                 ToolState.ToolStatus status = part.getState().getStatus();
                 if (status != ToolState.ToolStatus.COMPLETED && status != ToolState.ToolStatus.ERROR) {
-                    // Mark as error — "Tool execution aborted" (mirrors TS)
+                    // Mark as error — "Tool execution aborted" (
                     ToolState errorState = ToolState.error(
                             part.getState().getInput(),
                             "Tool execution aborted",
@@ -57,7 +50,7 @@ public class AfterLoopHandler {
             }
         }
 
-        // 2. Write finish on assistant message (mirrors TS ctx.input.assistantMessage.time.completed)
+        // 2. Write finish on assistant message (
         MessageInfo info = ctx.getAssistantMessage().getInfo();
         info.setUpdatedAt(System.currentTimeMillis());
         if (info.getFinish() == null) {
@@ -75,7 +68,7 @@ public class AfterLoopHandler {
         // Broadcast final message.updated so frontend knows the assistant turn is finished
         ctx.emitMessageUpdated(info);
 
-        // 3. Determine result (mirrors TS return logic)
+        // 3. Determine result (
         if (ctx.isNeedsCompaction()) return AfterLoopResult.COMPACT;
         if (ctx.isBlocked()) return AfterLoopResult.STOP;
         if (info.getError() != null) return AfterLoopResult.STOP;

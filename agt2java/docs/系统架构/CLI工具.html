@@ -211,7 +211,7 @@
 <body>
 
 <h1>灵犀智能体平台 · Bundle 外部 CLI 工具架构</h1>
-<p class="page-meta">索引 + Python CLI 包 + JSON 信封 · v0.1 · mdt-agt mail(2) + tfs(14) 已落地</p>
+<p class="page-meta">tool.yaml cli-package · dgspace 扫描 · cli_search/cli_tool 已接入 · v0.2 · system_mail(2) + system_tfs(14)</p>
 
 <div class="main-layout">
 
@@ -220,27 +220,27 @@
 
 <!-- Bundle 层 -->
 <div class="layer bundle">
-  <div class="layer-header">Bundle 层 — tools/ + cli-index.yaml</div>
+  <div class="layer-header">Bundle 层 — dgspace tools/ + tool.yaml</div>
   <div class="group">
-    <div class="group-title">ihsmdt/mdt-agt/tools · apiVersion: agentrt.cli-index/v1</div>
+    <div class="group-title">dgspace/system/tools/ · apiVersion: agentrt.tool/v1 · kind: cli-package</div>
     <div class="item">
-      <div class="item-title">不修改 AgentRT Java 内核</div>
-      <div class="item-body">领域工具（邮件、TFS）随业务 Bundle 版本化 · 可 pip install -e 独立安装</div>
+      <div class="item-title">数字空间 Scope 扫描</div>
+      <div class="item-body">CliToolScanner 扫描 system / agents / doppel 下 tools/*/tool.yaml · CliToolService 按会话 Scope 加载 · 不修改 Java 内核即可扩展</div>
     </div>
     <div class="item">
-      <div class="item-title">cli-index.yaml 索引</div>
-      <div class="item-body">groups[]：id · path · entryPoint（mail-cli / tfs-cli）→ 平台扫描与文档化</div>
+      <div class="item-title">tool.yaml 声明</div>
+      <div class="item-body">package · cli.entryPoint · expose.prefix · tools[]（code/display_name/input_schema/permission）</div>
     </div>
     <div class="dual-box">
       <div class="tool-box mail">
-        <span class="tb-label tb-mail">mail</span>
+        <span class="tb-label tb-mail">system_mail</span>
         <div class="tb-count">2</div>
-        <div class="tb-desc">read_email · send_email<br>entryPoint: mail-cli</div>
+        <div class="tb-desc">read_email · send_email<br>expose: system_mail_* · entryPoint: system-mail-cli</div>
       </div>
       <div class="tool-box tfs">
-        <span class="tb-label tb-tfs">tfs</span>
+        <span class="tb-label tb-tfs">system_tfs</span>
         <div class="tb-count">14</div>
-        <div class="tb-desc">tfs_* 工作项/DevOps<br>entryPoint: tfs-cli</div>
+        <div class="tb-desc">tfs_* 工作项/DevOps<br>expose: system_* · entryPoint: system-tfs-cli</div>
       </div>
     </div>
   </div>
@@ -248,16 +248,16 @@
 
 <div class="flow-arrow">
   <div class="flow-arrow-inner">
-    <span><span class="arrow-down">▼</span> <span class="write-flow">Coordinator / bash / 未来 CliToolBridge</span></span>
+    <span><span class="arrow-down">▼</span> <span class="write-flow">cli_search → cli_tool · CliToolExecutor spawn</span></span>
     <span><span class="arrow-up">▲</span> <span class="read-flow">JSON 信封 success + data</span></span>
   </div>
 </div>
 
 <!-- 调用层 -->
 <div class="layer invoke">
-  <div class="layer-header">调用层 — list / run 统一契约</div>
+  <div class="layer-header">调用层 — cli_search / cli_tool · ToolResolver 渐进披露</div>
   <div class="group">
-    <div class="group-title">当前：BashTool · 目标：CliToolBridge（待建）</div>
+    <div class="group-title">主路径：CliToolBridgeTool + CliToolService · 备选：BashTool 直调 entryPoint</div>
     <div class="phase-row">
       <div class="phase-card">
         <div class="ph-num">①</div>
@@ -293,8 +293,8 @@
         </div>
       </div>
       <div class="item">
-        <div class="item-title">AgentInfo.tools.allow/deny</div>
-        <div class="item-body">控制 CLI 是否进入 LLM 工具列表 · 写操作建议 ASK（send_email、tfs_create_work_item）</div>
+        <div class="item-title">AgentInfo.tools.allow/deny + cliSearchThreshold</div>
+        <div class="item-body">ToolResolver：CLI 数 &lt; 阈值(默认30) 全量注入 · ≥ 阈值 仅 cli_search + cli_tool · 写操作建议 ASK</div>
       </div>
     </div>
   </div>
@@ -391,7 +391,7 @@
 
 <!-- 工具矩阵 -->
 <div class="layer matrix">
-  <div class="layer-header">工具矩阵 — 16 个 handler（mdt-agt）</div>
+  <div class="layer-header">工具矩阵 — 16 个 handler（system_mail + system_tfs）</div>
   <div class="group">
     <div class="group-title">mail-cli（2）</div>
     <div class="tool-grid" style="grid-template-columns:1fr 1fr;">
@@ -420,34 +420,36 @@
 
 <!-- 目录树 -->
 <div class="group" style="background:#fff;border:1px solid #bdc3c7;border-radius:6px;padding:12px 16px;margin-top:8px;">
-  <div class="group-title" style="color:#2c3e50;">Bundle 目录结构</div>
-  <div class="code-tree"><span class="dir">ihsmdt/mdt-agt/tools/</span>
-<span class="yaml">├── cli-index.yaml</span>          <span class="comment"># agentrt.cli-index/v1</span>
-<span class="dir">├── mail/</span>                     <span class="comment"># entryPoint: mail-cli</span>
-<span class="file">│   ├── mail_cli/cli.py</span>       <span class="comment"># list | run</span>
-<span class="file">│   ├── mail_cli/tools.py</span>     <span class="highlight"># read_email, send_email</span>
-<span class="file">│   └── config/email.yaml</span>     <span class="comment"># 多账号 SMTP/IMAP</span>
-<span class="dir">└── tfs/</span>                      <span class="comment"># entryPoint: tfs-cli</span>
-<span class="file">    ├── tfs_cli/tools.py</span>      <span class="highlight"># 14 × TOOL_HANDLERS</span>
-<span class="file">    ├── tfs_cli/tfs_client.py</span>
-<span class="file">    └── config/tfs.yaml</span>       <span class="comment"># projects · queries · collections</span></div>
+  <div class="group-title" style="color:#2c3e50;">dgspace 目录结构（运行时权威）</div>
+  <div class="code-tree"><span class="dir">dgspace/system/tools/</span>
+<span class="dir">├── system_mail/</span>
+<span class="yaml">│   └── tool.yaml</span>           <span class="comment"># agentrt.tool/v1 cli-package</span>
+<span class="file">│   ├── bin/system-mail-cli</span> <span class="comment"># list | run</span>
+<span class="file">│   └── config/email.example.yaml</span>
+<span class="dir">└── system_tfs/</span>
+<span class="yaml">    └── tool.yaml</span>
+<span class="file">    ├── system_tfs_cli/</span>     <span class="highlight"># 14 × tools[]</span>
+<span class="file">    └── config/tfs.example.yaml</span>
+
+<span class="comment"># 分身/智能体私有 CLI 同理：</span>
+<span class="dir">agents/{id}/.agent/tools/{pkg}/tool.yaml</span>
+<span class="dir">doppel/{user}/{avatar}/.agent/tools/{pkg}/tool.yaml</span></div>
 </div>
 
 <!-- 调用链 -->
 <div class="group" style="background:#fff;border:1px solid #bdc3c7;border-radius:6px;padding:12px 16px;margin-top:8px;">
   <div class="group-title" style="color:#2c3e50;">核心调用链</div>
-  <div class="code-tree"><span class="comment"># 当前路径（bash）</span>
-<span class="dir">Coordinator Agent</span>
-<span class="file">  └─ BashTool.execute()</span>
-<span class="file">      └─ mail-cli run read_email --json '…' --json-output</span>
-<span class="file">      └─ tfs-cli run tfs_get_work_item --json '…' --json-output</span>
-<span class="file">          └─ tools.py → TOOL_HANDLERS[name](args)</span>
+  <div class="code-tree"><span class="comment"># 主路径（Agent 内置桥接）</span>
+<span class="dir">MainLoopRunner</span>
+<span class="file">  └─ ToolResolver.resolveTools()</span>
+<span class="file">      └─ cli_search(query) → CliToolService 索引</span>
+<span class="file">      └─ cli_tool(tool_key, args) → CliToolExecutor</span>
+<span class="file">          └─ entryPoint run {code} --json … --json-output</span>
 <span class="file">              └─ IMAP/SMTP | TfsClient REST</span>
 
-<span class="comment"># 目标路径（平台桥接）</span>
-<span class="dir">CliToolBridge</span>（待建）
-<span class="file">  └─ 读 cli-index.yaml → spawn entryPoint</span>
-<span class="file">  └─ 解析 envelope → ToolCallback 返回 LLM</span></div>
+<span class="comment"># 备选路径（Skill/调试）</span>
+<span class="dir">BashTool</span>
+<span class="file">  └─ system-mail-cli / system-tfs-cli run … --json-output</span></div>
 </div>
 
 <!-- 底部总结条 -->
@@ -472,17 +474,17 @@
   <div class="flow-section">
     <div class="flow-section-title">
       标准调用流程
-      <span class="badge badge-orange">当前 bash</span>
+      <span class="badge badge-green">cli_tool</span>
     </div>
     <div class="flow-section-body">
-      Coordinator 在 Skill/提示中获得 CLI 命令模板
+      Agent 通过 cli_search / cli_tool 调用（≥30 工具时搜索模式）
       <div class="step">
-        1. pip install -e mail tfs（一次性）<br>
-        2. 复制 email.yaml / tfs.yaml 并配置凭据<br>
-        3. Agent 调用 bash 执行 *-cli run … --json-output<br>
-        4. 解析 stdout JSON：success + data<br>
-        5. 失败时 success=false，进程 exit 1<br>
-        6. 结论写入 ToolPart，继续主循环编排
+        1. dgspace 放置 tools/*/tool.yaml + CLI 包<br>
+        2. BundleScopeService 扫描 Scope → CliToolService catalog<br>
+        3. LLM 调用 cli_search → 返回 tool_key（如 system_mail_read_email）<br>
+        4. cli_tool(tool_key, arguments JSON) → CliToolExecutor<br>
+        5. 解析 stdout JSON 信封 success + data<br>
+        6. 失败 success=false · 进程 exit 1
       </div>
     </div>
   </div>
@@ -504,18 +506,18 @@
     </div>
   </div>
 
-  <!-- cli-index -->
+  <!-- tool.yaml 示例 -->
   <div class="flow-section">
     <div class="flow-section-title">
-      cli-index.yaml
+      tool.yaml cli-package
       <span class="badge badge-blue">v1</span>
     </div>
     <div class="flow-section-body">
       <div class="step">
-        apiVersion: agentrt.cli-index/v1<br>
-        groups:<br>
-        &nbsp;&nbsp;- id: tfs · path: tfs · entryPoint: tfs-cli<br>
-        &nbsp;&nbsp;- id: mail · path: mail · entryPoint: mail-cli
+        apiVersion: agentrt.tool/v1<br>
+        kind: cli-package<br>
+        package: system_tfs · cli.entryPoint: system-tfs-cli<br>
+        expose.prefix: system_ · tools[].code + input_schema
       </div>
     </div>
   </div>
@@ -585,11 +587,11 @@
         <div class="status-item status-done"><strong>✅ cli-index</strong>v1 索引</div>
         <div class="status-item status-done"><strong>✅ 信封</strong>list/run/envelope</div>
         <div class="status-item status-done"><strong>✅ 密钥隔离</strong>example + gitignore</div>
-        <div class="status-item status-partial"><strong>⚠️ 平台扫描</strong>ResourceType.TOOLS</div>
-        <div class="status-item status-partial"><strong>⚠️ 调用路径</strong>多经 bash</div>
-        <div class="status-item status-partial"><strong>⚠️ 权限分级</strong>读写分离待细化</div>
-        <div class="status-item status-todo"><strong>❌ CliToolBridge</strong>Java 桥接</div>
-        <div class="status-item status-todo"><strong>❌ manifest.md</strong>参数 schema</div>
+        <div class="status-item status-done"><strong>✅ 平台扫描</strong>CliToolScanner + tool.yaml</div>
+        <div class="status-item status-done"><strong>✅ 桥接工具</strong>cli_search / cli_tool</div>
+        <div class="status-item status-partial"><strong>⚠️ bash 备选</strong>Skill 模板仍可直调 CLI</div>
+        <div class="status-item status-partial"><strong>⚠️ 权限分级</strong>permission R/W · ask 待细化</div>
+        <div class="status-item status-todo"><strong>❌ manifest 自动生成</strong>input_schema 维护</div>
         <div class="status-item status-todo"><strong>❌ CI 契约</strong>mock 测试</div>
         <div class="status-item status-todo"><strong>❌ 大结果溢出</strong>磁盘摘要</div>
       </div>
@@ -603,10 +605,10 @@
       <span class="badge badge-orange">Phase</span>
     </div>
     <div class="flow-section-body">
-      <strong>Phase 1 — ✅ mdt-agt</strong>
-      <div class="step">mail + tfs · cli-index · 配置示例</div>
-      <strong>Phase 2 — 进行中</strong>
-      <div class="step">cli-index 扫描 · CliToolBridge · manifest · allow/deny</div>
+      <strong>Phase 1 — ✅ dgspace CLI</strong>
+      <div class="step">system_mail + system_tfs · tool.yaml · CliToolService</div>
+      <strong>Phase 2 — ✅ 桥接接入</strong>
+      <div class="step">cli_search/cli_tool · ToolResolver 阈值 · allow/deny</div>
       <strong>Phase 3 — 未开始</strong>
       <div class="step">CLI 脚手架 · 结果溢出 · CI 契约测试</div>
     </div>
@@ -620,12 +622,11 @@
     </div>
     <div class="flow-section-body">
       <div class="step">
-        tools/cli-index.yaml<br>
-        tools/mail/mail_cli/{cli,tools,envelope,config}.py<br>
-        tools/tfs/tfs_cli/{cli,tools,tfs_client,tfs_similar}.py<br>
-        tools/*/config/*.example.yaml<br><br>
-        <span style="color:#e67e22;">待建</span> CliToolBridge.java<br>
-        <span style="color:#e67e22;">待建</span> tools/mail|tfs/manifest.md
+        dgspace/system/tools/system_mail/tool.yaml<br>
+        dgspace/system/tools/system_tfs/tool.yaml<br>
+        tools/cli/{CliToolService,CliToolExecutor,CliToolScanner}.java<br>
+        tools/cli/CliToolBridgeTool.java · CliToolSearchTool.java<br><br>
+        <span style="color:#e67e22;">待建</span> schema 自动生成 · 大结果 spill
       </div>
     </div>
   </div>

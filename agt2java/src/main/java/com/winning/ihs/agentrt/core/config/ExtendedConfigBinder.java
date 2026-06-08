@@ -4,8 +4,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 /**
- * 扩展配置绑定器 — 负责绑定 compaction/ui/providers/agents/permission/bundles/tools/skills/logs/job 等配置。
- * 从 YamlBinder 提取，各方法对应一个配置域的 YAML 解析逻辑。
+    * 扩展配置绑定器 — 负责绑定 compaction/ui/providers/agents/permission/bundles/tools/skills/logs/job 等配置
+    * 从 YamlBinder 提取，各方法对应一个配置域的 YAML 解析逻辑
  */
 class ExtendedConfigBinder {
     /** 绑定 compaction 配置 — 处理自动压缩、裁剪和内存刷盘开关 */
@@ -284,11 +284,10 @@ class ExtendedConfigBinder {
         return v instanceof Boolean b && b;
     }
     /**
-     * 规范化权限规则 — 将 YAML 中的 action-sets 格式转换为 pattern→action 映射。
-     *
-     * action-sets 格式：{allow: [pattern1, ...], deny: [pattern2, ...], ask: [pattern3, ...]}
-     * 输出格式：{pattern1: "allow", pattern2: "deny", pattern3: "ask"}
-     * 如果输入已经是 pattern→action 格式，则直接转换类型返回。
+        * 规范化权限规则 — 将 YAML 中的 action-sets 格式转换为 pattern→action 映射
+        * action-sets 格式：{allow: [pattern1, ...], deny: [pattern2, ...], ask: [pattern3, ...]}
+        * 输出格式：{pattern1: "allow", pattern2: "deny", pattern3: "ask"}
+        * 如果输入已经是 pattern→action 格式，则直接转换类型返回
      */
     @SuppressWarnings("unchecked")
     static Map<String, String> normalizePermissionRule(Map<?, ?> raw) {

@@ -16,7 +16,7 @@ import java.util.Map;
 import org.springframework.stereotype.Service;
 
 /**
- * Embedding 向量服务 — 调用外部 Embedding API 生成文本向量，用于记忆语义搜索。
+    * Embedding 向量服务 — 调用外部 Embedding API 生成文本向量，用于记忆语义搜索
  */
 @Service
 public class EmbeddingService {
@@ -38,7 +38,7 @@ public class EmbeddingService {
     }
 
     /**
-     * 对文本生成 embedding 向量。若 embedding 功能未启用则返回空数组。
+        * 对文本生成 embedding 向量。若 embedding 功能未启用则返回空数组
      */
     public float[] embed(String text) {
         if (!AgentRTProp.INSTANCE.getMemory().getEmbedding().isEnabled()) { // embedding 未启用则直接返回
@@ -90,7 +90,7 @@ public class EmbeddingService {
     }
 
     /**
-     * 将 float[] 转换为 pgvector 字符串格式：'[0.1,0.2,...]'
+        * 将 float[] 转换为 pgvector 字符串格式：'[0.1,0.2,...]'
      */
     public String toVectorString(float[] embedding) {
         StringBuilder sb = new StringBuilder("[");
@@ -111,8 +111,8 @@ public class EmbeddingService {
     }
 
     /**
-     * 批量嵌入 — 对多条文本同时生成向量。
-     * 不可用时返回空列表，不阻断写入流程。
+        * 批量嵌入 — 对多条文本同时生成向量
+        * 不可用时返回空列表，不阻断写入流程
      */
     public List<float[]> batchEmbed(List<String> texts) {
         if (!isAvailable() || texts == null || texts.isEmpty()) {

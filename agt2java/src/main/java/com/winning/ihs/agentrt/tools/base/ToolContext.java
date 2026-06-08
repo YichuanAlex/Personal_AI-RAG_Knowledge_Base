@@ -3,8 +3,7 @@ package com.winning.ihs.agentrt.tools.base;
 import java.util.List;;
 import com.winning.ihs.agentrt.msg.core.ChatMessage;
 
-
-/** 工具运行时调用上下文 — 对应 TS Tool.Context */
+/** 工具运行时调用上下文 */
 public class ToolContext {
     private String sessionID; // 会话 ID
     private String messageID; // 消息 ID

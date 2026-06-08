@@ -12,9 +12,8 @@ import java.sql.*;
 import java.util.*;
 
 /**
- * PostgreSQL 实现的交互请求存储（cluster 模式）。
- * 表：agentrt_interact（已在 schema.sql 中定义）。
- * 对应 TS PgInteractStore.ts 1:1。
+    * PostgreSQL 实现的交互请求存储（cluster 模式）
+    * 表：agentrt_interact（已在 schema.sql 中定义）
  */
 public class PgInteractStore implements InteractStore {
     private static final Logger log = LoggerFactory.getLogger(PgInteractStore.class);

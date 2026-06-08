@@ -20,18 +20,16 @@ import java.util.Map;
 import com.winning.ihs.agentrt.msg.core.ChatMessage;
 import com.winning.ihs.agentrt.base.model.MessagePart;
 
-
 /**
- * Prompt 入口点 — 对应 TS PromptEntry.ts 1:1。
- *
- * SSE 事件发送使用 SseEventEmitter。
+    * Prompt 入口点
+    * SSE 事件发送使用 SseEventEmitter
  */
 public class PromptEntry {
 
     private static final Logger log = LoggerFactory.getLogger(PromptEntry.class);
 
     /**
-     * Prompt 入口 — 对应 TS PromptEntry.prompt(input)。
+        * Prompt 入口
      */
     public static ChatMessage prompt(PromptEntryInput input) {
         // Shell 优先分支：如果有 shellCommand，委托给 PromptShell

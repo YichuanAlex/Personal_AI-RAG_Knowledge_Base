@@ -4,8 +4,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 与 TS 版前端 SessionApi.ts 的 prompt_async 请求体格式一致：
- * { parts: [{type:"text",text:"..."}], agent:"coordinator", model:{providerID:"...",modelID:"..."} }
+    * { parts: [{type:"text",text:"..."}], agent:"coordinator", model:{providerID:"...",modelID:"..."} }
  */
 public class PromptRequest {
     private List<Map<String, String>> parts; // 用户输入的多段文本（如 [{type:"text",text:"..."}]）
@@ -56,7 +55,7 @@ public class PromptRequest {
     public void setSystem(String system) { this.system = system; }
 
     /**
-     * 前端 model 字段格式：{providerID: "wxp-dashscope", modelID: "glm-5"}
+        * 前端 model 字段格式：{providerID: "wxp-dashscope", modelID: "glm-5"}
      */
     public static class ModelRef {
         private String providerID; // 供应商 ID（如 "wxp-dashscope"）
@@ -69,7 +68,7 @@ public class PromptRequest {
         public String getModelID() { return modelID; }
         public void setModelID(String modelID) { this.modelID = modelID; }
 
-        /** 返回 "providerID/modelID" 格式，与 TS 版一致 */
+        /** 返回 "providerID/modelID" 格式 */
         @Override
         public String toString() {
             if (providerID != null && modelID != null) {

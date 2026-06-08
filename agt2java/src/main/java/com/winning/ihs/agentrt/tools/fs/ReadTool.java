@@ -3,7 +3,6 @@ package com.winning.ihs.agentrt.tools.fs;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-
 import com.winning.ihs.agentrt.tools.base.ToolDefintion;
 import com.winning.ihs.agentrt.tools.base.ToolInfo;
 import org.springframework.ai.tool.annotation.Tool;
@@ -19,7 +18,7 @@ import java.util.Map;
 import org.springframework.ai.tool.annotation.ToolParam;
 
 /**
- * Read file content tool — reads file with Files.readString.
+    * Read file content tool — reads file with Files.readString
  */
 public class ReadTool {
 
@@ -78,7 +77,7 @@ public class ReadTool {
     }
 
     /**
-     * ToolDef.define() — returns ToolDef.Info with JSON Schema for parameters.
+        * ToolDef.define() — returns ToolDef.Info with JSON Schema for parameters
      */
     public static ToolInfo define() {
         return ToolDefintion.define(

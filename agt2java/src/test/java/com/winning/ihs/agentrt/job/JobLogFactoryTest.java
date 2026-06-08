@@ -17,18 +17,14 @@ import com.winning.ihs.agentrt.core.agtjob.JobLogStore;
 import com.winning.ihs.agentrt.core.agtjob.NoOpJobLogStore;
 
 /**
- * Mirrors TS test/job/log/factory.test.ts 1:1.
- *
- * TS test uses Instance.provide to set up runtime environment and then
- * calls JobLogFactory.get()/close(). Java adaptation uses
- * JobLogFactory.get(JobLogConfig)/close() directly without Spring Boot context.
- *
- * The TS test verifies:
- * 1. get() returns NoOpJobLogStore when standalone jobLog disabled
- * 2. get() returns FileJobLogStore when standalone jobLog enabled and config path set
- * 3. get() returns cached store, close() clears cache
- *
- * NOTE: We reset JobLogFactory._store before each test to avoid cross-test pollution.
+    * uses Instance.provide to set up runtime environment and then
+    * calls JobLogFactory.get()/close(). Java adaptation uses
+    * JobLogFactory.get(JobLogConfig)/close() directly without Spring Boot context
+    * The TS test verifies:
+    * 1. get() returns NoOpJobLogStore when standalone jobLog disabled
+    * 2. get() returns FileJobLogStore when standalone jobLog enabled and config path set
+    * 3. get() returns cached store, close() clears cache
+    * NOTE: We reset JobLogFactory._store before each test to avoid cross-test pollution
  */
 class JobLogFactoryTest {
 
@@ -46,7 +42,7 @@ class JobLogFactoryTest {
 
         @Test
         void getReturnsNoOpJobLogStoreWhenStandaloneJobLogDisabled() {
-            // TS: "get() returns NoOpJobLogStore when standalone jobLog disabled"
+            // "get() returns NoOpJobLogStore when standalone jobLog disabled"
             JobLogFactory.JobLogConfig config = new JobLogFactory.JobLogConfig(false, null, null);
             JobLogStore store = JobLogFactory.get(config);
             assertThat(store).isInstanceOf(NoOpJobLogStore.class);
@@ -55,7 +51,7 @@ class JobLogFactoryTest {
 
         @Test
         void getReturnsFileJobLogStoreWhenStandaloneJobLogEnabledAndConfigPathSet() throws IOException {
-            // TS: "get() returns FileJobLogStore when standalone jobLog enabled and config path set"
+            // "get() returns FileJobLogStore when standalone jobLog enabled and config path set"
             Path logDir = tmpDir.resolve(".run/log");
             Files.createDirectories(logDir);
             Path logPath = logDir.resolve("cronjob.log");
@@ -69,7 +65,7 @@ class JobLogFactoryTest {
             JobLogStore store = JobLogFactory.get(config);
             assertThat(store).isInstanceOf(FileJobLogStore.class);
 
-            // TS: store.append("INFO", "factory test message")
+            // store.append("INFO", "factory test message")
             store.append("INFO", "factory test message", null);
 
             String content = Files.readString(logPath, StandardCharsets.UTF_8);
@@ -79,7 +75,7 @@ class JobLogFactoryTest {
 
         @Test
         void getReturnsCachedStoreCloseClearsCache() {
-            // TS: "get() returns cached store, close() clears cache"
+            // "get() returns cached store, close() clears cache"
             JobLogFactory.JobLogConfig config = new JobLogFactory.JobLogConfig(false, null, null);
 
             JobLogStore a = JobLogFactory.get(config);

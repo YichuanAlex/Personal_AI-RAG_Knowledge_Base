@@ -15,14 +15,11 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Mirrors TS test/session/message-v2.test.ts 1:1.
- *
- * TS tests MessageV2.toModelMessages(input, model) which converts WithParts[]
- * into AI SDK ModelMessage[]. In Java, the equivalent is MessageConverter.toModelMessages()
- * which converts MessageV2Message[] into Spring AI Message[].
- *
- * Additionally tests MessageV2 convenience factory methods and Info/Part/ToolState
- * data object construction.
+    * MessageV2.toModelMessages(input, model) which converts WithParts[]
+    * into AI SDK ModelMessage[]. In Java, the equivalent is MessageConverter.toModelMessages()
+    * which converts MessageV2Message[] into Spring AI Message[]
+    * Additionally tests MessageV2 convenience factory methods and Info/Part/ToolState
+    * data object construction
  */
 class MessageV2Test {
 
@@ -396,7 +393,6 @@ class MessageV2Test {
 
     // ================================================================
     // MessageConverter.toModelMessages tests
-    // Mirrors TS session.message-v2.toModelMessage describe block
     // ================================================================
 
     @Nested
@@ -404,7 +400,7 @@ class MessageV2Test {
 
         @Test
         void filtersOutMessagesWithNoParts() {
-            // TS: filters out messages with no parts
+            // filters out messages with no parts
             List<ChatMessage> input = List.of(
                     withParts(userInfo("m-empty"), List.of()),
                     withParts(userInfo("m-user"), List.of(
@@ -425,7 +421,7 @@ class MessageV2Test {
 
         @Test
         void includesTextPartsFromUserMessages() {
-            // TS: includes synthetic text parts (Java version includes all text parts)
+            // includes synthetic text parts (Java version includes all text parts)
             List<ChatMessage> input = List.of(
                     withParts(userInfo("m-user"), List.of(
                             basePart("m-user", "p1")
@@ -456,7 +452,7 @@ class MessageV2Test {
 
         @Test
         void convertsUserTextPartsIntoUserMessage() {
-            // TS: converts user text/file parts (Java version handles text only)
+            // converts user text/file parts (Java version handles text only)
             List<ChatMessage> input = List.of(
                     withParts(userInfo("m-user"), List.of(
                             basePart("m-user", "p1")
@@ -476,14 +472,14 @@ class MessageV2Test {
             assertThat(result).hasSize(1);
             assertThat(result.get(0)).isInstanceOf(org.springframework.ai.chat.messages.UserMessage.class);
             // Java MessageConverter concatenates all text parts (including ignored)
-            // This differs from TS which filters ignored parts
+            // This
             assertThat(((org.springframework.ai.chat.messages.UserMessage) result.get(0)).getText())
                     .isEqualTo("helloignored");
         }
 
         @Test
         void convertsAssistantToolCompletionIntoToolCallAndToolResult() {
-            // TS: converts assistant tool completion into tool-call + tool-result messages
+            // converts assistant tool completion into tool-call + tool-result messages
             String userID = "m-user";
             String assistantID = "m-assistant";
 
@@ -546,7 +542,7 @@ class MessageV2Test {
 
         @Test
         void convertsAssistantToolErrorIntoToolResultWithError() {
-            // TS: converts assistant tool error into error-text tool result
+            // converts assistant tool error into error-text tool result
             String userID = "m-user";
             String assistantID = "m-assistant";
 
@@ -595,7 +591,7 @@ class MessageV2Test {
 
         @Test
         void filtersOutMessagesWithOnlyStepStartParts() {
-            // TS: drops messages that only contain step-start parts
+            // drops messages that only contain step-start parts
             List<ChatMessage> input = List.of(
                     withParts(assistantInfo("m-assistant", "m-parent"), List.of(
                             basePart("m-assistant", "p1")
@@ -612,7 +608,7 @@ class MessageV2Test {
 
         @Test
         void skipsReasoningAndStepStartParts() {
-            // TS: includes aborted assistant messages only when they have non-step-start/reasoning content
+            // includes aborted assistant messages only when they have non-step-start/reasoning content
             // Java: STEP_START and REASONING parts are skipped entirely
             List<ChatMessage> input = List.of(
                     withParts(assistantInfo("m-assistant-1", "m-parent"), List.of(

@@ -22,7 +22,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * A2UI 预设模板路由（对齐 TS /a2ui-template）。
+    * A2UI 预设模板路由
  */
 @RestController
 @RequestMapping("/")

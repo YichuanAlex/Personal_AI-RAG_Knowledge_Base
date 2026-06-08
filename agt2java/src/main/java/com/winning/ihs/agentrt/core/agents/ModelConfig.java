@@ -1,10 +1,9 @@
 package com.winning.ihs.agentrt.core.agents;
 
 /**
- * 智能体模型配置 — mirrors TS AgentInfo.model 1:1。
- *
- * 指定智能体使用的模型和提供商。
- * 格式: providerID/modelID（如 "wxp-dashscope/glm-5"）。
+       * 智能体模型配置
+       * 指定智能体使用的模型和提供商
+       * 格式: providerID/modelID（如 "wxp-dashscope/glm-5"）
  */
 public class ModelConfig {
 

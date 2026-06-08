@@ -24,7 +24,7 @@ import java.util.UUID;
 import java.util.concurrent.*;
 
 /**
- * prompt.run 无 UI 执行：系统 session（{@code ses_job_*}）+ {@link PromptService#promptSyntheticUser} MainLoop。
+    * prompt.run 无 UI 执行：系统 session（{@code ses_job_*}）+ {@link PromptService#promptSyntheticUser} MainLoop
  */
 @Component
 public class HeadlessPromptRunner {

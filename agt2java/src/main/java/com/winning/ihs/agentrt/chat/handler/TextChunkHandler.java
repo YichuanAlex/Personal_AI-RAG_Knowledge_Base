@@ -7,7 +7,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
- * 处理流式文本生命周期（start/delta/end）以及 text->tool 切换时的封存。
+    * 处理流式文本生命周期（start/delta/end）以及 text->tool 切换时的封存
  */
 final class TextChunkHandler {
 

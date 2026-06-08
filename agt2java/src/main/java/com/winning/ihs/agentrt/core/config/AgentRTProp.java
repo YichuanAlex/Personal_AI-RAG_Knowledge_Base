@@ -3,11 +3,10 @@ package com.winning.ihs.agentrt.core.config;
 import java.util.*;
 
 /**
- * AgentRT 配置 — 统一持有 YAML 配置和环境变量开关。
- *
- * YAML 解析委托给 {@link YamlBinder}，环境变量读取也由 YamlBinder 完成。
- * 静态初始化确保在任何 Spring Bean 创建之前配置已就绪。
- * 动态环境变量（运行时可能变化的）通过 getter 方法实时读取。
+    * AgentRT 配置 — 统一持有 YAML 配置和环境变量开关
+    * YAML 解析委托给 {@link YamlBinder}，环境变量读取也由 YamlBinder 完成
+    * 静态初始化确保在任何 Spring Bean 创建之前配置已就绪
+    * 动态环境变量（运行时可能变化的）通过 getter 方法实时读取
  */
 public class AgentRTProp {
 

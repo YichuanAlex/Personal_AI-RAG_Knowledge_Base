@@ -23,7 +23,7 @@ import java.util.Map;
 import java.util.regex.Pattern;
 
 /**
- * DB query tool — mirrors TS agent/tools/agent/DbQueryTool.ts 1:1.
+    * DB query tool
  */
 public class DbQueryTool {
 
@@ -47,7 +47,7 @@ public class DbQueryTool {
         return "zh".equals(AgentRTProp.INSTANCE.getLanguage()) ? PROMPT_ZH : PROMPT_EN;
     }
 
-    /** Check if DB configuration is available — mirrors TS DbQueryTool.hasConfig. */
+    /** Check if DB configuration is available */
     public static boolean hasConfig() {
         return DbConfigLoader.hasConfig();
     }

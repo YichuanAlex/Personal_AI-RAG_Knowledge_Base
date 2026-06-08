@@ -1,8 +1,7 @@
 package com.winning.ihs.agentrt.core.config;
 
 /**
- * 记忆配置 — 控制长期记忆的启用、嵌入、预加载、重排序和调度。
- * 镜像 TS ConfigInfoMemory。
+    * 记忆配置 — 控制长期记忆的启用、嵌入、预加载、重排序和调度
  */
 public class MemoryConfig {
     private boolean enabled = true; // 是否启用长期记忆（与 TS memory.enabled !== false 一致；YAML 可显式 false）

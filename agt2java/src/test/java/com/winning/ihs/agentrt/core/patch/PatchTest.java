@@ -12,10 +12,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
- * Mirrors TS test/patch/patch.test.ts 1:1.
- *
- * Tests PatchFacade parsePatch and applyPatch methods.
- * Uses @TempDir for filesystem tests.
+    * Tests PatchFacade parsePatch and applyPatch methods
+    * Uses @TempDir for filesystem tests
  */
 class PatchTest {
 

@@ -12,7 +12,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 
 /**
- * MyBatis：Long 毫秒 ↔ 库表 CHAR(19) {@code yyyy-MM-dd HH:mm:ss}。
+    * MyBatis：Long 毫秒 ↔ 库表 CHAR(19) {@code yyyy-MM-dd HH:mm:ss}
  */
 @MappedTypes(Long.class)
 @MappedJdbcTypes(JdbcType.CHAR)

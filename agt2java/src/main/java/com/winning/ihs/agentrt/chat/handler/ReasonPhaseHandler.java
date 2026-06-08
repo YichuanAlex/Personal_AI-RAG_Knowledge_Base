@@ -3,7 +3,7 @@ package com.winning.ihs.agentrt.chat.handler;
 import com.winning.ihs.agentrt.chat.state.ProcessorContext;
 
 /**
- * reasoning 的统一阶段处理器（START/DELTA/END）。
+    * reasoning 的统一阶段处理器（START/DELTA/END）
  */
 final class ReasonPhaseHandler {
 

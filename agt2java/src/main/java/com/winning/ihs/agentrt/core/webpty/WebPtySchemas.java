@@ -3,11 +3,8 @@ package com.winning.ihs.agentrt.core.webpty;
 import java.util.Map;
 
 /**
- * WebPTY Schema 定义 — 对应 TS webpty/WebPtySchemas.ts 1:1。
- *
- * TS WebPtySchemas 定义 PTY 数据结构。
- *
- * Java 版：结构 1:1 对齐。
+    * WebPTY Schema 定义
+    * 定义 PTY 数据结构
  */
 public class WebPtySchemas {
 

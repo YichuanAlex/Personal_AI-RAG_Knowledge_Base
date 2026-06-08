@@ -13,36 +13,34 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 技能文件解析器 — 解析 SKILL.md 的 YAML frontmatter 和 metadata 扩展字段，生成 SkillInfo。
- * <p>
- * SKILL.md 文件格式：
- * <pre>
- * ---
- * name: my-skill
- * description: 技能描述
- * metadata:
- *   category: clinical
- *   trigger: /mdt
- *   tags: [mcp, browser]
- *   priority: 5
- *   model: claude-sonnet
- *   requires_mcp: [chrome-devtools]
- *   requires_skill: [base-tool]
- *   hidden: false
- *   agents: [coordinator, planner]
- * ---
- * # 技能正文 Markdown 内容
- * </pre>
- * <p>
- * 降级兼容策略（4 层）：
- * <ol>
- *   <li>yamlData 有 metadata 键且值是 Map → 从 metadata 内提取全部扩展字段</li>
- *   <li>无 metadata 键 → 从顶层降级读取 hidden/agents/category（向后兼容旧格式）</li>
- *   <li>metadata 存在时，顶层 hidden/agents/category 不读取（metadata 内优先）</li>
- *   <li>所有缺失字段用 SkillMetadata 默认值填充</li>
- * </ol>
- * <p>
- * Spring Bean（@Component），被 SkillScanner 注入使用。
+    * 技能文件解析器 — 解析 SKILL.md 的 YAML frontmatter 和 metadata 扩展字段，生成 SkillInfo
+    * <p>
+    * SKILL.md 文件格式：
+    * <pre>
+    * name: my-skill
+    * description: 技能描述
+    * metadata:
+    * category: clinical
+    * trigger: /mdt
+    * tags: [mcp, browser]
+    * priority: 5
+    * model: claude-sonnet
+    * requires_mcp: [chrome-devtools]
+    * requires_skill: [base-tool]
+    * hidden: false
+    * agents: [coordinator, planner]
+    * # 技能正文 Markdown 内容
+    * </pre>
+    * <p>
+    * 降级兼容策略（4 层）：
+    * <ol>
+    * <li>yamlData 有 metadata 键且值是 Map → 从 metadata 内提取全部扩展字段</li>
+    * <li>无 metadata 键 → 从顶层降级读取 hidden/agents/category（向后兼容旧格式）</li>
+    * <li>metadata 存在时，顶层 hidden/agents/category 不读取（metadata 内优先）</li>
+    * <li>所有缺失字段用 SkillMetadata 默认值填充</li>
+    * </ol>
+    * <p>
+    * Spring Bean（@Component），被 SkillScanner 注入使用
  */
 @Component
 public class SkillFileParser {
@@ -52,20 +50,17 @@ public class SkillFileParser {
     private final Yaml yaml = new Yaml();
 
     /**
-     * 从文件路径加载技能 — 读取文件内容，解析 frontmatter，构建 SkillInfo。
-     * <p>
-     * 名称推断规则：
-     * - SKILL.md → 取父目录名作为技能名称
-     * - xxx.skill.md → 取文件名去掉后缀作为技能名称
-     * <p>
-     * 名称一致性检查：如果 frontmatter 声明了 name，必须与文件路径推断的名称一致，
-     * 否则抛出 NameMismatchError。
-     *
-     * @param file     SKILL.md 文件的绝对路径
-     * @param bundleId 所属 bundle 标识或来源标识
-     * @return 解析后的 SkillInfo
-     * @throws SkillErrors.InvalidError     文件无法读取或缺少名称
-     * @throws SkillErrors.NameMismatchError frontmatter name 与文件路径推断名不一致
+        * 从文件路径加载技能 — 读取文件内容，解析 frontmatter，构建 SkillInfo
+        * <p>
+        * 名称推断规则：
+        * <p>
+        * 名称一致性检查：如果 frontmatter 声明了 name，必须与文件路径推断的名称一致
+        * 否则抛出 NameMismatchError
+        * @param file     SKILL.md 文件的绝对路径
+        * @param bundleId 所属 bundle 标识或来源标识
+        * @return 解析后的 SkillInfo
+        * @throws SkillErrors.InvalidError     文件无法读取或缺少名称
+        * @throws SkillErrors.NameMismatchError frontmatter name 与文件路径推断名不一致
      */
     public SkillInfo loadSkillFile(Path file, String bundleId) {
         // 1. 读取文件原始内容
@@ -111,15 +106,11 @@ public class SkillFileParser {
     }
 
     /**
-     * 解析 frontmatter — 提取 YAML 头部（--- 包围的部分）并解析为基础字段 + SkillMetadata。
-     * <p>
-     * 三种边界情况处理：
-     * - 文件不以 "---" 开头 → 整文件作为正文，返回全默认 metadata
-     * - 找不到结束的 "---" → 整文件作为正文，返回全默认 metadata
-     * - YAML 解析异常 → 记录 warn 日志，返回全默认 metadata（不中断流程）
-     *
-     * @param raw 文件原始内容
-     * @return 解析结果（name/description/bodyContent/metadata）
+        * 解析 frontmatter — 提取 YAML 头部（--- 包围的部分）并解析为基础字段 + SkillMetadata
+        * <p>
+        * 三种边界情况处理：
+        * @param raw 文件原始内容
+        * @return 解析结果（name/description/bodyContent/metadata）
      */
     public FrontmatterResult parseFrontmatter(String raw) {
         FrontmatterResult result = new FrontmatterResult();
@@ -170,15 +161,12 @@ public class SkillFileParser {
     }
 
     /**
-     * 从 yamlData 解析 metadata — 实现降级兼容策略的核心方法。
-     * <p>
-     * 逻辑分支：
-     * - data 中有 "metadata" 键且值是 Map → 从 metadata Map 内提取全部 13 个扩展字段
-     * - data 中无 "metadata" 键或值不是 Map → 从顶层 data 降级读取 hidden/agents/category
-     *   （向后兼容不使用 metadata 键的旧版 SKILL.md 格式）
-     *
-     * @param data YAML 解析后的顶层 Map
-     * @return 解析后的 SkillMetadata（所有缺失字段使用默认值）
+        * 从 yamlData 解析 metadata — 实现降级兼容策略的核心方法
+        * <p>
+        * 逻辑分支：
+        * （向后兼容不使用 metadata 键的旧版 SKILL.md 格式）
+        * @param data YAML 解析后的顶层 Map
+        * @return 解析后的 SkillMetadata（所有缺失字段使用默认值）
      */
     @SuppressWarnings("unchecked")
     private SkillMetadata parseMetadata(Map<String, Object> data) {
@@ -220,13 +208,9 @@ public class SkillFileParser {
     }
 
     /**
-     * 从文件路径推断技能名称。
-     * - SKILL.md → 取父目录名（如 skills/my-skill/SKILL.md → "my-skill"）
-     * - xxx.skill.md → 取文件名去掉 .skill.md 后缀（如 browser.skill.md → "browser"）
-     * - 其他 .md → 去掉 .md 后缀
-     *
-     * @param file SKILL.md 文件路径
-     * @return 推断的技能名称；根目录下的 SKILL.md 返回 null
+        * 从文件路径推断技能名称
+        * @param file SKILL.md 文件路径
+        * @return 推断的技能名称；根目录下的 SKILL.md 返回 null
      */
     public String inferNameFromFile(Path file) {
         String fileName = file.getFileName().toString();
@@ -244,11 +228,10 @@ public class SkillFileParser {
     }
 
     /**
-     * 描述降级提取 — 当 frontmatter 无 description 字段时，从正文提取。
-     * 规则：取正文第一个非空行，如果是 Markdown 标题（# 开头）则去掉 # 号，否则直接返回该行。
-     *
-     * @param content 正文内容（去掉 frontmatter 后的 Markdown）
-     * @return 提取的描述文本；正文为空时返回空字符串
+        * 描述降级提取 — 当 frontmatter 无 description 字段时，从正文提取
+        * 规则：取正文第一个非空行，如果是 Markdown 标题（# 开头）则去掉 # 号，否则直接返回该行
+        * @param content 正文内容（去掉 frontmatter 后的 Markdown）
+        * @return 提取的描述文本；正文为空时返回空字符串
      */
     public String extractDescriptionFallback(String content) {
         if (content == null) return "";
@@ -263,7 +246,7 @@ public class SkillFileParser {
         return "";
     }
 
-    // --- YAML 值提取辅助方法 ---
+    // --- YAML 值提取辅助方法
 
     /** 从 Map 中提取 String 值，null 安全 */
     private static String getString(Map<String, Object> data, String key) {
@@ -301,10 +284,10 @@ public class SkillFileParser {
     }
 
     /**
-     * Frontmatter 解析结果 — 承载 parseFrontmatter() 的中间结果。
-     * 包含顶层基础字段（name/description）、正文内容和解析后的 SkillMetadata。
-     * <p>
-     * 字段为 package-private，仅供 SkillFileParser 内部方法访问。
+        * Frontmatter 解析结果 — 承载 parseFrontmatter() 的中间结果
+        * 包含顶层基础字段（name/description）、正文内容和解析后的 SkillMetadata
+        * <p>
+        * 字段为 package-private，仅供 SkillFileParser 内部方法访问
      */
     public static class FrontmatterResult {
         /** 技能名称（来自 frontmatter name 字段），可能为 null */
@@ -316,7 +299,7 @@ public class SkillFileParser {
         /** 解析后的扩展元数据，永不为 null */
         SkillMetadata metadata;
 
-        // --- Getter ---
+        // --- Getter
         public String getName() { return name; }
         public String getDescription() { return description; }
         public String getBodyContent() { return bodyContent; }

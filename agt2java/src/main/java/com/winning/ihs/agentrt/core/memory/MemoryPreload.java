@@ -9,12 +9,12 @@ import com.winning.ihs.agentrt.base.service.MemoryService;
 import java.util.Map;
 
 /**
- * 记忆预置逻辑 — 与 TS memory/MemoryPreload.ts 1:1 对应。
- * 在每个提示周期前加载相关记忆上下文：
- * - 搜索记忆中的相关历史交互
- * - 格式化结果为 <memory_preload> 块
- * - 遵守令牌预算限制（maxTokens、maxEntries）
- * 使用静态 INSTANCE 单例模式，委托 MemoryService.loadPreload() 执行。
+    * 记忆预置逻辑
+    * 在每个提示周期前加载相关记忆上下文：
+    * - 搜索记忆中的相关历史交互
+    * - 格式化结果为 <memory_preload> 块
+    * - 遵守令牌预算限制（maxTokens、maxEntries）
+    * 使用静态 INSTANCE 单例模式，委托 MemoryService.loadPreload() 执行
  */
 public class MemoryPreload {
 
@@ -31,7 +31,7 @@ public class MemoryPreload {
     }
 
     /**
-     * 初始化单例 — 在应用启动时调用一次。
+        * 初始化单例 — 在应用启动时调用一次
      */
     public static void init(MemoryService memoryService, AgentRTProp properties) {
         if (INSTANCE != null) return;
@@ -40,7 +40,7 @@ public class MemoryPreload {
     }
 
     /**
-     * 获取单例实例 — 未初始化时抛出 IllegalStateException。
+        * 获取单例实例 — 未初始化时抛出 IllegalStateException
      */
     public static MemoryPreload getInstance() {
         if (INSTANCE == null) {
@@ -49,7 +49,7 @@ public class MemoryPreload {
         return INSTANCE;
     }
 
-    /** 加载会话的预置上下文 — 对应 TS MemoryPreload.load() */
+    /** 加载会话的预置上下文 */
     public String loadPreload(String sessionId, String userQuery, String userId) {
         return memoryService.loadPreload(sessionId, userQuery, userId);
     }
@@ -59,12 +59,12 @@ public class MemoryPreload {
         return properties.getMemory().isEnabled() && properties.getMemory().getPreload().isEnabled();
     }
 
-    /** 获取最大条目数配置 — 对应 TS MemoryPreload */
+    /** 获取最大条目数配置 */
     public int getMaxEntries() {
         return properties.getMemory().getPreload().getMaxEntries();
     }
 
-    /** 获取最大令牌数配置 — 对应 TS MemoryPreload */
+    /** 获取最大令牌数配置 */
     public int getMaxTokens() {
         return properties.getMemory().getPreload().getMaxTokens();
     }

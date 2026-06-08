@@ -1,6 +1,6 @@
 package com.winning.ihs.agentrt.core.config;
 
-/** 稳定性与超时配置 — 镜像 TS ConfigInfoStability */
+/** 稳定性与超时配置 */
 public class StabilityConfig {
     /** LLM API 请求超时（毫秒，默认 300000） */
     private int fetchTimeout = 300_000;

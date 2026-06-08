@@ -7,21 +7,21 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 五层压缩管道编排器 — 串联 L1→L2→L3→L4→L5，根据入口类型决定执行路径。
- * <p>
- * 五层压缩：
- * L1 (ToolBudget) — 工具结果超限截断
- * L2 (SnipCompact) — 逐条截断
- * L3 (MicroCompact) — 微压缩
- * L4 (AutoCompact) — 熔断器检查后摘要压缩
- * L5 (PtlEmergency) — 紧急降级
- * <p>
- * 三个入口：
- * PRE_CHECK (入口A): Turn开始前，preCheckRatio=80%
- * POST_CHECK (入口B): Turn完成后，postCheckRatio=85%
- * PTL_ERROR (入口C): PTL错误，直接跳到L5
- * <p>
- * L4完成后执行恢复管道 + 质量校验。
+    * 五层压缩管道编排器 — 串联 L1→L2→L3→L4→L5，根据入口类型决定执行路径
+    * <p>
+    * 五层压缩：
+    * L1 (ToolBudget) — 工具结果超限截断
+    * L2 (SnipCompact) — 逐条截断
+    * L3 (MicroCompact) — 微压缩
+    * L4 (AutoCompact) — 熔断器检查后摘要压缩
+    * L5 (PtlEmergency) — 紧急降级
+    * <p>
+    * 三个入口：
+    * PRE_CHECK (入口A): Turn开始前，preCheckRatio=80%
+    * POST_CHECK (入口B): Turn完成后，postCheckRatio=85%
+    * PTL_ERROR (入口C): PTL错误，直接跳到L5
+    * <p>
+    * L4完成后执行恢复管道 + 质量校验
  */
 public class CompactPipeline {
 
@@ -36,7 +36,7 @@ public class CompactPipeline {
     private final OverflowDetector overflowDetector;
 
     /**
-     * 全参数构造器。各层处理器可为 null，管道会跳过对应层级。
+        * 全参数构造器。各层处理器可为 null，管道会跳过对应层级
      */
     public CompactPipeline(L1ToolBudgetHandler toolBudgetHandler,
                            L2SnipCompact snipCompact,
@@ -59,7 +59,7 @@ public class CompactPipeline {
     }
 
     /**
-     * 执行压缩管道，根据入口类型选择路径。
+        * 执行压缩管道，根据入口类型选择路径
      */
     public PipelineResult execute(List<ChatMessage> messages, CompactionConfig config,
                                   EntryPoint entryPoint, String modelId, String sessionId) {
@@ -140,7 +140,7 @@ public class CompactPipeline {
     // ===== L5 紧急降级 =====
 
     /**
-     * L5 紧急降级（入口C 或 L4后仍超限）。
+        * L5 紧急降级（入口C 或 L4后仍超限）
      */
     private PipelineResult executeEmergency(List<ChatMessage> messages,
                                             CompactionConfig config, EntryPoint entryPoint,

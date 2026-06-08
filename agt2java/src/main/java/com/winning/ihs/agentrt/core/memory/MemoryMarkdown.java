@@ -10,7 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 记忆 content 统一 Markdown 模板 — Daily / Extractor / Consolidator / archive 等被动写入共用。
+    * 记忆 content 统一 Markdown 模板 — Daily / Extractor / Consolidator / archive 等被动写入共用
  */
 public final class MemoryMarkdown {
 
@@ -27,7 +27,7 @@ public final class MemoryMarkdown {
         return text.substring(0, maxChars) + "...";
     }
 
-    /** 仅从 TEXT part 取正文，不回落 MessageInfo.data（避免 JSON 进 content）。 */
+    /** 仅从 TEXT part 取正文，不回落 MessageInfo.data（避免 JSON 进 content） */
     public static String plainTextFromMessage(ChatMessage msg, int maxChars) {
         if (msg == null || msg.getInfo() == null) {
             return "";
@@ -51,7 +51,7 @@ public final class MemoryMarkdown {
         return trimTo(raw, maxChars);
     }
 
-    /** 截断到 maxTurns 轮（每轮 user+assistant 各计一条消息，按列表顺序保留前 N*2 条）。 */
+    /** 截断到 maxTurns 轮（每轮 user+assistant 各计一条消息，按列表顺序保留前 N*2 条） */
     public static List<ChatMessage> capMessages(List<ChatMessage> messages, int maxTurns) {
         if (messages == null || messages.isEmpty()) {
             return List.of();
@@ -153,7 +153,7 @@ public final class MemoryMarkdown {
                 """.formatted(sessionId, userId, timestamp, escapeInline(displayTitle)).trim();
     }
 
-    /** 若 LLM 输出非 Markdown，包一层标题。 */
+    /** 若 LLM 输出非 Markdown，包一层标题 */
     public static String longTermSummary(String raw) {
         if (raw == null || raw.isBlank()) {
             return "";
@@ -217,7 +217,7 @@ public final class MemoryMarkdown {
         return text.replace("|", "\\|").replace("\n", " ");
     }
 
-    /** 从 capped 消息收集用户/助手要点（去重、限条数）。 */
+    /** 从 capped 消息收集用户/助手要点（去重、限条数） */
     public static void collectRoleSnippets(List<ChatMessage> messages, int maxPerRole, int maxChars,
                                            List<String> userOut, List<String> assistantOut) {
         if (messages == null) {

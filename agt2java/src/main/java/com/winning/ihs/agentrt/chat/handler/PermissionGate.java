@@ -16,23 +16,20 @@ import com.winning.ihs.agentrt.msg.core.MsgPartType;
 import com.winning.ihs.agentrt.msg.part.ToolState;
 import com.winning.ihs.agentrt.tools.base.ContextHolder;
 
-
 /**
- * 权限门控 — 处理工具调用的权限检查和 human-in-the-loop 等待逻辑。
- *
- * 从 ToolCallHandler.java 提取：权限检查逻辑、waitForPermissionReply()。
+    * 权限门控 — 处理工具调用的权限检查和 human-in-the-loop 等待逻辑
+    * 从 ToolCallHandler.java 提取：权限检查逻辑、waitForPermissionReply()
  */
 public class PermissionGate {
 
     private static final Logger log = LoggerFactory.getLogger(PermissionGate.class);
 
     /**
-     * 对工具调用执行权限评估。
-     *
-     * @param toolName    工具名称
-     * @param currentState 当前 ToolState（含 input 和 raw）
-     * @param ctx          ProcessorContext
-     * @return 权限结果（ALLOW/DENY/ASK_TIMEOUT），null 表示 ASK 且已批准
+        * 对工具调用执行权限评估
+        * @param toolName    工具名称
+        * @param currentState 当前 ToolState（含 input 和 raw）
+        * @param ctx          ProcessorContext
+        * @return 权限结果（ALLOW/DENY/ASK_TIMEOUT），null 表示 ASK 且已批准
      */
     public static PermissionResult check(String toolName, ToolState currentState,
                                           ProcessorContext ctx) {
@@ -168,7 +165,7 @@ public class PermissionGate {
     }
 
     /**
-     * 应用拒绝结果到 ctx — 添加 error ToolPart、发送事件、设置 blocked。
+        * 应用拒绝结果到 ctx — 添加 error ToolPart、发送事件、设置 blocked
      */
     public static void applyDenied(PermissionResult result, MessagePart toolPart, ProcessorContext ctx) {
         MessagePart deniedPart = MessagePart.builder()

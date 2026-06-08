@@ -11,7 +11,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** 列出当前 workspace 可见的任务定义。 */
+/** 列出当前 workspace 可见的任务定义 */
 public class JobListTool {
 
     private final JobDefRepository repository;

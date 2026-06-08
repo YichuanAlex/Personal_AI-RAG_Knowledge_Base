@@ -11,8 +11,8 @@ import org.springframework.ai.tool.annotation.ToolParam;
 import java.util.*;
 
 /**
- * A2UI 模板信息查询工具 — 让 agent 在调用 surface 工具前查看模板的 a2uiParams 推理参数描述，
- * 从而在 session 内推理参数值并填入 data。
+    * A2UI 模板信息查询工具 — 让 agent 在调用 surface 工具前查看模板的 a2uiParams 推理参数描述
+    * 从而在 session 内推理参数值并填入 data
  */
 public class A2uiTemplateInfoTool {
 

@@ -5,7 +5,7 @@ import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.storage.RunDirResolver;
 
 /**
- * logback 日志目录 — 从 rootDir 派生，避免相对 {@code .run/logs} 落在 user.dir。
+    * logback 日志目录 — 从 rootDir 派生，避免相对 {@code .run/logs} 落在 user.dir
  */
 public class LogDirPropertyDefiner extends PropertyDefinerBase {
 

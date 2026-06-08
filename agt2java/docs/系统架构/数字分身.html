@@ -359,7 +359,7 @@
 <body>
 
 <h1>Agent CC · 应用智能体与个人分身双形态架构</h1>
-<p class="subtitle">业务系统 AI 服务 · 个人场景任务代理 · 共享能力资源池 · 独立发布与运行闭环</p>
+<p class="subtitle">Agent CC 控制面（Console/DB）+ agentrt 运行时（dgspace Git）· 双形态并列 · 详见数字空间.md</p>
 
 <div class="main-layout">
 
@@ -437,7 +437,7 @@
         <div class="entity-body">
           <div class="kv-row">
             <div class="kv-key">主表</div>
-            <div class="kv-val">agentrt_avatar_instance / agentcc_avatar_template</div>
+            <div class="kv-val">Agent CC：agentrt_avatar_instance 等 · 运行时：dgspace/doppel/{userCode}/{avatarId}/</div>
           </div>
           <div class="kv-row">
             <div class="kv-key">资产域</div>
@@ -501,7 +501,7 @@
           </div>
           <div class="item">
             <div class="item-title">Config Files</div>
-            <div class="item-body">BOOTSTRAP · IDENTITY · BEHAVIOR · PERMISSIONS</div>
+            <div class="item-body">person/manifest.yaml · SOUL/IDENTITY/USER/AGENTS.md · tools/skills/mcp 策略</div>
           </div>
           <div class="item">
             <div class="item-title">Publish Status</div>
@@ -617,27 +617,20 @@
     <div class="grid-2">
       <div class="sub-group" style="border:2px solid #85c1e9;">
         <div class="sub-title" style="color:#21618c;">AppAgent Bundle</div>
-        <div class="repo-tree"><span class="comment"># AGENTRT_BUNDLE_SYNC_ROOT</span>
-<span class="dir">agent/</span>
-<span class="file">└── {agent_code}.md</span>       <span class="comment">frontmatter + prompt</span>
-<span class="dir">skills/</span>                   <span class="comment">绑定技能</span>
-<span class="dir">tools/</span>                    <span class="comment">工具 YAML</span>
-<span class="dir">mcp/</span>
-<span class="file">└── mcp.yaml</span>
-<span class="dir">a2ui/</span>                     <span class="comment">表单 JSON</span></div>
+        <div class="repo-tree"><span class="comment"># dgspace agents 仓</span>
+<span class="dir">agents/{agentId}/.agent/</span>
+<span class="file">├── agent.md</span>              <span class="comment">frontmatter + prompt + 策略</span>
+<span class="dir">├── skills/ tools/ mcp/ a2ui/</span></div>
       </div>
       <div class="sub-group" style="border:2px solid #c39bd3;">
-        <div class="sub-title" style="color:#7d3c98;">Avatar Bundle</div>
-        <div class="repo-tree"><span class="comment"># avatar user repository</span>
-<span class="dir">{avatar_instance}/</span>
-<span class="file">├── avatar.yaml</span>           <span class="comment">模型 / 权限 / 资源策略</span>
-<span class="dir">├── personality/</span>
-<span class="file">│   ├── soul.md</span>
-<span class="file">│   ├── identity.md</span>
-<span class="file">│   ├── user.md</span>
-<span class="file">│   └── permissions.md</span>
-<span class="dir">├── skills/ tools/ mcp/ a2ui/</span>
-<span class="dir">└── knowledge_bindings</span></div>
+        <div class="sub-title" style="color:#7d3c98;">个人分身运行时（agentrt）</div>
+        <div class="repo-tree"><span class="comment"># dgspace doppel 仓 — AvatarManifestLoader</span>
+<span class="dir">doppel/{userCode}/{avatarId}/</span>
+<span class="dir">└── .agent/</span>
+<span class="file">    ├── person/manifest.yaml</span>  <span class="comment">instance_id · model · tools/skills/mcp</span>
+<span class="file">    ├── SOUL.md · IDENTITY.md · USER.md · AGENTS.md</span>
+<span class="dir">    ├── skills/ tools/ mcp/ a2ui/</span>
+<span class="comment"># 遗留：instance/{id}/avatar.yaml 仍支持</span></div>
       </div>
     </div>
 
@@ -688,7 +681,7 @@
       </div>
       <div class="card card-red">
         <div class="card-name">Memory Runtime</div>
-        <div class="card-desc">长期记忆 · 短期记忆 · 检索日志 · 事件日志</div>
+        <div class="card-desc">长期/中期/短期 · workspace_scope · avatar:{dir} 隔离</div>
       </div>
       <div class="card card-red">
         <div class="card-name">Scheduler</div>
@@ -860,11 +853,12 @@
         <span class="badge badge-teal">Workspace</span>
       </div>
       <div class="flow-section-body">
-        AppAgent Workspace：公共空间 + 实例空间<br>
-        Avatar Workspace：一分身一空间
+        AppAgent Workspace：agents/{id}/.agent/ 公共空间<br>
+        Avatar Workspace：doppel/{userCode}/{avatarId}/ · Scope 天然隔离
         <div class="step">
-          AppAgentWorkspaceFile.scope = agent / instance<br>
-          Workspace.avatar_instance_id 唯一关联 AvatarInstance
+          agentrt 运行时 Scope = system + 当前 agent + 当前 doppel<br>
+          记忆 workspace_scope：global · agent:{id} · avatar:{dir}<br>
+          加载：AvatarConfigLoader · AvatarManifestLoader · BundleScopeService
         </div>
       </div>
     </div>
@@ -875,10 +869,25 @@
         <span class="badge badge-green">发布产物</span>
       </div>
       <div class="flow-section-body">
-        数据库资产 → 文件化配置 → agentrt 加载
+        数据库资产（Agent CC）→ Git 文件化 → agentrt dgspace 热加载
         <div class="step">
-          应用智能体：agent/*.md + skills + tools + mcp + a2ui<br>
-          个人分身：avatar.yaml + personality/*.md + skills + tools + mcp + a2ui
+          应用智能体：agents/{id}/.agent/agent.md + skills + tools + mcp<br>
+          个人分身：doppel/{user}/{avatar}/.agent/person/manifest.yaml + 人格 md + 资源目录
+        </div>
+      </div>
+    </div>
+
+    <div class="flow-section">
+      <div class="flow-section-title">
+        agentrt 运行时要点
+        <span class="badge badge-red">Engine</span>
+      </div>
+      <div class="flow-section-body">
+        分身即 primary AgentInfo · options.__avatar 元数据 · 与 App Agent 共用 MainLoopRunner
+        <div class="step">
+          AvatarService.ensureUserRepo · DgSpaceSyncService pull doppel 仓<br>
+          记忆域：/avatar-{avatarId}/ 临时目录 · 结束后 migrateDirectory<br>
+          冲突策略：AvatarMemoryConflictPolicy · 人格 md 优先于 PASSIVE 记忆
         </div>
       </div>
     </div>

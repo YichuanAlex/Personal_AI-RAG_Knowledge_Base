@@ -9,7 +9,7 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * PlanExitTool 单元测试 — verify interact __suspend pattern aligns with TS PlanExitTool 1:1.
+    * PlanExitTool 单元测试 — verify interact __suspend pattern
  */
 class PlanExitToolTest {
 

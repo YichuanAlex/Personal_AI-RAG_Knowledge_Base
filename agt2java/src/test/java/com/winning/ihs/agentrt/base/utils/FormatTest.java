@@ -6,8 +6,7 @@ import org.junit.jupiter.api.Nested;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Mirrors TS test/util/format.test.ts 1:1.
- * Tests Format.formatDuration() static method.
+    * Tests Format.formatDuration() static method
  */
 class FormatTest {
 

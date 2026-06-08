@@ -4,7 +4,7 @@ import jakarta.persistence.*;
 import java.time.Instant;
 
 /**
- * 分享模型 — 对应 agentrt_share 表，同时作为 MyBatis ShareMapper 的返回类型。
+    * 分享模型 — 对应 agentrt_share 表，同时作为 MyBatis ShareMapper 的返回类型
  */
 @Entity
 @Table(name = "agentrt_share", indexes = {

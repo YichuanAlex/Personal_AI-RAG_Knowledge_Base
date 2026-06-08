@@ -19,14 +19,12 @@ import org.springframework.test.context.ActiveProfiles;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * 主子智能体协调测试。
- *
- * 验证 GeneralAgent 和 ExploreAgent 作为子智能体的完整协调链路：
- * Agent 注册 → 权限校验 → TaskTool 派发 → LoopSubtask 执行 → 结果返回。
- *
- * 分为两部分：
- * 1. 单元测试 — Agent 配置、权限路由、会话层级（不需要 Spring 上下文）
- * 2. E2E 测试 — 真实 LLM 调用，父智能体委派子智能体执行任务
+    * 主子智能体协调测试
+    * 验证 GeneralAgent 和 ExploreAgent 作为子智能体的完整协调链路：
+    * Agent 注册 → 权限校验 → TaskTool 派发 → LoopSubtask 执行 → 结果返回
+    * 分为两部分：
+    * 1. 单元测试 — Agent 配置、权限路由、会话层级（不需要 Spring 上下文）
+    * 2. E2E 测试 — 真实 LLM 调用，父智能体委派子智能体执行任务
  */
 class AgentCoordinationTest {
 
@@ -77,8 +75,8 @@ class AgentCoordinationTest {
 
             // AgentResourceAllow 使用 deny-first 语义：
             // explore 配置 deny=["*"] + allow=[read,grep,...]
-            // deny-first 下 "*" 先匹配，所有工具返回 DENY。
-            // 实际运行时通过 PermissEvaluate (findLast) 实现正确的 deny+allow 叠加。
+            // deny-first 下 "*" 先匹配，所有工具返回 DENY
+            // 实际运行时通过 PermissEvaluate (findLast) 实现正确的 deny+allow 叠加
 
             // 写入工具 — 拒绝
             assertThat(AgentResourceAllow.actionForTool(explore, "edit"))
@@ -183,8 +181,8 @@ class AgentCoordinationTest {
             assertThat(AgentResourceAllow.actionForResource(exploreMcp, "codegraph_context"))
                     .isEqualTo(AgentResourceAllow.Action.ALLOW);
 
-            // 未配置的 MCP server 工具 — isMcpServerKey 返回 false，
-            // 回退到 actionForTool，deny=["*"] 先匹配返回 DENY。
+            // 未配置的 MCP server 工具 — isMcpServerKey 返回 false
+            // 回退到 actionForTool，deny=["*"] 先匹配返回 DENY
             assertThat(AgentResourceAllow.actionForResource(exploreMcp, "unknown_tool"))
                     .isEqualTo(AgentResourceAllow.Action.DENY);
         }
@@ -280,8 +278,8 @@ class AgentCoordinationTest {
             assertThat(SessionHierarchy.INSTANCE.getParent("child-b")).isNull();
 
             // unregister 不级联：grandchild-1 的父仍是 child-a
-            // （child-a 作为父的关系在 unregister("root") 时已被清除，
-            //  但 grandchild-1 → child-a 的子→父映射未被清理）
+            // （child-a 作为父的关系在 unregister("root") 时已被清除
+            // 但 grandchild-1 → child-a 的子→父映射未被清理）
             assertThat(SessionHierarchy.INSTANCE.getParent("grandchild-1")).isEqualTo("child-a");
         }
     }
@@ -317,8 +315,8 @@ class AgentCoordinationTest {
     class ParentSubAgentPermissionIntersection {
 
         /**
-         * 验证父智能体 tool deny 规则对子智能体也生效。
-         * 即子智能体的 allow 集合不能超越父智能体的 allow 集合。
+            * 验证父智能体 tool deny 规则对子智能体也生效
+            * 即子智能体的 allow 集合不能超越父智能体的 allow 集合
          */
         @Test
         void subAgentCannotBypassParentDenyRules() {
@@ -334,9 +332,9 @@ class AgentCoordinationTest {
             assertThat(AgentResourceAllow.actionForTool(parent, "apply_patch"))
                     .isEqualTo(AgentResourceAllow.Action.DENY);
 
-            // 但子智能体在独立上下文中，父 deny 规则通过 ToolRegistry 过滤，
-            // 不会直接修改 AgentInfo。真正的交集过滤在工具注册层面实现。
-            // 这里验证子智能体自身的权限配置是正确的。
+            // 但子智能体在独立上下文中，父 deny 规则通过 ToolRegistry 过滤
+            // 不会直接修改 AgentInfo。真正的交集过滤在工具注册层面实现
+            // 这里验证子智能体自身的权限配置是正确的
             assertThat(AgentResourceAllow.actionForTool(child, "edit"))
                     .isEqualTo(AgentResourceAllow.Action.ALLOW);
             assertThat(AgentResourceAllow.actionForTool(child, "read"))
@@ -364,13 +362,12 @@ class AgentCoordinationTest {
     // ======================== 第二部分：E2E 测试 ========================
 
     /**
-     * E2E 主子智能体协调测试 — 使用真实 LLM API。
-     *
-     * 测试流程：
-     * 1. 创建会话，使用 build agent
-     * 2. build agent 收到需要搜索的任务 → 调用 TaskTool 委派给 explore agent
-     * 3. explore agent 执行只读搜索 → 返回结果给 build agent
-     * 4. build agent 接收结果并继续
+        * E2E 主子智能体协调测试 — 使用真实 LLM API
+        * 测试流程：
+        * 1. 创建会话，使用 build agent
+        * 2. build agent 收到需要搜索的任务 → 调用 TaskTool 委派给 explore agent
+        * 3. explore agent 执行只读搜索 → 返回结果给 build agent
+        * 4. build agent 接收结果并继续
      */
     @Nested
     @SpringBootTest(classes = com.winning.ihs.agentrt.app.main.AgentRTApplication.class)

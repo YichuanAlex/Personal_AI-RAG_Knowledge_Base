@@ -12,11 +12,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
- * Mirrors TS test/file/path-traversal.test.ts 1:1.
- *
- * Tests Filesystem.contains() for path traversal protection,
- * and file read/list operations for path safety.
- * Uses @TempDir for filesystem tests.
+    * Tests Filesystem.contains() for path traversal protection
+    * and file read/list operations for path safety
+    * Uses @TempDir for filesystem tests
  */
 class PathTraversalTest {
 
@@ -118,7 +116,7 @@ class PathTraversalTest {
 
         @Test
         void returnsTrueForPathInsideWorktreeButOutsideDirectory() throws IOException {
-            // Monorepo subdirectory scenario: directory is packages/lib,
+            // Monorepo subdirectory scenario: directory is packages/lib
             // worktree root is the repo root
             Path subdir = tempDir.resolve("packages").resolve("lib");
             Files.createDirectories(subdir);

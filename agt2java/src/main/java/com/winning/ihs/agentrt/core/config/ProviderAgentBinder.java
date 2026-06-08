@@ -6,8 +6,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Provider 与 Agent 配置绑定器 — 负责 YAML 中 Provider/Agent/Bundle 配置的解析。
- * 从 YamlBinder 提取，被 ExtendedConfigBinder 委托调用。
+    * Provider 与 Agent 配置绑定器 — 负责 YAML 中 Provider/Agent/Bundle 配置的解析
+    * 从 YamlBinder 提取，被 ExtendedConfigBinder 委托调用
  */
 class ProviderAgentBinder {
     /** 绑定 Provider 配置 — 解析 enabledProviders/defaultAgent/model/smallModel 及每个 Provider 的详情 */

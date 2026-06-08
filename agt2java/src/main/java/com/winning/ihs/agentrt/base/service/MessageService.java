@@ -9,9 +9,8 @@ import java.util.Map;;
 import com.winning.ihs.agentrt.msg.core.ChatMessage;
 import com.winning.ihs.agentrt.base.model.MessagePart;
 
-
 /**
- * 消息服务门面 — 组合 MessagePersistenceService + MessageCacheManager，委托调用。
+    * 消息服务门面 — 组合 MessagePersistenceService + MessageCacheManager，委托调用
  */
 @Service
 public class MessageService {
@@ -78,8 +77,8 @@ public class MessageService {
     }
 
     /**
-     * 替换会话的全部消息列表 — 委托给 MessageCacheManager。
-     * 同时触发 DB 同步（调用 MessagePersistenceService.replaceSessionMessages）。
+        * 替换会话的全部消息列表 — 委托给 MessageCacheManager
+        * 同时触发 DB 同步（调用 MessagePersistenceService.replaceSessionMessages）
      */
     public void replaceMessages(String sessionId, List<ChatMessage> newMessages) {
         cacheManager.replaceMessages(sessionId, newMessages);

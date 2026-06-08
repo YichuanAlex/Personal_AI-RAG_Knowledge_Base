@@ -12,17 +12,15 @@ import org.springframework.web.bind.annotation.RestController;
 import com.winning.ihs.agentrt.base.model.Result;
 
 /**
- * 开发工具状态路由（LSP / Formatter）— 从 RootController 拆分。
- *
- * 挂载在 /agentrt，提供 LSP 服务器状态和代码格式化器状态查询。
+    * 开发工具状态路由（LSP / Formatter）— 从 RootController 拆分
+    * 挂载在 /agentrt，提供 LSP 服务器状态和代码格式化器状态查询
  */
 @RestController
 @RequestMapping("/")
 public class DevToolController {
 
     /**
-     * GET /lsp — 获取 LSP 服务器状态
-     * 对齐 TS: LSP.status() → LSP.Status[]
+        * GET /lsp — 获取 LSP 服务器状态
      */
     @GetMapping("/lsp")
     public Result<List<Map<String, Object>>> getLspStatus() {
@@ -30,8 +28,7 @@ public class DevToolController {
     }
 
     /**
-     * GET /formatter — 获取 Formatter 状态
-     * 对齐 TS: FormaterService.status() → StatusSchema[]
+        * GET /formatter — 获取 Formatter 状态
      */
     @GetMapping("/formatter")
     public Result<List<Map<String, Object>>> getFormatterStatus() {

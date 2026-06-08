@@ -7,7 +7,7 @@ import org.springframework.ai.tool.annotation.ToolParam;
 
 import java.util.Map;
 
-/** 恢复已暂停的任务。 */
+/** 恢复已暂停的任务 */
 public class JobResumeTool {
 
     private final JobDefRepository repository;

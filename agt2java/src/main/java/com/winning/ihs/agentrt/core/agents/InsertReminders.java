@@ -7,25 +7,19 @@ import com.winning.ihs.agentrt.msg.core.ChatMsgType;
 import com.winning.ihs.agentrt.base.model.MessagePart;
 import com.winning.ihs.agentrt.msg.core.MsgPartType;
 
-
 /**
- * Insert reminders into user message — mirrors TS session/prompt/core/InsertReminders.ts 1:1.
- *
- * TS InsertReminders.insertReminders(input):
- * 1. Find the last user message in the message list
- * 2. Based on the current agent name and previous assistant agent:
- *    - "ask" agent → append ASK_REMINDER synthetic text
- *    - "plan" agent → append PLAN_REMINDER synthetic text
- *    - Switching from "plan" → 任意执行智能体 → append EXECUTION_SWITCH reminder
- *    - Plan mode: append detailed Phase 1-5 workflow reminder
- * 3. Reminders are synthetic TextPart (ignored by LLM but visible in context)
- *
- * Java adaptation: reminder text is simplified. Full plan-mode workflow
- * reminders will be added when plan mode is fully supported.
+       * Insert reminders into user message
+       * TS InsertReminders.insertReminders(input):
+       * 1. Find the last user message in the message list
+       * 2. Based on the current agent name and previous assistant agent:
+       * - Plan mode: append detailed Phase 1-5 workflow reminder
+       * 3. Reminders are synthetic TextPart (ignored by LLM but visible in context)
+       * Java adaptation: reminder text is simplified. Full plan-mode workflow
+       * reminders will be added when plan mode is fully supported
  */
 public class InsertReminders {
 
-    // ===== 提醒常量 — 对应 TS 提醒文本模板 =====
+    // ===== 提醒常量
 
     private static final String ASK_REMINDER = // Ask 智能体提醒文本
             "You are the 'ask' agent. Answer the user's question clearly and concisely. " +
@@ -39,21 +33,21 @@ public class InsertReminders {
             "You are now in execution mode outside the 'plan' agent. " +
             "Execute the approved plan from planning mode step by step.";
 
-    /** 输入类型 — 对应 TS InsertRemindersInput */
+    /** 输入类型 */
     public static class InsertRemindersInput {
         public List<ChatMessage> messages; // 消息列表
         public String agentName; // 当前智能体名称
         public String sessionID; // 会话ID
     }
 
-    /** 向最后一条用户消息插入合成提醒文本
-     * 对应 TS InsertReminders.insertReminders(input)
-     * @param input 包含消息列表、智能体名称、会话ID 的输入
+    /**
+           * 向最后一条用户消息插入合成提醒文本
+           * @param input 包含消息列表、智能体名称、会话ID 的输入
      * @return 附加了提醒文本的消息列表 */
     public static List<ChatMessage> insertReminders(InsertRemindersInput input) {
         if (input.messages == null || input.messages.isEmpty()) return input.messages;
 
-        // 查找最后一条用户消息 — 对应 TS findLast
+        // 查找最后一条用户消息
         ChatMessage lastUser = null;
         String lastAssistantAgent = null;
 
@@ -69,7 +63,7 @@ public class InsertReminders {
 
         if (lastUser == null) return input.messages;
 
-        // 根据当前智能体名称决定插入哪种提醒 — 对应 TS 分支逻辑
+        // 根据当前智能体名称决定插入哪种提醒
         String reminderText = null;
 
         if ("ask".equals(input.agentName)) {
@@ -82,7 +76,7 @@ public class InsertReminders {
 
         if (reminderText == null) return input.messages;
 
-        // 向最后一条用户消息附加合成文本部分 — 对应 TS pushSyntheticText
+        // 向最后一条用户消息附加合成文本部分
         List<ChatMessage> result = new ArrayList<>(input.messages);
         for (int i = 0; i < result.size(); i++) {
             ChatMessage msg = result.get(i);
@@ -94,7 +88,7 @@ public class InsertReminders {
                         .sessionID(input.sessionID)
                         .messageID(msg.getInfo().getId())
                         .text(reminderText)
-                        .synthetic(true)  // 合成标记 — 对应 TS synthetic 标志
+                        .synthetic(true)  // 合成标记
                         .build();
                 newParts.add(reminderPart);
                 result.set(i, ChatMessage.builder()

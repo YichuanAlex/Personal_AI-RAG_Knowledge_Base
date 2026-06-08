@@ -10,7 +10,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * 工具输入统一阶段处理器（START/DELTA/END）。
+    * 工具输入统一阶段处理器（START/DELTA/END）
  */
 final class ToolPhaseHandler {
 

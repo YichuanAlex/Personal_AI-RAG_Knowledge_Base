@@ -4,15 +4,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Git path decoder — mirrors TS SessionSummary.unquoteGitPath.
+    * Git path decoder
  */
-// Git 路径解码器，对应 TS 侧的 SessionSummary.unquoteGitPath，解码 Git 使用 C 风格八进制转义编码的特殊字符
+// Git 路径解码器
 public class GitPathDecoder {
 
     private GitPathDecoder() { /* utility class */ }
 
     /**
-     * Unquote git-escaped file paths. Git encodes special characters using C-style octal escapes.
+        * Unquote git-escaped file paths. Git encodes special characters using C-style octal escapes
      */
     // 解码 Git 转义路径：去除引号，处理八进制转义序列和 C 风格转义字符
     public static String unquoteGitPath(String input) {

@@ -7,7 +7,7 @@ import org.springframework.ai.tool.definition.ToolDefinition;
 
 import java.util.Map;
 
-/** 将单个 {@link CliToolEntry} 暴露为 Spring AI ToolCallback。 */
+/** 将单个 {@link CliToolEntry} 暴露为 Spring AI ToolCallback */
 public class CliToolCallback implements ToolCallback {
 
     private static final ObjectMapper JSON = new ObjectMapper();

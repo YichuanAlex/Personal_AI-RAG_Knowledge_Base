@@ -6,9 +6,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 陈旧校验器 — Phase 3-2基础 + Phase 7-1完善。
- * 检查：文件存在 → age时效 → grep代码引用 → URL格式 → 综合校验。
- * 输出标注格式：`[记忆: {type} | 更新: {age}天前 | 置信度: {confidence}]`
+    * 陈旧校验器 — Phase 3-2基础 + Phase 7-1完善
+    * 检查：文件存在 → age时效 → grep代码引用 → URL格式 → 综合校验
+    * 输出标注格式：`[记忆: {type} | 更新: {age}天前 | 置信度: {confidence}]`
  */
 public class StaleValidator {
 

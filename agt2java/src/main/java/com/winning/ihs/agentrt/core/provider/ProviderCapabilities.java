@@ -1,6 +1,6 @@
 package com.winning.ihs.agentrt.core.provider;
 
-/** Model 能力信息 — 对应 TS 端 ProviderModel.capabilities { reasoning, ... } */
+/** Model 能力信息 */
 public class ProviderCapabilities {
     private boolean reasoning = false;    // 是否支持推理模式
     private boolean temperature = true;   // 是否支持温度参数

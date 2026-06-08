@@ -3,12 +3,10 @@ package com.winning.ihs.agentrt.core.project;
 import java.util.Map;
 
 /**
- * 项目状态管理 — 对应 TS 端 project/State.ts。
- *
- * TS State 管理项目的运行时状态：
- * - Session 状态、Model 状态、配置覆盖
- *
- * Java 适配：结构化一对一对齐。
+    * 项目状态管理
+    * 管理项目的运行时状态：
+    * - Session 状态、Model 状态、配置覆盖
+    * Java 适配：结构化一对一对齐
  */
 public class State {
 
@@ -18,8 +16,8 @@ public class State {
     private Map<String, Object> configOverrides = Map.of(); // 配置覆盖
 
     /**
-     * 合并状态与覆盖 — 对应 TS 端 State.merge()。
-     * 使用另一个状态的 session/model 值，保留 configOverrides。
+        * 合并状态与覆盖
+        * 使用另一个状态的 session/model 值，保留 configOverrides
      */
     public State merge(State other) {
         State merged = new State();

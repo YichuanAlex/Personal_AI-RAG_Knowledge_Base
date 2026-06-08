@@ -7,9 +7,9 @@ import org.slf4j.LoggerFactory;
 import java.nio.file.Path;
 
 /**
- * Request context holder — mirrors TS RequestCtx.ts 1:1。
- * <p>
- * ThreadLocal：sessionId、userId、providerId、workspaceScope（每轮 prompt 刷新，不固化到 session）。
+    * Request context holder
+    * <p>
+    * ThreadLocal：sessionId、userId、providerId、workspaceScope（每轮 prompt 刷新，不固化到 session）
  */
 public class RequestCtx {
     private static final Logger log = LoggerFactory.getLogger(RequestCtx.class);
@@ -90,7 +90,7 @@ public class RequestCtx {
         return ctx != null ? ctx.skillReadRoot : null;
     }
 
-    /** 在绑定数字空间 agent 前调用，保存前端会话目录（如 wspace）。 */
+    /** 在绑定数字空间 agent 前调用，保存前端会话目录（如 wspace） */
     public static void captureSessionDirectory() {
         RequestCtx ctx = getCurrent();
         if (ctx == null) {

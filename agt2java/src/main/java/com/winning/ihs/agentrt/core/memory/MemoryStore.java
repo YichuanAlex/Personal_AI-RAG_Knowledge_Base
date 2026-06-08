@@ -5,17 +5,17 @@ import com.winning.ihs.agentrt.base.model.Memory;
 import java.util.List;
 
 /**
- * 记忆存储接口 — 与 TS memory/MemoryStore.ts 1:1 对应 + Hybrid Search 扩展。
- * 定义记忆持久化的标准接口：
- * - get(directory, userId, path) -> MemoryEntry
- * - write(directory, userId, path, content) -> MemoryEntry
- * - write(directory, userId, path, content, type, description, confidence) -> MemoryEntry
- * - append(directory, userId, path, content) -> MemoryEntry
- * - append(directory, userId, path, content, type, description) -> MemoryEntry
- * - remove(directory, userId, path) -> void
- * - search(query, directory, userId, maxResults, minScore) -> MemoryEntry[]
- * - hybridSearch(query, queryVector, directory, userId, maxResults, minScore, opts) -> MemoryEntry[]
- * - listPaths(directory, userId) -> string[]
+    * 记忆存储接口
+    * 定义记忆持久化的标准接口：
+    * - get(directory, userId, path) -> MemoryEntry
+    * - write(directory, userId, path, content) -> MemoryEntry
+    * - write(directory, userId, path, content, type, description, confidence) -> MemoryEntry
+    * - append(directory, userId, path, content) -> MemoryEntry
+    * - append(directory, userId, path, content, type, description) -> MemoryEntry
+    * - remove(directory, userId, path) -> void
+    * - search(query, directory, userId, maxResults, minScore) -> MemoryEntry[]
+    * - hybridSearch(query, queryVector, directory, userId, maxResults, minScore, opts) -> MemoryEntry[]
+    * - listPaths(directory, userId) -> string[]
  */
 public interface MemoryStore {
 

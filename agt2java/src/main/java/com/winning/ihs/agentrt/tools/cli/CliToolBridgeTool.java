@@ -16,7 +16,7 @@ import org.springframework.ai.tool.annotation.ToolParam;
 import java.util.Map;
 
 /**
- * CLI 工具调用桥 — 搜索模式下通过 tool_key 执行或拉取 --help。
+    * CLI 工具调用桥 — 搜索模式下通过 tool_key 执行或拉取 --help
  */
 public class CliToolBridgeTool {
 

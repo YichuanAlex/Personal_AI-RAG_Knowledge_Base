@@ -17,7 +17,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/** 在数字空间 system/agents 下查找 db_connection.yaml。 */
+/** 在数字空间 system/agents 下查找 db_connection.yaml */
 class DbConfigLoader {
 
     private static final Logger log = LoggerFactory.getLogger(DbConfigLoader.class);

@@ -5,10 +5,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 /**
- * 分身人格文件加载与组合 — 对应 TS AvatarPromptComposer.ts。
- *
- * .agent/ 文件与 prompt 段落：
- * IDENTITY.md → 身份设定；USER.md → 用户画像；SOUL.md → 人格与表达方式；AGENTS.md → 行为规则。
+    * 分身人格文件加载与组合
+    * .agent/ 文件与 prompt 段落：
+    * IDENTITY.md → 身份设定；USER.md → 用户画像；SOUL.md → 人格与表达方式；AGENTS.md → 行为规则
  */
 public class AvatarPromptComposer {
 

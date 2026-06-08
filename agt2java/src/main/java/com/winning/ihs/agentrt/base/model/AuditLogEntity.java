@@ -4,8 +4,8 @@ import com.winning.ihs.agentrt.base.jpa.Char19TimestampConverter;
 import jakarta.persistence.*;
 
 /**
- * 旁路审计日志实体 — 仅用于 Hibernate DDL 自动建表。
- * 实际数据操作走 MyBatis MemoryMapper，使用 AuditLog.AuditRecord DTO。
+    * 旁路审计日志实体 — 仅用于 Hibernate DDL 自动建表
+    * 实际数据操作走 MyBatis MemoryMapper，使用 AuditLog.AuditRecord DTO
  */
 @Entity
 @Table(name = "agentrt_audit_log", indexes = {

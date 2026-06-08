@@ -9,12 +9,7 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * ConfigController 测试 — 对齐 TS apihub segment: config.
- *
- * TS apihub 对应:
- * - config.get        → GET /config ✅
- * - config.update     → PATCH /config ✅ (Java 仅支持 defaultAgent + defaultModel)
- * - config.providers  → GET /config/providers ❌ (Java 缺失)
+    * ConfigController 测试
  */
 class ConfigControllerTest {
 
@@ -37,8 +32,6 @@ class ConfigControllerTest {
         AgentRTProp.INSTANCE.setModel(originalDefaultModel);
     }
 
-    // ===== 对齐 TS config.get =====
-
     @Nested
     class GetConfig {
 
@@ -49,7 +42,6 @@ class ConfigControllerTest {
             assertThat(result.getCode()).isEqualTo(200);
 
             Map<String, Object> data = result.getData();
-            // 对齐 TS apihub config.json: 验证核心配置字段存在
             assertThat(data).containsKey("defaultAgent");
             assertThat(data).containsKey("defaultModel");
             assertThat(data).containsKey("smallModel");
@@ -85,8 +77,6 @@ class ConfigControllerTest {
             assertThat(result.getData().get("compactionAuto")).isInstanceOf(Boolean.class);
         }
     }
-
-    // ===== 对齐 TS config.update =====
 
     @Nested
     class UpdateConfig {
@@ -124,7 +114,6 @@ class ConfigControllerTest {
 
         @Test
         void shouldIgnoreUnsupportedConfigFields() {
-            // TS apihub config.update 支持大量字段，Java 仅支持 defaultAgent/defaultModel
             Map<String, Object> update = Map.of(
                     "logLevel", "debug",
                     "theme", "dark"
@@ -146,11 +135,9 @@ class ConfigControllerTest {
         }
     }
 
-    // ===== TS apihub 覆盖矩阵 =====
-    // config.get       → ✅ 完整覆盖
-    // config.update    → ⚠️ 部分覆盖 (Java 仅支持 defaultAgent/defaultModel，
-    //                     TS 支持 theme/keybinds/logLevel/server/datasources/storage/
-    //                     skills/agent/provider/mcp/formatter/lsp/permission/tools/
-    //                     enterprise/deployment/memory/compaction/experimental)
+    // config.update    → ⚠️ 部分覆盖 (Java 仅支持 defaultAgent/defaultModel
+    // TS 支持 theme/keybinds/logLevel/server/datasources/storage/
+    // skills/agent/provider/mcp/formatter/lsp/permission/tools/
+    // enterprise/deployment/memory/compaction/experimental)
     // config.providers → ❌ Java 缺失 (GET /config/providers 路由不存在)
 }

@@ -33,8 +33,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 /**
- * 定时任务服务 — 执行内存的日常整理与长期归档任务。
- * 包括每日记忆合并、长期记忆提取（通过 LLM 摘要）。
+    * 定时任务服务 — 执行内存的日常整理与长期归档任务
+    * 包括每日记忆合并、长期记忆提取（通过 LLM 摘要）
  */
 @Service
 public class JobService {
@@ -52,8 +52,8 @@ public class JobService {
     }
 
     /**
-     * 每日记忆整理任务 — 扫描近期 session 并将摘要写入 memory 条目。
-     * 定时执行（默认间隔 5 分钟）。
+        * 每日记忆整理任务 — 扫描近期 session 并将摘要写入 memory 条目
+        * 定时执行（默认间隔 5 分钟）
      */
     @Scheduled(fixedDelayString = "${agentrt.memory.schedule.daily.intervalMinutes:300000}")
     public void memoryDailyJob() {
@@ -66,7 +66,7 @@ public class JobService {
         return jobProperties.isEnabled();
     }
 
-    /** 供 JobHandler memory.daily 调用（与 @Scheduled 双写期共用逻辑）。 */
+    /** 供 JobHandler memory.daily 调用（与 @Scheduled 双写期共用逻辑） */
     public void runDaily() {
         if (!AgentRTProp.INSTANCE.getMemory().getSchedule().getDaily().isEnabled()) return;
         log.info("Running memory daily job...");
@@ -147,8 +147,8 @@ public class JobService {
     }
 
     /**
-     * 长期记忆提取任务 — 从每日记忆中提取值得长期保存的信息，通过 LLM 摘要提升。
-     * 定时执行（默认间隔 10 分钟）。
+        * 长期记忆提取任务 — 从每日记忆中提取值得长期保存的信息，通过 LLM 摘要提升
+        * 定时执行（默认间隔 10 分钟）
      */
     @Scheduled(fixedDelayString = "${agentrt.memory.schedule.longTerm.intervalMinutes:600000}")
     public void memoryLongTermJob() {
@@ -157,7 +157,7 @@ public class JobService {
         runLongTerm();
     }
 
-    /** 供 JobHandler memory.longTerm 调用。 */
+    /** 供 JobHandler memory.longTerm 调用 */
     public void runLongTerm() {
         if (!AgentRTProp.INSTANCE.getMemory().getSchedule().getLongTerm().isEnabled()) return;
         log.info("Running memory long-term job...");
@@ -210,7 +210,7 @@ public class JobService {
     }
 
     /**
-     * 使用 LLM 对内容进行摘要，用于长期存储。
+        * 使用 LLM 对内容进行摘要，用于长期存储
      */
     private String summarizeForLongTerm(String content) {
         try {

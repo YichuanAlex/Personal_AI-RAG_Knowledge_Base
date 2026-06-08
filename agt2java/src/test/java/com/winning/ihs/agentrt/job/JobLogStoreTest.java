@@ -17,14 +17,11 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Mirrors TS test/job/log/store.test.ts 1:1.
- *
- * Tests FileJobLogStore and NoOpJobLogStore.
- * Uses @TempDir for file-based tests.
- * Java API is synchronous (TS is async).
- *
- * NOTE: Nested class names intentionally differ from the tested class names
- * to avoid Java inner class name collision with imported classes in same package.
+    * Tests FileJobLogStore and NoOpJobLogStore
+    * Uses @TempDir for file-based tests
+    * Java API is synchronous (TS is async)
+    * NOTE: Nested class names intentionally differ from the tested class names
+    * to avoid Java inner class name collision with imported classes in same package
  */
 class JobLogStoreTest {
 

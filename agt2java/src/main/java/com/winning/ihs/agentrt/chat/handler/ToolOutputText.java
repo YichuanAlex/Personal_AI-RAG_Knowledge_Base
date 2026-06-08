@@ -6,10 +6,10 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.Map;
 
 /**
- * 将工具原始返回值转为前端可展示的纯文本 — 对齐 TS {@code ToolResultHandler} 的 output 字段。
- * <p>
- * Spring AI {@code bash} 等工具返回 {@code {"stdout":"...","stderr":"...","exitCode":0}}，
- * 若直接写入 {@code ToolState.output}，终端 UI 只能看到命令、看不到输出。
+    * 将工具原始返回值转为前端可展示的纯文本
+    * <p>
+    * Spring AI {@code bash} 等工具返回 {@code {"stdout":"...","stderr":"...","exitCode":0}}
+    * 若直接写入 {@code ToolState.output}，终端 UI 只能看到命令、看不到输出
  */
 public final class ToolOutputText {
 

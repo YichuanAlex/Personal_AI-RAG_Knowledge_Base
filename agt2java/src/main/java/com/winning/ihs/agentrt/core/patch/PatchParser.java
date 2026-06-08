@@ -6,14 +6,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Patch 解析器 — 解析 Patch 文本为 hunks 结构。
- * 支持 Add File、Delete File、Update File 三种操作类型的解析。
- * 从 PatchFacade 提取。
+    * Patch 解析器 — 解析 Patch 文本为 hunks 结构
+    * 支持 Add File、Delete File、Update File 三种操作类型的解析
+    * 从 PatchFacade 提取
  */
 class PatchParser {
 
     /**
-     * 解析 Patch 文本为 hunks — 对应 TS 端 Patch.parsePatch()。
+        * 解析 Patch 文本为 hunks
      */
     static ParseResult parsePatch(String patchText) {
         String cleaned = patchText.trim();  // 清理首尾空白
@@ -107,11 +107,11 @@ class PatchParser {
     }
 
     /**
-     * 在文本行中查找旧内容行的连续匹配位置。
-     * @param lines 目标行列表
-     * @param oldLines 要查找的旧内容行
-     * @param startFrom 开始查找的偏移位置
-     * @return 匹配起始位置，未找到时返回 -1
+        * 在文本行中查找旧内容行的连续匹配位置
+        * @param lines 目标行列表
+        * @param oldLines 要查找的旧内容行
+        * @param startFrom 开始查找的偏移位置
+        * @return 匹配起始位置，未找到时返回 -1
      */
     static int findMatch(List<String> lines, List<String> oldLines, int startFrom) {
         if (oldLines.isEmpty()) return startFrom;  // 空内容直接返回起始位置

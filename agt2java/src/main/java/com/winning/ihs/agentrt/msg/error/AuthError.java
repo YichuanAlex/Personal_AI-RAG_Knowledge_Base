@@ -1,9 +1,9 @@
 package com.winning.ihs.agentrt.msg.error;
 
 /**
- * Provider authentication error — mirrors TS MessageError.AuthError.
+    * Provider authentication error
  */
-// 提供者认证错误，对应 TS 侧的 MessageError.AuthError 类型
+// 提供者认证错误
 public class AuthError {
     private String name = "ProviderAuthError"; // 错误名称，固定为 ProviderAuthError
     private String providerID; // 提供者标识

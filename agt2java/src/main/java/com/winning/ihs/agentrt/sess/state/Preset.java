@@ -1,11 +1,10 @@
 package com.winning.ihs.agentrt.sess.state;
 
-
 /**
- * 会话预设定义 — 对应 TS 侧的 session/preset/Preset.ts。
- * 预设允许使用预配置的代理、模型、提示模板和工作目录来创建会话。
+    * 会话预设定义
+    * 预设允许使用预配置的代理、模型、提示模板和工作目录来创建会话
  */
-// 会话预设定义，对应 TS 侧的 session/preset/Preset.ts，允许使用预配置的设置来创建会话
+// 会话预设定义
 public class Preset {
 
     /** 预设名称/标识 */
@@ -35,7 +34,6 @@ public class Preset {
     /** 是否在界面中隐藏此预设 */
     // 是否在界面中隐藏此预设，默认为 false
     private Boolean hidden = false;
-
 
     public Preset() { }
 

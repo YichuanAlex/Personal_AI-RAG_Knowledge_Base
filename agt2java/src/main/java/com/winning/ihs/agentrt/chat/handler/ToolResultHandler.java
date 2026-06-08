@@ -12,15 +12,12 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Handles tool result and tool error events.
- * Mirrors TS ToolResultHandler.ts 1:1.
- *
- * Methods: handleResult(value, ctx), handleError(value, ctx)
+    * Handles tool result and tool error events
+    * Methods: handleResult(value, ctx), handleError(value, ctx)
  */
 public class ToolResultHandler {
     /**
-     * Handle successful tool result — update ToolPart to completed state.
-     * Mirrors TS ToolResultHandler.handleResult(value, ctx).
+        * Handle successful tool result — update ToolPart to completed state
      */
     public static void handleResult(String toolCallId, String output,
                                      Map<String, Object> metadata, String title,
@@ -31,7 +28,7 @@ public class ToolResultHandler {
             return;
         }
 
-        // Build completed state (mirrors TS Object.assign + state: { status: "completed", ... })
+        // Build completed state (
         ToolState completedState = ToolState.completed(
                 match.getState().getInput(),
                 output != null ? output : "",
@@ -40,7 +37,7 @@ public class ToolResultHandler {
                 match.getState().getStartTime()
         );
 
-        // Update the part (mirrors TS Session.updatePart)
+        // Update the part (
         MessagePart updated = MessagePart.builder()
                 .type(MsgPartType.TOOL)
                 .id(match.getId())
@@ -57,7 +54,7 @@ public class ToolResultHandler {
         parts.removeIf(p -> p.getType() == MsgPartType.TOOL && toolCallId.equals(p.getCallID()));
         parts.add(updated);
 
-        // Remove from toolcalls map (mirrors TS delete ctx.toolcalls[value.toolCallId])
+        // Remove from toolcalls map (
         ctx.removeToolCall(toolCallId);
         ctx.emitPartUpdated(updated, null);
 
@@ -69,8 +66,8 @@ public class ToolResultHandler {
     }
 
     /**
-     * Handle running tool update — keep ToolPart in running state but attach
-     * output/title/metadata so frontend can show live task info.
+        * Handle running tool update — keep ToolPart in running state but attach
+        * output/title/metadata so frontend can show live task info
      */
     public static void handleRunning(String toolCallId, String output,
                                      Map<String, Object> metadata, String title,
@@ -109,8 +106,7 @@ public class ToolResultHandler {
     }
 
     /**
-     * Handle tool error — update ToolPart to error state, possibly set ctx.blocked.
-     * Mirrors TS ToolResultHandler.handleError(value, ctx).
+        * Handle tool error — update ToolPart to error state, possibly set ctx.blocked
      */
     public static void handleError(String toolCallId, String errorMsg,
                                     ProcessorContext ctx) {
@@ -120,14 +116,14 @@ public class ToolResultHandler {
             return;
         }
 
-        // Build error state (mirrors TS state: { status: "error", ... })
+        // Build error state (
         ToolState errorState = ToolState.error(
                 match.getState().getInput(),
                 errorMsg,
                 match.getState().getStartTime()
         );
 
-        // Update the part (mirrors TS Session.updatePart)
+        // Update the part (
         MessagePart updated = MessagePart.builder()
                 .type(MsgPartType.TOOL)
                 .id(match.getId())
@@ -144,12 +140,12 @@ public class ToolResultHandler {
         parts.removeIf(p -> p.getType() == MsgPartType.TOOL && toolCallId.equals(p.getCallID()));
         parts.add(updated);
 
-        // Check for RejectedError — set ctx.blocked (mirrors TS Permission.RejectedError check)
+        // Check for RejectedError — set ctx.blocked (
         if (errorMsg.contains("rejected") || errorMsg.contains("Permission denied")) {
             ctx.setBlocked(ctx.isShouldBreak());
         }
 
-        // Remove from toolcalls map (mirrors TS delete ctx.toolcalls[value.toolCallId])
+        // Remove from toolcalls map (
         ctx.removeToolCall(toolCallId);
         ctx.emitPartUpdated(updated, null);
 

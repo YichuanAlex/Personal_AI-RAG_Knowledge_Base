@@ -5,7 +5,7 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 
 /**
- * 权限服务门面 — 组合 PermissionEvaluationService + PermissionRequestManager，委托调用。
+    * 权限服务门面 — 组合 PermissionEvaluationService + PermissionRequestManager，委托调用
  */
 @Service
 public class PermissionService {

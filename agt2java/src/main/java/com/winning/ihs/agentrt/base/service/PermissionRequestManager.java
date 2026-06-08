@@ -8,8 +8,7 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * 权限请求管理器 — 人在回路(Human-in-the-loop)审批管理。
- * 镜像 TS 的 PermissionRequest/Reply 机制。
+    * 权限请求管理器 — 人在回路(Human-in-the-loop)审批管理
  */
 @Service
 public class PermissionRequestManager {

@@ -6,9 +6,8 @@ import java.io.InputStream;
 import java.util.*;
 
 /**
- * YAML 配置绑定器 — 从 application.yml 解析并填充 AgentRTProp 的各配置域。
- *
- * 独立出来以保持 AgentRTProp 只负责持有配置数据，解析逻辑委托给各子绑定器。
+    * YAML 配置绑定器 — 从 application.yml 解析并填充 AgentRTProp 的各配置域
+    * 独立出来以保持 AgentRTProp 只负责持有配置数据，解析逻辑委托给各子绑定器
  */
 class YamlBinder {
 

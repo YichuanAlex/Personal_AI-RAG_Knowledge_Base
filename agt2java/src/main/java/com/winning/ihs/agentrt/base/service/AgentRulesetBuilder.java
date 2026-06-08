@@ -13,7 +13,7 @@ import org.springframework.stereotype.Service;
 import java.util.*;
 
 /**
- * 代理级别 Ruleset 构建器 — 从当前 agent 的 tools/skills/mcp/a2ui 策略构建权限规则集。
+    * 代理级别 Ruleset 构建器 — 从当前 agent 的 tools/skills/mcp/a2ui 策略构建权限规则集
  */
 @Service
 public class AgentRulesetBuilder {
@@ -25,7 +25,7 @@ public class AgentRulesetBuilder {
     private static final Logger log = LoggerFactory.getLogger(AgentRulesetBuilder.class);
 
     /**
-     * 从当前 agent 的 tools/skills/mcp/a2ui 策略构建权限规则集。
+        * 从当前 agent 的 tools/skills/mcp/a2ui 策略构建权限规则集
      */
     public Ruleset buildAgentRuleset() {
         String agentName = ContextHolder.getAgentName();
@@ -81,7 +81,7 @@ public class AgentRulesetBuilder {
         addWildcardPolicyRules(rules, policy.getAllow(), "allow", permissionFor);
         addWildcardPolicyRules(rules, policy.getDeny(), "deny", permissionFor);
         // tools.ask:["*"] 若写成 Rule("*","*","ask") 会让 list/read 等全部进入 ASK；
-        // 通配 ask 由 PermissionGate + AgentResourceAllow 处理，此处只展开具体工具名。
+        // 通配 ask 由 PermissionGate + AgentResourceAllow 处理，此处只展开具体工具名
         addSpecificPolicyRules(rules, policy.getAllow(), "allow", permissionFor);
         addSpecificPolicyRules(rules, policy.getDeny(), "deny", permissionFor);
         addSpecificPolicyRules(rules, policy.getAsk(), "ask", permissionFor);
@@ -93,7 +93,7 @@ public class AgentRulesetBuilder {
     }
 
     /**
-     * last-match-wins：通配符 deny/allow 在前，具体条目在后（与 AgentTest.buildRulesetFromAgent 一致）。
+        * last-match-wins：通配符 deny/allow 在前，具体条目在后（与 AgentTest.buildRulesetFromAgent 一致）
      */
     private void addPolicyRuleset(List<Rule> rules, List<String> allow, List<String> deny, List<String> ask,
                                     java.util.function.Function<String, String> permissionFor) {
@@ -126,21 +126,21 @@ public class AgentRulesetBuilder {
     }
 
     /**
-     * 内置工具策略 → 权限域规则（list/read 等映射到 read 域）。
+        * 内置工具策略 → 权限域规则（list/read 等映射到 read 域）
      */
     public void addToolPolicyRules(List<Rule> rules, List<String> patterns, String action) {
         addPolicyRules(rules, patterns, action, PermissionEvaluationService::mapToolToPermission);
     }
 
     /**
-     * skills/a2ui 策略 → 独立权限域，避免 allow:["*"] 污染内置工具评估。
+        * skills/a2ui 策略 → 独立权限域，避免 allow:["*"] 污染内置工具评估
      */
     public void addDomainPolicyRules(List<Rule> rules, String permission, List<String> patterns, String action) {
         addPolicyRules(rules, patterns, action, ignored -> permission);
     }
 
     /**
-     * 将 allow/deny/ask 列表转换为权限规则（wildcard 先于 specific）。
+        * 将 allow/deny/ask 列表转换为权限规则（wildcard 先于 specific）
      */
     public void addPolicyRules(List<Rule> rules, List<String> patterns, String action,
                                java.util.function.Function<String, String> permissionFor) {
@@ -154,7 +154,7 @@ public class AgentRulesetBuilder {
     }
 
     /**
-     * 构建 MCP 权限规则 — 将 server→tool 映射展开为权限规则。
+        * 构建 MCP 权限规则 — 将 server→tool 映射展开为权限规则
      */
     public void addMcpPolicyRules(List<Rule> rules, McpPolicy mcpPolicy) {
         if (mcpPolicy.getAllow() != null) {

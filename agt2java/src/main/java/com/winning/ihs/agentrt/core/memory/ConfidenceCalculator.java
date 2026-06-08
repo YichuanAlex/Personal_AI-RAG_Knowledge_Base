@@ -7,10 +7,10 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
- * ConfidenceCalculator 衰减模型 — Phase 5-2。
- * decay公式: confidence(t)=init×e^(-λ×age_days)
- * 回弹: 再次引用 → confidence回升至 init×0.8
- * 来源影响: 主动λ额外打折(×0.5), 被动λ不打折(×1.0)
+    * ConfidenceCalculator 衰减模型 — Phase 5-2
+    * decay公式: confidence(t)=init×e^(-λ×age_days)
+    * 回弹: 再次引用 → confidence回升至 init×0.8
+    * 来源影响: 主动λ额外打折(×0.5), 被动λ不打折(×1.0)
  */
 public class ConfidenceCalculator {
 

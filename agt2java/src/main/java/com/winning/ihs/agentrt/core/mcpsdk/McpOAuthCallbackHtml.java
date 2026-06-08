@@ -3,8 +3,8 @@ package com.winning.ihs.agentrt.core.mcpsdk;
 import org.springframework.web.util.HtmlUtils;
 
 /**
- * OAuth 回调 HTML 页面生成器 — 防 XSS 转义后拼接。
- * 生成 OAuth 认证成功/失败后的 HTML 响应页面，所有动态内容经过 HTML 转义防止 XSS 攻击。
+    * OAuth 回调 HTML 页面生成器 — 防 XSS 转义后拼接
+    * 生成 OAuth 认证成功/失败后的 HTML 响应页面，所有动态内容经过 HTML 转义防止 XSS 攻击
  */
 public final class McpOAuthCallbackHtml {
 

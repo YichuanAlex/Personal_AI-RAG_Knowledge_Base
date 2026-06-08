@@ -15,14 +15,14 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * L4 自动摘要处理器 — 优先调用 CompactionAgent LLM 摘要，失败时降级为规则摘要。
- * <p>
- * 流程：
- * 1. 取前 summaryRatio 的消息
- * 2. 调用 CompactionAgent LLM 生成摘要（可配置关闭）
- * 3. LLM 失败时降级为规则拼接 / SummaryGenerator
- * 4. 保留最后 tailProtection 条原始消息
- * 5. 合并为 [摘要消息] + [尾部保护消息] 的列表
+    * L4 自动摘要处理器 — 优先调用 CompactionAgent LLM 摘要，失败时降级为规则摘要
+    * <p>
+    * 流程：
+    * 1. 取前 summaryRatio 的消息
+    * 2. 调用 CompactionAgent LLM 生成摘要（可配置关闭）
+    * 3. LLM 失败时降级为规则拼接 / SummaryGenerator
+    * 4. 保留最后 tailProtection 条原始消息
+    * 5. 合并为 [摘要消息] + [尾部保护消息] 的列表
  */
 public class L4AutoCompactHandler {
 
@@ -45,11 +45,10 @@ public class L4AutoCompactHandler {
     }
 
     /**
-     * 执行 L4 自动摘要压缩。
-     *
-     * @param messages 原始消息列表
-     * @param config   压缩配置
-     * @return 压缩后的消息列表
+        * 执行 L4 自动摘要压缩
+        * @param messages 原始消息列表
+        * @param config   压缩配置
+        * @return 压缩后的消息列表
      */
     public List<ChatMessage> execute(List<ChatMessage> messages, CompactionConfig config, String sessionId) {
         if (messages == null || messages.isEmpty()) {
@@ -118,7 +117,7 @@ public class L4AutoCompactHandler {
     }
 
     /**
-     * 生成摘要文本：优先 LLM，失败时降级规则摘要。
+        * 生成摘要文本：优先 LLM，失败时降级规则摘要
      */
     private String generateSummaryText(List<ChatMessage> toSummarize, CompactionConfig config) {
         CompactionConfig.AutoCompactConfig autoConfig = config.getAutoCompact();
@@ -135,7 +134,7 @@ public class L4AutoCompactHandler {
     }
 
     /**
-     * 规则摘要 — LLM 不可用时的 fallback。
+        * 规则摘要 — LLM 不可用时的 fallback
      */
     private String buildRuleBasedSummary(List<ChatMessage> toSummarize, CompactionConfig config) {
         if (config.getAutoCompact().isUseStructuralFallback()) {
@@ -163,7 +162,7 @@ public class L4AutoCompactHandler {
     }
 
     /**
-     * 从单条消息中提取纯文本（用于摘要拼接）。
+        * 从单条消息中提取纯文本（用于摘要拼接）
      */
     private String extractPureText(ChatMessage msg) {
         if (msg == null || msg.getParts() == null) {
@@ -189,7 +188,7 @@ public class L4AutoCompactHandler {
     }
 
     /**
-     * 获取消息类型标签（用于摘要中标注消息类型）。
+        * 获取消息类型标签（用于摘要中标注消息类型）
      */
     private String getMessageTypeLabel(ChatMessage msg) {
         if (msg.getInfo() == null) {

@@ -14,16 +14,15 @@ import java.util.concurrent.ConcurrentHashMap;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * McpSearchTool 单元测试 — 覆盖所有核心场景。
- *
- * 测试矩阵：
- * - 输入验证：null/blank query
- * - 服务可用性：McpClientService 未初始化
- * - 空列表：无 MCP 工具
- * - 搜索功能：关键词匹配、中文分词、评分排序
- * - 过滤功能：server 过滤、熔断器过滤
- * - Schema 提取：属性名和描述关键词
- * - 缓存机制：TTL 过期
+    * McpSearchTool 单元测试 — 覆盖所有核心场景
+    * 测试矩阵：
+    * - 输入验证：null/blank query
+    * - 服务可用性：McpClientService 未初始化
+    * - 空列表：无 MCP 工具
+    * - 搜索功能：关键词匹配、中文分词、评分排序
+    * - 过滤功能：server 过滤、熔断器过滤
+    * - Schema 提取：属性名和描述关键词
+    * - 缓存机制：TTL 过期
  */
 class McpSearchToolTest {
 
@@ -533,7 +532,7 @@ class McpSearchToolTest {
     // ===== 辅助方法 =====
 
     /**
-     * 确保 McpClientService.INSTANCE 不为 null — 使用已有的实例或创建新的。
+        * 确保 McpClientService.INSTANCE 不为 null — 使用已有的实例或创建新的
      */
     private McpClientService ensureMockService() {
         if (McpClientService.INSTANCE == null) {
@@ -544,7 +543,7 @@ class McpSearchToolTest {
     }
 
     /**
-     * 注入熔断器到 McpClientService。
+        * 注入熔断器到 McpClientService
      */
     private void injectCircuitBreaker(McpClientService service, String serverName, McpCircuitBreaker breaker) throws Exception {
         Field breakersField = McpClientService.class.getDeclaredField("circuitBreakers");
@@ -555,7 +554,7 @@ class McpSearchToolTest {
     }
 
     /**
-     * 设置系统语言（反射）。
+        * 设置系统语言（反射）
      */
     private void setLanguage(String lang) {
         try {
@@ -568,7 +567,7 @@ class McpSearchToolTest {
     }
 
     /**
-     * 统计搜索结果中的条目数（匹配 "1.", "2." 等格式）。
+        * 统计搜索结果中的条目数（匹配 "1.", "2." 等格式）
      */
     private long countResultEntries(String result) {
         return Arrays.stream(result.split("\n"))

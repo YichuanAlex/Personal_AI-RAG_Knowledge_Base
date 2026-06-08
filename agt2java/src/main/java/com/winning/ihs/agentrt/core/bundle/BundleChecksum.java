@@ -4,7 +4,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.MessageDigest;
 
-/** 文件内容 SHA-256 校验和（hex）。 */
+/** 文件内容 SHA-256 校验和（hex） */
 public final class BundleChecksum {
 
     private BundleChecksum() {}

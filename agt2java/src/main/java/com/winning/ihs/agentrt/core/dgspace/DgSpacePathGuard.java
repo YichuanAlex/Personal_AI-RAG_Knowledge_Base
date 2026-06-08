@@ -4,7 +4,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Set;
 
-/** 数字空间资料路径校验 — 只读区边界与禁入段。 */
+/** 数字空间资料路径校验 — 只读区边界与禁入段 */
 public final class DgSpacePathGuard {
 
     public static final class ForbiddenPathException extends RuntimeException {
@@ -83,7 +83,7 @@ public final class DgSpacePathGuard {
         }
     }
 
-    /** list/glob/grep：在 listDir 下列举时是否展示该条目（隐藏 .agent/.git 等禁入段）。 */
+    /** list/glob/grep：在 listDir 下列举时是否展示该条目（隐藏 .agent/.git 等禁入段） */
     public static boolean isVisibleListingEntry(Path listDir, Path entry, Path materialsRoot) {
         if (listDir == null || entry == null) {
             return true;
@@ -132,11 +132,11 @@ public final class DgSpacePathGuard {
     }
 
     /**
-     * write/edit 路径解析。
-     * <ul>
-     *   <li>已绑定 materialsRoot：仅允许写入该资料根下（禁止 ../ 逃逸、.agent 等禁入段、system/skills 等只读根）</li>
-     *   <li>未绑定：相对路径解析到会话 cwd</li>
-     * </ul>
+        * write/edit 路径解析
+        * <ul>
+        * <li>已绑定 materialsRoot：仅允许写入该资料根下（禁止 ../ 逃逸、.agent 等禁入段、system/skills 等只读根）</li>
+        * <li>未绑定：相对路径解析到会话 cwd</li>
+        * </ul>
      */
     public static Path resolveWritePath(String userPath, Path cwd, Path materialsRoot) {
         return resolveWritePath(userPath, cwd, materialsRoot, List.of());

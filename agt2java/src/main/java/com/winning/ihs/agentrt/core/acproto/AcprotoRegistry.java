@@ -4,8 +4,8 @@ import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * ACP 客户端注册表 — 与 TS agent/acproto/AcprotoRegistry.ts 1:1 对齐。
- * 管理 ACP 客户端的注册、查询、列表和移除操作。
+    * ACP 客户端注册表
+    * 管理 ACP 客户端的注册、查询、列表和移除操作
  */
 public class AcprotoRegistry {
 

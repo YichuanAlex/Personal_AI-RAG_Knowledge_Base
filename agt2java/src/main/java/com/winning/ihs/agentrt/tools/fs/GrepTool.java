@@ -3,7 +3,6 @@ package com.winning.ihs.agentrt.tools.fs;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-
 import com.winning.ihs.agentrt.tools.base.ToolDefintion;
 import com.winning.ihs.agentrt.tools.base.ToolInfo;
 import org.springframework.ai.tool.annotation.Tool;
@@ -27,7 +26,7 @@ import java.util.Map;
 import java.util.regex.Pattern;
 
 /**
- * Text search in files tool — mirrors TS grep.ts behavior.
+    * Text search in files tool
  */
 public class GrepTool {
 
@@ -184,7 +183,7 @@ public class GrepTool {
     private record Match(String file, int line, String content) {}
 
     /**
-     * ToolDef.define() — returns ToolDef.Info with JSON Schema for parameters.
+        * ToolDef.define() — returns ToolDef.Info with JSON Schema for parameters
      */
     public static ToolInfo define() {
         return ToolDefintion.define(

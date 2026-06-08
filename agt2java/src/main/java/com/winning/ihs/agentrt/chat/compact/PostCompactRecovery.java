@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
- * Post-Compact 恢复管道 — L4 摘要完成后自动执行恢复，补充丢失的关键上下文。
+    * Post-Compact 恢复管道 — L4 摘要完成后自动执行恢复，补充丢失的关键上下文
  */
 public class PostCompactRecovery {
 

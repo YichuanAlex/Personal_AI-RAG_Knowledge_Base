@@ -13,7 +13,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * 数字空间 Git 同步 — 统一 clone / pull / per-repo lock。
+    * 数字空间 Git 同步 — 统一 clone / pull / per-repo lock
  */
 public final class DgSpaceSyncService {
 

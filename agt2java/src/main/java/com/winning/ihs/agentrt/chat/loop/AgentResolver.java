@@ -12,11 +12,11 @@ import com.winning.ihs.agentrt.msg.core.ChatMsgType;
 import com.winning.ihs.agentrt.msg.core.MsgPartType;
 
 /**
- * Agent 和 Provider 解析器 — 从会话消息中解析有效的 agent 名称，
- * 并根据模型 ID 在配置中查找对应的 Provider ID。
+    * Agent 和 Provider 解析器 — 从会话消息中解析有效的 agent 名称
+    * 并根据模型 ID 在配置中查找对应的 Provider ID
  */
 public class AgentResolver {
-    /** 从消息历史解析当前应使用的 agent（优先最近一条用户消息）。 */
+    /** 从消息历史解析当前应使用的 agent（优先最近一条用户消息） */
     public static String effectiveAgent(String sessionId) {
         List<ChatMessage> msgs = MessageService.INSTANCE.getMessages(sessionId);
         for (int i = msgs.size() - 1; i >= 0; i--) {

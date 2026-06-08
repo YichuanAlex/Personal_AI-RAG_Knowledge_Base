@@ -3,7 +3,7 @@ package com.winning.ihs.agentrt.core.config;
 import java.util.List;
 
 /**
- * Skills 配置 — 本地路径与远程 URL 列表，以及禁用外部技能的开关。
+    * Skills 配置 — 本地路径与远程 URL 列表，以及禁用外部技能的开关
  */
 public class SkillsConfig {
     private List<String> paths = List.of(); // 本地技能文件路径列表

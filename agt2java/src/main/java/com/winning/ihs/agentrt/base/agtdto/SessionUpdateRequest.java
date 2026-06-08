@@ -1,7 +1,7 @@
 package com.winning.ihs.agentrt.base.agtdto;
 
 /**
- * Session 更新请求 — 包含标题和归档状态。
+    * Session 更新请求 — 包含标题和归档状态
  */
 public class SessionUpdateRequest {
     private String title; // 新标题

@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.function.Predicate;
 
 /**
- * 数字空间资源目录扫描 — system / user 仓库内的 skills、mcp、a2ui 等。
+    * 数字空间资源目录扫描 — system / user 仓库内的 skills、mcp、a2ui 等
  */
 public class BundleContentScanner {
 

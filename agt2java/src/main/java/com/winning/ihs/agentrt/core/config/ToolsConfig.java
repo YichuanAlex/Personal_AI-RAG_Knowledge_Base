@@ -3,7 +3,7 @@ package com.winning.ihs.agentrt.core.config;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/** 工具开关配置 — 镜像 TS ConfigInfoTools */
+/** 工具开关配置 */
 public class ToolsConfig {
     private Map<String, Boolean> flags = new LinkedHashMap<>();
 

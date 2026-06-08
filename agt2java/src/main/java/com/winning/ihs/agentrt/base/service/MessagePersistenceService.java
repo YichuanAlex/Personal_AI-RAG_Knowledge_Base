@@ -15,7 +15,7 @@ import com.winning.ihs.agentrt.msg.core.ChatMessage;
 import com.winning.ihs.agentrt.base.model.MessagePart;
 
 /**
- * 消息持久化 — standalone 文件 / cluster 库表 data JSON（对齐 TS PgSessionStore）。
+    * 消息持久化 — standalone 文件 / cluster 库表 data JSON
  */
 @Service
 public class MessagePersistenceService {
@@ -151,8 +151,8 @@ public class MessagePersistenceService {
     }
 
     /**
-     * 全量替换会话消息 — 先删除旧记录，再逐条写入新记录。
-     * 用于压缩管道替换消息列表后的 DB 同步。
+        * 全量替换会话消息 — 先删除旧记录，再逐条写入新记录
+        * 用于压缩管道替换消息列表后的 DB 同步
      */
     public void replaceSessionMessages(String sessionId, List<ChatMessage> newMessages) {
         if (Storage.isStandalone()) {

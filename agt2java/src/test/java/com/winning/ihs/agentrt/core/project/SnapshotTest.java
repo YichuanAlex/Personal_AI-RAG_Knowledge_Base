@@ -7,16 +7,13 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Mirrors TS test/snapshot/snapshot.test.ts core tests 1:1.
- *
- * TS tests Snapshot track/patch/revert with git-based operations.
- * Core tests cover: deleted files, revert new files, revert in subdirectory,
- * multiple file operations, empty directory, empty patches, invalid hash.
- *
- * Java adaptation: Snapshot.create and SnapshotDiff.compute are pure
- * data operations. The git-based track/patch/revert operations depend on
- * Instance.provide and git CLI. We test the compute/diff logic directly
- * and the Snapshot.create structure.
+    * Snapshot track/patch/revert with git-based operations
+    * Core tests cover: deleted files, revert new files, revert in subdirectory
+    * multiple file operations, empty directory, empty patches, invalid hash
+    * Java adaptation: Snapshot.create and SnapshotDiff.compute are pure
+    * data operations. The git-based track/patch/revert operations depend on
+    * Instance.provide and git CLI. We test the compute/diff logic directly
+    * and the Snapshot.create structure
  */
 class SnapshotTest {
 
@@ -25,7 +22,7 @@ class SnapshotTest {
 
         @Test
         void createGeneratesIdAndTimestamp() {
-            // TS: Snapshot.create(sessionID, description)
+            // Snapshot.create(sessionID, description)
             Snapshot snapshot = Snapshot.create("test-session", "test description");
 
             assertThat(snapshot).isNotNull();
@@ -49,7 +46,7 @@ class SnapshotTest {
 
         @Test
         void computeDetectsAddedFiles() {
-            // TS: Snapshot.patch(before) returns files that were added
+            // Snapshot.patch(before) returns files that were added
             List<String> before = List.of("a.txt", "b.txt");
             List<String> after = List.of("a.txt", "b.txt", "c.txt");
 
@@ -61,7 +58,7 @@ class SnapshotTest {
 
         @Test
         void computeDetectsDeletedFiles() {
-            // TS: tracks deleted files correctly
+            // tracks deleted files correctly
             List<String> before = List.of("a.txt", "b.txt", "c.txt");
             List<String> after = List.of("b.txt");
 
@@ -73,7 +70,7 @@ class SnapshotTest {
 
         @Test
         void computeWithEmptyBeforeDetectsAllAsAdded() {
-            // TS: new files appear in patch
+            // new files appear in patch
             List<String> before = List.of();
             List<String> after = List.of("new.txt");
 
@@ -96,7 +93,7 @@ class SnapshotTest {
 
         @Test
         void computeDetectsMixedChanges() {
-            // TS: multiple file operations — files added, deleted, modified
+            // multiple file operations — files added, deleted, modified
             List<String> before = List.of("a.txt", "b.txt");
             List<String> after = List.of("b.txt", "c.txt", "dir/d.txt");
 
@@ -123,7 +120,7 @@ class SnapshotTest {
 
         @Test
         void computeWithEmptyListsReturnsEmptyDiff() {
-            // TS: revert with empty patches should not crash
+            // revert with empty patches should not crash
             List<String> before = List.of();
             List<String> after = List.of();
 

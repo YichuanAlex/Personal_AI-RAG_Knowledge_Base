@@ -1,7 +1,7 @@
 package com.winning.ihs.agentrt.core.config;
 
 /**
- * 数字分身全局配置 — 对应 TS ConfigAvatar。
+    * 数字分身全局配置
  */
 public class AvatarConfig {
     private String repoBaseUrl;

@@ -8,7 +8,7 @@ import org.springframework.context.annotation.ComponentScan;
 import org.springframework.scheduling.annotation.EnableScheduling;
 
 /**
- * AgentRT 应用入口类 — Spring Boot 启动器，启用定时任务调度。
+    * AgentRT 应用入口类 — Spring Boot 启动器，启用定时任务调度
  */
 @SpringBootApplication
 @ComponentScan("com.winning.ihs.agentrt")

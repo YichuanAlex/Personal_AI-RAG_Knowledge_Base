@@ -1,8 +1,7 @@
 package com.winning.ihs.agentrt.core.config;
 
 /**
- * UI 配置 — 控制 AgentRT 前端展示行为。
- * 镜像 TS ConfigInfoUI。
+    * UI 配置 — 控制 AgentRT 前端展示行为
  */
 public class UiConfig {
     private TimelineConfig timeline = new TimelineConfig(); // 时间线展示配置

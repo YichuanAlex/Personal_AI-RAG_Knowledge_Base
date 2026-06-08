@@ -8,14 +8,7 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * SystemController 测试 — 对齐 TS apihub segment: system。
- *
- * TS apihub 对应:
- * - global.health       → GET /system/health ✅
- * - global.event        → GET /system/event ✅ (SSE)
- * - global.config.get   → GET /system/config ✅
- * - global.config.update → PATCH /system/config ✅
- * - global.dispose      → POST /system/dispose ✅
+    * SystemController 测试
  */
 class SystemControllerTest {
 
@@ -67,10 +60,6 @@ class SystemControllerTest {
         }
     }
 
-    // ===== TS apihub 覆盖矩阵 =====
-    // global.health       → ✅
     // global.event        → ⚠️ (SSE 需 MockMvc 或 GlobalBus 初始化)
-    // global.config.get   → ✅
     // global.config.update → ⚠️ (需 AgentRTProp 初始化后测试)
-    // global.dispose      → ✅
 }

@@ -3,13 +3,13 @@ package com.winning.ihs.agentrt.core.agents;
 import java.util.Map;
 
 /**
- * Agent Info type — mirrors TS agent/agents/AgentInfo.ts 1:1。
- * <p>
- * TS AgentInfo defines the complete agent configuration schema with
- * policy sub-schemas for skills, tools, MCP, and A2UI access control.
- * <p>
- * Policy 子类已拆分为独立文件：
- * ModelConfig, SkillsPolicy, ToolsPolicy, McpPolicy, A2uiPolicy。
+       * Agent Info type
+       * <p>
+       * defines the complete agent configuration schema with
+       * policy sub-schemas for skills, tools, MCP, and A2UI access control
+       * <p>
+       * Policy 子类已拆分为独立文件：
+       * ModelConfig, SkillsPolicy, ToolsPolicy, McpPolicy, A2uiPolicy
  */
 public class AgentInfo {
 

@@ -4,8 +4,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * MCP（Model Context Protocol）配置 — 描述一个 MCP 服务器的连接信息。
- * 支持 local（本地进程）和 remote（远程 URL）两种类型。
+    * MCP（Model Context Protocol）配置 — 描述一个 MCP 服务器的连接信息
+    * 支持 local（本地进程）和 remote（远程 URL）两种类型
  */
 public class McpConfig {
     private String type = "local"; // MCP 服务器类型：local 或 remote

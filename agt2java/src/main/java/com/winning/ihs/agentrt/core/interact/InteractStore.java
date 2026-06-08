@@ -4,8 +4,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 交互请求持久化存储接口。
- * 对应 TS InteractStore.ts 1:1。
+    * 交互请求持久化存储接口
  */
 public interface InteractStore {
     void create(InteractRequest req);

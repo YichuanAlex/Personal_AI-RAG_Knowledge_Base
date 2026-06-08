@@ -2,7 +2,7 @@ package com.winning.ihs.agentrt.sess.share;
 
 import com.winning.ihs.agentrt.base.model.Share;
 
-// 分享外观类，从 Share 实体转换为展示层对象，对应 TS 侧的分享外观逻辑
+// 分享外观类，从 Share 实体转换为展示层对象
 public class ShareFacade {
 
     private String id; // 分享外观唯一标识

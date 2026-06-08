@@ -1,8 +1,8 @@
 package com.winning.ihs.agentrt.core.provider;
 
 /**
- * Model 定义 — 对应 TS 端 ProviderModel。
- * 描述一个 AI 模型的完整信息，包含标识、能力、限制等。
+    * Model 定义
+    * 描述一个 AI 模型的完整信息，包含标识、能力、限制等
  */
 public class ProviderModel {
     private String id;           // Model 唯一标识

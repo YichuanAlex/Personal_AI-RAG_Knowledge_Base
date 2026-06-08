@@ -1,7 +1,7 @@
 package com.winning.ihs.agentrt.base.model;
 
 /**
- * 调度 leader 租约 — agentrt_job_leader。
+    * 调度 leader 租约 — agentrt_job_leader
  */
 public class JobLeader {
     private String lockKey;
