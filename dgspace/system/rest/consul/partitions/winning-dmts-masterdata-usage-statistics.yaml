@@ -10,6 +10,6 @@ endpoint:
   address: 172.16.9.105
   port: 5002
   serviceId: winning-dmts-masterdata-usage-statistics-172-16-9-105-5002
-  syncedAt: 2026-06-08T10:22:18.756536Z
+  syncedAt: 2026-06-08T11:23:31.190356Z
 consulServices:
   - winning-dmts-masterdata-usage-statistics

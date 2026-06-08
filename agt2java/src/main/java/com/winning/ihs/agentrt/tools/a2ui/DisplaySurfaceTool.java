@@ -1,4 +1,4 @@
-package com.winning.ihs.agentrt.tools.interact;
+package com.winning.ihs.agentrt.tools.a2ui;
 
 import com.winning.ihs.agentrt.core.interact.InteractRequest;
 import com.winning.ihs.agentrt.core.interact.InteractService;

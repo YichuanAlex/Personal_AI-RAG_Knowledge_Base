@@ -10,7 +10,7 @@ endpoint:
   address: 172.16.9.114
   port: 9060
   serviceId: winning-winex-triage-aaio-172-16-9-114-9060
-  syncedAt: 2026-06-08T10:22:19.384422Z
+  syncedAt: 2026-06-08T11:29:23.809701Z
 consulServices:
   - winning-bas-triage-outpatient
   - winning-bmts-triage

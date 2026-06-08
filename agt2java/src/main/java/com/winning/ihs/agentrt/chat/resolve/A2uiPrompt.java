@@ -1,7 +1,7 @@
 package com.winning.ihs.agentrt.chat.resolve;
 
 import com.winning.ihs.agentrt.core.agents.AgentInfo;
-import com.winning.ihs.agentrt.tools.interact.A2uiCatalogResolver;
+import com.winning.ihs.agentrt.tools.a2ui.A2uiCatalogResolver;
 
 import java.util.ArrayList;
 import java.util.HashMap;

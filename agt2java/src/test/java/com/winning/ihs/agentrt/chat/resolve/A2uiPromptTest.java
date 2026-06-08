@@ -4,7 +4,7 @@ import com.winning.ihs.agentrt.core.agents.AgentInfo;
 import com.winning.ihs.agentrt.core.agents.A2uiPolicy;
 import com.winning.ihs.agentrt.core.bundle.BundleScopeService;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
-import com.winning.ihs.agentrt.tools.interact.A2uiCatalogResolver;
+import com.winning.ihs.agentrt.tools.a2ui.A2uiCatalogResolver;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

@@ -1,264 +1,1123 @@
 {
-  "swagger": "2.0",
-  "info": {
-    "description": "Api文档",
-    "version": "1.0",
-    "title": "Winning Doc"
+  "swagger" : "2.0",
+  "info" : {
+    "description" : "Api文档",
+    "version" : "1.0",
+    "title" : "Winning Doc"
   },
-  "host": "172.16.9.114:9060",
-  "basePath": "/",
-  "pathCount": 20,
-  "operationCount": 20,
-  "tagCount": 11,
-  "tags": [
-    {
-      "name": "日志:业务事件调用链",
-      "description": "Log Event Invocation Rpc Service"
-    },
-    {
-      "name": "框架-查询服务",
-      "description": "Framework Info Controller"
-    },
-    {
-      "name": "框架:akso检查",
-      "description": "Akso Check Controller"
-    },
-    {
-      "name": "框架:aop信息",
-      "description": "Aop Info Controller"
-    },
-    {
-      "name": "框架:api信息",
-      "description": "Api Info Controller"
-    },
-    {
-      "name": "框架:feign信息",
-      "description": "Feign Info Controller"
-    },
-    {
-      "name": "框架:nginx配置",
-      "description": "Nginx Config Controller"
-    },
-    {
-      "name": "框架:xxl-job配置",
-      "description": "Xxl Job Config Controller"
-    },
-    {
-      "name": "框架:修复工具",
-      "description": "Akso Fix Controller"
-    },
-    {
-      "name": "框架:迭代环境配置",
-      "description": "Env Version Controller"
-    },
-    {
-      "name": "轻量级调用链",
-      "description": "Record Lite Controller"
-    }
-  ],
-  "operations": [
-    {
-      "path": "/api/akso/log_event_invocation/delete/by_biz_event_id",
-      "method": "POST",
-      "operationId": "deleteByBizEventIdUsingPOST",
-      "summary": "根据业务事件标识清空调用链信息",
-      "description": "",
-      "tags": [
-        "日志:业务事件调用链"
-      ]
-    },
-    {
-      "path": "/api/akso/log_event_invocation/query/by_biz_event_id",
-      "method": "POST",
-      "operationId": "queryWithChildDataByEventIdUsingPOST",
-      "summary": "根据业务事件标识查询调用链列表",
-      "description": "",
-      "tags": [
-        "日志:业务事件调用链"
-      ]
-    },
-    {
-      "path": "/api/akso/log_event_invocation/query/by_ids",
-      "method": "POST",
-      "operationId": "queryByIdsUsingPOST",
-      "summary": "根据调用唯一标识查询调用信息",
-      "description": "",
-      "tags": [
-        "日志:业务事件调用链"
-      ]
-    },
-    {
-      "path": "/api/v1/akso/id/generate/info",
-      "method": "POST",
-      "operationId": "/api/v1/akso/id/info",
-      "summary": "/api/v1/akso/id/info:根据ID获取ID生成相关参数信息",
-      "description": "",
-      "tags": [
-        "框架-查询服务"
-      ]
-    },
-    {
-      "path": "/api/v1/akso/xxljob/info",
-      "method": "POST",
-      "operationId": "/api/v1/akso/xxljob/info",
-      "summary": "/api/v1/akso/xxljob/info:查询框架内部挂载的xxl-job任务",
-      "description": "",
-      "tags": [
-        "框架-查询服务"
-      ]
-    },
-    {
-      "path": "/api/v1/record/lite/allRoot",
-      "method": "POST",
-      "operationId": "allRootRecordLiteIdxUsingPOST",
-      "summary": "查询全部调用链",
-      "description": "",
-      "tags": [
-        "轻量级调用链"
-      ]
-    },
-    {
-      "path": "/api/v1/record/lite/check",
-      "method": "POST",
-      "operationId": "checkRecordLiteIdxUsingPOST",
-      "summary": "查询调用链是否打开",
-      "description": "",
-      "tags": [
-        "轻量级调用链"
-      ]
-    },
-    {
-      "path": "/api/v1/record/lite/close",
-      "method": "POST",
-      "operationId": "closeRecordLiteIdxUsingPOST",
-      "summary": "关闭调用链",
-      "description": "",
-      "tags": [
-        "轻量级调用链"
-      ]
-    },
-    {
-      "path": "/api/v1/record/lite/open",
-      "method": "POST",
-      "operationId": "openRecordLiteIdxUsingPOST",
-      "summary": "打开调用链",
-      "description": "",
-      "tags": [
-        "轻量级调用链"
-      ]
-    },
-    {
-      "path": "/api/v1/record/lite/searchRoot",
-      "method": "POST",
-      "operationId": "searchRootRecordLiteIdxUsingPOST",
-      "summary": "查询调用链",
-      "description": "",
-      "tags": [
-        "轻量级调用链"
-      ]
-    },
-    {
-      "path": "/framework/service/akso/check/queryAll",
-      "method": "POST",
-      "operationId": "getAllCheckInfoUsingPOST",
-      "summary": "getAllCheckInfo",
-      "description": "",
-      "tags": [
-        "框架:akso检查"
-      ]
-    },
-    {
-      "path": "/framework/service/aopInfo/queryAll",
-      "method": "POST",
-      "operationId": "getAllUsingPOST",
-      "summary": "getAll",
-      "description": "",
-      "tags": [
-        "框架:aop信息"
-      ]
-    },
-    {
-      "path": "/framework/service/apiInfo/queryAll",
-      "method": "POST",
-      "operationId": "getAllUsingPOST_1",
-      "summary": "getAll",
-      "description": "",
-      "tags": [
-        "框架:api信息"
-      ]
-    },
-    {
-      "path": "/framework/service/apiJar/queryAll",
-      "method": "POST",
-      "operationId": "findAllJarFilesUsingPOST",
-      "summary": "findAllJarFiles",
-      "description": "",
-      "tags": [
-        "框架:api信息"
-      ]
-    },
-    {
-      "path": "/framework/service/feign/urlOfClassMappingInfo",
-      "method": "POST",
-      "operationId": "getUrlOfClassMappingInfoUsingPOST",
-      "summary": "getUrlOfClassMappingInfo",
-      "description": "",
-      "tags": [
-        "框架:feign信息"
-      ]
-    },
-    {
-      "path": "/framework/service/fix/reflect",
-      "method": "POST",
-      "operationId": "reflectUsingPOST",
-      "summary": "reflect",
-      "description": "",
-      "tags": [
-        "框架:修复工具"
-      ]
-    },
-    {
-      "path": "/framework/service/nginx/queryAll",
-      "method": "POST",
-      "operationId": "getAllNginxConfigUsingPOST",
-      "summary": "getAllNginxConfig",
-      "description": "",
-      "tags": [
-        "框架:nginx配置"
-      ]
-    },
-    {
-      "path": "/framework/service/nginx/upstream/queryAll",
-      "method": "POST",
-      "operationId": "getAllNginxUpstreamConfigUsingPOST",
-      "summary": "getAllNginxUpstreamConfig",
-      "description": "",
-      "tags": [
-        "框架:nginx配置"
-      ]
-    },
-    {
-      "path": "/framework/service/systemVersion/queryAll",
-      "method": "POST",
-      "operationId": "queryAllEnvUsingPOST",
-      "summary": "queryAllEnv",
-      "description": "",
-      "tags": [
-        "框架:迭代环境配置"
-      ]
-    },
-    {
-      "path": "/framework/service/xxljob/queryAll",
-      "method": "POST",
-      "operationId": "getAllXxlJobTriggerInfoUsingPOST",
-      "summary": "getAllXxlJobTriggerInfo",
-      "description": "",
-      "tags": [
-        "框架:xxl-job配置"
-      ]
-    }
-  ],
-  "group": "winex.appfw",
-  "sourceUrl": "http://172.16.9.114:9060/v2/api-docs?group=winex.appfw",
-  "contentHash": "0c63cf7091f78a15"
+  "host" : "172.16.9.114:9060",
+  "basePath" : "/",
+  "pathCount" : 20,
+  "operationCount" : 20,
+  "tagCount" : 11,
+  "tags" : [ {
+    "name" : "日志:业务事件调用链",
+    "description" : "Log Event Invocation Rpc Service"
+  }, {
+    "name" : "框架-查询服务",
+    "description" : "Framework Info Controller"
+  }, {
+    "name" : "框架:akso检查",
+    "description" : "Akso Check Controller"
+  }, {
+    "name" : "框架:aop信息",
+    "description" : "Aop Info Controller"
+  }, {
+    "name" : "框架:api信息",
+    "description" : "Api Info Controller"
+  }, {
+    "name" : "框架:feign信息",
+    "description" : "Feign Info Controller"
+  }, {
+    "name" : "框架:nginx配置",
+    "description" : "Nginx Config Controller"
+  }, {
+    "name" : "框架:xxl-job配置",
+    "description" : "Xxl Job Config Controller"
+  }, {
+    "name" : "框架:修复工具",
+    "description" : "Akso Fix Controller"
+  }, {
+    "name" : "框架:迭代环境配置",
+    "description" : "Env Version Controller"
+  }, {
+    "name" : "轻量级调用链",
+    "description" : "Record Lite Controller"
+  } ],
+  "operations" : [ {
+    "path" : "/api/akso/log_event_invocation/delete/by_biz_event_id",
+    "method" : "POST",
+    "operationId" : "deleteByBizEventIdUsingPOST",
+    "summary" : "根据业务事件标识清空调用链信息",
+    "description" : "",
+    "tags" : [ "日志:业务事件调用链" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/akso/log_event_invocation/query/by_biz_event_id",
+    "method" : "POST",
+    "operationId" : "queryWithChildDataByEventIdUsingPOST",
+    "summary" : "根据业务事件标识查询调用链列表",
+    "description" : "",
+    "tags" : [ "日志:业务事件调用链" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/akso/log_event_invocation/query/by_ids",
+    "method" : "POST",
+    "operationId" : "queryByIdsUsingPOST",
+    "summary" : "根据调用唯一标识查询调用信息",
+    "description" : "",
+    "tags" : [ "日志:业务事件调用链" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/akso/id/generate/info",
+    "method" : "POST",
+    "operationId" : "/api/v1/akso/id/info",
+    "summary" : "/api/v1/akso/id/info:根据ID获取ID生成相关参数信息",
+    "description" : "",
+    "tags" : [ "框架-查询服务" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "id",
+      "in" : "query",
+      "required" : false,
+      "type" : "string",
+      "description" : "id"
+    } ]
+  }, {
+    "path" : "/api/v1/akso/xxljob/info",
+    "method" : "POST",
+    "operationId" : "/api/v1/akso/xxljob/info",
+    "summary" : "/api/v1/akso/xxljob/info:查询框架内部挂载的xxl-job任务",
+    "description" : "",
+    "tags" : [ "框架-查询服务" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    } ]
+  }, {
+    "path" : "/api/v1/record/lite/allRoot",
+    "method" : "POST",
+    "operationId" : "allRootRecordLiteIdxUsingPOST",
+    "summary" : "查询全部调用链",
+    "description" : "",
+    "tags" : [ "轻量级调用链" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "data",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "data"
+    } ]
+  }, {
+    "path" : "/api/v1/record/lite/check",
+    "method" : "POST",
+    "operationId" : "checkRecordLiteIdxUsingPOST",
+    "summary" : "查询调用链是否打开",
+    "description" : "",
+    "tags" : [ "轻量级调用链" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "data",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "data"
+    } ]
+  }, {
+    "path" : "/api/v1/record/lite/close",
+    "method" : "POST",
+    "operationId" : "closeRecordLiteIdxUsingPOST",
+    "summary" : "关闭调用链",
+    "description" : "",
+    "tags" : [ "轻量级调用链" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "data",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "data"
+    } ]
+  }, {
+    "path" : "/api/v1/record/lite/open",
+    "method" : "POST",
+    "operationId" : "openRecordLiteIdxUsingPOST",
+    "summary" : "打开调用链",
+    "description" : "",
+    "tags" : [ "轻量级调用链" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "data",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "data"
+    } ]
+  }, {
+    "path" : "/api/v1/record/lite/searchRoot",
+    "method" : "POST",
+    "operationId" : "searchRootRecordLiteIdxUsingPOST",
+    "summary" : "查询调用链",
+    "description" : "",
+    "tags" : [ "轻量级调用链" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "data",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "data"
+    } ]
+  }, {
+    "path" : "/framework/service/akso/check/queryAll",
+    "method" : "POST",
+    "operationId" : "getAllCheckInfoUsingPOST",
+    "summary" : "getAllCheckInfo",
+    "description" : "",
+    "tags" : [ "框架:akso检查" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "req",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "req"
+    } ]
+  }, {
+    "path" : "/framework/service/aopInfo/queryAll",
+    "method" : "POST",
+    "operationId" : "getAllUsingPOST",
+    "summary" : "getAll",
+    "description" : "",
+    "tags" : [ "框架:aop信息" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    } ]
+  }, {
+    "path" : "/framework/service/apiInfo/queryAll",
+    "method" : "POST",
+    "operationId" : "getAllUsingPOST_1",
+    "summary" : "getAll",
+    "description" : "",
+    "tags" : [ "框架:api信息" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    } ]
+  }, {
+    "path" : "/framework/service/apiJar/queryAll",
+    "method" : "POST",
+    "operationId" : "findAllJarFilesUsingPOST",
+    "summary" : "findAllJarFiles",
+    "description" : "",
+    "tags" : [ "框架:api信息" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    } ]
+  }, {
+    "path" : "/framework/service/feign/urlOfClassMappingInfo",
+    "method" : "POST",
+    "operationId" : "getUrlOfClassMappingInfoUsingPOST",
+    "summary" : "getUrlOfClassMappingInfo",
+    "description" : "",
+    "tags" : [ "框架:feign信息" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    } ]
+  }, {
+    "path" : "/framework/service/fix/reflect",
+    "method" : "POST",
+    "operationId" : "reflectUsingPOST",
+    "summary" : "reflect",
+    "description" : "",
+    "tags" : [ "框架:修复工具" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/framework/service/nginx/queryAll",
+    "method" : "POST",
+    "operationId" : "getAllNginxConfigUsingPOST",
+    "summary" : "getAllNginxConfig",
+    "description" : "",
+    "tags" : [ "框架:nginx配置" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    } ]
+  }, {
+    "path" : "/framework/service/nginx/upstream/queryAll",
+    "method" : "POST",
+    "operationId" : "getAllNginxUpstreamConfigUsingPOST",
+    "summary" : "getAllNginxUpstreamConfig",
+    "description" : "",
+    "tags" : [ "框架:nginx配置" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    } ]
+  }, {
+    "path" : "/framework/service/systemVersion/queryAll",
+    "method" : "POST",
+    "operationId" : "queryAllEnvUsingPOST",
+    "summary" : "queryAllEnv",
+    "description" : "",
+    "tags" : [ "框架:迭代环境配置" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "envVersionQueryDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "envVersionQueryDTO"
+    } ]
+  }, {
+    "path" : "/framework/service/xxljob/queryAll",
+    "method" : "POST",
+    "operationId" : "getAllXxlJobTriggerInfoUsingPOST",
+    "summary" : "getAllXxlJobTriggerInfo",
+    "description" : "",
+    "tags" : [ "框架:xxl-job配置" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    } ]
+  } ],
+  "group" : "winex.appfw",
+  "sourceUrl" : "http://172.16.9.114:9060/v2/api-docs?group=winex.appfw",
+  "contentHash" : "6e24a6081c2c4952"
 }

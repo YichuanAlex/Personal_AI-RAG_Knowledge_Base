@@ -4,7 +4,6 @@ endpoint:
   address: "172.16.9.107"
   port: 1810
   serviceId: "winning-winex-mras-aaio-172-16-9-107-1810"
-  node: "172.16.9.104"
 pathCount: 319
 operationCount: 319
 info:

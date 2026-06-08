@@ -37,6 +37,14 @@ public class ToolResolver {
      */
     public static List<ToolCallback> resolveToolCallbacks(AgentInfo agent, PromptTemplate template,
                                                            List<ToolCallback> builtinToolCallbacks) {
+        return resolveToolCallbacksWithMeta(agent, template, builtinToolCallbacks).callbacks();
+    }
+
+    /**
+        * 解析工具回调并返回 MCP 模式元数据 — 供 SystemPromptBuilder 复用，避免重复 listTools
+     */
+    public static ToolResolveResult resolveToolCallbacksWithMeta(AgentInfo agent, PromptTemplate template,
+                                                                 List<ToolCallback> builtinToolCallbacks) {
         List<ToolCallback> callbacks = new ArrayList<>(builtinToolCallbacks);
 
         int mcpToolCount = 0;
@@ -157,7 +165,7 @@ public class ToolResolver {
                     agent.getName(), callbacks.size());
         }
 
-        return callbacks;
+        return new ToolResolveResult(callbacks, mcpToolCount, mcpSearchMode);
     }
 
     private static List<ToolCallback> applyEnabledToolsFilter(List<ToolCallback> callbacks, AgentInfo agent,

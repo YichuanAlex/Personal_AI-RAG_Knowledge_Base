@@ -10,7 +10,7 @@ endpoint:
   address: 172.16.9.114
   port: 9580
   serviceId: winning-winex-emr-outp-aaio-172-16-9-114-9580
-  syncedAt: 2026-06-08T10:22:18.837073Z
+  syncedAt: 2026-06-08T11:24:09.608184Z
 consulServices:
   - winning-amts-internet
   - winning-amts-emr-qc

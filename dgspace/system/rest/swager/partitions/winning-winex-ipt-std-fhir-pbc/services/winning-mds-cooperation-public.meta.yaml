@@ -4,7 +4,6 @@ endpoint:
   address: "172.16.9.105"
   port: 9730
   serviceId: "winning-winex-ipt-std-fhir-pbc-172-16-9-105-9730"
-  node: "172.16.9.104"
 pathCount: 440
 operationCount: 443
 info:

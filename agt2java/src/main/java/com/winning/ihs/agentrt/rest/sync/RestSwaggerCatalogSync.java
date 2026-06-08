@@ -1,5 +1,6 @@
 package com.winning.ihs.agentrt.rest.sync;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.config.RestConsulConfig;
@@ -124,8 +125,8 @@ public final class RestSwaggerCatalogSync {
             Map<String, Map<String, Object>> fetched = new LinkedHashMap<>();
 
             for (Map<String, Object> g : groups) {
-                String gname = String.valueOf(g.getOrDefault("name", "default"));
-                String loc = String.valueOf(g.getOrDefault("location", sync.getSwaggerPath()));
+                String gname = mapString(g, "name", "default");
+                String loc = mapString(g, "location", sync.getSwaggerPath());
                 String path = swaggerDocPath(gname, loc);
                 RestConsulClient.HttpJsonResponse docResp = consulClient.httpGetJson(base, path);
                 if (!docResp.isOk()) {
@@ -134,14 +135,15 @@ public final class RestSwaggerCatalogSync {
                 }
                 Map<String, Object> doc = docResp.asObjectMap();
                 fetched.put(gname, doc);
-                String raw = JSON.writeValueAsString(doc);
-                if (raw.getBytes(StandardCharsets.UTF_8).length <= MAX_SAVE_BYTES) {
-                    Files.writeString(groupsDir.resolve(gname + ".swagger.json"), raw);
+                String compact = JSON.writeValueAsString(doc);
+                if (compact.getBytes(StandardCharsets.UTF_8).length <= MAX_SAVE_BYTES) {
+                    Files.writeString(groupsDir.resolve(gname + ".swagger.json"),
+                            JSON.writerWithDefaultPrettyPrinter().writeValueAsString(doc));
                 }
                 Map<String, Object> summary = swaggerSummary(doc);
                 summary.put("group", gname);
                 summary.put("sourceUrl", "http://" + base + path);
-                summary.put("contentHash", sha256(raw));
+                summary.put("contentHash", sha256(compact));
                 Files.writeString(groupsDir.resolve(gname + ".catalog.json"),
                         JSON.writerWithDefaultPrettyPrinter().writeValueAsString(summary));
             }
@@ -326,6 +328,11 @@ public final class RestSwaggerCatalogSync {
         return HexFormat.of().formatHex(digest).substring(0, 16);
     }
 
+    /** package-private for tests */
+    static String dumpYaml(Map<String, Object> obj) throws Exception {
+        return yamlDump(obj);
+    }
+
     private static String yamlDump(Map<String, Object> obj) throws Exception {
         StringBuilder sb = new StringBuilder();
         for (Map.Entry<String, Object> e : obj.entrySet()) {
@@ -345,16 +352,47 @@ public final class RestSwaggerCatalogSync {
         } else if (val instanceof List<?> list) {
             sb.append(pad).append(key).append(":\n");
             for (Object item : list) {
-                sb.append(pad).append("  - ").append(JSON.valueToTree(item)).append('\n');
+                sb.append(pad).append("  - ").append(yamlScalar(item)).append('\n');
             }
         } else if (val instanceof Boolean b) {
             sb.append(pad).append(key).append(": ").append(b).append('\n');
         } else if (val instanceof Number) {
             sb.append(pad).append(key).append(": ").append(val).append('\n');
         } else {
-            sb.append(pad).append(key).append(": ")
-                    .append(JSON.valueToTree(val == null ? "" : String.valueOf(val))).append('\n');
+            sb.append(pad).append(key).append(": ").append(yamlScalar(val)).append('\n');
         }
+    }
+
+    private static String mapString(Map<String, Object> map, String key, String defaultValue) {
+        Object v = map.get(key);
+        if (v == null) {
+            return defaultValue;
+        }
+        return scalarString(v);
+    }
+
+    private static String yamlScalar(Object val) {
+        if (val == null) {
+            return "\"\"";
+        }
+        String s = scalarString(val);
+        if (s.isEmpty()) {
+            return "\"\"";
+        }
+        if (s.matches("-?\\d+") || "true".equals(s) || "false".equals(s)) {
+            return s;
+        }
+        return "\"" + s.replace("\\", "\\\\").replace("\"", "\\\"") + "\"";
+    }
+
+    private static String scalarString(Object val) {
+        if (val == null) {
+            return "";
+        }
+        if (val instanceof JsonNode node) {
+            return node.isValueNode() ? node.asText() : node.toString();
+        }
+        return String.valueOf(val);
     }
 
     public record SyncSummary(int okCount, int totalCount, Path indexFile) {}

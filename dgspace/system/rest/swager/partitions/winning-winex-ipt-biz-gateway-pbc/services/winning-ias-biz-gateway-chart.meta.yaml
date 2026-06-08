@@ -4,7 +4,6 @@ endpoint:
   address: "172.16.9.107"
   port: 6475
   serviceId: "winning-winex-ipt-biz-gateway-pbc-172-16-9-107-6475"
-  node: "172.16.9.104"
 pathCount: 56
 operationCount: 56
 info:

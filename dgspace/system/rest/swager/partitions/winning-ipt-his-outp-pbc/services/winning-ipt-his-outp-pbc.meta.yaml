@@ -4,7 +4,6 @@ endpoint:
   address: "172.16.9.114"
   port: 8830
   serviceId: "winning-ipt-his-outp-pbc-172-16-9-114-8830"
-  node: "172.16.9.104"
 pathCount: 50
 operationCount: 53
 info:

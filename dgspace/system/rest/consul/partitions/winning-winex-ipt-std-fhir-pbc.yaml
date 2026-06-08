@@ -10,7 +10,7 @@ endpoint:
   address: 172.16.9.105
   port: 9730
   serviceId: winning-winex-ipt-std-fhir-pbc-172-16-9-105-9730
-  syncedAt: 2026-06-08T10:22:19.158395Z
+  syncedAt: 2026-06-08T11:27:04.783920Z
 consulServices:
   - winning-ias-fhir-base
   - winning-mds-cooperation-public

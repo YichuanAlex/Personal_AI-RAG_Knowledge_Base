@@ -10,24 +10,24 @@ endpoint:
   address: 172.16.9.120
   port: 6410
   serviceId: winning-winex-person-basic-aaio-172-16-9-120-6410
-  syncedAt: 2026-06-08T10:22:19.308440Z
+  syncedAt: 2026-06-08T11:28:55.194305Z
 consulServices:
   - winning-amts-person
-  - winning-bas-person-cis-outpatient
-  - winning-bas-person-cis-inpatient
   - winning-bas-person-patient
+  - winning-bas-person-cis-inpatient
+  - winning-bas-person-cis-outpatient
   - winning-bmts-person
-  - winning-bmts-rehabilitation
   - winning-bos-open-portal
+  - winning-bmts-rehabilitation
   - winning-ias-bos-gateway-basic
   - winning-mas-person
-  - winning-mds-person
   - winning-winex-bmts-finance-approval
-  - winning-winex-bos-gateway-basic
   - winning-pmts-person-component
   - winning-winex-ca
-  - winning-winex-person-allergy
-  - winning-winex-person-ca
-  - winning-winex-person-basic-aaio
+  - winning-winex-bos-gateway-basic
   - winning-winex-pmts-finance-approval
+  - winning-winex-person-basic-aaio
+  - winning-winex-person-ca
+  - winning-winex-person-allergy
+  - winning-mds-person
   - winnning-winex-person

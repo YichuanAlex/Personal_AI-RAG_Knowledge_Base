@@ -10,7 +10,7 @@ endpoint:
   address: 172.16.9.105
   port: 8820
   serviceId: winning-winex-his-config-pbc-172-16-9-105-8820
-  syncedAt: 2026-06-08T10:22:18.861941Z
+  syncedAt: 2026-06-08T11:24:29.406129Z
 consulServices:
   - winning-amts-material-stock
   - winning-app-finance-mdm
@@ -21,5 +21,5 @@ consulServices:
   - winning-mas-substance
   - winning-mds-encounter
   - winning-mds-substance
-  - winning-mds-material
   - winning-winex-his-config-pbc
+  - winning-mds-material

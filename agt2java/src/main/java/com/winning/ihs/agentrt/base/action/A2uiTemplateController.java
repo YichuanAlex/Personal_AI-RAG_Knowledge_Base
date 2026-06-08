@@ -8,7 +8,7 @@ import com.winning.ihs.agentrt.core.agents.AgentResourceAllow;
 import com.winning.ihs.agentrt.core.agt2ui.A2uiReasoningService;
 import com.winning.ihs.agentrt.core.agt2ui.A2uiResourceIndex;
 import com.winning.ihs.agentrt.core.agt2ui.A2uiResourceService;
-import com.winning.ihs.agentrt.tools.interact.A2uiCatalogResolver;
+import com.winning.ihs.agentrt.tools.a2ui.A2uiCatalogResolver;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;

@@ -1,0 +1,12 @@
+consulServiceName: "winning-hec-cis-external"
+mappedSwaggerGroup: "default"
+endpoint:
+  address: "172.16.9.107"
+  port: 9440
+  serviceId: "winning-winex-ipt-emr-pbc-172-16-9-107-9440"
+pathCount: 2446
+operationCount: 2449
+info:
+  description: "Api文档"
+  version: "1.0"
+  title: "Winning Doc"

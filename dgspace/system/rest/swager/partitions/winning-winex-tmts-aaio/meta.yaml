@@ -4,7 +4,6 @@ endpoint:
   address: "172.16.9.105"
   port: 9080
   serviceId: "winning-winex-tmts-aaio-172-16-9-105-9080"
-  node: "172.16.9.104"
 swaggerPath: "/v2/api-docs"
-syncedAt: "2026-06-08T07:41:27Z"
+syncedAt: "2026-06-08T11:29:18.532860Z"
 consulHost: "172.16.9.104"

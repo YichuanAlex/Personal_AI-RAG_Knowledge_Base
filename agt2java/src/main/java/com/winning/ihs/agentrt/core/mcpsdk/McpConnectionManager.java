@@ -19,6 +19,7 @@ import java.time.Duration;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
 
 /**
     * MCP 连接管理器 — 处理底层 MCP 客户端连接操作
@@ -30,9 +31,11 @@ class McpConnectionManager {
     private static final Logger log = LoggerFactory.getLogger(McpConnectionManager.class);
 
     private final Map<String, McpSyncClient> clients;
+    private final Consumer<String> onToolsChanged;
 
-    McpConnectionManager(Map<String, McpSyncClient> clients) {
+    McpConnectionManager(Map<String, McpSyncClient> clients, Consumer<String> onToolsChanged) {
         this.clients = clients;
+        this.onToolsChanged = onToolsChanged != null ? onToolsChanged : name -> {};
     }
 
     /**
@@ -69,10 +72,7 @@ class McpConnectionManager {
                         new McpSchema.ClientCapabilities.RootCapabilities(true), // roots with listChanged
                         null, null))
                 .clientInfo(new McpSchema.Implementation("agentrt", "0.1.0"))
-                .toolsChangeConsumer(tools -> {
-                    log.info("MCP client {} tools changed", name);
-                    McpClientService.broadcast("mcp.tools_changed", Map.of("name", name));
-                })
+                .toolsChangeConsumer(tools -> notifyToolsChanged(name))
                 .build();
 
         client.initialize();
@@ -185,12 +185,15 @@ class McpConnectionManager {
                         new McpSchema.ClientCapabilities.RootCapabilities(true), // roots with listChanged
                         null, null))
                 .clientInfo(new McpSchema.Implementation("agentrt", "0.1.0"))
-                .toolsChangeConsumer(tools -> {
-                    log.info("MCP client {} tools changed", name);
-                    McpClientService.broadcast("mcp.tools_changed", Map.of("name", name));
-                });
+                .toolsChangeConsumer(tools -> notifyToolsChanged(name));
 
         return spec.build();
+    }
+
+    private void notifyToolsChanged(String name) {
+        log.info("MCP client {} tools changed", name);
+        McpClientService.broadcast("mcp.tools_changed", Map.of("name", name));
+        onToolsChanged.accept(name);
     }
 
     /**

@@ -4,7 +4,6 @@ endpoint:
   address: "172.16.9.105"
   port: 9080
   serviceId: "winning-winex-tmts-aaio-172-16-9-105-9080"
-  node: "172.16.9.104"
 pathCount: 756
 operationCount: 759
 info:

@@ -1,350 +1,1672 @@
 {
-  "swagger": "2.0",
-  "info": {
-    "description": "Api文档",
-    "version": "1.0",
-    "title": "Winning Doc"
+  "swagger" : "2.0",
+  "info" : {
+    "description" : "Api文档",
+    "version" : "1.0",
+    "title" : "Winning Doc"
   },
-  "host": "172.16.9.107:6475",
-  "basePath": "/",
-  "pathCount": 29,
-  "operationCount": 29,
-  "tagCount": 10,
-  "tags": [
-    {
-      "name": "业务数据网关-三方pda同步信息",
-      "description": "Biz Third Pda Sync Info Controller"
-    },
-    {
-      "name": "业务数据网关-医嘱执行相关模块",
-      "description": "Biz Gate Exec Order Controller"
-    },
-    {
-      "name": "业务数据网关-医技输血标本",
-      "description": "Lis Mns Blood Specimen Controller"
-    },
-    {
-      "name": "业务数据网关-发送短信",
-      "description": "Biz Gate Short Msg Controller"
-    },
-    {
-      "name": "业务数据网关-晋城互联互通",
-      "description": "Jincheng Common Controller"
-    },
-    {
-      "name": "业务数据网关-杏和医技输血标本",
-      "description": "Lis Xinhe Blood Specimen Controller"
-    },
-    {
-      "name": "业务数据网关-标本(公版)",
-      "description": "Specimen Biz Gate Controller"
-    },
-    {
-      "name": "业务数据网关-移动护理药品管理",
-      "description": "Medication Mns Controller"
-    },
-    {
-      "name": "业务数据网关-转运交接相关模块",
-      "description": "Transfer Biz Gate Controller"
-    },
-    {
-      "name": "业务数据网关-输血执行相关模块",
-      "description": "Blood Biz Gate Controller"
-    }
-  ],
-  "operations": [
-    {
-      "path": "/api/v1/biz_gateway/ipt/blood_bag/operate/by_example",
-      "method": "POST",
-      "operationId": "4199-2075-06",
-      "summary": "4199-2075-06:操作血袋",
-      "description": "",
-      "tags": [
-        "业务数据网关-医技输血标本"
-      ]
-    },
-    {
-      "path": "/api/v1/biz_gateway/ipt/blood_exec/by_barcode",
-      "method": "POST",
-      "operationId": "4199-2217-01",
-      "summary": "4199-2217-01:输血系统回传输血执行",
-      "description": "",
-      "tags": [
-        "业务数据网关-输血执行相关模块"
-      ]
-    },
-    {
-      "path": "/api/v1/biz_gateway/ipt/blood_inspect/query",
-      "method": "POST",
-      "operationId": "20251028-1643",
-      "summary": "20251028-1643:血袋撤销",
-      "description": "",
-      "tags": [
-        "业务数据网关-医技输血标本"
-      ]
-    },
-    {
-      "path": "/api/v1/biz_gateway/ipt/blood_oper/discard",
-      "method": "POST",
-      "operationId": "4199-2075-04",
-      "summary": "4199-2075-04:输血作废",
-      "description": "",
-      "tags": [
-        "业务数据网关-输血执行相关模块"
-      ]
-    },
-    {
-      "path": "/api/v1/biz_gateway/ipt/blood_operation/query/by_encounter",
-      "method": "POST",
-      "operationId": "250714-1104",
-      "summary": "250714-1104:查询输血巡视记录",
-      "description": "",
-      "tags": [
-        "业务数据网关-输血执行相关模块"
-      ]
-    },
-    {
-      "path": "/api/v1/biz_gateway/ipt/blood_revoke/save",
-      "method": "POST",
-      "operationId": "20251106-1936",
-      "summary": "20251106-1936:血袋撤销",
-      "description": "",
-      "tags": [
-        "业务数据网关-医技输血标本"
-      ]
-    },
-    {
-      "path": "/api/v1/biz_gateway/ipt/blood_type/query/by_id",
-      "method": "POST",
-      "operationId": "4192-2022-06",
-      "summary": "4192-2022-06:查询患者血型",
-      "description": "",
-      "tags": [
-        "业务数据网关-医技输血标本"
-      ]
-    },
-    {
-      "path": "/api/v1/biz_gateway/ipt/exec_order/exec/by_example",
-      "method": "POST",
-      "operationId": "4192-2022-08",
-      "summary": "4192-2022-08:医嘱床旁执行",
-      "description": "",
-      "tags": [
-        "业务数据网关-医技输血标本"
-      ]
-    },
-    {
-      "path": "/api/v1/biz_gateway/ipt/influ_sync_info/sync",
-      "method": "POST",
-      "operationId": "4199-2275-01",
-      "summary": "4199-2275-01:三方pda同步输液信息",
-      "description": "",
-      "tags": [
-        "业务数据网关-三方pda同步信息"
-      ]
-    },
-    {
-      "path": "/api/v1/biz_gateway/ipt/integrate_infu/sync/by_example",
-      "method": "POST",
-      "operationId": "4192-2022-10",
-      "summary": "4192-2022-10:推送消息到智能输液",
-      "description": "",
-      "tags": [
-        "业务数据网关-医技输血标本"
-      ]
-    },
-    {
-      "path": "/api/v1/biz_gateway/ipt/integrate_infu_stop_restart/sync/by_example",
-      "method": "POST",
-      "operationId": "4192-2022-11",
-      "summary": "4192-2022-11:推送消息到智能输液-暂停重启结束",
-      "description": "",
-      "tags": [
-        "业务数据网关-医技输血标本"
-      ]
-    },
-    {
-      "path": "/api/v1/biz_gateway/ipt/newly_trans_status/query/by_encounter_id",
-      "method": "POST",
-      "operationId": "4199-2075-05",
-      "summary": "4199-2075-05:查询患者最近操作的转运记录状态",
-      "description": "",
-      "tags": [
-        "业务数据网关-转运交接相关模块"
-      ]
-    },
-    {
-      "path": "/api/v1/biz_gateway/ipt/pivas_box/query/by_barcode",
-      "method": "POST",
-      "operationId": "4192-2022-06_1",
-      "summary": "4192-2022-06:查询静配中心物流箱二维码药品信息",
-      "description": "",
-      "tags": [
-        "业务数据网关-移动护理药品管理"
-      ]
-    },
-    {
-      "path": "/api/v1/biz_gateway/ipt/pivas_medication/query/by_barcode",
-      "method": "POST",
-      "operationId": "4192-2022-07",
-      "summary": "4192-2022-07:查询静配中心瓶贴二维码药品信息",
-      "description": "",
-      "tags": [
-        "业务数据网关-移动护理药品管理"
-      ]
-    },
-    {
-      "path": "/api/v1/biz_gateway/ipt/receive_blood/query/by_barcode",
-      "method": "POST",
-      "operationId": "4192-2022-02",
-      "summary": "4192-2022-02:通过条码查询血袋信息",
-      "description": "",
-      "tags": [
-        "业务数据网关-医技输血标本"
-      ]
-    },
-    {
-      "path": "/api/v1/biz_gateway/ipt/receive_blood_List/query/by_example",
-      "method": "POST",
-      "operationId": "4192-2022-01",
-      "summary": "4192-2022-01:查询领血列表",
-      "description": "",
-      "tags": [
-        "业务数据网关-医技输血标本"
-      ]
-    },
-    {
-      "path": "/api/v1/biz_gateway/ipt/short_msg/send",
-      "method": "POST",
-      "operationId": "4199-2075-07",
-      "summary": "4199-2075-07:发送短信",
-      "description": "",
-      "tags": [
-        "业务数据网关-发送短信"
-      ]
-    },
-    {
-      "path": "/api/v1/biz_gateway/ipt/specimen/back_pass/by_barcode",
-      "method": "POST",
-      "operationId": "4192-2022-03",
-      "summary": "4192-2022-03:回传输血相关信息给检验科Lis",
-      "description": "",
-      "tags": [
-        "业务数据网关-医技输血标本"
-      ]
-    },
-    {
-      "path": "/api/v1/biz_gateway/ipt/specimen/collect/by_barcode",
-      "method": "POST",
-      "operationId": "4192-2022-05",
-      "summary": "4192-2022-05:更新标本收集信息",
-      "description": "",
-      "tags": [
-        "业务数据网关-医技输血标本"
-      ]
-    },
-    {
-      "path": "/api/v1/biz_gateway/ipt/specimen_count_list/query/by_example",
-      "method": "POST",
-      "operationId": "4199-2216-08",
-      "summary": "4199-2216-08:查询标本数量统计",
-      "description": "",
-      "tags": [
-        "业务数据网关-医技输血标本"
-      ]
-    },
-    {
-      "path": "/api/v1/biz_gateway/ipt/specimen_info_list/query/by_example",
-      "method": "POST",
-      "operationId": "4192-2022-04",
-      "summary": "4192-2022-04:查询标本信息列表",
-      "description": "",
-      "tags": [
-        "业务数据网关-医技输血标本"
-      ]
-    },
-    {
-      "path": "/api/v1/biz_gateway/ipt/xinhe_blood/back_pass/by_barcode",
-      "method": "POST",
-      "operationId": "4192-2022-03_1",
-      "summary": "4192-2022-03:输血操作回传相关信息-杏和",
-      "description": "",
-      "tags": [
-        "业务数据网关-杏和医技输血标本"
-      ]
-    },
-    {
-      "path": "/api/v1/biz_gateway/ipt/xinhe_blood_List/query/by_example",
-      "method": "POST",
-      "operationId": "4192-2022-01_1",
-      "summary": "4192-2022-01:查询领血列表-杏和",
-      "description": "",
-      "tags": [
-        "业务数据网关-杏和医技输血标本"
-      ]
-    },
-    {
-      "path": "/api/v2/biz_gateway/ipt/exec_order/exec/by_order_item",
-      "method": "POST",
-      "operationId": "4199-2075-02",
-      "summary": "4199-2075-02:通过医嘱项执行医嘱",
-      "description": "",
-      "tags": [
-        "业务数据网关-医嘱执行相关模块"
-      ]
-    },
-    {
-      "path": "/api/v2/biz_gateway/ipt/exec_order/exec/by_order_plan",
-      "method": "POST",
-      "operationId": "4199-2075-03",
-      "summary": "4199-2075-03:通过执行计划执行医嘱",
-      "description": "",
-      "tags": [
-        "业务数据网关-医嘱执行相关模块"
-      ]
-    },
-    {
-      "path": "/api/v2/biz_gateway/ipt/jincheng_common_message/send",
-      "method": "POST",
-      "operationId": "4199-2217-01_1",
-      "summary": "4199-2217-01:互联互通通用消息发送",
-      "description": "",
-      "tags": [
-        "业务数据网关-晋城互联互通"
-      ]
-    },
-    {
-      "path": "/exec_plan_ids/query/by_lyxh",
-      "method": "POST",
-      "operationId": "4199-2216-06",
-      "summary": "4199-2216-06:根据领药序号查询执行计划ID",
-      "description": "",
-      "tags": [
-        "业务数据网关-移动护理药品管理"
-      ]
-    },
-    {
-      "path": "/medications_his_5x/query/by_summary_barcode",
-      "method": "POST",
-      "operationId": "4199-2216-07",
-      "summary": "4199-2216-07:His5X根据普通药品汇总码查询药品列表",
-      "description": "",
-      "tags": [
-        "业务数据网关-移动护理药品管理"
-      ]
-    },
-    {
-      "path": "/specimen_lab0106/update/by_barcode",
-      "method": "POST",
-      "operationId": "4199-2216-05",
-      "summary": "4199-2216-05:标本更新-LAB0106",
-      "description": "",
-      "tags": [
-        "业务数据网关-标本(公版)"
-      ]
-    }
-  ],
-  "group": "winning-ias-biz-gateway-mnis",
-  "sourceUrl": "http://172.16.9.107:6475/v2/api-docs?group=winning-ias-biz-gateway-mnis",
-  "contentHash": "76f07659c96e13e3"
+  "host" : "172.16.9.107:6475",
+  "basePath" : "/",
+  "pathCount" : 29,
+  "operationCount" : 29,
+  "tagCount" : 10,
+  "tags" : [ {
+    "name" : "业务数据网关-三方pda同步信息",
+    "description" : "Biz Third Pda Sync Info Controller"
+  }, {
+    "name" : "业务数据网关-医嘱执行相关模块",
+    "description" : "Biz Gate Exec Order Controller"
+  }, {
+    "name" : "业务数据网关-医技输血标本",
+    "description" : "Lis Mns Blood Specimen Controller"
+  }, {
+    "name" : "业务数据网关-发送短信",
+    "description" : "Biz Gate Short Msg Controller"
+  }, {
+    "name" : "业务数据网关-晋城互联互通",
+    "description" : "Jincheng Common Controller"
+  }, {
+    "name" : "业务数据网关-杏和医技输血标本",
+    "description" : "Lis Xinhe Blood Specimen Controller"
+  }, {
+    "name" : "业务数据网关-标本(公版)",
+    "description" : "Specimen Biz Gate Controller"
+  }, {
+    "name" : "业务数据网关-移动护理药品管理",
+    "description" : "Medication Mns Controller"
+  }, {
+    "name" : "业务数据网关-转运交接相关模块",
+    "description" : "Transfer Biz Gate Controller"
+  }, {
+    "name" : "业务数据网关-输血执行相关模块",
+    "description" : "Blood Biz Gate Controller"
+  } ],
+  "operations" : [ {
+    "path" : "/api/v1/biz_gateway/ipt/blood_bag/operate/by_example",
+    "method" : "POST",
+    "operationId" : "4199-2075-06",
+    "summary" : "4199-2075-06:操作血袋",
+    "description" : "",
+    "tags" : [ "业务数据网关-医技输血标本" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/biz_gateway/ipt/blood_exec/by_barcode",
+    "method" : "POST",
+    "operationId" : "4199-2217-01",
+    "summary" : "4199-2217-01:输血系统回传输血执行",
+    "description" : "",
+    "tags" : [ "业务数据网关-输血执行相关模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/biz_gateway/ipt/blood_inspect/query",
+    "method" : "POST",
+    "operationId" : "20251028-1643",
+    "summary" : "20251028-1643:血袋撤销",
+    "description" : "",
+    "tags" : [ "业务数据网关-医技输血标本" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/biz_gateway/ipt/blood_oper/discard",
+    "method" : "POST",
+    "operationId" : "4199-2075-04",
+    "summary" : "4199-2075-04:输血作废",
+    "description" : "",
+    "tags" : [ "业务数据网关-输血执行相关模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/biz_gateway/ipt/blood_operation/query/by_encounter",
+    "method" : "POST",
+    "operationId" : "250714-1104",
+    "summary" : "250714-1104:查询输血巡视记录",
+    "description" : "",
+    "tags" : [ "业务数据网关-输血执行相关模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/biz_gateway/ipt/blood_revoke/save",
+    "method" : "POST",
+    "operationId" : "20251106-1936",
+    "summary" : "20251106-1936:血袋撤销",
+    "description" : "",
+    "tags" : [ "业务数据网关-医技输血标本" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/biz_gateway/ipt/blood_type/query/by_id",
+    "method" : "POST",
+    "operationId" : "4192-2022-06",
+    "summary" : "4192-2022-06:查询患者血型",
+    "description" : "",
+    "tags" : [ "业务数据网关-医技输血标本" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/biz_gateway/ipt/exec_order/exec/by_example",
+    "method" : "POST",
+    "operationId" : "4192-2022-08",
+    "summary" : "4192-2022-08:医嘱床旁执行",
+    "description" : "",
+    "tags" : [ "业务数据网关-医技输血标本" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/biz_gateway/ipt/influ_sync_info/sync",
+    "method" : "POST",
+    "operationId" : "4199-2275-01",
+    "summary" : "4199-2275-01:三方pda同步输液信息",
+    "description" : "",
+    "tags" : [ "业务数据网关-三方pda同步信息" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/biz_gateway/ipt/integrate_infu/sync/by_example",
+    "method" : "POST",
+    "operationId" : "4192-2022-10",
+    "summary" : "4192-2022-10:推送消息到智能输液",
+    "description" : "",
+    "tags" : [ "业务数据网关-医技输血标本" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/biz_gateway/ipt/integrate_infu_stop_restart/sync/by_example",
+    "method" : "POST",
+    "operationId" : "4192-2022-11",
+    "summary" : "4192-2022-11:推送消息到智能输液-暂停重启结束",
+    "description" : "",
+    "tags" : [ "业务数据网关-医技输血标本" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/biz_gateway/ipt/newly_trans_status/query/by_encounter_id",
+    "method" : "POST",
+    "operationId" : "4199-2075-05",
+    "summary" : "4199-2075-05:查询患者最近操作的转运记录状态",
+    "description" : "",
+    "tags" : [ "业务数据网关-转运交接相关模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/biz_gateway/ipt/pivas_box/query/by_barcode",
+    "method" : "POST",
+    "operationId" : "4192-2022-06_1",
+    "summary" : "4192-2022-06:查询静配中心物流箱二维码药品信息",
+    "description" : "",
+    "tags" : [ "业务数据网关-移动护理药品管理" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/biz_gateway/ipt/pivas_medication/query/by_barcode",
+    "method" : "POST",
+    "operationId" : "4192-2022-07",
+    "summary" : "4192-2022-07:查询静配中心瓶贴二维码药品信息",
+    "description" : "",
+    "tags" : [ "业务数据网关-移动护理药品管理" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/biz_gateway/ipt/receive_blood/query/by_barcode",
+    "method" : "POST",
+    "operationId" : "4192-2022-02",
+    "summary" : "4192-2022-02:通过条码查询血袋信息",
+    "description" : "",
+    "tags" : [ "业务数据网关-医技输血标本" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/biz_gateway/ipt/receive_blood_List/query/by_example",
+    "method" : "POST",
+    "operationId" : "4192-2022-01",
+    "summary" : "4192-2022-01:查询领血列表",
+    "description" : "",
+    "tags" : [ "业务数据网关-医技输血标本" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/biz_gateway/ipt/short_msg/send",
+    "method" : "POST",
+    "operationId" : "4199-2075-07",
+    "summary" : "4199-2075-07:发送短信",
+    "description" : "",
+    "tags" : [ "业务数据网关-发送短信" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/biz_gateway/ipt/specimen/back_pass/by_barcode",
+    "method" : "POST",
+    "operationId" : "4192-2022-03",
+    "summary" : "4192-2022-03:回传输血相关信息给检验科Lis",
+    "description" : "",
+    "tags" : [ "业务数据网关-医技输血标本" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/biz_gateway/ipt/specimen/collect/by_barcode",
+    "method" : "POST",
+    "operationId" : "4192-2022-05",
+    "summary" : "4192-2022-05:更新标本收集信息",
+    "description" : "",
+    "tags" : [ "业务数据网关-医技输血标本" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/biz_gateway/ipt/specimen_count_list/query/by_example",
+    "method" : "POST",
+    "operationId" : "4199-2216-08",
+    "summary" : "4199-2216-08:查询标本数量统计",
+    "description" : "",
+    "tags" : [ "业务数据网关-医技输血标本" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/biz_gateway/ipt/specimen_info_list/query/by_example",
+    "method" : "POST",
+    "operationId" : "4192-2022-04",
+    "summary" : "4192-2022-04:查询标本信息列表",
+    "description" : "",
+    "tags" : [ "业务数据网关-医技输血标本" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/biz_gateway/ipt/xinhe_blood/back_pass/by_barcode",
+    "method" : "POST",
+    "operationId" : "4192-2022-03_1",
+    "summary" : "4192-2022-03:输血操作回传相关信息-杏和",
+    "description" : "",
+    "tags" : [ "业务数据网关-杏和医技输血标本" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/biz_gateway/ipt/xinhe_blood_List/query/by_example",
+    "method" : "POST",
+    "operationId" : "4192-2022-01_1",
+    "summary" : "4192-2022-01:查询领血列表-杏和",
+    "description" : "",
+    "tags" : [ "业务数据网关-杏和医技输血标本" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v2/biz_gateway/ipt/exec_order/exec/by_order_item",
+    "method" : "POST",
+    "operationId" : "4199-2075-02",
+    "summary" : "4199-2075-02:通过医嘱项执行医嘱",
+    "description" : "",
+    "tags" : [ "业务数据网关-医嘱执行相关模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v2/biz_gateway/ipt/exec_order/exec/by_order_plan",
+    "method" : "POST",
+    "operationId" : "4199-2075-03",
+    "summary" : "4199-2075-03:通过执行计划执行医嘱",
+    "description" : "",
+    "tags" : [ "业务数据网关-医嘱执行相关模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v2/biz_gateway/ipt/jincheng_common_message/send",
+    "method" : "POST",
+    "operationId" : "4199-2217-01_1",
+    "summary" : "4199-2217-01:互联互通通用消息发送",
+    "description" : "",
+    "tags" : [ "业务数据网关-晋城互联互通" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/exec_plan_ids/query/by_lyxh",
+    "method" : "POST",
+    "operationId" : "4199-2216-06",
+    "summary" : "4199-2216-06:根据领药序号查询执行计划ID",
+    "description" : "",
+    "tags" : [ "业务数据网关-移动护理药品管理" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/medications_his_5x/query/by_summary_barcode",
+    "method" : "POST",
+    "operationId" : "4199-2216-07",
+    "summary" : "4199-2216-07:His5X根据普通药品汇总码查询药品列表",
+    "description" : "",
+    "tags" : [ "业务数据网关-移动护理药品管理" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/specimen_lab0106/update/by_barcode",
+    "method" : "POST",
+    "operationId" : "4199-2216-05",
+    "summary" : "4199-2216-05:标本更新-LAB0106",
+    "description" : "",
+    "tags" : [ "业务数据网关-标本(公版)" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  } ],
+  "group" : "winning-ias-biz-gateway-mnis",
+  "sourceUrl" : "http://172.16.9.107:6475/v2/api-docs?group=winning-ias-biz-gateway-mnis",
+  "contentHash" : "21748c8f3fbef937"
 }

@@ -4,7 +4,6 @@ endpoint:
   address: "172.16.9.105"
   port: 5002
   serviceId: "winning-dmts-masterdata-usage-statistics-172-16-9-105-5002"
-  node: "172.16.9.104"
 pathCount: 42
 operationCount: 42
 info:

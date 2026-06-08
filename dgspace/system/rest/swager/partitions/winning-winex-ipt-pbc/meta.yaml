@@ -4,7 +4,6 @@ endpoint:
   address: "172.16.9.106"
   port: 9430
   serviceId: "winning-winex-ipt-pbc-172-16-9-106-9430"
-  node: "172.16.9.104"
 swaggerPath: "/v2/api-docs"
-syncedAt: "2026-06-08T07:38:18Z"
+syncedAt: "2026-06-08T11:26:39.297715Z"
 consulHost: "172.16.9.104"

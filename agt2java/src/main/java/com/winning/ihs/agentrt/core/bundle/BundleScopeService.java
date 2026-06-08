@@ -78,7 +78,7 @@ public class BundleScopeService {
                 continue;
             }
             try {
-                McpClientService.INSTANCE.connect(name);
+                //McpClientService.INSTANCE.connect(name);
                 log.info("Connected scoped MCP {} from {}", name, resource.bundleId());
             } catch (Exception e) {
                 log.warn("Failed to connect scoped MCP {}: {}", name, e.getMessage());

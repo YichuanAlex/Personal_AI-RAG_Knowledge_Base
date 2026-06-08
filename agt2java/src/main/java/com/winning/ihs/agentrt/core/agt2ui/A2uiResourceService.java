@@ -8,7 +8,7 @@ import com.winning.ihs.agentrt.core.bundle.BundleContentScanner;
 import com.winning.ihs.agentrt.core.bundle.BundleRuntime;
 import com.winning.ihs.agentrt.core.bundle.BundleScopeService;
 import com.winning.ihs.agentrt.core.bundle.ScopedBundle;
-import com.winning.ihs.agentrt.tools.interact.A2uiCatalogResolver;
+import com.winning.ihs.agentrt.tools.a2ui.A2uiCatalogResolver;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -17,7 +17,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;

@@ -1,206 +1,976 @@
 {
-  "swagger": "2.0",
-  "info": {
-    "description": "Api文档",
-    "version": "1.0",
-    "title": "Winning Doc"
+  "swagger" : "2.0",
+  "info" : {
+    "description" : "Api文档",
+    "version" : "1.0",
+    "title" : "Winning Doc"
   },
-  "host": "172.16.9.107:9030",
-  "basePath": "/",
-  "pathCount": 17,
-  "operationCount": 17,
-  "tagCount": 4,
-  "tags": [
-    {
-      "name": "妇幼上报-万达两癌筛查-测试",
-      "description": "Wanda Cancer Report Controller"
-    },
-    {
-      "name": "孕产档案接口",
-      "description": "Pregnancy Document Service Api Impl"
-    },
-    {
-      "name": "数据上报查询模块",
-      "description": "Data Report Controller"
-    },
-    {
-      "name": "术语模块",
-      "description": "Value Set Controller"
-    }
-  ],
-  "operations": [
-    {
-      "path": "/api/report/biz/gateway/pregnancy_document/query/by_example",
-      "method": "POST",
-      "operationId": "4250-24003-01_5",
-      "summary": "4250-24003-01:获取平台档案数据接口",
-      "description": "",
-      "tags": [
-        "孕产档案接口"
-      ]
-    },
-    {
-      "path": "/api/v1/app_perinatal_report/breast_cancer/report",
-      "method": "POST",
-      "operationId": "4251-1006-01",
-      "summary": "4251-1006-01:妇幼上报-乳腺癌信息上报BCS",
-      "description": "",
-      "tags": [
-        "数据上报查询模块"
-      ]
-    },
-    {
-      "path": "/api/v1/app_perinatal_report/cervic_cancer/report",
-      "method": "POST",
-      "operationId": "4251-1005-01",
-      "summary": "4251-1005-01:妇幼上报-宫颈癌信息上报TCS",
-      "description": "",
-      "tags": [
-        "数据上报查询模块"
-      ]
-    },
-    {
-      "path": "/api/v1/app_perinatal_report/delivery_info/report",
-      "method": "POST",
-      "operationId": "4251-1001-01",
-      "summary": "4251-1001-01:妇幼上报-产妇分娩信息上报",
-      "description": "",
-      "tags": [
-        "数据上报查询模块"
-      ]
-    },
-    {
-      "path": "/api/v1/app_perinatal_report/first_exma/report",
-      "method": "POST",
-      "operationId": "4251-1009-01",
-      "summary": "4251-1009-01:妇幼上报-初检病例上报",
-      "description": "",
-      "tags": [
-        "数据上报查询模块"
-      ]
-    },
-    {
-      "path": "/api/v1/app_perinatal_report/jingbai/end",
-      "method": "POST",
-      "operationId": "4251-2004-01",
-      "summary": "4251-2004-01:京柏妇幼结案测试",
-      "description": "",
-      "tags": [
-        "数据上报查询模块"
-      ]
-    },
-    {
-      "path": "/api/v1/app_perinatal_report/list/query/by_example",
-      "method": "POST",
-      "operationId": "4251-2001-01",
-      "summary": "4251-2001-01:查询数据上报详情列表",
-      "description": "",
-      "tags": [
-        "数据上报查询模块"
-      ]
-    },
-    {
-      "path": "/api/v1/app_perinatal_report/newborn/report",
-      "method": "POST",
-      "operationId": "4251-1006-01_1",
-      "summary": "4251-1006-01:妇幼上报-新生儿信息上报",
-      "description": "",
-      "tags": [
-        "数据上报查询模块"
-      ]
-    },
-    {
-      "path": "/api/v1/app_perinatal_report/post_exam/report",
-      "method": "POST",
-      "operationId": "4251-1011-01",
-      "summary": "4251-1011-01:妇幼上报-产后病历上报",
-      "description": "",
-      "tags": [
-        "数据上报查询模块"
-      ]
-    },
-    {
-      "path": "/api/v1/app_perinatal_report/pregnant_document/report",
-      "method": "POST",
-      "operationId": "4251-1008-01",
-      "summary": "4251-1008-01:妇幼上报-孕产档案上报",
-      "description": "",
-      "tags": [
-        "数据上报查询模块"
-      ]
-    },
-    {
-      "path": "/api/v1/app_perinatal_report/report",
-      "method": "POST",
-      "operationId": "4251-2003-01",
-      "summary": "4251-2003-01:上报",
-      "description": "",
-      "tags": [
-        "数据上报查询模块"
-      ]
-    },
-    {
-      "path": "/api/v1/app_perinatal_report/retry",
-      "method": "POST",
-      "operationId": "4251-2002-01",
-      "summary": "4251-2002-01:数据上报补传",
-      "description": "",
-      "tags": [
-        "数据上报查询模块"
-      ]
-    },
-    {
-      "path": "/api/v1/app_perinatal_report/review_exam/report",
-      "method": "POST",
-      "operationId": "4251-1010-01",
-      "summary": "4251-1010-01:妇幼上报-复检病历上报",
-      "description": "",
-      "tags": [
-        "数据上报查询模块"
-      ]
-    },
-    {
-      "path": "/api/v1/app_perinatal_report/valueset/codesystemid/query",
-      "method": "POST",
-      "operationId": "4251-1007-01",
-      "summary": "4251-1007-01:术语查询-根据编码体系ID",
-      "description": "",
-      "tags": [
-        "术语模块"
-      ]
-    },
-    {
-      "path": "/api/v1/app_perinatal_report/wanda/test/report",
-      "method": "POST",
-      "operationId": "12312",
-      "summary": "12312:测试测试",
-      "description": "",
-      "tags": [
-        "妇幼上报-万达两癌筛查-测试"
-      ]
-    },
-    {
-      "path": "/api/v1/app_perinatal_reportwanda/breast_cancer/report",
-      "method": "POST",
-      "operationId": "4251-1003-01",
-      "summary": "4251-1003-01:妇幼上报-万达-乳腺癌筛查",
-      "description": "",
-      "tags": [
-        "妇幼上报-万达两癌筛查-测试"
-      ]
-    },
-    {
-      "path": "/api/v1/app_perinatal_reportwanda/cervic_cancer/report",
-      "method": "POST",
-      "operationId": "4251-1004-01",
-      "summary": "4251-1004-01:妇幼上报-万达-宫颈癌筛查",
-      "description": "",
-      "tags": [
-        "妇幼上报-万达两癌筛查-测试"
-      ]
-    }
-  ],
-  "group": "winning-winex-perinatal-report",
-  "sourceUrl": "http://172.16.9.107:9030/v2/api-docs?group=winning-winex-perinatal-report",
-  "contentHash": "681ace273af545d1"
+  "host" : "172.16.9.107:9030",
+  "basePath" : "/",
+  "pathCount" : 17,
+  "operationCount" : 17,
+  "tagCount" : 4,
+  "tags" : [ {
+    "name" : "妇幼上报-万达两癌筛查-测试",
+    "description" : "Wanda Cancer Report Controller"
+  }, {
+    "name" : "孕产档案接口",
+    "description" : "Pregnancy Document Service Api Impl"
+  }, {
+    "name" : "数据上报查询模块",
+    "description" : "Data Report Controller"
+  }, {
+    "name" : "术语模块",
+    "description" : "Value Set Controller"
+  } ],
+  "operations" : [ {
+    "path" : "/api/report/biz/gateway/pregnancy_document/query/by_example",
+    "method" : "POST",
+    "operationId" : "4250-24003-01_5",
+    "summary" : "4250-24003-01:获取平台档案数据接口",
+    "description" : "",
+    "tags" : [ "孕产档案接口" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDto",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDto"
+    } ]
+  }, {
+    "path" : "/api/v1/app_perinatal_report/breast_cancer/report",
+    "method" : "POST",
+    "operationId" : "4251-1006-01",
+    "summary" : "4251-1006-01:妇幼上报-乳腺癌信息上报BCS",
+    "description" : "",
+    "tags" : [ "数据上报查询模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputAO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputAO"
+    } ]
+  }, {
+    "path" : "/api/v1/app_perinatal_report/cervic_cancer/report",
+    "method" : "POST",
+    "operationId" : "4251-1005-01",
+    "summary" : "4251-1005-01:妇幼上报-宫颈癌信息上报TCS",
+    "description" : "",
+    "tags" : [ "数据上报查询模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputAO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputAO"
+    } ]
+  }, {
+    "path" : "/api/v1/app_perinatal_report/delivery_info/report",
+    "method" : "POST",
+    "operationId" : "4251-1001-01",
+    "summary" : "4251-1001-01:妇幼上报-产妇分娩信息上报",
+    "description" : "",
+    "tags" : [ "数据上报查询模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputAO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputAO"
+    } ]
+  }, {
+    "path" : "/api/v1/app_perinatal_report/first_exma/report",
+    "method" : "POST",
+    "operationId" : "4251-1009-01",
+    "summary" : "4251-1009-01:妇幼上报-初检病例上报",
+    "description" : "",
+    "tags" : [ "数据上报查询模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputAO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputAO"
+    } ]
+  }, {
+    "path" : "/api/v1/app_perinatal_report/jingbai/end",
+    "method" : "POST",
+    "operationId" : "4251-2004-01",
+    "summary" : "4251-2004-01:京柏妇幼结案测试",
+    "description" : "",
+    "tags" : [ "数据上报查询模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputAO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputAO"
+    } ]
+  }, {
+    "path" : "/api/v1/app_perinatal_report/list/query/by_example",
+    "method" : "POST",
+    "operationId" : "4251-2001-01",
+    "summary" : "4251-2001-01:查询数据上报详情列表",
+    "description" : "",
+    "tags" : [ "数据上报查询模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputAo",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputAo"
+    } ]
+  }, {
+    "path" : "/api/v1/app_perinatal_report/newborn/report",
+    "method" : "POST",
+    "operationId" : "4251-1006-01_1",
+    "summary" : "4251-1006-01:妇幼上报-新生儿信息上报",
+    "description" : "",
+    "tags" : [ "数据上报查询模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputAO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputAO"
+    } ]
+  }, {
+    "path" : "/api/v1/app_perinatal_report/post_exam/report",
+    "method" : "POST",
+    "operationId" : "4251-1011-01",
+    "summary" : "4251-1011-01:妇幼上报-产后病历上报",
+    "description" : "",
+    "tags" : [ "数据上报查询模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputAO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputAO"
+    } ]
+  }, {
+    "path" : "/api/v1/app_perinatal_report/pregnant_document/report",
+    "method" : "POST",
+    "operationId" : "4251-1008-01",
+    "summary" : "4251-1008-01:妇幼上报-孕产档案上报",
+    "description" : "",
+    "tags" : [ "数据上报查询模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputAO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputAO"
+    } ]
+  }, {
+    "path" : "/api/v1/app_perinatal_report/report",
+    "method" : "POST",
+    "operationId" : "4251-2003-01",
+    "summary" : "4251-2003-01:上报",
+    "description" : "",
+    "tags" : [ "数据上报查询模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    } ]
+  }, {
+    "path" : "/api/v1/app_perinatal_report/retry",
+    "method" : "POST",
+    "operationId" : "4251-2002-01",
+    "summary" : "4251-2002-01:数据上报补传",
+    "description" : "",
+    "tags" : [ "数据上报查询模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputAo",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputAo"
+    } ]
+  }, {
+    "path" : "/api/v1/app_perinatal_report/review_exam/report",
+    "method" : "POST",
+    "operationId" : "4251-1010-01",
+    "summary" : "4251-1010-01:妇幼上报-复检病历上报",
+    "description" : "",
+    "tags" : [ "数据上报查询模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputAO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputAO"
+    } ]
+  }, {
+    "path" : "/api/v1/app_perinatal_report/valueset/codesystemid/query",
+    "method" : "POST",
+    "operationId" : "4251-1007-01",
+    "summary" : "4251-1007-01:术语查询-根据编码体系ID",
+    "description" : "",
+    "tags" : [ "术语模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputAo",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputAo"
+    } ]
+  }, {
+    "path" : "/api/v1/app_perinatal_report/wanda/test/report",
+    "method" : "POST",
+    "operationId" : "12312",
+    "summary" : "12312:测试测试",
+    "description" : "",
+    "tags" : [ "妇幼上报-万达两癌筛查-测试" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputBO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputBO"
+    } ]
+  }, {
+    "path" : "/api/v1/app_perinatal_reportwanda/breast_cancer/report",
+    "method" : "POST",
+    "operationId" : "4251-1003-01",
+    "summary" : "4251-1003-01:妇幼上报-万达-乳腺癌筛查",
+    "description" : "",
+    "tags" : [ "妇幼上报-万达两癌筛查-测试" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputAO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputAO"
+    } ]
+  }, {
+    "path" : "/api/v1/app_perinatal_reportwanda/cervic_cancer/report",
+    "method" : "POST",
+    "operationId" : "4251-1004-01",
+    "summary" : "4251-1004-01:妇幼上报-万达-宫颈癌筛查",
+    "description" : "",
+    "tags" : [ "妇幼上报-万达两癌筛查-测试" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputAO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputAO"
+    } ]
+  } ],
+  "group" : "winning-winex-perinatal-report",
+  "sourceUrl" : "http://172.16.9.107:9030/v2/api-docs?group=winning-winex-perinatal-report",
+  "contentHash" : "a8fa8c07e1a165f8"
 }

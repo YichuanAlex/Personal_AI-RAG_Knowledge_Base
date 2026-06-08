@@ -1,38 +1,31 @@
-[
-  {
-    "name": "ccp.server",
-    "url": "/v2/api-docs?group=ccp.server",
-    "swaggerVersion": "2.0",
-    "location": "/v2/api-docs?group=ccp.server"
-  },
-  {
-    "name": "default",
-    "url": "/v2/api-docs",
-    "swaggerVersion": "2.0",
-    "location": "/v2/api-docs"
-  },
-  {
-    "name": "winex.appfw",
-    "url": "/v2/api-docs?group=winex.appfw",
-    "swaggerVersion": "2.0",
-    "location": "/v2/api-docs?group=winex.appfw"
-  },
-  {
-    "name": "winning-fhir-his-data-compensation",
-    "url": "/v2/api-docs?group=winning-fhir-his-data-compensation",
-    "swaggerVersion": "2.0",
-    "location": "/v2/api-docs?group=winning-fhir-his-data-compensation"
-  },
-  {
-    "name": "winning-fhir-his-inpatient",
-    "url": "/v2/api-docs?group=winning-fhir-his-inpatient",
-    "swaggerVersion": "2.0",
-    "location": "/v2/api-docs?group=winning-fhir-his-inpatient"
-  },
-  {
-    "name": "winning-fhir-nis-inpatient",
-    "url": "/v2/api-docs?group=winning-fhir-nis-inpatient",
-    "swaggerVersion": "2.0",
-    "location": "/v2/api-docs?group=winning-fhir-nis-inpatient"
-  }
-]
+[ {
+  "name" : "ccp.server",
+  "url" : "/v2/api-docs?group=ccp.server",
+  "swaggerVersion" : "2.0",
+  "location" : "/v2/api-docs?group=ccp.server"
+}, {
+  "name" : "default",
+  "url" : "/v2/api-docs",
+  "swaggerVersion" : "2.0",
+  "location" : "/v2/api-docs"
+}, {
+  "name" : "winex.appfw",
+  "url" : "/v2/api-docs?group=winex.appfw",
+  "swaggerVersion" : "2.0",
+  "location" : "/v2/api-docs?group=winex.appfw"
+}, {
+  "name" : "winning-fhir-his-data-compensation",
+  "url" : "/v2/api-docs?group=winning-fhir-his-data-compensation",
+  "swaggerVersion" : "2.0",
+  "location" : "/v2/api-docs?group=winning-fhir-his-data-compensation"
+}, {
+  "name" : "winning-fhir-his-inpatient",
+  "url" : "/v2/api-docs?group=winning-fhir-his-inpatient",
+  "swaggerVersion" : "2.0",
+  "location" : "/v2/api-docs?group=winning-fhir-his-inpatient"
+}, {
+  "name" : "winning-fhir-nis-inpatient",
+  "url" : "/v2/api-docs?group=winning-fhir-nis-inpatient",
+  "swaggerVersion" : "2.0",
+  "location" : "/v2/api-docs?group=winning-fhir-nis-inpatient"
+} ]

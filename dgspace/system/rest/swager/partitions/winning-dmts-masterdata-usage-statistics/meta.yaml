@@ -4,7 +4,6 @@ endpoint:
   address: "172.16.9.105"
   port: 5002
   serviceId: "winning-dmts-masterdata-usage-statistics-172-16-9-105-5002"
-  node: "172.16.9.104"
 swaggerPath: "/v2/api-docs"
-syncedAt: "2026-06-08T07:35:11Z"
+syncedAt: "2026-06-08T11:23:31.190356Z"
 consulHost: "172.16.9.104"

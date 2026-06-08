@@ -10,7 +10,7 @@ endpoint:
   address: 172.16.9.105
   port: 5000
   serviceId: winning-cloud-gateway-172-16-9-105-5000
-  syncedAt: 2026-06-08T10:22:18.721535Z
+  syncedAt: 2026-06-08T11:23:31.027180Z
 consulServices:
   - winning-cloud-gateway
   - winning-coordinator-send-server

@@ -1,145 +1,145 @@
 {
   "apiVersion" : "agentrt.rest-swagger-sync/v1",
-  "syncedAt" : "2026-06-08T10:22:19.385210Z",
+  "syncedAt" : "2026-06-08T11:29:33.816488Z",
   "consul" : "172.16.9.104:8500",
   "outputDir" : "dgspace/system/rest/swager/partitions",
   "partitions" : [ {
     "code" : "unknown",
-    "status" : "error",
-    "services" : 0,
+    "status" : "partial",
+    "services" : 2,
     "groups" : 0,
-    "errors" : [ "class com.fasterxml.jackson.databind.node.TextNode cannot be cast to class java.lang.CharSequence (com.fasterxml.jackson.databind.node.TextNode is in unnamed module of loader 'app'; java.lang.CharSequence is in module java.base of loader 'bootstrap')" ]
+    "errors" : [ "swagger-resources: 404 {\"timestamp\":\"2026-06-08T11:23:31.187+00:00\",\"path\":\"/swagger-resources\",\"status\":404,\"error\":\"Not Found\",\"message\":null,\"requestId\":\"807435e3-72593\"}" ]
   }, {
     "code" : "winning-dmts-masterdata-usage-statistics",
-    "status" : "error",
-    "services" : 0,
-    "groups" : 0,
-    "errors" : [ "class com.fasterxml.jackson.databind.node.TextNode cannot be cast to class java.lang.CharSequence (com.fasterxml.jackson.databind.node.TextNode is in unnamed module of loader 'app'; java.lang.CharSequence is in module java.base of loader 'bootstrap')" ]
+    "status" : "ok",
+    "services" : 1,
+    "groups" : 1,
+    "errors" : [ ]
   }, {
     "code" : "winning-ipt-his-outp-pbc",
-    "status" : "error",
-    "services" : 0,
-    "groups" : 0,
-    "errors" : [ "class com.fasterxml.jackson.databind.node.TextNode cannot be cast to class java.lang.CharSequence (com.fasterxml.jackson.databind.node.TextNode is in unnamed module of loader 'app'; java.lang.CharSequence is in module java.base of loader 'bootstrap')" ]
+    "status" : "ok",
+    "services" : 4,
+    "groups" : 5,
+    "errors" : [ ]
   }, {
     "code" : "winning-winex-bmts-integration-aaio",
-    "status" : "error",
-    "services" : 0,
-    "groups" : 0,
-    "errors" : [ "class com.fasterxml.jackson.databind.node.TextNode cannot be cast to class java.lang.CharSequence (com.fasterxml.jackson.databind.node.TextNode is in unnamed module of loader 'app'; java.lang.CharSequence is in module java.base of loader 'bootstrap')" ]
+    "status" : "ok",
+    "services" : 30,
+    "groups" : 9,
+    "errors" : [ ]
   }, {
     "code" : "winning-winex-emr-outp-aaio",
-    "status" : "error",
-    "services" : 0,
-    "groups" : 0,
-    "errors" : [ "class com.fasterxml.jackson.databind.node.TextNode cannot be cast to class java.lang.CharSequence (com.fasterxml.jackson.databind.node.TextNode is in unnamed module of loader 'app'; java.lang.CharSequence is in module java.base of loader 'bootstrap')" ]
+    "status" : "ok",
+    "services" : 15,
+    "groups" : 4,
+    "errors" : [ ]
   }, {
     "code" : "winning-winex-his-config-pbc",
-    "status" : "error",
-    "services" : 0,
-    "groups" : 0,
-    "errors" : [ "class com.fasterxml.jackson.databind.node.TextNode cannot be cast to class java.lang.CharSequence (com.fasterxml.jackson.databind.node.TextNode is in unnamed module of loader 'app'; java.lang.CharSequence is in module java.base of loader 'bootstrap')" ]
+    "status" : "ok",
+    "services" : 11,
+    "groups" : 7,
+    "errors" : [ ]
   }, {
     "code" : "winning-winex-integration-pbc",
-    "status" : "error",
-    "services" : 0,
+    "status" : "partial",
+    "services" : 8,
     "groups" : 0,
-    "errors" : [ "class com.fasterxml.jackson.databind.node.TextNode cannot be cast to class java.lang.CharSequence (com.fasterxml.jackson.databind.node.TextNode is in unnamed module of loader 'app'; java.lang.CharSequence is in module java.base of loader 'bootstrap')" ]
+    "errors" : [ "swagger-resources: 401 {\"appid\":\"9632\",\"count\":null,\"data\":null,\"errorDetail\":{\"code\":\"401\",\"detailMsg\":\"{\\\"error\\\":\\\"认证错误,未提供安全Token\\\",\\\"message\\\":\\\"认证错误,未提供安全Token\\\",\\\"path\\\":\\\"/swagger-resources\\\",\\\"status\\\":401,\\\"timestamp\\\":1780917920168}\",\"fixMsg\":null,\"ipAddress\":\"172.16.9.105\",\"message\":\"认证错误,未提供安全Token\",\"original\":null,\"url\":\"/swagger-resources\"},\"hostip\":\"172.16.9.105\",\"hostport\":\"9632\",\"success\":false,\"traceid\":null}" ]
   }, {
     "code" : "winning-winex-ipt-biz-gateway-pbc",
-    "status" : "error",
-    "services" : 0,
-    "groups" : 0,
-    "errors" : [ "class com.fasterxml.jackson.databind.node.TextNode cannot be cast to class java.lang.CharSequence (com.fasterxml.jackson.databind.node.TextNode is in unnamed module of loader 'app'; java.lang.CharSequence is in module java.base of loader 'bootstrap')" ]
+    "status" : "ok",
+    "services" : 6,
+    "groups" : 9,
+    "errors" : [ ]
   }, {
     "code" : "winning-winex-ipt-charting-pbc",
-    "status" : "error",
-    "services" : 0,
-    "groups" : 0,
-    "errors" : [ "class com.fasterxml.jackson.databind.node.TextNode cannot be cast to class java.lang.CharSequence (com.fasterxml.jackson.databind.node.TextNode is in unnamed module of loader 'app'; java.lang.CharSequence is in module java.base of loader 'bootstrap')" ]
+    "status" : "ok",
+    "services" : 8,
+    "groups" : 5,
+    "errors" : [ ]
   }, {
     "code" : "winning-winex-ipt-emr-pbc",
-    "status" : "error",
-    "services" : 0,
-    "groups" : 0,
-    "errors" : [ "class com.fasterxml.jackson.databind.node.TextNode cannot be cast to class java.lang.CharSequence (com.fasterxml.jackson.databind.node.TextNode is in unnamed module of loader 'app'; java.lang.CharSequence is in module java.base of loader 'bootstrap')" ]
+    "status" : "ok",
+    "services" : 13,
+    "groups" : 4,
+    "errors" : [ ]
   }, {
     "code" : "winning-winex-ipt-fhir-his-pbc",
-    "status" : "error",
-    "services" : 0,
-    "groups" : 0,
-    "errors" : [ "class com.fasterxml.jackson.databind.node.TextNode cannot be cast to class java.lang.CharSequence (com.fasterxml.jackson.databind.node.TextNode is in unnamed module of loader 'app'; java.lang.CharSequence is in module java.base of loader 'bootstrap')" ]
+    "status" : "ok",
+    "services" : 5,
+    "groups" : 6,
+    "errors" : [ ]
   }, {
     "code" : "winning-winex-ipt-medical-pbc",
-    "status" : "error",
-    "services" : 0,
-    "groups" : 0,
-    "errors" : [ "class com.fasterxml.jackson.databind.node.TextNode cannot be cast to class java.lang.CharSequence (com.fasterxml.jackson.databind.node.TextNode is in unnamed module of loader 'app'; java.lang.CharSequence is in module java.base of loader 'bootstrap')" ]
+    "status" : "ok",
+    "services" : 8,
+    "groups" : 4,
+    "errors" : [ ]
   }, {
     "code" : "winning-winex-ipt-pbc",
-    "status" : "error",
-    "services" : 0,
-    "groups" : 0,
-    "errors" : [ "class com.fasterxml.jackson.databind.node.TextNode cannot be cast to class java.lang.CharSequence (com.fasterxml.jackson.databind.node.TextNode is in unnamed module of loader 'app'; java.lang.CharSequence is in module java.base of loader 'bootstrap')" ]
+    "status" : "ok",
+    "services" : 11,
+    "groups" : 4,
+    "errors" : [ ]
   }, {
     "code" : "winning-winex-ipt-std-fhir-pbc",
-    "status" : "error",
-    "services" : 0,
-    "groups" : 0,
-    "errors" : [ "class com.fasterxml.jackson.databind.node.TextNode cannot be cast to class java.lang.CharSequence (com.fasterxml.jackson.databind.node.TextNode is in unnamed module of loader 'app'; java.lang.CharSequence is in module java.base of loader 'bootstrap')" ]
+    "status" : "ok",
+    "services" : 4,
+    "groups" : 4,
+    "errors" : [ ]
   }, {
     "code" : "winning-winex-ipt-ward-pbc",
-    "status" : "error",
-    "services" : 0,
-    "groups" : 0,
-    "errors" : [ "class com.fasterxml.jackson.databind.node.TextNode cannot be cast to class java.lang.CharSequence (com.fasterxml.jackson.databind.node.TextNode is in unnamed module of loader 'app'; java.lang.CharSequence is in module java.base of loader 'bootstrap')" ]
+    "status" : "ok",
+    "services" : 25,
+    "groups" : 5,
+    "errors" : [ ]
   }, {
     "code" : "winning-winex-mras-aaio",
-    "status" : "error",
-    "services" : 0,
-    "groups" : 0,
-    "errors" : [ "class com.fasterxml.jackson.databind.node.TextNode cannot be cast to class java.lang.CharSequence (com.fasterxml.jackson.databind.node.TextNode is in unnamed module of loader 'app'; java.lang.CharSequence is in module java.base of loader 'bootstrap')" ]
+    "status" : "ok",
+    "services" : 13,
+    "groups" : 5,
+    "errors" : [ "group default: -1 Unexpected character ('2' (code 50)): was expecting double-quote to start field name\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 19413354]", "group winning-winex-mras: -1 Unexpected character ('2' (code 50)): was expecting double-quote to start field name\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 18300506]" ]
   }, {
     "code" : "winning-winex-outpatient-aaio",
-    "status" : "error",
-    "services" : 0,
-    "groups" : 0,
-    "errors" : [ "class com.fasterxml.jackson.databind.node.TextNode cannot be cast to class java.lang.CharSequence (com.fasterxml.jackson.databind.node.TextNode is in unnamed module of loader 'app'; java.lang.CharSequence is in module java.base of loader 'bootstrap')" ]
+    "status" : "ok",
+    "services" : 12,
+    "groups" : 5,
+    "errors" : [ ]
   }, {
     "code" : "winning-winex-pacs-aaio",
-    "status" : "error",
-    "services" : 0,
-    "groups" : 0,
-    "errors" : [ "class com.fasterxml.jackson.databind.node.TextNode cannot be cast to class java.lang.CharSequence (com.fasterxml.jackson.databind.node.TextNode is in unnamed module of loader 'app'; java.lang.CharSequence is in module java.base of loader 'bootstrap')" ]
+    "status" : "ok",
+    "services" : 1,
+    "groups" : 4,
+    "errors" : [ ]
   }, {
     "code" : "winning-winex-perinatal-ipt-aaio",
-    "status" : "error",
-    "services" : 0,
-    "groups" : 0,
-    "errors" : [ "class com.fasterxml.jackson.databind.node.TextNode cannot be cast to class java.lang.CharSequence (com.fasterxml.jackson.databind.node.TextNode is in unnamed module of loader 'app'; java.lang.CharSequence is in module java.base of loader 'bootstrap')" ]
+    "status" : "ok",
+    "services" : 5,
+    "groups" : 5,
+    "errors" : [ ]
   }, {
     "code" : "winning-winex-person-basic-aaio",
-    "status" : "error",
-    "services" : 0,
-    "groups" : 0,
-    "errors" : [ "class com.fasterxml.jackson.databind.node.TextNode cannot be cast to class java.lang.CharSequence (com.fasterxml.jackson.databind.node.TextNode is in unnamed module of loader 'app'; java.lang.CharSequence is in module java.base of loader 'bootstrap')" ]
+    "status" : "ok",
+    "services" : 19,
+    "groups" : 5,
+    "errors" : [ ]
   }, {
     "code" : "winning-winex-specialized-aaio",
-    "status" : "error",
-    "services" : 0,
-    "groups" : 0,
-    "errors" : [ "class com.fasterxml.jackson.databind.node.TextNode cannot be cast to class java.lang.CharSequence (com.fasterxml.jackson.databind.node.TextNode is in unnamed module of loader 'app'; java.lang.CharSequence is in module java.base of loader 'bootstrap')" ]
+    "status" : "ok",
+    "services" : 9,
+    "groups" : 7,
+    "errors" : [ ]
   }, {
     "code" : "winning-winex-tmts-aaio",
-    "status" : "error",
-    "services" : 0,
-    "groups" : 0,
-    "errors" : [ "class com.fasterxml.jackson.databind.node.TextNode cannot be cast to class java.lang.CharSequence (com.fasterxml.jackson.databind.node.TextNode is in unnamed module of loader 'app'; java.lang.CharSequence is in module java.base of loader 'bootstrap')" ]
+    "status" : "ok",
+    "services" : 2,
+    "groups" : 10,
+    "errors" : [ ]
   }, {
     "code" : "winning-winex-triage-aaio",
-    "status" : "error",
-    "services" : 0,
-    "groups" : 0,
-    "errors" : [ "class com.fasterxml.jackson.databind.node.TextNode cannot be cast to class java.lang.CharSequence (com.fasterxml.jackson.databind.node.TextNode is in unnamed module of loader 'app'; java.lang.CharSequence is in module java.base of loader 'bootstrap')" ]
+    "status" : "ok",
+    "services" : 8,
+    "groups" : 4,
+    "errors" : [ ]
   } ]
 }

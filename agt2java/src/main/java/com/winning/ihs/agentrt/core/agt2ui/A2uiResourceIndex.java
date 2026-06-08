@@ -1,8 +1,7 @@
 package com.winning.ihs.agentrt.core.agt2ui;
 
-import com.winning.ihs.agentrt.tools.interact.A2uiCatalogResolver;
+import com.winning.ihs.agentrt.tools.a2ui.A2uiCatalogResolver;
 
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 

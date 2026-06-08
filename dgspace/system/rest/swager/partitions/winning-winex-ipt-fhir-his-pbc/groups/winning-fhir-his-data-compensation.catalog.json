@@ -1,34 +1,77 @@
 {
-  "swagger": "2.0",
-  "info": {
-    "description": "Api文档",
-    "version": "1.0",
-    "title": "Winning Doc"
+  "swagger" : "2.0",
+  "info" : {
+    "description" : "Api文档",
+    "version" : "1.0",
+    "title" : "Winning Doc"
   },
-  "host": "172.16.9.107:5060",
-  "basePath": "/",
-  "pathCount": 1,
-  "operationCount": 1,
-  "tagCount": 1,
-  "tags": [
-    {
-      "name": "手工补偿服务",
-      "description": "Common Controller"
-    }
-  ],
-  "operations": [
-    {
-      "path": "/api/generate-send",
-      "method": "POST",
-      "operationId": "processMessageUsingPOST",
-      "summary": "手工补偿服务，包含生成和补发",
-      "description": "",
-      "tags": [
-        "手工补偿服务"
-      ]
-    }
-  ],
-  "group": "winning-fhir-his-data-compensation",
-  "sourceUrl": "http://172.16.9.107:5060/v2/api-docs?group=winning-fhir-his-data-compensation",
-  "contentHash": "9db94487aeb73368"
+  "host" : "172.16.9.107:5060",
+  "basePath" : "/",
+  "pathCount" : 1,
+  "operationCount" : 1,
+  "tagCount" : 1,
+  "tags" : [ {
+    "name" : "手工补偿服务",
+    "description" : "Common Controller"
+  } ],
+  "operations" : [ {
+    "path" : "/api/generate-send",
+    "method" : "POST",
+    "operationId" : "processMessageUsingPOST",
+    "summary" : "手工补偿服务，包含生成和补发",
+    "description" : "",
+    "tags" : [ "手工补偿服务" ],
+    "parameters" : [ {
+      "name" : "list",
+      "in" : "body",
+      "required" : true,
+      "type" : "array",
+      "description" : "交易号集合"
+    }, {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    } ]
+  } ],
+  "group" : "winning-fhir-his-data-compensation",
+  "sourceUrl" : "http://172.16.9.107:5060/v2/api-docs?group=winning-fhir-his-data-compensation",
+  "contentHash" : "40c41b45a78940be"
 }

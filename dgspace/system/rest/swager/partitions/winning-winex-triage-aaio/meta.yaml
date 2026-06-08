@@ -4,7 +4,6 @@ endpoint:
   address: "172.16.9.114"
   port: 9060
   serviceId: "winning-winex-triage-aaio-172-16-9-114-9060"
-  node: "172.16.9.104"
 swaggerPath: "/v2/api-docs"
-syncedAt: "2026-06-08T07:41:34Z"
+syncedAt: "2026-06-08T11:29:23.809701Z"
 consulHost: "172.16.9.104"

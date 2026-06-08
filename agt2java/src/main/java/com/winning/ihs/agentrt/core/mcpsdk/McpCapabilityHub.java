@@ -11,20 +11,22 @@ import io.modelcontextprotocol.spec.McpSchema;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
 /**
     * MCP 能力中枢 — 从已连接的 MCP 客户端聚合工具/提示/资源
-    * 从 McpClientService 中提取的独立类，负责遍历所有客户端并汇总能力列表
-    * 跳过非 connected 状态的客户端，处理聚合过程中的运行时断线
-    * 工具调用执行（含熔断+超时）由 McpClientService.callTool() 统一处理
+    * 工具列表在连接成功或 tools 变更时刷新并缓存，避免每轮 LLM turn 重复 listTools RPC
  */
 class McpCapabilityHub {
 
     private static final Logger log = LoggerFactory.getLogger(McpCapabilityHub.class);
+
     private final Map<String, McpSyncClient> clients;
     private final Map<String, String> statusMap;
     private final McpReconnectManager reconnectManager;
+    private final ConcurrentHashMap<String, ServerCapabilityCache> serverCache = new ConcurrentHashMap<>();
+    private volatile List<org.springframework.ai.tool.ToolCallback> aggregatedToolCallbacks = List.of();
 
     McpCapabilityHub(Map<String, McpSyncClient> clients, Map<String, String> statusMap,
                       McpReconnectManager reconnectManager) {
@@ -33,48 +35,47 @@ class McpCapabilityHub {
         this.reconnectManager = reconnectManager;
     }
 
+    /** 连接成功后刷新该 server 的能力缓存 */
+    void onServerConnected(String name, McpSyncClient client) {
+        refreshServer(name, client);
+    }
+
+    /** 断连或移除时清除该 server 的缓存 */
+    void onServerDisconnected(String name) {
+        serverCache.remove(name);
+        rebuildAggregate();
+    }
+
+    /** MCP tools 变更通知 — 重新 listTools 并更新缓存 */
+    void onToolsChanged(String name) {
+        McpSyncClient client = clients.get(name);
+        if (client != null && "connected".equals(statusMap.get(name))) {
+            refreshServer(name, client);
+        }
+    }
+
+    ServerCapabilityCache getServerCache(String name) {
+        return serverCache.get(name);
+    }
+
     /** 聚合所有已连接客户端的工具列表 — 构造 key = 客户端名_工具名，跳过非 connected 客户端 */
-    @SuppressWarnings("unchecked")
     List<McpToolInfo> aggregateTools() {
+        ensureConnectedServersCached();
         List<McpToolInfo> allTools = new ArrayList<>();
-        for (Map.Entry<String, McpSyncClient> entry : clients.entrySet()) {
-            String clientName = entry.getKey();
-            McpSyncClient client = entry.getValue();
-            if (!"connected".equals(statusMap.get(clientName))) continue;
-            try {
-                for (McpSchema.Tool tool : client.listTools().tools()) {
-                    String toolKey = sanitize(clientName) + "_" + sanitize(tool.name());
-                    // 提取 inputSchema（MCP SDK 中为 JsonSchema record，转为 Map 表示）
-                    Map<String, Object> schema = null;
-                    if (tool.inputSchema() != null) {
-                        schema = new java.util.HashMap<>();
-                        schema.put("type", tool.inputSchema().type());
-                        if (tool.inputSchema().properties() != null) schema.put("properties", tool.inputSchema().properties());
-                        if (tool.inputSchema().required() != null) schema.put("required", tool.inputSchema().required());
-                        if (tool.inputSchema().additionalProperties() != null) schema.put("additionalProperties", tool.inputSchema().additionalProperties());
-                    }
-                    allTools.add(new McpToolInfo(toolKey, tool.name(), clientName, tool.description(), schema));
-                }
-            } catch (Exception e) {
-                log.error("Failed to list tools from MCP client {}: {}", clientName, e.getMessage());
-                reconnectManager.handleRuntimeDisconnect(clientName, e);
-            }
+        for (ServerCapabilityCache entry : serverCache.values()) {
+            allTools.addAll(entry.toolInfos());
         }
         return allTools;
     }
 
     /** 聚合所有已连接客户端的提示列表 — key = 客户端名:提示名 */
     List<McpPromptInfo> aggregatePrompts() {
+        ensureConnectedServersCached();
         List<McpPromptInfo> allPrompts = new ArrayList<>();
-        for (Map.Entry<String, McpSyncClient> entry : clients.entrySet()) {
+        for (Map.Entry<String, ServerCapabilityCache> entry : serverCache.entrySet()) {
             String clientName = entry.getKey();
-            if (!"connected".equals(statusMap.get(clientName))) continue;
-            try {
-                for (McpSchema.Prompt prompt : entry.getValue().listPrompts().prompts())
-                    allPrompts.add(new McpPromptInfo(clientName + ":" + prompt.name(), prompt.name(), clientName, prompt.description()));
-            } catch (Exception e) {
-                log.error("Failed to list prompts from MCP client {}: {}", clientName, e.getMessage());
-                reconnectManager.handleRuntimeDisconnect(clientName, e);
+            for (String promptName : entry.getValue().promptNames()) {
+                allPrompts.add(new McpPromptInfo(clientName + ":" + promptName, promptName, clientName, null));
             }
         }
         return allPrompts;
@@ -82,43 +83,30 @@ class McpCapabilityHub {
 
     /** 聚合所有已连接客户端的资源列表 — key = 客户端名:资源名 */
     List<McpResourceInfo> aggregateResources() {
+        ensureConnectedServersCached();
         List<McpResourceInfo> allResources = new ArrayList<>();
-        for (Map.Entry<String, McpSyncClient> entry : clients.entrySet()) {
+        for (Map.Entry<String, ServerCapabilityCache> entry : serverCache.entrySet()) {
             String clientName = entry.getKey();
-            if (!"connected".equals(statusMap.get(clientName))) continue;
-            try {
-                for (McpSchema.Resource resource : entry.getValue().listResources().resources())
-                    allResources.add(new McpResourceInfo(clientName + ":" + resource.name(), resource.name(), clientName, resource.description()));
-            } catch (Exception e) {
-                log.error("Failed to list resources from MCP client {}: {}", clientName, e.getMessage());
-                reconnectManager.handleRuntimeDisconnect(clientName, e);
+            for (String resourceName : entry.getValue().resourceNames()) {
+                allResources.add(new McpResourceInfo(clientName + ":" + resourceName, resourceName, clientName, null));
             }
         }
         return allResources;
     }
 
-    /** 获取所有工具的 Spring AI ToolCallback 包装 — 用于注入到 AI 模型工具列表 */
+    /** 获取所有工具的 Spring AI ToolCallback 包装 — 返回缓存快照 */
     List<org.springframework.ai.tool.ToolCallback> getToolCallbacks() {
-        List<org.springframework.ai.tool.ToolCallback> result = new ArrayList<>();
-        for (Map.Entry<String, McpSyncClient> entry : clients.entrySet()) {
-            String name = entry.getKey();
-            if ("connected".equals(statusMap.get(name))) {
-                try {
-                    for (McpSchema.Tool tool : entry.getValue().listTools().tools()) {
-                        String rtName = sanitize(name) + "_" + sanitize(tool.name());
-                        result.add(new McpToolCallback(name, entry.getValue(), tool, rtName,
-                                clients, reconnectManager::handleRuntimeDisconnect));
-                    }
-                } catch (Exception e) {
-                    log.warn("Failed to get tools for MCP client {}: {}", name, e.getMessage());
-                }
-            }
-        }
-        return result;
+        ensureConnectedServersCached();
+        return aggregatedToolCallbacks;
     }
 
-    /** 列出所有客户端的完整状态信息 — 包含工具/提示/资源名称列表 */
+    int getToolCount() {
+        return getToolCallbacks().size();
+    }
+
+    /** 列出所有客户端的完整状态信息 — 优先读缓存，避免重复 listTools */
     List<McpClientInfo> listClients() {
+        ensureConnectedServersCached();
         List<McpClientInfo> result = new ArrayList<>();
         Map<String, McpConfig> configs = AgentRTProp.INSTANCE.getMcp();
         if (configs != null) {
@@ -126,15 +114,15 @@ class McpCapabilityHub {
                 String name = entry.getKey();
                 McpConfig config = entry.getValue();
                 String status = statusMap.getOrDefault(name, config.isEnabled() ? "disconnected" : "disabled");
-                McpSyncClient client = clients.get(name);
-                List<String> tools = List.of(), prompts = List.of(), resources = List.of();
-                if (client != null && "connected".equals(status)) {
-                    try {
-                        tools = client.listTools().tools().stream().map(McpSchema.Tool::name).collect(Collectors.toList());
-                        prompts = client.listPrompts().prompts().stream().map(McpSchema.Prompt::name).collect(Collectors.toList());
-                        resources = client.listResources().resources().stream().map(McpSchema.Resource::name).collect(Collectors.toList());
-                    } catch (Exception e) {
-                        log.warn("Failed to list capabilities for MCP client {}: {}", name, e.getMessage());
+                List<String> tools = List.of();
+                List<String> prompts = List.of();
+                List<String> resources = List.of();
+                if ("connected".equals(status)) {
+                    ServerCapabilityCache cache = serverCache.get(name);
+                    if (cache != null) {
+                        tools = cache.toolNames();
+                        prompts = cache.promptNames();
+                        resources = cache.resourceNames();
                     }
                 }
                 result.add(new McpClientInfo(name, config.getType(), status, config.getUrl(),
@@ -143,6 +131,105 @@ class McpCapabilityHub {
         }
         return result;
     }
+
+    private void ensureConnectedServersCached() {
+        pruneDisconnectedServers();
+        for (Map.Entry<String, McpSyncClient> entry : clients.entrySet()) {
+            String name = entry.getKey();
+            if (!"connected".equals(statusMap.get(name))) {
+                continue;
+            }
+            if (!serverCache.containsKey(name)) {
+                refreshServer(name, entry.getValue());
+            }
+        }
+        rebuildAggregate();
+    }
+
+    private void pruneDisconnectedServers() {
+        serverCache.keySet().removeIf(name -> !"connected".equals(statusMap.get(name)));
+    }
+
+    private void refreshServer(String name, McpSyncClient client) {
+        try {
+            serverCache.put(name, buildServerCache(name, client));
+            rebuildAggregate();
+        } catch (Exception e) {
+            log.warn("Failed to refresh MCP capability cache for {}: {}", name, e.getMessage());
+            serverCache.remove(name);
+            rebuildAggregate();
+            reconnectManager.handleRuntimeDisconnect(name, e);
+        }
+    }
+
+    private ServerCapabilityCache buildServerCache(String name, McpSyncClient client) {
+        List<McpToolInfo> toolInfos = new ArrayList<>();
+        List<org.springframework.ai.tool.ToolCallback> toolCallbacks = new ArrayList<>();
+        List<String> toolNames = new ArrayList<>();
+
+        for (McpSchema.Tool tool : client.listTools().tools()) {
+            String toolKey = sanitize(name) + "_" + sanitize(tool.name());
+            toolNames.add(tool.name());
+            Map<String, Object> schema = extractInputSchema(tool);
+            toolInfos.add(new McpToolInfo(toolKey, tool.name(), name, tool.description(), schema));
+            toolCallbacks.add(new McpToolCallback(name, client, tool, toolKey,
+                    clients, reconnectManager::handleRuntimeDisconnect));
+        }
+
+        List<String> promptNames = client.listPrompts().prompts().stream()
+                .map(McpSchema.Prompt::name)
+                .collect(Collectors.toList());
+        List<String> resourceNames = client.listResources().resources().stream()
+                .map(McpSchema.Resource::name)
+                .collect(Collectors.toList());
+
+        return new ServerCapabilityCache(
+                List.copyOf(toolInfos),
+                List.copyOf(toolCallbacks),
+                List.copyOf(toolNames),
+                List.copyOf(promptNames),
+                List.copyOf(resourceNames));
+    }
+
+    private static Map<String, Object> extractInputSchema(McpSchema.Tool tool) {
+        if (tool.inputSchema() == null) {
+            return null;
+        }
+        Map<String, Object> schema = new java.util.HashMap<>();
+        schema.put("type", tool.inputSchema().type());
+        if (tool.inputSchema().properties() != null) {
+            schema.put("properties", tool.inputSchema().properties());
+        }
+        if (tool.inputSchema().required() != null) {
+            schema.put("required", tool.inputSchema().required());
+        }
+        if (tool.inputSchema().additionalProperties() != null) {
+            schema.put("additionalProperties", tool.inputSchema().additionalProperties());
+        }
+        return schema;
+    }
+
+    private void rebuildAggregate() {
+        List<org.springframework.ai.tool.ToolCallback> all = new ArrayList<>();
+        for (Map.Entry<String, McpSyncClient> entry : clients.entrySet()) {
+            String name = entry.getKey();
+            if (!"connected".equals(statusMap.get(name))) {
+                continue;
+            }
+            ServerCapabilityCache cache = serverCache.get(name);
+            if (cache != null) {
+                all.addAll(cache.toolCallbacks());
+            }
+        }
+        aggregatedToolCallbacks = List.copyOf(all);
+    }
+
+    record ServerCapabilityCache(
+            List<McpToolInfo> toolInfos,
+            List<org.springframework.ai.tool.ToolCallback> toolCallbacks,
+            List<String> toolNames,
+            List<String> promptNames,
+            List<String> resourceNames) {}
 
     /** 清理名称中的非字母数字字符 — 替换为下划线，确保工具 key 格式安全 */
     private static String sanitize(String name) {

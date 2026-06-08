@@ -10,17 +10,17 @@ endpoint:
   address: 172.16.9.114
   port: 1500
   serviceId: winning-winex-outpatient-aaio-172-16-9-114-1500
-  syncedAt: 2026-06-08T10:22:19.230642Z
+  syncedAt: 2026-06-08T11:28:18.439054Z
 consulServices:
   - winning-amts-finance-fee-outp
-  - winning-amts-finance-account
   - winning-amts-finance-fee
   - winning-amts-finance-invoice
+  - winning-amts-finance-account
   - winning-bas-cis-outpatient-finance
   - winning-bas-finance-fee-outp
   - winning-bas-finance-invoice
   - winning-hec-cis-external
-  - winning-middleend-finance-outp
   - winning-middleend-finance-outpatient
+  - winning-middleend-finance-outp
   - winning-winex-outpatient-aaio
   - winning-winex-opt

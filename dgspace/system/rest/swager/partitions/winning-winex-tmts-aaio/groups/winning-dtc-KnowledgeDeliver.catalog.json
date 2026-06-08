@@ -1,132 +1,587 @@
 {
-  "swagger": "2.0",
-  "info": {
-    "description": "Api文档",
-    "version": "1.0",
-    "title": "Winning Doc"
+  "swagger" : "2.0",
+  "info" : {
+    "description" : "Api文档",
+    "version" : "1.0",
+    "title" : "Winning Doc"
   },
-  "host": "172.16.9.105:9080",
-  "basePath": "/",
-  "pathCount": 10,
-  "operationCount": 10,
-  "tagCount": 3,
-  "tags": [
-    {
-      "name": "药品规则场景",
-      "description": "Mkd Medicine Rule End Point Impl"
-    },
-    {
-      "name": "质控规则18种场景",
-      "description": "Quality Control Rpc Service Impl"
-    },
-    {
-      "name": "鉴别诊断服务信息查询",
-      "description": "Differential Diagnosis Service End Point Impl"
-    }
-  ],
-  "operations": [
-    {
-      "path": "/api/v1/inpatient_search/differential_diagnosis_service/query/by_main",
-      "method": "POST",
-      "operationId": "2022-11-21",
-      "summary": "2022-11-21:根据主诊断查询鉴别诊断服务",
-      "description": "",
-      "tags": [
-        "鉴别诊断服务信息查询"
-      ]
-    },
-    {
-      "path": "/api/v1/knowledge_deliver/adaptation_disease/query/by_main",
-      "method": "POST",
-      "operationId": "queryAdaptationDiseaseRuleUsingPOST",
-      "summary": "queryAdaptationDiseaseRule",
-      "description": "",
-      "tags": [
-        "药品规则场景"
-      ]
-    },
-    {
-      "path": "/api/v1/knowledge_deliver/age_sex_rule/query/by_id",
-      "method": "POST",
-      "operationId": "queryAgeSexRuleUsingPOST",
-      "summary": "queryAgeSexRule",
-      "description": "",
-      "tags": [
-        "药品规则场景"
-      ]
-    },
-    {
-      "path": "/api/v1/knowledge_deliver/dosage_medicine/query/by_main",
-      "method": "POST",
-      "operationId": "queryDosageMedicineRuleUsingPOST",
-      "summary": "queryDosageMedicineRule",
-      "description": "",
-      "tags": [
-        "药品规则场景"
-      ]
-    },
-    {
-      "path": "/api/v1/knowledge_deliver/labtest_index_control/query/by_main",
-      "method": "POST",
-      "operationId": "queryLabtestIndexMedicineControlUsingPOST",
-      "summary": "检验值与用药审查",
-      "description": "检验值与用药审查",
-      "tags": [
-        "质控规则18种场景"
-      ]
-    },
-    {
-      "path": "/api/v1/knowledge_deliver/pregnancy_fda/query/by_id",
-      "method": "POST",
-      "operationId": "queryPregnancyFdaRuleUsingPOST",
-      "summary": "queryPregnancyFdaRule",
-      "description": "",
-      "tags": [
-        "药品规则场景"
-      ]
-    },
-    {
-      "path": "/api/v1/knowledge_deliver/pregnancy_rule/query/by_id",
-      "method": "POST",
-      "operationId": "queryPregnancyRuleUsingPOST",
-      "summary": "queryPregnancyRule",
-      "description": "",
-      "tags": [
-        "药品规则场景"
-      ]
-    },
-    {
-      "path": "/api/v1/knowledge_deliver/prescription/query/by_condition",
-      "method": "POST",
-      "operationId": "queryPrescriptionListUsingPOST",
-      "summary": "处方列表查询",
-      "description": "处方列表查询",
-      "tags": [
-        "质控规则18种场景"
-      ]
-    },
-    {
-      "path": "/api/v1/knowledge_deliver/quality_control/query/by_main",
-      "method": "POST",
-      "operationId": "queryQualityControlUsingPOST",
-      "summary": "18种场景落地-质控",
-      "description": "18种场景落地-质控",
-      "tags": [
-        "质控规则18种场景"
-      ]
-    },
-    {
-      "path": "/api/v1/knowledge_deliver/quality_control/query/by_prescription",
-      "method": "POST",
-      "operationId": "queryQualityControlByIdUsingPOST",
-      "summary": "根据处方或病历查询质控",
-      "description": "根据处方或病历查询质控",
-      "tags": [
-        "质控规则18种场景"
-      ]
-    }
-  ],
-  "group": "winning-dtc-KnowledgeDeliver",
-  "sourceUrl": "http://172.16.9.105:9080/v2/api-docs?group=winning-dtc-KnowledgeDeliver",
-  "contentHash": "b753b5500e94cdad"
+  "host" : "172.16.9.105:9080",
+  "basePath" : "/",
+  "pathCount" : 10,
+  "operationCount" : 10,
+  "tagCount" : 3,
+  "tags" : [ {
+    "name" : "药品规则场景",
+    "description" : "Mkd Medicine Rule End Point Impl"
+  }, {
+    "name" : "质控规则18种场景",
+    "description" : "Quality Control Rpc Service Impl"
+  }, {
+    "name" : "鉴别诊断服务信息查询",
+    "description" : "Differential Diagnosis Service End Point Impl"
+  } ],
+  "operations" : [ {
+    "path" : "/api/v1/inpatient_search/differential_diagnosis_service/query/by_main",
+    "method" : "POST",
+    "operationId" : "2022-11-21",
+    "summary" : "2022-11-21:根据主诊断查询鉴别诊断服务",
+    "description" : "",
+    "tags" : [ "鉴别诊断服务信息查询" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "differentialDiagnosisServiceInputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "differentialDiagnosisServiceInputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/knowledge_deliver/adaptation_disease/query/by_main",
+    "method" : "POST",
+    "operationId" : "queryAdaptationDiseaseRuleUsingPOST",
+    "summary" : "queryAdaptationDiseaseRule",
+    "description" : "",
+    "tags" : [ "药品规则场景" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "adaptationDiseaseRequestDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "adaptationDiseaseRequestDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/knowledge_deliver/age_sex_rule/query/by_id",
+    "method" : "POST",
+    "operationId" : "queryAgeSexRuleUsingPOST",
+    "summary" : "queryAgeSexRule",
+    "description" : "",
+    "tags" : [ "药品规则场景" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "ageSexRuleInputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "ageSexRuleInputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/knowledge_deliver/dosage_medicine/query/by_main",
+    "method" : "POST",
+    "operationId" : "queryDosageMedicineRuleUsingPOST",
+    "summary" : "queryDosageMedicineRule",
+    "description" : "",
+    "tags" : [ "药品规则场景" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "qualityMedicalRequestDTOS",
+      "in" : "body",
+      "required" : true,
+      "type" : "array",
+      "description" : "qualityMedicalRequestDTOS"
+    } ]
+  }, {
+    "path" : "/api/v1/knowledge_deliver/labtest_index_control/query/by_main",
+    "method" : "POST",
+    "operationId" : "queryLabtestIndexMedicineControlUsingPOST",
+    "summary" : "检验值与用药审查",
+    "description" : "检验值与用药审查",
+    "tags" : [ "质控规则18种场景" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "qualityControlRequestDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "qualityControlRequestDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/knowledge_deliver/pregnancy_fda/query/by_id",
+    "method" : "POST",
+    "operationId" : "queryPregnancyFdaRuleUsingPOST",
+    "summary" : "queryPregnancyFdaRule",
+    "description" : "",
+    "tags" : [ "药品规则场景" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "ruleInputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "ruleInputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/knowledge_deliver/pregnancy_rule/query/by_id",
+    "method" : "POST",
+    "operationId" : "queryPregnancyRuleUsingPOST",
+    "summary" : "queryPregnancyRule",
+    "description" : "",
+    "tags" : [ "药品规则场景" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "pregnancyRuleInputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "pregnancyRuleInputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/knowledge_deliver/prescription/query/by_condition",
+    "method" : "POST",
+    "operationId" : "queryPrescriptionListUsingPOST",
+    "summary" : "处方列表查询",
+    "description" : "处方列表查询",
+    "tags" : [ "质控规则18种场景" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "prescriptionSearchDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "prescriptionSearchDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/knowledge_deliver/quality_control/query/by_main",
+    "method" : "POST",
+    "operationId" : "queryQualityControlUsingPOST",
+    "summary" : "18种场景落地-质控",
+    "description" : "18种场景落地-质控",
+    "tags" : [ "质控规则18种场景" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "qualityControlRequestDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "qualityControlRequestDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/knowledge_deliver/quality_control/query/by_prescription",
+    "method" : "POST",
+    "operationId" : "queryQualityControlByIdUsingPOST",
+    "summary" : "根据处方或病历查询质控",
+    "description" : "根据处方或病历查询质控",
+    "tags" : [ "质控规则18种场景" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "prescriptionSearchDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "prescriptionSearchDTO"
+    } ]
+  } ],
+  "group" : "winning-dtc-KnowledgeDeliver",
+  "sourceUrl" : "http://172.16.9.105:9080/v2/api-docs?group=winning-dtc-KnowledgeDeliver",
+  "contentHash" : "ec437d9e550ddf4a"
 }

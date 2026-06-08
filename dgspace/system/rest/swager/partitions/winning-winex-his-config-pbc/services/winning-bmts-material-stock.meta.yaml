@@ -4,7 +4,6 @@ endpoint:
   address: "172.16.9.105"
   port: 8820
   serviceId: "winning-winex-his-config-pbc-172-16-9-105-8820"
-  node: "172.16.9.104"
 pathCount: 5822
 operationCount: 5825
 info:

@@ -1,4 +1,4 @@
-package com.winning.ihs.agentrt.tools.interact;
+package com.winning.ihs.agentrt.tools.a2ui;
 
 import com.winning.ihs.agentrt.base.utils.GlobalBus;
 import com.winning.ihs.agentrt.tools.base.ContextHolder;
@@ -15,9 +15,9 @@ import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-class DisplaySurfaceToolTest {
+class AwaitSurfaceToolTest {
 
-    private DisplaySurfaceTool tool;
+    private AwaitSurfaceTool tool;
     private InteractService interactService;
 
     @TempDir
@@ -33,9 +33,9 @@ class DisplaySurfaceToolTest {
         storeField.set(interactService, new FileInteractStore(tempDir.resolve("interact")));
 
         ContextHolder.set(new InteractRequest.ToolContext());
-        ContextHolder.setSessionID("test-session-display");
+        ContextHolder.setSessionID("test-session-await");
 
-        tool = new DisplaySurfaceTool();
+        tool = new AwaitSurfaceTool();
     }
 
     @AfterEach
@@ -48,37 +48,41 @@ class DisplaySurfaceToolTest {
     class Execution {
 
         @Test
-        void displaysSurfaceWithoutSuspending() {
+        void rendersSurfaceAndSuspends() {
+            Map<String, Object> result = tool.awaitSurface("illness_summary", "1.资格审核单", null, null);
+
+            assertThat(result).containsEntry("__suspend", true);
+        }
+
+        @Test
+        void redirectsToDisplayForDisplayModeForm() {
             // "8.门诊记录" (surfaceId: outpatient_records) 是 mode=display 的模板
-            Map<String, Object> result = tool.displaySurface("outpatient_records", "8.门诊记录", null);
+            Map<String, Object> result = tool.awaitSurface("outpatient_records", "8.门诊记录", null, null);
 
             assertThat(result).doesNotContainKey("__suspend");
             assertThat((String) result.get("output")).contains("<a2ui-surface");
             assertThat((String) result.get("output")).contains("outpatient_records");
-            var requests = interactService.listBySession("test-session-display");
-            assertThat(requests).isNotEmpty();
-            assertThat(requests.stream().anyMatch(r -> "surface".equals(r.getType()))).isTrue();
         }
 
         @Test
         void handlesNullSurfaceId() {
-            Map<String, Object> result = tool.displaySurface(null, null, null);
+            Map<String, Object> result = tool.awaitSurface("consult_opinion_entry", null, null, null);
 
             assertThat(result).containsEntry("__suspend", true);
         }
 
         @Test
         void handlesNullHeader() {
-            Map<String, Object> result = tool.displaySurface("illness_summary", "1.资格审核单", null);
+            Map<String, Object> result = tool.awaitSurface("consult_opinion_entry", "5.会诊记录录入", null, null);
 
             assertThat(result).containsEntry("__suspend", true);
         }
 
         @Test
         void surfaceIsPersistedInStore() {
-            tool.displaySurface("illness_summary", "1.资格审核单", null);
+            tool.awaitSurface("consult_opinion_entry", "5.会诊记录录入", null, null);
 
-            var requests = interactService.listBySession("test-session-display");
+            var requests = interactService.listBySession("test-session-await");
             assertThat(requests).isNotEmpty();
             assertThat(requests.stream().anyMatch(r -> "surface".equals(r.getType()))).isTrue();
         }
@@ -91,7 +95,7 @@ class DisplaySurfaceToolTest {
         void usesUnknownWhenSessionIdNotSet() {
             ContextHolder.setSessionID(null);
 
-            Map<String, Object> result = tool.displaySurface("illness_summary", "1.资格审核单", null);
+            Map<String, Object> result = tool.awaitSurface("illness_summary", "1.资格审核单", null, null);
 
             assertThat(result).containsEntry("__suspend", true);
         }

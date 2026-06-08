@@ -10,6 +10,6 @@ endpoint:
   address: 172.16.9.65
   port: 9400
   serviceId: winning-winex-pacs-aaio-172-16-9-65-9400
-  syncedAt: 2026-06-08T10:22:19.255938Z
+  syncedAt: 2026-06-08T11:28:50.335307Z
 consulServices:
   - winning-winex-pacs-aaio

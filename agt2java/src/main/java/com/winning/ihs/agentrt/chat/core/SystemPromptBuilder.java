@@ -41,13 +41,21 @@ public class SystemPromptBuilder {
         * @return 完整的系统提示字符串
      */
     public static String buildSystemPrompt(PromptTemplate template, String modelId, String extraSystemPrompt) {
-        return String.join("\n\n", buildSystemPromptSegments(template, modelId, extraSystemPrompt));
+        return String.join("\n\n", buildSystemPromptSegments(template, modelId, extraSystemPrompt, null));
     }
 
     /**
         * 分段构建 system prompt — 身份段与环境/指令段分离
      */
     public static List<String> buildSystemPromptSegments(PromptTemplate template, String modelId, String extraSystemPrompt) {
+        return buildSystemPromptSegments(template, modelId, extraSystemPrompt, null);
+    }
+
+    /**
+        * 分段构建 system prompt — 可传入 ToolResolveResult 以避免重复 MCP 工具发现
+     */
+    public static List<String> buildSystemPromptSegments(PromptTemplate template, String modelId,
+                                                         String extraSystemPrompt, ToolResolveResult toolContext) {
         List<String> segments = new ArrayList<>();
         AgentInfo agent = AgentService.INSTANCE.getAgent(template.getAgentName());
 
@@ -57,7 +65,7 @@ public class SystemPromptBuilder {
             segments.add(identity);
         }
 
-        String context = buildContextSegment(template, modelId, extraSystemPrompt, agent);
+        String context = buildContextSegment(template, modelId, extraSystemPrompt, agent, toolContext);
         if (context != null && !context.isBlank()) {
             segments.add(context);
         }
@@ -90,7 +98,8 @@ public class SystemPromptBuilder {
         return String.join("\n\n", providerPrompt);
     }
 
-    private static String buildContextSegment(PromptTemplate template, String modelId, String extraSystemPrompt, AgentInfo agent) {
+    private static String buildContextSegment(PromptTemplate template, String modelId, String extraSystemPrompt,
+                                              AgentInfo agent, ToolResolveResult toolContext) {
         StringBuilder sb = new StringBuilder();
         sb.append(String.join("\n\n", SystemPrompt.provider(modelId)));
         sb.append("\n\n");
@@ -111,7 +120,7 @@ public class SystemPromptBuilder {
         sb.append("</env>");
         sb.append(buildDgSpaceBlock());
         sb.append(buildAvatarConflictPolicyBlock(agent));
-        sb.append(buildMcpUsageBlock());
+        sb.append(buildMcpUsageBlock(toolContext));
         sb.append(buildRestUsageBlock());
 
         if (extraSystemPrompt != null && !extraSystemPrompt.isBlank()) {
@@ -187,20 +196,35 @@ public class SystemPromptBuilder {
 
     /** MCP 连接与调用说明 — 搜索模式下注入 server 概要 + mcp_search/mcp_call 工作流 */
     static String buildMcpUsageBlock() {
+        return buildMcpUsageBlock(null);
+    }
+
+    static String buildMcpUsageBlock(ToolResolveResult toolContext) {
         if (McpClientService.INSTANCE == null) {
             return "";
         }
         int mcpToolCount;
-        try {
-            mcpToolCount = McpClientService.INSTANCE.getToolCallbacks().size();
-        } catch (Exception e) {
-            return "";
+        boolean mcpSearchMode;
+        if (toolContext != null) {
+            mcpToolCount = toolContext.mcpToolCount();
+            mcpSearchMode = toolContext.mcpSearchMode();
+        } else {
+            try {
+                mcpToolCount = McpClientService.INSTANCE.getToolCount();
+            } catch (Exception e) {
+                return "";
+            }
+            int threshold = AgentRTProp.INSTANCE.getMcpSearchThreshold();
+            mcpSearchMode = mcpToolCount >= threshold;
         }
+        return buildMcpUsageBlock(mcpToolCount, mcpSearchMode);
+    }
+
+    private static String buildMcpUsageBlock(int mcpToolCount, boolean mcpSearchMode) {
         if (mcpToolCount <= 0) {
             return "";
         }
-        int threshold = AgentRTProp.INSTANCE.getMcpSearchThreshold();
-        if (mcpToolCount >= threshold) {
+        if (mcpSearchMode) {
             return "\n\n" + McpClientService.INSTANCE.buildServerSummary();
         }
         boolean zh = "zh".equalsIgnoreCase(AgentRTProp.INSTANCE.getLanguage());

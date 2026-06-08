@@ -10,10 +10,10 @@ endpoint:
   address: 172.16.9.107
   port: 5060
   serviceId: winning-winex-ipt-fhir-his-pbc-172-16-9-107-5060
-  syncedAt: 2026-06-08T10:22:19.076379Z
+  syncedAt: 2026-06-08T11:25:58.240684Z
 consulServices:
-  - winning-fhir-his-data-compensation
-  - winning-fhir-his-inpatient
   - winning-fhir-nis-inpatient
+  - winning-fhir-his-inpatient
+  - winning-fhir-his-data-compensation
   - winning-winex-ipt-fhir-his
   - winning-winex-ipt-fhir-his-pbc
