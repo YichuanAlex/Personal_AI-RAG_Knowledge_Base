@@ -19,6 +19,7 @@ class TodoTurnGuardTest {
 
     @AfterEach
     void tearDown() {
+        SessionTodo.clearSession("session-d");
         SessionTodo.getTodoStore().clear();
     }
 
@@ -91,7 +92,7 @@ class TodoTurnGuardTest {
         t1.setId("a");
         SessionTodo.Info t2 = todo("b", "in_progress");
         t2.setId("b");
-        SessionTodo.update("session-d", List.of(t1, t2));
+        SessionTodo.getTodoStore().put("session-d", List.of(t1, t2));
 
         SessionTodo.UpdateResult result = TodoTurnGuard.tryCompleteMatchingInProgressTodo("session-d", "a");
         assertThat(result.isOk()).isFalse();

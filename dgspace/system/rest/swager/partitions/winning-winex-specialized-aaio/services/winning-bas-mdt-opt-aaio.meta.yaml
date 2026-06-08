@@ -1,0 +1,13 @@
+consulServiceName: "winning-bas-mdt-opt-aaio"
+mappedSwaggerGroup: "default"
+endpoint:
+  address: "172.16.9.114"
+  port: 8910
+  serviceId: "winning-winex-specialized-aaio-172-16-9-114-8910"
+  node: "172.16.9.104"
+pathCount: 1335
+operationCount: 1338
+info:
+  description: "Api文档"
+  version: "1.0"
+  title: "Winning Doc"

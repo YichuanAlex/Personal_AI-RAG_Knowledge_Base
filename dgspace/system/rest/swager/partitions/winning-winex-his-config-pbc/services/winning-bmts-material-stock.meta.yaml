@@ -1,0 +1,13 @@
+consulServiceName: "winning-bmts-material-stock"
+mappedSwaggerGroup: "default"
+endpoint:
+  address: "172.16.9.105"
+  port: 8820
+  serviceId: "winning-winex-his-config-pbc-172-16-9-105-8820"
+  node: "172.16.9.104"
+pathCount: 5822
+operationCount: 5825
+info:
+  description: "Api文档"
+  version: "1.0"
+  title: "Winning Doc"

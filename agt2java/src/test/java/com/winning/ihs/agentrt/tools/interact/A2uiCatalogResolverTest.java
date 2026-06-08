@@ -1,8 +1,11 @@
 package com.winning.ihs.agentrt.tools.interact;
 
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
-import org.junit.jupiter.api.Assumptions;
+import com.winning.ihs.agentrt.testsupport.A2uiTestFixtures;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -12,22 +15,41 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class A2uiCatalogResolverTest {
 
+    @TempDir
+    Path tempDir;
+
+    private String originalRootDir;
+    private String originalRepoRoot;
+    private String originalSystemUrl;
+
+    @BeforeEach
+    void setUp() throws Exception {
+        AgentRTProp props = AgentRTProp.INSTANCE;
+        originalRootDir = props.getRootDir();
+        originalRepoRoot = props.getDgSpace().getRepoRoot();
+        originalSystemUrl = props.getDgSpace().getSystem().getUrl();
+        A2uiTestFixtures.installStandardCatalog(tempDir);
+    }
+
+    @AfterEach
+    void tearDown() {
+        AgentRTProp props = AgentRTProp.INSTANCE;
+        props.setRootDir(originalRootDir);
+        props.getDgSpace().setRepoRoot(originalRepoRoot);
+        props.getDgSpace().getSystem().setUrl(originalSystemUrl);
+    }
+
     @Test
     void shouldReadA2uiDirsFromBundlesConfig() {
         List<Path> dirs = A2uiCatalogResolver.configuredBundleA2uiDirs();
         assertThat(dirs).isNotEmpty();
-        String configured = AgentRTProp.INSTANCE.getBundles().stream()
-                .filter(b -> b != null && b.isEnabled() && b.getPath() != null)
-                .map(b -> Paths.get(b.getPath(), "a2ui").toAbsolutePath().normalize().toString())
-                .findFirst()
-                .orElse(null);
-        Assumptions.assumeTrue(configured != null);
+        String configured = Paths.get(tempDir.toString(), "dspace", "system", "a2ui")
+                .toAbsolutePath().normalize().toString();
         assertThat(dirs.stream().map(Path::toString)).contains(configured);
     }
 
     @Test
     void shouldResolveDisplayModeByFormId() {
-        // "8.门诊记录" 是唯一 mode=display 的模板（surfaceId: outpatient_records）
         A2uiCatalogResolver.FormMeta meta = A2uiCatalogResolver.resolve("8.门诊记录");
         assertThat(meta).isNotNull();
         assertThat(meta.mode).isEqualTo("display");
@@ -49,4 +71,3 @@ class A2uiCatalogResolverTest {
         assertThat(hit.filePath.getFileName().toString()).isEqualTo("1.资格审核单.json");
     }
 }
-

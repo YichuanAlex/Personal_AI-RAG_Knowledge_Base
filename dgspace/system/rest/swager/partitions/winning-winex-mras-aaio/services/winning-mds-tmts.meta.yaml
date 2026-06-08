@@ -1,0 +1,13 @@
+consulServiceName: "winning-mds-tmts"
+mappedSwaggerGroup: "winning-winex-mras-tmts"
+endpoint:
+  address: "172.16.9.107"
+  port: 1810
+  serviceId: "winning-winex-mras-aaio-172-16-9-107-1810"
+  node: "172.16.9.104"
+pathCount: 319
+operationCount: 319
+info:
+  description: "Api文档"
+  version: "1.0"
+  title: "Winning Doc"

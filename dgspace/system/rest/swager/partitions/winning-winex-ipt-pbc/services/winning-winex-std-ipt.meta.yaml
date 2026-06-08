@@ -1,0 +1,13 @@
+consulServiceName: "winning-winex-std-ipt"
+mappedSwaggerGroup: "default"
+endpoint:
+  address: "172.16.9.106"
+  port: 9430
+  serviceId: "winning-winex-ipt-pbc-172-16-9-106-9430"
+  node: "172.16.9.104"
+pathCount: 2399
+operationCount: 2402
+info:
+  description: "Api文档"
+  version: "1.0"
+  title: "Winning Doc"

@@ -1,0 +1,10 @@
+code: "winning-winex-ipt-charting-pbc"
+regFrom: "winning-winex-ipt-charting-pbc"
+endpoint:
+  address: "172.16.9.107"
+  port: 9460
+  serviceId: "winning-winex-ipt-charting-pbc-172-16-9-107-9460"
+  node: "172.16.9.104"
+swaggerPath: "/v2/api-docs"
+syncedAt: "2026-06-08T07:36:45Z"
+consulHost: "172.16.9.104"

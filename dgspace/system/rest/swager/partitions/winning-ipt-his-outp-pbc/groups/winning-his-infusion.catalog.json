@@ -1,0 +1,298 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "description": "Api文档",
+    "version": "1.0",
+    "title": "Winning Doc"
+  },
+  "host": "172.16.9.114:8830",
+  "basePath": "/",
+  "pathCount": 27,
+  "operationCount": 27,
+  "tagCount": 2,
+  "tags": [
+    {
+      "name": "业务数据同步",
+      "description": "Business Controller"
+    },
+    {
+      "name": "基础数据同步",
+      "description": "Sys Controller"
+    }
+  ],
+  "operations": [
+    {
+      "path": "/api/ModifySkinTestFlag",
+      "method": "POST",
+      "operationId": "modifySkinTestFlagUsingPOST",
+      "summary": "修改皮试结果",
+      "description": "",
+      "tags": [
+        "业务数据同步"
+      ]
+    },
+    {
+      "path": "/api/addPrescriptionChargeItems",
+      "method": "POST",
+      "operationId": "addPrescriptionChargeItemsUsingPOST",
+      "summary": "保存处方",
+      "description": "",
+      "tags": [
+        "业务数据同步"
+      ]
+    },
+    {
+      "path": "/api/cancelCostConfirm",
+      "method": "POST",
+      "operationId": "cancelCostConfirmUsingPOST",
+      "summary": "取消确费",
+      "description": "",
+      "tags": [
+        "业务数据同步"
+      ]
+    },
+    {
+      "path": "/api/deletePrescriptionChargeItems",
+      "method": "POST",
+      "operationId": "deletePrescriptionChargeItemsUsingPOST",
+      "summary": "删除处方",
+      "description": "",
+      "tags": [
+        "业务数据同步"
+      ]
+    },
+    {
+      "path": "/api/deletePrescriptionDetailItems",
+      "method": "POST",
+      "operationId": "deletePrescriptionDetailItemsUsingPOST",
+      "summary": "补记账作废明细",
+      "description": "",
+      "tags": [
+        "业务数据同步"
+      ]
+    },
+    {
+      "path": "/api/findInfusionPatInfo",
+      "method": "POST",
+      "operationId": "findInfusionPatInfoUsingPOST",
+      "summary": "获取输液处方患者信息",
+      "description": "",
+      "tags": [
+        "业务数据同步"
+      ]
+    },
+    {
+      "path": "/api/findPatientAmountInCard",
+      "method": "POST",
+      "operationId": "findPatientAmountInCardUsingPOST",
+      "summary": "获取患者账户金额",
+      "description": "",
+      "tags": [
+        "业务数据同步"
+      ]
+    },
+    {
+      "path": "/api/findPrescriptionChargeInfo",
+      "method": "POST",
+      "operationId": "findPrescriptionChargeInfoUsingPOST",
+      "summary": "通过划价处方号与处方明细号查询收费信息",
+      "description": "",
+      "tags": [
+        "业务数据同步"
+      ]
+    },
+    {
+      "path": "/api/getMedMfrBatchNo",
+      "method": "POST",
+      "operationId": "getMedMfrBatchNoUsingPOST",
+      "summary": "获取处方药品明细的发药批次信息",
+      "description": "",
+      "tags": [
+        "业务数据同步"
+      ]
+    },
+    {
+      "path": "/api/getOutpatChargedRepInfo",
+      "method": "POST",
+      "operationId": "getOutpatChargedRepInfoUsingPOST",
+      "summary": "查询收费处方信息",
+      "description": "",
+      "tags": [
+        "业务数据同步"
+      ]
+    },
+    {
+      "path": "/api/getOutpatRepInfo",
+      "method": "POST",
+      "operationId": "getOutpatRepInfoUsingPOST",
+      "summary": "查询划价处方信息",
+      "description": "",
+      "tags": [
+        "业务数据同步"
+      ]
+    },
+    {
+      "path": "/api/getPatBaseInfo",
+      "method": "POST",
+      "operationId": "getPatBaseInfoUsingPOST",
+      "summary": "获取患者基本信息",
+      "description": "",
+      "tags": [
+        "业务数据同步"
+      ]
+    },
+    {
+      "path": "/api/getPatDiag",
+      "method": "POST",
+      "operationId": "getPatDiagUsingPOST",
+      "summary": "获取患者诊断信息",
+      "description": "",
+      "tags": [
+        "业务数据同步"
+      ]
+    },
+    {
+      "path": "/api/getPatVisitInfo",
+      "method": "POST",
+      "operationId": "getPatVisitInfoUsingPOST",
+      "summary": "获取患者就诊信息",
+      "description": "",
+      "tags": [
+        "业务数据同步"
+      ]
+    },
+    {
+      "path": "/api/getPatientInsuExamine",
+      "method": "POST",
+      "operationId": "getPatientInsuExamineUsingPOST",
+      "summary": "项目医保审批标志查询",
+      "description": "",
+      "tags": [
+        "业务数据同步"
+      ]
+    },
+    {
+      "path": "/api/getSysDrugUsage",
+      "method": "POST",
+      "operationId": "getSysDrugUsageUsingPOST",
+      "summary": "医嘱用法信息同步",
+      "description": "",
+      "tags": [
+        "基础数据同步"
+      ]
+    },
+    {
+      "path": "/api/getSysDrugs",
+      "method": "POST",
+      "operationId": "getSysDrugsUsingPOST",
+      "summary": "药品字典同步",
+      "description": "",
+      "tags": [
+        "基础数据同步"
+      ]
+    },
+    {
+      "path": "/api/getSysDrugsUnit",
+      "method": "POST",
+      "operationId": "getSysDrugsUnitUsingPOST",
+      "summary": "药品单位同步",
+      "description": "",
+      "tags": [
+        "基础数据同步"
+      ]
+    },
+    {
+      "path": "/api/getSysFrequency",
+      "method": "POST",
+      "operationId": "getSysFrequencyUsingPOST",
+      "summary": "医嘱频次信息同步",
+      "description": "",
+      "tags": [
+        "基础数据同步"
+      ]
+    },
+    {
+      "path": "/api/getSysHospital",
+      "method": "POST",
+      "operationId": "getSysHospitalUsingPOST",
+      "summary": "医院基本信息同步",
+      "description": "",
+      "tags": [
+        "基础数据同步"
+      ]
+    },
+    {
+      "path": "/api/getSysItems",
+      "method": "POST",
+      "operationId": "getSysItemsUsingPOST",
+      "summary": "医院收费项目信息同步",
+      "description": "",
+      "tags": [
+        "基础数据同步"
+      ]
+    },
+    {
+      "path": "/api/getSysOrgInfo",
+      "method": "POST",
+      "operationId": "getSysOrgInfoUsingPOST",
+      "summary": "科室病区信息同步",
+      "description": "",
+      "tags": [
+        "基础数据同步"
+      ]
+    },
+    {
+      "path": "/api/getSysPharmacy",
+      "method": "POST",
+      "operationId": "getSysPharmacyUsingPOST",
+      "summary": "药房信息同步",
+      "description": "",
+      "tags": [
+        "基础数据同步"
+      ]
+    },
+    {
+      "path": "/api/getSysUser",
+      "method": "POST",
+      "operationId": "getSysUserUsingPOST",
+      "summary": "用户信息同步",
+      "description": "",
+      "tags": [
+        "基础数据同步"
+      ]
+    },
+    {
+      "path": "/api/getSysUserDeptMapped",
+      "method": "POST",
+      "operationId": "getSysUserDeptMappedUsingPOST",
+      "summary": "用户与科室映射信息同步",
+      "description": "",
+      "tags": [
+        "基础数据同步"
+      ]
+    },
+    {
+      "path": "/api/medExecRecord",
+      "method": "POST",
+      "operationId": "medExecRecordUsingPOST",
+      "summary": "药品执行与取消",
+      "description": "",
+      "tags": [
+        "业务数据同步"
+      ]
+    },
+    {
+      "path": "/api/setCostConfirm",
+      "method": "POST",
+      "operationId": "setCostConfirmUsingPOST",
+      "summary": "项目确费",
+      "description": "",
+      "tags": [
+        "业务数据同步"
+      ]
+    }
+  ],
+  "group": "winning-his-infusion",
+  "sourceUrl": "http://172.16.9.114:8830/v2/api-docs?group=winning-his-infusion",
+  "contentHash": "e0820a51788ddfdf"
+}

@@ -1,0 +1,13 @@
+consulServiceName: "winning-winex-inpatient-perinatal"
+mappedSwaggerGroup: "winning-winex-inpatient-perinatal"
+endpoint:
+  address: "172.16.9.107"
+  port: 9030
+  serviceId: "winning-winex-perinatal-ipt-aaio-172-16-9-107-9030"
+  node: "172.16.9.104"
+pathCount: 436
+operationCount: 436
+info:
+  description: "Api文档"
+  version: "1.0"
+  title: "Winning Doc"

@@ -1,0 +1,39 @@
+apiVersion: agentrt.rest-partition/v1
+code: winning-winex-ipt-ward-pbc
+regFrom: winning-winex-ipt-ward-pbc
+instanceSerials: [1525]
+gatewayPrefix: ""
+swaggerPath: /v2/api-docs
+summary: ""
+enabled: false
+endpoint:
+  address: 172.16.9.120
+  port: 9380
+  serviceId: winning-winex-ipt-ward-pbc-172-16-9-120-9380
+  syncedAt: 2026-06-08T10:22:19.181041Z
+consulServices:
+  - winning-amts-finance-fee-nurse
+  - winning-amts-execution-rules-inpatient
+  - winning-amts-execution-order-inpatient
+  - winning-amts-encounter-inpatient
+  - winning-amts-nis-mobile
+  - winning-amts-material-execution-supply
+  - winning-bas-encounter-cis-inpatient
+  - winning-bas-execution-nis
+  - winning-bas-finance-fee-nurse
+  - winning-bas-material-execution-supply
+  - winning-bas-execution-mobile-nurse
+  - winning-bmts-encounter-inpatient
+  - winning-bmts-finance-fee-nurse
+  - winning-bmts-execution-order-inpatient
+  - winning-bmts-execution-rules-inpatient
+  - winning-bmts-nis-mobile
+  - winning-bmts-material-execution-supply
+  - winning-coordinator-plugin-execution
+  - winning-mas-execution-inpatient
+  - winning-mds-execution-inpatient
+  - winning-mds-encounter-inpatient
+  - winning-middleend-finance-nurse
+  - winning-winex-ipt-ward-pbc
+  - winning-winex-nis-mobile
+  - winning-winex-std-ipt-ward

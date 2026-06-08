@@ -1,0 +1,4656 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "description": "Api文档",
+    "version": "1.0",
+    "title": "Winning Doc"
+  },
+  "host": "172.16.9.105:9730",
+  "basePath": "/",
+  "pathCount": 440,
+  "operationCount": 443,
+  "tagCount": 80,
+  "tags": [
+    {
+      "name": "5xHIS住院就诊相关API",
+      "description": "His Inp Encounter Api Impl"
+    },
+    {
+      "name": "5xHIS门诊就诊相关API",
+      "description": "His Out Encounter Api Impl"
+    },
+    {
+      "name": "ESB住院就诊相关API",
+      "description": "His Inpatient Encounter Api Impl"
+    },
+    {
+      "name": "ESB门诊就诊相关API",
+      "description": "His Out Patient Encounter Api Impl"
+    },
+    {
+      "name": "ESB门诊费用相关API",
+      "description": "His Out Patient Finance Api Impl"
+    },
+    {
+      "name": "FHIR 住院发退药",
+      "description": "Inp Med Dispense Return Api Impl"
+    },
+    {
+      "name": "FHIR 同济住院发退药",
+      "description": "Tong Ji Drug Dispense Return Api Impl"
+    },
+    {
+      "name": "FHIR 科室发退药",
+      "description": "Department Dispense Return Api Impl"
+    },
+    {
+      "name": "FHIR临床执行模块",
+      "description": "Execution Error Controller"
+    },
+    {
+      "name": "FHIR住院一日清模块",
+      "description": "Inp Oneday Expense Api Impl"
+    },
+    {
+      "name": "FHIR住院基础费用信息模块",
+      "description": "Basics Expense Api Impl"
+    },
+    {
+      "name": "FHIR住院担保模块",
+      "description": "Inp Guarantee Api Impl"
+    },
+    {
+      "name": "FHIR住院欠费模块",
+      "description": "Arrearage Api Impl"
+    },
+    {
+      "name": "FHIR住院病案模块",
+      "description": "Inpatient Medical Record Api Impl"
+    },
+    {
+      "name": "FHIR住院费用审核模块",
+      "description": "Expense Collate Api Impl"
+    },
+    {
+      "name": "FHIR住院预交金模块",
+      "description": "Prepay Amounts Api Impl"
+    },
+    {
+      "name": "FHIR入院模块",
+      "description": "Inpatient Fee Api Impl"
+    },
+    {
+      "name": "FHIR医嘱模块",
+      "description": "Order Rest Controller"
+    },
+    {
+      "name": "FHIR医嘱退费模块",
+      "description": "Refund Api Impl"
+    },
+    {
+      "name": "FHIR危急值模块",
+      "description": "Critical Value Report Api Impl"
+    },
+    {
+      "name": "FHIR发药相关API",
+      "description": "His Medication Api Impl"
+    },
+    {
+      "name": "FHIR就诊模块",
+      "description": "Encounter Api Impl"
+    },
+    {
+      "name": "FHIR患者模块",
+      "description": "Patient Api Impl"
+    },
+    {
+      "name": "FHIR手术申请模块",
+      "description": "Surgical Procedure Api Impl"
+    },
+    {
+      "name": "FHIR新生儿模块",
+      "description": "Newborn Encounter Api Impl"
+    },
+    {
+      "name": "FHIR模块-住院补记账",
+      "description": "Bill Repair Api Impl"
+    },
+    {
+      "name": "FHIR测试",
+      "description": "Fhir Test Api Impl"
+    },
+    {
+      "name": "FHIR诊断模块",
+      "description": "Record Diagnosis Api Impl"
+    },
+    {
+      "name": "FHIR诊间模块",
+      "description": "Clinic Api Impl"
+    },
+    {
+      "name": "FHIR账号模块",
+      "description": "Account Api Impl"
+    },
+    {
+      "name": "FHRI记录域电子病历",
+      "description": "Record Emr Api Impl"
+    },
+    {
+      "name": "HIS->CIS",
+      "description": "Message Rest Controller"
+    },
+    {
+      "name": "fhir文书模块",
+      "description": "Chart Rest Controller"
+    },
+    {
+      "name": "fhir日志",
+      "description": "Fhir Controller"
+    },
+    {
+      "name": "fhir转诊模块",
+      "description": "Fhir Referral Api Impl"
+    },
+    {
+      "name": "transaction-parameter-controller",
+      "description": "Transaction Parameter Controller"
+    },
+    {
+      "name": "业务事件控制类",
+      "description": "Biz Event Controller"
+    },
+    {
+      "name": "互联互通查询",
+      "description": "Creat Query Allin One Impl"
+    },
+    {
+      "name": "交易请求管理",
+      "description": "Transaction Request Rpc Service Impl"
+    },
+    {
+      "name": "交易请求统计管理",
+      "description": "Transaction Request Statistics Service Impl"
+    },
+    {
+      "name": "住院费用相关API",
+      "description": "His In Patient Finance Api Impl"
+    },
+    {
+      "name": "公共模块",
+      "description": "Common Controller"
+    },
+    {
+      "name": "医保数据模板",
+      "description": "Insur Data Template Controller"
+    },
+    {
+      "name": "医保病人信息",
+      "description": "Med Insur Patient Api Impl"
+    },
+    {
+      "name": "医嘱查询",
+      "description": "In Patient Rest Controller"
+    },
+    {
+      "name": "医嘱计费",
+      "description": "Order Plan Fee Api Impl"
+    },
+    {
+      "name": "医疗保险",
+      "description": "Insti Medical Insurance Controller"
+    },
+    {
+      "name": "号源排版信息",
+      "description": "Schedule Number Api Impl"
+    },
+    {
+      "name": "外部系统管理",
+      "description": "Ex App Trace Rpc Service Impl"
+    },
+    {
+      "name": "孕产信息服务",
+      "description": "Pregnancy Api Impl"
+    }
+  ],
+  "operations": [
+    {
+      "path": "/api/akso/log_event_invocation/delete/by_biz_event_id",
+      "method": "POST",
+      "operationId": "deleteByBizEventIdUsingPOST_1",
+      "summary": "根据业务事件标识清空调用链信息",
+      "description": "",
+      "tags": [
+        "日志:业务事件调用链"
+      ]
+    },
+    {
+      "path": "/api/akso/log_event_invocation/query/by_biz_event_id",
+      "method": "POST",
+      "operationId": "queryWithChildDataByEventIdUsingPOST_1",
+      "summary": "根据业务事件标识查询调用链列表",
+      "description": "",
+      "tags": [
+        "日志:业务事件调用链"
+      ]
+    },
+    {
+      "path": "/api/akso/log_event_invocation/query/by_ids",
+      "method": "POST",
+      "operationId": "queryByIdsUsingPOST_1",
+      "summary": "根据调用唯一标识查询调用信息",
+      "description": "",
+      "tags": [
+        "日志:业务事件调用链"
+      ]
+    },
+    {
+      "path": "/api/v1/akso/id/generate/info",
+      "method": "POST",
+      "operationId": "/api/v1/akso/id/info_1",
+      "summary": "/api/v1/akso/id/info:根据ID获取ID生成相关参数信息",
+      "description": "",
+      "tags": [
+        "框架-查询服务"
+      ]
+    },
+    {
+      "path": "/api/v1/akso/xxljob/info",
+      "method": "POST",
+      "operationId": "/api/v1/akso/xxljob/info_1",
+      "summary": "/api/v1/akso/xxljob/info:查询框架内部挂载的xxl-job任务",
+      "description": "",
+      "tags": [
+        "框架-查询服务"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/basic_data_type/query/by_naming_system_id",
+      "method": "POST",
+      "operationId": "4120-0514-01_1",
+      "summary": "4120-0514-01:根据命名体系标识查询基础数据类别代码列表",
+      "description": "",
+      "tags": [
+        "医保数据模板"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/biz_event/query/by_example",
+      "method": "POST",
+      "operationId": "4120-0254-01_1",
+      "summary": "4120-0254-01:根据关键字查询业务事件列表",
+      "description": "",
+      "tags": [
+        "业务事件控制类"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/biz_scene/query",
+      "method": "POST",
+      "operationId": "4120-0714-01_1",
+      "summary": "4120-0714-01:查询接口业务场景列表",
+      "description": "",
+      "tags": [
+        "客户端接口管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/code_system_list/query/by_keyword",
+      "method": "POST",
+      "operationId": "4120-0618-01_1",
+      "summary": "4120-0618-01:根据关键字查询编码体系列表",
+      "description": "",
+      "tags": [
+        "订阅方管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/data_common_searh/query/by_data_type_and_keyword",
+      "method": "POST",
+      "operationId": "4129-0118-01_1",
+      "summary": "4129-0118-01:数据公共检索组件-根据检索数据类别概念标识、关键字检索数据",
+      "description": "",
+      "tags": [
+        "公共模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/fhir_transaction/add",
+      "method": "POST",
+      "operationId": "4120-0613-01_1",
+      "summary": "4120-0613-01:新增FHIR交易",
+      "description": "",
+      "tags": [
+        "订阅方管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/fhir_transaction/config/check",
+      "method": "POST",
+      "operationId": "4120-0713-01_4",
+      "summary": "4120-0713-01:配置项检查",
+      "description": "",
+      "tags": [
+        "订阅方管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/fhir_transaction/config/check/list",
+      "method": "POST",
+      "operationId": "4120-0713-01_3",
+      "summary": "4120-0713-01:配置项列表",
+      "description": "",
+      "tags": [
+        "订阅方管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/fhir_transaction/disable/by_id",
+      "method": "POST",
+      "operationId": "4120-0627-01_1",
+      "summary": "4120-0627-01:停用FHIR交易",
+      "description": "",
+      "tags": [
+        "订阅方管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/fhir_transaction/enable/by_id",
+      "method": "POST",
+      "operationId": "4120-0628-01_1",
+      "summary": "4120-0628-01:启用FHIR交易",
+      "description": "",
+      "tags": [
+        "订阅方管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/fhir_transaction/query/by_example",
+      "method": "POST",
+      "operationId": "4120-0599-01_3",
+      "summary": "4120-0599-01:根据交易请求标识查询交易请求操作记录",
+      "description": "",
+      "tags": [
+        "fhir日志"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/fhir_transaction/query/by_keyword",
+      "method": "POST",
+      "operationId": "4120-0615-01_1",
+      "summary": "4120-0615-01:根据关键字查询FHIR交易",
+      "description": "",
+      "tags": [
+        "订阅方管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/fhir_transaction/update/by_id",
+      "method": "POST",
+      "operationId": "4120-0614-01_1",
+      "summary": "4120-0614-01:编辑FHIR交易",
+      "description": "",
+      "tags": [
+        "订阅方管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/fhir_transaction_rule/query",
+      "method": "POST",
+      "operationId": "4120-0717-01_1",
+      "summary": "4120-0717-01:FHIR交易交易规则查询",
+      "description": "",
+      "tags": [
+        "transaction-parameter-controller"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/fhir_transaction_rule/update/by_id",
+      "method": "POST",
+      "operationId": "4120-0718-01_1",
+      "summary": "4120-0718-01:FHIR交易交易规则修改",
+      "description": "",
+      "tags": [
+        "transaction-parameter-controller"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/file/get/max_size",
+      "method": "POST",
+      "operationId": "4129-0025-01_1",
+      "summary": "4129-0025-01: 获取上传文件最大限制",
+      "description": "",
+      "tags": [
+        "文件管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/file/upload",
+      "method": "POST",
+      "operationId": "4129-0024-01_1",
+      "summary": "4129-0024-01:文件上传",
+      "description": "",
+      "tags": [
+        "文件管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/hospital/get/by_keys",
+      "method": "POST",
+      "operationId": "4120-0281-01_1",
+      "summary": "4120-0281-01:根据Autheration来获取医院",
+      "description": "",
+      "tags": [
+        "公共模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/hospital/query/by_employee_id",
+      "method": "POST",
+      "operationId": "4120-0065-01_1",
+      "summary": "4120-0065-01:根据员工标识查询组织跟医院的信息",
+      "description": "",
+      "tags": [
+        "公共模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/hospital/query/by_example",
+      "method": "POST",
+      "operationId": "4120-0141-01_1",
+      "summary": "4120-0141-01:根据医院名称、医院编码、拼音码、五笔码、助记码 查询医院",
+      "description": "",
+      "tags": [
+        "客户端接口管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/identity/query/all",
+      "method": "POST",
+      "operationId": "4120-0317-01_1",
+      "summary": "4120-0317-01:查询身份标识类型",
+      "description": "",
+      "tags": [
+        "客户端接口管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/inp_order_info/query/by_patient_id",
+      "method": "POST",
+      "operationId": "4120-0570-01_1",
+      "summary": "4120-0570-01:根据患者就诊标识查询医嘱(住院)",
+      "description": "",
+      "tags": [
+        "集成中台医嘱查询"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/insur_data_template/add",
+      "method": "POST",
+      "operationId": "4120-0513-01_1",
+      "summary": "4120-0513-01:新增医保数据模板",
+      "description": "",
+      "tags": [
+        "医保数据模板"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/insur_data_template/query/by_insur_data_template_ids",
+      "method": "POST",
+      "operationId": "4120-0510-01_1",
+      "summary": "4120-0510-01:根据医保数据模板标识查询医保数据模板",
+      "description": "",
+      "tags": [
+        "医保数据模板"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/insur_data_template/query/by_interface_transaction_id",
+      "method": "POST",
+      "operationId": "4120-0512-01_1",
+      "summary": "4120-0512-01:根据接口的交易标识查询医保数据模板",
+      "description": "",
+      "tags": [
+        "医保数据模板"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/insur_data_template/update/by_id",
+      "method": "POST",
+      "operationId": "4120-0511-01_1",
+      "summary": "4120-0511-01:根据医保数据模板标识修改医保数据模板",
+      "description": "",
+      "tags": [
+        "医保数据模板"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/int_trans_health/check",
+      "method": "POST",
+      "operationId": "1910-1016-01_1",
+      "summary": "1910-1016-01:集成服务健康检查",
+      "description": "",
+      "tags": [
+        "集成服务健康检查"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/integrate_config_menu/delete",
+      "method": "POST",
+      "operationId": "4120-0723-01_2",
+      "summary": "4120-0723-01:菜单删除",
+      "description": "",
+      "tags": [
+        "集成统一配置菜单"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/integrate_config_menu/query",
+      "method": "POST",
+      "operationId": "4120-0726-01_1",
+      "summary": "4120-0726-01:菜单查询",
+      "description": "",
+      "tags": [
+        "集成统一配置菜单"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/integrate_config_menu/save",
+      "method": "POST",
+      "operationId": "4120-0722-01_1",
+      "summary": "4120-0722-01:菜单新增",
+      "description": "",
+      "tags": [
+        "集成统一配置菜单"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/integrate_config_record/query/by_example",
+      "method": "POST",
+      "operationId": "4120-0723-01_3",
+      "summary": "4120-0723-01:集成统一配置变更记录查询",
+      "description": "",
+      "tags": [
+        "配置变更日志查询",
+        "配置变更类型查询",
+        "配置变更还原"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/integrate_config_record/restore",
+      "method": "POST",
+      "operationId": "4120-0724-01_1",
+      "summary": "4120-0724-01:集成统一配置变更记录还原",
+      "description": "",
+      "tags": [
+        "配置变更日志查询",
+        "配置变更类型查询",
+        "配置变更还原"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/integrate_config_record_type/query",
+      "method": "POST",
+      "operationId": "4120-0725-01_1",
+      "summary": "4120-0725-01:集成统一配置变更记录变更类型查询",
+      "description": "",
+      "tags": [
+        "配置变更日志查询",
+        "配置变更类型查询",
+        "配置变更还原"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/interaction_type/query/all",
+      "method": "POST",
+      "operationId": "4120-0004-01_1",
+      "summary": "4120-0004-01:查询接口交互方式列表",
+      "description": "",
+      "tags": [
+        "客户端接口管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/interface_config/add",
+      "method": "POST",
+      "operationId": "4120-0545-01_1",
+      "summary": "4120-0545-01:新增单个接口配置",
+      "description": "",
+      "tags": [
+        "客户端接口管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/interface_config/batch_add",
+      "method": "POST",
+      "operationId": "4120-0549-01_1",
+      "summary": "4120-0549-01:批量新增接口配置",
+      "description": "",
+      "tags": [
+        "客户端接口管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/interface_config/batch_enabled/update",
+      "method": "POST",
+      "operationId": "4120-0727-01_1",
+      "summary": "4120-0727-01:三方接口配置-接口配置批量启用",
+      "description": "",
+      "tags": [
+        "客户端接口管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/interface_config/delete/by_ids",
+      "method": "POST",
+      "operationId": "4120-0546-01_1",
+      "summary": "4120-0546-01:根据接口配置标识集合删除接口配置",
+      "description": "",
+      "tags": [
+        "客户端接口管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/interface_config/query/by_interface_ids",
+      "method": "POST",
+      "operationId": "4120-0547-01_1",
+      "summary": "4120-0547-01:根据接口标识集合查询接口配置信息",
+      "description": "",
+      "tags": [
+        "客户端接口管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/interface_config/update/by_interface_config_id",
+      "method": "POST",
+      "operationId": "4120-0548-01_1",
+      "summary": "4120-0548-01:根据接口配置标识修改接口配置",
+      "description": "",
+      "tags": [
+        "客户端接口管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/interface_config_interface_config_value/batch_update/by_interface_config_id_interface_config_value_id",
+      "method": "POST",
+      "operationId": "4120-0351-01_1",
+      "summary": "4120-0351-01:根据接口配置标识批量设置接口配置值",
+      "description": "",
+      "tags": [
+        "客户端接口管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/interface_config_interface_config_value/update/by_interface_config_id_interface_config_value_id",
+      "method": "POST",
+      "operationId": "4120-0350-01_1",
+      "summary": "4120-0350-01:根据接口配置标识设置接口配置值",
+      "description": "",
+      "tags": [
+        "客户端接口管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/interface_config_value/query/by_interface_id",
+      "method": "POST",
+      "operationId": "4120-0550-01_1",
+      "summary": "4120-0550-01:根据接口标识查询接口的配置值信息",
+      "description": "",
+      "tags": [
+        "客户端接口管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/interface_hospital/query/by_keyword",
+      "method": "POST",
+      "operationId": "4120-0262-01_3",
+      "summary": "4120-0262-01:根据员工标识及关键字模糊查询接口管理的医院信息",
+      "description": "",
+      "tags": [
+        "客户端接口管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/interface_name/query/by_hospital_soid",
+      "method": "POST",
+      "operationId": "4120-0286-01_1",
+      "summary": "queryInterfaceName",
+      "description": "",
+      "tags": [
+        "客户端接口管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/interface_parameter_config/batch_set/update",
+      "method": "POST",
+      "operationId": "4120-0729-01_1",
+      "summary": "4120-0729-01:三方接口配置-参数配置批量设置",
+      "description": "",
+      "tags": [
+        "客户端接口管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/interface_parameter_config/query/by_example",
+      "method": "POST",
+      "operationId": "4120-0720-01_1",
+      "summary": "4120-0720-01:三方接口配置-参数配置查询",
+      "description": "",
+      "tags": [
+        "客户端接口管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/interface_performance_analysis/query/by_example",
+      "method": "POST",
+      "operationId": "4120-0715-01_1",
+      "summary": "4120-0715-01:三方接口性能分析汇总查询",
+      "description": "",
+      "tags": [
+        "fhir日志"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/interface_performance_analysis_detail/query/by_example",
+      "method": "POST",
+      "operationId": "4120-0716-01_1",
+      "summary": "4120-0716-01:三方接口性能分析明细查询",
+      "description": "",
+      "tags": [
+        "fhir日志"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/interface_provider/query/search",
+      "method": "POST",
+      "operationId": "4120-0005-01_1",
+      "summary": "4120-0005-01:根据关键字检索外部接口开发商信息",
+      "description": "",
+      "tags": [
+        "客户端接口管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/interface_trans_test_case/add/by_interface_transaction_id",
+      "method": "POST",
+      "operationId": "4120-0497-01_1",
+      "summary": "4120-0497-01:根据接口的交易标识新增接口交易的测试用例",
+      "description": "",
+      "tags": [
+        "客户端接口管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/interface_trans_test_case/delete/by_ids",
+      "method": "POST",
+      "operationId": "4120-0499-01_1",
+      "summary": "4120-0499-01:根据接口交易的测试用例标识删除接口交易的测试用例",
+      "description": "",
+      "tags": [
+        "客户端接口管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/interface_trans_test_case/disable/by_id",
+      "method": "POST",
+      "operationId": "4120-0500-01_1",
+      "summary": "4120-0500-01:根据接口交易的测试用例标识停用接口交易的测试用例",
+      "description": "",
+      "tags": [
+        "客户端接口管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/interface_trans_test_case/enable/by_id",
+      "method": "POST",
+      "operationId": "4120-0501-01_1",
+      "summary": "4120-0501-01:根据接口交易的测试用例标识启用接口交易的测试用例",
+      "description": "",
+      "tags": [
+        "客户端接口管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/interface_trans_test_case/query/by_interface_id",
+      "method": "POST",
+      "operationId": "4120-0496-01_1",
+      "summary": "4120-0496-01:根据接口标识查询接口交易的测试用例",
+      "description": "",
+      "tags": [
+        "客户端接口管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/interface_trans_test_case/update/by_ids",
+      "method": "POST",
+      "operationId": "4120-0498-01_1",
+      "summary": "4120-0498-01:根据接口交易的测试用例标识更新接口交易的测试用例",
+      "description": "",
+      "tags": [
+        "客户端接口管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/interface_transaction/invocation_sequence/update",
+      "method": "POST",
+      "operationId": "4120-0340-01_1",
+      "summary": "4120-0340-01:设置事件对应接口交易的调用顺序",
+      "description": "",
+      "tags": [
+        "客户端接口管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/interface_transaction/query/by_biz_event_id",
+      "method": "POST",
+      "operationId": "4120-0287-01_2",
+      "summary": "4120-0287-01:根据事件标识查询监听的接口交易",
+      "description": "",
+      "tags": [
+        "客户端接口管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/interface_transaction_config/batch_enabled/update",
+      "method": "POST",
+      "operationId": "4120-0728-01_1",
+      "summary": "4120-0728-01:三方接口配置-交易配置批量启用",
+      "description": "",
+      "tags": [
+        "客户端接口管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/interface_transaction_config/query/by_example",
+      "method": "POST",
+      "operationId": "4120-0719-01_1",
+      "summary": "4120-0719-01:三方接口配置-交易配置查询",
+      "description": "",
+      "tags": [
+        "客户端接口管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/interface_transaction_type/query/all",
+      "method": "POST",
+      "operationId": "4120-0012-01_5",
+      "summary": "4120-0012-01:查询接口交易列表",
+      "description": "",
+      "tags": [
+        "客户端接口管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/interface_transaction_type/query/by_med_insti_interface_id",
+      "method": "POST",
+      "operationId": "4120-0211-01_1",
+      "summary": "4120-0211-01:根据医疗机构的接口标识获取接口的交易信息",
+      "description": "",
+      "tags": [
+        "客户端接口管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/interface_transaction_type/update/by_interface_transaction_type_id",
+      "method": "POST",
+      "operationId": "4120-0214-01_1",
+      "summary": "4120-0214-01:更新接口的交易信息",
+      "description": "",
+      "tags": [
+        "客户端接口管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/interface_type/query/all",
+      "method": "POST",
+      "operationId": "4120-0003-01_1",
+      "summary": "4120-0003-01:查询接口类型列表",
+      "description": "",
+      "tags": [
+        "客户端接口管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/interface_use_status/query/by_interface_id",
+      "method": "POST",
+      "operationId": "4120-0262-01_2",
+      "summary": "4120-0262-01:根据接口标识获取接口使用情况",
+      "description": "",
+      "tags": [
+        "客户端接口管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/interface_value_set/search",
+      "method": "POST",
+      "operationId": "4120-0010-01_3",
+      "summary": "4120-0010-01:搜索接口术语值集",
+      "description": "",
+      "tags": [
+        "客户端接口管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/invoice_media/add/med_insti_interface_id/by_invoice_media_id",
+      "method": "POST",
+      "operationId": "4120-0415-01_1",
+      "summary": "4120-0415-01:新增医疗机构可用的票据媒介接口",
+      "description": "",
+      "tags": [
+        "客户端接口管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/invoice_media/delete/med_insti_interface_id/by_invoice_media_id",
+      "method": "POST",
+      "operationId": "4120-0418-01_1",
+      "summary": "4120-0418-01:删除医疗机构可用的票据媒介接口",
+      "description": "",
+      "tags": [
+        "客户端接口管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/invoice_media/query/med_insti_interface_id/all",
+      "method": "POST",
+      "operationId": "4120-0420-01_1",
+      "summary": "4120-0420-01:查询医疗机构的票据媒介已配置的接口信息",
+      "description": "",
+      "tags": [
+        "客户端接口管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/invoice_media/query/med_insti_interface_id_is_null/all",
+      "method": "POST",
+      "operationId": "4120-0416-01_1",
+      "summary": "4120-0416-01:查询医疗机构的票据媒介未配置的接口信息",
+      "description": "",
+      "tags": [
+        "客户端接口管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/invoice_media/update/med_insti_interface_id/by_invoice_media_id",
+      "method": "POST",
+      "operationId": "4120-0419-01_1",
+      "summary": "4120-0419-01:修改医疗机构可用的票据媒介接口",
+      "description": "",
+      "tags": [
+        "客户端接口管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/mdm_query_order_rule/query/reqn_order_tyoe_rule",
+      "method": "POST",
+      "operationId": "4120-0015-02_1",
+      "summary": "4120-0015-02:查询发退药申请单类型规则",
+      "description": "",
+      "tags": [
+        "客户端接口管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/mdm_query_org/query/drug_storage",
+      "method": "POST",
+      "operationId": "4120-0015-01_1",
+      "summary": "4120-0015-01:查询药房、药库、药剂组织信息",
+      "description": "",
+      "tags": [
+        "客户端接口管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/med_insti_interface/add",
+      "method": "POST",
+      "operationId": "4120-0012-01_3",
+      "summary": "4120-0012-01:新增接口的信息",
+      "description": "",
+      "tags": [
+        "客户端接口管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/med_insti_interface/disable/by_med_insti_interface_id",
+      "method": "POST",
+      "operationId": "4120-0014-01_1",
+      "summary": "4120-0014-01:停用医疗机构的接口信息",
+      "description": "",
+      "tags": [
+        "客户端接口管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/med_insti_interface/enable/by_med_insti_interface_id",
+      "method": "POST",
+      "operationId": "4120-0013-01_1",
+      "summary": "4120-0013-01:启用医疗机构的接口信息",
+      "description": "",
+      "tags": [
+        "客户端接口管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/med_insti_interface/query/by_bill_interface_type_code",
+      "method": "POST",
+      "operationId": "4120-0417-01_1",
+      "summary": "4120-0417-01:查询医疗机构可用的票据接口",
+      "description": "",
+      "tags": [
+        "客户端接口管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/med_insti_interface/query/by_med_insti_interface_id",
+      "method": "POST",
+      "operationId": "4120-0011-01_1",
+      "summary": "4120-0011-01:根据医疗机构的接口标识获取医疗机构的接口信息",
+      "description": "",
+      "tags": [
+        "客户端接口管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/med_insti_interface/query/med_insurance_interface/enabled",
+      "method": "POST",
+      "operationId": "4120-0355-01_1",
+      "summary": "4120-0355-01:查询医疗机构可用的医保接口",
+      "description": "",
+      "tags": [
+        "医疗保险"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/med_insti_interface/query/payment_interface/enabled",
+      "method": "POST",
+      "operationId": "4120-0354-01_1",
+      "summary": "4120-0354-01:查询医疗机构可用的支付接口",
+      "description": "",
+      "tags": [
+        "支付管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/med_insti_interface/query/search",
+      "method": "POST",
+      "operationId": "4120-0010-01_2",
+      "summary": "4120-0010-01:根据关键字检索医疗机构的接口信息列表",
+      "description": "",
+      "tags": [
+        "客户端接口管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/med_insti_interface/update/by_med_insti_interface_id",
+      "method": "POST",
+      "operationId": "4120-0012-01_4",
+      "summary": "4120-0012-01:根据医疗机构的接口标识修改医疗机构的接口信息",
+      "description": "",
+      "tags": [
+        "客户端接口管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/med_insti_interface/update_log_path/by_med_insti_interface_id",
+      "method": "POST",
+      "operationId": "4120-0414-01_1",
+      "summary": "4120-0414-01:根据接口标识修改日志路径",
+      "description": "",
+      "tags": [
+        "客户端接口管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/med_insti_interface_identity/add",
+      "method": "POST",
+      "operationId": "4120-0316-01_1",
+      "summary": "4120-0316-01:新增身份标识的读卡设置",
+      "description": "",
+      "tags": [
+        "客户端接口管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/med_insti_interface_identity/delete",
+      "method": "POST",
+      "operationId": "4120-0319-01_1",
+      "summary": "4120-0319-01:删除身份标识的读卡设置",
+      "description": "",
+      "tags": [
+        "客户端接口管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/med_insti_interface_identity/query",
+      "method": "POST",
+      "operationId": "4120-0321-01_1",
+      "summary": "4120-0321-01:查询身份标识的读卡设置",
+      "description": "",
+      "tags": [
+        "客户端接口管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/med_insti_interface_identity/update/by_readcard_identity_setting_id",
+      "method": "POST",
+      "operationId": "4120-0320-01_1",
+      "summary": "4120-0320-01:修改身份标识的读卡设置",
+      "description": "",
+      "tags": [
+        "客户端接口管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/med_insti_medical_insurance/query/enabled",
+      "method": "POST",
+      "operationId": "4120-0139-01_1",
+      "summary": "4120-0139-01:医疗保险-查询医院启用的医疗保险列表",
+      "description": "",
+      "tags": [
+        "医疗保险"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/med_insti_medical_insurance/update_med_insti_interface_id/by_med_insti_insur_id",
+      "method": "POST",
+      "operationId": "4120-0367-01_1",
+      "summary": "4120-0367-01:医疗保险-根据医疗机构的医疗保险标识修改医院的接口标识",
+      "description": "",
+      "tags": [
+        "医疗保险"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/med_insti_readcard_interface/query/all",
+      "method": "POST",
+      "operationId": "4120-0318-01_1",
+      "summary": "4120-0318-01:查询读卡代理可用的接口",
+      "description": "",
+      "tags": [
+        "客户端接口管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/naming_system/query/all",
+      "method": "POST",
+      "operationId": "4120-0515-01_1",
+      "summary": "4120-0515-01:查询命名空间列表",
+      "description": "",
+      "tags": [
+        "医保数据模板"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/order_info/query/by_patient_id",
+      "method": "POST",
+      "operationId": "4120-0569-01_1",
+      "summary": "4120-0569-01:根据患者就诊标识查询医嘱(门诊)",
+      "description": "",
+      "tags": [
+        "集成中台医嘱查询"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/patient_info/query/search",
+      "method": "POST",
+      "operationId": "4120-0066-02_1",
+      "summary": "4120-0066-02:患者信息综合搜索接口",
+      "description": "",
+      "tags": [
+        "患者搜索"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/payment_method/query/enabled",
+      "method": "POST",
+      "operationId": "4120-0144-01_1",
+      "summary": "4120-0144-01:查询医院启用的支付方式列表",
+      "description": "",
+      "tags": [
+        "支付管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/payment_method/update_med_insti_interface_id/by_med_insti_payment_method_id",
+      "method": "POST",
+      "operationId": "4120-0368-01_1",
+      "summary": "4120-0368-01:医疗保险-根据医院的支付方式标识修改医院的接口标识",
+      "description": "",
+      "tags": [
+        "支付管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/subscriber/delete/by_id",
+      "method": "POST",
+      "operationId": "4120-0604-01_3",
+      "summary": "4120-0604-01:删除订阅方",
+      "description": "",
+      "tags": [
+        "订阅方管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/subscriber/disable/by_id",
+      "method": "POST",
+      "operationId": "4120-0604-01_4",
+      "summary": "4120-0604-01:停用订阅方",
+      "description": "",
+      "tags": [
+        "订阅方管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/subscriber/enable/by_id",
+      "method": "POST",
+      "operationId": "4120-0605-01_1",
+      "summary": "4120-0605-01:启用订阅方",
+      "description": "",
+      "tags": [
+        "订阅方管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/subscriber/query/by_example",
+      "method": "POST",
+      "operationId": "4120-0601-01_1",
+      "summary": "4120-0601-01:查询根据关键字查询订阅方列表",
+      "description": "",
+      "tags": [
+        "订阅方管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/subscriber/update/by_id",
+      "method": "POST",
+      "operationId": "4120-0604-01_5",
+      "summary": "4120-0604-01:修改订阅方",
+      "description": "",
+      "tags": [
+        "订阅方管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/subscriber_code/query/by_keyword",
+      "method": "POST",
+      "operationId": "4120-0609-01_1",
+      "summary": "4120-0609-01:根据关键查询订阅方代码术语列表",
+      "description": "",
+      "tags": [
+        "订阅方管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/subscriber_getway/query/by_transaction_code",
+      "method": "POST",
+      "operationId": "4120-0629-01_1",
+      "summary": "4120-0629-01:根据交易代码查询订阅方列表",
+      "description": "",
+      "tags": [
+        "订阅方管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/subscriber_getway/refresh/gateway_transaction",
+      "method": "POST",
+      "operationId": "4120-0705-01_1",
+      "summary": "4120-0705-01:刷新网关交易配置入参",
+      "description": "",
+      "tags": [
+        "订阅方管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/subsrciber/add",
+      "method": "POST",
+      "operationId": "4120-0602-01_1",
+      "summary": "4120-0602-01:新增订阅方",
+      "description": "",
+      "tags": [
+        "订阅方管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/transaction_request/cancel/by_id",
+      "method": "POST",
+      "operationId": "4120-0596-01_1",
+      "summary": "4120-0596-01:作废交易请求",
+      "description": "",
+      "tags": [
+        "fhir日志"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/transaction_request/count",
+      "method": "POST",
+      "operationId": "1910-1015-01_2",
+      "summary": "1910-1015-01:交易请求-调用最多交易top10",
+      "description": "",
+      "tags": [
+        "交易请求统计管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/transaction_request/delete",
+      "method": "POST",
+      "operationId": "4191-0003-01_1",
+      "summary": "4191-0003-01:清空所有交易请求",
+      "description": "",
+      "tags": [
+        "fhir日志"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/transaction_request/errorcount",
+      "method": "POST",
+      "operationId": "1910-1015-02_2",
+      "summary": "1910-1015-02:交易请求-调用失败最多交易top10",
+      "description": "",
+      "tags": [
+        "交易请求统计管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/transaction_request/high_total_count",
+      "method": "POST",
+      "operationId": "1910-1015-06_2",
+      "summary": "1910-1015-06:交易请求-交易请求峰值并发总量",
+      "description": "",
+      "tags": [
+        "交易请求统计管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/transaction_request/high_total_top_list",
+      "method": "POST",
+      "operationId": "1910-1015-08_2",
+      "summary": "1910-1015-08:交易请求-交易请求并发总量Top10",
+      "description": "",
+      "tags": [
+        "交易请求统计管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/transaction_request/hourcount",
+      "method": "POST",
+      "operationId": "1910-1015-03_2",
+      "summary": "1910-1015-03:交易请求-访问时间分布",
+      "description": "",
+      "tags": [
+        "交易请求统计管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/transaction_request/orderquery",
+      "method": "POST",
+      "operationId": "4191-0004-01_1",
+      "summary": "4191-0004-01:对账记录查询",
+      "description": "",
+      "tags": [
+        "fhir日志"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/transaction_request/query/by_example",
+      "method": "POST",
+      "operationId": "4120-0595-01_1",
+      "summary": "4120-0595-01:根据条件查询交易请求列表",
+      "description": "",
+      "tags": [
+        "fhir日志"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/transaction_request/query/by_id",
+      "method": "POST",
+      "operationId": "4120-0561-01_1",
+      "summary": "4120-0561-01:查询交易请求",
+      "description": "",
+      "tags": [
+        "fhir日志"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/transaction_request/renew/by_id",
+      "method": "POST",
+      "operationId": "4120-0597-01_1",
+      "summary": "4120-0597-01:恢复交易请求",
+      "description": "",
+      "tags": [
+        "fhir日志"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/transaction_request/retry/by_id",
+      "method": "POST",
+      "operationId": "4120-0598-01_1",
+      "summary": "4120-0598-01:重试交易请求",
+      "description": "",
+      "tags": [
+        "fhir日志"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/transaction_request/slow_total_count",
+      "method": "POST",
+      "operationId": "1910-1015-07_2",
+      "summary": "1910-1015-07:交易请求-交易请求慢交易总量",
+      "description": "",
+      "tags": [
+        "交易请求统计管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/transaction_request/slow_total_top_list",
+      "method": "POST",
+      "operationId": "1910-1015-10_2",
+      "summary": "1910-1015-10:交易请求-交易请求慢交易Top10",
+      "description": "",
+      "tags": [
+        "交易请求统计管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/transaction_request/statistical_list",
+      "method": "POST",
+      "operationId": "1910-1015-09_2",
+      "summary": "1910-1015-09:交易请求-交易请求列表",
+      "description": "",
+      "tags": [
+        "交易请求统计管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/transaction_request/total_count",
+      "method": "POST",
+      "operationId": "1910-1015-05_2",
+      "summary": "1910-1015-05:交易请求-交易请求总量",
+      "description": "",
+      "tags": [
+        "交易请求统计管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/transaction_request_log/parse_param",
+      "method": "POST",
+      "operationId": "4120-0711-01_1",
+      "summary": "4120-0711-01:服务交易接口入参转换",
+      "description": "",
+      "tags": [
+        "fhir日志"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/transaction_request_log/query/by_transaction_request_record_id",
+      "method": "POST",
+      "operationId": "4120-0600-01_1",
+      "summary": "4120-0600-01:根据请求操作记录标识查询请求日志",
+      "description": "",
+      "tags": [
+        "fhir日志"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/transaction_request_number_top_ten/by_example",
+      "method": "POST",
+      "operationId": "4120-0711-03_1",
+      "summary": "4120-0711-03:查询交易数最多的前十个患者",
+      "description": "",
+      "tags": [
+        "fhir日志"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/transaction_request_pharmacy/retry",
+      "method": "POST",
+      "operationId": "4120-0611-01_1",
+      "summary": "4120-0611-01:交易请求-药房请求重试",
+      "description": "",
+      "tags": [
+        "fhir日志"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/transaction_request_record/query/by_transaction_request_id",
+      "method": "POST",
+      "operationId": "4120-0599-01_2",
+      "summary": "4120-0599-01:根据交易请求标识查询交易请求操作记录",
+      "description": "",
+      "tags": [
+        "fhir日志"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/transaction_request_reissue/confirm",
+      "method": "POST",
+      "operationId": "4120-0610-01_1",
+      "summary": "4120-0610-01:交易请求补发",
+      "description": "",
+      "tags": [
+        "fhir日志"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/transaction_subscriber/query/by_subscriber_id",
+      "method": "POST",
+      "operationId": "1120-0719-01_1",
+      "summary": "1120-0719-01:查询订阅方订阅的交易列表",
+      "description": "",
+      "tags": [
+        "fhir日志"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/transaction_subscriber/save",
+      "method": "POST",
+      "operationId": "4120-0607-01_1",
+      "summary": "4120-0607-01:保存订阅方订阅的交易列表",
+      "description": "",
+      "tags": [
+        "fhir日志"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/transaction_use_term/save",
+      "method": "POST",
+      "operationId": "4120-0617-01_1",
+      "summary": "4120-0617-01:保存网关交易使用的术语编码体系列表",
+      "description": "",
+      "tags": [
+        "订阅方管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/transaction_use_term_list/query/by_transaction_code",
+      "method": "POST",
+      "operationId": "4120-0616-01_1",
+      "summary": "4120-0616-01:根据网关交易代码查询使用的术语编码体系列表",
+      "description": "",
+      "tags": [
+        "订阅方管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/update_med_insti_interface_id/by_med_insti_payment_method_id",
+      "method": "POST",
+      "operationId": "1120-0417-01_1",
+      "summary": "1120-0417-01:医疗保险-根据医院的支付方式标识修改医院的接口标识",
+      "description": "",
+      "tags": [
+        "支付管理"
+      ]
+    },
+    {
+      "path": "/api/v1/app_coo_config/value_set_info/query/by_code_system_id",
+      "method": "POST",
+      "operationId": "4120-0066-01_1",
+      "summary": "4120-0066-01:根据编码体系标识查询值集编号和值集描述",
+      "description": "",
+      "tags": [
+        "公共模块"
+      ]
+    },
+    {
+      "path": "/api/v1/coo_config/ex_application/able/by_id",
+      "method": "POST",
+      "operationId": "1910-0004-01_1",
+      "summary": "1910-0004-01:启用/停用外部系统",
+      "description": "",
+      "tags": [
+        "外部系统管理"
+      ]
+    },
+    {
+      "path": "/api/v1/coo_config/ex_application/add",
+      "method": "POST",
+      "operationId": "1910-0001-01_1",
+      "summary": "1910-0001-01:新增外部系统",
+      "description": "",
+      "tags": [
+        "外部系统管理"
+      ]
+    },
+    {
+      "path": "/api/v1/coo_config/ex_application/query/by_example",
+      "method": "POST",
+      "operationId": "1910-0002-01_1",
+      "summary": "1910-0002-01:根据条件查询外部系统列表",
+      "description": "",
+      "tags": [
+        "外部系统管理"
+      ]
+    },
+    {
+      "path": "/api/v1/coo_config/ex_application/update/by_id",
+      "method": "POST",
+      "operationId": "1910-0003-01_1",
+      "summary": "1910-0003-01:编辑外部系统",
+      "description": "",
+      "tags": [
+        "外部系统管理"
+      ]
+    },
+    {
+      "path": "/api/v1/coo_config/fhir_his_version/verify",
+      "method": "POST",
+      "operationId": "4120-0918-01_1",
+      "summary": "4120-0918-01:校验HIS版本和配置是否一致",
+      "description": "",
+      "tags": [
+        "订阅方管理"
+      ]
+    },
+    {
+      "path": "/api/v1/coo_config/fhir_transaction/add",
+      "method": "POST",
+      "operationId": "1120-0720-01_1",
+      "summary": "1120-0720-01:新增交换网关交易",
+      "description": "",
+      "tags": [
+        "订阅方管理"
+      ]
+    },
+    {
+      "path": "/api/v1/coo_config/fhir_transaction/batch_setting",
+      "method": "POST",
+      "operationId": "4120-0918-02_1",
+      "summary": "4120-0918-02:批量设置交易",
+      "description": "",
+      "tags": [
+        "订阅方管理"
+      ]
+    },
+    {
+      "path": "/api/v1/coo_config/fhir_transaction/disable/by_id",
+      "method": "POST",
+      "operationId": "1120-0735-01_2",
+      "summary": "1120-0735-01:停用FHIR交易",
+      "description": "",
+      "tags": [
+        "订阅方管理"
+      ]
+    },
+    {
+      "path": "/api/v1/coo_config/fhir_transaction/enable/by_id",
+      "method": "POST",
+      "operationId": "1120-0736-01_1",
+      "summary": "1120-0736-01:启用FHIR交易",
+      "description": "",
+      "tags": [
+        "订阅方管理"
+      ]
+    },
+    {
+      "path": "/api/v1/coo_config/fhir_transaction/initialize",
+      "method": "POST",
+      "operationId": "1120-0735-01_3",
+      "summary": "1120-0735-01:初始化FHIR交易订阅方",
+      "description": "",
+      "tags": [
+        "订阅方管理"
+      ]
+    },
+    {
+      "path": "/api/v1/coo_config/fhir_transaction/panoramic_log_link_address_info/getByExample",
+      "method": "POST",
+      "operationId": "4120-1107-02_1",
+      "summary": "4120-1107-02:查询全景日志链接地址信息",
+      "description": "",
+      "tags": [
+        "订阅方管理"
+      ]
+    },
+    {
+      "path": "/api/v1/coo_config/fhir_transaction/query/by_example",
+      "method": "POST",
+      "operationId": "14120-0608-02_1",
+      "summary": "14120-0608-02:查询FHIR交易列表",
+      "description": "",
+      "tags": [
+        "订阅方管理"
+      ]
+    },
+    {
+      "path": "/api/v1/coo_config/fhir_transaction/query/by_keyword",
+      "method": "POST",
+      "operationId": "1120-0722-01_1",
+      "summary": "1120-0722-01:查询交换网关交易",
+      "description": "",
+      "tags": [
+        "订阅方管理"
+      ]
+    },
+    {
+      "path": "/api/v1/coo_config/fhir_transaction/query/by_transaction_code",
+      "method": "POST",
+      "operationId": "14120-0608-03_1",
+      "summary": "14120-0608-03:查询FHIR交易详情",
+      "description": "",
+      "tags": [
+        "订阅方管理"
+      ]
+    },
+    {
+      "path": "/api/v1/coo_config/fhir_transaction/update/by_id",
+      "method": "POST",
+      "operationId": "1120-0721-01_1",
+      "summary": "1120-0721-01:编辑交换网关交易",
+      "description": "",
+      "tags": [
+        "订阅方管理"
+      ]
+    },
+    {
+      "path": "/api/v1/coo_config/fhir_transaction_request/update",
+      "method": "POST",
+      "operationId": "1910-0021-01_2",
+      "summary": "1910-0021-01:交易请求-更新交易请求",
+      "description": "",
+      "tags": [
+        "交易请求管理"
+      ]
+    },
+    {
+      "path": "/api/v1/coo_config/gateway_trace_config/query/by_ex_app_nos",
+      "method": "POST",
+      "operationId": "1910-0007-01_1",
+      "summary": "1910-0007-01:查询外部系统的跟踪配置",
+      "description": "",
+      "tags": [
+        "外部系统管理"
+      ]
+    },
+    {
+      "path": "/api/v1/coo_config/gateway_trace_config/query/by_example",
+      "method": "POST",
+      "operationId": "1910-0006-01_1",
+      "summary": "1910-0006-01:查询网关的跟踪配置",
+      "description": "",
+      "tags": [
+        "外部系统管理"
+      ]
+    },
+    {
+      "path": "/api/v1/coo_config/gateway_trace_config/save",
+      "method": "POST",
+      "operationId": "1910-0008-01_1",
+      "summary": "1910-0008-01:保存网关的跟踪配置",
+      "description": "",
+      "tags": [
+        "外部系统管理"
+      ]
+    },
+    {
+      "path": "/api/v1/coo_config/simple_transaction_request/query",
+      "method": "POST",
+      "operationId": "1910-0024-01_1",
+      "summary": "1910-0024-01:交易请求-查询交易记录",
+      "description": "",
+      "tags": [
+        "交易请求管理"
+      ]
+    },
+    {
+      "path": "/api/v1/coo_config/subscriber/add",
+      "method": "POST",
+      "operationId": "1120-0601-02_1",
+      "summary": "1120-0601-02:新增订阅方信息",
+      "description": "",
+      "tags": [
+        "订阅方管理"
+      ]
+    },
+    {
+      "path": "/api/v1/coo_config/subscriber/disable/by_id",
+      "method": "POST",
+      "operationId": "1120-0604-01_1",
+      "summary": "1120-0604-01:停用订阅方信息",
+      "description": "",
+      "tags": [
+        "订阅方管理"
+      ]
+    },
+    {
+      "path": "/api/v1/coo_config/subscriber/enable/by_id",
+      "method": "POST",
+      "operationId": "1120-0605-01_1",
+      "summary": "1120-0605-01:启用订阅方信息",
+      "description": "",
+      "tags": [
+        "订阅方管理"
+      ]
+    },
+    {
+      "path": "/api/v1/coo_config/subscriber/query/by_example",
+      "method": "POST",
+      "operationId": "1120-0601-01_1",
+      "summary": "1120-0601-01:根据关键字查询订阅方列表",
+      "description": "",
+      "tags": [
+        "订阅方管理"
+      ]
+    },
+    {
+      "path": "/api/v1/coo_config/subscriber/update/by_id",
+      "method": "POST",
+      "operationId": "1120-0603-01_1",
+      "summary": "1120-0603-01:修改订阅方信息",
+      "description": "",
+      "tags": [
+        "订阅方管理"
+      ]
+    },
+    {
+      "path": "/api/v1/coo_config/subscriber_getway/query/by_transaction_code",
+      "method": "POST",
+      "operationId": "14120-0609-01_1",
+      "summary": "14120-0609-01:查询订阅方订阅的详细交易列表",
+      "description": "",
+      "tags": [
+        "订阅方管理"
+      ]
+    },
+    {
+      "path": "/api/v1/coo_config/trans_request_info/save",
+      "method": "POST",
+      "operationId": "1910-0019-01_2",
+      "summary": "1910-0019-01:交易请求-保存交易请求",
+      "description": "",
+      "tags": [
+        "交易请求管理"
+      ]
+    },
+    {
+      "path": "/api/v1/coo_config/transaction_gateway_request_detail/query",
+      "method": "POST",
+      "operationId": "1910-0025-01_1",
+      "summary": "1910-0025-01:交易请求-根据业务网关交易请求标识查询网关交易明细",
+      "description": "",
+      "tags": [
+        "交易请求管理"
+      ]
+    },
+    {
+      "path": "/api/v1/coo_config/transaction_request/count",
+      "method": "POST",
+      "operationId": "1910-1015-01_3",
+      "summary": "1910-1015-01:交易请求-调用最多交易top10",
+      "description": "",
+      "tags": [
+        "交易请求统计管理"
+      ]
+    },
+    {
+      "path": "/api/v1/coo_config/transaction_request/delete",
+      "method": "POST",
+      "operationId": "1910-0017-01_1",
+      "summary": "1910-0017-01:交易请求-清空所有交易",
+      "description": "",
+      "tags": [
+        "交易请求管理"
+      ]
+    },
+    {
+      "path": "/api/v1/coo_config/transaction_request/delete/history",
+      "method": "POST",
+      "operationId": "1910-0017-02_1",
+      "summary": "1910-0017-02:交易请求-清除历史日志",
+      "description": "",
+      "tags": [
+        "交易请求管理"
+      ]
+    },
+    {
+      "path": "/api/v1/coo_config/transaction_request/disable/by_id",
+      "method": "POST",
+      "operationId": "1910-0014-01_2",
+      "summary": "1910-0014-01:交易请求-作废交易请求",
+      "description": "",
+      "tags": [
+        "交易请求管理"
+      ]
+    },
+    {
+      "path": "/api/v1/coo_config/transaction_request/enable/by_id",
+      "method": "POST",
+      "operationId": "1910-0013-01_1",
+      "summary": "1910-0013-01:交易请求-恢复交易请求",
+      "description": "",
+      "tags": [
+        "交易请求管理"
+      ]
+    },
+    {
+      "path": "/api/v1/coo_config/transaction_request/errorcount",
+      "method": "POST",
+      "operationId": "1910-1015-02_3",
+      "summary": "1910-1015-02:交易请求-调用失败最多交易top10",
+      "description": "",
+      "tags": [
+        "交易请求统计管理"
+      ]
+    },
+    {
+      "path": "/api/v1/coo_config/transaction_request/high_total_count",
+      "method": "POST",
+      "operationId": "1910-1015-06_3",
+      "summary": "1910-1015-06:交易请求-交易请求峰值并发总量",
+      "description": "",
+      "tags": [
+        "交易请求统计管理"
+      ]
+    },
+    {
+      "path": "/api/v1/coo_config/transaction_request/high_total_top_list",
+      "method": "POST",
+      "operationId": "1910-1015-08_3",
+      "summary": "1910-1015-08:交易请求-交易请求峰值并发总量Top10",
+      "description": "",
+      "tags": [
+        "交易请求统计管理"
+      ]
+    },
+    {
+      "path": "/api/v1/coo_config/transaction_request/hourcount",
+      "method": "POST",
+      "operationId": "1910-1015-03_3",
+      "summary": "1910-1015-03:交易请求-访问时间分布",
+      "description": "",
+      "tags": [
+        "交易请求统计管理"
+      ]
+    },
+    {
+      "path": "/api/v1/coo_config/transaction_request/query/by_example",
+      "method": "POST",
+      "operationId": "1910-0009-01_1",
+      "summary": "1910-0009-01:交易请求-根据条件查询交易请求列表",
+      "description": "",
+      "tags": [
+        "交易请求管理"
+      ]
+    },
+    {
+      "path": "/api/v1/coo_config/transaction_request/query/by_id",
+      "method": "POST",
+      "operationId": "1910-0019-01_3",
+      "summary": "1910-0019-01:交易请求-根据调用链ID获取交易",
+      "description": "",
+      "tags": [
+        "交易请求管理"
+      ]
+    },
+    {
+      "path": "/api/v1/coo_config/transaction_request/save",
+      "method": "POST",
+      "operationId": "1910-0014-01_3",
+      "summary": "1910-0014-01:交易请求-保存交易请求",
+      "description": "",
+      "tags": [
+        "交易请求管理"
+      ]
+    },
+    {
+      "path": "/api/v1/coo_config/transaction_request/slow_total_count",
+      "method": "POST",
+      "operationId": "1910-1015-07_3",
+      "summary": "1910-1015-07:交易请求-交易请求慢交易总量",
+      "description": "",
+      "tags": [
+        "交易请求统计管理"
+      ]
+    },
+    {
+      "path": "/api/v1/coo_config/transaction_request/slow_total_top_list",
+      "method": "POST",
+      "operationId": "1910-1015-10_3",
+      "summary": "1910-1015-10:交易请求-调用最多慢交易top10",
+      "description": "",
+      "tags": [
+        "交易请求统计管理"
+      ]
+    },
+    {
+      "path": "/api/v1/coo_config/transaction_request/statistical_list",
+      "method": "POST",
+      "operationId": "1910-1015-09_3",
+      "summary": "1910-1015-09:交易请求-交易请求列表",
+      "description": "",
+      "tags": [
+        "交易请求统计管理"
+      ]
+    },
+    {
+      "path": "/api/v1/coo_config/transaction_request/total_count",
+      "method": "POST",
+      "operationId": "1910-1015-05_3",
+      "summary": "1910-1015-05:交易请求-交易请求总量",
+      "description": "",
+      "tags": [
+        "交易请求统计管理"
+      ]
+    },
+    {
+      "path": "/api/v1/coo_config/transaction_request_client/save",
+      "method": "POST",
+      "operationId": "1910-0022-01_1",
+      "summary": "1910-0022-01:交易请求-保存交易请求",
+      "description": "",
+      "tags": [
+        "交易请求管理"
+      ]
+    },
+    {
+      "path": "/api/v1/coo_config/transaction_request_config_param/query/by_no",
+      "method": "POST",
+      "operationId": "1910-0018-01_1",
+      "summary": "1910-0018-01:交易请求-根据参数编码查询参数值",
+      "description": "",
+      "tags": [
+        "交易请求管理"
+      ]
+    },
+    {
+      "path": "/api/v1/coo_config/transaction_request_log/query/by_transaction_request_opt_id",
+      "method": "POST",
+      "operationId": "1910-0011-01_1",
+      "summary": "1910-0011-01:交易请求-根据条件查询交易请求日志",
+      "description": "",
+      "tags": [
+        "交易请求管理"
+      ]
+    },
+    {
+      "path": "/api/v1/coo_config/transaction_request_log/save",
+      "method": "POST",
+      "operationId": "1910-0016-01_1",
+      "summary": "1910-0016-01:交易请求-保存交易请求操作日志",
+      "description": "",
+      "tags": [
+        "交易请求管理"
+      ]
+    },
+    {
+      "path": "/api/v1/coo_config/transaction_request_operation/query/by_transaction_request_id",
+      "method": "POST",
+      "operationId": "1910-0010-01_1",
+      "summary": "1910-0010-01:交易请求-根据条件查询交易请求记录",
+      "description": "",
+      "tags": [
+        "交易请求管理"
+      ]
+    },
+    {
+      "path": "/api/v1/coo_config/transaction_request_operation/save",
+      "method": "POST",
+      "operationId": "1910-0015-01_1",
+      "summary": "1910-0015-01:交易请求-保存交易请求操作记录",
+      "description": "",
+      "tags": [
+        "交易请求管理"
+      ]
+    },
+    {
+      "path": "/api/v1/coo_config/transaction_request_operation/update",
+      "method": "POST",
+      "operationId": "1910-0021-01_3",
+      "summary": "1910-0021-01:交易请求-更新交易请求操作记录",
+      "description": "",
+      "tags": [
+        "交易请求管理"
+      ]
+    },
+    {
+      "path": "/api/v1/coo_config/transaction_request_pharmacy/retry",
+      "method": "POST",
+      "operationId": "1910-0023-01_1",
+      "summary": "1910-0023-01:交易请求-药房请求重试",
+      "description": "",
+      "tags": [
+        "交易请求管理"
+      ]
+    },
+    {
+      "path": "/api/v1/coo_config/transaction_subscriber/query/by_subscriber_id",
+      "method": "POST",
+      "operationId": "14120-0608-01_1",
+      "summary": "14120-0608-01:查询订阅方订阅的交易列表",
+      "description": "",
+      "tags": [
+        "订阅方管理"
+      ]
+    },
+    {
+      "path": "/api/v1/coo_config/transaction_subscriber/save",
+      "method": "POST",
+      "operationId": "1120-0607-01_1",
+      "summary": "1120-0607-01:保存订阅方订阅的交易列表",
+      "description": "",
+      "tags": [
+        "订阅方管理"
+      ]
+    },
+    {
+      "path": "/api/v1/coo_config/transaction_use_term/add/by_value_ids",
+      "method": "POST",
+      "operationId": "1120-0725-01_1",
+      "summary": "1120-0725-01:自动补充网关交易使用的术语",
+      "description": "",
+      "tags": [
+        "订阅方管理"
+      ]
+    },
+    {
+      "path": "/api/v1/coo_config/transaction_use_term/save",
+      "method": "POST",
+      "operationId": "1120-0724-01_1",
+      "summary": "1120-0724-01:保存网关交易使用的术语编码体系列表",
+      "description": "",
+      "tags": [
+        "订阅方管理"
+      ]
+    },
+    {
+      "path": "/api/v1/coo_config/transaction_use_term_list/query/by_transaction_code",
+      "method": "POST",
+      "operationId": "1120-0723-01_1",
+      "summary": "1120-0723-01:根据网关交易代码查询使用的术语编码体系列表",
+      "description": "",
+      "tags": [
+        "订阅方管理"
+      ]
+    },
+    {
+      "path": "/api/v1/coo_config/v2/transaction_request/query/by_id",
+      "method": "POST",
+      "operationId": "1910-0020-01_1",
+      "summary": "1910-0020-01:交易请求-根据调用链ID获取交易",
+      "description": "",
+      "tags": [
+        "交易请求管理"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/agree_drug/discharge",
+      "method": "POST",
+      "operationId": "4003701801_2",
+      "summary": "4003701801:协议药出院带药",
+      "description": "",
+      "tags": [
+        "FHIR临床执行模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/arrearage_record/query/by_example",
+      "method": "POST",
+      "operationId": "queryByExampleUsingPOST_3",
+      "summary": "查询欠费记录",
+      "description": "",
+      "tags": [
+        "FHIR住院欠费模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/basics_expense/query/by_encounter_id",
+      "method": "POST",
+      "operationId": "queryByEncounterIdUsingPOST_1",
+      "summary": "获取住院患者基础费用信息",
+      "description": "",
+      "tags": [
+        "FHIR住院基础费用信息模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/basics_expense/query/by_example",
+      "method": "POST",
+      "operationId": "queryByExampleUsingPOST_4",
+      "summary": "根据病区标识以及就诊标识集合等复合条件查询住院患者基础费用信息",
+      "description": "",
+      "tags": [
+        "FHIR住院基础费用信息模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/bed_booking",
+      "method": "POST",
+      "operationId": "4003400501_1",
+      "summary": "4003400501:床位预约",
+      "description": "",
+      "tags": [
+        "床位预约模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/bed_booking_cancel",
+      "method": "POST",
+      "operationId": "4003400601_1",
+      "summary": "4003400601:取消床位预约",
+      "description": "",
+      "tags": [
+        "床位预约模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/call/async",
+      "method": "POST",
+      "operationId": "4003800401_2",
+      "summary": "4003800401:FHIR测试",
+      "description": "",
+      "tags": [
+        "FHIR测试"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/cancel_reason/save",
+      "method": "POST",
+      "operationId": "4003601001_1",
+      "summary": "4003601001:同步退号原因",
+      "description": "",
+      "tags": [
+        "FHIR就诊模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/clinic/dept_num/query",
+      "method": "POST",
+      "operationId": "4003300301_1",
+      "summary": "4003300301:查询预约科室号源信息",
+      "description": "",
+      "tags": [
+        "FHIR诊间模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/clinic/doctor_num/query",
+      "method": "POST",
+      "operationId": "4003300401_2",
+      "summary": "4003300401:查询预约医生号源信息",
+      "description": "",
+      "tags": [
+        "FHIR诊间模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/clinic_appointment/cancel",
+      "method": "POST",
+      "operationId": "4003300501_2",
+      "summary": "4003300501:诊间预约取消",
+      "description": "",
+      "tags": [
+        "FHIR诊间模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/clinic_appointment/query",
+      "method": "POST",
+      "operationId": "4003300601_2",
+      "summary": "4003300601:查询预约记录",
+      "description": "",
+      "tags": [
+        "FHIR诊间模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/clinic_booking",
+      "method": "POST",
+      "operationId": "4003300101_2",
+      "summary": "4003300101:诊间预约",
+      "description": "",
+      "tags": [
+        "FHIR诊间模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/clinic_register/query/by_example",
+      "method": "POST",
+      "operationId": "4003-3007-01_1",
+      "summary": "4003-3007-01:查询挂号信息记录",
+      "description": "",
+      "tags": [
+        "FHIR诊间模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/clinic_visit_plus",
+      "method": "POST",
+      "operationId": "4003300201_2",
+      "summary": "4003300201:诊间加号（包括定向）",
+      "description": "",
+      "tags": [
+        "FHIR诊间模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/clinical_order/confirm",
+      "method": "POST",
+      "operationId": "4003702101_1",
+      "summary": "4003702101:护士站医嘱确费/医嘱执行确认及确费",
+      "description": "",
+      "tags": [
+        "FHIR临床执行模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/clinical_order/inpatient/cancel",
+      "method": "POST",
+      "operationId": "4003701801_3",
+      "summary": "4003701801:住院医嘱作废",
+      "description": "",
+      "tags": [
+        "FHIR临床执行模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/clinical_order/inpatient/revoked",
+      "method": "POST",
+      "operationId": "4003700901_1",
+      "summary": "4003700901:住院医嘱签署撤销",
+      "description": "",
+      "tags": [
+        "FHIR临床执行模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/clinical_order/inpatient/sign/notice",
+      "method": "POST",
+      "operationId": "4003701001_2",
+      "summary": "4003701001:住院医嘱签收通知",
+      "description": "",
+      "tags": [
+        "FHIR临床执行模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/clinical_order/inpatient/signing",
+      "method": "POST",
+      "operationId": "4003700801_2",
+      "summary": "4003700801:住院医嘱签署",
+      "description": "",
+      "tags": [
+        "FHIR临床执行模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/clinical_order/repair_inpatient_bill/cancel",
+      "method": "POST",
+      "operationId": "4003800301_1",
+      "summary": "4003800301:补记账作废",
+      "description": "",
+      "tags": [
+        "FHIR模块-住院补记账"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/clinical_order/repair_inpatient_bill/retry",
+      "method": "POST",
+      "operationId": "/api/v1/fhir/clinical_order/repair_inpatient_bill/retry_1",
+      "summary": "/api/v1/fhir/clinical_order/repair_inpatient_bill/retry:交易重试",
+      "description": "",
+      "tags": [
+        "FHIR模块-住院补记账"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/clinical_order/stop/apply",
+      "method": "POST",
+      "operationId": "4003701901_1",
+      "summary": "4003701901:医嘱停止申请",
+      "description": "",
+      "tags": [
+        "FHIR临床执行模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/clinical_order/stop_apply/revoked",
+      "method": "POST",
+      "operationId": "4003702001_1",
+      "summary": "4003702001:医嘱停止申请撤销",
+      "description": "",
+      "tags": [
+        "FHIR临床执行模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/clinical_order/stopped",
+      "method": "POST",
+      "operationId": "4003700601_1",
+      "summary": "4003700601:医嘱停止更新",
+      "description": "",
+      "tags": [
+        "FHIR临床执行模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/clinical_order_change/revoked",
+      "method": "POST",
+      "operationId": "4003700201_1",
+      "summary": "4003700201:医嘱变更签收撤销",
+      "description": "",
+      "tags": [
+        "FHIR临床执行模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/clinical_order_state/changed",
+      "method": "POST",
+      "operationId": "4003700101_1",
+      "summary": "4003700101:医嘱变更",
+      "description": "",
+      "tags": [
+        "FHIR临床执行模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/clinical_transfusion_order_state/changed",
+      "method": "POST",
+      "operationId": "4003700701_2",
+      "summary": "4003700701:住院备血撤销",
+      "description": "",
+      "tags": [
+        "FHIR临床执行模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/collate/resource_billing/disable",
+      "method": "POST",
+      "operationId": "disableCollateResourceBillingUsingPOST_1",
+      "summary": "取消核对资源收费信息",
+      "description": "",
+      "tags": [
+        "FHIR住院费用审核模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/collate/resource_billing/enable",
+      "method": "POST",
+      "operationId": "enableCollateResourceBillingUsingPOST_1",
+      "summary": "核对资源收费信息",
+      "description": "",
+      "tags": [
+        "FHIR住院费用审核模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/critical_value/advice",
+      "method": "POST",
+      "operationId": "4003900201_2",
+      "summary": "4003900201:危急值处置意见",
+      "description": "",
+      "tags": [
+        "FHIR危急值模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/critical_value/receive",
+      "method": "POST",
+      "operationId": "4003900101_2",
+      "summary": "4003900101:住院医生危急值反馈",
+      "description": "",
+      "tags": [
+        "FHIR危急值模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/critical_value/revoke/confirm",
+      "method": "POST",
+      "operationId": "4003900301_2",
+      "summary": "4003900301:危急值召回确认",
+      "description": "",
+      "tags": [
+        "FHIR危急值模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/department_med_dispense/commit",
+      "method": "POST",
+      "operationId": "4003-8021-01_1",
+      "summary": "4003-8021-01:科室领药申请单提交",
+      "description": "",
+      "tags": [
+        "FHIR 科室发退药"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/department_med_dispense/invalid",
+      "method": "POST",
+      "operationId": "4003-8021-02_1",
+      "summary": "4003-8021-02:科室领药申请单作废",
+      "description": "",
+      "tags": [
+        "FHIR 科室发退药"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/department_med_dispense/query",
+      "method": "POST",
+      "operationId": "4003-8021-03_1",
+      "summary": "4003-8021-03:按条件查询科室领药信息及状态信息",
+      "description": "",
+      "tags": [
+        "FHIR 科室发退药"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/encounter/inp/admitted",
+      "method": "POST",
+      "operationId": "inpatientAdmittedUsingPOST_2",
+      "summary": "住院入院登记",
+      "description": "",
+      "tags": [
+        "5xHIS住院就诊相关API"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/encounter/inp/admittedCancelled",
+      "method": "POST",
+      "operationId": "inpatientAdmittedCancelledUsingPOST_1",
+      "summary": "住院入院登记撤销",
+      "description": "",
+      "tags": [
+        "5xHIS住院就诊相关API"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/encounter/out/patientRegistered",
+      "method": "POST",
+      "operationId": "patientRegisteredUsingPOST_2",
+      "summary": "门诊患者登记",
+      "description": "",
+      "tags": [
+        "5xHIS门诊就诊相关API"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/encounter_status/update/by_example",
+      "method": "POST",
+      "operationId": "4003100101_1",
+      "summary": "4003100101:就诊状态变更",
+      "description": "",
+      "tags": [
+        "FHIR就诊模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/enter_record_emr/enterRecord",
+      "method": "POST",
+      "operationId": "4003701101_1",
+      "summary": "4003701101:入院记录信息",
+      "description": "",
+      "tags": [
+        "FHIR入院模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/esb/inp/admitted",
+      "method": "POST",
+      "operationId": "inpatientAdmittedUsingPOST_3",
+      "summary": "住院入院登记",
+      "description": "",
+      "tags": [
+        "ESB住院就诊相关API"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/esb/inp/inpatientAdmissionCancelled",
+      "method": "POST",
+      "operationId": "inpatientAdmissionCancelledUsingPOST_1",
+      "summary": "住院入院登记撤销",
+      "description": "",
+      "tags": [
+        "ESB住院就诊相关API"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/esb/inp/inpatientAdmissionUpdated",
+      "method": "POST",
+      "operationId": "inpatientAdmissionUpdatedUsingPOST_1",
+      "summary": "患者入院信息更新",
+      "description": "",
+      "tags": [
+        "ESB住院就诊相关API"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/esb/inp/inpatientDischargeCancelled",
+      "method": "POST",
+      "operationId": "inpatientDischargeCancelledUsingPOST_1",
+      "summary": "出院取消",
+      "description": "",
+      "tags": [
+        "ESB住院就诊相关API"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/esb/inp/inpatientDischarged",
+      "method": "POST",
+      "operationId": "inpatientDischargedUsingPOST_1",
+      "summary": "60his-出院通知",
+      "description": "",
+      "tags": [
+        "ESB住院就诊相关API"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/esb/inp/patientUpdated",
+      "method": "POST",
+      "operationId": "patientUpdatedUsingPOST_1",
+      "summary": "患者信息更新",
+      "description": "",
+      "tags": [
+        "ESB住院就诊相关API"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/esb/inp/pre/admitted",
+      "method": "POST",
+      "operationId": "inpatientPreAdmittedUsingPOST_1",
+      "summary": "预入院登记",
+      "description": "",
+      "tags": [
+        "ESB住院就诊相关API"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/esb/out/GetCliOrderInfo",
+      "method": "POST",
+      "operationId": "outpatientGetCliOrderInfoUsingPOST_1",
+      "summary": "门诊处方单信息签署-订单落库",
+      "description": "",
+      "tags": [
+        "ESB门诊费用相关API"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/esb/out/NoticeOrderPaid",
+      "method": "POST",
+      "operationId": "4003700801_3",
+      "summary": "4003700801:门诊医嘱订单缴费通知-订单缴费V2",
+      "description": "",
+      "tags": [
+        "ESB门诊费用相关API"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/esb/out/canceledCliOrderInfo",
+      "method": "POST",
+      "operationId": "4003700701_3",
+      "summary": "4003700701:门诊处方单信息撤销-订单落库撤销",
+      "description": "",
+      "tags": [
+        "ESB门诊费用相关API"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/esb/out/noticeOrderRefunded",
+      "method": "POST",
+      "operationId": "4003701001_3",
+      "summary": "4003701001:门诊医嘱订单退费通知-订单退费V2",
+      "description": "",
+      "tags": [
+        "ESB门诊费用相关API"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/esb/out/order_account/cancle",
+      "method": "POST",
+      "operationId": "4003701401_1",
+      "summary": "4003701401:门诊医嘱取消记账通知-V3",
+      "description": "",
+      "tags": [
+        "ESB门诊费用相关API"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/esb/out/order_account/sync",
+      "method": "POST",
+      "operationId": "4003701301_1",
+      "summary": "4003701301:门诊医嘱记账通知-V3",
+      "description": "",
+      "tags": [
+        "ESB门诊费用相关API"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/esb/out/outpatientAppointmentCreated",
+      "method": "POST",
+      "operationId": "outpatientAppointmentCreatedUsingPOST_1",
+      "summary": "门诊预约新增",
+      "description": "",
+      "tags": [
+        "ESB门诊就诊相关API"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/esb/out/outpatientAppointmentRevoked",
+      "method": "POST",
+      "operationId": "outpatientAppointmentRevokedUsingPOST_1",
+      "summary": "门诊预约撤销",
+      "description": "",
+      "tags": [
+        "ESB门诊就诊相关API"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/esb/out/outpatientRegisterUpdated",
+      "method": "POST",
+      "operationId": "outpatientRegisterUpdatedUsingPOST_1",
+      "summary": "门诊挂号更新",
+      "description": "",
+      "tags": [
+        "ESB门诊就诊相关API"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/esb/out/outpatientRegisterValidityPeriodChanged",
+      "method": "POST",
+      "operationId": "outpatientRegisterValidityPeriodChangedUsingPOST_1",
+      "summary": "挂号有效期变更",
+      "description": "",
+      "tags": [
+        "ESB门诊就诊相关API"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/esb/out/outpatientRegistered",
+      "method": "POST",
+      "operationId": "outpatientRegisteredUsingPOST_1",
+      "summary": "门诊挂号",
+      "description": "",
+      "tags": [
+        "ESB门诊就诊相关API"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/esb/out/outpatientUnregistered",
+      "method": "POST",
+      "operationId": "outpatientUnregisteredUsingPOST_1",
+      "summary": "门诊退号",
+      "description": "",
+      "tags": [
+        "ESB门诊就诊相关API"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/esb/out/patientRegistered",
+      "method": "POST",
+      "operationId": "patientRegisteredUsingPOST_3",
+      "summary": "门诊患者登记",
+      "description": "",
+      "tags": [
+        "ESB门诊就诊相关API"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/exec_order_plan_fee/query/by_order_id",
+      "method": "POST",
+      "operationId": "queryExecOrderPlanFeeByOrderIdUsingPOST_1",
+      "summary": "根据医嘱标识查询已计费执行计划对应的费用",
+      "description": "",
+      "tags": [
+        "医嘱计费"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/execution_error/clear",
+      "method": "POST",
+      "operationId": "clearExecutionErrorUsingPOST_1",
+      "summary": "clearExecutionError",
+      "description": "",
+      "tags": [
+        "FHIR临床执行模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/execution_error/query",
+      "method": "POST",
+      "operationId": "001_1",
+      "summary": "001:临床执行异常列表",
+      "description": "",
+      "tags": [
+        "FHIR临床执行模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/execution_error/redo",
+      "method": "POST",
+      "operationId": "002_1",
+      "summary": "002:临床执行异常重做",
+      "description": "",
+      "tags": [
+        "FHIR临床执行模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/execution_plan/activated",
+      "method": "POST",
+      "operationId": "4003700301_1",
+      "summary": "4003700301:执行计划申请",
+      "description": "",
+      "tags": [
+        "FHIR临床执行模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/execution_plan_state/changed",
+      "method": "POST",
+      "operationId": "4003700401_1",
+      "summary": "4003700401:执行计划状态变更",
+      "description": "",
+      "tags": [
+        "FHIR临床执行模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/execution_plan_state/invalid",
+      "method": "POST",
+      "operationId": "4003701701_1",
+      "summary": "4003701701:执行计划状态变更作废",
+      "description": "",
+      "tags": [
+        "FHIR临床执行模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/execution_plan_state/revoked",
+      "method": "POST",
+      "operationId": "4003700501_1",
+      "summary": "4003700501:执行计划状态变更撤回",
+      "description": "",
+      "tags": [
+        "FHIR临床执行模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/finance/inpatient/orderBilled",
+      "method": "POST",
+      "operationId": "4003900101_3",
+      "summary": "4003900101:住院订单计费通知",
+      "description": "",
+      "tags": [
+        "住院费用相关API"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/finance/inpatient/orderBillingCanceled",
+      "method": "POST",
+      "operationId": "4003900201_3",
+      "summary": "4003900201:住院订单退费通知",
+      "description": "",
+      "tags": [
+        "住院费用相关API"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/inp_enc_guarantee_info/save",
+      "method": "POST",
+      "operationId": "saveUsingPOST_1",
+      "summary": "担保信息修改",
+      "description": "",
+      "tags": [
+        "FHIR住院担保模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/inp_lis_message/receive",
+      "method": "POST",
+      "operationId": "4003902101_2",
+      "summary": "4003902101:住院检验消息反馈",
+      "description": "",
+      "tags": [
+        "FHIR危急值模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/inp_med_dispense/regain",
+      "method": "POST",
+      "operationId": "4003-8008-01_1",
+      "summary": "4003-8008-01:恢复领药申请",
+      "description": "",
+      "tags": [
+        "FHIR 住院发退药"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/inp_med_dispense_request/commit",
+      "method": "POST",
+      "operationId": "4003-8003-01_1",
+      "summary": "4003-8003-01:病区领药单提交",
+      "description": "",
+      "tags": [
+        "FHIR 住院发退药"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/inp_med_dispense_request/operation",
+      "method": "POST",
+      "operationId": "4003-8006-01_1",
+      "summary": "4003-8006-01:发药申请撤销操作",
+      "description": "",
+      "tags": [
+        "FHIR 住院发退药"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/inp_med_dispense_request/verify",
+      "method": "POST",
+      "operationId": "4003-8005-01_1",
+      "summary": "4003-8005-01:发药申请撤销校验",
+      "description": "",
+      "tags": [
+        "FHIR 住院发退药"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/inp_med_return_dispense/invalid",
+      "method": "POST",
+      "operationId": "4003-8007-01_1",
+      "summary": "4003-8007-01:退药申请作废",
+      "description": "",
+      "tags": [
+        "FHIR 住院发退药"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/inp_med_return_request/commit",
+      "method": "POST",
+      "operationId": "4003-8004-01_1",
+      "summary": "4003-8004-01:病区退药申请单提交",
+      "description": "",
+      "tags": [
+        "FHIR 住院发退药"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/inp_medical_emr/medicalRecord",
+      "method": "POST",
+      "operationId": "4003701201_1",
+      "summary": "4003701201:住院病案首页",
+      "description": "",
+      "tags": [
+        "FHIR入院模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/inp_oneday_expense_records/query/by_example",
+      "method": "POST",
+      "operationId": "queryByExampleUsingPOST_5",
+      "summary": "住院一日清查询",
+      "description": "",
+      "tags": [
+        "FHIR住院一日清模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/inpatient/diagnosis/sync",
+      "method": "POST",
+      "operationId": "4003500201_1",
+      "summary": "4003500201:住院诊断模块同步",
+      "description": "",
+      "tags": [
+        "FHIR诊断模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/inpatient_bill/repair",
+      "method": "POST",
+      "operationId": "4003800101_2",
+      "summary": "4003800101:住院补记账",
+      "description": "",
+      "tags": [
+        "FHIR模块-住院补记账"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/inpatient_bill/update_fee_type",
+      "method": "POST",
+      "operationId": "4003800901_2",
+      "summary": "4003800901:更新补录费用信息",
+      "description": "",
+      "tags": [
+        "FHIR模块-住院补记账"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/inpatient_encounter/NewbornRegisterCancelled",
+      "method": "POST",
+      "operationId": "4003302201_1",
+      "summary": "4003302201:新生儿登记作废",
+      "description": "",
+      "tags": [
+        "FHIR新生儿模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/inpatient_encounter/allergy_test/sync",
+      "method": "POST",
+      "operationId": "4003301401_1",
+      "summary": "4003301401:同步皮试",
+      "description": "",
+      "tags": [
+        "FHIR入院模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/inpatient_encounter/bedSwapped",
+      "method": "POST",
+      "operationId": "4003301601_1",
+      "summary": "4003301601:换床",
+      "description": "",
+      "tags": [
+        "FHIR入院模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/inpatient_encounter/bedTransfered",
+      "method": "POST",
+      "operationId": "4003301501_1",
+      "summary": "4003301501:转床",
+      "description": "",
+      "tags": [
+        "FHIR入院模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/inpatient_encounter/cancel",
+      "method": "POST",
+      "operationId": "4003300201_3",
+      "summary": "4003300201:取消住院申请单",
+      "description": "",
+      "tags": [
+        "FHIR就诊模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/inpatient_encounter/cancleEnterWard",
+      "method": "POST",
+      "operationId": "4003300801_1",
+      "summary": "4003300801:入区撤销",
+      "description": "",
+      "tags": [
+        "FHIR入院模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/inpatient_encounter/cancleTransferWard",
+      "method": "POST",
+      "operationId": "4003301001_3",
+      "summary": "4003301001:转区登记撤销",
+      "description": "",
+      "tags": [
+        "FHIR入院模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/inpatient_encounter/deletelog",
+      "method": "POST",
+      "operationId": "4003300701_2",
+      "summary": "4003300701:删除es历史日志",
+      "description": "",
+      "tags": [
+        "FHIR入院模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/inpatient_encounter/discharge_notify/cancel",
+      "method": "POST",
+      "operationId": "4003300601_3",
+      "summary": "4003300601:取消出院通知申请",
+      "description": "",
+      "tags": [
+        "FHIR就诊模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/inpatient_encounter/discharge_notify/create",
+      "method": "POST",
+      "operationId": "4003300501_3",
+      "summary": "4003300501:出院通知申请",
+      "description": "",
+      "tags": [
+        "FHIR就诊模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/inpatient_encounter/dischargedHospital",
+      "method": "POST",
+      "operationId": "4003302401_1",
+      "summary": "4003302401:护士站发起-出院登记",
+      "description": "",
+      "tags": [
+        "FHIR入院模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/inpatient_encounter/dischargedWard",
+      "method": "POST",
+      "operationId": "4003300901_1",
+      "summary": "4003300901:出区登记",
+      "description": "",
+      "tags": [
+        "FHIR入院模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/inpatient_encounter/enterWard",
+      "method": "POST",
+      "operationId": "4003300701_3",
+      "summary": "4003300701:入区登记",
+      "description": "",
+      "tags": [
+        "FHIR入院模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/inpatient_encounter/excessive_expenses",
+      "method": "POST",
+      "operationId": "4003302001_1",
+      "summary": "4003302001:高客患者费用超额提醒",
+      "description": "",
+      "tags": [
+        "FHIR入院模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/inpatient_encounter/inpatientEncounterChangeDept",
+      "method": "POST",
+      "operationId": "4003301801_2",
+      "summary": "4003301801:转科",
+      "description": "",
+      "tags": [
+        "FHIR入院模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/inpatient_encounter/inpatientEncounterUpdated",
+      "method": "POST",
+      "operationId": "4003301701_1",
+      "summary": "4003301701:住院信息更新",
+      "description": "",
+      "tags": [
+        "FHIR入院模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/inpatient_encounter/inpatientWardTransfer/cancel",
+      "method": "POST",
+      "operationId": "4003301901_1",
+      "summary": "4003301901:转区申请撤销",
+      "description": "",
+      "tags": [
+        "FHIR入院模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/inpatient_encounter/inpatientWardTransfer/submit",
+      "method": "POST",
+      "operationId": "4003301801_3",
+      "summary": "4003301801:转区申请",
+      "description": "",
+      "tags": [
+        "FHIR入院模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/inpatient_encounter/newbornPatientUpdated",
+      "method": "POST",
+      "operationId": "4003301301_1",
+      "summary": "4003301301:新生儿信息更新",
+      "description": "",
+      "tags": [
+        "FHIR入院模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/inpatient_encounter/newbornRegister",
+      "method": "POST",
+      "operationId": "4003301101_1",
+      "summary": "4003301101:新生儿登记",
+      "description": "",
+      "tags": [
+        "FHIR入院模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/inpatient_encounter/recallWard",
+      "method": "POST",
+      "operationId": "4003301001_4",
+      "summary": "4003301001:出区召回",
+      "description": "",
+      "tags": [
+        "FHIR入院模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/inpatient_encounter/save",
+      "method": "POST",
+      "operationId": "4003300101_3",
+      "summary": "4003300101:新增住院申请单",
+      "description": "",
+      "tags": [
+        "FHIR就诊模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/inpatient_encounter/transferWard",
+      "method": "POST",
+      "operationId": "4003301001_5",
+      "summary": "4003301001:转区登记",
+      "description": "",
+      "tags": [
+        "FHIR入院模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/inpatient_encounter/verify_recall_ward",
+      "method": "POST",
+      "operationId": "4003301201_1",
+      "summary": "4003301201:获取出区召回审核结果",
+      "description": "",
+      "tags": [
+        "FHIR入院模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/inpatient_encounter_pre_hospital/cancel",
+      "method": "POST",
+      "operationId": "4003300401_3",
+      "summary": "4003300401:取消住院申请单",
+      "description": "",
+      "tags": [
+        "FHIR就诊模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/inpatient_fee/calculate/by_encounter_id",
+      "method": "POST",
+      "operationId": "calculateByEncounterIdUsingPOST_1",
+      "summary": "计算住院患者执行医嘱后欠费情况",
+      "description": "",
+      "tags": [
+        "FHIR入院模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/inpatient_fee_detail/query/by_example",
+      "method": "POST",
+      "operationId": "4003800501_1",
+      "summary": "4003800501:根据住院就诊标识等复合条件查询费用明细",
+      "description": "",
+      "tags": [
+        "FHIR入院模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/inpatient_medical_record_item/query/by_encounter_ids",
+      "method": "POST",
+      "operationId": "queryFeeUsingPOST_1",
+      "summary": "查询病案费用列表",
+      "description": "",
+      "tags": [
+        "FHIR住院病案模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/medicine_picker_enc_info/save",
+      "method": "POST",
+      "operationId": "4003600901_1",
+      "summary": "4003600901:同步更新代配药就诊信息到his",
+      "description": "",
+      "tags": [
+        "FHIR就诊模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/message/parseCvReport",
+      "method": "POST",
+      "operationId": "4003-0714-03_1",
+      "summary": "4003-0714-03:解析危急值报告报文",
+      "description": "",
+      "tags": [
+        "服务交易接口入参转换"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/message/parseInputParamNew",
+      "method": "POST",
+      "operationId": "4003-0714-02_1",
+      "summary": "4003-0714-02:服务交易接口入参转换新",
+      "description": "",
+      "tags": [
+        "服务交易接口入参转换"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/meta/interoperability/allInOne",
+      "method": "POST",
+      "operationId": "allInOneUsingPOST_1",
+      "summary": "互联互通查询",
+      "description": "",
+      "tags": [
+        "互联互通查询"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/order/orderPerform",
+      "method": "POST",
+      "operationId": "4003800801_1",
+      "summary": "4003800801:医嘱执行状态信息服务",
+      "description": "",
+      "tags": [
+        "FHIR医嘱模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/order/orderReissue",
+      "method": "POST",
+      "operationId": "4003800901_3",
+      "summary": "4003800901:医嘱补发",
+      "description": "",
+      "tags": [
+        "FHIR医嘱模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/order/orderSupplyAgain",
+      "method": "POST",
+      "operationId": "4003800701_1",
+      "summary": "4003800701:医嘱信息补发服务",
+      "description": "",
+      "tags": [
+        "FHIR医嘱模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/out_patient/medicalOrderPaid",
+      "method": "POST",
+      "operationId": "4003800101_3",
+      "summary": "4003800101:缴费医嘱【废弃】",
+      "description": "",
+      "tags": [
+        "ESB门诊费用相关API"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/out_patient/outpSpecDiseaMedInfo",
+      "method": "POST",
+      "operationId": "4003900301_3",
+      "summary": "4003900301:门特医保信息",
+      "description": "",
+      "tags": [
+        "医保病人信息"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/out_patient/revokeMedicalOrderPaid",
+      "method": "POST",
+      "operationId": "4003800201_3",
+      "summary": "4003800201:撤费医嘱【废弃】",
+      "description": "",
+      "tags": [
+        "ESB门诊费用相关API"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/outp_med_dispense",
+      "method": "POST",
+      "operationId": "outpatientMedDispenseUsingPOST_1",
+      "summary": "门诊发药",
+      "description": "",
+      "tags": [
+        "门诊发药"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/outp_med_dispense_return",
+      "method": "POST",
+      "operationId": "outpatientMedDispenseReturnUsingPOST_1",
+      "summary": "门诊退药",
+      "description": "",
+      "tags": [
+        "门诊发药"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/outpatient_critical_value/process",
+      "method": "POST",
+      "operationId": "/api/v1/fhir/outpatient_critical_value/process_1",
+      "summary": "/api/v1/fhir/outpatient_critical_value/process:门诊危急值处置通知",
+      "description": "",
+      "tags": [
+        "门诊FHIR危急值反馈"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/outpatient_critical_value/receive",
+      "method": "POST",
+      "operationId": "/api/v1/fhir/outpatient_critical_value/receive_1",
+      "summary": "/api/v1/fhir/outpatient_critical_value/receive:门诊医生危急值反馈",
+      "description": "",
+      "tags": [
+        "门诊FHIR危急值反馈"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/parseInputParam",
+      "method": "POST",
+      "operationId": "4003-0714-01_3",
+      "summary": "4003-0714-01:服务交易接口入参转换",
+      "description": "",
+      "tags": [
+        "服务交易接口入参转换"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/patient_info/register_or_update/confirm",
+      "method": "POST",
+      "operationId": "4003200301_1",
+      "summary": "4003200301:患者建档或更新-调用患者域-待删除请勿调用",
+      "description": "",
+      "tags": [
+        "FHIR患者模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/patient_info/update/by_encounter_id",
+      "method": "POST",
+      "operationId": "4003200201_3",
+      "summary": "4003200201:患者信息变更-encounterId-待删除请勿调用",
+      "description": "",
+      "tags": [
+        "FHIR患者模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/patient_info/update/by_example",
+      "method": "POST",
+      "operationId": "4003200101_1",
+      "summary": "4003200101:患者信息变更-调用患者域",
+      "description": "",
+      "tags": [
+        "FHIR患者模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/patient_nat_info/sync",
+      "method": "POST",
+      "operationId": "4003200201_2",
+      "summary": "4003200201:患者核算检测信息同步",
+      "description": "",
+      "tags": [
+        "FHIR患者模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/pregnancy/add",
+      "method": "POST",
+      "operationId": "4003802001_1",
+      "summary": "4003802001:新增孕产信息",
+      "description": "",
+      "tags": [
+        "孕产信息服务"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/pregnancy/closed_case",
+      "method": "POST",
+      "operationId": "4003802201_1",
+      "summary": "4003802201:孕产卡信息结案",
+      "description": "",
+      "tags": [
+        "孕产信息服务"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/pregnancy/update",
+      "method": "POST",
+      "operationId": "4003802101_1",
+      "summary": "4003802101:更新孕产信息",
+      "description": "",
+      "tags": [
+        "孕产信息服务"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/prepay_amounts/query/by_encounter_ids",
+      "method": "POST",
+      "operationId": "queryByEncounterIdsUsingPOST_1",
+      "summary": "预交金查询",
+      "description": "",
+      "tags": [
+        "FHIR住院预交金模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/record_emr/inpatient_emr/sign_off",
+      "method": "POST",
+      "operationId": "/api/v1/fhir/record_emr/inpatient_emr/sign_off_1",
+      "summary": "/api/v1/fhir/record_emr/inpatient_emr/sign_off:住院电子病历签署发送第三方",
+      "description": "",
+      "tags": [
+        "FHRI记录域电子病历"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/record_emr/outpatient_emr/record",
+      "method": "POST",
+      "operationId": "4003302301_1",
+      "summary": "4003302301:门急诊病历签署发送第三方",
+      "description": "",
+      "tags": [
+        "FHRI记录域电子病历"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/record_emr/outpatient_emr/sign_off",
+      "method": "POST",
+      "operationId": "/api/v1/fhir/record_emr/outpatient_emr/sign_off_1",
+      "summary": "/api/v1/fhir/record_emr/outpatient_emr/sign_off:电子病历签署发送第三方",
+      "description": "",
+      "tags": [
+        "FHRI记录域电子病历"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/referral_apply",
+      "method": "POST",
+      "operationId": "4003400101_1",
+      "summary": "4003400101:转诊申请",
+      "description": "",
+      "tags": [
+        "fhir转诊模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/referral_cancel",
+      "method": "POST",
+      "operationId": "4003400201_1",
+      "summary": "4003400201:转诊撤销",
+      "description": "",
+      "tags": [
+        "fhir转诊模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/refundable_inpatient_bill_detail/query/by_encounter_id",
+      "method": "POST",
+      "operationId": "4003800201_2",
+      "summary": "4003800201:根据就诊标识查询可补记账作废的费用",
+      "description": "",
+      "tags": [
+        "FHIR模块-住院补记账"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/requestLog/parseInputParam",
+      "method": "POST",
+      "operationId": "4003-0714-01_2",
+      "summary": "4003-0714-01:服务交易接口入参转换",
+      "description": "",
+      "tags": [
+        "服务交易接口入参转换"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/resource_billing/query/by_encounter_id",
+      "method": "POST",
+      "operationId": "queryResourceBillingUsingPOST_1",
+      "summary": "获取住院患者资源收费汇总信息",
+      "description": "",
+      "tags": [
+        "FHIR住院费用审核模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/resource_billing_dept/query/by_encounter_id",
+      "method": "POST",
+      "operationId": "queryBillingDeptUsingPOST_1",
+      "summary": "获取住院患者的记账科室列表",
+      "description": "",
+      "tags": [
+        "FHIR住院费用审核模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/resource_billing_detail/query/by_resource_ids",
+      "method": "POST",
+      "operationId": "queryResourceBillingDetailUsingPOST_1",
+      "summary": "根据资源标识列表获取资源的明细信息",
+      "description": "",
+      "tags": [
+        "FHIR住院费用审核模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/return_visit_appoint_cert/save",
+      "method": "POST",
+      "operationId": "4003600801_1",
+      "summary": "4003600801:新增复诊预约单到his",
+      "description": "",
+      "tags": [
+        "FHIR就诊模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/schedule/query/by_ess_nos",
+      "method": "POST",
+      "operationId": "4003400701_1",
+      "summary": "4003400701:批量查询科目排班信息",
+      "description": "",
+      "tags": [
+        "FHIR诊间模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/schedule_number/revoke",
+      "method": "POST",
+      "operationId": "4003902201_1",
+      "summary": "4003902201:号源排班撤销",
+      "description": "",
+      "tags": [
+        "号源排版信息"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/schedule_number/sync",
+      "method": "POST",
+      "operationId": "4003902101_3",
+      "summary": "4003902101:号源排班同步",
+      "description": "",
+      "tags": [
+        "号源排版信息"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/surg_notice/nurse_confirm_turnover",
+      "method": "POST",
+      "operationId": "4003902301_1",
+      "summary": "4003902301:护士站接台确认",
+      "description": "",
+      "tags": [
+        "护士站手术确认"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/surgical_procedure/updated/by_apply_no",
+      "method": "POST",
+      "operationId": "40031000101_1",
+      "summary": "40031000101:手术计划更新",
+      "description": "",
+      "tags": [
+        "FHIR手术申请模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/tongji/drug_info/query",
+      "method": "POST",
+      "operationId": "queryTongJiDrugInfoUsingPOST_1",
+      "summary": "queryTongJiDrugInfo",
+      "description": "",
+      "tags": [
+        "FHIR 同济住院发退药"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/tongji/drug_return/by_example",
+      "method": "POST",
+      "operationId": "queryStaffDictByExampleUsingPOST_1",
+      "summary": "queryStaffDictByExample",
+      "description": "",
+      "tags": [
+        "FHIR 同济住院发退药"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/tongji/drug_return/invalid",
+      "method": "POST",
+      "operationId": "invalidTongJiDrugReturnUsingPOST_1",
+      "summary": "invalidTongJiDrugReturn",
+      "description": "",
+      "tags": [
+        "FHIR 同济住院发退药"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/tongji/drug_return/query",
+      "method": "POST",
+      "operationId": "queryTongJiReturnDrugInfoUsingPOST_1",
+      "summary": "queryTongJiReturnDrugInfo",
+      "description": "",
+      "tags": [
+        "FHIR 同济住院发退药"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/tongji/drug_return/submit",
+      "method": "POST",
+      "operationId": "submitTongJiDrugReturnUsingPOST_1",
+      "summary": "submitTongJiDrugReturn",
+      "description": "",
+      "tags": [
+        "FHIR 同济住院发退药"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/tongji/drug_spec/query",
+      "method": "POST",
+      "operationId": "queryDrugSpecUsingPOST_1",
+      "summary": "queryDrugSpec",
+      "description": "",
+      "tags": [
+        "FHIR 同济住院发退药"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/tongji/patient_info/query",
+      "method": "POST",
+      "operationId": "queryPatientInfoByExampleUsingPOST_1",
+      "summary": "queryPatientInfoByExample",
+      "description": "",
+      "tags": [
+        "FHIR 同济住院发退药"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/transfer_apply",
+      "method": "POST",
+      "operationId": "4003400301_3",
+      "summary": "4003400301:转介申请",
+      "description": "",
+      "tags": [
+        "fhir转诊模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/v2/out/order_account/cancle",
+      "method": "POST",
+      "operationId": "4003701601_1",
+      "summary": "4003701601:门诊医嘱取消记账",
+      "description": "",
+      "tags": [
+        "ESB门诊费用相关API"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/v2/out/order_account/sync",
+      "method": "POST",
+      "operationId": "4003701501_1",
+      "summary": "4003701501:门诊医嘱记账",
+      "description": "",
+      "tags": [
+        "ESB门诊费用相关API"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/verify_fee_info/verify/by_encounter_id",
+      "method": "POST",
+      "operationId": "4003800401_3",
+      "summary": "4003800401:核对住院患者费用信息",
+      "description": "",
+      "tags": [
+        "核对住院患者费用信息"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/win60/bed/query",
+      "method": "POST",
+      "operationId": "4003600101_1",
+      "summary": "4003600101:查询床位信息",
+      "description": "",
+      "tags": [
+        "FHIR就诊模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/win60/diagnosis/sync",
+      "method": "POST",
+      "operationId": "4003500101_1",
+      "summary": "4003500101:诊断模块同步",
+      "description": "",
+      "tags": [
+        "FHIR诊断模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/win60/employee/query/by_org_no",
+      "method": "POST",
+      "operationId": "4003600301_1",
+      "summary": "4003600301:根据科室查询医生信息",
+      "description": "",
+      "tags": [
+        "FHIR就诊模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/win60/encounter_amount/update",
+      "method": "POST",
+      "operationId": "4003600601_5",
+      "summary": "4003600601:就诊金额更新",
+      "description": "",
+      "tags": [
+        "FHIR就诊模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/win60/organization/query/by_employee_no",
+      "method": "POST",
+      "operationId": "4003600201_1",
+      "summary": "4003600201:根据医生查询拟入院科室",
+      "description": "",
+      "tags": [
+        "FHIR就诊模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/win60/preadmission_order/sign_off",
+      "method": "POST",
+      "operationId": "preadmissionOrderSubmittedUsingPOST_1",
+      "summary": "院前医嘱签署",
+      "description": "",
+      "tags": [
+        "FHIR医嘱模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/win60/pull_register_info/by_enc_seq_no",
+      "method": "POST",
+      "operationId": "4003600601_3",
+      "summary": "4003600601:从his拉取挂号信息并重新生成挂号",
+      "description": "",
+      "tags": [
+        "FHIR就诊模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/win60/visited_doctor/changed",
+      "method": "POST",
+      "operationId": "4003600601_4",
+      "summary": "4003600601:接诊医生变更（跨服务接诊）",
+      "description": "",
+      "tags": [
+        "FHIR就诊模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/win60/vital_signs/update",
+      "method": "POST",
+      "operationId": "4003600401_1",
+      "summary": "4003600401:健康摘要更新",
+      "description": "",
+      "tags": [
+        "FHIR就诊模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/win60/vital_signs_inpat/update",
+      "method": "POST",
+      "operationId": "4003600501_1",
+      "summary": "4003600501:住院健康摘要更新",
+      "description": "",
+      "tags": [
+        "FHIR就诊模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/win60account/query/by_biz_role_id",
+      "method": "POST",
+      "operationId": "queryByBizRoleIdUsingPOST_1",
+      "summary": "账号余额查询",
+      "description": "",
+      "tags": [
+        "FHIR账号模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/win60order/query/cli_order_status",
+      "method": "POST",
+      "operationId": "queryCliOrderItemStatusUsingPOST_1",
+      "summary": "查询医嘱项收费状态消息",
+      "description": "",
+      "tags": [
+        "FHIR医嘱模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/win60order/receive",
+      "method": "POST",
+      "operationId": "createOrderUsingPOST_1",
+      "summary": "接收来自win60的医嘱新增消息",
+      "description": "",
+      "tags": [
+        "FHIR医嘱模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/win60order/revoke",
+      "method": "POST",
+      "operationId": "revokeOrderUsingPOST_1",
+      "summary": "接收来自win60的撤销医嘱消息",
+      "description": "",
+      "tags": [
+        "FHIR医嘱模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/win60order/sug/revoke",
+      "method": "POST",
+      "operationId": "revokeSurgNoChargeOrderUsingPOST_1",
+      "summary": "接收来自win60的撤销不计费手术医嘱消息",
+      "description": "",
+      "tags": [
+        "FHIR医嘱模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/win60outpatient/num/query/by/scheduleId",
+      "method": "POST",
+      "operationId": "4003400401_1",
+      "summary": "4003400401:查指定排班的时间段信息",
+      "description": "",
+      "tags": [
+        "FHIR诊间模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/win60outpatient/resource_num/query/by/schedule_id",
+      "method": "POST",
+      "operationId": "4003400801_1",
+      "summary": "4003400801:查指定排班的号源信息",
+      "description": "",
+      "tags": [
+        "FHIR诊间模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/win60outpatient/schedule/query/by/example",
+      "method": "POST",
+      "operationId": "4003400301_2",
+      "summary": "4003400301:查询排班信息",
+      "description": "",
+      "tags": [
+        "FHIR诊间模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/win60refund/orders_detail_charged/get",
+      "method": "POST",
+      "operationId": "findChargedOrderDetailUsingPOST_1",
+      "summary": "获取已收费处方明细",
+      "description": "",
+      "tags": [
+        "FHIR医嘱退费模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/win60refund/orders_refund/cancel",
+      "method": "POST",
+      "operationId": "refundCancelUsingPOST_1",
+      "summary": "医嘱退费申请撤销",
+      "description": "",
+      "tags": [
+        "FHIR医嘱退费模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/win60refund/orders_refund/get",
+      "method": "POST",
+      "operationId": "queryRefundAppliedRecordUsingPOST_1",
+      "summary": "医嘱退费申请记录查询",
+      "description": "",
+      "tags": [
+        "FHIR医嘱退费模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/win60refund/orders_refund/reason/get",
+      "method": "POST",
+      "operationId": "findRefundReasonUsingPOST_1",
+      "summary": "获取退费原因",
+      "description": "",
+      "tags": [
+        "FHIR医嘱退费模块"
+      ]
+    },
+    {
+      "path": "/api/v1/fhir/win60refund/orders_refund/submit",
+      "method": "POST",
+      "operationId": "refundSubmitUsingPOST_1",
+      "summary": "医嘱退费申请",
+      "description": "",
+      "tags": [
+        "FHIR医嘱退费模块"
+      ]
+    },
+    {
+      "path": "/api/v1/record/lite/allRoot",
+      "method": "POST",
+      "operationId": "allRootRecordLiteIdxUsingPOST_1",
+      "summary": "查询全部调用链",
+      "description": "",
+      "tags": [
+        "轻量级调用链"
+      ]
+    },
+    {
+      "path": "/api/v1/record/lite/check",
+      "method": "POST",
+      "operationId": "checkRecordLiteIdxUsingPOST_1",
+      "summary": "查询调用链是否打开",
+      "description": "",
+      "tags": [
+        "轻量级调用链"
+      ]
+    },
+    {
+      "path": "/api/v1/record/lite/close",
+      "method": "POST",
+      "operationId": "closeRecordLiteIdxUsingPOST_1",
+      "summary": "关闭调用链",
+      "description": "",
+      "tags": [
+        "轻量级调用链"
+      ]
+    },
+    {
+      "path": "/api/v1/record/lite/open",
+      "method": "POST",
+      "operationId": "openRecordLiteIdxUsingPOST_1",
+      "summary": "打开调用链",
+      "description": "",
+      "tags": [
+        "轻量级调用链"
+      ]
+    },
+    {
+      "path": "/api/v1/record/lite/searchRoot",
+      "method": "POST",
+      "operationId": "searchRootRecordLiteIdxUsingPOST_1",
+      "summary": "查询调用链",
+      "description": "",
+      "tags": [
+        "轻量级调用链"
+      ]
+    },
+    {
+      "path": "/api/v2/app_coo_config/med_insti_interface/update/by_med_insti_interface_id",
+      "method": "POST",
+      "operationId": "4120-0421-01_1",
+      "summary": "4120-0421-01:根据医疗机构的接口标识修改医疗机构的接口信息",
+      "description": "",
+      "tags": [
+        "客户端接口管理"
+      ]
+    },
+    {
+      "path": "/api/v2/app_coo_config/transaction_subscriber/save",
+      "method": "POST",
+      "operationId": "4120-0630-01_2",
+      "summary": "4120-0630-01:停用FHIR交易",
+      "description": "",
+      "tags": [
+        "订阅方管理"
+      ]
+    },
+    {
+      "path": "/api/v2/coo_config/transaction_subscriber/save",
+      "method": "POST",
+      "operationId": "4120-0630-01_3",
+      "summary": "4120-0630-01:保存交易的订阅方",
+      "description": "",
+      "tags": [
+        "订阅方管理"
+      ]
+    },
+    {
+      "path": "/api/v2/fhir/encounter_insurance/sync",
+      "method": "POST",
+      "operationId": "4003601401_1",
+      "summary": "4003601401:同步就诊医保信息",
+      "description": "",
+      "tags": [
+        "FHIR就诊模块"
+      ]
+    },
+    {
+      "path": "/api/v2/fhir/healthy_fetus_flag/sync",
+      "method": "POST",
+      "operationId": "4003601201_1",
+      "summary": "4003601201:同步健康宝贝标签",
+      "description": "",
+      "tags": [
+        "FHIR就诊模块"
+      ]
+    },
+    {
+      "path": "/api/v2/fhir/inpatient_encounter/save",
+      "method": "POST",
+      "operationId": "4003601101_1",
+      "summary": "4003601101:新增住院申请单V2",
+      "description": "",
+      "tags": [
+        "FHIR就诊模块"
+      ]
+    },
+    {
+      "path": "/api/v2/fhir/inpatient_med_dispense/sync",
+      "method": "POST",
+      "operationId": "4003601601_1",
+      "summary": "4003601601:住院发药申请",
+      "description": "",
+      "tags": [
+        "FHIR发药相关API"
+      ]
+    },
+    {
+      "path": "/api/v2/fhir/outpatient_med_dispense/sync",
+      "method": "POST",
+      "operationId": "4003601501_3",
+      "summary": "4003601501:门诊发药申请",
+      "description": "",
+      "tags": [
+        "FHIR发药相关API"
+      ]
+    },
+    {
+      "path": "/api/v2/fhir/patient_allergy_and_physiological/sync",
+      "method": "POST",
+      "operationId": "4003601701_1",
+      "summary": "4003601701:过敏和生理状态",
+      "description": "",
+      "tags": [
+        "FHIR患者模块"
+      ]
+    },
+    {
+      "path": "/api/v2/fhir/patient_recipient/sync",
+      "method": "POST",
+      "operationId": "4003601301_1",
+      "summary": "4003601301:患者收货信息同步到his",
+      "description": "",
+      "tags": [
+        "FHIR就诊模块"
+      ]
+    },
+    {
+      "path": "/api/v2/fhir/patient_visit_flag/sync",
+      "method": "POST",
+      "operationId": "4003601501_2",
+      "summary": "4003601501:同步患者就诊标记",
+      "description": "",
+      "tags": [
+        "FHIR就诊模块"
+      ]
+    },
+    {
+      "path": "/api/v2/fhir/win60/diagnosis/sync",
+      "method": "POST",
+      "operationId": "4003500102_1",
+      "summary": "4003500102:诊断模块同步（门诊）",
+      "description": "",
+      "tags": [
+        "FHIR诊断模块"
+      ]
+    },
+    {
+      "path": "/api/v2/fhir/win60refund/orders_refund/submit",
+      "method": "POST",
+      "operationId": "submitOrdersRefundUsingPOST_1",
+      "summary": "submitOrdersRefund",
+      "description": "",
+      "tags": [
+        "FHIR医嘱退费模块"
+      ]
+    },
+    {
+      "path": "/fhir/$process-message",
+      "method": "POST",
+      "operationId": "processMessageUsingPOST_1",
+      "summary": "processMessage",
+      "description": "",
+      "tags": [
+        "HIS->CIS"
+      ]
+    },
+    {
+      "path": "/fhir/$search-vital-signs-and-fluid-io-panel",
+      "method": "GET",
+      "operationId": "4195-0000-01_1",
+      "summary": "4195-0000-01:查询患者的体征信息",
+      "description": "",
+      "tags": [
+        "fhir文书模块"
+      ]
+    },
+    {
+      "path": "/fhir/Appointment",
+      "method": "GET",
+      "operationId": "queryAppointmentEncounterForRecordListUsingGET_1",
+      "summary": "queryAppointmentEncounterForRecordList",
+      "description": "",
+      "tags": [
+        "排班预约"
+      ]
+    },
+    {
+      "path": "/fhir/Appointment/$check-in",
+      "method": "POST",
+      "operationId": "appointmentSignInCheckNumberUsingPOST_1",
+      "summary": "appointmentSignInCheckNumber",
+      "description": "",
+      "tags": [
+        "排班预约"
+      ]
+    },
+    {
+      "path": "/fhir/CarePlan",
+      "method": "GET",
+      "operationId": "queryOrderExecForConditionalUsingGET_1",
+      "summary": "queryOrderExecForConditional",
+      "description": "",
+      "tags": [
+        "医嘱查询"
+      ]
+    },
+    {
+      "path": "/fhir/Encounter/$cancel",
+      "method": "POST",
+      "operationId": "cancelRegisterNumberUsingPOST_1",
+      "summary": "cancelRegisterNumber",
+      "description": "",
+      "tags": [
+        "排班预约"
+      ]
+    },
+    {
+      "path": "/fhir/Encounter/$submit",
+      "method": "POST",
+      "operationId": "signInCheckNumberUsingPOST_1",
+      "summary": "signInCheckNumber",
+      "description": "",
+      "tags": [
+        "排班预约"
+      ]
+    },
+    {
+      "path": "/fhir/Schedule",
+      "method": "GET",
+      "operationId": "queryScheduleListForConditionalUsingGET_1",
+      "summary": "queryScheduleListForConditional",
+      "description": "",
+      "tags": [
+        "排班预约"
+      ]
+    },
+    {
+      "path": "/fhir/Slot",
+      "method": "GET",
+      "operationId": "queryNumAggregatedByResourceIdsUsingGET_1",
+      "summary": "queryNumAggregatedByResourceIds",
+      "description": "",
+      "tags": [
+        "排班预约"
+      ]
+    },
+    {
+      "path": "/fhir/Slot/$lock",
+      "method": "POST",
+      "operationId": "lockNumberUsingPOST_1",
+      "summary": "lockNumber",
+      "description": "",
+      "tags": [
+        "排班预约"
+      ]
+    },
+    {
+      "path": "/fhir/Task",
+      "method": "GET",
+      "operationId": "queryOrderExecPlanForConditionalUsingGET_1",
+      "summary": "queryOrderExecPlanForConditional",
+      "description": "",
+      "tags": [
+        "医嘱查询"
+      ]
+    },
+    {
+      "path": "/fhir/ewellmq/$process-message",
+      "method": "POST",
+      "operationId": "processEwellMqMessageUsingPOST_3",
+      "summary": "processEwellMqMessage",
+      "description": "",
+      "tags": [
+        "HIS->CIS"
+      ]
+    },
+    {
+      "path": "/fhir/hxrz/{serviceName}/{hospitalSOID}",
+      "method": "POST",
+      "operationId": "processHuiXinRongZhiMessageUsingPOST_1",
+      "summary": "processHuiXinRongZhiMessage",
+      "description": "",
+      "tags": [
+        "HIS->CIS"
+      ]
+    },
+    {
+      "path": "/fhir/jsonv3/$process-message",
+      "method": "POST",
+      "operationId": "processJsonV3MessageUsingPOST_1",
+      "summary": "processJsonV3Message",
+      "description": "",
+      "tags": [
+        "HIS->CIS"
+      ]
+    },
+    {
+      "path": "/fhir/log/$process-message",
+      "method": "POST",
+      "operationId": "processIntegrationLogMessageUsingPOST_1",
+      "summary": "processIntegrationLogMessage",
+      "description": "",
+      "tags": [
+        "HIS->CIS"
+      ]
+    },
+    {
+      "path": "/fhir/meta/$process-message",
+      "method": "POST",
+      "operationId": "processMetaMessageUsingPOST_1",
+      "summary": "processMetaMessage",
+      "description": "",
+      "tags": [
+        "HIS->CIS"
+      ]
+    },
+    {
+      "path": "/fhir/rui-soft/$process-message",
+      "method": "POST",
+      "operationId": "processRuiSoftMessageUsingPOST_1",
+      "summary": "processRuiSoftMessage",
+      "description": "",
+      "tags": [
+        "HIS->CIS"
+      ]
+    },
+    {
+      "path": "/fhir/v3/$process-message",
+      "method": "POST",
+      "operationId": "processV3MessageUsingPOST_1",
+      "summary": "processV3Message",
+      "description": "",
+      "tags": [
+        "HIS->CIS"
+      ]
+    },
+    {
+      "path": "/framework/jetty/session/cache/clean/all",
+      "method": "POST",
+      "operationId": "cleanAllSessionsUsingPOST_1",
+      "summary": "清理所有上下文的Session",
+      "description": "",
+      "tags": [
+        "框架:Jetty信息"
+      ]
+    },
+    {
+      "path": "/framework/jetty/session/cache/clean/context",
+      "method": "POST",
+      "operationId": "cleanSessionsByContextUsingPOST_1",
+      "summary": "清理指定上下文的所有Session",
+      "description": "",
+      "tags": [
+        "框架:Jetty信息"
+      ]
+    },
+    {
+      "path": "/framework/jetty/session/cache/clean/expired",
+      "method": "POST",
+      "operationId": "cleanExpiredSessionsUsingPOST_1",
+      "summary": "清理过期的Session",
+      "description": "",
+      "tags": [
+        "框架:Jetty信息"
+      ]
+    },
+    {
+      "path": "/framework/jetty/session/cache/housekeeper/config",
+      "method": "GET",
+      "operationId": "configHouseKeeperUsingGET_1",
+      "summary": "配置Jetty Session的HouseKeeper清理时间间隔",
+      "description": "",
+      "tags": [
+        "框架:Jetty信息"
+      ]
+    },
+    {
+      "path": "/framework/jetty/session/cache/housekeeper/config",
+      "method": "POST",
+      "operationId": "configHouseKeeperUsingPOST_1",
+      "summary": "配置Jetty Session的HouseKeeper清理时间间隔",
+      "description": "",
+      "tags": [
+        "框架:Jetty信息"
+      ]
+    },
+    {
+      "path": "/framework/jetty/session/cache/housekeeper/trigger",
+      "method": "POST",
+      "operationId": "triggerHouseKeeperUsingPOST_1",
+      "summary": "手动触发HouseKeeper清理任务",
+      "description": "",
+      "tags": [
+        "框架:Jetty信息"
+      ]
+    },
+    {
+      "path": "/framework/jetty/session/cache/inactive/config",
+      "method": "GET",
+      "operationId": "configSessionCacheMaxInactiveIntervalUsingGET_1",
+      "summary": "配置Jetty Session Cache的MaxInactiveInterval时间间隔",
+      "description": "",
+      "tags": [
+        "框架:Jetty信息"
+      ]
+    },
+    {
+      "path": "/framework/jetty/session/cache/inactive/config",
+      "method": "POST",
+      "operationId": "configSessionCacheMaxInactiveIntervalUsingPOST_1",
+      "summary": "配置Jetty Session Cache的MaxInactiveInterval时间间隔",
+      "description": "",
+      "tags": [
+        "框架:Jetty信息"
+      ]
+    },
+    {
+      "path": "/framework/jetty/session/cache/info",
+      "method": "GET",
+      "operationId": "queryJettySessionCacheInfoUsingGET_1",
+      "summary": "查询Jetty Session缓存信息",
+      "description": "",
+      "tags": [
+        "框架:Jetty信息"
+      ]
+    },
+    {
+      "path": "/framework/jetty/session/cache/info",
+      "method": "POST",
+      "operationId": "queryJettySessionCacheInfoUsingPOST_1",
+      "summary": "查询Jetty Session缓存信息",
+      "description": "",
+      "tags": [
+        "框架:Jetty信息"
+      ]
+    },
+    {
+      "path": "/framework/service/akso/check/queryAll",
+      "method": "POST",
+      "operationId": "getAllCheckInfoUsingPOST_1",
+      "summary": "getAllCheckInfo",
+      "description": "",
+      "tags": [
+        "框架:akso检查"
+      ]
+    },
+    {
+      "path": "/framework/service/aopInfo/queryAll",
+      "method": "POST",
+      "operationId": "getAllUsingPOST_2",
+      "summary": "getAll",
+      "description": "",
+      "tags": [
+        "框架:aop信息"
+      ]
+    },
+    {
+      "path": "/framework/service/apiInfo/queryAll",
+      "method": "POST",
+      "operationId": "getAllUsingPOST_3",
+      "summary": "getAll",
+      "description": "",
+      "tags": [
+        "框架:api信息"
+      ]
+    },
+    {
+      "path": "/framework/service/apiJar/queryAll",
+      "method": "POST",
+      "operationId": "findAllJarFilesUsingPOST_1",
+      "summary": "findAllJarFiles",
+      "description": "",
+      "tags": [
+        "框架:api信息"
+      ]
+    },
+    {
+      "path": "/framework/service/feign/urlOfClassMappingInfo",
+      "method": "POST",
+      "operationId": "getUrlOfClassMappingInfoUsingPOST_1",
+      "summary": "getUrlOfClassMappingInfo",
+      "description": "",
+      "tags": [
+        "框架:feign信息"
+      ]
+    },
+    {
+      "path": "/framework/service/fix/reflect",
+      "method": "POST",
+      "operationId": "reflectUsingPOST_1",
+      "summary": "reflect",
+      "description": "",
+      "tags": [
+        "框架:修复工具"
+      ]
+    },
+    {
+      "path": "/framework/service/nginx/queryAll",
+      "method": "POST",
+      "operationId": "getAllNginxConfigUsingPOST_1",
+      "summary": "getAllNginxConfig",
+      "description": "",
+      "tags": [
+        "框架:nginx配置"
+      ]
+    },
+    {
+      "path": "/framework/service/nginx/upstream/queryAll",
+      "method": "POST",
+      "operationId": "getAllNginxUpstreamConfigUsingPOST_1",
+      "summary": "getAllNginxUpstreamConfig",
+      "description": "",
+      "tags": [
+        "框架:nginx配置"
+      ]
+    },
+    {
+      "path": "/framework/service/systemVersion/queryAll",
+      "method": "POST",
+      "operationId": "queryAllEnvUsingPOST_1",
+      "summary": "queryAllEnv",
+      "description": "",
+      "tags": [
+        "框架:迭代环境配置"
+      ]
+    },
+    {
+      "path": "/framework/service/xxljob/queryAll",
+      "method": "POST",
+      "operationId": "getAllXxlJobTriggerInfoUsingPOST_1",
+      "summary": "getAllXxlJobTriggerInfo",
+      "description": "",
+      "tags": [
+        "框架:xxl-job配置"
+      ]
+    },
+    {
+      "path": "/rpc/fhir/ewellmq/$process-message",
+      "method": "POST",
+      "operationId": "processEwellMqMessageUsingPOST_2",
+      "summary": "processEwellMqMessage",
+      "description": "",
+      "tags": [
+        "HIS->CIS"
+      ]
+    },
+    {
+      "path": "/unauth/api/v1/app_coo_config/fhir/transaction_request_log/parseMessage",
+      "method": "POST",
+      "operationId": "4120-0711-02_1",
+      "summary": "4120-0711-02:FHIR服务交易接口入参转换",
+      "description": "",
+      "tags": [
+        "fhir日志"
+      ]
+    },
+    {
+      "path": "/unauth/api/v1/app_coo_config/fhir_transaction/config/check/fhirServiceJar",
+      "method": "POST",
+      "operationId": "4120-0713-01_5",
+      "summary": "4120-0713-01:验证Fhir服务JAR包",
+      "description": "",
+      "tags": [
+        "订阅方管理"
+      ]
+    },
+    {
+      "path": "/unauth/api/v1/app_coo_config/interface/query/by_biz_event_id",
+      "method": "POST",
+      "operationId": "4120-0288-01_1",
+      "summary": "queryInterfaceByBizEventId",
+      "description": "",
+      "tags": [
+        "客户端接口管理"
+      ]
+    },
+    {
+      "path": "/unauth/api/v1/app_coo_config/interface/query/by_type_code",
+      "method": "POST",
+      "operationId": "4120-0287-01_3",
+      "summary": "queryInterfaceByTypeCode",
+      "description": "",
+      "tags": [
+        "客户端接口管理"
+      ]
+    },
+    {
+      "path": "/unauth/api/v1/app_coo_config/interface_info/query/all",
+      "method": "POST",
+      "operationId": "4120-0285-01_1",
+      "summary": "4120-0285-01:接口信息查询",
+      "description": "",
+      "tags": [
+        "客户端接口管理"
+      ]
+    },
+    {
+      "path": "/unauth/api/v1/app_coo_configenabled_med_insti_interface/query/all",
+      "method": "POST",
+      "operationId": "4120-0284-01_1",
+      "summary": "4120-0284-01:获取已启用并且监听事件的接口列表",
+      "description": "",
+      "tags": [
+        "客户端接口管理"
+      ]
+    }
+  ],
+  "group": "default",
+  "sourceUrl": "http://172.16.9.105:9730/v2/api-docs",
+  "contentHash": "485faa7b58fc01a5"
+}

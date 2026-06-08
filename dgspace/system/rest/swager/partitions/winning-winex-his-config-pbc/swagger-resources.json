@@ -1,0 +1,44 @@
+[
+  {
+    "name": "ccp.server",
+    "url": "/v2/api-docs?group=ccp.server",
+    "swaggerVersion": "2.0",
+    "location": "/v2/api-docs?group=ccp.server"
+  },
+  {
+    "name": "default",
+    "url": "/v2/api-docs",
+    "swaggerVersion": "2.0",
+    "location": "/v2/api-docs"
+  },
+  {
+    "name": "winex.appfw",
+    "url": "/v2/api-docs?group=winex.appfw",
+    "swaggerVersion": "2.0",
+    "location": "/v2/api-docs?group=winex.appfw"
+  },
+  {
+    "name": "winning-app-finance-mdm",
+    "url": "/v2/api-docs?group=winning-app-finance-mdm",
+    "swaggerVersion": "2.0",
+    "location": "/v2/api-docs?group=winning-app-finance-mdm"
+  },
+  {
+    "name": "winning-finance-mdm",
+    "url": "/v2/api-docs?group=winning-finance-mdm",
+    "swaggerVersion": "2.0",
+    "location": "/v2/api-docs?group=winning-finance-mdm"
+  },
+  {
+    "name": "winning-mas-his-encounter",
+    "url": "/v2/api-docs?group=winning-mas-his-encounter",
+    "swaggerVersion": "2.0",
+    "location": "/v2/api-docs?group=winning-mas-his-encounter"
+  },
+  {
+    "name": "winning-winex-material-basic",
+    "url": "/v2/api-docs?group=winning-winex-material-basic",
+    "swaggerVersion": "2.0",
+    "location": "/v2/api-docs?group=winning-winex-material-basic"
+  }
+]

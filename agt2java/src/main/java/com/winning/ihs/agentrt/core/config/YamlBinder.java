@@ -102,6 +102,9 @@ class YamlBinder {
             // Job
             ExtendedConfigBinder.bindJob(props, (Map<String, Object>) root.get("job"));
 
+            // Rest (Akso microservice catalog)
+            ExtendedConfigBinder.bindRest(props, root);
+
         } catch (RuntimeException e) {
             throw e;
         } catch (Exception e) {

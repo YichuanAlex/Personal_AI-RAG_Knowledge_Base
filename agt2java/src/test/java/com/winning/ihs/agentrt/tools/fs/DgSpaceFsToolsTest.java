@@ -149,6 +149,8 @@ class DgSpaceFsToolsTest {
             props.setRootDir(tempDir.toString());
             props.getDgSpace().setRepoRoot("dspace");
             props.getDgSpace().getAgents().setEnabled(true);
+            props.getDgSpace().getAgents().setUrl("file:///test-agents");
+            props.getDgSpace().getSystem().setUrl("file:///test-system");
 
             Path wspace = tempDir.resolve("dspace/wspace");
             Files.createDirectories(wspace);

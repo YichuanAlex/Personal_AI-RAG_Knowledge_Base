@@ -1,0 +1,10 @@
+code: "winning-winex-his-config-pbc"
+regFrom: "winning-winex-his-config-pbc"
+endpoint:
+  address: "172.16.9.105"
+  port: 8820
+  serviceId: "winning-winex-his-config-pbc-172-16-9-105-8820"
+  node: "172.16.9.104"
+swaggerPath: "/v2/api-docs"
+syncedAt: "2026-06-08T07:35:57Z"
+consulHost: "172.16.9.104"

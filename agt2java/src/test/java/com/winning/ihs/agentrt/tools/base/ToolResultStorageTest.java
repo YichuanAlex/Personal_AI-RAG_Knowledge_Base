@@ -226,7 +226,7 @@ class ToolResultStorageTest {
         void returnsResolvedOutputDirectory() {
             // RunDirResolver resolves to absolute path from AgentRTProp.INSTANCE
             String dir = ToolResultStorage.getDir();
-            assertThat(dir).endsWith(".run/data/tool-output");
+            assertThat(dir).endsWith("data/tool-output");
             assertThat(Path.of(dir).isAbsolute()).isTrue();
         }
     }

@@ -45,6 +45,11 @@ import com.winning.ihs.agentrt.tools.mcp.McpStatusTool;
 import com.winning.ihs.agentrt.tools.mcp.McpSearchTool;
 import com.winning.ihs.agentrt.tools.cli.CliToolBridgeTool;
 import com.winning.ihs.agentrt.tools.cli.CliToolSearchTool;
+import com.winning.ihs.agentrt.tools.rest.RestCallBridgeTool;
+import com.winning.ihs.agentrt.tools.rest.RestHelpTool;
+import com.winning.ihs.agentrt.tools.rest.RestListServicesTool;
+import com.winning.ihs.agentrt.tools.rest.RestSearchTool;
+import com.winning.ihs.agentrt.tools.rest.RestStatusTool;
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.ai.support.ToolCallbacks;
 
@@ -74,6 +79,11 @@ public class ToolRegistry {
         InteractService.INSTANCE.init(AgentRTProp.INSTANCE);
         new CliToolSearchTool();
         new CliToolBridgeTool();
+        new RestStatusTool();
+        new RestListServicesTool();
+        new RestSearchTool();
+        new RestHelpTool();
+        new RestCallBridgeTool();
 
         List<ToolCallback> callbacks = new ArrayList<>();
         callbacks.add(new CallbackInvoke(ToolCallbacks.from(new BashTool())[0], BashTool.prompt()));
@@ -102,6 +112,11 @@ public class ToolRegistry {
         callbacks.add(new CallbackInvoke(ToolCallbacks.from(new McpCallBridgeTool())[0], McpCallBridgeTool.prompt()));
         callbacks.add(new CallbackInvoke(ToolCallbacks.from(new CliToolSearchTool())[0], CliToolSearchTool.prompt()));
         callbacks.add(new CallbackInvoke(ToolCallbacks.from(new CliToolBridgeTool())[0], CliToolBridgeTool.prompt()));
+        callbacks.add(new CallbackInvoke(ToolCallbacks.from(new RestStatusTool())[0], RestStatusTool.prompt()));
+        callbacks.add(new CallbackInvoke(ToolCallbacks.from(new RestListServicesTool())[0], RestListServicesTool.prompt()));
+        callbacks.add(new CallbackInvoke(ToolCallbacks.from(new RestSearchTool())[0], RestSearchTool.prompt()));
+        callbacks.add(new CallbackInvoke(ToolCallbacks.from(new RestHelpTool())[0], RestHelpTool.prompt()));
+        callbacks.add(new CallbackInvoke(ToolCallbacks.from(new RestCallBridgeTool())[0], RestCallBridgeTool.prompt()));
         callbacks.add(new CallbackInvoke(ToolCallbacks.from(new ApplyPatchTool())[0], ApplyPatchTool.prompt()));
         callbacks.add(new CallbackInvoke(ToolCallbacks.from(new BatchTool())[0], BatchTool.prompt()));
         callbacks.add(new CallbackInvoke(ToolCallbacks.from(new TaskTool())[0], TaskTool.prompt()));

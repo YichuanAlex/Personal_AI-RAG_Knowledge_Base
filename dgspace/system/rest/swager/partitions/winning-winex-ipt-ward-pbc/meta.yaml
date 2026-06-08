@@ -1,0 +1,10 @@
+code: "winning-winex-ipt-ward-pbc"
+regFrom: "winning-winex-ipt-ward-pbc"
+endpoint:
+  address: "172.16.9.120"
+  port: 9380
+  serviceId: "winning-winex-ipt-ward-pbc-172-16-9-120-9380"
+  node: "172.16.9.104"
+swaggerPath: "/v2/api-docs"
+syncedAt: "2026-06-08T07:39:04Z"
+consulHost: "172.16.9.104"

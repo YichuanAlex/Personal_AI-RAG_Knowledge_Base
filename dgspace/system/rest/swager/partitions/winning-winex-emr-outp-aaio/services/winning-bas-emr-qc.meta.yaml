@@ -1,0 +1,13 @@
+consulServiceName: "winning-bas-emr-qc"
+mappedSwaggerGroup: "default"
+endpoint:
+  address: "172.16.9.114"
+  port: 9580
+  serviceId: "winning-winex-emr-outp-aaio-172-16-9-114-9580"
+  node: "172.16.9.104"
+pathCount: 2134
+operationCount: 2138
+info:
+  description: "Api文档"
+  version: "1.0"
+  title: "Winning Doc"

@@ -1,0 +1,628 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "description": "Api文档",
+    "version": "1.0",
+    "title": "Winning Doc"
+  },
+  "host": "172.16.9.107:6475",
+  "basePath": "/",
+  "pathCount": 56,
+  "operationCount": 56,
+  "tagCount": 12,
+  "tags": [
+    {
+      "name": "业务数据网关--住院临床-健康教育",
+      "description": "Nis Nhe Controller"
+    },
+    {
+      "name": "业务数据网关--住院临床-手麻手术信息查询-平台2.0",
+      "description": "Narcosis Surgery Controller"
+    },
+    {
+      "name": "业务数据网关--住院临床-护理交接班-交接记录",
+      "description": "Nis Handover Controller"
+    },
+    {
+      "name": "业务数据网关--住院临床-护理文书-体征信息",
+      "description": "Nis Chart Controller"
+    },
+    {
+      "name": "业务数据网关--住院临床-护理文书-归档对接esb",
+      "description": "Nis Chart Archived Esb Controller"
+    },
+    {
+      "name": "业务数据网关--住院临床-护理文书-护理观察记录",
+      "description": "Nis Observe Record Controller"
+    },
+    {
+      "name": "业务数据网关--住院临床-护理文书-护理计划",
+      "description": "Nis Ncp Controller"
+    },
+    {
+      "name": "业务数据网关--住院临床-护理文书-数据查询",
+      "description": "Nis Chart Main Value Controller"
+    },
+    {
+      "name": "业务数据网关--住院临床-护理文书-病历信息",
+      "description": "Nis Chart Emr Pdf Controller"
+    },
+    {
+      "name": "业务数据网关--住院临床-护理文书-皮肤管理",
+      "description": "Nis Skin Gateway Controller"
+    },
+    {
+      "name": "业务数据网关--住院临床-护理管理-质量检查",
+      "description": "Nis Nqc Controller"
+    },
+    {
+      "name": "业务数据网关--体温单信息同步",
+      "description": "Nis Temp Chart Controller"
+    }
+  ],
+  "operations": [
+    {
+      "path": "/api/v1/biz_gateway/ipt/chart_assess_sheet_summary/query/by_example",
+      "method": "POST",
+      "operationId": "4221-1504-01",
+      "summary": "4221-1504-01:查询患者住院评估单量表信息概览",
+      "description": "",
+      "tags": [
+        "业务数据网关--住院临床-护理文书-体征信息"
+      ]
+    },
+    {
+      "path": "/api/v1/biz_gateway/ipt/nis_vital_signs/query/by_example",
+      "method": "POST",
+      "operationId": "4221-1502-01",
+      "summary": "4221-1502-01:查询患者住院体征信息",
+      "description": "",
+      "tags": [
+        "业务数据网关--住院临床-护理文书-体征信息"
+      ]
+    },
+    {
+      "path": "/api/v1/biz_gateway/ipt/nms/nqc_nurse_check_info/query/by_example",
+      "method": "POST",
+      "operationId": "4199-2026-02",
+      "summary": "4199-2026-02:质量检查-护士长手册提取病区护士的质量检查扣分情况",
+      "description": "",
+      "tags": [
+        "业务数据网关--住院临床-护理管理-质量检查"
+      ]
+    },
+    {
+      "path": "/api/v1/biz_gateway/ipt/nms/nqc_quality_control_info/query/by_example",
+      "method": "POST",
+      "operationId": "4199-2025-02",
+      "summary": "4199-2025-02:质量检查-护士长手册提取病区护理质控扣分信息",
+      "description": "",
+      "tags": [
+        "业务数据网关--住院临床-护理管理-质量检查"
+      ]
+    },
+    {
+      "path": "/api/v2/biz_gateway/ipt/chart_adverse_event/save",
+      "method": "POST",
+      "operationId": "4199-2135-02",
+      "summary": "4199-2135-02:不良事件-保存不良事件记录",
+      "description": "",
+      "tags": [
+        "业务数据网关--住院临床-护理文书-体征信息"
+      ]
+    },
+    {
+      "path": "/api/v2/biz_gateway/ipt/chart_adverse_event/update/ae/status",
+      "method": "POST",
+      "operationId": "4199-2136-02",
+      "summary": "4199-2136-02:不良事件-更新不良事件记录状态",
+      "description": "",
+      "tags": [
+        "业务数据网关--住院临床-护理文书-体征信息"
+      ]
+    },
+    {
+      "path": "/api/v2/biz_gateway/ipt/chart_adverse_event/update/outcome",
+      "method": "POST",
+      "operationId": "4199-2137-02",
+      "summary": "4199-2137-02:不良事件-更新不良事件转归",
+      "description": "",
+      "tags": [
+        "业务数据网关--住院临床-护理文书-体征信息"
+      ]
+    },
+    {
+      "path": "/api/v2/biz_gateway/ipt/chart_emr_pdf_content/query/by_example",
+      "method": "POST",
+      "operationId": "4199-2199-03",
+      "summary": "4199-2199-03:查询文书病历内容",
+      "description": "",
+      "tags": [
+        "业务数据网关--住院临床-护理文书-病历信息"
+      ]
+    },
+    {
+      "path": "/api/v2/biz_gateway/ipt/chart_emr_pdf_sign/save",
+      "method": "POST",
+      "operationId": "4199-2199-05",
+      "summary": "4199-2199-05:保存患者签名信息",
+      "description": "",
+      "tags": [
+        "业务数据网关--住院临床-护理文书-病历信息"
+      ]
+    },
+    {
+      "path": "/api/v2/biz_gateway/ipt/chart_emr_pdf_sign/shca/save",
+      "method": "POST",
+      "operationId": "4199-2199-07",
+      "summary": "4199-2199-07:保存患者签名信息（上海CA）",
+      "description": "",
+      "tags": [
+        "业务数据网关--住院临床-护理文书-病历信息"
+      ]
+    },
+    {
+      "path": "/api/v2/biz_gateway/ipt/chart_emr_pdf_sign_element/query/by_example",
+      "method": "POST",
+      "operationId": "4199-2199-04",
+      "summary": "4199-2199-04:查询文书病历内容",
+      "description": "",
+      "tags": [
+        "业务数据网关--住院临床-护理文书-病历信息"
+      ]
+    },
+    {
+      "path": "/api/v2/biz_gateway/ipt/chart_main_class/create/pdf",
+      "method": "POST",
+      "operationId": "4199-2198-02",
+      "summary": "4199-2198-02:文书pfd-生成文书pdf",
+      "description": "",
+      "tags": [
+        "业务数据网关--住院临床-护理文书-体征信息"
+      ]
+    },
+    {
+      "path": "/api/v2/biz_gateway/ipt/chart_main_class/query/pdf",
+      "method": "POST",
+      "operationId": "4199-2199-02",
+      "summary": "4199-2199-02:文书pfd-查询文书pdf",
+      "description": "",
+      "tags": [
+        "业务数据网关--住院临床-护理文书-体征信息"
+      ]
+    },
+    {
+      "path": "/api/v2/biz_gateway/ipt/chart_main_encounter/sign/sync",
+      "method": "POST",
+      "operationId": "4199-2222-04",
+      "summary": "4199-2222-04:写入患者签名保存表",
+      "description": "",
+      "tags": [
+        "业务数据网关--住院临床-护理文书-体征信息"
+      ]
+    },
+    {
+      "path": "/api/v2/biz_gateway/ipt/chart_main_value/query/by_example",
+      "method": "POST",
+      "operationId": "4199-2404-03",
+      "summary": "4199-2404-03:查询患者文书数据",
+      "description": "",
+      "tags": [
+        "业务数据网关--住院临床-护理文书-数据查询"
+      ]
+    },
+    {
+      "path": "/api/v2/biz_gateway/ipt/chart_recall_archived/operation",
+      "method": "POST",
+      "operationId": "4199-2199-08",
+      "summary": "4199-2199-08:护理文书归档召回操作（申请/审核通过/审核驳回）",
+      "description": "",
+      "tags": [
+        "业务数据网关--住院临床-护理文书-体征信息"
+      ]
+    },
+    {
+      "path": "/api/v2/biz_gateway/ipt/connectivity/query",
+      "method": "POST",
+      "operationId": "4199-2207-02",
+      "summary": "4199-2207-02:互联互通统一接口查询(数据中台->护理文书)",
+      "description": "",
+      "tags": [
+        "业务数据网关--体温单信息同步"
+      ]
+    },
+    {
+      "path": "/api/v2/biz_gateway/ipt/hemodialysis_signs/query/by_example",
+      "method": "POST",
+      "operationId": "4199-2069-02",
+      "summary": "4199-2069-02:查询护理体征（血透）",
+      "description": "",
+      "tags": [
+        "业务数据网关--住院临床-护理文书-体征信息"
+      ]
+    },
+    {
+      "path": "/api/v2/biz_gateway/ipt/icu_signs/query/by_example",
+      "method": "POST",
+      "operationId": "4199-2068-02",
+      "summary": "4199-2068-02:查询护理体征（ICU）",
+      "description": "",
+      "tags": [
+        "业务数据网关--住院临床-护理文书-体征信息"
+      ]
+    },
+    {
+      "path": "/api/v2/biz_gateway/ipt/inpatientKeyType/save",
+      "method": "POST",
+      "operationId": "4199-2405-01",
+      "summary": "4199-2405-01:保存病人重点标签",
+      "description": "",
+      "tags": [
+        "业务数据网关--住院临床-护理文书-体征信息"
+      ]
+    },
+    {
+      "path": "/api/v2/biz_gateway/ipt/inspect_retention_remind/specimen_collection",
+      "method": "POST",
+      "operationId": "4199-2121-02",
+      "summary": "4199-2121-02:检验系统对接-护理检验标本提醒采集操作",
+      "description": "",
+      "tags": [
+        "业务数据网关--住院临床-护理文书-体征信息"
+      ]
+    },
+    {
+      "path": "/api/v2/biz_gateway/ipt/narcosis_surgery/sync",
+      "method": "POST",
+      "operationId": "4199-2404-04",
+      "summary": "4199-2404-04:查询手麻系统手术信息V2.0",
+      "description": "",
+      "tags": [
+        "业务数据网关--住院临床-手麻手术信息查询-平台2.0"
+      ]
+    },
+    {
+      "path": "/api/v2/biz_gateway/ipt/ncp_exec_value/query/physical",
+      "method": "POST",
+      "operationId": "4199-2223-01",
+      "summary": "4199-2223-01:根据病区查询体征待办数据",
+      "description": "",
+      "tags": [
+        "业务数据网关--住院临床-护理文书-护理计划"
+      ]
+    },
+    {
+      "path": "/api/v2/biz_gateway/ipt/ncp_simple/list/by_example",
+      "method": "POST",
+      "operationId": "4199-2043-02",
+      "summary": "4199-2043-02:查询护理计划",
+      "description": "",
+      "tags": [
+        "业务数据网关--住院临床-护理文书-体征信息"
+      ]
+    },
+    {
+      "path": "/api/v2/biz_gateway/ipt/nis_chart/esb/archived",
+      "method": "POST",
+      "operationId": "4199-2199-11",
+      "summary": "4199-2199-11:第三方通知护理文书归档（通过esb）",
+      "description": "",
+      "tags": [
+        "业务数据网关--住院临床-护理文书-归档对接esb"
+      ]
+    },
+    {
+      "path": "/api/v2/biz_gateway/ipt/nis_chart/esb/archived_recall",
+      "method": "POST",
+      "operationId": "4199-2199-12",
+      "summary": "4199-2199-12:召回申请第三方审核通知（通过esb）",
+      "description": "",
+      "tags": [
+        "业务数据网关--住院临床-护理文书-归档对接esb"
+      ]
+    },
+    {
+      "path": "/api/v2/biz_gateway/ipt/nis_chart/sync",
+      "method": "POST",
+      "operationId": "4199-2222-02",
+      "summary": "4199-2222-02:按概念同步护理文书-通用",
+      "description": "",
+      "tags": [
+        "业务数据网关--住院临床-护理文书-体征信息"
+      ]
+    },
+    {
+      "path": "/api/v2/biz_gateway/ipt/nis_chart/sync/batch_charts",
+      "method": "POST",
+      "operationId": "4199-2222-03",
+      "summary": "4199-2222-03:按概念同步护理文书-通用-批量多文书",
+      "description": "",
+      "tags": [
+        "业务数据网关--住院临床-护理文书-体征信息"
+      ]
+    },
+    {
+      "path": "/api/v2/biz_gateway/ipt/nis_chart_blood_sugar/save",
+      "method": "POST",
+      "operationId": "4199-2074-02",
+      "summary": "4199-2074-02:写入护理文书-血糖单",
+      "description": "",
+      "tags": [
+        "业务数据网关--住院临床-护理文书-体征信息"
+      ]
+    },
+    {
+      "path": "/api/v2/biz_gateway/ipt/nis_chart_file/push",
+      "method": "POST",
+      "operationId": "4199-2199-10",
+      "summary": "4199-2199-10:通知护理文书推送",
+      "description": "",
+      "tags": [
+        "业务数据网关--住院临床-护理文书-体征信息"
+      ]
+    },
+    {
+      "path": "/api/v2/biz_gateway/ipt/nis_chart_record/query/by_example",
+      "method": "POST",
+      "operationId": "4199-2176-02",
+      "summary": "4199-2176-02:5x护理管理对接-文书记录",
+      "description": "",
+      "tags": [
+        "业务数据网关--住院临床-护理文书-体征信息"
+      ]
+    },
+    {
+      "path": "/api/v2/biz_gateway/ipt/nis_chart_record/query/filter/by_example",
+      "method": "POST",
+      "operationId": "4199-2138-02",
+      "summary": "4199-2138-02:5x护理管理对接-查询文书记录（对接5X文书压疮记录单，过滤已经被上报过的压疮记录）",
+      "description": "",
+      "tags": [
+        "业务数据网关--住院临床-护理文书-体征信息"
+      ]
+    },
+    {
+      "path": "/api/v2/biz_gateway/ipt/nis_handover/day_records/get",
+      "method": "POST",
+      "operationId": "4199-2038-02",
+      "summary": "4199-2038-02:根据病区代码、日期返回患者交班信息列表",
+      "description": "",
+      "tags": [
+        "业务数据网关--住院临床-护理交接班-交接记录"
+      ]
+    },
+    {
+      "path": "/api/v2/biz_gateway/ipt/nis_handover/day_statistics/get",
+      "method": "POST",
+      "operationId": "4199-2039-02",
+      "summary": "4199-2039-02:根据病区代码、日期返回病区交班统计信息",
+      "description": "",
+      "tags": [
+        "业务数据网关--住院临床-护理交接班-交接记录"
+      ]
+    },
+    {
+      "path": "/api/v2/biz_gateway/ipt/nis_nhe/pub_main/query/by_example",
+      "method": "POST",
+      "operationId": "4199-2064-02",
+      "summary": "4199-2064-02:健康教育宣讲主记录查询",
+      "description": "",
+      "tags": [
+        "业务数据网关--住院临床-健康教育"
+      ]
+    },
+    {
+      "path": "/api/v2/biz_gateway/ipt/nis_nhe/pub_main/remind_message_push",
+      "method": "POST",
+      "operationId": "4199-2071-02",
+      "summary": "4199-2071-02:护理健康教育知识宣讲主记录消息推送",
+      "description": "",
+      "tags": [
+        "业务数据网关--住院临床-健康教育"
+      ]
+    },
+    {
+      "path": "/api/v2/biz_gateway/ipt/nis_nhe/pub_main/update_feedback_result",
+      "method": "POST",
+      "operationId": "4199-2065-02",
+      "summary": "4199-2065-02:护理健康教育知识宣讲主记录反馈状态更新",
+      "description": "",
+      "tags": [
+        "业务数据网关--住院临床-健康教育"
+      ]
+    },
+    {
+      "path": "/api/v2/biz_gateway/ipt/nis_nqc/org_problem/penalty_count/query",
+      "method": "POST",
+      "operationId": "4199-2053-02",
+      "summary": "4199-2053-02:获取病区问题汇总-问题数量",
+      "description": "",
+      "tags": [
+        "业务数据网关--住院临床-护理管理-质量检查"
+      ]
+    },
+    {
+      "path": "/api/v2/biz_gateway/ipt/nis_nqc/org_problem/score_deduction/query",
+      "method": "POST",
+      "operationId": "4199-2052-02",
+      "summary": "4199-2052-02:获取病区问题汇总-扣分情况",
+      "description": "",
+      "tags": [
+        "业务数据网关--住院临床-护理管理-质量检查"
+      ]
+    },
+    {
+      "path": "/api/v2/biz_gateway/ipt/nis_nqc/organization/query",
+      "method": "POST",
+      "operationId": "4199-2057-02",
+      "summary": "4199-2057-02:护理质量检查查询组织架构节点",
+      "description": "",
+      "tags": [
+        "业务数据网关--住院临床-护理管理-质量检查"
+      ]
+    },
+    {
+      "path": "/api/v2/biz_gateway/ipt/nis_nqc/personal_problem/score_deduction/query",
+      "method": "POST",
+      "operationId": "4199-2051-02",
+      "summary": "4199-2051-02:获取个人问题汇总-扣分情况",
+      "description": "",
+      "tags": [
+        "业务数据网关--住院临床-护理管理-质量检查"
+      ]
+    },
+    {
+      "path": "/api/v2/biz_gateway/ipt/nis_nqc/rectify/detail/query",
+      "method": "POST",
+      "operationId": "4199-2062-02",
+      "summary": "4199-2062-02:护理质量检查-查询整改任务详情",
+      "description": "",
+      "tags": [
+        "业务数据网关--住院临床-护理管理-质量检查"
+      ]
+    },
+    {
+      "path": "/api/v2/biz_gateway/ipt/nis_nqc/rectify/issue",
+      "method": "POST",
+      "operationId": "4199-2063-02",
+      "summary": "4199-2063-02:护理质量检查-下发整改任务",
+      "description": "",
+      "tags": [
+        "业务数据网关--住院临床-护理管理-质量检查"
+      ]
+    },
+    {
+      "path": "/api/v2/biz_gateway/ipt/nis_nqc/rectify/query",
+      "method": "POST",
+      "operationId": "4199-2055-02",
+      "summary": "4199-2055-02:护理质量检查整改任务下发查询",
+      "description": "",
+      "tags": [
+        "业务数据网关--住院临床-护理管理-质量检查"
+      ]
+    },
+    {
+      "path": "/api/v2/biz_gateway/ipt/nis_nqc/task/assign/submit",
+      "method": "POST",
+      "operationId": "4199-2060-02",
+      "summary": "4199-2060-02:护理质量检查-任务分配提交",
+      "description": "",
+      "tags": [
+        "业务数据网关--住院临床-护理管理-质量检查"
+      ]
+    },
+    {
+      "path": "/api/v2/biz_gateway/ipt/nis_nqc/task/assign_auto_executor/query",
+      "method": "POST",
+      "operationId": "4199-2061-02",
+      "summary": "4199-2061-02:护理质量检查-查询任务分配的自动分配人员",
+      "description": "",
+      "tags": [
+        "业务数据网关--住院临床-护理管理-质量检查"
+      ]
+    },
+    {
+      "path": "/api/v2/biz_gateway/ipt/nis_nqc/task/assign_detail/query",
+      "method": "POST",
+      "operationId": "4199-2059-02",
+      "summary": "4199-2059-02:护理质量检查-查询任务分配详情",
+      "description": "",
+      "tags": [
+        "业务数据网关--住院临床-护理管理-质量检查"
+      ]
+    },
+    {
+      "path": "/api/v2/biz_gateway/ipt/nis_nqc/task/assign_overview/query",
+      "method": "POST",
+      "operationId": "4199-2054-02",
+      "summary": "4199-2054-02:护理质量检查任务分配查询",
+      "description": "",
+      "tags": [
+        "业务数据网关--住院临床-护理管理-质量检查"
+      ]
+    },
+    {
+      "path": "/api/v2/biz_gateway/ipt/nis_observe_record/save",
+      "method": "POST",
+      "operationId": "4199-2171-02",
+      "summary": "4199-2171-02:护理观察记录-写入",
+      "description": "",
+      "tags": [
+        "业务数据网关--住院临床-护理文书-护理观察记录"
+      ]
+    },
+    {
+      "path": "/api/v2/biz_gateway/ipt/nis_paperless/archive",
+      "method": "POST",
+      "operationId": "4199-2199-09",
+      "summary": "4199-2199-09:更新无纸化归档状态-封存",
+      "description": "",
+      "tags": [
+        "业务数据网关--住院临床-护理文书-体征信息"
+      ]
+    },
+    {
+      "path": "/api/v2/biz_gateway/ipt/nis_skin_card_item_data/query/by_example",
+      "method": "POST",
+      "operationId": "4221-2224-04",
+      "summary": "4221-2224-04:查询皮肤管理数据",
+      "description": "",
+      "tags": [
+        "业务数据网关--住院临床-护理文书-皮肤管理"
+      ]
+    },
+    {
+      "path": "/api/v2/biz_gateway/ipt/nis_skin_reported/save",
+      "method": "POST",
+      "operationId": "4221-2224-03",
+      "summary": "4221-2224-03:保存皮肤上报记录",
+      "description": "",
+      "tags": [
+        "业务数据网关--住院临床-护理文书-皮肤管理"
+      ]
+    },
+    {
+      "path": "/api/v2/biz_gateway/ipt/nurse_plan/sync",
+      "method": "POST",
+      "operationId": "4199-2197-02",
+      "summary": "4199-2197-02:同步护理计划数据对接重症系统",
+      "description": "",
+      "tags": [
+        "业务数据网关--住院临床-护理文书-体征信息"
+      ]
+    },
+    {
+      "path": "/api/v2/biz_gateway/ipt/surgical/query/by_example",
+      "method": "POST",
+      "operationId": "4199-2404-01",
+      "summary": "4199-2404-01:查询手术信息",
+      "description": "",
+      "tags": [
+        "业务数据网关--住院临床-护理文书-体征信息"
+      ]
+    },
+    {
+      "path": "/api/v2/biz_gateway/ipt/surgicalPacu/query/by_example",
+      "method": "POST",
+      "operationId": "4199-2404-02",
+      "summary": "4199-2404-02:查询麻醉和复苏信息",
+      "description": "",
+      "tags": [
+        "业务数据网关--住院临床-护理文书-体征信息"
+      ]
+    },
+    {
+      "path": "/api/v2/biz_gateway/ipt/temp_chart_info/auto_sync",
+      "method": "POST",
+      "operationId": "4199-2177-02",
+      "summary": "4199-2177-02:护理记录单同步到普通体温单（写入）(his->60)",
+      "description": "",
+      "tags": [
+        "业务数据网关--体温单信息同步"
+      ]
+    }
+  ],
+  "group": "winning-ias-biz-gateway-chart",
+  "sourceUrl": "http://172.16.9.107:6475/v2/api-docs?group=winning-ias-biz-gateway-chart",
+  "contentHash": "6d273138e257cae1"
+}

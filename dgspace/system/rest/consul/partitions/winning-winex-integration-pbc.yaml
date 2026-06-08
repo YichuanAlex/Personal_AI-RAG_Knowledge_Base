@@ -1,0 +1,22 @@
+apiVersion: agentrt.rest-partition/v1
+code: winning-winex-integration-pbc
+regFrom: winning-winex-integration-pbc
+instanceSerials: [16]
+gatewayPrefix: ""
+swaggerPath: /v2/api-docs
+summary: ""
+enabled: false
+endpoint:
+  address: 172.16.9.105
+  port: 9632
+  serviceId: winning-winex-integration-pbc-172-16-9-105-9632
+  syncedAt: 2026-06-08T10:22:18.960243Z
+consulServices:
+  - winning-bas-cooperation-integration
+  - winning-bmts-integration-base
+  - winning-hec-cis-external
+  - winning-ias-fhir-outp
+  - winning-ias-integration-base
+  - winning-ias-interface
+  - winning-ias-integration
+  - winning-winex-integration-pbc

@@ -1,0 +1,13 @@
+consulServiceName: "winning-mds-record-medical-archive"
+mappedSwaggerGroup: "default"
+endpoint:
+  address: "172.16.9.120"
+  port: 8460
+  serviceId: "winning-winex-ipt-medical-pbc-172-16-9-120-8460"
+  node: "172.16.9.104"
+pathCount: 5165
+operationCount: 5168
+info:
+  description: "Api文档"
+  version: "1.0"
+  title: "Winning Doc"

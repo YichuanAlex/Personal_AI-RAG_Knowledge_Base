@@ -1,0 +1,18 @@
+apiVersion: agentrt.rest-partition/v1
+code: winning-winex-ipt-std-fhir-pbc
+regFrom: winning-winex-ipt-std-fhir-pbc
+instanceSerials: [14]
+gatewayPrefix: ""
+swaggerPath: /v2/api-docs
+summary: ""
+enabled: false
+endpoint:
+  address: 172.16.9.105
+  port: 9730
+  serviceId: winning-winex-ipt-std-fhir-pbc-172-16-9-105-9730
+  syncedAt: 2026-06-08T10:22:19.158395Z
+consulServices:
+  - winning-ias-fhir-base
+  - winning-mds-cooperation-public
+  - winning-winex-ipt-std-fhir-pbc
+  - winning-winex-std-ipt-fhir

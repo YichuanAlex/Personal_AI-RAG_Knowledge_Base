@@ -1,0 +1,13 @@
+consulServiceName: "winning-ias-biz-gateway-mnis"
+mappedSwaggerGroup: "winning-ias-biz-gateway-mnis"
+endpoint:
+  address: "172.16.9.107"
+  port: 6475
+  serviceId: "winning-winex-ipt-biz-gateway-pbc-172-16-9-107-6475"
+  node: "172.16.9.104"
+pathCount: 29
+operationCount: 29
+info:
+  description: "Api文档"
+  version: "1.0"
+  title: "Winning Doc"

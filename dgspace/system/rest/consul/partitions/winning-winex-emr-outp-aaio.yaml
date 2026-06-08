@@ -1,0 +1,29 @@
+apiVersion: agentrt.rest-partition/v1
+code: winning-winex-emr-outp-aaio
+regFrom: winning-winex-emr-outp-aaio
+instanceSerials: [21]
+gatewayPrefix: ""
+swaggerPath: /v2/api-docs
+summary: ""
+enabled: false
+endpoint:
+  address: 172.16.9.114
+  port: 9580
+  serviceId: winning-winex-emr-outp-aaio-172-16-9-114-9580
+  syncedAt: 2026-06-08T10:22:18.837073Z
+consulServices:
+  - winning-amts-internet
+  - winning-amts-emr-qc
+  - winning-amts-emr-outp
+  - winning-bas-emr-qc
+  - winning-bas-record-emr
+  - winning-bmts-emr-outp
+  - winning-bmts-emr-qc
+  - winning-emr-qc
+  - winning-coordinator-plugin-record-outp
+  - winning-ias-biz-gateway-emr
+  - winning-mas-emr-template
+  - winning-mas-record-outp
+  - winning-mds-emr-template
+  - winning-mds-record-outp
+  - winning-winex-emr-outp-aaio

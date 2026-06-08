@@ -5,6 +5,7 @@ import com.winning.ihs.agentrt.tools.base.ContextHolder;
 import com.winning.ihs.agentrt.core.interact.FileInteractStore;
 import com.winning.ihs.agentrt.core.interact.InteractRequest;
 import com.winning.ihs.agentrt.core.interact.InteractService;
+import com.winning.ihs.agentrt.testsupport.A2uiTestFixtures;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -19,13 +20,17 @@ class AwaitSurfaceToolTest {
     private AwaitSurfaceTool tool;
     private InteractService interactService;
 
+    @TempDir
+    Path tempDir;
+
     @BeforeEach
-    void setUp(@TempDir Path tempDir) throws Exception {
+    void setUp() throws Exception {
+        A2uiTestFixtures.installStandardCatalog(tempDir);
         new GlobalBus();
         interactService = new InteractService();
         Field storeField = InteractService.class.getDeclaredField("store");
         storeField.setAccessible(true);
-        storeField.set(interactService, new FileInteractStore(tempDir));
+        storeField.set(interactService, new FileInteractStore(tempDir.resolve("interact")));
 
         ContextHolder.set(new InteractRequest.ToolContext());
         ContextHolder.setSessionID("test-session-await");

@@ -1,0 +1,13 @@
+consulServiceName: "winning-mas-encounter-outpatient-triage"
+mappedSwaggerGroup: "default"
+endpoint:
+  address: "172.16.9.114"
+  port: 9060
+  serviceId: "winning-winex-triage-aaio-172-16-9-114-9060"
+  node: "172.16.9.104"
+pathCount: 917
+operationCount: 920
+info:
+  description: "Api文档"
+  version: "1.0"
+  title: "Winning Doc"

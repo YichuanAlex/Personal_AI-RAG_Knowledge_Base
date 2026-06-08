@@ -25,6 +25,8 @@ class DgSpaceRuntimeContextTest {
     private String originalRootDir;
     private String originalRepoRoot;
     private String originalMode;
+    private String originalAgentsUrl;
+    private String originalSystemUrl;
 
     @BeforeEach
     void setUp() {
@@ -32,11 +34,15 @@ class DgSpaceRuntimeContextTest {
         originalRootDir = props.getRootDir();
         originalRepoRoot = props.getDgSpace().getRepoRoot();
         originalMode = props.getDeployment().getMode();
+        originalAgentsUrl = props.getDgSpace().getAgents().getUrl();
+        originalSystemUrl = props.getDgSpace().getSystem().getUrl();
         props.setRootDir(repoRoot.toString());
         props.getDgSpace().setRepoRoot("dspace");
         props.getDeployment().setMode("standalone");
         props.getDgSpace().getAgents().setEnabled(true);
         props.getDgSpace().getAgents().setLocal("agents");
+        props.getDgSpace().getAgents().setUrl("file:///test-agents");
+        props.getDgSpace().getSystem().setUrl("file:///test-system");
     }
 
     @AfterEach
@@ -46,6 +52,8 @@ class DgSpaceRuntimeContextTest {
         props.setRootDir(originalRootDir);
         props.getDgSpace().setRepoRoot(originalRepoRoot);
         props.getDeployment().setMode(originalMode);
+        props.getDgSpace().getAgents().setUrl(originalAgentsUrl);
+        props.getDgSpace().getSystem().setUrl(originalSystemUrl);
     }
 
     @Test

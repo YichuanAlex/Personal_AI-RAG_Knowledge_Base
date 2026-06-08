@@ -6,6 +6,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -32,6 +33,7 @@ class JobLogFactoryTest {
     Path tmpDir;
 
     /** Reset the static _store cache before each test */
+    @BeforeEach
     @AfterEach
     void resetFactory() {
         JobLogFactory.close();

@@ -1,0 +1,27 @@
+apiVersion: agentrt.rest-partition/v1
+code: winning-winex-mras-aaio
+regFrom: winning-winex-mras-aaio
+instanceSerials: [1530]
+gatewayPrefix: ""
+swaggerPath: /v2/api-docs
+summary: ""
+enabled: false
+endpoint:
+  address: 172.16.9.107
+  port: 1810
+  serviceId: winning-winex-mras-aaio-172-16-9-107-1810
+  syncedAt: 2026-06-08T10:22:19.205027Z
+consulServices:
+  - winning-amts-mas-mras
+  - winning-business-bas-mras
+  - winning-business-mras
+  - winning-emr-bas-mras
+  - winning-emr-mras
+  - winning-mas-tmts
+  - winning-mas-mras
+  - winning-mds-mras
+  - winning-mds-eventbus
+  - winning-mds-tmts
+  - winning-winex-mras-aaio
+  - winning-winex-mras
+  - winning-winex-mras-eventbus

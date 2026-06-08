@@ -66,6 +66,10 @@ class BuiltinToolRegistrationTest {
         // 其他工具
         assertThat(toolNames).contains("mcp_status", "apply_patch", "batch", "task");
 
+        // Rest 桥接工具
+        assertThat(toolNames).contains(
+                "rest_status", "rest_list_services", "rest_search", "rest_help", "rest_call");
+
         // 计划工具 — 始终注册
         assertThat(toolNames).contains("plan_enter", "plan_exit");
 

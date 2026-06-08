@@ -1,0 +1,13 @@
+code: test-partition-pbc
+regFrom: test-partition-pbc
+summary: Test partition for unit tests
+gatewayPrefix: /api/test
+enabled: false
+endpoint:
+  address: 127.0.0.1
+  port: 9430
+  serviceId: test-service
+  syncedAt: "2026-06-08"
+consulServices:
+  - test-service-a
+  - test-service-b

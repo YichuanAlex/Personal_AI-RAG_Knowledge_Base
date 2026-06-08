@@ -36,6 +36,11 @@ public class McpClientService {
     private final McpConnectionManager connectionManager;   // 连接管理器 — 处理底层连接操作
     private final McpReconnectManager reconnectManager;     // 重连管理器 — 处理断线重连逻辑
     private final McpCapabilityHub capabilityHub;         // 能力中枢 — 聚合工具/提示/资源 + 执行工具调用
+    private static final ExecutorService INIT_EXECUTOR = Executors.newCachedThreadPool(r -> {
+        Thread t = new Thread(r, "mcp-init");
+        t.setDaemon(true);
+        return t;
+    });
     @PostConstruct
     public void init() { initAll(); } // Spring 生命周期回调 — 初始化所有 MCP 服务端
     /** 初始化所有已配置的 MCP 服务端 — 遍历配置并尝试连接，失败则安排重连 */
@@ -56,21 +61,25 @@ public class McpClientService {
             if ("connected".equals(statusMap.get(name))) {
                 continue;
             }
-            try {
-                connect(name);
-                log.info("MCP server {} initialized successfully", name);
-            } catch (Exception e) {
-                McpConfig.McpRetryConfig retry = config.getRetry();
-                if (retry != null && retry.isEnabled()) {
-                    statusMap.put(name, "reconnecting");
-                    reconnectManager.initReconnectState(name);
-                    reconnectManager.scheduleReconnect(name, config);
-                    broadcast("mcp.reconnecting", Map.of("name", name, "attempt", 0, "maxAttempts", retry.getMaxAttempts()));
-                    log.info("MCP server {} connection failed, scheduling reconnect (attempt 0)", name);
-                } else {
-                    statusMap.put(name, "failed");
-                    log.error("Failed to initialize MCP server {}: {}", name, e.getMessage());
-                }
+            INIT_EXECUTOR.submit(() -> initServerInBackground(name, config));
+        }
+    }
+
+    private void initServerInBackground(String name, McpConfig config) {
+        try {
+            connect(name);
+            log.info("MCP server {} initialized successfully", name);
+        } catch (Exception e) {
+            McpConfig.McpRetryConfig retry = config.getRetry();
+            if (retry != null && retry.isEnabled()) {
+                statusMap.put(name, "reconnecting");
+                reconnectManager.initReconnectState(name);
+                reconnectManager.scheduleReconnect(name, config);
+                broadcast("mcp.reconnecting", Map.of("name", name, "attempt", 0, "maxAttempts", retry.getMaxAttempts()));
+                log.info("MCP server {} connection failed, scheduling reconnect (attempt 0)", name);
+            } else {
+                statusMap.put(name, "failed");
+                log.error("Failed to initialize MCP server {}: {}", name, e.getMessage());
             }
         }
     }

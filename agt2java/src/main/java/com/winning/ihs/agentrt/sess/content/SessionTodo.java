@@ -505,6 +505,16 @@ public class SessionTodo {
 
     public static ConcurrentHashMap<String, List<Info>> getTodoStore() { return todoStore; }
 
+    /** 清空指定会话的全部待办（内存 + 持久化，不发送 Bus 事件）— 供测试隔离使用 */
+    public static void clearSession(String sessionID) {
+        if (sessionID == null || sessionID.isBlank()) {
+            return;
+        }
+        synchronized (lockForSession(sessionID)) {
+            clearSessionTodos(sessionID, false);
+        }
+    }
+
     /**
         * 物理删除单条待办：内存 + 持久化 + Bus 事件
         * 由 {@link TodoDeletionScheduler} 到期回调或外部显式调用

@@ -1,0 +1,13 @@
+consulServiceName: "winning-winex-stomatology-aaio"
+mappedSwaggerGroup: "winning-winex-stomatology"
+endpoint:
+  address: "172.16.9.114"
+  port: 8910
+  serviceId: "winning-winex-specialized-aaio-172-16-9-114-8910"
+  node: "172.16.9.104"
+pathCount: 508
+operationCount: 508
+info:
+  description: "Api文档"
+  version: "1.0"
+  title: "Winning Doc"

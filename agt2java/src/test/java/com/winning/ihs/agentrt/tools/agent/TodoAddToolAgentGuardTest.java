@@ -8,23 +8,26 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 class TodoAddToolAgentGuardTest {
 
+    private String sessionId;
     private TodoAddTool tool;
 
     @BeforeEach
     void setUp() {
-        SessionTodo.getTodoStore().clear();
+        sessionId = "test-session-todo-guard-" + UUID.randomUUID();
+        SessionTodo.clearSession(sessionId);
         tool = new TodoAddTool();
-        ContextHolder.setSessionID("test-session-todo-guard");
+        ContextHolder.setSessionID(sessionId);
     }
 
     @AfterEach
     void tearDown() {
-        SessionTodo.getTodoStore().clear();
+        SessionTodo.clearSession(sessionId);
         ContextHolder.clear();
     }
 
@@ -37,6 +40,7 @@ class TodoAddToolAgentGuardTest {
         @SuppressWarnings("unchecked")
         List<SessionTodo.Info> todos = (List<SessionTodo.Info>)
                 ((Map<String, Object>) result.get("metadata")).get("todos");
+        assertThat(todos).hasSize(1);
         assertThat(todos.get(0).getSource()).isEqualTo("skill");
     }
 

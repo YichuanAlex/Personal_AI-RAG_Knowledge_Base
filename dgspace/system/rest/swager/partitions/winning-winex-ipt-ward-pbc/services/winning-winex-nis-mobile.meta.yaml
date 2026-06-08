@@ -1,0 +1,13 @@
+consulServiceName: "winning-winex-nis-mobile"
+mappedSwaggerGroup: "winning-winex-nis-mobile"
+endpoint:
+  address: "172.16.9.120"
+  port: 9380
+  serviceId: "winning-winex-ipt-ward-pbc-172-16-9-120-9380"
+  node: "172.16.9.104"
+pathCount: 469
+operationCount: 469
+info:
+  description: "Api文档"
+  version: "1.0"
+  title: "Winning Doc"

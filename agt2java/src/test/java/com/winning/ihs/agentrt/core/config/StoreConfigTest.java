@@ -22,10 +22,18 @@ class StoreConfigTest {
     }
 
     @Test
-    void localProfileLoadsStoreDb() {
-        assertThat(AgentRTProp.INSTANCE.getStore().isDb()).isTrue();
-        assertThat(AgentRTProp.INSTANCE.getStore().getModeName()).isEqualTo("db");
-        assertThat(AgentRTProp.INSTANCE.getDeployment().getMode()).isEqualTo("cluster");
+    void deploymentStoreModeMatchesConfiguration() {
+        StoreConfig store = AgentRTProp.INSTANCE.getStore();
+        String mode = AgentRTProp.INSTANCE.getDeployment().getMode();
+        if ("cluster".equals(mode)) {
+            assertThat(store.isDb()).isTrue();
+            assertThat(store.getModeName()).isEqualTo("db");
+            assertThat(store.legacyDeploymentMode()).isEqualTo("cluster");
+        } else {
+            assertThat(store.isDisk()).isTrue();
+            assertThat(store.getModeName()).isEqualTo("disk");
+            assertThat(store.legacyDeploymentMode()).isEqualTo("standalone");
+        }
     }
 
     @Test

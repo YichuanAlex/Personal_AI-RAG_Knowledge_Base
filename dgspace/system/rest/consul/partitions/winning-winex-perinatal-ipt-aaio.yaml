@@ -1,0 +1,19 @@
+apiVersion: agentrt.rest-partition/v1
+code: winning-winex-perinatal-ipt-aaio
+regFrom: winning-winex-perinatal-ipt-aaio
+instanceSerials: [1516]
+gatewayPrefix: ""
+swaggerPath: /v2/api-docs
+summary: ""
+enabled: false
+endpoint:
+  address: 172.16.9.107
+  port: 9030
+  serviceId: winning-winex-perinatal-ipt-aaio-172-16-9-107-9030
+  syncedAt: 2026-06-08T10:22:19.280539Z
+consulServices:
+  - winning-winex-inpatient-perinatal
+  - winning-winex-perinatal-ipt-aaio
+  - winning-winex-perinatal-ipt
+  - winning-winex-perinatal-report-aaio
+  - winning-winex-perinatal-report

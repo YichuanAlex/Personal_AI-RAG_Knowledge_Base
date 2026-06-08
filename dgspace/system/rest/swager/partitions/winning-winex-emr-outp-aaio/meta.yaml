@@ -1,0 +1,10 @@
+code: "winning-winex-emr-outp-aaio"
+regFrom: "winning-winex-emr-outp-aaio"
+endpoint:
+  address: "172.16.9.114"
+  port: 9580
+  serviceId: "winning-winex-emr-outp-aaio-172-16-9-114-9580"
+  node: "172.16.9.104"
+swaggerPath: "/v2/api-docs"
+syncedAt: "2026-06-08T07:35:48Z"
+consulHost: "172.16.9.104"

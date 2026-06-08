@@ -1,0 +1,27 @@
+apiVersion: agentrt.rest-partition/v1
+code: winning-winex-ipt-emr-pbc
+regFrom: winning-winex-ipt-emr-pbc
+instanceSerials: [1526]
+gatewayPrefix: ""
+swaggerPath: /v2/api-docs
+summary: ""
+enabled: false
+endpoint:
+  address: 172.16.9.107
+  port: 9440
+  serviceId: winning-winex-ipt-emr-pbc-172-16-9-107-9440
+  syncedAt: 2026-06-08T10:22:19.048514Z
+consulServices:
+  - winning-amts-emr-consultation
+  - winning-amts-record-emr
+  - winning-bas-emr-consultation
+  - winning-bas-record-inpatient
+  - winning-bmts-emr-consultation
+  - winning-bmts-record-emr
+  - winning-coordinator-plugin-record
+  - winning-emr-consultation-next
+  - winning-hec-cis-external
+  - winning-mas-record
+  - winning-mds-emr-template
+  - winning-mds-record
+  - winning-winex-ipt-emr-pbc

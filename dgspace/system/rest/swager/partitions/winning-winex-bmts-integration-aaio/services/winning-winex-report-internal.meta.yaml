@@ -1,0 +1,13 @@
+consulServiceName: "winning-winex-report-internal"
+mappedSwaggerGroup: "winning-winex-report"
+endpoint:
+  address: "172.16.9.105"
+  port: 9690
+  serviceId: "winning-winex-bmts-integration-aaio-172-16-9-105-9690"
+  node: "172.16.9.104"
+pathCount: 231
+operationCount: 231
+info:
+  description: "Api文档"
+  version: "1.0"
+  title: "Winning Doc"

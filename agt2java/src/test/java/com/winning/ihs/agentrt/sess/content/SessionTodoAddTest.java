@@ -9,21 +9,23 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 class SessionTodoAddTest {
 
-    private static final String SESSION = "test-session-todo-add";
+    private String sessionId;
 
     @BeforeEach
     void setUp() {
-        SessionTodo.getTodoStore().clear();
+        sessionId = "test-session-todo-add-" + UUID.randomUUID();
+        SessionTodo.clearSession(sessionId);
     }
 
     @AfterEach
     void tearDown() {
-        SessionTodo.getTodoStore().clear();
+        SessionTodo.clearSession(sessionId);
         ContextHolder.clear();
     }
 
@@ -32,8 +34,8 @@ class SessionTodoAddTest {
 
         @Test
         void appendPreservesExisting() {
-            SessionTodo.add(SESSION, List.of(item("first", "pending", "high")));
-            List<SessionTodo.Info> all = SessionTodo.add(SESSION, List.of(item("second", "pending", "low")));
+            SessionTodo.add(sessionId, List.of(item("first", "pending", "high")));
+            List<SessionTodo.Info> all = SessionTodo.add(sessionId, List.of(item("second", "pending", "low")));
 
             assertThat(all).hasSize(2);
             assertThat(all).extracting(SessionTodo.Info::getContent)
@@ -45,8 +47,8 @@ class SessionTodoAddTest {
 
         @Test
         void batchAppendInOneCall() {
-            SessionTodo.add(SESSION, List.of(item("one", "pending", "high")));
-            List<SessionTodo.Info> all = SessionTodo.add(SESSION, List.of(
+            SessionTodo.add(sessionId, List.of(item("one", "pending", "high")));
+            List<SessionTodo.Info> all = SessionTodo.add(sessionId, List.of(
                     item("two", "pending", "medium"),
                     item("three", "pending", "low")));
             assertThat(all).hasSize(3);
@@ -60,7 +62,7 @@ class SessionTodoAddTest {
 
         @BeforeEach
         void bindContext() {
-            ContextHolder.setSessionID(SESSION);
+            ContextHolder.setSessionID(sessionId);
             ContextHolder.setAgentName("plan");
         }
 
@@ -69,7 +71,7 @@ class SessionTodoAddTest {
             tool.todoAdd(List.of(Map.of("content", "first", "priority", "high")));
             tool.todoAdd(List.of(Map.of("content", "second", "priority", "low")));
 
-            assertThat(SessionTodo.get(SESSION)).hasSize(2);
+            assertThat(SessionTodo.get(sessionId)).hasSize(2);
         }
     }
 

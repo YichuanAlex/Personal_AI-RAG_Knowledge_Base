@@ -1,0 +1,13 @@
+consulServiceName: "winning-winex-ipt-biz-gateway-pbc"
+mappedSwaggerGroup: "default"
+endpoint:
+  address: "172.16.9.107"
+  port: 6475
+  serviceId: "winning-winex-ipt-biz-gateway-pbc-172-16-9-107-6475"
+  node: "172.16.9.104"
+pathCount: 324
+operationCount: 327
+info:
+  description: "Api文档"
+  version: "1.0"
+  title: "Winning Doc"

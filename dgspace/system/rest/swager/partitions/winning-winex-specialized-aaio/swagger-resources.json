@@ -1,0 +1,44 @@
+[
+  {
+    "name": "ccp.server",
+    "url": "/v2/api-docs?group=ccp.server",
+    "swaggerVersion": "2.0",
+    "location": "/v2/api-docs?group=ccp.server"
+  },
+  {
+    "name": "default",
+    "url": "/v2/api-docs",
+    "swaggerVersion": "2.0",
+    "location": "/v2/api-docs"
+  },
+  {
+    "name": "winex.appfw",
+    "url": "/v2/api-docs?group=winex.appfw",
+    "swaggerVersion": "2.0",
+    "location": "/v2/api-docs?group=winex.appfw"
+  },
+  {
+    "name": "winning-winex-mdt-opt",
+    "url": "/v2/api-docs?group=winning-winex-mdt-opt",
+    "swaggerVersion": "2.0",
+    "location": "/v2/api-docs?group=winning-winex-mdt-opt"
+  },
+  {
+    "name": "winning-winex-outpatient-perinatal",
+    "url": "/v2/api-docs?group=winning-winex-outpatient-perinatal",
+    "swaggerVersion": "2.0",
+    "location": "/v2/api-docs?group=winning-winex-outpatient-perinatal"
+  },
+  {
+    "name": "winning-winex-stomatology",
+    "url": "/v2/api-docs?group=winning-winex-stomatology",
+    "swaggerVersion": "2.0",
+    "location": "/v2/api-docs?group=winning-winex-stomatology"
+  },
+  {
+    "name": "winning-winex-tcm",
+    "url": "/v2/api-docs?group=winning-winex-tcm",
+    "swaggerVersion": "2.0",
+    "location": "/v2/api-docs?group=winning-winex-tcm"
+  }
+]

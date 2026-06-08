@@ -1,0 +1,32 @@
+[
+  {
+    "name": "ccp.server",
+    "url": "/v2/api-docs?group=ccp.server",
+    "swaggerVersion": "2.0",
+    "location": "/v2/api-docs?group=ccp.server"
+  },
+  {
+    "name": "default",
+    "url": "/v2/api-docs",
+    "swaggerVersion": "2.0",
+    "location": "/v2/api-docs"
+  },
+  {
+    "name": "winex.appfw",
+    "url": "/v2/api-docs?group=winex.appfw",
+    "swaggerVersion": "2.0",
+    "location": "/v2/api-docs?group=winex.appfw"
+  },
+  {
+    "name": "winning-winex-mras",
+    "url": "/v2/api-docs?group=winning-winex-mras",
+    "swaggerVersion": "2.0",
+    "location": "/v2/api-docs?group=winning-winex-mras"
+  },
+  {
+    "name": "winning-winex-mras-tmts",
+    "url": "/v2/api-docs?group=winning-winex-mras-tmts",
+    "swaggerVersion": "2.0",
+    "location": "/v2/api-docs?group=winning-winex-mras-tmts"
+  }
+]

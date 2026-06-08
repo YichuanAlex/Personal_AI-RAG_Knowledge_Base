@@ -1,0 +1,4580 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "description": "Api文档",
+    "version": "1.0",
+    "title": "Winning Doc"
+  },
+  "host": "172.16.9.107:9030",
+  "basePath": "/",
+  "pathCount": 436,
+  "operationCount": 436,
+  "tagCount": 59,
+  "tags": [
+    {
+      "name": "业务数据网关--互联网接口",
+      "description": "Delivery Record Service Api Impl"
+    },
+    {
+      "name": "业务数据网关--产妇就诊信息",
+      "description": "Maternal Info Service Api Impl"
+    },
+    {
+      "name": "业务数据网关--患者信息查询",
+      "description": "Maternal Gataway Service Api Impl"
+    },
+    {
+      "name": "业务数据网关--护理文书信息",
+      "description": "Inpat Obs Doc Record Api Impl"
+    },
+    {
+      "name": "业务数据网关--病案对接三方归档",
+      "description": "Obs Emr Archive Service Api Impl"
+    },
+    {
+      "name": "产后随访记录",
+      "description": "Postpartum Followup Controller"
+    },
+    {
+      "name": "产房-对接CDSS",
+      "description": "Inp Obs CDSS Controller"
+    },
+    {
+      "name": "产房Pad模块",
+      "description": "Pad Controller"
+    },
+    {
+      "name": "产房WXP打印模板配置",
+      "description": "Wxp Report Controller"
+    },
+    {
+      "name": "产房个性化参数配置模块",
+      "description": "Inpat Obs Rule Config Controller"
+    },
+    {
+      "name": "产房主数据模块",
+      "description": "Delivery Room Mdm Controller"
+    },
+    {
+      "name": "产房交接模块",
+      "description": "Delivery Handover Controller"
+    },
+    {
+      "name": "产房住院怀孕建档模块",
+      "description": "Pregnancy Document Controller"
+    },
+    {
+      "name": "产房分娩安全核查",
+      "description": "Delivery Safe Check Controller"
+    },
+    {
+      "name": "产房分娩床位模块",
+      "description": "Delivery Room Bed Controller"
+    },
+    {
+      "name": "产房分娩数据上报查询接口",
+      "description": "Inpaitent Data Report Controller"
+    },
+    {
+      "name": "产房分娩档案医生检查模块",
+      "description": "Doctor Exam Controller"
+    },
+    {
+      "name": "产房同步集团住院就诊信息模块",
+      "description": "Sync Winning Cis Controller"
+    },
+    {
+      "name": "产房大屏API接口",
+      "description": "Screen Api Impl"
+    },
+    {
+      "name": "产房大屏模块",
+      "description": "Screen Controller"
+    },
+    {
+      "name": "产房妇幼上报模块",
+      "description": "Delivery Report Controller"
+    },
+    {
+      "name": "产房孕产妇个案调查模块",
+      "description": "Case Investigation Controller"
+    },
+    {
+      "name": "产房孕产妇产后检查模块",
+      "description": "Postpartum Controller"
+    },
+    {
+      "name": "产房孕产妇产程检查模块",
+      "description": "Labor Controller"
+    },
+    {
+      "name": "产房孕产妇促宫颈记录模块",
+      "description": "Cervix Controller"
+    },
+    {
+      "name": "产房孕产妇催产素点滴模块",
+      "description": "Oxytocin Controller"
+    },
+    {
+      "name": "产房孕产妇分娩记录模块",
+      "description": "Delivery Controller"
+    },
+    {
+      "name": "产房孕产妇剖宫产检查模块",
+      "description": "Cesarean Surgery Controller"
+    },
+    {
+      "name": "产房孕产妇待产检查模块",
+      "description": "Delivery Inspection Controller"
+    },
+    {
+      "name": "产房孕产妇自费药品和医用耗材",
+      "description": "Drug Consumable Controller"
+    },
+    {
+      "name": "产房就诊模块",
+      "description": "Delivery Room Ipt Enc Controller"
+    },
+    {
+      "name": "产房操作留痕模块",
+      "description": "Operation Record Controller"
+    },
+    {
+      "name": "产房新生儿模块",
+      "description": "Newborn Controller"
+    },
+    {
+      "name": "产房日常管理模块",
+      "description": "Daily Manage Controller"
+    },
+    {
+      "name": "产房病历归档",
+      "description": "Emr File Controller"
+    },
+    {
+      "name": "产房自研病历模块",
+      "description": "Self Emr Controller"
+    },
+    {
+      "name": "产房表单备注模块",
+      "description": "Obs Remark Template Controller"
+    },
+    {
+      "name": "产房表单打印模块",
+      "description": "Delivery Form Print Controller"
+    },
+    {
+      "name": "产房表单数字签名模块",
+      "description": "Sign Controller"
+    },
+    {
+      "name": "产房表单配置模块",
+      "description": "Inpat Obs Form Config Controller"
+    },
+    {
+      "name": "产房记录单",
+      "description": "Delivery Room Record Controller"
+    },
+    {
+      "name": "产房阅改信息查询接口",
+      "description": "Revision Record Service Api Impl"
+    },
+    {
+      "name": "产房集中打印配置模块",
+      "description": "Center Print Config Controller"
+    },
+    {
+      "name": "住院产房其他分娩文书",
+      "description": "Inpat Delivery Doc Record Controller"
+    },
+    {
+      "name": "住院产科文书",
+      "description": "Inpat Obs Doc Record Controller"
+    },
+    {
+      "name": "住院产科病历段落配置模块",
+      "description": "Inpat Obs Doc Section Conf Controller"
+    },
+    {
+      "name": "住院产科表格化病历模块",
+      "description": "Inpat Obs Emr Controller"
+    },
+    {
+      "name": "住院病历业务接口-常用语",
+      "description": "Inpatient Emr Phrase Controller"
+    },
+    {
+      "name": "分娩文书概念配置模块",
+      "description": "Delivery File Concept Config Controller"
+    },
+    {
+      "name": "参数查询接口",
+      "description": "Obs Params Api Impl"
+    }
+  ],
+  "operations": [
+    {
+      "path": "/api/v1/app_perinatal_inpatient/bed_list_count/query/by_type",
+      "method": "POST",
+      "operationId": "4250-1008-01",
+      "summary": "4250-1008-01:产房工作站首页床位卡计数",
+      "description": "",
+      "tags": [
+        "产房就诊模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/bi_shop_score/add/by_example",
+      "method": "POST",
+      "operationId": "4250-3082-01",
+      "summary": "4250-3082-01:保存BiShop评分",
+      "description": "",
+      "tags": [
+        "产房孕产妇催产素点滴模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/bi_shop_score/query/by_example",
+      "method": "POST",
+      "operationId": "4250-3083-01",
+      "summary": "4250-3083-01:查询BiShop评分",
+      "description": "",
+      "tags": [
+        "产房孕产妇催产素点滴模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/birth_defect_newborn/query/by_example",
+      "method": "POST",
+      "operationId": "4250-3062-01",
+      "summary": "4250-3062-01:查询已登记出生缺陷的新生儿信息",
+      "description": "",
+      "tags": [
+        "产房新生儿模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/bmrf/query/by_encounter_id",
+      "method": "POST",
+      "operationId": "4250-19003-01",
+      "summary": "4250-19003-01:出生医学记录表查询",
+      "description": "",
+      "tags": [
+        "产房记录单"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/ca_sign_record/add",
+      "method": "POST",
+      "operationId": "4250-9002-01_1",
+      "summary": "4250-9002-01:保存签名结果",
+      "description": "",
+      "tags": [
+        "产房表单数字签名模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/ca_sign_record/check",
+      "method": "POST",
+      "operationId": "4250-9002-01_3",
+      "summary": "4250-9002-01:CA签名校验",
+      "description": "",
+      "tags": [
+        "产房表单数字签名模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/case_survey/delete",
+      "method": "POST",
+      "operationId": "4250-3069-01",
+      "summary": "4250-3069-01:删除孕产妇个案调查",
+      "description": "",
+      "tags": [
+        "产房孕产妇个案调查模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/case_survey/query/by_example",
+      "method": "POST",
+      "operationId": "4250-3066-01",
+      "summary": "4250-3066-01:查询孕产妇个案调查",
+      "description": "",
+      "tags": [
+        "产房孕产妇个案调查模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/case_survey/query/default",
+      "method": "POST",
+      "operationId": "4250-3089-01",
+      "summary": "4250-3089-01:查询孕产妇个案调查默认值",
+      "description": "",
+      "tags": [
+        "产房孕产妇个案调查模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/case_survey/save",
+      "method": "POST",
+      "operationId": "4250-3065-01",
+      "summary": "4250-3065-01:保存孕产妇个案调查",
+      "description": "",
+      "tags": [
+        "产房孕产妇个案调查模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/cdss",
+      "method": "POST",
+      "operationId": "4250-35027-01",
+      "summary": "4250-35027-01:智能提醒场景",
+      "description": "",
+      "tags": [
+        "产房-对接CDSS"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/center_print_config/config/batch_save",
+      "method": "POST",
+      "operationId": "4250-22003-01",
+      "summary": "4250-22003-01:批量保存集中打印配置",
+      "description": "",
+      "tags": [
+        "产房集中打印配置模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/center_print_config/config/save",
+      "method": "POST",
+      "operationId": "4250-22002-01",
+      "summary": "4250-22002-01:保存集中打印配置",
+      "description": "",
+      "tags": [
+        "产房集中打印配置模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/center_print_config/config_list/query",
+      "method": "POST",
+      "operationId": "4250-22001-01",
+      "summary": "4250-22001-01:查询集中打印配置列表",
+      "description": "",
+      "tags": [
+        "产房集中打印配置模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/center_print_config/maternal_delivery_flag/query",
+      "method": "POST",
+      "operationId": "4250-22004-01",
+      "summary": "4250-22004-01:查询孕产妇是否填写分娩档案",
+      "description": "",
+      "tags": [
+        "产房集中打印配置模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/cesarean_surgery/query/by_encounter_id",
+      "method": "POST",
+      "operationId": "4250-3074-01",
+      "summary": "4250-3074-01:查询剖宫产检查",
+      "description": "",
+      "tags": [
+        "产房孕产妇剖宫产检查模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/cesarean_surgery/save",
+      "method": "POST",
+      "operationId": "4250-3075-01",
+      "summary": "4250-3075-01:保存剖宫产检查记录",
+      "description": "",
+      "tags": [
+        "产房孕产妇剖宫产检查模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/cesarean_surgery_record/query/by_encounter_id",
+      "method": "POST",
+      "operationId": "4250-19004-01",
+      "summary": "4250-19004-01:剖宫产手术表查询（自研表单数据集）",
+      "description": "",
+      "tags": [
+        "产房记录单"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/count_reversion_num/by_example",
+      "method": "POST",
+      "operationId": "4250-10012-01",
+      "summary": "4250-10012-01:统计阅改及未阅改条数(护士站切换患者时使用)",
+      "description": "",
+      "tags": [
+        "产房阅改信息查询接口"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/daily_manage/birth_defect_monthly_report/query/by_month",
+      "method": "POST",
+      "operationId": "4250-2014-01",
+      "summary": "4250-2014-01:根据分娩日期查询出生缺陷分娩情况月报表",
+      "description": "",
+      "tags": [
+        "产房日常管理模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/daily_manage/critical_maternal/query/by_example",
+      "method": "POST",
+      "operationId": "4250-2015-01",
+      "summary": "4250-2015-01:分页查询危重孕产妇信息",
+      "description": "",
+      "tags": [
+        "产房日常管理模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/daily_manage/critical_maternal/ward_list",
+      "method": "POST",
+      "operationId": "4250-2016-01",
+      "summary": "4250-2016-01:产房分娩簿记录病区列表",
+      "description": "",
+      "tags": [
+        "产房日常管理模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/daily_manage/delivery_registration/query/by_example",
+      "method": "POST",
+      "operationId": "4250-2011-01",
+      "summary": "4250-2011-01:根据分娩日期分页查询分娩薄信息",
+      "description": "",
+      "tags": [
+        "产房日常管理模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/daily_manage/inpat_obs_cervix_exam/batch_save",
+      "method": "POST",
+      "operationId": "4250-2003-01",
+      "summary": "4250-2003-01:批量保存促宫颈",
+      "description": "",
+      "tags": [
+        "产房日常管理模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/daily_manage/inpat_obs_cervix_exam/query/by_example",
+      "method": "POST",
+      "operationId": "4250-2008-01",
+      "summary": "4250-2008-01:根据记录日期分页查询促宫颈记录",
+      "description": "",
+      "tags": [
+        "产房日常管理模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/daily_manage/inpat_obs_dlvr_insp_exam/batch_save",
+      "method": "POST",
+      "operationId": "4250-2001-01",
+      "summary": "4250-2001-01:批量保存待产检查记录",
+      "description": "",
+      "tags": [
+        "产房日常管理模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/daily_manage/inpat_obs_dlvr_insp_exam/query/by_example",
+      "method": "POST",
+      "operationId": "4250-2006-01",
+      "summary": "4250-2006-01:根据记录日期分页查询待产检查记录",
+      "description": "",
+      "tags": [
+        "产房日常管理模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/daily_manage/inpat_obs_labor_exam/batch_save",
+      "method": "POST",
+      "operationId": "4250-2004-01",
+      "summary": "4250-2004-01:批量保存产程记录",
+      "description": "",
+      "tags": [
+        "产房日常管理模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/daily_manage/inpat_obs_labor_exam/query/by_example",
+      "method": "POST",
+      "operationId": "4250-2009-01",
+      "summary": "4250-2009-01:根据记录日期分页查询产程记录",
+      "description": "",
+      "tags": [
+        "产房日常管理模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/daily_manage/inpat_obs_oxytocin_exam/batch_save",
+      "method": "POST",
+      "operationId": "4250-2002-01",
+      "summary": "4250-2002-01:批量保存催产素点滴",
+      "description": "",
+      "tags": [
+        "产房日常管理模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/daily_manage/inpat_obs_oxytocin_exam/query/by_example",
+      "method": "POST",
+      "operationId": "4250-2007-01",
+      "summary": "4250-2007-01:根据记录日期分页查询催产素点滴记录",
+      "description": "",
+      "tags": [
+        "产房日常管理模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/daily_manage/inpat_obs_postpartum_exam/batch_save",
+      "method": "POST",
+      "operationId": "4250-2005-01",
+      "summary": "4250-2005-01:批量保存产后记录",
+      "description": "",
+      "tags": [
+        "产房日常管理模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/daily_manage/inpat_obs_postpartum_exam/query/by_example",
+      "method": "POST",
+      "operationId": "4250-2010-01",
+      "summary": "4250-2010-01:根据记录日期分页查询产后记录",
+      "description": "",
+      "tags": [
+        "产房日常管理模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/daily_manage/monthly_report/query/by_month",
+      "method": "POST",
+      "operationId": "4250-2013-01",
+      "summary": "4250-2013-01:根据分娩日期查询分娩情况月报表",
+      "description": "",
+      "tags": [
+        "产房日常管理模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/daily_manage/transfer_patient_register/query/by_example",
+      "method": "POST",
+      "operationId": "4250-2012-01",
+      "summary": "4250-2012-01:根据登记日期分页查询转科登记信息",
+      "description": "",
+      "tags": [
+        "产房日常管理模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/data_element/by_example",
+      "method": "POST",
+      "operationId": "4250-35006-01_1",
+      "summary": "4250-35006-01:病例数据元查询",
+      "description": "",
+      "tags": [
+        "分娩文书概念配置模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/death_newborn/query/by_example",
+      "method": "POST",
+      "operationId": "4250-3059-01",
+      "summary": "4250-3059-01:查询已登记死亡的新生儿信息",
+      "description": "",
+      "tags": [
+        "产房新生儿模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery/common/query/by_example",
+      "method": "POST",
+      "operationId": "4250-3084-01",
+      "summary": "4250-3084-01:查询分娩记录common信息",
+      "description": "",
+      "tags": [
+        "产房孕产妇分娩记录模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery/doc_sign",
+      "method": "POST",
+      "operationId": "4250-3081-01",
+      "summary": "4250-3081-01:查询分娩记录医生签名信息",
+      "description": "",
+      "tags": [
+        "产房新生儿模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_bed/batch_save",
+      "method": "POST",
+      "operationId": "4250-12007-01",
+      "summary": "4250-12007-01:批量保存分娩床位",
+      "description": "",
+      "tags": [
+        "产房分娩床位模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_bed/change",
+      "method": "POST",
+      "operationId": "4250-12013-01",
+      "summary": "4250-12013-01:转床操作",
+      "description": "",
+      "tags": [
+        "产房分娩床位模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_bed/del/by_id",
+      "method": "POST",
+      "operationId": "4250-12008-01",
+      "summary": "4250-12008-01:删除分娩床位",
+      "description": "",
+      "tags": [
+        "产房分娩床位模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_bed/empty_list",
+      "method": "POST",
+      "operationId": "4250-12012-01",
+      "summary": "4250-12012-01:分娩空床",
+      "description": "",
+      "tags": [
+        "产房分娩床位模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_bed/enable/by_id",
+      "method": "POST",
+      "operationId": "4250-12010-01",
+      "summary": "4250-12010-01:启用停用分娩床位",
+      "description": "",
+      "tags": [
+        "产房分娩床位模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_bed/exchange_seq",
+      "method": "POST",
+      "operationId": "4250-12011-01",
+      "summary": "4250-12011-01:交换分娩床位顺序号",
+      "description": "",
+      "tags": [
+        "产房分娩床位模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_bed/init_sort",
+      "method": "POST",
+      "operationId": "4250-12009-01",
+      "summary": "4250-12009-01:房间床位一键排序",
+      "description": "",
+      "tags": [
+        "产房分娩床位模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_bed/query/by_example",
+      "method": "POST",
+      "operationId": "4250-12005-01",
+      "summary": "4250-12005-01:分娩床位列表",
+      "description": "",
+      "tags": [
+        "产房分娩床位模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_bed/save",
+      "method": "POST",
+      "operationId": "4250-12006-01",
+      "summary": "4250-12006-01:保存分娩床位",
+      "description": "",
+      "tags": [
+        "产房分娩床位模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_doc_record/cancel",
+      "method": "POST",
+      "operationId": "4250-22008-01",
+      "summary": "4250-22008-01: 作废分娩文书",
+      "description": "",
+      "tags": [
+        "住院产科文书"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_doc_record/list/query/by_example",
+      "method": "POST",
+      "operationId": "4250-22007-01",
+      "summary": "4250-22007-01: 查询分娩文书信息列表",
+      "description": "",
+      "tags": [
+        "住院产科文书"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_doc_record/query",
+      "method": "POST",
+      "operationId": "4250-22005-01",
+      "summary": "4250-22005-01: 查询分娩文书列表",
+      "description": "",
+      "tags": [
+        "住院产房其他分娩文书"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_doc_record_detail/delete",
+      "method": "POST",
+      "operationId": "4250-22006-01",
+      "summary": "4250-22006-01:删除分娩文书",
+      "description": "",
+      "tags": [
+        "住院产房其他分娩文书"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_doc_record_detail/query",
+      "method": "POST",
+      "operationId": "4250-22006-01_1",
+      "summary": "4250-22006-01:查询分娩文书详情",
+      "description": "",
+      "tags": [
+        "住院产房其他分娩文书"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_doc_record_detail/save",
+      "method": "POST",
+      "operationId": "4250-22006-01_2",
+      "summary": "4250-22006-01:保存或修改还分娩文书",
+      "description": "",
+      "tags": [
+        "住院产房其他分娩文书"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_file/inpat_newborn_apgar/add",
+      "method": "POST",
+      "operationId": "4250-3024-01",
+      "summary": "4250-3024-01:保存新生儿评分",
+      "description": "",
+      "tags": [
+        "产房新生儿模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_file/inpat_newborn_apgar/batch/add",
+      "method": "POST",
+      "operationId": "4250-3076-01",
+      "summary": "4250-3076-01:批量保存新生儿评分",
+      "description": "",
+      "tags": [
+        "产房新生儿模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_file/inpat_newborn_apgar/delete",
+      "method": "POST",
+      "operationId": "4250-3023-01",
+      "summary": "4250-3023-01:清空新生儿评分",
+      "description": "",
+      "tags": [
+        "产房新生儿模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_file/inpat_newborn_apgar/query/by_encounter_id",
+      "method": "POST",
+      "operationId": "4250-3023-01_1",
+      "summary": "4250-3023-01:查询新生儿评分记录",
+      "description": "",
+      "tags": [
+        "产房新生儿模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_file/inpat_newborn_apgar/query/by_mother_encounter_id",
+      "method": "POST",
+      "operationId": "4250-3077-01",
+      "summary": "4250-3077-01:根据母亲就诊号查询新生儿评分",
+      "description": "",
+      "tags": [
+        "产房新生儿模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_file/inpat_newborn_nurs_rec/add",
+      "method": "POST",
+      "operationId": "4250-3026-01",
+      "summary": "4250-3026-01:保存新生儿护理",
+      "description": "",
+      "tags": [
+        "产房新生儿模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_file/inpat_newborn_nurs_rec/del/by_id",
+      "method": "POST",
+      "operationId": "4250-3027-01",
+      "summary": "4250-3027-01:删除新生儿护理",
+      "description": "",
+      "tags": [
+        "产房新生儿模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_file/inpat_newborn_nurs_rec/opr_del",
+      "method": "POST",
+      "operationId": "4250-3046-01",
+      "summary": "4250-3046-01:护士长删除新生儿护理记录",
+      "description": "",
+      "tags": [
+        "产房新生儿模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_file/inpat_newborn_nurs_rec/opr_edit",
+      "method": "POST",
+      "operationId": "4250-3045-01",
+      "summary": "4250-3045-01:护士长编辑新生儿护理记录",
+      "description": "",
+      "tags": [
+        "产房新生儿模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_file/inpat_newborn_nurs_rec/query/by_encounter_id",
+      "method": "POST",
+      "operationId": "4250-3025-01",
+      "summary": "4250-3025-01:查询新生儿护理列表",
+      "description": "",
+      "tags": [
+        "产房新生儿模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_file/inpat_obs_cervix_exam/add",
+      "method": "POST",
+      "operationId": "4250-3008-01",
+      "summary": "4250-3008-01:保存促宫颈记录",
+      "description": "",
+      "tags": [
+        "产房孕产妇促宫颈记录模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_file/inpat_obs_cervix_exam/del/by_id",
+      "method": "POST",
+      "operationId": "4250-3009-01",
+      "summary": "4250-3009-01:删除促宫颈记录",
+      "description": "",
+      "tags": [
+        "产房孕产妇促宫颈记录模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_file/inpat_obs_cervix_exam/opr_del",
+      "method": "POST",
+      "operationId": "4250-3050-01",
+      "summary": "4250-3050-01:护士长删除促宫颈记录",
+      "description": "",
+      "tags": [
+        "产房孕产妇促宫颈记录模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_file/inpat_obs_cervix_exam/opr_edit",
+      "method": "POST",
+      "operationId": "4250-3049-01",
+      "summary": "4250-3049-01:护士长编辑促宫颈记录",
+      "description": "",
+      "tags": [
+        "产房孕产妇促宫颈记录模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_file/inpat_obs_cervix_exam/query/by_example",
+      "method": "POST",
+      "operationId": "4250-3007-01",
+      "summary": "4250-3007-01:查询促宫颈记录列表",
+      "description": "",
+      "tags": [
+        "产房孕产妇促宫颈记录模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_file/inpat_obs_delivery/add",
+      "method": "POST",
+      "operationId": "4250-3018-01",
+      "summary": "4250-3018-01:保存分娩记录",
+      "description": "",
+      "tags": [
+        "产房孕产妇分娩记录模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_file/inpat_obs_delivery/query/by_encounter_id",
+      "method": "POST",
+      "operationId": "4250-3017-01",
+      "summary": "4250-3017-01:查询分娩记录",
+      "description": "",
+      "tags": [
+        "产房孕产妇分娩记录模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_file/inpat_obs_delivery/save/labor_date",
+      "method": "POST",
+      "operationId": "4250-35018-01",
+      "summary": "4250-35018-01:保存临产时间",
+      "description": "",
+      "tags": [
+        "产房孕产妇分娩记录模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_file/inpat_obs_dlvr_insp_exam/add",
+      "method": "POST",
+      "operationId": "4250-3002-01",
+      "summary": "4250-3002-01:保存待产检查记录",
+      "description": "",
+      "tags": [
+        "产房孕产妇待产检查模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_file/inpat_obs_dlvr_insp_exam/del/by_id",
+      "method": "POST",
+      "operationId": "4250-3003-01",
+      "summary": "4250-3003-01:删除待产检查记录",
+      "description": "",
+      "tags": [
+        "产房孕产妇待产检查模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_file/inpat_obs_dlvr_insp_exam/opr_del",
+      "method": "POST",
+      "operationId": "4250-3052-01",
+      "summary": "4250-3052-01:护士长删除待产检查记录",
+      "description": "",
+      "tags": [
+        "产房孕产妇待产检查模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_file/inpat_obs_dlvr_insp_exam/opr_edit",
+      "method": "POST",
+      "operationId": "4250-3051-01",
+      "summary": "4250-3051-01:护士长编辑待产检查记录",
+      "description": "",
+      "tags": [
+        "产房孕产妇待产检查模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_file/inpat_obs_dlvr_insp_exam/query/by_example",
+      "method": "POST",
+      "operationId": "4250-3001-01",
+      "summary": "4250-3001-01:查询待产检查列表",
+      "description": "",
+      "tags": [
+        "产房孕产妇待产检查模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_file/inpat_obs_labor_chart/query/by_encounter",
+      "method": "POST",
+      "operationId": "4250-3010-01",
+      "summary": "4250-3010-01:查询产程护理向导表单",
+      "description": "",
+      "tags": [
+        "产房孕产妇产程检查模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_file/inpat_obs_labor_exam/add",
+      "method": "POST",
+      "operationId": "4250-3011-01",
+      "summary": "4250-3011-01:保存产程检查记录",
+      "description": "",
+      "tags": [
+        "产房孕产妇产程检查模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_file/inpat_obs_labor_exam/del/by_id",
+      "method": "POST",
+      "operationId": "4250-3012-01",
+      "summary": "4250-3012-01:删除产程检查记录",
+      "description": "",
+      "tags": [
+        "产房孕产妇产程检查模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_file/inpat_obs_labor_exam/detail/query/by_example",
+      "method": "POST",
+      "operationId": "4250-3085-01",
+      "summary": "4250-3085-01:查询产程记录详情",
+      "description": "",
+      "tags": [
+        "产房孕产妇产程检查模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_file/inpat_obs_labor_exam/head_pelvis_score/query/by_example",
+      "method": "POST",
+      "operationId": "4250-3033-01",
+      "summary": "4250-3033-01:查询产程记录头盆评分",
+      "description": "",
+      "tags": [
+        "产房孕产妇产程检查模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_file/inpat_obs_labor_exam/head_pelvis_score/save",
+      "method": "POST",
+      "operationId": "4250-3032-01",
+      "summary": "4250-3032-01:保存产程记录头盆评分",
+      "description": "",
+      "tags": [
+        "产房孕产妇产程检查模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_file/inpat_obs_labor_exam/labor_chart",
+      "method": "POST",
+      "operationId": "4250-3013-01",
+      "summary": "4250-3013-01:查询产程图",
+      "description": "",
+      "tags": [
+        "产房孕产妇产程检查模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_file/inpat_obs_labor_exam/labor_flag/add",
+      "method": "POST",
+      "operationId": "4250-3019-01",
+      "summary": "4250-3019-01:产程记录添加临产标志",
+      "description": "",
+      "tags": [
+        "产房孕产妇产程检查模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_file/inpat_obs_labor_exam/labor_flag/cancel/by_id",
+      "method": "POST",
+      "operationId": "4250-3030-01",
+      "summary": "4250-3030-01:取消产程记录临产标记",
+      "description": "",
+      "tags": [
+        "产房孕产妇产程检查模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_file/inpat_obs_labor_exam/opr_del",
+      "method": "POST",
+      "operationId": "4250-3044-01",
+      "summary": "4250-3044-01:护士长删除产程检查记录",
+      "description": "",
+      "tags": [
+        "产房孕产妇产程检查模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_file/inpat_obs_labor_exam/opr_edit",
+      "method": "POST",
+      "operationId": "4250-3043-01",
+      "summary": "4250-3043-01:护士长编辑产程检查记录",
+      "description": "",
+      "tags": [
+        "产房孕产妇产程检查模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_file/inpat_obs_labor_exam/query/by_example",
+      "method": "POST",
+      "operationId": "4250-35026-01",
+      "summary": "4250-35026-01:查询产程检查记录列表",
+      "description": "",
+      "tags": [
+        "产房孕产妇产程检查模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_file/inpat_obs_labor_exam/query_last/by_encounter_id",
+      "method": "POST",
+      "operationId": "4250-3028-01",
+      "summary": "4250-3028-01:查询最后一条产程记录",
+      "description": "",
+      "tags": [
+        "产房孕产妇产程检查模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_file/inpat_obs_labor_exam/sign/query/by_example",
+      "method": "POST",
+      "operationId": "4250-3088-01",
+      "summary": "4250-3088-01:查询产程图签名",
+      "description": "",
+      "tags": [
+        "产房孕产妇产程检查模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_file/inpat_obs_labor_exam/sign/save",
+      "method": "POST",
+      "operationId": "4250-3087-01",
+      "summary": "4250-3087-01:保存产程图签名",
+      "description": "",
+      "tags": [
+        "产房孕产妇产程检查模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_file/inpat_obs_oxytocin_exam/add",
+      "method": "POST",
+      "operationId": "4250-3005-01",
+      "summary": "4250-3005-01:保存催产素点滴",
+      "description": "",
+      "tags": [
+        "产房孕产妇催产素点滴模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_file/inpat_obs_oxytocin_exam/batch/sign_or_commit",
+      "method": "POST",
+      "operationId": "4250-3079-01",
+      "summary": "4250-3079-01:批量操作（阅改签名Or批量提交阅改",
+      "description": "",
+      "tags": [
+        "产房孕产妇催产素点滴模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_file/inpat_obs_oxytocin_exam/del/by_id",
+      "method": "POST",
+      "operationId": "4250-3006-01",
+      "summary": "4250-3006-01:删除催产素点滴",
+      "description": "",
+      "tags": [
+        "产房孕产妇催产素点滴模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_file/inpat_obs_oxytocin_exam/detail/query/by_example",
+      "method": "POST",
+      "operationId": "4250-3086-01",
+      "summary": "4250-3086-01:查询催产素点滴详情",
+      "description": "",
+      "tags": [
+        "产房孕产妇催产素点滴模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_file/inpat_obs_oxytocin_exam/opr_del",
+      "method": "POST",
+      "operationId": "4250-3054-01",
+      "summary": "4250-3054-01:护士长删除催产素点滴记录",
+      "description": "",
+      "tags": [
+        "产房孕产妇催产素点滴模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_file/inpat_obs_oxytocin_exam/opr_edit",
+      "method": "POST",
+      "operationId": "4250-3053-01",
+      "summary": "4250-3053-01:护士长编辑催产素点滴记录",
+      "description": "",
+      "tags": [
+        "产房孕产妇催产素点滴模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_file/inpat_obs_oxytocin_exam/query/by_example",
+      "method": "POST",
+      "operationId": "4250-3004-01",
+      "summary": "4250-3004-01:查询催产素点滴列表",
+      "description": "",
+      "tags": [
+        "产房孕产妇催产素点滴模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_file/inpat_obs_oxytocin_exam/record/delete",
+      "method": "POST",
+      "operationId": "4250-3079-01_1",
+      "summary": "4250-3079-01:删除催产素点滴记录",
+      "description": "",
+      "tags": [
+        "产房孕产妇催产素点滴模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_file/inpat_obs_oxytocin_exam/record_list/query/by_example",
+      "method": "POST",
+      "operationId": "4250-3078-01",
+      "summary": "4250-3078-01:查询催产素点滴记录记录列表",
+      "description": "",
+      "tags": [
+        "产房孕产妇催产素点滴模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_file/inpat_obs_postpartum_exam/add",
+      "method": "POST",
+      "operationId": "4250-3015-01",
+      "summary": "4250-3015-01:保存产后检查记录",
+      "description": "",
+      "tags": [
+        "产房孕产妇产后检查模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_file/inpat_obs_postpartum_exam/del/by_id",
+      "method": "POST",
+      "operationId": "4250-3016-01",
+      "summary": "4250-3016-01:删除产后检查记录",
+      "description": "",
+      "tags": [
+        "产房孕产妇产后检查模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_file/inpat_obs_postpartum_exam/opr_del",
+      "method": "POST",
+      "operationId": "4250-3048-01",
+      "summary": "4250-3048-01:护士长删除产后记录",
+      "description": "",
+      "tags": [
+        "产房孕产妇产后检查模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_file/inpat_obs_postpartum_exam/opr_edit",
+      "method": "POST",
+      "operationId": "4250-3047-01",
+      "summary": "4250-3047-01:护士长编辑产后记录",
+      "description": "",
+      "tags": [
+        "产房孕产妇产后检查模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_file/inpat_obs_postpartum_exam/query/by_example",
+      "method": "POST",
+      "operationId": "4250-3014-01",
+      "summary": "4250-3014-01:查询产后检查记录列表",
+      "description": "",
+      "tags": [
+        "产房孕产妇产后检查模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_file/newborn/del_all/by_id",
+      "method": "POST",
+      "operationId": "4250-3031-01",
+      "summary": "4250-3031-01:删除新生儿",
+      "description": "",
+      "tags": [
+        "产房新生儿模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_file/revision/batch/sign_or_commit",
+      "method": "POST",
+      "operationId": "4250-24005-01",
+      "summary": "4250-24005-01:批量阅改，提交阅改",
+      "description": "",
+      "tags": [
+        "阅改管理模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_file_concept_config/del",
+      "method": "POST",
+      "operationId": "4250-35006-01",
+      "summary": "4250-35006-01:删除产科病历概念配置",
+      "description": "",
+      "tags": [
+        "分娩文书概念配置模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_file_concept_config/query/by_example",
+      "method": "POST",
+      "operationId": "4250-35004-01",
+      "summary": "4250-35004-01:分娩文书概念配置列表",
+      "description": "",
+      "tags": [
+        "分娩文书概念配置模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_file_concept_config/save",
+      "method": "POST",
+      "operationId": "4250-35005-01",
+      "summary": "4250-35005-01:保存分娩文书概念配置",
+      "description": "",
+      "tags": [
+        "分娩文书概念配置模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_report/upload",
+      "method": "POST",
+      "operationId": "4250-24008-01",
+      "summary": "4250-24008-01:妇幼上报-调用工具",
+      "description": "",
+      "tags": [
+        "产房妇幼上报模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_room/batch_save",
+      "method": "POST",
+      "operationId": "4250-12003-01",
+      "summary": "4250-12003-01:批量保存产房房间",
+      "description": "",
+      "tags": [
+        "产房分娩床位模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_room/bed_card/query/by_example",
+      "method": "POST",
+      "operationId": "4250-1002-01",
+      "summary": "4250-1002-01:产房床位卡列表",
+      "description": "",
+      "tags": [
+        "产房就诊模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_room/del/by_id",
+      "method": "POST",
+      "operationId": "4250-12004-01",
+      "summary": "4250-12004-01:删除产房房间",
+      "description": "",
+      "tags": [
+        "产房分娩床位模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_room/historical_list/query/by_example",
+      "method": "POST",
+      "operationId": "4250-1007-01",
+      "summary": "4250-1007-01:历史分娩列表，已转出产房已出院的孕产妇列表",
+      "description": "",
+      "tags": [
+        "产房就诊模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_room/query/by_encounter_id",
+      "method": "POST",
+      "operationId": "4250-1018-01",
+      "summary": "4250-1018-01:根据就诊号查询产房人员信息",
+      "description": "",
+      "tags": [
+        "产房就诊模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_room/query/by_example",
+      "method": "POST",
+      "operationId": "4250-12001-01",
+      "summary": "4250-12001-01:产房房间列表",
+      "description": "",
+      "tags": [
+        "产房分娩床位模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_room/save",
+      "method": "POST",
+      "operationId": "4250-12002-01",
+      "summary": "4250-12002-01:保存产房房间",
+      "description": "",
+      "tags": [
+        "产房分娩床位模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_room/transfer_in/save",
+      "method": "POST",
+      "operationId": "4250-1003-01",
+      "summary": "4250-1003-01:转入产房",
+      "description": "",
+      "tags": [
+        "产房就诊模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_room/transfer_out",
+      "method": "POST",
+      "operationId": "4250-1004-01",
+      "summary": "4250-1004-01:转出产房",
+      "description": "",
+      "tags": [
+        "产房就诊模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_room/transfer_out_maternal/query/by_example",
+      "method": "POST",
+      "operationId": "4250-1006-01",
+      "summary": "4250-1006-01:已转出产房但未出院的孕产妇列表",
+      "description": "",
+      "tags": [
+        "产房就诊模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_room/wait_hospital_list/query/by_example",
+      "method": "POST",
+      "operationId": "4250-1016-01",
+      "summary": "4250-1016-01:待离院的孕产妇列表",
+      "description": "",
+      "tags": [
+        "产房就诊模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_room_record/query/by_encounter_id",
+      "method": "POST",
+      "operationId": "4250-19001-01",
+      "summary": "4250-19001-01:剖宫产新生儿或新生儿交接记录单查询",
+      "description": "",
+      "tags": [
+        "产房记录单"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_room_record/save",
+      "method": "POST",
+      "operationId": "4250-19002-01",
+      "summary": "4250-19002-01:产房记录单保存",
+      "description": "",
+      "tags": [
+        "产房记录单"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_safe_verification/add",
+      "method": "POST",
+      "operationId": "4250-3041-01",
+      "summary": "4250-3041-01:保存产房分娩安全核查信息",
+      "description": "",
+      "tags": [
+        "产房分娩安全核查"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_safe_verification/del/by_encounter_id",
+      "method": "POST",
+      "operationId": "4250-3084-01_1",
+      "summary": "4250-3084-01:删除产房分娩安全核查信息",
+      "description": "",
+      "tags": [
+        "产房分娩安全核查"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/delivery_safe_verification/query/by_example",
+      "method": "POST",
+      "operationId": "4250-3042-01",
+      "summary": "4250-3042-01:查询产房分娩安全核查信息",
+      "description": "",
+      "tags": [
+        "产房分娩安全核查"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/dept/query/by_example",
+      "method": "POST",
+      "operationId": "4250-350011-01_1",
+      "summary": "4250-350011-01:获取员工所在科室",
+      "description": "获取员工所在科室 ",
+      "tags": [
+        "住院病历业务接口-常用语"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/dlvr_surgical_inventory/del/by_encounter_id",
+      "method": "POST",
+      "operationId": "4250-1026-01",
+      "summary": "4250-1026-01:删除孕产妇分娩手术清点信息",
+      "description": "",
+      "tags": [
+        "产房交接模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/dlvr_surgical_inventory/query/by_encounter_id",
+      "method": "POST",
+      "operationId": "4250-1015-01",
+      "summary": "4250-1015-01:查询孕产妇分娩手术清点信息",
+      "description": "",
+      "tags": [
+        "产房交接模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/dlvr_surgical_inventory/save",
+      "method": "POST",
+      "operationId": "4250-1014-01",
+      "summary": "4250-1014-01:保存孕产妇分娩手术清点信息",
+      "description": "",
+      "tags": [
+        "产房交接模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/drug_consumable/query/by_example",
+      "method": "POST",
+      "operationId": "4250-3068-01",
+      "summary": "4250-3068-01:查询孕产妇自费药品和医用耗材",
+      "description": "",
+      "tags": [
+        "产房孕产妇自费药品和医用耗材"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/drug_consumable/save",
+      "method": "POST",
+      "operationId": "4250-3067-01",
+      "summary": "4250-3067-01:保存孕产妇自费药品和医用耗材",
+      "description": "",
+      "tags": [
+        "产房孕产妇自费药品和医用耗材"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/emr_config/del",
+      "method": "POST",
+      "operationId": "4250-20004-01",
+      "summary": "4250-20004-01:产房自研模板配置删除",
+      "description": "",
+      "tags": [
+        "病历模板与产房记录类别关系"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/emr_config/list/query/by_soid",
+      "method": "POST",
+      "operationId": "4250-20002-01",
+      "summary": "4250-20002-01:产房自研模板配置列表查询",
+      "description": "",
+      "tags": [
+        "病历模板与产房记录类别关系"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/emr_config/save",
+      "method": "POST",
+      "operationId": "4250-20003-01",
+      "summary": "4250-20003-01:产房自研模板配置保存",
+      "description": "",
+      "tags": [
+        "病历模板与产房记录类别关系"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/emr_file/config/enable/add",
+      "method": "POST",
+      "operationId": "4250-15002-01",
+      "summary": "4250-15002-01:启用病历归档配置",
+      "description": "",
+      "tags": [
+        "产房病历归档"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/emr_file/config/query/by_example",
+      "method": "POST",
+      "operationId": "4250-15001-01",
+      "summary": "4250-15001-01:查询归档病历配置",
+      "description": "",
+      "tags": [
+        "产房病历归档"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/emr_file/config/unable/add",
+      "method": "POST",
+      "operationId": "4250-15003-01",
+      "summary": "4250-15003-01:停用病历归档配置",
+      "description": "",
+      "tags": [
+        "产房病历归档"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/emr_inpatient/emr_phrase_content/queryPage",
+      "method": "POST",
+      "operationId": "4250-35009-01",
+      "summary": "4250-35009-01:根据目录标识查询短语",
+      "description": "根据目录标识查询短语 ",
+      "tags": [
+        "住院病历业务接口-常用语"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/emr_inpatient/emr_phrase_lastest_favourite/query",
+      "method": "POST",
+      "operationId": "4250-35008-01",
+      "summary": "4250-35008-01:分页查询收藏的短语",
+      "description": "分页查询收藏的短语 (类型传0)",
+      "tags": [
+        "住院病历业务接口-常用语"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/emr_inpatient/phrase/add",
+      "method": "POST",
+      "operationId": "4250-350011-01",
+      "summary": "4250-350011-01:保存短语",
+      "description": "保存短语 ",
+      "tags": [
+        "住院病历业务接口-常用语"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/emr_inpatient/phrase/delete",
+      "method": "POST",
+      "operationId": "4250-350012-01",
+      "summary": "4250-350012-01:删除短语",
+      "description": "删除短语 ",
+      "tags": [
+        "住院病历业务接口-常用语"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/emr_phrase_category_tree/query",
+      "method": "POST",
+      "operationId": "4250-35007-01",
+      "summary": "4250-35007-01:查询固定短语目录（给辅助区域短语引用下用）",
+      "description": "查询固定短语目录 ",
+      "tags": [
+        "住院病历业务接口-常用语"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/emr_template/query",
+      "method": "POST",
+      "operationId": "4250-20005-01",
+      "summary": "4250-20005-01:调用病历查询产房自研编译器模板列表",
+      "description": "",
+      "tags": [
+        "病历模板与产房记录类别关系"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/emr_template/tenant_sync",
+      "method": "POST",
+      "operationId": "4250-20006-01",
+      "summary": "4250-20006-01:自研模板集团化(多租户改造)",
+      "description": "",
+      "tags": [
+        "病历模板与产房记录类别关系"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/emy_flag/query",
+      "method": "POST",
+      "operationId": "4250-2201101",
+      "summary": "4250-2201101:查询患者是否提醒艾梅乙个案登记",
+      "description": "",
+      "tags": [
+        "住院产房其他分娩文书"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/emy_template_list/query",
+      "method": "POST",
+      "operationId": "4250-2201001",
+      "summary": "4250-2201001:查询艾梅乙个案登记模板列表",
+      "description": "",
+      "tags": [
+        "住院产房其他分娩文书"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/fetus_info_complement/query/by_encounter_id",
+      "method": "POST",
+      "operationId": "4250-19007-01",
+      "summary": "4250-19007-01:分娩记录（自研表单数据集）",
+      "description": "",
+      "tags": [
+        "产房记录单"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/form_config/basic_element/query/by_example",
+      "method": "POST",
+      "operationId": "4250-4001-01",
+      "summary": "4250-4001-01:住院产科表单基础元素列表",
+      "description": "",
+      "tags": [
+        "产房表单配置模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/form_config/form_ele_show_name/update",
+      "method": "POST",
+      "operationId": "4250-4005-01",
+      "summary": "4250-4005-01:修改住院产科表单元素显示名称",
+      "description": "",
+      "tags": [
+        "产房表单配置模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/form_config/form_section_name/update",
+      "method": "POST",
+      "operationId": "4250-4006-01",
+      "summary": "4250-4006-01:修改住院产科表单段落显示名称",
+      "description": "",
+      "tags": [
+        "产房表单配置模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/form_config/query/by_type_code",
+      "method": "POST",
+      "operationId": "4250-4002-01",
+      "summary": "4250-4002-01:查询住院产科表单配置",
+      "description": "",
+      "tags": [
+        "产房表单配置模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/form_config/save",
+      "method": "POST",
+      "operationId": "4250-4003-01",
+      "summary": "4250-4003-01:保存住院产科表单配置",
+      "description": "",
+      "tags": [
+        "产房表单配置模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/form_config/visible_flag/save",
+      "method": "POST",
+      "operationId": "4250-4004-01",
+      "summary": "4250-4004-01:保存住院产科表单显隐配置",
+      "description": "",
+      "tags": [
+        "产房表单配置模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/form_print/baby_nurse/query/by_example",
+      "method": "POST",
+      "operationId": "4250-7012-01",
+      "summary": "4250-7012-01:查询新生儿护理记录打印单据信息",
+      "description": "",
+      "tags": [
+        "产房表单打印模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/form_print/baby_register/query/by_example",
+      "method": "POST",
+      "operationId": "4250-7005-01",
+      "summary": "4250-7005-01:新生儿登记信息打印查询",
+      "description": "",
+      "tags": [
+        "产房表单打印模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/form_print/baby_register_check_box/query/by_example",
+      "method": "POST",
+      "operationId": "4250-7010-01",
+      "summary": "4250-7010-01:查询新生儿登记复选框结构",
+      "description": "",
+      "tags": [
+        "产房表单打印模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/form_print/baby_register_check_box_content/query/by_example",
+      "method": "POST",
+      "operationId": "4250-7009-01",
+      "summary": "4250-7009-01:查询新生儿登记复选框文本内容",
+      "description": "",
+      "tags": [
+        "产房表单打印模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/form_print/bornMedicalCer/query/by_example",
+      "method": "POST",
+      "operationId": "4250-7013-01",
+      "summary": "4250-7013-01:查询新生儿出生医学证明打印信息",
+      "description": "",
+      "tags": [
+        "产房表单打印模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/form_print/cervix/query/by_example",
+      "method": "POST",
+      "operationId": "4250-7003-01",
+      "summary": "4250-7003-01:查询促宫颈记录单打印信息",
+      "description": "",
+      "tags": [
+        "产房表单打印模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/form_print/corpse_handle/query/by_example",
+      "method": "POST",
+      "operationId": "4250-7021-01",
+      "summary": "4250-7021-01:尸体处理通知书打印",
+      "description": "",
+      "tags": [
+        "产房表单打印模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/form_print/delivery/fosun/query/by_example",
+      "method": "POST",
+      "operationId": "4250-7025-01",
+      "summary": "4250-7025-01:复星产房分娩记录单打印",
+      "description": "",
+      "tags": [
+        "产房表单打印模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/form_print/delivery/query/by_example",
+      "method": "POST",
+      "operationId": "4250-7006-01",
+      "summary": "4250-7006-01:查询分娩记录单打印数据",
+      "description": "",
+      "tags": [
+        "产房表单打印模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/form_print/delivery_check_box/query/by_example",
+      "method": "POST",
+      "operationId": "4250-7008-01",
+      "summary": "4250-7008-01:查询分娩单据复选框结构",
+      "description": "",
+      "tags": [
+        "产房表单打印模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/form_print/delivery_check_box_content/query/by_example",
+      "method": "POST",
+      "operationId": "4250-7007-01",
+      "summary": "4250-7007-01:查询分娩单据复选框文本内容",
+      "description": "",
+      "tags": [
+        "产房表单打印模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/form_print/delivery_inspection/query/by_example",
+      "method": "POST",
+      "operationId": "4250-7001-01",
+      "summary": "4250-7001-01:查询待产检查记录",
+      "description": "",
+      "tags": [
+        "产房表单打印模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/form_print/delivery_safe_verification/check_box/query/by_example",
+      "method": "POST",
+      "operationId": "4250-7020-01",
+      "summary": "4250-7020-01:查询分娩安全核查表复选框结构",
+      "description": "",
+      "tags": [
+        "产房表单打印模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/form_print/delivery_safe_verification/check_box_content/query/by_example",
+      "method": "POST",
+      "operationId": "4250-7019-01",
+      "summary": "4250-7019-01:查询分娩安全核查表复选框文本内容",
+      "description": "",
+      "tags": [
+        "产房表单打印模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/form_print/et_newborn_handover/query/by_example",
+      "method": "POST",
+      "operationId": "4250-7018-01",
+      "summary": "4250-7018-01:儿童医院新生儿交接信息单打印",
+      "description": "",
+      "tags": [
+        "产房表单打印模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/form_print/handover/fosun/query/by_example",
+      "method": "POST",
+      "operationId": "4250-7024-01",
+      "summary": "4250-7024-01:复星产房交接信息单打印",
+      "description": "",
+      "tags": [
+        "产房表单打印模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/form_print/inHospital/query/by_example",
+      "method": "POST",
+      "operationId": "4250-7015-01",
+      "summary": "4250-7015-01:查询产科病历入院记录打印信息",
+      "description": "",
+      "tags": [
+        "产房表单打印模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/form_print/labor/query/by_example",
+      "method": "POST",
+      "operationId": "4250-7004-01",
+      "summary": "4250-7004-01:查询产程记录单打印信息",
+      "description": "",
+      "tags": [
+        "产房表单打印模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/form_print/newborn_birth_defect/check_box/query/by_example",
+      "method": "POST",
+      "operationId": "4250-7023-01",
+      "summary": "4250-7023-01:查询新生儿出生缺陷表复选框结构",
+      "description": "",
+      "tags": [
+        "产房表单打印模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/form_print/newborn_birth_defect/check_box_content/query/by_example",
+      "method": "POST",
+      "operationId": "4250-7022-01",
+      "summary": "4250-7022-01:查询新生儿出生缺陷表复选框文本内容",
+      "description": "",
+      "tags": [
+        "产房表单打印模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/form_print/newborn_handover/query/by_example",
+      "method": "POST",
+      "operationId": "4250-7017-01",
+      "summary": "4250-7017-01:新生儿交接信息单打印",
+      "description": "",
+      "tags": [
+        "产房表单打印模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/form_print/newborn_pelma/fosun/query/by_example",
+      "method": "POST",
+      "operationId": "4250-7026-01",
+      "summary": "4250-7026-01:复星产房新生儿足底印记录单打印",
+      "description": "",
+      "tags": [
+        "产房表单打印模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/form_print/outHospital/query/by_example",
+      "method": "POST",
+      "operationId": "4250-7016-01",
+      "summary": "4250-7016-01:查询产科病历出院记录打印信息",
+      "description": "",
+      "tags": [
+        "产房表单打印模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/form_print/oxytocin/query/by_example",
+      "method": "POST",
+      "operationId": "4250-7002-01",
+      "summary": "4250-7002-01:查询催产素记录单打印信息",
+      "description": "",
+      "tags": [
+        "产房表单打印模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/form_print/placentaDisposal/query/by_example",
+      "method": "POST",
+      "operationId": "4250-7014-01",
+      "summary": "4250-7014-01:查询新生儿胎盘处理知情同意书打印信息",
+      "description": "",
+      "tags": [
+        "产房表单打印模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/form_print/postpartum/query/by_example",
+      "method": "POST",
+      "operationId": "4250-7011-01",
+      "summary": "4250-7011-01:查询产后观察记录单打印信息",
+      "description": "",
+      "tags": [
+        "产房表单打印模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/fosun/self_emr/query",
+      "method": "POST",
+      "operationId": "4250-18001-01",
+      "summary": "4250-18001-01:查询复星自研病历信息",
+      "description": "",
+      "tags": [
+        "产房自研病历模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/handover/query/by_example",
+      "method": "POST",
+      "operationId": "4250-3071-01",
+      "summary": "4250-3071-01:查询产房交接信息",
+      "description": "",
+      "tags": [
+        "产房交接模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/handover/save",
+      "method": "POST",
+      "operationId": "4250-3072-01",
+      "summary": "4250-3072-01:保存产房交接信息",
+      "description": "",
+      "tags": [
+        "产房交接模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/handover_info/del/by_encounter_id",
+      "method": "POST",
+      "operationId": "4250-1027-01",
+      "summary": "4250-1027-01:删除产房交接信息",
+      "description": "",
+      "tags": [
+        "产房交接模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/high_risk_assessment_recommend",
+      "method": "POST",
+      "operationId": "4250-11009-01",
+      "summary": "4250-11009-01:推荐住院高危评估",
+      "description": "",
+      "tags": [
+        "孕产妇高危评估模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/high_risk_check_form/query/by_encounter_id",
+      "method": "POST",
+      "operationId": "4250-19005-01",
+      "summary": "4250-19005-01:高危安全核对表查询",
+      "description": "",
+      "tags": [
+        "产房记录单"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/in_room/delivery_info/query",
+      "method": "POST",
+      "operationId": "4250-35008-01_6",
+      "summary": "4250-35008-01:获取产房外大屏信息",
+      "description": "",
+      "tags": [
+        "产房大屏模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/inpat_newborn_handover/add",
+      "method": "POST",
+      "operationId": "4250-3038-01",
+      "summary": "4250-3038-01:保存新生儿交接信息",
+      "description": "",
+      "tags": [
+        "产房交接模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/inpat_newborn_handover/query/by_encounter_id",
+      "method": "POST",
+      "operationId": "4250-3040-01",
+      "summary": "4250-3040-01:查询新生儿交接信息",
+      "description": "",
+      "tags": [
+        "产房新生儿模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/inpat_newborn_nurs_rec/inroomassessment/query/by_example",
+      "method": "POST",
+      "operationId": "4250-3034-01",
+      "summary": "4250-3034-01:查询新生儿护理记录入室评估信息",
+      "description": "",
+      "tags": [
+        "产房新生儿模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/inpat_newborn_nurs_rec/inroomassessment/save",
+      "method": "POST",
+      "operationId": "4250-3035-01",
+      "summary": "4250-3035-01:保存新生儿护理记录入室评估信息",
+      "description": "",
+      "tags": [
+        "产房新生儿模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/inpat_newborn_nurs_rec/summary/init",
+      "method": "POST",
+      "operationId": "4250-3039-01",
+      "summary": "4250-3039-01:新生儿护理记录总结初始化",
+      "description": "",
+      "tags": [
+        "产房新生儿模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/inpat_newborn_nurs_rec/summary/preview",
+      "method": "POST",
+      "operationId": "4250-3037-01",
+      "summary": "4250-3037-01:新生儿护理记录总结预览",
+      "description": "",
+      "tags": [
+        "产房新生儿模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/inpat_newborn_nurs_rec/summary/save",
+      "method": "POST",
+      "operationId": "4250-3036-01",
+      "summary": "4250-3036-01:保存新生儿护理记录小结总结",
+      "description": "",
+      "tags": [
+        "产房新生儿模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/inpat_obs_doc_record/doc_save",
+      "method": "POST",
+      "operationId": "4250-35021-01_3",
+      "summary": "4250-35021-01:保存住院产科文书",
+      "description": "",
+      "tags": [
+        "住院产科文书"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/inpat_obs_doc_record/get_doc_data",
+      "method": "POST",
+      "operationId": "4250-35021-01_4",
+      "summary": "4250-35021-01:病历生成接口",
+      "description": "",
+      "tags": [
+        "住院产科文书"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/inpat_obs_doc_record/query/by_example",
+      "method": "POST",
+      "operationId": "4250-35021-01_2",
+      "summary": "4250-35021-01:查询住院产科文书",
+      "description": "",
+      "tags": [
+        "住院产科文书"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/inpat_obs_doct_exam/cervix/batch_sign_or_commit",
+      "method": "POST",
+      "operationId": "4250-24003-01",
+      "summary": "4250-24003-01:批量修改操作阅改状态",
+      "description": "",
+      "tags": [
+        "产房孕产妇促宫颈记录模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/inpat_obs_doct_exam/cervix/query/by_example",
+      "method": "POST",
+      "operationId": "4250-10006-01",
+      "summary": "4250-10006-01:查询促宫颈医生检查信息",
+      "description": "",
+      "tags": [
+        "产房分娩档案医生检查模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/inpat_obs_doct_exam/cervix/save",
+      "method": "POST",
+      "operationId": "4250-10007-01",
+      "summary": "4250-10007-01:保存促宫颈医生检查信息",
+      "description": "",
+      "tags": [
+        "产房分娩档案医生检查模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/inpat_obs_doct_exam/del",
+      "method": "POST",
+      "operationId": "4250-10004-01",
+      "summary": "4250-10004-01:删除医生检查信息",
+      "description": "",
+      "tags": [
+        "产房分娩档案医生检查模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/inpat_obs_doct_exam/oxytocin/query/by_example",
+      "method": "POST",
+      "operationId": "4250-10003-01",
+      "summary": "4250-10003-01:查询催产素医生检查信息",
+      "description": "",
+      "tags": [
+        "产房分娩档案医生检查模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/inpat_obs_doct_exam/oxytocin/save",
+      "method": "POST",
+      "operationId": "4250-10005-01",
+      "summary": "4250-10005-01:保存催产素点滴医生检查信息",
+      "description": "",
+      "tags": [
+        "产房分娩档案医生检查模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/inpat_obs_doct_exam/oxytocin_indication/query/by_example",
+      "method": "POST",
+      "operationId": "4250-10008-01",
+      "summary": "4250-10008-01:查询催产素记录催产素指征信息",
+      "description": "",
+      "tags": [
+        "产房分娩档案医生检查模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/inpat_obs_doct_exam/oxytocin_indication/save",
+      "method": "POST",
+      "operationId": "4250-10009-01",
+      "summary": "4250-10009-01:保存催产素记录催产素指征信息",
+      "description": "",
+      "tags": [
+        "产房分娩档案医生检查模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/inpat_obs_doct_exam/oxytocin_use_total/query/by_example",
+      "method": "POST",
+      "operationId": "4250-10010-01",
+      "summary": "4250-10010-01:查询催产素记录使用总量",
+      "description": "",
+      "tags": [
+        "产房分娩档案医生检查模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/inpat_obs_doct_exam/oxytocin_use_total/save",
+      "method": "POST",
+      "operationId": "4250-10011-01",
+      "summary": "4250-10011-01:保存催产素记录使用总量",
+      "description": "",
+      "tags": [
+        "产房分娩档案医生检查模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/inpat_obs_doct_exam/query/by_example",
+      "method": "POST",
+      "operationId": "4250-10002-01",
+      "summary": "4250-10002-01:查询医生检查信息",
+      "description": "",
+      "tags": [
+        "产房分娩档案医生检查模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/inpat_obs_doct_exam/save",
+      "method": "POST",
+      "operationId": "4250-10001-01_1",
+      "summary": "4250-10001-01:保存医生检查信息",
+      "description": "",
+      "tags": [
+        "产房分娩档案医生检查模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/inpat_obs_handover/del/by_encounter_id",
+      "method": "POST",
+      "operationId": "4250-1025-01",
+      "summary": "4250-1025-01:删除孕产妇交接信息",
+      "description": "",
+      "tags": [
+        "产房交接模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/inpat_obs_handover/query/by_encounter_id",
+      "method": "POST",
+      "operationId": "4250-1013-01",
+      "summary": "4250-1013-01:查询孕产妇交接信息",
+      "description": "",
+      "tags": [
+        "产房交接模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/inpat_obs_handover/save",
+      "method": "POST",
+      "operationId": "4250-1012-01",
+      "summary": "4250-1012-01:保存孕产妇交接信息",
+      "description": "",
+      "tags": [
+        "产房交接模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/inpat_obs_labor_exam/batch/sign_or_commit",
+      "method": "POST",
+      "operationId": "4250-33073-01",
+      "summary": "4250-33073-01:批量修改操作阅改状态",
+      "description": "",
+      "tags": [
+        "产房孕产妇产程检查模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/inpatient_encounter/maternal_list/in_hos/query/by_example",
+      "method": "POST",
+      "operationId": "4250-1022-01",
+      "summary": "4250-1022-01:  查询住院就诊患者列表（在区状态）",
+      "description": "",
+      "tags": [
+        "产房就诊模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/inpatient_encounter/ward_list/in_hos/query",
+      "method": "POST",
+      "operationId": "4250-1021-01",
+      "summary": "4250-1021-01: 查询住院就诊病区列表（在区状态）",
+      "description": "",
+      "tags": [
+        "产房就诊模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/inpatient_record/save",
+      "method": "POST",
+      "operationId": "4250-21001-01_1",
+      "summary": "4250-21001-01:保存住院就诊信息（同步集团5.x）",
+      "description": "",
+      "tags": [
+        "产房同步集团住院就诊信息模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/inpatient_record/winning_nis/save",
+      "method": "POST",
+      "operationId": "4250-21002-01_1",
+      "summary": "4250-21002-01:保存住院就诊信息（同步集团5.xNIS）",
+      "description": "",
+      "tags": [
+        "产房同步集团住院就诊信息模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/inspection_report/query/by_example",
+      "method": "POST",
+      "operationId": "4250-23001-01",
+      "summary": "4250-23001-01:查询患者检验报告数据",
+      "description": "",
+      "tags": [
+        "检验报告模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/ipt_enc_maternity/save",
+      "method": "POST",
+      "operationId": "4250-1009-01",
+      "summary": "4250-1009-01:保存孕产妇住院就诊信息",
+      "description": "",
+      "tags": [
+        "产房就诊模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/ipt_enc_maternity/sync",
+      "method": "POST",
+      "operationId": "4250-1023-01",
+      "summary": "4250-1023-01:同步护士站孕产妇就诊信息",
+      "description": "",
+      "tags": [
+        "产房就诊模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/labor_onset_mode/save",
+      "method": "POST",
+      "operationId": "4250-35025-01",
+      "summary": "4250-35025-01:保存分娩发动方式",
+      "description": "",
+      "tags": [
+        "产房孕产妇产程检查模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/laboratory_test_results/query/by_encounter_id",
+      "method": "POST",
+      "operationId": "4250-19007-01_1",
+      "summary": "4250-19007-01:自研病历获取检验结果，例如：乙肝表面抗原检测结果",
+      "description": "",
+      "tags": [
+        "产房记录单"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/maternal_document/query",
+      "method": "POST",
+      "operationId": "4250-3503201",
+      "summary": "4250-3503201:查询孕产妇怀孕建档信息",
+      "description": "",
+      "tags": [
+        "产房住院怀孕建档模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/maternal_encounter/health_condition/query/by_encounter_id",
+      "method": "POST",
+      "operationId": "4250-1005-01",
+      "summary": "4250-1005-01:孕产妇住院健康状况和孕产信息",
+      "description": "",
+      "tags": [
+        "产房就诊模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/maternal_encounter/query/by_dept_id",
+      "method": "POST",
+      "operationId": "4250-1011-01",
+      "summary": "4250-1011-01:根据科室id查询孕产妇住院就诊信息",
+      "description": "",
+      "tags": [
+        "产房就诊模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/maternal_encounter/query/by_encounter_id",
+      "method": "POST",
+      "operationId": "4250-1010-01",
+      "summary": "4250-1010-01:查询孕产妇住院就诊信息",
+      "description": "",
+      "tags": [
+        "产房就诊模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/maternal_encounter/wait_transfer_in/query/by_ward_id",
+      "method": "POST",
+      "operationId": "4250-1001-01",
+      "summary": "4250-1001-01:待转入产房的住院就诊列表",
+      "description": "",
+      "tags": [
+        "产房就诊模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/maternal_high_risk_assessment/del",
+      "method": "POST",
+      "operationId": "4250-11008-01",
+      "summary": "4250-11008-01:删除高危评估记录",
+      "description": "",
+      "tags": [
+        "孕产妇高危评估模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/maternal_high_risk_assessment/last/query/by_example",
+      "method": "POST",
+      "operationId": "4250-11007-01",
+      "summary": "4250-11007-01:查询最近一次高危评估信息",
+      "description": "",
+      "tags": [
+        "孕产妇高危评估模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/maternal_high_risk_assessment/query/by_example",
+      "method": "POST",
+      "operationId": "4250-11002-01",
+      "summary": "4250-11002-01:查询历次高危评估信息",
+      "description": "",
+      "tags": [
+        "孕产妇高危评估模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/maternal_high_risk_assessment/save",
+      "method": "POST",
+      "operationId": "4250-11003-01",
+      "summary": "4250-11003-01:保存高危评估信息",
+      "description": "",
+      "tags": [
+        "孕产妇高危评估模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/maternal_high_risk_factor/collect/del",
+      "method": "POST",
+      "operationId": "4250-11006-01",
+      "summary": "4250-11006-01:删除高危评估因素收藏",
+      "description": "",
+      "tags": [
+        "孕产妇高危评估模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/maternal_high_risk_factor/collect/query/by_example",
+      "method": "POST",
+      "operationId": "4250-11004-01",
+      "summary": "4250-11004-01:查询高危评估因素收藏",
+      "description": "",
+      "tags": [
+        "孕产妇高危评估模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/maternal_high_risk_factor/collect/save",
+      "method": "POST",
+      "operationId": "4250-11005-01",
+      "summary": "4250-11005-01:保存高危评估因素收藏",
+      "description": "",
+      "tags": [
+        "孕产妇高危评估模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/maternal_high_risk_factor/search",
+      "method": "POST",
+      "operationId": "4250-11001-01",
+      "summary": "4250-11001-01:根据关键字查询高危风险评估指标",
+      "description": "",
+      "tags": [
+        "孕产妇高危评估模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/maternity_file/query/by_encounter_id",
+      "method": "POST",
+      "operationId": "4250-1019-01",
+      "summary": "4250-1019-01:根据就诊号查询孕产档案",
+      "description": "",
+      "tags": [
+        "产房就诊模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/maternity_file/save",
+      "method": "POST",
+      "operationId": "4250-1020-01",
+      "summary": "4250-1020-01:保存孕产档案",
+      "description": "",
+      "tags": [
+        "产房就诊模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/mdm/delivery_room_authorization/ward_list",
+      "method": "POST",
+      "operationId": "4250-6001-01",
+      "summary": "4250-6001-01:产房授权的病区列表",
+      "description": "",
+      "tags": [
+        "产房就诊模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/mdm/dept/query/by_employee_id",
+      "method": "POST",
+      "operationId": "4250-6007-01",
+      "summary": "4250-6007-01:根据当前登录人标识查询对应科室列表",
+      "description": "",
+      "tags": [
+        "产房主数据模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/mdm/employee_info/query/by_employee_no",
+      "method": "POST",
+      "operationId": "4250-6004-01",
+      "summary": "4250-6004-01:根据关键字查询人员信息",
+      "description": "",
+      "tags": [
+        "产房主数据模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/mdm/employee_info/query/by_no",
+      "method": "POST",
+      "operationId": "4250-6008-01",
+      "summary": "4250-6008-01:根据工号查询人员信息",
+      "description": "",
+      "tags": [
+        "产房主数据模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/mdm/login_type/check_password",
+      "method": "POST",
+      "operationId": "4250-6005-01",
+      "summary": "4250-6005-01:校验用户密码",
+      "description": "",
+      "tags": [
+        "产房主数据模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/mdm/login_type/modify_password",
+      "method": "POST",
+      "operationId": "4250-6006-01",
+      "summary": "4250-6006-01:修改用户密码",
+      "description": "",
+      "tags": [
+        "产房主数据模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/mdm/param_value/query/by_param_id",
+      "method": "POST",
+      "operationId": "4250-6003-01",
+      "summary": "4250-6003-01:参数配置查询",
+      "description": "",
+      "tags": [
+        "产房主数据模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/mdm/value_set_enable/query/by_code_system_id",
+      "method": "POST",
+      "operationId": "4250-6002-01",
+      "summary": "4250-6002-01:根据体系Id查询启用的术值集",
+      "description": "",
+      "tags": [
+        "产房表单备注模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/mdm_cli_diag/query",
+      "method": "POST",
+      "operationId": "4250-6012-01",
+      "summary": "4250-6012-01:4250-6012-01多条件查询诊断信息（支持分页、模糊检索）",
+      "description": "",
+      "tags": [
+        "产房主数据模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/mdm_cli_surgery/query",
+      "method": "POST",
+      "operationId": "4250-6014-01",
+      "summary": "4250-6014-01:4250-6014-01多条件查询手术信息（支持分页、模糊检索）",
+      "description": "",
+      "tags": [
+        "产房主数据模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/mdm_menu/query/by_user_id_and_system_id",
+      "method": "POST",
+      "operationId": "4250-6009-01",
+      "summary": "4250-6009-01:查询菜单",
+      "description": "",
+      "tags": [
+        "产房主数据模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/mother_and_children/report_data/query",
+      "method": "POST",
+      "operationId": "4250-24003-01_3",
+      "summary": "4250-24003-01:妇幼上报数据（自研表单类型-母子一起查询）标准查询接口",
+      "description": "",
+      "tags": [
+        "产房妇幼上报模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/mrt_delivery_room/query/by_type_code",
+      "method": "POST",
+      "operationId": "4250-20001-01",
+      "summary": "4250-20001-01:病历模板与产房记录类别关系查询",
+      "description": "",
+      "tags": [
+        "病历模板与产房记录类别关系"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/newborn/query/by_example",
+      "method": "POST",
+      "operationId": "4250-3022-01",
+      "summary": "4250-3022-01:根据孕产妇信息获取新生儿登记信息",
+      "description": "",
+      "tags": [
+        "产房新生儿模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/newborn/query_num/by_encounter_id",
+      "method": "POST",
+      "operationId": "4250-3029-01",
+      "summary": "4250-3029-01:查询新生儿数量",
+      "description": "",
+      "tags": [
+        "产房新生儿模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/newborn/save",
+      "method": "POST",
+      "operationId": "4250-3020-01",
+      "summary": "4250-3020-01:新生儿登记",
+      "description": "",
+      "tags": [
+        "产房新生儿模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/newborn/update",
+      "method": "POST",
+      "operationId": "4250-3021-01",
+      "summary": "4250-3021-01:新生儿修改",
+      "description": "",
+      "tags": [
+        "产房新生儿模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/newborn_birth_defect/batch_query/by_example",
+      "method": "POST",
+      "operationId": "4250-3080-01",
+      "summary": "4250-3080-01:新生儿缺陷信息",
+      "description": "",
+      "tags": [
+        "产房新生儿模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/newborn_birth_defect/del/by_id",
+      "method": "POST",
+      "operationId": "4250-3064-01",
+      "summary": "4250-3064-01:删除新生儿出生缺陷信息",
+      "description": "",
+      "tags": [
+        "产房新生儿模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/newborn_birth_defect/query/by_example",
+      "method": "POST",
+      "operationId": "4250-3060-01",
+      "summary": "4250-3060-01:查询新生儿出生缺陷信息",
+      "description": "",
+      "tags": [
+        "产房新生儿模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/newborn_birth_defect/save",
+      "method": "POST",
+      "operationId": "4250-3061-01",
+      "summary": "4250-3061-01:保存新生儿出生缺陷信息",
+      "description": "",
+      "tags": [
+        "产房新生儿模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/newborn_death_register/del/by_id",
+      "method": "POST",
+      "operationId": "4250-3057-01",
+      "summary": "4250-3057-01:删除新生儿死亡登记信息",
+      "description": "",
+      "tags": [
+        "产房新生儿模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/newborn_death_register/query/by_example",
+      "method": "POST",
+      "operationId": "4250-3056-01",
+      "summary": "4250-3056-01:查询新生儿死亡登记信息",
+      "description": "",
+      "tags": [
+        "产房新生儿模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/newborn_death_register/save",
+      "method": "POST",
+      "operationId": "4250-3058-01",
+      "summary": "4250-3058-01:保存新生儿死亡登记信息",
+      "description": "",
+      "tags": [
+        "产房新生儿模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/newborn_info/query/by_example",
+      "method": "POST",
+      "operationId": "4250-3070-01",
+      "summary": "4250-3070-01:根据新生儿就诊标识查询新生儿信息（跳过TOKEN）",
+      "description": "",
+      "tags": [
+        "产房新生儿模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/no_birth_defect_newborn/query/by_example",
+      "method": "POST",
+      "operationId": "4250-3063-01",
+      "summary": "4250-3063-01:查询未登记出生缺陷的新生儿信息",
+      "description": "",
+      "tags": [
+        "产房新生儿模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/no_death_newborn/query/by_example",
+      "method": "POST",
+      "operationId": "4250-3055-01",
+      "summary": "4250-3055-01:查询未登记死亡的新生儿信息",
+      "description": "",
+      "tags": [
+        "产房新生儿模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/nursing_station_chart_item/query",
+      "method": "POST",
+      "operationId": "4250-17003-01_1",
+      "summary": "4250-17003-01:获取护士站体征信息",
+      "description": "",
+      "tags": [
+        "护理站同步信息模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/nursing_station_newborn/add",
+      "method": "POST",
+      "operationId": "4250-17001-01",
+      "summary": "4250-17001-01:同步护理站新生儿信息",
+      "description": "",
+      "tags": [
+        "新生儿信息接口"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/nursing_station_newborn/del",
+      "method": "POST",
+      "operationId": "4250-17002-01",
+      "summary": "4250-17002-01:同步删除护理站新生儿信息",
+      "description": "",
+      "tags": [
+        "新生儿信息接口"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/nursing_station_newborn/query",
+      "method": "POST",
+      "operationId": "4250-17003-01_2",
+      "summary": "4250-17003-01:获取护理站新生儿信息",
+      "description": "",
+      "tags": [
+        "护理站同步信息模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/obs_doc/pdf_url/query",
+      "method": "POST",
+      "operationId": "4250-3503101",
+      "summary": "4250-3503101:查询单据ID对应的文书pdf信息",
+      "description": "",
+      "tags": [
+        "产房病历归档"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/obs_doc/pdf_url_pda/query",
+      "method": "POST",
+      "operationId": "4250-3502801",
+      "summary": "4250-3502801:pda端查询文书pdf路径",
+      "description": "",
+      "tags": [
+        "住院产科文书"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/obs_doc_data_element/query",
+      "method": "POST",
+      "operationId": "4250-250604-01",
+      "summary": "4250-250604-01:获取患者的产房文书全量数据元",
+      "description": "",
+      "tags": [
+        "业务数据网关--护理文书信息"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/obs_doc_data_source_default/query/by_example",
+      "method": "POST",
+      "operationId": "4250-35024-01",
+      "summary": "4250-35024-01:查询自研病历文书数据源默认信息",
+      "description": "",
+      "tags": [
+        "住院产科文书"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/obs_doc_section_conf/delete",
+      "method": "POST",
+      "operationId": "4250-35022-01_1",
+      "summary": "4250-35022-01:住院产科病历段落配置列表",
+      "description": "",
+      "tags": [
+        "住院产科病历段落配置模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/obs_doc_section_conf/query/by_example",
+      "method": "POST",
+      "operationId": "4250-35022-01_3",
+      "summary": "4250-35022-01:住院产科病历段落配置列表",
+      "description": "",
+      "tags": [
+        "住院产科病历段落配置模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/obs_doc_section_conf/save",
+      "method": "POST",
+      "operationId": "4250-35022-01_2",
+      "summary": "4250-35022-01:住院产科病历段落配置列表",
+      "description": "",
+      "tags": [
+        "住院产科病历段落配置模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/obs_emr_archive/list/query",
+      "method": "POST",
+      "operationId": "4250-3503001",
+      "summary": "4250-3503001:查询分娩文书归档信息",
+      "description": "",
+      "tags": [
+        "产房病历归档"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/obs_emr_archive_detail/archive/save",
+      "method": "POST",
+      "operationId": "4250-15008-01",
+      "summary": "4250-15008-01:住院产科病历归档",
+      "description": "",
+      "tags": [
+        "产房病历归档"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/obs_emr_archive_detail/archived_status/by_emr_archived_id",
+      "method": "POST",
+      "operationId": "4250-35023-01",
+      "summary": "4250-35023-01:查询患者是否可修改",
+      "description": "",
+      "tags": [
+        "产房病历归档"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/obs_emr_archive_detail/cancel_review/save",
+      "method": "POST",
+      "operationId": "4250-15011-01",
+      "summary": "4250-15011-01:住院产科病历撤回提交归档",
+      "description": "",
+      "tags": [
+        "产房病历归档"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/obs_emr_archive_detail/commit/save",
+      "method": "POST",
+      "operationId": "4250-15006-01",
+      "summary": "4250-15006-01:病历归档提交/撤销提交",
+      "description": "",
+      "tags": [
+        "产房病历归档"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/obs_emr_archive_detail/del_emr_archive",
+      "method": "POST",
+      "operationId": "4250-35023-01_1",
+      "summary": "4250-35023-01:删除患者病案",
+      "description": "",
+      "tags": [
+        "产房病历归档"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/obs_emr_archive_detail/query/by_example",
+      "method": "POST",
+      "operationId": "4250-15004-01",
+      "summary": "4250-15004-01:查询病历审核归档信息",
+      "description": "",
+      "tags": [
+        "产房病历归档"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/obs_emr_archive_detail/reject/save",
+      "method": "POST",
+      "operationId": "4250-15005-01",
+      "summary": "4250-15005-01:病历归档驳回",
+      "description": "",
+      "tags": [
+        "产房病历归档"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/obs_emr_archive_detail/review/query/by_encounter_id",
+      "method": "POST",
+      "operationId": "4250-15007-01",
+      "summary": "4250-15007-01:查询住院产科病历是否审核",
+      "description": "",
+      "tags": [
+        "产房病历归档"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/obs_emr_archive_detail/review/save",
+      "method": "POST",
+      "operationId": "4250-15010-01",
+      "summary": "4250-15010-01:住院产科病历提交归档",
+      "description": "",
+      "tags": [
+        "产房病历归档"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/obs_emr_archive_detail/status/query/by_encounter_id",
+      "method": "POST",
+      "operationId": "4250-15009-01",
+      "summary": "4250-15009-01:根据就诊标识查询住院产科病历归档状态",
+      "description": "",
+      "tags": [
+        "产房病历归档"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/obs_emr_auto_archive/detail/query/by_example",
+      "method": "POST",
+      "operationId": "4250-35021-01_1",
+      "summary": "4250-35021-01:住院产科病历自动归档-获取患者病历归档明细（无纸化病历）（跳过token）",
+      "description": "",
+      "tags": [
+        "产房病历归档"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/obs_form_emr/birth/del/by_id",
+      "method": "POST",
+      "operationId": "4250-8013-01",
+      "summary": "4250-8013-01:删除住院产科出生记录",
+      "description": "",
+      "tags": [
+        "住院产科表格化病历模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/obs_form_emr/birth/query/by_example",
+      "method": "POST",
+      "operationId": "4250-8011-01",
+      "summary": "4250-8011-01:查询住院产科出生记录",
+      "description": "",
+      "tags": [
+        "住院产科表格化病历模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/obs_form_emr/birth/save",
+      "method": "POST",
+      "operationId": "4250-8012-01",
+      "summary": "4250-8012-01:保存住院产科出生记录",
+      "description": "",
+      "tags": [
+        "住院产科表格化病历模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/obs_form_emr/cesarean/del/by_id",
+      "method": "POST",
+      "operationId": "4250-8016-01",
+      "summary": "4250-8016-01:删除住院产科剖宫产记录",
+      "description": "",
+      "tags": [
+        "住院产科表格化病历模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/obs_form_emr/cesarean/query/by_example",
+      "method": "POST",
+      "operationId": "4250-8014-01",
+      "summary": "4250-8014-01:查询住院产科剖宫产记录",
+      "description": "",
+      "tags": [
+        "住院产科表格化病历模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/obs_form_emr/cesarean/save",
+      "method": "POST",
+      "operationId": "4250-8015-01",
+      "summary": "4250-8015-01:保存住院产科剖宫产记录",
+      "description": "",
+      "tags": [
+        "住院产科表格化病历模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/obs_form_emr/daily_course/del/by_id",
+      "method": "POST",
+      "operationId": "4250-8019-01",
+      "summary": "4250-8019-01:删除住院产科日常病程记录",
+      "description": "",
+      "tags": [
+        "住院产科表格化病历模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/obs_form_emr/daily_course/edt/query/by_example",
+      "method": "POST",
+      "operationId": "4250-8020-01",
+      "summary": "4250-8020-01:查询住院产科日常病程自研编辑器数据",
+      "description": "",
+      "tags": [
+        "住院产科表格化病历模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/obs_form_emr/daily_course/query/by_example",
+      "method": "POST",
+      "operationId": "4250-8017-01",
+      "summary": "4250-8017-01:查询住院产科日常病程记录",
+      "description": "",
+      "tags": [
+        "住院产科表格化病历模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/obs_form_emr/daily_course/save",
+      "method": "POST",
+      "operationId": "4250-8018-01",
+      "summary": "4250-8018-01:保存住院产科日常病程记录",
+      "description": "",
+      "tags": [
+        "住院产科表格化病历模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/obs_form_emr/first_course/del/by_id",
+      "method": "POST",
+      "operationId": "4250-8007-01",
+      "summary": "4250-8007-01:删除住院产科首次病程",
+      "description": "",
+      "tags": [
+        "住院产科表格化病历模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/obs_form_emr/first_course/query/by_example",
+      "method": "POST",
+      "operationId": "4250-8005-01",
+      "summary": "4250-8005-01:查询住院产科首次病程",
+      "description": "",
+      "tags": [
+        "住院产科表格化病历模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/obs_form_emr/first_course/save",
+      "method": "POST",
+      "operationId": "4250-8006-01",
+      "summary": "4250-8006-01:保存住院产科首次病程",
+      "description": "",
+      "tags": [
+        "住院产科表格化病历模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/obs_form_emr/in_hos/del/by_id",
+      "method": "POST",
+      "operationId": "4250-8003-01",
+      "summary": "4250-8003-01:入院记录-删除",
+      "description": "",
+      "tags": [
+        "住院产科表格化病历模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/obs_form_emr/in_hos/query/by_id",
+      "method": "POST",
+      "operationId": "4250-8004-01",
+      "summary": "4250-8004-01:入院记录-查询",
+      "description": "",
+      "tags": [
+        "住院产科表格化病历模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/obs_form_emr/in_hos/save",
+      "method": "POST",
+      "operationId": "4250-8002-01",
+      "summary": "4250-8002-01:入院记录-保存",
+      "description": "",
+      "tags": [
+        "住院产科表格化病历模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/obs_form_emr/out_hosp/del/by_id",
+      "method": "POST",
+      "operationId": "4250-8010-01",
+      "summary": "4250-8010-01:删除住院产科出院记录",
+      "description": "",
+      "tags": [
+        "住院产科表格化病历模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/obs_form_emr/out_hosp/query/by_example",
+      "method": "POST",
+      "operationId": "4250-8008-01",
+      "summary": "4250-8008-01:查询住院产科出院记录",
+      "description": "",
+      "tags": [
+        "住院产科表格化病历模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/obs_form_emr/out_hosp/save",
+      "method": "POST",
+      "operationId": "4250-8009-01",
+      "summary": "4250-8009-01:保存住院产科出院记录",
+      "description": "",
+      "tags": [
+        "住院产科表格化病历模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/obs_form_emr/tree",
+      "method": "POST",
+      "operationId": "4250-8001-01",
+      "summary": "4250-8001-01:病历树",
+      "description": "",
+      "tags": [
+        "住院产科表格化病历模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/obs_remark_template/category_content/query/by_example",
+      "method": "POST",
+      "operationId": "4250-5008-01",
+      "summary": "4250-5008-01:查询产科备注模板类别及内容",
+      "description": "",
+      "tags": [
+        "产房表单备注模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/obs_remark_template/contet/query/by_type_code",
+      "method": "POST",
+      "operationId": "4250-5001-01",
+      "summary": "4250-5001-01:查询产科备注模板内容",
+      "description": "",
+      "tags": [
+        "产房表单备注模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/obs_remark_template/del/by_id",
+      "method": "POST",
+      "operationId": "4250-5003-01",
+      "summary": "4250-5003-01:删除产科备注模板",
+      "description": "",
+      "tags": [
+        "产房表单备注模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/obs_remark_template/save",
+      "method": "POST",
+      "operationId": "4250-5002-01",
+      "summary": "4250-5002-01:保存产科备注模板",
+      "description": "",
+      "tags": [
+        "产房表单备注模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/obs_remark_template/top",
+      "method": "POST",
+      "operationId": "4250-5004-01",
+      "summary": "4250-5004-01:置顶产科备注模板",
+      "description": "",
+      "tags": [
+        "产房表单备注模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/obs_remark_template_category/del/by_example",
+      "method": "POST",
+      "operationId": "4250-5007-01",
+      "summary": "4250-5007-01:删除产科备注模板类别",
+      "description": "",
+      "tags": [
+        "产房表单备注模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/obs_remark_template_category/query/by_example",
+      "method": "POST",
+      "operationId": "4250-5006-01",
+      "summary": "4250-5006-01:查询产科备注模板类别",
+      "description": "",
+      "tags": [
+        "产房表单备注模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/obs_remark_template_category/save",
+      "method": "POST",
+      "operationId": "4250-5005-01",
+      "summary": "4250-5005-01:保存产科备注模板类别",
+      "description": "",
+      "tags": [
+        "产房表单备注模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/operation_record/query/by_encounter_id",
+      "method": "POST",
+      "operationId": "4250-23002-01",
+      "summary": "4250-23002-01:产房操作留痕查询",
+      "description": "",
+      "tags": [
+        "产房操作留痕模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/perinatal_emr_template_list/query",
+      "method": "POST",
+      "operationId": "4250-2200701",
+      "summary": "4250-2200701:获取住院产房病历模板列表",
+      "description": "",
+      "tags": [
+        "住院产房其他分娩文书"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/perinatal_template_data/query",
+      "method": "POST",
+      "operationId": "4250-2200901",
+      "summary": "4250-2200901:获取模板详细信息",
+      "description": "",
+      "tags": [
+        "住院产房其他分娩文书"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/personal_config/query/by_example",
+      "method": "POST",
+      "operationId": "4250-35016-01",
+      "summary": "4250-35016-01:查询产房个性化参数",
+      "description": "",
+      "tags": [
+        "产房个性化参数配置模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/personal_config/update",
+      "method": "POST",
+      "operationId": "4250-35015-01",
+      "summary": "4250-35015-01:更新产房个性化参数",
+      "description": "",
+      "tags": [
+        "产房个性化参数配置模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/phrase_category/query/by_example",
+      "method": "POST",
+      "operationId": "4250-350010-01",
+      "summary": "4250-350010-01:查询目录",
+      "description": "获取查询目录 ",
+      "tags": [
+        "住院病历业务接口-常用语"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/postpartum_followup/by_encounter_id",
+      "method": "POST",
+      "operationId": "4250-35011-01",
+      "summary": "4250-35011-01:查询随访记录详情",
+      "description": "",
+      "tags": [
+        "产后随访记录"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/postpartum_followup/by_example",
+      "method": "POST",
+      "operationId": "4250-35009-01_1",
+      "summary": "4250-35009-01:产后随访记录列表",
+      "description": "",
+      "tags": [
+        "产后随访记录"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/postpartum_followup/cancel_terminate",
+      "method": "POST",
+      "operationId": "4250-35014-01",
+      "summary": "4250-35014-01:取消终止随访",
+      "description": "",
+      "tags": [
+        "产后随访记录"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/postpartum_followup/delete",
+      "method": "POST",
+      "operationId": "4250-35010-01",
+      "summary": "4250-35010-01:删除随访记录详情",
+      "description": "",
+      "tags": [
+        "产后随访记录"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/postpartum_followup/save",
+      "method": "POST",
+      "operationId": "4250-35013-01",
+      "summary": "4250-35013-01:随访",
+      "description": "",
+      "tags": [
+        "产后随访记录"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/postpartum_followup/terminate",
+      "method": "POST",
+      "operationId": "4250-35012-01",
+      "summary": "4250-35012-01:终止随访",
+      "description": "",
+      "tags": [
+        "产后随访记录"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/pre_delivery_info/query",
+      "method": "POST",
+      "operationId": "4250-35007-01_1",
+      "summary": "4250-35007-01:获取产房内大屏信息",
+      "description": "",
+      "tags": [
+        "产房大屏模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/pre_exam_time/by_example",
+      "method": "POST",
+      "operationId": "4250-24004-01",
+      "summary": "4250-24004-01:查询5x护士站产妇产前检查次数",
+      "description": "",
+      "tags": [
+        "产房孕产妇个案调查模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/preg_doc/opt_list/query/by_example",
+      "method": "POST",
+      "operationId": "4250-9001-01",
+      "summary": "4250-9001-01:门诊怀孕建档列表",
+      "description": "",
+      "tags": [
+        "产房住院怀孕建档模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/preg_doc/opt_near/query/by_role_id",
+      "method": "POST",
+      "operationId": "4250-9003-01",
+      "summary": "4250-9003-01:最近一次门诊怀孕建档",
+      "description": "",
+      "tags": [
+        "产房住院怀孕建档模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/preg_doc/query/by_id",
+      "method": "POST",
+      "operationId": "4250-9002-01",
+      "summary": "4250-9002-01:怀孕建档信息",
+      "description": "",
+      "tags": [
+        "产房住院怀孕建档模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/pregnancy_rpt_data/query/by_encounterId",
+      "method": "POST",
+      "operationId": "4250-21001-01",
+      "summary": "4250-21001-01:查询孕产数据是否可以上报",
+      "description": "",
+      "tags": [
+        "孕产信息数据上报"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/pregnancy_rpt_data/save",
+      "method": "POST",
+      "operationId": "4250-21002-01",
+      "summary": "4250-21002-01:保存孕产数据上报结果",
+      "description": "",
+      "tags": [
+        "孕产信息数据上报"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/print_ds/query/by_example",
+      "method": "POST",
+      "operationId": "4250-22010-01",
+      "summary": "4250-22010-01:批量获取模板数据源",
+      "description": "",
+      "tags": [
+        "产房集中打印配置模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/query/employee_base_info/by_example",
+      "method": "POST",
+      "operationId": "4250-6011-01",
+      "summary": "4250-6011-01:4250-6011-01查询医生基本信息",
+      "description": "",
+      "tags": [
+        "产房主数据模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/report",
+      "method": "POST",
+      "operationId": "4250-24003-01_4",
+      "summary": "4250-24003-01:妇幼上报",
+      "description": "",
+      "tags": [
+        "产房妇幼上报模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/report/delivery_bisic_data/query",
+      "method": "POST",
+      "operationId": "4250-24003-01_1",
+      "summary": "4250-24003-01:妇幼上报数据（自研表单类型）基本类型查询接口",
+      "description": "",
+      "tags": [
+        "产房妇幼上报模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/report/delivery_data/query",
+      "method": "POST",
+      "operationId": "4250-24003-01_2",
+      "summary": "4250-24003-01:妇幼上报数据（自研表单类型）标准查询接口",
+      "description": "",
+      "tags": [
+        "产房妇幼上报模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/report/ipt_enc_list/by_example",
+      "method": "POST",
+      "operationId": "4250-24006-01",
+      "summary": "4250-24006-01:上报查询住院患者列表",
+      "description": "",
+      "tags": [
+        "产房分娩数据上报查询接口"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/report/ipt_ward_list/by_example",
+      "method": "POST",
+      "operationId": "4250-24007-01",
+      "summary": "4250-24007-01:获取住院病区下拉列表",
+      "description": "",
+      "tags": [
+        "产房分娩数据上报查询接口"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/report_business_config/add",
+      "method": "POST",
+      "operationId": "4250-14006-01",
+      "summary": "4250-14006-01:新增报表配置",
+      "description": "",
+      "tags": [
+        "产房WXP打印模板配置"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/report_business_config/delete",
+      "method": "POST",
+      "operationId": "4250-14007-01",
+      "summary": "4250-14007-01:删除报表配置",
+      "description": "",
+      "tags": [
+        "产房WXP打印模板配置"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/report_business_config/query/by_example",
+      "method": "POST",
+      "operationId": "4250-14001-01",
+      "summary": "4250-14001-01:分页查询产房WXP打印单据列表",
+      "description": "",
+      "tags": [
+        "产房WXP打印模板配置"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/report_business_config/update",
+      "method": "POST",
+      "operationId": "4250-14003-01",
+      "summary": "4250-14003-01:更新产房WXP打印单据配置",
+      "description": "",
+      "tags": [
+        "产房WXP打印模板配置"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/report_template/add",
+      "method": "POST",
+      "operationId": "4250-14005-01",
+      "summary": "4250-14005-01:新增报表模板",
+      "description": "",
+      "tags": [
+        "产房WXP打印模板配置"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/report_template/content/query/by_template_id",
+      "method": "POST",
+      "operationId": "4250-14004-01",
+      "summary": "4250-14004-01:根据单据模板标识查询报表模板内容",
+      "description": "",
+      "tags": [
+        "产房WXP打印模板配置"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/report_template/query",
+      "method": "POST",
+      "operationId": "4250-14002-01",
+      "summary": "4250-14002-01:查询产房WXP打印模板列表",
+      "description": "",
+      "tags": [
+        "产房WXP打印模板配置"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/revision_people/query/by_example",
+      "method": "POST",
+      "operationId": "4250-17008-01",
+      "summary": "4250-17008-01:查询阅改人员列表",
+      "description": "",
+      "tags": [
+        "产房阅改信息查询接口"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/revision_people_list/query/by_example",
+      "method": "POST",
+      "operationId": "4250-24002-01",
+      "summary": "4250-24002-01:查询阅改患者",
+      "description": "",
+      "tags": [
+        "阅改管理模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/revision_record/query/by_example",
+      "method": "POST",
+      "operationId": "4250-17007-01",
+      "summary": "4250-17007-01:查询阅改记录",
+      "description": "",
+      "tags": [
+        "产房阅改信息查询接口"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/revision_record_list/query/by_example",
+      "method": "POST",
+      "operationId": "4250-24001-01",
+      "summary": "4250-24001-01:查询阅改记录",
+      "description": "",
+      "tags": [
+        "阅改管理模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/sign/daily_manage/inpat_obs_cervix_exam/batch_save",
+      "method": "POST",
+      "operationId": "4250-9022-01",
+      "summary": "4250-9022-01:批量保存促宫颈并签名",
+      "description": "",
+      "tags": [
+        "产房日常管理模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/sign/daily_manage/inpat_obs_dlvr_insp_exam/batch_save",
+      "method": "POST",
+      "operationId": "4250-9020-01",
+      "summary": "4250-9020-01:批量保存待产检查记录并签名",
+      "description": "",
+      "tags": [
+        "产房日常管理模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/sign/daily_manage/inpat_obs_labor_exam/batch_save",
+      "method": "POST",
+      "operationId": "4250-9023-01",
+      "summary": "4250-9023-01:批量保存产程记录并签名",
+      "description": "",
+      "tags": [
+        "产房日常管理模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/sign/daily_manage/inpat_obs_oxytocin_exam/batch_save",
+      "method": "POST",
+      "operationId": "4250-9021-01",
+      "summary": "4250-9021-01:批量保存催产素点滴并签名",
+      "description": "",
+      "tags": [
+        "产房日常管理模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/sign/daily_manage/inpat_obs_postpartum_exam/batch_save",
+      "method": "POST",
+      "operationId": "4250-9024-01",
+      "summary": "4250-9024-01:批量保存产后记录并签名",
+      "description": "",
+      "tags": [
+        "产房日常管理模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/sign/inpat_newborn_nurs_rec/add",
+      "method": "POST",
+      "operationId": "4250-9012-01",
+      "summary": "4250-9012-01:保存新生儿护理并返回数字签名二维码",
+      "description": "",
+      "tags": [
+        "产房新生儿模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/sign/inpat_newborn_nurs_rec/del/by_id",
+      "method": "POST",
+      "operationId": "4250-9013-01",
+      "summary": "4250-9013-01:删除新生儿护理并返回数字签名二维码",
+      "description": "",
+      "tags": [
+        "产房新生儿模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/sign/inpat_obs_cervix_exam/add",
+      "method": "POST",
+      "operationId": "4250-9016-01",
+      "summary": "4250-9016-01:保存促宫颈记录并返回数字签名二维码",
+      "description": "",
+      "tags": [
+        "产房孕产妇促宫颈记录模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/sign/inpat_obs_cervix_exam/del/by_id",
+      "method": "POST",
+      "operationId": "4250-9017-01",
+      "summary": "4250-9017-01:删除促宫颈记录并返回数字签名二维码",
+      "description": "",
+      "tags": [
+        "产房孕产妇促宫颈记录模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/sign/inpat_obs_delivery/add",
+      "method": "POST",
+      "operationId": "4250-9018-01",
+      "summary": "4250-9018-01:保存分娩记录并返回签名二维码",
+      "description": "",
+      "tags": [
+        "产房孕产妇分娩记录模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/sign/inpat_obs_dlvr_insp_exam/add",
+      "method": "POST",
+      "operationId": "4250-9008-01",
+      "summary": "4250-9008-01:保存待产检查记录并返回数字签名二维码",
+      "description": "",
+      "tags": [
+        "产房孕产妇待产检查模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/sign/inpat_obs_dlvr_insp_exam/del/by_id",
+      "method": "POST",
+      "operationId": "4250-9009-01",
+      "summary": "4250-9009-01:删除待产检查记录并返回数字签名二维码",
+      "description": "",
+      "tags": [
+        "产房孕产妇待产检查模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/sign/inpat_obs_doct_exam/add",
+      "method": "POST",
+      "operationId": "4250-9019-01",
+      "summary": "4250-9019-01:保存医生检查信息并返回CA签名二维码",
+      "description": "",
+      "tags": [
+        "产房分娩档案医生检查模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/sign/inpat_obs_labor_exam/add",
+      "method": "POST",
+      "operationId": "4250-9004-01",
+      "summary": "4250-9004-01:保存产程检查记录并返回数字签名二维码",
+      "description": "",
+      "tags": [
+        "产房孕产妇产程检查模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/sign/inpat_obs_labor_exam/del/by_id",
+      "method": "POST",
+      "operationId": "4250-9005-01",
+      "summary": "4250-9005-01:删除产程检查记录前返回数字签名二维码",
+      "description": "",
+      "tags": [
+        "产房孕产妇产程检查模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/sign/inpat_obs_oxytocin_exam/add",
+      "method": "POST",
+      "operationId": "4250-9010-01",
+      "summary": "4250-9010-01:保存催产素点滴记录并返回数字签名二维码",
+      "description": "",
+      "tags": [
+        "产房孕产妇催产素点滴模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/sign/inpat_obs_oxytocin_exam/del/by_id",
+      "method": "POST",
+      "operationId": "4250-9011-01",
+      "summary": "4250-9011-01:删除催产素点滴记录并返回数字签名二维码",
+      "description": "",
+      "tags": [
+        "产房孕产妇催产素点滴模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/sign/inpat_obs_postpartum_exam/add",
+      "method": "POST",
+      "operationId": "4250-9006-01",
+      "summary": "4250-9006-01:保存产后检查记录并返回数字签名二维码",
+      "description": "",
+      "tags": [
+        "产房孕产妇产后检查模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/sign/inpat_obs_postpartum_exam/del/by_id",
+      "method": "POST",
+      "operationId": "4250-9007-01",
+      "summary": "4250-9007-01:删除产后检查记录并返回数字签名二维码",
+      "description": "",
+      "tags": [
+        "产房孕产妇产后检查模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/sign/login/check",
+      "method": "POST",
+      "operationId": "4250-9026-01",
+      "summary": "4250-9026-01:签名校验",
+      "description": "",
+      "tags": [
+        "产房表单数字签名模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/sign/login/url",
+      "method": "POST",
+      "operationId": "4250-9027-01",
+      "summary": "4250-9027-01:签名URL",
+      "description": "",
+      "tags": [
+        "产房表单数字签名模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/sign/newborn/save",
+      "method": "POST",
+      "operationId": "4250-9014-01",
+      "summary": "4250-9014-01:新生儿登记返回数字签名二维码",
+      "description": "",
+      "tags": [
+        "产房新生儿模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/sign/newborn/update",
+      "method": "POST",
+      "operationId": "4250-9015-01",
+      "summary": "4250-9015-01:新生儿修改返回数字签名二维码",
+      "description": "",
+      "tags": [
+        "产房新生儿模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/sign/param",
+      "method": "POST",
+      "operationId": "4250-9003-01_1",
+      "summary": "4250-9003-01:签名参数",
+      "description": "",
+      "tags": [
+        "产房表单数字签名模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/sign/qr_code",
+      "method": "POST",
+      "operationId": "4250-9001-01_1",
+      "summary": "4250-9001-01:数字签名二维码",
+      "description": "",
+      "tags": [
+        "产房表单数字签名模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/sign/query_open_id/by_example",
+      "method": "POST",
+      "operationId": "4250-9025-01",
+      "summary": "4250-9025-01:根据员工号查询OpenId",
+      "description": "",
+      "tags": [
+        "产房表单数字签名模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/sign/recipe_status",
+      "method": "POST",
+      "operationId": "4250-9002-01_2",
+      "summary": "4250-9002-01:签名状态查询",
+      "description": "",
+      "tags": [
+        "产房表单数字签名模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/surgical_progress/query",
+      "method": "POST",
+      "operationId": "4250-35008-01_5",
+      "summary": "4250-35008-01:对接米健获取手术进展大屏信息",
+      "description": "",
+      "tags": [
+        "产房大屏模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/sync_antenatal/by_encounter_id",
+      "method": "POST",
+      "operationId": "4250-35020-01",
+      "summary": "4250-35020-01:产程记录同步产前观察记录",
+      "description": "",
+      "tags": [
+        "产房孕产妇产程检查模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/sync_cervix/by_encounter_id",
+      "method": "POST",
+      "operationId": "4250-35019-01",
+      "summary": "4250-35019-01:产程记录同步促宫颈",
+      "description": "",
+      "tags": [
+        "产房孕产妇产程检查模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/sync_nis_labor/by_encounter_id",
+      "method": "POST",
+      "operationId": "4250-35022-01_4",
+      "summary": "4250-35022-01:产程记录同步护理文书记录",
+      "description": "",
+      "tags": [
+        "产房孕产妇产程检查模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/sync_nurse_station_delivery_info/by_encounter_id",
+      "method": "POST",
+      "operationId": "4250-35022-01",
+      "summary": "4250-35022-01:同步护士站分娩信息",
+      "description": "",
+      "tags": [
+        "住院产科文书"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/sync_oxytocin/by_encounter_id",
+      "method": "POST",
+      "operationId": "4250-3073-01",
+      "summary": "4250-3073-01:产程记录同步催产素",
+      "description": "",
+      "tags": [
+        "产房孕产妇产程检查模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/template_monitoring/query/by_encounter_id",
+      "method": "POST",
+      "operationId": "4250-19006-01",
+      "summary": "4250-19006-01:查询文档信息(监控类型信息)",
+      "description": "该接口用于查询文档信息(监控类型信息)",
+      "tags": [
+        "产房记录单"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/terminal_pregnancy_delivery/query/by_encounter_id",
+      "method": "POST",
+      "operationId": "4250-16001-01",
+      "summary": "4250-16001-01:孕产妇终止妊娠分娩记录查询",
+      "description": "",
+      "tags": [
+        "终止妊娠分娩"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/terminal_pregnancy_delivery/save",
+      "method": "POST",
+      "operationId": "4250-16002-01",
+      "summary": "4250-16002-01:孕产妇终止妊娠分娩记录保存",
+      "description": "",
+      "tags": [
+        "终止妊娠分娩"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/top_delivery_list/by_example",
+      "method": "POST",
+      "operationId": "4250-16005-01",
+      "summary": "4250-16005-01:孕产妇终止妊娠分娩记录查询",
+      "description": "",
+      "tags": [
+        "终止妊娠分娩"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/top_postoperative_nursing/del",
+      "method": "POST",
+      "operationId": "4250-16004-01",
+      "summary": "4250-16004-01:孕产妇终止妊娠术后护理删除",
+      "description": "",
+      "tags": [
+        "终止妊娠分娩"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/top_postoperative_nursing/save",
+      "method": "POST",
+      "operationId": "4250-16003-01",
+      "summary": "4250-16003-01:孕产妇终止妊娠术后护理保存",
+      "description": "",
+      "tags": [
+        "终止妊娠分娩"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/upload_pdf_file_to_oss",
+      "method": "POST",
+      "operationId": "4250-35021-01",
+      "summary": "4250-35021-01:上传文书PDF至oss",
+      "description": "",
+      "tags": [
+        "产房病历归档"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/value_set/query/by_concept_domain_id_example",
+      "method": "POST",
+      "operationId": "4250-6010-01",
+      "summary": "4250-6010-01:4250-6010-01根据概念ID查询术语（支持分页、模糊匹配值集，数据量大时使用此接口）",
+      "description": "",
+      "tags": [
+        "产房主数据模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/value_set/query/by_concept_domain_ids",
+      "method": "POST",
+      "operationId": "4250-6013-01",
+      "summary": "4250-6013-01:4250-6013-01根据概念ID批量查询术语",
+      "description": "",
+      "tags": [
+        "产房主数据模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/value_set/query_sdk/by_concept_domain_id_example",
+      "method": "POST",
+      "operationId": "4250-6013-01_1",
+      "summary": "4250-6013-01:4250-6013-01根据概念ID查询术语（全量查询sdk）",
+      "description": "",
+      "tags": [
+        "产房主数据模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/value_set/query_sdk/by_concept_domain_ids",
+      "method": "POST",
+      "operationId": "4250-6010-01_1",
+      "summary": "4250-6010-01:4250-6010-01根据概念ID批量查询术语（全量查询sdk）",
+      "description": "",
+      "tags": [
+        "产房主数据模块"
+      ]
+    },
+    {
+      "path": "/api/v1/app_perinatal_inpatient/web_report_template/query",
+      "method": "POST",
+      "operationId": "4250-35017-01",
+      "summary": "4250-35017-01:查询产房WEB WXP打印模板列表",
+      "description": "",
+      "tags": [
+        "产房WXP打印模板配置"
+      ]
+    },
+    {
+      "path": "/api/v1/biz_gateway/ipt/perinatal/archive_to_tripartite/archive",
+      "method": "POST",
+      "operationId": "4250-250402-01",
+      "summary": "4250-250402-01:更新无纸化归档状态-封存,TranCode = 4250-250402-01 ",
+      "description": "",
+      "tags": [
+        "业务数据网关--病案对接三方归档"
+      ]
+    },
+    {
+      "path": "/api/v1/biz_gateway/ipt/perinatal/chart_recall_archived/operation",
+      "method": "POST",
+      "operationId": "4250-250403-01",
+      "summary": "4250-250403-01:护理文书归档召回结果或补传操作（补传/审核通过/审核驳回）,TranCode = 4250-250403-01",
+      "description": "",
+      "tags": [
+        "业务数据网关--病案对接三方归档"
+      ]
+    },
+    {
+      "path": "/api/v1/biz_gateway/ipt/perinatal/delivery/del",
+      "method": "POST",
+      "operationId": "4250-17012-01",
+      "summary": "4250-17012-01:删除分娩记录",
+      "description": "",
+      "tags": [
+        "业务数据网关--互联网接口"
+      ]
+    },
+    {
+      "path": "/api/v1/biz_gateway/ipt/perinatal/delivery/query/by_example",
+      "method": "POST",
+      "operationId": "4250-10001-01",
+      "summary": "4250-10001-01:查询分娩记录",
+      "description": "",
+      "tags": [
+        "业务数据网关--互联网接口"
+      ]
+    },
+    {
+      "path": "/api/v1/biz_gateway/ipt/perinatal/delivery/save",
+      "method": "POST",
+      "operationId": "4250-17005-01",
+      "summary": "4250-17005-01:保存分娩记录",
+      "description": "",
+      "tags": [
+        "业务数据网关--互联网接口"
+      ]
+    },
+    {
+      "path": "/api/v1/biz_gateway/ipt/perinatal/delivery/third_no_query",
+      "method": "POST",
+      "operationId": "4250-17013-01",
+      "summary": "4250-17013-01:删除分娩记录查询三方ID",
+      "description": "",
+      "tags": [
+        "业务数据网关--互联网接口"
+      ]
+    },
+    {
+      "path": "/api/v1/biz_gateway/ipt/perinatal/delivery_record/query",
+      "method": "POST",
+      "operationId": "4250-250607-01",
+      "summary": "4250-250607-01:查询分娩记录,TranCode = 4250-260121-03",
+      "description": "",
+      "tags": [
+        "业务数据网关--患者信息查询"
+      ]
+    },
+    {
+      "path": "/api/v1/biz_gateway/ipt/perinatal/delivery_report_info/query",
+      "method": "POST",
+      "operationId": "4250-17006-01",
+      "summary": "4250-17006-01:查询分娩记录上报信息",
+      "description": "",
+      "tags": [
+        "业务数据网关--互联网接口"
+      ]
+    },
+    {
+      "path": "/api/v1/biz_gateway/ipt/perinatal/high_risk/query",
+      "method": "POST",
+      "operationId": "4250-250605-01",
+      "summary": "4250-250605-01:查询孕产妇高危信息,TranCode = 4250-260121-01",
+      "description": "",
+      "tags": [
+        "业务数据网关--患者信息查询"
+      ]
+    },
+    {
+      "path": "/api/v1/biz_gateway/ipt/perinatal/inpat_emr_newborn/add",
+      "method": "POST",
+      "operationId": "4250-17003-01",
+      "summary": "4250-17003-01:臻鼎-病历新生儿信息保存",
+      "description": "",
+      "tags": [
+        "新生儿信息接口"
+      ]
+    },
+    {
+      "path": "/api/v1/biz_gateway/ipt/perinatal/inpat_emr_newborn/del",
+      "method": "POST",
+      "operationId": "4250-17010-01",
+      "summary": "4250-17010-01:臻鼎-病历新生儿信息删除",
+      "description": "",
+      "tags": [
+        "新生儿信息接口"
+      ]
+    },
+    {
+      "path": "/api/v1/biz_gateway/ipt/perinatal/inpat_emr_newborn/query",
+      "method": "POST",
+      "operationId": "4250-17004-01",
+      "summary": "4250-17004-01:臻鼎-新生儿信息查询",
+      "description": "",
+      "tags": [
+        "新生儿信息接口"
+      ]
+    },
+    {
+      "path": "/api/v1/biz_gateway/ipt/perinatal/inpat_emr_newborn/third_no_query",
+      "method": "POST",
+      "operationId": "4250-17011-01",
+      "summary": "4250-17011-01:臻鼎-病历新生儿信息删除三方ID查询",
+      "description": "",
+      "tags": [
+        "新生儿信息接口"
+      ]
+    },
+    {
+      "path": "/api/v1/biz_gateway/ipt/perinatal/inpat_obs_doc/query",
+      "method": "POST",
+      "operationId": "4250-250601-01",
+      "summary": "4250-250601-01:查询产房住院文书",
+      "description": "",
+      "tags": [
+        "业务数据网关--护理文书信息"
+      ]
+    },
+    {
+      "path": "/api/v1/biz_gateway/ipt/perinatal/labor_record/query",
+      "method": "POST",
+      "operationId": "4250-250606-01",
+      "summary": "4250-250606-01:查询孕产妇产程记录,TranCode = 4250-260121-02",
+      "description": "",
+      "tags": [
+        "业务数据网关--患者信息查询"
+      ]
+    },
+    {
+      "path": "/api/v1/biz_gateway/ipt/perinatal/maternal_info/query/by_example",
+      "method": "POST",
+      "operationId": "4250-10013-01",
+      "summary": "4250-10013-01:获取产妇孕产信息组件",
+      "description": "",
+      "tags": [
+        "业务数据网关--产妇就诊信息"
+      ]
+    },
+    {
+      "path": "/api/v1/biz_gateway/ipt/perinatal/newborn/query/by_example",
+      "method": "POST",
+      "operationId": "4250-10002-01_1",
+      "summary": "4250-10002-01:查询新生儿信息",
+      "description": "",
+      "tags": [
+        "新生儿信息接口"
+      ]
+    },
+    {
+      "path": "/api/v1/biz_gateway/ipt/perinatal/newborn_argar/query/by_example",
+      "method": "POST",
+      "operationId": "4250-17009-01",
+      "summary": "4250-17009-01:赣州-新生儿信息查询",
+      "description": "",
+      "tags": [
+        "新生儿信息接口"
+      ]
+    },
+    {
+      "path": "/api/v1/biz_gateway/ipt/perinatal/newborn_emr_info/query",
+      "method": "POST",
+      "operationId": "4250-17009-01_1",
+      "summary": "4250-17009-01:新生儿病历信息查询",
+      "description": "",
+      "tags": [
+        "新生儿信息接口"
+      ]
+    },
+    {
+      "path": "/api/v1/biz_gateway/ipt/perinatal/newborn_emr_info/update",
+      "method": "POST",
+      "operationId": "4250-17009-01_2",
+      "summary": "4250-17009-01:更新新生儿病历信息",
+      "description": "",
+      "tags": [
+        "新生儿信息接口"
+      ]
+    },
+    {
+      "path": "/api/v1/biz_gateway/ipt/perinatal/obs_emr_archive/save",
+      "method": "POST",
+      "operationId": "4250-250401-01",
+      "summary": "4250-250401-01:产科文书归档/召回申请-自研,TranCode = 4250-250401-01",
+      "description": "",
+      "tags": [
+        "业务数据网关--病案对接三方归档"
+      ]
+    },
+    {
+      "path": "/api/v1/biz_gateway/ipt/perinatal/paperless/transfeross/add",
+      "method": "POST",
+      "operationId": "4250-10005-01_1",
+      "summary": "4250-10005-01:上传PDF到OSS",
+      "description": "",
+      "tags": [
+        "无纸化归档接口"
+      ]
+    },
+    {
+      "path": "/api/v1/pad_perinatal_inpatient/mdm/param_value/query/by_param_id",
+      "method": "POST",
+      "operationId": "4250-13001-01",
+      "summary": "4250-13001-01:参数配置查询",
+      "description": "",
+      "tags": [
+        "产房Pad模块"
+      ]
+    },
+    {
+      "path": "/api/v2/app_perinatal_inpatient/maternal_encounter/wait_transfer_in/query/no_ward_id",
+      "method": "POST",
+      "operationId": "4250-1017-01",
+      "summary": "4250-1017-01:待转入产房的住院就诊列表（病区非必填）",
+      "description": "",
+      "tags": [
+        "产房就诊模块"
+      ]
+    },
+    {
+      "path": "/api/v2/app_perinatal_inpatient/maternal_high_risk_assessment/query/by_example",
+      "method": "POST",
+      "operationId": "4250-11002-01_1",
+      "summary": "4250-11002-01:查询历次高危评估信息",
+      "description": "",
+      "tags": [
+        "孕产妇高危评估模块"
+      ]
+    },
+    {
+      "path": "/api/v2/app_perinatal_inpatient/maternal_high_risk_assessment/save",
+      "method": "POST",
+      "operationId": "4250-11003-01_1",
+      "summary": "4250-11003-01:保存高危评估信息",
+      "description": "",
+      "tags": [
+        "孕产妇高危评估模块"
+      ]
+    },
+    {
+      "path": "/b",
+      "method": "POST",
+      "operationId": "4250-35021-01_5",
+      "summary": "4250-35021-01:删除产房个性化参数",
+      "description": "",
+      "tags": [
+        "产房个性化参数配置模块"
+      ]
+    },
+    {
+      "path": "/unauth/api/v1/app_perinatal_inpatient/encounter_sign/record/save",
+      "method": "POST",
+      "operationId": "4250-250603-01",
+      "summary": "4250-250603-01:回写患者签名记录",
+      "description": "",
+      "tags": [
+        "业务数据网关--护理文书信息"
+      ]
+    },
+    {
+      "path": "/unauth/api/v1/app_perinatal_inpatient/form_config/query/by_type_code",
+      "method": "POST",
+      "operationId": "4250-4002-01_1",
+      "summary": "4250-4002-01:查询住院产科表单配置",
+      "description": "",
+      "tags": [
+        "参数查询接口"
+      ]
+    },
+    {
+      "path": "/unauth/api/v1/app_perinatal_inpatient/in_room/delivery_info/query",
+      "method": "POST",
+      "operationId": "4250-35008-01_2",
+      "summary": "4250-35008-01:产房大屏查询-内",
+      "description": "",
+      "tags": [
+        "产房大屏API接口"
+      ]
+    },
+    {
+      "path": "/unauth/api/v1/app_perinatal_inpatient/mobile/labor_progress/query",
+      "method": "POST",
+      "operationId": "4250-3502901",
+      "summary": "4250-3502901:手机端查询分娩产程进展",
+      "description": "",
+      "tags": [
+        "产房孕产妇分娩记录模块"
+      ]
+    },
+    {
+      "path": "/unauth/api/v1/app_perinatal_inpatient/not_signed/obs_doc/query",
+      "method": "POST",
+      "operationId": "4250-250602-01",
+      "summary": "4250-250602-01:查询患者未签名住院文书列表",
+      "description": "",
+      "tags": [
+        "业务数据网关--护理文书信息"
+      ]
+    },
+    {
+      "path": "/unauth/api/v1/app_perinatal_inpatient/obs_doc_list/query",
+      "method": "POST",
+      "operationId": "4250-250604-01_1",
+      "summary": "4250-250604-01:获取患者的产房护理文书列表-护理站调用",
+      "description": "",
+      "tags": [
+        "业务数据网关--护理文书信息"
+      ]
+    },
+    {
+      "path": "/unauth/api/v1/app_perinatal_inpatient/params/query",
+      "method": "POST",
+      "operationId": "4250-35008-01_1",
+      "summary": "4250-35008-01:参数查询",
+      "description": "",
+      "tags": [
+        "参数查询接口"
+      ]
+    },
+    {
+      "path": "/unauth/api/v1/app_perinatal_inpatient/pre_delivery_info/query",
+      "method": "POST",
+      "operationId": "4250-35008-01_3",
+      "summary": "4250-35008-01:产房大屏查询-外",
+      "description": "",
+      "tags": [
+        "产房大屏API接口"
+      ]
+    },
+    {
+      "path": "/unauth/api/v1/app_perinatal_inpatient/surgical_progress/api/query",
+      "method": "POST",
+      "operationId": "4250-35008-01_4",
+      "summary": "4250-35008-01:产房大屏查询手术进展信息",
+      "description": "",
+      "tags": [
+        "产房大屏API接口"
+      ]
+    }
+  ],
+  "group": "winning-winex-inpatient-perinatal",
+  "sourceUrl": "http://172.16.9.107:9030/v2/api-docs?group=winning-winex-inpatient-perinatal",
+  "contentHash": "d86159c0b60a2540"
+}

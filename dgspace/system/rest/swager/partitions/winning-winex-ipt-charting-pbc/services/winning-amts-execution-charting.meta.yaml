@@ -1,0 +1,13 @@
+consulServiceName: "winning-amts-execution-charting"
+mappedSwaggerGroup: "default"
+endpoint:
+  address: "172.16.9.107"
+  port: 9460
+  serviceId: "winning-winex-ipt-charting-pbc-172-16-9-107-9460"
+  node: "172.16.9.104"
+pathCount: 1617
+operationCount: 1620
+info:
+  description: "Api文档"
+  version: "1.0"
+  title: "Winning Doc"

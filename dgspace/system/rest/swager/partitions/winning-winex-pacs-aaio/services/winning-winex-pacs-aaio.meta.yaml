@@ -1,0 +1,13 @@
+consulServiceName: "winning-winex-pacs-aaio"
+mappedSwaggerGroup: "default"
+endpoint:
+  address: "172.16.9.65"
+  port: 9400
+  serviceId: "winning-winex-pacs-aaio-172-16-9-65-9400"
+  node: "172.16.9.104"
+pathCount: 1642
+operationCount: 1811
+info:
+  description: "Api文档"
+  version: "1.0"
+  title: "Winning Doc"

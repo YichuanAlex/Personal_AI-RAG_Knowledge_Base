@@ -1,0 +1,124 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "description": "Api文档",
+    "version": "1.0",
+    "title": "Winning Doc"
+  },
+  "host": "172.16.9.105:9730",
+  "basePath": "/",
+  "pathCount": 7,
+  "operationCount": 10,
+  "tagCount": 1,
+  "tags": [
+    {
+      "name": "框架:Jetty信息",
+      "description": "Jetty Info Controller"
+    }
+  ],
+  "operations": [
+    {
+      "path": "/framework/jetty/session/cache/clean/all",
+      "method": "POST",
+      "operationId": "cleanAllSessionsUsingPOST",
+      "summary": "清理所有上下文的Session",
+      "description": "",
+      "tags": [
+        "框架:Jetty信息"
+      ]
+    },
+    {
+      "path": "/framework/jetty/session/cache/clean/context",
+      "method": "POST",
+      "operationId": "cleanSessionsByContextUsingPOST",
+      "summary": "清理指定上下文的所有Session",
+      "description": "",
+      "tags": [
+        "框架:Jetty信息"
+      ]
+    },
+    {
+      "path": "/framework/jetty/session/cache/clean/expired",
+      "method": "POST",
+      "operationId": "cleanExpiredSessionsUsingPOST",
+      "summary": "清理过期的Session",
+      "description": "",
+      "tags": [
+        "框架:Jetty信息"
+      ]
+    },
+    {
+      "path": "/framework/jetty/session/cache/housekeeper/config",
+      "method": "GET",
+      "operationId": "configHouseKeeperUsingGET",
+      "summary": "配置Jetty Session的HouseKeeper清理时间间隔",
+      "description": "",
+      "tags": [
+        "框架:Jetty信息"
+      ]
+    },
+    {
+      "path": "/framework/jetty/session/cache/housekeeper/config",
+      "method": "POST",
+      "operationId": "configHouseKeeperUsingPOST",
+      "summary": "配置Jetty Session的HouseKeeper清理时间间隔",
+      "description": "",
+      "tags": [
+        "框架:Jetty信息"
+      ]
+    },
+    {
+      "path": "/framework/jetty/session/cache/housekeeper/trigger",
+      "method": "POST",
+      "operationId": "triggerHouseKeeperUsingPOST",
+      "summary": "手动触发HouseKeeper清理任务",
+      "description": "",
+      "tags": [
+        "框架:Jetty信息"
+      ]
+    },
+    {
+      "path": "/framework/jetty/session/cache/inactive/config",
+      "method": "GET",
+      "operationId": "configSessionCacheMaxInactiveIntervalUsingGET",
+      "summary": "配置Jetty Session Cache的MaxInactiveInterval时间间隔",
+      "description": "",
+      "tags": [
+        "框架:Jetty信息"
+      ]
+    },
+    {
+      "path": "/framework/jetty/session/cache/inactive/config",
+      "method": "POST",
+      "operationId": "configSessionCacheMaxInactiveIntervalUsingPOST",
+      "summary": "配置Jetty Session Cache的MaxInactiveInterval时间间隔",
+      "description": "",
+      "tags": [
+        "框架:Jetty信息"
+      ]
+    },
+    {
+      "path": "/framework/jetty/session/cache/info",
+      "method": "GET",
+      "operationId": "queryJettySessionCacheInfoUsingGET",
+      "summary": "查询Jetty Session缓存信息",
+      "description": "",
+      "tags": [
+        "框架:Jetty信息"
+      ]
+    },
+    {
+      "path": "/framework/jetty/session/cache/info",
+      "method": "POST",
+      "operationId": "queryJettySessionCacheInfoUsingPOST",
+      "summary": "查询Jetty Session缓存信息",
+      "description": "",
+      "tags": [
+        "框架:Jetty信息"
+      ]
+    }
+  ],
+  "group": "ccp.server",
+  "sourceUrl": "http://172.16.9.105:9730/v2/api-docs?group=ccp.server",
+  "contentHash": "f627ce8209a52843"
+}

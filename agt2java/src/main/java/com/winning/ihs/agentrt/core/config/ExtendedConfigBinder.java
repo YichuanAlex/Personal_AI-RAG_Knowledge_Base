@@ -169,6 +169,150 @@ class ExtendedConfigBinder {
     static void bindBundles(AgentRTProp props, Map<String, Object> root) {
         ProviderAgentBinder.bindBundles(props, root);
     }
+    /** 绑定 Rest 配置 — 从 YAML rest 段或顶层 restSearchThreshold 解析 */
+    @SuppressWarnings("unchecked")
+    static void bindRest(AgentRTProp props, Map<String, Object> root) {
+        if (root == null) {
+            return;
+        }
+        RestConfig cfg = props.getRest();
+        Map<String, Object> restMap = (Map<String, Object>) root.get("rest");
+        if (restMap != null) {
+            if (restMap.get("enabled") instanceof Boolean b) {
+                cfg.setEnabled(b);
+            }
+            Object threshold = restMap.get("searchThreshold");
+            if (threshold == null) {
+                threshold = restMap.get("search_threshold");
+            }
+            if (threshold instanceof Number n) {
+                cfg.setSearchThreshold(n.intValue());
+            }
+            Object timeout = restMap.get("callTimeoutMs");
+            if (timeout == null) {
+                timeout = restMap.get("call_timeout_ms");
+            }
+            if (timeout instanceof Number n) {
+                cfg.setCallTimeoutMs(n.intValue());
+            }
+            Object maxPartitions = restMap.get("maxPartitionsInPrompt");
+            if (maxPartitions == null) {
+                maxPartitions = restMap.get("max_partitions_in_prompt");
+            }
+            if (maxPartitions instanceof Number n) {
+                cfg.setMaxPartitionsInPrompt(n.intValue());
+            }
+            Object cbThreshold = restMap.get("circuitBreakerThreshold");
+            if (cbThreshold == null) {
+                cbThreshold = restMap.get("circuit_breaker_threshold");
+            }
+            if (cbThreshold instanceof Number n) {
+                cfg.setCircuitBreakerThreshold(n.intValue());
+            }
+            Object cbCooldown = restMap.get("circuitBreakerCooldownMs");
+            if (cbCooldown == null) {
+                cbCooldown = restMap.get("circuit_breaker_cooldown_ms");
+            }
+            if (cbCooldown instanceof Number n) {
+                cfg.setCircuitBreakerCooldownMs(n.longValue());
+            }
+            bindRestConsul(cfg.getConsul(), (Map<String, Object>) restMap.get("consul"));
+            bindRestSync(cfg.getSync(), (Map<String, Object>) restMap.get("sync"));
+        }
+        Object restSearchThreshold = root.get("restSearchThreshold");
+        if (restSearchThreshold == null) {
+            restSearchThreshold = root.get("rest-search-threshold");
+        }
+        if (restSearchThreshold instanceof Number n) {
+            cfg.setSearchThreshold(n.intValue());
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void bindRestConsul(RestConsulConfig consul, Map<String, Object> map) {
+        if (map == null) {
+            return;
+        }
+        if (map.get("enabled") instanceof Boolean b) {
+            consul.setEnabled(b);
+        }
+        if (map.get("host") instanceof String s) {
+            consul.setHost(s);
+        }
+        if (map.get("port") instanceof Number n) {
+            consul.setPort(n.intValue());
+        }
+        if (map.get("datacenter") instanceof String s) {
+            consul.setDatacenter(s);
+        } else if (map.get("dc") instanceof String s) {
+            consul.setDatacenter(s);
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void bindRestSync(RestSyncConfig sync, Map<String, Object> map) {
+        if (map == null) {
+            return;
+        }
+        if (map.get("enabled") instanceof Boolean b) {
+            sync.setEnabled(b);
+        }
+        if (map.get("onStartup") instanceof Boolean b) {
+            sync.setOnStartup(b);
+        } else if (map.get("on_startup") instanceof Boolean b) {
+            sync.setOnStartup(b);
+        }
+        if (map.get("discoverPartitions") instanceof Boolean b) {
+            sync.setDiscoverPartitions(b);
+        } else if (map.get("discover_partitions") instanceof Boolean b) {
+            sync.setDiscoverPartitions(b);
+        }
+        Object interval = map.get("intervalMinutes");
+        if (interval == null) {
+            interval = map.get("interval_minutes");
+        }
+        if (interval instanceof Number n) {
+            sync.setIntervalMinutes(n.intValue());
+        }
+        Object connect = map.get("connectTimeoutMs");
+        if (connect == null) {
+            connect = map.get("connect_timeout_ms");
+        }
+        if (connect instanceof Number n) {
+            sync.setConnectTimeoutMs(n.intValue());
+        }
+        Object read = map.get("readTimeoutMs");
+        if (read == null) {
+            read = map.get("read_timeout_ms");
+        }
+        if (read instanceof Number n) {
+            sync.setReadTimeoutMs(n.intValue());
+        }
+        if (map.get("swaggerPath") instanceof String s) {
+            sync.setSwaggerPath(s);
+        } else if (map.get("swagger_path") instanceof String s) {
+            sync.setSwaggerPath(s);
+        }
+        if (map.get("swaggerResourcesPath") instanceof String s) {
+            sync.setSwaggerResourcesPath(s);
+        } else if (map.get("swagger_resources_path") instanceof String s) {
+            sync.setSwaggerResourcesPath(s);
+        }
+        Object include = map.get("includePartitions");
+        if (include == null) {
+            include = map.get("include_partitions");
+        }
+        if (include instanceof List<?> list) {
+            List<String> codes = new ArrayList<>();
+            for (Object item : list) {
+                if (item instanceof String s && !s.isBlank()) {
+                    codes.add(s);
+                }
+            }
+            sync.setIncludePartitions(codes);
+        }
+    }
+
     /** 绑定 Avatar 配置 — 委托 ProviderAgentBinder 处理 */
     static void bindAvatar(AgentRTProp props, Map<String, Object> root) {
         ProviderAgentBinder.bindAvatar(props, root);

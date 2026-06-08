@@ -1,0 +1,19 @@
+apiVersion: agentrt.rest-partition/v1
+code: winning-winex-ipt-fhir-his-pbc
+regFrom: winning-winex-ipt-fhir-his-pbc
+instanceSerials: [1523]
+gatewayPrefix: ""
+swaggerPath: /v2/api-docs
+summary: ""
+enabled: false
+endpoint:
+  address: 172.16.9.107
+  port: 5060
+  serviceId: winning-winex-ipt-fhir-his-pbc-172-16-9-107-5060
+  syncedAt: 2026-06-08T10:22:19.076379Z
+consulServices:
+  - winning-fhir-his-data-compensation
+  - winning-fhir-his-inpatient
+  - winning-fhir-nis-inpatient
+  - winning-winex-ipt-fhir-his
+  - winning-winex-ipt-fhir-his-pbc

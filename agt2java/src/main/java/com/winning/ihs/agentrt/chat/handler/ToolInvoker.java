@@ -10,12 +10,15 @@ import com.winning.ihs.agentrt.core.storage.ToolResultStorage;
 import com.winning.ihs.agentrt.tools.base.ToolGuardrail;
 import com.winning.ihs.agentrt.core.mcpsdk.McpClientService;
 import com.winning.ihs.agentrt.core.mcpsdk.McpToolInfo;
+import com.winning.ihs.agentrt.rest.loader.RestToolService;
+import com.winning.ihs.agentrt.rest.model.RestToolInfo;
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.ai.tool.definition.ToolDefinition;
 
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import com.winning.ihs.agentrt.base.model.MessagePart;
 
 /**
@@ -50,6 +53,9 @@ public class ToolInvoker {
         // 但 LLM 通过 mcp_search 发现工具后会直接按名称调用，此处回退到 McpClientService 动态调度
         if (matchingCallback == null) {
             matchingCallback = resolveMcpCallback(toolName);
+        }
+        if (matchingCallback == null) {
+            matchingCallback = resolveRestCallback(toolName);
         }
 
         // 循环护栏：检测相同工具+相同参数的重复失败
@@ -403,6 +409,44 @@ public class ToolInvoker {
             }
         } catch (Exception e) {
             log.warn("MCP dynamic resolution failed for {}: {}", toolName, e.getMessage());
+        }
+        return null;
+    }
+
+    /** Rest 动态回退 — 搜索模式下 LLM 可能直接按 tool_key 调用 REST 操作 */
+    private static ToolCallback resolveRestCallback(String toolName) {
+        if (RestToolService.INSTANCE == null || !RestToolService.INSTANCE.isActive()) {
+            return null;
+        }
+        try {
+            Optional<RestToolInfo> found = RestToolService.INSTANCE.findTool(toolName);
+            if (found.isEmpty()) {
+                return null;
+            }
+            RestToolInfo info = found.get();
+            log.info("Rest dynamic dispatch: {}", toolName);
+            return new ToolCallback() {
+                @Override
+                public ToolDefinition getToolDefinition() {
+                    return ToolDefinition.builder()
+                            .name(toolName)
+                            .description(info.description() != null ? info.description() : toolName)
+                            .inputSchema("{}")
+                            .build();
+                }
+
+                @Override
+                public String call(String toolInput) {
+                    try {
+                        Map<String, Object> args = parseMcpArgs(toolInput);
+                        return RestToolService.INSTANCE.callTool(toolName, args);
+                    } catch (Exception e) {
+                        return "Error calling rest tool " + toolName + ": " + e.getMessage();
+                    }
+                }
+            };
+        } catch (Exception e) {
+            log.warn("Rest dynamic resolution failed for {}: {}", toolName, e.getMessage());
         }
         return null;
     }

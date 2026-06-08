@@ -18,6 +18,7 @@ import com.winning.ihs.agentrt.chat.resolve.A2uiPrompt;
 import com.winning.ihs.agentrt.chat.resolve.SystemPrompt;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.mcpsdk.McpClientService;
+import com.winning.ihs.agentrt.rest.loader.RestToolService;
 
 import java.util.ArrayList;
 import java.util.Date;
@@ -111,6 +112,7 @@ public class SystemPromptBuilder {
         sb.append(buildDgSpaceBlock());
         sb.append(buildAvatarConflictPolicyBlock(agent));
         sb.append(buildMcpUsageBlock());
+        sb.append(buildRestUsageBlock());
 
         if (extraSystemPrompt != null && !extraSystemPrompt.isBlank()) {
             sb.append("\n\n<patient-context>\n").append(extraSystemPrompt).append("\n</patient-context>");
@@ -215,6 +217,32 @@ public class SystemPromptBuilder {
                 + "Invoke the prefixed name directly; bare names like consultation_* are not registered.\n"
                 + "Use mcp_status for connection health.\n"
                 + "</mcp_tools>";
+    }
+
+    /** Rest Catalog 分区概要 — 搜索模式下注入，对齐 MCP buildServerSummary */
+    static String buildRestUsageBlock() {
+        if (RestToolService.INSTANCE == null || !RestToolService.INSTANCE.isActive()) {
+            return "";
+        }
+        int restToolCount = RestToolService.INSTANCE.getEstimatedToolCount();
+        if (restToolCount <= 0) {
+            return "";
+        }
+        int threshold = AgentRTProp.INSTANCE.getRestSearchThreshold();
+        if (restToolCount >= threshold) {
+            return "\n\n" + RestToolService.INSTANCE.buildPartitionSummary();
+        }
+        boolean zh = "zh".equalsIgnoreCase(AgentRTProp.INSTANCE.getLanguage());
+        if (zh) {
+            return "\n\n<rest_tools>\n"
+                    + "Akso REST Catalog 已加载（约 " + restToolCount + " 个操作），工具以 {partition}__{group}__{operationId} 注册。\n"
+                    + "请直接调用 tool_key，或使用 rest_status 查看状态。\n"
+                    + "</rest_tools>";
+        }
+        return "\n\n<rest_tools>\n"
+                + "Akso REST catalog loaded (~" + restToolCount + " operations). Tools use {partition}__{group}__{operationId}.\n"
+                + "Invoke tool_key directly, or use rest_status for health.\n"
+                + "</rest_tools>";
     }
 
     private static String buildAgentIdentityGuard(String agentName) {

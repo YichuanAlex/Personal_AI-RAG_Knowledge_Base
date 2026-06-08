@@ -1,0 +1,13 @@
+consulServiceName: "winning-winex-opt"
+mappedSwaggerGroup: "winning-winex-opt"
+endpoint:
+  address: "172.16.9.114"
+  port: 1500
+  serviceId: "winning-winex-outpatient-aaio-172-16-9-114-1500"
+  node: "172.16.9.104"
+pathCount: 2408
+operationCount: 2408
+info:
+  description: "Api文档"
+  version: "1.0"
+  title: "Winning Doc"

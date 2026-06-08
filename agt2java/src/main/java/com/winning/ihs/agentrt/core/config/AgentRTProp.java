@@ -49,6 +49,7 @@ public class AgentRTProp {
     private String language = "en"; // 系统语言设置
     private int mcpSearchThreshold = 30; // MCP 工具数 >= 该阈值时启用搜索模式（mcp_search）
     private int cliSearchThreshold = 30; // CLI 工具数 >= 该阈值时启用搜索模式（cli_search + cli_tool）
+    private RestConfig rest = new RestConfig(); // Akso REST Catalog 与调用配置
 
     // ===== 环境变量字段（包级可见，由 YamlBinder 直接赋值） =====
 
@@ -102,6 +103,11 @@ public class AgentRTProp {
     public void setMcpSearchThreshold(int mcpSearchThreshold) { this.mcpSearchThreshold = mcpSearchThreshold; }
     public int getCliSearchThreshold() { return cliSearchThreshold; }
     public void setCliSearchThreshold(int cliSearchThreshold) { this.cliSearchThreshold = cliSearchThreshold; }
+    public RestConfig getRest() { return rest; }
+    public void setRest(RestConfig rest) { this.rest = rest != null ? rest : new RestConfig(); }
+    public boolean isRestEnabled() { return rest.isEnabled(); }
+    public int getRestSearchThreshold() { return rest.getSearchThreshold(); }
+    public int getRestCallTimeoutMs() { return rest.getCallTimeoutMs(); }
 
     // ===== 环境变量 Getters（仅保留实际被外部调用的） =====
 
