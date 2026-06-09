@@ -13,15 +13,15 @@ endpoint:
   syncedAt: 2026-06-08T11:27:30.027452Z
 consulServices:
   - winning-amts-mas-mras
-  - winning-business-bas-mras
   - winning-business-mras
+  - winning-business-bas-mras
   - winning-emr-bas-mras
   - winning-emr-mras
   - winning-mas-mras
   - winning-mas-tmts
   - winning-mds-eventbus
-  - winning-mds-tmts
-  - winning-winex-mras-eventbus
-  - winning-winex-mras-aaio
-  - winning-winex-mras
   - winning-mds-mras
+  - winning-mds-tmts
+  - winning-winex-mras
+  - winning-winex-mras-aaio
+  - winning-winex-mras-eventbus

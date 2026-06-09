@@ -10,7 +10,7 @@ endpoint:
   address: 172.16.9.105
   port: 9690
   serviceId: winning-winex-bmts-integration-aaio-172-16-9-105-9690
-  syncedAt: 2026-06-08T11:23:32.212811Z
+  syncedAt: 2026-06-09T01:13:30.247041Z
 consulServices:
   - winning-amts-execution-report
   - winning-bas-mdm-login
@@ -19,26 +19,26 @@ consulServices:
   - winning-bmts-mdm-auth
   - winning-hec-cis-external
   - winning-ias-master-data-gateway
-  - winning-mas-inpatient-mdm
-  - winning-mas-cooperation-config
   - winning-mas-applyform
+  - winning-mas-cooperation-config
+  - winning-mas-inpatient-mdm
   - winning-mas-service-manage
   - winning-mds-applyform
   - winning-mds-cooperation-config
-  - winning-mds-report
-  - winning-mras-mds-admin
+  - winning-mds-inpatient-mdm
   - winning-mds-service-manage
+  - winning-mds-report
+  - winning-pmts-cooperation-basic
+  - winning-mras-mds-admin
   - winning-mras-mas-admin
   - winning-winex-bos-gateway
-  - winning-winex-critical-report
-  - winning-winex-clinical-config-aaio
   - winning-winex-bmts-integration-aaio
-  - winning-pmts-cooperation-basic
+  - winning-winex-clinical-config-aaio
+  - winning-winex-critical-report
+  - winning-winex-mras-clinical-admin
   - winning-winex-login
   - winning-winex-mdm-aaio
-  - winning-winex-mras-clinical-admin
-  - winning-winex-portal-service-manage
   - winning-winex-report-config
-  - winning-winex-report-outernal
+  - winning-winex-portal-service-manage
   - winning-winex-report-internal
-  - winning-mds-inpatient-mdm
+  - winning-winex-report-outernal

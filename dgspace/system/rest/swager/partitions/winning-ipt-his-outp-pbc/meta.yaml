@@ -5,5 +5,5 @@ endpoint:
   port: 8830
   serviceId: "winning-ipt-his-outp-pbc-172-16-9-114-8830"
 swaggerPath: "/v2/api-docs"
-syncedAt: "2026-06-08T11:23:31.577862Z"
+syncedAt: "2026-06-09T01:13:29.925990Z"
 consulHost: "172.16.9.104"

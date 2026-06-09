@@ -19,5 +19,5 @@ consulServices:
   - winning-hec-cis-external
   - winning-winex-perinatal-opt-aaio
   - winning-winex-specialized-aaio
-  - winning-winex-stomatology
   - winning-winex-stomatology-aaio
+  - winning-winex-stomatology

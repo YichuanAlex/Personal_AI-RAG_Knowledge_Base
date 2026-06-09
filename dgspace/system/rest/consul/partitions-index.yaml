@@ -3,7 +3,7 @@ consul:
   host: 172.16.9.104
   port: 8500
   datacenter: winex-dc1
-  discoveredAt: "2026-06-08"
+  discoveredAt: "2026-06-09"
   totalConsulServiceNames: 213
   totalDeployPartitions: 23
 partitions:

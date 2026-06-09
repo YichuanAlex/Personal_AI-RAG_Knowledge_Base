@@ -93,10 +93,13 @@ public final class RestConsulPartitionDiscovery {
         }
 
         void addService(String serviceName, RestConsulClient.ConsulServiceInstance inst) {
-            services.add(serviceName);
-            Integer serial = RestConsulClient.parseSerial(inst.tags());
-            if (serial != null) {
-                serials.add(serial);
+            // 多 service 可映射同一 regFrom，并行 discover 时会并发写同一 draft
+            synchronized (this) {
+                services.add(serviceName);
+                Integer serial = RestConsulClient.parseSerial(inst.tags());
+                if (serial != null) {
+                    serials.add(serial);
+                }
             }
         }
 
@@ -105,11 +108,15 @@ public final class RestConsulPartitionDiscovery {
         }
 
         public List<String> services() {
-            return List.copyOf(services);
+            synchronized (this) {
+                return List.copyOf(services);
+            }
         }
 
         public List<Integer> serials() {
-            return List.copyOf(serials);
+            synchronized (this) {
+                return List.copyOf(serials);
+            }
         }
     }
 }
