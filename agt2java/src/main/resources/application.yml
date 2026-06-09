@@ -4,6 +4,8 @@ $schema: https://agentrt.ai/config.json
 spring:
   application:
     name: agentrt
+  profiles:
+    active: local
   main:
     banner-mode: "off"
   datasource:
@@ -59,11 +61,33 @@ server:
   port: 5600
   hostname: "0.0.0.0"
 
-profiles:
-  active: local
-
+# 智能体任务调度（cluster 联调见 application-lxl.yml：job.enabled=true、deployment=cluster）（cluster + PostgreSQL agentrt_job_* 表）
+# 启用前需执行 docs/db_tables/migrations/20260604_agent_job_scheduler.sql
+# job.enabled=true 时 JobService 的 memory @Scheduled 双写会关闭，改由调度器触发
 job:
-  enabled: true
+  enabled: false
+  instance-id: ${HOSTNAME:localhost-1}
+  scheduler:
+    heartbeat-interval-ms: 5000
+    leader-lease-ms: 15000
+    leader-fail-threshold: 5
+    schedule-tick-ms: 5000
+  instance:
+    heartbeat-interval-ms: 30000
+    offline-threshold: 3
+  executor:
+    core-threads: 5
+    max-threads: 8
+    queue-capacity: 100
+    claim-batch-size: 10
+  watchdog:
+    check-interval-ms: 60000
+  alarm:
+    webhook-url: ""
+    repeated-fail-threshold: 3
+    queue-backlog-threshold: 50
+  control-plane:
+    enabled: false
 
 memory:
   enabled: false
@@ -71,10 +95,12 @@ memory:
     enabled: true
     provider: embedding-bge
     model: bge-m3
-    dimensions: 0
+    dimensions: 1024
+    readTimeoutSeconds: 120
   citations: auto
   preload:
     enabled: true
+    includeGlobal: true
     maxTokens: 2000
     maxEntries: 10
   rerank:
@@ -178,7 +204,8 @@ provider:
   embedding-bge:
     name: BGE-M3 Embedding
     options:
-      baseURL: http://172.16.0.81:28033/v1
+      # OpenAI 兼容前缀；代码会再拼 /embeddings → .../v1/embeddings（Ollama/LM Studio 均如此）
+      baseURL: http://172.17.1.56:11434/v1
       apiKey: EMPTY
   wxp-dashscope:
     name: DashScope (通义)
@@ -195,7 +222,7 @@ provider:
         id: qwen3.6-plus
         name: Qwen3.6 Plus
     options:
-      baseURL: https://dashscope.aliyuncs.com/compatible-mode/v1
+      baseURL: https://dashscope.aliyuncs.com/compatible-mode
       apiKey: sk-32d9159dae1643468d60df41fb174ec4
 
 
@@ -284,7 +311,7 @@ dgspace:
 # Akso 微服务 REST 工具（RestTool）— Catalog 数据面：{dgspace.repo_root}/system/rest
 # 桥接工具：rest_status / rest_list_services / rest_search / rest_help / rest_call
 rest:
-  enabled: true
+  enabled: false
   searchThreshold: 20
   callTimeoutMs: 30000
   maxPartitionsInPrompt: 30
