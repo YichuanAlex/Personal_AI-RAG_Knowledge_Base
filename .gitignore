@@ -1,16 +1,34 @@
+# Java / Maven
 target/
-.idea/
 *.iml
+.idea/
 .run/
-logs/
-*.log
-.DS_Store
-.claude/
+
+# Node / npm
 node_modules/
 dist/
-*.class
-*.jar
-*.war
-agt2java/logs/
-agt2java/data/
-.devctl/
+
+# Vite
+.vite/
+
+# Python
+__pycache__/
+*.pyc
+
+# Environment variables (security)
+.env*
+
+# macOS
+**/.DS_Store
+
+# IDE
+.vscode/
+
+# Project runtime
+data/
+logs/
+llm/
+*.log
+
+# Claude Code
+.claude/
