@@ -4,8 +4,8 @@
     "description": "展示已确认排班信息（时间、地点、参会医生），支持申请科室动作",
     "keywords": ["排班确认", "会诊时间", "会诊地点", "申请科室", "会诊安排"],
     "stage": "scheduling",
-    "statusCode": "399825205",
-    "mode": "display"
+    "statusCode": "399825207",
+    "mode": "blocking"
   },
   "components": [
     {

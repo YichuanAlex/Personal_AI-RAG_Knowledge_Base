@@ -25,6 +25,7 @@ public class MemoryConfig {
         private int dimensions = 0; // 嵌入向量维度（0 表示自动）
         private double weight = 0.7; // 嵌入向量在检索中的权重
         private String citations = "auto"; // 引用标注模式
+        private int readTimeoutSeconds = 120; // Embedding API 读超时（秒）
 
         public boolean isEnabled() { return enabled; }
         public void setEnabled(boolean enabled) { this.enabled = enabled; }
@@ -38,6 +39,8 @@ public class MemoryConfig {
         public void setWeight(double weight) { this.weight = weight; }
         public String getCitations() { return citations; }
         public void setCitations(String citations) { this.citations = citations; }
+        public int getReadTimeoutSeconds() { return readTimeoutSeconds; }
+        public void setReadTimeoutSeconds(int readTimeoutSeconds) { this.readTimeoutSeconds = readTimeoutSeconds; }
     }
 
     /** 预加载配置 — 控制会话开始时预加载相关记忆条目 */

@@ -1,11 +1,58 @@
 # JSON数据结构详解
 
 > **重要**: Agent必须理解以下字段语义，不得反复验证。
-> **版本**: v2.0.0
-> **更新日期**: 2026-05-15
+> **版本**: v2.1.0
+> **更新日期**: 2026-05-22
 > **更新人**: zqh2
+> **主要变更**: 新增 MCP consultation_teams_query_by_application 返回字段说明（time/timeText预计算）
 
-## 数据语义
+## MCP团队查询返回字段（consultation_teams_query_by_application）
+
+> **重要**: 后端已预计算排班交集，AI无需再手动调用 query_schedule
+
+```
+MCP返回结构:
+{
+  "initialDiagnosisCode": "初步诊断编码（ICD-10）",
+  "initialDiagnosisName": "初步诊断名称",
+  "diagnosisDesc": "诊断描述",
+  "teams": [
+    {
+      "teamId": "团队ID",
+      "teamName": "团队名称",
+      "time": "排期时间（格式: yyyy-MM-dd HH:mm）",
+      "timeText": "排期时间文本描述（如: 周一下午14:00）",
+      "location": "会诊地点",
+      "doctors": [
+        {"dept": "科室", "doctorId": "医生ID", "doctorName": "医生姓名", "role": "A角/B角"}
+      ]
+    }
+  ],
+  "selectedTeam": "默认选中团队ID"
+}
+```
+
+### time/timeText 字段语义
+
+| 字段 | 含义 | 数据来源 |
+|------|------|----------|
+| `time` | 团队共同可预约时段（精确时间） | 后端计算排班交集 |
+| `timeText` | 团队共同可预约时段（文本描述） | 后端计算排班交集 |
+
+**后端计算逻辑**：
+1. 查询团队内每位医生的排班数据（门诊/会诊/手术/请假/会议）
+2. 计算所有医生的共同空闲时段
+3. 排除已占用时段（会诊/手术/请假/会议）
+4. 返回最早可预约时段作为 time/timeText
+
+**AI使用规则**：
+- AI直接使用 MCP 返回的 time/timeText，无需重复计算
+- 无需再调用 query_schedule 查询每位医生排班
+- 仅在 MCP 返回空时（分支2病种匹配场景），才需要使用 JSON 排班数据推理
+
+---
+
+## JSON数据语义
 
 ```
 排班类型 = 医生门诊排班时段类型（全天/上午/下午/无排班）

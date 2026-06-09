@@ -3,18 +3,23 @@ import { A2uiHttpConfig, buildA2uiBackendUrl } from "../src/shared/a2ui/A2uiHttp
 
 type GetDirFn = null | (() => string | null | undefined)
 
+type GetAgentFn = null | (() => string | null | undefined)
+
 describe("A2uiHttpConfig.buildA2uiBackendUrl", () => {
   let savedPrefix: string
   let savedDir: GetDirFn
+  let savedAgent: GetAgentFn
 
   beforeEach(() => {
     savedPrefix = A2uiHttpConfig.prefix
     savedDir = A2uiHttpConfig.getDirectory
+    savedAgent = A2uiHttpConfig.getAgent
   })
 
   afterEach(() => {
     A2uiHttpConfig.prefix = savedPrefix
     A2uiHttpConfig.getDirectory = savedDir
+    A2uiHttpConfig.getAgent = savedAgent
   })
 
   test("默认无前缀、无 directory 时保持原 path", () => {
@@ -69,5 +74,12 @@ describe("A2uiHttpConfig.buildA2uiBackendUrl", () => {
     const u = new URL(url, "http://localhost")
     expect(u.searchParams.get("directory")).toBe("/p")
     expect(u.searchParams.get("foo")).toBe("bar")
+  })
+
+  test("extra.agent 优先于 getAgent 注入", () => {
+    A2uiHttpConfig.getAgent = () => "mdtms"
+    const url = buildA2uiBackendUrl("/a2ui-template/foo", { agent: "build" })
+    const u = new URL(url, "http://localhost")
+    expect(u.searchParams.get("agent")).toBe("build")
   })
 })

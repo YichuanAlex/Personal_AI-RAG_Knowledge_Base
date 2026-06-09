@@ -31,7 +31,9 @@
     {
       "id": "editor_888",
       "component": "PangoEditor",
-      "domId": "my_editor666",
+      "domId": {
+        "path": "/pgEditorDomId"
+      },
       "options": {
         "workMode": "App",
         "config": {

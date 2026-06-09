@@ -49,9 +49,18 @@ class A2uiTemplateControllerTest {
     }
 
     @Test
-    void returns404Not500WhenTemplateMissing() {
+    void returns400WhenAgentParamMissing() {
         A2uiTemplateController controller = new A2uiTemplateController();
-        ResponseEntity<Map<String, Object>> resp = controller.getTemplate("nonexistent-form-xyz", null, null);
+        ResponseEntity<Map<String, Object>> resp = controller.getTemplate("1.资格审核单", null, null);
+        assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(resp.getBody().get("success")).isEqualTo(false);
+    }
+
+    @Test
+    void returns404Not500WhenTemplateMissing() {
+        registerLookupAgent("lookup-agent");
+        A2uiTemplateController controller = new A2uiTemplateController();
+        ResponseEntity<Map<String, Object>> resp = controller.getTemplate("nonexistent-form-xyz", "lookup-agent", null);
         assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
         assertThat(resp.getBody()).containsKey("errors");
         assertThat(resp.getBody().get("success")).isEqualTo(false);
@@ -75,15 +84,55 @@ class A2uiTemplateControllerTest {
                 }
                 """);
 
-        new BundleScopeService().getCurrentBundle();
-        assertThat(A2uiCatalogResolver.findTemplate("4.排班确认")).isNotNull();
+        registerLookupAgent("lookup-agent");
+        if (BundleScopeService.INSTANCE == null) {
+            new BundleScopeService();
+        }
+        BundleScopeService.INSTANCE.invalidateAll();
 
         A2uiTemplateController controller = new A2uiTemplateController();
-        ResponseEntity<Map<String, Object>> resp = controller.getTemplate("4.排班确认", null, null);
+        ResponseEntity<Map<String, Object>> resp = controller.getTemplate("4.排班确认", "lookup-agent", null);
         assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(resp.getBody()).containsKey("content");
         assertThat(resp.getBody().get("formId")).isEqualTo("4.排班确认");
         assertThat(resp.getBody()).doesNotContainKey("success");
+    }
+
+    @Test
+    void loadsTemplateFromAgentBundleWhenAgentParamProvided() throws Exception {
+        AgentRTProp props = AgentRTProp.INSTANCE;
+        props.setRootDir(tempDir.toString());
+        props.getDgSpace().setRepoRoot("dspace");
+
+        Path form = tempDir.resolve("dspace/agents/mdtms/.agent/a2ui/admission.json");
+        Files.createDirectories(form.getParent());
+        Files.writeString(form, """
+                {
+                  "formId": "admission_form",
+                  "surfaceId": "admission_surface",
+                  "catalogMeta": { "mode": "blocking" },
+                  "components": [],
+                  "data": {}
+                }
+                """);
+
+        AgentInfo agent = new AgentInfo();
+        agent.setName("mdtms");
+        java.util.Map<String, Object> opts = new java.util.LinkedHashMap<>();
+        opts.put("workspace_root", tempDir.resolve("dspace/agents/mdtms").toString());
+        opts.put(com.winning.ihs.agentrt.core.memory.MemoryWorkspaceScope.OPTION_DGSPACE_AGENT_ID, "mdtms");
+        agent.setOptions(opts);
+        AgentService.INSTANCE.getAgentRegistry().put("mdtms", agent);
+
+        if (BundleScopeService.INSTANCE == null) {
+            new BundleScopeService();
+        }
+        BundleScopeService.INSTANCE.invalidateAll();
+
+        A2uiTemplateController controller = new A2uiTemplateController();
+        ResponseEntity<Map<String, Object>> resp = controller.getTemplate("admission_form", "mdtms", null);
+        assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(resp.getBody().get("formId")).isEqualTo("admission_form");
     }
 
     @Test
@@ -126,5 +175,11 @@ class A2uiTemplateControllerTest {
         ));
         assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(resp.getBody()).containsKeys("values", "errors");
+    }
+
+    private static void registerLookupAgent(String name) {
+        AgentInfo agent = new AgentInfo();
+        agent.setName(name);
+        AgentService.INSTANCE.getAgentRegistry().put(name, agent);
     }
 }

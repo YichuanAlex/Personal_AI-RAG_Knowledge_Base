@@ -2,24 +2,24 @@
 # 由一致性校验脚本校验 owl_class / owl_category 与 OWL 本体的一致性
 # 策略值（action / write_back / message / template）由各医院部署时配置
 #
-# v3 核心变更：
-#   - 01(待接收) → auto_transit：先更新状态为02，再执行完整审核
-#   - 非01/02/04 → info_only：统一提示"已准入完成"，不逐状态区分
-#   - 移除 precheck_only action
+# v4 核心变更：
+#   - 01(待接收) → 02(待审查) 只由 coordinator 状态机执行，admission skill 不写状态
+#   - 02(待审查) 才执行 full_pipeline，且不写回 mdtStatus
+#   - 非02 → info_only 或 coordinator_required，避免 Skill 承接状态转换
 
 "399825201":
   owl_class: "State_Init"
   owl_category: "AdmissionEntryState"
-  action: "auto_transit"
-  transit_to: "399825202"             # 自动更新为待审查
-  write_back: true
-  message: null                        # auto_transit 不输出提示，直接进入审核流程
+  action: "coordinator_required"
+  transit_to: "399825202"
+  write_back: false
+  message: "当前申请仍为待接收，需要先由 coordinator 进入资格审核后再执行准入审核。"
 
 "399825202":
   owl_class: "State_PendingReview"
   owl_category: "AdmissionEntryState"
   action: "full_pipeline"
-  write_back: true
+  write_back: false
 
 "399825203":
   owl_class: "State_PendingSchedule"
@@ -43,7 +43,7 @@
   owl_category: "AdmissionPostState"
   action: "info_only"
   write_back: false
-  message: "该申请已准入完成（当前状态：{current_status_display}），无需重复审核。"
+  message: "当前申请处于待准备弃置状态，不作为新流程业务入口，请人工确认申请状态。"
   template: "D"
 
 "399825206":

@@ -89,11 +89,23 @@ public final class A2uiCatalogResolver {
     }
 
     public static TemplateHit findTemplate(String formIdOrSurfaceId) {
-        if (formIdOrSurfaceId == null || formIdOrSurfaceId.isBlank()) return null;
+        if (!BundleRuntime.isDgSpaceEnabled() || BundleScopeService.INSTANCE == null) {
+            return null;
+        }
+        return findTemplateInBundle(BundleScopeService.INSTANCE.getCurrentBundle(), formIdOrSurfaceId);
+    }
+
+    /** 在指定 ScopedBundle 内查找模板（供 HTTP 拉取等在绑定 agent 或全量 scope 后使用） */
+    public static TemplateHit findTemplateInBundle(ScopedBundle bundle, String formIdOrSurfaceId) {
+        if (formIdOrSurfaceId == null || formIdOrSurfaceId.isBlank() || bundle == null) {
+            return null;
+        }
         String target = formIdOrSurfaceId.trim();
-        for (A2uiDir dir : bundleA2uiDirs()) {
+        for (A2uiDir dir : bundleA2uiDirs(bundle)) {
             TemplateHit hit = findTemplateInDir(dir, target);
-            if (hit != null) return hit;
+            if (hit != null) {
+                return hit;
+            }
         }
         return null;
     }
@@ -318,7 +330,13 @@ public final class A2uiCatalogResolver {
         if (!BundleRuntime.isDgSpaceEnabled() || BundleScopeService.INSTANCE == null) {
             return List.of();
         }
-        ScopedBundle bundle = BundleScopeService.INSTANCE.getCurrentBundle();
+        return bundleA2uiDirs(BundleScopeService.INSTANCE.getCurrentBundle());
+    }
+
+    private static List<A2uiDir> bundleA2uiDirs(ScopedBundle bundle) {
+        if (bundle == null) {
+            return List.of();
+        }
         List<A2uiDir> dirs = new ArrayList<>();
         Set<Path> seen = new HashSet<>();
         for (BundleContentScanner.A2uiScanDir scanDir : bundle.a2uiDirs()) {

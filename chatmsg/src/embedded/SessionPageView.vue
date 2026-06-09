@@ -99,9 +99,11 @@ provideAgentrtSessionDirectory(() => props.directory)
 // ===== A2uiHttpConfig 暂存/恢复 =====
 const savedA2uiPrefix = A2uiHttpConfig.prefix
 const savedA2uiGetDirectory = A2uiHttpConfig.getDirectory
+const savedA2uiGetAgent = A2uiHttpConfig.getAgent
 
 A2uiHttpConfig.prefix = props.apiBase
 A2uiHttpConfig.getDirectory = () => props.directory
+A2uiHttpConfig.getAgent = () => selectedAgent.value
 
 async function mdtFirstTurnPreparePromptSubmit(text: string): Promise<boolean | void> {
   const pend = pendingSessionKey()
@@ -681,6 +683,7 @@ onBeforeUnmount(() => {
   // 恢复 A2uiHttpConfig
   A2uiHttpConfig.prefix = savedA2uiPrefix
   A2uiHttpConfig.getDirectory = savedA2uiGetDirectory
+  A2uiHttpConfig.getAgent = savedA2uiGetAgent
   // 清理 childCache 中对应 directory 的累积数据，防止 Vue reactive 追踪网络膨胀
   GlobalSyncContext.evictChild(props.directory)
   // 清理 window 全局引用，阻止旧 store 数据 GC 阻塞

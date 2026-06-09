@@ -1,6 +1,6 @@
 ---
-name: mdt-record
-description: 用于MDT诊中记录与会后文书生成。当用户说“开始会议记录”“开始记录”“开始MDT会议记录”“启动诊中记录”等，或需要处理MDT会诊音频/外部转写、说话人识别、医学术语校准、专家意见归纳、MDT意见书生成、consultation_opinion_save写入MDT_OPINION、consultation_application_save状态推进时使用。
+name: "mdt-record"
+description: "用于MDT诊中记录与会后文书生成。当用户说“开始会议记录”“开始记录”“开始MDT会议记录”“启动诊中记录”等，或需要处理MDT会诊音频/外部转写、说话人识别、医学术语校准、专家意见归纳、MDT意见书生成、consultation_opinion_save写入MDT_OPINION、consultation_application_save状态推进时使用。"
 ---
 
 # MDT会诊记录与文档生成
@@ -29,7 +29,7 @@ description: 用于MDT诊中记录与会后文书生成。当用户说“开始�
 | 需要本地静态验证 | `python3 -m py_compile scripts/mdt_record_tools.py` |
 | 需要执行模式、结构校验、审计、黄灯门控和合规边界 | `references/SKILL_GUIDELINES.md` |
 | 需要本地样例数据或样例输出 | `assets/cases/*` |
-| 需要Word模板 | `assets/templates/*` |
+| 需要A2UI表单模板 | `a2ui/*` |
 
 ## 激活
 
@@ -38,9 +38,12 @@ description: 用于MDT诊中记录与会后文书生成。当用户说“开始�
 - “开始会议记录”“开始记录”“开始MDT会议记录”
 - “启动会议记录”“启动诊中记录”“现在开始记录”
 - “进入会议记录模式”“记录本次MDT会诊”
+- 识别到当前对话上下文中添加了状态标识（Record Mode Flag，由专家点击“意见录入”按钮触发）
 - 导入腾讯会议、豆包或其他第三方会话文本生成MDT记录
 - 对MDT讨论文本做医学术语校准、专家意见归纳或会后意见书生成
 - 保存MDT会诊意见或推进会诊申请状态
+
+在此状态下，用户的后续输入将默认被识别为专家会诊意见记录而非 AI 指令。系统应拦截常规问答、推理及分析类 Skill 的调用，将请求直接路由至 `mdt-record` Skill 进行专属处理。
 
 激活后先确认最小上下文，不完整时进入人工补全，不得直接开始正式转写或文书生成。
 
@@ -61,6 +64,20 @@ description: 用于MDT诊中记录与会后文书生成。当用户说“开始�
 | `realtime` | 会中实时跟进 | 接入音频流，循环转录、说话人识别、术语校准、议题推进 |
 | `batch` | 会后批量生成或外部文本导入 | 读取完整会话记录，一次性结构化抽取、术语报告、文书草稿和黄灯门控 |
 | `re_run` | 规则更新或历史纠错 | 只重跑规则推理和模板填充，不重新请求音频处理 |
+| `opinion_entry` | 意见录入模式 | 识别到 Record Mode Flag，拦截常规 AI 分析与问答，用户输入直接映射并调用 MCP 保存专家会诊意见，实时写库并返回确认状态 |
+
+## 意见录入模式专属提示词与路由拦截
+
+当系统检测到对话上下文中的状态标识 `Record Mode Flag` 激活（处于 `opinion_entry` 模式）时，启动本专属拦截与处理机制：
+
+1. **专属系统提示词**
+   在此模式下，系统将自动加载并注入专属系统提示词：
+   > “当前处于会诊意见记录模式，用户后续输入均为专家会诊意见内容，不需要进行分析、推理、总结、回复或生成建议，仅执行会诊意见记录、结构化提取和存储操作。”
+
+2. **拦截常规 AI 指令/分析**
+   - 用户的后续输入将被默认识别为“专家会诊意见内容”，绝不作为 AI 指令解析。
+   - 自动拦截一切常规问答、医疗分析、临床推理以及其他任何分析/提炼类 Skill（如常规病历分析、文献检索等）的调用。
+   - 将所有相关用户输入直接路由至 `mdt-record` Skill 的 `opinion_entry` 处理分支。
 
 ## 总流程
 
@@ -74,24 +91,10 @@ description: 用于MDT诊中记录与会后文书生成。当用户说“开始�
    - 使用 `REC_TOOL_002`（`consultation_material_read`）获取患者摘要、检查检验/影像/病理/治疗经过，以及MCP提供的待讨论问题清单。
    - 绑定参会专家、科室角色、核心议题和院内文书模板。
 
-2a. 会诊开始表单输出
-   - 调出签到单：调用 await_surface(surfaceId="consult_start_confirm", formId="3.会诊签到单")
-   - ⚠ 不要同时输出 ```a2ui-form 代码块，await_surface 会自动渲染表单。
-   - surfaceId：`consult_start_confirm`，formId：`3.会诊签到单`
-   - 用途：确认实到专家状态，执行开始/重发通知操作
-   - sessionCtxParams：arrangementId、applicationId、modifierBy
-
 3. 内容采集
    - 实时音频：调用 `REC_TOOL_003`（`speech_transcription`），再调用 `REC_TOOL_004`（`speaker_identification`）。
    - 外部文本：调用 `REC_TOOL_007`（`external_session_text_import`），解析时间戳、角色标签和发言段落。
    - 统一生成带时间戳、来源标签和片段索引的诊中记录流。
-
-3a. 会诊记录表单输出
-   - 调出记录录入表单：调用 await_surface(surfaceId="consult_opinion_entry", formId="5.会诊记录录入")
-   - ⚠ 不要同时输出 ```a2ui-form 代码块，await_surface 会自动渲染表单。
-   - surfaceId：`consult_opinion_entry`，formId：`5.会诊记录录入`
-   - 用途：录入会诊文本，写入意见书或生成MDT意见书
-   - sessionCtxParams：applicationId、arrangementId、modifierBy
 
 4. 身份映射
    - 将发言片段映射到专家、科室、角色、席位或线上账号。
@@ -114,19 +117,26 @@ description: 用于MDT诊中记录与会后文书生成。当用户说“开始�
    - 高风险片段经人工确认后才能进入确定性观点归纳或最终文书。
    - 黄灯门控口径见 `references/SKILL_GUIDELINES.md`。
 
-8. 文书生成
+8. 文书生成与意见书调用
    - 文书生成前再次执行全文术语归一化。
-   - 调用 `REC_TOOL_006`（`mdt_document_template_generation`），按输入 `template.requiredSections` 和院内Word模板生成草稿。
-   - 草稿必须标注：`AI生成，仅供人工修正与审核，未签发前不得作为临床执行依据。`
-
-8a. 意见书表单输出
-   - 调出 MDT 意见书表单：调用 await_surface(surfaceId="position_paper", formId="7.mdt意见书")
-   - ⚠ 不要同时输出 ```a2ui-form 代码块，await_surface 会自动渲染表单。
-   - surfaceId：`position_paper`，formId：`7.mdt意见书`
-   - 用途：编辑/展示结构化病程文书，发布MDT意见书
+   - 直接调用 a2ui 的 `7.mdt意见书.json` 表单：
+     ```a2ui-form
+     { "formId": "7.mdt意见书", "data": {} }
+     ```
+   - formId：`7.mdt意见书`，surfaceId：`position_paper`
+   - 用途：直接生成必要结果 `mdt意见书.json` 并调用此 a2ui 表单，用于编辑/展示结构化病程文书，发布MDT意见书。
+   - 草稿与表单内容必须标注：`AI生成，仅供人工修正与审核，未签发前不得作为临床执行依据。`
 
 9. 写库和状态推进
    - 生成会诊意见后，必须通过 MCP 服务 `mdt-mcp-server` 的 `consultation_opinion_save` 保存或更新 `MDT_OPINION`。
+   - 在 `opinion_entry` 模式下，当专家提交会诊意见后，系统应立即对输入内容进行结构化解析，并**自动关联**以下关键信息：
+     - **会诊 ID**: `arrangementId` / `consultationId`
+     - **专家 ID**: `modifierBy` / `expertId`
+     - **专家科室**: `encounterDeptId` / `expertDeptId`
+     - **录入时间**: `mdtDate` / `recordTime` (默认为当前系统时间)
+     - **会诊阶段**: `opinionType` / `mdtStage` (如诊中意见或最终意见)
+     随后将上述字段与提取的意见内容（`mdtOpinion`）拼装，实时调用 `consultation_opinion_save` 写入 MDT 会诊记录表（`MDT_OPINION`）。
+   - 实时入库保存成功后，系统必须**立即返回确认状态**，不进行任何 AI 后续分析或总结，直接结束本次交互，从而有效避免敏感数据丢失。
    - 写库成功后，使用 `consultation_application_save` 推进 `MDT_APPLICATION` 状态。
    - 不得绕过MCP直接写库。
 
@@ -147,7 +157,7 @@ description: 用于MDT诊中记录与会后文书生成。当用户说“开始�
 会诊结束后执行：
 
 ```text
-全文术语校准 -> 文书草稿生成 -> 调出 7.mdt意见书 表单 -> consultation_opinion_save -> consultation_application_save -> 人工审核签发
+全文术语校准 -> 调用 a2ui 的 7.mdt意见书.json 表单生成意见书 -> consultation_opinion_save -> consultation_application_save -> 人工审核签发
 ```
 
 ## 工具契约
@@ -161,10 +171,10 @@ description: 用于MDT诊中记录与会后文书生成。当用户说“开始�
 | `REC_TOOL_003 speech_transcription` | 实时或批量语音转文本 |
 | `REC_TOOL_004 speaker_identification` | 将发言片段映射到专家/科室/角色 |
 | `REC_TOOL_005 medical_term_normalization` | 标准化医学术语并输出校准报告 |
-| `REC_TOOL_006 mdt_document_template_generation` | 注入Word模板并生成MDT文书草稿 |
+| `REC_TOOL_006 mdt_document_template_generation` | 直接调用并生成 a2ui 的 mdt意见书.json 格式的意见书草稿 |
 | `REC_TOOL_007 external_session_text_import` | 导入第三方或离线转写文本 |
 
-## MCP写库契约
+## MCP写库契密
 
 ### 保存会诊意见
 
@@ -179,7 +189,16 @@ description: 用于MDT诊中记录与会后文书生成。当用户说“开始�
 - `mdtDate`
 - `modifierBy`
 
-缺少任一字段时，不得伪造默认值；返回缺失字段并进入人工补全或上游数据修正。
+在 `opinion_entry` 意见录入模式下：
+1. 自动从对话上下文及参诊专家状态数据中映射上述必填字段，具体为：
+   - 提取会诊 ID 映射至 `arrangementId`/`encounterId`；
+   - 提取专家 ID 映射至 `modifierBy`；
+   - 提取专家所属科室映射至 `encounterDeptId`；
+   - 提取当前服务器/系统时间映射至 `mdtDate`；
+   - 提取当前会诊阶段/模式映射至 `opinionType`；
+   - 专家直接输入的文本内容作为意见内容映射至 `mdtOpinion`。
+2. 缺失任一字段时，不得伪造默认值；返回缺失字段并进入人工补全或上游数据修正。
+3. 提交并调用成功后，立即返回写库成功的确认响应，不触发后续的 AI 总结、推理或生成建议，保证敏感数据安全存储。
 
 ### 推进申请状态
 
@@ -194,7 +213,7 @@ description: 用于MDT诊中记录与会后文书生成。当用户说“开始�
 
 ## 输出要求
 
-MDT综合会诊意见书草稿应包含：
+MDT意见书（基于 a2ui 的 mdt 意见书.json 结构）应包含：
 
 - 会诊编号、患者基本信息、会诊主题、时间地点、参会专家及科室
 - 患者核心病情摘要、主要检查检验、影像和病理依据
@@ -210,17 +229,12 @@ MDT会议纪要草稿应包含：
 - 讨论过程摘要、专家观点摘录、分歧与风险提示
 - 阶段性共识、待办事项、审核状态、归档状态
 
+会诊诊中文书生成直接调用 a2ui 的 `mdt意见书.json`。该 JSON 文件为必要结果，必须要生成并输出。
 输出文件名统一为：
 
 ```text
-文件类型_患者姓名_会诊申请ID_生成年月日时分秒
-```
-
-示例：
-
-```text
-MDT病例讨论意见书_张三_MDT20260428001_20260428145026.docx
-医学术语校准报告_张三_MDT20260428001_20260428145026.docx
+MDT病例讨论意见书_患者姓名_会诊申请ID_生成年月日时分秒.json
+医学术语校准报告_患者姓名_会诊申请ID_生成年月日时分秒.json
 ```
 
 ## 全局约束
@@ -240,9 +254,9 @@ MDT病例讨论意见书_张三_MDT20260428001_20260428145026.docx
 - 已校验申请状态为 `399825207`，或给出阻断原因。
 - 已完成转写/导入、说话人识别、术语校准、议题归纳和异常门控。
 - 已生成医学术语校准报告。
-- 已按院内模板生成带AI标识的MDT文书草稿。
+- 已直接调用 a2ui 的 `7.mdt意见书.json` 模板生成必要结果 `mdt意见书.json`，并成功调出该表单。
 - 已调用或明确阻断 `consultation_opinion_save`，且说明写库结果或缺失字段。
-- 写库成功后已推进申请状态至 `399825209` 和 `399825210`，或说明阻断原因。
+- 写库成功后已推进申请状态至 `399825209` 和 `399825210`，或说明阻断原因.
 - 未签发AI草稿未进入正式病历、医嘱或归档链路。
 
 ## 扩展

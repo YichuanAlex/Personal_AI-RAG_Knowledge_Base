@@ -22,6 +22,12 @@
 - **讨论记录 (`discussion_records`)**: `recordId`, `speaker`, `content` (原文), `normalized_content` (规范化文本), `speakerConfidence` (置信度)。
 - **术语报告 (`terminology_report`)**: `status` (passed/need_manual_review/failed), `items` (包含原文、规范文本及置信度)。
 - **文书草稿 (`opinion`)**: `mdtOpinion` (意见正文), `opinionType`, `aiGeneratedNotice` (AI 生成标识), `reviewStatus` (draft/approved/rejected)。
+- **意见录入与参诊上下文 (`opinion_entry`)** (在 `opinion_entry` 模式下自动映射):
+    - `arrangementId`/`consultationId` -> 会诊 ID（必填）
+    - `modifierBy`/`expertId` -> 专家 ID（必填）
+    - `encounterDeptId`/`expertDeptId` -> 专家科室（必填）
+    - `mdtDate`/`recordTime` -> 录入时间（必填，默认系统当前时间）
+    - `opinionType`/`mdtStage` -> 会诊阶段/意见类型（必填）
 
 ---
 
@@ -64,3 +70,7 @@
 - **实时模式**: 关注语音流持续处理，推送阶段性总结。
 - **批量模式**: 关注全局结构化抽取及完整的门控校验。
 - **补跑模式**: 仅执行推理和填充逻辑，禁止重复请求外部音频处理服务。
+- **意见录入模式 (`opinion_entry`)**:
+    - **拦截规则**: 拦截常规 AI 问答、推理、分析，输入内容直接判定为专家会诊意见本身。
+    - **无损入库**: 提取和解析用户输入为 `mdtOpinion`，自动关联 `arrangementId`, `modifierBy`, `encounterDeptId`, `mdtDate`, `opinionType` 必填参数，直接调用 `consultation_opinion_save` 进行实时写库。
+    - **免除部分校验**: 绕过复杂的共识提炼和议题对比校验（不强制要求回应全部议题），只专注于该专家意见的完整录入与确认状态返回。

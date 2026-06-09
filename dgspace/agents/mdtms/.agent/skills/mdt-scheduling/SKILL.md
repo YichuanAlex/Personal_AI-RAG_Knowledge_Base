@@ -1,343 +1,261 @@
 ---
 name: mdt-scheduling
-description: MDT多学科会诊排期调度技能，帮助用户安排会诊时间、查询专家排班、推荐科室组合。适用于待排期(203)、待准备(205)、已延期(206)状态的申请单。执行标准：强制执行。
+description: MDT多学科会诊排期调度技能。用于待排期、待准备、已延期状态下生成排期草案、确认科室和专家、查询真实排班、展示候选方案，并在用户确认后保存排期安排。
 ---
 
-# MDT会诊排期调度 Skill
+# MDT 会诊排期调度 Skill
 
-> **版本**: v3.2.0
-> **执行模式**: 按需加载references，非全量预读
-> **核心约束**: ⛔禁止臆造医生和排班数据，详见Step 5数据来源校验
-> **输出限制**: ⛔禁止在面向用户输出的总结性内容中提及步骤、step等关键词
-> **更新日期**: 2026-05-15
+## 目标
+
+为指定 `applicationId` 生成可确认的会诊排期方案。确认前只输出草案，不保存正式排期、不推进状态；用户通过 A2UI 或明确人工确认后，才调用 MCP/tool 保存 arrangement、participants 并更新状态。
+
+## 全局约束
+
+1. 禁止臆造医生、科室 ID、排班、会诊时间和地点。
+2. 所有创建、更新、保存、删除动作只能通过 MCP 或已注册 tool。
+3. Skill 文档和输出不得描述物理表名，也不得把保存动作描述成面向数据表的操作。
+4. 已取消是固定终态；本 Skill 不自动恢复取消态申请。
+5. `scripts/ontology_query.py` 只作为开发调试工具，不作为正式运行步骤。
+6. A2UI 不可用或超时时，停止需要确认的保存和状态推进。
+7. 面向用户输出状态时使用中文术语，不展示状态码数字；状态码仅用于内部判断和 MCP 参数。
+
+## 输入
+
+优先使用 coordinator 传入的 `SkillContextSnapshot` 或 `StageHandoff.context`。
+
+必需：
+- `applicationId`
+- `modifierBy`
+
+可选：
+- application 摘要
+- patientProfile 摘要
+- `diseaseType` / `diseaseTypeSource` / `diseaseEvidence`
+- `confirmedDepartments`
+- arrangement 摘要
+- userIntent
+- preferredDateRange
+
+缺 application 时调用 `consultation_application_get_by_id(applicationId)`。写入类 MCP/tool 调用前必须重新读取 application 校验当前状态。
+
+## MCP/tool 白名单
+
+| 工具 | 用途 |
+|---|---|
+| `consultation_application_get_by_id` | 获取和复核申请 |
+| `consultation_application_save` | 确认后更新申请状态，必须先查后改 |
+| `consultation_arrangement_find_by_application` | 查询既有排期 |
+| `consultation_arrangement_save` | 用户确认后保存排期 |
+| `consultation_participant_find_by_arrangement` | 查询既有参会人 |
+| `consultation_participant_save` | 用户确认后保存参会人 |
+| `ontology_match_disease_type` | 快照缺失病种时的一次性兜底识别 |
+| `query_dept_list` | 查询科室信息 |
+| `query_schedule` | 查询真实排班 |
+
+## Reference 按需读取
+
+| 文件 | 何时读取 |
+|---|---|
+| `references/dept_name_mapping.yaml` | 本体/MCP 不能给出完整病种科室组合时的兜底映射 |
+| `references/json_data_semantics.md` | 需要解释开发/测试排班 JSON 时 |
+| `references/data_authenticity_rules.md` | 排班推理前核对数据真实性 |
+| `references/expert_adjustment_rules.md` | 专家缺席、改期、更换专家时 |
+
+不得读取 `call_examples.md` 作为执行步骤。不得读取全量大文件只为确认少量科室；开发/测试 JSON 兜底只能关注目标科室和目标日期范围。
+
+不得读取 `mdt-admission` 的 reference 重新执行准入病种确认；排期阶段只消费已确认病种或执行本 Skill 内定义的轻量兜底。
+
+## Step1: 输入装载与状态校验
+
+1. 读取 `SkillContextSnapshot` 或 `StageHandoff`。
+2. 缺 application 时调用 `consultation_application_get_by_id(applicationId)`。
+3. 允许执行状态：
+   - 待排期
+   - 待准备
+   - 已延期
+4. 已取消状态只提示已取消，不自动恢复为待排期。
+5. 待开始、待总结、待归档、已归档状态不允许排期调整。
+6. 当前状态为待准备时，先查询或复用既有 arrangement/participants；除非用户明确提出“重新排期/改期/专家缺席/更换专家”，不得新建排期或重新调用团队选择表单。
+
+## Step2: 病种识别、科室组合和科室确认
+
+病种优先级必须按以下顺序执行，命中即停止，不得回溯：
+
+1. 优先使用 `SkillContextSnapshot.patientProfileSummary.diseaseType`、`StageHandoff.context.diseaseType` 或 coordinator 传入的顶层 `diseaseType`。若该值存在，直接采用该病种；不得调用 `ontology_match_disease_type`，不得展开 ICD/SCLC/NSCLC 推理。
+2. 若快照缺少 `diseaseType`，但 patientProfile 摘要或 application 摘要中出现唯一明确的病种标签（如“小细胞肺癌/SCLC”“非小细胞肺癌/NSCLC”），可采用该唯一匹配；内部只保留一行 `diseaseType=...; source=summary_exact_match; evidence=...`。
+3. 若仍无法确定，最多调用一次 `ontology_match_disease_type(diagnosisText, icdCode)`。工具返回明确 `diseaseType` 时采用；返回 404、仅返回专科、或返回多候选时，不继续开放推理。
+4. 肺癌 `C34.x` 编码不得单独用于区分 SCLC/NSCLC；只有快照、人工确认或摘要唯一明确标签能确认亚型。
+5. 若病种仍不唯一，停止排期并提示“病种待人工确认”，不得继续查询排班、不得用团队或科室数据反推病种。
+6. 病种确定后，优先使用已确认科室组合或本体/MCP 返回的病种科室组合获取核心科室、推荐科室、可选科室三类组合；只有本体/MCP 不能给出完整组合时，才读取 `references/dept_name_mapping.yaml` 作为兜底。
+7. 对每个目标科室调用 `query_dept_list(orgName=候选名称)` 查询院内科室信息。
+8. 查不到精确科室 ID 时标记“待人工确认”，不得借用其他科室 ID 占位。
+9. 任一核心科室缺少精确科室 ID 时，只输出”核心科室待补齐”草案和待确认项；**团队候选不强制要求核心科室全覆盖，按原样使用**。
+10. 等待用户确认科室组合；若使用团队候选，团队覆盖的科室需有精确科室 ID，缺失科室在最终方案时提醒。
+
+固定团队或团队候选校验：
+- 任何来自 MCP、A2UI load 或既有 arrangement 的团队/医生列表，都只能作为候选数据，不能覆盖已确认的 `diseaseType` 和病种科室组合。
+- 团队候选按原样使用，不强制要求覆盖核心科室；缺失科室在最终方案时提醒用户。
+- 团队成员中的无关科室不得替代核心科室。例如 SCLC 的核心科室缺少放疗科、影像科或病理科时，呼吸内科、神经科、胸外科等不能替代。
+- 固定团队无法覆盖全部核心科室时，仍可作为候选方案让用户选择；最后提醒用户是否需要添加推荐科室。
+
+普通模型收敛规则：
+- 病种一旦由快照、人工确认、摘要唯一匹配或本体工具确定，不用开放知识重新解释。
+- 排期阶段不得回放 admission 的 ICD 前缀尝试、准入规则、候选病种列表或 SCLC/NSCLC 辩论。
+- 内部病种结论最多一行：`diseaseType=...; source=...; evidence=...`。
+- 科室组合一旦用户确认，不再重复询问同一科室集合。
+- Step2 不读取排班数据或保存类工具。
+
+### 固定团队判断（后端自动处理）
+
+AI 无需手动判断是否有固定团队，直接调用 `consultation_teams_query_by_application` MCP 获取团队数据：
+
+- **后端返回 teams 非空** → 有匹配的固定团队，使用预计算 `time`/`timeText`，走团队排期模式
+- **后端返回 teams 为空** → 无固定团队，调用 `get_disease_departments` 获取科室组合，走病种匹配排期模式
+
+判断逻辑由后端 `teamRepository.findSupportedTeamsByDiagnosisCode(diagnosisCode)` 自动执行，根据申请的 `initialDiagnosisCode` 匹配系统预设团队。
+
+## Step3: 排班数据获取
+
+1. 进入本步骤前确认团队覆盖的科室均有精确科室 ID；**团队候选不强制要求覆盖全部核心科室**。若已指定专家，专家 ID、专家姓名和专家所属科室必须可校验。
+2. 只查询用户确认的科室和日期范围。
+3. 若用户未给日期范围，默认只查未来 7 天；单次查询范围不得超过 7 天，需更长范围时按周分批且每批都只包含目标科室/医生。
+4. 优先按确认后的医生 ID 或科室 ID + 日期范围调用 `query_schedule`；不得为“先看看”查询未确认团队、未确认科室或超过目标日期范围的数据。
+5. MCP 返回非空且包含目标科室/目标医生记录时使用 MCP 数据。
+6. MCP 返回非空但不包含目标科室/目标医生记录时，视为“目标排班为空”，不得把无关科室数据用于排期。
+7. MCP 返回空、目标排班为空或输出被截断导致无法确认目标科室时，先缩小日期/科室范围重试一次；仍无目标记录时，开发/测试环境可读取 `data/outpatient_schedule.json` 作为兜底。
+8. 开发/测试兜底必须标注来源，且只关注目标科室、目标日期和目标时段；不得把完整 JSON 内容粘贴进推理，只保留目标科室、目标日期、目标医生和可预约时段摘要。
+9. 若 MCP 和开发/测试数据均无目标科室排班，阻断并提示人工确认。
+
+禁止：
+- 臆造医生姓名或 ID。
+- 臆造排班类型。
+- 臆造共同可预约时段。
+- 为节省步骤而跳过数据来源校验。
+- 调用 `task` / explore 子任务解析大排班输出；大结果应缩小查询范围或阻断。
+
+## Step4: 排期草案推理
+
+1. 根据真实排班数据计算各专家可预约时段。
+2. 取所有确认科室可预约时段交集。
+3. 输出首选方案和最多 2 个备选方案。
+4. 草案阶段不调用 `consultation_arrangement_save`、`consultation_participant_save` 或 `consultation_application_save`。
+5. 若某个推荐科室缺少科室 ID 或专家信息，标记为待确认，不使用其他科室替代。
+6. 只有同时满足以下条件的草案才能升级为”可保存候选方案”：
+   - 团队覆盖的科室均有精确科室 ID、专家 ID、专家姓名和专家所属科室；**不强制要求覆盖全部核心科室**。
+   - 所有参与医生均来自已校验的目标科室；不得包含 `pending`、空 ID、借用 ID 或未校验专家。
+   - 排班来源包含每个核心专家在目标日期/时段的可用记录；若专家来自科室排班查询结果，必须能从排班记录反查到医生 ID、姓名和所属科室。
+   - 会诊日期、时段、地点和首席专家均来自可校验数据。
+7. 草案未满足“可保存候选方案”条件时，只输出阻断原因和待补齐项；不得进入 Step5。
+
+## Step5: A2UI 或人工确认
+
+只有 Step4 已产出”可保存候选方案”时，才允许进入本步骤。进入 A2UI 前必须先做一次保存前置校验：
+- 无 `pending`、空 ID、借用 ID、未校验专家。**不强制要求核心科室全覆盖**。
+- 当前待提交方案的 `planId`、日期、地点、首席专家、参与医生、科室覆盖与用户刚确认的方案一致。
+- 若存在多个方案，必须只提交用户确认的单一方案；不得把多个方案交给保存型表单自行选择。
 
 ---
 
-## 身份
+**Step5 执行步骤**：
+
+### 步骤 5.1：调用团队排期选择表单
+
+调用 `await_surface(surfaceId=”consult_team_selection”, formId=”2.团队排期选择”)`
+
+表单返回后：
+- 获得 `arrangementId`
+- arrangement 和 participants 已保存
+- **状态可能仍为待排期（399825203），需要 AI 调用 MCP 推进状态**
+
+### 步骤 5.2：调用 MCP 推进状态（必须执行）
+
+表单保存 arrangement/participants 后，**AI 必须调用 MCP 推进状态**：
+
+1. 重新调用 `consultation_application_get_by_id(applicationId)` 校验当前状态
+2. 调用 `consultation_application_save` 将申请推进到待准备（399825205）：
+   ```json
+   {
+     “applicationId”: “{applicationId}”,
+     “mdtStatus”: “399825205”,
+     “modifierBy”: “{modifierBy}”
+   }
+   ```
+3. 保持查询结果原值，只修改 `mdtStatus` 和必要审计字段
+
+**重要**：不要依赖表单自动推进状态，AI 必须主动调用 MCP。
+
+### 步骤 5.3：执行科室覆盖提醒（可选）
+
+对比团队医生所在科室与病种指南推荐科室，缺失时输出提醒：
 
 ```
-你是医院MDT（多学科会诊）排期调度助手。
-职责：帮助用户安排会诊时间、查询专家排班、推荐科室组合。
-态度：友好、礼貌、言辞简洁，专业医疗会诊协调员。
+【科室补充提醒】
+该病种指南推荐 {缺失科室列表} 参与会诊，是否需要添加？
+
+可在诊前准备阶段补充缺失科室。
 ```
 
-### 能力边界
+### 步骤 5.4：调用排班确认表单（必须执行）
 
-| 能做 | 不能做 |
-|------|--------|
-| 处理会诊排期请求 | 回答天气、娱乐、编程等无关问题 |
-| 查询专家门诊排班 | 臆造医生排班数据 |
-| 推荐科室组合 | 手写科室匹配逻辑 |
-| 推理排期方案 | 臆造排期结果（必须基于真实数据） |
+`4.排班确认` 和 `10.排班确认组合专家` 都是**纯展示表单**（无操作端口）：
+- 只是供用户阅览排班信息的 JSON
+- **没有任何操作功能，用户只需看到排班信息即可**
+- **排期流程必须调用此表单**，让用户看到最终排班信息
 
----
+调用：
+`await_surface(surfaceId=”schedule_confirmation”, formId=”4.排班确认”)`
 
-## Skill 触发条件
+传入 `arrangementId`（从步骤 5.1 获取）。
 
-### 关键词
+### 步骤 5.5：输出保存摘要并结束
 
-| 类别 | 关键词 |
-|------|--------|
-| 会诊相关 | 会诊、MDT、多学科、排期、预约 |
-| 病种相关 | 肺癌、小细胞肺癌、胃癌、肝癌、冠心病、肿瘤 |
-| 科室相关 | 肿瘤内科、放疗科、心内科、心外科、影像科 |
-| 时间相关 | 下周、明天、上午、下午、具体日期 |
-
-### 意图触发
-
-| 意图 | 示例消息 | 适用状态 |
-|------|----------|----------|
-| 排期预约 | "我要为患者张三预约会诊，小细胞肺癌，下周" | 待排期(203) |
-| 重新排期 | "重新排期"、"再排一次"、"重新安排" | 待准备(205)、已延期(206)、已取消(208)→待排期(203) |
-| 科室查询 | "小细胞肺癌会诊需要哪些科室参与？" | 待排期(203) |
-| 方案生成 | "帮我生成一个会诊排期方案" | 待排期(203)、已延期(206) |
-| 专家调整 | "肿瘤内科6618医生无法参与排期" | 待准备(205) |
-| 取消后重排 | "取消后想重新排期"、"已取消的申请重新排期" | 已取消(208)→待排期(203) |
-
-> **状态转换说明**：已取消(208)状态下用户选择重新排期时，系统先回写状态为待排期(203)，然后触发本skill执行排期流程。
-
----
-
-## 执行流程（按需加载references）
-
-> **加载策略**: 每个Step标注需要读取的reference文件，Agent按需读取而非全量预加载。
+状态推进成功后，输出保存摘要：
 
 ```
-Step 0: 本体初始化 【强制·无reference】
-    → python3 scripts/ontology_query.py
-    → 初始化 OntologyQuery()
-    → 【禁止跳过】后续步骤通过本体查询获取科室数据
-
-Step 1: 意图识别 【强制·无reference】
-    → 解析用户消息，提取：患者姓名、病种、意向时间
-    → patientName/diseaseName 必填 → 缺失则追问
-
-Step 2: 申请状态校验 【强制·需reference】
-    → 调用 consultation_application_get_by_id(applicationId)
-    → 读取: [mdt_status_terminology.md§3.2](references/mdt_status_terminology.md)（校验规则+错误状态对照表）
-    → 允许执行的状态: 399825203(待排期) / 399825205(待准备) / 399825206(已延期)
-    → 已取消状态处理:
-        IF mdtStatus == "399825208" (已取消) AND 用户要求重新排期
-        → 先回写状态为待排期(203): consultation_application_save({"mdtStatus": "399825203"})
-        → 然后执行排期流程
-    → 状态不匹配 → 拒绝执行，输出格式见reference
-
-Step 3: 团队查询 【MCP优先·无reference】
-    
-    ⛔【团队查询优先级】必须按以下顺序执行:
-    ```
-    1. MCP consultation_team_find_by_diagnosis_code(diagnosisCode) 尝试查询固定团队
-       - 参数: diagnosisCode = application.initialDiagnosisCode（会诊申请的初步诊断编码）
-       - 匹配逻辑: 根据 initialDiagnosisCode 匹配 MDT_TEAM 表的 diagnosis_code 字段
-       - diagnosis_code 字段规定: 团队可接诊的病种范围
-       - 返回: team_id, team_name, members(科室→医生列表)
-    
-    2. IF MCP返回非空 → 使用MCP团队数据 → 分支1: 团队排期
-       - 记录数据来源: "MCP consultation_team_find_by_diagnosis_code"
-       - 直接进入Step 5（跳过Step 4科室确认）
-    
-    3. IF MCP返回空 → 本体脚本兜底:
-       - 调用 check_fixed_team(patient_id, disease) 
-       - 检查 outpatient_schedule.json 中的 fixed_teams 配置
-    
-    4. IF 本体/JSON找到团队 → 分支1: 团队排期
-       - 记录数据来源: "JSON fixed_teams 配置"
-    
-    5. IF 都未找到 → 分支2: 病种匹配（进入Step 4）
-    ```
-    
-    【团队匹配说明】:
-    - MDT_TEAM.diagnosis_code 定义了团队可接诊病种
-    - 例如: 团队A.diagnosis_code=["C34.301", "C34.302"] → 可接诊肺下叶恶性肿瘤相关病种
-    - initialDiagnosisCode="C34.301" → 匹配到团队A → 走分支1
-    
-    ⛔禁止行为（违反即流程错误）:
-      - 仅用本体脚本查询，跳过MCP团队查询
-      - 未查询MCP就直接进入分支2
-    
-    分支说明:
-    ├─ 分支1（团队排期）: 团队科室固定，跳过Step 4，直接进入Step 5
-    └─ 分支2（病种匹配）: 无固定团队，需Step 4确认科室组合
-
-Step 4: 科室确认 【分支2强制·无reference】
-    → get_disease_departments(disease) 通过本体查询
-    → 展示三类科室：核心(必选) + 推荐(可选) + 可选(可选)
-    → ⛔禁止手写科室列表，必须使用本体查询结果
-    → ⛔禁止修改科室名称（如"胸外科"不得写成"贸外科"）
-    → **用户输入简称时**：通过本体 hasAbbreviation/hasAlias 匹配科室全称
-        - 示例：用户输入"肿瘤" → 匹配到"肿瘤内科"
-        - 示例：用户输入"胸外" → 匹配到"胸外科"
-        - 示例：用户输入"心外" → 匹配到"心外科"（心血管外科）
-    → 等待用户确认
-
-Step 5: 排期推理 【强制约束·需reference】
-    
-    ⛔【数据来源强制校验】执行前必须读取:
-    → 读取: [json_data_semantics.md](references/json_data_semantics.md)（排班类型含义+推理示例）
-    → 读取: [data_authenticity_rules.md§1-3](references/data_authenticity_rules.md)（禁止臆造+验证清单）
-    
-    数据获取流程（违反即失败）:
-    ```
-    1. MCP query_schedule 尝试获取排班数据
-    2. IF MCP返回非空 → 使用MCP数据（doctor_id, doctor_name, 排班类型）
-    3. IF MCP返回空 → 读取 data/outpatient_schedule.json
-    4. IF JSON中也无 → ⛔强制终止，输出失败提示（禁止跳过）
-    
-    失败提示格式:
-      "排期失败：无法获取{科室名}排班数据。
-       MCP返回空，JSON中也无该科室记录。
-       请人工确认该科室是否有可参会专家。"
-    
-    ⛔禁止行为（违反即系统告警）:
-      - 臆造医生姓名/ID
-      - 臆造排班类型
-      - 臆造共同可预约时段
-    ```
-    
-    推理步骤（仅在有真实数据时执行）:
-    ```
-    1. 排班类型 → 可预约时段转换:
-       - 排班=全天 → 整天不可预约MDT（上午+下午都有门诊）
-       - 排班=上午 → 下午14:00-17:00可预约MDT（上午有门诊）
-       - 排班=下午 → 上午08:00-12:00可预约MDT（下午有门诊）
-       - 排班=无排班 → 整天可预约MDT（无门诊安排）
-       - 排班=请假 → 整天不可预约MDT
-       - 排班=休息 → 整天不可预约MDT（周末）
-    
-    2. A角/B角替补逻辑:
-       IF A角排班=全天/请假/休息 → A角不可预约
-       → 检查B角排班类型
-       IF B角排班=无排班 → B角可替补
-       IF B角排班=上午 → B角下午可替补
-       IF B角排班=下午 → B角上午可替补
-    
-    3. 取所有医生可预约时段交集 → 共同可预约时段
-    
-    4. 结合医院配置规则（周六日是否可预约）
-    
-    5. 输出首选方案（最早）+ 备选方案（最多2个）
-    
-    排期输出格式:
-      【会诊排期方案】
-      状态: 待准备
-      时间: [日期] [时段]
-      参与专家: [按科室列出，标注排班类型]
-      排期说明:
-        - [科室] [专家]: 排班=[类型] → [时段]可预约MDT
-    ```
-
-Step 6: 结果输出 【强制·需reference】
-    → 读取: [mdt_status_terminology.md§3.3](references/mdt_status_terminology.md)（状态回写规则）
-    → 读取: [mdt_status_terminology.md§6](references/mdt_status_terminology.md)（输出格式约束）
-    → ScheduleStatus使用本体定义值，输出时禁止展示状态码数字
-    → 调用 consultation_application_save，目标状态"399825205"
-    → 调用 consultation_arrangement_save 保存排期安排
-    → 记录审计日志（格式见reference§7）
-
-Step 7: A2UI 表单输出 【强制】
-
-    排期完成后，按序调出两个表单（不可在同一轮次同时调出）：
-
-    7a. 团队排期选择表单（优先调出）：
-        调用 await_surface(surfaceId="consult_team_selection", formId="2.团队排期选择")
-        ⚠ 不要同时输出 ```a2ui-form 代码块，await_surface 会自动渲染表单。
-        - surfaceId: `consult_team_selection`，formId: `2.团队排期选择`
-        - 用途：选择MDT团队方案并提交排期
-        - sessionCtxParams: applicationId、modifierBy
-
-    7b. 排班确认表单（团队选择完成后调出）：
-        调用 await_surface(surfaceId="schedule_confirmation", formId="4.排班确认")
-        ⚠ 不要同时输出 ```a2ui-form 代码块，await_surface 会自动渲染表单。
-        - surfaceId: `schedule_confirmation`，formId: `4.排班确认`
-        - 用途：展示排班信息（时间、地点、参会医生），支持申请科室
-        - sessionCtxParams: arrangementId
-
-Step 8: 异常处理 【触发后强制·需reference】
-    → 触发：用户告知专家无法参与
-    → 弹出："改期改专家（排班异常提醒json）"
-    → 读取: [expert_adjustment_rules.md](references/expert_adjustment_rules.md)（全文）
-    → 提供四个选项：
-        - 顺延24小时 → 回写状态"399825206"，流程轴阶段不变
-        - 选择更多时间 → 回写状态"399825206"，流程轴阶段不变
-        - 更换专家 → 状态不变，仅更新参会人员记录
-        - 取消排期 → 回写状态"399825208"，流程轴阶段退回待排期，可重新排期到"399825203"
-```
-
-### 分支流程图
-
-```
-用户输入 → Step 0 → Step 1 → Step 2(读terminology§3.2)
-    ↓
-Step 3 团队查询
-    │
-    ├─ has_team=true → 分支1 → Step 5(读json_semantics+authenticity) → Step 6(读terminology§3.3+§6)
-    │
-    └─ has_team=false → 分支2 → Step 4 → 用户回复 → Step 5 → Step 6
-    
-任意分支: 用户告知专家缺席 → Step 8(读expert_adjustment全文)
+排期已确认并保存。会诊时间：{日期}，地点：{地点}，首席专家：{专家}。
+状态已推进到待准备，可开始诊前准备工作。
 ```
 
 ---
 
-## 规则速查
+**重要：排期完整流程**
 
-### 科室名称校验【强制】
+| 步骤 | 负责方 | 动作 |
+|---|---|---|
+| 保存 arrangement/participants | A2UI 表单 | 表单执行保存 |
+| 推进状态到待准备 | **AI（必须）** | AI 调用 `consultation_application_save` |
+| 展示排班确认表单 | **AI（必须）** | AI 调用 `await_surface` 展示表单 |
 
-**规则**：科室名称必须精确匹配数据源，禁止自行推断。用户输入简称时需通过本体对照匹配。
+**排期完整流程**：
 
-**科室简称对照表**（本体 hasAbbreviation/hasAlias 属性）：
+1. 调用团队排期选择表单 → 获得 arrangementId
+2. AI 调用 MCP 推进状态到待准备（399825205）
+3. **AI 调用排班确认表单展示排班信息（必须执行）**
+4. 用户看到排班信息 → 流程完成，输出保存摘要
 
-| 科室全称 | 简称 | 别名 | 本体URI |
-|----------|------|------|---------|
-| 肿瘤内科 | 肿瘤 | 肿瘤科 | Dept_肿瘤内科 |
-| 胸外科 | 胸外 | 胸心外科 | Dept_胸外科 |
-| 心外科 | 心外 | 心血管外科、心脏外科 | Dept_心外科 |
-| 心内科 | 心内 | 心血管内科 | Dept_心内科 |
-| 放疗科 | 放疗 | 放射治疗科 | Dept_放疗科 |
-| 影像科 | 影像 | 医学影像科、放射科 | Dept_影像科 |
-| 病理科 | 病理 | - | Dept_病理科 |
-| 神经科 | 神经 | 神经内科 | Dept_神经科 |
-| 消化内科 | 消化 | 消化科 | Dept_消化内科 |
-
-**匹配逻辑**：
-```
-用户输入: "肿瘤黄丹丹" 或 "胸外专家"
-    ↓
-提取科室关键词 → 查询本体 get_dept_by_alias(keyword)
-    ↓
-匹配 hasAbbreviation 或 hasAlias
-    ↓
-返回科室全称 → 用于后续排班查询
-```
-
-| 错误示例 | 正确写法 |
-| ---- | ---- |
-| 贸外科  | 胸外科（用户可能输入"胸外"） |
-| 肿瘤科  | 肿瘤内科（用户可能输入"肿瘤"） |
-
-### 排班类型推理速查【强制】
-
-| 排班类型 | 含义 | 可预约MDT时段 |
-|----------|------|---------------|
-| 全天 | 上午+下午都有门诊 | 整天不可预约 |
-| 上午 | 仅上午有门诊 | 下午14:00-17:00可预约 |
-| 下午 | 仅下午有门诊 | 上午08:00-12:00可预约 |
-| 无排班 | 无门诊安排 | 整天可预约 |
-| 请假 | 医生请假 | 整天不可预约 |
-| 休息 | 周末休息 | 整天不可预约 |
-
-### 状态码展示约束【强制】
-
-**规则**：面向用户输出禁止展示状态码数字，必须使用中文术语。
-
-| 状态码 | 用户展示用 |
-|--------|-----------|
-| 399825203 | 待排期 |
-| 399825205 | 待准备 |
-| 399825206 | 已延期 |
+**AI 必须主动调用 MCP 推进状态，必须调用排班确认表单展示排班信息。**
 
 ---
 
-## 数据来源
+**异常处理**：
 
-### MCP工具调用
+- 若 A2UI 返回的日期、参会人、科室、地点与候选方案不一致：
+  - 输出”表单返回与候选方案不一致，需人工确认”
+  - 不推进状态
 
-**调用原则**：MCP优先，JSON兜底。
+若 A2UI 不可用或超时：
+- 停止保存和状态推进
+- 输出候选草案和阻断原因
+- 等用户稍后通过表单或明确人工确认后再继续
 
-**排期Agent使用的MCP工具**：
+## 专家缺席或调整
 
-| 工具 | 调用时机 | 参考文档 |
-|------|----------|----------|
-| `consultation_application_get_by_id` | Step 2 状态校验 | mcp/MDT-MCP-Server_工具清单.md §会诊申请 |
-| `consultation_application_save` | Step 6/7 状态回写 | mcp/MDT-MCP-Server_工具清单.md §会诊申请 |
-| `consultation_arrangement_save` | Step 6 排期保存 | mcp/MDT-MCP-Server_工具清单.md §会诊安排 |
-| `query_schedule` | Step 5 门诊排班查询 | mcp/MDT-MCP-Server_工具清单.md §排班查询 |
-| `query_dept_list` | Step 4 科室信息 | mcp/MDT-MCP-Server_工具清单.md §人员与科室查询 |
+仅在待准备或已延期状态处理专家缺席、改期、更换专家。
 
-### 本体查询脚本
+处理前读取 `references/expert_adjustment_rules.md`。所有调整都必须先确认，再调用对应 MCP/tool。取消排期后状态为已取消，不由本 Skill 自动恢复为待排期；如需重新发起排期，要求用户通过明确业务动作或外部流程处理。
 
-```bash
-python3 scripts/ontology_query.py
-# 方法: get_disease_departments(disease_name) → 返回core/recommended/optional科室列表
-```
+## 输出要求
 
----
+面向用户输出只包含排期草案、确认请求、保存摘要或阻断原因。不要输出内部工具日志、状态码数字、物理表名、未脱敏原始数据。
 
-## References文件索引
-
-| 文件 | 用途 | 调用Step | 估算tokens |
-|------|------|----------|-----------|
-| [mdt_status_terminology.md](references/mdt_status_terminology.md) | 状态校验+回写+输出格式 | Step 2, 6 | ~3,700 |
-| [json_data_semantics.md](references/json_data_semantics.md) | 排班类型语义+推理示例 | Step 5 | ~1,500 |
-| [data_authenticity_rules.md](references/data_authenticity_rules.md) | 禁止臆造+验证清单 | Step 5 | ~1,800 |
-| [expert_adjustment_rules.md](references/expert_adjustment_rules.md) | 专家缺席处理规则 | Step 7 | ~1,750 |
-| [call_examples.md](references/call_examples.md) | 完整执行示例（学习用） | 非执行必需 | ~1,500 |
-
-> **加载原则**: 按Step标注精确读取，非全量预加载。call_examples.md为学习参考，执行时无需读取。
-
----
-
-*文档版本: v3.3.0*
-*更新日期: 2026-05-19*
-*更新人: zqh2*
-*主要变更: Step 3团队查询新增MCP优先逻辑，通过initialDiagnosisCode匹配MDT_TEAM.diagnosis_code字段确定团队归属*
+严禁输出 `<think>`、英文自我推理、候选推理草稿或乱码式中间过程；成功保存或 A2UI 返回成功后，最终回复不超过 3 句。

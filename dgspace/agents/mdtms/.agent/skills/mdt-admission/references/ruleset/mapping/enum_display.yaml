@@ -134,7 +134,7 @@ fact_class_display:
 # ======== 状态路由行为显示映射 ========
 state_routing_action:
   full_pipeline: { display_text: "正式准入审核", display_full: "📋 正式准入审核" }
-  auto_transit: { display_text: "自动接收并审核", display_full: "📋 自动接收并准入审核" }
+  coordinator_required: { display_text: "需要主流程推进", display_full: "📋 需要先进入资格审核" }
   info_only: { display_text: "状态提示", display_full: "ℹ️ 状态提示" }
 
 # ======== MDT申请状态显示映射 ========
@@ -143,11 +143,10 @@ mdt_status_display:
   "399825202": "待审查"
   "399825203": "待排期"
   "399825204": "已退回"
-  "399825205": "待准备"
+  "399825205": "待准备（弃置）"
   "399825206": "已延期"
   "399825207": "待开始"
   "399825208": "已取消"
   "399825209": "待总结"
   "399825210": "待归档"
   "399825211": "已归档"
-
