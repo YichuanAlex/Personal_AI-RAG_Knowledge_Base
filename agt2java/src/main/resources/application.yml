@@ -311,7 +311,7 @@ dgspace:
 # Akso 微服务 REST 工具（RestTool）— Catalog 数据面：{dgspace.repo_root}/system/rest
 # 桥接工具：rest_status / rest_list_services / rest_search / rest_help / rest_call
 rest:
-  enabled: false
+  enabled: true
   searchThreshold: 20
   callTimeoutMs: 30000
   maxPartitionsInPrompt: 30

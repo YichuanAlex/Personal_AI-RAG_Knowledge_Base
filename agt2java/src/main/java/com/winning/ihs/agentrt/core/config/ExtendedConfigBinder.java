@@ -217,6 +217,13 @@ class ExtendedConfigBinder {
                 cfg.setCircuitBreakerCooldownMs(n.longValue());
             }
             bindRestAuth(cfg.getAuth(), (Map<String, Object>) restMap.get("auth"));
+            Object gatewayBaseUrl = restMap.get("gatewayBaseUrl");
+            if (gatewayBaseUrl == null) {
+                gatewayBaseUrl = restMap.get("gateway_base_url");
+            }
+            if (gatewayBaseUrl instanceof String s) {
+                cfg.setGatewayBaseUrl(s);
+            }
             bindRestDefaultHeaders(cfg, restMap);
             bindRestConsul(cfg.getConsul(), (Map<String, Object>) restMap.get("consul"));
             bindRestSync(cfg.getSync(), (Map<String, Object>) restMap.get("sync"));

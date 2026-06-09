@@ -5,5 +5,5 @@ endpoint:
   port: 1810
   serviceId: "winning-winex-mras-aaio-172-16-9-107-1810"
 swaggerPath: "/v2/api-docs"
-syncedAt: "2026-06-09T02:16:23.657179Z"
+syncedAt: "2026-06-09T05:10:52.405664Z"
 consulHost: "172.16.9.104"

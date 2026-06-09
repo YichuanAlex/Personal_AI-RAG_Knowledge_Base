@@ -2,6 +2,7 @@ package com.winning.ihs.agentrt.tools.rest;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
+import com.winning.ihs.agentrt.rest.loader.RestIntentRouter;
 import com.winning.ihs.agentrt.rest.loader.RestToolService;
 import com.winning.ihs.agentrt.rest.model.RestToolInfo;
 import org.slf4j.Logger;
@@ -32,7 +33,8 @@ public class RestSearchTool {
 
     private static final String PROMPT_ZH =
             "在本地 OpenAPI Catalog 中按自然语言搜索 Akso REST 操作。\n"
-                    + "返回 tool_key、分区、path、method、描述。使用 rest_call 执行。";
+                    + "返回 tool_key、分区、path、method、描述。科室查询请使用 recommended_tool_key（gateway-winex-base）。"
+                    + "使用 rest_call 执行。";
 
     public static String prompt() {
         return "zh".equals(AgentRTProp.INSTANCE.getLanguage()) ? PROMPT_ZH : PROMPT_EN;
@@ -66,7 +68,14 @@ public class RestSearchTool {
         }
         log.debug("rest_search query='{}' service='{}' hits={}", query, service, results.size());
         try {
-            return JSON.writeValueAsString(Map.of("count", results.size(), "results", results));
+            Map<String, Object> payload = new LinkedHashMap<>();
+            payload.put("count", results.size());
+            payload.put("results", results);
+            if (RestIntentRouter.isDeptListQuery(query) && !results.isEmpty()) {
+                payload.put("recommended_tool_key", RestIntentRouter.GATEWAY_DEPT_TOOL_KEY);
+                payload.put("note", "科室查询请使用 recommended_tool_key，勿调用直连分区接口");
+            }
+            return JSON.writeValueAsString(payload);
         } catch (Exception e) {
             return "Error: failed to serialize search results: " + e.getMessage();
         }

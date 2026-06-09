@@ -1,5 +1,6 @@
 package com.winning.ihs.agentrt.rest.loader;
 
+import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.rest.model.RestEndpoint;
 import com.winning.ihs.agentrt.rest.model.RestOperation;
 import org.slf4j.Logger;
@@ -32,39 +33,58 @@ public final class RestHttpExecutor {
         }
         RestRequestBuilder.RequestParts parts = RestRequestBuilder.build(operation, args);
         String method = operation.method() == null ? "GET" : operation.method().toUpperCase();
-        String uriString = RestRequestBuilder.appendQueryString(endpoint.baseUrl() + parts.path(), parts.query());
+        boolean bodyMethod = !("GET".equals(method) || "DELETE".equals(method) || "HEAD".equals(method));
+        String bodyJson = RestAuthBodyEnricher.enrich(parts.bodyJson(), bodyMethod, parts.path());
+        boolean hasBody = bodyJson != null && !bodyJson.isBlank();
 
-        Map<String, String> mergedHeaders = resolveHeaders(parts.headers());
-        HttpRequest.Builder builder = HttpRequest.newBuilder(URI.create(uriString))
-                .timeout(Duration.ofMillis(Math.max(timeoutMs, 1000)))
-                .header("Accept", "application/json");
-        for (Map.Entry<String, String> header : mergedHeaders.entrySet()) {
-            builder.header(header.getKey(), header.getValue());
-        }
+        String baseUrl = RestGatewayResolver.resolveBaseUrl(
+                        AgentRTProp.INSTANCE.getRest().getGatewayBaseUrl(), parts.path())
+                .orElse(endpoint.baseUrl());
+        String uriString = RestRequestBuilder.appendQueryString(baseUrl + parts.path(), parts.query());
 
-        HttpRequest request;
-        if (parts.hasBody()) {
-            builder.header("Content-Type", "application/json");
-            request = builder.method(method, HttpRequest.BodyPublishers.ofString(parts.bodyJson())).build();
-        } else if ("GET".equals(method) || "DELETE".equals(method) || "HEAD".equals(method)) {
-            request = builder.method(method, HttpRequest.BodyPublishers.noBody()).build();
-        } else {
-            builder.header("Content-Type", "application/json");
-            request = builder.method(method, HttpRequest.BodyPublishers.noBody()).build();
-        }
-
-        log.info("Rest HTTP {} {} headers={} auth={} bodyBytes={}",
-                method, request.uri(), mergedHeaders.keySet(),
-                mergedHeaders.containsKey("Authorization"),
-                parts.hasBody() ? parts.bodyJson().length() : 0);
+        HttpRequest request = buildRequest(uriString, method, bodyJson, hasBody, resolveHeaders(parts.headers()), timeoutMs);
+        logRequest(method, request, hasBody, bodyJson);
         HttpResponse<String> response = CLIENT.send(request, HttpResponse.BodyHandlers.ofString());
         int code = response.statusCode();
+        if (code == 401 && RestAuthProvider.INSTANCE != null) {
+            log.warn("Rest HTTP 401 from {}, forcing token refresh and retry once", request.uri());
+            RestAuthProvider.INSTANCE.refresh(true);
+            request = buildRequest(uriString, method, bodyJson, hasBody, resolveHeaders(parts.headers()), timeoutMs);
+            logRequest(method, request, hasBody, bodyJson);
+            response = CLIENT.send(request, HttpResponse.BodyHandlers.ofString());
+            code = response.statusCode();
+        }
         String body = response.body();
         if (code >= 400) {
             return "HTTP " + code + " error from " + request.uri() + ": "
                     + truncate(body, 2000);
         }
         return truncate(body, 500_000);
+    }
+
+    private static HttpRequest buildRequest(String uriString, String method, String bodyJson, boolean hasBody,
+                                            Map<String, String> mergedHeaders, int timeoutMs) {
+        HttpRequest.Builder builder = HttpRequest.newBuilder(URI.create(uriString))
+                .timeout(Duration.ofMillis(Math.max(timeoutMs, 1000)))
+                .header("Accept", "application/json");
+        for (Map.Entry<String, String> header : mergedHeaders.entrySet()) {
+            builder.header(header.getKey(), header.getValue());
+        }
+        if (hasBody) {
+            builder.header("Content-Type", "application/json");
+            return builder.method(method, HttpRequest.BodyPublishers.ofString(bodyJson)).build();
+        }
+        if ("GET".equals(method) || "DELETE".equals(method) || "HEAD".equals(method)) {
+            return builder.method(method, HttpRequest.BodyPublishers.noBody()).build();
+        }
+        builder.header("Content-Type", "application/json");
+        return builder.method(method, HttpRequest.BodyPublishers.noBody()).build();
+    }
+
+    private static void logRequest(String method, HttpRequest request, boolean hasBody, String bodyJson) {
+        log.info("Rest HTTP {} {} auth={} bodyBytes={}",
+                method, request.uri(), request.headers().firstValue("Authorization").isPresent(),
+                hasBody && bodyJson != null ? bodyJson.length() : 0);
     }
 
     static Map<String, String> resolveHeaders(Map<String, String> requestHeaders) {

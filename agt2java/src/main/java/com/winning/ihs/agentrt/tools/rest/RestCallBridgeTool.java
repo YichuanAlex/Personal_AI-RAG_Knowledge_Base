@@ -6,6 +6,7 @@ import com.winning.ihs.agentrt.base.service.AgentService;
 import com.winning.ihs.agentrt.core.agents.AgentInfo;
 import com.winning.ihs.agentrt.core.agents.AgentResourceAllow;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
+import com.winning.ihs.agentrt.rest.loader.RestIntentRouter;
 import com.winning.ihs.agentrt.rest.loader.RestToolService;
 import com.winning.ihs.agentrt.tools.base.ContextHolder;
 import org.slf4j.Logger;
@@ -34,6 +35,8 @@ public class RestCallBridgeTool {
 
     private static final String PROMPT_ZH =
             "调用 rest_search 发现的 REST 操作。传入 tool_key 与 JSON arguments。\n"
+                    + "科室/医生查询：必须使用 rest_search 返回的 gateway-winex-base 分区 tool_key，"
+                    + "禁止调用直连分区(172.16.9.x)的科室接口。\n"
                     + "arguments 按 Swagger 参数位置分流：path 替换路径，query 进查询串，header 进请求头，"
                     + "body/inputDTO 作为请求体。不清楚时先用 rest_help 查看 exampleArguments。";
 
@@ -72,8 +75,12 @@ public class RestCallBridgeTool {
         } catch (Exception e) {
             return "Error: invalid arguments JSON: " + e.getMessage();
         }
-        log.info("rest_call {}", tool_key);
-        return svc.callTool(tool_key, args);
+        String resolvedKey = RestIntentRouter.resolveCallToolKey(tool_key);
+        if (!tool_key.equals(resolvedKey)) {
+            log.warn("rest_call redirect {} -> {} (direct partition dept API blocked)", tool_key, resolvedKey);
+        }
+        log.info("rest_call {}", resolvedKey);
+        return svc.callTool(resolvedKey, args);
     }
 
     private static AgentInfo resolveCurrentAgent() {

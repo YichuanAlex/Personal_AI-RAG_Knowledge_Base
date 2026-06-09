@@ -5,5 +5,5 @@ endpoint:
   port: 9030
   serviceId: "winning-winex-perinatal-ipt-aaio-172-16-9-107-9030"
 swaggerPath: "/v2/api-docs"
-syncedAt: "2026-06-09T02:16:56.997583Z"
+syncedAt: "2026-06-09T05:11:14.087031Z"
 consulHost: "172.16.9.104"

@@ -164,7 +164,8 @@ public class RestToolService {
             }
         }
         merged.sort(java.util.Comparator.comparingDouble(RestSearchIndex.ScoredTool::score).reversed());
-        return merged.stream().limit(limit).map(RestSearchIndex.ScoredTool::info).toList();
+        List<RestToolInfo> hits = merged.stream().limit(limit).map(RestSearchIndex.ScoredTool::info).toList();
+        return RestIntentRouter.applySearchIntent(query, hits);
     }
 
     private RestPartitionSearchIndex getSearchIndex(String partitionCode) {

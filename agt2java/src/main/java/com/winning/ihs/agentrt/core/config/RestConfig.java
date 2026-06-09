@@ -12,6 +12,8 @@ public class RestConfig {
     private int circuitBreakerThreshold = 3;
     private long circuitBreakerCooldownMs = 60_000;
     private RestAuthConfig auth = new RestAuthConfig();
+    /** 非空时优先经 API Gateway 调用（如 http://127.0.0.1:8094），避免直连分区实例 401 */
+    private String gatewayBaseUrl = "";
     private Map<String, String> defaultHeaders = new LinkedHashMap<>();
     private RestConsulConfig consul = new RestConsulConfig();
     private RestSyncConfig sync = new RestSyncConfig();
@@ -30,6 +32,9 @@ public class RestConfig {
     public void setCircuitBreakerCooldownMs(long circuitBreakerCooldownMs) { this.circuitBreakerCooldownMs = circuitBreakerCooldownMs; }
     public RestAuthConfig getAuth() { return auth; }
     public void setAuth(RestAuthConfig auth) { this.auth = auth != null ? auth : new RestAuthConfig(); }
+    public String getGatewayBaseUrl() { return gatewayBaseUrl; }
+    public void setGatewayBaseUrl(String gatewayBaseUrl) { this.gatewayBaseUrl = gatewayBaseUrl != null ? gatewayBaseUrl : ""; }
+    public boolean hasGatewayBaseUrl() { return gatewayBaseUrl != null && !gatewayBaseUrl.isBlank(); }
     public Map<String, String> getDefaultHeaders() { return defaultHeaders; }
     public void setDefaultHeaders(Map<String, String> defaultHeaders) {
         this.defaultHeaders = defaultHeaders != null ? new LinkedHashMap<>(defaultHeaders) : new LinkedHashMap<>();

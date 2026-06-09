@@ -41,7 +41,7 @@ class YamlBinder {
                         if (ps != null) {
                             Map<String, Object> profileRoot = yamlParser.load(ps);
                             if (profileRoot != null) {
-                                root.putAll(profileRoot);
+                                deepMerge(root, profileRoot);
                             }
                         }
                     } catch (Exception e) {
@@ -109,6 +109,23 @@ class YamlBinder {
             throw e;
         } catch (Exception e) {
             throw new RuntimeException("Failed to load application.yml: " + e.getMessage(), e);
+        }
+    }
+
+    /** profile 覆盖主配置：同 key 的 Map 递归合并，避免 application-local.yml 局部 rest 段冲掉整段 auth/consul */
+    @SuppressWarnings("unchecked")
+    private static void deepMerge(Map<String, Object> base, Map<String, Object> overlay) {
+        for (Map.Entry<String, Object> entry : overlay.entrySet()) {
+            String key = entry.getKey();
+            Object overlayVal = entry.getValue();
+            Object baseVal = base.get(key);
+            if (baseVal instanceof Map<?, ?> baseMap && overlayVal instanceof Map<?, ?> overlayMap) {
+                Map<String, Object> merged = new LinkedHashMap<>((Map<String, Object>) baseMap);
+                deepMerge(merged, (Map<String, Object>) overlayMap);
+                base.put(key, merged);
+            } else {
+                base.put(key, overlayVal);
+            }
         }
     }
 

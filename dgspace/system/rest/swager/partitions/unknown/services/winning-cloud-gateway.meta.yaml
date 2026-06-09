@@ -1,12 +1,7 @@
 consulServiceName: "winning-cloud-gateway"
-mappedSwaggerGroup: "default"
+mappedSwaggerGroup: ""
 endpoint:
   address: "172.16.9.105"
-  port: 9490
-  serviceId: "winning-coordinator-send-server-172-16-9-105-9490"
-pathCount: 52
-operationCount: 52
-info:
-  description: "Api文档"
-  version: "1.0"
-  title: "Winning Doc"
+  port: 5000
+  serviceId: "winning-cloud-gateway-172-16-9-105-5000"
+note: "no dedicated swagger group; see partition groups/"

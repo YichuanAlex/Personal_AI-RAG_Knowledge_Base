@@ -10,11 +10,11 @@ endpoint:
   address: 172.16.9.107
   port: 6475
   serviceId: winning-winex-ipt-biz-gateway-pbc-172-16-9-107-6475
-  syncedAt: 2026-06-09T02:15:06.020492Z
+  syncedAt: 2026-06-09T05:30:42.072171Z
 consulServices:
-  - winning-ias-biz-gateway-ipt
   - winning-ias-biz-gateway-inpatient
-  - winning-ias-biz-gateway-nurse
   - winning-ias-biz-gateway-chart
   - winning-ias-biz-gateway-mnis
+  - winning-ias-biz-gateway-ipt
+  - winning-ias-biz-gateway-nurse
   - winning-winex-ipt-biz-gateway-pbc

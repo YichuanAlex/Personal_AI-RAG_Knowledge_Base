@@ -59,7 +59,8 @@ class RestAuthProviderLoginIT {
         RestAuthConfig auth = auth();
         assertThat(auth.isEnabled()).isTrue();
         assertThat(auth.isAutoLogin()).isTrue();
-        assertThat(auth.getLoginUrl()).isEqualTo("http://172.16.7.105/base");
+        // local profile 将 loginUrl 覆盖为 winex-base 隧道
+        assertThat(auth.getLoginUrl()).isEqualTo("http://127.0.0.1:8094/base");
         assertThat(auth.getUsername()).isEqualTo("7gKYK61wVrsKYMA1TyTMuw==");
         assertThat(auth.getPassword()).isEqualTo("zqBhi61riFx1tuIWOJd/ag==");
         assertThat(auth.getCurrentOrgId()).isEqualTo("993798");

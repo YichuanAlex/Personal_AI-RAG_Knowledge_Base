@@ -5,5 +5,5 @@ endpoint:
   port: 8460
   serviceId: "winning-winex-ipt-medical-pbc-172-16-9-120-8460"
 swaggerPath: "/v2/api-docs"
-syncedAt: "2026-06-09T02:15:21.549573Z"
+syncedAt: "2026-06-09T05:31:06.546968Z"
 consulHost: "172.16.9.104"

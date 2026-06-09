@@ -5,5 +5,5 @@ endpoint:
   port: 9460
   serviceId: "winning-winex-ipt-charting-pbc-172-16-9-107-9460"
 swaggerPath: "/v2/api-docs"
-syncedAt: "2026-06-09T02:15:07.881305Z"
+syncedAt: "2026-06-09T05:30:43.447429Z"
 consulHost: "172.16.9.104"

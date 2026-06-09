@@ -21,7 +21,7 @@ logs:
 
 # 记忆能力开关
 memory:
-  enabled: true
+  enabled: false
 
 
 mcp:
@@ -59,3 +59,12 @@ dgspace:
     type: basic
     username: admin
     password: winning123
+
+# REST 工具 — 本地经 winex-base 隧道（8094）；业务接口走网关，避免直连分区实例 401
+rest:
+  enabled: true
+  gatewayBaseUrl: http://127.0.0.1:8094
+  sync:
+    onStartup: false   # 本地已有 catalog，跳过后台全量 Swagger 同步以保持 5600 稳定
+  auth:
+    loginUrl: http://127.0.0.1:8094/base

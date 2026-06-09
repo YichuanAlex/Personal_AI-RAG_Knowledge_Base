@@ -5,5 +5,5 @@ endpoint:
   port: 9730
   serviceId: "winning-winex-ipt-std-fhir-pbc-172-16-9-105-9730"
 swaggerPath: "/v2/api-docs"
-syncedAt: "2026-06-09T02:16:05.919641Z"
+syncedAt: "2026-06-09T05:33:22.757891Z"
 consulHost: "172.16.9.104"

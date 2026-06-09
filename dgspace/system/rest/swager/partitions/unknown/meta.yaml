@@ -2,8 +2,8 @@ code: "unknown"
 regFrom: "unknown"
 endpoint:
   address: "172.16.9.105"
-  port: 9490
-  serviceId: "winning-coordinator-send-server-172-16-9-105-9490"
+  port: 5000
+  serviceId: "winning-cloud-gateway-172-16-9-105-5000"
 swaggerPath: "/v2/api-docs"
-syncedAt: "2026-06-09T02:14:21.218101Z"
+syncedAt: "2026-06-09T05:29:27.467423Z"
 consulHost: "172.16.9.104"

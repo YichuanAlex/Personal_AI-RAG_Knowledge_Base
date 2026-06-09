@@ -61,6 +61,10 @@ public final class RestSwaggerCatalogSync {
                 if (!includes.isEmpty() && !includes.contains(part.code())) {
                     continue;
                 }
+                if (part.code() != null && part.code().startsWith("gateway-")) {
+                    log.info("Rest swagger sync: skip manual gateway partition {}", part.code());
+                    continue;
+                }
                 log.info("Rest swagger sync: {}", part.code());
                 results.add(syncPartition(part, pf));
             }

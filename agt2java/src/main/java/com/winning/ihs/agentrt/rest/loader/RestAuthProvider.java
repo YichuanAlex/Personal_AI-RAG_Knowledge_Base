@@ -148,14 +148,23 @@ public class RestAuthProvider {
         return expireTime != null && Instant.now().isAfter(expireTime);
     }
 
-    private static Instant computeExpireTime(Integer expiresInSeconds) {
-        if (expiresInSeconds == null || expiresInSeconds <= 300) {
+    /**
+     * 按服务端 expires_in 计算本地刷新时刻。
+     * 测试环境常返回 ~60s 短 token，不可再按 24h 缓存（否则约 1 分钟后全量 401）。
+     */
+    static Instant computeExpireTime(Integer expiresInSeconds) {
+        if (expiresInSeconds == null || expiresInSeconds <= 0) {
             return Instant.now().plus(Duration.ofHours(24));
         }
         if (expiresInSeconds > 86400) {
             return Instant.now().plus(Duration.ofHours(24));
         }
-        return Instant.now().plusSeconds(expiresInSeconds - 60L);
+        long buffer = expiresInSeconds > 300 ? 60L : Math.max(5L, expiresInSeconds / 5);
+        long effectiveSeconds = expiresInSeconds - buffer;
+        if (effectiveSeconds < 1) {
+            effectiveSeconds = 1;
+        }
+        return Instant.now().plusSeconds(effectiveSeconds);
     }
 
     private LoginResult login(RestAuthConfig auth) throws Exception {

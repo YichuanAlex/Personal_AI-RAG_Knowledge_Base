@@ -5,5 +5,5 @@ endpoint:
   port: 1500
   serviceId: "winning-winex-outpatient-aaio-172-16-9-114-1500"
 swaggerPath: "/v2/api-docs"
-syncedAt: "2026-06-09T02:16:46.871087Z"
+syncedAt: "2026-06-09T05:11:03.381129Z"
 consulHost: "172.16.9.104"

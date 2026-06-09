@@ -1,5 +1,6 @@
 package com.winning.ihs.agentrt.rest.loader;
 
+import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.rest.model.RestOperation;
 import com.winning.ihs.agentrt.rest.model.RestToolInfo;
 
@@ -72,6 +73,14 @@ public final class RestSearchIndex {
         }
         total += fieldScore(info.partitionCode(), q, tokens, WEIGHT_TAG);
         total += fieldScore(info.swaggerGroup(), q, tokens, WEIGHT_TAG);
+        if ("gateway-winex-base".equals(info.partitionCode())) {
+            total += WEIGHT_TAG * 2;
+        }
+        String gatewayBase = AgentRTProp.INSTANCE.getRest().getGatewayBaseUrl();
+        if (gatewayBase != null && !gatewayBase.isBlank()
+                && RestGatewayResolver.resolveBaseUrl(gatewayBase, info.path()).isPresent()) {
+            total += WEIGHT_PATH;
+        }
         return total;
     }
 

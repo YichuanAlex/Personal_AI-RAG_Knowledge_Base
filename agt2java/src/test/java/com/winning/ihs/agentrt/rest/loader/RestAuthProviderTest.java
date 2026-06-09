@@ -2,10 +2,13 @@ package com.winning.ihs.agentrt.rest.loader;
 
 import org.junit.jupiter.api.Test;
 
+import java.time.Duration;
+import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
 
 class RestAuthProviderTest {
 
@@ -28,6 +31,19 @@ class RestAuthProviderTest {
         assertThat(merged.get("X-DEBUG")).isEqualTo("false");
         assertThat(merged.get("X-LOCALE")).isEqualTo("zh_CN");
         assertThat(merged.get("Authorization")).isEqualTo("Bearer token123");
+    }
+
+    @Test
+    void computeExpireTimeHonorsShortServerTtl() {
+        Instant before = Instant.now();
+        Instant expire58 = RestAuthProvider.computeExpireTime(58);
+        // 58s token，buffer=max(5,58/5)=11 → 约 47s 后刷新
+        assertThat(Duration.between(before, expire58).toSeconds())
+                .isCloseTo(47L, within(2L));
+
+        Instant expire7200 = RestAuthProvider.computeExpireTime(7200);
+        assertThat(Duration.between(before, expire7200).toSeconds())
+                .isCloseTo(7140L, within(2L));
     }
 
     @Test
