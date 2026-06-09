@@ -1,1 +1,578 @@
-{"swagger":"2.0","info":{"description":"Api文档","version":"1.0","title":"Winning Doc"},"host":"172.16.9.107:5060","basePath":"/","tags":[{"name":"CIS 6.0->FHIR","description":"Win Fhir Controller"},{"name":"CIS 6.0->FHIR新生儿登记","description":"Win Fhir Inpatient Controller"},{"name":"CIS 6.0->HTTP","description":"Nis Controller"},{"name":"CIS 6.0->HTTP日志界面访问","description":"Win Http Log Controller"}],"paths":{"/api/nis/nisService":{"post":{"tags":["CIS 6.0->HTTP"],"summary":"CIS 6.0->HTTP","operationId":"nisServiceHandleUsingPOST","consumes":["application/json"],"produces":["*/*"],"parameters":[{"name":"W-FLOW","in":"header","description":"W-FLOW","required":false,"type":"string","enum":["default","canary"]},{"name":"W-SEQ","in":"header","description":"W-SEQ","required":false,"type":"string"},{"name":"X-DEBUG","in":"header","description":"X-DEBUG","required":false,"type":"string","enum":["hybrid","false"]},{"name":"X-LOCALE","in":"header","description":"X-LOCALE","required":false,"type":"string"},{"name":"X-LOGGER","in":"header","description":"X-LOGGER","required":false,"type":"string","enum":["off","trace"]},{"name":"X-LOGGER-EVENT","in":"header","description":"X-LOGGER-EVENT","required":false,"type":"string"},{"name":"X-SCENE","in":"header","description":"X-SCENE","required":false,"type":"string"},{"in":"body","name":"requestDTO","description":"requestDTO","required":true,"schema":{"originalRef":"RequestDTO","$ref":"#/definitions/RequestDTO"}}],"responses":{"200":{"description":"OK","schema":{"originalRef":"ResponseDTO","$ref":"#/definitions/ResponseDTO"}},"401":{"description":"认证失败"},"403":{"description":"权限不足"},"429":{"description":"请求过多"}},"security":[{"Authorization":["global"]},{"X-DEBUG":["global"]},{"W-FLOW":["global"]},{"W-SEQ":["global"]},{"X-LOCALE":["global"]},{"X-LOGGER":["global"]},{"X-LOGGER-EVENT":["global"]}],"deprecated":false}},"/fhir/nis/$process-message":{"post":{"tags":["CIS 6.0->FHIR"],"summary":"CIS 6.0->FHIR","operationId":"fhirProcessMessageUsingPOST","consumes":["application/json"],"produces":["*/*"],"parameters":[{"in":"body","name":"bundleMessage","description":"请求消息","required":false,"schema":{"type":"string"}},{"name":"W-FLOW","in":"header","description":"W-FLOW","required":false,"type":"string","enum":["default","canary"]},{"name":"W-SEQ","in":"header","description":"W-SEQ","required":false,"type":"string"},{"name":"X-DEBUG","in":"header","description":"X-DEBUG","required":false,"type":"string","enum":["hybrid","false"]},{"name":"X-LOCALE","in":"header","description":"X-LOCALE","required":false,"type":"string"},{"name":"X-LOGGER","in":"header","description":"X-LOGGER","required":false,"type":"string","enum":["off","trace"]},{"name":"X-LOGGER-EVENT","in":"header","description":"X-LOGGER-EVENT","required":false,"type":"string"},{"name":"X-SCENE","in":"header","description":"X-SCENE","required":false,"type":"string"}],"responses":{"200":{"description":"OK","schema":{"type":"string"}},"401":{"description":"认证失败"},"403":{"description":"权限不足"},"429":{"description":"请求过多"}},"deprecated":false}},"/fhir/nis/$register-newborn":{"post":{"tags":["CIS 6.0->FHIR新生儿登记"],"summary":"CIS 6.0->FHIR新生儿登记","operationId":"registerNewbornUsingPOST","consumes":["application/json"],"produces":["*/*"],"parameters":[{"in":"body","name":"bundleMessage","description":"请求消息","required":false,"schema":{"type":"string"}},{"name":"W-FLOW","in":"header","description":"W-FLOW","required":false,"type":"string","enum":["default","canary"]},{"name":"W-SEQ","in":"header","description":"W-SEQ","required":false,"type":"string"},{"name":"X-DEBUG","in":"header","description":"X-DEBUG","required":false,"type":"string","enum":["hybrid","false"]},{"name":"X-LOCALE","in":"header","description":"X-LOCALE","required":false,"type":"string"},{"name":"X-LOGGER","in":"header","description":"X-LOGGER","required":false,"type":"string","enum":["off","trace"]},{"name":"X-LOGGER-EVENT","in":"header","description":"X-LOGGER-EVENT","required":false,"type":"string"},{"name":"X-SCENE","in":"header","description":"X-SCENE","required":false,"type":"string"}],"responses":{"200":{"description":"OK","schema":{"originalRef":"FHIR->CIS统一返回消息","$ref":"#/definitions/FHIR->CIS统一返回消息"}},"401":{"description":"认证失败"},"403":{"description":"权限不足"},"429":{"description":"请求过多"}},"deprecated":false}},"/winning-ipt-fhir-his-inp/api/nis/nisService":{"post":{"tags":["CIS 6.0->HTTP日志界面访问"],"summary":"CIS 6.0->HTTP","operationId":"nisServiceHandleUsingPOST_1","consumes":["application/json"],"produces":["*/*"],"parameters":[{"name":"W-FLOW","in":"header","description":"W-FLOW","required":false,"type":"string","enum":["default","canary"]},{"name":"W-SEQ","in":"header","description":"W-SEQ","required":false,"type":"string"},{"name":"X-DEBUG","in":"header","description":"X-DEBUG","required":false,"type":"string","enum":["hybrid","false"]},{"name":"X-LOCALE","in":"header","description":"X-LOCALE","required":false,"type":"string"},{"name":"X-LOGGER","in":"header","description":"X-LOGGER","required":false,"type":"string","enum":["off","trace"]},{"name":"X-LOGGER-EVENT","in":"header","description":"X-LOGGER-EVENT","required":false,"type":"string"},{"name":"X-SCENE","in":"header","description":"X-SCENE","required":false,"type":"string"},{"in":"body","name":"requestDTO","description":"requestDTO","required":true,"schema":{"originalRef":"RequestDTO","$ref":"#/definitions/RequestDTO"}}],"responses":{"200":{"description":"OK","schema":{"originalRef":"ResponseDTO","$ref":"#/definitions/ResponseDTO"}},"401":{"description":"认证失败"},"403":{"description":"权限不足"},"429":{"description":"请求过多"}},"deprecated":false}}},"securityDefinitions":{"Authorization":{"type":"apiKey","name":"Authorization","in":"header"},"W-FLOW":{"type":"apiKey","name":"W-FLOW","in":"header"},"W-SEQ":{"type":"apiKey","name":"W-SEQ","in":"header"},"X-DEBUG":{"type":"apiKey","name":"X-DEBUG","in":"header"},"X-LOCALE":{"type":"apiKey","name":"X-LOCALE","in":"header"},"X-LOGGER":{"type":"apiKey","name":"X-LOGGER","in":"header"},"X-LOGGER-EVENT":{"type":"apiKey","name":"X-LOGGER-EVENT","in":"header"}},"definitions":{"FHIR->CIS统一返回消息":{"type":"object","properties":{"_jsonText":{"type":"string"},"ackCode":{"type":"string","description":"结果代码"},"data":{"type":"object"},"flag":{"type":"boolean","description":"成功与否"},"message":{"type":"string","description":"消息"}},"title":"FHIR->CIS统一返回消息"},"RequestDTO":{"type":"object","properties":{"Request":{"originalRef":"RequestHeadBodyDTO","$ref":"#/definitions/RequestHeadBodyDTO"}},"title":"RequestDTO"},"RequestHeadBodyDTO":{"type":"object","properties":{"Body":{"type":"object"},"Head":{"originalRef":"RequestHeadDTO","$ref":"#/definitions/RequestHeadDTO"}},"title":"RequestHeadBodyDTO"},"RequestHeadDTO":{"type":"object","properties":{"AppId":{"type":"string"},"AppType":{"type":"string"},"ContentType":{"type":"string"},"IPAddress":{"type":"string"},"LicId":{"type":"string"},"Mac":{"type":"string"},"MessageId":{"type":"string"},"OrgId":{"type":"string"},"RecAppId":{"type":"string"},"RecOrgId":{"type":"string"},"ServiceVersion":{"type":"string"},"Timestamp":{"type":"string"},"TranCode":{"type":"string"},"Version":{"type":"string"}},"title":"RequestHeadDTO"},"ResponseBodyDataDTO":{"type":"object","properties":{"data":{"type":"object"}},"title":"ResponseBodyDataDTO"},"ResponseDTO":{"type":"object","properties":{"Response":{"originalRef":"ResponseHeadBodyDTO","$ref":"#/definitions/ResponseHeadBodyDTO"}},"title":"ResponseDTO"},"ResponseHeadBodyDTO":{"type":"object","properties":{"Body":{"originalRef":"ResponseBodyDataDTO","$ref":"#/definitions/ResponseBodyDataDTO"},"Head":{"originalRef":"ResponseHeadDTO","$ref":"#/definitions/ResponseHeadDTO"}},"title":"ResponseHeadBodyDTO"},"ResponseHeadDTO":{"type":"object","properties":{"AckCode":{"type":"string"},"AckMessage":{"type":"string"},"AppId":{"type":"string"},"ContentType":{"type":"string"},"MessageId":{"type":"string"},"OrgId":{"type":"string"},"RecAppId":{"type":"string"},"RecOrgId":{"type":"string"},"SecurityContent":{"type":"string"},"SecurityPolicy":{"type":"string"},"Timestamp":{"type":"string"},"Version":{"type":"string"}},"title":"ResponseHeadDTO"}}}
+{
+  "swagger" : "2.0",
+  "info" : {
+    "description" : "Api文档",
+    "version" : "1.0",
+    "title" : "Winning Doc"
+  },
+  "host" : "172.16.9.107:5060",
+  "basePath" : "/",
+  "tags" : [ {
+    "name" : "CIS 6.0->FHIR",
+    "description" : "Win Fhir Controller"
+  }, {
+    "name" : "CIS 6.0->FHIR新生儿登记",
+    "description" : "Win Fhir Inpatient Controller"
+  }, {
+    "name" : "CIS 6.0->HTTP",
+    "description" : "Nis Controller"
+  }, {
+    "name" : "CIS 6.0->HTTP日志界面访问",
+    "description" : "Win Http Log Controller"
+  } ],
+  "paths" : {
+    "/api/nis/nisService" : {
+      "post" : {
+        "tags" : [ "CIS 6.0->HTTP" ],
+        "summary" : "CIS 6.0->HTTP",
+        "operationId" : "nisServiceHandleUsingPOST",
+        "consumes" : [ "application/json" ],
+        "produces" : [ "*/*" ],
+        "parameters" : [ {
+          "name" : "W-FLOW",
+          "in" : "header",
+          "description" : "W-FLOW",
+          "required" : false,
+          "type" : "string",
+          "enum" : [ "default", "canary" ]
+        }, {
+          "name" : "W-SEQ",
+          "in" : "header",
+          "description" : "W-SEQ",
+          "required" : false,
+          "type" : "string"
+        }, {
+          "name" : "X-DEBUG",
+          "in" : "header",
+          "description" : "X-DEBUG",
+          "required" : false,
+          "type" : "string",
+          "enum" : [ "hybrid", "false" ]
+        }, {
+          "name" : "X-LOCALE",
+          "in" : "header",
+          "description" : "X-LOCALE",
+          "required" : false,
+          "type" : "string"
+        }, {
+          "name" : "X-LOGGER",
+          "in" : "header",
+          "description" : "X-LOGGER",
+          "required" : false,
+          "type" : "string",
+          "enum" : [ "off", "trace" ]
+        }, {
+          "name" : "X-LOGGER-EVENT",
+          "in" : "header",
+          "description" : "X-LOGGER-EVENT",
+          "required" : false,
+          "type" : "string"
+        }, {
+          "name" : "X-SCENE",
+          "in" : "header",
+          "description" : "X-SCENE",
+          "required" : false,
+          "type" : "string"
+        }, {
+          "in" : "body",
+          "name" : "requestDTO",
+          "description" : "requestDTO",
+          "required" : true,
+          "schema" : {
+            "originalRef" : "RequestDTO",
+            "$ref" : "#/definitions/RequestDTO"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "schema" : {
+              "originalRef" : "ResponseDTO",
+              "$ref" : "#/definitions/ResponseDTO"
+            }
+          },
+          "401" : {
+            "description" : "认证失败"
+          },
+          "403" : {
+            "description" : "权限不足"
+          },
+          "429" : {
+            "description" : "请求过多"
+          }
+        },
+        "security" : [ {
+          "Authorization" : [ "global" ]
+        }, {
+          "X-DEBUG" : [ "global" ]
+        }, {
+          "W-FLOW" : [ "global" ]
+        }, {
+          "W-SEQ" : [ "global" ]
+        }, {
+          "X-LOCALE" : [ "global" ]
+        }, {
+          "X-LOGGER" : [ "global" ]
+        }, {
+          "X-LOGGER-EVENT" : [ "global" ]
+        } ],
+        "deprecated" : false
+      }
+    },
+    "/fhir/nis/$process-message" : {
+      "post" : {
+        "tags" : [ "CIS 6.0->FHIR" ],
+        "summary" : "CIS 6.0->FHIR",
+        "operationId" : "fhirProcessMessageUsingPOST",
+        "consumes" : [ "application/json" ],
+        "produces" : [ "*/*" ],
+        "parameters" : [ {
+          "in" : "body",
+          "name" : "bundleMessage",
+          "description" : "请求消息",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "W-FLOW",
+          "in" : "header",
+          "description" : "W-FLOW",
+          "required" : false,
+          "type" : "string",
+          "enum" : [ "default", "canary" ]
+        }, {
+          "name" : "W-SEQ",
+          "in" : "header",
+          "description" : "W-SEQ",
+          "required" : false,
+          "type" : "string"
+        }, {
+          "name" : "X-DEBUG",
+          "in" : "header",
+          "description" : "X-DEBUG",
+          "required" : false,
+          "type" : "string",
+          "enum" : [ "hybrid", "false" ]
+        }, {
+          "name" : "X-LOCALE",
+          "in" : "header",
+          "description" : "X-LOCALE",
+          "required" : false,
+          "type" : "string"
+        }, {
+          "name" : "X-LOGGER",
+          "in" : "header",
+          "description" : "X-LOGGER",
+          "required" : false,
+          "type" : "string",
+          "enum" : [ "off", "trace" ]
+        }, {
+          "name" : "X-LOGGER-EVENT",
+          "in" : "header",
+          "description" : "X-LOGGER-EVENT",
+          "required" : false,
+          "type" : "string"
+        }, {
+          "name" : "X-SCENE",
+          "in" : "header",
+          "description" : "X-SCENE",
+          "required" : false,
+          "type" : "string"
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "schema" : {
+              "type" : "string"
+            }
+          },
+          "401" : {
+            "description" : "认证失败"
+          },
+          "403" : {
+            "description" : "权限不足"
+          },
+          "429" : {
+            "description" : "请求过多"
+          }
+        },
+        "deprecated" : false
+      }
+    },
+    "/fhir/nis/$register-newborn" : {
+      "post" : {
+        "tags" : [ "CIS 6.0->FHIR新生儿登记" ],
+        "summary" : "CIS 6.0->FHIR新生儿登记",
+        "operationId" : "registerNewbornUsingPOST",
+        "consumes" : [ "application/json" ],
+        "produces" : [ "*/*" ],
+        "parameters" : [ {
+          "in" : "body",
+          "name" : "bundleMessage",
+          "description" : "请求消息",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "W-FLOW",
+          "in" : "header",
+          "description" : "W-FLOW",
+          "required" : false,
+          "type" : "string",
+          "enum" : [ "default", "canary" ]
+        }, {
+          "name" : "W-SEQ",
+          "in" : "header",
+          "description" : "W-SEQ",
+          "required" : false,
+          "type" : "string"
+        }, {
+          "name" : "X-DEBUG",
+          "in" : "header",
+          "description" : "X-DEBUG",
+          "required" : false,
+          "type" : "string",
+          "enum" : [ "hybrid", "false" ]
+        }, {
+          "name" : "X-LOCALE",
+          "in" : "header",
+          "description" : "X-LOCALE",
+          "required" : false,
+          "type" : "string"
+        }, {
+          "name" : "X-LOGGER",
+          "in" : "header",
+          "description" : "X-LOGGER",
+          "required" : false,
+          "type" : "string",
+          "enum" : [ "off", "trace" ]
+        }, {
+          "name" : "X-LOGGER-EVENT",
+          "in" : "header",
+          "description" : "X-LOGGER-EVENT",
+          "required" : false,
+          "type" : "string"
+        }, {
+          "name" : "X-SCENE",
+          "in" : "header",
+          "description" : "X-SCENE",
+          "required" : false,
+          "type" : "string"
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "schema" : {
+              "originalRef" : "FHIR->CIS统一返回消息",
+              "$ref" : "#/definitions/FHIR->CIS统一返回消息"
+            }
+          },
+          "401" : {
+            "description" : "认证失败"
+          },
+          "403" : {
+            "description" : "权限不足"
+          },
+          "429" : {
+            "description" : "请求过多"
+          }
+        },
+        "deprecated" : false
+      }
+    },
+    "/winning-ipt-fhir-his-inp/api/nis/nisService" : {
+      "post" : {
+        "tags" : [ "CIS 6.0->HTTP日志界面访问" ],
+        "summary" : "CIS 6.0->HTTP",
+        "operationId" : "nisServiceHandleUsingPOST_1",
+        "consumes" : [ "application/json" ],
+        "produces" : [ "*/*" ],
+        "parameters" : [ {
+          "name" : "W-FLOW",
+          "in" : "header",
+          "description" : "W-FLOW",
+          "required" : false,
+          "type" : "string",
+          "enum" : [ "default", "canary" ]
+        }, {
+          "name" : "W-SEQ",
+          "in" : "header",
+          "description" : "W-SEQ",
+          "required" : false,
+          "type" : "string"
+        }, {
+          "name" : "X-DEBUG",
+          "in" : "header",
+          "description" : "X-DEBUG",
+          "required" : false,
+          "type" : "string",
+          "enum" : [ "hybrid", "false" ]
+        }, {
+          "name" : "X-LOCALE",
+          "in" : "header",
+          "description" : "X-LOCALE",
+          "required" : false,
+          "type" : "string"
+        }, {
+          "name" : "X-LOGGER",
+          "in" : "header",
+          "description" : "X-LOGGER",
+          "required" : false,
+          "type" : "string",
+          "enum" : [ "off", "trace" ]
+        }, {
+          "name" : "X-LOGGER-EVENT",
+          "in" : "header",
+          "description" : "X-LOGGER-EVENT",
+          "required" : false,
+          "type" : "string"
+        }, {
+          "name" : "X-SCENE",
+          "in" : "header",
+          "description" : "X-SCENE",
+          "required" : false,
+          "type" : "string"
+        }, {
+          "in" : "body",
+          "name" : "requestDTO",
+          "description" : "requestDTO",
+          "required" : true,
+          "schema" : {
+            "originalRef" : "RequestDTO",
+            "$ref" : "#/definitions/RequestDTO"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "schema" : {
+              "originalRef" : "ResponseDTO",
+              "$ref" : "#/definitions/ResponseDTO"
+            }
+          },
+          "401" : {
+            "description" : "认证失败"
+          },
+          "403" : {
+            "description" : "权限不足"
+          },
+          "429" : {
+            "description" : "请求过多"
+          }
+        },
+        "deprecated" : false
+      }
+    }
+  },
+  "securityDefinitions" : {
+    "Authorization" : {
+      "type" : "apiKey",
+      "name" : "Authorization",
+      "in" : "header"
+    },
+    "W-FLOW" : {
+      "type" : "apiKey",
+      "name" : "W-FLOW",
+      "in" : "header"
+    },
+    "W-SEQ" : {
+      "type" : "apiKey",
+      "name" : "W-SEQ",
+      "in" : "header"
+    },
+    "X-DEBUG" : {
+      "type" : "apiKey",
+      "name" : "X-DEBUG",
+      "in" : "header"
+    },
+    "X-LOCALE" : {
+      "type" : "apiKey",
+      "name" : "X-LOCALE",
+      "in" : "header"
+    },
+    "X-LOGGER" : {
+      "type" : "apiKey",
+      "name" : "X-LOGGER",
+      "in" : "header"
+    },
+    "X-LOGGER-EVENT" : {
+      "type" : "apiKey",
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header"
+    }
+  },
+  "definitions" : {
+    "FHIR->CIS统一返回消息" : {
+      "type" : "object",
+      "properties" : {
+        "_jsonText" : {
+          "type" : "string"
+        },
+        "ackCode" : {
+          "type" : "string",
+          "description" : "结果代码"
+        },
+        "data" : {
+          "type" : "object"
+        },
+        "flag" : {
+          "type" : "boolean",
+          "description" : "成功与否"
+        },
+        "message" : {
+          "type" : "string",
+          "description" : "消息"
+        }
+      },
+      "title" : "FHIR->CIS统一返回消息"
+    },
+    "RequestDTO" : {
+      "type" : "object",
+      "properties" : {
+        "Request" : {
+          "originalRef" : "RequestHeadBodyDTO",
+          "$ref" : "#/definitions/RequestHeadBodyDTO"
+        }
+      },
+      "title" : "RequestDTO"
+    },
+    "RequestHeadBodyDTO" : {
+      "type" : "object",
+      "properties" : {
+        "Body" : {
+          "type" : "object"
+        },
+        "Head" : {
+          "originalRef" : "RequestHeadDTO",
+          "$ref" : "#/definitions/RequestHeadDTO"
+        }
+      },
+      "title" : "RequestHeadBodyDTO"
+    },
+    "RequestHeadDTO" : {
+      "type" : "object",
+      "properties" : {
+        "AppId" : {
+          "type" : "string"
+        },
+        "AppType" : {
+          "type" : "string"
+        },
+        "ContentType" : {
+          "type" : "string"
+        },
+        "IPAddress" : {
+          "type" : "string"
+        },
+        "LicId" : {
+          "type" : "string"
+        },
+        "Mac" : {
+          "type" : "string"
+        },
+        "MessageId" : {
+          "type" : "string"
+        },
+        "OrgId" : {
+          "type" : "string"
+        },
+        "RecAppId" : {
+          "type" : "string"
+        },
+        "RecOrgId" : {
+          "type" : "string"
+        },
+        "ServiceVersion" : {
+          "type" : "string"
+        },
+        "Timestamp" : {
+          "type" : "string"
+        },
+        "TranCode" : {
+          "type" : "string"
+        },
+        "Version" : {
+          "type" : "string"
+        }
+      },
+      "title" : "RequestHeadDTO"
+    },
+    "ResponseBodyDataDTO" : {
+      "type" : "object",
+      "properties" : {
+        "data" : {
+          "type" : "object"
+        }
+      },
+      "title" : "ResponseBodyDataDTO"
+    },
+    "ResponseDTO" : {
+      "type" : "object",
+      "properties" : {
+        "Response" : {
+          "originalRef" : "ResponseHeadBodyDTO",
+          "$ref" : "#/definitions/ResponseHeadBodyDTO"
+        }
+      },
+      "title" : "ResponseDTO"
+    },
+    "ResponseHeadBodyDTO" : {
+      "type" : "object",
+      "properties" : {
+        "Body" : {
+          "originalRef" : "ResponseBodyDataDTO",
+          "$ref" : "#/definitions/ResponseBodyDataDTO"
+        },
+        "Head" : {
+          "originalRef" : "ResponseHeadDTO",
+          "$ref" : "#/definitions/ResponseHeadDTO"
+        }
+      },
+      "title" : "ResponseHeadBodyDTO"
+    },
+    "ResponseHeadDTO" : {
+      "type" : "object",
+      "properties" : {
+        "AckCode" : {
+          "type" : "string"
+        },
+        "AckMessage" : {
+          "type" : "string"
+        },
+        "AppId" : {
+          "type" : "string"
+        },
+        "ContentType" : {
+          "type" : "string"
+        },
+        "MessageId" : {
+          "type" : "string"
+        },
+        "OrgId" : {
+          "type" : "string"
+        },
+        "RecAppId" : {
+          "type" : "string"
+        },
+        "RecOrgId" : {
+          "type" : "string"
+        },
+        "SecurityContent" : {
+          "type" : "string"
+        },
+        "SecurityPolicy" : {
+          "type" : "string"
+        },
+        "Timestamp" : {
+          "type" : "string"
+        },
+        "Version" : {
+          "type" : "string"
+        }
+      },
+      "title" : "ResponseHeadDTO"
+    }
+  }
+}

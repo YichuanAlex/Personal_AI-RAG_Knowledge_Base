@@ -10,29 +10,29 @@ endpoint:
   address: 172.16.9.120
   port: 9380
   serviceId: winning-winex-ipt-ward-pbc-172-16-9-120-9380
-  syncedAt: 2026-06-08T11:27:08.354581Z
+  syncedAt: 2026-06-09T02:16:07.948343Z
 consulServices:
-  - winning-amts-encounter-inpatient
   - winning-amts-finance-fee-nurse
   - winning-amts-execution-order-inpatient
+  - winning-amts-encounter-inpatient
   - winning-amts-execution-rules-inpatient
-  - winning-amts-material-execution-supply
   - winning-amts-nis-mobile
-  - winning-bas-execution-mobile-nurse
-  - winning-bas-encounter-cis-inpatient
+  - winning-amts-material-execution-supply
   - winning-bas-finance-fee-nurse
   - winning-bas-execution-nis
+  - winning-bas-execution-mobile-nurse
+  - winning-bas-encounter-cis-inpatient
   - winning-bas-material-execution-supply
-  - winning-bmts-encounter-inpatient
   - winning-bmts-execution-order-inpatient
-  - winning-bmts-execution-rules-inpatient
+  - winning-bmts-encounter-inpatient
   - winning-bmts-finance-fee-nurse
-  - winning-bmts-nis-mobile
   - winning-bmts-material-execution-supply
+  - winning-bmts-execution-rules-inpatient
+  - winning-bmts-nis-mobile
   - winning-coordinator-plugin-execution
   - winning-mas-execution-inpatient
-  - winning-mds-execution-inpatient
   - winning-mds-encounter-inpatient
+  - winning-mds-execution-inpatient
   - winning-middleend-finance-nurse
   - winning-winex-ipt-ward-pbc
   - winning-winex-nis-mobile

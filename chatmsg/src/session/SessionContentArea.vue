@@ -142,7 +142,7 @@ function onCloseAutoFocusTitleBar(event: Event) {
           :onRename="() => props.state.setTitle({ pendingRename: true, menuOpen: false })"
           :onArchive="(id) => void props.handlers.archiveSession(id)"
           :onDelete="async (sid) => { await props.handlers.deleteSession(sid) }"
-          :onSaveAsQuery="props.onSaveAsQuery"
+          :onInjectPrompt="props.onInjectPrompt"
           :onShareSession="props.onShareSession"
           :dialogShow="props.deps.dialog.show"
         />

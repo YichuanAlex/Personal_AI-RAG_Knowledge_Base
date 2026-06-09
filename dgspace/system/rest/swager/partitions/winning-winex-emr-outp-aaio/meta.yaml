@@ -5,5 +5,5 @@ endpoint:
   port: 9580
   serviceId: "winning-winex-emr-outp-aaio-172-16-9-114-9580"
 swaggerPath: "/v2/api-docs"
-syncedAt: "2026-06-08T11:24:09.608184Z"
+syncedAt: "2026-06-09T02:14:37.378806Z"
 consulHost: "172.16.9.104"

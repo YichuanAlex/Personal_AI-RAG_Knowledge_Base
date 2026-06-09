@@ -6,6 +6,7 @@ import type { PromptPartBody } from "./chatUploadParts"
 export interface PromptModelOpts {
   agent: string
   model: { providerID: string; modelID: string }
+  datasource?: string
 }
 
 /** 宿主注入：HTTP 调用（可由 demo 在创建 sse 后补全 transport） */
@@ -27,6 +28,7 @@ export interface PromptSubmitRuntimeDeps {
   store: SessionDataStore
   agent: string
   model: { providerID: string; modelID: string }
+  datasource?: string
 }
 
 function optimisticPartsFromBodies(parts: PromptPartBody[], oid: string, sid: string): unknown[] {
@@ -161,6 +163,7 @@ export class PromptSubmitHandler {
       await this.transport.postPrompt(sid, dir, summary, {
         agent: d.agent,
         model: { providerID: d.model.providerID, modelID: d.model.modelID },
+        datasource: d.datasource,
       }, parts)
       options?.onSuccessClearPending?.()
       const pre = (d.store.message[sid] ?? []).length

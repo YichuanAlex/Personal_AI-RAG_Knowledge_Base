@@ -10,7 +10,7 @@ endpoint:
   address: 172.16.9.107
   port: 9460
   serviceId: winning-winex-ipt-charting-pbc-172-16-9-107-9460
-  syncedAt: 2026-06-08T11:25:23.068132Z
+  syncedAt: 2026-06-09T02:15:07.881305Z
 consulServices:
   - winning-amts-execution-charting
   - winning-bas-execution-charting

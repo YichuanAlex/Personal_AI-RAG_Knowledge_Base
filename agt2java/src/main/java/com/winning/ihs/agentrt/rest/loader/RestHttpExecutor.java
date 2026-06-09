@@ -1,6 +1,5 @@
 package com.winning.ihs.agentrt.rest.loader;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.winning.ihs.agentrt.rest.model.RestEndpoint;
 import com.winning.ihs.agentrt.rest.model.RestOperation;
 import org.slf4j.Logger;
@@ -11,7 +10,6 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
-import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -20,7 +18,6 @@ import java.util.regex.Pattern;
 public final class RestHttpExecutor {
 
     private static final Logger log = LoggerFactory.getLogger(RestHttpExecutor.class);
-    private static final ObjectMapper JSON = new ObjectMapper();
     private static final Pattern PATH_PARAM = Pattern.compile("\\{([^}]+)}");
     private static final HttpClient CLIENT = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(10))
@@ -33,27 +30,33 @@ public final class RestHttpExecutor {
         if (endpoint == null || !endpoint.isValid()) {
             throw new IllegalStateException("Partition endpoint not configured");
         }
-        Map<String, Object> safeArgs = args != null ? args : Map.of();
-        String path = substitutePath(operation.path(), safeArgs);
-        URI uri = URI.create(endpoint.baseUrl() + path);
+        RestRequestBuilder.RequestParts parts = RestRequestBuilder.build(operation, args);
         String method = operation.method() == null ? "GET" : operation.method().toUpperCase();
+        String uriString = RestRequestBuilder.appendQueryString(endpoint.baseUrl() + parts.path(), parts.query());
 
-        HttpRequest.Builder builder = HttpRequest.newBuilder(uri)
+        Map<String, String> mergedHeaders = resolveHeaders(parts.headers());
+        HttpRequest.Builder builder = HttpRequest.newBuilder(URI.create(uriString))
                 .timeout(Duration.ofMillis(Math.max(timeoutMs, 1000)))
-                .header("Accept", "application/json")
-                .header("Content-Type", "application/json");
-
-        HttpRequest request;
-        if ("GET".equals(method) || "DELETE".equals(method)) {
-            URI withQuery = appendQuery(uri, safeArgs, operation.path());
-            builder.uri(withQuery);
-            request = builder.method(method, HttpRequest.BodyPublishers.noBody()).build();
-        } else {
-            String body = JSON.writeValueAsString(safeArgs);
-            request = builder.method(method, HttpRequest.BodyPublishers.ofString(body)).build();
+                .header("Accept", "application/json");
+        for (Map.Entry<String, String> header : mergedHeaders.entrySet()) {
+            builder.header(header.getKey(), header.getValue());
         }
 
-        log.info("Rest HTTP {} {}", method, request.uri());
+        HttpRequest request;
+        if (parts.hasBody()) {
+            builder.header("Content-Type", "application/json");
+            request = builder.method(method, HttpRequest.BodyPublishers.ofString(parts.bodyJson())).build();
+        } else if ("GET".equals(method) || "DELETE".equals(method) || "HEAD".equals(method)) {
+            request = builder.method(method, HttpRequest.BodyPublishers.noBody()).build();
+        } else {
+            builder.header("Content-Type", "application/json");
+            request = builder.method(method, HttpRequest.BodyPublishers.noBody()).build();
+        }
+
+        log.info("Rest HTTP {} {} headers={} auth={} bodyBytes={}",
+                method, request.uri(), mergedHeaders.keySet(),
+                mergedHeaders.containsKey("Authorization"),
+                parts.hasBody() ? parts.bodyJson().length() : 0);
         HttpResponse<String> response = CLIENT.send(request, HttpResponse.BodyHandlers.ofString());
         int code = response.statusCode();
         String body = response.body();
@@ -62,6 +65,18 @@ public final class RestHttpExecutor {
                     + truncate(body, 2000);
         }
         return truncate(body, 500_000);
+    }
+
+    static Map<String, String> resolveHeaders(Map<String, String> requestHeaders) {
+        RestAuthProvider provider = RestAuthProvider.INSTANCE;
+        if (provider == null) {
+            return requestHeaders == null ? Map.of() : Map.copyOf(requestHeaders);
+        }
+        provider.ensureFresh();
+        return RestAuthProvider.mergeHeaders(
+                provider.defaultHeaders(),
+                provider.authorizationHeader(),
+                requestHeaders);
     }
 
     static String substitutePath(String path, Map<String, Object> args) {
@@ -77,30 +92,6 @@ public final class RestHttpExecutor {
         }
         m.appendTail(sb);
         return sb.toString();
-    }
-
-    private static URI appendQuery(URI base, Map<String, Object> args, String rawPath) {
-        Map<String, Object> queryArgs = new LinkedHashMap<>(args);
-        Matcher m = PATH_PARAM.matcher(rawPath == null ? "" : rawPath);
-        while (m.find()) {
-            queryArgs.remove(m.group(1));
-        }
-        if (queryArgs.isEmpty()) {
-            return base;
-        }
-        StringBuilder qs = new StringBuilder();
-        for (Map.Entry<String, Object> e : queryArgs.entrySet()) {
-            if (qs.length() > 0) {
-                qs.append('&');
-            }
-            qs.append(encode(e.getKey())).append('=').append(encode(String.valueOf(e.getValue())));
-        }
-        String uri = base.toString();
-        return URI.create(uri + (uri.contains("?") ? "&" : "?") + qs);
-    }
-
-    private static String encode(String s) {
-        return java.net.URLEncoder.encode(s, java.nio.charset.StandardCharsets.UTF_8);
     }
 
     private static String truncate(String s, int max) {

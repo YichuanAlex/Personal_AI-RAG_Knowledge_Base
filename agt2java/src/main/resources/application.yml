@@ -290,6 +290,22 @@ rest:
   maxPartitionsInPrompt: 30
   circuitBreakerThreshold: 3
   circuitBreakerCooldownMs: 60000
+  # 鉴权 — 对齐 MDT login/confusion_login；登录失败不阻断无 Token 调用
+  auth:
+    enabled: true
+    autoLogin: true
+    loginUrl: http://172.16.7.105/base
+    username: "7gKYK61wVrsKYMA1TyTMuw=="
+    password: "zqBhi61riFx1tuIWOJd/ag=="
+    currentOrgId: "993798"
+    orgName: "湖滨测试"
+    hospitalSoid: "991827"
+    hospitalAreaId: "993798"
+    # token: ""   # 非空时优先于 autoLogin
+    loginTimeoutMs: 15000
+  defaultHeaders:
+    W-FLOW: default
+    X-DEBUG: "false"
   # Consul — 发现分区 + 拉 Swagger，生成本地 Catalog（consul/ + swager/）
   consul:
     enabled: true

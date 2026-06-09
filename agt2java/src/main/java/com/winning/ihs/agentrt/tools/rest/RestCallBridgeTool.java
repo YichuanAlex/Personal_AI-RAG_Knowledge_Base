@@ -29,20 +29,22 @@ public class RestCallBridgeTool {
 
     private static final String PROMPT_EN =
             "Invoke a REST operation discovered via rest_search. Pass tool_key and JSON arguments.\n"
-                    + "This is the bridge to execute Akso microservice APIs in search mode.";
+                    + "Arguments are routed by Swagger param location: path -> URL, query -> ?params, "
+                    + "header -> HTTP headers, body/inputDTO -> request body. Use rest_help for examples.";
 
     private static final String PROMPT_ZH =
             "调用 rest_search 发现的 REST 操作。传入 tool_key 与 JSON arguments。\n"
-                    + "这是搜索模式下调用 Akso 微服务 API 的桥接工具。";
+                    + "arguments 按 Swagger 参数位置分流：path 替换路径，query 进查询串，header 进请求头，"
+                    + "body/inputDTO 作为请求体。不清楚时先用 rest_help 查看 exampleArguments。";
 
     public static String prompt() {
         return "zh".equals(AgentRTProp.INSTANCE.getLanguage()) ? PROMPT_ZH : PROMPT_EN;
     }
 
-    @Tool(name = "rest_call", description = "Call a REST operation by tool_key (from rest_search) with JSON arguments")
+    @Tool(name = "rest_call", description = "Call a REST operation by tool_key (from rest_search) with JSON arguments routed by param in (path/query/header/body)")
     public String restCall(
             @ToolParam(description = "tool_key from rest_search, format {partition}__{group}__{operationId}") String tool_key,
-            @ToolParam(description = "JSON arguments object string, default {}", required = false) String arguments) {
+            @ToolParam(description = "JSON arguments: path/query/header/body keys per rest_help; default {}", required = false) String arguments) {
 
         if (tool_key == null || tool_key.isBlank()) {
             return "Error: 'tool_key' parameter is required. Use the key from rest_search results.";

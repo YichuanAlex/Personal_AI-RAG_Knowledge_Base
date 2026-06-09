@@ -10,10 +10,10 @@ endpoint:
   address: 172.16.9.106
   port: 9430
   serviceId: winning-winex-ipt-pbc-172-16-9-106-9430
-  syncedAt: 2026-06-08T11:26:39.297715Z
+  syncedAt: 2026-06-09T02:15:45.267069Z
 consulServices:
-  - winning-amts-clinical-order-patient
   - winning-amts-clinical-search-inpatient
+  - winning-amts-clinical-order-patient
   - winning-bas-clinical-cis-inpatient
   - winning-bmts-clinical-order-inpatient
   - winning-bmts-clinical-rules-inpatient

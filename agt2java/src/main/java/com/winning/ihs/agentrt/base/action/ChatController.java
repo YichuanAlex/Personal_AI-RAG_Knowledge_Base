@@ -3,11 +3,14 @@ package com.winning.ihs.agentrt.base.action;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -17,6 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import com.winning.ihs.agentrt.base.agtdto.PromptRequest;
+import com.winning.ihs.agentrt.base.agtdto.SessionDatasourceRequest;
 import com.winning.ihs.agentrt.base.model.Result;
 import com.winning.ihs.agentrt.base.model.Session;
 import com.winning.ihs.agentrt.base.service.SessionService;
@@ -34,6 +38,10 @@ import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.config.ProviderConfig;
 import com.winning.ihs.agentrt.core.project.Instance;
 import com.winning.ihs.agentrt.core.project.InstanceContext;
+import com.winning.ihs.agentrt.core.dgspace.DgSpaceRuntimeBinder;
+import com.winning.ihs.agentrt.tools.db.DbScopeResolver;
+import com.winning.ihs.agentrt.tools.db.DbScopeResult;
+import com.winning.ihs.agentrt.tools.db.DbSessionPreference;
 import com.winning.ihs.agentrt.sess.state.SessionStateTracker;
 import com.winning.ihs.agentrt.msg.core.ChatMessage;
 import com.winning.ihs.agentrt.msg.core.MsgPartType;
@@ -57,6 +65,7 @@ public class ChatController {
                                                @RequestBody PromptRequest request) {
         log.info("Prompt received for session {}: {}", sessionID, request.getContent());
         try {
+            applyPromptPreferences(sessionID, request);
             String agent = request.getAgent();
             String resolvedModelId = PromptRequestResolver.resolveModelId(request);
             ChatMessage response = PromptService.INSTANCE.prompt(sessionID, request.getContent(), agent, resolvedModelId);
@@ -129,6 +138,7 @@ public class ChatController {
                                             @RequestBody PromptRequest request,
                                             @RequestParam(required = false) String directory) {
         log.info("Async prompt received for session {}: {}", sessionID, request.getContent());
+        applyPromptPreferences(sessionID, request);
         String resolvedModelId = PromptRequestResolver.resolveModelId(request);
         final String workspaceDir = resolveWorkspaceDirectory(directory, sessionID);
         final String capturedUserId = RequestCtx.currentUserId();
@@ -169,6 +179,7 @@ public class ChatController {
             }
             String enrichedContent = com.winning.ihs.agentrt.chat.loop.TodoTurnGuard.enrichExecutionPrompt(sessionID, content);
             log.info("Async todo execute received for session {}: {}", sessionID, enrichedContent);
+            applyPromptPreferences(sessionID, request);
             String resolvedModelId = PromptRequestResolver.resolveModelId(request);
             final String workspaceDir = resolveWorkspaceDirectory(directory, sessionID);
             final String capturedUserId = RequestCtx.currentUserId();
@@ -304,6 +315,66 @@ public class ChatController {
         } catch (Exception e) {
             log.error("Shell execution error for session {}: {}", sessionID, e.getMessage(), e);
             return Result.error("Shell execution failed: " + e.getMessage());
+        }
+    }
+
+    // ── 数据源 ──
+
+    /**
+     * GET /datasources — 当前 Scope 可用数据源（需 agent 绑定 Scope）
+     */
+    @GetMapping("/datasources")
+    public Result<Map<String, Object>> listDatasources(@PathVariable String sessionID,
+                                                       @RequestParam(required = false) String agent) {
+        bindAgentForDatasourceScope(agent);
+        DbScopeResult scope = DbScopeResolver.resolveForRequest();
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("count", scope.datasources().size());
+        body.put("default", scope.defaultName());
+        body.put("selected", scope.effectiveName());
+        body.put("scope", scope.scopeKey());
+        body.put("items", scope.toPublicList());
+        return Result.success(body);
+    }
+
+    /**
+     * PATCH /datasources — 切换会话默认数据源
+     */
+    @PatchMapping("/datasources")
+    public Result<Map<String, Object>> updateDatasource(@PathVariable String sessionID,
+                                                        @RequestBody SessionDatasourceRequest request,
+                                                        @RequestParam(required = false) String agent) {
+        bindAgentForDatasourceScope(agent);
+        DbScopeResult scope = DbScopeResolver.resolveForRequest();
+        if (!scope.hasAny()) {
+            return Result.error(404, "No datasource configured in current scope");
+        }
+        String selected = request != null ? request.getSelected() : null;
+        if (selected == null || selected.isBlank()) {
+            return Result.error(400, "selected datasource is required");
+        }
+        if (!scope.datasources().containsKey(selected.trim())) {
+            return Result.error(400, "Unknown datasource: " + selected + ". Available: "
+                    + scope.datasources().keySet());
+        }
+        DbSessionPreference.setSelected(sessionID, selected.trim());
+        DbScopeResult updated = DbScopeResolver.resolveForRequest();
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("selected", updated.effectiveName());
+        body.put("items", updated.toPublicList());
+        return Result.success(body);
+    }
+
+    private static void applyPromptPreferences(String sessionID, PromptRequest request) {
+        if (request == null) {
+            return;
+        }
+        DbSessionPreference.applyFromPrompt(sessionID, request.getDatasource());
+    }
+
+    private static void bindAgentForDatasourceScope(String agentName) {
+        if (agentName != null && !agentName.isBlank()) {
+            DgSpaceRuntimeBinder.bindForAgentName(agentName.trim());
         }
     }
 

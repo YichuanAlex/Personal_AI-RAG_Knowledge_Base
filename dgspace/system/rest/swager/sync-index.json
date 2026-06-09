@@ -1,14 +1,14 @@
 {
   "apiVersion" : "agentrt.rest-swagger-sync/v1",
-  "syncedAt" : "2026-06-08T11:29:33.816488Z",
+  "syncedAt" : "2026-06-09T02:17:13.127827Z",
   "consul" : "172.16.9.104:8500",
   "outputDir" : "dgspace/system/rest/swager/partitions",
   "partitions" : [ {
     "code" : "unknown",
-    "status" : "partial",
+    "status" : "ok",
     "services" : 2,
-    "groups" : 0,
-    "errors" : [ "swagger-resources: 404 {\"timestamp\":\"2026-06-08T11:23:31.187+00:00\",\"path\":\"/swagger-resources\",\"status\":404,\"error\":\"Not Found\",\"message\":null,\"requestId\":\"807435e3-72593\"}" ]
+    "groups" : 1,
+    "errors" : [ ]
   }, {
     "code" : "winning-dmts-masterdata-usage-statistics",
     "status" : "ok",
@@ -44,7 +44,7 @@
     "status" : "partial",
     "services" : 8,
     "groups" : 0,
-    "errors" : [ "swagger-resources: 401 {\"appid\":\"9632\",\"count\":null,\"data\":null,\"errorDetail\":{\"code\":\"401\",\"detailMsg\":\"{\\\"error\\\":\\\"认证错误,未提供安全Token\\\",\\\"message\\\":\\\"认证错误,未提供安全Token\\\",\\\"path\\\":\\\"/swagger-resources\\\",\\\"status\\\":401,\\\"timestamp\\\":1780917920168}\",\"fixMsg\":null,\"ipAddress\":\"172.16.9.105\",\"message\":\"认证错误,未提供安全Token\",\"original\":null,\"url\":\"/swagger-resources\"},\"hostip\":\"172.16.9.105\",\"hostport\":\"9632\",\"success\":false,\"traceid\":null}" ]
+    "errors" : [ "swagger-resources: 401 {\"appid\":\"9632\",\"count\":null,\"data\":null,\"errorDetail\":{\"code\":\"401\",\"detailMsg\":\"{\\\"error\\\":\\\"认证错误,未提供安全Token\\\",\\\"message\\\":\\\"认证错误,未提供安全Token\\\",\\\"path\\\":\\\"/swagger-resources\\\",\\\"status\\\":401,\\\"timestamp\\\":1780971306069}\",\"fixMsg\":null,\"ipAddress\":\"172.16.9.105\",\"message\":\"认证错误,未提供安全Token\",\"original\":null,\"url\":\"/swagger-resources\"},\"hostip\":\"172.16.9.105\",\"hostport\":\"9632\",\"success\":false,\"traceid\":null}" ]
   }, {
     "code" : "winning-winex-ipt-biz-gateway-pbc",
     "status" : "ok",

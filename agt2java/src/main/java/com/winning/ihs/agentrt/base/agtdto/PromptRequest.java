@@ -18,6 +18,9 @@ public class PromptRequest {
     /** 前端传入的追加系统提示（如患者上下文），注入到系统提示尾部 */
     private String system;
 
+    /** 会话数据源名称（可选；传入后会写入 session 偏好） */
+    private String datasource;
+
     public PromptRequest() { }
 
     /** 获取用户输入文本：优先从 parts 提取，兼容 content 字段 */
@@ -53,6 +56,8 @@ public class PromptRequest {
     public void setCommand(String command) { this.command = command; }
     public String getSystem() { return system; }
     public void setSystem(String system) { this.system = system; }
+    public String getDatasource() { return datasource; }
+    public void setDatasource(String datasource) { this.datasource = datasource; }
 
     /**
         * 前端 model 字段格式：{providerID: "wxp-dashscope", modelID: "glm-5"}

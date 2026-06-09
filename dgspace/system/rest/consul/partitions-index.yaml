@@ -3,13 +3,13 @@ consul:
   host: 172.16.9.104
   port: 8500
   datacenter: winex-dc1
-  discoveredAt: "2026-06-08"
+  discoveredAt: "2026-06-09"
   totalConsulServiceNames: 213
   totalDeployPartitions: 23
 partitions:
   - code: unknown
     regFrom: unknown
-    instanceSerials: [7, 17]
+    instanceSerials: [17, 7]
     consulServiceCount: 2
     configFile: partitions/unknown.yaml
     enabled: false

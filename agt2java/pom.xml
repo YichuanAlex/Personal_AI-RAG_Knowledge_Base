@@ -93,6 +93,13 @@
             <scope>runtime</scope>
         </dependency>
 
+        <!-- Oracle（dgspace dbs/db_connection.yaml 中 Oracle 数据源） -->
+        <dependency>
+            <groupId>com.oracle.database.jdbc</groupId>
+            <artifactId>ojdbc11</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+
         <!-- Lombok -->
         <dependency>
             <groupId>org.projectlombok</groupId>

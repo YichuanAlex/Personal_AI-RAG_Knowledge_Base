@@ -57,6 +57,10 @@ export interface SessionPageDeps {
    * 未设置时使用 `innerText`。
    */
   serializePromptForSubmit?: (inputEl: HTMLDivElement) => string
+  /** 读取当前会话注入的 system 提示词（用于 prompt_async） */
+  getSessionSystemPrompt?: () => string | undefined
+  /** 更新当前会话注入的 system 提示词 */
+  setSessionSystemPrompt?: (text: string) => void
 }
 
 export interface SessionPageRefs {
@@ -98,6 +102,8 @@ export interface SessionPageStore {
   promptHeight: number
   /** 待随下一条 prompt 一并发送的本地文件 */
   pendingPromptFiles: PendingPromptFile[]
+  /** 当前会话 db_query 数据源名称 */
+  selectedDatasource: string
 }
 
 export interface SessionPageTree {

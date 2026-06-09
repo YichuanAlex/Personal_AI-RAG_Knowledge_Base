@@ -1,12 +1,33 @@
 package com.winning.ihs.agentrt.chat.core;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.ai.support.ToolCallbacks;
+import org.springframework.ai.tool.ToolCallback;
 
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.interact.InteractService;
+import com.winning.ihs.agentrt.tools.a2ui.A2uiTemplateInfoTool;
+import com.winning.ihs.agentrt.tools.a2ui.AskQuestionTool;
+import com.winning.ihs.agentrt.tools.a2ui.AwaitSurfaceTool;
+import com.winning.ihs.agentrt.tools.a2ui.DisplaySurfaceTool;
+import com.winning.ihs.agentrt.tools.agent.BatchTool;
+import com.winning.ihs.agentrt.tools.agent.PlanEnterTool;
+import com.winning.ihs.agentrt.tools.agent.PlanExitTool;
+import com.winning.ihs.agentrt.tools.agent.SkillTool;
+import com.winning.ihs.agentrt.tools.agent.TaskTool;
+import com.winning.ihs.agentrt.tools.agent.TodoAddTool;
+import com.winning.ihs.agentrt.tools.agent.TodoDelTool;
+import com.winning.ihs.agentrt.tools.agent.TodoGetTool;
 import com.winning.ihs.agentrt.tools.base.CallbackInvoke;
 import com.winning.ihs.agentrt.tools.base.InvalidTool;
+import com.winning.ihs.agentrt.tools.cli.CliToolBridgeTool;
+import com.winning.ihs.agentrt.tools.cli.CliToolSearchTool;
+import com.winning.ihs.agentrt.tools.db.DbQueryTool;
 import com.winning.ihs.agentrt.tools.fs.ApplyPatchTool;
 import com.winning.ihs.agentrt.tools.fs.EditTool;
 import com.winning.ihs.agentrt.tools.fs.GlobTool;
@@ -15,45 +36,26 @@ import com.winning.ihs.agentrt.tools.fs.ListTool;
 import com.winning.ihs.agentrt.tools.fs.MultiEditTool;
 import com.winning.ihs.agentrt.tools.fs.ReadTool;
 import com.winning.ihs.agentrt.tools.fs.WriteTool;
-import com.winning.ihs.agentrt.tools.shell.BashTool;
-import com.winning.ihs.agentrt.tools.agent.BatchTool;
-import com.winning.ihs.agentrt.tools.agent.PlanEnterTool;
-import com.winning.ihs.agentrt.tools.agent.PlanExitTool;
-import com.winning.ihs.agentrt.tools.agent.SkillTool;
-import com.winning.ihs.agentrt.tools.agent.TaskTool;
-import com.winning.ihs.agentrt.tools.a2ui.A2uiTemplateInfoTool;
-import com.winning.ihs.agentrt.tools.a2ui.AskQuestionTool;
-import com.winning.ihs.agentrt.tools.a2ui.AwaitSurfaceTool;
-import com.winning.ihs.agentrt.tools.a2ui.DisplaySurfaceTool;
-import com.winning.ihs.agentrt.tools.net.CodeSearchTool;
-import com.winning.ihs.agentrt.tools.net.NetTool;
-import com.winning.ihs.agentrt.tools.net.WebSearchTool;
 import com.winning.ihs.agentrt.tools.job.JobCancelTool;
 import com.winning.ihs.agentrt.tools.job.JobListTool;
 import com.winning.ihs.agentrt.tools.job.JobPauseTool;
 import com.winning.ihs.agentrt.tools.job.JobResumeTool;
 import com.winning.ihs.agentrt.tools.job.JobScheduleTool;
 import com.winning.ihs.agentrt.tools.job.JobToolSupport;
-import com.winning.ihs.agentrt.tools.mem.MemoryTool;
-import com.winning.ihs.agentrt.tools.agent.TodoGetTool;
-import com.winning.ihs.agentrt.tools.agent.TodoAddTool;
-import com.winning.ihs.agentrt.tools.agent.TodoDelTool;
-import com.winning.ihs.agentrt.tools.db.DbQueryTool;
 import com.winning.ihs.agentrt.tools.lsp.LspTool;
 import com.winning.ihs.agentrt.tools.mcp.McpCallBridgeTool;
-import com.winning.ihs.agentrt.tools.mcp.McpStatusTool;
 import com.winning.ihs.agentrt.tools.mcp.McpSearchTool;
-import com.winning.ihs.agentrt.tools.cli.CliToolBridgeTool;
-import com.winning.ihs.agentrt.tools.cli.CliToolSearchTool;
+import com.winning.ihs.agentrt.tools.mcp.McpStatusTool;
+import com.winning.ihs.agentrt.tools.mem.MemoryTool;
+import com.winning.ihs.agentrt.tools.net.CodeSearchTool;
+import com.winning.ihs.agentrt.tools.net.NetTool;
+import com.winning.ihs.agentrt.tools.net.WebSearchTool;
 import com.winning.ihs.agentrt.tools.rest.RestCallBridgeTool;
 import com.winning.ihs.agentrt.tools.rest.RestHelpTool;
 import com.winning.ihs.agentrt.tools.rest.RestListServicesTool;
 import com.winning.ihs.agentrt.tools.rest.RestSearchTool;
 import com.winning.ihs.agentrt.tools.rest.RestStatusTool;
-import org.springframework.ai.tool.ToolCallback;
-import org.springframework.ai.support.ToolCallbacks;
-
-import java.util.*;
+import com.winning.ihs.agentrt.tools.shell.BashTool;
 
 /**
     * 工具注册中心 — 管理内置 ToolCallback 的初始化和注册

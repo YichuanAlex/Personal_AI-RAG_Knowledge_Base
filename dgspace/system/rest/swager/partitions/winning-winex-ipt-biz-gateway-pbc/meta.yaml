@@ -5,5 +5,5 @@ endpoint:
   port: 6475
   serviceId: "winning-winex-ipt-biz-gateway-pbc-172-16-9-107-6475"
 swaggerPath: "/v2/api-docs"
-syncedAt: "2026-06-08T11:25:20.164793Z"
+syncedAt: "2026-06-09T02:15:06.020492Z"
 consulHost: "172.16.9.104"

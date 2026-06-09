@@ -26,7 +26,10 @@ public final class RestSchemaBuilder {
         Matcher m = PATH_PARAM.matcher(op.path() == null ? "" : op.path());
         while (m.find()) {
             String name = m.group(1);
-            properties.put(name, Map.of("type", "string", "description", "path parameter"));
+            properties.put(name, Map.of(
+                    "type", "string",
+                    "in", "path",
+                    "description", "path parameter"));
             required.add(name);
         }
 
@@ -36,11 +39,13 @@ public final class RestSchemaBuilder {
                     continue;
                 }
                 if ("body".equals(p.in())) {
-                    properties.put("body", Map.of(
-                            "type", p.type() != null && !p.type().isBlank() ? p.type() : "object",
-                            "description", p.description() != null ? p.description() : "request body"));
+                    Map<String, Object> bodyProp = new LinkedHashMap<>();
+                    bodyProp.put("type", p.type() != null && !p.type().isBlank() ? p.type() : "object");
+                    bodyProp.put("in", "body");
+                    bodyProp.put("description", bodyDescription(p));
+                    properties.put(p.name(), bodyProp);
                     if (p.required()) {
-                        required.add("body");
+                        required.add(p.name());
                     }
                     continue;
                 }
@@ -57,6 +62,8 @@ public final class RestSchemaBuilder {
                 }
                 if (p.description() != null && !p.description().isBlank()) {
                     prop.put("description", p.description());
+                } else if ("header".equals(p.in())) {
+                    prop.put("description", "HTTP header " + p.name() + " (optional)");
                 }
                 properties.put(p.name(), prop);
                 if (p.required()) {
@@ -72,6 +79,13 @@ public final class RestSchemaBuilder {
             schema.put("required", List.copyOf(required));
         }
         return schema;
+    }
+
+    private static String bodyDescription(RestParameter p) {
+        if (p.description() != null && !p.description().isBlank()) {
+            return p.description() + " (request body; key may also be \"body\")";
+        }
+        return p.name() + " request body (key may also be \"body\")";
     }
 
     public static String buildInputSchemaJson(RestOperation op) {

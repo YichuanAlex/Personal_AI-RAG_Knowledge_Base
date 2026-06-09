@@ -242,14 +242,14 @@ public class RestToolService {
             sb.append("REST 工具未全量注入（数量过多）。推荐流程：\n");
             sb.append("1. rest_list_services(keyword?) → 选择 partition\n");
             sb.append("2. rest_search(query, service=partition) → 返回 tool_key\n");
-            sb.append("3. rest_help(tool_key) → 查看 path/参数提示（可选）\n");
-            sb.append("4. rest_call(tool_key, arguments) → 执行 HTTP 调用\n");
+            sb.append("3. rest_help(tool_key) → 查看 path/header/body 分流与 exampleArguments（可选）\n");
+            sb.append("4. rest_call(tool_key, arguments) → 按 in 分流执行 HTTP（header 不进 body）\n");
         } else {
             sb.append("Individual REST operations are NOT all in your tool list (too many). Workflow:\n");
             sb.append("1. rest_list_services(keyword?) → pick a partition\n");
             sb.append("2. rest_search(query, service=partition) → returns tool_key\n");
-            sb.append("3. rest_help(tool_key) → path/argument hints (optional)\n");
-            sb.append("4. rest_call(tool_key, arguments) → execute HTTP call\n");
+            sb.append("3. rest_help(tool_key) → path/header/body routing + exampleArguments (optional)\n");
+            sb.append("4. rest_call(tool_key, arguments) → HTTP call with args routed by param in\n");
         }
         sb.append("</rest_usage>");
         return sb.toString();

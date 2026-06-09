@@ -124,6 +124,7 @@ function createSessionPageHandlers(
       providerID: deps.local.model.current()?.provider?.id ?? "",
       modelID: deps.local.model.current()?.id ?? "",
     },
+    datasource: state.store.selectedDatasource || undefined,
   })
 
   return {

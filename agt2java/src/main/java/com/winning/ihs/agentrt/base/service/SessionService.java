@@ -160,6 +160,23 @@ public class SessionService {
         }
         return session;
     }
+
+    /** 仅更新 session.data JSON（如 datasource 偏好） */
+    public void updateData(Session session) {
+        if (session == null || session.getId() == null) {
+            return;
+        }
+        session.setUpdatedAt(System.currentTimeMillis());
+        if (Storage.isStandalone()) {
+            Storage.write(new String[]{"session", session.getProjectId(), session.getId()}, session);
+            return;
+        }
+        MapperHolder.INSTANCE.sessionMapper.update(session);
+        if (Storage.shouldWriteSessionToDisk()) {
+            Storage.write(new String[]{"session", session.getProjectId(), session.getId()}, session);
+        }
+    }
+
     /** 删除 session 及其所有消息 + 压缩上下文 */
     public void delete(String id) {
         Session session = getById(id);

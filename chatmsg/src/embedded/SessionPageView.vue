@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { UserMessage, SessionStatus, Todo } from "../shared/sdk"
-import { computed, nextTick, onBeforeUnmount, onMounted, provide, reactive, ref, watch } from "vue"
+import { computed, defineComponent, nextTick, onBeforeUnmount, onMounted, provide, reactive, ref, shallowRef, watch, type VNode } from "vue"
 import { PageState } from "../sespage/PageState"
 import { PageHandlers } from "../sespage/PageHandlers"
 import { SessionMainColumn } from "../sespage/SessionMainColumn"
@@ -152,6 +152,28 @@ const skipPromptAbortEffective =
   ?? (props.embedFirstTurnCreateSession ? () => (params.id ?? "") === pendingSessionKey() : undefined)
 
 // ===== Deps / State / Handlers =====
+const sessionSystemPrompt = ref(props.systemPrompt ?? "")
+watch(
+  () => props.systemPrompt,
+  (v) => {
+    if (v !== undefined) sessionSystemPrompt.value = v
+  },
+)
+
+function effectiveSystemPrompt(): string | undefined {
+  const text = sessionSystemPrompt.value.trim()
+  return text || undefined
+}
+
+const dialogOpen = ref(false)
+const dialogRender = shallowRef<(() => VNode) | null>(null)
+const SessionPageDialogHost = defineComponent({
+  name: "SessionPageDialogHost",
+  setup() {
+    return () => (dialogRender.value ? dialogRender.value() : null)
+  },
+})
+
 const deps = buildSessionPageDeps(store, params, { agent: selectedAgent, model: selectedModel }, {
   navigate: props.navigate,
   /** 与 apiBase 一致，避免嵌入场景只改了 api-base 却仍以默认前缀请求 abort */
@@ -164,6 +186,23 @@ const deps = buildSessionPageDeps(store, params, { agent: selectedAgent, model: 
   serializePromptForSubmit: props.serializePromptForSubmit,
 })
 deps.promptSubmitHandler = sessionPagePromptHandler
+deps.dialog = {
+  get active() {
+    return dialogOpen.value
+  },
+  show(render: () => unknown) {
+    dialogRender.value = render as () => VNode
+    dialogOpen.value = true
+  },
+  close() {
+    dialogOpen.value = false
+    dialogRender.value = null
+  },
+}
+deps.getSessionSystemPrompt = () => effectiveSystemPrompt()
+deps.setSessionSystemPrompt = (text: string) => {
+  sessionSystemPrompt.value = text
+}
 
 const state = PageState.create(deps)
 const handlers = PageHandlers.create(deps, state)
@@ -228,7 +267,7 @@ async function defaultWelcomeSubmit(text: string) {
     await postPromptAsync("", sid, dir, userText || pending[0]?.file.name || " ", {
       agent: selectedAgent.value,
       model: { providerID: selectedModel.value.providerID, modelID: selectedModel.value.modelID },
-    }, props.systemPrompt, parts)
+    }, effectiveSystemPrompt(), parts)
 
     state.store.pendingPromptFiles = []
 
@@ -304,7 +343,7 @@ const sessionCtx = SessionDataContext.provide({
         agent: agent ?? selectedAgent.value,
         model: selectedModel.value,
       },
-      props.systemPrompt,
+      effectiveSystemPrompt(),
       true,
     )
       .catch((e) => {
@@ -397,7 +436,7 @@ const sse = useSessionSSE({
 
 deps.promptSubmitHandler.setTransport({
   postPrompt: (sid, dir, legacyTextSummary, opts, partsOverride) =>
-    postPromptAsync("", sid, dir, legacyTextSummary, opts, props.systemPrompt, partsOverride),
+    postPromptAsync("", sid, dir, legacyTextSummary, opts, effectiveSystemPrompt(), partsOverride),
   abortApi: async (sid, dir) => {
     // 丢弃已排队未 flush 的 SSE，避免 abort 后迟到的 busy 覆盖乐观 idle
     sse.clearQueue()
@@ -742,6 +781,15 @@ watch(
         />
       </div>
     </template>
+    <Teleport to="body">
+      <div
+        v-if="dialogOpen"
+        class="session-page-dialog-overlay"
+        @click.self="deps.dialog.close()"
+      >
+        <SessionPageDialogHost />
+      </div>
+    </Teleport>
   </div>
 </template>
 
@@ -762,6 +810,16 @@ watch(
   min-height: 0;
   width: 100%;
   min-width: 0;
+}
+
+.session-page-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(15, 23, 42, 0.4);
 }
 
 .session-page-view-error {

@@ -7,6 +7,7 @@ import { SqlExtractor } from "../session/SqlExtractor"
 import { ExportUtils } from "../sesturn/SessionTurnExport"
 import { ToastArk } from "../widget/toast/ToastArk"
 import ShareSession from "../session/ShareSession.vue"
+import InjectPromptDialog from "../session/InjectPromptDialog.vue"
 
 /**
  * 会话页面业务逻辑（导出、分享、SQL 等），避免与 page-types 中的 SessionPageHandlers 接口同名冲突。
@@ -167,6 +168,25 @@ export class SessionPageBiz {
     }
 
     return { handleSessionSaveAsQuery, handleTurnSaveAsQuery }
+  }
+
+  static createInjectPromptHandlers(deps: SessionPageDeps) {
+    const handleInjectPrompt = () => {
+      const initialText = deps.getSessionSystemPrompt?.() ?? ""
+      deps.dialog.show(() =>
+        h(InjectPromptDialog, {
+          initialText,
+          onClose: () => deps.dialog.close(),
+          onApply: (text: string) => {
+            deps.setSessionSystemPrompt?.(text.trim())
+            deps.dialog.close()
+            ToastArk.showToast({ title: "已更新注入提示词", variant: "success" })
+          },
+        }),
+      )
+    }
+
+    return { handleInjectPrompt }
   }
 
   static createShareHandler(

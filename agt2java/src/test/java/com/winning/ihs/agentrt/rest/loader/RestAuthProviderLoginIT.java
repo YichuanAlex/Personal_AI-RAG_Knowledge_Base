@@ -1,0 +1,83 @@
+package com.winning.ihs.agentrt.rest.loader;
+
+import com.winning.ihs.agentrt.core.config.AgentRTProp;
+import com.winning.ihs.agentrt.core.config.RestAuthConfig;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Assumptions;
+
+import java.net.InetSocketAddress;
+import java.net.Socket;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/**
+ * RestAuth confusion_login 集成测试 — 依赖 winex-base SSH 隧道（127.0.0.1:8094 → 172.16.7.105:80）。
+ * 凭证与 application.yml rest.auth 段一致；网络不可达时自动跳过。
+ */
+class RestAuthProviderLoginIT {
+
+    /** winex-base 隧道本地端口，对应 application.yml loginUrl 的内网地址 */
+    private static final String TUNNEL_LOGIN_URL = "http://127.0.0.1:8094/base";
+    private static final int TUNNEL_PORT = 8094;
+
+    private String savedLoginUrl;
+
+    @AfterEach
+    void restoreLoginUrl() {
+        if (savedLoginUrl != null) {
+            auth().setLoginUrl(savedLoginUrl);
+            savedLoginUrl = null;
+        }
+    }
+
+    @Test
+    void confusionLoginViaTunnelReturnsBearerToken() {
+        Assumptions.assumeTrue(isReachable("127.0.0.1", TUNNEL_PORT),
+                "winex-base tunnel not reachable on :" + TUNNEL_PORT);
+
+        RestAuthConfig auth = auth();
+        assertThat(auth.isEnabled()).isTrue();
+        assertThat(auth.hasLoginCredentials()).isTrue();
+
+        savedLoginUrl = auth.getLoginUrl();
+        auth.setLoginUrl(TUNNEL_LOGIN_URL);
+        auth.setAutoLogin(true);
+        auth.setToken("");
+
+        RestAuthProvider provider = new RestAuthProvider();
+        provider.refresh(true);
+
+        assertThat(provider.hasBearerToken()).isTrue();
+        String authorization = provider.authorizationHeader();
+        assertThat(authorization).startsWith("Bearer ");
+        assertThat(authorization.length()).isGreaterThan("Bearer ".length() + 20);
+    }
+
+    @Test
+    void authConfigMatchesApplicationYaml() {
+        RestAuthConfig auth = auth();
+        assertThat(auth.isEnabled()).isTrue();
+        assertThat(auth.isAutoLogin()).isTrue();
+        assertThat(auth.getLoginUrl()).isEqualTo("http://172.16.7.105/base");
+        assertThat(auth.getUsername()).isEqualTo("7gKYK61wVrsKYMA1TyTMuw==");
+        assertThat(auth.getPassword()).isEqualTo("zqBhi61riFx1tuIWOJd/ag==");
+        assertThat(auth.getCurrentOrgId()).isEqualTo("993798");
+        assertThat(auth.getOrgName()).isEqualTo("湖滨测试");
+        assertThat(auth.getHospitalSoid()).isEqualTo("991827");
+        assertThat(auth.getLoginTimeoutMs()).isEqualTo(15_000);
+    }
+
+    private static RestAuthConfig auth() {
+        return AgentRTProp.INSTANCE.getRest().getAuth();
+    }
+
+    private static boolean isReachable(String host, int port) {
+        try (Socket socket = new Socket()) {
+            socket.connect(new InetSocketAddress(host, port), 3000);
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+}

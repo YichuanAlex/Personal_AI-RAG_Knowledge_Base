@@ -18,9 +18,13 @@ class InfraConfigBinder {
                 DatasourceConfig dc = new DatasourceConfig();
                 if (m.get("host") instanceof String s) dc.setHost(s);
                 if (m.get("port") instanceof Number n) dc.setPort(n.intValue());
-                if (m.get("user") instanceof String s) dc.setUser(s);
+                if (m.get("username") instanceof String s) dc.setUser(s);
+                else if (m.get("user") instanceof String s) dc.setUser(s);
                 if (m.get("password") instanceof String s) dc.setPassword(s);
                 if (m.get("database") instanceof String s) dc.setDatabase(s);
+                if (m.get("url") instanceof String s) dc.setJdbcUrl(s);
+                if (m.get("driver-class-name") instanceof String s) dc.setDriverClassName(s);
+                else if (m.get("driverClassName") instanceof String s) dc.setDriverClassName(s);
                 props.getDatasources().put(entry.getKey(), dc);
             }
         }

@@ -10,14 +10,14 @@ endpoint:
   address: 172.16.9.114
   port: 8910
   serviceId: winning-winex-specialized-aaio-172-16-9-114-8910
-  syncedAt: 2026-06-08T11:29:08.638255Z
+  syncedAt: 2026-06-09T02:17:05.667070Z
 consulServices:
-  - winning-bas-mdt-opt-aaio
   - winning-bas-mdt-cis-outpatient
+  - winning-bas-mdt-opt-aaio
   - winning-bas-stomatology
   - winning-bas-tcm-cis-outpatient
   - winning-hec-cis-external
   - winning-winex-perinatal-opt-aaio
   - winning-winex-specialized-aaio
-  - winning-winex-stomatology
   - winning-winex-stomatology-aaio
+  - winning-winex-stomatology

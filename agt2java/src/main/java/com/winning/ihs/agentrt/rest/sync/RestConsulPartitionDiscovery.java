@@ -41,6 +41,9 @@ public final class RestConsulPartitionDiscovery {
         try {
             List<Future<?>> futures = new ArrayList<>();
             for (String name : serviceNames) {
+                if (name == null || name.isBlank()) {
+                    continue;
+                }
                 futures.add(pool.submit(() -> {
                     try {
                         for (RestConsulClient.ConsulServiceInstance inst : client.getServiceInstances(name)) {
@@ -92,7 +95,10 @@ public final class RestConsulPartitionDiscovery {
             this.code = code;
         }
 
-        void addService(String serviceName, RestConsulClient.ConsulServiceInstance inst) {
+        synchronized void addService(String serviceName, RestConsulClient.ConsulServiceInstance inst) {
+            if (serviceName == null || serviceName.isBlank()) {
+                return;
+            }
             services.add(serviceName);
             Integer serial = RestConsulClient.parseSerial(inst.tags());
             if (serial != null) {
@@ -104,11 +110,11 @@ public final class RestConsulPartitionDiscovery {
             return code;
         }
 
-        public List<String> services() {
+        public synchronized List<String> services() {
             return List.copyOf(services);
         }
 
-        public List<Integer> serials() {
+        public synchronized List<Integer> serials() {
             return List.copyOf(serials);
         }
     }

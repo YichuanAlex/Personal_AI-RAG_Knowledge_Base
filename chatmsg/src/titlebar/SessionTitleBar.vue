@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from "vue"
+import { ref, watch, onMounted, onBeforeUnmount, nextTick } from "vue"
 import type { Component } from "vue"
 import DeleteSession from "../session/DeleteSession.vue"
 
@@ -25,7 +25,7 @@ const props = defineProps<{
   onRename: () => void
   onArchive: (id: string) => void
   onDelete: (id: string) => Promise<void>
-  onSaveAsQuery?: () => void
+  onInjectPrompt?: () => void
   onShareSession?: () => void
   dialogShow: (fn: () => Component) => void
   extraMenuItems?: { label: string; handler: () => void }[]
@@ -34,8 +34,78 @@ const props = defineProps<{
 }>()
 
 const deleteOpen = ref(false)
+const menuTriggerRef = ref<HTMLElement | null>(null)
+const menuDropdownStyle = ref<Record<string, string>>({})
+
+const MENU_CLASS = "session-title-dropdown-menu"
+const TRIGGER_CLASS = "session-title-more-btn"
+
+function calcMenuStyle(): Record<string, string> {
+  const trigger = menuTriggerRef.value
+  if (!trigger) return { visibility: "hidden" }
+  const rect = trigger.getBoundingClientRect()
+  return {
+    position: "fixed",
+    top: `${rect.bottom + 6}px`,
+    right: `${Math.max(8, globalThis.innerWidth - rect.right)}px`,
+    minWidth: `${Math.max(rect.width, 168)}px`,
+    zIndex: "9999",
+  }
+}
+
+async function refreshMenuPosition() {
+  await nextTick()
+  menuDropdownStyle.value = calcMenuStyle()
+}
+
+function toggleMenu() {
+  const next = !props.menuOpen
+  if (next) {
+    void refreshMenuPosition()
+  }
+  props.onMenuOpenChange(next)
+}
+
+function closeMenu() {
+  props.onMenuOpenChange(false)
+}
+
+function onDocumentClick(event: MouseEvent) {
+  if (!props.menuOpen) return
+  const target = event.target as HTMLElement | null
+  if (!target) return
+  if (target.closest(`.${MENU_CLASS}`)) return
+  if (target.closest(`.${TRIGGER_CLASS}`)) return
+  closeMenu()
+}
+
+function onWindowResize() {
+  if (props.menuOpen) {
+    menuDropdownStyle.value = calcMenuStyle()
+  }
+}
+
+watch(
+  () => props.menuOpen,
+  (open) => {
+    if (open) void refreshMenuPosition()
+  },
+)
+
+onMounted(() => {
+  document.addEventListener("click", onDocumentClick)
+  globalThis.addEventListener("resize", onWindowResize)
+  globalThis.addEventListener("scroll", onWindowResize, true)
+})
+
+onBeforeUnmount(() => {
+  document.removeEventListener("click", onDocumentClick)
+  globalThis.removeEventListener("resize", onWindowResize)
+  globalThis.removeEventListener("scroll", onWindowResize, true)
+})
 
 function openDeleteDialog() {
+  closeMenu()
   deleteOpen.value = true
 }
 
@@ -97,63 +167,88 @@ function closeDeleteDialog() {
             </h1>
           </template>
         </div>
-        <div v-if="sessionID" class="shrink-0 flex items-center gap-2">
+        <div v-if="sessionID" class="shrink-0 flex items-center">
           <button
+            ref="menuTriggerRef"
             type="button"
-            class="rounded border px-2 py-1 text-xs"
-            @click="onMenuOpenChange(!menuOpen)"
+            :class="TRIGGER_CLASS"
+            :aria-expanded="menuOpen"
+            aria-haspopup="menu"
+            @click.stop="toggleMenu()"
           >
             {{ language.t("common.moreOptions") }}
+            <span class="session-title-more-arrow" aria-hidden="true">▼</span>
           </button>
-          <div
-            v-if="menuOpen"
-            class="absolute right-4 mt-8 z-40 flex flex-col rounded border bg-white p-2 shadow dark:bg-neutral-900"
-          >
-            <button v-if="onSaveAsQuery" type="button" class="text-left px-2 py-1 text-sm" @click="onSaveAsQuery()">
-              新增查询
-            </button>
-            <button
-              v-if="onShareSession"
-              type="button"
-              class="text-left px-2 py-1 text-sm"
-              @click="
-                () => {
-                  onShareSession?.()
-                  onMenuOpenChange(false)
-                }
-              "
-            >
-              会话分享
-            </button>
-            <button type="button" class="text-left px-2 py-1 text-sm" @click="onRename()">
-              {{ language.t("common.rename") }}
-            </button>
-            <!-- 扩展菜单项 -->
-            <button
-              v-for="item in extraMenuItems"
-              :key="item.label"
-              type="button"
-              class="text-left px-2 py-1 text-sm"
-              @click="item.handler(); onMenuOpenChange(false)"
-            >
-              {{ item.label }}
-            </button>
-            <hr class="my-1" />
-            <button
-              type="button"
-              class="text-left px-2 py-1 text-sm text-red-600"
-              @click="openDeleteDialog()"
-            >
-              {{ language.t("common.delete") }}
-            </button>
-            <button type="button" class="text-left px-2 py-1 text-xs text-neutral-500" @click="onMenuOpenChange(false)">
-              关闭菜单
-            </button>
-          </div>
         </div>
       </div>
     </div>
   </div>
+
+  <Teleport to="body">
+    <div
+      v-if="menuOpen"
+      :class="MENU_CLASS"
+      :style="menuDropdownStyle"
+      role="menu"
+      @click.stop
+    >
+      <button
+        v-if="onInjectPrompt"
+        type="button"
+        class="session-title-dropdown-item"
+        role="menuitem"
+        @click="
+          () => {
+            onInjectPrompt?.()
+            closeMenu()
+          }
+        "
+      >
+        注入提示词
+      </button>
+      <button
+        v-if="onShareSession"
+        type="button"
+        class="session-title-dropdown-item"
+        role="menuitem"
+        @click="
+          () => {
+            onShareSession?.()
+            closeMenu()
+          }
+        "
+      >
+        会话分享
+      </button>
+      <button type="button" class="session-title-dropdown-item" role="menuitem" @click="onRename()">
+        {{ language.t("common.rename") }}
+      </button>
+      <button
+        v-for="item in extraMenuItems"
+        :key="item.label"
+        type="button"
+        class="session-title-dropdown-item"
+        role="menuitem"
+        @click="
+          () => {
+            item.handler()
+            closeMenu()
+          }
+        "
+      >
+        {{ item.label }}
+      </button>
+      <div class="session-title-dropdown-divider" role="separator" />
+      <button
+        type="button"
+        class="session-title-dropdown-item session-title-dropdown-item--danger"
+        role="menuitem"
+        @click="openDeleteDialog()"
+      >
+        {{ language.t("common.delete") }}
+      </button>
+    </div>
+  </Teleport>
 
   <div
     v-if="deleteOpen && sessionID"
@@ -208,7 +303,83 @@ h1:hover::after {
   left: 8%;
   right: 8%;
   height: 1px;
-  background: linear-gradient(to right, transparent, var(--border-weaker-base, rgba(0, 0, 0, 0.06)) 25%, var(--border-weaker-base, rgba(0, 0, 0, 0.06)) 75%, transparent);
+  background: linear-gradient(
+    to right,
+    transparent,
+    var(--border-weaker-base, rgba(0, 0, 0, 0.06)) 25%,
+    var(--border-weaker-base, rgba(0, 0, 0, 0.06)) 75%,
+    transparent
+  );
   pointer-events: none;
+}
+
+.session-title-more-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid var(--border-weak-base, rgba(0, 0, 0, 0.1));
+  border-radius: 8px;
+  background: var(--surface-raised-stronger, #fff);
+  color: var(--text-base, #0f172a);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  padding: 6px 10px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.session-title-more-btn:hover,
+.session-title-more-btn[aria-expanded="true"] {
+  background: var(--background-weaker-base, rgba(0, 0, 0, 0.04));
+  border-color: var(--border-base, rgba(0, 0, 0, 0.14));
+}
+
+.session-title-more-arrow {
+  font-size: 10px;
+  color: var(--text-weaker, #64748b);
+  line-height: 1;
+}
+
+:global(.session-title-dropdown-menu) {
+  background: var(--surface-raised-stronger, #fff);
+  border: 1px solid var(--border-weak-base, #e5e5e5);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+  padding: 4px;
+  overflow: hidden;
+}
+
+:global(.session-title-dropdown-item) {
+  display: block;
+  width: 100%;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-base, #0f172a);
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.1s;
+}
+
+:global(.session-title-dropdown-item:hover) {
+  background: color-mix(in srgb, var(--w3-font-color-normal, var(--text-base, #0f172a)) 4%, transparent);
+}
+
+:global(.session-title-dropdown-item--danger) {
+  color: var(--text-danger-base, #dc2626);
+}
+
+:global(.session-title-dropdown-item--danger:hover) {
+  background: color-mix(in srgb, var(--text-danger-base, #dc2626) 8%, transparent);
+}
+
+:global(.session-title-dropdown-divider) {
+  height: 1px;
+  margin: 4px 8px;
+  background: var(--border-weak-base, #e5e5e5);
 }
 </style>

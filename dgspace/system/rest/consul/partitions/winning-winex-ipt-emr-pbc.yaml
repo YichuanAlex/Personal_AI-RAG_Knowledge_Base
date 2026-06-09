@@ -10,7 +10,7 @@ endpoint:
   address: 172.16.9.107
   port: 9440
   serviceId: winning-winex-ipt-emr-pbc-172-16-9-107-9440
-  syncedAt: 2026-06-08T11:25:39.738206Z
+  syncedAt: 2026-06-09T02:15:14.855056Z
 consulServices:
   - winning-amts-emr-consultation
   - winning-amts-record-emr
@@ -23,5 +23,5 @@ consulServices:
   - winning-hec-cis-external
   - winning-mas-record
   - winning-mds-emr-template
-  - winning-winex-ipt-emr-pbc
   - winning-mds-record
+  - winning-winex-ipt-emr-pbc

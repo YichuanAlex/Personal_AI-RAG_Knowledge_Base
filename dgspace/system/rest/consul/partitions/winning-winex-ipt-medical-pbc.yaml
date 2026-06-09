@@ -10,13 +10,13 @@ endpoint:
   address: 172.16.9.120
   port: 8460
   serviceId: winning-winex-ipt-medical-pbc-172-16-9-120-8460
-  syncedAt: 2026-06-08T11:25:59.179126Z
+  syncedAt: 2026-06-09T02:15:21.549573Z
 consulServices:
   - winning-bas-record-medical-archive-server
   - winning-bmts-record-medical-archive
-  - winning-ias-record-medical-archive-report-server
   - winning-ias-record-medical-archive-server
+  - winning-ias-record-medical-archive-report-server
   - winning-mas-record-medical-archive
+  - winning-mds-record-medical-archive
   - winning-winex-ipt-medical-pbc
   - winning-winex-std-ipt-medical
-  - winning-mds-record-medical-archive

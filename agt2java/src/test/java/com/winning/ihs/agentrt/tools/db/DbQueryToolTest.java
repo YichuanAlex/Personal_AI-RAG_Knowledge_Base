@@ -132,7 +132,7 @@ class DbQueryToolTest {
             assertThat(result).containsKey("error");
             String error = (String) result.get("error");
             assertThat(error).isNotBlank();
-            assertThat(error.contains("not found") || error.contains("disabled")).isTrue();
+            assertThat(error.contains("not found") || error.contains("disabled") || error.contains("No datasource")).isTrue();
         }
 
         @Test

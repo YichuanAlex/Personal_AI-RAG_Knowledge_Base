@@ -10,13 +10,13 @@ endpoint:
   address: 172.16.9.105
   port: 9632
   serviceId: winning-winex-integration-pbc-172-16-9-105-9632
-  syncedAt: 2026-06-08T11:25:20.095545Z
+  syncedAt: 2026-06-09T02:15:05.943337Z
 consulServices:
   - winning-bas-cooperation-integration
   - winning-bmts-integration-base
   - winning-hec-cis-external
+  - winning-ias-integration-base
+  - winning-ias-fhir-outp
   - winning-ias-integration
   - winning-ias-interface
-  - winning-ias-fhir-outp
-  - winning-ias-integration-base
   - winning-winex-integration-pbc

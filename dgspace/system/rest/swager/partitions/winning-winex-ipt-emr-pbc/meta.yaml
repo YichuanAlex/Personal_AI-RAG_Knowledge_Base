@@ -5,5 +5,5 @@ endpoint:
   port: 9440
   serviceId: "winning-winex-ipt-emr-pbc-172-16-9-107-9440"
 swaggerPath: "/v2/api-docs"
-syncedAt: "2026-06-08T11:25:39.738206Z"
+syncedAt: "2026-06-09T02:15:14.855056Z"
 consulHost: "172.16.9.104"

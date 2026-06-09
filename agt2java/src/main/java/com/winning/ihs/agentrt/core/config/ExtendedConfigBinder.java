@@ -216,6 +216,8 @@ class ExtendedConfigBinder {
             if (cbCooldown instanceof Number n) {
                 cfg.setCircuitBreakerCooldownMs(n.longValue());
             }
+            bindRestAuth(cfg.getAuth(), (Map<String, Object>) restMap.get("auth"));
+            bindRestDefaultHeaders(cfg, restMap);
             bindRestConsul(cfg.getConsul(), (Map<String, Object>) restMap.get("consul"));
             bindRestSync(cfg.getSync(), (Map<String, Object>) restMap.get("sync"));
         }
@@ -226,6 +228,95 @@ class ExtendedConfigBinder {
         if (restSearchThreshold instanceof Number n) {
             cfg.setSearchThreshold(n.intValue());
         }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void bindRestAuth(RestAuthConfig auth, Map<String, Object> map) {
+        if (map == null) {
+            return;
+        }
+        if (map.get("enabled") instanceof Boolean b) {
+            auth.setEnabled(b);
+        }
+        Object autoLogin = map.get("autoLogin");
+        if (autoLogin == null) {
+            autoLogin = map.get("auto_login");
+        }
+        if (autoLogin instanceof Boolean b) {
+            auth.setAutoLogin(b);
+        }
+        Object loginUrl = map.get("loginUrl");
+        if (loginUrl == null) {
+            loginUrl = map.get("login_url");
+        }
+        if (loginUrl instanceof String s) {
+            auth.setLoginUrl(s);
+        }
+        if (map.get("username") instanceof String s) {
+            auth.setUsername(s);
+        }
+        if (map.get("password") instanceof String s) {
+            auth.setPassword(s);
+        }
+        Object currentOrgId = map.get("currentOrgId");
+        if (currentOrgId == null) {
+            currentOrgId = map.get("current_org_id");
+        }
+        if (currentOrgId instanceof String s) {
+            auth.setCurrentOrgId(s);
+        }
+        Object orgName = map.get("orgName");
+        if (orgName == null) {
+            orgName = map.get("org_name");
+        }
+        if (orgName instanceof String s) {
+            auth.setOrgName(s);
+        }
+        Object hospitalSoid = map.get("hospitalSoid");
+        if (hospitalSoid == null) {
+            hospitalSoid = map.get("hospital_soid");
+        }
+        if (hospitalSoid == null) {
+            hospitalSoid = map.get("hospitalSOID");
+        }
+        if (hospitalSoid instanceof String s) {
+            auth.setHospitalSoid(s);
+        }
+        Object hospitalAreaId = map.get("hospitalAreaId");
+        if (hospitalAreaId == null) {
+            hospitalAreaId = map.get("hospital_area_id");
+        }
+        if (hospitalAreaId instanceof String s) {
+            auth.setHospitalAreaId(s);
+        }
+        if (map.get("token") instanceof String s) {
+            auth.setToken(s);
+        }
+        Object loginTimeout = map.get("loginTimeoutMs");
+        if (loginTimeout == null) {
+            loginTimeout = map.get("login_timeout_ms");
+        }
+        if (loginTimeout instanceof Number n) {
+            auth.setLoginTimeoutMs(n.intValue());
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void bindRestDefaultHeaders(RestConfig cfg, Map<String, Object> restMap) {
+        Object raw = restMap.get("defaultHeaders");
+        if (raw == null) {
+            raw = restMap.get("default_headers");
+        }
+        if (!(raw instanceof Map<?, ?> map)) {
+            return;
+        }
+        Map<String, String> headers = new LinkedHashMap<>();
+        for (Map.Entry<?, ?> entry : map.entrySet()) {
+            if (entry.getKey() != null && entry.getValue() != null) {
+                headers.put(String.valueOf(entry.getKey()), String.valueOf(entry.getValue()));
+            }
+        }
+        cfg.setDefaultHeaders(headers);
     }
 
     @SuppressWarnings("unchecked")

@@ -4,6 +4,7 @@ import type { AgentOption, ProviderOption } from "../sespage/SessionMainColumn.t
 import { useAgentModelSelector } from "../session/useAgentModelSelector"
 import { useSessionAgentProviderCatalog } from "../session/useSessionAgentProviderCatalog"
 import { sessionAgentDropdownLabel } from "../session/sortSessionDropdownAgents"
+import PromptDatasourcePicker from "./PromptDatasourcePicker.vue"
 
 const props = defineProps<{
   workspaceDirectory: () => string
@@ -16,6 +17,10 @@ const props = defineProps<{
   onSelectModel: (providerId: string, modelId: string) => void
   agentsEmptyText: string
   modelsEmptyText: string
+  sessionId?: string
+  pickerSelectedDatasource?: string
+  onPickerSelectDatasource?: (name: string) => void
+  datasourcesEmptyText?: string
 }>()
 
 const { agents: catalogAgents, providers: catalogProviders } = useSessionAgentProviderCatalog(
@@ -75,6 +80,14 @@ const modelDropdownStylePlain = computed(() => unref(modelDropdownStyle))
       >
         {{ modelDisplay }} <span class="session-meta-arrow">▼</span>
       </button>
+      <PromptDatasourcePicker
+        :session-id="props.sessionId"
+        :directory="props.workspaceDirectory"
+        :agent-name="props.selectedAgentName"
+        :selected-name="props.pickerSelectedDatasource"
+        :empty-text="props.datasourcesEmptyText ?? 'DB'"
+        :on-select="(name) => props.onPickerSelectDatasource?.(name)"
+      />
     </div>
 
     <Teleport to="body">

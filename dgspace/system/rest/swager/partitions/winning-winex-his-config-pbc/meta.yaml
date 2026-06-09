@@ -5,5 +5,5 @@ endpoint:
   port: 8820
   serviceId: "winning-winex-his-config-pbc-172-16-9-105-8820"
 swaggerPath: "/v2/api-docs"
-syncedAt: "2026-06-08T11:24:29.406129Z"
+syncedAt: "2026-06-09T02:14:44.284793Z"
 consulHost: "172.16.9.104"

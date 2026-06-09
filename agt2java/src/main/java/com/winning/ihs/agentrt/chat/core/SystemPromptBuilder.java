@@ -18,6 +18,10 @@ import com.winning.ihs.agentrt.chat.resolve.A2uiPrompt;
 import com.winning.ihs.agentrt.chat.resolve.SystemPrompt;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.mcpsdk.McpClientService;
+import com.winning.ihs.agentrt.core.config.DatasourceConfig;
+import com.winning.ihs.agentrt.tools.db.DbDialect;
+import com.winning.ihs.agentrt.tools.db.DbScopeResolver;
+import com.winning.ihs.agentrt.tools.db.DbScopeResult;
 import com.winning.ihs.agentrt.rest.loader.RestToolService;
 
 import java.util.ArrayList;
@@ -119,6 +123,7 @@ public class SystemPromptBuilder {
         sb.append("  date: ").append(new Date()).append("\n");
         sb.append("</env>");
         sb.append(buildDgSpaceBlock());
+        sb.append(buildDatasourcesBlock());
         sb.append(buildAvatarConflictPolicyBlock(agent));
         sb.append(buildMcpUsageBlock(toolContext));
         sb.append(buildRestUsageBlock());
@@ -184,6 +189,43 @@ public class SystemPromptBuilder {
         }
         sb.append("  files: ").append(files).append("\n");
         sb.append("</dgspace>");
+        return sb.toString();
+    }
+
+    static String buildDatasourcesBlock() {
+        DbScopeResult scope = DbScopeResolver.resolveForRequest();
+        if (!scope.hasAny()) {
+            return "";
+        }
+        boolean zh = "zh".equalsIgnoreCase(AgentRTProp.INSTANCE.getLanguage());
+        StringBuilder sb = new StringBuilder("\n\n<datasources>\n");
+        sb.append("  count: ").append(scope.datasources().size()).append("\n");
+        sb.append("  default: ").append(scope.defaultName()).append("\n");
+        sb.append("  selected: ").append(scope.effectiveName()).append("\n");
+        sb.append("  scope: ").append(scope.scopeKey()).append("\n");
+        if (zh) {
+            sb.append("  note: db_query 默认使用 selected 数据源；用户可在前台切换或口头要求切换；")
+                    .append("同名数据源按 avatar > doppel-shared > agent > system 覆盖。\n");
+        } else {
+            sb.append("  note: db_query uses the selected datasource by default; user may switch in UI or by asking; ")
+                    .append("same-name entries override in order avatar > doppel-shared > agent > system.\n");
+        }
+        for (var entry : scope.datasources().entrySet()) {
+            String name = entry.getKey();
+            DatasourceConfig config = entry.getValue();
+            DbDialect.Type dialect = DbDialect.detect(config);
+            sb.append("  - name: ").append(name).append("\n");
+            sb.append("    dialect: ").append(DbDialect.label(dialect)).append("\n");
+            if (config.getDatabase() != null && !config.getDatabase().isBlank()) {
+                sb.append("    database: ").append(config.getDatabase()).append("\n");
+            }
+            String purpose = scope.purposes().get(name);
+            if (purpose != null && !purpose.isBlank()) {
+                sb.append("    purpose: ").append(purpose).append("\n");
+            }
+            sb.append("    sql_hint: ").append(DbDialect.sqlHint(dialect, zh)).append("\n");
+        }
+        sb.append("</datasources>");
         return sb.toString();
     }
 
