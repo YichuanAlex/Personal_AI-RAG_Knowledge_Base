@@ -14,7 +14,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-/** 加载 swager/partitions/{code}/*.catalog.json */
+/** 加载 rest/{code}/*.catalog.json */
 public final class RestCatalogLoader {
 
     private static final Logger log = LoggerFactory.getLogger(RestCatalogLoader.class);

@@ -4,7 +4,7 @@ import com.winning.ihs.agentrt.core.config.AgentRTProp;
 
 import java.util.List;
 
-/** 部署分区 — 对应 consul/partitions/{regFrom}.yaml */
+/** 部署分区 — 对应 rest/{regFrom}.yaml */
 public record RestPartition(
         String code,
         String regFrom,

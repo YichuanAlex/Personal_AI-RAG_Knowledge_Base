@@ -116,7 +116,7 @@ public class RestCatalogSyncService implements SchedulingConfigurer, Application
 
     static String readFingerprint(AgentRTProp props) {
         try {
-            Path index = RestResourcePaths.swagerRoot(props).resolve("sync-index.json");
+            Path index = RestResourcePaths.syncIndex(props);
             if (!Files.isRegularFile(index)) {
                 return "";
             }

@@ -26,7 +26,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
-/** 从 Consul endpoint 拉 Swagger，写入 dgspace/system/rest/swager */
+/** 从 Consul endpoint 拉 Swagger，写入 dgspace/system/rest/{code}/ */
 public final class RestSwaggerCatalogSync {
 
     private static final Logger log = LoggerFactory.getLogger(RestSwaggerCatalogSync.class);
@@ -48,13 +48,12 @@ public final class RestSwaggerCatalogSync {
     }
 
     public SyncSummary syncAll() throws Exception {
-        Path partitionsDir = RestResourcePaths.consulRoot(props).resolve(RestResourcePaths.PARTITIONS_DIR);
-        Path swagerDir = RestResourcePaths.swagerRoot(props);
-        Files.createDirectories(swagerDir);
+        Path restRoot = RestResourcePaths.restRoot(props);
+        Files.createDirectories(restRoot);
         List<Map<String, Object>> results = new ArrayList<>();
         List<String> includes = sync.getIncludePartitions();
-        try (Stream<Path> stream = Files.list(partitionsDir)) {
-            List<Path> files = stream.filter(p -> p.toString().endsWith(".yaml")).sorted().toList();
+        try (Stream<Path> stream = Files.list(restRoot)) {
+            List<Path> files = stream.filter(RestResourcePaths::isPartitionYaml).sorted().toList();
             for (Path pf : files) {
                 RestPartition part = RestPartitionLoader.loadFile(pf);
                 if (part == null) {
@@ -74,9 +73,9 @@ public final class RestSwaggerCatalogSync {
         Map<String, Object> index = new LinkedHashMap<>();
         index.put("apiVersion", "agentrt.rest-swagger-sync/v1");
         index.put("consul", consul.getHost() + ":" + consul.getPort());
-        index.put("outputDir", "dgspace/system/rest/swager/partitions");
+        index.put("outputDir", "dgspace/system/rest");
         index.put("partitions", results);
-        Path indexFile = swagerDir.resolve("sync-index.json");
+        Path indexFile = RestResourcePaths.syncIndex(props);
         Files.writeString(indexFile, JSON.writerWithDefaultPrettyPrinter().writeValueAsString(index));
         long ok = results.stream().filter(r -> "ok".equals(r.get("status"))).count();
         log.info("Rest swagger sync done: {}/{} partitions ok", ok, results.size());
@@ -103,7 +102,7 @@ public final class RestSwaggerCatalogSync {
                 return result;
             }
 
-            Path outDir = RestResourcePaths.swagerRoot(props).resolve("partitions").resolve(code);
+            Path outDir = RestResourcePaths.swagerPartitionDir(props, code);
             Files.createDirectories(outDir);
             cleanupPartitionArtifacts(outDir);
 

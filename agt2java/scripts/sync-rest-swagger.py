@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """
-从 Consul 分区配置 + 实例 IP:port 拉取 Swagger，写入 dgspace/system/rest/swager。
+从 Consul 分区配置 + 实例 IP:port 拉取 Swagger，写入 dgspace/system/rest。
 
-输入：dgspace/system/rest/consul/partitions/*.yaml
-输出：dgspace/system/rest/swager/partitions/{code}/
+输入：dgspace/system/rest/*.yaml（排除 partitions-index.yaml）
+输出：dgspace/system/rest/{code}/
 """
 from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 import sys
 import urllib.error
@@ -16,8 +17,9 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]  # agentrt/
-CONSUL_DIR = ROOT / "dgspace/system/rest/consul"
-SWAGER_DIR = ROOT / "dgspace/system/rest/swager"
+REST_DIR = ROOT / "dgspace/system/rest"
+PARTITION_INDEX_FILE = "partitions-index.yaml"
+SYNC_INDEX_FILE = "sync-index.json"
 CONSUL_HOST = os.environ.get("REST_CONSUL_HOST", "172.16.9.104")
 CONSUL_PORT = int(os.environ.get("REST_CONSUL_PORT", "8500"))
 CONSUL_DC = os.environ.get("REST_CONSUL_DC", "winex-dc1")
@@ -214,7 +216,7 @@ def remove_legacy_groups_dir(partition_dir: Path) -> None:
 
 
 def sync_partition(code: str, part: dict, partition_file: Path) -> dict:
-    out_dir = SWAGER_DIR / "partitions" / code
+    out_dir = REST_DIR / code
     out_dir.mkdir(parents=True, exist_ok=True)
     result = {"code": code, "status": "ok", "groups": 0, "errors": []}
 
@@ -277,6 +279,13 @@ def sync_partition(code: str, part: dict, partition_file: Path) -> dict:
     return result
 
 
+def list_partition_yamls() -> list[Path]:
+    return sorted(
+        p for p in REST_DIR.glob("*.yaml")
+        if p.name != PARTITION_INDEX_FILE
+    )
+
+
 def main() -> int:
     import argparse
 
@@ -284,12 +293,11 @@ def main() -> int:
     parser.add_argument("--partition", "-p", help="Sync only this partition code")
     args = parser.parse_args()
 
-    SWAGER_DIR.mkdir(parents=True, exist_ok=True)
-    partitions_dir = CONSUL_DIR / "partitions"
+    REST_DIR.mkdir(parents=True, exist_ok=True)
     results = []
-    targets = sorted(partitions_dir.glob("*.yaml"))
+    targets = list_partition_yamls()
     if args.partition:
-        targets = [partitions_dir / f"{args.partition}.yaml"]
+        targets = [REST_DIR / f"{args.partition}.yaml"]
         if not targets[0].is_file():
             print(f"partition not found: {args.partition}", file=sys.stderr)
             return 1
@@ -302,10 +310,10 @@ def main() -> int:
     index = {
         "apiVersion": "agentrt.rest-swagger-sync/v1",
         "consul": f"{CONSUL_HOST}:{CONSUL_PORT}",
-        "outputDir": "dgspace/system/rest/swager/partitions",
+        "outputDir": "dgspace/system/rest",
         "partitions": results,
     }
-    (SWAGER_DIR / "sync-index.json").write_text(
+    (REST_DIR / SYNC_INDEX_FILE).write_text(
         json.dumps(index, ensure_ascii=False, indent=2), encoding="utf-8"
     )
 

@@ -343,7 +343,7 @@ rest:
   sync:
     enabled: true
     onStartup: true          # 启动后异步全量/增量同步（不阻塞 Spring 启动）
-    discoverPartitions: true # true=先从 Consul 写 consul/partitions/*.yaml
+    discoverPartitions: true # true=先从 Consul 写 rest/{code}.yaml
     intervalMinutes: 360     # 定时同步间隔（分钟）；全量 Swagger 较慢，默认 6 小时
     connectTimeoutMs: 8000
     readTimeoutMs: 120000

@@ -7,7 +7,7 @@ import java.util.List;
 public class RestSyncConfig {
     private boolean enabled = false;
     private boolean onStartup = true;
-    /** 同步前是否从 Consul 重新发现分区（写 consul/partitions/*.yaml） */
+    /** 同步前是否从 Consul 重新发现分区（写 rest/{code}.yaml） */
     private boolean discoverPartitions = true;
     /** 定时同步间隔（分钟）；全量 Swagger 同步较慢，默认 6 小时 */
     private int intervalMinutes = 360;

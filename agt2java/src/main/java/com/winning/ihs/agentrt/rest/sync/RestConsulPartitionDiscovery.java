@@ -23,7 +23,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 
-/** 从 Consul Catalog 发现 regFrom 分区，写入 consul/partitions/*.yaml */
+/** 从 Consul Catalog 发现 regFrom 分区，写入 rest/{code}.yaml */
 public final class RestConsulPartitionDiscovery {
 
     private static final Logger log = LoggerFactory.getLogger(RestConsulPartitionDiscovery.class);
@@ -62,19 +62,20 @@ public final class RestConsulPartitionDiscovery {
             pool.shutdownNow();
         }
 
-        Path partitionsDir = RestResourcePaths.consulRoot(props).resolve(RestResourcePaths.PARTITIONS_DIR);
-        Files.createDirectories(partitionsDir);
+        Path restRoot = RestResourcePaths.restRoot(props);
+        Files.createDirectories(restRoot);
         Map<String, PartitionDraft> sorted = new TreeMap<>(drafts);
         for (PartitionDraft draft : sorted.values()) {
             RestPartition existing = loadExisting(props, draft.code());
-            RestPartitionYamlWriter.writePartition(partitionsDir.resolve(draft.code() + ".yaml"), draft, existing);
+            RestPartitionYamlWriter.writePartition(
+                    RestResourcePaths.consulPartitionFile(props, draft.code()), draft, existing);
         }
         RestPartitionYamlWriter.writeIndex(
                 RestResourcePaths.partitionsIndex(props),
                 consul,
                 serviceNames.size(),
                 sorted);
-        log.info("Consul discovery wrote {} partitions under {}", sorted.size(), partitionsDir);
+        log.info("Consul discovery wrote {} partitions under {}", sorted.size(), restRoot);
         return sorted.size();
     }
 

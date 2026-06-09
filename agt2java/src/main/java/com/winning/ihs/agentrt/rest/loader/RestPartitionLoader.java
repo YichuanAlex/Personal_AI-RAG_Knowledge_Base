@@ -13,7 +13,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** 加载 consul/partitions/*.yaml */
+/** 加载 rest/*.yaml（排除 partitions-index.yaml） */
 public final class RestPartitionLoader {
 
     private static final Logger log = LoggerFactory.getLogger(RestPartitionLoader.class);
@@ -21,14 +21,14 @@ public final class RestPartitionLoader {
     private RestPartitionLoader() {}
 
     public static Map<String, RestPartition> loadAll(AgentRTProp props) {
-        Path dir = RestResourcePaths.consulRoot(props).resolve(RestResourcePaths.PARTITIONS_DIR);
+        Path dir = RestResourcePaths.restRoot(props);
         Map<String, RestPartition> out = new LinkedHashMap<>();
         if (!Files.isDirectory(dir)) {
-            log.info("Rest consul partitions dir not found: {}", dir);
+            log.info("Rest root dir not found: {}", dir);
             return out;
         }
         try (var stream = Files.list(dir)) {
-            stream.filter(p -> p.toString().endsWith(".yaml"))
+            stream.filter(RestResourcePaths::isPartitionYaml)
                     .sorted()
                     .forEach(p -> {
                         RestPartition part = loadFile(p);

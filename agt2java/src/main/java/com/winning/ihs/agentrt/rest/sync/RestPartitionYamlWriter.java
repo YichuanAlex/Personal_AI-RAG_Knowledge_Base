@@ -11,7 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-/** 写 consul/partitions/*.yaml 与 partitions-index.yaml */
+/** 写 rest/{code}.yaml 与 partitions-index.yaml */
 final class RestPartitionYamlWriter {
 
     private RestPartitionYamlWriter() {}
@@ -64,7 +64,7 @@ final class RestPartitionYamlWriter {
             sb.append("  - code: ").append(draft.code()).append('\n');
             sb.append("    regFrom: ").append(draft.code()).append('\n');
             sb.append("    consulServiceCount: ").append(draft.services().size()).append('\n');
-            sb.append("    configFile: partitions/").append(draft.code()).append(".yaml\n");
+            sb.append("    configFile: ").append(draft.code()).append(".yaml\n");
             sb.append("    enabled: false\n");
             sb.append("    summary: \"\"\n");
         }
