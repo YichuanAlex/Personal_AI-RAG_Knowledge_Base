@@ -9,7 +9,7 @@ consul:
 partitions:
   - code: unknown
     regFrom: unknown
-    instanceSerials: [7, 17]
+    instanceSerials: [17, 7]
     consulServiceCount: 2
     configFile: partitions/unknown.yaml
     enabled: false

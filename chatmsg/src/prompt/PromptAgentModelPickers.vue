@@ -5,6 +5,7 @@ import { useAgentModelSelector } from "../session/useAgentModelSelector"
 import { useSessionAgentProviderCatalog } from "../session/useSessionAgentProviderCatalog"
 import { sessionAgentDropdownLabel } from "../session/sortSessionDropdownAgents"
 import PromptDatasourcePicker from "./PromptDatasourcePicker.vue"
+import Icon from "../widget/icon/Icon.vue"
 
 const props = defineProps<{
   workspaceDirectory: () => string
@@ -70,7 +71,8 @@ const modelDropdownStylePlain = computed(() => unref(modelDropdownStyle))
         class="session-meta-btn session-meta-btn--dropdown"
         @click.stop="toggleAgent()"
       >
-        {{ agentDisplay }} <span class="session-meta-arrow">▼</span>
+        <span class="session-meta-label">{{ agentDisplay }}</span>
+        <Icon name="chevron-down" size="small" class="session-meta-chevron" />
       </button>
       <button
         :ref="setModelTriggerRef"
@@ -78,7 +80,8 @@ const modelDropdownStylePlain = computed(() => unref(modelDropdownStyle))
         class="session-meta-btn session-meta-btn--dropdown"
         @click.stop="toggleModel()"
       >
-        {{ modelDisplay }} <span class="session-meta-arrow">▼</span>
+        <span class="session-meta-label">{{ modelDisplay }}</span>
+        <Icon name="chevron-down" size="small" class="session-meta-chevron" />
       </button>
       <PromptDatasourcePicker
         :session-id="props.sessionId"
@@ -147,117 +150,6 @@ const modelDropdownStylePlain = computed(() => unref(modelDropdownStyle))
 <style scoped>
 .prompt-agent-model-pickers {
   flex-shrink: 0;
-}
-
-.session-prompt-meta {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-}
-
-.session-meta-btn {
-  border: 0;
-  background: transparent;
-  color: var(--text-weak);
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 1;
-  padding: 0;
-  cursor: default;
-}
-
-.session-meta-btn--dropdown {
-  cursor: pointer;
-  padding: 4px 8px;
-  border-radius: 6px;
-  transition: background 0.15s;
-}
-
-.session-meta-btn--dropdown:hover {
-  background: var(--background-weaker-base, rgba(0, 0, 0, 0.04));
-}
-
-.session-meta-arrow {
-  font-size: 10px;
-  color: var(--text-weaker);
-  margin-left: 2px;
-}
-
-.session-dropdown-menu {
-  position: fixed;
-  z-index: 9999;
-  min-width: 200px;
-  max-width: 320px;
-  max-height: 320px;
-  overflow-y: auto;
-  background: var(--surface-raised-stronger, #fff);
-  border: 1px solid var(--border-weak-base, #e5e5e5);
-  border-radius: 10px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
-  padding: 4px;
-}
-
-.session-dropdown-item {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  width: 100%;
-  padding: 7px 10px;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--text-base);
-  font-size: 14px;
-  line-height: 1.4;
-  cursor: pointer;
-  text-align: left;
-  transition: background 0.1s;
-}
-
-/* 与 InlineCommandPalette 一致：优先宿主 WinDesign --w3-*，无则回退 chatmsg theme */
-.session-dropdown-item:hover:not(.session-dropdown-item--active) {
-  background: color-mix(
-    in srgb,
-    var(--w3-font-color-normal, var(--text-base, #0f172a)) 4%,
-    transparent
-  );
-}
-
-.session-dropdown-item--active {
-  background: color-mix(
-    in srgb,
-    var(--w3-color-primary, var(--COLOR-NORMAL, var(--syntax-type, var(--surface-brand-base)))) 8%,
-    transparent
-  );
-  color: var(
-    --w3-color-primary,
-    var(--COLOR-NORMAL, var(--syntax-type, var(--text-interactive-base)))
-  );
-  font-weight: 600;
-}
-
-.session-dropdown-item-name {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 100%;
-}
-
-.session-dropdown-item-desc {
-  font-size: 11px;
-  color: var(--text-weaker);
-  margin-top: 1px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 100%;
-}
-
-.session-dropdown-empty {
-  padding: 12px 10px;
-  font-size: 13px;
-  color: var(--text-weaker);
-  text-align: center;
 }
 
 </style>

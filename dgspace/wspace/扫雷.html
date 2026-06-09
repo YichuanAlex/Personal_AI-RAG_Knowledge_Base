@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>扫雷</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  user-select: none;
+}
+
+.container {
+  background: #2a2a4a;
+  border-radius: 16px;
+  padding: 24px 28px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.05);
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  gap: 16px;
+}
+
+.counter, .timer {
+  background: #1a1a2e;
+  color: #ff4444;
+  font-size: 28px;
+  font-weight: 700;
+  font-family: "Courier New", monospace;
+  padding: 6px 14px;
+  border-radius: 6px;
+  min-width: 80px;
+  text-align: center;
+  border: 1px solid #3a3a5a;
+  letter-spacing: 2px;
+}
+
+.restart-btn {
+  width: 48px;
+  height: 48px;
+  background: #3a3a5a;
+  border: 2px solid #4a4a6a;
+  border-radius: 8px;
+  font-size: 28px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+  line-height: 1;
+}
+
+.restart-btn:hover {
+  background: #4a4a6a;
+  transform: scale(1.1);
+}
+
+.restart-btn:active {
+  transform: scale(0.95);
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(9, 36px);
+  grid-template-rows: repeat(9, 36px);
+  gap: 2px;
+  background: #1a1a2e;
+  padding: 3px;
+  border-radius: 6px;
+  border: 2px solid #3a3a5a;
+}
+
+.cell {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  border-radius: 3px;
+  transition: transform 0.08s, background 0.15s;
+  position: relative;
+}
+
+.cell.unrevealed {
+  background: linear-gradient(145deg, #5a5a7a, #4a4a6a);
+  border: 1px solid #6a6a8a;
+  box-shadow: inset 1px 1px 0 rgba(255,255,255,0.15), inset -1px -1px 0 rgba(0,0,0,0.15);
+}
+
+.cell.unrevealed:hover {
+  background: linear-gradient(145deg, #6a6a8a, #5a5a7a);
+  transform: scale(1.04);
+}
+
+.cell.unrevealed:active {
+  transform: scale(0.96);
+  background: linear-gradient(145deg, #4a4a6a, #3a3a5a);
+}
+
+.cell.revealed {
+  background: #2a2a3a;
+  border: 1px solid #3a3a4a;
+  cursor: default;
+}
+
+.cell.revealed:hover {
+  transform: none;
+}
+
+.cell.mine-explode {
+  background: #ff4444;
+  border: 1px solid #ff6666;
+}
+
+.cell.mine-show {
+  background: #3a2a2a;
+  border: 1px solid #4a3a3a;
+}
+
+.cell.flagged::after {
+  content: "🚩";
+  font-size: 18px;
+}
+
+.cell.cross-flag::after {
+  content: "❌";
+  font-size: 16px;
+}
+
+.cell .mine-icon {
+  font-size: 20px;
+  line-height: 1;
+}
+
+/* 数字颜色 */
+.cell.n1 { color: #4fc3f7; }
+.cell.n2 { color: #66bb6a; }
+.cell.n3 { color: #ef5350; }
+.cell.n4 { color: #ab47bc; }
+.cell.n5 { color: #ff7043; }
+.cell.n6 { color: #26c6da; }
+.cell.n7 { color: #ec407a; }
+.cell.n8 { color: #bdbdbd; }
+
+.status-bar {
+  text-align: center;
+  margin-top: 12px;
+  font-size: 14px;
+  color: #8888aa;
+  min-height: 20px;
+}
+
+.status-bar.win { color: #66bb6a; font-weight: 700; font-size: 16px; }
+.status-bar.lose { color: #ef5350; font-weight: 700; font-size: 16px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="counter" id="mineCounter">010</div>
+    <button class="restart-btn" id="restartBtn" title="重新开始">😊</button>
+    <div class="timer" id="timer">000</div>
+  </div>
+  <div class="board" id="board"></div>
+  <div class="status-bar" id="statusBar"></div>
+</div>
+
+<script>
+(function() {
+  const ROWS = 9, COLS = 9, MINE_COUNT = 10;
+  let board = [], revealed = [], flagged = [], mineSet = new Set();
+  let gameOver = false, gameWon = false, firstClick = true;
+  let timerInterval = null, seconds = 0;
+  let flagCount = 0;
+
+  const boardEl = document.getElementById('board');
+  const counterEl = document.getElementById('mineCounter');
+  const timerEl = document.getElementById('timer');
+  const restartBtn = document.getElementById('restartBtn');
+  const statusBar = document.getElementById('statusBar');
+  let cellEls = [];
+
+  function pad3(n) {
+    return String(Math.max(0, Math.min(999, n))).padStart(3, '0');
+  }
+
+  function updateCounter() {
+    counterEl.textContent = pad3(MINE_COUNT - flagCount);
+  }
+
+  function updateTimer() {
+    timerEl.textContent = pad3(seconds);
+  }
+
+  function startTimer() {
+    if (timerInterval) return;
+    timerInterval = setInterval(() => { seconds++; updateTimer(); }, 1000);
+  }
+
+  function stopTimer() {
+    if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+  }
+
+  function key(r, c) { return r * COLS + c; }
+
+  function neighbors(r, c) {
+    const list = [];
+    for (let dr = -1; dr <= 1; dr++)
+      for (let dc = -1; dc <= 1; dc++) {
+        if (dr === 0 && dc === 0) continue;
+        const nr = r + dr, nc = c + dc;
+        if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS) list.push([nr, nc]);
+      }
+    return list;
+  }
+
+  function generateMines(safeR, safeC) {
+    mineSet.clear();
+    const safeKeys = new Set();
+    // Safe zone: the clicked cell and its neighbors
+    safeKeys.add(key(safeR, safeC));
+    for (const [nr, nc] of neighbors(safeR, safeC)) safeKeys.add(key(nr, nc));
+
+    const allKeys = [];
+    for (let i = 0; i < ROWS * COLS; i++) {
+      if (!safeKeys.has(i)) allKeys.push(i);
+    }
+    // Shuffle and pick
+    for (let i = allKeys.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [allKeys[i], allKeys[j]] = [allKeys[j], allKeys[i]];
+    }
+    for (let i = 0; i < MINE_COUNT && i < allKeys.length; i++) {
+      mineSet.add(allKeys[i]);
+    }
+    // Calculate numbers
+    for (let r = 0; r < ROWS; r++)
+      for (let c = 0; c < COLS; c++) {
+        const k = key(r, c);
+        if (mineSet.has(k)) { board[k] = -1; continue; }
+        let count = 0;
+        for (const [nr, nc] of neighbors(r, c)) if (mineSet.has(key(nr, nc))) count++;
+        board[k] = count;
+      }
+  }
+
+  function initBoard() {
+    board = new Array(ROWS * COLS).fill(0);
+    revealed = new Array(ROWS * COLS).fill(false);
+    flagged = new Array(ROWS * COLS).fill(false);
+    mineSet.clear();
+    gameOver = false; gameWon = false; firstClick = true;
+    flagCount = 0; seconds = 0;
+    stopTimer();
+    updateCounter(); updateTimer();
+    restartBtn.textContent = '😊';
+    statusBar.textContent = '';
+    statusBar.className = 'status-bar';
+    buildCells();
+  }
+
+  function buildCells() {
+    boardEl.innerHTML = '';
+    cellEls = [];
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        const div = document.createElement('div');
+        div.className = 'cell unrevealed';
+        div.dataset.row = r;
+        div.dataset.col = c;
+        boardEl.appendChild(div);
+        cellEls.push(div);
+      }
+    }
+  }
+
+  function getCell(r, c) { return cellEls[key(r, c)]; }
+
+  function revealCell(r, c) {
+    const k = key(r, c);
+    if (revealed[k] || flagged[k] || gameOver) return;
+
+    if (firstClick) {
+      firstClick = false;
+      generateMines(r, c);
+      startTimer();
+    }
+
+    revealed[k] = true;
+    const el = getCell(r, c);
+
+    if (board[k] === -1) {
+      // Hit mine
+      gameOver = true;
+      stopTimer();
+      el.className = 'cell mine-explode';
+      el.innerHTML = '<span class="mine-icon">💣</span>';
+      restartBtn.textContent = '😵';
+      statusBar.textContent = '游戏失败！';
+      statusBar.className = 'status-bar lose';
+      revealAllMines(k);
+      return;
+    }
+
+    el.className = 'cell revealed';
+    if (board[k] > 0) {
+      el.classList.add('n' + board[k]);
+      el.textContent = board[k];
+    } else {
+      el.textContent = '';
+      // Auto-expand empty cells
+      for (const [nr, nc] of neighbors(r, c)) {
+        revealCell(nr, nc);
+      }
+    }
+
+    checkWin();
+  }
+
+  function revealAllMines(explodeKey) {
+    for (const mk of mineSet) {
+      if (mk === explodeKey) continue;
+      const el = cellEls[mk];
+      if (flagged[mk]) continue; // correctly flagged
+      el.className = 'cell mine-show';
+      el.innerHTML = '<span class="mine-icon">💣</span>';
+    }
+    // Mark wrong flags
+    for (let k = 0; k < ROWS * COLS; k++) {
+      if (flagged[k] && !mineSet.has(k)) {
+        const el = cellEls[k];
+        el.className = 'cell revealed cross-flag';
+        el.textContent = '';
+      }
+    }
+  }
+
+  function toggleFlag(r, c) {
+    const k = key(r, c);
+    if (revealed[k] || gameOver) return;
+
+    if (flagged[k]) {
+      flagged[k] = false;
+      flagCount--;
+      const el = getCell(r, c);
+      el.className = 'cell unrevealed';
+      el.textContent = '';
+    } else {
+      flagged[k] = true;
+      flagCount++;
+      const el = getCell(r, c);
+      el.className = 'cell unrevealed flagged';
+      el.textContent = '';
+    }
+    updateCounter();
+  }
+
+  function checkWin() {
+    let unrevealedSafe = 0;
+    for (let k = 0; k < ROWS * COLS; k++) {
+      if (!mineSet.has(k) && !revealed[k]) unrevealedSafe++;
+    }
+    if (unrevealedSafe === 0) {
+      gameOver = true;
+      gameWon = true;
+      stopTimer();
+      restartBtn.textContent = '😎';
+      statusBar.textContent = '恭喜，游戏胜利！用时 ' + seconds + ' 秒';
+      statusBar.className = 'status-bar win';
+      // Auto-flag remaining mines
+      for (const mk of mineSet) {
+        if (!flagged[mk]) {
+          flagged[mk] = true;
+          flagCount++;
+          const el = cellEls[mk];
+          el.className = 'cell unrevealed flagged';
+          el.textContent = '';
+        }
+      }
+      updateCounter();
+    }
+  }
+
+  // Event delegation
+  boardEl.addEventListener('click', function(e) {
+    const cell = e.target.closest('.cell');
+    if (!cell) return;
+    const r = +cell.dataset.row, c = +cell.dataset.col;
+    revealCell(r, c);
+  });
+
+  boardEl.addEventListener('contextmenu', function(e) {
+    e.preventDefault();
+    const cell = e.target.closest('.cell');
+    if (!cell) return;
+    const r = +cell.dataset.row, c = +cell.dataset.col;
+    toggleFlag(r, c);
+  });
+
+  restartBtn.addEventListener('click', initBoard);
+
+  // Prevent double-click zoom on mobile
+  boardEl.addEventListener('dblclick', function(e) { e.preventDefault(); });
+
+  initBoard();
+})();
+</script>
+</body>
+</html>

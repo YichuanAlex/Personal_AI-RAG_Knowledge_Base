@@ -75,7 +75,7 @@ public final class RestPartitionLoader {
         }
         String address = str(map.get("address"));
         int port = intVal(map.get("port"));
-        return new RestEndpoint(address, port, str(map.get("serviceId")), str(map.get("syncedAt")));
+        return new RestEndpoint(address, port, str(map.get("serviceId")));
     }
 
     @SuppressWarnings("unchecked")

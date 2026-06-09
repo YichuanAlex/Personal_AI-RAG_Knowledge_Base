@@ -4,8 +4,7 @@ package com.winning.ihs.agentrt.rest.model;
 public record RestEndpoint(
         String address,
         int port,
-        String serviceId,
-        String syncedAt
+        String serviceId
 ) {
     public String baseUrl() {
         return "http://" + address + ":" + port;

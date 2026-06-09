@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * Rest 工具运行时 — 加载 dgspace/system/rest，提供搜索与 HTTP 调用。
@@ -37,6 +38,8 @@ public class RestToolService {
     private final Map<String, RestCircuitBreaker> circuitBreakers = new ConcurrentHashMap<>();
     private volatile boolean catalogPresent;
     private volatile int estimatedToolCount = -1;
+    private volatile boolean countsReady;
+    private final AtomicInteger pendingPartitions = new AtomicInteger(0);
 
     public RestToolService() {
         INSTANCE = this;
@@ -63,6 +66,32 @@ public class RestToolService {
         }
         partitions.putAll(RestPartitionLoader.loadAll(props));
         log.info("RestToolService loaded {} partitions (catalogPresent=true)", partitions.size());
+
+        // 后台线程预计算各分区操作数量，避免首次访问时阻塞调用线程
+        countsReady = false;
+        List<RestPartition> callable = partitions.values().stream()
+                .filter(RestPartition::hasEndpoint).toList();
+        pendingPartitions.set(callable.size());
+        if (!callable.isEmpty()) {
+            Thread bgEstimator = new Thread(() -> {
+                int total = 0;
+                for (RestPartition p : callable) {
+                    int count = RestCatalogLoader.countPartitionOperations(props, p.code());
+                    estimatedCountByPartition.put(p.code(), count);
+                    total += count;
+                    pendingPartitions.decrementAndGet();
+                }
+                estimatedToolCount = total;
+                countsReady = true;
+                log.info("Background count estimation done: {} operations across {} partitions",
+                        total, callable.size());
+            }, "rest-count-estimator");
+            bgEstimator.setDaemon(true);
+            bgEstimator.start();
+        } else {
+            estimatedToolCount = 0;
+            countsReady = true;
+        }
     }
 
     public boolean isActive() {
@@ -85,17 +114,10 @@ public class RestToolService {
         return partitions.values().stream().filter(RestPartition::hasEndpoint).toList();
     }
 
-    /** 快速估算可调用操作总数 — 不加载 operations 数组，供 ToolResolver 阈值判断 */
+    /** 快速估算可调用操作总数 — 不加载 operations 数组，供 ToolResolver 阈值判断。
+     * 首次访问如后台预计算未完成，返回 0（不阻塞调用线程）。 */
     public int getEstimatedToolCount() {
-        if (estimatedToolCount >= 0) {
-            return estimatedToolCount;
-        }
-        int total = 0;
-        for (RestPartition p : listCallablePartitions()) {
-            total += getEstimatedCountForPartition(p.code());
-        }
-        estimatedToolCount = total;
-        return total;
+        return countsReady ? estimatedToolCount : 0;
     }
 
     public int getIndexedToolCount() {
@@ -228,8 +250,9 @@ public class RestToolService {
             int opCount = getEstimatedCountForPartition(p.code());
             String endpoint = p.hasEndpoint() ? p.endpoint().baseUrl() : "n/a";
             String summary = p.summary() == null || p.summary().isBlank() ? p.code() : p.summary();
-            sb.append(String.format("%s: ~%d operations, endpoint %s — %s%n",
-                    p.code(), opCount, endpoint, summary));
+            String countStr = countsReady ? String.format("~%d", opCount) : "estimating...";
+            sb.append(String.format("%s: %s operations, endpoint %s — %s%n",
+                    p.code(), countStr, endpoint, summary));
             shown++;
         }
         if (callable.size() > shown) {
@@ -262,8 +285,8 @@ public class RestToolService {
     }
 
     private int getEstimatedCountForPartition(String partitionCode) {
-        return estimatedCountByPartition.computeIfAbsent(partitionCode, code ->
-                RestCatalogLoader.countPartitionOperations(AgentRTProp.INSTANCE, code));
+        Integer cached = estimatedCountByPartition.get(partitionCode);
+        return cached != null ? cached : 0;
     }
 
     private RestCircuitBreaker circuitBreaker(String partitionCode) {

@@ -4,6 +4,7 @@ import {
   sessionAgentDropdownLabel,
   sortSessionDropdownAgents,
 } from "./sortSessionDropdownAgents"
+import { calcSessionDropdownStyle } from "../prompt/calcSessionDropdownStyle"
 
 /** useAgentModelSelector 的参数 */
 export interface UseAgentModelSelectorOptions {
@@ -80,23 +81,11 @@ export function useAgentModelSelector(options: UseAgentModelSelectorOptions) {
     return modelId ?? "默认模型"
   })
 
-  // 下拉框定位计算
-  function calcDropdownStyle(trigger: HTMLElement | null): Record<string, string> {
-    if (!trigger) return { visibility: "hidden" }
-    const rect = trigger.getBoundingClientRect()
-    return {
-      position: "fixed",
-      bottom: `${globalThis.innerHeight - rect.top + 6}px`,
-      left: `${Math.max(0, rect.left)}px`,
-      minWidth: `${Math.max(rect.width, 200)}px`,
-    }
-  }
-
   function toggleAgent() {
     agentDropdownOpen.value = !agentDropdownOpen.value
     if (agentDropdownOpen.value) {
       modelDropdownOpen.value = false
-      agentDropdownStyle.value = calcDropdownStyle(agentTriggerRef.value)
+      agentDropdownStyle.value = calcSessionDropdownStyle(agentTriggerRef.value)
     }
   }
 
@@ -104,7 +93,7 @@ export function useAgentModelSelector(options: UseAgentModelSelectorOptions) {
     modelDropdownOpen.value = !modelDropdownOpen.value
     if (modelDropdownOpen.value) {
       agentDropdownOpen.value = false
-      modelDropdownStyle.value = calcDropdownStyle(modelTriggerRef.value)
+      modelDropdownStyle.value = calcSessionDropdownStyle(modelTriggerRef.value)
     }
   }
 

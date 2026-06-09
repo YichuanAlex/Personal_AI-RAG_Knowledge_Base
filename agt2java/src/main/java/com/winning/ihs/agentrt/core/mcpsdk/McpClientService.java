@@ -339,13 +339,9 @@ public class McpClientService {
             prompts = cache.promptNames();
             resources = cache.resourceNames();
         } else {
-            try {
-                tools = client.listTools().tools().stream().map(McpSchema.Tool::name).collect(Collectors.toList());
-                prompts = client.listPrompts().prompts().stream().map(McpSchema.Prompt::name).collect(Collectors.toList());
-                resources = client.listResources().resources().stream().map(McpSchema.Resource::name).collect(Collectors.toList());
-            } catch (Exception e) {
-                log.warn("Failed to list capabilities for MCP client {}: {}", name, e.getMessage());
-            }
+            try { tools = client.listTools().tools().stream().map(McpSchema.Tool::name).collect(Collectors.toList()); } catch (Exception e) { log.warn("Failed to list tools for MCP client {}: {}", name, e.getMessage()); }
+            try { prompts = client.listPrompts().prompts().stream().map(McpSchema.Prompt::name).collect(Collectors.toList()); } catch (Exception e) { log.debug("MCP client {} does not support prompts/list: {}", name, e.getMessage()); }
+            try { resources = client.listResources().resources().stream().map(McpSchema.Resource::name).collect(Collectors.toList()); } catch (Exception e) { log.debug("MCP client {} does not support resources/list: {}", name, e.getMessage()); }
         }
         return new McpClientInfo(name, config.getType(), "connected", config.getUrl(),
                 configToMap(config), tools, prompts, resources);

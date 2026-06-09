@@ -10,11 +10,10 @@ endpoint:
   address: 172.16.9.107
   port: 1810
   serviceId: winning-winex-mras-aaio-172-16-9-107-1810
-  syncedAt: 2026-06-09T05:10:52.405664Z
 consulServices:
   - winning-amts-mas-mras
-  - winning-business-mras
   - winning-business-bas-mras
+  - winning-business-mras
   - winning-emr-bas-mras
   - winning-emr-mras
   - winning-mas-mras

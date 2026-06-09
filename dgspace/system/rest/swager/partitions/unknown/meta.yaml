@@ -5,5 +5,4 @@ endpoint:
   port: 5000
   serviceId: "winning-cloud-gateway-172-16-9-105-5000"
 swaggerPath: "/v2/api-docs"
-syncedAt: "2026-06-09T05:29:27.467423Z"
 consulHost: "172.16.9.104"

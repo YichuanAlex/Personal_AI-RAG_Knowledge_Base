@@ -5,5 +5,5 @@ endpoint:
   port: 9632
   serviceId: "winning-winex-integration-pbc-172-16-9-105-9632"
 swaggerPath: "/v2/api-docs"
-syncedAt: "2026-06-09T05:30:41.999090Z"
+syncedAt: "2026-06-09T06:14:25.726605Z"
 consulHost: "172.16.9.104"

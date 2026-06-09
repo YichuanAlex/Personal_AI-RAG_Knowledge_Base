@@ -5,6 +5,8 @@ import {
   patchSessionDatasource,
   type SessionDatasourceItem,
 } from "../session/SessionApi"
+import Icon from "../widget/icon/Icon.vue"
+import { calcSessionDropdownStyle } from "./calcSessionDropdownStyle"
 
 const props = defineProps<{
   sessionId?: string
@@ -56,14 +58,7 @@ function toggle() {
   if (!visible.value || loading.value) return
   open.value = !open.value
   if (open.value && triggerRef.value) {
-    const rect = triggerRef.value.getBoundingClientRect()
-    dropdownStyle.value = {
-      position: "fixed",
-      left: `${rect.left}px`,
-      top: `${rect.bottom + 4}px`,
-      minWidth: `${Math.max(rect.width, 160)}px`,
-      zIndex: "9999",
-    }
+    dropdownStyle.value = calcSessionDropdownStyle(triggerRef.value, 160)
   }
 }
 
@@ -98,7 +93,8 @@ watch(
     :disabled="loading"
     @click.stop="toggle()"
   >
-    {{ display }} <span class="session-meta-arrow">▼</span>
+    <span class="session-meta-label">{{ display }}</span>
+    <Icon name="chevron-down" size="small" class="session-meta-chevron" />
   </button>
   <Teleport to="body">
     <div

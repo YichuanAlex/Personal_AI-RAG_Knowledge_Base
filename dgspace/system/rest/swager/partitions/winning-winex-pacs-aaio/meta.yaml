@@ -5,5 +5,5 @@ endpoint:
   port: 9400
   serviceId: "winning-winex-pacs-aaio-172-16-9-65-9400"
 swaggerPath: "/v2/api-docs"
-syncedAt: "2026-06-09T05:11:12.470388Z"
+syncedAt: "2026-06-09T06:23:03.750335Z"
 consulHost: "172.16.9.104"

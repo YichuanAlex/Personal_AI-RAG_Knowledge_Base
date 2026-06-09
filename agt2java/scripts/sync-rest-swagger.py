@@ -13,7 +13,6 @@ import re
 import sys
 import urllib.error
 import urllib.request
-from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]  # agentrt/
@@ -187,7 +186,6 @@ def update_partition_endpoint(partition_file: Path, endpoint: dict) -> None:
         f"  address: {endpoint['address']}\n"
         f"  port: {endpoint['port']}\n"
         f"  serviceId: {endpoint.get('serviceId', '')}\n"
-        f"  syncedAt: {datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')}\n"
     )
     if "endpoint:" in text:
         text = re.sub(r"endpoint:\n(?:  .+\n)+", block, text)
@@ -223,7 +221,6 @@ def sync_partition(code: str, part: dict, partition_file: Path) -> dict:
         "regFrom": part.get("regFrom", code),
         "endpoint": endpoint,
         "swaggerPath": SWAGGER_PATH,
-        "syncedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "consulHost": CONSUL_HOST,
     }
     (out_dir / "meta.yaml").write_text(yaml_dump(meta), encoding="utf-8")
@@ -314,7 +311,6 @@ def main() -> int:
 
     index = {
         "apiVersion": "agentrt.rest-swagger-sync/v1",
-        "syncedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "consul": f"{CONSUL_HOST}:{CONSUL_PORT}",
         "outputDir": "dgspace/system/rest/swager/partitions",
         "partitions": results,

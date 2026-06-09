@@ -15,7 +15,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.MessageDigest;
-import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HexFormat;
 import java.util.LinkedHashMap;
@@ -71,7 +70,6 @@ public final class RestSwaggerCatalogSync {
         }
         Map<String, Object> index = new LinkedHashMap<>();
         index.put("apiVersion", "agentrt.rest-swagger-sync/v1");
-        index.put("syncedAt", Instant.now().toString());
         index.put("consul", consul.getHost() + ":" + consul.getPort());
         index.put("outputDir", "dgspace/system/rest/swager/partitions");
         index.put("partitions", results);
@@ -103,12 +101,11 @@ public final class RestSwaggerCatalogSync {
                 errors.add("no ServiceAddress/ServicePort");
                 return result;
             }
-            String syncedAt = Instant.now().toString();
-            RestPartitionYamlWriter.updateEndpoint(partitionFile, endpoint, syncedAt);
+            RestPartitionYamlWriter.updateEndpoint(partitionFile, endpoint);
 
             Path outDir = RestResourcePaths.swagerRoot(props).resolve("partitions").resolve(code);
             Files.createDirectories(outDir);
-            writePartitionMeta(outDir, part, endpoint, syncedAt);
+            writePartitionMeta(outDir, part, endpoint);
 
             String base = endpoint.address() + ":" + endpoint.port();
             RestConsulClient.HttpJsonResponse resourcesResp =
@@ -181,14 +178,13 @@ public final class RestSwaggerCatalogSync {
     }
 
     private void writePartitionMeta(Path outDir, RestPartition part,
-                                    RestConsulClient.ConsulServiceInstance endpoint, String syncedAt)
+                                    RestConsulClient.ConsulServiceInstance endpoint)
             throws Exception {
         Map<String, Object> meta = new LinkedHashMap<>();
         meta.put("code", part.code());
         meta.put("regFrom", part.regFrom());
         meta.put("endpoint", endpointMeta(endpoint));
         meta.put("swaggerPath", sync.getSwaggerPath());
-        meta.put("syncedAt", syncedAt);
         meta.put("consulHost", consul.getHost());
         Files.writeString(outDir.resolve("meta.yaml"), yamlDump(meta));
     }

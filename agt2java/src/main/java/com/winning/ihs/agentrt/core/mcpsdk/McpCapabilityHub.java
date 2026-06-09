@@ -166,22 +166,38 @@ class McpCapabilityHub {
         List<McpToolInfo> toolInfos = new ArrayList<>();
         List<org.springframework.ai.tool.ToolCallback> toolCallbacks = new ArrayList<>();
         List<String> toolNames = new ArrayList<>();
+        List<String> promptNames = new ArrayList<>();
+        List<String> resourceNames = new ArrayList<>();
 
-        for (McpSchema.Tool tool : client.listTools().tools()) {
-            String toolKey = sanitize(name) + "_" + sanitize(tool.name());
-            toolNames.add(tool.name());
-            Map<String, Object> schema = extractInputSchema(tool);
-            toolInfos.add(new McpToolInfo(toolKey, tool.name(), name, tool.description(), schema));
-            toolCallbacks.add(new McpToolCallback(name, client, tool, toolKey,
-                    clients, reconnectManager::handleRuntimeDisconnect));
+        try {
+            for (McpSchema.Tool tool : client.listTools().tools()) {
+                String toolKey = sanitize(name) + "_" + sanitize(tool.name());
+                toolNames.add(tool.name());
+                Map<String, Object> schema = extractInputSchema(tool);
+                toolInfos.add(new McpToolInfo(toolKey, tool.name(), name, tool.description(), schema));
+                toolCallbacks.add(new McpToolCallback(name, client, tool, toolKey,
+                        clients, reconnectManager::handleRuntimeDisconnect));
+            }
+        } catch (Exception e) {
+            log.error("Failed to list tools for MCP {}: {}", name, e.getMessage());
+            throw e;
         }
 
-        List<String> promptNames = client.listPrompts().prompts().stream()
-                .map(McpSchema.Prompt::name)
-                .collect(Collectors.toList());
-        List<String> resourceNames = client.listResources().resources().stream()
-                .map(McpSchema.Resource::name)
-                .collect(Collectors.toList());
+        try {
+            promptNames = client.listPrompts().prompts().stream()
+                    .map(McpSchema.Prompt::name)
+                    .collect(Collectors.toList());
+        } catch (Exception e) {
+            log.debug("MCP {} does not support prompts/list (non-fatal): {}", name, e.getMessage());
+        }
+
+        try {
+            resourceNames = client.listResources().resources().stream()
+                    .map(McpSchema.Resource::name)
+                    .collect(Collectors.toList());
+        } catch (Exception e) {
+            log.debug("MCP {} does not support resources/list (non-fatal): {}", name, e.getMessage());
+        }
 
         return new ServerCapabilityCache(
                 List.copyOf(toolInfos),

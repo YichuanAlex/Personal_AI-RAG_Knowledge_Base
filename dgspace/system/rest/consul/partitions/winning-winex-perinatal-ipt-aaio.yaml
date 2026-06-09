@@ -10,10 +10,9 @@ endpoint:
   address: 172.16.9.107
   port: 9030
   serviceId: winning-winex-perinatal-ipt-aaio-172-16-9-107-9030
-  syncedAt: 2026-06-09T05:11:14.087031Z
 consulServices:
   - winning-winex-inpatient-perinatal
   - winning-winex-perinatal-ipt
+  - winning-winex-perinatal-ipt-aaio
   - winning-winex-perinatal-report
   - winning-winex-perinatal-report-aaio
-  - winning-winex-perinatal-ipt-aaio

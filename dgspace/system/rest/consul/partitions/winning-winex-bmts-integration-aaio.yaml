@@ -10,7 +10,6 @@ endpoint:
   address: 172.16.9.105
   port: 9690
   serviceId: winning-winex-bmts-integration-aaio-172-16-9-105-9690
-  syncedAt: 2026-06-09T05:29:28.232768Z
 consulServices:
   - winning-amts-execution-report
   - winning-bas-mdm-login
@@ -22,12 +21,12 @@ consulServices:
   - winning-mas-applyform
   - winning-mas-cooperation-config
   - winning-mas-inpatient-mdm
-  - winning-mds-applyform
   - winning-mas-service-manage
+  - winning-mds-applyform
   - winning-mds-cooperation-config
   - winning-mds-inpatient-mdm
-  - winning-mds-service-manage
   - winning-mds-report
+  - winning-mds-service-manage
   - winning-mras-mas-admin
   - winning-mras-mds-admin
   - winning-pmts-cooperation-basic
@@ -35,10 +34,10 @@ consulServices:
   - winning-winex-bos-gateway
   - winning-winex-clinical-config-aaio
   - winning-winex-critical-report
-  - winning-winex-mdm-aaio
   - winning-winex-login
+  - winning-winex-mdm-aaio
   - winning-winex-mras-clinical-admin
-  - winning-winex-report-outernal
   - winning-winex-portal-service-manage
-  - winning-winex-report-internal
   - winning-winex-report-config
+  - winning-winex-report-internal
+  - winning-winex-report-outernal

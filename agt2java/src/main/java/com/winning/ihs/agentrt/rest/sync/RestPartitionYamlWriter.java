@@ -35,12 +35,11 @@ final class RestPartitionYamlWriter {
             sb.append("  address: ").append(existing.endpoint().address()).append('\n');
             sb.append("  port: ").append(existing.endpoint().port()).append('\n');
             sb.append("  serviceId: ").append(existing.endpoint().serviceId()).append('\n');
-            if (existing.endpoint().syncedAt() != null && !existing.endpoint().syncedAt().isBlank()) {
-                sb.append("  syncedAt: ").append(existing.endpoint().syncedAt()).append('\n');
-            }
         }
         sb.append("consulServices:\n");
-        for (String svc : draft.services()) {
+        List<String> sortedServices = new ArrayList<>(draft.services());
+        java.util.Collections.sort(sortedServices);
+        for (String svc : sortedServices) {
             sb.append("  - ").append(svc).append('\n');
         }
         Files.writeString(file, sb.toString());
@@ -70,7 +69,7 @@ final class RestPartitionYamlWriter {
         Files.writeString(file, sb.toString());
     }
 
-    static void updateEndpoint(Path file, RestConsulClient.ConsulServiceInstance endpoint, String syncedAt)
+    static void updateEndpoint(Path file, RestConsulClient.ConsulServiceInstance endpoint)
             throws IOException {
         if (!Files.isRegularFile(file)) {
             return;
@@ -79,8 +78,7 @@ final class RestPartitionYamlWriter {
         String block = "endpoint:\n"
                 + "  address: " + endpoint.address() + "\n"
                 + "  port: " + endpoint.port() + "\n"
-                + "  serviceId: " + endpoint.serviceId() + "\n"
-                + "  syncedAt: " + syncedAt + "\n";
+                + "  serviceId: " + endpoint.serviceId() + "\n";
         if (text.contains("endpoint:")) {
             text = text.replaceAll("endpoint:\\n(?:  .+\\n)+", block);
         } else {
