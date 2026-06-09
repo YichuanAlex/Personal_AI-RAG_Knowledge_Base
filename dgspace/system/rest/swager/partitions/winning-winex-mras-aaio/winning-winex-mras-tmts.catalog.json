@@ -5,7 +5,6 @@
     "version" : "1.0",
     "title" : "Winning Doc"
   },
-  "host" : "172.16.9.107:1810",
   "basePath" : "/",
   "pathCount" : 319,
   "operationCount" : 319,
@@ -21027,6 +21026,6 @@
     } ]
   } ],
   "group" : "winning-winex-mras-tmts",
-  "sourceUrl" : "http://172.16.9.107:1810/v2/api-docs?group=winning-winex-mras-tmts",
+  "sourceUrl" : "/v2/api-docs?group=winning-winex-mras-tmts",
   "contentHash" : "778c9841d60d4036"
 }
