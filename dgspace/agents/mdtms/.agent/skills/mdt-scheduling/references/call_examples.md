@@ -1,12 +1,12 @@
 # 调用示例
 
-> **版本**: v2.0.0
-> **更新日期**: 2026-05-15
-> **主要变更**: 排班数据从slots时间段改为全天/上午/下午/无排班类型
+> **版本**: v2.1.0
+> **更新日期**: 2026-05-22
+> **主要变更**: 新增 consultation_teams_query_by_application MCP工具示例（返回预计算time/timeText）
 
 ---
 
-## 示例1: 冠心病团队排期（分支1·固定团队）
+## 示例1: 冠心病团队排期（分支1·固定团队·MCP预计算排班）
 
 ```
 用户: 我要为患者预约会诊，冠心病，下周
@@ -15,34 +15,43 @@
   Step 0: 初始化本体查询
   Step 1: 提取 patientName=张三, disease=冠心病, preferred_time=下周
   Step 2: check_fixed_team → TEAM_CARDIO_001 → has_team=true
+  Step 3: MCP consultation_teams_query_by_application(applicationId)
+    → 返回:
+      {
+        "initialDiagnosisCode": "I25.1",
+        "initialDiagnosisName": "冠心病",
+        "teams": [
+          {
+            "teamId": "TEAM_CARDIO_001",
+            "teamName": "心血管疑难病会诊团队",
+            "time": "2026-05-19 14:00",
+            "timeText": "周一下午14:00",
+            "location": "MDT会议室A",
+            "doctors": [
+              {"dept": "心内科", "doctorId": "365887153697406977", "doctorName": "主任医师(cs006)", "role": "B角"},
+              {"dept": "心外科", "doctorId": "365887299726295041", "doctorName": "心外专家A", "role": "A角"}
+            ]
+          }
+        ],
+        "selectedTeam": "TEAM_CARDIO_001"
+      }
+    → time/timeText 由后端预计算（排班交集，已排除会诊/手术/请假/会议占用）
+    → AI无需再手动调用 query_schedule
   分支1: 团队科室固定，跳过 Step 4
-  Step 5:
-    → 读取 data/outpatient_schedule.json
-    → 查询团队医生排班类型
-    → 推理步骤:
-       ├─ 心内科A角(cs006)周一排班=全天 → 周一不可预约MDT
-       ├─ 心内科A角(cs006)周二排班=上午 → 周二下午可预约MDT
-       ├─ 心内科B角(cs005)周一排班=上午 → 周一下午可预约MDT
-       ├─ 心外科A角周一排班=上午 → 周一下午可预约MDT
-       ├─ 心外科B角周一下午排班=下午 → 周一上午可预约MDT
-       └─ 取所有专家可预约时段交集 → 周一下午（心内科B角+心外科A角可用）
   Step 6: 输出排期方案
 
 输出:
 【会诊排期方案】
 状态: 待准备
-时间: 2026-05-19 14:00-17:00（周一下午）
+时间: 2026-05-19 14:00（周一下午）
 团队: 心血管疑难病会诊团队(TEAM_CARDIO_001)
 参与专家:
-  - 心内科: 副主任医师(cs005)（B角替补，A角全天门诊）
-  - 心外科: 心外专家A（A角，下午无门诊）
-备选时间:
-  方案1: 2026-05-20 14:00-17:00（周二下午，心内科A角上午门诊→下午可用）
+  - 心内科: 主任医师(cs006)（B角替补）
+  - 心外科: 心外专家A（A角）
 排期说明:
-  - 心内科A角周一排班=全天 → 整天不可预约，使用B角替补
-  - 心内科B角周一排班=上午 → 下午14:00-17:00可预约
-  - 心外科A角周一排班=上午 → 下午14:00-17:00可预约
-  - 共同可预约时段: 周一下午14:00-17:00
+  - 排班数据由后端预计算（已排除门诊/会诊/手术/请假/会议占用）
+  - 周一下午14:00为团队共同可预约时段
+数据来源: MCP consultation_teams_query_by_application
 ```
 
 ---

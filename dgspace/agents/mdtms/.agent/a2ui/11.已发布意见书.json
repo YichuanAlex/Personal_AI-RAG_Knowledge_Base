@@ -1,0 +1,98 @@
+{
+  "surfaceId": "published_opinion",
+  "catalogMeta": {
+    "description": "只读浏览已发布并写入归档的会诊意见书（待归档399825210/已归档399825211）；勿用于编辑、发布或清空",
+    "keywords": [
+      "查看已发布意见书",
+      "只读归档意见书",
+      "归档阶段浏览",
+      "待归档只读查看",
+      "已归档只读查看",
+      "浏览归档意见书"
+    ],
+    "stage": "archive",
+    "statusCode": "399825210",
+    "mode": "blocking"
+  },
+  "components": [
+    {
+      "id": "col_root",
+      "component": "WCol",
+      "tag": "div",
+      "span": 24,
+      "children": [
+        "row_hint",
+        "row_editor"
+      ]
+    },
+    {
+      "id": "row_hint",
+      "component": "WRow",
+      "tag": "div",
+      "gutter": 0,
+      "justify": "start",
+      "align": "top",
+      "children": [
+        "text_hint"
+      ]
+    },
+    {
+      "id": "text_hint",
+      "component": "WText",
+      "text": {
+        "path": "/hintMessage"
+      },
+      "style": {
+        "padding": "24px 12px",
+        "color": "#666",
+        "lineHeight": "1.6",
+        "fontSize": "14px"
+      }
+    },
+    {
+      "id": "row_editor",
+      "component": "WRow",
+      "tag": "div",
+      "gutter": 0,
+      "justify": "start",
+      "align": "top",
+      "children": [
+        "editor_main"
+      ]
+    },
+    {
+      "id": "editor_main",
+      "component": "PangoEditor",
+      "domId": {
+        "path": "/pgEditorDomId"
+      },
+      "options": {
+        "workMode": "Browse",
+        "config": {
+          "toolbarConfig": []
+        },
+        "showWordNum": false,
+        "showWorkMode": false,
+        "showZoom": false,
+        "showPageNum": false
+      },
+      "type": "FileOpen",
+      "param": {
+        "path": "/pgePArr"
+      }
+    }
+  ],
+  "sessionCtxParams": [
+    {
+      "name": "applicationId",
+      "type": "string",
+      "desc": "会诊申请ID"
+    }
+  ],
+  "loadEventHandler": {
+    "url": "/apimdt/api/mdt/biz/consultation/record/archive/load",
+    "desc": "按会诊申请ID查询MDT_ARRANGEMENT_ARCHIVE.ARCHIVE_CONTENT进行只读渲染；无/多条会诊安排时返回hintMessage文本提示"
+  }
+}
+
+

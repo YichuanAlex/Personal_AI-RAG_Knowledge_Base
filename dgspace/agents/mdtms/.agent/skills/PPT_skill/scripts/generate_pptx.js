@@ -58,10 +58,30 @@ if (!cli.dataFile) {
 // 3. 数据加载
 // ============================================================
 
-const inputData = JSON.parse(fs.readFileSync(cli.dataFile, "utf-8"));
+let inputData;
+try {
+  inputData = JSON.parse(fs.readFileSync(cli.dataFile, "utf-8"));
+} catch (parseErr) {
+  console.error("\n❌ JSON 解析失败！");
+  console.error("文件: " + cli.dataFile);
+  console.error("错误: " + parseErr.message);
+  console.error("\n常见问题:");
+  console.error("  1. JSON 字符串内使用了中文引号 \"\" → 改为英文双引号 \"\" 或转义 \\\"");
+  console.error("  2. 字符串未用英文双引号包裹 → 确保所有字符串用 \" 包裹");
+  console.error("  3. 特殊字符未转义 → 引号用 \\\"，反斜杠用 \\，换行用 \\n");
+  console.error("\n请检查输入 JSON 文件格式后重新运行。");
+  process.exit(1);
+}
 const patients = inputData.patients || [];
 const generateDate = inputData.generateDate || new Date().toISOString().slice(0, 10);
-const outDir = cli.outputDir || inputData.outputDir || config.output.directory;
+const projectRoot = path.resolve(path.dirname(config.output.directory));
+const candidateDir = path.resolve(cli.outputDir || inputData.outputDir || config.output.directory);
+const rel = path.relative(projectRoot, candidateDir);
+const isWithinProject = rel !== "" && !rel.startsWith("..") && !path.isAbsolute(rel);
+const outDir = isWithinProject ? candidateDir : config.output.directory;
+if (!isWithinProject) {
+  console.warn(`[WARNING] Output path "${cli.outputDir || inputData.outputDir}" is outside project workspace. Falling back to: ${config.output.directory}`);
+}
 
 if (!fs.existsSync(outDir)) fs.mkdirSync(outDir, { recursive: true });
 
@@ -138,6 +158,60 @@ function buildTextArray(lines, baseFontSize) {
   });
 }
 
+/** 估算文本在卡片中需要的行数（用于溢出检测） */
+function estimateLines(items, avgCharsPerLine) {
+  if (!items || !Array.isArray(items)) return 0;
+  const charsPerLine = avgCharsPerLine || 22; // 默认值基于双卡片布局（每行22字符）
+  let totalLines = 0;
+  items.forEach(item => {
+    if (typeof item === "string") {
+      totalLines += Math.ceil(item.length / charsPerLine);
+    } else if (item && item.text) {
+      totalLines += Math.ceil(item.text.length / charsPerLine);
+    }
+  });
+  return totalLines;
+}
+
+/** 检测内容是否会溢出卡片，返回需要拆分的数量 */
+function checkOverflow(items, maxLines, avgCharsPerLine) {
+  const estimatedLines = estimateLines(items, avgCharsPerLine);
+  return {
+    willOverflow: estimatedLines > maxLines,
+    estimatedLines,
+    overflowLines: estimatedLines - maxLines
+  };
+}
+
+/** 将内容拆分为多页，每页不超过maxLines */
+function splitContentByLines(items, maxLines, avgCharsPerLine) {
+  const pages = [];
+  let currentPage = [];
+  let currentLines = 0;
+  const charsPerLine = avgCharsPerLine || 22; // 默认值基于双卡片布局（每行22字符）
+
+  items.forEach(item => {
+    const itemLines = typeof item === "string" 
+      ? Math.ceil(item.length / charsPerLine)
+      : (item && item.text ? Math.ceil(item.text.length / charsPerLine) : 1);
+    
+    if (currentLines + itemLines > maxLines && currentPage.length > 0) {
+      pages.push(currentPage);
+      currentPage = [];
+      currentLines = 0;
+    }
+    
+    currentPage.push(item);
+    currentLines += itemLines;
+  });
+
+  if (currentPage.length > 0) {
+    pages.push(currentPage);
+  }
+
+  return pages;
+}
+
 // ============================================================
 // 5. 通用 Slide 构建函数
 // ============================================================
@@ -149,14 +223,63 @@ function addPageTitle(slide, title) {
   slide.addText(title, { x: t.x, y: t.y, w: t.w, h: t.h, fontSize: FS.pageTitle, fontFace: FONT, color: C.navy, bold: true });
 }
 
-/** 双卡片 Slide */
+/** 双卡片 Slide（支持内容溢出自动拆页） */
 function addDualCardSlide(pres, pageTitle, leftTitle, leftItems, leftAccentColor, rightTitle, rightItems, rightAccentColor) {
+  const lc = L.dualCard;
+  // 精确计算：内容区域高度3.15英寸，每行高度13pt*1.4/72≈0.25英寸，理论12行，安全边距取9行
+  // 双卡片宽度4.2英寸，减去边距约3.9英寸，13pt中文字符宽度约0.18英寸，每行约22字符
+  const maxLines = 9;
+  const charsPerLine = 22;
+
+  // 检测左右卡片是否溢出
+  const leftOverflow = checkOverflow(leftItems, maxLines, charsPerLine);
+  const rightOverflow = checkOverflow(rightItems, maxLines, charsPerLine);
+
+  // 如果任一卡片溢出，拆分内容
+  if (leftOverflow.willOverflow || rightOverflow.willOverflow) {
+    const leftPages = leftOverflow.willOverflow 
+      ? splitContentByLines(leftItems, maxLines, charsPerLine) 
+      : [leftItems];
+    const rightPages = rightOverflow.willOverflow 
+      ? splitContentByLines(rightItems, maxLines, charsPerLine) 
+      : [rightItems];
+
+    // 生成多页
+    const totalPages = Math.max(leftPages.length, rightPages.length);
+    for (let p = 0; p < totalPages; p++) {
+      const slide = pres.addSlide();
+      addPageTitle(slide, p === 0 ? pageTitle : pageTitle + "（续" + (p + 1) + "）");
+
+      const leftContent = leftPages[p] || [{ text: "（续见前页）", options: { fontSize: FS.cardBody, color: C.gray } }];
+      const rightContent = rightPages[p] || [{ text: "（续见前页）", options: { fontSize: FS.cardBody, color: C.gray } }];
+
+      const makeCard = (cardX, titleX, bodyX, cardW, title, items, accentColor) => {
+        slide.addShape(pres.shapes.RECTANGLE, { x: cardX, y: lc.left.y, w: cardW, h: lc.left.h, fill: { color: C.white }, line: { color: "E0E0E0", width: 0.5 } });
+        slide.addShape(pres.shapes.RECTANGLE, { x: cardX, y: lc.left.y, w: 0.06, h: lc.left.h, fill: { color: accentColor } });
+        slide.addText(title, { x: titleX, y: lc.cardTitle.y, w: cardW - lc.left.textInset - 0.06, h: lc.cardTitle.h, fontSize: FS.cardTitle, fontFace: FONT, color: accentColor, bold: true });
+
+        const textItems = (items || []).map((item, i) => {
+          if (typeof item === "string") return { text: item, options: { breakLine: i < items.length - 1, fontSize: FS.cardBody } };
+          return { ...item, options: { ...item.options, breakLine: i < items.length - 1 } };
+        });
+        slide.addText(textItems, { x: bodyX, y: lc.cardBody.y, w: cardW - lc.left.textInset - 0.06, h: lc.cardBody.h, fontFace: FONT, color: C.darkText, lineSpacingMultiple: config.font.paragraph.lineSpacingMultiple, valign: "top" });
+      };
+
+      const insetX = lc.left.x + lc.left.textInset;
+      makeCard(lc.left.x, insetX, insetX, lc.left.w, leftTitle, leftContent, leftAccentColor || C.accent);
+
+      const rInsetX = lc.right.x + lc.right.textInset;
+      makeCard(lc.right.x, rInsetX, rInsetX, lc.right.w, rightTitle, rightContent, rightAccentColor || C.orange);
+    }
+    return; // 已生成多页，直接返回
+  }
+
+  // 正常情况：单页
   const slide = pres.addSlide();
   addPageTitle(slide, pageTitle);
 
-  const lc = L.dualCard;
   const makeCard = (cardX, titleX, bodyX, cardW, title, items, accentColor) => {
-    slide.addShape(pres.shapes.RECTANGLE, { x: cardX, y: lc.left.y, w: cardW, h: lc.left.h, fill: { color: C.white }, shadow: SHADOW });
+    slide.addShape(pres.shapes.RECTANGLE, { x: cardX, y: lc.left.y, w: cardW, h: lc.left.h, fill: { color: C.white }, line: { color: "E0E0E0", width: 0.5 } });
     slide.addShape(pres.shapes.RECTANGLE, { x: cardX, y: lc.left.y, w: 0.06, h: lc.left.h, fill: { color: accentColor } });
     slide.addText(title, { x: titleX, y: lc.cardTitle.y, w: cardW - lc.left.textInset - 0.06, h: lc.cardTitle.h, fontSize: FS.cardTitle, fontFace: FONT, color: accentColor, bold: true });
 
@@ -164,7 +287,7 @@ function addDualCardSlide(pres, pageTitle, leftTitle, leftItems, leftAccentColor
       if (typeof item === "string") return { text: item, options: { breakLine: i < items.length - 1, fontSize: FS.cardBody } };
       return { ...item, options: { ...item.options, breakLine: i < items.length - 1 } };
     });
-    slide.addText(textItems, { x: bodyX, y: lc.cardBody.y, w: cardW - lc.left.textInset - 0.06, h: lc.cardBody.h, fontFace: FONT, color: C.darkText, lineSpacingMultiple: config.font.paragraph.lineSpacingMultiple });
+    slide.addText(textItems, { x: bodyX, y: lc.cardBody.y, w: cardW - lc.left.textInset - 0.06, h: lc.cardBody.h, fontFace: FONT, color: C.darkText, lineSpacingMultiple: config.font.paragraph.lineSpacingMultiple, valign: "top" });
   };
 
   const insetX = lc.left.x + lc.left.textInset;
@@ -176,37 +299,117 @@ function addDualCardSlide(pres, pageTitle, leftTitle, leftItems, leftAccentColor
   return slide;
 }
 
-/** 单卡片 Slide（宽卡片） */
+/** 单卡片 Slide（宽卡片，支持溢出检测） */
 function addSingleCardSlide(pres, pageTitle, cardTitle, items, accentColor) {
+  const sc = L.singleCard;
+  // 精确计算：内容区域高度3.15英寸，每行高度13pt*1.4/72≈0.25英寸，理论12行，安全边距取9行
+  // 单卡片宽度8.8英寸，减去边距约8.4英寸，13pt中文字符宽度约0.18英寸，每行约47字符
+  const maxLines = 9;
+  const charsPerLine = 47;
+
+  // 检测溢出
+  const overflow = checkOverflow(items, maxLines, charsPerLine);
+
+  if (overflow.willOverflow) {
+    // 拆分内容为多页
+    const pages = splitContentByLines(items, maxLines, charsPerLine);
+    
+    pages.forEach((pageItems, p) => {
+      const slide = pres.addSlide();
+      addPageTitle(slide, p === 0 ? pageTitle : pageTitle + "（续" + (p + 1) + "）");
+
+      slide.addShape(pres.shapes.RECTANGLE, { x: sc.rect.x, y: sc.rect.y, w: sc.rect.w, h: sc.rect.h, fill: { color: C.white }, line: { color: "E0E0E0", width: 0.5 } });
+      slide.addShape(pres.shapes.RECTANGLE, { x: sc.rect.x, y: sc.rect.y, w: 0.06, h: sc.rect.h, fill: { color: accentColor || C.accent } });
+
+      const insetX = sc.rect.x + sc.rect.textInset;
+      slide.addText(p === 0 ? cardTitle : cardTitle + "（续）", { x: insetX, y: sc.cardTitle.y, w: sc.rect.w - sc.rect.textInset - 0.06, h: sc.cardTitle.h, fontSize: FS.cardTitle, fontFace: FONT, color: accentColor || C.accent, bold: true });
+
+      const textItems = buildTextArray(pageItems, FS.cardBody);
+      slide.addText(textItems, { x: insetX, y: sc.cardBody.y, w: sc.rect.w - sc.rect.textInset - 0.06, h: sc.cardBody.h, fontFace: FONT, color: C.darkText, lineSpacingMultiple: config.font.paragraph.lineSpacingMultiple, valign: "top" });
+    });
+    return;
+  }
+
+  // 正常情况：单页
   const slide = pres.addSlide();
   addPageTitle(slide, pageTitle);
 
-  const sc = L.singleCard;
-  slide.addShape(pres.shapes.RECTANGLE, { x: sc.rect.x, y: sc.rect.y, w: sc.rect.w, h: sc.rect.h, fill: { color: C.white }, shadow: SHADOW });
+  slide.addShape(pres.shapes.RECTANGLE, { x: sc.rect.x, y: sc.rect.y, w: sc.rect.w, h: sc.rect.h, fill: { color: C.white }, line: { color: "E0E0E0", width: 0.5 } });
   slide.addShape(pres.shapes.RECTANGLE, { x: sc.rect.x, y: sc.rect.y, w: 0.06, h: sc.rect.h, fill: { color: accentColor || C.accent } });
 
   const insetX = sc.rect.x + sc.rect.textInset;
   slide.addText(cardTitle, { x: insetX, y: sc.cardTitle.y, w: sc.rect.w - sc.rect.textInset - 0.06, h: sc.cardTitle.h, fontSize: FS.cardTitle, fontFace: FONT, color: accentColor || C.accent, bold: true });
 
   const textItems = buildTextArray(items, FS.cardBody);
-  slide.addText(textItems, { x: insetX, y: sc.cardBody.y, w: sc.rect.w - sc.rect.textInset - 0.06, h: sc.cardBody.h, fontFace: FONT, color: C.darkText, lineSpacingMultiple: config.font.paragraph.lineSpacingMultiple });
+  slide.addText(textItems, { x: insetX, y: sc.cardBody.y, w: sc.rect.w - sc.rect.textInset - 0.06, h: sc.cardBody.h, fontFace: FONT, color: C.darkText, lineSpacingMultiple: config.font.paragraph.lineSpacingMultiple, valign: "top" });
 
   return slide;
 }
 
-/** 三列卡片 Slide（深色背景） */
+/** 三列卡片 Slide（深色背景，支持溢出检测） */
 function addTripleCardSlide(pres, pageTitle, cards, isDark) {
-  const slide = pres.addSlide();
   const bgColor = isDark ? C.navy : C.cardBg;
   const titleColor = isDark ? C.white : C.navy;
+  const sc = L.summaryCards;
+  // 精确计算：内容区域高度3.15英寸，每行高度12pt*1.4/72≈0.23英寸，理论13行，安全边距取8行
+  // 三列卡片宽度2.7英寸，减去边距约2.4英寸，12pt中文字符宽度约0.17英寸，每行约14字符
+  const maxLines = 8;
+  const charsPerLine = 14;
+
+  // 检测是否有卡片溢出
+  const overflowCards = cards.map(card => ({
+    ...card,
+    overflow: checkOverflow(card.items, maxLines, charsPerLine)
+  }));
+
+  const hasOverflow = overflowCards.some(c => c.overflow.willOverflow);
+
+  if (hasOverflow) {
+    // 有溢出时，拆分卡片内容
+    const splitCards = overflowCards.map(card => ({
+      ...card,
+      pages: card.overflow.willOverflow 
+        ? splitContentByLines(card.items, maxLines, charsPerLine) 
+        : [card.items]
+    }));
+
+    const maxPages = Math.max(...splitCards.map(c => c.pages.length));
+
+    for (let p = 0; p < maxPages; p++) {
+      const slide = pres.addSlide();
+      slide.background = { color: bgColor };
+      const t = L.pageTitle;
+      slide.addText(p === 0 ? pageTitle : pageTitle + "（续" + (p + 1) + "）", { x: t.x, y: t.y, w: t.w, h: t.h, fontSize: FS.pageTitle, fontFace: FONT, color: titleColor, bold: true });
+
+      splitCards.forEach((card, i) => {
+        const xp = sc.positions[i] || (0.6 + i * 3.1);
+        const pageItems = card.pages[p] || [{ text: "（续见前页）", options: { fontSize: FS.cardBody - 1, color: C.gray } }];
+
+        slide.addShape(pres.shapes.RECTANGLE, { x: xp, y: 1.1, w: sc.width, h: sc.height, fill: { color: C.white }, line: { color: "E0E0E0", width: 0.5 } });
+        slide.addShape(pres.shapes.RECTANGLE, { x: xp, y: 1.1, w: sc.barWidth, h: sc.height, fill: { color: card.color || C.accent } });
+
+        const tx = xp + sc.textInset;
+        slide.addText(card.title, { x: tx, y: sc.cardTitle.y, w: sc.width - sc.textInset - sc.barWidth, h: sc.cardTitle.h, fontSize: FS.cardTitle, fontFace: FONT, color: card.color || C.accent, bold: true });
+
+        const items = (pageItems || []).map((item, j) => {
+          if (typeof item === "string") return { text: item, options: { bullet: true, breakLine: j < pageItems.length - 1, fontSize: FS.cardBody - 1 } };
+          return { ...item, options: { ...item.options, bullet: item.options?.bullet !== false, breakLine: j < pageItems.length - 1 } };
+        });
+        slide.addText(items, { x: tx, y: sc.cardBody.y, w: sc.width - sc.textInset - sc.barWidth, h: sc.cardBody.h, fontFace: FONT, color: C.darkText, lineSpacingMultiple: config.font.paragraph.lineSpacingMultiple, valign: "top" });
+      });
+    }
+    return;
+  }
+
+  // 正常情况：单页
+  const slide = pres.addSlide();
   slide.background = { color: bgColor };
   const t = L.pageTitle;
   slide.addText(pageTitle, { x: t.x, y: t.y, w: t.w, h: t.h, fontSize: FS.pageTitle, fontFace: FONT, color: titleColor, bold: true });
 
-  const sc = L.summaryCards;
   cards.forEach((card, i) => {
     const xp = sc.positions[i] || (0.6 + i * 3.1);
-    slide.addShape(pres.shapes.RECTANGLE, { x: xp, y: 1.1, w: sc.width, h: sc.height, fill: { color: C.white }, shadow: SHADOW });
+    slide.addShape(pres.shapes.RECTANGLE, { x: xp, y: 1.1, w: sc.width, h: sc.height, fill: { color: C.white }, line: { color: "E0E0E0", width: 0.5 } });
     slide.addShape(pres.shapes.RECTANGLE, { x: xp, y: 1.1, w: sc.barWidth, h: sc.height, fill: { color: card.color || C.accent } });
 
     const tx = xp + sc.textInset;
@@ -216,7 +419,7 @@ function addTripleCardSlide(pres, pageTitle, cards, isDark) {
       if (typeof item === "string") return { text: item, options: { bullet: true, breakLine: j < card.items.length - 1, fontSize: FS.cardBody - 1 } };
       return { ...item, options: { ...item.options, bullet: item.options?.bullet !== false, breakLine: j < card.items.length - 1 } };
     });
-    slide.addText(items, { x: tx, y: sc.cardBody.y, w: sc.width - sc.textInset - sc.barWidth, h: sc.cardBody.h, fontFace: FONT, color: C.darkText, lineSpacingMultiple: config.font.paragraph.lineSpacingMultiple });
+    slide.addText(items, { x: tx, y: sc.cardBody.y, w: sc.width - sc.textInset - sc.barWidth, h: sc.cardBody.h, fontFace: FONT, color: C.darkText, lineSpacingMultiple: config.font.paragraph.lineSpacingMultiple, valign: "top" });
   });
 
   return slide;
@@ -316,7 +519,7 @@ function buildPatientSummary(pres, patient) {
   }
 }
 
-/** 关键数据（检查 + 检验） */
+/** 关键数据（检查 + 检验） - 按内容量自动拆分多页 */
 function buildKeyData(pres, patient) {
   // 检查结果卡片
   const examItems = [];
@@ -358,16 +561,78 @@ function buildKeyData(pres, patient) {
     labItems.push({ text: "暂无检验数据", options: { fontSize: FS.cardBody, color: C.gray } });
   }
 
-  // 检查内容量，必要时拆分
+  // 内容量检查与拆分
   const examChars = estimateChars(examItems);
   const labChars = estimateChars(labItems);
+  const keyDataLimits = LIMITS.keyData || {};
+  const dualThreshold = keyDataLimits.dualCardThreshold || 250;
+  const singleMaxChars = keyDataLimits.singleCardMaxChars || 350;
+  const singleMaxLines = keyDataLimits.singleCardMaxLines || 12;
 
-  if (examChars + labChars <= LIMITS.maxCharsPerPage * 1.5) {
+  // 辅助函数：将 items 拆分为多个批次
+  function splitItemsToBatches(items, maxChars, maxLines) {
+    const batches = [];
+    let currentBatch = [];
+    let currentChars = 0;
+    let currentLines = 0;
+
+    items.forEach(item => {
+      const itemChars = typeof item.text === 'string' ? item.text.length : 0;
+      const isLine = item.text !== ""; // 空行不计入行数
+
+      // 检查是否需要开始新批次
+      if (currentChars + itemChars > maxChars || currentLines >= maxLines) {
+        if (currentBatch.length > 0) {
+          // 移除末尾空行
+          if (currentBatch[currentBatch.length - 1].text === "") currentBatch.pop();
+          batches.push(currentBatch);
+          currentBatch = [];
+          currentChars = 0;
+          currentLines = 0;
+        }
+      }
+
+      currentBatch.push(item);
+      currentChars += itemChars;
+      if (isLine) currentLines++;
+    });
+
+    if (currentBatch.length > 0) {
+      if (currentBatch[currentBatch.length - 1].text === "") currentBatch.pop();
+      batches.push(currentBatch);
+    }
+
+    return batches;
+  }
+
+  // 决策：双卡片还是拆分多页
+  if (examChars <= dualThreshold && labChars <= dualThreshold) {
+    // 内容较少，使用双卡片布局
     addDualCardSlide(pres, "关键数据", "检查结果", examItems, C.accent, "检验与基因检测", labItems, C.orange);
   } else {
-    // 拆分为独立页
-    addSingleCardSlide(pres, "关键数据 · 检查结果", "检查结果", examItems, C.accent);
-    addSingleCardSlide(pres, "关键数据 · 检验结果", "检验与基因检测", labItems, C.orange);
+    // 内容较多，拆分为独立页（每页内容过多时进一步拆分）
+    const examBatches = splitItemsToBatches(examItems, singleMaxChars, singleMaxLines);
+    const labBatches = splitItemsToBatches(labItems, singleMaxChars, singleMaxLines);
+
+    // 检查结果页
+    if (examBatches.length === 1) {
+      addSingleCardSlide(pres, "关键数据 · 检查结果", "检查结果", examBatches[0], C.accent);
+    } else {
+      examBatches.forEach((batch, i) => {
+        const suffix = examBatches.length > 1 ? `(${i + 1}/${examBatches.length})` : "";
+        addSingleCardSlide(pres, `关键数据 · 检查结果${suffix}`, "检查结果", batch, C.accent);
+      });
+    }
+
+    // 检验结果页
+    if (labBatches.length === 1) {
+      addSingleCardSlide(pres, "关键数据 · 检验结果", "检验与基因检测", labBatches[0], C.orange);
+    } else {
+      labBatches.forEach((batch, i) => {
+        const suffix = labBatches.length > 1 ? `(${i + 1}/${labBatches.length})` : "";
+        addSingleCardSlide(pres, `关键数据 · 检验结果${suffix}`, "检验与基因检测", batch, C.orange);
+      });
+    }
   }
 
   // 检查结果详细报告 → 备注
@@ -488,7 +753,7 @@ function buildAppendixPages(pres, category, lines, subType, accentColor) {
     const contentBottom = L.appendix.contentBottom;
     const cardHeight = contentBottom - contentTop;
 
-    slide.addShape(pres.shapes.RECTANGLE, { x: 0.6, y: contentTop, w: 8.8, h: cardHeight, fill: { color: C.white }, shadow: SHADOW });
+    slide.addShape(pres.shapes.RECTANGLE, { x: 0.6, y: contentTop, w: 8.8, h: cardHeight, fill: { color: C.white }, line: { color: "E0E0E0", width: 0.5 } });
     slide.addShape(pres.shapes.RECTANGLE, { x: 0.6, y: contentTop, w: 0.06, h: cardHeight, fill: { color: accentColor || C.accent } });
 
     const textItems = pageLines.map((line, i) => {

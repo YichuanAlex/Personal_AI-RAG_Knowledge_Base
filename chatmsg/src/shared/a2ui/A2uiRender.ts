@@ -1,6 +1,6 @@
 import { A2uiDom } from "./A2uiDom"
 import { A2uiChannelLock, type A2uiChannel } from "./A2uiChannelLock"
-import { buildA2uiBackendUrl } from "./A2uiHttpConfig"
+import { A2uiHttpConfig, buildA2uiBackendUrl } from "./A2uiHttpConfig"
 import { getA2uiSurfaceStore, getA2uiResolvedSurfaceIds } from "./a2uiSurfaceStoreBridge"
 import {
   A2UI_ACTION_AGENT_RELY_ANSWER_KEY,
@@ -776,7 +776,8 @@ export class A2uiRender {
     options: { agent?: string; bundleId?: string } = {},
   ): Promise<{ formId: string; bundleId: string | null; content: any } | null> {
     const extra: Record<string, string> = {}
-    if (options.agent) extra.agent = options.agent
+    const resolvedAgent = options.agent?.trim() || A2uiHttpConfig.getAgent?.()?.trim()
+    if (resolvedAgent) extra.agent = resolvedAgent
     if (options.bundleId) extra.bundleId = options.bundleId
     const url = buildA2uiBackendUrl(
       `/a2ui-template/${encodeURIComponent(formId)}`,

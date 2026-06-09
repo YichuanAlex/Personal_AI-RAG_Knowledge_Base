@@ -119,6 +119,16 @@ const formId = computed(() => {
   return undefined
 })
 
+/** 当前消息所属 agent（优先于会话下拉，与 prompt_async 一致） */
+const sessionAgent = computed(() => {
+  const raw = props.metadata?.agent
+  return typeof raw === "string" && raw.trim() ? raw.trim() : undefined
+})
+
+function templateFetchOptions(): { agent?: string } {
+  return sessionAgent.value ? { agent: sessionAgent.value } : {}
+}
+
 const isDisplaySurface = computed(() => props.tool === "display_surface" || props.metadata?.redirectedMode === "display")
 const isDisplaySurfaceCompleted = computed(() => isDisplaySurface.value && props.status === "completed")
 
@@ -192,7 +202,7 @@ async function renderA2uiForm() {
   // 1. fetch template
   let template: { formId: string; bundleId: string | null; content: any } | null = null
   try {
-    template = await A2uiRender.fetchFormTemplate(fid)
+    template = await A2uiRender.fetchFormTemplate(fid, templateFetchOptions())
   } catch (err) {
     container.appendChild(A2uiDom.createError(`A2UI 表单 '${fid}' 拉取失败: ${(err as Error).message}`))
     return
@@ -353,7 +363,7 @@ async function renderDisplayA2uiForm() {
   // 1. fetch template
   let template: { formId: string; bundleId: string | null; content: any } | null = null
   try {
-    template = await A2uiRender.fetchFormTemplate(fid)
+    template = await A2uiRender.fetchFormTemplate(fid, templateFetchOptions())
   } catch (err) {
     container.appendChild(A2uiDom.createError(`A2UI 表单 '${fid}' 拉取失败: ${(err as Error).message}`))
     return
