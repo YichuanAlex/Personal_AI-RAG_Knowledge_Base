@@ -5,7 +5,6 @@
     "version" : "1.0",
     "title" : "Winning Doc"
   },
-  "host" : "172.16.9.120:9380",
   "basePath" : "/",
   "pathCount" : 469,
   "operationCount" : 469,
@@ -26445,6 +26444,6 @@
     } ]
   } ],
   "group" : "winning-winex-nis-mobile",
-  "sourceUrl" : "http://172.16.9.120:9380/v2/api-docs?group=winning-winex-nis-mobile",
+  "sourceUrl" : "/v2/api-docs?group=winning-winex-nis-mobile",
   "contentHash" : "e644220bd108731b"
 }
