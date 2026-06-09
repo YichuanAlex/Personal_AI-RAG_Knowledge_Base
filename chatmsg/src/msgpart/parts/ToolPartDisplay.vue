@@ -7,10 +7,14 @@
     :data-surface="showAwaitSurface"
     :data-question="showAskQuestion"
   >
-    <div v-if="errorCard" data-component="tool-error-card" :class="errorCard.isDismiss ? 'tool-error-box-dismiss' : 'tool-error-box-error'">
-      <div :data-component="errorCard.isDismiss ? 'surface-dismissed' : 'tool-error'" class="tool-error-inner">
+    <div
+      v-if="dismissCard"
+      data-component="tool-error-card"
+      class="tool-error-box-dismiss"
+    >
+      <div data-component="surface-dismissed" class="tool-error-inner">
         <Icon name="circle-ban-sign" size="small" />
-        <span data-slot="message-part-error-text">{{ errorCard.body }}</span>
+        <span data-slot="message-part-error-text">{{ dismissCard.body }}</span>
       </div>
     </div>
     <template v-else>
@@ -56,7 +60,7 @@ import GenericTool from "../tools/shared/GenericTool.vue"
 import Icon from "../../widget/icon/Icon.vue"
 import { useLanguage } from "../../runtime/i18n/LanguageContext"
 import { ToolRegistry } from "../registry/ToolRegistry"
-import { parseToolResultError } from "../tools/shared/toolResultError"
+import { resolveToolPartError } from "../tools/shared/resolveToolPartError"
 import type { MessagePartProps, ToolComponent } from "../registry/PartRenderer"
 import { BackendUrl } from "../../shared/utils/BackendUrl"
 
@@ -170,39 +174,24 @@ const messageError = computed(() => {
   return msg.error?.data?.message as string | undefined
 })
 
-const errorCard = computed(() => {
+const partError = computed(() => {
   const p = getPart()
-  const output = (p.state as { output?: string }).output
-  const embeddedError = parseToolResultError(output)
-  if (p.state.status !== "error" || !p.state.error) {
-    if (embeddedError) {
-      return { body: embeddedError, isDismiss: false }
-    }
-    return null
-  }
-  const errorStr = (p.state.error as string).replace("Error: ", "")
-  // Surface/Question 被用户关闭：显示友好中文提示（灰色，不警示）
-  const isDismiss = errorStr.startsWith("SurfaceRejected") || errorStr.startsWith("QuestionRejected")
-  if (isDismiss) {
-    return { body: t("ui.surface.dismissed"), isDismiss: true }
-  }
-  // 优先使用消息级错误来翻译（提供更准确的上下文，如超时/限流等）
-  const ctx = messageError.value ?? errorStr
-  const toolName = getPart().tool || ""
-  if (ctx.includes("Stream chunk timed out")) return { body: t("ui.error.streamTimeout", { tool: toolName }), isDismiss: false }
-  if (ctx.includes("rate limit") || ctx.includes("RateLimitError")) return { body: t("ui.error.rateLimit", { tool: toolName }), isDismiss: false }
-  if (ctx.includes("connection") || ctx.includes("network") || ctx.includes("NetworkError")) return { body: t("ui.error.networkError", { tool: toolName }), isDismiss: false }
-  // AbortError 无消息级超时上下文 → 用户主动取消
-  if (errorStr.includes("AbortError") || errorStr.includes("aborted")) return { body: t("ui.error.operationCancelled"), isDismiss: false }
-  // 其他已知错误（含 ": " 分隔）：保留 title/body 分割逻辑
-  const [title, ...rest] = errorStr.split(": ")
-  if (title && title.length < 30 && rest.length > 0) {
-    // 保留完整错误文案，避免只显示尾段（如仅显示 session id）造成误判
-    return { title, body: errorStr, isDismiss: false }
-  }
-  if (ctx.trim()) return { body: ctx.trim(), isDismiss: false }
-  return { body: t("ui.error.toolUnavailable", { tool: toolName }), isDismiss: false }
+  const state = p.state as { status?: string; error?: string; output?: string }
+  return resolveToolPartError({
+    status: state.status,
+    error: state.error,
+    output: state.output,
+    messageError: messageError.value,
+    toolName: p.tool || "",
+    translate: t,
+  })
 })
+
+const dismissCard = computed(() => (partError.value?.kind === "dismiss" ? partError.value : null))
+
+const toolErrorMessage = computed(() =>
+  partError.value?.kind === "critical" ? partError.value.body : undefined,
+)
 
 interface FileAtt {
   id?: string
@@ -232,7 +221,7 @@ function downloadUrl(att: FileAtt): string {
 /** 隐藏的 / 空 todo_add 不渲染外层 wrapper，避免出现空白细条占位；执行中也不渲染 */
 const showToolWrapper = computed(() => {
   const p = getPart()
-  if (errorCard.value) return true
+  if (dismissCard.value || toolErrorMessage.value) return true
   if (permission.value || surfaceRequest.value || questionRequest.value) return true
   if (toolAttachments.value.length > 0) return true
   // 待办执行中：隐藏 wrapper，Dock 承担进度展示
@@ -251,19 +240,12 @@ const toolBind = computed(() => ({
   forceOpen: forceOpen.value,
   locked: showPermission.value || showAwaitSurface.value || showAskQuestion.value,
   defaultOpen: props.defaultOpen,
+  errorMessage: toolErrorMessage.value,
 }))
 </script>
 
 <style scoped>
 /* 错误卡片：与 basic-tool-root / basic-tool-trigger 尺寸一致 */
-.tool-error-box-error {
-  width: 100%;
-  margin: 0;
-  border-radius: 8px;
-  border: 1px solid rgb(254 202 202);
-  background-color: rgb(254 242 242 / 0.9);
-  overflow: clip;
-}
 .tool-error-box-dismiss {
   width: 100%;
   margin: 0;

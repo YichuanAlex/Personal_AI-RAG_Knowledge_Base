@@ -1,0 +1,5618 @@
+{
+  "swagger" : "2.0",
+  "info" : {
+    "description" : "Api文档",
+    "version" : "1.0",
+    "title" : "Winning Doc"
+  },
+  "basePath" : "/",
+  "pathCount" : 99,
+  "operationCount" : 99,
+  "tagCount" : 19,
+  "tags" : [ {
+    "name" : "1 统一调用入口-基础HIS模块",
+    "description" : "His Entrance Controller"
+  }, {
+    "name" : "1.1 基础HIS出入院模块(FHIR模式)",
+    "description" : "His Fhir Controller"
+  }, {
+    "name" : "1.2 基础HIS医技模块(HTTP模式)",
+    "description" : "Med Tech Controller"
+  }, {
+    "name" : "1.3 基础HIS中心药房模块(HTTP模式)",
+    "description" : "Drug Http Controller"
+  }, {
+    "name" : "1.4 基础HIS中心药房模块(FHIR模式)",
+    "description" : "Drug Fhir Controller"
+  }, {
+    "name" : "1.5 PIVAS模块(HTTP模式)",
+    "description" : "Infusion Http Controller"
+  }, {
+    "name" : "1.6 单独请求接口模块",
+    "description" : "Single Api Controller"
+  }, {
+    "name" : "2 统一调用入口-大临床模块(HTTP模式)",
+    "description" : "Winex Http Entrance Controller"
+  }, {
+    "name" : "2.1 费用信息模块",
+    "description" : "Winex Finance Http Controller"
+  }, {
+    "name" : "2.2 一日清模块(四合一接口)",
+    "description" : "Four In One Controller"
+  }, {
+    "name" : "2.3 患者出院模块",
+    "description" : "Leave Hosp Http Controller"
+  }, {
+    "name" : "2.4 患者信息模块",
+    "description" : "Patient Http Controller"
+  }, {
+    "name" : "2.5 药品信息模块",
+    "description" : "Winex Drug Http Controller"
+  }, {
+    "name" : "2.6 医技模块",
+    "description" : "Med Tech Http Controller"
+  }, {
+    "name" : "2.7 协同诊疗工作站模块",
+    "description" : "Cdtw Controller"
+  }, {
+    "name" : "3 统一调用入口-大临床模块(FHIR模式)",
+    "description" : "Winex Fhir Entrance Controller"
+  }, {
+    "name" : "3.1 患者信息模块",
+    "description" : "Patient Fhir Controller"
+  }, {
+    "name" : "3.2 费用信息模块",
+    "description" : "Finance Fhir Controller"
+  }, {
+    "name" : "3.3 药品信息模块",
+    "description" : "Winex Drug Fhir Controller"
+  } ],
+  "operations" : [ {
+    "path" : "/api/v1/refund/audit/query",
+    "method" : "POST",
+    "operationId" : "refundAuditQueryUsingPOST",
+    "summary" : "住院退费审核查询",
+    "description" : "",
+    "tags" : [ "1.6 单独请求接口模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "request",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "request"
+    } ]
+  }, {
+    "path" : "/api/v1/refund/audit/update",
+    "method" : "POST",
+    "operationId" : "refundAuditUpdateUsingPOST",
+    "summary" : "住院退费审核变更",
+    "description" : "",
+    "tags" : [ "1.6 单独请求接口模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "request",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "request"
+    } ]
+  }, {
+    "path" : "/fhir/$process-message",
+    "method" : "POST",
+    "operationId" : "allInOneUsingPOST",
+    "summary" : "链路:5X HIS对接微服务->WiNEX大临床-HTTP+FHIR模式",
+    "description" : "",
+    "tags" : [ "1 统一调用入口-基础HIS模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "request",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "request"
+    } ]
+  }, {
+    "path" : "/fhir/$value-compare-sync",
+    "method" : "POST",
+    "operationId" : "valueCompareSyncUsingPOST",
+    "summary" : "HIS与CIS 6.0码值对照同步",
+    "description" : "",
+    "tags" : [ "1.6 单独请求接口模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "dto",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "dto"
+    } ]
+  }, {
+    "path" : "/fhir/his/$process-message",
+    "method" : "POST",
+    "operationId" : "allInOneUsingPOST_1",
+    "summary" : "链路:WiNEX大临床->5X HIS对接微服务-FHIR模式",
+    "description" : "",
+    "tags" : [ "3 统一调用入口-大临床模块(FHIR模式)" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "msg",
+      "in" : "body",
+      "required" : true,
+      "type" : "string",
+      "description" : "msg"
+    } ]
+  }, {
+    "path" : "/fhir/his/cdtw/medApplyCommit",
+    "method" : "POST",
+    "operationId" : "399686119",
+    "summary" : "399686119:协同领药申请提交",
+    "description" : "",
+    "tags" : [ "2.7 协同诊疗工作站模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/fhir/his/cdtw/medApplyRevoke",
+    "method" : "POST",
+    "operationId" : "399686120",
+    "summary" : "399686120:协同领药申请撤销",
+    "description" : "",
+    "tags" : [ "2.7 协同诊疗工作站模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/fhir/his/cdtw/medRefundCommit",
+    "method" : "POST",
+    "operationId" : "399686121",
+    "summary" : "399686121:协同退药申请提交",
+    "description" : "",
+    "tags" : [ "2.7 协同诊疗工作站模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/fhir/his/cdtw/medRefundRevoke",
+    "method" : "POST",
+    "operationId" : "399686122",
+    "summary" : "399686122:协同退药申请撤销",
+    "description" : "",
+    "tags" : [ "2.7 协同诊疗工作站模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/fhir/his/cisPatientUpdated",
+    "method" : "POST",
+    "operationId" : "PatientUpdated",
+    "summary" : "PatientUpdated:CIS患者信息更新",
+    "description" : "",
+    "tags" : [ "3.1 患者信息模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "msg",
+      "in" : "body",
+      "required" : true,
+      "type" : "string",
+      "description" : "msg"
+    } ]
+  }, {
+    "path" : "/fhir/his/esb/$process-message",
+    "method" : "POST",
+    "operationId" : "allInOneUsingPOST_2",
+    "summary" : "链路:WiNEX大临床->5X HIS对接微服务-HTTP模式",
+    "description" : "",
+    "tags" : [ "2 统一调用入口-大临床模块(HTTP模式)" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/fhir/his/esb/cisInpatientAdmitted",
+    "method" : "POST",
+    "operationId" : "399632458",
+    "summary" : "399632458:从60护士站发起的入院登记",
+    "description" : "",
+    "tags" : [ "2.4 患者信息模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/fhir/his/esb/drugReceive",
+    "method" : "POST",
+    "operationId" : "399733021",
+    "summary" : "399733021:根据发药单号查询医嘱执行计划集合",
+    "description" : "",
+    "tags" : [ "2.5 药品信息模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/fhir/his/esb/groupBarCodeQuery",
+    "method" : "POST",
+    "operationId" : "399669553",
+    "summary" : "399669553:集团编码查询",
+    "description" : "",
+    "tags" : [ "2.1 费用信息模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/fhir/his/esb/inpatientAdmittedCrossOrganization",
+    "method" : "POST",
+    "operationId" : "inpatientAdmittedCrossOrganization",
+    "summary" : "inpatientAdmittedCrossOrganization:一键转院办理入院登记(跨机构)",
+    "description" : "",
+    "tags" : [ "2.4 患者信息模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/fhir/his/esb/leaveHospitalCommonCheck",
+    "method" : "POST",
+    "operationId" : "399670172",
+    "summary" : "399670172:HIS出院通用校验接口",
+    "description" : "",
+    "tags" : [ "2.3 患者出院模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/fhir/his/esb/medTechReqCancel",
+    "method" : "POST",
+    "operationId" : "399673665",
+    "summary" : "399673665:HIS医技请求作废接口",
+    "description" : "",
+    "tags" : [ "2.6 医技模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/fhir/his/esb/medicalinsuranceaudited",
+    "method" : "POST",
+    "operationId" : "399748381",
+    "summary" : "399748381:医保审核查询",
+    "description" : "",
+    "tags" : [ "2.4 患者信息模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/fhir/his/esb/medicationRefundableQuery",
+    "method" : "POST",
+    "operationId" : "399684263",
+    "summary" : "399684263:住院退药是否可退查询",
+    "description" : "",
+    "tags" : [ "2.5 药品信息模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/fhir/his/esb/modifyMedicalInsuranceInfo",
+    "method" : "POST",
+    "operationId" : "399674449",
+    "summary" : "399674449:医保信息保存或者更新",
+    "description" : "",
+    "tags" : [ "2.4 患者信息模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/fhir/his/esb/permissionCheckForMedicalPractitioner",
+    "method" : "POST",
+    "operationId" : "399767787",
+    "summary" : "399767787:医师权限校验接口",
+    "description" : "",
+    "tags" : [ "2.4 患者信息模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/fhir/his/esb/queryChargeCategory",
+    "method" : "POST",
+    "operationId" : "399631231",
+    "summary" : "399631231:住院费用分类查询",
+    "description" : "",
+    "tags" : [ "2.2 一日清模块(四合一接口)" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/fhir/his/esb/queryChargeItem",
+    "method" : "POST",
+    "operationId" : "399631232",
+    "summary" : "399631232:住院费用项目查询",
+    "description" : "",
+    "tags" : [ "2.2 一日清模块(四合一接口)" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/fhir/his/esb/queryChargeSynthesis",
+    "method" : "POST",
+    "operationId" : "399760818",
+    "summary" : "399760818:住院费用综合查询接口",
+    "description" : "",
+    "tags" : [ "2.1 费用信息模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/fhir/his/esb/queryDrgFinance",
+    "method" : "POST",
+    "operationId" : "399626902",
+    "summary" : "399626902:医保交易查询",
+    "description" : "",
+    "tags" : [ "2.4 患者信息模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/fhir/his/esb/queryDrugStock",
+    "method" : "POST",
+    "operationId" : "399627120",
+    "summary" : "399627120:住院药品库存查询",
+    "description" : "",
+    "tags" : [ "2.5 药品信息模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/fhir/his/esb/queryDualChannelPrescriptionRevocable",
+    "method" : "POST",
+    "operationId" : "CSTDYW009",
+    "summary" : "CSTDYW009:查询双通道处方是否可撤销接口",
+    "description" : "",
+    "tags" : [ "2.4 患者信息模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/fhir/his/esb/queryInfusionPrescriptionStatus",
+    "method" : "POST",
+    "operationId" : "399627665",
+    "summary" : "399627665:HIS输液医嘱状态查询",
+    "description" : "",
+    "tags" : [ "2.5 药品信息模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/fhir/his/esb/queryInpatientArrearage",
+    "method" : "POST",
+    "operationId" : "399564659",
+    "summary" : "399564659:查询欠费记录",
+    "description" : "",
+    "tags" : [ "2.1 费用信息模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/fhir/his/esb/queryInpatientBasicExpense",
+    "method" : "POST",
+    "operationId" : "399564662",
+    "summary" : "399564662:获取住院患者基础费用信息",
+    "description" : "",
+    "tags" : [ "2.1 费用信息模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/fhir/his/esb/queryInpatientDiagnosis",
+    "method" : "POST",
+    "operationId" : "399748838",
+    "summary" : "399748838:住院诊断信息查询",
+    "description" : "",
+    "tags" : [ "2.4 患者信息模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/fhir/his/esb/queryInpatientDischargeBill",
+    "method" : "POST",
+    "operationId" : "399622054",
+    "summary" : "399622054:出院费用核查",
+    "description" : "",
+    "tags" : [ "2.3 患者出院模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/fhir/his/esb/queryInpatientDrugExecutionPlan",
+    "method" : "POST",
+    "operationId" : "399694355",
+    "summary" : "399694355:根据领药序号查询医嘱执行计划",
+    "description" : "",
+    "tags" : [ "2.5 药品信息模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/fhir/his/esb/queryInpatientInfoByEncounterId",
+    "method" : "POST",
+    "operationId" : "399673772",
+    "summary" : "399673772:HIS住院患者信息查询",
+    "description" : "",
+    "tags" : [ "2.4 患者信息模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/fhir/his/esb/queryInpatientMedicinalScales",
+    "method" : "POST",
+    "operationId" : "399671948",
+    "summary" : "399671948:HIS费用汇总信息",
+    "description" : "",
+    "tags" : [ "2.1 费用信息模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/fhir/his/esb/queryInpatientOrderBill",
+    "method" : "POST",
+    "operationId" : "399622055",
+    "summary" : "399622055:住院医嘱费用查询",
+    "description" : "",
+    "tags" : [ "2.2 一日清模块(四合一接口)" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/fhir/his/esb/queryInpatientOrderBillIds",
+    "method" : "POST",
+    "operationId" : "399632695",
+    "summary" : "399632695:查询住院费用明细(只返回费用id)",
+    "description" : "",
+    "tags" : [ "2.2 一日清模块(四合一接口)" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/fhir/his/esb/queryInpatientSeniorCustomFinance",
+    "method" : "POST",
+    "operationId" : "399627473",
+    "summary" : "399627473:高客住院费用计算",
+    "description" : "",
+    "tags" : [ "2.1 费用信息模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/fhir/his/esb/queryInpatientSpdInfo",
+    "method" : "POST",
+    "operationId" : "399626550",
+    "summary" : "399626550:物资条码查询",
+    "description" : "",
+    "tags" : [ "2.5 药品信息模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/fhir/his/esb/queryInpatientWardOrderBill",
+    "method" : "POST",
+    "operationId" : "399693616",
+    "summary" : "399693616:HIS住院费用汇总信息",
+    "description" : "",
+    "tags" : [ "2.1 费用信息模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/fhir/his/esb/queryInsuranceBenefitUrl",
+    "method" : "POST",
+    "operationId" : "399796386",
+    "summary" : "399796386:商保权益 URL 查询（福建省立）",
+    "description" : "",
+    "tags" : [ "2.4 患者信息模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/fhir/his/esb/queryInsuranceCheckFlagUpdateLog",
+    "method" : "POST",
+    "operationId" : "399694160",
+    "summary" : "399694160:医保审批标志操作日志查询",
+    "description" : "",
+    "tags" : [ "2.4 患者信息模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/fhir/his/esb/queryInvoiceByMedicalArchiveItem",
+    "method" : "POST",
+    "operationId" : "399564664",
+    "summary" : "399564664:查询病案费用列表",
+    "description" : "",
+    "tags" : [ "2.1 费用信息模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/fhir/his/esb/queryMedicalInsuranceInfo",
+    "method" : "POST",
+    "operationId" : "399674450",
+    "summary" : "399674450:医保信息查询",
+    "description" : "",
+    "tags" : [ "2.4 患者信息模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/fhir/his/esb/queryMedicalTechnologyExecStatus",
+    "method" : "POST",
+    "operationId" : "399631353",
+    "summary" : "399631353:查询医技&治疗&手麻等执行状态",
+    "description" : "",
+    "tags" : [ "2.6 医技模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/fhir/his/esb/queryPrepayAmounts",
+    "method" : "POST",
+    "operationId" : "399564661",
+    "summary" : "399564661:预交金查询",
+    "description" : "",
+    "tags" : [ "2.1 费用信息模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/fhir/his/esb/queryTwoLevelMedicalInsurance",
+    "method" : "POST",
+    "operationId" : "399629232",
+    "summary" : "399629232:医保患者二级身份查询",
+    "description" : "",
+    "tags" : [ "2.4 患者信息模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/fhir/his/esb/refundMedBill",
+    "method" : "POST",
+    "operationId" : "399633006",
+    "summary" : "399633006:退药申请审核",
+    "description" : "",
+    "tags" : [ "2.5 药品信息模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/fhir/his/esb/specialProjectRemind",
+    "method" : "POST",
+    "operationId" : "399564622",
+    "summary" : "399564622:丙类项目提醒(辽宁方大)",
+    "description" : "",
+    "tags" : [ "2.1 费用信息模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/fhir/his/esb/syncSpecialPrescriptionNo",
+    "method" : "POST",
+    "operationId" : "399696050",
+    "summary" : "399696050:住院精麻毒处方号同步",
+    "description" : "",
+    "tags" : [ "2.5 药品信息模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/fhir/his/esb/syncWardMedication",
+    "method" : "POST",
+    "operationId" : "399631352",
+    "summary" : "399631352:药房领药单据同步",
+    "description" : "",
+    "tags" : [ "2.5 药品信息模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/fhir/his/esb/updateInpatientOrderBillCheckFlag",
+    "method" : "POST",
+    "operationId" : "399785178",
+    "summary" : "399785178:费用核对状态更新",
+    "description" : "",
+    "tags" : [ "2.1 费用信息模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/fhir/his/esb/updateInsuranceCheckFlag",
+    "method" : "POST",
+    "operationId" : "399631406",
+    "summary" : "399631406:临床调整医保报销功能",
+    "description" : "",
+    "tags" : [ "2.4 患者信息模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/fhir/his/esb/updateLowStandardAdmissionSign",
+    "method" : "POST",
+    "operationId" : "399673850",
+    "summary" : "399673850:费用校验提醒低标准入院",
+    "description" : "",
+    "tags" : [ "2.1 费用信息模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/fhir/his/esb/updatePatientExtension",
+    "method" : "POST",
+    "operationId" : "399783815",
+    "summary" : "399783815:患者扩展属性更新",
+    "description" : "",
+    "tags" : [ "2.4 患者信息模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/fhir/his/esb/vipContactPersonInfo",
+    "method" : "POST",
+    "operationId" : "399673716",
+    "summary" : "399673716:住院护士站查询重点患者对接人信息",
+    "description" : "",
+    "tags" : [ "2.4 患者信息模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/fhir/his/esb/wardMedicationDispensedDetail",
+    "method" : "POST",
+    "operationId" : "399776446",
+    "summary" : "399776446:根据自定义发药单序号查询发药明细",
+    "description" : "",
+    "tags" : [ "2.1 费用信息模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/fhir/his/fhirNewborn",
+    "method" : "POST",
+    "operationId" : "NewbornPatientUpdated",
+    "summary" : "NewbornPatientUpdated:新生儿信息更新",
+    "description" : "",
+    "tags" : [ "3.1 患者信息模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "msg",
+      "in" : "body",
+      "required" : true,
+      "type" : "string",
+      "description" : "msg"
+    } ]
+  }, {
+    "path" : "/fhir/his/inpatientInvoiceByMedicalArchiveItem",
+    "method" : "POST",
+    "operationId" : "InpatientInvoiceByMedicalArchiveItem",
+    "summary" : "InpatientInvoiceByMedicalArchiveItem:查询病案费用",
+    "description" : "",
+    "tags" : [ "3.2 费用信息模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "msg",
+      "in" : "body",
+      "required" : true,
+      "type" : "string",
+      "description" : "msg"
+    } ]
+  }, {
+    "path" : "/fhir/his/inpatientMedicationRequestCancelled",
+    "method" : "POST",
+    "operationId" : "InpatientMedicationRequestCancelled",
+    "summary" : "InpatientMedicationRequestCancelled:查询病案费用",
+    "description" : "",
+    "tags" : [ "3.3 药品信息模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "msg",
+      "in" : "body",
+      "required" : true,
+      "type" : "string",
+      "description" : "msg"
+    } ]
+  }, {
+    "path" : "/fhir/his/searchArrearage",
+    "method" : "POST",
+    "operationId" : "searchArrearage",
+    "summary" : "searchArrearage:查询欠费记录",
+    "description" : "",
+    "tags" : [ "3.2 费用信息模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "msg",
+      "in" : "body",
+      "required" : true,
+      "type" : "string",
+      "description" : "msg"
+    } ]
+  }, {
+    "path" : "/fhir/his/searchBasicExpense",
+    "method" : "POST",
+    "operationId" : "SearchBasicExpense",
+    "summary" : "SearchBasicExpense:患者基础费用信息",
+    "description" : "",
+    "tags" : [ "3.2 费用信息模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "msg",
+      "in" : "body",
+      "required" : true,
+      "type" : "string",
+      "description" : "msg"
+    } ]
+  }, {
+    "path" : "/fhir/his/searchPatientChargeItem",
+    "method" : "POST",
+    "operationId" : "SearchPatientChargeItem",
+    "summary" : "SearchPatientChargeItem:获取住院患者资源收费汇总信息",
+    "description" : "",
+    "tags" : [ "3.2 费用信息模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "msg",
+      "in" : "body",
+      "required" : true,
+      "type" : "string",
+      "description" : "msg"
+    } ]
+  }, {
+    "path" : "/fhir/his/searchPrepayAmounts",
+    "method" : "POST",
+    "operationId" : "SearchPrepayAmounts",
+    "summary" : "SearchPrepayAmounts:预交金查询",
+    "description" : "",
+    "tags" : [ "3.2 费用信息模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "msg",
+      "in" : "body",
+      "required" : true,
+      "type" : "string",
+      "description" : "msg"
+    } ]
+  }, {
+    "path" : "/fhir/his/vitalSignsPanelUpdated",
+    "method" : "POST",
+    "operationId" : "VitalSignsPanelUpdated",
+    "summary" : "VitalSignsPanelUpdated:患者健康摘要信息更新",
+    "description" : "",
+    "tags" : [ "3.1 患者信息模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "msg",
+      "in" : "body",
+      "required" : true,
+      "type" : "string",
+      "description" : "msg"
+    } ]
+  }, {
+    "path" : "/fhir/inpatientAdmissionCanceled",
+    "method" : "POST",
+    "operationId" : "312",
+    "summary" : "312:入院登记撤销",
+    "description" : "",
+    "tags" : [ "1.1 基础HIS出入院模块(FHIR模式)" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "request",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "request"
+    } ]
+  }, {
+    "path" : "/fhir/inpatientAdmitted",
+    "method" : "POST",
+    "operationId" : "302",
+    "summary" : "302:入院登记",
+    "description" : "",
+    "tags" : [ "1.1 基础HIS出入院模块(FHIR模式)" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "request",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "request"
+    } ]
+  }, {
+    "path" : "/fhir/inpatientDischargeCancelled",
+    "method" : "POST",
+    "operationId" : "412",
+    "summary" : "412:出院通知取消",
+    "description" : "",
+    "tags" : [ "1.1 基础HIS出入院模块(FHIR模式)" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "request",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "request"
+    } ]
+  }, {
+    "path" : "/fhir/inpatientDischarged",
+    "method" : "POST",
+    "operationId" : "403",
+    "summary" : "403:出院通知",
+    "description" : "",
+    "tags" : [ "1.1 基础HIS出入院模块(FHIR模式)" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "request",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "request"
+    } ]
+  }, {
+    "path" : "/fhir/inpatientPatientUpdated",
+    "method" : "POST",
+    "operationId" : "310",
+    "summary" : "310:HIS患者信息更新",
+    "description" : "",
+    "tags" : [ "1.1 基础HIS出入院模块(FHIR模式)" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "request",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "request"
+    } ]
+  }, {
+    "path" : "/fhir/inpatientPatientUpdated1",
+    "method" : "POST",
+    "operationId" : "314",
+    "summary" : "314:就诊的保险信息更新",
+    "description" : "",
+    "tags" : [ "1.1 基础HIS出入院模块(FHIR模式)" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "request",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "request"
+    } ]
+  }, {
+    "path" : "/fhir/medicalInsuranceUpdated",
+    "method" : "POST",
+    "operationId" : "304",
+    "summary" : "304:就诊的保险信息更新",
+    "description" : "",
+    "tags" : [ "1.1 基础HIS出入院模块(FHIR模式)" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "request",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "request"
+    } ]
+  }, {
+    "path" : "/fhir/medicationDispenseFailed",
+    "method" : "POST",
+    "operationId" : "7103",
+    "summary" : "7103:发药失败回传60(BQ_FYQQK)",
+    "description" : "",
+    "tags" : [ "1.4 基础HIS中心药房模块(FHIR模式)" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "request",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "request"
+    } ]
+  }, {
+    "path" : "/fhir/medicationDispenseRejected",
+    "method" : "POST",
+    "operationId" : "7102",
+    "summary" : "7102:药房拒绝发药(药品作废)",
+    "description" : "",
+    "tags" : [ "1.4 基础HIS中心药房模块(FHIR模式)" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "request",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "request"
+    } ]
+  }, {
+    "path" : "/fhir/medicationReturnRejected",
+    "method" : "POST",
+    "operationId" : "7302",
+    "summary" : "7302:药房拒绝退药(病人退药拒绝)",
+    "description" : "",
+    "tags" : [ "1.4 基础HIS中心药房模块(FHIR模式)" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "request",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "request"
+    } ]
+  }, {
+    "path" : "/fhir/technologyMedicationDispenseFailed",
+    "method" : "POST",
+    "operationId" : "7104",
+    "summary" : "7104:发药失败回传60(BQ_YJQQK)",
+    "description" : "",
+    "tags" : [ "1.4 基础HIS中心药房模块(FHIR模式)" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "request",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "request"
+    } ]
+  }, {
+    "path" : "/fhir/wardMedicationDispenseRevoked",
+    "method" : "POST",
+    "operationId" : "7301",
+    "summary" : "7301:药房退药(病人退药)",
+    "description" : "",
+    "tags" : [ "1.4 基础HIS中心药房模块(FHIR模式)" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "request",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "request"
+    } ]
+  }, {
+    "path" : "/fhir/wardMedicationDispensed",
+    "method" : "POST",
+    "operationId" : "7101",
+    "summary" : "7101:病区领药单发药(住院发药)",
+    "description" : "",
+    "tags" : [ "1.4 基础HIS中心药房模块(FHIR模式)" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "request",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "request"
+    } ]
+  }, {
+    "path" : "/http/cancelPrepareMed",
+    "method" : "POST",
+    "operationId" : "7107-HTTP",
+    "summary" : "7107-HTTP:药房取消调配",
+    "description" : "",
+    "tags" : [ "1.3 基础HIS中心药房模块(HTTP模式)" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "request",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "request"
+    } ]
+  }, {
+    "path" : "/http/drugVerificationStatusUpdate",
+    "method" : "POST",
+    "operationId" : "7108-HTTP",
+    "summary" : "7108-HTTP:住院药品核对状态回写",
+    "description" : "",
+    "tags" : [ "1.3 基础HIS中心药房模块(HTTP模式)" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "request",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "request"
+    } ]
+  }, {
+    "path" : "/http/infusionMedicationDispenseRejected",
+    "method" : "POST",
+    "operationId" : "8102-HTTP",
+    "summary" : "8102-HTTP:静配输液拒绝发药",
+    "description" : "",
+    "tags" : [ "1.5 PIVAS模块(HTTP模式)" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "request",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "request"
+    } ]
+  }, {
+    "path" : "/http/infusionMedicationDispenseRevoked",
+    "method" : "POST",
+    "operationId" : "8301-HTTP",
+    "summary" : "8301-HTTP:静配输液退药",
+    "description" : "",
+    "tags" : [ "1.5 PIVAS模块(HTTP模式)" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "request",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "request"
+    } ]
+  }, {
+    "path" : "/http/infusionMedicationDispensed",
+    "method" : "POST",
+    "operationId" : "8101-HTTP",
+    "summary" : "8101-HTTP:静配输液发药",
+    "description" : "",
+    "tags" : [ "1.5 PIVAS模块(HTTP模式)" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "request",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "request"
+    } ]
+  }, {
+    "path" : "/http/infusionMedicationReturnRejected",
+    "method" : "POST",
+    "operationId" : "8302-HTTP",
+    "summary" : "8302-HTTP:静配输液退药拒绝",
+    "description" : "",
+    "tags" : [ "1.5 PIVAS模块(HTTP模式)" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "request",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "request"
+    } ]
+  }, {
+    "path" : "/http/medApplyDirectionModify",
+    "method" : "POST",
+    "operationId" : "7401-HTTP",
+    "summary" : "7401-HTTP:更改领药申请流向药房",
+    "description" : "",
+    "tags" : [ "1.3 基础HIS中心药房模块(HTTP模式)" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "request",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "request"
+    } ]
+  }, {
+    "path" : "/http/medicalTechnologyConfirm",
+    "method" : "POST",
+    "operationId" : "9001-HTTP",
+    "summary" : "9001-HTTP:住院微服务医技确认",
+    "description" : "",
+    "tags" : [ "1.2 基础HIS医技模块(HTTP模式)" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "request",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "request"
+    } ]
+  }, {
+    "path" : "/http/medicalTechnologyRecovery",
+    "method" : "POST",
+    "operationId" : "9006-HTTP",
+    "summary" : "9006-HTTP:住院微服务医技恢复",
+    "description" : "",
+    "tags" : [ "1.2 基础HIS医技模块(HTTP模式)" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "request",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "request"
+    } ]
+  }, {
+    "path" : "/http/medicalTechnologyRefuse",
+    "method" : "POST",
+    "operationId" : "9005-HTTP",
+    "summary" : "9005-HTTP:住院微服务医技取消确认",
+    "description" : "",
+    "tags" : [ "1.2 基础HIS医技模块(HTTP模式)" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "request",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "request"
+    } ]
+  }, {
+    "path" : "/http/medicalTechnologySupplementaryAccountGeneratePrescription",
+    "method" : "POST",
+    "operationId" : "9007-HTTP",
+    "summary" : "9007-HTTP:医技补记账费用（除材料类）生成医嘱到60医生站",
+    "description" : "",
+    "tags" : [ "1.2 基础HIS医技模块(HTTP模式)" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "request",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "request"
+    } ]
+  }, {
+    "path" : "/http/medicalTechnologyUnConfirmed",
+    "method" : "POST",
+    "operationId" : "9002-HTTP",
+    "summary" : "9002-HTTP:住院微服务医技取消确认",
+    "description" : "",
+    "tags" : [ "1.2 基础HIS医技模块(HTTP模式)" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "request",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "request"
+    } ]
+  }, {
+    "path" : "/http/medicationDispenseFailed",
+    "method" : "POST",
+    "operationId" : "7103-HTTP",
+    "summary" : "7103-HTTP:发药失败回传60(BQ_FYQQK)",
+    "description" : "",
+    "tags" : [ "1.3 基础HIS中心药房模块(HTTP模式)" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "request",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "request"
+    } ]
+  }, {
+    "path" : "/http/medicationDispenseRejected",
+    "method" : "POST",
+    "operationId" : "7102-HTTP",
+    "summary" : "7102-HTTP:药房拒绝发药(药品作废)",
+    "description" : "",
+    "tags" : [ "1.3 基础HIS中心药房模块(HTTP模式)" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "request",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "request"
+    } ]
+  }, {
+    "path" : "/http/medicationReturnRejected",
+    "method" : "POST",
+    "operationId" : "7302-HTTP",
+    "summary" : "7302-HTTP:药房拒绝退药(病人退药拒绝)",
+    "description" : "",
+    "tags" : [ "1.3 基础HIS中心药房模块(HTTP模式)" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "request",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "request"
+    } ]
+  }, {
+    "path" : "/http/prepareMed",
+    "method" : "POST",
+    "operationId" : "7106-HTTP",
+    "summary" : "7106-HTTP:药房调配",
+    "description" : "",
+    "tags" : [ "1.3 基础HIS中心药房模块(HTTP模式)" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "request",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "request"
+    } ]
+  }, {
+    "path" : "/http/wardChineseMedicationDispensed",
+    "method" : "POST",
+    "operationId" : "7201-HTTP",
+    "summary" : "7201-HTTP:病区领药单中药发药",
+    "description" : "",
+    "tags" : [ "1.3 基础HIS中心药房模块(HTTP模式)" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "request",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "request"
+    } ]
+  }, {
+    "path" : "/http/wardMedicationDispenseRevoked",
+    "method" : "POST",
+    "operationId" : "7301-HTTP",
+    "summary" : "7301-HTTP:药房退药(病人退药)",
+    "description" : "",
+    "tags" : [ "1.3 基础HIS中心药房模块(HTTP模式)" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "request",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "request"
+    } ]
+  }, {
+    "path" : "/http/wardMedicationDispenseRevokedConfirm",
+    "method" : "POST",
+    "operationId" : "7303-HTTP",
+    "summary" : "7303-HTTP:药房确认收到退药审核药品接口",
+    "description" : "",
+    "tags" : [ "1.3 基础HIS中心药房模块(HTTP模式)" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "request",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "request"
+    } ]
+  }, {
+    "path" : "/http/wardMedicationDispensed",
+    "method" : "POST",
+    "operationId" : "7101-HTTP",
+    "summary" : "7101-HTTP:病区领药单发药(住院发药)",
+    "description" : "",
+    "tags" : [ "1.3 基础HIS中心药房模块(HTTP模式)" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "request",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "request"
+    } ]
+  }, {
+    "path" : "/http/wardMedicationRecoverDispensed",
+    "method" : "POST",
+    "operationId" : "7105-HTTP",
+    "summary" : "7105-HTTP:住院微服务医技恢复",
+    "description" : "",
+    "tags" : [ "1.2 基础HIS医技模块(HTTP模式)" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "request",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "request"
+    } ]
+  } ],
+  "group" : "winning-fhir-his-inpatient",
+  "sourceUrl" : "/v2/api-docs?group=winning-fhir-his-inpatient",
+  "contentHash" : "add501619a8cc672"
+}

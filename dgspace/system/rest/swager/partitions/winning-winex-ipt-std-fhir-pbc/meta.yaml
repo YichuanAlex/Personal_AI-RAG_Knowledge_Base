@@ -1,9 +1,0 @@
-code: "winning-winex-ipt-std-fhir-pbc"
-regFrom: "winning-winex-ipt-std-fhir-pbc"
-endpoint:
-  address: "172.16.9.105"
-  port: 9730
-  serviceId: "winning-winex-ipt-std-fhir-pbc-172-16-9-105-9730"
-swaggerPath: "/v2/api-docs"
-syncedAt: "2026-06-09T06:18:23.182763Z"
-consulHost: "172.16.9.104"

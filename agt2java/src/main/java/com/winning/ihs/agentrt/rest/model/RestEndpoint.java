@@ -1,6 +1,6 @@
 package com.winning.ihs.agentrt.rest.model;
 
-/** 微服务实例 HTTP 端点（来自 Consul 同步写回 partition YAML） */
+/** 微服务 HTTP 端点 — 运行时由 Consul 解析，或 gateway 分区在 YAML 中静态配置 */
 public record RestEndpoint(
         String address,
         int port,

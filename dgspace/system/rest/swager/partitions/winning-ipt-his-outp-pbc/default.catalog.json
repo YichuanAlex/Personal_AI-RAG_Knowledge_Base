@@ -1,0 +1,2937 @@
+{
+  "swagger" : "2.0",
+  "info" : {
+    "description" : "Api文档",
+    "version" : "1.0",
+    "title" : "Winning Doc"
+  },
+  "basePath" : "/",
+  "pathCount" : 50,
+  "operationCount" : 53,
+  "tagCount" : 12,
+  "tags" : [ {
+    "name" : "业务数据同步",
+    "description" : "Business Controller"
+  }, {
+    "name" : "基础数据同步",
+    "description" : "Sys Controller"
+  }, {
+    "name" : "框架-查询服务",
+    "description" : "Framework Info Controller"
+  }, {
+    "name" : "框架:Jetty信息",
+    "description" : "Jetty Info Controller"
+  }, {
+    "name" : "框架:akso检查",
+    "description" : "Akso Check Controller"
+  }, {
+    "name" : "框架:aop信息",
+    "description" : "Aop Info Controller"
+  }, {
+    "name" : "框架:api信息",
+    "description" : "Api Info Controller"
+  }, {
+    "name" : "框架:feign信息",
+    "description" : "Feign Info Controller"
+  }, {
+    "name" : "框架:nginx配置",
+    "description" : "Nginx Config Controller"
+  }, {
+    "name" : "框架:xxl-job配置",
+    "description" : "Xxl Job Config Controller"
+  }, {
+    "name" : "框架:修复工具",
+    "description" : "Akso Fix Controller"
+  }, {
+    "name" : "轻量级调用链",
+    "description" : "Record Lite Controller"
+  } ],
+  "operations" : [ {
+    "path" : "/api/ModifySkinTestFlag",
+    "method" : "POST",
+    "operationId" : "modifySkinTestFlagUsingPOST_1",
+    "summary" : "修改皮试结果",
+    "description" : "",
+    "tags" : [ "业务数据同步" ],
+    "parameters" : [ {
+      "name" : "dto",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "修改皮试结果DTO类"
+    }, {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    } ]
+  }, {
+    "path" : "/api/addPrescriptionChargeItems",
+    "method" : "POST",
+    "operationId" : "addPrescriptionChargeItemsUsingPOST_1",
+    "summary" : "保存处方",
+    "description" : "",
+    "tags" : [ "业务数据同步" ],
+    "parameters" : [ {
+      "name" : "dto",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "保存处方DTO类"
+    }, {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    } ]
+  }, {
+    "path" : "/api/cancelCostConfirm",
+    "method" : "POST",
+    "operationId" : "cancelCostConfirmUsingPOST_1",
+    "summary" : "取消确费",
+    "description" : "",
+    "tags" : [ "业务数据同步" ],
+    "parameters" : [ {
+      "name" : "dto",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "项目取消确费DTO类"
+    }, {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    } ]
+  }, {
+    "path" : "/api/deletePrescriptionChargeItems",
+    "method" : "POST",
+    "operationId" : "deletePrescriptionChargeItemsUsingPOST_1",
+    "summary" : "删除处方",
+    "description" : "",
+    "tags" : [ "业务数据同步" ],
+    "parameters" : [ {
+      "name" : "dto",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "删除处方DTO类"
+    }, {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    } ]
+  }, {
+    "path" : "/api/deletePrescriptionDetailItems",
+    "method" : "POST",
+    "operationId" : "deletePrescriptionDetailItemsUsingPOST_1",
+    "summary" : "补记账作废明细",
+    "description" : "",
+    "tags" : [ "业务数据同步" ],
+    "parameters" : [ {
+      "name" : "dto",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "补记账作废明细DTO类"
+    }, {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    } ]
+  }, {
+    "path" : "/api/findInfusionPatInfo",
+    "method" : "POST",
+    "operationId" : "findInfusionPatInfoUsingPOST_1",
+    "summary" : "获取输液处方患者信息",
+    "description" : "",
+    "tags" : [ "业务数据同步" ],
+    "parameters" : [ {
+      "name" : "dto",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "获取输液处方患者信息DTO类"
+    }, {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    } ]
+  }, {
+    "path" : "/api/findPatientAmountInCard",
+    "method" : "POST",
+    "operationId" : "findPatientAmountInCardUsingPOST_1",
+    "summary" : "获取患者账户金额",
+    "description" : "",
+    "tags" : [ "业务数据同步" ],
+    "parameters" : [ {
+      "name" : "dto",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "获取患者账户金额DTO类"
+    }, {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    } ]
+  }, {
+    "path" : "/api/findPrescriptionChargeInfo",
+    "method" : "POST",
+    "operationId" : "findPrescriptionChargeInfoUsingPOST_1",
+    "summary" : "通过划价处方号与处方明细号查询收费信息",
+    "description" : "",
+    "tags" : [ "业务数据同步" ],
+    "parameters" : [ {
+      "name" : "dto",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "通过划价处方号与处方明细号查询收费信息DTO类"
+    }, {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    } ]
+  }, {
+    "path" : "/api/getMedMfrBatchNo",
+    "method" : "POST",
+    "operationId" : "getMedMfrBatchNoUsingPOST_1",
+    "summary" : "获取处方药品明细的发药批次信息",
+    "description" : "",
+    "tags" : [ "业务数据同步" ],
+    "parameters" : [ {
+      "name" : "dto",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "获取处方药品明细的发药批次信息DTO类"
+    }, {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    } ]
+  }, {
+    "path" : "/api/getOutpatChargedRepInfo",
+    "method" : "POST",
+    "operationId" : "getOutpatChargedRepInfoUsingPOST_1",
+    "summary" : "查询收费处方信息",
+    "description" : "",
+    "tags" : [ "业务数据同步" ],
+    "parameters" : [ {
+      "name" : "dto",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "查询收费处方信息DTO类"
+    }, {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    } ]
+  }, {
+    "path" : "/api/getOutpatRepInfo",
+    "method" : "POST",
+    "operationId" : "getOutpatRepInfoUsingPOST_1",
+    "summary" : "查询划价处方信息",
+    "description" : "",
+    "tags" : [ "业务数据同步" ],
+    "parameters" : [ {
+      "name" : "dto",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "查询划价处方信息DTO类"
+    }, {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    } ]
+  }, {
+    "path" : "/api/getPatBaseInfo",
+    "method" : "POST",
+    "operationId" : "getPatBaseInfoUsingPOST_1",
+    "summary" : "获取患者基本信息",
+    "description" : "",
+    "tags" : [ "业务数据同步" ],
+    "parameters" : [ {
+      "name" : "dto",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "获取患者基本信息DTO类"
+    }, {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    } ]
+  }, {
+    "path" : "/api/getPatDiag",
+    "method" : "POST",
+    "operationId" : "getPatDiagUsingPOST_1",
+    "summary" : "获取患者诊断信息",
+    "description" : "",
+    "tags" : [ "业务数据同步" ],
+    "parameters" : [ {
+      "name" : "dto",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "获取患者诊断信息DTO类"
+    }, {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    } ]
+  }, {
+    "path" : "/api/getPatVisitInfo",
+    "method" : "POST",
+    "operationId" : "getPatVisitInfoUsingPOST_1",
+    "summary" : "获取患者就诊信息",
+    "description" : "",
+    "tags" : [ "业务数据同步" ],
+    "parameters" : [ {
+      "name" : "dto",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "获取患者就诊信息DTO类"
+    }, {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    } ]
+  }, {
+    "path" : "/api/getPatientInsuExamine",
+    "method" : "POST",
+    "operationId" : "getPatientInsuExamineUsingPOST_1",
+    "summary" : "项目医保审批标志查询",
+    "description" : "",
+    "tags" : [ "业务数据同步" ],
+    "parameters" : [ {
+      "name" : "dto",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "项目医保审批标志查询DTO类"
+    }, {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    } ]
+  }, {
+    "path" : "/api/getSysDrugUsage",
+    "method" : "POST",
+    "operationId" : "getSysDrugUsageUsingPOST_1",
+    "summary" : "医嘱用法信息同步",
+    "description" : "",
+    "tags" : [ "基础数据同步" ],
+    "parameters" : [ {
+      "name" : "dto",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "统一入参DTO类"
+    }, {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    } ]
+  }, {
+    "path" : "/api/getSysDrugs",
+    "method" : "POST",
+    "operationId" : "getSysDrugsUsingPOST_1",
+    "summary" : "药品字典同步",
+    "description" : "",
+    "tags" : [ "基础数据同步" ],
+    "parameters" : [ {
+      "name" : "dto",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "统一入参DTO类"
+    }, {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    } ]
+  }, {
+    "path" : "/api/getSysDrugsUnit",
+    "method" : "POST",
+    "operationId" : "getSysDrugsUnitUsingPOST_1",
+    "summary" : "药品单位同步",
+    "description" : "",
+    "tags" : [ "基础数据同步" ],
+    "parameters" : [ {
+      "name" : "dto",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "药品单位同步DTO类"
+    }, {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    } ]
+  }, {
+    "path" : "/api/getSysFrequency",
+    "method" : "POST",
+    "operationId" : "getSysFrequencyUsingPOST_1",
+    "summary" : "医嘱频次信息同步",
+    "description" : "",
+    "tags" : [ "基础数据同步" ],
+    "parameters" : [ {
+      "name" : "dto",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "统一入参DTO类"
+    }, {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    } ]
+  }, {
+    "path" : "/api/getSysHospital",
+    "method" : "POST",
+    "operationId" : "getSysHospitalUsingPOST_1",
+    "summary" : "医院基本信息同步",
+    "description" : "",
+    "tags" : [ "基础数据同步" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    } ]
+  }, {
+    "path" : "/api/getSysItems",
+    "method" : "POST",
+    "operationId" : "getSysItemsUsingPOST_1",
+    "summary" : "医院收费项目信息同步",
+    "description" : "",
+    "tags" : [ "基础数据同步" ],
+    "parameters" : [ {
+      "name" : "dto",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "统一入参DTO类"
+    }, {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    } ]
+  }, {
+    "path" : "/api/getSysOrgInfo",
+    "method" : "POST",
+    "operationId" : "getSysOrgInfoUsingPOST_1",
+    "summary" : "科室病区信息同步",
+    "description" : "",
+    "tags" : [ "基础数据同步" ],
+    "parameters" : [ {
+      "name" : "dto",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "统一入参DTO类"
+    }, {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    } ]
+  }, {
+    "path" : "/api/getSysPharmacy",
+    "method" : "POST",
+    "operationId" : "getSysPharmacyUsingPOST_1",
+    "summary" : "药房信息同步",
+    "description" : "",
+    "tags" : [ "基础数据同步" ],
+    "parameters" : [ {
+      "name" : "dto",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "统一入参DTO类"
+    }, {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    } ]
+  }, {
+    "path" : "/api/getSysUser",
+    "method" : "POST",
+    "operationId" : "getSysUserUsingPOST_1",
+    "summary" : "用户信息同步",
+    "description" : "",
+    "tags" : [ "基础数据同步" ],
+    "parameters" : [ {
+      "name" : "dto",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "统一入参DTO类"
+    }, {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    } ]
+  }, {
+    "path" : "/api/getSysUserDeptMapped",
+    "method" : "POST",
+    "operationId" : "getSysUserDeptMappedUsingPOST_1",
+    "summary" : "用户与科室映射信息同步",
+    "description" : "",
+    "tags" : [ "基础数据同步" ],
+    "parameters" : [ {
+      "name" : "dto",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "统一入参DTO类"
+    }, {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    } ]
+  }, {
+    "path" : "/api/medExecRecord",
+    "method" : "POST",
+    "operationId" : "medExecRecordUsingPOST_1",
+    "summary" : "药品执行与取消",
+    "description" : "",
+    "tags" : [ "业务数据同步" ],
+    "parameters" : [ {
+      "name" : "dto",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "药品执行与取消DTO类"
+    }, {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    } ]
+  }, {
+    "path" : "/api/setCostConfirm",
+    "method" : "POST",
+    "operationId" : "setCostConfirmUsingPOST_1",
+    "summary" : "项目确费",
+    "description" : "",
+    "tags" : [ "业务数据同步" ],
+    "parameters" : [ {
+      "name" : "dto",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "项目确费DTO类"
+    }, {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    } ]
+  }, {
+    "path" : "/api/v1/akso/id/generate/info",
+    "method" : "POST",
+    "operationId" : "/api/v1/akso/id/info_1",
+    "summary" : "/api/v1/akso/id/info:根据ID获取ID生成相关参数信息",
+    "description" : "",
+    "tags" : [ "框架-查询服务" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "id",
+      "in" : "query",
+      "required" : false,
+      "type" : "string",
+      "description" : "id"
+    } ]
+  }, {
+    "path" : "/api/v1/akso/xxljob/info",
+    "method" : "POST",
+    "operationId" : "/api/v1/akso/xxljob/info_1",
+    "summary" : "/api/v1/akso/xxljob/info:查询框架内部挂载的xxl-job任务",
+    "description" : "",
+    "tags" : [ "框架-查询服务" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    } ]
+  }, {
+    "path" : "/api/v1/record/lite/allRoot",
+    "method" : "POST",
+    "operationId" : "allRootRecordLiteIdxUsingPOST_1",
+    "summary" : "查询全部调用链",
+    "description" : "",
+    "tags" : [ "轻量级调用链" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "data",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "data"
+    } ]
+  }, {
+    "path" : "/api/v1/record/lite/check",
+    "method" : "POST",
+    "operationId" : "checkRecordLiteIdxUsingPOST_1",
+    "summary" : "查询调用链是否打开",
+    "description" : "",
+    "tags" : [ "轻量级调用链" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "data",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "data"
+    } ]
+  }, {
+    "path" : "/api/v1/record/lite/close",
+    "method" : "POST",
+    "operationId" : "closeRecordLiteIdxUsingPOST_1",
+    "summary" : "关闭调用链",
+    "description" : "",
+    "tags" : [ "轻量级调用链" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "data",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "data"
+    } ]
+  }, {
+    "path" : "/api/v1/record/lite/open",
+    "method" : "POST",
+    "operationId" : "openRecordLiteIdxUsingPOST_1",
+    "summary" : "打开调用链",
+    "description" : "",
+    "tags" : [ "轻量级调用链" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "data",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "data"
+    } ]
+  }, {
+    "path" : "/api/v1/record/lite/searchRoot",
+    "method" : "POST",
+    "operationId" : "searchRootRecordLiteIdxUsingPOST_1",
+    "summary" : "查询调用链",
+    "description" : "",
+    "tags" : [ "轻量级调用链" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "data",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "data"
+    } ]
+  }, {
+    "path" : "/framework/jetty/session/cache/clean/all",
+    "method" : "POST",
+    "operationId" : "cleanAllSessionsUsingPOST_1",
+    "summary" : "清理所有上下文的Session",
+    "description" : "",
+    "tags" : [ "框架:Jetty信息" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    } ]
+  }, {
+    "path" : "/framework/jetty/session/cache/clean/context",
+    "method" : "POST",
+    "operationId" : "cleanSessionsByContextUsingPOST_1",
+    "summary" : "清理指定上下文的所有Session",
+    "description" : "",
+    "tags" : [ "框架:Jetty信息" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "contextPath",
+      "in" : "query",
+      "required" : true,
+      "type" : "string",
+      "description" : "contextPath"
+    } ]
+  }, {
+    "path" : "/framework/jetty/session/cache/clean/expired",
+    "method" : "POST",
+    "operationId" : "cleanExpiredSessionsUsingPOST_1",
+    "summary" : "清理过期的Session",
+    "description" : "",
+    "tags" : [ "框架:Jetty信息" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    } ]
+  }, {
+    "path" : "/framework/jetty/session/cache/housekeeper/config",
+    "method" : "GET",
+    "operationId" : "configHouseKeeperUsingGET_1",
+    "summary" : "配置Jetty Session的HouseKeeper清理时间间隔",
+    "description" : "",
+    "tags" : [ "框架:Jetty信息" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "value",
+      "in" : "query",
+      "required" : false,
+      "type" : "integer",
+      "description" : "value"
+    } ]
+  }, {
+    "path" : "/framework/jetty/session/cache/housekeeper/config",
+    "method" : "POST",
+    "operationId" : "configHouseKeeperUsingPOST_1",
+    "summary" : "配置Jetty Session的HouseKeeper清理时间间隔",
+    "description" : "",
+    "tags" : [ "框架:Jetty信息" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "value",
+      "in" : "query",
+      "required" : false,
+      "type" : "integer",
+      "description" : "value"
+    } ]
+  }, {
+    "path" : "/framework/jetty/session/cache/housekeeper/trigger",
+    "method" : "POST",
+    "operationId" : "triggerHouseKeeperUsingPOST_1",
+    "summary" : "手动触发HouseKeeper清理任务",
+    "description" : "",
+    "tags" : [ "框架:Jetty信息" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    } ]
+  }, {
+    "path" : "/framework/jetty/session/cache/inactive/config",
+    "method" : "GET",
+    "operationId" : "configSessionCacheMaxInactiveIntervalUsingGET_1",
+    "summary" : "配置Jetty Session Cache的MaxInactiveInterval时间间隔",
+    "description" : "",
+    "tags" : [ "框架:Jetty信息" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "value",
+      "in" : "query",
+      "required" : false,
+      "type" : "integer",
+      "description" : "value"
+    } ]
+  }, {
+    "path" : "/framework/jetty/session/cache/inactive/config",
+    "method" : "POST",
+    "operationId" : "configSessionCacheMaxInactiveIntervalUsingPOST_1",
+    "summary" : "配置Jetty Session Cache的MaxInactiveInterval时间间隔",
+    "description" : "",
+    "tags" : [ "框架:Jetty信息" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "value",
+      "in" : "query",
+      "required" : false,
+      "type" : "integer",
+      "description" : "value"
+    } ]
+  }, {
+    "path" : "/framework/jetty/session/cache/info",
+    "method" : "GET",
+    "operationId" : "queryJettySessionCacheInfoUsingGET_1",
+    "summary" : "查询Jetty Session缓存信息",
+    "description" : "",
+    "tags" : [ "框架:Jetty信息" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    } ]
+  }, {
+    "path" : "/framework/jetty/session/cache/info",
+    "method" : "POST",
+    "operationId" : "queryJettySessionCacheInfoUsingPOST_1",
+    "summary" : "查询Jetty Session缓存信息",
+    "description" : "",
+    "tags" : [ "框架:Jetty信息" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    } ]
+  }, {
+    "path" : "/framework/service/akso/check/queryAll",
+    "method" : "POST",
+    "operationId" : "getAllCheckInfoUsingPOST_1",
+    "summary" : "getAllCheckInfo",
+    "description" : "",
+    "tags" : [ "框架:akso检查" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "req",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "req"
+    } ]
+  }, {
+    "path" : "/framework/service/aopInfo/queryAll",
+    "method" : "POST",
+    "operationId" : "getAllUsingPOST_2",
+    "summary" : "getAll",
+    "description" : "",
+    "tags" : [ "框架:aop信息" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    } ]
+  }, {
+    "path" : "/framework/service/apiInfo/queryAll",
+    "method" : "POST",
+    "operationId" : "getAllUsingPOST_3",
+    "summary" : "getAll",
+    "description" : "",
+    "tags" : [ "框架:api信息" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    } ]
+  }, {
+    "path" : "/framework/service/apiJar/queryAll",
+    "method" : "POST",
+    "operationId" : "findAllJarFilesUsingPOST_1",
+    "summary" : "findAllJarFiles",
+    "description" : "",
+    "tags" : [ "框架:api信息" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    } ]
+  }, {
+    "path" : "/framework/service/feign/urlOfClassMappingInfo",
+    "method" : "POST",
+    "operationId" : "getUrlOfClassMappingInfoUsingPOST_1",
+    "summary" : "getUrlOfClassMappingInfo",
+    "description" : "",
+    "tags" : [ "框架:feign信息" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    } ]
+  }, {
+    "path" : "/framework/service/fix/reflect",
+    "method" : "POST",
+    "operationId" : "reflectUsingPOST_1",
+    "summary" : "reflect",
+    "description" : "",
+    "tags" : [ "框架:修复工具" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/framework/service/nginx/queryAll",
+    "method" : "POST",
+    "operationId" : "getAllNginxConfigUsingPOST_1",
+    "summary" : "getAllNginxConfig",
+    "description" : "",
+    "tags" : [ "框架:nginx配置" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    } ]
+  }, {
+    "path" : "/framework/service/nginx/upstream/queryAll",
+    "method" : "POST",
+    "operationId" : "getAllNginxUpstreamConfigUsingPOST_1",
+    "summary" : "getAllNginxUpstreamConfig",
+    "description" : "",
+    "tags" : [ "框架:nginx配置" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    } ]
+  }, {
+    "path" : "/framework/service/xxljob/queryAll",
+    "method" : "POST",
+    "operationId" : "getAllXxlJobTriggerInfoUsingPOST_1",
+    "summary" : "getAllXxlJobTriggerInfo",
+    "description" : "",
+    "tags" : [ "框架:xxl-job配置" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    } ]
+  } ],
+  "group" : "default",
+  "sourceUrl" : "/v2/api-docs",
+  "contentHash" : "7d1c68d0c4d1940d"
+}

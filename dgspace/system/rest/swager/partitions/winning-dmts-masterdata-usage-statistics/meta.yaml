@@ -1,9 +1,0 @@
-code: "winning-dmts-masterdata-usage-statistics"
-regFrom: "winning-dmts-masterdata-usage-statistics"
-endpoint:
-  address: "172.16.9.105"
-  port: 5002
-  serviceId: "winning-dmts-masterdata-usage-statistics-172-16-9-105-5002"
-swaggerPath: "/v2/api-docs"
-syncedAt: "2026-06-09T06:10:57.527213Z"
-consulHost: "172.16.9.104"

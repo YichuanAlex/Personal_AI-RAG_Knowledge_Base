@@ -14,7 +14,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-/** 加载 swager/partitions/{code}/groups/*.catalog.json */
+/** 加载 swager/partitions/{code}/*.catalog.json */
 public final class RestCatalogLoader {
 
     private static final Logger log = LoggerFactory.getLogger(RestCatalogLoader.class);
@@ -24,13 +24,13 @@ public final class RestCatalogLoader {
 
     /** 快速统计分区操作数 — 只读 catalog 头部 operationCount，不加载 operations 数组 */
     public static int countPartitionOperations(AgentRTProp props, String partitionCode) {
-        Path groupsDir = RestResourcePaths.swagerPartitionDir(props, partitionCode).resolve("groups");
-        if (!Files.isDirectory(groupsDir)) {
+        Path partitionDir = RestResourcePaths.swagerPartitionDir(props, partitionCode);
+        if (!Files.isDirectory(partitionDir)) {
             return 0;
         }
         int total = 0;
-        try (var stream = Files.list(groupsDir)) {
-            for (Path p : stream.filter(f -> f.getFileName().toString().endsWith(".catalog.json")).sorted().toList()) {
+        try (var stream = Files.list(partitionDir)) {
+            for (Path p : stream.filter(RestResourcePaths::isCatalogFile).sorted().toList()) {
                 total += readOperationCountHeader(p);
             }
         } catch (Exception e) {
@@ -55,13 +55,13 @@ public final class RestCatalogLoader {
     }
 
     public static List<RestOperation> loadPartitionCatalog(AgentRTProp props, String partitionCode) {
-        Path groupsDir = RestResourcePaths.swagerPartitionDir(props, partitionCode).resolve("groups");
+        Path partitionDir = RestResourcePaths.swagerPartitionDir(props, partitionCode);
         List<RestOperation> ops = new ArrayList<>();
-        if (!Files.isDirectory(groupsDir)) {
+        if (!Files.isDirectory(partitionDir)) {
             return ops;
         }
-        try (var stream = Files.list(groupsDir)) {
-            stream.filter(p -> p.getFileName().toString().endsWith(".catalog.json"))
+        try (var stream = Files.list(partitionDir)) {
+            stream.filter(RestResourcePaths::isCatalogFile)
                     .sorted()
                     .forEach(p -> ops.addAll(loadCatalogFile(partitionCode, p)));
         } catch (Exception e) {

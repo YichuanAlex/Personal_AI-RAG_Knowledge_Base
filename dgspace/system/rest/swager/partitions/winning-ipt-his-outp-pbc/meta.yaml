@@ -1,9 +1,0 @@
-code: "winning-ipt-his-outp-pbc"
-regFrom: "winning-ipt-his-outp-pbc"
-endpoint:
-  address: "172.16.9.114"
-  port: 8830
-  serviceId: "winning-ipt-his-outp-pbc-172-16-9-114-8830"
-swaggerPath: "/v2/api-docs"
-syncedAt: "2026-06-09T06:10:57.780475Z"
-consulHost: "172.16.9.104"

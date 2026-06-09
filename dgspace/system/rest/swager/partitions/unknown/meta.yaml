@@ -1,8 +1,0 @@
-code: "unknown"
-regFrom: "unknown"
-endpoint:
-  address: "172.16.9.105"
-  port: 5000
-  serviceId: "winning-cloud-gateway-172-16-9-105-5000"
-swaggerPath: "/v2/api-docs"
-consulHost: "172.16.9.104"

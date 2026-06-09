@@ -3,6 +3,7 @@ package com.winning.ihs.agentrt.rest.loader;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.config.RestConfig;
+import com.winning.ihs.agentrt.rest.model.RestEndpoint;
 import com.winning.ihs.agentrt.rest.model.RestOperation;
 import com.winning.ihs.agentrt.rest.model.RestPartition;
 import com.winning.ihs.agentrt.rest.model.RestToolInfo;
@@ -58,6 +59,7 @@ public class RestToolService {
         estimatedCountByPartition.clear();
         circuitBreakers.clear();
         estimatedToolCount = -1;
+        RestEndpointResolver.INSTANCE.invalidateAll();
         AgentRTProp props = AgentRTProp.INSTANCE;
         catalogPresent = RestResourcePaths.isCatalogPresent(props);
         if (!catalogPresent) {
@@ -69,13 +71,14 @@ public class RestToolService {
 
         // 后台线程预计算各分区操作数量，避免首次访问时阻塞调用线程
         countsReady = false;
-        List<RestPartition> callable = partitions.values().stream()
-                .filter(RestPartition::hasEndpoint).toList();
-        pendingPartitions.set(callable.size());
-        if (!callable.isEmpty()) {
+        List<RestPartition> withCatalog = partitions.values().stream()
+                .filter(p -> RestResourcePaths.hasPartitionCatalog(props, p.code()))
+                .toList();
+        pendingPartitions.set(withCatalog.size());
+        if (!withCatalog.isEmpty()) {
             Thread bgEstimator = new Thread(() -> {
                 int total = 0;
-                for (RestPartition p : callable) {
+                for (RestPartition p : withCatalog) {
                     int count = RestCatalogLoader.countPartitionOperations(props, p.code());
                     estimatedCountByPartition.put(p.code(), count);
                     total += count;
@@ -84,7 +87,7 @@ public class RestToolService {
                 estimatedToolCount = total;
                 countsReady = true;
                 log.info("Background count estimation done: {} operations across {} partitions",
-                        total, callable.size());
+                        total, withCatalog.size());
             }, "rest-count-estimator");
             bgEstimator.setDaemon(true);
             bgEstimator.start();
@@ -111,7 +114,15 @@ public class RestToolService {
     }
 
     public List<RestPartition> listCallablePartitions() {
-        return partitions.values().stream().filter(RestPartition::hasEndpoint).toList();
+        AgentRTProp props = props();
+        return partitions.values().stream().filter(p -> p.isCallable(props)).toList();
+    }
+
+    public List<RestPartition> listSearchablePartitions() {
+        AgentRTProp props = props();
+        return partitions.values().stream()
+                .filter(p -> RestResourcePaths.hasPartitionCatalog(props, p.code()))
+                .toList();
     }
 
     /** 快速估算可调用操作总数 — 不加载 operations 数组，供 ToolResolver 阈值判断。
@@ -158,11 +169,14 @@ public class RestToolService {
             return "Error: Rest tool '" + toolKey + "' not found. Use rest_search first.";
         }
         RestPartition partition = partitions.get(parsed.partitionCode());
+        Optional<RestEndpoint> resolved = partition == null
+                ? Optional.empty()
+                : RestEndpointResolver.INSTANCE.resolve(partition);
         try {
             return JSON.writerWithDefaultPrettyPrinter()
-                    .writeValueAsString(RestOperationHelp.buildHelp(op.get(), partition));
+                    .writeValueAsString(RestOperationHelp.buildHelp(op.get(), partition, resolved.orElse(null)));
         } catch (Exception e) {
-            return RestOperationHelp.formatText(op.get(), partition);
+            return RestOperationHelp.formatText(op.get(), partition, resolved.orElse(null));
         }
     }
 
@@ -173,7 +187,7 @@ public class RestToolService {
             return index != null ? index.search(query, limit) : List.of();
         }
         List<RestSearchIndex.ScoredTool> merged = new ArrayList<>();
-        for (RestPartition p : listCallablePartitions()) {
+        for (RestPartition p : listSearchablePartitions()) {
             RestPartitionSearchIndex index = getSearchIndex(p.code());
             if (index == null) {
                 continue;
@@ -213,12 +227,17 @@ public class RestToolService {
             return "Error: Rest tool '" + toolKey + "' not found. Use rest_search first.";
         }
         RestPartition partition = partitions.get(parsed.partitionCode());
-        if (partition == null || !partition.hasEndpoint()) {
-            return "Error: Partition endpoint not configured for " + parsed.partitionCode();
+        if (partition == null || !partition.isCallable(props())) {
+            return "Error: Partition not callable (Consul not configured): " + parsed.partitionCode();
+        }
+        Optional<RestEndpoint> endpoint = RestEndpointResolver.INSTANCE.resolve(partition);
+        if (endpoint.isEmpty()) {
+            return "Error: Could not resolve endpoint from Consul for " + parsed.partitionCode()
+                    + " (lookup=" + partition.consulLookupKey() + ")";
         }
         try {
             String result = RestHttpExecutor.execute(
-                    partition.endpoint(),
+                    endpoint.get(),
                     op,
                     args,
                     props().getRestCallTimeoutMs());
@@ -248,11 +267,13 @@ public class RestToolService {
                 break;
             }
             int opCount = getEstimatedCountForPartition(p.code());
-            String endpoint = p.hasEndpoint() ? p.endpoint().baseUrl() : "n/a";
+            String endpointLabel = p.hasStaticEndpoint()
+                    ? p.endpoint().baseUrl()
+                    : "consul:" + p.consulLookupKey();
             String summary = p.summary() == null || p.summary().isBlank() ? p.code() : p.summary();
             String countStr = countsReady ? String.format("~%d", opCount) : "estimating...";
-            sb.append(String.format("%s: %s operations, endpoint %s — %s%n",
-                    p.code(), countStr, endpoint, summary));
+            sb.append(String.format("%s: %s operations, %s — %s%n",
+                    p.code(), countStr, endpointLabel, summary));
             shown++;
         }
         if (callable.size() > shown) {
@@ -296,7 +317,7 @@ public class RestToolService {
     }
 
     private void ensureAllIndexed() {
-        for (RestPartition p : listCallablePartitions()) {
+        for (RestPartition p : listSearchablePartitions()) {
             ensurePartitionIndexed(p.code());
         }
     }
@@ -306,7 +327,7 @@ public class RestToolService {
             return;
         }
         RestPartition partition = partitions.get(partitionCode);
-        if (partition == null || !partition.hasEndpoint()) {
+        if (partition == null || !RestResourcePaths.hasPartitionCatalog(props(), partitionCode)) {
             toolsByPartition.put(partitionCode, List.of());
             searchIndexByPartition.put(partitionCode, RestPartitionSearchIndex.build(List.of()));
             return;

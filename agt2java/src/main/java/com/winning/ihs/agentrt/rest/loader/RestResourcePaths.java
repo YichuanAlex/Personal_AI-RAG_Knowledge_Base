@@ -44,4 +44,20 @@ public final class RestResourcePaths {
         Path consul = consulRoot(props).resolve(PARTITIONS_DIR);
         return Files.isDirectory(consul);
     }
+
+    public static boolean hasPartitionCatalog(AgentRTProp props, String partitionCode) {
+        Path partitionDir = swagerPartitionDir(props, partitionCode);
+        if (!Files.isDirectory(partitionDir)) {
+            return false;
+        }
+        try (var stream = Files.list(partitionDir)) {
+            return stream.anyMatch(RestResourcePaths::isCatalogFile);
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    static boolean isCatalogFile(Path path) {
+        return path != null && path.getFileName().toString().endsWith(".catalog.json");
+    }
 }

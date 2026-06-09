@@ -1,15 +1,10 @@
 apiVersion: agentrt.rest-partition/v1
 code: winning-winex-triage-aaio
 regFrom: winning-winex-triage-aaio
-instanceSerials: [6]
 gatewayPrefix: ""
 swaggerPath: /v2/api-docs
 summary: ""
 enabled: false
-endpoint:
-  address: 172.16.9.114
-  port: 9060
-  serviceId: winning-winex-triage-aaio-172-16-9-114-9060
 consulServices:
   - winning-bas-triage-outpatient
   - winning-bmts-triage

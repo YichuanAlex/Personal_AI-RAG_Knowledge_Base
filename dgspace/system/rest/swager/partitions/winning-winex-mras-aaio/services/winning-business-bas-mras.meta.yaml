@@ -1,7 +1,0 @@
-consulServiceName: "winning-business-bas-mras"
-mappedSwaggerGroup: "default"
-endpoint:
-  address: "172.16.9.107"
-  port: 1810
-  serviceId: "winning-winex-mras-aaio-172-16-9-107-1810"
-note: "no dedicated swagger group; see partition groups/"

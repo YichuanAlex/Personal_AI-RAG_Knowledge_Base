@@ -1,14 +1,9 @@
 apiVersion: agentrt.rest-partition/v1
 code: winning-dmts-masterdata-usage-statistics
 regFrom: winning-dmts-masterdata-usage-statistics
-instanceSerials: [23]
 gatewayPrefix: ""
 swaggerPath: /v2/api-docs
 summary: ""
 enabled: false
-endpoint:
-  address: 172.16.9.105
-  port: 5002
-  serviceId: winning-dmts-masterdata-usage-statistics-172-16-9-105-5002
 consulServices:
   - winning-dmts-masterdata-usage-statistics

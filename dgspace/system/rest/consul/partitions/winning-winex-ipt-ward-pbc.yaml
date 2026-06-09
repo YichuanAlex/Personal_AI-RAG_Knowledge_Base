@@ -1,15 +1,10 @@
 apiVersion: agentrt.rest-partition/v1
 code: winning-winex-ipt-ward-pbc
 regFrom: winning-winex-ipt-ward-pbc
-instanceSerials: [1525]
 gatewayPrefix: ""
 swaggerPath: /v2/api-docs
 summary: ""
 enabled: false
-endpoint:
-  address: 172.16.9.120
-  port: 9380
-  serviceId: winning-winex-ipt-ward-pbc-172-16-9-120-9380
 consulServices:
   - winning-amts-encounter-inpatient
   - winning-amts-execution-order-inpatient

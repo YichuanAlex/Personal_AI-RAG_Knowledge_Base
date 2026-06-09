@@ -1,9 +1,0 @@
-code: "winning-winex-ipt-medical-pbc"
-regFrom: "winning-winex-ipt-medical-pbc"
-endpoint:
-  address: "172.16.9.120"
-  port: 8460
-  serviceId: "winning-winex-ipt-medical-pbc-172-16-9-120-8460"
-swaggerPath: "/v2/api-docs"
-syncedAt: "2026-06-09T06:15:31.336115Z"
-consulHost: "172.16.9.104"

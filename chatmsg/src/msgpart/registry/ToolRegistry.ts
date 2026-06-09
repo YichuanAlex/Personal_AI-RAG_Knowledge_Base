@@ -10,6 +10,8 @@ export interface ToolProps {
   defaultOpen?: boolean
   forceOpen?: boolean
   locked?: boolean
+  /** 工具失败时的完整错误文案，悬停工具条展示 */
+  errorMessage?: string
 }
 
 export type ToolComponent = Component<ToolProps>

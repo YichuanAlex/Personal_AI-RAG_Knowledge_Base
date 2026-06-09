@@ -13,6 +13,14 @@ import static org.assertj.core.api.Assertions.assertThatCode;
 class RestSwaggerCatalogSyncYamlTest {
 
     @Test
+    void isExcludedGroupSkipsFrameworkSwaggerGroups() {
+        assertThat(RestSwaggerCatalogSync.isExcludedGroup("ccp.server")).isTrue();
+        assertThat(RestSwaggerCatalogSync.isExcludedGroup("winex.appfw")).isTrue();
+        assertThat(RestSwaggerCatalogSync.isExcludedGroup("default")).isFalse();
+        assertThat(RestSwaggerCatalogSync.isExcludedGroup("winning-his-infusion")).isFalse();
+    }
+
+    @Test
     void dumpYamlHandlesJsonTextNodeValues() throws Exception {
         Map<String, Object> meta = new LinkedHashMap<>();
         meta.put("note", TextNode.valueOf("hello"));

@@ -1,11 +1,20 @@
 <template>
-  <div data-component="basic-tool" class="basic-tool-root">
+  <div
+    data-component="basic-tool"
+    class="basic-tool-root"
+    :data-has-error="resolvedErrorMessage ? '' : undefined"
+  >
+    <div
+      class="basic-tool-trigger-wrap"
+      :class="{ 'basic-tool-trigger-wrap--error': Boolean(resolvedErrorMessage) }"
+    >
     <button
       type="button"
       class="basic-tool-trigger"
       data-component="tool-trigger"
       @click="toggle"
       :aria-disabled="props.loading ? 'true' : undefined"
+      :aria-describedby="resolvedErrorMessage ? errorTooltipId : undefined"
     >
       <div
         data-slot="basic-tool-tool-trigger-content"
@@ -73,6 +82,16 @@
         aria-hidden="true"
       />
     </button>
+    <div
+      v-if="resolvedErrorMessage"
+      :id="errorTooltipId"
+      data-slot="basic-tool-error-popover"
+      class="basic-tool-error-popover"
+      role="tooltip"
+    >
+      {{ resolvedErrorMessage }}
+    </div>
+    </div>
     <div v-if="$slots['streaming-preview']" data-slot="basic-tool-streaming-preview">
       <slot name="streaming-preview" />
     </div>
@@ -97,6 +116,7 @@
 import { computed, ref, useSlots, watch } from "vue"
 import Icon from "../../../widget/icon/Icon.vue"
 import type { TriggerTitle } from "./basic-tool-types"
+import { parseToolResultError } from "./toolResultError"
 
 const props = withDefaults(
   defineProps<{
@@ -111,6 +131,10 @@ const props = withDefaults(
     onSubtitleClick?: () => void
     /** 详情尚未就绪时在触发条上显示整卡横向底色扫光 */
     triggerShimmer?: boolean
+    /** 失败时悬停展示的错误详情 */
+    errorMessage?: string
+    status?: string
+    output?: string
   }>(),
   {
     hideDetails: false,
@@ -125,6 +149,19 @@ const props = withDefaults(
 
 const slots = useSlots()
 const open = ref(props.defaultOpen ?? false)
+const errorTooltipId = `basic-tool-error-${Math.random().toString(36).slice(2, 9)}`
+
+const resolvedErrorMessage = computed(() => {
+  const explicit = props.errorMessage?.trim()
+  if (explicit) return explicit
+  const embedded = parseToolResultError(props.output)
+  if (embedded) return embedded
+  if (props.status === "error") {
+    const out = props.output?.trim()
+    if (out) return out
+  }
+  return undefined
+})
 
 const isStructured = computed(() => Boolean(props.trigger && props.trigger.title))
 

@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>打地鼠 - 限时挑战</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    background: linear-gradient(180deg, #87CEEB 0%, #87CEEB 25%, #4CAF50 25%, #388E3C 100%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    overflow: hidden;
+    user-select: none;
+  }
+
+  .game-wrapper {
+    position: relative;
+    width: 520px;
+    padding: 20px;
+  }
+
+  /* ---- 草地背景 ---- */
+  .grass-bg {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    height: 75vh;
+    background:
+      radial-gradient(circle at 20% 80%, #66BB6A 0%, transparent 50%),
+      radial-gradient(circle at 80% 70%, #43A047 0%, transparent 40%),
+      radial-gradient(circle at 50% 90%, #2E7D32 0%, transparent 60%),
+      linear-gradient(180deg, #4CAF50 0%, #388E3C 100%);
+    z-index: 0;
+  }
+
+  /* ---- 云朵装饰 ---- */
+  .cloud {
+    position: fixed;
+    background: rgba(255,255,255,0.85);
+    border-radius: 50px;
+    z-index: 0;
+  }
+  .cloud::before, .cloud::after {
+    content: '';
+    position: absolute;
+    background: rgba(255,255,255,0.85);
+    border-radius: 50%;
+  }
+  .cloud-1 {
+    width: 120px; height: 40px; top: 8%; left: 10%;
+    animation: cloudDrift 25s linear infinite;
+  }
+  .cloud-1::before { width: 50px; height: 50px; top: -25px; left: 20px; }
+  .cloud-1::after  { width: 60px; height: 45px; top: -20px; left: 50px; }
+  .cloud-2 {
+    width: 100px; height: 35px; top: 12%; left: 65%;
+    animation: cloudDrift 30s linear infinite reverse;
+  }
+  .cloud-2::before { width: 45px; height: 45px; top: -22px; left: 15px; }
+  .cloud-2::after  { width: 50px; height: 40px; top: -18px; left: 45px; }
+  .cloud-3 {
+    width: 90px; height: 30px; top: 5%; left: 40%;
+    animation: cloudDrift 20s linear infinite;
+  }
+  .cloud-3::before { width: 40px; height: 40px; top: -20px; left: 10px; }
+  .cloud-3::after  { width: 45px; height: 35px; top: -15px; left: 40px; }
+
+  @keyframes cloudDrift {
+    0%   { transform: translateX(0); }
+    50%  { transform: translateX(80px); }
+    100% { transform: translateX(0); }
+  }
+
+  /* ---- 信息栏 ---- */
+  .info-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+    padding: 12px 20px;
+    background: rgba(0,0,0,0.15);
+    border-radius: 16px;
+    color: #fff;
+    font-size: 18px;
+    font-weight: 600;
+    backdrop-filter: blur(5px);
+    z-index: 2;
+  }
+  .info-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .info-icon {
+    font-size: 22px;
+  }
+  .score-value, .time-value {
+    font-size: 24px;
+    min-width: 40px;
+    text-align: center;
+  }
+  .time-value.urgent {
+    color: #FF5252;
+    animation: pulse 0.5s ease-in-out infinite alternate;
+  }
+  @keyframes pulse {
+    from { transform: scale(1); }
+    to   { transform: scale(1.15); }
+  }
+
+  /* ---- 9宫格 ---- */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    z-index: 2;
+  }
+
+  /* ---- 地洞 ---- */
+  .hole {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background:
+      radial-gradient(ellipse at center, #5D4037 0%, #3E2723 60%, #1B0000 100%);
+    box-shadow:
+      inset 0 8px 20px rgba(0,0,0,0.6),
+      0 4px 8px rgba(0,0,0,0.3),
+      0 2px 4px rgba(0,0,0,0.2);
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.1s;
+  }
+  .hole:hover {
+    transform: scale(0.97);
+  }
+  .hole:active {
+    transform: scale(0.93);
+  }
+
+  /* ---- 地洞内部泥土纹理 ---- */
+  .hole::before {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 5%; right: 5%;
+    height: 35%;
+    background: linear-gradient(180deg, #6D4C41 0%, #4E342E 100%);
+    border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+    z-index: 0;
+  }
+
+  /* ---- 地洞边缘草地 ---- */
+  .hole-rim {
+    position: absolute;
+    bottom: -6px; left: -5%; right: -5%;
+    height: 28px;
+    background: linear-gradient(180deg, #66BB6A 0%, #43A047 50%, #388E3C 100%);
+    border-radius: 50%;
+    z-index: 10;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+  }
+
+  /* ---- 地鼠 ---- */
+  .mole {
+    position: absolute;
+    bottom: -80px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 70px;
+    height: 70px;
+    z-index: 5;
+    transition: bottom 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .mole.up {
+    bottom: 10px;
+  }
+  .mole.hit {
+    bottom: -80px;
+    transition: bottom 0.15s ease-in;
+  }
+
+  /* ---- 地鼠身体 ---- */
+  .mole-body {
+    position: relative;
+    width: 70px;
+    height: 60px;
+    background: radial-gradient(ellipse at 50% 40%, #D4A574 0%, #A0522D 60%, #8B4513 100%);
+    border-radius: 50% 50% 40% 40%;
+    border: 2px solid #7B3F00;
+  }
+
+  /* ---- 耳朵 ---- */
+  .mole-ear {
+    position: absolute;
+    top: -4px;
+    width: 20px;
+    height: 20px;
+    background: radial-gradient(circle, #E8C4A0 30%, #C8956C 70%);
+    border-radius: 50%;
+    border: 2px solid #7B3F00;
+  }
+  .mole-ear.left  { left: 4px; }
+  .mole-ear.right { right: 4px; }
+  .mole-ear-inner {
+    position: absolute;
+    top: 4px; left: 4px;
+    width: 10px; height: 10px;
+    background: #F5DEB3;
+    border-radius: 50%;
+  }
+
+  /* ---- 眼睛 ---- */
+  .mole-eyes {
+    position: absolute;
+    top: 15px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 14px;
+  }
+  .mole-eye {
+    position: relative;
+    width: 16px;
+    height: 16px;
+    background: #fff;
+    border-radius: 50%;
+    border: 1.5px solid #333;
+    overflow: hidden;
+  }
+  .mole-pupil {
+    position: absolute;
+    bottom: 2px; left: 50%;
+    transform: translateX(-50%);
+    width: 8px;
+    height: 8px;
+    background: #222;
+    border-radius: 50%;
+  }
+  .mole-pupil-shine {
+    position: absolute;
+    top: 1px; right: 1px;
+    width: 3px; height: 3px;
+    background: #fff;
+    border-radius: 50%;
+  }
+
+  /* ---- 被击中时的眼睛 ---- */
+  .mole.hit .mole-eye {
+    height: 3px;
+    border-radius: 0;
+    top: 22px;
+  }
+  .mole.hit .mole-pupil {
+    display: none;
+  }
+
+  /* ---- 鼻子 ---- */
+  .mole-nose {
+    position: absolute;
+    top: 28px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 10px;
+    height: 8px;
+    background: radial-gradient(circle, #FF6B6B 40%, #E53935 100%);
+    border-radius: 50%;
+    border: 1px solid #C62828;
+  }
+
+  /* ---- 嘴巴 ---- */
+  .mole-mouth {
+    position: absolute;
+    top: 37px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 12px;
+    height: 5px;
+    border-bottom: 2px solid #5D4037;
+    border-radius: 0 0 50% 50%;
+  }
+  .mole.hit .mole-mouth {
+    width: 20px;
+    height: 10px;
+    border: 2px solid #5D4037;
+    border-radius: 50%;
+    top: 33px;
+  }
+
+  /* ---- 牙齿 ---- */
+  .mole-teeth {
+    position: absolute;
+    top: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 2px;
+  }
+  .mole-tooth {
+    width: 4px;
+    height: 5px;
+    background: #fff;
+    border-radius: 0 0 2px 2px;
+    border: 1px solid #ddd;
+  }
+
+  /* ---- 被击中星星特效 ---- */
+  .hit-stars {
+    position: absolute;
+    top: -20px; left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 6px;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .mole.hit .hit-stars {
+    opacity: 1;
+  }
+  .hit-star {
+    font-size: 14px;
+    color: #FFD700;
+    animation: starBurst 0.4s ease-out;
+  }
+  @keyframes starBurst {
+    0%   { transform: scale(0) rotate(0); opacity: 1; }
+    100% { transform: scale(1.5) rotate(180deg); opacity: 0; }
+  }
+
+  /* ---- 得分弹出 ---- */
+  .score-popup {
+    position: absolute;
+    top: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 28px;
+    font-weight: 900;
+    color: #FFD700;
+    text-shadow: 2px 2px 0 #FF6F00, -1px -1px 0 #FF6F00;
+    z-index: 20;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .score-popup.show {
+    animation: scoreFloat 0.6s ease-out forwards;
+  }
+  @keyframes scoreFloat {
+    0%   { opacity: 1; transform: translateX(-50%) translateY(0) scale(0.5); }
+    50%  { opacity: 1; transform: translateX(-50%) translateY(-30px) scale(1.2); }
+    100% { opacity: 0; transform: translateX(-50%) translateY(-60px) scale(1); }
+  }
+
+  /* ---- 开始/结束面板 ---- */
+  .overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.5);
+    backdrop-filter: blur(8px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 100;
+    transition: opacity 0.3s;
+  }
+  .overlay.hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .panel {
+    background: linear-gradient(135deg, #A5D6A7 0%, #66BB6A 50%, #43A047 100%);
+    border-radius: 24px;
+    padding: 40px 50px;
+    text-align: center;
+    color: #fff;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+    border: 3px solid rgba(255,255,255,0.3);
+  }
+  .panel-title {
+    font-size: 42px;
+    font-weight: 900;
+    margin-bottom: 8px;
+    text-shadow: 3px 3px 0 rgba(0,0,0,0.3);
+  }
+  .panel-subtitle {
+    font-size: 16px;
+    margin-bottom: 20px;
+    color: rgba(255,255,255,0.8);
+  }
+  .panel-score {
+    font-size: 60px;
+    font-weight: 900;
+    color: #FFD700;
+    text-shadow: 3px 3px 0 rgba(0,0,0,0.3);
+    margin: 10px 0;
+  }
+  .panel-label {
+    font-size: 18px;
+    color: rgba(255,255,255,0.7);
+    margin-bottom: 25px;
+  }
+
+  .btn {
+    display: inline-block;
+    padding: 14px 40px;
+    font-size: 20px;
+    font-weight: 700;
+    color: #fff;
+    background: linear-gradient(135deg, #FF6F00 0%, #F57C00 50%, #E65100 100%);
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(230,81,0,0.4);
+    transition: all 0.2s;
+    text-shadow: 1px 1px 0 rgba(0,0,0,0.3);
+  }
+  .btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(230,81,0,0.5);
+  }
+  .btn:active {
+    transform: translateY(1px);
+    box-shadow: 0 3px 10px rgba(230,81,0,0.3);
+  }
+
+  /* ---- 难度提示 ---- */
+  .level-badge {
+    position: absolute;
+    top: -8px; right: -8px;
+    padding: 4px 10px;
+    background: #FF6F00;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    border-radius: 12px;
+    z-index: 15;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .level-badge.show {
+    opacity: 1;
+    animation: badgePop 0.3s ease-out;
+  }
+  @keyframes badgePop {
+    0%   { transform: scale(0); }
+    100% { transform: scale(1); }
+  }
+
+  /* ---- 响应式 ---- */
+  @media (max-width: 560px) {
+    .game-wrapper { width: 95vw; padding: 10px; }
+    .grid { gap: 8px; }
+    .mole-body { width: 50px; height: 45px; }
+    .mole { width: 50px; height: 50px; }
+    .mole-ear { width: 15px; height: 15px; }
+    .mole-eye { width: 12px; height: 12px; }
+    .mole-pupil { width: 6px; height: 6px; }
+    .mole-nose { width: 8px; height: 6px; }
+    .info-bar { font-size: 14px; padding: 8px 12px; }
+    .score-value, .time-value { font-size: 18px; }
+    .panel { padding: 25px 30px; }
+    .panel-title { font-size: 28px; }
+    .panel-score { font-size: 40px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 草地背景 -->
+<div class="grass-bg"></div>
+
+<!-- 云朵 -->
+<div class="cloud cloud-1"></div>
+<div class="cloud cloud-2"></div>
+<div class="cloud cloud-3"></div>
+
+<!-- 开始/结束面板 -->
+<div class="overlay" id="overlay">
+  <div class="panel" id="panel">
+    <div class="panel-title">🔨 打地鼠</div>
+    <div class="panel-subtitle">30秒限时挑战，点击地鼠得分！</div>
+    <div class="panel-score" id="finalScore" style="display:none;">0</div>
+    <div class="panel-label" id="finalLabel" style="display:none;">最终得分</div>
+    <button class="btn" id="startBtn">开始游戏</button>
+  </div>
+</div>
+
+<!-- 游戏区域 -->
+<div class="game-wrapper" id="gameWrapper">
+  <!-- 信息栏 -->
+  <div class="info-bar">
+    <div class="info-item">
+      <span class="info-icon">⭐</span>
+      <span>得分：</span>
+      <span class="score-value" id="scoreDisplay">0</span>
+    </div>
+    <div class="info-item">
+      <span class="info-icon">⏱️</span>
+      <span>时间：</span>
+      <span class="time-value" id="timeDisplay">30</span>
+    </div>
+  </div>
+
+  <!-- 9宫格 -->
+  <div class="grid" id="grid"></div>
+</div>
+
+<script>
+(function() {
+  // ---- 常量 ----
+  const TOTAL_TIME = 30;
+  const HOLES_COUNT = 9;
+  const BASE_SHOW_DURATION = 1200;   // 地鼠初始出现时长(ms)
+  const MIN_SHOW_DURATION = 400;     // 最短出现时长(ms)
+  const BASE_APPEAR_INTERVAL = 1000; // 地鼠初始出现间隔(ms)
+  const MIN_APPEAR_INTERVAL = 350;   // 最短出现间隔(ms)
+  const SCORE_PER_HIT = 10;
+
+  // ---- 状态 ----
+  let score = 0;
+  let timeLeft = TOTAL_TIME;
+  let gameRunning = false;
+  let gameTimer = null;
+  let moleTimers = [];
+  let appearTimer = null;
+
+  // ---- DOM ----
+  const grid = document.getElementById('grid');
+  const scoreDisplay = document.getElementById('scoreDisplay');
+  const timeDisplay = document.getElementById('timeDisplay');
+  const overlay = document.getElementById('overlay');
+  const panel = document.getElementById('panel');
+  const startBtn = document.getElementById('startBtn');
+  const finalScore = document.getElementById('finalScore');
+  const finalLabel = document.getElementById('finalLabel');
+
+  // ---- 创建9个地洞 ----
+  const holes = [];
+  for (let i = 0; i < HOLES_COUNT; i++) {
+    const hole = document.createElement('div');
+    hole.className = 'hole';
+    hole.dataset.index = i;
+
+    // 草地边缘
+    const rim = document.createElement('div');
+    rim.className = 'hole-rim';
+    hole.appendChild(rim);
+
+    // 地鼠
+    const mole = document.createElement('div');
+    mole.className = 'mole';
+    mole.dataset.index = i;
+
+    // 地鼠身体
+    const body = document.createElement('div');
+    body.className = 'mole-body';
+
+    // 左耳
+    const earL = document.createElement('div');
+    earL.className = 'mole-ear left';
+    const earInnerL = document.createElement('div');
+    earInnerL.className = 'mole-ear-inner';
+    earL.appendChild(earInnerL);
+
+    // 右耳
+    const earR = document.createElement('div');
+    earR.className = 'mole-ear right';
+    const earInnerR = document.createElement('div');
+    earInnerR.className = 'mole-ear-inner';
+    earR.appendChild(earInnerR);
+
+    // 眼睛
+    const eyes = document.createElement('div');
+    eyes.className = 'mole-eyes';
+    const eyeL = createEye();
+    const eyeR = createEye();
+    eyes.appendChild(eyeL);
+    eyes.appendChild(eyeR);
+
+    // 鼻子
+    const nose = document.createElement('div');
+    nose.className = 'mole-nose';
+
+    // 嘴巴
+    const mouth = document.createElement('div');
+    mouth.className = 'mole-mouth';
+
+    // 牙齿
+    const teeth = document.createElement('div');
+    teeth.className = 'mole-teeth';
+    teeth.appendChild(createTooth());
+    teeth.appendChild(createTooth());
+
+    // 被击中星星特效
+    const stars = document.createElement('div');
+    stars.className = 'hit-stars';
+    stars.appendChild(createStar());
+    stars.appendChild(createStar());
+    stars.appendChild(createStar());
+
+    // 得分弹出
+    const popup = document.createElement('div');
+    popup.className = 'score-popup';
+    popup.textContent = '+' + SCORE_PER_HIT;
+
+    body.appendChild(earL);
+    body.appendChild(earR);
+    body.appendChild(eyes);
+    body.appendChild(nose);
+    body.appendChild(mouth);
+    body.appendChild(teeth);
+    mole.appendChild(body);
+    mole.appendChild(stars);
+    mole.appendChild(popup);
+    hole.appendChild(mole);
+
+    grid.appendChild(hole);
+    holes.push({ hole, mole, popup, active: false });
+  }
+
+  function createEye() {
+    const eye = document.createElement('div');
+    eye.className = 'mole-eye';
+    const pupil = document.createElement('div');
+    pupil.className = 'mole-pupil';
+    const shine = document.createElement('div');
+    shine.className = 'mole-pupil-shine';
+    pupil.appendChild(shine);
+    eye.appendChild(pupil);
+    return eye;
+  }
+
+  function createTooth() {
+    const tooth = document.createElement('div');
+    tooth.className = 'mole-tooth';
+    return tooth;
+  }
+
+  function createStar() {
+    const star = document.createElement('div');
+    star.className = 'hit-star';
+    star.textContent = '✨';
+    return star;
+  }
+
+  // ---- 计算当前难度 ----
+  function getShowDuration() {
+    // 每30分缩短100ms，最低400ms
+    const reduction = Math.floor(score / 30) * 100;
+    return Math.max(MIN_SHOW_DURATION, BASE_SHOW_DURATION - reduction);
+  }
+
+  function getAppearInterval() {
+    // 每30分缩短80ms，最低350ms
+    const reduction = Math.floor(score / 30) * 80;
+    return Math.max(MIN_APPEAR_INTERVAL, BASE_APPEAR_INTERVAL - reduction);
+  }
+
+  // ---- 显示地鼠 ----
+  function showMole() {
+    if (!gameRunning) return;
+
+    // 找一个不活跃的地洞
+    const inactive = holes.filter(h => !h.active);
+    if (inactive.length === 0) return;
+
+    const chosen = inactive[Math.floor(Math.random() * inactive.length)];
+    chosen.active = true;
+    chosen.mole.classList.remove('hit');
+    chosen.mole.classList.add('up');
+
+    // 地鼠自动消失
+    const duration = getShowDuration();
+    const hideTimer = setTimeout(() => {
+      if (chosen.active) {
+        chosen.mole.classList.remove('up');
+        chosen.active = false;
+      }
+    }, duration);
+    moleTimers.push(hideTimer);
+
+    // 安排下一只地鼠
+    scheduleNextMole();
+  }
+
+  function scheduleNextMole() {
+    if (!gameRunning) return;
+    const interval = getAppearInterval();
+    appearTimer = setTimeout(showMole, interval);
+  }
+
+  // ---- 点击地鼠 ----
+  grid.addEventListener('click', function(e) {
+    const moleEl = e.target.closest('.mole');
+    if (!moleEl || !gameRunning) return;
+
+    const idx = parseInt(moleEl.dataset.index);
+    const holeData = holes[idx];
+
+    if (!holeData.active) return;
+
+    // 标记为被击中
+    holeData.active = false;
+    moleEl.classList.remove('up');
+    moleEl.classList.add('hit');
+
+    // 得分弹出动画
+    holeData.popup.classList.remove('show');
+    // 强制重绘
+    void holeData.popup.offsetWidth;
+    holeData.popup.classList.add('show');
+
+    // 更新分数
+    score += SCORE_PER_HIT;
+    scoreDisplay.textContent = score;
+
+    // 被击中后快速缩回
+    setTimeout(() => {
+      moleEl.classList.remove('hit');
+      holeData.popup.classList.remove('show');
+    }, 300);
+  });
+
+  // ---- 倒计时 ----
+  function startTimer() {
+    gameTimer = setInterval(() => {
+      timeLeft--;
+      timeDisplay.textContent = timeLeft;
+
+      if (timeLeft <= 10) {
+        timeDisplay.classList.add('urgent');
+      }
+
+      if (timeLeft <= 0) {
+        endGame();
+      }
+    }, 1000);
+  }
+
+  // ---- 开始游戏 ----
+  function startGame() {
+    score = 0;
+    timeLeft = TOTAL_TIME;
+    gameRunning = true;
+
+    scoreDisplay.textContent = '0';
+    timeDisplay.textContent = TOTAL_TIME;
+    timeDisplay.classList.remove('urgent');
+
+    // 重置所有地鼠
+    holes.forEach(h => {
+      h.active = false;
+      h.mole.classList.remove('up', 'hit');
+      h.popup.classList.remove('show');
+    });
+
+    // 清除旧定时器
+    clearAllTimers();
+
+    // 隐藏面板
+    overlay.classList.add('hidden');
+
+    // 启动计时和地鼠出现
+    startTimer();
+    showMole();
+  }
+
+  // ---- 结束游戏 ----
+  function endGame() {
+    gameRunning = false;
+    clearAllTimers();
+
+    // 所有地鼠缩回
+    holes.forEach(h => {
+      h.active = false;
+      h.mole.classList.remove('up');
+    });
+
+    // 显示结果面板
+    finalScore.textContent = score;
+    finalScore.style.display = 'block';
+    finalLabel.style.display = 'block';
+    startBtn.textContent = '再来一次';
+
+    // 评价
+    let comment = '';
+    if (score >= 200) comment = '🏆 大师级！无人能敌！';
+    else if (score >= 150) comment = '🌟 超厉害！反应超快！';
+    else if (score >= 100) comment = '👍 很不错！继续加油！';
+    else if (score >= 50)  comment = '💪 还行，再练练！';
+    else comment = '🌱 新手入门，多练几次！';
+    finalLabel.textContent = comment;
+
+    overlay.classList.remove('hidden');
+  }
+
+  // ---- 清除定时器 ----
+  function clearAllTimers() {
+    if (gameTimer) { clearInterval(gameTimer); gameTimer = null; }
+    if (appearTimer) { clearTimeout(appearTimer); appearTimer = null; }
+    moleTimers.forEach(t => clearTimeout(t));
+    moleTimers = [];
+  }
+
+  // ---- 按钮事件 ----
+  startBtn.addEventListener('click', startGame);
+
+})();
+</script>
+</body>
+</html>

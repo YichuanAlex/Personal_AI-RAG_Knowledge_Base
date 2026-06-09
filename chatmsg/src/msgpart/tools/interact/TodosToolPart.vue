@@ -1,6 +1,9 @@
 <template>
   <BasicTool
-    v-if="showInTimeline && todosList.length > 0"
+    v-if="(showInTimeline && todosList.length > 0) || hasToolError"
+    :status="props.status"
+    :output="props.output"
+    :error-message="props.errorMessage"
     icon="checklist"
     :hide-details="props.hideDetails"
     :hide-collapse-icon="true"
@@ -82,6 +85,10 @@ const sessionID = computed(() =>
 )
 
 const toolFailed = computed(() => isToolResultFailed(props.status, props.output))
+
+const hasToolError = computed(
+  () => toolFailed.value || Boolean(props.errorMessage?.trim()),
+)
 
 const rawTodos = computed((): Todo[] => {
   // 即使工具返回 error（如 Plan 模式守卫），仍从 input 提取 todos，

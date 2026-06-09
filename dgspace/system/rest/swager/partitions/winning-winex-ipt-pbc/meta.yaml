@@ -1,9 +1,0 @@
-code: "winning-winex-ipt-pbc"
-regFrom: "winning-winex-ipt-pbc"
-endpoint:
-  address: "172.16.9.106"
-  port: 9430
-  serviceId: "winning-winex-ipt-pbc-172-16-9-106-9430"
-swaggerPath: "/v2/api-docs"
-syncedAt: "2026-06-09T06:16:50.400287Z"
-consulHost: "172.16.9.104"

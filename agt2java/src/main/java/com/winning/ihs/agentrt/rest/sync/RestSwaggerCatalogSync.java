@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.config.RestConsulConfig;
 import com.winning.ihs.agentrt.core.config.RestSyncConfig;
+import com.winning.ihs.agentrt.rest.loader.RestConsulEndpointPicker;
 import com.winning.ihs.agentrt.rest.loader.RestPartitionLoader;
 import com.winning.ihs.agentrt.rest.loader.RestResourcePaths;
 import com.winning.ihs.agentrt.rest.model.RestPartition;
@@ -20,6 +21,7 @@ import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
@@ -29,8 +31,9 @@ public final class RestSwaggerCatalogSync {
 
     private static final Logger log = LoggerFactory.getLogger(RestSwaggerCatalogSync.class);
     private static final ObjectMapper JSON = new ObjectMapper();
-    private static final int MAX_SAVE_BYTES = 8 * 1024 * 1024;
     private static final Pattern GROUP_TAIL = Pattern.compile("^winning-(amts|bas|bmts|mas|mds|ias)-");
+    /** 框架 Swagger 组 — 不同步 catalog，并清理历史产物 */
+    static final Set<String> EXCLUDED_GROUPS = Set.of("ccp.server", "winex.appfw");
 
     private final AgentRTProp props;
     private final RestConsulClient consulClient;
@@ -65,7 +68,7 @@ public final class RestSwaggerCatalogSync {
                     continue;
                 }
                 log.info("Rest swagger sync: {}", part.code());
-                results.add(syncPartition(part, pf));
+                results.add(syncPartition(part));
             }
         }
         Map<String, Object> index = new LinkedHashMap<>();
@@ -81,31 +84,28 @@ public final class RestSwaggerCatalogSync {
     }
 
     @SuppressWarnings("unchecked")
-    private Map<String, Object> syncPartition(RestPartition part, Path partitionFile) {
+    private Map<String, Object> syncPartition(RestPartition part) {
         Map<String, Object> result = new LinkedHashMap<>();
         String code = part.code();
         result.put("code", code);
         result.put("status", "ok");
-        result.put("services", 0);
         result.put("groups", 0);
         List<String> errors = new ArrayList<>();
         result.put("errors", errors);
 
-        String lookup = "unknown".equals(code) && !part.consulServices().isEmpty()
-                ? part.consulServices().get(0) : code;
+        String lookup = part.consulLookupKey();
         try {
             List<RestConsulClient.ConsulServiceInstance> instances = consulClient.getServiceInstances(lookup);
-            RestConsulClient.ConsulServiceInstance endpoint = pickEndpoint(instances);
+            RestConsulClient.ConsulServiceInstance endpoint = RestConsulEndpointPicker.pick(instances);
             if (endpoint == null) {
                 result.put("status", "no_endpoint");
                 errors.add("no ServiceAddress/ServicePort");
                 return result;
             }
-            RestPartitionYamlWriter.updateEndpoint(partitionFile, endpoint);
 
             Path outDir = RestResourcePaths.swagerRoot(props).resolve("partitions").resolve(code);
             Files.createDirectories(outDir);
-            writePartitionMeta(outDir, part, endpoint);
+            cleanupPartitionArtifacts(outDir);
 
             String base = endpoint.address() + ":" + endpoint.port();
             RestConsulClient.HttpJsonResponse resourcesResp =
@@ -119,14 +119,12 @@ public final class RestSwaggerCatalogSync {
                 errors.add("swagger-resources: " + resourcesResp.status() + " " + resourcesResp.error());
             }
 
-            Path groupsDir = outDir.resolve("groups");
-            Path servicesDir = outDir.resolve("services");
-            Files.createDirectories(groupsDir);
-            Files.createDirectories(servicesDir);
-            Map<String, Map<String, Object>> fetched = new LinkedHashMap<>();
-
             for (Map<String, Object> g : groups) {
                 String gname = mapString(g, "name", "default");
+                if (isExcludedGroup(gname)) {
+                    log.debug("Rest swagger sync: skip excluded group {} in {}", gname, code);
+                    continue;
+                }
                 String loc = mapString(g, "location", sync.getSwaggerPath());
                 String path = swaggerDocPath(gname, loc);
                 RestConsulClient.HttpJsonResponse docResp = consulClient.httpGetJson(base, path);
@@ -135,37 +133,16 @@ public final class RestSwaggerCatalogSync {
                     continue;
                 }
                 Map<String, Object> doc = docResp.asObjectMap();
-                fetched.put(gname, doc);
                 String compact = JSON.writeValueAsString(doc);
-                if (compact.getBytes(StandardCharsets.UTF_8).length <= MAX_SAVE_BYTES) {
-                    Files.writeString(groupsDir.resolve(gname + ".swagger.json"),
-                            JSON.writerWithDefaultPrettyPrinter().writeValueAsString(doc));
-                }
                 Map<String, Object> summary = swaggerSummary(doc);
                 summary.put("group", gname);
-                summary.put("sourceUrl", "http://" + base + path);
+                summary.put("sourceUrl", path);
                 summary.put("contentHash", sha256(compact));
-                Files.writeString(groupsDir.resolve(gname + ".catalog.json"),
+                Files.writeString(outDir.resolve(gname + ".catalog.json"),
                         JSON.writerWithDefaultPrettyPrinter().writeValueAsString(summary));
             }
-
-            for (String svc : part.consulServices()) {
-                result.put("services", ((Number) result.get("services")).intValue() + 1);
-                String mapped = matchGroup(svc, groups);
-                Map<String, Object> svcMeta = new LinkedHashMap<>();
-                svcMeta.put("consulServiceName", svc);
-                svcMeta.put("mappedSwaggerGroup", mapped);
-                svcMeta.put("endpoint", endpointMeta(endpoint));
-                if (mapped != null && fetched.containsKey(mapped)) {
-                    Map<String, Object> s = swaggerSummary(fetched.get(mapped));
-                    svcMeta.put("pathCount", s.get("pathCount"));
-                    svcMeta.put("operationCount", s.get("operationCount"));
-                    svcMeta.put("info", s.get("info"));
-                } else {
-                    svcMeta.put("note", "no dedicated swagger group; see partition groups/");
-                }
-                Files.writeString(servicesDir.resolve(svc + ".meta.yaml"), yamlDump(svcMeta));
-            }
+            cleanupCatalogDir(outDir);
+            removeLegacyGroupsDir(outDir);
             if (!errors.isEmpty() && groups.isEmpty()) {
                 result.put("status", "partial");
             }
@@ -177,24 +154,56 @@ public final class RestSwaggerCatalogSync {
         return result;
     }
 
-    private void writePartitionMeta(Path outDir, RestPartition part,
-                                    RestConsulClient.ConsulServiceInstance endpoint)
-            throws Exception {
-        Map<String, Object> meta = new LinkedHashMap<>();
-        meta.put("code", part.code());
-        meta.put("regFrom", part.regFrom());
-        meta.put("endpoint", endpointMeta(endpoint));
-        meta.put("swaggerPath", sync.getSwaggerPath());
-        meta.put("consulHost", consul.getHost());
-        Files.writeString(outDir.resolve("meta.yaml"), yamlDump(meta));
+    private static void cleanupPartitionArtifacts(Path partitionDir) throws Exception {
+        Files.deleteIfExists(partitionDir.resolve("meta.yaml"));
+        Path servicesDir = partitionDir.resolve("services");
+        if (Files.isDirectory(servicesDir)) {
+            try (Stream<Path> stream = Files.list(servicesDir)) {
+                for (Path file : stream.toList()) {
+                    Files.deleteIfExists(file);
+                }
+            }
+            Files.deleteIfExists(servicesDir);
+        }
     }
 
-    private static Map<String, Object> endpointMeta(RestConsulClient.ConsulServiceInstance endpoint) {
-        Map<String, Object> m = new LinkedHashMap<>();
-        m.put("address", endpoint.address());
-        m.put("port", endpoint.port());
-        m.put("serviceId", endpoint.serviceId());
-        return m;
+    static boolean isExcludedGroup(String groupName) {
+        return groupName != null && EXCLUDED_GROUPS.contains(groupName);
+    }
+
+    private static void cleanupCatalogDir(Path partitionDir) throws Exception {
+        if (!Files.isDirectory(partitionDir)) {
+            return;
+        }
+        try (Stream<Path> stream = Files.list(partitionDir)) {
+            for (Path file : stream.toList()) {
+                if (!Files.isRegularFile(file)) {
+                    continue;
+                }
+                String name = file.getFileName().toString();
+                if (name.endsWith(".swagger.json")) {
+                    Files.deleteIfExists(file);
+                } else if (name.endsWith(".catalog.json")) {
+                    String group = name.substring(0, name.length() - ".catalog.json".length());
+                    if (isExcludedGroup(group)) {
+                        Files.deleteIfExists(file);
+                    }
+                }
+            }
+        }
+    }
+
+    private static void removeLegacyGroupsDir(Path partitionDir) throws Exception {
+        Path legacy = partitionDir.resolve("groups");
+        if (!Files.isDirectory(legacy)) {
+            return;
+        }
+        try (Stream<Path> stream = Files.list(legacy)) {
+            for (Path file : stream.toList()) {
+                Files.deleteIfExists(file);
+            }
+        }
+        Files.deleteIfExists(legacy);
     }
 
     private String swaggerDocPath(String groupName, String location) {
@@ -205,19 +214,6 @@ public final class RestSwaggerCatalogSync {
             return sync.getSwaggerPath() + "?group=" + groupName;
         }
         return sync.getSwaggerPath();
-    }
-
-    private static RestConsulClient.ConsulServiceInstance pickEndpoint(
-            List<RestConsulClient.ConsulServiceInstance> instances) {
-        if (instances == null || instances.isEmpty()) {
-            return null;
-        }
-        for (RestConsulClient.ConsulServiceInstance inst : instances) {
-            if (inst.hasEndpoint()) {
-                return inst;
-            }
-        }
-        return null;
     }
 
     @SuppressWarnings("unchecked")
@@ -249,7 +245,6 @@ public final class RestSwaggerCatalogSync {
         Map<String, Object> summary = new LinkedHashMap<>();
         summary.put("swagger", doc.get("swagger"));
         summary.put("info", doc.get("info"));
-        summary.put("host", doc.get("host"));
         summary.put("basePath", doc.get("basePath"));
         summary.put("pathCount", paths.size());
         summary.put("operationCount", ops.size());

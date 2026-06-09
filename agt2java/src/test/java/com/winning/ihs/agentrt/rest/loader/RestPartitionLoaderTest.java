@@ -15,7 +15,7 @@ class RestPartitionLoaderTest {
         assertThat(partition).isNotNull();
         assertThat(partition.code()).isEqualTo("test-partition-pbc");
         assertThat(partition.summary()).contains("Test partition");
-        assertThat(partition.hasEndpoint()).isTrue();
+        assertThat(partition.hasStaticEndpoint()).isTrue();
         assertThat(partition.endpoint().baseUrl()).isEqualTo("http://127.0.0.1:9430");
         assertThat(partition.consulServices()).containsExactly("test-service-a", "test-service-b");
     }

@@ -1,9 +1,0 @@
-code: "winning-winex-triage-aaio"
-regFrom: "winning-winex-triage-aaio"
-endpoint:
-  address: "172.16.9.114"
-  port: 9060
-  serviceId: "winning-winex-triage-aaio-172-16-9-114-9060"
-swaggerPath: "/v2/api-docs"
-syncedAt: "2026-06-09T06:23:49.920746Z"
-consulHost: "172.16.9.104"

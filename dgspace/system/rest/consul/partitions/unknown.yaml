@@ -1,15 +1,11 @@
 apiVersion: agentrt.rest-partition/v1
 code: unknown
 regFrom: unknown
-instanceSerials: [17, 7]
 gatewayPrefix: ""
 swaggerPath: /v2/api-docs
 summary: ""
 enabled: false
-endpoint:
-  address: 172.16.9.105
-  port: 5000
-  serviceId: winning-cloud-gateway-172-16-9-105-5000
+consulLookup: winning-cloud-gateway
 consulServices:
   - winning-cloud-gateway
   - winning-coordinator-send-server

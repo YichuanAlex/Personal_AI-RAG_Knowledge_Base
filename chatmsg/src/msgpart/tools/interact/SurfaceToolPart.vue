@@ -8,7 +8,10 @@
 
     <!-- 完成状态（非 display_surface） -->
     <BasicTool
-      v-if="isCompleted && !isDisplaySurface"
+      v-if="showSurfaceToolBar"
+      :status="props.status"
+      :output="props.output"
+      :error-message="props.errorMessage"
       :icon="iconName"
       :hide-details="hideDetails"
       :force-open="forceOpen"
@@ -56,6 +59,7 @@ const props = withDefaults(
     metadata?: Record<string, any>
     output?: string
     status?: string
+    errorMessage?: string
     hideDetails?: boolean
     forceOpen?: boolean
     locked?: boolean
@@ -110,6 +114,14 @@ const isExpired = computed(() => {
 
 /** 交互已结束（tool 执行完毕 + 无 pending 交互请求） */
 const isCompleted = computed(() => props.status === "completed" && !isPending.value)
+
+const hasToolError = computed(
+  () => props.status === "error" || Boolean(props.errorMessage?.trim()),
+)
+
+const showSurfaceToolBar = computed(
+  () => !isDisplaySurface.value && (isCompleted.value || hasToolError.value),
+)
 
 // 从 tool input 中获取 formId（新参数），fallback 到 surfaceId
 const formId = computed(() => {

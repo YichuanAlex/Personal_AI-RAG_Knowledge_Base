@@ -1,15 +1,10 @@
 apiVersion: agentrt.rest-partition/v1
 code: winning-winex-person-basic-aaio
 regFrom: winning-winex-person-basic-aaio
-instanceSerials: [1538]
 gatewayPrefix: ""
 swaggerPath: /v2/api-docs
 summary: ""
 enabled: false
-endpoint:
-  address: 172.16.9.120
-  port: 6410
-  serviceId: winning-winex-person-basic-aaio-172-16-9-120-6410
 consulServices:
   - winning-amts-person
   - winning-bas-person-cis-inpatient

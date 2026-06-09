@@ -21,16 +21,19 @@ final class RestPartitionYamlWriter {
         String gatewayPrefix = existing != null ? existing.gatewayPrefix() : "";
         String summary = existing != null ? existing.summary() : "";
         boolean enabled = existing != null && existing.enabled();
+        String consulLookup = existing != null ? existing.consulLookup() : "";
         StringBuilder sb = new StringBuilder();
         sb.append("apiVersion: agentrt.rest-partition/v1\n");
         sb.append("code: ").append(draft.code()).append('\n');
         sb.append("regFrom: ").append(draft.code()).append('\n');
-        sb.append("instanceSerials: [").append(joinInts(draft.serials())).append("]\n");
         sb.append("gatewayPrefix: \"").append(escape(gatewayPrefix)).append("\"\n");
         sb.append("swaggerPath: /v2/api-docs\n");
         sb.append("summary: \"").append(escape(summary)).append("\"\n");
         sb.append("enabled: ").append(enabled).append('\n');
-        if (existing != null && existing.hasEndpoint()) {
+        if (consulLookup != null && !consulLookup.isBlank() && !consulLookup.equals(draft.code())) {
+            sb.append("consulLookup: ").append(consulLookup).append('\n');
+        }
+        if (isManualGatewayPartition(existing)) {
             sb.append("endpoint:\n");
             sb.append("  address: ").append(existing.endpoint().address()).append('\n');
             sb.append("  port: ").append(existing.endpoint().port()).append('\n');
@@ -60,7 +63,6 @@ final class RestPartitionYamlWriter {
         for (RestConsulPartitionDiscovery.PartitionDraft draft : partitions.values()) {
             sb.append("  - code: ").append(draft.code()).append('\n');
             sb.append("    regFrom: ").append(draft.code()).append('\n');
-            sb.append("    instanceSerials: [").append(joinInts(draft.serials())).append("]\n");
             sb.append("    consulServiceCount: ").append(draft.services().size()).append('\n');
             sb.append("    configFile: partitions/").append(draft.code()).append(".yaml\n");
             sb.append("    enabled: false\n");
@@ -69,30 +71,11 @@ final class RestPartitionYamlWriter {
         Files.writeString(file, sb.toString());
     }
 
-    static void updateEndpoint(Path file, RestConsulClient.ConsulServiceInstance endpoint)
-            throws IOException {
-        if (!Files.isRegularFile(file)) {
-            return;
-        }
-        String text = Files.readString(file);
-        String block = "endpoint:\n"
-                + "  address: " + endpoint.address() + "\n"
-                + "  port: " + endpoint.port() + "\n"
-                + "  serviceId: " + endpoint.serviceId() + "\n";
-        if (text.contains("endpoint:")) {
-            text = text.replaceAll("endpoint:\\n(?:  .+\\n)+", block);
-        } else {
-            text = text.replace("consulServices:", block + "consulServices:");
-        }
-        Files.writeString(file, text);
-    }
-
-    private static String joinInts(List<Integer> values) {
-        List<String> parts = new ArrayList<>();
-        for (Integer v : values) {
-            parts.add(String.valueOf(v));
-        }
-        return String.join(", ", parts);
+    private static boolean isManualGatewayPartition(RestPartition existing) {
+        return existing != null
+                && existing.hasStaticEndpoint()
+                && existing.code() != null
+                && existing.code().startsWith("gateway-");
     }
 
     private static String escape(String s) {

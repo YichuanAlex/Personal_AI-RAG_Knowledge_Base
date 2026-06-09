@@ -1,7 +1,0 @@
-consulServiceName: "winning-winex-integration-pbc"
-mappedSwaggerGroup: ""
-endpoint:
-  address: "172.16.9.105"
-  port: 9632
-  serviceId: "winning-winex-integration-pbc-172-16-9-105-9632"
-note: "no dedicated swagger group; see partition groups/"

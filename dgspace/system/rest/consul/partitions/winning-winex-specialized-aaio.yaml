@@ -1,15 +1,10 @@
 apiVersion: agentrt.rest-partition/v1
 code: winning-winex-specialized-aaio
 regFrom: winning-winex-specialized-aaio
-instanceSerials: [20]
 gatewayPrefix: ""
 swaggerPath: /v2/api-docs
 summary: ""
 enabled: false
-endpoint:
-  address: 172.16.9.114
-  port: 8910
-  serviceId: winning-winex-specialized-aaio-172-16-9-114-8910
 consulServices:
   - winning-bas-mdt-cis-outpatient
   - winning-bas-mdt-opt-aaio

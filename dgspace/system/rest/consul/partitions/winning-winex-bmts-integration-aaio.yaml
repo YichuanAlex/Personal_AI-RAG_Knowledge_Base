@@ -1,15 +1,10 @@
 apiVersion: agentrt.rest-partition/v1
 code: winning-winex-bmts-integration-aaio
 regFrom: winning-winex-bmts-integration-aaio
-instanceSerials: [292]
 gatewayPrefix: ""
 swaggerPath: /v2/api-docs
 summary: ""
 enabled: false
-endpoint:
-  address: 172.16.9.105
-  port: 9690
-  serviceId: winning-winex-bmts-integration-aaio-172-16-9-105-9690
 consulServices:
   - winning-amts-execution-report
   - winning-bas-mdm-login

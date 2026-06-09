@@ -1,15 +1,10 @@
 apiVersion: agentrt.rest-partition/v1
 code: winning-winex-outpatient-aaio
 regFrom: winning-winex-outpatient-aaio
-instanceSerials: [15]
 gatewayPrefix: ""
 swaggerPath: /v2/api-docs
 summary: ""
 enabled: false
-endpoint:
-  address: 172.16.9.114
-  port: 1500
-  serviceId: winning-winex-outpatient-aaio-172-16-9-114-1500
 consulServices:
   - winning-amts-finance-account
   - winning-amts-finance-fee

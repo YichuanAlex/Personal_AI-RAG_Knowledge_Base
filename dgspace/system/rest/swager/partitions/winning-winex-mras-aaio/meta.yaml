@@ -1,9 +1,0 @@
-code: "winning-winex-mras-aaio"
-regFrom: "winning-winex-mras-aaio"
-endpoint:
-  address: "172.16.9.107"
-  port: 1810
-  serviceId: "winning-winex-mras-aaio-172-16-9-107-1810"
-swaggerPath: "/v2/api-docs"
-syncedAt: "2026-06-09T06:20:01.693317Z"
-consulHost: "172.16.9.104"

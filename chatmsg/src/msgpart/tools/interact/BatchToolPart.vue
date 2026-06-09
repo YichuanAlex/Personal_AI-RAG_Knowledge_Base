@@ -1,5 +1,8 @@
 <template>
   <BasicTool
+    :status="props.status"
+    :output="props.output"
+    :error-message="props.errorMessage"
     icon="mcp"
     :hide-details="props.hideDetails"
     :default-open="props.defaultOpen"
@@ -165,6 +168,7 @@ function buildChildProps(item: BatchItem): ToolProps {
     metadata: { fromBatch: true },
     output: item.output,
     status: item.status,
+    errorMessage: item.status === "error" ? item.output : undefined,
     hideDetails: false,
     defaultOpen: item.status !== "completed",
     forceOpen: props.forceOpen,
@@ -174,7 +178,7 @@ function buildChildProps(item: BatchItem): ToolProps {
 </script>
 
 <style scoped>
-[data-component="batch-child-tool"] :deep([data-component="basic-tool"].basic-tool-root) {
+[data-component="batch-child-tool"] :deep([data-component="basic-tool"].basic-tool-root:not([data-has-error])) {
   border: none;
   box-shadow: none;
   background: transparent;

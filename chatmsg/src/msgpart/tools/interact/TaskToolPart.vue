@@ -13,6 +13,9 @@
       </template>
       <BasicTool
         v-else
+        :status="props.status"
+        :output="props.output"
+        :error-message="props.errorMessage"
         icon="task"
         :default-open="false"
         :loading="isRunning"
@@ -35,6 +38,9 @@
     </template>
     <BasicTool
       v-else
+      :status="props.status"
+      :output="props.output"
+      :error-message="props.errorMessage"
       icon="task"
       :default-open="false"
       :loading="isRunning"

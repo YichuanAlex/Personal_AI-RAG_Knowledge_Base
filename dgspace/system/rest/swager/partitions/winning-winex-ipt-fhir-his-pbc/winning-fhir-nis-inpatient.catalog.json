@@ -1,0 +1,253 @@
+{
+  "swagger" : "2.0",
+  "info" : {
+    "description" : "Api文档",
+    "version" : "1.0",
+    "title" : "Winning Doc"
+  },
+  "basePath" : "/",
+  "pathCount" : 4,
+  "operationCount" : 4,
+  "tagCount" : 4,
+  "tags" : [ {
+    "name" : "CIS 6.0->FHIR",
+    "description" : "Win Fhir Controller"
+  }, {
+    "name" : "CIS 6.0->FHIR新生儿登记",
+    "description" : "Win Fhir Inpatient Controller"
+  }, {
+    "name" : "CIS 6.0->HTTP",
+    "description" : "Nis Controller"
+  }, {
+    "name" : "CIS 6.0->HTTP日志界面访问",
+    "description" : "Win Http Log Controller"
+  } ],
+  "operations" : [ {
+    "path" : "/api/nis/nisService",
+    "method" : "POST",
+    "operationId" : "nisServiceHandleUsingPOST",
+    "summary" : "CIS 6.0->HTTP",
+    "description" : "",
+    "tags" : [ "CIS 6.0->HTTP" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "requestDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "requestDTO"
+    } ]
+  }, {
+    "path" : "/fhir/nis/$process-message",
+    "method" : "POST",
+    "operationId" : "fhirProcessMessageUsingPOST",
+    "summary" : "CIS 6.0->FHIR",
+    "description" : "",
+    "tags" : [ "CIS 6.0->FHIR" ],
+    "parameters" : [ {
+      "name" : "bundleMessage",
+      "in" : "body",
+      "required" : false,
+      "type" : "string",
+      "description" : "请求消息"
+    }, {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    } ]
+  }, {
+    "path" : "/fhir/nis/$register-newborn",
+    "method" : "POST",
+    "operationId" : "registerNewbornUsingPOST",
+    "summary" : "CIS 6.0->FHIR新生儿登记",
+    "description" : "",
+    "tags" : [ "CIS 6.0->FHIR新生儿登记" ],
+    "parameters" : [ {
+      "name" : "bundleMessage",
+      "in" : "body",
+      "required" : false,
+      "type" : "string",
+      "description" : "请求消息"
+    }, {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    } ]
+  }, {
+    "path" : "/winning-ipt-fhir-his-inp/api/nis/nisService",
+    "method" : "POST",
+    "operationId" : "nisServiceHandleUsingPOST_1",
+    "summary" : "CIS 6.0->HTTP",
+    "description" : "",
+    "tags" : [ "CIS 6.0->HTTP日志界面访问" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "requestDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "requestDTO"
+    } ]
+  } ],
+  "group" : "winning-fhir-nis-inpatient",
+  "sourceUrl" : "/v2/api-docs?group=winning-fhir-nis-inpatient",
+  "contentHash" : "43f2fdec68618d57"
+}

@@ -1,6 +1,9 @@
 <template>
   <div>
     <BasicTool
+    :status="props.status"
+    :output="props.output"
+    :error-message="props.errorMessage"
       icon="glasses"
       :hide-details="props.hideDetails"
       :default-open="props.defaultOpen"

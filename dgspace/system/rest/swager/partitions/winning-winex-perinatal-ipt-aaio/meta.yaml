@@ -1,9 +1,0 @@
-code: "winning-winex-perinatal-ipt-aaio"
-regFrom: "winning-winex-perinatal-ipt-aaio"
-endpoint:
-  address: "172.16.9.107"
-  port: 9030
-  serviceId: "winning-winex-perinatal-ipt-aaio-172-16-9-107-9030"
-swaggerPath: "/v2/api-docs"
-syncedAt: "2026-06-09T06:23:06.264148Z"
-consulHost: "172.16.9.104"

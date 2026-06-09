@@ -1,5 +1,6 @@
 package com.winning.ihs.agentrt.rest.loader;
 
+import com.winning.ihs.agentrt.rest.model.RestEndpoint;
 import com.winning.ihs.agentrt.rest.model.RestOperation;
 import com.winning.ihs.agentrt.rest.model.RestParameter;
 import com.winning.ihs.agentrt.rest.model.RestPartition;
@@ -16,6 +17,11 @@ public final class RestOperationHelp {
     private RestOperationHelp() {}
 
     public static Map<String, Object> buildHelp(RestOperation op, RestPartition partition) {
+        RestEndpoint endpoint = partition != null && partition.hasStaticEndpoint() ? partition.endpoint() : null;
+        return buildHelp(op, partition, endpoint);
+    }
+
+    public static Map<String, Object> buildHelp(RestOperation op, RestPartition partition, RestEndpoint resolvedEndpoint) {
         Map<String, Object> help = new LinkedHashMap<>();
         help.put("tool_key", RestToolInfo.buildToolKey(op.partitionCode(), op.swaggerGroup(), op.operationId()));
         help.put("partition", op.partitionCode());
@@ -23,9 +29,12 @@ public final class RestOperationHelp {
         help.put("operationId", op.operationId());
         help.put("method", op.method());
         help.put("path", op.path());
-        if (partition != null && partition.hasEndpoint()) {
-            help.put("baseUrl", partition.endpoint().baseUrl());
-            help.put("fullUrl", partition.endpoint().baseUrl() + op.path());
+        if (partition != null) {
+            help.put("consulLookup", partition.consulLookupKey());
+        }
+        if (resolvedEndpoint != null) {
+            help.put("baseUrl", resolvedEndpoint.baseUrl());
+            help.put("fullUrl", resolvedEndpoint.baseUrl() + op.path());
         }
         help.put("summary", op.summary());
         help.put("description", op.description());
@@ -56,8 +65,8 @@ public final class RestOperationHelp {
         return help;
     }
 
-    public static String formatText(RestOperation op, RestPartition partition) {
-        Map<String, Object> help = buildHelp(op, partition);
+    public static String formatText(RestOperation op, RestPartition partition, RestEndpoint resolvedEndpoint) {
+        Map<String, Object> help = buildHelp(op, partition, resolvedEndpoint);
         StringBuilder sb = new StringBuilder();
         sb.append("tool_key: ").append(help.get("tool_key")).append('\n');
         sb.append("method: ").append(help.get("method")).append('\n');

@@ -1,9 +1,0 @@
-code: "winning-winex-tmts-aaio"
-regFrom: "winning-winex-tmts-aaio"
-endpoint:
-  address: "172.16.9.105"
-  port: 9080
-  serviceId: "winning-winex-tmts-aaio-172-16-9-105-9080"
-swaggerPath: "/v2/api-docs"
-syncedAt: "2026-06-09T06:23:42.006151Z"
-consulHost: "172.16.9.104"

@@ -25,7 +25,7 @@ SWAGGER_PATH = "/v2/api-docs"
 SWAGGER_RESOURCES_PATH = "/swagger-resources"
 CONNECT_TIMEOUT = 8
 READ_TIMEOUT = 120
-MAX_SAVE_BYTES = 8 * 1024 * 1024  # 单文件超过 8MB 则只存摘要
+EXCLUDED_GROUPS = frozenset({"ccp.server", "winex.appfw"})
 
 
 def load_partition(path: Path) -> dict:
@@ -124,7 +124,6 @@ def swagger_summary(doc: dict) -> dict:
     return {
         "swagger": doc.get("swagger"),
         "info": doc.get("info"),
-        "host": doc.get("host"),
         "basePath": doc.get("basePath"),
         "pathCount": len(paths),
         "operationCount": len(ops),
@@ -179,27 +178,49 @@ def yaml_dump(obj: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
-def update_partition_endpoint(partition_file: Path, endpoint: dict) -> None:
-    text = partition_file.read_text(encoding="utf-8")
-    block = (
-        f"endpoint:\n"
-        f"  address: {endpoint['address']}\n"
-        f"  port: {endpoint['port']}\n"
-        f"  serviceId: {endpoint.get('serviceId', '')}\n"
-    )
-    if "endpoint:" in text:
-        text = re.sub(r"endpoint:\n(?:  .+\n)+", block, text)
-    else:
-        text = text.replace("consulServices:", block + "consulServices:")
-    partition_file.write_text(text, encoding="utf-8")
+def cleanup_partition_artifacts(partition_dir: Path) -> None:
+    meta = partition_dir / "meta.yaml"
+    if meta.exists():
+        meta.unlink()
+    services_dir = partition_dir / "services"
+    if services_dir.is_dir():
+        for child in services_dir.iterdir():
+            child.unlink(missing_ok=True)
+        services_dir.rmdir()
+
+
+def cleanup_catalog_dir(partition_dir: Path) -> None:
+    if not partition_dir.is_dir():
+        return
+    for file in partition_dir.iterdir():
+        if not file.is_file():
+            continue
+        name = file.name
+        if name.endswith(".swagger.json"):
+            file.unlink(missing_ok=True)
+        elif name.endswith(".catalog.json"):
+            group = name[: -len(".catalog.json")]
+            if group in EXCLUDED_GROUPS:
+                file.unlink(missing_ok=True)
+
+
+def remove_legacy_groups_dir(partition_dir: Path) -> None:
+    legacy = partition_dir / "groups"
+    if not legacy.is_dir():
+        return
+    for child in legacy.iterdir():
+        child.unlink(missing_ok=True)
+    legacy.rmdir()
 
 
 def sync_partition(code: str, part: dict, partition_file: Path) -> dict:
     out_dir = SWAGER_DIR / "partitions" / code
     out_dir.mkdir(parents=True, exist_ok=True)
-    result = {"code": code, "status": "ok", "services": 0, "groups": 0, "errors": []}
+    result = {"code": code, "status": "ok", "groups": 0, "errors": []}
 
-    lookup = code if code != "unknown" else (part["consulServices"][0] if part["consulServices"] else code)
+    lookup = part.get("consulLookup") or (
+        part["consulServices"][0] if code == "unknown" and part.get("consulServices") else code
+    )
     try:
         instances = consul_catalog_service(lookup)
     except Exception as e:
@@ -213,17 +234,8 @@ def sync_partition(code: str, part: dict, partition_file: Path) -> dict:
         result["errors"].append("no ServiceAddress/ServicePort")
         return result
 
-    update_partition_endpoint(partition_file, endpoint)
+    cleanup_partition_artifacts(out_dir)
     base = f"{endpoint['address']}:{endpoint['port']}"
-
-    meta = {
-        "code": code,
-        "regFrom": part.get("regFrom", code),
-        "endpoint": endpoint,
-        "swaggerPath": SWAGGER_PATH,
-        "consulHost": CONSUL_HOST,
-    }
-    (out_dir / "meta.yaml").write_text(yaml_dump(meta), encoding="utf-8")
 
     status, resources, err = http_get_json(base, SWAGGER_RESOURCES_PATH)
     groups: list[dict] = []
@@ -236,14 +248,10 @@ def sync_partition(code: str, part: dict, partition_file: Path) -> dict:
     else:
         result["errors"].append(f"swagger-resources: {status} {err}")
 
-    services_dir = out_dir / "services"
-    services_dir.mkdir(exist_ok=True)
-    groups_dir = out_dir / "groups"
-    groups_dir.mkdir(exist_ok=True)
-    fetched_groups: dict[str, dict] = {}
-
     for g in groups:
         gname = g.get("name") or "default"
+        if gname in EXCLUDED_GROUPS:
+            continue
         loc = g.get("location") or SWAGGER_PATH
         if "group=" in loc:
             path = loc if loc.startswith("/") else f"/{loc}"
@@ -255,35 +263,17 @@ def sync_partition(code: str, part: dict, partition_file: Path) -> dict:
         if st != 200 or not isinstance(doc, dict):
             result["errors"].append(f"group {gname}: {st} {gerr}")
             continue
-        fetched_groups[gname] = doc
         raw = json.dumps(doc, ensure_ascii=False)
-        if len(raw.encode()) <= MAX_SAVE_BYTES:
-            (groups_dir / f"{gname}.swagger.json").write_text(raw, encoding="utf-8")
         summary = swagger_summary(doc)
         summary["group"] = gname
-        summary["sourceUrl"] = f"http://{base}{path}"
+        summary["sourceUrl"] = path
         summary["contentHash"] = hashlib.sha256(raw.encode()).hexdigest()[:16]
-        (groups_dir / f"{gname}.catalog.json").write_text(
+        (out_dir / f"{gname}.catalog.json").write_text(
             json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8"
         )
 
-    for svc in part.get("consulServices", []):
-        result["services"] += 1
-        mapped = match_group(svc, groups) if groups else None
-        svc_meta = {
-            "consulServiceName": svc,
-            "mappedSwaggerGroup": mapped,
-            "endpoint": endpoint,
-        }
-        if mapped and mapped in fetched_groups:
-            s = swagger_summary(fetched_groups[mapped])
-            svc_meta["pathCount"] = s["pathCount"]
-            svc_meta["operationCount"] = s["operationCount"]
-            svc_meta["info"] = s.get("info")
-        else:
-            svc_meta["note"] = "no dedicated swagger group; see partition groups/"
-        (services_dir / f"{svc}.meta.yaml").write_text(yaml_dump(svc_meta), encoding="utf-8")
-
+    cleanup_catalog_dir(out_dir)
+    remove_legacy_groups_dir(out_dir)
     return result
 
 

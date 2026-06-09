@@ -1,7 +1,0 @@
-consulServiceName: "winning-coordinator-send-server"
-mappedSwaggerGroup: ""
-endpoint:
-  address: "172.16.9.105"
-  port: 5000
-  serviceId: "winning-cloud-gateway-172-16-9-105-5000"
-note: "no dedicated swagger group; see partition groups/"

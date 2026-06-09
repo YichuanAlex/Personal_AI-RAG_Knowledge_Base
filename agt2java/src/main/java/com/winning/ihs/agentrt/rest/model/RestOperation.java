@@ -2,7 +2,7 @@ package com.winning.ihs.agentrt.rest.model;
 
 import java.util.List;
 
-/** 从 swager groups/*.catalog.json 解析的单条 REST 操作 */
+/** 从 swager partitions/{code}/*.catalog.json 解析的单条 REST 操作 */
 public record RestOperation(
         String partitionCode,
         String swaggerGroup,

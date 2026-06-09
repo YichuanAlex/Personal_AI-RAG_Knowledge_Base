@@ -1,9 +1,0 @@
-code: "winning-winex-integration-pbc"
-regFrom: "winning-winex-integration-pbc"
-endpoint:
-  address: "172.16.9.105"
-  port: 9632
-  serviceId: "winning-winex-integration-pbc-172-16-9-105-9632"
-swaggerPath: "/v2/api-docs"
-syncedAt: "2026-06-09T06:14:25.726605Z"
-consulHost: "172.16.9.104"

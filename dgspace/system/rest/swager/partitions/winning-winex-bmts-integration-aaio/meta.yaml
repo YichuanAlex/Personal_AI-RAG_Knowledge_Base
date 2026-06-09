@@ -1,9 +1,0 @@
-code: "winning-winex-bmts-integration-aaio"
-regFrom: "winning-winex-bmts-integration-aaio"
-endpoint:
-  address: "172.16.9.105"
-  port: 9690
-  serviceId: "winning-winex-bmts-integration-aaio-172-16-9-105-9690"
-swaggerPath: "/v2/api-docs"
-syncedAt: "2026-06-09T06:10:58.615956Z"
-consulHost: "172.16.9.104"

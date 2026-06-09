@@ -1,15 +1,10 @@
 apiVersion: agentrt.rest-partition/v1
 code: winning-winex-ipt-pbc
 regFrom: winning-winex-ipt-pbc
-instanceSerials: [1527]
 gatewayPrefix: ""
 swaggerPath: /v2/api-docs
 summary: ""
 enabled: false
-endpoint:
-  address: 172.16.9.106
-  port: 9430
-  serviceId: winning-winex-ipt-pbc-172-16-9-106-9430
 consulServices:
   - winning-amts-clinical-order-patient
   - winning-amts-clinical-search-inpatient

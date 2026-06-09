@@ -59,8 +59,9 @@ public class RestListServicesTool {
             row.put("code", p.code());
             row.put("summary", p.summary());
             row.put("gatewayPrefix", p.gatewayPrefix());
-            row.put("callable", p.hasEndpoint());
-            row.put("endpoint", p.hasEndpoint() ? p.endpoint().baseUrl() : null);
+            row.put("callable", p.isCallable(AgentRTProp.INSTANCE));
+            row.put("consulLookup", p.consulLookupKey());
+            row.put("endpoint", p.hasStaticEndpoint() ? p.endpoint().baseUrl() : null);
             row.put("consulServices", p.consulServices());
             row.put("enabled", p.enabled());
             rows.add(row);

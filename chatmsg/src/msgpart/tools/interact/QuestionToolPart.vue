@@ -134,7 +134,10 @@
 
     <!-- 已回复状态 -->
     <BasicTool
-      v-if="!pending"
+      v-if="!pending || hasToolError"
+      :status="props.status"
+      :output="props.output"
+      :error-message="props.errorMessage"
       :icon="iconName"
       :hide-details="hideDetails"
       :force-open="forceOpen"
@@ -196,6 +199,7 @@ const props = withDefaults(
     metadata?: Record<string, any>
     output?: string
     status?: string
+    errorMessage?: string
     hideDetails?: boolean
     forceOpen?: boolean
     locked?: boolean
@@ -229,6 +233,10 @@ const pendingRequest = computed<QuestionRequestLite | undefined>(() => {
 })
 
 const pending = computed(() => Boolean(pendingRequest.value))
+
+const hasToolError = computed(
+  () => props.status === "error" || Boolean(props.errorMessage?.trim()),
+)
 
 /** 表单是否已过期（存在比该表单更晚的用户消息，说明用户已跳过此表单） */
 const isExpired = computed(() => {

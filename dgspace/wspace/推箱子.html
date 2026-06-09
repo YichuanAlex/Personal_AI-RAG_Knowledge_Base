@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>推箱子</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100%; height: 100%; overflow: hidden; }
+
+body {
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  font-family: "Microsoft YaHei", "PingFang SC", "SimHei", sans-serif;
+  color: #e0e0e0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#app {
+  width: 100%;
+  max-width: 600px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px;
+}
+
+/* 顶部信息栏 */
+#header {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 16px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 12px;
+  margin-bottom: 10px;
+  backdrop-filter: blur(6px);
+}
+
+#header .info {
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+
+#header .info span {
+  color: #ffd700;
+  font-weight: bold;
+}
+
+#header .btn-group {
+  display: flex;
+  gap: 6px;
+}
+
+.btn {
+  padding: 6px 14px;
+  border: none;
+  border-radius: 8px;
+  background: rgba(255,215,0,0.15);
+  color: #ffd700;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: inherit;
+}
+
+.btn:hover { background: rgba(255,215,0,0.3); transform: scale(1.05); }
+.btn:active { transform: scale(0.95); }
+
+/* 游戏画布 */
+#gameCanvas {
+  border-radius: 12px;
+  background: rgba(0,0,0,0.3);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+}
+
+/* 虚拟方向键 */
+#dpad {
+  display: none;
+  margin-top: 12px;
+  width: 150px;
+  height: 150px;
+  position: relative;
+}
+
+.dpad-btn {
+  position: absolute;
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  background: rgba(255,215,0,0.2);
+  color: #ffd700;
+  font-size: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border: 1px solid rgba(255,215,0,0.3);
+  transition: background 0.15s;
+}
+
+.dpad-btn:active { background: rgba(255,215,0,0.45); }
+
+#dpad-up    { top: 0;   left: 51px; }
+#dpad-down  { bottom: 0; left: 51px; }
+#dpad-left  { top: 51px; left: 0; }
+#dpad-right { top: 51px; right: 0; }
+#dpad-undo  { top: 51px; left: 51px; font-size: 13px; }
+
+@media (pointer: coarse) {
+  #dpad { display: block; }
+}
+
+@media (max-width: 480px) {
+  #dpad { display: block; }
+  #header .info { font-size: 14px; }
+  .btn { font-size: 12px; padding: 5px 10px; }
+}
+
+/* 关卡选择界面 */
+#levelSelect {
+  display: none;
+  width: 100%;
+  max-width: 600px;
+  padding: 20px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 16px;
+  backdrop-filter: blur(8px);
+}
+
+#levelSelect h2 {
+  text-align: center;
+  font-size: 22px;
+  color: #ffd700;
+  margin-bottom: 16px;
+}
+
+#levelGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  max-width: 400px;
+  margin: 0 auto;
+}
+
+.level-btn {
+  padding: 18px 12px;
+  border-radius: 12px;
+  border: 2px solid rgba(255,215,0,0.2);
+  background: rgba(255,215,0,0.08);
+  color: #e0e0e0;
+  font-size: 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: inherit;
+  text-align: center;
+}
+
+.level-btn:hover {
+  background: rgba(255,215,0,0.2);
+  border-color: rgba(255,215,0,0.5);
+}
+
+.level-btn .lv-name { font-size: 14px; color: #ffd700; }
+.level-btn .lv-num  { font-size: 24px; font-weight: bold; margin-bottom: 4px; }
+.level-btn.completed { border-color: #4caf50; }
+.level-btn.completed .lv-name { color: #4caf50; }
+
+#levelSelect .back-btn {
+  display: block;
+  margin: 16px auto 0;
+  padding: 10px 30px;
+}
+
+/* 通关弹窗 */
+#winModal {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.7);
+  z-index: 100;
+  justify-content: center;
+  align-items: center;
+}
+
+#winModal.show {
+  display: flex;
+}
+
+#winBox {
+  background: linear-gradient(135deg, #1a1a2e, #0f3460);
+  border: 2px solid rgba(255,215,0,0.4);
+  border-radius: 20px;
+  padding: 30px 40px;
+  text-align: center;
+  box-shadow: 0 8px 30px rgba(255,215,0,0.15);
+  animation: popIn 0.3s ease;
+}
+
+@keyframes popIn {
+  from { transform: scale(0.7); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+#winBox h2 {
+  font-size: 26px;
+  color: #ffd700;
+  margin-bottom: 10px;
+}
+
+#winBox p {
+  font-size: 16px;
+  color: #b0b0b0;
+  margin-bottom: 20px;
+}
+
+#winBox .btn { font-size: 15px; padding: 10px 24px; margin: 0 6px; }
+</style>
+</head>
+<body>
+
+<div id="app">
+  <div id="header">
+    <div class="info">关卡：<span id="levelNum">1</span> - <span id="levelName">初识推箱</span></div>
+    <div class="info">步数：<span id="stepCount">0</span></div>
+    <div class="btn-group">
+      <button class="btn" onclick="undoMove()">撤销</button>
+      <button class="btn" onclick="restartLevel()">重玩</button>
+      <button class="btn" onclick="showLevelSelect()">选关</button>
+    </div>
+  </div>
+  <canvas id="gameCanvas"></canvas>
+  <div id="dpad">
+    <div class="dpad-btn" id="dpad-up" ontouchstart="handleDpad(0,-1)" onmousedown="handleDpad(0,-1)">↑</div>
+    <div class="dpad-btn" id="dpad-down" ontouchstart="handleDpad(0,1)" onmousedown="handleDpad(0,1)">↓</div>
+    <div class="dpad-btn" id="dpad-left" ontouchstart="handleDpad(-1,0)" onmousedown="handleDpad(-1,0)">←</div>
+    <div class="dpad-btn" id="dpad-right" ontouchstart="handleDpad(1,0)" onmousedown="handleDpad(1,0)">→</div>
+    <div class="dpad-btn" id="dpad-undo" ontouchstart="undoMove()" onmousedown="undoMove()">↩</div>
+  </div>
+</div>
+
+<div id="levelSelect">
+  <h2>关卡选择</h2>
+  <div id="levelGrid"></div>
+  <button class="btn back-btn" onclick="hideLevelSelect()">返回游戏</button>
+</div>
+
+<div id="winModal">
+  <div id="winBox">
+    <h2>🎉 恭喜通关！</h2>
+    <p id="winText">用了 0 步完成关卡！</p>
+    <button class="btn" onclick="nextLevel()">下一关</button>
+    <button class="btn" onclick="restartLevel(); closeWinModal()">重玩</button>
+    <button class="btn" onclick="showLevelSelect(); closeWinModal()">选关</button>
+  </div>
+</div>
+
+<script>
+// ========== 关卡数据 ==========
+// 0=空地, 1=墙, 2=玩家, 3=箱子, 4=目标点, 5=箱子在目标上, 6=玩家在目标上
+const LEVELS = [
+  {
+    name: "初识推箱",
+    map: [
+      [0,0,1,1,1,0,0,0],
+      [0,0,1,4,1,0,0,0],
+      [0,0,1,0,1,1,1,1],
+      [1,1,1,3,0,3,4,1],
+      [1,4,0,3,2,1,1,1],
+      [1,1,1,1,3,1,0,0],
+      [0,0,0,1,4,1,0,0],
+      [0,0,0,1,1,1,0,0],
+    ]
+  },
+  {
+    name: "拐角相遇",
+    map: [
+      [1,1,1,1,1,0,0,0],
+      [1,0,0,0,1,0,0,0],
+      [1,0,3,0,1,1,1,1],
+      [1,0,0,0,0,0,4,1],
+      [1,1,1,0,1,0,4,1],
+      [0,0,1,0,1,2,0,1],
+      [0,0,1,3,0,3,0,1],
+      [0,0,1,0,0,0,0,1],
+      [0,0,1,1,1,1,1,1],
+    ]
+  },
+  {
+    name: "窄路前行",
+    map: [
+      [0,0,1,1,1,1,0,0],
+      [0,0,1,0,0,1,0,0],
+      [1,1,1,3,0,1,1,1],
+      [1,4,0,3,2,0,0,1],
+      [1,4,0,3,0,1,0,1],
+      [1,1,1,0,0,1,0,1],
+      [0,0,1,0,4,1,0,1],
+      [0,0,1,1,1,1,1,1],
+    ]
+  },
+  {
+    name: "迂回包抄",
+    map: [
+      [0,1,1,1,1,1,0,0],
+      [0,1,0,0,0,1,0,0],
+      [0,1,0,3,3,1,0,0],
+      [1,1,0,0,0,1,1,1],
+      [1,0,2,3,0,0,4,1],
+      [1,0,0,0,0,3,4,1],
+      [1,1,1,0,0,0,4,1],
+      [0,0,1,1,1,1,1,1],
+    ]
+  },
+  {
+    name: "终极迷阵",
+    map: [
+      [0,0,1,1,1,1,1,0],
+      [0,0,1,0,0,0,1,0],
+      [1,1,1,3,1,0,1,0],
+      [1,4,0,0,3,0,1,1],
+      [1,4,0,3,0,0,0,1],
+      [1,4,0,0,0,1,0,1],
+      [1,1,1,1,2,1,1,1],
+      [0,0,0,1,0,1,0,0],
+      [0,0,0,1,1,1,0,0],
+    ]
+  },
+  {
+    name: "大师之路",
+    map: [
+      [1,1,1,1,1,1,1,1,1,1],
+      [1,4,4,0,0,1,0,0,0,1],
+      [1,4,4,0,3,1,0,1,0,1],
+      [1,0,0,0,3,0,0,0,0,1],
+      [1,0,1,1,0,1,1,3,0,1],
+      [1,0,0,3,0,0,2,0,0,1],
+      [1,1,1,0,0,1,0,1,0,1],
+      [0,0,1,0,0,1,0,0,0,1],
+      [0,0,1,1,1,1,1,1,1,1],
+    ]
+  }
+];
+
+// ========== 游戏状态 ==========
+let currentLevel = 0;
+let grid = [];
+let playerX = 0, playerY = 0;
+let steps = 0;
+let history = []; // 撤销栈: {grid, px, py, steps}
+let completedLevels = new Set();
+
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+let cellSize = 50;
+
+// ========== 初始化关卡 ==========
+function loadLevel(idx) {
+  currentLevel = idx;
+  const lvl = LEVELS[idx];
+  grid = lvl.map.map(row => [...row]); // deep copy
+  steps = 0;
+  history = [];
+
+  // find player
+  for (let y = 0; y < grid.length; y++) {
+    for (let x = 0; x < grid[y].length; x++) {
+      if (grid[y][x] === 2 || grid[y][x] === 6) {
+        playerX = x; playerY = y;
+      }
+    }
+  }
+
+  updateUI();
+  resizeCanvas();
+  draw();
+}
+
+function resizeCanvas() {
+  const cols = grid[0].length;
+  const rows = grid.length;
+  const maxW = Math.min(window.innerWidth - 20, 560);
+  const maxH = Math.min(window.innerHeight - 200, 500);
+  cellSize = Math.floor(Math.min(maxW / cols, maxH / rows));
+  cellSize = Math.max(cellSize, 30);
+  canvas.width = cols * cellSize;
+  canvas.height = rows * cellSize;
+}
+
+// ========== 绘制 ==========
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  for (let y = 0; y < grid.length; y++) {
+    for (let x = 0; x < grid[y].length; x++) {
+      const val = grid[y][x];
+      const cx = x * cellSize;
+      const cy = y * cellSize;
+      const s = cellSize;
+      const pad = 2;
+
+      // 背景：空地或目标点
+      if (val === 0 || val === 2 || val === 3) {
+        ctx.fillStyle = '#2d2d44';
+        ctx.fillRect(cx, cy, s, s);
+        ctx.strokeStyle = '#3a3a5c';
+        ctx.lineWidth = 0.5;
+        ctx.strokeRect(cx, cy, s, s);
+      }
+      // 墙
+      if (val === 1) {
+        ctx.fillStyle = '#5c3a21';
+        ctx.fillRect(cx, cy, s, s);
+        // 砖纹
+        ctx.strokeStyle = '#3d2510';
+        ctx.lineWidth = 1;
+        const half = s / 2;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy + half); ctx.lineTo(cx + s, cy + half);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(cx + half, cy); ctx.lineTo(cx + half, cy + half);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(cx + s * 0.25, cy + half); ctx.lineTo(cx + s * 0.25, cy + s);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(cx + s * 0.75, cy + half); ctx.lineTo(cx + s * 0.75, cy + s);
+        ctx.stroke();
+        // 墙边高光
+        ctx.fillStyle = 'rgba(255,255,255,0.06)';
+        ctx.fillRect(cx, cy, s, 3);
+      }
+      // 目标点（空的）
+      if (val === 4) {
+        ctx.fillStyle = '#2d2d44';
+        ctx.fillRect(cx, cy, s, s);
+        ctx.strokeStyle = '#3a3a5c';
+        ctx.lineWidth = 0.5;
+        ctx.strokeRect(cx, cy, s, s);
+        // 红色菱形标记
+        drawTarget(cx, cy, s);
+      }
+      // 箱子
+      if (val === 3) {
+        ctx.fillStyle = '#2d2d44';
+        ctx.fillRect(cx, cy, s, s);
+        drawBox(cx, cy, s, false);
+      }
+      // 箱子在目标上
+      if (val === 5) {
+        ctx.fillStyle = '#2d2d44';
+        ctx.fillRect(cx, cy, s, s);
+        drawBox(cx, cy, s, true);
+        // 目标底色微光
+        ctx.fillStyle = 'rgba(76,175,80,0.15)';
+        ctx.fillRect(cx, cy, s, s);
+      }
+      // 玩家在目标上
+      if (val === 6) {
+        ctx.fillStyle = '#2d2d44';
+        ctx.fillRect(cx, cy, s, s);
+        drawTarget(cx, cy, s);
+        drawPlayer(cx, cy, s);
+      }
+      // 玩家
+      if (val === 2) {
+        drawPlayer(cx, cy, s);
+      }
+    }
+  }
+}
+
+function drawTarget(cx, cy, s) {
+  const mid = s / 2;
+  const r = s * 0.18;
+  ctx.fillStyle = '#e74c3c';
+  ctx.beginPath();
+  ctx.moveTo(cx + mid, cy + mid - r);
+  ctx.lineTo(cx + mid + r, cy + mid);
+  ctx.lineTo(cx + mid, cy + mid + r);
+  ctx.lineTo(cx + mid - r, cy + mid);
+  ctx.closePath();
+  ctx.fill();
+}
+
+function drawBox(cx, cy, s, onTarget) {
+  const pad = s * 0.1;
+  const bx = cx + pad, by = cy + pad;
+  const bw = s - 2 * pad, bh = s - 2 * pad;
+
+  // 箱子主体
+  const mainColor = onTarget ? '#4caf50' : '#c89632';
+  ctx.fillStyle = mainColor;
+  ctx.fillRect(bx, by, bw, bh);
+
+  // 箱子暗边
+  ctx.fillStyle = onTarget ? '#2e7d32' : '#8b6914';
+  ctx.fillRect(bx, by + bh - 4, bw, 4);
+  ctx.fillRect(bx + bw - 4, by, 4, bh);
+
+  // 箱子高光
+  ctx.fillStyle = onTarget ? '#66bb6a' : '#e0a840';
+  ctx.fillRect(bx, by, bw, 3);
+  ctx.fillRect(bx, by, 3, bh);
+
+  // 中心十字
+  ctx.strokeStyle = onTarget ? '#1b5e20' : '#6d4c00';
+  ctx.lineWidth = 2;
+  const midX = bx + bw / 2, midY = by + bh / 2;
+  ctx.beginPath();
+  ctx.moveTo(bx + 4, midY); ctx.lineTo(bx + bw - 4, midY);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(midX, by + 4); ctx.lineTo(midX, by + bh - 4);
+  ctx.stroke();
+}
+
+function drawPlayer(cx, cy, s) {
+  const midX = cx + s / 2;
+  const midY = cy + s / 2;
+  const r = s * 0.3;
+
+  // 身体
+  ctx.fillStyle = '#3498db';
+  ctx.beginPath();
+  ctx.arc(midX, midY + r * 0.5, r * 0.85, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 头
+  ctx.fillStyle = '#5dade2';
+  ctx.beginPath();
+  ctx.arc(midX, midY - r * 0.45, r * 0.55, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 眼睛
+  ctx.fillStyle = '#fff';
+  ctx.beginPath();
+  ctx.arc(midX - r * 0.2, midY - r * 0.55, r * 0.13, 0, Math.PI * 2);
+  ctx.arc(midX + r * 0.2, midY - r * 0.55, r * 0.13, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 眼珠
+  ctx.fillStyle = '#2c3e50';
+  ctx.beginPath();
+  ctx.arc(midX - r * 0.18, midY - r * 0.55, r * 0.07, 0, Math.PI * 2);
+  ctx.arc(midX + r * 0.22, midY - r * 0.55, r * 0.07, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+// ========== 移动逻辑 ==========
+function tryMove(dx, dy) {
+  const nx = playerX + dx;
+  const ny = playerY + dy;
+  const rows = grid.length;
+  const cols = grid[0].length;
+
+  if (nx < 0 || nx >= cols || ny < 0 || ny >= rows) return;
+  if (grid[ny][nx] === 1) return; // wall
+
+  const targetVal = grid[ny][nx];
+
+  // 空地或目标点 → 直接移动
+  if (targetVal === 0 || targetVal === 4) {
+    saveHistory();
+    // update current player position
+    grid[playerY][playerX] = (grid[playerY][playerX] === 6) ? 4 : 0;
+    grid[ny][nx] = (targetVal === 4) ? 6 : 2;
+    playerX = nx; playerY = ny;
+    steps++;
+    updateUI();
+    draw();
+    checkWin();
+    return;
+  }
+
+  // 箱子或箱子在目标上 → 推箱子
+  if (targetVal === 3 || targetVal === 5) {
+    const bx = nx + dx;
+    const by = ny + dy;
+    if (bx < 0 || bx >= cols || by < 0 || by >= rows) return;
+    const behindVal = grid[by][bx];
+    if (behindVal === 1 || behindVal === 3 || behindVal === 5) return; // wall or another box
+
+    saveHistory();
+    // move box
+    grid[by][bx] = (behindVal === 4) ? 5 : 3;
+    // move player onto box's old position
+    grid[ny][nx] = (targetVal === 5) ? 6 : 2;
+    // clear old player position
+    grid[playerY][playerX] = (grid[playerY][playerX] === 6) ? 4 : 0;
+    playerX = nx; playerY = ny;
+    steps++;
+    updateUI();
+    draw();
+    checkWin();
+  }
+}
+
+function checkWin() {
+  // all target spots must have box on them
+  for (let y = 0; y < grid.length; y++) {
+    for (let x = 0; x < grid[y].length; x++) {
+      if (grid[y][x] === 4) return; // empty target found
+    }
+  }
+  // win!
+  completedLevels.add(currentLevel);
+  showWinModal();
+}
+
+function saveHistory() {
+  history.push({
+    grid: grid.map(r => [...r]),
+    px: playerX,
+    py: playerY,
+    steps: steps
+  });
+  if (history.length > 200) history.shift();
+}
+
+function undoMove() {
+  if (history.length === 0) return;
+  const state = history.pop();
+  grid = state.grid;
+  playerX = state.px;
+  playerY = state.py;
+  steps = state.steps;
+  updateUI();
+  draw();
+}
+
+function restartLevel() {
+  loadLevel(currentLevel);
+}
+
+function nextLevel() {
+  closeWinModal();
+  if (currentLevel < LEVELS.length - 1) {
+    loadLevel(currentLevel + 1);
+  } else {
+    showLevelSelect();
+  }
+}
+
+// ========== UI 更新 ==========
+function updateUI() {
+  document.getElementById('levelNum').textContent = currentLevel + 1;
+  document.getElementById('levelName').textContent = LEVELS[currentLevel].name;
+  document.getElementById('stepCount').textContent = steps;
+}
+
+function showWinModal() {
+  document.getElementById('winText').textContent =
+    `用了 ${steps} 步完成「${LEVELS[currentLevel].name}」！`;
+  document.getElementById('winModal').classList.add('show');
+}
+
+function closeWinModal() {
+  document.getElementById('winModal').classList.remove('show');
+}
+
+// ========== 关卡选择 ==========
+function showLevelSelect() {
+  const gridEl = document.getElementById('levelGrid');
+  gridEl.innerHTML = '';
+  LEVELS.forEach((lvl, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'level-btn' + (completedLevels.has(i) ? ' completed' : '');
+    btn.innerHTML = `<div class="lv-num">${i + 1}</div><div class="lv-name">${lvl.name}${completedLevels.has(i) ? ' ✓' : ''}</div>`;
+    btn.onclick = () => { hideLevelSelect(); loadLevel(i); };
+    gridEl.appendChild(btn);
+  });
+  document.getElementById('levelSelect').style.display = 'block';
+  document.getElementById('app').style.display = 'none';
+}
+
+function hideLevelSelect() {
+  document.getElementById('levelSelect').style.display = 'none';
+  document.getElementById('app').style.display = 'flex';
+}
+
+// ========== 键盘输入 ==========
+document.addEventListener('keydown', e => {
+  if (document.getElementById('winModal').classList.contains('show')) {
+    if (e.key === 'Enter' || e.key === ' ') { nextLevel(); e.preventDefault(); }
+    return;
+  }
+  if (document.getElementById('levelSelect').style.display === 'block') {
+    if (e.key === 'Escape') { hideLevelSelect(); e.preventDefault(); }
+    return;
+  }
+
+  const keyMap = {
+    'ArrowUp':    [0, -1], 'ArrowDown':  [0, 1], 'ArrowLeft': [-1, 0], 'ArrowRight': [1, 0],
+    'w': [0, -1], 'W': [0, -1],
+    's': [0, 1],  'S': [0, 1],
+    'a': [-1, 0], 'A': [-1, 0],
+    'd': [1, 0],  'D': [1, 0],
+  };
+
+  if (keyMap[e.key]) {
+    tryMove(...keyMap[e.key]);
+    e.preventDefault();
+  }
+  if (e.key === 'z' && (e.ctrlKey || e.metaKey)) {
+    undoMove();
+    e.preventDefault();
+  }
+  if (e.key === 'r' && (e.ctrlKey || e.metaKey)) {
+    restartLevel();
+    e.preventDefault();
+  }
+});
+
+// ========== 虚拟方向键 ==========
+function handleDpad(dx, dy) {
+  if (document.getElementById('winModal').classList.contains('show')) return;
+  if (document.getElementById('levelSelect').style.display === 'block') return;
+  tryMove(dx, dy);
+}
+
+// ========== 响应窗口变化 ==========
+window.addEventListener('resize', () => {
+  resizeCanvas();
+  draw();
+});
+
+// ========== 启动 ==========
+loadLevel(0);
+</script>
+</body>
+</html>

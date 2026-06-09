@@ -1,9 +1,0 @@
-code: "winning-winex-specialized-aaio"
-regFrom: "winning-winex-specialized-aaio"
-endpoint:
-  address: "172.16.9.114"
-  port: 8910
-  serviceId: "winning-winex-specialized-aaio-172-16-9-114-8910"
-swaggerPath: "/v2/api-docs"
-syncedAt: "2026-06-09T06:23:25.979668Z"
-consulHost: "172.16.9.104"

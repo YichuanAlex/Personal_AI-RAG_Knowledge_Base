@@ -60,6 +60,7 @@ public final class RestPartitionLoader {
                     str(data.get("gatewayPrefix")),
                     str(data.get("swaggerPath")),
                     bool(data.get("enabled")),
+                    str(data.get("consulLookup")),
                     endpoint,
                     List.copyOf(services));
         } catch (Exception e) {

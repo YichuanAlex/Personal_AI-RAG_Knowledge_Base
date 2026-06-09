@@ -1,9 +1,0 @@
-code: "winning-winex-outpatient-aaio"
-regFrom: "winning-winex-outpatient-aaio"
-endpoint:
-  address: "172.16.9.114"
-  port: 1500
-  serviceId: "winning-winex-outpatient-aaio-172-16-9-114-1500"
-swaggerPath: "/v2/api-docs"
-syncedAt: "2026-06-09T06:22:04.501570Z"
-consulHost: "172.16.9.104"

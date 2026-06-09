@@ -1,15 +1,10 @@
 apiVersion: agentrt.rest-partition/v1
 code: winning-winex-ipt-biz-gateway-pbc
 regFrom: winning-winex-ipt-biz-gateway-pbc
-instanceSerials: [1522]
 gatewayPrefix: ""
 swaggerPath: /v2/api-docs
 summary: ""
 enabled: false
-endpoint:
-  address: 172.16.9.107
-  port: 6475
-  serviceId: winning-winex-ipt-biz-gateway-pbc-172-16-9-107-6475
 consulServices:
   - winning-ias-biz-gateway-chart
   - winning-ias-biz-gateway-inpatient

@@ -1,9 +1,0 @@
-code: "winning-winex-ipt-biz-gateway-pbc"
-regFrom: "winning-winex-ipt-biz-gateway-pbc"
-endpoint:
-  address: "172.16.9.107"
-  port: 6475
-  serviceId: "winning-winex-ipt-biz-gateway-pbc-172-16-9-107-6475"
-swaggerPath: "/v2/api-docs"
-syncedAt: "2026-06-09T06:14:25.804402Z"
-consulHost: "172.16.9.104"

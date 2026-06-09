@@ -1,15 +1,10 @@
 apiVersion: agentrt.rest-partition/v1
 code: winning-winex-ipt-charting-pbc
 regFrom: winning-winex-ipt-charting-pbc
-instanceSerials: [1524]
 gatewayPrefix: ""
 swaggerPath: /v2/api-docs
 summary: ""
 enabled: false
-endpoint:
-  address: 172.16.9.107
-  port: 9460
-  serviceId: winning-winex-ipt-charting-pbc-172-16-9-107-9460
 consulServices:
   - winning-amts-execution-charting
   - winning-bas-execution-charting
