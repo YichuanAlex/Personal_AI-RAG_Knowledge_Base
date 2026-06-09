@@ -1,7 +1,8 @@
 package com.winning.ihs.agentrt.tools.fs;
 
-import org.junit.jupiter.api.*;
+import com.winning.ihs.agentrt.testsupport.AgentRTPropTestSupport;
 import com.winning.ihs.agentrt.tools.base.ToolInfo;
+import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.io.IOException;
@@ -23,6 +24,7 @@ class ReadToolTest {
 
     @BeforeEach
     void setUp() {
+        AgentRTPropTestSupport.bindWithDgspaceRoot(tempDir);
         readTool = new ReadTool();
     }
 

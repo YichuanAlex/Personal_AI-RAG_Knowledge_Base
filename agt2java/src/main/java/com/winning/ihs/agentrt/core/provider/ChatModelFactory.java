@@ -63,8 +63,12 @@ public class ChatModelFactory {
             throw new IllegalArgumentException("Provider not configured: " + providerId);
         }
 
-        String rawBaseURL = config.getOptions().getOrDefault("baseURL", "https://api.openai.com/v1");
-        String apiKey = resolveApiKey(config.getOptions().getOrDefault("apiKey", ""), providerId);
+        Map<String, String> options = config.getOptions();
+        String rawBaseURL = firstOption(options, "baseURL", "base_url", "base-url");
+        if (rawBaseURL == null || rawBaseURL.isBlank()) {
+            rawBaseURL = "https://api.openai.com/v1";
+        }
+        String apiKey = resolveApiKey(firstOption(options, "apiKey", "api_key", "api-key"), providerId);
 
         String baseURL;
         String completionsPath;
@@ -104,13 +108,13 @@ public class ChatModelFactory {
                 .webClientBuilder(createWebClientBuilder(hasThinkingModel))
                 .build();
 
-        OpenAiChatOptions options = OpenAiChatOptions.builder()
+        OpenAiChatOptions chatOptions = OpenAiChatOptions.builder()
                 .model(defaultModelId)
                 .build();
 
         OpenAiChatModel chatModel = OpenAiChatModel.builder()
                 .openAiApi(api)
-                .defaultOptions(options)
+                .defaultOptions(chatOptions)
                 .build();
 
         log.info("ChatModel created for {}: baseURL={}, apiKey={}, model={}, thinking={}", providerId, baseURL,
@@ -126,20 +130,36 @@ public class ChatModelFactory {
     }
 
     private String resolveApiKey(String apiKey, String providerId) {
-        if (apiKey != null && !apiKey.isEmpty() && !apiKey.startsWith("sk-placeholder") && !apiKey.equals("EMPTY")) {
+        if (isUsableApiKey(apiKey)) {
             return apiKey;
         }
         String envKey = providerId.toUpperCase().replace("-", "_") + "_API_KEY";
         String envValue = System.getenv(envKey);
-        if (envValue != null && !envValue.isEmpty()) {
+        if (isUsableApiKey(envValue)) {
             return envValue;
         }
         String globalKey = System.getenv("DASHSCOPE_API_KEY");
-        if (globalKey != null && !globalKey.isEmpty()) {
+        if (isUsableApiKey(globalKey)) {
             return globalKey;
         }
-        log.warn("No API key found for provider {}, using placeholder", providerId);
-        return apiKey;
+        globalKey = System.getenv("OPENAI_API_KEY");
+        if (isUsableApiKey(globalKey)) {
+            return globalKey;
+        }
+        log.warn("No API key found for provider {} (configure DASHSCOPE_API_KEY or agentrt.provider.{}.options.api-key)",
+                providerId, providerId);
+        return apiKey != null ? apiKey : "";
+    }
+
+    static boolean isUsableApiKey(String apiKey) {
+        if (apiKey == null || apiKey.isBlank()) {
+            return false;
+        }
+        if (apiKey.equals("EMPTY") || apiKey.startsWith("sk-placeholder") || apiKey.startsWith("sk-agentrt-unconfigured")) {
+            return false;
+        }
+        // classpath 占位符未解析时不应作为 Bearer token 发出
+        return !apiKey.startsWith("${") || !apiKey.contains("}");
     }
 
     public void clearCache() {
@@ -173,5 +193,18 @@ public class ChatModelFactory {
 
     public Map<String, ChatModel> getChatModels() {
         return chatModels;
+    }
+
+    private static String firstOption(Map<String, String> options, String... keys) {
+        if (options == null) {
+            return "";
+        }
+        for (String key : keys) {
+            String value = options.get(key);
+            if (value != null && !value.isBlank()) {
+                return value;
+            }
+        }
+        return "";
     }
 }

@@ -60,6 +60,7 @@ class MemoryConfigBinder {
         bindDailyConfig((Map<String, Object>) m.get("daily"), props.getMemory().getSchedule().getDaily());
         Map<String, Object> lt = (Map<String, Object>) m.get("longTerm");
         if (lt == null) lt = (Map<String, Object>) m.get("long_term");
+        if (lt == null) lt = (Map<String, Object>) m.get("long-term");
         bindLongTermConfig(lt, props.getMemory().getSchedule().getLongTerm());
     }
 

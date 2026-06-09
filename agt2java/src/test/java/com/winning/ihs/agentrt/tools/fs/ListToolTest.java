@@ -1,7 +1,7 @@
 package com.winning.ihs.agentrt.tools.fs;
 
+import com.winning.ihs.agentrt.testsupport.AgentRTPropTestSupport;
 import org.junit.jupiter.api.*;
-import com.winning.ihs.agentrt.tools.base.ToolInfo;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.io.IOException;
@@ -16,8 +16,12 @@ class ListToolTest {
 
     private ListTool tool;
 
+    @TempDir
+    Path tempDir;
+
     @BeforeEach
     void setUp() {
+        AgentRTPropTestSupport.bindWithDgspaceRoot(tempDir);
         tool = new ListTool();
     }
 
@@ -25,7 +29,7 @@ class ListToolTest {
     class DirectoryListing {
 
         @Test
-        void listsFilesAndDirectories(@TempDir Path tempDir) throws IOException {
+        void listsFilesAndDirectories() throws IOException {
             Files.createFile(tempDir.resolve("a.txt"));
             Files.createFile(tempDir.resolve("b.txt"));
             Files.createDirectory(tempDir.resolve("subdir"));
@@ -40,7 +44,7 @@ class ListToolTest {
         }
 
         @Test
-        void directoryEntriesHaveCorrectType(@TempDir Path tempDir) throws IOException {
+        void directoryEntriesHaveCorrectType() throws IOException {
             Files.createFile(tempDir.resolve("file.txt"));
             Files.createDirectory(tempDir.resolve("dir"));
 
@@ -53,7 +57,7 @@ class ListToolTest {
         }
 
         @Test
-        void fileEntriesHaveSize(@TempDir Path tempDir) throws IOException {
+        void fileEntriesHaveSize() throws IOException {
             Files.writeString(tempDir.resolve("sized.txt"), "12345");
 
             Map<String, Object> result = tool.list(tempDir.toString());
@@ -64,7 +68,7 @@ class ListToolTest {
         }
 
         @Test
-        void emptyDirectoryReturnsEmptyList(@TempDir Path tempDir) {
+        void emptyDirectoryReturnsEmptyList() {
             Map<String, Object> result = tool.list(tempDir.toString());
 
             assertThat(result).containsEntry("count", 0);
@@ -79,7 +83,7 @@ class ListToolTest {
         }
 
         @Test
-        void ignoresDefaultBuildAndDependencyDirectories(@TempDir Path tempDir) throws IOException {
+        void ignoresDefaultBuildAndDependencyDirectories() throws IOException {
             Files.createDirectory(tempDir.resolve("node_modules"));
             Files.createDirectory(tempDir.resolve(".git"));
             Files.createDirectory(tempDir.resolve("dist"));
@@ -101,7 +105,7 @@ class ListToolTest {
     class ErrorHandling {
 
         @Test
-        void nonDirectoryPathReturnsError(@TempDir Path tempDir) throws IOException {
+        void nonDirectoryPathReturnsError() throws IOException {
             Path file = tempDir.resolve("file.txt");
             Files.createFile(file);
 
@@ -116,14 +120,14 @@ class ListToolTest {
 
         @Test
         void defineReturnsCorrectId() {
-            com.winning.ihs.agentrt.tools.base.ToolInfo info = ListTool.define();
+            var info = ListTool.define();
             assertThat(info.getId()).isEqualTo("list");
             assertThat(info.getDescription()).contains("List directory");
         }
 
         @Test
         void pathParameterExists() {
-            com.winning.ihs.agentrt.tools.base.ToolInfo info = ListTool.define();
+            var info = ListTool.define();
             assertThat(info.getParameters()).contains("path");
         }
     }

@@ -9,6 +9,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import reactor.core.publisher.Flux;
 
+import com.winning.ihs.agentrt.testsupport.LlmApiTestSupport;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
@@ -37,6 +39,7 @@ class ChatModelConnectivityTest {
 
     @Test
     void shouldStreamSimplePrompt() {
+        LlmApiTestSupport.assumeLlmApiKeyPresent();
         ChatModel model = ChatModelFactory.INSTANCE.getDefaultChatModel();
         Prompt prompt = new Prompt(new UserMessage(
                 "Say 'hello world' in Chinese, only the translation, nothing else."));

@@ -31,7 +31,7 @@ class CliToolDspaceIntegrationTest {
         service = new CliToolService(scopeService);
         AgentRTProp props = AgentRTProp.INSTANCE;
         originalRepoRoot = props.getDgSpace().getRepoRoot();
-        Path dspace = Path.of("/Users/admin/Documents/agentrt/agentrt/dgspace").toAbsolutePath().normalize();
+        Path dspace = com.winning.ihs.agentrt.testsupport.AgentRTPropTestSupport.workspaceDgspaceOrThrow();
         props.getDgSpace().setRepoRoot(dspace.toString());
         props.getDgSpace().getSystem().setUrl(null);
         props.getDgSpace().getAgents().setUrl(null);

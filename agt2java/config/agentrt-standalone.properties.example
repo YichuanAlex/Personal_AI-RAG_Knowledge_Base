@@ -1,0 +1,15 @@
+# encoding: UTF-8
+# S3 独立部署外置配置片段（复制到 config/agentrt.properties 或 conf/agentrt.properties）
+# 完整模板见 agentrt.properties.example
+
+agentrt.mode=standalone
+agentrt.web.base-path=
+agentrt.web.cors-enabled=true
+server.port=5700
+
+agentrt.datasource.url=jdbc:postgresql://pg-host:5432/agttest
+agentrt.datasource.username=postgres
+agentrt.datasource.password=${AGENTRT_DB_PASSWORD:}
+
+agentrt.llm.openai.api-key=${DASHSCOPE_API_KEY:}
+agentrt.dgspace.repo-root=/data/dgspace

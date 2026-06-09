@@ -16,6 +16,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 
+import com.winning.ihs.agentrt.testsupport.LlmApiTestSupport;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
@@ -402,6 +404,7 @@ class AgentCoordinationTest {
         @Test
         @Order(2)
         void buildAgentShouldDelegateResearchToExploreAgent() {
+            LlmApiTestSupport.assumeLlmApiKeyPresent();
             assertThat(sessionId).as("session must be created first").isNotNull();
 
             // 要求 build agent 做需要搜索的任务 — 它应该委派给 explore agent
@@ -435,6 +438,7 @@ class AgentCoordinationTest {
         @Test
         @Order(3)
         void buildAgentShouldDelegateCodeTaskToGeneralAgent() {
+            LlmApiTestSupport.assumeLlmApiKeyPresent();
             assertThat(sessionId).as("session must be created first").isNotNull();
 
             // 要求 build agent 执行需要 general agent 的代码任务
@@ -461,6 +465,7 @@ class AgentCoordinationTest {
         @Test
         @Order(4)
         void exploreAgentDirectCallShouldWork() {
+            LlmApiTestSupport.assumeLlmApiKeyPresent();
             // 直接调用 explore agent（不通过 task 工具），验证 explore 子智能体可独立工作
             ChatMessage response = promptService.prompt(
                     sessionId,

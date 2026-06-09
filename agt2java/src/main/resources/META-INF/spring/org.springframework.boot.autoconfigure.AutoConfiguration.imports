@@ -1,0 +1,4 @@
+com.winning.ihs.agentrt.autoconfigure.AgentRTAutoConfiguration
+com.winning.ihs.agentrt.autoconfigure.AgentRTDataSourceAutoConfiguration
+com.winning.ihs.agentrt.autoconfigure.AgentRTJpaAutoConfiguration
+com.winning.ihs.agentrt.autoconfigure.AgentRTMyBatisAutoConfiguration

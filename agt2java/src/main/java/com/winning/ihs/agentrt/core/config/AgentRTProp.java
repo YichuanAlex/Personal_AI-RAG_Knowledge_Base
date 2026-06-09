@@ -3,22 +3,13 @@ package com.winning.ihs.agentrt.core.config;
 import java.util.*;
 
 /**
-    * AgentRT 配置 — 统一持有 YAML 配置和环境变量开关
-    * YAML 解析委托给 {@link YamlBinder}，环境变量读取也由 YamlBinder 完成
-    * 静态初始化确保在任何 Spring Bean 创建之前配置已就绪
+    * AgentRT 配置 — 统一持有运行时配置和环境变量开关
+    * Spring 启动后由 {@link PropertiesConfigurationBinder} 从 {@code agentrt.*} 绑定；
     * 动态环境变量（运行时可能变化的）通过 getter 方法实时读取
  */
 public class AgentRTProp {
 
-    public static final AgentRTProp INSTANCE; // 全局单例实例
-
-    static {
-        try {
-            INSTANCE = new AgentRTProp(); // 创建并加载配置
-        } catch (Exception e) {
-            throw new ExceptionInInitializerError("Failed to load AgentRT configuration: " + e.getMessage());
-        }
-    }
+    public static final AgentRTProp INSTANCE = createEmpty(); // 全局单例；Spring 启动后由 PropertiesConfigurationBinder 填充
 
     // ===== YAML 配置字段 =====
 
@@ -51,14 +42,32 @@ public class AgentRTProp {
     private int cliSearchThreshold = 30; // CLI 工具数 >= 该阈值时启用搜索模式（cli_search + cli_tool）
     private RestConfig rest = new RestConfig(); // Akso REST Catalog 与调用配置
 
-    // ===== 环境变量字段（包级可见，由 YamlBinder 直接赋值） =====
+    // ===== 环境变量字段（包级可见，由 PropertiesConfigurationBinder 经 ExtendedConfigBinder 赋值） =====
 
     boolean experimental; // 实验性功能开关（来自环境变量 AGENTRT_EXPERIMENTAL）
     boolean lspTool; // LSP 工具开关（来自环境变量 AGENTRT_EXPERIMENTAL_LSP_TOOL）
 
-    /** 私有构造器 — 通过 YamlBinder 加载 YAML 和环境变量 */
     private AgentRTProp() {
-        YamlBinder.bind(this); // 委托 YamlBinder 完成全部配置绑定
+    }
+
+    private static AgentRTProp createEmpty() {
+        return new AgentRTProp();
+    }
+
+    /**
+     * Spring {@link com.winning.ihs.agentrt.autoconfigure.AgentRTProperties} 启动后覆盖 legacy 字段。
+     * 过渡期使用，待全库移除 {@link #INSTANCE} 静态访问后可删除。
+     */
+    public void applyFromSpring(com.winning.ihs.agentrt.autoconfigure.AgentRTProperties spring) {
+        if (spring == null) {
+            return;
+        }
+        if (spring.getRootDir() != null && !spring.getRootDir().isBlank()) {
+            this.rootDir = spring.getRootDir();
+        }
+        if (spring.getStore() != null && !spring.getStore().isBlank()) {
+            this.store.setMode(spring.getStore());
+        }
     }
 
     // ===== YAML 配置 Getters & Setters =====

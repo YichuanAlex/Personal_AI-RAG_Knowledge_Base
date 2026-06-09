@@ -34,10 +34,9 @@ class MemoryJobTest {
         }
 
         @Test
-        void isEnabledFalseWhenDailyIsMissing() {
+        void defaultEnabledIsFalse() {
             DailyConfig daily = new DailyConfig();
-            // Default enabled is true per AgentRTProperties
-            assertThat(daily.isEnabled()).isTrue();
+            assertThat(daily.isEnabled()).isFalse();
         }
 
         @Test
@@ -68,9 +67,9 @@ class MemoryJobTest {
         }
 
         @Test
-        void isEnabledFalseWhenLongTermIsMissing() {
+        void defaultEnabledIsFalse() {
             LongTermConfig longTerm = new LongTermConfig();
-            assertThat(longTerm.isEnabled()).isTrue();
+            assertThat(longTerm.isEnabled()).isFalse();
         }
 
         @Test

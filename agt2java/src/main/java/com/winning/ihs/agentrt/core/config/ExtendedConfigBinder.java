@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Map;
 /**
     * 扩展配置绑定器 — 负责绑定 compaction/ui/providers/agents/permission/bundles/tools/skills/logs/job 等配置
-    * 从 YamlBinder 提取，各方法对应一个配置域的 YAML 解析逻辑
+    * 各方法对应一个配置域的解析逻辑，由 {@link PropertiesConfigurationBinder} 委托调用
  */
 class ExtendedConfigBinder {
     /** 绑定 compaction 配置 — 处理自动压缩、裁剪和内存刷盘开关 */
@@ -159,13 +159,44 @@ class ExtendedConfigBinder {
             Object value = entry.getValue(); // 权限规则值（String 或 Map）
             if (value instanceof String s) { // 简单动作值（如 "allow"/"deny"）
                 props.getPermission().getRules().put(domain, s);
-            } else if (value instanceof Map<?, ?> m) { // pattern→action 映射
-                Map<String, String> normalized = normalizePermissionRule(m); // 规范化 action-sets 格式
-                props.getPermission().getRules().put(domain, normalized);
+            } else if (value instanceof Map<?, ?> m) { // pattern→action 或 action-sets 映射
+                Object flattened = flattenPermissionActionScalars(m);
+                if (flattened instanceof String action) {
+                    props.getPermission().getRules().put(domain, action);
+                } else if (flattened instanceof Map<?, ?> normalizedMap) {
+                    props.getPermission().getRules().put(domain, normalizePermissionRule(normalizedMap));
+                }
             }
         }
     }
-    /** 绑定 Bundle 配置 — 委托 ProviderAgentBinder 处理 */
+
+    /** Properties 形态 {@code allow=* } 转为 YAML 等价的 action-sets 或简单动作 */
+    @SuppressWarnings("unchecked")
+    private static Object flattenPermissionActionScalars(Map<?, ?> raw) {
+        if (raw.size() == 1) {
+            Map.Entry<?, ?> only = raw.entrySet().iterator().next();
+            String actionKey = String.valueOf(only.getKey());
+            if (List.of("allow", "deny", "ask").contains(actionKey) && only.getValue() instanceof String s) {
+                return "allow".equals(actionKey) && "*".equals(s.trim()) ? "allow"
+                        : "deny".equals(actionKey) && "*".equals(s.trim()) ? "deny"
+                        : "ask".equals(actionKey) && "*".equals(s.trim()) ? "ask"
+                        : Map.of("*", s.trim());
+            }
+        }
+        Map<String, Object> expanded = new LinkedHashMap<>();
+        for (Map.Entry<?, ?> entry : raw.entrySet()) {
+            String key = String.valueOf(entry.getKey());
+            Object val = entry.getValue();
+            if (List.of("allow", "deny", "ask").contains(key) && val instanceof String s) {
+                expanded.put(key, List.of(s));
+            } else {
+                expanded.put(key, val);
+            }
+        }
+        return expanded;
+    }
+    /** 绑定 Bundle 配置 — 委托 ProviderAgentBinder 处理（legacy，已废弃） */
+    @Deprecated
     static void bindBundles(AgentRTProp props, Map<String, Object> root) {
         ProviderAgentBinder.bindBundles(props, root);
     }

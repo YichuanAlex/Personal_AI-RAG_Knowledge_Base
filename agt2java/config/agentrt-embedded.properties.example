@@ -1,0 +1,17 @@
+# encoding: UTF-8
+# S1 嵌入式宿主外置配置片段（复制到宿主 config/agentrt.properties）
+# 宿主 application.properties 增加:
+#   spring.config.import=optional:file:${AGENTRT_CONFIG_HOME:./config}/agentrt.properties
+
+agentrt.mode=embedded
+agentrt.web.base-path=/agentrt
+agentrt.web.cors-enabled=false
+agentrt.persistence.schema=agentrt
+agentrt.jpa.hibernate.ddl-auto=none
+
+agentrt.datasource.url=jdbc:postgresql://pg-host:5432/agentrt
+agentrt.datasource.username=postgres
+agentrt.datasource.password=${AGENTRT_DB_PASSWORD:}
+
+agentrt.llm.openai.api-key=${DASHSCOPE_API_KEY:}
+agentrt.dgspace.repo-root=/data/dgspace

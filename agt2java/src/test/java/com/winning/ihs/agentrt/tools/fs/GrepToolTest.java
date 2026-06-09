@@ -1,5 +1,6 @@
 package com.winning.ihs.agentrt.tools.fs;
 
+import com.winning.ihs.agentrt.testsupport.AgentRTPropTestSupport;
 import org.junit.jupiter.api.*;
 import com.winning.ihs.agentrt.tools.base.ToolInfo;
 import org.junit.jupiter.api.io.TempDir;
@@ -20,6 +21,7 @@ class GrepToolTest {
 
     @BeforeEach
     void setUp() {
+        AgentRTPropTestSupport.bindWithDgspaceRoot(tempDir);
         grepTool = new GrepTool();
     }
 

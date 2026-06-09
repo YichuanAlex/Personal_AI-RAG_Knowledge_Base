@@ -55,7 +55,14 @@ public class AgentResolver {
             ProviderConfig config = providers.get(providerId);
             if (config != null) {
                 for (ProviderConfig.ModelConfig modelConfig : config.getModels().values()) {
-                    if (modelConfig.getId().equals(modelId) || modelConfig.getId().contains(modelId)) {
+                    if (modelConfig == null) {
+                        continue;
+                    }
+                    String configModelId = modelConfig.getId();
+                    if (configModelId == null || configModelId.isBlank()) {
+                        continue;
+                    }
+                    if (configModelId.equals(modelId) || configModelId.contains(modelId)) {
                         return providerId;
                     }
                 }

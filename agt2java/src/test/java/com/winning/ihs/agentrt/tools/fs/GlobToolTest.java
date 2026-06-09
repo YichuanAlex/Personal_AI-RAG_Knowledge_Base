@@ -1,5 +1,6 @@
 package com.winning.ihs.agentrt.tools.fs;
 
+import com.winning.ihs.agentrt.testsupport.AgentRTPropTestSupport;
 import org.junit.jupiter.api.*;
 import com.winning.ihs.agentrt.tools.base.ToolInfo;
 import org.junit.jupiter.api.io.TempDir;
@@ -15,8 +16,12 @@ class GlobToolTest {
 
     private GlobTool tool;
 
+    @TempDir
+    Path tempDir;
+
     @BeforeEach
     void setUp() {
+        AgentRTPropTestSupport.bindWithDgspaceRoot(tempDir);
         tool = new GlobTool();
     }
 
@@ -24,7 +29,7 @@ class GlobToolTest {
     class PatternMatching {
 
         @Test
-        void matchesByRelativePath(@TempDir Path tempDir) throws IOException {
+        void matchesByRelativePath() throws IOException {
             Files.createFile(tempDir.resolve("Foo.java"));
             Files.createFile(tempDir.resolve("Bar.java"));
             Files.createFile(tempDir.resolve("readme.txt"));
@@ -41,7 +46,7 @@ class GlobToolTest {
         }
 
         @Test
-        void findsFilesInSubdirectories(@TempDir Path tempDir) throws IOException {
+        void findsFilesInSubdirectories() throws IOException {
             Path sub = tempDir.resolve("sub");
             Files.createDirectories(sub);
             Files.createFile(tempDir.resolve("root.txt"));
@@ -55,7 +60,7 @@ class GlobToolTest {
         }
 
         @Test
-        void findsFilesWithDoubleStar(@TempDir Path tempDir) throws IOException {
+        void findsFilesWithDoubleStar() throws IOException {
             Path sub = tempDir.resolve("sub");
             Files.createDirectories(sub);
             Files.createFile(tempDir.resolve("root.txt"));
@@ -69,7 +74,7 @@ class GlobToolTest {
         }
 
         @Test
-        void noMatchesReturnsEmpty(@TempDir Path tempDir) {
+        void noMatchesReturnsEmpty() {
             Map<String, Object> result = tool.glob("*.xyz", tempDir.toString());
 
             assertThat(result).doesNotContainKey("error");
@@ -78,7 +83,7 @@ class GlobToolTest {
         }
 
         @Test
-        void returnsTitleOutputMetadataStructure(@TempDir Path tempDir) throws IOException {
+        void returnsTitleOutputMetadataStructure() throws IOException {
             Files.createFile(tempDir.resolve("test.txt"));
 
             Map<String, Object> result = tool.glob("*.txt", tempDir.toString());
@@ -90,7 +95,7 @@ class GlobToolTest {
         }
 
         @Test
-        void rejectFilePath(@TempDir Path tempDir) throws IOException {
+        void rejectFilePath() throws IOException {
             Path file = tempDir.resolve("a.java");
             Files.createFile(file);
 

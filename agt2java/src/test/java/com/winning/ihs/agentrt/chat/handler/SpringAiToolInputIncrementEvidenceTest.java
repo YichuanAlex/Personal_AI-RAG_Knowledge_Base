@@ -22,6 +22,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
 
+import com.winning.ihs.agentrt.testsupport.LlmApiTestSupport;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -60,6 +62,7 @@ class SpringAiToolInputIncrementEvidenceTest {
 
     @Test
     void shouldProvideEvidenceForToolInputDeltaVisibility() {
+        LlmApiTestSupport.assumeLlmApiKeyPresent();
         List<WritePartEvent> observed = new CopyOnWriteArrayList<>();
         GlobalBus.INSTANCE = globalBus;
         doAnswer(invocation -> {

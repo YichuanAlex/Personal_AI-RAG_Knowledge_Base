@@ -35,6 +35,7 @@ class McpClientServiceAsyncInitTest {
         if (service != null) {
             service.destroy();
         }
+        McpClientService.INSTANCE = null;
         if (originalMcpConfigs != null) {
             MCP_FIELD.set(AgentRTProp.INSTANCE, originalMcpConfigs);
         }

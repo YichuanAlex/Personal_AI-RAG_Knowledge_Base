@@ -13,13 +13,14 @@
 
     <groupId>com.winning.ihs</groupId>
     <artifactId>agentrt</artifactId>
-    <version>0.1.0-SNAPSHOT</version>
+    <version>0.1.1-SNAPSHOT</version>
     <name>agentrt</name>
     <description>AI Agent Runtime — Spring Boot (Spring AI + MyBatis + MCP Server)</description>
 
     <properties>
         <java.version>17</java.version>
         <spring-ai.version>1.1.6</spring-ai.version>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
 
     <dependencyManagement>
@@ -129,11 +130,27 @@
     </dependencies>
 
     <build>
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+            </resource>
+        </resources>
         <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-resources-plugin</artifactId>
+                <configuration>
+                    <encoding>UTF-8</encoding>
+                </configuration>
+            </plugin>
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
                 <configuration>
+                    <!-- 主 artifact 为 thin jar（S1 Maven 依赖）；exec 为可执行 Fat JAR（S3） -->
+                    <classifier>exec</classifier>
+                    <!-- exec 不参与 install/deploy，避免 S1 mvn deploy 误传 Fat JAR -->
+                    <attach>false</attach>
                     <excludes>
                         <exclude>
                             <groupId>org.projectlombok</groupId>
@@ -141,6 +158,13 @@
                         </exclude>
                     </excludes>
                 </configuration>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>repackage</goal>
+                        </goals>
+                    </execution>
+                </executions>
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
@@ -157,4 +181,32 @@
             </plugin>
         </plugins>
     </build>
+
+    <profiles>
+        <!-- 本地 spring-boot:run / IDE 开发：含 application-lxl 等 profile，不打进 release jar -->
+        <profile>
+            <id>dev</id>
+            <activation>
+                <activeByDefault>true</activeByDefault>
+            </activation>
+            <build>
+                <resources>
+                    <resource>
+                        <directory>src/dev/resources</directory>
+                    </resource>
+                </resources>
+            </build>
+        </profile>
+    </profiles>
+
+    <distributionManagement>
+        <repository>
+            <id>winning-releases</id>
+            <url>http://nexus.winning.com.cn:8081/repository/maven-releases/</url>
+        </repository>
+        <snapshotRepository>
+            <id>winning-snapshots</id>
+            <url>http://nexus.winning.com.cn:8081/repository/winning-snapshots/</url>
+        </snapshotRepository>
+    </distributionManagement>
 </project>

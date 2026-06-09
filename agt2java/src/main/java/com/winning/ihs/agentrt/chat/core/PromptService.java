@@ -35,6 +35,7 @@ import com.winning.ihs.agentrt.base.model.MessagePart;
     * 主循环逻辑已分离到 MainLoopRunner，工具注册已分离到 ToolRegistry
  */
 @Component
+@org.springframework.context.annotation.DependsOn("agentRTConfigurationBinder")
 public class PromptService {
 
     private final ToolRegistry toolRegistry = new ToolRegistry(); // 工具注册中心

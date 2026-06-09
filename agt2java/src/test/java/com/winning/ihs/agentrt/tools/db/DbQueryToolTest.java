@@ -1,8 +1,11 @@
 package com.winning.ihs.agentrt.tools.db;
 
-import org.junit.jupiter.api.*;
+import com.winning.ihs.agentrt.core.config.AgentRTProp;
+import com.winning.ihs.agentrt.testsupport.AgentRTPropTestSupport;
 import com.winning.ihs.agentrt.tools.base.ToolInfo;
+import org.junit.jupiter.api.*;
 
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 
@@ -16,10 +19,19 @@ import static org.assertj.core.api.Assertions.assertThat;
 class DbQueryToolTest {
 
     private DbQueryTool dbQueryTool;
+    private String originalRepoRoot;
 
     @BeforeEach
     void setUp() {
         dbQueryTool = new DbQueryTool();
+        originalRepoRoot = AgentRTProp.INSTANCE.getDgSpace().getRepoRoot();
+        Path dspace = AgentRTPropTestSupport.workspaceDgspaceOrThrow();
+        AgentRTProp.INSTANCE.getDgSpace().setRepoRoot(dspace.toString());
+    }
+
+    @AfterEach
+    void tearDown() {
+        AgentRTProp.INSTANCE.getDgSpace().setRepoRoot(originalRepoRoot);
     }
 
     @Nested

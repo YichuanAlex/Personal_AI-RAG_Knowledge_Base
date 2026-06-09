@@ -43,13 +43,20 @@ public class EmbeddingService {
         * 对文本生成 embedding 向量。若 embedding 功能未启用则返回空数组
      */
     public float[] embed(String text) {
-        if (!AgentRTProp.INSTANCE.getMemory().getEmbedding().isEnabled()) { // embedding 未启用则直接返回
+        if (!isActive()) {
+            return new float[0];
+        }
+        if (text == null || text.isBlank()) {
             return new float[0];
         }
 
         String baseUrl = getEmbeddingBaseUrl();
         String apiKey = getEmbeddingApiKey();
         String model = AgentRTProp.INSTANCE.getMemory().getEmbedding().getModel();
+        if (model == null || model.isBlank()) {
+            log.debug("Embedding skipped: model not configured");
+            return new float[0];
+        }
 
         try {
             // 构建请求头
@@ -75,10 +82,15 @@ public class EmbeddingService {
                 Map body = response.getBody();
                 List<Map> data = (List<Map>) body.get("data");
                 if (data != null && !data.isEmpty()) {
-                    List<Double> embeddingList = (List<Double>) data.get(0).get("embedding");
-                    float[] result = new float[embeddingList.size()];
-                    for (int i = 0; i < embeddingList.size(); i++) {
-                        result[i] = embeddingList.get(i).floatValue();
+                    Object embeddingObj = data.get(0).get("embedding");
+                    if (!(embeddingObj instanceof List<?> rawList) || rawList.isEmpty()) {
+                        log.warn("Embedding API returned unexpected response");
+                        return new float[0];
+                    }
+                    float[] result = new float[rawList.size()];
+                    for (int i = 0; i < rawList.size(); i++) {
+                        Object n = rawList.get(i);
+                        result[i] = n instanceof Number num ? num.floatValue() : 0f;
                     }
                     return result;
                 }
@@ -86,7 +98,8 @@ public class EmbeddingService {
             log.warn("Embedding API returned unexpected response");
             return new float[0];
         } catch (Exception e) {
-            log.warn("Embedding API unavailable, skipping vector generation: {}", e.getMessage());
+            String detail = e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName();
+            log.warn("Embedding API unavailable, skipping vector generation: {}", detail);
             return new float[0];
         }
     }
@@ -104,12 +117,14 @@ public class EmbeddingService {
         return sb.toString();
     }
 
-    /** 判断 embedding 服务是否可用（配置启用且 API 可达） */
+    /** 记忆总开关 + embedding 子开关均开启时才调用外部 API */
     public boolean isAvailable() {
-        if (!AgentRTProp.INSTANCE.getMemory().getEmbedding().isEnabled()) {
-            return false;
-        }
-        return true; // 粗粒度判断：配置启用即可用；API可达性在 embed() 内处理
+        return isActive();
+    }
+
+    private boolean isActive() {
+        var memory = AgentRTProp.INSTANCE.getMemory();
+        return memory.isEnabled() && memory.getEmbedding().isEnabled();
     }
 
     /**
@@ -131,19 +146,37 @@ public class EmbeddingService {
     /** 获取 Embedding API 的 base URL */
     private String getEmbeddingBaseUrl() {
         ProviderConfig embeddingProvider = AgentRTProp.INSTANCE.getProvider().get("embedding-bge");
-        if (embeddingProvider != null && embeddingProvider.getOptions().containsKey("baseURL")) {
-            return embeddingProvider.getOptions().get("baseURL");
+        if (embeddingProvider != null) {
+            String fromConfig = firstOption(embeddingProvider.getOptions(), "baseURL", "base_url", "base-url");
+            if (fromConfig != null) {
+                return fromConfig;
+            }
         }
-        return "http://localhost:28033/v1";
+        return "http://127.0.0.1:11434/v1";
     }
 
     /** 获取 Embedding API 的 apiKey */
     private String getEmbeddingApiKey() {
         ProviderConfig embeddingProvider = AgentRTProp.INSTANCE.getProvider().get("embedding-bge");
-        if (embeddingProvider != null && embeddingProvider.getOptions().containsKey("apiKey")) {
-            return embeddingProvider.getOptions().get("apiKey");
+        if (embeddingProvider != null) {
+            String fromConfig = firstOption(embeddingProvider.getOptions(), "apiKey", "api_key", "api-key");
+            if (fromConfig != null) {
+                return fromConfig;
+            }
         }
         return "";
     }
 
+    private static String firstOption(Map<String, String> options, String... keys) {
+        if (options == null) {
+            return null;
+        }
+        for (String key : keys) {
+            String value = options.get(key);
+            if (value != null && !value.isBlank()) {
+                return value;
+            }
+        }
+        return null;
+    }
 }

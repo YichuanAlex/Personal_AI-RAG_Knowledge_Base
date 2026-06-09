@@ -11,6 +11,8 @@ import org.springframework.test.context.ActiveProfiles;
 
 import java.util.List;
 
+import com.winning.ihs.agentrt.testsupport.LlmApiTestSupport;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import com.winning.ihs.agentrt.msg.core.ChatMessage;
 import com.winning.ihs.agentrt.base.model.MessagePart;
@@ -53,6 +55,7 @@ class PureConversationTest {
     @Test
     @Order(2)
     void shouldGetSingleTurnReply() {
+        LlmApiTestSupport.assumeLlmApiKeyPresent();
         assertThat(sessionId).as("session must be created first").isNotNull();
 
         ChatMessage response = promptService.prompt(
@@ -75,6 +78,7 @@ class PureConversationTest {
     @Test
     @Order(3)
     void shouldSupportMultiTurnConversation() {
+        LlmApiTestSupport.assumeLlmApiKeyPresent();
         assertThat(sessionId).as("session must be created first").isNotNull();
 
         ChatMessage response = promptService.prompt(
