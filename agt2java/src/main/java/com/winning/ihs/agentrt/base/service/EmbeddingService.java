@@ -21,7 +21,7 @@ import org.springframework.stereotype.Service;
 @Service
 public class EmbeddingService {
 
-    /** HTTP 请求客户端 — 5秒连接+30秒读取超时，避免embedding卡住拖慢写入 */
+    /** HTTP 请求客户端 — 5秒连接 + 可配置读超时（默认120秒） */
     private final RestTemplate restTemplate = createRestTemplate();
 
     /** Spring 构造后设置静态实例 */
@@ -31,9 +31,11 @@ public class EmbeddingService {
     private static final Logger log = LoggerFactory.getLogger(EmbeddingService.class);
 
     private static RestTemplate createRestTemplate() {
+        int readTimeoutSec = AgentRTProp.INSTANCE.getMemory().getEmbedding().getReadTimeoutSeconds();
+        if (readTimeoutSec <= 0) readTimeoutSec = 120;
         var factory = new org.springframework.http.client.SimpleClientHttpRequestFactory();
         factory.setConnectTimeout(Duration.ofSeconds(5));
-        factory.setReadTimeout(Duration.ofSeconds(30));
+        factory.setReadTimeout(Duration.ofSeconds(readTimeoutSec));
         return new RestTemplate(factory);
     }
 

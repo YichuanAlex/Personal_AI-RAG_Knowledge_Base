@@ -28,6 +28,8 @@ class MemoryConfigBinder {
         if (m.get("dimensions") instanceof Number n) e.setDimensions(n.intValue());
         if (m.get("weight") instanceof Number n) e.setWeight(n.doubleValue());
         if (m.get("citations") instanceof String s) e.setCitations(s);
+        if (m.get("readTimeoutSeconds") instanceof Number n) e.setReadTimeoutSeconds(n.intValue());
+        else if (m.get("read_timeout_seconds") instanceof Number n) e.setReadTimeoutSeconds(n.intValue());
     }
 
     /** 绑定 Preload 配置 — 解析预加载开关、最大 token 数和最大条目数（兼容驼峰/下划线键名） */

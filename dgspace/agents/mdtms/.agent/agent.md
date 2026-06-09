@@ -6,7 +6,7 @@ model: wxp-dashscope/glm-5.1
 steps: 18
 tools:
   allow: ["*"]
-  deny: ["todowrite", "bash"]
+  deny: ["todowrite", "bash", "system_tfs*", "system_mail*", "system_echo*", "system_ping*", "system_calc*"]
   ask: []
 mcp:
   allow:
