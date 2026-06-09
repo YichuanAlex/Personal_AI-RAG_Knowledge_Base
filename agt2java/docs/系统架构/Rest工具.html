@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>灵犀智能体平台 · Akso REST 工具架构</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #f5f7fa;
+    color: #2c3e50;
+    padding: 24px;
+    max-width: 1440px;
+    margin: 0 auto;
+  }
+  h1 { text-align: center; font-size: 22px; margin-bottom: 4px; color: #1a1a2e; }
+  .page-meta { text-align: center; font-size: 12px; color: #7f8c8d; margin-bottom: 20px; }
+
+  .main-layout { display: flex; gap: 20px; }
+  .left-col { flex: 1; min-width: 0; }
+  .right-col { width: 380px; flex-shrink: 0; }
+
+  .flow-arrow { text-align: center; margin: -4px 0; }
+  .flow-arrow-inner { display: flex; justify-content: center; gap: 40px; font-size: 11px; }
+  .arrow-down { display: inline-block; color: #27ae60; font-weight: 600; font-size: 18px; line-height: 1; }
+  .arrow-up { display: inline-block; color: #3498db; font-weight: 600; font-size: 18px; line-height: 1; }
+  .write-flow { color: #27ae60; font-size: 12px; }
+  .read-flow { color: #3498db; font-size: 12px; }
+
+  .layer { margin-bottom: 6px; }
+  .layer-header {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 16px; border-radius: 6px;
+    font-size: 15px; font-weight: 600; color: #fff;
+  }
+
+  .route .layer-header { background: #2980b9; }
+  .route .group { background: #ebf5fb; border: 1px solid #2980b9; }
+  .route .group-title { color: #2471a3; }
+  .route .item { border-left: 3px solid #2980b9; }
+  .route .item-title { color: #2471a3; }
+
+  .bridge .layer-header { background: #e67e22; }
+  .bridge .group { background: #fef5e7; border: 1px solid #e67e22; }
+  .bridge .group-title { color: #d35400; }
+  .bridge .item { border-left: 3px solid #e67e22; }
+  .bridge .item-title { color: #d35400; }
+
+  .runtime .layer-header { background: #27ae60; }
+  .runtime .group { background: #e8f8f0; border: 1px solid #27ae60; }
+  .runtime .group-title { color: #1e8449; }
+  .runtime .item { border-left: 3px solid #27ae60; }
+  .runtime .item-title { color: #1e8449; }
+
+  .catalog .layer-header { background: #8e44ad; }
+  .catalog .group { background: #f4ecf7; border: 1px solid #8e44ad; }
+  .catalog .group-title { color: #8e44ad; }
+  .catalog .item { border-left: 3px solid #8e44ad; }
+  .catalog .item-title { color: #8e44ad; }
+
+  .sync .layer-header { background: #16a085; }
+  .sync .group { background: #e8f8f5; border: 1px solid #16a085; }
+  .sync .group-title { color: #0e6655; }
+  .sync .item { border-left: 3px solid #16a085; }
+  .sync .item-title { color: #0e6655; }
+
+  .execute .layer-header { background: #c0392b; }
+  .execute .group { background: #fdedec; border: 1px solid #c0392b; }
+  .execute .group-title { color: #c0392b; }
+  .execute .item { border-left: 3px solid #c0392b; }
+  .execute .item-title { color: #c0392b; }
+
+  .guard .layer-header { background: #5d6d7e; }
+  .guard .group { background: #f2f4f4; border: 1px solid #5d6d7e; }
+  .guard .group-title { color: #34495e; }
+  .guard .item { border-left: 3px solid #5d6d7e; }
+  .guard .item-title { color: #34495e; }
+
+  .group { border-radius: 6px; padding: 12px 16px; margin-top: 8px; }
+  .group-title { font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+  .item { background: #fff; padding: 6px 10px; border-radius: 4px; margin-bottom: 6px; }
+  .item-title { font-size: 14px; font-weight: 600; }
+  .item-body { font-size: 13px; color: #555; margin-top: 2px; }
+
+  .phase-row { display: flex; align-items: center; gap: 4px; margin-top: 8px; flex-wrap: wrap; }
+  .phase-card {
+    flex: 1; min-width: 72px;
+    background: #fff; border-radius: 5px; padding: 7px 8px;
+    border: 1px solid #aed6f1; text-align: center; font-size: 11px;
+  }
+  .phase-card .ph-num { font-size: 16px; font-weight: 700; color: #2980b9; }
+  .phase-card .ph-name { font-size: 12px; font-weight: 600; color: #2471a3; margin: 2px 0; }
+  .phase-card .ph-desc { color: #555; font-size: 10px; line-height: 1.4; }
+  .phase-arrow { font-size: 16px; color: #2980b9; font-weight: 600; flex-shrink: 0; }
+
+  .dual-mode {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px;
+  }
+  .mode-box {
+    background: #fff; border-radius: 6px; padding: 10px 12px;
+    border: 2px dashed;
+  }
+  .mode-box.full { border-color: #27ae60; }
+  .mode-box.search { border-color: #2980b9; }
+  .mode-box .mb-label {
+    font-size: 10px; font-weight: 600; padding: 1px 6px; border-radius: 10px;
+    color: #fff; display: inline-block; margin-bottom: 6px;
+  }
+  .mb-label-full { background: #27ae60; }
+  .mb-label-search { background: #2980b9; }
+  .mode-box .mb-content { font-size: 12px; color: #555; line-height: 1.55; }
+
+  .tool-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .tool-card {
+    background: #fff; border-radius: 6px; padding: 8px 10px;
+    border-top: 3px solid #e67e22;
+  }
+  .tool-card .tc-name { font-size: 13px; font-weight: 600; color: #d35400; font-family: monospace; }
+  .tool-card .tc-when {
+    font-size: 10px; padding: 1px 5px; border-radius: 8px;
+    background: #fef5e7; color: #d35400; font-weight: 500; margin-top: 4px; display: inline-block;
+  }
+  .tool-card .tc-desc { font-size: 11px; color: #555; margin-top: 4px; line-height: 1.45; }
+
+  .code-tree {
+    background: #1e1e2e; color: #cdd6f4;
+    font-family: "SF Mono", "Monaco", "Menlo", monospace;
+    font-size: 11px; padding: 10px 14px; border-radius: 4px;
+    line-height: 1.65; overflow-x: auto; white-space: pre;
+  }
+  .code-tree .dir { color: #89b4fa; }
+  .code-tree .file { color: #a6e3a1; }
+  .code-tree .comment { color: #6c7086; }
+  .code-tree .highlight { color: #fab387; }
+
+  .status-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+  .status-item {
+    background: #fff; border-radius: 4px; padding: 6px 8px;
+    font-size: 11px; border-left: 3px solid;
+  }
+  .status-done { border-left-color: #27ae60; }
+  .status-partial { border-left-color: #f39c12; }
+  .status-todo { border-left-color: #e74c3c; }
+  .status-item strong { display: block; font-size: 12px; color: #2c3e50; }
+
+  .flow-bar {
+    background: #2c3e50; color: #fff; padding: 10px 16px;
+    border-radius: 6px; margin-top: 16px;
+    display: flex; justify-content: space-around; flex-wrap: wrap; gap: 8px;
+    font-size: 13px;
+  }
+  .flow-bar .label { color: #ecf0f1; }
+  .flow-bar .path { color: #1abc9c; font-weight: 500; }
+
+  .flow-panel {
+    background: #fff; border-radius: 8px;
+    border: 2px solid #34495e; overflow: hidden;
+    position: sticky; top: 24px;
+  }
+  .flow-panel-header {
+    background: #34495e; color: #fff;
+    padding: 10px 16px; font-size: 16px; font-weight: 600; text-align: center;
+  }
+  .flow-section { padding: 10px 14px; border-bottom: 1px solid #ecf0f1; }
+  .flow-section:last-child { border-bottom: none; }
+  .flow-section-title {
+    font-size: 13px; font-weight: 600; margin-bottom: 4px;
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  }
+  .badge { font-size: 10px; padding: 1px 6px; border-radius: 10px; color: #fff; font-weight: 500; }
+  .badge-green { background: #27ae60; }
+  .badge-blue { background: #3498db; }
+  .badge-purple { background: #8e44ad; }
+  .badge-orange { background: #e67e22; }
+  .badge-red { background: #e74c3c; }
+  .badge-gray { background: #5d6d7e; }
+  .badge-teal { background: #16a085; }
+  .flow-section-body { font-size: 12px; color: #555; line-height: 1.6; }
+  .flow-section-body .step {
+    background: #f8f9fa; border: 1px dashed #bdc3c7;
+    border-radius: 4px; padding: 3px 6px; margin-top: 3px;
+    font-size: 11px; color: #7f8c8d;
+  }
+  .flow-section-body .highlight {
+    background: #fef5e7; border-radius: 4px; padding: 3px 6px;
+    margin-top: 3px; font-size: 12px; color: #d35400; font-weight: 500;
+  }
+  .principle-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+  .principle-tag {
+    font-size: 11px; padding: 2px 8px; border-radius: 3px;
+    background: #eaf2f8; color: #2980b9; font-weight: 500;
+  }
+
+  @media (max-width: 900px) {
+    .main-layout { flex-direction: column; }
+    .right-col { width: 100%; }
+    .flow-panel { position: static; }
+  }
+  @media (max-width: 600px) {
+    .dual-mode, .tool-grid, .status-grid { grid-template-columns: 1fr; }
+    .phase-row { flex-direction: column; }
+    .phase-arrow { transform: rotate(90deg); }
+  }
+</style>
+</head>
+<body>
+
+<h1>灵犀智能体平台 · Akso REST 工具架构</h1>
+<p class="page-meta">Consul + OpenAPI Catalog · 渐进披露 · v1.0 · 对标 MCP/CLI 搜索模式</p>
+
+<div class="main-layout">
+
+<!-- ========== 左栏：架构图 ========== -->
+<div class="left-col">
+
+<!-- 路由层 -->
+<div class="layer route">
+  <div class="layer-header">路由层 — 渐进披露 · ToolResolver · rest.searchThreshold</div>
+  <div class="group">
+    <div class="group-title">阈值 rest.searchThreshold = 20（application.yml，默认低于 MCP/CLI 的 30）</div>
+    <div class="dual-mode">
+      <div class="mode-box full">
+        <span class="mb-label mb-label-full">全量模式 &lt; 20</span>
+        <div class="mb-content">
+          注入全部 RestToolCallback（每个 operation 一个工具名）<br>
+          LLM 直接 call partition__group__operationId<br>
+          隐藏 rest_search / rest_list_services / rest_help
+        </div>
+      </div>
+      <div class="mode-box search">
+        <span class="mb-label mb-label-search">搜索模式 ≥ 20</span>
+        <div class="mb-content">
+          System Prompt 注入 &lt;rest_partitions&gt; + &lt;rest_usage&gt;<br>
+          仅暴露 5 个桥接工具 + rest_status<br>
+          30+ 微服务 × 数百接口 → 按需发现
+        </div>
+      </div>
+    </div>
+    <div class="phase-row" style="margin-top:10px;">
+      <div class="phase-card">
+        <div class="ph-num">L1</div>
+        <div class="ph-name">分区概要</div>
+        <div class="ph-desc">buildPartitionSummary → SystemPrompt</div>
+      </div>
+      <span class="phase-arrow">→</span>
+      <div class="phase-card">
+        <div class="ph-num">L2</div>
+        <div class="ph-name">rest_search</div>
+        <div class="ph-desc">自然语言 → tool_key</div>
+      </div>
+      <span class="phase-arrow">→</span>
+      <div class="phase-card">
+        <div class="ph-num">L3</div>
+        <div class="ph-name">rest_help</div>
+        <div class="ph-desc">参数示例（可选）</div>
+      </div>
+      <span class="phase-arrow">→</span>
+      <div class="phase-card">
+        <div class="ph-num">L4</div>
+        <div class="ph-name">rest_call</div>
+        <div class="ph-desc">HTTP 执行 + 鉴权</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="flow-arrow">
+  <div class="flow-arrow-inner">
+    <span><span class="arrow-down">▼</span> <span class="write-flow">LLM tool_calls · ToolRegistry 桥接工具</span></span>
+    <span><span class="arrow-up">▲</span> <span class="read-flow">HTTP 响应 JSON 回传主循环</span></span>
+  </div>
+</div>
+
+<!-- 桥接工具层 -->
+<div class="layer bridge">
+  <div class="layer-header">桥接工具层 — tools/rest · 5 个内置 @Tool</div>
+  <div class="group">
+    <div class="tool-grid">
+      <div class="tool-card">
+        <div class="tc-name">rest_status</div>
+        <span class="tc-when">始终</span>
+        <div class="tc-desc">Catalog 状态：分区数、索引操作数、搜索模式、Consul、上次同步</div>
+      </div>
+      <div class="tool-card">
+        <div class="tc-name">rest_list_services</div>
+        <span class="tc-when">搜索模式</span>
+        <div class="tc-desc">列出 Akso 分区（微服务 JVM）· endpoint · Consul 服务名 · keyword 过滤</div>
+      </div>
+      <div class="tool-card">
+        <div class="tc-name">rest_search</div>
+        <span class="tc-when">搜索模式</span>
+        <div class="tc-desc">OpenAPI Catalog 语义搜索 · service 分区过滤 · 科室查询推荐 gateway tool_key</div>
+      </div>
+      <div class="tool-card">
+        <div class="tc-name">rest_help</div>
+        <span class="tc-when">搜索模式</span>
+        <div class="tc-desc">按 tool_key 返回 method/path/参数位置/exampleArguments</div>
+      </div>
+      <div class="tool-card">
+        <div class="tc-name">rest_call</div>
+        <span class="tc-when">搜索+全量</span>
+        <div class="tc-desc">tool_key + JSON arguments → RestToolService.callTool()</div>
+      </div>
+    </div>
+    <div class="item" style="margin-top:8px;">
+      <div class="item-title">tool_key 编码 · RestToolKeys</div>
+      <div class="item-body">
+        格式 <code>{partition}__{swaggerGroup}__{operationId}</code>
+        · 例 <code>gateway-winex-base__mdt-common__queryDeptListByScheduleEmplAuthUsingPOST</code>
+      </div>
+    </div>
+    <div class="item">
+      <div class="item-title">与 MCP / CLI 对齐</div>
+      <div class="item-body">
+        <span class="principle-tag">同 ToolResolver 阈值路由</span>
+        <span class="principle-tag">REST_BUILTIN_BRIDGE 权限豁免</span>
+        <span class="principle-tag">per-operation Agent allow/deny</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="flow-arrow">
+  <div class="flow-arrow-inner">
+    <span><span class="arrow-down">▼</span> <span class="write-flow">RestToolService · 搜索索引 · HTTP 调用</span></span>
+  </div>
+</div>
+
+<!-- 运行时层 -->
+<div class="layer runtime">
+  <div class="layer-header">运行时层 — RestToolService · loader 包</div>
+  <div class="group">
+    <div class="group-title">rest/loader/RestToolService.java</div>
+    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;">
+      <div class="item">
+        <div class="item-title">分区加载</div>
+        <div class="item-body">RestPartitionLoader · partitions-index.yaml + {code}.yaml</div>
+      </div>
+      <div class="item">
+        <div class="item-title">Catalog 索引</div>
+        <div class="item-body">RestCatalogLoader → RestPartitionSearchIndex · 懒加载 per partition</div>
+      </div>
+      <div class="item">
+        <div class="item-title">Endpoint 解析</div>
+        <div class="item-body">RestEndpointResolver · 静态 baseUrl 或 Consul 实例选取</div>
+      </div>
+      <div class="item">
+        <div class="item-title">请求构建</div>
+        <div class="item-body">RestRequestBuilder · path/query/header/body 按 Swagger in 分流</div>
+      </div>
+      <div class="item">
+        <div class="item-title">意图路由</div>
+        <div class="item-body">RestIntentRouter · 科室查询 → gateway-winex-base · 阻断直连分区 401</div>
+      </div>
+      <div class="item">
+        <div class="item-title">熔断器</div>
+        <div class="item-body">RestCircuitBreaker per partition · threshold=3 · cooldown=60s</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="flow-arrow">
+  <div class="flow-arrow-inner">
+    <span><span class="arrow-down">▼</span> <span class="write-flow">Catalog 数据面 · dgspace/system/rest</span></span>
+    <span><span class="arrow-up">▲</span> <span class="read-flow">sync-index 指纹变化 → reload()</span></span>
+  </div>
+</div>
+
+<!-- Catalog 层 -->
+<div class="layer catalog">
+  <div class="layer-header">Catalog 层 — dgspace/system/rest · OpenAPI 本地镜像</div>
+  <div class="group">
+    <div class="group-title">RestResourcePaths · {dgspace.repo_root}/system/rest</div>
+    <div class="item">
+      <div class="item-title">目录结构</div>
+      <div class="item-body">
+        partitions-index.yaml · sync-index.json · {partition}.yaml（Consul 元数据）<br>
+        {partition}/*.catalog.json（Swagger 归一化操作清单）
+      </div>
+    </div>
+    <div class="item">
+      <div class="item-title">RestOperation 模型</div>
+      <div class="item-body">partition · swaggerGroup · operationId · path · method · parameters · summary/description</div>
+    </div>
+    <div class="item">
+      <div class="item-title">激活条件</div>
+      <div class="item-body">catalogPresent（目录存在）且 rest.enabled=true → RestToolService.isActive()</div>
+    </div>
+  </div>
+</div>
+
+<div class="flow-arrow">
+  <div class="flow-arrow-inner">
+    <span><span class="arrow-down">▼</span> <span class="write-flow">Consul 发现 + Swagger 拉取</span></span>
+  </div>
+</div>
+
+<!-- 同步层 -->
+<div class="layer sync">
+  <div class="layer-header">同步层 — RestCatalogSyncService · Consul → Catalog</div>
+  <div class="group">
+    <div class="phase-row">
+      <div class="phase-card">
+        <div class="ph-num">①</div>
+        <div class="ph-name">分区发现</div>
+        <div class="ph-desc">RestConsulPartitionDiscovery → {code}.yaml</div>
+      </div>
+      <span class="phase-arrow">→</span>
+      <div class="phase-card">
+        <div class="ph-num">②</div>
+        <div class="ph-name">Swagger 同步</div>
+        <div class="ph-desc">RestSwaggerCatalogSync · /v2/api-docs</div>
+      </div>
+      <span class="phase-arrow">→</span>
+      <div class="phase-card">
+        <div class="ph-num">③</div>
+        <div class="ph-name">指纹比对</div>
+        <div class="ph-desc">sync-index.json MD5</div>
+      </div>
+      <span class="phase-arrow">→</span>
+      <div class="phase-card">
+        <div class="ph-num">④</div>
+        <div class="ph-name">热加载</div>
+        <div class="ph-desc">RestToolService.reload()</div>
+      </div>
+    </div>
+    <div class="item" style="margin-top:8px;">
+      <div class="item-title">调度策略</div>
+      <div class="item-body">
+        onStartup 异步全量 · intervalMinutes=360 定时 · discoverPartitions=true<br>
+        前置条件：rest.enabled + rest.sync.enabled + consul 已配置
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="flow-arrow">
+  <div class="flow-arrow-inner">
+    <span><span class="arrow-down">▼</span> <span class="write-flow">HTTP 出站 · 鉴权 · 网关</span></span>
+  </div>
+</div>
+
+<!-- 执行层 -->
+<div class="layer execute">
+  <div class="layer-header">执行层 — RestHttpExecutor · 鉴权 · 网关路由</div>
+  <div class="group">
+    <div class="item">
+      <div class="item-title">RestHttpExecutor</div>
+      <div class="item-body">
+        Java HttpClient · callTimeoutMs=30s · 401 强制 refresh token 重试一次<br>
+        响应截断 500K · HTTP 4xx/5xx 返回可读错误字符串
+      </div>
+    </div>
+    <div class="item">
+      <div class="item-title">RestAuthProvider</div>
+      <div class="item-body">
+        对齐 MDT confusion_login · autoLogin · static token 优先<br>
+        Bearer + defaultHeaders（W-FLOW · X-DEBUG）· 登录失败不阻断无 Token 调用
+      </div>
+    </div>
+    <div class="item">
+      <div class="item-title">RestGatewayResolver</div>
+      <div class="item-body">
+        gatewayBaseUrl 配置时 · 特定 path 走 MDT 网关而非直连分区 IP<br>
+        RestAuthBodyEnricher 自动注入 orgId/hospitalSoid 等 body 字段
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="flow-arrow">
+  <div class="flow-arrow-inner">
+    <span><span class="arrow-down">▼</span> <span class="write-flow">横切：权限 · 熔断 · 与前端 REST 技能对齐</span></span>
+  </div>
+</div>
+
+<!-- 横切层 -->
+<div class="layer guard">
+  <div class="layer-header">横切能力 — 权限 · 意图路由 · 前端技能</div>
+  <div class="group">
+    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;">
+      <div class="item">
+        <div class="item-title">AgentResourceAllow</div>
+        <div class="item-body">5 个桥接工具始终可调用 · 全量模式下 per tool_key allow/deny</div>
+      </div>
+      <div class="item">
+        <div class="item-title">RestIntentRouter</div>
+        <div class="item-body">科室/department 查询置顶 gateway tool_key · rest_call 自动重定向</div>
+      </div>
+      <div class="item">
+        <div class="item-title">SystemPromptBuilder</div>
+        <div class="item-body">搜索模式下 append buildPartitionSummary() · maxPartitionsInPrompt=30</div>
+      </div>
+      <div class="item">
+        <div class="item-title">rest-api Skill</div>
+        <div class="item-body">.claude/skills/rest-api · Catalog sync · L3 前端对接代码生成</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 核心调用链 -->
+<div class="group" style="background:#fff;border:1px solid #bdc3c7;border-radius:6px;padding:12px 16px;margin-top:8px;">
+  <div class="group-title" style="color:#2c3e50;">核心调用链</div>
+  <div class="code-tree"><span class="comment"># REST 工具调用主路径（搜索模式）</span>
+<span class="dir">ToolRegistry</span> (rest_status · rest_list_services · rest_search · rest_help · rest_call)
+<span class="file">  └─ ToolResolver</span>              <span class="comment">← rest.searchThreshold 阈值路由</span>
+<span class="file">      └─ SystemPromptBuilder</span>       <span class="highlight">← &lt;rest_partitions&gt; 概要注入</span>
+<span class="file">          └─ LLMLoopTurn → ToolInvoker</span>
+<span class="file">              ├─ RestSearchTool</span>        <span class="comment">← 自然语言搜索</span>
+<span class="file">              ├─ RestHelpTool</span>          <span class="comment">← 参数帮助（可选）</span>
+<span class="file">              └─ RestCallBridgeTool</span>    <span class="highlight">← 桥接执行</span>
+<span class="file">                  └─ RestToolService.callTool()</span>
+<span class="file">                      ├─ RestIntentRouter.resolveCallToolKey()</span>
+<span class="file">                      ├─ RestEndpointResolver + RestCircuitBreaker</span>
+<span class="file">                      └─ RestHttpExecutor.execute()</span>
+<span class="file">                          ├─ RestAuthProvider.ensureFresh()</span>
+<span class="file">                          └─ HttpClient → Akso 微服务 / MDT 网关</span>
+
+<span class="comment"># Catalog 同步路径</span>
+<span class="file">RestCatalogSyncService</span> → Consul 发现 → Swagger 拉取 → sync-index 指纹 → reload</div>
+</div>
+
+<!-- 源码树 -->
+<div class="group" style="background:#fff;border:1px solid #bdc3c7;border-radius:6px;padding:12px 16px;margin-top:8px;">
+  <div class="group-title" style="color:#2c3e50;">源码目录</div>
+  <div class="code-tree"><span class="dir">agt2java/src/main/java/.../agentrt/</span>
+<span class="file">tools/rest/</span>           <span class="comment">← 5 个 @Tool 桥接类</span>
+<span class="file">  RestStatusTool · RestListServicesTool · RestSearchTool</span>
+<span class="file">  RestHelpTool · RestCallBridgeTool</span>
+<span class="file">rest/loader/</span>          <span class="comment">← 运行时核心</span>
+<span class="file">  RestToolService · RestCatalogLoader · RestSearchIndex</span>
+<span class="file">  RestHttpExecutor · RestAuthProvider · RestIntentRouter</span>
+<span class="file">rest/sync/</span>            <span class="comment">← Consul + Swagger 同步</span>
+<span class="file">  RestCatalogSyncService · RestSwaggerCatalogSync</span>
+<span class="file">rest/model/</span>           <span class="comment">← RestPartition · RestOperation · RestEndpoint</span>
+<span class="file">chat/core/</span>            <span class="comment">← ToolRegistry · ToolResolver · SystemPromptBuilder</span></div>
+</div>
+
+<!-- 底部总结条 -->
+<div class="flow-bar">
+  <span><span class="label">设计原则</span></span>
+  <span><span class="path">Catalog 本地化</span></span>
+  <span><span class="path">渐进披露</span></span>
+  <span><span class="path">网关优先</span></span>
+  <span><span class="path">Consul 发现</span></span>
+  <span><span class="path">热加载</span></span>
+  <span><span class="path">熔断保底</span></span>
+</div>
+
+</div><!-- 左栏结束 -->
+
+<!-- ========== 右栏：关键流程 ========== -->
+<div class="right-col">
+
+<div class="flow-panel">
+  <div class="flow-panel-header">关键流程 · 配置 · 路线图</div>
+
+  <!-- 标准工作流 -->
+  <div class="flow-section">
+    <div class="flow-section-title">
+      标准调用流程
+      <span class="badge badge-green">主路径</span>
+    </div>
+    <div class="flow-section-body">
+      用户问「查科室列表」「查患者医嘱」等后端数据问题
+      <div class="step">
+        1. rest_list_services(keyword?) → 选定 partition code<br>
+        2. rest_search(query, service=partition) → 获得 tool_key<br>
+        3. rest_help(tool_key) → 查看 exampleArguments（可选）<br>
+        4. rest_call(tool_key, arguments) → HTTP 执行<br>
+        5. LLM 解析 JSON 响应 → 回答用户
+      </div>
+      <div class="highlight">
+        科室查询：rest_search 会推荐 gateway-winex-base 的 tool_key
+      </div>
+    </div>
+  </div>
+
+  <!-- 阈值模式 -->
+  <div class="flow-section">
+    <div class="flow-section-title">
+      全量 vs 搜索模式
+      <span class="badge badge-blue">ToolResolver</span>
+    </div>
+    <div class="flow-section-body">
+      <strong>全量模式（操作数 &lt; 20）</strong>
+      <div class="step">
+        每个 RestOperation 注册为独立 ToolCallback<br>
+        工具名 = tool_key · LLM 直接调用<br>
+        不暴露 rest_search / rest_list_services / rest_help
+      </div>
+      <strong>搜索模式（操作数 ≥ 20）</strong>
+      <div class="step">
+        仅 5 桥接工具 + rest_status<br>
+        Prompt 注入分区概要（~30 分区 × 简短描述）<br>
+        按需 search → help → call
+      </div>
+    </div>
+  </div>
+
+  <!-- arguments 分流 -->
+  <div class="flow-section">
+    <div class="flow-section-title">
+      arguments JSON 分流
+      <span class="badge badge-orange">Swagger in</span>
+    </div>
+    <div class="flow-section-body">
+      rest_call 的 arguments 按参数位置路由
+      <div class="step">
+        path → URL 路径占位符 {id}<br>
+        query → ?key=value<br>
+        header → HTTP Header（不进 body）<br>
+        body / inputDTO → JSON 请求体<br>
+        RestAuthBodyEnricher 自动补 orgId 等鉴权字段
+      </div>
+    </div>
+  </div>
+
+  <!-- 科室网关 -->
+  <div class="flow-section">
+    <div class="flow-section-title">
+      科室意图路由
+      <span class="badge badge-teal">RestIntentRouter</span>
+    </div>
+    <div class="flow-section-body">
+      避免直连分区 IP（172.16.9.x）导致 401
+      <div class="step">
+        rest_search 含「科室/dept」→ recommended_tool_key<br>
+        rest_call 检测到直连科室 API → 自动改走<br>
+        gateway-winex-base__mdt-common__queryDeptListByScheduleEmplAuthUsingPOST
+      </div>
+    </div>
+  </div>
+
+  <!-- 配置项 -->
+  <div class="flow-section">
+    <div class="flow-section-title">
+      关键配置
+      <span class="badge badge-gray">application.yml</span>
+    </div>
+    <div class="flow-section-body">
+      <div class="step">
+        rest.enabled — 总开关<br>
+        rest.searchThreshold — 默认 20<br>
+        rest.callTimeoutMs — 默认 30000<br>
+        rest.auth.* — loginUrl / autoLogin / token<br>
+        rest.consul.* — host/port/datacenter<br>
+        rest.sync.* — onStartup / intervalMinutes<br>
+        rest.defaultHeaders — W-FLOW 等<br>
+        gatewayBaseUrl — MDT 网关前缀（可选）
+      </div>
+    </div>
+  </div>
+
+  <!-- 与 MCP/CLI 对比 -->
+  <div class="flow-section">
+    <div class="flow-section-title">
+      与 MCP / CLI 对比
+      <span class="badge badge-purple">边界</span>
+    </div>
+    <div class="flow-section-body">
+      <div class="step">
+        <strong>MCP</strong> — 外部 MCP Server · stdio/HTTP · mcp_search/call<br>
+        <strong>CLI</strong> — Bundle 外部进程 · cli_search/tool<br>
+        <strong>REST</strong> — Akso 微服务 OpenAPI · Consul 发现 · rest_search/call<br>
+        三者共用 ToolResolver 渐进披露模式，阈值独立配置
+      </div>
+    </div>
+  </div>
+
+  <!-- 实现状态 -->
+  <div class="flow-section">
+    <div class="flow-section-title">
+      实现状态
+      <span class="badge badge-gray">v1.0</span>
+    </div>
+    <div class="flow-section-body">
+      <div class="status-grid">
+        <div class="status-item status-done"><strong>✅ 5 桥接工具</strong>ToolRegistry 注册</div>
+        <div class="status-item status-done"><strong>✅ 阈值路由</strong>ToolResolver</div>
+        <div class="status-item status-done"><strong>✅ Catalog 同步</strong>Consul + Swagger</div>
+        <div class="status-item status-done"><strong>✅ 热加载</strong>sync-index 指纹</div>
+        <div class="status-item status-done"><strong>✅ 鉴权</strong>confusion_login</div>
+        <div class="status-item status-done"><strong>✅ 熔断</strong>per partition</div>
+        <div class="status-item status-done"><strong>✅ 意图路由</strong>科室 gateway</div>
+        <div class="status-item status-done"><strong>✅ Prompt 注入</strong>rest_partitions</div>
+        <div class="status-item status-partial"><strong>⚠️ 搜索质量</strong>关键词分词待优化</div>
+        <div class="status-item status-partial"><strong>⚠️ OAuth</strong>仅 basic/token</div>
+        <div class="status-item status-todo"><strong>❌ 结果脱敏</strong>PII 字段过滤</div>
+        <div class="status-item status-todo"><strong>❌ 写操作确认</strong>POST 二次确认</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 关键文件 -->
+  <div class="flow-section">
+    <div class="flow-section-title">
+      关键源码文件
+      <span class="badge badge-gray">Java</span>
+    </div>
+    <div class="flow-section-body">
+      <div class="step">
+        tools/rest/Rest*.java（5 桥接工具）<br>
+        rest/loader/RestToolService.java<br>
+        rest/loader/RestHttpExecutor.java<br>
+        rest/loader/RestIntentRouter.java<br>
+        rest/sync/RestCatalogSyncService.java<br>
+        chat/core/ToolResolver.java<br>
+        chat/core/SystemPromptBuilder.java
+      </div>
+    </div>
+  </div>
+
+</div><!-- flow-panel -->
+
+</div><!-- 右栏结束 -->
+
+</div><!-- main-layout -->
+
+</body>
+</html>

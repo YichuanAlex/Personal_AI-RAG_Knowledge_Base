@@ -90,7 +90,7 @@
 <body>
 
 <h1>灵犀智能体平台 · 架构全景</h1>
-<p class="subtitle">核心引擎 → 核心能力 → 交互接入 → 外部集成 — 点击卡片进入架构图</p>
+<p class="subtitle">核心引擎 → 核心能力 → 外部集成 — 点击卡片进入架构图</p>
 
 <!-- ===== 架构全景 ===== -->
 <div class="section-header">◆ 架构全景</div>
@@ -106,11 +106,11 @@
     </div>
   </a>
 
-  <a href="整体架构.html" class="card">
+  <a href="部署架构.html" class="card">
     <div class="card-bar cb-teal"></div>
     <div class="card-body">
       <div class="card-num">02</div>
-      <div class="card-title">整体架构</div>
+      <div class="card-title">部署架构</div>
       <span class="card-tag tag-teal">部署</span>
       <div class="card-desc">部署拓扑与配置分发，多仓库协同、热加载、Nginx 集群</div>
     </div>
@@ -182,23 +182,23 @@
     </div>
   </a>
 
-  <a href="存储设计.html" class="card">
-    <div class="card-bar cb-slate"></div>
-    <div class="card-body">
-      <div class="card-num">09</div>
-      <div class="card-title">存储设计</div>
-      <span class="card-tag tag-slate">存储</span>
-      <div class="card-desc">L1–L5 五层存储、19 张 DB 表、JSON KV 与 Git 工作树、压缩双路径</div>
-    </div>
-  </a>
-
   <a href="权限设计.html" class="card">
     <div class="card-bar cb-red"></div>
     <div class="card-body">
-      <div class="card-num">10</div>
+      <div class="card-num">09</div>
       <div class="card-title">权限设计</div>
       <span class="card-tag tag-red">权限</span>
       <div class="card-desc">六层纵深防御 + 审计旁路，工具/MCP/A2UI 授权与默认拒绝</div>
+    </div>
+  </a>
+
+  <a href="存储设计.html" class="card">
+    <div class="card-bar cb-slate"></div>
+    <div class="card-body">
+      <div class="card-num">10</div>
+      <div class="card-title">存储设计</div>
+      <span class="card-tag tag-slate">存储</span>
+      <div class="card-desc">L1–L5 五层存储、19 张 DB 表、JSON KV 与 Git 工作树、压缩双路径</div>
     </div>
   </a>
 
@@ -208,12 +208,12 @@
 <div class="section-header">核心能力</div>
 <div class="card-grid">
 
-  <a href="交互设计.html" class="card">
+  <a href="a2ui工具.html" class="card">
     <div class="card-bar cb-green"></div>
     <div class="card-body">
       <div class="card-num">11</div>
-      <div class="card-title">交互机制</div>
-      <span class="card-tag tag-green">人机交互</span>
+      <div class="card-title">A2UI 工具</div>
+      <span class="card-tag tag-green">A2UI</span>
       <div class="card-desc">Ask / await_surface / display_surface，agentrt-chatmsg 展示面</div>
     </div>
   </a>
@@ -238,10 +238,20 @@
     </div>
   </a>
 
+  <a href="Rest工具.html" class="card">
+    <div class="card-bar cb-blue"></div>
+    <div class="card-body">
+      <div class="card-num">14</div>
+      <div class="card-title">REST 工具</div>
+      <span class="card-tag tag-blue">REST</span>
+      <div class="card-desc">Akso OpenAPI Catalog、Consul 同步、rest_search/call 渐进披露、MDT 网关鉴权</div>
+    </div>
+  </a>
+
   <a href="本体RAG.html" class="card">
     <div class="card-bar cb-teal"></div>
     <div class="card-body">
-      <div class="card-num">14</div>
+      <div class="card-num">15</div>
       <div class="card-title">本体 RAG</div>
       <span class="card-tag tag-teal">图知识</span>
       <div class="card-desc">本体驱动检索与图谱推理，实体链接、语义索引、多跳推理</div>
@@ -251,7 +261,7 @@
   <a href="技能架构.html" class="card">
     <div class="card-bar cb-orange"></div>
     <div class="card-body">
-      <div class="card-num">15</div>
+      <div class="card-num">16</div>
       <div class="card-title">技能体现</div>
       <span class="card-tag tag-orange">技能</span>
       <div class="card-desc">SKILL.md 标准、skill_search→skill、多来源发现与 Agent 可见性</div>
@@ -261,25 +271,19 @@
   <a href="调度引擎.html" class="card">
     <div class="card-bar cb-teal"></div>
     <div class="card-body">
-      <div class="card-num">16</div>
+      <div class="card-num">17</div>
       <div class="card-title">调度引擎</div>
       <span class="card-tag tag-teal">定时任务</span>
       <div class="card-desc">agentcc 调度中心 + agentrt 执行器，定时触发、路由策略、故障转移</div>
     </div>
   </a>
 
-</div>
-
-<!-- ===== 交互接入 ===== -->
-<div class="section-header">交互接入</div>
-<div class="card-grid">
-
-  <a href="通道对接.html" class="card">
+  <a href="聊天终端.html" class="card">
     <div class="card-bar cb-slate"></div>
     <div class="card-body">
-      <div class="card-num">17</div>
-      <div class="card-title">通道对接</div>
-      <span class="card-tag tag-slate">通道</span>
+      <div class="card-num">18</div>
+      <div class="card-title">聊天终端</div>
+      <span class="card-tag tag-slate">终端</span>
       <div class="card-desc">InteractRouter 多入口、MsgContext 标准化、ChannelAdapter 降级</div>
     </div>
   </a>
@@ -293,7 +297,7 @@
   <a href="集成方案.html" class="card">
     <div class="card-bar cb-blue"></div>
     <div class="card-body">
-      <div class="card-num">18</div>
+      <div class="card-num">19</div>
       <div class="card-title">集成方案</div>
       <span class="card-tag tag-blue">后端集成</span>
       <div class="card-desc">REST 会话 API、生命周期、interact/permiss，SSE/WS 协议附录</div>
@@ -303,7 +307,7 @@
   <a href="对接标准.html" class="card">
     <div class="card-bar cb-blue"></div>
     <div class="card-body">
-      <div class="card-num">19</div>
+      <div class="card-num">20</div>
       <div class="card-title">对接标准</div>
       <span class="card-tag tag-blue">嵌入集成</span>
       <div class="card-desc">Bundle 资源包规范 v1，参考 mdt-agt：agent/skills/mcp/a2ui/本体/分身</div>
@@ -313,7 +317,7 @@
   <a href="数字分身.html" class="card">
     <div class="card-bar cb-amber"></div>
     <div class="card-body">
-      <div class="card-num">20</div>
+      <div class="card-num">21</div>
       <div class="card-title">数字分身</div>
       <span class="card-tag tag-amber">数字空间</span>
       <div class="card-desc">应用智能体与个人分身双形态，user-repo Git 与 manifest 策略</div>
@@ -323,7 +327,7 @@
 </div>
 
 <p class="footer-note">
-  共 20 张可浏览架构图（含六层分层架构全景）<br>
+  共 21 张可浏览架构图（含六层分层架构全景）<br>
   设计方案见 agt2java/docs/设计方案/
 </p>
 

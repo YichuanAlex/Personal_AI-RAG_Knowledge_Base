@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<title>灵犀智能体平台 · 整体架构</title>
+<title>灵犀智能体平台 · 部署架构</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body {
@@ -128,7 +128,7 @@
   .repo-tree .comment { color: #6c7086; }
 
   /* 仓库卡片 */
-  .repo-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .repo-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .repo-card {
     background: #fff;
     border-radius: 6px;
@@ -301,7 +301,7 @@
 </head>
 <body>
 
-<h1>灵犀智能体平台 · 整体架构</h1>
+<h1>灵犀智能体平台 · 部署架构</h1>
 
 <div class="main-layout">
 
@@ -416,56 +416,68 @@
     <div class="repo-cards">
       <div class="repo-card">
         <div class="rc-name">
-          智能体公共仓库
-          <span class="rc-type rc-type-public">公共</span>
+          公共资源仓
+          <span class="rc-type rc-type-public">system</span>
         </div>
-        <div class="rc-path">app-agents/</div>
-        <div class="rc-desc">所有智能体共用一个仓库，与人无关无需隔离</div>
+        <div class="rc-path">dgspace/system/</div>
+        <div class="rc-desc">平台级 skills / tools / mcp / onts / rest / jobs，多智能体共用</div>
         <div style="margin-top:6px;">
-          <span class="principle-tag">mdt-opd/</span>
-          <span class="principle-tag">mdt-ward/</span>
-          <span class="principle-tag">nursing/</span>
-          <span class="principle-tag">order-check/</span>
+          <span class="principle-tag">skills/</span>
+          <span class="principle-tag">tools/</span>
+          <span class="principle-tag">mcp/</span>
+          <span class="principle-tag">rest/</span>
         </div>
       </div>
       <div class="repo-card">
         <div class="rc-name">
-          分身私有仓库
-          <span class="rc-type rc-type-private">私有</span>
+          应用智能体仓
+          <span class="rc-type rc-type-public">agents</span>
         </div>
-        <div class="rc-path">avatar-{用户标识}/</div>
-        <div class="rc-desc">一个分身一个独立仓库，与人绑定私有隔离</div>
+        <div class="rc-path">dgspace/agents/</div>
+        <div class="rc-desc">科室/产品级应用智能体，按 agentId 分目录，与人无关</div>
         <div style="margin-top:6px;">
-          <span class="principle-tag">avatar-zhangmy</span>
-          <span class="principle-tag">avatar-liting</span>
-          <span class="principle-tag">avatar-...</span>
+          <span class="principle-tag">mdtms/</span>
+          <span class="principle-tag">emrqc/</span>
+          <span class="principle-tag">…</span>
+        </div>
+      </div>
+      <div class="repo-card">
+        <div class="rc-name">
+          用户分身仓
+          <span class="rc-type rc-type-private">doppel</span>
+        </div>
+        <div class="rc-path">dgspace/doppel/{userCode}/</div>
+        <div class="rc-desc">按用户隔离；shared/ 可选共享，{avatarId}/.agent/ 为分身配置</div>
+        <div style="margin-top:6px;">
+          <span class="principle-tag">admin/emrwrt</span>
+          <span class="principle-tag">admin/shared</span>
         </div>
       </div>
     </div>
 
-    <div class="group-title" style="margin-top:10px;">智能体目录结构（以 mdt-opd 为例）</div>
-    <div class="repo-tree"><span class="comment"># 智能体公共仓库 app-agents/</span>
-<span class="dir">mdt-opd/</span>
-<span class="dir">├── agent/</span>          <span class="comment"># 协调器定义</span>
-<span class="file">│   └── coordinator.md</span>
-<span class="dir">├── a2ui/</span>            <span class="comment"># UI 表单配置</span>
-<span class="file">│   └── *.json</span>
-<span class="dir">├── dbs/</span>             <span class="comment"># 数据库连接</span>
-<span class="file">│   └── db_connection.yaml</span>
-<span class="dir">├── mcp/</span>             <span class="comment"># MCP 服务器配置</span>
-<span class="file">│   ├── mcp.yaml</span>
-<span class="file">│   └── 工具清单.md</span>
-<span class="dir">├── ont/</span>             <span class="comment"># 本体论（OWL 知识库）</span>
-<span class="dir">│   ├── layer0-meta/</span>
-<span class="dir">│   ├── layer1-healthcare/</span>
-<span class="dir">│   ├── layer2-mdt-domain/</span>
-<span class="dir">│   └── layer3-applications/</span>
-<span class="dir">├── person/</span>          <span class="comment"># 角色定义</span>
-<span class="file">│   ├── soul.md</span>
-<span class="file">│   └── user.md</span>
-<span class="dir">├── skills/</span>          <span class="comment"># 技能定义</span>
-<span class="file">├── AGENTS.md</span>
-<span class="file">└── requirements.txt</span></div>
+    <div class="group-title" style="margin-top:10px;">数字空间根布局（dgspace · repo_root）</div>
+    <div class="repo-tree"><span class="comment"># {dgspace.repo_root}/ — 三仓同根，可映射为独立 Git 仓库</span>
+<span class="dir">dgspace/</span>
+<span class="dir">├── system/</span>         <span class="comment"># 公共资源组</span>
+<span class="dir">├── agents/</span>         <span class="comment"># 应用智能体资源组</span>
+<span class="dir">└── doppel/</span>         <span class="comment"># 用户分身资源组</span>
+<span class="file">    └── {userCode}/{avatarId}/.agent/</span></div>
+
+    <div class="group-title" style="margin-top:10px;">智能体目录结构（以 mdtms 为例）</div>
+    <div class="repo-tree"><span class="comment"># agents/{agentId}/ — 资源集中在 .agent/ 下</span>
+<span class="dir">agents/mdtms/</span>
+<span class="dir">├── .agent/</span>           <span class="comment"># 智能体资源组（DgSpacePathResolver）</span>
+<span class="file">│   ├── agent.md</span>      <span class="comment"># 协调器 + tools/mcp/skills/a2ui 策略</span>
+<span class="dir">│   ├── skills/</span>       <span class="comment"># 技能 SKILL.md</span>
+<span class="dir">│   ├── tools/</span>        <span class="comment"># CLI 工具包 tool.yaml</span>
+<span class="dir">│   ├── mcp/</span>          <span class="comment"># mcp.yaml</span>
+<span class="dir">│   ├── a2ui/</span>         <span class="comment"># A2UI 展示面 JSON</span>
+<span class="dir">│   ├── onts/</span>         <span class="comment"># 本体 OWL（layer0~3）</span>
+<span class="dir">│   ├── jobs/</span>         <span class="comment"># 可选：定时作业</span>
+<span class="dir">│   └── rest/</span>         <span class="comment"># 可选：REST 分区覆盖</span>
+<span class="dir">├── evaluation/</span>       <span class="comment"># 可选（如 emrqc 验收用例）</span>
+<span class="dir">├── fixtures/</span>         <span class="comment"># 可选（如 emrqc 脱敏样例）</span>
+<span class="dir">└── master/</span>           <span class="comment"># 可选（如 emrqc 质控规则）</span></div>
 
     <div class="group-title" style="margin-top:10px;">仓库注册表（每节点维护）</div>
     <div class="item">
@@ -474,7 +486,7 @@
     </div>
     <div class="item">
       <div class="item-title">变更检测粒度</div>
-      <div class="item-body">公共仓库按子目录 diff（如 mdt-opd/ 变更只 reload 门诊智能体）</div>
+      <div class="item-body">agents 仓按 agentId 子目录 diff（如 mdtms/ 变更只 reload MDT 秘书智能体）</div>
     </div>
   </div>
 </div>
@@ -564,16 +576,16 @@
         <strong>个人分身（Avatar）</strong>
         <div class="step">
           用户自行创建 · 平台 UI 直接对话<br>
-          一个分身一个独立仓库（私有隔离）<br>
-          如：avatar-zhangmy、avatar-liting
+          位于 doppel/{userCode}/{avatarId}/.agent/<br>
+          如：doppel/admin/emrwrt（病历书写分身）
         </div>
       </div>
       <div>
         <strong>应用智能体（App Agent）</strong>
         <div class="step">
           面向业务系统 · API Token 调用<br>
-          所有智能体共用一个仓库（公共）<br>
-          如：mdt-opd、mdt-ward、nursing
+          位于 agents/{agentId}/.agent/<br>
+          如：mdtms（MDT 秘书）、emrqc（病历质控）
         </div>
       </div>
     </div>
@@ -590,11 +602,11 @@
       <div class="step">
         ① 读取仓库内容到内存<br>
         ② 校验配置完整性（必要文件、YAML/JSON 解析）<br>
-        ③ 替换对应分身运行时配置对象<br>
-        ④ 更新 MCP 连接（如 mcp.yaml 变更）<br>
-        ⑤ 更新数据库连接池（如 db_connection.yaml 变更）<br>
-        ⑥ 更新本体索引（如 ont/ 变更）<br>
-        ⑦ 刷新技能注册表（如 skills/ 变更）<br>
+        ③ 替换对应 Scope 运行时配置（.agent/ 资源组）<br>
+        ④ 更新 MCP 连接（如 .agent/mcp/mcp.yaml 变更）<br>
+        ⑤ 更新数据库连接池（如 system/dbs/ 变更）<br>
+        ⑥ 更新本体索引（如 .agent/onts/ 变更）<br>
+        ⑦ 刷新技能注册表（如 .agent/skills/ 变更）<br>
         ⑧ 记录加载日志（时间、commit hash、变更摘要）
       </div>
     </div>

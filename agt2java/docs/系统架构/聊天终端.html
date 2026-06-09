@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<title>灵犀智能体平台 · 通道对接架构</title>
+<title>灵犀智能体平台 · 聊天终端架构</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body {
@@ -253,7 +253,7 @@
 </head>
 <body>
 
-<h1>灵犀智能体平台 · 通道对接架构</h1>
+<h1>灵犀智能体平台 · 聊天终端</h1>
 
 <div class="main-layout">
 
@@ -615,14 +615,14 @@
 
   <div class="flow-section">
     <div class="flow-section-title">
-      <span class="badge badge-gray">衔接</span> 与交互设计的关系
+      <span class="badge badge-gray">衔接</span> 与 A2UI 工具的关系
     </div>
     <div class="flow-section-body">
-      <strong>InteractRouter</strong> = 交互设计中"消息路由层"的实现<br>
+      <strong>InteractRouter</strong> = A2UI 工具中"消息路由层"的实现<br>
       <strong>ChannelAdapter</strong> = display_surface 多展示面适配<br>
       <strong>resolve-once</strong> = await_surface 多路竞争机制<br>
       <strong>Tier 分层</strong> = 平台能力分级标准
-      <div class="step">交互设计定义三原语（Ask / await_surface / display_surface）语义，通道对接定义三原语在具体渠道上的渲染和传输方式</div>
+      <div class="step">A2UI 工具定义三原语（Ask / await_surface / display_surface）语义，聊天终端定义三原语在具体渠道上的渲染和传输方式</div>
     </div>
   </div>
 
