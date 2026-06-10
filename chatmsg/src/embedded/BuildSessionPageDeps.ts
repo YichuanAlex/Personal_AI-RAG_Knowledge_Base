@@ -44,6 +44,7 @@ export interface BuildSessionPageDepsOptions {
   preparePromptSubmit?: (text: string) => Promise<boolean | void>
   /** 返回 true 时 abortSession 直接返回 */
   skipPromptAbort?: () => boolean
+  onSessionAbort?: (info: { sessionId: string }) => void
   /** 无会话时的欢迎视图组件（默认用内置极简占位） */
   newSessionView?: Component
   /** 发送前改写文本（宿主可选注入） */
@@ -188,6 +189,7 @@ export function buildSessionPageDeps(
     } as unknown as SessionPageDeps["agentLayout"],
     preparePromptSubmit: options?.preparePromptSubmit,
     skipPromptAbort: options?.skipPromptAbort,
+    onSessionAbort: options?.onSessionAbort,
     transformBeforeSubmit: options?.transformBeforeSubmit,
     serializePromptForSubmit: options?.serializePromptForSubmit,
     ...s,

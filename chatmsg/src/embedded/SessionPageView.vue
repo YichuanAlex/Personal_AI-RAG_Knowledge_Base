@@ -183,6 +183,7 @@ const deps = buildSessionPageDeps(store, params, { agent: selectedAgent, model: 
   i18nDict: props.i18nDict,
   preparePromptSubmit: preparePromptSubmitEffective,
   skipPromptAbort: skipPromptAbortEffective,
+  onSessionAbort: props.onSessionAbort,
   newSessionView: props.newSessionView,
   transformBeforeSubmit: props.transformBeforeSubmit,
   serializePromptForSubmit: props.serializePromptForSubmit,
@@ -381,6 +382,28 @@ function closeChildSessionOverlay() {
 }
 
 // ===== SSE + Transport =====
+function notifyHostSessionIdle(): void {
+  const sid = params.id ?? ""
+  const dir = props.directory
+  const abortInFlight = deps.promptSubmitHandler.aborting.value
+  if (sid && sid !== pendingSessionKey()) {
+    void fetchSessionTodos(sid, dir)
+      .then((todos) => {
+        // 仅更新 DB 缓存供 reconcile；store.todo 由 SSE todo.updated 维护
+        setPersistedSessionTodos(sid, todos)
+      })
+      .catch(() => {})
+  }
+  deps.promptSubmitHandler.onSessionIdle()
+  // Stop 期间迟到的 idle 不得推进编排器，否则 cancel 后仍会发下一条 execute
+  if (!abortInFlight && !deps.promptSubmitHandler.shouldSuppressSessionBusy()) {
+    triggerOrchestratorIdle?.()
+  }
+  if (sid && sid !== pendingSessionKey() && props.onSessionIdle) {
+    props.onSessionIdle({ sessionId: sid })
+  }
+}
+
 const sse = useSessionSSE({
   directory: () => props.directory,
   store,
@@ -389,25 +412,7 @@ const sse = useSessionSSE({
     return id === pendingSessionKey() ? "" : id
   },
   onSessionIdle: () => {
-    const sid = params.id ?? ""
-    const dir = props.directory
-    const abortInFlight = deps.promptSubmitHandler.aborting.value
-    if (sid && sid !== pendingSessionKey()) {
-      void fetchSessionTodos(sid, dir)
-        .then((todos) => {
-          // 仅更新 DB 缓存供 reconcile；store.todo 由 SSE todo.updated 维护
-          setPersistedSessionTodos(sid, todos)
-        })
-        .catch(() => {})
-    }
-    deps.promptSubmitHandler.onSessionIdle()
-    // Stop 期间迟到的 idle 不得推进编排器，否则 cancel 后仍会发下一条 execute
-    if (!abortInFlight && !deps.promptSubmitHandler.shouldSuppressSessionBusy()) {
-      triggerOrchestratorIdle?.()
-    }
-    if (props.onSessionIdle) {
-      props.onSessionIdle({ sessionId: sid })
-    }
+    notifyHostSessionIdle()
   },
   suppressSessionBusy: () => deps.promptSubmitHandler.shouldSuppressSessionBusy(),
   onOrchestratorAdvance: () => {
@@ -435,6 +440,20 @@ const sse = useSessionSSE({
     triggerPlanExitAutoRun?.(signal)
   },
 })
+
+/** 本地 store 进入 idle（含 abort 成功、SSE 未送达等）时也通知宿主 */
+watch(
+  () => {
+    const sid = params.id ?? ""
+    if (!sid || sid === pendingSessionKey()) return undefined
+    return store.session_status[sid]?.type
+  },
+  (type, prev) => {
+    if (type === "idle" && prev && prev !== "idle") {
+      notifyHostSessionIdle()
+    }
+  },
+)
 
 deps.promptSubmitHandler.setTransport({
   postPrompt: (sid, dir, legacyTextSummary, opts, partsOverride) =>

@@ -50,6 +50,8 @@ export interface SessionPageDeps {
   preparePromptSubmit?: (text: string) => Promise<boolean | void>
   /** 返回 true 时 handlers.abortSession 直接返回（如无真实会话可中断） */
   skipPromptAbort?: () => boolean
+  /** 用户点击停止生成且 abort API 成功后回调 */
+  onSessionAbort?: (info: { sessionId: string }) => void
   /** 发送前改写文本（宿主可选注入，将输入框显示文本转为后端约定格式）；在 preparePromptSubmit 之前调用 */
   transformBeforeSubmit?: (rawText: string) => string | Promise<string>
   /**

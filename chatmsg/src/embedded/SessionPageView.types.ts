@@ -56,6 +56,8 @@ export interface SessionPageViewProps {
   systemPrompt?: string
   /** 返回 true 时 abortSession 直接返回 */
   skipPromptAbort?: () => boolean
+  /** 用户点击停止生成且 abort API 成功后回调 */
+  onSessionAbort?: (info: { sessionId: string }) => void
   /**
    * 嵌入工作台等：从外部（如首页 dock）切入占位会话时，将首条用户文案交给本组件代为 `submitPrompt` 一次。
    * 须配合 `embedFirstTurnCreateSession` 与占位 `sessionId`；提交开始后会触发 `bootstrapPromptConsumed` 供宿主清空。
