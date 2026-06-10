@@ -247,7 +247,7 @@ AgentRT S1 嵌入式 Starter 交付包
   </dependency>
 
 【配置】
-  classpath 默认由 AgentRT EnvironmentPostProcessor 加载 META-INF/agentrt/*.properties。
+  classpath 默认由 AgentRT EnvironmentPostProcessor 加载 agentrt/*.properties。
   外置覆盖：复制 config/agentrt-embedded.properties.example → config/agentrt.properties，
   并设置 AGENTRT_CONFIG_HOME=./config（或等价路径）。
   关键项: agentrt.mode=embedded, agentrt.web.base-path=/agentrt

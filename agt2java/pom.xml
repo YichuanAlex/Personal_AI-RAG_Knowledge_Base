@@ -133,6 +133,10 @@
         <resources>
             <resource>
                 <directory>src/main/resources</directory>
+                <excludes>
+                    <exclude>application.properties</exclude>
+                    <exclude>application-*.properties</exclude>
+                </excludes>
             </resource>
         </resources>
         <plugins>
@@ -183,7 +187,7 @@
     </build>
 
     <profiles>
-        <!-- 本地 spring-boot:run / IDE 开发：含 application-lxl 等 profile，不打进 release jar -->
+        <!-- 本地 spring-boot:run / IDE：含 application-lxl 等 profile；-P!dev 发布时由默认 excludes 排除 -->
         <profile>
             <id>dev</id>
             <activation>
@@ -192,7 +196,7 @@
             <build>
                 <resources>
                     <resource>
-                        <directory>src/dev/resources</directory>
+                        <directory>src/main/resources</directory>
                     </resource>
                 </resources>
             </build>

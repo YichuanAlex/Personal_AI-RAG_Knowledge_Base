@@ -26,8 +26,8 @@ public class PropertiesConfigurationBinder {
 
     private static final Logger log = LoggerFactory.getLogger(PropertiesConfigurationBinder.class);
     private static final String AGENTRT_PREFIX = "agentrt.";
-    private static final String DEFAULT_CLASSPATH = "META-INF/agentrt/agentrt-default.properties";
-    private static final String MODE_CLASSPATH_PATTERN = "META-INF/agentrt/agentrt-%s.properties";
+    private static final String DEFAULT_CLASSPATH = "agentrt/agentrt-default.properties";
+    private static final String MODE_CLASSPATH_PATTERN = "agentrt/agentrt-%s.properties";
     private static final Pattern BUNDLES_KEY = Pattern.compile("^bundles([.\\[]|$)");
     /** provider.models 下常见叶子键（含 kebab / snake），用于合并含点号的 model key */
     private static final Set<String> MODEL_LEAF_KEYS = Set.of(

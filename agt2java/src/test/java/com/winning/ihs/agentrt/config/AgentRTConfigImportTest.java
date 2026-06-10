@@ -16,7 +16,7 @@ class AgentRTConfigImportTest {
 
     @Test
     void defaultPropertiesContainBootstrapKeys() throws Exception {
-        var resource = new ClassPathResource("META-INF/agentrt/agentrt-default.properties");
+        var resource = new ClassPathResource("agentrt/agentrt-default.properties");
         Properties p = PropertiesFiles.loadUtf8(resource);
         assertThat(p.getProperty("spring.application.name")).isEqualTo("agentrt");
         assertThat(p.getProperty("spring.config.encoding")).isEqualTo("UTF-8");
@@ -33,7 +33,7 @@ class AgentRTConfigImportTest {
 
     @Test
     void defaultPropertiesBindsAgentrtPrefix() throws Exception {
-        var resource = new ClassPathResource("META-INF/agentrt/agentrt-default.properties");
+        var resource = new ClassPathResource("agentrt/agentrt-default.properties");
         Properties p = PropertiesFiles.loadUtf8(resource);
         var source = new MapConfigurationPropertySource();
         p.forEach((k, v) -> source.put(String.valueOf(k), v));
@@ -43,7 +43,7 @@ class AgentRTConfigImportTest {
 
     @Test
     void defaultPropertiesLoadUtf8ChineseValues() throws Exception {
-        var resource = new ClassPathResource("META-INF/agentrt/agentrt-default.properties");
+        var resource = new ClassPathResource("agentrt/agentrt-default.properties");
         Properties p = PropertiesFiles.loadUtf8(resource);
         assertThat(p.getProperty("agentrt.provider.wxp-dashscope.name")).contains("通义");
     }
