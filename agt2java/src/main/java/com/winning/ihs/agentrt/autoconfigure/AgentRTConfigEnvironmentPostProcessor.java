@@ -15,13 +15,13 @@ import java.io.IOException;
 import java.nio.file.Path;
 
 /**
- * 加载 {@code META-INF/agentrt/*.properties} 与外置 {@code config/agentrt.properties}，
+ * 加载 {@code agentrt/*.properties} 与外置 {@code config/agentrt.properties}，
  * 替代 thin jar 内嵌 {@code application.properties} 的 {@code spring.config.import}（S1 不污染宿主）。
  */
 public class AgentRTConfigEnvironmentPostProcessor implements EnvironmentPostProcessor, Ordered {
 
-    static final String DEFAULT_RESOURCE = "META-INF/agentrt/agentrt-default.properties";
-    static final String MODE_RESOURCE_PATTERN = "META-INF/agentrt/agentrt-%s.properties";
+    static final String DEFAULT_RESOURCE = "agentrt/agentrt-default.properties";
+    static final String MODE_RESOURCE_PATTERN = "agentrt/agentrt-%s.properties";
 
     @Override
     public void postProcessEnvironment(ConfigurableEnvironment environment, SpringApplication application) {

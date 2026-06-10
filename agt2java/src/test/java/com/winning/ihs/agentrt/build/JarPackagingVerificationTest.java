@@ -51,15 +51,15 @@ class JarPackagingVerificationTest {
 
     private static void assertReleaseJarLayout(Path jarPath, boolean exec) throws Exception {
         try (JarFile jar = new JarFile(jarPath.toFile())) {
-            String appProps = exec ? "BOOT-INF/classes/application.properties" : "application.properties";
-            assertThat(jar.getEntry(appProps)).isNull();
+            String prefix = exec ? "BOOT-INF/classes/" : "";
+            assertThat(jar.getEntry(prefix + "application.properties")).isNull();
 
-            assertThat(jar.getEntry("META-INF/agentrt/agentrt-default.properties")).isNotNull();
-            assertThat(readEntry(jar, "META-INF/agentrt/agentrt-default.properties"))
+            assertThat(jar.getEntry(prefix + "agentrt/agentrt-default.properties")).isNotNull();
+            assertThat(readEntry(jar, prefix + "agentrt/agentrt-default.properties"))
                     .contains("agentrt.llm.openai.api-key");
-            assertThat(jar.getEntry("META-INF/agentrt/agentrt-standalone.properties")).isNotNull();
-            assertThat(readEntry(jar, "META-INF/agentrt/agentrt-standalone.properties")).contains("server.port=5700");
-            assertThat(jar.getEntry("META-INF/agentrt/agentrt-embedded.properties")).isNotNull();
+            assertThat(jar.getEntry(prefix + "agentrt/agentrt-standalone.properties")).isNotNull();
+            assertThat(readEntry(jar, prefix + "agentrt/agentrt-standalone.properties")).contains("server.port=5700");
+            assertThat(jar.getEntry(prefix + "agentrt/agentrt-embedded.properties")).isNotNull();
         }
     }
 

@@ -38,7 +38,7 @@ public final class AgentRTPropTestSupport {
 
     public static void bindDefaultTestProperties() {
         try {
-            MockEnvironment env = classpathProperties("META-INF/agentrt/agentrt-default.properties");
+            MockEnvironment env = classpathProperties("agentrt/agentrt-default.properties");
             applyWorkspaceOverrides(env);
             bindInstance(env);
         } catch (IOException e) {
@@ -49,7 +49,7 @@ public final class AgentRTPropTestSupport {
     /** 与 {@link #bindDefaultTestProperties()} 相同，并确保 workspace dgspace 目录存在时写入 repo-root */
     public static void bindDefaultTestPropertiesWithWorkspaceDgspace() {
         try {
-            MockEnvironment env = classpathProperties("META-INF/agentrt/agentrt-default.properties");
+            MockEnvironment env = classpathProperties("agentrt/agentrt-default.properties");
             applyWorkspaceOverrides(env);
             Path dgspace = workspaceRoot().resolve("dgspace");
             if (Files.isDirectory(dgspace)) {
@@ -64,7 +64,7 @@ public final class AgentRTPropTestSupport {
     /** 单测临时目录作为数字空间根（ListTool 等 fs 工具） */
     public static void bindWithDgspaceRoot(Path dgspaceRoot) {
         try {
-            MockEnvironment env = classpathProperties("META-INF/agentrt/agentrt-default.properties");
+            MockEnvironment env = classpathProperties("agentrt/agentrt-default.properties");
             applyWorkspaceOverrides(env);
             env.setProperty("agentrt.dgspace.repo-root", dgspaceRoot.toAbsolutePath().normalize().toString());
             bindInstance(env);
