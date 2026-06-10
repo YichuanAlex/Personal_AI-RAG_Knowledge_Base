@@ -1,0 +1,21 @@
+apiVersion: agentrt.io/job/v1
+kind: JobDefinition
+
+metadata:
+  name: test-noop-smoke
+  displayName: MDTMS 调度冒烟（noop）
+  description: 每 30 分钟空跑成功，用于验证 Job 扫描、leader 与 executor 链路
+
+spec:
+  handler: noop
+  enabled: true
+  trigger:
+    type: fixed_delay
+    interval: 30m
+  route:
+    strategy: any
+    timeoutSeconds: 120
+    maxRetries: 0
+    retryIntervalSeconds: 60
+  misfireStrategy: IGNORE
+  blockStrategy: SERIAL

@@ -1,0 +1,28 @@
+apiVersion: agentrt.io/job/v1
+kind: JobDefinition
+
+metadata:
+  name: test-prompt-heartbeat
+  displayName: MDTMS 定时心跳（prompt.run）
+  description: 每天 09:00 由 mdtms 智能体写一条心跳记录，验证 headless MainLoop 与数字空间工作目录
+
+spec:
+  handler: prompt.run
+  enabled: true
+  params:
+    agent: mdtms
+    prompt: |
+      这是一条 Job 调度测试任务。请在当前智能体工作目录下创建或覆盖文件 jobs/heartbeat.txt，
+      内容为单行文本：heartbeat ok @ 当前日期时间（Asia/Shanghai）。
+      不要调用 bash，只用 write 工具。完成后用一句话回复「heartbeat 已写入」。
+  trigger:
+    type: cron
+    expression: "0 0 9 * * ?"
+    timezone: Asia/Shanghai
+  route:
+    strategy: any
+    timeoutSeconds: 600
+    maxRetries: 1
+    retryIntervalSeconds: 120
+  misfireStrategy: IGNORE
+  blockStrategy: SERIAL
