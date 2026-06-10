@@ -16,7 +16,8 @@ import java.util.UUID;
 @RestController
 @RequestMapping("/job")
 @ConditionalOnExpression(
-        "'${job.enabled:false}' == 'true' && ('${deployment:}' == 'cluster' || '${deployment.mode:}' == 'cluster')")
+        "'${agentrt.job.enabled:false}' == 'true' && "
+                + "('${agentrt.deployment:cluster}' == 'cluster' || '${agentrt.deployment.mode:}' == 'cluster')")
 public class JobController {
 
     private final JobDefMapper defMapper;

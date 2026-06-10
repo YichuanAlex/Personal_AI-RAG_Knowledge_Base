@@ -2,7 +2,7 @@ package com.winning.ihs.agentrt.job.config;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
-@ConfigurationProperties(prefix = "job")
+@ConfigurationProperties(prefix = "agentrt.job")
 public class JobProperties {
 
     private boolean enabled = false;

@@ -149,7 +149,7 @@ public final class JobToolSupport {
     }
 
     public static Map<String, Object> disabled() {
-        return Map.of("error", "Job scheduling is not enabled (cluster + job.enabled required)");
+        return Map.of("error", "Job scheduling is not enabled (cluster + agentrt.job.enabled required)");
     }
 
     public static Map<String, Object> error(String message) {

@@ -14,10 +14,10 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 /**
-    * cluster + job.enabled 时启动 DB 调度 tick
+    * cluster + agentrt.job.enabled 时启动 DB 调度 tick
  */
 @Component
-@ConditionalOnProperty(prefix = "job", name = "enabled", havingValue = "true")
+@ConditionalOnProperty(prefix = "agentrt.job", name = "enabled", havingValue = "true")
 public class JobRuntimeCoordinator {
 
     private static final Logger log = LoggerFactory.getLogger(JobRuntimeCoordinator.class);
@@ -48,19 +48,19 @@ public class JobRuntimeCoordinator {
         log.info("JobRuntimeCoordinator initDefs: scanned {} job definition(s) from resources", scanned);
     }
 
-    @Scheduled(fixedDelayString = "${job.scheduler.schedule-tick-ms:5000}")
+    @Scheduled(fixedDelayString = "${agentrt.job.scheduler.schedule-tick-ms:5000}")
     public void schedulerTick() {
         if (!isCluster()) return;
         jobScheduler.scheduleTick();
     }
 
-    @Scheduled(fixedDelayString = "${job.scheduler.schedule-tick-ms:5000}")
+    @Scheduled(fixedDelayString = "${agentrt.job.scheduler.schedule-tick-ms:5000}")
     public void executorTick() {
         if (!isCluster()) return;
         jobExecutor.claimAndRunTick();
     }
 
-    @Scheduled(fixedDelayString = "${job.watchdog.check-interval-ms:60000}")
+    @Scheduled(fixedDelayString = "${agentrt.job.watchdog.check-interval-ms:60000}")
     public void watchdogTick() {
         if (!isCluster()) return;
         jobWatchdog.scan();

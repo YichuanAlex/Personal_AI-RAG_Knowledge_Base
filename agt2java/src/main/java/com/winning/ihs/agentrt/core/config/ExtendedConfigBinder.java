@@ -545,7 +545,7 @@ class ExtendedConfigBinder {
             if (llmLog.get("http") instanceof Boolean b) props.getLogs().getLlm().setHttp(b);
         }
     }
-    /** 绑定定时任务开关 — 解析 job.enabled 标志 */
+    /** 绑定定时任务开关 — 解析 agentrt.job.enabled */
     static void bindJob(AgentRTProp props, Map<String, Object> jobMap) {
         if (jobMap == null) return;
         if (jobMap.get("enabled") instanceof Boolean b) props.getJob().setEnabled(b);

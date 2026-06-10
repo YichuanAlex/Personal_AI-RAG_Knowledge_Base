@@ -39,7 +39,7 @@ start_instance() {
     profiles="local,e2e-standalone"
   fi
   nohup mvn -q spring-boot:run -Dmaven.test.skip=true \
-    -Dspring-boot.run.arguments="--spring.profiles.active=${profiles} --server.port=${port} --job.instance-id=${instance_id}" \
+    -Dspring-boot.run.arguments="--spring.profiles.active=${profiles} --server.port=${port} --agentrt.job.instance-id=${instance_id}" \
     >>"$logfile" 2>&1 &
   echo $!
 }

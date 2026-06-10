@@ -20,7 +20,7 @@ import java.util.stream.Stream;
 
 /** 扫描 jobs 目录下 {@code *.job.yaml} 并幂等 upsert {@code agentrt_job_def} */
 @Component
-@ConditionalOnProperty(prefix = "job", name = "enabled", havingValue = "true")
+@ConditionalOnProperty(prefix = "agentrt.job", name = "enabled", havingValue = "true")
 public class JobDefScanner {
 
     private static final Logger log = LoggerFactory.getLogger(JobDefScanner.class);

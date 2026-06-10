@@ -12,7 +12,7 @@
     "./standalone": "./dist/standalone.js"
   },
   "publishConfig": {
-    "registry": "http://172.16.9.57:8081/repository/npm-local"
+    "registry": "http://172.16.9.57:8081/repository/npm-local/"
   },
   "scripts": {
     "dev": "vite",
