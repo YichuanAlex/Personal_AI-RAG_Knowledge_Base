@@ -1,5 +1,8 @@
 package com.winning.ihs.agentrt.core.agents;
 
+import com.winning.ihs.agentrt.core.mcpsdk.McpToolKeys;
+
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -109,10 +112,13 @@ public class AgentResourceAllow {
     public static Action actionForMcpTool(AgentInfo agent, String mcpToolName) {
         if (agent == null || agent.getMcp() == null) return Action.ASK;
 
-        String serverName = extractServerName(mcpToolName);
+        String serverName = resolveMcpServerName(mcpToolName, agent.getMcp());
 
         if (agent.getMcp().getDeny() != null) {
             for (java.util.Map.Entry<String, java.util.List<String>> entry : agent.getMcp().getDeny().entrySet()) {
+                if (!serverName.equals(entry.getKey())) {
+                    continue;
+                }
                 if (matchesAny(mcpToolName, entry.getValue()) || matchesAny(serverName + "_*", entry.getValue())) {
                     return Action.DENY;
                 }
@@ -121,6 +127,9 @@ public class AgentResourceAllow {
 
         if (agent.getMcp().getAllow() != null) {
             for (java.util.Map.Entry<String, java.util.List<String>> entry : agent.getMcp().getAllow().entrySet()) {
+                if (!serverName.equals(entry.getKey())) {
+                    continue;
+                }
                 if (matchesAny(mcpToolName, entry.getValue()) || matchesAny(serverName + "_*", entry.getValue())) {
                     return Action.ALLOW;
                 }
@@ -129,6 +138,9 @@ public class AgentResourceAllow {
 
         if (agent.getMcp().getAsk() != null) {
             for (java.util.Map.Entry<String, java.util.List<String>> entry : agent.getMcp().getAsk().entrySet()) {
+                if (!serverName.equals(entry.getKey())) {
+                    continue;
+                }
                 if (matchesAny(mcpToolName, entry.getValue()) || matchesAny(serverName + "_*", entry.getValue())) {
                     return Action.ASK;
                 }
@@ -184,8 +196,7 @@ public class AgentResourceAllow {
             return Action.ALLOW;
         }
         if (agent != null && agent.getMcp() != null) {
-            String serverName = extractServerName(toolName);
-            if (isMcpServerKey(serverName, agent.getMcp())) {
+            if (matchesMcpPolicyKey(toolName, agent.getMcp())) {
                 return actionForMcpTool(agent, toolName);
             }
         }
@@ -277,23 +288,36 @@ public class AgentResourceAllow {
         return hasMcpPolicy(agent);
     }
 
-    private static boolean isMcpServerKey(String serverName, McpPolicy mcp) {
-        if (mcp.getAllow() != null && mcp.getAllow().containsKey(serverName)) return true;
-        if (mcp.getDeny() != null && mcp.getDeny().containsKey(serverName)) return true;
-        if (mcp.getAsk() != null && mcp.getAsk().containsKey(serverName)) return true;
-        return false;
+    private static boolean matchesMcpPolicyKey(String runtimeToolId, McpPolicy mcp) {
+        return !resolveMcpServerName(runtimeToolId, mcp).isBlank()
+                && configuredMcpServerNames(mcp).stream()
+                .anyMatch(server -> McpToolKeys.belongsToServer(runtimeToolId, server));
+    }
+
+    private static Set<String> configuredMcpServerNames(McpPolicy mcp) {
+        Set<String> names = new LinkedHashSet<>();
+        if (mcp.getAllow() != null) {
+            names.addAll(mcp.getAllow().keySet());
+        }
+        if (mcp.getDeny() != null) {
+            names.addAll(mcp.getDeny().keySet());
+        }
+        if (mcp.getAsk() != null) {
+            names.addAll(mcp.getAsk().keySet());
+        }
+        return names;
+    }
+
+    private static String resolveMcpServerName(String runtimeToolId, McpPolicy mcp) {
+        return McpToolKeys.resolveServerName(runtimeToolId, configuredMcpServerNames(mcp));
+    }
+
+    private static String extractServerName(String runtimeToolId) {
+        return McpToolKeys.resolveServerName(runtimeToolId, List.of());
     }
 
     private static boolean hasExplicitMcpMap(Map<String, List<String>> map) {
         if (map == null || map.isEmpty()) return false;
         return map.values().stream().anyMatch(list -> list != null && !list.isEmpty());
-    }
-
-    private static String extractServerName(String runtimeToolId) {
-        int underscore = runtimeToolId.indexOf('_');
-        if (underscore > 0) {
-            return runtimeToolId.substring(0, underscore);
-        }
-        return runtimeToolId;
     }
 }

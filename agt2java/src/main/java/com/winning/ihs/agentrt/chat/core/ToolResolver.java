@@ -7,6 +7,7 @@ import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.agents.AgentInfo;
 import com.winning.ihs.agentrt.core.agents.AgentResourceAllow;
 import com.winning.ihs.agentrt.core.mcpsdk.McpClientService;
+import com.winning.ihs.agentrt.core.mcpsdk.McpToolKeys;
 import com.winning.ihs.agentrt.core.bundle.BundleScopeService;
 import com.winning.ihs.agentrt.core.bundle.BundleRuntime;
 import com.winning.ihs.agentrt.tools.cli.CliToolService;
@@ -53,7 +54,7 @@ public class ToolResolver {
         try {
             if (McpClientService.INSTANCE != null) {
                 if (BundleScopeService.INSTANCE != null && BundleRuntime.isDgSpaceEnabled()) {
-                    BundleScopeService.INSTANCE.ensureScopeMcpsConnected();
+                    BundleScopeService.INSTANCE.ensureScopeMcpsConnected(agent);
                 }
                 List<ToolCallback> mcpTools = filterMcpToolsByScope(
                         McpClientService.INSTANCE.getToolCallbacks(), agent);
@@ -233,12 +234,24 @@ public class ToolResolver {
         }
         List<ToolCallback> scoped = mcpTools;
         if (BundleScopeService.INSTANCE != null && BundleRuntime.isDgSpaceEnabled()) {
-            Set<String> allowedServers = BundleScopeService.INSTANCE.getCurrentMcpServerNames();
+            Set<String> scopeServers = agent != null
+                    ? BundleScopeService.INSTANCE.getMcpServerNamesForAgent(agent)
+                    : BundleScopeService.INSTANCE.getCurrentBundle().mcpServerNames();
+            if (scopeServers.isEmpty() && agent != null && agent.getMcp() != null
+                    && agent.getMcp().getAllow() != null && !agent.getMcp().getAllow().isEmpty()) {
+                scopeServers = agent.getMcp().getAllow().keySet();
+                log.info("MCP scope fallback to agent.md allow servers: {}", scopeServers);
+            }
+            final Set<String> allowedServers = scopeServers;
             if (allowedServers.isEmpty()) {
+                log.warn("MCP tools filtered out: empty scope for agent={}",
+                        agent != null ? agent.getName() : "-");
                 return List.of();
             }
             scoped = mcpTools.stream()
-                    .filter(cb -> allowedServers.contains(extractMcpServerName(cb.getToolDefinition().name())))
+                    .filter(cb -> allowedServers.stream()
+                            .anyMatch(server -> McpToolKeys.belongsToServer(
+                                    cb.getToolDefinition().name(), server)))
                     .collect(Collectors.toList());
         }
         if (agent != null && (AgentResourceAllow.hasToolPolicy(agent) || AgentResourceAllow.hasMcpPolicy(agent))) {
@@ -259,16 +272,5 @@ public class ToolResolver {
                     .collect(Collectors.toList());
         }
         return restTools;
-    }
-
-    private static String extractMcpServerName(String runtimeToolId) {
-        if (runtimeToolId == null) {
-            return "";
-        }
-        int underscore = runtimeToolId.indexOf('_');
-        if (underscore > 0) {
-            return runtimeToolId.substring(0, underscore);
-        }
-        return runtimeToolId;
     }
 }

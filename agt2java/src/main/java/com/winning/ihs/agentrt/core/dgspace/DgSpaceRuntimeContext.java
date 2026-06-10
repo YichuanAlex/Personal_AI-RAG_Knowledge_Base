@@ -87,6 +87,37 @@ public final class DgSpaceRuntimeContext {
         return resolveBundleRefs(agentId, userCode, avatarId);
     }
 
+    /**
+     * 解析资源扫描根：RequestCtx 中的 agent/avatar + 当前 {@link AgentInfo} 上的 dgspace_agent_id（兜底）。
+     * 避免仅 system scope 时漏扫 {@code agents/{id}/.agent/mcp/mcp.yaml}。
+     */
+    public static List<BundleRef> resolveBundleRefsForAgent(com.winning.ihs.agentrt.core.agents.AgentInfo agent) {
+        List<BundleRef> roots = new ArrayList<>(resolveBundleRefsForRequest());
+        if (agent == null) {
+            return List.copyOf(roots);
+        }
+        String agentDirId = com.winning.ihs.agentrt.core.memory.MemoryWorkspaceScope.dgSpaceAgentId(agent);
+        if (agentDirId == null || agentDirId.isBlank()) {
+            agentDirId = agent.getName();
+        }
+        if (agentDirId == null || agentDirId.isBlank()) {
+            return List.copyOf(roots);
+        }
+        String bundleId = "agent-" + agentDirId.trim();
+        boolean already = roots.stream().anyMatch(r -> bundleId.equals(r.bundleId()));
+        if (already) {
+            return List.copyOf(roots);
+        }
+        Path dotAgent = DgSpacePathResolver.agentDotAgentDir(AgentRTProp.INSTANCE, agentDirId.trim());
+        if (Files.isDirectory(dotAgent)) {
+            roots.add(new BundleRef(dotAgent, PRIORITY_SYSTEM, bundleId));
+        } else {
+            org.slf4j.LoggerFactory.getLogger(DgSpaceRuntimeContext.class)
+                    .warn("Agent dgspace .agent dir missing for {}: {}", agentDirId, dotAgent);
+        }
+        return List.copyOf(roots);
+    }
+
     /** 冷启动全量枚举：system + 全部 agents/.agent + 全部 doppel 用户/分身 */
     public static List<BundleRef> resolveAllBundleRefs() throws IOException {
         AgentRTProp props = AgentRTProp.INSTANCE;

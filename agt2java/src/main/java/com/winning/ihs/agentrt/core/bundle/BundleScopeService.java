@@ -1,5 +1,6 @@
 package com.winning.ihs.agentrt.core.bundle;
 
+import com.winning.ihs.agentrt.core.agents.AgentInfo;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.config.McpConfig;
 import com.winning.ihs.agentrt.core.dgspace.DgSpaceRuntimeContext;
@@ -56,20 +57,37 @@ public class BundleScopeService {
         });
     }
 
+    public ScopedBundle getBundleForAgent(AgentInfo agent) {
+        return getBundle(DgSpaceRuntimeContext.resolveBundleRefsForAgent(agent));
+    }
+
     public Set<String> getCurrentMcpServerNames() {
         return getCurrentBundle().mcpServerNames();
     }
 
+    public Set<String> getMcpServerNamesForAgent(AgentInfo agent) {
+        return getBundleForAgent(agent).mcpServerNames();
+    }
+
     /** 连接当前 Scope 内（含 platform YAML）尚未连接的 MCP */
     public void ensureScopeMcpsConnected() {
+        ensureScopeMcpsConnected(null);
+    }
+
+    /** 连接 Scope 内 MCP；传入 agent 时保证扫描 {@code agents/{id}/.agent/mcp/} */
+    public void ensureScopeMcpsConnected(AgentInfo agent) {
         if (McpClientService.INSTANCE == null) {
             return;
         }
-        ScopedBundle bundle = getCurrentBundle();
+        ScopedBundle bundle = agent != null ? getBundleForAgent(agent) : getCurrentBundle();
+        if (bundle.mcps().isEmpty()) {
+            log.warn("No MCP definitions in scope scopeKey={} (agent={})",
+                    bundle.scopeKey(), agent != null ? agent.getName() : "-");
+        }
         for (BundleMcpLoader.McpResource resource : bundle.mcps()) {
             String name = resource.name();
             McpConfig config = resource.config();
-            AgentRTProp.INSTANCE.getMcp().putIfAbsent(name, config);
+            AgentRTProp.INSTANCE.getMcp().put(name, config);
             if (!config.isEnabled()) {
                 McpClientService.INSTANCE.getStatusMap().putIfAbsent(name, "disabled");
                 continue;
@@ -78,7 +96,7 @@ public class BundleScopeService {
                 continue;
             }
             try {
-                //McpClientService.INSTANCE.connect(name);
+                McpClientService.INSTANCE.connect(name);
                 log.info("Connected scoped MCP {} from {}", name, resource.bundleId());
             } catch (Exception e) {
                 log.warn("Failed to connect scoped MCP {}: {}", name, e.getMessage());

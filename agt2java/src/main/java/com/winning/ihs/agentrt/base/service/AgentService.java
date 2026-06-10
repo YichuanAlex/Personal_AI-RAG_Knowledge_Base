@@ -6,6 +6,7 @@ import com.winning.ihs.agentrt.core.avatar.AvatarService;
 import com.winning.ihs.agentrt.base.server.RequestCtx;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.config.DgSpaceConfig;
+import com.winning.ihs.agentrt.core.dgspace.AgentDgSpaceMcpRegistrar;
 import com.winning.ihs.agentrt.core.dgspace.AgentSpaceScanner;
 import com.winning.ihs.agentrt.core.dgspace.DgSpacePathResolver;
 import org.slf4j.Logger;
@@ -114,8 +115,14 @@ public class AgentService {
 
     private void scanDgSpaceAgents() {
         DgSpaceConfig ds = AgentRTProp.INSTANCE.getDgSpace();
-        if (!ds.getAgents().isConfigured()) return;
         Path agentsRoot = DgSpacePathResolver.agentsRepo(AgentRTProp.INSTANCE);
+        if (!Files.isDirectory(agentsRoot)) {
+            if (!ds.getAgents().isConfigured()) {
+                return;
+            }
+            log.debug("Digital space agents repo not found: {}", agentsRoot);
+            return;
+        }
         try {
             for (Path configFile : AgentSpaceScanner.listAgentConfigFiles(agentsRoot)) {
                 String agentDirId = AgentSpaceScanner.agentIdFromConfigPath(configFile);
@@ -130,6 +137,9 @@ public class AgentService {
                 opts.put(com.winning.ihs.agentrt.core.memory.MemoryWorkspaceScope.OPTION_DGSPACE_AGENT_ID, agentDirId);
                 info.setOptions(opts);
                 agentRegistry.put(registeredName, info);
+                List<String> mcpServers = AgentDgSpaceMcpRegistrar.registerFromAgentDir(
+                        agentsRoot.resolve(agentDirId), agentDirId);
+                AgentDgSpaceMcpRegistrar.connectRegisteredServers(mcpServers);
             }
         } catch (IOException e) {
             log.warn("Failed to scan digital space agents: {}", e.getMessage());

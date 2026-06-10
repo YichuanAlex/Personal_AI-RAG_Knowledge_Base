@@ -180,6 +180,31 @@ class BundleScopeServiceTest {
         assertThat(scopeService.getBundle(agentRoots)).isNotSameAs(first);
     }
 
+    @Test
+    void agentScopeFindsMcpCatalogUnderDotAgent() throws Exception {
+        configureRepo("dspace");
+        Path dotAgent = tempDir.resolve("dspace/agents/mdtms/.agent");
+        Path mcpRoot = dotAgent.resolve("mcp");
+        Files.createDirectories(mcpRoot);
+        Files.writeString(mcpRoot.resolve("mcp.yaml"), """
+                mcp:
+                  mdt-clinical:
+                    type: remote
+                    url: http://127.0.0.1:8091/mcp
+                    enabled: true
+                """);
+
+        com.winning.ihs.agentrt.core.agents.AgentInfo agent =
+                com.winning.ihs.agentrt.core.agents.AgentInfo.builder()
+                        .name("mdtms")
+                        .options(java.util.Map.of(
+                                com.winning.ihs.agentrt.core.memory.MemoryWorkspaceScope.OPTION_DGSPACE_AGENT_ID, "mdtms"))
+                        .build();
+
+        ScopedBundle bundle = scopeService.getBundleForAgent(agent);
+        assertThat(bundle.mcps()).extracting(BundleMcpLoader.McpResource::name).contains("mdt-clinical");
+    }
+
     private void configureRepo(String repoRoot) {
         AgentRTProp props = AgentRTProp.INSTANCE;
         props.setRootDir(tempDir.toString());

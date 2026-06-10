@@ -63,6 +63,10 @@ public class RequestCtx {
 
     public static void setDgSpaceRef(DgSpaceSpaceRef ref) {
         RequestCtx ctx = getCurrent();
+        if (ctx == null) {
+            CONTEXT.set(new RequestCtx());
+            ctx = getCurrent();
+        }
         if (ctx != null) {
             ctx.dgSpaceRef = ref;
         }
