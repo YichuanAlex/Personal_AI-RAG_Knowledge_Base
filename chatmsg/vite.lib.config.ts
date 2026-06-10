@@ -20,6 +20,9 @@ export default defineConfig({
     rollupOptions: {
       // 宿主提供 peer 依赖；file-viewer / mermaid 等不打入 dist，避免 dist 碎片化
       external: (id) => isLibExternal(id),
+      output: {
+        assetFileNames: "agentrt-chat[extname]",
+      },
     },
     outDir: resolve(pkgRoot, "dist"),
     emptyOutDir: true,

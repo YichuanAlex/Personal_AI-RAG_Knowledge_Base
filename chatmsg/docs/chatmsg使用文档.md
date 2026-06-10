@@ -1,7 +1,7 @@
-# agentrt-chatmsg 使用文档
+# agentrt-chat 使用文档
 
-> **npm 包名**：`agentrt-chatmsg`  
-> **当前版本**：`0.3.6`  
+> **npm 包名**：`agentrt-chat`  
+> **当前版本**：`0.1.0`  
 > **适用对象**：在 Vue 3 应用中嵌入 AgentRT 会话 UI 的前端开发者  
 > **更新日期**：2026-05-20
 
@@ -53,7 +53,7 @@
 
 ### i. 简介
 
-`agentrt-chatmsg` 提供可嵌入的 **AgentRT 会话界面**，开箱包含：
+`agentrt-chat` 提供可嵌入的 **AgentRT 会话界面**，开箱包含：
 
 - 消息列表与流式回复（含思考过程展示）
 - 底部输入区（附件、快捷按钮、智能体/模型选择、发送/停止）
@@ -73,7 +73,7 @@
 本包发布在**公司内部 npm 私服**。推荐用 [nrm](https://github.com/Pana/nrm) 管理源。
 
 ```bash
-npm i agentrt-chatmsg@0.3.6 --registry http://172.16.9.57:8081/repository/npm-group/
+npm i agentrt-chat@0.1.0 --registry http://172.16.9.57:8081/repository/npm-group/
 ```
 
 **peer 依赖**：`vue@^3.5`
@@ -81,13 +81,13 @@ npm i agentrt-chatmsg@0.3.6 --registry http://172.16.9.57:8081/repository/npm-gr
 ### iii. 引入样式（必须）
 
 ```js
-import 'agentrt-chatmsg/dist/agentrt-chatmsg.css'
+import 'agentrt-chat/dist/agentrt-chat.css'
 ```
 
 ### iv. 注册工作区 directory（必须）
 
 ```js
-import { provideAgentrtSessionDirectory } from 'agentrt-chatmsg'
+import { provideAgentrtSessionDirectory } from 'agentrt-chat'
 
 provideAgentrtSessionDirectory(() => {
   const dir = getYourWorkspaceDirectory()
@@ -122,7 +122,7 @@ export default defineConfig({
 
 ```vue
 <script setup>
-import { SessionPageView } from 'agentrt-chatmsg'
+import { SessionPageView } from 'agentrt-chat'
 
 const directory = '/path/to/agentrt-workspace'
 const sessionId = 'ses_xxx'
@@ -167,7 +167,7 @@ const sessionId = 'ses_xxx'
 
 ```vue
 <script setup>
-import { SessionPageView, MDT_EMBED_PENDING_SESSION_ID } from 'agentrt-chatmsg'
+import { SessionPageView, MDT_EMBED_PENDING_SESSION_ID } from 'agentrt-chat'
 
 const directory = '/path/to/workspace'
 
@@ -265,14 +265,14 @@ function onPromptSubmitReady(api) {
 **追加自定义菜单项**：注入 `titleBarMenuItems`，追加在"重命名"与"删除"之间。
 
 ```ts
-import type { TitleBarMenuItem } from 'agentrt-chatmsg'
+import type { TitleBarMenuItem } from 'agentrt-chat'
 // { label: string; handler: () => void }
 ```
 
 ```vue
 <script setup>
-import { SessionPageView } from 'agentrt-chatmsg'
-import type { TitleBarMenuItem } from 'agentrt-chatmsg'
+import { SessionPageView } from 'agentrt-chat'
+import type { TitleBarMenuItem } from 'agentrt-chat'
 
 const titleBarMenuItems: TitleBarMenuItem[] = [
   { label: '导出报告', handler: () => { /* 触发报告导出 */ } },
@@ -313,8 +313,8 @@ interface ShortcutItem {
 
 ```vue
 <script setup>
-import { SessionPageView } from 'agentrt-chatmsg'
-import type { ShortcutItem } from 'agentrt-chatmsg'
+import { SessionPageView } from 'agentrt-chat'
+import type { ShortcutItem } from 'agentrt-chat'
 
 const shortcuts: ShortcutItem[] = [
   { label: '生成文书', prompt: '根据当前患者信息生成入院文书' },
@@ -401,7 +401,7 @@ interface ProviderOption {
 ### 6.2 声明触发器
 
 ```ts
-import type { InlineTriggerSpec } from 'agentrt-chatmsg'
+import type { InlineTriggerSpec } from 'agentrt-chat'
 
 const inlineTriggers: InlineTriggerSpec[] = [
   // 弹窗选择：@: 提及患者
@@ -459,8 +459,8 @@ const inlineTriggers: InlineTriggerSpec[] = [
 
 ```vue
 <script setup>
-import { SessionPageView } from 'agentrt-chatmsg'
-import type { InlineTriggerSpec } from 'agentrt-chatmsg'
+import { SessionPageView } from 'agentrt-chat'
+import type { InlineTriggerSpec } from 'agentrt-chat'
 import PatientMentionPopup from './PatientMentionPopup.vue'
 
 const directory = '/path/to/workspace'
@@ -529,7 +529,7 @@ skipPromptAbort?: () => boolean
 
 ```vue
 <script setup>
-import { SessionPageView } from 'agentrt-chatmsg'
+import { SessionPageView } from 'agentrt-chat'
 import CustomWelcome from './CustomWelcome.vue'
 
 async function handleWelcomeSubmit(text) {
@@ -554,7 +554,7 @@ async function handleWelcomeSubmit(text) {
 只复用底部输入框；消息列表、SSE、发消息 API 需自行实现。
 
 ```js
-import { PromptArea } from 'agentrt-chatmsg'
+import { PromptArea } from 'agentrt-chat'
 // 模板：<PromptArea.View ... />
 ```
 
@@ -562,7 +562,7 @@ import { PromptArea } from 'agentrt-chatmsg'
 
 ```vue
 <script setup>
-import { PromptArea } from 'agentrt-chatmsg'
+import { PromptArea } from 'agentrt-chat'
 
 const language = { t: (key) => key }
 let inputEl = null
@@ -893,7 +893,7 @@ import {
   readAgentrtDefaultWorkspaceDirectory,
   resolveQueryFileContent,
   ZhDictionary,
-} from 'agentrt-chatmsg'
+} from 'agentrt-chat'
 ```
 
 ```ts
@@ -911,7 +911,7 @@ import type {
   AgentOption,
   ProviderOption,
   PromptInputApi,
-} from 'agentrt-chatmsg'
+} from 'agentrt-chat'
 ```
 
 | 导出名 | 分类 | 说明 |
@@ -960,7 +960,7 @@ import type {
 
 ### B.1 页面无样式
 
-入口未执行 `import 'agentrt-chatmsg/dist/agentrt-chatmsg.css'`。
+入口未执行 `import 'agentrt-chat/dist/agentrt-chat.css'`。
 
 ### B.2 接口报 directory 缺失
 
