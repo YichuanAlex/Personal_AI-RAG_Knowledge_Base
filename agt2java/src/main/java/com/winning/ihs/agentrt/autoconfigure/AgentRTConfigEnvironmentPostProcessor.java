@@ -17,6 +17,8 @@ import java.nio.file.Path;
 /**
  * 加载 {@code agentrt/*.properties} 与外置 {@code config/agentrt.properties}，
  * 替代 thin jar 内嵌 {@code application.properties} 的 {@code spring.config.import}（S1 不污染宿主）。
+ * <p>
+ * 同模块 S3 启动时 SPI 可能不触发，由 {@link AgentRTEnvironmentInitializer} 显式调用。
  */
 public class AgentRTConfigEnvironmentPostProcessor implements EnvironmentPostProcessor, Ordered {
 
@@ -25,15 +27,21 @@ public class AgentRTConfigEnvironmentPostProcessor implements EnvironmentPostPro
 
     @Override
     public void postProcessEnvironment(ConfigurableEnvironment environment, SpringApplication application) {
+        AgentRTEnvironmentInitializer.applyAgentRtEnvironment(environment);
+    }
+
+    static void loadAgentRtProperties(ConfigurableEnvironment environment) {
         addClasspathProperties(environment, DEFAULT_RESOURCE, "agentrtDefaults");
         String mode = environment.getProperty("agentrt.mode", "standalone");
         addClasspathProperties(environment, MODE_RESOURCE_PATTERN.formatted(mode), "agentrtMode");
         addExternalProperties(environment);
-        // 早于任何 @Scheduled Bean，避免仍使用 MemoryConfig Java 默认值
         PropertiesConfigurationBinder.bind(environment, AgentRTProp.INSTANCE);
     }
 
     private static void addClasspathProperties(ConfigurableEnvironment environment, String classpath, String sourceName) {
+        if (environment.getPropertySources().contains(sourceName)) {
+            return;
+        }
         Resource resource = new ClassPathResource(classpath);
         if (!resource.exists()) {
             return;
@@ -46,6 +54,9 @@ public class AgentRTConfigEnvironmentPostProcessor implements EnvironmentPostPro
     }
 
     private static void addExternalProperties(ConfigurableEnvironment environment) {
+        if (environment.getPropertySources().contains("agentrtExternal")) {
+            return;
+        }
         String configHome = environment.getProperty("AGENTRT_CONFIG_HOME", "./config");
         Path file = Path.of(configHome, "agentrt.properties");
         Resource resource = new FileSystemResource(file);

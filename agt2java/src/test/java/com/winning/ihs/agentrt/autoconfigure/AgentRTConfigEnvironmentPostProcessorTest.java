@@ -17,6 +17,8 @@ class AgentRTConfigEnvironmentPostProcessorTest {
         processor.postProcessEnvironment(env, new SpringApplication());
 
         assertThat(env.getProperty("agentrt.enabled")).isEqualTo("true");
+        assertThat(env.getProperty("agentrt.datasource.url"))
+                .isEqualTo("jdbc:postgresql://127.0.0.1:5432/agserver");
         assertThat(env.getProperty("spring.application.name")).isEqualTo("agentrt");
         assertThat(env.getProperty("agentrt.mode")).isEqualTo("standalone");
         assertThat(env.getProperty("agentrt.memory.enabled")).isEqualTo("false");

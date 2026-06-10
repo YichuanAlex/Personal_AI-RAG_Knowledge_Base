@@ -29,6 +29,9 @@ class AgentRTConfigImportTest {
         String content = Files.readString(ep);
         assertThat(content).contains("AgentRTConfigEnvironmentPostProcessor");
         assertThat(content).contains("AgentRTSpringAiEnvironmentPostProcessor");
+
+        var init = Path.of("src/main/resources/META-INF/spring/org.springframework.context.ApplicationContextInitializer");
+        assertThat(Files.readString(init)).contains("AgentRTEnvironmentInitializer");
     }
 
     @Test

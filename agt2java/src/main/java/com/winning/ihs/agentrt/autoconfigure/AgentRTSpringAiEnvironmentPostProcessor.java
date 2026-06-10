@@ -37,6 +37,9 @@ public class AgentRTSpringAiEnvironmentPostProcessor implements EnvironmentPostP
         if (bridge.isEmpty()) {
             return;
         }
+        if (environment.getPropertySources().contains(BRIDGE_SOURCE)) {
+            return;
+        }
         environment.getPropertySources().addFirst(new MapPropertySource(BRIDGE_SOURCE, bridge));
     }
 

@@ -1,5 +1,6 @@
 package com.winning.ihs.agentrt.app.main;
 
+import com.winning.ihs.agentrt.autoconfigure.AgentRTEnvironmentInitializer;
 import com.winning.ihs.agentrt.autoconfigure.EnableAgentRT;
 import com.winning.ihs.agentrt.base.logger.LoggingBootstrap;
 import org.springframework.boot.SpringApplication;
@@ -30,6 +31,8 @@ public class AgentRTApplication {
 
     public static void main(String[] args) {
         LoggingBootstrap.bootstrapLoggingConfig(args);
-        SpringApplication.run(AgentRTApplication.class, args);
+        SpringApplication app = new SpringApplication(AgentRTApplication.class);
+        AgentRTEnvironmentInitializer.register(app);
+        app.run(args);
     }
 }
