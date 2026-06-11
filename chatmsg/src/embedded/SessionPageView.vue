@@ -161,6 +161,7 @@ const deps = buildSessionPageDeps(store, params, { agent: selectedAgent, model: 
   i18nDict: props.i18nDict,
   preparePromptSubmit: preparePromptSubmitEffective,
   skipPromptAbort: skipPromptAbortEffective,
+  onSessionAbort: props.onSessionAbort,
   newSessionView: props.newSessionView,
   transformBeforeSubmit: props.transformBeforeSubmit,
   serializePromptForSubmit: props.serializePromptForSubmit,
