@@ -3,8 +3,9 @@ package com.winning.ihs.agentrt.chat.core;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.winning.ihs.agentrt.tools.mem.MemoryToolSupport;
 
-
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -31,9 +32,18 @@ public class PromptTemplate {
                 You have access to various tools to help accomplish tasks.
                 Always think step-by-step and provide clear, actionable responses.
                 """;
-        template.enabledTools = List.of("bash", "read", "write", "edit", "glob", "grep", "list",
-                "webfetch", "websearch", "memory_get", "memory_append", "memory_write", "memory_search");
+        template.enabledTools = defaultAskEnabledTools();
         return template;
+    }
+
+    private static List<String> defaultAskEnabledTools() {
+        List<String> tools = new ArrayList<>(List.of(
+                "bash", "read", "write", "edit", "glob", "grep", "list",
+                "webfetch", "websearch"));
+        if (MemoryToolSupport.isEnabled()) {
+            tools.addAll(List.of("memory_get", "memory_append", "memory_write", "memory_search"));
+        }
+        return tools;
     }
 
     /** 从内容字符串创建模板 — 支持解析 YAML frontmatter */

@@ -35,6 +35,7 @@ import com.winning.ihs.agentrt.tools.job.JobResumeTool;
 import com.winning.ihs.agentrt.tools.job.JobScheduleTool;
 import com.winning.ihs.agentrt.tools.job.JobToolSupport;
 import com.winning.ihs.agentrt.tools.mem.MemoryTool;
+import com.winning.ihs.agentrt.tools.mem.MemoryToolSupport;
 import com.winning.ihs.agentrt.tools.agent.TodoGetTool;
 import com.winning.ihs.agentrt.tools.agent.TodoAddTool;
 import com.winning.ihs.agentrt.tools.agent.TodoDelTool;
@@ -86,14 +87,19 @@ public class ToolRegistry {
         callbacks.add(new CallbackInvoke(ToolCallbacks.from(new ListTool())[0], ListTool.prompt()));
         callbacks.add(new CallbackInvoke(ToolCallbacks.from(new MultiEditTool())[0], MultiEditTool.prompt()));
         callbacks.add(new CallbackInvoke(ToolCallbacks.from(new NetTool())[0], NetTool.prompt()));
-        ToolCallback[] memCallbacks = ToolCallbacks.from(new MemoryTool());
-        callbacks.add(new CallbackInvoke(memCallbacks[0], MemoryTool.promptGet()));
-        callbacks.add(new CallbackInvoke(memCallbacks[1], MemoryTool.promptAppend()));
-        callbacks.add(new CallbackInvoke(memCallbacks[2], MemoryTool.promptWrite()));
-        callbacks.add(new CallbackInvoke(memCallbacks[3], MemoryTool.promptSearch()));
-        callbacks.add(new CallbackInvoke(memCallbacks[4], MemoryTool.promptList()));
-        callbacks.add(new CallbackInvoke(memCallbacks[5], MemoryTool.promptDelete()));
-        callbacks.add(new CallbackInvoke(memCallbacks[6], MemoryTool.promptValidate()));
+        if (MemoryToolSupport.isEnabled()) {
+            ToolCallback[] memCallbacks = ToolCallbacks.from(new MemoryTool());
+            callbacks.add(new CallbackInvoke(memCallbacks[0], MemoryTool.promptGet()));
+            callbacks.add(new CallbackInvoke(memCallbacks[1], MemoryTool.promptAppend()));
+            callbacks.add(new CallbackInvoke(memCallbacks[2], MemoryTool.promptWrite()));
+            callbacks.add(new CallbackInvoke(memCallbacks[3], MemoryTool.promptSearch()));
+            callbacks.add(new CallbackInvoke(memCallbacks[4], MemoryTool.promptList()));
+            callbacks.add(new CallbackInvoke(memCallbacks[5], MemoryTool.promptDelete()));
+            callbacks.add(new CallbackInvoke(memCallbacks[6], MemoryTool.promptValidate()));
+            log.info("Registered memory_* tools (memory.enabled=true)");
+        } else {
+            log.info("Skip memory_* registration: memory.enabled=false");
+        }
         callbacks.add(new CallbackInvoke(ToolCallbacks.from(new TodoGetTool())[0], TodoGetTool.prompt()));
         callbacks.add(new CallbackInvoke(ToolCallbacks.from(new TodoAddTool())[0], TodoAddTool.prompt()));
         callbacks.add(new CallbackInvoke(ToolCallbacks.from(new TodoDelTool())[0], TodoDelTool.prompt()));

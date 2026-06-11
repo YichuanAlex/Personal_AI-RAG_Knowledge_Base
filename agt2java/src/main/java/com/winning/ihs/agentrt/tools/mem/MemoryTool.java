@@ -180,11 +180,16 @@ public class MemoryTool {
         return MemoryService.INSTANCE;
     }
 
+    private static Map<String, Object> disabledResult() {
+        return Map.of("code", 403, "message", "Memory is disabled (agentrt.memory.enabled=false)");
+    }
+
     @Tool(name = "memory_get", description = "Read a memory entry by directory, userId, and path")
     public Map<String, Object> memoryGet(
             @ToolParam(description = "Memory directory") String directory,
             @ToolParam(description = "User ID", required = false) String userId,
             @ToolParam(description = "Memory path/key") String path) {
+        if (!MemoryToolSupport.isEnabled()) return disabledResult();
         log.info("=== Tool call: memory_get === dir={}, path={}", directory, path);
         try {
             var memory = svc().get(directory, effectiveUserId(userId), path);
@@ -206,6 +211,7 @@ public class MemoryTool {
             @ToolParam(description = "Content to append") String content,
             @ToolParam(description = "Memory type (USER_IDENTITY/USER_PREFERENCE/EMOTION/PROJECT_FACT/PROJECT_PROCEDURE/PROJECT_OVERVIEW/FEEDBACK_DETAIL), auto-inferred if omitted", required = false) String type,
             @ToolParam(description = "Short description of this memory entry", required = false) String description) {
+        if (!MemoryToolSupport.isEnabled()) return disabledResult();
         log.info("=== Tool call: memory_append === dir={}, path={}, type={}", directory, path, type);
         try {
             MemoryType inferredType = inferType(type, path, content);
@@ -228,6 +234,7 @@ public class MemoryTool {
             @ToolParam(description = "Content to write") String content,
             @ToolParam(description = "Memory type (USER_IDENTITY/USER_PREFERENCE/EMOTION/PROJECT_FACT/PROJECT_PROCEDURE/PROJECT_OVERVIEW/FEEDBACK_DETAIL), auto-inferred if omitted", required = false) String type,
             @ToolParam(description = "Short description of this memory entry", required = false) String description) {
+        if (!MemoryToolSupport.isEnabled()) return disabledResult();
         log.info("=== Tool call: memory_write === dir={}, path={}, type={}", directory, path, type);
         try {
             MemoryType inferredType = inferType(type, path, content);
@@ -256,6 +263,7 @@ public class MemoryTool {
             @ToolParam(description = "User ID", required = false) String userId,
             @ToolParam(description = "Maximum results to return, defaults to 10", required = false) Integer maxResults,
             @ToolParam(description = "Minimum similarity score threshold, defaults to 0.5", required = false) Double minScore) {
+        if (!MemoryToolSupport.isEnabled()) return disabledResult();
         log.info("=== Tool call: memory_search === query={}", query);
         try {
             int max = maxResults != null ? maxResults : 10;
@@ -272,6 +280,7 @@ public class MemoryTool {
     public Map<String, Object> memoryList(
             @ToolParam(description = "Memory directory") String directory,
             @ToolParam(description = "User ID", required = false) String userId) {
+        if (!MemoryToolSupport.isEnabled()) return disabledResult();
         log.info("=== Tool call: memory_list === dir={}", directory);
         try {
             List<String> paths = svc().listPaths(directory, effectiveUserId(userId));
@@ -287,6 +296,7 @@ public class MemoryTool {
             @ToolParam(description = "Memory directory") String directory,
             @ToolParam(description = "User ID", required = false) String userId,
             @ToolParam(description = "Memory path/key to delete") String path) {
+        if (!MemoryToolSupport.isEnabled()) return disabledResult();
         log.info("=== Tool call: memory_delete === dir={}, path={}", directory, path);
         try {
             svc().remove(directory, effectiveUserId(userId), path);
@@ -302,6 +312,7 @@ public class MemoryTool {
             @ToolParam(description = "File path referenced by the memory (to check existence)", required = false) String filePath,
             @ToolParam(description = "Memory path/key") String memoryPath,
             @ToolParam(description = "Age in days since last update") String ageDays) {
+        if (!MemoryToolSupport.isEnabled()) return disabledResult();
         log.info("=== Tool call: memory_validate === memoryPath={}, ageDays={}", memoryPath, ageDays);
         try {
             boolean stale = false;

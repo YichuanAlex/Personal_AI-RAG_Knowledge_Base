@@ -42,6 +42,39 @@ class McpClientServiceAsyncInitTest {
     }
 
     @Test
+    void initRegistersOnlyConnectDeferredUntilInitAll() throws Exception {
+        originalMcpConfigs = getCurrentMcpConfigs();
+
+        McpConfig config = new McpConfig();
+        config.setEnabled(true);
+        config.setType("remote");
+        config.setUrl("http://127.0.0.1:1/mcp");
+        McpConfig.McpRetryConfig retry = new McpConfig.McpRetryConfig();
+        retry.setEnabled(false);
+        config.setRetry(retry);
+
+        Map<String, McpConfig> testConfigs = new LinkedHashMap<>();
+        testConfigs.put("slow-fail", config);
+        MCP_FIELD.set(AgentRTProp.INSTANCE, testConfigs);
+
+        CountDownLatch backgroundStarted = new CountDownLatch(1);
+        service = new McpClientService() {
+            @Override
+            public McpClientInfo connect(String name) {
+                backgroundStarted.countDown();
+                throw new RuntimeException("simulated connect failure");
+            }
+        };
+
+        service.init();
+        assertThat(backgroundStarted.await(200, TimeUnit.MILLISECONDS)).isFalse();
+
+        service.initAll();
+        assertThat(backgroundStarted.await(1, TimeUnit.SECONDS)).isTrue();
+        assertThat(waitForStatus("slow-fail", "failed", 3000)).isTrue();
+    }
+
+    @Test
     void initAllShouldNotBlockOrThrowWhenConnectFailsInBackground() throws Exception {
         originalMcpConfigs = getCurrentMcpConfigs();
 

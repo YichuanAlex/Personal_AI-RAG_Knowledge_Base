@@ -15,6 +15,8 @@ import java.util.*;
 import java.util.concurrent.*;
 import java.util.stream.Collectors;
 import org.springframework.context.annotation.DependsOn;
+import org.springframework.context.event.EventListener;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.stereotype.Service;
 /**
  * MCP 客户端服务 — MCP 连接管理的核心服务类。
@@ -50,10 +52,28 @@ public class McpClientService {
     private final ConcurrentHashMap<String, Long> connectCooldownUntil = new ConcurrentHashMap<>();
 
     @PostConstruct
-    public void init() { initAll(); } // Spring 生命周期回调 — 初始化所有 MCP 服务端
-    /** 初始化所有已配置的 MCP 服务端 — 先合并数字空间声明，再异步连接（不阻塞启动）。 */
+    public void init() {
+        registerMcpFromDgSpace();
+    }
+
+    /** Web 容器就绪后再连 remote MCP，避免嵌入式同端口（如 mcpserver-mdt :8091/mcp）启动竞态。 */
+    @EventListener(ApplicationReadyEvent.class)
+    public void onApplicationReady() {
+        scheduleConnectAll();
+    }
+
+    /** 注册数字空间 MCP 并调度连接（显式 warm-up / 测试用）。 */
     public void initAll() {
+        registerMcpFromDgSpace();
+        scheduleConnectAll();
+    }
+
+    private void registerMcpFromDgSpace() {
         McpDgSpaceBootstrap.registerAllFromDgSpace();
+    }
+
+    /** 为所有已启用 MCP 调度后台连接（不阻塞调用线程）。 */
+    private void scheduleConnectAll() {
         Map<String, McpConfig> mcpConfigs = AgentRTProp.INSTANCE.getMcp();
         if (mcpConfigs == null || mcpConfigs.isEmpty()) {
             log.info("No MCP servers configured");
