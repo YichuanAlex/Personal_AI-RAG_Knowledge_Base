@@ -43,7 +43,6 @@ public class ConfigController {
                 "memoryEnabled", props.getMemory().isEnabled(),
                 "compactionAuto", props.getCompaction().isAuto(),
                 "storeMode", props.getStore().getModeName(),
-                "deploymentMode", props.getDeployment().getMode(),
                 "ui", Map.of(
                         "timeline", Map.of(
                                 "expandShellTools", props.getUi().getTimeline().isExpandShellTools(),

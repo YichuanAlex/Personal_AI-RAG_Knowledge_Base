@@ -35,7 +35,7 @@ public class SystemController {
 
     /**
      * GET /system/config — 获取全局配置，对齐 TS global.config.get。
-     * 返回包含更多全局级字段的配置（server, deployment 等）。
+     * 返回包含更多全局级字段的配置（server, store 等）。
      */
     @GetMapping("/config")
     public Result<Map<String, Object>> getConfig() {

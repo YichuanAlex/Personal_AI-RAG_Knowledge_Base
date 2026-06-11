@@ -67,6 +67,6 @@ public class JobRuntimeCoordinator {
     }
 
     private boolean isCluster() {
-        return "cluster".equalsIgnoreCase(AgentRTProp.INSTANCE.getDeployment().getMode());
+        return AgentRTProp.INSTANCE.getStore().isDb();
     }
 }

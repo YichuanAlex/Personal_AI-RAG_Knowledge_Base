@@ -1,6 +1,6 @@
 package com.winning.ihs.agentrt.tools.fs;
 
-import com.winning.ihs.agentrt.testsupport.AgentRTPropTestSupport;
+import com.winning.ihs.agentrt.core.config.AgentRTPropTestSupport;
 import org.junit.jupiter.api.*;
 import com.winning.ihs.agentrt.tools.base.ToolInfo;
 import org.junit.jupiter.api.io.TempDir;

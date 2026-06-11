@@ -50,7 +50,7 @@ class SystemControllerTest {
             assertThat(result.getCode()).isEqualTo(200);
             assertThat(result.getData()).containsKey("defaultAgent");
             assertThat(result.getData()).containsKey("defaultModel");
-            assertThat(result.getData()).containsKey("deploymentMode");
+            assertThat(result.getData()).containsKey("storeMode");
             assertThat(result.getData()).containsKey("server");
         }
     }
