@@ -117,12 +117,7 @@ public class ChatModelFactory {
             apiKey != null ? apiKey.substring(0, Math.min(8, apiKey.length())) + "..." : "null", defaultModelId,
             hasThinkingModel);
 
-        ChatModel result = chatModel;
-        if (AgentRTProp.INSTANCE.getLogs().getLlm().isChatModel()) {
-            result = new LoggingChatModel(chatModel);
-            log.info("LoggingChatModel wrapper enabled for {}", providerId);
-        }
-        return result;
+        return chatModel;
     }
 
     private String resolveApiKey(String apiKey, String providerId) {

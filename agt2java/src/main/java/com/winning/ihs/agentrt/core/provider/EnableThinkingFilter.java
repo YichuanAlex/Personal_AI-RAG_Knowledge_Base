@@ -68,20 +68,13 @@ class EnableThinkingFilter implements ExchangeFilterFunction {
 
                                     // 如果 HTTP 日志开关打开，记录原始请求 JSON
                                     if (logHttp) {
-                                        String reqJson = new String(originalBytes, java.nio.charset.StandardCharsets.UTF_8);
                                         String safeHeaders = request.headers().entrySet().stream()
                                                 .filter(e -> !e.getKey().equalsIgnoreCase("Authorization"))
                                                 .map(e -> e.getKey() + "=" + e.getValue())
                                                 .collect(java.util.stream.Collectors.joining("; "));
-                                        httpLog.info("[LLM-HTTP-REQ-STREAM] method={} url={} headers=[{}] body={}",
-                                                request.method().name(), url, safeHeaders, truncate(reqJson, 50000));
-                                        // 控制台输出格式化 JSON，方便开发调试
-//                                        try {
-//                                            Object jsonObj = mapper.readValue(originalBytes, Object.class);
-//                                            System.out.println(mapper.writerWithDefaultPrettyPrinter().writeValueAsString(jsonObj));
-//                                        } catch (Exception e) {
-//                                            System.out.println(reqJson);
-//                                        }
+                                        httpLog.info("[LLM-HTTP-REQ-STREAM] method={} url={} headers=[{}]",
+                                                request.method().name(), url, safeHeaders);
+                                        LlmHttpLogFormatter.logPrettyBody("[LLM-HTTP-REQ-STREAM-BODY]", originalBytes);
                                     }
 
                                     Map<String, Object> map = mapper.readValue(originalBytes,
@@ -122,12 +115,6 @@ class EnableThinkingFilter implements ExchangeFilterFunction {
         }
 
         return responseMono;
-    }
-
-    private static String truncate(String text, int maxLen) {
-        if (text == null) return "";
-        if (text.length() <= maxLen) return text;
-        return text.substring(0, maxLen) + "...(truncated)";
     }
 
     /**

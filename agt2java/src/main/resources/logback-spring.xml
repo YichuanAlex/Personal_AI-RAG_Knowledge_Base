@@ -50,18 +50,11 @@
     <!-- reactor-netty HTTP 客户端日志（LLM 请求调试时在 application.yml 中改为 DEBUG） -->
     <logger name="reactor.netty.http.client" level="INFO"/>
 
-    <!-- ===== Appender: LLM ChatModel 日志 — 独立文件 ===== -->
-    <appender name="LLM_CHATMODEL_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
-        <file>${LOG_DIR}/../llm/chatmodel.log</file>
+    <!-- LLM HTTP 控制台：仅输出报文内容，便于阅读多行 JSON -->
+    <appender name="LLM_HTTP_CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
         <encoder>
-            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] - %msg%n</pattern>
+            <pattern>%cyan(%msg%n)</pattern>
         </encoder>
-        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
-            <fileNamePattern>${LOG_DIR}/../llm/%d{yyyy-MM-dd}/chatmodel.%i.gz</fileNamePattern>
-            <maxFileSize>200MB</maxFileSize>
-            <maxHistory>30</maxHistory>
-            <totalSizeCap>5GB</totalSizeCap>
-        </rollingPolicy>
     </appender>
 
     <!-- ===== Appender: LLM HTTP 报文日志 — 独立文件 ===== -->
@@ -78,16 +71,10 @@
         </rollingPolicy>
     </appender>
 
-    <!-- LLM 调用日志（ChatModel 装饰器 — 由 logs.llm.chatModel 开关控制） -->
-    <logger name="llm.chatmodel" level="DEBUG" additivity="false">
-        <appender-ref ref="LLM_CHATMODEL_FILE"/>
-        <appender-ref ref="CONSOLE"/>
-    </logger>
-
     <!-- LLM HTTP 原始报文日志（HTTP 拦截器 — 由 logs.llm.http 开关控制） -->
-    <logger name="llm.http" level="DEBUG" additivity="false">
+    <logger name="llm.http" level="INFO" additivity="false">
         <appender-ref ref="LLM_HTTP_FILE"/>
-        <appender-ref ref="CONSOLE"/>
+        <appender-ref ref="LLM_HTTP_CONSOLE"/>
     </logger>
 
     <!-- ===== 根 Logger ===== -->

@@ -19,13 +19,10 @@ public class LogsConfig {
         public void setFilename(String filename) { this.filename = filename; }
     }
 
-    /** LLM 调用日志配置 — 控制大模型请求的日志观察开关 */
+    /** LLM HTTP 报文日志配置 */
     public static class LlmLogConfig {
-        private boolean chatModel = false;
         private boolean http = false;
 
-        public boolean isChatModel() { return chatModel; }
-        public void setChatModel(boolean chatModel) { this.chatModel = chatModel; }
         public boolean isHttp() { return http; }
         public void setHttp(boolean http) { this.http = http; }
     }
