@@ -1,4 +1,4 @@
-package com.winning.ihs.agentrt.base.jpa;
+package com.winning.ihs.agentrt.base.convert;
 
 import com.winning.ihs.agentrt.base.utils.AgentRtTime;
 import jakarta.persistence.AttributeConverter;
