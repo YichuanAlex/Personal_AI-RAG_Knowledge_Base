@@ -376,6 +376,10 @@ function createSessionPageHandlers(
 
     abortSession: async () => {
       if (deps.skipPromptAbort?.()) return
+      const sid = getPromptSubmitRuntime().sessionId
+      if (sid) {
+        deps.onSessionAbort?.({ sessionId: sid })
+      }
       await deps.promptSubmitHandler.abort(getPromptSubmitRuntime())
     },
   }
