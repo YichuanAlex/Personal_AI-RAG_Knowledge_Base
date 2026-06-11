@@ -6,7 +6,6 @@ import org.slf4j.LoggerFactory;
 import com.winning.ihs.agentrt.msg.part.ToolState;
 
 import com.winning.ihs.agentrt.base.service.MessageService;
-import com.winning.ihs.agentrt.base.model.MessageInfo;
 import com.winning.ihs.agentrt.msg.core.MessageCreate;
 import com.winning.ihs.agentrt.chat.core.PromptService;
 import com.winning.ihs.agentrt.chat.input.RunSubtaskInput;
@@ -83,8 +82,6 @@ public class LoopSubtask {
                 ChatMessage rejectMsg = MessageCreate.createAssistantMessage(sessionId, taskModelId, "wxp-dashscope");
                 rejectMsg.getInfo().setAgent(taskAgent);
                 rejectMsg.getInfo().setFinish("tool-calls");
-                MessageService.INSTANCE.getOrCreateSessionMessages(sessionId);
-                MessageService.INSTANCE.getMessages(sessionId).add(rejectMsg);
                 MessagePart rejectPart = MessagePart.builder()
                         .type(MsgPartType.TOOL).id("part_tool_task_" + System.nanoTime())
                         .sessionID(sessionId).messageID(rejectMsg.getInfo().getId())
@@ -95,10 +92,12 @@ public class LoopSubtask {
                                 System.currentTimeMillis()))
                         .build();
                 rejectMsg.getParts().add(rejectPart);
+                // 写穿透：组装完成后整体落库 + 入缓存
+                MessageService.INSTANCE.addMessage(sessionId, rejectMsg);
                 ChatMessage continueMsg = MessageCreate.createUserMessage(sessionId,
                         "The subtask was rejected due to depth limit. Continue with your task.");
                 continueMsg.getParts().get(0).setSynthetic(true);
-                MessageService.INSTANCE.getMessages(sessionId).add(continueMsg);
+                MessageService.INSTANCE.addMessage(sessionId, continueMsg);
                 return;
             }
         }
@@ -108,8 +107,6 @@ public class LoopSubtask {
                 "wxp-dashscope");
         subtaskAssistantMsg.getInfo().setAgent(taskAgent);
         subtaskAssistantMsg.getInfo().setFinish("tool-calls");
-        MessageService.INSTANCE.getOrCreateSessionMessages(sessionId);
-        MessageService.INSTANCE.getMessages(sessionId).add(subtaskAssistantMsg);
 
         // Create ToolPart (running state) on the assistant message
         MessagePart toolPart = MessagePart.builder()
@@ -122,6 +119,8 @@ public class LoopSubtask {
                 .state(ToolState.running(Map.of("prompt", taskPrompt)))
                 .build();
         subtaskAssistantMsg.getParts().add(toolPart);
+        // 写穿透：组装好 running toolPart 后整体落库 + 入缓存
+        MessageService.INSTANCE.addMessage(sessionId, subtaskAssistantMsg);
 
         // Create child session — use pre-generated ID from TaskTool if provided (enables frontend navigation)
         String childSessionId = (input.childSessionId != null && !input.childSessionId.isEmpty())
@@ -149,6 +148,7 @@ public class LoopSubtask {
                 log.warn(timeoutMsg);
                 toolPart.setState(ToolState.error(
                         Map.of("prompt", taskPrompt), timeoutMsg, toolPart.getState().getStartTime()));
+                MessageService.INSTANCE.updatePart(toolPart); // 写穿透：落库 toolPart 状态变更
                 appendContinueMessage(sessionId);
                 return;
             } catch (ExecutionException ee) {
@@ -170,12 +170,14 @@ public class LoopSubtask {
             toolPart.setState(ToolState.completed(
                     Map.of("prompt", taskPrompt), childResult, "Subtask", null,
                     toolPart.getState().getStartTime()));
+            MessageService.INSTANCE.updatePart(toolPart); // 写穿透：落库 toolPart 完成状态
             log.info("Subtask completed for session {} (child={})", sessionId, childSessionId);
 
         } catch (Exception e) {
             log.error("Subtask execution error for session {}: {}", sessionId, e.getMessage(), e);
             toolPart.setState(ToolState.error(
                     Map.of("prompt", taskPrompt), e.getMessage(), toolPart.getState().getStartTime()));
+            MessageService.INSTANCE.updatePart(toolPart); // 写穿透：落库 toolPart 错误状态
         } finally {
             // === P0-3: 注销父子会话关系 ===
             SessionHierarchy.INSTANCE.unregister(childSessionId);
@@ -190,7 +192,7 @@ public class LoopSubtask {
         ChatMessage continueMsg = MessageCreate.createUserMessage(sessionId,
                 "Summarize the task tool output above and continue with your task.");
         continueMsg.getParts().get(0).setSynthetic(true);
-        MessageService.INSTANCE.getMessages(sessionId).add(continueMsg);
+        MessageService.INSTANCE.addMessage(sessionId, continueMsg);
     }
 
     /** 从 AgentInfo.options 解析超时配置，默认 300s */

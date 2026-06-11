@@ -77,9 +77,8 @@ public class LoopCompact {
             summaryMsg.getInfo().setSummary(true);
             summaryMsg.getParts().add(MessagePart.textPart(
                     "part_" + System.nanoTime(), sessionId, summaryMsg.getInfo().getId(), summary));
-            MessageService.INSTANCE.getOrCreateSessionMessages(sessionId);
-            List<ChatMessage> sessionMsgs = MessageService.INSTANCE.getMessages(sessionId);
-            sessionMsgs.add(summaryMsg);
+            // 写穿透：组装完成后整体落库 + 入缓存（替代直接改缓存列表）
+            MessageService.INSTANCE.addMessage(sessionId, summaryMsg);
 
             AgentRTProp props = AgentRTProp.INSTANCE;
             boolean isAuto = props.getCompaction().isAuto();
@@ -90,7 +89,7 @@ public class LoopCompact {
             if (isAuto) {
                 ChatMessage continueMsg = MessageCreate.createUserMessage(sessionId, "Continue if you have next steps");
                 continueMsg.getParts().get(0).setSynthetic(true);
-                sessionMsgs.add(continueMsg);
+                MessageService.INSTANCE.addMessage(sessionId, continueMsg);
             }
 
             return CompactResult.CONTINUE;

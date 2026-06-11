@@ -8,6 +8,7 @@ import com.winning.ihs.agentrt.base.utils.AgentRtTime;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
 
@@ -49,7 +50,7 @@ public class MessagePersistenceService {
                 }
             }
         }
-        cacheManager.getCache().computeIfAbsent(sessionId, k -> new ArrayList<>()).add(message);
+        cacheManager.append(sessionId, message);
         log.debug("Added message {} to session {} ({} parts)", message.getInfo().getId(), sessionId, message.getParts().size());
     }
 
@@ -63,7 +64,7 @@ public class MessagePersistenceService {
                 Storage.write(new String[]{"message", info.getSessionId(), info.getId()}, info);
             }
         }
-        List<ChatMessage> msgs = cacheManager.getCache().get(info.getSessionId());
+        List<ChatMessage> msgs = cacheManager.peek(info.getSessionId());
         if (msgs != null) {
             for (ChatMessage msg : msgs) {
                 if (msg.getInfo().getId().equals(info.getId())) {
@@ -147,18 +148,36 @@ public class MessagePersistenceService {
             }
             MapperHolder.INSTANCE.messageMapper.deleteMessagesBySession(sessionId);
         }
-        cacheManager.getCache().remove(sessionId);
+        cacheManager.invalidate(sessionId);
     }
 
     /**
      * 全量替换会话消息 — 先删除旧记录，再逐条写入新记录。
-     * 用于压缩管道替换消息列表后的 DB 同步。
+     * 用于压缩管道替换消息列表后的持久化同步。
+     *
+     * <p>cluster：在单一事务内「删旧 + 写新」，避免中途失败留下半套数据；
+     * standalone：删除旧 message/part 文件并写入新文件，保证压缩结果落盘（重启不丢）。
      */
+    @Transactional
     public void replaceSessionMessages(String sessionId, List<ChatMessage> newMessages) {
         if (Storage.isStandalone()) {
-            return; // standalone 模式无 DB
+            // standalone：删旧文件 + 写新文件
+            for (String[] msgKey : Storage.list(new String[]{"message", sessionId})) {
+                String msgId = msgKey[msgKey.length - 1];
+                for (String[] partKey : Storage.list(new String[]{"part", msgId})) {
+                    Storage.remove(partKey);
+                }
+                Storage.remove(msgKey);
+            }
+            for (ChatMessage msg : newMessages) {
+                Storage.write(new String[]{"message", sessionId, msg.getInfo().getId()}, msg.getInfo());
+                for (MessagePart part : msg.getParts()) {
+                    Storage.write(new String[]{"part", part.getMessageID(), part.getId()}, part);
+                }
+            }
+            return;
         }
-        // 1. 仅从 DB 删除旧记录，不清除缓存（缓存已由 cacheManager.replaceMessages 写入新数据）
+        // cluster：事务内删旧 + 逐条写新
         List<MessageInfo> rows = MapperHolder.INSTANCE.messageMapper.listMessageRows(sessionId);
         if (rows != null) {
             for (MessageInfo row : rows) {
@@ -166,7 +185,6 @@ public class MessagePersistenceService {
             }
         }
         MapperHolder.INSTANCE.messageMapper.deleteMessagesBySession(sessionId);
-        // 2. 逐条写入新记录到 DB
         for (ChatMessage msg : newMessages) {
             MapperHolder.INSTANCE.messageMapper.insertMessageRow(toMessageRow(msg.getInfo(), true));
             for (MessagePart part : msg.getParts()) {
@@ -174,29 +192,6 @@ public class MessagePersistenceService {
             }
         }
         touchSession(sessionId);
-    }
-
-    public void flushSessionToDb(String sessionId) {
-        if (Storage.isStandalone()) {
-            return;
-        }
-        List<ChatMessage> msgs = cacheManager.getCache().get(sessionId);
-        if (msgs == null) {
-            return;
-        }
-        for (ChatMessage msg : msgs) {
-            MessageInfo existing = MapperHolder.INSTANCE.messageMapper.getMessageRow(msg.getInfo().getId());
-            if (existing == null) {
-                MapperHolder.INSTANCE.messageMapper.insertMessageRow(toMessageRow(msg.getInfo(), true));
-                touchSession(sessionId);
-            } else {
-                MapperHolder.INSTANCE.messageMapper.updateMessageRow(toMessageRow(msg.getInfo(), false));
-                touchSession(sessionId);
-            }
-            for (MessagePart part : msg.getParts()) {
-                partPersistence.upsertPartToDb(part);
-            }
-        }
     }
 
     private List<ChatMessage> loadStandaloneMessages(String sessionId) {
