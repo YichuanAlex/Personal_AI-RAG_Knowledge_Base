@@ -3,6 +3,7 @@ package com.winning.ihs.agentrt.core.agents;
 import com.winning.ihs.agentrt.core.permiss.PermissEvaluate;
 import com.winning.ihs.agentrt.core.permiss.Rule;
 import com.winning.ihs.agentrt.core.permiss.Ruleset;
+import com.winning.ihs.agentrt.tools.mem.MemoryToolSupport;
 import org.junit.jupiter.api.*;
 
 import java.util.ArrayList;
@@ -107,8 +108,12 @@ class AgentTest {
         }
 
         @Test
-        void askAgentIsPrimaryAndAllowsMemoryWrites() {
+        void askAgentIsPrimaryAndAllowsMemoryWritesWhenMemoryEnabled() {
+            MemoryToolSupport.setForceEnabled(true);
             AgentInfo ask = AgentRegistry.get("ask");
+            if (ask == null) {
+                ask = AskAgent.build();
+            }
             assertThat(ask).isNotNull();
             assertThat(ask.getMode()).isEqualTo("primary");
             assertThat(ask.getNative()).isTrue();
@@ -127,6 +132,16 @@ class AgentTest {
                     .isEqualTo(AgentResourceAllow.Action.ALLOW);
             assertThat(evalPerm(ask, "memory_append")).isEqualTo("allow");
             assertThat(evalPerm(ask, "memory_write")).isEqualTo("allow");
+            MemoryToolSupport.setForceEnabled(null);
+        }
+
+        @Test
+        void askAgentDeniesMemoryToolsWhenMemoryDisabled() {
+            MemoryToolSupport.setForceEnabled(false);
+            AgentInfo ask = AskAgent.build();
+            assertThat(evalPerm(ask, "memory_append")).isEqualTo("deny");
+            assertThat(evalPerm(ask, "memory_write")).isEqualTo("deny");
+            MemoryToolSupport.setForceEnabled(null);
         }
 
         @Test

@@ -11,6 +11,7 @@ import com.winning.ihs.agentrt.core.mcpsdk.McpToolKeys;
 import com.winning.ihs.agentrt.core.bundle.BundleScopeService;
 import com.winning.ihs.agentrt.core.bundle.BundleRuntime;
 import com.winning.ihs.agentrt.tools.cli.CliToolService;
+import com.winning.ihs.agentrt.tools.mem.MemoryToolSupport;
 import org.springframework.ai.tool.ToolCallback;
 
 import java.util.ArrayList;
@@ -41,6 +42,9 @@ public class ToolResolver {
     public static List<ToolCallback> resolveToolCallbacks(AgentInfo agent, PromptTemplate template,
                                                            List<ToolCallback> builtinToolCallbacks) {
         List<ToolCallback> callbacks = new ArrayList<>(builtinToolCallbacks);
+        if (!MemoryToolSupport.isEnabled()) {
+            callbacks.removeIf(cb -> MemoryToolSupport.isMemoryTool(cb.getToolDefinition().name()));
+        }
 
         int mcpToolCount = 0;
         Set<String> injectedMcpToolNames = Set.of();

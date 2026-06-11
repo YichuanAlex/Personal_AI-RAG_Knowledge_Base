@@ -1,7 +1,9 @@
 package com.winning.ihs.agentrt.core.agents;
 
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
+import com.winning.ihs.agentrt.tools.mem.MemoryToolSupport;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -59,6 +61,15 @@ public class AskAgent {
     /** 构建 AgentInfo */
     public static AgentInfo build() {
         String lang = AgentRTProp.INSTANCE.getLanguage();
+        List<String> allow = new ArrayList<>(List.of(
+                "invalid", "skill", "bash", "question",
+                "grep", "glob", "list", "read",
+                "webfetch", "websearch", "code_search",
+                "todo_get", "todo_add", "todo_del",
+                "db_query"));
+        if (MemoryToolSupport.isEnabled()) {
+            allow.addAll(List.of("memory_get", "memory_search", "memory_append", "memory_write"));
+        }
         return AgentInfo.builder()
                 .name("ask")
                 .displayName("zh".equals(lang) ? DISPLAY_NAME_ZH : DISPLAY_NAME_EN)
@@ -69,13 +80,7 @@ public class AskAgent {
                 .prompt("zh".equals(lang) ? PROMPT_ZH : PROMPT_EN)
                 .options(Map.of())
                 .tools(ToolsPolicy.builder()
-                        .allow(List.of(
-                                "invalid", "skill", "bash", "question",
-                                "grep", "glob", "list", "read",
-                                "webfetch", "websearch", "code_search",
-                                "todo_get", "todo_add", "todo_del",
-                                "db_query",
-                                "memory_get", "memory_search", "memory_append", "memory_write"))
+                        .allow(allow)
                         .deny(List.of("*"))
                         .ask(List.of())
                         .build())
