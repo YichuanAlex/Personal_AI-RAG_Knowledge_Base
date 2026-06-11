@@ -92,22 +92,23 @@ public final class McpRuntimeRegistry {
         boolean connected = "connected".equals(status);
         boolean fingerprintMatch = fp.equals(CONNECTED_FINGERPRINTS.get(name));
 
-        if (connected && fingerprintMatch && !dgSpace) {
-            return;
-        }
         if (connected && fingerprintMatch) {
             return;
         }
 
-//        try {
-//            McpClientService.INSTANCE.connect(name);
-//            if ("connected".equals(McpClientService.INSTANCE.getStatusMap().get(name))) {
-//                CONNECTED_FINGERPRINTS.put(name, fp);
-//                log.info("Connected scoped MCP {} from {} (dgspace={})", name, resource.bundleId(), dgSpace);
-//            }
-//        } catch (Exception e) {
-//            log.warn("Failed to connect scoped MCP {} from {}: {}", name, resource.bundleId(), e.getMessage());
-//        }
+        // 数字空间覆盖导致配置变化：异步强制重连，不阻塞对话线程
+        if (connected && !fingerprintMatch) {
+            McpClientService.INSTANCE.scheduleConnect(name, true);
+            log.debug("Scheduled MCP {} reconnect after dgspace config change (bundle={})", name, resource.bundleId());
+            return;
+        }
+
+        // 已在连接、重连或已失败：交给后台任务 / McpReconnectManager，不在热路径重试
+        if ("connecting".equals(status) || "reconnecting".equals(status) || "failed".equals(status)) {
+            return;
+        }
+
+        McpClientService.INSTANCE.scheduleConnect(name, false);
     }
 
     public static void clearFingerprintsForTest() {

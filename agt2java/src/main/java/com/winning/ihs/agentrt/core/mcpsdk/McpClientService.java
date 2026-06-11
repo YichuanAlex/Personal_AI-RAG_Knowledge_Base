@@ -39,9 +39,19 @@ public class McpClientService {
     private final McpConnectionManager connectionManager;   // 连接管理器 — 处理底层连接操作
     private final McpReconnectManager reconnectManager;     // 重连管理器 — 处理断线重连逻辑
     private final McpCapabilityHub capabilityHub;         // 能力中枢 — 聚合工具/提示/资源 + 执行工具调用
+    /** 后台连接线程池 — 启动与会话热路径均不阻塞请求线程 */
+    private final ExecutorService connectExecutor =
+            Executors.newCachedThreadPool(r -> {
+                Thread t = new Thread(r, "mcp-connect");
+                t.setDaemon(true);
+                return t;
+            });
+    private final ConcurrentHashMap<String, Boolean> connectInFlight = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<String, Long> connectCooldownUntil = new ConcurrentHashMap<>();
+
     @PostConstruct
     public void init() { initAll(); } // Spring 生命周期回调 — 初始化所有 MCP 服务端
-    /** 初始化所有已配置的 MCP 服务端 — 先合并数字空间声明，再连接（失败则安排重连）。 */
+    /** 初始化所有已配置的 MCP 服务端 — 先合并数字空间声明，再异步连接（不阻塞启动）。 */
     public void initAll() {
         McpDgSpaceBootstrap.registerAllFromDgSpace();
         Map<String, McpConfig> mcpConfigs = AgentRTProp.INSTANCE.getMcp();
@@ -53,31 +63,66 @@ public class McpClientService {
             String name = entry.getKey();
             McpConfig config = entry.getValue();
             if (!config.isEnabled()) {
-                statusMap.put(name, "disabled"); // 标记为已禁用
+                statusMap.put(name, "disabled");
                 log.info("MCP server {} is disabled", name);
                 continue;
             }
             if ("connected".equals(statusMap.get(name))) {
                 continue;
             }
-            try {
-                connect(name);
-                McpRuntimeRegistry.recordConnectedFingerprint(name);
-                log.info("MCP server {} initialized successfully", name);
-            } catch (Exception e) {
-                McpConfig.McpRetryConfig retry = config.getRetry();
-                if (retry != null && retry.isEnabled()) {
-                    statusMap.put(name, "reconnecting");
-                    reconnectManager.initReconnectState(name);
-                    reconnectManager.scheduleReconnect(name, config);
-                    broadcast("mcp.reconnecting", Map.of("name", name, "attempt", 0, "maxAttempts", retry.getMaxAttempts()));
-                    log.info("MCP server {} connection failed, scheduling reconnect (attempt 0)", name);
-                } else {
-                    statusMap.put(name, "failed");
-                    log.error("Failed to initialize MCP server {}: {}", name, e.getMessage());
-                }
+            scheduleConnect(name, false);
+        }
+    }
+
+    /**
+     * 异步连接 MCP — 去重、冷却期内跳过，避免不可达服务拖慢启动或每轮对话。
+     *
+     * @param bypassCooldown 配置指纹变化等场景强制重连时传 true
+     */
+    public void scheduleConnect(String name, boolean bypassCooldown) {
+        if (name == null || name.isBlank()) {
+            return;
+        }
+        McpConfig config = AgentRTProp.INSTANCE.getMcp().get(name);
+        if (config == null || !config.isEnabled()) {
+            return;
+        }
+        if (!bypassCooldown) {
+            Long until = connectCooldownUntil.get(name);
+            if (until != null && System.currentTimeMillis() < until) {
+                return;
             }
         }
+        if (connectInFlight.putIfAbsent(name, Boolean.TRUE) != null) {
+            return;
+        }
+        connectExecutor.submit(() -> {
+            try {
+                statusMap.put(name, "connecting");
+                connect(name);
+                if ("connected".equals(statusMap.get(name))) {
+                    McpRuntimeRegistry.recordConnectedFingerprint(name);
+                    log.info("MCP server {} connected in background", name);
+                }
+            } catch (Exception e) {
+                String current = statusMap.get(name);
+                if (!"connected".equals(current) && !"reconnecting".equals(current)) {
+                    statusMap.put(name, "failed");
+                }
+                long cooldownMs = resolveConnectCooldownMs(config);
+                connectCooldownUntil.put(name, System.currentTimeMillis() + cooldownMs);
+                log.warn("Background MCP connect {} failed (cooldown {}ms): {}", name, cooldownMs, e.getMessage());
+            } finally {
+                connectInFlight.remove(name);
+            }
+        });
+    }
+
+    static long resolveConnectCooldownMs(McpConfig config) {
+        if (config != null && config.getCircuitBreaker() != null) {
+            return Math.max(5_000, config.getCircuitBreaker().getCooldownMs());
+        }
+        return 60_000;
     }
     /** 连接指定 MCP 服务端 — 根据类型选择本地或远程连接方式，失败时安排重连 */
     public McpClientInfo connect(String name) {
@@ -267,10 +312,18 @@ public class McpClientService {
     /** Spring 生命周期回调 — 销毁时关闭所有客户端和重连调度器 */
     @PreDestroy
     public void destroy() {
+        connectExecutor.shutdownNow();
+        connectInFlight.clear();
+        connectCooldownUntil.clear();
         reconnectManager.shutdown();
         clients.forEach((name, client) -> {
             try { client.closeGracefully(); } catch (Exception ex) { /* ignore */ }
         });
+    }
+
+    void clearConnectStateForTest() {
+        connectInFlight.clear();
+        connectCooldownUntil.clear();
     }
     public Map<String, McpSyncClient> getClients() { return clients; }
     public Map<String, String> getStatusMap() { return statusMap; }
