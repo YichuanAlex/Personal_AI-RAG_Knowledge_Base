@@ -1,7 +1,7 @@
 package com.winning.ihs.agentrt.base.model;
 
 import com.winning.ihs.agentrt.core.project.Instance;
-import com.winning.ihs.agentrt.base.jpa.Char19TimestampConverter;
+import com.winning.ihs.agentrt.base.convert.Char19TimestampConverter;
 import jakarta.persistence.*;
 
 import java.nio.file.Paths;

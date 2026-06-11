@@ -1,7 +1,7 @@
 package com.winning.ihs.agentrt.base.model;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.winning.ihs.agentrt.base.jpa.Char19TimestampConverter;
+import com.winning.ihs.agentrt.base.convert.Char19TimestampConverter;
 import jakarta.persistence.Column;
 import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
