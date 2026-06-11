@@ -121,7 +121,9 @@ public class MainLoopRunner {
             log.info("Session {} is busy, queueing for {}ms{}", sessionId, queueTimeoutMs,
                     pendingUserMsg != null ? " (with pending synthetic user message)" : "");
             try {
-                synchronized (stateEntry) { stateEntry.wait(queueTimeoutMs); }
+                synchronized (stateEntry) {
+                    stateEntry.wait(queueTimeoutMs);
+                }
                 if (!stateEntry.busy.compareAndSet(false, true)) {
                     log.warn("Session {} still busy after queue timeout", sessionId);
                     throw new IllegalStateException("Session " + sessionId + " is busy (queue timeout)");
@@ -189,13 +191,14 @@ public class MainLoopRunner {
                         ChatMessage msg = msgs.get(i);
                         MessageInfo info = msg.getInfo();
                         if (lastUser == null && info.getMessageType() == ChatMsgType.USER) lastUser = info;
-                        if (lastAssistant == null && info.getMessageType() == ChatMsgType.ASSISTANT) lastAssistant = info;
+                        if (lastAssistant == null && info.getMessageType() == ChatMsgType.ASSISTANT)
+                            lastAssistant = info;
                         if (lastFinished == null && info.getMessageType() == ChatMsgType.ASSISTANT && info.getFinish() != null)
                             lastFinished = info;
                         if (lastUser != null && lastFinished != null) break;
                         for (MessagePart part : msg.getParts()) {
                             if (part.getType() == MsgPartType.COMPACT ||
-                                part.getType() == MsgPartType.SUBTASK) {
+                                    part.getType() == MsgPartType.SUBTASK) {
                                 tasks.add(part);
                             }
                         }
@@ -345,10 +348,15 @@ public class MainLoopRunner {
                 }
             }
             return null;
+        } catch (Throwable e) {
+            log.error(e.getMessage(), e);
+             throw new IllegalStateException("Session " + sessionId + " queue interrupted");
         } finally {
             // 无论 STOP/COMPACT/SUSPEND/ERROR，都要释放互斥锁。
             stateEntry.busy.set(false); // 释放互斥锁
-            synchronized (stateEntry) { stateEntry.notifyAll(); } // 通知排队等待的线程
+            synchronized (stateEntry) {
+                stateEntry.notifyAll();
+            } // 通知排队等待的线程
             // 保留 promptStates 条目，避免排队线程仍持有 stateEntry 时 requestAbort 误判 idle
             SessionStateTracker.INSTANCE.finish(sessionId); // 结束会话状态追踪
             // On error, prompt_error is already broadcast by the catch block inside the while loop.
