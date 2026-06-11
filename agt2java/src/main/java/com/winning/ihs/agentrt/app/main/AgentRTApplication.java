@@ -1,5 +1,6 @@
 package com.winning.ihs.agentrt.app.main;
 
+import com.winning.ihs.agentrt.autoconfigure.AgentRTEnvironmentInitializer;
 import com.winning.ihs.agentrt.base.logger.LoggingBootstrap;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -18,6 +19,9 @@ public class AgentRTApplication {
 
     public static void main(String[] args) {
         LoggingBootstrap.bootstrapLoggingConfig(args);
-        SpringApplication.run(AgentRTApplication.class, args);
+        SpringApplication app = new SpringApplication(AgentRTApplication.class);
+        // 同模块 IDE/spring-boot:run 时 EPP/Initializer SPI 可能不触发，必须显式注册
+        AgentRTEnvironmentInitializer.register(app);
+        app.run(args);
     }
 }

@@ -27,7 +27,9 @@ public class AgentRTConfigEnvironmentPostProcessor implements EnvironmentPostPro
 
     @Override
     public void postProcessEnvironment(ConfigurableEnvironment environment, SpringApplication application) {
+        System.err.println("[AgentRT-ConfigEPP] SPI invoked, calling applyAgentRtEnvironment");
         AgentRTEnvironmentInitializer.applyAgentRtEnvironment(environment);
+        System.err.println("[AgentRT-ConfigEPP] applyAgentRtEnvironment completed");
     }
 
     static void loadAgentRtProperties(ConfigurableEnvironment environment) {

@@ -26,6 +26,6 @@ class AgentRTConfigEnvironmentPostProcessorTest {
         assertThat(AgentRTProp.INSTANCE.getMemory().getEmbedding().isEnabled()).isFalse();
         assertThat(AgentRTProp.INSTANCE.getMemory().getSchedule().getLongTerm().isEnabled()).isFalse();
         assertThat(AgentRTProp.INSTANCE.getEnabledProviders())
-                .containsExactly("wxp-dashscope", "wxp-copilot");
+                .containsExactly("wxp-dashscope", "embedding-bge");
     }
 }

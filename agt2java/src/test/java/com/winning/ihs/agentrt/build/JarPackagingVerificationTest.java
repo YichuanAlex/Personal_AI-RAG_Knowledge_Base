@@ -56,7 +56,7 @@ class JarPackagingVerificationTest {
 
             assertThat(jar.getEntry(prefix + "agentrt/agentrt-default.properties")).isNotNull();
             assertThat(readEntry(jar, prefix + "agentrt/agentrt-default.properties"))
-                    .contains("agentrt.llm.openai.api-key");
+                    .contains("agentrt.provider.wxp-dashscope.options.apiKey");
             assertThat(jar.getEntry(prefix + "agentrt/agentrt-standalone.properties")).isNotNull();
             assertThat(readEntry(jar, prefix + "agentrt/agentrt-standalone.properties")).contains("server.port=5700");
             assertThat(jar.getEntry(prefix + "agentrt/agentrt-embedded.properties")).isNotNull();

@@ -2,6 +2,7 @@ package com.winning.ihs.agentrt.config;
 
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.config.PropertiesConfigurationBinder;
+import com.winning.ihs.agentrt.testsupport.AgentRTPropTestSupport;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.env.MockEnvironment;
 
@@ -35,7 +36,7 @@ class PropertiesConfigurationBinderTest {
         env.setProperty("DASHSCOPE_API_KEY", "sk-test-from-env");
         AgentRTProp props = AgentRTPropTestSupport.newEmpty();
         PropertiesConfigurationBinder.bind(env, props);
-        assertThat(props.getProvider().get("wxp-dashscope").getOptions().get("api_key"))
+        assertThat(props.getProvider().get("wxp-dashscope").getOptions().get("apiKey"))
                 .isEqualTo("sk-test-from-env");
     }
 

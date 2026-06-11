@@ -21,8 +21,11 @@ public final class AgentRTEnvironmentInitializer
 
     /** 供 {@link com.winning.ihs.agentrt.app.main.AgentRTApplication} 等同模块入口显式注册 */
     public static void applyAgentRtEnvironment(ConfigurableEnvironment environment) {
+        System.err.println("[AgentRT-Init] applyAgentRtEnvironment invoked");
         AgentRTConfigEnvironmentPostProcessor.loadAgentRtProperties(environment);
+        System.err.println("[AgentRT-Init] loadAgentRtProperties done, calling SpringAI bridge");
         new AgentRTSpringAiEnvironmentPostProcessor().postProcessEnvironment(environment, null);
+        System.err.println("[AgentRT-Init] SpringAI bridge done");
     }
 
     public static void register(SpringApplication application) {

@@ -20,7 +20,7 @@ import java.util.regex.Pattern;
 
 /**
  * 从 Spring {@link Environment} 收集 {@code agentrt.*} 属性，构建 YAML 形态的根 Map，
- * 并委托现有 *ConfigBinder 绑定到 {@link AgentRTProp}（替代 {@link YamlBinder}）。
+ * 并委托现有 *ConfigBinder 绑定到 {@link AgentRTProp}。
  */
 public class PropertiesConfigurationBinder {
 

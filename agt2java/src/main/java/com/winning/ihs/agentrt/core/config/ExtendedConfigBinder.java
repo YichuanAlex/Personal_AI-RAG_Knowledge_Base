@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Map;
 /**
  * 扩展配置绑定器 — 负责绑定 compaction/ui/providers/agents/permission/bundles/tools/skills/logs/job 等配置。
- * 从 YamlBinder 提取，各方法对应一个配置域的 YAML 解析逻辑。
+ * 各方法对应一个配置域的解析逻辑，被 {@link PropertiesConfigurationBinder} 委托调用。
  */
 class ExtendedConfigBinder {
     /** 绑定 compaction 配置 — 处理自动压缩、裁剪和内存刷盘开关 */

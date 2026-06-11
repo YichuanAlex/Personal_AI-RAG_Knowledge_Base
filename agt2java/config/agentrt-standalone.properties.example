@@ -11,5 +11,5 @@ agentrt.datasource.url=jdbc:postgresql://pg-host:5432/agttest
 agentrt.datasource.username=postgres
 agentrt.datasource.password=${AGENTRT_DB_PASSWORD:}
 
-agentrt.llm.openai.api-key=${DASHSCOPE_API_KEY:}
+agentrt.provider.wxp-dashscope.options.apiKey=${DASHSCOPE_API_KEY:}
 agentrt.dgspace.repo-root=/data/dgspace

@@ -6,6 +6,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Primary;
 import org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean;
 import org.springframework.orm.jpa.vendor.HibernateJpaVendorAdapter;
 
@@ -21,8 +22,9 @@ public class AgentRTJpaAutoConfiguration {
 
     private static final String ENTITY_PACKAGES = "com.winning.ihs.agentrt.base.model";
 
-    @Bean(name = "agentrtEntityManagerFactory")
-    public LocalContainerEntityManagerFactoryBean agentrtEntityManagerFactory(
+    @Bean(name = "entityManagerFactory")
+    @Primary
+    public LocalContainerEntityManagerFactoryBean entityManagerFactory(
             @Qualifier("agentrtDataSource") DataSource dataSource,
             AgentRTProperties properties) {
         AgentRTProperties.Jpa jpa = properties.getJpa();

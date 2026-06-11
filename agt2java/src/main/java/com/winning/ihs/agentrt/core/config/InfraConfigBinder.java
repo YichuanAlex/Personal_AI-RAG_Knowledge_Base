@@ -4,7 +4,6 @@ import java.util.Map;
 
 /**
  * 基础设施配置绑定器 — datasources/server/deployment。
- * 从 YamlBinder 提取。
  */
 class InfraConfigBinder {
 

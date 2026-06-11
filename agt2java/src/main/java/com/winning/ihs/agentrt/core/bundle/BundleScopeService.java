@@ -1,5 +1,6 @@
 package com.winning.ihs.agentrt.core.bundle;
 
+import com.winning.ihs.agentrt.core.agents.AgentInfo;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.config.McpConfig;
 import com.winning.ihs.agentrt.core.dgspace.DgSpaceRuntimeContext;
@@ -40,6 +41,11 @@ public class BundleScopeService {
     public ScopedBundle getCurrentBundle() {
         List<BundleRef> roots = DgSpaceRuntimeContext.resolveBundleRefsForRequest();
         return getBundle(roots);
+    }
+
+    public ScopedBundle getBundleForAgent(AgentInfo agent) {
+        List<BundleRef> refs = DgSpaceRuntimeContext.resolveBundleRefsForAgent(agent);
+        return getBundle(refs);
     }
 
     public ScopedBundle getBundle(List<BundleRef> roots) {

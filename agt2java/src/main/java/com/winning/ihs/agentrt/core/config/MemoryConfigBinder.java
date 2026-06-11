@@ -4,7 +4,6 @@ import java.util.Map;
 
 /**
  * Memory 配置绑定器 — embedding/preload/rerank/schedule/daily/longTerm/stability。
- * 从 YamlBinder 提取。
  */
 class MemoryConfigBinder {
 

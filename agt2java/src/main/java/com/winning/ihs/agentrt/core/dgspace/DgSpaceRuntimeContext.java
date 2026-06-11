@@ -98,6 +98,25 @@ public final class DgSpaceRuntimeContext {
         return List.copyOf(roots);
     }
 
+    /** 按 AgentInfo 解析 bundle 引用（system + 该 agent 的 .agent）。 */
+    public static List<BundleRef> resolveBundleRefsForAgent(AgentInfo agent) {
+        if (agent == null) {
+            return resolveBundleRefs(null, null, null);
+        }
+        Map<String, Object> opts = agent.getOptions();
+        String agentDirId = null;
+        if (opts != null) {
+            Object dirId = opts.get(MemoryWorkspaceScope.OPTION_DGSPACE_AGENT_ID);
+            if (dirId instanceof String s && !s.isBlank()) {
+                agentDirId = s.trim();
+            }
+        }
+        if (agentDirId == null || agentDirId.isBlank()) {
+            agentDirId = agent.getName();
+        }
+        return resolveBundleRefs(agentDirId, null, null);
+    }
+
     /** 单用户 doppel 增量扫描根（system + 该用户 shared + 其下全部分身 .agent）。 */
     public static List<BundleRef> resolveDoppelUserBundleRefs(String userId) throws IOException {
         AgentRTProp props = AgentRTProp.INSTANCE;

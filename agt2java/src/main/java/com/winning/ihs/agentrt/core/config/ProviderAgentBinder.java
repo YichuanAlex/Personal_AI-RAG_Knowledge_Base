@@ -6,16 +6,29 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Provider 与 Agent 配置绑定器 — 负责 YAML 中 Provider/Agent/Bundle 配置的解析。
- * 从 YamlBinder 提取，被 ExtendedConfigBinder 委托调用。
+ * Provider 与 Agent 配置绑定器 — 负责 YAML/Properties 中 Provider/Agent/Bundle 配置的解析。
+ * 被 ExtendedConfigBinder 委托调用。
  */
 class ProviderAgentBinder {
     /** 绑定 Provider 配置 — 解析 enabledProviders/defaultAgent/model/smallModel 及每个 Provider 的详情 */
     @SuppressWarnings("unchecked")
     static void bindProviders(AgentRTProp props, Map<String, Object> root) {
         // 兼容驼峰和下划线两种键名格式
-        List<?> providerList = (List<?>) root.get("enabledProviders");
-        if (providerList == null) providerList = (List<?>) root.get("enabled_providers"); // 下划线风格备选
+        List<?> providerList = null;
+        Object epVal = root.get("enabledProviders");
+        if (epVal instanceof List<?> l) {
+            providerList = l;
+        } else if (epVal instanceof String s && !s.isBlank()) {
+            providerList = List.of(s.split(","));
+        }
+        if (providerList == null) {
+            epVal = root.get("enabled_providers");
+            if (epVal instanceof List<?> l) {
+                providerList = l;
+            } else if (epVal instanceof String s && !s.isBlank()) {
+                providerList = List.of(s.split(","));
+            }
+        }
         if (providerList != null) {
             List<String> providers = new ArrayList<>();
             for (Object item : providerList) {

@@ -5,10 +5,11 @@ import java.util.*;
 import com.winning.ihs.agentrt.autoconfigure.AgentRTProperties;
 
 /**
- * AgentRT 配置 — 统一持有 YAML 配置和环境变量开关。
+ * AgentRT 配置 — 统一持有 Properties 配置和环境变量开关。
  *
- * YAML 解析委托给 {@link YamlBinder}，环境变量读取也由 YamlBinder 完成。
- * 静态初始化确保在任何 Spring Bean 创建之前配置已就绪。
+ * 环境变量开关在构造器中通过 {@link ExtendedConfigBinder#bindEnvVars} 完成；
+ * Properties 配置由 {@link PropertiesConfigurationBinder} 在 Spring 启动时绑定。
+ * 静态初始化确保在任何 Spring Bean 创建之前环境变量开关已就绪。
  * 动态环境变量（运行时可能变化的）通过 getter 方法实时读取。
  */
 public class AgentRTProp {
@@ -53,14 +54,14 @@ public class AgentRTProp {
     private int mcpSearchThreshold = 30; // MCP 工具数 >= 该阈值时启用搜索模式（mcp_search）
     private int cliSearchThreshold = 30; // CLI 工具数 >= 该阈值时启用搜索模式（cli_search + cli_tool）
 
-    // ===== 环境变量字段（包级可见，由 YamlBinder 直接赋值） =====
+    // ===== 环境变量字段（包级可见，由 ExtendedConfigBinder.bindEnvVars 直接赋值） =====
 
     boolean experimental; // 实验性功能开关（来自环境变量 AGENTRT_EXPERIMENTAL）
     boolean lspTool; // LSP 工具开关（来自环境变量 AGENTRT_EXPERIMENTAL_LSP_TOOL）
 
-    /** 私有构造器 — 通过 YamlBinder 加载 YAML 和环境变量 */
+    /** 私有构造器 — 读取环境变量开关；Properties 配置由 PropertiesConfigurationBinder 在 Spring 启动时绑定 */
     private AgentRTProp() {
-        YamlBinder.bind(this); // 委托 YamlBinder 完成全部配置绑定
+        ExtendedConfigBinder.bindEnvVars(this); // 读取环境变量开关（experimental / lspTool）
     }
 
     // ===== YAML 配置 Getters & Setters =====
