@@ -66,7 +66,10 @@ public class BundleScopeService {
         return getCurrentBundle().mcpServerNames();
     }
 
-    /** 合并并连接当前 Scope 内 MCP（数字空间覆盖 application，platform 仅兜底）。 */
+    /**
+     * 会话内刷新当前 Scope 的 MCP（热加载 / 启动后新增的 bundle）。
+     * 启动阶段已由 {@link McpDgSpaceBootstrap} + {@link com.winning.ihs.agentrt.core.mcpsdk.McpClientService#initAll()} 完成注册与连接。
+     */
     public void ensureScopeMcpsConnected() {
         if (McpClientService.INSTANCE == null) {
             return;
