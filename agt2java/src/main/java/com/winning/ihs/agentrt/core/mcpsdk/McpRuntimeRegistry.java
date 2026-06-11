@@ -99,15 +99,15 @@ public final class McpRuntimeRegistry {
             return;
         }
 
-        try {
-            McpClientService.INSTANCE.connect(name);
-            if ("connected".equals(McpClientService.INSTANCE.getStatusMap().get(name))) {
-                CONNECTED_FINGERPRINTS.put(name, fp);
-                log.info("Connected scoped MCP {} from {} (dgspace={})", name, resource.bundleId(), dgSpace);
-            }
-        } catch (Exception e) {
-            log.warn("Failed to connect scoped MCP {} from {}: {}", name, resource.bundleId(), e.getMessage());
-        }
+//        try {
+//            McpClientService.INSTANCE.connect(name);
+//            if ("connected".equals(McpClientService.INSTANCE.getStatusMap().get(name))) {
+//                CONNECTED_FINGERPRINTS.put(name, fp);
+//                log.info("Connected scoped MCP {} from {} (dgspace={})", name, resource.bundleId(), dgSpace);
+//            }
+//        } catch (Exception e) {
+//            log.warn("Failed to connect scoped MCP {} from {}: {}", name, resource.bundleId(), e.getMessage());
+//        }
     }
 
     public static void clearFingerprintsForTest() {
