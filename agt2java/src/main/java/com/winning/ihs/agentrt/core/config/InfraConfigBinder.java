@@ -3,7 +3,7 @@ package com.winning.ihs.agentrt.core.config;
 import java.util.Map;
 
 /**
- * 基础设施配置绑定器 — datasources/server/deployment。
+ * 基础设施配置绑定器 — datasources/server/store。
  */
 class InfraConfigBinder {
 
@@ -39,31 +39,11 @@ class InfraConfigBinder {
         if (root.get("rootDir") instanceof String s && !s.isBlank()) props.setRootDir(s);
     }
 
-    /** 绑定部署配置 — 支持 deployment: cluster 与 deployment.mode 两种写法（兼容旧配置） */
-    static void bindDeployment(AgentRTProp props, Map<String, Object> root) {
-        Object deploymentObj = root.get("deployment");
-        if (deploymentObj == null) return;
-        if (deploymentObj instanceof String s && !s.isBlank()) {
-            props.getDeployment().setMode(s);
-            return;
-        }
-        if (deploymentObj instanceof Map<?, ?> deployMap) {
-            Object mode = deployMap.get("mode");
-            if (mode instanceof String s && !s.isBlank()) props.getDeployment().setMode(s);
-        }
-    }
-
-    /**
-     * 绑定主存储配置 — store: db|disk 优先；无 store 时从 deployment 映射。
-     * 绑定后同步 deployment.mode 以保持 API 兼容。
-     */
+    /** 绑定主存储配置 — store: db | disk */
     static void bindStore(AgentRTProp props, Map<String, Object> root) {
         Object storeObj = root.get("store");
         if (storeObj instanceof String s && !s.isBlank()) {
             props.getStore().setMode(s);
-        } else {
-            props.getStore().setMode(props.getDeployment().getMode());
         }
-        props.getDeployment().setMode(props.getStore().legacyDeploymentMode());
     }
 }

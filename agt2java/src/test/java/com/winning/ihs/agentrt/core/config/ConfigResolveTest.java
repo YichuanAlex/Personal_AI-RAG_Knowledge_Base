@@ -82,18 +82,15 @@ class ConfigResolveTest {
     class RunDirResolverTests {
 
         private String originalRootDir;
-        private String originalMode;
 
         @BeforeEach
         void saveOriginalConfig() {
             originalRootDir = AgentRTProp.INSTANCE.getRootDir();
-            originalMode = AgentRTProp.INSTANCE.getDeployment().getMode();
         }
 
         @AfterEach
         void restoreConfig() {
             AgentRTProp.INSTANCE.setRootDir(originalRootDir);
-            AgentRTProp.INSTANCE.getDeployment().setMode(originalMode);
             // 清除 ToolResultStorage 缓存的路径
             ToolResultStorage.reset();
         }
@@ -101,7 +98,6 @@ class ConfigResolveTest {
         @Test
         void absoluteRootDirIsResolvedDirectly() {
             AgentRTProp.INSTANCE.setRootDir(tempDir.toString());
-            AgentRTProp.INSTANCE.getDeployment().setMode("standalone");
             Path rootDir = RunDirResolver.resolveRootDir(AgentRTProp.INSTANCE);
             assertThat(rootDir).isEqualTo(tempDir.toAbsolutePath().normalize());
         }
@@ -109,7 +105,6 @@ class ConfigResolveTest {
         @Test
         void relativeRootDirResolvesAgainstUserDir() {
             AgentRTProp.INSTANCE.setRootDir(".custom-run");
-            AgentRTProp.INSTANCE.getDeployment().setMode("standalone");
             Path rootDir = RunDirResolver.resolveRootDir(AgentRTProp.INSTANCE);
             assertThat(rootDir.isAbsolute()).isTrue();
             assertThat(rootDir.toString()).endsWith(".custom-run");
@@ -125,7 +120,6 @@ class ConfigResolveTest {
         @Test
         void sessionDirDerivesFromRootDir() {
             AgentRTProp.INSTANCE.setRootDir(tempDir.toString());
-            AgentRTProp.INSTANCE.getDeployment().setMode("standalone");
             Path sessionDir = RunDirResolver.resolveSessionDir(AgentRTProp.INSTANCE);
             assertThat(sessionDir).isEqualTo(tempDir.resolve("data").toAbsolutePath().normalize());
         }
@@ -133,7 +127,6 @@ class ConfigResolveTest {
         @Test
         void memoryDirDerivesFromRootDir() {
             AgentRTProp.INSTANCE.setRootDir(tempDir.toString());
-            AgentRTProp.INSTANCE.getDeployment().setMode("standalone");
             Path memoryDir = RunDirResolver.resolveMemoryDir(AgentRTProp.INSTANCE);
             assertThat(memoryDir).isEqualTo(tempDir.resolve("data/memory").toAbsolutePath().normalize());
         }
@@ -141,7 +134,6 @@ class ConfigResolveTest {
         @Test
         void toolOutputDirDerivesFromRootDir() {
             AgentRTProp.INSTANCE.setRootDir(tempDir.toString());
-            AgentRTProp.INSTANCE.getDeployment().setMode("standalone");
             Path toolOutputDir = RunDirResolver.resolveToolOutputDir(AgentRTProp.INSTANCE);
             assertThat(toolOutputDir).isEqualTo(tempDir.resolve("data/tool-output").toAbsolutePath().normalize());
         }
@@ -149,7 +141,6 @@ class ConfigResolveTest {
         @Test
         void logDirDerivesFromRootDirWhenAppDirEmpty() {
             AgentRTProp.INSTANCE.setRootDir(tempDir.toString());
-            AgentRTProp.INSTANCE.getDeployment().setMode("standalone");
             Path logDir = RunDirResolver.resolveLogDir(AgentRTProp.INSTANCE);
             assertThat(logDir).isEqualTo(tempDir.resolve("logs").toAbsolutePath().normalize());
         }
@@ -157,7 +148,6 @@ class ConfigResolveTest {
         @Test
         void jobLogDirDerivesFromRootDir() {
             AgentRTProp.INSTANCE.setRootDir(tempDir.toString());
-            AgentRTProp.INSTANCE.getDeployment().setMode("standalone");
             Path jobLogDir = RunDirResolver.resolveJobLogDir(AgentRTProp.INSTANCE);
             assertThat(jobLogDir).isEqualTo(tempDir.resolve("logs/jobLog").toAbsolutePath().normalize());
         }

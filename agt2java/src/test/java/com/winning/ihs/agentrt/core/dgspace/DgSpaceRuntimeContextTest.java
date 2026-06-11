@@ -2,6 +2,7 @@ package com.winning.ihs.agentrt.core.dgspace;
 
 import com.winning.ihs.agentrt.core.agents.AgentInfo;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
+import com.winning.ihs.agentrt.core.config.StoreConfig;
 import com.winning.ihs.agentrt.core.memory.MemoryWorkspaceScope;
 import com.winning.ihs.agentrt.core.project.InstanceContext;
 import org.junit.jupiter.api.AfterEach;
@@ -24,17 +25,17 @@ class DgSpaceRuntimeContextTest {
 
     private String originalRootDir;
     private String originalRepoRoot;
-    private String originalMode;
+    private StoreConfig.Mode originalStoreMode;
 
     @BeforeEach
     void setUp() {
         AgentRTProp props = AgentRTProp.INSTANCE;
         originalRootDir = props.getRootDir();
         originalRepoRoot = props.getDgSpace().getRepoRoot();
-        originalMode = props.getDeployment().getMode();
+        originalStoreMode = props.getStore().getMode();
         props.setRootDir(repoRoot.toString());
         props.getDgSpace().setRepoRoot("dspace");
-        props.getDeployment().setMode("standalone");
+        props.getStore().setMode("disk");
         props.getDgSpace().getAgents().setEnabled(true);
         props.getDgSpace().getAgents().setLocal("agents");
     }
@@ -45,7 +46,7 @@ class DgSpaceRuntimeContextTest {
         AgentRTProp props = AgentRTProp.INSTANCE;
         props.setRootDir(originalRootDir);
         props.getDgSpace().setRepoRoot(originalRepoRoot);
-        props.getDeployment().setMode(originalMode);
+        props.getStore().setMode(originalStoreMode == StoreConfig.Mode.DB ? "db" : "disk");
     }
 
     @Test

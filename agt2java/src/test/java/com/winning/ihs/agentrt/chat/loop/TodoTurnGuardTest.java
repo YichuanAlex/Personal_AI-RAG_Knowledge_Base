@@ -1,0 +1,118 @@
+package com.winning.ihs.agentrt.chat.loop;
+
+import com.winning.ihs.agentrt.base.model.MessageInfo;
+import com.winning.ihs.agentrt.base.model.MessagePart;
+import com.winning.ihs.agentrt.chat.loop.TodoTurnGuard;
+import com.winning.ihs.agentrt.msg.core.ChatMessage;
+import com.winning.ihs.agentrt.msg.core.MsgPartType;
+import com.winning.ihs.agentrt.sess.content.SessionTodo;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+class TodoTurnGuardTest {
+
+    @AfterEach
+    void tearDown() {
+        SessionTodo.getTodoStore().clear();
+    }
+
+    @Test
+    void parseExecutionPromptExtractsStepAndContent() {
+        String prompt = """
+                你现在只执行第 3/3 条待办。
+                严格约束：
+                当前待办：分析测试覆盖
+                """;
+        TodoTurnGuard.ExecutionPrompt parsed = TodoTurnGuard.parseExecutionPrompt(prompt);
+        assertThat(parsed).isNotNull();
+        assertThat(parsed.step()).isEqualTo(3);
+        assertThat(parsed.total()).isEqualTo(3);
+        assertThat(parsed.todoContent()).isEqualTo("分析测试覆盖");
+    }
+
+    @Test
+    void claimsAllBatchCompleteDetectsWholePlanCompletion() {
+        assertThat(TodoTurnGuard.claimsAllBatchComplete("🎉 全部 3 条待办已执行完毕！")).isTrue();
+        assertThat(TodoTurnGuard.claimsAllBatchComplete("## 待办 3/3 执行结果：测试分析")).isFalse();
+    }
+
+    @Test
+    void shouldNudgeWhenClaimingAllDoneOnNonFinalStep() {
+        SessionTodo.update("session-a", List.of(
+                todo("A", "completed"),
+                todo("B", "in_progress")
+        ));
+        String userText = "你现在只执行第 1/3 条待办。\n当前待办：A";
+        ChatMessage assistant = textAssistant("全部 3 条待办均已执行完毕");
+
+        assertThat(TodoTurnGuard.shouldNudgeForPrematureBatchCompletion(
+                "session-a", userText, assistant, false, 0)).isTrue();
+    }
+
+    @Test
+    void enrichExecutionPromptAddsSnapshotAndConstraints() {
+        SessionTodo.update("session-b", List.of(
+                todo("first", "completed"),
+                todo("second", "in_progress")
+        ));
+        String base = "你现在只执行第 2/2 条待办。\n当前待办：second";
+        String enriched = TodoTurnGuard.enrichExecutionPrompt("session-b", base);
+
+        assertThat(enriched).contains("【待办队列状态");
+        assertThat(enriched).contains("[completed]");
+        assertThat(enriched).contains("[in_progress]");
+        assertThat(enriched).contains("禁止宣称「全部待办已完成」");
+    }
+
+    @Test
+    void tryCompleteMatchingInProgressTodoMarksCompleted() {
+        SessionTodo.Info t1 = todo("done", "completed");
+        SessionTodo.Info t2 = todo("current task", "in_progress");
+        t2.setId("todo-current");
+        SessionTodo.update("session-c", List.of(t1, t2));
+
+        SessionTodo.UpdateResult result = TodoTurnGuard.tryCompleteMatchingInProgressTodo(
+                "session-c", "current task");
+
+        assertThat(result.isOk()).isTrue();
+        SessionTodo.Info updated = SessionTodo.get("session-c").get(1);
+        assertThat(updated.getStatus()).isEqualTo("completed");
+    }
+
+    @Test
+    void tryCompleteSkipsWhenMultipleInProgress() {
+        SessionTodo.Info t1 = todo("a", "in_progress");
+        t1.setId("a");
+        SessionTodo.Info t2 = todo("b", "in_progress");
+        t2.setId("b");
+        SessionTodo.update("session-d", List.of(t1, t2));
+
+        SessionTodo.UpdateResult result = TodoTurnGuard.tryCompleteMatchingInProgressTodo("session-d", "a");
+        assertThat(result.isOk()).isFalse();
+        assertThat(result.getError()).contains("multiple in_progress");
+    }
+
+    private static SessionTodo.Info todo(String content, String status) {
+        SessionTodo.Info info = new SessionTodo.Info(content);
+        info.setId(UUID.randomUUID().toString());
+        info.setStatus(status);
+        return info;
+    }
+
+    private static ChatMessage textAssistant(String text) {
+        ChatMessage assistant = new ChatMessage();
+        assistant.setInfo(new MessageInfo());
+        assistant.setParts(new ArrayList<>());
+        MessagePart part = new MessagePart();
+        part.setType(MsgPartType.TEXT);
+        part.setText(text);
+        assistant.getParts().add(part);
+        return assistant;
+    }
+}

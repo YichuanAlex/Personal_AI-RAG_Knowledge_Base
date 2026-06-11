@@ -1,6 +1,6 @@
 package com.winning.ihs.agentrt.chat.loop;
 
-import com.winning.ihs.agentrt.testsupport.AgentRTPropTestSupport;
+import com.winning.ihs.agentrt.core.config.AgentRTPropTestSupport;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.env.MockEnvironment;

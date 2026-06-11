@@ -41,7 +41,7 @@ echo "→ Java: PlanEnter/PlanExit/PlanTurnGuard/Abort"
 if mvn -q -Dtest=PlanEnterToolTest,PlanExitToolTest,PlanTurnGuardTest,MainLoopRunnerAbortTest test >/dev/null 2>&1; then
   pass "Java 单元测试"
 else
-  warn "Java 单元测试未通过（常见原因：DeploymentConfig API 漂移导致 test 源码编译失败）"
+  warn "Java 单元测试未通过"
   warn "可修复 test 编译后重跑，或依赖已编译产物 + 手工 checklist"
 fi
 

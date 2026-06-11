@@ -1,6 +1,7 @@
 package com.winning.ihs.agentrt.core.dgspace;
 
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
+import com.winning.ihs.agentrt.core.config.StoreConfig;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -18,7 +19,7 @@ class DgSpaceSyncServiceTest {
 
     private String originalRootDir;
     private String originalRepoRoot;
-    private String originalMode;
+    private StoreConfig.Mode originalStoreMode;
     private boolean originalGitEnabled;
     private String originalAgentsUrl;
 
@@ -27,12 +28,12 @@ class DgSpaceSyncServiceTest {
         AgentRTProp props = AgentRTProp.INSTANCE;
         originalRootDir = props.getRootDir();
         originalRepoRoot = props.getDgSpace().getRepoRoot();
-        originalMode = props.getDeployment().getMode();
+        originalStoreMode = props.getStore().getMode();
         originalGitEnabled = props.getDgSpace().getSync().isGitEnabled();
         originalAgentsUrl = props.getDgSpace().getAgents().getUrl();
 
         props.setRootDir(tempDir.toString());
-        props.getDeployment().setMode("standalone");
+        props.getStore().setMode("disk");
         props.getDgSpace().setRepoRoot("dspace");
         props.getDgSpace().getAgents().setEnabled(true);
         props.getDgSpace().getAgents().setUrl("http://example.invalid/agents.git");
@@ -44,7 +45,7 @@ class DgSpaceSyncServiceTest {
         AgentRTProp props = AgentRTProp.INSTANCE;
         props.setRootDir(originalRootDir);
         props.getDgSpace().setRepoRoot(originalRepoRoot);
-        props.getDeployment().setMode(originalMode);
+        props.getStore().setMode(originalStoreMode == StoreConfig.Mode.DB ? "db" : "disk");
         props.getDgSpace().getSync().setGitEnabled(originalGitEnabled);
         props.getDgSpace().getAgents().setUrl(originalAgentsUrl);
     }

@@ -29,7 +29,6 @@ public class AgentRTProp {
     private String rootDir = ".run"; // 运行时根目录（统一派生 data/logs 等子路径）
     private ServerConfig server = new ServerConfig(); // HTTP 服务器配置
     private Map<String, DatasourceConfig> datasources = new LinkedHashMap<>(); // 数据源配置映射（按名称索引）
-    private DeploymentConfig deployment = new DeploymentConfig(); // 部署模式配置（兼容，由 store 同步）
     private StoreConfig store = new StoreConfig(); // 主存储后端：db | disk
     private MemoryConfig memory = new MemoryConfig(); // 长期记忆配置
     private CompactionConfig compaction = new CompactionConfig(); // 上下文压缩配置
@@ -70,7 +69,6 @@ public class AgentRTProp {
     public void setRootDir(String rootDir) { this.rootDir = rootDir; }
     public ServerConfig getServer() { return server; }
     public Map<String, DatasourceConfig> getDatasources() { return datasources; }
-    public DeploymentConfig getDeployment() { return deployment; }
     public StoreConfig getStore() { return store; }
     public MemoryConfig getMemory() { return memory; }
     public CompactionConfig getCompaction() { return compaction; }

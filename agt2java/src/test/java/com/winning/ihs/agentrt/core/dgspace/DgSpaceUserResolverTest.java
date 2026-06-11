@@ -3,6 +3,7 @@ package com.winning.ihs.agentrt.core.dgspace;
 import com.winning.ihs.agentrt.base.mapper.MapperHolder;
 import com.winning.ihs.agentrt.base.mapper.UserMapper;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
+import com.winning.ihs.agentrt.core.config.StoreConfig;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -21,7 +22,7 @@ class DgSpaceUserResolverTest {
 
     private String originalRootDir;
     private String originalRepoRoot;
-    private String originalMode;
+    private StoreConfig.Mode originalStoreMode;
     private String originalUrlTemplate;
     private MapperHolder originalMapperHolder;
 
@@ -31,11 +32,11 @@ class DgSpaceUserResolverTest {
         AgentRTProp props = AgentRTProp.INSTANCE;
         originalRootDir = props.getRootDir();
         originalRepoRoot = props.getDgSpace().getRepoRoot();
-        originalMode = props.getDeployment().getMode();
+        originalStoreMode = props.getStore().getMode();
         originalUrlTemplate = props.getDgSpace().getDoppel().getUrlTemplate();
 
         props.setRootDir(tempDir.toString());
-        props.getDeployment().setMode("standalone");
+        props.getStore().setMode("disk");
         props.getDgSpace().setRepoRoot("dspace");
         props.getDgSpace().getDoppel().setLocal("doppel");
         props.getDgSpace().getDoppel().setBaseUrl("http://example.invalid/admin");
@@ -48,7 +49,7 @@ class DgSpaceUserResolverTest {
         AgentRTProp props = AgentRTProp.INSTANCE;
         props.setRootDir(originalRootDir);
         props.getDgSpace().setRepoRoot(originalRepoRoot);
-        props.getDeployment().setMode(originalMode);
+        props.getStore().setMode(originalStoreMode == StoreConfig.Mode.DB ? "db" : "disk");
         props.getDgSpace().getDoppel().setUrlTemplate(originalUrlTemplate);
     }
 

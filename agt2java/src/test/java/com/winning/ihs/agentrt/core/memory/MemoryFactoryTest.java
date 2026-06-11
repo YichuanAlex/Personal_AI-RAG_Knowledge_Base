@@ -33,7 +33,6 @@ class MemoryFactoryTest {
         MemoryFactory.reset();
         var props = AgentRTProp.INSTANCE;
         props.getStore().setMode(savedStoreMode);
-        props.getDeployment().setMode(props.getStore().legacyDeploymentMode());
         props.setRootDir(savedRootDir);
         props.getMemory().setEnabled(savedEnabled);
     }
