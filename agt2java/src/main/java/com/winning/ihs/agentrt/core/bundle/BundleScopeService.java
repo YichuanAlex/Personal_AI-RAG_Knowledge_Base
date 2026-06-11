@@ -2,9 +2,9 @@ package com.winning.ihs.agentrt.core.bundle;
 
 import com.winning.ihs.agentrt.core.agents.AgentInfo;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
-import com.winning.ihs.agentrt.core.config.McpConfig;
 import com.winning.ihs.agentrt.core.dgspace.DgSpaceRuntimeContext;
 import com.winning.ihs.agentrt.core.mcpsdk.McpClientService;
+import com.winning.ihs.agentrt.core.mcpsdk.McpRuntimeRegistry;
 import com.winning.ihs.agentrt.core.skills.SkillService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -66,29 +66,15 @@ public class BundleScopeService {
         return getCurrentBundle().mcpServerNames();
     }
 
-    /** 连接当前 Scope 内（含 platform YAML）尚未连接的 MCP。 */
+    /** 合并并连接当前 Scope 内 MCP（数字空间覆盖 application，platform 仅兜底）。 */
     public void ensureScopeMcpsConnected() {
         if (McpClientService.INSTANCE == null) {
             return;
         }
         ScopedBundle bundle = getCurrentBundle();
         for (BundleMcpLoader.McpResource resource : bundle.mcps()) {
-            String name = resource.name();
-            McpConfig config = resource.config();
-            AgentRTProp.INSTANCE.getMcp().putIfAbsent(name, config);
-            if (!config.isEnabled()) {
-                McpClientService.INSTANCE.getStatusMap().putIfAbsent(name, "disabled");
-                continue;
-            }
-            if ("connected".equals(McpClientService.INSTANCE.getStatusMap().get(name))) {
-                continue;
-            }
-            try {
-//                McpClientService.INSTANCE.connect(name);
-                log.info("Connected scoped MCP {} from {}", name, resource.bundleId());
-            } catch (Exception e) {
-                log.warn("Failed to connect scoped MCP {}: {}", name, e.getMessage());
-            }
+            McpRuntimeRegistry.applyScopedMcp(resource);
+            McpRuntimeRegistry.ensureConnected(resource);
         }
     }
 
