@@ -33,9 +33,9 @@ wait_health() {
 }
 
 start_instance() {
-  local port="$1" instance_id="$2" deployment="${3:-cluster}" logfile="$4"
+  local port="$1" instance_id="$2" store="${3:-db}" logfile="$4"
   local profiles="local"
-  if [[ "$deployment" == "standalone" ]]; then
+  if [[ "$store" == "disk" ]]; then
     profiles="local,e2e-standalone"
   fi
   nohup mvn -q spring-boot:run -Dmaven.test.skip=true \
@@ -53,7 +53,7 @@ stop_port() {
 
 echo "=== JOB-E2E-007 API kill ==="
 stop_port 5700
-pid_a=$(start_instance 5700 "e2e-kill-a" cluster "$LOG_DIR/e2e-007.log")
+pid_a=$(start_instance 5700 "e2e-kill-a" db "$LOG_DIR/e2e-007.log")
 if wait_health "$BASE_A" 90; then
   todo_id="job_e2e_kill_$(date +%s)"
   now=$(date +%s)000
@@ -81,7 +81,7 @@ joblog="$ROOT/.run/logs/jobLog/cronjob.log"
 rm -f "$joblog" 2>/dev/null || true
 mkdir -p "$(dirname "$joblog")"
 : >"$LOG_DIR/e2e-009.log"
-pid_s=$(start_instance 5702 "e2e-standalone" standalone "$LOG_DIR/e2e-009.log")
+pid_s=$(start_instance 5702 "e2e-standalone" disk "$LOG_DIR/e2e-009.log")
 if wait_health "$BASE_STANDALONE" 120; then
   sleep 22
   todo_after=$("${PSQL[@]}" "SELECT COUNT(*) FROM agentrt_job_todo" 2>/dev/null || echo "0")
@@ -105,8 +105,8 @@ echo "=== JOB-E2E-003/004/005 dual instance ==="
 stop_port 5700
 stop_port 5701
 since_ms=$(python3 -c 'import time; print(int((time.time()-5)*1000))')
-pid_a=$(start_instance 5700 "e2e-node-a" cluster "$LOG_DIR/e2e-dual-a.log")
-pid_b=$(start_instance 5701 "e2e-node-b" cluster "$LOG_DIR/e2e-dual-b.log")
+pid_a=$(start_instance 5700 "e2e-node-a" db "$LOG_DIR/e2e-dual-a.log")
+pid_b=$(start_instance 5701 "e2e-node-b" db "$LOG_DIR/e2e-dual-b.log")
 if wait_health "$BASE_A" 120 && wait_health "$BASE_B" 120; then
   echo "  waiting 35s for scheduler ticks..."
   sleep 35
@@ -170,7 +170,7 @@ ensure_e2e_smoke_def() {
 echo "=== JOB-E2E-008 resource job.yaml ==="
 stop_port 5700
 : >"$LOG_DIR/e2e-008.log"
-pid_a=$(start_instance 5700 "e2e-scan-a" cluster "$LOG_DIR/e2e-008.log")
+pid_a=$(start_instance 5700 "e2e-scan-a" db "$LOG_DIR/e2e-008.log")
 if wait_health "$BASE_A" 90; then
   sleep 15
   cnt=$("${PSQL[@]}" "SELECT COUNT(*) FROM agentrt_job_def WHERE job_key LIKE '%e2e-smoke%'")

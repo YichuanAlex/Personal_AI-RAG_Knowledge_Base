@@ -38,7 +38,7 @@ public final class JobToolSupport {
         if (!AgentRTProp.INSTANCE.getJob().isEnabled()) {
             return false;
         }
-        if (!"cluster".equalsIgnoreCase(AgentRTProp.INSTANCE.getDeployment().getMode())) {
+        if (!AgentRTProp.INSTANCE.getStore().isDb()) {
             return false;
         }
         return MapperHolder.INSTANCE != null && MapperHolder.INSTANCE.jobDefMapper != null;

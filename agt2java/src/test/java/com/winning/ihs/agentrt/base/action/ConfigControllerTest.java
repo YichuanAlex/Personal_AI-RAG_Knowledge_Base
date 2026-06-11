@@ -56,7 +56,7 @@ class ConfigControllerTest {
             assertThat(data).containsKey("enabledProviders");
             assertThat(data).containsKey("memoryEnabled");
             assertThat(data).containsKey("compactionAuto");
-            assertThat(data).containsKey("deploymentMode");
+            assertThat(data).containsKey("storeMode");
             assertThat(data).containsKey("ui");
 
             // 验证 ui.timeline 子结构

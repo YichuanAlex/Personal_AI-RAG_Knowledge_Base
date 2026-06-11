@@ -50,7 +50,7 @@ public class StandaloneJobCoordinator {
     }
 
     private static boolean isStandalone() {
-        return "standalone".equalsIgnoreCase(AgentRTProp.INSTANCE.getDeployment().getMode());
+        return AgentRTProp.INSTANCE.getStore().isDisk();
     }
 
     private static JobDef buildMemoryDef(String name, String handler, int intervalMinutes) {

@@ -147,7 +147,6 @@ public class PropertiesConfigurationBinder {
         InfraConfigBinder.bindRootDir(props, root);
         InfraConfigBinder.bindDatasources(props, root);
         InfraConfigBinder.bindServer(props, root);
-        InfraConfigBinder.bindDeployment(props, root);
         InfraConfigBinder.bindStore(props, root);
 
         MemoryConfigBinder.bindMemory(props, (Map<String, Object>) root.get("memory"));
