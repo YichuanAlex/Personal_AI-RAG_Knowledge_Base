@@ -64,6 +64,14 @@ public final class McpRuntimeRegistry {
     /**
      * 在 apply 之后确保 MCP 已连接；数字空间覆盖导致配置变化时会重连。
      */
+    public static void recordConnectedFingerprint(String name) {
+        McpConfig config = AgentRTProp.INSTANCE.getMcp().get(name);
+        if (config != null && McpClientService.INSTANCE != null
+                && "connected".equals(McpClientService.INSTANCE.getStatusMap().get(name))) {
+            CONNECTED_FINGERPRINTS.put(name, fingerprint(config));
+        }
+    }
+
     public static void ensureConnected(BundleMcpLoader.McpResource resource) {
         if (resource == null || McpClientService.INSTANCE == null) {
             return;

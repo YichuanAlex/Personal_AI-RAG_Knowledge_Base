@@ -5,6 +5,7 @@ import org.slf4j.LoggerFactory;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.config.McpConfig;
 import com.winning.ihs.agentrt.core.bundle.BundleRuntime;
+import com.winning.ihs.agentrt.core.bundle.McpDgSpaceBootstrap;
 import com.winning.ihs.agentrt.base.utils.GlobalBus;
 import io.modelcontextprotocol.client.McpSyncClient;
 import io.modelcontextprotocol.spec.McpSchema;
@@ -13,6 +14,7 @@ import jakarta.annotation.PreDestroy;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.stream.Collectors;
+import org.springframework.context.annotation.DependsOn;
 import org.springframework.stereotype.Service;
 /**
  * MCP 客户端服务 — MCP 连接管理的核心服务类。
@@ -20,6 +22,7 @@ import org.springframework.stereotype.Service;
  * 使用 ConcurrentHashMap 维护客户端实例和状态映射，支持重连和断线检测。
  */
 @Service
+@DependsOn("bundleLifecycleConfig")
 public class McpClientService {
     /** 构造方法 — 初始化单例并创建子管理器 */
     public McpClientService() {
@@ -38,8 +41,9 @@ public class McpClientService {
     private final McpCapabilityHub capabilityHub;         // 能力中枢 — 聚合工具/提示/资源 + 执行工具调用
     @PostConstruct
     public void init() { initAll(); } // Spring 生命周期回调 — 初始化所有 MCP 服务端
-    /** 初始化所有已配置的 MCP 服务端 — 遍历配置并尝试连接，失败则安排重连 */
+    /** 初始化所有已配置的 MCP 服务端 — 先合并数字空间声明，再连接（失败则安排重连）。 */
     public void initAll() {
+        McpDgSpaceBootstrap.registerAllFromDgSpace();
         Map<String, McpConfig> mcpConfigs = AgentRTProp.INSTANCE.getMcp();
         if (mcpConfigs == null || mcpConfigs.isEmpty()) {
             log.info("No MCP servers configured");
@@ -58,6 +62,7 @@ public class McpClientService {
             }
             try {
                 connect(name);
+                McpRuntimeRegistry.recordConnectedFingerprint(name);
                 log.info("MCP server {} initialized successfully", name);
             } catch (Exception e) {
                 McpConfig.McpRetryConfig retry = config.getRetry();

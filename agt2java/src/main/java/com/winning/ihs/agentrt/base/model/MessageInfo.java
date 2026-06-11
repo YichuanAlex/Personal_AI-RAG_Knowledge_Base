@@ -2,7 +2,7 @@ package com.winning.ihs.agentrt.base.model;
 
 import com.winning.ihs.agentrt.msg.core.ChatMsgType;
 import com.winning.ihs.agentrt.msg.token.TokenUsage;
-import com.winning.ihs.agentrt.base.jpa.Char19TimestampConverter;
+import com.winning.ihs.agentrt.base.convert.Char19TimestampConverter;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;

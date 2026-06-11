@@ -1,6 +1,6 @@
 package com.winning.ihs.agentrt.base.model;
 
-import com.winning.ihs.agentrt.base.jpa.Char19TimestampConverter;
+import com.winning.ihs.agentrt.base.convert.Char19TimestampConverter;
 import com.winning.ihs.agentrt.core.memory.MemoryAttachment;
 import com.winning.ihs.agentrt.core.memory.MemoryType;
 import jakarta.persistence.*;
