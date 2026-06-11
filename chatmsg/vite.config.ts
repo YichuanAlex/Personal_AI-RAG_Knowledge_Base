@@ -16,8 +16,8 @@ const envDir = fileURLToPath(new URL("./src", import.meta.url))
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, envDir, "")
   const backendHost = env.VITE_BACKEND_SERVER_HOST?.trim() || "127.0.0.1"
-  const backendPort = env.VITE_BACKEND_SERVER_PORT?.trim() || env.VITE_AGENTRT_BACKEND_PORT?.trim() || "5600"
-  const devServerPort = Number(env.VITE_DEV_SERVER_PORT) || 3600
+  const backendPort = env.VITE_BACKEND_SERVER_PORT?.trim() || env.VITE_AGENTRT_BACKEND_PORT?.trim() || "5700"
+  const devServerPort = Number(env.VITE_DEV_SERVER_PORT) || 3700
   const agentrtTarget =
     env.VITE_AGENTRT_DEV_PROXY_TARGET?.trim() ||
     `http://${backendHost}:${backendPort}`

@@ -1,10 +1,9 @@
-package com.winning.ihs.agentrt.tools.interact;
+package com.winning.ihs.agentrt.tools.a2ui;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
-import com.winning.ihs.agentrt.tools.interact.A2uiCatalogResolver;
-import com.winning.ihs.agentrt.tools.interact.A2uiCatalogResolver.TemplateHit;
+import com.winning.ihs.agentrt.tools.a2ui.A2uiCatalogResolver.TemplateHit;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
 

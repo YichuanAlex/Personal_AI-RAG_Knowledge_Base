@@ -81,7 +81,7 @@ com.winning.ihs.agentrt/
 | `digitalspace` | 7 | 数字空间路径解析与 Git 同步 |
 | `avatar` | 9 | 数字分身缓存与 Bundle 管理 |
 | `skills` | 16 | 技能发现与加载（6 类来源） |
-| `interact` | 10 | 人机交互（suspend/resume 机制） |
+| `a2ui` | 10 | 人机交互（suspend/resume 机制） |
 | `acproto` | 21 | Agent-C 通信协议 |
 | `project` | 21 | ProjectSchema 与实例上下文 |
 | `permiss` | 15 | 权限策略评估 |
@@ -94,7 +94,7 @@ com.winning.ihs.agentrt/
 |------|----------|
 | `agent` | PlanEnter/PlanExit/Task/Batch/Skill/TodoAdd/TodoGet/TodoUpdate |
 | `fs` | Read/Write/Edit/MultiEdit/ApplyPatch/Glob/Grep/List |
-| `interact` | AskQuestion/AwaitSurface/DisplaySurface/A2uiTemplateInfo |
+| `a2ui` | AskQuestion/AwaitSurface/DisplaySurface/A2uiTemplateInfo |
 | `db` | DbQuery/DbConfigLoader/DbConnectionPool |
 | `mcp` | McpSearch/McpCallBridge/McpStatus |
 | `net` | Net/WebSearch/CodeSearch |

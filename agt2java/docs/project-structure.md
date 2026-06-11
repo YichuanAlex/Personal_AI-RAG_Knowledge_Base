@@ -250,7 +250,7 @@ Interact 恢复链路：`ResumeWorker → mainLoopPublic`
 |------|--------|--------|----------|
 | `agent` | 11 | PlanEnterTool, PlanExitTool, TaskTool, BatchTool, SkillTool, TodoAddTool, TodoGetTool, TodoUpdateTool | Agent 生命周期与任务管理 |
 | `fs` | 9 | ReadTool, WriteTool, EditTool, MultiEditTool, ApplyPatchTool, GlobTool, GrepTool, ListTool | 文件系统操作 |
-| `interact` | 5 | AskQuestionTool, AwaitSurfaceTool, DisplaySurfaceTool, A2uiTemplateInfoTool | 交互式表单/确认 |
+| `a2ui` | 5 | AskQuestionTool, AwaitSurfaceTool, DisplaySurfaceTool, A2uiTemplateInfoTool | 交互式表单/确认 |
 | `db` | 3 | DbQueryTool, DbConfigLoader, DbConnectionPool | 数据库直查 |
 | `mcp` | 3 | McpSearchTool, McpCallBridgeTool, McpStatusTool | MCP 工具搜索与桥接调用 |
 | `net` | 3 | NetTool, WebSearchTool, CodeSearchTool | 网络搜索与代码搜索 |

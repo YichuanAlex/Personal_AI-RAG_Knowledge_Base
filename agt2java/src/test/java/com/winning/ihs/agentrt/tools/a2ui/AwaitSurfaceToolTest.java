@@ -1,39 +1,36 @@
-package com.winning.ihs.agentrt.tools.interact;
+package com.winning.ihs.agentrt.tools.a2ui;
 
 import com.winning.ihs.agentrt.base.utils.GlobalBus;
 import com.winning.ihs.agentrt.tools.base.ContextHolder;
 import com.winning.ihs.agentrt.core.interact.FileInteractStore;
 import com.winning.ihs.agentrt.core.interact.InteractRequest;
 import com.winning.ihs.agentrt.core.interact.InteractService;
-import com.winning.ihs.agentrt.core.interact.QuestionInfo;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.lang.reflect.Field;
 import java.nio.file.Path;
-import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-class AskQuestionToolTest {
+class AwaitSurfaceToolTest {
 
-    private AskQuestionTool tool;
+    private AwaitSurfaceTool tool;
     private InteractService interactService;
 
     @BeforeEach
     void setUp(@TempDir Path tempDir) throws Exception {
         new GlobalBus();
         interactService = new InteractService();
-        // Set up FileInteractStore for unit testing
         Field storeField = InteractService.class.getDeclaredField("store");
         storeField.setAccessible(true);
         storeField.set(interactService, new FileInteractStore(tempDir));
 
         ContextHolder.set(new InteractRequest.ToolContext());
-        ContextHolder.setSessionID("test-session-123");
+        ContextHolder.setSessionID("test-session-await");
 
-        tool = new AskQuestionTool();
+        tool = new AwaitSurfaceTool();
     }
 
     @AfterEach
@@ -46,45 +43,43 @@ class AskQuestionToolTest {
     class Execution {
 
         @Test
-        void asksQuestionAndSuspends() {
-            QuestionInfo q = new QuestionInfo();
-            q.setQuestion("What is your name?");
-            q.setType("choice");
-            q.setHeader("User Info");
-            Map<String, Object> result = tool.askQuestion(List.of(q), "User Info");
-
-            assertThat(result).containsEntry("__suspend", true);
-            assertThat((String) result.get("output")).contains("Waiting for user");
-        }
-
-        @Test
-        void handlesNullQuestion() {
-            Map<String, Object> result = tool.askQuestion(null, null);
+        void rendersSurfaceAndSuspends() {
+            Map<String, Object> result = tool.awaitSurface("illness_summary", "1.资格审核单", null, null);
 
             assertThat(result).containsEntry("__suspend", true);
         }
 
         @Test
-        void handlesNullOptions() {
-            QuestionInfo q = new QuestionInfo();
-            q.setQuestion("Question?");
-            q.setType("choice");
-            Map<String, Object> result = tool.askQuestion(List.of(q), "Question Form");
+        void redirectsToDisplayForDisplayModeForm() {
+            // "8.门诊记录" (surfaceId: outpatient_records) 是 mode=display 的模板
+            Map<String, Object> result = tool.awaitSurface("outpatient_records", "8.门诊记录", null, null);
+
+            assertThat(result).doesNotContainKey("__suspend");
+            assertThat((String) result.get("output")).contains("<a2ui-surface");
+            assertThat((String) result.get("output")).contains("outpatient_records");
+        }
+
+        @Test
+        void handlesNullSurfaceId() {
+            Map<String, Object> result = tool.awaitSurface("consult_opinion_entry", null, null, null);
 
             assertThat(result).containsEntry("__suspend", true);
         }
 
         @Test
-        void questionIsPersistedInStore() {
-            QuestionInfo q = new QuestionInfo();
-            q.setQuestion("Favorite color?");
-            q.setType("choice");
-            tool.askQuestion(List.of(q), "Preferences");
+        void handlesNullHeader() {
+            Map<String, Object> result = tool.awaitSurface("consult_opinion_entry", "5.会诊记录录入", null, null);
 
-            // Verify the request was stored (may have entries from other tests due to shared Storage)
-            var requests = interactService.listBySession("test-session-123");
+            assertThat(result).containsEntry("__suspend", true);
+        }
+
+        @Test
+        void surfaceIsPersistedInStore() {
+            tool.awaitSurface("consult_opinion_entry", "5.会诊记录录入", null, null);
+
+            var requests = interactService.listBySession("test-session-await");
             assertThat(requests).isNotEmpty();
-            assertThat(requests.stream().anyMatch(r -> "question".equals(r.getType()))).isTrue();
+            assertThat(requests.stream().anyMatch(r -> "surface".equals(r.getType()))).isTrue();
         }
     }
 
@@ -95,7 +90,7 @@ class AskQuestionToolTest {
         void usesUnknownWhenSessionIdNotSet() {
             ContextHolder.setSessionID(null);
 
-            Map<String, Object> result = tool.askQuestion(null, null);
+            Map<String, Object> result = tool.awaitSurface("illness_summary", "1.资格审核单", null, null);
 
             assertThat(result).containsEntry("__suspend", true);
         }
