@@ -7,6 +7,7 @@ import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.agents.AgentInfo;
 import com.winning.ihs.agentrt.core.agents.AgentResourceAllow;
 import com.winning.ihs.agentrt.core.mcpsdk.McpClientService;
+import com.winning.ihs.agentrt.core.mcpsdk.McpToolKeys;
 import com.winning.ihs.agentrt.core.bundle.BundleScopeService;
 import com.winning.ihs.agentrt.core.bundle.BundleRuntime;
 import com.winning.ihs.agentrt.tools.cli.CliToolService;
@@ -182,7 +183,11 @@ public class ToolResolver {
                 return List.of();
             }
             scoped = mcpTools.stream()
-                    .filter(cb -> allowedServers.contains(extractMcpServerName(cb.getToolDefinition().name())))
+                    .filter(cb -> {
+                        String server = McpToolKeys.resolveServerName(
+                                cb.getToolDefinition().name(), allowedServers);
+                        return !server.isEmpty() && allowedServers.contains(server);
+                    })
                     .collect(Collectors.toList());
         }
         if (agent != null && (AgentResourceAllow.hasToolPolicy(agent) || AgentResourceAllow.hasMcpPolicy(agent))) {
@@ -193,14 +198,4 @@ public class ToolResolver {
         return scoped;
     }
 
-    private static String extractMcpServerName(String runtimeToolId) {
-        if (runtimeToolId == null) {
-            return "";
-        }
-        int underscore = runtimeToolId.indexOf('_');
-        if (underscore > 0) {
-            return runtimeToolId.substring(0, underscore);
-        }
-        return runtimeToolId;
-    }
 }

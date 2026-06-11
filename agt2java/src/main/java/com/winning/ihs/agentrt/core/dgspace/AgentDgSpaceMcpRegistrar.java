@@ -1,8 +1,8 @@
 package com.winning.ihs.agentrt.core.dgspace;
 
 import com.winning.ihs.agentrt.core.bundle.BundleMcpLoader;
-import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.mcpsdk.McpClientService;
+import com.winning.ihs.agentrt.core.mcpsdk.McpRuntimeRegistry;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -32,7 +32,7 @@ public final class AgentDgSpaceMcpRegistrar {
         List<String> registered = new ArrayList<>();
         String bundleId = "agent-" + agentDirId.trim();
         for (BundleMcpLoader.McpResource resource : BundleMcpLoader.scanMcpCatalog(catalog, bundleId, 0)) {
-            AgentRTProp.INSTANCE.getMcp().put(resource.name(), resource.config());
+            McpRuntimeRegistry.applyScopedMcp(resource);
             registered.add(resource.name());
             log.info("Registered agent MCP {} from {} (bundle={})", resource.name(), catalog, bundleId);
         }
@@ -44,19 +44,12 @@ public final class AgentDgSpaceMcpRegistrar {
             return;
         }
         for (String name : serverNames) {
-            var config = AgentRTProp.INSTANCE.getMcp().get(name);
-            if (config == null || !config.isEnabled()) {
+            var config = com.winning.ihs.agentrt.core.config.AgentRTProp.INSTANCE.getMcp().get(name);
+            if (config == null) {
                 continue;
             }
-            if ("connected".equals(McpClientService.INSTANCE.getStatusMap().get(name))) {
-                continue;
-            }
-            try {
-                McpClientService.INSTANCE.connect(name);
-                log.info("Connected agent MCP server {}", name);
-            } catch (Exception e) {
-                log.warn("Failed to connect agent MCP server {}: {}", name, e.getMessage());
-            }
+            McpRuntimeRegistry.ensureConnected(
+                    new BundleMcpLoader.McpResource(name, config, "agent-catalog", 0));
         }
     }
 }
