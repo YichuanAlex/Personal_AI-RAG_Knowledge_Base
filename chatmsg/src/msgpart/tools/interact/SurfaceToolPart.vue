@@ -8,7 +8,10 @@
 
     <!-- 完成状态（非 display_surface） -->
     <BasicTool
-      v-if="isCompleted && !isDisplaySurface"
+      v-if="showSurfaceToolBar"
+      :status="props.status"
+      :output="props.output"
+      :error-message="props.errorMessage"
       :icon="iconName"
       :hide-details="hideDetails"
       :force-open="forceOpen"
@@ -56,6 +59,7 @@ const props = withDefaults(
     metadata?: Record<string, any>
     output?: string
     status?: string
+    errorMessage?: string
     hideDetails?: boolean
     forceOpen?: boolean
     locked?: boolean
@@ -111,13 +115,41 @@ const isExpired = computed(() => {
 /** 交互已结束（tool 执行完毕 + 无 pending 交互请求） */
 const isCompleted = computed(() => props.status === "completed" && !isPending.value)
 
-// 从 tool input 中获取 formId（新参数），fallback 到 surfaceId
+const hasToolError = computed(
+  () => props.status === "error" || Boolean(props.errorMessage?.trim()),
+)
+
+const showSurfaceToolBar = computed(
+  () => !isDisplaySurface.value && (isCompleted.value || hasToolError.value),
+)
+
+// formId：tool input 优先；interact.asked 常早于 running input 到达，需读 payload
 const formId = computed(() => {
-  if (props.tool === "await_surface" || props.tool === "display_surface") {
-    return (props.input?.formId ?? props.input?.surfaceId) as string | undefined
-  }
+  if (props.tool !== "await_surface" && props.tool !== "display_surface") return undefined
+  const fromInput = (props.input?.formId ?? props.input?.surfaceId) as string | undefined
+  if (typeof fromInput === "string" && fromInput.trim()) return fromInput.trim()
+  const fromPayload = pendingRequest.value?.payload?.formId
+  if (typeof fromPayload === "string" && fromPayload.trim()) return fromPayload.trim()
+  const fromMeta = props.metadata?.surfaceId
+  if (typeof fromMeta === "string" && fromMeta.trim()) return fromMeta.trim()
   return undefined
 })
+
+function resolveToolInitialData(): Record<string, unknown> {
+  const fromPayload = (pendingRequest.value?.payload?.data ?? {}) as Record<string, unknown>
+  const fromTool = (props.input?.data ?? {}) as Record<string, unknown>
+  return { ...fromPayload, ...fromTool }
+}
+
+/** 当前消息所属 agent（优先于会话下拉，与 prompt_async 一致） */
+const sessionAgent = computed(() => {
+  const raw = props.metadata?.agent
+  return typeof raw === "string" && raw.trim() ? raw.trim() : undefined
+})
+
+function templateFetchOptions(): { agent?: string } {
+  return sessionAgent.value ? { agent: sessionAgent.value } : {}
+}
 
 const isDisplaySurface = computed(() => props.tool === "display_surface" || props.metadata?.redirectedMode === "display")
 const isDisplaySurfaceCompleted = computed(() => isDisplaySurface.value && props.status === "completed")
@@ -192,7 +224,7 @@ async function renderA2uiForm() {
   // 1. fetch template
   let template: { formId: string; bundleId: string | null; content: any } | null = null
   try {
-    template = await A2uiRender.fetchFormTemplate(fid)
+    template = await A2uiRender.fetchFormTemplate(fid, templateFetchOptions())
   } catch (err) {
     container.appendChild(A2uiDom.createError(`A2UI 表单 '${fid}' 拉取失败: ${(err as Error).message}`))
     return
@@ -202,8 +234,8 @@ async function renderA2uiForm() {
     return
   }
 
-  // 2. merge data
-  const initialData = (props.input?.data ?? {}) as Record<string, unknown>
+  // 2. merge data（payload.data 可能早于 tool input 到达）
+  const initialData = resolveToolInitialData()
   const merged = A2uiRender.mergeFormData(template.content, initialData)
 
   // 3. setup DOM attrs for renderContainer
@@ -225,8 +257,11 @@ async function renderA2uiForm() {
   if (tmplSurfaceId) {
     container.setAttribute("data-a2ui-surface-id", tmplSurfaceId)
   } else {
-    // fallback: use the surfaceId from input or the resolved surfaceId from pending request
-    const sid = (props.input?.surfaceId as string) ?? pendingRequest.value?.surfaceId ?? fid
+    const sid =
+      (props.input?.surfaceId as string) ??
+      (props.metadata?.resolvedSurfaceId as string) ??
+      pendingRequest.value?.surfaceId ??
+      fid
     container.setAttribute("data-a2ui-surface-id", sid)
   }
 
@@ -256,9 +291,8 @@ async function renderA2uiForm() {
     ;(container as any).__a2ui_business_params = {}
   }
 
-  // 5a. 将工具 input.data 中与 sessionCtxParams 同名的值补充进 sessionCtx
-  // （LLM 调用工具时可能通过 data 参数传入已知的业务参数，补充 sessionStorage 中缺失的值）
-  const toolData = (props.input?.data ?? {}) as Record<string, unknown>
+  // 5a. 将工具 input.data / interact payload 中与 sessionCtxParams 同名的值补充进 sessionCtx
+  const toolData = resolveToolInitialData()
   const sessionCtx = (container as any).__a2ui_session_ctx as Record<string, unknown>
   if (toolData && sessionCtx) {
     for (const [k, v] of Object.entries(toolData)) {
@@ -280,9 +314,7 @@ async function renderA2uiForm() {
   const a2uiParamsFromToolInputPreRender = (props.input?.a2uiParams ?? []) as A2uiParamEntry[]
   const a2uiParamsFromPayloadPreRender = a2uiParamsFromInteractPayloadPreRender.length > 0 ? a2uiParamsFromInteractPayloadPreRender : a2uiParamsFromToolInputPreRender
   const mergedA2uiParamsPreRender = (a2uiParamsListPreRender && a2uiParamsListPreRender.length > 0) ? a2uiParamsListPreRender : a2uiParamsFromPayloadPreRender
-  const dataFromInteractPayloadPreRender = (pendingRequest.value?.payload?.data ?? {}) as Record<string, unknown>
-  const dataFromToolInputPreRender = (props.input?.data ?? {}) as Record<string, unknown>
-  const agentDataPreRender = Object.keys(dataFromInteractPayloadPreRender).length > 0 ? dataFromInteractPayloadPreRender : dataFromToolInputPreRender
+  const agentDataPreRender = resolveToolInitialData()
   ;(container as any).__a2ui_agent_data = agentDataPreRender
   ;(container as any).__a2ui_payload_a2uiParams = a2uiParamsFromPayloadPreRender
 
@@ -353,7 +385,7 @@ async function renderDisplayA2uiForm() {
   // 1. fetch template
   let template: { formId: string; bundleId: string | null; content: any } | null = null
   try {
-    template = await A2uiRender.fetchFormTemplate(fid)
+    template = await A2uiRender.fetchFormTemplate(fid, templateFetchOptions())
   } catch (err) {
     container.appendChild(A2uiDom.createError(`A2UI 表单 '${fid}' 拉取失败: ${(err as Error).message}`))
     return
@@ -482,8 +514,8 @@ onMounted(() => {
   }
 })
 
-watch(isPending, (pending) => {
-  if (pending && formId.value) {
+watch([isPending, formId], ([pending, fid]) => {
+  if (pending && fid) {
     cleanupA2ui()
     nextTick(() => renderA2uiForm())
   } else if (!pending) {
