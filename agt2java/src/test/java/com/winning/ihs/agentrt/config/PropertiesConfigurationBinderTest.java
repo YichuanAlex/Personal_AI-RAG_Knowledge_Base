@@ -2,7 +2,6 @@ package com.winning.ihs.agentrt.config;
 
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.config.PropertiesConfigurationBinder;
-import com.winning.ihs.agentrt.testsupport.AgentRTPropTestSupport;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.env.MockEnvironment;
 

@@ -65,7 +65,7 @@ public final class BundleMcpLoader {
     }
 
     @SuppressWarnings("unchecked")
-    static List<McpResource> scanMcpCatalog(Path catalogFile, String bundleId, int priority) {
+    public static List<McpResource> scanMcpCatalog(Path catalogFile, String bundleId, int priority) {
         if (!Files.isRegularFile(catalogFile)) {
             return List.of();
         }

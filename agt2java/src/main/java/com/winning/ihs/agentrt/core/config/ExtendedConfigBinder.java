@@ -277,6 +277,22 @@ class ExtendedConfigBinder {
         if (jobMap == null) return;
         if (jobMap.get("enabled") instanceof Boolean b) props.getJob().setEnabled(b);
     }
+
+    /** 绑定剩余顶层键 — 处理未被其他 bind* 方法覆盖的 YAML 顶层配置 */
+    static void bindRest(AgentRTProp props, Map<String, Object> root) {
+        if (root == null) return;
+        if (root.get("model") instanceof String s) props.setModel(s);
+        if (root.get("smallModel") instanceof String s) props.setSmallModel(s);
+        if (root.get("language") instanceof String s) props.setLanguage(s);
+        if (root.get("defaultAgent") instanceof String s) props.setDefaultAgent(s);
+        if (root.get("enabledProviders") instanceof List<?> list) {
+            List<String> providers = new ArrayList<>();
+            for (Object p : list) { if (p instanceof String s) providers.add(s); }
+            props.setEnabledProviders(providers);
+        }
+        if (root.get("mcpSearchThreshold") instanceof Number n) props.setMcpSearchThreshold(n.intValue());
+        if (root.get("cliSearchThreshold") instanceof Number n) props.setCliSearchThreshold(n.intValue());
+    }
     /** 从 Map 中读取布尔值，兼容驼峰和下划线两种键名格式 */
     static boolean boolVal(Map<String, Object> map, String camel, String snake) {
         Object v = map.get(camel); // 先尝试驼峰格式

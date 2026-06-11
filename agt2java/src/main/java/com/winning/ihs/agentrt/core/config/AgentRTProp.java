@@ -2,6 +2,8 @@ package com.winning.ihs.agentrt.core.config;
 
 import java.util.*;
 
+import com.winning.ihs.agentrt.autoconfigure.AgentRTProperties;
+
 /**
  * AgentRT 配置 — 统一持有 YAML 配置和环境变量开关。
  *
@@ -115,5 +117,14 @@ public class AgentRTProp {
     public String getAgentrtClient() {
         String value = System.getenv("AGENTRT_CLIENT"); // 读取运行时环境变量
         return value != null ? value : "cli"; // 未设置时默认返回 cli
+    }
+
+    /** 从 Spring Boot {@link AgentRTProperties} 同步配置到本实例 */
+    public void applyFromSpring(AgentRTProperties properties) {
+        if (properties == null) return;
+        if (properties.getRootDir() != null) this.rootDir = properties.getRootDir();
+        if (properties.getStore() != null) {
+            this.store.setMode(properties.getStore());
+        }
     }
 }
