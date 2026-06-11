@@ -71,7 +71,7 @@
         </rollingPolicy>
     </appender>
 
-    <!-- LLM HTTP 原始报文日志（HTTP 拦截器 — 由 logs.llm.http 开关控制） -->
+    <!-- LLM HTTP 原始报文日志（HTTP 拦截器 — 由 logs.llm.httplog 开关控制） -->
     <logger name="llm.http" level="INFO" additivity="false">
         <appender-ref ref="LLM_HTTP_FILE"/>
         <appender-ref ref="LLM_HTTP_CONSOLE"/>

@@ -36,7 +36,7 @@ class EnableThinkingFilter implements ExchangeFilterFunction {
     private static final Logger httpLog = LoggerFactory.getLogger("llm.http");
     private static final ObjectMapper mapper = new ObjectMapper();
 
-    /** logs.llm.http 开关 — 由 ChatModelFactory 注入 */
+    /** logs.llm.httplog 开关 — 由 ChatModelFactory 注入 */
     private final boolean logHttp;
     /** 是否注入 enable_thinking — 由 ChatModelFactory 注入 */
     private final boolean enableThinking;

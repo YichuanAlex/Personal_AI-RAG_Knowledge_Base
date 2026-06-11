@@ -147,7 +147,7 @@ public class ChatModelFactory {
         requestFactory.setConnectTimeout(Duration.ofMillis(fetchTimeoutMs));
         requestFactory.setReadTimeout(Duration.ofMillis(fetchTimeoutMs));
         RestClient.Builder builder = RestClient.builder().requestFactory(requestFactory);
-        if (AgentRTProp.INSTANCE.getLogs().getLlm().isHttp()) {
+        if (AgentRTProp.INSTANCE.getLogs().getLlm().isHttplog()) {
             builder.requestInterceptor(new LoggingInterceptor());
             log.info("LlmHttpLoggingInterceptor enabled for RestClient");
         }
@@ -156,7 +156,7 @@ public class ChatModelFactory {
 
     private WebClient.Builder createWebClientBuilder(boolean enableThinking) {
         WebClient.Builder builder = WebClient.builder();
-        boolean logHttp = AgentRTProp.INSTANCE.getLogs().getLlm().isHttp();
+        boolean logHttp = AgentRTProp.INSTANCE.getLogs().getLlm().isHttplog();
         // EnableThinkingFilter 内部已集成 HTTP 日志功能（记录原始请求 JSON）
         // 无论 enableThinking 是否为 true，只要 logHttp 开启就需要注入 filter
         if (enableThinking || logHttp) {

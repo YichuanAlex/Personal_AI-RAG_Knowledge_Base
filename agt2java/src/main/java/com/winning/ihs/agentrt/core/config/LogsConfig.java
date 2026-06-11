@@ -19,12 +19,12 @@ public class LogsConfig {
         public void setFilename(String filename) { this.filename = filename; }
     }
 
-    /** LLM HTTP 报文日志配置 */
+    /** LLM HTTP 报文日志配置 — 对应 agentrt.logs.llm.httplog */
     public static class LlmLogConfig {
-        private boolean http = false;
+        private boolean httplog = false;
 
-        public boolean isHttp() { return http; }
-        public void setHttp(boolean http) { this.http = http; }
+        public boolean isHttplog() { return httplog; }
+        public void setHttplog(boolean httplog) { this.httplog = httplog; }
     }
 
 }

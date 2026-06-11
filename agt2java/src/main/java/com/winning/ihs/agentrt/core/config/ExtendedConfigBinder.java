@@ -267,8 +267,8 @@ class ExtendedConfigBinder {
             if (appLog.get("filename") instanceof String s) props.getLogs().getApp().setFilename(s);
         }
         Map<String, Object> llmLog = (Map<String, Object>) logsMap.get("llm");
-        if (llmLog != null && llmLog.get("http") instanceof Boolean b) {
-            props.getLogs().getLlm().setHttp(b);
+        if (llmLog != null && llmLog.get("httplog") instanceof Boolean b) {
+            props.getLogs().getLlm().setHttplog(b);
         }
     }
     /** 绑定定时任务开关 — 解析 job.enabled 标志 */
