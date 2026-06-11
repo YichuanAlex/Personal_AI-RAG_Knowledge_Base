@@ -13,16 +13,24 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import java.io.IOException;
 
 /**
- * URL 前缀剥离 Filter：与 TS 版 Hono 后端 API_PREFIX="/agentrt" 行为一致。
+ * URL 前缀剥离 Filter（已禁用）。
  * <p>
- * TS 版在 Server 入口层剥离 /agentrt 后内部路由不带前缀（如 /session、/config）。
- * Vite 代理默认也剥离 /agentrt 前缀后转发。
- * 本 Filter 对两种路径都兼容：
- * - /session（Vite 代理已剥离）→ 不变 → 匹配 Controller /session
- * - /agentrt/session（直接访问）→ 剥离前缀 → 变成 /session → 匹配 Controller /session
+ * 原设计：剥离请求中的 /agentrt 前缀，与 TS 版 Hono 后端 API_PREFIX 行为一致。
+ * <p>
+ * 禁用原因：{@link com.winning.ihs.agentrt.autoconfigure.AgentRTWebMvcConfigurer}
+ * 已通过 addPathPrefix("/agentrt") 给 Controller 注册了带前缀的路径，
+ * 如果此 Filter 再剥掉前缀，DispatcherServlet 将找不到 Controller，
+ * 导致全部 REST 请求落入 ResourceHttpRequestHandler 并报 NoResourceFoundException。
+ * <p>
+ * 当前路由方案（无需此 Filter）：
+ * <ul>
+ *   <li>开发：前端 /agentrt/session → Vite 代理不剥离 → 后端 /agentrt/session → Controller ✓</li>
+ *   <li>生产：前端 /agentrt/session → 直接到达 → Controller /agentrt/session ✓</li>
+ * </ul>
+ *
+ * @see com.winning.ihs.agentrt.autoconfigure.AgentRTWebMvcConfigurer
  */
-@Component
-@Order(Ordered.HIGHEST_PRECEDENCE + 1)
+@Deprecated
 public class AgentrtPrefixFilter extends OncePerRequestFilter {
 
     /** 需要剥离的 URL 前缀常量 */

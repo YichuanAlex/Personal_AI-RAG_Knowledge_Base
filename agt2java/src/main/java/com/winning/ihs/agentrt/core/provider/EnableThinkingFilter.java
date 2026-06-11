@@ -24,6 +24,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 
 /**
  * WebClient ExchangeFilterFunction — 拦截 /chat/completions 请求，
@@ -55,53 +56,7 @@ class EnableThinkingFilter implements ExchangeFilterFunction {
         String url = request.url().toString();
         BodyInserter<?, ? super ClientHttpRequest> originalBody = request.body();
 
-        BodyInserter<Void, ClientHttpRequest> wrappedBody =
-                (outputMessage, context) -> {
-                    BodyCapture capture = new BodyCapture();
-                    @SuppressWarnings({"unchecked", "rawtypes"})
-                    BodyInserter<?, ReactiveHttpOutputMessage> rawBody =
-                            (BodyInserter) originalBody;
-                    return rawBody.insert(capture, context)
-                            .then(Mono.fromCallable(() -> {
-                                try {
-                                    byte[] originalBytes = capture.getBodyBytes();
-
-                                    // 如果 HTTP 日志开关打开，记录原始请求 JSON
-                                    if (logHttp) {
-                                        String safeHeaders = request.headers().entrySet().stream()
-                                                .filter(e -> !e.getKey().equalsIgnoreCase("Authorization"))
-                                                .map(e -> e.getKey() + "=" + e.getValue())
-                                                .collect(java.util.stream.Collectors.joining("; "));
-                                        httpLog.info("[LLM-HTTP-REQ-STREAM] method={} url={} headers=[{}]",
-                                                request.method().name(), url, safeHeaders);
-                                        LlmHttpLogFormatter.logPrettyBody("[LLM-HTTP-REQ-STREAM-BODY]", originalBytes);
-                                    }
-
-                                    Map<String, Object> map = mapper.readValue(originalBytes,
-                                            new TypeReference<Map<String, Object>>() {});
-                                    if (enableThinking) {
-                                        map.put("enable_thinking", true);
-                                    }
-                                    return mapper.writeValueAsBytes(map);
-                                } catch (Exception e) {
-                                    log.warn("EnableThinkingFilter: failed to inject enable_thinking: {}",
-                                            e.getMessage());
-                                    return null;
-                                }
-                            }))
-                            .onErrorResume(e -> {
-                                log.warn("EnableThinkingFilter: body capture failed, proceeding without enable_thinking: {}",
-                                        e.getMessage());
-                                return Mono.just((byte[]) null);
-                            })
-                            .flatMap(modifiedBytes -> {
-                                if (modifiedBytes == null) {
-                                    return originalBody.insert(outputMessage, context);
-                                }
-                                DataBuffer buf = outputMessage.bufferFactory().wrap(modifiedBytes);
-                                return outputMessage.writeWith(Mono.just(buf));
-                            });
-                };
+        BodyInserter<Void, ClientHttpRequest> wrappedBody = buildWrappedBody(originalBody, request);
 
         ClientRequest modifiedRequest = ClientRequest.from(request)
                 .body(wrappedBody)
@@ -115,6 +70,96 @@ class EnableThinkingFilter implements ExchangeFilterFunction {
         }
 
         return responseMono;
+    }
+
+    /**
+     * 构造包装后的 BodyInserter：捕获原始请求体 → 注入 enable_thinking → 写入实际输出流。
+     */
+    private BodyInserter<Void, ClientHttpRequest> buildWrappedBody(
+            BodyInserter<?, ? super ClientHttpRequest> originalBody,
+            ClientRequest request) {
+
+        return (outputMessage, context) -> {
+            BodyCapture capture = new BodyCapture();
+
+            @SuppressWarnings({"unchecked", "rawtypes"})
+            BodyInserter<?, ReactiveHttpOutputMessage> rawBody =
+                    (BodyInserter) originalBody;
+
+            // 第一步：把原始 body 写入捕获器，拿到字节数组
+            Mono<byte[]> capturedBytesMono = rawBody.insert(capture, context)
+                    .then(Mono.fromCallable(capture::getBodyBytes));
+
+            // 第二步：处理字节（记日志 + 注入 enable_thinking），异常时降级为 null
+            Mono<byte[]> processedBytesMono = capturedBytesMono
+                    .map(bytes -> processRequestBody(bytes, request))
+                    .onErrorResume(e -> {
+                        log.warn("EnableThinkingFilter: body capture failed, "
+                                + "proceeding without enable_thinking: {}", e.getMessage());
+                        return Mono.just((byte[]) null);
+                    });
+
+            // 第三步：把处理后的字节写入实际 HTTP 输出流；若为 null 则回退到原始 body
+            return processedBytesMono.flatMap(modifiedBytes -> {
+                if (modifiedBytes == null) {
+                    return originalBody.insert(outputMessage, context);
+                }
+                return writeBytesToOutput(outputMessage, modifiedBytes);
+            });
+        };
+    }
+
+    /**
+     * 处理请求体字节：记录 HTTP 日志（若开启）并注入 enable_thinking 字段。
+     * 处理失败时返回 null，调用方会回退到原始请求体。
+     */
+    private byte[] processRequestBody(byte[] originalBytes, ClientRequest request) {
+        try {
+            if (logHttp) {
+                String method = request.method().name();
+                String url = request.url().toString();
+                String safeHeaders = formatSafeHeaders(request);
+                httpLog.info("[LLM-HTTP-REQ-STREAM] method={} url={} headers=[{}]",
+                        method, url, safeHeaders);
+                LlmHttpLogFormatter.logPrettyBody("[LLM-HTTP-REQ-STREAM-BODY]", originalBytes);
+            }
+
+            Map<String, Object> bodyMap = mapper.readValue(originalBytes,
+                    new TypeReference<Map<String, Object>>() {});
+            if (enableThinking) {
+                bodyMap.put("enable_thinking", true);
+            }
+            return mapper.writeValueAsBytes(bodyMap);
+        } catch (Exception e) {
+            log.warn("EnableThinkingFilter: failed to inject enable_thinking: {}",
+                    e.getMessage());
+            return null;
+        }
+    }
+
+    /**
+     * 格式化请求头用于日志输出，过滤掉 Authorization 避免泄露凭证。
+     */
+    private String formatSafeHeaders(ClientRequest request) {
+        StringBuilder sb = new StringBuilder();
+        for (Map.Entry<String, List<String>> entry : request.headers().entrySet()) {
+            if (entry.getKey().equalsIgnoreCase("Authorization")) {
+                continue;
+            }
+            if (sb.length() > 0) {
+                sb.append("; ");
+            }
+            sb.append(entry.getKey()).append("=").append(entry.getValue());
+        }
+        return sb.toString();
+    }
+
+    /**
+     * 把字节数组写入 ReactiveHttpOutputMessage。
+     */
+    private Mono<Void> writeBytesToOutput(ReactiveHttpOutputMessage outputMessage, byte[] bytes) {
+        DataBuffer buf = outputMessage.bufferFactory().wrap(bytes);
+        return outputMessage.writeWith(Mono.just(buf));
     }
 
     /**

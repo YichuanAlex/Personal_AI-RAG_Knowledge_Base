@@ -45,5 +45,9 @@ export function buildA2uiBackendUrl(path: string, extra?: Record<string, string>
   if (extra) {
     for (const [k, v] of Object.entries(extra)) u.searchParams.set(k, v)
   }
+  if (!u.searchParams.has("agent")) {
+    const agent = A2uiHttpConfig.getAgent?.()
+    if (typeof agent === "string" && agent.length > 0) u.searchParams.set("agent", agent)
+  }
   return u.pathname + u.search
 }
