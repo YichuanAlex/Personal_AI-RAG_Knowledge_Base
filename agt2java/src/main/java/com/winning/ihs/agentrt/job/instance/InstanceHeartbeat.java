@@ -3,6 +3,7 @@ package com.winning.ihs.agentrt.job.instance;
 import com.winning.ihs.agentrt.base.mapper.JobInstanceMapper;
 import com.winning.ihs.agentrt.base.model.JobInstance;
 import com.winning.ihs.agentrt.job.config.JobProperties;
+import com.winning.ihs.agentrt.job.recovery.JobOrphanRecovery;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -11,13 +12,16 @@ public class InstanceHeartbeat {
 
     private final JobInstanceMapper instanceMapper;
     private final JobProperties properties;
+    private final JobOrphanRecovery orphanRecovery;
 
     @Value("${server.port:5700}")
     private int serverPort;
 
-    public InstanceHeartbeat(JobInstanceMapper instanceMapper, JobProperties properties) {
+    public InstanceHeartbeat(JobInstanceMapper instanceMapper, JobProperties properties,
+                           JobOrphanRecovery orphanRecovery) {
         this.instanceMapper = instanceMapper;
         this.properties = properties;
+        this.orphanRecovery = orphanRecovery;
     }
 
     public void tick() {
@@ -35,5 +39,6 @@ public class InstanceHeartbeat {
         row.setUpdatedAt(now);
         instanceMapper.upsertHeartbeat(row);
         instanceMapper.markOfflineStale(now, now);
+        orphanRecovery.recover(now);
     }
 }

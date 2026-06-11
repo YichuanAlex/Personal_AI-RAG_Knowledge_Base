@@ -5,6 +5,7 @@ import com.winning.ihs.agentrt.job.definition.BuiltinJobCatalog;
 import com.winning.ihs.agentrt.job.definition.JobDefScanner;
 import com.winning.ihs.agentrt.job.execute.JobExecutor;
 import com.winning.ihs.agentrt.job.schedule.JobScheduler;
+import com.winning.ihs.agentrt.job.recovery.JobOrphanRecovery;
 import com.winning.ihs.agentrt.job.watchdog.JobWatchdog;
 import jakarta.annotation.PostConstruct;
 import org.slf4j.Logger;
@@ -27,15 +28,17 @@ public class JobRuntimeCoordinator {
     private final JobWatchdog jobWatchdog;
     private final BuiltinJobCatalog builtinJobCatalog;
     private final JobDefScanner jobDefScanner;
+    private final JobOrphanRecovery orphanRecovery;
 
     public JobRuntimeCoordinator(JobScheduler jobScheduler, JobExecutor jobExecutor,
                                  JobWatchdog jobWatchdog, BuiltinJobCatalog builtinJobCatalog,
-                                 JobDefScanner jobDefScanner) {
+                                 JobDefScanner jobDefScanner, JobOrphanRecovery orphanRecovery) {
         this.jobScheduler = jobScheduler;
         this.jobExecutor = jobExecutor;
         this.jobWatchdog = jobWatchdog;
         this.builtinJobCatalog = builtinJobCatalog;
         this.jobDefScanner = jobDefScanner;
+        this.orphanRecovery = orphanRecovery;
     }
 
     @PostConstruct
@@ -45,7 +48,9 @@ public class JobRuntimeCoordinator {
         }
         builtinJobCatalog.registerAll();
         int scanned = jobDefScanner.scanAll();
-        log.info("JobRuntimeCoordinator initDefs: scanned {} job definition(s) from resources", scanned);
+        int recovered = orphanRecovery.recover(System.currentTimeMillis());
+        log.info("JobRuntimeCoordinator initDefs: scanned {} job definition(s), recovered {} orphan running todo(s)",
+                scanned, recovered);
     }
 
     @Scheduled(fixedDelayString = "${job.scheduler.schedule-tick-ms:5000}")

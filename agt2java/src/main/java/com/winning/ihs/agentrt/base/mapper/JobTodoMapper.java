@@ -60,6 +60,29 @@ public interface JobTodoMapper {
     @ResultMap("jobTodoMap")
     List<JobTodo> listRunning();
 
+    @Select("SELECT t.id AS id, t.job_key AS jobKey, t.fire_at AS fireAt, t.status AS status, t.trigger_mode AS triggerMode, " +
+            "t.executor_id AS executorId, t.claimed_at AS claimedAt, t.started_at AS startedAt, t.finished_at AS finishedAt, " +
+            "t.duration_ms AS durationMs, t.attempt AS attempt, t.shard_index AS shardIndex, t.shard_total AS shardTotal, " +
+            "t.params_snapshot AS paramsSnapshot, t.result_summary AS resultSummary, t.error_message AS errorMessage, " +
+            "t.token_json AS tokenJson, t.parent_todo_id AS parentTodoId, t.created_at AS createdAt " +
+            "FROM agentrt_job_todo t LEFT JOIN agentrt_job_instance i ON t.executor_id = i.instance_id " +
+            "WHERE t.status = 'running' AND (t.executor_id IS NULL OR TRIM(t.executor_id) = '' " +
+            "OR i.instance_id IS NULL OR i.status <> 'ONLINE' OR i.lease_until < #{nowMs, typeHandler=" + CHAR19 + "})")
+    @Results(value = {
+            @Result(property = "fireAt", column = "fireAt", typeHandler = com.winning.ihs.agentrt.base.mybatis.Char19TimestampTypeHandler.class),
+            @Result(property = "claimedAt", column = "claimedAt", typeHandler = com.winning.ihs.agentrt.base.mybatis.Char19TimestampTypeHandler.class),
+            @Result(property = "startedAt", column = "startedAt", typeHandler = com.winning.ihs.agentrt.base.mybatis.Char19TimestampTypeHandler.class),
+            @Result(property = "finishedAt", column = "finishedAt", typeHandler = com.winning.ihs.agentrt.base.mybatis.Char19TimestampTypeHandler.class),
+            @Result(property = "createdAt", column = "createdAt", typeHandler = com.winning.ihs.agentrt.base.mybatis.Char19TimestampTypeHandler.class)
+    })
+    List<JobTodo> listOrphanRunning(@Param("nowMs") long nowMs);
+
+    @Update("UPDATE agentrt_job_todo SET status = 'pending', fire_at = #{fireAt, typeHandler=" + CHAR19 + "}, " +
+            "executor_id = NULL, claimed_at = NULL, started_at = NULL, error_message = #{errorMessage} " +
+            "WHERE id = #{id} AND status = 'running'")
+    int recoverOrphanToPending(@Param("id") String id, @Param("fireAt") long fireAt,
+                               @Param("errorMessage") String errorMessage);
+
     @Update("UPDATE agentrt_job_todo SET status = #{status} WHERE id = #{id}")
     int updateStatus(@Param("id") String id, @Param("status") String status);
 
