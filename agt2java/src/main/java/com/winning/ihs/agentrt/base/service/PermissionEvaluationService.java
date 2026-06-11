@@ -15,7 +15,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
-    * 权限评估服务 — 执行工具操作的 allow/deny/ask 决策
+ * 权限评估服务 — 执行工具操作的 allow/deny/ask 决策。
+ * 镜像 TS permiss/Permiss.ts 的三层评估逻辑。
  */
 @Service
 public class PermissionEvaluationService {
@@ -41,7 +42,7 @@ public class PermissionEvaluationService {
     // ===== 权限评估 =====
 
     /**
-        * 评估工具操作是否应被允许、拒绝或需人工审批
+     * 评估工具操作是否应被允许、拒绝或需人工审批。
      */
     public PermissionResult evaluate(String toolName, String action) {
         if (isConfiguredMcpRuntimeTool(toolName)) {
@@ -71,7 +72,7 @@ public class PermissionEvaluationService {
     }
 
     /**
-        * 评估 bash 命令权限 — 包含 BashArity 限制验证
+     * 评估 bash 命令权限 — 包含 BashArity 限制验证。
      */
     public PermissionResult evaluateBash(String command) {
         if (!BashArity.isWithinLimits(command)) {
@@ -88,14 +89,14 @@ public class PermissionEvaluationService {
     }
 
     /**
-        * 评估文件编辑权限
+     * 评估文件编辑权限。
      */
     public PermissionResult evaluateEdit(String filePath) {
         return evaluate("edit", filePath);
     }
 
     /**
-        * 评估外部目录访问权限
+     * 评估外部目录访问权限。
      */
     public PermissionResult evaluateExtDir(String directoryPath) {
         return evaluate("ext_dir", directoryPath);
@@ -104,7 +105,7 @@ public class PermissionEvaluationService {
     // ===== 私有辅助方法 =====
 
     /**
-        * 将工具名映射为权限类别
+     * 将工具名映射为权限类别。
      */
     public static String mapToolToPermission(String toolName) {
         if (toolName.equals("bash") || toolName.equals("shell")) return "bash";
@@ -122,7 +123,7 @@ public class PermissionEvaluationService {
     }
 
     /**
-        * 仅按 application.yml 全局规则评估（不含 agent 策略）
+     * 仅按 application.yml 全局规则评估（不含 agent 策略）。
      */
     public PermissionResult evaluateGlobalOnly(String toolName, String action) {
         if (isConfiguredMcpRuntimeTool(toolName)) {
@@ -139,7 +140,7 @@ public class PermissionEvaluationService {
     }
 
     /**
-        * 从 AgentRTProp 配置构建全局权限规则集
+     * 从 AgentRTProp 配置构建全局权限规则集。
      */
     public Ruleset buildRulesetFromConfig(String toolName) {
         return PermissRules.fromConfig(AgentRTProp.INSTANCE);

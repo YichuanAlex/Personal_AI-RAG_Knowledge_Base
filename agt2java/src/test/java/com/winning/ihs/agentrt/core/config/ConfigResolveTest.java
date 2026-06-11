@@ -12,9 +12,11 @@ import java.nio.file.*;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
-    * Tests ConfigResolve.resolvePathsFromConfig for jobLogPath resolution
-    * Also tests RunDirResolver rootDir derivation logic
-    * Uses @TempDir for filesystem tests
+ * Mirrors TS test/config/config-resolve.test.ts 1:1.
+ *
+ * Tests ConfigResolve.resolvePathsFromConfig for jobLogPath resolution.
+ * Also tests RunDirResolver rootDir derivation logic.
+ * Uses @TempDir for filesystem tests.
  */
 class ConfigResolveTest {
 

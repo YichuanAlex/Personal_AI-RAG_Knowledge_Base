@@ -1,9 +1,9 @@
 package com.winning.ihs.agentrt.core.memory;
 
 /**
-    * 租户配额管理器 — Phase 8-2
-    * 每租户最大条目+容量限制；超配额拒绝+告警
-    * 90%配额时发出warning(接近上限)
+ * 租户配额管理器 — Phase 8-2。
+ * 每租户最大条目+容量限制；超配额拒绝+告警。
+ * 90%配额时发出warning(接近上限)。
  */
 public class MemoryQuotaManager {
 

@@ -11,9 +11,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
-    * MEMORY.md 索引维护器 — Phase 3-1
-    * 双上限：200行 AND 25KB；每行≤150字符
-    * 格式：`- [title](path.md) — description`
+ * MEMORY.md 索引维护器 — Phase 3-1。
+ * 双上限：200行 AND 25KB；每行≤150字符。
+ * 格式：`- [title](path.md) — description`
  */
 public class IndexManager {
 

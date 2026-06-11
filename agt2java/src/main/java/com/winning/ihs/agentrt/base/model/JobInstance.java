@@ -1,7 +1,7 @@
 package com.winning.ihs.agentrt.base.model;
 
 /**
-    * 执行器实例心跳 — agentrt_job_instance
+ * 执行器实例心跳 — agentrt_job_instance。
  */
 public class JobInstance {
     private String instanceId;

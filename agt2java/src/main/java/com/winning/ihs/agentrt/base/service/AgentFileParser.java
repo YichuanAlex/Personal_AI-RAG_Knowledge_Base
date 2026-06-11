@@ -6,17 +6,17 @@ import org.yaml.snakeyaml.Yaml;
 import java.util.*;
 
 /**
-    * Agent 文件解析器 — 解析 agent .md 文件的 YAML frontmatter 为 AgentInfo
+ * Agent 文件解析器 — 解析 agent .md 文件的 YAML frontmatter 为 AgentInfo。
  */
 public class AgentFileParser {
 
     /**
-        * 将 agent .md 文件内容解析为 AgentInfo 对象
-        * 支持带 YAML frontmatter（---包围）的 .md 文件，提取 description、model、tools 等策略字段
-        * 无 frontmatter 时直接将整个内容作为 prompt
-        * @param name agent 名称（从文件名推导）
-        * @param content 原始文件内容
-        * @return 解析后的 AgentInfo，包含 prompt 正文
+     * 将 agent .md 文件内容解析为 AgentInfo 对象。
+     * 支持带 YAML frontmatter（---包围）的 .md 文件，提取 description、model、tools 等策略字段。
+     * 无 frontmatter 时直接将整个内容作为 prompt。
+     * @param name agent 名称（从文件名推导）
+     * @param content 原始文件内容
+     * @return 解析后的 AgentInfo，包含 prompt 正文
      */
     public AgentInfo parseAgentMd(String name, String content) {
         AgentInfo info = AgentInfo.builder()

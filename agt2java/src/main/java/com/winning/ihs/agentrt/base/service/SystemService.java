@@ -12,8 +12,9 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
-    * 系统级服务
-    * 提供 health、SSE event 流、全局配置获取/更新、全局实例销毁
+ * 系统级服务 — 对齐 TS base/sys/HealthRoutes + SettingsRoutes。
+ *
+ * 提供 health、SSE event 流、全局配置获取/更新、全局实例销毁。
  */
 @Service
 public class SystemService {
@@ -26,7 +27,7 @@ public class SystemService {
     private static final Logger log = LoggerFactory.getLogger(SystemService.class);
 
     /**
-        * Health check
+     * Health check — 对齐 TS global.health: { healthy, version }。
      */
     public Map<String, Object> health() {
         return Map.of(
@@ -36,8 +37,8 @@ public class SystemService {
     }
 
     /**
-        * 创建 SSE event emitter
-        * 复用 GlobalBus 的 emitter 机制，初始发送 server.connected
+     * 创建 SSE event emitter — 对齐 TS global.event (streamSSE)。
+     * 复用 GlobalBus 的 emitter 机制，初始发送 server.connected。
      */
     public SseEmitter createEventEmitter() {
         String clientId = "system-" + UUID.randomUUID().toString();
@@ -56,8 +57,8 @@ public class SystemService {
     }
 
     /**
-        * 获取全局配置
-        * 返回完整配置信息，与 /config 路由类似但包含更多全局级字段
+     * 获取全局配置 — 对齐 TS global.config.get: Config.getGlobal()。
+     * 返回完整配置信息，与 /config 路由类似但包含更多全局级字段。
      */
     public Map<String, Object> getGlobalConfig() {
         AgentRTProp props = AgentRTProp.INSTANCE;
@@ -82,8 +83,8 @@ public class SystemService {
     }
 
     /**
-        * 更新全局配置
-        * 有限更新，大部分配置需重启
+     * 更新全局配置 — 对齐 TS global.config.update: Config.updateGlobal()。
+     * 有限更新，大部分配置需重启。
      */
     public void updateGlobalConfig(Map<String, Object> config) {
         if (config.containsKey("defaultAgent")) {
@@ -101,7 +102,7 @@ public class SystemService {
     }
 
     /**
-        * 全局实例销毁
+     * 全局实例销毁 — 对齐 TS global.dispose: Instance.disposeAll()。
      */
     public boolean disposeAll() {
         log.info("System dispose requested");

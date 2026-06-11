@@ -1,7 +1,7 @@
 package com.winning.ihs.agentrt.core.config;
 
 /**
-    * 数字空间用户分身仓（doppel）配置 — 按 user_code 派生 Git URL
+ * 数字空间用户分身仓（doppel）配置 — 按 user_code 派生 Git URL。
  */
 public class DgSpaceDoppelRepoConfig {
     private boolean enabled = true;

@@ -8,7 +8,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.Map;
 
 /**
-    * Serialization helper for ACP
+ * Serialization helper for ACP — mirrors TS agent/acproto/AcprotoSerializer.ts 1:1.
  */
 public class AcprotoSerializer {
     private static final Logger log = LoggerFactory.getLogger(AcprotoSerializer.class);

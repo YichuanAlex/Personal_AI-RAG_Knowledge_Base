@@ -1,6 +1,6 @@
 package com.winning.ihs.agentrt.chat.input;
 
-/** ShellInput */
+/** ShellInput — 对应 TS PromptTypes.ShellInput */
 public class ShellInput {
     public String sessionID;
     public String agent;

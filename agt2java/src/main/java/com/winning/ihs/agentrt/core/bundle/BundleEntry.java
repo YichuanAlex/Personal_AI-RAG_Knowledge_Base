@@ -3,7 +3,7 @@ package com.winning.ihs.agentrt.core.bundle;
 import java.nio.file.Path;
 
 /**
-    * 资源扫描索引条目 — 供 SkillService / MCP / A2UI 加载使用
+ * 资源扫描索引条目 — 供 SkillService / MCP / A2UI 加载使用。
  */
 public final class BundleEntry {
     private final BundleAssetType type;

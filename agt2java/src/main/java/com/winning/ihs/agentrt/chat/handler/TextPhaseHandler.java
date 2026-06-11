@@ -9,7 +9,7 @@ import com.winning.ihs.agentrt.msg.core.MsgPartType;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
-    * text 的统一阶段处理器（START/DELTA/END）
+ * text 的统一阶段处理器（START/DELTA/END）。
  */
 final class TextPhaseHandler {
 

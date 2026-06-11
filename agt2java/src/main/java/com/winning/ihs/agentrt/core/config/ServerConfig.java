@@ -1,7 +1,8 @@
 package com.winning.ihs.agentrt.core.config;
 
 /**
-    * 服务器配置 — 描述 HTTP 服务监听端口、主机名及认证信息
+ * 服务器配置 — 描述 HTTP 服务监听端口、主机名及认证信息。
+ * 镜像 TS ConfigInfoServer。
  */
 public class ServerConfig {
     private int port = 5700; // 服务监听端口

@@ -15,7 +15,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** 在 BundleRef 列表上扫描 skills / tools / mcp / a2ui，构建 ScopedBundle */
+/** 在 BundleRef 列表上扫描 skills / tools / mcp / a2ui，构建 ScopedBundle。 */
 final class BundleScopeScanner {
 
     private static final Logger log = LoggerFactory.getLogger(BundleScopeScanner.class);

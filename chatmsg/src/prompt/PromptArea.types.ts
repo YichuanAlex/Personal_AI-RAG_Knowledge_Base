@@ -63,10 +63,6 @@ export interface PromptAreaProps {
   onPickerSelectModel?: (providerId: string, modelId: string) => void
   pickerAgentsEmptyText?: string
   pickerModelsEmptyText?: string
-  pickerSessionId?: string
-  pickerSelectedDatasource?: string
-  onPickerSelectDatasource?: (name: string) => void
-  pickerDatasourcesEmptyText?: string
   /** 是否正在发送中（发送按钮变为停止态） */
   sending?: boolean
   /** 点击停止时回调 */

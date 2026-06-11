@@ -3,11 +3,13 @@ package com.winning.ihs.agentrt.core.format;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+
 import java.util.Map;
 
+
 /**
-    * 格式化器门面
-    * 根据语言类型选择合适的格式化策略处理内容
+ * 格式化器门面 — 对应 TS 端 agent/formater/Formater.ts。
+ * 根据语言类型选择合适的格式化策略处理内容。
  */
 public class Formater {
     /** 日志记录器 */

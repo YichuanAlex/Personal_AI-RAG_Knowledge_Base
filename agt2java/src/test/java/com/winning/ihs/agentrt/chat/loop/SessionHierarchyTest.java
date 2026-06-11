@@ -8,13 +8,14 @@ import java.util.concurrent.*;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
-    * SessionHierarchy 单元测试 — 验证 P0-3 父子会话层级管理
-    * 验证:
-    * 1. register / unregister 基本操作
-    * 2. getChildren / getParent 查询
-    * 3. getAllDescendants 递归收集
-    * 4. getDepth 深度计算
-    * 5. 并发安全性
+ * SessionHierarchy 单元测试 — 验证 P0-3 父子会话层级管理。
+ *
+ * 验证:
+ * 1. register / unregister 基本操作
+ * 2. getChildren / getParent 查询
+ * 3. getAllDescendants 递归收集
+ * 4. getDepth 深度计算
+ * 5. 并发安全性
  */
 class SessionHierarchyTest {
 

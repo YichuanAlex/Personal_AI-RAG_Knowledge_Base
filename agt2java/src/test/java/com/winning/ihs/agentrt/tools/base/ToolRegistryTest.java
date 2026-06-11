@@ -12,14 +12,18 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 
 /**
-    * loads tools dynamically from .llmbrain/tool (singular) and
-    * .llmbrain/tools (plural) directories using Bun runtime
-    * Java ToolRegistry uses a static Map<String, ToolCallback> registry, where
-    * tools are registered via register(toolName, callback)
-    * Adaptation: since Java cannot dynamically load TS files, we test the
-    * equivalent behavior: register a tool, then verify ids() contains it
-    * We also test the static registry is properly managed
-    * NOTE: We clear the static registry before each test to avoid cross-test pollution
+ * Mirrors TS test/tool/registry.test.ts 1:1.
+ *
+ * TS ToolRegistry loads tools dynamically from .llmbrain/tool (singular) and
+ * .llmbrain/tools (plural) directories using Bun runtime.
+ * Java ToolRegistry uses a static Map<String, ToolCallback> registry, where
+ * tools are registered via register(toolName, callback).
+ *
+ * Adaptation: since Java cannot dynamically load TS files, we test the
+ * equivalent behavior: register a tool, then verify ids() contains it.
+ * We also test the static registry is properly managed.
+ *
+ * NOTE: We clear the static registry before each test to avoid cross-test pollution.
  */
 class ToolRegistryTest {
 
@@ -37,13 +41,13 @@ class ToolRegistryTest {
 
         @Test
         void idsReturnsEmptyWhenNoToolsRegistered() {
-            // loads from empty .llmbrain/tool directory — no tools found
+            // TS: loads from empty .llmbrain/tool directory — no tools found
             assertThat(ToolRegistry.ids()).isEmpty();
         }
 
         @Test
         void registerAddsToolAndIdsListsIt() {
-            // loads tools from .llmbrain/tool (singular) directory
+            // TS: loads tools from .llmbrain/tool (singular) directory
             // Java: register a mock ToolCallback with name "hello"
             ToolCallback callback = mock(ToolCallback.class);
             ToolRegistry.register("hello", callback);
@@ -53,7 +57,7 @@ class ToolRegistryTest {
 
         @Test
         void registerMultipleToolsAndIdsListsAll() {
-            // loads tools from .llmbrain/tools (plural) directory
+            // TS: loads tools from .llmbrain/tools (plural) directory
             ToolCallback helloCallback = mock(ToolCallback.class);
             ToolCallback bashCallback = mock(ToolCallback.class);
             ToolRegistry.register("hello", helloCallback);
@@ -64,7 +68,7 @@ class ToolRegistryTest {
 
         @Test
         void registerSameIdTwiceOverwritesFirst() {
-            // registering the same tool name would overwrite
+            // TS: registering the same tool name would overwrite
             ToolCallback first = mock(ToolCallback.class);
             ToolCallback second = mock(ToolCallback.class);
             ToolRegistry.register("hello", first);

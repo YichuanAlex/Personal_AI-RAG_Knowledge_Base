@@ -10,8 +10,8 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 
 /**
-    * MyBatis TypeHandler — float[] ↔ pgvector 格式字符串 '[0.1,0.2,...]'
-    * 用于 agentrt_memory.embedding 列的读写
+ * MyBatis TypeHandler — float[] ↔ pgvector 格式字符串 '[0.1,0.2,...]'。
+ * 用于 agentrt_memory.embedding 列的读写。
  */
 @MappedTypes(float[].class)
 @MappedJdbcTypes(JdbcType.VARCHAR)

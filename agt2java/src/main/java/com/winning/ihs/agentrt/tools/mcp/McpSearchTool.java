@@ -16,8 +16,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
 /**
-    * MCP 工具搜索 — 当 MCP 工具数超过阈值时，LLM 通过此工具按关键词搜索需要的 MCP 工具
-    * 对应设计文档 2.1 节：三层 MCP 工具路由的 Layer 2
+ * MCP 工具搜索 — 当 MCP 工具数超过阈值时，LLM 通过此工具按关键词搜索需要的 MCP 工具。
+ * 对应设计文档 2.1 节：三层 MCP 工具路由的 Layer 2。
  */
 public class McpSearchTool {
 
@@ -57,8 +57,8 @@ public class McpSearchTool {
     }
 
     /**
-        * 测试辅助方法 — 直接注入工具列表到缓存，绕过 McpClientService
-        * 仅在测试中使用
+     * 测试辅助方法 — 直接注入工具列表到缓存，绕过 McpClientService。
+     * 仅在测试中使用。
      */
     void setCachedToolsForTest(List<McpToolInfo> tools) {
         toolListCache.put(CACHE_KEY_ALL, new CachedToolList(tools, System.currentTimeMillis() + CACHE_TTL_MS));
@@ -162,7 +162,7 @@ public class McpSearchTool {
     }
 
     /**
-        * 获取缓存的工具列表 — TTL 5 分钟，避免每次搜索都重新获取
+     * 获取缓存的工具列表 — TTL 5 分钟，避免每次搜索都重新获取。
      */
     private List<McpToolInfo> getCachedToolList() {
         CachedToolList cached = toolListCache.get(CACHE_KEY_ALL);
@@ -175,7 +175,7 @@ public class McpSearchTool {
     }
 
     /**
-        * 格式化搜索结果 — 使用模板字符串提高可读性
+     * 格式化搜索结果 — 使用模板字符串提高可读性。
      */
     private String formatResults(String query, List<ScoredTool> results) {
         StringBuilder sb = new StringBuilder();

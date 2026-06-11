@@ -1,6 +1,5 @@
 package com.winning.ihs.agentrt.chat.plan;
 
-import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.base.model.MessageInfo;
 import com.winning.ihs.agentrt.base.model.MessagePart;
 import com.winning.ihs.agentrt.chat.loop.TodoTurnGuard;
@@ -8,7 +7,6 @@ import com.winning.ihs.agentrt.msg.core.ChatMessage;
 import com.winning.ihs.agentrt.msg.core.MsgPartType;
 import com.winning.ihs.agentrt.sess.content.SessionTodo;
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -19,24 +17,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class TodoTurnGuardTest {
 
-    private String originalStoreMode;
-
-    @BeforeEach
-    void clearTodoStore() {
-        originalStoreMode = AgentRTProp.INSTANCE.getStore().getModeName();
-        AgentRTProp.INSTANCE.getStore().setMode("disk");
-        SessionTodo.getTodoStore().clear();
-    }
-
     @AfterEach
     void tearDown() {
-        if (originalStoreMode != null) {
-            AgentRTProp.INSTANCE.getStore().setMode(originalStoreMode);
-        }
-        SessionTodo.clearSession("session-d");
-        SessionTodo.clearSession("session-c");
-        SessionTodo.clearSession("session-b");
-        SessionTodo.clearSession("session-a");
         SessionTodo.getTodoStore().clear();
     }
 
@@ -109,7 +91,7 @@ class TodoTurnGuardTest {
         t1.setId("a");
         SessionTodo.Info t2 = todo("b", "in_progress");
         t2.setId("b");
-        SessionTodo.getTodoStore().put("session-d", List.of(t1, t2));
+        SessionTodo.update("session-d", List.of(t1, t2));
 
         SessionTodo.UpdateResult result = TodoTurnGuard.tryCompleteMatchingInProgressTodo("session-d", "a");
         assertThat(result.isOk()).isFalse();

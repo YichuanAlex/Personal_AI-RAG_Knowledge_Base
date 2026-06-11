@@ -11,7 +11,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
-    * Session 分享服务 — 管理 session 的 share 链接 CRUD
+ * Session 分享服务 — 管理 session 的 share 链接 CRUD。
  */
 @Service
 public class SessionShareService {

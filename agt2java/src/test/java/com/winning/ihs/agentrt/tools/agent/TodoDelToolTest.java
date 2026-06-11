@@ -8,26 +8,25 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 class TodoDelToolTest {
 
-    private String sessionId;
+    private static final String SESSION = "test-session-todo-del";
+
     private final TodoDelTool tool = new TodoDelTool();
 
     @BeforeEach
     void setUp() {
-        sessionId = "test-session-todo-del-" + UUID.randomUUID();
-        SessionTodo.clearSession(sessionId);
-        ContextHolder.setSessionID(sessionId);
+        SessionTodo.getTodoStore().clear();
+        ContextHolder.setSessionID(SESSION);
         ContextHolder.setAgentName("plan");
     }
 
     @AfterEach
     void tearDown() {
-        SessionTodo.clearSession(sessionId);
+        SessionTodo.getTodoStore().clear();
         ContextHolder.clear();
     }
 
@@ -37,33 +36,33 @@ class TodoDelToolTest {
         keep.setStatus("pending");
         SessionTodo.Info drop = new SessionTodo.Info("drop");
         drop.setStatus("pending");
-        SessionTodo.add(sessionId, List.of(keep, drop));
+        SessionTodo.add(SESSION, List.of(keep, drop));
 
         Map<String, Object> result = tool.todoDel(List.of(drop.getId()));
         assertThat(result).doesNotContainKey("error");
-        assertThat(SessionTodo.get(sessionId)).hasSize(1);
-        assertThat(SessionTodo.get(sessionId).get(0).getContent()).isEqualTo("keep");
+        assertThat(SessionTodo.get(SESSION)).hasSize(1);
+        assertThat(SessionTodo.get(SESSION).get(0).getContent()).isEqualTo("keep");
     }
 
     @Test
     void rejectsDeletingInProgress() {
         SessionTodo.Info running = new SessionTodo.Info("running");
         running.setStatus("in_progress");
-        SessionTodo.add(sessionId, List.of(running));
+        SessionTodo.add(SESSION, List.of(running));
 
         Map<String, Object> result = tool.todoDel(List.of(running.getId()));
         assertThat(result).containsKey("error");
         assertThat(String.valueOf(result.get("error"))).contains("in_progress");
-        assertThat(SessionTodo.get(sessionId)).hasSize(1);
+        assertThat(SessionTodo.get(SESSION)).hasSize(1);
     }
 
     @Test
     void reportsNotFoundIds() {
-        SessionTodo.add(sessionId, List.of(item("only", "pending")));
+        SessionTodo.add(SESSION, List.of(item("only", "pending")));
         Map<String, Object> result = tool.todoDel(List.of("missing-id"));
         assertThat(result).doesNotContainKey("error");
         assertThat(String.valueOf(result.get("output"))).contains("not found");
-        assertThat(SessionTodo.get(sessionId)).hasSize(1);
+        assertThat(SessionTodo.get(SESSION)).hasSize(1);
     }
 
     private static SessionTodo.Info item(String content, String status) {

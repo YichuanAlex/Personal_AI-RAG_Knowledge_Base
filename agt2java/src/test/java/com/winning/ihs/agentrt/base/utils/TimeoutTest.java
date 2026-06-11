@@ -10,7 +10,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
-    * Java Timeout returns CompletableFuture; uses RuntimeException for timeout
+ * Mirrors TS test/util/timeout.test.ts 1:1.
+ * Java Timeout returns CompletableFuture; uses RuntimeException for timeout.
  */
 class TimeoutTest {
 

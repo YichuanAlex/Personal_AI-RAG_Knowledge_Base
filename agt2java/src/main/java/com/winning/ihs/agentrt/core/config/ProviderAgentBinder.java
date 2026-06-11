@@ -1,24 +1,21 @@
 package com.winning.ihs.agentrt.core.config;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
 /**
-    * Provider 与 Agent 配置绑定器 — 负责 Provider/Agent/Bundle 配置的解析
-    * 被 ExtendedConfigBinder 委托调用
+ * Provider 与 Agent 配置绑定器 — 负责 YAML 中 Provider/Agent/Bundle 配置的解析。
+ * 从 YamlBinder 提取，被 ExtendedConfigBinder 委托调用。
  */
 class ProviderAgentBinder {
     /** 绑定 Provider 配置 — 解析 enabledProviders/defaultAgent/model/smallModel 及每个 Provider 的详情 */
     @SuppressWarnings("unchecked")
     static void bindProviders(AgentRTProp props, Map<String, Object> root) {
-        // 兼容驼峰和下划线两种键名格式；Properties 绑定可能为逗号分隔字符串
-        List<?> providerList = asStringList(root.get("enabledProviders"));
-        if (providerList == null) {
-            providerList = asStringList(root.get("enabled_providers"));
-        }
+        // 兼容驼峰和下划线两种键名格式
+        List<?> providerList = (List<?>) root.get("enabledProviders");
+        if (providerList == null) providerList = (List<?>) root.get("enabled_providers"); // 下划线风格备选
         if (providerList != null) {
             List<String> providers = new ArrayList<>();
             for (Object item : providerList) {
@@ -75,7 +72,6 @@ class ProviderAgentBinder {
                                 Map<String, Object> mm = (Map<String, Object>) mVal;
                                 ProviderConfig.ModelConfig mc = new ProviderConfig.ModelConfig();
                                 if (mm.get("id") instanceof String s) mc.setId(s);
-                                else if (me.getKey() != null && !me.getKey().isBlank()) mc.setId(me.getKey());
                                 if (mm.get("name") instanceof String s) mc.setName(s);
                                 if (mm.get("apiId") instanceof String s) mc.setApiId(s);
                                 if (mm.get("maxOutputTokens") instanceof Number n) mc.setMaxOutputTokens(n.intValue());
@@ -109,8 +105,7 @@ class ProviderAgentBinder {
         }
     }
 
-    /** 绑定 Bundle 配置 — 从 bundles 列表解析每个 Bundle 的加载信息（legacy，已废弃） */
-    @Deprecated
+    /** 绑定 Bundle 配置 — 从 YAML 的 bundles 列表解析每个 Bundle 的加载信息 */
     static void bindBundles(AgentRTProp props, Map<String, Object> root) {
         if (root.get("bundles") instanceof List<?> bundleList) {
             List<BundleConfig> list = new ArrayList<>();
@@ -161,25 +156,6 @@ class ProviderAgentBinder {
         if (authMap.get("username") instanceof String s) auth.setUsername(s);
         if (authMap.get("password") instanceof String s) auth.setPassword(s);
         return auth;
-    }
-
-    private static List<String> asStringList(Object raw) {
-        if (raw instanceof List<?> list) {
-            List<String> out = new ArrayList<>();
-            for (Object item : list) {
-                if (item instanceof String s && !s.isBlank()) {
-                    out.add(s);
-                }
-            }
-            return out.isEmpty() ? null : out;
-        }
-        if (raw instanceof String s && !s.isBlank()) {
-            return Arrays.stream(s.split(","))
-                    .map(String::trim)
-                    .filter(part -> !part.isEmpty())
-                    .toList();
-        }
-        return null;
     }
 
     @SuppressWarnings("unchecked")

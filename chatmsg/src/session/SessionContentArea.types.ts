@@ -19,7 +19,7 @@ export interface SessionContentAreaProps {
   onShare: (msgID: string) => void
   onSaveLocal: (msgID: string) => void
   onExtractSql?: (msgID: string) => void
-  onInjectPrompt?: () => void
+  onSaveAsQuery?: () => void
   onShareSession?: () => void
   turnIdentity: {
     botName?: string

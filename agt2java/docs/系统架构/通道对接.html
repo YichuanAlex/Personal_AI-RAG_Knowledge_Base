@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>灵犀智能体平台 · 通道对接架构</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #f5f7fa;
+    color: #2c3e50;
+    padding: 24px;
+    max-width: 1440px;
+    margin: 0 auto;
+  }
+  h1 { text-align: center; font-size: 22px; margin-bottom: 20px; color: #1a1a2e; }
+
+  .main-layout { display: flex; gap: 20px; }
+  .left-col { flex: 1; min-width: 0; }
+  .right-col { width: 380px; flex-shrink: 0; }
+
+  /* === 层间箭头 === */
+  .flow-arrow {
+    text-align: center; margin: -2px 0; padding: 0;
+  }
+  .flow-arrow-inner {
+    display: flex; justify-content: center; gap: 40px;
+    font-size: 11px;
+  }
+  .flow-arrow .arrow-down {
+    display: inline-block; color: #27ae60;
+    font-weight: 600; font-size: 18px; line-height: 1;
+  }
+  .flow-arrow .arrow-up {
+    display: inline-block; color: #3498db;
+    font-weight: 600; font-size: 18px; line-height: 1;
+  }
+  .flow-arrow .arrow-label { font-size: 11px; color: #7f8c8d; }
+  .write-flow { color: #27ae60; font-size: 12px; }
+  .read-flow { color: #3498db; font-size: 12px; }
+
+  /* === 层通用 === */
+  .layer { margin-bottom: 6px; }
+  .layer-header {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 16px; border-radius: 6px;
+    font-size: 15px; font-weight: 600; color: #fff;
+  }
+  .layer-header .tag {
+    font-size: 10px; padding: 1px 6px; border-radius: 10px;
+    background: rgba(255,255,255,.25); font-weight: 500;
+  }
+
+  /* 接入层 - 蓝色 */
+  .access .layer-header { background: #3498db; }
+  .access .group { background: #ebf5fb; border: 1px solid #3498db; }
+  .access .group-title { color: #2980b9; }
+  .access .item { border-left: 3px solid #3498db; }
+  .access .item-title { color: #2980b9; }
+
+  /* 路由层 - 绿色 */
+  .router .layer-header { background: #27ae60; }
+  .router .group { background: #e8f8f0; border: 1px solid #27ae60; }
+  .router .group-title { color: #1e8449; }
+  .router .item { border-left: 3px solid #27ae60; }
+  .router .item-title { color: #1e8449; }
+
+  /* 运行层 - 紫色 */
+  .runtime .layer-header { background: #8e44ad; }
+  .runtime .group { background: #f4ecf7; border: 1px solid #8e44ad; }
+  .runtime .group-title { color: #8e44ad; }
+  .runtime .item { border-left: 3px solid #8e44ad; }
+  .runtime .item-title { color: #8e44ad; }
+
+  /* 适配层 - 橙色 */
+  .adapt .layer-header { background: #e67e22; }
+  .adapt .group { background: #fef5e7; border: 1px solid #e67e22; }
+  .adapt .group-title { color: #d35400; }
+  .adapt .item { border-left: 3px solid #e67e22; }
+  .adapt .item-title { color: #d35400; }
+
+  /* 能力层 - 青色 */
+  .tier .layer-header { background: #16a085; }
+  .tier .group { background: #e8f8f5; border: 1px solid #16a085; }
+  .tier .group-title { color: #0e6655; }
+  .tier .item { border-left: 3px solid #16a085; }
+  .tier .item-title { color: #0e6655; }
+
+  /* === 路线层 - 灰蓝 */
+  .roadmap .layer-header { background: #5d6d7e; }
+  .roadmap .group { background: #f2f4f4; border: 1px solid #5d6d7e; }
+  .roadmap .group-title { color: #34495e; }
+  .roadmap .item { border-left: 3px solid #5d6d7e; }
+  .roadmap .item-title { color: #34495e; }
+
+  .group { border-radius: 6px; padding: 12px 16px; margin-top: 8px; }
+  .group-title { font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+  .item { background: #fff; padding: 6px 10px; border-radius: 4px; margin-bottom: 6px; }
+  .item-title { font-size: 14px; font-weight: 600; }
+  .item-body { font-size: 13px; color: #555; margin-top: 2px; }
+
+  /* === 入口三列网格 === */
+  .entry-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .entry-card {
+    background: #fff; border-radius: 6px; padding: 10px 12px;
+    border: 1px solid #aed6f1;
+  }
+  .entry-card .ec-name { font-size: 13px; font-weight: 600; color: #2980b9; }
+  .entry-card .ec-path { font-size: 11px; color: #7f8c8d; font-family: monospace; margin-top: 2px; }
+  .entry-card .ec-desc { font-size: 11px; color: #555; margin-top: 4px; }
+
+  /* === 标准化流程条 === */
+  .normalize-bar {
+    display: flex; align-items: center; gap: 0;
+    background: #fff; border-radius: 6px;
+    padding: 8px 12px; margin-top: 8px;
+    font-size: 12px; overflow-x: auto;
+  }
+  .normalize-bar .ns {
+    padding: 4px 8px; border-radius: 4px;
+    font-weight: 600; white-space: nowrap;
+  }
+  .normalize-bar .ns-arrow {
+    font-size: 16px; color: #95a5a6; font-weight: 600; flex-shrink: 0;
+  }
+  .ns-http { background: #ebf5fb; color: #2980b9; }
+  .ns-ws { background: #e8f8f0; color: #1e8449; }
+  .ns-cb { background: #fef5e7; color: #d35400; }
+  .ns-verify { background: #f4ecf7; color: #8e44ad; }
+  .ns-msgctx { background: #d5f5e3; color: #1e8449; font-size: 13px; }
+  .ns-route { background: #fdebd0; color: #d35400; font-size: 13px; }
+
+  /* === 渲染降级三层卡片 === */
+  .tier-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .tier-card {
+    border-radius: 6px; padding: 10px 12px; background: #fff;
+  }
+  .tier-card .tc-name { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  .tier-card .tc-chan { font-size: 11px; color: #7f8c8d; margin-bottom: 4px; }
+  .tier-card .tc-feat { font-size: 11px; color: #555; line-height: 1.5; }
+  .tc-high { border: 2px solid #27ae60; }
+  .tc-high .tc-name { color: #1e8449; }
+  .tc-med { border: 2px solid #e67e22; }
+  .tc-med .tc-name { color: #d35400; }
+  .tc-low { border: 2px solid #95a5a6; }
+  .tc-low .tc-name { color: #5d6d7e; }
+
+  /* === ChannelAdapter 三列 === */
+  .adapter-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .adapter-card {
+    background: #fff; border-radius: 6px; padding: 10px 12px;
+  }
+  .adapter-card .ac-name { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+  .adapter-card .ac-tier { font-size: 10px; padding: 1px 6px; border-radius: 10px; color: #fff; font-weight: 500; }
+  .adapter-card .ac-api { font-size: 11px; color: #7f8c8d; margin-top: 4px; }
+  .adapter-card .ac-render { font-size: 11px; color: #555; margin-top: 2px; }
+  .adapter-card .ac-sign { font-size: 10px; color: #95a5a6; margin-top: 2px; font-family: monospace; }
+  .ac-feishu { border: 2px solid #27ae60; }
+  .ac-feishu .ac-name { color: #1e8449; }
+  .ac-feishu .ac-tier { background: #27ae60; }
+  .ac-dingtalk { border: 2px solid #e67e22; }
+  .ac-dingtalk .ac-name { color: #d35400; }
+  .ac-dingtalk .ac-tier { background: #e67e22; }
+  .ac-wecom { border: 2px solid #95a5a6; }
+  .ac-wecom .ac-name { color: #5d6d7e; }
+  .ac-wecom .ac-tier { background: #95a5a6; }
+
+  /* === Interact 跨渠道流程条 === */
+  .interact-bar {
+    display: flex; align-items: center; gap: 0;
+    background: #fff; border-radius: 6px;
+    padding: 8px 12px; margin-top: 8px;
+    font-size: 12px; overflow-x: auto;
+  }
+  .interact-bar .is {
+    padding: 4px 8px; border-radius: 4px;
+    font-weight: 600; white-space: nowrap;
+  }
+  .interact-bar .is-arrow {
+    font-size: 16px; color: #95a5a6; font-weight: 600; flex-shrink: 0;
+  }
+  .is-agent { background: #f4ecf7; color: #8e44ad; }
+  .is-ask { background: #fdebd0; color: #e67e22; }
+  .is-bus { background: #ebf5fb; color: #2980b9; }
+  .is-send { background: #d5f5e3; color: #1e8449; }
+  .is-reply { background: #fadbd8; color: #e74c3c; }
+  .is-resume { background: #e8daef; color: #8e44ad; }
+
+  /* === 流程条 === */
+  .flow-bar {
+    background: #2c3e50; color: #fff;
+    padding: 10px 16px; border-radius: 6px;
+    margin-top: 16px;
+    display: flex; justify-content: space-around;
+    font-size: 13px;
+  }
+  .flow-bar span { font-weight: 500; }
+  .flow-bar .label { color: #ecf0f1; }
+  .flow-bar .path { color: #1abc9c; }
+
+  /* === 右栏 === */
+  .flow-panel {
+    background: #fff; border-radius: 8px;
+    border: 2px solid #34495e; padding: 0; overflow: hidden;
+  }
+  .flow-panel-header {
+    background: #34495e; color: #fff;
+    padding: 10px 16px; font-size: 16px;
+    font-weight: 600; text-align: center;
+  }
+  .flow-section {
+    padding: 10px 14px; border-bottom: 1px solid #ecf0f1;
+  }
+  .flow-section:last-child { border-bottom: none; }
+  .flow-section-title {
+    font-size: 13px; font-weight: 600; margin-bottom: 4px;
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  }
+  .badge {
+    font-size: 10px; padding: 1px 6px; border-radius: 10px;
+    color: #fff; font-weight: 500;
+  }
+  .badge-green { background: #27ae60; }
+  .badge-blue { background: #3498db; }
+  .badge-red { background: #e74c3c; }
+  .badge-purple { background: #8e44ad; }
+  .badge-orange { background: #e67e22; }
+  .badge-gray { background: #5d6d7e; }
+  .badge-cyan { background: #16a085; }
+  .flow-section-body {
+    font-size: 12px; color: #555; line-height: 1.6;
+  }
+  .flow-section-body .step {
+    background: #f8f9fa; border: 1px dashed #bdc3c7;
+    border-radius: 4px; padding: 3px 6px; margin-top: 3px;
+    font-size: 11px; color: #7f8c8d;
+  }
+  .flow-section-body .highlight {
+    background: #fef5e7; border-radius: 4px;
+    padding: 3px 6px; margin-top: 3px;
+    font-size: 12px; color: #d35400; font-weight: 500;
+  }
+
+  @media (max-width: 900px) {
+    .main-layout { flex-direction: column; }
+    .right-col { width: 100%; }
+  }
+  @media (max-width: 600px) {
+    .entry-grid, .tier-cards, .adapter-grid { grid-template-columns: 1fr; }
+    .flow-bar { flex-direction: column; gap: 4px; }
+  }
+</style>
+</head>
+<body>
+
+<h1>灵犀智能体平台 · 通道对接架构</h1>
+
+<div class="main-layout">
+
+<!-- ========== 左栏：架构图 ========== -->
+<div class="left-col">
+
+<!-- Layer 1: 前端交互层 -->
+<div class="layer access">
+  <div class="layer-header">
+    前端交互层
+  </div>
+  <div class="group">
+    <div class="group-title">chatmsg Web（SSE 长连接）</div>
+    <div class="item">
+      <div class="item-title">SSE 事件推送</div>
+      <div class="item-body">message.part.updated / interact.asked / session.status / server.heartbeat</div>
+    </div>
+  </div>
+  <div class="group">
+    <div class="group-title">第三方即时通讯渠道</div>
+    <div class="item">
+      <div class="item-title">钉钉 AI Card · 飞书 Interactive Card · 企微 Markdown</div>
+      <div class="item-body">每个渠道一个 ChannelAdapter，按能力等级降级渲染</div>
+    </div>
+  </div>
+</div>
+
+<!-- 箭头 -->
+<div class="flow-arrow">
+  <div class="flow-arrow-inner">
+    <span class="write-flow">▼ HTTP POST / WebSocket / API Callback ▼</span>
+    <span class="read-flow">▲ SSE / WS 事件推送 ▲</span>
+  </div>
+</div>
+
+<!-- Layer 2: 消息路由层 -->
+<div class="layer router">
+  <div class="layer-header">
+    消息路由层 · InteractRouter
+  </div>
+
+  <!-- 统一入口 -->
+  <div class="group">
+    <div class="group-title">统一入口</div>
+    <div class="entry-grid">
+      <div class="entry-card">
+        <div class="ec-name">HTTP POST</div>
+        <div class="ec-path">/agentrt/prompt_async</div>
+        <div class="ec-path">/agentrt/interact_reply</div>
+        <div class="ec-desc">chatmsg 前端入口</div>
+      </div>
+      <div class="entry-card">
+        <div class="ec-name">WebSocket</div>
+        <div class="ec-path">/ws/connect</div>
+        <div class="ec-desc">JSON-RPC 协议 · 第三方渠道长连接入口</div>
+      </div>
+      <div class="entry-card">
+        <div class="ec-name">API Callback</div>
+        <div class="ec-path">/callback/dingtalk</div>
+        <div class="ec-path">/callback/feishu</div>
+        <div class="ec-path">/callback/wecom</div>
+        <div class="ec-desc">飞书/钉钉/企微回调验签 + 事件分发</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 消息标准化 + 会话路由 -->
+  <div class="group">
+    <div class="group-title">消息标准化 → 会话路由</div>
+    <div class="normalize-bar">
+      <span class="ns ns-http">HTTP Request</span>
+      <span class="ns-arrow">→</span>
+      <span class="ns ns-ws">WS Message</span>
+      <span class="ns-arrow">→</span>
+      <span class="ns ns-cb">Callback Payload</span>
+      <span class="ns-arrow">→</span>
+      <span class="ns ns-verify">验签</span>
+      <span class="ns-arrow">→</span>
+      <span class="ns ns-msgctx">MsgContext 统一格式</span>
+      <span class="ns-arrow">→</span>
+      <span class="ns ns-route">SessionKey 路由 → Agent 实例</span>
+    </div>
+    <div style="margin-top:8px; font-size:12px; color:#555;">
+      <strong>MsgContext 字段：</strong>sessionId · channelType (web/dingtalk/feishu/wecom) · userId · content · interactId · metadata
+    </div>
+    <div style="margin-top:4px; font-size:12px; color:#555;">
+      <strong>SessionKey：</strong>channelType + userId + agentType → 同用户跨渠道共享会话
+    </div>
+  </div>
+
+  <!-- 展示面适配 -->
+  <div class="group">
+    <div class="group-title">展示面适配（按 display_surface 能力等级渲染）</div>
+    <div class="tier-cards">
+      <div class="tier-card tc-high">
+        <div class="tc-name">Tier High</div>
+        <div class="tc-chan">Web · 飞书</div>
+        <div class="tc-feat">完整交互卡片 + 选项按钮 + 自由输入 · 流式逐段推送 (WebSocket)</div>
+      </div>
+      <div class="tier-card tc-med">
+        <div class="tc-name">Tier Medium</div>
+        <div class="tc-chan">钉钉</div>
+        <div class="tc-feat">有限交互按钮 (最多4选项) · 批量段落推送 (Stream) · 无自由输入</div>
+      </div>
+      <div class="tier-card tc-low">
+        <div class="tc-name">Tier Low</div>
+        <div class="tc-chan">企业微信</div>
+        <div class="tc-feat">Markdown 纯文本 + 选项编号回退 · 完成后一次性推送 (HTTP callback)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 事件广播 -->
+  <div class="group">
+    <div class="group-title">事件广播</div>
+    <div class="item">
+      <div class="item-title">双通道推送</div>
+      <div class="item-body">SSE → chatmsg Web + WebSocket → 第三方渠道 + typing indicator</div>
+    </div>
+  </div>
+</div>
+
+<!-- 箭头 -->
+<div class="flow-arrow">
+  <div class="flow-arrow-inner">
+    <span class="write-flow">▼ MsgContext ▼</span>
+    <span class="read-flow">▲ SSE / WS 事件 ▲</span>
+  </div>
+</div>
+
+<!-- Layer 3: Agent 运行层 -->
+<div class="layer runtime">
+  <div class="layer-header">
+    Agent 运行层 · MainLoopRunner
+  </div>
+  <div class="group">
+    <div class="group-title">MainLoopRunner（互斥 + 排队 + abort）</div>
+    <div class="item">
+      <div class="item-title">while(true) 分支调度</div>
+      <div class="item-body">NORMAL → LoopTurn → SessionProcessor → StreamDispatch (SSE 推送) → ToolCallExecutor → AfterLoopHandler</div>
+    </div>
+  </div>
+  <div class="group">
+    <div class="group-title">Interact 恢复</div>
+    <div class="interact-bar">
+      <span class="is is-agent">Agent ask</span>
+      <span class="is-arrow">→</span>
+      <span class="is is-ask">SUSPEND</span>
+      <span class="is-arrow">→</span>
+      <span class="is is-bus">SSE: interact.asked</span>
+      <span class="is-arrow">→</span>
+      <span class="is is-send">展示面渲染</span>
+      <span class="is-arrow">→</span>
+      <span class="is is-reply">用户操作 → InteractRouter</span>
+      <span class="is-arrow">→</span>
+      <span class="is is-resume">ResumeWorker → mainLoopPublic</span>
+    </div>
+    <div style="margin-top:6px; font-size:12px; color:#555;">
+      <strong>特性：</strong>超时自动恢复 + 拒绝恢复 + resolve-once 守卫（多路响应时只取第一个）
+    </div>
+  </div>
+</div>
+
+<!-- 箭头 -->
+<div class="flow-arrow">
+  <div class="flow-arrow-inner">
+    <span class="write-flow">▼ SSE 事件 (GlobalBus.broadcast) ▼</span>
+    <span class="read-flow">▲ InteractRouter.reply() ▲</span>
+  </div>
+</div>
+
+<!-- Layer 4: ChannelAdapter 适配层 -->
+<div class="layer adapt">
+  <div class="layer-header">
+    ChannelAdapter 适配层
+  </div>
+  <div class="group">
+    <div class="group-title">ChannelAdapter 抽象接口</div>
+    <div class="item">
+      <div class="item-title">接口方法</div>
+      <div class="item-body">send(MsgContext, EventPayload) → 渠道API调用 · receive(CallbackPayload) → 验签 → MsgContext · getTier() → Tier · renderInteract(InteractRequest) → 渠道格式 · parseReply(CallbackPayload) → InteractReply · healthCheck() → boolean</div>
+    </div>
+  </div>
+  <div class="group">
+    <div class="group-title">渠道适配器实现</div>
+    <div class="adapter-grid">
+      <div class="adapter-card ac-feishu">
+        <div class="ac-name">FeishuAdapter <span class="ac-tier">Tier High</span></div>
+        <div class="ac-api">飞书开放平台 · Webhook 回调</div>
+        <div class="ac-render">Interactive Card 渲染 · 选项按钮 + 自由输入</div>
+        <div class="ac-sign">验签：HMAC-SHA256</div>
+      </div>
+      <div class="adapter-card ac-dingtalk">
+        <div class="ac-name">DingtalkAdapter <span class="ac-tier">Tier Medium</span></div>
+        <div class="ac-api">钉钉开放平台 · Stream 推送</div>
+        <div class="ac-render">AI Card 渲染 · 有限交互按钮（最多4选项）</div>
+        <div class="ac-sign">验签：AES 加密</div>
+      </div>
+      <div class="adapter-card ac-wecom">
+        <div class="ac-name">WeComAdapter <span class="ac-tier">Tier Low</span></div>
+        <div class="ac-api">企微 API · 回调 API</div>
+        <div class="ac-render">Markdown 纯文本 · 选项编号回退</div>
+        <div class="ac-sign">验签：Token 校验</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Layer 5: 渲染降级对照 -->
+<div class="layer tier">
+  <div class="layer-header">
+    渠道能力三层分级 · 渲染降级对照
+  </div>
+  <div class="group">
+    <div class="group-title">interact.asked 渲染降级</div>
+    <div class="tier-cards">
+      <div class="tier-card tc-high">
+        <div class="tc-name">Tier High</div>
+        <div class="tc-feat">Interactive Card / 选项按钮 + "其他"自由输入</div>
+      </div>
+      <div class="tier-card tc-med">
+        <div class="tc-name">Tier Medium</div>
+        <div class="tc-feat">AI Card / 有限选项按钮（最多4项）</div>
+      </div>
+      <div class="tier-card tc-low">
+        <div class="tc-name">Tier Low</div>
+        <div class="tc-feat">Markdown 文本 + 选项编号 + "回复编号即可"</div>
+      </div>
+    </div>
+  </div>
+  <div class="group">
+    <div class="group-title">message.part.updated 渲染降级</div>
+    <div class="tier-cards">
+      <div class="tier-card tc-high">
+        <div class="tc-name">Tier High</div>
+        <div class="tc-feat">流式逐段推送 (WebSocket 实时)</div>
+      </div>
+      <div class="tier-card tc-med">
+        <div class="tc-name">Tier Medium</div>
+        <div class="tc-feat">批量段落推送 (Stream 批量)</div>
+      </div>
+      <div class="tier-card tc-low">
+        <div class="tc-name">Tier Low</div>
+        <div class="tc-feat">完成后一次性推送 (HTTP callback)</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 底部流程条 -->
+<div class="flow-bar">
+  <span><span class="label">设计原则：</span></span>
+  <span class="path">InteractRouter 统一消息路由</span>
+  <span class="path">MsgContext 消息标准化</span>
+  <span class="path">Tier 三级渲染降级</span>
+  <span class="path">resolve-once 多路竞争</span>
+  <span class="path">跨渠道会话共享</span>
+</div>
+
+</div><!-- /left-col -->
+
+<!-- ========== 右栏：关键流程 ========== -->
+<div class="right-col">
+<div class="flow-panel">
+  <div class="flow-panel-header">关键流程与概念</div>
+
+  <div class="flow-section">
+    <div class="flow-section-title">
+      <span class="badge badge-orange">对比</span> AgentRT vs OpenClaw
+    </div>
+    <div class="flow-section-body">
+      <table class="compare-table">
+        <tr><th>维度</th><th>OpenClaw</th><th>AgentRT</th></tr>
+        <tr><td>中心节点</td><td>全栈 Gateway</td><td>轻量 InteractRouter</td></tr>
+        <tr><td>渠道数量</td><td>37+ 插件</td><td>3 核心渠道（飞书/钉钉/企微）</td></tr>
+        <tr><td>协议</td><td>JSON-RPC</td><td>HTTP + WebSocket + Callback</td></tr>
+        <tr><td>消息模型</td><td>Gateway 路由</td><td>MsgContext 标准化</td></tr>
+        <tr><td>渲染</td><td>渠道各自渲染</td><td>Tier 三级降级</td></tr>
+        <tr><td>Agent</td><td>Pi Agent 运行时</td><td>MainLoopRunner（现有）</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="flow-section">
+    <div class="flow-section-title">
+      <span class="badge badge-green">入口</span> 三通道统一入口
+    </div>
+    <div class="flow-section-body">
+      <strong>HTTP POST：</strong>chatmsg 前端现有入口，/prompt_async、/interact_reply
+      <div class="step">直接传递 HTTP Request → MsgContext</div>
+      <strong>WebSocket：</strong>第三方渠道长连接，JSON-RPC 协议
+      <div class="step">WS Message → JSON 解析 → MsgContext</div>
+      <strong>API Callback：</strong>飞书/钉钉/企微回调
+      <div class="step">Callback Payload → 渠道验签 → MsgContext</div>
+    </div>
+  </div>
+
+  <div class="flow-section">
+    <div class="flow-section-title">
+      <span class="badge badge-blue">标准化</span> MsgContext 统一消息格式
+    </div>
+    <div class="flow-section-body">
+      <strong>sessionId：</strong>会话标识<br>
+      <strong>channelType：</strong>web / dingtalk / feishu / wecom<br>
+      <strong>userId：</strong>用户标识<br>
+      <strong>content：</strong>消息内容<br>
+      <strong>interactId：</strong>交互ID（回复场景）<br>
+      <strong>metadata：</strong>渠道特有元数据
+      <div class="highlight">同用户跨渠道共享会话：web:user123:coordinator == dingtalk:user123:coordinator</div>
+    </div>
+  </div>
+
+  <div class="flow-section">
+    <div class="flow-section-title">
+      <span class="badge badge-purple">交互</span> Interact 跨渠道完整链路
+    </div>
+    <div class="flow-section-body">
+      1. Agent.ask_question() → InteractService.request()
+      <div class="step">持久化请求 → GlobalBus 广播 interact.asked</div>
+      2. 展示面分发器按 Tier 渲染
+      <div class="step">Web: SSE JSON · 飞书: Interactive Card · 钉钉: AI Card · 企微: Markdown</div>
+      3. 用户操作 → InteractRouter.reply()
+      <div class="step">resolve-once 守卫：claim() 原子操作，多路响应只取第一个</div>
+      4. InteractService.reply() → SSE: interact.replied
+      <div class="step">→ ResumeWorker → mainLoopPublic → Agent 恢复运行</div>
+    </div>
+  </div>
+
+  <div class="flow-section">
+    <div class="flow-section-title">
+      <span class="badge badge-green">事件</span> SSE 事件源清单
+    </div>
+    <div class="flow-section-body">
+      <strong>事件类型：</strong>message.part.updated · message.updated · interact.asked · interact.replied · session.status · server.heartbeat · interact.timed_out（超时通知）· tool.started/completed（工具进度）
+      <div class="step">GlobalBus.broadcast() → SSE (chatmsg Web) + WebSocket (第三方)</div>
+    </div>
+  </div>
+
+  <div class="flow-section">
+    <div class="flow-section-title">
+      <span class="badge badge-orange">守卫</span> resolve-once 原子竞争
+    </div>
+    <div class="flow-section-body">
+      多路响应时（如 Web + 飞书同时回复同一个 interact），claim() 原子操作确保只取第一个到达的响应，其余自动失效。
+      <div class="highlight">防止同一交互被重复回复，保证状态一致性</div>
+    </div>
+  </div>
+
+  <div class="flow-section">
+    <div class="flow-section-title">
+      <span class="badge badge-cyan">降级</span> Tier 三级渲染策略
+    </div>
+    <div class="flow-section-body">
+      <strong>Tier High (Web/飞书)：</strong>完整交互卡片 + 选项按钮 + 自由输入 · 流式实时推送<br>
+      <strong>Tier Medium (钉钉)：</strong>AI Card 有限按钮 (≤4) · 批量段落推送<br>
+      <strong>Tier Low (企微)：</strong>Markdown 文本编号 · 完成后一次性推送
+    </div>
+  </div>
+
+  <div class="flow-section">
+    <div class="flow-section-title">
+      <span class="badge badge-gray">衔接</span> 与交互设计的关系
+    </div>
+    <div class="flow-section-body">
+      <strong>InteractRouter</strong> = 交互设计中"消息路由层"的实现<br>
+      <strong>ChannelAdapter</strong> = display_surface 多展示面适配<br>
+      <strong>resolve-once</strong> = await_surface 多路竞争机制<br>
+      <strong>Tier 分层</strong> = 平台能力分级标准
+      <div class="step">交互设计定义三原语（Ask / await_surface / display_surface）语义，通道对接定义三原语在具体渠道上的渲染和传输方式</div>
+    </div>
+  </div>
+
+</div>
+</div><!-- /right-col -->
+
+</div><!-- /main-layout -->
+
+</body>
+</html>

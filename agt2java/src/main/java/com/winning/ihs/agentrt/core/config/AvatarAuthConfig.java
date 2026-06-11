@@ -1,7 +1,7 @@
 package com.winning.ihs.agentrt.core.config;
 
 /**
-    * Avatar / Git 仓库认证配置
+ * Avatar / Git 仓库认证配置 — 对应 TS ConfigAvatarAuth。
  */
 public class AvatarAuthConfig {
     private String username;

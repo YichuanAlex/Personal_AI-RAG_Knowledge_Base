@@ -4,7 +4,7 @@ import com.winning.ihs.agentrt.base.jpa.Char19TimestampConverter;
 import jakarta.persistence.*;
 
 /**
-    * agentrt_compact 表行模型 — 每个会话一行压缩上下文
+ * agentrt_compact 表行模型 — 每个会话一行压缩上下文。
  */
 @Entity
 @Table(name = "agentrt_compact")

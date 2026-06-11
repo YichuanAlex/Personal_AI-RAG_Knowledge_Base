@@ -9,7 +9,15 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
-    * WebPtyController 测试
+ * WebPtyController 测试 — 对齐 TS apihub segment: webpty.
+ *
+ * TS apihub 对应:
+ * - webpty.list   → GET /webpty ✅
+ * - webpty.create → POST /webpty ✅
+ * - webpty.get    → GET /webpty/{id} ✅
+ * - webpty.update → PUT /webpty/{id} ❌ Java 缺失 (title, size 更新)
+ * - webpty.remove → DELETE /webpty/{id} ✅ (Java: DELETE)
+ * - webpty.connect → GET /webpty/{id}/connect ❌ Java 缺失 (WebSocket)
  */
 class WebPtyControllerTest {
 
@@ -20,6 +28,8 @@ class WebPtyControllerTest {
     void setUp() {
         controller = new WebPtyController();
     }
+
+    // ===== 对齐 TS webpty.list =====
 
     @Nested
     class ListSessions {
@@ -33,6 +43,8 @@ class WebPtyControllerTest {
             assertThat(result.getData()).isInstanceOf(List.class);
         }
     }
+
+    // ===== 对齐 TS webpty.create =====
 
     @Nested
     class CreateSession {
@@ -68,6 +80,8 @@ class WebPtyControllerTest {
         }
     }
 
+    // ===== 对齐 TS webpty.get =====
+
     @Nested
     class GetSession {
 
@@ -100,6 +114,8 @@ class WebPtyControllerTest {
         }
     }
 
+    // ===== 对齐 TS webpty.remove =====
+
     @Nested
     class DeleteSession {
 
@@ -118,6 +134,11 @@ class WebPtyControllerTest {
         }
     }
 
+    // ===== TS apihub 覆盖矩阵 =====
+    // webpty.list    → ✅
+    // webpty.create  → ✅
+    // webpty.get     → ✅
     // webpty.update  → ❌ Java 缺失 (PUT /webpty/{id} 路由不存在)
+    // webpty.remove  → ✅ (Java: DELETE)
     // webpty.connect → ❌ Java 缺失 (WebSocket 连接路由不存在)
 }

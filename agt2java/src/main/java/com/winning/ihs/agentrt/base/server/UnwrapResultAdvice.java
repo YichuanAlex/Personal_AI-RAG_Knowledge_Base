@@ -10,18 +10,22 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseBodyAdvice;
 
 /**
-    * 响应解包 Advice：将 Result&lt;T&gt; 包装格式 {code, message, data} 解包为裸 data
-    * <p>
-    * - 而非 Java 的 {code:200, message:"OK", data:{id:"..."}}
-    * <p>
-    * 对于非 200 的 Result（如 404、500），设置 HTTP status 并返回 {error: message} 格式
-    * 与 GlobalExceptionHandler 的错误格式统一
+ * 响应解包 Advice：将 Result&lt;T&gt; 包装格式 {code, message, data} 解包为裸 data，
+ * 与 TS 版 Hono 后端直接返回裸数据的格式一致。
+ * <p>
+ * 前端 SessionApi.ts 等代码期望：
+ * - GET /session → 返回 [] (裸数组)
+ * - POST /session → 返回 {id: "..."} (裸对象)
+ * - 而非 Java 的 {code:200, message:"OK", data:{id:"..."}}
+ * <p>
+ * 对于非 200 的 Result（如 404、500），设置 HTTP status 并返回 {error: message} 格式，
+ * 与 GlobalExceptionHandler 的错误格式统一。
  */
 @ControllerAdvice
 public class UnwrapResultAdvice implements ResponseBodyAdvice<Object> {
 
     /**
-        * 对所有返回类型都生效，在 beforeBodyWrite 中判断是否为 Result 类型并执行解包
+     * 对所有返回类型都生效，在 beforeBodyWrite 中判断是否为 Result 类型并执行解包。
      */
     @Override
     public boolean supports(MethodParameter returnType, Class converterType) {
@@ -30,7 +34,7 @@ public class UnwrapResultAdvice implements ResponseBodyAdvice<Object> {
     }
 
     /**
-        * 响应体写入前的解包处理：成功（200）时返回裸 data，失败时设置 HTTP status 并返回 {error: message}
+     * 响应体写入前的解包处理：成功（200）时返回裸 data，失败时设置 HTTP status 并返回 {error: message}。
      */
     @Override
     public Object beforeBodyWrite(Object body, MethodParameter returnType, MediaType selectedContentType,

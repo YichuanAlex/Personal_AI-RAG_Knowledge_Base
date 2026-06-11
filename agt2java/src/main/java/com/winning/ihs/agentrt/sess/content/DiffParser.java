@@ -6,15 +6,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
-    * Git diff output parser
+ * Git diff output parser — mirrors TS SessionSummary.parseDiffOutput.
  */
-// Git 差异输出解析器
+// Git 差异输出解析器，对应 TS 侧的 SessionSummary.parseDiffOutput，将 git diff 输出转换为 FileDiff 列表
 public class DiffParser {
 
     private DiffParser() { /* utility class */ }
 
     /**
-        * Parse git diff output into FileDiff list
+     * Parse git diff output into FileDiff list.
      */
     // 解析 git diff 输出文本，提取每个文件的增删行数
     public static List<SessionDiffEvent.FileDiff> parseDiffOutput(String diffText) {

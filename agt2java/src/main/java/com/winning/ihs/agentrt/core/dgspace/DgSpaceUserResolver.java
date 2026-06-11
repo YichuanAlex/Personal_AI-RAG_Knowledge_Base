@@ -8,18 +8,18 @@ import org.slf4j.LoggerFactory;
 import java.nio.file.Path;
 
 /**
-    * 数字空间 doppel 仓：请求 {@code userId} → 本地目录用的 {@code user_code}（agentcc_users.user_code）
+ * 数字空间 doppel 仓：请求 {@code userId} → 本地目录用的 {@code user_code}（agentcc_users.user_code）。
  */
 public final class DgSpaceUserResolver {
 
     private static final Logger log = LoggerFactory.getLogger(DgSpaceUserResolver.class);
-    /** 仅用于从磁盘旧目录名解析，不再用于新路径拼接 */
+    /** 仅用于从磁盘旧目录名解析，不再用于新路径拼接。 */
     private static final String LEGACY_DIR_PREFIX = "user-";
 
     private DgSpaceUserResolver() {}
 
     /**
-        * 将 API 请求中的 userId 解析为 user_code（Git URL 片段，不含目录前缀）
+     * 将 API 请求中的 userId 解析为 user_code（Git URL 片段，不含目录前缀）。
      */
     public static String resolveUserCode(String userId) {
         if (userId == null || userId.isBlank()) {
@@ -40,12 +40,12 @@ public final class DgSpaceUserResolver {
         return userId.trim();
     }
 
-    /** 本地 doppel 子目录名：裸 {@code userCode}（v2 无 {@code user-} 前缀） */
+    /** 本地 doppel 子目录名：裸 {@code userCode}（v2 无 {@code user-} 前缀）。 */
     public static String localDirKey(String userId) {
         return resolveUserCode(userId);
     }
 
-    /** 从 doppel 顶层目录名解析 user_code（兼容 {@code user-admin} 等旧目录） */
+    /** 从 doppel 顶层目录名解析 user_code（兼容 {@code user-admin} 等旧目录）。 */
     public static String userCodeFromRepoDirName(String dirName) {
         if (dirName == null || dirName.isBlank()) {
             return dirName;
@@ -57,7 +57,7 @@ public final class DgSpaceUserResolver {
         return name;
     }
 
-    /** 定时 pull / 扫描：优先 .avatar-health 的 userId，否则目录名 */
+    /** 定时 pull / 扫描：优先 .avatar-health 的 userId，否则目录名。 */
     public static String resolveUserIdFromRepoDir(Path repoDir) {
         if (repoDir == null) {
             return null;

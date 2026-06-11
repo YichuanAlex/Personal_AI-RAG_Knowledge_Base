@@ -28,7 +28,7 @@ export interface SessionTitleBarProps {
   onRename: () => void
   onArchive: (id: string) => void
   onDelete: (id: string) => Promise<void>
-  onInjectPrompt?: () => void
+  onSaveAsQuery?: () => void
   onShareSession?: () => void
   dialogShow: (fn: () => Component) => void
   /** 菜单扩展项，追加到默认菜单项之后 */

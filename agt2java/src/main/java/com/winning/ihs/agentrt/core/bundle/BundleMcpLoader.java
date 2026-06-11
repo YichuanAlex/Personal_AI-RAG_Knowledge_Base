@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
-    * 从数字空间 {@code mcp/{mcpId}/connection.md|connection.yaml} 解析 MCP 连接配置
+ * 从数字空间 {@code mcp/{mcpId}/connection.md|connection.yaml} 解析 MCP 连接配置。
  */
 public final class BundleMcpLoader {
 
@@ -65,7 +65,7 @@ public final class BundleMcpLoader {
     }
 
     @SuppressWarnings("unchecked")
-    public static List<McpResource> scanMcpCatalog(Path catalogFile, String bundleId, int priority) {
+    static List<McpResource> scanMcpCatalog(Path catalogFile, String bundleId, int priority) {
         if (!Files.isRegularFile(catalogFile)) {
             return List.of();
         }

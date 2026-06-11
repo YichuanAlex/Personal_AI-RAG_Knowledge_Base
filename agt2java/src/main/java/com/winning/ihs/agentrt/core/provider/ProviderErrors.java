@@ -1,15 +1,17 @@
 package com.winning.ihs.agentrt.core.provider;
 
 /**
-    * Provider 错误类型
-    * 定义 Provider 操作的错误类型：
-    * - ProviderError、ProviderAuthError、ProviderModelNotFoundError
-    * Java 适配：结构化一对一对齐
+ * Provider 错误类型 — 对应 TS 端 provider/core/ProviderErrors.ts。
+ *
+ * TS ProviderErrors 定义 Provider 操作的错误类型：
+ * - ProviderError、ProviderAuthError、ProviderModelNotFoundError
+ *
+ * Java 适配：结构化一对一对齐。
  */
 public class ProviderErrors {
 
     /**
-        * 通用 Provider 错误
+     * 通用 Provider 错误 — 对应 TS 端 ProviderError。
      */
     public static class ProviderError extends RuntimeException {
         private final String providerID;  // Provider 标识
@@ -30,7 +32,7 @@ public class ProviderErrors {
     }
 
     /**
-        * 认证错误
+     * 认证错误 — 对应 TS 端 ProviderAuthError。
      */
     public static class ProviderAuthError extends ProviderError {
         private final String authType;  // 认证类型
@@ -46,7 +48,7 @@ public class ProviderErrors {
     }
 
     /**
-        * Model 未找到错误
+     * Model 未找到错误 — 对应 TS 端 ProviderModelNotFoundError。
      */
     public static class ProviderModelNotFoundError extends ProviderError {
         private final String modelID;  // 未找到的 Model 标识
@@ -62,7 +64,7 @@ public class ProviderErrors {
     }
 
     /**
-        * 速率限制错误
+     * 速率限制错误 — 对应 TS 端 ProviderRateLimitError。
      */
     public static class ProviderRateLimitError extends ProviderError {
         private final int retryAfterMs;  // 建议等待重试的毫秒数

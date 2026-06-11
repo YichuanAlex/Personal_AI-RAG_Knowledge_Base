@@ -24,16 +24,18 @@ import java.util.regex.Pattern;
 import com.winning.ihs.agentrt.base.model.MessagePart;
 import com.winning.ihs.agentrt.msg.core.MsgPartType;
 
+
 /**
-    * 工具调用执行器 — 处理一轮流结束后的工具调用批量执行
-    * 从 SessionProcessor.java 提取：工具调用执行循环、buildToolCallSignature()
+ * 工具调用执行器 — 处理一轮流结束后的工具调用批量执行。
+ *
+ * 从 SessionProcessor.java 提取：工具调用执行循环、buildToolCallSignature()。
  */
 public class ToolCallExecutor {
     private static final ObjectMapper MAPPER = new ObjectMapper();
     private static final Pattern SUSPEND_FALLBACK_PATTERN =
             Pattern.compile("\"?__suspend\"?\\s*[:=]\\s*true", Pattern.CASE_INSENSITIVE);
 
-    /** 仅交互类工具可挂起会话；read/grep 等返回的文件内容可能含 __suspend 字面量，不得误判 */
+    /** 仅交互类工具可挂起会话；read/grep 等返回的文件内容可能含 __suspend 字面量，不得误判。 */
     private static final Set<String> SUSPEND_CAPABLE_TOOLS = Set.of(
             "question", "ask_question", "plan_enter", "plan_exit",
             "await_surface", "display_surface");
@@ -41,12 +43,13 @@ public class ToolCallExecutor {
     private static final long TASK_WAIT_TIMEOUT_MS = 10 * 60 * 1000L;
 
     /**
-        * 执行所有待处理的工具调用
-        * @param toolCallParts     待执行的 ToolPart 列表
-        * @param ctx               ProcessorContext
-        * @param toolCallbacks     可用的 ToolCallback 列表
-        * @param sessionId         会话 ID
-        * @return 是否检测到 __suspend
+     * 执行所有待处理的工具调用。
+     *
+     * @param toolCallParts     待执行的 ToolPart 列表
+     * @param ctx               ProcessorContext
+     * @param toolCallbacks     可用的 ToolCallback 列表
+     * @param sessionId         会话 ID
+     * @return 是否检测到 __suspend
      */
     public static boolean executeToolCalls(List<MessagePart> toolCallParts, ProcessorContext ctx,
                                            List<ToolCallback> toolCallbacks, String sessionId) {
@@ -112,7 +115,7 @@ public class ToolCallExecutor {
         return suspended;
     }
 
-    /** 模型声明 execution_mode=parallel 时，强制 task 走后台执行以获得真实并行 */
+    /** 模型声明 execution_mode=parallel 时，强制 task 走后台执行以获得真实并行。 */
     static void adaptTaskExecutionStrategy(MessagePart toolPart) {
         if (toolPart == null || toolPart.getState() == null) return;
         if (!"task".equals(toolPart.getTool())) return;
@@ -163,7 +166,7 @@ public class ToolCallExecutor {
     }
 
     /**
-        * 并行后台 task 完成时保留 metadata.sessionId 等字段（此前传 null 会导致前端无法打开子会话）
+     * 并行后台 task 完成时保留 metadata.sessionId 等字段（此前传 null 会导致前端无法打开子会话）。
      */
     private static Map<String, Object> resolveParallelTaskMetadata(String callId, TaskTool.TaskInfo done,
                                                                    ProcessorContext ctx) {
@@ -206,7 +209,7 @@ public class ToolCallExecutor {
     }
 
     /**
-        * 构建工具调用签名（用于去重）
+     * 构建工具调用签名（用于去重）。
      */
     static String buildToolCallSignature(MessagePart toolPart) {
         ToolState state = toolPart.getState();
@@ -218,9 +221,10 @@ public class ToolCallExecutor {
     }
 
     /**
-        * 识别工具结果中的 suspend 标记
-        * 优先按 JSON 结构解析（兼容 "__suspend": true / "true"）
-        * 失败时退化到文本匹配（兼容 Map.toString 的 "__suspend=true"）
+     * 识别工具结果中的 suspend 标记。
+     *
+     * 优先按 JSON 结构解析（兼容 "__suspend": true / "true"），
+     * 失败时退化到文本匹配（兼容 Map.toString 的 "__suspend=true"）。
      */
     public static boolean isSuspendResult(String result, String toolName) {
         if (toolName == null || toolName.isBlank()) {
@@ -238,7 +242,7 @@ public class ToolCallExecutor {
                 if (suspend instanceof Boolean b) return b;
                 if (suspend != null) return Boolean.parseBoolean(String.valueOf(suspend));
             } catch (JsonProcessingException ignored) {
-                // Fall through to regex fallback
+                // Fall through to regex fallback.
             }
         }
         return SUSPEND_FALLBACK_PATTERN.matcher(trimmed).find();

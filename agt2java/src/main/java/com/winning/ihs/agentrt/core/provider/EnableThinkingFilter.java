@@ -26,10 +26,10 @@ import java.util.Map;
 import java.util.function.Supplier;
 
 /**
-    * WebClient ExchangeFilterFunction — 拦截 /chat/completions 请求
-    * 将请求体 JSON 反序列化后注入 "enable_thinking": true 字段
-    * 包含内部类 BodyCapture 用于捕获 BodyInserter 写入的 DataBuffer
-    * 从 ChatModelFactory 提取
+ * WebClient ExchangeFilterFunction — 拦截 /chat/completions 请求，
+ * 将请求体 JSON 反序列化后注入 "enable_thinking": true 字段。
+ * 包含内部类 BodyCapture 用于捕获 BodyInserter 写入的 DataBuffer。
+ * 从 ChatModelFactory 提取。
  */
 class EnableThinkingFilter implements ExchangeFilterFunction {
     private static final Logger log = LoggerFactory.getLogger(EnableThinkingFilter.class);
@@ -76,12 +76,12 @@ class EnableThinkingFilter implements ExchangeFilterFunction {
                                         httpLog.info("[LLM-HTTP-REQ-STREAM] method={} url={} headers=[{}] body={}",
                                                 request.method().name(), url, safeHeaders, truncate(reqJson, 50000));
                                         // 控制台输出格式化 JSON，方便开发调试
-// try {
-// Object jsonObj = mapper.readValue(originalBytes, Object.class);
-// System.out.println(mapper.writerWithDefaultPrettyPrinter().writeValueAsString(jsonObj));
-// } catch (Exception e) {
-// System.out.println(reqJson);
-// }
+//                                        try {
+//                                            Object jsonObj = mapper.readValue(originalBytes, Object.class);
+//                                            System.out.println(mapper.writerWithDefaultPrettyPrinter().writeValueAsString(jsonObj));
+//                                        } catch (Exception e) {
+//                                            System.out.println(reqJson);
+//                                        }
                                     }
 
                                     Map<String, Object> map = mapper.readValue(originalBytes,
@@ -131,7 +131,7 @@ class EnableThinkingFilter implements ExchangeFilterFunction {
     }
 
     /**
-        * 内部类：实现 ReactiveHttpOutputMessage 来捕获 BodyInserter 写入的 DataBuffer
+     * 内部类：实现 ReactiveHttpOutputMessage 来捕获 BodyInserter 写入的 DataBuffer。
      */
     private static class BodyCapture implements ReactiveHttpOutputMessage {
         private final DataBufferFactory bufFactory = new DefaultDataBufferFactory();

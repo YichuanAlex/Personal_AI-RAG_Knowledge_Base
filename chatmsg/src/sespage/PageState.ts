@@ -90,7 +90,6 @@ function createSessionPageState(deps: SessionPageDeps): SessionPageState {
     newSessionWorktree: "main",
     promptHeight: 0,
     pendingPromptFiles: [] as PendingPromptFile[],
-    selectedDatasource: "",
   })
 
   const userMessages = computed(() => messages.value.filter((m) => m.role === "user") as UserMessage[])

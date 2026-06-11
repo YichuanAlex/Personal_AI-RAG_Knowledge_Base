@@ -5,7 +5,7 @@ import com.winning.ihs.agentrt.msg.core.ChatMessage;
 import java.util.List;
 
 /**
-    * L3 微压缩结果 — 包含压缩后的消息列表、节省的 token 数、折叠条数、是否需要继续到 L4
+ * L3 微压缩结果 — 包含压缩后的消息列表、节省的 token 数、折叠条数、是否需要继续到 L4。
  */
 public class L3MicroCompactResult {
 
@@ -22,11 +22,12 @@ public class L3MicroCompactResult {
     private final boolean shouldProceedToL4;
 
     /**
-        * 构造微压缩结果
-        * @param messages          压缩后的消息列表
-        * @param tokensSaved       节省的 token 数
-        * @param foldedCount       折叠的工具结果条数
-        * @param shouldProceedToL4 是否需要继续到 L4
+     * 构造微压缩结果。
+     *
+     * @param messages          压缩后的消息列表
+     * @param tokensSaved       节省的 token 数
+     * @param foldedCount       折叠的工具结果条数
+     * @param shouldProceedToL4 是否需要继续到 L4
      */
     public L3MicroCompactResult(List<ChatMessage> messages, int tokensSaved,
                               int foldedCount, boolean shouldProceedToL4) {

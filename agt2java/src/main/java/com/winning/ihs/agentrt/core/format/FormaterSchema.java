@@ -1,7 +1,8 @@
 package com.winning.ihs.agentrt.core.format;
 
+
 /**
-    * 格式化器 Schema 类型定义
+ * 格式化器 Schema 类型定义 — 对应 TS 端 agent/formater/FormaterSchema.ts。
  */
 public class FormaterSchema {
 
@@ -48,5 +49,6 @@ public class FormaterSchema {
     public boolean isSemi() { return semi; }
     public boolean isSingleQuote() { return singleQuote; }
 }
+
 
 }

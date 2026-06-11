@@ -1,6 +1,6 @@
 package com.winning.ihs.agentrt.chat.input;
 
-/** CommandInput */
+/** CommandInput — 对应 TS PromptTypes.CommandInput */
 public class CommandInput {
     public String messageID;
     public String sessionID;

@@ -10,12 +10,15 @@ import com.winning.ihs.agentrt.core.agtjob.JobRegistry;
 import com.winning.ihs.agentrt.core.agtjob.JobRunner;
 
 /**
-    * uses Instance.provide and Config.get to set up runtime environment
-    * Java adaptation: uses JobRunner.startIfConfigured(ScheduleConfig) directly
-    * without Spring Boot context dependency
-    * The TS test verifies:
-    * 1. startIfConfigured does nothing when no schedule enabled
-    * 2. startIfConfigured registers and starts jobs when schedule enabled, stopAll stops them
+ * Mirrors TS test/job/index.test.ts 1:1.
+ *
+ * TS test uses Instance.provide and Config.get to set up runtime environment.
+ * Java adaptation: uses JobRunner.startIfConfigured(ScheduleConfig) directly
+ * without Spring Boot context dependency.
+ *
+ * The TS test verifies:
+ * 1. startIfConfigured does nothing when no schedule enabled
+ * 2. startIfConfigured registers and starts jobs when schedule enabled, stopAll stops them
  */
 class JobIndexTest {
 
@@ -24,7 +27,7 @@ class JobIndexTest {
 
         @Test
         void startIfConfiguredDoesNothingWhenNoScheduleEnabled() {
-            // "startIfConfigured does nothing when no schedule enabled"
+            // TS: "startIfConfigured does nothing when no schedule enabled"
             JobRegistry registry = new JobRegistry();
             JobRunner runner = new JobRunner(registry);
 
@@ -41,7 +44,7 @@ class JobIndexTest {
 
         @Test
         void startIfConfiguredRegistersAndStartsJobsWhenScheduleEnabled() {
-            // "startIfConfigured registers and starts jobs when schedule enabled, stopAll stops them"
+            // TS: "startIfConfigured registers and starts jobs when schedule enabled, stopAll stops them"
             JobRegistry registry = new JobRegistry();
             JobRunner runner = new JobRunner(registry);
 

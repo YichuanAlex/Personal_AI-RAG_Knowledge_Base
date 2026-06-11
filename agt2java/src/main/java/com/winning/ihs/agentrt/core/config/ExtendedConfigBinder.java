@@ -4,8 +4,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 /**
-    * 扩展配置绑定器 — 负责绑定 compaction/ui/providers/agents/permission/bundles/tools/skills/logs/job 等配置
-    * 各方法对应一个配置域的解析逻辑，由 {@link PropertiesConfigurationBinder} 委托调用
+ * 扩展配置绑定器 — 负责绑定 compaction/ui/providers/agents/permission/bundles/tools/skills/logs/job 等配置。
+ * 从 YamlBinder 提取，各方法对应一个配置域的 YAML 解析逻辑。
  */
 class ExtendedConfigBinder {
     /** 绑定 compaction 配置 — 处理自动压缩、裁剪和内存刷盘开关 */
@@ -159,289 +159,16 @@ class ExtendedConfigBinder {
             Object value = entry.getValue(); // 权限规则值（String 或 Map）
             if (value instanceof String s) { // 简单动作值（如 "allow"/"deny"）
                 props.getPermission().getRules().put(domain, s);
-            } else if (value instanceof Map<?, ?> m) { // pattern→action 或 action-sets 映射
-                Object flattened = flattenPermissionActionScalars(m);
-                if (flattened instanceof String action) {
-                    props.getPermission().getRules().put(domain, action);
-                } else if (flattened instanceof Map<?, ?> normalizedMap) {
-                    props.getPermission().getRules().put(domain, normalizePermissionRule(normalizedMap));
-                }
+            } else if (value instanceof Map<?, ?> m) { // pattern→action 映射
+                Map<String, String> normalized = normalizePermissionRule(m); // 规范化 action-sets 格式
+                props.getPermission().getRules().put(domain, normalized);
             }
         }
     }
-
-    /** Properties 形态 {@code allow=* } 转为 YAML 等价的 action-sets 或简单动作 */
-    @SuppressWarnings("unchecked")
-    private static Object flattenPermissionActionScalars(Map<?, ?> raw) {
-        if (raw.size() == 1) {
-            Map.Entry<?, ?> only = raw.entrySet().iterator().next();
-            String actionKey = String.valueOf(only.getKey());
-            if (List.of("allow", "deny", "ask").contains(actionKey) && only.getValue() instanceof String s) {
-                return "allow".equals(actionKey) && "*".equals(s.trim()) ? "allow"
-                        : "deny".equals(actionKey) && "*".equals(s.trim()) ? "deny"
-                        : "ask".equals(actionKey) && "*".equals(s.trim()) ? "ask"
-                        : Map.of("*", s.trim());
-            }
-        }
-        Map<String, Object> expanded = new LinkedHashMap<>();
-        for (Map.Entry<?, ?> entry : raw.entrySet()) {
-            String key = String.valueOf(entry.getKey());
-            Object val = entry.getValue();
-            if (List.of("allow", "deny", "ask").contains(key) && val instanceof String s) {
-                expanded.put(key, List.of(s));
-            } else {
-                expanded.put(key, val);
-            }
-        }
-        return expanded;
-    }
-    /** 绑定 Bundle 配置 — 委托 ProviderAgentBinder 处理（legacy，已废弃） */
-    @Deprecated
+    /** 绑定 Bundle 配置 — 委托 ProviderAgentBinder 处理 */
     static void bindBundles(AgentRTProp props, Map<String, Object> root) {
         ProviderAgentBinder.bindBundles(props, root);
     }
-    /** 绑定 Rest 配置 — 从 YAML rest 段或顶层 restSearchThreshold 解析 */
-    @SuppressWarnings("unchecked")
-    static void bindRest(AgentRTProp props, Map<String, Object> root) {
-        if (root == null) {
-            return;
-        }
-        RestConfig cfg = props.getRest();
-        Map<String, Object> restMap = (Map<String, Object>) root.get("rest");
-        if (restMap != null) {
-            if (restMap.get("enabled") instanceof Boolean b) {
-                cfg.setEnabled(b);
-            }
-            Object threshold = restMap.get("searchThreshold");
-            if (threshold == null) {
-                threshold = restMap.get("search_threshold");
-            }
-            if (threshold instanceof Number n) {
-                cfg.setSearchThreshold(n.intValue());
-            }
-            Object timeout = restMap.get("callTimeoutMs");
-            if (timeout == null) {
-                timeout = restMap.get("call_timeout_ms");
-            }
-            if (timeout instanceof Number n) {
-                cfg.setCallTimeoutMs(n.intValue());
-            }
-            Object maxPartitions = restMap.get("maxPartitionsInPrompt");
-            if (maxPartitions == null) {
-                maxPartitions = restMap.get("max_partitions_in_prompt");
-            }
-            if (maxPartitions instanceof Number n) {
-                cfg.setMaxPartitionsInPrompt(n.intValue());
-            }
-            Object cbThreshold = restMap.get("circuitBreakerThreshold");
-            if (cbThreshold == null) {
-                cbThreshold = restMap.get("circuit_breaker_threshold");
-            }
-            if (cbThreshold instanceof Number n) {
-                cfg.setCircuitBreakerThreshold(n.intValue());
-            }
-            Object cbCooldown = restMap.get("circuitBreakerCooldownMs");
-            if (cbCooldown == null) {
-                cbCooldown = restMap.get("circuit_breaker_cooldown_ms");
-            }
-            if (cbCooldown instanceof Number n) {
-                cfg.setCircuitBreakerCooldownMs(n.longValue());
-            }
-            bindRestAuth(cfg.getAuth(), (Map<String, Object>) restMap.get("auth"));
-            Object gatewayBaseUrl = restMap.get("gatewayBaseUrl");
-            if (gatewayBaseUrl == null) {
-                gatewayBaseUrl = restMap.get("gateway_base_url");
-            }
-            if (gatewayBaseUrl instanceof String s) {
-                cfg.setGatewayBaseUrl(s);
-            }
-            bindRestDefaultHeaders(cfg, restMap);
-            bindRestConsul(cfg.getConsul(), (Map<String, Object>) restMap.get("consul"));
-            bindRestSync(cfg.getSync(), (Map<String, Object>) restMap.get("sync"));
-        }
-        Object restSearchThreshold = root.get("restSearchThreshold");
-        if (restSearchThreshold == null) {
-            restSearchThreshold = root.get("rest-search-threshold");
-        }
-        if (restSearchThreshold instanceof Number n) {
-            cfg.setSearchThreshold(n.intValue());
-        }
-    }
-
-    @SuppressWarnings("unchecked")
-    private static void bindRestAuth(RestAuthConfig auth, Map<String, Object> map) {
-        if (map == null) {
-            return;
-        }
-        if (map.get("enabled") instanceof Boolean b) {
-            auth.setEnabled(b);
-        }
-        Object autoLogin = map.get("autoLogin");
-        if (autoLogin == null) {
-            autoLogin = map.get("auto_login");
-        }
-        if (autoLogin instanceof Boolean b) {
-            auth.setAutoLogin(b);
-        }
-        Object loginUrl = map.get("loginUrl");
-        if (loginUrl == null) {
-            loginUrl = map.get("login_url");
-        }
-        if (loginUrl instanceof String s) {
-            auth.setLoginUrl(s);
-        }
-        if (map.get("username") instanceof String s) {
-            auth.setUsername(s);
-        }
-        if (map.get("password") instanceof String s) {
-            auth.setPassword(s);
-        }
-        Object currentOrgId = map.get("currentOrgId");
-        if (currentOrgId == null) {
-            currentOrgId = map.get("current_org_id");
-        }
-        if (currentOrgId instanceof String s) {
-            auth.setCurrentOrgId(s);
-        }
-        Object orgName = map.get("orgName");
-        if (orgName == null) {
-            orgName = map.get("org_name");
-        }
-        if (orgName instanceof String s) {
-            auth.setOrgName(s);
-        }
-        Object hospitalSoid = map.get("hospitalSoid");
-        if (hospitalSoid == null) {
-            hospitalSoid = map.get("hospital_soid");
-        }
-        if (hospitalSoid == null) {
-            hospitalSoid = map.get("hospitalSOID");
-        }
-        if (hospitalSoid instanceof String s) {
-            auth.setHospitalSoid(s);
-        }
-        Object hospitalAreaId = map.get("hospitalAreaId");
-        if (hospitalAreaId == null) {
-            hospitalAreaId = map.get("hospital_area_id");
-        }
-        if (hospitalAreaId instanceof String s) {
-            auth.setHospitalAreaId(s);
-        }
-        if (map.get("token") instanceof String s) {
-            auth.setToken(s);
-        }
-        Object loginTimeout = map.get("loginTimeoutMs");
-        if (loginTimeout == null) {
-            loginTimeout = map.get("login_timeout_ms");
-        }
-        if (loginTimeout instanceof Number n) {
-            auth.setLoginTimeoutMs(n.intValue());
-        }
-    }
-
-    @SuppressWarnings("unchecked")
-    private static void bindRestDefaultHeaders(RestConfig cfg, Map<String, Object> restMap) {
-        Object raw = restMap.get("defaultHeaders");
-        if (raw == null) {
-            raw = restMap.get("default_headers");
-        }
-        if (!(raw instanceof Map<?, ?> map)) {
-            return;
-        }
-        Map<String, String> headers = new LinkedHashMap<>();
-        for (Map.Entry<?, ?> entry : map.entrySet()) {
-            if (entry.getKey() != null && entry.getValue() != null) {
-                headers.put(String.valueOf(entry.getKey()), String.valueOf(entry.getValue()));
-            }
-        }
-        cfg.setDefaultHeaders(headers);
-    }
-
-    @SuppressWarnings("unchecked")
-    private static void bindRestConsul(RestConsulConfig consul, Map<String, Object> map) {
-        if (map == null) {
-            return;
-        }
-        if (map.get("enabled") instanceof Boolean b) {
-            consul.setEnabled(b);
-        }
-        if (map.get("host") instanceof String s) {
-            consul.setHost(s);
-        }
-        if (map.get("port") instanceof Number n) {
-            consul.setPort(n.intValue());
-        }
-        if (map.get("datacenter") instanceof String s) {
-            consul.setDatacenter(s);
-        } else if (map.get("dc") instanceof String s) {
-            consul.setDatacenter(s);
-        }
-    }
-
-    @SuppressWarnings("unchecked")
-    private static void bindRestSync(RestSyncConfig sync, Map<String, Object> map) {
-        if (map == null) {
-            return;
-        }
-        if (map.get("enabled") instanceof Boolean b) {
-            sync.setEnabled(b);
-        }
-        if (map.get("onStartup") instanceof Boolean b) {
-            sync.setOnStartup(b);
-        } else if (map.get("on_startup") instanceof Boolean b) {
-            sync.setOnStartup(b);
-        }
-        if (map.get("discoverPartitions") instanceof Boolean b) {
-            sync.setDiscoverPartitions(b);
-        } else if (map.get("discover_partitions") instanceof Boolean b) {
-            sync.setDiscoverPartitions(b);
-        }
-        Object interval = map.get("intervalMinutes");
-        if (interval == null) {
-            interval = map.get("interval_minutes");
-        }
-        if (interval instanceof Number n) {
-            sync.setIntervalMinutes(n.intValue());
-        }
-        Object connect = map.get("connectTimeoutMs");
-        if (connect == null) {
-            connect = map.get("connect_timeout_ms");
-        }
-        if (connect instanceof Number n) {
-            sync.setConnectTimeoutMs(n.intValue());
-        }
-        Object read = map.get("readTimeoutMs");
-        if (read == null) {
-            read = map.get("read_timeout_ms");
-        }
-        if (read instanceof Number n) {
-            sync.setReadTimeoutMs(n.intValue());
-        }
-        if (map.get("swaggerPath") instanceof String s) {
-            sync.setSwaggerPath(s);
-        } else if (map.get("swagger_path") instanceof String s) {
-            sync.setSwaggerPath(s);
-        }
-        if (map.get("swaggerResourcesPath") instanceof String s) {
-            sync.setSwaggerResourcesPath(s);
-        } else if (map.get("swagger_resources_path") instanceof String s) {
-            sync.setSwaggerResourcesPath(s);
-        }
-        Object include = map.get("includePartitions");
-        if (include == null) {
-            include = map.get("include_partitions");
-        }
-        if (include instanceof List<?> list) {
-            List<String> codes = new ArrayList<>();
-            for (Object item : list) {
-                if (item instanceof String s && !s.isBlank()) {
-                    codes.add(s);
-                }
-            }
-            sync.setIncludePartitions(codes);
-        }
-    }
-
     /** 绑定 Avatar 配置 — 委托 ProviderAgentBinder 处理 */
     static void bindAvatar(AgentRTProp props, Map<String, Object> root) {
         ProviderAgentBinder.bindAvatar(props, root);
@@ -545,7 +272,7 @@ class ExtendedConfigBinder {
             if (llmLog.get("http") instanceof Boolean b) props.getLogs().getLlm().setHttp(b);
         }
     }
-    /** 绑定定时任务开关 — 解析 agentrt.job.enabled */
+    /** 绑定定时任务开关 — 解析 job.enabled 标志 */
     static void bindJob(AgentRTProp props, Map<String, Object> jobMap) {
         if (jobMap == null) return;
         if (jobMap.get("enabled") instanceof Boolean b) props.getJob().setEnabled(b);
@@ -557,10 +284,11 @@ class ExtendedConfigBinder {
         return v instanceof Boolean b && b;
     }
     /**
-        * 规范化权限规则 — 将 YAML 中的 action-sets 格式转换为 pattern→action 映射
-        * action-sets 格式：{allow: [pattern1, ...], deny: [pattern2, ...], ask: [pattern3, ...]}
-        * 输出格式：{pattern1: "allow", pattern2: "deny", pattern3: "ask"}
-        * 如果输入已经是 pattern→action 格式，则直接转换类型返回
+     * 规范化权限规则 — 将 YAML 中的 action-sets 格式转换为 pattern→action 映射。
+     *
+     * action-sets 格式：{allow: [pattern1, ...], deny: [pattern2, ...], ask: [pattern3, ...]}
+     * 输出格式：{pattern1: "allow", pattern2: "deny", pattern3: "ask"}
+     * 如果输入已经是 pattern→action 格式，则直接转换类型返回。
      */
     @SuppressWarnings("unchecked")
     static Map<String, String> normalizePermissionRule(Map<?, ?> raw) {

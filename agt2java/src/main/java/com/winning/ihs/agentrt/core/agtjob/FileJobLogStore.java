@@ -12,9 +12,11 @@ import java.nio.file.StandardOpenOption;
 import java.time.Instant;
 import java.util.Map;
 
+
 /**
-    * 基于文件的 Job 日志存储
-    * 日志格式：timestamp +durationms service=memory.schedule level key=value... message
+ * 基于文件的 Job 日志存储 — 对应 TS 端 FileJobLogStore。
+ *
+ * 日志格式：timestamp +durationms service=memory.schedule level key=value... message
  */
 public class FileJobLogStore implements JobLogStore {
 

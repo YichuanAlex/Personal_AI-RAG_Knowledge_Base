@@ -5,8 +5,8 @@ import org.springframework.web.context.request.async.AsyncRequestNotUsableExcept
 import java.io.IOException;
 
 /**
-    * 客户端断连检测 — 检测异步/SSE 连接的客户端断开（Broken pipe 等）
-    * 这些是预期行为，不应作为服务器错误记录或写入 JSON 错误响应
+ * 客户端断连检测 — 检测异步/SSE 连接的客户端断开（Broken pipe 等）。
+ * 这些是预期行为，不应作为服务器错误记录或写入 JSON 错误响应。
  */
 public final class ClientDisconnects {
 

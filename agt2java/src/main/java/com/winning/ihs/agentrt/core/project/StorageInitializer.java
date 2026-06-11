@@ -12,8 +12,8 @@ import java.nio.file.Path;
 import java.util.Map;
 
 /**
-    * 存储初始化器 — 处理 reset/state 初始化逻辑
-    * 从 Storage.java 提取出来的独立初始化类
+ * 存储初始化器 — 处理 reset/state 初始化逻辑。
+ * 从 Storage.java 提取出来的独立初始化类。
  */
 class StorageInitializer {
 
@@ -25,11 +25,11 @@ class StorageInitializer {
     /** 状态锁，用于双重检查锁定 */
     private static final Object stateLock = new Object();
 
-    /** 默认存储根目录（ */
+    /** 默认存储根目录（对应 TS 端 DEFAULT_SESSION_DIR = ".run/data"） */
     static final String DEFAULT_DIR = ".run/data";
 
     /**
-        * Reset storage state — used in tests to clear cached dir
+     * Reset storage state — used in tests to clear cached dir.
      */
     static void reset() {
         synchronized (stateLock) {
@@ -38,7 +38,7 @@ class StorageInitializer {
     }
 
     /**
-        * 是否为 disk 存储模式 — disk 模式下 JSON 文件为主存储，不写数据库
+     * 是否为 disk 存储模式 — disk 模式下 JSON 文件为主存储，不写数据库。
      */
     static boolean isStandalone() {
         try {
@@ -51,15 +51,15 @@ class StorageInitializer {
     }
 
     /**
-        * 是否应写会话文件到磁盘
-        * 简化后不再区分 deployment.cluster.sessionDisk，统一写盘
+     * 是否应写会话文件到磁盘 — 对齐 TS shouldWriteSessionToDisk()。
+     * 简化后不再区分 deployment.cluster.sessionDisk，统一写盘。
      */
     static boolean shouldWriteSessionToDisk() {
         return true;
     }
 
     /**
-        * Resolve storage directory and run pending migrations
+     * Resolve storage directory and run pending migrations — mirrors TS Storage.state().
      */
     static StorageState state() {
         if (stateDir != null) return new StorageState(stateDir);
@@ -76,7 +76,7 @@ class StorageInitializer {
                 log.warn("Failed to resolve sessionDir via RunDirResolver, using default dir", Map.of("dir", dir));
             }
 
-            // 运行迁移（
+            // 运行迁移（对应 TS 端的迁移循环）
             try {
                 Files.createDirectories(Path.of(dir));  // 确保存储目录存在
                 Path migrationFile = Path.of(dir, "migration");  // 迁移版本记录文件

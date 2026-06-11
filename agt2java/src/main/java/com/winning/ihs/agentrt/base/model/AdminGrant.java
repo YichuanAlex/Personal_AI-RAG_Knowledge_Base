@@ -3,7 +3,7 @@ package com.winning.ihs.agentrt.base.model;
 import jakarta.persistence.*;
 
 /**
-    * 管理员授权模型 — 对应 agentrt_admin_grant 表
+ * 管理员授权模型 — 对应 agentrt_admin_grant 表。
  */
 @Entity
 @Table(name = "agentrt_admin_grant")

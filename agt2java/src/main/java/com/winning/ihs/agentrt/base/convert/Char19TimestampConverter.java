@@ -5,7 +5,7 @@ import jakarta.persistence.AttributeConverter;
 import jakarta.persistence.Converter;
 
 /**
-    * JPA：Long 毫秒 ↔ CHAR(19) {@code yyyy-MM-dd HH:mm:ss}
+ * JPA：Long 毫秒 ↔ CHAR(19) {@code yyyy-MM-dd HH:mm:ss}。
  */
 @Converter(autoApply = false)
 public class Char19TimestampConverter implements AttributeConverter<Long, String> {

@@ -10,8 +10,10 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
-    * Tests PgMemoryStore with PostgreSQL backend
-    * Marked as @Disabled because it requires an active PostgreSQL connection
+ * Mirrors TS test/memory/pg-memory-store.test.ts 1:1.
+ *
+ * Tests PgMemoryStore with PostgreSQL backend.
+ * Marked as @Disabled because it requires an active PostgreSQL connection.
  */
 @Disabled("Requires PostgreSQL connection with pgvector extension")
 class PgMemoryStoreTest {

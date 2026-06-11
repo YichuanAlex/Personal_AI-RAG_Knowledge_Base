@@ -233,10 +233,6 @@ function handleSendOrAbort() {
             :on-select-model="handlePickerSelectModel"
             :agents-empty-text="pickerAgentsEmptyText ?? ''"
             :models-empty-text="pickerModelsEmptyText ?? ''"
-            :session-id="props.pickerSessionId"
-            :picker-selected-datasource="props.pickerSelectedDatasource"
-            :on-picker-select-datasource="props.onPickerSelectDatasource"
-            :datasources-empty-text="props.pickerDatasourcesEmptyText"
           />
           <div class="session-prompt-footer-slot">
             <slot name="footer" />

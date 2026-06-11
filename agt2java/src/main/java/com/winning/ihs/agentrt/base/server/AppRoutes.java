@@ -3,13 +3,16 @@ package com.winning.ihs.agentrt.base.server;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+
+
 import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
-    * Application routes registry
-    * @Component, registers all route controllers
-    * Maps route prefixes to controllers
+ * Application routes registry — mirrors TS AppRoutes.ts 1:1.
+ *
+ * @Component, registers all route controllers.
+ * Maps route prefixes to controllers.
  */
 public class AppRoutes {
 
@@ -22,7 +25,8 @@ public class AppRoutes {
     private final Map<String, Object> routeMap = new LinkedHashMap<>();
 
     /**
-        * Register a controller under a route prefix
+     * Register a controller under a route prefix.
+     * Mirrors TS AppRoutes.register(prefix, controller).
      */
 
     public void register(String prefix, Object controller) {
@@ -31,14 +35,14 @@ public class AppRoutes {
     }
 
     /**
-        * Get all registered route prefixes and their controllers
+     * Get all registered route prefixes and their controllers.
      */
     public Map<String, Object> getRoutes() {
         return Map.copyOf(routeMap);
     }
 
     /**
-        * Check if a route prefix is registered
+     * Check if a route prefix is registered.
      */
     public boolean hasRoute(String prefix) {
         return routeMap.containsKey(prefix);

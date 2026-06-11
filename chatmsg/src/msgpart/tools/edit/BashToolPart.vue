@@ -1,8 +1,5 @@
 <template>
   <BasicTool
-    :status="props.status"
-    :output="props.output"
-    :error-message="props.errorMessage"
     icon="console"
     :hide-details="props.hideDetails"
     :default-open="props.defaultOpen"

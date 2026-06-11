@@ -15,10 +15,11 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
-    * Provider 认证管理 — API Key 和 OAuth 两种方式
-    * API Key 直接从 AgentRTProperties 配置读取
-    * OAuth 支持 authorize → callback → token 存储 → refresh 完整流程
-    * Token 持久化到 {sessionDir}/provider-auth.json
+ * Provider 认证管理 — API Key 和 OAuth 两种方式。
+ *
+ * API Key 直接从 AgentRTProperties 配置读取。
+ * OAuth 支持 authorize → callback → token 存储 → refresh 完整流程。
+ * Token 持久化到 {sessionDir}/provider-auth.json。
  */
 public class ProviderAuthManager {
 

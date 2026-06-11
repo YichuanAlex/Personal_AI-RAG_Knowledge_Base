@@ -3,7 +3,7 @@ package com.winning.ihs.agentrt.base.model;
 import jakarta.persistence.*;
 
 /**
-    * 定时任务日志模型 — 记录 JobService 执行日志（服务名、级别、消息等）
+ * 定时任务日志模型 — 记录 JobService 执行日志（服务名、级别、消息等）。
  */
 @Entity
 @Table(name = "agentrt_job_log", indexes = {

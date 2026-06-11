@@ -6,12 +6,14 @@ import org.junit.jupiter.api.Nested;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
-    * NOTE: The TS Tokenizer uses jieba for Chinese segmentation, but the Java
-    * Tokenizer class uses a simple CHARS_PER_TOKEN ratio for estimation
-    * The tests below reflect the *Java* API (estimateTokens, truncateToTokens
-    * exceedsBudget) which
-    * than its segmentation methods. When the Java class gains true Chinese
-    * tokenization (tokenize/tokenizeQuery), these tests should be extended
+ * Mirrors TS test/memory/tokenizer.test.ts 1:1.
+ *
+ * NOTE: The TS Tokenizer uses jieba for Chinese segmentation, but the Java
+ * Tokenizer class uses a simple CHARS_PER_TOKEN ratio for estimation.
+ * The tests below reflect the *Java* API (estimateTokens, truncateToTokens,
+ * exceedsBudget) which mirrors the TS Tokenizer's estimation methods rather
+ * than its segmentation methods. When the Java class gains true Chinese
+ * tokenization (tokenize/tokenizeQuery), these tests should be extended.
  */
 class TokenizerTest {
 

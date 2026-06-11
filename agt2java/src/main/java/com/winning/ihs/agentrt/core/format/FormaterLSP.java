@@ -3,13 +3,15 @@ package com.winning.ihs.agentrt.core.format;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+
+
 import java.nio.file.Path;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
-    * LSP 格式化集成
-    * 通过语言服务器协议（LSP）连接格式化服务
+ * LSP 格式化集成 — 对应 TS 端 agent/formater/FormaterLSP.ts。
+ * 通过语言服务器协议（LSP）连接格式化服务。
  */
 public class FormaterLSP {
     /** 日志记录器 */

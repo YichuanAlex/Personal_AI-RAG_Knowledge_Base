@@ -2,7 +2,7 @@ package com.winning.ihs.agentrt.chat.dispatch;
 
 import java.util.List;
 
-/** 命令定义 */
+/** 命令定义 — 对应 TS Preset.InfoType */
 public class CmdDefintion {
     private String name;
     private String description;

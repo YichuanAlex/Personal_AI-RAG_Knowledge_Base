@@ -10,7 +10,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** 解析 tool.yaml（agentrt.tool/v1）及 agentcc 遗留格式 */
+/** 解析 tool.yaml（agentrt.tool/v1）及 agentcc 遗留格式。 */
 public final class CliToolManifestParser {
 
     static final String API_V1 = "agentrt.tool/v1";

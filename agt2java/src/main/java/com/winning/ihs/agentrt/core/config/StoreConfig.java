@@ -1,8 +1,8 @@
 package com.winning.ihs.agentrt.core.config;
 
 /**
-    * 主存储后端配置 — db（PostgreSQL）或 disk（JSON 文件）
-    * 替代 deployment.mode 的 cluster/standalone 语义
+ * 主存储后端配置 — db（PostgreSQL）或 disk（JSON 文件）。
+ * 替代 deployment.mode 的 cluster/standalone 语义。
  */
 public class StoreConfig {
 

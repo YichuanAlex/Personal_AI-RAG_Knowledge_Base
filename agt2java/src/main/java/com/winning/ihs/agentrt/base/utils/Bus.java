@@ -10,19 +10,22 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
 
 /**
-    * Typed event bus
-    * Methods: publish(def, properties), subscribe(def, callback), once(def, callback)
-    * subscribeAll(callback), raw(type, callback)
-    * Constants: InstanceDisposed (built-in event definition)
-    * Key difference from TS: TS uses Instance.state() for instance-scoped subscriptions;
-    * Java uses a static ConcurrentHashMap (process-scoped). TS uses async callbacks;
-    * Java uses synchronous Consumer callbacks
-    * Integration: Bus.publish also calls GlobalBus.emit to forward to SSE listeners
+ * Typed event bus — mirrors TS Bus.ts 1:1.
+ *
+ * Methods: publish(def, properties), subscribe(def, callback), once(def, callback),
+ *          subscribeAll(callback), raw(type, callback)
+ * Constants: InstanceDisposed (built-in event definition)
+ *
+ * Key difference from TS: TS uses Instance.state() for instance-scoped subscriptions;
+ * Java uses a static ConcurrentHashMap (process-scoped). TS uses async callbacks;
+ * Java uses synchronous Consumer callbacks.
+ *
+ * Integration: Bus.publish also calls GlobalBus.emit to forward to SSE listeners.
  */
 public class Bus {
     private static final Logger log = LoggerFactory.getLogger(Bus.class);
 
-    // ===== 内置事件定义 =====
+    // ===== 内置事件定义（对齐 TS Bus.InstanceDisposed） =====
 
     public static final BusEvent.Definition<InstanceDisposedProperties> InstanceDisposed =
             BusEvent.define("server.instance.disposed", InstanceDisposedProperties.class);
@@ -41,63 +44,64 @@ public class Bus {
         public void setDirectory(String directory) { this.directory = directory; }
     }
 
-    // ===== 订阅状态 =====
+    // ===== 订阅状态（对齐 TS Bus.getState） =====
 
     private static final Map<String, List<Consumer<EventPayload>>> subscriptions = new ConcurrentHashMap<>();
 
-    // ===== publish =====
+    // ===== publish（对齐 TS Bus.publish） =====
 
     /**
-        * 发布类型化事件
-        * 通知本地订阅者 + 转发给 GlobalBus 以推送到 SSE 监听器
+     * 发布类型化事件 — 对齐 TS Bus.publish(def, properties)。
+     * 通知本地订阅者 + 转发给 GlobalBus 以推送到 SSE 监听器。
      */
     public static <T> void publish(BusEvent.Definition<T> def, T properties) {
         EventPayload payload = new EventPayload(def.getType(), properties);
 
         log.debug("publishing event: type={}", def.getType());
 
-        // 通知特定类型订阅者 + 通配符订阅者
+        // 通知特定类型订阅者 + 通配符订阅者（对齐 TS）
         notifySubscribers(def.getType(), payload);
         notifySubscribers("*", payload);
 
-        // 转发给 GlobalBus 以推送 SSE/TUI 监听器
+        // 转发给 GlobalBus 以推送 SSE/TUI 监听器（对齐 TS GlobalBus.emit）
         GlobalBus.emit("event", new GlobalBusEventPayload(null, payload));
     }
 
-    // ===== subscribe =====
+    // ===== subscribe（对齐 TS Bus.subscribe） =====
 
     /**
-        * 订阅类型化事件
-        * 返回取消订阅函数
+     * 订阅类型化事件 — 对齐 TS Bus.subscribe(def, callback)。
+     * 返回取消订阅函数。
      */
     public static <T> Runnable subscribe(BusEvent.Definition<T> def, Consumer<EventPayload> callback) {
         return raw(def.getType(), callback);
     }
 
-    // ===== once =====
+    // ===== once（对齐 TS Bus.once） =====
 
     /**
-        * 订阅类型化事件，回调返回 "done" 时自动取消订阅
+     * 订阅类型化事件，回调返回 "done" 时自动取消订阅。
+     * 对齐 TS Bus.once(def, callback)。
      */
     public static <T> void once(BusEvent.Definition<T> def, Consumer<EventPayload> callback) {
         final Runnable[] unsubRef = new Runnable[1];
         unsubRef[0] = Bus.subscribe(def, event -> {
             callback.accept(event);
-            // 首次调用后自动取消订阅
+            // 首次调用后自动取消订阅（对齐 TS）
         });
     }
 
-    // ===== subscribeAll =====
+    // ===== subscribeAll（对齐 TS Bus.subscribeAll） =====
 
     /**
-        * 订阅所有事件
-        * 返回取消订阅函数
+     * 订阅所有事件 — 对齐 TS Bus.subscribeAll(callback)。
+     * 返回取消订阅函数。
      */
     public static Runnable subscribeAll(Consumer<EventPayload> callback) {
         return raw("*", callback);
     }
 
-    // ===== raw =====
+    // ===== raw（对齐 TS Bus.raw） =====
 
     private static Runnable raw(String type, Consumer<EventPayload> callback) {
         log.debug("subscribing: type={}", type);
@@ -127,7 +131,7 @@ public class Bus {
         }
     }
 
-    // ===== EventPayload =====
+    // ===== EventPayload（对齐 TS Bus.publish 载荷格式） =====
 
     /** 事件载荷数据类 — 包含事件类型和属性 */
     public static class EventPayload {
@@ -148,7 +152,7 @@ public class Bus {
         }
     }
 
-    // ===== GlobalBus 事件载荷 =====
+    // ===== GlobalBus 事件载荷（对齐 TS GlobalBus 事件格式） =====
 
     /** GlobalBus 事件载荷 — 包含目录和内部事件载荷 */
     public static class GlobalBusEventPayload {
@@ -159,6 +163,7 @@ public class Bus {
             this.directory = directory;
             this.payload = payload;
         }
+
 
         public EventPayload getPayload() {
             return payload;

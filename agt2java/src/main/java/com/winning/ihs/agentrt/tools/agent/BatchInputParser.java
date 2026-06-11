@@ -12,15 +12,15 @@ import java.util.List;
 import java.util.Map;
 
 /**
-    * Batch input parser — parses various input formats for BatchTool
-    * Extracted from BatchTool
+ * Batch input parser — parses various input formats for BatchTool.
+ * Extracted from BatchTool.
  */
 class BatchInputParser {
 
     private static final Logger log = LoggerFactory.getLogger(BatchInputParser.class);
 
     /**
-        * Parse batch tool calls from various input formats
+     * Parse batch tool calls from various input formats.
      */
     List<BatchCall> parseBatchCalls(Object input) {
         List<BatchCall> calls = new ArrayList<>();

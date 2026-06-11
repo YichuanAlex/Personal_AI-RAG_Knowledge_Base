@@ -18,7 +18,7 @@ import java.util.Set;
 import java.util.concurrent.*;
 
 /**
-    * Batch tool
+ * Batch tool — mirrors TS agent/tools/agent/BatchTool.ts 1:1.
  */
 public class BatchTool {
 
@@ -50,6 +50,7 @@ public class BatchTool {
             "- apply_patch 用补丁文本直写磁盘（不依赖 Git）；一次 apply_patch 可改多个不同文件。\n" +
             "- read/glob/grep：只读，可随意并行。\n\n" +
             "不适用 batch：依赖上一步输出的操作、流程/交互类工具。";
+    /** 与 TS BatchTool.DISALLOWED 对齐：默认仅禁嵌套 batch + 流程/交互类工具；read/write/edit 等可由注册表执行。 */
     private static final Set<String> DEFAULT_DENIED_TOOLS = Set.of(
             "batch",
             "task", "plan_enter", "plan_exit",

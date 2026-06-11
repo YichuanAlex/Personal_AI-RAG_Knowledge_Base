@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { UserMessage, SessionStatus, Todo } from "../shared/sdk"
-import { computed, defineComponent, nextTick, onBeforeUnmount, onMounted, provide, reactive, ref, shallowRef, watch, type VNode } from "vue"
+import { computed, nextTick, onBeforeUnmount, onMounted, provide, reactive, ref, watch } from "vue"
 import { PageState } from "../sespage/PageState"
 import { PageHandlers } from "../sespage/PageHandlers"
 import { SessionMainColumn } from "../sespage/SessionMainColumn"
@@ -99,11 +99,9 @@ provideAgentrtSessionDirectory(() => props.directory)
 // ===== A2uiHttpConfig 暂存/恢复 =====
 const savedA2uiPrefix = A2uiHttpConfig.prefix
 const savedA2uiGetDirectory = A2uiHttpConfig.getDirectory
-const savedA2uiGetAgent = A2uiHttpConfig.getAgent
 
 A2uiHttpConfig.prefix = props.apiBase
 A2uiHttpConfig.getDirectory = () => props.directory
-A2uiHttpConfig.getAgent = () => selectedAgent.value
 
 async function mdtFirstTurnPreparePromptSubmit(text: string): Promise<boolean | void> {
   const pend = pendingSessionKey()
@@ -154,28 +152,6 @@ const skipPromptAbortEffective =
   ?? (props.embedFirstTurnCreateSession ? () => (params.id ?? "") === pendingSessionKey() : undefined)
 
 // ===== Deps / State / Handlers =====
-const sessionSystemPrompt = ref(props.systemPrompt ?? "")
-watch(
-  () => props.systemPrompt,
-  (v) => {
-    if (v !== undefined) sessionSystemPrompt.value = v
-  },
-)
-
-function effectiveSystemPrompt(): string | undefined {
-  const text = sessionSystemPrompt.value.trim()
-  return text || undefined
-}
-
-const dialogOpen = ref(false)
-const dialogRender = shallowRef<(() => VNode) | null>(null)
-const SessionPageDialogHost = defineComponent({
-  name: "SessionPageDialogHost",
-  setup() {
-    return () => (dialogRender.value ? dialogRender.value() : null)
-  },
-})
-
 const deps = buildSessionPageDeps(store, params, { agent: selectedAgent, model: selectedModel }, {
   navigate: props.navigate,
   /** 与 apiBase 一致，避免嵌入场景只改了 api-base 却仍以默认前缀请求 abort */
@@ -183,29 +159,11 @@ const deps = buildSessionPageDeps(store, params, { agent: selectedAgent, model: 
   i18nDict: props.i18nDict,
   preparePromptSubmit: preparePromptSubmitEffective,
   skipPromptAbort: skipPromptAbortEffective,
-  onSessionAbort: props.onSessionAbort,
   newSessionView: props.newSessionView,
   transformBeforeSubmit: props.transformBeforeSubmit,
   serializePromptForSubmit: props.serializePromptForSubmit,
 })
 deps.promptSubmitHandler = sessionPagePromptHandler
-deps.dialog = {
-  get active() {
-    return dialogOpen.value
-  },
-  show(render: () => unknown) {
-    dialogRender.value = render as () => VNode
-    dialogOpen.value = true
-  },
-  close() {
-    dialogOpen.value = false
-    dialogRender.value = null
-  },
-}
-deps.getSessionSystemPrompt = () => effectiveSystemPrompt()
-deps.setSessionSystemPrompt = (text: string) => {
-  sessionSystemPrompt.value = text
-}
 
 const state = PageState.create(deps)
 const handlers = PageHandlers.create(deps, state)
@@ -270,7 +228,7 @@ async function defaultWelcomeSubmit(text: string) {
     await postPromptAsync("", sid, dir, userText || pending[0]?.file.name || " ", {
       agent: selectedAgent.value,
       model: { providerID: selectedModel.value.providerID, modelID: selectedModel.value.modelID },
-    }, effectiveSystemPrompt(), parts)
+    }, props.systemPrompt, parts)
 
     state.store.pendingPromptFiles = []
 
@@ -346,7 +304,7 @@ const sessionCtx = SessionDataContext.provide({
         agent: agent ?? selectedAgent.value,
         model: selectedModel.value,
       },
-      effectiveSystemPrompt(),
+      props.systemPrompt,
       true,
     )
       .catch((e) => {
@@ -382,28 +340,6 @@ function closeChildSessionOverlay() {
 }
 
 // ===== SSE + Transport =====
-function notifyHostSessionIdle(): void {
-  const sid = params.id ?? ""
-  const dir = props.directory
-  const abortInFlight = deps.promptSubmitHandler.aborting.value
-  if (sid && sid !== pendingSessionKey()) {
-    void fetchSessionTodos(sid, dir)
-      .then((todos) => {
-        // 仅更新 DB 缓存供 reconcile；store.todo 由 SSE todo.updated 维护
-        setPersistedSessionTodos(sid, todos)
-      })
-      .catch(() => {})
-  }
-  deps.promptSubmitHandler.onSessionIdle()
-  // Stop 期间迟到的 idle 不得推进编排器，否则 cancel 后仍会发下一条 execute
-  if (!abortInFlight && !deps.promptSubmitHandler.shouldSuppressSessionBusy()) {
-    triggerOrchestratorIdle?.()
-  }
-  if (sid && sid !== pendingSessionKey() && props.onSessionIdle) {
-    props.onSessionIdle({ sessionId: sid })
-  }
-}
-
 const sse = useSessionSSE({
   directory: () => props.directory,
   store,
@@ -412,7 +348,25 @@ const sse = useSessionSSE({
     return id === pendingSessionKey() ? "" : id
   },
   onSessionIdle: () => {
-    notifyHostSessionIdle()
+    const sid = params.id ?? ""
+    const dir = props.directory
+    const abortInFlight = deps.promptSubmitHandler.aborting.value
+    if (sid && sid !== pendingSessionKey()) {
+      void fetchSessionTodos(sid, dir)
+        .then((todos) => {
+          // 仅更新 DB 缓存供 reconcile；store.todo 由 SSE todo.updated 维护
+          setPersistedSessionTodos(sid, todos)
+        })
+        .catch(() => {})
+    }
+    deps.promptSubmitHandler.onSessionIdle()
+    // Stop 期间迟到的 idle 不得推进编排器，否则 cancel 后仍会发下一条 execute
+    if (!abortInFlight && !deps.promptSubmitHandler.shouldSuppressSessionBusy()) {
+      triggerOrchestratorIdle?.()
+    }
+    if (props.onSessionIdle) {
+      props.onSessionIdle({ sessionId: sid })
+    }
   },
   suppressSessionBusy: () => deps.promptSubmitHandler.shouldSuppressSessionBusy(),
   onOrchestratorAdvance: () => {
@@ -441,23 +395,9 @@ const sse = useSessionSSE({
   },
 })
 
-/** 本地 store 进入 idle（含 abort 成功、SSE 未送达等）时也通知宿主 */
-watch(
-  () => {
-    const sid = params.id ?? ""
-    if (!sid || sid === pendingSessionKey()) return undefined
-    return store.session_status[sid]?.type
-  },
-  (type, prev) => {
-    if (type === "idle" && prev && prev !== "idle") {
-      notifyHostSessionIdle()
-    }
-  },
-)
-
 deps.promptSubmitHandler.setTransport({
   postPrompt: (sid, dir, legacyTextSummary, opts, partsOverride) =>
-    postPromptAsync("", sid, dir, legacyTextSummary, opts, effectiveSystemPrompt(), partsOverride),
+    postPromptAsync("", sid, dir, legacyTextSummary, opts, props.systemPrompt, partsOverride),
   abortApi: async (sid, dir) => {
     // 丢弃已排队未 flush 的 SSE，避免 abort 后迟到的 busy 覆盖乐观 idle
     sse.clearQueue()
@@ -702,7 +642,6 @@ onBeforeUnmount(() => {
   // 恢复 A2uiHttpConfig
   A2uiHttpConfig.prefix = savedA2uiPrefix
   A2uiHttpConfig.getDirectory = savedA2uiGetDirectory
-  A2uiHttpConfig.getAgent = savedA2uiGetAgent
   // 清理 childCache 中对应 directory 的累积数据，防止 Vue reactive 追踪网络膨胀
   GlobalSyncContext.evictChild(props.directory)
   // 清理 window 全局引用，阻止旧 store 数据 GC 阻塞
@@ -803,15 +742,6 @@ watch(
         />
       </div>
     </template>
-    <Teleport to="body">
-      <div
-        v-if="dialogOpen"
-        class="session-page-dialog-overlay"
-        @click.self="deps.dialog.close()"
-      >
-        <SessionPageDialogHost />
-      </div>
-    </Teleport>
   </div>
 </template>
 
@@ -832,16 +762,6 @@ watch(
   min-height: 0;
   width: 100%;
   min-width: 0;
-}
-
-.session-page-dialog-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 10000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(15, 23, 42, 0.4);
 }
 
 .session-page-view-error {

@@ -3,6 +3,7 @@ package com.winning.ihs.agentrt.tools.agent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+
 import com.winning.ihs.agentrt.base.utils.GlobalBus;
 import com.winning.ihs.agentrt.base.service.MessageService;
 import com.winning.ihs.agentrt.msg.core.ChatMessage;
@@ -28,13 +29,16 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
-    * Task tool
-    * Creates a subtask for an agent to handle independently
-    * Subtasks run in child sessions with their own message context
-    * - description: short task title
-    * - prompt: detailed instructions for the sub-agent
-    * - subagent_type: which agent template to use
-    * - session_id: optional existing task session to continue
+ * Task tool — mirrors TS agent/tools/agent/TaskTool.ts 1:1.
+ *
+ * Creates a subtask for an agent to handle independently.
+ * Subtasks run in child sessions with their own message context.
+ *
+ * TS TaskTool:
+ * - description: short task title
+ * - prompt: detailed instructions for the sub-agent
+ * - subagent_type: which agent template to use
+ * - session_id: optional existing task session to continue
  */
 public class TaskTool {
     private static final Pattern COMMAND_PREFIX = Pattern.compile("(?i)^(?:execute|run|执行)\\s+(.+)$");
@@ -109,7 +113,7 @@ public class TaskTool {
         try {
             String normalizedExecutionMode = normalizeExecutionMode(executionMode);
             boolean shouldRunInBackground = shouldRunInBackground(normalizedExecutionMode, runInBackground);
-            // Create or continue a task session
+            // Create or continue a task session — mirrors TS TaskTool subtask creation
             String taskId;
             TaskInfo existing = null;
             if (sessionId != null && !sessionId.isEmpty()) {
@@ -122,10 +126,10 @@ public class TaskTool {
                 log.info("Continuing task: {}", taskId);
             } else {
                 if (sessionId != null && !sessionId.isEmpty()) {
-                    // session_id 只用于续跑；不存在时降级为新任务，避免一次错误参数导致 task 直接失败
+                    // session_id 只用于续跑；不存在时降级为新任务，避免一次错误参数导致 task 直接失败。
                     log.warn("Task session not found: {}, creating a new task instead", sessionId);
                 }
-                // Create new task
+                // Create new task — mirrors TS creating child session with parentID
                 taskId = "task_" + System.nanoTime();
                 TaskInfo info = new TaskInfo();
                 info.setId(taskId);
@@ -317,7 +321,7 @@ public class TaskTool {
     }
 
     /**
-        * 并行 task 汇总完成时构建 metadata（供 ToolCallExecutor 写入 completed part）
+     * 并行 task 汇总完成时构建 metadata（供 ToolCallExecutor 写入 completed part）。
      */
     public static Map<String, Object> completionMetadataForChild(String childSessionId, String finalText) {
         Map<String, Object> metadata = new java.util.LinkedHashMap<>();
@@ -348,14 +352,14 @@ public class TaskTool {
     }
 
     /**
-        * Get task info by ID
+     * Get task info by ID.
      */
     public TaskInfo getTask(String taskId) {
         return taskStore.get(taskId);
     }
 
     /**
-        * Update task status
+     * Update task status.
      */
     public void updateTaskStatus(String taskId, String status) {
         TaskInfo info = taskStore.get(taskId);
@@ -379,9 +383,10 @@ public class TaskTool {
     }
 
     /**
-        * 收集子会话中的工具调用摘要 — 供前端 TaskToolPart.vue 的 metadata.summary 使用
-        * 扫描子会话的所有消息，提取 ToolPart 的 id、tool 名称、状态和标题
-        * 排除 task 工具本身（避免循环引用）
+     * 收集子会话中的工具调用摘要 — 供前端 TaskToolPart.vue 的 metadata.summary 使用。
+     *
+     * 扫描子会话的所有消息，提取 ToolPart 的 id、tool 名称、状态和标题，
+     * 排除 task 工具本身（避免循环引用）。
      */
     @SuppressWarnings("unchecked")
     private List<Map<String, Object>> collectChildToolSummary(String childSessionId) {
@@ -413,10 +418,10 @@ public class TaskTool {
     }
 
     /**
-        * 提取子会话最终文本结论（opencode 风格）：
-        * - 优先取最后一条 assistant 消息中的最后一段非空 text；
-        * - 退化为会话最后一段非空 text；
-        * - 仍为空则返回统一提示，避免主会话仅看到 completed 而无结论
+     * 提取子会话最终文本结论（opencode 风格）：
+     * - 优先取最后一条 assistant 消息中的最后一段非空 text；
+     * - 退化为会话最后一段非空 text；
+     * - 仍为空则返回统一提示，避免主会话仅看到 completed 而无结论。
      */
     private String collectChildFinalText(String childSessionId) {
         try {
@@ -452,7 +457,7 @@ public class TaskTool {
     }
 
     /**
-        * Task info model
+     * Task info model.
      */
     /** 任务信息模型 */
     public static class TaskInfo {

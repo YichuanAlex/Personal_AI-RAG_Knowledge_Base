@@ -16,8 +16,13 @@ import java.util.List;
 import java.util.Map;
 
 /**
-    * Provider HTTP routes
-    * Routes mounted at /agentrt/provider:
+ * Provider HTTP routes — mirrors TS ProviderRoute.ts 1:1.
+ *
+ * Routes mounted at /agentrt/provider:
+ * - GET /                          → list providers (provider.list)
+ * - GET /auth                      → get auth methods for all providers (provider.auth)
+ * - POST /{providerID}/oauth/authorize → initiate OAuth authorization (provider.oauth.authorize)
+ * - POST /{providerID}/oauth/callback   → handle OAuth callback (provider.oauth.callback)
  */
 @RestController
 @RequestMapping("/provider")
@@ -26,7 +31,7 @@ public class ProviderController {
     private static final Logger log = LoggerFactory.getLogger(ProviderController.class);
 
     /**
-        * GET /provider — 列出所有 Provider 及其模型详情
+     * GET /provider — 列出所有 Provider 及其模型详情
      */
     @GetMapping
     public Result<Map<String, Object>> listProviders(
@@ -68,9 +73,10 @@ public class ProviderController {
     }
 
     /**
-        * Get auth methods for all providers
-        * Returns a map of providerID → list of AuthMethod (type + label)
-        * methods() output
+     * Get auth methods for all providers — mirrors TS ProviderRoute.registerAuthMethodsRoute (GET /auth).
+     *
+     * Returns a map of providerID → list of AuthMethod (type + label),
+     * aligning with TS ProviderAuth.methods() output.
      */
     @GetMapping("/auth")
     public Result<Map<String, List<AuthMethod>>> getAuthMethods() {
@@ -79,14 +85,17 @@ public class ProviderController {
     }
 
     /**
-        * Initiate OAuth authorization for a provider
-        * POST /{providerID}/oauth/authorize (operationId: provider.oauth.authorize)
-        * Request body: { "method": number } (TS uses method index; Java uses "code"/"auto" string)
-        * Flow:
-        * 1. Get OAuth config for the provider (clientId, authUrl, scopes, etc.)
-        * 2. Build authorization URL with state, redirect_uri, etc
-        * 3. Store pending OAuth state for callback validation
-        * 4. Return OAuthAuthorization { url, method, instructions }
+     * Initiate OAuth authorization for a provider — mirrors TS ProviderRoute.registerOAuthAuthorizeRoute.
+     *
+     * POST /{providerID}/oauth/authorize (operationId: provider.oauth.authorize)
+     *
+     * Request body: { "method": number } (TS uses method index; Java uses "code"/"auto" string)
+     *
+     * Flow:
+     * 1. Get OAuth config for the provider (clientId, authUrl, scopes, etc.)
+     * 2. Build authorization URL with state, redirect_uri, etc.
+     * 3. Store pending OAuth state for callback validation
+     * 4. Return OAuthAuthorization { url, method, instructions }
      */
     @PostMapping("/{providerID}/oauth/authorize")
     public Result<Map<String, Object>> oauthAuthorize(
@@ -99,7 +108,7 @@ public class ProviderController {
         if (body != null && body.containsKey("method")) {
             Object methodObj = body.get("method");
             if (methodObj instanceof Number) {
-                // method as index: 0 → first auth method
+                // TS sends method as index: 0 → first auth method
                 // Resolve from provider's auth methods list
                 List<AuthMethod> authMethods = ProviderAuthManager.INSTANCE.getAuthMethods(providerID);
                 int idx = ((Number) methodObj).intValue();
@@ -135,15 +144,18 @@ public class ProviderController {
     }
 
     /**
-        * Handle OAuth callback
-        * POST /{providerID}/oauth/callback (operationId: provider.oauth.callback)
-        * Request body: { "method": number, "code": string }
-        * Flow:
-        * 1. Retrieve pending OAuth state for the provider
-        * 2. Validate state parameter (CSRF check)
-        * 3. Exchange authorization code for tokens via token endpoint
-        * 4. Store tokens (access, refresh, expires) in ProviderAuthManager
-        * 5. Return success or error
+     * Handle OAuth callback — mirrors TS ProviderRoute.registerOAuthCallbackRoute.
+     *
+     * POST /{providerID}/oauth/callback (operationId: provider.oauth.callback)
+     *
+     * Request body: { "method": number, "code": string }
+     *
+     * Flow:
+     * 1. Retrieve pending OAuth state for the provider
+     * 2. Validate state parameter (CSRF check)
+     * 3. Exchange authorization code for tokens via token endpoint
+     * 4. Store tokens (access, refresh, expires) in ProviderAuthManager
+     * 5. Return success or error
      */
     @PostMapping("/{providerID}/oauth/callback")
     public Result<Map<String, Object>> oauthCallback(

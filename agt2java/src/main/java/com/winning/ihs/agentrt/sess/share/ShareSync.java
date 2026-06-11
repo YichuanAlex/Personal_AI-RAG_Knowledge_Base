@@ -4,7 +4,8 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
-    * 分享同步状态管理 — 跟踪各分享链接的同步时间、脏标记和版本号
+ * 分享同步状态管理 — 跟踪各分享链接的同步时间、脏标记和版本号。
+ * 对应 TS 侧的分享同步逻辑，确保分享内容变更时能及时同步。
  */
 // 分享同步状态管理器，跟踪各分享链接的同步时间、脏标记和版本号
 public class ShareSync {

@@ -3,10 +3,12 @@ package com.winning.ihs.agentrt.core.format;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+
 import java.util.Map;
 
+
 /**
-    * 格式化器服务门面 — 通过注册中心或降级策略提供 format() 方法
+ * 格式化器服务门面 — 通过注册中心或降级策略提供 format() 方法。
  */
 public class FormaterService {
 
@@ -16,6 +18,7 @@ public class FormaterService {
     public static volatile FormaterService INSTANCE;  // volatile 保证多线程可见性
     /** 日志记录器 */
     private static final Logger log = LoggerFactory.getLogger(FormaterService.class);
+
 
     /** 根据语言格式化内容 — 无注册格式化器时降级使用 Formater.format() */
 

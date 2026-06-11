@@ -11,7 +11,7 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
-    * TodoGetTool 单元测试 — 验证 TS TodoGetTool 行为
+ * TodoGetTool 单元测试 — 验证 TS TodoGetTool 行为 1:1 对齐。
  */
 class TodoGetToolTest {
 
@@ -54,7 +54,7 @@ class TodoGetToolTest {
         ));
         ContextHolder.setSessionID("session-1");
         Map<String, Object> result = tool.todoGet();
-        // status != "completed" 即计数，所以 pending + in_progress = 2
+        // TS 基线: status != "completed" 即计数，所以 pending + in_progress = 2
         assertThat(result).containsEntry("title", "2 todos");
     }
 

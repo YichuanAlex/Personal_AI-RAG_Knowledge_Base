@@ -6,7 +6,6 @@ import com.winning.ihs.agentrt.core.avatar.AvatarService;
 import com.winning.ihs.agentrt.base.server.RequestCtx;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.config.DgSpaceConfig;
-import com.winning.ihs.agentrt.core.dgspace.AgentDgSpaceMcpRegistrar;
 import com.winning.ihs.agentrt.core.dgspace.AgentSpaceScanner;
 import com.winning.ihs.agentrt.core.dgspace.DgSpacePathResolver;
 import org.slf4j.Logger;
@@ -22,8 +21,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import org.springframework.stereotype.Service;
 
 /**
-    * Agent 注册与扫描服务 — 管理 agent 定义信息的注册、扫描与获取
-    * 先注册内置 agent，再扫描 bundle 目录中的自定义 .md 文件覆盖内置
+ * Agent 注册与扫描服务 — 管理 agent 定义信息的注册、扫描与获取。
+ * 先注册内置 agent，再扫描 bundle 目录中的自定义 .md 文件覆盖内置。
  */
 @Service
 public class AgentService {
@@ -40,7 +39,7 @@ public class AgentService {
     private final Map<String, AgentInfo> agentRegistry = new ConcurrentHashMap<>();
 
     /**
-        * 列出所有已注册的 agent，默认 agent 排在最前
+     * 列出所有已注册的 agent，默认 agent 排在最前。
      */
     public List<AgentInfo> listAgents() {
         if (agentRegistry.isEmpty()) {
@@ -80,7 +79,7 @@ public class AgentService {
     }
 
     /**
-        * 扫描并注册所有 agent：先注册内置，再扫描 bundle 目录中 .md 文件覆盖内置
+     * 扫描并注册所有 agent：先注册内置，再扫描 bundle 目录中 .md 文件覆盖内置。
      */
     private void scanAgents() {
         // 1. 注册内置 agent（从 AgentStateBuilder 构建）
@@ -115,14 +114,8 @@ public class AgentService {
 
     private void scanDgSpaceAgents() {
         DgSpaceConfig ds = AgentRTProp.INSTANCE.getDgSpace();
+        if (!ds.getAgents().isConfigured()) return;
         Path agentsRoot = DgSpacePathResolver.agentsRepo(AgentRTProp.INSTANCE);
-        if (!Files.isDirectory(agentsRoot)) {
-            if (!ds.getAgents().isConfigured()) {
-                return;
-            }
-            log.debug("Digital space agents repo not found: {}", agentsRoot);
-            return;
-        }
         try {
             for (Path configFile : AgentSpaceScanner.listAgentConfigFiles(agentsRoot)) {
                 String agentDirId = AgentSpaceScanner.agentIdFromConfigPath(configFile);
@@ -137,9 +130,6 @@ public class AgentService {
                 opts.put(com.winning.ihs.agentrt.core.memory.MemoryWorkspaceScope.OPTION_DGSPACE_AGENT_ID, agentDirId);
                 info.setOptions(opts);
                 agentRegistry.put(registeredName, info);
-                List<String> mcpServers = AgentDgSpaceMcpRegistrar.registerFromAgentDir(
-                        agentsRoot.resolve(agentDirId), agentDirId);
-                AgentDgSpaceMcpRegistrar.connectRegisteredServers(mcpServers);
             }
         } catch (IOException e) {
             log.warn("Failed to scan digital space agents: {}", e.getMessage());
@@ -147,8 +137,8 @@ public class AgentService {
     }
 
     /**
-        * 扫描目录中所有 .md 文件，解析为 AgentInfo 并注册
-        * 如果 .md YAML 解析失败（策略字段缺失）且内置已存在同名 agent，则保留内置配置
+     * 扫描目录中所有 .md 文件，解析为 AgentInfo 并注册。
+     * 如果 .md YAML 解析失败（策略字段缺失）且内置已存在同名 agent，则保留内置配置。
      */
     private void scanDirectory(Path dir) {
         File[] files = dir.toFile().listFiles((d, name) -> name.endsWith(".md"));

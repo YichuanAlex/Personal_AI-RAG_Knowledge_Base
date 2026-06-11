@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
-    * L0TokenEstimatorV2 JUnit 5 测试类 — 覆盖按块类型分类估算的所有场景
+ * L0TokenEstimatorV2 JUnit 5 测试类 — 覆盖按块类型分类估算的所有场景。
  */
 class L0TokenEstimatorV2Test {
 
@@ -31,7 +31,7 @@ class L0TokenEstimatorV2Test {
     // ==== 辅助方法：构建消息 ====
 
     /**
-        * 构建简单文本消息
+     * 构建简单文本消息
      */
     private ChatMessage buildTextMessage(MsgPartType partType, String text) {
         MessageInfo info = MessageInfo.infoBuilder()
@@ -47,7 +47,7 @@ class L0TokenEstimatorV2Test {
     }
 
     /**
-        * 构建带 tool 标记的 TEXT 分片消息（代码块）
+     * 构建带 tool 标记的 TEXT 分片消息（代码块）
      */
     private ChatMessage buildCodeTextMessage(String text, String toolName) {
         MessageInfo info = MessageInfo.infoBuilder()
@@ -63,7 +63,7 @@ class L0TokenEstimatorV2Test {
     }
 
     /**
-        * 构建工具结果消息
+     * 构建工具结果消息
      */
     private ChatMessage buildToolMessage(String toolName, String output) {
         MessageInfo info = MessageInfo.infoBuilder()
@@ -82,7 +82,7 @@ class L0TokenEstimatorV2Test {
     }
 
     /**
-        * 构建 thinking（REASONING）消息
+     * 构建 thinking（REASONING）消息
      */
     private ChatMessage buildReasoningMessage(String reasoningText) {
         MessageInfo info = MessageInfo.infoBuilder()
@@ -98,7 +98,7 @@ class L0TokenEstimatorV2Test {
     }
 
     /**
-        * 构建空消息（parts 为空列表）
+     * 构建空消息（parts 为空列表）
      */
     private ChatMessage buildEmptyMessage() {
         MessageInfo info = MessageInfo.infoBuilder()

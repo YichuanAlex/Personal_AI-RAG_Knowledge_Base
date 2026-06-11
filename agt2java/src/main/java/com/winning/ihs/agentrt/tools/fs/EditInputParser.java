@@ -11,15 +11,15 @@ import java.util.List;
 import java.util.Map;
 
 /**
-    * Edit input parser — parses various input formats for MultiEditTool
-    * Extracted from MultiEditTool
+ * Edit input parser — parses various input formats for MultiEditTool.
+ * Extracted from MultiEditTool.
  */
 class EditInputParser {
 
     private static final Logger log = LoggerFactory.getLogger(EditInputParser.class);
 
     /**
-        * Parse edits from various input formats (JsonNode, List, Map, String)
+     * Parse edits from various input formats (JsonNode, List, Map, String).
      */
     List<EditEntry> parseEdits(Object input) {
         List<EditEntry> edits = new ArrayList<>();
@@ -71,7 +71,7 @@ class EditInputParser {
                     if (entry != null) edits.add(entry);
                 }
             } else if (editsNode != null && editsNode.isObject()) {
-                // 兼容被工具参数再次包裹后的单对象场景（如 {"edits":{"filePath":...}}）
+                // 兼容被工具参数再次包裹后的单对象场景（如 {"edits":{"filePath":...}}）。
                 EditEntry entry = parseSingleEdit(editsNode);
                 if (entry != null) edits.add(entry);
             }

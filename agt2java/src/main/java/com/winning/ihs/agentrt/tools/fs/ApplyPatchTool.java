@@ -3,6 +3,7 @@ package com.winning.ihs.agentrt.tools.fs;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+
 import com.winning.ihs.agentrt.tools.base.ToolDefintion;
 import com.winning.ihs.agentrt.tools.base.ToolInfo;
 import org.springframework.ai.tool.annotation.Tool;
@@ -14,7 +15,7 @@ import org.springframework.ai.tool.annotation.ToolParam;
 import java.util.Map;
 
 /**
-    * Apply patch tool
+ * Apply patch tool — mirrors TS agent/tools/fs/ApplyPatchTool.ts 1:1.
  */
 public class ApplyPatchTool {
 
@@ -57,7 +58,7 @@ public class ApplyPatchTool {
 
     public static final String TOOL_ID = "apply_patch";
 
-    /** JSON schema parameters */
+    /** JSON schema parameters — mirrors TS Zod definition. */
     private static final String PARAMETERS = """
         {
           "type": "object",
@@ -71,7 +72,7 @@ public class ApplyPatchTool {
         }
         """;
 
-    /** Return the tool definition */
+    /** Return the tool definition — mirrors TS tool() method. */
     public ToolInfo tool() {
         return ToolDefintion.define(TOOL_ID, "Apply a patch to a file", PARAMETERS, PROMPT_EN, PROMPT_ZH);
     }

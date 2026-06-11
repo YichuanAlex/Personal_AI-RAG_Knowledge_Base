@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/** 运行时解析 agent/avatar → 数字空间 materialsRoot 与资源扫描根 */
+/** 运行时解析 agent/avatar → 数字空间 materialsRoot 与资源扫描根。 */
 public final class DgSpaceRuntimeContext {
 
     public static final int PRIORITY_SYSTEM = 0;
@@ -25,10 +25,11 @@ public final class DgSpaceRuntimeContext {
     private DgSpaceRuntimeContext() {}
 
     /**
-        * 当前会话资源根（system 必选 + 可选 agent / doppel user / doppel avatar）
-        * @param agentId  应用智能体目录名，可 null
-        * @param userCode 裸 userCode，可 null
-        * @param avatarId 分身目录名，可 null
+     * 当前会话资源根（system 必选 + 可选 agent / doppel user / doppel avatar）。
+     *
+     * @param agentId  应用智能体目录名，可 null
+     * @param userCode 裸 userCode，可 null
+     * @param avatarId 分身目录名，可 null
      */
     public static List<BundleRef> resolveBundleRefs(String agentId, String userCode, String avatarId) {
         AgentRTProp props = AgentRTProp.INSTANCE;
@@ -58,8 +59,8 @@ public final class DgSpaceRuntimeContext {
     }
 
     /**
-        * 按当前请求上下文解析资源扫描根：system（必选）+ 当前 agent + 当前 doppel 用户/分身
-        * 无 RequestCtx 或未绑定数字空间时，仅返回 system 根
+     * 按当前请求上下文解析资源扫描根：system（必选）+ 当前 agent + 当前 doppel 用户/分身。
+     * 无 RequestCtx 或未绑定数字空间时，仅返回 system 根。
      */
     public static List<BundleRef> resolveBundleRefsForRequest() {
         DgSpaceSpaceRef ref = RequestCtx.currentDgSpaceRef();
@@ -87,38 +88,7 @@ public final class DgSpaceRuntimeContext {
         return resolveBundleRefs(agentId, userCode, avatarId);
     }
 
-    /**
-     * 解析资源扫描根：RequestCtx 中的 agent/avatar + 当前 {@link AgentInfo} 上的 dgspace_agent_id（兜底）。
-     * 避免仅 system scope 时漏扫 {@code agents/{id}/.agent/mcp/mcp.yaml}。
-     */
-    public static List<BundleRef> resolveBundleRefsForAgent(com.winning.ihs.agentrt.core.agents.AgentInfo agent) {
-        List<BundleRef> roots = new ArrayList<>(resolveBundleRefsForRequest());
-        if (agent == null) {
-            return List.copyOf(roots);
-        }
-        String agentDirId = com.winning.ihs.agentrt.core.memory.MemoryWorkspaceScope.dgSpaceAgentId(agent);
-        if (agentDirId == null || agentDirId.isBlank()) {
-            agentDirId = agent.getName();
-        }
-        if (agentDirId == null || agentDirId.isBlank()) {
-            return List.copyOf(roots);
-        }
-        String bundleId = "agent-" + agentDirId.trim();
-        boolean already = roots.stream().anyMatch(r -> bundleId.equals(r.bundleId()));
-        if (already) {
-            return List.copyOf(roots);
-        }
-        Path dotAgent = DgSpacePathResolver.agentDotAgentDir(AgentRTProp.INSTANCE, agentDirId.trim());
-        if (Files.isDirectory(dotAgent)) {
-            roots.add(new BundleRef(dotAgent, PRIORITY_SYSTEM, bundleId));
-        } else {
-            org.slf4j.LoggerFactory.getLogger(DgSpaceRuntimeContext.class)
-                    .warn("Agent dgspace .agent dir missing for {}: {}", agentDirId, dotAgent);
-        }
-        return List.copyOf(roots);
-    }
-
-    /** 冷启动全量枚举：system + 全部 agents/.agent + 全部 doppel 用户/分身 */
+    /** 冷启动全量枚举：system + 全部 agents/.agent + 全部 doppel 用户/分身。 */
     public static List<BundleRef> resolveAllBundleRefs() throws IOException {
         AgentRTProp props = AgentRTProp.INSTANCE;
         List<BundleRef> roots = new ArrayList<>();
@@ -128,7 +98,7 @@ public final class DgSpaceRuntimeContext {
         return List.copyOf(roots);
     }
 
-    /** 单用户 doppel 增量扫描根（system + 该用户 shared + 其下全部分身 .agent） */
+    /** 单用户 doppel 增量扫描根（system + 该用户 shared + 其下全部分身 .agent）。 */
     public static List<BundleRef> resolveDoppelUserBundleRefs(String userId) throws IOException {
         AgentRTProp props = AgentRTProp.INSTANCE;
         List<BundleRef> roots = new ArrayList<>();

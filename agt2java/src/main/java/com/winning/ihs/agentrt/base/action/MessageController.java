@@ -10,17 +10,19 @@ import java.util.Map;
 import com.winning.ihs.agentrt.msg.core.ChatMessage;
 import com.winning.ihs.agentrt.base.model.MessagePart;
 
+
 /**
-    * Message API controller
-    * Uses MessageService for DB-backed persistence instead of PromptService memory store
-    * API reads go to DB for consistency; streaming writes go through MessageService cache
+ * Message API controller — mirrors TS SessionMessageRoutes 1:1.
+ *
+ * Uses MessageService for DB-backed persistence instead of PromptService memory store.
+ * API reads go to DB for consistency; streaming writes go through MessageService cache.
  */
 @RestController
 @RequestMapping("/session/{sessionID}/message")
 public class MessageController {
     /**
-        * GET /session/{sessionID}/message — 列出会话的所有消息
-        * 支持 start 和 limit 参数进行分页
+     * GET /session/{sessionID}/message — 列出会话的所有消息
+     * 支持 start 和 limit 参数进行分页。
      */
     @GetMapping
     public Result<List<ChatMessage>> listMessages(@PathVariable String sessionID,
@@ -35,7 +37,7 @@ public class MessageController {
     }
 
     /**
-        * GET /session/{sessionID}/message/{messageID} — 获取指定消息详情
+     * GET /session/{sessionID}/message/{messageID} — 获取指定消息详情
      */
     @GetMapping("/{messageID}")
     public Result<ChatMessage> getMessage(@PathVariable String sessionID,
@@ -49,7 +51,7 @@ public class MessageController {
     }
 
     /**
-        * DELETE /session/{sessionID}/message/{messageID}/part/{partID} — 删除消息的指定 Part
+     * DELETE /session/{sessionID}/message/{messageID}/part/{partID} — 删除消息的指定 Part
      */
     @DeleteMapping("/{messageID}/part/{partID}")
     public Result<Void> deletePart(@PathVariable String sessionID,
@@ -60,7 +62,7 @@ public class MessageController {
     }
 
     /**
-        * PATCH /session/{sessionID}/message/{messageID}/part/{partID} — 更新消息的指定 Part 文本内容
+     * PATCH /session/{sessionID}/message/{messageID}/part/{partID} — 更新消息的指定 Part 文本内容
      */
     @PatchMapping("/{messageID}/part/{partID}")
     public Result<Void> updatePart(@PathVariable String sessionID,

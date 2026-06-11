@@ -13,15 +13,19 @@ import com.winning.ihs.agentrt.base.utils.Identifier;
 import com.winning.ihs.agentrt.msg.token.TokenUsage;
 import com.winning.ihs.agentrt.base.model.MessagePart;
 
+
 /**
-    * Handles finish-step event with usage/cost data
-    * Method: handle(value, ctx) — write step-finish part with usage/cost
+ * Handles finish-step event with usage/cost data.
+ * Mirrors TS FinishStepHandler.ts 1:1.
+ *
+ * Method: handle(value, ctx) — write step-finish part with usage/cost
  */
 public class StepFinishHandler {
     private static final Logger log = LoggerFactory.getLogger(StepFinishHandler.class);
 
     /**
-        * Handle finish-step event — write step-finish part with usage/cost, check overflow
+     * Handle finish-step event — write step-finish part with usage/cost, check overflow.
+     * Mirrors TS FinishStepHandler.handle(value, streamInput, ctx).
      */
     public static void handle(String finishReason, TokenUsage tokens, ProcessorContext ctx) {
         TokenUsage safeTokens = tokens;
@@ -62,7 +66,7 @@ public class StepFinishHandler {
     }
 
     /**
-        * Compute cost from token usage
+     * Compute cost from token usage. Mirrors TS Session.getUsage cost calculation.
      */
     private static double estimateCost(TokenUsage tokens, String modelId) {
         if (tokens == null) return 0.0;
@@ -71,8 +75,8 @@ public class StepFinishHandler {
     }
 
     /**
-        * Check if token usage exceeds context window limits
-        * Uses model-specific token limit and configurable post-check ratio
+     * Check if token usage exceeds context window limits.
+     * Uses model-specific token limit and configurable post-check ratio.
      */
     private static boolean isOverflow(TokenUsage tokens, String modelId) {
         int total = tokens.getInput() + tokens.getOutput() + tokens.getReasoning();

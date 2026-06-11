@@ -1,13 +1,16 @@
 package com.winning.ihs.agentrt.base.service;
 
+
 import java.io.*;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.Map;
 
 /**
-    * WebPTY Service — manages pseudo-terminal sessions for browser-based terminal access
-    * Each session spawns a PTY subprocess (bash/sh) and bridges stdin/stdout over WebSocket
+ * WebPTY Service — manages pseudo-terminal sessions for browser-based terminal access.
+ *
+ * Each session spawns a PTY subprocess (bash/sh) and bridges stdin/stdout over WebSocket.
+ * Mirrors the TS WebPTY pattern: create session → spawn process → WebSocket → bidirectional I/O.
  */
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -26,7 +29,7 @@ public class WebPtyService {
     private final Map<String, PtySession> sessions = new ConcurrentHashMap<>();
 
     /**
-        * 创建 PTY session — 启动 shell 子进程
+     * 创建 PTY session — 启动 shell 子进程。
      */
     public PtySession createSession(String sessionId, Map<String, Object> config) {
         final String effectiveSessionId = sessionId != null ? sessionId : UUID.randomUUID().toString();
@@ -97,7 +100,7 @@ public class WebPtyService {
     }
 
     /**
-        * 向 PTY 进程 stdin 写入数据
+     * 向 PTY 进程 stdin 写入数据。
      */
     public void writeToSession(String sessionId, String data) {
         PtySession session = sessions.get(sessionId);
@@ -116,7 +119,7 @@ public class WebPtyService {
     }
 
     /**
-        * 从 PTY 进程 stdout 读取可用数据
+     * 从 PTY 进程 stdout 读取可用数据。
      */
     public String readFromSession(String sessionId) {
         PtySession session = sessions.get(sessionId);
@@ -140,7 +143,7 @@ public class WebPtyService {
     }
 
     /**
-        * 调整 PTY 终端大小（行数/列数）
+     * 调整 PTY 终端大小（行数/列数）。
      */
     public void resizeSession(String sessionId, int cols, int rows) {
         PtySession session = sessions.get(sessionId);
@@ -151,7 +154,7 @@ public class WebPtyService {
     }
 
     /**
-        * 关闭 PTY session 并终止进程
+     * 关闭 PTY session 并终止进程。
      */
     public void closeSession(String sessionId) {
         PtySession session = sessions.remove(sessionId);
@@ -163,14 +166,14 @@ public class WebPtyService {
     }
 
     /**
-        * 列出所有活跃的 PTY session
+     * 列出所有活跃的 PTY session。
      */
     public List<PtySession> listSessions() {
         return new ArrayList<>(sessions.values());
     }
 
     /**
-        * 获取指定的 PTY session
+     * 获取指定的 PTY session。
      */
     public PtySession getSession(String sessionId) {
         return sessions.get(sessionId);

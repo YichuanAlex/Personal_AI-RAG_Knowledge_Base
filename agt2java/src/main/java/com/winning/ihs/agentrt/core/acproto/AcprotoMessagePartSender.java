@@ -9,8 +9,8 @@ import com.winning.ihs.agentrt.base.model.MessagePart;
 import com.winning.ihs.agentrt.msg.core.MsgPartType;
 
 /**
-    * Message part sender for ACP
-    * Broadcasts message parts and errors via the SSE event bus
+ * Message part sender for ACP — mirrors TS agent/acproto/AcprotoMessagePartSender.ts.
+ * Broadcasts message parts and errors via the SSE event bus.
  */
 public class AcprotoMessagePartSender {
     private static final Logger log = LoggerFactory.getLogger(AcprotoMessagePartSender.class);
@@ -22,7 +22,7 @@ public class AcprotoMessagePartSender {
     }
 
     /** 向指定会话的所有 SSE 客户端发送消息部分
-        * @param sessionId 会话ID
+     * @param sessionId 会话ID
      * @param part 要广播的消息部分 */
     public void sendPart(String sessionId, MessagePart part) {
         log.debug("Sending part to session {}: type={}", sessionId, part.getType());
@@ -30,7 +30,7 @@ public class AcprotoMessagePartSender {
     }
 
     /** 向指定会话的所有 SSE 客户端发送错误消息
-        * @param sessionId 会话ID
+     * @param sessionId 会话ID
      * @param error 错误消息 */
     public void sendError(String sessionId, String error) {
         log.warn("Sending error to session {}: {}", sessionId, error);

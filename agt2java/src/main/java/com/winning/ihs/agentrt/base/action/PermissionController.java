@@ -11,9 +11,10 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
-    * 权限审批路由
-    * 提供待审批权限请求的查询、回复（允许/拒绝）及创建端点
-    * 当 Agent 工具需要人工审批时，由 PromptService 调用 createRequest 发起审批请求
+ * 权限审批路由 — 对齐 TS permiss segment。
+ *
+ * 提供待审批权限请求的查询、回复（允许/拒绝）及创建端点。
+ * 当 Agent 工具需要人工审批时，由 PromptService 调用 createRequest 发起审批请求。
  */
 @RestController
 @RequestMapping("/permiss")
@@ -21,11 +22,12 @@ public class PermissionController {
     /** 服务端统一日志记录器 */
     private static final Logger log = LoggerFactory.getLogger(PermissionController.class);
 
+
     // 待处理的权限请求表（toolName → request details）
     private final Map<String, Map<String, Object>> pendingRequests = new ConcurrentHashMap<>();
 
     /**
-        * GET /permiss — 获取所有待审批的权限请求
+     * GET /permiss — 获取所有待审批的权限请求
      */
     @GetMapping
     public Result<Map<String, Object>> listPending() {
@@ -33,7 +35,7 @@ public class PermissionController {
     }
 
     /**
-        * POST /permiss/{requestID}/reply — 回复权限审批请求（allow 或 deny）
+     * POST /permiss/{requestID}/reply — 回复权限审批请求（allow 或 deny）
      */
     @PostMapping("/{requestID}/reply")
     public Result<Void> reply(@PathVariable String requestID,
@@ -49,7 +51,7 @@ public class PermissionController {
     }
 
     /**
-        * 创建待审批权限请求（由 PromptService 在工具需人工审批时调用）
+     * 创建待审批权限请求（由 PromptService 在工具需人工审批时调用）
      */
     public String createRequest(String toolName, String toolInput, String sessionId) {
         String requestId = "perm_" + System.nanoTime();

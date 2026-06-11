@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
-    * User Mapper — agentrt_user 表的 CRUD 操作
+ * User Mapper — agentrt_user 表的 CRUD 操作。
  */
 @Mapper
 public interface UserMapper {

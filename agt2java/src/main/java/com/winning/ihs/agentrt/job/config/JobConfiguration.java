@@ -28,9 +28,9 @@ public class JobConfiguration {
         return new NoOpJobExecutionReporter();
     }
 
-    /** agentcc 控制面 HTTP 对接占位（默认 NoOp，不发起外呼） */
+    /** agentcc 控制面 HTTP 对接占位（默认 NoOp，不发起外呼）。 */
     @Bean
-    @ConditionalOnProperty(prefix = "agentrt.job.control-plane", name = "enabled", havingValue = "true")
+    @ConditionalOnProperty(prefix = "job.control-plane", name = "enabled", havingValue = "true")
     public JobExecutionReporter remoteJobExecutionReporter() {
         return new NoOpJobExecutionReporter();
     }

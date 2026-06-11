@@ -3,12 +3,14 @@ package com.winning.ihs.agentrt.tools.lsp;
 import java.util.Set;
 
 /**
-    * Minimal LSP client —
-    * Currently returns "LSP not configured" for all operations. When LSP server
-    * binaries are configured (per-language), only this class needs to be enhanced
-    * API surface
-    * {@code definition, references, hover, documentSymbol, workspaceSymbol
-    * implementation, prepareCallHierarchy, incomingCalls, outgoingCalls}
+ * Minimal LSP client — mirrors the TS {@code LSP} facade module structure.
+ *
+ * Currently returns "LSP not configured" for all operations. When LSP server
+ * binaries are configured (per-language), only this class needs to be enhanced.
+ *
+ * API surface mirrors TS LspOperations:
+ * {@code definition, references, hover, documentSymbol, workspaceSymbol,
+ * implementation, prepareCallHierarchy, incomingCalls, outgoingCalls}
  */
 public class LspClient {
 
@@ -26,8 +28,8 @@ public class LspClient {
     public record LspPosition(String filePath, int line, int character) {}
 
     /**
-        * Connect/initialize LSP server for a language
-        * Currently a no-op — LSP servers are not yet configured
+     * Connect/initialize LSP server for a language.
+     * Currently a no-op — LSP servers are not yet configured.
      */
     public void connect(String language) {
         // no-op: LSP not configured
@@ -79,6 +81,6 @@ public class LspClient {
                         + ". To enable, configure language servers and restart.");
     }
 
-    /** 结构化 LSP 结果 */
+    /** 结构化 LSP 结果 — 对应 TS LspOperations 的 JSON 输出格式 */
     public record LspResult(String operation, String output) {}
 }

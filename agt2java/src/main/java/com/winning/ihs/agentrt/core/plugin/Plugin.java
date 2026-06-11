@@ -3,13 +3,15 @@ package com.winning.ihs.agentrt.core.plugin;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+
+
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Map;
 
 /**
-    * Plugin 模型
-    * 表示一个可加载/卸载的功能插件
+ * Plugin 模型 — 对应 TS 端 agent/plugin/Plugin.ts。
+ * 表示一个可加载/卸载的功能插件。
  */
 public class Plugin {
     private static final Logger log = LoggerFactory.getLogger(Plugin.class);  // 日志记录器
@@ -48,5 +50,6 @@ public class Plugin {
         this.loaded = false;   // 标记为未加载
         log.info("Plugin {} unloaded", id);
     }
+
 
 }

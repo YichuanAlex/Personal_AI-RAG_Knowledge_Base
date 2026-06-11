@@ -9,14 +9,17 @@ import org.junit.jupiter.api.Test;
 import com.winning.ihs.agentrt.core.agtjob.JobRegistry;
 
 /**
-    * Tests JobRegistry register, startAll, stopAll, getStatus
-    * Uses fake Job implementations (makeFakeJob) matching TS test helpers
-    * NOTE: Nested class names intentionally differ from tested class names
-    * to avoid Java inner class name collision
+ * Mirrors TS test/job/registry.test.ts 1:1.
+ *
+ * Tests JobRegistry register, startAll, stopAll, getStatus.
+ * Uses fake Job implementations (makeFakeJob) matching TS test helpers.
+ *
+ * NOTE: Nested class names intentionally differ from tested class names
+ * to avoid Java inner class name collision.
  */
 class JobRegistryTest {
 
-    // ===== Helper: makeFakeJob
+    // ===== Helper: makeFakeJob — mirrors TS makeFakeJob =====
 
     /** Create a fake Job with optional isEnabled, startThrow, stopThrow overrides */
     static JobRegistry.Job makeFakeJob(
@@ -58,14 +61,14 @@ class JobRegistryTest {
 
         @Test
         void getStatusReturnsEmptyWhenNoJobsRegistered() {
-            // "getStatus returns empty when no jobs registered"
+            // TS: "getStatus returns empty when no jobs registered"
             JobRegistry registry = new JobRegistry();
             assertThat(registry.getStatus()).isEmpty();
         }
 
         @Test
         void registerAddsJobAndGetStatusListsItAsNotRunning() {
-            // "register adds job and getStatus lists it as not running"
+            // TS: "register adds job and getStatus lists it as not running"
             JobRegistry registry = new JobRegistry();
             JobRegistry.Job job = makeFakeJob("a", "Job A");
             registry.register(job);
@@ -76,7 +79,7 @@ class JobRegistryTest {
 
         @Test
         void registerSameIdTwiceDoesNotDuplicate() {
-            // "register same id twice does not duplicate (warn logged)"
+            // TS: "register same id twice does not duplicate (warn logged)"
             JobRegistry registry = new JobRegistry();
             registry.register(makeFakeJob("x", "First"));
             registry.register(makeFakeJob("x", "Second"));
@@ -86,7 +89,7 @@ class JobRegistryTest {
 
         @Test
         void startAllStartsOnlyEnabledJobsAndGetStatusShowsRunning() {
-            // "startAll starts only enabled jobs and getStatus shows running"
+            // TS: "startAll starts only enabled jobs and getStatus shows running"
             JobRegistry registry = new JobRegistry();
             registry.register(makeFakeJob("on", "On", true, false, false));
             registry.register(makeFakeJob("off", "Off", false, false, false));
@@ -101,7 +104,7 @@ class JobRegistryTest {
 
         @Test
         void stopAllStopsRunningJobsAndGetStatusShowsNotRunning() {
-            // "stopAll stops running jobs and getStatus shows not running"
+            // TS: "stopAll stops running jobs and getStatus shows not running"
             JobRegistry registry = new JobRegistry();
             registry.register(makeFakeJob("j", "J"));
             registry.startAll(null);
@@ -112,7 +115,7 @@ class JobRegistryTest {
 
         @Test
         void startAllCatchesJobStartErrorAndDoesNotMarkAsRunning() {
-            // "startAll catches job start error and does not mark as running"
+            // TS: "startAll catches job start error and does not mark as running"
             JobRegistry registry = new JobRegistry();
             registry.register(makeFakeJob("bad", "Bad", true, true, false));
             registry.startAll(null);
@@ -123,7 +126,7 @@ class JobRegistryTest {
 
         @Test
         void stopAllCatchesJobStopErrorAndStillRemovesFromRunning() {
-            // "stopAll catches job stop error and still removes from running"
+            // TS: "stopAll catches job stop error and still removes from running"
             JobRegistry registry = new JobRegistry();
             registry.register(makeFakeJob("bad", "Bad", true, false, true));
             registry.startAll(null);

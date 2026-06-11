@@ -16,8 +16,8 @@ import java.time.Instant;
 import java.util.Map;
 
 /**
-    * OAuth 令牌刷新器，负责 Well-Known 端点发现和令牌自动刷新
-    * 当访问令牌过期时，使用刷新令牌换取新的访问令牌
+ * OAuth 令牌刷新器，负责 Well-Known 端点发现和令牌自动刷新。
+ * 当访问令牌过期时，使用刷新令牌换取新的访问令牌。
  */
 class OAuthTokenRefresher {
     private static final Logger log = LoggerFactory.getLogger(OAuthTokenRefresher.class); // 日志记录器

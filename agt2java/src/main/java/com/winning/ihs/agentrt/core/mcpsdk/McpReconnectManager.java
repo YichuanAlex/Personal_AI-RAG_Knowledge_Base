@@ -16,9 +16,9 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
-    * MCP 重连管理器 — 处理 MCP 服务端断线后的自动重连逻辑
-    * 使用指数退避策略安排重连任务，支持最大重连次数限制
-    * 从 McpClientService 中提取的独立类，使用 ScheduledExecutorService 实现定时重连调度
+ * MCP 重连管理器 — 处理 MCP 服务端断线后的自动重连逻辑。
+ * 使用指数退避策略安排重连任务，支持最大重连次数限制。
+ * 从 McpClientService 中提取的独立类，使用 ScheduledExecutorService 实现定时重连调度。
  */
 class McpReconnectManager {
 
@@ -44,7 +44,7 @@ class McpReconnectManager {
     }
 
     /**
-        * 安排重连任务 — 使用指数退避延迟，达到最大重连次数后标记为失败
+     * 安排重连任务 — 使用指数退避延迟，达到最大重连次数后标记为失败。
      */
     void scheduleReconnect(String name, McpConfig config) {
         McpConfig.McpRetryConfig retry = config.getRetry();
@@ -69,8 +69,8 @@ class McpReconnectManager {
     }
 
     /**
-        * 执行重连尝试 — 由定时任务触发，根据服务端类型选择本地或远程连接
-        * 成功则清除重连状态并广播重连成功事件，失败则继续安排下一次重连
+     * 执行重连尝试 — 由定时任务触发，根据服务端类型选择本地或远程连接。
+     * 成功则清除重连状态并广播重连成功事件，失败则继续安排下一次重连。
      */
     private void attemptReconnect(String name, McpConfig config) {
         int attempt = reconnectAttempts.getOrDefault(name, new AtomicInteger(0)).incrementAndGet();
@@ -105,7 +105,7 @@ class McpReconnectManager {
     }
 
     /**
-        * 取消指定服务端的定时重连任务 — 在手动连接/断开/移除时调用
+     * 取消指定服务端的定时重连任务 — 在手动连接/断开/移除时调用。
      */
     void cancelReconnect(String name) {
         ScheduledFuture<?> task = reconnectTasks.remove(name);
@@ -114,7 +114,7 @@ class McpReconnectManager {
     }
 
     /**
-        * 处理运行时断线 — 由工具聚合或工具调用异常触发，安排自动重连或标记为失败
+     * 处理运行时断线 — 由工具聚合或工具调用异常触发，安排自动重连或标记为失败。
      */
     public void handleRuntimeDisconnect(String name, Exception e) {
         clients.remove(name);
@@ -131,14 +131,14 @@ class McpReconnectManager {
     }
 
     /**
-        * 初始化重连状态 — 在首次连接失败时设置计数器为0
+     * 初始化重连状态 — 在首次连接失败时设置计数器为0。
      */
     void initReconnectState(String name) {
         reconnectAttempts.put(name, new AtomicInteger(0));
     }
 
     /**
-        * 关闭重连调度器并清理所有定时任务和计数器
+     * 关闭重连调度器并清理所有定时任务和计数器。
      */
     void shutdown() {
         reconnectTasks.forEach((name, task) -> task.cancel(false));

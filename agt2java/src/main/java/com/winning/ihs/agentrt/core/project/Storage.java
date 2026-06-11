@@ -14,12 +14,15 @@ import java.util.*;
 import java.util.function.Consumer;
 
 /**
-    * Key-Value JSON 文件存储
-    * 所有 session/message/part/todo/project/interact 数据以 JSON 文件形式
-    * 写入存储根目录（配置：deployment.standalone.sessionDir）
-    * Key 格式：String[]，每个元素为目录组件，最后一个为文件名
-    * 示例：["session", projectID, sessionID] -> {root}/session/{projectID}/{sessionID}.json
-    * 初始化逻辑委托给 StorageInitializer
+ * Key-Value JSON 文件存储 — 对应 TS 端 project/Storage.ts。
+ *
+ * 所有 session/message/part/todo/project/interact 数据以 JSON 文件形式
+ * 写入存储根目录（配置：deployment.standalone.sessionDir）。
+ *
+ * Key 格式：String[]，每个元素为目录组件，最后一个为文件名。
+ * 示例：["session", projectID, sessionID] -> {root}/session/{projectID}/{sessionID}.json
+ *
+ * 初始化逻辑委托给 StorageInitializer。
  */
 public class Storage {
 
@@ -32,35 +35,35 @@ public class Storage {
             .registerModule(new JavaTimeModule());
 
     /**
-        * 重置存储状态 — 测试中使用，清除缓存目录
+     * 重置存储状态 — 测试中使用，清除缓存目录。
      */
     public static void reset() {
         StorageInitializer.reset();  // 委托给 StorageInitializer
     }
 
     /**
-        * 是否为 standalone 模式 — standalone 模式下文件为主存储，不写数据库
+     * 是否为 standalone 模式 — standalone 模式下文件为主存储，不写数据库。
      */
     public static boolean isStandalone() {
         return StorageInitializer.isStandalone();
     }
 
     /**
-        * 是否应写会话文件到磁盘
+     * 是否应写会话文件到磁盘 — 对齐 TS shouldWriteSessionToDisk()。
      */
     public static boolean shouldWriteSessionToDisk() {
         return StorageInitializer.shouldWriteSessionToDisk();
     }
 
     /**
-        * 解析存储目录并运行待处理的迁移
+     * 解析存储目录并运行待处理的迁移 — 对应 TS 端 Storage.state()。
      */
     public static StorageState state() {
         return StorageInitializer.state();  // 委托给 StorageInitializer
     }
 
     /**
-        * 从 key 路径读取 JSON
+     * 从 key 路径读取 JSON — 对应 TS 端 Storage.read<T>()。
      */
     @SuppressWarnings("unchecked")
     public static <T> T read(String[] key, Class<T> type) {
@@ -76,7 +79,7 @@ public class Storage {
     }
 
     /**
-        * 向 key 路径写入 JSON
+     * 向 key 路径写入 JSON — 对应 TS 端 Storage.write<T>()。
      */
     public static <T> void write(String[] key, T content) {
         StorageState state = state();
@@ -91,7 +94,7 @@ public class Storage {
     }
 
     /**
-        * 读取-修改-写入
+     * 读取-修改-写入 — 对应 TS 端 Storage.update<T>()。
      */
     @SuppressWarnings("unchecked")
     public static <T> T update(String[] key, Consumer<T> fn, Class<T> type) {
@@ -115,7 +118,7 @@ public class Storage {
     }
 
     /**
-        * 删除 key 路径的 JSON 文件
+     * 删除 key 路径的 JSON 文件 — 对应 TS 端 Storage.remove()。
      */
     public static void remove(String[] key) {
         StorageState state = state();
@@ -128,7 +131,7 @@ public class Storage {
     }
 
     /**
-        * 列出前缀下的所有 key
+     * 列出前缀下的所有 key — 对应 TS 端 Storage.list()。
      */
     public static List<String[]> list(String[] prefix) {
         StorageState state = state();
@@ -160,8 +163,8 @@ public class Storage {
     }
 
     /**
-        * NotFoundError
-        * 读取或更新时目标文件不存在时抛出
+     * NotFoundError — 对应 TS 端 Storage.NotFoundError。
+     * 读取或更新时目标文件不存在时抛出。
      */
     public static class NotFoundError extends RuntimeException {
         public NotFoundError(String message) {

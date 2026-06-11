@@ -6,13 +6,15 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
+
 import java.io.IOException;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
-    * SSE 事件总线
-    * 管理 SSE emitter 注册/移除，提供事件广播和定向发送能力
+ * SSE 事件总线 — 对齐 TS 的 Bus 事件广播机制。
+ *
+ * 管理 SSE emitter 注册/移除，提供事件广播和定向发送能力。
  */
 @Component
 public class SseEventBus {
@@ -26,8 +28,9 @@ public class SseEventBus {
     /** 已注册的 SSE emitter 映射表（clientId → SseEmitter） */
     private final Map<String, SseEmitter> emitters = new ConcurrentHashMap<>();
 
+
     /**
-        * 创建新的 SSE emitter 并注册到总线，超时时间设为 0（永不超时）
+     * 创建新的 SSE emitter 并注册到总线，超时时间设为 0（永不超时）。
      */
     public SseEmitter createEmitter(String clientId) {
         SseEmitter emitter = new SseEmitter(0L); // 永不超时
@@ -48,7 +51,7 @@ public class SseEventBus {
     }
 
     /**
-        * 向所有已连接的客户端广播指定类型的事件
+     * 向所有已连接的客户端广播指定类型的事件。
      */
     public void broadcast(String eventType, Object data) {
         emitters.forEach((clientId, emitter) -> {
@@ -62,7 +65,7 @@ public class SseEventBus {
     }
 
     /**
-        * 向指定客户端定向发送事件
+     * 向指定客户端定向发送事件。
      */
     public void sendTo(String clientId, String eventType, Object data) {
         SseEmitter emitter = emitters.get(clientId);

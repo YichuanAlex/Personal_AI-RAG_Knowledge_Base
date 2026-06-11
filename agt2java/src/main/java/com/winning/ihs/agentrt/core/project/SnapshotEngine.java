@@ -16,8 +16,8 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
-    * 快照引擎 — 处理 track/restore/diff 的详细实现
-    * 从 Snapshot.java 提取出来的独立引擎类
+ * 快照引擎 — 处理 track/restore/diff 的详细实现。
+ * 从 Snapshot.java 提取出来的独立引擎类。
  */
 class SnapshotEngine {
 
@@ -28,7 +28,8 @@ class SnapshotEngine {
     static final Map<String, SnapshotData> snapshotStore = new ConcurrentHashMap<>();
 
     /**
-        * 对 Session 的工作目录进行文件状态快照
+     * 对 Session 的工作目录进行文件状态快照。
+     * 对应 TS 端 Snapshot.track(sessionID)，通过 git stash + 记录文件列表实现。
      */
     static String track(String sessionID, String directory) {
         String snapshotId = java.util.UUID.randomUUID().toString();  // 生成快照唯一 ID
@@ -59,7 +60,7 @@ class SnapshotEngine {
     }
 
     /**
-        * 从已追踪的快照恢复文件状态
+     * 从已追踪的快照恢复文件状态。
      */
     static boolean restore(String snapshotId) {
         SnapshotData data = snapshotStore.get(snapshotId);  // 从缓存中查找快照
@@ -87,7 +88,7 @@ class SnapshotEngine {
     }
 
     /**
-        * 计算当前状态与快照之间的文件差异
+     * 计算当前状态与快照之间的文件差异。
      */
     static List<SessionDiffEvent.FileDiff> diff(String snapshotId) {
         SnapshotData data = snapshotStore.get(snapshotId);  // 从缓存中查找快照

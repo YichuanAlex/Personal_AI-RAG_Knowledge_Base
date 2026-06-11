@@ -8,7 +8,7 @@ import java.util.Map;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 /**
-    * Group 1 格式化器 — JSON 和 XML 格式化工具
+ * Group 1 格式化器 — JSON 和 XML 格式化工具。
  */
 public class FormaterGroup1 {
     /** 日志记录器 */

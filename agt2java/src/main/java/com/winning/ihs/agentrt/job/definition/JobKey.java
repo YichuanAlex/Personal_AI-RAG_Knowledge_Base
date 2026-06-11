@@ -3,7 +3,7 @@ package com.winning.ihs.agentrt.job.definition;
 import java.util.Objects;
 
 /**
-    * 任务唯一键：{source}:{scope}:{name}
+ * 任务唯一键：{source}:{scope}:{name}
  */
 public final class JobKey {
     private final String source;

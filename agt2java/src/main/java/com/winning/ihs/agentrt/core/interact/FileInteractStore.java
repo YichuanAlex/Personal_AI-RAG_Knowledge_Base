@@ -8,20 +8,21 @@ import com.winning.ihs.agentrt.core.project.Storage;
 import java.util.*;
 
 /**
-    * 文件型交互请求存储
-    * 使用 Storage.write/read/remove 存储数据，key 格式为 ["interact", sessionID, requestID]
-    * 确保交互数据与会话/消息/片段/待办数据共享同一存储根目录
+ * 文件型交互请求存储 — 对应 TS FileInteractStore.ts 1:1。
+ *
+ * 使用 Storage.write/read/remove 存储数据，key 格式为 ["interact", sessionID, requestID]。
+ * 确保交互数据与会话/消息/片段/待办数据共享同一存储根目录。
  */
 public class FileInteractStore implements InteractStore {
 
     private static final Logger log = LoggerFactory.getLogger(FileInteractStore.class);
 
     public FileInteractStore() {
-        // 无需 baseDir — 所有 I/O 委托 Storage
+        // 无需 baseDir — 所有 I/O 委托 Storage（对应 TS）
     }
 
     /**
-        * 向后兼容构造器（忽略 baseDir 参数）
+     * 向后兼容构造器（忽略 baseDir 参数）。
      */
     public FileInteractStore(java.nio.file.Path baseDir) {
         this();

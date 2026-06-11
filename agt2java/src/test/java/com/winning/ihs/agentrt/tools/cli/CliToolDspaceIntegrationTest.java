@@ -15,7 +15,7 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
-    * 使用真实 dspace/system/tools 下的 system_* 工具跑通扫描 → 执行链路
+ * 使用真实 dspace/system/tools 下的 system_* 工具跑通扫描 → 执行链路。
  */
 class CliToolDspaceIntegrationTest {
 
@@ -31,7 +31,7 @@ class CliToolDspaceIntegrationTest {
         service = new CliToolService(scopeService);
         AgentRTProp props = AgentRTProp.INSTANCE;
         originalRepoRoot = props.getDgSpace().getRepoRoot();
-        Path dspace = com.winning.ihs.agentrt.testsupport.AgentRTPropTestSupport.workspaceDgspaceOrThrow();
+        Path dspace = Path.of("/Users/admin/Documents/agentrt/agentrt/dgspace").toAbsolutePath().normalize();
         props.getDgSpace().setRepoRoot(dspace.toString());
         props.getDgSpace().getSystem().setUrl(null);
         props.getDgSpace().getAgents().setUrl(null);

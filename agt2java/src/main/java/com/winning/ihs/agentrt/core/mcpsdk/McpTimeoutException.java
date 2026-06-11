@@ -1,8 +1,8 @@
 package com.winning.ihs.agentrt.core.mcpsdk;
 
 /**
-    * MCP 工具调用超时异常 — 区别于连接级错误
-    * 超时不触发 onDisconnect 重连（超时≠断连，可能只是工具执行慢）
+ * MCP 工具调用超时异常 — 区别于连接级错误。
+ * 超时不触发 onDisconnect 重连（超时≠断连，可能只是工具执行慢）。
  */
 public class McpTimeoutException extends RuntimeException {
 

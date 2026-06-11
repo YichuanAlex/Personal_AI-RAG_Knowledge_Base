@@ -21,8 +21,8 @@ import java.util.Map;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 /**
-    * 消息元信息 — JPA 表 agentrt_message+ 协议/SSE 字段（存 data JSON）
-    * <p>表列：id、session_id、created_at、updated_at、data；其余字段 {@link Transient}，经 SessionRowMapper 读写 data
+ * 消息元信息 — JPA 表 agentrt_message（对齐 TS）+ 协议/SSE 字段（存 data JSON）。
+ * <p>表列：id、session_id、created_at、updated_at、data；其余字段 {@link Transient}，经 SessionRowMapper 读写 data。
  */
 @Entity
 @Table(name = "agentrt_message", indexes = {
@@ -48,7 +48,7 @@ public class MessageInfo {
     @Column(name = "updated_at", nullable = false, columnDefinition = "CHAR(19)")
     private Long updatedAt;
 
-    /** MessageV2.Info JSON（不含 id、sessionID）；MyBatis 落库前由 SessionRowMapper 填充 */
+    /** MessageV2.Info JSON（不含 id、sessionID）；MyBatis 落库前由 SessionRowMapper 填充。 */
     @Column(nullable = false, columnDefinition = "TEXT")
     @JsonIgnore
     private String data;
@@ -250,7 +250,7 @@ public class MessageInfo {
         this.tokens = tokens;
     }
 
-    /** 落库前规范化 model / modelID（写入 data JSON 前调用） */
+    /** 落库前规范化 model / modelID（写入 data JSON 前调用）。 */
     public void prepareForPersistence() {
         if ((model == null || model.isBlank()) && modelID != null && !modelID.isBlank()) {
             model = modelID;

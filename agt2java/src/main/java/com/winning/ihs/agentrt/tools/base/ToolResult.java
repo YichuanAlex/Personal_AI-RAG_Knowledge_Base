@@ -1,6 +1,6 @@
 package com.winning.ihs.agentrt.tools.base;
 
-/** 工具执行结果 */
+/** 工具执行结果 — 对应 TS Tool.Result */
 public class ToolResult {
     private String title; // 结果标题
     private String output; // 输出内容

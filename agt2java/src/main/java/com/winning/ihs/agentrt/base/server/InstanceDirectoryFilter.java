@@ -13,7 +13,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import java.io.IOException;
 
 /**
-    * 每个 HTTP 请求绑定智能体工作目录
+ * 每个 HTTP 请求绑定智能体工作目录 — 对齐 TS {@code Server.registerRequestContext}。
  */
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE + 2)

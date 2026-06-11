@@ -10,12 +10,13 @@ import org.springframework.web.bind.annotation.*;
 import java.util.Map;
 
 /**
-    * System 路由 — 系统级全局控制
-    * 端点:
-    * - GET /system/status   — 业务级健康状态
-    * - GET /system/config   — 全局配置读取
-    * - PATCH /system/config — 全局配置更新
-    * - POST /system/dispose — 实例销毁
+ * System 路由 — 系统级全局控制。
+ *
+ * 端点:
+ * - GET /system/status   — 业务级健康状态
+ * - GET /system/config   — 全局配置读取
+ * - PATCH /system/config — 全局配置更新
+ * - POST /system/dispose — 实例销毁
  */
 @RestController
 @RequestMapping("/system")
@@ -25,7 +26,7 @@ public class SystemController {
             LoggerFactory.getLogger(SystemController.class);
 
     /**
-        * GET /system/status — 业务级健康状态，与 Root /health（进程存活）不同
+     * GET /system/status — 业务级健康状态，与 Root /health（进程存活）不同。
      */
     @GetMapping("/status")
     public Result<Map<String, Object>> status() {
@@ -33,8 +34,8 @@ public class SystemController {
     }
 
     /**
-        * GET /system/config — 获取全局配置
-        * 返回包含更多全局级字段的配置（server, deployment 等）
+     * GET /system/config — 获取全局配置，对齐 TS global.config.get。
+     * 返回包含更多全局级字段的配置（server, deployment 等）。
      */
     @GetMapping("/config")
     public Result<Map<String, Object>> getConfig() {
@@ -42,8 +43,8 @@ public class SystemController {
     }
 
     /**
-        * PATCH /system/config — 更新全局配置
-        * 有限更新：defaultAgent, defaultModel, smallModel, language
+     * PATCH /system/config — 更新全局配置，对齐 TS global.config.update。
+     * 有限更新：defaultAgent, defaultModel, smallModel, language。
      */
     @PatchMapping("/config")
     public Result<Map<String, Object>> updateConfig(@RequestBody Map<String, Object> config) {
@@ -54,8 +55,8 @@ public class SystemController {
     }
 
     /**
-        * POST /system/dispose — 全局实例销毁
-        * 重置实例状态并广播销毁事件
+     * POST /system/dispose — 全局实例销毁，对齐 TS global.dispose。
+     * 重置实例状态并广播销毁事件。
      */
     @PostMapping("/dispose")
     public Result<Boolean> dispose() {

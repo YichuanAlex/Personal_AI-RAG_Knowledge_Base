@@ -9,16 +9,16 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import reactor.core.publisher.Flux;
 
-import com.winning.ihs.agentrt.testsupport.LlmApiTestSupport;
-
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
-    * LLM API connectivity verification test for CP2
-    * Verifies that ChatModelFactory can create a ChatModel via DashScope's
-    * OpenAI-compatible API and that glm-5.1 responds to a simple prompt
-    * Note: ChatModelFactory is a static singleton (not a Spring bean), so
-    * we access it via INSTANCE rather than @Autowired
+ * LLM API connectivity verification test for CP2.
+ *
+ * Verifies that ChatModelFactory can create a ChatModel via DashScope's
+ * OpenAI-compatible API and that glm-5.1 responds to a simple prompt.
+ *
+ * Note: ChatModelFactory is a static singleton (not a Spring bean), so
+ * we access it via INSTANCE rather than @Autowired.
  */
 @SpringBootTest(classes = com.winning.ihs.agentrt.app.main.AgentRTApplication.class)
 @ActiveProfiles("local")
@@ -39,7 +39,6 @@ class ChatModelConnectivityTest {
 
     @Test
     void shouldStreamSimplePrompt() {
-        LlmApiTestSupport.assumeLlmApiKeyPresent();
         ChatModel model = ChatModelFactory.INSTANCE.getDefaultChatModel();
         Prompt prompt = new Prompt(new UserMessage(
                 "Say 'hello world' in Chinese, only the translation, nothing else."));

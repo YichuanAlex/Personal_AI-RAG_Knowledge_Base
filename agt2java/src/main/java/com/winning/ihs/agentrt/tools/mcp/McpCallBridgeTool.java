@@ -17,10 +17,10 @@ import java.util.List;
 import java.util.Map;
 
 /**
-    * MCP 工具调用桥 — 搜索模式下 LLM 通过此工具真正调用 MCP 工具
-    * 解决 mcp_search 发现工具后 LLM 无法直接调用的问题：
-    * LLM 的工具列表中没有 MCP 工具函数（搜索模式下仅注入 mcp_search）
-    * 因此需要 mcp_call 作为通用桥接来执行实际的 MCP 工具调用
+ * MCP 工具调用桥 — 搜索模式下 LLM 通过此工具真正调用 MCP 工具。
+ * 解决 mcp_search 发现工具后 LLM 无法直接调用的问题：
+ * LLM 的工具列表中没有 MCP 工具函数（搜索模式下仅注入 mcp_search），
+ * 因此需要 mcp_call 作为通用桥接来执行实际的 MCP 工具调用。
  */
 public class McpCallBridgeTool {
 

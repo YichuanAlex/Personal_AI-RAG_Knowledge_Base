@@ -5,7 +5,7 @@ import org.junit.jupiter.api.*;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
-    * McpTimeoutException 单元测试 — 覆盖构造、字段访问、消息格式
+ * McpTimeoutException 单元测试 — 覆盖构造、字段访问、消息格式。
  */
 class McpTimeoutExceptionTest {
 

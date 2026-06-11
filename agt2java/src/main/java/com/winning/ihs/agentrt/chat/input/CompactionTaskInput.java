@@ -6,7 +6,7 @@ import com.winning.ihs.agentrt.msg.core.ChatMessage;
 
 import java.util.List;
 
-/** 压缩任务输入类型 */
+/** 压缩任务输入类型 — 对应 TS LoopCompaction RunCompactionTaskInput */
 public class CompactionTaskInput {
     public String sessionID;
     public MessageInfo lastUser;

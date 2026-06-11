@@ -21,18 +21,20 @@ import com.winning.ihs.agentrt.base.model.MessagePart;
 import com.winning.ihs.agentrt.msg.core.MsgPartType;
 import com.winning.ihs.agentrt.sess.content.PlanTransitionStore;
 
+
 /**
-    * Plan Resume 处理器 — Plan-enter / plan-exit 确认后的合成消息注入
-    * 从 ResumeWorker 提取
+ * Plan Resume 处理器 — Plan-enter / plan-exit 确认后的合成消息注入。
+ * 从 ResumeWorker 提取。
  */
 class PlanResumeHandler {
 
     private static final Logger log = LoggerFactory.getLogger(PlanResumeHandler.class);
 
     /**
-        * Plan-enter / plan-exit 确认后的合成消息注入
-        * 用户确认后：创建一条 role=user, agent="plan"/originAgent 的合成消息
-        * 切换代理模式。用户选 "No" 时不创建合成消息
+     * Plan-enter / plan-exit 确认后的合成消息注入 — 对应 TS ResumeWorker.handlePlanResume。
+     *
+     * 用户确认后：创建一条 role=user, agent="plan"/originAgent 的合成消息，
+     * 切换代理模式。用户选 "No" 时不创建合成消息。
      */
     static void handlePlanResume(InteractRequest req) {
         String surfaceId = req.getSurfaceId() != null ? req.getSurfaceId() : "";
@@ -78,7 +80,7 @@ class PlanResumeHandler {
             } catch (Exception ignored) {}
         }
 
-        // 创建合成用户消息
+        // 创建合成用户消息 — 对应 TS Session.updateMessage + updatePart
         long now = System.currentTimeMillis();
         String msgId = Identifier.ascending("message");
         String partId = Identifier.ascending("part");
@@ -92,7 +94,7 @@ class PlanResumeHandler {
                 .id(msgId)
                 .sessionId(sessionID)
                 .agent(agent)
-                .model("glm-5.1")
+                .model("glm-5.1")  // 对应 TS：getLastModel 或 defaultModel 降级
                 .createdAt(now)
                 .updatedAt(now)
                 .build();

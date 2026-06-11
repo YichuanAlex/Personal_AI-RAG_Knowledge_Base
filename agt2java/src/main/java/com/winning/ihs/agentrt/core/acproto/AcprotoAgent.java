@@ -1,10 +1,11 @@
 package com.winning.ihs.agentrt.core.acproto;
 
+
 import java.util.List;
 
 /**
-    * ACP agent definition
-    * Defines an agent that can be accessed via the Agent Client Protocol
+ * ACP agent definition — mirrors TS agent/acproto/AcprotoAgent.ts.
+ * Defines an agent that can be accessed via the Agent Client Protocol.
  */
 public class AcprotoAgent {
 

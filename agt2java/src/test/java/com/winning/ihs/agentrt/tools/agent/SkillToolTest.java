@@ -11,7 +11,9 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
-    * Tests SkillTool definition, schema, and execution
+ * Mirrors TS test/tool/skill.test.ts 1:1.
+ *
+ * Tests SkillTool definition, schema, and execution.
  */
 class SkillToolTest {
 

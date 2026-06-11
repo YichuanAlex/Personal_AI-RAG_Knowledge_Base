@@ -19,8 +19,18 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
-    * MemoryController 测试
-    * 全 7/7 覆盖！使用文件存储进行测试
+ * MemoryController 测试 — 对齐 TS apihub segment: memory.
+ *
+ * TS apihub 对应:
+ * - memory.get    → GET /memory/get ✅
+ * - memory.append → POST /memory/append ✅
+ * - memory.write  → POST /memory/write ✅
+ * - memory.remove → POST /memory/remove ✅
+ * - memory.search → POST /memory/search ✅
+ * - memory.list   → GET /memory/list ✅
+ * - memory.archive → POST /memory/archive ✅
+ *
+ * 全 7/7 覆盖！使用文件存储进行测试。
  */
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class MemoryControllerTest {
@@ -61,6 +71,8 @@ class MemoryControllerTest {
         }
     }
 
+    // ===== 对齐 TS memory.write =====
+
     @Nested
     @Order(1)
     class WriteMemory {
@@ -80,6 +92,8 @@ class MemoryControllerTest {
             assertThat(result.getData().get("path")).isEqualTo("test-note.md");
         }
     }
+
+    // ===== 对齐 TS memory.get =====
 
     @Nested
     @Order(2)
@@ -111,6 +125,8 @@ class MemoryControllerTest {
         }
     }
 
+    // ===== 对齐 TS memory.append =====
+
     @Nested
     @Order(3)
     class AppendMemory {
@@ -129,6 +145,8 @@ class MemoryControllerTest {
         }
     }
 
+    // ===== 对齐 TS memory.list =====
+
     @Nested
     @Order(4)
     class ListMemoryPaths {
@@ -142,6 +160,8 @@ class MemoryControllerTest {
             assertThat(result.getData()).isInstanceOf(List.class);
         }
     }
+
+    // ===== 对齐 TS memory.search =====
 
     @Nested
     @Order(5)
@@ -160,6 +180,8 @@ class MemoryControllerTest {
             assertThat(result.getData()).isNotNull();
         }
     }
+
+    // ===== 对齐 TS memory.remove =====
 
     @Nested
     @Order(6)
@@ -190,6 +212,8 @@ class MemoryControllerTest {
         }
     }
 
+    // ===== 对齐 TS memory.archive =====
+
     @Nested
     @Order(7)
     class ArchiveMemory {
@@ -214,4 +238,12 @@ class MemoryControllerTest {
         }
     }
 
+    // ===== TS apihub 覆盖矩阵 =====
+    // memory.get    → ✅ (含 404 错误处理)
+    // memory.append → ✅
+    // memory.write  → ✅
+    // memory.remove → ✅
+    // memory.search → ✅
+    // memory.list   → ✅
+    // memory.archive → ✅
 }

@@ -1,18 +1,18 @@
 {
   "$schema": "https://json.schemastore.org/package.json",
-  "name": "agentrt-chat",
-  "version": "0.1.0",
+  "name": "agentrt-chatmsg-java",
+  "version": "0.1.6",
   "type": "module",
   "files": [
     "dist"
   ],
   "exports": {
     ".": "./dist/index.js",
-    "./dist/agentrt-chat.css": "./dist/agentrt-chat.css",
+    "./dist/agentrt-chatmsg-java.css": "./dist/agentrt-chatmsg-java.css",
     "./standalone": "./dist/standalone.js"
   },
   "publishConfig": {
-    "registry": "http://172.16.9.57:8081/repository/npm-local/"
+    "registry": "http://172.16.9.57:8081/repository/npm-local"
   },
   "scripts": {
     "dev": "vite",

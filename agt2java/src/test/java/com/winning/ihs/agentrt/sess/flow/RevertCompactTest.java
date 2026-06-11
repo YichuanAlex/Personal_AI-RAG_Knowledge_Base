@@ -14,10 +14,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.winning.ihs.agentrt.msg.core.ChatMessage;
 import com.winning.ihs.agentrt.msg.core.ChatMsgType;
 
+
 /**
-    * revert + compact workflow: SessionRevert.revert, SessionRevert.cleanup
-    * Java adaptation: tests SessionRevert.revert, SessionRevert.cleanup with
-    * in-memory message lists (no Instance.provide needed)
+ * Mirrors TS test/session/revert-compact.test.ts 1:1.
+ *
+ * TS tests revert + compact workflow: SessionRevert.revert, SessionRevert.cleanup.
+ * Java adaptation: tests SessionRevert.revert, SessionRevert.cleanup with
+ * in-memory message lists (no Instance.provide needed).
  */
 class RevertCompactTest {
 
@@ -68,7 +71,7 @@ class RevertCompactTest {
 
         @Test
         void shouldProperlyHandleCompactCommandAfterRevert() {
-            // create 4 messages, revert userMsg2, cleanup → 2 messages remain
+            // TS: create 4 messages, revert userMsg2, cleanup → 2 messages remain
             List<ChatMessage> msgs = buildFourMessages();
             assertThat(msgs).hasSize(4);
 
@@ -91,7 +94,7 @@ class RevertCompactTest {
 
         @Test
         void verifyMessageIdsBeforeRevert() {
-            // verify messages before revert contain all IDs
+            // TS: verify messages before revert contain all IDs
             List<ChatMessage> msgs = buildFourMessages();
 
             List<String> messageIds = msgs.stream().map(m -> m.getInfo().getId()).toList();
@@ -104,7 +107,7 @@ class RevertCompactTest {
 
         @Test
         void shouldProperlyCleanUpRevertStateBeforeCreatingCompactionMessage() {
-            // create initial messages, revert user message, cleanup → all messages reverted
+            // TS: create initial messages, revert user message, cleanup → all messages reverted
             List<ChatMessage> msgs = new ArrayList<>();
 
             // userMsg
@@ -140,7 +143,7 @@ class RevertCompactTest {
 
         @Test
         void cleanupWithPartIDRemovesSpecificParts() {
-            // partial revert with partID
+            // TS: partial revert with partID
             List<ChatMessage> msgs = new ArrayList<>();
 
             MessageInfo userInfo = MessageInfo.infoBuilder()

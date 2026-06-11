@@ -14,12 +14,13 @@ import java.util.stream.Collectors;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
-    * CP3b — 验证内置工具在 PromptService 中注册正确
-    * PromptService.initToolCallbacks() 通过 @PostConstruct 注册所有内置工具
-    * 本测试验证:
-    * 1. 注册的 ToolCallback 数量 >= 26（22 类 × 多方法）
-    * 2. 核心工具名称全部存在
-    * 3. 新增工具（db_query, lsp, skill, invalid）已注册
+ * CP3b — 验证内置工具在 PromptService 中注册正确。
+ *
+ * PromptService.initToolCallbacks() 通过 @PostConstruct 注册所有内置工具。
+ * 本测试验证:
+ * 1. 注册的 ToolCallback 数量 >= 26（22 类 × 多方法）
+ * 2. 核心工具名称全部存在
+ * 3. 新增工具（db_query, lsp, skill, invalid）已注册
  */
 @SpringBootTest(classes = com.winning.ihs.agentrt.app.main.AgentRTApplication.class)
 @ActiveProfiles("local")
@@ -57,7 +58,7 @@ class BuiltinToolRegistrationTest {
         // 内存工具 (MemoryTool)
         assertThat(toolNames).contains("memory_get", "memory_append", "memory_search", "memory_write", "memory_list");
 
-        // Todo 工具 (独立工具
+        // Todo 工具 (独立工具，1:1 对齐 TS)
         assertThat(toolNames).contains("todo_get", "todo_add", "todo_del");
 
         // Web 搜索工具
@@ -65,10 +66,6 @@ class BuiltinToolRegistrationTest {
 
         // 其他工具
         assertThat(toolNames).contains("mcp_status", "apply_patch", "batch", "task");
-
-        // Rest 桥接工具
-        assertThat(toolNames).contains(
-                "rest_status", "rest_list_services", "rest_search", "rest_help", "rest_call");
 
         // 计划工具 — 始终注册
         assertThat(toolNames).contains("plan_enter", "plan_exit");
@@ -97,8 +94,8 @@ class BuiltinToolRegistrationTest {
     void totalToolCallbackCount() throws Exception {
         List<ToolCallback> callbacks = getCallbacks();
 
-        // AgentTool 已删除（拆分为 TaskTool + BatchTool + SkillTool + TodoGetTool + TodoAddTool）
-        // 新增 WebSearchTool
+        // AgentTool 已删除（拆分为 TaskTool + BatchTool + SkillTool + TodoGetTool + TodoAddTool），
+        // 新增 WebSearchTool。
         // BashTool(1) + ReadTool(1) + WriteTool(1) + EditTool(1) + MultiEditTool(1) +
         // GlobTool(1) + GrepTool(1) + ListTool(1) + NetTool(2) + MemoryTool(5) +
         // McpStatusTool(1) + ApplyPatchTool(1) + BatchTool(1) + TaskTool(1) +

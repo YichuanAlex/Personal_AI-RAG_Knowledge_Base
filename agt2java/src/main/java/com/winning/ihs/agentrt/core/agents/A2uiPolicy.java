@@ -3,9 +3,10 @@ package com.winning.ihs.agentrt.core.agents;
 import java.util.List;
 
 /**
-       * A2UI 权限策略
-       * 控制智能体对 A2UI 表单/交互界面的访问权限
-       * allow/deny/ask 列表中的项是 surfaceId 或 formId
+ * A2UI 权限策略 — mirrors TS AgentInfo.a2ui 1:1。
+ *
+ * 控制智能体对 A2UI 表单/交互界面的访问权限。
+ * allow/deny/ask 列表中的项是 surfaceId 或 formId。
  */
 public class A2uiPolicy {
 

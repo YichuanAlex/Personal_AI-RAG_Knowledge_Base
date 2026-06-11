@@ -14,8 +14,10 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
-    * 统一交互服务 — 替代原有 QuestionService / SurfaceService
-    * 核心变化：不再使用 CompletableFuture 阻塞，改为持久化状态机 + Agent Turn 挂起/恢复
+ * 统一交互服务 — 替代原有 QuestionService / SurfaceService。
+ * 对应 TS InteractService.ts 1:1。
+ *
+ * 核心变化：不再使用 CompletableFuture 阻塞，改为持久化状态机 + Agent Turn 挂起/恢复。
  */
 public class InteractService {
     public InteractService() { INSTANCE = this; }
@@ -57,8 +59,8 @@ public class InteractService {
             BusEvent.define("interact.timed_out", (Class<Map<String, Object>>) (Class<?>) Map.class);
 
     /**
-        * 发起交互请求
-        * 不再创建 CompletableFuture -- 调用方应返回 {__suspend: true} 结束当前 turn
+     * 发起交互请求。
+     * 不再创建 CompletableFuture -- 调用方应返回 {__suspend: true} 结束当前 turn。
      */
     public InteractRequest request(String sessionID, String type, Map<String, Object> payload,
                                     InteractRequest.ToolContext toolContext, String surfaceId) {
@@ -83,8 +85,8 @@ public class InteractService {
 
         Bus.publish(Replied, Map.of("sessionID", req.getSessionID(), "requestID", requestID, "type", req.getType()));
 
-        // 异步触发 Agent 恢复（
-        // NOTE: ResumeWorker 将在后续任务中创建，当前为占位提交
+        // 异步触发 Agent 恢复（对应 TS setImmediate）
+        // NOTE: ResumeWorker 将在后续任务中创建，当前为占位提交。
         resumeExecutor.submit(() -> {
             try {
                 ResumeWorker.enqueue(req, "replied");

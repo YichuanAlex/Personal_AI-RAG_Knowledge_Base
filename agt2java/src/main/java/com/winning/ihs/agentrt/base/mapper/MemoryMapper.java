@@ -7,8 +7,8 @@ import org.apache.ibatis.annotations.*;
 import java.util.List;
 
 /**
-    * 记忆数据 Mapper — agentrt_memory 表的 CRUD + Hybrid Search 操作
-    * 13字段数据模型：8基础 + 5新增(type · description · confidence · embedding · source)
+ * 记忆数据 Mapper — agentrt_memory 表的 CRUD + Hybrid Search 操作。
+ * 13字段数据模型：8基础 + 5新增(type · description · confidence · embedding · source)
  */
 @Mapper
 public interface MemoryMapper {

@@ -13,8 +13,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
-    * 项目完整信息
-    * JPA Entity（agentrt_project 表）+ 业务 DTO 二合一
+ * 项目完整信息 — 对齐 TS ProjectInfo。
+ * JPA Entity（agentrt_project 表）+ 业务 DTO 二合一。
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @Entity
@@ -64,6 +64,7 @@ public class ProjectInfo {
     @Column(name = "time_initialized", columnDefinition = "CHAR(19)")
     private Long timeInitialized;
 
+    /** 对齐 TS 列名 sandboxes（JSON 数组字符串）。 */
     @Column(name = "sandboxes", nullable = false, columnDefinition = "TEXT DEFAULT '[]'")
     private String sandboxesStored;
 
@@ -97,7 +98,7 @@ public class ProjectInfo {
     public List<String> getSandboxes() { return sandboxes; }
     public void setSandboxes(List<String> sandboxes) { this.sandboxes = sandboxes; }
 
-    /** Icon */
+    /** Icon — 对齐 TS icon: { url?, override?, color? } */
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public static class Icon {
         private String url;
@@ -113,7 +114,7 @@ public class ProjectInfo {
         public void setColor(String color) { this.color = color; }
     }
 
-    /** Commands */
+    /** Commands — 对齐 TS commands: { start? } */
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public static class Commands {
         private String start;
@@ -123,7 +124,7 @@ public class ProjectInfo {
         public void setStart(String start) { this.start = start; }
     }
 
-    /** TimeInfo */
+    /** TimeInfo — 对齐 TS time: { created, updated, initialized? } */
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public static class TimeInfo {
         private long created;

@@ -9,13 +9,15 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
-    * 循环护栏 — 检测 LLM 用相同工具+相同参数重复调用并持续失败的死循环模式
-    * 检测逻辑（参考 hermes-agent 实现）：
-    * - 每次工具调用前计算 SHA256(toolName + serializedArgs)
-    * - 相同签名连续失败次数达到阈值时：
-    * - 第 3 次：注入警告到工具返回结果
-    * - 第 5 次：硬拦截，工具不调用，直接返回错误
-    * 成功调用会重置该签名的计数器
+ * 循环护栏 — 检测 LLM 用相同工具+相同参数重复调用并持续失败的死循环模式。
+ *
+ * 检测逻辑（参考 hermes-agent 实现）：
+ * - 每次工具调用前计算 SHA256(toolName + serializedArgs)
+ * - 相同签名连续失败次数达到阈值时：
+ *   - 第 3 次：注入警告到工具返回结果
+ *   - 第 5 次：硬拦截，工具不调用，直接返回错误
+ *
+ * 成功调用会重置该签名的计数器。
  */
 public class ToolGuardrail {
 
@@ -42,11 +44,12 @@ public class ToolGuardrail {
     }
 
     /**
-        * 检查是否允许本次工具调用
-        * @param sessionId 会话 ID（同一会话内累计计数）
-        * @param toolName  工具名称
-        * @param argsJson  工具参数 JSON
-        * @return GuardResult（ALLOW / warn / blocked）
+     * 检查是否允许本次工具调用。
+     *
+     * @param sessionId 会话 ID（同一会话内累计计数）
+     * @param toolName  工具名称
+     * @param argsJson  工具参数 JSON
+     * @return GuardResult（ALLOW / warn / blocked）
      */
     public GuardResult check(String sessionId, String toolName, String argsJson) {
         String signature = sha256(toolName + "::" + (argsJson != null ? argsJson : ""));
@@ -70,10 +73,11 @@ public class ToolGuardrail {
     }
 
     /**
-        * 工具调用成功后重置该签名的计数
-        * @param sessionId 会话 ID
-        * @param toolName  工具名称
-        * @param argsJson  工具参数 JSON
+     * 工具调用成功后重置该签名的计数。
+     *
+     * @param sessionId 会话 ID
+     * @param toolName  工具名称
+     * @param argsJson  工具参数 JSON
      */
     public void recordSuccess(String sessionId, String toolName, String argsJson) {
         String sig = sha256(toolName + "::" + (argsJson != null ? argsJson : ""));
@@ -84,8 +88,9 @@ public class ToolGuardrail {
     }
 
     /**
-        * 清理会话上下文（会话结束时调用，避免内存泄漏）
-        * @param sessionId 会话 ID
+     * 清理会话上下文（会话结束时调用，避免内存泄漏）。
+     *
+     * @param sessionId 会话 ID
      */
     public void clear(String sessionId) {
         contexts.remove(sessionId);

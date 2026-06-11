@@ -1,13 +1,14 @@
 package com.winning.ihs.agentrt.core.memory;
 
 /**
-    * 记忆分类枚举 — 四大类 + 七子类
-    * 设计方案映射：
-    * 身份记忆(USER_IDENTITY) / 偏好记忆(USER_PREFERENCE) → USER 大类
-    * 情感记忆(EMOTION) → EMOTION 子类（短期，映射到 USER 大类扩展）
-    * 事实记忆(PROJECT_FACT) / 程序记忆(PROJECT_PROCEDURE) / 项目记忆(PROJECT_OVERVIEW) → PROJECT 大类
-    * 反馈记忆(FEEDBACK) → FEEDBACK 大类
-    * 引用记忆(REFERENCE) → REFERENCE 大类
+ * 记忆分类枚举 — 四大类 + 七子类。
+ *
+ * 设计方案映射：
+ *   身份记忆(USER_IDENTITY) / 偏好记忆(USER_PREFERENCE) → USER 大类
+ *   情感记忆(EMOTION) → EMOTION 子类（短期，映射到 USER 大类扩展）
+ *   事实记忆(PROJECT_FACT) / 程序记忆(PROJECT_PROCEDURE) / 项目记忆(PROJECT_OVERVIEW) → PROJECT 大类
+ *   反馈记忆(FEEDBACK) → FEEDBACK 大类
+ *   引用记忆(REFERENCE) → REFERENCE 大类
  */
 public enum MemoryType {
 
@@ -113,8 +114,8 @@ public enum MemoryType {
         // 情感推断："今天很沮丧" / "I'm frustrated"
         if (lower.matches(".*沮丧.*|.*开心.*|.*frustrated.*|.*happy.*|.*satisfied.*|.*挫败.*")) return EMOTION;
         // 反馈推断："你回答有问题" / "这样做就对了" / "你回答错了"
-        // 中文: .你.*问题. | .问题.*你. | .做得. | .对了. | .对的. | .错了. | .不对. | .别用. | .别.*mock
-        // 英文: .wrong. | .right. | .correct. | .incorrect
+        //   中文: .你.*问题. | .问题.*你. | .做得. | .对了. | .对的. | .错了. | .不对. | .别用. | .别.*mock.
+        //   英文: .wrong. | .right. | .correct. | .incorrect.
         if (lower.matches(".*你.*问题.*|.*问题.*你.*|.*做得.*|.*对了.*|.*对的.*|.*错了.*|.*不对.*|.*别用.*|.*别.*mock.*|.*wrong.*|.*right.*|.*correct.*|.*incorrect.*")) return FEEDBACK_DETAIL;
         // 程序推断："部署流程" / "how to deploy"
         if (lower.matches(".*流程.*|.*步骤.*|.*how to.*|.*deploy.*|.*procedure.*|.*run.*")) return PROJECT_PROCEDURE;

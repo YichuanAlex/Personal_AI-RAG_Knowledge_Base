@@ -1,9 +1,9 @@
 package com.winning.ihs.agentrt.sess.flow;
 
 /**
-    * Revert input parameters
+ * Revert input parameters — mirrors TS SessionRevert.RevertInput.
  */
-// 回退操作输入参数
+// 回退操作输入参数，对应 TS 侧的 SessionRevert.RevertInput
 public class RevertInput {
     private String sessionID; // 所属会话标识
     private String messageID; // 回退目标消息标识

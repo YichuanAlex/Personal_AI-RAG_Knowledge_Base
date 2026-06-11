@@ -14,7 +14,12 @@ import java.nio.file.attribute.BasicFileAttributes;
 import java.util.*;
 
 /**
-    * Find 路由
+ * Find 路由 — 对齐 TS apihub segment: find。
+ *
+ * TS apihub 对应:
+ * - find.text   → GET /find?pattern=       ✅
+ * - find.files  → GET /find/file?query=     ✅
+ * - find.symbols → GET /find/symbol?query=  ✅ (占位空数组)
  */
 @RestController
 @RequestMapping("/find")
@@ -24,8 +29,8 @@ public class FindController {
             LoggerFactory.getLogger(FindController.class);
 
     /**
-        * GET /find — 搜索文本
-        * 调用 ripgrep (通过 GrepTool 或 Vcs.runGit grep) 搜索 pattern
+     * GET /find — 搜索文本，对齐 TS find.text。
+     * 调用 ripgrep (通过 GrepTool 或 Vcs.runGit grep) 搜索 pattern。
      */
     @GetMapping
     public Result<List<Map<String, Object>>> findText(
@@ -61,8 +66,8 @@ public class FindController {
     }
 
     /**
-        * GET /find/file — 搜索文件名
-        * 使用 java.nio.file.Files.walkFileTree 模糊匹配文件名
+     * GET /find/file — 搜索文件名，对齐 TS find.files。
+     * 使用 java.nio.file.Files.walkFileTree 模糊匹配文件名。
      */
     @GetMapping("/file")
     public Result<List<String>> findFiles(
@@ -97,11 +102,12 @@ public class FindController {
     }
 
     /**
-        * GET /find/symbol — 搜索符号
-        * 占位实现，返回空数组（LSP 集成待后续 Batch）
+     * GET /find/symbol — 搜索符号，对齐 TS find.symbols。
+     * 占位实现，返回空数组（LSP 集成待后续 Batch）。
      */
     @GetMapping("/symbol")
     public Result<List<Object>> findSymbols(@RequestParam String query) {
+        // 对齐 TS: LSP 符号搜索当前返回空数组占位
         return Result.success(List.of());
     }
 
@@ -112,7 +118,7 @@ public class FindController {
     }
 
     /**
-        * 简化的文件树遍历器，按文件名模糊匹配
+     * 简化的文件树遍历器，按文件名模糊匹配。
      */
     static class SimpleFileVisitor extends java.nio.file.SimpleFileVisitor<Path> {
         /** 最大搜索深度 */

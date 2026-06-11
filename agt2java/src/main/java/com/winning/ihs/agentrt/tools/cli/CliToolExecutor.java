@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
-/** 执行 CLI 子命令或本地脚本，解析统一 JSON 信封 */
+/** 执行 CLI 子命令或本地脚本，解析统一 JSON 信封。 */
 public final class CliToolExecutor {
 
     private static final Logger log = LoggerFactory.getLogger(CliToolExecutor.class);

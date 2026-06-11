@@ -8,12 +8,13 @@ import java.time.Instant;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
-    * McpCircuitBreaker 单元测试 — 覆盖三态熔断状态机的全部转换路径
-    * 状态转换：
-    * CLOSED ──连续失败 threshold 次──▶ OPEN
-    * OPEN ──冷却 cooldownMs 后──────▶ HALF_OPEN
-    * HALF_OPEN ──探测调用成功────────▶ CLOSED
-    * HALF_OPEN ──探测调用失败────────▶ OPEN
+ * McpCircuitBreaker 单元测试 — 覆盖三态熔断状态机的全部转换路径。
+ *
+ * 状态转换：
+ *   CLOSED ──连续失败 threshold 次──▶ OPEN
+ *   OPEN ──冷却 cooldownMs 后──────▶ HALF_OPEN
+ *   HALF_OPEN ──探测调用成功────────▶ CLOSED
+ *   HALF_OPEN ──探测调用失败────────▶ OPEN
  */
 class McpCircuitBreakerTest {
 

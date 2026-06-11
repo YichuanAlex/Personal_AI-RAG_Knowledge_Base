@@ -1,5 +1,6 @@
 package com.winning.ihs.agentrt.core.acproto;
 
+
 /** 会话模式枚举，定义 ACP 会话可用的交互模式 */
 public enum AcprotoSessionMode {
     EDITOR, // 编辑器模式
@@ -33,5 +34,6 @@ public enum AcprotoSessionMode {
     public boolean isAutoApprove() { return autoApprove; }
     public boolean isShowDiff() { return showDiff; }
 }
+
 
 }

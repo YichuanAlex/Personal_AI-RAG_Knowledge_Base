@@ -17,23 +17,26 @@ import java.util.Map;
 import com.winning.ihs.agentrt.msg.core.ChatMessage;
 import com.winning.ihs.agentrt.base.model.MessagePart;
 
+
 /**
-    * Prompt shell 执行
-    * 消息构建已分离到 ShellMessageBuilder
+ * Prompt shell 执行 — 对应 TS session/prompt/run/PromptShell.ts 1:1。
+ *
+ * 消息构建已分离到 ShellMessageBuilder。
  */
 public class PromptShell {
 
     private static final Logger log = LoggerFactory.getLogger(PromptShell.class);
 
-    /** Shell 执行结果 */
-    /** Shell 执行结果 */
+    /** Shell 执行结果 — 对应 TS PromptShell 返回类型 { info, parts } */
+    /** Shell 执行结果 — 对应 TS PromptShell 返回类型 { info, parts } */
 
     /**
-        * 在会话上下文中执行 shell 命令
-        * @param input    ShellInput，含 sessionID、agent、command、model 信息
-        * @param messages 已有会话消息（用于 LastModel 解析）
-        * @return ShellResult，含 assistant message info 和 tool part
-        * @throws IllegalStateException 如果会话忙
+     * 在会话上下文中执行 shell 命令 — 对应 TS PromptShell.shell(input)。
+     *
+     * @param input    ShellInput，含 sessionID、agent、command、model 信息
+     * @param messages 已有会话消息（用于 LastModel 解析）
+     * @return ShellResult，含 assistant message info 和 tool part
+     * @throws IllegalStateException 如果会话忙
      */
     public static ShellResult promptShell(ShellInput input, List<ChatMessage> messages) {
         String sessionID = input.sessionID;

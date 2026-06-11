@@ -8,8 +8,10 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
-    * Keybind.toString, Keybind.match, and Keybind.parse
-    * Java adaptation: tests the same methods on the Java Keybind class
+ * Mirrors TS test/keybind.test.ts 1:1.
+ *
+ * TS tests Keybind.toString, Keybind.match, and Keybind.parse.
+ * Java adaptation: tests the same methods on the Java Keybind class.
  */
 class KeybindTest {
 
@@ -190,7 +192,7 @@ class KeybindTest {
 
         @Test
         void shouldMatchUndefinedSuperWithFalseSuper() {
-            // undefined super treated as false; Java: default false
+            // TS: undefined super treated as false; Java: default false
             Keybind.Info a = new Keybind.Info(true, false, false, false, false, "c");
             Keybind.Info b = new Keybind.Info(true, false, false, false, false, "c");
             assertThat(Keybind.match(a, b)).isTrue();

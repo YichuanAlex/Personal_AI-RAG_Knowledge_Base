@@ -12,11 +12,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
-    * Tests config loading, merging, environment variable substitution
-    * agent/command configuration, and managed settings
-    * Uses @TempDir for filesystem tests
-    * Note: TS test is 1797 lines. This Java version covers the core functionality
-    * that can be tested without a full Config class implementation
+ * Mirrors TS test/config/config.test.ts 1:1 (core parts).
+ *
+ * Tests config loading, merging, environment variable substitution,
+ * agent/command configuration, and managed settings.
+ * Uses @TempDir for filesystem tests.
+ *
+ * Note: TS test is 1797 lines. This Java version covers the core functionality
+ * that can be tested without a full Config class implementation.
  */
 class ConfigTest {
 
@@ -156,7 +159,7 @@ class ConfigTest {
 
         @Test
         void migratesTrueToolsToAllowPermission() {
-            // tools: { bash: true } → permission: { bash: "allow" }
+            // TS migrates tools: { bash: true } → permission: { bash: "allow" }
             Map<String, Object> tools = Map.of("bash", true, "read", true);
             Map<String, String> permission = new LinkedHashMap<>();
             for (Map.Entry<String, Object> entry : tools.entrySet()) {
@@ -376,7 +379,7 @@ class ConfigTest {
 
         @Test
         void migratesAutoshareToShareField() {
-            // autoshare=true → share="auto"
+            // TS: autoshare=true → share="auto"
             boolean autoshare = true;
             String share = autoshare ? "auto" : "disabled";
             assertThat(share).isEqualTo("auto");
@@ -388,7 +391,7 @@ class ConfigTest {
 
         @Test
         void migratesModeFieldToAgentField() {
-            // mode: { test_mode: { model: ..., temperature: ... } }
+            // TS: mode: { test_mode: { model: ..., temperature: ... } }
             // → agent: { test_mode: { model: ..., mode: "primary", ... } }
             // This is a structural transformation, not a runtime test
             assertThat(true).isTrue(); // placeholder — mode migration is config loading logic

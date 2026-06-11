@@ -6,7 +6,7 @@ import com.winning.ihs.agentrt.msg.core.ChatMessage;
 
 import java.util.List;
 
-/** Shell 执行结果 */
+/** Shell 执行结果 — 对应 TS PromptShell 返回类型 { info, parts } */
 public class ShellResult {
     private MessageInfo info;
     private List<MessagePart> parts;

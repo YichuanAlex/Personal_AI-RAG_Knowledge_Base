@@ -3,9 +3,10 @@ package com.winning.ihs.agentrt.core.agents;
 import java.util.List;
 
 /**
-       * 技能权限策略
-       * 控制智能体对技能的访问权限
-       * allow/deny/ask 列表中的项是技能名
+ * 技能权限策略 — mirrors TS AgentInfo.skills 1:1。
+ *
+ * 控制智能体对技能的访问权限。
+ * allow/deny/ask 列表中的项是技能名。
  */
 public class SkillsPolicy {
 

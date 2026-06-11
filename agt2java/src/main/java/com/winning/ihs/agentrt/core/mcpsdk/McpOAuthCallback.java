@@ -1,8 +1,8 @@
 package com.winning.ihs.agentrt.core.mcpsdk;
 
 /**
-    * OAuth 回调处理器 — 静态工具类
-    * 处理 OAuth 授权服务器回调请求，接收授权码和状态令牌
+ * OAuth 回调处理器 — 静态工具类。
+ * 处理 OAuth 授权服务器回调请求，接收授权码和状态令牌。
  */
 public final class McpOAuthCallback {
 

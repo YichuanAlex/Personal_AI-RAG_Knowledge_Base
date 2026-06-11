@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
-    * 权限审批请求
+ * 权限审批请求 — 对应 TS 端 PermissionSchemas.Request。
  */
 public class PermissionRequest {
     private String id;                      // 请求唯一标识

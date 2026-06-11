@@ -1,0 +1,10 @@
+target/
+.idea/
+*.iml
+.run/
+data/
+logs/
+llm/
+*.log
+.DS_Store
+.claude/

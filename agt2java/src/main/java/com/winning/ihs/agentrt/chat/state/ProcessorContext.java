@@ -12,9 +12,11 @@ import com.winning.ihs.agentrt.msg.core.ChatMessage;
 import com.winning.ihs.agentrt.base.model.MessagePart;
 import org.springframework.ai.chat.messages.Message;
 
+
 /**
-    * 每个流管理可变状态，在处理器间共享
-    * SSE 事件发送已委托给 SseEventEmitter
+ * 每个流管理可变状态，在处理器间共享。对应 TS ProcessorContext 接口。
+ *
+ * SSE 事件发送已委托给 SseEventEmitter。
  */
 public class ProcessorContext {
 

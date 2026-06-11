@@ -6,9 +6,10 @@ import java.util.List;
 import java.util.Map;
 
 /**
-       * general 智能体定义
-       * 通用子智能体，默认全权限减去 todo_get/todo_add
-       * allow:["*"] + deny:["todo_get","todo_add"] = merge 语义
+ * general 智能体定义 — mirrors TS AgentDefaults.buildGeneral() 1:1。
+ *
+ * 通用子智能体，默认全权限减去 todo_get/todo_add。
+ * allow:["*"] + deny:["todo_get","todo_add"] = merge 语义。
  */
 public class GeneralAgent {
 

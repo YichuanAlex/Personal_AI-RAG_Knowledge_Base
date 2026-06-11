@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Objects;
 
 /**
-    * DailyJob 会话日志摘要拼装 — 对应记忆系统架构 DailyJob「写摘要 / 自动写日志」
+ * DailyJob 会话日志摘要拼装 — 对应记忆系统架构 DailyJob「写摘要 / 自动写日志」。
  */
 public final class DailySessionLogBuilder {
 

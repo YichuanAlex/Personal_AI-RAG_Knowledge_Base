@@ -1,10 +1,10 @@
 package com.winning.ihs.agentrt.msg.token;
 
 /**
-    * Cache token statistics
-    * Canonical definition merged from MessageV2 and MessagePart
+ * Cache token statistics — mirrors TS tokens.cache object.
+ * Canonical definition merged from MessageV2 and MessagePart.
  */
-// 缓存令牌统计
+// 缓存令牌统计，对应 TS 侧的 tokens.cache 对象，合并了 MessageV2 和 MessagePart 的定义
 public class CacheTokens {
     private int read; // 缓存读取的令牌数
     private int write; // 缓存写入的令牌数

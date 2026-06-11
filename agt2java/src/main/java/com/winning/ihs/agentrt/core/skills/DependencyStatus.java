@@ -3,12 +3,12 @@ package com.winning.ihs.agentrt.core.skills;
 import java.util.Objects;
 
 /**
-    * 依赖状态 — 单个依赖项（MCP 服务或前置技能）的可用性状态
-    * <p>
-    * 由 DependSkillChecker 在检查 MCP/技能依赖时创建
-    * 被 SkillMDInjector 用于生成 XML 依赖声明片段（available/missing 状态标注）
-    * <p>
-    * 构造后不可变
+ * 依赖状态 — 单个依赖项（MCP 服务或前置技能）的可用性状态。
+ * <p>
+ * 由 DependSkillChecker 在检查 MCP/技能依赖时创建，
+ * 被 SkillMDInjector 用于生成 XML 依赖声明片段（available/missing 状态标注）。
+ * <p>
+ * 构造后不可变。
  */
 public final class DependencyStatus {
 
@@ -20,9 +20,9 @@ public final class DependencyStatus {
     private final String description;
 
     /**
-        * @param name        依赖名称
-        * @param status      "available" 或 "missing"
-        * @param description 技能描述（仅技能依赖可用时传入）
+     * @param name        依赖名称
+     * @param status      "available" 或 "missing"
+     * @param description 技能描述（仅技能依赖可用时传入）
      */
     public DependencyStatus(String name, String status, String description) {
         this.name = name;

@@ -1,7 +1,7 @@
 package com.winning.ihs.agentrt.core.provider;
 
 /**
-    * Model API 信息
+ * Model API 信息 — 对应 TS 端 ProviderModel.api { id, url, npm }。
  */
 public class ProviderApi {
     private String id = "";                                    // API 端点标识

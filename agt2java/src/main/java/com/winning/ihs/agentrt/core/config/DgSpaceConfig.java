@@ -1,7 +1,7 @@
 package com.winning.ihs.agentrt.core.config;
 
 /**
-    * 数字空间全局配置 — 对应 YAML dgspace 段
+ * 数字空间全局配置 — 对应 YAML dgspace 段。
  */
 public class DgSpaceConfig {
     private String repoRoot = "avatar-spaces/repos";

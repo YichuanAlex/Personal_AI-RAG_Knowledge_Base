@@ -13,8 +13,9 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
-    * Interact 端到端测试 -- 验证 InteractService 的 request -> reply/reject 完整链路
-    * 使用 FileInteractStore（文件系统存储），不依赖 PostgreSQL
+ * Interact 端到端测试 -- 验证 InteractService 的 request -> reply/reject 完整链路。
+ *
+ * 使用 FileInteractStore（文件系统存储），不依赖 PostgreSQL。
  */
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class InteractE2ETest {

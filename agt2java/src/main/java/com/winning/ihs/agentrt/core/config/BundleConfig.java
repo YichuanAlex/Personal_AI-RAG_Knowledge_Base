@@ -1,8 +1,8 @@
 package com.winning.ihs.agentrt.core.config;
 
 /**
-    * Bundle 配置 — 描述一个技能包（bundle）的加载信息
-    * 包括 ID、路径、启用状态、优先级和 UI 协议
+ * Bundle 配置 — 描述一个技能包（bundle）的加载信息。
+ * 包括 ID、路径、启用状态、优先级和 UI 协议。
  */
 public class BundleConfig {
     private String id; // Bundle 标识

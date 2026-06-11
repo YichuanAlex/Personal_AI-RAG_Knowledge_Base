@@ -179,7 +179,7 @@ class RetryHandlerTest {
         }
 
         /**
-            * 通过反射调用 private isRetryable(String) 方法
+         * 通过反射调用 private isRetryable(String) 方法。
          */
         private boolean isRetryableViaReflection(String errorMessage) {
             try {

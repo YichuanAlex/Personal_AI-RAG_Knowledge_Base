@@ -7,11 +7,11 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
-    * Tool state lifecycle
-    * Canonical definition merged from MessageV2 and MessagePart
-    * Includes ToolStatus enum and all convenience factory methods
+ * Tool state lifecycle — mirrors TS ToolState discriminated union.
+ * Canonical definition merged from MessageV2 and MessagePart.
+ * Includes ToolStatus enum and all convenience factory methods.
  */
-// 工具状态生命周期
+// 工具状态生命周期，对应 TS 侧的 ToolState 区分联合，合并了 MessageV2 和 MessagePart 的定义，包含状态枚举和便捷工厂方法
 public class ToolState {
 
     // 工具状态枚举：待执行(PENDING)、运行中(RUNNING)、已完成(COMPLETED)、出错(ERROR)

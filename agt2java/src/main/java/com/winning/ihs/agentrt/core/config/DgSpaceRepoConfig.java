@@ -1,7 +1,7 @@
 package com.winning.ihs.agentrt.core.config;
 
 /**
-    * 数字空间单仓库配置 — system / agents 等固定 Git 仓
+ * 数字空间单仓库配置 — system / agents 等固定 Git 仓。
  */
 public class DgSpaceRepoConfig {
     private boolean enabled = true;

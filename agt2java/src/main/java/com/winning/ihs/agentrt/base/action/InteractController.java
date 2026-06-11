@@ -12,9 +12,10 @@ import java.util.List;
 import java.util.Map;
 
 /**
-    * 交互请求路由
-    * 提供人机交互请求的查询、回复和拒绝端点
-    * 用于处理需要人工审批的 Agent 操作（如权限确认、文件修改确认等）
+ * 交互请求路由 — 对齐 TS interact segment。
+ *
+ * 提供人机交互请求的查询、回复和拒绝端点，
+ * 用于处理需要人工审批的 Agent 操作（如权限确认、文件修改确认等）。
  */
 @RestController
 @RequestMapping({"/interact", "/interaction"})
@@ -24,8 +25,8 @@ public class InteractController {
             LoggerFactory.getLogger(InteractController.class);
 
     /**
-        * GET /interact — 查询待处理的交互请求
-        * 若指定 sessionID 则返回该会话的请求列表，否则返回所有待处理请求
+     * GET /interact — 查询待处理的交互请求
+     * 若指定 sessionID 则返回该会话的请求列表，否则返回所有待处理请求。
      */
     @GetMapping
     public Result<List<InteractRequest>> list(@RequestParam(required = false) String sessionID) {
@@ -36,7 +37,7 @@ public class InteractController {
     }
 
     /**
-        * POST /interact/{requestID}/reply — 回复指定交互请求（同意操作）
+     * POST /interact/{requestID}/reply — 回复指定交互请求（同意操作）
      */
     @PostMapping("/{requestID}/reply")
     public Result<Boolean> reply(@PathVariable String requestID,
@@ -53,7 +54,7 @@ public class InteractController {
     }
 
     /**
-        * POST /interact/{requestID}/reject — 拒绝指定交互请求
+     * POST /interact/{requestID}/reject — 拒绝指定交互请求
      */
     @PostMapping("/{requestID}/reject")
     public Result<Boolean> reject(@PathVariable String requestID) {

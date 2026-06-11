@@ -35,32 +35,35 @@ import static org.junit.jupiter.api.Assertions.fail;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /**
-    * 原生 Spring AI 实证测试：
-    * 不经过本项目 PromptService/Session/GlobalBus 封装链路
-    * 直接观察 ChatModel.stream() 返回的 tool-call 参数形态
-    * <p>实测结论（DashScope compatible-mode，2026-05-22）：
-    * <ul>
-    * <li>glm-5.1：1 chunk 完整返回（23KB），无增量拼接</li>
-    * <li>deepseek-v4-pro：1 chunk 完整返回（19KB），无增量拼接</li>
-    * <li>qwen3.6-plus：1 chunk 完整返回（14KB），无增量拼接</li>
-    * </ul>
-    * 三种模型均表现为单 chunk。注意这可能是 Spring AI MessageAggregator
-    * 层面的聚合行为——底层 SSE 的 tool-call delta 被 Spring AI 合并后再 emit
-    * 而非模型本身不支持增量。是否真的需要对接裸 SSE 来捕获增量
-    * 需要进一步用 raw HTTP 抓包验证
-    * <p>代码设计结论（供 StreamDispatch / ToolCallExecutor 参考）：
-    * 虽然当前 Spring AI ChatModel 层表现为单 chunk，但下游拼接逻辑
-    * 仍需保留（其他平台如原生 OpenAI 可能存在增量），不应假设
-    * "第一个 chunk 就是完整 JSON"
+ * 原生 Spring AI 实证测试：
+ * 不经过本项目 PromptService/Session/GlobalBus 封装链路，
+ * 直接观察 ChatModel.stream() 返回的 tool-call 参数形态。
+ *
+ * <p>实测结论（DashScope compatible-mode，2026-05-22）：
+ * <ul>
+ *   <li>glm-5.1：1 chunk 完整返回（23KB），无增量拼接</li>
+ *   <li>deepseek-v4-pro：1 chunk 完整返回（19KB），无增量拼接</li>
+ *   <li>qwen3.6-plus：1 chunk 完整返回（14KB），无增量拼接</li>
+ * </ul>
+ * 三种模型均表现为单 chunk。注意这可能是 Spring AI MessageAggregator
+ * 层面的聚合行为——底层 SSE 的 tool-call delta 被 Spring AI 合并后再 emit，
+ * 而非模型本身不支持增量。是否真的需要对接裸 SSE 来捕获增量，
+ * 需要进一步用 raw HTTP 抓包验证。
+ *
+ * <p>代码设计结论（供 StreamDispatch / ToolCallExecutor 参考）：
+ * 虽然当前 Spring AI ChatModel 层表现为单 chunk，但下游拼接逻辑
+ * 仍需保留（其他平台如原生 OpenAI 可能存在增量），不应假设
+ * "第一个 chunk 就是完整 JSON"。
  */
 class SpringAiRawToolArgsStreamingTest {
 
     /**
-        * 实时观察 tool-call 参数的流式形态
-        * 默认使用 glm-5.1（与 application.yml 一致）
-        * 可通过 SPRING_AI_EVIDENCE_MODEL 环境变量切换模型对比
-        * <p>目前实测三种模型均单 chunk 返回，如需验证真正的增量行为
-        * 可能需要绕过 Spring AI MessageAggregator，直接抓原生 SSE 流
+     * 实时观察 tool-call 参数的流式形态。
+     * 默认使用 glm-5.1（与 application.yml 一致），
+     * 可通过 SPRING_AI_EVIDENCE_MODEL 环境变量切换模型对比。
+     *
+     * <p>目前实测三种模型均单 chunk 返回，如需验证真正的增量行为，
+     * 可能需要绕过 Spring AI MessageAggregator，直接抓原生 SSE 流。
      */
     @Test
     void shouldObserveWriteToolArgsStreaming() {
@@ -241,9 +244,10 @@ class SpringAiRawToolArgsStreamingTest {
     }
 
     /**
-        * 提取 partial JSON 中 "content" 字段的尾部文本，用于实时预览
-        * @param rawArgs 当前 chunk 的 arguments 原始 JSON（可能不完整）
-        * @param tailLen 要提取的尾部字符数
+     * 提取 partial JSON 中 "content" 字段的尾部文本，用于实时预览。
+     *
+     * @param rawArgs 当前 chunk 的 arguments 原始 JSON（可能不完整）
+     * @param tailLen 要提取的尾部字符数
      */
     private static String extractContentTail(String rawArgs, int tailLen) {
         if (rawArgs == null || rawArgs.isEmpty()) {
@@ -265,8 +269,8 @@ class SpringAiRawToolArgsStreamingTest {
     }
 
     /**
-        * 从可能不完整的 JSON 片段中提取 "content" 字段的值
-        * 对增量流式场景做了容错处理 — JSON 可能缺闭合引号、缺闭合大括号等
+     * 从可能不完整的 JSON 片段中提取 "content" 字段的值。
+     * 对增量流式场景做了容错处理 — JSON 可能缺闭合引号、缺闭合大括号等。
      */
     private static String extractContentField(String rawArgs) {
         if (rawArgs == null || rawArgs.isEmpty()) {
@@ -357,8 +361,8 @@ class SpringAiRawToolArgsStreamingTest {
     }
 
     /**
-        * 从多个可能的位置查找 application.yml
-        * Maven 测试的 user.dir 可能是仓库根而不是 agt2java 子目录
+     * 从多个可能的位置查找 application.yml。
+     * Maven 测试的 user.dir 可能是仓库根而不是 agt2java 子目录。
      */
     private static Path resolveAppYamlPath() {
         String userDir = System.getProperty("user.dir");

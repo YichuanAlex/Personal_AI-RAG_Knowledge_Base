@@ -15,19 +15,19 @@ import java.util.List;
 import java.util.Set;
 
 /**
-    * L2 逐条截断 — 不消耗 LLM 调用
-    * <p>
-    * 对单条消息中的工具结果进行软裁剪或硬清除：
-    * <ul>
-    * <li>硬清除(≥hardTrimThreshold): 工具结果占消息比例≥50%时，直接删除该工具结果块，保留其他块</li>
-    * <li>软裁剪(≥softTrimThreshold): 工具结果占消息比例≥30%时
-    * 保留 head+tail 各 headTailChars 字符，中间插入 "...[已截断，原文 N 字符]"</li>
-    * <li>保护最近 protectedRecent 条 assistant 消息不裁剪</li>
-    * <li>缓存 TTL 内的消息跳过（createdAt 距今 &lt; cacheTtlMinutes）</li>
-    * <li>受保护工具（protectedTools）中的工具结果不被裁剪</li>
-    * </ul>
-    * <p>
-    * standalone 实现，不依赖 Spring。构造函数接收配置
+ * L2 逐条截断 — 不消耗 LLM 调用。
+ * <p>
+ * 对单条消息中的工具结果进行软裁剪或硬清除：
+ * <ul>
+ *   <li>硬清除(≥hardTrimThreshold): 工具结果占消息比例≥50%时，直接删除该工具结果块，保留其他块</li>
+ *   <li>软裁剪(≥softTrimThreshold): 工具结果占消息比例≥30%时，
+ *       保留 head+tail 各 headTailChars 字符，中间插入 "...[已截断，原文 N 字符]"</li>
+ *   <li>保护最近 protectedRecent 条 assistant 消息不裁剪</li>
+ *   <li>缓存 TTL 内的消息跳过（createdAt 距今 &lt; cacheTtlMinutes）</li>
+ *   <li>受保护工具（protectedTools）中的工具结果不被裁剪</li>
+ * </ul>
+ * <p>
+ * standalone 实现，不依赖 Spring。构造函数接收配置。
  */
 public class L2SnipCompact {
 
@@ -40,9 +40,10 @@ public class L2SnipCompact {
     private final Set<String> protectedTools;
 
     /**
-        * 构造 L2 逐条截断处理器
-        * @param config           L2 逐条截断配置
-        * @param protectedTools   受保护不裁剪的工具名集合（来自 L1 ToolBudgetConfig）
+     * 构造 L2 逐条截断处理器。
+     *
+     * @param config           L2 逐条截断配置
+     * @param protectedTools   受保护不裁剪的工具名集合（来自 L1 ToolBudgetConfig）
      */
     public L2SnipCompact(CompactionConfig.SnipConfig config, Set<String> protectedTools) {
         this.config = config;
@@ -50,11 +51,12 @@ public class L2SnipCompact {
     }
 
     /**
-        * 对消息列表执行逐条截断，返回截断结果（不修改原始列表）
-        * @param messages           原始消息列表
-        * @param currentTokenCount  当前 token 使用量
-        * @param modelTokenLimit    模型 token 上限
-        * @return 截断结果，包含压缩后的消息列表、节省的 token 数、截断条数、是否需要继续 L3
+     * 对消息列表执行逐条截断，返回截断结果（不修改原始列表）。
+     *
+     * @param messages           原始消息列表
+     * @param currentTokenCount  当前 token 使用量
+     * @param modelTokenLimit    模型 token 上限
+     * @return 截断结果，包含压缩后的消息列表、节省的 token 数、截断条数、是否需要继续 L3
      */
     public L2SnipResult compact(List<ChatMessage> messages, int currentTokenCount, int modelTokenLimit) {
         if (messages == null || messages.isEmpty()) {
@@ -116,7 +118,7 @@ public class L2SnipCompact {
     // ===== 内部辅助 =====
 
     /**
-        * 查找需要保护的最近 assistant 消息索引（从末尾向前数 protectedRecent 条）
+     * 查找需要保护的最近 assistant 消息索引（从末尾向前数 protectedRecent 条）。
      */
     private List<Integer> findProtectedAssistantIndices(List<ChatMessage> messages) {
         List<Integer> indices = new ArrayList<>();
@@ -136,11 +138,11 @@ public class L2SnipCompact {
     }
 
     /**
-        * 判断一条消息是否跳过裁剪
-        * 跳过条件：
-        * 1. info 为 null
-        * 2. 是最近 protectedRecent 条 assistant 消息之一
-        * 3. 缓存 TTL 保护期内
+     * 判断一条消息是否跳过裁剪。
+     * 跳过条件：
+     * 1. info 为 null
+     * 2. 是最近 protectedRecent 条 assistant 消息之一
+     * 3. 缓存 TTL 保护期内
      */
     private boolean shouldSkip(ChatMessage msg, int msgIndex, List<Integer> protectedIndices) {
         if (msg.getInfo() == null) {
@@ -156,8 +158,8 @@ public class L2SnipCompact {
     }
 
     /**
-        * 计算一条消息中工具结果的字符占比（排除受保护工具）
-        * 占比 = 工具结果字符数 / 消息总字符数
+     * 计算一条消息中工具结果的字符占比（排除受保护工具）。
+     * 占比 = 工具结果字符数 / 消息总字符数。
      */
     private double toolResultRatio(ChatMessage msg) {
         if (msg.getParts() == null || msg.getParts().isEmpty()) {
@@ -199,8 +201,8 @@ public class L2SnipCompact {
     }
 
     /**
-        * 硬清除：删除工具结果块，保留其他块
-        * 受保护工具的结果不删除
+     * 硬清除：删除工具结果块，保留其他块。
+     * 受保护工具的结果不删除。
      */
     private SnipEntry hardTrim(ChatMessage msg) {
         long savedChars = 0;
@@ -230,8 +232,8 @@ public class L2SnipCompact {
     }
 
     /**
-        * 软裁剪：保留 head+tail 各 headTailChars 字符，中间插入截断标记
-        * 受保护工具的结果不裁剪
+     * 软裁剪：保留 head+tail 各 headTailChars 字符，中间插入截断标记。
+     * 受保护工具的结果不裁剪。
      */
     private SnipEntry softTrim(ChatMessage msg) {
         int headTail = config.getHeadTailChars();
@@ -275,7 +277,7 @@ public class L2SnipCompact {
     }
 
     /**
-        * 判断消息是否在缓存 TTL 保护期内
+     * 判断消息是否在缓存 TTL 保护期内。
      */
     private boolean isCacheProtected(ChatMessage msg) {
         if (msg.getInfo() == null || msg.getInfo().getCreatedAt() == null) {
@@ -288,14 +290,14 @@ public class L2SnipCompact {
     }
 
     /**
-        * 粗略估算节省的 token 数：字符数 × 换算比例
+     * 粗略估算节省的 token 数：字符数 × 换算比例。
      */
     private int estimateTokens(long savedChars) {
         return (int) Math.round(savedChars * CHAR_TO_TOKEN_RATIO);
     }
 
     /**
-        * 深拷贝 ToolState，仅替换 output 字段
+     * 深拷贝 ToolState，仅替换 output 字段。
      */
     private ToolState cloneToolStateWithOutput(ToolState original, String newOutput) {
         return ToolState.builder()
@@ -312,7 +314,7 @@ public class L2SnipCompact {
     }
 
     /**
-        * 深拷贝 MessagePart，仅替换 state 字段
+     * 深拷贝 MessagePart，仅替换 state 字段。
      */
     private MessagePart clonePartWithState(MessagePart original, ToolState newState) {
         return MessagePart.builder()
@@ -343,7 +345,7 @@ public class L2SnipCompact {
     }
 
     /**
-        * 一次截断操作的中间记录（压缩后的消息 + 节省的 token）
+     * 一次截断操作的中间记录（压缩后的消息 + 节省的 token）。
      */
     private static class SnipEntry {
         final ChatMessage compactedMessage;
@@ -358,7 +360,7 @@ public class L2SnipCompact {
     // ===== 结果类 =====
 
     /**
-        * L2 逐条截断结果 — 包含压缩后的消息列表、节省的 token 数、截断条数、是否需要继续到 L3
+     * L2 逐条截断结果 — 包含压缩后的消息列表、节省的 token 数、截断条数、是否需要继续到 L3。
      */
     public static class L2SnipResult {
         private final List<ChatMessage> compactedMessages;

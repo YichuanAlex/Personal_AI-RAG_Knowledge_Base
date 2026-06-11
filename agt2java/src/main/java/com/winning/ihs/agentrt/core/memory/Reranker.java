@@ -10,9 +10,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
-    * 搜索结果重排序器
-    * 对搜索结果进行二次排序以提升相关性，超越初始嵌入相似度排序
-    * 当前使用简单内容长度启发式策略（越短越聚焦），未来可替换为交叉编码器模型
+ * 搜索结果重排序器 — 与 TS memory/Reranker.ts 1:1 对应。
+ * 对搜索结果进行二次排序以提升相关性，超越初始嵌入相似度排序。
+ * 当前使用简单内容长度启发式策略（越短越聚焦），未来可替换为交叉编码器模型。
  */
 public class Reranker {
 
@@ -20,8 +20,8 @@ public class Reranker {
             LoggerFactory.getLogger(Reranker.class);
 
     /**
-        * 按相关性重排序结果
-        * 当前使用简单关键词重叠启发式策略，未来可替换为交叉编码器模型
+     * 按相关性重排序结果 — 对应 TS Reranker.rerank()。
+     * 当前使用简单关键词重叠启发式策略，未来可替换为交叉编码器模型。
      */
     public static List<Memory> rerank(List<Memory> results, String query) {
         if (results.size() <= 1) return results;
@@ -46,8 +46,8 @@ public class Reranker {
     }
 
     /**
-        * 按最低相关性分数过滤结果
-        * 使用关键词重叠评分：得分 = 匹配词数 / 查询总词数
+     * 按最低相关性分数过滤结果 — 对应 TS Reranker.filterByScore()。
+     * 使用关键词重叠评分：得分 = 匹配词数 / 查询总词数。
      */
     public static List<Memory> filterByScore(List<Memory> results, String query, double minScore) {
         if (results.isEmpty()) return results;
@@ -68,7 +68,7 @@ public class Reranker {
     }
 
     /**
-        * 计算单个记忆条目与查询的相关性得分
+     * 计算单个记忆条目与查询的相关性得分。
      */
     public static double score(Memory memory, String query) {
         if (memory == null || memory.getContent() == null || query == null) return 0;

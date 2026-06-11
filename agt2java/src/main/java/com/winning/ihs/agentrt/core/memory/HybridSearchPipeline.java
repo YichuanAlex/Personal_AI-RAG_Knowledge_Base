@@ -6,9 +6,9 @@ import com.winning.ihs.agentrt.base.model.Memory;
 import java.util.*;
 
 /**
-    * Hybrid Search 管道 — 组合向量+BM25结果，加权合并，调Reranker重排
-    * 核心算法：向量70% + BM25 30% + Reranker重排
-    * 无PG时全走 FileKeywordStrategy 降级
+ * Hybrid Search 管道 — 组合向量+BM25结果，加权合并，调Reranker重排。
+ * 核心算法：向量70% + BM25 30% + Reranker重排。
+ * 无PG时全走 FileKeywordStrategy 降级。
  */
 public class HybridSearchPipeline {
 
@@ -19,7 +19,7 @@ public class HybridSearchPipeline {
     }
 
     /**
-        * 合并向量+文本两路结果并加权去重
+     * 合并向量+文本两路结果并加权去重。
      */
     public List<Memory> mergeAndWeight(List<Memory> vectorResults, List<Memory> textResults,
                                        HybridSearchOptions opts) {
@@ -42,7 +42,7 @@ public class HybridSearchPipeline {
     }
 
     /**
-        * 根据 opts.rerankEnabled 决定是否调用 Reranker 重排
+     * 根据 opts.rerankEnabled 决定是否调用 Reranker 重排。
      */
     public List<Memory> rerankIfNeeded(List<Memory> results, String query, HybridSearchOptions opts) {
         if (results.isEmpty()) return results;
@@ -53,7 +53,7 @@ public class HybridSearchPipeline {
     }
 
     /**
-        * 完整搜索流程 — PG 模式走向量+BM25，无PG走 FileKeywordStrategy 降级
+     * 完整搜索流程 — PG 模式走向量+BM25，无PG走 FileKeywordStrategy 降级。
      */
     public List<Memory> search(String query, float[] queryVector, List<Memory> allMemories,
                                int maxResults, double minScore,

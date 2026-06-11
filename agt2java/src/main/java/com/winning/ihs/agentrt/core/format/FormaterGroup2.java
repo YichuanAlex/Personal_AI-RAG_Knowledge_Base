@@ -3,11 +3,13 @@ package com.winning.ihs.agentrt.core.format;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+
 import java.util.Map;
 
+
 /**
-    * Group 2 格式化器 — Java、Python、TypeScript 代码格式化
-    * 提供基础的空白规范化与缩进处理
+ * Group 2 格式化器 — Java、Python、TypeScript 代码格式化。
+ * 提供基础的空白规范化与缩进处理。
  */
 public class FormaterGroup2 {
     /** 日志记录器 */

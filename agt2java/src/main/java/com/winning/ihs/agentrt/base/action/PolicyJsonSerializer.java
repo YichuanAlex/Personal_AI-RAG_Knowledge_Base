@@ -16,9 +16,10 @@ import com.winning.ihs.agentrt.core.permiss.Rule;
 import com.winning.ihs.agentrt.core.permiss.Ruleset;
 
 /**
-    * Policy 对象 JSON 序列化工具类 — 从 RootController 拆分
-    * 将 AgentInfo 中的 ToolsPolicy / SkillsPolicy / A2uiPolicy / McpPolicy
-    * 及 permission ruleset 转换为前端友好的 Map 结构
+ * Policy 对象 JSON 序列化工具类 — 从 RootController 拆分。
+ *
+ * 将 AgentInfo 中的 ToolsPolicy / SkillsPolicy / A2uiPolicy / McpPolicy
+ * 及 permission ruleset 转换为前端友好的 Map 结构。
  */
 public final class PolicyJsonSerializer {
 
@@ -27,7 +28,7 @@ public final class PolicyJsonSerializer {
     }
 
     /**
-        * 将 ToolsPolicy 转为前端友好的 Map（allow/deny/ask 列表）
+     * 将 ToolsPolicy 转为前端友好的 Map（allow/deny/ask 列表）。
      */
     public static Map<String, Object> policyToMap(ToolsPolicy p) {
         if (p == null) return null;
@@ -39,7 +40,7 @@ public final class PolicyJsonSerializer {
     }
 
     /**
-        * 将 SkillsPolicy 转为前端友好的 Map（allow/deny/ask 列表）
+     * 将 SkillsPolicy 转为前端友好的 Map（allow/deny/ask 列表）。
      */
     public static Map<String, Object> policyToMap(SkillsPolicy p) {
         if (p == null) return null;
@@ -51,7 +52,7 @@ public final class PolicyJsonSerializer {
     }
 
     /**
-        * 将 A2uiPolicy 转为前端友好的 Map（allow/deny/ask 列表）
+     * 将 A2uiPolicy 转为前端友好的 Map（allow/deny/ask 列表）。
      */
     public static Map<String, Object> policyToMap(A2uiPolicy p) {
         if (p == null) return null;
@@ -63,7 +64,7 @@ public final class PolicyJsonSerializer {
     }
 
     /**
-        * 将 McpPolicy 转为前端友好的 Map（allow/deny/ask 列表）
+     * 将 McpPolicy 转为前端友好的 Map（allow/deny/ask 列表）。
      */
     public static Map<String, Object> mcpPolicyToMap(McpPolicy p) {
         if (p == null) return null;
@@ -75,8 +76,8 @@ public final class PolicyJsonSerializer {
     }
 
     /**
-        * 将 Agent 的全部权限规则合并为前端友好的列表
-        * 合并全局配置规则 + Agent 的 tools/skills/a2ui/mcp 策略规则
+     * 将 Agent 的全部权限规则合并为前端友好的列表。
+     * 合并全局配置规则 + Agent 的 tools/skills/a2ui/mcp 策略规则。
      */
     public static List<Map<String, Object>> permissionToList(AgentInfo a) {
         Ruleset globalRules = Permiss.fromConfig(AgentRTProp.INSTANCE);
@@ -110,7 +111,7 @@ public final class PolicyJsonSerializer {
     }
 
     /**
-        * 将指定域（tools/skills/a2ui）的策略规则追加到结果列表
+     * 将指定域（tools/skills/a2ui）的策略规则追加到结果列表。
      */
     private static void addPolicyRules(List<Map<String, Object>> result, String domain, List<String> patterns, String action) {
         if (patterns == null) return;
@@ -124,7 +125,7 @@ public final class PolicyJsonSerializer {
     }
 
     /**
-        * 将 McpPolicy 的 allow/deny/ask 规则（按 server → tools 映射）追加到结果列表
+     * 将 McpPolicy 的 allow/deny/ask 规则（按 server → tools 映射）追加到结果列表。
      */
     private static void addMcpPolicyRules(List<Map<String, Object>> result, McpPolicy mcp) {
         if (mcp.getAllow() != null) {

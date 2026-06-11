@@ -5,7 +5,7 @@ import org.apache.ibatis.annotations.*;
 import java.util.List;
 
 /**
-    * Session Mapper
+ * Session Mapper — 对齐 TS agentrt_session（含 data JSON 列）。
  */
 @Mapper
 public interface SessionMapper {

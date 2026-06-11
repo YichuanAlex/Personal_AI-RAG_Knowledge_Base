@@ -3,11 +3,12 @@ package com.winning.ihs.agentrt.tools.base;
 import com.winning.ihs.agentrt.core.interact.InteractRequest;
 
 /**
-    * ThreadLocal holder for current tool call context
-    * Set by PromptService before tool execution, read by interact tools
-    * without requiring them to depend on PromptService internals
+ * ThreadLocal holder for current tool call context.
+ * Set by PromptService before tool execution, read by interact tools.
+ * Mirrors TS ToolContext concept — provides messageID/callID to interact tools
+ * without requiring them to depend on PromptService internals.
  */
-/** 工具上下文 ThreadLocal 持有器 */
+/** 工具上下文 ThreadLocal 持有器 — 对应 TS ToolContext 概念 */
 public class ContextHolder {
     private static final ThreadLocal<InteractRequest.ToolContext> TOOL_CTX = new ThreadLocal<>(); // 工具上下文
     private static final ThreadLocal<String> SESSION_ID = new ThreadLocal<>(); // 会话 ID

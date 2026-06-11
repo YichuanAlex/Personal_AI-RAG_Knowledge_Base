@@ -1,7 +1,7 @@
 package com.winning.ihs.agentrt.core.memory;
 
 /**
-    * Hybrid Search 搜索选项 DTO
+ * Hybrid Search 搜索选项 DTO。
  */
 public class HybridSearchOptions {
     private double vectorWeight = 0.7;

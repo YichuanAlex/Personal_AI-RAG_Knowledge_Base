@@ -3,14 +3,17 @@ package com.winning.ihs.agentrt.base.server;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+
+
 import java.net.InetAddress;
 import java.util.Map;
 
 /**
-    * mDNS service discovery
-    * Bonjour/mDNS for local network service discovery
-    * Java adaptation: simplified mDNS broadcast without external JmDNS dependency
-    * Actual discovery handled by OS-level mDNS or manual configuration
+ * mDNS service discovery — mirrors TS HttpMdns.ts 1:1.
+ *
+ * TS uses Bonjour/mDNS for local network service discovery.
+ * Java adaptation: simplified mDNS broadcast without external JmDNS dependency.
+ * Actual discovery handled by OS-level mDNS or manual configuration.
  */
 public class HttpMdns {
 
@@ -27,8 +30,8 @@ public class HttpMdns {
     private int broadcastPort = 0;
 
     /**
-        * Start broadcasting via mDNS
-        * Logs the service endpoint for manual discovery
+     * Start broadcasting via mDNS — mirrors TS HttpMdns.startBroadcasting(port).
+     * Logs the service endpoint for manual discovery.
      */
 
     public void startBroadcasting(int port) {
@@ -50,7 +53,7 @@ public class HttpMdns {
     }
 
     /**
-        * Stop broadcasting
+     * Stop broadcasting — mirrors TS HttpMdns.stopBroadcasting().
      */
     public void stopBroadcasting() {
         if (!broadcasting) return;
@@ -59,10 +62,11 @@ public class HttpMdns {
     }
 
     /**
-        * Check if currently broadcasting
+     * Check if currently broadcasting.
      */
     public boolean isBroadcasting() {
         return broadcasting;
     }
+
 
 }

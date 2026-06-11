@@ -7,7 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
 
-/** 列出 materialsRoot 顶层条目（供 system prompt 摘要） */
+/** 列出 materialsRoot 顶层条目（供 system prompt 摘要）。 */
 public final class DgSpaceMaterialsLister {
 
     private static final int MAX_ENTRIES = 20;

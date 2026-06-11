@@ -20,27 +20,30 @@ import com.winning.ihs.agentrt.msg.core.ChatMsgType;
 import com.winning.ihs.agentrt.base.model.MessagePart;
 import com.winning.ihs.agentrt.msg.core.MsgPartType;
 
+
 /**
-    * Shell 消息构建器 — 创建 synthetic user message 和 assistant message skeleton
-    * 从 PromptShell.java 提取：创建 synthetic user message 和 assistant 消息骨架的逻辑
+ * Shell 消息构建器 — 创建 synthetic user message 和 assistant message skeleton。
+ *
+ * 从 PromptShell.java 提取：创建 synthetic user message 和 assistant 消息骨架的逻辑。
  */
 public class ShellMessageBuilder {
 
     /**
-        * Shell 消息上下文 — 包含构建消息所需的所有信息
+     * Shell 消息上下文 — 包含构建消息所需的所有信息。
      */
     /** Shell 消息上下文 — 包含构建消息所需的所有信息 */
 
     /**
-        * Shell 消息构建结果
+     * Shell 消息构建结果。
      */
     /** Shell 消息构建结果 */
 
     /**
-        * 构建 Shell 执行所需的 synthetic user message 和 assistant message skeleton
-        * @param ctx   Shell 上下文
-        * @param command Shell 命令
-        * @return ShellMessage，含 user/assistant info 和 tool part
+     * 构建 Shell 执行所需的 synthetic user message 和 assistant message skeleton。
+     *
+     * @param ctx   Shell 上下文
+     * @param command Shell 命令
+     * @return ShellMessage，含 user/assistant info 和 tool part
      */
     public static ShellMessage build(ShellContext ctx, String command) {
         String sessionID = ctx.sessionID;
@@ -131,7 +134,7 @@ public class ShellMessageBuilder {
     }
 
     /**
-        * 解析 agent 和 model 信息 — 构建 ShellContext
+     * 解析 agent 和 model 信息 — 构建 ShellContext。
      */
     public static ShellContext resolveContext(String sessionID, String inputAgent,
                                                String inputProviderID, String inputModelID,

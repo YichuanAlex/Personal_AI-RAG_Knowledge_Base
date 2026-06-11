@@ -17,15 +17,15 @@ import org.springframework.stereotype.Component;
 import java.util.*;
 
 /**
-    * 压缩桥接层 — 连接引擎主循环与 CompactionPipeline 的中间层
-    * <p>
-    * 提供三个核心方法：
-    * - isOverflow(): 溢出检测（替代 SessionCompaction.isOverflow）
-    * - runPipeline(): 执行五层压缩管道并替换消息列表
-    * - postLoopPrune(): 后循环修剪
-    * <p>
-    * 所有方法内部先检查 usePipeline 开关：
-    * false 时返回 null 或委托旧系统，确保降级兼容
+ * 压缩桥接层 — 连接引擎主循环与 CompactionPipeline 的中间层。
+ * <p>
+ * 提供三个核心方法：
+ * - isOverflow(): 溢出检测（替代 SessionCompaction.isOverflow）
+ * - runPipeline(): 执行五层压缩管道并替换消息列表
+ * - postLoopPrune(): 后循环修剪
+ * <p>
+ * 所有方法内部先检查 usePipeline 开关：
+ * false 时返回 null 或委托旧系统，确保降级兼容。
  */
 @Component
 public class CompactBridge {
@@ -40,15 +40,16 @@ public class CompactBridge {
     // ===== 核心方法 =====
 
     /**
-        * 检测会话消息是否溢出（超限）
-        * <p>
-        * usePipeline=true 时使用 OverflowDetector（可配置阈值）；
-        * usePipeline=false 时委托旧 SessionCompaction.isOverflow()
-        * @param sessionId    会话 ID
-        * @param msgs         消息列表
-        * @param modelId      模型 ID
-        * @param lastFinished 上一条已完成的助手消息（旧系统需要）
-        * @return true=超限
+     * 检测会话消息是否溢出（超限）。
+     * <p>
+     * usePipeline=true 时使用 OverflowDetector（可配置阈值）；
+     * usePipeline=false 时委托旧 SessionCompaction.isOverflow()。
+     *
+     * @param sessionId    会话 ID
+     * @param msgs         消息列表
+     * @param modelId      模型 ID
+     * @param lastFinished 上一条已完成的助手消息（旧系统需要）
+     * @return true=超限
      */
     public boolean isOverflow(String sessionId, List<ChatMessage> msgs,
                                String modelId, MessageInfo lastFinished) {
@@ -56,8 +57,9 @@ public class CompactBridge {
     }
 
     /**
-        * 检测会话消息是否溢出（超限），按入口类型使用对应阈值
-        * @param entryPoint PRE_CHECK / POST_CHECK（PTL_ERROR 不用于溢出预检）
+     * 检测会话消息是否溢出（超限），按入口类型使用对应阈值。
+     *
+     * @param entryPoint PRE_CHECK / POST_CHECK（PTL_ERROR 不用于溢出预检）
      */
     public boolean isOverflow(String sessionId, List<ChatMessage> msgs,
                                String modelId, MessageInfo lastFinished,
@@ -82,8 +84,9 @@ public class CompactBridge {
     }
 
     /**
-        * Turn 开始前 PRE_CHECK：若 LLM 可见消息已溢出则执行压缩管道
-        * @return PipelineResult（已压缩），或 null（未开启管道 / 未溢出）
+     * Turn 开始前 PRE_CHECK：若 LLM 可见消息已溢出则执行压缩管道。
+     *
+     * @return PipelineResult（已压缩），或 null（未开启管道 / 未溢出）
      */
     public PipelineResult runPreCheckIfNeeded(String sessionId, String modelId) {
         CompactionConfig config = AgentRTProp.INSTANCE.getCompaction();
@@ -101,11 +104,12 @@ public class CompactBridge {
     }
 
     /**
-        * StepFinish / POST_CHECK 入口：Turn 完成后执行压缩管道
-        * <p>
-        * 调用方（如 AfterLoopHandler → MainLoopRunner COMPACT 分支）已确认需要压缩时直接调用
-        * 不再重复溢出检测（StepFinish 基于实际 token usage 判定）
-        * @return PipelineResult（已压缩），或 null（未开启管道）
+     * StepFinish / POST_CHECK 入口：Turn 完成后执行压缩管道。
+     * <p>
+     * 调用方（如 AfterLoopHandler → MainLoopRunner COMPACT 分支）已确认需要压缩时直接调用，
+     * 不再重复溢出检测（StepFinish 基于实际 token usage 判定）。
+     *
+     * @return PipelineResult（已压缩），或 null（未开启管道）
      */
     public PipelineResult runPostCheckCompaction(String sessionId, String modelId) {
         CompactionConfig config = AgentRTProp.INSTANCE.getCompaction();
@@ -119,8 +123,9 @@ public class CompactBridge {
     }
 
     /**
-        * POST_CHECK 条件触发：工具执行后检测溢出再压缩（与 SessionProcessor 一致）
-        * @return PipelineResult（已压缩），或 null（未开启管道 / 未溢出）
+     * POST_CHECK 条件触发：工具执行后检测溢出再压缩（与 SessionProcessor 一致）。
+     *
+     * @return PipelineResult（已压缩），或 null（未开启管道 / 未溢出）
      */
     public PipelineResult runPostCheckIfNeeded(String sessionId, String modelId) {
         CompactionConfig config = AgentRTProp.INSTANCE.getCompaction();
@@ -138,15 +143,16 @@ public class CompactBridge {
     }
 
     /**
-        * 执行五层压缩管道，保存压缩上下文，广播 SSE 事件
-        * <p>
-        * usePipeline=false 时返回 null，由调用方降级到旧系统
-        * 原始消息不再被替换，而是保存到 CompactService 供 LLM 读取路径拼接
-        * @param sessionId  会话 ID
-        * @param msgs       原始消息列表
-        * @param modelId    模型 ID
-        * @param entryPoint 入口类型（PRE_CHECK / POST_CHECK / PTL_ERROR）
-        * @return PipelineResult，或 null（usePipeline=false 时）
+     * 执行五层压缩管道，保存压缩上下文，广播 SSE 事件。
+     * <p>
+     * usePipeline=false 时返回 null，由调用方降级到旧系统。
+     * 原始消息不再被替换，而是保存到 CompactService 供 LLM 读取路径拼接。
+     *
+     * @param sessionId  会话 ID
+     * @param msgs       原始消息列表
+     * @param modelId    模型 ID
+     * @param entryPoint 入口类型（PRE_CHECK / POST_CHECK / PTL_ERROR）
+     * @return PipelineResult，或 null（usePipeline=false 时）
      */
     public PipelineResult runPipeline(String sessionId, List<ChatMessage> msgs,
                                        String modelId, EntryPoint entryPoint) {
@@ -196,12 +202,13 @@ public class CompactBridge {
     }
 
     /**
-        * 后循环修剪 — 清理旧的工具输出
-        * <p>
-        * 当前阶段无论 usePipeline 是否开启，都委托 SessionCompaction.prune()
-        * 因为管道本身不包含修剪逻辑（修剪是正交的独立功能）
-        * @param sessionId 会话 ID
-        * @param msgs      消息列表
+     * 后循环修剪 — 清理旧的工具输出。
+     * <p>
+     * 当前阶段无论 usePipeline 是否开启，都委托 SessionCompaction.prune()，
+     * 因为管道本身不包含修剪逻辑（修剪是正交的独立功能）。
+     *
+     * @param sessionId 会话 ID
+     * @param msgs      消息列表
      */
     public void postLoopPrune(String sessionId, List<ChatMessage> msgs) {
         // 修剪逻辑与压缩管道正交，当前统一委托旧系统
@@ -209,8 +216,8 @@ public class CompactBridge {
     }
 
     /**
-        * 清理 session 的熔断器资源
-        * 在 session 结束时调用
+     * 清理 session 的熔断器资源。
+     * 在 session 结束时调用。
      */
     public void removeSession(String sessionId) {
         pipelineFactory.removeSession(sessionId);
@@ -219,12 +226,12 @@ public class CompactBridge {
     // ===== USER 消息保底保障 =====
 
     /**
-        * 保证管道输出至少包含一条 USER 消息
-        * <p>
-        * L5 紧急降级可能在 PTL 重试循环中意外删除所有 USER 消息
-        * 导致 MainLoopRunner.scanMessageState() 找不到 lastUser 而中断
-        * 本方法在管道输出后检查：如果没有 USER 消息，从原始列表中
-        * 提取最后一条 USER 消息追加到结果末尾
+     * 保证管道输出至少包含一条 USER 消息。
+     * <p>
+     * L5 紧急降级可能在 PTL 重试循环中意外删除所有 USER 消息，
+     * 导致 MainLoopRunner.scanMessageState() 找不到 lastUser 而中断。
+     * 本方法在管道输出后检查：如果没有 USER 消息，从原始列表中
+     * 提取最后一条 USER 消息追加到结果末尾。
      */
     private List<ChatMessage> ensureUserMessagePreserved(List<ChatMessage> result, List<ChatMessage> original) {
         boolean hasUser = false;
@@ -259,10 +266,10 @@ public class CompactBridge {
     // ===== SSE 广播 =====
 
     /**
-        * 广播压缩上下文创建事件 — 通知前端压缩已完成
-        * <p>
-        * 原始消息不再被替换，前端通过 session.compact.created 事件
-        * 得知压缩已完成，可选择性刷新消息列表或显示压缩摘要
+     * 广播压缩上下文创建事件 — 通知前端压缩已完成。
+     * <p>
+     * 原始消息不再被替换，前端通过 session.compact.created 事件
+     * 得知压缩已完成，可选择性刷新消息列表或显示压缩摘要。
      */
     private void broadcastCompactCreatedEvent(String sessionId, CompactContext ctx) {
         try {
@@ -285,10 +292,10 @@ public class CompactBridge {
     // ===== RecoveryContext 填充（步骤 5.1） =====
 
     /**
-        * 构造 RecoveryContext — 从消息列表和其他数据源提取恢复上下文
-        * <p>
-        * 当前实现：sessionId + userQuery 从消息列表提取，currentPlan 从 SessionTodo 获取
-        * recentFiles / activeSkillNames / predefinedMemories 暂时为 null（后续迭代接入）
+     * 构造 RecoveryContext — 从消息列表和其他数据源提取恢复上下文。
+     * <p>
+     * 当前实现：sessionId + userQuery 从消息列表提取，currentPlan 从 SessionTodo 获取，
+     * recentFiles / activeSkillNames / predefinedMemories 暂时为 null（后续迭代接入）。
      */
     public RecoveryContext buildRecoveryContext(String sessionId, List<ChatMessage> msgs) {
         return RecoveryContext.builder()
@@ -303,7 +310,7 @@ public class CompactBridge {
     }
 
     /**
-        * 从消息列表反向查找最后一条 USER 消息的文本
+     * 从消息列表反向查找最后一条 USER 消息的文本。
      */
     private String findLastUserQuery(List<ChatMessage> msgs) {
         if (msgs == null || msgs.isEmpty()) return null;
@@ -326,7 +333,7 @@ public class CompactBridge {
     }
 
     /**
-        * 从 SessionTodo 获取当前计划文本
+     * 从 SessionTodo 获取当前计划文本。
      */
     private String findCurrentPlan(String sessionId) {
         try {

@@ -1,7 +1,7 @@
 package com.winning.ihs.agentrt.core.config;
 
 /**
-    * Bundle Git 分发配置
+ * Bundle Git 分发配置 — 对应 TS ConfigBundle.Item.git。
  */
 public class BundleGitConfig {
     private String url;

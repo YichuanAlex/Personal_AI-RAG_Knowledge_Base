@@ -4,7 +4,7 @@ import com.winning.ihs.agentrt.msg.core.ChatMessage;
 
 import java.util.List;
 
-/** 输入类型 */
+/** 输入类型 — 对应 TS EnsureTitleInput */
 public class EnsureTitleInput {
     public String sessionID;
     public List<ChatMessage> history;

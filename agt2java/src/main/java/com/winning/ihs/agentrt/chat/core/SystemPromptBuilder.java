@@ -18,11 +18,6 @@ import com.winning.ihs.agentrt.chat.resolve.A2uiPrompt;
 import com.winning.ihs.agentrt.chat.resolve.SystemPrompt;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.mcpsdk.McpClientService;
-import com.winning.ihs.agentrt.core.config.DatasourceConfig;
-import com.winning.ihs.agentrt.tools.db.DbDialect;
-import com.winning.ihs.agentrt.tools.db.DbScopeResolver;
-import com.winning.ihs.agentrt.tools.db.DbScopeResult;
-import com.winning.ihs.agentrt.rest.loader.RestToolService;
 
 import java.util.ArrayList;
 import java.util.Date;
@@ -30,36 +25,30 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
-    * 系统提示构建器 — 组装 LLM 系统提示内容
-    * 从 LoopTurn.java 提取：buildSystemPrompt()、buildReminder()、loadInstructionPrompt()
+ * 系统提示构建器 — 组装 LLM 系统提示内容。
+ *
+ * 从 LoopTurn.java 提取：buildSystemPrompt()、buildReminder()、loadInstructionPrompt()。
  */
 public class SystemPromptBuilder {
 
     private static final Logger log = LoggerFactory.getLogger(SystemPromptBuilder.class); // 日志器
 
     /**
-        * 构建完整的系统提示字符串
-        * @param template          PromptTemplate（含 agent 和系统提示基础）
-        * @param modelId           模型 ID
-        * @param extraSystemPrompt 额外的系统提示内容
-        * @return 完整的系统提示字符串
+     * 构建完整的系统提示字符串。
+     *
+     * @param template          PromptTemplate（含 agent 和系统提示基础）
+     * @param modelId           模型 ID
+     * @param extraSystemPrompt 额外的系统提示内容
+     * @return 完整的系统提示字符串
      */
     public static String buildSystemPrompt(PromptTemplate template, String modelId, String extraSystemPrompt) {
-        return String.join("\n\n", buildSystemPromptSegments(template, modelId, extraSystemPrompt, null));
+        return String.join("\n\n", buildSystemPromptSegments(template, modelId, extraSystemPrompt));
     }
 
     /**
-        * 分段构建 system prompt — 身份段与环境/指令段分离
+     * 分段构建 system prompt — 身份段与环境/指令段分离，对齐 TS LlmClientCore。
      */
     public static List<String> buildSystemPromptSegments(PromptTemplate template, String modelId, String extraSystemPrompt) {
-        return buildSystemPromptSegments(template, modelId, extraSystemPrompt, null);
-    }
-
-    /**
-        * 分段构建 system prompt — 可传入 ToolResolveResult 以避免重复 MCP 工具发现
-     */
-    public static List<String> buildSystemPromptSegments(PromptTemplate template, String modelId,
-                                                         String extraSystemPrompt, ToolResolveResult toolContext) {
         List<String> segments = new ArrayList<>();
         AgentInfo agent = AgentService.INSTANCE.getAgent(template.getAgentName());
 
@@ -69,12 +58,12 @@ public class SystemPromptBuilder {
             segments.add(identity);
         }
 
-        String context = buildContextSegment(template, modelId, extraSystemPrompt, agent, toolContext);
+        String context = buildContextSegment(template, modelId, extraSystemPrompt, agent);
         if (context != null && !context.isBlank()) {
             segments.add(context);
         }
 
-        // A2UI 通道规则 + 表单 catalog
+        // A2UI 通道规则 + 表单 catalog（对齐 TS LoopTurn systemA2ui）
         for (String a2uiSegment : A2uiPrompt.instructions(agent)) {
             if (a2uiSegment != null && !a2uiSegment.isBlank()) {
                 segments.add(a2uiSegment);
@@ -102,8 +91,7 @@ public class SystemPromptBuilder {
         return String.join("\n\n", providerPrompt);
     }
 
-    private static String buildContextSegment(PromptTemplate template, String modelId, String extraSystemPrompt,
-                                              AgentInfo agent, ToolResolveResult toolContext) {
+    private static String buildContextSegment(PromptTemplate template, String modelId, String extraSystemPrompt, AgentInfo agent) {
         StringBuilder sb = new StringBuilder();
         sb.append(String.join("\n\n", SystemPrompt.provider(modelId)));
         sb.append("\n\n");
@@ -123,10 +111,8 @@ public class SystemPromptBuilder {
         sb.append("  date: ").append(new Date()).append("\n");
         sb.append("</env>");
         sb.append(buildDgSpaceBlock());
-        sb.append(buildDatasourcesBlock());
         sb.append(buildAvatarConflictPolicyBlock(agent));
-        sb.append(buildMcpUsageBlock(toolContext));
-        sb.append(buildRestUsageBlock());
+        sb.append(buildMcpUsageBlock());
 
         if (extraSystemPrompt != null && !extraSystemPrompt.isBlank()) {
             sb.append("\n\n<patient-context>\n").append(extraSystemPrompt).append("\n</patient-context>");
@@ -192,43 +178,6 @@ public class SystemPromptBuilder {
         return sb.toString();
     }
 
-    static String buildDatasourcesBlock() {
-        DbScopeResult scope = DbScopeResolver.resolveForRequest();
-        if (!scope.hasAny()) {
-            return "";
-        }
-        boolean zh = "zh".equalsIgnoreCase(AgentRTProp.INSTANCE.getLanguage());
-        StringBuilder sb = new StringBuilder("\n\n<datasources>\n");
-        sb.append("  count: ").append(scope.datasources().size()).append("\n");
-        sb.append("  default: ").append(scope.defaultName()).append("\n");
-        sb.append("  selected: ").append(scope.effectiveName()).append("\n");
-        sb.append("  scope: ").append(scope.scopeKey()).append("\n");
-        if (zh) {
-            sb.append("  note: db_query 默认使用 selected 数据源；用户可在前台切换或口头要求切换；")
-                    .append("同名数据源按 avatar > doppel-shared > agent > system 覆盖。\n");
-        } else {
-            sb.append("  note: db_query uses the selected datasource by default; user may switch in UI or by asking; ")
-                    .append("same-name entries override in order avatar > doppel-shared > agent > system.\n");
-        }
-        for (var entry : scope.datasources().entrySet()) {
-            String name = entry.getKey();
-            DatasourceConfig config = entry.getValue();
-            DbDialect.Type dialect = DbDialect.detect(config);
-            sb.append("  - name: ").append(name).append("\n");
-            sb.append("    dialect: ").append(DbDialect.label(dialect)).append("\n");
-            if (config.getDatabase() != null && !config.getDatabase().isBlank()) {
-                sb.append("    database: ").append(config.getDatabase()).append("\n");
-            }
-            String purpose = scope.purposes().get(name);
-            if (purpose != null && !purpose.isBlank()) {
-                sb.append("    purpose: ").append(purpose).append("\n");
-            }
-            sb.append("    sql_hint: ").append(DbDialect.sqlHint(dialect, zh)).append("\n");
-        }
-        sb.append("</datasources>");
-        return sb.toString();
-    }
-
     static String buildAvatarConflictPolicyBlock(AgentInfo agent) {
         if (!AvatarHelper.isAvatar(agent)) {
             return "";
@@ -238,35 +187,20 @@ public class SystemPromptBuilder {
 
     /** MCP 连接与调用说明 — 搜索模式下注入 server 概要 + mcp_search/mcp_call 工作流 */
     static String buildMcpUsageBlock() {
-        return buildMcpUsageBlock(null);
-    }
-
-    static String buildMcpUsageBlock(ToolResolveResult toolContext) {
         if (McpClientService.INSTANCE == null) {
             return "";
         }
         int mcpToolCount;
-        boolean mcpSearchMode;
-        if (toolContext != null) {
-            mcpToolCount = toolContext.mcpToolCount();
-            mcpSearchMode = toolContext.mcpSearchMode();
-        } else {
-            try {
-                mcpToolCount = McpClientService.INSTANCE.getToolCount();
-            } catch (Exception e) {
-                return "";
-            }
-            int threshold = AgentRTProp.INSTANCE.getMcpSearchThreshold();
-            mcpSearchMode = mcpToolCount >= threshold;
+        try {
+            mcpToolCount = McpClientService.INSTANCE.getToolCallbacks().size();
+        } catch (Exception e) {
+            return "";
         }
-        return buildMcpUsageBlock(mcpToolCount, mcpSearchMode);
-    }
-
-    private static String buildMcpUsageBlock(int mcpToolCount, boolean mcpSearchMode) {
         if (mcpToolCount <= 0) {
             return "";
         }
-        if (mcpSearchMode) {
+        int threshold = AgentRTProp.INSTANCE.getMcpSearchThreshold();
+        if (mcpToolCount >= threshold) {
             return "\n\n" + McpClientService.INSTANCE.buildServerSummary();
         }
         boolean zh = "zh".equalsIgnoreCase(AgentRTProp.INSTANCE.getLanguage());
@@ -283,32 +217,6 @@ public class SystemPromptBuilder {
                 + "Invoke the prefixed name directly; bare names like consultation_* are not registered.\n"
                 + "Use mcp_status for connection health.\n"
                 + "</mcp_tools>";
-    }
-
-    /** Rest Catalog 分区概要 — 搜索模式下注入，对齐 MCP buildServerSummary */
-    static String buildRestUsageBlock() {
-        if (RestToolService.INSTANCE == null || !RestToolService.INSTANCE.isActive()) {
-            return "";
-        }
-        int restToolCount = RestToolService.INSTANCE.getEstimatedToolCount();
-        if (restToolCount <= 0) {
-            return "";
-        }
-        int threshold = AgentRTProp.INSTANCE.getRestSearchThreshold();
-        if (restToolCount >= threshold) {
-            return "\n\n" + RestToolService.INSTANCE.buildPartitionSummary();
-        }
-        boolean zh = "zh".equalsIgnoreCase(AgentRTProp.INSTANCE.getLanguage());
-        if (zh) {
-            return "\n\n<rest_tools>\n"
-                    + "Akso REST Catalog 已加载（约 " + restToolCount + " 个操作），工具以 {partition}__{group}__{operationId} 注册。\n"
-                    + "请直接调用 tool_key，或使用 rest_status 查看状态。\n"
-                    + "</rest_tools>";
-        }
-        return "\n\n<rest_tools>\n"
-                + "Akso REST catalog loaded (~" + restToolCount + " operations). Tools use {partition}__{group}__{operationId}.\n"
-                + "Invoke tool_key directly, or use rest_status for health.\n"
-                + "</rest_tools>";
     }
 
     private static String buildAgentIdentityGuard(String agentName) {
@@ -332,9 +240,10 @@ public class SystemPromptBuilder {
     }
 
     /**
-        * 构建周期性提醒消息
-        * @param modelId 模型 ID
-        * @return 提醒消息字符串
+     * 构建周期性提醒消息。
+     *
+     * @param modelId 模型 ID
+     * @return 提醒消息字符串
      */
     public static String buildReminder(String modelId) {
         return "<reminder>\nCurrent environment:\n  model: " + modelId +
@@ -345,8 +254,9 @@ public class SystemPromptBuilder {
     }
 
     /**
-        * 从工作目录加载指令文件（AGENTS.md、CLAUDE.md 等）
-        * @return 指令文件内容，没有找到则返回空字符串
+     * 从工作目录加载指令文件（AGENTS.md、CLAUDE.md 等）。
+     *
+     * @return 指令文件内容，没有找到则返回空字符串
      */
     public static String loadInstructionPrompt() {
         String cwd = Instance.directory();

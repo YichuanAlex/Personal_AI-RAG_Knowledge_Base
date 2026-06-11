@@ -4,8 +4,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
-    * 交互输出格式化器 — formatOutput / formatQuestionOutput / formatSurfaceOutput / getTypeHint / stringify
-    * 从 ResumeWorker 提取
+ * 交互输出格式化器 — formatOutput / formatQuestionOutput / formatSurfaceOutput / getTypeHint / stringify。
+ * 从 ResumeWorker 提取。
  */
 class InteractionOutputFormatter {
 
@@ -28,7 +28,7 @@ class InteractionOutputFormatter {
     }
 
     /**
-        * 格式化问题回复输出
+     * 格式化问题回复输出 — 对应 TS ResumeWorker.formatOutput "question" 分支。
      */
     static String formatQuestionOutput(InteractRequest req, Map<String, Object> data) {
         Map<String, Object> payload = req.getPayload() != null ? req.getPayload() : Map.of();
@@ -97,7 +97,7 @@ class InteractionOutputFormatter {
     }
 
     /**
-        * 格式化表面回复输出
+     * 格式化表面回复输出 — 对应 TS ResumeWorker.formatOutput "surface" 分支。
      */
     static String formatSurfaceOutput(Map<String, Object> data) {
         List<String> parts = new java.util.ArrayList<>();

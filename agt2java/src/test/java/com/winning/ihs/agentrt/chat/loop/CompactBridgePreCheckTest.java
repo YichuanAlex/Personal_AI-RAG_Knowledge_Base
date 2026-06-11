@@ -27,7 +27,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 /**
-    * CompactBridge PRE_CHECK 集成测试
+ * CompactBridge PRE_CHECK 集成测试。
  */
 class CompactBridgePreCheckTest {
 

@@ -2,7 +2,7 @@ package com.winning.ihs.agentrt.chat.input;
 
 import java.util.List;
 
-/** Prompt 入口输入 */
+/** Prompt 入口输入 — 对应 TS PromptEntry PromptInput */
 public class PromptEntryInput {
     public String sessionID;
     public String userContent;

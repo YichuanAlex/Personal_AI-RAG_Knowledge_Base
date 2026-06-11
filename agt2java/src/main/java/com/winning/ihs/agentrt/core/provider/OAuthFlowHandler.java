@@ -19,8 +19,8 @@ import java.security.SecureRandom;
 import java.time.Instant;
 import java.util.Map;
 /**
-    * OAuth 认证流程处理器，负责构建授权 URL、处理回调以及令牌存储
-    * 支持 authorize → callback → token 存储 → refresh 完整 OAuth 流程
+ * OAuth 认证流程处理器，负责构建授权 URL、处理回调以及令牌存储。
+ * 支持 authorize → callback → token 存储 → refresh 完整 OAuth 流程。
  */
 class OAuthFlowHandler {
     private static final Logger log = LoggerFactory.getLogger(OAuthFlowHandler.class); // 日志记录器

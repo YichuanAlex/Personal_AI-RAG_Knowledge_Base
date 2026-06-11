@@ -6,7 +6,9 @@ import org.junit.jupiter.api.*;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
-    * Tests ExternalDirectory.isAllowed for path permission checking
+ * Mirrors TS test/tool/external-directory.test.ts 1:1.
+ *
+ * Tests ExternalDirectory.isAllowed for path permission checking.
  */
 class ExternalDirectoryTest {
 

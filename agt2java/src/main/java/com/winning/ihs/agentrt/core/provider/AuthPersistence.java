@@ -3,6 +3,7 @@ package com.winning.ihs.agentrt.core.provider;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -10,8 +11,8 @@ import java.time.Instant;
 import java.util.Map;
 
 /**
-    * Provider 认证持久化 — 将 AuthState 序列化到 provider-auth.json 文件
-    * 从 ProviderAuthManager 提取出来的独立持久化逻辑类
+ * Provider 认证持久化 — 将 AuthState 序列化到 provider-auth.json 文件。
+ * 从 ProviderAuthManager 提取出来的独立持久化逻辑类。
  */
 class AuthPersistence {
 

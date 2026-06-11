@@ -4,14 +4,17 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
-       * 内置智能体默认配置组装
-       * 各智能体定义已拆分为独立类（BuildAgent/PlanAgent/AskAgent 等）
-       * 每个 XxxAgent.build() 显式声明全部字段（tools/mcp/skills/a2ui 等）
-       * 本类仅负责组装，不再做默认策略回填
-       * 语言切换由 AgentRTProp.language 控制
+ * 内置智能体默认配置组装 — mirrors TS AgentDefaults.buildMap() 1:1。
+ *
+ * 各智能体定义已拆分为独立类（BuildAgent/PlanAgent/AskAgent 等），
+ * 每个 XxxAgent.build() 显式声明全部字段（tools/mcp/skills/a2ui 等），
+ * 本类仅负责组装，不再做默认策略回填。
+ * 语言切换由 AgentRTProp.language 控制。
  */
 public class AgentDefaults {
 
+    /** 构建内置智能体默认配置映射 — 对应 TS AgentDefaults.buildMap()
+     * @return 包含8个内置智能体名称→AgentInfo 的映射 */
     public static Map<String, AgentInfo> buildMap() {
         Map<String, AgentInfo> map = new LinkedHashMap<>(); // 有序映射，保持智能体注册顺序
 

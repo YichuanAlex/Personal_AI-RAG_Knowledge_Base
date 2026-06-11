@@ -1,8 +1,8 @@
 package com.winning.ihs.agentrt.core.permiss;
 
 /**
-    * 请求中的工具引用
-    * 标识权限请求关联的工具调用位置
+ * 请求中的工具引用 — 对应 TS 端 PermissionRequest.tool。
+ * 标识权限请求关联的工具调用位置。
  */
 public class ToolRef {
     private String messageID;  // 关联的消息 ID

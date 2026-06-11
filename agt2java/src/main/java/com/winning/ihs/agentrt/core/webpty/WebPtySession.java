@@ -1,8 +1,8 @@
 package com.winning.ihs.agentrt.core.webpty;
 
 /**
-    * WebPTY 会话数据类
-    * 描述单个 PTY 终端会话的元数据和状态
+ * WebPTY 会话数据类 — 对应 TS webpty/WebPtySession.ts 1:1。
+ * 描述单个 PTY 终端会话的元数据和状态。
  */
 public class WebPtySession {
     private String sessionID;                  // 会话唯一标识

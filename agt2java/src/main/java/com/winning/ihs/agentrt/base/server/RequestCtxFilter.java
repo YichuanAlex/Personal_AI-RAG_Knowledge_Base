@@ -1,6 +1,5 @@
 package com.winning.ihs.agentrt.base.server;
 
-import com.winning.ihs.agentrt.autoconfigure.AgentRTProperties;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -17,20 +16,13 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
-    * 每个 HTTP 请求绑定 userId/sessionId
+ * 每个 HTTP 请求绑定 userId/sessionId — 对齐 TS Server.registerRequestContext。
  */
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE + 3)
 public class RequestCtxFilter extends OncePerRequestFilter {
 
-    private static final String LEGACY_GATEWAY_PREFIX = "/agentrt";
     private static final Pattern SESSION_PATH = Pattern.compile("/session/([^/]+)");
-
-    private final AgentRTProperties agentRTProperties;
-
-    public RequestCtxFilter(AgentRTProperties agentRTProperties) {
-        this.agentRTProperties = agentRTProperties;
-    }
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
@@ -66,9 +58,8 @@ public class RequestCtxFilter extends OncePerRequestFilter {
         }
     }
 
-    private String resolveSessionId(HttpServletRequest request) {
-        String path = stripPrefix(request.getRequestURI());
-        Matcher matcher = SESSION_PATH.matcher(path);
+    private static String resolveSessionId(HttpServletRequest request) {
+        Matcher matcher = SESSION_PATH.matcher(request.getRequestURI());
         if (matcher.find()) {
             return matcher.group(1);
         }
@@ -77,20 +68,8 @@ public class RequestCtxFilter extends OncePerRequestFilter {
         return (sid == null || sid.isBlank()) ? null : sid;
     }
 
-    private String stripPrefix(String uri) {
-        if (uri == null) {
-            return "";
-        }
-        String base = agentRTProperties.normalizedBasePath();
-        if (!base.isEmpty() && uri.startsWith(base)) {
-            String rest = uri.substring(base.length());
-            return rest.isEmpty() ? "/" : rest;
-        }
-        // S3：网关仍带 /agentrt 前缀时兼容 strip
-        if (uri.startsWith(LEGACY_GATEWAY_PREFIX)) {
-            String rest = uri.substring(LEGACY_GATEWAY_PREFIX.length());
-            return rest.isEmpty() ? "/" : rest;
-        }
-        return uri;
+    private static String stripPrefix(String uri) {
+        if (uri == null) return "";
+        return uri.startsWith("/agentrt") ? uri.substring("/agentrt".length()) : uri;
     }
 }

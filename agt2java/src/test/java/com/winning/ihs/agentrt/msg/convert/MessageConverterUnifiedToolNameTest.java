@@ -15,9 +15,10 @@ import com.winning.ihs.agentrt.base.model.MessagePart;
 import com.winning.ihs.agentrt.msg.core.MsgPartType;
 import com.winning.ihs.agentrt.msg.part.ToolState;
 
+
 /**
-    * 验证 MessageConverter 使用统一工具名（不再需要 compat 映射）
-    * 工具名现在前后端一致：webfetch, websearch, multiedit, askquestion
+ * 验证 MessageConverter 使用统一工具名（不再需要 compat 映射）。
+ * 工具名现在前后端一致：webfetch, websearch, multiedit, askquestion。
  */
 class MessageConverterUnifiedToolNameTest {
 

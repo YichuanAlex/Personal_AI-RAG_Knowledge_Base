@@ -1,6 +1,5 @@
 package com.winning.ihs.agentrt.core.bundle;
 
-import com.winning.ihs.agentrt.core.agents.AgentInfo;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.config.McpConfig;
 import com.winning.ihs.agentrt.core.dgspace.DgSpaceRuntimeContext;
@@ -16,7 +15,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
 /**
-    * 数字空间 v3 — 按会话 Scope 加载并缓存 ScopedBundle
+ * 数字空间 v3 — 按会话 Scope 加载并缓存 ScopedBundle。
  */
 @Service
 public class BundleScopeService {
@@ -57,37 +56,20 @@ public class BundleScopeService {
         });
     }
 
-    public ScopedBundle getBundleForAgent(AgentInfo agent) {
-        return getBundle(DgSpaceRuntimeContext.resolveBundleRefsForAgent(agent));
-    }
-
     public Set<String> getCurrentMcpServerNames() {
         return getCurrentBundle().mcpServerNames();
     }
 
-    public Set<String> getMcpServerNamesForAgent(AgentInfo agent) {
-        return getBundleForAgent(agent).mcpServerNames();
-    }
-
-    /** 连接当前 Scope 内（含 platform YAML）尚未连接的 MCP */
+    /** 连接当前 Scope 内（含 platform YAML）尚未连接的 MCP。 */
     public void ensureScopeMcpsConnected() {
-        ensureScopeMcpsConnected(null);
-    }
-
-    /** 连接 Scope 内 MCP；传入 agent 时保证扫描 {@code agents/{id}/.agent/mcp/} */
-    public void ensureScopeMcpsConnected(AgentInfo agent) {
         if (McpClientService.INSTANCE == null) {
             return;
         }
-        ScopedBundle bundle = agent != null ? getBundleForAgent(agent) : getCurrentBundle();
-        if (bundle.mcps().isEmpty()) {
-            log.warn("No MCP definitions in scope scopeKey={} (agent={})",
-                    bundle.scopeKey(), agent != null ? agent.getName() : "-");
-        }
+        ScopedBundle bundle = getCurrentBundle();
         for (BundleMcpLoader.McpResource resource : bundle.mcps()) {
             String name = resource.name();
             McpConfig config = resource.config();
-            AgentRTProp.INSTANCE.getMcp().put(name, config);
+            AgentRTProp.INSTANCE.getMcp().putIfAbsent(name, config);
             if (!config.isEnabled()) {
                 McpClientService.INSTANCE.getStatusMap().putIfAbsent(name, "disabled");
                 continue;

@@ -19,8 +19,8 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
-    * L2SnipCompact (L2 逐条截断) 单元测试
-    * 适配新版 L2SnipCompact.compact(messages, currentTokenCount, modelTokenLimit) 签名
+ * L2SnipCompact (L2 逐条截断) 单元测试。
+ * 适配新版 L2SnipCompact.compact(messages, currentTokenCount, modelTokenLimit) 签名。
  */
 class L2SnipCompactTest {
 

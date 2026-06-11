@@ -3,8 +3,8 @@ package com.winning.ihs.agentrt.core.config;
 import java.util.Map;
 
 /**
-    * 基础设施配置绑定器 — datasources/server/deployment
-    * 从 YamlBinder 提取
+ * 基础设施配置绑定器 — datasources/server/deployment。
+ * 从 YamlBinder 提取。
  */
 class InfraConfigBinder {
 
@@ -18,13 +18,9 @@ class InfraConfigBinder {
                 DatasourceConfig dc = new DatasourceConfig();
                 if (m.get("host") instanceof String s) dc.setHost(s);
                 if (m.get("port") instanceof Number n) dc.setPort(n.intValue());
-                if (m.get("username") instanceof String s) dc.setUser(s);
-                else if (m.get("user") instanceof String s) dc.setUser(s);
+                if (m.get("user") instanceof String s) dc.setUser(s);
                 if (m.get("password") instanceof String s) dc.setPassword(s);
                 if (m.get("database") instanceof String s) dc.setDatabase(s);
-                if (m.get("url") instanceof String s) dc.setJdbcUrl(s);
-                if (m.get("driver-class-name") instanceof String s) dc.setDriverClassName(s);
-                else if (m.get("driverClassName") instanceof String s) dc.setDriverClassName(s);
                 props.getDatasources().put(entry.getKey(), dc);
             }
         }
@@ -59,8 +55,8 @@ class InfraConfigBinder {
     }
 
     /**
-        * 绑定主存储配置 — store: db|disk 优先；无 store 时从 deployment 映射
-        * 绑定后同步 deployment.mode 以保持 API 兼容
+     * 绑定主存储配置 — store: db|disk 优先；无 store 时从 deployment 映射。
+     * 绑定后同步 deployment.mode 以保持 API 兼容。
      */
     static void bindStore(AgentRTProp props, Map<String, Object> root) {
         Object storeObj = root.get("store");

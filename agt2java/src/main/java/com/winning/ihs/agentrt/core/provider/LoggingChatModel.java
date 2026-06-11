@@ -14,8 +14,8 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
-    * ChatModel 装饰器 — 记录每次 LLM 调用的输入摘要和响应摘要
-    * 由 logs.llm.chatModel 配置开关控制，默认关闭
+ * ChatModel 装饰器 — 记录每次 LLM 调用的输入摘要和响应摘要。
+ * 由 logs.llm.chatModel 配置开关控制，默认关闭。
  */
 public class LoggingChatModel implements ChatModel {
 

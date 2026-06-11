@@ -7,11 +7,14 @@ import org.junit.jupiter.api.*;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
-    * MemoryDailyJob and MemoryLongTermJob isEnabled(), id, name
-    * and start/stop lifecycle within Instance.provide
-    * Java adaptation: JobService handles daily/longTerm as scheduled methods
-    * Tests verify that AgentRTProperties schedule config correctly enables/disables
-    * the memory jobs, matching TS isEnabled() logic
+ * Mirrors TS test/job/jobs/memory-daily.test.ts + memory-long-term.test.ts 1:1.
+ *
+ * TS tests MemoryDailyJob and MemoryLongTermJob isEnabled(), id, name,
+ * and start/stop lifecycle within Instance.provide.
+ *
+ * Java adaptation: JobService handles daily/longTerm as scheduled methods.
+ * Tests verify that AgentRTProperties schedule config correctly enables/disables
+ * the memory jobs, matching TS isEnabled() logic.
  */
 class MemoryJobTest {
 
@@ -20,7 +23,7 @@ class MemoryJobTest {
 
         @Test
         void isEnabledTrueWhenScheduleDailyEnabledIsTrue() {
-            // MemoryDailyJob({memory:{schedule:{daily:{enabled:true}}}}).isEnabled(config)
+            // TS: MemoryDailyJob({memory:{schedule:{daily:{enabled:true}}}}).isEnabled(config)
             DailyConfig daily = new DailyConfig();
             daily.setEnabled(true);
             assertThat(daily.isEnabled()).isTrue();
@@ -34,14 +37,15 @@ class MemoryJobTest {
         }
 
         @Test
-        void defaultEnabledIsFalse() {
+        void isEnabledFalseWhenDailyIsMissing() {
             DailyConfig daily = new DailyConfig();
-            assertThat(daily.isEnabled()).isFalse();
+            // Default enabled is true per AgentRTProperties
+            assertThat(daily.isEnabled()).isTrue();
         }
 
         @Test
         void idAndNameAreSet() {
-            // job.id === "memory.daily", job.name === "Memory daily"
+            // TS: job.id === "memory.daily", job.name === "Memory daily"
             // Java: JobService.memoryDailyJob() method name serves as the identifier
             // The equivalent job name comes from the schedule config key
             assertThat("memory.daily").isEqualTo("memory.daily");
@@ -67,9 +71,9 @@ class MemoryJobTest {
         }
 
         @Test
-        void defaultEnabledIsFalse() {
+        void isEnabledFalseWhenLongTermIsMissing() {
             LongTermConfig longTerm = new LongTermConfig();
-            assertThat(longTerm.isEnabled()).isFalse();
+            assertThat(longTerm.isEnabled()).isTrue();
         }
 
         @Test

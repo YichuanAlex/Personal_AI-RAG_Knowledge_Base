@@ -4,16 +4,18 @@ import java.util.List;
 import java.util.Set;
 
 /**
-    * 上下文压缩配置 — 控制对话历史自动压缩与裁剪行为
-    * 配置层级:
-    * overflow     — 溢出检测阈值（入口 A/B）
-    * toolBudget   — L1 工具结果预算
-    * snip         — L2 逐条截断
-    * micro        — L3 微压缩
-    * autoCompact  — L4 自动摘要
-    * emergency    — L5 紧急降级
-    * recovery     — 恢复管道
-    * quality      — 质量校验
+ * 上下文压缩配置 — 控制对话历史自动压缩与裁剪行为。
+ * 镜像 TS ConfigInfoCompaction，并扩展为完整的五层管道配置。
+ *
+ * 配置层级:
+ *   overflow     — 溢出检测阈值（入口 A/B）
+ *   toolBudget   — L1 工具结果预算
+ *   snip         — L2 逐条截断
+ *   micro        — L3 微压缩
+ *   autoCompact  — L4 自动摘要
+ *   emergency    — L5 紧急降级
+ *   recovery     — 恢复管道
+ *   quality      — 质量校验
  */
 public class CompactionConfig {
 

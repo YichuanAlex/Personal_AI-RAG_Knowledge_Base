@@ -10,14 +10,17 @@ import java.util.concurrent.atomic.AtomicReference;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
-    * session.started event emission when session is created
-    * and verifies that started event is emitted before updated event
-    * Java adaptation: Bus.publish + Bus.subscribe for event handling
-    * Session event types are defined in BusEvent.Definition constants
+ * Mirrors TS test/session/session.test.ts 1:1.
+ *
+ * TS tests session.started event emission when session is created,
+ * and verifies that started event is emitted before updated event.
+ *
+ * Java adaptation: Bus.publish + Bus.subscribe for event handling.
+ * Session event types are defined in BusEvent.Definition constants.
  */
 class SessionTest {
 
-    // Session.Event.Created and Session.Event.Updated
+    // TS defines Session.Event.Created and Session.Event.Updated
     // Java: these map to BusEvent.Definition instances
     private static final BusEvent.Definition<SessionEventInfo> SESSION_CREATED =
             BusEvent.define("session.created", SessionEventInfo.class);
@@ -35,7 +38,7 @@ class SessionTest {
                 receivedEvent.set(event);
             });
 
-            // Publish a session.created event
+            // Publish a session.created event — mirrors TS Session.create()
             Session session = new Session();
             session.setId("test-session-id");
             session.setProjectId("test-project");
@@ -70,7 +73,7 @@ class SessionTest {
                 events.add("updated");
             });
 
-            // Publish started then updated
+            // Publish started then updated — mirrors TS: create session → started fires, then updated
             Bus.publish(SESSION_CREATED, new SessionEventInfo("s1", "p1", "/d", "t"));
             Bus.publish(SESSION_UPDATED, new SessionEventInfo("s1", "p1", "/d", "t"));
 
@@ -83,6 +86,6 @@ class SessionTest {
         }
     }
 
-    /** Simple session event info */
+    /** Simple session event info — mirrors TS Session.Info */
     record SessionEventInfo(String id, String projectID, String directory, String title) {}
 }

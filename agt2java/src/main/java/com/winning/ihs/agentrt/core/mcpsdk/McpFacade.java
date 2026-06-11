@@ -6,11 +6,12 @@ import java.util.List;
 import java.util.Map;
 
 /**
-    * MCP 门面服务 — 统一入口，合并原 MCP + McpClientManager + McpPrompts + McpResources 的委托层
-    * 消除三层委托，对外提供统一的 MCP 服务端管理、工具/提示/资源聚合接口
-    * 所有方法委托给 McpClientService.INSTANCE 执行
-    * 原 TS 版拆分为 4 个模块（MCP, McpClientManager, McpPrompts, McpResources）
-    * Java 版合并为单一 @Service，消除三层委托
+ * MCP 门面服务 — 统一入口，合并原 MCP + McpClientManager + McpPrompts + McpResources 的委托层。
+ * 消除三层委托，对外提供统一的 MCP 服务端管理、工具/提示/资源聚合接口。
+ * 所有方法委托给 McpClientService.INSTANCE 执行。
+ *
+ * 原 TS 版拆分为 4 个模块（MCP, McpClientManager, McpPrompts, McpResources），
+ * Java 版合并为单一 @Service，消除三层委托。
  */
 @Service
 public class McpFacade {

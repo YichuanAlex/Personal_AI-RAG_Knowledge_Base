@@ -14,8 +14,8 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 
 /**
-    * RestClient HTTP 拦截器 — 记录发送给 LLM API 的原始请求和响应 JSON
-    * 由 logs.llm.http 配置开关控制，默认关闭
+ * RestClient HTTP 拦截器 — 记录发送给 LLM API 的原始请求和响应 JSON。
+ * 由 logs.llm.http 配置开关控制，默认关闭。
  */
 public class LoggingInterceptor implements ClientHttpRequestInterceptor {
 

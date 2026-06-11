@@ -24,7 +24,6 @@ import com.winning.ihs.agentrt.chat.core.PromptService;
 import com.winning.ihs.agentrt.chat.core.PromptTemplate;
 import com.winning.ihs.agentrt.chat.core.SystemPromptBuilder;
 import com.winning.ihs.agentrt.chat.core.ToolResolver;
-import com.winning.ihs.agentrt.chat.core.ToolResolveResult;
 import com.winning.ihs.agentrt.sess.content.PlanTransitionStore;
 import com.winning.ihs.agentrt.sess.content.SessionTodo;
 import com.winning.ihs.agentrt.msg.convert.MessageConverter;
@@ -44,16 +43,19 @@ import com.winning.ihs.agentrt.base.model.MessagePart;
 import com.winning.ihs.agentrt.msg.core.MsgPartBuilder;
 import com.winning.ihs.agentrt.msg.core.MsgPartType;
 
+
 /**
-    * 正常轮次执行
-    * 系统提示构建已分离到 SystemPromptBuilder，工具解析已分离到 ToolResolver
+ * 正常轮次执行 — 对应 TS LoopTurn.ts 1:1。
+ *
+ * 系统提示构建已分离到 SystemPromptBuilder，工具解析已分离到 ToolResolver。
  */
 public class LLMLoopTurn {
 
     private static final Logger log = LoggerFactory.getLogger(LLMLoopTurn.class);
 
+
     /**
-        * 运行一次正常的 LLM 轮次
+     * 运行一次正常的 LLM 轮次 — 对应 TS LoopTurn.runMainTurn(input)。
      */
     public static TurnResult runMainTurn(RunMainTurnInput input) {
         String sessionId = input.sessionID;
@@ -108,15 +110,8 @@ public class LLMLoopTurn {
         GlobalBus.INSTANCE.broadcast("message.updated", messageEvent);
 
         // 3. 解析工具
-        long toolResolveStart = System.nanoTime();
-        ToolResolveResult toolResult = ToolResolver.resolveToolCallbacksWithMeta(
+        List<ToolCallback> toolCallbacks = ToolResolver.resolveToolCallbacks(
                 agent, template, PromptService.INSTANCE.getBuiltinToolCallbacks());
-        List<ToolCallback> toolCallbacks = toolResult.callbacks();
-        log.info("loop-turn-tool-resolve durationMs={} mcpTools={} mcpSearchMode={} callbacks={}",
-                (System.nanoTime() - toolResolveStart) / 1_000_000L,
-                toolResult.mcpToolCount(),
-                toolResult.mcpSearchMode(),
-                toolCallbacks.size());
 
         // 4. 创建 ProcessorContext
         ProcessorContext ctx = new ProcessorContext(assistantMessage, sessionId, modelId, providerId, GlobalBus.INSTANCE);
@@ -126,11 +121,7 @@ public class LLMLoopTurn {
         ChatModel chatModel = ChatModelFactory.INSTANCE.getChatModel(providerId);
 
         // 6. 构建系统提示（分段独立 system message）
-        long systemPromptStart = System.nanoTime();
-        List<String> systemSegments = SystemPromptBuilder.buildSystemPromptSegments(
-                template, modelId, input.extraSystemPrompt, toolResult);
-        log.info("loop-turn-system-prompt durationMs={} segments={}",
-                (System.nanoTime() - systemPromptStart) / 1_000_000L, systemSegments.size());
+        List<String> systemSegments = SystemPromptBuilder.buildSystemPromptSegments(template, modelId, input.extraSystemPrompt);
 
         // 7. 构建 prompt 消息
         List<Message> aiMessages = new ArrayList<>();
@@ -295,7 +286,7 @@ public class LLMLoopTurn {
         }
     }
 
-    /** Plan 等智能体在 AgentInfo.tools.allow 中声明白名单，需同步到 PromptTemplate.enabledTools */
+    /** Plan 等智能体在 AgentInfo.tools.allow 中声明白名单，需同步到 PromptTemplate.enabledTools。 */
     private static void applyAgentToolAllowList(PromptTemplate template, AgentInfo agentInfo, String sessionId) {
         if (template == null || agentInfo == null || agentInfo.getTools() == null) {
             return;
@@ -305,14 +296,14 @@ public class LLMLoopTurn {
             return;
         }
         List<String> enabledTools = new ArrayList<>(allow);
-        // 手动切到 plan 智能体（无 plan_enter 记录）时，不向模型暴露 plan_exit
-        // 退出规划由“切换到非 plan 智能体”承载
+        // 手动切到 plan 智能体（无 plan_enter 记录）时，不向模型暴露 plan_exit，
+        // 退出规划由“切换到非 plan 智能体”承载。
         if ("plan".equalsIgnoreCase(agentInfo.getName())) {
             String originAgent = PlanTransitionStore.peekOriginAgent(sessionId);
             boolean enteredViaPlanEnter = originAgent != null && !originAgent.isBlank();
             if (!enteredViaPlanEnter) {
                 enabledTools.removeIf(t -> "plan_exit".equalsIgnoreCase(t));
-                // 手动 Plan 以自然对话为主，避免 ask_question/question 把会话挂成“等待答题表单”
+                // 手动 Plan 以自然对话为主，避免 ask_question/question 把会话挂成“等待答题表单”。
                 enabledTools.removeIf(t -> "ask_question".equalsIgnoreCase(t));
                 enabledTools.removeIf(t -> "question".equalsIgnoreCase(t));
             }

@@ -14,10 +14,12 @@ import java.util.List;
 import java.util.Map;
 
 /**
-    * Agent generator
-    * TS AgentGenerator.generate() creates new agent configurations via LLM
-    * used for dynamic agent creation based on user descriptions
-    * Java adaptation: uses ChatModel to generate agent config from description
+ * Agent generator — mirrors TS agent/agents/AgentGenerator.ts 1:1.
+ *
+ * TS AgentGenerator.generate() creates new agent configurations via LLM,
+ * used for dynamic agent creation based on user descriptions.
+ *
+ * Java adaptation: uses ChatModel to generate agent config from description.
  */
 public class AgentGenerator {
 
@@ -25,9 +27,9 @@ public class AgentGenerator {
     public static volatile AgentGenerator INSTANCE; // 全局单例实例
     private static final Logger log = LoggerFactory.getLogger(AgentGenerator.class); // 日志记录器
 
-    /**
-       * 通过 LLM 生成智能体配置
-       * @param description 期望的智能体行为描述
+
+    /** 通过 LLM 生成智能体配置 — 对应 TS AgentGenerator.generate()
+     * @param description 期望的智能体行为描述
      * @return 生成的 AgentInfo，失败时回退到默认配置 */
     public AgentInfo generate(String description) {
         try {

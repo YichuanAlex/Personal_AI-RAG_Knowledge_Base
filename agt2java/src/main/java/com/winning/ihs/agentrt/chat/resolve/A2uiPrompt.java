@@ -1,7 +1,7 @@
 package com.winning.ihs.agentrt.chat.resolve;
 
 import com.winning.ihs.agentrt.core.agents.AgentInfo;
-import com.winning.ihs.agentrt.tools.a2ui.A2uiCatalogResolver;
+import com.winning.ihs.agentrt.tools.interact.A2uiCatalogResolver;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -9,10 +9,11 @@ import java.util.List;
 import java.util.Map;
 
 /**
-    * A2UI 系统提示
-    * 在每轮 LLM 调用前注入：
-    * - a2ui 通道单选规则
-    * - 可用预置表单清单（基于 agent a2ui allow/deny 策略过滤）
+ * A2UI 系统提示 — mirrors TS session/prompt/sys/A2uiPrompt.ts.
+ *
+ * 在每轮 LLM 调用前注入：
+ * - a2ui 通道单选规则
+ * - 可用预置表单清单（基于 agent a2ui allow/deny 策略过滤）
  */
 public final class A2uiPrompt {
 

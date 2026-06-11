@@ -24,9 +24,10 @@ import com.winning.ihs.agentrt.base.model.MessagePart;
 import com.winning.ihs.agentrt.msg.core.MsgPartType;
 
 /**
-    * Prompt 命令处理器 — 处理斜杠命令的完整生命周期
-    * 流程：查找命令定义 → 解析参数 → 替换占位符 → 执行 shell 段 →
-    * 解析模型/agent → 创建消息 → 委托给 PromptEntry
+ * Prompt 命令处理器 — 处理斜杠命令的完整生命周期。
+ *
+ * 流程：查找命令定义 → 解析参数 → 替换占位符 → 执行 shell 段 →
+ * 解析模型/agent → 创建消息 → 委托给 PromptEntry。
  */
 public class PromptCommand {
     private static final Logger log = LoggerFactory.getLogger(PromptCommand.class);
@@ -38,20 +39,21 @@ public class PromptCommand {
 
     /** 命令输入类型 */
     /**
-        * 执行斜杠命令 — 核心方法
-        * 流程步骤：
-        * 1. 查找命令定义
-        * 2-3. 解析并清理参数
-        * 4. 查找占位符位置
-        * 5. 替换 $N 占位符
-        * 6. 替换 $ARGUMENTS
-        * 7. 追加原始参数（如无占位符）
-        * 8. 执行 !`shell` 段
-        * 9. 解析模型
-        * 10. 解析 agent
-        * 11-12. 解析模板 parts 和判断是否为 subtask
-        * 13. 委托给 PromptEntry
-        * 14. 发布命令执行事件
+     * 执行斜杠命令 — 核心方法。
+     *
+     * 流程步骤：
+     * 1. 查找命令定义
+     * 2-3. 解析并清理参数
+     * 4. 查找占位符位置
+     * 5. 替换 $N 占位符
+     * 6. 替换 $ARGUMENTS
+     * 7. 追加原始参数（如无占位符）
+     * 8. 执行 !`shell` 段
+     * 9. 解析模型
+     * 10. 解析 agent
+     * 11-12. 解析模板 parts 和判断是否为 subtask
+     * 13. 委托给 PromptEntry
+     * 14. 发布命令执行事件
      */
     public static CommandResult promptCommand(CommandInput input, List<ChatMessage> messages) {
         String commandName = input.command; // 命令名称

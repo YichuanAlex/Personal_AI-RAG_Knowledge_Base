@@ -13,7 +13,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
-    * 压缩质量校验器 — 对压缩结果进行四项质量校验
+ * 压缩质量校验器 — 对压缩结果进行四项质量校验。
  */
 public class CompactQualityChecker {
 

@@ -5,9 +5,10 @@ import com.winning.ihs.agentrt.base.model.MessageInfo;
 import com.winning.ihs.agentrt.base.model.MessagePart;
 
 /**
-    * Message bus event payloads
-    * Runtime part updates use {@link com.winning.ihs.agentrt.chat.state.SseEventEmitter#emitPartUpdated};
-    * {@link #PartUpdated} remains for typed Bus subscribers aligned with {@code message.part.updated}
+ * Message bus event payloads — mirrors TS MessageSchema.ts event definitions.
+ *
+ * Runtime part updates use {@link com.winning.ihs.agentrt.chat.state.SseEventEmitter#emitPartUpdated};
+ * {@link #PartUpdated} remains for typed Bus subscribers aligned with {@code message.part.updated}.
  */
 public class MessageSchema {
 

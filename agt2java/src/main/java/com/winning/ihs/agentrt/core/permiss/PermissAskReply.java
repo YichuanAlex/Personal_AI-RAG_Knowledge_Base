@@ -17,12 +17,14 @@ import java.util.List;
 import java.util.Map;
 
 /**
-    * 权限询问与回复
-    * 处理：
-    * - ask：对每个 pattern 评估规则，deny 抛异常，ask 创建待审批请求
-    * - reply：处理 once/always/reject，always 写入已批准规则
-    * - list：返回待审批请求列表
-    * Java 适配：使用 PermissStore 管理状态的纯静态方法
+ * 权限询问与回复 — 对应 TS 端 permiss/PermissAskReply.ts。
+ *
+ * TS PermissionAskReply 处理：
+ * - ask：对每个 pattern 评估规则，deny 抛异常，ask 创建待审批请求
+ * - reply：处理 once/always/reject，always 写入已批准规则
+ * - list：返回待审批请求列表
+ *
+ * Java 适配：使用 PermissStore 管理状态的纯静态方法。
  */
 public class PermissAskReply {
 
@@ -30,11 +32,11 @@ public class PermissAskReply {
     private static final Logger log = LoggerFactory.getLogger(PermissAskReply.class);
 
     /**
-        * Ask for human approval
-        * For each pattern, evaluate against rulesets:
-        * - deny -> throw PermissionDeniedError
-        * - ask -> store pending request in PermissStore, return the request
-        * - allow -> continue to next pattern
+     * Ask for human approval -- mirrors TS PermissionAskReply.ask().
+     * For each pattern, evaluate against rulesets:
+     * - deny -> throw PermissionDeniedError
+     * - ask -> store pending request in PermissStore, return the request
+     * - allow -> continue to next pattern
      */
     public static PermissionRequest ask(PermissionRequest request, Ruleset ruleset) {
         Ruleset approved = PermissStore.getApprovedRules();
@@ -77,8 +79,8 @@ public class PermissAskReply {
     }
 
     /**
-        * Reply to a pending permission request
-        * Handles: once (resolve), always (add to approved, cascade resolve), reject (reject + cascade)
+     * Reply to a pending permission request -- mirrors TS PermissionAskReply.reply().
+     * Handles: once (resolve), always (add to approved, cascade resolve), reject (reject + cascade).
      */
     public static void reply(String requestID, String replyAction, String message) {
         PermissionRequest existing = PermissStore.consumePending(requestID);
@@ -113,7 +115,7 @@ public class PermissAskReply {
     }
 
     /**
-        * List all pending permission requests
+     * List all pending permission requests -- mirrors TS PermissionAskReply.list().
      */
     public static List<PermissionRequest> list() {
         return PermissStore.listPending();

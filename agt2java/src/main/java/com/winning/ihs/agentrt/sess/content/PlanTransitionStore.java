@@ -9,11 +9,12 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
-    * 记录从非 plan 进入 plan 的会话切换上下文
-    * 目标：
-    * - plan_enter 时记录 originAgent
-    * - plan_exit 时回切 originAgent，而不是写死 build
-    * - 通过 Storage 持久化，降低刷新/重启带来的状态丢失风险
+ * 记录从非 plan 进入 plan 的会话切换上下文。
+ *
+ * 目标：
+ * - plan_enter 时记录 originAgent
+ * - plan_exit 时回切 originAgent，而不是写死 build
+ * - 通过 Storage 持久化，降低刷新/重启带来的状态丢失风险
  */
 public final class PlanTransitionStore {
 

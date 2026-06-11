@@ -1,13 +1,11 @@
 import { A2uiDom } from "./A2uiDom"
 import { A2uiChannelLock, type A2uiChannel } from "./A2uiChannelLock"
-import { A2uiHttpConfig, buildA2uiBackendUrl } from "./A2uiHttpConfig"
+import { buildA2uiBackendUrl } from "./A2uiHttpConfig"
 import { getA2uiSurfaceStore, getA2uiResolvedSurfaceIds } from "./a2uiSurfaceStoreBridge"
 import {
   A2UI_ACTION_AGENT_RELY_ANSWER_KEY,
   type A2uiInputParam,
   type A2uiActionCallback,
-  type A2uiParamEntry,
-  type A2uiParamItemField,
 } from "../types/a2ui"
 
 /**
@@ -465,6 +463,26 @@ export class A2uiRender {
           const rawTemplate = (container as any).__a2ui_raw_template ?? rawJson
           const actionCallback = A2uiRender.createActionCallback(container, processor)
           processor.processMessages2(sessionCtx, businessParams, rawTemplate, actionCallback)
+
+          const a2uiParamsList = A2uiRender.extractA2uiParams(rawTemplate)
+          const formIdForA2ui = container.getAttribute("data-a2ui-form-id") ?? ""
+          if (a2uiParamsList && a2uiParamsList.length > 0 && formIdForA2ui) {
+            let a2uiParamsApplied = false
+            const tryApplyA2uiParams = () => {
+              if (a2uiParamsApplied) return
+              const sid = templateSurfaceId ?? A2uiRender.pickPrimarySurfaceId(processor, a2uiId)
+              if (!sid) return
+              a2uiParamsApplied = true
+              void A2uiRender.applyA2uiParamsToDataModel(processor, sid, a2uiParamsList, formIdForA2ui).catch((err) => {
+                console.warn(
+                  `[A2UI] a2uiParams post-render update failed for form '${formIdForA2ui}': ${(err as Error).message}`,
+                )
+              })
+            }
+            processor.onSurfaceCreated(tryApplyA2uiParams)
+            processor.onSurfaceUpdated(tryApplyA2uiParams)
+            tryApplyA2uiParams()
+          }
         } else {
           // 普通路径：使用 processMessages
           const messages = A2uiRender.normalizeToMessages(rawJson, a2uiId)
@@ -776,8 +794,7 @@ export class A2uiRender {
     options: { agent?: string; bundleId?: string } = {},
   ): Promise<{ formId: string; bundleId: string | null; content: any } | null> {
     const extra: Record<string, string> = {}
-    const resolvedAgent = options.agent?.trim() || A2uiHttpConfig.getAgent?.()?.trim()
-    if (resolvedAgent) extra.agent = resolvedAgent
+    if (options.agent) extra.agent = options.agent
     if (options.bundleId) extra.bundleId = options.bundleId
     const url = buildA2uiBackendUrl(
       `/a2ui-template/${encodeURIComponent(formId)}`,
@@ -1036,71 +1053,33 @@ export class A2uiRender {
   }
 
   /**
-   * 从模板 JSON 中提取 a2uiParams（渲染后推理并 updateDataModel）。
+   * 从模板 JSON 中提取 loadEventHandler.a2uiParams（渲染后推理并 updateDataModel）。
    *
-   * 读取两个来源：
-   * 1. 根层 templateContent.a2uiParams（tar 格式，含 itemFields）
-   * 2. loadEventHandler.a2uiParams（name 格式，兼容旧模板）
-   *
-   * tar / desc 必填；dateType typo 归一为 dataType。
-   * 不支持 source: sessionStorage，该类条目跳过。
+   * 每项须含非空 name、desc；可选 dataType（缺省 string）。
+   * 取值仅通过推理：忽略或丢弃带 source: sessionStorage 的条目；非法 source 跳过。
    */
-  static extractA2uiParams(templateContent: any): A2uiParamEntry[] | null {
+  static extractA2uiParams(templateContent: any): A2uiInputParam[] | null {
     if (!templateContent || typeof templateContent !== "object") return null
-    const out: A2uiParamEntry[] = []
-
-    // 源 1: 根层 a2uiParams（tar 格式）
-    const rootParams = templateContent.a2uiParams
-    if (Array.isArray(rootParams)) {
-      for (const p of rootParams) {
-        if (!p || typeof p !== "object") continue
-        const tar = typeof p.tar === "string" ? p.tar.trim() : ""
-        const desc = typeof p.desc === "string" ? p.desc.trim() : ""
-        if (!tar || !desc) continue
-        const dt = p.dataType ?? p.dateType
-        const dataType: "string" | "number" | "boolean" | "array" | "object" | undefined =
-          dt === "number" || dt === "boolean" || dt === "array" || dt === "object" ? dt : undefined
-        const itemFields: A2uiParamItemField[] = []
-        if (Array.isArray(p.itemFields)) {
-          for (const f of p.itemFields) {
-            if (!f || typeof f !== "object") continue
-            const fTar = typeof f.tar === "string" ? f.tar.trim() : ""
-            const fDesc = typeof f.desc === "string" ? f.desc.trim() : ""
-            if (!fTar || !fDesc) continue
-            const fDt = f.dataType ?? f.dateType
-            const fDataType: "string" | "number" | "boolean" | "array" | "object" | undefined =
-              fDt === "number" || fDt === "boolean" || fDt === "array" || fDt === "object" ? fDt : undefined
-            itemFields.push({ tar: fTar, desc: fDesc, dataType: fDataType })
-          }
-        }
-        out.push({ tar, dataType, dateType: typeof p.dateType === "string" ? p.dateType : undefined, desc, itemFields: itemFields.length > 0 ? itemFields : undefined })
-      }
-    }
-
-    // 源 2: loadEventHandler.a2uiParams（name 格式，兼容旧模板）
     const loadEventHandler = templateContent.loadEventHandler
-    if (loadEventHandler && typeof loadEventHandler === "object") {
-      const legacyParams = loadEventHandler.a2uiParams
-      if (Array.isArray(legacyParams)) {
-        for (const p of legacyParams) {
-          if (!p || typeof p !== "object") continue
-          const name = typeof p.name === "string" ? p.name.trim() : ""
-          const desc = typeof p.desc === "string" ? p.desc.trim() : ""
-          if (!name || !desc) continue
-          if ("source" in p) {
-            if (p.source === "sessionStorage") continue
-            if (p.source !== "reasoning") continue
-          }
-          const dt = p.dataType ?? p.dateType
-          const dataType: "string" | "number" | "boolean" | "array" | "object" | undefined =
-            dt === "number" || dt === "boolean" || dt === "array" || dt === "object" ? dt : undefined
-          // name → tar: 加 "/" 前缀作为数据模型路径
-          out.push({ tar: "/" + name, dataType, desc })
-        }
+    if (!loadEventHandler || typeof loadEventHandler !== "object") return null
+    const raw = loadEventHandler.a2uiParams
+    if (!Array.isArray(raw)) return null
+    const out: A2uiInputParam[] = []
+    for (const p of raw) {
+      if (!p || typeof p !== "object") continue
+      const name = typeof p.name === "string" ? p.name.trim() : ""
+      const desc = typeof p.desc === "string" ? p.desc.trim() : ""
+      if (!name || !desc) continue
+      if ("source" in p) {
+        if (p.source === "sessionStorage") continue
+        if (p.source !== "reasoning") continue
       }
+      const dt = p.dataType
+      const dataType: "string" | "number" | "boolean" =
+        dt === "number" || dt === "boolean" ? dt : "string"
+      out.push({ source: "reasoning", name, dataType, desc })
     }
-
-    return out.length > 0 ? out : null
+    return out.length > 0 ? out : []
   }
 
   /**
@@ -1227,74 +1206,24 @@ export class A2uiRender {
   }
 
   /**
-   * 从 agent 传入的 data 参数提取 a2uiParams 推理值，写入 processor data model。
-   *
-   * 由于 processor 的 setDataByPath 只能写入 Map 和 Array，无法写入普通 JS 对象属性，
-   * 数组参数（Case B）采用「整体数组合并」策略：
-   *   1. 从 processor 读取 loadEventHandler 已加载的数组（如 /teams）
-   *   2. 将 agentData 中的推理子字段（time、timeText）合并进已有数组项
-   *   3. 写回整个合并后的数组到 tar 路径
-   * 这样 a2uiParams 值优先级高于 loadEventHandler（后写入覆盖同路径值）。
+   * 对 a2uiParams 条目调用推理接口，再按各 name 作为 path 写入 processor data model。
    */
-  static applyA2uiParamsFromAgentData(
+  static async applyA2uiParamsToDataModel(
     processor: any,
     surfaceId: string,
-    a2uiParams: A2uiParamEntry[],
-    agentData: Record<string, unknown>,
-  ): void {
-    if (!a2uiParams.length || typeof processor.processMessages !== "function") return
-
-    for (const p of a2uiParams) {
-      const dataKey = p.tar.replace(/^\//, "")
-      const value = agentData[dataKey]
-      if (value === undefined) continue
-
-      if (p.itemFields && p.itemFields.length > 0 && p.dataType === "array") {
-        // Case B: 数组参数 — 整体合并策略
-        if (!Array.isArray(value)) continue
-
-        // 读取 loadEventHandler 已写入的数组数据
-        let existingArray: any[] | null = null
-        try {
-          const existing = processor.getDataValue?.(surfaceId, p.tar)
-          if (Array.isArray(existing)) {
-            existingArray = existing
-          }
-        } catch {
-          // 读取失败不影响流程
-        }
-
-        if (existingArray && existingArray.length > 0) {
-          // 合并：将 agentData 推理值写入对应索引的已有数组项
-          const mergedArray = existingArray.map((item: any, i: number) => {
-            const agentItem = value[i]
-            if (!agentItem || typeof agentItem !== "object") return item
-            const merged = { ...item }
-            for (const field of p.itemFields!) {
-              const subFieldName = field.tar.replace(/^@row\./, "")
-              const subValue = agentItem[subFieldName]
-              if (subValue !== undefined) {
-                merged[subFieldName] = subValue
-              }
-            }
-            return merged
-          })
-          // 写回整个合并后的数组（覆盖 loadEventHandler 的原始数组）
-          processor.processMessages([
-            { version: "v0.9", updateDataModel: { surfaceId, path: p.tar, value: mergedArray } },
-          ])
-        } else {
-          // loadEventHandler 数据尚未加载，直接写 agentData 数组
-          processor.processMessages([
-            { version: "v0.9", updateDataModel: { surfaceId, path: p.tar, value } },
-          ])
-        }
-      } else {
-        // Case A: 简单参数 — 直接写入 tar 路径
-        processor.processMessages([
-          { version: "v0.9", updateDataModel: { surfaceId, path: p.tar, value } },
-        ])
-      }
+    params: A2uiInputParam[],
+    formId: string,
+  ): Promise<void> {
+    if (!params.length || typeof processor.processMessages !== "function") return
+    const business = await A2uiRender.buildBusinessParamsViaReasoning(params, formId)
+    for (const p of params) {
+      const value = business[p.name]
+      processor.processMessages([
+        {
+          version: "v0.9",
+          updateDataModel: { surfaceId, path: p.name, value },
+        },
+      ])
     }
   }
 
@@ -1355,9 +1284,10 @@ export class A2uiRender {
   }
 
   /**
-   * 调用后端推理接口（inputParams 格式，供 buildBusinessParamsViaReasoning 使用）。
+   * 调用后端推理接口，对 inputParams 做 LLM 推理（调用方应保证条目符合后端 schema）。
    *
-   * POST `/a2ui-template/reasoning`，输入：{ formId, inputParams, sessionID?, sessionContext? }
+   * POST（经 {@link buildA2uiBackendUrl}）`/a2ui-template/reasoning`，可带 {@link A2uiHttpConfig} 的 prefix 与 directory。
+   * 输入：{ formId, inputParams, sessionID?, sessionContext? }
    * 输出：{ values: { [name]: value }, errors: [{ name, message }] }
    */
   private static async fetchReasoningParams(

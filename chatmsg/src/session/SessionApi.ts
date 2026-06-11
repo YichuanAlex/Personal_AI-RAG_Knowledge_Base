@@ -152,56 +152,6 @@ export async function fetchSessionMessages(
   return (await res.json()) as unknown[]
 }
 
-export type SessionDatasourceItem = {
-  name: string
-  purpose?: string
-  selected?: boolean
-}
-
-export type SessionDatasourceResponse = {
-  count: number
-  default?: string
-  selected?: string
-  scope?: string
-  items: SessionDatasourceItem[]
-}
-
-export async function fetchSessionDatasources(
-  sessionId: string,
-  directory: string,
-  agent?: string,
-): Promise<SessionDatasourceResponse | null> {
-  const prefix = getAgentrtHttpPrefix()
-  const base = withDirectory(`${prefix}/session/${encodeURIComponent(sessionId)}/datasources`, directory)
-  const url = agent?.trim() ? `${base}${base.includes("?") ? "&" : "?"}agent=${encodeURIComponent(agent.trim())}` : base
-  const res = await fetch(url, { method: "GET", headers: getHeaders() })
-  if (res.status === 404) return null
-  if (!res.ok) {
-    throw new Error(`GET /session/${sessionId}/datasources failed: ${res.status}`)
-  }
-  return (await res.json()) as SessionDatasourceResponse
-}
-
-export async function patchSessionDatasource(
-  sessionId: string,
-  directory: string,
-  selected: string,
-  agent?: string,
-): Promise<SessionDatasourceResponse> {
-  const prefix = getAgentrtHttpPrefix()
-  const base = withDirectory(`${prefix}/session/${encodeURIComponent(sessionId)}/datasources`, directory)
-  const url = agent?.trim() ? `${base}${base.includes("?") ? "&" : "?"}agent=${encodeURIComponent(agent.trim())}` : base
-  const res = await fetch(url, {
-    method: "PATCH",
-    headers: getHeaders(),
-    body: JSON.stringify({ selected }),
-  })
-  if (!res.ok) {
-    throw new Error(`PATCH /session/${sessionId}/datasources failed: ${res.status}`)
-  }
-  return (await res.json()) as SessionDatasourceResponse
-}
-
 export async function postPromptAsync(
   _httpApiBase: string,
   sessionId: string,
@@ -220,9 +170,6 @@ export async function postPromptAsync(
     parts,
     agent: defaults.agent,
     model: defaults.model,
-  }
-  if (defaults.datasource) {
-    body.datasource = defaults.datasource
   }
   if (system) {
     body.system = system

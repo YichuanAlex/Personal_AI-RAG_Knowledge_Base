@@ -6,7 +6,7 @@ import com.winning.ihs.agentrt.base.model.Memory;
 import java.util.List;
 
 /**
-    * pgvector 向量相似度搜索策略 — 委托 MemoryMapper
+ * pgvector 向量相似度搜索策略 — 委托 MemoryMapper。
  */
 public class PgVectorStrategy implements HybridSearchStrategy {
 

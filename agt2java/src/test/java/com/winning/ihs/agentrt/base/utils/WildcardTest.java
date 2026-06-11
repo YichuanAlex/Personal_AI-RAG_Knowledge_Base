@@ -8,9 +8,11 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
-    * NOTE: Java Wildcard.all() returns Object (not String), and
-    * allStructured() takes Wildcard.StructuredInput (not raw head/tail args)
-    * Maps are Map<String, Object>
+ * Mirrors TS test/util/wildcard.test.ts 1:1.
+ *
+ * NOTE: Java Wildcard.all() returns Object (not String), and
+ * allStructured() takes Wildcard.StructuredInput (not raw head/tail args).
+ * Maps are Map<String, Object>.
  */
 class WildcardTest {
 

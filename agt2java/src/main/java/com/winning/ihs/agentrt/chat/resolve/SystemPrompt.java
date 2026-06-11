@@ -10,18 +10,22 @@ import java.util.List;
 import java.util.Map;
 
 /**
-    * System prompt builder — constructs system prompt from agent config + session context
-    * Selects the appropriate system prompt template based on the LLM model
-    * injects runtime environment information, and merges with agent-specific prompt text
+ * System prompt builder — constructs system prompt from agent config + session context.
+ *
+ * Selects the appropriate system prompt template based on the LLM model,
+ * injects runtime environment information, and merges with agent-specific prompt text.
  */
 public class SystemPrompt {
     private static final Logger log = LoggerFactory.getLogger(SystemPrompt.class); // 日志器
 
+
+
     /**
-        * Build the full system prompt for a session
-        * @param sessionId  the session ID
-        * @param agentName  the agent name (e.g. "build", "ask", "explore")
-        * @return the constructed system prompt string
+     * Build the full system prompt for a session.
+     *
+     * @param sessionId  the session ID
+     * @param agentName  the agent name (e.g. "build", "ask", "explore")
+     * @return the constructed system prompt string
      */
 
     public String build(String sessionId, String agentName) {
@@ -49,14 +53,14 @@ public class SystemPrompt {
     }
 
     /**
-        * Return the instruction header text
+     * Return the instruction header text.
      */
     public static String instructions() {
         return SystemPromptTexts.instructions();
     }
 
     /**
-        * Select system prompt template by model
+     * Select system prompt template by model — mirrors TS SystemPrompt.provider(model).
      */
     public static List<String> provider(String modelId) {
         if (modelId.contains("claude")) {
@@ -75,7 +79,7 @@ public class SystemPrompt {
     }
 
     /**
-        * Generate environment description
+     * Generate environment description.
      */
     public static List<String> environment(String modelId, String providerId,
                                             String workingDirectory, boolean isGitRepo) {

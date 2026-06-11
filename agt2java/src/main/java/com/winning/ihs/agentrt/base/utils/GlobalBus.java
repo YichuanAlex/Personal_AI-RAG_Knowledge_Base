@@ -16,15 +16,18 @@ import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 
 /**
-    * Process-wide event emitter
-    * Static methods: emit(event, payload), on(event, listener), off(event, listener)
-    * Instance methods (Spring @Component): createEmitter, broadcast, sendTo
-    * wraps Node.js EventEmitter with typed events
-    * Java GlobalBus splits into:
-    * 1. Static in-process event dispatch (
-    * 2. Spring-managed SSE emitter management (replaces SseEventBus)
-    * Bus.publish calls GlobalBus.emit (static) to forward events to SSE listeners
-    * mirroring how TS Bus.publish calls GlobalBus.emit
+ * Process-wide event emitter — mirrors TS GlobalBus.ts 1:1.
+ *
+ * Static methods: emit(event, payload), on(event, listener), off(event, listener)
+ * Instance methods (Spring @Component): createEmitter, broadcast, sendTo
+ *
+ * TS GlobalBus wraps Node.js EventEmitter with typed events.
+ * Java GlobalBus splits into:
+ * 1. Static in-process event dispatch (mirrors TS EventEmitter exactly)
+ * 2. Spring-managed SSE emitter management (replaces SseEventBus)
+ *
+ * Bus.publish calls GlobalBus.emit (static) to forward events to SSE listeners,
+ * mirroring how TS Bus.publish calls GlobalBus.emit.
  */
 @Component
 public class GlobalBus {
@@ -35,7 +38,7 @@ public class GlobalBus {
     public static volatile GlobalBus INSTANCE;
     private static final Logger log = LoggerFactory.getLogger(GlobalBus.class);
 
-    // ===== 静态进程内事件监听器 =====
+    // ===== 静态进程内事件监听器（对齐 TS EventEmitter） =====
 
     private static final Map<String, List<Consumer<Bus.GlobalBusEventPayload>>> staticListeners = new ConcurrentHashMap<>();
 
@@ -43,7 +46,7 @@ public class GlobalBus {
 
     private static final Map<String, SseEmitter> staticEmitters = new ConcurrentHashMap<>();
 
-    // ===== SSE 心跳
+    // ===== SSE 心跳 — 对齐 TS streamSSE heartbeat，防止代理/浏览器超时断开 =====
 
     private static final ScheduledExecutorService heartbeatScheduler =
             Executors.newSingleThreadScheduledExecutor(r -> {
@@ -54,6 +57,7 @@ public class GlobalBus {
 
     static {
         // 每 5 秒向所有活跃 emitter 发送 server.heartbeat 事件
+        // 对齐 TS streamSSE heartbeat — 防止 Vite 反向代理/浏览器超时断开 SSE 连接
         heartbeatScheduler.scheduleAtFixedRate(() -> {
             if (staticEmitters.isEmpty()) return;
             Map<String, Object> heartbeat = Map.of("type", "server.heartbeat", "properties", Map.of());
@@ -76,14 +80,15 @@ public class GlobalBus {
 
     private final Map<String, SseEmitter> emitters = staticEmitters;
 
-    // ===== emit — 静态 =====
+    // ===== emit（对齐 TS GlobalBus.emit） — 静态 =====
 
     /**
-        * 发射事件到进程内监听器 + SSE emitter
-        * 静态方法，Bus.publish 可直接调用无需 Spring bean 引用
+     * 发射事件到进程内监听器 + SSE emitter。
+     * 对齐 TS GlobalBus.emit(event, payload)。
+     * 静态方法，Bus.publish 可直接调用无需 Spring bean 引用。
      */
     public static boolean emit(String event, Bus.GlobalBusEventPayload payload) {
-        // 通知进程内监听器
+        // 通知进程内监听器（对齐 TS EventEmitter.emit）
         notifyStaticListeners(event, payload);
 
         // 转发到 SSE emitter（替代 SseEventBus.broadcast）
@@ -97,24 +102,24 @@ public class GlobalBus {
             broadcastSse(innerPayload.getType(), sseData);
         }
 
-        // 返回 true 表示存在监听器
+        // TS EventEmitter.emit 返回 true 表示存在监听器
         return true;
     }
 
-    // ===== on — 静态 =====
+    // ===== on（对齐 TS GlobalBus.on） — 静态 =====
 
     /**
-        * 注册进程内监听器
+     * 注册进程内监听器 — 对齐 TS GlobalBus.on(event, listener)。
      */
     public static void on(String event, Consumer<Bus.GlobalBusEventPayload> listener) {
         staticListeners.computeIfAbsent(event, k -> new CopyOnWriteArrayList<>())
                 .add(listener);
     }
 
-    // ===== off — 静态 =====
+    // ===== off（对齐 TS GlobalBus.off） — 静态 =====
 
     /**
-        * 移除进程内监听器
+     * 移除进程内监听器 — 对齐 TS GlobalBus.off(event, listener)。
      */
     public static void off(String event, Consumer<Bus.GlobalBusEventPayload> listener) {
         List<Consumer<Bus.GlobalBusEventPayload>> list = staticListeners.get(event);
@@ -126,7 +131,7 @@ public class GlobalBus {
     // ===== SSE emitter 管理（实例方法，供 Spring @Component 注入使用） =====
 
     /**
-        * 为客户端创建 SSE emitter — 对齐 SseEventBus.createEmitter
+     * 为客户端创建 SSE emitter — 对齐 SseEventBus.createEmitter。
      */
 
     public SseEmitter createEmitter(String clientId) {
@@ -152,14 +157,14 @@ public class GlobalBus {
     }
 
     /**
-        * 广播事件到所有 SSE emitter — 对齐 SseEventBus.broadcast
+     * 广播事件到所有 SSE emitter — 对齐 SseEventBus.broadcast。
      */
     public void broadcast(String eventType, Object data) {
         broadcastSse(eventType, data);
     }
 
     /**
-        * 向指定 SSE 客户端发送事件 — 对齐 SseEventBus.sendTo
+     * 向指定 SSE 客户端发送事件 — 对齐 SseEventBus.sendTo。
      */
     public void sendTo(String clientId, String eventType, Object data) {
         SseEmitter emitter = staticEmitters.get(clientId);
@@ -194,8 +199,8 @@ public class GlobalBus {
         staticEmitters.forEach((clientId, emitter) -> {
             try {
                 // 不设置 SSE event name — 浏览器 EventSource.onmessage 只处理无名称/默认 "message" 类型事件；
-                // 自定义 event name（如 event:message.updated）不会触发 onmessage，需要 addEventListener 才能接收
-                // 前端已从 data 的 type 字段获取事件类型，无需 SSE event name
+                // 自定义 event name（如 event:message.updated）不会触发 onmessage，需要 addEventListener 才能接收。
+                // 前端已从 data 的 type 字段获取事件类型，无需 SSE event name。
                 emitter.send(SseEmitter.event().data(data));
             } catch (Exception e) {
                 if (!ClientDisconnects.isDisconnect(e)) {

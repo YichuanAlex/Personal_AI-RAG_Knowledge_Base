@@ -3,7 +3,7 @@ package com.winning.ihs.agentrt.chat.handler;
 import java.util.Map;
 
 /**
-    * 工具输入阶段事件对象（start/delta/end）
+ * 工具输入阶段事件对象（start/delta/end）。
  */
 final class ToolPhaseEvent {
     private final StreamPhase phase;

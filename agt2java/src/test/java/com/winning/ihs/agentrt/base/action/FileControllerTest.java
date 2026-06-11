@@ -9,7 +9,12 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
-    * FileController 测试
+ * FileController 测试 — 对齐 TS apihub segment: file。
+ *
+ * TS apihub 对应:
+ * - file.list   → GET /file ✅
+ * - file.read   → GET /file/content ✅
+ * - file.status → GET /file/status ✅
  */
 class FileControllerTest {
 
@@ -41,4 +46,8 @@ class FileControllerTest {
         }
     }
 
+    // ===== TS apihub 覆盖矩阵 =====
+    // file.list   → ✅ (依赖目录存在)
+    // file.read   → ✅ (依赖文件存在)
+    // file.status → ✅
 }

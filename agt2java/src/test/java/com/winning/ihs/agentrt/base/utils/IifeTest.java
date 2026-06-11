@@ -8,11 +8,13 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
-    * NOTE: Java Iife only has Iife.run(Supplier<T>) and Iife.iife(Supplier<T>)
-    * The TS async IIFE test (iife(async () => ...)) is adapted: Java uses
-    * CompletableFuture.supplyAsync as the async equivalent, wrapped by Iife.run
-    * The "no return" test uses a Supplier that returns null (void maps to
-    * null in Java Supplier context)
+ * Mirrors TS test/util/iife.test.ts 1:1.
+ *
+ * NOTE: Java Iife only has Iife.run(Supplier<T>) and Iife.iife(Supplier<T>).
+ * The TS async IIFE test (iife(async () => ...)) is adapted: Java uses
+ * CompletableFuture.supplyAsync as the async equivalent, wrapped by Iife.run.
+ * The "no return" test uses a Supplier that returns null (void in TS maps to
+ * null in Java Supplier context).
  */
 class IifeTest {
 
@@ -52,7 +54,7 @@ class IifeTest {
             AtomicBoolean called = new AtomicBoolean(false);
             Object result = Iife.run(() -> {
                 called.set(true);
-                return null; // void maps to null in Java Supplier
+                return null; // void in TS maps to null in Java Supplier
             });
 
             assertThat(called.get()).isTrue();

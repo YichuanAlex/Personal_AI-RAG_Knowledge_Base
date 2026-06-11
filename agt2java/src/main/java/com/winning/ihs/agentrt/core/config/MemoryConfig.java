@@ -1,10 +1,11 @@
 package com.winning.ihs.agentrt.core.config;
 
 /**
-    * 记忆配置 — 控制长期记忆的启用、嵌入、预加载、重排序和调度
+ * 记忆配置 — 控制长期记忆的启用、嵌入、预加载、重排序和调度。
+ * 镜像 TS ConfigInfoMemory。
  */
 public class MemoryConfig {
-    private boolean enabled = false; // 默认关闭；显式 agentrt.memory.enabled=true 时开启
+    private boolean enabled = true; // 是否启用长期记忆（与 TS memory.enabled !== false 一致；YAML 可显式 false）
     private EmbeddingConfig embedding = new EmbeddingConfig(); // 嵌入向量配置
     private PreloadConfig preload = new PreloadConfig(); // 预加载配置
     private RerankConfig rerank = new RerankConfig(); // 重排序配置
@@ -19,13 +20,12 @@ public class MemoryConfig {
 
     /** 嵌入向量配置 — 控制记忆检索时向量嵌入的模型与参数 */
     public static class EmbeddingConfig {
-        private boolean enabled = false; // 默认关闭；与 agentrt-default.properties 一致
+        private boolean enabled = true; // 是否启用嵌入向量检索
         private String provider; // 嵌入模型提供商
         private String model; // 嵌入模型名称
         private int dimensions = 0; // 嵌入向量维度（0 表示自动）
         private double weight = 0.7; // 嵌入向量在检索中的权重
         private String citations = "auto"; // 引用标注模式
-        private int readTimeoutSeconds = 120; // Embedding API 读超时（秒）
 
         public boolean isEnabled() { return enabled; }
         public void setEnabled(boolean enabled) { this.enabled = enabled; }
@@ -39,8 +39,6 @@ public class MemoryConfig {
         public void setWeight(double weight) { this.weight = weight; }
         public String getCitations() { return citations; }
         public void setCitations(String citations) { this.citations = citations; }
-        public int getReadTimeoutSeconds() { return readTimeoutSeconds; }
-        public void setReadTimeoutSeconds(int readTimeoutSeconds) { this.readTimeoutSeconds = readTimeoutSeconds; }
     }
 
     /** 预加载配置 — 控制会话开始时预加载相关记忆条目 */
@@ -85,7 +83,7 @@ public class MemoryConfig {
 
     /** 日常记忆调度配置 — 控制近 24 小时会话记忆的定时索引构建 */
     public static class DailyConfig {
-        private boolean enabled = false; // 默认关闭
+        private boolean enabled = true; // 是否启用日常记忆调度
         private int intervalMinutes = 5; // 调度间隔（分钟）
         private int lookbackHours = 24; // 回溯时间窗口（小时）
         private int maxSessionsPerRun = 50; // 每次调度最多处理的会话数
@@ -120,7 +118,7 @@ public class MemoryConfig {
 
     /** 长期记忆调度配置 — 控制近一周（168 小时）会话记忆的定时索引构建 */
     public static class LongTermConfig {
-        private boolean enabled = false; // 默认关闭
+        private boolean enabled = true; // 是否启用长期记忆调度
         private int intervalMinutes = 10; // 调度间隔（分钟）
         private int lookbackHours = 168; // 回溯时间窗口（小时，默认一周）
         private int maxSessionsPerRun = 20; // 每次调度最多处理的会话数

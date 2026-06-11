@@ -27,15 +27,18 @@ import java.util.*;
 import com.winning.ihs.agentrt.msg.core.ChatMessage;
 import com.winning.ihs.agentrt.base.model.MessagePart;
 
+
 /**
-    * 核心 Prompt 引擎 — PromptService 对外门面
-    * 职责：
-    * - @PostConstruct: 通过 ToolRegistry 注册内置工具回调
-    * - 消息存储访问和 SSE 事件辅助方法
-    * 主循环逻辑已分离到 MainLoopRunner，工具注册已分离到 ToolRegistry
+ * 核心 Prompt 引擎 — PromptService 对外门面。
+ *
+ * 职责：
+ * - @PostConstruct: 通过 ToolRegistry 注册内置工具回调
+ * - prompt(): 创建用户消息 → 进入 MainLoopRunner.mainLoop()
+ * - 消息存储访问和 SSE 事件辅助方法
+ *
+ * 主循环逻辑已分离到 MainLoopRunner，工具注册已分离到 ToolRegistry。
  */
 @Component
-@org.springframework.context.annotation.DependsOn("agentRTConfigurationBinder")
 public class PromptService {
 
     private final ToolRegistry toolRegistry = new ToolRegistry(); // 工具注册中心
@@ -80,7 +83,7 @@ public class PromptService {
         return prompt(sessionId, userContent, agentName, modelId, null);
     }
 
-    /** 创建用户消息并进入 MainLoop */
+    /** 创建用户消息并进入 MainLoop — 对应 TS PromptEntry.prompt */
     public ChatMessage prompt(String sessionId, String userContent,
                               String agentName, String modelId, String extraSystemPrompt) {
         log.info("=== PromptEntry for session {} === agent={}, model={}", sessionId, agentName, modelId);
@@ -88,8 +91,8 @@ public class PromptService {
     }
 
     /**
-        * 创建"隐藏用户文本"的合成用户消息并进入 MainLoop
-        * 用于「全部执行」等后台触发场景：模型可见输入文本，但会话区不显示用户文本气泡
+     * 创建"隐藏用户文本"的合成用户消息并进入 MainLoop。
+     * 用于「全部执行」等后台触发场景：模型可见输入文本，但会话区不显示用户文本气泡。
      */
     public ChatMessage promptSyntheticUser(String sessionId, String userContent,
                                            String agentName, String modelId, String extraSystemPrompt) {
@@ -174,9 +177,9 @@ public class PromptService {
         }
 
         if (syntheticUserText) {
-            // synthetic-user 消息延迟加入 MessageService：在 mutex 获取后才加入
-            // 避免正在运行的主循环在下一轮迭代中提前看到此消息并为其创建 assistant 消息
-            // 导致后续排队的主循环误判为"已完成回复"而立刻退出
+            // synthetic-user 消息延迟加入 MessageService：在 mutex 获取后才加入，
+            // 避免正在运行的主循环在下一轮迭代中提前看到此消息并为其创建 assistant 消息，
+            // 导致后续排队的主循环误判为"已完成回复"而立刻退出。
             return mainLoopRunner.mainLoop(sessionId, extraSystemPrompt, userMsg);
         } else {
             MessageService.INSTANCE.getOrCreateSessionMessages(sessionId);

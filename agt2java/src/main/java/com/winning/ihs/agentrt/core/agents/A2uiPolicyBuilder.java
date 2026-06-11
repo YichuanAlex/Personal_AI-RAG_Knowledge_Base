@@ -3,8 +3,8 @@ package com.winning.ihs.agentrt.core.agents;
 import java.util.List;
 
 /**
-       * A2UI 交互策略构建器，用于构造 A2uiPolicy 对象
-       * 定义 Agent 与用户界面交互的允许、拒绝和需确认策略列表
+ * A2UI 交互策略构建器，用于构造 A2uiPolicy 对象。
+ * 定义 Agent 与用户界面交互的允许、拒绝和需确认策略列表。
  */
 public class A2uiPolicyBuilder {
     private List<String> allow; // 允许的 UI 交互操作列表

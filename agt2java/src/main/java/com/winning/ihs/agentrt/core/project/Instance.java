@@ -1,12 +1,15 @@
 package com.winning.ihs.agentrt.core.project;
 
+
 import java.util.Map;
 
 /**
-    * 项目实例（全局状态）
-    * 表示当前项目实例：
-    * - 单例持有项目状态、配置、运行时数据
-    * Java 适配：结构化一对一对齐。Spring 管理单例作用域
+ * 项目实例（全局状态） — 对应 TS 端 project/Instance.ts。
+ *
+ * TS Instance 表示当前项目实例：
+ * - 单例持有项目状态、配置、运行时数据
+ *
+ * Java 适配：结构化一对一对齐。Spring 管理单例作用域。
  */
 public class Instance {
 
@@ -16,7 +19,7 @@ public class Instance {
     private boolean loaded = false;             // 是否已加载
 
     /**
-        * 获取单例实例
+     * 获取单例实例 — 对应 TS 端 Instance（全局单例）。
      */
     private static final Instance INSTANCE = new Instance();  // 饿汉式单例
 
@@ -25,7 +28,7 @@ public class Instance {
     }
 
     /**
-        * 重置实例
+     * 重置实例 — 对应 TS 端 Instance.reset()。
      */
     public void reset() {
         this.project = null;                    // 清空项目引用
@@ -33,6 +36,7 @@ public class Instance {
         this.globalState = Map.of();            // 重置全局状态
         this.loaded = false;                    // 标记为未加载
     }
+
 
     /** 默认无参构造器 */
     public Instance() { }
@@ -45,8 +49,8 @@ public class Instance {
     public void setProjectDirectory(String projectDirectory) { this.projectDirectory = projectDirectory; }
 
     /**
-        * 当前智能体工作目录
-        * 优先请求上下文（{@link InstanceContext}），其次实例字段，最后才回退 JVM {@code user.dir}
+     * 当前智能体工作目录 — 对齐 TS {@code Instance.directory}。
+     * 优先请求上下文（{@link InstanceContext}），其次实例字段，最后才回退 JVM {@code user.dir}。
      */
     public static String directory() {
         String fromCtx = InstanceContext.get();
@@ -61,9 +65,9 @@ public class Instance {
     }
 
     /**
-        * 工作树根目录
-        * 当前简化实现：直接返回 directory()
-        * TS 中 git 项目时回退到 common dir 父目录，非 git 时为 "/"
+     * 工作树根目录 — 对齐 TS {@code Instance.worktree}。
+     * 当前简化实现：直接返回 directory()。
+     * TS 中 git 项目时回退到 common dir 父目录，非 git 时为 "/"。
      */
     public static String worktree() {
         // 简化：直接返回工作目录（后续可补 git 检测逻辑）

@@ -1,6 +1,6 @@
 package com.winning.ihs.agentrt.core.config;
 
-/** 日志配置 */
+/** 日志配置 — 镜像 TS ConfigInfoLogs */
 public class LogsConfig {
     private AppLogConfig app = new AppLogConfig();
     private LlmLogConfig llm = new LlmLogConfig();

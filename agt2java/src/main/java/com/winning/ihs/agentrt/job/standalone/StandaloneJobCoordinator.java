@@ -12,10 +12,10 @@ import org.springframework.stereotype.Component;
 import jakarta.annotation.PostConstruct;
 
 /**
-    * standalone + agentrt.job.enabled：内存队列调度，不写 agentrt_job_* 表
+ * standalone + job.enabled：内存队列调度，不写 agentrt_job_* 表。
  */
 @Component
-@ConditionalOnProperty(prefix = "agentrt.job", name = "enabled", havingValue = "true")
+@ConditionalOnProperty(prefix = "job", name = "enabled", havingValue = "true")
 public class StandaloneJobCoordinator {
 
     private final StandaloneJobQueue queue;
@@ -41,7 +41,7 @@ public class StandaloneJobCoordinator {
         }
     }
 
-    @Scheduled(fixedDelayString = "${agentrt.job.scheduler.schedule-tick-ms:5000}")
+    @Scheduled(fixedDelayString = "${job.scheduler.schedule-tick-ms:5000}")
     public void runnerTick() {
         if (!isStandalone()) {
             return;

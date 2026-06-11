@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
-    * CompactionPipeline JUnit 5 测试类 — 覆盖五层压缩管道编排的所有场景
+ * CompactionPipeline JUnit 5 测试类 — 覆盖五层压缩管道编排的所有场景。
  */
 class CompactionPipelineTest {
 
@@ -84,12 +84,12 @@ class CompactionPipelineTest {
     }
 
     /** 构建大量文本消息（超出阈值触发压缩）
-        * 每条消息包含足够长的文本（约1000字），确保总 token 远超阈值
-        * glm-5.1 的 modelTokenLimit=128000，preCheckRatio=0.80，buffer=13000
-        * 阈值 = 128000*0.80 - 13000 = 89400
-        * 中文估算: chars * (1+ratio)/4 * SAFETY_FACTOR ≈ chars * 0.63
-        * 需要约 89400/0.63 ≈ 142000 中文字符才触发溢出
-        * 500条消息每条约1000字符 = 500000字符 ≈ 315000 tokens >> 89400
+     *  每条消息包含足够长的文本（约1000字），确保总 token 远超阈值。
+     *  glm-5.1 的 modelTokenLimit=128000，preCheckRatio=0.80，buffer=13000
+     *  阈值 = 128000*0.80 - 13000 = 89400
+     *  中文估算: chars * (1+ratio)/4 * SAFETY_FACTOR ≈ chars * 0.63
+     *  需要约 89400/0.63 ≈ 142000 中文字符才触发溢出
+     *  500条消息每条约1000字符 = 500000字符 ≈ 315000 tokens >> 89400
      */
     private List<ChatMessage> buildLargeMessageList(int count, String textPrefix) {
         List<ChatMessage> messages = new ArrayList<>();
@@ -432,7 +432,7 @@ class CompactionPipelineTest {
         // 熔断器 OPEN → 跳L4进入L5
         assertTrue(result.getLayerReached() >= 4, "熔断器OPEN时应跳L4，到达L4或L5层");
         // 如果消息确实超限，应到达 L5
-        // 因为消息超限且L1无法解决（没有大工具结果），L2/L3无处理器
+        // 因为消息超限且L1无法解决（没有大工具结果），L2/L3无处理器，
         // L4被熔断跳过，所以进入L5
     }
 

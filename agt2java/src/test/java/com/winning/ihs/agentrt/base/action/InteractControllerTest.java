@@ -18,9 +18,15 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
-    * InteractController 测试
-    * 功能逻辑一致但路由不同。InteractController 使用 /interact 而非 /question
-    * 使用 FileInteractStore 进行文件存储测试，不依赖 PostgreSQL
+ * InteractController 测试 — 对齐 TS apihub segment: question.
+ *
+ * TS apihub 对应:
+ * - question.list   → GET /question ❌ (Java: GET /interact 或 /interaction)
+ * - question.reply  → POST /question/{id}/reply ❌ (Java: POST /interact/{id}/reply)
+ * - question.reject → POST /question/{id}/reject ❌ (Java: POST /interact/{id}/reject)
+ *
+ * 功能逻辑一致但路由不同。InteractController 使用 /interact 而非 /question。
+ * 使用 FileInteractStore 进行文件存储测试，不依赖 PostgreSQL。
  */
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class InteractControllerTest {
@@ -54,6 +60,8 @@ class InteractControllerTest {
                     .forEach(File::delete);
         }
     }
+
+    // ===== 对齐 TS question.list → Java /interact (GET) =====
 
     @Nested
     @Order(1)
@@ -96,6 +104,8 @@ class InteractControllerTest {
         }
     }
 
+    // ===== 对齐 TS question.reply → Java /interact/{id}/reply (POST) =====
+
     @Nested
     @Order(2)
     class ReplyRequest {
@@ -116,6 +126,8 @@ class InteractControllerTest {
             assertThat(result.getData()).isTrue();
         }
     }
+
+    // ===== 对齐 TS question.reject → Java /interact/{id}/reject (POST) =====
 
     @Nested
     @Order(3)
@@ -149,7 +161,9 @@ class InteractControllerTest {
         }
     }
 
+    // ===== TS apihub 覆盖矩阵 =====
     // question.list   → ⚠️ (功能对齐，路径不同: /interact vs /question)
     // question.reply  → ⚠️ (功能对齐，路径不同)
     // question.reject → ⚠️ (功能对齐，路径不同)
+    // 双路由 /interact + /interaction → ✅ (Java 独有特性)
 }

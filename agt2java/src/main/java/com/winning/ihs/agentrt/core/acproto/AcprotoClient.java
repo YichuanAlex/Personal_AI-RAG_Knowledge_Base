@@ -3,7 +3,7 @@ package com.winning.ihs.agentrt.core.acproto;
 import java.util.List;
 
 /**
-    * ACP client definition
+ * ACP client definition — mirrors TS agent/acproto/AcprotoClient.ts 1:1.
  */
 public class AcprotoClient {
     private String id; // 客户端唯一标识

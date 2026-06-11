@@ -10,7 +10,7 @@ import org.springframework.stereotype.Service;
 import java.nio.file.Files;
 
 /**
-    * 数字空间路径与启用检测；运行时资源由 {@link BundleScopeService} 按会话 Scope 加载
+ * 数字空间路径与启用检测；运行时资源由 {@link BundleScopeService} 按会话 Scope 加载。
  */
 @Service
 public class BundleRuntime {

@@ -1,8 +1,7 @@
 package com.winning.ihs.agentrt.tools.fs;
 
-import com.winning.ihs.agentrt.testsupport.AgentRTPropTestSupport;
-import com.winning.ihs.agentrt.tools.base.ToolInfo;
 import org.junit.jupiter.api.*;
+import com.winning.ihs.agentrt.tools.base.ToolInfo;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.io.IOException;
@@ -13,7 +12,9 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
-    * Tests ReadTool.read() method for file reading, truncation, and path permissions
+ * Mirrors TS test/tool/read.test.ts 1:1.
+ *
+ * Tests ReadTool.read() method for file reading, truncation, and path permissions.
  */
 class ReadToolTest {
 
@@ -24,7 +25,6 @@ class ReadToolTest {
 
     @BeforeEach
     void setUp() {
-        AgentRTPropTestSupport.bindWithDgspaceRoot(tempDir);
         readTool = new ReadTool();
     }
 

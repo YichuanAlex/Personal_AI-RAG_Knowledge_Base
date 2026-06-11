@@ -13,7 +13,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
-    * 数字分身 L1 缓存与加载
+ * 数字分身 L1 缓存与加载 — 对应 TS AvatarService.ts。
  */
 public class AvatarService {
 

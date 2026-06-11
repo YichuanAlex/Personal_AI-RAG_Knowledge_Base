@@ -9,8 +9,10 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
-    * Tests the static rerank/filterByScore/score methods of Reranker
-    * Constructs Memory objects manually for testing
+ * Mirrors TS Reranker test logic 1:1.
+ *
+ * Tests the static rerank/filterByScore/score methods of Reranker.
+ * Constructs Memory objects manually for testing.
  */
 class RerankerTest {
 

@@ -25,21 +25,15 @@ class DgSpaceRuntimeBinderTest {
 
     private String originalRootDir;
     private String originalRepoRoot;
-    private String originalAgentsUrl;
-    private String originalSystemUrl;
 
     @BeforeEach
     void setUp() {
         AgentRTProp props = AgentRTProp.INSTANCE;
         originalRootDir = props.getRootDir();
         originalRepoRoot = props.getDgSpace().getRepoRoot();
-        originalAgentsUrl = props.getDgSpace().getAgents().getUrl();
-        originalSystemUrl = props.getDgSpace().getSystem().getUrl();
         props.setRootDir(repoRoot.toString());
         props.getDgSpace().setRepoRoot("dspace");
         props.getDgSpace().getAgents().setEnabled(true);
-        props.getDgSpace().getAgents().setUrl("file:///test-agents");
-        props.getDgSpace().getSystem().setUrl("file:///test-system");
         RequestCtx.setCurrent("s1", "u1", null);
     }
 
@@ -50,8 +44,6 @@ class DgSpaceRuntimeBinderTest {
         AgentRTProp props = AgentRTProp.INSTANCE;
         props.setRootDir(originalRootDir);
         props.getDgSpace().setRepoRoot(originalRepoRoot);
-        props.getDgSpace().getAgents().setUrl(originalAgentsUrl);
-        props.getDgSpace().getSystem().setUrl(originalSystemUrl);
     }
 
     @Test

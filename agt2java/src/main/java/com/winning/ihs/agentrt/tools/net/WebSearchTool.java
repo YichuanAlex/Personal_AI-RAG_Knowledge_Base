@@ -3,6 +3,7 @@ package com.winning.ihs.agentrt.tools.net;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
@@ -15,7 +16,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
-    * 网页搜索工具 — 1:1
+ * 网页搜索工具 — 1:1 镜像 TS agent/tools/net/WebSearchTool.ts。
  */
 public class WebSearchTool {
 

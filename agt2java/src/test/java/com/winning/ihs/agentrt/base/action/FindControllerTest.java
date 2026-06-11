@@ -8,7 +8,12 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
-    * FindController 测试
+ * FindController 测试 — 对齐 TS apihub segment: find。
+ *
+ * TS apihub 对应:
+ * - find.text   → GET /find ✅
+ * - find.files  → GET /find/file ✅
+ * - find.symbols → GET /find/symbol ✅ (占位空数组)
  */
 class FindControllerTest {
 
@@ -40,4 +45,8 @@ class FindControllerTest {
         }
     }
 
+    // ===== TS apihub 覆盖矩阵 =====
+    // find.text   → ✅ (依赖 git grep，需 git 可用)
+    // find.files  → ✅ (依赖 Files.walkFileTree)
+    // find.symbols → ✅ (占位空数组)
 }

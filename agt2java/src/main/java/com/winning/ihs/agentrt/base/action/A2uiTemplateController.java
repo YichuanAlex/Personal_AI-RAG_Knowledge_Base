@@ -2,19 +2,13 @@ package com.winning.ihs.agentrt.base.action;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.winning.ihs.agentrt.base.server.RequestCtx;
 import com.winning.ihs.agentrt.base.service.AgentService;
 import com.winning.ihs.agentrt.core.agents.AgentInfo;
 import com.winning.ihs.agentrt.core.agents.AgentResourceAllow;
 import com.winning.ihs.agentrt.core.agt2ui.A2uiReasoningService;
 import com.winning.ihs.agentrt.core.agt2ui.A2uiResourceIndex;
-import com.winning.ihs.agentrt.core.bundle.BundleScopeService;
-import com.winning.ihs.agentrt.core.bundle.ScopedBundle;
-import com.winning.ihs.agentrt.core.dgspace.DgSpaceRuntimeBinder;
-import com.winning.ihs.agentrt.core.dgspace.DgSpaceRuntimeContext;
-import com.winning.ihs.agentrt.core.dgspace.DgSpaceUserResolver;
-import com.winning.ihs.agentrt.core.memory.MemoryWorkspaceScope;
-import com.winning.ihs.agentrt.tools.a2ui.A2uiCatalogResolver;
+import com.winning.ihs.agentrt.core.agt2ui.A2uiResourceService;
+import com.winning.ihs.agentrt.tools.interact.A2uiCatalogResolver;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -28,7 +22,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
-    * A2UI 预设模板路由
+ * A2UI 预设模板路由（对齐 TS /a2ui-template）。
  */
 @RestController
 @RequestMapping("/")
@@ -44,46 +38,35 @@ public class A2uiTemplateController {
             @RequestParam(required = false) String agent,
             @RequestParam(required = false) String bundleId) {
         String resolvedFormId = formId != null ? formId.trim() : "";
-        String resolvedAgent = agent != null ? agent.trim() : "";
-        log.debug("A2UI template request formId={}, agent={}, bundleId={}", resolvedFormId, resolvedAgent, bundleId);
+        log.debug("A2UI template request formId={}, agent={}, bundleId={}", resolvedFormId, agent, bundleId);
 
-        if (resolvedAgent.isEmpty()) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorBody(
-                    "agent query parameter is required"));
-        }
-        if (AgentService.INSTANCE == null) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorBody("Agent service unavailable"));
-        }
-        AgentInfo agentInfo = AgentService.INSTANCE.getAgent(resolvedAgent);
-        if (agentInfo == null) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorBody(
-                    "Agent '" + resolvedAgent + "' not found"));
-        }
-
-        RequestCtx.captureSessionDirectory();
-        ScopedBundle lookupBundle = resolveLookupBundle(resolvedAgent);
-        if (lookupBundle == null) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorBody(
-                    "Digital space bundle unavailable for agent '" + resolvedAgent + "'"));
-        }
-
-        A2uiResourceIndex.TemplateLookup found = null;
-        A2uiCatalogResolver.TemplateHit hit = A2uiCatalogResolver.findTemplateInBundle(lookupBundle, resolvedFormId);
-        if (hit != null && matchesBundleFilter(hit.bundleId, bundleId)) {
-            found = new A2uiResourceIndex.TemplateLookup(
-                    hit.filePath.toString(), hit.bundleId, null);
+        A2uiResourceIndex.Index index = A2uiResourceService.filteredIndex(bundleId);
+        A2uiResourceIndex.TemplateLookup found = A2uiResourceService.findTemplateByFormId(index, resolvedFormId);
+        if (found == null) {
+            A2uiCatalogResolver.TemplateHit fallback = A2uiCatalogResolver.findTemplate(resolvedFormId);
+            if (fallback != null && matchesBundleFilter(fallback.bundleId, bundleId)) {
+                found = new A2uiResourceIndex.TemplateLookup(
+                        fallback.filePath.toString(), fallback.bundleId, null);
+            }
         }
         if (found == null) {
-            log.warn("A2UI template not found: {}, agent={}, bundleId={}, a2uiDirs={}",
-                    resolvedFormId, resolvedAgent, bundleId, lookupBundle.a2uiDirs());
+            log.warn("A2UI template not found: {}, bundleId={}, a2uiDirs={}",
+                    resolvedFormId, bundleId, A2uiCatalogResolver.configuredBundleA2uiDirs());
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errorBody(
                     "A2UI template '" + resolvedFormId + "' not found"));
         }
 
-        if (AgentResourceAllow.actionForA2ui(agentInfo, resolvedFormId) == AgentResourceAllow.Action.DENY) {
-            log.warn("a2ui template denied by agent policy: formId={}, agent={}", resolvedFormId, resolvedAgent);
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(errorBody(
-                    "A2UI template '" + resolvedFormId + "' denied for agent '" + resolvedAgent + "'"));
+        if (agent != null && !agent.isBlank()) {
+            AgentInfo agentInfo = AgentService.INSTANCE.getAgent(agent);
+            if (agentInfo == null) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorBody(
+                        "Agent '" + agent + "' not found"));
+            }
+            if (AgentResourceAllow.actionForA2ui(agentInfo, resolvedFormId) == AgentResourceAllow.Action.DENY) {
+                log.warn("a2ui template denied by agent policy: formId={}, agent={}", resolvedFormId, agent);
+                return ResponseEntity.status(HttpStatus.FORBIDDEN).body(errorBody(
+                        "A2UI template '" + resolvedFormId + "' denied for agent '" + agent + "'"));
+            }
         }
 
         try {
@@ -126,47 +109,6 @@ public class A2uiTemplateController {
                 .map(err -> Map.of("name", err.name(), "message", err.message()))
                 .toList());
         return ResponseEntity.ok(response);
-    }
-
-    /** HTTP 拉模板时按选中 agent 绑定数字空间 scope（system + 该 agent + 当前用户 doppel）。 */
-    private static ScopedBundle resolveLookupBundle(String agent) {
-        if (BundleScopeService.INSTANCE == null || agent == null || agent.isBlank()) {
-            return null;
-        }
-        DgSpaceRuntimeBinder.bindForAgentName(agent);
-        if (RequestCtx.currentDgSpaceRef() != null) {
-            return BundleScopeService.INSTANCE.getCurrentBundle();
-        }
-        String agentDirId = resolveAgentDirId(agent);
-        if (agentDirId == null) {
-            return null;
-        }
-        return BundleScopeService.INSTANCE.getBundle(DgSpaceRuntimeContext.resolveBundleRefs(
-                agentDirId, resolveRequestUserCode(), null));
-    }
-
-    private static String resolveAgentDirId(String agentName) {
-        if (agentName == null || agentName.isBlank()) {
-            return null;
-        }
-        if (AgentService.INSTANCE != null) {
-            AgentInfo info = AgentService.INSTANCE.getAgent(agentName);
-            if (info != null && info.getOptions() != null) {
-                Object dirId = info.getOptions().get(MemoryWorkspaceScope.OPTION_DGSPACE_AGENT_ID);
-                if (dirId instanceof String s && !s.isBlank()) {
-                    return s.trim();
-                }
-            }
-        }
-        return agentName.trim();
-    }
-
-    private static String resolveRequestUserCode() {
-        String userId = RequestCtx.currentUserId();
-        if (userId == null || userId.isBlank()) {
-            return null;
-        }
-        return DgSpaceUserResolver.resolveUserCode(userId);
     }
 
     private static boolean matchesBundleFilter(String actualBundleId, String bundleId) {

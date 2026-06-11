@@ -7,7 +7,7 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 
 /**
-    * AgentRT 时间戳格式
+ * AgentRT 时间戳格式 — 与 TS db_tables CHAR(19) 及 8082 库展示一致：{@code yyyy-MM-dd HH:mm:ss}（Asia/Shanghai）。
  */
 public final class AgentRtTime {
     public static final String PATTERN = "yyyy-MM-dd HH:mm:ss";
@@ -17,7 +17,7 @@ public final class AgentRtTime {
     private AgentRtTime() {
     }
 
-    /** 毫秒时间戳 → CHAR(19) 字符串；null 返回 null */
+    /** 毫秒时间戳 → CHAR(19) 字符串；null 返回 null。 */
     public static String format(Long epochMillis) {
         if (epochMillis == null) {
             return null;
@@ -25,7 +25,7 @@ public final class AgentRtTime {
         return Instant.ofEpochMilli(epochMillis).atZone(ZONE).format(FORMATTER);
     }
 
-    /** CHAR(19) 或历史 13 位毫秒字符串 → 毫秒；无法解析返回 null */
+    /** CHAR(19) 或历史 13 位毫秒字符串 → 毫秒；无法解析返回 null。 */
     public static Long parse(String value) {
         if (value == null) {
             return null;

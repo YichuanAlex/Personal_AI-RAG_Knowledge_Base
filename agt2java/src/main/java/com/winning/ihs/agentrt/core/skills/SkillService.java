@@ -17,7 +17,7 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
-    * 技能服务 — 数字空间 v3：按会话 Scope 从 {@link BundleScopeService} 加载 Skills
+ * 技能服务 — 数字空间 v3：按会话 Scope 从 {@link BundleScopeService} 加载 Skills。
  */
 @Service
 public class SkillService {

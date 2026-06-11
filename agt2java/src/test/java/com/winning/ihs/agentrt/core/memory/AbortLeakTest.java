@@ -5,12 +5,15 @@ import org.junit.jupiter.api.*;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
-    * Tests abort controller memory leak patterns
-    * In Java, there is no Bun.gc() equivalent, so we test the
-    * closure vs bind pattern conceptually and verify no obvious leaks
-    * Note: Memory leak testing in Java is fundamentally different from TS
-    * Java has automatic GC and no direct heap control. These tests verify
-    * structural patterns rather than actual memory measurement
+ * Mirrors TS test/memory/abort-leak.test.ts 1:1.
+ *
+ * Tests abort controller memory leak patterns.
+ * In Java, there is no Bun.gc() equivalent, so we test the
+ * closure vs bind pattern conceptually and verify no obvious leaks.
+ *
+ * Note: Memory leak testing in Java is fundamentally different from TS.
+ * Java has automatic GC and no direct heap control. These tests verify
+ * structural patterns rather than actual memory measurement.
  */
 class AbortLeakTest {
 

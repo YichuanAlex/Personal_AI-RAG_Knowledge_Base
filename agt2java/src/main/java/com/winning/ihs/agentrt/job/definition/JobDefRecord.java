@@ -3,7 +3,7 @@ package com.winning.ihs.agentrt.job.definition;
 import com.winning.ihs.agentrt.base.model.JobDef;
 
 /**
-    * 任务定义领域对象（与 DB 行互转）
+ * 任务定义领域对象（与 DB 行互转）。
  */
 public class JobDefRecord {
     public static final String MISFIRE_IGNORE = "IGNORE";

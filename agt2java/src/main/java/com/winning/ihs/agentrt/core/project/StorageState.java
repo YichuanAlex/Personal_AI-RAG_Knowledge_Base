@@ -3,8 +3,8 @@ package com.winning.ihs.agentrt.core.project;
 import java.nio.file.Path;
 
 /**
-    * 已解析的存储状态
-    * 从 Storage 内部类提取到独立文件
+ * 已解析的存储状态 — 对应 TS 端 Storage.state() 返回的 { dir }。
+ * 从 Storage 内部类提取到独立文件。
  */
 public class StorageState {
     private final Path dir;  // 存储根目录路径

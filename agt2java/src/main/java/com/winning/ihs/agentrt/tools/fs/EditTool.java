@@ -3,6 +3,7 @@ package com.winning.ihs.agentrt.tools.fs;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+
 import com.winning.ihs.agentrt.tools.base.ToolDefintion;
 import com.winning.ihs.agentrt.tools.base.ToolInfo;
 import org.springframework.ai.tool.annotation.Tool;
@@ -17,7 +18,7 @@ import java.nio.file.Path;
 import java.util.Map;
 
 /**
-    * Edit file tool — replaces old_string with new_string using String.replace
+ * Edit file tool — replaces old_string with new_string using String.replace.
  */
 public class EditTool {
 
@@ -94,6 +95,7 @@ public class EditTool {
         }
     }
 
+
     private int countOccurrences(String content, String target) {
         int count = 0;
         int idx = 0;
@@ -105,7 +107,7 @@ public class EditTool {
     }
 
     /**
-        * ToolDef.define() — returns ToolDef.Info with JSON Schema for parameters
+     * ToolDef.define() — returns ToolDef.Info with JSON Schema for parameters.
      */
     public static ToolInfo define() {
         return ToolDefintion.define(

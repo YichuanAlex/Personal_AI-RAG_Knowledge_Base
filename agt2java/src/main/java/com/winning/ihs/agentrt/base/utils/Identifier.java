@@ -5,14 +5,16 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
-    * ID generator
-    * Methods: ascending, descending, schema, create, timestamp
-    * Constants: PREFIXES map, LENGTH=26
-    * ID format: {prefix}_{12-hex-chars}{14-base62-chars} = prefix + "_" + 26 chars total
+ * ID generator — mirrors TS Identifier.ts 1:1.
+ *
+ * Methods: ascending, descending, schema, create, timestamp
+ * Constants: PREFIXES map, LENGTH=26
+ *
+ * ID format: {prefix}_{12-hex-chars}{14-base62-chars} = prefix + "_" + 26 chars total
  */
 public class Identifier {
 
-    // ===== 前缀映射表 =====
+    // ===== 前缀映射表（对齐 TS PREFIXES 常量） =====
 
     private static final String[][] PREFIXES = {
         {"session", "ses"},
@@ -27,31 +29,33 @@ public class Identifier {
         {"surface", "sur"},
     };
 
-    // ===== 常量 =====
+    // ===== 常量（对齐 TS） =====
 
     private static final int LENGTH = 26; // ID 总长度
     private static final String BASE62 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"; // Base62 字符集
 
-    // ===== 可变静态状态 =====
+    // ===== 可变静态状态（对齐 TS lastTimestamp + counter） =====
 
     private static final AtomicLong lastTimestamp = new AtomicLong(0); // 上次生成 ID 的时间戳
     private static final AtomicInteger counter = new AtomicInteger(0); // 同一毫秒内的计数器
     private static final SecureRandom random = new SecureRandom(); // 安全随机数生成器
 
-    // ===== schema (
+    // ===== schema (mirrors TS Identifier.schema) =====
 
     /**
-        * Returns a validation pattern string for the given prefix
+     * Returns a validation pattern string for the given prefix.
+     * Mirrors TS Identifier.schema(prefix) which returns a Zod startsWith validator.
      */
     public static String schema(String prefix) {
         String shortPrefix = getShortPrefix(prefix);
         return "^" + shortPrefix + "_";
     }
 
-    // ===== ascending (
+    // ===== ascending (mirrors TS Identifier.ascending) =====
 
     /**
-        * Generate an ascending (time-ordered) ID, or validate an existing one
+     * Generate an ascending (time-ordered) ID, or validate an existing one.
+     * Mirrors TS Identifier.ascending(prefix, given?).
      */
     public static String ascending(String prefix) {
         return create(prefix, false);
@@ -61,10 +65,11 @@ public class Identifier {
         return generateID(prefix, false, given);
     }
 
-    // ===== descending (
+    // ===== descending (mirrors TS Identifier.descending) =====
 
     /**
-        * Generate a descending (reverse-time-ordered) ID, or validate an existing one
+     * Generate a descending (reverse-time-ordered) ID, or validate an existing one.
+     * Mirrors TS Identifier.descending(prefix, given?).
      */
     public static String descending(String prefix) {
         return create(prefix, true);
@@ -74,10 +79,10 @@ public class Identifier {
         return generateID(prefix, true, given);
     }
 
-    // ===== create (
+    // ===== create (mirrors TS Identifier.create) =====
 
     /**
-        * Core ID generation logic
+     * Core ID generation logic — mirrors TS Identifier.create(prefix, descending, timestamp?).
      */
     public static String create(String prefix, boolean descending) {
         return create(prefix, descending, System.currentTimeMillis());
@@ -101,19 +106,19 @@ public class Identifier {
         // Compute now = BigInt(timestamp) * 0x1000 + counter
         long now = currentTimestamp * 0x1000L + cnt;
 
-        // If descending, bitwise NOT (
+        // If descending, bitwise NOT (mirrors TS ~now)
         if (descending) {
             now = ~now;
         }
 
-        // Pack now into 6 bytes (48 bits)
+        // Pack now into 6 bytes (48 bits) — mirrors TS hex packing
         StringBuilder hex = new StringBuilder(12);
         for (int i = 0; i < 6; i++) {
             int byteVal = (int) ((now >> (40 - 8 * i)) & 0xff);
             hex.append(String.format("%02x", byteVal));
         }
 
-        // Random base62 suffix (
+        // Random base62 suffix (mirrors TS randomBase62(LENGTH - prefixLen - 1 - 12))
         int prefixLen = shortPrefix.length() + 1; // prefix + "_"
         int randomLen = LENGTH - prefixLen - 12;
         String randomPart = randomBase62(Math.max(0, randomLen));
@@ -121,11 +126,12 @@ public class Identifier {
         return shortPrefix + "_" + hex + randomPart;
     }
 
-    // ===== timestamp (
+    // ===== timestamp (mirrors TS Identifier.timestamp) =====
 
     /**
-        * Parse an ascending ID back to the original millisecond timestamp
-        * Only works for ascending IDs, not descending ones
+     * Parse an ascending ID back to the original millisecond timestamp.
+     * Mirrors TS Identifier.timestamp(id).
+     * Only works for ascending IDs, not descending ones.
      */
     public static long timestamp(String id) {
         int underscoreIdx = id.indexOf('_');
@@ -167,7 +173,7 @@ public class Identifier {
     }
 
     /**
-        * Generate random base62 string
+     * Generate random base62 string — mirrors TS randomBase62(length).
      */
     private static String randomBase62(int length) {
         StringBuilder sb = new StringBuilder(length);

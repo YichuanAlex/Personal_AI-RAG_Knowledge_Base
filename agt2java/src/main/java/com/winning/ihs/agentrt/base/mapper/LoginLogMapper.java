@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
-    * LoginLog Mapper — agentrt_login_log 表的 CRUD 操作
+ * LoginLog Mapper — agentrt_login_log 表的 CRUD 操作。
  */
 @Mapper
 public interface LoginLogMapper {

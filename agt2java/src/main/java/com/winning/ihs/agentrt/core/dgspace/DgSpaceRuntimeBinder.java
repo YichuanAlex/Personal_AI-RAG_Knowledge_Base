@@ -3,11 +3,9 @@ package com.winning.ihs.agentrt.core.dgspace;
 import com.winning.ihs.agentrt.base.server.RequestCtx;
 import com.winning.ihs.agentrt.base.service.AgentService;
 import com.winning.ihs.agentrt.core.agents.AgentInfo;
-import com.winning.ihs.agentrt.core.bundle.BundleRuntime;
-import com.winning.ihs.agentrt.core.bundle.BundleScopeService;
 import com.winning.ihs.agentrt.core.project.InstanceContext;
 
-/** 将数字空间 SpaceRef 绑定到当前请求上下文 */
+/** 将数字空间 SpaceRef 绑定到当前请求上下文。 */
 public final class DgSpaceRuntimeBinder {
 
     private DgSpaceRuntimeBinder() {}
@@ -17,9 +15,6 @@ public final class DgSpaceRuntimeBinder {
                 .ifPresentOrElse(ref -> {
                     RequestCtx.setDgSpaceRef(ref);
                     InstanceContext.set(ref.materialsRoot().toString());
-                    if (BundleScopeService.INSTANCE != null && BundleRuntime.isDgSpaceEnabled()) {
-                        BundleScopeService.INSTANCE.ensureScopeMcpsConnected(agent);
-                    }
                 }, () -> {
                     RequestCtx.setDgSpaceRef(null);
                     restoreSessionDirectory();

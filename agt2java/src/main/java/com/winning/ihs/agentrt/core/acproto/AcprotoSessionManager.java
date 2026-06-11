@@ -3,12 +3,14 @@ package com.winning.ihs.agentrt.core.acproto;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+
+
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.Map;
 
 /**
-    * Session mode manager for ACP
-    * Tracks the interaction mode (editor/terminal/sidebar/headless) for each ACP session
+ * Session mode manager for ACP — mirrors TS agent/acproto/AcprotoSessionManager.ts.
+ * Tracks the interaction mode (editor/terminal/sidebar/headless) for each ACP session.
  */
 public class AcprotoSessionManager {
 
@@ -19,7 +21,7 @@ public class AcprotoSessionManager {
     private final ConcurrentHashMap<String, AcprotoSessionMode> sessionModes = new ConcurrentHashMap<>(); // 会话ID→交互模式映射
 
     /** 注册会话及其交互模式
-        * @param sessionId 会话ID
+     * @param sessionId 会话ID
      * @param mode 会话交互模式 */
     public void register(String sessionId, AcprotoSessionMode mode) {
         sessionModes.put(sessionId, mode);
@@ -27,12 +29,14 @@ public class AcprotoSessionManager {
     }
 
     /** 获取指定会话的交互模式
-        * @param sessionId 会话ID
+     * @param sessionId 会话ID
      * @return 会话交互模式，未注册时返回 null */
     public AcprotoSessionMode getMode(String sessionId) {
         return sessionModes.get(sessionId);
     }
 
+    /** 从模式跟踪中移除会话
+     * @param sessionId 要移除的会话ID */
     public void remove(String sessionId) {
         AcprotoSessionMode removed = sessionModes.remove(sessionId);
         if (removed != null) {

@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
-    * 权限规则列表
+ * 权限规则列表 — 对应 TS 端 PermissionSchemas.Ruleset。
  */
 public class Ruleset {
     private List<Rule> rules;  // 规则列表

@@ -4,8 +4,8 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
-    * Bash 命令 arity 字典数据
-    * 从 BashArity.java 分离出来以保持每个文件不超过200行
+ * Bash 命令 arity 字典数据 — 对应 TS 端 BashArity.ts 中的 arity 表。
+ * 从 BashArity.java 分离出来以保持每个文件不超过200行。
  */
 class BashArityData {
 

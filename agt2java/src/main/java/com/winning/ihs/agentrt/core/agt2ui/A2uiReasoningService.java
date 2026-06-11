@@ -17,7 +17,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
-    * A2UI 模板参数推理服务
+ * A2UI 模板参数推理服务 — mirrors TS A2uiReasoningService.ts。
  */
 public final class A2uiReasoningService {
 

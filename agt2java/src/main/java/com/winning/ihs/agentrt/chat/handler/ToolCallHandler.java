@@ -14,33 +14,37 @@ import com.winning.ihs.agentrt.msg.core.ChatMessage;
 import com.winning.ihs.agentrt.base.model.MessagePart;
 import com.winning.ihs.agentrt.msg.core.MsgPartType;
 
+
 /**
-    * 处理工具调用生命周期：pending → running → completed/error
-    * 权限检查委托给 PermissionGate，工具执行委托给 ToolInvoker
+ * 处理工具调用生命周期：pending → running → completed/error。
+ *
+ * 权限检查委托给 PermissionGate，工具执行委托给 ToolInvoker。
  */
 public class ToolCallHandler {
     private static final Logger log = LoggerFactory.getLogger(ToolCallHandler.class);
 
-    /** Doom-loop 检测阈值 */
+    /** Doom-loop 检测阈值 — 对应 TS DOOM_LOOP_THRESHOLD = 3，连续相同工具调用次数超过此值视为死循环 */
     private static final int DOOM_LOOP_THRESHOLD = 3;
 
     /**
-        * 处理 tool-input-start 事件 — 在 ctx.toolcalls 中创建 pending ToolPart
-        * @param callID   工具调用 ID
-        * @param toolName 工具名称
-        * @param ctx      ProcessorContext
-        * @return 创建或已有的 ToolPart
+     * 处理 tool-input-start 事件 — 在 ctx.toolcalls 中创建 pending ToolPart。
+     *
+     * @param callID   工具调用 ID
+     * @param toolName 工具名称
+     * @param ctx      ProcessorContext
+     * @return 创建或已有的 ToolPart
      */
     public static MessagePart handleInputStart(String callID, String toolName, ProcessorContext ctx) {
         return ctx.getOrCreateToolCall(callID, toolName);
     }
 
     /**
-        * 处理完整的工具调用并更新状态
-        * @param toolPart  ToolPart（应处于 running 或 pending 状态）
-        * @param callbacks 可用的 ToolCallback 列表
-        * @param ctx       ProcessorContext
-        * @return 工具结果字符串
+     * 处理完整的工具调用并更新状态。
+     *
+     * @param toolPart  ToolPart（应处于 running 或 pending 状态）
+     * @param callbacks 可用的 ToolCallback 列表
+     * @param ctx       ProcessorContext
+     * @return 工具结果字符串
      */
     public String handleToolCall(MessagePart toolPart, List<ToolCallback> callbacks,
                                  ProcessorContext ctx) {
@@ -63,7 +67,8 @@ public class ToolCallHandler {
     }
 
     /**
-        * 检查同一工具是否使用相同输入被重复调用
+     * 检查同一工具是否使用相同输入被重复调用。
+     * 对应 TS ToolCallHandler.isSameToolAndInput。
      */
     public boolean isSameToolAndInput(ChatMessage assistantMsg, String toolName,
                                       Map<String, Object> input) {

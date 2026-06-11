@@ -2,7 +2,7 @@ package com.winning.ihs.agentrt.tools.base;
 
 import java.util.Map;
 
-/** 工具每次调用的元数据 */
+/** 工具每次调用的元数据 — 对应 TS Tool.Metadata */
 public class ToolMetadata {
     private boolean truncated; // 是否被截断
     private String outputPath; // 截断内容的输出文件路径

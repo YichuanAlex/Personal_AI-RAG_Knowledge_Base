@@ -19,9 +19,9 @@ import java.util.concurrent.TimeoutException;
 import java.util.function.BiConsumer;
 
 /**
-    * Spring AI ToolCallback 的 MCP 工具封装
-    * 将工具调用委托给底层 MCP 客户端执行
-    * 从 McpClientService 中提取而来
+ * Spring AI ToolCallback 的 MCP 工具封装。
+ * 将工具调用委托给底层 MCP 客户端执行。
+ * 从 McpClientService 中提取而来。
  */
 class McpToolCallback implements org.springframework.ai.tool.ToolCallback {
 
@@ -39,7 +39,6 @@ class McpToolCallback implements org.springframework.ai.tool.ToolCallback {
     private McpSyncClient client; // MCP 同步客户端实例
     private final McpSchema.Tool tool; // MCP 工具定义（名称、描述、输入参数等）
     private final String runtimeToolName; // 运行时工具名称（可能包含客户端前缀，用于避免名称冲突）
-    private final org.springframework.ai.tool.definition.ToolDefinition toolDefinition;
     private final Map<String, McpSyncClient> clients; // 所有 MCP 客户端映射，用于获取活跃连接
     private final BiConsumer<String, Exception> onDisconnect; // 断连回调，当工具调用异常时触发清理
 
@@ -50,18 +49,20 @@ class McpToolCallback implements org.springframework.ai.tool.ToolCallback {
         this.client = client;
         this.tool = tool;
         this.runtimeToolName = runtimeToolName;
-        this.toolDefinition = buildToolDefinition(tool, runtimeToolName, clientName);
         this.clients = clients;
         this.onDisconnect = onDisconnect;
     }
 
-    private static org.springframework.ai.tool.definition.ToolDefinition buildToolDefinition(
-            McpSchema.Tool tool, String runtimeToolName, String clientName) {
-        String inputSchema = "{}";
+    /** 获取工具定义，包含名称、描述和输入参数 JSON Schema */
+    @Override
+    public org.springframework.ai.tool.definition.ToolDefinition getToolDefinition() {
+        String inputSchema = "{}"; // 默认为空 JSON Schema
         if (tool.inputSchema() != null) {
             try {
+                // 将 MCP 工具的输入参数 Schema 序列化为 JSON 字符串
                 inputSchema = JSON.writeValueAsString(tool.inputSchema());
             } catch (Exception e) {
+                // 序列化失败时降级为空 Schema
                 log.warn("Failed to serialize MCP tool input schema, fallback to empty schema", Map.of(
                         "client", clientName,
                         "tool", runtimeToolName,
@@ -69,17 +70,12 @@ class McpToolCallback implements org.springframework.ai.tool.ToolCallback {
                 ));
             }
         }
+        // 构建并返回 Spring AI 的工具定义对象
         return org.springframework.ai.tool.definition.ToolDefinition.builder()
                 .name(runtimeToolName)
                 .description(tool.description() != null ? tool.description() : "")
                 .inputSchema(inputSchema)
                 .build();
-    }
-
-    /** 获取工具定义，包含名称、描述和输入参数 JSON Schema */
-    @Override
-    public org.springframework.ai.tool.definition.ToolDefinition getToolDefinition() {
-        return toolDefinition;
     }
 
     /** 执行 MCP 工具调用 — 含熔断器检查 + 超时保护 + 选择性断连处理 */

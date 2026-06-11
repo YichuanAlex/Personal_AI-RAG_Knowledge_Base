@@ -3,6 +3,7 @@ package com.winning.ihs.agentrt.tools.fs;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+
 import com.winning.ihs.agentrt.tools.base.ToolDefintion;
 import com.winning.ihs.agentrt.tools.base.ToolInfo;
 import org.springframework.ai.tool.annotation.Tool;
@@ -24,7 +25,7 @@ import java.util.Map;
 import java.util.stream.Stream;
 
 /**
-    * List directory contents tool — uses Files.list
+ * List directory contents tool — uses Files.list.
  */
 public class ListTool {
 
@@ -165,7 +166,7 @@ public class ListTool {
     }
 
     /**
-        * ToolDef.define() — returns ToolDef.Info with JSON Schema for parameters
+     * ToolDef.define() — returns ToolDef.Info with JSON Schema for parameters.
      */
     public static ToolInfo define() {
         return ToolDefintion.define(

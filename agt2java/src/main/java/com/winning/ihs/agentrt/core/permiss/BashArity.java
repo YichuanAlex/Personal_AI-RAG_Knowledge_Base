@@ -1,10 +1,12 @@
 package com.winning.ihs.agentrt.core.permiss;
 
 /**
-    * Bash 命令前缀 arity 字典
-    * 限制 Bash 命令的参数数量，防止资源耗尽或危险操作
-    * 使用最长前缀匹配来确定命令的参数数量
-    * Java 适配：纯静态方法，ARITY 字典手动初始化
+ * Bash 命令前缀 arity 字典 — 对应 TS 端 permiss/BashArity.ts。
+ *
+ * TS BashArity 限制 Bash 命令的参数数量，防止资源耗尽或危险操作。
+ * 使用最长前缀匹配来确定命令的参数数量。
+ *
+ * Java 适配：纯静态方法，ARITY 字典手动初始化。
  */
 public class BashArity {
 
@@ -15,14 +17,16 @@ public class BashArity {
     public static final int MAX_LENGTH = 10000;
 
     /**
-        * 命令前缀 -> token 数量映射表（子命令计数）
-        * 最长匹配优先；标志不计入参数
+     * 命令前缀 -> token 数量映射表（子命令计数）。
+     * 最长匹配优先；标志不计入参数。
+     * 对应 TS 端 BashArity.ARITY
      */
     public static final java.util.Map<String, Integer> ARITY = BashArityData.build();
 
     /**
-        * 从 token 列表中查找最长匹配前缀，返回该前缀的参数切片
-        * 无匹配时返回第一个 token（长度1）；空输入返回空数组
+     * 从 token 列表中查找最长匹配前缀，返回该前缀的参数切片。
+     * 无匹配时返回第一个 token（长度1）；空输入返回空数组。
+     * 对应 TS 端 BashArity.prefix()
      */
     public static String[] prefix(String[] tokens) {
         if (tokens == null || tokens.length == 0) return new String[0];  // 空输入返回空数组

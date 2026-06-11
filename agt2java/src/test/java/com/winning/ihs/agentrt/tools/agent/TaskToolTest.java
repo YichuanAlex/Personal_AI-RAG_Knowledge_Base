@@ -155,7 +155,7 @@ class TaskToolTest {
                 maxRunning.updateAndGet(prev -> Math.max(prev, now));
                 entered.countDown();
                 try {
-                    // 让两个子任务在后台重叠一段时间，便于断言并行
+                    // 让两个子任务在后台重叠一段时间，便于断言并行。
                     release.await(2, TimeUnit.SECONDS);
                 } finally {
                     running.decrementAndGet();

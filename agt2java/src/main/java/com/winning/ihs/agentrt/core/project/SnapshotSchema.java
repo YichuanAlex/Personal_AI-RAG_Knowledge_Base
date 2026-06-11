@@ -3,9 +3,9 @@ package com.winning.ihs.agentrt.core.project;
 import java.util.List;
 
 /**
-    * 快照 Schema 定义
-    * 定义快照相关的数据结构
-    * Java 适配：结构化一对一对齐
+ * 快照 Schema 定义 — 对应 TS 端 project/SnapshotSchema.ts。
+ * 定义快照相关的数据结构。
+ * Java 适配：结构化一对一对齐。
  */
 public class SnapshotSchema {
 

@@ -3,10 +3,11 @@ package com.winning.ihs.agentrt.chat.resolve;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 
 /**
-    * SystemPrompt 文案模板集中管理
-    * 目标：
-    * - 与 tools 侧保持一致：PROMPT_EN / PROMPT_ZH + language 切换
-    * - 让 SystemPrompt 仅负责组装，避免内嵌大量文案
+ * SystemPrompt 文案模板集中管理。
+ *
+ * 目标：
+ * - 与 tools 侧保持一致：PROMPT_EN / PROMPT_ZH + language 切换
+ * - 让 SystemPrompt 仅负责组装，避免内嵌大量文案
  */
 public final class SystemPromptTexts {
 

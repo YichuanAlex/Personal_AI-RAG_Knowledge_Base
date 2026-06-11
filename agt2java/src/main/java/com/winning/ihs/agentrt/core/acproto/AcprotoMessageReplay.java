@@ -9,9 +9,10 @@ import java.util.List;
 import java.util.Map;;
 import com.winning.ihs.agentrt.base.model.MessagePart;
 
+
 /**
-    * Message replay for ACP
-    * Replays historical message parts via SSE for reconnecting clients
+ * Message replay for ACP — mirrors TS agent/acproto/AcprotoMessageReplay.ts.
+ * Replays historical message parts via SSE for reconnecting clients.
  */
 public class AcprotoMessageReplay {
     private static final Logger log = LoggerFactory.getLogger(AcprotoMessageReplay.class);
@@ -23,7 +24,7 @@ public class AcprotoMessageReplay {
     }
 
     /** 通过 SSE 重播指定会话的所有消息部分
-        * @param sessionId 会话ID
+     * @param sessionId 会话ID
      * @param parts 要重播的消息部分列表 */
     public void replay(String sessionId, List<MessagePart> parts) {
         log.info("Replaying {} parts for session {}", parts.size(), sessionId);
@@ -33,7 +34,7 @@ public class AcprotoMessageReplay {
     }
 
     /** 从指定的消息部分ID开始重播
-        * @param sessionId 会话ID
+     * @param sessionId 会话ID
      * @param fromPartId 起始部分ID */
     public void replayFrom(String sessionId, String fromPartId) {
         log.info("Replaying from part {} for session {}", fromPartId, sessionId);

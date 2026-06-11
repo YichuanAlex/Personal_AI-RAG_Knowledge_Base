@@ -14,10 +14,11 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
-    * Plan exit tool — 退出规划模式并回切到 originAgent
-    * 行为:
-    * - 返回 {__suspend: true} 结束当前 plan 智能体轮次
-    * - 通过 metadata 返回系统信号：回切目标智能体与一次性自动执行待办
+ * Plan exit tool — 退出规划模式并回切到 originAgent。
+ *
+ * 行为:
+ * - 返回 {__suspend: true} 结束当前 plan 智能体轮次
+ * - 通过 metadata 返回系统信号：回切目标智能体与一次性自动执行待办
  */
 public class PlanExitTool {
 
@@ -71,7 +72,7 @@ public class PlanExitTool {
             metadata.put("autoExecutePlanTodos", true);
             metadata.put("requiresManualExecution", false);
         } else {
-            // 手动选择 plan 智能体的场景：退出后不自动切换、不自动执行，交由用户手动触发
+            // 手动选择 plan 智能体的场景：退出后不自动切换、不自动执行，交由用户手动触发。
             metadata.put("autoSwitch", false);
             metadata.put("autoExecutePlanTodos", false);
             metadata.put("requiresManualExecution", true);

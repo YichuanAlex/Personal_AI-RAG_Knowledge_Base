@@ -50,8 +50,6 @@ export interface SessionPageDeps {
   preparePromptSubmit?: (text: string) => Promise<boolean | void>
   /** 返回 true 时 handlers.abortSession 直接返回（如无真实会话可中断） */
   skipPromptAbort?: () => boolean
-  /** 用户点击停止生成且 abort API 成功后回调 */
-  onSessionAbort?: (info: { sessionId: string }) => void
   /** 发送前改写文本（宿主可选注入，将输入框显示文本转为后端约定格式）；在 preparePromptSubmit 之前调用 */
   transformBeforeSubmit?: (rawText: string) => string | Promise<string>
   /**
@@ -59,10 +57,6 @@ export interface SessionPageDeps {
    * 未设置时使用 `innerText`。
    */
   serializePromptForSubmit?: (inputEl: HTMLDivElement) => string
-  /** 读取当前会话注入的 system 提示词（用于 prompt_async） */
-  getSessionSystemPrompt?: () => string | undefined
-  /** 更新当前会话注入的 system 提示词 */
-  setSessionSystemPrompt?: (text: string) => void
 }
 
 export interface SessionPageRefs {
@@ -104,8 +98,6 @@ export interface SessionPageStore {
   promptHeight: number
   /** 待随下一条 prompt 一并发送的本地文件 */
   pendingPromptFiles: PendingPromptFile[]
-  /** 当前会话 db_query 数据源名称 */
-  selectedDatasource: string
 }
 
 export interface SessionPageTree {

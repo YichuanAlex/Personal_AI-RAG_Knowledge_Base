@@ -1,8 +1,5 @@
 <template>
   <BasicTool
-    :status="props.status"
-    :output="props.output"
-    :error-message="props.errorMessage"
     icon="magnifying-glass-menu"
     :hide-details="props.hideDetails"
     :default-open="props.defaultOpen"

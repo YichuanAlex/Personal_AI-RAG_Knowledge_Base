@@ -16,11 +16,12 @@ import java.nio.file.Path;
 import java.util.List;
 
 /**
-    * 记忆存储工厂 — 解耦版本
-    * standalone → FileMemoryStore（{rootDir}/data/memory）；
-    * cluster → PgMemoryStore（直接持有 Mapper + EmbeddingService，不委托 MemoryService）；
-    * memory.enabled === false → NullMemoryStore
-    * 解耦后调用链：Factory → Store → Mapper（直链，无 Service 中间层）
+ * 记忆存储工厂 — 解耦版本。
+ * standalone → FileMemoryStore（{rootDir}/data/memory）；
+ * cluster → PgMemoryStore（直接持有 Mapper + EmbeddingService，不委托 MemoryService）；
+ * memory.enabled === false → NullMemoryStore。
+ *
+ * 解耦后调用链：Factory → Store → Mapper（直链，无 Service 中间层）
  */
 public class MemoryFactory {
 

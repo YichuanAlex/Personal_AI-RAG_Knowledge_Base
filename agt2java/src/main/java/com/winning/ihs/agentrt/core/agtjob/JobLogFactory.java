@@ -3,23 +3,27 @@ package com.winning.ihs.agentrt.core.agtjob;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Map;
 
 /**
-    * Job 日志工厂
-    * 根据部署配置创建或返回缓存的 JobLogStore：
-    * - standalone + jobLog 启用 -> FileJobLogStore
-    * - standalone + jobLog 禁用 -> NoOpJobLogStore
-    * - cluster + jobLog 启用 -> PgJobLogStore（Java 尚未实现）
-    * Java 适配：简化版本，不依赖 Spring Boot 上下文
-    * 静态 get()/close() 方法
-    * - get() 返回缓存存储，或通过 create() 创建新存储
-    * - create() 根据配置决定存储类型
-    * - close() 关闭当前存储并清空缓存
-    * 测试用途：提供 create(JobLogConfig) 可直接传入配置
+ * Job 日志工厂 — 对应 TS 端 base/job/log/JobLogFactory.ts。
+ *
+ * TS JobLogFactory 根据部署配置创建或返回缓存的 JobLogStore：
+ * - standalone + jobLog 启用 -> FileJobLogStore
+ * - standalone + jobLog 禁用 -> NoOpJobLogStore
+ * - cluster + jobLog 启用 -> PgJobLogStore（Java 尚未实现）
+ *
+ * Java 适配：简化版本，不依赖 Spring Boot 上下文。
+ * 静态 get()/close() 方法对应 TS 行为：
+ * - get() 返回缓存存储，或通过 create() 创建新存储
+ * - create() 根据配置决定存储类型
+ * - close() 关闭当前存储并清空缓存
+ *
+ * 测试用途：提供 create(JobLogConfig) 可直接传入配置。
  */
 public class JobLogFactory {
 
@@ -29,9 +33,10 @@ public class JobLogFactory {
     private static final Logger log = LoggerFactory.getLogger(JobLogFactory.class);
 
     /**
-        * 根据配置创建 JobLogStore
-        * @param config JobLogConfig，包含启用标志和路径设置
-        * @return 合适的 JobLogStore 实现类
+     * 根据配置创建 JobLogStore — 对应 TS 端 JobLogFactory.create()。
+     *
+     * @param config JobLogConfig，包含启用标志和路径设置
+     * @return 合适的 JobLogStore 实现类
      */
     public static JobLogStore create(JobLogConfig config) {
         // 配置为空或未启用时返回空操作存储
@@ -61,9 +66,10 @@ public class JobLogFactory {
     }
 
     /**
-        * 获取缓存存储或创建新存储
-        * @param config JobLogConfig，若无缓存存储时用于创建新存储
-        * @return 缓存的或新创建的 JobLogStore
+     * 获取缓存存储或创建新存储 — 对应 TS 端 JobLogFactory.get()。
+     *
+     * @param config JobLogConfig，若无缓存存储时用于创建新存储
+     * @return 缓存的或新创建的 JobLogStore
      */
     public static JobLogStore get(JobLogConfig config) {
         if (_store != null) return _store;  // 返回已缓存的存储实例
@@ -72,7 +78,7 @@ public class JobLogFactory {
     }
 
     /**
-        * 关闭缓存存储并清空缓存
+     * 关闭缓存存储并清空缓存 — 对应 TS 端 JobLogFactory.close()。
      */
     public static void close() {
         if (_store != null) {
@@ -81,10 +87,10 @@ public class JobLogFactory {
         _store = null;  // 清空缓存引用
     }
 
-    // ===== JobLogConfig
+    // ===== JobLogConfig — 对应 TS 端 deployment.standalone.jobLog 配置结构 =====
 
     /**
-        * Job 日志配置
+     * Job 日志配置 — 对应 TS 端 deployment 配置中 jobLog 部分。
      */
     public static class JobLogConfig {
         public boolean enabled;     // 是否启用 jobLog

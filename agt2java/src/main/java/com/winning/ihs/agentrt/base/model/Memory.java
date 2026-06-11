@@ -8,8 +8,8 @@ import jakarta.persistence.*;
 import java.util.List;
 
 /**
-    * 记忆模型 — 存储用户的记忆条目
-    * 13字段数据模型：8基础 + 5新增(type · description · confidence · embedding · source)
+ * 记忆模型 — 存储用户的记忆条目。
+ * 13字段数据模型：8基础 + 5新增(type · description · confidence · embedding · source)
  */
 @Entity
 @Table(name = "agentrt_memory", indexes = {

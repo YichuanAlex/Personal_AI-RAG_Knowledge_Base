@@ -3,8 +3,9 @@ package com.winning.ihs.agentrt.sess.flow;
 import java.util.List;;
 import com.winning.ihs.agentrt.msg.core.ChatMessage;
 
+
 /**
-    * Result of a compaction operation
+ * Result of a compaction operation.
  */
 // 压缩操作结果，包含压缩后的消息列表和是否实际执行了压缩的标记
 public class CompactionResult {

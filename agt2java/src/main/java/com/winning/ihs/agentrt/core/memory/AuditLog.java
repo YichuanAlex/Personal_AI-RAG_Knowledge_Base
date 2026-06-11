@@ -9,9 +9,9 @@ import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
-    * 旁路审计日志 — Phase 3-4
-    * 记录写入操作(who/when/what/source/confidence)，异步写入不阻塞主流程
-    * 无 Mapper 时优雅降级：记录存内存
+ * 旁路审计日志 — Phase 3-4。
+ * 记录写入操作(who/when/what/source/confidence)，异步写入不阻塞主流程。
+ * 无 Mapper 时优雅降级：记录存内存。
  */
 public class AuditLog {
 

@@ -124,7 +124,6 @@ function createSessionPageHandlers(
       providerID: deps.local.model.current()?.provider?.id ?? "",
       modelID: deps.local.model.current()?.id ?? "",
     },
-    datasource: state.store.selectedDatasource || undefined,
   })
 
   return {
@@ -377,11 +376,6 @@ function createSessionPageHandlers(
 
     abortSession: async () => {
       if (deps.skipPromptAbort?.()) return
-      const sid = getPromptSubmitRuntime().sessionId
-      /** 须在 abort 触发 idle 回调之前同步通知宿主，否则 auto-flow 会先续发 prompt */
-      if (sid) {
-        deps.onSessionAbort?.({ sessionId: sid })
-      }
       await deps.promptSubmitHandler.abort(getPromptSubmitRuntime())
     },
   }

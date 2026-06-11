@@ -4,8 +4,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
-    * MCP 客户端完整状态信息类 — 包含客户端名称、类型、连接状态、URL、配置及可用能力列表
-    * 从 McpClientService 中提取的独立数据类，用于对外暴露客户端状态信息
+ * MCP 客户端完整状态信息类 — 包含客户端名称、类型、连接状态、URL、配置及可用能力列表。
+ * 从 McpClientService 中提取的独立数据类，用于对外暴露客户端状态信息。
  */
 
 /** 单个 MCP 客户端的完整状态信息 */

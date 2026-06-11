@@ -12,7 +12,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
-    * SlashSkillRegistry 单元测试 — trigger 注册、冲突检测、hidden 过滤、resolve、isSlashSkill
+ * SlashSkillRegistry 单元测试 — trigger 注册、冲突检测、hidden 过滤、resolve、isSlashSkill。
  */
 class SlashSkillRegistryTest {
 
@@ -38,7 +38,7 @@ class SlashSkillRegistryTest {
         return makeSkill(name, null, false);
     }
 
-    // --- register() 测试
+    // --- register() 测试 ---
     @Nested
     @DisplayName("register() 注册场景")
     class RegisterTests {
@@ -146,7 +146,7 @@ class SlashSkillRegistryTest {
         }
     }
 
-    // --- resolve() 测试
+    // --- resolve() 测试 ---
     @Nested
     @DisplayName("resolve() 查找场景")
     class ResolveTests {
@@ -185,7 +185,7 @@ class SlashSkillRegistryTest {
         }
     }
 
-    // --- isSlashSkill() 测试
+    // --- isSlashSkill() 测试 ---
     @Nested
     @DisplayName("isSlashSkill() 判断场景")
     class IsSlashSkillTests {
@@ -227,7 +227,7 @@ class SlashSkillRegistryTest {
         }
     }
 
-    // --- listSlashCommands() 测试
+    // --- listSlashCommands() 测试 ---
     @Nested
     @DisplayName("listSlashCommands() 列表场景")
     class ListSlashCommandsTests {

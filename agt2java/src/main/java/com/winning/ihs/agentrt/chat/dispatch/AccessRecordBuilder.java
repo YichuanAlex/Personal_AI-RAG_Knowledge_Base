@@ -8,21 +8,25 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;;
 import com.winning.ihs.agentrt.base.model.MessagePart;
 
+
 /**
-    * Access record builder
-    * builds permission access records (allow/deny/ask)
-    * from tool call metadata, tracking which files/resources a tool accessed
-    * Java adaptation: tracks tool access patterns (file paths, commands, resources)
-    * for permission auditing and replay
+ * Access record builder — mirrors TS session/prompt/one/AccessRecordBuilder.ts 1:1.
+ *
+ * TS AccessRecordBuilder builds permission access records (allow/deny/ask)
+ * from tool call metadata, tracking which files/resources a tool accessed.
+ *
+ * Java adaptation: tracks tool access patterns (file paths, commands, resources)
+ * for permission auditing and replay.
  */
 public class AccessRecordBuilder {
+
 
     /** 线程安全的会话访问记录存储 */
     private static final Map<String, List<AccessRecord>> sessionRecords = new ConcurrentHashMap<>();
 
     /**
-        * Build access record from tool call
-        * Extracts file paths, commands, and resources from tool result metadata
+     * Build access record from tool call — mirrors TS AccessRecordBuilder.
+     * Extracts file paths, commands, and resources from tool result metadata.
      */
     public static void buildAccessRecord(MessagePart toolPart, ProcessorContext ctx) {
         if (toolPart == null || ctx == null) return;
@@ -68,14 +72,14 @@ public class AccessRecordBuilder {
     }
 
     /**
-        * Get all access records for a session
+     * Get all access records for a session.
      */
     public static List<AccessRecord> getRecords(String sessionId) {
         return new ArrayList<>(sessionRecords.getOrDefault(sessionId, List.of()));
     }
 
     /**
-        * Clear access records for a session
+     * Clear access records for a session.
      */
     public static void clearRecords(String sessionId) {
         sessionRecords.remove(sessionId);

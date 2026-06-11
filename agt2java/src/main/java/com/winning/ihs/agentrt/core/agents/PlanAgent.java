@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
-       * plan 智能体定义 — 规划模式：澄清与调研（含联网），最终以 todo_add 待办收束，不落地执行
+ * plan 智能体定义 — 规划模式：澄清与调研（含联网），最终以 todo_add 待办收束，不落地执行。
  */
 public class PlanAgent {
 

@@ -4,12 +4,14 @@ import java.util.List;
 import java.util.Map;
 
 /**
-    * Provider 基础定义
-    * 定义 Provider 接口：
-    * - id、name、models、options、authType
-    * - createLanguageModel(), createClient()
-    * Java adaptation: Spring AI ChatModel replaces TS provider abstraction
-    * This class is a structural 1:1 alignment with provider metadata
+ * Provider 基础定义 — 对应 TS 端 provider/core/Provider.ts。
+ *
+ * TS Provider 定义 Provider 接口：
+ * - id、name、models、options、authType
+ * - createLanguageModel(), createClient()
+ *
+ * Java adaptation: Spring AI ChatModel replaces TS provider abstraction.
+ * This class is a structural 1:1 alignment with provider metadata.
  */
 public class Provider {
 

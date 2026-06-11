@@ -13,7 +13,7 @@ import java.nio.file.Path;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
-    * 针对仓库内 {@code dspace/} 快照的 v2 布局冒烟（目录不存在则跳过）
+ * 针对仓库内 {@code dspace/} 快照的 v2 布局冒烟（目录不存在则跳过）。
  */
 class DgSpaceV2IntegrationTest {
 

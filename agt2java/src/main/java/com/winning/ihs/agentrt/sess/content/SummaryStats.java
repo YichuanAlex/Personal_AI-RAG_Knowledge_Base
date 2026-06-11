@@ -1,9 +1,9 @@
 package com.winning.ihs.agentrt.sess.content;
 
 /**
-    * Summary statistics
+ * Summary statistics — mirrors TS Session.Info.summary.
  */
-// 摘要统计数据
+// 摘要统计数据，对应 TS 侧的 Session.Info.summary，记录增删行数和文件数
 public class SummaryStats {
     private int additions; // 新增行数
     private int deletions; // 删除行数

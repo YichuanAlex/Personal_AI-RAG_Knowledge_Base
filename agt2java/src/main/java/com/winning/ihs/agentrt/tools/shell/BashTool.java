@@ -3,6 +3,7 @@ package com.winning.ihs.agentrt.tools.shell;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+
 import com.winning.ihs.agentrt.tools.base.ToolDefintion;
 import com.winning.ihs.agentrt.tools.base.ToolInfo;
 import org.springframework.ai.tool.annotation.Tool;
@@ -15,7 +16,7 @@ import java.nio.file.Path;
 import java.util.Map;
 
 /**
-    * Shell command execution tool — delegates to ProcessBuilder
+ * Shell command execution tool — delegates to ProcessBuilder.
  */
 public class BashTool {
 
@@ -132,7 +133,7 @@ public class BashTool {
     }
 
     /**
-        * ToolDef.define() — returns ToolDef.Info with JSON Schema for parameters
+     * ToolDef.define() — returns ToolDef.Info with JSON Schema for parameters.
      */
     public static ToolInfo define() {
         return ToolDefintion.define(

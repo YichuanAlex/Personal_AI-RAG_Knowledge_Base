@@ -8,9 +8,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
-    * 压缩上下文 — 内存中的压缩结果数据结构
-    * 存储：管道输出的压缩消息列表 + 元数据
-    * 用途：CompactService 内部缓存，LLM 拼接路径
+ * 压缩上下文 — 内存中的压缩结果数据结构。
+ * 存储：管道输出的压缩消息列表 + 元数据。
+ * 用途：CompactService 内部缓存，LLM 拼接路径。
  */
 public class CompactContext {
 
@@ -41,9 +41,9 @@ public class CompactContext {
     }
 
     /**
-        * 从 PipelineResult 构造 CompactContext
-        * lastOriginalMsgId 取 resultMessages 中最后一个非压缩摘要消息的 ID
-        * 压缩摘要消息特征：SYSTEM 类型 + 包含 COMPACT part
+     * 从 PipelineResult 构造 CompactContext。
+     * lastOriginalMsgId 取 resultMessages 中最后一个非压缩摘要消息的 ID。
+     * 压缩摘要消息特征：SYSTEM 类型 + 包含 COMPACT part。
      */
     public static CompactContext fromPipelineResult(PipelineResult result) {
         List<ChatMessage> msgs = result.getResultMessages();
@@ -59,7 +59,7 @@ public class CompactContext {
     }
 
     /**
-        * 从 PipelineResult 构造，使用自定义消息列表（ensureUserMessagePreserved 修正后）
+     * 从 PipelineResult 构造，使用自定义消息列表（ensureUserMessagePreserved 修正后）。
      */
     public static CompactContext fromPipelineResult(PipelineResult result, List<ChatMessage> overrideMessages) {
         String lastOriginalId = findLastOriginalMsgId(overrideMessages);
@@ -74,10 +74,10 @@ public class CompactContext {
     }
 
     /**
-        * 在管道输出消息列表中，找最后一个非压缩摘要消息的 ID
-        * 压缩摘要消息 = SYSTEM 类型 + 包含 MsgPartType.COMPACT part
-        * 原始消息 = USER/ASSISTANT 类型 或 SYSTEM 类型但不含 COMPACT part
-        * 从尾部往前找，优先找 USER/ASSISTANT 类型
+     * 在管道输出消息列表中，找最后一个非压缩摘要消息的 ID。
+     * 压缩摘要消息 = SYSTEM 类型 + 包含 MsgPartType.COMPACT part。
+     * 原始消息 = USER/ASSISTANT 类型 或 SYSTEM 类型但不含 COMPACT part。
+     * 从尾部往前找，优先找 USER/ASSISTANT 类型。
      */
     private static String findLastOriginalMsgId(List<ChatMessage> msgs) {
         if (msgs == null || msgs.isEmpty()) return null;

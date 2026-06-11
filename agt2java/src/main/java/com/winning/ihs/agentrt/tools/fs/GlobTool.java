@@ -3,6 +3,7 @@ package com.winning.ihs.agentrt.tools.fs;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+
 import com.winning.ihs.agentrt.tools.base.ToolDefintion;
 import com.winning.ihs.agentrt.tools.base.ToolInfo;
 import org.springframework.ai.tool.annotation.Tool;
@@ -25,7 +26,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
-    * Glob pattern file search tool
+ * Glob pattern file search tool — mirrors TS glob.ts behavior.
  */
 public class GlobTool {
 
@@ -120,7 +121,7 @@ public class GlobTool {
     private record FileEntry(String path, long mtime) {}
 
     /**
-        * ToolDef.define() — returns ToolDef.Info with JSON Schema for parameters
+     * ToolDef.define() — returns ToolDef.Info with JSON Schema for parameters.
      */
     public static ToolInfo define() {
         return ToolDefintion.define(

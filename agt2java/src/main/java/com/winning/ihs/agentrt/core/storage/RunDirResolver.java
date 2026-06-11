@@ -6,9 +6,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 /**
-    * 运行目录路径解析器 — 从全局 {@code rootDir} 统一派生所有运行路径
-    * <p>相对路径统一用 {@code AGENTRT_CONFIG} 环境变量锚定
-    * 不依赖 {@code user.dir}（避免不同启动方式产生不同的路径）。</p>
+ * 运行目录路径解析器 — 从全局 {@code rootDir} 统一派生所有运行路径。
+ *
+ * <p>相对路径统一用 {@code AGENTRT_CONFIG} 环境变量锚定，
+ * 不依赖 {@code user.dir}（避免不同启动方式产生不同的路径）。</p>
  */
 public class RunDirResolver {
 

@@ -18,7 +18,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
-    * OverflowDetector JUnit 5 测试类 — 覆盖溢出检测器的阈值计算和溢出判定
+ * OverflowDetector JUnit 5 测试类 — 覆盖溢出检测器的阈值计算和溢出判定。
  */
 class OverflowDetectorTest {
 

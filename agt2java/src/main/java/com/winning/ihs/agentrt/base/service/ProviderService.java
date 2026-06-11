@@ -11,7 +11,7 @@ import java.util.Map;
 import org.springframework.stereotype.Service;
 
 /**
-    * Provider 服务 — 管理 LLM 供应商的查询，包括列出供应商、获取供应商信息、baseURL 和 apiKey
+ * Provider 服务 — 管理 LLM 供应商的查询，包括列出供应商、获取供应商信息、baseURL 和 apiKey。
  */
 @Service
 public class ProviderService {
@@ -21,6 +21,7 @@ public class ProviderService {
     /** 全局静态实例 */
     public static volatile ProviderService INSTANCE;
     private static final Logger log = LoggerFactory.getLogger(ProviderService.class);
+
 
     /** 列出所有已启用的供应商及其模型信息 */
     public List<ProviderInfo> listProviders() {
@@ -39,6 +40,7 @@ public class ProviderService {
         }
         return providers;
     }
+
 
     /** 获取单个供应商的信息 */
     public ProviderInfo getProvider(String providerId) {

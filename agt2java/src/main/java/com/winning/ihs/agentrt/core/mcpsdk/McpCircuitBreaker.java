@@ -3,15 +3,18 @@ package com.winning.ihs.agentrt.core.mcpsdk;
 import java.time.Instant;
 
 /**
-    * MCP 熔断器 — 对每个 MCP Server 维护独立的熔断状态
-    * 连续失败 N 次后自动熔断（OPEN），之后的调用快速失败而不等待网络超时
-    * 冷却期后进入 HALF_OPEN 允许一次探测调用，探测成功则恢复（CLOSED），失败则重新熔断
-    * 参考 L4CompactionCircuitBreaker.java 的 CLOSED/OPEN/HALF_OPEN 模式
-    * 状态转换：
-    * CLOSED ──连续失败 threshold 次──▶ OPEN
-    * OPEN ──冷却 cooldownMs 后──────▶ HALF_OPEN
-    * HALF_OPEN ──探测调用成功────────▶ CLOSED
-    * HALF_OPEN ──探测调用失败────────▶ OPEN
+ * MCP 熔断器 — 对每个 MCP Server 维护独立的熔断状态。
+ *
+ * 连续失败 N 次后自动熔断（OPEN），之后的调用快速失败而不等待网络超时。
+ * 冷却期后进入 HALF_OPEN 允许一次探测调用，探测成功则恢复（CLOSED），失败则重新熔断。
+ *
+ * 参考 L4CompactionCircuitBreaker.java 的 CLOSED/OPEN/HALF_OPEN 模式。
+ *
+ * 状态转换：
+ *   CLOSED ──连续失败 threshold 次──▶ OPEN
+ *   OPEN ──冷却 cooldownMs 后──────▶ HALF_OPEN
+ *   HALF_OPEN ──探测调用成功────────▶ CLOSED
+ *   HALF_OPEN ──探测调用失败────────▶ OPEN
  */
 public class McpCircuitBreaker {
 
@@ -36,8 +39,8 @@ public class McpCircuitBreaker {
     }
 
     /**
-        * 检查是否允许本次调用 — 仅检查状态，不计数
-        * recordFailure()/recordSuccess() 在工具执行后调用，避免双重计数
+     * 检查是否允许本次调用 — 仅检查状态，不计数。
+     * recordFailure()/recordSuccess() 在工具执行后调用，避免双重计数。
      */
     public synchronized boolean allowCall() {
         switch (state) {

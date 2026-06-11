@@ -13,8 +13,8 @@ import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 /**
-    * Session 服务 — 管理 session 的创建、查询、更新、删除、fork 和分享
-    * 支持 standalone（文件存储）和 cluster（数据库）两种模式
+ * Session 服务 — 管理 session 的创建、查询、更新、删除、fork 和分享。
+ * 支持 standalone（文件存储）和 cluster（数据库）两种模式。
  */
 @Service
 public class SessionService {
@@ -160,23 +160,6 @@ public class SessionService {
         }
         return session;
     }
-
-    /** 仅更新 session.data JSON（如 datasource 偏好） */
-    public void updateData(Session session) {
-        if (session == null || session.getId() == null) {
-            return;
-        }
-        session.setUpdatedAt(System.currentTimeMillis());
-        if (Storage.isStandalone()) {
-            Storage.write(new String[]{"session", session.getProjectId(), session.getId()}, session);
-            return;
-        }
-        MapperHolder.INSTANCE.sessionMapper.update(session);
-        if (Storage.shouldWriteSessionToDisk()) {
-            Storage.write(new String[]{"session", session.getProjectId(), session.getId()}, session);
-        }
-    }
-
     /** 删除 session 及其所有消息 + 压缩上下文 */
     public void delete(String id) {
         Session session = getById(id);

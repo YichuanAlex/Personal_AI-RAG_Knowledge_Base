@@ -7,12 +7,15 @@ import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
-    * NOTE: TS uses AsyncLocalStorage (provide + callback), Java uses ThreadLocal (setCurrent/clear)
-    * Tests are adapted to the Java API:
-    * - TS: RequestCtx.provide({userId: "x"}, () => { RequestCtx.userId() })
-    * - Java: RequestCtx.setCurrent(sessionId, userId, providerId) / RequestCtx.clear()
-    * The TS "nested contexts override" test doesn directly apply since Java ThreadLocal
-    * doesn't have auto-restore semantics. We test set/clear/get lifecycle instead
+ * Mirrors TS test/memory/request-ctx.test.ts 1:1.
+ *
+ * NOTE: TS uses AsyncLocalStorage (provide + callback), Java uses ThreadLocal (setCurrent/clear).
+ * Tests are adapted to the Java API:
+ * - TS: RequestCtx.provide({userId: "x"}, () => { RequestCtx.userId() })
+ * - Java: RequestCtx.setCurrent(sessionId, userId, providerId) / RequestCtx.clear()
+ *
+ * The TS "nested contexts override" test doesn directly apply since Java ThreadLocal
+ * doesn't have auto-restore semantics. We test set/clear/get lifecycle instead.
  */
 class RequestCtxTest {
 

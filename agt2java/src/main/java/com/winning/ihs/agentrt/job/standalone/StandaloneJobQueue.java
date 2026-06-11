@@ -7,7 +7,7 @@ import org.springframework.stereotype.Component;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.atomic.AtomicLong;
 
-/** standalone 模式内存待执行队列（无 PG） */
+/** standalone 模式内存待执行队列（无 PG）。 */
 @Component
 public class StandaloneJobQueue {
 

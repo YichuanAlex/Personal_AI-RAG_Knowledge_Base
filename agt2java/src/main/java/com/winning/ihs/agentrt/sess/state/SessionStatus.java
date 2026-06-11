@@ -1,8 +1,10 @@
 package com.winning.ihs.agentrt.sess.state;
 
+
 /**
-    * 会话状态枚举 — 定义会话可处于的生命周期状态
-    * 每个状态包含数值编码、显示标签和图标标识符
+ * 会话状态枚举 — 定义会话可处于的生命周期状态。
+ * 每个状态包含数值编码、显示标签和图标标识符。
+ * 对应 TS 侧的 SessionStatus 定义。
  */
 // 会话状态枚举，定义会话的生命周期状态，每个状态包含数值编码、显示标签和图标标识符
 public enum SessionStatus {
@@ -25,9 +27,10 @@ public enum SessionStatus {
     }
 
     /**
-        * 根据数值编码查找对应的 SessionStatus
-        * @param code 状态数值编码
-        * @return 匹配的 SessionStatus，若无匹配则返回 null
+     * 根据数值编码查找对应的 SessionStatus。
+     *
+     * @param code 状态数值编码
+     * @return 匹配的 SessionStatus，若无匹配则返回 null
      */
     // 根据数值编码查找对应的会话状态
     public static SessionStatus fromCode(int code) {
@@ -40,9 +43,10 @@ public enum SessionStatus {
     }
 
     /**
-        * 根据标签字符串查找对应的 SessionStatus
-        * @param label 状态标签（不区分大小写）
-        * @return 匹配的 SessionStatus，若无匹配则返回 null
+     * 根据标签字符串查找对应的 SessionStatus。
+     *
+     * @param label 状态标签（不区分大小写）
+     * @return 匹配的 SessionStatus，若无匹配则返回 null
      */
     // 根据标签字符串查找对应的会话状态（不区分大小写）
     public static SessionStatus fromLabel(String label) {
@@ -54,5 +58,6 @@ public enum SessionStatus {
         }
         return null;
     }
+
 
 }

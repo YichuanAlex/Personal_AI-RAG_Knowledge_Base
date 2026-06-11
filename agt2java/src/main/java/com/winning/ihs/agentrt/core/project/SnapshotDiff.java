@@ -5,10 +5,12 @@ import java.util.List;
 import java.util.Set;
 
 /**
-    * 快照差异计算
-    * 计算两个快照之间的差异：
-    * - 文件新增、修改、删除
-    * Java 适配：结构化一对一对齐
+ * 快照差异计算 — 对应 TS 端 project/SnapshotDiff.ts。
+ *
+ * TS SnapshotDiff 计算两个快照之间的差异：
+ * - 文件新增、修改、删除
+ *
+ * Java 适配：结构化一对一对齐。
  */
 public class SnapshotDiff {
 
@@ -17,7 +19,7 @@ public class SnapshotDiff {
     private List<String> deleted = List.of();    // 删除的文件列表
 
     /**
-        * 计算前后文件集的差异
+     * 计算前后文件集的差异 — 对应 TS 端 SnapshotDiff。
      */
     public static SnapshotDiff compute(List<String> before, List<String> after) {
         SnapshotDiff diff = new SnapshotDiff();

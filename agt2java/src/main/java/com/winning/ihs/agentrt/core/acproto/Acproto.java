@@ -3,11 +3,13 @@ package com.winning.ihs.agentrt.core.acproto;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+
+
 import java.util.Map;
 
 /**
-    * Facade class for Agent Client Protocol
-    * Provides IDE/editor integration via ACP (Agent Client Protocol)
+ * Facade class for Agent Client Protocol — mirrors TS agent/acproto/Acproto.ts 1:1.
+ * Provides IDE/editor integration via ACP (Agent Client Protocol).
  */
 public class Acproto {
 

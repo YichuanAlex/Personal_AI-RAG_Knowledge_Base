@@ -1,9 +1,9 @@
 package com.winning.ihs.agentrt.core.project;
 
 /**
-    * Worktree Schema 定义
-    * 定义工作树相关的数据结构
-    * Java 适配：结构化一对一对齐
+ * Worktree Schema 定义 — 对应 TS 端 project/WorktreeSchema.ts。
+ * 定义工作树相关的数据结构。
+ * Java 适配：结构化一对一对齐。
  */
 public class WorktreeSchema {
 

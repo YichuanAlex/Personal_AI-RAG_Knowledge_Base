@@ -33,8 +33,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 /**
-    * 定时任务服务 — 执行内存的日常整理与长期归档任务
-    * 包括每日记忆合并、长期记忆提取（通过 LLM 摘要）
+ * 定时任务服务 — 执行内存的日常整理与长期归档任务。
+ * 包括每日记忆合并、长期记忆提取（通过 LLM 摘要）。
  */
 @Service
 public class JobService {
@@ -52,14 +52,12 @@ public class JobService {
     }
 
     /**
-        * 每日记忆整理任务 — 扫描近期 session 并将摘要写入 memory 条目
-        * 定时执行（默认间隔 5 分钟）
+     * 每日记忆整理任务 — 扫描近期 session 并将摘要写入 memory 条目。
+     * 定时执行（默认间隔 5 分钟）。
      */
-    /** fixedDelay 单位为毫秒；勿用 interval-minutes（会被当成 10ms 误触发） */
-    @Scheduled(fixedDelayString = "${agentrt.memory.schedule.daily.interval-ms:300000}")
+    @Scheduled(fixedDelayString = "${agentrt.memory.schedule.daily.intervalMinutes:300000}")
     public void memoryDailyJob() {
         if (shouldSkipLegacySchedule()) return;
-        if (!isMemoryScheduleActive()) return;
         if (!AgentRTProp.INSTANCE.getMemory().getSchedule().getDaily().isEnabled()) return;
         runDaily();
     }
@@ -68,13 +66,8 @@ public class JobService {
         return jobProperties.isEnabled();
     }
 
-    private static boolean isMemoryScheduleActive() {
-        return AgentRTProp.INSTANCE.getMemory().isEnabled();
-    }
-
-    /** 供 JobHandler memory.daily 调用（与 @Scheduled 双写期共用逻辑） */
+    /** 供 JobHandler memory.daily 调用（与 @Scheduled 双写期共用逻辑）。 */
     public void runDaily() {
-        if (!isMemoryScheduleActive()) return;
         if (!AgentRTProp.INSTANCE.getMemory().getSchedule().getDaily().isEnabled()) return;
         log.info("Running memory daily job...");
         logJob("memory.daily", "info", "Memory daily job started");
@@ -154,20 +147,18 @@ public class JobService {
     }
 
     /**
-        * 长期记忆提取任务 — 从每日记忆中提取值得长期保存的信息，通过 LLM 摘要提升
-        * 定时执行（默认间隔 10 分钟）
+     * 长期记忆提取任务 — 从每日记忆中提取值得长期保存的信息，通过 LLM 摘要提升。
+     * 定时执行（默认间隔 10 分钟）。
      */
-    @Scheduled(fixedDelayString = "${agentrt.memory.schedule.long-term.interval-ms:600000}")
+    @Scheduled(fixedDelayString = "${agentrt.memory.schedule.longTerm.intervalMinutes:600000}")
     public void memoryLongTermJob() {
         if (shouldSkipLegacySchedule()) return;
-        if (!isMemoryScheduleActive()) return;
         if (!AgentRTProp.INSTANCE.getMemory().getSchedule().getLongTerm().isEnabled()) return;
         runLongTerm();
     }
 
-    /** 供 JobHandler memory.longTerm 调用 */
+    /** 供 JobHandler memory.longTerm 调用。 */
     public void runLongTerm() {
-        if (!isMemoryScheduleActive()) return;
         if (!AgentRTProp.INSTANCE.getMemory().getSchedule().getLongTerm().isEnabled()) return;
         log.info("Running memory long-term job...");
         logJob("memory.longTerm", "info", "Memory long-term job started");
@@ -219,7 +210,7 @@ public class JobService {
     }
 
     /**
-        * 使用 LLM 对内容进行摘要，用于长期存储
+     * 使用 LLM 对内容进行摘要，用于长期存储。
      */
     private String summarizeForLongTerm(String content) {
         try {

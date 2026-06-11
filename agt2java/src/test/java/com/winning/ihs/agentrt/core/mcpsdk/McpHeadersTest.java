@@ -11,21 +11,26 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
-    * uses mock.module to intercept MCP transport constructors and
-    * verify that headers and authProvider are passed correctly. The test verifies:
-    * 1. Headers are passed to transports when oauth is enabled (default)
-    * 2. Headers are passed to transports when oauth is explicitly disabled
-    * 3. No requestInit when headers are not provided
-    * Java adaptation: Since Java McpClientFactory.createRemote() creates real
-    * transport objects internally (HttpClientStreamableHttpTransport / SSEClientTransport)
-    * we cannot easily intercept the constructor calls like TS does with mock.module
-    * Instead, we test the McpConfig headers configuration flow and the
-    * McpClientFactory code paths that handle headers:
-    * 1. McpConfig headers are correctly stored and retrieved
-    * 2. McpClientFactory.createRemote() validates URL requirement
-    * 3. McpClientFactory.createLocal() validates command requirement
-    * The actual transport-level header passing is tested via integration tests
-    * (connecting to a real MCP server), not unit tests
+ * Mirrors TS test/mcp/headers.test.ts 1:1.
+ *
+ * TS test uses mock.module to intercept MCP transport constructors and
+ * verify that headers and authProvider are passed correctly. The test verifies:
+ * 1. Headers are passed to transports when oauth is enabled (default)
+ * 2. Headers are passed to transports when oauth is explicitly disabled
+ * 3. No requestInit when headers are not provided
+ *
+ * Java adaptation: Since Java McpClientFactory.createRemote() creates real
+ * transport objects internally (HttpClientStreamableHttpTransport / SSEClientTransport),
+ * we cannot easily intercept the constructor calls like TS does with mock.module.
+ *
+ * Instead, we test the McpConfig headers configuration flow and the
+ * McpClientFactory code paths that handle headers:
+ * 1. McpConfig headers are correctly stored and retrieved
+ * 2. McpClientFactory.createRemote() validates URL requirement
+ * 3. McpClientFactory.createLocal() validates command requirement
+ *
+ * The actual transport-level header passing is tested via integration tests
+ * (connecting to a real MCP server), not unit tests.
  */
 class McpHeadersTest {
 
@@ -34,7 +39,7 @@ class McpHeadersTest {
 
         @Test
         void headersArePassedWhenOAuthEnabled() {
-            // "headers are passed to transports when oauth is enabled (default)"
+            // TS: "headers are passed to transports when oauth is enabled (default)"
             // Java: verify McpConfig stores and returns headers correctly
             McpConfig config = new McpConfig();
             config.setType("remote");
@@ -52,7 +57,7 @@ class McpHeadersTest {
 
         @Test
         void headersArePassedWhenOAuthExplicitlyDisabled() {
-            // "headers are passed to transports when oauth is explicitly disabled"
+            // TS: "headers are passed to transports when oauth is explicitly disabled"
             // Java: McpOAuthConfig can be null (no oauth), headers still work
             McpConfig config = new McpConfig();
             config.setType("remote");
@@ -66,7 +71,7 @@ class McpHeadersTest {
 
         @Test
         void noHeadersWhenNotProvided() {
-            // "no requestInit when headers are not provided"
+            // TS: "no requestInit when headers are not provided"
             // Java: default McpConfig has empty headers map
             McpConfig config = new McpConfig();
             config.setType("remote");

@@ -3,10 +3,10 @@ package com.winning.ihs.agentrt.sess.flow;
 import java.util.List;
 
 /**
-    * Session diff event
-    * Contains DiffPayload, FileDiff, and the EventDiff BusEvent definition
+ * Session diff event — mirrors TS Session.Event.Diff.
+ * Contains DiffPayload, FileDiff, and the EventDiff BusEvent definition.
  */
-// 会话差异事件
+// 会话差异事件，对应 TS 侧的 Session.Event.Diff，包含差异载荷、文件差异和 BusEvent 定义
 public class SessionDiffEvent {
 
     private SessionDiffEvent() { /* utility class */ }

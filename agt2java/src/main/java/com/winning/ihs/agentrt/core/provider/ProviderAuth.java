@@ -9,8 +9,8 @@ import org.springframework.stereotype.Component;
 import java.util.*;
 
 /**
-    * Provider 认证组件 — Spring @Component，管理 API Key 和 OAuth 认证流程
-    * 委托给 ProviderAuthManager 处理具体的认证逻辑
+ * Provider 认证组件 — Spring @Component，管理 API Key 和 OAuth 认证流程。
+ * 委托给 ProviderAuthManager 处理具体的认证逻辑。
  */
 @Component
 public class ProviderAuth {

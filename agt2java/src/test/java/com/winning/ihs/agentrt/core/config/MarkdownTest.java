@@ -12,8 +12,10 @@ import java.util.regex.*;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
-    * Tests ConfigMarkdown.files() regex for extracting @file references from
-    * markdown content, and frontmatter parsing
+ * Mirrors TS test/config/markdown.test.ts 1:1.
+ *
+ * Tests ConfigMarkdown.files() regex for extracting @file references from
+ * markdown content, and frontmatter parsing.
  */
 class MarkdownTest {
 
@@ -21,9 +23,9 @@ class MarkdownTest {
     class NormalTemplate {
 
         /**
-            * Regex .FILES_REGEX behavior
-            * (?<!`)@(?:((?:~/)?(?:/)?(?:\.?[a-z\d-]+(?:\/[a-z\d.-]+)*\/?|[a-z\d-]+(?:\.[a-z\d-]+)*|\.?\w+\/))(?=[\s,.):;!?]|$))
-            * We adapt it for Java regex syntax and strip trailing sentence-ending periods
+         * Regex mirroring TS ConfigMarkdown.FILES_REGEX behavior.
+         * TS regex: (?<!`)@(?:((?:~/)?(?:/)?(?:\.?[a-z\d-]+(?:\/[a-z\d.-]+)*\/?|[a-z\d-]+(?:\.[a-z\d-]+)*|\.?\w+\/))(?=[\s,.):;!?]|$))
+         * We adapt it for Java regex syntax and strip trailing sentence-ending periods.
          */
         private static final Pattern FILES_REGEX = Pattern.compile(
                 "(?<!`)(?<!\\w)@(?:((?:~/)?(?:/)?(?:\\.?[a-z\\d-]+(?:/[a-z\\d.-]+)*/?|[a-z\\d-]+(?:\\.[a-z\\d-]+)*|\\.?\\w+/))(?=[\\s,.):;!?]|$))",
@@ -83,7 +85,7 @@ class MarkdownTest {
         @Test
         void shouldExtractFileExtensions() {
             List<String> matches = extractMatches(template);
-            // "file-extensions.md" - verify it's captured
+            // TS matches "file-extensions.md" - verify it's captured
             assertThat(matches.stream().anyMatch(m -> m.contains("file-extensions"))).isTrue();
         }
 
@@ -102,7 +104,7 @@ class MarkdownTest {
         @Test
         void shouldExtractFooMdFromSentenceEnd() {
             List<String> matches = extractMatches(template);
-            // "foo.md" from "@foo.md." (excluding sentence-ending period)
+            // TS extracts "foo.md" from "@foo.md." (excluding sentence-ending period)
             // Verify the match exists (may include trailing period which we strip)
             boolean hasFooMd = matches.stream().anyMatch(m -> m.replace(".", "").contains("foo"));
             assertThat(hasFooMd).isTrue();
@@ -136,8 +138,8 @@ class MarkdownTest {
         Path tempDir;
 
         /**
-            * Simplified frontmatter parser .parse()
-            * Extracts YAML-like key-value pairs between --- delimiters
+         * Simplified frontmatter parser mirroring TS ConfigMarkdown.parse().
+         * Extracts YAML-like key-value pairs between --- delimiters.
          */
         private Map<String, Object> parseFrontmatter(String content) {
             Map<String, Object> data = new LinkedHashMap<>();

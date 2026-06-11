@@ -8,9 +8,11 @@ import java.util.concurrent.CompletableFuture;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
-    * NOTE: Java Lock returns CompletableFuture<AutoCloseable>, not Lock.LockHandle
-    * Uses AutoCloseable.close() for release, equivalent to TS Symbol.dispose()
-    * The TS test relies on microtask flushing; Java uses Thread.sleep for async task progression
+ * Mirrors TS test/util/lock.test.ts 1:1.
+ *
+ * NOTE: Java Lock returns CompletableFuture<AutoCloseable>, not Lock.LockHandle.
+ * Uses AutoCloseable.close() for release, equivalent to TS Symbol.dispose().
+ * The TS test relies on microtask flushing; Java uses Thread.sleep for async task progression.
  */
 class LockTest {
 

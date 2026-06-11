@@ -1,8 +1,13 @@
 package com.winning.ihs.agentrt.core.memory;
 
 /**
-    * 记忆域管理 — Phase 7-2/7-3
-    * 域隔离规则：
+ * 记忆域管理 — Phase 7-2/7-3。
+ *
+ * 域隔离规则：
+ *  - 主域: directory="memory", userId=具体用户 → 用户私有
+ *  - Agent域: directory="/agent-{taskId}/" → Sub-Agent独立域
+ *  - 分身域: directory="/avatar-{id}/" → 临时域，结束后搬运至主域
+ *  - 团队域: directory="/team/{teamName}/", userId=null → 组内可见
  */
 public class MemoryDomain {
 

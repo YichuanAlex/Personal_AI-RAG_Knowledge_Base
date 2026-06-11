@@ -29,9 +29,9 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 
 /**
-    * 记忆存储与检索服务 — 解耦版本
-    * CRUD 统一走 MemoryFactory.get() 获取 Store 后操作，不再直接调 MapperHolder
-    * search 降级为关键词匹配（Phase 1 升级为 Hybrid Search）
+ * 记忆存储与检索服务 — 解耦版本。
+ * CRUD 统一走 MemoryFactory.get() 获取 Store 后操作，不再直接调 MapperHolder。
+ * search 降级为关键词匹配（Phase 1 升级为 Hybrid Search）。
  */
 @Service
 public class MemoryService {

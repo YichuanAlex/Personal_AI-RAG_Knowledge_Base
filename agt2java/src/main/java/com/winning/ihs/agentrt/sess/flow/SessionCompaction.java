@@ -16,6 +16,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
+
 import com.winning.ihs.agentrt.msg.core.ChatMessage;
 import com.winning.ihs.agentrt.msg.core.ChatMsgType;
 import com.winning.ihs.agentrt.base.model.MessagePart;
@@ -24,9 +25,10 @@ import com.winning.ihs.agentrt.msg.core.MsgPartType;
 import org.springframework.stereotype.Component;
 
 /**
-    * Context compaction — reduces long conversation history when approaching token limits
+ * Context compaction — reduces long conversation history when approaching token limits.
+ * Mirrors TS session/action/SessionCompaction.ts.
  */
-// 上下文压缩组件，当对话接近令牌上限时缩减历史消息
+// 上下文压缩组件，当对话接近令牌上限时缩减历史消息，对应 TS 侧的 SessionCompaction.ts
 @Component
 public class SessionCompaction {
 

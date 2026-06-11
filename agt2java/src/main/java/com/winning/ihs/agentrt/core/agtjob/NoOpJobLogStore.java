@@ -3,8 +3,8 @@ package com.winning.ihs.agentrt.core.agtjob;
 import java.util.Map;
 
 /**
-    * 空操作的 Job 日志存储
-    * append/close 方法均不做任何操作
+ * 空操作的 Job 日志存储 — 对应 TS 端 NoOpJobLogStore。
+ * append/close 方法均不做任何操作。
  */
 public class NoOpJobLogStore implements JobLogStore {
 

@@ -17,16 +17,18 @@ import java.util.concurrent.atomic.AtomicReference;
 
 import com.winning.ihs.agentrt.base.model.MessagePart;
 /**
-    * 流式响应分发器 — 处理 LLM 流式输出中的推理、文本、工具调用等事件
-    * 核心流程：接收 ChatResponse Flux，逐块解析 reasoning/text/toolCall
-    * 通过 ProcessorContext 推送 SSE 事件，最终汇总返回 Result
+ * 流式响应分发器 — 处理 LLM 流式输出中的推理、文本、工具调用等事件。
+ *
+ * 核心流程：接收 ChatResponse Flux，逐块解析 reasoning/text/toolCall，
+ * 通过 ProcessorContext 推送 SSE 事件，最终汇总返回 Result。
  */
 public class StreamDispatch {
     /**
-        * 分发 LLM 流式响应 — 主入口方法
-        * @param flux ChatResponse 流
-        * @param ctx  处理上下文
-        * @return 流处理结果
+     * 分发 LLM 流式响应 — 主入口方法。
+     *
+     * @param flux ChatResponse 流
+     * @param ctx  处理上下文
+     * @return 流处理结果
      */
     public DispatchResult dispatch(Flux<ChatResponse> flux, ProcessorContext ctx) {
         String sessionID = ctx.getSessionID(); // 会话 ID

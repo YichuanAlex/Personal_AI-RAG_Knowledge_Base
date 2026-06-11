@@ -6,8 +6,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
-    * MCP 配置绑定器
-    * 从 YamlBinder 提取
+ * MCP 配置绑定器。
+ * 从 YamlBinder 提取。
  */
 class McpConfigBinder {
 

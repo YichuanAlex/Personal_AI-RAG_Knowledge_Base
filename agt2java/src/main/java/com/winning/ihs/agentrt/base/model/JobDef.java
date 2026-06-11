@@ -1,7 +1,7 @@
 package com.winning.ihs.agentrt.base.model;
 
 /**
-    * 任务定义 — agentrt_job_def
+ * 任务定义 — agentrt_job_def。
  */
 public class JobDef {
     private String jobKey;

@@ -52,7 +52,7 @@ public class RouteSelector {
         return -1;
     }
 
-    /** 供路由测试与调度诊断使用 */
+    /** 供路由测试与调度诊断使用。 */
     public JobInstance selectLeastBusy(List<JobInstance> online) {
         return pickLeastBusy(online);
     }

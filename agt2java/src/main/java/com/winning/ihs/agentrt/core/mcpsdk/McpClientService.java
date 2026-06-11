@@ -15,24 +15,18 @@ import java.util.concurrent.*;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 /**
-    * MCP 客户端服务 — MCP 连接管理的核心服务类
-    * 负责初始化、连接、断开、添加、移除 MCP 服务端，以及聚合工具/提示/资源
-    * 使用 ConcurrentHashMap 维护客户端实例和状态映射，支持重连和断线检测
+ * MCP 客户端服务 — MCP 连接管理的核心服务类。
+ * 负责初始化、连接、断开、添加、移除 MCP 服务端，以及聚合工具/提示/资源。
+ * 使用 ConcurrentHashMap 维护客户端实例和状态映射，支持重连和断线检测。
  */
 @Service
 public class McpClientService {
     /** 构造方法 — 初始化单例并创建子管理器 */
     public McpClientService() {
         INSTANCE = this;
-        this.connectionManager = new McpConnectionManager(clients, this::handleToolsChanged);
+        this.connectionManager = new McpConnectionManager(clients);
         this.reconnectManager = new McpReconnectManager(clients, statusMap, connectionManager);
         this.capabilityHub = new McpCapabilityHub(clients, statusMap, reconnectManager);
-    }
-
-    private void handleToolsChanged(String name) {
-        if (capabilityHub != null) {
-            capabilityHub.onToolsChanged(name);
-        }
     }
     public static volatile McpClientService INSTANCE;           // 全局单例引用
     private static final Logger log = LoggerFactory.getLogger(McpClientService.class);
@@ -42,11 +36,6 @@ public class McpClientService {
     private final McpConnectionManager connectionManager;   // 连接管理器 — 处理底层连接操作
     private final McpReconnectManager reconnectManager;     // 重连管理器 — 处理断线重连逻辑
     private final McpCapabilityHub capabilityHub;         // 能力中枢 — 聚合工具/提示/资源 + 执行工具调用
-    private static final ExecutorService INIT_EXECUTOR = Executors.newCachedThreadPool(r -> {
-        Thread t = new Thread(r, "mcp-init");
-        t.setDaemon(true);
-        return t;
-    });
     @PostConstruct
     public void init() { initAll(); } // Spring 生命周期回调 — 初始化所有 MCP 服务端
     /** 初始化所有已配置的 MCP 服务端 — 遍历配置并尝试连接，失败则安排重连 */
@@ -67,25 +56,21 @@ public class McpClientService {
             if ("connected".equals(statusMap.get(name))) {
                 continue;
             }
-            INIT_EXECUTOR.submit(() -> initServerInBackground(name, config));
-        }
-    }
-
-    private void initServerInBackground(String name, McpConfig config) {
-        try {
-            connect(name);
-            log.info("MCP server {} initialized successfully", name);
-        } catch (Exception e) {
-            McpConfig.McpRetryConfig retry = config.getRetry();
-            if (retry != null && retry.isEnabled()) {
-                statusMap.put(name, "reconnecting");
-                reconnectManager.initReconnectState(name);
-                reconnectManager.scheduleReconnect(name, config);
-                broadcast("mcp.reconnecting", Map.of("name", name, "attempt", 0, "maxAttempts", retry.getMaxAttempts()));
-                log.info("MCP server {} connection failed, scheduling reconnect (attempt 0)", name);
-            } else {
-                statusMap.put(name, "failed");
-                log.error("Failed to initialize MCP server {}: {}", name, e.getMessage());
+            try {
+                connect(name);
+                log.info("MCP server {} initialized successfully", name);
+            } catch (Exception e) {
+                McpConfig.McpRetryConfig retry = config.getRetry();
+                if (retry != null && retry.isEnabled()) {
+                    statusMap.put(name, "reconnecting");
+                    reconnectManager.initReconnectState(name);
+                    reconnectManager.scheduleReconnect(name, config);
+                    broadcast("mcp.reconnecting", Map.of("name", name, "attempt", 0, "maxAttempts", retry.getMaxAttempts()));
+                    log.info("MCP server {} connection failed, scheduling reconnect (attempt 0)", name);
+                } else {
+                    statusMap.put(name, "failed");
+                    log.error("Failed to initialize MCP server {}: {}", name, e.getMessage());
+                }
             }
         }
     }
@@ -94,7 +79,6 @@ public class McpClientService {
         McpConfig config = AgentRTProp.INSTANCE.getMcp().get(name);
         if (config == null) throw new IllegalArgumentException("MCP server not configured: " + name);
         reconnectManager.cancelReconnect(name);
-        capabilityHub.onServerDisconnected(name);
         connectionManager.disconnectInternal(name);
         try {
             McpSyncClient client;
@@ -107,7 +91,6 @@ public class McpClientService {
             }
             clients.put(name, client);
             statusMap.put(name, "connected");
-            capabilityHub.onServerConnected(name, client);
             broadcast("mcp.connected", Map.of("name", name, "type", config.getType()));
             return buildClientInfo(name, client, config);
         } catch (Exception e) {
@@ -129,7 +112,6 @@ public class McpClientService {
     /** 断开指定 MCP 服务端 — 取消重连、关闭连接、标记为禁用 */
     public McpClientInfo disconnect(String name) {
         reconnectManager.cancelReconnect(name);           // 取消已有的重连任务
-        capabilityHub.onServerDisconnected(name);
         connectionManager.disconnectInternal(name);        // 关闭并移除客户端连接
         statusMap.put(name, "disabled");
         broadcast("mcp.disconnected", Map.of("name", name));
@@ -154,7 +136,6 @@ public class McpClientService {
     /** 移除 MCP 服务端 — 断开连接、删除配置、清除状态 */
     public void removeClient(String name) {
         reconnectManager.cancelReconnect(name);
-        capabilityHub.onServerDisconnected(name);
         connectionManager.disconnectInternal(name);
         AgentRTProp.INSTANCE.getMcp().remove(name);
         statusMap.remove(name);
@@ -237,13 +218,8 @@ public class McpClientService {
     public List<McpClientInfo> listClients() { return capabilityHub.listClients(); }
     /** 获取所有工具的 Spring AI ToolCallback 包装 — 用于注入到 AI 模型 */
     public List<org.springframework.ai.tool.ToolCallback> getToolCallbacks() { return capabilityHub.getToolCallbacks(); }
-    /** 已连接 MCP 工具数量 — 读缓存，无额外 listTools RPC */
-    public int getToolCount() { return capabilityHub.getToolCount(); }
     /** 处理运行时断线 — 由工具调用异常触发重连 */
-    public void handleRuntimeDisconnect(String name, Exception e) {
-        capabilityHub.onServerDisconnected(name);
-        reconnectManager.handleRuntimeDisconnect(name, e);
-    }
+    public void handleRuntimeDisconnect(String name, Exception e) { reconnectManager.handleRuntimeDisconnect(name, e); }
     /** 获取指定 server 的熔断器 — 按需创建，配置来自 McpConfig */
     public McpCircuitBreaker getCircuitBreaker(String serverName) {
         return circuitBreakers.computeIfAbsent(serverName, name -> {
@@ -328,20 +304,17 @@ public class McpClientService {
         }
         return map;
     }
-    /** 构建客户端状态信息 — 优先读能力缓存，避免重复 listTools */
+    /** 构建客户端状态信息 — 查询工具/提示/资源列表并组装 McpClientInfo */
     private McpClientInfo buildClientInfo(String name, McpSyncClient client, McpConfig config) {
         List<String> tools = List.of();
         List<String> prompts = List.of();
         List<String> resources = List.of();
-        McpCapabilityHub.ServerCapabilityCache cache = capabilityHub.getServerCache(name);
-        if (cache != null) {
-            tools = cache.toolNames();
-            prompts = cache.promptNames();
-            resources = cache.resourceNames();
-        } else {
-            try { tools = client.listTools().tools().stream().map(McpSchema.Tool::name).collect(Collectors.toList()); } catch (Exception e) { log.warn("Failed to list tools for MCP client {}: {}", name, e.getMessage()); }
-            try { prompts = client.listPrompts().prompts().stream().map(McpSchema.Prompt::name).collect(Collectors.toList()); } catch (Exception e) { log.debug("MCP client {} does not support prompts/list: {}", name, e.getMessage()); }
-            try { resources = client.listResources().resources().stream().map(McpSchema.Resource::name).collect(Collectors.toList()); } catch (Exception e) { log.debug("MCP client {} does not support resources/list: {}", name, e.getMessage()); }
+        try {
+            tools = client.listTools().tools().stream().map(McpSchema.Tool::name).collect(Collectors.toList());
+            prompts = client.listPrompts().prompts().stream().map(McpSchema.Prompt::name).collect(Collectors.toList());
+            resources = client.listResources().resources().stream().map(McpSchema.Resource::name).collect(Collectors.toList());
+        } catch (Exception e) {
+            log.warn("Failed to list capabilities for MCP client {}: {}", name, e.getMessage());
         }
         return new McpClientInfo(name, config.getType(), "connected", config.getUrl(),
                 configToMap(config), tools, prompts, resources);

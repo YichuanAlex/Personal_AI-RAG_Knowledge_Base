@@ -4,7 +4,7 @@ import com.winning.ihs.agentrt.base.model.Compact;
 import org.apache.ibatis.annotations.*;
 
 /**
-    * agentrt_compact 表持久化 — 每会话一行压缩上下文
+ * agentrt_compact 表持久化 — 每会话一行压缩上下文。
  */
 @Mapper
 public interface CompactMapper {

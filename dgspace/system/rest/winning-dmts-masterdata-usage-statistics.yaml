@@ -1,9 +1,0 @@
-apiVersion: agentrt.rest-partition/v1
-code: winning-dmts-masterdata-usage-statistics
-regFrom: winning-dmts-masterdata-usage-statistics
-gatewayPrefix: ""
-swaggerPath: /v2/api-docs
-summary: ""
-enabled: false
-consulServices:
-  - winning-dmts-masterdata-usage-statistics

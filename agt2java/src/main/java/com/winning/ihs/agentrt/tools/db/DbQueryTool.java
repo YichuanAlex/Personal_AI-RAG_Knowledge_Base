@@ -8,6 +8,7 @@ import com.winning.ihs.agentrt.tools.base.ToolInfo;
 import org.springframework.ai.tool.annotation.Tool;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.config.DatasourceConfig;
+import com.winning.ihs.agentrt.base.mapper.MapperHolder;
 import org.springframework.ai.tool.annotation.ToolParam;
 
 import javax.sql.DataSource;
@@ -22,44 +23,43 @@ import java.util.Map;
 import java.util.regex.Pattern;
 
 /**
-    * DB query tool — 按数字空间 Scope 合并后的数据源执行只读 SQL
+ * DB query tool — mirrors TS agent/tools/agent/DbQueryTool.ts 1:1.
  */
 public class DbQueryTool {
 
     private static final String PROMPT_EN =
-            "Execute a read-only SQL query against the session datasource and return the result set as JSON.\n\n" +
+            "Execute a read-only SQL query against a SQL Server datasource and return the result set as JSON.\n\n" +
             "- Takes a SQL query string, optional datasource name, and optional timeout (default 30 seconds, max 120 seconds)\n" +
-            "- If datasource is omitted, uses the session default (merged from system → agent → doppel scope)\n" +
-            "- Check the <datasources> block in system context for dialect (oracle/postgresql/mysql) and sql_hint before writing SQL\n" +
+            "- If datasource is omitted, uses the first available datasource\n" +
             "- Executes SELECT queries only; DML is rejected\n" +
             "- Returns JSON array where each element is a row object\n" +
             "- Results are capped at 5000 rows\n" +
-            "- Supports multiple named datasources; user can switch datasource in the session UI or by asking you to switch";
+            "- Supports multiple datasources with purpose descriptions";
     private static final String PROMPT_ZH =
-            "对当前会话数据源执行只读 SQL 查询，以 JSON 格式返回结果集。\n\n" +
+            "对 SQL Server 数据源执行只读 SQL 查询，以 JSON 格式返回结果集。\n\n" +
             "- 接收 SQL 查询字符串、可选数据源名称和可选超时时间（默认30秒，最大120秒）\n" +
-            "- 如果未指定数据源，使用会话默认数据源（按 system → agent → 分身 Scope 合并）\n" +
-            "- 写 SQL 前先看系统上下文 <datasources> 中的 dialect 与 sql_hint，按数据库方言编写语句\n" +
+            "- 如果未指定数据源，使用第一个可用数据源\n" +
             "- 仅执行 SELECT 查询；DML 语句会被拒绝\n" +
             "- 返回 JSON 数组，每个元素是一个行对象\n" +
             "- 结果上限为 5000 行\n" +
-            "- 支持多个命名数据源；用户可在前台切换，也可口头要求切换数据源";
+            "- 支持多个数据源，附带用途描述";
     public static String prompt() {
         return "zh".equals(AgentRTProp.INSTANCE.getLanguage()) ? PROMPT_ZH : PROMPT_EN;
     }
 
-    /** Check if DB configuration is available */
+    /** Check if DB configuration is available — mirrors TS DbQueryTool.hasConfig. */
     public static boolean hasConfig() {
         return DbConfigLoader.hasConfig();
     }
 
     public DbQueryTool() { INSTANCE = this; }
-    public static volatile DbQueryTool INSTANCE;
-    private static final Logger log = LoggerFactory.getLogger(DbQueryTool.class);
-    public static final String TOOL_ID = "db_query";
-    private static final int MAX_ROWS = 5000;
-    private static final int DEFAULT_TIMEOUT = 30;
-    private static final int MAX_TIMEOUT = 120;
+    public static volatile DbQueryTool INSTANCE; // 单例实例
+    private static final Logger log = LoggerFactory.getLogger(DbQueryTool.class); // 日志器
+    public static final String TOOL_ID = "db_query"; // 工具 ID
+    private static final int MAX_ROWS = 5000; // 最大返回行数
+    private static final int DEFAULT_TIMEOUT = 30; // 默认超时秒数
+    private static final int MAX_TIMEOUT = 120; // 最大超时秒数
+    /** 禁止的 SQL 关键词正则 — 只允许 SELECT 查询 */
     private static final Pattern FORBIDDEN_PATTERN = Pattern.compile(
             "^\\s*(INSERT|UPDATE|DELETE|DROP|ALTER|CREATE|TRUNCATE|EXEC|EXECUTE|GRANT|REVOKE|DENY|MERGE|REPLACE)\\b",
             Pattern.CASE_INSENSITIVE);
@@ -68,36 +68,29 @@ public class DbQueryTool {
     public Map<String, Object> execute(
             @ToolParam(description = "The SQL SELECT query to execute") String sql,
             @ToolParam(description = "Query timeout in seconds, 1-120, default 30", required = false) Integer timeoutSeconds,
-            @ToolParam(description = "Named datasource from configuration. Omit for session default.", required = false) String datasource) {
-        DbScopeResult scope = DbScopeResolver.resolveForRequest();
-        if (!scope.hasAny()) {
-            return Map.of("error", "db_query is disabled: no valid datasource found in current dgspace scope");
-        }
-        String dsName;
-        if (datasource != null && !datasource.isBlank()) {
-            dsName = datasource.trim();
-            if (!scope.datasources().containsKey(dsName)) {
-                List<String> available = new ArrayList<>(scope.datasources().keySet());
-                return Map.of("error", "Datasource \"" + dsName + "\" not found. Available: " + available);
-            }
-        } else {
-            dsName = scope.resolveName(null);
-        }
-        log.info("=== Tool call: db_query === datasource={}, timeout={}, scope={}", dsName, timeoutSeconds, scope.scopeKey());
+            @ToolParam(description = "Named datasource from configuration. Omit for default database.", required = false) String datasource) {
+        log.info("=== Tool call: db_query === datasource={}, timeout={}", datasource != null ? datasource : "default", timeoutSeconds);
         if (sql == null || sql.isBlank()) return Map.of("error", "SQL query is required");
         String cleanSql = stripComments(sql).trim();
         if (FORBIDDEN_PATTERN.matcher(cleanSql).find()) {
             return Map.of("error", "Only SELECT queries are allowed. "
                     + "INSERT, UPDATE, DELETE, DROP, ALTER, CREATE, TRUNCATE, EXEC, GRANT, REVOKE, DENY, MERGE are forbidden.");
         }
-        if (dsName == null) {
-            return Map.of("error", "No datasource available in current scope");
+        if (!DbConfigLoader.hasConfig()) {
+            return Map.of("error", "db_query is disabled: no valid datasource found in bundle db_connection.yaml");
         }
-        DatasourceConfig dsConfig = scope.datasources().get(dsName);
-        DbDialect.Type dialect = DbDialect.detect(dsConfig);
-        boolean zh = "zh".equals(AgentRTProp.INSTANCE.getLanguage());
-        String poolKey = scope.scopeKey() + ":" + dsName;
-        DataSource ds = DbConnectionPool.getOrCreatePool(poolKey, dsConfig);
+        DataSource ds;
+        String dsName = datasource != null ? datasource : "default";
+        if (datasource != null && !datasource.isBlank()) {
+            DatasourceConfig dsConfig = AgentRTProp.INSTANCE.getDatasources().get(datasource);
+            if (dsConfig == null) {
+                List<String> available = new ArrayList<>(AgentRTProp.INSTANCE.getDatasources().keySet());
+                return Map.of("error", "Datasource \"" + datasource + "\" not found. Available: " + available);
+            }
+            ds = DbConnectionPool.getOrCreatePool(datasource, dsConfig);
+        } else {
+            ds = MapperHolder.INSTANCE.getDataSource();
+        }
         int timeout = timeoutSeconds != null ? Math.min(Math.max(timeoutSeconds, 1), MAX_TIMEOUT) : DEFAULT_TIMEOUT;
         try (Connection conn = ds.getConnection(); Statement stmt = conn.createStatement()) {
             stmt.setQueryTimeout(timeout);
@@ -139,20 +132,14 @@ public class DbQueryTool {
                 metadata.put("rows", rowCount);
                 metadata.put("columns", columns);
                 metadata.put("datasource", dsName);
-                metadata.put("dialect", DbDialect.label(dialect));
-                metadata.put("scope", scope.scopeKey());
                 metadata.put("truncated", truncated);
                 return Map.of(
                         "title", "Query result: " + rowCount + " row(s)" + (truncated ? " (truncated at " + MAX_ROWS + ")" : ""),
                         "metadata", metadata, "output", json.toString());
             }
         } catch (Exception e) {
-            String message = DbDialect.enrichError(dialect, cleanSql, e.getMessage(), zh);
-            log.error("db_query error: {}", message);
-            return Map.of(
-                    "error", "Query execution failed: " + message,
-                    "output", "Error: " + message,
-                    "dialect", DbDialect.label(dialect));
+            log.error("db_query error: {}", e.getMessage());
+            return Map.of("error", "Query execution failed: " + e.getMessage(), "output", "Error: " + e.getMessage());
         }
     }
 
@@ -172,7 +159,7 @@ public class DbQueryTool {
                   "properties": {
                     "sql": { "type": "string", "description": "The SQL query to execute (SELECT only)" },
                     "timeout_seconds": { "type": "number", "minimum": 1, "maximum": 120, "description": "Query timeout in seconds (default 30, max 120)" },
-                    "datasource": { "type": "string", "description": "Named datasource from configuration. Omit for session default." }
+                    "datasource": { "type": "string", "description": "Named datasource from configuration. Omit for default database." }
                   },
                   "required": ["sql"]
                 }

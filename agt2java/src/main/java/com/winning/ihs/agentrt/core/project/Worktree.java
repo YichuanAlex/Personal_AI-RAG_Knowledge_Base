@@ -1,10 +1,10 @@
 package com.winning.ihs.agentrt.core.project;
 
 /**
-    * Git Worktree 管理
-    * 表示一个 Git worktree，用于隔离任务执行
-    * 支持 create、list、remove worktree 操作
-    * Java 适配：结构化一对一对齐
+ * Git Worktree 管理 — 对应 TS 端 project/Worktree.ts。
+ * 表示一个 Git worktree，用于隔离任务执行。
+ * 支持 create、list、remove worktree 操作。
+ * Java 适配：结构化一对一对齐。
  */
 public class Worktree {
 
@@ -15,7 +15,7 @@ public class Worktree {
     private boolean isMain = false;  // 是否为主工作树
 
     /**
-        * 创建 worktree 信息
+     * 创建 worktree 信息 — 对应 TS 端 Worktree。
      */
     public static Worktree create(String id, String path, String branch) {
         Worktree wt = new Worktree();

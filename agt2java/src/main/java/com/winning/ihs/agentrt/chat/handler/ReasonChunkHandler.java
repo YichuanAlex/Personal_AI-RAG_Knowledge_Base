@@ -6,7 +6,7 @@ import org.springframework.ai.chat.messages.AssistantMessage;
 import java.util.Map;
 
 /**
-    * 处理流式响应中的 reasoning 生命周期（start/delta/end）
+ * 处理流式响应中的 reasoning 生命周期（start/delta/end）。
  */
 final class ReasonChunkHandler {
 

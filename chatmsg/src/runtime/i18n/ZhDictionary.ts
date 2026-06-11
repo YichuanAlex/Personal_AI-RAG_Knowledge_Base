@@ -169,7 +169,6 @@ export class ZhDictionary {
     "prompt.toolbar.todo": "待办",
     "prompt.toolbar.subAgent": "子代理",
     "prompt.toolbar.diffFile": "Diff",
-    "prompt.datasource.empty": "数据源",
 
     // ─── 会话 ───
     "session.messages.loading": "正在加载消息…",

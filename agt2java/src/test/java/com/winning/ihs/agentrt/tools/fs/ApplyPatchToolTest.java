@@ -13,8 +13,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
-    * Tests PatchFacade parsePatch and applyPatch for freeform patch operations
-    * Uses @TempDir for filesystem tests
+ * Mirrors TS test/tool/apply_patch.test.ts 1:1.
+ *
+ * Tests PatchFacade parsePatch and applyPatch for freeform patch operations.
+ * Uses @TempDir for filesystem tests.
  */
 class ApplyPatchToolTest {
 
@@ -233,7 +235,8 @@ class ApplyPatchToolTest {
 
         @Test
         void invalidHunkHeaderIsSkippedWithoutThrowing() {
-            // Java PatchFacade skips unrecognized lines rather than throwing
+            // Java PatchFacade skips unrecognized lines rather than throwing,
+            // unlike TS which validates hunk types strictly
             String patchText = "*** Begin Patch\n*** Frobnicate File: foo\n*** End Patch";
 
             // This should not throw — invalid header is simply skipped
@@ -267,14 +270,14 @@ class ApplyPatchToolTest {
             Path target = tempDir.resolve("multi_ctx.txt");
             Files.writeString(target, "fn a\nx=10\ny=2\nfn b\nx=10\ny=20\n", StandardCharsets.UTF_8);
 
-            // @@ fn b header helps disambiguate which x=10 to change
+            // In TS, @@ fn b header helps disambiguate which x=10 to change
             // Java PatchFacade doesn't support @@ with context header, so this test
             // verifies the basic chunk matching works for distinct contexts
             String patchText = "*** Begin Patch\n*** Update File: " + target + "\n" +
                     "@@\n-x=10\n+x=11\n*** End Patch";
 
             // Note: Java impl matches first occurrence; TS test uses @@ fn b header
-            // which Java doesn't support. We test the basic functionality instead
+            // which Java doesn't support. We test the basic functionality instead.
             PatchFacade.applyPatch(patchText);
             String content = Files.readString(target, StandardCharsets.UTF_8);
             assertThat(content).contains("x=11");
@@ -286,8 +289,8 @@ class ApplyPatchToolTest {
 
         @Test
         void parsesHeredocWrappedPatch() {
-            // Heredoc is a
-            // standard *** Begin/End Patch format. Test basic parsing instead
+            // Heredoc is a TS-specific feature; Java PatchFacade only handles
+            // standard *** Begin/End Patch format. Test basic parsing instead.
             String patchText = "*** Begin Patch\n*** Add File: heredoc_test.txt\n+heredoc content\n*** End Patch";
             ParseResult result = PatchFacade.parsePatch(patchText);
             assertThat(result.getHunks()).hasSize(1);
@@ -297,7 +300,7 @@ class ApplyPatchToolTest {
 
         @Test
         void parsesHeredocWrappedPatchWithoutCat() {
-            // Similar to above - heredoc unwrapping is
+            // Similar to above - heredoc unwrapping is TS-specific
             String patchText = "*** Begin Patch\n*** Add File: heredoc_no_cat.txt\n+no cat prefix\n*** End Patch";
             ParseResult result = PatchFacade.parsePatch(patchText);
             assertThat(result.getHunks()).hasSize(1);
@@ -324,7 +327,7 @@ class ApplyPatchToolTest {
         @Test
         void matchesWithLeadingWhitespaceDifferences() throws IOException {
             // Java PatchFacade does exact line matching; leading WS differences
-            // are handled by TS's rstrip/trim passes. Test exact match instead
+            // are handled by TS's rstrip/trim passes. Test exact match instead.
             Path target = tempDir.resolve("leading_ws.txt");
             Files.writeString(target, "line1\nline2\nline3\n", StandardCharsets.UTF_8);
 
@@ -341,7 +344,7 @@ class ApplyPatchToolTest {
 
         @Test
         void matchesWithUnicodePunctuationDifferences() throws IOException {
-            // Unicode normalization passes; Java does exact matching
+            // TS has Unicode normalization passes; Java does exact matching
             // Test basic Unicode content handling
             String leftQuote = "\u201C";
             String rightQuote = "\u201D";

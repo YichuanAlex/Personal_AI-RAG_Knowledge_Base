@@ -37,9 +37,10 @@ import com.winning.ihs.agentrt.sess.state.SessionStateTracker;
 import com.winning.ihs.agentrt.msg.core.ChatMessage;
 import com.winning.ihs.agentrt.base.model.MessagePart;
 
+
 /**
-    * 会话 HTTP 路由 — 查询 / 修改 / Fork / 状态导出 全生命周期
-    * 分享相关路由统一由 ShareController (/share) 处理
+ * 会话 HTTP 路由 — 查询 / 修改 / Fork / 状态导出 全生命周期。
+ * 分享相关路由统一由 ShareController (/share) 处理。
  */
 @RestController
 @RequestMapping("/session")
@@ -49,7 +50,8 @@ public class SessionController {
     // ── 查询 ──
 
     /**
-        * GET / — 会话列表，支持 directory/userId/projectId/status 过滤
+     * GET / — 会话列表，支持 directory/userId/projectId/status 过滤
+     * 对齐 TS: Session.list() + query 参数过滤
      */
     @GetMapping
     public Result<List<Session>> listSessions(
@@ -94,7 +96,8 @@ public class SessionController {
     }
 
     /**
-        * GET /status — 所有会话的运行时状态（idle/busy）
+     * GET /status — 所有会话的运行时状态（idle/busy）
+     * 对齐 TS: SessionStatus.list() → Map<sessionID, SessionStatus.Info>
      */
     @GetMapping("/status")
     public Result<Map<String, Object>> getStatus() {
@@ -117,7 +120,8 @@ public class SessionController {
     }
 
     /**
-        * GET /{sessionID} — 单会话详情
+     * GET /{sessionID} — 单会话详情
+     * 对齐 TS: Session.get(sessionID)
      */
     @GetMapping("/{sessionID}")
     public Result<Session> getSession(@PathVariable String sessionID) {
@@ -130,7 +134,8 @@ public class SessionController {
     }
 
     /**
-        * GET /{sessionID}/children — 该会话 fork 出的子会话列表
+     * GET /{sessionID}/children — 该会话 fork 出的子会话列表
+     * 对齐 TS: Session.children(sessionID)
      */
     @GetMapping("/{sessionID}/children")
     public Result<List<Session>> getChildren(@PathVariable String sessionID) {
@@ -138,7 +143,8 @@ public class SessionController {
     }
 
     /**
-        * GET /{sessionID}/todo — 该会话关联的待办列表
+     * GET /{sessionID}/todo — 该会话关联的待办列表
+     * 对齐 TS: SessionTodo.get(sessionID)
      */
     @GetMapping("/{sessionID}/todo")
     public Result<List<SessionTodo.Info>> getTodo(@PathVariable String sessionID) {
@@ -147,7 +153,7 @@ public class SessionController {
     }
 
     /**
-        * PUT /{sessionID}/todo — 更新待办状态（前端全部执行后持久化）
+     * PUT /{sessionID}/todo — 更新待办状态（前端全部执行后持久化）
      */
     @PutMapping("/{sessionID}/todo")
     public Result<Boolean> updateTodo(@PathVariable String sessionID,
@@ -160,7 +166,7 @@ public class SessionController {
     }
 
     /**
-        * PUT /{sessionID}/todo/{todoId} — 前端编排器按 id 单条更新待办状态
+     * PUT /{sessionID}/todo/{todoId} — 前端编排器按 id 单条更新待办状态
      */
     @PutMapping("/{sessionID}/todo/{todoId}")
     public Result<Boolean> updateTodoStatusById(@PathVariable String sessionID,
@@ -180,7 +186,8 @@ public class SessionController {
     // ── 修改 ──
 
     /**
-        * POST / — 创建会话
+     * POST / — 创建会话
+     * 对齐 TS: Session.create({ userId, projectId, directory, title })
      */
     @PostMapping
     public Result<Session> createSession(@RequestBody SessionCreateRequest request,
@@ -199,7 +206,8 @@ public class SessionController {
     }
 
     /**
-        * DELETE /{sessionID} — 删除会话及关联数据
+     * DELETE /{sessionID} — 删除会话及关联数据
+     * 对齐 TS: Session.remove(sessionID)
      */
     @DeleteMapping("/{sessionID}")
     public Result<Boolean> deleteSession(@PathVariable String sessionID) {
@@ -209,7 +217,8 @@ public class SessionController {
     }
 
     /**
-        * PATCH /{sessionID} — 更新会话属性（title、time.archived）
+     * PATCH /{sessionID} — 更新会话属性（title、time.archived）
+     * 对齐 TS: Session.update(sessionID, draft => { title, time.archived }, { touch: false })
      */
     @PatchMapping("/{sessionID}")
     public Result<Session> updateSession(@PathVariable String sessionID,
@@ -223,7 +232,8 @@ public class SessionController {
     // ── Fork ──
 
     /**
-        * POST /{sessionID}/fork — 从指定 message fork 出新会话
+     * POST /{sessionID}/fork — 从指定 message fork 出新会话
+     * 对齐 TS: Session.fork({ sessionID, upToMessageId })
      */
     @PostMapping("/{sessionID}/fork")
     public Result<Session> forkSession(@PathVariable String sessionID,
@@ -237,7 +247,8 @@ public class SessionController {
     // ── 状态与导出 ──
 
     /**
-        * POST /{sessionID}/revert — 回退到指定消息之前
+     * POST /{sessionID}/revert — 回退到指定消息之前
+     * 对齐 TS: SessionRevert.revert({ sessionID, messageID, partID })
      */
     @PostMapping("/{sessionID}/revert")
     public Result<Map<String, Object>> revertSession(@PathVariable String sessionID,
@@ -258,7 +269,8 @@ public class SessionController {
     }
 
     /**
-        * POST /{sessionID}/unrevert — 恢复该会话中所有曾被 revert 的消息
+     * POST /{sessionID}/unrevert — 恢复该会话中所有曾被 revert 的消息
+     * 对齐 TS: SessionRevert.unrevert({ sessionID })
      */
     @PostMapping("/{sessionID}/unrevert")
     public Result<Boolean> unrevertSession(@PathVariable String sessionID) {
@@ -268,7 +280,8 @@ public class SessionController {
     }
 
     /**
-        * POST /{sessionID}/summarize — AI 摘要压缩会话
+     * POST /{sessionID}/summarize — AI 摘要压缩会话
+     * 对齐 TS: SessionCompaction.create({ sessionID, agent, model, auto })
      */
     @PostMapping("/{sessionID}/summarize")
     public Result<Boolean> summarizeSession(@PathVariable String sessionID,
@@ -289,7 +302,8 @@ public class SessionController {
     }
 
     /**
-        * GET /{sessionID}/export — 导出会话数据
+     * GET /{sessionID}/export — 导出会话数据
+     * 对齐 TS: SessionExportRoutes
      */
     @GetMapping("/{sessionID}/export")
     public Result<List<Map<String, Object>>> exportSession(@PathVariable String sessionID,
@@ -321,7 +335,8 @@ public class SessionController {
     }
 
     /**
-        * GET /{sessionID}/diff — 获取某条用户消息导致的文件变更 diff
+     * GET /{sessionID}/diff — 获取某条用户消息导致的文件变更 diff
+     * 对齐 TS: SessionSummary.diff({ sessionID, messageID })
      */
     @GetMapping("/{sessionID}/diff")
     public Result<List<SessionDiffEvent.FileDiff>> getDiff(@PathVariable String sessionID,

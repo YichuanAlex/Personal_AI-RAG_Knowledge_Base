@@ -17,7 +17,7 @@ import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.prompt.Prompt;
 
 /**
-    * L4 LLM 摘要 — 使用 CompactionAgent 结构化 prompt 生成对话摘要
+ * L4 LLM 摘要 — 使用 CompactionAgent 结构化 prompt 生成对话摘要。
  */
 public class L4LlmSummarizer {
 
@@ -41,10 +41,11 @@ public class L4LlmSummarizer {
     }
 
     /**
-        * 调用 CompactionAgent LLM 对消息列表生成摘要
-        * @param messages 待摘要的消息（通常为前 summaryRatio 部分）
-        * @return 摘要文本
-        * @throws RuntimeException LLM 调用失败或返回空文本
+     * 调用 CompactionAgent LLM 对消息列表生成摘要。
+     *
+     * @param messages 待摘要的消息（通常为前 summaryRatio 部分）
+     * @return 摘要文本
+     * @throws RuntimeException LLM 调用失败或返回空文本
      */
     public String summarize(List<ChatMessage> messages) {
         return summarizeFn.summarize(messages);

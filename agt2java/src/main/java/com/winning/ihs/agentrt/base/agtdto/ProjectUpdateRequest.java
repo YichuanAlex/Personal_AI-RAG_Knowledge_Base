@@ -3,7 +3,7 @@ package com.winning.ihs.agentrt.base.agtdto;
 import com.winning.ihs.agentrt.base.model.ProjectInfo;
 
 /**
-    * 项目更新请求 — 包含名称、图标和命令配置
+ * 项目更新请求 — 包含名称、图标和命令配置。
  */
 public class ProjectUpdateRequest {
     private String name;

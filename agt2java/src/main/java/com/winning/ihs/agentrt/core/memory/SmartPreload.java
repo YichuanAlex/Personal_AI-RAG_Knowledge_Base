@@ -8,8 +8,8 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
-    * SmartPreload 智能注入 — Phase 5-1
-    * 侧查询筛选≤5条→精召回→格式化注入；alreadySurfaced去重
+ * SmartPreload 智能注入 — Phase 5-1。
+ * 侧查询筛选≤5条→精召回→格式化注入；alreadySurfaced去重。
  */
 public class SmartPreload {
 

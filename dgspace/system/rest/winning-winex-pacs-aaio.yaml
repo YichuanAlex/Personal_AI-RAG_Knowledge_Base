@@ -1,9 +1,0 @@
-apiVersion: agentrt.rest-partition/v1
-code: winning-winex-pacs-aaio
-regFrom: winning-winex-pacs-aaio
-gatewayPrefix: ""
-swaggerPath: /v2/api-docs
-summary: ""
-enabled: false
-consulServices:
-  - winning-winex-pacs-aaio

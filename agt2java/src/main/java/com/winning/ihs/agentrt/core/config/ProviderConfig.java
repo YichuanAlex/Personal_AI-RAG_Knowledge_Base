@@ -3,7 +3,8 @@ package com.winning.ihs.agentrt.core.config;
 import java.util.Map;
 
 /**
-    * LLM Provider 配置 — 描述一个 AI 模型提供商的连接信息和模型列表
+ * LLM Provider 配置 — 描述一个 AI 模型提供商的连接信息和模型列表。
+ * 镜像 TS ConfigInfoProvider。
  */
 public class ProviderConfig {
     private String name; // Provider 显示名称

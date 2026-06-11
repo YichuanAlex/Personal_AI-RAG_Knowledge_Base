@@ -6,7 +6,7 @@ import java.io.Serializable;
 import java.util.Objects;
 
 /**
-    * Todo 模型 — 对应 agentrt_todo 表，1:1
+ * Todo 模型 — 对应 agentrt_todo 表，1:1 镜像 TS TodoTable。
  */
 @Entity
 @Table(name = "agentrt_todo", indexes = {

@@ -20,7 +20,8 @@ import com.winning.ihs.agentrt.msg.core.ChatMessage;
 import com.winning.ihs.agentrt.base.model.MessagePart;
 import com.winning.ihs.agentrt.msg.core.MsgPartType;
 
-// 会话回退逻辑，提供回退和取消回退操作
+
+// 会话回退逻辑，提供回退和取消回退操作，对应 TS 侧的 SessionRevert.ts
 public class SessionRevert {
 
     private static final Logger log = LoggerFactory.getLogger(SessionRevert.class); // 日志记录器

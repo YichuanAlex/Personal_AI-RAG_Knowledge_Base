@@ -10,8 +10,10 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
-    * Tests memory tool logic by calling FileMemoryStore directly with the same
-    * patterns the tools use. Uses mock替代 for MemoryFacade where needed
+ * Mirrors TS test/memory/memory-tools.test.ts 1:1.
+ *
+ * Tests memory tool logic by calling FileMemoryStore directly with the same
+ * patterns the tools use. Uses mock替代 for MemoryFacade where needed.
  */
 class MemoryToolsTest {
 

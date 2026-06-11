@@ -10,10 +10,12 @@ import java.nio.file.Path;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
-    * Ripgrep.files({cwd, hidden}) to list files in a directory
-    * Java adaptation: uses simple directory traversal since Ripgrep is not
-    * yet implemented as a standalone Java class. Tests the same behavior:
-    * default includes hidden files, hidden=false excludes them
+ * Mirrors TS test/file/ripgrep.test.ts 1:1.
+ *
+ * TS uses Ripgrep.files({cwd, hidden}) to list files in a directory.
+ * Java adaptation: uses simple directory traversal since Ripgrep is not
+ * yet implemented as a standalone Java class. Tests the same behavior:
+ * default includes hidden files, hidden=false excludes them.
  */
 class RipgrepTest {
 

@@ -16,16 +16,19 @@ import com.winning.ihs.agentrt.msg.core.ChatMessage;
 import com.winning.ihs.agentrt.base.model.MessagePart;
 import com.winning.ihs.agentrt.msg.core.MsgPartType;
 
+
 /**
-    * Agent 恢复工作器 — 由 InteractService.reply()/reject() 异步触发
-    * Plan Resume 逻辑委托给 PlanResumeHandler，输出格式化委托给 InteractionOutputFormatter
+ * Agent 恢复工作器 — 由 InteractService.reply()/reject() 异步触发。
+ * 对应 TS ResumeWorker.ts 1:1。
+ *
+ * Plan Resume 逻辑委托给 PlanResumeHandler，输出格式化委托给 InteractionOutputFormatter。
  */
 public class ResumeWorker {
     private static final Logger log = LoggerFactory.getLogger(ResumeWorker.class);
     private static final String AWAIT_SURFACE_WAITING_TEXT = "Waiting for user to complete the form";
 
     /**
-        * 恢复一个 Agent 转向
+     * 恢复一个 Agent 转向。
      */
     public static void enqueue(InteractRequest req, String resultType) {
         try {
@@ -54,7 +57,7 @@ public class ResumeWorker {
             // 格式化输出文本
             String output = InteractionOutputFormatter.formatOutput(req, resultType);
 
-            // 构建元数据
+            // 构建元数据 — 对应 TS ResumeWorker.enqueue 元数据结构
             Map<String, Object> partMetadata = new java.util.LinkedHashMap<>();
             if ("timed_out".equals(resultType)) {
                 Map<String, Object> existingMeta = partToUpdate.getState() != null && partToUpdate.getState().getMetadata() != null
@@ -89,7 +92,7 @@ public class ResumeWorker {
             MessageService.INSTANCE.updatePart(partToUpdate);
             emitPartUpdatedEvent(partToUpdate, null);
 
-            // Plan-enter/plan-exit 确认后的合成消息逻辑（
+            // Plan-enter/plan-exit 确认后的合成消息逻辑（对应 TS ResumeWorker.handlePlanResume）
             if ("replied".equals(resultType) && "surface".equals(req.getType())) {
                 PlanResumeHandler.handlePlanResume(req);
             }
@@ -106,9 +109,9 @@ public class ResumeWorker {
     }
 
     /**
-        * Question 交互统一提取 answers，兼容两种结构：
-        * 1) { answers: string[][] }（标准）
-        * 2) { data: { answers: string[][] } }（历史/兼容）
+     * Question 交互统一提取 answers，兼容两种结构：
+     * 1) { answers: string[][] }（标准）
+     * 2) { data: { answers: string[][] } }（历史/兼容）
      */
     private static Object extractQuestionAnswers(Map<String, Object> replyData) {
         Object direct = replyData.get("answers");
@@ -122,9 +125,9 @@ public class ResumeWorker {
     }
 
     /**
-        * 查找待更新的 tool part：
-        * 1) 优先从缓存读取（热路径）
-        * 2) 缓存未命中时回落到持久层（兼容页面刷新/服务重启后 reply 的场景）
+     * 查找待更新的 tool part：
+     * 1) 优先从缓存读取（热路径）
+     * 2) 缓存未命中时回落到持久层（兼容页面刷新/服务重启后 reply 的场景）
      */
     private static MessagePart findToolPart(String sessionID, String messageID, String callID, String requestID) {
         java.util.List<ChatMessage> msgs = MessageService.INSTANCE.getMessages(sessionID);
@@ -144,7 +147,7 @@ public class ResumeWorker {
             return fromMessage;
         }
 
-        // toolContext 可能因历史数据/迁移差异失真，兜底按 requestID 回查
+        // toolContext 可能因历史数据/迁移差异失真，兜底按 requestID 回查。
         MessagePart byRequestId = findToolPartByRequestId(msgs, requestID);
         if (byRequestId != null) {
             return byRequestId;
@@ -189,9 +192,9 @@ public class ResumeWorker {
     }
 
     /**
-        * 读时兜底修复 await_surface：
-        * 某些历史场景下回复已入 InteractStore，但 tool part 仍停留在 waiting 文案
-        * 当 message 接口读取到该状态时，按 requestID 回查交互记录并即时修复
+     * 读时兜底修复 await_surface：
+     * 某些历史场景下回复已入 InteractStore，但 tool part 仍停留在 waiting 文案。
+     * 当 message 接口读取到该状态时，按 requestID 回查交互记录并即时修复。
      */
     public static boolean tryRepairCompletedAwaitSurfacePart(MessagePart part, String sessionID) {
         if (part == null || part.getType() != MsgPartType.TOOL) {
@@ -247,7 +250,7 @@ public class ResumeWorker {
         return true;
     }
 
-    /** 推送 message.part.updated SSE，确保前端实时替换 waiting 文案 */
+    /** 推送 message.part.updated SSE，确保前端实时替换 waiting 文案。 */
     private static void emitPartUpdatedEvent(MessagePart part, String delta) {
         if (GlobalBus.INSTANCE == null) {
             return;

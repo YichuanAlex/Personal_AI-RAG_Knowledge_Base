@@ -3,8 +3,8 @@ package com.winning.ihs.agentrt.core.memory;
 import com.winning.ihs.agentrt.base.model.Memory;
 
 /**
-    * 多模态搜索 — Phase 8-1
-    * 图文混合检索：将附件描述融入搜索内容，向量拼接(文本+图片)
+ * 多模态搜索 — Phase 8-1。
+ * 图文混合检索：将附件描述融入搜索内容，向量拼接(文本+图片)。
  */
 public class MultimodalSearch {
 

@@ -6,8 +6,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
-       * explore 智能体定义
-       * 探索子智能体，白名单策略：deny("*") + 只允许搜索和读取工具
+ * explore 智能体定义 — mirrors TS AgentDefaults.buildExplore() 1:1。
+ *
+ * 探索子智能体，白名单策略：deny("*") + 只允许搜索和读取工具。
  */
 public class ExploreAgent {
 

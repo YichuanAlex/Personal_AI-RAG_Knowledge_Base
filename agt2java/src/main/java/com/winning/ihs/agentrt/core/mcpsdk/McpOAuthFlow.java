@@ -3,18 +3,20 @@ package com.winning.ihs.agentrt.core.mcpsdk;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
-    * MCP OAuth 流程管理 — PKCE 授权码流程
-    * 管理 MCP 服务端 OAuth 认证的完整流程：构建授权 URL、跟踪授权状态、处理回调结果
-    * 使用 PKCE（Proof Key for Code Exchange）增强安全性，防止授权码拦截攻击
-    * OAuthConfig → record（不可变配置）
-    * OAuthState → 可变类（流程中需要动态更新状态）
-    * OAuthStatus → enum（替代原 String "pending"/"completed"/"failed"）
+ * MCP OAuth 流程管理 — PKCE 授权码流程。
+ * 管理 MCP 服务端 OAuth 认证的完整流程：构建授权 URL、跟踪授权状态、处理回调结果。
+ * 使用 PKCE（Proof Key for Code Exchange）增强安全性，防止授权码拦截攻击。
+ *
+ * OAuthConfig → record（不可变配置）
+ * OAuthState → 可变类（流程中需要动态更新状态）
+ * OAuthStatus → enum（替代原 String "pending"/"completed"/"failed"）
  */
 public class McpOAuthFlow {
     private static final Logger log = LoggerFactory.getLogger(McpOAuthFlow.class);

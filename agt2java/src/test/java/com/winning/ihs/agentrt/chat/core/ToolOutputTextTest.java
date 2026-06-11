@@ -1,6 +1,5 @@
-package com.winning.ihs.agentrt.chat.core;
+package com.winning.ihs.agentrt.chat.handler;
 
-import com.winning.ihs.agentrt.chat.handler.ToolOutputText;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

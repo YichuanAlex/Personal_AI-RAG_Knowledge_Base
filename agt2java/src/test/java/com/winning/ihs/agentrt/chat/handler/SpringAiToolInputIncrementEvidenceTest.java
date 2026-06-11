@@ -22,22 +22,22 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
 
-import com.winning.ihs.agentrt.testsupport.LlmApiTestSupport;
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doAnswer;
 
 /**
-    * 实证测试：观测 Spring AI 工具调用在本链路中的“参数增量”行为
-    * 方法：
-    * 1) 通过 Spy 拦截 GlobalBus.broadcast("message.part.updated", ...)
-    * 2) 过滤 write 工具 part，记录 status/raw/content 长度轨迹
-    * 3) 重点检查 pending 阶段是否出现多次 raw/content 增长（即 tool-input-delta 可见）
-    * 说明：
-    * - 这是“实证型”测试，依赖本地可用模型与网络（ActiveProfiles=local）
-    * - 该测试用于回答“底层是否真的提供了可见工具参数增量”，而非验证业务正确性
+ * 实证测试：观测 Spring AI 工具调用在本链路中的“参数增量”行为。
+ *
+ * 方法：
+ * 1) 通过 Spy 拦截 GlobalBus.broadcast("message.part.updated", ...)
+ * 2) 过滤 write 工具 part，记录 status/raw/content 长度轨迹
+ * 3) 重点检查 pending 阶段是否出现多次 raw/content 增长（即 tool-input-delta 可见）
+ *
+ * 说明：
+ * - 这是“实证型”测试，依赖本地可用模型与网络（ActiveProfiles=local）。
+ * - 该测试用于回答“底层是否真的提供了可见工具参数增量”，而非验证业务正确性。
  */
 @SpringBootTest(classes = AgentRTApplication.class)
 @ActiveProfiles("local")
@@ -62,7 +62,6 @@ class SpringAiToolInputIncrementEvidenceTest {
 
     @Test
     void shouldProvideEvidenceForToolInputDeltaVisibility() {
-        LlmApiTestSupport.assumeLlmApiKeyPresent();
         List<WritePartEvent> observed = new CopyOnWriteArrayList<>();
         GlobalBus.INSTANCE = globalBus;
         doAnswer(invocation -> {
@@ -152,8 +151,8 @@ class SpringAiToolInputIncrementEvidenceTest {
                         e.status() + "(raw=" + e.rawLen() + ",content=" + e.contentLen() + ")").toList());
 
                 // 核心断言（实证结论）：
-                // 在当前 Spring AI + provider 组合下，pending 阶段几乎不出现可见的多次增量变化
-                // 若将来底层真的开始稳定发 tool-input-delta，这个断言会失败，提醒我们更新结论
+                // 在当前 Spring AI + provider 组合下，pending 阶段几乎不出现可见的多次增量变化。
+                // 若将来底层真的开始稳定发 tool-input-delta，这个断言会失败，提醒我们更新结论。
                 assertThat(pendingRawLens.size())
                         .as("pending 阶段 raw 长度应为单态（当前链路无稳定可见 tool-input 增量）")
                         .isLessThanOrEqualTo(1);

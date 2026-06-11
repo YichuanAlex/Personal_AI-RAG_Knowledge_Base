@@ -11,8 +11,8 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
-    * 会话状态跟踪器 — 跟踪各会话的忙碌/空闲状态，并通过 SSE 推送状态变更事件到前端
-    * 前端 WorkingModel 据此驱动打字机动画等交互效果
+ * 会话状态跟踪器 — 跟踪各会话的忙碌/空闲状态，并通过 SSE 推送状态变更事件到前端。
+ * 前端 WorkingModel 据此驱动打字机动画等交互效果。
  */
 // 会话状态跟踪器，跟踪各会话的忙碌/空闲状态，并通过 SSE 推送状态变更事件到前端
 @Component

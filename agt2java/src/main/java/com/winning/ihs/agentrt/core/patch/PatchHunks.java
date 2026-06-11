@@ -3,8 +3,8 @@ package com.winning.ihs.agentrt.core.patch;
 import java.util.List;
 
 /**
-    * Patch 数据类 — 包含所有 Hunk 类型和结果类定义
-    * 从 PatchFacade 提取出的独立数据结构
+ * Patch 数据类 — 包含所有 Hunk 类型和结果类定义。
+ * 从 PatchFacade 提取出的独立数据结构。
  */
 public class PatchHunks {
 

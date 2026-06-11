@@ -94,22 +94,6 @@ provide("agentInfoResolver", resolveAgentInfo)
 // ===== Export / Share / Query handlers =====
 const exportHandlers = computed(() => SessionPageBiz.createExportHandlers(props.state, props.deps))
 const saveQueryHandlers = computed(() => SessionPageBiz.createSaveQueryHandlers(props.state, props.deps, () => {}))
-const fallbackSessionSystemPrompt = ref("")
-
-function ensureInjectPromptDeps(): typeof props.deps {
-  const d = props.deps
-  if (!d.getSessionSystemPrompt) {
-    d.getSessionSystemPrompt = () => fallbackSessionSystemPrompt.value.trim() || undefined
-  }
-  if (!d.setSessionSystemPrompt) {
-    d.setSessionSystemPrompt = (text: string) => {
-      fallbackSessionSystemPrompt.value = text
-    }
-  }
-  return d
-}
-
-const injectPromptHandlers = computed(() => SessionPageBiz.createInjectPromptHandlers(ensureInjectPromptDeps()))
 const shareHandler = computed(() => SessionPageBiz.createShareHandler(props.state, props.deps, undefined))
 
 const onExportDocx = computed(() => exportHandlers.value.onExportDocx)
@@ -121,7 +105,7 @@ const onExtractSql = computed(() =>
     ? saveQueryHandlers.value.handleTurnSaveAsQuery
     : undefined,
 )
-const onInjectPrompt = computed(() => injectPromptHandlers.value.handleInjectPrompt)
+const onSaveAsQuery = computed(() => saveQueryHandlers.value.handleSessionSaveAsQuery)
 
 // ===== TitleBar =====
 const titleBarLanguage = computed(() => props.deps.language as unknown as { t: (key: string) => string })
@@ -413,7 +397,7 @@ const threadPaperShellClass = computed(() =>
       :onRename="() => props.state.setTitle({ pendingRename: true, menuOpen: false })"
       :onArchive="(id) => void props.handlers.archiveSession(id)"
       :onDelete="async (sid) => { await props.handlers.deleteSession(sid) }"
-      :onInjectPrompt="onInjectPrompt"
+      :onSaveAsQuery="onSaveAsQuery"
       :onShareSession="() => onShare()"
       :dialogShow="props.deps.dialog.show"
       :extraMenuItems="titleBarMenuItems"
@@ -455,7 +439,7 @@ const threadPaperShellClass = computed(() =>
               :onRename="() => props.state.setTitle({ pendingRename: true, menuOpen: false })"
               :onArchive="(id) => void props.handlers.archiveSession(id)"
               :onDelete="async (sid) => { await props.handlers.deleteSession(sid) }"
-              :onInjectPrompt="onInjectPrompt"
+              :onSaveAsQuery="onSaveAsQuery"
               :onShareSession="() => onShare()"
               :dialogShow="props.deps.dialog.show"
               :extraMenuItems="titleBarMenuItems"
@@ -479,7 +463,7 @@ const threadPaperShellClass = computed(() =>
                   :onShare="onShare"
                   :onSaveLocal="onSaveLocal"
                   :onExtractSql="onExtractSql"
-                  :onInjectPrompt="onInjectPrompt"
+                  :onSaveAsQuery="onSaveAsQuery"
                   :onShareSession="() => onShare()"
                   :turnIdentity="turnIdentity"
                 />
@@ -559,10 +543,6 @@ const threadPaperShellClass = computed(() =>
                   "
                   :picker-agents-empty-text="agentsEmptyText"
                   :picker-models-empty-text="modelsEmptyText"
-                  :picker-session-id="props.state.persistedSessionId()"
-                  :picker-selected-datasource="props.state.store.selectedDatasource"
-                  :on-picker-select-datasource="(name: string) => props.state.setStore('selectedDatasource', name)"
-                  :picker-datasources-empty-text="props.deps.language.t('prompt.datasource.empty')"
                   :inline-triggers="inlineTriggers"
                   :inline-popup-slot="inlinePopupSlot"
                   :on-inline-submit-prompt="onInlineSubmitPrompt"
@@ -612,7 +592,7 @@ const threadPaperShellClass = computed(() =>
               :onShare="onShare"
               :onSaveLocal="onSaveLocal"
               :onExtractSql="onExtractSql"
-              :onInjectPrompt="onInjectPrompt"
+              :onSaveAsQuery="onSaveAsQuery"
               :onShareSession="() => onShare()"
               :turnIdentity="turnIdentity"
             />
@@ -708,10 +688,6 @@ const threadPaperShellClass = computed(() =>
           "
           :picker-agents-empty-text="agentsEmptyText"
           :picker-models-empty-text="modelsEmptyText"
-          :picker-session-id="props.state.persistedSessionId()"
-          :picker-selected-datasource="props.state.store.selectedDatasource"
-          :on-picker-select-datasource="(name: string) => props.state.setStore('selectedDatasource', name)"
-          :picker-datasources-empty-text="props.deps.language.t('prompt.datasource.empty')"
           :inline-triggers="inlineTriggers"
           :inline-popup-slot="inlinePopupSlot"
           :on-inline-submit-prompt="onInlineSubmitPrompt"

@@ -44,7 +44,7 @@ public final class DgSpacePathResolver {
         return repoRoot(props).resolve(local != null && !local.isBlank() ? local : "doppel");
     }
 
-    /** {@code doppel/{userCode}/} — 目录名为裸 userCode，无 {@code user-} 前缀 */
+    /** {@code doppel/{userCode}/} — 目录名为裸 userCode，无 {@code user-} 前缀。 */
     public static Path doppelUserRepo(AgentRTProp props, String userId) {
         return doppelUserRepo(doppelRoot(props), userId);
     }
@@ -77,13 +77,13 @@ public final class DgSpacePathResolver {
         return List.copyOf(roots);
     }
 
-    /** 用户仓内 {@code shared/} 路径（各分身共享的用户级资源包） */
+    /** 用户仓内 {@code shared/} 路径（各分身共享的用户级资源包）。 */
     public static Path userSharedDir(Path userRepo) {
         return userRepo.resolve(USER_SHARED_DIR).normalize();
     }
 
     /**
-        * 扫描根下可选 {@code shared/} 子目录（如 {@code .agent/shared/}）；不存在时返回 null
+     * 扫描根下可选 {@code shared/} 子目录（如 {@code .agent/shared/}）；不存在时返回 null。
      */
     public static Path nestedSharedDir(Path scanRoot) {
         Path nested = scanRoot.resolve(USER_SHARED_DIR).normalize();
@@ -122,8 +122,8 @@ public final class DgSpacePathResolver {
     }
 
     /**
-        * 数字空间 FS 浏览只读根：agents / system / doppel / 当前用户 doppel 子仓 / repo 顶
-        * 供 list/read/glob 访问 {@code dspace/agents} 等会话工作区外的三仓目录（仍禁 .agent 直读）
+     * 数字空间 FS 浏览只读根：agents / system / doppel / 当前用户 doppel 子仓 / repo 顶。
+     * 供 list/read/glob 访问 {@code dspace/agents} 等会话工作区外的三仓目录（仍禁 .agent 直读）。
      */
     public static List<Path> fsBrowseReadRoots(AgentRTProp props, String userId) {
         if (props == null) {

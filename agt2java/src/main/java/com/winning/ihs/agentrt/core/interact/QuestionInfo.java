@@ -3,11 +3,12 @@ package com.winning.ihs.agentrt.core.interact;
 import java.util.List;
 
 /**
-    * 问题信息类型
-    * 定义问题信息结构：
-    * - question, header, type (choice/select/date/datetime/time/number/textarea)
-    * - options, multiple, custom
-    * - date/time/number/textarea 约束条件
+ * 问题信息类型 — 对应 TS question/QuestionInfo.ts 1:1。
+ *
+ * TS QuestionInfo 定义问题信息结构：
+ * - question, header, type (choice/select/date/datetime/time/number/textarea)
+ * - options, multiple, custom
+ * - date/time/number/textarea 约束条件
  */
 public class QuestionInfo {
     private String question;                  // 问题文本

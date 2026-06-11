@@ -19,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
-    * PostCompactRecovery JUnit 5 测试类 — 覆盖五步恢复管道的所有场景
+ * PostCompactRecovery JUnit 5 测试类 — 覆盖五步恢复管道的所有场景。
  */
 class PostCompactRecoveryTest {
 

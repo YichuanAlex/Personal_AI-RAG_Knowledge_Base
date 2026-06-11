@@ -5,7 +5,7 @@ import org.apache.ibatis.annotations.*;
 import java.util.List;
 
 /**
-    * 定时任务日志 Mapper — agentrt_job_log 表的 CRUD 操作
+ * 定时任务日志 Mapper — agentrt_job_log 表的 CRUD 操作。
  */
 @Mapper
 public interface JobLogMapper {

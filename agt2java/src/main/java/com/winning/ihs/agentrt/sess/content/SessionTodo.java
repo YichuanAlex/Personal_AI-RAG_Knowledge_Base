@@ -17,14 +17,14 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-// 会话待办事项服务，管理待办事项的创建、更新和获取
+// 会话待办事项服务，管理待办事项的创建、更新和获取，对应 TS 侧的 SessionTodo
 // standalone 模式写 JSON 文件到 {sessionDir}/todo/{sessionID}.json
 // cluster 模式写 agentrt_todo：todo_add 逐条 INSERT；全量替换走 update（delete+insert）
 public class SessionTodo {
 
     private static final Logger log = LoggerFactory.getLogger(SessionTodo.class);
 
-    // 待办事项信息内部类
+    // 待办事项信息内部类，对齐 TS Todo.Info：content/status/priority/source + id
     public static class Info {
         private String id; // 唯一标识，UUID 自动生成
         private String content; // 待办事项内容
@@ -112,6 +112,7 @@ public class SessionTodo {
     }
 
     // 更新指定会话的待办事项：存入内存 + 按部署模式持久化 + 发布更新事件
+    // 对齐 TS: standalone 写文件，cluster 写数据库（delete+insert）
     public static void update(String sessionID, List<Info> todos) {
         synchronized (lockForSession(sessionID)) {
             List<Info> normalized = normalizeSingleInProgress(sessionID, todos);
@@ -121,7 +122,7 @@ public class SessionTodo {
                 // standalone：写 JSON 文件到 {sessionDir}/todo/{sessionID}.json
                 Storage.write(new String[]{"todo", sessionID}, normalized);
             } else {
-                // cluster：写数据库（delete+insert
+                // cluster：写数据库（delete+insert，对齐 TS Todo.update）
                 writeTodoToDb(sessionID, normalized);
                 // cluster + sessionDisk=true 时，同时写文件（兼容旧行为）
                 if (Storage.shouldWriteSessionToDisk()) {
@@ -139,8 +140,9 @@ public class SessionTodo {
     }
 
     /**
-        * 向会话追加待办（不删除已有条目）。内存追加；cluster 仅 INSERT 新行；standalone 写回完整 JSON
-        * @return 追加后的完整列表
+     * 向会话追加待办（不删除已有条目）。内存追加；cluster 仅 INSERT 新行；standalone 写回完整 JSON。
+     *
+     * @return 追加后的完整列表
      */
     public static List<Info> add(String sessionID, List<Info> items) {
         synchronized (lockForSession(sessionID)) {
@@ -505,19 +507,9 @@ public class SessionTodo {
 
     public static ConcurrentHashMap<String, List<Info>> getTodoStore() { return todoStore; }
 
-    /** 清空指定会话的全部待办（内存 + 持久化，不发送 Bus 事件）— 供测试隔离使用 */
-    public static void clearSession(String sessionID) {
-        if (sessionID == null || sessionID.isBlank()) {
-            return;
-        }
-        synchronized (lockForSession(sessionID)) {
-            clearSessionTodos(sessionID, false);
-        }
-    }
-
     /**
-        * 物理删除单条待办：内存 + 持久化 + Bus 事件
-        * 由 {@link TodoDeletionScheduler} 到期回调或外部显式调用
+     * 物理删除单条待办：内存 + 持久化 + Bus 事件。
+     * 由 {@link TodoDeletionScheduler} 到期回调或外部显式调用。
      */
     public static void removeById(String sessionID, String todoId) {
         if (sessionID == null || sessionID.isBlank() || todoId == null || todoId.isBlank()) {
@@ -526,7 +518,7 @@ public class SessionTodo {
         removeByIds(sessionID, List.of(todoId.trim()));
     }
 
-    /** 按 id 批量物理删除待办，返回删除结果（单次 Bus 推送） */
+    /** 按 id 批量物理删除待办，返回删除结果（单次 Bus 推送）。 */
     public static RemoveResult removeByIds(String sessionID, List<String> ids) {
         RemoveResult result = new RemoveResult();
         if (sessionID == null || sessionID.isBlank() || ids == null || ids.isEmpty()) {
@@ -636,8 +628,8 @@ public class SessionTodo {
     }
 
     /**
-        * 物理删除会话全部待办：内存 + 持久化 + Bus 推送空列表
-        * 由 {@link TodoDeletionScheduler} 到期回调或外部显式调用
+     * 物理删除会话全部待办：内存 + 持久化 + Bus 推送空列表。
+     * 由 {@link TodoDeletionScheduler} 到期回调或外部显式调用。
      */
     public static void removeAllForSession(String sessionID) {
         synchronized (lockForSession(sessionID)) {
@@ -647,7 +639,7 @@ public class SessionTodo {
     }
 
     /**
-        * 全部 completed 时按 max(updatedAt)+15s 调度会话级删除；否则取消倒计时
+     * 全部 completed 时按 max(updatedAt)+15s 调度会话级删除；否则取消倒计时。
      */
     static void maybeScheduleSessionDeletion(String sessionID, List<Info> todos) {
         if (sessionID == null || sessionID.isBlank()) {
@@ -665,8 +657,8 @@ public class SessionTodo {
     }
 
     /**
-        * 加载/读取时：非全 completed 不删；全 completed 且已过期则静默清空，否则重调度剩余时间
-        * 静默持久化，不发布 Bus 事件
+     * 加载/读取时：非全 completed 不删；全 completed 且已过期则静默清空，否则重调度剩余时间。
+     * 静默持久化，不发布 Bus 事件。
      */
     private static List<Info> reconcileCompletedDeletion(String sessionID, List<Info> todos) {
         if (todos == null || todos.isEmpty()) {
@@ -782,9 +774,10 @@ public class SessionTodo {
     }
 
     /**
-        * 将会话中 plan 来源待办提升为 skill 来源
-        * 用于非 plan -> plan -> plan_exit 自动回切后触发自动执行
-        * 返回转换数量
+     * 将会话中 plan 来源待办提升为 skill 来源。
+     *
+     * 用于非 plan -> plan -> plan_exit 自动回切后触发自动执行。
+     * 返回转换数量。
      */
     public static int promotePlanTodosToSkill(String sessionID) {
         List<Info> current = get(sessionID);

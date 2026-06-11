@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
-    * Project Mapper — agentrt_project 表的 CRUD 操作
+ * Project Mapper — agentrt_project 表的 CRUD 操作。
  */
 @Mapper
 public interface ProjectMapper {

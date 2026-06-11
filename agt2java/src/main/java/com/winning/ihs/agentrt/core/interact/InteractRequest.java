@@ -4,7 +4,8 @@ import com.winning.ihs.agentrt.base.utils.Identifier;
 import java.util.Map;
 
 /**
-    * 交互请求数据结构 — 统一 question / surface 两种交互类型
+ * 交互请求数据结构 — 统一 question / surface 两种交互类型。
+ * 对应 TS InteractRequest.ts 1:1。
  */
 public class InteractRequest {
     private String requestID;                  // 请求唯一标识

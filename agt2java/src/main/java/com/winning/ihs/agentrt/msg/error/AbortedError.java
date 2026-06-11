@@ -1,9 +1,9 @@
 package com.winning.ihs.agentrt.msg.error;
 
 /**
-    * Aborted error
+ * Aborted error — mirrors TS MessageError.AbortedError.
  */
-// 消息中止错误
+// 消息中止错误，对应 TS 侧的 MessageError.AbortedError 类型
 public class AbortedError {
     private String name = "MessageAbortedError"; // 错误名称，固定为 MessageAbortedError
     private String message; // 错误描述信息

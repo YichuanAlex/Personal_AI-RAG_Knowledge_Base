@@ -12,8 +12,10 @@ import java.util.concurrent.TimeUnit;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
-    * Tests BashTool.execute method for command execution and timeout behavior
-    * Uses real ProcessBuilder execution (no mocking)
+ * Mirrors TS test/tool/bash.test.ts 1:1.
+ *
+ * Tests BashTool.execute method for command execution and timeout behavior.
+ * Uses real ProcessBuilder execution (no mocking).
  */
 class BashToolTest {
 

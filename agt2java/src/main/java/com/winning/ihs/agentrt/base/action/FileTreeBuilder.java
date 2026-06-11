@@ -10,8 +10,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
-    * 文件树构建工具类 — 从 FileController 拆分
-    * 提供递归文件树构建和 diff 输出过滤功能
+ * 文件树构建工具类 — 从 FileController 拆分。
+ *
+ * 提供递归文件树构建和 diff 输出过滤功能。
  */
 public final class FileTreeBuilder {
 
@@ -20,7 +21,7 @@ public final class FileTreeBuilder {
     }
 
     /**
-        * 递归构建文件树节点列表（扁平化，含 relative path + type）
+     * 递归构建文件树节点列表（扁平化，含 relative path + type）。
      */
     public static void buildFileTree(Path base, List<Map<String, Object>> nodes, int maxDepth) throws IOException {
         Files.walkFileTree(base, new SimpleFileVisitor<Path>() {
@@ -72,7 +73,7 @@ public final class FileTreeBuilder {
     }
 
     /**
-        * 过滤 diff 输出，仅包含指定文件的 diff hunks
+     * 过滤 diff 输出，仅包含指定文件的 diff hunks。
      */
     public static String filterDiffForFile(String fullDiff, String filePath) {
         if (fullDiff == null || fullDiff.isEmpty()) return "";

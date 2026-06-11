@@ -5,7 +5,7 @@ import java.util.List;
 import com.winning.ihs.agentrt.base.model.MessagePart;
 
 /**
-    * Resolve user parts
+ * Resolve user parts — mirrors TS session/prompt/msg/ResolveUserParts.ts 1:1.
  */
 public final class ResolveUserParts {
 

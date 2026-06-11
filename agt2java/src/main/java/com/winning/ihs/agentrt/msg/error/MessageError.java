@@ -7,11 +7,12 @@ import com.winning.ihs.agentrt.msg.error.AbortedError;
 import java.util.Map;
 
 /**
-    * Message errors
-    * Defines APIError and the fromError() normalization function
-    * AbortedError and AuthError are in standalone files. Output-length errors map to APIError until
+ * Message errors — mirrors TS MessageError.ts 1:1.
+ *
+ * Defines APIError and the fromError() normalization function.
+ * AbortedError and AuthError are in standalone files. Output-length errors map to APIError until aligned with TS.
  */
-// 消息错误类
+// 消息错误类，对应 TS 侧的 MessageError.ts，定义了 APIError 和 fromError() 标准化函数
 public class MessageError {
 
     // ===== API错误 =====

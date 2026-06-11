@@ -6,8 +6,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
-       * summary 智能体定义
-       * 内部隐藏智能体，拒绝所有工具/技能/A2UI/MCP
+ * summary 智能体定义 — mirrors TS AgentDefaults.buildSummary() 1:1。
+ *
+ * 内部隐藏智能体，拒绝所有工具/技能/A2UI/MCP。
  */
 public class SummaryAgent {
 

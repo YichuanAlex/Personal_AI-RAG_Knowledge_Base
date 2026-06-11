@@ -3,8 +3,8 @@ package com.winning.ihs.agentrt.core.agents;
 import java.util.List;
 
 /**
-       * 工具策略构建器，用于构造 ToolsPolicy 对象
-       * 定义工具的允许、拒绝和需确认策略列表
+ * 工具策略构建器，用于构造 ToolsPolicy 对象。
+ * 定义工具的允许、拒绝和需确认策略列表。
  */
 public class ToolsPolicyBuilder {
     private List<String> allow; // 允许使用的工具列表

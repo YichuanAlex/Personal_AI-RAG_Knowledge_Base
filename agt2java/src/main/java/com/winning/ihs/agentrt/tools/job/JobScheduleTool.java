@@ -14,7 +14,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
-    * 对话创建/更新 cron 任务（{@code source=dialog}，默认 {@code handler=prompt.run}）
+ * 对话创建/更新 cron 任务（{@code source=dialog}，默认 {@code handler=prompt.run}）。
  */
 public class JobScheduleTool {
 

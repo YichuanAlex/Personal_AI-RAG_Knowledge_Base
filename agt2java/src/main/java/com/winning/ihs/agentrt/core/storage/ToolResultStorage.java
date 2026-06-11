@@ -10,10 +10,12 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 /**
-    * 工具结果持久化 — 参考 claude-code maybePersistLargeToolResult()
-    * <p>超大工具结果写入磁盘，上下文注入结构化预览（头部 + 尾部 + 文件路径）
-    * LLM 可用 Read 工具按需读取完整内容。比简单截断更好——不丢失中间内容。</p>
-    * <p>对应 claude-code: src/utils/toolResultStorage.ts</p>
+ * 工具结果持久化 — 参考 claude-code maybePersistLargeToolResult()。
+ *
+ * <p>超大工具结果写入磁盘，上下文注入结构化预览（头部 + 尾部 + 文件路径），
+ * LLM 可用 Read 工具按需读取完整内容。比简单截断更好——不丢失中间内容。</p>
+ *
+ * <p>对应 claude-code: src/utils/toolResultStorage.ts</p>
  */
 public class ToolResultStorage {
 
@@ -48,7 +50,7 @@ public class ToolResultStorage {
     }
 
     /**
-        * 持久化结果
+     * 持久化结果。
      */
     public static class PersistResult {
         private final String content;     // 注入上下文的预览文本
@@ -74,11 +76,13 @@ public class ToolResultStorage {
     }
 
     /**
-        * 检查工具结果是否超大，如果是则持久化到磁盘并返回预览
-        * <p>未超限时直接返回原始内容（persisted=false）。</p>
-        * @param toolName 工具名称（用于日志）
-        * @param result   工具返回的原始结果
-        * @return 持久化结果（含预览或原始内容）
+     * 检查工具结果是否超大，如果是则持久化到磁盘并返回预览。
+     *
+     * <p>未超限时直接返回原始内容（persisted=false）。</p>
+     *
+     * @param toolName 工具名称（用于日志）
+     * @param result   工具返回的原始结果
+     * @return 持久化结果（含预览或原始内容）
      */
     public static PersistResult maybePersist(String toolName, String result) {
         if (result == null || result.length() <= MAX_PERSIST_CHARS) {
@@ -102,9 +106,10 @@ public class ToolResultStorage {
     }
 
     /**
-        * 生成结构化预览：头部 + 省略标记 + 尾部 + 文件信息
-        * <p>确保 LLM 能看到结果的开头（结构/元数据）和结尾（状态/摘要）
-        * 并知道如何用 Read 工具读取完整内容。</p>
+     * 生成结构化预览：头部 + 省略标记 + 尾部 + 文件信息。
+     *
+     * <p>确保 LLM 能看到结果的开头（结构/元数据）和结尾（状态/摘要），
+     * 并知道如何用 Read 工具读取完整内容。</p>
      */
     private static String buildPreview(String result, String outputPath) {
         int totalLines = countLines(result);

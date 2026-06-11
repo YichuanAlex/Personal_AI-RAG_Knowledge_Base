@@ -4,15 +4,18 @@ import com.winning.ihs.agentrt.base.utils.Bus;
 import com.winning.ihs.agentrt.base.utils.BusEvent;
 
 /**
-    * Session header service
-    * - Updates session title/header based on conversation content
-    * - Generates titles via LLM (title agent) when user sends first message
-    * Java adaptation: delegates to PromptService for LLM title generation
+ * Session header service — mirrors TS session/header/SessionHeaderService.ts 1:1.
+ *
+ * TS SessionHeaderService:
+ * - Updates session title/header based on conversation content
+ * - Generates titles via LLM (title agent) when user sends first message
+ *
+ * Java adaptation: delegates to PromptService for LLM title generation.
  */
-// 会话标题服务
+// 会话标题服务，对应 TS 侧的 SessionHeaderService.ts，负责根据对话内容更新会话标题，Java 侧委托 PromptService 生成标题
 public class SessionHeaderService {
 
-    // ===== 事件定义
+    // ===== 事件定义 — 对应 TS 侧的 Session.Event.HeaderUpdated =====
 
     // 标题更新事件定义，发布时携带会话标识和标题
     public static final BusEvent.Definition<HeaderUpdatedPayload> EventHeaderUpdated = BusEvent.define(
@@ -51,9 +54,10 @@ public class SessionHeaderService {
     }
 
     /**
-        * Update session header/title
-        * @param sessionID Session ID
-        * @param title New title
+     * Update session header/title — mirrors TS SessionHeaderService.updateTitle.
+     *
+     * @param sessionID Session ID
+     * @param title New title
      */
     // 更新会话标题，发布标题更新事件
     public static void updateTitle(String sessionID, String title) {
@@ -64,17 +68,19 @@ public class SessionHeaderService {
     }
 
     /**
-        * Generate title from message content
-        * Uses the "title" agent to generate a short title from user's first text
-        * @param sessionID Session ID
-        * @param content User's first message text content
-        * @return Generated title (simplified — uses first line of content)
+     * Generate title from message content — mirrors TS SessionHeaderService.generateTitle.
+     *
+     * Uses the "title" agent to generate a short title from user's first text.
+     *
+     * @param sessionID Session ID
+     * @param content User's first message text content
+     * @return Generated title (simplified — uses first line of content)
      */
     // 从消息内容生成会话标题，简化版：取首行最多50字符，完整版将通过 PromptService 调用 LLM
     public static String generateTitle(String sessionID, String content) {
         if (content == null || content.isEmpty()) return "New Session";
 
-        // 简化标题生成
+        // 简化标题生成 — 对应 TS 侧的 title agent LLM 调用
         // 完整 LLM 标题生成将通过 PromptService 使用 "title" agent
         String firstLine = content.split("\n")[0];
         if (firstLine.length() > 50) {

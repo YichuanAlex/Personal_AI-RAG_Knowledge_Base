@@ -34,7 +34,7 @@ class CronNextFireCalculatorTest {
         assertThat(next).isGreaterThan(t0);
     }
 
-    /** Spring 6 段：秒 分 时 …；0 5 18 * * ? = 每天 18:05:00（非 18:00:05） */
+    /** Spring 6 段：秒 分 时 …；0 5 18 * * ? = 每天 18:05:00（非 18:00:05）。 */
     @Test
     void cronSixFieldDailyAt1805() {
         JobDef def = new JobDef();

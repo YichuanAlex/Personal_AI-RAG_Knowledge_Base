@@ -3,10 +3,10 @@ package com.winning.ihs.agentrt.msg.token;
 import com.winning.ihs.agentrt.msg.token.CacheTokens;
 
 /**
-    * Token usage statistics
-    * Canonical definition merged from MessageV2 and MessagePart
+ * Token usage statistics — mirrors TS tokens object.
+ * Canonical definition merged from MessageV2 and MessagePart.
  */
-// 令牌使用统计
+// 令牌使用统计，对应 TS 侧的 tokens 对象，合并了 MessageV2 和 MessagePart 的定义
 public class TokenUsage {
     private int input; // 输入令牌数
     private int output; // 输出令牌数

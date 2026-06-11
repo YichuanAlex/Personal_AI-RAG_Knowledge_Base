@@ -19,27 +19,24 @@ import java.time.Duration;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Consumer;
 
 /**
-    * MCP 连接管理器 — 处理底层 MCP 客户端连接操作
-    * 从 McpClientService 中提取的独立类，负责创建本地 Stdio 和远程 HTTP/SSE 连接
-    * 支持优先 StreamableHTTP、失败回退 SSE 的连接策略
+ * MCP 连接管理器 — 处理底层 MCP 客户端连接操作。
+ * 从 McpClientService 中提取的独立类，负责创建本地 Stdio 和远程 HTTP/SSE 连接。
+ * 支持优先 StreamableHTTP、失败回退 SSE 的连接策略。
  */
 class McpConnectionManager {
 
     private static final Logger log = LoggerFactory.getLogger(McpConnectionManager.class);
 
     private final Map<String, McpSyncClient> clients;
-    private final Consumer<String> onToolsChanged;
 
-    McpConnectionManager(Map<String, McpSyncClient> clients, Consumer<String> onToolsChanged) {
+    McpConnectionManager(Map<String, McpSyncClient> clients) {
         this.clients = clients;
-        this.onToolsChanged = onToolsChanged != null ? onToolsChanged : name -> {};
     }
 
     /**
-        * 连接本地 Stdio MCP 服务端 — 通过标准输入/输出管道与子进程通信
+     * 连接本地 Stdio MCP 服务端 — 通过标准输入/输出管道与子进程通信。
      */
     McpSyncClient connectLocal(String name, McpConfig config) {
         List<String> command = config.getCommand();
@@ -72,7 +69,10 @@ class McpConnectionManager {
                         new McpSchema.ClientCapabilities.RootCapabilities(true), // roots with listChanged
                         null, null))
                 .clientInfo(new McpSchema.Implementation("agentrt", "0.1.0"))
-                .toolsChangeConsumer(tools -> notifyToolsChanged(name))
+                .toolsChangeConsumer(tools -> {
+                    log.info("MCP client {} tools changed", name);
+                    McpClientService.broadcast("mcp.tools_changed", Map.of("name", name));
+                })
                 .build();
 
         client.initialize();
@@ -81,7 +81,7 @@ class McpConnectionManager {
     }
 
     /**
-        * 连接远程 HTTP/SSE MCP 服务端 — 优先 StreamableHTTP 协议，失败自动回退 SSE
+     * 连接远程 HTTP/SSE MCP 服务端 — 优先 StreamableHTTP 协议，失败自动回退 SSE。
      */
     McpSyncClient connectRemote(String name, McpConfig config) {
         String url = config.getUrl();
@@ -98,7 +98,7 @@ class McpConnectionManager {
     }
 
     /**
-        * 尝试连接远程 MCP 服务端 — 阶段1 优先 StreamableHTTP，阶段2 回退 SSE
+     * 尝试连接远程 MCP 服务端 — 阶段1 优先 StreamableHTTP，阶段2 回退 SSE。
      */
     McpSyncClient tryConnectRemote(String name, String url, McpConfig config, int timeout) {
         RemoteTransportTarget target = resolveRemoteTransportTarget(url);
@@ -137,8 +137,8 @@ class McpConnectionManager {
     }
 
     /**
-        * MCP Java SDK 默认 endpoint 为 {@code /mcp}，会对 baseUri 做 {@code resolve("/mcp")}
-        * 从而丢掉 {@code ?token=} 等 query（Cursor / mcp.json 写法不受影响）。将 path+query 拆到 endpoint
+     * MCP Java SDK 默认 endpoint 为 {@code /mcp}，会对 baseUri 做 {@code resolve("/mcp")}，
+     * 从而丢掉 {@code ?token=} 等 query（Cursor / mcp.json 写法不受影响）。将 path+query 拆到 endpoint。
      */
     static RemoteTransportTarget resolveRemoteTransportTarget(String url) {
         URI uri = URI.create(url);
@@ -173,9 +173,9 @@ class McpConnectionManager {
     record RemoteTransportTarget(String baseUri, String relativeEndpoint) {}
 
     /**
-        * 构建通用 McpSyncClient — 统一处理 SSE 和 StreamableHTTP 的公共配置
-        * MCP SDK 0.16.0 的两种传输不共享统一接口，因此使用 instanceof 分支
-        * 但公共的 capabilities/clientInfo/requestTimeout 配置已提取为常量避免重复
+     * 构建通用 McpSyncClient — 统一处理 SSE 和 StreamableHTTP 的公共配置。
+     * MCP SDK 0.16.0 的两种传输不共享统一接口，因此使用 instanceof 分支，
+     * 但公共的 capabilities/clientInfo/requestTimeout 配置已提取为常量避免重复。
      */
     McpSyncClient buildSyncClient(McpClientTransport transport, String name, int timeout) {
         McpClient.SyncSpec spec = McpClient.sync(transport)
@@ -185,19 +185,16 @@ class McpConnectionManager {
                         new McpSchema.ClientCapabilities.RootCapabilities(true), // roots with listChanged
                         null, null))
                 .clientInfo(new McpSchema.Implementation("agentrt", "0.1.0"))
-                .toolsChangeConsumer(tools -> notifyToolsChanged(name));
+                .toolsChangeConsumer(tools -> {
+                    log.info("MCP client {} tools changed", name);
+                    McpClientService.broadcast("mcp.tools_changed", Map.of("name", name));
+                });
 
         return spec.build();
     }
 
-    private void notifyToolsChanged(String name) {
-        log.info("MCP client {} tools changed", name);
-        McpClientService.broadcast("mcp.tools_changed", Map.of("name", name));
-        onToolsChanged.accept(name);
-    }
-
     /**
-        * 关闭并移除指定名称的客户端连接 — 优雅关闭并从映射中移除
+     * 关闭并移除指定名称的客户端连接 — 优雅关闭并从映射中移除。
      */
     void disconnectInternal(String name) {
         McpSyncClient client = clients.remove(name);

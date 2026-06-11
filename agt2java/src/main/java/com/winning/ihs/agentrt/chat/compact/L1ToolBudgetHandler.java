@@ -14,12 +14,12 @@ import java.util.List;
 import java.util.Set;
 
 /**
-    * L1 工具预算处理器 — 检查工具结果是否超限，超限则截断至 maxResultRatio
-    * <p>
-    * 处理逻辑：
-    * 1. 遍历所有消息的工具结果 part
-    * 2. 对超过 maxResultChars 的结果做截断
-    * 3. 受 protectedTools 保护的工具不截断
+ * L1 工具预算处理器 — 检查工具结果是否超限，超限则截断至 maxResultRatio。
+ * <p>
+ * 处理逻辑：
+ *   1. 遍历所有消息的工具结果 part
+ *   2. 对超过 maxResultChars 的结果做截断
+ *   3. 受 protectedTools 保护的工具不截断
  */
 public class L1ToolBudgetHandler {
 
@@ -29,10 +29,11 @@ public class L1ToolBudgetHandler {
             "\n[...tool result truncated, original %d chars, kept %d chars...]";
 
     /**
-        * 执行工具预算截断
-        * @param messages 原始消息列表
-        * @param config   压缩配置
-        * @return 截断后的消息列表
+     * 执行工具预算截断。
+     *
+     * @param messages 原始消息列表
+     * @param config   压缩配置
+     * @return 截断后的消息列表
      */
     public List<ChatMessage> execute(List<ChatMessage> messages, CompactionConfig config) {
         if (messages == null || messages.isEmpty()) {

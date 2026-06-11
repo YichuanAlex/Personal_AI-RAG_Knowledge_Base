@@ -4,9 +4,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
-       * MCP 工具策略构建器，用于构造 McpPolicy 对象
-       * 按 MCP 服务端名称分组定义工具的允许、拒绝和需确认策略
-       * key 为 MCP 服务端名称，value 为该服务端下的工具名称列表
+ * MCP 工具策略构建器，用于构造 McpPolicy 对象。
+ * 按 MCP 服务端名称分组定义工具的允许、拒绝和需确认策略。
+ * key 为 MCP 服务端名称，value 为该服务端下的工具名称列表。
  */
 public class McpPolicyBuilder {
     private Map<String, List<String>> allow; // 允许使用的 MCP 工具映射（服务端名 -> 工具名列表）

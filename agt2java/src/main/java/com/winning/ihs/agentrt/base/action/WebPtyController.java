@@ -14,8 +14,9 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 /**
-    * Web 终端（WebPty）管理路由
-    * 提供 Web 终端会话的列表、创建、查询、删除、更新及 WebSocket 连接信息端点
+ * Web 终端（WebPty）管理路由 — 对齐 TS webpty segment。
+ *
+ * 提供 Web 终端会话的列表、创建、查询、删除、更新及 WebSocket 连接信息端点。
  */
 @RestController
 @RequestMapping("/webpty")
@@ -23,8 +24,9 @@ public class WebPtyController {
     /** 服务端统一日志记录器 */
     private static final Logger log = LoggerFactory.getLogger(WebPtyController.class);
 
+
     /**
-        * GET /webpty — 列出所有 Web 终端会话
+     * GET /webpty — 列出所有 Web 终端会话
      */
     @GetMapping
     public Result<List<Map<String, Object>>> listSessions() {
@@ -37,7 +39,7 @@ public class WebPtyController {
     }
 
     /**
-        * POST /webpty — 创建新的 Web 终端会话
+     * POST /webpty — 创建新的 Web 终端会话
      */
     @PostMapping
     public Result<Map<String, Object>> createSession(@RequestBody(required = false) Map<String, Object> config) {
@@ -50,7 +52,7 @@ public class WebPtyController {
     }
 
     /**
-        * GET /webpty/{sessionID} — 查询指定 Web 终端会话详情
+     * GET /webpty/{sessionID} — 查询指定 Web 终端会话详情
      */
     @GetMapping("/{sessionID}")
     public Result<Map<String, Object>> getSession(@PathVariable String sessionID) {
@@ -61,7 +63,7 @@ public class WebPtyController {
     }
 
     /**
-        * DELETE /webpty/{sessionID} — 关闭并删除指定 Web 终端会话
+     * DELETE /webpty/{sessionID} — 关闭并删除指定 Web 终端会话
      */
     @DeleteMapping("/{sessionID}")
     public Result<Void> deleteSession(@PathVariable String sessionID) {
@@ -70,8 +72,8 @@ public class WebPtyController {
     }
 
     /**
-        * PUT /webpty/{sessionID} — 更新 PTY session (title, size)
-        * title 字段存到 PtySession；size 触发 resizeSession(cols, rows)
+     * PUT /webpty/{sessionID} — 更新 PTY session (title, size)，对齐 TS webpty.update。
+     * title 字段存到 PtySession；size 触发 resizeSession(cols, rows)。
      */
     @PutMapping("/{sessionID}")
     public Result<Map<String, Object>> updateSession(
@@ -82,6 +84,7 @@ public class WebPtyController {
 
         String title = (String) body.get("title");
         if (title != null) {
+            // PtySession 目前没有 title 字段，但 TS apihub 要求此操作
             // 将 title 作为扩展信息存储
             log.info("PTY {} title updated: {}", sessionID, title);
         }
@@ -99,8 +102,8 @@ public class WebPtyController {
     }
 
     /**
-        * GET /webpty/{sessionID}/connect — WebSocket 连接信息端点
-        * 返回 WebSocket URL 供前端建立连接。实际的 WebSocket 协议升级由 WebPtyWebSocketHandler 处理
+     * GET /webpty/{sessionID}/connect — WebSocket 连接信息端点，对齐 TS webpty.connect。
+     * 返回 WebSocket URL 供前端建立连接。实际的 WebSocket 协议升级由 WebPtyWebSocketHandler 处理。
      */
     @GetMapping("/{sessionID}/connect")
     public Result<Map<String, Object>> connectInfo(@PathVariable String sessionID) {

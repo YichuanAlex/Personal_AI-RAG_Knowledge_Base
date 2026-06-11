@@ -16,10 +16,11 @@ import com.winning.ihs.agentrt.msg.core.ChatMessage;
 import com.winning.ihs.agentrt.base.model.MessagePart;
 import com.winning.ihs.agentrt.msg.core.MsgPartType;
 
+
 /**
-    * Session summary
+ * Session summary — mirrors TS session/action/SessionSummary.ts 1:1.
  */
-// 会话摘要服务
+// 会话摘要服务，对应 TS 侧的 SessionSummary.ts，计算会话变更的增删统计并发布差异事件
 public class SessionSummary {
 
     private static final Logger log = LoggerFactory.getLogger(SessionSummary.class); // 日志记录器
@@ -27,7 +28,7 @@ public class SessionSummary {
     // ===== 公开方法 =====
 
     /**
-        * Summarize session
+     * Summarize session — mirrors TS SessionSummary.summarize(input).
      */
     // 计算会话摘要统计：收集 PATCH 文件差异，计算增删行数和文件数，发布差异事件
     public static SummaryStats summarize(String sessionID, String messageID,
@@ -67,7 +68,7 @@ public class SessionSummary {
     }
 
     /**
-        * Compute diff from step-start/step-finish parts
+     * Compute diff from step-start/step-finish parts — mirrors TS SessionSummary.computeDiff.
      */
     // 从消息中计算差异，查找 step-start 和 step-finish 分片的快照并调用 VCS 比对
     public static List<SessionDiffEvent.FileDiff> computeDiff(List<ChatMessage> messages) {
@@ -97,9 +98,9 @@ public class SessionSummary {
     }
 
     /**
-        * Read and fix persisted diffs
+     * Read and fix persisted diffs — mirrors TS SessionSummary.diff(input).
      */
-    // 读取并修复持久化的差异
+    // 读取并修复持久化的差异，对应 TS 侧的 SessionSummary.diff(input)
     public static List<SessionDiffEvent.FileDiff> diff(String sessionID) {
         log.info("reading persisted diffs sessionID=" + sessionID);
         String diffText = Vcs.diff(null);
@@ -110,7 +111,7 @@ public class SessionSummary {
     }
 
     /**
-        * Unquote git-escaped file paths
+     * Unquote git-escaped file paths — mirrors TS SessionSummary.unquoteGitPath.
      */
     // 解码 Git 转义文件路径，委托给 GitPathDecoder 处理
     public static String unquoteGitPath(String input) {

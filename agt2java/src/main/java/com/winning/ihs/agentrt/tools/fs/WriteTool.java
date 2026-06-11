@@ -3,6 +3,7 @@ package com.winning.ihs.agentrt.tools.fs;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+
 import com.winning.ihs.agentrt.tools.base.ToolDefintion;
 import com.winning.ihs.agentrt.tools.base.ToolInfo;
 import org.springframework.ai.tool.annotation.Tool;
@@ -19,7 +20,7 @@ import java.nio.file.Path;
 import java.util.Map;
 
 /**
-    * Write file content tool — writes file with Files.writeString
+ * Write file content tool — writes file with Files.writeString.
  */
 public class WriteTool {
 
@@ -71,7 +72,7 @@ public class WriteTool {
     }
 
     /**
-        * ToolDef.define() — returns ToolDef.Info with JSON Schema for parameters
+     * ToolDef.define() — returns ToolDef.Info with JSON Schema for parameters.
      */
     public static ToolInfo define() {
         return ToolDefintion.define(

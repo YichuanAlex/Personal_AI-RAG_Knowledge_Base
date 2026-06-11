@@ -18,8 +18,8 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
-    * L3MicroCompact (L3 微压缩) 单元测试
-    * 适配新版 L3MicroCompact.compact(messages, currentTokenCount, modelTokenLimit) 签名
+ * L3MicroCompact (L3 微压缩) 单元测试。
+ * 适配新版 L3MicroCompact.compact(messages, currentTokenCount, modelTokenLimit) 签名。
  */
 class L3MicroCompactTest {
 

@@ -1,10 +1,10 @@
 package com.winning.ihs.agentrt.base.agtdto;
 
 /**
-    * Session 创建请求 — 包含用户 ID、项目 ID、目录和标题
+ * Session 创建请求 — 包含用户 ID、项目 ID、目录和标题。
  */
 public class SessionCreateRequest {
-    private String userId;    // 用户 ID
+    private String userId;    // 用户 ID，对齐 TS Session.create.schema
     private String projectId; // 项目 ID
     private String directory; // 工作目录
     private String title; // session 标题

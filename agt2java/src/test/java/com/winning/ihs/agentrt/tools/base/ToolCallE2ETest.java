@@ -12,10 +12,12 @@ import com.winning.ihs.agentrt.msg.core.ChatMessage;
 import com.winning.ihs.agentrt.base.model.MessagePart;
 import com.winning.ihs.agentrt.msg.core.MsgPartType;
 
+
 /**
-    * CP3b — Step 3: 工具调用端到端验证
-    * 测试 ToolCallHandler 的工具调用处理和 doom-loop 检测机制
-    * 不依赖数据库或 LLM API，使用纯单元测试验证核心逻辑
+ * CP3b — Step 3: 工具调用端到端验证。
+ *
+ * 测试 ToolCallHandler 的工具调用处理和 doom-loop 检测机制。
+ * 不依赖数据库或 LLM API，使用纯单元测试验证核心逻辑。
  */
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class ToolCallE2ETest {

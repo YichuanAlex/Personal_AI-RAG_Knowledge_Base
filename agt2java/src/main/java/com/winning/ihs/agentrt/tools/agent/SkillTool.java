@@ -30,8 +30,8 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
-    * Skill tool — 动态列出可用技能、检查权限、返回 skill_content
-    * 已切换为 SkillInfo + SkillFmt
+ * Skill tool — 动态列出可用技能、检查权限、返回 skill_content。
+ * 已切换为 SkillInfo + SkillFmt。
  */
 public class SkillTool {
 
@@ -171,7 +171,7 @@ public class SkillTool {
         );
     }
 
-    /** ToolDef.define() — returns ToolDef.Info with JSON Schema for parameters */
+    /** ToolDef.define() — returns ToolDef.Info with JSON Schema for parameters. */
     public static ToolInfo define() {
         // Dynamic description with available skills
         StringBuilder desc = new StringBuilder();

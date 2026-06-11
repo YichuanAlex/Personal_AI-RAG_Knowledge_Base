@@ -7,11 +7,12 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
-    * 子智能体配置测试 — 验证 P0-1 嵌套深度控制
-    * 验证:
-    * 1. GeneralAgent / ExploreAgent 的 maxDepth = 0（不可再委派）
-    * 2. BuildAgent / PlanAgent 的 maxDepth = null（无限制）
-    * 3. 通过 builder 自定义 maxDepth 的行为
+ * 子智能体配置测试 — 验证 P0-1 嵌套深度控制。
+ *
+ * 验证:
+ * 1. GeneralAgent / ExploreAgent 的 maxDepth = 0（不可再委派）
+ * 2. BuildAgent / PlanAgent 的 maxDepth = null（无限制）
+ * 3. 通过 builder 自定义 maxDepth 的行为
  */
 class SubagentConfigTest {
 

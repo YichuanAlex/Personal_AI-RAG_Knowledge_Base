@@ -6,8 +6,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
-       * title 智能体定义
-       * 内部隐藏智能体，拒绝所有工具/技能/A2UI/MCP，temperature=0.5
+ * title 智能体定义 — mirrors TS AgentDefaults.buildTitle() 1:1。
+ *
+ * 内部隐藏智能体，拒绝所有工具/技能/A2UI/MCP，temperature=0.5。
  */
 public class TitleAgent {
 

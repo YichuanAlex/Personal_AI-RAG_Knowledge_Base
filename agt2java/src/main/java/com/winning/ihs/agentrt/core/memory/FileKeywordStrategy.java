@@ -7,14 +7,14 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
-    * 文件模式关键词搜索策略 — 搜索 content + description 字段
-    * FileMemoryStore 的 search 降级实现
+ * 文件模式关键词搜索策略 — 搜索 content + description 字段。
+ * FileMemoryStore 的 search 降级实现。
  */
 public class FileKeywordStrategy {
 
     /**
-        * 在给定记忆列表中搜索匹配关键词的条目
-        * 匹配规则：content 或 description 包含查询词
+     * 在给定记忆列表中搜索匹配关键词的条目。
+     * 匹配规则：content 或 description 包含查询词。
      */
     public List<Memory> search(String query, List<Memory> memories, int maxResults, double minScore) {
         if (query == null || query.isBlank() || memories == null || memories.isEmpty()) {

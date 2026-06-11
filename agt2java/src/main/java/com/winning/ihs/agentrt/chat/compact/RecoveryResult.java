@@ -5,19 +5,19 @@ import com.winning.ihs.agentrt.msg.core.ChatMessage;
 import java.util.List;
 
 /**
-    * 恢复结果 — L4 摘要后恢复管道的输出封装
-    * <p>
-    * 包含五步恢复的所有片段，以及合并后的恢复文本：
-    * ① 文件恢复片段
-    * ② Skill 恢复片段
-    * ③ 计划恢复片段
-    * ④ 记忆恢复片段列表
-    * ⑤ 状态重置标记
-    * <p>
-    * 核心输出字段：
-    * - recoveredMessages: 压缩消息 + 恢复注入后的最终消息列表
-    * - recoveryBlock: 合并后的 XML-like 恢复注入文本
-    * - success: 恢复管道是否成功执行
+ * 恢复结果 — L4 摘要后恢复管道的输出封装。
+ * <p>
+ * 包含五步恢复的所有片段，以及合并后的恢复文本：
+ * ① 文件恢复片段
+ * ② Skill 恢复片段
+ * ③ 计划恢复片段
+ * ④ 记忆恢复片段列表
+ * ⑤ 状态重置标记
+ * <p>
+ * 核心输出字段：
+ * - recoveredMessages: 压缩消息 + 恢复注入后的最终消息列表
+ * - recoveryBlock: 合并后的 XML-like 恢复注入文本
+ * - success: 恢复管道是否成功执行
  */
 public class RecoveryResult {
 
@@ -43,14 +43,15 @@ public class RecoveryResult {
     private final List<String> memoryFragments;
 
     /**
-        * 构造恢复结果
-        * @param recoveredMessages 压缩消息 + 恢复注入后的最终消息列表
-        * @param recoveryBlock     合并后的恢复注入文本
-        * @param success           恢复管道是否成功执行
-        * @param fileBlock         文件恢复块
-        * @param skillBlock        Skill 恢复块
-        * @param planBlock         计划恢复块
-        * @param memoryFragments   记忆恢复片段列表
+     * 构造恢复结果。
+     *
+     * @param recoveredMessages 压缩消息 + 恢复注入后的最终消息列表
+     * @param recoveryBlock     合并后的恢复注入文本
+     * @param success           恢复管道是否成功执行
+     * @param fileBlock         文件恢复块
+     * @param skillBlock        Skill 恢复块
+     * @param planBlock         计划恢复块
+     * @param memoryFragments   记忆恢复片段列表
      */
     public RecoveryResult(List<ChatMessage> recoveredMessages, String recoveryBlock,
                           boolean success, String fileBlock, String skillBlock,
@@ -95,10 +96,11 @@ public class RecoveryResult {
     }
 
     /**
-        * 将所有恢复片段合并为完整的注入文本
-        * <p>
-        * 等同于 recoveryBlock，提供向后兼容的访问方式
-        * @return 合并后的注入文本
+     * 将所有恢复片段合并为完整的注入文本。
+     * <p>
+     * 等同于 recoveryBlock，提供向后兼容的访问方式。
+     *
+     * @return 合并后的注入文本
      */
     public String combineAll() {
         return recoveryBlock;

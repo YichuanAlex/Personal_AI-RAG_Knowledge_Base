@@ -3,12 +3,14 @@ package com.winning.ihs.agentrt.chat.core;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+
+
 import java.util.List;
 import java.util.Map;
 
 /**
-    * Agent Prompt 模板 — 从 .md 文件加载并解析为系统/用户/助手部分
-    * 支持 YAML frontmatter 解析（mode、enabledTools 等配置项）
+ * Agent Prompt 模板 — 从 .md 文件加载并解析为系统/用户/助手部分。
+ * 支持 YAML frontmatter 解析（mode、enabledTools 等配置项）。
  */
 public class PromptTemplate {
     private static final Logger log = LoggerFactory.getLogger(PromptTemplate.class); // 日志器

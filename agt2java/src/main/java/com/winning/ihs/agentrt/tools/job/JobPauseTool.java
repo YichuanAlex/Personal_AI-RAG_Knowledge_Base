@@ -7,7 +7,7 @@ import org.springframework.ai.tool.annotation.ToolParam;
 
 import java.util.Map;
 
-/** 暂停任务（enabled=0） */
+/** 暂停任务（enabled=0）。 */
 public class JobPauseTool {
 
     private final JobDefRepository repository;

@@ -1,7 +1,7 @@
 package com.winning.ihs.agentrt.core.config;
 
 /**
-    * 数字空间 Git 同步策略配置
+ * 数字空间 Git 同步策略配置。
  */
 public class DgSpaceSyncConfig {
     private int pullInterval = 300;

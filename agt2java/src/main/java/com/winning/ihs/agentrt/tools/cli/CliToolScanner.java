@@ -15,7 +15,7 @@ import java.util.Map;
 import java.util.stream.Stream;
 
 /**
-    * 扫描数字空间 BundleRef 下的 tools/ 目录
+ * 扫描数字空间 BundleRef 下的 tools/ 目录。
  */
 public final class CliToolScanner {
 

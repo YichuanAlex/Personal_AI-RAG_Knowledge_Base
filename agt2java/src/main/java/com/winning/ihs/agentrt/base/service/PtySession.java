@@ -1,7 +1,7 @@
 package com.winning.ihs.agentrt.base.service;
 
 /**
-    * PTY 会话数据类 — 表示一个伪终端进程实例
+ * PTY 会话数据类 — 表示一个伪终端进程实例。
  */
 public class PtySession {
     public String id; // session ID

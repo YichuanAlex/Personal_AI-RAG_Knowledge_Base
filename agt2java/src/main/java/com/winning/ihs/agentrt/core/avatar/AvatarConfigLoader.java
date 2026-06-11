@@ -16,7 +16,7 @@ import java.nio.file.Path;
 import java.util.*;
 
 /**
-    * 分身仓库扫描与 AgentInfo 构建
+ * 分身仓库扫描与 AgentInfo 构建 — 对应 TS AvatarConfigLoader.ts。
  */
 public class AvatarConfigLoader {
 

@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
-    * 数字分身：.agent 四文件（身份段）与 USER_IDENTITY / USER_PREFERENCE 记忆的冲突策略
+ * 数字分身：.agent 四文件（身份段）与 USER_IDENTITY / USER_PREFERENCE 记忆的冲突策略。
  */
 public final class AvatarMemoryConflictPolicy {
 

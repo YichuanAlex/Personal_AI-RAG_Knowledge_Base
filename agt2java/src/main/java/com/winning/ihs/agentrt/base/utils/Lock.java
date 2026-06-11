@@ -8,7 +8,8 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
-    * 进程内按 key 划分的读写锁（async / CompletableFuture-based），写者优先以避免饥饿
+ * 进程内按 key 划分的读写锁（async / CompletableFuture-based），写者优先以避免饥饿。
+ * Mirrors TS Lock.ts 1:1.
  */
 public class Lock {
 
@@ -45,8 +46,8 @@ public class Lock {
     }
 
     /**
-        * 获取读锁：close 时释放；与写互斥，多读可并发
-        * 返回 AutoCloseable，可用 try-with-resources 或手动 close()
+     * 获取读锁：close 时释放；与写互斥，多读可并发。
+     * 返回 AutoCloseable，可用 try-with-resources 或手动 close()。
      */
     public static CompletableFuture<AutoCloseable> read(String key) {
         LockState lock = get(key);
@@ -72,8 +73,8 @@ public class Lock {
     }
 
     /**
-        * 获取写锁：独占，与所有读互斥
-        * 返回 AutoCloseable，可用 try-with-resources 或手动 close()
+     * 获取写锁：独占，与所有读互斥。
+     * 返回 AutoCloseable，可用 try-with-resources 或手动 close()。
      */
     public static CompletableFuture<AutoCloseable> write(String key) {
         LockState lock = get(key);

@@ -1,37 +1,26 @@
 package com.winning.ihs.agentrt.tools.db;
 
-import com.winning.ihs.agentrt.core.config.AgentRTProp;
-import com.winning.ihs.agentrt.testsupport.AgentRTPropTestSupport;
-import com.winning.ihs.agentrt.tools.base.ToolInfo;
 import org.junit.jupiter.api.*;
+import com.winning.ihs.agentrt.tools.base.ToolInfo;
 
-import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
-    * Tests DbQueryTool SQL validation and schema
-    * SQL enforcement tests run without database
-    * Integration tests (actual query execution) require @SpringBootTest
+ * Tests DbQueryTool SQL validation and schema.
+ *
+ * SQL enforcement tests run without database.
+ * Integration tests (actual query execution) require @SpringBootTest.
  */
 class DbQueryToolTest {
 
     private DbQueryTool dbQueryTool;
-    private String originalRepoRoot;
 
     @BeforeEach
     void setUp() {
         dbQueryTool = new DbQueryTool();
-        originalRepoRoot = AgentRTProp.INSTANCE.getDgSpace().getRepoRoot();
-        Path dspace = AgentRTPropTestSupport.workspaceDgspaceOrThrow();
-        AgentRTProp.INSTANCE.getDgSpace().setRepoRoot(dspace.toString());
-    }
-
-    @AfterEach
-    void tearDown() {
-        AgentRTProp.INSTANCE.getDgSpace().setRepoRoot(originalRepoRoot);
     }
 
     @Nested
@@ -144,7 +133,7 @@ class DbQueryToolTest {
             assertThat(result).containsKey("error");
             String error = (String) result.get("error");
             assertThat(error).isNotBlank();
-            assertThat(error.contains("not found") || error.contains("disabled") || error.contains("No datasource")).isTrue();
+            assertThat(error.contains("not found") || error.contains("disabled")).isTrue();
         }
 
         @Test

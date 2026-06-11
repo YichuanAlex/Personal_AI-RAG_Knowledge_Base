@@ -3,8 +3,8 @@ package com.winning.ihs.agentrt.core.permiss;
 import java.util.Objects;
 
 /**
-    * 单条权限规则
-    * permission：域/工具名称，pattern：通配符模式，action：allow/deny/ask
+ * 单条权限规则 — 对应 TS 端 PermissionSchemas.Rule。
+ * permission：域/工具名称，pattern：通配符模式，action：allow/deny/ask。
  */
 public class Rule {
     private String permission;  // 权限域/工具名称

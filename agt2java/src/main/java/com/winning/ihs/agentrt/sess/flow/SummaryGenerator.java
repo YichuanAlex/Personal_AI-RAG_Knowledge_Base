@@ -7,17 +7,18 @@ import com.winning.ihs.agentrt.msg.core.ChatMsgType;
 import com.winning.ihs.agentrt.base.model.MessagePart;
 import com.winning.ihs.agentrt.msg.core.MsgPartType;
 
+
 /**
-    * Structural summary generator — extracts key information from messages
-    * without AI processing
+ * Structural summary generator — extracts key information from messages
+ * without AI processing. Mirrors TS compaction prompt logic.
  */
-// 结构化摘要生成器，从消息中提取关键信息生成摘要（不使用 AI）
+// 结构化摘要生成器，从消息中提取关键信息生成摘要（不使用 AI），对应 TS 侧的压缩提示逻辑
 public class SummaryGenerator {
 
     private SummaryGenerator() { /* utility class */ }
 
     /**
-        * Generate a structural summary from a list of messages
+     * Generate a structural summary from a list of messages.
      */
     // 从消息列表生成结构化摘要，提取用户问题、工具使用和关键结果
     public static String generateStructuralSummary(List<ChatMessage> messages) {

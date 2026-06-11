@@ -14,7 +14,18 @@ import java.util.List;
 import java.util.Map;
 
 /**
-    * Share 路由
+ * Share 路由 — 对齐 TS apihub segment: share。
+ *
+ * TS apihub 对应（9 个操作）:
+ * - share.create       → POST /share                 ✅
+ * - share save-by-code → POST /share/save-by-code     ✅
+ * - share saved list   → GET  /share/saved             ✅
+ * - share saved update → PATCH /share/saved/{savedID}  ✅
+ * - share saved delete → DELETE /share/saved/{savedID} ✅
+ * - share get          → GET  /share/{shareID}         ✅
+ * - share data         → GET  /share/{shareID}/data    ✅
+ * - share delete       → DELETE /share/{shareID}       ✅
+ * - share sync         → POST /share/{shareID}/sync    ✅
  */
 @RestController
 @RequestMapping("/share")
@@ -26,7 +37,7 @@ public class ShareController {
     // ===== POST /share — 创建分享 =====
 
     /**
-        * POST /share — 创建分享链接
+     * POST /share — 创建分享链接，对齐 TS share.create。
      */
     @PostMapping
     public Result<Map<String, Object>> createShare(@RequestBody ShareCreateRequest request) {
@@ -53,7 +64,7 @@ public class ShareController {
     // ===== POST /share/save-by-code — 通过 code 保存 =====
 
     /**
-        * POST /share/save-by-code — 通过分享码保存分享到个人列表
+     * POST /share/save-by-code — 通过分享码保存分享到个人列表，对齐 TS share.saveByCode。
      */
     @PostMapping("/save-by-code")
     public Result<Map<String, Object>> saveByCode(@RequestBody Map<String, String> body) {
@@ -76,7 +87,7 @@ public class ShareController {
     // ===== GET /share/saved — 列出已保存分享 =====
 
     /**
-        * GET /share/saved — 列出用户已保存的分享列表
+     * GET /share/saved — 列出用户已保存的分享列表，对齐 TS share.saved list。
      */
     @GetMapping("/saved")
     public Result<List<ShareSaved>> listSaved(@RequestParam(required = false) String userId) {
@@ -86,7 +97,7 @@ public class ShareController {
     // ===== PATCH /share/saved/{savedID} — 更新 saved 标题 =====
 
     /**
-        * PATCH /share/saved/{savedID} — 更新已保存分享的标题
+     * PATCH /share/saved/{savedID} — 更新已保存分享的标题，对齐 TS share.saved update。
      */
     @PatchMapping("/saved/{savedID}")
     public Result<Void> updateSavedTitle(@PathVariable String savedID,
@@ -99,7 +110,7 @@ public class ShareController {
     // ===== DELETE /share/saved/{savedID} — 删除 saved =====
 
     /**
-        * DELETE /share/saved/{savedID} — 删除已保存分享
+     * DELETE /share/saved/{savedID} — 删除已保存分享，对齐 TS share.saved delete。
      */
     @DeleteMapping("/saved/{savedID}")
     public Result<Void> deleteSaved(@PathVariable String savedID) {
@@ -110,7 +121,7 @@ public class ShareController {
     // ===== GET /share/{shareID} — 获取分享详情 =====
 
     /**
-        * GET /share/{shareID} — 获取分享详情
+     * GET /share/{shareID} — 获取分享详情，对齐 TS share.get。
      */
     @GetMapping("/{shareID}")
     public Result<Share> getShare(@PathVariable String shareID) {
@@ -124,7 +135,7 @@ public class ShareController {
     // ===== GET /share/{shareID}/data — 获取分享数据 =====
 
     /**
-        * GET /share/{shareID}/data — 获取分享的完整数据内容
+     * GET /share/{shareID}/data — 获取分享的完整数据内容，对齐 TS share.data。
      */
     @GetMapping("/{shareID}/data")
     public Result<List<Map<String, Object>>> getShareData(
@@ -143,7 +154,7 @@ public class ShareController {
     // ===== DELETE /share/{shareID} — 删除分享（需 secret 验证） =====
 
     /**
-        * DELETE /share/{shareID} — 删除分享（需提供 secret 验证）
+     * DELETE /share/{shareID} — 删除分享（需提供 secret 验证），对齐 TS share.delete。
      */
     @DeleteMapping("/{shareID}")
     public Result<Void> deleteShare(@PathVariable String shareID,
@@ -161,7 +172,7 @@ public class ShareController {
     // ===== POST /share/{shareID}/sync — 同步分享 =====
 
     /**
-        * POST /share/{shareID}/sync — 同步分享数据到最新状态
+     * POST /share/{shareID}/sync — 同步分享数据到最新状态，对齐 TS share.sync。
      */
     @PostMapping("/{shareID}/sync")
     public Result<Map<String, Object>> syncShare(@PathVariable String shareID,

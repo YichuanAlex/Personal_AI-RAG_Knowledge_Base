@@ -18,7 +18,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
-    * 待办删除工具 — 按 id 从当前会话删除待办（逐条或批量），持久化由 {@link SessionTodo#removeByIds} 完成
+ * 待办删除工具 — 按 id 从当前会话删除待办（逐条或批量），持久化由 {@link SessionTodo#removeByIds} 完成。
  */
 public class TodoDelTool {
 

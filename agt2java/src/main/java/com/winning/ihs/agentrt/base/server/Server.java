@@ -8,9 +8,10 @@ import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import java.util.Map;
 
 /**
-    * Server configuration holder
-    * Holds server port, host, etc
-    * Reads from AgentRTProperties
+ * Server configuration holder — mirrors TS Server.ts 1:1.
+ *
+ * Holds server port, host, etc.
+ * Reads from AgentRTProperties.
  */
 public class Server {
     public static volatile Server INSTANCE;
@@ -26,7 +27,7 @@ public class Server {
     }
 
     /**
-        * Get server port
+     * Get server port — mirrors TS Server.port.
      */
 
     public int getPort() {
@@ -34,14 +35,14 @@ public class Server {
     }
 
     /**
-        * Get server hostname
+     * Get server hostname — mirrors TS Server.hostname.
      */
     public String getHostname() {
         return AgentRTProp.INSTANCE.getServer().getHostname();
     }
 
     /**
-        * Check if auth is configured
+     * Check if auth is configured — mirrors TS Server.hasAuth.
      */
     public boolean hasAuth() {
         String username = AgentRTProp.INSTANCE.getServer().getUsername();
@@ -49,7 +50,7 @@ public class Server {
     }
 
     /**
-        * Get full server address string
+     * Get full server address string.
      */
     public String getAddress() {
         return AgentRTProp.INSTANCE.getServer().getHostname() + ":" + AgentRTProp.INSTANCE.getServer().getPort();

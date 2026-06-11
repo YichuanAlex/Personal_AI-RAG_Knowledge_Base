@@ -7,7 +7,7 @@ import jakarta.persistence.*;
 import java.nio.file.Paths;
 
 /**
-    * Session 模型 — 表示一个对话 session，包含用户、项目、标题、fork 关系等信息
+ * Session 模型 — 表示一个对话 session，包含用户、项目、标题、fork 关系等信息。
  */
 @Entity
 @Table(name = "agentrt_session", indexes = {
@@ -31,7 +31,7 @@ public class Session {
     @Column(nullable = false, columnDefinition = "TEXT DEFAULT ''")
     private String title;
 
-    /** fork 父会话 ID，存于 data JSON */
+    /** fork 父会话 ID，存于 data JSON（对齐 TS Session.Info.parentID）。 */
     @Transient
     private String parentId;
 

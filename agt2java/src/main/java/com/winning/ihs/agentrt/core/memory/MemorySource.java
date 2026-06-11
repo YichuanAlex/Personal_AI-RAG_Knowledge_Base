@@ -1,10 +1,10 @@
 package com.winning.ihs.agentrt.core.memory;
 
 /**
-    * 记忆写入来源 — 决定初始置信度
-    * ACTIVE: LLM主动调用 → conf初始0.9, 衰减λ打折
-    * FLUSH: 上下文压缩联动 → conf初始0.85(半主动)
-    * PASSIVE: 后台提取/DailyJob → conf初始0.7, 衰减λ不打折
+ * 记忆写入来源 — 决定初始置信度。
+ * ACTIVE: LLM主动调用 → conf初始0.9, 衰减λ打折
+ * FLUSH: 上下文压缩联动 → conf初始0.85(半主动)
+ * PASSIVE: 后台提取/DailyJob → conf初始0.7, 衰减λ不打折
  */
 public enum MemorySource {
     ACTIVE(0.9, true, "主动写入"),

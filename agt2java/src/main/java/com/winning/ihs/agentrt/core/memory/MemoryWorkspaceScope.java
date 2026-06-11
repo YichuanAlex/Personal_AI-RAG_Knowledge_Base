@@ -13,9 +13,9 @@ import java.util.Map;
 import java.util.regex.Pattern;
 
 /**
-    * 记忆工作空间 scope — 与 {@link com.winning.ihs.agentrt.base.model.Memory#directory} 正交
-    * <p>
-    * 存库值：{@code ''} / {@code global}（用户通用）、{@code agent:{agentDirId}}、{@code avatar:{avatarDir}}
+ * 记忆工作空间 scope — 与 {@link com.winning.ihs.agentrt.base.model.Memory#directory} 正交。
+ * <p>
+ * 存库值：{@code ''} / {@code global}（用户通用）、{@code agent:{agentDirId}}、{@code avatar:{avatarDir}}。
  */
 public final class MemoryWorkspaceScope {
 
@@ -104,7 +104,7 @@ public final class MemoryWorkspaceScope {
         return resolveFromAgent(info);
     }
 
-    /** DailyJob 等无 RequestCtx 时：取会话最后一条带 agent 的消息 */
+    /** DailyJob 等无 RequestCtx 时：取会话最后一条带 agent 的消息。 */
     public static String resolveFromSessionMessages(List<ChatMessage> messages) {
         if (messages == null || messages.isEmpty()) {
             return STORAGE_GLOBAL;
@@ -123,7 +123,7 @@ public final class MemoryWorkspaceScope {
     }
 
     /**
-        * 写入 scope：USER 大类默认 global；PROJECT/FEEDBACK 等绑定当前工作空间
+     * 写入 scope：USER 大类默认 global；PROJECT/FEEDBACK 等绑定当前工作空间。
      */
     public static String scopeForWrite(MemoryType type, String currentScope) {
         String normalized = normalize(currentScope != null ? currentScope : STORAGE_GLOBAL);

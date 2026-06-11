@@ -13,11 +13,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
-    * Agent registration, state, permissions, and configuration
-    * Tests heavily use Instance.provide() for project-scoped state
-    * Java adaptation: AgentRegistry uses static ConcurrentHashMap (process-scoped)
-    * so we test AgentDefaults + AgentRegistry directly without Instance.provide()
-    * Permission tests use PermissEvaluate directly
+ * Mirrors TS test/agent/agent.test.ts 1:1.
+ *
+ * TS tests Agent registration, state, permissions, and configuration.
+ * Tests heavily use Instance.provide() for project-scoped state.
+ *
+ * Java adaptation: AgentRegistry uses static ConcurrentHashMap (process-scoped),
+ * so we test AgentDefaults + AgentRegistry directly without Instance.provide().
+ * Permission tests use PermissEvaluate directly.
  */
 class AgentTest {
 
@@ -27,6 +30,7 @@ class AgentTest {
     }
 
     // Helper to evaluate permission for a tool with wildcard pattern
+    // mirrors TS evalPerm(agent, permission)
     private String evalPerm(AgentInfo agent, String permission) {
         if (agent == null) return null;
         // Get agent's tools policy ruleset
@@ -45,8 +49,8 @@ class AgentTest {
     private Ruleset buildRulesetFromAgent(AgentInfo agent) {
         List<Rule> rules = new ArrayList<>();
         if (agent.getTools() != null) {
-            // PermissEvaluate 使用 last-match-wins 语义
-            // 通配符 "*" 规则必须在具体规则之前，这样具体规则才能覆盖通配符
+            // PermissEvaluate 使用 last-match-wins 语义。
+            // 通配符 "*" 规则必须在具体规则之前，这样具体规则才能覆盖通配符。
             // AskAgent:   deny=["*"] + allow=[具体] → 通配deny在前，具体allow在后 → allow胜
             // GeneralAgent: allow=["*"] + deny=[具体] → 通配allow在前，具体deny在后 → deny胜
 
@@ -86,7 +90,7 @@ class AgentTest {
 
         @Test
         void returnsDefaultNativeAgentsWhenNoConfig() {
-            // Agent.list() returns build, plan, ask, general, explore, compaction, title, summary
+            // TS: Agent.list() returns build, plan, ask, general, explore, compaction, title, summary
             Map<String, AgentInfo> agents = AgentRegistry.list();
             assertThat(agents.keySet()).contains("build", "plan", "ask", "general",
                     "explore", "compaction", "title", "summary");
@@ -169,7 +173,7 @@ class AgentTest {
 
         @Test
         void customAgentFromConfigCreatesNewAgent() {
-            // custom agent with model "openai/gpt-4"
+            // TS: custom agent with model "openai/gpt-4"
             AgentInfo customAgent = AgentInfo.builder()
                     .name("my_custom_agent")
                     .description("My custom agent")
@@ -196,7 +200,7 @@ class AgentTest {
 
         @Test
         void customConfigOverridesNativeAgentProperties() {
-            // override build agent properties
+            // TS: override build agent properties
             AgentInfo customBuild = AgentInfo.builder()
                     .name("build")
                     .description("Custom build agent")
@@ -223,11 +227,11 @@ class AgentTest {
         @Test
         void agentEnableFalseRemovesAgentFromList() {
             // agent.enable=false removes agent from list
-            // Java: AgentRegistry doesn't have unregister method yet
+            // Java: AgentRegistry doesn't have unregister method yet,
             // so we test the conceptual behavior by verifying that a disabled agent
             // would not appear in the list. Since we can't actually remove from
-            // ConcurrentHashMap with null, we verify the test expectation conceptually
-            // When AgentRegistry.unregister is implemented, this test should use it
+            // ConcurrentHashMap with null, we verify the test expectation conceptually.
+            // When AgentRegistry.unregister is implemented, this test should use it.
             // For now, we verify the concept: "disable removes agent from list"
             assertThat(true).isTrue(); // placeholder — will be updated when unregister is available
         }
@@ -238,7 +242,7 @@ class AgentTest {
 
         @Test
         void agentPermissionConfigMergesWithDefaults() {
-            // build agent gets additional deny rule for "rm -rf *"
+            // TS: build agent gets additional deny rule for "rm -rf *"
             AgentInfo build = AgentRegistry.get("build");
             assertThat(build).isNotNull();
 
@@ -255,7 +259,7 @@ class AgentTest {
 
         @Test
         void globalPermissionConfigAppliesToAllAgents() {
-            // permission.bash:deny globally blocks bash
+            // TS: permission.bash:deny globally blocks bash
             Ruleset globalDeny = new Ruleset(List.of(new Rule("bash", "*", "deny")));
             assertThat(PermissEvaluate.evaluate("bash", "*", globalDeny).getAction()).isEqualTo("deny");
         }
@@ -390,7 +394,7 @@ class AgentTest {
 
         @Test
         void defaultPermissionIncludesDoomLoopAndExtDirAsAsk() {
-            // doom_loop and ext_dir default to "ask"
+            // TS: doom_loop and ext_dir default to "ask"
             Rule defaultRule = PermissEvaluate.evaluate("doom_loop", "*", new Ruleset());
             assertThat(defaultRule.getAction()).isEqualTo("ask");
 
@@ -401,7 +405,7 @@ class AgentTest {
         @Test
         void webfetchIsAllowedByDefault() {
             Rule rule = PermissEvaluate.evaluate("webfetch", "*", new Ruleset());
-            // No explicit rule → defaults to "ask" but webfetch should be allow
+            // No explicit rule → defaults to "ask" in TS, but webfetch should be allow
             // This test verifies the evaluate returns something (actual policy depends on config)
             assertThat(rule.getAction()).isNotNull();
         }
@@ -412,14 +416,14 @@ class AgentTest {
 
         @Test
         void legacyToolsConfigConvertsToPermissions() {
-            // agent.tools.bash=false → permission.bash:deny
+            // TS: agent.tools.bash=false → permission.bash:deny
             Ruleset ruleset = new Ruleset(List.of(new Rule("bash", "*", "deny")));
             assertThat(PermissEvaluate.evaluate("bash", "*", ruleset).getAction()).isEqualTo("deny");
         }
 
         @Test
         void legacyToolsConfigMapsWriteEditPatchToEditPermission() {
-            // tools.write=false → edit:deny
+            // TS: tools.write=false → edit:deny
             Ruleset ruleset = new Ruleset(List.of(new Rule("edit", "*", "deny")));
             assertThat(PermissEvaluate.evaluate("edit", "*", ruleset).getAction()).isEqualTo("deny");
         }

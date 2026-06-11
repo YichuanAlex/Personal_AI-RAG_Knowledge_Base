@@ -13,7 +13,9 @@ import org.springframework.web.context.request.async.AsyncRequestNotUsableExcept
 import java.util.Map;
 
 /**
-    * 全局异常处理器 — 统一处理 SSE 客户端断连、参数异常、运行异常等各类错误
+ * 全局异常处理器 — 统一处理 SSE 客户端断连、参数异常、运行异常等各类错误。
+ *
+ * 对齐 TS 的错误格式约定，保证前端收到的错误体结构一致。
  */
 @RestControllerAdvice
 public class GlobalExceptionHandler {

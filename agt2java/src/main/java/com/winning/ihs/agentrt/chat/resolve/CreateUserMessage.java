@@ -8,12 +8,13 @@ import java.util.List;;
 
 import com.winning.ihs.agentrt.msg.core.ChatMessage;
 
+
 /**
-    * Create user message
+ * Create user message — mirrors TS session/prompt/msg/CreateUserMessage.ts 1:1.
  */
 public class CreateUserMessage {
 
-    /** 用户消息创建输入类型 */
+    /** 用户消息创建输入类型 — 对应 TS CreateUserMessageInput */
 
     public static ChatMessage createUserMessage(CreateUserMessageInput input) {
         ChatMessage msg = MessageCreate.createUserMessage(input.sessionID, input.content);
