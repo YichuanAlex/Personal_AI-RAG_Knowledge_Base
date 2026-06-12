@@ -6,12 +6,18 @@ import com.winning.ihs.agentrt.core.project.Storage;
 import com.winning.ihs.agentrt.msg.core.ChatMessage;
 import com.winning.ihs.agentrt.base.model.MessagePart;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.util.List;
 
 /**
  * 消息 Part 持久化 — cluster 模式写入 agentrt_part.data（对齐 TS）。
  */
 class MessagePartPersistence {
+
+    private static final Logger log = LoggerFactory.getLogger(MessagePartPersistence.class);
+
     private final MessageCacheManager cacheManager;
 
     MessagePartPersistence(MessageCacheManager cacheManager) {
@@ -75,21 +81,31 @@ class MessagePartPersistence {
     }
 
     private static MessagePart preparePartRow(MessagePart part, boolean isInsert) {
+        MessagePart row = copyPart(part);
         long now = System.currentTimeMillis();
         Long createdAt = now;
         if (isInsert) {
-            if (part.getState() != null && part.getState().getStartTime() != null) {
-                createdAt = part.getState().getStartTime();
+            if (row.getState() != null && row.getState().getStartTime() != null) {
+                createdAt = row.getState().getStartTime();
             }
         } else {
-            MessagePart existing = MapperHolder.INSTANCE.messageMapper.getPartRow(part.getId());
+            MessagePart existing = MapperHolder.INSTANCE.messageMapper.getPartRow(row.getId());
             createdAt = existing != null && existing.getRowCreatedAt() != null
                     ? existing.getRowCreatedAt() : now;
         }
-        part.setRowCreatedAt(createdAt);
-        part.setRowUpdatedAt(now);
-        part.setData(SessionRowMapper.partToDataJson(part));
-        return part;
+        row.setRowCreatedAt(createdAt);
+        row.setRowUpdatedAt(now);
+        row.setData(SessionRowMapper.partToDataJson(row));
+        return row;
+    }
+
+    /** 落库行副本，避免 setData / row 元数据污染缓存中的活对象。 */
+    private static MessagePart copyPart(MessagePart part) {
+        try {
+            return SessionRowMapper.mapper().convertValue(part, MessagePart.class);
+        } catch (IllegalArgumentException e) {
+            throw new IllegalStateException("copyPart failed id=" + part.getId(), e);
+        }
     }
 
     private void syncCache(MessagePart part) {
@@ -102,6 +118,7 @@ class MessagePartPersistence {
         if (msgs == null) {
             return;
         }
+        boolean synced = false;
         for (ChatMessage msg : msgs) {
             if (msg.getInfo().getId().equals(messageId)) {
                 boolean found = false;
@@ -115,8 +132,14 @@ class MessagePartPersistence {
                 if (!found) {
                     msg.getParts().add(part);
                 }
+                synced = true;
                 break;
             }
+        }
+        if (!synced) {
+            log.debug("Part sync miss, invalidating session cache: session={}, message={}, part={}",
+                    sessionId, messageId, part.getId());
+            cacheManager.invalidateIfLoaded(sessionId);
         }
     }
 }

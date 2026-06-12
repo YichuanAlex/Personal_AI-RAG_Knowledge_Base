@@ -1,7 +1,6 @@
 package com.winning.ihs.agentrt.chat.input;
 
 import com.winning.ihs.agentrt.base.model.MessageInfo;
-import com.winning.ihs.agentrt.chat.loop.MessageReplacer;
 import com.winning.ihs.agentrt.msg.core.ChatMessage;
 
 import java.util.List;
@@ -17,7 +16,6 @@ public class RunMainTurnInput {
     public String providerID;
     public String agentName;
     public String extraSystemPrompt;
-    public MessageReplacer replacer;
 
     public RunMainTurnInput() { }
 

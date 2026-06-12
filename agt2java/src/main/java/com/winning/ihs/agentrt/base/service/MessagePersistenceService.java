@@ -65,13 +65,19 @@ public class MessagePersistenceService {
             }
         }
         List<ChatMessage> msgs = cacheManager.peek(info.getSessionId());
-        if (msgs != null) {
-            for (ChatMessage msg : msgs) {
-                if (msg.getInfo().getId().equals(info.getId())) {
-                    msg.setInfo(info);
-                    break;
-                }
+        if (msgs == null) {
+            return;
+        }
+        boolean synced = false;
+        for (ChatMessage msg : msgs) {
+            if (msg.getInfo().getId().equals(info.getId())) {
+                msg.setInfo(info);
+                synced = true;
+                break;
             }
+        }
+        if (!synced) {
+            cacheManager.invalidateIfLoaded(info.getSessionId());
         }
     }
 
@@ -152,11 +158,10 @@ public class MessagePersistenceService {
     }
 
     /**
-     * 全量替换会话消息 — 先删除旧记录，再逐条写入新记录。
-     * 用于压缩管道替换消息列表后的持久化同步。
+     * 全量替换会话消息 — 先删除旧记录，再逐条写入新记录（如 revert 回退）。
      *
      * <p>cluster：在单一事务内「删旧 + 写新」，避免中途失败留下半套数据；
-     * standalone：删除旧 message/part 文件并写入新文件，保证压缩结果落盘（重启不丢）。
+     * standalone：删除旧 message/part 文件并写入新文件。
      */
     @Transactional
     public void replaceSessionMessages(String sessionId, List<ChatMessage> newMessages) {
@@ -227,25 +232,35 @@ public class MessagePersistenceService {
     }
 
     private static MessageInfo toMessageRow(MessageInfo info, boolean isInsert) {
+        MessageInfo row = copyMessageInfo(info);
         long now = System.currentTimeMillis();
-        info.prepareForPersistence();
+        row.prepareForPersistence();
         if (isInsert) {
-            if (info.getCreatedAt() == null) {
-                info.setCreatedAt(now);
+            if (row.getCreatedAt() == null) {
+                row.setCreatedAt(now);
             }
         } else {
-            MessageInfo existing = MapperHolder.INSTANCE.messageMapper.getMessageRow(info.getId());
+            MessageInfo existing = MapperHolder.INSTANCE.messageMapper.getMessageRow(row.getId());
             if (existing != null && existing.getCreatedAt() != null) {
-                info.setCreatedAt(existing.getCreatedAt());
-            } else if (info.getCreatedAt() == null) {
-                info.setCreatedAt(now);
+                row.setCreatedAt(existing.getCreatedAt());
+            } else if (row.getCreatedAt() == null) {
+                row.setCreatedAt(now);
             }
         }
-        if (info.getUpdatedAt() == null) {
-            info.setUpdatedAt(now);
+        if (row.getUpdatedAt() == null) {
+            row.setUpdatedAt(now);
         }
-        info.setData(SessionRowMapper.messageInfoToDataJson(info));
-        return info;
+        row.setData(SessionRowMapper.messageInfoToDataJson(row));
+        return row;
+    }
+
+    /** 落库行副本，避免 prepareForPersistence / setData 污染缓存中的活对象。 */
+    private static MessageInfo copyMessageInfo(MessageInfo info) {
+        try {
+            return SessionRowMapper.mapper().convertValue(info, MessageInfo.class);
+        } catch (IllegalArgumentException e) {
+            throw new IllegalStateException("copyMessageInfo failed id=" + info.getId(), e);
+        }
     }
 
     private void touchSession(String sessionId) {

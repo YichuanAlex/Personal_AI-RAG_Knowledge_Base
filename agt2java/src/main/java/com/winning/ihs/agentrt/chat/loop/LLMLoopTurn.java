@@ -76,7 +76,6 @@ public class LLMLoopTurn {
         // 3-4. ProcessorContext
         List<ToolCallback> toolCallbacks = setup.toolCallbacks();
         ProcessorContext ctx = new ProcessorContext(assistantMessage, sessionId, modelId, providerId, GlobalBus.INSTANCE);
-        ctx.setReplacer(input.replacer);
 
         // 5. ChatModel
         ChatModel chatModel = ChatModelFactory.INSTANCE.getChatModel(providerId);

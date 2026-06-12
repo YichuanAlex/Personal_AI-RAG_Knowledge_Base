@@ -141,6 +141,22 @@ class MessageCacheManagerTest {
     }
 
     @Test
+    void invalidateIfLoaded_onlyClearsWhenSessionWasLoaded() {
+        MessageCacheManager mgr = newManager();
+        CountingLoader loader = new CountingLoader(List.of(msg()));
+
+        mgr.getMessages(SID, loader);
+        mgr.invalidateIfLoaded(SID);
+        assertNull(mgr.peek(SID), "已加载会话同步未命中应失效缓存");
+
+        mgr.invalidateIfLoaded("other_session");
+        assertEquals(1, loader.calls.get(), "未加载会话不应触发回源");
+
+        mgr.getMessages(SID, loader);
+        assertEquals(2, loader.calls.get(), "失效后再次访问应回源");
+    }
+
+    @Test
     void eviction_isBoundedByMaximumSize() {
         MessageCacheManager mgr = new MessageCacheManager(100L, 60L);
         for (int i = 0; i < 1000; i++) {

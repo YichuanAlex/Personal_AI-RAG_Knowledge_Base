@@ -89,9 +89,20 @@ public class MessageCacheManager {
         cache.put(sessionId, new CopyOnWriteArrayList<>(newMessages));
     }
 
-    /** 失效会话缓存（会话删除时调用）。 */
+    /** 失效会话缓存（会话删除、写穿透未命中时调用）。 */
     public void invalidate(String sessionId) {
         cache.invalidate(sessionId);
+    }
+
+    /**
+     * 写穿透未能同步到已加载缓存时失效会话，迫使下次 {@link #getMessages} 从 DB 回源。
+     * 仅在缓存已加载但目标消息/分片不在列表中时调用；未加载（peek 为 null）时无需失效。
+     */
+    public void invalidateIfLoaded(String sessionId) {
+        if (cache.getIfPresent(sessionId) != null) {
+            cache.invalidate(sessionId);
+            log.debug("Session cache invalidated after sync miss: session={}", sessionId);
+        }
     }
 
     /** 缓存运行统计（命中率/淘汰数/加载耗时等），用于可观测性。 */
