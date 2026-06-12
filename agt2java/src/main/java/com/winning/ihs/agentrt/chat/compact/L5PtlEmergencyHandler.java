@@ -35,10 +35,10 @@ public class L5PtlEmergencyHandler {
     private static final String FOLD_TEMPLATE = "[已折叠: 原文 %d 字符]";
 
     /** 折叠时保留的头部字符数（保事实，见保真度评估：纯占位折叠导致 QA 保真率 0%） */
-    private static final int FOLD_KEEP_HEAD = 400;
+    public static final int FOLD_KEEP_HEAD = 400;
 
     /** 折叠时保留的尾部字符数 */
-    private static final int FOLD_KEEP_TAIL = 200;
+    public static final int FOLD_KEEP_TAIL = 200;
 
     /**
      * 紧急降级核心方法 — 处理 PTL 错误后的应急压缩。
@@ -124,7 +124,7 @@ public class L5PtlEmergencyHandler {
                             .id(part.getId())
                             .sessionID(part.getSessionID())
                             .messageID(part.getMessageID())
-                            .text(foldWithHeadTail(part.getText()))
+                            .text(foldWithHeadTail(part.getText(), threshold))
                             .synthetic(true)
                             .build();
                     newParts.add(foldedPart);
@@ -142,7 +142,7 @@ public class L5PtlEmergencyHandler {
                             .sessionID(part.getSessionID())
                             .messageID(part.getMessageID())
                             .text("[工具 " + (part.getTool() != null ? part.getTool() : "unknown")
-                                    + " 输出] " + foldWithHeadTail(output))
+                                    + " 输出] " + foldWithHeadTail(output, threshold))
                             .synthetic(true)
                             .build();
                     newParts.add(foldedPart);
@@ -162,17 +162,8 @@ public class L5PtlEmergencyHandler {
         return result;
     }
 
-    /**
-     * 折叠为 head + 标记 + tail，保留首尾关键事实。
-     */
-    private String foldWithHeadTail(String content) {
-        String marker = String.format(FOLD_TEMPLATE, content.length());
-        if (content.length() <= FOLD_KEEP_HEAD + FOLD_KEEP_TAIL) {
-            return marker;
-        }
-        String head = content.substring(0, FOLD_KEEP_HEAD);
-        String tail = content.substring(content.length() - FOLD_KEEP_TAIL);
-        return head + "\n" + marker + "\n" + tail;
+    private String foldWithHeadTail(String content, int threshold) {
+        return CompactFoldUtil.foldWithHeadTail(content, threshold, FOLD_KEEP_HEAD, FOLD_KEEP_TAIL);
     }
 
     /** 丢弃段摘要中每条消息保留的首部字符数 */

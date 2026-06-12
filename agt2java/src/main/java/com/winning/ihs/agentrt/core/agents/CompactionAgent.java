@@ -26,7 +26,8 @@ public class CompactionAgent {
             "- Write in first person (I added..., I fixed...)\n" +
             "- Never ask questions or add new questions\n" +
             "- If the conversation ends with an unanswered question to the user, preserve that exact question\n" +
-            "- If the conversation ends with an imperative statement or request to the user (e.g. \"Now please run the command and paste the console output\"), always include that exact request in the summary";
+            "- If the conversation ends with an imperative statement or request to the user (e.g. \"Now please run the command and paste the console output\"), always include that exact request in the summary\n" +
+            "- If the input contains a [历史关键事实] block, merge every item from that block verbatim into section 1 (Key Facts); never paraphrase or drop them";
 
     private static final String PROMPT_ZH = // 中文提示词：对话压缩摘要规则
             "总结本次对话中完成的工作。像 Pull Request 描述那样写。\n\n" +
@@ -41,7 +42,8 @@ public class CompactionAgent {
             "- 用第一人称写（我添加了...、我修复了...）\n" +
             "- 不要提出问题或添加新问题\n" +
             "- 如果对话以未回答的问题结束，保留该确切问题\n" +
-            "- 如果对话以命令式语句或请求结束（如\"现在请运行命令并粘贴控制台输出\"），始终在摘要中包含该确切请求";
+            "- 如果对话以命令式语句或请求结束（如\"现在请运行命令并粘贴控制台输出\"），始终在摘要中包含该确切请求\n" +
+            "- 若输入含「[历史关键事实]」块，须将其条目逐字并入第 1 部分「关键事实」，严禁改写或省略";
 
     /** 构建 AgentInfo */
     public static AgentInfo build() {

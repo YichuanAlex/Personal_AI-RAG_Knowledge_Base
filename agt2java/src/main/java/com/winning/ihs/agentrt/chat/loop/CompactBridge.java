@@ -150,6 +150,14 @@ public class CompactBridge {
                 return result;
             }
 
+            // FATAL 不落库：保留上一次有效 compact 快照，避免会话软死锁（管道优化 §9.2 R1）
+            if (result.isFatal()) {
+                log.warn("[Bridge] 压缩管道 FATAL，跳过落库保留上次快照: session={}, layer={}, entry={}",
+                        sessionId, result.getLayerReached(), entryPoint);
+                broadcastCompactFatalEvent(sessionId, result, entryPoint, msgs);
+                return result;
+            }
+
             // USER 消息保底已下沉至 CompactPipeline，此处直接使用管道输出
             List<ChatMessage> newMessages = result.getResultMessages();
 
@@ -325,11 +333,33 @@ public class CompactBridge {
             props.put("compactMsgCount", ctx.getCompactMessages().size());
             props.put("tokenCount", ctx.getTokenCount());
             props.put("lastOriginalMsgId", ctx.getLastOriginalMsgId());
+            props.put("generation", ctx.getGeneration());
             event.put("properties", props);
             GlobalBus.INSTANCE.broadcast("session.compact.created", event);
 
         } catch (Exception e) {
             log.warn("[Bridge] SSE 广播失败: session={}, error={}", sessionId, e.getMessage());
+        }
+    }
+
+    /**
+     * 广播 FATAL 事件 — 前端展示可操作提示（新开会话 / 清除压缩上下文）。
+     */
+    private void broadcastCompactFatalEvent(String sessionId, PipelineResult result,
+                                            EntryPoint entryPoint, List<ChatMessage> inputMsgs) {
+        try {
+            Map<String, Object> event = new LinkedHashMap<>();
+            event.put("type", "session.compact.fatal");
+            Map<String, Object> props = new LinkedHashMap<>();
+            props.put("sessionID", sessionId);
+            props.put("layer", result.getLayerReached());
+            props.put("entryPoint", entryPoint != null ? entryPoint.name() : EntryPoint.PRE_CHECK.name());
+            props.put("inputMsgCount", inputMsgs != null ? inputMsgs.size() : 0);
+            props.put("hint", "上下文无法压缩至安全水位，请新开会话或清除压缩上下文后继续");
+            event.put("properties", props);
+            GlobalBus.INSTANCE.broadcast("session.compact.fatal", event);
+        } catch (Exception e) {
+            log.warn("[Bridge] FATAL SSE 广播失败: session={}, error={}", sessionId, e.getMessage());
         }
     }
 

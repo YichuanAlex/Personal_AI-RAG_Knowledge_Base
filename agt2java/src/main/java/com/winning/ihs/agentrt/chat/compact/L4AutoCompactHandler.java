@@ -79,8 +79,23 @@ public class L4AutoCompactHandler {
             return new ArrayList<>(messages);
         }
 
-        List<ChatMessage> toSummarize = messages.subList(0, summaryEndIndex);
-        String summaryText = generateSummaryText(toSummarize, config);
+        List<ChatMessage> toSummarize = new ArrayList<>(messages.subList(0, summaryEndIndex));
+        List<String> carriedFacts = new ArrayList<>();
+        List<ChatMessage> freshToSummarize = new ArrayList<>();
+        for (ChatMessage msg : toSummarize) {
+            if (CompactFactExtractor.hasCompactPart(msg)) {
+                String factText = CompactFactExtractor.extractCompactText(msg);
+                if (!factText.isBlank()) {
+                    carriedFacts.add(factText);
+                }
+            } else {
+                freshToSummarize.add(msg);
+            }
+        }
+
+        String newSummary = generateSummaryText(freshToSummarize, config);
+        String summaryText = CompactFactExtractor.mergeWithCarriedFacts(
+                carriedFacts, newSummary, autoConfig.getFactCarryMaxChars());
 
         String compactMsgId = "compact_" + UUID.randomUUID().toString().substring(0, 12);
         String compactPartId = "compact_part_" + UUID.randomUUID().toString().substring(0, 12);

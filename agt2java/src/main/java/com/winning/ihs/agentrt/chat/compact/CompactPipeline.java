@@ -72,7 +72,7 @@ public class CompactPipeline {
                                   EntryPoint entryPoint, String modelId, String sessionId) {
         if (messages == null) { messages = new ArrayList<>(); }
         PipelineResult result = doExecute(messages, config, entryPoint, modelId, sessionId);
-        return ensureUserMessagePreserved(result, messages);
+        return ensureUserMessagePreserved(result, messages, config);
     }
 
     private PipelineResult doExecute(List<ChatMessage> messages, CompactionConfig config,
@@ -233,18 +233,19 @@ public class CompactPipeline {
      * USER 消息保底：管道输出若无 USER 消息，从原始列表恢复最后一条追加到末尾。
      * 原先位于 CompactBridge，下沉至此使任何调用方都有保底（评估 F8）。
      */
-    private PipelineResult ensureUserMessagePreserved(PipelineResult result, List<ChatMessage> original) {
+    private PipelineResult ensureUserMessagePreserved(PipelineResult result, List<ChatMessage> original,
+                                                      CompactionConfig config) {
         if (result == null || result.getResultMessages() == null) {
             return result;
         }
         boolean hasUser = result.getResultMessages().stream()
-                .anyMatch(CompactPipeline::isUserMessage);
+                .anyMatch(CompactFoldUtil::isUserMessage);
         if (hasUser) {
             return result;
         }
         ChatMessage lastUser = null;
         for (int i = original.size() - 1; i >= 0; i--) {
-            if (isUserMessage(original.get(i))) {
+            if (CompactFoldUtil.isUserMessage(original.get(i))) {
                 lastUser = original.get(i);
                 break;
             }
@@ -252,16 +253,18 @@ public class CompactPipeline {
         if (lastUser == null) {
             return result;
         }
-        log.warn("[Pipeline] 输出无 USER 消息，从原始列表恢复最后一条 USER 消息");
+        CompactionConfig.EmergencyConfig emergency = config != null
+                ? config.getEmergency() : new CompactionConfig.EmergencyConfig();
+        ChatMessage preserved = CompactFoldUtil.foldUserMessageIfNeeded(
+                lastUser,
+                emergency.getFoldThresholdChars(),
+                L5PtlEmergencyHandler.FOLD_KEEP_HEAD,
+                L5PtlEmergencyHandler.FOLD_KEEP_TAIL);
+        log.warn("[Pipeline] 输出无 USER 消息，从原始列表恢复最后一条 USER 消息（必要时 head/tail 折叠）");
         List<ChatMessage> fixed = new ArrayList<>(result.getResultMessages());
-        fixed.add(lastUser);
+        fixed.add(preserved);
         return new PipelineResult(fixed, result.getLayerReached(), result.getEntryPoint(),
                 result.getTotalTokensSaved(), result.needsRecovery(),
                 result.getRecoveryResult(), result.getQualityResult(), result.isFatal());
-    }
-
-    private static boolean isUserMessage(ChatMessage msg) {
-        return msg.getInfo() != null
-                && msg.getInfo().getType() == com.winning.ihs.agentrt.base.model.MessageInfo.MessageType.USER;
     }
 }

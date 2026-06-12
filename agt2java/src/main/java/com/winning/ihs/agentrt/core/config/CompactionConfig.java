@@ -177,6 +177,7 @@ public class CompactionConfig {
         private boolean useLlmSummary = true;          // 是否调用 CompactionAgent LLM 摘要
         private boolean useStructuralFallback = false; // fallback 时使用 SummaryGenerator 结构化摘要
         private long llmTimeoutMs = 30000;             // LLM 摘要业务超时（毫秒），超时降级规则摘要
+        private int factCarryMaxChars = 4000;          // 链式压缩时历史关键事实段最大字符数
 
         public double getSummaryRatio() { return summaryRatio; }
         public void setSummaryRatio(double summaryRatio) { this.summaryRatio = summaryRatio; }
@@ -198,6 +199,8 @@ public class CompactionConfig {
         public void setUseStructuralFallback(boolean useStructuralFallback) { this.useStructuralFallback = useStructuralFallback; }
         public long getLlmTimeoutMs() { return llmTimeoutMs; }
         public void setLlmTimeoutMs(long llmTimeoutMs) { this.llmTimeoutMs = llmTimeoutMs; }
+        public int getFactCarryMaxChars() { return factCarryMaxChars; }
+        public void setFactCarryMaxChars(int factCarryMaxChars) { this.factCarryMaxChars = factCarryMaxChars; }
     }
 
     /** L5 紧急降级配置 — PTL 错误后的应急处理 */

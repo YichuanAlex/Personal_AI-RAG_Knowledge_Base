@@ -103,12 +103,7 @@ public class CompactService {
         }
 
         CompactContext ctx = CompactContext.fromPipelineResult(pipelineResult);
-        cache.put(sessionId, ctx);
-        persistence.saveAsync(sessionId, ctx);
-
-        log.info("[CompactCtx] 保存完成: session={}, layer={}, compact={}msgs, lastOriginalId={}, tokens={}",
-                sessionId, ctx.getLayer(), ctx.getCompactMessages().size(),
-                ctx.getLastOriginalMsgId(), ctx.getTokenCount());
+        saveWithGeneration(sessionId, ctx);
     }
 
     /** 直接保存 CompactContext（用于 ensureUserMessagePreserved 修正后） */
@@ -117,11 +112,21 @@ public class CompactService {
             log.warn("[CompactCtx] CompactContext 为空，跳过保存: session={}", sessionId);
             return;
         }
+        saveWithGeneration(sessionId, ctx);
+    }
+
+    private void saveWithGeneration(String sessionId, CompactContext ctx) {
+        CompactContext old = cache.get(sessionId);
+        int generation = old != null ? old.getGeneration() + 1 : 1;
+        ctx.setGeneration(generation);
+        if (generation >= 3) {
+            log.warn("[CompactCtx] 多链压缩 generation={} session={}，长会话事实保真可能衰减", generation, sessionId);
+        }
         cache.put(sessionId, ctx);
         persistence.saveAsync(sessionId, ctx);
 
-        log.info("[CompactCtx] 保存完成: session={}, layer={}, compact={}msgs, lastOriginalId={}, tokens={}",
-                sessionId, ctx.getLayer(), ctx.getCompactMessages().size(),
+        log.info("[CompactCtx] 保存完成: session={}, layer={}, generation={}, compact={}msgs, lastOriginalId={}, tokens={}",
+                sessionId, ctx.getLayer(), ctx.getGeneration(), ctx.getCompactMessages().size(),
                 ctx.getLastOriginalMsgId(), ctx.getTokenCount());
     }
 

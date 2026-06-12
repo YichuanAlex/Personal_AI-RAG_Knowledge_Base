@@ -36,6 +36,11 @@
     </dependencyManagement>
 
     <dependencies>
+        <!-- Spring Boot Actuator (health check, metrics, etc.) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
         <!-- Spring Boot Web -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
