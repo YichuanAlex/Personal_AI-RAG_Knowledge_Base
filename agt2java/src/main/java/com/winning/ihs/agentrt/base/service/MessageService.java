@@ -75,8 +75,8 @@ public class MessageService {
     }
 
     /**
-     * 替换会话的全部消息列表 — 先持久化（事务内删旧+写新），成功后再更新缓存，
-     * 避免 DB 中途失败时缓存被污染（先库后缓存）。
+     * 全量替换会话消息（如 revert 回退）— 先持久化（事务内删旧+写新），成功后再更新缓存。
+     * 压缩管道不再调用此方法；压缩结果写入 {@code CompactService}，原始消息保持完整。
      */
     public void replaceMessages(String sessionId, List<ChatMessage> newMessages) {
         persistence.replaceSessionMessages(sessionId, newMessages);

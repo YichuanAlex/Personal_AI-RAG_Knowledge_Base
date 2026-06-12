@@ -48,8 +48,14 @@ public class OverflowDetector {
             ratio = overflowConfig.getPostCheckRatio();
         }
         int buffer = config.getAutoCompact().getAutoCompactBuffer();
-        int threshold = (int) (modelTokenLimit * ratio) - buffer;
+        int threshold = Math.max(0, (int) (modelTokenLimit * ratio) - buffer);
 
+        if (threshold == 0 && modelTokenLimit > 0) {
+            // ratio×窗口 ≤ buffer 时阈值钳为 0，任何消息都会判溢出（每轮压缩风暴），
+            // 大概率是 ratio/buffer 配置错误（2026-06-12 浏览器实战发现）
+            log.warn("[Overflow] 阈值为 0（ratio={} × modelLimit={} ≤ buffer={}），" +
+                    "所有消息都将判为溢出，请检查 compaction 配置", ratio, modelTokenLimit, buffer);
+        }
         log.info("[Overflow] entryPoint={}, modelLimit={}, ratio={}, buffer={}, threshold={}",
                 entryPoint, modelTokenLimit, ratio, buffer, threshold);
         return threshold;
@@ -63,7 +69,7 @@ public class OverflowDetector {
      * @return true=超限，需要继续压缩；false=不超限，可停止
      */
     public boolean isOverflow(List<ChatMessage> messages, int threshold) {
-        int estimatedTokens = L0TokenEstimatorV2.estimateTokens(messages);
+        int estimatedTokens = L0TokenEstimatorV2.estimateTokensNeutral(messages);
         boolean overflow = estimatedTokens >= threshold;
         log.info("[Overflow] 检查结果: tokens={}, threshold={}, overflow={}", estimatedTokens, threshold, overflow);
         if (overflow) {
@@ -79,6 +85,6 @@ public class OverflowDetector {
      * @return 估算的 token 数
      */
     public int estimateTokens(List<ChatMessage> messages) {
-        return L0TokenEstimatorV2.estimateTokens(messages);
+        return L0TokenEstimatorV2.estimateTokensNeutral(messages);
     }
 }

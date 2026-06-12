@@ -19,19 +19,35 @@ public class CompactQualityChecker {
 
     private static final Set<String> STOP_WORDS = buildStopWords();
 
+    /** 默认尾部保护条数（与 AutoCompactConfig.tailProtection 默认值一致） */
+    private static final int DEFAULT_TAIL_PROTECTION = 20;
+
     public QualityCheckResult check(List<ChatMessage> originalMessages,
                                     List<ChatMessage> compactedMessages,
                                     CompactionConfig.QualityConfig config,
                                     int modelTokenLimit,
                                     int autoCompactBuffer) {
+        return check(originalMessages, compactedMessages, config,
+                modelTokenLimit, autoCompactBuffer, DEFAULT_TAIL_PROTECTION);
+    }
+
+    /**
+     * 质量校验 — tailProtection 须与 L4 实际使用的配置值一致，否则尾部校验口径错位。
+     */
+    public QualityCheckResult check(List<ChatMessage> originalMessages,
+                                    List<ChatMessage> compactedMessages,
+                                    CompactionConfig.QualityConfig config,
+                                    int modelTokenLimit,
+                                    int autoCompactBuffer,
+                                    int tailProtection) {
         if (originalMessages == null) { originalMessages = new ArrayList<>(); }
         if (compactedMessages == null) { compactedMessages = new ArrayList<>(); }
         if (config == null) { config = new CompactionConfig.QualityConfig(); }
+        if (tailProtection <= 0) { tailProtection = DEFAULT_TAIL_PROTECTION; }
 
         List<String> failures = new ArrayList<>();
 
         boolean integrityPassed = checkIntegrity(compactedMessages, failures);
-        int tailProtection = 20;
         boolean tailProtectionPassed = checkTailProtection(originalMessages, compactedMessages, tailProtection, failures);
 
         Set<String> keywords = extractKeywords(originalMessages);

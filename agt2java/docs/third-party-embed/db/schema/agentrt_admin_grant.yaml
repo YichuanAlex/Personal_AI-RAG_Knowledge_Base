@@ -1,0 +1,24 @@
+table: agentrt_admin_grant
+
+columns:
+  - name: user_id
+    type: TEXT
+    primary_key: true
+    not_null: true
+  - name: granted_by
+    type: TEXT
+  - name: created_at
+    type: CHAR(19)
+    not_null: true
+  - name: updated_at
+    type: CHAR(19)
+    not_null: true
+
+references:
+  - column: user_id
+    ref_table: agentrt_user
+    ref_column: id
+
+indexes: []
+
+init: null

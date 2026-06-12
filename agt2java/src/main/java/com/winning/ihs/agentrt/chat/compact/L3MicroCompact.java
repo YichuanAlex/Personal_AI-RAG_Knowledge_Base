@@ -32,7 +32,6 @@ import java.util.List;
  */
 public class L3MicroCompact {
 
-    private static final double CHAR_TO_TOKEN_RATIO = 0.25;
     private static final int SUMMARY_MAX_CHARS = 100;
 
     private final CompactionConfig.MicroConfig config;
@@ -50,12 +49,20 @@ public class L3MicroCompact {
      * @return 微压缩结果
      */
     public L3MicroCompactResult compact(List<ChatMessage> messages, int currentTokenCount, int modelTokenLimit) {
+        return compact(messages, currentTokenCount, modelTokenLimit, false);
+    }
+
+    /**
+     * @param skipCountTrigger L2 已裁剪时跳过计数触发，避免对同批工具结果重复折叠
+     */
+    public L3MicroCompactResult compact(List<ChatMessage> messages, int currentTokenCount,
+                                        int modelTokenLimit, boolean skipCountTrigger) {
         if (messages == null || messages.isEmpty()) {
             return new L3MicroCompactResult(messages, 0, 0, false);
         }
 
         boolean timeTriggered = isTimeTriggered(messages);
-        boolean countTriggered = isCountTriggered(messages);
+        boolean countTriggered = !skipCountTrigger && isCountTriggered(messages);
 
         if (!timeTriggered && !countTriggered) {
             return new L3MicroCompactResult(messages, 0, 0, false);
@@ -187,7 +194,7 @@ public class L3MicroCompact {
     }
 
     private int estimateTokens(long savedChars) {
-        return (int) Math.round(savedChars * CHAR_TO_TOKEN_RATIO);
+        return L0TokenEstimatorV2.estimateCharsAsTokens(savedChars);
     }
 
     private ToolState cloneToolStateWithOutput(ToolState original, String newOutput) {

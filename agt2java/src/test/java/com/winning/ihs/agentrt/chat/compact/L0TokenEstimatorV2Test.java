@@ -409,6 +409,28 @@ class L0TokenEstimatorV2Test {
         assertEquals(128000, L0TokenEstimatorV2.getModelTokenLimit("deepseek-v4-pro-v2"));
     }
 
+    @Test
+    void getModelTokenLimit_fuzzyMatch_prefersLongestKey() {
+        assertEquals(32000, L0TokenEstimatorV2.getModelTokenLimit("custom/qwen-max-v2"));
+        assertEquals(128000, L0TokenEstimatorV2.getModelTokenLimit("custom/qwen-plus-turbo"));
+    }
+
+    @Test
+    void estimateTokensNeutral_excludesSafetyFactor() {
+        String text = "Hello world, this is a test message for token estimation.";
+        ChatMessage msg = buildTextMessage(MsgPartType.TEXT, text);
+        int withSafety = L0TokenEstimatorV2.estimateTokens(List.of(msg));
+        int neutral = L0TokenEstimatorV2.estimateTokensNeutral(List.of(msg));
+        assertTrue(neutral < withSafety, "中性估算应小于含安全系数的估算");
+    }
+
+    @Test
+    void estimateCharsAsTokens_alignsWithL0ToolRatio() {
+        int tokens = L0TokenEstimatorV2.estimateCharsAsTokens(4000);
+        int expected = (int) Math.ceil((4000 / 4.0) * L0TokenEstimatorV2.SAFETY_FACTOR);
+        assertEquals(expected, tokens);
+    }
+
     // ==== 中文字符判断 ====
 
     @Test

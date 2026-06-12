@@ -5,20 +5,16 @@ import org.slf4j.LoggerFactory;
 import com.winning.ihs.agentrt.base.model.MessageInfo;
 import com.winning.ihs.agentrt.base.model.MessagePart;
 import com.winning.ihs.agentrt.base.utils.GlobalBus;
-import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.agents.AgentInfo;
 import com.winning.ihs.agentrt.core.agents.AgentRegistry;
 import com.winning.ihs.agentrt.core.dgspace.DgSpaceRuntimeBinder;
 import com.winning.ihs.agentrt.chat.compact.CompactService;
 import com.winning.ihs.agentrt.chat.compact.EntryPoint;
 import com.winning.ihs.agentrt.chat.compact.PipelineResult;
-import com.winning.ihs.agentrt.chat.input.CompactionTaskInput;
 import com.winning.ihs.agentrt.chat.input.RunMainTurnInput;
-import com.winning.ihs.agentrt.chat.input.OverflowCreateInput;
 import com.winning.ihs.agentrt.chat.input.RunSubtaskInput;
 import com.winning.ihs.agentrt.msg.core.ChatMessage;
 import com.winning.ihs.agentrt.msg.core.MsgPartType;
-import com.winning.ihs.agentrt.sess.flow.SessionCompaction;
 
 import java.util.List;
 import java.util.Map;
@@ -55,21 +51,17 @@ public class MainTurnRouter {
             LoopSubtask.runSubtask(subtaskInput);
             return false;
         }
-        // 分支 B：上下文压缩
+        // 分支 B：上下文压缩（统一管道 POST_CHECK）
         if (task != null && task.getType() == MsgPartType.COMPACT) {
-            return runCompactionBranch(sessionId, lastUser, msgs, task, modelId);
+            return runCompactionBranch(sessionId, modelId);
         }
-        // 分支 C：溢出处理
+        // 分支 C：溢出处理（统一 OverflowDetector + CompactBridge PRE_CHECK）
         if (task == null && lastFinished != null && !Boolean.TRUE.equals(lastFinished.getSummary())) {
-            if (SessionCompaction.INSTANCE.isOverflow(sessionId, lastFinished, modelId)) {
-                log.info("Overflow detected for session {}", sessionId);
-                OverflowCreateInput overflowInput = new OverflowCreateInput(sessionId);
-                overflowInput.lastUser = lastUser;
-                overflowInput.lastFinished = lastFinished;
-                overflowInput.modelID = modelId;
-                overflowInput.providerID = providerId;
-                overflowInput.msgs = msgs;
-                LoopCompact.runOverflowFlushAndCreate(overflowInput, memoryFlushedSessions);
+            List<ChatMessage> llmMsgs = CompactService.INSTANCE.getLLMMessages(sessionId);
+            if (CompactBridge.INSTANCE.isOverflow(sessionId, llmMsgs, modelId, lastFinished, EntryPoint.PRE_CHECK)) {
+                log.info("Overflow detected for session {} (pipeline PRE_CHECK)", sessionId);
+                PipelineResult pr = CompactBridge.INSTANCE.runPreCheckIfNeeded(sessionId, modelId);
+                if (pr != null && pr.isFatal()) return true;
                 return false;
             }
         }
@@ -78,24 +70,13 @@ public class MainTurnRouter {
                 lastUser, lastFinished, msgs, modelId, providerId);
     }
 
-    /** 分支 B 实现：上下文压缩（支持 Pipeline 和传统模式） */
-    private boolean runCompactionBranch(String sessionId, MessageInfo lastUser,
-                                         List<ChatMessage> msgs, MessagePart task, String modelId) {
-        if (AgentRTProp.INSTANCE.getCompaction().isUsePipeline()) {
-            log.info("Processing compaction via pipeline for session {}", sessionId);
-            List<ChatMessage> llmMsgs = CompactService.INSTANCE.getLLMMessages(sessionId);
-            PipelineResult pr = CompactBridge.INSTANCE.runPipeline(
-                    sessionId, llmMsgs, modelId, EntryPoint.POST_CHECK);
-            if (pr != null && pr.isFatal()) return true;
-            return false;
-        }
-        log.info("Processing compaction for session {}", sessionId);
-        CompactionTaskInput compactionInput = new CompactionTaskInput(sessionId);
-        compactionInput.lastUser = lastUser;
-        compactionInput.msgs = msgs;
-        compactionInput.task = task;
-        CompactResult cr = LoopCompact.runCompactionTask(compactionInput);
-        return cr == CompactResult.STOP;
+    /** 分支 B：上下文压缩 */
+    private boolean runCompactionBranch(String sessionId, String modelId) {
+        log.info("Processing compaction via pipeline for session {}", sessionId);
+        List<ChatMessage> llmMsgs = CompactService.INSTANCE.getLLMMessages(sessionId);
+        PipelineResult pr = CompactBridge.INSTANCE.runPipeline(
+                sessionId, llmMsgs, modelId, EntryPoint.POST_CHECK);
+        return pr != null && pr.isFatal();
     }
 
     /** 分支 D 实现：正常 LLM 轮次执行与结果处理 */
@@ -123,12 +104,8 @@ public class MainTurnRouter {
         if (turnResult == MainTurnResult.STOP) return true;
         if (turnResult == MainTurnResult.SUSPEND) return true;
         if (turnResult == MainTurnResult.COMPACT) {
-            if (AgentRTProp.INSTANCE.getCompaction().isUsePipeline()) {
-                PipelineResult pr = CompactBridge.INSTANCE.runPostCheckCompaction(sessionId, modelId);
-                if (pr != null && pr.isFatal()) return true;
-            } else {
-                SessionCompaction.INSTANCE.createCompactionTask(sessionId);
-            }
+            PipelineResult pr = CompactBridge.INSTANCE.runPostCheckCompaction(sessionId, modelId);
+            if (pr != null && pr.isFatal()) return true;
         }
         return false;
     }

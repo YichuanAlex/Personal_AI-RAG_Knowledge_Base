@@ -13,7 +13,7 @@
 
     <groupId>com.winning.ihs</groupId>
     <artifactId>agentrt</artifactId>
-    <version>0.1.7-SNAPSHOT</version>
+    <version>0.1.8-SNAPSHOT</version>
     <name>agentrt</name>
     <description>AI Agent Runtime — Spring Boot (Spring AI + MyBatis + MCP Server)</description>
 
@@ -36,6 +36,11 @@
     </dependencyManagement>
 
     <dependencies>
+        <!-- Spring Boot Actuator (health check, metrics, etc.) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
         <!-- Spring Boot Web -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

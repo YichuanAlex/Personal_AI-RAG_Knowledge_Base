@@ -109,8 +109,9 @@ public class CompactionConfig {
 
     /** L1 工具结果预算配置 — 控制单工具结果的最大尺寸 */
     public static class ToolBudgetConfig {
-        private double maxResultRatio = 0.30;        // 单工具结果占窗口最大比例
-        private int maxResultChars = 400000;         // 单工具结果字符上限
+        // 真实模型评估（S5）显示 0.30/400k 红线过松导致 L1 形同虚设，收紧为 0.10/60k
+        private double maxResultRatio = 0.10;        // 单工具结果占窗口最大比例
+        private int maxResultChars = 60000;          // 单工具结果字符上限（≈15k token）
         private int aggregateMaxChars = 200000;      // 单消息聚合字符上限
         private int inlinePreviewChars = 2000;       // 磁盘持久化时的内联预览字符数
         private Set<String> protectedTools = Set.of("skill"); // 受保护不截断的工具
@@ -132,6 +133,7 @@ public class CompactionConfig {
         private double softTrimThreshold = 0.30;     // 软裁剪: 工具结果占消息比例30%触发
         private double hardTrimThreshold = 0.50;     // 硬清除: 工具结果占消息比例≥50%触发
         private int headTailChars = 1500;            // 软裁剪时 head/tail 各保留字符数
+        private int hardTrimKeepChars = 200;         // 硬清除时保留头部字符数（保事实，见保真度评估）
         private int protectedRecent = 3;             // 保护最近 N 条 assistant 消息不裁剪
         private int cacheTtlMinutes = 5;             // 缓存 TTL 阈值（分钟），低于此不裁剪
 
@@ -141,6 +143,8 @@ public class CompactionConfig {
         public void setHardTrimThreshold(double hardTrimThreshold) { this.hardTrimThreshold = hardTrimThreshold; }
         public int getHeadTailChars() { return headTailChars; }
         public void setHeadTailChars(int headTailChars) { this.headTailChars = headTailChars; }
+        public int getHardTrimKeepChars() { return hardTrimKeepChars; }
+        public void setHardTrimKeepChars(int hardTrimKeepChars) { this.hardTrimKeepChars = hardTrimKeepChars; }
         public int getProtectedRecent() { return protectedRecent; }
         public void setProtectedRecent(int protectedRecent) { this.protectedRecent = protectedRecent; }
         public int getCacheTtlMinutes() { return cacheTtlMinutes; }
@@ -150,7 +154,7 @@ public class CompactionConfig {
     /** L3 微压缩配置 — 时间/计数双重触发 */
     public static class MicroConfig {
         private int gapThresholdMinutes = 60;        // 时间触发: 无 assistant 消息间隔分钟
-        private int compactableThreshold = 5;        // 计数触发: 可 compact 工具数阈值
+        private int compactableThreshold = 10;       // 计数触发: 可 compact 工具数阈值（提高以减少误触发）
         private int keepCompactable = 5;             // 保留最近 N 条 compactable 结果
 
         public int getGapThresholdMinutes() { return gapThresholdMinutes; }
@@ -172,6 +176,8 @@ public class CompactionConfig {
         private int maxCharsPerSummaryMsg = 500;       // 规则 fallback：每条消息在摘要中最多保留字符数
         private boolean useLlmSummary = true;          // 是否调用 CompactionAgent LLM 摘要
         private boolean useStructuralFallback = false; // fallback 时使用 SummaryGenerator 结构化摘要
+        private long llmTimeoutMs = 30000;             // LLM 摘要业务超时（毫秒），超时降级规则摘要
+        private int factCarryMaxChars = 4000;          // 链式压缩时历史关键事实段最大字符数
 
         public double getSummaryRatio() { return summaryRatio; }
         public void setSummaryRatio(double summaryRatio) { this.summaryRatio = summaryRatio; }
@@ -191,6 +197,10 @@ public class CompactionConfig {
         public void setUseLlmSummary(boolean useLlmSummary) { this.useLlmSummary = useLlmSummary; }
         public boolean isUseStructuralFallback() { return useStructuralFallback; }
         public void setUseStructuralFallback(boolean useStructuralFallback) { this.useStructuralFallback = useStructuralFallback; }
+        public long getLlmTimeoutMs() { return llmTimeoutMs; }
+        public void setLlmTimeoutMs(long llmTimeoutMs) { this.llmTimeoutMs = llmTimeoutMs; }
+        public int getFactCarryMaxChars() { return factCarryMaxChars; }
+        public void setFactCarryMaxChars(int factCarryMaxChars) { this.factCarryMaxChars = factCarryMaxChars; }
     }
 
     /** L5 紧急降级配置 — PTL 错误后的应急处理 */

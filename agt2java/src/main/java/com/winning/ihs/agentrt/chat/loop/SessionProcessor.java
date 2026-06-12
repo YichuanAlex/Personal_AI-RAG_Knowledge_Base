@@ -133,6 +133,9 @@ public class SessionProcessor {
                                 if (postResult != null && !postResult.isFatal()) {
                                     log.info("[POST_CHECK] Context compressed successfully, session={}", sessionId);
                                     ctx.resetForNextIteration();
+                                    // 压缩结果已写入 CompactService，必须重建本轮 aiMessages，
+                                    // 否则后续迭代仍发送压缩前的旧上下文，压缩对当次推理无效
+                                    aiMessages = rebuildAiMessagesAfterCompaction(aiMessages, sessionId, ctx);
                                 } else {
                                     log.warn("[POST_CHECK] Context compression failed, session={}", sessionId);
                                 }
@@ -178,6 +181,8 @@ public class SessionProcessor {
                                 sessionId, currentMsgs, modelId, EntryPoint.PTL_ERROR);
                         if (result != null && !result.isFatal()) {
                             ctx.resetForNextIteration();
+                            // 同 POST_CHECK：重建 aiMessages，确保重试时发送压缩后的上下文
+                            aiMessages = rebuildAiMessagesAfterCompaction(aiMessages, sessionId, ctx);
                             continue; // 压缩成功，重试 LLM 调用
                         }
                         log.warn("PTL L5 emergency failed for session {}, falling back to RetryHandler", sessionId);
@@ -189,6 +194,41 @@ public class SessionProcessor {
                 }
             }
         }
+    }
+
+    /**
+     * 压缩完成后重建本轮 AI 消息列表。
+     * <p>
+     * 保留原列表中的 system 消息（系统提示段 / 记忆预加载 / 周期提醒），
+     * 对话部分整体替换为 CompactService 压缩后的 LLM 视图（compactMessages + 新原始消息），
+     * 并排除当前进行中的 assistant 消息——它的工具结果由每轮迭代经
+     * MessageConverter.toToolResultMessages(ctx.getAssistantMessage()) 单独追加，避免重复。
+     */
+    private static List<Message> rebuildAiMessagesAfterCompaction(List<Message> oldAiMessages,
+                                                                  String sessionId,
+                                                                  ProcessorContext ctx) {
+        List<Message> rebuilt = new ArrayList<>();
+        for (Message m : oldAiMessages) {
+            if (m instanceof SystemMessage) {
+                rebuilt.add(m);
+            }
+        }
+        List<ChatMessage> compacted = CompactService.INSTANCE.getLLMMessages(sessionId);
+        String currentAssistantId = ctx.getAssistantMessage() != null
+                && ctx.getAssistantMessage().getInfo() != null
+                ? ctx.getAssistantMessage().getInfo().getId() : null;
+        List<ChatMessage> conversation = new ArrayList<>(compacted.size());
+        for (ChatMessage cm : compacted) {
+            if (currentAssistantId != null && cm.getInfo() != null
+                    && currentAssistantId.equals(cm.getInfo().getId())) {
+                continue;
+            }
+            conversation.add(cm);
+        }
+        rebuilt.addAll(MessageConverter.toModelMessages(conversation));
+        log.info("[Compact] aiMessages rebuilt after compaction: session={}, {} -> {} msgs",
+                sessionId, oldAiMessages.size(), rebuilt.size());
+        return rebuilt;
     }
 
     private static String latestUserText(String sessionId) {

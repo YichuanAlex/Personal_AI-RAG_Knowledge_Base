@@ -9,7 +9,6 @@ import com.winning.ihs.agentrt.base.service.MemoryService;
 import com.winning.ihs.agentrt.base.server.RequestCtx;
 import com.winning.ihs.agentrt.base.mapper.MapperHolder;
 import com.winning.ihs.agentrt.sess.state.SessionStateTracker;
-import com.winning.ihs.agentrt.sess.flow.SessionCompaction;
 import com.winning.ihs.agentrt.msg.core.ChatMessage;
 import com.winning.ihs.agentrt.msg.core.ChatMsgType;
 
@@ -168,7 +167,7 @@ public class MainLoopRunner {
     /** 会话循环结束后的清理：压缩历史消息、触发记忆提取（失败不阻断返回） */
     private void cleanupSession(String sessionId) {
         try {
-            SessionCompaction.INSTANCE.prune(sessionId, MessageService.INSTANCE.getMessages(sessionId));
+            CompactBridge.INSTANCE.postLoopPrune(sessionId, MessageService.INSTANCE.getMessages(sessionId));
         } catch (Exception e) {
             log.warn("Session compaction failed for session {}: {}", sessionId, e.getMessage());
         }

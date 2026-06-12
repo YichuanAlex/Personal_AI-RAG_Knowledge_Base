@@ -1,0 +1,29 @@
+description: "权限表。存储项目级别的安全策略规则集（目录白名单/黑名单、高危命令禁止等），以 project_id 为主键，与项目 1:1 绑定。"
+table: agentrt_permission
+
+columns:
+  - name: project_id
+    type: TEXT
+    primary_key: true
+    desc: "关联的项目 ID，引用 agentrt_project.id"
+  - name: created_at
+    type: CHAR(19)
+    not_null: true
+    desc: "创建时间（Unix 毫秒时间戳）"
+  - name: updated_at
+    type: CHAR(19)
+    not_null: true
+    desc: "更新时间（Unix 毫秒时间戳）"
+  - name: data
+    type: TEXT
+    not_null: true
+    desc: "权限规则集（JSON：PermissionNext.Ruleset，含 ext_dir/bash 等规则）"
+
+references:
+  - column: project_id
+    ref_table: agentrt_project
+    ref_column: id
+
+indexes: []
+
+init: null

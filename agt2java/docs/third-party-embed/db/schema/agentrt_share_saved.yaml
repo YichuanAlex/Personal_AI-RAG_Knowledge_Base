@@ -1,0 +1,41 @@
+description: "收藏分享表。记录用户收藏的他人分享，同一用户对同一分享不可重复收藏。"
+table: agentrt_share_saved
+
+columns:
+  - name: id
+    type: TEXT
+    primary_key: true
+    desc: "收藏记录唯一标识"
+  - name: user_id
+    type: TEXT
+    not_null: true
+    desc: "收藏用户 ID，引用 agentrt_user.id"
+  - name: share_id
+    type: TEXT
+    not_null: true
+    desc: "被收藏的分享 ID，引用 agentrt_share.id"
+  - name: created_at
+    type: TIMESTAMPTZ
+    not_null: true
+    default: "now()"
+    desc: "收藏时间（带时区的时间戳）"
+  - name: title
+    type: TEXT
+    desc: "用户自定义收藏标题"
+
+references:
+  - column: user_id
+    ref_table: agentrt_user
+    ref_column: id
+  - column: share_id
+    ref_table: agentrt_share
+    ref_column: id
+
+unique_together:
+  - [user_id, share_id]
+
+indexes:
+  - name: idx_agentrt_share_saved_user
+    columns: [user_id]
+
+init: null

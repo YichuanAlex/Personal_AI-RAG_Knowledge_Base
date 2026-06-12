@@ -29,6 +29,9 @@ public class CompactContext {
     /** 压缩时间戳（毫秒） */
     private long compactAt;
 
+    /** 链式压缩代数（同会话第 N 次落库） */
+    private int generation;
+
     public CompactContext() {}
 
     public CompactContext(List<ChatMessage> compactMessages, String lastOriginalMsgId,
@@ -126,4 +129,6 @@ public class CompactContext {
     public void setTokenCount(int tokenCount) { this.tokenCount = tokenCount; }
     public long getCompactAt() { return compactAt; }
     public void setCompactAt(long compactAt) { this.compactAt = compactAt; }
+    public int getGeneration() { return generation; }
+    public void setGeneration(int generation) { this.generation = generation; }
 }

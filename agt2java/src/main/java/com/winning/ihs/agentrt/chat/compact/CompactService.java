@@ -38,7 +38,7 @@ public class CompactService {
      * 获取 LLM 可见的消息列表。
      * 拼接逻辑：
      * 1. 如果无压缩上下文 → 返回原始消息（和之前一样）
-     * 2. 如果有压缩上下文 → compactMessages + 原始消息中 ID > lastOriginalMsgId 的部分
+     * 2. 如果有压缩上下文 → compactMessages + 原始消息中位于 lastOriginalMsgId 之后的消息（按列表序号，非字符串比较）
      */
     public List<ChatMessage> getLLMMessages(String sessionId) {
         CompactContext ctx = cache.get(sessionId);
@@ -58,11 +58,23 @@ public class CompactService {
 
         String lastId = ctx.getLastOriginalMsgId();
         if (lastId != null) {
-            for (ChatMessage msg : originals) {
-                if (msg.getInfo() != null
-                        && msg.getInfo().getId() != null
-                        && msg.getInfo().getId().compareTo(lastId) > 0) {
-                    result.add(msg);
+            int lastIdx = findMessageIndexById(originals, lastId);
+            if (lastIdx >= 0) {
+                for (int i = lastIdx + 1; i < originals.size(); i++) {
+                    result.add(originals.get(i));
+                }
+            } else {
+                // ID 未命中时按 createdAt 兜底（兼容非单调 ID）
+                Long lastCreatedAt = findCreatedAtById(originals, lastId);
+                if (lastCreatedAt != null) {
+                    for (ChatMessage msg : originals) {
+                        if (msg.getInfo() != null && msg.getInfo().getCreatedAt() != null
+                                && msg.getInfo().getCreatedAt() > lastCreatedAt) {
+                            result.add(msg);
+                        }
+                    }
+                } else {
+                    result.addAll(originals);
                 }
             }
         } else {
@@ -91,12 +103,7 @@ public class CompactService {
         }
 
         CompactContext ctx = CompactContext.fromPipelineResult(pipelineResult);
-        cache.put(sessionId, ctx);
-        persistence.saveAsync(sessionId, ctx);
-
-        log.info("[CompactCtx] 保存完成: session={}, layer={}, compact={}msgs, lastOriginalId={}, tokens={}",
-                sessionId, ctx.getLayer(), ctx.getCompactMessages().size(),
-                ctx.getLastOriginalMsgId(), ctx.getTokenCount());
+        saveWithGeneration(sessionId, ctx);
     }
 
     /** 直接保存 CompactContext（用于 ensureUserMessagePreserved 修正后） */
@@ -105,11 +112,21 @@ public class CompactService {
             log.warn("[CompactCtx] CompactContext 为空，跳过保存: session={}", sessionId);
             return;
         }
+        saveWithGeneration(sessionId, ctx);
+    }
+
+    private void saveWithGeneration(String sessionId, CompactContext ctx) {
+        CompactContext old = cache.get(sessionId);
+        int generation = old != null ? old.getGeneration() + 1 : 1;
+        ctx.setGeneration(generation);
+        if (generation >= 3) {
+            log.warn("[CompactCtx] 多链压缩 generation={} session={}，长会话事实保真可能衰减", generation, sessionId);
+        }
         cache.put(sessionId, ctx);
         persistence.saveAsync(sessionId, ctx);
 
-        log.info("[CompactCtx] 保存完成: session={}, layer={}, compact={}msgs, lastOriginalId={}, tokens={}",
-                sessionId, ctx.getLayer(), ctx.getCompactMessages().size(),
+        log.info("[CompactCtx] 保存完成: session={}, layer={}, generation={}, compact={}msgs, lastOriginalId={}, tokens={}",
+                sessionId, ctx.getLayer(), ctx.getGeneration(), ctx.getCompactMessages().size(),
                 ctx.getLastOriginalMsgId(), ctx.getTokenCount());
     }
 
@@ -142,5 +159,24 @@ public class CompactService {
     /** 是否有压缩上下文 */
     public boolean hasCompact(String sessionId) {
         return cache.containsKey(sessionId);
+    }
+
+    private static int findMessageIndexById(List<ChatMessage> messages, String messageId) {
+        for (int i = 0; i < messages.size(); i++) {
+            ChatMessage msg = messages.get(i);
+            if (msg.getInfo() != null && messageId.equals(msg.getInfo().getId())) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    private static Long findCreatedAtById(List<ChatMessage> messages, String messageId) {
+        for (ChatMessage msg : messages) {
+            if (msg.getInfo() != null && messageId.equals(msg.getInfo().getId())) {
+                return msg.getInfo().getCreatedAt();
+            }
+        }
+        return null;
     }
 }

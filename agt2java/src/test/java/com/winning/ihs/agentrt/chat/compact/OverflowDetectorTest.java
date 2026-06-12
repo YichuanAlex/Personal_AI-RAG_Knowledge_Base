@@ -130,8 +130,8 @@ class OverflowDetectorTest {
     @Test
     void calculateThreshold_smallModelLimit_producesSmallThreshold() {
         int threshold = detector.calculateThreshold(4000, EntryPoint.PRE_CHECK, defaultConfig);
-        // 4000 * 0.80 = 3200; 3200 - 13000 = -9800（负值）
-        assertEquals(-9800, threshold);
+        // 4000 * 0.80 - 13000 为负，钳制为 0，避免 L5 等下游用负阈值误判
+        assertEquals(0, threshold);
     }
 
     // ==== 2. isOverflow — 溢出判定 ====
@@ -192,6 +192,14 @@ class OverflowDetectorTest {
         int tokens = detector.estimateTokens(messages);
         assertTrue(tokens > 0);
         assertTrue(tokens < 1000);
+    }
+
+    @Test
+    void estimateTokens_usesNeutralEstimate_withoutSafetyFactor() {
+        List<ChatMessage> messages = buildLargeMessageList(20);
+        int neutral = detector.estimateTokens(messages);
+        int withSafety = L0TokenEstimatorV2.estimateTokens(messages);
+        assertTrue(neutral < withSafety);
     }
 
     @Test

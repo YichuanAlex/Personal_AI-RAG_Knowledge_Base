@@ -33,9 +33,6 @@ public class L2SnipCompact {
 
     private static final Logger log = LoggerFactory.getLogger(L2SnipCompact.class);
 
-    /** 字符到 token 的粗略估算比例（1 token ≈ 4 字符，中文约 2 字符/token） */
-    private static final double CHAR_TO_TOKEN_RATIO = 0.25;
-
     private final CompactionConfig.SnipConfig config;
     private final Set<String> protectedTools;
 
@@ -201,26 +198,36 @@ public class L2SnipCompact {
     }
 
     /**
-     * 硬清除：删除工具结果块，保留其他块。
-     * 受保护工具的结果不删除。
+     * 硬清除：工具结果替换为头部片段 + 清除标记，不再整块删除。
+     * <p>
+     * 保真度评估（docs/testcase/records/20260612-压缩管道真实模型评估.md）表明：
+     * 整块删除导致工具输出内的事实（配置值/日志数据）100% 丢失，
+     * 而保留头部片段（L3 同款策略）可几乎无损保留关键事实。
+     * 受保护工具的结果不裁剪。
      */
     private SnipEntry hardTrim(ChatMessage msg) {
+        int keepChars = config.getHardTrimKeepChars();
         long savedChars = 0;
         List<MessagePart> newParts = new ArrayList<>();
 
         for (MessagePart part : msg.getParts()) {
             if (part.getType() == MsgPartType.TOOL && part.getState() != null) {
                 String toolName = part.getTool();
-                // 受保护工具不删除
+                // 受保护工具不裁剪
                 if (toolName != null && protectedTools.contains(toolName)) {
                     newParts.add(part);
                     continue;
                 }
-                // 硬清除：删除该工具结果块
-                if (part.getState().getOutput() != null) {
-                    savedChars += part.getState().getOutput().length();
+                String output = part.getState().getOutput();
+                if (output != null && output.length() > keepChars) {
+                    String head = output.substring(0, keepChars);
+                    String trimmed = head + "\n[已清除，原文 " + output.length() + " 字符]";
+                    savedChars += output.length() - trimmed.length();
+                    ToolState newState = cloneToolStateWithOutput(part.getState(), trimmed);
+                    newParts.add(clonePartWithState(part, newState));
+                } else {
+                    newParts.add(part);
                 }
-                // 不添加到 newParts，即删除
             } else {
                 // 非工具结果部分保留
                 newParts.add(part);
@@ -293,7 +300,7 @@ public class L2SnipCompact {
      * 粗略估算节省的 token 数：字符数 × 换算比例。
      */
     private int estimateTokens(long savedChars) {
-        return (int) Math.round(savedChars * CHAR_TO_TOKEN_RATIO);
+        return L0TokenEstimatorV2.estimateCharsAsTokens(savedChars);
     }
 
     /**

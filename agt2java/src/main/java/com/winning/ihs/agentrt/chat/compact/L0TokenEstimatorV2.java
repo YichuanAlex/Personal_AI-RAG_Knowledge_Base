@@ -4,8 +4,11 @@ import com.winning.ihs.agentrt.msg.core.ChatMessage;
 import com.winning.ihs.agentrt.msg.core.MsgPartType;
 import com.winning.ihs.agentrt.base.model.MessagePart;
 import com.winning.ihs.agentrt.msg.part.ToolState;
+import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.config.CompactionConfig;
+import com.winning.ihs.agentrt.core.config.ProviderConfig;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -35,7 +38,7 @@ public class L0TokenEstimatorV2 {
     // 每张图片的固定 token 开销
     public static final int IMAGE_TOKENS = 2000;
 
-    // 各模型的 token 上限映射表（从已有 TokenEstimator.java 复用并扩展）
+    // 各模型的 token 上限映射表（provider 未配置时的兜底）
     private static final Map<String, Integer> MODEL_TOKEN_LIMITS = Map.of(
             "glm-5.1", 128000,
             "claude-sonnet-4-6", 200000,
@@ -46,6 +49,15 @@ public class L0TokenEstimatorV2 {
             "qwen-plus", 128000,
             "deepseek-chat", 64000
     );
+
+    /** 模糊匹配时按 key 长度降序，避免短 key 误命中（如 qwen 抢在 qwen-max 前） */
+    private static final List<Map.Entry<String, Integer>> FUZZY_MODEL_LIMITS = buildFuzzyModelLimits();
+
+    private static List<Map.Entry<String, Integer>> buildFuzzyModelLimits() {
+        List<Map.Entry<String, Integer>> entries = new ArrayList<>(MODEL_TOKEN_LIMITS.entrySet());
+        entries.sort((a, b) -> b.getKey().length() - a.getKey().length());
+        return List.copyOf(entries);
+    }
 
     // 默认 token 上限
     private static final int DEFAULT_TOKEN_LIMIT = 128000;
@@ -94,6 +106,27 @@ public class L0TokenEstimatorV2 {
      * @return 估算的总 token 数
      */
     public static int estimateTokens(List<ChatMessage> messages) {
+        return estimateTokensInternal(messages, true);
+    }
+
+    /**
+     * 中性估算（不含 4/3 安全系数）— 专用于溢出阈值比对，避免与 ratio/buffer 三重叠加。
+     */
+    public static int estimateTokensNeutral(List<ChatMessage> messages) {
+        return estimateTokensInternal(messages, false);
+    }
+
+    /**
+     * 按 L0 工具结果口径估算字符数对应的 token（含安全系数），供 L2/L3 节省量统计。
+     */
+    public static int estimateCharsAsTokens(long charCount) {
+        if (charCount <= 0) {
+            return 0;
+        }
+        return (int) Math.ceil((charCount / 4.0) * SAFETY_FACTOR);
+    }
+
+    private static int estimateTokensInternal(List<ChatMessage> messages, boolean applySafetyFactor) {
         if (messages == null || messages.isEmpty()) {
             return 0;
         }
@@ -108,8 +141,9 @@ public class L0TokenEstimatorV2 {
             }
         }
 
-        // 应用安全系数
-        return (int) Math.ceil(total * SAFETY_FACTOR);
+        return applySafetyFactor
+                ? (int) Math.ceil(total * SAFETY_FACTOR)
+                : (int) Math.ceil(total);
     }
 
     /**
@@ -294,10 +328,15 @@ public class L0TokenEstimatorV2 {
 
     /**
      * 获取指定模型的 token 上限。
-     * 从 MODEL_TOKEN_LIMITS 映射表查找，先精确匹配再模糊匹配（contains），
-     * 未找到时返回默认值 128000。
+     * <p>
+     * 查找优先级（单一真相源，见 docs/设计方案/管道优化.md §3）：
+     * <ol>
+     *   <li>provider 配置的 context-window（agentrt.provider.&lt;p&gt;.models.&lt;m&gt;.context-window，&gt;0 时生效）</li>
+     *   <li>内置默认表 MODEL_TOKEN_LIMITS（先精确匹配再模糊 contains 匹配）</li>
+     *   <li>默认值 128000</li>
+     * </ol>
      *
-     * @param modelId 模型标识（如 "glm-5.1"、"claude-sonnet-4-6" 等）
+     * @param modelId 模型标识（如 "glm-5.1"、"wxp-dashscope/glm-5.1" 等）
      * @return 该模型的 token 上限
      */
     public static int getModelTokenLimit(String modelId) {
@@ -305,20 +344,58 @@ public class L0TokenEstimatorV2 {
             return DEFAULT_TOKEN_LIMIT;
         }
 
-        // 精确匹配
+        // 1. provider 配置优先（运维可配，无需改代码）
+        int configured = providerConfiguredLimit(modelId);
+        if (configured > 0) {
+            return configured;
+        }
+
+        // 2. 内置默认表：精确匹配
         Integer limit = MODEL_TOKEN_LIMITS.get(modelId);
         if (limit != null) {
             return limit;
         }
 
-        // 模糊匹配：modelId 可能包含前缀/后缀（如 "provider/glm-5.1"）
-        for (Map.Entry<String, Integer> entry : MODEL_TOKEN_LIMITS.entrySet()) {
+        // 2b. 模糊匹配：最长 key 优先，避免短名误命中
+        for (Map.Entry<String, Integer> entry : FUZZY_MODEL_LIMITS) {
             if (modelId.contains(entry.getKey())) {
                 return entry.getValue();
             }
         }
 
+        // 3. 最终兜底
         return DEFAULT_TOKEN_LIMIT;
+    }
+
+    /**
+     * 从 provider 配置中查找模型的 context-window。
+     * modelId 支持 "provider/model" 与裸 "model" 两种形式；未配置或配置为 0 时返回 0。
+     */
+    private static int providerConfiguredLimit(String modelId) {
+        try {
+            AgentRTProp props = AgentRTProp.INSTANCE;
+            if (props == null || props.getProvider() == null) {
+                return 0;
+            }
+            String bareModel = modelId.contains("/")
+                    ? modelId.substring(modelId.indexOf('/') + 1)
+                    : modelId;
+            for (ProviderConfig provider : props.getProvider().values()) {
+                if (provider == null || provider.getModels() == null) continue;
+                for (Map.Entry<String, ProviderConfig.ModelConfig> entry : provider.getModels().entrySet()) {
+                    ProviderConfig.ModelConfig mc = entry.getValue();
+                    if (mc == null || mc.getContextWindow() <= 0) continue;
+                    if (entry.getKey().equals(bareModel)
+                            || bareModel.equals(mc.getId())
+                            || entry.getKey().equals(modelId)) {
+                        return mc.getContextWindow();
+                    }
+                }
+            }
+        } catch (Exception ignore) {
+            // 配置体系未初始化（如纯单测环境）时静默回退内置表
+        }
+        return 0;
     }
 
     /**

@@ -8,14 +8,32 @@ import java.util.Map;
  * 各方法对应一个配置域的解析逻辑，被 {@link PropertiesConfigurationBinder} 委托调用。
  */
 class ExtendedConfigBinder {
+
+    /**
+     * 取嵌套配置段 — 依次尝试驼峰/下划线/连字符等多种键名。
+     * properties 解析（PropertiesConfigurationBinder.putNested）只对叶子键做 kebab→snake
+     * 转换，中间段名保留原样（避免误转 provider ID），因此 "auto-compact" 这类 kebab
+     * 段名必须在此显式兜底，否则整段配置静默丢失（2026-06-12 浏览器实战发现）。
+     */
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> sectionMap(Map<String, Object> parent, String... keys) {
+        if (parent == null) return null;
+        for (String key : keys) {
+            if (parent.get(key) instanceof Map<?, ?> m) {
+                return (Map<String, Object>) m;
+            }
+        }
+        return null;
+    }
+
     /** 绑定 compaction 配置 — 处理自动压缩、裁剪和内存刷盘开关 */
     static void bindCompaction(AgentRTProp props, Map<String, Object> compMap) {
         if (compMap == null) return;
         if (compMap.get("auto") instanceof Boolean b) props.getCompaction().setAuto(b);
         if (compMap.get("prune") instanceof Boolean b) props.getCompaction().setPrune(b);
-        // 兼容驼峰和下划线两种键名格式
-        Map<String, Object> flushMap = (Map<String, Object>) compMap.get("memoryFlush");
-        if (flushMap == null) flushMap = (Map<String, Object>) compMap.get("memory_flush"); // 下划线风格备选
+        // 兼容驼峰、下划线、连字符三种键名格式
+        // （properties 路径中间段不做 kebab→snake 转换，如 agentrt.compaction.memory-flush.* 的段名原样为 "memory-flush"）
+        Map<String, Object> flushMap = sectionMap(compMap, "memoryFlush", "memory_flush", "memory-flush");
         if (flushMap != null && flushMap.get("enabled") instanceof Boolean b) {
             props.getCompaction().getMemoryFlush().setEnabled(b);
         }
@@ -31,8 +49,7 @@ class ExtendedConfigBinder {
             else if (overflowMap.get("post_check_ratio") instanceof Number n) props.getCompaction().getOverflow().setPostCheckRatio(n.doubleValue());
         }
         // ===== toolBudget L1 工具结果预算 =====
-        Map<String, Object> toolBudgetMap = (Map<String, Object>) compMap.get("toolBudget");
-        if (toolBudgetMap == null) toolBudgetMap = (Map<String, Object>) compMap.get("tool_budget");
+        Map<String, Object> toolBudgetMap = sectionMap(compMap, "toolBudget", "tool_budget", "tool-budget");
         if (toolBudgetMap != null) {
             if (toolBudgetMap.get("maxResultRatio") instanceof Number n) props.getCompaction().getToolBudget().setMaxResultRatio(n.doubleValue());
             else if (toolBudgetMap.get("max_result_ratio") instanceof Number n) props.getCompaction().getToolBudget().setMaxResultRatio(n.doubleValue());
@@ -68,8 +85,7 @@ class ExtendedConfigBinder {
             else if (microMap.get("keep_compactable") instanceof Number n) props.getCompaction().getMicro().setKeepCompactable(n.intValue());
         }
         // ===== autoCompact L4 自动摘要 =====
-        Map<String, Object> autoCompactMap = (Map<String, Object>) compMap.get("autoCompact");
-        if (autoCompactMap == null) autoCompactMap = (Map<String, Object>) compMap.get("auto_compact");
+        Map<String, Object> autoCompactMap = sectionMap(compMap, "autoCompact", "auto_compact", "auto-compact");
         if (autoCompactMap != null) {
             if (autoCompactMap.get("summaryRatio") instanceof Number n) props.getCompaction().getAutoCompact().setSummaryRatio(n.doubleValue());
             else if (autoCompactMap.get("summary_ratio") instanceof Number n) props.getCompaction().getAutoCompact().setSummaryRatio(n.doubleValue());
