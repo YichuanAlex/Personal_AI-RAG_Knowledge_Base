@@ -55,9 +55,8 @@ public class AwaitSurfaceTool {
             @ToolParam(description = "Short display label for the waiting status") String header) {
 
         InteractRequest.ToolContext toolCtx = ContextHolder.get();
-        String resolvedFormId = formId != null && !formId.isEmpty()
-                ? formId
-                : (surfaceId != null && !surfaceId.isEmpty() ? surfaceId : "unknown");
+        String resolvedFormId = A2uiFormIdResolver.canonicalFormId(
+                A2uiFormIdResolver.pickToolFormId(formId, surfaceId));
         A2uiCatalogResolver.FormMeta meta = A2uiCatalogResolver.resolve(resolvedFormId);
         String mode = meta != null ? meta.mode : "blocking";
         String resolvedSurfaceId = meta != null ? meta.surfaceId : surfaceId;
@@ -101,7 +100,7 @@ public class AwaitSurfaceTool {
                 "__suspendType", "interact",
                 "title", "Waiting for response: " + displayHeader,
                 "output", "Waiting for user to complete the form...",
-                "metadata", Map.of("requestID", req.getRequestID(), "surfaceId", resolvedFormId, "resolvedSurfaceId", resolvedSurfaceId)
+                "metadata", Map.of("requestID", req.getRequestID(), "surfaceId", resolvedSurfaceId, "resolvedSurfaceId", resolvedSurfaceId)
         );
     }
 }

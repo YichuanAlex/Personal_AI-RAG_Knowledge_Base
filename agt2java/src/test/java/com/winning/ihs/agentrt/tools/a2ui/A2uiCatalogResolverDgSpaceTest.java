@@ -87,4 +87,30 @@ class A2uiCatalogResolverDgSpaceTest {
         assertThat(A2uiCatalogResolver.findTemplate("schedule_confirm")).isNotNull();
         assertThat(A2uiCatalogResolver.resolve("4.排班确认").surfaceId).isEqualTo("schedule_confirm");
     }
+
+    @Test
+    void usesFileNameAsFormIdWhenJsonOmitsFormIdUnderA2uiDir() throws Exception {
+        AgentRTProp props = AgentRTProp.INSTANCE;
+        props.setRootDir(tempDir.toString());
+        props.getDgSpace().setRepoRoot("dspace");
+
+        Path form = tempDir.resolve("dspace/system/a2ui/1.资格审核单.json");
+        Files.createDirectories(form.getParent());
+        Files.writeString(form, """
+                {
+                  "surfaceId": "illness_summary",
+                  "catalogMeta": { "mode": "blocking" },
+                  "components": [],
+                  "data": {}
+                }
+                """);
+
+        new BundleScopeService().invalidateAll();
+        new BundleScopeService().getCurrentBundle();
+
+        A2uiCatalogResolver.FormMeta meta = A2uiCatalogResolver.resolve("illness_summary");
+        assertThat(meta).isNotNull();
+        assertThat(meta.formId).isEqualTo("1.资格审核单");
+        assertThat(meta.surfaceId).isEqualTo("illness_summary");
+    }
 }

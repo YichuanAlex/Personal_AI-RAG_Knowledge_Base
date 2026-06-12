@@ -1,9 +1,9 @@
-# agentrt-chatmsg 使用文档
+# agentrt-chat 使用文档
 
-> **npm 包名**：`agentrt-chatmsg`  
-> **当前版本**：`0.3.6`  
+> **npm 包名**：`agentrt-chat`  
+> **当前版本**：`0.1.0`  
 > **适用对象**：在 Vue 3 应用中嵌入 AgentRT 会话 UI 的前端开发者  
-> **更新日期**：2026-05-20
+> **更新日期**：2026-06-12
 
 ---
 
@@ -18,8 +18,9 @@
 - [5. 自定义底部工具栏](#5-自定义底部工具栏)
 - [6. 内联触发器（`/` 命令、`@` 提及）](#6-内联触发器-命令-提及)
 - [7. 发送前钩子](#7-发送前钩子)
-- [8. 自定义欢迎页](#8-自定义欢迎页)
-- [9. 独立使用 PromptArea](#9-独立使用-promptarea)
+- [8. 会话生命周期回调](#8-会话生命周期回调)
+- [9. 自定义欢迎页](#9-自定义欢迎页)
+- [10. 独立使用 PromptArea](#10-独立使用-promptarea)
 
 ### API 参考
 
@@ -43,7 +44,8 @@
 ### 附录
 
 - [A. 环境要求](#a-环境要求)
-- [B. 常见问题](#b-常见问题)
+- [B. 近期更新（2026-06）](#b-近期更新2026-06)
+- [C. 常见问题](#c-常见问题)
 
 ---
 
@@ -53,7 +55,7 @@
 
 ### i. 简介
 
-`agentrt-chatmsg` 提供可嵌入的 **AgentRT 会话界面**，开箱包含：
+`agentrt-chat` 提供可嵌入的 **AgentRT 会话界面**，开箱包含：
 
 - 消息列表与流式回复（含思考过程展示）
 - 底部输入区（附件、快捷按钮、智能体/模型选择、发送/停止）
@@ -73,7 +75,7 @@
 本包发布在**公司内部 npm 私服**。推荐用 [nrm](https://github.com/Pana/nrm) 管理源。
 
 ```bash
-npm i agentrt-chatmsg@0.3.6 --registry http://172.16.9.57:8081/repository/npm-group/
+npm i agentrt-chat@0.1.0 --registry http://172.16.9.57:8081/repository/npm-group/
 ```
 
 **peer 依赖**：`vue@^3.5`
@@ -81,13 +83,13 @@ npm i agentrt-chatmsg@0.3.6 --registry http://172.16.9.57:8081/repository/npm-gr
 ### iii. 引入样式（必须）
 
 ```js
-import 'agentrt-chatmsg/dist/agentrt-chatmsg.css'
+import 'agentrt-chat/dist/agentrt-chat.css'
 ```
 
 ### iv. 注册工作区 directory（必须）
 
 ```js
-import { provideAgentrtSessionDirectory } from 'agentrt-chatmsg'
+import { provideAgentrtSessionDirectory } from 'agentrt-chat'
 
 provideAgentrtSessionDirectory(() => {
   const dir = getYourWorkspaceDirectory()
@@ -122,7 +124,7 @@ export default defineConfig({
 
 ```vue
 <script setup>
-import { SessionPageView } from 'agentrt-chatmsg'
+import { SessionPageView } from 'agentrt-chat'
 
 const directory = '/path/to/agentrt-workspace'
 const sessionId = 'ses_xxx'
@@ -167,7 +169,7 @@ const sessionId = 'ses_xxx'
 
 ```vue
 <script setup>
-import { SessionPageView, MDT_EMBED_PENDING_SESSION_ID } from 'agentrt-chatmsg'
+import { SessionPageView, MDT_EMBED_PENDING_SESSION_ID } from 'agentrt-chat'
 
 const directory = '/path/to/workspace'
 
@@ -265,14 +267,14 @@ function onPromptSubmitReady(api) {
 **追加自定义菜单项**：注入 `titleBarMenuItems`，追加在"重命名"与"删除"之间。
 
 ```ts
-import type { TitleBarMenuItem } from 'agentrt-chatmsg'
+import type { TitleBarMenuItem } from 'agentrt-chat'
 // { label: string; handler: () => void }
 ```
 
 ```vue
 <script setup>
-import { SessionPageView } from 'agentrt-chatmsg'
-import type { TitleBarMenuItem } from 'agentrt-chatmsg'
+import { SessionPageView } from 'agentrt-chat'
+import type { TitleBarMenuItem } from 'agentrt-chat'
 
 const titleBarMenuItems: TitleBarMenuItem[] = [
   { label: '导出报告', handler: () => { /* 触发报告导出 */ } },
@@ -313,8 +315,8 @@ interface ShortcutItem {
 
 ```vue
 <script setup>
-import { SessionPageView } from 'agentrt-chatmsg'
-import type { ShortcutItem } from 'agentrt-chatmsg'
+import { SessionPageView } from 'agentrt-chat'
+import type { ShortcutItem } from 'agentrt-chat'
 
 const shortcuts: ShortcutItem[] = [
   { label: '生成文书', prompt: '根据当前患者信息生成入院文书' },
@@ -401,7 +403,7 @@ interface ProviderOption {
 ### 6.2 声明触发器
 
 ```ts
-import type { InlineTriggerSpec } from 'agentrt-chatmsg'
+import type { InlineTriggerSpec } from 'agentrt-chat'
 
 const inlineTriggers: InlineTriggerSpec[] = [
   // 弹窗选择：@: 提及患者
@@ -459,8 +461,8 @@ const inlineTriggers: InlineTriggerSpec[] = [
 
 ```vue
 <script setup>
-import { SessionPageView } from 'agentrt-chatmsg'
-import type { InlineTriggerSpec } from 'agentrt-chatmsg'
+import { SessionPageView } from 'agentrt-chat'
+import type { InlineTriggerSpec } from 'agentrt-chat'
 import PatientMentionPopup from './PatientMentionPopup.vue'
 
 const directory = '/path/to/workspace'
@@ -518,7 +520,65 @@ skipPromptAbort?: () => boolean
 
 ---
 
-## 8. 自定义欢迎页
+## 8. 会话生命周期回调
+
+宿主可通过以下回调感知会话运行状态，常用于 **auto-flow 编排**、**右侧面板刷新**、**数字分身** 等场景。
+
+### 8.1 `onSessionAbort` — 用户停止生成
+
+用户点击输入区「停止」且 abort API 成功后触发。应在回调内**同步**阻断宿主侧的自动续发逻辑（如 auto-flow 编排器），避免停止后仍继续发下一条 prompt。
+
+```vue
+<script setup>
+import { SessionPageView } from 'agentrt-chat'
+
+function onSessionAbort({ sessionId }) {
+  // 例如：orchestrator.onUserAbortSession(sessionId)
+}
+</script>
+
+<template>
+  <SessionPageView
+    :directory="directory"
+    :session-id="sessionId"
+    :on-session-abort="onSessionAbort"
+  />
+</template>
+```
+
+> 回调在 abort HTTP **之前**同步触发，确保 auto-flow 能立即感知中断。
+
+### 8.2 `onSessionIdle` — 会话进入 idle
+
+SSE 推送 `session.status → idle` 时触发（在内部 `PromptSubmitHandler.onSessionIdle()` 之后）。适用于：
+
+- MDT 工作台刷新右侧洞察面板
+- auto-flow 编排器在 agent 一轮结束后推进下一步
+- 解除发送按钮的 busy 态（组件内部已处理，宿主主要做业务联动）
+
+```vue
+<SessionPageView
+  :directory="directory"
+  :session-id="sessionId"
+  :on-session-idle="({ sessionId }) => refreshSidePanel(sessionId)"
+/>
+```
+
+### 8.3 `userId` — 数字分身用户标识
+
+传入当前用户 ID，写入请求头 `X-Agentrt-User-Id`，用于数字分身、个人查询库等能力。未传时组件会尝试从环境变量 `VITE_AGENTRT_USER_ID` 读取。
+
+```vue
+<SessionPageView
+  :directory="directory"
+  :session-id="sessionId"
+  :user-id="currentUserId"
+/>
+```
+
+---
+
+## 9. 自定义欢迎页
 
 不传 `sessionId` 时默认展示内置欢迎页。可通过以下属性完全替换：
 
@@ -529,7 +589,7 @@ skipPromptAbort?: () => boolean
 
 ```vue
 <script setup>
-import { SessionPageView } from 'agentrt-chatmsg'
+import { SessionPageView } from 'agentrt-chat'
 import CustomWelcome from './CustomWelcome.vue'
 
 async function handleWelcomeSubmit(text) {
@@ -549,12 +609,12 @@ async function handleWelcomeSubmit(text) {
 
 ---
 
-## 9. 独立使用 PromptArea
+## 10. 独立使用 PromptArea
 
 只复用底部输入框；消息列表、SSE、发消息 API 需自行实现。
 
 ```js
-import { PromptArea } from 'agentrt-chatmsg'
+import { PromptArea } from 'agentrt-chat'
 // 模板：<PromptArea.View ... />
 ```
 
@@ -562,7 +622,7 @@ import { PromptArea } from 'agentrt-chatmsg'
 
 ```vue
 <script setup>
-import { PromptArea } from 'agentrt-chatmsg'
+import { PromptArea } from 'agentrt-chat'
 
 const language = { t: (key) => key }
 let inputEl = null
@@ -628,6 +688,7 @@ function onSubmit() {
 | `directory` | `string` | — | **必填**，工作区目录 |
 | `apiBase` | `string` | `"/agentrt"` | HTTP API 前缀 |
 | `sessionId` | `string \| undefined` | — | 会话 ID；不传显示欢迎/新会话态 |
+| `userId` | `string \| undefined` | 环境变量 | 当前用户 ID（写入 `X-Agentrt-User-Id`） |
 | `defaultAgent` | `string \| undefined` | 后端默认 | 默认智能体名称 |
 | `defaultModel` | `{ providerID: string; modelID: string } \| undefined` | 后端默认 | 默认模型 |
 | `navigate` | `(path: string) => void` | `location.href` | 页内跳转 |
@@ -697,6 +758,8 @@ function onSubmit() {
 | `transformBeforeSubmit` | `(text: string) => string \| Promise<string>` | — | 发送前改写 |
 | `preparePromptSubmit` | `(text: string) => Promise<boolean \| void>` | — | 发送前拦截；`false` 取消 |
 | `skipPromptAbort` | `() => boolean` | — | `true` 时跳过停止生成 |
+| `onSessionAbort` | `(info: { sessionId: string }) => void` | — | 用户停止生成且 abort 成功后回调 |
+| `onSessionIdle` | `(info: { sessionId: string }) => void` | — | SSE 会话进入 idle 后回调 |
 | `onPromptSubmitReady` | 见签名 | — | 程序化发送 API |
 | `onSessionCreated` | `(id: string) => void` | — | 会话创建成功回调 |
 | `onError` | `(msg: string) => void` | — | 全局错误回调 |
@@ -893,7 +956,7 @@ import {
   readAgentrtDefaultWorkspaceDirectory,
   resolveQueryFileContent,
   ZhDictionary,
-} from 'agentrt-chatmsg'
+} from 'agentrt-chat'
 ```
 
 ```ts
@@ -911,7 +974,7 @@ import type {
   AgentOption,
   ProviderOption,
   PromptInputApi,
-} from 'agentrt-chatmsg'
+} from 'agentrt-chat'
 ```
 
 | 导出名 | 分类 | 说明 |
@@ -925,6 +988,9 @@ import type {
 | `readAgentrtDefaultWorkspaceDirectory` | 函数 | 从环境变量读 `directory` |
 | `resolveQueryFileContent` | 函数 | 解析查询文件内容 |
 | `ZhDictionary` | 常量 | 内置中文 i18n |
+| `PageHandlers` | 类 | 会话页处理器（深度组装用） |
+| `PageState` | 类 | 会话页状态（深度组装用） |
+| `PageSingletons` | 类 | 会话页单例容器（深度组装用） |
 | `SessionPageViewProps` | 类型 | `SessionPageView` props |
 | `PromptAreaProps` | 类型 | `PromptArea.View` props |
 | `InlineTriggerSpec` | 类型 | 触发器声明 |
@@ -939,7 +1005,7 @@ import type {
 | `AgentOption` | 类型 | 智能体选项 |
 | `ProviderOption` | 类型 | 模型提供商选项 |
 
-> `PageHandlers`、`PageState` 等仅供库内深度组装，业务嵌入**无需导入**。
+> `PageHandlers`、`PageState` 等也可从包根导出，供需要自行组装会话页的宿主使用；一般嵌入场景只需 `SessionPageView`。
 
 ---
 
@@ -956,35 +1022,60 @@ import type {
 | **浏览器** | 现代浏览器 | ES2020+、`color-mix()` |
 | **Tailwind CSS** | 无需安装 | 包内已有；宿主若用 Tailwind 4 需注意 class 冲突 |
 
-## B. 常见问题
+## B. 近期更新（2026-06）
 
-### B.1 页面无样式
+以下为 6 月以来相对旧版文档的主要变化，供升级参考。
 
-入口未执行 `import 'agentrt-chatmsg/dist/agentrt-chatmsg.css'`。
+| 功能 | 说明 | 宿主接入点 |
+|------|------|-----------|
+| **会话中止回调** | 用户点击停止后同步通知宿主 | `onSessionAbort` |
+| **会话 idle 回调** | SSE 会话结束一轮执行后通知宿主 | `onSessionIdle` |
+| **数字分身 userId** | 请求头携带当前用户 ID | `userId` prop 或 `VITE_AGENTRT_USER_ID` |
+| **bootstrap 附件** | 外部带入首条消息时可附带本地文件 | `bootstrapPromptFiles` |
+| **工具错误态** | 工具调用失败时卡片高亮并悬浮显示错误详情 | 内置 UI，无需宿主配置 |
+| **表格/工具区滚动** | Markdown 表格、工具输出等区域支持内部滚动，不抢占会话主滚动 | 内置 `data-scrollable`，无需宿主配置 |
+| **A2UI 表单工具** | interact 包重命名为 a2ui，表单错误处理与数据传递优化 | 后端/工具侧，宿主无额外配置 |
+| **库打包优化** | peer 依赖外部化，dist 体积更小 | 宿主需自行安装 peer 依赖（`vue` 等） |
 
-### B.2 接口报 directory 缺失
+> **包名说明**：自 `f6f46fa` 起，本仓库 npm 包由 **`agentrt-chatmsg-java`** 统一重命名为 **`agentrt-chat`**，CSS 路径为 `agentrt-chat/dist/agentrt-chat.css`。`ihs_agentrt` 分支仍保留旧包名 `agentrt-chatmsg`，两者 API 基本一致，迁移时须同步更新 `package.json` 依赖与样式 import。
+
+## C. 常见问题
+
+### C.1 页面无样式
+
+入口未执行 `import 'agentrt-chat/dist/agentrt-chat.css'`。
+
+### C.2 接口报 directory 缺失
 
 未调用 `provideAgentrtSessionDirectory`，或回调返回了空字符串。
 
-### B.3 bootstrap 首条没有自动发出
+### C.3 bootstrap 首条没有自动发出
 
 须同时满足：`embedFirstTurnCreateSession`、`sessionId` 为占位 ID、`bootstrapPromptText` 非空（或 `bootstrapPromptFiles` 有文件），并在收到 `bootstrapPromptConsumed` 后清空状态。
 
-### B.4 `@` / `/` 弹窗一点就关
+### C.4 `@` / `/` 弹窗一点就关
 
 浮层根节点缺少 `data-chatmsg-inline-ui` 属性。
 
-### B.5 路由跳转后补发消息没有思考态/流
+### C.5 路由跳转后补发消息没有思考态/流
 
 不要直连 `prompt_async`。用 `onPromptSubmitReady` 返回的 `submitText` 发送。
 
-### B.6 想要完全自定义欢迎页
+### C.6 想要完全自定义欢迎页
 
-使用 `newSessionView` + `welcomeSubmit`，见 [第 8 章](#8-自定义欢迎页)。
+使用 `newSessionView` + `welcomeSubmit`，见 [第 9 章](#9-自定义欢迎页)。
 
-### B.7 模型/智能体列表为空
+### C.7 模型/智能体列表为空
 
 检查 `directory` 与 `/agentrt/agent`、`/agentrt/provider` 接口；也可手动传入 `agents`/`providers` 绕过自动拉取。
+
+### C.8 auto-flow 停止后仍继续发消息
+
+确认已绑定 `:on-session-abort`，在回调内同步取消编排器状态，见 [第 8.1 节](#81-onsessionabort--用户停止生成)。
+
+### C.9 右侧面板/agent 执行完成后未刷新
+
+确认已绑定 `:on-session-idle`，在 idle 回调中刷新业务数据，见 [第 8.2 节](#82-onsessionidle--会话进入-idle)。
 
 ---
 

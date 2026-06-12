@@ -1,0 +1,7 @@
+table: agentrt_job_leader
+description: "调度 leader 租约"
+columns:
+  - { name: lock_key, type: VARCHAR(64), primary_key: true }
+  - { name: holder_id, type: VARCHAR(128) }
+  - { name: lease_until, type: CHAR(19), not_null: true }
+  - { name: updated_at, type: CHAR(19), not_null: true }

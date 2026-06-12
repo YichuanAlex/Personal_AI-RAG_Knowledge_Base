@@ -5,7 +5,10 @@ import com.winning.ihs.agentrt.core.storage.RunDirResolver;
 import org.yaml.snakeyaml.Yaml;
 
 import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.Map;
+import java.util.Properties;
 
 /**
  * 日志启动配置整合器。
@@ -57,7 +60,11 @@ public class LoggingBootstrap {
         if (fromEnv != null && !fromEnv.isBlank()) {
             return fromEnv.trim();
         }
-        return readProfilesActiveFromApplicationYaml();
+        String fromYaml = readProfilesActiveFromApplicationYaml();
+        if (fromYaml != null) {
+            return fromYaml;
+        }
+        return readProfilesActiveFromApplicationProperties();
     }
 
     @SuppressWarnings("unchecked")
@@ -82,6 +89,22 @@ public class LoggingBootstrap {
             }
             if (profileVal instanceof String s && !s.isBlank()) {
                 return s.trim();
+            }
+        } catch (Exception ignored) {
+        }
+        return null;
+    }
+
+    private static String readProfilesActiveFromApplicationProperties() {
+        try (InputStream is = LoggingBootstrap.class.getClassLoader().getResourceAsStream("application.properties")) {
+            if (is == null) {
+                return null;
+            }
+            Properties props = new Properties();
+            props.load(new InputStreamReader(is, StandardCharsets.UTF_8));
+            String active = props.getProperty("spring.profiles.active");
+            if (active != null && !active.isBlank()) {
+                return active.trim();
             }
         } catch (Exception ignored) {
         }

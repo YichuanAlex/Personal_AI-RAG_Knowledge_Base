@@ -5,6 +5,7 @@ import com.winning.ihs.agentrt.core.agents.AgentInfo;
 import com.winning.ihs.agentrt.core.agents.A2uiPolicy;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.bundle.BundleScopeService;
+import com.winning.ihs.agentrt.core.memory.MemoryWorkspaceScope;
 import com.winning.ihs.agentrt.tools.a2ui.A2uiCatalogResolver;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -33,6 +34,7 @@ class A2uiTemplateControllerTest {
         if (AgentService.INSTANCE == null) {
             new AgentService();
         }
+        new BundleScopeService().invalidateAll();
         AgentRTProp props = AgentRTProp.INSTANCE;
         originalRepoRoot = props.getDgSpace().getRepoRoot();
         originalSystemUrl = props.getDgSpace().getSystem().getUrl();
@@ -51,7 +53,7 @@ class A2uiTemplateControllerTest {
     @Test
     void returns404Not500WhenTemplateMissing() {
         A2uiTemplateController controller = new A2uiTemplateController();
-        ResponseEntity<Map<String, Object>> resp = controller.getTemplate("nonexistent-form-xyz", null, null);
+        ResponseEntity<Map<String, Object>> resp = controller.getTemplate("nonexistent-form-xyz", null, null, null);
         assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
         assertThat(resp.getBody()).containsKey("errors");
         assertThat(resp.getBody().get("success")).isEqualTo(false);
@@ -79,11 +81,69 @@ class A2uiTemplateControllerTest {
         assertThat(A2uiCatalogResolver.findTemplate("4.排班确认")).isNotNull();
 
         A2uiTemplateController controller = new A2uiTemplateController();
-        ResponseEntity<Map<String, Object>> resp = controller.getTemplate("4.排班确认", null, null);
+        ResponseEntity<Map<String, Object>> resp = controller.getTemplate("4.排班确认", null, null, null);
         assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(resp.getBody()).containsKey("content");
         assertThat(resp.getBody().get("formId")).isEqualTo("4.排班确认");
         assertThat(resp.getBody()).doesNotContainKey("success");
+    }
+
+    @Test
+    void loadsTemplateByAgentScopedDgSpaceBundle() throws Exception {
+        AgentRTProp props = AgentRTProp.INSTANCE;
+        props.setRootDir(tempDir.toString());
+        props.getDgSpace().setRepoRoot("dspace");
+
+        Path form = tempDir.resolve("dspace/agents/mdtms/.agent/a2ui/1.资格审核单.json");
+        Files.createDirectories(form.getParent());
+        Files.writeString(form, """
+                {
+                  "surfaceId": "illness_summary",
+                  "catalogMeta": { "mode": "blocking", "statusCode": "399825202" },
+                  "components": [],
+                  "data": {}
+                }
+                """);
+
+        AgentInfo agent = new AgentInfo();
+        agent.setName("mdtms");
+        agent.setOptions(Map.of(MemoryWorkspaceScope.OPTION_DGSPACE_AGENT_ID, "mdtms"));
+        AgentService.INSTANCE.getAgentRegistry().put("mdtms", agent);
+
+        A2uiTemplateController controller = new A2uiTemplateController();
+        ResponseEntity<Map<String, Object>> resp = controller.getTemplate("1.资格审核单", "mdtms", null, null);
+        assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(resp.getBody()).containsKey("content");
+        assertThat(resp.getBody().get("formId")).isEqualTo("1.资格审核单");
+    }
+
+    @Test
+    void loadsTemplateBySurfaceIdWhenFormIdPlaceholder() throws Exception {
+        AgentRTProp props = AgentRTProp.INSTANCE;
+        props.setRootDir(tempDir.toString());
+        props.getDgSpace().setRepoRoot("dspace");
+
+        Path form = tempDir.resolve("dspace/agents/mdtms/.agent/a2ui/1.资格审核单.json");
+        Files.createDirectories(form.getParent());
+        Files.writeString(form, """
+                {
+                  "surfaceId": "illness_summary",
+                  "catalogMeta": { "mode": "blocking", "statusCode": "399825202" },
+                  "components": [],
+                  "data": {}
+                }
+                """);
+
+        AgentInfo agent = new AgentInfo();
+        agent.setName("mdtms");
+        agent.setOptions(Map.of(MemoryWorkspaceScope.OPTION_DGSPACE_AGENT_ID, "mdtms"));
+        AgentService.INSTANCE.getAgentRegistry().put("mdtms", agent);
+
+        A2uiTemplateController controller = new A2uiTemplateController();
+        ResponseEntity<Map<String, Object>> resp = controller.getTemplate("a2ui", "mdtms", "illness_summary", null);
+        assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(resp.getBody()).containsKey("content");
+        assertThat(resp.getBody().get("formId")).isEqualTo("1.资格审核单");
     }
 
     @Test
@@ -112,7 +172,7 @@ class A2uiTemplateControllerTest {
         AgentService.INSTANCE.getAgentRegistry().put("deny-agent", agent);
 
         A2uiTemplateController controller = new A2uiTemplateController();
-        ResponseEntity<Map<String, Object>> resp = controller.getTemplate("denied_form", "deny-agent", null);
+        ResponseEntity<Map<String, Object>> resp = controller.getTemplate("denied_form", "deny-agent", null, null);
         assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
         assertThat(resp.getBody().get("success")).isEqualTo(false);
     }
