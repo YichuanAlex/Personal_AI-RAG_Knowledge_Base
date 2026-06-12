@@ -81,9 +81,16 @@ public final class A2uiCatalogResolver {
     }
 
     static FormMeta resolve(String formIdOrSurfaceId) {
+        return resolveInBundle(formIdOrSurfaceId, null);
+    }
+
+    static FormMeta resolveInBundle(String formIdOrSurfaceId, ScopedBundle scopedBundle) {
         if (formIdOrSurfaceId == null || formIdOrSurfaceId.isBlank()) return null;
         String target = formIdOrSurfaceId.trim();
-        for (A2uiDir dir : bundleA2uiDirs()) {
+        List<A2uiDir> dirs = scopedBundle != null
+                ? a2uiDirsFromBundle(scopedBundle)
+                : bundleA2uiDirs();
+        for (A2uiDir dir : dirs) {
             FormMeta meta = findInDir(dir.path, target);
             if (meta != null) return meta;
         }
@@ -91,13 +98,56 @@ public final class A2uiCatalogResolver {
     }
 
     public static TemplateHit findTemplate(String formIdOrSurfaceId) {
-        if (formIdOrSurfaceId == null || formIdOrSurfaceId.isBlank()) return null;
-        String target = formIdOrSurfaceId.trim();
-        for (A2uiDir dir : bundleA2uiDirs()) {
-            TemplateHit hit = findTemplateInDir(dir, target);
-            if (hit != null) return hit;
+        if (formIdOrSurfaceId == null || formIdOrSurfaceId.isBlank()) {
+            return null;
+        }
+        if (!BundleRuntime.isDgSpaceEnabled() || BundleScopeService.INSTANCE == null) {
+            return null;
+        }
+        return findTemplateInScopedBundle(
+                BundleScopeService.INSTANCE.getCurrentBundle(),
+                formIdOrSurfaceId,
+                resolveCurrentAgent());
+    }
+
+    /** 在指定 Scope（如 HTTP ?agent= 对应的 bundle）内查找模板。 */
+    public static TemplateHit findTemplateInScopedBundle(
+            ScopedBundle bundle, String formIdOrSurfaceId, AgentInfo agent) {
+        if (bundle == null || formIdOrSurfaceId == null || formIdOrSurfaceId.isBlank()) {
+            return null;
+        }
+        for (String candidate : lookupCandidates(formIdOrSurfaceId, bundle)) {
+            for (A2uiDir dir : a2uiDirsFromBundle(bundle)) {
+                TemplateHit hit = findTemplateInDir(dir, candidate, agent);
+                if (hit != null) {
+                    return hit;
+                }
+            }
         }
         return null;
+    }
+
+    public static List<String> lookupCandidates(String formIdOrSurfaceId) {
+        return lookupCandidates(formIdOrSurfaceId, null);
+    }
+
+    public static List<String> lookupCandidates(String formIdOrSurfaceId, ScopedBundle scopedBundle) {
+        LinkedHashSet<String> candidates = new LinkedHashSet<>();
+        String raw = formIdOrSurfaceId.trim();
+        if (!A2uiFormIdResolver.isPlaceholderFormId(raw)) {
+            candidates.add(raw);
+        }
+        FormMeta meta = resolveInBundle(raw, scopedBundle);
+        if (meta != null) {
+            if (meta.formId != null && !meta.formId.isBlank()
+                    && !A2uiFormIdResolver.isPlaceholderFormId(meta.formId)) {
+                candidates.add(meta.formId);
+            }
+            if (meta.surfaceId != null && !meta.surfaceId.isBlank()) {
+                candidates.add(meta.surfaceId);
+            }
+        }
+        return List.copyOf(candidates);
     }
 
     public static JsonNode loadTemplateContent(Path filePath) throws IOException {
@@ -185,7 +235,11 @@ public final class A2uiCatalogResolver {
             if (formId == null) {
                 Path parent = file.getParent();
                 if (parent != null && !parent.equals(file.getRoot())) {
-                    formId = parent.getFileName().toString();
+                    String parentName = parent.getFileName().toString();
+                    // 标准目录为 .agent/a2ui/*.json，父目录名是占位符而非业务 formId
+                    if (!"a2ui".equalsIgnoreCase(parentName)) {
+                        formId = parentName;
+                    }
                 }
             }
             if (formId == null) {
@@ -255,9 +309,8 @@ public final class A2uiCatalogResolver {
         return name;
     }
 
-    private static TemplateHit findTemplateInDir(A2uiDir dir, String target) {
+    private static TemplateHit findTemplateInDir(A2uiDir dir, String target, AgentInfo agent) {
         if (!Files.isDirectory(dir.path)) return null;
-        AgentInfo agent = resolveCurrentAgent();
         for (Path file : listTemplateFiles(dir.path)) {
             FormMeta meta = parseFile(file);
             if (meta == null) continue;
@@ -320,7 +373,13 @@ public final class A2uiCatalogResolver {
         if (!BundleRuntime.isDgSpaceEnabled() || BundleScopeService.INSTANCE == null) {
             return List.of();
         }
-        ScopedBundle bundle = BundleScopeService.INSTANCE.getCurrentBundle();
+        return a2uiDirsFromBundle(BundleScopeService.INSTANCE.getCurrentBundle());
+    }
+
+    private static List<A2uiDir> a2uiDirsFromBundle(ScopedBundle bundle) {
+        if (bundle == null) {
+            return List.of();
+        }
         List<A2uiDir> dirs = new ArrayList<>();
         Set<Path> seen = new HashSet<>();
         for (BundleContentScanner.A2uiScanDir scanDir : bundle.a2uiDirs()) {

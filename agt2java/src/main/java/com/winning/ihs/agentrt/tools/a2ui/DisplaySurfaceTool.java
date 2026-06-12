@@ -52,9 +52,8 @@ public class DisplaySurfaceTool {
             @ToolParam(description = "Preset A2UI form template formId (defaults to surfaceId)") String formId,
             @ToolParam(description = "Optional initial data overrides for the form template") Map<String, Object> data) {
 
-        String resolvedFormId = formId != null && !formId.isEmpty()
-                ? formId
-                : (surfaceId != null && !surfaceId.isEmpty() ? surfaceId : "unknown");
+        String resolvedFormId = A2uiFormIdResolver.canonicalFormId(
+                A2uiFormIdResolver.pickToolFormId(formId, surfaceId));
         A2uiCatalogResolver.FormMeta meta = A2uiCatalogResolver.resolve(resolvedFormId);
         String mode = meta != null ? meta.mode : "blocking";
         String resolvedSurfaceId = meta != null

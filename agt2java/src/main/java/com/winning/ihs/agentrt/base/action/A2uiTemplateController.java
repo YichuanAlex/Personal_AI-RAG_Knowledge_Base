@@ -5,10 +5,13 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.winning.ihs.agentrt.base.service.AgentService;
 import com.winning.ihs.agentrt.core.agents.AgentInfo;
 import com.winning.ihs.agentrt.core.agents.AgentResourceAllow;
+import com.winning.ihs.agentrt.core.bundle.BundleScopeService;
+import com.winning.ihs.agentrt.core.bundle.ScopedBundle;
 import com.winning.ihs.agentrt.core.agt2ui.A2uiReasoningService;
 import com.winning.ihs.agentrt.core.agt2ui.A2uiResourceIndex;
 import com.winning.ihs.agentrt.core.agt2ui.A2uiResourceService;
 import com.winning.ihs.agentrt.tools.a2ui.A2uiCatalogResolver;
+import com.winning.ihs.agentrt.tools.a2ui.A2uiFormIdResolver;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -36,44 +39,39 @@ public class A2uiTemplateController {
     public ResponseEntity<Map<String, Object>> getTemplate(
             @PathVariable("formId") String formId,
             @RequestParam(required = false) String agent,
+            @RequestParam(required = false) String surfaceId,
             @RequestParam(required = false) String bundleId) {
         String resolvedFormId = formId != null ? formId.trim() : "";
-        log.debug("A2UI template request formId={}, agent={}, bundleId={}", resolvedFormId, agent, bundleId);
+        log.debug("A2UI template request formId={}, surfaceId={}, agent={}, bundleId={}",
+                resolvedFormId, surfaceId, agent, bundleId);
 
-        A2uiResourceIndex.Index index = A2uiResourceService.filteredIndex(bundleId);
-        A2uiResourceIndex.TemplateLookup found = A2uiResourceService.findTemplateByFormId(index, resolvedFormId);
-        if (found == null) {
-            A2uiCatalogResolver.TemplateHit fallback = A2uiCatalogResolver.findTemplate(resolvedFormId);
-            if (fallback != null && matchesBundleFilter(fallback.bundleId, bundleId)) {
-                found = new A2uiResourceIndex.TemplateLookup(
-                        fallback.filePath.toString(), fallback.bundleId, null);
-            }
+        AgentInfo agentInfo = resolveAgentInfo(agent);
+        if (agent != null && !agent.isBlank() && agentInfo == null) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorBody(
+                    "Agent '" + agent + "' not found"));
         }
+
+        String lookupKey = resolveLookupKey(resolvedFormId, surfaceId);
+        if (agentInfo != null
+                && AgentResourceAllow.actionForA2ui(agentInfo, lookupKey) == AgentResourceAllow.Action.DENY) {
+            log.warn("a2ui template denied by agent policy: formId={}, agent={}", lookupKey, agent);
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(errorBody(
+                    "A2UI template '" + lookupKey + "' denied for agent '" + agent + "'"));
+        }
+
+        A2uiResourceIndex.TemplateLookup found = resolveTemplateLookup(lookupKey, agentInfo, bundleId);
         if (found == null) {
-            log.warn("A2UI template not found: {}, bundleId={}, a2uiDirs={}",
-                    resolvedFormId, bundleId, A2uiCatalogResolver.configuredBundleA2uiDirs());
+            log.warn("A2UI template not found: formId={}, surfaceId={}, agent={}, bundleId={}, a2uiDirs={}",
+                    resolvedFormId, surfaceId, agent, bundleId, A2uiCatalogResolver.configuredBundleA2uiDirs());
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errorBody(
                     "A2UI template '" + resolvedFormId + "' not found"));
-        }
-
-        if (agent != null && !agent.isBlank()) {
-            AgentInfo agentInfo = AgentService.INSTANCE.getAgent(agent);
-            if (agentInfo == null) {
-                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorBody(
-                        "Agent '" + agent + "' not found"));
-            }
-            if (AgentResourceAllow.actionForA2ui(agentInfo, resolvedFormId) == AgentResourceAllow.Action.DENY) {
-                log.warn("a2ui template denied by agent policy: formId={}, agent={}", resolvedFormId, agent);
-                return ResponseEntity.status(HttpStatus.FORBIDDEN).body(errorBody(
-                        "A2UI template '" + resolvedFormId + "' denied for agent '" + agent + "'"));
-            }
         }
 
         try {
             JsonNode content = A2uiCatalogResolver.loadTemplateContent(Path.of(found.filepath()));
             Object contentBody = MAPPER.convertValue(content, Object.class);
             Map<String, Object> out = new LinkedHashMap<>();
-            out.put("formId", resolvedFormId);
+            out.put("formId", responseFormId(content, found.filepath(), resolvedFormId));
             out.put("bundleId", found.bundleId());
             out.put("content", contentBody);
             return ResponseEntity.ok(out);
@@ -109,6 +107,72 @@ public class A2uiTemplateController {
                 .map(err -> Map.of("name", err.name(), "message", err.message()))
                 .toList());
         return ResponseEntity.ok(response);
+    }
+
+    private static String responseFormId(JsonNode content, String filepath, String fallback) {
+        if (content != null) {
+            JsonNode formIdNode = content.get("formId");
+            if (formIdNode != null && formIdNode.isTextual() && !formIdNode.asText().isBlank()) {
+                return formIdNode.asText().trim();
+            }
+            JsonNode catalogMeta = content.get("catalogMeta");
+            if (catalogMeta != null && catalogMeta.isObject()) {
+                JsonNode catalogFormId = catalogMeta.get("formId");
+                if (catalogFormId != null && catalogFormId.isTextual() && !catalogFormId.asText().isBlank()) {
+                    return catalogFormId.asText().trim();
+                }
+            }
+        }
+        if (filepath != null && !filepath.isBlank()) {
+            return A2uiResourceService.templateIdFromPath(filepath);
+        }
+        return fallback;
+    }
+
+    private static AgentInfo resolveAgentInfo(String agent) {
+        if (agent == null || agent.isBlank() || AgentService.INSTANCE == null) {
+            return null;
+        }
+        return AgentService.INSTANCE.getAgent(agent.trim());
+    }
+
+    private static String resolveLookupKey(String formId, String surfaceId) {
+        if (!A2uiFormIdResolver.isPlaceholderFormId(formId)) {
+            return formId;
+        }
+        if (surfaceId != null && !surfaceId.isBlank()) {
+            return surfaceId.trim();
+        }
+        return formId;
+    }
+
+    private static A2uiResourceIndex.TemplateLookup resolveTemplateLookup(
+            String lookupKey, AgentInfo agentInfo, String bundleId) {
+        if (agentInfo != null && BundleScopeService.INSTANCE != null) {
+            ScopedBundle bundle = BundleScopeService.INSTANCE.getBundleForAgent(agentInfo);
+            for (String candidate : A2uiCatalogResolver.lookupCandidates(lookupKey, bundle)) {
+                A2uiCatalogResolver.TemplateHit scoped = A2uiCatalogResolver.findTemplateInScopedBundle(
+                        bundle, candidate, agentInfo);
+                if (scoped != null && matchesBundleFilter(scoped.bundleId, bundleId)) {
+                    return new A2uiResourceIndex.TemplateLookup(
+                            scoped.filePath.toString(), scoped.bundleId, null);
+                }
+            }
+        }
+
+        A2uiResourceIndex.Index index = A2uiResourceService.filteredIndex(bundleId);
+        for (String candidate : A2uiCatalogResolver.lookupCandidates(lookupKey)) {
+            A2uiResourceIndex.TemplateLookup found = A2uiResourceService.findTemplateByFormId(index, candidate);
+            if (found != null) {
+                return found;
+            }
+            A2uiCatalogResolver.TemplateHit fallback = A2uiCatalogResolver.findTemplate(candidate);
+            if (fallback != null && matchesBundleFilter(fallback.bundleId, bundleId)) {
+                return new A2uiResourceIndex.TemplateLookup(
+                        fallback.filePath.toString(), fallback.bundleId, null);
+            }
+        }
+        return null;
     }
 
     private static boolean matchesBundleFilter(String actualBundleId, String bundleId) {
