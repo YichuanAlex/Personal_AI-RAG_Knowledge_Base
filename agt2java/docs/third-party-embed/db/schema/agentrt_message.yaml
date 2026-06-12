@@ -1,0 +1,35 @@
+description: "消息表。存储会话中的每条消息（用户或助手），data 列以 JSON 存储 MessageV2.Info 结构（去掉 id/sessionID）。"
+table: agentrt_message
+
+columns:
+  - name: id
+    type: TEXT
+    primary_key: true
+    desc: "消息唯一标识（MessageID）"
+  - name: session_id
+    type: TEXT
+    not_null: true
+    desc: "所属会话 ID，引用 agentrt_session.id"
+  - name: created_at
+    type: CHAR(19)
+    not_null: true
+    desc: "创建时间（Unix 毫秒时间戳）"
+  - name: updated_at
+    type: CHAR(19)
+    not_null: true
+    desc: "更新时间（Unix 毫秒时间戳）"
+  - name: data
+    type: TEXT
+    not_null: true
+    desc: "消息完整数据（JSON：MessageV2.Info 结构，含 role/agent/model/tools/time 等，不含 id/sessionID）"
+
+references:
+  - column: session_id
+    ref_table: agentrt_session
+    ref_column: id
+
+indexes:
+  - name: idx_agentrt_message_session_time_id
+    columns: [session_id, created_at, id]
+
+init: null

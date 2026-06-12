@@ -1,0 +1,36 @@
+description: "登录日志表。记录用户登录行为（用户 ID、IP、UA）。user_id 引用 agentrt_user.id。"
+table: agentrt_login_log
+
+columns:
+  - name: id
+    type: SERIAL
+    primary_key: true
+    desc: "自增主键"
+  - name: user_id
+    type: TEXT
+    not_null: true
+    desc: "登录用户 ID，引用 agentrt_user.id"
+  - name: ip
+    type: TEXT
+    desc: "登录客户端 IP 地址"
+  - name: user_agent
+    type: TEXT
+    desc: "登录客户端 User-Agent 字符串"
+  - name: created_at
+    type: CHAR(19)
+    not_null: true
+    desc: "登录时间（Unix 毫秒时间戳）"
+
+references:
+  - column: user_id
+    ref_table: agentrt_user
+    ref_column: id
+
+indexes:
+  - name: idx_login_log_user
+    columns: [user_id, created_at]
+    orders: [ASC, DESC]
+  - name: idx_login_log_created_at
+    columns: [created_at]
+
+init: null
