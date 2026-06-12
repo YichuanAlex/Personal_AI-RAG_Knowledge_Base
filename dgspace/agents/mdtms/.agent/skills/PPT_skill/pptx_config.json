@@ -108,7 +108,7 @@
   },
 
   "output": {
-    "directory": "/Users/kami/workspace/mdt/mdt-ai-platform/output",
+    "directory": "output",
     "filenamePattern": "MDT_病例讨论_{YYYYMMDD}.pptx",
     "author": "MDT System",
     "title": "MDT 病例讨论"

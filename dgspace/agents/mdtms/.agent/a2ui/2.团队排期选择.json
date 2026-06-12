@@ -206,37 +206,73 @@
       "desc": "排期ID"
     }
   ],
-  "loadEventHandler": {
-    "url": "/apimdt/api/mdt/biz/consultation/teams/query",
-    "desc": "根据会诊申请ID查询初步诊断及匹配团队",
-    "dataMapping": {
-      "initialDiagnosisCode": "/initialDiagnosisCode",
-      "initialDiagnosisName": "/initialDiagnosisName",
-      "diagnosisDesc": {
-        "template": "已识别【{initialDiagnosisName} MDT病种】配置专家团队",
-        "fields": {
-          "initialDiagnosisName": "/initialDiagnosisName"
-        }
-      },
-      "teams": "/teams",
-      "selectedTeam": "/teams[0]"
-    }
-  },
   "a2uiParams": [
     {
       "tar": "/teams",
-      "dateType" : "array",
-      "desc": "团队列表",
+      "dataType": "array",
+      "desc": "MDT 团队方案列表（WiRadioGroup dataSource）。需按推荐度降序排列，最优方案置于最左侧（数组首项）。",
       "itemFields": [
         {
+          "tar": "@row.value",
+          "dataType": "number",
+          "desc": "WiRadioGroup 选项值，等于 teamId，提交 selectedTeam 时用于标识所选团队"
+        },
+        {
+          "tar": "@row.label",
+          "dataType": "string",
+          "desc": "团队名称（WiRadioGroup 展示标题），对应后端 label/teamName"
+        },
+        {
+          "tar": "@row.teamId",
+          "dataType": "number",
+          "desc": "团队 ID，与 value 一致"
+        },
+        {
+          "tar": "@row.teamName",
+          "dataType": "string",
+          "desc": "团队名称，与 label 一致"
+        },
+        {
+          "tar": "@row.teamDesc",
+          "dataType": "string",
+          "desc": "团队描述"
+        },
+        {
+          "tar": "@row.tag",
+          "dataType": "string",
+          "desc": "人数标签文案，如「5人」"
+        },
+        {
+          "tar": "@row.tagType",
+          "dataType": "string",
+          "desc": "WTag 类型，后端默认 success"
+        },
+        {
           "tar": "@row.time",
-          "desc": "需要推理出的团队会诊时间"
+          "dataType": "string",
+          "desc": "【需推理】团队会诊时间存储值，格式 yyyy-MM-dd HH:mm:ss；后端按成员最近共同可预约时段计算，agent 可覆盖"
         },
         {
           "tar": "@row.timeText",
-          "desc": "用于显示的时间格式化后的文本，格式：[相对周定位][空格][MM-DD][空格][时段词][空格][HH:MM-HH:MM] 示例： 本周五 04-29 下午 09:30-10:30"
+          "dataType": "string",
+          "desc": "【需推理】会诊时间展示文本，格式：[相对周定位][空格][MM-DD][空格][时段词][空格][HH:MM-HH:MM]，示例：本周五 04-29 下午 09:30-10:30"
+        },
+        {
+          "tar": "@row.location",
+          "dataType": "string",
+          "desc": "会诊地点，对应团队 defaultLocation"
+        },
+        {
+          "tar": "@row.doctors",
+          "dataType": "array",
+          "desc": "参与医生列表（WList dataSource）；每项含 doctorId(number)、doctor(string，格式：姓名-科室)"
         }
       ]
+    },
+    {
+      "tar": "/selectedTeam",
+      "dateType": "object",
+      "desc": "从teams列表中找到推荐的赋值给selectedTeam"
     }
   ]
 }
