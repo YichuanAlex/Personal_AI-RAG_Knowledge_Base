@@ -14,7 +14,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
 
 
 import com.winning.ihs.agentrt.msg.core.ChatMessage;
@@ -39,13 +38,6 @@ public class SessionCompaction {
 
     // 受保护的工具名称集合，这些工具的输出不会被裁剪
     private static final Set<String> PRUNE_PROTECTED_TOOLS = Set.of("skill");
-
-    // 消息存储（会话ID -> 消息列表）
-    private final Map<String, List<ChatMessage>> messageStore = new ConcurrentHashMap<>();
-
-    public Map<String, List<ChatMessage>> getMessageStore() {
-        return messageStore;
-    }
 
     private List<ChatMessage> getMessages(String sessionId) {
         return MessageService.INSTANCE.getMessages(sessionId);
@@ -108,16 +100,20 @@ public class SessionCompaction {
 
     // 创建压缩任务，向最近的用户消息追加 COMPACT 分片，若无用户消息则创建合成消息
     public void createCompactionTask(String sessionId) {
-        List<ChatMessage> msgs = MessageService.INSTANCE.getOrCreateSessionMessages(sessionId);
+        List<ChatMessage> msgs = MessageService.INSTANCE.getMessages(sessionId);
         for (int i = msgs.size() - 1; i >= 0; i--) {
             ChatMessage msg = msgs.get(i);
             if (msg.getInfo().getMessageType() == ChatMsgType.USER) {
-                msg.getParts().add(MessagePart.builder()
+                MessagePart compactPart = MessagePart.builder()
                         .type(MsgPartType.COMPACT)
                         .id("part_compact_" + System.nanoTime())
+                        .sessionID(sessionId)
+                        .messageID(msg.getInfo().getId())
                         .text("compaction required")
                         .metadata(Map.of("auto", AgentRTProp.INSTANCE.getCompaction().isAuto()))
-                        .build());
+                        .build();
+                // 写穿透：落库 COMPACT part + 同步缓存对象（addPart 内部 syncCache）
+                MessageService.INSTANCE.addPart(compactPart);
                 log.info("Compaction task created for session {}", sessionId);
                 return;
             }
@@ -127,10 +123,13 @@ public class SessionCompaction {
         compactMsg.getParts().add(MessagePart.builder()
                 .type(MsgPartType.COMPACT)
                 .id("part_compact_" + System.nanoTime())
+                .sessionID(sessionId)
+                .messageID(compactMsg.getInfo().getId())
                 .text("compaction required")
                 .metadata(Map.of("auto", AgentRTProp.INSTANCE.getCompaction().isAuto()))
                 .build());
-        msgs.add(compactMsg);
+        // 写穿透：整体落库 + 入缓存
+        MessageService.INSTANCE.addMessage(sessionId, compactMsg);
         log.info("Synthetic compaction task created for session {}", sessionId);
     }
 

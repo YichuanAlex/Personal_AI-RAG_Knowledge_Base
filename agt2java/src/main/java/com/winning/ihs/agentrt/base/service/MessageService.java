@@ -4,7 +4,6 @@ import com.winning.ihs.agentrt.base.model.MessageInfo;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Map;;
 
 import com.winning.ihs.agentrt.msg.core.ChatMessage;
 import com.winning.ihs.agentrt.base.model.MessagePart;
@@ -63,34 +62,34 @@ public class MessageService {
         persistence.deleteMessagesBySession(sessionId);
     }
 
-    public void flushSessionToDb(String sessionId) {
-        persistence.flushSessionToDb(sessionId);
-    }
+    // ===== 委托给 MessageCacheManager（cache-aside，回源 loader 注入持久化层） =====
 
-    // ===== 委托给 MessageCacheManager =====
-
+    /** 读取会话消息（cache-aside，miss 回源 DB）；返回只读视图。 */
     public List<ChatMessage> getMessages(String sessionId) {
-        return cacheManager.getMessages(sessionId);
+        return cacheManager.getMessages(sessionId, persistence::getMessagesFromDb);
     }
 
+    /** 获取会话的可变内部列表（cache-aside 回源）；供内部写穿透场景使用。 */
     public List<ChatMessage> getOrCreateSessionMessages(String sessionId) {
-        return cacheManager.getOrCreateSessionMessages(sessionId);
+        return cacheManager.loadOrCreate(sessionId, persistence::getMessagesFromDb);
     }
 
     /**
-     * 替换会话的全部消息列表 — 委托给 MessageCacheManager。
-     * 同时触发 DB 同步（调用 MessagePersistenceService.replaceSessionMessages）。
+     * 替换会话的全部消息列表 — 先持久化（事务内删旧+写新），成功后再更新缓存，
+     * 避免 DB 中途失败时缓存被污染（先库后缓存）。
      */
     public void replaceMessages(String sessionId, List<ChatMessage> newMessages) {
-        cacheManager.replaceMessages(sessionId, newMessages);
         persistence.replaceSessionMessages(sessionId, newMessages);
+        cacheManager.replaceMessages(sessionId, newMessages);
     }
 
-    public void loadSessionToCache(String sessionId) {
-        cacheManager.loadSessionToCache(sessionId, persistence);
+    /** 缓存运行统计（命中率/淘汰数等），用于可观测性。 */
+    public com.github.benmanes.caffeine.cache.stats.CacheStats getCacheStats() {
+        return cacheManager.stats();
     }
 
-    public Map<String, List<ChatMessage>> getMessageCache() {
-        return cacheManager.getCache();
+    /** 当前缓存的会话数。 */
+    public long getCachedSessionCount() {
+        return cacheManager.size();
     }
 }

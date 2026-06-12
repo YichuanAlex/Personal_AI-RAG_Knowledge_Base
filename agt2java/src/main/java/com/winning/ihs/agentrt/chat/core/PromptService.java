@@ -63,11 +63,6 @@ public class PromptService {
         return mainLoopRunner.getPromptStates();
     }
 
-    /** 获取消息存储 */
-    public Map<String, List<ChatMessage>> getMessageStore() {
-        return MessageService.INSTANCE.getMessageCache();
-    }
-
     /** 列出会话消息 */
     public List<ChatMessage> getMessages(String sessionId) {
         return MessageService.INSTANCE.getMessages(sessionId);

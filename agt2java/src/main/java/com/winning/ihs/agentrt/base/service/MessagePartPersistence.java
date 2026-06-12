@@ -62,7 +62,7 @@ class MessagePartPersistence {
             MapperHolder.INSTANCE.messageMapper.deletePart(partId);
         }
         if (cacheManager != null) {
-            List<ChatMessage> msgs = cacheManager.getCache().get(sessionId);
+            List<ChatMessage> msgs = cacheManager.peek(sessionId);
             if (msgs != null) {
                 for (ChatMessage msg : msgs) {
                     if (msg.getInfo().getId().equals(messageId)) {
@@ -98,7 +98,7 @@ class MessagePartPersistence {
         }
         String sessionId = part.getSessionID();
         String messageId = part.getMessageID();
-        List<ChatMessage> msgs = cacheManager.getCache().get(sessionId);
+        List<ChatMessage> msgs = cacheManager.peek(sessionId);
         if (msgs == null) {
             return;
         }

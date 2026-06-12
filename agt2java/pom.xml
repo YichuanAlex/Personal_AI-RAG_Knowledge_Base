@@ -101,6 +101,18 @@
             <optional>true</optional>
         </dependency>
 
+        <!-- Caffeine 本地缓存（消息会话热缓存：有界 + TTL + 命中率统计） -->
+        <dependency>
+            <groupId>com.github.ben-manes.caffeine</groupId>
+            <artifactId>caffeine</artifactId>
+        </dependency>
+
+        <!-- Caffeine 本地缓存（消息会话热缓存：有界 + TTL + 命中率统计） -->
+        <dependency>
+            <groupId>com.github.ben-manes.caffeine</groupId>
+            <artifactId>caffeine</artifactId>
+        </dependency>
+
         <!-- SnakeYAML (读取 agentrt.yaml 自定义配置) -->
         <dependency>
             <groupId>org.yaml</groupId>

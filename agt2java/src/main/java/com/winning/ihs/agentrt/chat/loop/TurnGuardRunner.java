@@ -1,0 +1,93 @@
+package com.winning.ihs.agentrt.chat.loop;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import com.winning.ihs.agentrt.core.config.AgentRTProp;
+import com.winning.ihs.agentrt.chat.handler.AfterLoopResult;
+import com.winning.ihs.agentrt.chat.input.SessionProcessInput;
+import com.winning.ihs.agentrt.chat.state.ProcessorContext;
+import com.winning.ihs.agentrt.sess.content.PlanTransitionStore;
+import com.winning.ihs.agentrt.sess.content.SessionTodo;
+import com.winning.ihs.agentrt.msg.core.ChatMessage;
+
+import org.springframework.ai.chat.messages.UserMessage;
+
+/**
+ * 轮次守卫 — Plan nudge 与 Todo nudge 两大守卫逻辑，
+ * 防止模型遗漏 todo_add 或过早声称批量完成。
+ */
+public class TurnGuardRunner {
+    private static final Logger log = LoggerFactory.getLogger(TurnGuardRunner.class);
+
+    /** 守卫执行结果 */
+    public record GuardResult(AfterLoopResult afterLoopResult) {}
+
+    /** 运行 Plan nudge + Todo nudge，返回最终的 AfterLoopResult */
+    public static GuardResult runNudges(String sessionId, String agentName,
+                                         ChatMessage assistantMessage,
+                                         ProcessorContext ctx,
+                                         AfterLoopResult currentResult,
+                                         SessionProcessInput processInput,
+                                         String userText) {
+        AfterLoopResult result = currentResult;
+
+        // Plan turn nudge
+        String planAgentKey = assistantMessage.getInfo().getAgent() != null
+                ? assistantMessage.getInfo().getAgent() : agentName;
+        String rememberedOriginAgent = PlanTransitionStore.peekOriginAgent(sessionId);
+        boolean enteredViaPlanEnter = rememberedOriginAgent != null && !rememberedOriginAgent.isBlank();
+        if (PlanTurnGuard.isPlanAgent(planAgentKey)
+                && enteredViaPlanEnter
+                && !ctx.isSuspended()
+                && result != AfterLoopResult.SUSPEND
+                && !PlanTurnGuard.isConversationalOnly(userText)
+                && !PlanTurnGuard.hasSuccessfulTodoWrite(assistantMessage)
+                && ctx.getPlanTodoNudgeCount() < PlanTurnGuard.maxTodoNudgesPerTurn()) {
+            String lang = AgentRTProp.INSTANCE.getLanguage() == null ? "en" : AgentRTProp.INSTANCE.getLanguage();
+            log.info("Plan turn missing todo_add for session {}, running one finalize pass (nudgeCount={})",
+                    sessionId, ctx.getPlanTodoNudgeCount());
+            ctx.incrementPlanTodoNudgeCount();
+            ctx.setNudgeMessage(new UserMessage(PlanTurnGuard.todoDeliverableReminder(lang)));
+            assistantMessage.getInfo().setFinish(null);
+            result = SessionProcessor.process(processInput);
+        }
+
+        // Todo execution nudge
+        String lang = AgentRTProp.INSTANCE.getLanguage() == null ? "en" : AgentRTProp.INSTANCE.getLanguage();
+        TodoTurnGuard.ExecutionPrompt executionPrompt = TodoTurnGuard.parseExecutionPrompt(userText);
+        if (executionPrompt != null
+                && !ctx.isSuspended()
+                && result != AfterLoopResult.SUSPEND
+                && TodoTurnGuard.shouldNudgeForPrematureBatchCompletion(
+                        sessionId, userText, assistantMessage, ctx.isSuspended(), ctx.getTodoExecutionNudgeCount())) {
+            log.info("Todo execution turn claimed batch completion prematurely for session {}, nudgeCount={}",
+                    sessionId, ctx.getTodoExecutionNudgeCount());
+            ctx.incrementTodoExecutionNudgeCount();
+            ctx.setNudgeMessage(new UserMessage(
+                    TodoTurnGuard.prematureBatchCompletionReminder(lang, executionPrompt)));
+            assistantMessage.getInfo().setFinish(null);
+            result = SessionProcessor.process(processInput);
+        }
+
+        // Todo completion safety net
+        if (executionPrompt != null
+                && !ctx.isSuspended()
+                && TodoTurnGuard.isSuccessfulExecutionFinish(assistantMessage.getInfo().getFinish(), ctx.isSuspended())
+                && executionPrompt.todoContent() != null
+                && !executionPrompt.todoContent().isBlank()) {
+            SessionTodo.UpdateResult completion = TodoTurnGuard.tryCompleteMatchingInProgressTodo(
+                    sessionId, executionPrompt.todoContent());
+            if (completion.isOk()) {
+                log.info("Todo execution end-turn safety net marked in_progress todo completed for session {}",
+                        sessionId);
+            } else if (!"no in_progress todo".equals(completion.getError())
+                    && !"in_progress content mismatch".equals(completion.getError())) {
+                log.warn("Todo execution end-turn safety net skipped for session {}: {}",
+                        sessionId, completion.getError());
+            }
+        }
+
+        return new GuardResult(result);
+    }
+}
