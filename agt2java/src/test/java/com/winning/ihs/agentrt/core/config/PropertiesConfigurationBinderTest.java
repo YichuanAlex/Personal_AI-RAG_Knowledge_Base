@@ -61,6 +61,25 @@ class PropertiesConfigurationBinderTest {
     }
 
     @Test
+    void bindsCompactionKebabSections() {
+        // 回归：kebab 段名（auto-compact / tool-budget / memory-flush）此前整段静默丢失，
+        // 导致 auto-compact-buffer 配置无效 → threshold 钳 0 → 每轮误判溢出（压缩风暴）
+        var env = new MockEnvironment()
+                .withProperty("agentrt.compaction.auto-compact.auto-compact-buffer", "0")
+                .withProperty("agentrt.compaction.auto-compact.tail-protection", "9")
+                .withProperty("agentrt.compaction.tool-budget.max-result-chars", "12345")
+                .withProperty("agentrt.compaction.memory-flush.enabled", "true")
+                .withProperty("agentrt.compaction.overflow.pre-check-ratio", "0.5");
+        AgentRTProp props = AgentRTPropTestSupport.newEmpty();
+        PropertiesConfigurationBinder.bind(env, props);
+        assertThat(props.getCompaction().getAutoCompact().getAutoCompactBuffer()).isEqualTo(0);
+        assertThat(props.getCompaction().getAutoCompact().getTailProtection()).isEqualTo(9);
+        assertThat(props.getCompaction().getToolBudget().getMaxResultChars()).isEqualTo(12345);
+        assertThat(props.getCompaction().getMemoryFlush().isEnabled()).isTrue();
+        assertThat(props.getCompaction().getOverflow().getPreCheckRatio()).isEqualTo(0.5);
+    }
+
+    @Test
     void bundlesKeyDoesNotPopulateBundleList() {
         var env = new MockEnvironment()
                 .withProperty("agentrt.bundles[0].name", "legacy-bundle");

@@ -71,7 +71,7 @@ class L5PtlEmergencyHandlerTest {
     class FoldLargeBlocks {
 
         @Test
-        @DisplayName("超过 5000 字符的文本块 → 折叠为 [已折叠: 原文 N 字符]")
+        @DisplayName("超过 5000 字符的文本块 → 折叠并保留 head/tail 片段")
         void foldTextExceedingThreshold() {
             ChatMessage largeMsg = buildLargeTextMessage(MessageInfo.MessageType.USER, "msg_large", 6000);
             ChatMessage normalMsg = buildMessage(MessageInfo.MessageType.USER, "msg_normal", "hello");
@@ -82,13 +82,16 @@ class L5PtlEmergencyHandlerTest {
 
             assertThat(result.isFatal()).isFalse();
 
-            // 检查折叠后的消息列表中包含 "[已折叠: 原文 6000 字符]"
+            // 折叠后应包含折叠标记，且保留头部片段（不再是纯占位替换）
             boolean hasFoldMarker = false;
             for (ChatMessage msg : result.getMessages()) {
                 for (MessagePart part : msg.getParts()) {
-                    if (part.getText() != null && part.getText().startsWith("[已折叠:")) {
-                        assertThat(part.getText()).isEqualTo("[已折叠: 原文 6000 字符]");
+                    if (part.getText() != null && part.getText().contains("[已折叠: 原文 6000 字符]")) {
                         hasFoldMarker = true;
+                        assertThat(part.getText().length())
+                                .as("折叠后应保留 head/tail 片段而非纯占位")
+                                .isGreaterThan("[已折叠: 原文 6000 字符]".length());
+                        assertThat(part.getText().length()).isLessThan(6000);
                     }
                 }
             }
@@ -140,8 +143,16 @@ class L5PtlEmergencyHandlerTest {
                     .anyMatch(m -> m.getInfo().getType() == MessageInfo.MessageType.SYSTEM);
             assertThat(hasSystem).isTrue();
 
-            // 保留的消息数 = 1(system) + 5(recent) = 6
-            assertThat(result.getMessages().size()).isEqualTo(6);
+            // 保留的消息数 = 1(system) + 1(丢弃段摘要) + 5(recent) = 7
+            assertThat(result.getMessages().size()).isEqualTo(7);
+
+            // 丢弃段摘要应包含被丢弃消息的首部片段
+            boolean hasDigest = result.getMessages().stream()
+                    .anyMatch(m -> m.getParts() != null && m.getParts().stream()
+                            .anyMatch(p -> p.getText() != null
+                                    && p.getText().contains("[紧急压缩·历史摘要]")
+                                    && p.getText().contains("user 1")));
+            assertThat(hasDigest).as("应生成含被丢弃消息片段的摘要").isTrue();
         }
 
         @Test

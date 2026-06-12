@@ -510,6 +510,48 @@ class CompactionPipelineTest {
         assertEquals(EntryPoint.POST_CHECK, postCheckResult.getEntryPoint());
     }
 
+    // ==== 9b. L4 sanity check 集成 ====
+
+    @Test
+    void execute_l4SanityCheck_revertsWhenCompactionIncreasesTokens() {
+        // 模拟 L4 摘要越压越大：返回输入的两倍消息列表
+        L4AutoCompactHandler inflatingL4 = new L4AutoCompactHandler() {
+            @Override
+            public List<ChatMessage> execute(List<ChatMessage> messages, CompactionConfig config, String sessionId) {
+                List<ChatMessage> doubled = new ArrayList<>(messages);
+                doubled.addAll(messages);
+                return doubled;
+            }
+        };
+
+        CompactPipeline pipeline = new CompactPipeline(null, null, null,
+                inflatingL4, null, new L5PtlEmergencyHandler(), null, null, null);
+
+        // 足够大的消息集确保穿过 L1-L3 并到达 L4
+        List<ChatMessage> messages = buildLargeMessageList(500, "L4回退");
+        int inputSize = messages.size();
+
+        PipelineResult result = pipeline.execute(messages, defaultConfig,
+                EntryPoint.PRE_CHECK, "glm-5.1", "sess_test");
+
+        assertNotNull(result.getResultMessages());
+        assertTrue(result.getLayerReached() >= 4,
+                "应到达 L4 层以验证 sanity check");
+        // sanity check 应拒绝膨胀后的 L4 输出（2× 条数），不应原样返回 doubled 列表
+        assertTrue(result.getResultMessages().size() < inputSize * 2,
+                "L4 膨胀后应被 sanity check 回退，结果消息数不应翻倍");
+        int doubledTokens = L0TokenEstimatorV2.estimateTokens(duplicateMessages(messages));
+        int resultTokens = L0TokenEstimatorV2.estimateTokens(result.getResultMessages());
+        assertTrue(resultTokens < doubledTokens,
+                "回退后 token 估算应低于 L4 膨胀版本");
+    }
+
+    private List<ChatMessage> duplicateMessages(List<ChatMessage> messages) {
+        List<ChatMessage> doubled = new ArrayList<>(messages);
+        doubled.addAll(messages);
+        return doubled;
+    }
+
     // ==== 10. PipelineResult 验证 ====
 
     @Test

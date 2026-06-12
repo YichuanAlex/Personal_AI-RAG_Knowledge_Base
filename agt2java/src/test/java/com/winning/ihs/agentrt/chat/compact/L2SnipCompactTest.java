@@ -139,11 +139,12 @@ class L2SnipCompactTest {
     class HardTrimTests {
 
         @Test
-        @DisplayName("占比≥50%时硬清除，删除工具结果块")
-        void hardTrimRemovesToolBlock() {
+        @DisplayName("占比≥50%时硬清除，工具结果替换为头部片段+清除标记")
+        void hardTrimKeepsHeadAndMarker() {
             // 文本100字符，工具输出300字符 → 300/400=75%≥50%
             String text = repeat("A", 100);
             String toolOutput = repeat("B", 300);
+            snipConfig.setHardTrimKeepChars(50);
 
             // 构造4条assistant，第1条会被裁剪（不在protectedRecent=3范围）
             List<ChatMessage> messages = new ArrayList<>();
@@ -158,10 +159,16 @@ class L2SnipCompactTest {
             L2SnipCompact.L2SnipResult result = snip.compact(messages, 1000, 5000);
 
             assertEquals(1, result.getSnippedCount());
-            // 硬清除后工具结果块被删除，只剩文本部分
+            // 硬清除后工具结果块保留：头部片段 + 清除标记（不再整块删除）
             ChatMessage compacted = result.getCompactedMessages().get(1);
-            assertEquals(1, compacted.getParts().size());
-            assertEquals(MsgPartType.TEXT, compacted.getParts().get(0).getType());
+            assertEquals(2, compacted.getParts().size());
+            MessagePart toolPart = compacted.getParts().stream()
+                    .filter(p -> p.getType() == MsgPartType.TOOL)
+                    .findFirst().orElseThrow();
+            String output = toolPart.getState().getOutput();
+            assertTrue(output.startsWith(repeat("B", 50)), "应保留头部片段");
+            assertTrue(output.contains("已清除"), "应含清除标记");
+            assertTrue(output.length() < toolOutput.length(), "输出应被压缩");
             assertTrue(result.getTokensSaved() > 0);
         }
 
@@ -374,12 +381,16 @@ class L2SnipCompactTest {
             }
 
             snipConfig.setCacheTtlMinutes(1);
+            snipConfig.setHardTrimKeepChars(50);
             L2SnipCompact snip = new L2SnipCompact(snipConfig, protectedTools);
             L2SnipCompact.L2SnipResult result = snip.compact(messages, 1000, 5000);
 
             assertEquals(1, result.getSnippedCount());
-            assertFalse(result.getCompactedMessages().get(1).getParts().stream()
-                    .anyMatch(p -> p.getType() == MsgPartType.TOOL));
+            // 50% 边界触发硬清除：工具结果保留头部片段 + 清除标记
+            MessagePart toolPart = result.getCompactedMessages().get(1).getParts().stream()
+                    .filter(p -> p.getType() == MsgPartType.TOOL)
+                    .findFirst().orElseThrow();
+            assertTrue(toolPart.getState().getOutput().contains("已清除"));
         }
 
         @Test
@@ -470,14 +481,19 @@ class L2SnipCompactTest {
             }
 
             snipConfig.setCacheTtlMinutes(1);
+            snipConfig.setHardTrimKeepChars(50);
             L2SnipCompact snip = new L2SnipCompact(snipConfig, protectedTools);
             L2SnipCompact.L2SnipResult result = snip.compact(messages, 1000, 5000);
 
             assertEquals(1, result.getSnippedCount());
-            // 硬清除后只剩文本
+            // 硬清除：所有非保护工具结果均替换为头部片段 + 清除标记
             ChatMessage compacted = result.getCompactedMessages().get(1);
-            assertEquals(1, compacted.getParts().size());
-            assertEquals(MsgPartType.TEXT, compacted.getParts().get(0).getType());
+            assertEquals(3, compacted.getParts().size());
+            long trimmedTools = compacted.getParts().stream()
+                    .filter(p -> p.getType() == MsgPartType.TOOL)
+                    .filter(p -> p.getState().getOutput().contains("已清除"))
+                    .count();
+            assertEquals(2, trimmedTools, "search 与 execute 两个工具结果都应被硬清除截断");
         }
 
         @Test

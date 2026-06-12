@@ -25,12 +25,13 @@ import com.winning.ihs.agentrt.base.agtdto.SessionUpdateRequest;
 import com.winning.ihs.agentrt.base.model.Result;
 import com.winning.ihs.agentrt.base.model.Session;
 import com.winning.ihs.agentrt.base.service.SessionService;
+import com.winning.ihs.agentrt.chat.compact.PipelineResult;
+import com.winning.ihs.agentrt.chat.loop.CompactBridge;
 import com.winning.ihs.agentrt.chat.core.PromptService;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.sess.content.SessionTodo;
 import com.winning.ihs.agentrt.sess.flow.RevertInput;
 import com.winning.ihs.agentrt.sess.flow.RevertMarker;
-import com.winning.ihs.agentrt.sess.flow.SessionCompaction;
 import com.winning.ihs.agentrt.sess.flow.SessionDiffEvent;
 import com.winning.ihs.agentrt.sess.flow.SessionRevert;
 import com.winning.ihs.agentrt.sess.state.SessionStateTracker;
@@ -297,8 +298,11 @@ public class SessionController {
             modelID = AgentRTProp.INSTANCE.getModel() != null
                     ? AgentRTProp.INSTANCE.getModel() : "glm-5.1";
         }
-        SessionCompaction.INSTANCE.createCompactionTask(sessionID);
-        return Result.success(true);
+        PipelineResult pr = CompactBridge.INSTANCE.runPostCheckCompaction(sessionID, modelID);
+        if (pr != null && pr.isFatal()) {
+            return Result.error(500, "Compaction failed: context overflow cannot be recovered");
+        }
+        return Result.success(pr != null);
     }
 
     /**

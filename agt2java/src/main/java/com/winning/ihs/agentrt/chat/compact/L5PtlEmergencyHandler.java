@@ -34,18 +34,24 @@ public class L5PtlEmergencyHandler {
     /** 折叠替换文本模板 */
     private static final String FOLD_TEMPLATE = "[已折叠: 原文 %d 字符]";
 
+    /** 折叠时保留的头部字符数（保事实，见保真度评估：纯占位折叠导致 QA 保真率 0%） */
+    private static final int FOLD_KEEP_HEAD = 400;
+
+    /** 折叠时保留的尾部字符数 */
+    private static final int FOLD_KEEP_TAIL = 200;
+
     /**
      * 紧急降级核心方法 — 处理 PTL 错误后的应急压缩。
      *
      * @param messages        原始消息列表
      * @param config          L5 紧急降级配置
-     * @param modelTokenLimit 模型的 token 上限
+     * @param tokenThreshold 溢出阈值（modelLimit×ratio − buffer），压缩后 token 须低于此值才算恢复
      * @return 紧急降级结果（含是否 FATAL、重试次数、到达层数）
      */
     public L5EmergencyResult handle(List<ChatMessage> messages,
                                   CompactionConfig.EmergencyConfig config,
-                                  int modelTokenLimit) {
-        log.info("[L5] 紧急降级触发, 消息数={}, modelTokenLimit={}", messages.size(), modelTokenLimit);
+                                  int tokenThreshold) {
+        log.info("[L5] 紧急降级触发, 消息数={}, tokenThreshold={}", messages.size(), tokenThreshold);
 
         // 第一步：折叠长文本块
         List<ChatMessage> folded = foldLargeBlocks(messages, config.getFoldThresholdChars());
@@ -55,8 +61,8 @@ public class L5PtlEmergencyHandler {
 
         // 检查是否仍超限
         int estimatedTokens = L0TokenEstimatorV2.estimateTokens(kept);
-        if (estimatedTokens <= modelTokenLimit) {
-            log.info("[L5] 折叠+保留后不再超限, tokens={}, limit={}", estimatedTokens, modelTokenLimit);
+        if (estimatedTokens <= tokenThreshold) {
+            log.info("[L5] 折叠+保留后不再超限, tokens={}, threshold={}", estimatedTokens, tokenThreshold);
             return L5EmergencyResult.ok(kept, 0);
         }
 
@@ -82,9 +88,9 @@ public class L5PtlEmergencyHandler {
 
             log.info("[L5-PTL] 重试第{}次: 丢弃{}条(共{}条), 剩余消息={}, tokens={}, limit={}",
                     retry, discardCount, current.size() + discardCount, current.size(),
-                    estimatedTokens, modelTokenLimit);
+                    estimatedTokens, tokenThreshold);
 
-            if (estimatedTokens <= modelTokenLimit) {
+            if (estimatedTokens <= tokenThreshold) {
                 log.info("[L5-PTL] 重试第{}次后不再超限, 返回 ok", retry);
                 return L5EmergencyResult.ok(current, retry);
             }
@@ -96,7 +102,11 @@ public class L5PtlEmergencyHandler {
     }
 
     /**
-     * 折叠消息中 > threshold 字符的文本块。
+     * 折叠消息中 > threshold 字符的大块内容（TEXT 与 TOOL 输出）。
+     * <p>
+     * 保留 head/tail 片段而非纯占位替换：保真度评估表明纯占位折叠会让
+     * 压缩后上下文的 QA 保真率降为 0%；TOOL 输出此前不折叠，导致工具型
+     * 溢出在 L5 只能靠丢弃消息自救（管道优化.md F2/F3）。
      */
     private List<ChatMessage> foldLargeBlocks(List<ChatMessage> messages, int threshold) {
         List<ChatMessage> result = new ArrayList<>(messages.size());
@@ -109,19 +119,36 @@ public class L5PtlEmergencyHandler {
                 if (part.getType() == MsgPartType.TEXT
                         && part.getText() != null
                         && part.getText().length() > threshold) {
-                    String foldedText = String.format(FOLD_TEMPLATE, part.getText().length());
                     MessagePart foldedPart = MessagePart.builder()
                             .type(MsgPartType.TEXT)
                             .id(part.getId())
                             .sessionID(part.getSessionID())
                             .messageID(part.getMessageID())
-                            .text(foldedText)
+                            .text(foldWithHeadTail(part.getText()))
                             .synthetic(true)
                             .build();
                     newParts.add(foldedPart);
                     foldedAny = true;
                     log.debug("[L5] 折叠文本块: msgId={}, partId={}, 原长度={}",
                             msg.getInfo().getId(), part.getId(), part.getText().length());
+                } else if (part.getType() == MsgPartType.TOOL
+                        && part.getState() != null
+                        && part.getState().getOutput() != null
+                        && part.getState().getOutput().length() > threshold) {
+                    String output = part.getState().getOutput();
+                    MessagePart foldedPart = MessagePart.builder()
+                            .type(MsgPartType.TEXT)
+                            .id(part.getId())
+                            .sessionID(part.getSessionID())
+                            .messageID(part.getMessageID())
+                            .text("[工具 " + (part.getTool() != null ? part.getTool() : "unknown")
+                                    + " 输出] " + foldWithHeadTail(output))
+                            .synthetic(true)
+                            .build();
+                    newParts.add(foldedPart);
+                    foldedAny = true;
+                    log.debug("[L5] 折叠工具输出: msgId={}, partId={}, tool={}, 原长度={}",
+                            msg.getInfo().getId(), part.getId(), part.getTool(), output.length());
                 } else {
                     newParts.add(part);
                 }
@@ -136,7 +163,27 @@ public class L5PtlEmergencyHandler {
     }
 
     /**
+     * 折叠为 head + 标记 + tail，保留首尾关键事实。
+     */
+    private String foldWithHeadTail(String content) {
+        String marker = String.format(FOLD_TEMPLATE, content.length());
+        if (content.length() <= FOLD_KEEP_HEAD + FOLD_KEEP_TAIL) {
+            return marker;
+        }
+        String head = content.substring(0, FOLD_KEEP_HEAD);
+        String tail = content.substring(content.length() - FOLD_KEEP_TAIL);
+        return head + "\n" + marker + "\n" + tail;
+    }
+
+    /** 丢弃段摘要中每条消息保留的首部字符数 */
+    private static final int DIGEST_CHARS_PER_MSG = 120;
+
+    /**
      * 保留最近 N 条消息（包括所有 system 消息）。
+     * <p>
+     * 丢弃旧消息前生成一条"丢弃段摘要"（每条被丢消息首部 120 字符，含工具输出），
+     * 避免上下文断崖式丢失——保真度评估表明纯丢弃使 QA 保真率降为 0%。
+     * 摘要消息位于 system 之后、保留消息之前，PTL 重试时会最先被丢弃（合理降级）。
      */
     private List<ChatMessage> keepRecent(List<ChatMessage> messages, int keepCount) {
         List<ChatMessage> systemMessages = new ArrayList<>();
@@ -149,11 +196,61 @@ public class L5PtlEmergencyHandler {
             }
         }
         int startIdx = Math.max(0, nonSystemMessages.size() - keepCount);
+        List<ChatMessage> dropped = nonSystemMessages.subList(0, startIdx);
         List<ChatMessage> recent = new ArrayList<>(nonSystemMessages.subList(startIdx, nonSystemMessages.size()));
-        List<ChatMessage> result = new ArrayList<>(systemMessages.size() + recent.size());
+        List<ChatMessage> result = new ArrayList<>(systemMessages.size() + recent.size() + 1);
         result.addAll(systemMessages);
+        if (!dropped.isEmpty()) {
+            result.add(buildDroppedDigest(dropped));
+            log.info("[L5] 丢弃段摘要已生成: 覆盖 {} 条被丢弃消息", dropped.size());
+        }
         result.addAll(recent);
         return result;
+    }
+
+    /**
+     * 为被丢弃的消息段生成规则摘要：每条消息取首部片段（TEXT 与 TOOL 输出）。
+     */
+    private ChatMessage buildDroppedDigest(List<ChatMessage> dropped) {
+        StringBuilder sb = new StringBuilder();
+        sb.append("[紧急压缩·历史摘要] 以下为被压缩丢弃的 ").append(dropped.size()).append(" 条历史消息的片段:\n");
+        for (ChatMessage msg : dropped) {
+            String role = msg.getInfo() != null
+                    && msg.getInfo().getType() == MessageInfo.MessageType.USER ? "用户" : "助手";
+            if (msg.getParts() == null) continue;
+            for (MessagePart part : msg.getParts()) {
+                if (part.getType() == MsgPartType.TEXT && part.getText() != null && !part.getText().isBlank()) {
+                    sb.append("- [").append(role).append("] ").append(headOf(part.getText())).append("\n");
+                } else if (part.getType() == MsgPartType.TOOL && part.getState() != null
+                        && part.getState().getOutput() != null && !part.getState().getOutput().isBlank()) {
+                    sb.append("- [工具 ").append(part.getTool() != null ? part.getTool() : "unknown")
+                            .append("] ").append(headOf(part.getState().getOutput())).append("\n");
+                }
+            }
+        }
+
+        String sessionId = dropped.get(0).getInfo() != null
+                ? dropped.get(0).getInfo().getSessionId() : "unknown";
+        Long createdAt = dropped.get(0).getInfo() != null
+                && dropped.get(0).getInfo().getCreatedAt() != null
+                ? dropped.get(0).getInfo().getCreatedAt() : System.currentTimeMillis();
+
+        String msgId = "l5_digest_" + System.nanoTime();
+        MessageInfo info = MessageInfo.infoBuilder()
+                .type(MessageInfo.MessageType.ASSISTANT)
+                .id(msgId).sessionId(sessionId)
+                .createdAt(createdAt).updatedAt(createdAt).build();
+        MessagePart part = MessagePart.builder()
+                .type(MsgPartType.TEXT)
+                .id("part_" + msgId).sessionID(sessionId).messageID(msgId)
+                .text(sb.toString()).synthetic(true).build();
+        return new ChatMessage(info, List.of(part));
+    }
+
+    private String headOf(String content) {
+        String oneLine = content.replace("\n", " ").trim();
+        return oneLine.length() <= DIGEST_CHARS_PER_MSG
+                ? oneLine : oneLine.substring(0, DIGEST_CHARS_PER_MSG) + "…";
     }
 
     /**

@@ -88,19 +88,7 @@ class CompactBridgePreCheckTest {
     }
 
     @Test
-    void runPreCheckIfNeeded_returnsNullWhenUsePipelineDisabled() {
-        compactionConfig.setUsePipeline(false);
-        when(MessageService.INSTANCE.getMessages(SESSION_ID))
-                .thenReturn(List.of(buildTextMessage("overflow candidate")));
-
-        PipelineResult result = CompactBridge.INSTANCE.runPreCheckIfNeeded(SESSION_ID, MODEL_ID);
-
-        assertNull(result);
-    }
-
-    @Test
     void runPreCheckIfNeeded_runsPipelineWhenOverflow() {
-        compactionConfig.setUsePipeline(true);
         // 极低比例使阈值接近 0，任意非空消息即触发 PRE_CHECK
         compactionConfig.getOverflow().setPreCheckRatio(0.001);
 

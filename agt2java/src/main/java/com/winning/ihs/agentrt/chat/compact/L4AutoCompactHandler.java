@@ -60,8 +60,12 @@ public class L4AutoCompactHandler {
         double summaryRatio = autoConfig.getSummaryRatio();
         int tailProtection = autoConfig.getTailProtection();
 
+        // 消息数少于尾保时不再原样返回：走到 L4 必已超限（少消息大 payload 场景），
+        // 原样返回会击穿到 L5 紧急降级（评估 F1）。改为缩小尾保继续摘要。
         if (messages.size() <= tailProtection) {
-            return new ArrayList<>(messages);
+            tailProtection = Math.max(1, messages.size() / 2);
+            log.info("[L4] 消息数 {} ≤ 尾保 {}，缩小尾保至 {} 继续摘要",
+                    messages.size(), autoConfig.getTailProtection(), tailProtection);
         }
 
         int summaryEndIndex = (int) Math.ceil(messages.size() * summaryRatio);
@@ -118,15 +122,24 @@ public class L4AutoCompactHandler {
     }
 
     /**
-     * 生成摘要文本：优先 LLM，失败时降级规则摘要。
+     * 生成摘要文本：优先 LLM（带业务超时），失败/超时降级规则摘要。
+     * <p>
+     * L4 在 PRE_CHECK 路径同步阻塞 turn 启动，HTTP 层超时（fetchTimeout 300s）过长，
+     * 故加业务级超时（llmTimeoutMs，默认 30s），超时即降级规则摘要，后台调用结果丢弃。
      */
     private String generateSummaryText(List<ChatMessage> toSummarize, CompactionConfig config) {
         CompactionConfig.AutoCompactConfig autoConfig = config.getAutoCompact();
         if (autoConfig.isUseLlmSummary()) {
             try {
-                String llmSummary = llmSummarizer.summarize(toSummarize);
+                java.util.concurrent.CompletableFuture<String> future =
+                        java.util.concurrent.CompletableFuture.supplyAsync(
+                                () -> llmSummarizer.summarize(toSummarize));
+                String llmSummary = future.get(
+                        autoConfig.getLlmTimeoutMs(), java.util.concurrent.TimeUnit.MILLISECONDS);
                 log.info("[L4] CompactionAgent LLM 摘要成功, 消息数={}", toSummarize.size());
                 return llmSummary;
+            } catch (java.util.concurrent.TimeoutException e) {
+                log.warn("[L4] LLM 摘要超时（>{}ms），降级规则摘要", autoConfig.getLlmTimeoutMs());
             } catch (Exception e) {
                 log.warn("[L4] LLM 摘要失败，降级规则摘要: {}", e.getMessage());
             }

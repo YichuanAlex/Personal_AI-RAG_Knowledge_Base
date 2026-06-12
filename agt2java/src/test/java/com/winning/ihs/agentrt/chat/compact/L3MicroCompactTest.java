@@ -28,7 +28,7 @@ class L3MicroCompactTest {
     @BeforeEach
     void setUp() {
         microConfig = new CompactionConfig.MicroConfig();
-        // 默认: gapThresholdMinutes=60, compactableThreshold=5, keepCompactable=5
+        // 默认: gapThresholdMinutes=60, compactableThreshold=10, keepCompactable=5
     }
 
     // ===== 辅助方法 =====
@@ -139,14 +139,14 @@ class L3MicroCompactTest {
         @Test
         @DisplayName("compactable数量≥threshold时触发折叠")
         void countTriggerFoldsOldToolResults() {
-            // compactableThreshold=5, keepCompactable=5
-            // 创建7条assistant，每条1个compactable → 7个compactable
-            // 触发后保留最近5条，折叠前2条
+            // compactableThreshold=10, keepCompactable=5
+            // 创建12条assistant，每条1个compactable → 12个compactable
+            // 触发后保留最近5条，折叠前7条
             List<ChatMessage> messages = new ArrayList<>();
             long baseTime = System.currentTimeMillis() - 30 * 60_000L;
             messages.add(buildUserMsg("u0", baseTime));
 
-            for (int i = 0; i < 7; i++) {
+            for (int i = 0; i < 12; i++) {
                 // 间隔短（不触发时间条件），只触发计数条件
                 messages.add(buildAssistantMsgWithTool("a" + i, "search",
                         repeat("X", 500), baseTime + i * 60_000L));
@@ -155,8 +155,8 @@ class L3MicroCompactTest {
             L3MicroCompact mc = new L3MicroCompact(microConfig);
             L3MicroCompactResult result = mc.compact(messages, 1000, 5000);
 
-            // 折叠2条（7-5=2）
-            assertTrue(result.getFoldedCount() >= 2);
+            // 折叠7条（12-5=7）
+            assertTrue(result.getFoldedCount() >= 7);
             assertTrue(result.getTokensSaved() > 0);
 
             // 检查是否有摘要格式的工具结果
@@ -177,13 +177,15 @@ class L3MicroCompactTest {
         @Test
         @DisplayName("compactable数量≤keepCompactable时不折叠")
         void noFoldWhenCompactableWithinKeepLimit() {
-            // compactableThreshold=5, keepCompactable=5
-            // 5个compactable ≥5 触发，但 ≤ keepCompactable(5)，不折叠
+            // compactableThreshold=10, keepCompactable=5
+            // 10个compactable 触发，但 ≤ keepCompactable(5) 时不折叠（需恰好等于 keep 边界）
+            microConfig.setCompactableThreshold(10);
+            microConfig.setKeepCompactable(10);
             List<ChatMessage> messages = new ArrayList<>();
             long baseTime = System.currentTimeMillis() - 30 * 60_000L;
             messages.add(buildUserMsg("u0", baseTime));
 
-            for (int i = 0; i < 5; i++) {
+            for (int i = 0; i < 10; i++) {
                 messages.add(buildAssistantMsgWithTool("a" + i, "search",
                         repeat("X", 200), baseTime + i * 60_000L));
             }

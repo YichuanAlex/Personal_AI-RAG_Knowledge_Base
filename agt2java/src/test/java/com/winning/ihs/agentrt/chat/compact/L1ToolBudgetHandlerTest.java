@@ -146,21 +146,23 @@ class L1ToolBudgetHandlerTest {
         CompactionConfig.ToolBudgetConfig budgetConfig = defaultConfig.getToolBudget();
         int maxResultChars = budgetConfig.getMaxResultChars();
         double maxResultRatio = budgetConfig.getMaxResultRatio();
+        int modelTokenLimit = 128000;
+        int maxAllowedChars = Math.min(maxResultChars,
+                (int) (modelTokenLimit * maxResultRatio * 4));
 
-        // 生成超过 maxResultChars 的工具结果
-        String hugeOutput = "A".repeat(maxResultChars + 1000);
+        // 生成超过窗口比例红线的工具结果
+        String hugeOutput = "A".repeat(maxAllowedChars + 1000);
         List<ChatMessage> messages = List.of(buildToolMessage("search", hugeOutput));
 
-        List<ChatMessage> result = handler.execute(messages, defaultConfig);
+        List<ChatMessage> result = handler.execute(messages, defaultConfig, modelTokenLimit);
 
         assertEquals(1, result.size());
         ChatMessage resultMsg = result.get(0);
         MessagePart toolPart = resultMsg.getParts().get(0);
 
         assertTrue(toolPart.getState().getOutput().contains("truncated"));
-        int truncatedLen = (int) (hugeOutput.length() * maxResultRatio);
-        assertTrue(toolPart.getState().getOutput().length() > truncatedLen); // 加上后缀模板文本
-        assertTrue(toolPart.getState().getOutput().startsWith(hugeOutput.substring(0, truncatedLen)));
+        assertTrue(toolPart.getState().getOutput().length() > maxAllowedChars);
+        assertTrue(toolPart.getState().getOutput().startsWith(hugeOutput.substring(0, maxAllowedChars)));
     }
 
     @Test
@@ -178,12 +180,15 @@ class L1ToolBudgetHandlerTest {
     }
 
     @Test
-    void execute_exactMaxResultChars_notTruncated() {
-        int maxResultChars = defaultConfig.getToolBudget().getMaxResultChars();
-        String exactOutput = "B".repeat(maxResultChars);
+    void execute_exactMaxAllowedChars_notTruncated() {
+        int modelTokenLimit = 128000;
+        double maxResultRatio = defaultConfig.getToolBudget().getMaxResultRatio();
+        int maxAllowedChars = Math.min(defaultConfig.getToolBudget().getMaxResultChars(),
+                (int) (modelTokenLimit * maxResultRatio * 4));
+        String exactOutput = "B".repeat(maxAllowedChars);
         List<ChatMessage> messages = List.of(buildToolMessage("exact", exactOutput));
 
-        List<ChatMessage> result = handler.execute(messages, defaultConfig);
+        List<ChatMessage> result = handler.execute(messages, defaultConfig, modelTokenLimit);
 
         assertFalse(result.get(0).getParts().get(0).getState().getOutput().contains("truncated"));
     }

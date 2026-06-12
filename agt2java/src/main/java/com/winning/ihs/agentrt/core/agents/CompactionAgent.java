@@ -14,8 +14,12 @@ public class CompactionAgent {
 
     private static final String PROMPT_EN = // 英文提示词：对话压缩摘要规则
             "Summarize what was done in this conversation. Write like a pull request description.\n\n" +
+            "Output two sections:\n" +
+            "1. Key Facts — a bullet list preserving every concrete fact verbatim: file names, class/method names, " +
+            "configuration values, numeric metrics, ports, versions, thresholds, and technology choices/decisions. " +
+            "Never paraphrase numbers or identifiers.\n" +
+            "2. Summary — 3-5 sentences describing the changes made.\n\n" +
             "Rules:\n" +
-            "- 2-3 sentences max\n" +
             "- Describe the changes made, not the process\n" +
             "- Do not mention running tests, builds, or other validation steps\n" +
             "- Do not explain what the user asked for\n" +
@@ -26,8 +30,11 @@ public class CompactionAgent {
 
     private static final String PROMPT_ZH = // 中文提示词：对话压缩摘要规则
             "总结本次对话中完成的工作。像 Pull Request 描述那样写。\n\n" +
+            "输出两个部分:\n" +
+            "1. 关键事实 — 用列表逐条原样保留所有具体事实：文件名、类/方法名、配置值、数字指标、" +
+            "端口号、版本号、阈值、技术选型/决策。数字和标识符严禁改写或省略。\n" +
+            "2. 摘要 — 3-5 句描述所做的变更。\n\n" +
             "规则:\n" +
-            "- 最多 2-3 句\n" +
             "- 描述所做的变更，而不是过程\n" +
             "- 不要提及运行测试、构建或其他验证步骤\n" +
             "- 不要解释用户要求了什么\n" +

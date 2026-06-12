@@ -36,6 +36,16 @@ public class L1ToolBudgetHandler {
      * @return 截断后的消息列表
      */
     public List<ChatMessage> execute(List<ChatMessage> messages, CompactionConfig config) {
+        int modelTokenLimit = L0TokenEstimatorV2.getModelTokenLimit(null);
+        return execute(messages, config, modelTokenLimit);
+    }
+
+    /**
+     * 执行工具预算截断（按模型窗口比例判定触发）。
+     *
+     * @param modelTokenLimit 模型 token 上限，用于计算 maxResultRatio 对应的字符红线
+     */
+    public List<ChatMessage> execute(List<ChatMessage> messages, CompactionConfig config, int modelTokenLimit) {
         if (messages == null || messages.isEmpty()) {
             return messages != null ? messages : new ArrayList<>();
         }
@@ -47,6 +57,9 @@ public class L1ToolBudgetHandler {
         int maxResultChars = budgetConfig.getMaxResultChars();
         double maxResultRatio = budgetConfig.getMaxResultRatio();
         Set<String> protectedTools = budgetConfig.getProtectedTools();
+        // maxResultRatio 语义：单工具结果占模型窗口的最大比例；约 4 字符/token
+        int maxAllowedByRatio = (int) (modelTokenLimit * maxResultRatio * 4);
+        int maxAllowedChars = Math.min(maxResultChars, Math.max(1, maxAllowedByRatio));
 
         List<ChatMessage> result = new ArrayList<>(messages.size());
         for (ChatMessage msg : messages) {
@@ -67,8 +80,8 @@ public class L1ToolBudgetHandler {
                     }
 
                     String output = part.getState().getOutput();
-                    if (output != null && output.length() > maxResultChars) {
-                        int truncatedLen = (int) (output.length() * maxResultRatio);
+                    if (output != null && output.length() > maxAllowedChars) {
+                        int truncatedLen = maxAllowedChars;
                         String truncated = output.substring(0, truncatedLen)
                                 + String.format(TRUNCATION_SUFFIX_TEMPLATE, output.length(), truncatedLen);
 

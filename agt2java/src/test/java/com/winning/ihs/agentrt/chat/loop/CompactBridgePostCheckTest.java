@@ -72,19 +72,7 @@ class CompactBridgePostCheckTest {
     }
 
     @Test
-    void runPostCheckCompaction_returnsNullWhenUsePipelineDisabled() {
-        compactionConfig.setUsePipeline(false);
-        when(MessageService.INSTANCE.getMessages(SESSION_ID))
-                .thenReturn(List.of(buildTextMessage("overflow candidate")));
-
-        PipelineResult result = CompactBridge.INSTANCE.runPostCheckCompaction(SESSION_ID, MODEL_ID);
-
-        assertNull(result);
-    }
-
-    @Test
-    void runPostCheckCompaction_runsPipelineWhenUsePipelineEnabled() {
-        compactionConfig.setUsePipeline(true);
+    void runPostCheckCompaction_runsPipeline() {
         List<ChatMessage> overflowMessages = buildMessagesWithLargeToolResult();
         when(MessageService.INSTANCE.getMessages(SESSION_ID)).thenReturn(overflowMessages);
 

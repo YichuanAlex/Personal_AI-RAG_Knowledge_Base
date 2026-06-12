@@ -93,23 +93,31 @@ class L4AutoCompactHandlerTest {
     }
 
     @Test
-    void execute_smallMessageList_withinTailProtection() {
-        // tailProtection=20, 10条消息 <= 20 → 直接返回原列表
+    void execute_smallMessageList_shrinksTailAndStillSummarizes() {
+        // 走到 L4 必已超限：10条 ≤ tailProtection(20) → 尾保缩小为 10/2=5 继续摘要
+        // summaryEnd = ceil(10*0.7)=7 > tailStart(10-5=5) → 调整为5
+        // 结果 = 1条摘要 + 5条尾部 = 6条
         List<ChatMessage> messages = buildMessageList(10);
         List<ChatMessage> result = handler.execute(messages, config, "sess_test");
-        assertEquals(10, result.size());
-        // 返回的是新列表，但内容相同
-        for (int i = 0; i < messages.size(); i++) {
-            assertEquals(messages.get(i), result.get(i));
+        assertEquals(6, result.size());
+        // 首条为摘要消息
+        boolean hasCompact = result.get(0).getParts().stream()
+                .anyMatch(p -> p.getType() == MsgPartType.COMPACT);
+        assertTrue(hasCompact, "少消息场景也应生成摘要，避免击穿 L5");
+        // 尾部 5 条与原始一致
+        for (int i = 0; i < 5; i++) {
+            assertEquals(messages.get(5 + i), result.get(1 + i));
         }
     }
 
     @Test
-    void execute_exactlyTailProtectionSize_returnsOriginal() {
-        // tailProtection=20, 恰好20条 → 直接返回
+    void execute_exactlyTailProtectionSize_shrinksTailAndSummarizes() {
+        // 恰好20条 = tailProtection → 尾保缩小为 10 继续摘要
+        // summaryEnd = ceil(20*0.7)=14 > tailStart(20-10=10) → 调整为10
+        // 结果 = 1条摘要 + 10条尾部 = 11条
         List<ChatMessage> messages = buildMessageList(20);
         List<ChatMessage> result = handler.execute(messages, config, "sess_test");
-        assertEquals(20, result.size());
+        assertEquals(11, result.size());
     }
 
     // ==== 2. 正常摘要压缩 ====

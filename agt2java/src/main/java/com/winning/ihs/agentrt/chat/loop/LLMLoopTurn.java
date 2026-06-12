@@ -59,10 +59,7 @@ public class LLMLoopTurn {
             return MainTurnResult.STOP;
         }
 
-        boolean usePipeline = AgentRTProp.INSTANCE.getCompaction().isUsePipeline();
-        List<ChatMessage> promptMsgs = usePipeline
-                ? CompactService.INSTANCE.getLLMMessages(sessionId)
-                : msgs;
+        List<ChatMessage> promptMsgs = CompactService.INSTANCE.getLLMMessages(sessionId);
         AgentTurnSetup.insertAgentSwitchReminder(input, agentName, agent, promptMsgs);
 
         // 2. 创建 assistant message

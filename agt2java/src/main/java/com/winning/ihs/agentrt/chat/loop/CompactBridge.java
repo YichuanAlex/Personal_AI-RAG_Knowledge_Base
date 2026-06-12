@@ -8,7 +8,9 @@ import com.winning.ihs.agentrt.msg.core.ChatMsgType;
 import com.winning.ihs.agentrt.base.model.MessageInfo;
 import com.winning.ihs.agentrt.base.utils.GlobalBus;
 import com.winning.ihs.agentrt.sess.content.SessionTodo;
-import com.winning.ihs.agentrt.sess.flow.SessionCompaction;
+import com.winning.ihs.agentrt.base.model.MessagePart;
+import com.winning.ihs.agentrt.msg.core.MsgPartType;
+import com.winning.ihs.agentrt.msg.part.ToolState;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -24,8 +26,7 @@ import java.util.*;
  * - runPipeline(): 执行五层压缩管道并替换消息列表
  * - postLoopPrune(): 后循环修剪
  * <p>
- * 所有方法内部先检查 usePipeline 开关：
- * false 时返回 null 或委托旧系统，确保降级兼容。
+ * 所有压缩均写入 CompactService，原始消息不可变。
  */
 @Component
 public class CompactBridge {
@@ -42,8 +43,7 @@ public class CompactBridge {
     /**
      * 检测会话消息是否溢出（超限）。
      * <p>
-     * usePipeline=true 时使用 OverflowDetector（可配置阈值）；
-     * usePipeline=false 时委托旧 SessionCompaction.isOverflow()。
+     * 使用 OverflowDetector（可配置阈值）判定是否超限。
      *
      * @param sessionId    会话 ID
      * @param msgs         消息列表
@@ -65,13 +65,6 @@ public class CompactBridge {
                                String modelId, MessageInfo lastFinished,
                                EntryPoint entryPoint) {
         CompactionConfig config = AgentRTProp.INSTANCE.getCompaction();
-
-        if (!config.isUsePipeline()) {
-            // 旧系统
-            return SessionCompaction.INSTANCE.isOverflow(sessionId, lastFinished, modelId);
-        }
-
-        // 新系统：使用 OverflowDetector
         OverflowDetector detector = new OverflowDetector();
         int modelTokenLimit = L0TokenEstimatorV2.getModelTokenLimit(modelId);
         EntryPoint effectiveEntry = entryPoint != null ? entryPoint : EntryPoint.PRE_CHECK;
@@ -89,11 +82,6 @@ public class CompactBridge {
      * @return PipelineResult（已压缩），或 null（未开启管道 / 未溢出）
      */
     public PipelineResult runPreCheckIfNeeded(String sessionId, String modelId) {
-        CompactionConfig config = AgentRTProp.INSTANCE.getCompaction();
-        if (!config.isUsePipeline()) {
-            return null;
-        }
-
         List<ChatMessage> msgs = CompactService.INSTANCE.getLLMMessages(sessionId);
         if (!isOverflow(sessionId, msgs, modelId, null, EntryPoint.PRE_CHECK)) {
             return null;
@@ -112,11 +100,6 @@ public class CompactBridge {
      * @return PipelineResult（已压缩），或 null（未开启管道）
      */
     public PipelineResult runPostCheckCompaction(String sessionId, String modelId) {
-        CompactionConfig config = AgentRTProp.INSTANCE.getCompaction();
-        if (!config.isUsePipeline()) {
-            return null;
-        }
-
         List<ChatMessage> msgs = CompactService.INSTANCE.getLLMMessages(sessionId);
         log.warn("[POST_CHECK] StepFinish compaction triggered, session={}, running compaction pipeline", sessionId);
         return runPipeline(sessionId, msgs, modelId, EntryPoint.POST_CHECK);
@@ -128,11 +111,6 @@ public class CompactBridge {
      * @return PipelineResult（已压缩），或 null（未开启管道 / 未溢出）
      */
     public PipelineResult runPostCheckIfNeeded(String sessionId, String modelId) {
-        CompactionConfig config = AgentRTProp.INSTANCE.getCompaction();
-        if (!config.isUsePipeline()) {
-            return null;
-        }
-
         List<ChatMessage> msgs = CompactService.INSTANCE.getLLMMessages(sessionId);
         if (!isOverflow(sessionId, msgs, modelId, null, EntryPoint.POST_CHECK)) {
             return null;
@@ -145,22 +123,17 @@ public class CompactBridge {
     /**
      * 执行五层压缩管道，保存压缩上下文，广播 SSE 事件。
      * <p>
-     * usePipeline=false 时返回 null，由调用方降级到旧系统。
-     * 原始消息不再被替换，而是保存到 CompactService 供 LLM 读取路径拼接。
+     * 原始消息不被替换，压缩结果保存到 CompactService 供 getLLMMessages 拼接。
      *
      * @param sessionId  会话 ID
-     * @param msgs       原始消息列表
+     * @param msgs       LLM 可见消息列表
      * @param modelId    模型 ID
      * @param entryPoint 入口类型（PRE_CHECK / POST_CHECK / PTL_ERROR）
-     * @return PipelineResult，或 null（usePipeline=false 时）
+     * @return PipelineResult，异常时可能为 null
      */
     public PipelineResult runPipeline(String sessionId, List<ChatMessage> msgs,
                                        String modelId, EntryPoint entryPoint) {
         CompactionConfig config = AgentRTProp.INSTANCE.getCompaction();
-
-        if (!config.isUsePipeline()) {
-            return null; // 调用方降级到旧系统
-        }
 
         log.info("[Bridge] 开始执行压缩管道: session={}, entryPoint={}, msgs={}, model={}",
                 sessionId, entryPoint, msgs.size(), modelId);
@@ -177,10 +150,8 @@ public class CompactBridge {
                 return result;
             }
 
+            // USER 消息保底已下沉至 CompactPipeline，此处直接使用管道输出
             List<ChatMessage> newMessages = result.getResultMessages();
-
-            // 保证管道输出至少包含一条 USER 消息（L5 等深层压缩可能意外删除）
-            newMessages = ensureUserMessagePreserved(newMessages, msgs);
 
             // 保存压缩上下文到 CompactService（内存立即 + DB 异步）
             CompactContext ctx = CompactContext.fromPipelineResult(result, newMessages);
@@ -202,17 +173,90 @@ public class CompactBridge {
     }
 
     /**
-     * 后循环修剪 — 清理旧的工具输出。
+     * 后循环预防性修剪 — 在 LLM 可见路径上折叠旧工具输出，写入 CompactService，不改原始消息。
      * <p>
-     * 当前阶段无论 usePipeline 是否开启，都委托 SessionCompaction.prune()，
-     * 因为管道本身不包含修剪逻辑（修剪是正交的独立功能）。
+     * 语义对齐旧 prune：保留最近 10 条消息，更早的已完成工具结果替换为占位文本。
      *
      * @param sessionId 会话 ID
-     * @param msgs      消息列表
+     * @param msgs      原始消息列表（仅用于日志，实际处理 getLLMMessages 结果）
      */
     public void postLoopPrune(String sessionId, List<ChatMessage> msgs) {
-        // 修剪逻辑与压缩管道正交，当前统一委托旧系统
-        SessionCompaction.INSTANCE.prune(sessionId, msgs);
+        CompactionConfig config = AgentRTProp.INSTANCE.getCompaction();
+        if (!config.isPrune()) {
+            return;
+        }
+
+        List<ChatMessage> llmMsgs = new ArrayList<>(CompactService.INSTANCE.getLLMMessages(sessionId));
+        if (llmMsgs.size() <= 10) {
+            return;
+        }
+
+        Set<String> protectedTools = config.getToolBudget().getProtectedTools();
+        int keepThreshold = llmMsgs.size() - 10;
+        List<ChatMessage> pruned = new ArrayList<>(llmMsgs.size());
+        boolean changed = false;
+
+        for (int i = 0; i < llmMsgs.size(); i++) {
+            ChatMessage msg = llmMsgs.get(i);
+            if (i >= keepThreshold) {
+                pruned.add(msg);
+                continue;
+            }
+            ChatMessage trimmed = pruneOldToolParts(msg, protectedTools);
+            if (trimmed != msg) {
+                changed = true;
+            }
+            pruned.add(trimmed);
+        }
+
+        if (!changed) {
+            return;
+        }
+
+        int before = L0TokenEstimatorV2.estimateTokens(llmMsgs);
+        int after = L0TokenEstimatorV2.estimateTokens(pruned);
+        if (after >= before) {
+            return;
+        }
+
+        PipelineResult result = new PipelineResult(pruned, 3, EntryPoint.POST_CHECK,
+                before - after, false, null, null, false);
+        CompactContext ctx = CompactContext.fromPipelineResult(result, pruned);
+        CompactService.INSTANCE.save(sessionId, ctx);
+        log.info("[Bridge] 预防性修剪完成: session={}, saved={} tokens, {}→{} msgs",
+                sessionId, before - after, llmMsgs.size(), pruned.size());
+    }
+
+    private ChatMessage pruneOldToolParts(ChatMessage msg, Set<String> protectedTools) {
+        if (msg.getParts() == null || msg.getParts().isEmpty()) {
+            return msg;
+        }
+
+        List<MessagePart> newParts = new ArrayList<>(msg.getParts().size());
+        boolean modified = false;
+
+        for (MessagePart part : msg.getParts()) {
+            if (part.getType() == MsgPartType.TOOL && part.getState() != null
+                    && part.getState().getStatus() == ToolState.ToolStatus.COMPLETED) {
+                String toolName = part.getTool();
+                if (toolName != null && protectedTools.contains(toolName)) {
+                    newParts.add(part);
+                    continue;
+                }
+                String placeholder = "[tool result pruned - " + (toolName != null ? toolName : "tool") + "]";
+                newParts.add(MessagePart.builder()
+                        .type(MsgPartType.TEXT)
+                        .id(part.getId())
+                        .text(placeholder)
+                        .synthetic(true)
+                        .build());
+                modified = true;
+            } else {
+                newParts.add(part);
+            }
+        }
+
+        return modified ? new ChatMessage(msg.getInfo(), newParts) : msg;
     }
 
     /**
