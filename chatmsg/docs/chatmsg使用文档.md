@@ -1,7 +1,7 @@
 # agentrt-chat 使用文档
 
 > **npm 包名**：`agentrt-chat`  
-> **当前版本**：`0.1.0`  
+> **当前版本**：`0.1.1`  
 > **适用对象**：在 Vue 3 应用中嵌入 AgentRT 会话 UI 的前端开发者  
 > **更新日期**：2026-06-12
 
@@ -75,7 +75,7 @@
 本包发布在**公司内部 npm 私服**。推荐用 [nrm](https://github.com/Pana/nrm) 管理源。
 
 ```bash
-npm i agentrt-chat@0.1.0 --registry http://172.16.9.57:8081/repository/npm-group/
+npm i agentrt-chat@0.1.1 --registry http://172.16.9.57:8081/repository/npm-group/
 ```
 
 **peer 依赖**：`vue@^3.5`
