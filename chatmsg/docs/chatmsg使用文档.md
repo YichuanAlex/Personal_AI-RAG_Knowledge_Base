@@ -710,6 +710,7 @@ function onSubmit() {
 | `placeholder` | `string` | — | 输入框占位符 |
 | `showTurnActions` | `boolean` | `false` | 每轮消息底部操作按钮 |
 | `showDiffs` | `boolean` | `false` | 文件变更折叠面板 |
+| `reasoningDisplay` | `"viewport" \| "inline"` | `"viewport"` | 推理过程展示方式：`viewport` 收入可折叠的「推理过程」面板，最终回复独立展示；`inline` 在时间线内平铺过程步骤（无折叠面板） |
 
 ### 标题栏
 

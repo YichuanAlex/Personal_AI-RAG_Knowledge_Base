@@ -63,8 +63,8 @@ export interface AddCommentToContextInput {
 /** 权限请求一次/总是/拒绝 */
 export type PermissionResponse = "once" | "always" | "reject"
 
-/** reasoning 显示模式（跨 turn / 会话 UI 共用） */
-export type ReasoningDisplay = "hidden" | "auto-collapse" | "always"
+/** 推理过程展示布局：viewport=过程视口（默认）；inline=时间线平铺 */
+export type ReasoningDisplay = "viewport" | "inline"
 
 // ===== 应用路由/模式类型（从 demo/types.ts 下沉） =====
 /** 应用运行模式 */

@@ -77,6 +77,7 @@ export class SessionPageEffects {
       this.registerHandoffTerminal()
       this.registerHandoffFiles()
       this.registerTurnBackfill()
+      this.registerSessionStreamScroll()
       this.registerCleanup()
     })
     return () => scope.stop()
@@ -685,6 +686,33 @@ export class SessionPageEffects {
           this.scheduleTurnBackfill()
         },
         { flush: "post" })
+  }
+
+  /** 流式输出期间兜底贴底（配合 ResizeObserver，覆盖节流渲染漏触发） */
+  private registerSessionStreamScroll(): void {
+    let timer: ReturnType<typeof setInterval> | undefined
+    watch(
+      () => {
+        const sid = this.state.persistedSessionId()
+        if (!sid) return false
+        return this.deps.sync.data.session_status[sid]?.type !== "idle"
+      },
+      (busy) => {
+        if (timer) {
+          clearInterval(timer)
+          timer = undefined
+        }
+        if (!busy) return
+        timer = setInterval(() => {
+          if (this.state.autoScroll.userScrolled()) return
+          this.state.autoScroll.forceScrollToBottom()
+        }, 100)
+        onWatcherCleanup(() => {
+          if (timer) clearInterval(timer)
+        })
+      },
+      { immediate: true },
+    )
   }
 
   /** 卸载时取消轮次回填并取消 scrollSpy 帧 */

@@ -105,6 +105,30 @@ export class ZhDictionary {
     "ui.sessionTurn.reasoning.expand": "展开思考过程",
     "ui.sessionTurn.reasoning.collapse": "收起思考过程",
 
+    // ─── 路线 B：过程视口 ───
+    "ui.sessionTurn.process.expand": "展开执行过程",
+    "ui.sessionTurn.process.collapse": "收起执行过程",
+    "ui.sessionTurn.process.title": "推理过程",
+    "ui.sessionTurn.process.phase.awaiting": "思考中",
+    "ui.sessionTurn.process.phase.reasoning": "推理中",
+    "ui.sessionTurn.process.phase.tooling": "正在调用工具",
+    "ui.sessionTurn.process.phase.continuing": "处理中",
+    "ui.sessionTurn.process.subtitlePending": "等待您的操作",
+    "ui.sessionTurn.action.title": "待您确认",
+    "ui.sessionTurn.action.title.confirm": "待您确认",
+    "ui.sessionTurn.action.title.question": "待您回答",
+    "ui.sessionTurn.action.title.permission": "权限确认",
+    "ui.sessionTurn.process.summaryEmpty": "已执行若干步骤",
+    "ui.sessionTurn.activityBand.editFile": "编辑 {{file}}",
+    "ui.sessionTurn.activityBand.editedFiles": "编辑 {{count}} 个文件",
+    "ui.sessionTurn.activityBand.createdFiles": "创建 {{count}} 个文件",
+    "ui.sessionTurn.activityBand.ranCommands": "运行 {{count}} 条命令",
+    "ui.sessionTurn.activityBand.answeredQuestions": "已回答 {{count}} 个问题",
+    "ui.sessionTurn.activityBand.plannedSteps": "规划 {{count}} 个步骤",
+    "ui.sessionTurn.activityBand.runCommand": "运行命令",
+    "ui.sessionTurn.activityBand.skill": "调用技能",
+    "ui.sessionTurn.activityBand.calledSkills": "调用技能 {{count}} 次",
+
     // ─── 补丁操作 ───
     "ui.patch.action.created": "创建",
     "ui.patch.action.deleted": "删除",
@@ -169,6 +193,7 @@ export class ZhDictionary {
     "prompt.toolbar.todo": "待办",
     "prompt.toolbar.subAgent": "子代理",
     "prompt.toolbar.diffFile": "Diff",
+    "prompt.datasource.empty": "数据源",
 
     // ─── 会话 ───
     "session.messages.loading": "正在加载消息…",

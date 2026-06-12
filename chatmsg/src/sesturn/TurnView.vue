@@ -46,15 +46,11 @@
               <AssistantTimelineView
                 :assistant-messages="msg.assistantMessages.value"
                 :final-text-part-i-d="work.responsePartId.value"
-                :reasoning-display="reasoningDisplay"
+                :reasoning-display="props.reasoningDisplay ?? 'viewport'"
                 :working="work.working.value"
                 :error="msg.error.value"
                 :error-display-message="msg.errorDisplayMessage.value"
-              />
-              <ThinkingShimmerView
-                :working="work.working.value"
-                :visible-count="visibleCount"
-                :heading="reasoningHeading"
+                :thinking-heading="reasoningHeading"
               />
               <div class="sr-only" aria-live="polite">
                 {{ !work.working.value && work.displayResponse.value ? work.displayResponse.value : "" }}
@@ -98,9 +94,7 @@
 import { computed } from "vue"
 import type { FileDiff } from "../shared/sdk"
 import { SessionDataContext } from "../session/SessionDataContext"
-import { GlobalSyncContext } from "../runtime/sync/GlobalSyncContext"
 import { useLanguage, languageToI18n } from "../runtime/i18n/LanguageContext"
-import { timelineUxFromConfig } from "../session/TimelineUxConfig"
 import {
   shouldShowTodosToolInTimeline,
   getSessionTodosForUi,
@@ -117,24 +111,16 @@ import { MessageModel } from "./MessageModel"
 import { PartUtils } from "./PartUtils"
 import { PendingModel } from "./PendingModel"
 import SummaryPanelView from "./SummaryPanelView.vue"
-import ThinkingShimmerView from "./ThinkingShimmerView.vue"
 import { WorkingModel } from "./WorkingModel"
 import type { ViewProps } from "./ViewProps"
 
 const props = defineProps<ViewProps>()
 
 const data = SessionDataContext.use()
-const sync = GlobalSyncContext.use()
 const i18n = languageToI18n(useLanguage())
 const diffComponent = {} // DiffComponent.use() — TODO: 需实现 DiffComponent provide
 
 const emptyDiffs: FileDiff[] = []
-
-/**
- * reasoning 显示模式：从后端配置 `ui.timeline.reasoning_display` 推导
- * （hidden | auto-collapse | always）。父组件不再透传。
- */
-const reasoningDisplay = computed(() => timelineUxFromConfig(sync.data.config).reasoning_display)
 
 const msg = MessageModel.create({ props, data, i18n })
 const pending = PendingModel.create({
@@ -173,16 +159,15 @@ const fx = EffectsModel.create({
  * 当前 turn 中可见 part 数量与最近一段 reasoning 的小标题
  *
  * - visibleCount=0 时显示 ThinkingShimmer 占位，避免「空白等待」体验
- * - reasoningHeading 在 reasoningDisplay='hidden' 时给 shimmer 提供"在思考什么"的辅助文案
+ * - reasoningHeading 给 shimmer 提供「在思考什么」的辅助文案
  */
 const timelineDerived = computed(() => {
   let visible = 0
   let heading: string | undefined
-  const display = reasoningDisplay.value
   for (const m of msg.assistantMessages.value) {
     const parts = data.store.part[m.id] ?? msg.emptyParts
     for (const p of parts) {
-      if (!PartUtils.isVisibleAssistantPart(p, display)) continue
+      if (!PartUtils.isVisibleAssistantPart(p)) continue
       if (p?.type === "tool" && p.tool === "todo_add") {
         if (!shouldShowTodosToolInTimeline(data.store, props.sessionID, m.id, p.id, p)) continue
       }
@@ -195,7 +180,6 @@ const timelineDerived = computed(() => {
   }
   return { visible, heading }
 })
-const visibleCount = computed(() => timelineDerived.value.visible)
 const reasoningHeading = computed(() => timelineDerived.value.heading)
 
 const latestSyntheticUserMessageId = computed(() => {

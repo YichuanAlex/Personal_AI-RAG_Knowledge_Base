@@ -62,7 +62,7 @@ function createFallbackApi(): GlobalSyncApi {
 
 /**
  * 供 chatmsg 联调页等场景显式 `provide`：与无 Provider 时 `inject` 的占位实现一致，
- * 便于写入 `data.config`（GET /config），避免 TurnView 仅用空 fallback 导致 `reasoning_display` 恒为 always。
+ * 便于写入 `data.config`（GET /config），供时间线工具展开等 UI 偏好使用。
  */
 export function createPlaceholderGlobalSyncApi(): GlobalSyncApi {
   return createFallbackApi()

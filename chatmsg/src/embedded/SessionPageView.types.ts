@@ -6,6 +6,7 @@ import type {
   ProviderOption,
 } from "../sespage/SessionMainColumn.types"
 import type { InlineTriggerSpec } from "../prompt/inline-trigger.types"
+import type { ReasoningDisplay } from "../session/types"
 
 /** MDT 等工作台嵌入：首条消息前占位会话 id，与 chatmsg 内 `persistedSessionId` 对齐 */
 export const MDT_EMBED_PENDING_SESSION_ID = "__mdt_pending__" as const
@@ -121,6 +122,8 @@ export interface SessionPageViewProps {
   showTurnActions?: boolean
   /** 是否显示文件变更 accordion，默认 false（嵌入场景通常不需要） */
   showDiffs?: boolean
+  /** 推理过程展示布局：viewport（默认）| inline */
+  reasoningDisplay?: ReasoningDisplay
   /** 内联触发器列表：宿主声明哪些前缀（如 /、@:）要拦截 */
   inlineTriggers?: InlineTriggerSpec[]
   /** 内联弹窗挂载组件（宿主传入，chatmsg 在输入框旁渲染） */

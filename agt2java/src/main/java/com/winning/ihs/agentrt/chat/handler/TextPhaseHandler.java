@@ -9,7 +9,7 @@ import com.winning.ihs.agentrt.msg.core.MsgPartType;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
- * text 的统一阶段处理器（START/DELTA/END）。
+    * text 的统一阶段处理器（START/DELTA/END）
  */
 final class TextPhaseHandler {
 
@@ -32,10 +32,16 @@ final class TextPhaseHandler {
         if (currentTextPartRef.get() != null) {
             return;
         }
-        currentTextPartRef.set(MessagePart.builder().type(MsgPartType.TEXT)
+        MessagePart part = MessagePart.builder().type(MsgPartType.TEXT)
                 .id(Identifier.ascending("part")).sessionID(ctx.getSessionID())
                 .messageID(ctx.getAssistantMessage().getInfo().getId())
-                .text("").startTime(System.currentTimeMillis()).build());
+                .text("").startTime(System.currentTimeMillis()).build();
+        // 流式首包尚无法区分过渡/正文：先标 response，前端进回复区；若随后出现 tool 则由 flushBeforeTools 降回 transition
+        TextSegmentMarking.mark(part, TextSegmentMarking.RESPONSE);
+        currentTextPartRef.set(part);
+        // 在首字 DELTA 之前推送空 part + segment，供前端提前路由
+        persistPart(part);
+        ctx.emitPartUpdated(part, null);
     }
 
     private static void handleDelta(ProcessorContext ctx,

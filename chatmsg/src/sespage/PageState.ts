@@ -90,6 +90,7 @@ function createSessionPageState(deps: SessionPageDeps): SessionPageState {
     newSessionWorktree: "main",
     promptHeight: 0,
     pendingPromptFiles: [] as PendingPromptFile[],
+    selectedDatasource: "",
   })
 
   const userMessages = computed(() => messages.value.filter((m) => m.role === "user") as UserMessage[])
@@ -163,7 +164,12 @@ function createSessionPageState(deps: SessionPageDeps): SessionPageState {
   })
 
   const autoScroll = CreateAutoScroll.create({
-    working: () => true,
+    working: () => {
+      const sid = persistedSessionId.value
+      if (!sid) return false
+      const status = deps.sync.data.session_status[sid]
+      return status?.type !== "idle"
+    },
     overflowAnchor: "dynamic",
   })
 

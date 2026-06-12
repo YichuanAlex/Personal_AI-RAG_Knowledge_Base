@@ -1,5 +1,6 @@
 import type { Component } from "vue"
 import type { SessionPageDeps, SessionPageState, SessionPageHandlers } from "./SessionPage.types"
+import type { ReasoningDisplay } from "../session/types"
 import type { InlineTriggerSpec } from "../prompt/inline-trigger.types"
 
 /** 快捷按钮项 */
@@ -109,6 +110,8 @@ export interface SessionMainColumnProps {
   showTurnActions?: boolean
   /** 是否显示文件变更 accordion，默认 false */
   showDiffs?: boolean
+  /** 推理过程展示布局，默认 viewport */
+  reasoningDisplay?: ReasoningDisplay
 
   // ===== 内联快捷指令 =====
   /** 内联触发器列表：宿主声明哪些前缀（如 /、@:）要拦截 */

@@ -741,6 +741,11 @@
     /* 与上方共用块的 box-shadow 外轮廓一致，勿再叠 1px border（否则与内层 question 区域双线） */
     border: none;
   }
+
+  &[data-tool="ask_question"][data-question="true"] {
+    border-radius: 8px;
+    box-shadow: var(--shadow-xs-border-base);
+  }
 }
 
 @property --border-angle {

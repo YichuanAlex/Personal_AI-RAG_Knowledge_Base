@@ -1,4 +1,5 @@
-import { ref, watch, onUnmounted, type Ref, type ComputedRef } from "vue"
+import { ref, watch, onUnmounted, unref, type Ref, type ComputedRef } from "vue"
+import { ProgrammaticScrollMark } from "../scroll/ProgrammaticScrollMark"
 
 /**
  * 自动滚动 composable（Vue 版）
@@ -14,7 +15,7 @@ export function useAutoScroll(input: {
   const scrollContainer = ref<HTMLDivElement | undefined>()
   const contentContainer = ref<HTMLDivElement | undefined>()
   const isUserScrolling = ref(false)
-  let scrollSpyTimer: number | undefined
+  let resizeObserver: ResizeObserver | undefined
 
   function scrollRef(el: HTMLDivElement | undefined) {
     scrollContainer.value = el
@@ -22,6 +23,16 @@ export function useAutoScroll(input: {
 
   function contentRef(el: HTMLDivElement | undefined) {
     contentContainer.value = el
+    if (resizeObserver) {
+      resizeObserver.disconnect()
+      resizeObserver = undefined
+    }
+    if (!el) return
+    resizeObserver = new ResizeObserver(() => {
+      if (!unref(input.working)) return
+      scrollToBottomIfAuto()
+    })
+    resizeObserver.observe(el)
   }
 
   function handleScroll() {
@@ -38,7 +49,8 @@ export function useAutoScroll(input: {
   function forceScrollToBottom() {
     const el = scrollContainer.value
     if (!el) return
-    el.scrollTop = el.scrollHeight
+    ProgrammaticScrollMark.scrollToBottom(el)
+    ProgrammaticScrollMark.pinParentIfNearBottom(el, 96)
     isUserScrolling.value = false
   }
 
@@ -53,18 +65,17 @@ export function useAutoScroll(input: {
     }
   })
 
-  // working 时定时滚动到底部
-  let autoScrollTimer: number | undefined
+  let autoScrollTimer: ReturnType<typeof setInterval> | undefined
   watch(input.working, (isWorking) => {
     if (autoScrollTimer) clearInterval(autoScrollTimer)
     if (isWorking) {
-      autoScrollTimer = setInterval(scrollToBottomIfAuto, 100) as unknown as number
+      autoScrollTimer = setInterval(scrollToBottomIfAuto, 100)
     }
   })
 
   onUnmounted(() => {
     if (autoScrollTimer) clearInterval(autoScrollTimer)
-    if (scrollSpyTimer) clearTimeout(scrollSpyTimer)
+    resizeObserver?.disconnect()
   })
 
   return {
@@ -77,3 +88,4 @@ export function useAutoScroll(input: {
     isUserScrolling,
   }
 }
+

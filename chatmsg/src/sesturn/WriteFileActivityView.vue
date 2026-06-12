@@ -12,7 +12,7 @@
       <span
         data-slot="write-file-activity-title"
         class="write-file-activity-title"
-        :data-shimmer="model.mode === 'waiting' ? '' : undefined"
+        :data-shimmer="model.mode === 'waiting' && props.working ? '' : undefined"
       >{{ titleText }}</span>
       <FilePreviewToolbar
         v-if="model.mode === 'flyfish'"
@@ -79,6 +79,10 @@ watch(
       model.value = null
       return
     }
+    if (!props.working) {
+      model.value = settleFileWriteModelOnStop(next)
+      return
+    }
     // 正在写入时始终优先展示流式态
     if (next.mode === "streaming" || next.mode === "waiting") {
       model.value = next
@@ -103,16 +107,36 @@ watch(
   { immediate: true },
 )
 
+watch(
+  () => props.working,
+  (active) => {
+    if (active) return
+    clearHoldTimer()
+    const next = resolvedModel.value
+    model.value = next ? settleFileWriteModelOnStop(next) : null
+  },
+)
+
 onUnmounted(() => {
   clearHoldTimer()
 })
 
 const visualState = computed(() => {
   if (!model.value) return "hidden"
+  if (!props.working && model.value.mode !== "flyfish") {
+    return model.value.content.trim() ? "completed" : "waiting"
+  }
   if (model.value.mode === "flyfish") return "completed"
   if (model.value.mode === "streaming") return "streaming"
   return "waiting"
 })
+
+/** 用户停止后：结束流式/等待动画，有内容则落成已完成预览 */
+function settleFileWriteModelOnStop(next: FileWriteActivityModel): FileWriteActivityModel {
+  if (next.mode === "flyfish") return next
+  if (next.content.trim()) return { ...next, mode: "flyfish" }
+  return { ...next, mode: "waiting" }
+}
 
 const titleText = computed(() => {
   const m = model.value
