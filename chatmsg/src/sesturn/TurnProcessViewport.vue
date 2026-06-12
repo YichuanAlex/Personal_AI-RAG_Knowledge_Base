@@ -106,10 +106,16 @@ function pinProcessScroll() {
 
 provide(turnProcessPinScrollKey, pinProcessScroll)
 const scrollBottomThreshold = 24
+/** 取消 pin 的迟滞阈值：比 pin 阈值更宽松，防止在边界附近反复振荡 */
+const unpinThreshold = 48
+/** 检测用户真实滚动的最小 scrollTop 变化量（px），低于此值视为布局变化引起的被动滚动 */
+const userScrollMinDelta = 3
 
 let resizeObserver: ResizeObserver | undefined
 let mutationObserver: MutationObserver | undefined
 let followScrollTimer: ReturnType<typeof setInterval> | undefined
+let lastKnownScrollTop = 0
+let lastProgrammaticScrollTime = 0
 
 /** 流式进行中不收起，避免过渡语只在摘要条外可见 */
 const canCollapse = computed(() => props.processSettled && !props.working)
@@ -164,17 +170,29 @@ function distanceFromBottom(el: HTMLElement) {
 function handleProcessScroll() {
   const el = scrollRef.value
   if (!el) return
+  const currentTop = el.scrollTop
+  const delta = Math.abs(currentTop - lastKnownScrollTop)
+  lastKnownScrollTop = currentTop
+
   if (distanceFromBottom(el) <= scrollBottomThreshold) {
     userPinnedScroll.value = false
     return
   }
-  if (!ProgrammaticScrollMark.isMarked(el, { threshold: scrollBottomThreshold })) {
-    userPinnedScroll.value = true
+
+  if (ProgrammaticScrollMark.isMarked(el, { threshold: unpinThreshold })) {
+    return
   }
+
+  const sinceProgrammatic = Date.now() - lastProgrammaticScrollTime
+  if (sinceProgrammatic < 200 && delta < userScrollMinDelta) {
+    return
+  }
+
+  userPinnedScroll.value = true
 }
 
 function handleProcessWheel(e: WheelEvent) {
-  if (e.deltaY < 0) userPinnedScroll.value = true
+  if (e.deltaY < -2) userPinnedScroll.value = true
 }
 
 function followProcessScroll() {
@@ -182,8 +200,9 @@ function followProcessScroll() {
   if (userPinnedScroll.value) return
   const el = scrollRef.value
   if (!el) return
+  lastProgrammaticScrollTime = Date.now()
   ProgrammaticScrollMark.scrollToBottom(el)
-  ProgrammaticScrollMark.pinParentIfNearBottom(el, 96)
+  lastKnownScrollTop = el.scrollTop
 }
 
 function observeScrollChildren(el: HTMLElement) {

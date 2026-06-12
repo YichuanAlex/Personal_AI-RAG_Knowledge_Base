@@ -945,7 +945,7 @@
     min-width: 0;
   }
 
-  /* 折叠态 3 行渐变预览（仅 streaming） */
+  /* 折叠态 5 行渐变预览（仅 streaming） */
   [data-slot="reasoning-card-preview"] {
     display: flex;
     flex-direction: column;
@@ -973,18 +973,26 @@
   }
 
   [data-slot="reasoning-preview-line"][data-line-index="0"] {
-    opacity: 0.3;
+    opacity: 0.2;
   }
 
   [data-slot="reasoning-preview-line"][data-line-index="1"] {
-    opacity: 0.6;
+    opacity: 0.4;
   }
 
   [data-slot="reasoning-preview-line"][data-line-index="2"] {
+    opacity: 0.6;
+  }
+
+  [data-slot="reasoning-preview-line"][data-line-index="3"] {
+    opacity: 0.8;
+  }
+
+  [data-slot="reasoning-preview-line"][data-line-index="4"] {
     opacity: 1;
   }
 
-  /* write/edit 流式预览：复用 reasoning 三行渐变，缩进与 basic-tool 图标对齐 */
+  /* write/edit 流式预览：复用 reasoning 五行渐变，缩进与 basic-tool 图标对齐 */
   [data-slot="basic-tool-streaming-preview"] [data-slot="reasoning-card-preview"] {
     padding-left: 28px;
   }

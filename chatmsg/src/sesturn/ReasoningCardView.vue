@@ -5,7 +5,7 @@
     :data-state="visualState"
     :data-compact="compact ? '' : undefined"
   >
-    <!-- 过程区流式中由视口区域标题展示「思考中」，卡片内仅保留 3 行预览 -->
+    <!-- 过程区流式中由视口区域标题展示「思考中」，卡片内仅保留 5 行预览 -->
     <button
       v-if="!hideHeaderForCompactStreaming"
       type="button"
@@ -27,7 +27,7 @@
       <span data-slot="reasoning-card-arrow" aria-hidden="true"><Icon name="chevron-down" size="small" /></span>
     </button>
 
-    <!-- 折叠态预览：思考进行中显示最新 3 行渐变文本 -->
+    <!-- 折叠态预览：思考进行中显示最新 5 行渐变文本 -->
     <div
       v-if="visualState === 'streaming-collapsed'"
       data-slot="reasoning-card-preview"
@@ -76,11 +76,11 @@ import { turnProcessPinScrollKey } from "./turnProcessViewportContext"
  * 统一可折叠卡片：替代 ReasoningCollapsedView + ReasoningPartDisplay 在时间线中的职责
  *
  * 三种视觉状态：
- * - streaming-collapsed ：思考进行中，折叠态展示 3 行渐变预览
+ * - streaming-collapsed ：思考进行中，折叠态展示 5 行渐变预览
  * - expanded            ：展开态，完整 MarkdownView 内容
  * - finished-collapsed  ：思考结束，折叠为一行「已思考 N 秒」
  *
- * 过程区 compact：区域标题「圆点 + 思考中」由 TurnProcessViewport 展示；卡片内仅 3 行预览。
+ * 过程区 compact：区域标题「圆点 + 思考中」由 TurnProcessViewport 展示；卡片内仅 5 行预览。
  * 结束后自动收起为「已思考 N 秒」标题行。非 compact 行为不变。
  */
 const props = defineProps<{
@@ -164,13 +164,15 @@ function toggleExpand() {
   userManuallyExpanded.value = !userManuallyExpanded.value
 }
 
-/** 3 行预览：取最新 3 行非空文本 */
+const PREVIEW_LINE_COUNT = 5
+
+/** 5 行预览：取最新 5 行非空文本 */
 const previewLines = computed(() => {
   const raw = text.value
-  if (!raw) return ["", "", ""]
+  if (!raw) return Array.from({ length: PREVIEW_LINE_COUNT }, () => "")
   const lines = raw.split(/\n/).filter((l) => l.trim())
-  const last3 = lines.slice(-3)
-  while (last3.length < 3) last3.unshift("")
-  return last3
+  const lastLines = lines.slice(-PREVIEW_LINE_COUNT)
+  while (lastLines.length < PREVIEW_LINE_COUNT) lastLines.unshift("")
+  return lastLines
 })
 </script>

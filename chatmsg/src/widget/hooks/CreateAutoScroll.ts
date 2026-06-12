@@ -32,6 +32,8 @@ export const CreateAutoScroll = {
     const userScrolled = ref(false)
     const threshold = options.bottomThreshold ?? 10
     const overflowAnchor = options.overflowAnchor ?? "dynamic"
+    let lastKnownScrollTop = 0
+    const userScrollMinDelta = 3
 
     const active = () => options.working() || settling
 
@@ -43,6 +45,7 @@ export const CreateAutoScroll = {
       const el = scroll
       if (!el) return
       ProgrammaticScrollMark.scrollToBottom(el)
+      lastKnownScrollTop = el.scrollTop
       ProgrammaticScrollMark.pinParentIfNearBottom(el, threshold * 4)
     }
 
@@ -69,19 +72,25 @@ export const CreateAutoScroll = {
 
     const handleWheel = (e: WheelEvent) => {
       if (e.deltaY >= 0) return
-      // If the user is scrolling within a nested scrollable region (tool output,
-      // code block, etc), don't treat it as leaving the "follow bottom" mode.
-      // Those regions opt in via `data-scrollable`.
       const el = scroll
       const target = e.target instanceof Element ? e.target : undefined
       const nested = target?.closest("[data-scrollable]")
-      if (el && nested && nested !== el) return
+      // 嵌套滚动区（过程视口、代码块等）仍可内部滚动时，不暂停主区贴底
+      if (el && nested && nested !== el) {
+        if (nested instanceof HTMLElement) {
+          const max = nested.scrollHeight - nested.clientHeight
+          if (max > 1 && nested.scrollTop > 0) return
+        }
+      }
       stop()
     }
 
     const handleScroll = () => {
       const el = scroll
       if (!el) return
+      const currentTop = el.scrollTop
+      const delta = currentTop - lastKnownScrollTop
+      lastKnownScrollTop = currentTop
       if (!canScroll(el)) {
         if (userScrolled.value) userScrolled.value = false
         return
@@ -90,12 +99,18 @@ export const CreateAutoScroll = {
         if (userScrolled.value) userScrolled.value = false
         return
       }
-      // Ignore scroll events triggered by our own scrollToBottom calls.
+      // 用户明确向上滚：立即暂停贴底，避免被 ProgrammaticScrollMark 误判后拉回底部
+      if (delta < -userScrollMinDelta) {
+        stop()
+        return
+      }
       if (!userScrolled.value && ProgrammaticScrollMark.isMarked(el, { threshold })) {
         scrollToBottom(false)
         return
       }
-      stop()
+      if (Math.abs(delta) >= userScrollMinDelta) {
+        stop()
+      }
     }
 
     const handleInteraction = () => {
@@ -185,6 +200,7 @@ export const CreateAutoScroll = {
         }
         scroll = el
         if (!el) return
+        lastKnownScrollTop = el.scrollTop
         updateOverflowAnchor(el)
         el.addEventListener("wheel", handleWheel, { passive: true })
         wheelCleanup = () => el.removeEventListener("wheel", handleWheel)
