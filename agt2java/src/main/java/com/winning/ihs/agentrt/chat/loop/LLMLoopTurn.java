@@ -57,7 +57,7 @@ public class LLMLoopTurn {
     /**
      * 运行一次正常的 LLM 轮次 — 对应 TS LoopTurn.runMainTurn(input)。
      */
-    public static TurnResult runMainTurn(RunMainTurnInput input) {
+    public static MainTurnResult runMainTurn(RunMainTurnInput input) {
         String sessionId = input.sessionID;
         int step = input.step;
         List<ChatMessage> msgs = input.msgs;
@@ -82,7 +82,7 @@ public class LLMLoopTurn {
         PipelineResult preCheckResult = CompactBridge.INSTANCE.runPreCheckIfNeeded(sessionId, modelId);
         if (preCheckResult != null && preCheckResult.isFatal()) {
             log.warn("[PRE_CHECK] Compaction pipeline returned fatal for session {}, stopping turn", sessionId);
-            return TurnResult.STOP;
+            return MainTurnResult.STOP;
         }
 
         boolean usePipeline = AgentRTProp.INSTANCE.getCompaction().isUsePipeline();
@@ -222,10 +222,10 @@ public class LLMLoopTurn {
         }
 
         return switch (result) {
-            case STOP -> TurnResult.STOP;
-            case COMPACT -> TurnResult.COMPACT;
-            case SUSPEND -> TurnResult.SUSPEND;
-            default -> TurnResult.CONTINUE;
+            case STOP -> MainTurnResult.STOP;
+            case COMPACT -> MainTurnResult.COMPACT;
+            case SUSPEND -> MainTurnResult.SUSPEND;
+            default -> MainTurnResult.CONTINUE;
         };
     }
 

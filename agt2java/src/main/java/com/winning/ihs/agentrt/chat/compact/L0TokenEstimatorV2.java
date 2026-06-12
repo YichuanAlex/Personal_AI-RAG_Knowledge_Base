@@ -135,67 +135,63 @@ public class L0TokenEstimatorV2 {
 
         MsgPartType type = part.getType();
 
-        switch (type) {
-            case TEXT:
-                // 文本块：按中英文比例混合估算
-                String text = part.getText();
-                if (text == null || text.isEmpty()) {
-                    return 0;
-                }
-                // 检查是否为代码块（通过 tool 字段标记识别）
-                if (isCodePart(part)) {
-                    return text.length() / 3.5;
-                }
-                return estimateTextTokens(text);
-
-            case TOOL:
-                // 工具结果块：chars/4 + padding
-                return estimateToolResultTokens(getToolOutput(part));
-
-            case REASONING:
-                // thinking 块：chars/4
-                String reasoning = part.getReasoning();
-                if (reasoning != null && !reasoning.isEmpty()) {
-                    return reasoning.length() / 4.0;
-                }
-                // 如果 reasoning 字段为空，尝试用 text 字段
-                String reasoningText = part.getText();
-                if (reasoningText != null && !reasoningText.isEmpty()) {
-                    return reasoningText.length() / 4.0;
-                }
+        if (type == MsgPartType.TEXT) {
+            // 文本块：按中英文比例混合估算
+            String text = part.getText();
+            if (text == null || text.isEmpty()) {
                 return 0;
+            }
+            // 检查是否为代码块（通过 tool 字段标记识别）
+            if (isCodePart(part)) {
+                return text.length() / 3.5;
+            }
+            return estimateTextTokens(text);
 
-            case STEP_START:
-            case STEP_FINISH:
-                // 步骤标记：开销很小，估算固定 10 tokens
-                return 10;
+        } else if (type == MsgPartType.TOOL) {
+            // 工具结果块：chars/4 + padding
+            return estimateToolResultTokens(getToolOutput(part));
 
-            case PATCH:
-                // 补丁块：按代码块估算（chars/3.5）
-                String patchText = part.getText();
-                if (patchText != null && !patchText.isEmpty()) {
-                    return patchText.length() / 3.5;
-                }
-                return 0;
+        } else if (type == MsgPartType.REASONING) {
+            // thinking 块：chars/4
+            String reasoning = part.getReasoning();
+            if (reasoning != null && !reasoning.isEmpty()) {
+                return reasoning.length() / 4.0;
+            }
+            // 如果 reasoning 字段为空，尝试用 text 字段
+            String reasoningText = part.getText();
+            if (reasoningText != null && !reasoningText.isEmpty()) {
+                return reasoningText.length() / 4.0;
+            }
+            return 0;
 
-            case COMPACT:
-            case SUBTASK:
-            case AGENT:
-            case RETRY:
-                // 压缩摘要/子任务/代理/重试：按文本块估算
-                String blockText = part.getText();
-                if (blockText != null && !blockText.isEmpty()) {
-                    return estimateTextTokens(blockText);
-                }
-                return 0;
+        } else if (type == MsgPartType.STEP_START || type == MsgPartType.STEP_FINISH) {
+            // 步骤标记：开销很小，估算固定 10 tokens
+            return 10;
 
-            default:
-                // 未识别类型：按 chars/3 估算（与旧版一致）
-                String defaultText = part.getText();
-                if (defaultText != null && !defaultText.isEmpty()) {
-                    return defaultText.length() / 3.0;
-                }
-                return 0;
+        } else if (type == MsgPartType.PATCH) {
+            // 补丁块：按代码块估算（chars/3.5）
+            String patchText = part.getText();
+            if (patchText != null && !patchText.isEmpty()) {
+                return patchText.length() / 3.5;
+            }
+            return 0;
+
+        } else if (type == MsgPartType.COMPACT || type == MsgPartType.SUBTASK
+                || type == MsgPartType.AGENT || type == MsgPartType.RETRY) {
+            // 压缩摘要/子任务/代理/重试：按文本块估算
+            String blockText = part.getText();
+            if (blockText != null && !blockText.isEmpty()) {
+                return estimateTextTokens(blockText);
+            }
+            return 0;
+
+        } else {
+            // 未识别类型：按 chars/3 估算（与旧版一致）
+            String defaultText = part.getText();
+            if (defaultText != null && !defaultText.isEmpty()) {
+                return defaultText.length() / 3.0;
+            }
+            return 0;
         }
     }
 

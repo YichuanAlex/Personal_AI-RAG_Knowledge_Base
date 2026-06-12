@@ -16,7 +16,7 @@ class MainLoopRunnerGuardTest {
         ChatMessage user = msg("u1", ChatMsgType.USER, null, null);
         ChatMessage assistantDone = msg("a1", ChatMsgType.ASSISTANT, "u1", "end-turn");
 
-        assertThat(MainLoopRunner.shouldStopForTerminalAssistant(List.of(user, assistantDone))).isTrue();
+        assertThat(LoopStateHelper.shouldStopForTerminalAssistant(List.of(user, assistantDone))).isTrue();
     }
 
     @Test
@@ -24,7 +24,7 @@ class MainLoopRunnerGuardTest {
         ChatMessage user = msg("u1", ChatMsgType.USER, null, null);
         ChatMessage assistantToolCalls = msg("a1", ChatMsgType.ASSISTANT, "u1", "tool-calls");
 
-        assertThat(MainLoopRunner.shouldStopForTerminalAssistant(List.of(user, assistantToolCalls))).isFalse();
+        assertThat(LoopStateHelper.shouldStopForTerminalAssistant(List.of(user, assistantToolCalls))).isFalse();
     }
 
     @Test
@@ -32,14 +32,14 @@ class MainLoopRunnerGuardTest {
         ChatMessage user = msg("u1", ChatMsgType.USER, null, null);
         ChatMessage danglingAssistant = msg("a1", ChatMsgType.ASSISTANT, "u1", null);
 
-        assertThat(MainLoopRunner.shouldRepairDanglingAssistant(List.of(user, danglingAssistant))).isTrue();
+        assertThat(LoopStateHelper.shouldRepairDanglingAssistant(List.of(user, danglingAssistant))).isTrue();
     }
 
     @Test
     void ignoresDanglingWhenTailIsUser() {
         ChatMessage user = msg("u1", ChatMsgType.USER, null, null);
 
-        assertThat(MainLoopRunner.shouldRepairDanglingAssistant(List.of(user))).isFalse();
+        assertThat(LoopStateHelper.shouldRepairDanglingAssistant(List.of(user))).isFalse();
     }
 
     @Test
@@ -48,7 +48,7 @@ class MainLoopRunnerGuardTest {
         ChatMessage assistantDone = msg("a1", ChatMsgType.ASSISTANT, "u1", "end-turn");
         ChatMessage syntheticUser = msg("u2", ChatMsgType.USER, null, null);
 
-        assertThat(MainLoopRunner.shouldStopForTerminalAssistant(
+        assertThat(LoopStateHelper.shouldStopForTerminalAssistant(
                 List.of(user, assistantDone, syntheticUser))).isFalse();
     }
 
