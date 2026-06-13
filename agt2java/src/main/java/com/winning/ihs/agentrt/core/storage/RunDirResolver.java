@@ -8,13 +8,19 @@ import java.nio.file.Path;
 /**
  * 运行目录路径解析器 — 从全局 {@code rootDir} 统一派生所有运行路径。
  *
- * <p>相对路径统一用 {@code AGENTRT_CONFIG} 环境变量锚定，
- * 不依赖 {@code user.dir}（避免不同启动方式产生不同的路径）。</p>
+ * <p>相对路径锚定顺序：{@code AGENTRT_RUN_ROOT}（仅默认 {@code .run}）→
+ * {@code AGENTRT_CONFIG} → {@code user.dir}。</p>
  */
 public class RunDirResolver {
 
     /** 默认 rootDir */
     public static final String DEFAULT_ROOT_DIR = ".run";
+
+    /** devctl / 部署脚本注入的运行目录（指向仓库根的 {@code .run}） */
+    static final String ENV_RUN_ROOT = "AGENTRT_RUN_ROOT";
+
+    /** 配置文件锚点（指向 agentrt 配置文件或其父目录） */
+    static final String ENV_CONFIG = "AGENTRT_CONFIG";
 
     // ===== 根目录解析 =====
 
@@ -31,17 +37,24 @@ public class RunDirResolver {
         return resolveToAbsolute(rootDir);
     }
 
-    /** 解析相对路径为绝对路径 — AGENTRT_CONFIG 锚定优先，否则 user.dir */
+    /** 解析相对路径为绝对路径 */
     static Path resolveToAbsolute(String path) {
+        return resolveToAbsolute(path, System.getenv(ENV_RUN_ROOT), System.getenv(ENV_CONFIG));
+    }
+
+    /** 包内/同包测试用 — 可注入环境变量值 */
+    static Path resolveToAbsolute(String path, String runRootEnv, String configEnv) {
         Path p = Path.of(path);
         if (p.isAbsolute()) {
             return p.normalize();
         }
 
-        // AGENTRT_CONFIG 环境变量锚定（如指向 YAML 配置文件，取其父目录）
-        String configRoot = System.getenv("AGENTRT_CONFIG");
-        if (configRoot != null && !configRoot.isBlank()) {
-            Path root = Path.of(configRoot);
+        if (DEFAULT_ROOT_DIR.equals(path) && runRootEnv != null && !runRootEnv.isBlank()) {
+            return Path.of(runRootEnv).normalize();
+        }
+
+        if (configEnv != null && !configEnv.isBlank()) {
+            Path root = Path.of(configEnv);
             if (Files.isRegularFile(root)) {
                 root = root.getParent();
             }

@@ -1,9 +1,12 @@
 package com.winning.ihs.agentrt.tools.agent;
 
+import com.winning.ihs.agentrt.core.project.StorageTestSupport;
 import com.winning.ihs.agentrt.sess.content.SessionTodo;
 import com.winning.ihs.agentrt.tools.base.ContextHolder;
 import com.winning.ihs.agentrt.tools.agent.TodoGetTool;
 import org.junit.jupiter.api.*;
+
+import java.nio.file.Path;
 
 import java.util.List;
 import java.util.Map;
@@ -17,15 +20,24 @@ class TodoGetToolTest {
 
     private TodoGetTool tool;
 
+    @org.junit.jupiter.api.io.TempDir
+    Path tempDir;
+
+    private AutoCloseable storageScope;
+
     @BeforeEach
-    void setUp() {
+    void setUp() throws Exception {
+        storageScope = StorageTestSupport.isolate(tempDir);
         tool = new TodoGetTool();
     }
 
     @AfterEach
-    void tearDown() {
+    void tearDown() throws Exception {
         SessionTodo.getTodoStore().clear();
         ContextHolder.clear();
+        if (storageScope != null) {
+            storageScope.close();
+        }
     }
 
     @Test

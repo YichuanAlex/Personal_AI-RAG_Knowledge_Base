@@ -5,9 +5,14 @@ import com.winning.ihs.agentrt.base.model.MessagePart;
 import com.winning.ihs.agentrt.chat.loop.TodoTurnGuard;
 import com.winning.ihs.agentrt.msg.core.ChatMessage;
 import com.winning.ihs.agentrt.msg.core.MsgPartType;
+import com.winning.ihs.agentrt.core.project.StorageTestSupport;
 import com.winning.ihs.agentrt.sess.content.SessionTodo;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.nio.file.Path;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -17,9 +22,22 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class TodoTurnGuardTest {
 
+    @TempDir
+    Path tempDir;
+
+    private AutoCloseable storageScope;
+
+    @BeforeEach
+    void setUp() throws Exception {
+        storageScope = StorageTestSupport.isolate(tempDir);
+    }
+
     @AfterEach
-    void tearDown() {
+    void tearDown() throws Exception {
         SessionTodo.getTodoStore().clear();
+        if (storageScope != null) {
+            storageScope.close();
+        }
     }
 
     @Test

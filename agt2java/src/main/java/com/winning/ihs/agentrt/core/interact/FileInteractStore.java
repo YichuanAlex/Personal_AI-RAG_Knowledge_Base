@@ -1,10 +1,15 @@
 package com.winning.ihs.agentrt.core.interact;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import com.winning.ihs.agentrt.core.project.Storage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.winning.ihs.agentrt.core.project.Storage;
-
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.*;
 
 /**
@@ -16,21 +21,24 @@ import java.util.*;
 public class FileInteractStore implements InteractStore {
 
     private static final Logger log = LoggerFactory.getLogger(FileInteractStore.class);
+    private static final ObjectMapper mapper = new ObjectMapper()
+            .registerModule(new JavaTimeModule());
+
+    /** null 表示使用全局 Storage；非 null 时写入独立 data 根（测试隔离） */
+    private final Path dataRoot;
 
     public FileInteractStore() {
-        // 无需 baseDir — 所有 I/O 委托 Storage（对应 TS）
+        this.dataRoot = null;
     }
 
-    /**
-     * 向后兼容构造器（忽略 baseDir 参数）。
-     */
-    public FileInteractStore(java.nio.file.Path baseDir) {
-        this();
+    /** 测试用 — 将 interact 数据写入指定 data 根目录，不污染全局 Storage */
+    public FileInteractStore(Path dataRoot) {
+        this.dataRoot = dataRoot != null ? dataRoot.normalize() : null;
     }
 
     @Override
     public void create(InteractRequest req) {
-        Storage.write(new String[]{"interact", req.getSessionID(), req.getRequestID()}, req);
+        write(new String[]{"interact", req.getSessionID(), req.getRequestID()}, req);
     }
 
     @Override
@@ -38,13 +46,13 @@ public class FileInteractStore implements InteractStore {
         String sessionID = findSessionByRequestID(requestID);
         if (sessionID == null) return false;
         try {
-            InteractRequest req = Storage.read(
+            InteractRequest req = read(
                     new String[]{"interact", sessionID, requestID}, InteractRequest.class);
-            if (!"pending".equals(req.getStatus())) return false; // 幂等保护
+            if (!"pending".equals(req.getStatus())) return false;
             req.setStatus(status);
             if (replyData != null) req.setReplyData(replyData);
             if (repliedAt != null) req.setRepliedAt(repliedAt);
-            Storage.write(new String[]{"interact", sessionID, requestID}, req);
+            write(new String[]{"interact", sessionID, requestID}, req);
             return true;
         } catch (Storage.NotFoundError e) {
             return false;
@@ -56,7 +64,7 @@ public class FileInteractStore implements InteractStore {
         String sessionID = findSessionByRequestID(requestID);
         if (sessionID == null) return null;
         try {
-            return Storage.read(new String[]{"interact", sessionID, requestID}, InteractRequest.class);
+            return read(new String[]{"interact", sessionID, requestID}, InteractRequest.class);
         } catch (Storage.NotFoundError e) {
             return null;
         }
@@ -65,9 +73,9 @@ public class FileInteractStore implements InteractStore {
     @Override
     public List<InteractRequest> listBySession(String sessionID) {
         List<InteractRequest> results = new ArrayList<>();
-        for (String[] key : Storage.list(new String[]{"interact", sessionID})) {
+        for (String[] key : list(new String[]{"interact", sessionID})) {
             try {
-                InteractRequest req = Storage.read(key, InteractRequest.class);
+                InteractRequest req = read(key, InteractRequest.class);
                 if ("pending".equals(req.getStatus())) results.add(req);
             } catch (Storage.NotFoundError ignored) {}
         }
@@ -77,10 +85,10 @@ public class FileInteractStore implements InteractStore {
     @Override
     public List<InteractRequest> listPending() {
         List<InteractRequest> results = new ArrayList<>();
-        for (String[] key : Storage.list(new String[]{"interact"})) {
+        for (String[] key : list(new String[]{"interact"})) {
             if (key.length >= 3) {
                 try {
-                    InteractRequest req = Storage.read(key, InteractRequest.class);
+                    InteractRequest req = read(key, InteractRequest.class);
                     if ("pending".equals(req.getStatus())) results.add(req);
                 } catch (Storage.NotFoundError ignored) {}
             }
@@ -92,16 +100,92 @@ public class FileInteractStore implements InteractStore {
     public void remove(String requestID) {
         String sessionID = findSessionByRequestID(requestID);
         if (sessionID == null) return;
-        Storage.remove(new String[]{"interact", sessionID, requestID});
+        removeKey(new String[]{"interact", sessionID, requestID});
     }
 
     private String findSessionByRequestID(String requestID) {
-        // 扫描所有 interact/ 目录查找对应的 requestID
-        for (String[] key : Storage.list(new String[]{"interact"})) {
+        for (String[] key : list(new String[]{"interact"})) {
             if (key.length >= 3 && key[2].equals(requestID)) {
-                return key[1]; // sessionID 是 key 的第二个组成部分
+                return key[1];
             }
         }
         return null;
+    }
+
+    private <T> void write(String[] key, T content) {
+        if (dataRoot == null) {
+            Storage.write(key, content);
+            return;
+        }
+        Path target = resolveKey(dataRoot, key);
+        try {
+            Files.createDirectories(target.getParent());
+            String json = mapper.writerWithDefaultPrettyPrinter().writeValueAsString(content);
+            Files.writeString(target, json);
+        } catch (IOException e) {
+            log.error("FileInteractStore write failed: key={} error={}", String.join("/", key), e.getMessage());
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private <T> T read(String[] key, Class<T> type) {
+        if (dataRoot == null) {
+            return Storage.read(key, type);
+        }
+        Path target = resolveKey(dataRoot, key);
+        try {
+            String content = Files.readString(target);
+            if (type == String.class) return (T) content;
+            return mapper.readValue(content, type);
+        } catch (IOException e) {
+            throw new Storage.NotFoundError("Resource not found: " + target.toAbsolutePath());
+        }
+    }
+
+    private void removeKey(String[] key) {
+        if (dataRoot == null) {
+            Storage.remove(key);
+            return;
+        }
+        try {
+            Files.deleteIfExists(resolveKey(dataRoot, key));
+        } catch (IOException e) {
+            log.warn("FileInteractStore remove failed: key={} error={}", String.join("/", key), e.getMessage());
+        }
+    }
+
+    private List<String[]> list(String[] prefix) {
+        if (dataRoot == null) {
+            return Storage.list(prefix);
+        }
+        Path base = dataRoot;
+        for (String p : prefix) {
+            base = base.resolve(p);
+        }
+        List<String[]> result = new ArrayList<>();
+        try {
+            if (!Files.exists(base)) return result;
+            Files.walk(base)
+                    .filter(Files::isRegularFile)
+                    .filter(p -> p.toString().endsWith(".json"))
+                    .forEach(p -> {
+                        Path relative = dataRoot.relativize(p);
+                        String pathStr = relative.toString();
+                        String withoutExt = pathStr.substring(0, pathStr.length() - 5);
+                        result.add(withoutExt.split(File.separator.replace("\\", "\\\\")));
+                    });
+            result.sort(Comparator.comparing(a -> String.join("/", a)));
+        } catch (IOException e) {
+            log.warn("FileInteractStore list failed: prefix={} error={}", String.join("/", prefix), e.getMessage());
+        }
+        return result;
+    }
+
+    private static Path resolveKey(Path root, String[] key) {
+        Path p = root;
+        for (String segment : key) {
+            p = p.resolve(segment);
+        }
+        return Path.of(p + ".json");
     }
 }

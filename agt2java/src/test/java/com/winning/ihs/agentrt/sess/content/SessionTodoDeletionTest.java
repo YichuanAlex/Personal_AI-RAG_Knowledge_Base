@@ -1,9 +1,13 @@
 package com.winning.ihs.agentrt.sess.content;
 
+import com.winning.ihs.agentrt.core.project.StorageTestSupport;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import com.winning.ihs.agentrt.core.shedule.TodoCleanupScheduler;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.nio.file.Path;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -14,15 +18,24 @@ class SessionTodoDeletionTest {
 
     private static final String SESSION_ID = "deletion-test-session";
 
+    @TempDir
+    Path tempDir;
+
+    private AutoCloseable storageScope;
+
     @BeforeEach
-    void setUp() {
+    void setUp() throws Exception {
+        storageScope = StorageTestSupport.isolate(tempDir);
         SessionTodo.getTodoStore().clear();
     }
 
     @AfterEach
-    void tearDown() {
+    void tearDown() throws Exception {
         TodoCleanupScheduler.INSTANCE.cancelAllForTest();
         SessionTodo.getTodoStore().clear();
+        if (storageScope != null) {
+            storageScope.close();
+        }
     }
 
     @Test

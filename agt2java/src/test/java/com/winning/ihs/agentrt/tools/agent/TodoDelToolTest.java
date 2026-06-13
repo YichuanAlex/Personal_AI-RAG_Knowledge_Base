@@ -1,10 +1,14 @@
 package com.winning.ihs.agentrt.tools.agent;
 
+import com.winning.ihs.agentrt.core.project.StorageTestSupport;
 import com.winning.ihs.agentrt.sess.content.SessionTodo;
 import com.winning.ihs.agentrt.tools.base.ContextHolder;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.nio.file.Path;
 
 import java.util.List;
 import java.util.Map;
@@ -17,17 +21,26 @@ class TodoDelToolTest {
 
     private final TodoDelTool tool = new TodoDelTool();
 
+    @TempDir
+    Path tempDir;
+
+    private AutoCloseable storageScope;
+
     @BeforeEach
-    void setUp() {
+    void setUp() throws Exception {
+        storageScope = StorageTestSupport.isolate(tempDir);
         SessionTodo.getTodoStore().clear();
         ContextHolder.setSessionID(SESSION);
         ContextHolder.setAgentName("plan");
     }
 
     @AfterEach
-    void tearDown() {
+    void tearDown() throws Exception {
         SessionTodo.getTodoStore().clear();
         ContextHolder.clear();
+        if (storageScope != null) {
+            storageScope.close();
+        }
     }
 
     @Test

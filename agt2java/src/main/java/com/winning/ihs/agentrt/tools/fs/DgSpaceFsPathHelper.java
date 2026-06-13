@@ -5,6 +5,7 @@ import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.dgspace.DgSpacePathGuard;
 import com.winning.ihs.agentrt.core.dgspace.DgSpacePathResolver;
 import com.winning.ihs.agentrt.core.project.Instance;
+import com.winning.ihs.agentrt.core.storage.RunDirResolver;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -19,6 +20,10 @@ public final class DgSpaceFsPathHelper {
     private DgSpaceFsPathHelper() {}
 
     public static Path resolveReadRoot(String userPath) {
+        Path toolOutputCandidate = resolveToolOutputReadPath(userPath);
+        if (toolOutputCandidate != null) {
+            return toolOutputCandidate;
+        }
         List<Path> roots = allowedReadRoots();
         if (!roots.isEmpty()) {
             return DgSpacePathGuard.resolveReadPathAnyRoot(userPath, roots);
@@ -83,6 +88,22 @@ public final class DgSpaceFsPathHelper {
             }
         }
         return List.copyOf(ordered);
+    }
+
+    /** 超大工具结果落盘目录 — 只读放行，不参与 write 的 extra 只读根。 */
+    private static Path resolveToolOutputReadPath(String userPath) {
+        if (userPath == null || userPath.isBlank()) {
+            return null;
+        }
+        Path candidate = Path.of(userPath).isAbsolute()
+                ? Path.of(userPath).toAbsolutePath().normalize()
+                : null;
+        if (candidate == null) {
+            return null;
+        }
+        Path toolOutput = RunDirResolver.resolveToolOutputDir(AgentRTProp.INSTANCE)
+                .toAbsolutePath().normalize();
+        return candidate.startsWith(toolOutput) ? candidate : null;
     }
 
     /** 已绑定数字空间智能体/分身，或会话 cwd 落在 repo_root 下时，附加三仓浏览根。 */

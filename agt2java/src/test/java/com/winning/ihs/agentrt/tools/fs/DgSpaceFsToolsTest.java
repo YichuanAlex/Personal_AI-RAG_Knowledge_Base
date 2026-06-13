@@ -334,4 +334,33 @@ class DgSpaceFsToolsTest {
         ReadTool readTool = new ReadTool();
         assertThat(readTool.read("references/rules.json", null)).containsEntry("content", "rules");
     }
+
+    @Test
+    void readAllowsPersistedToolOutputFile() throws Exception {
+        AgentRTProp props = AgentRTProp.INSTANCE;
+        String originalRoot = props.getRootDir();
+        try {
+            props.setRootDir(tempDir.toString());
+            Path toolOutputDir = tempDir.resolve("data/tool-output");
+            Files.createDirectories(toolOutputDir);
+            Path outputFile = toolOutputDir.resolve("tool_test123");
+            Files.writeString(outputFile, "large tool payload");
+
+            Path materials = tempDir.resolve("avatar-a");
+            Files.createDirectories(materials);
+            RequestCtx.setDgSpaceRef(new DgSpaceSpaceRef(
+                    DgSpaceSpaceRef.SpaceType.AVATAR,
+                    "bot-a",
+                    materials,
+                    null,
+                    "avatar-a",
+                    "user-1"));
+
+            Map<String, Object> result = new ReadTool().read(outputFile.toString(), null);
+            assertThat(result).doesNotContainKey("error");
+            assertThat(result).containsEntry("content", "large tool payload");
+        } finally {
+            props.setRootDir(originalRoot);
+        }
+    }
 }

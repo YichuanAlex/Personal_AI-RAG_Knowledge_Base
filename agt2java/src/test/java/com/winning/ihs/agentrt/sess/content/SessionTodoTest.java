@@ -1,9 +1,13 @@
 package com.winning.ihs.agentrt.sess.content;
 
+import com.winning.ihs.agentrt.core.project.StorageTestSupport;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -14,6 +18,23 @@ import static org.assertj.core.api.Assertions.assertThat;
  * TS Todo.Info 只有 content/status/priority 三字段，无 id。
  */
 class SessionTodoTest {
+
+    @TempDir
+    Path tempDir;
+
+    private AutoCloseable storageScope;
+
+    @BeforeEach
+    void isolateStorage() throws Exception {
+        storageScope = StorageTestSupport.isolate(tempDir);
+    }
+
+    @AfterEach
+    void closeStorage() throws Exception {
+        if (storageScope != null) {
+            storageScope.close();
+        }
+    }
 
     @Nested
     class InfoTests {
