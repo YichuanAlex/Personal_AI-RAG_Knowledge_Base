@@ -70,6 +70,40 @@ final class RestPartitionYamlWriter {
         Files.writeString(file, sb.toString());
     }
 
+    /** 同步完成后，仅保留磁盘上仍存在的分区条目 */
+    static void writeRetainedIndex(Path file, RestConsulConfig consul, int totalConsulServiceNames,
+                                   List<RetainedPartition> partitions) throws IOException {
+        StringBuilder sb = new StringBuilder();
+        sb.append("apiVersion: agentrt.rest-partitions/v1\n");
+        sb.append("consul:\n");
+        sb.append("  host: ").append(consul.getHost()).append('\n');
+        sb.append("  port: ").append(consul.getPort()).append('\n');
+        sb.append("  datacenter: ").append(consul.getDatacenter()).append('\n');
+        sb.append("  discoveredAt: \"").append(LocalDate.now()).append("\"\n");
+        sb.append("  totalConsulServiceNames: ").append(totalConsulServiceNames).append('\n');
+        sb.append("  totalDeployPartitions: ").append(partitions.size()).append('\n');
+        sb.append("partitions:\n");
+        for (RetainedPartition part : partitions) {
+            sb.append("  - code: ").append(part.code()).append('\n');
+            sb.append("    regFrom: ").append(part.regFrom()).append('\n');
+            sb.append("    instanceSerials: [").append(joinInts(part.instanceSerials())).append("]\n");
+            sb.append("    consulServiceCount: ").append(part.consulServiceCount()).append('\n');
+            sb.append("    configFile: rest/").append(part.code()).append("/partition.yaml\n");
+            sb.append("    enabled: ").append(part.enabled()).append('\n');
+            sb.append("    summary: \"").append(escape(part.summary())).append("\"\n");
+        }
+        Files.writeString(file, sb.toString());
+    }
+
+    record RetainedPartition(
+            String code,
+            String regFrom,
+            List<Integer> instanceSerials,
+            int consulServiceCount,
+            boolean enabled,
+            String summary
+    ) {}
+
     static void updateEndpoint(Path file, RestConsulClient.ConsulServiceInstance endpoint, String syncedAt)
             throws IOException {
         if (!Files.isRegularFile(file)) {

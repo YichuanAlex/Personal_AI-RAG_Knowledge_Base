@@ -1,0 +1,3647 @@
+{
+  "swagger" : "2.0",
+  "info" : {
+    "description" : "Api文档",
+    "version" : "1.0",
+    "title" : "Winning Doc"
+  },
+  "host" : "172.16.7.108:9632",
+  "basePath" : "/",
+  "pathCount" : 64,
+  "operationCount" : 64,
+  "tagCount" : 15,
+  "tags" : [ {
+    "name" : "FHIR交易重试模块",
+    "description" : "Retry Req Api Impl"
+  }, {
+    "name" : "FHIR医嘱模块",
+    "description" : "Order Rest Controller"
+  }, {
+    "name" : "FHIR医嘱退费模块",
+    "description" : "Refund Api Impl"
+  }, {
+    "name" : "FHIR危急值反馈",
+    "description" : "Critical Value Api Impl"
+  }, {
+    "name" : "FHIR危急值模块",
+    "description" : "Critical Value Report Api Impl"
+  }, {
+    "name" : "FHIR就诊模块",
+    "description" : "Encounter Api Impl"
+  }, {
+    "name" : "FHIR患者模块",
+    "description" : "Patient Api Impl"
+  }, {
+    "name" : "FHIR诊断模块",
+    "description" : "Record Diagnosis Api Impl"
+  }, {
+    "name" : "FHIR诊间模块",
+    "description" : "Clinic Api Impl"
+  }, {
+    "name" : "FHIR账号模块",
+    "description" : "Account Api Impl"
+  }, {
+    "name" : "FHRI记录域电子病历",
+    "description" : "Record Emr Api Impl"
+  }, {
+    "name" : "HIS->CIS",
+    "description" : "Message Rest Controller"
+  }, {
+    "name" : "fhir转诊模块",
+    "description" : "Fhir Referral Api Impl"
+  }, {
+    "name" : "交易工具",
+    "description" : "Transaction Tool Controller"
+  }, {
+    "name" : "床位预约模块",
+    "description" : "Bed Booking Api Impl"
+  } ],
+  "operations" : [ {
+    "path" : "/api/v1/fhir/bed_booking",
+    "method" : "POST",
+    "operationId" : "4003400501",
+    "summary" : "4003400501:床位预约",
+    "description" : "",
+    "tags" : [ "床位预约模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/fhir/bed_booking_cancel",
+    "method" : "POST",
+    "operationId" : "4003400601",
+    "summary" : "4003400601:取消床位预约",
+    "description" : "",
+    "tags" : [ "床位预约模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/fhir/cancel_reason/save",
+    "method" : "POST",
+    "operationId" : "4003601001",
+    "summary" : "4003601001:同步退号原因",
+    "description" : "",
+    "tags" : [ "FHIR就诊模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/fhir/clinic/dept_num/query",
+    "method" : "POST",
+    "operationId" : "4003300301",
+    "summary" : "4003300301:查询预约科室号源信息",
+    "description" : "",
+    "tags" : [ "FHIR诊间模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "deptNumSourceDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "deptNumSourceDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/fhir/clinic/doctor_num/query",
+    "method" : "POST",
+    "operationId" : "4003300401",
+    "summary" : "4003300401:查询预约医生号源信息",
+    "description" : "",
+    "tags" : [ "FHIR诊间模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "doctorNumSourceDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "doctorNumSourceDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/fhir/clinic_appointment/cancel",
+    "method" : "POST",
+    "operationId" : "4003300501",
+    "summary" : "4003300501:诊间预约取消",
+    "description" : "",
+    "tags" : [ "FHIR诊间模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/fhir/clinic_appointment/query",
+    "method" : "POST",
+    "operationId" : "4003300601",
+    "summary" : "4003300601:查询预约记录",
+    "description" : "",
+    "tags" : [ "FHIR诊间模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/fhir/clinic_booking",
+    "method" : "POST",
+    "operationId" : "4003300101",
+    "summary" : "4003300101:诊间预约",
+    "description" : "",
+    "tags" : [ "FHIR诊间模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/fhir/clinic_register/query/by_example",
+    "method" : "POST",
+    "operationId" : "4003-3007-01",
+    "summary" : "4003-3007-01:查询挂号信息记录",
+    "description" : "",
+    "tags" : [ "FHIR诊间模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "input",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "input"
+    } ]
+  }, {
+    "path" : "/api/v1/fhir/clinic_visit_plus",
+    "method" : "POST",
+    "operationId" : "4003300201",
+    "summary" : "4003300201:诊间加号（包括定向）",
+    "description" : "",
+    "tags" : [ "FHIR诊间模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "plusNumSourceDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "plusNumSourceDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/fhir/critical_value/advice",
+    "method" : "POST",
+    "operationId" : "4003900201",
+    "summary" : "4003900201:危急值处置意见",
+    "description" : "",
+    "tags" : [ "FHIR危急值模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/fhir/critical_value/receive",
+    "method" : "POST",
+    "operationId" : "4003900101",
+    "summary" : "4003900101:危急值接收确认",
+    "description" : "",
+    "tags" : [ "FHIR危急值模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "criticalValueReportReceiveInputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "criticalValueReportReceiveInputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/fhir/encounter_status/finish/by_example",
+    "method" : "POST",
+    "operationId" : "4003100201",
+    "summary" : "4003100201:批量结束就诊",
+    "description" : "",
+    "tags" : [ "FHIR就诊模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "array",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/fhir/encounter_status/update/by_example",
+    "method" : "POST",
+    "operationId" : "4003100101",
+    "summary" : "4003100101:就诊状态变更",
+    "description" : "",
+    "tags" : [ "FHIR就诊模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/fhir/inpatient_encounter/allergy_test/sync",
+    "method" : "POST",
+    "operationId" : "4003200301",
+    "summary" : "4003200301:门诊皮试结果同步",
+    "description" : "",
+    "tags" : [ "FHIR患者模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/fhir/inpatient_encounter/cancel",
+    "method" : "POST",
+    "operationId" : "4003300201_1",
+    "summary" : "4003300201:取消住院申请单",
+    "description" : "",
+    "tags" : [ "FHIR就诊模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "certInputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "certInputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/fhir/inpatient_encounter/save",
+    "method" : "POST",
+    "operationId" : "4003300101_1",
+    "summary" : "4003300101:住院单开立",
+    "description" : "",
+    "tags" : [ "FHIR就诊模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/fhir/inpatient_encounter_pre_hospital/cancel",
+    "method" : "POST",
+    "operationId" : "4003300401_1",
+    "summary" : "4003300401:取消住院申请单",
+    "description" : "",
+    "tags" : [ "FHIR就诊模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "certInputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "certInputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/fhir/medicine_picker_enc_info/save",
+    "method" : "POST",
+    "operationId" : "4003600901",
+    "summary" : "4003600901:同步更新代配药就诊信息到his",
+    "description" : "",
+    "tags" : [ "FHIR就诊模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/fhir/outpatient_critical_value/receive",
+    "method" : "POST",
+    "operationId" : "/api/v1/fhir/outpatient_critical_value/receive",
+    "summary" : "/api/v1/fhir/outpatient_critical_value/receive:医生危急值反馈",
+    "description" : "",
+    "tags" : [ "FHIR危急值反馈" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "criticalValueReceiveInputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "criticalValueReceiveInputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/fhir/patient_info/update/by_example",
+    "method" : "POST",
+    "operationId" : "4003200101",
+    "summary" : "4003200101:门诊患者信息更新",
+    "description" : "",
+    "tags" : [ "FHIR患者模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/fhir/patient_nat_info/sync",
+    "method" : "POST",
+    "operationId" : "4003200201",
+    "summary" : "4003200201:患者核算检测信息同步",
+    "description" : "",
+    "tags" : [ "FHIR患者模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/fhir/record_emr/outpatient_emr/record",
+    "method" : "POST",
+    "operationId" : "4003302301",
+    "summary" : "4003302301:门急诊病历签署发送第三方",
+    "description" : "",
+    "tags" : [ "FHRI记录域电子病历" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "outpatientEmrDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "outpatientEmrDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/fhir/record_emr/outpatient_emr/sign_off",
+    "method" : "POST",
+    "operationId" : "/api/v1/fhir/record_emr/outpatient_emr/sign_off",
+    "summary" : "/api/v1/fhir/record_emr/outpatient_emr/sign_off:电子病历签署发送第三方",
+    "description" : "",
+    "tags" : [ "FHRI记录域电子病历" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "outpatientEmrSignOffInputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "outpatientEmrSignOffInputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/fhir/referral_apply",
+    "method" : "POST",
+    "operationId" : "4003400101",
+    "summary" : "4003400101:转诊申请",
+    "description" : "",
+    "tags" : [ "fhir转诊模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/fhir/referral_cancel",
+    "method" : "POST",
+    "operationId" : "4003400201",
+    "summary" : "4003400201:转诊撤销",
+    "description" : "",
+    "tags" : [ "fhir转诊模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/fhir/return_visit_appoint_cert/save",
+    "method" : "POST",
+    "operationId" : "4003600801",
+    "summary" : "4003600801:新增复诊预约单到his",
+    "description" : "",
+    "tags" : [ "FHIR就诊模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/fhir/schedule/query/by_ess_nos",
+    "method" : "POST",
+    "operationId" : "4003400701",
+    "summary" : "4003400701:批量查询科目排班信息",
+    "description" : "",
+    "tags" : [ "FHIR诊间模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/fhir/transaction/auto/retry",
+    "method" : "POST",
+    "operationId" : "4003800201",
+    "summary" : "4003800201:交易自动重试",
+    "description" : "",
+    "tags" : [ "FHIR交易重试模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/fhir/transaction/retry",
+    "method" : "POST",
+    "operationId" : "4003800101",
+    "summary" : "4003800101:交易重试",
+    "description" : "",
+    "tags" : [ "FHIR交易重试模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/fhir/transfer_apply",
+    "method" : "POST",
+    "operationId" : "4003400301_1",
+    "summary" : "4003400301:转介申请",
+    "description" : "",
+    "tags" : [ "fhir转诊模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/fhir/win60/bed/query",
+    "method" : "POST",
+    "operationId" : "4003600101",
+    "summary" : "4003600101:查询床位信息",
+    "description" : "",
+    "tags" : [ "FHIR就诊模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "infoInputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "infoInputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/fhir/win60/diagnosis/sync",
+    "method" : "POST",
+    "operationId" : "4003500101",
+    "summary" : "4003500101:诊断模块同步",
+    "description" : "",
+    "tags" : [ "FHIR诊断模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "patientDiagnosisInputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "patientDiagnosisInputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/fhir/win60/employee/query/by_org_no",
+    "method" : "POST",
+    "operationId" : "4003600301",
+    "summary" : "4003600301:根据科室查询医生信息",
+    "description" : "",
+    "tags" : [ "FHIR就诊模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "input",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "input"
+    } ]
+  }, {
+    "path" : "/api/v1/fhir/win60/encounter_amount/update",
+    "method" : "POST",
+    "operationId" : "4003600601_1",
+    "summary" : "4003600601:就诊金额更新",
+    "description" : "",
+    "tags" : [ "FHIR就诊模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "input",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "input"
+    } ]
+  }, {
+    "path" : "/api/v1/fhir/win60/organization/query/by_employee_no",
+    "method" : "POST",
+    "operationId" : "4003600201",
+    "summary" : "4003600201:根据医生查询拟入院科室",
+    "description" : "",
+    "tags" : [ "FHIR就诊模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "input",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "input"
+    } ]
+  }, {
+    "path" : "/api/v1/fhir/win60/preadmission_order/sign_off",
+    "method" : "POST",
+    "operationId" : "preadmissionOrderSubmittedUsingPOST",
+    "summary" : "院前医嘱签署",
+    "description" : "",
+    "tags" : [ "FHIR医嘱模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/fhir/win60/pull_register_info/by_enc_seq_no",
+    "method" : "POST",
+    "operationId" : "4003600601",
+    "summary" : "4003600601:从his拉取挂号信息并重新生成挂号",
+    "description" : "",
+    "tags" : [ "FHIR就诊模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/fhir/win60/visited_doctor/changed",
+    "method" : "POST",
+    "operationId" : "4003600501",
+    "summary" : "4003600501:接诊医生变更（跨服务接诊）",
+    "description" : "",
+    "tags" : [ "FHIR就诊模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "input",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "input"
+    } ]
+  }, {
+    "path" : "/api/v1/fhir/win60/vital_signs/update",
+    "method" : "POST",
+    "operationId" : "4003600401",
+    "summary" : "4003600401:健康摘要更新",
+    "description" : "",
+    "tags" : [ "FHIR就诊模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "input",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "input"
+    } ]
+  }, {
+    "path" : "/api/v1/fhir/win60account/query/by_biz_role_id",
+    "method" : "POST",
+    "operationId" : "queryByBizRoleIdUsingPOST",
+    "summary" : "账号余额查询",
+    "description" : "",
+    "tags" : [ "FHIR账号模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/fhir/win60order/query/cli_order_status",
+    "method" : "POST",
+    "operationId" : "queryCliOrderItemStatusUsingPOST",
+    "summary" : "查询医嘱项收费状态消息",
+    "description" : "",
+    "tags" : [ "FHIR医嘱模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "orderStatusQueryInputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "orderStatusQueryInputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/fhir/win60order/receive",
+    "method" : "POST",
+    "operationId" : "createOrderUsingPOST",
+    "summary" : "接收来自win60的医嘱新增消息",
+    "description" : "",
+    "tags" : [ "FHIR医嘱模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "createOrderDO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "createOrderDO"
+    } ]
+  }, {
+    "path" : "/api/v1/fhir/win60order/revoke",
+    "method" : "POST",
+    "operationId" : "revokeOrderUsingPOST_1",
+    "summary" : "接收来自win60的撤销医嘱消息",
+    "description" : "",
+    "tags" : [ "FHIR医嘱模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "revokeOrderDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "revokeOrderDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/fhir/win60order/sug/revoke",
+    "method" : "POST",
+    "operationId" : "revokeSurgNoChargeOrderUsingPOST",
+    "summary" : "接收来自win60的撤销不计费手术医嘱消息",
+    "description" : "",
+    "tags" : [ "FHIR医嘱模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "revokeOrderDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "revokeOrderDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/fhir/win60outpatient/num/query/by/scheduleId",
+    "method" : "POST",
+    "operationId" : "4003400401",
+    "summary" : "4003400401:查指定排班的时间段信息",
+    "description" : "",
+    "tags" : [ "FHIR诊间模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/fhir/win60outpatient/resource_num/query/by/schedule_id",
+    "method" : "POST",
+    "operationId" : "4003400801",
+    "summary" : "4003400801:查指定排班的号源信息",
+    "description" : "",
+    "tags" : [ "FHIR诊间模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "input",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "input"
+    } ]
+  }, {
+    "path" : "/api/v1/fhir/win60outpatient/schedule/query/by/example",
+    "method" : "POST",
+    "operationId" : "4003400301",
+    "summary" : "4003400301:查询排班信息",
+    "description" : "",
+    "tags" : [ "FHIR诊间模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "scheduleQueryInputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "scheduleQueryInputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/fhir/win60refund/orders_detail_charged/get",
+    "method" : "POST",
+    "operationId" : "findChargedOrderDetailUsingPOST",
+    "summary" : "获取已收费处方明细",
+    "description" : "",
+    "tags" : [ "FHIR医嘱退费模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/fhir/win60refund/orders_refund/cancel",
+    "method" : "POST",
+    "operationId" : "refundCancelUsingPOST",
+    "summary" : "医嘱退费申请撤销",
+    "description" : "",
+    "tags" : [ "FHIR医嘱退费模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/fhir/win60refund/orders_refund/get",
+    "method" : "POST",
+    "operationId" : "queryRefundAppliedRecordUsingPOST",
+    "summary" : "查询医嘱退费申请记录",
+    "description" : "",
+    "tags" : [ "FHIR医嘱退费模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/fhir/win60refund/orders_refund/reason/get",
+    "method" : "POST",
+    "operationId" : "findRefundReasonUsingPOST",
+    "summary" : "获取退费原因",
+    "description" : "",
+    "tags" : [ "FHIR医嘱退费模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/fhir/win60refund/orders_refund/submit",
+    "method" : "POST",
+    "operationId" : "refundSubmitUsingPOST",
+    "summary" : "医嘱退费申请",
+    "description" : "",
+    "tags" : [ "FHIR医嘱退费模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v2/fhir/encounter_insurance/sync",
+    "method" : "POST",
+    "operationId" : "4003601401",
+    "summary" : "4003601401:同步就诊医保信息",
+    "description" : "",
+    "tags" : [ "FHIR就诊模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "input",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "input"
+    } ]
+  }, {
+    "path" : "/api/v2/fhir/first_visit_type/sync",
+    "method" : "POST",
+    "operationId" : "4003601601",
+    "summary" : "4003601601:同步初复诊状态",
+    "description" : "",
+    "tags" : [ "FHIR就诊模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "input",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "input"
+    } ]
+  }, {
+    "path" : "/api/v2/fhir/healthy_fetus_flag/sync",
+    "method" : "POST",
+    "operationId" : "4003601201",
+    "summary" : "4003601201:同步健康宝贝标签",
+    "description" : "",
+    "tags" : [ "FHIR就诊模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "input",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "input"
+    } ]
+  }, {
+    "path" : "/api/v2/fhir/inpatient_encounter/save",
+    "method" : "POST",
+    "operationId" : "4003601101",
+    "summary" : "4003601101:住院单开立 -- V2",
+    "description" : "",
+    "tags" : [ "FHIR就诊模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v2/fhir/patient_recipient/sync",
+    "method" : "POST",
+    "operationId" : "4003601301",
+    "summary" : "4003601301:患者收货信息同步到his",
+    "description" : "",
+    "tags" : [ "FHIR就诊模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "input",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "input"
+    } ]
+  }, {
+    "path" : "/api/v2/fhir/patient_visit_flag/sync",
+    "method" : "POST",
+    "operationId" : "4003601501",
+    "summary" : "4003601501:同步患者就诊标记",
+    "description" : "",
+    "tags" : [ "FHIR就诊模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "input",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "input"
+    } ]
+  }, {
+    "path" : "/api/v2/fhir/win60/diagnosis/sync",
+    "method" : "POST",
+    "operationId" : "4003500102",
+    "summary" : "4003500102:诊断模块同步",
+    "description" : "",
+    "tags" : [ "FHIR诊断模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v2/fhir/win60refund/orders_refund/submit",
+    "method" : "POST",
+    "operationId" : "submitOrdersRefundUsingPOST",
+    "summary" : "医嘱退费申请",
+    "description" : "",
+    "tags" : [ "FHIR医嘱退费模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/drv2/$process-message",
+    "method" : "POST",
+    "operationId" : "processHL7V2MessageUsingPOST",
+    "summary" : "processHL7V2Message",
+    "description" : "",
+    "tags" : [ "HIS->CIS" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "message",
+      "in" : "body",
+      "required" : true,
+      "type" : "string",
+      "description" : "message"
+    } ]
+  }, {
+    "path" : "/fhir/$process-message",
+    "method" : "POST",
+    "operationId" : "processMessageUsingPOST",
+    "summary" : "processMessage",
+    "description" : "",
+    "tags" : [ "HIS->CIS" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "message",
+      "in" : "body",
+      "required" : true,
+      "type" : "string",
+      "description" : "message"
+    } ]
+  }, {
+    "path" : "/tool/transaction/list/export",
+    "method" : "POST",
+    "operationId" : "transactionListExportUsingPOST",
+    "summary" : "导出带@FhirRecordAnnotation的交易列表",
+    "description" : "",
+    "tags" : [ "交易工具" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "request",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "request"
+    } ]
+  } ],
+  "group" : "winning-ias-fhir-outp",
+  "sourceUrl" : "http://172.16.7.108:9632/v2/api-docs?group=winning-ias-fhir-outp",
+  "contentHash" : "987c5d010cbb1284"
+}

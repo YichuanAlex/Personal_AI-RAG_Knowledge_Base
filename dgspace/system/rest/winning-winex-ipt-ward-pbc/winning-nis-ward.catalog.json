@@ -5,11 +5,11 @@
     "version" : "1.0",
     "title" : "Winning Doc"
   },
-  "host" : "172.16.9.120:9380",
+  "host" : "172.16.6.60:9380",
   "basePath" : "/",
-  "pathCount" : 2037,
-  "operationCount" : 2037,
-  "tagCount" : 262,
+  "pathCount" : 2053,
+  "operationCount" : 2053,
+  "tagCount" : 263,
   "tags" : [ {
     "name" : "业务单元与主数据相关服务",
     "description" : "Business Unit Mdm Controller"
@@ -3072,6 +3072,274 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/app_execute_mdm/inpatient/circuit_breaker/health_state/query",
+    "method" : "POST",
+    "operationId" : "1130-0140-03",
+    "summary" : "1130-0140-03:查询指定依赖操作的健康状态",
+    "description" : "",
+    "tags" : [ "运维管理-熔断器管理" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/app_execute_mdm/inpatient/circuit_breaker/health_state/query_all",
+    "method" : "POST",
+    "operationId" : "1130-0140-05",
+    "summary" : "1130-0140-05:查询所有依赖操作的健康状态",
+    "description" : "",
+    "tags" : [ "运维管理-熔断器管理" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    } ]
+  }, {
+    "path" : "/api/v1/app_execute_mdm/inpatient/circuit_breaker/health_state_detail/query",
+    "method" : "POST",
+    "operationId" : "1130-0140-04",
+    "summary" : "1130-0140-04:查询指定依赖操作的健康状态详情",
+    "description" : "",
+    "tags" : [ "运维管理-熔断器管理" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/app_execute_mdm/inpatient/circuit_breaker/reset",
+    "method" : "POST",
+    "operationId" : "1130-0140-01",
+    "summary" : "1130-0140-01:重置指定依赖操作的熔断状态",
+    "description" : "",
+    "tags" : [ "运维管理-熔断器管理" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/app_execute_mdm/inpatient/circuit_breaker/reset_all",
+    "method" : "POST",
+    "operationId" : "1130-0140-02",
+    "summary" : "1130-0140-02:重置所有依赖操作的熔断状态",
+    "description" : "",
+    "tags" : [ "运维管理-熔断器管理" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
     } ]
   }, {
     "path" : "/api/v1/app_execute_mdm/inpatient/cli_order_action_reason/delete",
@@ -13204,6 +13472,62 @@
       "description" : "inputDTO"
     } ]
   }, {
+    "path" : "/api/v1/app_execute_mdm/inpatient/inpatient_query_condition/delete/by_ids",
+    "method" : "POST",
+    "operationId" : "4139-20007-01",
+    "summary" : "4139-20007-01:批量删除床位卡筛选分组配置",
+    "description" : "",
+    "tags" : [ "就诊域管理前台-住院模块-床位卡筛选分组配置服务" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "ids",
+      "in" : "body",
+      "required" : true,
+      "type" : "array",
+      "description" : "ids"
+    } ]
+  }, {
     "path" : "/api/v1/app_execute_mdm/inpatient/inpatient_query_condition/get/by_id",
     "method" : "POST",
     "operationId" : "4139-20004-01",
@@ -13432,6 +13756,62 @@
     "method" : "POST",
     "operationId" : "4139-20002-01",
     "summary" : "4139-20002-01:修改床位卡筛选分组配置",
+    "description" : "",
+    "tags" : [ "就诊域管理前台-住院模块-床位卡筛选分组配置服务" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/app_execute_mdm/inpatient/inpatient_query_condition/update/by_seq",
+    "method" : "POST",
+    "operationId" : "4139-20007-01_1",
+    "summary" : "4139-20007-01:批量更新床位卡筛选分组序号",
     "description" : "",
     "tags" : [ "就诊域管理前台-住院模块-床位卡筛选分组配置服务" ],
     "parameters" : [ {
@@ -46388,6 +46768,118 @@
       "description" : "inputDTO"
     } ]
   }, {
+    "path" : "/api/v1/app_inpatient_encounter/medical_insurance/query",
+    "method" : "POST",
+    "operationId" : "4153-3101-01",
+    "summary" : "4153-3101-01:医保审核查询",
+    "description" : "",
+    "tags" : [ "转科转区模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/app_inpatient_encounter/medical_insurance/review",
+    "method" : "POST",
+    "operationId" : "4153-3100-01",
+    "summary" : "4153-3100-01:医保审核加急",
+    "description" : "",
+    "tags" : [ "转科转区模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
     "path" : "/api/v1/app_inpatient_encounter/medical_team/query/by_example",
     "method" : "POST",
     "operationId" : "4153-7001-01",
@@ -46562,6 +47054,62 @@
     "summary" : "4153-1508-01:查询药品信息",
     "description" : "",
     "tags" : [ "就诊住院前台-皮试管理模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/app_inpatient_encounter/message/unified_reply",
+    "method" : "POST",
+    "operationId" : "4153-26033001",
+    "summary" : "4153-26033001:统一消息回复接口",
+    "description" : "",
+    "tags" : [ "护士站消息管理类-Controller层" ],
     "parameters" : [ {
       "name" : "W-FLOW",
       "in" : "header",
@@ -75998,6 +76546,62 @@
       "description" : "inputDTO"
     } ]
   }, {
+    "path" : "/api/v1/inpatient_encounter/self_pay_prepay_alert/query/by_example",
+    "method" : "POST",
+    "operationId" : "3151-250642-01",
+    "summary" : "3151-250642-01:自费患者预交金预警标签算法服务",
+    "description" : "",
+    "tags" : [ "住院就诊中台-标签算法服务模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
     "path" : "/api/v1/inpatient_encounter/senior_passenger_tag/query/by_example",
     "method" : "POST",
     "operationId" : "3151-8010-01",
@@ -85406,6 +86010,62 @@
       "description" : "inputDTO"
     } ]
   }, {
+    "path" : "/api/v1/material_execution_supply/ward_med_tracing_code_data/query",
+    "method" : "POST",
+    "operationId" : "4160-7011-01",
+    "summary" : "4160-7011-01:查询病区的追溯码数据",
+    "description" : "",
+    "tags" : [ "住院供药-患者医嘱微应用" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
     "path" : "/api/v1/nis/accepted_info/query/by_order_ids",
     "method" : "POST",
     "operationId" : "4125-1224-01",
@@ -94682,6 +95342,118 @@
       "required" : false,
       "type" : "string",
       "description" : "X-SCENE"
+    } ]
+  }, {
+    "path" : "/api/v1/nis/inp_cli_order/approve/count/by_encounter_ids",
+    "method" : "POST",
+    "operationId" : "4132-0530-07",
+    "summary" : "4132-0530-07:就诊id查询待审批医嘱数量",
+    "description" : "就诊id查询待审批医嘱数量",
+    "tags" : [ "医嘱集中处理-数量统计API" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/nis/inp_cli_order/approve/list/by_encounter_ids",
+    "method" : "POST",
+    "operationId" : "4132-0530-08",
+    "summary" : "4132-0530-08:就诊id查询待审批医嘱数量",
+    "description" : "就诊id查询待审批医嘱数量",
+    "tags" : [ "医嘱集中处理-数量统计API" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
     } ]
   }, {
     "path" : "/api/v1/nis/inp_cont_recipe/cancel/by_inp_cont_ids",
@@ -110060,6 +110832,62 @@
       "description" : "inputDTO"
     } ]
   }, {
+    "path" : "/api/v2/app_execute_mdm/inpatient/inpatient_query_condition/save/batch",
+    "method" : "POST",
+    "operationId" : "4139-20006-02",
+    "summary" : "4139-20006-02:批量保存床位卡筛选分组配置",
+    "description" : "",
+    "tags" : [ "就诊域管理前台-住院模块-床位卡筛选分组配置服务" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
     "path" : "/api/v2/app_execute_mdm/inpatient/medtech_report_type/save",
     "method" : "POST",
     "operationId" : "4139-0019-02",
@@ -110736,6 +111564,62 @@
     "method" : "POST",
     "operationId" : "4127-0084_02",
     "summary" : "4127-0084_02:查询未收费项目",
+    "description" : "",
+    "tags" : [ "费用查询接入层" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v2/app_finance_fee_nurse/refundable_inpatient_bill_detail/query/by_example",
+    "method" : "POST",
+    "operationId" : "4127-0056-02",
+    "summary" : "4127-0056-02:补记账已记账查询V2",
     "description" : "",
     "tags" : [ "费用查询接入层" ],
     "parameters" : [ {
@@ -114205,6 +115089,6 @@
     } ]
   } ],
   "group" : "winning-nis-ward",
-  "sourceUrl" : "http://172.16.9.120:9380/v2/api-docs?group=winning-nis-ward",
-  "contentHash" : "77fae1ad25bf1c24"
+  "sourceUrl" : "http://172.16.6.60:9380/v2/api-docs?group=winning-nis-ward",
+  "contentHash" : "e1c76d1eece1c657"
 }

@@ -5,10 +5,10 @@
     "version" : "1.0",
     "title" : "Winning Doc"
   },
-  "host" : "172.16.9.105:9730",
+  "host" : "172.16.7.108:9730",
   "basePath" : "/",
-  "pathCount" : 413,
-  "operationCount" : 413,
+  "pathCount" : 412,
+  "operationCount" : 412,
   "tagCount" : 68,
   "tags" : [ {
     "name" : "5xHIS住院就诊相关API",
@@ -2344,62 +2344,6 @@
     "method" : "POST",
     "operationId" : "4120-0548-01",
     "summary" : "4120-0548-01:根据接口配置标识修改接口配置",
-    "description" : "",
-    "tags" : [ "客户端接口管理" ],
-    "parameters" : [ {
-      "name" : "W-FLOW",
-      "in" : "header",
-      "required" : false,
-      "type" : "string",
-      "description" : "W-FLOW"
-    }, {
-      "name" : "W-SEQ",
-      "in" : "header",
-      "required" : false,
-      "type" : "string",
-      "description" : "W-SEQ"
-    }, {
-      "name" : "X-DEBUG",
-      "in" : "header",
-      "required" : false,
-      "type" : "string",
-      "description" : "X-DEBUG"
-    }, {
-      "name" : "X-LOCALE",
-      "in" : "header",
-      "required" : false,
-      "type" : "string",
-      "description" : "X-LOCALE"
-    }, {
-      "name" : "X-LOGGER",
-      "in" : "header",
-      "required" : false,
-      "type" : "string",
-      "description" : "X-LOGGER"
-    }, {
-      "name" : "X-LOGGER-EVENT",
-      "in" : "header",
-      "required" : false,
-      "type" : "string",
-      "description" : "X-LOGGER-EVENT"
-    }, {
-      "name" : "X-SCENE",
-      "in" : "header",
-      "required" : false,
-      "type" : "string",
-      "description" : "X-SCENE"
-    }, {
-      "name" : "appInput",
-      "in" : "body",
-      "required" : true,
-      "type" : "object",
-      "description" : "appInput"
-    } ]
-  }, {
-    "path" : "/api/v1/app_coo_config/interface_config_interface_config_value/batch_update/by_interface_config_id_interface_config_value_id",
-    "method" : "POST",
-    "operationId" : "4120-0351-01",
-    "summary" : "4120-0351-01:根据接口配置标识批量设置接口配置值",
     "description" : "",
     "tags" : [ "客户端接口管理" ],
     "parameters" : [ {
@@ -23519,6 +23463,6 @@
     } ]
   } ],
   "group" : "winning-winex-std-fhir",
-  "sourceUrl" : "http://172.16.9.105:9730/v2/api-docs?group=winning-winex-std-fhir",
-  "contentHash" : "ec74eb94e63855bb"
+  "sourceUrl" : "http://172.16.7.108:9730/v2/api-docs?group=winning-winex-std-fhir",
+  "contentHash" : "bc09720fd81c7cb0"
 }

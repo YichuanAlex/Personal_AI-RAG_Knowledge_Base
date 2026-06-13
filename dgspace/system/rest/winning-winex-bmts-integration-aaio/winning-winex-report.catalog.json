@@ -5,11 +5,11 @@
     "version" : "1.0",
     "title" : "Winning Doc"
   },
-  "host" : "172.16.9.105:9690",
+  "host" : "172.16.6.60:9690",
   "basePath" : "/",
-  "pathCount" : 231,
-  "operationCount" : 231,
-  "tagCount" : 28,
+  "pathCount" : 233,
+  "operationCount" : 233,
+  "tagCount" : 29,
   "tags" : [ {
     "name" : "CIS5x对接服务",
     "description" : "CIS 5x Rpc Service Impl"
@@ -43,6 +43,9 @@
   }, {
     "name" : "医技报告查询v3",
     "description" : "Bmts Execution Report Query Rpc Service Impl"
+  }, {
+    "name" : "医技报告消息通知",
+    "description" : "Medtech Report Notification Controller"
   }, {
     "name" : "医技报告管理",
     "description" : "Exe Rpt Mgt Rpc Service Impl"
@@ -9114,7 +9117,7 @@
   }, {
     "path" : "/api/v1/report_mas/medtech_report_config/query/by_example",
     "method" : "POST",
-    "operationId" : "4130-0716-01",
+    "operationId" : "4130-0716-01_1",
     "summary" : "4130-0716-01:查询医技报告配置",
     "description" : "查询医技报告配置",
     "tags" : [ "医技报告配置" ],
@@ -9170,7 +9173,7 @@
   }, {
     "path" : "/api/v1/report_mas/medtech_report_config/update",
     "method" : "POST",
-    "operationId" : "4130-0714-01",
+    "operationId" : "4130-0714-01_1",
     "summary" : "4130-0714-01:更新医技报告配置",
     "description" : "更新医技报告配置",
     "tags" : [ "医技报告配置" ],
@@ -9221,6 +9224,112 @@
       "in" : "body",
       "required" : true,
       "type" : "array",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/report_mas/medtech_report_notification/query/by_example",
+    "method" : "POST",
+    "operationId" : "4130-0716-01",
+    "summary" : "4130-0716-01:查询医技报告消息通知",
+    "description" : "查询医技报告消息通知",
+    "tags" : [ "医技报告消息通知" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    } ]
+  }, {
+    "path" : "/api/v1/report_mas/medtech_report_notification/save",
+    "method" : "POST",
+    "operationId" : "4130-0714-01",
+    "summary" : "4130-0714-01:保存医技报告消息通知信息",
+    "description" : "保存医技报告消息通知信息",
+    "tags" : [ "医技报告消息通知" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
       "description" : "inputDTO"
     } ]
   }, {
@@ -13033,6 +13142,6 @@
     } ]
   } ],
   "group" : "winning-winex-report",
-  "sourceUrl" : "http://172.16.9.105:9690/v2/api-docs?group=winning-winex-report",
-  "contentHash" : "51092f0562a13a37"
+  "sourceUrl" : "http://172.16.6.60:9690/v2/api-docs?group=winning-winex-report",
+  "contentHash" : "2d74b810f7425d8d"
 }

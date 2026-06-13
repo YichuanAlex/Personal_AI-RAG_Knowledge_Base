@@ -1,16 +1,16 @@
 apiVersion: agentrt.rest-partition/v1
 code: winning-winex-person-basic-aaio
 regFrom: winning-winex-person-basic-aaio
-instanceSerials: [1538]
+instanceSerials: [232]
 gatewayPrefix: ""
 swaggerPath: /v2/api-docs
 summary: ""
 enabled: false
 endpoint:
-  address: 172.16.9.120
+  address: 172.16.7.108
   port: 6410
-  serviceId: winning-amts-person-172.16.9.120-6410
-  syncedAt: 2026-06-12T14:55:06.266440Z
+  serviceId: winning-amts-person-172.16.7.108-6410
+  syncedAt: 2026-06-13T03:50:12.085347Z
 consulServices:
   - winning-amts-person
   - winning-bas-person-cis-inpatient
@@ -22,12 +22,12 @@ consulServices:
   - winning-ias-bos-gateway-basic
   - winning-mas-person
   - winning-mds-person
+  - winning-pmts-person-component
   - winning-winex-bmts-finance-approval
   - winning-winex-ca
-  - winning-pmts-person-component
   - winning-winex-bos-gateway-basic
-  - winning-winex-pmts-finance-approval
   - winning-winex-person-allergy
-  - winning-winex-person-ca
   - winning-winex-person-basic-aaio
+  - winning-winex-person-ca
+  - winning-winex-pmts-finance-approval
   - winnning-winex-person

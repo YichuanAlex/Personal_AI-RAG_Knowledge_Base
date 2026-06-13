@@ -1,23 +1,23 @@
 apiVersion: agentrt.rest-partition/v1
 code: winning-winex-his-config-pbc
 regFrom: winning-winex-his-config-pbc
-instanceSerials: [9]
+instanceSerials: [171]
 gatewayPrefix: ""
 swaggerPath: /v2/api-docs
 summary: ""
 enabled: false
 endpoint:
-  address: 172.16.9.105
+  address: 172.16.7.108
   port: 8820
-  serviceId: winning-app-finance-mdm-172.16.9.105-8820
-  syncedAt: 2026-06-12T14:50:05.314699Z
+  serviceId: winning-amts-material-stock-172.16.7.108-8820
+  syncedAt: 2026-06-13T03:45:22.289572Z
 consulServices:
-  - winning-app-finance-mdm
   - winning-amts-material-stock
+  - winning-app-finance-mdm
   - winning-bmts-material-stock
   - winning-finance-mdm
-  - winning-mas-material
   - winning-mas-encounter-outpatient
+  - winning-mas-material
   - winning-mas-substance
   - winning-mds-encounter
   - winning-mds-material

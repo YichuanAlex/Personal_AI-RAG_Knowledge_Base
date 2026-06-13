@@ -1,8 +1,17 @@
 package com.winning.ihs.agentrt.rest.sync;
 
+import com.winning.ihs.agentrt.autoconfigure.AgentRTEnvironmentInitializer;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.core.env.MapPropertySource;
+import org.springframework.core.env.StandardEnvironment;
+
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Properties;
 
 /**
  * 命令行触发 REST Catalog 全量同步。
@@ -17,6 +26,7 @@ public final class RestCatalogSyncRunner {
     private RestCatalogSyncRunner() {}
 
     public static void main(String[] args) throws Exception {
+        bootstrapConfig(args);
         AgentRTProp props = AgentRTProp.INSTANCE;
         if (!RestCatalogSyncService.shouldSync(props)) {
             System.err.println("Rest sync disabled: check rest.enabled, rest.sync.enabled, rest.consul");
@@ -34,5 +44,36 @@ public final class RestCatalogSyncRunner {
         log.info("Swagger sync done: {}/{} partitions ok, index={}",
                 summary.okCount(), summary.totalCount(), summary.indexFile());
         System.out.println("OK " + summary.okCount() + "/" + summary.totalCount() + " partitions, index=" + summary.indexFile());
+    }
+
+    static void bootstrapConfig(String[] args) throws Exception {
+        StandardEnvironment env = new StandardEnvironment();
+        String profile = System.getProperty("spring.profiles.active", "local");
+        env.setActiveProfiles(profile);
+        mergeClasspathProperties(env, "application.properties");
+        mergeClasspathProperties(env, "application-" + profile + ".properties");
+        for (String arg : args) {
+            if (arg.startsWith("--spring.profiles.active=")) {
+                profile = arg.substring("--spring.profiles.active=".length()).trim();
+                env.setActiveProfiles(profile);
+                mergeClasspathProperties(env, "application-" + profile + ".properties");
+            }
+        }
+        AgentRTEnvironmentInitializer.applyAgentRtEnvironment(env);
+    }
+
+    private static void mergeClasspathProperties(StandardEnvironment env, String resource) throws Exception {
+        try (var in = RestCatalogSyncRunner.class.getClassLoader().getResourceAsStream(resource)) {
+            if (in == null) {
+                return;
+            }
+            Properties props = new Properties();
+            props.load(new InputStreamReader(in, StandardCharsets.UTF_8));
+            Map<String, Object> map = new LinkedHashMap<>();
+            for (String name : props.stringPropertyNames()) {
+                map.put(name, props.getProperty(name));
+            }
+            env.getPropertySources().addLast(new MapPropertySource(resource, map));
+        }
     }
 }

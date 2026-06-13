@@ -1,0 +1,16 @@
+apiVersion: agentrt.rest-partition/v1
+code: winning-ias-biz-gateway-his-aaio
+regFrom: winning-ias-biz-gateway-his-aaio
+instanceSerials: [158, 258, 1019968]
+gatewayPrefix: ""
+swaggerPath: /v2/api-docs
+summary: ""
+enabled: false
+endpoint:
+  address: 172.16.7.107
+  port: 9950
+  serviceId: winning-ias-biz-gateway-his-172.16.7.107-9950
+  syncedAt: 2026-06-13T03:43:14.097572Z
+consulServices:
+  - winning-ias-biz-gateway-his
+  - winning-ias-biz-gateway-his-aaio

@@ -1,21 +1,21 @@
 apiVersion: agentrt.rest-partition/v1
 code: winning-winex-ipt-ward-pbc
 regFrom: winning-winex-ipt-ward-pbc
-instanceSerials: [1525]
+instanceSerials: [251, 156]
 gatewayPrefix: ""
 swaggerPath: /v2/api-docs
 summary: ""
 enabled: false
 endpoint:
-  address: 172.16.9.120
+  address: 172.16.6.60
   port: 9380
-  serviceId: winning-amts-encounter-inpatient-172.16.9.120-9380
-  syncedAt: 2026-06-12T14:53:05.700008Z
+  serviceId: winning-amts-execution-order-inpatient-172.16.6.60-9380
+  syncedAt: 2026-06-13T03:48:06.477871Z
 consulServices:
-  - winning-amts-encounter-inpatient
   - winning-amts-execution-order-inpatient
-  - winning-amts-finance-fee-nurse
   - winning-amts-execution-rules-inpatient
+  - winning-amts-encounter-inpatient
+  - winning-amts-finance-fee-nurse
   - winning-amts-material-execution-supply
   - winning-amts-nis-mobile
   - winning-bas-encounter-cis-inpatient
@@ -23,16 +23,16 @@ consulServices:
   - winning-bas-execution-mobile-nurse
   - winning-bas-execution-nis
   - winning-bas-material-execution-supply
-  - winning-bmts-finance-fee-nurse
-  - winning-bmts-execution-order-inpatient
   - winning-bmts-encounter-inpatient
+  - winning-bmts-execution-order-inpatient
   - winning-bmts-execution-rules-inpatient
-  - winning-bmts-nis-mobile
+  - winning-bmts-finance-fee-nurse
   - winning-bmts-material-execution-supply
+  - winning-bmts-nis-mobile
   - winning-coordinator-plugin-execution
   - winning-mas-execution-inpatient
-  - winning-mds-execution-inpatient
   - winning-mds-encounter-inpatient
+  - winning-mds-execution-inpatient
   - winning-middleend-finance-nurse
   - winning-winex-ipt-ward-pbc
   - winning-winex-nis-mobile

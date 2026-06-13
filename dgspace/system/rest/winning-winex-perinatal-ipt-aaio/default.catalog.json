@@ -5,10 +5,10 @@
     "version" : "1.0",
     "title" : "Winning Doc"
   },
-  "host" : "172.16.9.107:9030",
+  "host" : "172.16.7.106:9030",
   "basePath" : "/",
-  "pathCount" : 480,
-  "operationCount" : 483,
+  "pathCount" : 484,
+  "operationCount" : 488,
   "tagCount" : 75,
   "tags" : [ {
     "name" : "业务数据网关--互联网接口",
@@ -5406,6 +5406,62 @@
     "method" : "POST",
     "operationId" : "4250-3043-01_1",
     "summary" : "4250-3043-01:护士长编辑产程检查记录",
+    "description" : "",
+    "tags" : [ "产房孕产妇产程检查模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "input",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "input"
+    } ]
+  }, {
+    "path" : "/api/v1/app_perinatal_inpatient/delivery_file/inpat_obs_labor_exam/page/by_id",
+    "method" : "POST",
+    "operationId" : "4250-35033-01_1",
+    "summary" : "4250-35033-01:通过产程记录id查询所在分页列表",
     "description" : "",
     "tags" : [ "产房孕产妇产程检查模块" ],
     "parameters" : [ {
@@ -20282,6 +20338,62 @@
       "description" : "inputAO"
     } ]
   }, {
+    "path" : "/api/v1/app_perinatal_inpatient/rpt_map_data/by/rpt_data_Id",
+    "method" : "POST",
+    "operationId" : "4250-28001-01_1",
+    "summary" : "4250-28001-01:根据最近上报标识专科(产妇儿)数据上报",
+    "description" : "",
+    "tags" : [ "产房妇幼上报模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "querySpecialtyRptDataInputAO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "querySpecialtyRptDataInputAO"
+    } ]
+  }, {
     "path" : "/api/v1/app_perinatal_inpatient/sign/daily_manage/inpat_obs_cervix_exam/batch_save",
     "method" : "POST",
     "operationId" : "4250-9022-01_1",
@@ -24134,6 +24246,62 @@
       "description" : "inputDTO"
     } ]
   }, {
+    "path" : "/api/v1/biz_gateway/ipt/perinatal/doc_record/query/by_encounter_id",
+    "method" : "POST",
+    "operationId" : "4250-250608-01_1",
+    "summary" : "4250-250608-01:根据就诊号查询患者文书记录及阅改状态)",
+    "description" : "",
+    "tags" : [ "产房阅改信息查询接口" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
     "path" : "/api/v1/biz_gateway/ipt/perinatal/high_risk/query",
     "method" : "POST",
     "operationId" : "4250-250605-01_1",
@@ -26008,6 +26176,118 @@
       "description" : "X-SCENE"
     } ]
   }, {
+    "path" : "/framework/service/akso/check/class/loadable",
+    "method" : "GET",
+    "operationId" : "checkClassLoadableUsingGET_1",
+    "summary" : "checkClassLoadable",
+    "description" : "",
+    "tags" : [ "框架:akso检查" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "className",
+      "in" : "query",
+      "required" : true,
+      "type" : "string",
+      "description" : "className"
+    } ]
+  }, {
+    "path" : "/framework/service/akso/check/class/loadable",
+    "method" : "POST",
+    "operationId" : "checkClassLoadableUsingPOST_1",
+    "summary" : "checkClassLoadable",
+    "description" : "",
+    "tags" : [ "框架:akso检查" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "className",
+      "in" : "query",
+      "required" : true,
+      "type" : "string",
+      "description" : "className"
+    } ]
+  }, {
     "path" : "/framework/service/akso/check/queryAll",
     "method" : "POST",
     "operationId" : "getAllCheckInfoUsingPOST_1",
@@ -26640,7 +26920,7 @@
   }, {
     "path" : "/unauth/api/v1/app_perinatal_inpatient/in_room/delivery_info/query",
     "method" : "POST",
-    "operationId" : "4250-35008-01_9",
+    "operationId" : "4250-35008-01_10",
     "summary" : "4250-35008-01:产房大屏查询-内",
     "description" : "",
     "tags" : [ "产房大屏API接口" ],
@@ -26920,7 +27200,7 @@
   }, {
     "path" : "/unauth/api/v1/app_perinatal_inpatient/pre_delivery_info/query",
     "method" : "POST",
-    "operationId" : "4250-35008-01_10",
+    "operationId" : "4250-35008-01_11",
     "summary" : "4250-35008-01:产房大屏查询-外",
     "description" : "",
     "tags" : [ "产房大屏API接口" ],
@@ -26976,7 +27256,7 @@
   }, {
     "path" : "/unauth/api/v1/app_perinatal_inpatient/surgical_progress/api/query",
     "method" : "POST",
-    "operationId" : "4250-35008-01_11",
+    "operationId" : "4250-35008-01_9",
     "summary" : "4250-35008-01:产房大屏查询手术进展信息",
     "description" : "",
     "tags" : [ "产房大屏API接口" ],
@@ -27031,6 +27311,6 @@
     } ]
   } ],
   "group" : "default",
-  "sourceUrl" : "http://172.16.9.107:9030/v2/api-docs",
-  "contentHash" : "5827ba1b79ad0f8b"
+  "sourceUrl" : "http://172.16.7.106:9030/v2/api-docs",
+  "contentHash" : "c82adccb93cf8275"
 }

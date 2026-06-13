@@ -5,10 +5,10 @@
     "version" : "1.0",
     "title" : "Winning Doc"
   },
-  "host" : "172.16.9.114:9060",
+  "host" : "172.16.7.105:9060",
   "basePath" : "/",
-  "pathCount" : 917,
-  "operationCount" : 920,
+  "pathCount" : 942,
+  "operationCount" : 946,
   "tagCount" : 102,
   "tags" : [ {
     "name" : "业务数据网关--WINEX-MY模块",
@@ -2284,6 +2284,62 @@
       "description" : "inputDTO"
     } ]
   }, {
+    "path" : "/api/v1/app_encounter_mdm/deleted_triage_rule_detail/query",
+    "method" : "POST",
+    "operationId" : "4151-80047-01_1",
+    "summary" : "4151-80047-01:查询已删除的分诊规则明细",
+    "description" : "",
+    "tags" : [ "就诊域管理前台-分诊模块-分诊规则接口" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
     "path" : "/api/v1/app_encounter_mdm/device/debug",
     "method" : "POST",
     "operationId" : "4151-80046-01_2",
@@ -3678,6 +3734,174 @@
       "description" : "inputDTO"
     } ]
   }, {
+    "path" : "/api/v1/app_encounter_mdm/triage_device_heartbeat/query/by_example",
+    "method" : "POST",
+    "operationId" : "4151-80057-01_1",
+    "summary" : "4151-80057-01:查询分诊设备心跳记录",
+    "description" : "",
+    "tags" : [ "就诊域管理前台-分诊模块-分诊设备接口" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/app_encounter_mdm/triage_device_screenshot/query",
+    "method" : "POST",
+    "operationId" : "4151-80060-01_1",
+    "summary" : "4151-80060-01:查询分诊设备截图",
+    "description" : "",
+    "tags" : [ "就诊域管理前台-分诊模块-分诊设备接口" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/app_encounter_mdm/triage_device_screenshot/request",
+    "method" : "POST",
+    "operationId" : "4151-80058-01_1",
+    "summary" : "4151-80058-01:请求分诊设备截图",
+    "description" : "",
+    "tags" : [ "就诊域管理前台-分诊模块-分诊设备接口" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
     "path" : "/api/v1/app_encounter_mdm/triage_drug_storage_info/query/by_example",
     "method" : "POST",
     "operationId" : "4151-80040-01_1",
@@ -4522,6 +4746,62 @@
     "method" : "POST",
     "operationId" : "4151-80003-01_1",
     "summary" : "4151-80003-01:查询分诊规则配置项使用范围",
+    "description" : "",
+    "tags" : [ "就诊域管理前台-分诊模块-分诊规则接口" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/app_encounter_mdm/triage_rule_detail/restore",
+    "method" : "POST",
+    "operationId" : "4151-80048-01_1",
+    "summary" : "4151-80048-01:恢复已删除的分诊规则明细",
     "description" : "",
     "tags" : [ "就诊域管理前台-分诊模块-分诊规则接口" ],
     "parameters" : [ {
@@ -7926,6 +8206,62 @@
       "description" : "inputDTO"
     } ]
   }, {
+    "path" : "/api/v1/encounter_mdm/clinic_area_dept_list/query/by_area_ids",
+    "method" : "POST",
+    "operationId" : "1150-80023-01_1",
+    "summary" : "1150-80023-01:批量查询诊区对应的就诊科室服务",
+    "description" : "",
+    "tags" : [ "诊区、诊间、诊台相关" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
     "path" : "/api/v1/encounter_mdm/clinic_area_equipment/query",
     "method" : "POST",
     "operationId" : "1150-60105-01_1",
@@ -8210,6 +8546,62 @@
     "method" : "POST",
     "operationId" : "1150-80021-01_1",
     "summary" : "1150-80021-01:查询诊区对应的就诊科目服务",
+    "description" : "",
+    "tags" : [ "诊区、诊间、诊台相关" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/encounter_mdm/clinic_area_ess_list/query/by_area_ids",
+    "method" : "POST",
+    "operationId" : "1150-80024-01_1",
+    "summary" : "1150-80024-01:批量查询诊区对应的就诊科目服务",
     "description" : "",
     "tags" : [ "诊区、诊间、诊台相关" ],
     "parameters" : [ {
@@ -8996,6 +9388,62 @@
     "summary" : "1150-90074-01:改变临床服务项目对应到诊室标志",
     "description" : "接口描述：改变临床服务项目对应到诊室标志",
     "tags" : [ "就诊域--主数据--分诊--通用分诊" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/encounter_mdm/deleted_triage_rule_detail/query",
+    "method" : "POST",
+    "operationId" : "1150-60106-01_1",
+    "summary" : "1150-60106-01:查询已删除的分诊规则明细",
+    "description" : "接口描述：根据triageRuleId、triageRuleConfigId、hospitalSOID查询已删除的TriageRuleDetailPO",
+    "tags" : [ "就诊域--主数据--分诊--分诊配置" ],
     "parameters" : [ {
       "name" : "W-FLOW",
       "in" : "header",
@@ -13032,6 +13480,174 @@
       "description" : "inputDTO"
     } ]
   }, {
+    "path" : "/api/v1/encounter_mdm/triage_device_screenshot/query",
+    "method" : "POST",
+    "operationId" : "1150-70037-01_1",
+    "summary" : "1150-70037-01:查询分诊设备截图",
+    "description" : "接口描述：查询分诊设备截图",
+    "tags" : [ "就诊域--主数据--分诊--分诊设备" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/encounter_mdm/triage_device_screenshot/request",
+    "method" : "POST",
+    "operationId" : "1150-70035-01_1",
+    "summary" : "1150-70035-01:请求分诊设备截图",
+    "description" : "接口描述：请求分诊设备截图",
+    "tags" : [ "就诊域--主数据--分诊--分诊设备" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/encounter_mdm/triage_device_screenshot/save",
+    "method" : "POST",
+    "operationId" : "1150-70036-01_1",
+    "summary" : "1150-70036-01:保存分诊设备截图",
+    "description" : "接口描述：保存分诊设备截图",
+    "tags" : [ "就诊域--主数据--分诊--分诊设备" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
     "path" : "/api/v1/encounter_mdm/triage_drug_storage_info/query/by_example",
     "method" : "POST",
     "operationId" : "1150-90100-01_1",
@@ -13765,6 +14381,62 @@
     "operationId" : "1150-60005-01_1",
     "summary" : "1150-60005-01:查询分诊规则匹配内容",
     "description" : "接口描述：查询分诊规则匹配内容",
+    "tags" : [ "就诊域--主数据--分诊--分诊配置" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/encounter_mdm/triage_rule_detail/restore",
+    "method" : "POST",
+    "operationId" : "1150-60107-01_1",
+    "summary" : "1150-60107-01:恢复已删除的分诊规则明细",
+    "description" : "接口描述：根据triageRuleDetailIds查询TriageRuleDetailPO数据，并将这些数据根据triageRuleConfigId、triageRuleId、hospitalSOID条件，把triageRuleSetting更新到当前条件下isDel等于0的数据下",
     "tags" : [ "就诊域--主数据--分诊--分诊配置" ],
     "parameters" : [ {
       "name" : "W-FLOW",
@@ -17572,6 +18244,62 @@
       "description" : "inputDTO"
     } ]
   }, {
+    "path" : "/api/v1/triage/build_patient_call_queue/by_reception",
+    "method" : "POST",
+    "operationId" : "2154-90144-01_1",
+    "summary" : "2154-90144-01:多科目呼叫顺序  1-按科目分级排序(按照号序叫号)。生成候诊队列",
+    "description" : "多科目呼叫顺序  1-按科目分级排序(按照号序叫号)。生成候诊队列",
+    "tags" : [ "分诊中台-待叫号队列" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
     "path" : "/api/v1/triage/build_patient_call_queue/update",
     "method" : "POST",
     "operationId" : "2154-90050-01_1",
@@ -19966,6 +20694,62 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/triage/hospital_OrgId/query/by_hospSocInsurNo",
+    "method" : "POST",
+    "operationId" : "2154-80011-01_1",
+    "summary" : "2154-80011-01:根据贯标码查询医院ORG_ID",
+    "description" : "接口描述：根据贯标码查询医院ORG_ID",
+    "tags" : [ "分诊中台-小程序服务" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "hospSocInsurNo",
+      "in" : "body",
+      "required" : true,
+      "type" : "string",
+      "description" : "hospSocInsurNo"
     } ]
   }, {
     "path" : "/api/v1/triage/info_toes/delete",
@@ -24360,6 +25144,68 @@
       "description" : "X-SCENE"
     } ]
   }, {
+    "path" : "/api/v1/triage/test_push_message_demo",
+    "method" : "POST",
+    "operationId" : "2154-90129-02_1",
+    "summary" : "2154-90129-02:测试推送消息",
+    "description" : "接口描述：测试推送消息",
+    "tags" : [ "分诊中台-分诊统计" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "testMessage",
+      "in" : "query",
+      "required" : false,
+      "type" : "string",
+      "description" : "testMessage"
+    }, {
+      "name" : "url",
+      "in" : "query",
+      "required" : false,
+      "type" : "string",
+      "description" : "url"
+    } ]
+  }, {
     "path" : "/api/v1/triage/third_sign/update",
     "method" : "POST",
     "operationId" : "2154-7005-01_1",
@@ -25334,6 +26180,68 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/triage/triage_column_info/delete",
+    "method" : "POST",
+    "operationId" : "2154-90078-01_1",
+    "summary" : "2154-90078-01:删除个人偏好配置",
+    "description" : "接口描述：删除指定用户的个人偏好配置，删除后系统将返回全局默认配置",
+    "tags" : [ "分诊中台-分诊查询服务" ],
+    "parameters" : [ {
+      "name" : "employeeId",
+      "in" : "query",
+      "required" : true,
+      "type" : "integer",
+      "description" : "员工ID"
+    }, {
+      "name" : "hospitalSOID",
+      "in" : "query",
+      "required" : true,
+      "type" : "integer",
+      "description" : "医院SOID"
+    }, {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
     } ]
   }, {
     "path" : "/api/v1/triage/triage_column_info/query/by_example",
@@ -29348,6 +30256,118 @@
       "description" : "inputDTO"
     } ]
   }, {
+    "path" : "/api/v1/triage_assess/archive/save",
+    "method" : "POST",
+    "operationId" : "4155-80104-01_1",
+    "summary" : "4155-80104-01:分诊评估归档",
+    "description" : "分诊评估归档",
+    "tags" : [ "门诊护理前台-护理相关" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/triage_assess/archive_integrity/query",
+    "method" : "POST",
+    "operationId" : "4155-80103-01_1",
+    "summary" : "4155-80103-01:分诊评估归档完整性",
+    "description" : "分诊评估归档完整性",
+    "tags" : [ "门诊护理前台-护理相关" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
     "path" : "/api/v1/triage_assess/content/add",
     "method" : "POST",
     "operationId" : "4155-80018-01_1",
@@ -32318,7 +33338,7 @@
   }, {
     "path" : "/api/v1/triage_cis/encounter/member_tags/query/by_example",
     "method" : "POST",
-    "operationId" : "4155-10022-01_3",
+    "operationId" : "4155-10022-01_1",
     "summary" : "4155-10022-01:红房子查询患者高客信息(会员标签)",
     "description" : "",
     "tags" : [ "分诊前台-分诊信息模块" ],
@@ -34048,8 +35068,8 @@
   }, {
     "path" : "/api/v1/triage_cis/patient_privacy/query_config/by_example",
     "method" : "POST",
-    "operationId" : "4155-10022-01_2",
-    "summary" : "4155-10022-01:查询脱敏开关和方案",
+    "operationId" : "4155-10026-01_1",
+    "summary" : "4155-10026-01:查询脱敏开关和方案",
     "description" : "",
     "tags" : [ "分诊前台-分诊信息模块" ],
     "parameters" : [ {
@@ -34778,6 +35798,62 @@
     "method" : "POST",
     "operationId" : "4155-100024-01_3",
     "summary" : "4155-100024-01:保存护士设置的医生科目",
+    "description" : "",
+    "tags" : [ "分诊前台-聚合查询模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/triage_cis/schedule_doctors/query/by_dept",
+    "method" : "POST",
+    "operationId" : "4155-100029-01_1",
+    "summary" : "4155-100029-01:根据诊区和科室查询有排班的医生",
     "description" : "",
     "tags" : [ "分诊前台-聚合查询模块" ],
     "parameters" : [ {
@@ -36236,6 +37312,62 @@
     "summary" : "4155-20008-01:更新分诊诊室",
     "description" : "接口描述：更新分诊诊室",
     "tags" : [ "分诊前台-医生开诊服务" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/triage_cis/triage_column_info/delete",
+    "method" : "POST",
+    "operationId" : "4155-10028-01_1",
+    "summary" : "4155-10028-01:删除个人偏好配置",
+    "description" : "",
+    "tags" : [ "分诊前台-分诊信息模块" ],
     "parameters" : [ {
       "name" : "W-FLOW",
       "in" : "header",
@@ -41872,6 +43004,62 @@
       "description" : "inputDTO"
     } ]
   }, {
+    "path" : "/api/v2/biz_gateway/external/sign/queueList",
+    "method" : "POST",
+    "operationId" : "9060-3109-02_1",
+    "summary" : "9060-3109-02:山西便民就医服务查询候诊队列",
+    "description" : "",
+    "tags" : [ "业务数据网关--分诊其他模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
     "path" : "/api/v2/biz_gateway/external/triage/call_next_patient/query/by_ipaddress",
     "method" : "POST",
     "operationId" : "9060-2139-02_1",
@@ -46152,6 +47340,118 @@
       "description" : "X-SCENE"
     } ]
   }, {
+    "path" : "/api/vi/triage_assess/archive/save",
+    "method" : "POST",
+    "operationId" : "2154-81015-01_1",
+    "summary" : "2154-81015-01:分诊评估归档入参",
+    "description" : "接口描述：分诊评估归档入参",
+    "tags" : [ "门诊护士中台-病历" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/vi/triage_assess/archive_integrity/query",
+    "method" : "POST",
+    "operationId" : "2154-81016-01_1",
+    "summary" : "2154-81016-01:分诊评估归档完整性",
+    "description" : "接口描述：分诊评估归档完整性",
+    "tags" : [ "门诊护士中台-病历" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
     "path" : "/api/vi/triage_assess/content/add",
     "method" : "POST",
     "operationId" : "2154-90098-01_1",
@@ -47746,6 +49046,118 @@
       "description" : "X-SCENE"
     } ]
   }, {
+    "path" : "/framework/service/akso/check/class/loadable",
+    "method" : "GET",
+    "operationId" : "checkClassLoadableUsingGET_1",
+    "summary" : "checkClassLoadable",
+    "description" : "",
+    "tags" : [ "框架:akso检查" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "className",
+      "in" : "query",
+      "required" : true,
+      "type" : "string",
+      "description" : "className"
+    } ]
+  }, {
+    "path" : "/framework/service/akso/check/class/loadable",
+    "method" : "POST",
+    "operationId" : "checkClassLoadableUsingPOST_1",
+    "summary" : "checkClassLoadable",
+    "description" : "",
+    "tags" : [ "框架:akso检查" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "className",
+      "in" : "query",
+      "required" : true,
+      "type" : "string",
+      "description" : "className"
+    } ]
+  }, {
     "path" : "/framework/service/akso/check/queryAll",
     "method" : "POST",
     "operationId" : "getAllCheckInfoUsingPOST_1",
@@ -48466,6 +49878,62 @@
     "method" : "POST",
     "operationId" : "4151-80045-01_2",
     "summary" : "4151-80045-01:更新分诊设备心跳状态",
+    "description" : "",
+    "tags" : [ "就诊域管理前台-分诊模块-分诊设备接口" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/unauth/api/v1/app_encounter_mdm/triage_device_screenshot/save",
+    "method" : "POST",
+    "operationId" : "4151-80059-01_1",
+    "summary" : "4151-80059-01:保存分诊设备截图",
     "description" : "",
     "tags" : [ "就诊域管理前台-分诊模块-分诊设备接口" ],
     "parameters" : [ {
@@ -51164,8 +52632,8 @@
   }, {
     "path" : "/unauth/api/v1/triage_cis/self_machine_patients_canbesign/check",
     "method" : "POST",
-    "operationId" : "4155-10013-01_3",
-    "summary" : "4155-10013-01:校验患者是否能自动签到",
+    "operationId" : "4155-10027-01_1",
+    "summary" : "4155-10027-01:校验患者是否能自动签到",
     "description" : "接口描述：校验患者是否能自动签到",
     "tags" : [ "分诊前台-自助机模块" ],
     "parameters" : [ {
@@ -51444,7 +52912,7 @@
   }, {
     "path" : "/unauth/api/v1/triage_cis/sign_self_service/update",
     "method" : "POST",
-    "operationId" : "4155-10013-01_2",
+    "operationId" : "4155-10013-01_1",
     "summary" : "4155-10013-01:患者报到",
     "description" : "接口描述：患者报到",
     "tags" : [ "分诊前台-自助机模块" ],
@@ -52949,6 +54417,6 @@
     } ]
   } ],
   "group" : "default",
-  "sourceUrl" : "http://172.16.9.114:9060/v2/api-docs",
-  "contentHash" : "7455e6dcc34edeac"
+  "sourceUrl" : "http://172.16.7.105:9060/v2/api-docs",
+  "contentHash" : "7a8aff6609015dfb"
 }

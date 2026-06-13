@@ -413,6 +413,15 @@ class ExtendedConfigBinder {
         Object read = map.get("readTimeoutMs");
         if (read == null) read = map.get("read_timeout_ms");
         if (read instanceof Number n) sync.setReadTimeoutMs(n.intValue());
+        Object useForward = map.get("useForward");
+        if (useForward == null) useForward = map.get("use_forward");
+        if (useForward instanceof Boolean b) sync.setUseForward(b);
+        Object forwardHost = map.get("forwardHost");
+        if (forwardHost == null) forwardHost = map.get("forward_host");
+        if (forwardHost instanceof String s && !s.isBlank()) sync.setForwardHost(s);
+        Object tunnelsFile = map.get("forwardTunnelsFile");
+        if (tunnelsFile == null) tunnelsFile = map.get("forward_tunnels_file");
+        if (tunnelsFile instanceof String s) sync.setForwardTunnelsFile(s);
     }
 
     /** 从 Map 中读取布尔值，兼容驼峰和下划线两种键名格式 */

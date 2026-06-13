@@ -1,0 +1,20 @@
+apiVersion: agentrt.rest-partition/v1
+code: winning-winex-his-middle-basic-aaio
+regFrom: winning-winex-his-middle-basic-aaio
+instanceSerials: [165, 259]
+gatewayPrefix: ""
+swaggerPath: /v2/api-docs
+summary: ""
+enabled: false
+endpoint:
+  address: 172.16.7.107
+  port: 9940
+  serviceId: winning-amts-finance-hlc-172.16.7.107-9940
+  syncedAt: 2026-06-13T03:46:12.028668Z
+consulServices:
+  - winning-amts-finance-hlc
+  - winning-bas-finance-hlc
+  - winning-bmts-finance-hlc
+  - winning-bmts-his-datacenter
+  - winning-coordinator-plugin-finance
+  - winning-winex-his-middle-basic-aaio

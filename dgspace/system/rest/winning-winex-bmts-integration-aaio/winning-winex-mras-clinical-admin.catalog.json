@@ -5,11 +5,11 @@
     "version" : "1.0",
     "title" : "Winning Doc"
   },
-  "host" : "172.16.9.105:9690",
+  "host" : "172.16.6.60:9690",
   "basePath" : "/",
-  "pathCount" : 412,
-  "operationCount" : 412,
-  "tagCount" : 86,
+  "pathCount" : 469,
+  "operationCount" : 469,
+  "tagCount" : 95,
   "tags" : [ {
     "name" : "01-0001医务管理-业务前台-公共-医务枚举",
     "description" : "Mras Enum Controller"
@@ -74,8 +74,11 @@
     "name" : "02-0010医务管理-主数据前台-医务权限目录",
     "description" : "Mras Permission Dir Controller"
   }, {
+    "name" : "02-0010医务管理-主数据前台-医嘱模板授权",
+    "description" : "Mras Recipe Auth Mas Controller"
+  }, {
     "name" : "02-0010医务管理-主数据前台-医师准入权限",
-    "description" : "Mras Permission Mas Controller"
+    "description" : "Mras Practitioner Auth Mas Controller"
   }, {
     "name" : "02-0010医务管理-主数据前台-医师准入权限分类",
     "description" : "Mras Permission Class Mas Controller"
@@ -150,16 +153,13 @@
     "description" : "Mras Permission Dir Controller"
   }, {
     "name" : "04-0010医务管理-主数据中台-医师准入权限",
-    "description" : "Mras Permission Controller"
+    "description" : "Mras Practitioner Auth Controller"
   }, {
     "name" : "04-0010医务管理-主数据中台-医师准入权限-权限变更记录",
     "description" : "Mras Auth Grant Controller"
   }, {
     "name" : "04-0010医务管理-主数据中台-医师准入权限-权限适用范围设置",
     "description" : "Mras Auth Grant Biz Scope Controller"
-  }, {
-    "name" : "04-0010医务管理-主数据中台-医师准入权限分类",
-    "description" : "Mras Permission Class Controller"
   } ],
   "operations" : [ {
     "path" : "/api/v1/biz_gateway/mras/doctor_prescription_permission/query",
@@ -272,6 +272,62 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/mras_business/casebus/dept_from_mdm/bus/query/by_example_v2",
+    "method" : "POST",
+    "operationId" : "4811-0001-01",
+    "summary" : "4811-0001-01:主数据前台-医务科室维度（查询）@author tww",
+    "description" : "该接口用于查询医务科室维度 \n对应表名：\n<b style='color: red;'>MRAS_DIM_DEPT</b>",
+    "tags" : [ "01-0013医务管理-主数据前台-医务维度" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputAO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputAO"
     } ]
   }, {
     "path" : "/api/v1/mras_mas_mars_admin/business_unit/query/by_example_employee",
@@ -1838,6 +1894,62 @@
       "description" : "inputAO"
     } ]
   }, {
+    "path" : "/api/v1/mras_mas_mars_admin/employee_user/query/for_template/by_example",
+    "method" : "POST",
+    "operationId" : "4811-183568-1_1",
+    "summary" : "4811-183568-1:主数据前台-员工查询(医嘱模板用) ",
+    "description" : "",
+    "tags" : [ "02-0010医务管理-主数据前台-员工查询" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputAO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputAO"
+    } ]
+  }, {
     "path" : "/api/v1/mras_mas_mars_admin/expertise/query/by_example",
     "method" : "POST",
     "operationId" : "4811-183568-2",
@@ -2120,7 +2232,7 @@
   }, {
     "path" : "/api/v1/mras_mas_mars_admin/mdm/value_set/query/by_concept_domain_ids",
     "method" : "POST",
-    "operationId" : "4811-0001-01_20",
+    "operationId" : "4811-0001-01_21",
     "summary" : "4811-0001-01:根据概念域id,标签，概念id等查询首选编码体系下的启用的值集（不支持关键词搜索） @author y_sl",
     "description" : "透传主数据接口",
     "tags" : [ "02-0001医务管理-主数据前台-公共-查询基础数据字典" ],
@@ -2400,7 +2512,7 @@
   }, {
     "path" : "/api/v1/mras_mas_mars_admin/mras_dim_dept/bus/query/by_example",
     "method" : "POST",
-    "operationId" : "4811-0001-01",
+    "operationId" : "4811-0001-01_1",
     "summary" : "4811-0001-01:主数据前台-医务科室维度（查询）@author tww",
     "description" : "该接口用于查询医务科室维度 \n对应表名：\n<b style='color: red;'>MRAS_DIM_DEPT</b>",
     "tags" : [ "01-0013医务管理-主数据前台-医务维度" ],
@@ -2456,7 +2568,7 @@
   }, {
     "path" : "/api/v1/mras_mas_mars_admin/mras_dim_dept/bus/query/team_by_example",
     "method" : "POST",
-    "operationId" : "4811-0001-01_1",
+    "operationId" : "4811-0001-01_2",
     "summary" : "4811-0001-01:主数据前台-医务科室维度（查询）@author wangbing",
     "description" : "该接口用于查询医务科室维度 \n对应表名：\n<b style='color: red;'>MRAS_DIM_DEPT</b>",
     "tags" : [ "01-0013医务管理-主数据前台-医务维度" ],
@@ -2512,7 +2624,7 @@
   }, {
     "path" : "/api/v1/mras_mas_mars_admin/mras_dim_dept/bus/query/tree_node",
     "method" : "POST",
-    "operationId" : "4811-0001-01_2",
+    "operationId" : "4811-0001-01_3",
     "summary" : "4811-0001-01:主数据前台-医务科室查询（树状结构）@author zhangzy",
     "description" : "该接口用于查询医务科室树状结构 \n对应表名：\n<b style='color: red;'>MRAS_DIM_DEPT</b>",
     "tags" : [ "01-0013医务管理-主数据前台-医务维度" ],
@@ -2680,7 +2792,7 @@
   }, {
     "path" : "/api/v1/mras_mas_mars_admin/mras_import_excel/clibasic_surgery_class/excel",
     "method" : "POST",
-    "operationId" : "4811-0001-01_6",
+    "operationId" : "4811-0001-01_7",
     "summary" : "4811-0001-01:主数据前台-EXCEL导入手术分类@author xkf",
     "description" : "该接口用于EXCEL导入手术分类 \n对应表名：\n<b style='color: red;'></b>",
     "tags" : [ "01-0013医务管理-主数据前台-EXCEL导入" ],
@@ -2748,7 +2860,7 @@
   }, {
     "path" : "/api/v1/mras_mas_mars_admin/mras_import_excel/leap_surgery/excel",
     "method" : "POST",
-    "operationId" : "4811-0001-01_5",
+    "operationId" : "4811-0001-01_6",
     "summary" : "4811-0001-01:主数据前台-EXCEL导入越级手术授权@author xkf",
     "description" : "该接口用于EXCEL导入越级手术授权 \n对应表名：\n<b style='color: red;'></b>",
     "tags" : [ "01-0013医务管理-主数据前台-EXCEL导入" ],
@@ -2816,7 +2928,7 @@
   }, {
     "path" : "/api/v1/mras_mas_mars_admin/mras_import_excel/medical_team/excel",
     "method" : "POST",
-    "operationId" : "4811-0001-01_7",
+    "operationId" : "4811-0001-01_8",
     "summary" : "4811-0001-01:主数据前台-EXCEL导入医疗组@author xkf",
     "description" : "该接口用于EXCEL导入医疗组 \n对应表名：\n<b style='color: red;'></b>",
     "tags" : [ "01-0013医务管理-主数据前台-EXCEL导入" ],
@@ -3108,7 +3220,7 @@
   }, {
     "path" : "/api/v1/mras_mas_mars_admin/mras_med_level/mas/query/bind_value_set",
     "method" : "POST",
-    "operationId" : "4811-0001-01_8",
+    "operationId" : "4811-0001-01_9",
     "summary" : "4811-0001-01:根据概念域标识、编码体系标识等查询主数据-术语值 @author gyl",
     "description" : "该接口用于查询主数据术语 \n对应表名：\n<b style='color: red;'>VALUE_SET</b>",
     "tags" : [ "9998医务管理-主数据前台-医疗组-标签管理" ],
@@ -3220,7 +3332,7 @@
   }, {
     "path" : "/api/v1/mras_mas_mars_admin/mras_med_level/mas/query/value_set",
     "method" : "POST",
-    "operationId" : "4811-0001-01_9",
+    "operationId" : "4811-0001-01_10",
     "summary" : "4811-0001-01:根据概念域标识、编码体系标识等查询主数据-术语值 @author gyl",
     "description" : "该接口用于查询主数据术语 \n对应表名：\n<b style='color: red;'>VALUE_SET</b>",
     "tags" : [ "9998医务管理-主数据前台-医疗组-标签管理" ],
@@ -3332,7 +3444,7 @@
   }, {
     "path" : "/api/v1/mras_mas_mars_admin/mras_medical_emp/mas/query/by_example",
     "method" : "POST",
-    "operationId" : "4811-0001-01_16",
+    "operationId" : "4811-0001-01_17",
     "summary" : "4811-0001-01:医务管理-主数据前台-医院医疗组管理（员工列表查询）@author sun_jx",
     "description" : "该接口用于医院医疗组管理（员工列表查询）\n对应表名：\n<b style='color: red;'>主数据</b>",
     "tags" : [ "02-0012医务管理-主数据前台-医院医疗组管理" ],
@@ -4396,7 +4508,7 @@
   }, {
     "path" : "/api/v1/mras_mas_mars_admin/mras_medical_team_apply/mas/delete",
     "method" : "POST",
-    "operationId" : "4811-0001-01_10",
+    "operationId" : "4811-0001-01_11",
     "summary" : "4811-0001-01:医务管理-主数据前台-医疗组申请单删除 @author zhangzy",
     "description" : "该接口用于医疗组申请单删除 \n对应表名：\n<b style='color: red;'>MRAS_MEDICAL_TEAM_APPLY</b>",
     "tags" : [ "02-0012医务管理-主数据前台-医疗组申请单管理" ],
@@ -4452,7 +4564,7 @@
   }, {
     "path" : "/api/v1/mras_mas_mars_admin/mras_medical_team_apply/mas/query/apply_emp_detail",
     "method" : "POST",
-    "operationId" : "4811-0001-01_15",
+    "operationId" : "4811-0001-01_16",
     "summary" : "4811-0001-01:医务管理-主数据前台-医疗组待生效列表查询 @author zhangzy",
     "description" : "该接口用于医疗组待生效列表查询\n对应表名：\n<b style='color: red;'>MRAS_MEDICAL_TEAM_APPLY</b>",
     "tags" : [ "02-0012医务管理-主数据前台-医疗组申请单管理" ],
@@ -4508,7 +4620,7 @@
   }, {
     "path" : "/api/v1/mras_mas_mars_admin/mras_medical_team_apply/mas/query/by_example",
     "method" : "POST",
-    "operationId" : "4811-0001-01_14",
+    "operationId" : "4811-0001-01_15",
     "summary" : "4811-0001-01:医务管理-主数据前台-医疗组待生效列表查询 @author zhangzy",
     "description" : "该接口用于医疗组待生效列表查询\n对应表名：\n<b style='color: red;'>MRAS_MEDICAL_TEAM_APPLY</b>",
     "tags" : [ "02-0012医务管理-主数据前台-医疗组申请单管理" ],
@@ -4564,7 +4676,7 @@
   }, {
     "path" : "/api/v1/mras_mas_mars_admin/mras_medical_team_apply/mas/take_effect",
     "method" : "POST",
-    "operationId" : "4811-0001-01_12",
+    "operationId" : "4811-0001-01_13",
     "summary" : "4811-0001-01:医务管理-主数据前台-医疗组申请单立即生效 @author zhangzy",
     "description" : "该接口用于医疗组申请单立即生效 \n对应表名：\n<b style='color: red;'>MRAS_MEDICAL_TEAM_APPLY</b>",
     "tags" : [ "02-0012医务管理-主数据前台-医疗组申请单管理" ],
@@ -4620,7 +4732,7 @@
   }, {
     "path" : "/api/v1/mras_mas_mars_admin/mras_medical_team_apply/mas/take_effect_job",
     "method" : "POST",
-    "operationId" : "4811-0001-01_11",
+    "operationId" : "4811-0001-01_12",
     "summary" : "4811-0001-01:医务管理-主数据前台-医疗组申请单XxlJob生效测试接口 @author zhangzy",
     "description" : "该接口用于医疗组申请单XxlJob生效测试接口 \n对应表名：\n<b style='color: red;'>MRAS_MEDICAL_TEAM_APPLY</b>",
     "tags" : [ "02-0012医务管理-主数据前台-医疗组申请单管理" ],
@@ -4676,7 +4788,7 @@
   }, {
     "path" : "/api/v1/mras_mas_mars_admin/mras_medical_team_apply/mas/update",
     "method" : "POST",
-    "operationId" : "4811-0001-01_13",
+    "operationId" : "4811-0001-01_14",
     "summary" : "4811-0001-01:医务管理-主数据前台-医疗组申请单编辑（本次需求先不做） @author zhangzy",
     "description" : "该接口用于医疗组申请单编辑 \n对应表名：\n<b style='color: red;'>MRAS_MEDICAL_TEAM_APPLY</b>",
     "tags" : [ "02-0012医务管理-主数据前台-医疗组申请单管理" ],
@@ -7700,7 +7812,7 @@
   }, {
     "path" : "/api/v1/mras_mas_mars_admin/mras_practitioner_auth/mas/query/by_emp_Id",
     "method" : "POST",
-    "operationId" : "4811-183568-1_1",
+    "operationId" : "4811-183568-1_2",
     "summary" : "4811-183568-1:主数据前台-医师准入权限-医师准入权限（查询）@author ",
     "description" : "该接口用于查询医师准入权限 \n对应表名：\n<b style='color: red;'>MRAS_PRACTITIONER_AUTH</b>",
     "tags" : [ "02-0010医务管理-主数据前台-医师准入权限" ],
@@ -7950,6 +8062,902 @@
       "required" : false,
       "type" : "string",
       "description" : "X-SCENE"
+    } ]
+  }, {
+    "path" : "/api/v1/mras_mas_mars_admin/mras_recipe_auth/mas/add",
+    "method" : "POST",
+    "operationId" : "9998-0001-01_59",
+    "summary" : "9998-0001-01:主数据前台-医嘱模板授权（保存）@author xkf",
+    "description" : "该接口用于更新医嘱模板授权 \n对应表名：\n<b style='color: red;'>MRAS_RECIPE_AUTH</b>",
+    "tags" : [ "02-0010医务管理-主数据前台-医嘱模板授权" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputAO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputAO"
+    } ]
+  }, {
+    "path" : "/api/v1/mras_mas_mars_admin/mras_recipe_auth/mas/query/by_example",
+    "method" : "POST",
+    "operationId" : "9998-0001-01_60",
+    "summary" : "9998-0001-01:主数据前台-医嘱模板授权（查询）@author xkf",
+    "description" : "该接口用于查询医嘱模板授权 \n对应表名：\n<b style='color: red;'>MRAS_RECIPE_AUTH</b>",
+    "tags" : [ "02-0010医务管理-主数据前台-医嘱模板授权" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputAO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputAO"
+    } ]
+  }, {
+    "path" : "/api/v1/mras_mas_mars_admin/mras_recipe_grant/mas/export",
+    "method" : "POST",
+    "operationId" : "9998-0001-01_64",
+    "summary" : "9998-0001-01:主数据前台-医嘱模板权限操作记录导出（查询）@author xkf",
+    "description" : "该接口用于医嘱模板权限操作记录导出 \n对应表名：\n<b style='color: red;'>MRAS_BUSINESS_DIFFI_EMR</b>",
+    "tags" : [ "02-0010医务管理-主数据前台-医嘱模板授权" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputAO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputAO"
+    } ]
+  }, {
+    "path" : "/api/v1/mras_mas_mars_admin/mras_recipe_grant/mas/query/by_example",
+    "method" : "POST",
+    "operationId" : "9998-0001-01_61",
+    "summary" : "9998-0001-01:主数据前台-医嘱模板权限操作记录（查询）@author xkf",
+    "description" : "该接口用于查询医嘱模板权限操作记录 \n对应表名：\n<b style='color: red;'>MRAS_RECIPE_AUTH</b>",
+    "tags" : [ "02-0010医务管理-主数据前台-医嘱模板授权" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputAO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputAO"
+    } ]
+  }, {
+    "path" : "/api/v1/mras_mas_mars_admin/mras_recipe_perm/mas/query/by_example",
+    "method" : "POST",
+    "operationId" : "9998-0001-01_62",
+    "summary" : "9998-0001-01:主数据前台-医嘱模板权限列表（查询某个医师的医嘱权限）@author xkf",
+    "description" : "该接口用于查询医嘱模板权限列表（查询某个医师的医嘱权限） \n对应表名：\n<b style='color: red;'>MRAS_RECIPE_AUTH</b>",
+    "tags" : [ "02-0010医务管理-主数据前台-医嘱模板授权" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputAO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputAO"
+    } ]
+  }, {
+    "path" : "/api/v1/mras_mas_mars_admin/mras_recipe_perm/mas/query_for_perm_rule/by_example",
+    "method" : "POST",
+    "operationId" : "9998-0001-01_63",
+    "summary" : "9998-0001-01:主数据前台-医嘱模板权限列表（查询所有的医嘱模板权限）@author xkf",
+    "description" : "该接口用于查询医嘱模板权限列表（查询所有的医嘱模板权限） \n对应表名：\n<b style='color: red;'>MRAS_RECIPE_AUTH</b>",
+    "tags" : [ "02-0010医务管理-主数据前台-医嘱模板授权" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputAO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputAO"
+    } ]
+  }, {
+    "path" : "/api/v1/mras_mas_mars_admin/mras_recipe_perm_plan/mas/delete",
+    "method" : "POST",
+    "operationId" : "9998-0001-01_66",
+    "summary" : "9998-0001-01:主数据前台-医嘱权限授权方案（删除）@author 自动生成",
+    "description" : "该接口用于删除医嘱权限授权方案 \n对应表名：\n<b style='color: red;'>MRAS_RECIPE_PERM_PLAN</b>",
+    "tags" : [ "9998医务管理-主数据前台-医嘱权限授权方案" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputAO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputAO"
+    } ]
+  }, {
+    "path" : "/api/v1/mras_mas_mars_admin/mras_recipe_perm_plan/mas/query/by_example",
+    "method" : "POST",
+    "operationId" : "9998-0001-01_67",
+    "summary" : "9998-0001-01:主数据前台-医嘱权限授权方案（查询）@author 自动生成",
+    "description" : "该接口用于查询医嘱权限授权方案 \n对应表名：\n<b style='color: red;'>MRAS_RECIPE_PERM_PLAN</b>",
+    "tags" : [ "9998医务管理-主数据前台-医嘱权限授权方案" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputAO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputAO"
+    } ]
+  }, {
+    "path" : "/api/v1/mras_mas_mars_admin/mras_recipe_perm_plan/mas/update",
+    "method" : "POST",
+    "operationId" : "9998-0001-01_65",
+    "summary" : "9998-0001-01:主数据前台-医嘱权限授权方案（保存）@author 自动生成",
+    "description" : "该接口用于更新医嘱权限授权方案 \n对应表名：\n<b style='color: red;'>MRAS_RECIPE_PERM_PLAN</b>",
+    "tags" : [ "9998医务管理-主数据前台-医嘱权限授权方案" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputAO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputAO"
+    } ]
+  }, {
+    "path" : "/api/v1/mras_mas_mars_admin/mras_recipe_perm_rule/mas/delete",
+    "method" : "POST",
+    "operationId" : "9998-0001-01_69",
+    "summary" : "9998-0001-01:主数据前台-医嘱模板规则（删除）@author 自动生成",
+    "description" : "该接口用于删除医嘱模板规则 \n对应表名：\n<b style='color: red;'>MRAS_RECIPE_PERM_RULE</b>",
+    "tags" : [ "9998医务管理-主数据前台-医嘱模板规则" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputAO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputAO"
+    } ]
+  }, {
+    "path" : "/api/v1/mras_mas_mars_admin/mras_recipe_perm_rule/mas/query/by_example",
+    "method" : "POST",
+    "operationId" : "9998-0001-01_71",
+    "summary" : "9998-0001-01:主数据前台-医嘱模板规则（查询）@author 自动生成",
+    "description" : "该接口用于查询医嘱模板规则 \n对应表名：\n<b style='color: red;'>MRAS_RECIPE_PERM_RULE</b>",
+    "tags" : [ "9998医务管理-主数据前台-医嘱模板规则" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputAO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputAO"
+    } ]
+  }, {
+    "path" : "/api/v1/mras_mas_mars_admin/mras_recipe_perm_rule/mas/update",
+    "method" : "POST",
+    "operationId" : "9998-0001-01_68",
+    "summary" : "9998-0001-01:主数据前台-医嘱模板规则（保存）@author 自动生成",
+    "description" : "该接口用于更新医嘱模板规则 \n对应表名：\n<b style='color: red;'>MRAS_RECIPE_PERM_RULE</b>",
+    "tags" : [ "9998医务管理-主数据前台-医嘱模板规则" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputAO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputAO"
+    } ]
+  }, {
+    "path" : "/api/v1/mras_mas_mars_admin/mras_recipe_perm_rule/mas_delete/check_rule_plan",
+    "method" : "POST",
+    "operationId" : "9998-0001-01_70",
+    "summary" : "9998-0001-01:主数据前台-医嘱模板规则删除时校验授权方案@author 自动生成",
+    "description" : "医嘱模板规则删除时校验授权方案 \n对应表名：\n<b style='color: red;'>MRAS_RECIPE_PERM_RULE</b>",
+    "tags" : [ "9998医务管理-主数据前台-医嘱模板规则" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputAO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputAO"
+    } ]
+  }, {
+    "path" : "/api/v1/mras_mas_mars_admin/mras_recipe_rule_x_perm/mas/delete",
+    "method" : "POST",
+    "operationId" : "9998-0001-01_72",
+    "summary" : "9998-0001-01:主数据前台-$$$$-$$$$（删除）@author 自动生成",
+    "description" : "该接口用于删除$$$$ \n对应表名：\n<b style='color: red;'>MRAS_RECIPE_RULE_X_PERM</b>",
+    "tags" : [ "9998医务管理-主数据前台-$$$$-$$$$" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputAO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputAO"
+    } ]
+  }, {
+    "path" : "/api/v1/mras_mas_mars_admin/mras_recipe_rule_x_perm/mas/query/by_example",
+    "method" : "POST",
+    "operationId" : "9998-0001-01_74",
+    "summary" : "9998-0001-01:主数据前台-$$$$-$$$$（查询）@author 自动生成",
+    "description" : "该接口用于查询$$$$ \n对应表名：\n<b style='color: red;'>MRAS_RECIPE_RULE_X_PERM</b>",
+    "tags" : [ "9998医务管理-主数据前台-$$$$-$$$$" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputAO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputAO"
+    } ]
+  }, {
+    "path" : "/api/v1/mras_mas_mars_admin/mras_recipe_rule_x_perm/mas/update",
+    "method" : "POST",
+    "operationId" : "9998-0001-01_73",
+    "summary" : "9998-0001-01:主数据前台-$$$$-$$$$（保存）@author 自动生成",
+    "description" : "该接口用于更新$$$$ \n对应表名：\n<b style='color: red;'>MRAS_RECIPE_RULE_X_PERM</b>",
+    "tags" : [ "9998医务管理-主数据前台-$$$$-$$$$" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputAO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputAO"
     } ]
   }, {
     "path" : "/api/v1/mras_mas_mars_admin/permission_consult_enum/query/by_example",
@@ -9304,7 +10312,7 @@
   }, {
     "path" : "/api/v1/mras_mas_mars_admin/value_set/dept_auth",
     "method" : "POST",
-    "operationId" : "4811-0001-01_19",
+    "operationId" : "4811-0001-01_20",
     "summary" : "4811-0001-01:业务科室授权查询就诊类型 @author gyl",
     "description" : "透传主数据接口",
     "tags" : [ "02-0001医务管理-主数据前台-公共-查询基础数据字典" ],
@@ -13576,7 +14584,7 @@
   }, {
     "path" : "/api/v1/mras_mds_mars_admin/mras_dim_dept/query/V2/by_example",
     "method" : "POST",
-    "operationId" : "4811-0001-01_4",
+    "operationId" : "4811-0001-01_5",
     "summary" : "4811-0001-01:医务科室维度查询 @author tww",
     "description" : "该接口用于医务科室维度查询 \n对应表名：\n<b style='color: red;'>MRAS_DIM_DEPT</b>",
     "tags" : [ "03-0013医务管理-业务数据中台-医务科室维度" ],
@@ -13632,7 +14640,7 @@
   }, {
     "path" : "/api/v1/mras_mds_mars_admin/mras_dim_dept/query/by_example",
     "method" : "POST",
-    "operationId" : "4811-0001-01_3",
+    "operationId" : "4811-0001-01_4",
     "summary" : "4811-0001-01:医务科室维度查询 @author tww",
     "description" : "该接口用于医务科室维度查询 \n对应表名：\n<b style='color: red;'>MRAS_DIM_DEPT</b>",
     "tags" : [ "03-0013医务管理-业务数据中台-医务科室维度" ],
@@ -23124,9 +24132,2349 @@
       "description" : "X-SCENE"
     } ]
   }, {
-    "path" : "/api/v1/mras_mds_mars_admin/mras_team_detail/add",
+    "path" : "/api/v1/mras_mds_mars_admin/mras_recipe_auth/add",
+    "method" : "POST",
+    "operationId" : "9999-0001-01_127",
+    "summary" : "9999-0001-01:医嘱模板授权新增 @author xkf",
+    "description" : "该接口用于医嘱模板授权新增 \n对应表名：\n<b style='color: red;'>MRAS_RECIPE_AUTH</b>",
+    "tags" : [ "9999医务管理-主数据中台-医嘱模板授权-医嘱模板授权" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/mras_mds_mars_admin/mras_recipe_auth/delete",
+    "method" : "POST",
+    "operationId" : "9999-0001-01_122",
+    "summary" : "9999-0001-01:医嘱模板授权删除 @author xkf",
+    "description" : "该接口用于医嘱模板授权删除 \n对应表名：\n<b style='color: red;'>MRAS_RECIPE_AUTH</b>",
+    "tags" : [ "9999医务管理-主数据中台-医嘱模板授权-医嘱模板授权" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/mras_mds_mars_admin/mras_recipe_auth/query/by_employee_id",
+    "method" : "POST",
+    "operationId" : "9999-0001-01_125",
+    "summary" : "9999-0001-01:医嘱模板授权查询 @author wx",
+    "description" : "该接口用于医嘱模板授权查询 \n对应表名：\n<b style='color: red;'>MRAS_RECIPE_AUTH</b>",
+    "tags" : [ "9999医务管理-主数据中台-医嘱模板授权-医嘱模板授权" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/mras_mds_mars_admin/mras_recipe_auth/query/by_example",
+    "method" : "POST",
+    "operationId" : "9999-0001-01_126",
+    "summary" : "9999-0001-01:医嘱模板授权查询 @author xkf",
+    "description" : "该接口用于医嘱模板授权查询 \n对应表名：\n<b style='color: red;'>MRAS_RECIPE_AUTH</b>",
+    "tags" : [ "9999医务管理-主数据中台-医嘱模板授权-医嘱模板授权" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/mras_mds_mars_admin/mras_recipe_auth/update",
     "method" : "POST",
     "operationId" : "9999-0001-01_123",
+    "summary" : "9999-0001-01:医嘱模板授权修改 @author xkf",
+    "description" : "该接口用于医嘱模板授权修改 \n对应表名：\n<b style='color: red;'>MRAS_RECIPE_AUTH</b>",
+    "tags" : [ "9999医务管理-主数据中台-医嘱模板授权-医嘱模板授权" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/mras_mds_mars_admin/mras_recipe_biz_scope/add",
+    "method" : "POST",
+    "operationId" : "9999-0001-01_129",
+    "summary" : "9999-0001-01:医嘱模板使用范围新增 @author xkf",
+    "description" : "该接口用于医嘱模板使用范围新增 \n对应表名：\n<b style='color: red;'>MRAS_RECIPE_BIZ_SCOPE</b>",
+    "tags" : [ "9999医务管理-主数据中台-医嘱模板使用范围-医嘱模板使用范围" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/mras_mds_mars_admin/mras_recipe_biz_scope/delete",
+    "method" : "POST",
+    "operationId" : "9999-0001-01_128",
+    "summary" : "9999-0001-01:医嘱模板使用范围删除 @author xkf",
+    "description" : "该接口用于医嘱模板使用范围删除 \n对应表名：\n<b style='color: red;'>MRAS_RECIPE_BIZ_SCOPE</b>",
+    "tags" : [ "9999医务管理-主数据中台-医嘱模板使用范围-医嘱模板使用范围" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/mras_mds_mars_admin/mras_recipe_biz_scope/query/by_example",
+    "method" : "POST",
+    "operationId" : "9999-0001-01_131",
+    "summary" : "9999-0001-01:医嘱模板使用范围查询 @author xkf",
+    "description" : "该接口用于医嘱模板使用范围查询 \n对应表名：\n<b style='color: red;'>MRAS_RECIPE_BIZ_SCOPE</b>",
+    "tags" : [ "9999医务管理-主数据中台-医嘱模板使用范围-医嘱模板使用范围" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/mras_mds_mars_admin/mras_recipe_biz_scope/update",
+    "method" : "POST",
+    "operationId" : "9999-0001-01_130",
+    "summary" : "9999-0001-01:医嘱模板使用范围修改 @author xkf",
+    "description" : "该接口用于医嘱模板使用范围修改 \n对应表名：\n<b style='color: red;'>MRAS_RECIPE_BIZ_SCOPE</b>",
+    "tags" : [ "9999医务管理-主数据中台-医嘱模板使用范围-医嘱模板使用范围" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/mras_mds_mars_admin/mras_recipe_grant/add",
+    "method" : "POST",
+    "operationId" : "9999-0001-01_133",
+    "summary" : "9999-0001-01:医嘱模板授权操作新增 @author xkf",
+    "description" : "该接口用于医嘱模板授权操作新增 \n对应表名：\n<b style='color: red;'>MRAS_RECIPE_GRANT</b>",
+    "tags" : [ "9999医务管理-主数据中台-医嘱模板授权操作" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/mras_mds_mars_admin/mras_recipe_grant/delete",
+    "method" : "POST",
+    "operationId" : "9999-0001-01_132",
+    "summary" : "9999-0001-01:医嘱模板授权操作删除 @author xkf",
+    "description" : "该接口用于医嘱模板授权操作删除 \n对应表名：\n<b style='color: red;'>MRAS_RECIPE_GRANT</b>",
+    "tags" : [ "9999医务管理-主数据中台-医嘱模板授权操作" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/mras_mds_mars_admin/mras_recipe_grant/query/by_example",
+    "method" : "POST",
+    "operationId" : "9999-0001-01_135",
+    "summary" : "9999-0001-01:医嘱模板授权操作查询 @author xkf",
+    "description" : "该接口用于医嘱模板授权操作查询 \n对应表名：\n<b style='color: red;'>MRAS_RECIPE_GRANT</b>",
+    "tags" : [ "9999医务管理-主数据中台-医嘱模板授权操作" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/mras_mds_mars_admin/mras_recipe_grant/update",
+    "method" : "POST",
+    "operationId" : "9999-0001-01_134",
+    "summary" : "9999-0001-01:医嘱模板授权操作修改 @author xkf",
+    "description" : "该接口用于医嘱模板授权操作修改 \n对应表名：\n<b style='color: red;'>MRAS_RECIPE_GRANT</b>",
+    "tags" : [ "9999医务管理-主数据中台-医嘱模板授权操作" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/mras_mds_mars_admin/mras_recipe_has_auth/query/by_example",
+    "method" : "POST",
+    "operationId" : "9999-0001-01_124",
+    "summary" : "9999-0001-01:医嘱模板授权查询拥有权限 @author xkf",
+    "description" : "该接口用于医嘱模板授权查询拥有权限\n对应表名：\n<b style='color: red;'>MRAS_RECIPE_AUTH</b>",
+    "tags" : [ "9999医务管理-主数据中台-医嘱模板授权-医嘱模板授权" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/mras_mds_mars_admin/mras_recipe_perm/add",
+    "method" : "POST",
+    "operationId" : "9999-0001-01_137",
+    "summary" : "9999-0001-01:医嘱模板权限新增 @author xkf",
+    "description" : "该接口用于医嘱模板权限新增 \n对应表名：\n<b style='color: red;'>MRAS_RECIPE_PERM</b>",
+    "tags" : [ "9999医务管理-主数据中台-医嘱模板权限-医嘱模板权限" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/mras_mds_mars_admin/mras_recipe_perm/delete",
+    "method" : "POST",
+    "operationId" : "9999-0001-01_136",
+    "summary" : "9999-0001-01:医嘱模板权限删除 @author xkf",
+    "description" : "该接口用于医嘱模板权限删除 \n对应表名：\n<b style='color: red;'>MRAS_RECIPE_PERM</b>",
+    "tags" : [ "9999医务管理-主数据中台-医嘱模板权限-医嘱模板权限" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/mras_mds_mars_admin/mras_recipe_perm/query/by_example",
+    "method" : "POST",
+    "operationId" : "9999-0001-01_139",
+    "summary" : "9999-0001-01:医嘱模板权限查询 @author xkf",
+    "description" : "该接口用于医嘱模板权限查询 \n对应表名：\n<b style='color: red;'>MRAS_RECIPE_PERM</b>",
+    "tags" : [ "9999医务管理-主数据中台-医嘱模板权限-医嘱模板权限" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/mras_mds_mars_admin/mras_recipe_perm/update",
+    "method" : "POST",
+    "operationId" : "9999-0001-01_138",
+    "summary" : "9999-0001-01:医嘱模板权限修改 @author xkf",
+    "description" : "该接口用于医嘱模板权限修改 \n对应表名：\n<b style='color: red;'>MRAS_RECIPE_PERM</b>",
+    "tags" : [ "9999医务管理-主数据中台-医嘱模板权限-医嘱模板权限" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/mras_mds_mars_admin/mras_recipe_perm_plan/add",
+    "method" : "POST",
+    "operationId" : "9999-0001-01_141",
+    "summary" : "9999-0001-01:$$$$新增 @author 自动生成",
+    "description" : "该接口用于$$$$新增 \n对应表名：\n<b style='color: red;'>MRAS_RECIPE_PERM_PLAN</b>",
+    "tags" : [ "9999医务管理-主数据中台-$$$$-$$$$" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/mras_mds_mars_admin/mras_recipe_perm_plan/delete",
+    "method" : "POST",
+    "operationId" : "9999-0001-01_140",
+    "summary" : "9999-0001-01:$$$$删除 @author 自动生成",
+    "description" : "该接口用于$$$$删除 \n对应表名：\n<b style='color: red;'>MRAS_RECIPE_PERM_PLAN</b>",
+    "tags" : [ "9999医务管理-主数据中台-$$$$-$$$$" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/mras_mds_mars_admin/mras_recipe_perm_plan/excute_order_template/task_excute",
+    "method" : "POST",
+    "operationId" : "9999-0001-01_143",
+    "summary" : "9999-0001-01:执行医嘱模板方案计划任务",
+    "description" : "执行医嘱模板方案计划任务 \n对应表名：\n<b style='color: red;'>MRAS_RECIPE_PERM_PLAN</b>",
+    "tags" : [ "9999医务管理-主数据中台-$$$$-$$$$" ],
+    "parameters" : [ {
+      "name" : "aksoExtMap",
+      "in" : "query",
+      "required" : false,
+      "type" : "object",
+      "description" : "扩展属性.用作额外数据传递使用"
+    }, {
+      "name" : "createdAt",
+      "in" : "query",
+      "required" : false,
+      "type" : "string",
+      "description" : ""
+    }, {
+      "name" : "createdBy",
+      "in" : "query",
+      "required" : false,
+      "type" : "integer",
+      "description" : ""
+    }, {
+      "name" : "employeeLableCodeList",
+      "in" : "query",
+      "required" : false,
+      "type" : "array",
+      "description" : "人员标签代码集合"
+    }, {
+      "name" : "employeeLableCodes",
+      "in" : "query",
+      "required" : false,
+      "type" : "string",
+      "description" : "人员标签代码"
+    }, {
+      "name" : "employeeProTitleCodeList",
+      "in" : "query",
+      "required" : false,
+      "type" : "array",
+      "description" : "人员职称代码集合"
+    }, {
+      "name" : "employeeProTitleCodes",
+      "in" : "query",
+      "required" : false,
+      "type" : "string",
+      "description" : "人员职称代码"
+    }, {
+      "name" : "employeeTypeCodeList",
+      "in" : "query",
+      "required" : false,
+      "type" : "array",
+      "description" : "人员类型代码集合"
+    }, {
+      "name" : "employeeTypeCodes",
+      "in" : "query",
+      "required" : false,
+      "type" : "string",
+      "description" : ""
+    }, {
+      "name" : "enabledFlag",
+      "in" : "query",
+      "required" : false,
+      "type" : "integer",
+      "description" : ""
+    }, {
+      "name" : "hospitalAreaId",
+      "in" : "query",
+      "required" : false,
+      "type" : "integer",
+      "description" : ""
+    }, {
+      "name" : "isDel",
+      "in" : "query",
+      "required" : false,
+      "type" : "integer",
+      "description" : ""
+    }, {
+      "name" : "modifiedAt",
+      "in" : "query",
+      "required" : false,
+      "type" : "string",
+      "description" : ""
+    }, {
+      "name" : "modifiedBy",
+      "in" : "query",
+      "required" : false,
+      "type" : "integer",
+      "description" : ""
+    }, {
+      "name" : "mrasEventTypeScopeId",
+      "in" : "query",
+      "required" : false,
+      "type" : "integer",
+      "description" : ""
+    }, {
+      "name" : "mrasRecipePermPlanId",
+      "in" : "query",
+      "required" : false,
+      "type" : "integer",
+      "description" : ""
+    }, {
+      "name" : "mrasRecipePermPlanName",
+      "in" : "query",
+      "required" : false,
+      "type" : "string",
+      "description" : ""
+    }, {
+      "name" : "mrasRecipePermRuleId",
+      "in" : "query",
+      "required" : false,
+      "type" : "integer",
+      "description" : ""
+    }, {
+      "name" : "pageNo",
+      "in" : "query",
+      "required" : false,
+      "type" : "integer",
+      "description" : "当前页数，从0开始"
+    }, {
+      "name" : "pageSize",
+      "in" : "query",
+      "required" : false,
+      "type" : "integer",
+      "description" : "每页大小，默认100"
+    }, {
+      "name" : "pageType",
+      "in" : "query",
+      "required" : false,
+      "type" : "string",
+      "description" : "是否需要分页,默认值是分页"
+    }, {
+      "name" : "queryNullCols",
+      "in" : "query",
+      "required" : false,
+      "type" : "array",
+      "description" : "传入需要查询null值的属性"
+    }, {
+      "name" : "医院SOID",
+      "in" : "query",
+      "required" : false,
+      "type" : "integer",
+      "description" : ""
+    }, {
+      "name" : "院区标识",
+      "in" : "query",
+      "required" : false,
+      "type" : "array",
+      "description" : ""
+    }, {
+      "name" : "employeeId",
+      "in" : "query",
+      "required" : false,
+      "type" : "integer",
+      "description" : ""
+    }, {
+      "name" : "hospitalAreaIdAll",
+      "in" : "query",
+      "required" : false,
+      "type" : "string",
+      "description" : ""
+    }, {
+      "name" : "soid",
+      "in" : "query",
+      "required" : false,
+      "type" : "array",
+      "description" : ""
+    }, {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    } ]
+  }, {
+    "path" : "/api/v1/mras_mds_mars_admin/mras_recipe_perm_plan/query/by_example",
+    "method" : "POST",
+    "operationId" : "9999-0001-01_144",
+    "summary" : "9999-0001-01:$$$$查询 @author 自动生成",
+    "description" : "该接口用于$$$$查询 \n对应表名：\n<b style='color: red;'>MRAS_RECIPE_PERM_PLAN</b>",
+    "tags" : [ "9999医务管理-主数据中台-$$$$-$$$$" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/mras_mds_mars_admin/mras_recipe_perm_plan/update",
+    "method" : "POST",
+    "operationId" : "9999-0001-01_142",
+    "summary" : "9999-0001-01:$$$$修改 @author 自动生成",
+    "description" : "该接口用于$$$$修改 \n对应表名：\n<b style='color: red;'>MRAS_RECIPE_PERM_PLAN</b>",
+    "tags" : [ "9999医务管理-主数据中台-$$$$-$$$$" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/mras_mds_mars_admin/mras_recipe_perm_rule/add",
+    "method" : "POST",
+    "operationId" : "9999-0001-01_146",
+    "summary" : "9999-0001-01:$$$$新增 @author 自动生成",
+    "description" : "该接口用于$$$$新增 \n对应表名：\n<b style='color: red;'>MRAS_RECIPE_PERM_RULE</b>",
+    "tags" : [ "9999医务管理-主数据中台-$$$$-$$$$" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/mras_mds_mars_admin/mras_recipe_perm_rule/delete",
+    "method" : "POST",
+    "operationId" : "9999-0001-01_145",
+    "summary" : "9999-0001-01:$$$$删除 @author 自动生成",
+    "description" : "该接口用于$$$$删除 \n对应表名：\n<b style='color: red;'>MRAS_RECIPE_PERM_RULE</b>",
+    "tags" : [ "9999医务管理-主数据中台-$$$$-$$$$" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/mras_mds_mars_admin/mras_recipe_perm_rule/query/by_example",
+    "method" : "POST",
+    "operationId" : "9999-0001-01_148",
+    "summary" : "9999-0001-01:$$$$查询 @author 自动生成",
+    "description" : "该接口用于$$$$查询 \n对应表名：\n<b style='color: red;'>MRAS_RECIPE_PERM_RULE</b>",
+    "tags" : [ "9999医务管理-主数据中台-$$$$-$$$$" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/mras_mds_mars_admin/mras_recipe_perm_rule/update",
+    "method" : "POST",
+    "operationId" : "9999-0001-01_147",
+    "summary" : "9999-0001-01:$$$$修改 @author 自动生成",
+    "description" : "该接口用于$$$$修改 \n对应表名：\n<b style='color: red;'>MRAS_RECIPE_PERM_RULE</b>",
+    "tags" : [ "9999医务管理-主数据中台-$$$$-$$$$" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/mras_mds_mars_admin/mras_recipe_prac_dept/add",
+    "method" : "POST",
+    "operationId" : "9999-0001-01_150",
+    "summary" : "9999-0001-01:医嘱模板范围科室新增 @author xkf",
+    "description" : "该接口用于医嘱模板范围科室新增 \n对应表名：\n<b style='color: red;'>MRAS_RECIPE_PRAC_DEPT</b>",
+    "tags" : [ "9999医务管理-主数据中台-医嘱模板范围科室-医嘱模板范围科室" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/mras_mds_mars_admin/mras_recipe_prac_dept/delete",
+    "method" : "POST",
+    "operationId" : "9999-0001-01_149",
+    "summary" : "9999-0001-01:医嘱模板范围科室删除 @author xkf",
+    "description" : "该接口用于医嘱模板范围科室删除 \n对应表名：\n<b style='color: red;'>MRAS_RECIPE_PRAC_DEPT</b>",
+    "tags" : [ "9999医务管理-主数据中台-医嘱模板范围科室-医嘱模板范围科室" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/mras_mds_mars_admin/mras_recipe_prac_dept/query/by_example",
+    "method" : "POST",
+    "operationId" : "9999-0001-01_152",
+    "summary" : "9999-0001-01:医嘱模板范围科室查询 @author xkf",
+    "description" : "该接口用于医嘱模板范围科室查询 \n对应表名：\n<b style='color: red;'>MRAS_RECIPE_PRAC_DEPT</b>",
+    "tags" : [ "9999医务管理-主数据中台-医嘱模板范围科室-医嘱模板范围科室" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/mras_mds_mars_admin/mras_recipe_prac_dept/update",
+    "method" : "POST",
+    "operationId" : "9999-0001-01_151",
+    "summary" : "9999-0001-01:医嘱模板范围科室修改 @author xkf",
+    "description" : "该接口用于医嘱模板范围科室修改 \n对应表名：\n<b style='color: red;'>MRAS_RECIPE_PRAC_DEPT</b>",
+    "tags" : [ "9999医务管理-主数据中台-医嘱模板范围科室-医嘱模板范围科室" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/mras_mds_mars_admin/mras_recipe_prac_obj/add",
+    "method" : "POST",
+    "operationId" : "9999-0001-01_154",
+    "summary" : "9999-0001-01:医嘱模板授权对象新增 @author xkf",
+    "description" : "该接口用于医嘱模板授权对象新增 \n对应表名：\n<b style='color: red;'>MRAS_RECIPE_PRAC_OBJ</b>",
+    "tags" : [ "9999医务管理-主数据中台-医嘱模板授权对象-医嘱模板授权对象" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/mras_mds_mars_admin/mras_recipe_prac_obj/delete",
+    "method" : "POST",
+    "operationId" : "9999-0001-01_153",
+    "summary" : "9999-0001-01:医嘱模板授权对象删除 @author xkf",
+    "description" : "该接口用于医嘱模板授权对象删除 \n对应表名：\n<b style='color: red;'>MRAS_RECIPE_PRAC_OBJ</b>",
+    "tags" : [ "9999医务管理-主数据中台-医嘱模板授权对象-医嘱模板授权对象" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/mras_mds_mars_admin/mras_recipe_prac_obj/query/by_example",
+    "method" : "POST",
+    "operationId" : "9999-0001-01_156",
+    "summary" : "9999-0001-01:医嘱模板授权对象查询 @author xkf",
+    "description" : "该接口用于医嘱模板授权对象查询 \n对应表名：\n<b style='color: red;'>MRAS_RECIPE_PRAC_OBJ</b>",
+    "tags" : [ "9999医务管理-主数据中台-医嘱模板授权对象-医嘱模板授权对象" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/mras_mds_mars_admin/mras_recipe_prac_obj/update",
+    "method" : "POST",
+    "operationId" : "9999-0001-01_155",
+    "summary" : "9999-0001-01:医嘱模板授权对象修改 @author xkf",
+    "description" : "该接口用于医嘱模板授权对象修改 \n对应表名：\n<b style='color: red;'>MRAS_RECIPE_PRAC_OBJ</b>",
+    "tags" : [ "9999医务管理-主数据中台-医嘱模板授权对象-医嘱模板授权对象" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/mras_mds_mars_admin/mras_recipe_rule_x_perm/add",
+    "method" : "POST",
+    "operationId" : "9999-0001-01_158",
+    "summary" : "9999-0001-01:$$$$新增 @author 自动生成",
+    "description" : "该接口用于$$$$新增 \n对应表名：\n<b style='color: red;'>MRAS_RECIPE_RULE_X_PERM</b>",
+    "tags" : [ "9999医务管理-主数据中台-$$$$-$$$$" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/mras_mds_mars_admin/mras_recipe_rule_x_perm/delete",
+    "method" : "POST",
+    "operationId" : "9999-0001-01_157",
+    "summary" : "9999-0001-01:$$$$删除 @author 自动生成",
+    "description" : "该接口用于$$$$删除 \n对应表名：\n<b style='color: red;'>MRAS_RECIPE_RULE_X_PERM</b>",
+    "tags" : [ "9999医务管理-主数据中台-$$$$-$$$$" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/mras_mds_mars_admin/mras_recipe_rule_x_perm/query/by_example",
+    "method" : "POST",
+    "operationId" : "9999-0001-01_160",
+    "summary" : "9999-0001-01:$$$$查询 @author 自动生成",
+    "description" : "该接口用于$$$$查询 \n对应表名：\n<b style='color: red;'>MRAS_RECIPE_RULE_X_PERM</b>",
+    "tags" : [ "9999医务管理-主数据中台-$$$$-$$$$" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/mras_mds_mars_admin/mras_recipe_rule_x_perm/update",
+    "method" : "POST",
+    "operationId" : "9999-0001-01_159",
+    "summary" : "9999-0001-01:$$$$修改 @author 自动生成",
+    "description" : "该接口用于$$$$修改 \n对应表名：\n<b style='color: red;'>MRAS_RECIPE_RULE_X_PERM</b>",
+    "tags" : [ "9999医务管理-主数据中台-$$$$-$$$$" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/mras_mds_mars_admin/mras_team_detail/add",
+    "method" : "POST",
+    "operationId" : "9999-0001-01_162",
     "summary" : "9999-0001-01:医疗组变更申请单医疗组明细新增 @author zhangzy",
     "description" : "该接口用于医疗组变更申请单医疗组明细新增 \n对应表名：\n<b style='color: red;'>MRAS_TEAM_DETAIL</b>",
     "tags" : [ "9999医务管理-主数据中台-医疗组-医疗组变更申请单医疗组明细" ],
@@ -23182,7 +26530,7 @@
   }, {
     "path" : "/api/v1/mras_mds_mars_admin/mras_team_detail/delete",
     "method" : "POST",
-    "operationId" : "9999-0001-01_122",
+    "operationId" : "9999-0001-01_161",
     "summary" : "9999-0001-01:医疗组变更申请单医疗组明细删除 @author zhangzy",
     "description" : "该接口用于医疗组变更申请单医疗组明细删除 \n对应表名：\n<b style='color: red;'>MRAS_TEAM_DETAIL</b>",
     "tags" : [ "9999医务管理-主数据中台-医疗组-医疗组变更申请单医疗组明细" ],
@@ -23238,7 +26586,7 @@
   }, {
     "path" : "/api/v1/mras_mds_mars_admin/mras_team_detail/query/by_example",
     "method" : "POST",
-    "operationId" : "9999-0001-01_125",
+    "operationId" : "9999-0001-01_164",
     "summary" : "9999-0001-01:医疗组变更申请单医疗组明细查询 @author zhangzy",
     "description" : "该接口用于医疗组变更申请单医疗组明细查询 \n对应表名：\n<b style='color: red;'>MRAS_TEAM_DETAIL</b>",
     "tags" : [ "9999医务管理-主数据中台-医疗组-医疗组变更申请单医疗组明细" ],
@@ -23294,7 +26642,7 @@
   }, {
     "path" : "/api/v1/mras_mds_mars_admin/mras_team_detail/update",
     "method" : "POST",
-    "operationId" : "9999-0001-01_124",
+    "operationId" : "9999-0001-01_163",
     "summary" : "9999-0001-01:医疗组变更申请单医疗组明细修改 @author zhangzy",
     "description" : "该接口用于医疗组变更申请单医疗组明细修改 \n对应表名：\n<b style='color: red;'>MRAS_TEAM_DETAIL</b>",
     "tags" : [ "9999医务管理-主数据中台-医疗组-医疗组变更申请单医疗组明细" ],
@@ -23350,7 +26698,7 @@
   }, {
     "path" : "/api/v1/mras_mds_mars_admin/mras_team_employee_detail/add",
     "method" : "POST",
-    "operationId" : "9999-0001-01_127",
+    "operationId" : "9999-0001-01_166",
     "summary" : "9999-0001-01:医疗组变更申请单成员明细新增 @author zhangzy",
     "description" : "该接口用于医疗组变更申请单成员明细新增 \n对应表名：\n<b style='color: red;'>MRAS_TEAM_EMPLOYEE_DETAIL</b>",
     "tags" : [ "9999医务管理-主数据中台-医疗组-医疗组变更申请单成员明细" ],
@@ -23406,7 +26754,7 @@
   }, {
     "path" : "/api/v1/mras_mds_mars_admin/mras_team_employee_detail/delete",
     "method" : "POST",
-    "operationId" : "9999-0001-01_126",
+    "operationId" : "9999-0001-01_165",
     "summary" : "9999-0001-01:医疗组变更申请单成员明细删除 @author zhangzy",
     "description" : "该接口用于医疗组变更申请单成员明细删除 \n对应表名：\n<b style='color: red;'>MRAS_TEAM_EMPLOYEE_DETAIL</b>",
     "tags" : [ "9999医务管理-主数据中台-医疗组-医疗组变更申请单成员明细" ],
@@ -23462,7 +26810,7 @@
   }, {
     "path" : "/api/v1/mras_mds_mars_admin/mras_team_employee_detail/query/by_example",
     "method" : "POST",
-    "operationId" : "9999-0001-01_129",
+    "operationId" : "9999-0001-01_168",
     "summary" : "9999-0001-01:医疗组变更申请单成员明细查询 @author zhangzy",
     "description" : "该接口用于医疗组变更申请单成员明细查询 \n对应表名：\n<b style='color: red;'>MRAS_TEAM_EMPLOYEE_DETAIL</b>",
     "tags" : [ "9999医务管理-主数据中台-医疗组-医疗组变更申请单成员明细" ],
@@ -23518,7 +26866,7 @@
   }, {
     "path" : "/api/v1/mras_mds_mars_admin/mras_team_employee_detail/update",
     "method" : "POST",
-    "operationId" : "9999-0001-01_128",
+    "operationId" : "9999-0001-01_167",
     "summary" : "9999-0001-01:医疗组变更申请单成员明细修改 @author zhangzy",
     "description" : "该接口用于医疗组变更申请单成员明细修改 \n对应表名：\n<b style='color: red;'>MRAS_TEAM_EMPLOYEE_DETAIL</b>",
     "tags" : [ "9999医务管理-主数据中台-医疗组-医疗组变更申请单成员明细" ],
@@ -23574,7 +26922,7 @@
   }, {
     "path" : "/api/v1/mras_mds_mars_admin/mras_tran_log/add",
     "method" : "POST",
-    "operationId" : "4811-0001-01_17",
+    "operationId" : "4811-0001-01_18",
     "summary" : "4811-0001-01:医务交易日志新增 @author tww",
     "description" : "该接口用于医务交易日志新增 \n对应表名：\n<b style='color: red;'>MRAS_TRAN_LOG</b>",
     "tags" : [ "04-0005医务管理-主数据中台-医务交易日志" ],
@@ -23630,7 +26978,7 @@
   }, {
     "path" : "/api/v1/mras_mds_mars_admin/mras_tran_log/query/by_example",
     "method" : "POST",
-    "operationId" : "4811-0001-01_18",
+    "operationId" : "4811-0001-01_19",
     "summary" : "4811-0001-01:医务交易日志查询 @author tww",
     "description" : "该接口用于医务交易日志查询 \n对应表名：\n<b style='color: red;'>MRAS_TRAN_LOG</b>",
     "tags" : [ "04-0005医务管理-主数据中台-医务交易日志" ],
@@ -23686,7 +27034,7 @@
   }, {
     "path" : "/api/v1/mras_mds_mars_admin/mras_user_x_app_role/add",
     "method" : "POST",
-    "operationId" : "9999-0001-01_131",
+    "operationId" : "9999-0001-01_170",
     "summary" : "9999-0001-01:$$$$新增 @author 自动生成",
     "description" : "该接口用于$$$$新增 \n对应表名：\n<b style='color: red;'>MRAS_USER_X_APP_ROLE</b>",
     "tags" : [ "9999医务管理-业务数据中台-$$$$-$$$$" ],
@@ -23742,7 +27090,7 @@
   }, {
     "path" : "/api/v1/mras_mds_mars_admin/mras_user_x_app_role/delete",
     "method" : "POST",
-    "operationId" : "9999-0001-01_130",
+    "operationId" : "9999-0001-01_169",
     "summary" : "9999-0001-01:$$$$删除 @author 自动生成",
     "description" : "该接口用于$$$$删除 \n对应表名：\n<b style='color: red;'>MRAS_USER_X_APP_ROLE</b>",
     "tags" : [ "9999医务管理-业务数据中台-$$$$-$$$$" ],
@@ -23798,7 +27146,7 @@
   }, {
     "path" : "/api/v1/mras_mds_mars_admin/mras_user_x_app_role/query/by_example",
     "method" : "POST",
-    "operationId" : "9999-0001-01_133",
+    "operationId" : "9999-0001-01_172",
     "summary" : "9999-0001-01:$$$$查询 @author 自动生成",
     "description" : "该接口用于$$$$查询 \n对应表名：\n<b style='color: red;'>MRAS_USER_X_APP_ROLE</b>",
     "tags" : [ "9999医务管理-业务数据中台-$$$$-$$$$" ],
@@ -23854,7 +27202,7 @@
   }, {
     "path" : "/api/v1/mras_mds_mars_admin/mras_user_x_app_role/update",
     "method" : "POST",
-    "operationId" : "9999-0001-01_132",
+    "operationId" : "9999-0001-01_171",
     "summary" : "9999-0001-01:$$$$修改 @author 自动生成",
     "description" : "该接口用于$$$$修改 \n对应表名：\n<b style='color: red;'>MRAS_USER_X_APP_ROLE</b>",
     "tags" : [ "9999医务管理-业务数据中台-$$$$-$$$$" ],
@@ -24537,6 +27885,6 @@
     } ]
   } ],
   "group" : "winning-winex-mras-clinical-admin",
-  "sourceUrl" : "http://172.16.9.105:9690/v2/api-docs?group=winning-winex-mras-clinical-admin",
-  "contentHash" : "7de6a338217d8093"
+  "sourceUrl" : "http://172.16.6.60:9690/v2/api-docs?group=winning-winex-mras-clinical-admin",
+  "contentHash" : "e7f820d96eb8c69c"
 }

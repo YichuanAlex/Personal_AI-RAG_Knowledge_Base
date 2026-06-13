@@ -5,14 +5,17 @@
     "version" : "1.0",
     "title" : "Winning Doc"
   },
-  "host" : "172.16.9.107:6475",
+  "host" : "172.16.7.106:6475",
   "basePath" : "/",
-  "pathCount" : 17,
-  "operationCount" : 17,
-  "tagCount" : 3,
+  "pathCount" : 21,
+  "operationCount" : 21,
+  "tagCount" : 4,
   "tags" : [ {
     "name" : "业务数据网关--住院临床-报告同步模块",
     "description" : "Ipt Execution Medtech Report Controller"
+  }, {
+    "name" : "业务数据网关--住院退药服务",
+    "description" : "Inp Med Return Ext Rpc Controller"
   }, {
     "name" : "业务数据网关-统一调用入口",
     "description" : "Biz Gateway Entrance Controller"
@@ -21,12 +24,236 @@
     "description" : "Test Controller"
   } ],
   "operations" : [ {
+    "path" : "/4199-2090-02",
+    "method" : "POST",
+    "operationId" : "/api/v1/biz_gateway/ipt/ext_inp_med_return_request/taikang_pivas/commit",
+    "summary" : "/api/v1/biz_gateway/ipt/ext_inp_med_return_request/taikang_pivas/commit:泰康静配系统病区退药申请",
+    "description" : "",
+    "tags" : [ "业务数据网关--住院退药服务" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
     "path" : "/api/v1/biz_gateway/external/allInOne",
     "method" : "POST",
     "operationId" : "4199-0000-01",
     "summary" : "4199-0000-01:统一调用入口",
     "description" : "",
     "tags" : [ "业务数据网关-统一调用入口" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/biz_gateway/ipt/ext_inp_info_update_request/pivas/invalid",
+    "method" : "POST",
+    "operationId" : "4199-9802-02",
+    "summary" : "4199-9802-02:外部静配系统医嘱信息变更",
+    "description" : "",
+    "tags" : [ "业务数据网关--住院退药服务" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/biz_gateway/ipt/ext_inp_med_return_request/pivas/commit",
+    "method" : "POST",
+    "operationId" : "4199-9801-01",
+    "summary" : "4199-9801-01:外部静配系统病区退药申请",
+    "description" : "",
+    "tags" : [ "业务数据网关--住院退药服务" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/biz_gateway/ipt/ext_inp_med_return_request/pivas/invalid",
+    "method" : "POST",
+    "operationId" : "4199-9802-01",
+    "summary" : "4199-9802-01:外部静配系统病区退药申请作废",
+    "description" : "",
+    "tags" : [ "业务数据网关--住院退药服务" ],
     "parameters" : [ {
       "name" : "W-FLOW",
       "in" : "header",
@@ -974,6 +1201,6 @@
     } ]
   } ],
   "group" : "winning-ias-biz-gateway-inpatient",
-  "sourceUrl" : "http://172.16.9.107:6475/v2/api-docs?group=winning-ias-biz-gateway-inpatient",
-  "contentHash" : "dbfa15439d99f4c5"
+  "sourceUrl" : "http://172.16.7.106:6475/v2/api-docs?group=winning-ias-biz-gateway-inpatient",
+  "contentHash" : "17dc7608ae70f7a6"
 }

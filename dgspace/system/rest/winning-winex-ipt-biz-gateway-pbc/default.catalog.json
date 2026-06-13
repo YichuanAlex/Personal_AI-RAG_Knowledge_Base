@@ -5,10 +5,10 @@
     "version" : "1.0",
     "title" : "Winning Doc"
   },
-  "host" : "172.16.9.107:6475",
+  "host" : "172.16.7.106:6475",
   "basePath" : "/",
-  "pathCount" : 324,
-  "operationCount" : 327,
+  "pathCount" : 336,
+  "operationCount" : 339,
   "tagCount" : 76,
   "tags" : [ {
     "name" : "业务数据网关--会诊系统业务数据",
@@ -162,6 +162,62 @@
     "description" : "Ipt Prescription Approval Rest Service"
   } ],
   "operations" : [ {
+    "path" : "/4199-2090-02",
+    "method" : "POST",
+    "operationId" : "/api/v1/biz_gateway/ipt/ext_inp_med_return_request/taikang_pivas/commit_1",
+    "summary" : "/api/v1/biz_gateway/ipt/ext_inp_med_return_request/taikang_pivas/commit:泰康静配系统病区退药申请",
+    "description" : "",
+    "tags" : [ "业务数据网关--住院退药服务" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
     "path" : "/api/v1/akso/id/generate/info",
     "method" : "POST",
     "operationId" : "/api/v1/akso/id/info_1",
@@ -4860,6 +4916,62 @@
       "description" : "inputDTO"
     } ]
   }, {
+    "path" : "/api/v1/biz_gateway/ipt/ext_inp_info_update_request/pivas/invalid",
+    "method" : "POST",
+    "operationId" : "4199-9802-02_1",
+    "summary" : "4199-9802-02:外部静配系统医嘱信息变更",
+    "description" : "",
+    "tags" : [ "业务数据网关--住院退药服务" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
     "path" : "/api/v1/biz_gateway/ipt/ext_inp_med_dispense_request/pivas/commit",
     "method" : "POST",
     "operationId" : "4199-9901-01_1",
@@ -5030,7 +5142,7 @@
   }, {
     "path" : "/api/v1/biz_gateway/ipt/ext_inp_med_return_request/pivas/commit",
     "method" : "POST",
-    "operationId" : "4199-9801-01_1",
+    "operationId" : "4199-9801-01_3",
     "summary" : "4199-9801-01:外部静配系统病区退药申请",
     "description" : "",
     "tags" : [ "业务数据网关--住院退药服务" ],
@@ -5086,7 +5198,7 @@
   }, {
     "path" : "/api/v1/biz_gateway/ipt/ext_inp_med_return_request/pivas/invalid",
     "method" : "POST",
-    "operationId" : "4199-9802-01_1",
+    "operationId" : "4199-9802-01_3",
     "summary" : "4199-9802-01:外部静配系统病区退药申请作废",
     "description" : "",
     "tags" : [ "业务数据网关--住院退药服务" ],
@@ -6432,6 +6544,62 @@
     "method" : "POST",
     "operationId" : "4199-3057-02_1",
     "summary" : "4199-3057-02:根据就诊查询病历详情",
+    "description" : "",
+    "tags" : [ "业务数据网关--住院病历提供商保接口" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/biz_gateway/ipt/inpatient_record_emr/inpatient_set/add",
+    "method" : "POST",
+    "operationId" : "4199-3073-02_1",
+    "summary" : "4199-3073-02:根据条件创建住院病历",
     "description" : "",
     "tags" : [ "业务数据网关--住院病历提供商保接口" ],
     "parameters" : [ {
@@ -11292,6 +11460,118 @@
       "description" : "bizInputDTO"
     } ]
   }, {
+    "path" : "/api/v2/biz_gateway/ipt/chart_fall_assess/query/by_example",
+    "method" : "POST",
+    "operationId" : "4199-2138-02_3",
+    "summary" : "4199-2138-02:跌倒评估数据查询（对接不良事件系统）",
+    "description" : "",
+    "tags" : [ "业务数据网关--住院临床-护理文书-体征信息" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v2/biz_gateway/ipt/chart_main_class/auto_create",
+    "method" : "POST",
+    "operationId" : "4199-2222-05_1",
+    "summary" : "4199-2222-05:自动创建文书目录",
+    "description" : "",
+    "tags" : [ "业务数据网关--住院临床-护理文书-体征信息" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
     "path" : "/api/v2/biz_gateway/ipt/chart_main_class/create/pdf",
     "method" : "POST",
     "operationId" : "4199-2198-02_1",
@@ -12134,7 +12414,7 @@
   }, {
     "path" : "/api/v2/biz_gateway/ipt/exec_order/exec/by_order_item",
     "method" : "POST",
-    "operationId" : "4199-2075-02_1",
+    "operationId" : "4199-2075-02_3",
     "summary" : "4199-2075-02:通过医嘱项执行医嘱",
     "description" : "",
     "tags" : [ "业务数据网关-医嘱执行相关模块" ],
@@ -14316,6 +14596,62 @@
       "description" : "input"
     } ]
   }, {
+    "path" : "/api/v2/biz_gateway/ipt/frequency_vtwo/query/by_example",
+    "method" : "POST",
+    "operationId" : "4220-0072-01_1",
+    "summary" : "4220-0072-01:5x护理管理对接-查询频次信息",
+    "description" : "",
+    "tags" : [ "业务数据网关--住院临床-护理文书-体征信息" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
     "path" : "/api/v2/biz_gateway/ipt/hemodialysis_signs/query/by_example",
     "method" : "POST",
     "operationId" : "4199-2069-02_1",
@@ -15100,6 +15436,174 @@
       "description" : "inputDTO"
     } ]
   }, {
+    "path" : "/api/v2/biz_gateway/ipt/ncp_order_item_exec/query/by_example",
+    "method" : "POST",
+    "operationId" : "4221-5000-04_1",
+    "summary" : "4221-5000-04:5x护理管理对接-单患者护理计划任务列表",
+    "description" : "",
+    "tags" : [ "业务数据网关--住院临床-护理文书-体征信息" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v2/biz_gateway/ipt/ncp_order_items/save",
+    "method" : "POST",
+    "operationId" : "2221-0207-02_1",
+    "summary" : "2221-0207-02:5x护理管理对接-保存护理措施",
+    "description" : "",
+    "tags" : [ "业务数据网关--住院临床-护理文书-体征信息" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v2/biz_gateway/ipt/ncp_service/list/by_example",
+    "method" : "POST",
+    "operationId" : "4220-0068-01_1",
+    "summary" : "4220-0068-01:5x护理管理对接-查询护理措施服务集合",
+    "description" : "",
+    "tags" : [ "业务数据网关--住院临床-护理文书-体征信息" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
     "path" : "/api/v2/biz_gateway/ipt/ncp_simple/list/by_example",
     "method" : "POST",
     "operationId" : "4199-2043-02_1",
@@ -15550,7 +16054,7 @@
   }, {
     "path" : "/api/v2/biz_gateway/ipt/nis_chart_record/query/filter/by_example",
     "method" : "POST",
-    "operationId" : "4199-2138-02_1",
+    "operationId" : "4199-2138-02_2",
     "summary" : "4199-2138-02:5x护理管理对接-查询文书记录（对接5X文书压疮记录单，过滤已经被上报过的压疮记录）",
     "description" : "",
     "tags" : [ "业务数据网关--住院临床-护理文书-体征信息" ],
@@ -16836,6 +17340,62 @@
       "description" : "inputDTO"
     } ]
   }, {
+    "path" : "/api/v2/biz_gateway/ipt/qc_ai_result/save",
+    "method" : "POST",
+    "operationId" : "4223-0002-02_1",
+    "summary" : "4223-0002-02:保存护理文书智能质控结果",
+    "description" : "",
+    "tags" : [ "业务数据网关--住院临床-护理文书-体征信息" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
     "path" : "/api/v2/biz_gateway/ipt/return_med_request/approve_med/pharmacy_receive",
     "method" : "POST",
     "operationId" : "4199-3037-01_1",
@@ -17010,6 +17570,118 @@
     "summary" : "4199-2177-02:护理记录单同步到普通体温单（写入）(his->60)",
     "description" : "",
     "tags" : [ "业务数据网关--体温单信息同步" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v2/biz_gateway/ipt/value_set/query/by_concept_domain_id",
+    "method" : "POST",
+    "operationId" : "4220-0008-01_1",
+    "summary" : "4220-0008-01:5x护理管理对接-根据概念域查询值",
+    "description" : "",
+    "tags" : [ "业务数据网关--住院临床-护理文书-体征信息" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v2/biz_gateway/ipt/value_set/query/by_concept_domain_id_new",
+    "method" : "POST",
+    "operationId" : "4220-0008-02_1",
+    "summary" : "4220-0008-02:5x护理管理对接-根据概念域查询值（新）",
+    "description" : "",
+    "tags" : [ "业务数据网关--住院临床-护理文书-体征信息" ],
     "parameters" : [ {
       "name" : "W-FLOW",
       "in" : "header",
@@ -18445,6 +19117,6 @@
     } ]
   } ],
   "group" : "default",
-  "sourceUrl" : "http://172.16.9.107:6475/v2/api-docs",
-  "contentHash" : "577d443fd140c36b"
+  "sourceUrl" : "http://172.16.7.106:6475/v2/api-docs",
+  "contentHash" : "0015870897e16c74"
 }

@@ -5,7 +5,7 @@
     "version" : "1.0",
     "title" : "Winning Doc"
   },
-  "host" : "172.16.9.107:9460",
+  "host" : "172.16.6.60:9460",
   "basePath" : "/",
   "pathCount" : 125,
   "operationCount" : 125,
@@ -7121,6 +7121,6 @@
     } ]
   } ],
   "group" : "winning-winex-nis-consultation",
-  "sourceUrl" : "http://172.16.9.107:9460/v2/api-docs?group=winning-winex-nis-consultation",
-  "contentHash" : "df83adf679600da5"
+  "sourceUrl" : "http://172.16.6.60:9460/v2/api-docs?group=winning-winex-nis-consultation",
+  "contentHash" : "6512989891f57339"
 }

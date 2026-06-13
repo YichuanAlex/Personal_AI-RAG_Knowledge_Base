@@ -1,117 +1,194 @@
 {
   "apiVersion" : "agentrt.rest-swagger-sync/v1",
-  "syncedAt" : "2026-06-12T14:55:44.557896Z",
-  "consul" : "172.16.9.104:8500",
+  "syncedAt" : "2026-06-13T03:50:47.676373Z",
+  "consul" : "172.16.7.104:8500",
+  "useForward" : false,
   "outputDir" : "dgspace/system/rest",
   "partitions" : [ {
-    "code" : "winning-dmts-masterdata-usage-statistics",
-    "status" : "ok",
-    "groups" : 1,
-    "errors" : [ ]
-  }, {
-    "code" : "winning-ipt-his-outp-pbc",
+    "code" : "winning-ias-biz-gateway-his-aaio",
     "status" : "ok",
     "groups" : 5,
-    "errors" : [ ]
+    "errors" : [ ],
+    "catalogCount" : 3
+  }, {
+    "code" : "winning-saas-aaio",
+    "status" : "ok",
+    "groups" : 4,
+    "errors" : [ ],
+    "catalogCount" : 2
   }, {
     "code" : "winning-winex-bmts-integration-aaio",
     "status" : "ok",
     "groups" : 9,
-    "errors" : [ ]
+    "errors" : [ ],
+    "catalogCount" : 7
   }, {
     "code" : "winning-winex-emr-outp-aaio",
     "status" : "ok",
     "groups" : 4,
-    "errors" : [ ]
+    "errors" : [ ],
+    "catalogCount" : 2
+  }, {
+    "code" : "winning-winex-encounter-basic-aaio",
+    "status" : "ok",
+    "groups" : 4,
+    "errors" : [ ],
+    "catalogCount" : 2
+  }, {
+    "code" : "winning-winex-finance-inp-aaio",
+    "status" : "ok",
+    "groups" : 5,
+    "errors" : [ ],
+    "catalogCount" : 3
+  }, {
+    "code" : "winning-winex-finance-insurance-aaio",
+    "status" : "ok",
+    "groups" : 5,
+    "errors" : [ ],
+    "catalogCount" : 3
+  }, {
+    "code" : "winning-winex-finance-outp-aaio",
+    "status" : "ok",
+    "groups" : 4,
+    "errors" : [ ],
+    "catalogCount" : 2
   }, {
     "code" : "winning-winex-his-config-pbc",
     "status" : "ok",
     "groups" : 7,
-    "errors" : [ ]
+    "errors" : [ ],
+    "catalogCount" : 5
+  }, {
+    "code" : "winning-winex-his-middle-basic-aaio",
+    "status" : "ok",
+    "groups" : 7,
+    "errors" : [ ],
+    "catalogCount" : 5
   }, {
     "code" : "winning-winex-integration-pbc",
-    "status" : "partial",
-    "groups" : 0,
-    "errors" : [ "swagger-resources: 401 {\"appid\":\"9632\",\"count\":null,\"data\":null,\"errorDetail\":{\"code\":\"401\",\"detailMsg\":\"{\\\"error\\\":\\\"认证错误,未提供安全Token\\\",\\\"message\\\":\\\"认证错误,未提供安全Token\\\",\\\"path\\\":\\\"/swagger-resources\\\",\\\"status\\\":401,\\\"timestamp\\\":1781275856523}\",\"fixMsg\":null,\"ipAddress\":\"172.16.9.105\",\"message\":\"认证错误,未提供安全Token\",\"original\":null,\"url\":\"/swagger-resources\"},\"hostip\":\"172.16.9.105\",\"hostport\":\"9632\",\"success\":false,\"traceid\":null}" ]
+    "status" : "ok",
+    "groups" : 7,
+    "errors" : [ ],
+    "catalogCount" : 5
   }, {
     "code" : "winning-winex-ipt-biz-gateway-pbc",
     "status" : "ok",
     "groups" : 9,
-    "errors" : [ ]
+    "errors" : [ ],
+    "catalogCount" : 7
   }, {
     "code" : "winning-winex-ipt-charting-pbc",
     "status" : "ok",
     "groups" : 5,
-    "errors" : [ ]
+    "errors" : [ ],
+    "catalogCount" : 3
   }, {
     "code" : "winning-winex-ipt-emr-pbc",
     "status" : "ok",
-    "groups" : 4,
-    "errors" : [ ]
-  }, {
-    "code" : "winning-winex-ipt-fhir-his-pbc",
-    "status" : "ok",
-    "groups" : 6,
-    "errors" : [ ]
+    "groups" : 1,
+    "errors" : [ ],
+    "catalogCount" : 1
   }, {
     "code" : "winning-winex-ipt-medical-pbc",
     "status" : "ok",
     "groups" : 4,
-    "errors" : [ ]
+    "errors" : [ ],
+    "catalogCount" : 2
   }, {
     "code" : "winning-winex-ipt-pbc",
     "status" : "ok",
     "groups" : 4,
-    "errors" : [ ]
+    "errors" : [ ],
+    "catalogCount" : 2
   }, {
     "code" : "winning-winex-ipt-std-fhir-pbc",
     "status" : "ok",
     "groups" : 4,
-    "errors" : [ ]
+    "errors" : [ ],
+    "catalogCount" : 2
   }, {
     "code" : "winning-winex-ipt-ward-pbc",
     "status" : "ok",
     "groups" : 5,
-    "errors" : [ ]
+    "errors" : [ ],
+    "catalogCount" : 3
+  }, {
+    "code" : "winning-winex-material-basic-aaio",
+    "status" : "ok",
+    "groups" : 8,
+    "errors" : [ ],
+    "catalogCount" : 6
   }, {
     "code" : "winning-winex-mras-aaio",
     "status" : "ok",
     "groups" : 5,
-    "errors" : [ "group default: -1 Unexpected character ('2' (code 50)): was expecting double-quote to start field name\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 19413354]", "group winning-winex-mras: -1 Unexpected character ('2' (code 50)): was expecting double-quote to start field name\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 18300506]" ]
+    "errors" : [ "group default: -1 Unexpected character ('2' (code 50)): was expecting double-quote to start field name\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 20534123]", "group winning-winex-mras: -1 Unexpected character ('2' (code 50)): was expecting double-quote to start field name\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 19410943]" ],
+    "catalogCount" : 1
+  }, {
+    "code" : "winning-winex-ophthalmology-aaio",
+    "status" : "ok",
+    "groups" : 4,
+    "errors" : [ ],
+    "catalogCount" : 2
   }, {
     "code" : "winning-winex-outpatient-aaio",
     "status" : "ok",
-    "groups" : 5,
-    "errors" : [ ]
+    "groups" : 3,
+    "errors" : [ ],
+    "catalogCount" : 1
   }, {
     "code" : "winning-winex-pacs-aaio",
     "status" : "ok",
     "groups" : 4,
-    "errors" : [ ]
+    "errors" : [ ],
+    "catalogCount" : 2
+  }, {
+    "code" : "winning-winex-pacs-eis-aaio",
+    "status" : "ok",
+    "groups" : 4,
+    "errors" : [ ],
+    "catalogCount" : 2
+  }, {
+    "code" : "winning-winex-pacs-screen",
+    "status" : "ok",
+    "groups" : 4,
+    "errors" : [ ],
+    "catalogCount" : 2
+  }, {
+    "code" : "winning-winex-pacs-uis-aaio",
+    "status" : "ok",
+    "groups" : 4,
+    "errors" : [ ],
+    "catalogCount" : 2
   }, {
     "code" : "winning-winex-perinatal-ipt-aaio",
     "status" : "ok",
     "groups" : 5,
-    "errors" : [ ]
+    "errors" : [ ],
+    "catalogCount" : 3
   }, {
     "code" : "winning-winex-person-basic-aaio",
     "status" : "ok",
     "groups" : 5,
-    "errors" : [ ]
+    "errors" : [ ],
+    "catalogCount" : 3
   }, {
     "code" : "winning-winex-specialized-aaio",
     "status" : "ok",
     "groups" : 7,
-    "errors" : [ ]
+    "errors" : [ ],
+    "catalogCount" : 5
   }, {
     "code" : "winning-winex-tmts-aaio",
     "status" : "ok",
-    "groups" : 10,
-    "errors" : [ ]
+    "groups" : 1,
+    "errors" : [ ],
+    "catalogCount" : 1
   }, {
     "code" : "winning-winex-triage-aaio",
     "status" : "ok",
     "groups" : 4,
-    "errors" : [ ]
+    "errors" : [ ],
+    "catalogCount" : 2
   } ]
 }

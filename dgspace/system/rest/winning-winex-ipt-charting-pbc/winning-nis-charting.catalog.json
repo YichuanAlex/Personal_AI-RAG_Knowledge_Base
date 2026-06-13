@@ -5,11 +5,11 @@
     "version" : "1.0",
     "title" : "Winning Doc"
   },
-  "host" : "172.16.9.107:9460",
+  "host" : "172.16.6.60:9460",
   "basePath" : "/",
-  "pathCount" : 1465,
-  "operationCount" : 1465,
-  "tagCount" : 147,
+  "pathCount" : 1495,
+  "operationCount" : 1495,
+  "tagCount" : 151,
   "tags" : [ {
     "name" : "02-EXTERENAL-护理计划外部接口",
     "description" : "Ncp Exec Rpc Controller"
@@ -59,6 +59,9 @@
     "name" : "06-MAS-患者风险管理",
     "description" : "Nis Psm Export Setting Controller"
   }, {
+    "name" : "07-BAS-护理文书AI质控",
+    "description" : "Nis Qc Ai Controller"
+  }, {
     "name" : "07-BAS-护理文书质控",
     "description" : "Nis Qc Record Controller"
   }, {
@@ -67,6 +70,9 @@
   }, {
     "name" : "07-EXTERENAL-文书质控定义态外部接口",
     "description" : "Nis Qc Data Controller"
+  }, {
+    "name" : "07-EXTERNAL-护理文书智能质控结果保存外部接口",
+    "description" : "Nis Qc Ai Assess Detail Controller"
   }, {
     "name" : "07-MAS-护理文书质控",
     "description" : "Nis Qc System Controller"
@@ -149,17 +155,11 @@
     "name" : "业务态：数据获取患者信息引用",
     "description" : "Data Fetch Info Controller"
   }, {
+    "name" : "业务态：文书sql快开调试,请不要直接使用到业务",
+    "description" : "Chart Wilink Controller"
+  }, {
     "name" : "业务态：文书主表信息相关",
     "description" : "Chart Main Controller"
-  }, {
-    "name" : "业务态：文书批量记录相关",
-    "description" : "Chart Batch Record Controller"
-  }, {
-    "name" : "业务态：文书计算相关",
-    "description" : "Chart Calculate Controller"
-  }, {
-    "name" : "业务态：文书阅改相关",
-    "description" : "Chart Audit Controller"
   } ],
   "operations" : [ {
     "path" : "/api/v1/app_execute_chart_mdm/chart_item_value/query/by_relevance_code",
@@ -1392,6 +1392,62 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDto"
+    } ]
+  }, {
+    "path" : "/api/v1/app_execute_chart_mdm/emr_template/batch_replace",
+    "method" : "POST",
+    "operationId" : "4221-2033-05",
+    "summary" : "4221-2033-05:病历编辑器-批量替换模板页眉/脚/页面格式",
+    "description" : "",
+    "tags" : [ "护理-定义态V2" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputVO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputVO"
     } ]
   }, {
     "path" : "/api/v1/app_execute_chart_mdm/emr_template/element/query/by_id",
@@ -9786,6 +9842,118 @@
       "description" : "inputDTO"
     } ]
   }, {
+    "path" : "/api/v1/app_execute_qc/dify/workflow/run",
+    "method" : "POST",
+    "operationId" : "4223-0014-01",
+    "summary" : "4223-0014-01:Dify workflow 代理(streaming,透传 SSE)",
+    "description" : "",
+    "tags" : [ "07-BAS-护理文书AI质控" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/app_execute_qc/dify/workflow/stop",
+    "method" : "POST",
+    "operationId" : "4223-0014-02",
+    "summary" : "4223-0014-02:Dify workflow 代理停止",
+    "description" : "",
+    "tags" : [ "07-BAS-护理文书AI质控" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
     "path" : "/api/v1/app_execute_qc/qc/inpatient_tag/save",
     "method" : "POST",
     "operationId" : "4223-0000-06",
@@ -10066,6 +10234,62 @@
       "description" : "inputDTO"
     } ]
   }, {
+    "path" : "/api/v1/app_execute_qc/qc_ai_record/create",
+    "method" : "POST",
+    "operationId" : "4223-0013-01",
+    "summary" : "4223-0013-01:创建AI质控记录",
+    "description" : "",
+    "tags" : [ "07-BAS-护理文书AI质控" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
     "path" : "/api/v1/app_execute_qc/qc_assess/query/by_type_code",
     "method" : "POST",
     "operationId" : "4223-0001-04",
@@ -10124,7 +10348,7 @@
   }, {
     "path" : "/api/v1/app_execute_qc/qc_assess_detail/save",
     "method" : "POST",
-    "operationId" : "4223-0002-02",
+    "operationId" : "4223-0002-02_1",
     "summary" : "4223-0002-02:保存评分项和缺陷项",
     "description" : "",
     "tags" : [ "07-BAS-护理文书质控" ],
@@ -10182,6 +10406,62 @@
     "method" : "POST",
     "operationId" : "4223-0007-01",
     "summary" : "4223-0007-01:查询患者已书写的文书目录",
+    "description" : "",
+    "tags" : [ "07-BAS-护理文书质控" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/app_execute_qc/qc_chart_list/query_ncp_plus",
+    "method" : "POST",
+    "operationId" : "4223-0007-02",
+    "summary" : "4223-0007-02:查询患者护理计划文书列表",
     "description" : "",
     "tags" : [ "07-BAS-护理文书质控" ],
     "parameters" : [ {
@@ -15870,6 +16150,62 @@
       "description" : "inputVO"
     } ]
   }, {
+    "path" : "/api/v1/chart_app/batch_work/recent_discharged_patient/filter_by_template",
+    "method" : "POST",
+    "operationId" : "4221-2121-02",
+    "summary" : "4221-2121-02:集中体温-查询近七天从出院并且能匹配对应体温单的患者信息",
+    "description" : "",
+    "tags" : [ "业务态：集中工作" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputVO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputVO"
+    } ]
+  }, {
     "path" : "/api/v1/chart_app/batch_write_encounter/query",
     "method" : "POST",
     "operationId" : "4221-2122-02",
@@ -20966,6 +21302,174 @@
       "description" : "inputVO"
     } ]
   }, {
+    "path" : "/api/v1/chart_app/chart_wilink/item_id/test",
+    "method" : "POST",
+    "operationId" : "4221-0922-01",
+    "summary" : "4221-0922-01:第四步:文书sql快开调试,请不要直接使用到业务(后续请检查确认护理文书数据元默认值和文书模板)",
+    "description" : "",
+    "tags" : [ "业务态：文书sql快开调试,请不要直接使用到业务" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/chart_app/chart_wilink/item_source_field/test",
+    "method" : "POST",
+    "operationId" : "4221-0921-01",
+    "summary" : "4221-0921-01:第三步:文书sql快开调试,请不要直接使用到业务",
+    "description" : "",
+    "tags" : [ "业务态：文书sql快开调试,请不要直接使用到业务" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/chart_app/chart_wilink/test",
+    "method" : "POST",
+    "operationId" : "4221-0920-01",
+    "summary" : "4221-0920-01:第二步:文书sql快开调试,请不要直接使用到业务(调试接口前，请登录到公司快开环境,自行配置sql快开并调试成功)",
+    "description" : "",
+    "tags" : [ "业务态：文书sql快开调试,请不要直接使用到业务" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
     "path" : "/api/v1/chart_app/datafetch_info/measures/query/by_example",
     "method" : "POST",
     "operationId" : "4221-0901-02",
@@ -21918,9 +22422,65 @@
       "description" : "inputDTO"
     } ]
   }, {
-    "path" : "/api/v1/chart_app/newborn_info/query/by_example",
+    "path" : "/api/v1/chart_app/inpatient_info/query/by_example",
     "method" : "POST",
     "operationId" : "4221-0901-03",
+    "summary" : "4221-0901-03:查询患者基本信息",
+    "description" : "",
+    "tags" : [ "业务态：护理患者信息引用" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputVO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputVO"
+    } ]
+  }, {
+    "path" : "/api/v1/chart_app/newborn_info/query/by_example",
+    "method" : "POST",
+    "operationId" : "4221-0901-03_1",
     "summary" : "4221-0901-03:查询文书可引用的新生儿患者基本信息",
     "description" : "",
     "tags" : [ "业务态：护理新生儿患者信息引用" ],
@@ -24668,6 +25228,62 @@
     "summary" : "3220-2000-01:根据会诊记录上传无纸化pdf-会诊提交意见调用",
     "description" : "",
     "tags" : [ "无纸化" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/execute_chart_amts/pain_free_days/query/by_example",
+    "method" : "POST",
+    "operationId" : "3220-0506-02",
+    "summary" : "3220-0506-02:查询连续N天无疼痛(评估分数=0)",
+    "description" : "",
+    "tags" : [ "护理-业务态V2" ],
     "parameters" : [ {
       "name" : "W-FLOW",
       "in" : "header",
@@ -31694,6 +32310,62 @@
       "description" : "inputDTO"
     } ]
   }, {
+    "path" : "/api/v1/execute_qc_bmts/qc_ai_result/save",
+    "method" : "POST",
+    "operationId" : "4223-0002-02",
+    "summary" : "4223-0002-02:保存护理文书智能质控结果",
+    "description" : "",
+    "tags" : [ "07-EXTERNAL-护理文书智能质控结果保存外部接口" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
     "path" : "/api/v1/execute_qc_mdm/nis_qc_system/query/by_example",
     "method" : "POST",
     "operationId" : "2221-0314-01",
@@ -32426,6 +33098,62 @@
     "method" : "POST",
     "operationId" : "4290-30-10-09",
     "summary" : "4290-30-10-09:导管启用",
+    "description" : "",
+    "tags" : [ "导管管理" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/mobile_nurse_app/catheter/export/excel",
+    "method" : "POST",
+    "operationId" : "4290-30-10-13",
+    "summary" : "4290-30-10-13:导管查询导出",
     "description" : "",
     "tags" : [ "导管管理" ],
     "parameters" : [ {
@@ -34052,6 +34780,62 @@
     "summary" : "4290-30-10-06:置管记录回更",
     "description" : "",
     "tags" : [ "导管管理" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/ncp_app/employee/info",
+    "method" : "POST",
+    "operationId" : "3221-0109-05",
+    "summary" : "3221-0109-05:查询员工信息",
+    "description" : "",
+    "tags" : [ "护理计划-护理计划Puls版" ],
     "parameters" : [ {
       "name" : "W-FLOW",
       "in" : "header",
@@ -37244,6 +38028,62 @@
     "summary" : "4221-6018-01:护理交接班统计指标导出功能，支持多个指标",
     "description" : "",
     "tags" : [ "03-BAS-护理交接班-业务交接班" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputVO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputVO"
+    } ]
+  }, {
+    "path" : "/api/v1/nst_app/handover_summary/io_volume/query",
+    "method" : "POST",
+    "operationId" : "4221-6013-21",
+    "summary" : "4221-6013-21:红房子-交接班出入量统计信息查询",
+    "description" : "",
+    "tags" : [ "03-BAS-护理交接班" ],
     "parameters" : [ {
       "name" : "W-FLOW",
       "in" : "header",
@@ -42446,6 +43286,62 @@
       "description" : "inputVO"
     } ]
   }, {
+    "path" : "/api/v1/tcmn_app/tcmn_assessment_sign/save",
+    "method" : "POST",
+    "operationId" : "05-bas-01-036",
+    "summary" : "05-bas-01-036:保存中医护理方案签名",
+    "description" : "",
+    "tags" : [ "05-BAS-中医护理" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputVO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputVO"
+    } ]
+  }, {
     "path" : "/api/v1/tcmn_app/tcmn_assessment_summarize/export/by_example",
     "method" : "POST",
     "operationId" : "05-bas-01-030",
@@ -44802,6 +45698,62 @@
     "method" : "POST",
     "operationId" : "4220-2035-07",
     "summary" : "4220-2035-07:数据同步-查询预置平台医院列表",
+    "description" : "",
+    "tags" : [ "护理-定义态V2" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v2/app_execute_chart_mdm/center/nis_interface/query/by_example",
+    "method" : "POST",
+    "operationId" : "4220-2035-27",
+    "summary" : "4220-2035-27:数据同步-查询预置平台护理接口",
     "description" : "",
     "tags" : [ "护理-定义态V2" ],
     "parameters" : [ {
@@ -47262,6 +48214,62 @@
       "description" : "inputDTO"
     } ]
   }, {
+    "path" : "/api/v2/app_execute_chart_mdm/chart_item/batch_save",
+    "method" : "POST",
+    "operationId" : "4220-0203-10",
+    "summary" : "4220-0203-10:批量保存护理文书项和选项",
+    "description" : "",
+    "tags" : [ "护理-定义态V2" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputList",
+      "in" : "body",
+      "required" : true,
+      "type" : "array",
+      "description" : "inputList"
+    } ]
+  }, {
     "path" : "/api/v2/app_execute_chart_mdm/chart_item/chart_item_support_item/update",
     "method" : "POST",
     "operationId" : "4220-0202-22",
@@ -47766,6 +48774,62 @@
       "description" : "inputVO"
     } ]
   }, {
+    "path" : "/api/v2/app_execute_chart_mdm/chart_item_default_items/count",
+    "method" : "POST",
+    "operationId" : "4220-0201-37",
+    "summary" : "4220-0201-37:同步设置一览-默认项数量统计",
+    "description" : "",
+    "tags" : [ "护理-同步设置一览" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputVO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputVO"
+    } ]
+  }, {
     "path" : "/api/v2/app_execute_chart_mdm/chart_item_default_set/delete/by_ids",
     "method" : "POST",
     "operationId" : "4220-2034-03",
@@ -47996,6 +49060,62 @@
     "summary" : "4220-0221-01:护理项实例-分页查询护理项实例选项",
     "description" : "",
     "tags" : [ "护理-定义态V2" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputVO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputVO"
+    } ]
+  }, {
+    "path" : "/api/v2/app_execute_chart_mdm/chart_item_object_source_field/update",
+    "method" : "POST",
+    "operationId" : "4220-0201-34",
+    "summary" : "4220-0201-34:更新护理项实例来源字段",
+    "description" : "",
+    "tags" : [ "护理-同步设置一览" ],
     "parameters" : [ {
       "name" : "W-FLOW",
       "in" : "header",
@@ -49670,6 +50790,62 @@
       "description" : "inputVO"
     } ]
   }, {
+    "path" : "/api/v2/app_execute_chart_mdm/chart_sync_item_set/query/by_id",
+    "method" : "POST",
+    "operationId" : "4220-0201-36",
+    "summary" : "4220-0201-36:同步默认项设置-根据源及目标模板ID查询同步默认项集合",
+    "description" : "",
+    "tags" : [ "护理-同步设置一览" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputVO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputVO"
+    } ]
+  }, {
     "path" : "/api/v2/app_execute_chart_mdm/chart_sync_set/delete/by_ids",
     "method" : "POST",
     "operationId" : "1210-2034-03",
@@ -49788,6 +50964,118 @@
     "summary" : "1210-2034-02:护理文书同步设置-保存",
     "description" : "",
     "tags" : [ "护理-定义态V2" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputVO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputVO"
+    } ]
+  }, {
+    "path" : "/api/v2/app_execute_chart_mdm/chart_sync_set_overall/query/by_ids",
+    "method" : "POST",
+    "operationId" : "4220-0201-33",
+    "summary" : "4220-0201-33:同步设置一览-查询文书模板详情信息",
+    "description" : "",
+    "tags" : [ "护理-同步设置一览" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputVO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputVO"
+    } ]
+  }, {
+    "path" : "/api/v2/app_execute_chart_mdm/chart_sync_set_overall/query/by_type",
+    "method" : "POST",
+    "operationId" : "4220-0201-35",
+    "summary" : "4220-0201-35:同步设置一览-根据类型查询同步设置",
+    "description" : "",
+    "tags" : [ "护理-同步设置一览" ],
     "parameters" : [ {
       "name" : "W-FLOW",
       "in" : "header",
@@ -57344,6 +58632,62 @@
       "description" : "inputVO"
     } ]
   }, {
+    "path" : "/api/v2/app_execute_chart_mdm/nis_property/batch_update/value",
+    "method" : "POST",
+    "operationId" : "4220-2019-03",
+    "summary" : "4220-2019-03:护理参数-护理参数批量更新默认值",
+    "description" : "",
+    "tags" : [ "护理-定义态V2" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputVO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputVO"
+    } ]
+  }, {
     "path" : "/api/v2/app_execute_chart_mdm/nis_property/delete",
     "method" : "POST",
     "operationId" : "4220-2017-01",
@@ -60666,6 +62010,62 @@
     "summary" : "3220-2060-01:添加不良事件记录",
     "description" : "",
     "tags" : [ "护理-业务态V2" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v2/execute_chart_amts/chart_archived/thirdpart/recall_apply",
+    "method" : "POST",
+    "operationId" : "3220-2022-08",
+    "summary" : "3220-2022-08:护理文书归档召回-三方",
+    "description" : "",
+    "tags" : [ "护理-文书-操作记录" ],
     "parameters" : [ {
       "name" : "W-FLOW",
       "in" : "header",
@@ -64804,6 +66204,62 @@
       "description" : "inputDTO"
     } ]
   }, {
+    "path" : "/api/v2/execute_chart_mdm/nis_interface/query/by_example",
+    "method" : "POST",
+    "operationId" : "1210-0213-01",
+    "summary" : "1210-0213-01:根据编码、名称等参数检索护理项",
+    "description" : "",
+    "tags" : [ "护理-定义态V2" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
     "path" : "/api/v2/execute_chart_mdm/nis_property/query",
     "method" : "POST",
     "operationId" : "1210-2015-01",
@@ -66948,6 +68404,62 @@
     "method" : "POST",
     "operationId" : "3220-2021-01",
     "summary" : "3220-2021-01:查询出患者可新建文书模板列表-v2",
+    "description" : "",
+    "tags" : [ "护理-业务态V2" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v2/execute_nis_bmts/chart_main_class/auto_create",
+    "method" : "POST",
+    "operationId" : "2220-2085-01",
+    "summary" : "2220-2085-01:自动创建文书目录(根据就诊标识和模板标识)",
     "description" : "",
     "tags" : [ "护理-业务态V2" ],
     "parameters" : [ {
@@ -78342,6 +79854,118 @@
       "description" : "inputVO"
     } ]
   }, {
+    "path" : "/api/v2/nis_app/nis_skin_card/secondary/delete",
+    "method" : "POST",
+    "operationId" : "4221-0001-07",
+    "summary" : "4221-0001-07:皮肤卡片-删除（二期，删除三张表）",
+    "description" : "",
+    "tags" : [ "业务态：护理文书-皮肤管理" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputVO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputVO"
+    } ]
+  }, {
+    "path" : "/api/v2/nis_app/nis_skin_card/secondary/save",
+    "method" : "POST",
+    "operationId" : "4221-0001-06",
+    "summary" : "4221-0001-06:皮肤卡片-保存（二期）",
+    "description" : "",
+    "tags" : [ "业务态：护理文书-皮肤管理" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputVO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputVO"
+    } ]
+  }, {
     "path" : "/api/v2/nis_app/nis_skin_card_item/delete/by_ids",
     "method" : "POST",
     "operationId" : "4221-0001-02_2",
@@ -79846,6 +81470,62 @@
       "required" : true,
       "type" : "object",
       "description" : "inputVO"
+    } ]
+  }, {
+    "path" : "/api/v2/nis_app/query/blood_sugar_measure/count",
+    "method" : "POST",
+    "operationId" : "4221-2135-01",
+    "summary" : "4221-2135-01:根据条件查询患者血糖单血糖测量总次数",
+    "description" : "",
+    "tags" : [ "护理-业务态V2" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
     } ]
   }, {
     "path" : "/api/v2/nis_app/server_date/query",
@@ -82581,6 +84261,6 @@
     } ]
   } ],
   "group" : "winning-nis-charting",
-  "sourceUrl" : "http://172.16.9.107:9460/v2/api-docs?group=winning-nis-charting",
-  "contentHash" : "438f1b697dfd479e"
+  "sourceUrl" : "http://172.16.6.60:9460/v2/api-docs?group=winning-nis-charting",
+  "contentHash" : "80c45d0220c6450a"
 }

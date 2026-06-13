@@ -1,21 +1,21 @@
 apiVersion: agentrt.rest-partition/v1
 code: winning-winex-ipt-medical-pbc
 regFrom: winning-winex-ipt-medical-pbc
-instanceSerials: [32]
+instanceSerials: [154]
 gatewayPrefix: ""
 swaggerPath: /v2/api-docs
 summary: ""
 enabled: false
 endpoint:
-  address: 172.16.9.120
+  address: 172.16.7.106
   port: 8460
-  serviceId: winning-bas-record-medical-archive-server-172.16.9.120-8460
-  syncedAt: 2026-06-12T14:51:42.452910Z
+  serviceId: winning-bas-record-medical-archive-server-172.16.7.106-8460
+  syncedAt: 2026-06-13T03:46:47.229018Z
 consulServices:
   - winning-bas-record-medical-archive-server
   - winning-bmts-record-medical-archive
-  - winning-ias-record-medical-archive-server
   - winning-ias-record-medical-archive-report-server
+  - winning-ias-record-medical-archive-server
   - winning-mas-record-medical-archive
   - winning-mds-record-medical-archive
   - winning-winex-ipt-medical-pbc

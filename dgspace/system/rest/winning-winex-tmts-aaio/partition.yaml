@@ -1,16 +1,16 @@
 apiVersion: agentrt.rest-partition/v1
 code: winning-winex-tmts-aaio
 regFrom: winning-winex-tmts-aaio
-instanceSerials: [12]
+instanceSerials: [168]
 gatewayPrefix: ""
 swaggerPath: /v2/api-docs
 summary: ""
 enabled: false
 endpoint:
-  address: 172.16.9.105
-  port: 9080
-  serviceId: winning-hec-cis-external-172.16.9.105-9080
-  syncedAt: 2026-06-12T14:55:30.857728Z
+  address: 172.16.220.27
+  port: 9440
+  serviceId: winning-hec-cis-external-172.16.220.27-9440
+  syncedAt: 2026-06-13T03:50:34.067214Z
 consulServices:
   - winning-hec-cis-external
   - winning-winex-tmts-aaio

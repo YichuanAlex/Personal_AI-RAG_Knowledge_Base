@@ -1,0 +1,18 @@
+{
+  "swagger" : "2.0",
+  "info" : {
+    "description" : "Api文档",
+    "version" : "1.0",
+    "title" : "Winning Doc"
+  },
+  "host" : "172.16.7.107:9940",
+  "basePath" : "/",
+  "pathCount" : 0,
+  "operationCount" : 0,
+  "tagCount" : 0,
+  "tags" : [ ],
+  "operations" : [ ],
+  "group" : "winning-winex-his-scriptcenter",
+  "sourceUrl" : "http://172.16.7.107:9940/v2/api-docs?group=winning-winex-his-scriptcenter",
+  "contentHash" : "52fd859f273085b0"
+}

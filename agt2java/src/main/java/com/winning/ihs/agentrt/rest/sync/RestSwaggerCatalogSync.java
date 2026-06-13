@@ -17,6 +17,7 @@ import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -33,12 +34,14 @@ public final class RestSwaggerCatalogSync {
     private final RestConsulClient consulClient;
     private final RestSyncConfig sync;
     private final RestConsulConfig consul;
+    private final RestForwardEndpointResolver forwardResolver;
 
-    public RestSwaggerCatalogSync(AgentRTProp props) {
+    public RestSwaggerCatalogSync(AgentRTProp props) throws Exception {
         this.props = props;
         this.consulClient = new RestConsulClient(props);
         this.sync = props.getRest().getSync();
         this.consul = props.getRest().getConsul();
+        this.forwardResolver = RestForwardEndpointResolver.load(props);
     }
 
     public SyncSummary syncAll() throws Exception {
@@ -66,23 +69,81 @@ public final class RestSwaggerCatalogSync {
                 }
                 if ("unknown".equals(part.code())) {
                     log.info("Rest swagger sync: skip unknown partition");
+                    deletePartitionDir(sub);
                     continue;
                 }
                 log.info("Rest swagger sync: {}", part.code());
-                results.add(syncPartition(part, pf));
+                Path partDir = sub;
+                Map<String, Object> result = syncPartition(part, pf);
+                if (shouldRetainPartition(result)) {
+                    results.add(result);
+                } else {
+                    deletePartitionDir(partDir);
+                    log.info("Rest swagger sync: removed unreachable partition {} (status={})",
+                            part.code(), result.get("status"));
+                }
             }
         }
         Map<String, Object> index = new LinkedHashMap<>();
         index.put("apiVersion", "agentrt.rest-swagger-sync/v1");
         index.put("syncedAt", Instant.now().toString());
         index.put("consul", consul.getHost() + ":" + consul.getPort());
+        index.put("useForward", sync.isUseForward());
         index.put("outputDir", "dgspace/system/rest");
         index.put("partitions", results);
         Path indexFile = partitionsDir.resolve("sync-index.json");
         Files.writeString(indexFile, JSON.writerWithDefaultPrettyPrinter().writeValueAsString(index));
+        refreshPartitionsIndex(partitionsDir);
         long ok = results.stream().filter(r -> "ok".equals(r.get("status"))).count();
         log.info("Rest swagger sync done: {}/{} partitions ok", ok, results.size());
         return new SyncSummary((int) ok, results.size(), indexFile);
+    }
+
+    private void refreshPartitionsIndex(Path partitionsDir) throws Exception {
+        List<RestPartitionYamlWriter.RetainedPartition> retained = new ArrayList<>();
+        try (Stream<Path> stream = Files.list(partitionsDir)) {
+            for (Path sub : stream.filter(Files::isDirectory).sorted().toList()) {
+                Path pf = sub.resolve("partition.yaml");
+                if (!Files.isRegularFile(pf)) {
+                    continue;
+                }
+                RestPartition part = RestPartitionLoader.loadFile(pf);
+                if (part == null || RestPartitionReachability.shouldSkipCode(part.code())) {
+                    continue;
+                }
+                retained.add(new RestPartitionYamlWriter.RetainedPartition(
+                        part.code(),
+                        part.regFrom() != null && !part.regFrom().isBlank() ? part.regFrom() : part.code(),
+                        RestPartitionReachability.parseInstanceSerials(pf),
+                        part.consulServices().size(),
+                        part.enabled(),
+                        part.summary() != null ? part.summary() : ""));
+            }
+        }
+        int totalServices = readTotalConsulServiceNames(RestResourcePaths.partitionsIndex(props));
+        RestPartitionYamlWriter.writeRetainedIndex(
+                RestResourcePaths.partitionsIndex(props),
+                consul,
+                totalServices,
+                retained);
+        log.info("Rest swagger sync: partitions-index refreshed ({} retained)", retained.size());
+    }
+
+    private static int readTotalConsulServiceNames(Path indexFile) {
+        if (!Files.isRegularFile(indexFile)) {
+            return 0;
+        }
+        try {
+            for (String line : Files.readAllLines(indexFile)) {
+                String trimmed = line.strip();
+                if (trimmed.startsWith("totalConsulServiceNames:")) {
+                    return Integer.parseInt(trimmed.substring("totalConsulServiceNames:".length()).strip());
+                }
+            }
+        } catch (Exception ignored) {
+            // fall through
+        }
+        return 0;
     }
 
     @SuppressWarnings("unchecked")
@@ -103,6 +164,7 @@ public final class RestSwaggerCatalogSync {
             if (endpoint == null) {
                 result.put("status", "no_endpoint");
                 errors.add("no ServiceAddress/ServicePort");
+                result.put("catalogCount", 0);
                 return result;
             }
             String syncedAt = Instant.now().toString();
@@ -111,9 +173,18 @@ public final class RestSwaggerCatalogSync {
             Path outDir = RestResourcePaths.restRoot(props).resolve(code);
             Files.createDirectories(outDir);
 
-            String base = endpoint.address() + ":" + endpoint.port();
+            String remoteBase = endpoint.address() + ":" + endpoint.port();
+            String fetchBase = resolveFetchBase(endpoint.address(), endpoint.port(), errors);
+            if (fetchBase == null) {
+                result.put("status", "no_forward");
+                result.put("catalogCount", 0);
+                return result;
+            }
+            if (sync.isUseForward()) {
+                log.info("Rest swagger sync forward {}: {} -> {}", code, remoteBase, fetchBase);
+            }
             RestConsulClient.HttpJsonResponse resourcesResp =
-                    consulClient.httpGetJson(base, sync.getSwaggerResourcesPath());
+                    consulClient.httpGetJson(fetchBase, sync.getSwaggerResourcesPath());
             List<Map<String, Object>> groups = resourcesResp.isOk() ? resourcesResp.asResourceList() : List.of();
             if (resourcesResp.isOk()) {
                 Files.writeString(outDir.resolve("swagger-resources.json"),
@@ -123,6 +194,7 @@ public final class RestSwaggerCatalogSync {
                 errors.add("swagger-resources: " + resourcesResp.status() + " " + resourcesResp.error());
             }
 
+            int catalogsWritten = 0;
             for (Map<String, Object> g : groups) {
                 String gname = mapString(g, "name", "default");
                 if (sync.getExcludeGroups().contains(gname)) {
@@ -131,7 +203,7 @@ public final class RestSwaggerCatalogSync {
                 }
                 String loc = mapString(g, "location", sync.getSwaggerPath());
                 String path = swaggerDocPath(gname, loc);
-                RestConsulClient.HttpJsonResponse docResp = consulClient.httpGetJson(base, path);
+                RestConsulClient.HttpJsonResponse docResp = consulClient.httpGetJson(fetchBase, path);
                 if (!docResp.isOk()) {
                     errors.add("group " + gname + ": " + docResp.status() + " " + docResp.error());
                     continue;
@@ -140,21 +212,65 @@ public final class RestSwaggerCatalogSync {
                 String compact = JSON.writeValueAsString(doc);
                 Map<String, Object> summary = swaggerSummary(doc);
                 summary.put("group", gname);
-                summary.put("sourceUrl", "http://" + base + path);
+                summary.put("sourceUrl", "http://" + remoteBase + path);
                 summary.put("contentHash", sha256(compact));
                 Files.writeString(outDir.resolve(gname + ".catalog.json"),
                         JSON.writerWithDefaultPrettyPrinter().writeValueAsString(summary));
-                Files.writeString(outDir.resolve(gname + ".swagger.json"), compact);
+                catalogsWritten++;
             }
-            if (!errors.isEmpty() && groups.isEmpty()) {
+            result.put("catalogCount", catalogsWritten);
+            if (catalogsWritten == 0) {
                 result.put("status", "partial");
+            } else if (!errors.isEmpty()) {
+                result.put("status", "ok");
             }
         } catch (Exception e) {
             result.put("status", "error");
             errors.add(e.getMessage());
+            result.put("catalogCount", 0);
             log.warn("Rest swagger sync failed for {}: {}", code, e.getMessage());
         }
         return result;
+    }
+
+    static boolean shouldRetainPartition(Map<String, Object> result) {
+        if (result == null) {
+            return false;
+        }
+        Object status = result.get("status");
+        Object count = result.get("catalogCount");
+        int catalogCount = count instanceof Number n ? n.intValue() : 0;
+        return "ok".equals(status) && catalogCount > 0;
+    }
+
+    static void deletePartitionDir(Path partDir) {
+        if (partDir == null || !Files.isDirectory(partDir)) {
+            return;
+        }
+        try (Stream<Path> walk = Files.walk(partDir)) {
+            walk.sorted(Comparator.reverseOrder()).forEach(p -> {
+                try {
+                    Files.deleteIfExists(p);
+                } catch (Exception e) {
+                    throw new IllegalStateException("Failed to delete " + p + ": " + e.getMessage(), e);
+                }
+            });
+        } catch (IllegalStateException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new IllegalStateException("Failed to delete partition dir " + partDir + ": " + e.getMessage(), e);
+        }
+    }
+
+    private String resolveFetchBase(String address, int port, List<String> errors) {
+        String direct = address + ":" + port;
+        if (!sync.isUseForward()) {
+            return direct;
+        }
+        return forwardResolver.resolveHttpBase(address, port).orElseGet(() -> {
+            errors.add("no forward tunnel for " + direct);
+            return null;
+        });
     }
 
     private String swaggerDocPath(String groupName, String location) {

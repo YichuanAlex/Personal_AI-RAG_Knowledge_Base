@@ -5,11 +5,11 @@
     "version" : "1.0",
     "title" : "Winning Doc"
   },
-  "host" : "172.16.9.105:8820",
+  "host" : "172.16.7.108:8820",
   "basePath" : "/",
-  "pathCount" : 5822,
-  "operationCount" : 5825,
-  "tagCount" : 523,
+  "pathCount" : 5915,
+  "operationCount" : 5919,
+  "tagCount" : 532,
   "tags" : [ {
     "name" : "1.2.1 HIS公共：医疗服务检索组件-手动单-手工单",
     "description" : "Manu Script Order Rpc Service Impl"
@@ -20752,6 +20752,62 @@
       "description" : "updateOperateNumberScopeWebInputDTO"
     } ]
   }, {
+    "path" : "/api/v1/app_encounter_mdm/operater_schedule_scope/batch_save",
+    "method" : "POST",
+    "operationId" : "4151-10003-02_1",
+    "summary" : "4151-10003-02:批量保存操作人员限制管理",
+    "description" : "",
+    "tags" : [ "就诊域管理前台-门诊模块-操作员排班范围模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
     "path" : "/api/v1/app_encounter_mdm/operater_schedule_scope/delete",
     "method" : "POST",
     "operationId" : "4151-10005-01_1",
@@ -38942,7 +38998,7 @@
   }, {
     "path" : "/api/v1/app_finance_mdm/charging_item/coding_rule_biz_code/query/by_chrg_item_type",
     "method" : "POST",
-    "operationId" : "4120-0960-01_1",
+    "operationId" : "4120-0960-01_3",
     "summary" : "4120-0960-01:根据收费项目编码类型查询对应编码规则代码",
     "description" : "",
     "tags" : [ "1.3.6 HIS公共：其他公共配置-配置中心-费用通用配置服务" ],
@@ -39000,6 +39056,62 @@
     "method" : "POST",
     "operationId" : "4120-2032-01_2",
     "summary" : "4120-2032-01:集团化：根据收费项目属性英文名对应的编码规则生成编码",
+    "description" : "",
+    "tags" : [ "2.2.3 HIS费用管理：收费项目-收费项目字典" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "input",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "input"
+    } ]
+  }, {
+    "path" : "/api/v1/app_finance_mdm/charging_item/conglomeration/coding_rule/by_attr_name/batch",
+    "method" : "POST",
+    "operationId" : "4120-2032-02_1",
+    "summary" : "4120-2032-02:集团化：根据收费项目属性英文名对应的编码规则批量生成编码",
     "description" : "",
     "tags" : [ "2.2.3 HIS费用管理：收费项目-收费项目字典" ],
     "parameters" : [ {
@@ -55058,7 +55170,7 @@
   }, {
     "path" : "/api/v1/app_finance_mdm/drug_insurance_reimbursement_criteria/batch_update",
     "method" : "POST",
-    "operationId" : "1120-0961-01_3",
+    "operationId" : "1120-0961-01_5",
     "summary" : "1120-0961-01:批量导入药品医保可报销条件规则",
     "description" : "",
     "tags" : [ "8.1.8 上海医保目录数据：保存导入" ],
@@ -58556,7 +58668,7 @@
   }, {
     "path" : "/api/v1/app_finance_mdm/external_system_request_log/query/by_id",
     "method" : "POST",
-    "operationId" : "4120-0961-01_1",
+    "operationId" : "4120-0961-01_3",
     "summary" : "4120-0961-01:根据请求日志标识查询三方系统请求日志信息",
     "description" : "",
     "tags" : [ "1.3.10 HIS公共：其他公共配置-三方系统请求日志" ],
@@ -64876,6 +64988,62 @@
       "description" : "input"
     } ]
   }, {
+    "path" : "/api/v1/app_finance_mdm/group/charging_item/batch_import",
+    "method" : "POST",
+    "operationId" : "4130-2026-01_1",
+    "summary" : "4130-2026-01:集团化：收费项目批量导入",
+    "description" : "",
+    "tags" : [ "2.2.3 HIS费用管理：收费项目-收费项目字典" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "input",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "input"
+    } ]
+  }, {
     "path" : "/api/v1/app_finance_mdm/group/charging_item/update",
     "method" : "POST",
     "operationId" : "4130-2025-02_1",
@@ -66222,7 +66390,7 @@
   }, {
     "path" : "/api/v1/app_finance_mdm/herbal_pricing_rules/batch_update",
     "method" : "POST",
-    "operationId" : "1120-0960-01_5",
+    "operationId" : "1120-0960-01_7",
     "summary" : "1120-0960-01:批量导入饮片价格规则",
     "description" : "",
     "tags" : [ "8.1.8 上海医保目录数据：保存导入" ],
@@ -67562,6 +67730,174 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/app_finance_mdm/his_table_action_log/query/by_table_and_key",
+    "method" : "POST",
+    "operationId" : "4127-0602-01_1",
+    "summary" : "4127-0602-01:根据表名和业务键查询日志列表",
+    "description" : "",
+    "tags" : [ "费用域：表操作记录" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "appInputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "appInputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/app_finance_mdm/his_table_action_log/query/details/by_log_id",
+    "method" : "POST",
+    "operationId" : "4127-0603-01_1",
+    "summary" : "4127-0603-01:根据日志主表ID查询明细列表",
+    "description" : "",
+    "tags" : [ "费用域：表操作记录" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "appInputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "appInputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/app_finance_mdm/his_table_action_log/save",
+    "method" : "POST",
+    "operationId" : "4127-0601-01_1",
+    "summary" : "4127-0601-01:保存HIS表操作日志",
+    "description" : "",
+    "tags" : [ "费用域：表操作记录" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "appInputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "appInputDTO"
     } ]
   }, {
     "path" : "/api/v1/app_finance_mdm/history_basic_data/delete",
@@ -72100,6 +72436,62 @@
     "summary" : "4120-0994-01:修改医保结算比例设置",
     "description" : "",
     "tags" : [ "5.1.12 医疗保险：医保结算比例设置" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/app_finance_mdm/insur_special_item_setting/check_no_upload",
+    "method" : "POST",
+    "operationId" : "1120-2036-01_4",
+    "summary" : "1120-2036-01:医保目录对照-检查项目是否配置了不上传设置",
+    "description" : "",
+    "tags" : [ "5.1.9 医疗保险：医保特殊项目设置" ],
     "parameters" : [ {
       "name" : "W-FLOW",
       "in" : "header",
@@ -81502,6 +81894,62 @@
       "description" : "inputDTO"
     } ]
   }, {
+    "path" : "/api/v1/app_finance_mdm/med_insti_insur_class/sort_order/adjust",
+    "method" : "POST",
+    "operationId" : "4120-0593-01_2",
+    "summary" : "4120-0593-01:调整医疗保险分类顺序",
+    "description" : "",
+    "tags" : [ "5.1.10 医疗保险：医保数据模板" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
     "path" : "/api/v1/app_finance_mdm/med_insti_insur_class/update/by_id",
     "method" : "POST",
     "operationId" : "4120-0592-01_1",
@@ -81730,6 +82178,62 @@
     "method" : "POST",
     "operationId" : "4120-0750-01_2",
     "summary" : "4120-0750-01:异步批量导入医疗机构的医保病种",
+    "description" : "",
+    "tags" : [ "6.1.3 医保控费：医保控费" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/app_finance_mdm/med_insti_insurance_disease/match",
+    "method" : "POST",
+    "operationId" : "4120-0574-03_1",
+    "summary" : "4120-0574-03:通过费别、医疗类别、住院诊断、住院手术匹配医保病种",
     "description" : "",
     "tags" : [ "6.1.3 医保控费：医保控费" ],
     "parameters" : [ {
@@ -86598,6 +87102,62 @@
       "description" : "inputDTO"
     } ]
   }, {
+    "path" : "/api/v1/app_finance_mdm/med_insur_mapping/query/by_example",
+    "method" : "POST",
+    "operationId" : "1120-2035-01_4",
+    "summary" : "1120-2035-01:医保特殊项目设置-检查是否进行医保目录对照",
+    "description" : "",
+    "tags" : [ "5.1.9 医疗保险：医保特殊项目设置" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
     "path" : "/api/v1/app_finance_mdm/med_insur_medicine/search/by_example",
     "method" : "POST",
     "operationId" : "4120-0818-01_3",
@@ -86936,7 +87496,7 @@
   }, {
     "path" : "/api/v1/app_finance_mdm/med_insur_type/query/all",
     "method" : "POST",
-    "operationId" : "4120-0593-01_1",
+    "operationId" : "4120-0593-01_3",
     "summary" : "4120-0593-01:查询医疗保险类型",
     "description" : "",
     "tags" : [ "5.1.11 医疗保险：医保数据模板" ],
@@ -87044,6 +87604,118 @@
       "required" : true,
       "type" : "object",
       "description" : "winRpcRequest"
+    } ]
+  }, {
+    "path" : "/api/v1/app_finance_mdm/med_insurance_approval/query/by_commodity_id",
+    "method" : "POST",
+    "operationId" : "4120-0960-01_2",
+    "summary" : "4120-0960-01:查询医保专用审批信息",
+    "description" : "",
+    "tags" : [ "6.1.1 医保控费：商品-医保审批" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "appInputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "appInputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/app_finance_mdm/med_insurance_approval/save",
+    "method" : "POST",
+    "operationId" : "4120-0961-01_2",
+    "summary" : "4120-0961-01:保存医保专用审批信息",
+    "description" : "",
+    "tags" : [ "6.1.1 医保控费：商品-医保审批" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "appInputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "appInputDTO"
     } ]
   }, {
     "path" : "/api/v1/app_finance_mdm/med_insurance_disease_medical/save",
@@ -113440,9 +114112,65 @@
       "description" : "dto"
     } ]
   }, {
+    "path" : "/api/v1/app_material_mdm/drug_storage_service/not_need_freeze_qty/search",
+    "method" : "POST",
+    "operationId" : "4100-5003-01_2",
+    "summary" : "4100-5003-01:查询所有无需管理库存的库房",
+    "description" : "",
+    "tags" : [ "药房药库-前台" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "dto",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "dto"
+    } ]
+  }, {
     "path" : "/api/v1/app_material_mdm/drug_storage_service/search",
     "method" : "POST",
-    "operationId" : "4100-5003-01_1",
+    "operationId" : "4100-5003-01_3",
     "summary" : "4100-5003-01:多条件综合查询药房（药库）信息列表（组织状态、库房类别代码、查询关键字：名称、编码、拼音码、五笔码）(限制100条)",
     "description" : "",
     "tags" : [ "药房药库-前台" ],
@@ -117286,6 +118014,118 @@
       "description" : "dto"
     } ]
   }, {
+    "path" : "/api/v1/app_material_mdm/med_data_mapping/same_type_medicine/search/paged",
+    "method" : "POST",
+    "operationId" : "4100-4506-01_2",
+    "summary" : "4100-4506-01:分页查询同种药品信息列表",
+    "description" : "",
+    "tags" : [ "药品商品-主数据映射（内部）-前台" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "dto",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "dto"
+    } ]
+  }, {
+    "path" : "/api/v1/app_material_mdm/med_data_mapping/selected_medicine/search/paged",
+    "method" : "POST",
+    "operationId" : "4100-4505-01_2",
+    "summary" : "4100-4505-01:分页查询中选药品信息列表",
+    "description" : "",
+    "tags" : [ "药品商品-主数据映射（内部）-前台" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "dto",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "dto"
+    } ]
+  }, {
     "path" : "/api/v1/app_material_mdm/med_data_mapping/self_decoct_medicine/search/paged",
     "method" : "POST",
     "operationId" : "4100-4501-01_2",
@@ -118016,7 +118856,7 @@
   }, {
     "path" : "/api/v1/app_material_mdm/med_group_distribute/distribute_hospital/init",
     "method" : "POST",
-    "operationId" : "4100-4506-01_1",
+    "operationId" : "4100-4506-01_3",
     "summary" : "4100-4506-01:药品集团化下发初始化下发机构",
     "description" : "",
     "tags" : [ "药品商品-药品集团化下发配置-前台" ],
@@ -118072,7 +118912,7 @@
   }, {
     "path" : "/api/v1/app_material_mdm/med_group_distribute/distribute_hospital/save",
     "method" : "POST",
-    "operationId" : "4100-4505-01_1",
+    "operationId" : "4100-4505-01_3",
     "summary" : "4100-4505-01:药品集团化下发属性关联医院保存",
     "description" : "",
     "tags" : [ "药品商品-药品集团化下发配置-前台" ],
@@ -129930,6 +130770,678 @@
       "description" : "dto"
     } ]
   }, {
+    "path" : "/api/v1/app_material_mdm/medicine_target/change_enabled",
+    "method" : "POST",
+    "operationId" : "4100-9206-01_1",
+    "summary" : "4100-9206-01:启用/停用检测靶点",
+    "description" : "",
+    "tags" : [ "抗肿瘤靶点-检测靶点管理" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "dto",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "dto"
+    } ]
+  }, {
+    "path" : "/api/v1/app_material_mdm/medicine_target/delete",
+    "method" : "POST",
+    "operationId" : "4100-9205-01_1",
+    "summary" : "4100-9205-01:删除检测靶点",
+    "description" : "",
+    "tags" : [ "抗肿瘤靶点-检测靶点管理" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "dto",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "dto"
+    } ]
+  }, {
+    "path" : "/api/v1/app_material_mdm/medicine_target/detail/by_id",
+    "method" : "POST",
+    "operationId" : "4100-9202-01_2",
+    "summary" : "4100-9202-01:查询检测靶点详情",
+    "description" : "",
+    "tags" : [ "抗肿瘤靶点-检测靶点管理" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "dto",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "dto"
+    } ]
+  }, {
+    "path" : "/api/v1/app_material_mdm/medicine_target/excel_import",
+    "method" : "POST",
+    "operationId" : "1100-9218-01_1",
+    "summary" : "1100-9218-01:Excel批量导入检测靶点",
+    "description" : "",
+    "tags" : [ "抗肿瘤靶点-检测靶点管理" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "file",
+      "in" : "formData",
+      "required" : true,
+      "type" : "file",
+      "description" : "file"
+    } ]
+  }, {
+    "path" : "/api/v1/app_material_mdm/medicine_target/modify",
+    "method" : "POST",
+    "operationId" : "4100-9204-01_1",
+    "summary" : "4100-9204-01:修改检测靶点",
+    "description" : "",
+    "tags" : [ "抗肿瘤靶点-检测靶点管理" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "dto",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "dto"
+    } ]
+  }, {
+    "path" : "/api/v1/app_material_mdm/medicine_target/page/search",
+    "method" : "POST",
+    "operationId" : "4100-9201-01_2",
+    "summary" : "4100-9201-01:查询检测靶点列表",
+    "description" : "",
+    "tags" : [ "抗肿瘤靶点-检测靶点管理" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "dto",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "dto"
+    } ]
+  }, {
+    "path" : "/api/v1/app_material_mdm/medicine_target/save",
+    "method" : "POST",
+    "operationId" : "4100-9203-01_2",
+    "summary" : "4100-9203-01:新增检测靶点",
+    "description" : "",
+    "tags" : [ "抗肿瘤靶点-检测靶点管理" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "dto",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "dto"
+    } ]
+  }, {
+    "path" : "/api/v1/app_material_mdm/medicine_target/target_tumor_rel/save",
+    "method" : "POST",
+    "operationId" : "4100-9207-01_1",
+    "summary" : "4100-9207-01:靶点关联肿瘤类型",
+    "description" : "",
+    "tags" : [ "抗肿瘤靶点-检测靶点管理" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "dto",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "dto"
+    } ]
+  }, {
+    "path" : "/api/v1/app_material_mdm/medicine_target_mapping/cancel",
+    "method" : "POST",
+    "operationId" : "4100-9215-02_1",
+    "summary" : "4100-9215-02:批量取消药品与靶点映射",
+    "description" : "",
+    "tags" : [ "抗肿瘤靶点-检测靶点管理" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "dto",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "dto"
+    } ]
+  }, {
+    "path" : "/api/v1/app_material_mdm/medicine_target_mapping/medicine/page/search",
+    "method" : "POST",
+    "operationId" : "4100-9216-03_1",
+    "summary" : "4100-9216-03:查询药品列表+是否已映射指定靶点",
+    "description" : "",
+    "tags" : [ "抗肿瘤靶点-检测靶点管理" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "dto",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "dto"
+    } ]
+  }, {
+    "path" : "/api/v1/app_material_mdm/medicine_target_mapping/save",
+    "method" : "POST",
+    "operationId" : "4100-9214-01_1",
+    "summary" : "4100-9214-01:批量新增药品与靶点映射",
+    "description" : "",
+    "tags" : [ "抗肿瘤靶点-检测靶点管理" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "dto",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "dto"
+    } ]
+  }, {
+    "path" : "/api/v1/app_material_mdm/medicine_target_mapping/targets/page/search",
+    "method" : "POST",
+    "operationId" : "4100-9217-04_1",
+    "summary" : "4100-9217-04:查询靶点列表+是否已映射指定药品",
+    "description" : "",
+    "tags" : [ "抗肿瘤靶点-检测靶点管理" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "dto",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "dto"
+    } ]
+  }, {
     "path" : "/api/v1/app_material_mdm/medicine_tracing_code_dict/bind",
     "method" : "POST",
     "operationId" : "4100-6103-01_1",
@@ -130322,9 +131834,345 @@
       "description" : "dto"
     } ]
   }, {
+    "path" : "/api/v1/app_material_mdm/medicine_tumor/change_enabled",
+    "method" : "POST",
+    "operationId" : "4100-9213-01_1",
+    "summary" : "4100-9213-01:启用/停用肿瘤类型",
+    "description" : "",
+    "tags" : [ "抗肿瘤靶点-检测靶点管理" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "dto",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "dto"
+    } ]
+  }, {
+    "path" : "/api/v1/app_material_mdm/medicine_tumor/delete",
+    "method" : "POST",
+    "operationId" : "4100-9212-01_1",
+    "summary" : "4100-9212-01:删除肿瘤类型",
+    "description" : "",
+    "tags" : [ "抗肿瘤靶点-检测靶点管理" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "dto",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "dto"
+    } ]
+  }, {
+    "path" : "/api/v1/app_material_mdm/medicine_tumor/detail/by_id",
+    "method" : "POST",
+    "operationId" : "4100-9209-01_1",
+    "summary" : "4100-9209-01:查询肿瘤类型详情",
+    "description" : "",
+    "tags" : [ "抗肿瘤靶点-检测靶点管理" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "dto",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "dto"
+    } ]
+  }, {
+    "path" : "/api/v1/app_material_mdm/medicine_tumor/modify",
+    "method" : "POST",
+    "operationId" : "4100-9211-01_1",
+    "summary" : "4100-9211-01:修改肿瘤类型",
+    "description" : "",
+    "tags" : [ "抗肿瘤靶点-检测靶点管理" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "dto",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "dto"
+    } ]
+  }, {
+    "path" : "/api/v1/app_material_mdm/medicine_tumor/page/search",
+    "method" : "POST",
+    "operationId" : "4100-9208-01_1",
+    "summary" : "4100-9208-01:查询肿瘤类型列表",
+    "description" : "",
+    "tags" : [ "抗肿瘤靶点-检测靶点管理" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "dto",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "dto"
+    } ]
+  }, {
+    "path" : "/api/v1/app_material_mdm/medicine_tumor/save",
+    "method" : "POST",
+    "operationId" : "4100-9210-01_1",
+    "summary" : "4100-9210-01:新增肿瘤类型",
+    "description" : "",
+    "tags" : [ "抗肿瘤靶点-检测靶点管理" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "dto",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "dto"
+    } ]
+  }, {
     "path" : "/api/v1/app_material_mdm/mici/med_dict_smpaa/search",
     "method" : "POST",
-    "operationId" : "4100-9201-01_1",
+    "operationId" : "4100-9201-01_3",
     "summary" : "4100-9201-01:分页查询药品阳采目录信息",
     "description" : "",
     "tags" : [ "主数据-上海阳采相关药品（前台）" ],
@@ -130380,7 +132228,7 @@
   }, {
     "path" : "/api/v1/app_material_mdm/mici/med_dict_smpaa_rel/query_by_med_ids",
     "method" : "POST",
-    "operationId" : "4100-9203-01_1",
+    "operationId" : "4100-9203-01_3",
     "summary" : "4100-9203-01:查询药品阳采目录映射关系",
     "description" : "",
     "tags" : [ "主数据-上海阳采相关药品（前台）" ],
@@ -130436,7 +132284,7 @@
   }, {
     "path" : "/api/v1/app_material_mdm/mici/med_dict_smpaa_rel/save",
     "method" : "POST",
-    "operationId" : "4100-9202-01_1",
+    "operationId" : "4100-9202-01_3",
     "summary" : "4100-9202-01:保存药品阳采目录映射关系",
     "description" : "",
     "tags" : [ "主数据-上海阳采相关药品（前台）" ],
@@ -131442,6 +133290,162 @@
       "description" : "dto"
     } ]
   }, {
+    "path" : "/api/v1/app_material_mdm/pdbox/dict/upload",
+    "method" : "POST",
+    "operationId" : "4100-3045-01_1",
+    "summary" : "4100-3045-01:PDBox字典表上传",
+    "description" : "",
+    "tags" : [ "药品商品-前台" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    } ]
+  }, {
+    "path" : "/api/v1/app_material_mdm/pdbox/drugs/register",
+    "method" : "POST",
+    "operationId" : "4100-3047-01_1",
+    "summary" : "4100-3047-01:PDBox药品入库",
+    "description" : "",
+    "tags" : [ "药品商品-前台" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "dto",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "dto"
+    } ]
+  }, {
+    "path" : "/api/v1/app_material_mdm/pdbox/pending_drugs/query",
+    "method" : "POST",
+    "operationId" : "4100-3046-01_1",
+    "summary" : "4100-3046-01:PDBox查询待入库药品列表",
+    "description" : "",
+    "tags" : [ "药品商品-前台" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    } ]
+  }, {
     "path" : "/api/v1/app_material_mdm/person_tag_info/query/by_example",
     "method" : "POST",
     "operationId" : "4100-9011-01_1",
@@ -132232,6 +134236,342 @@
     "summary" : "4100-1018-01:服务部门类型查询",
     "description" : "",
     "tags" : [ "物品基础主数据服务-前台" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "dto",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "dto"
+    } ]
+  }, {
+    "path" : "/api/v1/app_material_mdm/similar_drug_grouping/create",
+    "method" : "POST",
+    "operationId" : "4100-6402-01_1",
+    "summary" : "4100-6402-01:创建相似药品分组",
+    "description" : "",
+    "tags" : [ "主数据-相似药品分组-前台" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "dto",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "dto"
+    } ]
+  }, {
+    "path" : "/api/v1/app_material_mdm/similar_drug_grouping/delete",
+    "method" : "POST",
+    "operationId" : "4100-6405-01_1",
+    "summary" : "4100-6405-01:删除相似药品分组",
+    "description" : "",
+    "tags" : [ "主数据-相似药品分组-前台" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "dto",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "dto"
+    } ]
+  }, {
+    "path" : "/api/v1/app_material_mdm/similar_drug_grouping/detail",
+    "method" : "POST",
+    "operationId" : "4100-6408-01_1",
+    "summary" : "4100-6408-01:查询相似药品分组详情",
+    "description" : "",
+    "tags" : [ "主数据-相似药品分组-前台" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "dto",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "dto"
+    } ]
+  }, {
+    "path" : "/api/v1/app_material_mdm/similar_drug_grouping/query_list",
+    "method" : "POST",
+    "operationId" : "4100-6401-01_1",
+    "summary" : "4100-6401-01:查询相似药品分组列表",
+    "description" : "",
+    "tags" : [ "主数据-相似药品分组-前台" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "dto",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "dto"
+    } ]
+  }, {
+    "path" : "/api/v1/app_material_mdm/similar_drug_grouping/update",
+    "method" : "POST",
+    "operationId" : "4100-6403-01_1",
+    "summary" : "4100-6403-01:修改相似药品分组",
+    "description" : "",
+    "tags" : [ "主数据-相似药品分组-前台" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "dto",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "dto"
+    } ]
+  }, {
+    "path" : "/api/v1/app_material_mdm/similar_drug_grouping/update_status",
+    "method" : "POST",
+    "operationId" : "4100-6404-01_1",
+    "summary" : "4100-6404-01:更新分组状态",
+    "description" : "",
+    "tags" : [ "主数据-相似药品分组-前台" ],
     "parameters" : [ {
       "name" : "W-FLOW",
       "in" : "header",
@@ -175442,7 +177782,7 @@
   }, {
     "path" : "/api/v1/finance_mdm/all_sql/in_theme/check",
     "method" : "POST",
-    "operationId" : "1120-0960-01_4",
+    "operationId" : "1120-0960-01_5",
     "summary" : "1120-0960-01:重新检查某主题下某日期所有SQl",
     "description" : "",
     "tags" : [ "2.4.10 HIS费用管理：数据质量校验工具" ],
@@ -181714,7 +184054,7 @@
   }, {
     "path" : "/api/v1/finance_mdm/biz_op_pos_order_scope_set/query/by_key",
     "method" : "POST",
-    "operationId" : "1120-0800-01_5",
+    "operationId" : "1120-0800-01_7",
     "summary" : "1120-0800-01:查询业务操作点订单范围设置列表",
     "description" : "",
     "tags" : [ "1.3.7 HIS公共：其他公共配置-配置中心-诊间结算-订单范围设置" ],
@@ -188176,6 +190516,62 @@
       "description" : "input"
     } ]
   }, {
+    "path" : "/api/v1/finance_mdm/charging_item/conglomeration/coding_rule/by_attr_name/batch",
+    "method" : "POST",
+    "operationId" : "1120-2032-02_1",
+    "summary" : "1120-2032-02:集团化：批量根据收费项目属性英文名对应的编码规则生成编码",
+    "description" : "",
+    "tags" : [ "2.2.3 HIS费用管理：收费项目-收费项目字典" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "input",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "input"
+    } ]
+  }, {
     "path" : "/api/v1/finance_mdm/charging_item/conglomeration/price_list/query/by_id",
     "method" : "POST",
     "operationId" : "1120-2029-01_3",
@@ -188684,6 +191080,62 @@
     "method" : "POST",
     "operationId" : "1120-0575-01_2",
     "summary" : "1120-0575-01:批量修改收费项目信息V2(物品耗材同步调用增量更新，传值为null不处理)",
+    "description" : "",
+    "tags" : [ "2.2.3 HIS费用管理：收费项目-收费项目字典" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/finance_mdm/charging_item/insur_mapping",
+    "method" : "POST",
+    "operationId" : "1120-1211-01_2",
+    "summary" : "1120-1211-01:收费项目医保基础数据自动对照",
     "description" : "",
     "tags" : [ "2.2.3 HIS费用管理：收费项目-收费项目字典" ],
     "parameters" : [ {
@@ -193946,7 +196398,7 @@
   }, {
     "path" : "/api/v1/finance_mdm/chrg_item_ms_billing_info/query/by_commodityNos",
     "method" : "POST",
-    "operationId" : "1120-0800-01_3",
+    "operationId" : "1120-0800-01_4",
     "summary" : "1120-0800-01:根据商品编码集合批量查询计费项目对应的医疗服务计费信息",
     "description" : "",
     "tags" : [ "2.2.3 HIS费用管理：收费项目-收费项目字典" ],
@@ -205050,7 +207502,7 @@
   }, {
     "path" : "/api/v1/finance_mdm/dataset_custom_query_service/query/by_form",
     "method" : "POST",
-    "operationId" : "1120-0960-01_3",
+    "operationId" : "1120-0960-01_4",
     "summary" : "1120-0960-01:根据单据获取所有可用的打印数据集查询服务",
     "description" : "",
     "tags" : [ "2.4.8 HIS费用管理：其他-自定义查询服务模块" ],
@@ -212916,7 +215368,7 @@
   }, {
     "path" : "/api/v1/finance_mdm/finance_imrn_genera_rule_config/query/by_example",
     "method" : "POST",
-    "operationId" : "1120-1211-01_1",
+    "operationId" : "1120-1211-01_3",
     "summary" : "1120-1211-01:根据条件分页查询住院病历号生成规则配置",
     "description" : "",
     "tags" : [ "1.3.6 HIS公共：其他公共配置-配置中心-费用通用配置服务" ],
@@ -218686,6 +221138,174 @@
       "description" : "inputDTO"
     } ]
   }, {
+    "path" : "/api/v1/finance_mdm/his_table_action_log/query/by_table_and_key",
+    "method" : "POST",
+    "operationId" : "1120-0800-02_1",
+    "summary" : "1120-0800-02:根据表名和业务键查询日志列表",
+    "description" : "",
+    "tags" : [ "HIS表操作日志" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/finance_mdm/his_table_action_log/query/details/by_log_id",
+    "method" : "POST",
+    "operationId" : "1120-0800-03_1",
+    "summary" : "1120-0800-03:根据日志主表ID查询明细列表",
+    "description" : "",
+    "tags" : [ "HIS表操作日志" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/finance_mdm/his_table_action_log/save",
+    "method" : "POST",
+    "operationId" : "1120-0800-01_5",
+    "summary" : "1120-0800-01:保存HIS表操作日志",
+    "description" : "",
+    "tags" : [ "HIS表操作日志" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
     "path" : "/api/v1/finance_mdm/history_basic_data/delete",
     "method" : "POST",
     "operationId" : "1120-1126-01_1",
@@ -222718,6 +225338,62 @@
       "description" : "input"
     } ]
   }, {
+    "path" : "/api/v1/finance_mdm/insur_special_item_setting/check_no_upload",
+    "method" : "POST",
+    "operationId" : "1120-2036-01_5",
+    "summary" : "1120-2036-01:医保目录对照-检查项目是否配置了不上传设置",
+    "description" : "",
+    "tags" : [ "5.1.10 医疗保险：医保特殊项目设置" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
     "path" : "/api/v1/finance_mdm/insur_special_item_setting_list/query/by_example",
     "method" : "POST",
     "operationId" : "1120-0951-01_9",
@@ -224512,7 +227188,7 @@
   }, {
     "path" : "/api/v1/finance_mdm/insurance_managed_diag/query/by_example",
     "method" : "POST",
-    "operationId" : "1120-0800-01_4",
+    "operationId" : "1120-0800-01_6",
     "summary" : "1120-0800-01:根据条件查询医保病种的医保诊断",
     "description" : "",
     "tags" : [ "6.1.3 医保控费：医保控费" ],
@@ -230076,6 +232752,118 @@
       "description" : "inputDTO"
     } ]
   }, {
+    "path" : "/api/v1/finance_mdm/med_disease_med_cate/query/by_med_insurance_disease_ids",
+    "method" : "POST",
+    "operationId" : "1120-10027-01_1",
+    "summary" : "1120-10027-01:根据医疗保险与医保病种关系标识集合批量查询医保病种可用的医疗类别",
+    "description" : "",
+    "tags" : [ "6.1.3 医保控费：医保控费" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/finance_mdm/med_disease_surgery/query/by_med_insurance_disease_ids",
+    "method" : "POST",
+    "operationId" : "1120-10026-01_1",
+    "summary" : "1120-10026-01:根据医疗保险与医保病种关系标识集合批量查询医疗保险病种可用的手术",
+    "description" : "",
+    "tags" : [ "6.1.3 医保控费：医保控费" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
     "path" : "/api/v1/finance_mdm/med_doctors_base/query",
     "method" : "POST",
     "operationId" : "queryMedicalDoctorUsingPOST_1",
@@ -234052,6 +236840,62 @@
       "description" : "input"
     } ]
   }, {
+    "path" : "/api/v1/finance_mdm/med_insti_insur_class/sort_order/adjust",
+    "method" : "POST",
+    "operationId" : "1120-0712-01_3",
+    "summary" : "1120-0712-01:调整医疗保险分类顺序",
+    "description" : "",
+    "tags" : [ "5.1.10 医疗保险：医疗保险分类" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "input",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "input"
+    } ]
+  }, {
     "path" : "/api/v1/finance_mdm/med_insti_insur_class/update/by_id",
     "method" : "POST",
     "operationId" : "1120-0710-01_2",
@@ -234274,6 +237118,62 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/finance_mdm/med_insti_insurance_disease/match",
+    "method" : "POST",
+    "operationId" : "1120-0702-02_1",
+    "summary" : "1120-0702-02:通过费别、医疗类别、院内诊断、手术匹配医保病种",
+    "description" : "",
+    "tags" : [ "6.1.3 医保控费：医保控费" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "input",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "input"
     } ]
   }, {
     "path" : "/api/v1/finance_mdm/med_insti_insurance_disease/query/by_example",
@@ -238142,7 +241042,7 @@
   }, {
     "path" : "/api/v1/finance_mdm/med_insur_cancel_sett_config/save",
     "method" : "POST",
-    "operationId" : "1120-0712-01_3",
+    "operationId" : "1120-0712-01_5",
     "summary" : "1120-0712-01:保存医疗保险取消结算设置",
     "description" : "",
     "tags" : [ "5.1.11 医疗保险：医疗保险" ],
@@ -243124,6 +246024,62 @@
       "description" : "input"
     } ]
   }, {
+    "path" : "/api/v1/finance_mdm/med_insur_mapping/query/by_example",
+    "method" : "POST",
+    "operationId" : "1120-2035-01_5",
+    "summary" : "1120-2035-01:特殊设置界面查询是否进行医保目录对照",
+    "description" : "",
+    "tags" : [ "5.1.10 医疗保险：医保特殊项目设置" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
     "path" : "/api/v1/finance_mdm/med_insur_materialno_sync/save",
     "method" : "POST",
     "operationId" : "1120-0831-02_1",
@@ -243910,10 +246866,122 @@
   }, {
     "path" : "/api/v1/finance_mdm/med_insur_priority/save",
     "method" : "POST",
-    "operationId" : "1120-0712-01_2",
+    "operationId" : "1120-0712-01_4",
     "summary" : "1120-0712-01:保存医疗保险结算优先级设置",
     "description" : "",
     "tags" : [ "5.1.11 医疗保险：医疗保险" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/finance_mdm/med_insurance_approval/query/by_commodity_id",
+    "method" : "POST",
+    "operationId" : "1120-0960-01_6",
+    "summary" : "1120-0960-01:查询医保专用审批信息",
+    "description" : "",
+    "tags" : [ "6.1.1 医保控费：商品-医保审批" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/finance_mdm/med_insurance_approval/save",
+    "method" : "POST",
+    "operationId" : "1120-0961-01_4",
+    "summary" : "1120-0961-01:保存医保专用审批信息",
+    "description" : "",
+    "tags" : [ "6.1.1 医保控费：商品-医保审批" ],
     "parameters" : [ {
       "name" : "W-FLOW",
       "in" : "header",
@@ -252646,7 +255714,7 @@
   }, {
     "path" : "/api/v1/finance_mdm/outp_confirm_rule_set/query",
     "method" : "POST",
-    "operationId" : "1120-2036-01_1",
+    "operationId" : "1120-2036-01_3",
     "summary" : "1120-2036-01:门诊确认规则设置--查询",
     "description" : "",
     "tags" : [ "1.3.6 HIS公共：其他公共配置-配置中心-费用通用配置服务" ],
@@ -252702,7 +255770,7 @@
   }, {
     "path" : "/api/v1/finance_mdm/outp_confirm_rule_set/save",
     "method" : "POST",
-    "operationId" : "1120-2035-01_1",
+    "operationId" : "1120-2035-01_3",
     "summary" : "1120-2035-01:门诊确认规则设置--保存",
     "description" : "",
     "tags" : [ "1.3.6 HIS公共：其他公共配置-配置中心-费用通用配置服务" ],
@@ -261270,7 +264338,7 @@
   }, {
     "path" : "/api/v1/finance_mdm/search_ci/query/by_ids_or_nos",
     "method" : "POST",
-    "operationId" : "1120-0117-03_1",
+    "operationId" : "1120-0117-03_2",
     "summary" : "1120-0117-03:根据收费项目Id或者收费项目编码批量查询收费项目信息",
     "description" : "",
     "tags" : [ "2.4.7 HIS费用管理：其他-公共模块" ],
@@ -265358,7 +268426,7 @@
   }, {
     "path" : "/api/v1/finance_mdm/sql/run/test",
     "method" : "POST",
-    "operationId" : "1120-0961-01_2",
+    "operationId" : "1120-0961-01_3",
     "summary" : "1120-0961-01:测试执行SQl",
     "description" : "",
     "tags" : [ "2.4.10 HIS费用管理：数据质量校验工具" ],
@@ -266974,6 +270042,218 @@
       "description" : "input"
     } ]
   }, {
+    "path" : "/api/v1/mat_threshold_manage/all_request_count_cache/get",
+    "method" : "POST",
+    "operationId" : "getAllRequestCountCacheUsingPOST_1",
+    "summary" : "获取拦截请求等待数量",
+    "description" : "",
+    "tags" : [ "阈值管理API" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    } ]
+  }, {
+    "path" : "/api/v1/mat_threshold_manage/all_threshold_configs/get",
+    "method" : "POST",
+    "operationId" : "getAllThresholdConfigsUsingPOST_1",
+    "summary" : "获取所有阈值配置",
+    "description" : "",
+    "tags" : [ "阈值管理API" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    } ]
+  }, {
+    "path" : "/api/v1/mat_threshold_manage/threshold_config/get",
+    "method" : "POST",
+    "operationId" : "getThresholdUsingPOST_1",
+    "summary" : "获取指定URL的阈值",
+    "description" : "",
+    "tags" : [ "阈值管理API" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "input",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "input"
+    } ]
+  }, {
+    "path" : "/api/v1/mat_threshold_manage/threshold_config/set",
+    "method" : "POST",
+    "operationId" : "setThresholdUsingPOST_1",
+    "summary" : "设置阈值",
+    "description" : "",
+    "tags" : [ "阈值管理API" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "input",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "input"
+    } ]
+  }, {
     "path" : "/api/v1/material-file-bas/file/resource/by_example",
     "method" : "POST",
     "operationId" : "4101-10000-01_1",
@@ -267646,6 +270926,62 @@
       "description" : "dto"
     } ]
   }, {
+    "path" : "/api/v1/material_cli_mdm/medicine_target/query/by_ids",
+    "method" : "POST",
+    "operationId" : "1100-9401-01_1",
+    "summary" : "1100-9401-01:根据药品ID列表查询靶点信息(临床调用)",
+    "description" : "",
+    "tags" : [ "主数据-药品-抗肿瘤靶点-临床" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "dto",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "dto"
+    } ]
+  }, {
     "path" : "/api/v1/material_cli_mdm/pharmacy/query/by_org_ids",
     "method" : "POST",
     "operationId" : "1100-6100-02_2",
@@ -267700,6 +271036,62 @@
       "required" : true,
       "type" : "object",
       "description" : "dto"
+    } ]
+  }, {
+    "path" : "/api/v1/material_cli_mdm/similar_drug_grouping/query_replace_drugs",
+    "method" : "POST",
+    "operationId" : "3100-1001-01_1",
+    "summary" : "3100-1001-01:查询可替代药品(用于药房切换时自动替换关联药品)",
+    "description" : "",
+    "tags" : [ "主数据-相似药品分组-临床" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
     } ]
   }, {
     "path" : "/api/v1/material_cli_mdm/storage_medicine_catalog_all/query/by_example",
@@ -278566,6 +281958,118 @@
       "description" : "dto"
     } ]
   }, {
+    "path" : "/api/v1/material_mdm/med_data_mapping/same_type_medicine/search/paged",
+    "method" : "POST",
+    "operationId" : "1100-4508-01_2",
+    "summary" : "1100-4508-01:分页查询同种药品信息列表",
+    "description" : "",
+    "tags" : [ "主数据-药品主数据映射（内部）" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "dto",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "dto"
+    } ]
+  }, {
+    "path" : "/api/v1/material_mdm/med_data_mapping/selected_medicine/search/paged",
+    "method" : "POST",
+    "operationId" : "1100-4507-01_2",
+    "summary" : "1100-4507-01:分页查询中选药品信息列表",
+    "description" : "",
+    "tags" : [ "主数据-药品主数据映射（内部）" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "dto",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "dto"
+    } ]
+  }, {
     "path" : "/api/v1/material_mdm/med_data_mapping/self_decoct_medicine/search/paged",
     "method" : "POST",
     "operationId" : "1100-4501-01_4",
@@ -279632,7 +283136,7 @@
   }, {
     "path" : "/api/v1/material_mdm/med_group_distribute/distribute_hospital/init",
     "method" : "POST",
-    "operationId" : "1100-4507-01_1",
+    "operationId" : "1100-4507-01_3",
     "summary" : "1100-4507-01:药品集团化下发初始化权限机构配置数据",
     "description" : "",
     "tags" : [ "主数据-药品集团化下发配置" ],
@@ -279800,7 +283304,7 @@
   }, {
     "path" : "/api/v1/material_mdm/med_group_distribute/ext_med_distribute_flag/save",
     "method" : "POST",
-    "operationId" : "1100-4508-01_1",
+    "operationId" : "1100-4508-01_3",
     "summary" : "1100-4508-01:药品集团化下发外部标志保存",
     "description" : "",
     "tags" : [ "主数据-药品集团化下发配置" ],
@@ -284324,7 +287828,7 @@
   }, {
     "path" : "/api/v1/material_mdm/med_price_addition/by_medicine_id_and_medicine_type_code/query",
     "method" : "POST",
-    "operationId" : "1100-9049-01_6",
+    "operationId" : "1100-9049-01_8",
     "summary" : "1100-9049-01:根据明细标识查询药品加成率设置（如果药品未设置加成率，则取药品类型加成率为药品加成率）",
     "description" : "",
     "tags" : [ "主数据-药品商品" ],
@@ -284492,7 +287996,7 @@
   }, {
     "path" : "/api/v1/material_mdm/med_price_addition/query/by_medicine_id",
     "method" : "POST",
-    "operationId" : "1100-9049-01_5",
+    "operationId" : "1100-9049-01_7",
     "summary" : "1100-9049-01:根据明细标识查询药品加成率设置",
     "description" : "",
     "tags" : [ "主数据-药品商品" ],
@@ -290988,7 +294492,7 @@
   }, {
     "path" : "/api/v1/material_mdm/medicine_data_quality_rule/query/by_nos",
     "method" : "POST",
-    "operationId" : "1100-9049-01_4",
+    "operationId" : "1100-9049-01_5",
     "summary" : "1100-9049-01:根据编码查询库房业务稽查配置",
     "description" : "",
     "tags" : [ "主数据-药品商品" ],
@@ -292784,6 +296288,62 @@
     "summary" : "1100-9035-01:根据药品商品ID列表（限定100个）查询药品商品医保审批范围（已废弃，从费用域获取）",
     "description" : "",
     "tags" : [ "主数据-药品商品-临床" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "dto",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "dto"
+    } ]
+  }, {
+    "path" : "/api/v1/material_mdm/medicine_insur_limit_content/query",
+    "method" : "POST",
+    "operationId" : "1100-9049-01_6",
+    "summary" : "1100-9049-01:根据药品商品标识获取药品商品医保限制内容",
+    "description" : "",
+    "tags" : [ "主数据-药品商品" ],
     "parameters" : [ {
       "name" : "W-FLOW",
       "in" : "header",
@@ -295524,7 +299084,7 @@
   }, {
     "path" : "/api/v1/material_mdm/medicine_restriction_rule/batch/save",
     "method" : "POST",
-    "operationId" : "1100-9049-01_7",
+    "operationId" : "1100-9049-01_9",
     "summary" : "1100-9049-01:批量保存药品限制规则",
     "description" : "",
     "tags" : [ "主数据-药品限制规则" ],
@@ -295968,6 +299528,734 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/material_mdm/medicine_target/batch_import",
+    "method" : "POST",
+    "operationId" : "1100-9218-04_1",
+    "summary" : "1100-9218-04:批量导入检测靶点",
+    "description" : "",
+    "tags" : [ "主数据-药品靶点" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "dto",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "dto"
+    } ]
+  }, {
+    "path" : "/api/v1/material_mdm/medicine_target/change_enabled",
+    "method" : "POST",
+    "operationId" : "1100-9206-01_1",
+    "summary" : "1100-9206-01:启用/停用药品靶点",
+    "description" : "",
+    "tags" : [ "主数据-药品靶点" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "dto",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "dto"
+    } ]
+  }, {
+    "path" : "/api/v1/material_mdm/medicine_target/delete",
+    "method" : "POST",
+    "operationId" : "1100-9205-01_1",
+    "summary" : "1100-9205-01:删除药品靶点",
+    "description" : "",
+    "tags" : [ "主数据-药品靶点" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "dto",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "dto"
+    } ]
+  }, {
+    "path" : "/api/v1/material_mdm/medicine_target/detail",
+    "method" : "POST",
+    "operationId" : "1100-9202-01_2",
+    "summary" : "1100-9202-01:查询药品靶点详情",
+    "description" : "",
+    "tags" : [ "主数据-药品靶点" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "dto",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "dto"
+    } ]
+  }, {
+    "path" : "/api/v1/material_mdm/medicine_target/modify",
+    "method" : "POST",
+    "operationId" : "1100-9204-01_1",
+    "summary" : "1100-9204-01:修改药品靶点",
+    "description" : "",
+    "tags" : [ "主数据-药品靶点" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "dto",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "dto"
+    } ]
+  }, {
+    "path" : "/api/v1/material_mdm/medicine_target/page/search",
+    "method" : "POST",
+    "operationId" : "1100-9201-01_2",
+    "summary" : "1100-9201-01:查询药品靶点列表",
+    "description" : "",
+    "tags" : [ "主数据-药品靶点" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "dto",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "dto"
+    } ]
+  }, {
+    "path" : "/api/v1/material_mdm/medicine_target/save",
+    "method" : "POST",
+    "operationId" : "1100-9203-01_2",
+    "summary" : "1100-9203-01:新增药品靶点",
+    "description" : "",
+    "tags" : [ "主数据-药品靶点" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "dto",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "dto"
+    } ]
+  }, {
+    "path" : "/api/v1/material_mdm/medicine_target/search",
+    "method" : "POST",
+    "operationId" : "1100-9219-01_1",
+    "summary" : "1100-9219-01:查询药品靶点列表",
+    "description" : "",
+    "tags" : [ "主数据-药品靶点" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "dto",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "dto"
+    } ]
+  }, {
+    "path" : "/api/v1/material_mdm/medicine_target/target_tumor_rel/save",
+    "method" : "POST",
+    "operationId" : "1100-9207-01_1",
+    "summary" : "1100-9207-01:靶点关联肿瘤类型",
+    "description" : "",
+    "tags" : [ "主数据-药品靶点" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "dto",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "dto"
+    } ]
+  }, {
+    "path" : "/api/v1/material_mdm/medicine_target_mapping/cancel",
+    "method" : "POST",
+    "operationId" : "1100-9215-02_1",
+    "summary" : "1100-9215-02:批量取消药品与靶点映射",
+    "description" : "",
+    "tags" : [ "主数据-药品靶点" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "dto",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "dto"
+    } ]
+  }, {
+    "path" : "/api/v1/material_mdm/medicine_target_mapping/medicine/page/search",
+    "method" : "POST",
+    "operationId" : "1100-9216-03_1",
+    "summary" : "1100-9216-03:查询药品列表+是否已映射指定靶点",
+    "description" : "",
+    "tags" : [ "主数据-药品靶点" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "dto",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "dto"
+    } ]
+  }, {
+    "path" : "/api/v1/material_mdm/medicine_target_mapping/save",
+    "method" : "POST",
+    "operationId" : "1100-9214-01_1",
+    "summary" : "1100-9214-01:批量新增药品与靶点映射",
+    "description" : "",
+    "tags" : [ "主数据-药品靶点" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "dto",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "dto"
+    } ]
+  }, {
+    "path" : "/api/v1/material_mdm/medicine_target_mapping/targets/page/search",
+    "method" : "POST",
+    "operationId" : "1100-9217-04_1",
+    "summary" : "1100-9217-04:查询靶点列表+是否已映射指定药品",
+    "description" : "",
+    "tags" : [ "主数据-药品靶点" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "dto",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "dto"
     } ]
   }, {
     "path" : "/api/v1/material_mdm/medicine_total_price/query/by_example",
@@ -296474,6 +300762,398 @@
       "description" : "dto"
     } ]
   }, {
+    "path" : "/api/v1/material_mdm/medicine_tumor/change_enabled",
+    "method" : "POST",
+    "operationId" : "1100-9213-01_1",
+    "summary" : "1100-9213-01:启用/停用肿瘤类型",
+    "description" : "",
+    "tags" : [ "主数据-药品靶点" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "dto",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "dto"
+    } ]
+  }, {
+    "path" : "/api/v1/material_mdm/medicine_tumor/delete",
+    "method" : "POST",
+    "operationId" : "1100-9212-01_1",
+    "summary" : "1100-9212-01:删除肿瘤类型",
+    "description" : "",
+    "tags" : [ "主数据-药品靶点" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "dto",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "dto"
+    } ]
+  }, {
+    "path" : "/api/v1/material_mdm/medicine_tumor/detail",
+    "method" : "POST",
+    "operationId" : "1100-9209-01_1",
+    "summary" : "1100-9209-01:查询肿瘤类型详情",
+    "description" : "",
+    "tags" : [ "主数据-药品靶点" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "dto",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "dto"
+    } ]
+  }, {
+    "path" : "/api/v1/material_mdm/medicine_tumor/modify",
+    "method" : "POST",
+    "operationId" : "1100-9211-01_1",
+    "summary" : "1100-9211-01:修改肿瘤类型",
+    "description" : "",
+    "tags" : [ "主数据-药品靶点" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "dto",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "dto"
+    } ]
+  }, {
+    "path" : "/api/v1/material_mdm/medicine_tumor/page/search",
+    "method" : "POST",
+    "operationId" : "1100-9208-01_1",
+    "summary" : "1100-9208-01:查询肿瘤类型列表",
+    "description" : "",
+    "tags" : [ "主数据-药品靶点" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "dto",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "dto"
+    } ]
+  }, {
+    "path" : "/api/v1/material_mdm/medicine_tumor/save",
+    "method" : "POST",
+    "operationId" : "1100-9210-01_1",
+    "summary" : "1100-9210-01:新增肿瘤类型",
+    "description" : "",
+    "tags" : [ "主数据-药品靶点" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "dto",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "dto"
+    } ]
+  }, {
+    "path" : "/api/v1/material_mdm/medicine_tumor/search",
+    "method" : "POST",
+    "operationId" : "1100-9220-01_1",
+    "summary" : "1100-9220-01:查询肿瘤类型列表",
+    "description" : "",
+    "tags" : [ "主数据-药品靶点" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "dto",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "dto"
+    } ]
+  }, {
     "path" : "/api/v1/material_mdm/medicine_unit/convert",
     "method" : "POST",
     "operationId" : "1100-9017-01_1",
@@ -296532,7 +301212,7 @@
   }, {
     "path" : "/api/v1/material_mdm/mici/med_dict_smpaa/search",
     "method" : "POST",
-    "operationId" : "1100-9201-01_1",
+    "operationId" : "1100-9201-01_3",
     "summary" : "1100-9201-01:分页查询药品阳采目录信息",
     "description" : "",
     "tags" : [ "主数据-上海阳采相关药品" ],
@@ -296588,7 +301268,7 @@
   }, {
     "path" : "/api/v1/material_mdm/mici/med_dict_smpaa_rel/query_by_med_ids",
     "method" : "POST",
-    "operationId" : "1100-9203-01_1",
+    "operationId" : "1100-9203-01_3",
     "summary" : "1100-9203-01:查询药品阳采目录映射关系",
     "description" : "",
     "tags" : [ "主数据-上海阳采相关药品" ],
@@ -296644,7 +301324,7 @@
   }, {
     "path" : "/api/v1/material_mdm/mici/med_dict_smpaa_rel/save",
     "method" : "POST",
-    "operationId" : "1100-9202-01_1",
+    "operationId" : "1100-9202-01_3",
     "summary" : "1100-9202-01:保存药品阳采目录映射关系",
     "description" : "",
     "tags" : [ "主数据-上海阳采相关药品" ],
@@ -298160,6 +302840,342 @@
     "summary" : "1100-4050-01:批量添加领药单据",
     "description" : "",
     "tags" : [ "主数据-领药单据设置" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/material_mdm/similar_drug_grouping/create",
+    "method" : "POST",
+    "operationId" : "20100-1001-01_1",
+    "summary" : "20100-1001-01:创建相似药品分组",
+    "description" : "",
+    "tags" : [ "主数据-相似药品分组" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/material_mdm/similar_drug_grouping/delete",
+    "method" : "POST",
+    "operationId" : "20100-1004-01_1",
+    "summary" : "20100-1004-01:删除相似药品分组",
+    "description" : "",
+    "tags" : [ "主数据-相似药品分组" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/material_mdm/similar_drug_grouping/detail",
+    "method" : "POST",
+    "operationId" : "20100-1006-01_1",
+    "summary" : "20100-1006-01:查询相似药品分组详情",
+    "description" : "",
+    "tags" : [ "主数据-相似药品分组" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/material_mdm/similar_drug_grouping/query_list",
+    "method" : "POST",
+    "operationId" : "20100-1005-01_1",
+    "summary" : "20100-1005-01:查询相似药品分组列表",
+    "description" : "",
+    "tags" : [ "主数据-相似药品分组" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/material_mdm/similar_drug_grouping/update",
+    "method" : "POST",
+    "operationId" : "20100-1002-01_1",
+    "summary" : "20100-1002-01:修改相似药品分组",
+    "description" : "",
+    "tags" : [ "主数据-相似药品分组" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/material_mdm/similar_drug_grouping/update_status",
+    "method" : "POST",
+    "operationId" : "20100-1003-01_1",
+    "summary" : "20100-1003-01:更新分组状态",
+    "description" : "",
+    "tags" : [ "主数据-相似药品分组" ],
     "parameters" : [ {
       "name" : "W-FLOW",
       "in" : "header",
@@ -310604,6 +315620,92 @@
       "description" : "rpcRequest"
     } ]
   }, {
+    "path" : "/api/v1/substance_mdm/substance_cache/sync",
+    "method" : "POST",
+    "operationId" : "1101-1400-11_1",
+    "summary" : "1101-1400-11:同步物资缓存",
+    "description" : "",
+    "tags" : [ "物资字典-物资同步" ],
+    "parameters" : [ {
+      "name" : "aksoExtMap",
+      "in" : "query",
+      "required" : false,
+      "type" : "object",
+      "description" : "扩展属性.用作额外数据传递使用"
+    }, {
+      "name" : "csIdList",
+      "in" : "query",
+      "required" : false,
+      "type" : "array",
+      "description" : "临床服务标识集合"
+    }, {
+      "name" : "hospitalAreaId",
+      "in" : "query",
+      "required" : false,
+      "type" : "integer",
+      "description" : "院区ID"
+    }, {
+      "name" : "hospitalSOID",
+      "in" : "query",
+      "required" : false,
+      "type" : "integer",
+      "description" : "SaaS模式或者总分院模式下医院的租户ID,如果非医院，也可传入集团ID"
+    }, {
+      "name" : "soid",
+      "in" : "query",
+      "required" : false,
+      "type" : "array",
+      "description" : "SaaS模式或者总分院模式下医院的租户ID,读取使用此属性,写入操作使用hospitalSOID,保证至少一个有值"
+    }, {
+      "name" : "substanceIdList",
+      "in" : "query",
+      "required" : false,
+      "type" : "array",
+      "description" : "物资商品标识"
+    }, {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    } ]
+  }, {
     "path" : "/api/v1/substance_mdm/substance_category/add",
     "method" : "POST",
     "operationId" : "1101-1061-01_1",
@@ -321692,6 +326794,62 @@
       "description" : "input"
     } ]
   }, {
+    "path" : "/api/v2/finance_mdm/med_insti_charging_item/query/by_keyword",
+    "method" : "POST",
+    "operationId" : "1120-0117-03_3",
+    "summary" : "1120-0117-03:医疗机构的收费项目检索V2",
+    "description" : "",
+    "tags" : [ "2.4.7 HIS费用管理：其他-公共模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "dto",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "dto"
+    } ]
+  }, {
     "path" : "/api/v2/finance_mdm/med_insti_charging_item_category/query/all",
     "method" : "POST",
     "operationId" : "1120-0113-02_1",
@@ -325862,6 +331020,118 @@
       "description" : "X-SCENE"
     } ]
   }, {
+    "path" : "/framework/service/akso/check/class/loadable",
+    "method" : "GET",
+    "operationId" : "checkClassLoadableUsingGET_1",
+    "summary" : "checkClassLoadable",
+    "description" : "",
+    "tags" : [ "框架:akso检查" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "className",
+      "in" : "query",
+      "required" : true,
+      "type" : "string",
+      "description" : "className"
+    } ]
+  }, {
+    "path" : "/framework/service/akso/check/class/loadable",
+    "method" : "POST",
+    "operationId" : "checkClassLoadableUsingPOST_1",
+    "summary" : "checkClassLoadable",
+    "description" : "",
+    "tags" : [ "框架:akso检查" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "className",
+      "in" : "query",
+      "required" : true,
+      "type" : "string",
+      "description" : "className"
+    } ]
+  }, {
     "path" : "/framework/service/akso/check/queryAll",
     "method" : "POST",
     "operationId" : "getAllCheckInfoUsingPOST_1",
@@ -326717,6 +331987,6 @@
     } ]
   } ],
   "group" : "default",
-  "sourceUrl" : "http://172.16.9.105:8820/v2/api-docs",
-  "contentHash" : "0451224c8c285fb9"
+  "sourceUrl" : "http://172.16.7.108:8820/v2/api-docs",
+  "contentHash" : "3e83b29b2f4e2461"
 }

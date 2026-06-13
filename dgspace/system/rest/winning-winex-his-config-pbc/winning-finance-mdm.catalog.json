@@ -5,11 +5,11 @@
     "version" : "1.0",
     "title" : "Winning Doc"
   },
-  "host" : "172.16.9.105:8820",
+  "host" : "172.16.7.108:8820",
   "basePath" : "/",
-  "pathCount" : 1803,
-  "operationCount" : 1803,
-  "tagCount" : 138,
+  "pathCount" : 1817,
+  "operationCount" : 1817,
+  "tagCount" : 139,
   "tags" : [ {
     "name" : "1.2.1 HIS公共：医疗服务检索组件-手动单-手工单",
     "description" : "Manu Script Order Rpc Service Impl"
@@ -8620,7 +8620,7 @@
   }, {
     "path" : "/api/v1/finance_mdm/biz_op_pos_order_scope_set/query/by_key",
     "method" : "POST",
-    "operationId" : "1120-0800-01_2",
+    "operationId" : "1120-0800-01_3",
     "summary" : "1120-0800-01:查询业务操作点订单范围设置列表",
     "description" : "",
     "tags" : [ "1.3.7 HIS公共：其他公共配置-配置中心-诊间结算-订单范围设置" ],
@@ -15082,6 +15082,62 @@
       "description" : "input"
     } ]
   }, {
+    "path" : "/api/v1/finance_mdm/charging_item/conglomeration/coding_rule/by_attr_name/batch",
+    "method" : "POST",
+    "operationId" : "1120-2032-02",
+    "summary" : "1120-2032-02:集团化：批量根据收费项目属性英文名对应的编码规则生成编码",
+    "description" : "",
+    "tags" : [ "2.2.3 HIS费用管理：收费项目-收费项目字典" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "input",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "input"
+    } ]
+  }, {
     "path" : "/api/v1/finance_mdm/charging_item/conglomeration/price_list/query/by_id",
     "method" : "POST",
     "operationId" : "1120-2029-01_1",
@@ -15590,6 +15646,62 @@
     "method" : "POST",
     "operationId" : "1120-0575-01",
     "summary" : "1120-0575-01:批量修改收费项目信息V2(物品耗材同步调用增量更新，传值为null不处理)",
+    "description" : "",
+    "tags" : [ "2.2.3 HIS费用管理：收费项目-收费项目字典" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/finance_mdm/charging_item/insur_mapping",
+    "method" : "POST",
+    "operationId" : "1120-1211-01",
+    "summary" : "1120-1211-01:收费项目医保基础数据自动对照",
     "description" : "",
     "tags" : [ "2.2.3 HIS费用管理：收费项目-收费项目字典" ],
     "parameters" : [ {
@@ -39822,7 +39934,7 @@
   }, {
     "path" : "/api/v1/finance_mdm/finance_imrn_genera_rule_config/query/by_example",
     "method" : "POST",
-    "operationId" : "1120-1211-01",
+    "operationId" : "1120-1211-01_1",
     "summary" : "1120-1211-01:根据条件分页查询住院病历号生成规则配置",
     "description" : "",
     "tags" : [ "1.3.6 HIS公共：其他公共配置-配置中心-费用通用配置服务" ],
@@ -45592,6 +45704,174 @@
       "description" : "inputDTO"
     } ]
   }, {
+    "path" : "/api/v1/finance_mdm/his_table_action_log/query/by_table_and_key",
+    "method" : "POST",
+    "operationId" : "1120-0800-02",
+    "summary" : "1120-0800-02:根据表名和业务键查询日志列表",
+    "description" : "",
+    "tags" : [ "HIS表操作日志" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/finance_mdm/his_table_action_log/query/details/by_log_id",
+    "method" : "POST",
+    "operationId" : "1120-0800-03",
+    "summary" : "1120-0800-03:根据日志主表ID查询明细列表",
+    "description" : "",
+    "tags" : [ "HIS表操作日志" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/finance_mdm/his_table_action_log/save",
+    "method" : "POST",
+    "operationId" : "1120-0800-01_1",
+    "summary" : "1120-0800-01:保存HIS表操作日志",
+    "description" : "",
+    "tags" : [ "HIS表操作日志" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
     "path" : "/api/v1/finance_mdm/history_basic_data/delete",
     "method" : "POST",
     "operationId" : "1120-1126-01",
@@ -49624,6 +49904,62 @@
       "description" : "input"
     } ]
   }, {
+    "path" : "/api/v1/finance_mdm/insur_special_item_setting/check_no_upload",
+    "method" : "POST",
+    "operationId" : "1120-2036-01_2",
+    "summary" : "1120-2036-01:医保目录对照-检查项目是否配置了不上传设置",
+    "description" : "",
+    "tags" : [ "5.1.10 医疗保险：医保特殊项目设置" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
     "path" : "/api/v1/finance_mdm/insur_special_item_setting_list/query/by_example",
     "method" : "POST",
     "operationId" : "1120-0951-01_3",
@@ -51418,7 +51754,7 @@
   }, {
     "path" : "/api/v1/finance_mdm/insurance_managed_diag/query/by_example",
     "method" : "POST",
-    "operationId" : "1120-0800-01_1",
+    "operationId" : "1120-0800-01_2",
     "summary" : "1120-0800-01:根据条件查询医保病种的医保诊断",
     "description" : "",
     "tags" : [ "6.1.3 医保控费：医保控费" ],
@@ -56982,6 +57318,118 @@
       "description" : "inputDTO"
     } ]
   }, {
+    "path" : "/api/v1/finance_mdm/med_disease_med_cate/query/by_med_insurance_disease_ids",
+    "method" : "POST",
+    "operationId" : "1120-10027-01",
+    "summary" : "1120-10027-01:根据医疗保险与医保病种关系标识集合批量查询医保病种可用的医疗类别",
+    "description" : "",
+    "tags" : [ "6.1.3 医保控费：医保控费" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/finance_mdm/med_disease_surgery/query/by_med_insurance_disease_ids",
+    "method" : "POST",
+    "operationId" : "1120-10026-01",
+    "summary" : "1120-10026-01:根据医疗保险与医保病种关系标识集合批量查询医疗保险病种可用的手术",
+    "description" : "",
+    "tags" : [ "6.1.3 医保控费：医保控费" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
     "path" : "/api/v1/finance_mdm/med_doctors_base/query",
     "method" : "POST",
     "operationId" : "queryMedicalDoctorUsingPOST",
@@ -60958,6 +61406,62 @@
       "description" : "input"
     } ]
   }, {
+    "path" : "/api/v1/finance_mdm/med_insti_insur_class/sort_order/adjust",
+    "method" : "POST",
+    "operationId" : "1120-0712-01",
+    "summary" : "1120-0712-01:调整医疗保险分类顺序",
+    "description" : "",
+    "tags" : [ "5.1.10 医疗保险：医疗保险分类" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "input",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "input"
+    } ]
+  }, {
     "path" : "/api/v1/finance_mdm/med_insti_insur_class/update/by_id",
     "method" : "POST",
     "operationId" : "1120-0710-01",
@@ -61180,6 +61684,62 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/finance_mdm/med_insti_insurance_disease/match",
+    "method" : "POST",
+    "operationId" : "1120-0702-02",
+    "summary" : "1120-0702-02:通过费别、医疗类别、院内诊断、手术匹配医保病种",
+    "description" : "",
+    "tags" : [ "6.1.3 医保控费：医保控费" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "input",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "input"
     } ]
   }, {
     "path" : "/api/v1/finance_mdm/med_insti_insurance_disease/query/by_example",
@@ -65048,7 +65608,7 @@
   }, {
     "path" : "/api/v1/finance_mdm/med_insur_cancel_sett_config/save",
     "method" : "POST",
-    "operationId" : "1120-0712-01_1",
+    "operationId" : "1120-0712-01_2",
     "summary" : "1120-0712-01:保存医疗保险取消结算设置",
     "description" : "",
     "tags" : [ "5.1.11 医疗保险：医疗保险" ],
@@ -70030,6 +70590,62 @@
       "description" : "input"
     } ]
   }, {
+    "path" : "/api/v1/finance_mdm/med_insur_mapping/query/by_example",
+    "method" : "POST",
+    "operationId" : "1120-2035-01_2",
+    "summary" : "1120-2035-01:特殊设置界面查询是否进行医保目录对照",
+    "description" : "",
+    "tags" : [ "5.1.10 医疗保险：医保特殊项目设置" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
     "path" : "/api/v1/finance_mdm/med_insur_materialno_sync/save",
     "method" : "POST",
     "operationId" : "1120-0831-02",
@@ -70816,10 +71432,122 @@
   }, {
     "path" : "/api/v1/finance_mdm/med_insur_priority/save",
     "method" : "POST",
-    "operationId" : "1120-0712-01",
+    "operationId" : "1120-0712-01_1",
     "summary" : "1120-0712-01:保存医疗保险结算优先级设置",
     "description" : "",
     "tags" : [ "5.1.11 医疗保险：医疗保险" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/finance_mdm/med_insurance_approval/query/by_commodity_id",
+    "method" : "POST",
+    "operationId" : "1120-0960-01_3",
+    "summary" : "1120-0960-01:查询医保专用审批信息",
+    "description" : "",
+    "tags" : [ "6.1.1 医保控费：商品-医保审批" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/finance_mdm/med_insurance_approval/save",
+    "method" : "POST",
+    "operationId" : "1120-0961-01_2",
+    "summary" : "1120-0961-01:保存医保专用审批信息",
+    "description" : "",
+    "tags" : [ "6.1.1 医保控费：商品-医保审批" ],
     "parameters" : [ {
       "name" : "W-FLOW",
       "in" : "header",
@@ -79552,7 +80280,7 @@
   }, {
     "path" : "/api/v1/finance_mdm/outp_confirm_rule_set/query",
     "method" : "POST",
-    "operationId" : "1120-2036-01",
+    "operationId" : "1120-2036-01_1",
     "summary" : "1120-2036-01:门诊确认规则设置--查询",
     "description" : "",
     "tags" : [ "1.3.6 HIS公共：其他公共配置-配置中心-费用通用配置服务" ],
@@ -79608,7 +80336,7 @@
   }, {
     "path" : "/api/v1/finance_mdm/outp_confirm_rule_set/save",
     "method" : "POST",
-    "operationId" : "1120-2035-01",
+    "operationId" : "1120-2035-01_1",
     "summary" : "1120-2035-01:门诊确认规则设置--保存",
     "description" : "",
     "tags" : [ "1.3.6 HIS公共：其他公共配置-配置中心-费用通用配置服务" ],
@@ -98976,6 +99704,62 @@
       "description" : "input"
     } ]
   }, {
+    "path" : "/api/v2/finance_mdm/med_insti_charging_item/query/by_keyword",
+    "method" : "POST",
+    "operationId" : "1120-0117-03_1",
+    "summary" : "1120-0117-03:医疗机构的收费项目检索V2",
+    "description" : "",
+    "tags" : [ "2.4.7 HIS费用管理：其他-公共模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "dto",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "dto"
+    } ]
+  }, {
     "path" : "/api/v2/finance_mdm/med_insti_charging_item_category/query/all",
     "method" : "POST",
     "operationId" : "1120-0113-02",
@@ -101665,6 +102449,6 @@
     } ]
   } ],
   "group" : "winning-finance-mdm",
-  "sourceUrl" : "http://172.16.9.105:8820/v2/api-docs?group=winning-finance-mdm",
-  "contentHash" : "64fc974bf2b0106c"
+  "sourceUrl" : "http://172.16.7.108:8820/v2/api-docs?group=winning-finance-mdm",
+  "contentHash" : "c9e4695707e315ba"
 }

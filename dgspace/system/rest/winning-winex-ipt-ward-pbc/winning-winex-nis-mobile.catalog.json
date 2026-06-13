@@ -5,11 +5,11 @@
     "version" : "1.0",
     "title" : "Winning Doc"
   },
-  "host" : "172.16.9.120:9380",
+  "host" : "172.16.6.60:9380",
   "basePath" : "/",
-  "pathCount" : 469,
-  "operationCount" : 469,
-  "tagCount" : 78,
+  "pathCount" : 474,
+  "operationCount" : 474,
+  "tagCount" : 79,
   "tags" : [ {
     "name" : "MQ消息监听测试",
     "description" : "MQ Test Controller"
@@ -137,6 +137,9 @@
     "name" : "移动护理-基础业务-患者就诊查询",
     "description" : "Encounter Query Controller"
   }, {
+    "name" : "移动护理-基础业务-文书打印模板",
+    "description" : "Assess Chart Template Controller"
+  }, {
     "name" : "移动护理-基础业务-术语API",
     "description" : "Value Set Controller"
   }, {
@@ -157,9 +160,6 @@
   }, {
     "name" : "移动护理-定义态-执行签名规则",
     "description" : "Exec Sign Rule Controller"
-  }, {
-    "name" : "移动护理-定义态-移动执行分类",
-    "description" : "Exe Class Controller"
   } ],
   "operations" : [ {
     "path" : "/api/test/order/apply",
@@ -1056,6 +1056,62 @@
       "required" : true,
       "type" : "array",
       "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/mobile_nurse_app/assess_chart_template/query/by_example",
+    "method" : "POST",
+    "operationId" : "4220-0300-18",
+    "summary" : "4220-0300-18:查询TMTS平台护理文书打印模板列表",
+    "description" : "",
+    "tags" : [ "移动护理-基础业务-文书打印模板" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "input",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "input"
     } ]
   }, {
     "path" : "/api/v1/mobile_nurse_app/base_parameter/query/by_ids",
@@ -5966,6 +6022,62 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/mobile_nurse_app/exec_blood/batch_operate",
+    "method" : "POST",
+    "operationId" : "4290-30-04-52",
+    "summary" : "4290-30-04-52:批量输血操作",
+    "description" : "",
+    "tags" : [ "移动护理bas-输血执行" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputVO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputVO"
     } ]
   }, {
     "path" : "/api/v1/mobile_nurse_app/exec_blood/check",
@@ -13640,6 +13752,62 @@
       "description" : "inputDTO"
     } ]
   }, {
+    "path" : "/api/v1/mobile_nurse_app/module_category/query",
+    "method" : "POST",
+    "operationId" : "4220-0300-17",
+    "summary" : "4220-0300-17:查询模块分类枚举",
+    "description" : "",
+    "tags" : [ "移动护理-基础业务-配置参数" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "input",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "input"
+    } ]
+  }, {
     "path" : "/api/v1/mobile_nurse_app/mombaby_verify/config/delete",
     "method" : "POST",
     "operationId" : "4290-30-250729-1602",
@@ -18536,6 +18704,62 @@
       "description" : "input"
     } ]
   }, {
+    "path" : "/api/v1/mobile_nurse_app/property_log/query",
+    "method" : "POST",
+    "operationId" : "4220-0300-16_2",
+    "summary" : "4220-0300-16:查询配置参数操作日志",
+    "description" : "",
+    "tags" : [ "移动护理-基础业务-配置参数" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "input",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "input"
+    } ]
+  }, {
     "path" : "/api/v1/mobile_nurse_app/query/emp/head_nurse_flag",
     "method" : "POST",
     "operationId" : "01-18",
@@ -20344,6 +20568,62 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/mobile_nurse_app/related_blood_bags/query",
+    "method" : "POST",
+    "operationId" : "4290-30-04-53",
+    "summary" : "4290-30-04-53:关联血袋查询（通过血袋条码或ID查询同批次所有血袋）",
+    "description" : "",
+    "tags" : [ "移动护理bas-输血执行" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputVO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputVO"
     } ]
   }, {
     "path" : "/api/v1/mobile_nurse_app/resident_nurse_detail/query",
@@ -26445,6 +26725,6 @@
     } ]
   } ],
   "group" : "winning-winex-nis-mobile",
-  "sourceUrl" : "http://172.16.9.120:9380/v2/api-docs?group=winning-winex-nis-mobile",
-  "contentHash" : "e644220bd108731b"
+  "sourceUrl" : "http://172.16.6.60:9380/v2/api-docs?group=winning-winex-nis-mobile",
+  "contentHash" : "447d4dda4e8704b1"
 }

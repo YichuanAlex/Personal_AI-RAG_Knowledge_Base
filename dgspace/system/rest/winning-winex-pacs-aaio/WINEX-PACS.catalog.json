@@ -5,11 +5,11 @@
     "version" : "1.0",
     "title" : "Winning Doc"
   },
-  "host" : "172.16.9.65:9400",
+  "host" : "172.16.9.66:9400",
   "basePath" : "/",
-  "pathCount" : 1624,
-  "operationCount" : 1790,
-  "tagCount" : 97,
+  "pathCount" : 1623,
+  "operationCount" : 1789,
+  "tagCount" : 98,
   "tags" : [ {
     "name" : "CDSS平台接口调用服务",
     "description" : "Cdss Service Api Impl"
@@ -54716,56 +54716,6 @@
       "description" : "hisRequestParam"
     } ]
   }, {
-    "path" : "/ris/api/his/hisService/batchAddOrder",
-    "method" : "POST",
-    "operationId" : "/batchAddOrder",
-    "summary" : "/batchAddOrder:批量新增医嘱收费项目",
-    "description" : "",
-    "tags" : [ "HIS接口调用服务" ],
-    "parameters" : [ {
-      "name" : "W-FLOW",
-      "in" : "header",
-      "required" : false,
-      "type" : "string",
-      "description" : "W-FLOW"
-    }, {
-      "name" : "W-SEQ",
-      "in" : "header",
-      "required" : false,
-      "type" : "string",
-      "description" : "W-SEQ"
-    }, {
-      "name" : "X-DEBUG",
-      "in" : "header",
-      "required" : false,
-      "type" : "string",
-      "description" : "X-DEBUG"
-    }, {
-      "name" : "X-LOCALE",
-      "in" : "header",
-      "required" : false,
-      "type" : "string",
-      "description" : "X-LOCALE"
-    }, {
-      "name" : "X-LOGGER",
-      "in" : "header",
-      "required" : false,
-      "type" : "string",
-      "description" : "X-LOGGER"
-    }, {
-      "name" : "X-LOGGER-EVENT",
-      "in" : "header",
-      "required" : false,
-      "type" : "string",
-      "description" : "X-LOGGER-EVENT"
-    }, {
-      "name" : "hisRequestParam",
-      "in" : "body",
-      "required" : true,
-      "type" : "object",
-      "description" : "hisRequestParam"
-    } ]
-  }, {
     "path" : "/ris/api/his/hisService/cancelFee",
     "method" : "POST",
     "operationId" : "/cancelFee",
@@ -61972,56 +61922,6 @@
       "required" : true,
       "type" : "object",
       "description" : "examCaseTagDict"
-    } ]
-  }, {
-    "path" : "/ris/api/report/examCaseTagDict/saveExamCaseTagDictList",
-    "method" : "POST",
-    "operationId" : "/saveExamCaseTagDictList",
-    "summary" : "/saveExamCaseTagDictList:批量保存病例分类",
-    "description" : "",
-    "tags" : [ "病例分类标签字典相关API" ],
-    "parameters" : [ {
-      "name" : "W-FLOW",
-      "in" : "header",
-      "required" : false,
-      "type" : "string",
-      "description" : "W-FLOW"
-    }, {
-      "name" : "W-SEQ",
-      "in" : "header",
-      "required" : false,
-      "type" : "string",
-      "description" : "W-SEQ"
-    }, {
-      "name" : "X-DEBUG",
-      "in" : "header",
-      "required" : false,
-      "type" : "string",
-      "description" : "X-DEBUG"
-    }, {
-      "name" : "X-LOCALE",
-      "in" : "header",
-      "required" : false,
-      "type" : "string",
-      "description" : "X-LOCALE"
-    }, {
-      "name" : "X-LOGGER",
-      "in" : "header",
-      "required" : false,
-      "type" : "string",
-      "description" : "X-LOGGER"
-    }, {
-      "name" : "X-LOGGER-EVENT",
-      "in" : "header",
-      "required" : false,
-      "type" : "string",
-      "description" : "X-LOGGER-EVENT"
-    }, {
-      "name" : "examCaseTagDictList",
-      "in" : "body",
-      "required" : true,
-      "type" : "array",
-      "description" : "examCaseTagDictList"
     } ]
   }, {
     "path" : "/ris/api/report/examCaseTagDict/update",
@@ -83386,6 +83286,112 @@
       "description" : "systemSourceNo"
     } ]
   }, {
+    "path" : "/unauth/WinexPacsSse/connect",
+    "method" : "GET",
+    "operationId" : "connect",
+    "summary" : "connect:SSE客户端连接",
+    "description" : "",
+    "tags" : [ "系统SSE消息模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "sessionId",
+      "in" : "query",
+      "required" : true,
+      "type" : "string",
+      "description" : "sessionId"
+    } ]
+  }, {
+    "path" : "/unauth/WinexPacsSse/message",
+    "method" : "POST",
+    "operationId" : "message",
+    "summary" : "message:接收客户端消息",
+    "description" : "",
+    "tags" : [ "系统SSE消息模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "message",
+      "in" : "query",
+      "required" : true,
+      "type" : "string",
+      "description" : "message"
+    }, {
+      "name" : "sessionId",
+      "in" : "query",
+      "required" : true,
+      "type" : "string",
+      "description" : "sessionId"
+    } ]
+  }, {
     "path" : "/unauth/api/appoint/appoint",
     "method" : "POST",
     "operationId" : "/appoint",
@@ -88606,86 +88612,6 @@
       "description" : "message"
     } ]
   }, {
-    "path" : "/unauth/winninghiipyyx",
-    "method" : "GET",
-    "operationId" : "/unauth/winninghiipyyx",
-    "summary" : "/unauth/winninghiipyyx:卫宁健康集成平台接口-江苏云影像独有使用",
-    "description" : "",
-    "tags" : [ "卫宁健康集成平台接口" ],
-    "parameters" : [ {
-      "name" : "W-FLOW",
-      "in" : "header",
-      "required" : false,
-      "type" : "string",
-      "description" : "W-FLOW"
-    }, {
-      "name" : "W-SEQ",
-      "in" : "header",
-      "required" : false,
-      "type" : "string",
-      "description" : "W-SEQ"
-    }, {
-      "name" : "X-DEBUG",
-      "in" : "header",
-      "required" : false,
-      "type" : "string",
-      "description" : "X-DEBUG"
-    }, {
-      "name" : "X-LOCALE",
-      "in" : "header",
-      "required" : false,
-      "type" : "string",
-      "description" : "X-LOCALE"
-    }, {
-      "name" : "X-LOGGER",
-      "in" : "header",
-      "required" : false,
-      "type" : "string",
-      "description" : "X-LOGGER"
-    }, {
-      "name" : "X-LOGGER-EVENT",
-      "in" : "header",
-      "required" : false,
-      "type" : "string",
-      "description" : "X-LOGGER-EVENT"
-    }, {
-      "name" : "appKey",
-      "in" : "query",
-      "required" : true,
-      "type" : "string",
-      "description" : "appKey"
-    }, {
-      "name" : "appSign",
-      "in" : "query",
-      "required" : true,
-      "type" : "string",
-      "description" : "appSign"
-    }, {
-      "name" : "appUrl",
-      "in" : "query",
-      "required" : true,
-      "type" : "string",
-      "description" : "appUrl"
-    }, {
-      "name" : "examTaskId",
-      "in" : "query",
-      "required" : true,
-      "type" : "string",
-      "description" : "examTaskId"
-    }, {
-      "name" : "tokenUrl",
-      "in" : "query",
-      "required" : true,
-      "type" : "string",
-      "description" : "tokenUrl"
-    }, {
-      "name" : "userId",
-      "in" : "query",
-      "required" : true,
-      "type" : "string",
-      "description" : "userId"
-    } ]
-  }, {
     "path" : "/{systemSourceNo}/api/appScript/upgrade/doUpgradeScriptById",
     "method" : "POST",
     "operationId" : "doUpgradeScriptByIdUsingPOST",
@@ -89981,6 +89907,6 @@
     } ]
   } ],
   "group" : "WINEX-PACS",
-  "sourceUrl" : "http://172.16.9.65:9400/v2/api-docs?group=WINEX-PACS",
-  "contentHash" : "3bbc4bea30cf6bf7"
+  "sourceUrl" : "http://172.16.9.66:9400/v2/api-docs?group=WINEX-PACS",
+  "contentHash" : "54285fa36778d965"
 }

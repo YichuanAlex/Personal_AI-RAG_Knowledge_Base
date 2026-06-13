@@ -5,10 +5,10 @@
     "version" : "1.0",
     "title" : "Winning Doc"
   },
-  "host" : "172.16.9.105:9690",
+  "host" : "172.16.6.60:9690",
   "basePath" : "/",
-  "pathCount" : 942,
-  "operationCount" : 942,
+  "pathCount" : 947,
+  "operationCount" : 947,
   "tagCount" : 114,
   "tags" : [ {
     "name" : "临床主数据-业务控件导入导出",
@@ -2904,6 +2904,62 @@
       "required" : true,
       "type" : "object",
       "description" : "categoryMvcQueryDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/app_clinical_mdm_base/cli_diag/query/by_ids",
+    "method" : "POST",
+    "operationId" : "143-0301-99",
+    "summary" : "143-0301-99:根据诊断ID集合查询临床诊断信息",
+    "description" : "",
+    "tags" : [ "临床配置-前台-临床服务-【内部】维护服务" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
     } ]
   }, {
     "path" : "/api/v1/app_clinical_mdm_base/cli_diag/sync",
@@ -11296,6 +11352,62 @@
       "description" : "queryInputDTO"
     } ]
   }, {
+    "path" : "/api/v1/app_clinical_mdm_base/med_insti_insur/query/all",
+    "method" : "POST",
+    "operationId" : "queryMedInstiInsurListUsingPOST",
+    "summary" : "查询默认费别下拉列表",
+    "description" : "",
+    "tags" : [ "临床配置-前台-临床服务-【内部】维护服务" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : false,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
     "path" : "/api/v1/app_clinical_mdm_base/med_insur_charging/query",
     "method" : "POST",
     "operationId" : "queryMedInsurChargingUsingPOST",
@@ -11466,7 +11578,7 @@
   }, {
     "path" : "/api/v1/app_clinical_mdm_base/preferred_value_set/query/by_concept_domain_ids",
     "method" : "POST",
-    "operationId" : "143-0020-01",
+    "operationId" : "143-0020-01_1",
     "summary" : "143-0020-01:根据概念域ids含标签查询值集",
     "description" : "",
     "tags" : [ "临床配置-前台-术语-【内部】通用术语查询" ],
@@ -12418,7 +12530,7 @@
   }, {
     "path" : "/api/v1/app_clinical_mdm_base/sec_value_set_page/query/by_concept_domian_id",
     "method" : "POST",
-    "operationId" : "143-0136-01_1",
+    "operationId" : "143-0136-01_2",
     "summary" : "143-0136-01:根据概念域id拼接不同级别值集（支持分页以及模糊查询）",
     "description" : "",
     "tags" : [ "临床配置-前台-术语-【内部】通用术语查询" ],
@@ -12474,7 +12586,7 @@
   }, {
     "path" : "/api/v1/app_clinical_mdm_base/sec_value_set_page/query/sdk/by_concept_domian_id",
     "method" : "POST",
-    "operationId" : "143-0136-01",
+    "operationId" : "143-0136-01_1",
     "summary" : "143-0136-01:根据概念域id拼接不同级别值集（支持分页以及模糊查询）- SDK",
     "description" : "",
     "tags" : [ "临床配置-前台-术语-【内部】通用术语查询" ],
@@ -13364,7 +13476,7 @@
   }, {
     "path" : "/api/v1/app_clinical_mdm_base/tag_list/query/by_data_ids",
     "method" : "POST",
-    "operationId" : "143-0011-01",
+    "operationId" : "143-0011-01_1",
     "summary" : "143-0011-01:查询数据所打标签列表",
     "description" : "",
     "tags" : [ "临床配置-前台-术语-【内部】通用术语查询" ],
@@ -13700,7 +13812,7 @@
   }, {
     "path" : "/api/v1/app_clinical_mdm_base/value_set/query/by_tag_ids",
     "method" : "POST",
-    "operationId" : "143-0021-01",
+    "operationId" : "143-0021-01_1",
     "summary" : "143-0021-01:根据标签查询首选值集",
     "description" : "",
     "tags" : [ "临床配置-前台-术语-【内部】通用术语查询" ],
@@ -13756,7 +13868,7 @@
   }, {
     "path" : "/api/v1/app_clinical_mdm_base/value_set/query/sdk/by_concept_domian_id",
     "method" : "POST",
-    "operationId" : "143-0009-01_1",
+    "operationId" : "143-0009-01_2",
     "summary" : "143-0009-01:根据概念域id查询值集（不支持支持分页以及模糊查询）-sdk",
     "description" : "",
     "tags" : [ "临床配置-前台-术语-【内部】通用术语查询" ],
@@ -13812,7 +13924,7 @@
   }, {
     "path" : "/api/v1/app_clinical_mdm_base/value_set_all/query/by_concept_domain_ids_and_tags",
     "method" : "POST",
-    "operationId" : "143-0018-01",
+    "operationId" : "143-0018-01_1",
     "summary" : "143-0018-01:根据概念域ids和标签集合查询首选编码体系下启用的值集（包含全部）",
     "description" : "",
     "tags" : [ "临床配置-前台-术语-【内部】通用术语查询" ],
@@ -13868,7 +13980,7 @@
   }, {
     "path" : "/api/v1/app_clinical_mdm_base/value_set_all/query/by_concept_domian_ids",
     "method" : "POST",
-    "operationId" : "143-0008-01",
+    "operationId" : "143-0008-01_1",
     "summary" : "143-0008-01:根据概念域ids查询值集（包含全部）",
     "description" : "",
     "tags" : [ "临床配置-前台-术语-【内部】通用术语查询" ],
@@ -13924,7 +14036,7 @@
   }, {
     "path" : "/api/v1/app_clinical_mdm_base/value_set_all_enable/query/by_concept_domian_ids",
     "method" : "POST",
-    "operationId" : "143-0022-01",
+    "operationId" : "143-0022-01_1",
     "summary" : "143-0022-01:根据概念域ids查询启用且概念标识存在的值集（包含全部）",
     "description" : "",
     "tags" : [ "临床配置-前台-术语-【内部】通用术语查询" ],
@@ -13980,7 +14092,7 @@
   }, {
     "path" : "/api/v1/app_clinical_mdm_base/value_set_all_no_exclude/query/by_concept_domian_ids",
     "method" : "POST",
-    "operationId" : "143-0019-01",
+    "operationId" : "143-0019-01_1",
     "summary" : "143-0019-01:根据概念域ids查询未被排除的值集（包含全部）",
     "description" : "",
     "tags" : [ "临床配置-前台-术语-【内部】通用术语查询" ],
@@ -14036,7 +14148,7 @@
   }, {
     "path" : "/api/v1/app_clinical_mdm_base/value_set_page/query/by_concept_domian_id",
     "method" : "POST",
-    "operationId" : "143-0009-01",
+    "operationId" : "143-0009-01_1",
     "summary" : "143-0009-01:根据概念域id查询值集（支持分页以及模糊查询）",
     "description" : "",
     "tags" : [ "临床配置-前台-术语-【内部】通用术语查询" ],
@@ -14092,7 +14204,7 @@
   }, {
     "path" : "/api/v1/app_clinical_mdm_base/valueset/query/by_cli_order_type_code",
     "method" : "POST",
-    "operationId" : "143-0007-01",
+    "operationId" : "143-0007-01_1",
     "summary" : "143-0007-01:根据药品费用和服务天数规则类型代码获取药品类型值集表",
     "description" : "",
     "tags" : [ "临床配置-前台-术语-【内部】通用术语查询" ],
@@ -14148,7 +14260,7 @@
   }, {
     "path" : "/api/v1/app_clinical_mdm_base/valueset/query/by_parent_value_id",
     "method" : "POST",
-    "operationId" : "143-0006-01",
+    "operationId" : "143-0006-01_1",
     "summary" : "143-0006-01:根据父值查询子值集表",
     "description" : "",
     "tags" : [ "临床配置-前台-术语-【内部】通用术语查询" ],
@@ -14204,7 +14316,7 @@
   }, {
     "path" : "/api/v1/app_clinical_mdm_base/valueset/query_cs_type_code_list/by_cs_type_code",
     "method" : "POST",
-    "operationId" : "143-0010-01",
+    "operationId" : "143-0010-01_1",
     "summary" : "143-0010-01:根据服务类型编码获取同类型的其他服务类型编码",
     "description" : "",
     "tags" : [ "临床配置-前台-术语-【内部】通用术语查询" ],
@@ -16318,6 +16430,62 @@
       "description" : "inputDTO"
     } ]
   }, {
+    "path" : "/api/v1/app_execute_mdm_base/linkage_rules/query/query_param_configs",
+    "method" : "POST",
+    "operationId" : "queryParamConfigsUsingPOST",
+    "summary" : "查询参数配置列表",
+    "description" : "",
+    "tags" : [ "临床配置-前台-医嘱联动-【内部】联动规则定义态" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
     "path" : "/api/v1/app_execute_mdm_base/linkage_rules/query/query_rule_detail_by_rule_id",
     "method" : "POST",
     "operationId" : "4139-0024-01",
@@ -16378,6 +16546,62 @@
     "method" : "POST",
     "operationId" : "4139-0023-01_1",
     "summary" : "4139-0023-01:查询所有联动规则（仅主表）",
+    "description" : "",
+    "tags" : [ "临床配置-前台-医嘱联动-【内部】联动规则定义态" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/app_execute_mdm_base/linkage_rules/query/query_target_items",
+    "method" : "POST",
+    "operationId" : "4139_0070_12_1",
+    "summary" : "4139_0070_12:查询联动规则目标项",
     "description" : "",
     "tags" : [ "临床配置-前台-医嘱联动-【内部】联动规则定义态" ],
     "parameters" : [ {
@@ -16770,6 +16994,62 @@
     "method" : "POST",
     "operationId" : "4139_0070_08",
     "summary" : "4139_0070_08:启用停用第三方联动规则配置",
+    "description" : "",
+    "tags" : [ "临床配置-前台-医嘱联动-【内部】联动规则定义态" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/app_execute_mdm_base/linkage_rules/update/linkage_target_items",
+    "method" : "POST",
+    "operationId" : "4139_0070_13_1",
+    "summary" : "4139_0070_13:批量更新联动规则目标项",
     "description" : "",
     "tags" : [ "临床配置-前台-医嘱联动-【内部】联动规则定义态" ],
     "parameters" : [ {
@@ -46588,7 +46868,7 @@
   }, {
     "path" : "/api/v1/mas_inpatient_mdm/preferred_value_set/query/by_concept_domain_ids",
     "method" : "POST",
-    "operationId" : "143-0020-01_1",
+    "operationId" : "143-0020-01",
     "summary" : "143-0020-01:根据概念域ids含标签查询值集",
     "description" : "",
     "tags" : [ "临床主数据-通用术语-值集" ],
@@ -46644,7 +46924,7 @@
   }, {
     "path" : "/api/v1/mas_inpatient_mdm/sec_value_set_page/query/by_concept_domian_id",
     "method" : "POST",
-    "operationId" : "143-0136-01_2",
+    "operationId" : "143-0136-01",
     "summary" : "143-0136-01:根据概念域id拼接不同级别值集（支持分页以及模糊查询）",
     "description" : "",
     "tags" : [ "临床主数据-通用术语-值集" ],
@@ -48268,7 +48548,7 @@
   }, {
     "path" : "/api/v1/mas_inpatient_mdm/tag_list/query/by_data_ids",
     "method" : "POST",
-    "operationId" : "143-0011-01_1",
+    "operationId" : "143-0011-01",
     "summary" : "143-0011-01:查询数据所打标签列表",
     "description" : "",
     "tags" : [ "临床主数据-通用术语-值集" ],
@@ -49164,7 +49444,7 @@
   }, {
     "path" : "/api/v1/mas_inpatient_mdm/value_set/query/by_tag_ids",
     "method" : "POST",
-    "operationId" : "143-0021-01_1",
+    "operationId" : "143-0021-01",
     "summary" : "143-0021-01:根据标签查询首选值集",
     "description" : "",
     "tags" : [ "临床主数据-通用术语-值集" ],
@@ -49220,7 +49500,7 @@
   }, {
     "path" : "/api/v1/mas_inpatient_mdm/value_set_all/query/by_concept_domain_ids_and_tags",
     "method" : "POST",
-    "operationId" : "143-0018-01_1",
+    "operationId" : "143-0018-01",
     "summary" : "143-0018-01:根据概念域ids和标签集合查询首选编码体系下启用的值集（包含全部）",
     "description" : "",
     "tags" : [ "临床主数据-通用术语-值集" ],
@@ -49276,7 +49556,7 @@
   }, {
     "path" : "/api/v1/mas_inpatient_mdm/value_set_all/query/by_concept_domian_ids",
     "method" : "POST",
-    "operationId" : "143-0008-01_1",
+    "operationId" : "143-0008-01",
     "summary" : "143-0008-01:根据概念域ids查询值集（包含全部）",
     "description" : "",
     "tags" : [ "临床主数据-通用术语-值集" ],
@@ -49332,7 +49612,7 @@
   }, {
     "path" : "/api/v1/mas_inpatient_mdm/value_set_all_enable/query/by_concept_domian_ids",
     "method" : "POST",
-    "operationId" : "143-0022-01_1",
+    "operationId" : "143-0022-01",
     "summary" : "143-0022-01:根据概念域ids查询启用且概念标识存在的值集（包含全部）",
     "description" : "",
     "tags" : [ "临床主数据-通用术语-值集" ],
@@ -49388,7 +49668,7 @@
   }, {
     "path" : "/api/v1/mas_inpatient_mdm/value_set_all_no_exclude/query/by_concept_domian_ids",
     "method" : "POST",
-    "operationId" : "143-0019-01_1",
+    "operationId" : "143-0019-01",
     "summary" : "143-0019-01:根据概念域ids查询未被排除的值集（包含全部）",
     "description" : "",
     "tags" : [ "临床主数据-通用术语-值集" ],
@@ -49444,7 +49724,7 @@
   }, {
     "path" : "/api/v1/mas_inpatient_mdm/value_set_page/query/by_concept_domian_id",
     "method" : "POST",
-    "operationId" : "143-0009-01_2",
+    "operationId" : "143-0009-01",
     "summary" : "143-0009-01:根据概念域id查询值集（支持分页以及模糊查询）",
     "description" : "",
     "tags" : [ "临床主数据-通用术语-值集" ],
@@ -49500,7 +49780,7 @@
   }, {
     "path" : "/api/v1/mas_inpatient_mdm/valueset/query/by_cli_order_type_code",
     "method" : "POST",
-    "operationId" : "143-0007-01_1",
+    "operationId" : "143-0007-01",
     "summary" : "143-0007-01:根据药品费用和服务天数规则类型代码获取药品类型值集表",
     "description" : "",
     "tags" : [ "临床主数据-通用术语-值集" ],
@@ -49556,7 +49836,7 @@
   }, {
     "path" : "/api/v1/mas_inpatient_mdm/valueset/query/by_parent_value_id",
     "method" : "POST",
-    "operationId" : "143-0006-01_1",
+    "operationId" : "143-0006-01",
     "summary" : "143-0006-01:根据父值查询子值集表",
     "description" : "",
     "tags" : [ "临床主数据-通用术语-值集" ],
@@ -49612,7 +49892,7 @@
   }, {
     "path" : "/api/v1/mas_inpatient_mdm/valueset/query_cs_type_code_list/by_cs_type_code",
     "method" : "POST",
-    "operationId" : "143-0010-01_1",
+    "operationId" : "143-0010-01",
     "summary" : "143-0010-01:根据服务类型编码获取同类型的其他服务类型编码",
     "description" : "",
     "tags" : [ "临床主数据-通用术语-值集" ],
@@ -50228,7 +50508,7 @@
   }, {
     "path" : "/api/v2/app_clinical_mdm_base/valueset/query_cs_type_code_list/by_cs_type_code",
     "method" : "POST",
-    "operationId" : "143-0010-02_1",
+    "operationId" : "143-0010-02_2",
     "summary" : "143-0010-02:根据服务类型编码获取同类型的其他服务类型编码(住院使用)",
     "description" : "",
     "tags" : [ "临床配置-前台-术语-【内部】通用术语查询" ],
@@ -51964,7 +52244,7 @@
   }, {
     "path" : "/api/v2/mas_inpatient_mdm/valueset/query_cs_type_code_list/by_cs_type_code",
     "method" : "POST",
-    "operationId" : "143-0010-02_2",
+    "operationId" : "143-0010-02",
     "summary" : "143-0010-02:根据服务类型编码获取同类型的其他服务类型编码(住院使用)",
     "description" : "",
     "tags" : [ "临床主数据-通用术语-值集" ],
@@ -52076,7 +52356,7 @@
   }, {
     "path" : "/api/v3/app_clinical_mdm_base/valueset/query_cs_type_code_list/by_cs_type_code",
     "method" : "POST",
-    "operationId" : "143-0010-02",
+    "operationId" : "143-0010-02_1",
     "summary" : "143-0010-02:根据服务类型编码获取同类型的其他服务类型编码",
     "description" : "",
     "tags" : [ "临床配置-前台-术语-【内部】通用术语查询" ],
@@ -52915,6 +53195,6 @@
     } ]
   } ],
   "group" : "winning-winex-clinical-config",
-  "sourceUrl" : "http://172.16.9.105:9690/v2/api-docs?group=winning-winex-clinical-config",
-  "contentHash" : "c002d918368309c2"
+  "sourceUrl" : "http://172.16.6.60:9690/v2/api-docs?group=winning-winex-clinical-config",
+  "contentHash" : "e83ce5f2112d2241"
 }

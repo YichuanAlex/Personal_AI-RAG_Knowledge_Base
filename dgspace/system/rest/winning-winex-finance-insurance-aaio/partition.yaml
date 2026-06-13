@@ -1,0 +1,19 @@
+apiVersion: agentrt.rest-partition/v1
+code: winning-winex-finance-insurance-aaio
+regFrom: winning-winex-finance-insurance-aaio
+instanceSerials: [162, 265]
+gatewayPrefix: ""
+swaggerPath: /v2/api-docs
+summary: ""
+enabled: false
+endpoint:
+  address: 172.16.7.107
+  port: 8890
+  serviceId: winning-amts-finance-insurance-172.16.7.107-8890
+  syncedAt: 2026-06-13T03:44:57.139663Z
+consulServices:
+  - winning-amts-finance-insurance
+  - winning-bas-finance-insurance
+  - winning-bas-finance-micf
+  - winning-bmts-finance-insurance
+  - winning-winex-finance-insurance-aaio

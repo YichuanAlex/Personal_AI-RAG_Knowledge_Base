@@ -5,10 +5,10 @@
     "version" : "1.0",
     "title" : "Winning Doc"
   },
-  "host" : "172.16.9.107:6475",
+  "host" : "172.16.7.106:6475",
   "basePath" : "/",
-  "pathCount" : 79,
-  "operationCount" : 79,
+  "pathCount" : 80,
+  "operationCount" : 80,
   "tagCount" : 24,
   "tags" : [ {
     "name" : "业务数据网关--住院临床--就诊患者临床业务",
@@ -646,7 +646,7 @@
   }, {
     "path" : "/api/v1/biz_gateway/ipt/ext_inp_med_return_request/pivas/commit",
     "method" : "POST",
-    "operationId" : "4199-9801-01",
+    "operationId" : "4199-9801-01_1",
     "summary" : "4199-9801-01:外部静配系统病区退药申请",
     "description" : "",
     "tags" : [ "业务数据网关--住院退药服务" ],
@@ -702,7 +702,7 @@
   }, {
     "path" : "/api/v1/biz_gateway/ipt/ext_inp_med_return_request/pivas/invalid",
     "method" : "POST",
-    "operationId" : "4199-9802-01",
+    "operationId" : "4199-9802-01_1",
     "summary" : "4199-9802-01:外部静配系统病区退药申请作废",
     "description" : "",
     "tags" : [ "业务数据网关--住院退药服务" ],
@@ -3380,6 +3380,62 @@
       "description" : "input"
     } ]
   }, {
+    "path" : "/api/v2/biz_gateway/ipt/exec_order/exec/by_order_item",
+    "method" : "POST",
+    "operationId" : "4199-2075-02_1",
+    "summary" : "4199-2075-02:通过医嘱项执行医嘱",
+    "description" : "",
+    "tags" : [ "业务数据网关-医嘱执行相关模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
     "path" : "/api/v2/biz_gateway/ipt/exec_order/treatment_short_deal/by_order_ids",
     "method" : "POST",
     "operationId" : "4199-2187-02",
@@ -4557,6 +4613,6 @@
     } ]
   } ],
   "group" : "winning-ias-biz-gateway-nurse",
-  "sourceUrl" : "http://172.16.9.107:6475/v2/api-docs?group=winning-ias-biz-gateway-nurse",
-  "contentHash" : "399e4e542adcd670"
+  "sourceUrl" : "http://172.16.7.106:6475/v2/api-docs?group=winning-ias-biz-gateway-nurse",
+  "contentHash" : "9507b0d7f7dfb805"
 }

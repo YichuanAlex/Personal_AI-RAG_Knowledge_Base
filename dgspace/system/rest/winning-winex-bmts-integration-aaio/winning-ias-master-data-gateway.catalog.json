@@ -5,11 +5,11 @@
     "version" : "1.0",
     "title" : "Winning Doc"
   },
-  "host" : "172.16.9.105:9690",
+  "host" : "172.16.6.60:9690",
   "basePath" : "/",
-  "pathCount" : 452,
-  "operationCount" : 452,
-  "tagCount" : 87,
+  "pathCount" : 453,
+  "operationCount" : 453,
+  "tagCount" : 88,
   "tags" : [ {
     "name" : "DHP接口调用主数据统一入口",
     "description" : "Coordination Gateway Controller"
@@ -7112,6 +7112,62 @@
     "summary" : "同步员工密码",
     "description" : "",
     "tags" : [ "主数据网关--员工信息同步" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "gatewayInputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "gatewayInputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/master_data_gateway/employee_role/query",
+    "method" : "POST",
+    "operationId" : "queryEmployeeRoleUsingPOST",
+    "summary" : "根据员工工号查询员工角色清单",
+    "description" : "",
+    "tags" : [ "主数据网关--通用查询--员工角色" ],
     "parameters" : [ {
       "name" : "W-FLOW",
       "in" : "header",
@@ -25475,6 +25531,6 @@
     } ]
   } ],
   "group" : "winning-ias-master-data-gateway",
-  "sourceUrl" : "http://172.16.9.105:9690/v2/api-docs?group=winning-ias-master-data-gateway",
-  "contentHash" : "2db679175761070e"
+  "sourceUrl" : "http://172.16.6.60:9690/v2/api-docs?group=winning-ias-master-data-gateway",
+  "contentHash" : "a27fbafaf248b9df"
 }

@@ -5,10 +5,10 @@
     "version" : "1.0",
     "title" : "Winning Doc"
   },
-  "host" : "172.16.9.114:8910",
+  "host" : "172.16.7.105:8910",
   "basePath" : "/",
-  "pathCount" : 508,
-  "operationCount" : 508,
+  "pathCount" : 510,
+  "operationCount" : 510,
   "tagCount" : 36,
   "tags" : [ {
     "name" : "[外部]病历-患者",
@@ -14044,6 +14044,12 @@
       "required" : true,
       "type" : "integer",
       "description" : "oralTreatStage"
+    }, {
+      "name" : "photoTypeCode",
+      "in" : "query",
+      "required" : true,
+      "type" : "integer",
+      "description" : "photoTypeCode"
     } ]
   }, {
     "path" : "/api/v1/stomatology/oral_image_file_record/adds",
@@ -20864,6 +20870,56 @@
       "required" : true,
       "type" : "object",
       "description" : "requestAO"
+    } ]
+  }, {
+    "path" : "/api/v1/stomatology/surg_apnt_review_msg/send",
+    "method" : "POST",
+    "operationId" : "4230-1942-01",
+    "summary" : "4230-1942-01:手术预约审核消息发送",
+    "description" : "",
+    "tags" : [ "口腔-日程管理" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
     } ]
   }, {
     "path" : "/api/v1/stomatology/surg_apnt_review_not/query",
@@ -27754,6 +27810,62 @@
       "description" : "requestAO"
     } ]
   }, {
+    "path" : "/api/v2/stomatology/surg_occupy/query",
+    "method" : "POST",
+    "operationId" : "4230-1955-01",
+    "summary" : "4230-1955-01:查询手术预占列表-分页（需求1524912）",
+    "description" : "",
+    "tags" : [ "口腔-日程管理" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "requestAO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "requestAO"
+    } ]
+  }, {
     "path" : "/api/v2/stomatology/tooth_state_record/query/by_example",
     "method" : "POST",
     "operationId" : "4230-1913-01_3",
@@ -28575,6 +28687,6 @@
     } ]
   } ],
   "group" : "winning-winex-stomatology",
-  "sourceUrl" : "http://172.16.9.114:8910/v2/api-docs?group=winning-winex-stomatology",
-  "contentHash" : "358842ea1ce0a720"
+  "sourceUrl" : "http://172.16.7.105:8910/v2/api-docs?group=winning-winex-stomatology",
+  "contentHash" : "6fd1f6f3d337e14f"
 }

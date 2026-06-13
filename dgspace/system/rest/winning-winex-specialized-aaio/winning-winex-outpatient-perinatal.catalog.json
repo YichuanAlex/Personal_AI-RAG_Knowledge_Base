@@ -5,10 +5,10 @@
     "version" : "1.0",
     "title" : "Winning Doc"
   },
-  "host" : "172.16.9.114:8910",
+  "host" : "172.16.7.105:8910",
   "basePath" : "/",
-  "pathCount" : 496,
-  "operationCount" : 496,
+  "pathCount" : 501,
+  "operationCount" : 501,
   "tagCount" : 61,
   "tags" : [ {
     "name" : "OBS模板模块",
@@ -5496,6 +5496,62 @@
       "description" : "normalEmrPatientInfoQueryInputAO"
     } ]
   }, {
+    "path" : "/api/v1/app_perinatal_emr/obs_check_flag/query",
+    "method" : "POST",
+    "operationId" : "4210-18061-01",
+    "summary" : "4210-18061-01:查询产科检查是否有新的录入",
+    "description" : "",
+    "tags" : [ "孕产病历" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "obsCheckFlagInputAO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "obsCheckFlagInputAO"
+    } ]
+  }, {
     "path" : "/api/v1/app_perinatal_emr/obs_emr/batch_delete/by_encounter_id",
     "method" : "POST",
     "operationId" : "4210-18050-01",
@@ -7948,6 +8004,62 @@
       "description" : "obsEmrReviewExamInput"
     } ]
   }, {
+    "path" : "/api/v1/app_perinatal_emr/review_report_info/query/by_encounterid",
+    "method" : "POST",
+    "operationId" : "4210-18062-01",
+    "summary" : "4210-18062-01:查询复诊病历上报数据（就诊）",
+    "description" : "",
+    "tags" : [ "孕产病历-复诊" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "obsEmrReviewExamInput",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "obsEmrReviewExamInput"
+    } ]
+  }, {
     "path" : "/api/v1/app_perinatal_emr/review_report_list/query",
     "method" : "POST",
     "operationId" : "4210-18050-01_2",
@@ -8002,6 +8114,62 @@
       "required" : true,
       "type" : "object",
       "description" : "obsEmrReviewExamListInputAO"
+    } ]
+  }, {
+    "path" : "/api/v1/app_perinatal_emr/syn_follow_up_to_obs",
+    "method" : "POST",
+    "operationId" : "4210-18063-01",
+    "summary" : "4210-18063-01:产科病历同步随访记录接口",
+    "description" : "",
+    "tags" : [ "孕产病历" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "synFollowUpInputAO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "synFollowUpInputAO"
     } ]
   }, {
     "path" : "/api/v1/app_perinatal_emr/web_wxp/pdf/save",
@@ -8060,6 +8228,62 @@
       "description" : "inputAo"
     } ]
   }, {
+    "path" : "/api/v1/app_perinatal_emr_all/del/by_encounter_id",
+    "method" : "POST",
+    "operationId" : "4210-42016-01",
+    "summary" : "4210-42016-01:删除就诊下所有病历（包含已签署）",
+    "description" : "",
+    "tags" : [ "孕产病历" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputAO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputAO"
+    } ]
+  }, {
     "path" : "/api/v1/app_perinatal_encounter/banner_component_maternal/get/by_example",
     "method" : "POST",
     "operationId" : "4210-2008-01",
@@ -8114,6 +8338,62 @@
       "required" : true,
       "type" : "object",
       "description" : "bannerComponentMaternalInputAO"
+    } ]
+  }, {
+    "path" : "/api/v1/app_perinatal_encounter/birth_defects_risk/get/by_example",
+    "method" : "POST",
+    "operationId" : "4210-2018-01",
+    "summary" : "4210-2018-01:查询出生缺陷风险因素（优先本次就诊，若本次无则取上次就诊的初复诊病历）",
+    "description" : "",
+    "tags" : [ "孕产妇基本信息" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputAo",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputAo"
     } ]
   }, {
     "path" : "/api/v1/app_perinatal_encounter/cancel_sign_doctor/save",
@@ -27813,6 +28093,6 @@
     } ]
   } ],
   "group" : "winning-winex-outpatient-perinatal",
-  "sourceUrl" : "http://172.16.9.114:8910/v2/api-docs?group=winning-winex-outpatient-perinatal",
-  "contentHash" : "279a5f03268ce0eb"
+  "sourceUrl" : "http://172.16.7.105:8910/v2/api-docs?group=winning-winex-outpatient-perinatal",
+  "contentHash" : "4a308a00ab3368d1"
 }

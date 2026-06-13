@@ -1,0 +1,16 @@
+apiVersion: agentrt.rest-partition/v1
+code: winning-winex-ophthalmology-aaio
+regFrom: winning-winex-ophthalmology-aaio
+instanceSerials: [1234]
+gatewayPrefix: ""
+swaggerPath: /v2/api-docs
+summary: ""
+enabled: false
+endpoint:
+  address: 172.16.7.105
+  port: 6385
+  serviceId: winning-winex-ophthalmology-aaio-172-16-7-105-6385
+  syncedAt: 2026-06-13T03:49:49.351074Z
+consulServices:
+  - winning-winex-ophthalmology-aaio
+  - winning-winex-ophthalmology

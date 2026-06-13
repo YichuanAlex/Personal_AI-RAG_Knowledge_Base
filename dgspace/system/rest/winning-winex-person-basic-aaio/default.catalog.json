@@ -5,11 +5,11 @@
     "version" : "1.0",
     "title" : "Winning Doc"
   },
-  "host" : "172.16.9.120:6410",
+  "host" : "172.16.7.108:6410",
   "basePath" : "/",
-  "pathCount" : 1323,
-  "operationCount" : 1330,
-  "tagCount" : 187,
+  "pathCount" : 1335,
+  "operationCount" : 1343,
+  "tagCount" : 189,
   "tags" : [ {
     "name" : "CA模块-CA日志记录",
     "description" : "Ca Operate Record Controller"
@@ -21402,6 +21402,62 @@
       "description" : "queryDrugAdverseReactionListInputDTO"
     } ]
   }, {
+    "path" : "/api/v1/person/ehc_card_usage_log/save",
+    "method" : "POST",
+    "operationId" : "2140-3080-01_1",
+    "summary" : "2140-3080-01:保存电子健康卡用卡日志",
+    "description" : "",
+    "tags" : [ "人域-电子健康卡用卡日志模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
     "path" : "/api/v1/person/elec_health_card_print/query/by_example",
     "method" : "POST",
     "operationId" : "2140-71051-01_3",
@@ -22470,6 +22526,62 @@
     "method" : "POST",
     "operationId" : "2140-82312-01_1",
     "summary" : "2140-82312-01:删除关注患者类别",
+    "description" : "",
+    "tags" : [ "人域-关注患者类别模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/person/follow_person_class/query/by_class_id",
+    "method" : "POST",
+    "operationId" : "2140-82412-01_1",
+    "summary" : "2140-82412-01:根据分类标识查询关注患者分类信息及关联患者",
     "description" : "",
     "tags" : [ "人域-关注患者类别模块" ],
     "parameters" : [ {
@@ -28330,7 +28442,7 @@
   }, {
     "path" : "/api/v1/person/patient_info/query/by_name_identification",
     "method" : "POST",
-    "operationId" : "2140-72009-01_1",
+    "operationId" : "2140-72009-01_2",
     "summary" : "2140-72009-01:根据姓名以及相关证件查询患者",
     "description" : "",
     "tags" : [ "人域-患者信息查询模块" ],
@@ -37378,6 +37490,62 @@
       "description" : "personFileInputDTO"
     } ]
   }, {
+    "path" : "/api/v1/person/personal_file/merge/cancel",
+    "method" : "POST",
+    "operationId" : "2140-72009-01_3",
+    "summary" : "2140-72009-01:取消档案合并（更新HIS_MERGE_FLAG=false）",
+    "description" : "",
+    "tags" : [ "人域-人员档案模块-新版" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
     "path" : "/api/v1/person/personal_file/omrn/generate",
     "method" : "POST",
     "operationId" : "2140-72001-01_5",
@@ -43204,6 +43372,118 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
+    } ]
+  }, {
+    "path" : "/api/v1/person/taikang/compensate_open_flag",
+    "method" : "POST",
+    "operationId" : "2140-72012-02_1",
+    "summary" : "2140-72012-02:补偿泰康ID开关",
+    "description" : "",
+    "tags" : [ "泰康服务" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/person/taikang/compensate_tkid",
+    "method" : "POST",
+    "operationId" : "2140-72010-02_1",
+    "summary" : "2140-72010-02:补偿泰康ID",
+    "description" : "",
+    "tags" : [ "泰康服务" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
     } ]
   }, {
     "path" : "/api/v1/person/third_party_user_info/update/by_person_id",
@@ -50826,6 +51106,62 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/person_component/person_status/query/by_person_ids",
+    "method" : "POST",
+    "operationId" : "4145-4014-01_1",
+    "summary" : "4145-4014-01:批量查询个人过敏状态信息",
+    "description" : "",
+    "tags" : [ "住院患者业务前台-过敏模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "batchQueryPersonStatusWebInputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "batchQueryPersonStatusWebInputDTO"
     } ]
   }, {
     "path" : "/api/v1/person_component/person_status/save",
@@ -60500,6 +60836,62 @@
       "description" : "inputDTO"
     } ]
   }, {
+    "path" : "/api/v1/person_patient/display_config_detail_info/merge_file/query/by_example",
+    "method" : "POST",
+    "operationId" : "4142-30081-01_1",
+    "summary" : "4142-30081-01:查询合并档案批次信息",
+    "description" : "",
+    "tags" : [ "人域-患者信息前台-人员档案模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
     "path" : "/api/v1/person_patient/display_config_detail_info/query/by_example",
     "method" : "POST",
     "operationId" : "4142-3008-01_1",
@@ -60560,6 +60952,62 @@
     "method" : "POST",
     "operationId" : "4142-8018-01_1",
     "summary" : "4142-8018-01:电子健康卡通用接口",
+    "description" : "",
+    "tags" : [ "人域-患者信息前台-个人基础模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "var",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "var"
+    } ]
+  }, {
+    "path" : "/api/v1/person_patient/electronic_health_card/usage_log/save",
+    "method" : "POST",
+    "operationId" : "4142-8030-01_1",
+    "summary" : "4142-8030-01:保存电子健康卡用卡日志",
     "description" : "",
     "tags" : [ "人域-患者信息前台-个人基础模块" ],
     "parameters" : [ {
@@ -61664,6 +62112,62 @@
       "description" : "queryMedicalInsuranceCodeInputWebDTO"
     } ]
   }, {
+    "path" : "/api/v1/person_patient/merge_message/query/by_person_id",
+    "method" : "POST",
+    "operationId" : "4142-30082-01_1",
+    "summary" : "4142-30082-01:通过personId查询档案合并信息",
+    "description" : "",
+    "tags" : [ "人域-患者信息前台-人员档案模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
     "path" : "/api/v1/person_patient/param/query/by_param_ids",
     "method" : "POST",
     "operationId" : "4142-6001-01_1",
@@ -62446,6 +62950,62 @@
       "required" : true,
       "type" : "object",
       "description" : "var"
+    } ]
+  }, {
+    "path" : "/api/v1/person_patient/person_base_info/query/by_person_ids",
+    "method" : "POST",
+    "operationId" : "4142-8029-01_1",
+    "summary" : "4142-8029-01:根据personIds查询person表基本信息",
+    "description" : "",
+    "tags" : [ "人域-患者信息前台-人员档案模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
     } ]
   }, {
     "path" : "/api/v1/person_patient/person_biz_role_insurances/save",
@@ -65258,6 +65818,62 @@
       "required" : true,
       "type" : "object",
       "description" : "personalFileInputWebDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/person_patient/personal_file/merge/cancel",
+    "method" : "POST",
+    "operationId" : "4142-1017-01_1",
+    "summary" : "4142-1017-01:取消个人档案合并",
+    "description" : "",
+    "tags" : [ "人域-患者信息前台-个人建档模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputWebDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputWebDTO"
     } ]
   }, {
     "path" : "/api/v1/person_patient/personal_file/save",
@@ -74526,6 +75142,118 @@
       "description" : "X-SCENE"
     } ]
   }, {
+    "path" : "/framework/service/akso/check/class/loadable",
+    "method" : "GET",
+    "operationId" : "checkClassLoadableUsingGET_1",
+    "summary" : "checkClassLoadable",
+    "description" : "",
+    "tags" : [ "框架:akso检查" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "className",
+      "in" : "query",
+      "required" : true,
+      "type" : "string",
+      "description" : "className"
+    } ]
+  }, {
+    "path" : "/framework/service/akso/check/class/loadable",
+    "method" : "POST",
+    "operationId" : "checkClassLoadableUsingPOST_1",
+    "summary" : "checkClassLoadable",
+    "description" : "",
+    "tags" : [ "框架:akso检查" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "className",
+      "in" : "query",
+      "required" : true,
+      "type" : "string",
+      "description" : "className"
+    } ]
+  }, {
     "path" : "/framework/service/akso/check/queryAll",
     "method" : "POST",
     "operationId" : "getAllCheckInfoUsingPOST_1",
@@ -75045,6 +75773,6 @@
     } ]
   } ],
   "group" : "default",
-  "sourceUrl" : "http://172.16.9.120:6410/v2/api-docs",
-  "contentHash" : "3a20c8a237426478"
+  "sourceUrl" : "http://172.16.7.108:6410/v2/api-docs",
+  "contentHash" : "2636c138eb950c2d"
 }

@@ -5,10 +5,10 @@
     "version" : "1.0",
     "title" : "Winning Doc"
   },
-  "host" : "172.16.9.107:6475",
+  "host" : "172.16.7.106:6475",
   "basePath" : "/",
-  "pathCount" : 63,
-  "operationCount" : 63,
+  "pathCount" : 64,
+  "operationCount" : 64,
   "tagCount" : 7,
   "tags" : [ {
     "name" : "业务数据网关--会诊系统业务数据",
@@ -1825,6 +1825,62 @@
       "description" : "inputDTO"
     } ]
   }, {
+    "path" : "/api/v1/biz_gateway/ipt/inpatient_record_emr/inpatient_set/add",
+    "method" : "POST",
+    "operationId" : "4199-3073-02",
+    "summary" : "4199-3073-02:根据条件创建住院病历",
+    "description" : "",
+    "tags" : [ "业务数据网关--住院病历提供商保接口" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
     "path" : "/api/v1/biz_gateway/ipt/inpatient_record_emr/mobile_inspection_date_list/by_encounter_id",
     "method" : "POST",
     "operationId" : "4194-7020-01",
@@ -3562,6 +3618,6 @@
     } ]
   } ],
   "group" : "winning-ias-biz-gateway-emr",
-  "sourceUrl" : "http://172.16.9.107:6475/v2/api-docs?group=winning-ias-biz-gateway-emr",
-  "contentHash" : "44c54919d7390d55"
+  "sourceUrl" : "http://172.16.7.106:6475/v2/api-docs?group=winning-ias-biz-gateway-emr",
+  "contentHash" : "b33392a8303677de"
 }

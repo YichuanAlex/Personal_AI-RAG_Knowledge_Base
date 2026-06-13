@@ -5,11 +5,11 @@
     "version" : "1.0",
     "title" : "Winning Doc"
   },
-  "host" : "172.16.9.114:9580",
+  "host" : "172.16.7.105:9580",
   "basePath" : "/",
-  "pathCount" : 2107,
-  "operationCount" : 2108,
-  "tagCount" : 288,
+  "pathCount" : 2149,
+  "operationCount" : 2150,
+  "tagCount" : 289,
   "tags" : [ {
     "name" : "DHP接口与60对应关系统一入口",
     "description" : "Coordination Gateway Controller"
@@ -137,6 +137,9 @@
     "name" : "业务态：急诊病历结构化数据接口",
     "description" : "Emg Emr Temporary Data Controller"
   }, {
+    "name" : "业务态：急诊病历质控相关接口",
+    "description" : "Emg Qc Controller"
+  }, {
     "name" : "业务态：急诊资源文件操作接口",
     "description" : "Emg Emr Resource Operate Controller"
   }, {
@@ -157,9 +160,6 @@
   }, {
     "name" : "业务态：查询统计菜单",
     "description" : "Emr Search Statistics Controller"
-  }, {
-    "name" : "业务态：查询质控系统服务代码版本号",
-    "description" : "Qc Version Controller"
   } ],
   "operations" : [ {
     "path" : "/api/v1/app_emr_template_mdm/age_segment_setting/query/by_age_segment_config_code",
@@ -11282,6 +11282,118 @@
       "description" : "inputAO"
     } ]
   }, {
+    "path" : "/api/v1/app_record_cis_emg_emr/emg_emr_set/query/by_expertise_concept_id",
+    "method" : "POST",
+    "operationId" : "queryEmgEmrSetByExpertiseConceptIdUsingPOST",
+    "summary" : " 根据当前医生的职称概念，查询待审签的病历列表",
+    "description" : "",
+    "tags" : [ "业务态：急诊病历查询接口" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "input",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "input"
+    } ]
+  }, {
+    "path" : "/api/v1/app_record_cis_emg_emr/emg_emr_set/review",
+    "method" : "POST",
+    "operationId" : "reviewEmgEmrSetUsingPOST",
+    "summary" : "审阅急诊病历",
+    "description" : "",
+    "tags" : [ "业务态：急诊病历操作接口" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputAO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputAO"
+    } ]
+  }, {
     "path" : "/api/v1/app_record_cis_emg_emr/emg_emr_template/personal/batch_delete/by_example",
     "method" : "POST",
     "operationId" : "batchRemoveEmrPersonalTemplatesUsingPOST",
@@ -11840,6 +11952,118 @@
       "required" : true,
       "type" : "object",
       "description" : "queryInputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/app_record_cis_emg_emr/emg_qc_document/check_flag/by_example",
+    "method" : "POST",
+    "operationId" : "getEmrQcCheckFlagByExampleUsingPOST",
+    "summary" : "急诊病历签署是否已质控",
+    "description" : "",
+    "tags" : [ "业务态：急诊病历质控相关接口" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputAO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputAO"
+    } ]
+  }, {
+    "path" : "/api/v1/app_record_cis_emg_emr/emg_qc_document/outpatient/check/by_example",
+    "method" : "POST",
+    "operationId" : "getEmgQcDocumentOutpatientCheckByExampleUsingPOST",
+    "summary" : "急诊病历签署校验病历质控文书信息",
+    "description" : "",
+    "tags" : [ "业务态：急诊病历质控相关接口" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputAO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputAO"
     } ]
   }, {
     "path" : "/api/v1/app_record_cis_emg_emr/emg_rhb_record/aggregate/query/by_example",
@@ -13192,6 +13416,62 @@
     "summary" : "批量查询病历及内容",
     "description" : "",
     "tags" : [ "业务态：急诊病历查询接口" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputAO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputAO"
+    } ]
+  }, {
+    "path" : "/api/v1/app_record_cis_emg_emr/emr_statistics/query/by_example",
+    "method" : "POST",
+    "operationId" : "queryEmergencyEmrHistoryUsingPOST",
+    "summary" : "查询急诊病历读取记录列表",
+    "description" : "该接口用于查询急诊病历操作记录列表",
+    "tags" : [ "业务态：门诊病历统计" ],
     "parameters" : [ {
       "name" : "W-FLOW",
       "in" : "header",
@@ -15202,6 +15482,62 @@
       "description" : "queryInputDTO"
     } ]
   }, {
+    "path" : "/api/v1/app_record_cis_outpatient_emr/clinical_service_surgery/query/by_example",
+    "method" : "POST",
+    "operationId" : "4162-0008-01",
+    "summary" : "4162-0008-01:根据入参查询临床服务-手术的名称列表",
+    "description" : "",
+    "tags" : [ "病历：医嘱" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "queryInputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "queryInputDTO"
+    } ]
+  }, {
     "path" : "/api/v1/app_record_cis_outpatient_emr/consultation_of_doctors/query/by_example",
     "method" : "POST",
     "operationId" : "4162-0231-01",
@@ -15488,6 +15824,62 @@
     "summary" : "4162-2802-01:查询可用模板",
     "description" : "",
     "tags" : [ "业务态：日间手术病历" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputAO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputAO"
+    } ]
+  }, {
+    "path" : "/api/v1/app_record_cis_outpatient_emr/dept_info/query/by_keyword",
+    "method" : "POST",
+    "operationId" : "4162-0826-01",
+    "summary" : "4162-0826-01:查询所有科室信息的列表",
+    "description" : "",
+    "tags" : [ "病历：就诊科目查询" ],
     "parameters" : [ {
       "name" : "W-FLOW",
       "in" : "header",
@@ -16434,6 +16826,62 @@
       "description" : "inputAO"
     } ]
   }, {
+    "path" : "/api/v1/app_record_cis_outpatient_emr/doctor_editor_medical_record_template_all/cancel",
+    "method" : "POST",
+    "operationId" : "4162-0416-02",
+    "summary" : "4162-0416-02:取消个人模板(编辑器)",
+    "description" : "",
+    "tags" : [ "知识态：病历模板-操作" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputAO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputAO"
+    } ]
+  }, {
     "path" : "/api/v1/app_record_cis_outpatient_emr/doctor_editor_medical_record_template_all/update",
     "method" : "POST",
     "operationId" : "4162-0414-01",
@@ -16775,6 +17223,118 @@
     "operationId" : "4162-0317-01",
     "summary" : "4162-0317-01:已签署病历进行撤销审签",
     "description" : "已签署病历进行撤销审签\n对应表名：\n<b style='color: red;'>EMR_SET</b>\n<b style='color: red;'>EMR_RECORD</b>",
+    "tags" : [ "业务态：患者病历签署" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "recordInputAO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "recordInputAO"
+    } ]
+  }, {
+    "path" : "/api/v1/app_record_cis_outpatient_emr/edt_emr_with_content/rehabilitation/cancel_review",
+    "method" : "POST",
+    "operationId" : "4162-0317-01_1",
+    "summary" : "4162-0317-01:已签署病历进行康复撤销审签",
+    "description" : "已签署病历进行康复撤销审签\n对应表名：\n<b style='color: red;'>EMR_SET</b>\n<b style='color: red;'>EMR_RECORD</b>",
+    "tags" : [ "业务态：患者病历签署" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "recordInputAO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "recordInputAO"
+    } ]
+  }, {
+    "path" : "/api/v1/app_record_cis_outpatient_emr/edt_emr_with_content/rehabilitation/review",
+    "method" : "POST",
+    "operationId" : "4162-0318-01",
+    "summary" : "4162-0318-01:已签署病历进行康复医生审签",
+    "description" : "已签署病历进行康复医生审签\n对应表名：\n<b style='color: red;'>EMR_SET</b>\n<b style='color: red;'>EMR_RECORD</b>",
     "tags" : [ "业务态：患者病历签署" ],
     "parameters" : [ {
       "name" : "W-FLOW",
@@ -17908,6 +18468,62 @@
       "description" : "emrCancelSignedInputAO"
     } ]
   }, {
+    "path" : "/api/v1/app_record_cis_outpatient_emr/emr_attachment_action_record/query/by_emr_set_ids",
+    "method" : "POST",
+    "operationId" : "4162-0222-01",
+    "summary" : "4162-0222-01:查询病历附件pdf预览记录",
+    "description" : "\n对应表名：\n<b style='color: red;'>EMR_ATTACHMENT_ACTION</b>\n",
+    "tags" : [ "业务态：病历打印记录" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputAO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputAO"
+    } ]
+  }, {
     "path" : "/api/v1/app_record_cis_outpatient_emr/emr_ca_signed_record/add",
     "method" : "POST",
     "operationId" : "4164-2403-01_1",
@@ -18082,6 +18698,62 @@
     "summary" : "4162-0213-01:校验病历是否可以创建",
     "description" : "true是可以，false 不可以",
     "tags" : [ "业务态：病历编辑权限" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputAO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputAO"
+    } ]
+  }, {
+    "path" : "/api/v1/app_record_cis_outpatient_emr/emr_dept_id_list/query",
+    "method" : "POST",
+    "operationId" : "4164-1025-01",
+    "summary" : "4164-1025-01:查询科室下拉列表接口",
+    "description" : "查询科室下拉列表接口",
+    "tags" : [ "病历：就诊科目查询" ],
     "parameters" : [ {
       "name" : "W-FLOW",
       "in" : "header",
@@ -18746,6 +19418,154 @@
       "required" : true,
       "type" : "object",
       "description" : "inputAO"
+    } ]
+  }, {
+    "path" : "/api/v1/app_record_cis_outpatient_emr/emr_interface_redirect_url/get",
+    "method" : "POST",
+    "operationId" : "getInterfaceRedirectUrlUsingPOST",
+    "summary" : "获取三方跳转地址",
+    "description" : "",
+    "tags" : [ "知识态：缺省值接口" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputAO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputAO"
+    } ]
+  }, {
+    "path" : "/api/v1/app_record_cis_outpatient_emr/emr_interface_redirect_url/redirect",
+    "method" : "GET",
+    "operationId" : "redirectUrlUsingGET",
+    "summary" : "跳转三方URL",
+    "description" : "",
+    "tags" : [ "知识态：缺省值接口" ],
+    "parameters" : [ {
+      "name" : "aksoExtMap",
+      "in" : "query",
+      "required" : false,
+      "type" : "object",
+      "description" : "扩展属性.用作额外数据传递使用"
+    }, {
+      "name" : "hospitalAreaId",
+      "in" : "query",
+      "required" : false,
+      "type" : "integer",
+      "description" : "院区ID"
+    }, {
+      "name" : "hospitalSOID",
+      "in" : "query",
+      "required" : false,
+      "type" : "integer",
+      "description" : "SaaS模式或者总分院模式下医院的租户ID,如果非医院，也可传入集团ID"
+    }, {
+      "name" : "soid",
+      "in" : "query",
+      "required" : false,
+      "type" : "array",
+      "description" : "SaaS模式或者总分院模式下医院的租户ID,读取使用此属性,写入操作使用hospitalSOID,保证至少一个有值"
+    }, {
+      "name" : "defaultExpress",
+      "in" : "query",
+      "required" : false,
+      "type" : "string",
+      "description" : ""
+    }, {
+      "name" : "requestParamJsonStr",
+      "in" : "query",
+      "required" : false,
+      "type" : "string",
+      "description" : ""
+    }, {
+      "name" : "tranCode",
+      "in" : "query",
+      "required" : false,
+      "type" : "string",
+      "description" : ""
+    }, {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
     } ]
   }, {
     "path" : "/api/v1/app_record_cis_outpatient_emr/emr_interface_value/get",
@@ -19676,7 +20496,7 @@
   }, {
     "path" : "/api/v1/app_record_cis_outpatient_emr/emr_print_record/query/by_emr_id",
     "method" : "POST",
-    "operationId" : "4162-0222-01",
+    "operationId" : "4162-0222-01_1",
     "summary" : "4162-0222-01:通过病历签署记录标识查询打印记录",
     "description" : "\n对应表名：\n<b style='color: red;'>EMR_PRINT_RECORD</b>\n",
     "tags" : [ "业务态：病历打印记录" ],
@@ -19732,7 +20552,7 @@
   }, {
     "path" : "/api/v1/app_record_cis_outpatient_emr/emr_print_record/query/by_emr_set_ids",
     "method" : "POST",
-    "operationId" : "4162-0222-01_1",
+    "operationId" : "4162-0222-01_2",
     "summary" : "4162-0222-01:通过病历签署记录标识查询打印记录",
     "description" : "\n对应表名：\n<b style='color: red;'>EMR_PRINT_RECORD</b>\n",
     "tags" : [ "业务态：病历打印记录" ],
@@ -21018,6 +21838,118 @@
       "description" : "inputAO"
     } ]
   }, {
+    "path" : "/api/v1/app_record_cis_outpatient_emr/emr_set/check_create_permission",
+    "method" : "POST",
+    "operationId" : "4162-0238-01",
+    "summary" : "4162-0238-01:根据患者标识和现场配置判断是否可以创建病历",
+    "description" : "根据患者标识和现场配置判断是否可以创建病历(true可以创建)",
+    "tags" : [ "业务态：病历编辑权限" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputAO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputAO"
+    } ]
+  }, {
+    "path" : "/api/v1/app_record_cis_outpatient_emr/emr_set/date/query",
+    "method" : "POST",
+    "operationId" : "4162-0328-01",
+    "summary" : "4162-0328-01:查询历史就诊病历最大最小日期（切换历史库）",
+    "description" : "查询历史就诊病历最大最小日期\n对应表名：\n<b style='color: red;'>EMR_SET</b>\n",
+    "tags" : [ "业务态：患者病历查询" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputAO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputAO"
+    } ]
+  }, {
     "path" : "/api/v1/app_record_cis_outpatient_emr/emr_set/query/by_encounter_id",
     "method" : "POST",
     "operationId" : "4162-0309-01",
@@ -21247,6 +22179,62 @@
     "operationId" : "4162-0237-01",
     "summary" : "4162-0237-01:根据就诊id和模板id查询输入的模板id哪些是未创建的病历模板(个人模板的母模版id也算)",
     "description" : "根据就诊id和模板id查询输入的模板id哪些是未创建的病历模板(个人模板的母模版id也算)\n对应表名：\n<b style='color: red;'>EMR_SET</b>\n",
+    "tags" : [ "业务态：患者病历查询" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputAO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputAO"
+    } ]
+  }, {
+    "path" : "/api/v1/app_record_cis_outpatient_emr/emr_set/rehabilitate/query/by_example",
+    "method" : "POST",
+    "operationId" : "4162-0239-01",
+    "summary" : "4162-0239-01:查询康复医师待审签阅改的病历列表",
+    "description" : "",
     "tags" : [ "业务态：患者病历查询" ],
     "parameters" : [ {
       "name" : "W-FLOW",
@@ -22088,6 +23076,62 @@
     "summary" : "4162-2501-01:查询门诊病历读取记录列表",
     "description" : "该接口用于查询门诊病历操作记录列表 ",
     "tags" : [ "业务态：门诊病历统计" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputAO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputAO"
+    } ]
+  }, {
+    "path" : "/api/v1/app_record_cis_outpatient_emr/emr_template/attribute/query/by_id",
+    "method" : "POST",
+    "operationId" : "4162-0240-01",
+    "summary" : "4162-0240-01:根据模板ID查询模板属性",
+    "description" : "根据模板ID查询模板属性对应表名：\n<b style='color: red;'>EMR_TEMPLATE</b>\n",
+    "tags" : [ "业务态：患者病历查询" ],
     "parameters" : [ {
       "name" : "W-FLOW",
       "in" : "header",
@@ -24596,7 +25640,7 @@
   }, {
     "path" : "/api/v1/app_record_cis_outpatient_emr/latest_emr/get/by_encounter_id",
     "method" : "POST",
-    "operationId" : "4162-0222-01_2",
+    "operationId" : "4162-0222-01_3",
     "summary" : "4162-0222-01:根据就诊ID查询最新病历",
     "description" : "",
     "tags" : [ "业务态：患者病历查询" ],
@@ -27791,6 +28835,62 @@
     "operationId" : "2162-2201-01",
     "summary" : "2162-2201-01:查询个人模板审批记录列表",
     "description" : "该接口用于查询个人模板审批记录列表",
+    "tags" : [ "业务态：个人模板审批" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputAO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputAO"
+    } ]
+  }, {
+    "path" : "/api/v1/app_record_cis_outpatient_emr/outp_psn_mrt_approve_log/query_progress/by_example",
+    "method" : "POST",
+    "operationId" : "2162-2202-01_1",
+    "summary" : "2162-2202-01:个人模板审批进度查询",
+    "description" : "个人模板审批进度查询 ",
     "tags" : [ "业务态：个人模板审批" ],
     "parameters" : [ {
       "name" : "W-FLOW",
@@ -37566,6 +38666,62 @@
       "description" : "inputAO"
     } ]
   }, {
+    "path" : "/api/v1/app_record_mdm/outp_trtip_data_element_mapping/query/by_example",
+    "method" : "POST",
+    "operationId" : "4101-0602-06",
+    "summary" : "4101-0602-06:分页查询信息页映射字段列表",
+    "description" : "该接口用于分页查询信息页映射字段列表",
+    "tags" : [ "定义态：数据元与患者字段映射" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputAO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputAO"
+    } ]
+  }, {
     "path" : "/api/v1/app_record_mdm/param_config/get",
     "method" : "POST",
     "operationId" : "4163-1000-02",
@@ -41736,7 +42892,7 @@
   }, {
     "path" : "/api/v1/app_record_qc/emr_qc_bill/complete_report/export",
     "method" : "POST",
-    "operationId" : "4168-1839-01_5",
+    "operationId" : "4168-1839-01_6",
     "summary" : "4168-1839-01:住院质控-质控单项完成统计导出",
     "description" : "",
     "tags" : [ "业务态：病历质控单" ],
@@ -41792,7 +42948,7 @@
   }, {
     "path" : "/api/v1/app_record_qc/emr_qc_bill/complete_report/query",
     "method" : "POST",
-    "operationId" : "4168-1839-01_12",
+    "operationId" : "4168-1839-01_13",
     "summary" : "4168-1839-01:住院质控-质控单项完成统计",
     "description" : "",
     "tags" : [ "业务态：病历质控单" ],
@@ -41850,6 +43006,62 @@
     "method" : "POST",
     "operationId" : "4168-1864-01",
     "summary" : "4168-1864-01:质控单完成审核（通用）",
+    "description" : "",
+    "tags" : [ "业务态：病历质控单" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputAO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputAO"
+    } ]
+  }, {
+    "path" : "/api/v1/app_record_qc/emr_qc_bill/count/query/by_example",
+    "method" : "POST",
+    "operationId" : "4168-1839-01_4",
+    "summary" : "4168-1839-01:查询质控单数量",
     "description" : "",
     "tags" : [ "业务态：病历质控单" ],
     "parameters" : [ {
@@ -41960,7 +43172,7 @@
   }, {
     "path" : "/api/v1/app_record_qc/emr_qc_bill/defect_qc_reports/export",
     "method" : "POST",
-    "operationId" : "4168-1839-01_4",
+    "operationId" : "4168-1839-01_5",
     "summary" : "4168-1839-01:病历缺陷查询(医生站)导出",
     "description" : "",
     "tags" : [ "业务态：病历质控单" ],
@@ -42016,7 +43228,7 @@
   }, {
     "path" : "/api/v1/app_record_qc/emr_qc_bill/defect_qc_reports/query",
     "method" : "POST",
-    "operationId" : "4168-1839-01_11",
+    "operationId" : "4168-1839-01_12",
     "summary" : "4168-1839-01:病历缺陷查询(医生站)",
     "description" : "",
     "tags" : [ "业务态：病历质控单" ],
@@ -43248,7 +44460,7 @@
   }, {
     "path" : "/api/v1/app_record_qc/emr_qc_bill/hospital_result_report/export",
     "method" : "POST",
-    "operationId" : "4168-1839-01_18",
+    "operationId" : "4168-1839-01_19",
     "summary" : "4168-1839-01:下载住院抽查结果导出",
     "description" : "",
     "tags" : [ "业务态：质控小组抽查任务" ],
@@ -43472,7 +44684,7 @@
   }, {
     "path" : "/api/v1/app_record_qc/emr_qc_bill/item_report/export",
     "method" : "POST",
-    "operationId" : "4168-1839-01_6",
+    "operationId" : "4168-1839-01_7",
     "summary" : "4168-1839-01:运行病历单项质控评分项目缺陷汇总导出",
     "description" : "",
     "tags" : [ "业务态：病历质控单" ],
@@ -43528,7 +44740,7 @@
   }, {
     "path" : "/api/v1/app_record_qc/emr_qc_bill/item_report/query",
     "method" : "POST",
-    "operationId" : "4168-1839-01_13",
+    "operationId" : "4168-1839-01_14",
     "summary" : "4168-1839-01:运行病历单项质控评分项目缺陷汇总",
     "description" : "",
     "tags" : [ "业务态：病历质控单" ],
@@ -44032,7 +45244,7 @@
   }, {
     "path" : "/api/v1/app_record_qc/emr_qc_bill/outpatient_qc_reports/export",
     "method" : "POST",
-    "operationId" : "4168-1839-01_8",
+    "operationId" : "4168-1839-01_9",
     "summary" : "4168-1839-01:病历缺陷查询(门诊)导出",
     "description" : "",
     "tags" : [ "业务态：病历质控单" ],
@@ -44088,7 +45300,7 @@
   }, {
     "path" : "/api/v1/app_record_qc/emr_qc_bill/outpatient_qc_reports/query",
     "method" : "POST",
-    "operationId" : "4168-1839-01_15",
+    "operationId" : "4168-1839-01_16",
     "summary" : "4168-1839-01:病历缺陷查询(门诊)",
     "description" : "",
     "tags" : [ "业务态：病历质控单" ],
@@ -44984,7 +46196,7 @@
   }, {
     "path" : "/api/v1/app_record_qc/emr_qc_bill/result_report/export",
     "method" : "POST",
-    "operationId" : "4168-1839-01_7",
+    "operationId" : "4168-1839-01_8",
     "summary" : "4168-1839-01:住院质控-质控结果汇总报表导出",
     "description" : "",
     "tags" : [ "业务态：病历质控单" ],
@@ -45040,7 +46252,7 @@
   }, {
     "path" : "/api/v1/app_record_qc/emr_qc_bill/result_report/query",
     "method" : "POST",
-    "operationId" : "4168-1839-01_14",
+    "operationId" : "4168-1839-01_15",
     "summary" : "4168-1839-01:住院质控-质控结果汇总报表",
     "description" : "",
     "tags" : [ "业务态：病历质控单" ],
@@ -45152,7 +46364,7 @@
   }, {
     "path" : "/api/v1/app_record_qc/emr_qc_bill/running_qc_reports/export",
     "method" : "POST",
-    "operationId" : "4168-1839-01_9",
+    "operationId" : "4168-1839-01_10",
     "summary" : "4168-1839-01:运行质控记录报表查询导出",
     "description" : "",
     "tags" : [ "业务态：病历质控单" ],
@@ -45208,7 +46420,7 @@
   }, {
     "path" : "/api/v1/app_record_qc/emr_qc_bill/running_qc_reports/query",
     "method" : "POST",
-    "operationId" : "4168-1839-01_16",
+    "operationId" : "4168-1839-01_17",
     "summary" : "4168-1839-01:运行质控记录报表查询",
     "description" : "",
     "tags" : [ "业务态：病历质控单" ],
@@ -49182,6 +50394,118 @@
       "description" : "inputAO"
     } ]
   }, {
+    "path" : "/api/v1/app_record_qc/emr_qc_bill_rhb/emgpatient_clinic_qc/query/by_example",
+    "method" : "POST",
+    "operationId" : "4168-2136-02",
+    "summary" : "4168-2136-02:急诊质控工作台列表查询",
+    "description" : "",
+    "tags" : [ "业务态：病历质控单病历簿" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputAO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputAO"
+    } ]
+  }, {
+    "path" : "/api/v1/app_record_qc/emr_qc_bill_rhb/emgpatient_clinic_qc_result/query/by_example",
+    "method" : "POST",
+    "operationId" : "4168-2137-02",
+    "summary" : "4168-2137-02:查询急诊质控记录列表",
+    "description" : "",
+    "tags" : [ "业务态：病历质控单病历簿" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputAO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputAO"
+    } ]
+  }, {
     "path" : "/api/v1/app_record_qc/emr_qc_bill_rhb/expert_group_click_qc/update",
     "method" : "POST",
     "operationId" : "4168-2123-01",
@@ -50750,6 +52074,62 @@
       "description" : "inputAO"
     } ]
   }, {
+    "path" : "/api/v1/app_record_qc/emr_qc_bill_rhb/outpatient/re_qc_by_system_record_id/update",
+    "method" : "POST",
+    "operationId" : "4168-2154-03",
+    "summary" : "4168-2154-03:指定体系的重新质控(门诊)",
+    "description" : "",
+    "tags" : [ "业务态：病历质控单病历簿" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputAO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputAO"
+    } ]
+  }, {
     "path" : "/api/v1/app_record_qc/emr_qc_bill_rhb/outpatient_clinic_diagnosis/query/by_example",
     "method" : "POST",
     "operationId" : "4168-2136-01_3",
@@ -51420,6 +52800,62 @@
     "method" : "POST",
     "operationId" : "4168-2101-01_3",
     "summary" : "4168-2101-01:分页查询病历质控簿质控列表",
+    "description" : "",
+    "tags" : [ "业务态：病历质控单病历簿" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputAO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputAO"
+    } ]
+  }, {
+    "path" : "/api/v1/app_record_qc/emr_qc_bill_rhb/re_qc_by_system_record_id/update",
+    "method" : "POST",
+    "operationId" : "4168-2154-02",
+    "summary" : "4168-2154-02:指定体系的重新质控",
     "description" : "",
     "tags" : [ "业务态：病历质控单病历簿" ],
     "parameters" : [ {
@@ -52870,6 +54306,62 @@
     "method" : "POST",
     "operationId" : "4168-2417-01",
     "summary" : "4168-2417-01:病历质控单评分规则批量新增自定义缺陷项并且支持手输入，不存在就直接保存到规则库中",
+    "description" : "",
+    "tags" : [ "业务态：病历质控单评分项" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputAO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputAO"
+    } ]
+  }, {
+    "path" : "/api/v1/app_record_qc/emr_qc_bill_score_item/hand_input_by_custom_batch/cal",
+    "method" : "POST",
+    "operationId" : "4168-2419-01",
+    "summary" : "4168-2419-01:病历质控单评分规则批量新增自定义缺陷项预扣分计算",
     "description" : "",
     "tags" : [ "业务态：病历质控单评分项" ],
     "parameters" : [ {
@@ -56730,6 +58222,62 @@
       "description" : "inputAO"
     } ]
   }, {
+    "path" : "/api/v1/app_record_qc/emr_qc_focus_on/inpatient_emr_rhb_record/query/by_example",
+    "method" : "POST",
+    "operationId" : "4168-2502-02",
+    "summary" : "4168-2502-02:核心制度相关查询（重点查询）",
+    "description" : "",
+    "tags" : [ "业务态：重点关注查询" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputAO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputAO"
+    } ]
+  }, {
     "path" : "/api/v1/app_record_qc/emr_qc_focus_on/inpatient_emr_vte_report/export",
     "method" : "POST",
     "operationId" : "4168-2511-01_1",
@@ -59414,7 +60962,7 @@
   }, {
     "path" : "/api/v1/app_record_qc/emr_qc_hospital_statistics/class/query/by_example",
     "method" : "POST",
-    "operationId" : "4168-3301-01_6",
+    "operationId" : "4168-3301-01_7",
     "summary" : "4168-3301-01:住院质控统计",
     "description" : "",
     "tags" : [ "业务态：病历质控统计接口" ],
@@ -59470,7 +61018,7 @@
   }, {
     "path" : "/api/v1/app_record_qc/emr_qc_hospital_statistics/class_detail/query/by_example",
     "method" : "POST",
-    "operationId" : "4168-3301-01_5",
+    "operationId" : "4168-3301-01_6",
     "summary" : "4168-3301-01:住院质控统计详情",
     "description" : "",
     "tags" : [ "业务态：病历质控统计接口" ],
@@ -60302,6 +61850,62 @@
       "description" : "inputAO"
     } ]
   }, {
+    "path" : "/api/v1/app_record_qc/emr_qc_profile_employee/save",
+    "method" : "POST",
+    "operationId" : "4168-3301-01_1",
+    "summary" : "4168-3301-01:病历质控个性化配置适用员工添加/修改",
+    "description" : "",
+    "tags" : [ "业务态：病历质控个性化配置适用员工" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputAO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputAO"
+    } ]
+  }, {
     "path" : "/api/v1/app_record_qc/emr_qc_profile_employee/source/query/by_example",
     "method" : "POST",
     "operationId" : "4168-3303-01",
@@ -60619,6 +62223,12 @@
       "type" : "integer",
       "description" : "角色id"
     }, {
+      "name" : "employeeId",
+      "in" : "query",
+      "required" : false,
+      "type" : "integer",
+      "description" : "员工标识"
+    }, {
       "name" : "employeeNos",
       "in" : "query",
       "required" : false,
@@ -60833,12 +62443,6 @@
       "in" : "query",
       "required" : false,
       "type" : "integer",
-      "description" : ""
-    }, {
-      "name" : "soid",
-      "in" : "query",
-      "required" : false,
-      "type" : "array",
       "description" : ""
     } ]
   }, {
@@ -61236,7 +62840,7 @@
   }, {
     "path" : "/api/v1/app_record_qc/emr_qc_random_inspection_statistics/class/query/by_example",
     "method" : "POST",
-    "operationId" : "4168-3301-01_4",
+    "operationId" : "4168-3301-01_5",
     "summary" : "4168-3301-01:质控抽查统计",
     "description" : "",
     "tags" : [ "业务态：病历质控统计接口" ],
@@ -62652,6 +64256,62 @@
       "description" : "inputAO"
     } ]
   }, {
+    "path" : "/api/v1/app_record_qc/emr_qc_rule/batch_init",
+    "method" : "POST",
+    "operationId" : "4168-2301-01_1",
+    "summary" : "4168-2301-01:规则初始化",
+    "description" : "",
+    "tags" : [ "定义态：病历质控规则" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputAO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputAO"
+    } ]
+  }, {
     "path" : "/api/v1/app_record_qc/emr_qc_rule/count_by_class_code/by_example",
     "method" : "POST",
     "operationId" : "4168-1303-01",
@@ -63512,8 +65172,64 @@
   }, {
     "path" : "/api/v1/app_record_qc/emr_qc_rule/init",
     "method" : "POST",
-    "operationId" : "4168-2301-01_1",
+    "operationId" : "4168-2301-01_2",
     "summary" : "4168-2301-01:规则初始化",
+    "description" : "",
+    "tags" : [ "定义态：病历质控规则" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputAO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputAO"
+    } ]
+  }, {
+    "path" : "/api/v1/app_record_qc/emr_qc_rule/init/batch_check",
+    "method" : "POST",
+    "operationId" : "4168-2301-01_4",
+    "summary" : "4168-2301-01:规则更新条数",
     "description" : "",
     "tags" : [ "定义态：病历质控规则" ],
     "parameters" : [ {
@@ -63568,7 +65284,7 @@
   }, {
     "path" : "/api/v1/app_record_qc/emr_qc_rule/init/check",
     "method" : "POST",
-    "operationId" : "4168-2301-01_2",
+    "operationId" : "4168-2301-01_3",
     "summary" : "4168-2301-01:规则更新条数",
     "description" : "",
     "tags" : [ "定义态：病历质控规则" ],
@@ -63848,7 +65564,7 @@
   }, {
     "path" : "/api/v1/app_record_qc/emr_qc_rule/query_for_init_script/by_example",
     "method" : "POST",
-    "operationId" : "4168-2301-01_3",
+    "operationId" : "4168-2301-01_5",
     "summary" : "4168-2301-01:根据规则id列表获取规则初始化数据",
     "description" : "",
     "tags" : [ "定义态：病历质控规则" ],
@@ -69458,6 +71174,62 @@
       "description" : "inputAO"
     } ]
   }, {
+    "path" : "/api/v1/app_record_qc/emr_qc_special_item/execute_custom_qc_sql/update",
+    "method" : "POST",
+    "operationId" : "4168-3008-01",
+    "summary" : "4168-3008-01:病历质控专项自定义SQL执行",
+    "description" : "",
+    "tags" : [ "业务态：病历质控专项" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputAO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputAO"
+    } ]
+  }, {
     "path" : "/api/v1/app_record_qc/emr_qc_special_item/page/query/by_example",
     "method" : "POST",
     "operationId" : "4168-3001-01_2",
@@ -69852,7 +71624,7 @@
   }, {
     "path" : "/api/v1/app_record_qc/emr_qc_statistics/class/query/by_example",
     "method" : "POST",
-    "operationId" : "4168-3301-01_1",
+    "operationId" : "4168-3301-01_2",
     "summary" : "4168-3301-01:病历质控等级统计",
     "description" : "",
     "tags" : [ "业务态：病历质控统计接口" ],
@@ -69908,7 +71680,7 @@
   }, {
     "path" : "/api/v1/app_record_qc/emr_qc_statistics/class_detail_pop/query/by_example",
     "method" : "POST",
-    "operationId" : "4168-3301-01_8",
+    "operationId" : "4168-3301-01_9",
     "summary" : "4168-3301-01:工作台质控统计明细弹出框",
     "description" : "",
     "tags" : [ "业务态：病历质控统计接口" ],
@@ -69964,7 +71736,7 @@
   }, {
     "path" : "/api/v1/app_record_qc/emr_qc_statistics/date_group_class/query/by_example",
     "method" : "POST",
-    "operationId" : "4168-3301-01_3",
+    "operationId" : "4168-3301-01_4",
     "summary" : "4168-3301-01:病历质控日期分组等级统计",
     "description" : "",
     "tags" : [ "业务态：病历质控统计接口" ],
@@ -70020,7 +71792,7 @@
   }, {
     "path" : "/api/v1/app_record_qc/emr_qc_statistics/dept/score_level/query/by_example",
     "method" : "POST",
-    "operationId" : "4168-3301-01_9",
+    "operationId" : "4168-3301-01_10",
     "summary" : "4168-3301-01:质控主动监测-科室维度统计评分",
     "description" : "",
     "tags" : [ "业务态：病历质控统计接口" ],
@@ -70076,7 +71848,7 @@
   }, {
     "path" : "/api/v1/app_record_qc/emr_qc_statistics/monitor/all_score_item_detail/query/by_example",
     "method" : "POST",
-    "operationId" : "4168-3301-01_11",
+    "operationId" : "4168-3301-01_12",
     "summary" : "4168-3301-01:质控主动监测-缺陷明细查询",
     "description" : "",
     "tags" : [ "业务态：病历质控统计接口" ],
@@ -70132,7 +71904,7 @@
   }, {
     "path" : "/api/v1/app_record_qc/emr_qc_statistics/monitor/outpatient_all_score_item_detail/query/by_example",
     "method" : "POST",
-    "operationId" : "4168-3301-01_7",
+    "operationId" : "4168-3301-01_8",
     "summary" : "4168-3301-01:门诊质控统计-缺陷汇总",
     "description" : "",
     "tags" : [ "业务态：病历质控统计接口" ],
@@ -70188,7 +71960,7 @@
   }, {
     "path" : "/api/v1/app_record_qc/emr_qc_statistics/monitor/rule_by_doc/query/by_example",
     "method" : "POST",
-    "operationId" : "4168-3301-01_10",
+    "operationId" : "4168-3301-01_11",
     "summary" : "4168-3301-01:质控主动监测-文书缺陷（规则）情况",
     "description" : "",
     "tags" : [ "业务态：病历质控统计接口" ],
@@ -70244,7 +72016,7 @@
   }, {
     "path" : "/api/v1/app_record_qc/emr_qc_statistics/monitor/score_item/query/by_example",
     "method" : "POST",
-    "operationId" : "4168-3301-01_13",
+    "operationId" : "4168-3301-01_14",
     "summary" : "4168-3301-01:质控主动监测-重点缺陷项统计",
     "description" : "",
     "tags" : [ "业务态：病历质控统计接口" ],
@@ -70300,7 +72072,7 @@
   }, {
     "path" : "/api/v1/app_record_qc/emr_qc_statistics/monitor/score_item_config/add",
     "method" : "POST",
-    "operationId" : "4168-3301-01_14",
+    "operationId" : "4168-3301-01_15",
     "summary" : "4168-3301-01:质控主动监测-缺陷项配置",
     "description" : "",
     "tags" : [ "业务态：病历质控统计接口" ],
@@ -70356,7 +72128,7 @@
   }, {
     "path" : "/api/v1/app_record_qc/emr_qc_statistics/monitor/score_item_config/query/by_example",
     "method" : "POST",
-    "operationId" : "4168-3301-01_15",
+    "operationId" : "4168-3301-01_16",
     "summary" : "4168-3301-01:质控主动监测-查询缺陷项配置",
     "description" : "",
     "tags" : [ "业务态：病历质控统计接口" ],
@@ -70412,7 +72184,7 @@
   }, {
     "path" : "/api/v1/app_record_qc/emr_qc_statistics/monitor/score_item_detail/query/by_example",
     "method" : "POST",
-    "operationId" : "4168-3301-01_12",
+    "operationId" : "4168-3301-01_13",
     "summary" : "4168-3301-01:质控主动监测-重点缺陷项明细统计",
     "description" : "",
     "tags" : [ "业务态：病历质控统计接口" ],
@@ -70468,7 +72240,7 @@
   }, {
     "path" : "/api/v1/app_record_qc/emr_qc_statistics/monitor/score_level/query/by_example",
     "method" : "POST",
-    "operationId" : "4168-3301-01_2",
+    "operationId" : "4168-3301-01_3",
     "summary" : "4168-3301-01:质控主动监测-病历质控等级统计",
     "description" : "",
     "tags" : [ "业务态：病历质控统计接口" ],
@@ -73167,6 +74939,12 @@
       "type" : "object",
       "description" : "扩展属性.用作额外数据传递使用"
     }, {
+      "name" : "allocationPrinciple",
+      "in" : "query",
+      "required" : false,
+      "type" : "integer",
+      "description" : "分配原则：1-同一科室集中给一位质控员，2-随机分散"
+    }, {
       "name" : "autoAllocationFlag",
       "in" : "query",
       "required" : false,
@@ -73394,12 +75172,6 @@
       "required" : false,
       "type" : "string",
       "description" : "出院开始时间"
-    }, {
-      "name" : "startVisitDtime",
-      "in" : "query",
-      "required" : false,
-      "type" : "string",
-      "description" : "就诊开始时间"
     } ]
   }, {
     "path" : "/api/v1/app_record_qc/emr_qc_team_task_bill/query/by_example",
@@ -76164,6 +77936,62 @@
     "summary" : "4168-3801-01:查询门诊患者同步数量",
     "description" : "",
     "tags" : [ "业务态：病历质控病历薄" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputAO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputAO"
+    } ]
+  }, {
+    "path" : "/api/v1/app_record_qc/outpatient_emr_template/query/by_example",
+    "method" : "POST",
+    "operationId" : "4168-1501-01_15",
+    "summary" : "4168-1501-01:根据监控类型查询病历模板(仅门诊)",
+    "description" : "",
+    "tags" : [ "业务态：住院病历模板业务" ],
     "parameters" : [ {
       "name" : "W-FLOW",
       "in" : "header",
@@ -80188,6 +82016,62 @@
       "description" : "inputDTO"
     } ]
   }, {
+    "path" : "/api/v1/biz_gateway/record_emr/emr_image/self_service_get/by_id",
+    "method" : "POST",
+    "operationId" : "4194-7070-01",
+    "summary" : "4194-7070-01:查询病历图片（自助机专用，更新病历预览状态）",
+    "description" : "获取病历生成的pdf路径地址，pdf存放在文件服务器，返回的为相对路径，前面增加portal的ip地址为完整路径",
+    "tags" : [ "业务数据网关--病历查询" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
     "path" : "/api/v1/biz_gateway/record_emr/emr_monitor/query/by_encounter_id",
     "method" : "POST",
     "operationId" : "4194-7033-01",
@@ -82935,7 +84819,7 @@
     "path" : "/api/v1/emg_emr/temporary_data/query/by_encounter_id",
     "method" : "POST",
     "operationId" : "queryEmgEmrTemporaryDataByEncounterIdUsingPOST",
-    "summary" : "根据就诊id查询临时数据",
+    "summary" : "根据就诊id查询临时数据（仅适用急诊病历数据）",
     "description" : "",
     "tags" : [ "急诊病历结构化数据接口" ],
     "parameters" : [ {
@@ -83602,6 +85486,86 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/emg_emr/with_opt_emr_temporary_data/query/by_encounter_id",
+    "method" : "POST",
+    "operationId" : "queryEmrStructDataByEncounterIdsUsingPOST",
+    "summary" : "根据就诊id查询临时数据（适用急诊+门诊）",
+    "description" : "",
+    "tags" : [ "急诊病历结构化数据接口" ],
+    "parameters" : [ {
+      "name" : "aksoExtMap",
+      "in" : "query",
+      "required" : false,
+      "type" : "object",
+      "description" : "扩展属性.用作额外数据传递使用"
+    }, {
+      "name" : "encounterId",
+      "in" : "query",
+      "required" : false,
+      "type" : "integer",
+      "description" : "参数名称：急诊id"
+    }, {
+      "name" : "hospitalAreaId",
+      "in" : "query",
+      "required" : false,
+      "type" : "integer",
+      "description" : "院区ID"
+    }, {
+      "name" : "hospitalSOID",
+      "in" : "query",
+      "required" : false,
+      "type" : "integer",
+      "description" : "SaaS模式或者总分院模式下医院的租户ID,如果非医院，也可传入集团ID"
+    }, {
+      "name" : "soid",
+      "in" : "query",
+      "required" : false,
+      "type" : "array",
+      "description" : "SaaS模式或者总分院模式下医院的租户ID,读取使用此属性,写入操作使用hospitalSOID,保证至少一个有值"
+    }, {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
     } ]
   }, {
     "path" : "/api/v1/emr/qc/all_menu_permission/query/by_system_id",
@@ -101468,6 +103432,62 @@
       "description" : "emrCurrentEncQueryInput"
     } ]
   }, {
+    "path" : "/api/v1/record_emr/emr_set/query/by_encounter_ids",
+    "method" : "POST",
+    "operationId" : "2162-0236-01",
+    "summary" : "2162-0236-01:根据就诊ID列表获取病历记录",
+    "description" : "该接口用于查询病历记录 \n对应表名：\n<b style='color: red;'>EMR_SET</b>",
+    "tags" : [ "电子病历查询业务" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "encounterIdsInputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "encounterIdsInputDTO"
+    } ]
+  }, {
     "path" : "/api/v1/record_emr/emr_set/query/by_example",
     "method" : "POST",
     "operationId" : "2162-0221-01",
@@ -109612,6 +111632,62 @@
       "description" : "inputDTO"
     } ]
   }, {
+    "path" : "/api/v1/record_mdm/outp_trtip_data_element_mapping/query/by_example",
+    "method" : "POST",
+    "operationId" : "1161-1502-07",
+    "summary" : "1161-1502-07:查询信息页数据元字段映射列表",
+    "description" : "该接口用于查询信息页数据元字段映射列表 \n对应表名：\n<b style='color: red;'>OUTP_TRTIP_DATA_ELEMENT_MAPPING</b>\n",
+    "tags" : [ "知识态：数据元与患者字段映射" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
     "path" : "/api/v1/record_mdm/rhb_fabric/add",
     "method" : "POST",
     "operationId" : "1161-1801-01",
@@ -113532,6 +115608,62 @@
       "description" : "inputAO"
     } ]
   }, {
+    "path" : "/api/v2/app_record_cis_outpatient_emr/emr_interface_value/get",
+    "method" : "POST",
+    "operationId" : "queryInterfaceValueV2UsingPOST",
+    "summary" : "查询单个接口值，返回值为具体的值",
+    "description" : "",
+    "tags" : [ "知识态：缺省值接口" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputAO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputAO"
+    } ]
+  }, {
     "path" : "/api/v2/app_record_cis_outpatient_emr/emr_print/360cdr_pdf/add",
     "method" : "POST",
     "operationId" : "4162-1105-01",
@@ -113642,6 +115774,62 @@
       "required" : true,
       "type" : "object",
       "description" : "emrSectionSearchParamInputAO"
+    } ]
+  }, {
+    "path" : "/api/v2/app_record_cis_outpatient_emr/emr_set/query/by_example",
+    "method" : "POST",
+    "operationId" : "4162-0308-02",
+    "summary" : "4162-0308-02:查询历史就诊病历（切换历史库）",
+    "description" : "该接口用于查询病历记录\n对应表名：\n<b style='color: red;'>EMR_SET</b>\n",
+    "tags" : [ "业务态：患者病历查询" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputAO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputAO"
     } ]
   }, {
     "path" : "/api/v2/app_record_cis_outpatient_emr/emr_set_base/query/by_example",
@@ -115114,7 +117302,7 @@
   }, {
     "path" : "/api/v2/app_record_qc/emr_qc_bill/running_qc_reports/export",
     "method" : "POST",
-    "operationId" : "4168-1839-01_10",
+    "operationId" : "4168-1839-01_11",
     "summary" : "4168-1839-01:运行质控记录报表查询导出V2",
     "description" : "",
     "tags" : [ "业务态：病历质控单" ],
@@ -115170,7 +117358,7 @@
   }, {
     "path" : "/api/v2/app_record_qc/emr_qc_bill/running_qc_reports/query",
     "method" : "POST",
-    "operationId" : "4168-1839-01_17",
+    "operationId" : "4168-1839-01_18",
     "summary" : "4168-1839-01:运行质控记录报表查询V2",
     "description" : "",
     "tags" : [ "业务态：病历质控单" ],
@@ -118024,6 +120212,62 @@
       "description" : "inputDTO"
     } ]
   }, {
+    "path" : "/api/v2/biz_gateway/emg_emr/emr_section/query/by_emergency_id",
+    "method" : "POST",
+    "operationId" : "4194-7140-02",
+    "summary" : "4194-7140-02:根据急诊id和指定的段落概念id,查询最新的段落内容",
+    "description" : "",
+    "tags" : [ "业务数据esb网关--急诊病历第三方接口调用" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
     "path" : "/api/v2/biz_gateway/emg_emr/emr_section_newly/query/by_emergency_id",
     "method" : "POST",
     "operationId" : "4194-7129-02",
@@ -118869,6 +121113,62 @@
     "operationId" : "4194-9013-02",
     "summary" : "4194-9013-02:根据emrSetId集合查询病历内容（万能接口）",
     "description" : "",
+    "tags" : [ "业务数据esb网关--门诊病历第三方接口调用" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v2/biz_gateway/record_emr/emr_image/self_service_get/by_id",
+    "method" : "POST",
+    "operationId" : "getSelfServiceEmrImageUsingPOST",
+    "summary" : "查询病历图片（自助机专用，更新病历预览状态）",
+    "description" : "获取病历生成的pdf路径地址，pdf存放在文件服务器，返回的为相对路径，前面增加portal的ip地址为完整路径",
     "tags" : [ "业务数据esb网关--门诊病历第三方接口调用" ],
     "parameters" : [ {
       "name" : "W-FLOW",
@@ -120264,6 +122564,62 @@
       "description" : "emrGetRecordDetailInputDTO"
     } ]
   }, {
+    "path" : "/api/v2/record_emr/emr/get_self/by_id",
+    "method" : "POST",
+    "operationId" : "2162-0242-01",
+    "summary" : "2162-0242-01:自助机专用-获取电子病历结构明细版本并更新病历预览标志",
+    "description" : "该接口用于获取电子病历明细信息 \n对应表名：\n<b style='color: red;'>EMR_RECORD</b>\n<b style='color: red;'>EMR_SET</b>\n<b style='color: red;'>EMR_SECTION</b>\n<b style='color: red;'>EMR_ONTOLOGY</b>\n<b style='color: red;'>EM",
+    "tags" : [ "电子病历查询业务" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
     "path" : "/api/v2/record_emr/emr_set/query/by_example",
     "method" : "POST",
     "operationId" : "2162-0229-01",
@@ -121046,6 +123402,62 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v3/app_record_cis_outpatient_emr/emr/get/by_id",
+    "method" : "POST",
+    "operationId" : "4162-0209-03",
+    "summary" : "4162-0209-03:获取患者病历详情（切换历史库查询）",
+    "description" : "对应表名：\n<b style='color: red;'>EMR_RECORD</b>\n<b style='color: red;'>EMR_SECTION</b>\n<b style='color: red;'>EMR_ONTOLOGY</b>\n<b style='color: red;'>EMR_ENTRY</b>\n<b style='color: red;'>EMR_ENTRY_PROPERT",
+    "tags" : [ "业务态：患者病历查询" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "queryInputAO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "queryInputAO"
     } ]
   }, {
     "path" : "/api/v3/app_record_cis_outpatient_emr/emr/signoff",
@@ -121889,6 +124301,6 @@
     } ]
   } ],
   "group" : "winning-winex-emr-outp-aaio",
-  "sourceUrl" : "http://172.16.9.114:9580/v2/api-docs?group=winning-winex-emr-outp-aaio",
-  "contentHash" : "89a0ac24af27a6af"
+  "sourceUrl" : "http://172.16.7.105:9580/v2/api-docs?group=winning-winex-emr-outp-aaio",
+  "contentHash" : "070f202fe451d981"
 }

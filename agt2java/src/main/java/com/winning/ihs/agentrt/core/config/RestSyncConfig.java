@@ -19,6 +19,12 @@ public class RestSyncConfig {
     private List<String> includePartitions = new ArrayList<>();
     /** 排除的 Swagger group 名称，默认排除框架内置分组 */
     private List<String> excludeGroups = new ArrayList<>(List.of("ccp.server", "winex.appfw"));
+    /** 同步 HTTP 是否经 ssh2port 本地转发（需配合 rest.consul 与 tunnels.yml） */
+    private boolean useForward = false;
+    /** 转发目标主机，默认 127.0.0.1 */
+    private String forwardHost = "127.0.0.1";
+    /** tunnels.yml 路径；空则自动查找 workspace/devops/scripts/ssh2port/tunnels.yml */
+    private String forwardTunnelsFile = "";
 
     public boolean isEnabled() { return enabled; }
     public void setEnabled(boolean enabled) { this.enabled = enabled; }
@@ -43,5 +49,15 @@ public class RestSyncConfig {
     public List<String> getExcludeGroups() { return excludeGroups; }
     public void setExcludeGroups(List<String> excludeGroups) {
         this.excludeGroups = excludeGroups != null ? excludeGroups : new ArrayList<>();
+    }
+    public boolean isUseForward() { return useForward; }
+    public void setUseForward(boolean useForward) { this.useForward = useForward; }
+    public String getForwardHost() { return forwardHost; }
+    public void setForwardHost(String forwardHost) {
+        this.forwardHost = forwardHost != null ? forwardHost : "127.0.0.1";
+    }
+    public String getForwardTunnelsFile() { return forwardTunnelsFile; }
+    public void setForwardTunnelsFile(String forwardTunnelsFile) {
+        this.forwardTunnelsFile = forwardTunnelsFile != null ? forwardTunnelsFile : "";
     }
 }

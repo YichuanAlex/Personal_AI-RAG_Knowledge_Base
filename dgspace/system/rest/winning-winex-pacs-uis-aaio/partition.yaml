@@ -1,0 +1,15 @@
+apiVersion: agentrt.rest-partition/v1
+code: winning-winex-pacs-uis-aaio
+regFrom: winning-winex-pacs-uis-aaio
+instanceSerials: [219]
+gatewayPrefix: ""
+swaggerPath: /v2/api-docs
+summary: ""
+enabled: false
+endpoint:
+  address: 172.16.9.66
+  port: 9410
+  serviceId: winning-winex-pacs-uis-aaio-172-16-9-66-9410
+  syncedAt: 2026-06-13T03:50:02.738331Z
+consulServices:
+  - winning-winex-pacs-uis-aaio

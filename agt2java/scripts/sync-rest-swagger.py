@@ -26,9 +26,6 @@ SWAGGER_PATH = "/v2/api-docs"
 SWAGGER_RESOURCES_PATH = "/swagger-resources"
 CONNECT_TIMEOUT = 8
 READ_TIMEOUT = 120
-MAX_SAVE_BYTES = 8 * 1024 * 1024  # 单文件超过 8MB 则只存摘要
-
-
 def load_partition(path: Path) -> dict:
     data: dict = {}
     consul_services: list[str] = []
@@ -260,8 +257,6 @@ def sync_partition(code: str, part: dict, partition_file: Path) -> dict:
             continue
         fetched_groups[gname] = doc
         raw = json.dumps(doc, ensure_ascii=False)
-        if len(raw.encode()) <= MAX_SAVE_BYTES:
-            (groups_dir / f"{gname}.swagger.json").write_text(raw, encoding="utf-8")
         summary = swagger_summary(doc)
         summary["group"] = gname
         summary["sourceUrl"] = f"http://{base}{path}"

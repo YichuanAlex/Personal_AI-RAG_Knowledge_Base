@@ -1,170 +1,226 @@
 apiVersion: agentrt.rest-partitions/v1
 consul:
-  host: 172.16.9.104
+  host: 172.16.7.104
   port: 8500
-  datacenter: winex-dc1
-  discoveredAt: "2026-06-12"
-  totalConsulServiceNames: 213
-  totalDeployPartitions: 23
+  datacenter: dc1
+  discoveredAt: "2026-06-13"
+  totalConsulServiceNames: 274
+  totalDeployPartitions: 31
 partitions:
-  - code: unknown
-    regFrom: unknown
-    instanceSerials: [7, 17]
+  - code: winning-ias-biz-gateway-his-aaio
+    regFrom: winning-ias-biz-gateway-his-aaio
+    instanceSerials: [158, 258, 1019968]
     consulServiceCount: 2
-    configFile: rest/unknown/partition.yaml
+    configFile: rest/winning-ias-biz-gateway-his-aaio/partition.yaml
     enabled: false
     summary: ""
-  - code: winning-dmts-masterdata-usage-statistics
-    regFrom: winning-dmts-masterdata-usage-statistics
-    instanceSerials: [23]
-    consulServiceCount: 1
-    configFile: rest/winning-dmts-masterdata-usage-statistics/partition.yaml
-    enabled: false
-    summary: ""
-  - code: winning-ipt-his-outp-pbc
-    regFrom: winning-ipt-his-outp-pbc
-    instanceSerials: [1531]
-    consulServiceCount: 4
-    configFile: rest/winning-ipt-his-outp-pbc/partition.yaml
+  - code: winning-saas-aaio
+    regFrom: winning-saas-aaio
+    instanceSerials: [175]
+    consulServiceCount: 2
+    configFile: rest/winning-saas-aaio/partition.yaml
     enabled: false
     summary: ""
   - code: winning-winex-bmts-integration-aaio
     regFrom: winning-winex-bmts-integration-aaio
-    instanceSerials: [292]
+    instanceSerials: [255]
     consulServiceCount: 30
     configFile: rest/winning-winex-bmts-integration-aaio/partition.yaml
     enabled: false
     summary: ""
   - code: winning-winex-emr-outp-aaio
     regFrom: winning-winex-emr-outp-aaio
-    instanceSerials: [21]
-    consulServiceCount: 15
+    instanceSerials: [185, 1006971]
+    consulServiceCount: 19
     configFile: rest/winning-winex-emr-outp-aaio/partition.yaml
+    enabled: false
+    summary: ""
+  - code: winning-winex-encounter-basic-aaio
+    regFrom: winning-winex-encounter-basic-aaio
+    instanceSerials: [159, 260]
+    consulServiceCount: 6
+    configFile: rest/winning-winex-encounter-basic-aaio/partition.yaml
+    enabled: false
+    summary: ""
+  - code: winning-winex-finance-inp-aaio
+    regFrom: winning-winex-finance-inp-aaio
+    instanceSerials: [161, 261]
+    consulServiceCount: 9
+    configFile: rest/winning-winex-finance-inp-aaio/partition.yaml
+    enabled: false
+    summary: ""
+  - code: winning-winex-finance-insurance-aaio
+    regFrom: winning-winex-finance-insurance-aaio
+    instanceSerials: [162, 265]
+    consulServiceCount: 5
+    configFile: rest/winning-winex-finance-insurance-aaio/partition.yaml
+    enabled: false
+    summary: ""
+  - code: winning-winex-finance-outp-aaio
+    regFrom: winning-winex-finance-outp-aaio
+    instanceSerials: [164, 262]
+    consulServiceCount: 4
+    configFile: rest/winning-winex-finance-outp-aaio/partition.yaml
     enabled: false
     summary: ""
   - code: winning-winex-his-config-pbc
     regFrom: winning-winex-his-config-pbc
-    instanceSerials: [9]
+    instanceSerials: [171]
     consulServiceCount: 11
     configFile: rest/winning-winex-his-config-pbc/partition.yaml
     enabled: false
     summary: ""
+  - code: winning-winex-his-middle-basic-aaio
+    regFrom: winning-winex-his-middle-basic-aaio
+    instanceSerials: [165, 259]
+    consulServiceCount: 6
+    configFile: rest/winning-winex-his-middle-basic-aaio/partition.yaml
+    enabled: false
+    summary: ""
   - code: winning-winex-integration-pbc
     regFrom: winning-winex-integration-pbc
-    instanceSerials: [16]
+    instanceSerials: [170]
     consulServiceCount: 8
     configFile: rest/winning-winex-integration-pbc/partition.yaml
     enabled: false
     summary: ""
   - code: winning-winex-ipt-biz-gateway-pbc
     regFrom: winning-winex-ipt-biz-gateway-pbc
-    instanceSerials: [1522]
+    instanceSerials: [69, 264]
     consulServiceCount: 6
     configFile: rest/winning-winex-ipt-biz-gateway-pbc/partition.yaml
     enabled: false
     summary: ""
   - code: winning-winex-ipt-charting-pbc
     regFrom: winning-winex-ipt-charting-pbc
-    instanceSerials: [1524]
+    instanceSerials: [254, 152]
     consulServiceCount: 8
     configFile: rest/winning-winex-ipt-charting-pbc/partition.yaml
     enabled: false
     summary: ""
   - code: winning-winex-ipt-emr-pbc
     regFrom: winning-winex-ipt-emr-pbc
-    instanceSerials: [1526]
-    consulServiceCount: 13
+    instanceSerials: [1017310, 1027964, 253, 153]
+    consulServiceCount: 15
     configFile: rest/winning-winex-ipt-emr-pbc/partition.yaml
-    enabled: false
-    summary: ""
-  - code: winning-winex-ipt-fhir-his-pbc
-    regFrom: winning-winex-ipt-fhir-his-pbc
-    instanceSerials: [1523]
-    consulServiceCount: 5
-    configFile: rest/winning-winex-ipt-fhir-his-pbc/partition.yaml
     enabled: false
     summary: ""
   - code: winning-winex-ipt-medical-pbc
     regFrom: winning-winex-ipt-medical-pbc
-    instanceSerials: [32]
+    instanceSerials: [154]
     consulServiceCount: 8
     configFile: rest/winning-winex-ipt-medical-pbc/partition.yaml
     enabled: false
     summary: ""
   - code: winning-winex-ipt-pbc
     regFrom: winning-winex-ipt-pbc
-    instanceSerials: [1527]
+    instanceSerials: [252, 155]
     consulServiceCount: 11
     configFile: rest/winning-winex-ipt-pbc/partition.yaml
     enabled: false
     summary: ""
   - code: winning-winex-ipt-std-fhir-pbc
     regFrom: winning-winex-ipt-std-fhir-pbc
-    instanceSerials: [14]
+    instanceSerials: [57]
     consulServiceCount: 4
     configFile: rest/winning-winex-ipt-std-fhir-pbc/partition.yaml
     enabled: false
     summary: ""
   - code: winning-winex-ipt-ward-pbc
     regFrom: winning-winex-ipt-ward-pbc
-    instanceSerials: [1525]
+    instanceSerials: [251, 156]
     consulServiceCount: 25
     configFile: rest/winning-winex-ipt-ward-pbc/partition.yaml
     enabled: false
     summary: ""
+  - code: winning-winex-material-basic-aaio
+    regFrom: winning-winex-material-basic-aaio
+    instanceSerials: [166, 263]
+    consulServiceCount: 15
+    configFile: rest/winning-winex-material-basic-aaio/partition.yaml
+    enabled: false
+    summary: ""
   - code: winning-winex-mras-aaio
     regFrom: winning-winex-mras-aaio
-    instanceSerials: [1530]
+    instanceSerials: [167]
     consulServiceCount: 13
     configFile: rest/winning-winex-mras-aaio/partition.yaml
     enabled: false
     summary: ""
+  - code: winning-winex-ophthalmology-aaio
+    regFrom: winning-winex-ophthalmology-aaio
+    instanceSerials: [1234]
+    consulServiceCount: 2
+    configFile: rest/winning-winex-ophthalmology-aaio/partition.yaml
+    enabled: false
+    summary: ""
   - code: winning-winex-outpatient-aaio
     regFrom: winning-winex-outpatient-aaio
-    instanceSerials: [15]
+    instanceSerials: [62, 173]
     consulServiceCount: 12
     configFile: rest/winning-winex-outpatient-aaio/partition.yaml
     enabled: false
     summary: ""
   - code: winning-winex-pacs-aaio
     regFrom: winning-winex-pacs-aaio
-    instanceSerials: [57]
+    instanceSerials: [188]
     consulServiceCount: 1
     configFile: rest/winning-winex-pacs-aaio/partition.yaml
     enabled: false
     summary: ""
+  - code: winning-winex-pacs-eis-aaio
+    regFrom: winning-winex-pacs-eis-aaio
+    instanceSerials: [194]
+    consulServiceCount: 1
+    configFile: rest/winning-winex-pacs-eis-aaio/partition.yaml
+    enabled: false
+    summary: ""
+  - code: winning-winex-pacs-screen
+    regFrom: winning-winex-pacs-screen
+    instanceSerials: [189]
+    consulServiceCount: 1
+    configFile: rest/winning-winex-pacs-screen/partition.yaml
+    enabled: false
+    summary: ""
+  - code: winning-winex-pacs-uis-aaio
+    regFrom: winning-winex-pacs-uis-aaio
+    instanceSerials: [219]
+    consulServiceCount: 1
+    configFile: rest/winning-winex-pacs-uis-aaio/partition.yaml
+    enabled: false
+    summary: ""
   - code: winning-winex-perinatal-ipt-aaio
     regFrom: winning-winex-perinatal-ipt-aaio
-    instanceSerials: [1516]
+    instanceSerials: [157]
     consulServiceCount: 5
     configFile: rest/winning-winex-perinatal-ipt-aaio/partition.yaml
     enabled: false
     summary: ""
   - code: winning-winex-person-basic-aaio
     regFrom: winning-winex-person-basic-aaio
-    instanceSerials: [1538]
+    instanceSerials: [232]
     consulServiceCount: 19
     configFile: rest/winning-winex-person-basic-aaio/partition.yaml
     enabled: false
     summary: ""
   - code: winning-winex-specialized-aaio
     regFrom: winning-winex-specialized-aaio
-    instanceSerials: [20]
+    instanceSerials: [186]
     consulServiceCount: 9
     configFile: rest/winning-winex-specialized-aaio/partition.yaml
     enabled: false
     summary: ""
   - code: winning-winex-tmts-aaio
     regFrom: winning-winex-tmts-aaio
-    instanceSerials: [12]
+    instanceSerials: [168]
     consulServiceCount: 2
     configFile: rest/winning-winex-tmts-aaio/partition.yaml
     enabled: false
     summary: ""
   - code: winning-winex-triage-aaio
     regFrom: winning-winex-triage-aaio
-    instanceSerials: [6]
-    consulServiceCount: 8
+    instanceSerials: [187]
+    consulServiceCount: 7
     configFile: rest/winning-winex-triage-aaio/partition.yaml
     enabled: false
     summary: ""

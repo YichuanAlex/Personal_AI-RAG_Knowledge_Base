@@ -1,0 +1,36 @@
+[ {
+  "name" : "ccp.server",
+  "url" : "/v2/api-docs?group=ccp.server",
+  "swaggerVersion" : "2.0",
+  "location" : "/v2/api-docs?group=ccp.server"
+}, {
+  "name" : "default",
+  "url" : "/v2/api-docs",
+  "swaggerVersion" : "2.0",
+  "location" : "/v2/api-docs"
+}, {
+  "name" : "winex.appfw",
+  "url" : "/v2/api-docs?group=winex.appfw",
+  "swaggerVersion" : "2.0",
+  "location" : "/v2/api-docs?group=winex.appfw"
+}, {
+  "name" : "winning-bmts-his-datacenter",
+  "url" : "/v2/api-docs?group=winning-bmts-his-datacenter",
+  "swaggerVersion" : "2.0",
+  "location" : "/v2/api-docs?group=winning-bmts-his-datacenter"
+}, {
+  "name" : "winning-coordinator-plugin-finance",
+  "url" : "/v2/api-docs?group=winning-coordinator-plugin-finance",
+  "swaggerVersion" : "2.0",
+  "location" : "/v2/api-docs?group=winning-coordinator-plugin-finance"
+}, {
+  "name" : "winning-winex-finance-hlc",
+  "url" : "/v2/api-docs?group=winning-winex-finance-hlc",
+  "swaggerVersion" : "2.0",
+  "location" : "/v2/api-docs?group=winning-winex-finance-hlc"
+}, {
+  "name" : "winning-winex-his-scriptcenter",
+  "url" : "/v2/api-docs?group=winning-winex-his-scriptcenter",
+  "swaggerVersion" : "2.0",
+  "location" : "/v2/api-docs?group=winning-winex-his-scriptcenter"
+} ]

@@ -5,11 +5,11 @@
     "version" : "1.0",
     "title" : "Winning Doc"
   },
-  "host" : "172.16.9.105:9690",
+  "host" : "172.16.6.60:9690",
   "basePath" : "/",
-  "pathCount" : 2712,
-  "operationCount" : 2718,
-  "tagCount" : 369,
+  "pathCount" : 2740,
+  "operationCount" : 2746,
+  "tagCount" : 370,
   "tags" : [ {
     "name" : "API信息-MAS-api接口信息",
     "description" : "Ser Api Info Controller Impl"
@@ -6696,6 +6696,62 @@
       "description" : "inpuDTO"
     } ]
   }, {
+    "path" : "/api/v1/app_base_mdm/basicDataAttributes/updateStatus",
+    "method" : "POST",
+    "operationId" : "4010-1006-01",
+    "summary" : "4010-1006-01:更新扩展属性状态",
+    "description" : "更新扩展属性启用/停用状态",
+    "tags" : [ "基础配置-前台-扩展属性" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
     "path" : "/api/v1/app_base_mdm/bind_business_unit/query/by_example",
     "method" : "POST",
     "operationId" : "4010-4003-01",
@@ -10212,6 +10268,62 @@
       "description" : "mvcInputDTO"
     } ]
   }, {
+    "path" : "/api/v1/app_base_mdm/business_unit_excel/query/by_example",
+    "method" : "POST",
+    "operationId" : "4010-4121-01",
+    "summary" : "4010-4121-01:导出业务单元数据",
+    "description" : "导出业务单元数据到Excel",
+    "tags" : [ "基础配置-前台-组织-业务单元" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
     "path" : "/api/v1/app_base_mdm/business_unit_mapping/search",
     "method" : "POST",
     "operationId" : "4010-4052-01",
@@ -13056,10 +13168,122 @@
       "description" : "idMvcInputDTO"
     } ]
   }, {
+    "path" : "/api/v1/app_base_mdm/cli_diag/export/all",
+    "method" : "POST",
+    "operationId" : "exportAllCliDiagUsingPOST",
+    "summary" : "全选导出临床诊断数据",
+    "description" : "根据查询条件全选导出临床诊断Excel",
+    "tags" : [ "基础配置-前台-临床诊断" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/app_base_mdm/cli_diag/export/selected",
+    "method" : "POST",
+    "operationId" : "exportSelectedCliDiagUsingPOST",
+    "summary" : "勾选导出临床诊断数据",
+    "description" : "根据前端勾选的诊断数据导出Excel",
+    "tags" : [ "基础配置-前台-临床诊断" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
     "path" : "/api/v1/app_base_mdm/cli_diag/get",
     "method" : "POST",
     "operationId" : "4010-5078-01",
-    "summary" : "4010-5078-01:获取单个临床诊断信息",
+    "summary" : "4010-5078-01:获取单个临床诊断信息11",
     "description" : "",
     "tags" : [ "基础配置-前台-临床诊断" ],
     "parameters" : [ {
@@ -13222,6 +13446,62 @@
       "required" : true,
       "type" : "object",
       "description" : "syncMvcDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/app_base_mdm/cli_diag/validate_cli_diag_no",
+    "method" : "POST",
+    "operationId" : "4010-5105-01",
+    "summary" : "4010-5105-01:校验临床诊断编码是否重复",
+    "description" : "",
+    "tags" : [ "基础配置-前台-临床诊断" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
     } ]
   }, {
     "path" : "/api/v1/app_base_mdm/cli_diag_category/query",
@@ -13560,6 +13840,386 @@
     "summary" : "4010-5091-01:下载临床诊断Excel模板",
     "description" : "下载临床诊断Excel模板",
     "tags" : [ "基础配置-前台-临床诊断" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    } ]
+  }, {
+    "path" : "/api/v1/app_base_mdm/cli_diag_group/add",
+    "method" : "POST",
+    "operationId" : "4010-5099-01",
+    "summary" : "4010-5099-01:新增临床诊断组合",
+    "description" : "",
+    "tags" : [ "基础配置-前台-临床诊断组合" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "request",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "request"
+    } ]
+  }, {
+    "path" : "/api/v1/app_base_mdm/cli_diag_group/delete",
+    "method" : "POST",
+    "operationId" : "4010-5101-01",
+    "summary" : "4010-5101-01:删除临床诊断组合",
+    "description" : "",
+    "tags" : [ "基础配置-前台-临床诊断组合" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "request",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "request"
+    } ]
+  }, {
+    "path" : "/api/v1/app_base_mdm/cli_diag_group/edit",
+    "method" : "POST",
+    "operationId" : "4010-5100-01",
+    "summary" : "4010-5100-01:编辑临床诊断组合",
+    "description" : "",
+    "tags" : [ "基础配置-前台-临床诊断组合" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "request",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "request"
+    } ]
+  }, {
+    "path" : "/api/v1/app_base_mdm/cli_diag_group/query/by_cli_diag_id",
+    "method" : "POST",
+    "operationId" : "4010-5098-01",
+    "summary" : "4010-5098-01:按主诊断ID查询组合配置",
+    "description" : "",
+    "tags" : [ "基础配置-前台-临床诊断组合" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "request",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "request"
+    } ]
+  }, {
+    "path" : "/api/v1/app_base_mdm/cli_diag_group_excel_data/upload",
+    "method" : "POST",
+    "operationId" : "4010-5102-01",
+    "summary" : "4010-5102-01:上传Excel批量导入临床诊断组合配置",
+    "description" : "",
+    "tags" : [ "基础配置-前台-临床诊断组合" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "request",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "request"
+    } ]
+  }, {
+    "path" : "/api/v1/app_base_mdm/cli_diag_group_excel_error/download",
+    "method" : "POST",
+    "operationId" : "4010-5104-01",
+    "summary" : "4010-5104-01:下载导入错误明细Excel",
+    "description" : "",
+    "tags" : [ "基础配置-前台-临床诊断组合" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    } ]
+  }, {
+    "path" : "/api/v1/app_base_mdm/cli_diag_group_excel_template/download",
+    "method" : "POST",
+    "operationId" : "4010-5103-01",
+    "summary" : "4010-5103-01:下载临床诊断组合配置导入模板",
+    "description" : "",
+    "tags" : [ "基础配置-前台-临床诊断组合" ],
     "parameters" : [ {
       "name" : "W-FLOW",
       "in" : "header",
@@ -24522,7 +25182,7 @@
   }, {
     "path" : "/api/v1/app_base_mdm/external_org/seq_no/update",
     "method" : "POST",
-    "operationId" : "4010-4121-01",
+    "operationId" : "4010-4121-01_1",
     "summary" : "4010-4121-01:修改外部医疗机构序号",
     "description" : "",
     "tags" : [ "基础配置-前台-组织-外部医疗机构" ],
@@ -26594,6 +27254,62 @@
     "summary" : "医院组sdk验证",
     "description" : "",
     "tags" : [ "基础配置-前台-缓存查询" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/app_base_mdm/image/compress",
+    "method" : "POST",
+    "operationId" : "compressImageUsingPOST",
+    "summary" : "图片压缩",
+    "description" : "根据指定大小压缩图片，返回base64编码",
+    "tags" : [ "基础配置-前台-员工信息" ],
     "parameters" : [ {
       "name" : "W-FLOW",
       "in" : "header",
@@ -38532,6 +39248,118 @@
       "description" : "inputDTO"
     } ]
   }, {
+    "path" : "/api/v1/app_base_mdm/organization/temp_auth/query",
+    "method" : "POST",
+    "operationId" : "4010-4124-01",
+    "summary" : "4010-4124-01:查询临时授权配置",
+    "description" : "查询医院账号密码登录方式临时授权配置",
+    "tags" : [ "基础配置-前台-组织" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/app_base_mdm/organization/temp_auth/save",
+    "method" : "POST",
+    "operationId" : "4010-4123-01",
+    "summary" : "4010-4123-01:保存临时授权配置",
+    "description" : "保存医院账号密码登录方式临时授权配置",
+    "tags" : [ "基础配置-前台-组织" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
     "path" : "/api/v1/app_base_mdm/organization_excel_error/download",
     "method" : "POST",
     "operationId" : "downloadExcelErrorUsingPOST_5",
@@ -39034,6 +39862,62 @@
     "method" : "POST",
     "operationId" : "1010-3018-01",
     "summary" : "1010-3018-01:根据userId和菜单Id获取用户的页面元素",
+    "description" : "",
+    "tags" : [ "基础配置-前台-用户聚合权限" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "pageElementQueryByExampleMvcInputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "pageElementQueryByExampleMvcInputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/app_base_mdm/page_element_permission/query/by_user_id_and_menu_id_with_invisible",
+    "method" : "POST",
+    "operationId" : "1010-3091-01_1",
+    "summary" : "1010-3091-01:根据userId和菜单Id获取用户的页面元素（包含不可见元素）",
     "description" : "",
     "tags" : [ "基础配置-前台-用户聚合权限" ],
     "parameters" : [ {
@@ -39984,7 +40868,7 @@
   }, {
     "path" : "/api/v1/app_base_mdm/parameter/cache/refresh",
     "method" : "POST",
-    "operationId" : "4010-1006-01",
+    "operationId" : "4010-1006-01_1",
     "summary" : "4010-1006-01:刷新参数Redis缓存",
     "description" : "接口描述：刷新参数Redis缓存",
     "tags" : [ "基础配置-前台-参数" ],
@@ -41440,7 +42324,7 @@
   }, {
     "path" : "/api/v1/app_base_mdm/parameter_config/save",
     "method" : "POST",
-    "operationId" : "4010-1006-01_1",
+    "operationId" : "4010-1006-01_2",
     "summary" : "4010-1006-01:保存单条参数配置",
     "description" : "接口描述：保存单条参数配置",
     "tags" : [ "基础配置-前台-参数" ],
@@ -45724,6 +46608,62 @@
       "required" : true,
       "type" : "object",
       "description" : "mvcInputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/app_base_mdm/sibling_org/query/by_hospital_soid",
+    "method" : "POST",
+    "operationId" : "4010-4122-01",
+    "summary" : "4010-4122-01:查询同级机构列表",
+    "description" : "根据hospitalSOID查询当前机构的同级机构列表",
+    "tags" : [ "基础配置-前台-组织" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
     } ]
   }, {
     "path" : "/api/v1/app_base_mdm/signature_pic_bg_color/remove",
@@ -67918,7 +68858,7 @@
   }, {
     "path" : "/api/v1/base_mdm/business_unit_corr/query",
     "method" : "POST",
-    "operationId" : "4010-4105-01_6",
+    "operationId" : "4010-4105-01_7",
     "summary" : "4010-4105-01:查询业务单元的关系（不支持查全部）-前台",
     "description" : "",
     "tags" : [ "基础配置-中台-组织-【公共】组织[外部可用]" ],
@@ -69202,6 +70142,62 @@
       "required" : true,
       "type" : "object",
       "description" : "excelDataDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/base_mdm/cli_diag_group/query/by_cli_diag_ids",
+    "method" : "POST",
+    "operationId" : "1010-5125-01",
+    "summary" : "1010-5125-01:根据主诊断ID列表批量查询组合配置",
+    "description" : "",
+    "tags" : [ "基础配置-中台-临床诊断-对外查询" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
     } ]
   }, {
     "path" : "/api/v1/base_mdm/cli_diag_one_oid/generate",
@@ -73670,10 +74666,122 @@
       "description" : "queryInputDTO"
     } ]
   }, {
+    "path" : "/api/v1/base_mdm/comprehensive/diagnosis_catalog_mapping/query",
+    "method" : "POST",
+    "operationId" : "queryDiagnosisCatalogMappingUsingPOST",
+    "summary" : "诊断目录对照映射查询-网关+SDK",
+    "description" : "",
+    "tags" : [ "基础配置-中台-映射-【内部】综合映射查询" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "queryInputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "queryInputDTO"
+    } ]
+  }, {
     "path" : "/api/v1/base_mdm/comprehensive/diagnosis_mapping/query",
     "method" : "POST",
     "operationId" : "queryDiagnosisMappingUsingPOST",
     "summary" : "临床诊断映射查询-网关+SDK",
+    "description" : "",
+    "tags" : [ "基础配置-中台-映射-【内部】综合映射查询" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "queryInputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "queryInputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/base_mdm/comprehensive/insurance_catalog_mapping/query",
+    "method" : "POST",
+    "operationId" : "queryInsuranceCatalogMappingUsingPOST",
+    "summary" : "医保目录对照映射查询-网关+SDK",
     "description" : "",
     "tags" : [ "基础配置-中台-映射-【内部】综合映射查询" ],
     "parameters" : [ {
@@ -74577,6 +75685,62 @@
     "operationId" : "1010-3034-01_3",
     "summary" : "1010-3034-01:根据用户Id（必选），菜单id（必选）查询元素(包含用户自身已选择的元素和对应角色的元素)-前台",
     "description" : "根据用户Id和菜单id查询元素",
+    "tags" : [ "基础配置-中台-权限-【内部】权限-用户聚合权限" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "ctrlPageElementAggQueryInputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "ctrlPageElementAggQueryInputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/base_mdm/ctrld_page_element/query/by_user_id_and_menu_id_with_invisible",
+    "method" : "POST",
+    "operationId" : "1010-3091-01_2",
+    "summary" : "1010-3091-01:根据用户Id（必选），菜单id（必选）查询元素(包含不可见元素)-前台",
+    "description" : "根据用户Id和菜单id查询元素（包含不可见）",
     "tags" : [ "基础配置-中台-权限-【内部】权限-用户聚合权限" ],
     "parameters" : [ {
       "name" : "W-FLOW",
@@ -83578,7 +84742,7 @@
   }, {
     "path" : "/api/v1/base_mdm/group/jt/query",
     "method" : "POST",
-    "operationId" : "4010-4105-01_8",
+    "operationId" : "4010-4105-01_9",
     "summary" : "4010-4105-01:查询集团化或者医院组",
     "description" : "",
     "tags" : [ "基础配置-中台-组织-【公共】组织[外部可用]" ],
@@ -84800,6 +85964,62 @@
       "required" : true,
       "type" : "object",
       "description" : "hospitalGroupInfoInputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/base_mdm/hospital_group_org/query/by_org_id",
+    "method" : "POST",
+    "operationId" : "4010-4105-01_6",
+    "summary" : "4010-4105-01:根据机构ID向上追溯医院组，返回医院组下所有医院及院区（未找到医院组则返回当前机构及子机构）",
+    "description" : "",
+    "tags" : [ "基础配置-中台-组织-【公共】组织[外部可用]" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
     } ]
   }, {
     "path" : "/api/v1/base_mdm/hospital_group_tree/query/by_org_id",
@@ -102697,7 +103917,7 @@
     "path" : "/api/v1/base_mdm/personalizedParamConfig/save",
     "method" : "POST",
     "operationId" : "1010-1013-01",
-    "summary" : "1010-1013-01:保存个人个性化设置(仅允许指定参数,'CL109')-外部",
+    "summary" : "1010-1013-01:保存个人个性化设置(仅允许指定参数,'CL109'|CON3712)-外部",
     "description" : "",
     "tags" : [ "基础配置-中台-参数-【内部】参数" ],
     "parameters" : [ {
@@ -118744,7 +119964,7 @@
   }, {
     "path" : "/api/v1/base_mdm/user_role/query/by_user_id",
     "method" : "POST",
-    "operationId" : "1010-3016-01_1",
+    "operationId" : "1010-3016-01_2",
     "summary" : "1010-3016-01:根据用户id查询角色（聚合用户角色、角色）-前台",
     "description" : "",
     "tags" : [ "基础配置-中台-权限-【内部】用户角色" ],
@@ -118796,6 +120016,62 @@
       "required" : true,
       "type" : "object",
       "description" : "userRoleByUserIdInputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/base_mdm/user_role/query/by_user_ids",
+    "method" : "POST",
+    "operationId" : "1010-3016-01_1",
+    "summary" : "1010-3016-01:根据用户id列表批量查询角色（聚合用户角色、角色）-网关",
+    "description" : "",
+    "tags" : [ "基础配置-中台-权限-【内部】用户角色" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "userRoleByUserIdsInputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "userRoleByUserIdsInputDTO"
     } ]
   }, {
     "path" : "/api/v1/base_mdm/user_role/update",
@@ -120056,8 +121332,8 @@
   }, {
     "path" : "/api/v1/base_mdm/value_set/update",
     "method" : "POST",
-    "operationId" : "1010-5121-01",
-    "summary" : "1010-5121-01:根据值集id修改值集（内部专用）-前台",
+    "operationId" : "1010-5028-01_1",
+    "summary" : "1010-5028-01:更新值(内部专用）-前台",
     "description" : "",
     "tags" : [ "基础配置-中台-术语-【内部】-术语[内部专用]" ],
     "parameters" : [ {
@@ -120103,11 +121379,11 @@
       "type" : "string",
       "description" : "X-SCENE"
     }, {
-      "name" : "inputDTO",
+      "name" : "valueSetModifyInputDTO",
       "in" : "body",
       "required" : true,
       "type" : "object",
-      "description" : "inputDTO"
+      "description" : "valueSetModifyInputDTO"
     } ]
   }, {
     "path" : "/api/v1/base_mdm/value_set/upload/excel_data",
@@ -141296,6 +142572,62 @@
       "description" : "parameterExtensionsDTO"
     } ]
   }, {
+    "path" : "/api/v2/app_base_mdm/param_items/get/by_group_id",
+    "method" : "POST",
+    "operationId" : "getParameterItemsListV2UsingPOST",
+    "summary" : "锁屏特制接口：根据groupId获取参数群组与参数聚合信息-V2版本（支持查询个人配置）",
+    "description" : "",
+    "tags" : [ "基础配置-前台-配置项APIs" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "queryParameterItemsByGroupIdReqDO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "queryParameterItemsByGroupIdReqDO"
+    } ]
+  }, {
     "path" : "/api/v2/app_base_mdm/parameter/get/by_param_id",
     "method" : "POST",
     "operationId" : "getParameterByParamIdUsingPOST",
@@ -143128,7 +144460,7 @@
   }, {
     "path" : "/api/v2/base_mdm/base_hospital/config/query",
     "method" : "POST",
-    "operationId" : "4010-4105-01_7",
+    "operationId" : "4010-4105-01_8",
     "summary" : "4010-4105-01:查询集团化基础医院配置",
     "description" : "",
     "tags" : [ "基础配置-中台-组织-【公共】组织[外部可用]" ],
@@ -145412,7 +146744,7 @@
   }, {
     "path" : "/api/v2/base_mdm/hospital_group/query/by_example",
     "method" : "POST",
-    "operationId" : "4010-4105-01_9",
+    "operationId" : "4010-4105-01_10",
     "summary" : "4010-4105-01:根据医院标识orgId(必填)查询医院信息列表,(sourceOrgFlag:98175查询其自身和所有下级；sourceOrgFlag:98176查询其自身和所有上级； null查询orgId所关联的所有上下级)-外部",
     "description" : "",
     "tags" : [ "基础配置-中台-组织-【公共】组织[外部可用]" ],
@@ -146528,6 +147860,62 @@
       "required" : true,
       "type" : "object",
       "description" : "ctrlPageElementQueryByExampleInputDTO"
+    } ]
+  }, {
+    "path" : "/api/v2/base_mdm/param_items/get/by_group_id",
+    "method" : "POST",
+    "operationId" : "getParamItemsByGroupIdV2UsingPOST",
+    "summary" : "根据参数群组ID，查询群组下面包含的参数配置项及全局值配置-前台-V2版本",
+    "description" : "",
+    "tags" : [ "基础配置-中台-参数-【内部】参数(群组)配置APIs" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "queryParameterItemsInputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "queryParameterItemsInputDTO"
     } ]
   }, {
     "path" : "/api/v2/base_mdm/parameter_all/query/by_app_menu_id",
@@ -152980,6 +154368,62 @@
       "description" : "inputDTO"
     } ]
   }, {
+    "path" : "/unauth/api/v2/base/login/sign/generate_input",
+    "method" : "POST",
+    "operationId" : "generateTicketInputUsingPOST",
+    "summary" : "生成免密登录ticket入参（工具接口）",
+    "description" : "",
+    "tags" : [ "基础框架-用户登录相关Api" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
     "path" : "/unauth/api/v2/base/login/sign/get/ticket",
     "method" : "POST",
     "operationId" : "getTicketBySignUsingPOST",
@@ -153204,6 +154648,118 @@
       "description" : "login"
     } ]
   }, {
+    "path" : "/unauth/api/v3/base/login/get/third_part",
+    "method" : "POST",
+    "operationId" : "getThirdPartyTokenUsingPOST",
+    "summary" : "授权模式:三方系统获取token",
+    "description" : "",
+    "tags" : [ "基础框架-用户登录相关Api" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/unauth/api/v3/base/login/get/third_party_ticket",
+    "method" : "POST",
+    "operationId" : "getThirdPartyTicketUsingPOST",
+    "summary" : "授权模式:三方系统获取ticket",
+    "description" : "",
+    "tags" : [ "基础框架-用户登录相关Api" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
+    } ]
+  }, {
     "path" : "/unauth/knowledge/error/synchronous",
     "method" : "POST",
     "operationId" : "synchronousErrorMessageManualUsingPOST",
@@ -153355,6 +154911,6 @@
     } ]
   } ],
   "group" : "winning-winex-basic-frame",
-  "sourceUrl" : "http://172.16.9.105:9690/v2/api-docs?group=winning-winex-basic-frame",
-  "contentHash" : "400909f7720a212b"
+  "sourceUrl" : "http://172.16.6.60:9690/v2/api-docs?group=winning-winex-basic-frame",
+  "contentHash" : "bad43716454e3360"
 }

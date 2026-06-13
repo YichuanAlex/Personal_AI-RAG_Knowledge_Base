@@ -65,19 +65,34 @@ public final class RestConsulPartitionDiscovery {
         Path partitionsDir = RestResourcePaths.restRoot(props);
         Files.createDirectories(partitionsDir);
         Map<String, PartitionDraft> sorted = new TreeMap<>(drafts);
+        Map<String, PartitionDraft> materialized = new LinkedHashMap<>();
+        int skipped = 0;
         for (PartitionDraft draft : sorted.values()) {
+            if (RestPartitionReachability.shouldSkipCode(draft.code())) {
+                skipped++;
+                continue;
+            }
+            Path partitionFile = partitionsDir.resolve(draft.code()).resolve("partition.yaml");
+            boolean exists = Files.isRegularFile(partitionFile);
+            if (!exists && !RestPartitionReachability.isSwaggerReachable(props, client, draft)) {
+                skipped++;
+                log.debug("Consul discovery: skip unreachable partition {}", draft.code());
+                continue;
+            }
             RestPartition existing = loadExisting(props, draft.code());
             Path subDir = partitionsDir.resolve(draft.code());
             Files.createDirectories(subDir);
-            RestPartitionYamlWriter.writePartition(subDir.resolve("partition.yaml"), draft, existing);
+            RestPartitionYamlWriter.writePartition(partitionFile, draft, existing);
+            materialized.put(draft.code(), draft);
         }
         RestPartitionYamlWriter.writeIndex(
                 RestResourcePaths.partitionsIndex(props),
                 consul,
                 serviceNames.size(),
-                sorted);
-        log.info("Consul discovery wrote {} partitions under {}", sorted.size(), partitionsDir);
-        return sorted.size();
+                materialized);
+        log.info("Consul discovery wrote {} partitions under {} (skipped {})",
+                materialized.size(), partitionsDir, skipped);
+        return materialized.size();
     }
 
     private static RestPartition loadExisting(AgentRTProp props, String code) {

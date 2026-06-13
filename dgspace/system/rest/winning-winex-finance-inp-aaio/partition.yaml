@@ -1,0 +1,23 @@
+apiVersion: agentrt.rest-partition/v1
+code: winning-winex-finance-inp-aaio
+regFrom: winning-winex-finance-inp-aaio
+instanceSerials: [161, 261]
+gatewayPrefix: ""
+swaggerPath: /v2/api-docs
+summary: ""
+enabled: false
+endpoint:
+  address: 172.16.7.107
+  port: 9180
+  serviceId: winning-amts-finance-fee-inp-172.16.7.107-9180
+  syncedAt: 2026-06-13T03:44:35.706744Z
+consulServices:
+  - winning-amts-finance-fee-inp
+  - winning-amts-inp-encounter-basic
+  - winning-bas-finance-fee-inpatient
+  - winning-bas-inp-encounter-basic
+  - winning-bmts-inp-encounter-basic
+  - winning-finance-fee-inp-basic
+  - winning-finance-fee-medical-technology-inp
+  - winning-middleend-finance-inp
+  - winning-winex-finance-inp-aaio

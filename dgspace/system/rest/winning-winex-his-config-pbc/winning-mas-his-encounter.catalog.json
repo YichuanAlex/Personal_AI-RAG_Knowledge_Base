@@ -5,10 +5,10 @@
     "version" : "1.0",
     "title" : "Winning Doc"
   },
-  "host" : "172.16.9.105:8820",
+  "host" : "172.16.7.108:8820",
   "basePath" : "/",
-  "pathCount" : 1061,
-  "operationCount" : 1061,
+  "pathCount" : 1062,
+  "operationCount" : 1062,
   "tagCount" : 149,
   "tags" : [ {
     "name" : "住院信息配置接口",
@@ -19524,6 +19524,62 @@
       "required" : true,
       "type" : "object",
       "description" : "updateOperateNumberScopeWebInputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/app_encounter_mdm/operater_schedule_scope/batch_save",
+    "method" : "POST",
+    "operationId" : "4151-10003-02",
+    "summary" : "4151-10003-02:批量保存操作人员限制管理",
+    "description" : "",
+    "tags" : [ "就诊域管理前台-门诊模块-操作员排班范围模块" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "inputDTO",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "inputDTO"
     } ]
   }, {
     "path" : "/api/v1/app_encounter_mdm/operater_schedule_scope/delete",
@@ -59561,6 +59617,6 @@
     } ]
   } ],
   "group" : "winning-mas-his-encounter",
-  "sourceUrl" : "http://172.16.9.105:8820/v2/api-docs?group=winning-mas-his-encounter",
-  "contentHash" : "ef051794df9f0868"
+  "sourceUrl" : "http://172.16.7.108:8820/v2/api-docs?group=winning-mas-his-encounter",
+  "contentHash" : "a0b6affc8cc6441b"
 }
