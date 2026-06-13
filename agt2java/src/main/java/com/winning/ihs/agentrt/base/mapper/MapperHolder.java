@@ -1,6 +1,7 @@
 package com.winning.ihs.agentrt.base.mapper;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.stereotype.Component;
 
 import javax.sql.DataSource;
@@ -10,6 +11,7 @@ import javax.sql.DataSource;
  * 供非 Spring 管理类（如 PromptService 等）通过 MapperHolder.INSTANCE.xxxMapper 访问。
  */
 @Component
+@ConditionalOnBean(name = "agentrtDataSource")
 public class MapperHolder {
 
     public MapperHolder() { INSTANCE = this; }

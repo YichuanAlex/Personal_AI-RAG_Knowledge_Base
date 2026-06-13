@@ -1,0 +1,25 @@
+apiVersion: agentrt.rest-partition/v1
+code: winning-winex-ipt-pbc
+regFrom: winning-winex-ipt-pbc
+instanceSerials: [1527]
+gatewayPrefix: ""
+swaggerPath: /v2/api-docs
+summary: ""
+enabled: false
+endpoint:
+  address: 172.16.9.106
+  port: 9430
+  serviceId: winning-amts-clinical-order-patient-172.16.9.106-9430
+  syncedAt: 2026-06-12T14:52:27.295948Z
+consulServices:
+  - winning-amts-clinical-order-patient
+  - winning-amts-clinical-search-inpatient
+  - winning-bas-clinical-cis-inpatient
+  - winning-bmts-clinical-order-inpatient
+  - winning-bmts-clinical-rules-inpatient
+  - winning-mas-clinical-inpatient
+  - winning-mds-clinical-inpatient
+  - winning-winex-ipt
+  - winning-winex-ipt-pbc
+  - winning-winex-oncology
+  - winning-winex-std-ipt

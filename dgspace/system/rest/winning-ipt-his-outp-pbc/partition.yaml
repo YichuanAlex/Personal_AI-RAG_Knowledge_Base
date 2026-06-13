@@ -1,0 +1,18 @@
+apiVersion: agentrt.rest-partition/v1
+code: winning-ipt-his-outp-pbc
+regFrom: winning-ipt-his-outp-pbc
+instanceSerials: [1531]
+gatewayPrefix: ""
+swaggerPath: /v2/api-docs
+summary: ""
+enabled: false
+endpoint:
+  address: 172.16.9.114
+  port: 8830
+  serviceId: winning-his-infusion-172.16.9.114-8830
+  syncedAt: 2026-06-12T14:49:05.574065Z
+consulServices:
+  - winning-his-infusion
+  - winning-hl7-his-platform
+  - winning-ipt-his-outp-pbc
+  - winning-ipt-his-outp

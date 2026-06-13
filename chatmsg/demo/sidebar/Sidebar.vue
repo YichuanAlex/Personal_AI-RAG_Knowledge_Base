@@ -61,6 +61,16 @@
       </button>
     </div>
 
+    <!-- 开始登录按钮 -->
+    <div class="sidebar-login-trigger">
+      <button type="button" class="sidebar-btn--login" @click="loginDialogOpen = true">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+          <path d="M7 0a7 7 0 1 0 0 14A7 7 0 0 0 7 0zm0 1.5a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11zM7 3a1 1 0 0 1 1 1v2h2a1 1 0 1 1 0 2H8v2a1 1 0 1 1-2 0V8H5a1 1 0 1 1 0-2h2V6a1 1 0 0 1 1-1z" />
+        </svg>
+        开始登录
+      </button>
+    </div>
+
     <!-- 折叠态快捷按钮 -->
     <div class="sidebar-collapsed-actions">
       <button
@@ -100,12 +110,23 @@
         </div>
       </div>
     </Teleport>
+    <!-- 登录信息弹窗 -->
+    <LoginInfoDialog
+      ref="loginDialogRef"
+      :visible="loginDialogOpen"
+      @close="loginDialogOpen = false"
+      @login="onRestAuthLogin"
+    />
   </aside>
 </template>
 
 <script setup lang="ts">
 import { nextTick, ref, watch } from "vue"
 import type { SessionItem } from "./useSidebar"
+import LoginInfoDialog from "../../src/sidebar/LoginInfoDialog.vue"
+import type { RestAuthDefaults } from "../../src/session/AgentrtHttp"
+import { postRestAuthContext } from "../../src/session/SessionApi"
+import { getAgentrtSessionDirectory } from "../../src/session/AgentrtSessionDirectory"
 
 /** 与 demo 侧栏全文跳转（window.location）配套，避免刷新后列表 scroll 归零 */
 const SIDEBAR_LIST_SCROLL_KEY = "chatmsg-demo-sidebar-list-scrollTop"
@@ -133,6 +154,8 @@ const emit = defineEmits<{
 
 const listRef = ref<HTMLElement | null>(null)
 const scrollRestoreDone = ref(false)
+const loginDialogOpen = ref(false)
+const loginDialogRef = ref<InstanceType<typeof LoginInfoDialog> | null>(null)
 
 function persistListScrollTop() {
   const el = listRef.value
@@ -155,6 +178,12 @@ function tryRestoreListScroll() {
 function onSessionNavigate(session: SessionItem) {
   persistListScrollTop()
   emit("navigate", session)
+}
+
+async function onRestAuthLogin(auth: RestAuthDefaults) {
+  const dir = getAgentrtSessionDirectory()
+  const result = await postRestAuthContext(auth, dir ?? "")
+  loginDialogRef.value?.setResult(result)
 }
 
 watch(

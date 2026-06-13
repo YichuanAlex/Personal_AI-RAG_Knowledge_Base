@@ -293,7 +293,8 @@ class ExtendedConfigBinder {
         if (jobMap.get("enabled") instanceof Boolean b) props.getJob().setEnabled(b);
     }
 
-    /** 绑定剩余顶层键 — 处理未被其他 bind* 方法覆盖的 YAML 顶层配置 */
+    /** 绑定剩余顶层键 — 处理未被其他 bind* 方法覆盖的 YAML 顶层配置，以及 rest 配置段 */
+    @SuppressWarnings("unchecked")
     static void bindRest(AgentRTProp props, Map<String, Object> root) {
         if (root == null) return;
         if (root.get("model") instanceof String s) props.setModel(s);
@@ -307,7 +308,113 @@ class ExtendedConfigBinder {
         }
         if (root.get("mcpSearchThreshold") instanceof Number n) props.setMcpSearchThreshold(n.intValue());
         if (root.get("cliSearchThreshold") instanceof Number n) props.setCliSearchThreshold(n.intValue());
+
+        RestConfig cfg = props.getRest();
+        Map<String, Object> restMap = (Map<String, Object>) root.get("rest");
+        if (restMap != null) {
+            if (restMap.get("enabled") instanceof Boolean b) cfg.setEnabled(b);
+            Object threshold = restMap.get("searchThreshold");
+            if (threshold == null) threshold = restMap.get("search_threshold");
+            if (threshold instanceof Number n) cfg.setSearchThreshold(n.intValue());
+            Object timeout = restMap.get("callTimeoutMs");
+            if (timeout == null) timeout = restMap.get("call_timeout_ms");
+            if (timeout instanceof Number n) cfg.setCallTimeoutMs(n.intValue());
+            Object maxPartitions = restMap.get("maxPartitionsInPrompt");
+            if (maxPartitions == null) maxPartitions = restMap.get("max_partitions_in_prompt");
+            if (maxPartitions instanceof Number n) cfg.setMaxPartitionsInPrompt(n.intValue());
+            Object cbThreshold = restMap.get("circuitBreakerThreshold");
+            if (cbThreshold == null) cbThreshold = restMap.get("circuit_breaker_threshold");
+            if (cbThreshold instanceof Number n) cfg.setCircuitBreakerThreshold(n.intValue());
+            Object cbCooldown = restMap.get("circuitBreakerCooldownMs");
+            if (cbCooldown == null) cbCooldown = restMap.get("circuit_breaker_cooldown_ms");
+            if (cbCooldown instanceof Number n) cfg.setCircuitBreakerCooldownMs(n.longValue());
+            bindRestAuth(cfg.getAuth(), (Map<String, Object>) restMap.get("auth"));
+            Object gatewayBaseUrl = restMap.get("gatewayBaseUrl");
+            if (gatewayBaseUrl == null) gatewayBaseUrl = restMap.get("gateway_base_url");
+            if (gatewayBaseUrl instanceof String s) cfg.setGatewayBaseUrl(s);
+            bindRestDefaultHeaders(cfg, restMap);
+            bindRestConsul(cfg.getConsul(), (Map<String, Object>) restMap.get("consul"));
+            bindRestSync(cfg.getSync(), (Map<String, Object>) restMap.get("sync"));
+        }
+        Object restSearchThreshold = root.get("restSearchThreshold");
+        if (restSearchThreshold == null) restSearchThreshold = root.get("rest-search-threshold");
+        if (restSearchThreshold instanceof Number n) cfg.setSearchThreshold(n.intValue());
     }
+
+    @SuppressWarnings("unchecked")
+    private static void bindRestAuth(RestAuthConfig auth, Map<String, Object> map) {
+        if (map == null) return;
+        if (map.get("enabled") instanceof Boolean b) auth.setEnabled(b);
+        Object autoLogin = map.get("autoLogin");
+        if (autoLogin == null) autoLogin = map.get("auto_login");
+        if (autoLogin instanceof Boolean b) auth.setAutoLogin(b);
+        Object loginUrl = map.get("loginUrl");
+        if (loginUrl == null) loginUrl = map.get("login_url");
+        if (loginUrl instanceof String s) auth.setLoginUrl(s);
+        if (map.get("username") instanceof String s) auth.setUsername(s);
+        if (map.get("password") instanceof String s) auth.setPassword(s);
+        Object currentOrgId = map.get("currentOrgId");
+        if (currentOrgId == null) currentOrgId = map.get("current_org_id");
+        if (currentOrgId instanceof String s) auth.setCurrentOrgId(s);
+        Object orgName = map.get("orgName");
+        if (orgName == null) orgName = map.get("org_name");
+        if (orgName instanceof String s) auth.setOrgName(s);
+        Object hospitalSoid = map.get("hospitalSoid");
+        if (hospitalSoid == null) hospitalSoid = map.get("hospital_soid");
+        if (hospitalSoid == null) hospitalSoid = map.get("hospitalSOID");
+        if (hospitalSoid instanceof String s) auth.setHospitalSoid(s);
+        Object hospitalAreaId = map.get("hospitalAreaId");
+        if (hospitalAreaId == null) hospitalAreaId = map.get("hospital_area_id");
+        if (hospitalAreaId instanceof String s) auth.setHospitalAreaId(s);
+        if (map.get("token") instanceof String s) auth.setToken(s);
+        Object loginTimeout = map.get("loginTimeoutMs");
+        if (loginTimeout == null) loginTimeout = map.get("login_timeout_ms");
+        if (loginTimeout instanceof Number n) auth.setLoginTimeoutMs(n.intValue());
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void bindRestDefaultHeaders(RestConfig cfg, Map<String, Object> restMap) {
+        Object raw = restMap.get("defaultHeaders");
+        if (raw == null) raw = restMap.get("default_headers");
+        if (!(raw instanceof Map<?, ?> map)) return;
+        Map<String, String> headers = new LinkedHashMap<>();
+        for (Map.Entry<?, ?> entry : map.entrySet()) {
+            if (entry.getKey() != null && entry.getValue() != null) {
+                headers.put(String.valueOf(entry.getKey()), String.valueOf(entry.getValue()));
+            }
+        }
+        cfg.setDefaultHeaders(headers);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void bindRestConsul(RestConsulConfig consul, Map<String, Object> map) {
+        if (map == null) return;
+        if (map.get("enabled") instanceof Boolean b) consul.setEnabled(b);
+        if (map.get("host") instanceof String s) consul.setHost(s);
+        if (map.get("port") instanceof Number n) consul.setPort(n.intValue());
+        if (map.get("datacenter") instanceof String s) consul.setDatacenter(s);
+        else if (map.get("dc") instanceof String s) consul.setDatacenter(s);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void bindRestSync(RestSyncConfig sync, Map<String, Object> map) {
+        if (map == null) return;
+        if (map.get("enabled") instanceof Boolean b) sync.setEnabled(b);
+        if (map.get("onStartup") instanceof Boolean b) sync.setOnStartup(b);
+        else if (map.get("on_startup") instanceof Boolean b) sync.setOnStartup(b);
+        if (map.get("discoverPartitions") instanceof Boolean b) sync.setDiscoverPartitions(b);
+        else if (map.get("discover_partitions") instanceof Boolean b) sync.setDiscoverPartitions(b);
+        Object interval = map.get("intervalMinutes");
+        if (interval == null) interval = map.get("interval_minutes");
+        if (interval instanceof Number n) sync.setIntervalMinutes(n.intValue());
+        Object connect = map.get("connectTimeoutMs");
+        if (connect == null) connect = map.get("connect_timeout_ms");
+        if (connect instanceof Number n) sync.setConnectTimeoutMs(n.intValue());
+        Object read = map.get("readTimeoutMs");
+        if (read == null) read = map.get("read_timeout_ms");
+        if (read instanceof Number n) sync.setReadTimeoutMs(n.intValue());
+    }
+
     /** 从 Map 中读取布尔值，兼容驼峰和下划线两种键名格式 */
     static boolean boolVal(Map<String, Object> map, String camel, String snake) {
         Object v = map.get(camel); // 先尝试驼峰格式

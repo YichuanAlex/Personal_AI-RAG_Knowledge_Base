@@ -46,6 +46,11 @@ import com.winning.ihs.agentrt.tools.mcp.McpStatusTool;
 import com.winning.ihs.agentrt.tools.mcp.McpSearchTool;
 import com.winning.ihs.agentrt.tools.cli.CliToolBridgeTool;
 import com.winning.ihs.agentrt.tools.cli.CliToolSearchTool;
+import com.winning.ihs.agentrt.tools.rest.RestCallBridgeTool;
+import com.winning.ihs.agentrt.tools.rest.RestHelpTool;
+import com.winning.ihs.agentrt.tools.rest.RestListServicesTool;
+import com.winning.ihs.agentrt.tools.rest.RestSearchTool;
+import com.winning.ihs.agentrt.tools.rest.RestStatusTool;
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.ai.support.ToolCallbacks;
 
@@ -58,10 +63,10 @@ import java.util.*;
  */
 public class ToolRegistry {
 
-    private static final Logger log = LoggerFactory.getLogger(ToolRegistry.class); // 日志器
+    private static final Logger log = LoggerFactory.getLogger(ToolRegistry.class);
 
-    private static volatile ToolRegistry INSTANCE; // 单例实例
-    private List<ToolCallback> builtinToolCallbacks; // 内置工具回调列表
+    private static volatile ToolRegistry INSTANCE;
+    private List<ToolCallback> builtinToolCallbacks;
 
     public ToolRegistry() {
         INSTANCE = this;
@@ -71,77 +76,156 @@ public class ToolRegistry {
      * 初始化所有内置工具回调 — 由 PromptService.@PostConstruct 调用。
      */
     public void initToolCallbacks() {
-        // Initialize InteractService before tool registration
         new InteractService();
         InteractService.INSTANCE.init(AgentRTProp.INSTANCE);
         new CliToolSearchTool();
         new CliToolBridgeTool();
 
         List<ToolCallback> callbacks = new ArrayList<>();
-        callbacks.add(new CallbackInvoke(ToolCallbacks.from(new BashTool())[0], BashTool.prompt()));
-        callbacks.add(new CallbackInvoke(ToolCallbacks.from(new ReadTool())[0], ReadTool.prompt()));
-        callbacks.add(new CallbackInvoke(ToolCallbacks.from(new WriteTool())[0], WriteTool.prompt()));
-        callbacks.add(new CallbackInvoke(ToolCallbacks.from(new EditTool())[0], EditTool.prompt()));
-        callbacks.add(new CallbackInvoke(ToolCallbacks.from(new GlobTool())[0], GlobTool.prompt()));
-        callbacks.add(new CallbackInvoke(ToolCallbacks.from(new GrepTool())[0], GrepTool.prompt()));
-        callbacks.add(new CallbackInvoke(ToolCallbacks.from(new ListTool())[0], ListTool.prompt()));
-        callbacks.add(new CallbackInvoke(ToolCallbacks.from(new MultiEditTool())[0], MultiEditTool.prompt()));
-        callbacks.add(new CallbackInvoke(ToolCallbacks.from(new NetTool())[0], NetTool.prompt()));
-        if (MemoryToolSupport.isEnabled()) {
-            ToolCallback[] memCallbacks = ToolCallbacks.from(new MemoryTool());
-            callbacks.add(new CallbackInvoke(memCallbacks[0], MemoryTool.promptGet()));
-            callbacks.add(new CallbackInvoke(memCallbacks[1], MemoryTool.promptAppend()));
-            callbacks.add(new CallbackInvoke(memCallbacks[2], MemoryTool.promptWrite()));
-            callbacks.add(new CallbackInvoke(memCallbacks[3], MemoryTool.promptSearch()));
-            callbacks.add(new CallbackInvoke(memCallbacks[4], MemoryTool.promptList()));
-            callbacks.add(new CallbackInvoke(memCallbacks[5], MemoryTool.promptDelete()));
-            callbacks.add(new CallbackInvoke(memCallbacks[6], MemoryTool.promptValidate()));
-            log.info("Registered memory_* tools (memory.enabled=true)");
-        } else {
-            log.info("Skip memory_* registration: memory.enabled=false");
-        }
-        callbacks.add(new CallbackInvoke(ToolCallbacks.from(new TodoGetTool())[0], TodoGetTool.prompt()));
-        callbacks.add(new CallbackInvoke(ToolCallbacks.from(new TodoAddTool())[0], TodoAddTool.prompt()));
-        callbacks.add(new CallbackInvoke(ToolCallbacks.from(new TodoDelTool())[0], TodoDelTool.prompt()));
-        callbacks.add(new CallbackInvoke(ToolCallbacks.from(new WebSearchTool())[0], WebSearchTool.prompt()));
-        callbacks.add(new CallbackInvoke(ToolCallbacks.from(new McpStatusTool())[0], McpStatusTool.prompt()));
-        callbacks.add(new CallbackInvoke(ToolCallbacks.from(new McpSearchTool())[0], McpSearchTool.prompt()));
-        callbacks.add(new CallbackInvoke(ToolCallbacks.from(new McpCallBridgeTool())[0], McpCallBridgeTool.prompt()));
-        callbacks.add(new CallbackInvoke(ToolCallbacks.from(new CliToolSearchTool())[0], CliToolSearchTool.prompt()));
-        callbacks.add(new CallbackInvoke(ToolCallbacks.from(new CliToolBridgeTool())[0], CliToolBridgeTool.prompt()));
-        callbacks.add(new CallbackInvoke(ToolCallbacks.from(new ApplyPatchTool())[0], ApplyPatchTool.prompt()));
-        callbacks.add(new CallbackInvoke(ToolCallbacks.from(new BatchTool())[0], BatchTool.prompt()));
-        callbacks.add(new CallbackInvoke(ToolCallbacks.from(new TaskTool())[0], TaskTool.prompt()));
-        callbacks.add(new CallbackInvoke(ToolCallbacks.from(new PlanEnterTool())[0], PlanEnterTool.prompt()));
-        callbacks.add(new CallbackInvoke(ToolCallbacks.from(new PlanExitTool())[0], PlanExitTool.prompt()));
-        callbacks.add(new CallbackInvoke(ToolCallbacks.from(new CodeSearchTool())[0], CodeSearchTool.prompt()));
-        callbacks.add(new CallbackInvoke(ToolCallbacks.from(new AskQuestionTool())[0], AskQuestionTool.prompt()));
-        callbacks.add(new CallbackInvoke(ToolCallbacks.from(new AwaitSurfaceTool())[0], AwaitSurfaceTool.prompt()));
-        callbacks.add(new CallbackInvoke(ToolCallbacks.from(new DisplaySurfaceTool())[0], DisplaySurfaceTool.prompt()));
-        callbacks.add(new CallbackInvoke(ToolCallbacks.from(new A2uiTemplateInfoTool())[0], A2uiTemplateInfoTool.prompt()));
-        if (DbQueryTool.hasConfig()) {
-            callbacks.add(new CallbackInvoke(ToolCallbacks.from(new DbQueryTool())[0], DbQueryTool.prompt()));
-        } else {
-            log.info("Skip db_query registration: no valid db_connection.yaml datasource found");
-        }
-        callbacks.add(new CallbackInvoke(ToolCallbacks.from(new LspTool())[0], LspTool.prompt()));
-        if (JobToolSupport.isEnabled()) {
-            callbacks.add(new CallbackInvoke(ToolCallbacks.from(new JobScheduleTool())[0], JobScheduleTool.prompt()));
-            callbacks.add(new CallbackInvoke(ToolCallbacks.from(new JobListTool())[0], JobListTool.prompt()));
-            callbacks.add(new CallbackInvoke(ToolCallbacks.from(new JobPauseTool())[0], JobPauseTool.prompt()));
-            callbacks.add(new CallbackInvoke(ToolCallbacks.from(new JobResumeTool())[0], JobResumeTool.prompt()));
-            callbacks.add(new CallbackInvoke(ToolCallbacks.from(new JobCancelTool())[0], JobCancelTool.prompt()));
-            log.info("Registered job_* tools (cluster job scheduling)");
-        }
-        callbacks.addAll(Arrays.asList(ToolCallbacks.from(new SkillTool())));
-        callbacks.addAll(Arrays.asList(ToolCallbacks.from(new InvalidTool())));
+
+        registerFsTools(callbacks);
+        registerNetTools(callbacks);
+        registerMemoryTools(callbacks);
+        registerTodoTools(callbacks);
+        registerMcpCliTools(callbacks);
+        registerRestTools(callbacks);
+        registerAgentTools(callbacks);
+        registerUiTools(callbacks);
+        registerDbAndJobTools(callbacks);
+        registerBaseTools(callbacks);
+
         builtinToolCallbacks = callbacks;
         log.info("Initialized {} built-in tool callbacks", callbacks.size());
     }
 
+    // ---- 文件系统工具 ----
+
+    private static void registerFsTools(List<ToolCallback> callbacks) {
+        registerOne(callbacks, new BashTool(), BashTool.prompt());
+        registerOne(callbacks, new ReadTool(), ReadTool.prompt());
+        registerOne(callbacks, new WriteTool(), WriteTool.prompt());
+        registerOne(callbacks, new EditTool(), EditTool.prompt());
+        registerOne(callbacks, new GlobTool(), GlobTool.prompt());
+        registerOne(callbacks, new GrepTool(), GrepTool.prompt());
+        registerOne(callbacks, new ListTool(), ListTool.prompt());
+        registerOne(callbacks, new MultiEditTool(), MultiEditTool.prompt());
+        registerOne(callbacks, new ApplyPatchTool(), ApplyPatchTool.prompt());
+    }
+
+    // ---- 网络工具 ----
+
+    private static void registerNetTools(List<ToolCallback> callbacks) {
+        registerOne(callbacks, new NetTool(), NetTool.prompt());
+        registerOne(callbacks, new WebSearchTool(), WebSearchTool.prompt());
+        registerOne(callbacks, new CodeSearchTool(), CodeSearchTool.prompt());
+    }
+
+    // ---- 记忆工具 ----
+
+    private static void registerMemoryTools(List<ToolCallback> callbacks) {
+        if (!MemoryToolSupport.isEnabled()) {
+            log.info("Skip memory_* registration: memory.enabled=false");
+            return;
+        }
+        ToolCallback[] tcs = ToolCallbacks.from(new MemoryTool());
+        callbacks.add(new CallbackInvoke(tcs[0], MemoryTool.promptGet()));
+        callbacks.add(new CallbackInvoke(tcs[1], MemoryTool.promptAppend()));
+        callbacks.add(new CallbackInvoke(tcs[2], MemoryTool.promptWrite()));
+        callbacks.add(new CallbackInvoke(tcs[3], MemoryTool.promptSearch()));
+        callbacks.add(new CallbackInvoke(tcs[4], MemoryTool.promptList()));
+        callbacks.add(new CallbackInvoke(tcs[5], MemoryTool.promptDelete()));
+        callbacks.add(new CallbackInvoke(tcs[6], MemoryTool.promptValidate()));
+        log.info("Registered memory_* tools (memory.enabled=true)");
+    }
+
+    // ---- 待办工具 ----
+
+    private static void registerTodoTools(List<ToolCallback> callbacks) {
+        registerOne(callbacks, new TodoGetTool(), TodoGetTool.prompt());
+        registerOne(callbacks, new TodoAddTool(), TodoAddTool.prompt());
+        registerOne(callbacks, new TodoDelTool(), TodoDelTool.prompt());
+    }
+
+    // ---- MCP / CLI 桥接工具 ----
+
+    private static void registerMcpCliTools(List<ToolCallback> callbacks) {
+        registerOne(callbacks, new McpStatusTool(), McpStatusTool.prompt());
+        registerOne(callbacks, new McpSearchTool(), McpSearchTool.prompt());
+        registerOne(callbacks, new McpCallBridgeTool(), McpCallBridgeTool.prompt());
+        registerOne(callbacks, new CliToolSearchTool(), CliToolSearchTool.prompt());
+        registerOne(callbacks, new CliToolBridgeTool(), CliToolBridgeTool.prompt());
+    }
+
+    // ---- REST 桥接工具 ----
+
+    private static void registerRestTools(List<ToolCallback> callbacks) {
+        if (!AgentRTProp.INSTANCE.getRest().isEnabled()) {
+            log.info("Skip rest_* registration: rest.enabled=false");
+            return;
+        }
+        registerOne(callbacks, new RestHelpTool(), RestHelpTool.prompt());
+        registerOne(callbacks, new RestListServicesTool(), RestListServicesTool.prompt());
+        registerOne(callbacks, new RestSearchTool(), RestSearchTool.prompt());
+        registerOne(callbacks, new RestStatusTool(), RestStatusTool.prompt());
+        registerOne(callbacks, new RestCallBridgeTool(), RestCallBridgeTool.prompt());
+        log.info("Registered rest_* bridge tools (rest.enabled=true)");
+    }
+
+    // ---- Agent 编排工具 ----
+
+    private static void registerAgentTools(List<ToolCallback> callbacks) {
+        registerOne(callbacks, new BatchTool(), BatchTool.prompt());
+        registerOne(callbacks, new TaskTool(), TaskTool.prompt());
+        registerOne(callbacks, new PlanEnterTool(), PlanEnterTool.prompt());
+        registerOne(callbacks, new PlanExitTool(), PlanExitTool.prompt());
+    }
+
+    // ---- UI 交互工具 ----
+
+    private static void registerUiTools(List<ToolCallback> callbacks) {
+        registerOne(callbacks, new AskQuestionTool(), AskQuestionTool.prompt());
+        registerOne(callbacks, new AwaitSurfaceTool(), AwaitSurfaceTool.prompt());
+        registerOne(callbacks, new DisplaySurfaceTool(), DisplaySurfaceTool.prompt());
+        registerOne(callbacks, new A2uiTemplateInfoTool(), A2uiTemplateInfoTool.prompt());
+    }
+
+    // ---- 数据库 / 定时任务工具 ----
+
+    private static void registerDbAndJobTools(List<ToolCallback> callbacks) {
+        if (DbQueryTool.hasConfig()) {
+            registerOne(callbacks, new DbQueryTool(), DbQueryTool.prompt());
+        } else {
+            log.info("Skip db_query registration: no valid db_connection.yaml datasource found");
+        }
+        if (JobToolSupport.isEnabled()) {
+            registerOne(callbacks, new JobScheduleTool(), JobScheduleTool.prompt());
+            registerOne(callbacks, new JobListTool(), JobListTool.prompt());
+            registerOne(callbacks, new JobPauseTool(), JobPauseTool.prompt());
+            registerOne(callbacks, new JobResumeTool(), JobResumeTool.prompt());
+            registerOne(callbacks, new JobCancelTool(), JobCancelTool.prompt());
+            log.info("Registered job_* tools (cluster job scheduling)");
+        }
+    }
+
+    // ---- 基础工具（Skill、Invalid、Lsp） ----
+
+    private static void registerBaseTools(List<ToolCallback> callbacks) {
+        registerOne(callbacks, new LspTool(), LspTool.prompt());
+        callbacks.addAll(Arrays.asList(ToolCallbacks.from(new SkillTool())));
+        callbacks.addAll(Arrays.asList(ToolCallbacks.from(new InvalidTool())));
+    }
+
+    // ---- 辅助方法 ----
+
+    /** 注册单个工具（单 callback + 单 prompt 模式）。 */
+    private static void registerOne(List<ToolCallback> callbacks, Object tool, String desc) {
+        callbacks.add(new CallbackInvoke(ToolCallbacks.from(tool)[0], desc));
+    }
+
+    // ---- 对外接口 ----
+
     public static ToolRegistry getInstance() { return INSTANCE; }
 
-    /** 获取内置工具回调列表 */
     public List<ToolCallback> getBuiltinToolCallbacks() {
         return builtinToolCallbacks;
     }

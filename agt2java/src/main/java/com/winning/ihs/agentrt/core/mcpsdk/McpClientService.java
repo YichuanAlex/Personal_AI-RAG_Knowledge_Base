@@ -4,6 +4,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.config.McpConfig;
+import com.winning.ihs.agentrt.core.shedule.McpReconnectManager;
 import com.winning.ihs.agentrt.core.bundle.BundleRuntime;
 import com.winning.ihs.agentrt.core.bundle.McpDgSpaceBootstrap;
 import com.winning.ihs.agentrt.base.utils.GlobalBus;
@@ -349,7 +350,7 @@ public class McpClientService {
     public Map<String, String> getStatusMap() { return statusMap; }
     public static Logger getLog() { return log; }
     /** 通过 GlobalBus 广播 MCP 事件 — 连接/断开/重连等状态变更 */
-    static void broadcast(String event, Map<String, Object> data) {
+    public static void broadcast(String event, Map<String, Object> data) {
         if (GlobalBus.INSTANCE != null) GlobalBus.INSTANCE.broadcast(event, data);
     }
     /** 将 McpConfig 转为扁平 Map — 用于构建 McpClientInfo 的 config 字段 */

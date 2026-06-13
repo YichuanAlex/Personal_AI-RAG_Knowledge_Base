@@ -1,0 +1,11 @@
+apiVersion: agentrt.rest-partition/v1
+code: unknown
+regFrom: unknown
+instanceSerials: [7, 17]
+gatewayPrefix: ""
+swaggerPath: /v2/api-docs
+summary: ""
+enabled: false
+consulServices:
+  - winning-cloud-gateway
+  - winning-coordinator-send-server

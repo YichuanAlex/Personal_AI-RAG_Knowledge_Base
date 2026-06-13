@@ -11,6 +11,7 @@ import com.winning.ihs.agentrt.core.mcpsdk.McpToolKeys;
 import com.winning.ihs.agentrt.core.bundle.BundleScopeService;
 import com.winning.ihs.agentrt.core.bundle.BundleRuntime;
 import com.winning.ihs.agentrt.tools.cli.CliToolService;
+import com.winning.ihs.agentrt.rest.loader.RestToolService;
 import com.winning.ihs.agentrt.tools.mem.MemoryToolSupport;
 import org.springframework.ai.tool.ToolCallback;
 
@@ -35,6 +36,7 @@ public class ToolResolver {
 
     private static final Set<String> MCP_DISCOVERY_TOOLS = AgentResourceAllow.MCP_BUILTIN_BRIDGE_TOOLS;
     private static final Set<String> CLI_DISCOVERY_TOOLS = AgentResourceAllow.CLI_BUILTIN_BRIDGE_TOOLS;
+    private static final Set<String> REST_DISCOVERY_TOOLS = AgentResourceAllow.REST_BUILTIN_BRIDGE_TOOLS;
 
     /**
      * 解析工具回调 — 对应 TS ResolveTools.resolveTools。
@@ -114,9 +116,47 @@ public class ToolResolver {
             callbacks.removeIf(cb -> CLI_DISCOVERY_TOOLS.contains(cb.getToolDefinition().name()));
         }
 
+        int restToolCount = 0;
+        Set<String> injectedRestToolNames = Set.of();
+        boolean restSearchMode = false;
+        try {
+            if (RestToolService.INSTANCE != null && RestToolService.INSTANCE.isActive()) {
+                int restThreshold = AgentRTProp.INSTANCE.getRestSearchThreshold();
+                restToolCount = RestToolService.INSTANCE.getEstimatedToolCount();
+
+                if (restToolCount > 0 && restToolCount < restThreshold) {
+                    List<ToolCallback> restTools = filterRestToolsByScope(
+                            RestToolService.INSTANCE.getToolCallbacks(), agent);
+                    callbacks.addAll(restTools);
+                    injectedRestToolNames = restTools.stream()
+                            .map(cb -> cb.getToolDefinition().name())
+                            .collect(Collectors.toUnmodifiableSet());
+                    callbacks.removeIf(cb -> {
+                        String name = cb.getToolDefinition().name();
+                        return "rest_search".equals(name) || "rest_list_services".equals(name)
+                                || "rest_help".equals(name);
+                    });
+                    log.debug("Rest full-inject mode: {} tools (< threshold {})", restToolCount, restThreshold);
+                } else if (restToolCount >= restThreshold) {
+                    restSearchMode = true;
+                    log.debug("Rest search mode: {} tools (>= threshold {}), rest bridge enabled",
+                            restToolCount, restThreshold);
+                }
+                if (restToolCount == 0) {
+                    callbacks.removeIf(cb -> REST_DISCOVERY_TOOLS.contains(cb.getToolDefinition().name()));
+                }
+            } else {
+                callbacks.removeIf(cb -> REST_DISCOVERY_TOOLS.contains(cb.getToolDefinition().name()));
+            }
+        } catch (Exception e) {
+            log.debug("No Rest tools available: {}", e.getMessage());
+            callbacks.removeIf(cb -> REST_DISCOVERY_TOOLS.contains(cb.getToolDefinition().name()));
+        }
+
         callbacks = applyEnabledToolsFilter(callbacks, agent, template,
                 mcpToolCount, mcpSearchMode, injectedMcpToolNames,
-                cliToolCount, cliSearchMode, injectedCliToolNames);
+                cliToolCount, cliSearchMode, injectedCliToolNames,
+                restToolCount, restSearchMode, injectedRestToolNames);
 
         if (agent != null && (AgentResourceAllow.hasToolPolicy(agent) || AgentResourceAllow.hasMcpPolicy(agent))) {
             callbacks = callbacks.stream()
@@ -133,7 +173,9 @@ public class ToolResolver {
                                                             PromptTemplate template, int mcpToolCount,
                                                             boolean mcpSearchMode, Set<String> injectedMcpToolNames,
                                                             int cliToolCount, boolean cliSearchMode,
-                                                            Set<String> injectedCliToolNames) {
+                                                            Set<String> injectedCliToolNames,
+                                                            int restToolCount, boolean restSearchMode,
+                                                            Set<String> injectedRestToolNames) {
         if (template.getEnabledTools() == null || template.getEnabledTools().isEmpty()) {
             return callbacks;
         }
@@ -158,6 +200,16 @@ public class ToolResolver {
             alwaysAllow.addAll(CLI_DISCOVERY_TOOLS);
         } else if (cliToolCount > 0) {
             alwaysAllow.addAll(injectedCliToolNames);
+        }
+        if (restToolCount > 0 && notPlan) {
+            alwaysAllow.addAll(REST_DISCOVERY_TOOLS);
+        }
+        if (restSearchMode) {
+            alwaysAllow.addAll(REST_DISCOVERY_TOOLS);
+        } else if (restToolCount > 0) {
+            alwaysAllow.addAll(injectedRestToolNames);
+            alwaysAllow.add("rest_status");
+            alwaysAllow.add("rest_call");
         }
         return callbacks.stream()
                 .filter(cb -> {
@@ -200,6 +252,18 @@ public class ToolResolver {
                     .collect(Collectors.toList());
         }
         return scoped;
+    }
+
+    private static List<ToolCallback> filterRestToolsByScope(List<ToolCallback> restTools, AgentInfo agent) {
+        if (restTools == null || restTools.isEmpty()) {
+            return List.of();
+        }
+        if (agent != null && AgentResourceAllow.hasToolPolicy(agent)) {
+            return restTools.stream()
+                    .filter(cb -> AgentResourceAllow.isCallableTool(agent, cb.getToolDefinition().name()))
+                    .collect(Collectors.toList());
+        }
+        return restTools;
     }
 
 }

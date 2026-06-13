@@ -1,7 +1,9 @@
 import type { SessionStatus, Todo } from "../shared/sdk"
-import { getAgentrtHttpPrefix, readAgentrtDefaultsFromEnv, withDirectory } from "./AgentrtHttp"
+import { getAgentrtHttpPrefix, readAgentrtDefaultsFromEnv, readRestAuthDefaultsFromEnv, withDirectory } from "./AgentrtHttp"
 import { getAgentrtSessionDirectory } from "./AgentrtSessionDirectory"
 import type { PromptPartBody } from "../prompt/chatUploadParts"
+import type { RestAuthDefaults } from "./AgentrtHttp"
+import { encryptUsername, encryptPassword } from "../utils/winexEncrypt"
 
 let currentUserId: string | null = null
 
@@ -421,4 +423,51 @@ export const SessionApi = {
       }
     })
   },
+}
+
+/** 登录结果：包含用户信息用于注入会话 */
+export interface RestAuthResult {
+  ok: boolean
+  message?: string
+  userCode?: string
+  expireTime?: string
+}
+
+/** POST /config/rest_auth — 前端明文凭据 → AES 加密 → 注入 REST auth 上下文并触发 confusion_login */
+export async function postRestAuthContext(auth: RestAuthDefaults, directory: string): Promise<RestAuthResult> {
+  const prefix = getAgentrtHttpPrefix()
+  const url = withDirectory(`${prefix}/config/rest_auth`, directory)
+  const res = await fetch(url, {
+    method: "POST",
+    headers: getHeaders(),
+    body: JSON.stringify({
+      loginUrl: auth.loginUrl,
+      username: encryptUsername(auth.username),
+      password: encryptPassword(auth.password),
+      loginTimeoutMs: Number(auth.loginTimeoutMs) || 15000,
+      currentOrgId: auth.currentOrgId,
+      orgName: auth.orgName,
+      hospitalSoid: auth.hospitalSoid,
+      hospitalAreaId: auth.hospitalAreaId,
+    }),
+  })
+  const raw = await res.text()
+  if (!res.ok) {
+    let msg = `HTTP ${res.status}`
+    try {
+      const err = JSON.parse(raw) as Record<string, unknown>
+      if (typeof err.error === "string") msg = String(err.error)
+      else if (typeof err.message === "string") msg = String(err.message)
+    } catch { msg += `: ${raw.length > 120 ? raw.slice(0, 120) + "…" : raw}` }
+    return { ok: false, message: msg }
+  }
+  const j = JSON.parse(raw) as Record<string, unknown>
+  // UnwrapResultAdvice 解包后 j 直接是裸 data；未解包时 j.data 才是 data
+  const data = (j.data != null ? j.data : j) as Record<string, unknown>
+  return {
+    ok: true,
+    message: typeof j.message === "string" ? j.message : undefined,
+    userCode: typeof data.userCode === "string" ? data.userCode : undefined,
+    expireTime: typeof data.expireTime === "string" ? data.expireTime : undefined,
+  }
 }

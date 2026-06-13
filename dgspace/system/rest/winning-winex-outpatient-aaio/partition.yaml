@@ -1,0 +1,26 @@
+apiVersion: agentrt.rest-partition/v1
+code: winning-winex-outpatient-aaio
+regFrom: winning-winex-outpatient-aaio
+instanceSerials: [15]
+gatewayPrefix: ""
+swaggerPath: /v2/api-docs
+summary: ""
+enabled: false
+endpoint:
+  address: 172.16.9.114
+  port: 1500
+  serviceId: winning-amts-finance-invoice-172.16.9.114-1500
+  syncedAt: 2026-06-12T14:54:24.148605Z
+consulServices:
+  - winning-amts-finance-invoice
+  - winning-amts-finance-account
+  - winning-amts-finance-fee
+  - winning-amts-finance-fee-outp
+  - winning-bas-cis-outpatient-finance
+  - winning-bas-finance-invoice
+  - winning-bas-finance-fee-outp
+  - winning-hec-cis-external
+  - winning-middleend-finance-outp
+  - winning-middleend-finance-outpatient
+  - winning-winex-opt
+  - winning-winex-outpatient-aaio

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from "vue"
+import { ref, computed, watch, onMounted, onUnmounted, nextTick } from "vue"
 import type { Component } from "vue"
 import DeleteSession from "../session/DeleteSession.vue"
 
@@ -42,6 +42,74 @@ function openDeleteDialog() {
 function closeDeleteDialog() {
   deleteOpen.value = false
 }
+
+// ── 菜单管理 ──
+const triggerRef = ref<HTMLElement | null>(null)
+const menuRef = ref<HTMLElement | null>(null)
+
+function closeMenu() {
+  if (props.menuOpen) {
+    props.onMenuOpenChange(false)
+  }
+}
+
+function onDocumentClick(event: MouseEvent) {
+  if (!props.menuOpen) return
+  const target = event.target as Node
+  if (menuRef.value?.contains(target) || triggerRef.value?.contains(target)) return
+  closeMenu()
+}
+
+function onDocumentKeydown(event: KeyboardEvent) {
+  if (!props.menuOpen) return
+  if (event.key === "Escape") {
+    closeMenu()
+    return
+  }
+  if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+    event.preventDefault()
+    const items = menuRef.value?.querySelectorAll<HTMLElement>('[role="menuitem"]:not([aria-disabled="true"])')
+    if (!items || items.length === 0) return
+    const current = document.activeElement
+    const idx = Array.from(items).indexOf(current as HTMLElement)
+    const next = event.key === "ArrowDown" ? (idx + 1) % items.length : (idx - 1 + items.length) % items.length
+    items[next]?.focus()
+  }
+}
+
+function focusFirstMenuItem() {
+  nextTick(() => {
+    menuRef.value?.querySelector<HTMLElement>('[role="menuitem"]:not([aria-disabled="true"])')?.focus()
+  })
+}
+
+watch(() => props.menuOpen, (open) => {
+  if (open) {
+    focusFirstMenuItem()
+  } else {
+    triggerRef.value?.focus()
+  }
+})
+
+onMounted(() => {
+  document.addEventListener("click", onDocumentClick, true)
+  document.addEventListener("keydown", onDocumentKeydown)
+})
+
+onUnmounted(() => {
+  document.removeEventListener("click", onDocumentClick, true)
+  document.removeEventListener("keydown", onDocumentKeydown)
+})
+
+const menuStyle = computed(() => {
+  if (!triggerRef.value) return { top: "0px", right: "0px" }
+  const rect = triggerRef.value.getBoundingClientRect()
+  return {
+    top: `${rect.bottom + 4}px`,
+    right: `${window.innerWidth - rect.right}px`,
+    minWidth: `${Math.max(rect.width, 160)}px`,
+  }
+})
 </script>
 
 <template>
@@ -99,57 +167,51 @@ function closeDeleteDialog() {
         </div>
         <div v-if="sessionID" class="shrink-0 flex items-center gap-2">
           <button
+            ref="triggerRef"
             type="button"
-            class="rounded border px-2 py-1 text-xs"
+            class="rounded border px-2 py-1 text-xs hover:bg-gray-100 dark:hover:bg-neutral-800"
+            :aria-label="language.t('common.moreOptions')"
+            aria-haspopup="true"
+            :aria-expanded="menuOpen"
             @click="onMenuOpenChange(!menuOpen)"
           >
-            {{ language.t("common.moreOptions") }}
+            ⋮
           </button>
-          <div
-            v-if="menuOpen"
-            class="absolute right-4 mt-8 z-40 flex flex-col rounded border bg-white p-2 shadow dark:bg-neutral-900"
-          >
-            <button v-if="onSaveAsQuery" type="button" class="text-left px-2 py-1 text-sm" @click="onSaveAsQuery()">
-              新增查询
-            </button>
-            <button
-              v-if="onShareSession"
-              type="button"
-              class="text-left px-2 py-1 text-sm"
-              @click="
-                () => {
-                  onShareSession?.()
-                  onMenuOpenChange(false)
-                }
-              "
-            >
-              会话分享
-            </button>
-            <button type="button" class="text-left px-2 py-1 text-sm" @click="onRename()">
-              {{ language.t("common.rename") }}
-            </button>
-            <!-- 扩展菜单项 -->
-            <button
-              v-for="item in extraMenuItems"
-              :key="item.label"
-              type="button"
-              class="text-left px-2 py-1 text-sm"
-              @click="item.handler(); onMenuOpenChange(false)"
-            >
-              {{ item.label }}
-            </button>
-            <hr class="my-1" />
-            <button
-              type="button"
-              class="text-left px-2 py-1 text-sm text-red-600"
-              @click="openDeleteDialog()"
-            >
-              {{ language.t("common.delete") }}
-            </button>
-            <button type="button" class="text-left px-2 py-1 text-xs text-neutral-500" @click="onMenuOpenChange(false)">
-              关闭菜单
-            </button>
-          </div>
+          <Teleport to="body">
+            <Transition name="menu-fade">
+              <div
+                v-if="menuOpen"
+                ref="menuRef"
+                role="menu"
+                :style="menuStyle"
+                class="fixed z-50 flex flex-col rounded border bg-white p-1 shadow-lg dark:bg-neutral-900 dark:border-neutral-700 max-h-80 overflow-y-auto"
+              >
+                <button v-if="onSaveAsQuery" role="menuitem" type="button" class="text-left px-3 py-1.5 text-sm rounded hover:bg-gray-100 dark:hover:bg-neutral-800" @click="onSaveAsQuery(); closeMenu()">
+                  新增查询
+                </button>
+                <button v-if="onShareSession" role="menuitem" type="button" class="text-left px-3 py-1.5 text-sm rounded hover:bg-gray-100 dark:hover:bg-neutral-800" @click="onShareSession(); closeMenu()">
+                  会话分享
+                </button>
+                <button role="menuitem" type="button" class="text-left px-3 py-1.5 text-sm rounded hover:bg-gray-100 dark:hover:bg-neutral-800" @click="onRename(); closeMenu()">
+                  {{ language.t("common.rename") }}
+                </button>
+                <button
+                  v-for="item in extraMenuItems"
+                  :key="item.label"
+                  role="menuitem"
+                  type="button"
+                  class="text-left px-3 py-1.5 text-sm rounded hover:bg-gray-100 dark:hover:bg-neutral-800"
+                  @click="item.handler(); closeMenu()"
+                >
+                  {{ item.label }}
+                </button>
+                <hr class="my-1" />
+                <button role="menuitem" type="button" class="text-left px-3 py-1.5 text-sm rounded text-red-600 hover:bg-red-50 dark:hover:bg-red-950" @click="openDeleteDialog(); closeMenu()">
+                  {{ language.t("common.delete") }}
+                </button>
+              </div>
+            </Transition>
+          </Teleport>
         </div>
       </div>
     </div>
@@ -210,5 +272,17 @@ h1:hover::after {
   height: 1px;
   background: linear-gradient(to right, transparent, var(--border-weaker-base, rgba(0, 0, 0, 0.06)) 25%, var(--border-weaker-base, rgba(0, 0, 0, 0.06)) 75%, transparent);
   pointer-events: none;
+}
+
+/* 菜单过渡动画 */
+.menu-fade-enter-active,
+.menu-fade-leave-active {
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.menu-fade-enter-from,
+.menu-fade-leave-to {
+  opacity: 0;
+  transform: scale(0.95) translateY(-4px);
 }
 </style>

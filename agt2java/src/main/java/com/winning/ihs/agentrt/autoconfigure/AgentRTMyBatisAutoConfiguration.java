@@ -18,6 +18,7 @@ import java.io.FileNotFoundException;
 
 @AutoConfiguration(after = AgentRTDataSourceAutoConfiguration.class)
 @ConditionalOnProperty(prefix = "agentrt", name = "enabled", havingValue = "true", matchIfMissing = true)
+@ConditionalOnBean(name = "agentrtDataSource")
 @EnableConfigurationProperties(AgentRTProperties.class)
 @MapperScan(
         basePackages = "com.winning.ihs.agentrt.base.mapper",

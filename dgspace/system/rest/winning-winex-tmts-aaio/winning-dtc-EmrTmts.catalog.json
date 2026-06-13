@@ -1,0 +1,18 @@
+{
+  "swagger" : "2.0",
+  "info" : {
+    "description" : "Api文档",
+    "version" : "1.0",
+    "title" : "Winning Doc"
+  },
+  "host" : "172.16.9.105:9080",
+  "basePath" : "/",
+  "pathCount" : 0,
+  "operationCount" : 0,
+  "tagCount" : 0,
+  "tags" : [ ],
+  "operations" : [ ],
+  "group" : "winning-dtc-EmrTmts",
+  "sourceUrl" : "http://172.16.9.105:9080/v2/api-docs?group=winning-dtc-EmrTmts",
+  "contentHash" : "7703198725e03d85"
+}

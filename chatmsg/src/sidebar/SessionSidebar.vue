@@ -61,6 +61,22 @@
       </button>
     </div>
 
+    <!-- 登录按钮（状态切换） -->
+    <div class="sidebar-login-trigger">
+      <button
+        type="button"
+        class="sidebar-btn--login"
+        :class="{ 'logged-in': loggedInUserCode !== '' }"
+        @click="loginDialogOpen = true"
+      >
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+          <path v-if="loggedInUserCode" d="M7 0a7 7 0 1 0 0 14A7 7 0 0 0 7 0zm0 1.5a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11zM5.5 7a1 1 0 1 0 2 0 1 1 0 0 0-2 0zm3 0a1 1 0 1 0 2 0 1 1 0 0 0-2 0zm-4.35 3.15a3.5 3.5 0 0 1 5.7 0 .5.5 0 1 1-.85.7 2.5 2.5 0 0 0-4 0 .5.5 0 0 1-.85-.7z" />
+          <path v-else d="M7 0a7 7 0 1 0 0 14A7 7 0 0 0 7 0zm0 1.5a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11zM7 3a1 1 0 0 1 1 1v2h2a1 1 0 1 1 0 2H8v2a1 1 0 1 1-2 0V8H5a1 1 0 1 1 0-2h2V6a1 1 0 0 1 1-1z" />
+        </svg>
+        {{ loggedInUserCode ? `已登录: ${loggedInUserCode}` : '开始登录' }}
+      </button>
+    </div>
+
     <!-- 折叠态快捷按钮 -->
     <div class="sidebar-collapsed-actions">
       <button
@@ -82,7 +98,7 @@
         <div class="sidebar-delete-dialog">
           <p class="sidebar-delete-dialog__title">确认删除</p>
           <p class="sidebar-delete-dialog__desc">
-            确定要删除会话 <strong>{{ deleteTarget?.title }}</strong> 吗？此操作不可撤销。
+            定要删除会话 <strong>{{ deleteTarget?.title }}</strong> 吗？此操作不可撤销。
           </p>
           <div class="sidebar-delete-dialog__actions">
             <button type="button" class="sidebar-dialog-btn sidebar-dialog-btn--cancel" @click="$emit('cancelDelete')">
@@ -100,12 +116,24 @@
         </div>
       </div>
     </Teleport>
+
+    <!-- 登录信息弹窗 -->
+    <LoginInfoDialog
+      ref="loginDialogRef"
+      :visible="loginDialogOpen"
+      @close="loginDialogOpen = false"
+      @login="onRestAuthLogin"
+    />
   </aside>
 </template>
 
 <script setup lang="ts">
 import { nextTick, ref, watch } from "vue"
 import type { SessionItem } from "../session/useSessionList"
+import LoginInfoDialog from "./LoginInfoDialog.vue"
+import type { RestAuthDefaults } from "../session/AgentrtHttp"
+import { postRestAuthContext, type RestAuthResult } from "../session/SessionApi"
+import { getAgentrtSessionDirectory } from "../session/AgentrtSessionDirectory"
 
 const SIDEBAR_LIST_SCROLL_KEY = "chatmsg-session-sidebar-list-scrollTop"
 
@@ -132,6 +160,9 @@ const emit = defineEmits<{
 
 const listRef = ref<HTMLElement | null>(null)
 const scrollRestoreDone = ref(false)
+const loginDialogOpen = ref(false)
+const loginDialogRef = ref<InstanceType<typeof LoginInfoDialog> | null>(null)
+const loggedInUserCode = ref("")
 
 function persistListScrollTop() {
   const el = listRef.value
@@ -154,6 +185,15 @@ function tryRestoreListScroll() {
 function onSessionNavigate(session: SessionItem) {
   persistListScrollTop()
   emit("navigate", session)
+}
+
+async function onRestAuthLogin(auth: RestAuthDefaults) {
+  const dir = getAgentrtSessionDirectory()
+  const result: RestAuthResult = await postRestAuthContext(auth, dir ?? "")
+  loginDialogRef.value?.setResult(result)
+  if (result.ok && result.userCode) {
+    loggedInUserCode.value = result.userCode
+  }
 }
 
 watch(

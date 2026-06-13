@@ -21,7 +21,6 @@ import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.chat.messages.SystemMessage;
 import org.springframework.ai.chat.messages.UserMessage;
-import org.springframework.scheduling.annotation.Scheduled;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -55,18 +54,6 @@ public class JobService {
      * 每日记忆整理任务 — 扫描近期 session 并将摘要写入 memory 条目。
      * 定时执行（默认间隔 5 分钟）。
      */
-    @Scheduled(fixedDelayString = "${agentrt.memory.schedule.daily.intervalMinutes:300000}")
-    public void memoryDailyJob() {
-        if (shouldSkipLegacySchedule()) return;
-        if (!AgentRTProp.INSTANCE.getMemory().getSchedule().getDaily().isEnabled()) return;
-        runDaily();
-    }
-
-    private boolean shouldSkipLegacySchedule() {
-        return jobProperties.isEnabled();
-    }
-
-    /** 供 JobHandler memory.daily 调用（与 @Scheduled 双写期共用逻辑）。 */
     public void runDaily() {
         if (!AgentRTProp.INSTANCE.getMemory().getSchedule().getDaily().isEnabled()) return;
         log.info("Running memory daily job...");
@@ -150,13 +137,6 @@ public class JobService {
      * 长期记忆提取任务 — 从每日记忆中提取值得长期保存的信息，通过 LLM 摘要提升。
      * 定时执行（默认间隔 10 分钟）。
      */
-    @Scheduled(fixedDelayString = "${agentrt.memory.schedule.longTerm.intervalMinutes:600000}")
-    public void memoryLongTermJob() {
-        if (shouldSkipLegacySchedule()) return;
-        if (!AgentRTProp.INSTANCE.getMemory().getSchedule().getLongTerm().isEnabled()) return;
-        runLongTerm();
-    }
-
     /** 供 JobHandler memory.longTerm 调用。 */
     public void runLongTerm() {
         if (!AgentRTProp.INSTANCE.getMemory().getSchedule().getLongTerm().isEnabled()) return;

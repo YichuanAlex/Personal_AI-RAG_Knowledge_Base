@@ -50,3 +50,38 @@ export function readAgentrtUserIdFromEnv(): string {
   const env = import.meta.env as { VITE_AGENTRT_USER_ID?: string }
   return strip(env.VITE_AGENTRT_USER_ID) ?? ""
 }
+
+/** REST auth 模拟登录默认值（从 .env.development 读取，前端登录弹窗初始值） */
+export interface RestAuthDefaults {
+  loginUrl: string
+  username: string
+  password: string
+  loginTimeoutMs: string
+  currentOrgId: string
+  orgName: string
+  hospitalSoid: string
+  hospitalAreaId: string
+}
+
+export function readRestAuthDefaultsFromEnv(): RestAuthDefaults {
+  const env = import.meta.env as {
+    VITE_REST_AUTH_LOGIN_URL?: string
+    VITE_REST_AUTH_USERNAME?: string
+    VITE_REST_AUTH_PASSWORD?: string
+    VITE_REST_AUTH_LOGIN_TIMEOUT_MS?: string
+    VITE_REST_AUTH_CURRENT_ORG_ID?: string
+    VITE_REST_AUTH_ORG_NAME?: string
+    VITE_REST_AUTH_HOSPITAL_SOID?: string
+    VITE_REST_AUTH_HOSPITAL_AREA_ID?: string
+  }
+  return {
+    loginUrl: strip(env.VITE_REST_AUTH_LOGIN_URL) ?? "",
+    username: strip(env.VITE_REST_AUTH_USERNAME) ?? "",
+    password: strip(env.VITE_REST_AUTH_PASSWORD) ?? "",
+    loginTimeoutMs: strip(env.VITE_REST_AUTH_LOGIN_TIMEOUT_MS) ?? "15000",
+    currentOrgId: strip(env.VITE_REST_AUTH_CURRENT_ORG_ID) ?? "",
+    orgName: strip(env.VITE_REST_AUTH_ORG_NAME) ?? "",
+    hospitalSoid: strip(env.VITE_REST_AUTH_HOSPITAL_SOID) ?? "",
+    hospitalAreaId: strip(env.VITE_REST_AUTH_HOSPITAL_AREA_ID) ?? "",
+  }
+}

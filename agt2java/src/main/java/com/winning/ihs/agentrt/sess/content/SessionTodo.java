@@ -7,6 +7,7 @@ import com.winning.ihs.agentrt.base.mapper.MapperHolder;
 import com.winning.ihs.agentrt.base.model.Todo;
 import com.winning.ihs.agentrt.base.utils.Bus;
 import com.winning.ihs.agentrt.base.utils.BusEvent;
+import com.winning.ihs.agentrt.core.shedule.TodoCleanupScheduler;
 import com.winning.ihs.agentrt.core.project.Storage;
 
 import java.util.ArrayList;
@@ -509,7 +510,7 @@ public class SessionTodo {
 
     /**
      * 物理删除单条待办：内存 + 持久化 + Bus 事件。
-     * 由 {@link TodoDeletionScheduler} 到期回调或外部显式调用。
+     * 由 {@link TodoCleanupScheduler} 到期回调或外部显式调用。
      */
     public static void removeById(String sessionID, String todoId) {
         if (sessionID == null || sessionID.isBlank() || todoId == null || todoId.isBlank()) {
@@ -629,11 +630,11 @@ public class SessionTodo {
 
     /**
      * 物理删除会话全部待办：内存 + 持久化 + Bus 推送空列表。
-     * 由 {@link TodoDeletionScheduler} 到期回调或外部显式调用。
+     * 由 {@link TodoCleanupScheduler} 到期回调或外部显式调用。
      */
     public static void removeAllForSession(String sessionID) {
         synchronized (lockForSession(sessionID)) {
-            TodoDeletionScheduler.cancelSession(sessionID);
+            TodoCleanupScheduler.INSTANCE.cancelSession(sessionID);
             clearSessionTodos(sessionID, true);
         }
     }
@@ -647,13 +648,13 @@ public class SessionTodo {
         }
         List<Info> list = resolveTodos(todos);
         if (!isAllCompleted(list)) {
-            TodoDeletionScheduler.cancelSession(sessionID);
+            TodoCleanupScheduler.INSTANCE.cancelSession(sessionID);
             return;
         }
         long now = System.currentTimeMillis();
         long maxUpdatedAt = maxUpdatedAt(list, now);
-        long deleteAt = maxUpdatedAt + TodoDeletionScheduler.COMPLETED_DELETE_DELAY_MS;
-        TodoDeletionScheduler.scheduleSessionDeletion(sessionID, Math.max(0L, deleteAt - now));
+        long deleteAt = maxUpdatedAt + TodoCleanupScheduler.COMPLETED_DELETE_DELAY_MS;
+        TodoCleanupScheduler.INSTANCE.scheduleSessionDeletion(sessionID, Math.max(0L, deleteAt - now));
     }
 
     /**
@@ -662,12 +663,12 @@ public class SessionTodo {
      */
     private static List<Info> reconcileCompletedDeletion(String sessionID, List<Info> todos) {
         if (todos == null || todos.isEmpty()) {
-            TodoDeletionScheduler.cancelSession(sessionID);
+            TodoCleanupScheduler.INSTANCE.cancelSession(sessionID);
             return resolveTodos(todos);
         }
 
         if (!isAllCompleted(todos)) {
-            TodoDeletionScheduler.cancelSession(sessionID);
+            TodoCleanupScheduler.INSTANCE.cancelSession(sessionID);
             return todos;
         }
 
@@ -682,14 +683,14 @@ public class SessionTodo {
         }
 
         long maxUpdatedAt = maxUpdatedAt(todos, now);
-        long deleteAt = maxUpdatedAt + TodoDeletionScheduler.COMPLETED_DELETE_DELAY_MS;
+        long deleteAt = maxUpdatedAt + TodoCleanupScheduler.COMPLETED_DELETE_DELAY_MS;
         if (deleteAt <= now) {
-            TodoDeletionScheduler.cancelSession(sessionID);
+            TodoCleanupScheduler.INSTANCE.cancelSession(sessionID);
             clearSessionTodos(sessionID, false);
             return List.of();
         }
 
-        TodoDeletionScheduler.scheduleSessionDeletion(sessionID, deleteAt - now);
+        TodoCleanupScheduler.INSTANCE.scheduleSessionDeletion(sessionID, deleteAt - now);
         if (patched) {
             todoStore.put(sessionID, todos);
             persistSessionTodosWithoutEvent(sessionID, todos);

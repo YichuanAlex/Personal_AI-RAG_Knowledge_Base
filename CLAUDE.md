@@ -2,6 +2,13 @@
 
 **完整约定见 [`AGENTS.md`](./AGENTS.md)**（与本文件共享，改约定只改 AGENTS.md）。
 
+## 代码关键点
+
+1. **RestSwaggerCatalogSync.java:64-72** — 在 `syncAll()` 的 partitions 循环中跳过：
+   - `gateway-` 前缀分区 — 手动网关分区，不参与同步
+   - `unknown` 分区 — Consul 服务缺少 `regFrom` 标签的伪分区
+2. **RestSwaggerCatalogSync.java:124-127** — 在 `syncPartition()` 的 groups 循环中过滤 `excludeGroups`（默认 `ccp.server`, `winex.appfw`），框架内置分组不生成 catalog/swagger 文件
+
 ## 常用 Skills
 
 | 命令/场景 | Skill |

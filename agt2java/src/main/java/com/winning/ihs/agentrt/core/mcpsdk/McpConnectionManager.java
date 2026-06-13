@@ -25,7 +25,7 @@ import java.util.Map;
  * 从 McpClientService 中提取的独立类，负责创建本地 Stdio 和远程 HTTP/SSE 连接。
  * 支持优先 StreamableHTTP、失败回退 SSE 的连接策略。
  */
-class McpConnectionManager {
+public class McpConnectionManager {
 
     private static final Logger log = LoggerFactory.getLogger(McpConnectionManager.class);
 
@@ -38,7 +38,7 @@ class McpConnectionManager {
     /**
      * 连接本地 Stdio MCP 服务端 — 通过标准输入/输出管道与子进程通信。
      */
-    McpSyncClient connectLocal(String name, McpConfig config) {
+    public McpSyncClient connectLocal(String name, McpConfig config) {
         List<String> command = config.getCommand();
         if (command == null || command.isEmpty()) {
             throw new IllegalArgumentException("MCP local server requires command: " + name);
@@ -83,7 +83,7 @@ class McpConnectionManager {
     /**
      * 连接远程 HTTP/SSE MCP 服务端 — 优先 StreamableHTTP 协议，失败自动回退 SSE。
      */
-    McpSyncClient connectRemote(String name, McpConfig config) {
+    public McpSyncClient connectRemote(String name, McpConfig config) {
         String url = config.getUrl();
         if (url == null || url.isEmpty()) {
             throw new IllegalArgumentException("MCP remote server requires url: " + name);

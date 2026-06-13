@@ -21,6 +21,10 @@ public class AgentResourceAllow {
     public static final Set<String> CLI_BUILTIN_BRIDGE_TOOLS = Set.of(
             "cli_search", "cli_tool");
 
+    /** Rest 发现/调用桥 — 除 plan 外始终放行。 */
+    public static final Set<String> REST_BUILTIN_BRIDGE_TOOLS = Set.of(
+            "rest_status", "rest_list_services", "rest_search", "rest_help", "rest_call");
+
     public enum Action {
         ALLOW, DENY, ASK
     }
@@ -41,8 +45,16 @@ public class AgentResourceAllow {
         return agent == null || !"plan".equalsIgnoreCase(agent.getName());
     }
 
+    /** 是否跳过 Agent 工具白名单（Rest 内置桥；plan 智能体仍禁止）。 */
+    public static boolean isRestBuiltinBridgeExempt(AgentInfo agent, String toolName) {
+        if (toolName == null || !REST_BUILTIN_BRIDGE_TOOLS.contains(toolName)) {
+            return false;
+        }
+        return agent == null || !"plan".equalsIgnoreCase(agent.getName());
+    }
+
     public static Action actionForTool(AgentInfo agent, String toolName) {
-        if (isMcpBuiltinBridgeExempt(agent, toolName) || isCliBuiltinBridgeExempt(agent, toolName)) {
+        if (isMcpBuiltinBridgeExempt(agent, toolName) || isCliBuiltinBridgeExempt(agent, toolName) || isRestBuiltinBridgeExempt(agent, toolName)) {
             return Action.ALLOW;
         }
         if (agent == null || agent.getTools() == null) return Action.ASK;
@@ -168,7 +180,7 @@ public class AgentResourceAllow {
      * 分发到 actionForTool / actionForMcpTool。
      */
     public static Action actionForResource(AgentInfo agent, String toolName) {
-        if (isMcpBuiltinBridgeExempt(agent, toolName) || isCliBuiltinBridgeExempt(agent, toolName)) {
+        if (isMcpBuiltinBridgeExempt(agent, toolName) || isCliBuiltinBridgeExempt(agent, toolName) || isRestBuiltinBridgeExempt(agent, toolName)) {
             return Action.ALLOW;
         }
         if (agent != null && agent.getMcp() != null && isMcpRuntimeToolName(agent, toolName)) {

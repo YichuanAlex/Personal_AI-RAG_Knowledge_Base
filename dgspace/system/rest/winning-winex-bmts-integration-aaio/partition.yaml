@@ -1,0 +1,44 @@
+apiVersion: agentrt.rest-partition/v1
+code: winning-winex-bmts-integration-aaio
+regFrom: winning-winex-bmts-integration-aaio
+instanceSerials: [292]
+gatewayPrefix: ""
+swaggerPath: /v2/api-docs
+summary: ""
+enabled: false
+endpoint:
+  address: 172.16.9.105
+  port: 9690
+  serviceId: winning-amts-execution-report-172.16.9.105-9690
+  syncedAt: 2026-06-12T14:49:05.927032Z
+consulServices:
+  - winning-amts-execution-report
+  - winning-bas-mdm-login
+  - winning-bmts-applyform
+  - winning-bmts-execution-report
+  - winning-bmts-mdm-auth
+  - winning-hec-cis-external
+  - winning-ias-master-data-gateway
+  - winning-mas-cooperation-config
+  - winning-mas-applyform
+  - winning-mas-service-manage
+  - winning-mas-inpatient-mdm
+  - winning-mds-applyform
+  - winning-mds-inpatient-mdm
+  - winning-mds-cooperation-config
+  - winning-mds-service-manage
+  - winning-mds-report
+  - winning-mras-mds-admin
+  - winning-mras-mas-admin
+  - winning-winex-bos-gateway
+  - winning-pmts-cooperation-basic
+  - winning-winex-bmts-integration-aaio
+  - winning-winex-critical-report
+  - winning-winex-clinical-config-aaio
+  - winning-winex-mdm-aaio
+  - winning-winex-mras-clinical-admin
+  - winning-winex-login
+  - winning-winex-report-internal
+  - winning-winex-report-outernal
+  - winning-winex-report-config
+  - winning-winex-portal-service-manage

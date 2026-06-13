@@ -2,6 +2,7 @@ package com.winning.ihs.agentrt.sess.content;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import com.winning.ihs.agentrt.core.shedule.TodoCleanupScheduler;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -20,7 +21,7 @@ class SessionTodoDeletionTest {
 
     @AfterEach
     void tearDown() {
-        TodoDeletionScheduler.cancelAllForTest();
+        TodoCleanupScheduler.INSTANCE.cancelAllForTest();
         SessionTodo.getTodoStore().clear();
     }
 
@@ -34,7 +35,7 @@ class SessionTodoDeletionTest {
         SessionTodo.update(SESSION_ID, todos);
 
         SessionTodo.updateStatus(SESSION_ID, 0, "completed");
-        TodoDeletionScheduler.cancelSession(SESSION_ID);
+        TodoCleanupScheduler.INSTANCE.cancelSession(SESSION_ID);
 
         List<SessionTodo.Info> result = SessionTodo.get(SESSION_ID);
         assertThat(result).hasSize(1);
@@ -51,9 +52,9 @@ class SessionTodoDeletionTest {
         SessionTodo.update(SESSION_ID, todos);
 
         SessionTodo.updateStatus(SESSION_ID, 0, "completed");
-        TodoDeletionScheduler.cancelSession(SESSION_ID);
+        TodoCleanupScheduler.INSTANCE.cancelSession(SESSION_ID);
 
-        long expiredAt = System.currentTimeMillis() - TodoDeletionScheduler.COMPLETED_DELETE_DELAY_MS - 1_000L;
+        long expiredAt = System.currentTimeMillis() - TodoCleanupScheduler.COMPLETED_DELETE_DELAY_MS - 1_000L;
         SessionTodo.get(SESSION_ID).get(0).setUpdatedAt(expiredAt);
 
         assertThat(SessionTodo.get(SESSION_ID)).isEmpty();
@@ -93,12 +94,12 @@ class SessionTodoDeletionTest {
         for (int i = 0; i < 3; i++) {
             SessionTodo.updateStatus(SESSION_ID, i, "completed");
         }
-        TodoDeletionScheduler.cancelSession(SESSION_ID);
+        TodoCleanupScheduler.INSTANCE.cancelSession(SESSION_ID);
 
         assertThat(SessionTodo.get(SESSION_ID)).hasSize(3);
         assertThat(SessionTodo.isAllCompleted(SessionTodo.get(SESSION_ID))).isTrue();
 
-        long expiredAt = System.currentTimeMillis() - TodoDeletionScheduler.COMPLETED_DELETE_DELAY_MS - 1_000L;
+        long expiredAt = System.currentTimeMillis() - TodoCleanupScheduler.COMPLETED_DELETE_DELAY_MS - 1_000L;
         for (SessionTodo.Info info : SessionTodo.getTodoStore().get(SESSION_ID)) {
             info.setUpdatedAt(expiredAt);
         }
