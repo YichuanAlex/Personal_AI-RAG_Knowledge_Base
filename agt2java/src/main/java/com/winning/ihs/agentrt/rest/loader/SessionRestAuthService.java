@@ -173,7 +173,7 @@ public class SessionRestAuthService {
         Map<String, Object> data = readDataMap(session);
         data.put(DATA_KEY, JSON.convertValue(ctx, new TypeReference<LinkedHashMap<String, Object>>() {}));
         session.setData(JSON.writeValueAsString(data));
-        if (Storage.isStandalone()) {
+        if (Storage.isDisk()) {
             Storage.write(new String[]{"session", session.getProjectId(), sessionId}, session);
         } else {
             session.setData(SessionRowMapper.sessionToDataJson(session));

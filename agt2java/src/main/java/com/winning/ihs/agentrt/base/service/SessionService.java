@@ -45,7 +45,7 @@ public class SessionService {
         session.setStatus(1);
         session.setCreatedAt(now);
         session.setUpdatedAt(now);
-        if (Storage.isStandalone()) {
+        if (Storage.isDisk()) {
             Storage.write(new String[]{"session", projectId, session.getId()}, session);
         } else {
             session.setData(SessionRowMapper.sessionToDataJson(session));
@@ -59,7 +59,7 @@ public class SessionService {
     }
     /** 按 ID 获取 session */
     public Session getById(String id) {
-        if (Storage.isStandalone()) {
+        if (Storage.isDisk()) {
             for (String[] key : Storage.list(new String[]{"session"})) {
                 if (key.length >= 3 && key[2].equals(id)) {
                     try { return Storage.read(key, Session.class); } catch (Storage.NotFoundError ignored) {}
@@ -71,7 +71,7 @@ public class SessionService {
     }
     /** 按用户和状态列出 session */
     public List<Session> listByUser(String userId, int status) {
-        if (Storage.isStandalone()) {
+        if (Storage.isDisk()) {
             List<Session> result = new java.util.ArrayList<>();
             for (String[] key : Storage.list(new String[]{"session"})) {
                 try {
@@ -88,7 +88,7 @@ public class SessionService {
     }
     /** 按项目和目录列出 session */
     public List<Session> listByProject(String projectId, String directory) {
-        if (Storage.isStandalone()) {
+        if (Storage.isDisk()) {
             List<Session> result = new java.util.ArrayList<>();
             for (String[] key : Storage.list(new String[]{"session"})) {
                 try {
@@ -105,7 +105,7 @@ public class SessionService {
     }
     /** 按目录和状态列出 session */
     public List<Session> listByDirectory(String directory, int status) {
-        if (Storage.isStandalone()) {
+        if (Storage.isDisk()) {
             List<Session> result = new java.util.ArrayList<>();
             for (String[] key : Storage.list(new String[]{"session"})) {
                 try {
@@ -122,7 +122,7 @@ public class SessionService {
     }
     /** 刷新会话最后活动时间（消息写入后调用） */
     public void touchUpdatedAt(String id) {
-        if (Storage.isStandalone()) {
+        if (Storage.isDisk()) {
             Session session = getById(id);
             if (session == null) {
                 return;
@@ -150,7 +150,7 @@ public class SessionService {
         if (title != null) session.setTitle(title);
         if (archived != null) session.setStatus(archived ? 0 : 1);
         session.setUpdatedAt(System.currentTimeMillis());
-        if (Storage.isStandalone()) {
+        if (Storage.isDisk()) {
             Storage.write(new String[]{"session", session.getProjectId(), id}, session);
         } else {
             session.setData(SessionRowMapper.sessionToDataJson(session));
@@ -168,7 +168,7 @@ public class SessionService {
         // 清理压缩上下文（内存缓存 + DB）和熔断器
         CompactService.INSTANCE.clear(id);
         CompactBridge.INSTANCE.removeSession(id);
-        if (Storage.isStandalone()) {
+        if (Storage.isDisk()) {
             for (String[] msgKey : Storage.list(new String[]{"message", id})) {
                 String msgId = msgKey[msgKey.length - 1];
                 for (String[] partKey : Storage.list(new String[]{"part", msgId})) {
@@ -215,7 +215,7 @@ public class SessionService {
         Session forked = create(userId, source.getProjectId(), source.getDirectory(),
                 source.getTitle() + " (fork)");
         forked.setParentId(sourceSessionId);
-        if (Storage.isStandalone()) {
+        if (Storage.isDisk()) {
             Storage.write(new String[]{"session", forked.getProjectId(), forked.getId()}, forked);
         } else {
             forked.setData(SessionRowMapper.sessionToDataJson(forked));
@@ -226,7 +226,7 @@ public class SessionService {
     }
     /** 获取 fork 出的子 session 列表 */
     public List<Session> getChildren(String parentSessionId) {
-        if (Storage.isStandalone()) {
+        if (Storage.isDisk()) {
             List<Session> result = new java.util.ArrayList<>();
             for (String[] key : Storage.list(new String[]{"session"})) {
                 try {

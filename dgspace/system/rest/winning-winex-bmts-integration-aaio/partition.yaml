@@ -1,7 +1,7 @@
 apiVersion: agentrt.rest-partition/v1
 code: winning-winex-bmts-integration-aaio
 regFrom: winning-winex-bmts-integration-aaio
-instanceSerials: [255]
+instanceSerials: [172, 255]
 gatewayPrefix: "/outpatient-mdm-api/mdm-gateway"
 swaggerPath: /v2/api-docs
 summary: ""

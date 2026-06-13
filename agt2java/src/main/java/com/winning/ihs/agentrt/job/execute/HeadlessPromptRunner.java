@@ -112,7 +112,7 @@ public class HeadlessPromptRunner {
     }
 
     private boolean ensureJobSession(String sessionId, String todoId, String agent, JobDef def) {
-        if (Storage.isStandalone()) {
+        if (Storage.isDisk()) {
             return true;
         }
         if (MapperHolder.INSTANCE == null || MapperHolder.INSTANCE.sessionMapper == null) {

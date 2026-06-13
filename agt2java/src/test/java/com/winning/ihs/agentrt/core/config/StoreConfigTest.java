@@ -35,7 +35,7 @@ class StoreConfigTest {
         StoreConfig.Mode originalMode = original.getMode();
         try {
             AgentRTProp.INSTANCE.getStore().setMode("disk");
-            assertThat(Storage.isStandalone()).isTrue();
+            assertThat(Storage.isDisk()).isTrue();
         } finally {
             AgentRTProp.INSTANCE.getStore().setMode(
                     originalMode == StoreConfig.Mode.DB ? "db" : "disk");

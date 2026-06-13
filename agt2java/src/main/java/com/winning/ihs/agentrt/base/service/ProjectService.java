@@ -28,14 +28,14 @@ public class ProjectService {
     private static final ObjectMapper JSON = new ObjectMapper();
 
     public ProjectInfo ensureProject(String projectId, String directory) {
-        if (Storage.isStandalone()) {
+        if (Storage.isDisk()) {
             return ensureProjectFile(projectId, directory);
         }
         return ensureProjectDb(projectId, directory);
     }
 
     public ProjectInfo getProject(String projectId) {
-        if (Storage.isStandalone()) {
+        if (Storage.isDisk()) {
             try {
                 return Storage.read(new String[]{"project", projectId}, ProjectInfo.class);
             } catch (Storage.NotFoundError e) {
@@ -46,7 +46,7 @@ public class ProjectService {
     }
 
     public List<ProjectInfo> listProjects() {
-        if (Storage.isStandalone()) {
+        if (Storage.isDisk()) {
             List<String[]> keys = Storage.list(new String[]{"project"});
             return keys.stream()
                     .map(k -> { try { return Storage.read(k, ProjectInfo.class); } catch (Storage.NotFoundError e) { return null; } })
@@ -66,7 +66,7 @@ public class ProjectService {
         if (commands != null) info.setCommands(commands);
         if (info.getTime() != null) info.getTime().setUpdated(System.currentTimeMillis());
 
-        if (Storage.isStandalone()) {
+        if (Storage.isDisk()) {
             Storage.write(new String[]{"project", projectId}, info);
         } else {
             updateProjectInDb(info);

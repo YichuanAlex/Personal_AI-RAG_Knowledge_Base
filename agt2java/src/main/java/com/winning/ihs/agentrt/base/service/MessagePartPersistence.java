@@ -38,7 +38,7 @@ class MessagePartPersistence {
     }
 
     void addPart(MessagePart part) {
-        if (Storage.isStandalone()) {
+        if (Storage.isDisk()) {
             Storage.write(new String[]{"part", part.getMessageID(), part.getId()}, part);
         } else {
             insertPartToDb(part);
@@ -50,7 +50,7 @@ class MessagePartPersistence {
     }
 
     void updatePart(MessagePart part) {
-        if (Storage.isStandalone()) {
+        if (Storage.isDisk()) {
             Storage.write(new String[]{"part", part.getMessageID(), part.getId()}, part);
         } else {
             upsertPartToDb(part);
@@ -62,7 +62,7 @@ class MessagePartPersistence {
     }
 
     void deletePart(String partId, String sessionId, String messageId) {
-        if (Storage.isStandalone()) {
+        if (Storage.isDisk()) {
             Storage.remove(new String[]{"part", messageId, partId});
         } else {
             MapperHolder.INSTANCE.messageMapper.deletePart(partId);

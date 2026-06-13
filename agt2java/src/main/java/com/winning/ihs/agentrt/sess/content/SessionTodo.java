@@ -119,7 +119,7 @@ public class SessionTodo {
             List<Info> normalized = normalizeSingleInProgress(sessionID, todos);
             todoStore.put(sessionID, normalized);
 
-            if (Storage.isStandalone()) {
+            if (Storage.isDisk()) {
                 // standalone：写 JSON 文件到 {sessionDir}/todo/{sessionID}.json
                 Storage.write(new String[]{"todo", sessionID}, normalized);
             } else {
@@ -178,7 +178,7 @@ public class SessionTodo {
             todoStore.put(sessionID, normalized);
 
             int startPosition = normalized.size() - inserted.size();
-            if (Storage.isStandalone()) {
+            if (Storage.isDisk()) {
                 Storage.write(new String[]{"todo", sessionID}, normalized);
             } else {
                 insertTodosToDb(sessionID, inserted, startPosition);
@@ -203,7 +203,7 @@ public class SessionTodo {
         synchronized (lockForSession(sessionID)) {
             List<Info> todos = todoStore.get(sessionID);
             if (todos == null) {
-                todos = Storage.isStandalone()
+                todos = Storage.isDisk()
                         ? loadTodoFromFile(sessionID)
                         : loadTodoFromDb(sessionID);
             }
@@ -354,7 +354,7 @@ public class SessionTodo {
             // 全量持久化（复用 update 逻辑，但内存中只有一条状态变了）
             todoStore.put(sessionID, updated);
 
-            if (Storage.isStandalone()) {
+            if (Storage.isDisk()) {
                 Storage.write(new String[]{"todo", sessionID}, updated);
             } else {
                 writeTodoToDb(sessionID, updated);
@@ -406,7 +406,7 @@ public class SessionTodo {
                 }
             }
 
-            if (Storage.isStandalone()) {
+            if (Storage.isDisk()) {
                 if ("completed".equals(newStatus)) {
                     target.setUpdatedAt(System.currentTimeMillis());
                 }
@@ -579,7 +579,7 @@ public class SessionTodo {
             }
 
             todoStore.put(sessionID, updated);
-            if (Storage.isStandalone()) {
+            if (Storage.isDisk()) {
                 Storage.write(new String[]{"todo", sessionID}, updated);
             } else {
                 for (String deletedId : result.getDeletedIds()) {
@@ -722,7 +722,7 @@ public class SessionTodo {
     }
 
     private static void persistSessionTodosWithoutEvent(String sessionID, List<Info> todos) {
-        if (Storage.isStandalone()) {
+        if (Storage.isDisk()) {
             Storage.write(new String[]{"todo", sessionID}, todos);
             return;
         }
@@ -741,7 +741,7 @@ public class SessionTodo {
     }
 
     private static void deleteTodoFromPersistence(String sessionID, String todoId, List<Info> remaining) {
-        if (Storage.isStandalone()) {
+        if (Storage.isDisk()) {
             Storage.write(new String[]{"todo", sessionID}, remaining);
             return;
         }

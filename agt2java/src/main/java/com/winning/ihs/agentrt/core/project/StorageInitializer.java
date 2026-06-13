@@ -40,7 +40,7 @@ class StorageInitializer {
     /**
      * 是否为 disk 存储模式 — disk 模式下 JSON 文件为主存储，不写数据库。
      */
-    static boolean isStandalone() {
+    static boolean isDisk() {
         try {
             var props = AgentRTProp.INSTANCE;
             if (props != null && props.getStore() != null) {

@@ -32,7 +32,7 @@ public class MessagePersistenceService {
     }
 
     public void addMessage(String sessionId, ChatMessage message) {
-        if (Storage.isStandalone()) {
+        if (Storage.isDisk()) {
             Storage.write(new String[]{"message", sessionId, message.getInfo().getId()}, message.getInfo());
             for (MessagePart part : message.getParts()) {
                 Storage.write(new String[]{"part", part.getMessageID(), part.getId()}, part);
@@ -55,7 +55,7 @@ public class MessagePersistenceService {
     }
 
     public void updateMessage(MessageInfo info) {
-        if (Storage.isStandalone()) {
+        if (Storage.isDisk()) {
             Storage.write(new String[]{"message", info.getSessionId(), info.getId()}, info);
         } else {
             MapperHolder.INSTANCE.messageMapper.updateMessageRow(toMessageRow(info, false));
@@ -94,7 +94,7 @@ public class MessagePersistenceService {
     }
 
     public List<ChatMessage> getMessagesFromDb(String sessionId) {
-        if (Storage.isStandalone()) {
+        if (Storage.isDisk()) {
             return loadStandaloneMessages(sessionId);
         }
         List<MessageInfo> rows = MapperHolder.INSTANCE.messageMapper.listMessageRows(sessionId);
@@ -137,7 +137,7 @@ public class MessagePersistenceService {
     }
 
     public void deleteMessagesBySession(String sessionId) {
-        if (Storage.isStandalone()) {
+        if (Storage.isDisk()) {
             for (String[] msgKey : Storage.list(new String[]{"message", sessionId})) {
                 String msgId = msgKey[msgKey.length - 1];
                 for (String[] partKey : Storage.list(new String[]{"part", msgId})) {
@@ -165,7 +165,7 @@ public class MessagePersistenceService {
      */
     @Transactional
     public void replaceSessionMessages(String sessionId, List<ChatMessage> newMessages) {
-        if (Storage.isStandalone()) {
+        if (Storage.isDisk()) {
             // standalone：删旧文件 + 写新文件
             for (String[] msgKey : Storage.list(new String[]{"message", sessionId})) {
                 String msgId = msgKey[msgKey.length - 1];

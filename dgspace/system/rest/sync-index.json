@@ -132,9 +132,9 @@
   }, {
     "code" : "winning-winex-outpatient-aaio",
     "status" : "ok",
-    "groups" : 5,
+    "groups" : 3,
     "errors" : [ ],
-    "catalogCount" : 3
+    "catalogCount" : 1
   }, {
     "code" : "winning-winex-pacs-aaio",
     "status" : "ok",

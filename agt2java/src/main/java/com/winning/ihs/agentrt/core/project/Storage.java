@@ -44,8 +44,8 @@ public class Storage {
     /**
      * 是否为 standalone 模式 — standalone 模式下文件为主存储，不写数据库。
      */
-    public static boolean isStandalone() {
-        return StorageInitializer.isStandalone();
+    public static boolean isDisk() {
+        return StorageInitializer.isDisk();
     }
 
     /**
