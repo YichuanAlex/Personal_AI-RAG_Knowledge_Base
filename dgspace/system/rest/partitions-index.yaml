@@ -2,7 +2,7 @@ apiVersion: agentrt.rest-partitions/v1
 consul:
   datacenter: dc1
   totalConsulServiceNames: 274
-  totalDeployPartitions: 28
+  totalDeployPartitions: 27
 partitions:
   - code: winning-ias-biz-gateway-his-aaio
     regFrom: winning-ias-biz-gateway-his-aaio
@@ -23,13 +23,6 @@ partitions:
     instanceSerials: [255]
     consulServiceCount: 30
     configFile: rest/winning-winex-bmts-integration-aaio/partition.yaml
-    enabled: false
-    summary: ""
-  - code: winning-winex-emr-outp-aaio
-    regFrom: winning-winex-emr-outp-aaio
-    instanceSerials: [185, 1006971]
-    consulServiceCount: 19
-    configFile: rest/winning-winex-emr-outp-aaio/partition.yaml
     enabled: false
     summary: ""
   - code: winning-winex-encounter-basic-aaio

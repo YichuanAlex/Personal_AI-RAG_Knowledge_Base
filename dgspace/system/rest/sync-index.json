@@ -22,12 +22,6 @@
     "errors" : [ ],
     "catalogCount" : 7
   }, {
-    "code" : "winning-winex-emr-outp-aaio",
-    "status" : "ok",
-    "groups" : 1,
-    "errors" : [ ],
-    "catalogCount" : 1
-  }, {
     "code" : "winning-winex-encounter-basic-aaio",
     "status" : "ok",
     "groups" : 4,
@@ -54,9 +48,9 @@
   }, {
     "code" : "winning-winex-his-config-pbc",
     "status" : "ok",
-    "groups" : 6,
+    "groups" : 7,
     "errors" : [ ],
-    "catalogCount" : 4
+    "catalogCount" : 5
   }, {
     "code" : "winning-winex-his-middle-basic-aaio",
     "status" : "ok",
@@ -120,9 +114,9 @@
   }, {
     "code" : "winning-winex-outpatient-aaio",
     "status" : "ok",
-    "groups" : 3,
+    "groups" : 4,
     "errors" : [ ],
-    "catalogCount" : 1
+    "catalogCount" : 2
   }, {
     "code" : "winning-winex-pacs-aaio",
     "status" : "ok",

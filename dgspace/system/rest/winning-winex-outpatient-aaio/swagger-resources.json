@@ -13,4 +13,9 @@
   "url" : "/v2/api-docs?group=winning-winex-finance",
   "swaggerVersion" : "2.0",
   "location" : "/v2/api-docs?group=winning-winex-finance"
+}, {
+  "name" : "winning-winex-opt",
+  "url" : "/v2/api-docs?group=winning-winex-opt",
+  "swaggerVersion" : "2.0",
+  "location" : "/v2/api-docs?group=winning-winex-opt"
 } ]
