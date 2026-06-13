@@ -9,7 +9,9 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 
-/** 关键词搜索 Rest 操作 — O(N) 初版，与 McpSearchTool 评分思路对齐 */
+/**
+ * Rest 工具元数据与检索 — search 已委托 find P-OPT；legacy 方法供 bench 对比。
+ */
 public final class RestSearchIndex {
 
     private static final double WEIGHT_OPERATION_ID = 3.0;
@@ -19,27 +21,51 @@ public final class RestSearchIndex {
 
     private RestSearchIndex() {}
 
+    /** 全量候选搜索（find P-OPT） */
     public static List<RestToolInfo> search(List<RestToolInfo> candidates, String query, String partition, int topK) {
+        if (candidates == null || candidates.isEmpty()) {
+            return List.of();
+        }
+        List<RestToolInfo> pool = candidates;
+        if (partition != null && !partition.isBlank()) {
+            pool = candidates.stream()
+                    .filter(t -> partition.equals(t.partitionCode()))
+                    .toList();
+        }
+        return RestPartitionSearchIndex.build(pool).search(query, topK);
+    }
+
+    /** 旧算法全量搜索 — bench 对比用 */
+    public static List<RestToolInfo> searchLegacy(List<RestToolInfo> candidates, String query, int topK) {
+        return searchLegacyScored(candidates, query, topK).stream()
+                .map(ScoredTool::info)
+                .toList();
+    }
+
+    public static List<ScoredTool> searchLegacyScored(List<RestToolInfo> candidates, String query, int topK) {
         if (candidates == null || candidates.isEmpty()) {
             return List.of();
         }
         String q = query == null ? "" : query.trim().toLowerCase(Locale.ROOT);
         if (q.isEmpty()) {
-            return candidates.stream().limit(topK).toList();
+            return candidates.stream()
+                    .limit(Math.max(topK, 1))
+                    .map(t -> new ScoredTool(t, 0))
+                    .toList();
         }
-        List<String> tokens = tokenize(q);
+        List<String> tokens = tokenizeLegacy(q);
         List<Scored> scored = new ArrayList<>();
         for (RestToolInfo info : candidates) {
-            if (partition != null && !partition.isBlank() && !partition.equals(info.partitionCode())) {
-                continue;
-            }
-            double score = score(info, q, tokens);
+            double score = scoreLegacy(info, q, tokens);
             if (score > 0) {
                 scored.add(new Scored(info, score));
             }
         }
         scored.sort(Comparator.comparingDouble(Scored::score).reversed());
-        return scored.stream().limit(topK).map(s -> s.info()).toList();
+        return scored.stream()
+                .limit(topK > 0 ? topK : scored.size())
+                .map(s -> new ScoredTool(s.info(), s.score()))
+                .toList();
     }
 
     public static RestToolInfo toToolInfo(RestOperation op) {
@@ -61,18 +87,30 @@ public final class RestSearchIndex {
                 op.tags());
     }
 
-    private static double score(RestToolInfo info, String q, List<String> tokens) {
+    /** @deprecated 生产已改用 find 管道，保留供测试/对比 */
+    @Deprecated
+    public static double scoreTool(RestToolInfo info, String q, List<String> tokens) {
+        return scoreLegacy(info, q, tokens);
+    }
+
+    /** @deprecated 生产已改用 find 管道，保留供测试/对比 */
+    @Deprecated
+    public static List<String> tokenizePublic(String q) {
+        return tokenizeLegacy(q);
+    }
+
+    private static double scoreLegacy(RestToolInfo info, String q, List<String> tokens) {
         double total = 0;
-        total += fieldScore(info.operationId(), q, tokens, WEIGHT_OPERATION_ID);
-        total += fieldScore(info.description(), q, tokens, WEIGHT_SUMMARY);
-        total += fieldScore(info.path(), q, tokens, WEIGHT_PATH);
+        total += fieldScoreLegacy(info.operationId(), q, tokens, WEIGHT_OPERATION_ID);
+        total += fieldScoreLegacy(info.description(), q, tokens, WEIGHT_SUMMARY);
+        total += fieldScoreLegacy(info.path(), q, tokens, WEIGHT_PATH);
         if (info.tags() != null) {
             for (String tag : info.tags()) {
-                total += fieldScore(tag, q, tokens, WEIGHT_TAG);
+                total += fieldScoreLegacy(tag, q, tokens, WEIGHT_TAG);
             }
         }
-        total += fieldScore(info.partitionCode(), q, tokens, WEIGHT_TAG);
-        total += fieldScore(info.swaggerGroup(), q, tokens, WEIGHT_TAG);
+        total += fieldScoreLegacy(info.partitionCode(), q, tokens, WEIGHT_TAG);
+        total += fieldScoreLegacy(info.swaggerGroup(), q, tokens, WEIGHT_TAG);
         if ("gateway-winex-base".equals(info.partitionCode())) {
             total += WEIGHT_TAG * 2;
         }
@@ -84,7 +122,7 @@ public final class RestSearchIndex {
         return total;
     }
 
-    private static double fieldScore(String field, String q, List<String> tokens, double weight) {
+    private static double fieldScoreLegacy(String field, String q, List<String> tokens, double weight) {
         if (field == null || field.isBlank()) {
             return 0;
         }
@@ -101,7 +139,7 @@ public final class RestSearchIndex {
         return s;
     }
 
-    private static List<String> tokenize(String q) {
+    private static List<String> tokenizeLegacy(String q) {
         List<String> tokens = new ArrayList<>();
         for (String part : q.split("\\s+")) {
             if (!part.isBlank()) {
@@ -120,16 +158,6 @@ public final class RestSearchIndex {
     }
 
     private record Scored(RestToolInfo info, double score) {}
-
-    /** 供 RestPartitionSearchIndex 使用的评分 */
-    public static double scoreTool(RestToolInfo info, String q, List<String> tokens) {
-        return score(info, q, tokens);
-    }
-
-    /** 供 RestPartitionSearchIndex 使用的分词 */
-    public static List<String> tokenizePublic(String q) {
-        return tokenize(q);
-    }
 
     public record ScoredTool(RestToolInfo info, double score) {}
 }

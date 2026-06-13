@@ -138,27 +138,16 @@ public class McpSearchTool {
             }
         }
 
-        // Step 2: 关键词提取与匹配评分
-        String[] tokens = tokenize(query);
-        List<ScoredTool> scored = new ArrayList<>();
+        // Step 2: find P-OPT 检索
+        McpFindSearch findSearch = McpFindSearch.build(candidates);
+        List<ScoredTool> scored = findSearch.searchScored(query, limit);
 
-        for (McpToolInfo tool : candidates) {
-            double score = scoreTool(tool, tokens);
-            if (score > 0) {
-                scored.add(new ScoredTool(tool, score));
-            }
-        }
-
-        // Step 3: 排序与截断
-        scored.sort((a, b) -> Double.compare(b.score, a.score));
-        List<ScoredTool> results = scored.subList(0, Math.min(limit, scored.size()));
-
-        // Step 4: 构建返回结果
-        if (results.isEmpty()) {
+        // Step 3: 构建返回结果
+        if (scored.isEmpty()) {
             return "No matching MCP tools found for query: '" + query + "'. Try different keywords or check available servers with mcp_status.";
         }
 
-        return formatResults(query, results);
+        return formatResults(query, scored);
     }
 
     /**
@@ -182,102 +171,38 @@ public class McpSearchTool {
         sb.append("Found ").append(results.size()).append(" matching MCP tool(s) for: '").append(query).append("'\n\n");
         for (int i = 0; i < results.size(); i++) {
             ScoredTool st = results.get(i);
-            sb.append(i + 1).append(". **").append(st.tool.key()).append("**\n");
-            sb.append("   Server: ").append(st.tool.clientName()).append("\n");
-            sb.append("   Tool: ").append(st.tool.originalName()).append("\n");
-            if (st.tool.description() != null && !st.tool.description().isBlank()) {
-                String desc = st.tool.description();
+            sb.append(i + 1).append(". **").append(st.tool().key()).append("**\n");
+            sb.append("   Server: ").append(st.tool().clientName()).append("\n");
+            sb.append("   Tool: ").append(st.tool().originalName()).append("\n");
+            if (st.tool().description() != null && !st.tool().description().isBlank()) {
+                String desc = st.tool().description();
                 if (desc.length() > 200) desc = desc.substring(0, 200) + "...";
                 sb.append("   Description: ").append(desc).append("\n");
             }
             sb.append("\n");
         }
-        sb.append("Use mcp_call with tool_key='").append(results.get(0).tool.key())
+        sb.append("Use mcp_call with tool_key='").append(results.get(0).tool().key())
           .append("' and arguments='{...}' to invoke it.");
         return sb.toString();
     }
 
-    /** 对查询文本进行简单分词 — 按空格、标点拆分，并支持中文字级匹配 */
+    /** @deprecated 旧分词，保留供测试；生产检索已改用 find P-OPT */
+    @Deprecated
     String[] tokenize(String query) {
-        // 先按空格和常见分隔符拆分
-        String[] parts = query.toLowerCase().split("[\\s,;，；。、/\\\\\\-_]+");
-        List<String> tokens = new ArrayList<>();
-        for (String p : parts) {
-            p = p.trim();
-            if (p.isEmpty()) continue;
-            // 检测是否含中文字符 — 如果有，额外拆出单字
-            boolean hasChinese = p.chars().anyMatch(c -> c >= 0x4e00 && c <= 0x9fff);
-            if (hasChinese && p.length() > 1) {
-                tokens.add(p); // 完整词
-                // 拆出连续中文字段的单字
-                for (char c : p.toCharArray()) {
-                    if (c >= 0x4e00 && c <= 0x9fff) {
-                        tokens.add(String.valueOf(c));
-                    }
-                }
-            } else {
-                tokens.add(p);
-            }
-        }
-        // 去重
-        return tokens.stream().distinct().toArray(String[]::new);
+        return McpLegacySearch.tokenize(query);
     }
 
-    /** 对单个工具计算匹配分数 */
+    /** @deprecated 旧评分，保留供测试 */
+    @Deprecated
     double scoreTool(McpToolInfo tool, String[] tokens) {
-        double score = 0;
-        String toolName = tool.originalName() != null ? tool.originalName().toLowerCase() : "";
-        String toolKey = tool.key() != null ? tool.key().toLowerCase() : "";
-        String desc = tool.description() != null ? tool.description().toLowerCase() : "";
-
-        // 提取 schema 中的属性名和描述作为辅助匹配
-        String schemaKeywords = extractSchemaKeywords(tool.inputSchema());
-
-        for (String token : tokens) {
-            if (token.isEmpty()) continue;
-            // toolName 匹配 → 权重 WEIGHT_TOOL_NAME
-            if (toolName.contains(token) || toolKey.contains(token)) {
-                score += WEIGHT_TOOL_NAME;
-            }
-            // description 匹配 → 权重 WEIGHT_DESCRIPTION
-            if (desc.contains(token)) {
-                score += WEIGHT_DESCRIPTION;
-            }
-            // schema 关键词匹配 → 权重 WEIGHT_SCHEMA
-            if (!schemaKeywords.isEmpty() && schemaKeywords.contains(token)) {
-                score += WEIGHT_SCHEMA;
-            }
-        }
-
-        // 完整短语匹配加分
-        String queryLower = String.join(" ", tokens).toLowerCase();
-        if (desc.contains(queryLower)) {
-            score += BONUS_EXACT_PHRASE;
-        }
-
-        return score;
+        return McpLegacySearch.scoreTool(tool, tokens);
     }
 
-    /** 从 inputSchema 中提取属性名和描述关键词 */
+    /** @deprecated 旧 schema 提取，保留供测试 */
+    @Deprecated
     @SuppressWarnings("unchecked")
     String extractSchemaKeywords(Map<String, Object> schema) {
-        if (schema == null) return "";
-        StringBuilder sb = new StringBuilder();
-        Object properties = schema.get("properties");
-        if (properties instanceof Map) {
-            Map<String, Object> props = (Map<String, Object>) properties;
-            for (Map.Entry<String, Object> entry : props.entrySet()) {
-                sb.append(entry.getKey().toLowerCase()).append(" ");
-                if (entry.getValue() instanceof Map) {
-                    Map<String, Object> propDef = (Map<String, Object>) entry.getValue();
-                    Object propDesc = propDef.get("description");
-                    if (propDesc != null) {
-                        sb.append(propDesc.toString().toLowerCase()).append(" ");
-                    }
-                }
-            }
-        }
-        return sb.toString().trim();
+        return McpLegacySearch.extractSchemaKeywords(schema);
     }
 
     /** 带分数的工具匹配结果 */

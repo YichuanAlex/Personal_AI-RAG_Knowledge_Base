@@ -2,6 +2,7 @@ package com.winning.ihs.agentrt.find.model;
 
 import com.winning.ihs.agentrt.find.index.InvertedIndex;
 import com.winning.ihs.agentrt.find.pipeline.HybridPipeline;
+import com.winning.ihs.agentrt.find.pipeline.IndexRecallMode;
 import com.winning.ihs.agentrt.find.pipeline.MergeStrategy;
 import com.winning.ihs.agentrt.find.scorer.Scorer;
 import com.winning.ihs.agentrt.find.scorer.WeightedFieldScorer;
@@ -30,11 +31,11 @@ import java.util.Map;
 public class SearchEngine {
 
     private final Tokenizer tokenizer;
-    private final WeightedFieldScorer scorer;
+    private final Scorer scorer;
     private final HybridPipeline pipeline;
     private InvertedIndex invertedIndex;
 
-    private SearchEngine(Tokenizer tokenizer, WeightedFieldScorer scorer, HybridPipeline pipeline) {
+    private SearchEngine(Tokenizer tokenizer, Scorer scorer, HybridPipeline pipeline) {
         this.tokenizer = tokenizer;
         this.scorer = scorer;
         this.pipeline = pipeline;
@@ -61,8 +62,13 @@ public class SearchEngine {
         return tokenizer;
     }
 
-    public WeightedFieldScorer getScorer() {
+    public Scorer getScorer() {
         return scorer;
+    }
+
+    /** 若使用 WeightedFieldScorer 可直接转型 */
+    public WeightedFieldScorer getWeightedFieldScorer() {
+        return scorer instanceof WeightedFieldScorer w ? w : null;
     }
 
     public static Builder builder() {
@@ -72,7 +78,9 @@ public class SearchEngine {
     public static class Builder {
         private Tokenizer tokenizer = CompositeTokenizer.defaultTokenizer();
         private final WeightedFieldScorer.Builder scorerBuilder = WeightedFieldScorer.builder();
+        private Scorer scorerOverride;
         private MergeStrategy mergeStrategy = MergeStrategy.WEIGHTED_DEDUP;
+        private IndexRecallMode indexRecallMode;
 
         public Builder tokenizer(Tokenizer tokenizer) {
             this.tokenizer = tokenizer;
@@ -94,6 +102,12 @@ public class SearchEngine {
             return this;
         }
 
+        /** 自定义评分器（如 RestSearchScorer），覆盖 preset 内置 WeightedFieldScorer */
+        public Builder scorer(Scorer scorer) {
+            this.scorerOverride = scorer;
+            return this;
+        }
+
         public Builder mergeStrategy(MergeStrategy strategy) {
             this.mergeStrategy = strategy;
             return this;
@@ -101,6 +115,12 @@ public class SearchEngine {
 
         /** 生产最优管道 P-OPT：Jieba + Expand + Union + fallback + 默认分词器 */
         public Builder optimalPipeline() {
+            return this;
+        }
+
+        /** 覆盖倒排召回模式（Skill 等小 corpus 场景可用 NONE 保证 tag bonus 召回） */
+        public Builder indexRecallMode(IndexRecallMode mode) {
+            this.indexRecallMode = mode;
             return this;
         }
 
@@ -139,12 +159,15 @@ public class SearchEngine {
         }
 
         public SearchEngine build() {
-            WeightedFieldScorer scorer = scorerBuilder.build();
-            HybridPipeline pipeline = HybridPipeline.optimalDefaults()
+            Scorer scorer = scorerOverride != null ? scorerOverride : scorerBuilder.build();
+            HybridPipeline.Builder pipelineBuilder = HybridPipeline.optimalDefaults()
                     .tokenizer(tokenizer)
                     .mergeStrategy(mergeStrategy)
-                    .queryExpander(com.winning.ihs.agentrt.find.expand.QueryExpander.defaults())
-                    .build();
+                    .queryExpander(com.winning.ihs.agentrt.find.expand.QueryExpander.defaults());
+            if (indexRecallMode != null) {
+                pipelineBuilder.indexRecallMode(indexRecallMode);
+            }
+            HybridPipeline pipeline = pipelineBuilder.build();
             return new SearchEngine(tokenizer, scorer, pipeline);
         }
     }

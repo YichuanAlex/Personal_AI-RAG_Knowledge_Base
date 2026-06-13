@@ -1,0 +1,149 @@
+# CLI 工具检索 Golden Dataset — find/bench + 生产接入回归
+
+scenario: cli
+topK: 10
+
+corpus:
+  - id: cli:mail/send_email
+    fields:
+      exposeAs: send_email
+      toolCode: send_email
+      package: mail
+      description: Send email with attachments via SMTP
+      schema: to subject body attachment
+
+  - id: cli:mail/list_inbox
+    fields:
+      exposeAs: list_inbox
+      toolCode: list_inbox
+      package: mail
+      description: List inbox messages with pagination
+      schema: page size folder
+
+  - id: cli:git/commit
+    fields:
+      exposeAs: git_commit
+      toolCode: commit
+      package: git
+      description: Create git commit with message
+      schema: message files amend
+
+  - id: cli:git/push
+    fields:
+      exposeAs: git_push
+      toolCode: push
+      package: git
+      description: Push commits to remote repository
+      schema: remote branch force
+
+  - id: cli:tfs/query_workitem
+    fields:
+      exposeAs: query_workitem
+      toolCode: query_workitem
+      package: tfs
+      description: Query TFS work items by ID filter or WIQL 按条件查询工作项
+      schema: id project filter queryName wiql workItemId
+
+  - id: cli:system_tfs/tfs_fetch_query_results
+    fields:
+      toolCode: tfs_fetch_query_results
+      package: system_tfs
+      displayName: 执行 WIQL 查询
+      description: 按 queryName、queryId 或 wiql 查询工作项列表
+      schema: projectId queryName queryId wiql top
+
+  - id: cli:system_tfs/tfs_get_work_item
+    fields:
+      toolCode: tfs_get_work_item
+      package: system_tfs
+      displayName: 获取工作项
+      description: 按 ID 拉取单个工作项详情
+      schema: projectId workItemId
+
+  - id: cli:system_tfs/tfs_get_collections
+    fields:
+      toolCode: tfs_get_collections
+      package: system_tfs
+      displayName: 获取 TFS 集合列表
+      description: 返回当前与可用 TFS 集合，无需网络
+      schema: ""
+
+  - id: cli:system/delete_user
+    fields:
+      exposeAs: delete_user
+      toolCode: delete_user
+      package: system
+      description: Delete user account permanently
+      schema: user_id force
+
+  - id: cli:finance/get_balance
+    fields:
+      exposeAs: get_balance
+      toolCode: get_balance
+      package: finance
+      description: Query account balance and available funds
+      schema: account_id currency
+
+  - id: cli:deploy/health_check
+    fields:
+      exposeAs: health_check
+      toolCode: health_check
+      package: deploy
+      description: Service health check endpoint
+      schema: host port
+
+cases:
+  - id: cli-001
+    query: "send email attachment"
+    relevant: [cli:mail/send_email]
+    partial: [cli:mail/list_inbox]
+    tags: [english, exact]
+
+  - id: cli-002
+    query: "list inbox messages"
+    relevant: [cli:mail/list_inbox]
+    tags: [english, exact]
+
+  - id: cli-003
+    query: "git commit message"
+    relevant: [cli:git/commit]
+    partial: [cli:git/push]
+    tags: [english, exact]
+
+  - id: cli-004
+    query: "push remote repository"
+    relevant: [cli:git/push]
+    tags: [english, exact]
+
+  - id: cli-005
+    query: "查询工作项"
+    relevant: [cli:tfs/query_workitem]
+    partial: [cli:system_tfs/tfs_fetch_query_results, cli:system_tfs/tfs_get_work_item]
+    tags: [chinese_mixed]
+
+  - id: cli-009
+    query: "执行 WIQL 查询"
+    relevant: [cli:system_tfs/tfs_fetch_query_results]
+    partial: [cli:tfs/query_workitem]
+    tags: [chinese_mixed, exact]
+
+  - id: cli-010
+    query: "获取工作项"
+    relevant: [cli:system_tfs/tfs_get_work_item]
+    partial: [cli:system_tfs/tfs_fetch_query_results]
+    tags: [chinese_mixed]
+
+  - id: cli-006
+    query: "delete user account"
+    relevant: [cli:system/delete_user]
+    tags: [english, exact]
+
+  - id: cli-007
+    query: "账户余额查询"
+    relevant: [cli:finance/get_balance]
+    tags: [chinese_mixed]
+
+  - id: cli-008
+    query: "health check service"
+    relevant: [cli:deploy/health_check]
+    tags: [english, exact]

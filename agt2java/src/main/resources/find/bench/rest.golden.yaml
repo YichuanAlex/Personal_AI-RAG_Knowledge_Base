@@ -1,0 +1,107 @@
+# REST 工具检索 Golden Dataset — find/bench + 生产接入回归
+
+scenario: rest
+topK: 10
+
+corpus:
+  - id: partition-a__user-api__deleteUserUsingDELETE
+    fields:
+      operationId: deleteUserUsingDELETE
+      description: Delete user account permanently
+      path: /user/{id}
+      method: DELETE
+      partitionCode: partition-a
+      swaggerGroup: user-api
+      tag: user admin
+
+  - id: partition-a__order-api__listOrdersUsingGET
+    fields:
+      operationId: listOrdersUsingGET
+      description: Query inpatient orders list with pagination
+      path: /orders
+      method: GET
+      partitionCode: partition-a
+      swaggerGroup: order-api
+      tag: order inpatient
+
+  - id: partition-b__encounter__queryDeptList
+    fields:
+      operationId: queryDeptListByExample
+      description: 按条件查询科室列表 Query department list
+      path: /api/v1/dept_list_by_schedule_empl_auth/query/by_example
+      method: POST
+      partitionCode: gateway-winex-base
+      swaggerGroup: encounter
+      tag: dept department 科室
+
+  - id: partition-b__encounter__queryPatientRecord
+    fields:
+      operationId: queryPatientMedicalRecord
+      description: Query patient medical record history
+      path: /api/v1/patient/record
+      method: GET
+      partitionCode: gateway-winex-base
+      swaggerGroup: encounter
+      tag: patient record 病历
+
+  - id: partition-b__finance__getAccountBalance
+    fields:
+      operationId: getAccountBalance
+      description: Query account balance and available funds
+      path: /api/v1/account/balance
+      method: GET
+      partitionCode: gateway-winex-base
+      swaggerGroup: finance
+      tag: account balance 余额
+
+  - id: partition-c__demo__healthCheck
+    fields:
+      operationId: healthCheck
+      description: Service health check endpoint
+      path: /health
+      method: GET
+      partitionCode: partition-c
+      swaggerGroup: demo
+      tag: monitor
+
+cases:
+  - id: rest-001
+    query: "delete user account"
+    relevant: [partition-a__user-api__deleteUserUsingDELETE]
+    tags: [english, exact]
+
+  - id: rest-002
+    query: "query orders inpatient"
+    relevant: [partition-a__order-api__listOrdersUsingGET]
+    tags: [english, exact]
+
+  - id: rest-003
+    query: "查询科室列表"
+    relevant: [partition-b__encounter__queryDeptList]
+    tags: [chinese_mixed, synonym]
+
+  - id: rest-004
+    query: "查病人病历"
+    relevant: [partition-b__encounter__queryPatientRecord]
+    partial: [partition-b__encounter__queryDeptList]
+    tags: [chinese_mixed, synonym]
+
+  - id: rest-005
+    query: "账户余额查询"
+    relevant: [partition-b__finance__getAccountBalance]
+    tags: [chinese_mixed]
+
+  - id: rest-006
+    query: "health check"
+    relevant: [partition-c__demo__healthCheck]
+    tags: [english, exact]
+
+  - id: rest-007
+    query: "dept_list_by_schedule"
+    relevant: [partition-b__encounter__queryDeptList]
+    tags: [english, path]
+
+  - id: rest-008
+    query: "department list"
+    relevant: [partition-b__encounter__queryDeptList]
+    tags: [english, exact]

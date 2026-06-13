@@ -1,0 +1,115 @@
+# Skill 检索 Golden Dataset — find/bench + 生产接入回归
+
+scenario: skill
+topK: 10
+
+corpus:
+  - id: skill:clinical/mdt-admission
+    fields:
+      name: mdt-admission
+      description: MDT admission workflow skill for inpatient consultation
+      category: clinical
+      tags: mdt admission clinical
+      priority: 80
+      trigger: /mdt
+
+  - id: skill:clinical/emr-summary
+    fields:
+      name: emr-summary
+      description: Summarize patient EMR record history
+      category: clinical
+      tags: emr patient record
+      priority: 70
+
+  - id: skill:general/code-review
+    fields:
+      name: code-review
+      description: Review code changes and suggest improvements
+      category: general
+      tags: code review devops
+      priority: 60
+
+  - id: skill:general/git-commit
+    fields:
+      name: git-commit
+      description: Generate conventional git commit messages
+      category: general
+      tags: git commit
+      priority: 50
+
+  - id: skill:finance/account-balance
+    fields:
+      name: account-balance
+      description: Query account balance and available funds analysis
+      category: finance
+      tags: finance balance account
+      priority: 55
+
+  - id: skill:system/delete-user
+    fields:
+      name: delete-user
+      description: Delete user account permanently with audit log
+      category: system
+      tags: user admin delete
+      priority: 40
+
+  - id: skill:research/stock-kline
+    fields:
+      name: stock-kline
+      description: Query A-stock daily kline OHLCV data analysis
+      category: research
+      tags: stock kline tushare
+      priority: 65
+
+  - id: skill:research/mainline-predict
+    fields:
+      name: mainline-predict
+      description: MSPA mainline prediction for A-share short-term trading
+      category: research
+      tags: stock mainline mspa
+      priority: 75
+
+cases:
+  - id: skill-001
+    query: "mdt admission consultation"
+    relevant: [skill:clinical/mdt-admission]
+    partial: [skill:clinical/emr-summary]
+    tags: [english, exact]
+
+  - id: skill-002
+    query: "查病人病历"
+    relevant: [skill:clinical/emr-summary]
+    partial: [skill:clinical/mdt-admission]
+    tags: [chinese_mixed, synonym]
+
+  - id: skill-003
+    query: "code review changes"
+    relevant: [skill:general/code-review]
+    tags: [english, exact]
+
+  - id: skill-004
+    query: "git commit message"
+    relevant: [skill:general/git-commit]
+    tags: [english, exact]
+
+  - id: skill-005
+    query: "账户余额查询"
+    relevant: [skill:finance/account-balance]
+    tags: [chinese_mixed]
+
+  - id: skill-006
+    query: "delete user account"
+    relevant: [skill:system/delete-user]
+    tags: [english, exact]
+
+  - id: skill-007
+    query: "查询A股日K线"
+    relevant: [skill:research/stock-kline]
+    partial: [skill:research/mainline-predict]
+    tags: [chinese_mixed, exact]
+
+  - id: skill-008
+    query: "mainline prediction MSPA"
+    relevant: [skill:research/mainline-predict]
+    partial: [skill:research/stock-kline]
+    tags: [english, exact]

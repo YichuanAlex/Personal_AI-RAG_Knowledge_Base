@@ -31,7 +31,7 @@ Query → ① Tokenize (Simple+Jieba) → ② Expand (同义词)
 |----------|-------|-----|--------|----------|----------|-----|---------|----------|
 | P2-Jieba-Expand-FullScan | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 | 0.38 | 0.0 | **1.000** |
 | P3-Jieba-Expand-Union | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 | 0.40 | 0.0 | **1.000** |
-| P6-Jieba-Expand-HybridRRF | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 | 0.40 | 0.1 | **1.000** |
+| P6-Jieba-Expand-HybridRRF | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 | 0.40 | 0.0 | **1.000** |
 | P9-Legacy-Expand-Union | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 | 0.40 | 0.0 | **1.000** |
 | P-OPT | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 | 0.40 | 0.0 | **1.000** |
 | P5-Jieba-Expand-BM25 | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 | 0.40 | 0.0 | **0.999** |
@@ -80,3 +80,4 @@ Fixed production pipeline: **P-OPT** (same config as P3-Jieba-Expand-Union)
 | P7 | Jieba | on | Union | Field+BM25 | RRF+Rerank |
 | P8 | Jieba | off | Union | Field | — |
 | P9 | Legacy | on | Union | Field | — |
+

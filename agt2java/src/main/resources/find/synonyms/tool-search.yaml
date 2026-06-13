@@ -8,6 +8,8 @@ phrases:
   k线: "kline daily"
   a股: "a-stock stock"
   股票: "stock a-stock"
+  股票行情: "stock daily kline 股票 行情"
+  行情: "kline daily market"
   病人: "patient"
   患者: "patient"
   病历: "medical record record"
@@ -20,9 +22,15 @@ phrases:
   医嘱: "inpatient orders"
   订单: "orders"
   查询: "query get"
-  查: "query get list"
+  查: "query get"
+  工作项: "work item workitem wiql tfs"
+  查询工作项: "work item wiql tfs query workitem"
+  获取工作项: "get work item fetch tfs workitem"
+  执行: "execute run fetch"
+  wiql: "wiql query work item fetch"
 
 tokens:
+  工作项: [workitem, work, item, wiql, tfs]
   状态: [status, state]
   余额: [balance, funds]
   账户: [account]

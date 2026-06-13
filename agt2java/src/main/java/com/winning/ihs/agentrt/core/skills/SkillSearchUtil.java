@@ -70,112 +70,17 @@ public class SkillSearchUtil {
      */
     public SearchResult execute(List<SkillInfo> skills, String query, String category,
                                 List<String> tags, int topK) {
-        // 空列表快速返回
         if (skills == null || skills.isEmpty()) {
             return new SearchResult(Collections.emptyList(), Collections.emptyMap());
         }
-
-        // 预处理：统一转小写，避免重复转换
-        String q = query != null ? query.toLowerCase() : "";
-        List<String> tagFilters = tags != null ? tags.stream()
-                .map(String::toLowerCase).collect(Collectors.toList()) : Collections.emptyList();
-
-        Map<String, Double> scores = new HashMap<>();
-        List<SkillInfo> matched = new ArrayList<>();
-
-        for (SkillInfo skill : skills) {
-            // === 硬性过滤 1：category 精确匹配（忽略大小写） ===
-            if (category != null) {
-                String cat = skill.getMetadata().getCategory();
-                if (cat == null || !cat.equalsIgnoreCase(category)) continue;
-            }
-            // === 硬性过滤 2：tags 交集检查（OR 逻辑） ===
-            if (!tagFilters.isEmpty()) {
-                boolean hasIntersection = skill.getMetadata().getTags().stream()
-                        .anyMatch(t -> tagFilters.stream().anyMatch(f -> t.equalsIgnoreCase(f)));
-                if (!hasIntersection) continue;
-            }
-
-            // === 评分计算 ===
-            double score = computeScore(skill, q, category, tagFilters);
-            if (score > 0) {
-                scores.put(skill.getName(), score);
-                matched.add(skill);
-            }
-        }
-
-        // === 排序：按评分降序 ===
-        matched.sort((a, b) -> {
-            double sa = scores.getOrDefault(a.getName(), 0.0);
-            double sb = scores.getOrDefault(b.getName(), 0.0);
-            return Double.compare(sb, sa);
-        });
-
-        // === topK 截断 ===
-        if (topK > 0 && matched.size() > topK) {
-            matched = matched.subList(0, topK);
-        }
-
-        return new SearchResult(matched, scores);
+        SkillFindSearch findSearch = SkillFindSearch.build(skills, category, tags);
+        return findSearch.search(query, topK);
     }
 
-    /**
-     * 计算单个技能的综合评分 — 6 项加权求和。
-     * <p>
-     * 评分组成：
-     * <ol>
-     *   <li>关键词匹配（query 非空时）：name 包含 +{@value #W_NAME}，tags 包含 +{@value #W_TAGS}，desc 包含 +{@value #W_DESC}</li>
-     *   <li>priority 加权：priority/100 * {@value #W_PRIORITY}（始终计算，与 query 无关）</li>
-     *   <li>category 精确匹配 bonus：+{@value #BONUS_CATEGORY}（categoryFilter 非 null 且匹配时）</li>
-     *   <li>tags 精确包含 bonus：每个命中标签 +{@value #BONUS_TAG}（可叠加）</li>
-     * </ol>
-     * <p>
-     * 所有字符串匹配均忽略大小写（调用方已预处理为小写）。
-     *
-     * @param skill         待评分的技能
-     * @param query         搜索关键词（已转小写），空串时跳过关键词匹配
-     * @param categoryFilter 分类过滤词（原始大小写），null 时不计算 category bonus
-     * @param tagFilters    标签过滤词列表（已转小写），空列表时不计算 tag bonus
-     * @return 综合评分（>= 0），0 表示完全不匹配
-     */
-    private double computeScore(SkillInfo skill, String query, String categoryFilter,
-                                List<String> tagFilters) {
-        double score = 0.0;
-        SkillMetadata meta = skill.getMetadata();
-
-        // === 评分项 1~3：关键词匹配（query 非空时） ===
-        if (!query.isEmpty()) {
-            // 统一转小写进行比较
-            String nameLower = skill.getName().toLowerCase();
-            String descLower = skill.getDescription() != null ? skill.getDescription().toLowerCase() : "";
-            List<String> tagLower = meta.getTags().stream()
-                    .map(String::toLowerCase).collect(Collectors.toList());
-
-            if (nameLower.contains(query)) score += W_NAME;          // 名称匹配 +3.0
-            if (tagLower.stream().anyMatch(t -> t.contains(query))) score += W_TAGS;  // 标签匹配 +2.5
-            if (descLower.contains(query)) score += W_DESC;          // 描述匹配 +1.5
-        }
-
-        // === 评分项 4：priority 加权（始终计算） ===
-        // priority 范围 1~100，除以 100 归一化后乘以权重系数
-        score += (meta.getPriority() / 100.0) * W_PRIORITY;
-
-        // === 评分项 5：category 精确匹配 bonus ===
-        if (categoryFilter != null && meta.getCategory() != null
-                && meta.getCategory().equalsIgnoreCase(categoryFilter)) {
-            score += BONUS_CATEGORY;
-        }
-
-        // === 评分项 6：tags 精确包含 bonus（每个命中标签叠加） ===
-        if (!tagFilters.isEmpty() && !meta.getTags().isEmpty()) {
-            for (String tf : tagFilters) {
-                if (meta.getTags().stream().anyMatch(t -> t.equalsIgnoreCase(tf))) {
-                    score += BONUS_TAG;
-                }
-            }
-        }
-
-        return score;
+    /** 旧算法 — bench 对比用 */
+    public SearchResult executeLegacy(List<SkillInfo> skills, String query, String category,
+                                      List<String> tags, int topK) {
+        return SkillLegacySearch.execute(skills, query, category, tags, topK);
     }
 
     /**

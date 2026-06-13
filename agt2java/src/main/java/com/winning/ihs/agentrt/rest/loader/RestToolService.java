@@ -161,12 +161,7 @@ public class RestToolService {
             if (index == null) {
                 continue;
             }
-            for (RestToolInfo hit : index.search(query, limit)) {
-                merged.add(new RestSearchIndex.ScoredTool(
-                        hit,
-                        RestSearchIndex.scoreTool(hit, query == null ? "" : query.trim().toLowerCase(),
-                                RestSearchIndex.tokenizePublic(query == null ? "" : query.trim().toLowerCase()))));
-            }
+            merged.addAll(index.searchScored(query, limit));
         }
         merged.sort(java.util.Comparator.comparingDouble(RestSearchIndex.ScoredTool::score).reversed());
         List<RestToolInfo> hits = merged.stream().limit(limit).map(RestSearchIndex.ScoredTool::info).toList();
