@@ -6,11 +6,6 @@ gatewayPrefix: ""
 swaggerPath: /v2/api-docs
 summary: ""
 enabled: false
-endpoint:
-  address: 172.16.220.27
-  port: 9440
-  serviceId: winning-hec-cis-external-172.16.220.27-9440
-  syncedAt: 2026-06-13T03:50:34.067214Z
 consulServices:
   - winning-hec-cis-external
   - winning-winex-tmts-aaio

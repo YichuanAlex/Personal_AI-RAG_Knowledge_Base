@@ -6,17 +6,12 @@ gatewayPrefix: ""
 swaggerPath: /v2/api-docs
 summary: ""
 enabled: false
-endpoint:
-  address: 172.16.7.108
-  port: 9632
-  serviceId: winning-bas-cooperation-integration-172.16.7.108-9632
-  syncedAt: 2026-06-13T03:46:13.415594Z
 consulServices:
   - winning-bas-cooperation-integration
   - winning-bmts-integration-base
   - winning-hec-cis-external
   - winning-ias-fhir-outp
-  - winning-ias-integration-base
   - winning-ias-integration
+  - winning-ias-integration-base
   - winning-ias-interface
   - winning-winex-integration-pbc

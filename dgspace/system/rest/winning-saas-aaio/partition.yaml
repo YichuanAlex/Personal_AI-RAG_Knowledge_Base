@@ -6,11 +6,6 @@ gatewayPrefix: ""
 swaggerPath: /v2/api-docs
 summary: ""
 enabled: false
-endpoint:
-  address: 172.16.7.108
-  port: 8970
-  serviceId: winning-saas-aaio-172-16-7-108-8970
-  syncedAt: 2026-06-13T03:43:27.213142Z
 consulServices:
   - winning-saas-aaio
   - winning-winex-groupmanagement

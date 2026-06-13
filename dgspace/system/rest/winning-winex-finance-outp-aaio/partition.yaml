@@ -6,11 +6,6 @@ gatewayPrefix: ""
 swaggerPath: /v2/api-docs
 summary: ""
 enabled: false
-endpoint:
-  address: 172.16.7.107
-  port: 9170
-  serviceId: winning-amts-finance-fee-outp-basic-172.16.7.107-9170
-  syncedAt: 2026-06-13T03:45:04.094345Z
 consulServices:
   - winning-amts-finance-fee-outp-basic
   - winning-bas-finance-fee-outp-basic

@@ -15,7 +15,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.MessageDigest;
-import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HexFormat;
@@ -86,13 +85,13 @@ public final class RestSwaggerCatalogSync {
         }
         Map<String, Object> index = new LinkedHashMap<>();
         index.put("apiVersion", "agentrt.rest-swagger-sync/v1");
-        index.put("syncedAt", Instant.now().toString());
-        index.put("consul", consul.getHost() + ":" + consul.getPort());
+        index.put("consulDatacenter", consul.getDatacenter());
         index.put("useForward", sync.isUseForward());
         index.put("outputDir", "dgspace/system/rest");
         index.put("partitions", results);
         Path indexFile = partitionsDir.resolve("sync-index.json");
-        Files.writeString(indexFile, JSON.writerWithDefaultPrettyPrinter().writeValueAsString(index));
+        String indexJson = JSON.writerWithDefaultPrettyPrinter().writeValueAsString(index);
+        RestSyncFileWriter.writeIfChanged(indexFile, indexJson);
         refreshPartitionsIndex(partitionsDir);
         long ok = results.stream().filter(r -> "ok".equals(r.get("status"))).count();
         log.info("Rest swagger sync done: {}/{} partitions ok", ok, results.size());
@@ -167,8 +166,7 @@ public final class RestSwaggerCatalogSync {
                 result.put("catalogCount", 0);
                 return result;
             }
-            String syncedAt = Instant.now().toString();
-            RestPartitionYamlWriter.updateEndpoint(partitionFile, endpoint, syncedAt);
+            RestPartitionYamlWriter.stripEndpointBlock(partitionFile);
 
             Path outDir = RestResourcePaths.restRoot(props).resolve(code);
             Files.createDirectories(outDir);
@@ -187,8 +185,8 @@ public final class RestSwaggerCatalogSync {
                     consulClient.httpGetJson(fetchBase, sync.getSwaggerResourcesPath());
             List<Map<String, Object>> groups = resourcesResp.isOk() ? resourcesResp.asResourceList() : List.of();
             if (resourcesResp.isOk()) {
-                Files.writeString(outDir.resolve("swagger-resources.json"),
-                        JSON.writerWithDefaultPrettyPrinter().writeValueAsString(groups));
+                String resourcesJson = JSON.writerWithDefaultPrettyPrinter().writeValueAsString(groups);
+                RestSyncFileWriter.writeIfChanged(outDir.resolve("swagger-resources.json"), resourcesJson);
                 result.put("groups", groups.size());
             } else {
                 errors.add("swagger-resources: " + resourcesResp.status() + " " + resourcesResp.error());
@@ -210,11 +208,17 @@ public final class RestSwaggerCatalogSync {
                 }
                 Map<String, Object> doc = docResp.asObjectMap();
                 String compact = JSON.writeValueAsString(doc);
+                String contentHash = sha256(compact);
+                Path catalogFile = outDir.resolve(gname + ".catalog.json");
+                if (RestSyncFileWriter.contentHashMatches(catalogFile, contentHash)) {
+                    catalogsWritten++;
+                    continue;
+                }
                 Map<String, Object> summary = swaggerSummary(doc);
                 summary.put("group", gname);
-                summary.put("sourceUrl", "http://" + remoteBase + path);
-                summary.put("contentHash", sha256(compact));
-                Files.writeString(outDir.resolve(gname + ".catalog.json"),
+                summary.put("sourceUrl", path.startsWith("/") ? path : "/" + path);
+                summary.put("contentHash", contentHash);
+                RestSyncFileWriter.writeIfChanged(catalogFile,
                         JSON.writerWithDefaultPrettyPrinter().writeValueAsString(summary));
                 catalogsWritten++;
             }
@@ -325,7 +329,6 @@ public final class RestSwaggerCatalogSync {
         Map<String, Object> summary = new LinkedHashMap<>();
         summary.put("swagger", doc.get("swagger"));
         summary.put("info", doc.get("info"));
-        summary.put("host", doc.get("host"));
         summary.put("basePath", doc.get("basePath"));
         summary.put("pathCount", paths.size());
         summary.put("operationCount", ops.size());

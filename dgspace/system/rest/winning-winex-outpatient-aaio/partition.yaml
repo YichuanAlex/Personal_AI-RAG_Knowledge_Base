@@ -6,14 +6,9 @@ gatewayPrefix: ""
 swaggerPath: /v2/api-docs
 summary: ""
 enabled: false
-endpoint:
-  address: 172.16.7.105
-  port: 1500
-  serviceId: winning-amts-finance-fee-172.16.7.105-1500
-  syncedAt: 2026-06-13T03:49:49.865092Z
 consulServices:
-  - winning-amts-finance-fee
   - winning-amts-finance-account
+  - winning-amts-finance-fee
   - winning-amts-finance-fee-outp
   - winning-amts-finance-invoice
   - winning-bas-cis-outpatient-finance
@@ -22,5 +17,5 @@ consulServices:
   - winning-hec-cis-external
   - winning-middleend-finance-outp
   - winning-middleend-finance-outpatient
-  - winning-winex-outpatient-aaio
   - winning-winex-opt
+  - winning-winex-outpatient-aaio

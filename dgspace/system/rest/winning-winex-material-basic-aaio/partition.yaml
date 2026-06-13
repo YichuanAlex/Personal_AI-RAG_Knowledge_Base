@@ -6,11 +6,6 @@ gatewayPrefix: ""
 swaggerPath: /v2/api-docs
 summary: ""
 enabled: false
-endpoint:
-  address: 172.16.7.107
-  port: 9150
-  serviceId: winning-amts-material-outpatient-supply-172.16.7.107-9150
-  syncedAt: 2026-06-13T03:48:31.404331Z
 consulServices:
   - winning-amts-material-outpatient-supply
   - winning-amts-material-patient-supply
@@ -20,10 +15,10 @@ consulServices:
   - winning-bas-material-patient-supply
   - winning-bas-psi-pharmacy
   - winning-bmts-material-outpatient-supply
-  - winning-bmts-material-stock-basic
   - winning-bmts-material-patient-supply
+  - winning-bmts-material-stock-basic
   - winning-bmts-psi-pharmacy
   - winning-ias-biz-gateway-material
   - winning-psi-manage-external
-  - winning-winex-material-psi
   - winning-winex-material-basic-aaio
+  - winning-winex-material-psi

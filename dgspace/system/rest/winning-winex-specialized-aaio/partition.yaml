@@ -6,16 +6,11 @@ gatewayPrefix: ""
 swaggerPath: /v2/api-docs
 summary: ""
 enabled: false
-endpoint:
-  address: 172.16.7.105
-  port: 8910
-  serviceId: winning-bas-mdt-cis-outpatient-172.16.7.105-8910
-  syncedAt: 2026-06-13T03:50:23.687669Z
 consulServices:
   - winning-bas-mdt-cis-outpatient
   - winning-bas-mdt-opt-aaio
-  - winning-bas-tcm-cis-outpatient
   - winning-bas-stomatology
+  - winning-bas-tcm-cis-outpatient
   - winning-hec-cis-external
   - winning-winex-perinatal-opt-aaio
   - winning-winex-specialized-aaio

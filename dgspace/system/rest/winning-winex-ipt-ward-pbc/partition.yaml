@@ -1,27 +1,22 @@
 apiVersion: agentrt.rest-partition/v1
 code: winning-winex-ipt-ward-pbc
 regFrom: winning-winex-ipt-ward-pbc
-instanceSerials: [251, 156]
+instanceSerials: [156, 251]
 gatewayPrefix: ""
 swaggerPath: /v2/api-docs
 summary: ""
 enabled: false
-endpoint:
-  address: 172.16.6.60
-  port: 9380
-  serviceId: winning-amts-execution-order-inpatient-172.16.6.60-9380
-  syncedAt: 2026-06-13T03:48:06.477871Z
 consulServices:
+  - winning-amts-encounter-inpatient
   - winning-amts-execution-order-inpatient
   - winning-amts-execution-rules-inpatient
-  - winning-amts-encounter-inpatient
   - winning-amts-finance-fee-nurse
   - winning-amts-material-execution-supply
   - winning-amts-nis-mobile
   - winning-bas-encounter-cis-inpatient
-  - winning-bas-finance-fee-nurse
   - winning-bas-execution-mobile-nurse
   - winning-bas-execution-nis
+  - winning-bas-finance-fee-nurse
   - winning-bas-material-execution-supply
   - winning-bmts-encounter-inpatient
   - winning-bmts-execution-order-inpatient

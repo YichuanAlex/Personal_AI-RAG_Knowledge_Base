@@ -6,14 +6,9 @@ gatewayPrefix: ""
 swaggerPath: /v2/api-docs
 summary: ""
 enabled: false
-endpoint:
-  address: 172.16.7.106
-  port: 9030
-  serviceId: winning-winex-inpatient-perinatal-172.16.7.106-9030
-  syncedAt: 2026-06-13T03:50:08.012683Z
 consulServices:
   - winning-winex-inpatient-perinatal
+  - winning-winex-perinatal-ipt
   - winning-winex-perinatal-ipt-aaio
   - winning-winex-perinatal-report
   - winning-winex-perinatal-report-aaio
-  - winning-winex-perinatal-ipt

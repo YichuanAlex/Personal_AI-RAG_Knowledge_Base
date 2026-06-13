@@ -6,11 +6,6 @@ gatewayPrefix: ""
 swaggerPath: /v2/api-docs
 summary: ""
 enabled: false
-endpoint:
-  address: 172.16.7.107
-  port: 9140
-  serviceId: winning-amts-encounter-basic-172.16.7.107-9140
-  syncedAt: 2026-06-13T03:44:26.401759Z
 consulServices:
   - winning-amts-encounter-basic
   - winning-bas-encounter-basic

@@ -6,11 +6,6 @@ gatewayPrefix: ""
 swaggerPath: /v2/api-docs
 summary: ""
 enabled: false
-endpoint:
-  address: 172.16.7.108
-  port: 9730
-  serviceId: winning-ias-fhir-base-172.16.7.108-9730
-  syncedAt: 2026-06-13T03:48:02.794067Z
 consulServices:
   - winning-ias-fhir-base
   - winning-mds-cooperation-public

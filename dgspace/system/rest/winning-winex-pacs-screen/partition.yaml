@@ -6,10 +6,5 @@ gatewayPrefix: ""
 swaggerPath: /v2/api-docs
 summary: ""
 enabled: false
-endpoint:
-  address: 172.16.9.66
-  port: 9424
-  serviceId: winning-winex-pacs-screen-172-16-9-66-9424
-  syncedAt: 2026-06-13T03:50:02.018917Z
 consulServices:
   - winning-winex-pacs-screen

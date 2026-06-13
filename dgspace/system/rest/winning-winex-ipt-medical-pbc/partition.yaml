@@ -6,11 +6,6 @@ gatewayPrefix: ""
 swaggerPath: /v2/api-docs
 summary: ""
 enabled: false
-endpoint:
-  address: 172.16.7.106
-  port: 8460
-  serviceId: winning-bas-record-medical-archive-server-172.16.7.106-8460
-  syncedAt: 2026-06-13T03:46:47.229018Z
 consulServices:
   - winning-bas-record-medical-archive-server
   - winning-bmts-record-medical-archive

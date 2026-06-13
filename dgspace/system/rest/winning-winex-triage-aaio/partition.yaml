@@ -6,11 +6,6 @@ gatewayPrefix: ""
 swaggerPath: /v2/api-docs
 summary: ""
 enabled: false
-endpoint:
-  address: 172.16.7.105
-  port: 9060
-  serviceId: winning-bas-triage-outpatient-172.16.7.105-9060
-  syncedAt: 2026-06-13T03:50:39.676677Z
 consulServices:
   - winning-bas-triage-outpatient
   - winning-bmts-triage

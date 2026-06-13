@@ -6,7 +6,6 @@ import com.winning.ihs.agentrt.rest.model.RestPartition;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -30,69 +29,63 @@ final class RestPartitionYamlWriter {
         sb.append("swaggerPath: /v2/api-docs\n");
         sb.append("summary: \"").append(escape(summary)).append("\"\n");
         sb.append("enabled: ").append(enabled).append('\n');
-        if (existing != null && existing.hasEndpoint()) {
-            sb.append("endpoint:\n");
-            sb.append("  address: ").append(existing.endpoint().address()).append('\n');
-            sb.append("  port: ").append(existing.endpoint().port()).append('\n');
-            sb.append("  serviceId: ").append(existing.endpoint().serviceId()).append('\n');
-            if (existing.endpoint().syncedAt() != null && !existing.endpoint().syncedAt().isBlank()) {
-                sb.append("  syncedAt: ").append(existing.endpoint().syncedAt()).append('\n');
-            }
-        }
         sb.append("consulServices:\n");
-        for (String svc : draft.services()) {
+        List<String> services = new ArrayList<>(draft.services());
+        services.sort(String::compareTo);
+        for (String svc : services) {
             sb.append("  - ").append(svc).append('\n');
         }
-        Files.writeString(file, sb.toString());
+        RestSyncFileWriter.writeIfChanged(file, sb.toString());
     }
 
     static void writeIndex(Path file, RestConsulConfig consul, int totalServices,
                            Map<String, RestConsulPartitionDiscovery.PartitionDraft> partitions) throws IOException {
+        RestSyncFileWriter.writeIfChanged(file, buildIndexYaml(consul, totalServices, partitions, null));
+    }
+
+    private static String buildIndexYaml(RestConsulConfig consul, int totalConsulServiceNames,
+                                         Map<String, RestConsulPartitionDiscovery.PartitionDraft> draftPartitions,
+                                         List<RetainedPartition> retainedPartitions) {
         StringBuilder sb = new StringBuilder();
         sb.append("apiVersion: agentrt.rest-partitions/v1\n");
         sb.append("consul:\n");
-        sb.append("  host: ").append(consul.getHost()).append('\n');
-        sb.append("  port: ").append(consul.getPort()).append('\n');
         sb.append("  datacenter: ").append(consul.getDatacenter()).append('\n');
-        sb.append("  discoveredAt: \"").append(LocalDate.now()).append("\"\n");
-        sb.append("  totalConsulServiceNames: ").append(totalServices).append('\n');
-        sb.append("  totalDeployPartitions: ").append(partitions.size()).append('\n');
-        sb.append("partitions:\n");
-        for (RestConsulPartitionDiscovery.PartitionDraft draft : partitions.values()) {
-            sb.append("  - code: ").append(draft.code()).append('\n');
-            sb.append("    regFrom: ").append(draft.code()).append('\n');
-            sb.append("    instanceSerials: [").append(joinInts(draft.serials())).append("]\n");
-            sb.append("    consulServiceCount: ").append(draft.services().size()).append('\n');
-            sb.append("    configFile: rest/").append(draft.code()).append("/partition.yaml\n");
-            sb.append("    enabled: false\n");
-            sb.append("    summary: \"\"\n");
+        sb.append("  totalConsulServiceNames: ").append(totalConsulServiceNames).append('\n');
+        if (draftPartitions != null) {
+            sb.append("  totalDeployPartitions: ").append(draftPartitions.size()).append('\n');
+            sb.append("partitions:\n");
+            for (RestConsulPartitionDiscovery.PartitionDraft draft : draftPartitions.values()) {
+                appendPartitionEntry(sb, draft.code(), draft.code(), draft.serials(), draft.services().size(),
+                        false, "");
+            }
+        } else if (retainedPartitions != null) {
+            sb.append("  totalDeployPartitions: ").append(retainedPartitions.size()).append('\n');
+            sb.append("partitions:\n");
+            for (RetainedPartition part : retainedPartitions) {
+                appendPartitionEntry(sb, part.code(), part.regFrom(), part.instanceSerials(),
+                        part.consulServiceCount(), part.enabled(), part.summary());
+            }
         }
-        Files.writeString(file, sb.toString());
+        return sb.toString();
+    }
+
+    private static void appendPartitionEntry(StringBuilder sb, String code, String regFrom,
+                                             List<Integer> serials, int consulServiceCount,
+                                             boolean enabled, String summary) {
+        sb.append("  - code: ").append(code).append('\n');
+        sb.append("    regFrom: ").append(regFrom).append('\n');
+        sb.append("    instanceSerials: [").append(joinInts(serials)).append("]\n");
+        sb.append("    consulServiceCount: ").append(consulServiceCount).append('\n');
+        sb.append("    configFile: rest/").append(code).append("/partition.yaml\n");
+        sb.append("    enabled: ").append(enabled).append('\n');
+        sb.append("    summary: \"").append(escape(summary)).append("\"\n");
     }
 
     /** 同步完成后，仅保留磁盘上仍存在的分区条目 */
     static void writeRetainedIndex(Path file, RestConsulConfig consul, int totalConsulServiceNames,
                                    List<RetainedPartition> partitions) throws IOException {
-        StringBuilder sb = new StringBuilder();
-        sb.append("apiVersion: agentrt.rest-partitions/v1\n");
-        sb.append("consul:\n");
-        sb.append("  host: ").append(consul.getHost()).append('\n');
-        sb.append("  port: ").append(consul.getPort()).append('\n');
-        sb.append("  datacenter: ").append(consul.getDatacenter()).append('\n');
-        sb.append("  discoveredAt: \"").append(LocalDate.now()).append("\"\n");
-        sb.append("  totalConsulServiceNames: ").append(totalConsulServiceNames).append('\n');
-        sb.append("  totalDeployPartitions: ").append(partitions.size()).append('\n');
-        sb.append("partitions:\n");
-        for (RetainedPartition part : partitions) {
-            sb.append("  - code: ").append(part.code()).append('\n');
-            sb.append("    regFrom: ").append(part.regFrom()).append('\n');
-            sb.append("    instanceSerials: [").append(joinInts(part.instanceSerials())).append("]\n");
-            sb.append("    consulServiceCount: ").append(part.consulServiceCount()).append('\n');
-            sb.append("    configFile: rest/").append(part.code()).append("/partition.yaml\n");
-            sb.append("    enabled: ").append(part.enabled()).append('\n');
-            sb.append("    summary: \"").append(escape(part.summary())).append("\"\n");
-        }
-        Files.writeString(file, sb.toString());
+        RestSyncFileWriter.writeIfChanged(file,
+                buildIndexYaml(consul, totalConsulServiceNames, null, partitions));
     }
 
     record RetainedPartition(
@@ -104,28 +97,24 @@ final class RestPartitionYamlWriter {
             String summary
     ) {}
 
-    static void updateEndpoint(Path file, RestConsulClient.ConsulServiceInstance endpoint, String syncedAt)
-            throws IOException {
+    /** 移除历史同步写入的 endpoint 块（含 IP），运行时改由 Consul 解析 */
+    static void stripEndpointBlock(Path file) throws IOException {
         if (!Files.isRegularFile(file)) {
             return;
         }
         String text = Files.readString(file);
-        String block = "endpoint:\n"
-                + "  address: " + endpoint.address() + "\n"
-                + "  port: " + endpoint.port() + "\n"
-                + "  serviceId: " + endpoint.serviceId() + "\n"
-                + "  syncedAt: " + syncedAt + "\n";
-        if (text.contains("endpoint:")) {
-            text = text.replaceAll("endpoint:\\n(?:  .+\\n)+", block);
-        } else {
-            text = text.replace("consulServices:", block + "consulServices:");
+        if (!text.contains("endpoint:")) {
+            return;
         }
-        Files.writeString(file, text);
+        String stripped = text.replaceAll("endpoint:\\n(?:  .+\\n)+", "");
+        RestSyncFileWriter.writeIfChanged(file, stripped);
     }
 
     private static String joinInts(List<Integer> values) {
+        List<Integer> sorted = new ArrayList<>(values);
+        sorted.sort(Integer::compareTo);
         List<String> parts = new ArrayList<>();
-        for (Integer v : values) {
+        for (Integer v : sorted) {
             parts.add(String.valueOf(v));
         }
         return String.join(", ", parts);

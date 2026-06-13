@@ -1,0 +1,11 @@
+apiVersion: agentrt.rest-partition/v1
+code: winning-winex-medicine-preparation-pbc
+regFrom: winning-winex-medicine-preparation-pbc
+instanceSerials: [1606]
+gatewayPrefix: ""
+swaggerPath: /v2/api-docs
+summary: ""
+enabled: false
+consulServices:
+  - winning-his-mp
+  - winning-winex-medicine-preparation-pbc

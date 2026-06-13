@@ -1,15 +1,19 @@
 apiVersion: agentrt.rest-partitions/v1
 consul:
-  host: 172.16.7.104
-  port: 8500
   datacenter: dc1
-  discoveredAt: "2026-06-13"
   totalConsulServiceNames: 274
-  totalDeployPartitions: 31
+  totalDeployPartitions: 33
 partitions:
+  - code: winex-deliver-aaio
+    regFrom: winex-deliver-aaio
+    instanceSerials: [1, 70]
+    consulServiceCount: 2
+    configFile: rest/winex-deliver-aaio/partition.yaml
+    enabled: false
+    summary: ""
   - code: winning-ias-biz-gateway-his-aaio
     regFrom: winning-ias-biz-gateway-his-aaio
-    instanceSerials: [158, 258, 1019968]
+    instanceSerials: [158, 258]
     consulServiceCount: 2
     configFile: rest/winning-ias-biz-gateway-his-aaio/partition.yaml
     enabled: false
@@ -93,14 +97,14 @@ partitions:
     summary: ""
   - code: winning-winex-ipt-charting-pbc
     regFrom: winning-winex-ipt-charting-pbc
-    instanceSerials: [254, 152]
+    instanceSerials: [152, 254]
     consulServiceCount: 8
     configFile: rest/winning-winex-ipt-charting-pbc/partition.yaml
     enabled: false
     summary: ""
   - code: winning-winex-ipt-emr-pbc
     regFrom: winning-winex-ipt-emr-pbc
-    instanceSerials: [1017310, 1027964, 253, 153]
+    instanceSerials: [153, 253, 1017310, 1027964]
     consulServiceCount: 15
     configFile: rest/winning-winex-ipt-emr-pbc/partition.yaml
     enabled: false
@@ -114,7 +118,7 @@ partitions:
     summary: ""
   - code: winning-winex-ipt-pbc
     regFrom: winning-winex-ipt-pbc
-    instanceSerials: [252, 155]
+    instanceSerials: [155, 252]
     consulServiceCount: 11
     configFile: rest/winning-winex-ipt-pbc/partition.yaml
     enabled: false
@@ -128,7 +132,7 @@ partitions:
     summary: ""
   - code: winning-winex-ipt-ward-pbc
     regFrom: winning-winex-ipt-ward-pbc
-    instanceSerials: [251, 156]
+    instanceSerials: [156, 251]
     consulServiceCount: 25
     configFile: rest/winning-winex-ipt-ward-pbc/partition.yaml
     enabled: false
@@ -138,6 +142,13 @@ partitions:
     instanceSerials: [166, 263]
     consulServiceCount: 15
     configFile: rest/winning-winex-material-basic-aaio/partition.yaml
+    enabled: false
+    summary: ""
+  - code: winning-winex-medicine-preparation-pbc
+    regFrom: winning-winex-medicine-preparation-pbc
+    instanceSerials: [1606]
+    consulServiceCount: 2
+    configFile: rest/winning-winex-medicine-preparation-pbc/partition.yaml
     enabled: false
     summary: ""
   - code: winning-winex-mras-aaio

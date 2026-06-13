@@ -6,21 +6,16 @@ gatewayPrefix: ""
 swaggerPath: /v2/api-docs
 summary: ""
 enabled: false
-endpoint:
-  address: 172.16.7.105
-  port: 9580
-  serviceId: winning-amts-emr-outp-172.16.7.105-9580
-  syncedAt: 2026-06-13T03:44:07.816355Z
 consulServices:
-  - winning-amts-emr-outp
   - winning-amts-emr-consultation
+  - winning-amts-emr-outp
   - winning-amts-emr-qc
   - winning-amts-internet
-  - winning-bas-emr-qc
   - winning-bas-emr-consultation
+  - winning-bas-emr-qc
   - winning-bas-record-emr
-  - winning-bmts-emr-outp
   - winning-bmts-emr-consultation
+  - winning-bmts-emr-outp
   - winning-bmts-emr-qc
   - winning-coordinator-plugin-record-outp
   - winning-emr-consultation-next
