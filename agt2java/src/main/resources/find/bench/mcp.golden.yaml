@@ -1,0 +1,124 @@
+# MCP 工具检索 Golden Dataset — 用于 find/bench 评估
+# 扩展方式：从 McpClientService 导出真实工具后追加 cases
+
+scenario: mcp
+topK: 10
+
+corpus:
+  - id: mcp:tushare/get_daily_kline
+    fields:
+      name: get_daily_kline
+      description: Query A-stock daily kline OHLCV data
+      schema: ts_code trade_date start_date end_date
+
+  - id: mcp:tushare/get_stock_basic
+    fields:
+      name: get_stock_basic
+      description: Get stock basic info name industry list_date
+      schema: ts_code name industry
+
+  - id: mcp:emr/get_consultation
+    fields:
+      name: get_consultation
+      description: Get patient consultation record from EMR
+      schema: patient_id visit_id
+
+  - id: mcp:emr/get_patient_record
+    fields:
+      name: get_patient_record
+      description: Query patient medical record history
+      schema: patient_id record_type
+
+  - id: mcp:system/delete_user
+    fields:
+      name: delete_user
+      description: Delete user account permanently
+      schema: user_id force
+
+  - id: mcp:system/list_users
+    fields:
+      name: list_users
+      description: List all system users with pagination
+      schema: page size filter
+
+  - id: mcp:finance/get_balance
+    fields:
+      name: get_balance
+      description: Query account balance and available funds
+      schema: account_id currency
+
+  - id: mcp:finance/transfer
+    fields:
+      name: transfer
+      description: Transfer funds between accounts
+      schema: from_account to_account amount
+
+  - id: mcp:weather/get_forecast
+    fields:
+      name: get_forecast
+      description: Get weather forecast for a city
+      schema: city date
+
+  - id: mcp:power/get_status
+    fields:
+      name: get_power_status
+      description: Query data center power supply status
+      schema: rack_id voltage
+
+cases:
+  - id: mcp-001
+    query: "query A-stock daily kline"
+    relevant: [mcp:tushare/get_daily_kline]
+    partial: [mcp:tushare/get_stock_basic]
+    negative: [mcp:system/delete_user]
+    tags: [exact, english]
+
+  - id: mcp-002
+    query: "查询A股日K线"
+    relevant: [mcp:tushare/get_daily_kline]
+    partial: [mcp:tushare/get_stock_basic]
+    tags: [chinese_mixed, exact]
+
+  - id: mcp-003
+    query: "get patient consultation record"
+    relevant: [mcp:emr/get_consultation]
+    partial: [mcp:emr/get_patient_record]
+    tags: [exact, english]
+
+  - id: mcp-004
+    query: "查病人病历"
+    relevant: [mcp:emr/get_patient_record]
+    partial: [mcp:emr/get_consultation]
+    tags: [synonym, chinese_mixed]
+
+  - id: mcp-005
+    query: "delete user account"
+    relevant: [mcp:system/delete_user]
+    negative: [mcp:system/list_users]
+    tags: [exact, english]
+
+  - id: mcp-006
+    query: "账户余额查询"
+    relevant: [mcp:finance/get_balance]
+    tags: [chinese_mixed]
+
+  - id: mcp-007
+    query: "stock basic info industry"
+    relevant: [mcp:tushare/get_stock_basic]
+    partial: [mcp:tushare/get_daily_kline]
+    tags: [exact, english]
+
+  - id: mcp-008
+    query: "数据中心 电源 状态"
+    relevant: [mcp:power/get_status]
+    tags: [chinese_mixed, noisy]
+
+  - id: mcp-009
+    query: "transfer money between accounts"
+    relevant: [mcp:finance/transfer]
+    tags: [exact, english]
+
+  - id: mcp-010
+    query: "weather forecast city"
+    relevant: [mcp:weather/get_forecast]
+    tags: [exact, english]

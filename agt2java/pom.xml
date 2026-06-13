@@ -118,6 +118,13 @@
             <artifactId>caffeine</artifactId>
         </dependency>
 
+        <!-- 结巴分词 Java 版 — find 包中文检索分词 -->
+        <dependency>
+            <groupId>io.github.arbing</groupId>
+            <artifactId>jieba-analysis</artifactId>
+            <version>1.0.3</version>
+        </dependency>
+
         <!-- SnakeYAML (读取 agentrt.yaml 自定义配置) -->
         <dependency>
             <groupId>org.yaml</groupId>

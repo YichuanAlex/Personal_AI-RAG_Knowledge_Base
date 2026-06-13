@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>倒排索引检索动画演示</title>
+  <style>
+    :root {
+      --bg: #0f1419;
+      --panel: #1a2332;
+      --panel2: #243044;
+      --text: #e8edf4;
+      --muted: #8b9cb3;
+      --accent: #3b82f6;
+      --accent2: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --purple: #a78bfa;
+      --border: #2d3a4f;
+      --glow: rgba(59, 130, 246, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+      background: radial-gradient(ellipse at top, #1a2744 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px;
+    }
+
+    header {
+      max-width: 1100px;
+      margin: 0 auto 24px;
+    }
+
+    header h1 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    header p {
+      color: var(--muted);
+      line-height: 1.6;
+      max-width: 720px;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: grid;
+      gap: 20px;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+    }
+
+    .controls label {
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .controls input[type="text"] {
+      flex: 1;
+      min-width: 220px;
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 1rem;
+    }
+
+    .controls input[type="text"]:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--glow);
+    }
+
+    button {
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 18px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: transform 0.15s, opacity 0.15s;
+    }
+
+    button:hover { opacity: 0.92; transform: translateY(-1px); }
+    button.secondary { background: var(--panel2); border: 1px solid var(--border); color: var(--text); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+    .step-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .step-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      transition: all 0.35s;
+    }
+
+    .step-pill.active {
+      background: rgba(59, 130, 246, 0.2);
+      border-color: var(--accent);
+      color: var(--text);
+      box-shadow: 0 0 12px var(--glow);
+    }
+
+    .step-pill.done {
+      background: rgba(34, 197, 94, 0.15);
+      border-color: var(--accent2);
+      color: #bbf7d0;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 860px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      min-height: 280px;
+    }
+
+    .panel h2 {
+      font-size: 0.95rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .panel h2 span.badge {
+      background: var(--panel2);
+      color: var(--accent);
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .doc-list { display: flex; flex-direction: column; gap: 10px; }
+
+    .doc-card {
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      transition: all 0.4s;
+      opacity: 0.55;
+      transform: scale(0.98);
+    }
+
+    .doc-card.highlight {
+      opacity: 1;
+      transform: scale(1);
+      border-color: var(--accent);
+      box-shadow: 0 0 16px var(--glow);
+    }
+
+    .doc-card.candidate {
+      opacity: 1;
+      border-color: var(--accent2);
+      box-shadow: 0 0 14px rgba(34, 197, 94, 0.25);
+    }
+
+    .doc-card.winner {
+      opacity: 1;
+      border-color: var(--warn);
+      box-shadow: 0 0 18px rgba(245, 158, 11, 0.35);
+      animation: pulse 1.2s ease infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 18px rgba(245, 158, 11, 0.35); }
+      50% { box-shadow: 0 0 28px rgba(245, 158, 11, 0.55); }
+    }
+
+    .doc-id {
+      font-family: ui-monospace, monospace;
+      font-size: 0.8rem;
+      color: var(--purple);
+      margin-bottom: 4px;
+    }
+
+    .doc-text { font-size: 0.9rem; line-height: 1.5; }
+
+    .doc-text mark {
+      background: rgba(245, 158, 11, 0.35);
+      color: #fde68a;
+      border-radius: 3px;
+      padding: 0 2px;
+    }
+
+    .index-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+
+    .index-table th, .index-table td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .index-table th { color: var(--muted); font-weight: 600; }
+
+    .index-table tr.row-active {
+      background: rgba(59, 130, 246, 0.12);
+    }
+
+    .index-table tr.row-active td:first-child {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .posting {
+      display: inline-flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .posting-id {
+      display: inline-block;
+      min-width: 28px;
+      text-align: center;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      font-family: ui-monospace, monospace;
+      font-size: 0.78rem;
+      transition: all 0.35s;
+      opacity: 0.4;
+    }
+
+    .posting-id.hit {
+      opacity: 1;
+      background: rgba(34, 197, 94, 0.2);
+      border-color: var(--accent2);
+      color: #bbf7d0;
+      transform: scale(1.08);
+    }
+
+    .posting-id.intersect {
+      background: rgba(245, 158, 11, 0.25);
+      border-color: var(--warn);
+      color: #fde68a;
+    }
+
+    .tokens {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .token {
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      font-family: ui-monospace, monospace;
+      font-size: 0.85rem;
+      opacity: 0.35;
+      transition: all 0.35s;
+    }
+
+    .token.active {
+      opacity: 1;
+      border-color: var(--accent);
+      background: rgba(59, 130, 246, 0.2);
+      transform: translateY(-2px);
+    }
+
+    .token.done { opacity: 1; border-color: var(--accent2); background: rgba(34, 197, 94, 0.15); }
+
+    .explain {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      line-height: 1.7;
+      min-height: 72px;
+    }
+
+    .explain strong { color: var(--warn); }
+
+    .mode-toggle {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .mode-toggle input { accent-color: var(--accent); }
+
+    .result-list { margin-top: 12px; }
+
+    .result-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      background: var(--panel2);
+      border-radius: 8px;
+      margin-bottom: 8px;
+      border: 1px solid var(--border);
+      opacity: 0;
+      transform: translateX(-8px);
+      animation: slideIn 0.45s forwards;
+    }
+
+    @keyframes slideIn {
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .score { color: var(--warn); font-family: ui-monospace, monospace; }
+
+    footer {
+      max-width: 1100px;
+      margin: 20px auto 0;
+      color: var(--muted);
+      font-size: 0.8rem;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>倒排索引检索 · 动画演示</h1>
+    <p>
+      演示 agentrt 中 <code>rest_search</code> / find 包 <code>InvertedIndex</code> 的核心思路：
+      先建「词 → 文档编号」索引表，搜索时查表缩小候选，再打分排序。点击「播放动画」逐步观看。
+    </p>
+  </header>
+
+  <div class="container">
+    <div class="controls">
+      <label for="query">搜索词</label>
+      <input id="query" type="text" value="daily kline" placeholder="例如：daily kline">
+      <div class="mode-toggle">
+        <label><input type="radio" name="mode" value="intersect" checked> 交集 intersect</label>
+        <label><input type="radio" name="mode" value="union"> 并集 union</label>
+      </div>
+      <button id="btnPlay">▶ 播放动画</button>
+      <button id="btnReset" class="secondary">↺ 重置</button>
+    </div>
+
+    <div class="step-bar" id="stepBar">
+      <div class="step-pill" data-step="0">① 文档库</div>
+      <div class="step-pill" data-step="1">② 分词建索引</div>
+      <div class="step-pill" data-step="2">③ Query 分词</div>
+      <div class="step-pill" data-step="3">④ 查倒排表</div>
+      <div class="step-pill" data-step="4">⑤ 合并候选</div>
+      <div class="step-pill" data-step="5">⑥ 打分排序</div>
+    </div>
+
+    <div class="explain" id="explain">
+      点击「播放动画」开始。左侧是工具/文档库，右侧是倒排索引表（词 → 出现在哪些文档里）。
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <h2>正排：文档库 <span class="badge">Forward</span></h2>
+        <div class="doc-list" id="docList"></div>
+      </div>
+
+      <div class="panel">
+        <h2>倒排：索引表 <span class="badge">Inverted Index</span></h2>
+        <div id="tokenArea"></div>
+        <table class="index-table">
+          <thead>
+            <tr><th>词 (Token)</th><th>Posting List（文档编号）</th></tr>
+          </thead>
+          <tbody id="indexBody"></tbody>
+        </table>
+        <div class="result-list" id="resultList"></div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    对应代码：RestPartitionSearchIndex · find/index/InvertedIndex.java ·
+    生产 rest_search 用 intersect 取交集；find 包优化后用 union 保召回再精排。
+  </footer>
+
+  <script>
+    const DOCS = [
+      { id: "A", name: "mcp:tushare/get_daily_kline", text: "Query A-stock daily kline OHLCV data" },
+      { id: "B", name: "mcp:system/delete_user", text: "Delete user account permanently" },
+      { id: "C", name: "mcp:emr/get_consultation", text: "Get patient consultation record from EMR" },
+      { id: "D", name: "mcp:tushare/get_stock_basic", text: "Get stock basic info name industry" },
+      { id: "E", name: "mcp:finance/get_balance", text: "Query account balance and available funds" }
+    ];
+
+    const STOP = new Set(["a", "an", "the", "from", "and", "to", "of", "in", "for"]);
+
+    function tokenize(text) {
+      return text.toLowerCase()
+        .split(/[^a-z0-9\u4e00-\u9fff]+/)
+        .filter(t => t.length > 1 && !STOP.has(t));
+    }
+
+    function buildInvertedIndex(docs) {
+      const index = new Map();
+      docs.forEach((doc, idx) => {
+        const tokens = new Set(tokenize(doc.text + " " + doc.name));
+        tokens.forEach(tok => {
+          if (!index.has(tok)) index.set(tok, new Set());
+          index.get(tok).add(idx);
+        });
+      });
+      return index;
+    }
+
+    function scoreDoc(doc, queryTokens) {
+      const hay = (doc.text + " " + doc.name).toLowerCase();
+      let score = 0;
+      queryTokens.forEach(t => { if (hay.includes(t)) score += t.length > 4 ? 3 : 2; });
+      return score;
+    }
+
+    let invertedIndex = buildInvertedIndex(DOCS);
+    let animTimer = null;
+    let currentStep = -1;
+
+    const el = {
+      docList: document.getElementById("docList"),
+      indexBody: document.getElementById("indexBody"),
+      tokenArea: document.getElementById("tokenArea"),
+      explain: document.getElementById("explain"),
+      stepBar: document.getElementById("stepBar"),
+      resultList: document.getElementById("resultList"),
+      query: document.getElementById("query"),
+      btnPlay: document.getElementById("btnPlay"),
+      btnReset: document.getElementById("btnReset")
+    };
+
+    function getMode() {
+      return document.querySelector('input[name="mode"]:checked').value;
+    }
+
+    function renderDocs(highlightIds = new Set(), candidateIds = new Set(), winnerId = null) {
+      el.docList.innerHTML = DOCS.map((d, i) => {
+        let cls = "doc-card";
+        if (winnerId === d.id) cls += " winner";
+        else if (candidateIds.has(i)) cls += " candidate";
+        else if (highlightIds.has(i)) cls += " highlight";
+        return `<div class="${cls}" data-idx="${i}">
+          <div class="doc-id">#${i} · ${d.id} · ${d.name}</div>
+          <div class="doc-text">${d.text}</div>
+        </div>`;
+      }).join("");
+    }
+
+    function renderIndex(activeToken = null, hitSets = {}, intersectSet = new Set()) {
+      const rows = [...invertedIndex.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+      el.indexBody.innerHTML = rows.map(([tok, ids]) => {
+        const isActive = tok === activeToken;
+        const posting = [...ids].sort((a, b) => a - b).map(idx => {
+          let cls = "posting-id";
+          const docId = DOCS[idx].id;
+          if (intersectSet.has(idx)) cls += " intersect";
+          else if (hitSets[tok] && hitSets[tok].has(idx)) cls += " hit";
+          return `<span class="${cls}">${docId}</span>`;
+        }).join("");
+        return `<tr class="${isActive ? "row-active" : ""}"><td>${tok}</td><td><div class="posting">${posting}</div></td></tr>`;
+      }).join("");
+    }
+
+    function renderQueryTokens(tokens, activeIdx = -1) {
+      el.tokenArea.innerHTML = `<div class="tokens">${tokens.map((t, i) =>
+        `<span class="token ${i < activeIdx ? "done" : i === activeIdx ? "active" : ""}">${t}</span>`
+      ).join("")}</div>`;
+    }
+
+    function setStep(step) {
+      currentStep = step;
+      el.stepBar.querySelectorAll(".step-pill").forEach(p => {
+        const s = +p.dataset.step;
+        p.classList.remove("active", "done");
+        if (s === step) p.classList.add("active");
+        else if (s < step) p.classList.add("done");
+      });
+    }
+
+    function clearAnim() {
+      if (animTimer) clearTimeout(animTimer);
+      animTimer = null;
+      el.btnPlay.disabled = false;
+    }
+
+    function wait(ms) {
+      return new Promise(resolve => { animTimer = setTimeout(resolve, ms); });
+    }
+
+    async function playAnimation() {
+      clearAnim();
+      el.btnPlay.disabled = true;
+      el.resultList.innerHTML = "";
+
+      const query = el.query.value.trim() || "daily kline";
+      const queryTokens = tokenize(query);
+      invertedIndex = buildInvertedIndex(DOCS);
+
+      if (queryTokens.length === 0) {
+        el.explain.innerHTML = "请输入至少一个有效搜索词（英文单词，长度 &gt; 1）。";
+        el.btnPlay.disabled = false;
+        return;
+      }
+
+      // Step 0
+      setStep(0);
+      renderDocs(new Set(DOCS.map((_, i) => i)));
+      renderIndex();
+      el.explain.innerHTML = `<strong>第 1 步</strong>：这是「正排」文档库 — 按文档存内容。共 ${DOCS.length} 个工具/文档，若全量扫描要逐个比对，工具多了会很慢。`;
+      await wait(1800);
+
+      // Step 1
+      setStep(1);
+      el.explain.innerHTML = `<strong>第 2 步</strong>：对每个文档分词，建立倒排表 — 「词 → 出现在哪些文档编号里」。一次建好，反复使用。`;
+      renderDocs(new Set([0]));
+      renderIndex();
+      for (let i = 0; i <= DOCS.length; i++) {
+        renderDocs(new Set(Array.from({ length: i }, (_, k) => k)));
+        renderIndex();
+        await wait(400);
+      }
+      await wait(800);
+
+      // Step 2
+      setStep(2);
+      renderQueryTokens(queryTokens, -1);
+      el.explain.innerHTML = `<strong>第 3 步</strong>：用户搜索「${query}」，同样分词得到：${queryTokens.map(t => `<code>${t}</code>`).join("、")}。`;
+      for (let i = 0; i < queryTokens.length; i++) {
+        renderQueryTokens(queryTokens, i);
+        await wait(600);
+      }
+      renderQueryTokens(queryTokens, queryTokens.length);
+      await wait(600);
+
+      // Step 3 & 4
+      setStep(3);
+      const mode = getMode();
+      const hitSets = {};
+      let candidateSet = null;
+
+      for (let i = 0; i < queryTokens.length; i++) {
+        const tok = queryTokens[i];
+        const posting = invertedIndex.get(tok) || new Set();
+        hitSets[tok] = posting;
+
+        if (candidateSet === null) {
+          candidateSet = new Set(posting);
+        } else if (mode === "intersect") {
+          candidateSet = new Set([...candidateSet].filter(x => posting.has(x)));
+        } else {
+          posting.forEach(x => candidateSet.add(x));
+        }
+
+        renderIndex(tok, hitSets, candidateSet);
+        renderDocs(new Set(), candidateSet);
+        el.explain.innerHTML = `<strong>第 4 步</strong>：查词「<code>${tok}</code>」→ posting list 为 ${[...posting].map(i => DOCS[i].id).join(", ") || "（空）"}。` +
+          (mode === "intersect"
+            ? ` 与前面结果取<strong>交集</strong>，当前候选：${[...candidateSet].map(i => DOCS[i].id).join(", ") || "无"}。`
+            : ` 与前面结果取<strong>并集</strong>，当前候选：${[...candidateSet].map(i => DOCS[i].id).join(", ") || "无"}。`);
+        await wait(1400);
+      }
+
+      setStep(4);
+      if (!candidateSet || candidateSet.size === 0) {
+        el.explain.innerHTML = `<strong>第 5 步</strong>：候选集为空！${mode === "intersect" ? "交集太严" : ""} 生产代码会 fallback 全量扫描。`;
+        renderDocs();
+        renderIndex(null, hitSets);
+        el.btnPlay.disabled = false;
+        return;
+      }
+      renderDocs(new Set(), candidateSet);
+      renderIndex(null, hitSets, candidateSet);
+      el.explain.innerHTML = `<strong>第 5 步</strong>：候选集缩小到 ${candidateSet.size} 个文档（${[...candidateSet].map(i => DOCS[i].id).join(", ")}），无需扫描全部 ${DOCS.length} 个。`;
+      await wait(1500);
+
+      // Step 5
+      setStep(5);
+      const ranked = [...candidateSet]
+        .map(i => ({ idx: i, doc: DOCS[i], score: scoreDoc(DOCS[i], queryTokens) }))
+        .sort((a, b) => b.score - a.score);
+
+      const winner = ranked[0];
+      renderDocs(new Set(), candidateSet, winner.doc.id);
+
+      el.resultList.innerHTML = ranked.map((r, i) =>
+        `<div class="result-item" style="animation-delay:${i * 0.12}s">
+          <span>#${i + 1} ${r.doc.id} · ${r.doc.name}</span>
+          <span class="score">${r.score} 分</span>
+        </div>`
+      ).join("");
+
+      el.explain.innerHTML = `<strong>第 6 步</strong>：只对候选文档做加权打分排序。Top1 是 <code>${winner.doc.id}</code>（${winner.doc.name}），得分 ${winner.score}。` +
+        ` 这就是 rest_search / find 在索引加速后的精排阶段。`;
+      el.btnPlay.disabled = false;
+    }
+
+    function reset() {
+      clearAnim();
+      setStep(-1);
+      el.stepBar.querySelectorAll(".step-pill").forEach(p => p.classList.remove("active", "done"));
+      invertedIndex = buildInvertedIndex(DOCS);
+      renderDocs(new Set(DOCS.map((_, i) => i)));
+      renderIndex();
+      el.tokenArea.innerHTML = "";
+      el.resultList.innerHTML = "";
+      el.explain.textContent = "点击「播放动画」开始。左侧是工具/文档库，右侧是倒排索引表（词 → 出现在哪些文档里）。";
+    }
+
+    el.btnPlay.addEventListener("click", playAnimation);
+    el.btnReset.addEventListener("click", reset);
+
+    reset();
+  </script>
+</body>
+</html>

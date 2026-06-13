@@ -1,0 +1,82 @@
+# Find Pipeline Benchmark Report
+
+**Scenario:** mcp
+
+**Corpus size:** 10
+
+**Cases:** 10
+
+**TopK:** 10
+
+## Pipeline Design (P-OPT)
+
+```
+Query → ① Tokenize (Simple+Jieba) → ② Expand (同义词)
+     → ③ Recall (InvertedIndex UNION + fallback)
+     → ④ Rank (WeightedFieldScorer preset)
+     → TopK
+```
+
+| Stage | P-OPT Config |
+|-------|-------------|
+| ① Tokenize | SimpleTokenizer + Jieba SEARCH |
+| ② Expand | QueryExpander + tool-search.yaml |
+| ③ Recall | InvertedIndex.union + 空集 fallback 全量 |
+| ④ Rank | WeightedFieldScorer (场景 preset) |
+| ⑤ Merge | 无 (不默认 BM25/RRF) |
+
+## Strategy Comparison
+
+| Strategy | Hit@1 | MRR | NDCG@K | Recall@K | ZeroRate | P@K | p95(ms) | FindScore |
+|----------|-------|-----|--------|----------|----------|-----|---------|----------|
+| P2-Jieba-Expand-FullScan | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 | 0.38 | 0.0 | **1.000** |
+| P3-Jieba-Expand-Union | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 | 0.40 | 0.0 | **1.000** |
+| P6-Jieba-Expand-HybridRRF | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 | 0.40 | 0.1 | **1.000** |
+| P9-Legacy-Expand-Union | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 | 0.40 | 0.0 | **1.000** |
+| P-OPT | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 | 0.40 | 0.0 | **1.000** |
+| P5-Jieba-Expand-BM25 | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 | 0.40 | 0.0 | **0.999** |
+| P7-Jieba-Expand-HybridRerank | 1.00 | 1.00 | 0.99 | 1.00 | 0.00 | 0.40 | 0.1 | **0.999** |
+| P4-Jieba-Expand-Intersect | 1.00 | 1.00 | 0.94 | 1.00 | 0.00 | 0.74 | 0.0 | **0.991** |
+| P1-Jieba-FullScan | 0.70 | 0.70 | 0.70 | 0.70 | 0.30 | 0.33 | 0.0 | **0.715** |
+| P8-Jieba-Union-NoExpand | 0.70 | 0.70 | 0.70 | 0.70 | 0.30 | 0.35 | 0.0 | **0.715** |
+| P0-Legacy-FullScan | 0.60 | 0.60 | 0.60 | 0.60 | 0.40 | 0.30 | 0.0 | **0.620** |
+
+## Production Default (P-OPT)
+
+Fixed production pipeline: **P-OPT** (same config as P3-Jieba-Expand-Union)
+
+| Metric | Value |
+|--------|-------|
+| Hit@1 | 1.00 |
+| MRR | 1.00 |
+| NDCG@K | 1.00 |
+| ZeroRate | 0.00 |
+| FindScore | **1.000** |
+| p95 (ms) | 0.0 |
+
+> Matrix best: **P2-Jieba-Expand-FullScan** (FindScore=1.000). CI binds to P-OPT for stability.
+
+## Bucket Analysis (P-OPT)
+
+| Tag | Count | Hit@1 | MRR | Recall@K |
+|-----|-------|-------|-----|----------|
+| synonym | 1 | 1.00 | 1.00 | 1.00 |
+| chinese_mixed | 4 | 1.00 | 1.00 | 1.00 |
+| english | 6 | 1.00 | 1.00 | 1.00 |
+| exact | 7 | 1.00 | 1.00 | 1.00 |
+| noisy | 1 | 1.00 | 1.00 | 1.00 |
+
+## Pipeline Matrix Legend
+
+| ID | Tokenize | Expand | Recall | Rank | Merge |
+|----|----------|--------|--------|------|-------|
+| P0 | Legacy字级 | off | 全量 | Field | — |
+| P1 | Jieba | off | 全量 | Field | — |
+| P2 | Jieba | on | 全量 | Field | — |
+| P3 / **P-OPT** | Jieba | on | Union | Field | — |
+| P4 | Jieba | on | Intersect | Field | — |
+| P5 | Jieba | on | Union | BM25 | — |
+| P6 | Jieba | on | Union | Field+BM25 | RRF |
+| P7 | Jieba | on | Union | Field+BM25 | RRF+Rerank |
+| P8 | Jieba | off | Union | Field | — |
+| P9 | Legacy | on | Union | Field | — |

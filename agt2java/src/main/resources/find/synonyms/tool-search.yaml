@@ -1,0 +1,44 @@
+# 工具检索中英同义词词典 — 供 QueryExpander 扩展 query token
+# phrases: 中文短语 → 扩展为英文 token（空格分隔）
+# tokens:  单词 → 同义词列表
+
+phrases:
+  日k线: "daily kline"
+  日k: "daily kline"
+  k线: "kline daily"
+  a股: "a-stock stock"
+  股票: "stock a-stock"
+  病人: "patient"
+  患者: "patient"
+  病历: "medical record record"
+  账户余额: "account balance"
+  账户: "account"
+  余额: "balance funds"
+  数据中心: "data center"
+  电源: "power supply"
+  转账: "transfer funds"
+  医嘱: "inpatient orders"
+  订单: "orders"
+  查询: "query get"
+  查: "query get list"
+
+tokens:
+  状态: [status, state]
+  余额: [balance, funds]
+  账户: [account]
+  病人: [patient]
+  患者: [patient]
+  病历: [record, medical]
+  删除: [delete, remove]
+  用户: [user, account]
+  列表: [list]
+  天气: [weather, forecast]
+  预报: [forecast]
+  咨询: [consultation]
+  会诊: [consultation]
+  记录: [record, history]
+  历史: [history, record]
+  基础: [basic, info]
+  行业: [industry]
+  转移: [transfer]
+  资金: [funds, transfer]
