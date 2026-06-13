@@ -6,7 +6,6 @@ import type {
   ToolPart,
 } from "../shared/sdk/client"
 import type { UiI18nKey, UiI18nParams } from "../shared/types/i18n"
-import type { ReasoningDisplay } from "./ViewProps"
 
 /** i18n 翻译函数类型（与 useI18n 的 t 一致） */
 export type TurnTranslator = (key: UiI18nKey, params?: UiI18nParams) => string
@@ -179,21 +178,12 @@ export class PartUtils {
   }
 
   /**
-   * 路线 1：判断某个 part 在时间线上是否「应可见」
+   * 判断某个 part 在时间线上是否「应可见」
    *
    * AssistantTimelineView 渲染过滤、ThinkingShimmer
    * 的「visibleCount」都依赖此判定，保证渲染与可见数推断口径一致。
-   *
-   * 注意：'auto-collapse' 模式下「已结束」的 reasoning 仍视为可见——只是改用
-   * ReasoningCollapsedView 折叠摘要呈现，而非 hidden 完全过滤。
-   *
-   * @param part 待判定 part
-   * @param reasoningDisplay reasoning 显示模式
    */
-  static isVisibleAssistantPart(
-    part: PartType | undefined,
-    reasoningDisplay: ReasoningDisplay,
-  ): boolean {
+  static isVisibleAssistantPart(part: PartType | undefined): boolean {
     if (!part) return false
     if (part.type === "tool") {
       const tool = (part as ToolPart).tool
@@ -202,9 +192,7 @@ export class PartUtils {
     if (part.type === "text") return ((part as TextPart).text ?? "").length > 0
     if (part.type === "reasoning") {
       const r = part as ReasoningPart
-      if (!r.text?.trim()) return false
-      if (reasoningDisplay === "hidden") return false
-      return true
+      return !!r.text?.trim()
     }
     if (part.type === "step-start" || part.type === "step-finish") return false
     return true
@@ -236,7 +224,7 @@ export class PartUtils {
   }
 
   /**
-   * 路线 1：从 reasoning 文本里抽取一个简短的小标题（用于 ThinkingShimmer 在 reasoningDisplay='hidden' 模式下展示）
+   * 从 reasoning 文本里抽取一个简短的小标题（用于 ThinkingShimmer 辅助文案）
    *
    * 提取顺序：第一行加粗短语 → 一级 ATX 标题 → setext 标题。
    */
@@ -269,5 +257,4 @@ export class PartUtils {
     }
     return undefined
   }
-
-  }
+}

@@ -11,13 +11,17 @@ function wrapClass(messageId: string) {
 
 <template>
   <!-- 单组件包裹多轮：上一轮助手输出与下一轮用户气泡之间的间距（追问场景），统一 30px -->
-  <div class="flex min-w-0 w-full flex-col gap-[30px]">
+  <div
+    data-component="conversation-turns-content"
+    class="flex min-w-0 w-full flex-col gap-[30px]"
+  >
     <div
       v-for="message in props.messages"
       :key="message.id"
       :id="props.anchorFn?.(message.id)"
       :data-message-id="message.id"
       :class="wrapClass(message.id)"
+      class="min-w-0 w-full"
     >
       <TurnView
         :sessionID="props.sessionID"
@@ -40,6 +44,7 @@ function wrapClass(messageId: string) {
         :onThumbsDown="props.onThumbsDown"
         :showTurnActions="props.showTurnActions"
         :showDiffs="props.showDiffs"
+        :reasoningDisplay="props.reasoningDisplay"
       />
     </div>
   </div>

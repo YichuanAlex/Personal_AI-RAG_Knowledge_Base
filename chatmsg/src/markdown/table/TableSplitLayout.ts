@@ -84,6 +84,7 @@ export class TableSplitLayout {
 
     const scrollContainer = document.createElement("div")
     scrollContainer.setAttribute("data-slot", "markdown-table-body")
+    scrollContainer.setAttribute("data-scrollable", "")
     if (tableId) scrollContainer.setAttribute("data-table-id", tableId)
     scrollContainer.style.margin = "0"
     scrollContainer.style.padding = "0"

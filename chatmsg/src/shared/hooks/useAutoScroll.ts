@@ -1,4 +1,5 @@
-import { ref, watch, onUnmounted, type Ref, type ComputedRef } from "vue"
+import { ref, watch, onUnmounted, unref, type Ref, type ComputedRef } from "vue"
+import { ProgrammaticScrollMark } from "../scroll/ProgrammaticScrollMark"
 
 /**
  * 自动滚动 composable（Vue 版）
@@ -14,21 +15,52 @@ export function useAutoScroll(input: {
   const scrollContainer = ref<HTMLDivElement | undefined>()
   const contentContainer = ref<HTMLDivElement | undefined>()
   const isUserScrolling = ref(false)
-  let scrollSpyTimer: number | undefined
+  let resizeObserver: ResizeObserver | undefined
+  let lastKnownScrollTop = 0
+  const atBottomThreshold = 50
+  const userScrollMinDelta = 3
 
   function scrollRef(el: HTMLDivElement | undefined) {
     scrollContainer.value = el
+    lastKnownScrollTop = el?.scrollTop ?? 0
   }
 
   function contentRef(el: HTMLDivElement | undefined) {
     contentContainer.value = el
+    if (resizeObserver) {
+      resizeObserver.disconnect()
+      resizeObserver = undefined
+    }
+    if (!el) return
+    resizeObserver = new ResizeObserver(() => {
+      if (!unref(input.working)) return
+      scrollToBottomIfAuto()
+    })
+    resizeObserver.observe(el)
   }
 
   function handleScroll() {
     const el = scrollContainer.value
     if (!el) return
-    const atBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 50
-    isUserScrolling.value = !atBottom
+    const currentTop = el.scrollTop
+    const delta = Math.abs(currentTop - lastKnownScrollTop)
+    lastKnownScrollTop = currentTop
+
+    const atBottom = el.scrollHeight - currentTop - el.clientHeight < atBottomThreshold
+    if (atBottom) {
+      isUserScrolling.value = false
+      return
+    }
+
+    if (ProgrammaticScrollMark.isMarked(el, { threshold: atBottomThreshold })) {
+      return
+    }
+
+    if (delta < userScrollMinDelta) {
+      return
+    }
+
+    isUserScrolling.value = true
   }
 
   function handleInteraction() {
@@ -38,7 +70,10 @@ export function useAutoScroll(input: {
   function forceScrollToBottom() {
     const el = scrollContainer.value
     if (!el) return
-    el.scrollTop = el.scrollHeight
+    // 聊天布局下 turn 容器为 overflow-visible，不应通过 pinParent 抢占会话主滚动
+    if (el.scrollHeight - el.clientHeight <= 1) return
+    ProgrammaticScrollMark.scrollToBottom(el)
+    lastKnownScrollTop = el.scrollTop
     isUserScrolling.value = false
   }
 
@@ -53,18 +88,17 @@ export function useAutoScroll(input: {
     }
   })
 
-  // working 时定时滚动到底部
-  let autoScrollTimer: number | undefined
+  let autoScrollTimer: ReturnType<typeof setInterval> | undefined
   watch(input.working, (isWorking) => {
     if (autoScrollTimer) clearInterval(autoScrollTimer)
     if (isWorking) {
-      autoScrollTimer = setInterval(scrollToBottomIfAuto, 100) as unknown as number
+      autoScrollTimer = setInterval(scrollToBottomIfAuto, 100)
     }
   })
 
   onUnmounted(() => {
     if (autoScrollTimer) clearInterval(autoScrollTimer)
-    if (scrollSpyTimer) clearTimeout(scrollSpyTimer)
+    resizeObserver?.disconnect()
   })
 
   return {
@@ -77,3 +111,4 @@ export function useAutoScroll(input: {
     isUserScrolling,
   }
 }
+

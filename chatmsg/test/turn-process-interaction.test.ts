@@ -1,0 +1,159 @@
+import { describe, expect, test } from "vitest"
+
+import type { SessionDataStore } from "../src/session/SessionDataContext"
+import {
+  hasActiveInteractiveToolInTurn,
+  hasPendingInteraction,
+  hasTurnPendingInteraction,
+  isPendingActionGroup,
+} from "../src/sesturn/turnProcessInteraction"
+import type { Part as PartType, ToolPart } from "../src/shared/sdk/client"
+import type { TimelineGroupEntry } from "../src/sesturn/TimelineGroupEntriesView"
+
+function makeStore(overrides: Partial<SessionDataStore> = {}): SessionDataStore {
+  return {
+    session_status: {},
+    message: {},
+    part: {},
+    ...overrides,
+  } as SessionDataStore
+}
+
+describe("turnProcessInteraction", () => {
+  test("hasPendingInteraction is session-wide", () => {
+    const store = makeStore({
+      question: {
+        s1: [{ id: "q1", sessionID: "s1", questions: [], tool: { messageID: "other-turn", callID: "c1" } }],
+      },
+    })
+    expect(hasPendingInteraction(store, "s1")).toBe(true)
+  })
+
+  test("hasTurnPendingInteraction ignores other turns in same session", () => {
+    const store = makeStore({
+      question: {
+        s1: [{ id: "q1", sessionID: "s1", questions: [], tool: { messageID: "other-turn", callID: "c1" } }],
+      },
+    })
+    expect(hasTurnPendingInteraction(store, "s1", ["m-current"])).toBe(false)
+  })
+
+  test("hasTurnPendingInteraction detects current turn pending question", () => {
+    const store = makeStore({
+      question: {
+        s1: [{ id: "q1", sessionID: "s1", questions: [], tool: { messageID: "m-current", callID: "c1" } }],
+      },
+    })
+    expect(hasTurnPendingInteraction(store, "s1", ["m-current"])).toBe(true)
+  })
+
+  test("hasActiveInteractiveToolInTurn detects running interactive tool", () => {
+    const part = {
+      id: "p1",
+      type: "tool",
+      tool: "ask_question",
+      callID: "c1",
+      state: { status: "running" },
+    } as ToolPart
+    expect(hasActiveInteractiveToolInTurn([{ part }])).toBe(true)
+  })
+
+  test("hasActiveInteractiveToolInTurn ignores completed interactive tool", () => {
+    const part = {
+      id: "p1",
+      type: "tool",
+      tool: "ask_question",
+      callID: "c1",
+      state: { status: "completed" },
+    } as ToolPart
+    expect(hasActiveInteractiveToolInTurn([{ part }])).toBe(false)
+  })
+
+  test("hasActiveInteractiveToolInTurn ignores non-interactive running tool", () => {
+    const part = {
+      id: "p1",
+      type: "tool",
+      tool: "skill",
+      callID: "c1",
+      state: { status: "running" },
+    } as ToolPart
+    expect(hasActiveInteractiveToolInTurn([{ part: part as PartType }])).toBe(false)
+  })
+
+  test("isPendingActionGroup routes running await_surface to action zone", () => {
+    const part = {
+      id: "p1",
+      type: "tool",
+      tool: "await_surface",
+      callID: "c1",
+      state: { status: "running" },
+    } as ToolPart
+    const entry = {
+      kind: "part",
+      key: "part:m1:p1",
+      messageID: "m1",
+      message: { id: "m1", sessionID: "s1" },
+      part,
+    } as TimelineGroupEntry
+    expect(isPendingActionGroup(entry, makeStore(), "s1")).toBe(true)
+  })
+
+  test("isPendingActionGroup keeps completed interactive tool in process zone", () => {
+    const part = {
+      id: "p1",
+      type: "tool",
+      tool: "await_surface",
+      callID: "c1",
+      state: { status: "completed" },
+    } as ToolPart
+    const entry = {
+      kind: "part",
+      key: "part:m1:p1",
+      messageID: "m1",
+      message: { id: "m1", sessionID: "s1" },
+      part,
+    } as TimelineGroupEntry
+    expect(isPendingActionGroup(entry, makeStore(), "s1")).toBe(false)
+  })
+
+  test("isPendingActionGroup keeps running task in process zone", () => {
+    const part = {
+      id: "p1",
+      type: "tool",
+      tool: "task",
+      callID: "c1",
+      state: { status: "running" },
+    } as ToolPart
+    const entry = {
+      kind: "part",
+      key: "part:m1:p1",
+      messageID: "m1",
+      message: { id: "m1", sessionID: "s1" },
+      part,
+    } as TimelineGroupEntry
+    expect(isPendingActionGroup(entry, makeStore(), "s1")).toBe(false)
+  })
+
+  test("isPendingActionGroup detects store surface request", () => {
+    const part = {
+      id: "p1",
+      type: "tool",
+      tool: "await_surface",
+      callID: "c1",
+      state: { status: "completed" },
+    } as ToolPart
+    const entry = {
+      kind: "part",
+      key: "part:m1:p1",
+      messageID: "m1",
+      message: { id: "m1", sessionID: "s1" },
+      part,
+    } as TimelineGroupEntry
+    const store = makeStore({
+      surface: {
+        s1: [{ id: "sf1", sessionID: "s1", tool: { callID: "c1" } }],
+      },
+    })
+    expect(isPendingActionGroup(entry, store, "s1")).toBe(true)
+  })
+})

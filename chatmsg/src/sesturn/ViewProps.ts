@@ -1,11 +1,5 @@
 /**
  * 单轮会话根视图入参（用户消息 + 助手时间线 + 操作栏）
- *
- * 自路线 1 重构以来：单轮内容采用「扁平时间线」渲染（reasoning/tool/text 严格按时间序），
- * 不再有「步骤区/回复汇总区」双区结构。
- *
- * reasoning 展示模式不再由父组件传入，统一由 TurnView 内部从后端配置
- * `sync.data.config.ui.timeline.reasoning_display` 推导（hidden | auto-collapse | always）。
  */
 
 export type { ReasoningDisplay } from "../session/types"
@@ -40,4 +34,8 @@ export interface ViewProps {
   showTurnActions?: boolean
   /** 是否显示文件变更 accordion，默认 false */
   showDiffs?: boolean
+  /**
+   * 推理过程展示布局：viewport=收进过程视口（默认）；inline=时间线平铺
+   */
+  reasoningDisplay?: ReasoningDisplay
 }

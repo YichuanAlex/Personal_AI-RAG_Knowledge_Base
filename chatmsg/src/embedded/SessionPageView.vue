@@ -719,6 +719,7 @@ watch(
         :titleBarMenuItems="props.titleBarMenuItems"
         :showTurnActions="props.showTurnActions"
         :showDiffs="props.showDiffs"
+        :reasoningDisplay="props.reasoningDisplay"
         :inlineTriggers="props.inlineTriggers"
         :inlinePopupSlot="props.inlinePopupSlot"
         @shortcut-click="(s) => emit('shortcutClick', s)"

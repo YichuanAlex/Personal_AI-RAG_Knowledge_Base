@@ -11,6 +11,7 @@ import { computed, type ComputedRef } from "vue"
 import type { SessionDataContext } from "../session/SessionDataContext"
 import type { I18nLike } from "../shared/types/i18n"
 import { PartUtils } from "./PartUtils"
+import { sortTimelinePartRefs } from "./turnTimelineOrder"
 import type { TurnTypes } from "./TurnTypes"
 import type { ViewProps } from "./ViewProps"
 
@@ -161,15 +162,23 @@ export class MessageModel {
      * 中间的过渡语保留在时间线里展示但不再进入复制/导出。
      */
     const lastTextPart = computed(() => {
-      const msgs = assistantMessages.value
-      for (let mi = msgs.length - 1; mi >= 0; mi--) {
-        const msgParts = data.store.part[msgs[mi].id] ?? emptyParts
-        for (let pi = msgParts.length - 1; pi >= 0; pi--) {
-          const part = msgParts[pi]
-          if (part?.type === "text" && (part as TextPart).text?.trim()) return part as TextPart
+      const refs: { part: TextPart }[] = []
+      for (const msg of assistantMessages.value) {
+        const msgParts = data.store.part[msg.id] ?? emptyParts
+        for (const part of msgParts) {
+          if (part?.type === "text" && (part as TextPart).text?.trim()) {
+            refs.push({ part: part as TextPart })
+          }
         }
       }
-      return undefined
+      if (refs.length === 0) return undefined
+      const ordered = sortTimelinePartRefs(refs)
+      for (let i = ordered.length - 1; i >= 0; i--) {
+        const part = ordered[i]?.part
+        const segment = (part as { metadata?: { segment?: string } }).metadata?.segment
+        if (segment === "response") return part
+      }
+      return ordered.at(-1)?.part
     })
 
     const lastTextPartText = computed(() => {

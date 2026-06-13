@@ -23,6 +23,7 @@
     <div class="test-page__main">
       <p v-if="setupError" class="test-page__error">{{ setupError }}</p>
       <p v-else-if="!sessionPageReady" class="test-page__error">准备会话数据…</p>
+      <!-- reasoning-display="inline" 可切换为时间线平铺推理过程展示 -->
       <SessionPageView
         v-else
         :directory="directory"

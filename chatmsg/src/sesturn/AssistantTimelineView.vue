@@ -1,51 +1,95 @@
 <template>
   <div data-slot="session-turn-timeline" :aria-hidden="working">
-    <template v-for="entry in groups" :key="entry.key">
-      <ContextToolGroupView
-        v-if="entry.kind === 'context'"
-        :parts="entry.parts"
-        :busy="isToolGroupBusy(entry)"
-      />
-      <McpToolGroupView
-        v-else-if="entry.kind === 'mcp'"
-        :parts="entry.parts"
-        :server="entry.server"
-        :busy="isToolGroupBusy(entry)"
-      />
+    <!-- viewport：过程视口 + 独立正文区 -->
+    <template v-if="isViewportMode">
+      <TurnProcessViewport
+        v-if="processFlatItems.length > 0 || working"
+        :working="working"
+        :process-settled="processSettled"
+        :has-content="processFlatItems.length > 0"
+        :flat-items="processFlatItems"
+        :assistant-messages="assistantMessages"
+        :header-phase="processHeaderState.phase"
+        :header-subtitle="processHeaderState.subtitle"
+        :header-dot-active="processHeaderState.headerDotActive"
+        :show-header-subtitle-shimmer="processHeaderState.showSubtitleShimmer"
+      >
+        <template v-for="(entry, idx) in processDisplayEntries" :key="entry.key">
+          <TimelineEntryRenderer
+            :entry="entry.group"
+            :working="working"
+            :latest-assistant-message-i-d="latestAssistantMessageID"
+            :tool-default-open="entry.group.kind === 'part' ? toolDefaultOpenFor(entry.group.part) : undefined"
+            :tool-group-busy="isTimelineGroupBusy(entry.group)"
+            :process-part-busy="isProcessPartBusy(entry.group)"
+            :tool-group-default-expanded="shouldExpandProcessToolGroup(entry.group, idx)"
+            :compact-reasoning="true"
+            :process-viewport="true"
+          />
+        </template>
+      </TurnProcessViewport>
+
       <div
-        v-else
-        :data-message-id="entry.messageID"
-        :data-part-id="entry.part.id"
-        :data-part-type="entry.part.type"
-        :data-final-text="entry.part.id === finalTextPartID ? '' : undefined"
-        :data-text-segment="entry.part.type === 'text' ? entry.textSegment : undefined"
+        v-if="responseEntry"
+        data-slot="session-turn-response"
+        :data-message-id="responseEntry.messageID"
+        :data-part-id="responseEntry.part.id"
+        :data-part-type="responseEntry.part.type"
+        data-final-text=""
       >
         <ReasoningCardView
-          v-if="entry.part.type === 'reasoning'"
-          :part="(entry.part as ReasoningPart)"
-          :message="entry.message"
-          :reasoning-display="reasoningDisplay"
+          v-if="responseEntry.part.type === 'reasoning'"
+          :part="(responseEntry.part as ReasoningPart)"
+          :message="responseEntry.message"
           :working="working"
-          :content-after="entry.contentAfterReasoning ?? false"
-          :promote-as-sole-reply="
-            promoteReasoningAsReply && entry.part.id === lastVisibleReasoningPartId
-          "
-        />
-        <WriteFileActivityView
-          v-else-if="isFileWriteTimelinePart(entry.part)"
-          :part="(entry.part as ToolPart)"
-          :message="entry.message"
-          :working="working"
-          :allow-first-seen-hold="entry.messageID === latestAssistantMessageID"
+          :content-after="false"
+          :promote-as-sole-reply="true"
         />
         <PartRendererView
           v-else
-          :part="entry.part"
-          :message="(entry.message as any)"
-          :default-open="toolDefaultOpenFor(entry.part)"
+          :part="responseEntry.part"
+          :message="(responseEntry.message as any)"
         />
       </div>
     </template>
+
+    <!-- inline：时间线平铺；context/mcp 默认折叠为组摘要（可点开看明细），无 Activity Band、无过程视口 -->
+    <template v-else>
+      <ThinkingShimmerView
+        :working="working"
+        :visible-count="visibleItems.length"
+        :heading="thinkingHeading"
+      />
+      <TimelineEntryRenderer
+        v-for="(entry, idx) in inlineDisplayEntries"
+        :key="entry.key"
+        :entry="entry.group"
+        :final-text-part-i-d="effectiveFinalTextPartID"
+        :working="working"
+        :latest-assistant-message-i-d="latestAssistantMessageID"
+        :tool-default-open="entry.group.kind === 'part' ? toolDefaultOpenFor(entry.group.part) : undefined"
+        :tool-group-busy="isInlineTimelineGroupBusy(entry.group, idx)"
+        :compact-reasoning="false"
+      />
+    </template>
+
+    <!-- 交互区（A2UI / 问答）：无「待您确认 / 待您回答」外框；ask_question 由 wrapper 阴影突出 -->
+    <div
+      v-if="actionDisplayEntries.length > 0"
+      data-slot="session-turn-interaction"
+    >
+      <template v-for="entry in actionDisplayEntries" :key="entry.key">
+        <TimelineEntryRenderer
+          :entry="entry.group"
+          :working="working"
+          :latest-assistant-message-i-d="latestAssistantMessageID"
+          :tool-default-open="true"
+          :compact-reasoning="false"
+          :process-viewport="false"
+        />
+      </template>
+    </div>
+
     <div
       v-if="error && !hasToolPartError && Boolean((errorDisplayMessage ?? '').trim())"
       class="error-card mt-2 rounded border border-red-200 bg-red-50/90 p-2 text-sm text-red-800"
@@ -56,48 +100,80 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from "vue"
+import { computed, withDefaults } from "vue"
 import {
   type AssistantMessage,
   type Part as PartType,
   type ReasoningPart,
+  type TextPart,
   type ToolPart,
 } from "../shared/sdk/client"
 import { SessionDataContext } from "../session/SessionDataContext"
 import { GlobalSyncContext } from "../runtime/sync/GlobalSyncContext"
+import { useLanguage } from "../runtime/i18n/LanguageContext"
 import { timelineToolDefaultOpen, timelineUxFromConfig } from "../session/TimelineUxConfig"
 import PartRendererView from "../msgpart/registry/PartRendererView.vue"
-import ContextToolGroupView from "./ContextToolGroupView.vue"
-import McpToolGroupView from "./McpToolGroupView.vue"
 import ReasoningCardView from "./ReasoningCardView.vue"
-import WriteFileActivityView from "./WriteFileActivityView.vue"
-import { isFileWriteActivityTool } from "./fileWriteActivity"
+import { isActiveReasoningPart, reasoningHasContentAfter } from "./turnProcessReasoning"
+import TimelineEntryRenderer from "./TimelineEntryRenderer.vue"
+import TurnProcessViewport from "./TurnProcessViewport.vue"
+import ThinkingShimmerView from "./ThinkingShimmerView.vue"
 import { shouldShowTodosToolInTimeline } from "../session/sessionTodoUiState"
 import { PartUtils, type ContextToolPart } from "./PartUtils"
+import { buildProcessCollapsedSummary } from "./turnActivitySummary"
+import { buildProcessFlatDisplayEntries } from "./turnActivityBand"
+import {
+  isInlineTimelineGroupVisible,
+  resolveInlineTimelineGroups,
+} from "./turnProcessDisplay"
+import {
+  hasActiveProcessWhileWorking,
+  resolveProcessHeaderState,
+} from "./turnProcessHeader"
+import { isPendingActionGroup } from "./turnProcessInteraction"
+import {
+  hasFinalResponseStarted,
+  hasInProgressProcessSteps,
+  hasProcessStepsAfterPart,
+  isProcessSettled,
+  isToolPartInProgress,
+  shouldPromoteReasoningAsReply,
+  sortTimelinePartRefs,
+} from "./turnProcessCollapse"
+import {
+  findResponseTextPartId,
+  resolvePartTextUiSegment,
+} from "./turnTextStepSegment"
+import type { TimelineDisplayEntry, TimelineGroupEntry } from "./TimelineGroupEntriesView"
 import type { ReasoningDisplay } from "./ViewProps"
 
-const props = defineProps<{
-  /** 当前 turn 全部 assistant 消息（按时间顺序） */
-  assistantMessages: AssistantMessage[]
-  /** 路线 1：最后一段非空 text 的 partID，timeline 上据此为「最终回复」加 data 属性 */
-  finalTextPartID: string | undefined
-  /** reasoning 显示模式 */
-  reasoningDisplay: ReasoningDisplay
-  /** 当前是否处于活跃流式 */
-  working: boolean
-  /** 异常提示（兼容旧 ExpandedStepsView 的 error 区） */
-  error?: unknown
-  errorDisplayMessage?: string
-}>()
+const props = withDefaults(
+  defineProps<{
+    assistantMessages: AssistantMessage[]
+    finalTextPartID: string | undefined
+    reasoningDisplay?: ReasoningDisplay
+    working: boolean
+    error?: unknown
+    errorDisplayMessage?: string
+    thinkingHeading?: string
+  }>(),
+  {
+    reasoningDisplay: "viewport",
+  },
+)
+
+const isViewportMode = computed(() => props.reasoningDisplay !== "inline")
 
 const data = SessionDataContext.use()
 const sync = GlobalSyncContext.use()
+const lang = useLanguage()
+const t = (k: string, params?: Record<string, string | number>) => lang.t(k, params)
 
 const timelineUx = computed(() => timelineUxFromConfig(sync.data.config))
+const sessionID = computed(() => props.assistantMessages[0]?.sessionID ?? "")
 
 const emptyParts: PartType[] = []
 
-/** 当有 tool part 处于 error 状态时，底部错误卡片不再重复显示（ToolPartDisplay 已展示） */
 const hasToolPartError = computed(() => {
   for (const msg of props.assistantMessages) {
     const msgParts = data.store.part[msg.id] ?? emptyParts
@@ -108,17 +184,16 @@ const hasToolPartError = computed(() => {
   return false
 })
 
-/**
- * 把所有 assistant 消息的 part 拍平成 (messageID, part) 序列；
- * 顺序保证：消息按 assistantMessages 顺序，每条消息内 part 按出现顺序。
- */
 const flatItems = computed(() => {
   const items: { messageID: string; message: AssistantMessage; part: PartType }[] = []
   for (const msg of props.assistantMessages) {
     const parts = data.store.part[msg.id] ?? emptyParts
-    for (const p of parts) {
-      if (!p) continue
-      items.push({ messageID: msg.id, message: msg, part: p })
+    const refs = parts
+      .filter((p): p is PartType => !!p)
+      .map((part) => ({ part }))
+    const ordered = sortTimelinePartRefs(refs)
+    for (const { part } of ordered) {
+      items.push({ messageID: msg.id, message: msg, part })
     }
   }
   return items
@@ -126,7 +201,7 @@ const flatItems = computed(() => {
 
 const visibleItems = computed(() => {
   return flatItems.value.filter((x) => {
-    if (!PartUtils.isVisibleAssistantPart(x.part, props.reasoningDisplay)) return false
+    if (!PartUtils.isVisibleAssistantPart(x.part)) return false
     if (x.part.type === "tool") {
       const tp = x.part as ToolPart
       if (tp.tool === "todo_add") {
@@ -137,7 +212,6 @@ const visibleItems = computed(() => {
   })
 })
 
-/** 无 text 最终回复时，最后一段 reasoning 作为可见交付展开 */
 const lastVisibleReasoningPartId = computed(() => {
   for (let i = visibleItems.value.length - 1; i >= 0; i--) {
     if (visibleItems.value[i]?.part.type === "reasoning") {
@@ -147,47 +221,86 @@ const lastVisibleReasoningPartId = computed(() => {
   return undefined
 })
 
-const promoteReasoningAsReply = computed(() => !props.finalTextPartID && !!lastVisibleReasoningPartId.value)
-
 /**
- * 给 text part 标记其在当前 turn 的「分段索引」：
- * - "transition" ：非最后一段，作为流式过程中的过渡语，UI 弱化
- * - "final"      ：最后一段非空 text，UI 突出（最终回复）
+ * 仅 turn 结束且无 final text 时，将最后一段 reasoning 提升到回复区。
+ * 流式进行中必须留在过程视口内，否则会出现「过程区摘要 + 下方又一个思考中」的重复。
  */
-type Group =
-  | {
-      kind: "part"
-      key: string
-      messageID: string
-      message: AssistantMessage
-      part: PartType
-      textSegment?: "transition" | "final"
-      /** reasoning part 之后是否已有非空 text/tool 出现（用于即时折叠） */
-      contentAfterReasoning?: boolean
+const timelineTextParts = computed(() =>
+  visibleItems.value
+    .filter((x) => x.part.type === "text")
+    .map((x) => ({ id: x.part.id, text: (x.part as TextPart).text })),
+)
+
+const timelineInProgress = computed(() =>
+  hasInProgressProcessSteps(visibleItems.value, props.working),
+)
+
+const assistantTurnComplete = computed(() => {
+  const last = props.assistantMessages.at(-1)
+  if (!last) return false
+  return typeof last.time?.completed === "number"
+})
+
+const lastAssistantMessageFinish = computed(() => props.assistantMessages.at(-1)?.finish)
+
+/** step 边界解析用 store 追加序，避免 step-start/finish 无时间戳被排乱 */
+const stepResolutionItems = computed(() => {
+  const items: { messageID: string; part: PartType }[] = []
+  for (const msg of props.assistantMessages) {
+    const parts = data.store.part[msg.id] ?? emptyParts
+    for (const part of parts) {
+      if (part) items.push({ messageID: msg.id, part })
     }
-  | {
-      kind: "context"
-      key: string
-      parts: { messageID: string; message: AssistantMessage; part: ContextToolPart }[]
-    }
-  | {
-      kind: "mcp"
-      key: string
-      server: string
-      parts: { messageID: string; message: AssistantMessage; part: ContextToolPart }[]
-    }
+  }
+  return items
+})
+
+const visibleTextPartIds = computed(() =>
+  visibleItems.value.filter((x) => x.part.type === "text").map((x) => x.part.id),
+)
+
+function partUiSegmentInput(partId: string) {
+  return {
+    items: stepResolutionItems.value,
+    partId,
+    working: props.working,
+    hasInProgressProcessSteps: timelineInProgress.value,
+    hasProcessStepsAfterTarget: hasProcessStepsAfterPart(visibleItems.value, partId),
+    assistantTurnComplete: assistantTurnComplete.value,
+    messageFinish: lastAssistantMessageFinish.value,
+    legacyFinalTextPartID: props.finalTextPartID,
+  }
+}
+
+/** 回复区正文 part：按每段 metadata.segment 倒序匹配，无标记时仅 legacy 最后一段 text */
+const effectiveFinalTextPartID = computed(() =>
+  findResponseTextPartId({
+    items: stepResolutionItems.value,
+    visibleTextPartIds: visibleTextPartIds.value,
+    working: props.working,
+    hasInProgressProcessSteps: timelineInProgress.value,
+    hasProcessStepsAfterTarget: (partId) => hasProcessStepsAfterPart(visibleItems.value, partId),
+    assistantTurnComplete: assistantTurnComplete.value,
+    messageFinish: lastAssistantMessageFinish.value,
+    legacyFinalTextPartID: props.finalTextPartID,
+  }),
+)
+
+const promoteReasoningAsReply = computed(() =>
+  shouldPromoteReasoningAsReply({
+    working: props.working,
+    hasFinalText: !!effectiveFinalTextPartID.value,
+    lastReasoningPartId: lastVisibleReasoningPartId.value,
+    visibleItems: visibleItems.value,
+  }),
+)
+
+type Group = TimelineGroupEntry
 
 const groups = computed<Group[]>(() => {
   const items = visibleItems.value
   const result: Group[] = []
 
-  /**
-   * 同时维护两类「连续工具缓冲」：
-   * - context：连续 read/glob/grep/list
-   * - mcp：连续同 server 的 MCP 工具
-   *
-   * 任一缓冲在遇到不匹配 item 时 flush 成一个 Group 推入 result。
-   */
   let ctxStart = -1
   let mcpStart = -1
   let mcpServer: string | undefined
@@ -221,21 +334,17 @@ const groups = computed<Group[]>(() => {
   }
 
   items.forEach((item, idx) => {
-    // 1) Context group：连续 read/glob/grep/list（与 MCP 互斥）
     if (PartUtils.isContextGroupTool(item.part)) {
       flushMcp(idx - 1)
       if (ctxStart < 0) ctxStart = idx
       return
     }
-    // 2) MCP group：连续同一 server（与 context 互斥；server 切换时 flush 重起）
     if (PartUtils.isMcpTool(item.part)) {
       flushContext(idx - 1)
       const server = PartUtils.getMcpServer(item.part)
       if (!server) {
-        // 没有 server 信息（兼容旧数据）：当作普通 part 渲染
         flushMcp(idx - 1)
       } else if (mcpServer && mcpServer !== server) {
-        // server 切换：先 flush 上一组
         flushMcp(idx - 1)
         mcpStart = idx
         mcpServer = server
@@ -245,23 +354,20 @@ const groups = computed<Group[]>(() => {
         mcpServer = server
         return
       } else {
-        // 同 server，继续累积
         return
       }
     }
 
-    // 3) 其他 part：先 flush 两个缓冲，再以普通 part 入列
     flushContext(idx - 1)
     flushMcp(idx - 1)
 
-    // 判断 reasoning part 之后是否已有非空 text 或 tool 出现
     const contentAfterReasoning =
       item.part.type === "reasoning"
-        ? items.slice(idx + 1).some((later) => {
-            if (later.part.type === "text" && (later.part as { text?: string }).text?.trim()) return true
-            if (later.part.type === "tool") return true
-            return false
-          })
+        ? reasoningHasContentAfter(
+            items.map((x) => ({ part: x.part })),
+            item.part.id,
+            { working: props.working },
+          )
         : undefined
 
     result.push({
@@ -272,76 +378,208 @@ const groups = computed<Group[]>(() => {
       part: item.part,
       textSegment:
         item.part.type === "text"
-          ? item.part.id === props.finalTextPartID
-            ? "final"
-            : "transition"
+          ? resolvePartTextUiSegment(partUiSegmentInput(item.part.id))
           : undefined,
       contentAfterReasoning,
     })
   })
 
-  // 收尾 flush
   flushContext(items.length - 1)
   flushMcp(items.length - 1)
   return collapseReasoningRuns(result)
 })
 
-/** 连续多条 reasoning 只保留最后一条，避免执行中刷屏「已思考 N 秒」 */
-function collapseReasoningRuns(groups: Group[]): Group[] {
+function collapseReasoningRuns(input: Group[]): Group[] {
   const out: Group[] = []
   let i = 0
-  while (i < groups.length) {
-    const g = groups[i]
+  while (i < input.length) {
+    const g = input[i]
     if (g.kind !== "part" || g.part.type !== "reasoning") {
       out.push(g)
       i++
       continue
     }
     let j = i
-    while (j < groups.length) {
-      const candidate = groups[j]
+    while (j < input.length) {
+      const candidate = input[j]
       if (candidate.kind !== "part" || candidate.part.type !== "reasoning") break
       j++
     }
-    const run = groups.slice(i, j)
-    if (run.length > 1) {
-      out.push(run[run.length - 1])
-    } else {
-      out.push(...run)
-    }
+    const run = input.slice(i, j)
+    if (run.length > 1) out.push(run[run.length - 1]!)
+    else out.push(...run)
     i = j
   }
   return out
 }
 
-const lastEntry = computed(() => groups.value.at(-1))
-const latestAssistantMessageID = computed(() => props.assistantMessages.at(-1)?.id ?? "")
+function isResponseGroup(g: Group): boolean {
+  if (g.kind !== "part") return false
+  if (g.part.type === "text" && g.textSegment === "final") return true
+  if (
+    promoteReasoningAsReply.value &&
+    g.part.type === "reasoning" &&
+    g.part.id === lastVisibleReasoningPartId.value
+  ) {
+    return true
+  }
+  return false
+}
 
-/** 判断工具组是否仍有 part 在运行（pending/running） */
-function isGroupBusy(parts: { messageID: string; message: AssistantMessage; part: ContextToolPart }[]): boolean {
+function isPendingActionEntry(g: Group): boolean {
+  const sid = sessionID.value
+  if (!sid) return false
+  return isPendingActionGroup(g, data.store, sid)
+}
+
+const actionGroups = computed(() => groups.value.filter((g) => isPendingActionEntry(g)))
+
+const processGroups = computed(() =>
+  groups.value.filter((g) => !isResponseGroup(g) && !isPendingActionEntry(g)),
+)
+
+const responseEntry = computed(() => {
+  const found = groups.value.find((g) => isResponseGroup(g))
+  return found?.kind === "part" ? found : undefined
+})
+
+const hasFinalResponse = computed(() =>
+  hasFinalResponseStarted({
+    textParts: timelineTextParts.value,
+    finalTextPartID: effectiveFinalTextPartID.value,
+    hasResponseEntry: !!responseEntry.value,
+    working: props.working,
+  }),
+)
+
+const actionDisplayEntries = computed((): (TimelineDisplayEntry & { key: string })[] => {
+  return actionGroups.value.map((g) => ({
+    group: g,
+    key: g.key,
+  }))
+})
+
+const inlineGroups = computed(() =>
+  resolveInlineTimelineGroups(groups.value, isPendingActionEntry),
+)
+
+const inlineDisplayEntries = computed((): (TimelineDisplayEntry & { key: string })[] =>
+  buildProcessFlatDisplayEntries(inlineGroups.value, isInlineTimelineGroupVisible).map((e) => ({
+    ...e,
+    key: e.group.key,
+  })),
+)
+
+const lastInlineEntry = computed(() => inlineDisplayEntries.value.at(-1))
+
+function isInlineTimelineGroupBusy(entry: TimelineGroupEntry, idx: number): boolean {
+  if (entry.kind !== "context" && entry.kind !== "mcp") return false
+  if (isGroupBusy(entry.parts)) return true
+  if (!props.working || lastInlineEntry.value?.key !== inlineDisplayEntries.value[idx]?.key) return false
+  return entry.parts.some((x) => isPartInProgress(x.part))
+}
+
+const processDisplayEntries = computed((): (TimelineDisplayEntry & { key: string })[] => {
+  const visible = (g: TimelineGroupEntry) => {
+    if (g.kind === "part" && g.part.type === "text" && g.textSegment === "transition" && !g.part.text?.trim()) {
+      return false
+    }
+    return true
+  }
+  return buildProcessFlatDisplayEntries(processGroups.value, visible).map((e) => ({
+    ...e,
+    key: e.group.key,
+  }))
+})
+
+const processFlatItems = computed(() => {
+  const keys = new Set<string>()
+  for (const g of processGroups.value) {
+    if (g.kind === "part") keys.add(g.part.id)
+    else for (const x of g.parts) keys.add(x.part.id)
+  }
+  return flatItems.value.filter((x) => keys.has(x.part.id))
+})
+
+const processVisibleCount = computed(() => processFlatItems.value.length)
+
+const latestAssistantMessageID = computed(() => props.assistantMessages.at(-1)?.id ?? "")
+const lastProcessEntry = computed(() => processDisplayEntries.value.at(-1))
+
+/** 过程区内工具组默认折叠 */
+function shouldExpandProcessToolGroup(entry: TimelineGroupEntry, _idx: number): boolean {
+  if (entry.kind !== "context" && entry.kind !== "mcp") return false
+  return false
+}
+
+function isGroupBusy(parts: { part: ContextToolPart }[]): boolean {
   return parts.some((x) => {
     const state = (x.part as { state?: { status?: string } }).state
     return state?.status === "pending" || state?.status === "running"
   })
 }
 
-/**
- * 折叠组是否显示 busy 整卡扫光：
- * - 任一条 part 为 pending/running；或
- * - 本会话仍在 working 且该组为时间线最后一项（避免 MCP 等仅在 completed 落库、间隔内无 running 时整段无动画，只剩次数跳变）
- */
-function isToolGroupBusy(entry: Group): boolean {
+function isPartInProgress(part: PartType): boolean {
+  return isToolPartInProgress(part)
+}
+
+/** 工具组扫光：组内仍有进行中 part，或（流式中）作为最后一步且尚未终态 */
+function isTimelineGroupBusy(entry: TimelineGroupEntry): boolean {
   if (entry.kind !== "context" && entry.kind !== "mcp") return false
   if (isGroupBusy(entry.parts)) return true
-  if (!props.working) return false
-  return lastEntry.value?.key === entry.key
+  if (!props.working || lastProcessEntry.value?.key !== entry.key) return false
+  return entry.parts.some((x) => isPartInProgress(x.part))
 }
+
+function isProcessPartBusy(entry: TimelineGroupEntry): boolean {
+  if (entry.kind !== "part") return false
+  if (!props.working) return false
+  if (entry.part.type === "reasoning") {
+    const items = visibleItems.value.map((x) => ({ part: x.part }))
+    return isActiveReasoningPart(entry.part, items, props.working)
+  }
+  if (entry.part.type !== "tool") return false
+  if (lastProcessEntry.value?.key !== entry.key) return false
+  return isPartInProgress(entry.part)
+}
+
+const processHeaderGroups = computed(() =>
+  processGroups.value.flatMap((g) => {
+    if (g.kind === "context" || g.kind === "mcp") return [{ kind: g.kind, parts: g.parts }]
+    return []
+  }),
+)
+
+const processActiveWhileWorking = computed(() =>
+  hasActiveProcessWhileWorking({
+    working: props.working,
+    hasContent: processVisibleCount.value > 0,
+    flatItems: processFlatItems.value.map((x) => ({ part: x.part })),
+    processGroups: processHeaderGroups.value,
+  }),
+)
+
+const processSettled = computed(() =>
+  isProcessSettled({
+    working: props.working,
+    hasFinalResponse: hasFinalResponse.value,
+    hasActiveProcess: processActiveWhileWorking.value,
+  }),
+)
+
+const processHeaderState = computed(() =>
+  resolveProcessHeaderState({
+    working: props.working,
+    hasContent: processVisibleCount.value > 0,
+    flatItems: processFlatItems.value.map((x) => ({ part: x.part })),
+    processGroups: processHeaderGroups.value,
+    canCollapse: processSettled.value && !props.working,
+    summaryLine: buildProcessCollapsedSummary(processFlatItems.value, props.assistantMessages, t),
+    t,
+  }),
+)
 
 function toolDefaultOpenFor(part: PartType) {
   return timelineToolDefaultOpen(part, timelineUx.value)
-}
-
-function isFileWriteTimelinePart(part: PartType): boolean {
-  return isFileWriteActivityTool(part)
 }
 </script>

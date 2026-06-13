@@ -1,9 +1,17 @@
 import { TABLE_STREAM_FORCE_FOLLOW } from "../core/markdown-types"
 
+const TABLE_AUTO_SCROLL_WINDOW_MS = 400
+
 export type TableScrollState = {
   lastRowCount: number
   lastColCount: number
   userScrolled: boolean
+}
+
+type TableAutoMark = {
+  top: number
+  scrollHeight: number
+  time: number
 }
 
 /**
@@ -12,6 +20,43 @@ export type TableScrollState = {
  * 为新插入 table 包临时横向滚动壳；在 body 增行时视情况滚到底部。
  */
 export class TableStream {
+  private static autoMarks = new WeakMap<HTMLElement, TableAutoMark>()
+
+  private static markAutoScroll(scrollContainer: HTMLElement): void {
+    TableStream.autoMarks.set(scrollContainer, {
+      top: scrollContainer.scrollTop,
+      scrollHeight: scrollContainer.scrollHeight,
+      time: Date.now(),
+    })
+  }
+
+  private static isAutoScroll(scrollContainer: HTMLElement): boolean {
+    const mark = TableStream.autoMarks.get(scrollContainer)
+    if (!mark) return false
+    if (Date.now() - mark.time > TABLE_AUTO_SCROLL_WINDOW_MS) {
+      TableStream.autoMarks.delete(scrollContainer)
+      return false
+    }
+    if (Math.abs(scrollContainer.scrollTop - mark.top) < 2) return true
+    if (
+      scrollContainer.scrollHeight > mark.scrollHeight
+      && scrollContainer.scrollTop >= mark.top - 50
+    ) {
+      return true
+    }
+    return false
+  }
+
+  /** 表格内滚到底时，若主会话区已在底部附近则同步贴底 */
+  private static pinOuterScrollIfFollowing(scrollContainer: HTMLElement): void {
+    const outer = scrollContainer.closest("[data-session-content-area]")
+    if (!(outer instanceof HTMLElement)) return
+    const distance = outer.scrollHeight - outer.clientHeight - outer.scrollTop
+    if (distance > 50) return
+    outer.dispatchEvent(new CustomEvent("mdt-auto-scroll-mark"))
+    outer.scrollTop = outer.scrollHeight
+  }
+
   /**
    * 单行数变化时更新滚动位置与用户是否手动离开底部
    */
@@ -33,7 +78,9 @@ export class TableStream {
 
     if (hasNewRows && (TABLE_STREAM_FORCE_FOLLOW || !state.userScrolled || isNearBottom)) {
       requestAnimationFrame(() => {
+        TableStream.markAutoScroll(scrollContainer)
         scrollContainer.scrollTop = scrollContainer.scrollHeight
+        TableStream.pinOuterScrollIfFollowing(scrollContainer)
       })
     }
 
@@ -46,15 +93,21 @@ export class TableStream {
     if (!prevState && !scrollContainer.hasAttribute("data-scroll-handler-attached")) {
       const handleScroll = () => {
         const currentState = tableScrollState.get(scrollContainer)
-        if (currentState) {
-          const nowNearBottom =
-            scrollContainer.scrollHeight - scrollContainer.scrollTop - scrollContainer.clientHeight < 50
+        if (!currentState) return
 
-          if (!nowNearBottom) {
-            currentState.userScrolled = true
-          } else if (nowNearBottom) {
-            currentState.userScrolled = false
-          }
+        if (TableStream.isAutoScroll(scrollContainer)) {
+          currentState.userScrolled = false
+          TableStream.pinOuterScrollIfFollowing(scrollContainer)
+          return
+        }
+
+        const nowNearBottom =
+          scrollContainer.scrollHeight - scrollContainer.scrollTop - scrollContainer.clientHeight < 50
+
+        if (!nowNearBottom) {
+          currentState.userScrolled = true
+        } else {
+          currentState.userScrolled = false
         }
       }
 
@@ -91,6 +144,7 @@ export class TableStream {
               node.style.margin = "0"
               const tempContainer = document.createElement("div")
               tempContainer.setAttribute("data-slot", "markdown-table-scroll-temp")
+              tempContainer.setAttribute("data-scrollable", "")
               tempContainer.style.overflowX = "auto"
               tempContainer.style.overflowY = "auto"
               tempContainer.style.maxWidth = "100%"

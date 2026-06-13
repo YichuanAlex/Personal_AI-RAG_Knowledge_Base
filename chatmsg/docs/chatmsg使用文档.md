@@ -1,7 +1,7 @@
 # agentrt-chat 使用文档
 
 > **npm 包名**：`agentrt-chat`  
-> **当前版本**：`0.1.0`  
+> **当前版本**：`0.1.1`  
 > **适用对象**：在 Vue 3 应用中嵌入 AgentRT 会话 UI 的前端开发者  
 > **更新日期**：2026-06-12
 
@@ -75,7 +75,7 @@
 本包发布在**公司内部 npm 私服**。推荐用 [nrm](https://github.com/Pana/nrm) 管理源。
 
 ```bash
-npm i agentrt-chat@0.1.0 --registry http://172.16.9.57:8081/repository/npm-group/
+npm i agentrt-chat@0.1.1 --registry http://172.16.9.57:8081/repository/npm-group/
 ```
 
 **peer 依赖**：`vue@^3.5`
@@ -710,6 +710,7 @@ function onSubmit() {
 | `placeholder` | `string` | — | 输入框占位符 |
 | `showTurnActions` | `boolean` | `false` | 每轮消息底部操作按钮 |
 | `showDiffs` | `boolean` | `false` | 文件变更折叠面板 |
+| `reasoningDisplay` | `"viewport" \| "inline"` | `"viewport"` | 推理过程展示方式：`viewport` 收入可折叠的「推理过程」面板，最终回复独立展示；`inline` 在时间线内平铺过程步骤（无折叠面板） |
 
 ### 标题栏
 

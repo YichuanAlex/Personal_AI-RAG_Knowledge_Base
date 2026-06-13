@@ -6,6 +6,9 @@
     :locked="locked"
     :default-open="defaultOpen"
     :trigger-shimmer="triggerShimmer"
+    :error-message="props.errorMessage"
+    :status="props.status"
+    :output="props.output"
     :trigger="{
       title: displayTitle,
       subtitle: subtitle,
@@ -26,6 +29,7 @@ const props = withDefaults(
     metadata?: Record<string, any>
     /** 与 ToolPartDisplay 注入一致：running / completed / error */
     status?: string
+    errorMessage?: string
     hideDetails?: boolean
     forceOpen?: boolean
     locked?: boolean
@@ -41,7 +45,9 @@ const props = withDefaults(
   },
 )
 
-const triggerShimmer = computed(() => props.status === "running")
+const triggerShimmer = computed(
+  () => props.status === "running" || props.status === "pending",
+)
 
 const { t } = useI18n()
 

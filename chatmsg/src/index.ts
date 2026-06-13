@@ -34,6 +34,7 @@ export { PageState } from "./sespage/PageState"
 
 // 核心类型
 export type { SessionPageDeps } from "./sespage/SessionPage.types"
+export type { ReasoningDisplay } from "./session/types"
 
 // 上下文提供者
 export { PromptContext } from "./prompt/PromptContext"

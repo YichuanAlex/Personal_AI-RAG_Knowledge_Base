@@ -3,9 +3,11 @@
     v-if="throttledText"
     data-component="reasoning-card"
     :data-state="visualState"
+    :data-compact="compact ? '' : undefined"
   >
-    <!-- 标题栏：始终可见 -->
+    <!-- 过程区流式中由视口区域标题展示「思考中」，卡片内仅保留 5 行预览 -->
     <button
+      v-if="!hideHeaderForCompactStreaming"
       type="button"
       data-slot="reasoning-card-header"
       :aria-expanded="isExpanded"
@@ -13,7 +15,10 @@
       @click.stop="toggleExpand"
     >
       <span data-slot="reasoning-card-summary" class="flex items-center gap-2 flex-grow min-w-0">
-        <span data-slot="reasoning-card-icon"><Icon name="brain" size="small" /></span>
+        <span data-slot="reasoning-card-icon">
+          <span v-if="compact && !isFinished" data-slot="process-row-dot" aria-hidden="true" />
+          <Icon v-else name="brain" size="small" />
+        </span>
         <span
           data-slot="reasoning-card-title"
           :data-shimmer="!isFinished ? '' : undefined"
@@ -22,10 +27,16 @@
       <span data-slot="reasoning-card-arrow" aria-hidden="true"><Icon name="chevron-down" size="small" /></span>
     </button>
 
-    <!-- 折叠态预览：思考进行中时显示最新 3 行渐变文本 -->
+    <!-- 折叠态预览：思考进行中显示最新 5 行渐变文本 -->
     <div
       v-if="visualState === 'streaming-collapsed'"
       data-slot="reasoning-card-preview"
+      :data-compact="compact ? '' : undefined"
+      role="button"
+      tabindex="0"
+      @click.stop="toggleExpand"
+      @keydown.enter.prevent="toggleExpand"
+      @keydown.space.prevent="toggleExpand"
     >
       <span
         v-for="(line, i) in previewLines"
@@ -48,7 +59,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from "vue"
+import { computed, inject, ref, watch } from "vue"
 import {
   type AssistantMessage,
   type ReasoningPart,
@@ -59,33 +70,35 @@ import { PartText } from "../msgpart/core/PartText"
 import Icon from "../widget/icon/Icon.vue"
 import MarkdownView from "../markdown/core/MarkdownView.vue"
 import { PartUtils } from "./PartUtils"
-import type { ReasoningDisplay } from "./ViewProps"
+import { turnProcessPinScrollKey } from "./turnProcessViewportContext"
 
 /**
  * 统一可折叠卡片：替代 ReasoningCollapsedView + ReasoningPartDisplay 在时间线中的职责
  *
  * 三种视觉状态：
- * - streaming-collapsed ：思考进行中，折叠态展示 3 行渐变预览
+ * - streaming-collapsed ：思考进行中，折叠态展示 5 行渐变预览
  * - expanded            ：展开态，完整 MarkdownView 内容
  * - finished-collapsed  ：思考结束，折叠为一行「已思考 N 秒」
  *
- * 用户交互保护：思考结束后卡片不自动折叠——只要用户未手动点击收起，
- * userManuallyExpanded 就保持 true，卡片自然保持展开。
+ * 过程区 compact：区域标题「圆点 + 思考中」由 TurnProcessViewport 展示；卡片内仅 5 行预览。
+ * 结束后自动收起为「已思考 N 秒」标题行。非 compact 行为不变。
  */
 const props = defineProps<{
   part: ReasoningPart
   message: AssistantMessage
-  reasoningDisplay: ReasoningDisplay
   /** 是否处于活跃流式（working） */
   working: boolean
   /** reasoning 之后是否已有非空 text/tool part 出现 */
   contentAfter: boolean
   /** 本 turn 无 text 最终回复时，将最后一段 reasoning 作为可见交付自动展开 */
   promoteAsSoleReply?: boolean
+  /** 过程区内默认折叠，仅展示摘要与预览行 */
+  compact?: boolean
 }>()
 
 const lang = useLanguage()
 const t = (k: string, params?: Record<string, string | number>) => lang.t(k, params)
+const pinProcessScroll = inject(turnProcessPinScrollKey, undefined)
 
 /** 当前是否手动展开（可 toggle） */
 const userManuallyExpanded = ref(false)
@@ -102,15 +115,18 @@ const isFinished = computed(() =>
   !!props.part.time?.end || !props.working || props.contentAfter,
 )
 
-/** 当前是否展开：用户交互后由 userManuallyExpanded 决定；未交互时由配置与 promoteAsSoleReply 决定。
- *  auto-collapse 模式下不因 promoteAsSoleReply 自动展开，尊重用户折叠偏好 */
-const isExpanded = computed(() =>
-  userHasInteracted.value
-    ? userManuallyExpanded.value
-    : userManuallyExpanded.value
-      || props.reasoningDisplay === "always"
-      || (props.promoteAsSoleReply === true && isFinished.value && props.reasoningDisplay !== "auto-collapse"),
-)
+/** 当前是否展开：过程区 compact 默认折叠；作为唯一正文交付时结束后自动展开 */
+const isExpanded = computed(() => {
+  if (userHasInteracted.value) return userManuallyExpanded.value
+  if (props.compact && !userManuallyExpanded.value) return false
+  return (
+    userManuallyExpanded.value
+    || (props.promoteAsSoleReply === true && isFinished.value)
+  )
+})
+
+/** 过程区流式中隐藏卡片标题，避免与区域标题重复 */
+const hideHeaderForCompactStreaming = computed(() => props.compact && !isFinished.value)
 
 /** 三种视觉状态 */
 const visualState = computed(() => {
@@ -119,12 +135,23 @@ const visualState = computed(() => {
   return "finished-collapsed"
 })
 
-/** 标题文案 */
+/** 标题文案：进行中「思考中」，结束后「已思考 N 秒」 */
 const titleText = computed(() => {
-  if (!isFinished.value) return t("ui.sessionTurn.reasoning.thinking")
+  if (!isFinished.value) return t("ui.sessionTurn.status.thinking")
   const seconds = PartUtils.reasoningDurationSeconds(props.part)
   return t("ui.sessionTurn.reasoning.thoughtFor", { seconds })
 })
+
+/** 过程区内：仅在「刚结束」时自动收起，不覆盖用户之后的展开操作 */
+watch(
+  () => isFinished.value,
+  (finished, wasFinished) => {
+    if (finished && !wasFinished && props.compact) {
+      userManuallyExpanded.value = false
+      userHasInteracted.value = false
+    }
+  },
+)
 
 /** 展开/收起 aria 标签 */
 const expandLabel = computed(() => t("ui.sessionTurn.reasoning.expand"))
@@ -132,17 +159,20 @@ const collapseLabel = computed(() => t("ui.sessionTurn.reasoning.collapse"))
 
 /** 切换展开/收起 */
 function toggleExpand() {
+  if (props.compact) pinProcessScroll?.()
   userHasInteracted.value = true
   userManuallyExpanded.value = !userManuallyExpanded.value
 }
 
-/** 3 行预览：取最新 3 行非空文本 */
+const PREVIEW_LINE_COUNT = 5
+
+/** 5 行预览：取最新 5 行非空文本 */
 const previewLines = computed(() => {
   const raw = text.value
-  if (!raw) return ["", "", ""]
+  if (!raw) return Array.from({ length: PREVIEW_LINE_COUNT }, () => "")
   const lines = raw.split(/\n/).filter((l) => l.trim())
-  const last3 = lines.slice(-3)
-  while (last3.length < 3) last3.unshift("")
-  return last3
+  const lastLines = lines.slice(-PREVIEW_LINE_COUNT)
+  while (lastLines.length < PREVIEW_LINE_COUNT) lastLines.unshift("")
+  return lastLines
 })
 </script>

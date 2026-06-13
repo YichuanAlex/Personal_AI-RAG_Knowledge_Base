@@ -1,4 +1,5 @@
 import { onScopeDispose, ref, watch } from "vue"
+import { ProgrammaticScrollMark } from "../../shared/scroll/ProgrammaticScrollMark"
 
 export interface AutoScrollOptions {
   working: () => boolean
@@ -24,14 +25,15 @@ export const CreateAutoScroll = {
     let content: HTMLDivElement | undefined
     let settling = false
     let settleTimer: ReturnType<typeof setTimeout> | undefined
-    let autoTimer: ReturnType<typeof setTimeout> | undefined
     let resizeObserver: ResizeObserver | undefined
+    let mutationObserver: MutationObserver | undefined
     let wheelCleanup: (() => void) | undefined
-    let auto: { top: number; time: number } | undefined
 
     const userScrolled = ref(false)
     const threshold = options.bottomThreshold ?? 10
     const overflowAnchor = options.overflowAnchor ?? "dynamic"
+    let lastKnownScrollTop = 0
+    const userScrollMinDelta = 3
 
     const active = () => options.working() || settling
 
@@ -39,42 +41,12 @@ export const CreateAutoScroll = {
 
     const canScroll = (el: HTMLElement) => el.scrollHeight - el.clientHeight > 1
 
-    // Browsers can dispatch scroll events asynchronously. If new content arrives
-    // between us calling `scrollTo()` and the subsequent `scroll` event firing,
-    // the handler can see a non-zero `distanceFromBottom` and incorrectly assume
-    // the user scrolled.
-    const markAuto = (el: HTMLElement) => {
-      auto = {
-        top: Math.max(0, el.scrollHeight - el.clientHeight),
-        time: Date.now(),
-      }
-      if (autoTimer) clearTimeout(autoTimer)
-      autoTimer = setTimeout(() => {
-        auto = undefined
-        autoTimer = undefined
-      }, 250)
-    }
-
-    const isAuto = (el: HTMLElement) => {
-      const a = auto
-      if (!a) return false
-      if (Date.now() - a.time > 250) {
-        auto = undefined
-        return false
-      }
-      return Math.abs(el.scrollTop - a.top) < 2
-    }
-
-    const scrollToBottomNow = (behavior: ScrollBehavior) => {
+    const scrollToBottomNow = () => {
       const el = scroll
       if (!el) return
-      markAuto(el)
-      if (behavior === "smooth") {
-        el.scrollTo({ top: el.scrollHeight, behavior })
-        return
-      }
-      // `scrollTop` assignment bypasses any CSS `scroll-behavior: smooth`.
-      el.scrollTop = el.scrollHeight
+      ProgrammaticScrollMark.scrollToBottom(el)
+      lastKnownScrollTop = el.scrollTop
+      ProgrammaticScrollMark.pinParentIfNearBottom(el, threshold * 4)
     }
 
     const scrollToBottom = (force: boolean) => {
@@ -83,11 +55,7 @@ export const CreateAutoScroll = {
       if (!el) return
       if (!force && userScrolled.value) return
       if (force && userScrolled.value) userScrolled.value = false
-      const distance = distanceFromBottom(el)
-      if (distance < 2) return
-      // For auto-following content we prefer immediate updates to avoid
-      // visible "catch up" animations while content is still settling.
-      scrollToBottomNow("auto")
+      scrollToBottomNow()
     }
 
     const stop = () => {
@@ -104,19 +72,25 @@ export const CreateAutoScroll = {
 
     const handleWheel = (e: WheelEvent) => {
       if (e.deltaY >= 0) return
-      // If the user is scrolling within a nested scrollable region (tool output,
-      // code block, etc), don't treat it as leaving the "follow bottom" mode.
-      // Those regions opt in via `data-scrollable`.
       const el = scroll
       const target = e.target instanceof Element ? e.target : undefined
       const nested = target?.closest("[data-scrollable]")
-      if (el && nested && nested !== el) return
+      // 嵌套滚动区（过程视口、代码块等）仍可内部滚动时，不暂停主区贴底
+      if (el && nested && nested !== el) {
+        if (nested instanceof HTMLElement) {
+          const max = nested.scrollHeight - nested.clientHeight
+          if (max > 1 && nested.scrollTop > 0) return
+        }
+      }
       stop()
     }
 
     const handleScroll = () => {
       const el = scroll
       if (!el) return
+      const currentTop = el.scrollTop
+      const delta = currentTop - lastKnownScrollTop
+      lastKnownScrollTop = currentTop
       if (!canScroll(el)) {
         if (userScrolled.value) userScrolled.value = false
         return
@@ -125,12 +99,18 @@ export const CreateAutoScroll = {
         if (userScrolled.value) userScrolled.value = false
         return
       }
-      // Ignore scroll events triggered by our own scrollToBottom calls.
-      if (!userScrolled.value && isAuto(el)) {
+      // 用户明确向上滚：立即暂停贴底，避免被 ProgrammaticScrollMark 误判后拉回底部
+      if (delta < -userScrollMinDelta) {
+        stop()
+        return
+      }
+      if (!userScrolled.value && ProgrammaticScrollMark.isMarked(el, { threshold })) {
         scrollToBottom(false)
         return
       }
-      stop()
+      if (Math.abs(delta) >= userScrollMinDelta) {
+        stop()
+      }
     }
 
     const handleInteraction = () => {
@@ -157,10 +137,11 @@ export const CreateAutoScroll = {
       el.style.overflowAnchor = userScrolled.value ? "auto" : "none"
     }
 
-    const setupResizeObserver = () => {
-      if (resizeObserver) resizeObserver.disconnect()
+    const setupContentObservers = () => {
+      resizeObserver?.disconnect()
+      mutationObserver?.disconnect()
       if (!content) return
-      resizeObserver = new ResizeObserver(() => {
+      const onContentChange = () => {
         const el = scroll
         if (el && !canScroll(el)) {
           if (userScrolled.value) userScrolled.value = false
@@ -168,12 +149,18 @@ export const CreateAutoScroll = {
         }
         if (!active()) return
         if (userScrolled.value) return
-        // ResizeObserver fires after layout, before paint.
-        // Keep the bottom locked in the same frame to avoid visible
-        // "jump up then catch up" artifacts while streaming content.
-        scrollToBottom(false)
+        scrollToBottomNow()
+      }
+      resizeObserver = new ResizeObserver(() => {
+        requestAnimationFrame(onContentChange)
       })
       resizeObserver.observe(content)
+      if (typeof MutationObserver !== "undefined") {
+        mutationObserver = new MutationObserver(() => {
+          requestAnimationFrame(onContentChange)
+        })
+        mutationObserver.observe(content, { childList: true, subtree: true, characterData: true })
+      }
     }
 
     // Watch working() to manage settling period
@@ -200,8 +187,8 @@ export const CreateAutoScroll = {
 
     onScopeDispose(() => {
       if (settleTimer) clearTimeout(settleTimer)
-      if (autoTimer) clearTimeout(autoTimer)
-      if (resizeObserver) resizeObserver.disconnect()
+      resizeObserver?.disconnect()
+      mutationObserver?.disconnect()
       if (wheelCleanup) wheelCleanup()
     })
 
@@ -213,13 +200,14 @@ export const CreateAutoScroll = {
         }
         scroll = el
         if (!el) return
+        lastKnownScrollTop = el.scrollTop
         updateOverflowAnchor(el)
         el.addEventListener("wheel", handleWheel, { passive: true })
         wheelCleanup = () => el.removeEventListener("wheel", handleWheel)
       },
       contentRef(el: HTMLDivElement | undefined) {
         content = el
-        setupResizeObserver()
+        setupContentObservers()
       },
       handleScroll,
       handleInteraction,

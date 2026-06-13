@@ -6,6 +6,7 @@ import { SaveQueryProvider } from "../widget/context/SaveQuery"
 import type { SessionContentAreaProps } from "./SessionContentArea.types"
 import { SessionTitleBar } from "../titlebar/SessionTitleBar"
 import { SessionTurnsRenderer } from "../sesturn/SessionTurnsRenderer"
+import ConversationTurnRail from "../sesturn/ConversationTurnRail.vue"
 
 const props = defineProps<SessionContentAreaProps>()
 
@@ -48,6 +49,9 @@ const contentAreaPaperWhiteClass = computed(() => {
 // })
 
 const titleBarLanguage = computed(() => props.deps.language as unknown as { t: (key: string) => string })
+
+/** 左侧缩略时间栏（暂隐藏，恢复时改为 true） */
+const showTurnRail = false
 
 function navigateBack() {
   const parentID = props.state.info()?.parentID
@@ -142,7 +146,7 @@ function onCloseAutoFocusTitleBar(event: Event) {
           :onRename="() => props.state.setTitle({ pendingRename: true, menuOpen: false })"
           :onArchive="(id) => void props.handlers.archiveSession(id)"
           :onDelete="async (sid) => { await props.handlers.deleteSession(sid) }"
-          :onSaveAsQuery="props.onSaveAsQuery"
+          :onInjectPrompt="props.onInjectPrompt"
           :onShareSession="props.onShareSession"
           :dialogShow="props.deps.dialog.show"
         />
@@ -159,6 +163,16 @@ function onCloseAutoFocusTitleBar(event: Event) {
             hasInContentTitle ? 'mt-2' : contentColumnCentered && !dockPrompt ? 'mt-0.5' : 'mt-0',
           ]"
         >
+          <div
+            data-component="session-content-body"
+            class="flex min-h-0 min-w-0 flex-1 items-stretch"
+          >
+          <ConversationTurnRail
+            v-if="showTurnRail"
+            :messages="props.state.renderedUserMessages()"
+            :active-message-i-d="props.state.activeMessage()?.id"
+            @select="(id) => props.handlers.scrollToMessage({ id })"
+          />
           <div
             :ref="(el) => props.handlers.setScrollRef(el as HTMLDivElement | undefined)"
             data-scrollable
@@ -227,6 +241,7 @@ function onCloseAutoFocusTitleBar(event: Event) {
                     :userName="props.turnIdentity.userName"
                     :showTurnActions="props.showTurnActions"
                     :showDiffs="props.showDiffs"
+                    :reasoningDisplay="props.reasoningDisplay"
                     :turnClasses="{
                       root: 'min-w-0 w-full relative',
                       content: 'flex flex-col justify-between !overflow-visible',
@@ -237,6 +252,7 @@ function onCloseAutoFocusTitleBar(event: Event) {
                           : 'w-full px-4 md:px-6',
                     }"
                     :anchorFn="props.handlers.anchor"
+                    :showTurnRail="false"
                     :wrapperClassList="(_messageID: string) => ({
                       'min-w-0 w-full max-w-full': !contentColumnCentered,
                       'min-w-full w-full max-w-full': contentColumnCentered,
@@ -251,6 +267,7 @@ function onCloseAutoFocusTitleBar(event: Event) {
                   />
               </div>
             </SaveQueryProvider>
+          </div>
           </div>
         </div>
       </div>

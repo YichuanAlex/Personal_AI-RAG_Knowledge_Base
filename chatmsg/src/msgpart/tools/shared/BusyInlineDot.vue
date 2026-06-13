@@ -11,7 +11,7 @@ export type BusyInlineDotVariant = "mcp" | "thinking"
 
 withDefaults(
   defineProps<{
-    /** mcp：与工具组 busy 点一致；thinking：更小、略快脉冲 */
+    /** mcp：与工具组 busy 点一致；thinking：略小脉冲、用于思考行 */
     variant?: BusyInlineDotVariant
   }>(),
   { variant: "mcp" },

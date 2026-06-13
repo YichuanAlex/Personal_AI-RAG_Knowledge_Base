@@ -1,4 +1,5 @@
 import type { SessionPageDeps, SessionPageState, SessionPageHandlers } from "../sespage/SessionPage.types"
+import type { ReasoningDisplay } from "./types"
 
 export interface SessionContentAreaProps {
   deps: SessionPageDeps
@@ -14,6 +15,8 @@ export interface SessionContentAreaProps {
   showTurnActions?: boolean
   /** 是否显示文件变更 accordion，默认 false */
   showDiffs?: boolean
+  /** 推理过程展示布局，默认 viewport */
+  reasoningDisplay?: ReasoningDisplay
   onExportDocx: (msgID: string) => void
   onExportPdf: (msgID: string) => void
   onShare: (msgID: string) => void
