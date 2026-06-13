@@ -63,11 +63,17 @@
 
     <!-- 开始登录按钮 -->
     <div class="sidebar-login-trigger">
-      <button type="button" class="sidebar-btn--login" @click="loginDialogOpen = true">
+      <button
+        type="button"
+        class="sidebar-btn--login"
+        :class="{ 'logged-in': loggedInUserCode !== '' }"
+        @click="loginDialogOpen = true"
+      >
         <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
-          <path d="M7 0a7 7 0 1 0 0 14A7 7 0 0 0 7 0zm0 1.5a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11zM7 3a1 1 0 0 1 1 1v2h2a1 1 0 1 1 0 2H8v2a1 1 0 1 1-2 0V8H5a1 1 0 1 1 0-2h2V6a1 1 0 0 1 1-1z" />
+          <path v-if="loggedInUserCode" d="M7 0a7 7 0 1 0 0 14A7 7 0 0 0 7 0zm0 1.5a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11zM5.5 7a1 1 0 1 0 2 0 1 1 0 0 0-2 0zm3 0a1 1 0 1 0 2 0 1 1 0 0 0-2 0zm-4.35 3.15a3.5 3.5 0 0 1 5.7 0 .5.5 0 1 1-.85.7 2.5 2.5 0 0 0-4 0 .5.5 0 0 1-.85-.7z" />
+          <path v-else d="M7 0a7 7 0 1 0 0 14A7 7 0 0 0 7 0zm0 1.5a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11zM7 3a1 1 0 0 1 1 1v2h2a1 1 0 1 1 0 2H8v2a1 1 0 1 1-2 0V8H5a1 1 0 1 1 0-2h2V6a1 1 0 0 1 1-1z" />
         </svg>
-        开始登录
+        {{ loggedInUserCode ? `已登录: ${loggedInUserCode}` : '开始登录' }}
       </button>
     </div>
 
@@ -125,7 +131,7 @@ import { nextTick, ref, watch } from "vue"
 import type { SessionItem } from "./useSidebar"
 import LoginInfoDialog from "../../src/sidebar/LoginInfoDialog.vue"
 import type { RestAuthDefaults } from "../../src/session/AgentrtHttp"
-import { postRestAuthContext } from "../../src/session/SessionApi"
+import { postRestAuthContext, fetchSessionRestAuth } from "../../src/session/SessionApi"
 import { getAgentrtSessionDirectory } from "../../src/session/AgentrtSessionDirectory"
 
 /** 与 demo 侧栏全文跳转（window.location）配套，避免刷新后列表 scroll 归零 */
@@ -156,6 +162,22 @@ const listRef = ref<HTMLElement | null>(null)
 const scrollRestoreDone = ref(false)
 const loginDialogOpen = ref(false)
 const loginDialogRef = ref<InstanceType<typeof LoginInfoDialog> | null>(null)
+const loggedInUserCode = ref("")
+
+async function refreshLoginStatus() {
+  const sessionId = props.currentSessionId
+  if (!sessionId) {
+    loggedInUserCode.value = ""
+    return
+  }
+  const dir = getAgentrtSessionDirectory()
+  if (!dir) {
+    loggedInUserCode.value = ""
+    return
+  }
+  const result = await fetchSessionRestAuth(sessionId, dir)
+  loggedInUserCode.value = result.ok && result.userCode ? result.userCode : ""
+}
 
 function persistListScrollTop() {
   const el = listRef.value
@@ -181,10 +203,26 @@ function onSessionNavigate(session: SessionItem) {
 }
 
 async function onRestAuthLogin(auth: RestAuthDefaults) {
+  const sessionId = props.currentSessionId
+  if (!sessionId) {
+    loginDialogRef.value?.setResult({ ok: false, message: "请先进入或选择一个会话再登录" })
+    return
+  }
   const dir = getAgentrtSessionDirectory()
-  const result = await postRestAuthContext(auth, dir ?? "")
+  const result = await postRestAuthContext(auth, dir ?? "", sessionId)
   loginDialogRef.value?.setResult(result)
+  if (result.ok && result.userCode) {
+    loggedInUserCode.value = result.userCode
+  }
 }
+
+watch(
+  () => props.currentSessionId,
+  () => {
+    void refreshLoginStatus()
+  },
+  { immediate: true },
+)
 
 watch(
   () => [props.loading, props.sessions.length, props.collapsed] as const,

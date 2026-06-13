@@ -2,7 +2,7 @@ apiVersion: agentrt.rest-partition/v1
 code: winning-winex-finance-outp-aaio
 regFrom: winning-winex-finance-outp-aaio
 instanceSerials: [164, 262]
-gatewayPrefix: ""
+gatewayPrefix: "/outp-finance-fee-basic"
 swaggerPath: /v2/api-docs
 summary: ""
 enabled: false

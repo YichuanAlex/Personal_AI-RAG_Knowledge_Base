@@ -11,6 +11,8 @@ public class RestSyncConfig {
     private boolean discoverPartitions = true;
     /** 定时同步间隔（分钟）；全量 Swagger 同步较慢，默认 6 小时 */
     private int intervalMinutes = 360;
+    /** 同步前是否从 winex-base 入口拉 nginx 路由并写入 gatewayPrefix */
+    private boolean syncGatewayPrefix = true;
     private int connectTimeoutMs = 8_000;
     private int readTimeoutMs = 120_000;
     private String swaggerPath = "/v2/api-docs";
@@ -34,6 +36,8 @@ public class RestSyncConfig {
     public void setDiscoverPartitions(boolean discoverPartitions) { this.discoverPartitions = discoverPartitions; }
     public int getIntervalMinutes() { return intervalMinutes; }
     public void setIntervalMinutes(int intervalMinutes) { this.intervalMinutes = intervalMinutes; }
+    public boolean isSyncGatewayPrefix() { return syncGatewayPrefix; }
+    public void setSyncGatewayPrefix(boolean syncGatewayPrefix) { this.syncGatewayPrefix = syncGatewayPrefix; }
     public int getConnectTimeoutMs() { return connectTimeoutMs; }
     public void setConnectTimeoutMs(int connectTimeoutMs) { this.connectTimeoutMs = connectTimeoutMs; }
     public int getReadTimeoutMs() { return readTimeoutMs; }

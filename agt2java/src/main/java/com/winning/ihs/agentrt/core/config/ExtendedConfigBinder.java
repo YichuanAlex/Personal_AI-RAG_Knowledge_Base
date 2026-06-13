@@ -370,6 +370,9 @@ class ExtendedConfigBinder {
         Object loginTimeout = map.get("loginTimeoutMs");
         if (loginTimeout == null) loginTimeout = map.get("login_timeout_ms");
         if (loginTimeout instanceof Number n) auth.setLoginTimeoutMs(n.intValue());
+        Object plaintext = map.get("plaintextCredentials");
+        if (plaintext == null) plaintext = map.get("plaintext_credentials");
+        if (plaintext instanceof Boolean b) auth.setPlaintextCredentials(b);
     }
 
     @SuppressWarnings("unchecked")
@@ -404,6 +407,8 @@ class ExtendedConfigBinder {
         else if (map.get("on_startup") instanceof Boolean b) sync.setOnStartup(b);
         if (map.get("discoverPartitions") instanceof Boolean b) sync.setDiscoverPartitions(b);
         else if (map.get("discover_partitions") instanceof Boolean b) sync.setDiscoverPartitions(b);
+        if (map.get("syncGatewayPrefix") instanceof Boolean b) sync.setSyncGatewayPrefix(b);
+        else if (map.get("sync_gateway_prefix") instanceof Boolean b) sync.setSyncGatewayPrefix(b);
         Object interval = map.get("intervalMinutes");
         if (interval == null) interval = map.get("interval_minutes");
         if (interval instanceof Number n) sync.setIntervalMinutes(n.intValue());

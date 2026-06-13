@@ -2,7 +2,7 @@ apiVersion: agentrt.rest-partition/v1
 code: winning-winex-ipt-biz-gateway-pbc
 regFrom: winning-winex-ipt-biz-gateway-pbc
 instanceSerials: [69, 264]
-gatewayPrefix: ""
+gatewayPrefix: "/ias-biz-gateway-chart"
 swaggerPath: /v2/api-docs
 summary: ""
 enabled: false

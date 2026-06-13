@@ -12,6 +12,7 @@ import com.winning.ihs.agentrt.core.bundle.BundleScopeService;
 import com.winning.ihs.agentrt.core.bundle.BundleRuntime;
 import com.winning.ihs.agentrt.tools.cli.CliToolService;
 import com.winning.ihs.agentrt.rest.loader.RestToolService;
+import com.winning.ihs.agentrt.rest.loader.SessionRestAuthGate;
 import com.winning.ihs.agentrt.tools.mem.MemoryToolSupport;
 import org.springframework.ai.tool.ToolCallback;
 
@@ -119,8 +120,9 @@ public class ToolResolver {
         int restToolCount = 0;
         Set<String> injectedRestToolNames = Set.of();
         boolean restSearchMode = false;
+        boolean sessionRestReady = SessionRestAuthGate.isRestAvailableForCurrentSession();
         try {
-            if (RestToolService.INSTANCE != null && RestToolService.INSTANCE.isActive()) {
+            if (sessionRestReady && RestToolService.INSTANCE != null && RestToolService.INSTANCE.isActive()) {
                 int restThreshold = AgentRTProp.INSTANCE.getRestSearchThreshold();
                 restToolCount = RestToolService.INSTANCE.getEstimatedToolCount();
 

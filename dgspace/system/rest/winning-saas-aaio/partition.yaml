@@ -2,7 +2,7 @@ apiVersion: agentrt.rest-partition/v1
 code: winning-saas-aaio
 regFrom: winning-saas-aaio
 instanceSerials: [175]
-gatewayPrefix: ""
+gatewayPrefix: "/groupmanagement"
 swaggerPath: /v2/api-docs
 summary: ""
 enabled: false

@@ -2,7 +2,7 @@ apiVersion: agentrt.rest-partitions/v1
 consul:
   datacenter: dc1
   totalConsulServiceNames: 274
-  totalDeployPartitions: 27
+  totalDeployPartitions: 31
 partitions:
   - code: winning-ias-biz-gateway-his-aaio
     regFrom: winning-ias-biz-gateway-his-aaio
@@ -23,6 +23,13 @@ partitions:
     instanceSerials: [255]
     consulServiceCount: 30
     configFile: rest/winning-winex-bmts-integration-aaio/partition.yaml
+    enabled: false
+    summary: ""
+  - code: winning-winex-emr-outp-aaio
+    regFrom: winning-winex-emr-outp-aaio
+    instanceSerials: [185, 1006971]
+    consulServiceCount: 19
+    configFile: rest/winning-winex-emr-outp-aaio/partition.yaml
     enabled: false
     summary: ""
   - code: winning-winex-encounter-basic-aaio
@@ -55,7 +62,7 @@ partitions:
     summary: ""
   - code: winning-winex-his-config-pbc
     regFrom: winning-winex-his-config-pbc
-    instanceSerials: [171]
+    instanceSerials: [171, 291]
     consulServiceCount: 11
     configFile: rest/winning-winex-his-config-pbc/partition.yaml
     enabled: false
@@ -83,9 +90,16 @@ partitions:
     summary: ""
   - code: winning-winex-ipt-charting-pbc
     regFrom: winning-winex-ipt-charting-pbc
-    instanceSerials: [152, 254]
+    instanceSerials: [152, 254, 1016155]
     consulServiceCount: 8
     configFile: rest/winning-winex-ipt-charting-pbc/partition.yaml
+    enabled: false
+    summary: ""
+  - code: winning-winex-ipt-emr-pbc
+    regFrom: winning-winex-ipt-emr-pbc
+    instanceSerials: [153, 253]
+    consulServiceCount: 15
+    configFile: rest/winning-winex-ipt-emr-pbc/partition.yaml
     enabled: false
     summary: ""
   - code: winning-winex-ipt-medical-pbc
@@ -121,6 +135,13 @@ partitions:
     instanceSerials: [166, 263]
     consulServiceCount: 15
     configFile: rest/winning-winex-material-basic-aaio/partition.yaml
+    enabled: false
+    summary: ""
+  - code: winning-winex-mras-aaio
+    regFrom: winning-winex-mras-aaio
+    instanceSerials: [167]
+    consulServiceCount: 13
+    configFile: rest/winning-winex-mras-aaio/partition.yaml
     enabled: false
     summary: ""
   - code: winning-winex-ophthalmology-aaio
@@ -174,16 +195,23 @@ partitions:
     summary: ""
   - code: winning-winex-person-basic-aaio
     regFrom: winning-winex-person-basic-aaio
-    instanceSerials: [232]
+    instanceSerials: [232, 266]
     consulServiceCount: 19
     configFile: rest/winning-winex-person-basic-aaio/partition.yaml
     enabled: false
     summary: ""
   - code: winning-winex-specialized-aaio
     regFrom: winning-winex-specialized-aaio
-    instanceSerials: [186]
+    instanceSerials: [186, 1033378]
     consulServiceCount: 9
     configFile: rest/winning-winex-specialized-aaio/partition.yaml
+    enabled: false
+    summary: ""
+  - code: winning-winex-tmts-aaio
+    regFrom: winning-winex-tmts-aaio
+    instanceSerials: [168]
+    consulServiceCount: 2
+    configFile: rest/winning-winex-tmts-aaio/partition.yaml
     enabled: false
     summary: ""
   - code: winning-winex-triage-aaio

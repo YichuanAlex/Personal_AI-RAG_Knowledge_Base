@@ -2,7 +2,7 @@ apiVersion: agentrt.rest-partition/v1
 code: winning-winex-ipt-pbc
 regFrom: winning-winex-ipt-pbc
 instanceSerials: [155, 252]
-gatewayPrefix: ""
+gatewayPrefix: "/clinical-mdm-inpatient"
 swaggerPath: /v2/api-docs
 summary: ""
 enabled: false

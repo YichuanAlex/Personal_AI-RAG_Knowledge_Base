@@ -22,6 +22,12 @@
     "errors" : [ ],
     "catalogCount" : 7
   }, {
+    "code" : "winning-winex-emr-outp-aaio",
+    "status" : "ok",
+    "groups" : 4,
+    "errors" : [ ],
+    "catalogCount" : 2
+  }, {
     "code" : "winning-winex-encounter-basic-aaio",
     "status" : "ok",
     "groups" : 4,
@@ -72,9 +78,15 @@
   }, {
     "code" : "winning-winex-ipt-charting-pbc",
     "status" : "ok",
-    "groups" : 5,
+    "groups" : 1,
     "errors" : [ ],
-    "catalogCount" : 3
+    "catalogCount" : 1
+  }, {
+    "code" : "winning-winex-ipt-emr-pbc",
+    "status" : "ok",
+    "groups" : 4,
+    "errors" : [ ],
+    "catalogCount" : 2
   }, {
     "code" : "winning-winex-ipt-medical-pbc",
     "status" : "ok",
@@ -106,6 +118,12 @@
     "errors" : [ ],
     "catalogCount" : 6
   }, {
+    "code" : "winning-winex-mras-aaio",
+    "status" : "ok",
+    "groups" : 5,
+    "errors" : [ "group default: -1 Unexpected character ('2' (code 50)): was expecting double-quote to start field name\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 20534123]", "group winning-winex-mras: -1 Unexpected character ('2' (code 50)): was expecting double-quote to start field name\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 19410943]" ],
+    "catalogCount" : 1
+  }, {
     "code" : "winning-winex-ophthalmology-aaio",
     "status" : "ok",
     "groups" : 4,
@@ -114,9 +132,9 @@
   }, {
     "code" : "winning-winex-outpatient-aaio",
     "status" : "ok",
-    "groups" : 4,
+    "groups" : 5,
     "errors" : [ ],
-    "catalogCount" : 2
+    "catalogCount" : 3
   }, {
     "code" : "winning-winex-pacs-aaio",
     "status" : "ok",
@@ -159,6 +177,12 @@
     "groups" : 7,
     "errors" : [ ],
     "catalogCount" : 5
+  }, {
+    "code" : "winning-winex-tmts-aaio",
+    "status" : "ok",
+    "groups" : 4,
+    "errors" : [ ],
+    "catalogCount" : 2
   }, {
     "code" : "winning-winex-triage-aaio",
     "status" : "ok",

@@ -2,7 +2,7 @@ apiVersion: agentrt.rest-partition/v1
 code: winning-winex-integration-pbc
 regFrom: winning-winex-integration-pbc
 instanceSerials: [170]
-gatewayPrefix: ""
+gatewayPrefix: "/cooperation-integration"
 swaggerPath: /v2/api-docs
 summary: ""
 enabled: false

@@ -2,7 +2,7 @@ apiVersion: agentrt.rest-partition/v1
 code: winning-winex-material-basic-aaio
 regFrom: winning-winex-material-basic-aaio
 instanceSerials: [166, 263]
-gatewayPrefix: ""
+gatewayPrefix: "/material-out-patient-supply"
 swaggerPath: /v2/api-docs
 summary: ""
 enabled: false

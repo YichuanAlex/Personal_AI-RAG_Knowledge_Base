@@ -59,6 +59,7 @@ public class RestListServicesTool {
             row.put("code", p.code());
             row.put("summary", p.summary());
             row.put("gatewayPrefix", p.gatewayPrefix());
+            row.put("gatewayPrefixes", p.gatewayPrefixes());
             row.put("callable", p.hasEndpoint());
             row.put("endpoint", p.hasEndpoint() ? p.endpoint().baseUrl() : null);
             row.put("consulServices", p.consulServices());

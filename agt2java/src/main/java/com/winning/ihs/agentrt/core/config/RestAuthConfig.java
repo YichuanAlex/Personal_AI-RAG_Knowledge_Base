@@ -14,6 +14,8 @@ public class RestAuthConfig {
     /** 静态 Bearer/access_token；非空时优先于 autoLogin */
     private String token = "";
     private int loginTimeoutMs = 15_000;
+    /** true 时 username/password 为明文，登录前按 Portal 规则 AES 加密 */
+    private boolean plaintextCredentials = true;
 
     public boolean isEnabled() { return enabled; }
     public void setEnabled(boolean enabled) { this.enabled = enabled; }
@@ -37,6 +39,8 @@ public class RestAuthConfig {
     public void setToken(String token) { this.token = token != null ? token : ""; }
     public int getLoginTimeoutMs() { return loginTimeoutMs; }
     public void setLoginTimeoutMs(int loginTimeoutMs) { this.loginTimeoutMs = loginTimeoutMs; }
+    public boolean isPlaintextCredentials() { return plaintextCredentials; }
+    public void setPlaintextCredentials(boolean plaintextCredentials) { this.plaintextCredentials = plaintextCredentials; }
 
     public boolean hasStaticToken() {
         return token != null && !token.isBlank();

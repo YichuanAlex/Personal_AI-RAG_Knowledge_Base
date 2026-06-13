@@ -82,6 +82,11 @@ public class RestToolService {
     }
 
     public List<RestPartition> listCallablePartitions() {
+        if (SessionRestAuthGate.isRestAvailableForCurrentSession()) {
+            return partitions.values().stream()
+                    .filter(p -> p.hasEndpoint() || p.isCallableInSession())
+                    .toList();
+        }
         return partitions.values().stream().filter(RestPartition::hasEndpoint).toList();
     }
 
@@ -191,11 +196,12 @@ public class RestToolService {
             return "Error: Rest tool '" + toolKey + "' not found. Use rest_search first.";
         }
         RestPartition partition = partitions.get(parsed.partitionCode());
-        if (partition == null || !partition.hasEndpoint()) {
+        if (partition == null || !isPartitionCallable(partition)) {
             return "Error: Partition endpoint not configured for " + parsed.partitionCode();
         }
         try {
             String result = RestHttpExecutor.execute(
+                    partition,
                     partition.endpoint(),
                     op,
                     args,
@@ -283,7 +289,7 @@ public class RestToolService {
             return;
         }
         RestPartition partition = partitions.get(partitionCode);
-        if (partition == null || !partition.hasEndpoint()) {
+        if (partition == null || !isPartitionCallable(partition)) {
             toolsByPartition.put(partitionCode, List.of());
             searchIndexByPartition.put(partitionCode, RestPartitionSearchIndex.build(List.of()));
             return;
@@ -307,5 +313,12 @@ public class RestToolService {
 
     private static AgentRTProp props() {
         return AgentRTProp.INSTANCE;
+    }
+
+    private static boolean isPartitionCallable(RestPartition partition) {
+        if (partition.hasEndpoint()) {
+            return true;
+        }
+        return SessionRestAuthGate.isRestAvailableForCurrentSession() && partition.isCallableInSession();
     }
 }

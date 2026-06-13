@@ -2,7 +2,7 @@ apiVersion: agentrt.rest-partition/v1
 code: winning-winex-ophthalmology-aaio
 regFrom: winning-winex-ophthalmology-aaio
 instanceSerials: [1234]
-gatewayPrefix: ""
+gatewayPrefix: "/outpatient-mdm-api/ophthalmology-mdm"
 swaggerPath: /v2/api-docs
 summary: ""
 enabled: false

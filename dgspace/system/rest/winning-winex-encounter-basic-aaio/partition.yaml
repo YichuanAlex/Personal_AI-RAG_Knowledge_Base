@@ -2,7 +2,7 @@ apiVersion: agentrt.rest-partition/v1
 code: winning-winex-encounter-basic-aaio
 regFrom: winning-winex-encounter-basic-aaio
 instanceSerials: [159, 260]
-gatewayPrefix: ""
+gatewayPrefix: "/schedule-outpatient"
 swaggerPath: /v2/api-docs
 summary: ""
 enabled: false

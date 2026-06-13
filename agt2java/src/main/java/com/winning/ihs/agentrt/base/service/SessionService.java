@@ -6,6 +6,7 @@ import com.winning.ihs.agentrt.chat.loop.CompactBridge;
 import com.winning.ihs.agentrt.core.project.Storage;
 import com.winning.ihs.agentrt.base.model.Session;
 import com.winning.ihs.agentrt.base.model.Share;
+import com.winning.ihs.agentrt.rest.loader.SessionRestAuthService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import java.util.List;
@@ -193,6 +194,9 @@ public class SessionService {
             MapperHolder.INSTANCE.sessionMapper.delete(id);
         }
         log.info("Session deleted (including messages): {}", id);
+        if (SessionRestAuthService.INSTANCE != null) {
+            SessionRestAuthService.INSTANCE.evict(id);
+        }
     }
     /** 为 session 创建分享链接 */
     public Share createShare(String sessionId, String userId, String messageId, boolean allowContinueAsk) {

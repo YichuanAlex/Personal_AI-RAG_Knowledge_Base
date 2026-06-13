@@ -8,6 +8,7 @@ public record RestPartition(
         String regFrom,
         String summary,
         String gatewayPrefix,
+        List<String> gatewayPrefixes,
         String swaggerPath,
         boolean enabled,
         RestEndpoint endpoint,
@@ -15,5 +16,17 @@ public record RestPartition(
 ) {
     public boolean hasEndpoint() {
         return endpoint != null && endpoint.isValid();
+    }
+
+    /** catalog 含 gatewayPrefix 时，可在会话登录后经 loginUrl 拼接调用 */
+    public boolean hasGatewayPrefix() {
+        if (gatewayPrefix != null && !gatewayPrefix.isBlank()) {
+            return true;
+        }
+        return gatewayPrefixes != null && !gatewayPrefixes.isEmpty();
+    }
+
+    public boolean isCallableInSession() {
+        return hasGatewayPrefix();
     }
 }

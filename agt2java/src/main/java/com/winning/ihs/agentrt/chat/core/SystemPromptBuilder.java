@@ -19,6 +19,7 @@ import com.winning.ihs.agentrt.chat.resolve.SystemPrompt;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.mcpsdk.McpClientService;
 import com.winning.ihs.agentrt.rest.loader.RestToolService;
+import com.winning.ihs.agentrt.rest.loader.SessionRestAuthGate;
 
 import java.util.ArrayList;
 import java.util.Date;
@@ -223,6 +224,9 @@ public class SystemPromptBuilder {
 
     /** Rest Catalog 分区概要 — 搜索模式下注入，对齐 MCP buildServerSummary。 */
     static String buildRestUsageBlock() {
+        if (!SessionRestAuthGate.isRestAvailableForCurrentSession()) {
+            return "";
+        }
         if (RestToolService.INSTANCE == null || !RestToolService.INSTANCE.isActive()) {
             return "";
         }

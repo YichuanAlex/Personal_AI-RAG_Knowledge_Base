@@ -2,7 +2,7 @@ apiVersion: agentrt.rest-partition/v1
 code: winning-winex-pacs-screen
 regFrom: winning-winex-pacs-screen
 instanceSerials: [189]
-gatewayPrefix: ""
+gatewayPrefix: "/pacs-screen"
 swaggerPath: /v2/api-docs
 summary: ""
 enabled: false

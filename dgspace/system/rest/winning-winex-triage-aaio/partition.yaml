@@ -2,7 +2,7 @@ apiVersion: agentrt.rest-partition/v1
 code: winning-winex-triage-aaio
 regFrom: winning-winex-triage-aaio
 instanceSerials: [187]
-gatewayPrefix: ""
+gatewayPrefix: "/triage-encounter"
 swaggerPath: /v2/api-docs
 summary: ""
 enabled: false

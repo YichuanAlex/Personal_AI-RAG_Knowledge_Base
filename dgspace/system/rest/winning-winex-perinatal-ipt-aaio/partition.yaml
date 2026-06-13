@@ -2,7 +2,7 @@ apiVersion: agentrt.rest-partition/v1
 code: winning-winex-perinatal-ipt-aaio
 regFrom: winning-winex-perinatal-ipt-aaio
 instanceSerials: [157]
-gatewayPrefix: ""
+gatewayPrefix: "/inpat-perinatal"
 swaggerPath: /v2/api-docs
 summary: ""
 enabled: false

@@ -12,6 +12,7 @@ import com.winning.ihs.agentrt.core.avatar.AvatarService;
 import com.winning.ihs.agentrt.core.dgspace.DgSpaceRepoType;
 import com.winning.ihs.agentrt.core.dgspace.DgSpaceSyncService;
 import com.winning.ihs.agentrt.rest.loader.RestAuthProvider;
+import com.winning.ihs.agentrt.rest.loader.SessionRestAuthService;
 import com.winning.ihs.agentrt.base.model.Result;
 import com.winning.ihs.agentrt.base.service.ProviderService;
 import org.springframework.web.bind.annotation.*;
@@ -178,11 +179,26 @@ public class ConfigController {
     }
 
     /**
-     * POST /config/rest_auth — 前端注入 REST 认证上下文，触发 confusion_login。
+     * POST /config/rest_auth — 前端注入 REST 认证上下文（明文凭据），代理内 AES 加密后触发 confusion_login。
      */
     @PostMapping("/rest_auth")
     public Result<Map<String, String>> injectRestAuth(@RequestBody Map<String, Object> body) {
         log.info("REST auth context injection: {}", body.keySet());
+
+        Object sessionIdObj = body.get("sessionId");
+        String sessionId = sessionIdObj != null ? String.valueOf(sessionIdObj).trim() : "";
+        if (!sessionId.isBlank() && SessionRestAuthService.INSTANCE != null) {
+            try {
+                Map<String, String> result = SessionRestAuthService.INSTANCE.login(sessionId, body);
+                return Result.success(result);
+            } catch (IllegalArgumentException e) {
+                return Result.error(400, e.getMessage());
+            } catch (Exception e) {
+                log.warn("Session REST auth login failed sessionId={}: {}", sessionId, e.getMessage());
+                return Result.error(500, "登录失败: " + e.getMessage());
+            }
+        }
+
         RestAuthConfig auth = AgentRTProp.INSTANCE.getRest().getAuth();
 
         if (body.containsKey("loginUrl")) auth.setLoginUrl((String) body.get("loginUrl"));
@@ -192,6 +208,11 @@ public class ConfigController {
         if (body.containsKey("orgName")) auth.setOrgName((String) body.get("orgName"));
         if (body.containsKey("hospitalSoid")) auth.setHospitalSoid((String) body.get("hospitalSoid"));
         if (body.containsKey("hospitalAreaId")) auth.setHospitalAreaId((String) body.get("hospitalAreaId"));
+        if (body.containsKey("plaintextCredentials") && body.get("plaintextCredentials") instanceof Boolean b) {
+            auth.setPlaintextCredentials(b);
+        } else {
+            auth.setPlaintextCredentials(true);
+        }
         if (body.containsKey("loginTimeoutMs")) {
             Object timeout = body.get("loginTimeoutMs");
             if (timeout instanceof Number) {

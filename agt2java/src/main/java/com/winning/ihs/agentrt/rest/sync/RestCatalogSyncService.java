@@ -93,6 +93,9 @@ public class RestCatalogSyncService implements SchedulingConfigurer, Application
         if (props.getRest().getSync().isDiscoverPartitions()) {
             RestConsulPartitionDiscovery.discover(props);
         }
+        if (props.getRest().getSync().isSyncGatewayPrefix()) {
+            RestGatewayPrefixSync.apply(props);
+        }
         RestSwaggerCatalogSync.SyncSummary summary = new RestSwaggerCatalogSync(props).syncAll();
 
         String after = readFingerprint(props);

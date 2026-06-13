@@ -2,7 +2,7 @@ apiVersion: agentrt.rest-partition/v1
 code: winning-winex-ipt-medical-pbc
 regFrom: winning-winex-ipt-medical-pbc
 instanceSerials: [154]
-gatewayPrefix: ""
+gatewayPrefix: "/medical-archive-qc"
 swaggerPath: /v2/api-docs
 summary: ""
 enabled: false

@@ -11,6 +11,7 @@ import com.winning.ihs.agentrt.tools.base.ToolGuardrail;
 import com.winning.ihs.agentrt.core.mcpsdk.McpClientService;
 import com.winning.ihs.agentrt.core.mcpsdk.McpToolInfo;
 import com.winning.ihs.agentrt.rest.loader.RestToolService;
+import com.winning.ihs.agentrt.rest.loader.SessionRestAuthGate;
 import com.winning.ihs.agentrt.rest.model.RestToolInfo;
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.ai.tool.definition.ToolDefinition;
@@ -421,6 +422,9 @@ public class ToolInvoker {
 
     /** Rest 动态回退 — 搜索模式下 LLM 可能直接按 tool_key 调用 REST 操作。 */
     private static ToolCallback resolveRestCallback(String toolName) {
+        if (!SessionRestAuthGate.isRestAvailableForCurrentSession()) {
+            return null;
+        }
         if (RestToolService.INSTANCE == null || !RestToolService.INSTANCE.isActive()) {
             return null;
         }

@@ -132,7 +132,7 @@ import { nextTick, ref, watch } from "vue"
 import type { SessionItem } from "../session/useSessionList"
 import LoginInfoDialog from "./LoginInfoDialog.vue"
 import type { RestAuthDefaults } from "../session/AgentrtHttp"
-import { postRestAuthContext, type RestAuthResult } from "../session/SessionApi"
+import { postRestAuthContext, fetchSessionRestAuth, type RestAuthResult } from "../session/SessionApi"
 import { getAgentrtSessionDirectory } from "../session/AgentrtSessionDirectory"
 
 const SIDEBAR_LIST_SCROLL_KEY = "chatmsg-session-sidebar-list-scrollTop"
@@ -188,13 +188,41 @@ function onSessionNavigate(session: SessionItem) {
 }
 
 async function onRestAuthLogin(auth: RestAuthDefaults) {
+  const sessionId = props.currentSessionId
+  if (!sessionId) {
+    loginDialogRef.value?.setResult({ ok: false, message: "请先进入或选择一个会话再登录" })
+    return
+  }
   const dir = getAgentrtSessionDirectory()
-  const result: RestAuthResult = await postRestAuthContext(auth, dir ?? "")
+  const result: RestAuthResult = await postRestAuthContext(auth, dir ?? "", sessionId)
   loginDialogRef.value?.setResult(result)
   if (result.ok && result.userCode) {
     loggedInUserCode.value = result.userCode
   }
 }
+
+async function refreshLoginStatus() {
+  const sessionId = props.currentSessionId
+  if (!sessionId) {
+    loggedInUserCode.value = ""
+    return
+  }
+  const dir = getAgentrtSessionDirectory()
+  if (!dir) {
+    loggedInUserCode.value = ""
+    return
+  }
+  const result = await fetchSessionRestAuth(sessionId, dir)
+  loggedInUserCode.value = result.ok && result.userCode ? result.userCode : ""
+}
+
+watch(
+  () => props.currentSessionId,
+  () => {
+    void refreshLoginStatus()
+  },
+  { immediate: true },
+)
 
 watch(
   () => [props.loading, props.sessions.length, props.collapsed] as const,

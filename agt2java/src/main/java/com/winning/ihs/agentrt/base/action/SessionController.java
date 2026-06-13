@@ -22,6 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.winning.ihs.agentrt.base.agtdto.SessionCreateRequest;
 import com.winning.ihs.agentrt.base.agtdto.SessionUpdateRequest;
+import com.winning.ihs.agentrt.rest.loader.SessionRestAuthService;
 import com.winning.ihs.agentrt.base.model.Result;
 import com.winning.ihs.agentrt.base.model.Session;
 import com.winning.ihs.agentrt.base.service.SessionService;
@@ -132,6 +133,33 @@ public class SessionController {
             return Result.error(404, "Session not found");
         }
         return Result.success(session);
+    }
+
+    @GetMapping("/{sessionID}/rest_auth")
+    public Result<Map<String, String>> getRestAuth(@PathVariable String sessionID) {
+        if (SessionRestAuthService.INSTANCE == null) {
+            return Result.success(Map.of("status", "logged_out"));
+        }
+        return Result.success(SessionRestAuthService.INSTANCE.status(sessionID));
+    }
+
+    /**
+     * POST /{sessionID}/rest_auth — 会话级登录，凭据与 token 持久化到 session.data.restAuth
+     */
+    @PostMapping("/{sessionID}/rest_auth")
+    public Result<Map<String, String>> postRestAuth(@PathVariable String sessionID,
+                                                     @RequestBody Map<String, Object> body) {
+        if (SessionRestAuthService.INSTANCE == null) {
+            return Result.error(503, "SessionRestAuthService unavailable");
+        }
+        try {
+            return Result.success(SessionRestAuthService.INSTANCE.login(sessionID, body));
+        } catch (IllegalArgumentException e) {
+            return Result.error(400, e.getMessage());
+        } catch (Exception e) {
+            log.warn("Session REST auth failed sessionId={}: {}", sessionID, e.getMessage());
+            return Result.error(500, "登录失败: " + e.getMessage());
+        }
     }
 
     /**

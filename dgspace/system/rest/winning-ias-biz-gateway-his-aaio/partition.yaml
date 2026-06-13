@@ -2,7 +2,7 @@ apiVersion: agentrt.rest-partition/v1
 code: winning-ias-biz-gateway-his-aaio
 regFrom: winning-ias-biz-gateway-his-aaio
 instanceSerials: [158, 258]
-gatewayPrefix: ""
+gatewayPrefix: "/ias-biz-his"
 swaggerPath: /v2/api-docs
 summary: ""
 enabled: false

@@ -17,12 +17,22 @@ public final class RestAuthBodyEnricher {
     private RestAuthBodyEnricher() {}
 
     public static String enrich(String bodyJson, boolean bodyMethod, String path) throws Exception {
+        return enrich(bodyJson, bodyMethod, path, null);
+    }
+
+    public static String enrich(String bodyJson, boolean bodyMethod, String path,
+                                SessionRestAuthContext sessionAuth) throws Exception {
         if (!bodyMethod) {
             return bodyJson;
         }
-        RestAuthConfig auth = AgentRTProp.INSTANCE.getRest().getAuth();
-        if (!auth.isEnabled()) {
-            return bodyJson;
+        RestAuthConfig auth;
+        if (sessionAuth != null && sessionAuth.hasBearerToken()) {
+            auth = sessionAuth.toRestAuthConfig();
+        } else {
+            auth = AgentRTProp.INSTANCE.getRest().getAuth();
+            if (!auth.isEnabled()) {
+                return bodyJson;
+            }
         }
         Map<String, Object> body = parseBody(bodyJson);
         putIfAbsent(body, "hospitalSOID", auth.getHospitalSoid());

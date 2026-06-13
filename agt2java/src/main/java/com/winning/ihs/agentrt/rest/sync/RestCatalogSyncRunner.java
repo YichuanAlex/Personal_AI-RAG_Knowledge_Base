@@ -40,13 +40,17 @@ public final class RestCatalogSyncRunner {
             int partitions = RestConsulPartitionDiscovery.discover(props);
             log.info("Consul partition discovery done: {} partitions", partitions);
         }
+        if (props.getRest().getSync().isSyncGatewayPrefix()) {
+            int prefixes = RestGatewayPrefixSync.apply(props);
+            log.info("Gateway prefix sync done: {} partition files updated", prefixes);
+        }
         RestSwaggerCatalogSync.SyncSummary summary = new RestSwaggerCatalogSync(props).syncAll();
         log.info("Swagger sync done: {}/{} partitions ok, index={}",
                 summary.okCount(), summary.totalCount(), summary.indexFile());
         System.out.println("OK " + summary.okCount() + "/" + summary.totalCount() + " partitions, index=" + summary.indexFile());
     }
 
-    static void bootstrapConfig(String[] args) throws Exception {
+    public static void bootstrapConfig(String[] args) throws Exception {
         StandardEnvironment env = new StandardEnvironment();
         String profile = System.getProperty("spring.profiles.active", "local");
         env.setActiveProfiles(profile);

@@ -3,7 +3,6 @@ import { getAgentrtHttpPrefix, readAgentrtDefaultsFromEnv, readRestAuthDefaultsF
 import { getAgentrtSessionDirectory } from "./AgentrtSessionDirectory"
 import type { PromptPartBody } from "../prompt/chatUploadParts"
 import type { RestAuthDefaults } from "./AgentrtHttp"
-import { encryptUsername, encryptPassword } from "../utils/winexEncrypt"
 
 let currentUserId: string | null = null
 
@@ -433,23 +432,31 @@ export interface RestAuthResult {
   expireTime?: string
 }
 
-/** POST /config/rest_auth — 前端明文凭据 → AES 加密 → 注入 REST auth 上下文并触发 confusion_login */
-export async function postRestAuthContext(auth: RestAuthDefaults, directory: string): Promise<RestAuthResult> {
+/** POST /config/rest_auth 或 POST /session/:id/rest_auth — 明文凭据，后端 AES 加密后 confusion_login */
+export async function postRestAuthContext(
+  auth: RestAuthDefaults,
+  directory: string,
+  sessionId?: string,
+): Promise<RestAuthResult> {
   const prefix = getAgentrtHttpPrefix()
-  const url = withDirectory(`${prefix}/config/rest_auth`, directory)
+  const payload = {
+    loginUrl: auth.loginUrl,
+    username: auth.username,
+    password: auth.password,
+    plaintextCredentials: true,
+    loginTimeoutMs: Number(auth.loginTimeoutMs) || 15000,
+    currentOrgId: auth.currentOrgId,
+    orgName: auth.orgName,
+    hospitalSoid: auth.hospitalSoid,
+    hospitalAreaId: auth.hospitalAreaId,
+  }
+  const url = sessionId
+    ? withDirectory(`${prefix}/session/${encodeURIComponent(sessionId)}/rest_auth`, directory)
+    : withDirectory(`${prefix}/config/rest_auth`, directory)
   const res = await fetch(url, {
     method: "POST",
     headers: getHeaders(),
-    body: JSON.stringify({
-      loginUrl: auth.loginUrl,
-      username: encryptUsername(auth.username),
-      password: encryptPassword(auth.password),
-      loginTimeoutMs: Number(auth.loginTimeoutMs) || 15000,
-      currentOrgId: auth.currentOrgId,
-      orgName: auth.orgName,
-      hospitalSoid: auth.hospitalSoid,
-      hospitalAreaId: auth.hospitalAreaId,
-    }),
+    body: JSON.stringify(sessionId ? payload : { ...payload, sessionId }),
   })
   const raw = await res.text()
   if (!res.ok) {
@@ -469,5 +476,27 @@ export async function postRestAuthContext(auth: RestAuthDefaults, directory: str
     message: typeof j.message === "string" ? j.message : undefined,
     userCode: typeof data.userCode === "string" ? data.userCode : undefined,
     expireTime: typeof data.expireTime === "string" ? data.expireTime : undefined,
+  }
+}
+
+/** GET /session/:id/rest_auth — 读取会话登录状态（不含 token） */
+export async function fetchSessionRestAuth(sessionId: string, directory: string): Promise<RestAuthResult> {
+  const prefix = getAgentrtHttpPrefix()
+  const url = withDirectory(`${prefix}/session/${encodeURIComponent(sessionId)}/rest_auth`, directory)
+  try {
+    const res = await fetch(url, { method: "GET", headers: getHeaders() })
+    if (!res.ok) {
+      return { ok: false, message: `HTTP ${res.status}` }
+    }
+    const j = (await res.json()) as Record<string, unknown>
+    const data = (j.data != null ? j.data : j) as Record<string, unknown>
+    const status = typeof data.status === "string" ? data.status : ""
+    return {
+      ok: status === "logged_in",
+      userCode: typeof data.userCode === "string" ? data.userCode : undefined,
+      expireTime: typeof data.expireTime === "string" ? data.expireTime : undefined,
+    }
+  } catch (e) {
+    return { ok: false, message: e instanceof Error ? e.message : String(e) }
   }
 }

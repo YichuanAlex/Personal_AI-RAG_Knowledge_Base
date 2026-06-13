@@ -40,8 +40,9 @@ class RestAuthProviderLoginIT {
         auth.setEnabled(true);
         auth.setAutoLogin(true);
         auth.setLoginUrl(TUNNEL_LOGIN_URL);
-        auth.setUsername("7gKYK61wVrsKYMA1TyTMuw==");
-        auth.setPassword("zqBhi61riFx1tuIWOJd/ag==");
+        auth.setUsername("cs004");
+        auth.setPassword("1");
+        auth.setPlaintextCredentials(true);
         auth.setCurrentOrgId("993798");
         auth.setOrgName("湖滨测试");
         auth.setHospitalSoid("991827");
@@ -82,8 +83,9 @@ class RestAuthProviderLoginIT {
         assertThat(auth.isAutoLogin()).isTrue();
         // local profile 将 loginUrl 覆盖为 winex-base 隧道
         assertThat(auth.getLoginUrl()).isEqualTo("http://127.0.0.1:8094/base");
-        assertThat(auth.getUsername()).isEqualTo("7gKYK61wVrsKYMA1TyTMuw==");
-        assertThat(auth.getPassword()).isEqualTo("zqBhi61riFx1tuIWOJd/ag==");
+        assertThat(auth.getUsername()).isEqualTo("cs004");
+        assertThat(auth.getPassword()).isEqualTo("1");
+        assertThat(auth.isPlaintextCredentials()).isTrue();
         assertThat(auth.getCurrentOrgId()).isEqualTo("993798");
         assertThat(auth.getOrgName()).isEqualTo("湖滨测试");
         assertThat(auth.getHospitalSoid()).isEqualTo("991827");

@@ -2,7 +2,7 @@ apiVersion: agentrt.rest-partition/v1
 code: winning-winex-finance-insurance-aaio
 regFrom: winning-winex-finance-insurance-aaio
 instanceSerials: [162, 265]
-gatewayPrefix: ""
+gatewayPrefix: "/finance-insurance"
 swaggerPath: /v2/api-docs
 summary: ""
 enabled: false

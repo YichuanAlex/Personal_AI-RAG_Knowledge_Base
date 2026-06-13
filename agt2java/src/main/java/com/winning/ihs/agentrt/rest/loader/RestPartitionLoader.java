@@ -57,11 +57,18 @@ public final class RestPartitionLoader {
             RestEndpoint endpoint = parseEndpoint(data.get("endpoint"));
             @SuppressWarnings("unchecked")
             List<String> services = (List<String>) data.getOrDefault("consulServices", List.of());
+            @SuppressWarnings("unchecked")
+            List<String> gatewayPrefixes = (List<String>) data.getOrDefault("gatewayPrefixes", List.of());
+            String gatewayPrefix = str(data.get("gatewayPrefix"));
+            if (gatewayPrefixes.isEmpty() && !gatewayPrefix.isBlank()) {
+                gatewayPrefixes = List.of(gatewayPrefix);
+            }
             return new RestPartition(
                     code,
                     str(data.get("regFrom")),
                     str(data.get("summary")),
-                    str(data.get("gatewayPrefix")),
+                    gatewayPrefix,
+                    List.copyOf(gatewayPrefixes),
                     str(data.get("swaggerPath")),
                     bool(data.get("enabled")),
                     endpoint,
@@ -88,6 +95,7 @@ public final class RestPartitionLoader {
         String section = null;
         Map<String, Object> endpoint = null;
         List<String> consulServices = null;
+        List<String> gatewayPrefixes = null;
         for (String line : Files.readAllLines(path)) {
             String trimmed = line.strip();
             if (trimmed.isEmpty() || trimmed.startsWith("#")) {
@@ -103,8 +111,17 @@ public final class RestPartitionLoader {
                 consulServices = new ArrayList<>();
                 continue;
             }
+            if (trimmed.equals("gatewayPrefixes:")) {
+                section = "gatewayPrefixes";
+                gatewayPrefixes = new ArrayList<>();
+                continue;
+            }
             if (trimmed.startsWith("- ") && "consulServices".equals(section)) {
                 consulServices.add(trimmed.substring(2).strip());
+                continue;
+            }
+            if (trimmed.startsWith("- ") && "gatewayPrefixes".equals(section)) {
+                gatewayPrefixes.add(unquote(trimmed.substring(2).strip()));
                 continue;
             }
             if ("endpoint".equals(section) && trimmed.contains(":")) {
@@ -136,6 +153,9 @@ public final class RestPartitionLoader {
         }
         if (consulServices != null) {
             root.put("consulServices", consulServices);
+        }
+        if (gatewayPrefixes != null) {
+            root.put("gatewayPrefixes", gatewayPrefixes);
         }
         return root;
     }

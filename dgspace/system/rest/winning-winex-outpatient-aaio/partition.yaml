@@ -2,7 +2,7 @@ apiVersion: agentrt.rest-partition/v1
 code: winning-winex-outpatient-aaio
 regFrom: winning-winex-outpatient-aaio
 instanceSerials: [62, 173]
-gatewayPrefix: ""
+gatewayPrefix: "/outpat-finance"
 swaggerPath: /v2/api-docs
 summary: ""
 enabled: false

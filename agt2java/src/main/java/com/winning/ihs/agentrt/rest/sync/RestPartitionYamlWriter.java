@@ -97,6 +97,58 @@ final class RestPartitionYamlWriter {
             String summary
     ) {}
 
+    /** 更新 gatewayPrefix / gatewayPrefixes；内容未变则不写文件 */
+    static boolean updateGatewayPrefixes(Path file, String gatewayPrefix, List<String> gatewayPrefixes)
+            throws IOException {
+        if (!Files.isRegularFile(file)) {
+            return false;
+        }
+        String primary = gatewayPrefix == null ? "" : gatewayPrefix.trim();
+        List<String> all = gatewayPrefixes == null ? List.of() : gatewayPrefixes.stream()
+                .filter(p -> p != null && !p.isBlank())
+                .map(String::trim)
+                .distinct()
+                .toList();
+        if (primary.isBlank() && !all.isEmpty()) {
+            primary = all.get(0);
+        }
+        String text = Files.readString(file);
+        String updated = replaceGatewayPrefixLine(text, primary);
+        updated = replaceGatewayPrefixesBlock(updated, all);
+        return RestSyncFileWriter.writeIfChanged(file, updated);
+    }
+
+    /** @deprecated 使用 {@link #updateGatewayPrefixes} */
+    static boolean updateGatewayPrefix(Path file, String gatewayPrefix) throws IOException {
+        String normalized = gatewayPrefix == null ? "" : gatewayPrefix.trim();
+        return updateGatewayPrefixes(file, normalized, normalized.isBlank() ? List.of() : List.of(normalized));
+    }
+
+    private static String replaceGatewayPrefixLine(String text, String primary) {
+        String line = "gatewayPrefix: \"" + escape(primary) + "\"\n";
+        if (text.contains("gatewayPrefix:")) {
+            return text.replaceAll("gatewayPrefix:.*\\n", line);
+        }
+        return text.replace("swaggerPath:", line + "swaggerPath:");
+    }
+
+    private static String replaceGatewayPrefixesBlock(String text, List<String> prefixes) {
+        String blockPattern = "gatewayPrefixes:\\n(?:  - .+\\n)+";
+        if (prefixes.isEmpty()) {
+            return text.replaceAll(blockPattern, "");
+        }
+        StringBuilder block = new StringBuilder("gatewayPrefixes:\n");
+        for (String prefix : prefixes) {
+            block.append("  - ").append(prefix).append('\n');
+        }
+        if (text.contains("gatewayPrefixes:")) {
+            return text.replaceAll(blockPattern, block.toString());
+        }
+        return text.replaceFirst(
+                "(gatewayPrefix:.*\\n)",
+                "$1" + block);
+    }
+
     /** 移除历史同步写入的 endpoint 块（含 IP），运行时改由 Consul 解析 */
     static void stripEndpointBlock(Path file) throws IOException {
         if (!Files.isRegularFile(file)) {

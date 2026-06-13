@@ -2,7 +2,7 @@ apiVersion: agentrt.rest-partition/v1
 code: winning-winex-pacs-eis-aaio
 regFrom: winning-winex-pacs-eis-aaio
 instanceSerials: [194]
-gatewayPrefix: ""
+gatewayPrefix: "/pacs-eis"
 swaggerPath: /v2/api-docs
 summary: ""
 enabled: false

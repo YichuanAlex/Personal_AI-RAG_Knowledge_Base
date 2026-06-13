@@ -1,8 +1,8 @@
 apiVersion: agentrt.rest-partition/v1
 code: winning-winex-his-config-pbc
 regFrom: winning-winex-his-config-pbc
-instanceSerials: [171]
-gatewayPrefix: ""
+instanceSerials: [171, 291]
+gatewayPrefix: "/finance-mdm"
 swaggerPath: /v2/api-docs
 summary: ""
 enabled: false

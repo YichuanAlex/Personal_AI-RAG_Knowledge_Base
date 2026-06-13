@@ -52,8 +52,9 @@ class RestDeptQueryDirectIT {
         auth.setEnabled(true);
         auth.setAutoLogin(true);
         auth.setLoginUrl(TUNNEL_LOGIN_URL);
-        auth.setUsername("7gKYK61wVrsKYMA1TyTMuw==");
-        auth.setPassword("zqBhi61riFx1tuIWOJd/ag==");
+        auth.setUsername("cs004");
+        auth.setPassword("1");
+        auth.setPlaintextCredentials(true);
         auth.setCurrentOrgId("993798");
         auth.setOrgName("湖滨测试");
         auth.setHospitalSoid("991827");

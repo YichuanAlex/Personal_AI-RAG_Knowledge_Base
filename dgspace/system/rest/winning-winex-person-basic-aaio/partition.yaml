@@ -1,8 +1,8 @@
 apiVersion: agentrt.rest-partition/v1
 code: winning-winex-person-basic-aaio
 regFrom: winning-winex-person-basic-aaio
-instanceSerials: [232]
-gatewayPrefix: ""
+instanceSerials: [232, 266]
+gatewayPrefix: "/inpatient-person"
 swaggerPath: /v2/api-docs
 summary: ""
 enabled: false
