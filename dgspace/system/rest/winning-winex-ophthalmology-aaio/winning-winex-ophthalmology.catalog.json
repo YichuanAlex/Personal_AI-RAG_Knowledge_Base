@@ -5,7 +5,6 @@
     "version" : "1.0",
     "title" : "Winning Doc"
   },
-  "host" : "172.16.7.105:6385",
   "basePath" : "/",
   "pathCount" : 59,
   "operationCount" : 59,
@@ -3365,6 +3364,6 @@
     } ]
   } ],
   "group" : "winning-winex-ophthalmology",
-  "sourceUrl" : "http://172.16.7.105:6385/v2/api-docs?group=winning-winex-ophthalmology",
-  "contentHash" : "54db030099d08b66"
+  "sourceUrl" : "/v2/api-docs?group=winning-winex-ophthalmology",
+  "contentHash" : "ca8b779fd3cb14b5"
 }

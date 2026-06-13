@@ -47,4 +47,17 @@ final class RestSyncFileWriter {
         }
         return false;
     }
+
+    static boolean needsLegacyRewrite(Path catalogFile) {
+        if (!Files.isRegularFile(catalogFile)) {
+            return false;
+        }
+        try {
+            String text = Files.readString(catalogFile);
+            return text.contains("\"host\"")
+                    || text.contains("\"sourceUrl\" : \"http");
+        } catch (Exception ignored) {
+            return false;
+        }
+    }
 }

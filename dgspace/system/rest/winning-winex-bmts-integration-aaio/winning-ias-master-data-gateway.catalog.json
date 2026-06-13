@@ -5,7 +5,6 @@
     "version" : "1.0",
     "title" : "Winning Doc"
   },
-  "host" : "172.16.6.60:9690",
   "basePath" : "/",
   "pathCount" : 453,
   "operationCount" : 453,
@@ -25531,6 +25530,6 @@
     } ]
   } ],
   "group" : "winning-ias-master-data-gateway",
-  "sourceUrl" : "http://172.16.6.60:9690/v2/api-docs?group=winning-ias-master-data-gateway",
-  "contentHash" : "a27fbafaf248b9df"
+  "sourceUrl" : "/v2/api-docs?group=winning-ias-master-data-gateway",
+  "contentHash" : "30d8bfd5ef5d4a27"
 }

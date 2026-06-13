@@ -5,7 +5,6 @@
     "version" : "1.0",
     "title" : "Winning Doc"
   },
-  "host" : "172.16.7.107:9150",
   "basePath" : "/",
   "pathCount" : 405,
   "operationCount" : 405,
@@ -23005,6 +23004,6 @@
     } ]
   } ],
   "group" : "winning-winex-material-outp-supply",
-  "sourceUrl" : "http://172.16.7.107:9150/v2/api-docs?group=winning-winex-material-outp-supply",
-  "contentHash" : "0b221bdba99e2f45"
+  "sourceUrl" : "/v2/api-docs?group=winning-winex-material-outp-supply",
+  "contentHash" : "3f78e1c1706a9862"
 }

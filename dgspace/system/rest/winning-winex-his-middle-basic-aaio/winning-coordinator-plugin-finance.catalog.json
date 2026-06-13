@@ -5,7 +5,6 @@
     "version" : "1.0",
     "title" : "Winning Doc"
   },
-  "host" : "172.16.7.107:9940",
   "basePath" : "/",
   "pathCount" : 0,
   "operationCount" : 0,
@@ -13,6 +12,6 @@
   "tags" : [ ],
   "operations" : [ ],
   "group" : "winning-coordinator-plugin-finance",
-  "sourceUrl" : "http://172.16.7.107:9940/v2/api-docs?group=winning-coordinator-plugin-finance",
-  "contentHash" : "52fd859f273085b0"
+  "sourceUrl" : "/v2/api-docs?group=winning-coordinator-plugin-finance",
+  "contentHash" : "085f9d3a2ae747f4"
 }

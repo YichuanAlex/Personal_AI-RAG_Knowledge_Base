@@ -5,7 +5,6 @@
     "version" : "1.0",
     "title" : "Winning Doc"
   },
-  "host" : "172.16.7.106:6475",
   "basePath" : "/",
   "pathCount" : 64,
   "operationCount" : 64,
@@ -3618,6 +3617,6 @@
     } ]
   } ],
   "group" : "winning-ias-biz-gateway-emr",
-  "sourceUrl" : "http://172.16.7.106:6475/v2/api-docs?group=winning-ias-biz-gateway-emr",
-  "contentHash" : "b33392a8303677de"
+  "sourceUrl" : "/v2/api-docs?group=winning-ias-biz-gateway-emr",
+  "contentHash" : "29b686ca7cffed2b"
 }

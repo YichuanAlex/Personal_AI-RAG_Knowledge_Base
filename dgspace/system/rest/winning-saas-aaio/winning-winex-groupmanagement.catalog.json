@@ -5,7 +5,6 @@
     "version" : "1.0",
     "title" : "Winning Doc"
   },
-  "host" : "172.16.7.108:8970",
   "basePath" : "/",
   "pathCount" : 145,
   "operationCount" : 145,
@@ -8091,6 +8090,6 @@
     } ]
   } ],
   "group" : "winning-winex-groupmanagement",
-  "sourceUrl" : "http://172.16.7.108:8970/v2/api-docs?group=winning-winex-groupmanagement",
-  "contentHash" : "5814c6e235825026"
+  "sourceUrl" : "/v2/api-docs?group=winning-winex-groupmanagement",
+  "contentHash" : "0e9fee7baedf4af5"
 }

@@ -5,7 +5,6 @@
     "version" : "1.0",
     "title" : "Winning Doc"
   },
-  "host" : "172.16.6.60:9690",
   "basePath" : "/",
   "pathCount" : 469,
   "operationCount" : 469,
@@ -27885,6 +27884,6 @@
     } ]
   } ],
   "group" : "winning-winex-mras-clinical-admin",
-  "sourceUrl" : "http://172.16.6.60:9690/v2/api-docs?group=winning-winex-mras-clinical-admin",
-  "contentHash" : "e7f820d96eb8c69c"
+  "sourceUrl" : "/v2/api-docs?group=winning-winex-mras-clinical-admin",
+  "contentHash" : "4b22b32099459633"
 }

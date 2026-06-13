@@ -5,10 +5,9 @@
     "version" : "1.0",
     "title" : "Winning Doc"
   },
-  "host" : "172.16.7.108:8820",
   "basePath" : "/",
-  "pathCount" : 1817,
-  "operationCount" : 1817,
+  "pathCount" : 1818,
+  "operationCount" : 1818,
   "tagCount" : 139,
   "tags" : [ {
     "name" : "1.2.1 HIS公共：医疗服务检索组件-手动单-手工单",
@@ -10968,6 +10967,62 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
+    } ]
+  }, {
+    "path" : "/api/v1/finance_mdm/bs_exam/is_bound/by_exam_item_ids",
+    "method" : "POST",
+    "operationId" : "1120-0154-01_1",
+    "summary" : "1120-0154-01:根据检查项目标识查询是否绑定检查明细合计计费策略",
+    "description" : "",
+    "tags" : [ "2.3.19 HIS费用管理：计费策略-检查项目明细合计" ],
+    "parameters" : [ {
+      "name" : "W-FLOW",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-FLOW"
+    }, {
+      "name" : "W-SEQ",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "W-SEQ"
+    }, {
+      "name" : "X-DEBUG",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-DEBUG"
+    }, {
+      "name" : "X-LOCALE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOCALE"
+    }, {
+      "name" : "X-LOGGER",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER"
+    }, {
+      "name" : "X-LOGGER-EVENT",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-LOGGER-EVENT"
+    }, {
+      "name" : "X-SCENE",
+      "in" : "header",
+      "required" : false,
+      "type" : "string",
+      "description" : "X-SCENE"
+    }, {
+      "name" : "input",
+      "in" : "body",
+      "required" : true,
+      "type" : "object",
+      "description" : "input"
     } ]
   }, {
     "path" : "/api/v1/finance_mdm/bs_exam_item_group/disable",
@@ -102449,6 +102504,6 @@
     } ]
   } ],
   "group" : "winning-finance-mdm",
-  "sourceUrl" : "http://172.16.7.108:8820/v2/api-docs?group=winning-finance-mdm",
-  "contentHash" : "c9e4695707e315ba"
+  "sourceUrl" : "/v2/api-docs?group=winning-finance-mdm",
+  "contentHash" : "136377fec4af0542"
 }

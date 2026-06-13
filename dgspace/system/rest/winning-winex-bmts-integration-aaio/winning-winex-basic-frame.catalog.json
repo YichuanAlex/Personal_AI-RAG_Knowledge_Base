@@ -5,7 +5,6 @@
     "version" : "1.0",
     "title" : "Winning Doc"
   },
-  "host" : "172.16.6.60:9690",
   "basePath" : "/",
   "pathCount" : 2740,
   "operationCount" : 2746,
@@ -154911,6 +154910,6 @@
     } ]
   } ],
   "group" : "winning-winex-basic-frame",
-  "sourceUrl" : "http://172.16.6.60:9690/v2/api-docs?group=winning-winex-basic-frame",
-  "contentHash" : "bad43716454e3360"
+  "sourceUrl" : "/v2/api-docs?group=winning-winex-basic-frame",
+  "contentHash" : "80235d92ad930081"
 }

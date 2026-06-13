@@ -5,7 +5,6 @@
     "version" : "1.0",
     "title" : "Winning Doc"
   },
-  "host" : "172.16.7.108:6410",
   "basePath" : "/",
   "pathCount" : 1272,
   "operationCount" : 1276,
@@ -72099,6 +72098,6 @@
     } ]
   } ],
   "group" : "winning-winex-person",
-  "sourceUrl" : "http://172.16.7.108:6410/v2/api-docs?group=winning-winex-person",
-  "contentHash" : "39c41ba21bf30648"
+  "sourceUrl" : "/v2/api-docs?group=winning-winex-person",
+  "contentHash" : "f35267202b58c01b"
 }

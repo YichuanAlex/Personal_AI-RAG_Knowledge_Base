@@ -5,7 +5,6 @@
     "version" : "1.0",
     "title" : "Winning Doc"
   },
-  "host" : "172.16.7.106:8460",
   "basePath" : "/",
   "pathCount" : 5308,
   "operationCount" : 5308,
@@ -297015,6 +297014,6 @@
     } ]
   } ],
   "group" : "winning-winex-medical",
-  "sourceUrl" : "http://172.16.7.106:8460/v2/api-docs?group=winning-winex-medical",
-  "contentHash" : "111d41e297b81c1c"
+  "sourceUrl" : "/v2/api-docs?group=winning-winex-medical",
+  "contentHash" : "a65fe83716fd0a6b"
 }

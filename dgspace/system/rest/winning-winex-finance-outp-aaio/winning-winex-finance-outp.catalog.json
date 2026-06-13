@@ -5,7 +5,6 @@
     "version" : "1.0",
     "title" : "Winning Doc"
   },
-  "host" : "172.16.7.107:9170",
   "basePath" : "/",
   "pathCount" : 1956,
   "operationCount" : 1956,
@@ -110305,6 +110304,6 @@
     } ]
   } ],
   "group" : "winning-winex-finance-outp",
-  "sourceUrl" : "http://172.16.7.107:9170/v2/api-docs?group=winning-winex-finance-outp",
-  "contentHash" : "14523b056e7fac39"
+  "sourceUrl" : "/v2/api-docs?group=winning-winex-finance-outp",
+  "contentHash" : "93a947d7b1f190e2"
 }

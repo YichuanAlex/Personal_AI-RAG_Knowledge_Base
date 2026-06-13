@@ -5,7 +5,6 @@
     "version" : "1.0",
     "title" : "Winning Doc"
   },
-  "host" : "172.16.6.60:9430",
   "basePath" : "/",
   "pathCount" : 2396,
   "operationCount" : 2396,
@@ -134351,6 +134350,6 @@
     } ]
   } ],
   "group" : "winning-winex-ipt",
-  "sourceUrl" : "http://172.16.6.60:9430/v2/api-docs?group=winning-winex-ipt",
-  "contentHash" : "4ca7bf05849467e5"
+  "sourceUrl" : "/v2/api-docs?group=winning-winex-ipt",
+  "contentHash" : "e0c194e5f816f62b"
 }

@@ -5,7 +5,6 @@
     "version" : "1.0",
     "title" : "Winning Doc"
   },
-  "host" : "172.16.7.107:9150",
   "basePath" : "/",
   "pathCount" : 44,
   "operationCount" : 44,
@@ -2537,6 +2536,6 @@
     } ]
   } ],
   "group" : "winning-material-commons",
-  "sourceUrl" : "http://172.16.7.107:9150/v2/api-docs?group=winning-material-commons",
-  "contentHash" : "206b6ef9a25a70fe"
+  "sourceUrl" : "/v2/api-docs?group=winning-material-commons",
+  "contentHash" : "5e3fcc2e47a5eb36"
 }

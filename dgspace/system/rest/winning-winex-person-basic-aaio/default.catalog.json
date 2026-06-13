@@ -5,7 +5,6 @@
     "version" : "1.0",
     "title" : "Winning Doc"
   },
-  "host" : "172.16.7.108:6410",
   "basePath" : "/",
   "pathCount" : 1335,
   "operationCount" : 1343,
@@ -75773,6 +75772,6 @@
     } ]
   } ],
   "group" : "default",
-  "sourceUrl" : "http://172.16.7.108:6410/v2/api-docs",
-  "contentHash" : "2636c138eb950c2d"
+  "sourceUrl" : "/v2/api-docs",
+  "contentHash" : "5ef570a9a3ca8780"
 }

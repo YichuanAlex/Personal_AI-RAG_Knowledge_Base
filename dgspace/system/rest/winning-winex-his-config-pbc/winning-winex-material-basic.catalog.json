@@ -5,7 +5,6 @@
     "version" : "1.0",
     "title" : "Winning Doc"
   },
-  "host" : "172.16.7.108:8820",
   "basePath" : "/",
   "pathCount" : 1509,
   "operationCount" : 1509,
@@ -84625,6 +84624,6 @@
     } ]
   } ],
   "group" : "winning-winex-material-basic",
-  "sourceUrl" : "http://172.16.7.108:8820/v2/api-docs?group=winning-winex-material-basic",
-  "contentHash" : "6d1d838f3426ca20"
+  "sourceUrl" : "/v2/api-docs?group=winning-winex-material-basic",
+  "contentHash" : "4f67e9ee224fe531"
 }

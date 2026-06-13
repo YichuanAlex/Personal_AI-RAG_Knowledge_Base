@@ -5,7 +5,6 @@
     "version" : "1.0",
     "title" : "Winning Doc"
   },
-  "host" : "172.16.7.107:9950",
   "basePath" : "/",
   "pathCount" : 856,
   "operationCount" : 856,
@@ -49443,6 +49442,6 @@
     } ]
   } ],
   "group" : "winning-ias-biz-gateway-his",
-  "sourceUrl" : "http://172.16.7.107:9950/v2/api-docs?group=winning-ias-biz-gateway-his",
-  "contentHash" : "00cb77d7f9b3e3bf"
+  "sourceUrl" : "/v2/api-docs?group=winning-ias-biz-gateway-his",
+  "contentHash" : "b4256606052d58b2"
 }

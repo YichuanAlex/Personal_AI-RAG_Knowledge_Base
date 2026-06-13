@@ -5,7 +5,6 @@
     "version" : "1.0",
     "title" : "Winning Doc"
   },
-  "host" : "172.16.7.108:6410",
   "basePath" : "/",
   "pathCount" : 35,
   "operationCount" : 35,
@@ -1991,6 +1990,6 @@
     } ]
   } ],
   "group" : "winning-winex-finance-approval",
-  "sourceUrl" : "http://172.16.7.108:6410/v2/api-docs?group=winning-winex-finance-approval",
-  "contentHash" : "8c546ef8f807c008"
+  "sourceUrl" : "/v2/api-docs?group=winning-winex-finance-approval",
+  "contentHash" : "11e8980a8157abaf"
 }

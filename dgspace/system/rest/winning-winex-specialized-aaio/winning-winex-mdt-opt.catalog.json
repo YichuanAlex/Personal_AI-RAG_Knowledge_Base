@@ -5,7 +5,6 @@
     "version" : "1.0",
     "title" : "Winning Doc"
   },
-  "host" : "172.16.7.105:8910",
   "basePath" : "/",
   "pathCount" : 225,
   "operationCount" : 225,
@@ -12664,6 +12663,6 @@
     } ]
   } ],
   "group" : "winning-winex-mdt-opt",
-  "sourceUrl" : "http://172.16.7.105:8910/v2/api-docs?group=winning-winex-mdt-opt",
-  "contentHash" : "1bafba49e0569583"
+  "sourceUrl" : "/v2/api-docs?group=winning-winex-mdt-opt",
+  "contentHash" : "ae9d5dd5a86d1ac6"
 }

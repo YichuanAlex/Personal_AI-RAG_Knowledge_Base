@@ -5,7 +5,6 @@
     "version" : "1.0",
     "title" : "Winning Doc"
   },
-  "host" : "172.16.6.60:9690",
   "basePath" : "/",
   "pathCount" : 947,
   "operationCount" : 947,
@@ -53195,6 +53194,6 @@
     } ]
   } ],
   "group" : "winning-winex-clinical-config",
-  "sourceUrl" : "http://172.16.6.60:9690/v2/api-docs?group=winning-winex-clinical-config",
-  "contentHash" : "e83ce5f2112d2241"
+  "sourceUrl" : "/v2/api-docs?group=winning-winex-clinical-config",
+  "contentHash" : "cadee8b3a75de09c"
 }

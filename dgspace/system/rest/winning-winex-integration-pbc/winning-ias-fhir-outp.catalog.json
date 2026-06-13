@@ -5,7 +5,6 @@
     "version" : "1.0",
     "title" : "Winning Doc"
   },
-  "host" : "172.16.7.108:9632",
   "basePath" : "/",
   "pathCount" : 64,
   "operationCount" : 64,
@@ -3642,6 +3641,6 @@
     } ]
   } ],
   "group" : "winning-ias-fhir-outp",
-  "sourceUrl" : "http://172.16.7.108:9632/v2/api-docs?group=winning-ias-fhir-outp",
-  "contentHash" : "987c5d010cbb1284"
+  "sourceUrl" : "/v2/api-docs?group=winning-ias-fhir-outp",
+  "contentHash" : "47af01e894b24805"
 }

@@ -5,7 +5,6 @@
     "version" : "1.0",
     "title" : "Winning Doc"
   },
-  "host" : "172.16.7.107:9940",
   "basePath" : "/",
   "pathCount" : 7,
   "operationCount" : 7,
@@ -411,6 +410,6 @@
     } ]
   } ],
   "group" : "winning-bmts-his-datacenter",
-  "sourceUrl" : "http://172.16.7.107:9940/v2/api-docs?group=winning-bmts-his-datacenter",
-  "contentHash" : "e73591985dbc6397"
+  "sourceUrl" : "/v2/api-docs?group=winning-bmts-his-datacenter",
+  "contentHash" : "f6083696edd21d96"
 }

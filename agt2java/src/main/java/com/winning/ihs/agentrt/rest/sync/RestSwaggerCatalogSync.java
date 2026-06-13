@@ -207,16 +207,16 @@ public final class RestSwaggerCatalogSync {
                     continue;
                 }
                 Map<String, Object> doc = docResp.asObjectMap();
-                String compact = JSON.writeValueAsString(doc);
-                String contentHash = sha256(compact);
-                Path catalogFile = outDir.resolve(gname + ".catalog.json");
-                if (RestSyncFileWriter.contentHashMatches(catalogFile, contentHash)) {
-                    catalogsWritten++;
-                    continue;
-                }
                 Map<String, Object> summary = swaggerSummary(doc);
                 summary.put("group", gname);
                 summary.put("sourceUrl", path.startsWith("/") ? path : "/" + path);
+                String contentHash = sha256(JSON.writeValueAsString(summary));
+                Path catalogFile = outDir.resolve(gname + ".catalog.json");
+                if (!RestSyncFileWriter.needsLegacyRewrite(catalogFile)
+                        && RestSyncFileWriter.contentHashMatches(catalogFile, contentHash)) {
+                    catalogsWritten++;
+                    continue;
+                }
                 summary.put("contentHash", contentHash);
                 RestSyncFileWriter.writeIfChanged(catalogFile,
                         JSON.writerWithDefaultPrettyPrinter().writeValueAsString(summary));
@@ -228,6 +228,7 @@ public final class RestSwaggerCatalogSync {
             } else if (!errors.isEmpty()) {
                 result.put("status", "ok");
             }
+            sanitizeLegacyCatalogs(outDir);
         } catch (Exception e) {
             result.put("status", "error");
             errors.add(e.getMessage());
@@ -235,6 +236,35 @@ public final class RestSwaggerCatalogSync {
             log.warn("Rest swagger sync failed for {}: {}", code, e.getMessage());
         }
         return result;
+    }
+
+    private void sanitizeLegacyCatalogs(Path outDir) throws Exception {
+        if (!Files.isDirectory(outDir)) {
+            return;
+        }
+        try (Stream<Path> stream = Files.list(outDir)) {
+            for (Path catalogFile : stream.filter(p -> p.getFileName().toString().endsWith(".catalog.json")).sorted().toList()) {
+                if (!RestSyncFileWriter.needsLegacyRewrite(catalogFile)) {
+                    continue;
+                }
+                @SuppressWarnings("unchecked")
+                Map<String, Object> doc = JSON.readValue(catalogFile.toFile(), Map.class);
+                doc.remove("host");
+                Object sourceUrl = doc.get("sourceUrl");
+                if (sourceUrl instanceof String s) {
+                    int apiIdx = s.indexOf("/v2/");
+                    if (apiIdx >= 0) {
+                        doc.put("sourceUrl", s.substring(apiIdx));
+                    }
+                }
+                doc.remove("contentHash");
+                String contentHash = sha256(JSON.writeValueAsString(doc));
+                doc.put("contentHash", contentHash);
+                RestSyncFileWriter.writeIfChanged(catalogFile,
+                        JSON.writerWithDefaultPrettyPrinter().writeValueAsString(doc));
+                log.info("Rest swagger sync: sanitized legacy catalog {}", catalogFile.getFileName());
+            }
+        }
     }
 
     static boolean shouldRetainPartition(Map<String, Object> result) {

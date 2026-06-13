@@ -5,7 +5,6 @@
     "version" : "1.0",
     "title" : "Winning Doc"
   },
-  "host" : "172.16.7.107:9150",
   "basePath" : "/",
   "pathCount" : 1458,
   "operationCount" : 1458,
@@ -82567,6 +82566,6 @@
     } ]
   } ],
   "group" : "winning-winex-material-psi",
-  "sourceUrl" : "http://172.16.7.107:9150/v2/api-docs?group=winning-winex-material-psi",
-  "contentHash" : "eaf0d3c90d498da7"
+  "sourceUrl" : "/v2/api-docs?group=winning-winex-material-psi",
+  "contentHash" : "372a92e2ffd85b48"
 }

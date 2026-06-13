@@ -5,7 +5,6 @@
     "version" : "1.0",
     "title" : "Winning Doc"
   },
-  "host" : "172.16.7.107:9140",
   "basePath" : "/",
   "pathCount" : 862,
   "operationCount" : 862,
@@ -48633,6 +48632,6 @@
     } ]
   } ],
   "group" : "winning-winex-encounter-basic",
-  "sourceUrl" : "http://172.16.7.107:9140/v2/api-docs?group=winning-winex-encounter-basic",
-  "contentHash" : "7258678e66fc35e8"
+  "sourceUrl" : "/v2/api-docs?group=winning-winex-encounter-basic",
+  "contentHash" : "fe4ee49a62685f31"
 }

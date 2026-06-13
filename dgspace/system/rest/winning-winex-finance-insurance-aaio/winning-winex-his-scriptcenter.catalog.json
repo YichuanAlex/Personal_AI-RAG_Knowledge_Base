@@ -5,7 +5,6 @@
     "version" : "1.0",
     "title" : "Winning Doc"
   },
-  "host" : "172.16.7.107:8890",
   "basePath" : "/",
   "pathCount" : 0,
   "operationCount" : 0,
@@ -13,6 +12,6 @@
   "tags" : [ ],
   "operations" : [ ],
   "group" : "winning-winex-his-scriptcenter",
-  "sourceUrl" : "http://172.16.7.107:8890/v2/api-docs?group=winning-winex-his-scriptcenter",
-  "contentHash" : "39cb972f771be772"
+  "sourceUrl" : "/v2/api-docs?group=winning-winex-his-scriptcenter",
+  "contentHash" : "6df4707f24a28423"
 }

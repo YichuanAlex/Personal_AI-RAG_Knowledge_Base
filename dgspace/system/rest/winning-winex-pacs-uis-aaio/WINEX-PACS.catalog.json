@@ -5,7 +5,6 @@
     "version" : "1.0",
     "title" : "Winning Doc"
   },
-  "host" : "172.16.9.66:9410",
   "basePath" : "/",
   "pathCount" : 1600,
   "operationCount" : 1765,
@@ -88779,6 +88778,6 @@
     } ]
   } ],
   "group" : "WINEX-PACS",
-  "sourceUrl" : "http://172.16.9.66:9410/v2/api-docs?group=WINEX-PACS",
-  "contentHash" : "bcb313dc9be54db8"
+  "sourceUrl" : "/v2/api-docs?group=WINEX-PACS",
+  "contentHash" : "8474b137fece7314"
 }

@@ -5,7 +5,6 @@
     "version" : "1.0",
     "title" : "Winning Doc"
   },
-  "host" : "172.16.6.60:9380",
   "basePath" : "/",
   "pathCount" : 2053,
   "operationCount" : 2053,
@@ -115089,6 +115088,6 @@
     } ]
   } ],
   "group" : "winning-nis-ward",
-  "sourceUrl" : "http://172.16.6.60:9380/v2/api-docs?group=winning-nis-ward",
-  "contentHash" : "e1c76d1eece1c657"
+  "sourceUrl" : "/v2/api-docs?group=winning-nis-ward",
+  "contentHash" : "008784df25104638"
 }

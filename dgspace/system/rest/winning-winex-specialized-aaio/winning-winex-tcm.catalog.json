@@ -5,7 +5,6 @@
     "version" : "1.0",
     "title" : "Winning Doc"
   },
-  "host" : "172.16.7.105:8910",
   "basePath" : "/",
   "pathCount" : 79,
   "operationCount" : 79,
@@ -4434,6 +4433,6 @@
     } ]
   } ],
   "group" : "winning-winex-tcm",
-  "sourceUrl" : "http://172.16.7.105:8910/v2/api-docs?group=winning-winex-tcm",
-  "contentHash" : "8109dad86eb8fb31"
+  "sourceUrl" : "/v2/api-docs?group=winning-winex-tcm",
+  "contentHash" : "6941392072ec32e4"
 }

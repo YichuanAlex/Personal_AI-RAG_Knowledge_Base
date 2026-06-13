@@ -5,7 +5,6 @@
     "version" : "1.0",
     "title" : "Winning Doc"
   },
-  "host" : "172.16.9.66:9424",
   "basePath" : "/",
   "pathCount" : 137,
   "operationCount" : 149,
@@ -7424,6 +7423,6 @@
     } ]
   } ],
   "group" : "winning-pacs-screen",
-  "sourceUrl" : "http://172.16.9.66:9424/v2/api-docs?group=winning-pacs-screen",
-  "contentHash" : "0ce3023f589302f7"
+  "sourceUrl" : "/v2/api-docs?group=winning-pacs-screen",
+  "contentHash" : "c6b731f1efb81c6a"
 }

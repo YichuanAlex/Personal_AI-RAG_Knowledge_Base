@@ -5,7 +5,6 @@
     "version" : "1.0",
     "title" : "Winning Doc"
   },
-  "host" : "172.16.7.106:6475",
   "basePath" : "/",
   "pathCount" : 80,
   "operationCount" : 80,
@@ -4613,6 +4612,6 @@
     } ]
   } ],
   "group" : "winning-ias-biz-gateway-nurse",
-  "sourceUrl" : "http://172.16.7.106:6475/v2/api-docs?group=winning-ias-biz-gateway-nurse",
-  "contentHash" : "9507b0d7f7dfb805"
+  "sourceUrl" : "/v2/api-docs?group=winning-ias-biz-gateway-nurse",
+  "contentHash" : "f8ef2120179561e2"
 }

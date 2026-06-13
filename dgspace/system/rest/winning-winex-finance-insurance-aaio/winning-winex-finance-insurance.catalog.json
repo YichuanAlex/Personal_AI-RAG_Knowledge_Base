@@ -5,7 +5,6 @@
     "version" : "1.0",
     "title" : "Winning Doc"
   },
-  "host" : "172.16.7.107:8890",
   "basePath" : "/",
   "pathCount" : 850,
   "operationCount" : 850,
@@ -47907,6 +47906,6 @@
     } ]
   } ],
   "group" : "winning-winex-finance-insurance",
-  "sourceUrl" : "http://172.16.7.107:8890/v2/api-docs?group=winning-winex-finance-insurance",
-  "contentHash" : "725ff954462a3425"
+  "sourceUrl" : "/v2/api-docs?group=winning-winex-finance-insurance",
+  "contentHash" : "9853c55be24acfe0"
 }

@@ -5,7 +5,6 @@
     "version" : "1.0",
     "title" : "Winning Doc"
   },
-  "host" : "172.16.6.60:9460",
   "basePath" : "/",
   "pathCount" : 1495,
   "operationCount" : 1495,
@@ -84261,6 +84260,6 @@
     } ]
   } ],
   "group" : "winning-nis-charting",
-  "sourceUrl" : "http://172.16.6.60:9460/v2/api-docs?group=winning-nis-charting",
-  "contentHash" : "80c45d0220c6450a"
+  "sourceUrl" : "/v2/api-docs?group=winning-nis-charting",
+  "contentHash" : "61dd668e4b8b9dc5"
 }

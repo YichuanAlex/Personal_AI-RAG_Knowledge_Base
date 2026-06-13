@@ -5,7 +5,6 @@
     "version" : "1.0",
     "title" : "Winning Doc"
   },
-  "host" : "172.16.7.105:8910",
   "basePath" : "/",
   "pathCount" : 501,
   "operationCount" : 501,
@@ -28093,6 +28092,6 @@
     } ]
   } ],
   "group" : "winning-winex-outpatient-perinatal",
-  "sourceUrl" : "http://172.16.7.105:8910/v2/api-docs?group=winning-winex-outpatient-perinatal",
-  "contentHash" : "4a308a00ab3368d1"
+  "sourceUrl" : "/v2/api-docs?group=winning-winex-outpatient-perinatal",
+  "contentHash" : "89a7d509e4732bef"
 }

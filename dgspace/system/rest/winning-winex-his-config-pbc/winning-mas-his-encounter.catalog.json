@@ -5,7 +5,6 @@
     "version" : "1.0",
     "title" : "Winning Doc"
   },
-  "host" : "172.16.7.108:8820",
   "basePath" : "/",
   "pathCount" : 1062,
   "operationCount" : 1062,
@@ -59617,6 +59616,6 @@
     } ]
   } ],
   "group" : "winning-mas-his-encounter",
-  "sourceUrl" : "http://172.16.7.108:8820/v2/api-docs?group=winning-mas-his-encounter",
-  "contentHash" : "a0b6affc8cc6441b"
+  "sourceUrl" : "/v2/api-docs?group=winning-mas-his-encounter",
+  "contentHash" : "4d3af80fd8d3c3f1"
 }

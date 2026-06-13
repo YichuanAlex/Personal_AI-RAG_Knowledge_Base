@@ -5,7 +5,6 @@
     "version" : "1.0",
     "title" : "Winning Doc"
   },
-  "host" : "172.16.7.106:9030",
   "basePath" : "/",
   "pathCount" : 439,
   "operationCount" : 439,
@@ -24651,6 +24650,6 @@
     } ]
   } ],
   "group" : "winning-winex-inpatient-perinatal",
-  "sourceUrl" : "http://172.16.7.106:9030/v2/api-docs?group=winning-winex-inpatient-perinatal",
-  "contentHash" : "1f34dec9d8b8fc1c"
+  "sourceUrl" : "/v2/api-docs?group=winning-winex-inpatient-perinatal",
+  "contentHash" : "48b751a7ab30736f"
 }

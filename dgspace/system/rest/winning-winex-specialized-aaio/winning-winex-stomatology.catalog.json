@@ -5,7 +5,6 @@
     "version" : "1.0",
     "title" : "Winning Doc"
   },
-  "host" : "172.16.7.105:8910",
   "basePath" : "/",
   "pathCount" : 510,
   "operationCount" : 510,
@@ -28687,6 +28686,6 @@
     } ]
   } ],
   "group" : "winning-winex-stomatology",
-  "sourceUrl" : "http://172.16.7.105:8910/v2/api-docs?group=winning-winex-stomatology",
-  "contentHash" : "6fd1f6f3d337e14f"
+  "sourceUrl" : "/v2/api-docs?group=winning-winex-stomatology",
+  "contentHash" : "f3b638de4374e2bb"
 }

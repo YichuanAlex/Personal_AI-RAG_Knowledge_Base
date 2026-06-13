@@ -5,7 +5,6 @@
     "version" : "1.0",
     "title" : "Winning Doc"
   },
-  "host" : "172.16.7.108:9730",
   "basePath" : "/",
   "pathCount" : 412,
   "operationCount" : 412,
@@ -23463,6 +23462,6 @@
     } ]
   } ],
   "group" : "winning-winex-std-fhir",
-  "sourceUrl" : "http://172.16.7.108:9730/v2/api-docs?group=winning-winex-std-fhir",
-  "contentHash" : "bc09720fd81c7cb0"
+  "sourceUrl" : "/v2/api-docs?group=winning-winex-std-fhir",
+  "contentHash" : "61106fc56a580312"
 }

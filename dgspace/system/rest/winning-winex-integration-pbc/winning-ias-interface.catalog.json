@@ -5,7 +5,6 @@
     "version" : "1.0",
     "title" : "Winning Doc"
   },
-  "host" : "172.16.7.108:9632",
   "basePath" : "/",
   "pathCount" : 9,
   "operationCount" : 9,
@@ -529,6 +528,6 @@
     } ]
   } ],
   "group" : "winning-ias-interface",
-  "sourceUrl" : "http://172.16.7.108:9632/v2/api-docs?group=winning-ias-interface",
-  "contentHash" : "e2e119014a6ccf71"
+  "sourceUrl" : "/v2/api-docs?group=winning-ias-interface",
+  "contentHash" : "4362ea918cc6db95"
 }

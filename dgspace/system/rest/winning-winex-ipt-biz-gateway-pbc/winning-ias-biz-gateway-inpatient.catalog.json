@@ -5,7 +5,6 @@
     "version" : "1.0",
     "title" : "Winning Doc"
   },
-  "host" : "172.16.7.106:6475",
   "basePath" : "/",
   "pathCount" : 21,
   "operationCount" : 21,
@@ -1201,6 +1200,6 @@
     } ]
   } ],
   "group" : "winning-ias-biz-gateway-inpatient",
-  "sourceUrl" : "http://172.16.7.106:6475/v2/api-docs?group=winning-ias-biz-gateway-inpatient",
-  "contentHash" : "17dc7608ae70f7a6"
+  "sourceUrl" : "/v2/api-docs?group=winning-ias-biz-gateway-inpatient",
+  "contentHash" : "c9f0e968e4efe6ef"
 }

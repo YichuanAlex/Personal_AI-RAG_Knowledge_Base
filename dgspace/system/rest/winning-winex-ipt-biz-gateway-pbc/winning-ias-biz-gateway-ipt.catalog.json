@@ -5,7 +5,6 @@
     "version" : "1.0",
     "title" : "Winning Doc"
   },
-  "host" : "172.16.7.106:6475",
   "basePath" : "/",
   "pathCount" : 56,
   "operationCount" : 56,
@@ -3182,6 +3181,6 @@
     } ]
   } ],
   "group" : "winning-ias-biz-gateway-ipt",
-  "sourceUrl" : "http://172.16.7.106:6475/v2/api-docs?group=winning-ias-biz-gateway-ipt",
-  "contentHash" : "3dd90e6612dbc4dd"
+  "sourceUrl" : "/v2/api-docs?group=winning-ias-biz-gateway-ipt",
+  "contentHash" : "7ba1a9530ed504e6"
 }
