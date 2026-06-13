@@ -35,8 +35,8 @@ public final class RestHttpExecutor {
     public static String execute(RestPartition partition, RestEndpoint endpoint, RestOperation operation,
                                  Map<String, Object> args, int timeoutMs) throws Exception {
         SessionRestAuthContext sessionAuth = SessionRestAuthGate.currentContext();
-        if (sessionAuth == null || !sessionAuth.hasBearerToken()) {
-            throw new IllegalStateException("会话未登录，无法调用 REST 接口");
+        if (sessionAuth == null || !sessionAuth.hasValidAuth()) {
+            throw new IllegalStateException("会话未登录或 Token 已过期，无法调用 REST 接口");
         }
 
         RestRequestBuilder.RequestParts parts = RestRequestBuilder.build(operation, args);
@@ -62,8 +62,11 @@ public final class RestHttpExecutor {
             response = CLIENT.send(request, HttpResponse.BodyHandlers.ofString());
             code = response.statusCode();
             if (code == 401) {
+                if (sessionId != null && !sessionId.isBlank()) {
+                    SessionRestAuthService.INSTANCE.invalidateAuth(sessionId);
+                }
                 String body = response.body();
-                return "HTTP 401 (token refreshed but still rejected) from " + request.uri()
+                return "HTTP 401 (token invalidated) from " + request.uri()
                         + ": " + truncate(body, 2000);
             }
         }
@@ -123,13 +126,9 @@ public final class RestHttpExecutor {
 
     static Map<String, String> resolveHeaders(Map<String, String> requestHeaders, SessionRestAuthContext sessionAuth) {
         Map<String, String> defaults = defaultHeadersFromConfig();
-        String authorization = sessionAuth != null && sessionAuth.hasBearerToken()
+        String authorization = sessionAuth != null && sessionAuth.hasValidAuth()
                 ? sessionAuth.getBearerToken()
                 : null;
-        if (authorization == null && RestAuthProvider.INSTANCE != null) {
-            RestAuthProvider.INSTANCE.ensureFresh();
-            authorization = RestAuthProvider.INSTANCE.authorizationHeader();
-        }
         return RestAuthProvider.mergeHeaders(defaults, authorization, requestHeaders);
     }
 

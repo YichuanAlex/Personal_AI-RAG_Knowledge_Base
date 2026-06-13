@@ -34,15 +34,25 @@ class RestHttpExecutorTest {
     }
 
     @Test
-    void resolveHeadersFallsBackWhenProviderMissing() {
+    void resolveHeadersOmitsAuthWhenNoSessionContext() {
         RestAuthProvider previous = RestAuthProvider.INSTANCE;
         try {
             RestAuthProvider.INSTANCE = null;
-            Map<String, String> headers = RestHttpExecutor.resolveHeaders(Map.of("X-LOCALE", "zh_CN"));
+            Map<String, String> headers = RestHttpExecutor.resolveHeaders(Map.of("X-LOCALE", "zh_CN"), null);
             assertThat(headers).containsEntry("X-LOCALE", "zh_CN");
+            assertThat(headers).doesNotContainKey("Authorization");
         } finally {
             RestAuthProvider.INSTANCE = previous;
         }
+    }
+
+    @Test
+    void resolveHeadersUsesSessionAuthWhenValid() {
+        SessionRestAuthContext ctx = new SessionRestAuthContext();
+        ctx.setBearerToken("Bearer session-token");
+        ctx.setExpireTimeEpochMs(java.time.Instant.now().plusSeconds(3600).toEpochMilli());
+        Map<String, String> headers = RestHttpExecutor.resolveHeaders(Map.of(), ctx);
+        assertThat(headers.get("Authorization")).isEqualTo("Bearer session-token");
     }
 
     @Test

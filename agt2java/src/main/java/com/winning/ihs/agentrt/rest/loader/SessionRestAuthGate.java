@@ -26,7 +26,7 @@ public final class SessionRestAuthGate {
             return false;
         }
         SessionRestAuthContext ctx = svc.ensureFresh(sessionId);
-        return ctx != null && ctx.hasBearerToken();
+        return ctx != null && ctx.hasValidAuth();
     }
 
     public static boolean isRestAvailableForCurrentSession() {

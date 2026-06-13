@@ -2,6 +2,44 @@
 export { default as SessionPageView } from "./embedded/SessionPageView.vue"
 export type { SessionPageViewProps } from "./embedded/SessionPageView.types"
 export { MDT_EMBED_PENDING_SESSION_ID } from "./embedded/SessionPageView.types"
+export type {
+  RestAuthBootstrap,
+  RestAuthBootstrapSource,
+  RestAuthRequiredInfo,
+  RestAuthRequiredReason,
+} from "./session/restAuth.types"
+export {
+  injectRestAuthForSession,
+  injectRestAuthToAllSessions,
+  injectRestAuthToSession,
+  ensureSessionRestAuth,
+  applyRestAuthBootstrapIfNeeded,
+  setGlobalRestAuth,
+  setGlobalRestAuthBootstrap,
+  getGlobalRestAuth,
+  getGlobalRestAuthBootstrap,
+  getGlobalRestAuthUserCode,
+  clearGlobalRestAuth,
+  persistDemoRestAuth,
+  restoreDemoRestAuth,
+  resolveRestAuthBootstrap,
+} from "./session/restAuthInject"
+export {
+  postRestAuthInject,
+  postRestAuthContext,
+  fetchSessionRestAuth,
+  type RestAuthResult,
+} from "./session/SessionApi"
+export {
+  setAgentrtHttpPrefix,
+  getAgentrtHttpPrefix,
+  readRestAuthDefaultsFromEnv,
+  readRestAuthModeFromEnv,
+  isCookieRestAuthMode,
+  readRestAuthBearerFromEnv,
+  type RestAuthDefaults,
+  type RestAuthMode,
+} from "./session/AgentrtHttp"
 export { PromptArea } from "./prompt/PromptArea"
 export type { PromptAreaProps } from "./prompt/PromptArea"
 

@@ -367,6 +367,68 @@ class ExtendedConfigBinder {
         Object plaintext = map.get("plaintextCredentials");
         if (plaintext == null) plaintext = map.get("plaintext_credentials");
         if (plaintext instanceof Boolean b) auth.setPlaintextCredentials(b);
+        bindRestAuthIngress(auth.getIngress(), (Map<String, Object>) map.get("ingress"));
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void bindRestAuthIngress(RestAuthIngressConfig ingress, Map<String, Object> map) {
+        if (map == null || ingress == null) {
+            return;
+        }
+        if (map.get("mode") instanceof String s) {
+            ingress.setMode(s);
+        }
+        Object cookieNames = map.get("cookieNames");
+        if (cookieNames == null) {
+            cookieNames = map.get("cookie_names");
+        }
+        if (cookieNames instanceof List<?> list) {
+            List<String> names = new ArrayList<>();
+            for (Object item : list) {
+                if (item != null && !String.valueOf(item).isBlank()) {
+                    names.add(String.valueOf(item).trim());
+                }
+            }
+            if (!names.isEmpty()) {
+                ingress.setCookieNames(names);
+            }
+        } else if (cookieNames instanceof String s && !s.isBlank()) {
+            List<String> names = new ArrayList<>();
+            for (String part : s.split(",")) {
+                if (!part.isBlank()) {
+                    names.add(part.trim());
+                }
+            }
+            if (!names.isEmpty()) {
+                ingress.setCookieNames(names);
+            }
+        }
+        Object authHeader = map.get("authorizationHeader");
+        if (authHeader == null) {
+            authHeader = map.get("authorization_header");
+        }
+        if (authHeader instanceof Boolean b) {
+            ingress.setAuthorizationHeader(b);
+        }
+        bindIngressHeader(ingress::setHeaderUserCode, map, "headerUserCode", "header_user_code");
+        bindIngressHeader(ingress::setHeaderCurrentOrgId, map, "headerCurrentOrgId", "header_current_org_id");
+        bindIngressHeader(ingress::setHeaderOrgName, map, "headerOrgName", "header_org_name");
+        bindIngressHeader(ingress::setHeaderHospitalSoid, map, "headerHospitalSoid", "header_hospital_soid");
+        bindIngressHeader(ingress::setHeaderHospitalAreaId, map, "headerHospitalAreaId", "header_hospital_area_id");
+        bindIngressHeader(ingress::setHeaderLoginUrl, map, "headerLoginUrl", "header_login_url");
+    }
+
+    private static void bindIngressHeader(java.util.function.Consumer<String> setter,
+                                          Map<String, Object> map,
+                                          String camel,
+                                          String snake) {
+        Object raw = map.get(camel);
+        if (raw == null) {
+            raw = map.get(snake);
+        }
+        if (raw instanceof String s && !s.isBlank()) {
+            setter.accept(s);
+        }
     }
 
     private static void bindRestAuthString(java.util.function.Consumer<String> setter, Object raw) {

@@ -7,6 +7,7 @@ import type {
 } from "../sespage/SessionMainColumn.types"
 import type { InlineTriggerSpec } from "../prompt/inline-trigger.types"
 import type { ReasoningDisplay } from "../session/types"
+import type { RestAuthBootstrapSource, RestAuthRequiredInfo } from "../session/restAuth.types"
 
 /** MDT 等工作台嵌入：首条消息前占位会话 id，与 chatmsg 内 `persistedSessionId` 对齐 */
 export const MDT_EMBED_PENDING_SESSION_ID = "__mdt_pending__" as const
@@ -31,6 +32,18 @@ export interface SessionPageViewProps {
   userId?: string
   /** 默认模型配置 */
   defaultModel?: { providerID: string; modelID: string }
+
+  /**
+   * demo / iframe 备选：显式 POST /rest_auth。
+   * Winex cookie 模式（VITE_REST_AUTH_MODE=cookie）下无需传入，发消息时由后端 Filter 同步。
+   * 可为函数以便宿主动态刷新 token。
+   */
+  restAuthBootstrap?: RestAuthBootstrapSource
+  /**
+   * 当前 session 缺少有效 REST 登录且无法自动注入时回调（如无 bootstrap、注入失败）。
+   * 宿主可在此刷新 token 并更新 restAuthBootstrap。
+   */
+  onRestAuthRequired?: (info: RestAuthRequiredInfo) => void | Promise<void>
 
   // ===== 可选（行为钩子） =====
   /** 自定义导航（默认 window.location.href） */

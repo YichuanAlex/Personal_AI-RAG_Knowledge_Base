@@ -144,7 +144,7 @@ public class SessionController {
     }
 
     /**
-     * POST /{sessionID}/rest_auth — 会话级登录，凭据与 token 持久化到 session.data.restAuth
+     * POST /{sessionID}/rest_auth — demo 登录，写入运行时 REST 认证 cache
      */
     @PostMapping("/{sessionID}/rest_auth")
     public Result<Map<String, String>> postRestAuth(@PathVariable String sessionID,

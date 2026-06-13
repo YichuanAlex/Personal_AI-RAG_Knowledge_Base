@@ -16,6 +16,8 @@ public class RestAuthConfig {
     private int loginTimeoutMs = 15_000;
     /** true 时 username/password 为明文，登录前按 Portal 规则 AES 加密 */
     private boolean plaintextCredentials = true;
+    /** Cookie / Header 入站同步（Winex 同源嵌入） */
+    private RestAuthIngressConfig ingress = new RestAuthIngressConfig();
 
     public boolean isEnabled() { return enabled; }
     public void setEnabled(boolean enabled) { this.enabled = enabled; }
@@ -50,5 +52,10 @@ public class RestAuthConfig {
         return loginUrl != null && !loginUrl.isBlank()
                 && username != null && !username.isBlank()
                 && password != null && !password.isBlank();
+    }
+
+    public RestAuthIngressConfig getIngress() { return ingress; }
+    public void setIngress(RestAuthIngressConfig ingress) {
+        this.ingress = ingress != null ? ingress : new RestAuthIngressConfig();
     }
 }

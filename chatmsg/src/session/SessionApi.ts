@@ -1,8 +1,16 @@
 import type { SessionStatus, Todo } from "../shared/sdk"
-import { getAgentrtHttpPrefix, readAgentrtDefaultsFromEnv, readRestAuthDefaultsFromEnv, withDirectory } from "./AgentrtHttp"
+import {
+  getAgentrtHttpPrefix,
+  isCookieRestAuthMode,
+  readAgentrtDefaultsFromEnv,
+  readRestAuthBearerFromEnv,
+  readRestAuthDefaultsFromEnv,
+  withDirectory,
+} from "./AgentrtHttp"
 import { getAgentrtSessionDirectory } from "./AgentrtSessionDirectory"
 import type { PromptPartBody } from "../prompt/chatUploadParts"
 import type { RestAuthDefaults } from "./AgentrtHttp"
+import type { RestAuthBootstrap } from "./restAuth.types"
 
 let currentUserId: string | null = null
 
@@ -14,7 +22,45 @@ export function setUserId(userId: string | null): void {
 function getHeaders(): Record<string, string> {
   const h: Record<string, string> = { "Content-Type": "application/json" }
   if (currentUserId) h["X-Agentrt-User-Id"] = currentUserId
+  if (isCookieRestAuthMode()) {
+    appendWinexIngressHeaders(h)
+  }
   return h
+}
+
+/** Winex 入站头（与后端 agentrt.rest.auth.ingress.header-* 对齐） */
+function appendWinexIngressHeaders(h: Record<string, string>): void {
+  const bearer = readRestAuthBearerFromEnv()
+  if (bearer && !h.Authorization) {
+    h.Authorization = bearer.startsWith("Bearer ") ? bearer : `Bearer ${bearer}`
+  }
+  const d = readRestAuthDefaultsFromEnv()
+  if (d.username) h["X-Winex-User-Code"] = d.username
+  if (d.currentOrgId) h["X-Winex-Current-Org-Id"] = d.currentOrgId
+  if (d.orgName) h["X-Winex-Org-Name"] = d.orgName
+  if (d.hospitalSoid) h["X-Winex-Hospital-Soid"] = d.hospitalSoid
+  if (d.hospitalAreaId) h["X-Winex-Hospital-Area-Id"] = d.hospitalAreaId
+  if (d.loginUrl) h["X-Winex-Login-Url"] = d.loginUrl
+}
+
+function agentrtFetch(url: string, init: RequestInit = {}): Promise<Response> {
+  const mergedHeaders: Record<string, string> = { ...getHeaders() }
+  if (init.headers) {
+    if (init.headers instanceof Headers) {
+      init.headers.forEach((v, k) => {
+        mergedHeaders[k] = v
+      })
+    } else if (Array.isArray(init.headers)) {
+      for (const [k, v] of init.headers) mergedHeaders[k] = v
+    } else {
+      Object.assign(mergedHeaders, init.headers)
+    }
+  }
+  return fetch(url, {
+    ...init,
+    credentials: "include",
+    headers: mergedHeaders,
+  })
 }
 
 /** 会话摘要（列表项 / fetchSessionById） */
@@ -71,7 +117,7 @@ export interface ProviderListResponse {
 export async function postCreateSession(directory: string, title?: string): Promise<{ id: string; title?: string }> {
   const prefix = getAgentrtHttpPrefix()
   const url = withDirectory(`${prefix}/session`, directory)
-  const res = await fetch(url, {
+  const res = await agentrtFetch(url, {
     method: "POST",
     headers: getHeaders(),
     body: JSON.stringify({ title: title ?? "chatmsg 测试" }),
@@ -93,7 +139,7 @@ export async function fetchSessionMeta(
 ): Promise<Record<string, unknown> | null> {
   const prefix = getAgentrtHttpPrefix()
   const url = withDirectory(`${prefix}/session/${encodeURIComponent(sessionId)}`, directory)
-  const res = await fetch(url, { method: "GET" })
+  const res = await agentrtFetch(url, { method: "GET" })
   if (!res.ok) {
     return null
   }
@@ -106,7 +152,7 @@ export async function fetchAllSessionStatus(
 ): Promise<Record<string, SessionStatus>> {
   const prefix = getAgentrtHttpPrefix()
   const url = withDirectory(`${prefix}/session/status`, directory)
-  const res = await fetch(url, { method: "GET" })
+  const res = await agentrtFetch(url, { method: "GET" })
   if (!res.ok) {
     throw new Error(`GET /session/status failed: ${res.status}`)
   }
@@ -117,7 +163,7 @@ export async function fetchAllSessionStatus(
 export async function fetchSessionTodos(sessionId: string, directory: string): Promise<Todo[]> {
   const prefix = getAgentrtHttpPrefix()
   const url = withDirectory(`${prefix}/session/${encodeURIComponent(sessionId)}/todo`, directory)
-  const res = await fetch(url, { method: "GET" })
+  const res = await agentrtFetch(url, { method: "GET" })
   if (!res.ok) {
     throw new Error(`GET /session/${sessionId}/todo failed: ${res.status}`)
   }
@@ -129,7 +175,7 @@ export async function fetchSessionTodos(sessionId: string, directory: string): P
 export async function putSessionTodos(sessionId: string, directory: string, todos: Todo[]): Promise<void> {
   const prefix = getAgentrtHttpPrefix()
   const url = withDirectory(`${prefix}/session/${encodeURIComponent(sessionId)}/todo`, directory)
-  const res = await fetch(url, {
+  const res = await agentrtFetch(url, {
     method: "PUT",
     headers: getHeaders(),
     body: JSON.stringify(todos.map((t) => ({ content: t.content, status: t.status, priority: t.priority }))),
@@ -146,7 +192,7 @@ export async function fetchSessionMessages(
 ): Promise<unknown[]> {
   const prefix = getAgentrtHttpPrefix()
   const url = withDirectory(`${prefix}/session/${encodeURIComponent(sessionId)}/message`, directory)
-  const res = await fetch(url, { method: "GET" })
+  const res = await agentrtFetch(url, { method: "GET" })
   if (!res.ok) {
     throw new Error(`GET messages failed: ${res.status}`)
   }
@@ -175,7 +221,7 @@ export async function postPromptAsync(
   if (system) {
     body.system = system
   }
-  const res = await fetch(url, {
+  const res = await agentrtFetch(url, {
     method: "POST",
     headers: getHeaders(),
     body: JSON.stringify(body),
@@ -205,7 +251,7 @@ export async function postTodoExecuteAsync(
   if (system) {
     body.system = system
   }
-  const res = await fetch(url, {
+  const res = await agentrtFetch(url, {
     method: "POST",
     headers: getHeaders(),
     body: JSON.stringify(body),
@@ -218,7 +264,7 @@ export async function postTodoExecuteAsync(
 export async function fetchSessionList(directory: string): Promise<SessionRow[]> {
   const prefix = getAgentrtHttpPrefix()
   const url = withDirectory(`${prefix}/session`, directory)
-  const res = await fetch(url, { method: "GET" })
+  const res = await agentrtFetch(url, { method: "GET" })
   if (!res.ok) {
     throw new Error(`GET /session list failed: ${res.status} ${await res.text()}`)
   }
@@ -228,7 +274,7 @@ export async function fetchSessionList(directory: string): Promise<SessionRow[]>
 export async function deleteSession(sessionId: string, directory: string): Promise<void> {
   const prefix = getAgentrtHttpPrefix()
   const url = withDirectory(`${prefix}/session/${encodeURIComponent(sessionId)}`, directory)
-  const res = await fetch(url, { method: "DELETE" })
+  const res = await agentrtFetch(url, { method: "DELETE" })
   if (!res.ok) {
     throw new Error(`DELETE /session failed: ${res.status} ${await res.text()}`)
   }
@@ -237,7 +283,7 @@ export async function deleteSession(sessionId: string, directory: string): Promi
 export async function fetchAgents(directory: string): Promise<AgentInfo[]> {
   const prefix = getAgentrtHttpPrefix()
   const url = withDirectory(`${prefix}/agent`, directory)
-  const res = await fetch(url, { method: "GET", headers: getHeaders() })
+  const res = await agentrtFetch(url, { method: "GET", headers: getHeaders() })
   if (!res.ok) throw new Error(`GET /agent failed: ${res.status}`)
   return (await res.json()) as AgentInfo[]
 }
@@ -245,7 +291,7 @@ export async function fetchAgents(directory: string): Promise<AgentInfo[]> {
 export async function fetchProviders(directory: string): Promise<ProviderListResponse> {
   const prefix = getAgentrtHttpPrefix()
   const url = withDirectory(`${prefix}/provider`, directory)
-  const res = await fetch(url, { method: "GET", headers: getHeaders() })
+  const res = await agentrtFetch(url, { method: "GET", headers: getHeaders() })
   if (!res.ok) throw new Error(`GET /provider failed: ${res.status}`)
   return (await res.json()) as ProviderListResponse
 }
@@ -253,7 +299,7 @@ export async function fetchProviders(directory: string): Promise<ProviderListRes
 export async function fetchAgentrtConfig(directory: string): Promise<Record<string, unknown>> {
   const prefix = getAgentrtHttpPrefix()
   const url = withDirectory(`${prefix}/config`, directory)
-  const res = await fetch(url, { method: "GET" })
+  const res = await agentrtFetch(url, { method: "GET" })
   if (!res.ok) throw new Error(`GET /config failed: ${res.status}`)
   return (await res.json()) as Record<string, unknown>
 }
@@ -270,7 +316,7 @@ export async function putTodoStatusById(
     `${prefix}/session/${encodeURIComponent(sessionId)}/todo/${encodeURIComponent(todoId)}`,
     directory,
   )
-  const res = await fetch(url, {
+  const res = await agentrtFetch(url, {
     method: "PUT",
     headers: getHeaders(),
     body: JSON.stringify({ status }),
@@ -302,7 +348,7 @@ export async function sendSinglePromptAsync(
   if (system) {
     body.system = system
   }
-  const res = await fetch(url, {
+  const res = await agentrtFetch(url, {
     method: "POST",
     headers: getHeaders(),
     body: JSON.stringify(body),
@@ -315,7 +361,7 @@ export async function sendSinglePromptAsync(
 export async function postQuestionReply(requestID: string, directory: string, answers: string[][]): Promise<void> {
   const prefix = getAgentrtHttpPrefix()
   const url = withDirectory(`${prefix}/interact/${encodeURIComponent(requestID)}/reply`, directory)
-  const res = await fetch(url, {
+  const res = await agentrtFetch(url, {
     method: "POST",
     headers: getHeaders(),
     body: JSON.stringify({ data: { answers } }),
@@ -328,7 +374,7 @@ export async function postQuestionReply(requestID: string, directory: string, an
 export async function postQuestionReject(requestID: string, directory: string): Promise<void> {
   const prefix = getAgentrtHttpPrefix()
   const url = withDirectory(`${prefix}/interact/${encodeURIComponent(requestID)}/reject`, directory)
-  const res = await fetch(url, {
+  const res = await agentrtFetch(url, {
     method: "POST",
     headers: getHeaders(),
   })
@@ -355,7 +401,7 @@ export async function fetchPendingInteracts(directory: string): Promise<PendingI
   const prefix = getAgentrtHttpPrefix()
   try {
     const url = withDirectory(`${prefix}/interact`, directory)
-    const res = await fetch(url, { method: "GET" })
+    const res = await agentrtFetch(url, { method: "GET" })
     if (res.ok) {
       return (await res.json()) as PendingInteractItem[]
     }
@@ -368,7 +414,7 @@ export async function fetchPendingInteracts(directory: string): Promise<PendingI
 async function patchSessionTitle(directory: string, sessionId: string, title: string): Promise<void> {
   const prefix = getAgentrtHttpPrefix()
   const url = withDirectory(`${prefix}/session/${encodeURIComponent(sessionId)}`, directory)
-  const res = await fetch(url, {
+  const res = await agentrtFetch(url, {
     method: "PATCH",
     headers: getHeaders(),
     body: JSON.stringify({ title }),
@@ -432,12 +478,81 @@ export interface RestAuthResult {
   expireTime?: string
 }
 
-/** POST /config/rest_auth 或 POST /session/:id/rest_auth — 明文凭据，后端 AES 加密后 confusion_login */
+function restAuthBootstrapToPayload(ctx: RestAuthBootstrap): Record<string, unknown> {
+  const payload: Record<string, unknown> = {}
+  if (ctx.bearerToken) payload.bearerToken = ctx.bearerToken
+  if (ctx.loginUrl) payload.loginUrl = ctx.loginUrl
+  if (ctx.username) payload.username = ctx.username
+  if (ctx.password) payload.password = ctx.password
+  if (ctx.userCode) payload.userCode = ctx.userCode
+  if (ctx.expiresIn != null) payload.expiresIn = ctx.expiresIn
+  if (ctx.expireTimeEpochMs != null) payload.expireTimeEpochMs = ctx.expireTimeEpochMs
+  if (ctx.currentOrgId) payload.currentOrgId = ctx.currentOrgId
+  if (ctx.orgName) payload.orgName = ctx.orgName
+  if (ctx.hospitalSoid) payload.hospitalSoid = ctx.hospitalSoid
+  if (ctx.hospitalAreaId) payload.hospitalAreaId = ctx.hospitalAreaId
+  if (ctx.loginTimeoutMs != null) payload.loginTimeoutMs = ctx.loginTimeoutMs
+  if (!ctx.bearerToken) payload.plaintextCredentials = true
+  return payload
+}
+
+function parseRestAuthResponse(raw: string, resOk: boolean): RestAuthResult {
+  if (!resOk) {
+    let msg = "HTTP error"
+    try {
+      const err = JSON.parse(raw) as Record<string, unknown>
+      if (typeof err.error === "string") msg = String(err.error)
+      else if (typeof err.message === "string") msg = String(err.message)
+    } catch {
+      msg = raw.length > 120 ? raw.slice(0, 120) + "…" : raw
+    }
+    return { ok: false, message: msg }
+  }
+  const j = JSON.parse(raw) as Record<string, unknown>
+  const data = (j.data != null ? j.data : j) as Record<string, unknown>
+  const status = typeof data.status === "string" ? data.status : ""
+  return {
+    ok: status === "logged_in" || resOk,
+    message: typeof j.message === "string" ? j.message : undefined,
+    userCode: typeof data.userCode === "string" ? data.userCode : undefined,
+    expireTime: typeof data.expireTime === "string" ? data.expireTime : undefined,
+  }
+}
+
+/** POST /session/:id/rest_auth — bearerToken 或凭据，写入运行时 REST 认证 cache */
+export async function postRestAuthInject(
+  directory: string,
+  sessionId: string,
+  ctx: RestAuthBootstrap,
+): Promise<RestAuthResult> {
+  if (!sessionId?.trim()) {
+    return { ok: false, message: "sessionId is required" }
+  }
+  const hasBearer = !!ctx.bearerToken?.trim()
+  const hasCreds = !!(ctx.loginUrl && ctx.username && ctx.password)
+  if (!hasBearer && !hasCreds) {
+    return { ok: false, message: "bearerToken 或 loginUrl/username/password 至少提供一种" }
+  }
+  const prefix = getAgentrtHttpPrefix()
+  const url = withDirectory(`${prefix}/session/${encodeURIComponent(sessionId)}/rest_auth`, directory)
+  const res = await agentrtFetch(url, {
+    method: "POST",
+    headers: getHeaders(),
+    body: JSON.stringify(restAuthBootstrapToPayload(ctx)),
+  })
+  const raw = await res.text()
+  return parseRestAuthResponse(raw, res.ok)
+}
+
+/** POST /session/:id/rest_auth — demo 凭据登录（confusion_login） */
 export async function postRestAuthContext(
   auth: RestAuthDefaults,
   directory: string,
-  sessionId?: string,
+  sessionId: string,
 ): Promise<RestAuthResult> {
+  if (!sessionId?.trim()) {
+    return { ok: false, message: "sessionId is required" }
+  }
   const prefix = getAgentrtHttpPrefix()
   const payload = {
     loginUrl: auth.loginUrl,
@@ -450,33 +565,14 @@ export async function postRestAuthContext(
     hospitalSoid: auth.hospitalSoid,
     hospitalAreaId: auth.hospitalAreaId,
   }
-  const url = sessionId
-    ? withDirectory(`${prefix}/session/${encodeURIComponent(sessionId)}/rest_auth`, directory)
-    : withDirectory(`${prefix}/config/rest_auth`, directory)
-  const res = await fetch(url, {
+  const url = withDirectory(`${prefix}/session/${encodeURIComponent(sessionId)}/rest_auth`, directory)
+  const res = await agentrtFetch(url, {
     method: "POST",
     headers: getHeaders(),
-    body: JSON.stringify(sessionId ? payload : { ...payload, sessionId }),
+    body: JSON.stringify(payload),
   })
   const raw = await res.text()
-  if (!res.ok) {
-    let msg = `HTTP ${res.status}`
-    try {
-      const err = JSON.parse(raw) as Record<string, unknown>
-      if (typeof err.error === "string") msg = String(err.error)
-      else if (typeof err.message === "string") msg = String(err.message)
-    } catch { msg += `: ${raw.length > 120 ? raw.slice(0, 120) + "…" : raw}` }
-    return { ok: false, message: msg }
-  }
-  const j = JSON.parse(raw) as Record<string, unknown>
-  // UnwrapResultAdvice 解包后 j 直接是裸 data；未解包时 j.data 才是 data
-  const data = (j.data != null ? j.data : j) as Record<string, unknown>
-  return {
-    ok: true,
-    message: typeof j.message === "string" ? j.message : undefined,
-    userCode: typeof data.userCode === "string" ? data.userCode : undefined,
-    expireTime: typeof data.expireTime === "string" ? data.expireTime : undefined,
-  }
+  return parseRestAuthResponse(raw, res.ok)
 }
 
 /** GET /session/:id/rest_auth — 读取会话登录状态（不含 token） */
@@ -484,7 +580,7 @@ export async function fetchSessionRestAuth(sessionId: string, directory: string)
   const prefix = getAgentrtHttpPrefix()
   const url = withDirectory(`${prefix}/session/${encodeURIComponent(sessionId)}/rest_auth`, directory)
   try {
-    const res = await fetch(url, { method: "GET", headers: getHeaders() })
+    const res = await agentrtFetch(url, { method: "GET", headers: getHeaders() })
     if (!res.ok) {
       return { ok: false, message: `HTTP ${res.status}` }
     }

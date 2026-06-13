@@ -61,9 +61,10 @@
       </button>
     </div>
 
-    <!-- 登录按钮（状态切换） -->
-    <div class="sidebar-login-trigger">
+    <!-- 登录按钮（demo 模式） / 状态（cookie 模式） -->
+    <div v-if="showRestAuthUi" class="sidebar-login-trigger">
       <button
+        v-if="!cookieRestAuthMode"
         type="button"
         class="sidebar-btn--login"
         :class="{ 'logged-in': loggedInUserCode !== '' }"
@@ -75,6 +76,9 @@
         </svg>
         {{ loggedInUserCode ? `已登录: ${loggedInUserCode}` : '开始登录' }}
       </button>
+      <span v-else class="sidebar-btn--login logged-in sidebar-btn--login-readonly">
+        {{ loggedInUserCode ? `已登录: ${loggedInUserCode}` : 'REST 未登录' }}
+      </span>
     </div>
 
     <!-- 折叠态快捷按钮 -->
@@ -119,6 +123,7 @@
 
     <!-- 登录信息弹窗 -->
     <LoginInfoDialog
+      v-if="!cookieRestAuthMode"
       ref="loginDialogRef"
       :visible="loginDialogOpen"
       @close="loginDialogOpen = false"
@@ -128,11 +133,21 @@
 </template>
 
 <script setup lang="ts">
-import { nextTick, ref, watch } from "vue"
+import { nextTick, onMounted, ref, watch } from "vue"
 import type { SessionItem } from "../session/useSessionList"
 import LoginInfoDialog from "./LoginInfoDialog.vue"
 import type { RestAuthDefaults } from "../session/AgentrtHttp"
+import { isCookieRestAuthMode } from "../session/AgentrtHttp"
 import { postRestAuthContext, fetchSessionRestAuth, type RestAuthResult } from "../session/SessionApi"
+import {
+  setGlobalRestAuth,
+  injectRestAuthToAllSessions,
+  ensureSessionRestAuth,
+  getGlobalRestAuth,
+  getGlobalRestAuthUserCode,
+  persistDemoRestAuth,
+  restoreDemoRestAuth,
+} from "../session/restAuthInject"
 import { getAgentrtSessionDirectory } from "../session/AgentrtSessionDirectory"
 
 const SIDEBAR_LIST_SCROLL_KEY = "chatmsg-session-sidebar-list-scrollTop"
@@ -162,6 +177,8 @@ const listRef = ref<HTMLElement | null>(null)
 const scrollRestoreDone = ref(false)
 const loginDialogOpen = ref(false)
 const loginDialogRef = ref<InstanceType<typeof LoginInfoDialog> | null>(null)
+const cookieRestAuthMode = isCookieRestAuthMode()
+const showRestAuthUi = true
 const loggedInUserCode = ref("")
 
 function persistListScrollTop() {
@@ -194,10 +211,21 @@ async function onRestAuthLogin(auth: RestAuthDefaults) {
     return
   }
   const dir = getAgentrtSessionDirectory()
-  const result: RestAuthResult = await postRestAuthContext(auth, dir ?? "", sessionId)
+  if (!dir) {
+    loginDialogRef.value?.setResult({ ok: false, message: "缺少工作区目录" })
+    return
+  }
+  const result: RestAuthResult = await postRestAuthContext(auth, dir, sessionId)
   loginDialogRef.value?.setResult(result)
-  if (result.ok && result.userCode) {
-    loggedInUserCode.value = result.userCode
+  if (!result.ok) return
+
+  setGlobalRestAuth(auth, result.userCode)
+  persistDemoRestAuth(auth)
+  loggedInUserCode.value = result.userCode ?? auth.username
+
+  const otherIds = props.sessions.map((s) => s.id).filter((id) => id !== sessionId)
+  if (otherIds.length > 0) {
+    await injectRestAuthToAllSessions(otherIds, dir, auth)
   }
 }
 
@@ -211,6 +239,17 @@ async function refreshLoginStatus() {
   if (!dir) {
     loggedInUserCode.value = ""
     return
+  }
+  if (!cookieRestAuthMode && getGlobalRestAuth()) {
+    const ensured = await ensureSessionRestAuth(sessionId, dir)
+    if (ensured?.ok && ensured.userCode) {
+      loggedInUserCode.value = ensured.userCode
+      return
+    }
+    if (getGlobalRestAuthUserCode()) {
+      loggedInUserCode.value = getGlobalRestAuthUserCode()
+      return
+    }
   }
   const result = await fetchSessionRestAuth(sessionId, dir)
   loggedInUserCode.value = result.ok && result.userCode ? result.userCode : ""
@@ -232,4 +271,12 @@ watch(
   },
   { flush: "post" },
 )
+
+onMounted(() => {
+  if (cookieRestAuthMode) return
+  const restored = restoreDemoRestAuth()
+  if (restored) {
+    setGlobalRestAuth(restored)
+  }
+})
 </script>

@@ -6,7 +6,7 @@ import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/** 会话级 REST 认证快照 — 持久化于 session.data.restAuth */
+/** 会话级 REST 认证运行时快照 — 仅存于 {@link SessionRestAuthService} 内存 cache */
 public class SessionRestAuthContext {
 
     private String loginUrl = "";
@@ -23,6 +23,8 @@ public class SessionRestAuthContext {
     private String userCode = "";
     private String employeeId = "";
     private long loggedInAt;
+    /** login=POST /rest_auth；ingress=Cookie/Header 同步 */
+    private String authSource = "";
 
     public RestAuthConfig toRestAuthConfig() {
         RestAuthConfig auth = new RestAuthConfig();
@@ -44,6 +46,11 @@ public class SessionRestAuthContext {
         return bearerToken != null && !bearerToken.isBlank();
     }
 
+    /** 与 Winex 一致：有 token 且未过期 */
+    public boolean hasValidAuth() {
+        return hasBearerToken() && !isTokenExpiring();
+    }
+
     public boolean isTokenExpiring() {
         if (expireTimeEpochMs == null || expireTimeEpochMs <= 0) {
             return false;
@@ -60,7 +67,7 @@ public class SessionRestAuthContext {
     /** API 返回给前端 — 不含 token/密码 */
     public Map<String, String> publicView() {
         Map<String, String> view = new LinkedHashMap<>();
-        view.put("status", hasBearerToken() ? "logged_in" : "logged_out");
+        view.put("status", hasValidAuth() ? "logged_in" : "logged_out");
         if (userCode != null && !userCode.isBlank()) {
             view.put("userCode", userCode);
         }
@@ -109,4 +116,7 @@ public class SessionRestAuthContext {
     public void setEmployeeId(String employeeId) { this.employeeId = employeeId != null ? employeeId : ""; }
     public long getLoggedInAt() { return loggedInAt; }
     public void setLoggedInAt(long loggedInAt) { this.loggedInAt = loggedInAt; }
+    public String getAuthSource() { return authSource; }
+    public void setAuthSource(String authSource) { this.authSource = authSource != null ? authSource : ""; }
+    public boolean isIngressAuth() { return "ingress".equalsIgnoreCase(authSource); }
 }

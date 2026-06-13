@@ -4,14 +4,12 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
-import com.winning.ihs.agentrt.core.config.RestAuthConfig;
 import com.winning.ihs.agentrt.core.config.RestConfig;
 import com.winning.ihs.agentrt.core.shedule.BundlePullScheduler;
 import com.winning.ihs.agentrt.core.bundle.BundleRuntime;
 import com.winning.ihs.agentrt.core.avatar.AvatarService;
 import com.winning.ihs.agentrt.core.dgspace.DgSpaceRepoType;
 import com.winning.ihs.agentrt.core.dgspace.DgSpaceSyncService;
-import com.winning.ihs.agentrt.rest.loader.RestAuthProvider;
 import com.winning.ihs.agentrt.rest.loader.SessionRestAuthService;
 import com.winning.ihs.agentrt.base.model.Result;
 import com.winning.ihs.agentrt.base.service.ProviderService;
@@ -179,12 +177,11 @@ public class ConfigController {
     }
 
     /**
-     * POST /config/rest_auth — 前端注入 REST 认证上下文（明文凭据），代理内 AES 加密后触发 confusion_login。
+     * @deprecated 已废弃。请使用 {@code POST /session/{sessionId}/rest_auth} 按会话注入 REST 认证。
      */
+    @Deprecated
     @PostMapping("/rest_auth")
     public Result<Map<String, String>> injectRestAuth(@RequestBody Map<String, Object> body) {
-        log.info("REST auth context injection: {}", body.keySet());
-
         Object sessionIdObj = body.get("sessionId");
         String sessionId = sessionIdObj != null ? String.valueOf(sessionIdObj).trim() : "";
         if (!sessionId.isBlank() && SessionRestAuthService.INSTANCE != null) {
@@ -199,50 +196,8 @@ public class ConfigController {
             }
         }
 
-        RestAuthConfig auth = AgentRTProp.INSTANCE.getRest().getAuth();
-
-        if (body.containsKey("loginUrl")) auth.setLoginUrl((String) body.get("loginUrl"));
-        if (body.containsKey("username")) auth.setUsername((String) body.get("username"));
-        if (body.containsKey("password")) auth.setPassword((String) body.get("password"));
-        if (body.containsKey("currentOrgId")) auth.setCurrentOrgId((String) body.get("currentOrgId"));
-        if (body.containsKey("orgName")) auth.setOrgName((String) body.get("orgName"));
-        if (body.containsKey("hospitalSoid")) auth.setHospitalSoid((String) body.get("hospitalSoid"));
-        if (body.containsKey("hospitalAreaId")) auth.setHospitalAreaId((String) body.get("hospitalAreaId"));
-        if (body.containsKey("plaintextCredentials") && body.get("plaintextCredentials") instanceof Boolean b) {
-            auth.setPlaintextCredentials(b);
-        } else {
-            auth.setPlaintextCredentials(true);
-        }
-        if (body.containsKey("loginTimeoutMs")) {
-            Object timeout = body.get("loginTimeoutMs");
-            if (timeout instanceof Number) {
-                auth.setLoginTimeoutMs(((Number) timeout).intValue());
-            }
-        }
-
-        auth.setEnabled(true);
-        auth.setAutoLogin(true);
-        auth.setToken("");
-
-        try {
-            RestAuthProvider.INSTANCE.refresh(true);
-        } catch (Exception e) {
-            log.warn("REST auth login after injection failed: {}", e.getMessage());
-            return Result.error(500, "登录失败: " + e.getMessage());
-        }
-
-        if (!RestAuthProvider.INSTANCE.hasBearerToken()) {
-            String reason = RestAuthProvider.INSTANCE.getLastFailureReason();
-            return Result.error(401, reason != null ? reason : "登录未返回有效 Token");
-        }
-
-        Map<String, String> result = new LinkedHashMap<>();
-        result.put("status", "logged_in");
-        String userCode = RestAuthProvider.INSTANCE.getLastUserCode();
-        if (userCode != null && !userCode.isBlank()) result.put("userCode", userCode);
-        java.time.Instant expireTime = RestAuthProvider.INSTANCE.getExpireTime();
-        if (expireTime != null) result.put("expireTime", expireTime.toString());
-        return Result.success(result);
+        log.warn("POST /config/rest_auth without sessionId is deprecated");
+        return Result.error(400, "POST /config/rest_auth 已废弃，请使用 POST /session/{sessionId}/rest_auth");
     }
 
     /**

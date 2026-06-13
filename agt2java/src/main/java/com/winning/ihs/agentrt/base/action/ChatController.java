@@ -34,9 +34,12 @@ import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.config.ProviderConfig;
 import com.winning.ihs.agentrt.core.project.Instance;
 import com.winning.ihs.agentrt.core.project.InstanceContext;
+import com.winning.ihs.agentrt.rest.loader.RestAuthIngressSync;
 import com.winning.ihs.agentrt.sess.state.SessionStateTracker;
 import com.winning.ihs.agentrt.msg.core.ChatMessage;
 import com.winning.ihs.agentrt.msg.core.MsgPartType;
+
+import jakarta.servlet.http.HttpServletRequest;
 
 
 /**
@@ -93,8 +96,10 @@ public class ChatController {
      */
     @PostMapping("/prompt_stream")
     public SseEmitter promptStream(@PathVariable String sessionID,
-                                    @RequestBody PromptRequest request) {
+                                    @RequestBody PromptRequest request,
+                                    HttpServletRequest httpRequest) {
         log.info("Stream prompt received for session {}: {}", sessionID, request.getContent());
+        RestAuthIngressSync.syncIfPresent(httpRequest, sessionID);
         SseEmitter emitter = GlobalBus.INSTANCE.createEmitter("stream-" + sessionID);
         final String capturedUserId = RequestCtx.currentUserId();
         final String capturedProviderId = RequestCtx.currentProviderId();
@@ -128,8 +133,10 @@ public class ChatController {
     @PostMapping("/prompt_async")
     public ResponseEntity<Void> promptAsync(@PathVariable String sessionID,
                                             @RequestBody PromptRequest request,
-                                            @RequestParam(required = false) String directory) {
+                                            @RequestParam(required = false) String directory,
+                                            HttpServletRequest httpRequest) {
         log.info("Async prompt received for session {}: {}", sessionID, request.getContent());
+        RestAuthIngressSync.syncIfPresent(httpRequest, sessionID);
         String resolvedModelId = PromptRequestResolver.resolveModelId(request);
         final String workspaceDir = resolveWorkspaceDirectory(directory, sessionID);
         final String capturedUserId = RequestCtx.currentUserId();
@@ -162,8 +169,10 @@ public class ChatController {
     @PostMapping("/todo/execute_async")
     public ResponseEntity<Void> executeTodoAsync(@PathVariable String sessionID,
                                                  @RequestBody PromptRequest request,
-                                                 @RequestParam(required = false) String directory) {
+                                                 @RequestParam(required = false) String directory,
+                                                 HttpServletRequest httpRequest) {
         try {
+            RestAuthIngressSync.syncIfPresent(httpRequest, sessionID);
             String content = request.getContent() != null ? request.getContent().trim() : "";
             if (content.isEmpty()) {
                 return ResponseEntity.badRequest().build();

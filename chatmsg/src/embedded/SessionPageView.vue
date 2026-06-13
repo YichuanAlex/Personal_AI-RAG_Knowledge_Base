@@ -14,6 +14,7 @@ import {
   readAgentrtDefaultsFromEnv,
   readAgentrtUserIdFromEnv,
   getAgentrtHttpPrefix,
+  setAgentrtHttpPrefix,
   withDirectory,
 } from "../session/AgentrtHttp"
 import { useSessionSSE } from "../session/useSessionSSE"
@@ -40,6 +41,7 @@ import { buildSessionPageDeps } from "./BuildSessionPageDeps"
 import type { DataStore } from "./BuildSessionPageDeps"
 import type { SessionPageViewProps } from "./SessionPageView.types"
 import { MDT_EMBED_PENDING_SESSION_ID } from "./SessionPageView.types"
+import { applyRestAuthBootstrapIfNeeded } from "../session/restAuthInject"
 import type { ShortcutItem } from "../sespage/SessionMainColumn.types"
 import { randomUUID } from "../shared/utils/secureRandom"
 import {ToastArk} from "../widget/toast/Toast";
@@ -92,9 +94,35 @@ const SESSION_STORAGE_KEY_AGENT = "agentrt:lastSelectedAgent"
 const SESSION_STORAGE_KEY_MODEL = "agentrt:lastSelectedModel"
 
 watch(() => props.sessionId, (id) => { params.id = id ?? undefined })
+watch(() => props.apiBase, (base) => {
+  if (base) setAgentrtHttpPrefix(base)
+}, { immediate: true })
+
 watch(() => props.directory, (dir) => { params.dir = dir })
 
 provideAgentrtSessionDirectory(() => props.directory)
+
+async function syncEmbedRestAuth(sessionId: string | undefined) {
+  if (!sessionId || sessionId === pendingSessionKey()) return
+  const result = await applyRestAuthBootstrapIfNeeded(
+    sessionId,
+    props.directory,
+    props.restAuthBootstrap,
+  )
+  if (result.ok) return
+  if (props.onRestAuthRequired) {
+    const reason = result.message === "logged_out" ? "logged_out" as const : "inject_failed" as const
+    await props.onRestAuthRequired({ sessionId, reason, message: result.message })
+  }
+}
+
+watch(
+  () => [params.id, props.restAuthBootstrap] as const,
+  () => {
+    void syncEmbedRestAuth(params.id)
+  },
+  { immediate: true },
+)
 
 // ===== A2uiHttpConfig 暂存/恢复 =====
 const savedA2uiPrefix = A2uiHttpConfig.prefix
@@ -117,6 +145,7 @@ async function mdtFirstTurnPreparePromptSubmit(text: string): Promise<boolean | 
     params.id = sid
     if (store.message[sid] === undefined) store.message[sid] = []
     if (props.onSessionCreated) await props.onSessionCreated(sid)
+    void syncEmbedRestAuth(sid)
   } catch (e) {
     h.lastError.value = e instanceof Error ? e.message : String(e)
     return false
@@ -236,6 +265,7 @@ async function defaultWelcomeSubmit(text: string) {
     state.store.pendingPromptFiles = []
 
     if (props.onSessionCreated) await props.onSessionCreated(sid)
+    void syncEmbedRestAuth(sid)
 
     const path = `/session/${sid}`
     props.navigate ? props.navigate(path) : (window.location.href = path)

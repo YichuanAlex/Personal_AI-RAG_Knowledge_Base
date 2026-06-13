@@ -216,7 +216,112 @@ function onSessionCreated(id) {
 />
 ```
 
-### 3.4 外部程序化发送
+### 3.4 REST 登录态（Winex Cookie 入站 / Demo 弹窗）
+
+Agent 调用 Winex REST 时，后端在 **运行时内存**（按 sessionId）保存 Bearer + 租户，**不写入 session.data**。  
+**Winex 同源 div 嵌入（推荐）**：Cookie 随 `fetch(credentials:'include')` 带到 AgentRT；`RestAuthIngressFilter` 在发消息 / 会话 API 时 sync 到 cache。
+
+#### 模式开关
+
+| 层级 | 配置 | 说明 |
+|------|------|------|
+| 前端 | `VITE_REST_AUTH_MODE=cookie` | Winex 生产：隐藏登录弹窗，所有 API `credentials: include` |
+| 前端 | `VITE_REST_AUTH_MODE=demo`（默认） | 本地：Sidebar「开始登录」→ `POST /session/{id}/rest_auth` |
+| 后端 | `agentrt.rest.auth.ingress.mode=both` | `cookie` / `header` / `both` / `off` |
+| 后端 | `off` | 仅 demo 弹窗或显式 POST 注入 |
+
+#### Winex 同源流程
+
+1. Winex 登录 → `Set-Cookie`（建议 HttpOnly）
+2. chatmsg 作为同页 div，请求 AgentRT 时 `credentials: 'include'`
+3. `POST .../prompt_async` 等 → Filter 读 Cookie/`Authorization` → 写入运行时 cache
+4. 异步 Agent 调 `rest_call` 时从 session 读 token（与 ThreadLocal 无关）
+5. REST 401 且 refresh 失败 → session `logged_out`；下次带新 Cookie 的请求自动恢复
+
+#### 后端 ingress 配置（`application-*.properties`）
+
+```properties
+agentrt.rest.auth.ingress.mode=both
+agentrt.rest.auth.ingress.cookie-names=access_token,accessToken,token
+agentrt.rest.auth.ingress.header-user-code=X-Winex-User-Code
+agentrt.rest.auth.ingress.header-current-org-id=X-Winex-Current-Org-Id
+# ...
+```
+
+#### 前端 cookie 模式（可选本地 Bearer 联调）
+
+```env
+VITE_REST_AUTH_MODE=cookie
+# 生产由 Winex Cookie 提供；本地无 Cookie 时可临时设：
+# VITE_REST_AUTH_BEARER=eyJ...
+```
+
+#### Embed：`restAuthBootstrap`（iframe / 宿主直传 token 备选）
+
+仍支持 props 注入；**cookie 模式下**组件只读 `GET /session/{id}/rest_auth` 展示状态，不再主动 POST。
+
+| 属性 | 说明 |
+|------|------|
+| `restAuthBootstrap` | demo / iframe 备选：`bearerToken` 或凭据 |
+| `onRestAuthRequired` | session `logged_out` 时回调宿主刷新 |
+
+```vue
+<script setup>
+import { ref } from 'vue'
+import { SessionPageView, type RestAuthBootstrap } from 'agentrt-chat'
+
+const directory = '/path/to/workspace'
+const sessionId = ref('ses_xxx')
+
+const restAuthBootstrap = ref<RestAuthBootstrap>({
+  bearerToken: '从宿主 SSO 读取',
+  userCode: 'demo',
+  loginUrl: 'http://gateway/base',
+  currentOrgId: '...',
+  hospitalSoid: '...',
+  expiresIn: 3600,
+})
+
+async function onRestAuthRequired(info) {
+  // 刷新 token 后更新 bootstrap，组件 watch 会重新注入
+  restAuthBootstrap.value = {
+    ...restAuthBootstrap.value,
+    bearerToken: await refreshTokenFromHost(),
+  }
+}
+</script>
+
+<template>
+  <SessionPageView
+    :directory="directory"
+    :session-id="sessionId"
+    api-base="/agentrt"
+    :rest-auth-bootstrap="() => restAuthBootstrap"
+    :on-rest-auth-required="onRestAuthRequired"
+  />
+</template>
+```
+
+**公共 API（宿主也可手动注入）：**
+
+```ts
+import {
+  postRestAuthInject,
+  injectRestAuthForSession,
+  injectRestAuthToAllSessions,
+  type RestAuthBootstrap,
+} from 'agentrt-chat'
+
+await injectRestAuthForSession(sessionId, directory, {
+  bearerToken: token,
+  loginUrl: gatewayBase,
+  currentOrgId,
+})
+```
+
+**demo 联调：** Sidebar「开始登录」模拟 Winex 已登录；凭据缓存在 `sessionStorage`（`agentrt:demoRestAuth`），刷新后对当前 session 懒补注入。生产嵌入应使用 `bearerToken`，勿硬编码密码。
+
+### 3.5 外部程序化发送
 
 当需要在组件外部触发与"用户点击发送"相同的效果时，使用 `onPromptSubmitReady`：
 
@@ -694,6 +799,8 @@ function onSubmit() {
 | `navigate` | `(path: string) => void` | `location.href` | 页内跳转 |
 | `getSessionBase` | `() => string` | `() => ""` | 自定义 API 基路径 |
 | `i18nDict` | `Record<string, string>` | — | 追加文案翻译 |
+| `restAuthBootstrap` | `RestAuthBootstrap \| () => ...` | — | 宿主 REST 登录上下文，session 切换/创建时自动注入 |
+| `onRestAuthRequired` | `(info: RestAuthRequiredInfo) => void` | — | session 未登录且无法自动注入时回调 |
 
 ### 界面展示
 

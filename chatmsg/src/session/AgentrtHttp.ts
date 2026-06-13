@@ -1,8 +1,16 @@
 const strip = (s: string | undefined): string | undefined => s?.trim() || undefined
 
-/** 相对同源的 `/agentrt` 代理前缀。 */
+let httpPrefixOverride: string | undefined
+
+/** 嵌入场景由 SessionPageView 等宿主设置 API 前缀（默认 `/agentrt`） */
+export function setAgentrtHttpPrefix(prefix: string): void {
+  const p = strip(prefix)
+  httpPrefixOverride = p || undefined
+}
+
+/** 相对同源的 AgentRT 代理前缀。 */
 export function getAgentrtHttpPrefix(): string {
-  return "/agentrt"
+  return httpPrefixOverride ?? "/agentrt"
 }
 
 export function withDirectory(url: string, directory: string): string {
@@ -84,4 +92,22 @@ export function readRestAuthDefaultsFromEnv(): RestAuthDefaults {
     hospitalSoid: strip(env.VITE_REST_AUTH_HOSPITAL_SOID) ?? "",
     hospitalAreaId: strip(env.VITE_REST_AUTH_HOSPITAL_AREA_ID) ?? "",
   }
+}
+
+/** Winex 同源 cookie 入站 | demo 弹窗 POST /rest_auth */
+export type RestAuthMode = "cookie" | "demo"
+
+export function readRestAuthModeFromEnv(): RestAuthMode {
+  const env = import.meta.env as { VITE_REST_AUTH_MODE?: string }
+  return env.VITE_REST_AUTH_MODE === "cookie" ? "cookie" : "demo"
+}
+
+export function isCookieRestAuthMode(): boolean {
+  return readRestAuthModeFromEnv() === "cookie"
+}
+
+/** cookie 模式下可选：本地联调 Bearer（生产由 Winex Set-Cookie，无需此项） */
+export function readRestAuthBearerFromEnv(): string {
+  const env = import.meta.env as { VITE_REST_AUTH_BEARER?: string }
+  return strip(env.VITE_REST_AUTH_BEARER) ?? ""
 }

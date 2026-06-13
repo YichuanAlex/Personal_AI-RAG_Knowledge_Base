@@ -37,6 +37,7 @@
         :show-turn-actions="false"
         user-id="1776648119377593"
         placeholder="随便问点什么..."
+        :on-session-created="onSessionCreated"
       />
     </div>
   </div>
@@ -54,6 +55,7 @@ import SessionPageView from "../src/embedded/SessionPageView.vue"
 import WelcomeView from "./welcome/WelcomeView.vue"
 import { useSessionList } from "./sidebar/useSidebar"
 import Sidebar from "./sidebar/Sidebar.vue"
+import { ensureSessionRestAuth } from "../src/session/restAuthInject"
 import "../src/runtime/theme/styles/ui-session.css"
 import "./app.css"
 import "./sidebar/sidebar.css"
@@ -141,6 +143,13 @@ const sessionList = useSessionList({
     window.location.href = path
   },
 })
+
+async function onSessionCreated(newSessionId: string) {
+  const dir = directory.value
+  if (dir) {
+    await ensureSessionRestAuth(newSessionId, dir)
+  }
+}
 </script>
 
 <script lang="ts">
