@@ -3,6 +3,12 @@ code: winning-winex-ipt-medical-pbc
 regFrom: winning-winex-ipt-medical-pbc
 instanceSerials: [154]
 gatewayPrefix: "/medical-archive-qc"
+gatewayPrefixes:
+  - /medical-archive-qc
+  - /medical-archive-report
+  - /ureport
+  - /medical-archive-adapter
+  - /mdm-medical-archive
 swaggerPath: /v2/api-docs
 summary: ""
 enabled: false

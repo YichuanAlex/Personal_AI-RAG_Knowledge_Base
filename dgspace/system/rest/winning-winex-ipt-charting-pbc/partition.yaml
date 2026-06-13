@@ -3,6 +3,9 @@ code: winning-winex-ipt-charting-pbc
 regFrom: winning-winex-ipt-charting-pbc
 instanceSerials: [152, 254, 1016155]
 gatewayPrefix: "/inpatient-charting"
+gatewayPrefixes:
+  - /inpatient-charting
+  - /charting-mdm
 swaggerPath: /v2/api-docs
 summary: ""
 enabled: false

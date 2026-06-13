@@ -3,6 +3,10 @@ code: winning-winex-ipt-pbc
 regFrom: winning-winex-ipt-pbc
 instanceSerials: [155, 252]
 gatewayPrefix: "/clinical-mdm-inpatient"
+gatewayPrefixes:
+  - /clinical-mdm-inpatient
+  - /inpatient-clinical
+  - /oncology
 swaggerPath: /v2/api-docs
 summary: ""
 enabled: false

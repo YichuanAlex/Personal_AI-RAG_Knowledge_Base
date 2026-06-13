@@ -3,6 +3,8 @@ code: winning-winex-his-middle-basic-aaio
 regFrom: winning-winex-his-middle-basic-aaio
 instanceSerials: [165, 259]
 gatewayPrefix: "/finance-hlc"
+gatewayPrefixes:
+  - /finance-hlc
 swaggerPath: /v2/api-docs
 summary: ""
 enabled: false

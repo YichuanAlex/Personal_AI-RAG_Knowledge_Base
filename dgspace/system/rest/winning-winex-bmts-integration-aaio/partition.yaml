@@ -3,6 +3,26 @@ code: winning-winex-bmts-integration-aaio
 regFrom: winning-winex-bmts-integration-aaio
 instanceSerials: [172, 255]
 gatewayPrefix: "/outpatient-mdm-api/mdm-gateway"
+gatewayPrefixes:
+  - /outpatient-mdm-api/mdm-gateway
+  - /mdm-gateway
+  - /applyform-mdm
+  - /mdm-cooperation
+  - /outpatient-mdm-api/mdm-cooperation
+  - /servicemanage-mdm
+  - /outpatient-mdm-api/cooperation-basic
+  - /cooperation-basic
+  - /inp/cooperation-basic
+  - /bos-biz-gateway
+  - /clinical-config
+  - /winning-winex-critical-report
+  - /aiqa/api
+  - /develop-base
+  - /outpatient-mdm-api/mdm-base
+  - /mdm-base
+  - /mras-admin
+  - /mdm-report
+  - /report
 swaggerPath: /v2/api-docs
 summary: ""
 enabled: false

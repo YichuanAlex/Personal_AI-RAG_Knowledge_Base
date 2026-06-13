@@ -3,6 +3,8 @@ code: winning-winex-finance-outp-aaio
 regFrom: winning-winex-finance-outp-aaio
 instanceSerials: [164, 262]
 gatewayPrefix: "/outp-finance-fee-basic"
+gatewayPrefixes:
+  - /outp-finance-fee-basic
 swaggerPath: /v2/api-docs
 summary: ""
 enabled: false

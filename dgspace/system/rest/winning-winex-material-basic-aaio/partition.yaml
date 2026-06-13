@@ -3,6 +3,11 @@ code: winning-winex-material-basic-aaio
 regFrom: winning-winex-material-basic-aaio
 instanceSerials: [166, 263]
 gatewayPrefix: "/material-out-patient-supply"
+gatewayPrefixes:
+  - /material-out-patient-supply
+  - /material-patient-supply
+  - /psi-pharmacy
+  - /ias-biz-material
 swaggerPath: /v2/api-docs
 summary: ""
 enabled: false

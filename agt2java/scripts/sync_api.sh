@@ -9,7 +9,11 @@
 # 环境变量:
 #   SPRING_PROFILES_ACTIVE   同 --profile，默认 local
 #   JAVA_OPTS                附加 JVM 参数
+#   REST_AUTH_USERNAME       可选：sync-gateway-prefix=true 时用于 nginx 路由同步
+#   REST_AUTH_PASSWORD       可选：同上
 #
+# Catalog 同步（Consul → Swagger）不需要登录凭据。
+# gatewayPrefix 为可选步骤，需同时设置 REST_AUTH_* 与 -Dagentrt.rest.sync.sync-gateway-prefix=true
 # 输出目录见 application-{profile}.properties 中 agentrt.dgspace.repo-root/system/rest
 set -euo pipefail
 

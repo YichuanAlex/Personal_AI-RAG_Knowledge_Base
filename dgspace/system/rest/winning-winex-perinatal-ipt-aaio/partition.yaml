@@ -3,6 +3,10 @@ code: winning-winex-perinatal-ipt-aaio
 regFrom: winning-winex-perinatal-ipt-aaio
 instanceSerials: [157]
 gatewayPrefix: "/inpat-perinatal"
+gatewayPrefixes:
+  - /inpat-perinatal
+  - /inpatient-mdm-api/inpat-perinatal
+  - /PerinatalReport
 swaggerPath: /v2/api-docs
 summary: ""
 enabled: false

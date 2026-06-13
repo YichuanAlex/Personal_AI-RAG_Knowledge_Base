@@ -3,6 +3,8 @@ code: winning-ias-biz-gateway-his-aaio
 regFrom: winning-ias-biz-gateway-his-aaio
 instanceSerials: [158, 258]
 gatewayPrefix: "/ias-biz-his"
+gatewayPrefixes:
+  - /ias-biz-his
 swaggerPath: /v2/api-docs
 summary: ""
 enabled: false

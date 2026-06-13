@@ -3,6 +3,42 @@ code: winning-winex-outpatient-aaio
 regFrom: winning-winex-outpatient-aaio
 instanceSerials: [62, 173]
 gatewayPrefix: "/outpat-finance"
+gatewayPrefixes:
+  - /outpat-finance
+  - /outpatient-mdm-api/outpat-finance
+  - /outpatient-mdm-api/outp-finance-fee
+  - /outp-finance-fee
+  - /outpatient-mdm-api/outpat-encounter
+  - /outp-encounter-mdm
+  - /outpat-execution
+  - /emergency-biz-gateway
+  - /encounter-component-outp
+  - /outpat
+  - /outpatient-mdm-api/outp-encounter-mdm
+  - /outpatient-mdm-api/clinical-mdm
+  - /outpatient-mdm-api/outp-clinical-mdm
+  - /outpat-encounter
+  - /outpat-biz-gateway
+  - /outpatient-mdm-api/outpatient-adapter
+  - /outpatient-mdm-api/outpat-execution
+  - /outpatient-mdm-api/outpat-knowledge
+  - /clinical-mdm
+  - /outpat-knowledge
+  - /outpatient-adapter
+  - /outpatient-mdm-api/outpat
+  - /outpat-execute
+  - /outpatient-mdm-api/outp-execute-mdm
+  - /outpatient-mdm-api/outpat-execute
+  - /outpatient-mdm-api/encounter-component
+  - /outpat-diagnosis
+  - /outpatient-mdm-api/outpat-diagnosis
+  - /encounter_component_outp
+  - /execute-mdm
+  - /outpatient-mdm-api/encounter_component
+  - /outp-execute-mdm
+  - /outpatient-mdm-api/execute-mdm
+  - /outpatient-mdm-api/outpat-biz-gateway
+  - /outp-clinical-mdm
 swaggerPath: /v2/api-docs
 summary: ""
 enabled: false

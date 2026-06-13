@@ -3,6 +3,11 @@ code: winning-winex-integration-pbc
 regFrom: winning-winex-integration-pbc
 instanceSerials: [170]
 gatewayPrefix: "/cooperation-integration"
+gatewayPrefixes:
+  - /cooperation-integration
+  - /fhir-outp
+  - /ias-integration
+  - /ias-interface
 swaggerPath: /v2/api-docs
 summary: ""
 enabled: false

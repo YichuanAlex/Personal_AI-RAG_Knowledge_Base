@@ -3,6 +3,21 @@ code: winning-winex-ipt-ward-pbc
 regFrom: winning-winex-ipt-ward-pbc
 instanceSerials: [156, 251]
 gatewayPrefix: "/inpatient-encounter"
+gatewayPrefixes:
+  - /inpatient-encounter
+  - /inp/encounter-component
+  - /encounter-nurse
+  - /inpatient-execution
+  - /execution-nurse
+  - /finance-nurse
+  - /inpatient-finance
+  - /inp/finance-component
+  - /material-nurse
+  - /material-execution-supply
+  - /inpatient-mdm-api/execute-mdm-inpatient
+  - /execute-mdm-inpatient
+  - /mdm-nurse
+  - /mobile-nurse
 swaggerPath: /v2/api-docs
 summary: ""
 enabled: false

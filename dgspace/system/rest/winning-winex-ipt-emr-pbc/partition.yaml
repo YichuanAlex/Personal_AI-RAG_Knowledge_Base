@@ -3,6 +3,10 @@ code: winning-winex-ipt-emr-pbc
 regFrom: winning-winex-ipt-emr-pbc
 instanceSerials: [153, 253]
 gatewayPrefix: "/inpatient-consultation"
+gatewayPrefixes:
+  - /inpatient-consultation
+  - /inpatient-clinicalnote
+  - /emr-mdm-ipt
 swaggerPath: /v2/api-docs
 summary: ""
 enabled: false

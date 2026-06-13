@@ -1,14 +1,29 @@
 apiVersion: agentrt.rest-partition/v1
 code: winning-winex-specialized-aaio
 regFrom: winning-winex-specialized-aaio
-instanceSerials: [1033378]
+instanceSerials: [186]
 gatewayPrefix: "/outpatient-mdm-api/outpat-encounter-mdt"
+gatewayPrefixes:
+  - /outpatient-mdm-api/outpat-encounter-mdt
+  - /outpat-encounter-mdt
+  - /outpatient-mdm-api/outpat-encounter-tcm
+  - /outpat-encounter-tcm
+  - /outpatient-mdm-api/PerinatalCare
+  - /PerinatalCare
+  - /stomatology
+  - /outpatient-mdm-api/stomatology-mdm
+  - /outpatient-mdm-api/stomatology
+  - /stomatology-mdm
 swaggerPath: /v2/api-docs
 summary: ""
 enabled: false
 consulServices:
+  - winning-bas-mdt-cis-outpatient
+  - winning-bas-mdt-opt-aaio
   - winning-bas-stomatology
+  - winning-bas-tcm-cis-outpatient
   - winning-hec-cis-external
+  - winning-winex-perinatal-opt-aaio
   - winning-winex-specialized-aaio
   - winning-winex-stomatology
   - winning-winex-stomatology-aaio

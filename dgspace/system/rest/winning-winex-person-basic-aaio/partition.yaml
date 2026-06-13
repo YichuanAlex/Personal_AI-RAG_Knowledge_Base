@@ -3,6 +3,23 @@ code: winning-winex-person-basic-aaio
 regFrom: winning-winex-person-basic-aaio
 instanceSerials: [232, 266]
 gatewayPrefix: "/inpatient-person"
+gatewayPrefixes:
+  - /inpatient-person
+  - /person-patient
+  - /outpat-person
+  - /outpatient-mdm-api/outpat-person
+  - /encounter-patient
+  - /rehabilitation-api
+  - /bos-biz-gateway-basic
+  - /inpatient-mdm-api/person-mdm
+  - /inp/person-mdm
+  - /outpatient-mdm-api/person-mdm
+  - /person-mdm
+  - /person-component
+  - /outpatient-mdm-api/person-component
+  - /inp/person-component
+  - /allergy-mdm
+  - /insurance-component
 swaggerPath: /v2/api-docs
 summary: ""
 enabled: false

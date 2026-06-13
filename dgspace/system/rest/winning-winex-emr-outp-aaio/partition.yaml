@@ -3,6 +3,8 @@ code: winning-winex-emr-outp-aaio
 regFrom: winning-winex-emr-outp-aaio
 instanceSerials: [185, 1006971]
 gatewayPrefix: "/inpatient-consultation"
+gatewayPrefixes:
+  - /inpatient-consultation
 swaggerPath: /v2/api-docs
 summary: ""
 enabled: false

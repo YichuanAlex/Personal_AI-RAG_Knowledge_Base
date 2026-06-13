@@ -351,21 +351,15 @@ class ExtendedConfigBinder {
         Object loginUrl = map.get("loginUrl");
         if (loginUrl == null) loginUrl = map.get("login_url");
         if (loginUrl instanceof String s) auth.setLoginUrl(s);
-        if (map.get("username") instanceof String s) auth.setUsername(s);
-        if (map.get("password") instanceof String s) auth.setPassword(s);
-        Object currentOrgId = map.get("currentOrgId");
-        if (currentOrgId == null) currentOrgId = map.get("current_org_id");
-        if (currentOrgId instanceof String s) auth.setCurrentOrgId(s);
-        Object orgName = map.get("orgName");
-        if (orgName == null) orgName = map.get("org_name");
-        if (orgName instanceof String s) auth.setOrgName(s);
-        Object hospitalSoid = map.get("hospitalSoid");
-        if (hospitalSoid == null) hospitalSoid = map.get("hospital_soid");
-        if (hospitalSoid == null) hospitalSoid = map.get("hospitalSOID");
-        if (hospitalSoid instanceof String s) auth.setHospitalSoid(s);
-        Object hospitalAreaId = map.get("hospitalAreaId");
-        if (hospitalAreaId == null) hospitalAreaId = map.get("hospital_area_id");
-        if (hospitalAreaId instanceof String s) auth.setHospitalAreaId(s);
+        bindRestAuthString(auth::setUsername, map.get("username"));
+        bindRestAuthString(auth::setPassword, map.get("password"));
+        bindRestAuthString(auth::setCurrentOrgId, map.get("currentOrgId") != null ? map.get("currentOrgId") : map.get("current_org_id"));
+        bindRestAuthString(auth::setOrgName, map.get("orgName") != null ? map.get("orgName") : map.get("org_name"));
+        bindRestAuthString(auth::setHospitalSoid,
+                map.get("hospitalSoid") != null ? map.get("hospitalSoid")
+                        : map.get("hospital_soid") != null ? map.get("hospital_soid") : map.get("hospitalSOID"));
+        bindRestAuthString(auth::setHospitalAreaId,
+                map.get("hospitalAreaId") != null ? map.get("hospitalAreaId") : map.get("hospital_area_id"));
         if (map.get("token") instanceof String s) auth.setToken(s);
         Object loginTimeout = map.get("loginTimeoutMs");
         if (loginTimeout == null) loginTimeout = map.get("login_timeout_ms");
@@ -373,6 +367,14 @@ class ExtendedConfigBinder {
         Object plaintext = map.get("plaintextCredentials");
         if (plaintext == null) plaintext = map.get("plaintext_credentials");
         if (plaintext instanceof Boolean b) auth.setPlaintextCredentials(b);
+    }
+
+    private static void bindRestAuthString(java.util.function.Consumer<String> setter, Object raw) {
+        if (raw instanceof String s) {
+            setter.accept(s);
+        } else if (raw instanceof Number n) {
+            setter.accept(String.valueOf(n));
+        }
     }
 
     @SuppressWarnings("unchecked")

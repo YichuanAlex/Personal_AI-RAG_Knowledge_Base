@@ -3,6 +3,9 @@ code: winning-winex-encounter-basic-aaio
 regFrom: winning-winex-encounter-basic-aaio
 instanceSerials: [159, 260]
 gatewayPrefix: "/schedule-outpatient"
+gatewayPrefixes:
+  - /schedule-outpatient
+  - /encounter-component
 swaggerPath: /v2/api-docs
 summary: ""
 enabled: false

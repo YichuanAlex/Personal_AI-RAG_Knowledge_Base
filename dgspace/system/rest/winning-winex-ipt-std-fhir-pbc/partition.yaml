@@ -3,6 +3,9 @@ code: winning-winex-ipt-std-fhir-pbc
 regFrom: winning-winex-ipt-std-fhir-pbc
 instanceSerials: [57]
 gatewayPrefix: "/fhir"
+gatewayPrefixes:
+  - /fhir
+  - /mdm-cooperation-public
 swaggerPath: /v2/api-docs
 summary: ""
 enabled: false

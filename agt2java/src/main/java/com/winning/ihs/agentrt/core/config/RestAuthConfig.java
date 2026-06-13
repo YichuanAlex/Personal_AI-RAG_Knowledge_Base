@@ -1,16 +1,16 @@
 package com.winning.ihs.agentrt.core.config;
 
-/** Rest 调用鉴权 — 对齐 MDT login / confusion_login，Token 可选 */
+/** Rest 登录参数模型 — 会话级 auth 与可选 sync-gateway 共用；JAR 默认不启用、不含租户默认值 */
 public class RestAuthConfig {
     private boolean enabled = false;
-    private boolean autoLogin = true;
-    private String loginUrl = "http://172.16.7.105/base";
+    private boolean autoLogin = false;
+    private String loginUrl = "";
     private String username = "";
     private String password = "";
-    private String currentOrgId = "993798";
-    private String orgName = "湖滨测试";
-    private String hospitalSoid = "991827";
-    private String hospitalAreaId = "993798";
+    private String currentOrgId = "";
+    private String orgName = "";
+    private String hospitalSoid = "";
+    private String hospitalAreaId = "";
     /** 静态 Bearer/access_token；非空时优先于 autoLogin */
     private String token = "";
     private int loginTimeoutMs = 15_000;

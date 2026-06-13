@@ -16,7 +16,8 @@ import java.util.Properties;
 /**
  * 命令行触发 REST Catalog 全量同步。
  * <pre>
- *   mvn -q compile exec:java -Dexec.mainClass=com.winning.ihs.agentrt.rest.sync.RestCatalogSyncRunner
+ *   mvn -q compile exec:java -Dexec.mainClass=com.winning.ihs.agentrt.rest.sync.RestCatalogSyncRunner \
+ *     -Dexec.args="--spring.profiles.active=local,rest-sync"
  * </pre>
  */
 public final class RestCatalogSyncRunner {
@@ -28,23 +29,14 @@ public final class RestCatalogSyncRunner {
     public static void main(String[] args) throws Exception {
         bootstrapConfig(args);
         AgentRTProp props = AgentRTProp.INSTANCE;
-        if (!RestCatalogSyncService.shouldSync(props)) {
-            System.err.println("Rest sync disabled: check rest.enabled, rest.sync.enabled, rest.consul");
-            System.exit(1);
-        }
         log.info("Rest catalog sync runner started");
         log.info("Consul: {}", props.getRest().getConsul().baseUrl());
         log.info("Output: {}/system/rest", props.getDgSpace().getRepoRoot());
 
-        if (props.getRest().getSync().isDiscoverPartitions()) {
-            int partitions = RestConsulPartitionDiscovery.discover(props);
-            log.info("Consul partition discovery done: {} partitions", partitions);
-        }
-        if (props.getRest().getSync().isSyncGatewayPrefix()) {
-            int prefixes = RestGatewayPrefixSync.apply(props);
-            log.info("Gateway prefix sync done: {} partition files updated", prefixes);
-        }
-        RestSwaggerCatalogSync.SyncSummary summary = new RestSwaggerCatalogSync(props).syncAll();
+        RestCatalogFullSync.Result result = RestCatalogFullSync.run(props);
+        log.info("Consul partition discovery done: {} partitions", result.partitionsDiscovered());
+        log.info("Gateway prefix sync done: {} partition files updated", result.gatewayPrefixesUpdated());
+        var summary = result.swagger();
         log.info("Swagger sync done: {}/{} partitions ok, index={}",
                 summary.okCount(), summary.totalCount(), summary.indexFile());
         System.out.println("OK " + summary.okCount() + "/" + summary.totalCount() + " partitions, index=" + summary.indexFile());
@@ -52,18 +44,28 @@ public final class RestCatalogSyncRunner {
 
     public static void bootstrapConfig(String[] args) throws Exception {
         StandardEnvironment env = new StandardEnvironment();
-        String profile = System.getProperty("spring.profiles.active", "local");
-        env.setActiveProfiles(profile);
+        String profiles = System.getProperty("spring.profiles.active", "local");
         mergeClasspathProperties(env, "application.properties");
-        mergeClasspathProperties(env, "application-" + profile + ".properties");
+        mergeProfiles(env, profiles);
         for (String arg : args) {
             if (arg.startsWith("--spring.profiles.active=")) {
-                profile = arg.substring("--spring.profiles.active=".length()).trim();
-                env.setActiveProfiles(profile);
-                mergeClasspathProperties(env, "application-" + profile + ".properties");
+                profiles = arg.substring("--spring.profiles.active=".length()).trim();
+                env.setActiveProfiles(profiles.split("\\s*,\\s*"));
+                mergeProfiles(env, profiles);
             }
         }
         AgentRTEnvironmentInitializer.applyAgentRtEnvironment(env);
+    }
+
+    private static void mergeProfiles(StandardEnvironment env, String profiles) throws Exception {
+        String[] parts = profiles.split("\\s*,\\s*");
+        env.setActiveProfiles(parts);
+        for (String profile : parts) {
+            if (profile == null || profile.isBlank()) {
+                continue;
+            }
+            mergeClasspathProperties(env, "application-" + profile.trim() + ".properties");
+        }
     }
 
     private static void mergeClasspathProperties(StandardEnvironment env, String resource) throws Exception {

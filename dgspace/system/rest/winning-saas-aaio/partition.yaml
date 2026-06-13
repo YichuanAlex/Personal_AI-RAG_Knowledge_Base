@@ -3,6 +3,8 @@ code: winning-saas-aaio
 regFrom: winning-saas-aaio
 instanceSerials: [175]
 gatewayPrefix: "/groupmanagement"
+gatewayPrefixes:
+  - /groupmanagement
 swaggerPath: /v2/api-docs
 summary: ""
 enabled: false

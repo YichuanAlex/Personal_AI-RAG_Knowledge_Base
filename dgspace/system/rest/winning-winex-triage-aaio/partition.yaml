@@ -3,6 +3,11 @@ code: winning-winex-triage-aaio
 regFrom: winning-winex-triage-aaio
 instanceSerials: [187]
 gatewayPrefix: "/triage-encounter"
+gatewayPrefixes:
+  - /triage-encounter
+  - /triage-call
+  - /triage-biz-gateway
+  - /encounter-mdm-triage
 swaggerPath: /v2/api-docs
 summary: ""
 enabled: false
