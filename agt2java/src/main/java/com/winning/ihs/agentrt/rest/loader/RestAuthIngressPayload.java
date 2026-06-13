@@ -1,7 +1,7 @@
 package com.winning.ihs.agentrt.rest.loader;
 
 /**
- * 从 HTTP Cookie / Header 解析出的 REST 登录快照（尚未写入 session）。
+ * 从 HTTP Cookie / Header 解析出的 REST 登录快照（仅写入内存 cache）。
  */
 public record RestAuthIngressPayload(
         String bearerToken,

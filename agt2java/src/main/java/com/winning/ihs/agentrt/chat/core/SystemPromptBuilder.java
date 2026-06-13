@@ -116,6 +116,7 @@ public class SystemPromptBuilder {
         sb.append(buildAvatarConflictPolicyBlock(agent));
         sb.append(buildMcpUsageBlock());
         sb.append(buildRestUsageBlock());
+        sb.append(buildRestContextBlock());
 
         if (extraSystemPrompt != null && !extraSystemPrompt.isBlank()) {
             sb.append("\n\n<patient-context>\n").append(extraSystemPrompt).append("\n</patient-context>");
@@ -249,6 +250,32 @@ public class SystemPromptBuilder {
                 + "Akso REST catalog loaded (~" + restToolCount + " operations). Tools use {partition}__{group}__{operationId}.\n"
                 + "Invoke tool_key directly, or use rest_status for health.\n"
                 + "</rest_tools>";
+    }
+
+    /** REST 登录上下文 — 自动注入 userCode、orgName、hospitalSoid 等租户字段，不含 token */
+    static String buildRestContextBlock() {
+        com.winning.ihs.agentrt.rest.loader.SessionRestAuthContext ctx = SessionRestAuthGate.currentContext();
+        if (ctx == null || !ctx.hasValidAuth()) {
+            return "";
+        }
+        StringBuilder sb = new StringBuilder("\n\n<rest-context>\n");
+        if (!ctx.getUserCode().isBlank()) {
+            sb.append("  userCode: ").append(ctx.getUserCode()).append("\n");
+        }
+        if (!ctx.getOrgName().isBlank()) {
+            sb.append("  orgName: ").append(ctx.getOrgName()).append("\n");
+        }
+        if (!ctx.getCurrentOrgId().isBlank()) {
+            sb.append("  currentOrgId: ").append(ctx.getCurrentOrgId()).append("\n");
+        }
+        if (!ctx.getHospitalSoid().isBlank()) {
+            sb.append("  hospitalSoid: ").append(ctx.getHospitalSoid()).append("\n");
+        }
+        if (!ctx.getHospitalAreaId().isBlank()) {
+            sb.append("  hospitalAreaId: ").append(ctx.getHospitalAreaId()).append("\n");
+        }
+        sb.append("</rest-context>");
+        return sb.toString();
     }
 
     private static String buildAgentIdentityGuard(String agentName) {

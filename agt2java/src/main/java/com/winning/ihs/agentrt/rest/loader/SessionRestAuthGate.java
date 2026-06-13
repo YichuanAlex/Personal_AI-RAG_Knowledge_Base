@@ -5,7 +5,7 @@ import com.winning.ihs.agentrt.core.config.AgentRTProp;
 
 /**
  * 判断当前会话是否可向 LLM 暴露 REST 工具。
- * 必须：rest.enabled + catalog 存在 + 该 session 已持久化登录。
+ * 必须：rest.enabled + catalog 存在 + 该 session 已登录（内存 cache）。
  */
 public final class SessionRestAuthGate {
 
