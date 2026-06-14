@@ -16,13 +16,23 @@ import java.util.List;
 public class L7HeuristicReranker implements L7Reranker {
 
     private final L4KeywordOverlapScorer overlapScorer;
+    private final L1Tokenizer tokenizer;
 
     public L7HeuristicReranker() {
-        this(new L4KeywordOverlapScorer());
+        this(new L4KeywordOverlapScorer(), null);
     }
 
     public L7HeuristicReranker(L4KeywordOverlapScorer overlapScorer) {
+        this(overlapScorer, null);
+    }
+
+    public L7HeuristicReranker(L1Tokenizer tokenizer) {
+        this(new L4KeywordOverlapScorer(), tokenizer);
+    }
+
+    public L7HeuristicReranker(L4KeywordOverlapScorer overlapScorer, L1Tokenizer tokenizer) {
         this.overlapScorer = overlapScorer;
+        this.tokenizer = tokenizer;
     }
 
     @Override
@@ -31,7 +41,12 @@ public class L7HeuristicReranker implements L7Reranker {
             return results != null ? results : List.of();
         }
 
-        List<String> tokens = query != null ? List.of(query.toLowerCase().split("\\s+")) : List.of();
+        List<String> tokens;
+        if (tokenizer != null && query != null) {
+            tokens = tokenizer.tokenize(query);
+        } else {
+            tokens = query != null ? List.of(query.toLowerCase().split("\\s+")) : List.of();
+        }
 
         List<SearchResult> reranked = new ArrayList<>();
         for (SearchResult r : results) {

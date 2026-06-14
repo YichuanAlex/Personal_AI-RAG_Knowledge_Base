@@ -42,15 +42,15 @@ public class L4WeightedFieldScorer implements L4Scorer {
             if (fieldValue == null || fieldValue.isEmpty()) continue;
             String fieldLower = fieldValue.toLowerCase();
 
-            // 完整查询匹配（字段包含整个查询文本）→ 双倍权重
-            if (!queryLower.isEmpty() && fieldLower.contains(queryLower)) {
+            // 完整查询匹配（字段包含整个查询文本且词边界命中）→ 双倍权重
+            if (!queryLower.isEmpty() && tokenMatchesField(fieldLower, queryLower)) {
                 total += fc.weight * 2;
             }
 
-            // 逐 token 匹配
+            // 逐 token 匹配（词边界匹配，避免子串误命中）
             for (String token : tokensLower) {
                 if (token.isEmpty()) continue;
-                if (fieldLower.contains(token)) {
+                if (tokenMatchesField(fieldLower, token)) {
                     total += fc.weight;
                 }
             }
@@ -69,6 +69,25 @@ public class L4WeightedFieldScorer implements L4Scorer {
 
     public static Builder builder() {
         return new Builder();
+    }
+
+    /**
+     * 词边界匹配 — 避免子串误匹配（如 token "get" 匹配字段 "target"）。
+     */
+    private boolean tokenMatchesField(String fieldLower, String token) {
+        int idx = fieldLower.indexOf(token);
+        while (idx >= 0) {
+            boolean leftBoundary = idx == 0 || !isWordChar(fieldLower.charAt(idx - 1));
+            int end = idx + token.length();
+            boolean rightBoundary = end >= fieldLower.length() || !isWordChar(fieldLower.charAt(end));
+            if (leftBoundary && rightBoundary) return true;
+            idx = fieldLower.indexOf(token, idx + 1);
+        }
+        return false;
+    }
+
+    private static boolean isWordChar(char c) {
+        return Character.isLetterOrDigit(c);
     }
 
     private record FieldConfig(String name, Function<SearchDocument, String> extractor, double weight) {}

@@ -36,12 +36,13 @@ public class L2QueryExpander {
         String queryLower = query != null ? query.toLowerCase().trim() : "";
         if (!queryLower.isEmpty()) {
             List<String> safeTokens = baseTokens != null ? baseTokens : List.<String>of();
-            expanded.addAll(dictionary.expandPhrases(queryLower));
+            List<String> phraseTokens = dictionary.expandPhrases(queryLower);
+            expanded.addAll(phraseTokens);
             for (String token : safeTokens) {
                 expanded.addAll(dictionary.expandToken(token));
             }
-            // 对短语替换后的完整 query 再拆词（捕获 multi-word 英文扩展）
-            for (String phraseToken : dictionary.expandPhrases(queryLower)) {
+            // 对短语扩展结果再拆词（捕获 multi-word 英文扩展）
+            for (String phraseToken : phraseTokens) {
                 for (String part : phraseToken.split("\\s+")) {
                     if (!part.isBlank()) expanded.add(part.trim());
                 }

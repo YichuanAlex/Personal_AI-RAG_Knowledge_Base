@@ -34,7 +34,7 @@ public class SearchEngine {
     private final L1Tokenizer tokenizer;
     private final L4Scorer scorer;
     private final SearchPipeline pipeline;
-    private L3InvertedIndex invertedIndex;
+    private volatile L3InvertedIndex invertedIndex;
 
     private SearchEngine(L1Tokenizer tokenizer, L4Scorer scorer, SearchPipeline pipeline) {
         this.tokenizer = tokenizer;
@@ -53,10 +53,17 @@ public class SearchEngine {
      * 搜索文档。
      */
     public List<SearchResult> search(String query, List<SearchDocument> documents, int topK) {
-        if (invertedIndex == null && documents != null) {
-            index(documents);
+        L3InvertedIndex localIndex = invertedIndex;
+        if (localIndex == null && documents != null) {
+            synchronized (this) {
+                localIndex = invertedIndex;
+                if (localIndex == null) {
+                    localIndex = L0IndexBuilder.build(documents, tokenizer);
+                    invertedIndex = localIndex;
+                }
+            }
         }
-        return pipeline.searchByFields(query, documents, scorer, invertedIndex, topK);
+        return pipeline.searchByFields(query, documents, scorer, localIndex, topK);
     }
 
     public L1Tokenizer getTokenizer() {

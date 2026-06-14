@@ -28,17 +28,17 @@ Query → L0 IndexBuild → L1 Tokenize → L2 Expand
 
 | Strategy | Hit@1 | MRR | NDCG@K | Recall@K | ZeroRate | P@K | p95(ms) | SearchScore |
 |----------|-------|-----|--------|----------|----------|-----|---------|----------|
-| P2-Jieba-Expand-FullScan | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 | 0.39 | 0.1 | **1.000** |
-| P3-Jieba-Expand-Union | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 | 0.40 | 0.0 | **1.000** |
-| P6-Jieba-Expand-HybridRRF | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 | 0.40 | 0.0 | **1.000** |
+| P2-Jieba-Expand-FullScan | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 | 0.40 | 0.1 | **1.000** |
+| P3-Jieba-Expand-Union | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 | 0.40 | 0.1 | **1.000** |
+| P6-Jieba-Expand-HybridRRF | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 | 0.40 | 0.1 | **1.000** |
 | P9-Legacy-Expand-Union | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 | 0.40 | 0.0 | **1.000** |
-| P-OPT | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 | 0.40 | 0.1 | **1.000** |
-| P5-Jieba-Expand-BM25 | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 | 0.40 | 0.1 | **0.999** |
+| P-OPT | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 | 0.40 | 0.0 | **1.000** |
+| P5-Jieba-Expand-BM25 | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 | 0.40 | 0.6 | **0.999** |
 | P7-Jieba-Expand-HybridRerank | 1.00 | 1.00 | 0.99 | 1.00 | 0.00 | 0.40 | 0.1 | **0.999** |
 | P4-Jieba-Expand-Intersect | 1.00 | 1.00 | 0.90 | 1.00 | 0.00 | 1.00 | 0.0 | **0.984** |
-| P1-Jieba-FullScan | 0.70 | 0.70 | 0.70 | 0.70 | 0.30 | 0.33 | 0.1 | **0.715** |
-| P8-Jieba-Union-NoExpand | 0.70 | 0.70 | 0.70 | 0.70 | 0.30 | 0.35 | 0.0 | **0.715** |
-| P0-Legacy-FullScan | 0.60 | 0.60 | 0.60 | 0.60 | 0.40 | 0.30 | 0.1 | **0.620** |
+| P0-Legacy-FullScan | 0.60 | 0.60 | 0.60 | 0.60 | 0.40 | 0.31 | 0.1 | **0.620** |
+| P1-Jieba-FullScan | 0.60 | 0.60 | 0.60 | 0.60 | 0.40 | 0.31 | 0.2 | **0.620** |
+| P8-Jieba-Union-NoExpand | 0.60 | 0.60 | 0.60 | 0.60 | 0.40 | 0.31 | 0.0 | **0.620** |
 
 ## Production Default (P-OPT)
 
@@ -51,7 +51,7 @@ Fixed production pipeline: **P-OPT** (same config as P3-Jieba-Expand-Union)
 | NDCG@K | 1.00 |
 | ZeroRate | 0.00 |
 | SearchScore | **1.000** |
-| p95 (ms) | 0.1 |
+| p95 (ms) | 0.0 |
 
 > Matrix best: **P2-Jieba-Expand-FullScan** (SearchScore=1.000). CI binds to P-OPT for stability.
 
