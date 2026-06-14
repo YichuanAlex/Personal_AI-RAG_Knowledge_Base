@@ -39,6 +39,30 @@ public enum MemoryType {
         return longTerm ? 0.001 : 0.01;
     }
 
+    // --- 向后兼容旧 API ---
+
+    /** @deprecated use decayLambda() */
+    public double getLambda() {
+        return decayLambda();
+    }
+
+    /** @deprecated 新模型无 category 概念，返回 name() 作为兼容 */
+    public String getCategory() {
+        return isUserLevel() ? "USER" : "PROJECT";
+    }
+
+    /** @deprecated 新模型无 subType 概念 */
+    public boolean isSubType() {
+        return false;
+    }
+
+    // 旧枚举值别名 → 映射到新枚举
+    public static final MemoryType USER_IDENTITY = IDENTITY;
+    public static final MemoryType USER_PREFERENCE = PREFERENCE;
+    public static final MemoryType EMOTION = PREFERENCE; // 最接近的映射
+    public static final MemoryType PROJECT_FACT = PROJECT_JOURNAL; // 最接近的映射
+    public static final MemoryType USER = IDENTITY; // category 常量兼容
+
     private static final Set<MemoryType> USER_LEVEL_TYPES = Set.of(IDENTITY, PREFERENCE, PRACTICE);
 
     public static MemoryType fromString(String s) {

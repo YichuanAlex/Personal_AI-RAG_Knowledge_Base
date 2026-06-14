@@ -17,9 +17,12 @@ public class MemoryConfig {
     public JobsConfig getJobs() { return jobs; }
 
     public static class EmbeddingConfig {
+        private boolean enabled = false;
         private String model = "bge-m3";
         private int dimension = 1024;
         private String endpoint = "http://localhost:8090/embedding";
+        public boolean isEnabled() { return enabled; }
+        public void setEnabled(boolean enabled) { this.enabled = enabled; }
         public String getModel() { return model; }
         public int getDimension() { return dimension; }
         public String getEndpoint() { return endpoint; }
@@ -78,6 +81,7 @@ public class MemoryConfig {
         private int lessonCapPerDay = 3;
         private double extractionSimilarityThreshold = 0.9;
         public boolean isEnabled() { return enabled; }
+        public void setEnabled(boolean enabled) { this.enabled = enabled; }
         public String getInterval() { return interval; }
         public String getSessionWindow() { return sessionWindow; }
         public int getMaxSessionsPerRun() { return maxSessionsPerRun; }
@@ -97,6 +101,7 @@ public class MemoryConfig {
         private int minEntriesToConsolidate = 3;
         private double relevanceThreshold = 0.5;
         public boolean isEnabled() { return enabled; }
+        public void setEnabled(boolean enabled) { this.enabled = enabled; }
         public String getCron() { return cron; }
         public int getMinShortTermEntries() { return minShortTermEntries; }
         public int getMinIntervalHours() { return minIntervalHours; }
@@ -113,6 +118,7 @@ public class MemoryConfig {
         private int deleteArchivedAgeDays = 180;
         private double deduplicationThreshold = 0.95;
         public boolean isEnabled() { return enabled; }
+        public void setEnabled(boolean enabled) { this.enabled = enabled; }
         public String getCron() { return cron; }
         public double getArchiveConfidenceThreshold() { return archiveConfidenceThreshold; }
         public int getArchiveMinAgeDays() { return archiveMinAgeDays; }

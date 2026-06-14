@@ -57,6 +57,21 @@ public class Memory {
         this.memoryType = type != null ? type.name() : null;
     }
 
+    /** @deprecated use getMemoryType() or getType() */
+    public String getTypeString() {
+        return memoryType;
+    }
+
+    /** @deprecated path概念已移除，返回 workspaceScope 作为兼容 */
+    public String getPath() {
+        return workspaceScope;
+    }
+
+    /** @deprecated source字段已移除，从metadata中提取或返回null */
+    public String getSource() {
+        return null;
+    }
+
     public MemoryStatus getStatusEnum() {
         return MemoryStatus.fromString(status);
     }

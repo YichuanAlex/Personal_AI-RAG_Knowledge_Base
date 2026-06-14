@@ -29,7 +29,10 @@ public class AuditLog {
     public void logAsync(AuditRecord record) {
         if (memoryMapper != null) {
             try {
-                memoryMapper.insertAuditLog(record);
+                memoryMapper.insertAuditLog(
+                    record.getOperation(), record.getDirectory(), record.getUserId(),
+                    record.getPath(), record.getSource(), record.getConfidence(),
+                    record.getContentSnippet(), record.getTimestampFormatted());
             } catch (Exception e) {
                 log.warn("AuditLog DB write failed, falling back to memory: {}", e.getMessage());
                 inMemoryRecords.add(record);
@@ -41,13 +44,7 @@ public class AuditLog {
 
     /** 查询审计记录 — 按userId */
     public List<AuditRecord> queryByUserId(String userId) {
-        if (memoryMapper != null) {
-            try {
-                return memoryMapper.queryAuditLogByUserId(userId);
-            } catch (Exception e) {
-                // fallback to in-memory
-            }
-        }
+        // TODO: migrate to new memory API — queryAuditLogByUserId removed from MemoryMapper
         return inMemoryRecords.stream()
             .filter(r -> r.getUserId().equals(userId))
             .toList();
@@ -55,13 +52,7 @@ public class AuditLog {
 
     /** 查询审计记录 — 按path */
     public List<AuditRecord> queryByPath(String path) {
-        if (memoryMapper != null) {
-            try {
-                return memoryMapper.queryAuditLogByPath(path);
-            } catch (Exception e) {
-                // fallback to in-memory
-            }
-        }
+        // TODO: migrate to new memory API — queryAuditLogByPath removed from MemoryMapper
         return inMemoryRecords.stream()
             .filter(r -> r.getPath().equals(path))
             .toList();

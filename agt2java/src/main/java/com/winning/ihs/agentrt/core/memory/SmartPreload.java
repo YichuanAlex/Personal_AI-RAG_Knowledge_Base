@@ -24,11 +24,14 @@ public class SmartPreload {
             .collect(Collectors.toList());
     }
 
-    /** 去重 — 移除 alreadySurfaced 中已出现过的 path */
+    /** 去重 — 移除 alreadySurfaced 中已出现过的 id */
     public static List<Memory> dedup(List<Memory> candidates, List<String> alreadySurfaced) {
         if (alreadySurfaced == null || alreadySurfaced.isEmpty()) return candidates;
         return candidates.stream()
-            .filter(m -> !alreadySurfaced.contains(m.getPath()))
+            .filter(m -> {
+                String key = m.getId() != null ? m.getId().toString() : "";
+                return !alreadySurfaced.contains(key);
+            })
             .collect(Collectors.toList());
     }
 
@@ -49,11 +52,12 @@ public class SmartPreload {
         int charBudget = tokenBudget * 3; // rough char-to-token ratio
 
         for (Memory m : entries) {
-            String type = m.getTypeString() != null ? m.getTypeString() : "PROJECT_FACT";
+            String type = m.getMemoryType() != null ? m.getMemoryType() : "PROJECT_JOURNAL";
             double conf = ConfidenceCalculator.decay(m);
 
             String annotation = "[" + type + ", conf=" + String.format("%.2f", conf) + "]";
-            String entry = "- " + annotation + " [" + m.getPath() + "] " + m.getContent() + "\n";
+            String scope = m.getWorkspaceScope() != null ? m.getWorkspaceScope() : "";
+            String entry = "- " + annotation + " [" + scope + "] " + m.getContent() + "\n";
 
             if (estimatedChars + entry.length() > charBudget) break;
             sb.append(entry);

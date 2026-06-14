@@ -29,11 +29,12 @@ public class HybridSearchPipeline {
         double tWeight = opts != null ? opts.getTextWeight() : 0.3;
 
         for (Memory m : vectorResults) {
-            dedupMap.put(m.getPath(), m);
+            dedupMap.put(m.getId() != null ? m.getId().toString() : String.valueOf(m.hashCode()), m);
         }
         for (Memory m : textResults) {
-            if (!dedupMap.containsKey(m.getPath())) {
-                dedupMap.put(m.getPath(), m);
+            String key = m.getId() != null ? m.getId().toString() : String.valueOf(m.hashCode());
+            if (!dedupMap.containsKey(key)) {
+                dedupMap.put(key, m);
             }
         }
 

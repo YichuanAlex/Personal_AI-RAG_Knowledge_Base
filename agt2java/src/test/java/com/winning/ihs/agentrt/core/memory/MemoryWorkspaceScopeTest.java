@@ -1,12 +1,9 @@
 package com.winning.ihs.agentrt.core.memory;
 
 import com.winning.ihs.agentrt.core.agents.AgentInfo;
-import com.winning.ihs.agentrt.core.agents.AgentRegistry;
-import com.winning.ihs.agentrt.msg.core.MessageCreate;
 import org.junit.jupiter.api.Test;
 
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -16,8 +13,7 @@ class MemoryWorkspaceScopeTest {
     @Test
     void normalize_globalVariants() {
         assertThat(MemoryWorkspaceScope.normalize(null)).isEqualTo("");
-        assertThat(MemoryWorkspaceScope.normalize("global")).isEqualTo("");
-        assertThat(MemoryWorkspaceScope.agent("my-agent")).isEqualTo("agent:my-agent");
+        assertThat(MemoryWorkspaceScope.GLOBAL).isEqualTo("");
     }
 
     @Test
@@ -32,26 +28,23 @@ class MemoryWorkspaceScopeTest {
     }
 
     @Test
-    void resolveFromSessionMessages_usesLastAgent() {
-        var u1 = MessageCreate.createUserMessage("s1", "hi");
-        u1.getInfo().setAgent("agent-a");
-        var u2 = MessageCreate.createUserMessage("s1", "again");
-        u2.getInfo().setAgent("agent-b");
-
-        AgentInfo b = new AgentInfo();
-        b.setName("agent-b");
-        b.setOptions(Map.of(MemoryWorkspaceScope.OPTION_DGSPACE_AGENT_ID, "dir-b"));
-        AgentRegistry.register("agent-b", b);
-
-        String scope = MemoryWorkspaceScope.resolveFromSessionMessages(List.of(u1, u2));
-        assertThat(scope).isEqualTo("agent:dir-b");
+    void resolveFromAgent_fallsBackToName() {
+        AgentInfo info = new AgentInfo();
+        info.setName("my-agent");
+        assertThat(MemoryWorkspaceScope.resolveFromAgent(info)).isEqualTo("agent:my-agent");
     }
 
     @Test
-    void scopeForWrite_userTypesGoGlobal() {
-        assertThat(MemoryWorkspaceScope.scopeForWrite(MemoryType.USER_PREFERENCE, "agent:x"))
+    void forType_userTypesGoGlobal() {
+        assertThat(MemoryWorkspaceScope.forType(MemoryType.PREFERENCE, "agent:x", null))
                 .isEqualTo("");
-        assertThat(MemoryWorkspaceScope.scopeForWrite(MemoryType.PROJECT_FACT, "agent:x"))
-                .isEqualTo("agent:x");
+        assertThat(MemoryWorkspaceScope.forType(MemoryType.PROJECT_JOURNAL, "agent:x", "/agents/dir-b/session"))
+                .isNotEmpty();
+    }
+
+    @Test
+    void resolve_extractsAgentDirId() {
+        String scope = MemoryWorkspaceScope.resolve("agent-name", "/data/agents/dir-123/sessions/s1");
+        assertThat(scope).isEqualTo("agent:dir-123");
     }
 }

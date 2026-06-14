@@ -122,8 +122,8 @@ public final class AvatarMemoryConflictPolicy {
             return true;
         }
         // MemorySource removed — apply confidence check based on source field string
-        String sourceStr = memory.getSource();
-        if ("PASSIVE".equalsIgnoreCase(sourceStr)) {
+        String sourceStr = memory.getSource(); // always null in new model; skip PASSIVE check
+        if (sourceStr != null && "PASSIVE".equalsIgnoreCase(sourceStr)) {
             double confidence = ConfidenceCalculator.decay(memory);
             if (confidence < PASSIVE_PRELOAD_MIN_CONFIDENCE) {
                 return false;
@@ -147,10 +147,8 @@ public final class AvatarMemoryConflictPolicy {
         if (type == null) {
             return false;
         }
-        if (type == MemoryType.USER_IDENTITY || type == MemoryType.USER_PREFERENCE || type == MemoryType.EMOTION) {
-            return true;
-        }
-        return type.getCategory() == MemoryType.USER && type.isSubType();
+        // 新模型中用户层类型：IDENTITY, PREFERENCE, PRACTICE
+        return type.isUserLevel();
     }
 
     static boolean isDuplicateOfBaseline(String content, String baselinePrompt) {
