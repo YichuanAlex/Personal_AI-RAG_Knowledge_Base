@@ -116,7 +116,7 @@ public final class SearchPipelineMatrix {
                 .indexFallbackFullScan(true);
 
         if (expand) {
-            pipeBuilder.queryExpander(L2QueryExpander.defaults());
+            pipeBuilder.queryExpander(expanderForPreset(preset));
         } else {
             pipeBuilder.noQueryExpansion();
         }
@@ -155,6 +155,15 @@ public final class SearchPipelineMatrix {
                 L3InvertedIndex index = indexHolder != null ? indexHolder.value : null;
                 return pipeline.search(query, null, corpus, topK, null, bm25Ref, field, index);
             }
+        };
+    }
+
+    private static L2QueryExpander expanderForPreset(SearchStrategies.Preset preset) {
+        return switch (preset) {
+            case CLI -> L2QueryExpander.forTool();
+            case REST -> L2QueryExpander.forRest();
+            case SKILL -> L2QueryExpander.forSkill();
+            default -> L2QueryExpander.forMcp();
         };
     }
 

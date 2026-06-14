@@ -23,7 +23,7 @@ class SearchBenchTest {
     @Test
     void goldenDatasetLoaderParsesYaml() {
         EvalDataset dataset = new GoldenDatasetLoader()
-                .loadFromClasspath("find/bench/mcp.golden.yaml");
+                .loadFromClasspath(GoldenDatasetLoader.MCP_GOLDEN_CLASSPATH);
 
         assertThat(dataset.scenario()).isEqualTo("mcp");
         assertThat(dataset.corpus()).hasSizeGreaterThanOrEqualTo(8);
@@ -62,7 +62,7 @@ class SearchBenchTest {
 
     @Test
     void runMcpBenchmarkProducesReport() {
-        EvalReport report = SearchBench.runClasspath("find/bench/mcp.golden.yaml");
+        EvalReport report = SearchBench.runClasspath(GoldenDatasetLoader.MCP_GOLDEN_CLASSPATH);
 
         assertThat(report.strategyResults()).hasSize(5);
         assertThat(report.best()).isNotNull();
@@ -81,7 +81,7 @@ class SearchBenchTest {
     @Test
     void hybridShouldBeatOrMatchFieldOnExactQueries() {
         EvalDataset dataset = new GoldenDatasetLoader()
-                .loadFromClasspath("find/bench/mcp.golden.yaml");
+                .loadFromClasspath(GoldenDatasetLoader.MCP_GOLDEN_CLASSPATH);
         EvalRunner runner = new EvalRunner();
 
         EvalMetrics a1 = runner.evaluate(

@@ -40,7 +40,7 @@ public class PipelineEvalReporter {
         sb.append("|-------|-------------|\n");
         sb.append("| L0 IndexBuild | L0IndexBuilder + L1 tokenizer |\n");
         sb.append("| L1 Tokenize | L1CompositeTokenizer + L1JiebaTokenizer |\n");
-        sb.append("| L2 Expand | L2QueryExpander + tool-search.yaml |\n");
+        sb.append("| L2 Expand | L2QueryExpander + finder/{rest,mcp,tool,skill}.yaml |\n");
         sb.append("| L3 Recall | L3InvertedIndex.union + fallback 全量 |\n");
         sb.append("| L4 Rank | L4WeightedFieldScorer (场景 preset) |\n");
         sb.append("| L5 Merge | L5MergeStrategy |\n");

@@ -289,20 +289,24 @@ public class SearchEngine {
         public Builder optimalPipeline() { return this; }
 
         public Builder mcpPreset() {
+            queryExpander(L2QueryExpander.forMcp());
             scorerBuilder.mapField("name", 3.0).mapField("description", 2.0)
                     .mapField("schema", 1.0).phraseBonus(5.0);
             return this;
         }
         public Builder cliPreset() {
+            queryExpander(L2QueryExpander.forTool());
             scorerBuilder.mapField("name", 3.0).mapField("description", 2.0).mapField("schema", 1.0);
             return this;
         }
         public Builder restPreset() {
+            queryExpander(L2QueryExpander.forRest());
             scorerBuilder.mapField("operationId", 3.0).mapField("description", 2.0)
                     .mapField("path", 1.5).mapField("tag", 1.0);
             return this;
         }
         public Builder skillPreset() {
+            queryExpander(L2QueryExpander.forSkill());
             scorerBuilder.mapField("name", 3.0).mapField("tags", 2.5).mapField("description", 1.5);
             return this;
         }

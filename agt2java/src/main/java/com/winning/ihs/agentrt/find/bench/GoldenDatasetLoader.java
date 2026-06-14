@@ -13,11 +13,14 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Golden Dataset YAML 加载器。
+ * Golden Dataset YAML 加载器（测试/压测用）。
  * <p>
- * 资源路径示例：{@code find/bench/mcp.golden.yaml}
+ * 资源位于 {@code src/test/resources}，仅测试 classpath 可见。
  */
 public class GoldenDatasetLoader {
+
+    /** MCP 检索 golden 集 — {@code src/test/resources/finder/bench/mcp.golden.yaml} */
+    public static final String MCP_GOLDEN_CLASSPATH = "finder/bench/mcp.golden.yaml";
 
     private final Yaml yaml = new Yaml();
 

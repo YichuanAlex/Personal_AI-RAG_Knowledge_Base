@@ -45,6 +45,28 @@ public class RestToolService {
     @PostConstruct
     public void init() {
         reload();
+        warmUpSearchIndexesAsync();
+    }
+
+    /** 后台预建全部分区检索索引，避免用户首次 rest_search 承担冷启动 */
+    private void warmUpSearchIndexesAsync() {
+        if (!catalogPresent || !props().isRestEnabled()) {
+            return;
+        }
+        Thread warmup = new Thread(() -> {
+            long started = System.nanoTime();
+            try {
+                ensureAllIndexed();
+                log.info("Rest search index warmup done: {} partitions, {} operations, {}ms",
+                        searchIndexByPartition.size(),
+                        operationByKey.size(),
+                        (System.nanoTime() - started) / 1_000_000);
+            } catch (Exception e) {
+                log.warn("Rest search index warmup failed: {}", e.getMessage());
+            }
+        }, "rest-index-warmup");
+        warmup.setDaemon(true);
+        warmup.start();
     }
 
     public synchronized void reload() {

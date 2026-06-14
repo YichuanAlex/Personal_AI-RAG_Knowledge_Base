@@ -137,7 +137,7 @@ public final class ProductionSearchStressBench {
                         + " 条但无验证 case，需补 query 生成规则或同义词。");
             } else if (opt.hitAt1() < 0.85 || opt.zeroRate() > 0.15) {
                 items.add("- **" + r.label() + "**: Hit@1=" + fmt(opt.hitAt1())
-                        + " / 零结果=" + fmt(opt.zeroRate()) + "，建议补 `tool-search.yaml` 同义词或场景 L4Scorer 字段权重。");
+                        + " / 零结果=" + fmt(opt.zeroRate()) + "，建议补 `finder/*.yaml` 同义词或场景 L4Scorer 字段权重。");
             } else if (opt.searchP95Ms() > 20) {
                 items.add("- **" + r.label() + "**: p95=" + fmt(opt.searchP95Ms()) + "ms，corpus="
                         + r.dataset().corpus().size() + "，关注索引构建与全量扫描。");

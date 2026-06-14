@@ -23,6 +23,7 @@ import java.util.regex.Pattern;
 public final class GoldenCaseGenerator {
 
     private static final Pattern LEADING_ID = Pattern.compile("^\\d{4}-\\d+-\\d+[:：]\\s*");
+    private static final Pattern NUMERIC_OP_ID = Pattern.compile("\\d{4}-\\d+-\\d+(?:_\\d+)?");
     private static final Pattern CHINESE_RUN = Pattern.compile("[\\u4e00-\\u9fff][\\u4e00-\\u9fff\\w]{1,40}");
 
     private GoldenCaseGenerator() {}
@@ -32,11 +33,52 @@ public final class GoldenCaseGenerator {
         Set<String> out = new LinkedHashSet<>();
         addCandidate(out, extractChineseQuery(op.summary()));
         addCandidate(out, extractChineseQuery(op.description()));
+        addCandidate(out, fullCleanedText(op.summary()));
+        addCandidate(out, fullCleanedText(op.description()));
+        addCandidate(out, extractNumericId(op.summary()));
         addCandidate(out, englishFromOperationId(op.operationId()));
         addCandidate(out, englishFromPath(op.path()));
+        if (op.tags() != null) {
+            for (String tag : op.tags()) {
+                addCandidate(out, tag);
+            }
+        }
         if (op.summary() != null && op.summary().contains(":")) {
             String afterColon = op.summary().substring(op.summary().indexOf(':') + 1).trim();
             addCandidate(out, afterColon);
+        }
+        if (op.summary() != null && op.summary().contains("：")) {
+            String afterColon = op.summary().substring(op.summary().indexOf('：') + 1).trim();
+            addCandidate(out, afterColon);
+        }
+        return List.copyOf(out);
+    }
+
+    /** 语义 query 无法 Hit@1 时的消歧候选（分区 / group / operationId / path）。 */
+    public static List<String> suggestDisambiguatedQueries(RestOperation op, RestToolInfo tool) {
+        Set<String> out = new LinkedHashSet<>();
+        if (tool == null || op == null) {
+            return List.of();
+        }
+        String partition = nullToEmpty(tool.partitionCode());
+        String group = nullToEmpty(tool.swaggerGroup());
+        String opId = nullToEmpty(tool.operationId());
+        addDisambiguationCandidate(out, partition + " " + group + " " + opId);
+        addDisambiguationCandidate(out, partition + " " + opId);
+        addDisambiguationCandidate(out, group + " " + opId);
+
+        String numericId = extractNumericId(op.summary());
+        if (numericId != null) {
+            addDisambiguationCandidate(out, numericId);
+            addDisambiguationCandidate(out, partition + " " + numericId);
+        }
+
+        String path = op.path();
+        String method = op.method() == null ? "" : op.method().toUpperCase(Locale.ROOT);
+        if (path != null && !path.isBlank()) {
+            addDisambiguationCandidate(out, method + " " + path);
+            addDisambiguationCandidate(out, partition + " " + path);
+            addDisambiguationCandidate(out, path);
         }
         return List.copyOf(out);
     }
@@ -62,8 +104,25 @@ public final class GoldenCaseGenerator {
                 bestQuery = query;
             }
         }
+
+        boolean disambiguated = false;
+        if (bestQuery == null) {
+            for (String query : suggestDisambiguatedQueries(op, tool)) {
+                if (!validator.hitAt1(query, tool.toolKey())) {
+                    continue;
+                }
+                bestQuery = query;
+                disambiguated = true;
+                break;
+            }
+        }
         if (bestQuery == null) {
             return Optional.empty();
+        }
+
+        List<String> caseTags = new ArrayList<>(tags != null ? tags : List.of("auto", "catalog"));
+        if (disambiguated) {
+            caseTags.add("disambiguated");
         }
         return Optional.of(new EvalCase(
                 caseId,
@@ -71,7 +130,7 @@ public final class GoldenCaseGenerator {
                 List.of(tool.toolKey()),
                 List.of(),
                 List.of(),
-                tags != null ? tags : List.of("auto", "catalog")));
+                caseTags));
     }
 
     private static int scoreQuery(String q) {
@@ -81,6 +140,40 @@ public final class GoldenCaseGenerator {
 
     public static RestToolInfo toToolInfo(RestOperation op) {
         return RestGoldenBridge.fromOperation(op);
+    }
+
+    private static void addDisambiguationCandidate(Set<String> out, String q) {
+        if (q == null) {
+            return;
+        }
+        String trimmed = q.trim();
+        if (trimmed.length() < 2 || trimmed.length() > 200) {
+            return;
+        }
+        out.add(trimmed);
+    }
+
+    private static String fullCleanedText(String text) {
+        if (text == null || text.isBlank()) {
+            return null;
+        }
+        String cleaned = LEADING_ID.matcher(text.trim()).replaceFirst("").trim();
+        if (cleaned.startsWith("接口描述：") || cleaned.startsWith("接口描述:")) {
+            cleaned = cleaned.substring(5).trim();
+        }
+        return cleaned.length() >= 4 ? cleaned : null;
+    }
+
+    private static String extractNumericId(String text) {
+        if (text == null || text.isBlank()) {
+            return null;
+        }
+        Matcher m = NUMERIC_OP_ID.matcher(text);
+        return m.find() ? m.group() : null;
+    }
+
+    private static String nullToEmpty(String value) {
+        return value != null ? value : "";
     }
 
     private static void addCandidate(Set<String> out, String q) {

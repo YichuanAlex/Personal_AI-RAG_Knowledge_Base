@@ -1,0 +1,29 @@
+# CLI 工具检索 L2 词典 — dgspace/system/tools 下 tool.yaml displayName
+
+domain: tool
+version: 1
+
+phrases:
+  查询工作项: "work item wiql tfs query workitem fetch"
+  获取工作项: "get work item fetch tfs workitem id"
+  工作项列表: "work item list wiql tfs query"
+  wiql查询: "wiql query work item fetch tfs"
+  发邮件: "mail send email message"
+  发送邮件: "mail send email smtp"
+  邮件: "mail email send message"
+  网络连通: "ping network host reachability"
+  测试连通: "ping host network latency"
+  计算器: "calc calculate expression math"
+  计算: "calc calculate evaluate expression"
+  回显: "echo print output text"
+  执行命令: "run execute command shell"
+  azure devops: "tfs wiql work item devops"
+  触发词: "trigger skill command tool"
+
+tokens:
+  工作项: [workitem, work, item, wiql, tfs, devops]
+  邮件: [mail, email, send, smtp]
+  连通: [ping, network, host]
+  计算: [calc, calculate, math, expression]
+  查询: [query, get, fetch, list]
+  执行: [run, execute, invoke]

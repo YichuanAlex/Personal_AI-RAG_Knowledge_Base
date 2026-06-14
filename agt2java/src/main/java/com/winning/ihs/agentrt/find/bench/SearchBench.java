@@ -11,7 +11,7 @@ import com.winning.ihs.agentrt.find.bench.SearchStrategies;
  * Search 检索 Benchmark 入口 — 加载 golden dataset，跑策略矩阵，输出报告。
  *
  * <pre>
- * EvalReport report = SearchBench.runClasspath("find/bench/mcp.golden.yaml");
+ * EvalReport report = SearchBench.runClasspath(GoldenDatasetLoader.MCP_GOLDEN_CLASSPATH);
  * String markdown = new EvalReporter().toMarkdown(report);
  * </pre>
  */

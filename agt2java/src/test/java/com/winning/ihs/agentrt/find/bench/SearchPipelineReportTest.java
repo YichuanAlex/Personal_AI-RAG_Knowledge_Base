@@ -15,7 +15,7 @@ class SearchPipelineReportTest {
 
     @Test
     void generatePipelineReport() throws Exception {
-        String markdown = SearchPipelineBench.runAndReport("find/bench/mcp.golden.yaml");
+        String markdown = SearchPipelineBench.runAndReport(GoldenDatasetLoader.MCP_GOLDEN_CLASSPATH);
 
         Path targetOut = Path.of("target/find-pipeline-report.md");
         Files.createDirectories(targetOut.getParent());

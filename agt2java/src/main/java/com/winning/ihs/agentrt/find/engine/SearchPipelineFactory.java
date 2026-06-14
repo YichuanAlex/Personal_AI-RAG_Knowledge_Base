@@ -22,7 +22,7 @@ public final class SearchPipelineFactory {
     public static SearchEngine optimal(L1Tokenizer tokenizer) {
         return SearchEngine.builder()
                 .tokenizer(tokenizer)
-                .queryExpander(L2QueryExpander.defaults())
+                .queryExpander(L2QueryExpander.forMcp())
                 .build();
     }
 }

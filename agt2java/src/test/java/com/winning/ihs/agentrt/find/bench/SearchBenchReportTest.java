@@ -12,7 +12,7 @@ class SearchBenchReportTest {
 
     @Test
     void generateReport() throws Exception {
-        String markdown = SearchBench.runAndReport("find/bench/mcp.golden.yaml");
+        String markdown = SearchBench.runAndReport(GoldenDatasetLoader.MCP_GOLDEN_CLASSPATH);
         Path out = Path.of("target/find-bench-report.md");
         Files.createDirectories(out.getParent());
         Files.writeString(out, markdown);

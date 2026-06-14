@@ -30,11 +30,6 @@ public final class ProductionCatalogBench {
     private static final int CLI_MAX_TOOLS_PER_PACKAGE = 8;
     private static final int CLI_MAX_CASES = 24;
 
-    /** 压测：全量 REST 分区采样 */
-    private static final int STRESS_REST_MAX_PARTITIONS = 33;
-    private static final int STRESS_REST_MAX_OPS_PER_PARTITION = 25;
-    private static final int STRESS_REST_MAX_CASES = 80;
-
     /** 压测：全量 Skill 采样 */
     private static final int STRESS_SKILL_MAX_PER_ROOT = 50;
     private static final int STRESS_SKILL_MAX_CASES = 40;
@@ -102,11 +97,9 @@ public final class ProductionCatalogBench {
                 DSPACE_TOOLS, CLI_MAX_PACKAGES, CLI_MAX_TOOLS_PER_PACKAGE, CLI_MAX_CASES);
     }
 
-    /** 压测 REST — 扩大 dgspace 采样范围 */
+    /** 压测 REST — dgspace/system/rest 全量 operation，100% case 覆盖 */
     public static EvalDataset buildRestStressDataset() throws IOException {
-        return GoldenBatchExporter.buildSampledRestDataset(
-                DSPACE_REST, STRESS_REST_MAX_PARTITIONS, STRESS_REST_MAX_OPS_PER_PARTITION,
-                STRESS_REST_MAX_CASES);
+        return GoldenBatchExporter.buildCompleteRestDataset(DSPACE_REST);
     }
 
     /** 压测 Skill */

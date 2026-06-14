@@ -214,7 +214,7 @@ class SearchOptimizationTest {
 
     @Test
     void P2_expandPhrases_resultIdentical_afterCache() {
-        L2QueryExpander expander = L2QueryExpander.defaults();
+        L2QueryExpander expander = L2QueryExpander.forMcp();
 
         // 用包含短语映射的 query 测试
         List<String> result1 = expander.expand("A股日K线", List.of("a股", "日", "k线"));

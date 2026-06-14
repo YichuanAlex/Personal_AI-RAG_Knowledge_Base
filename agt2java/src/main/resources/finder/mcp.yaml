@@ -1,0 +1,57 @@
+# MCP 工具检索 L2 词典 — 远程 MCP 工具名/描述以英文 snake_case 为主
+
+domain: mcp
+version: 1
+
+phrases:
+  查询A股日K线: "daily kline stock a-stock ts_code OHLCV"
+  A股日k: "daily kline stock ts_code trade_date"
+  股票行情: "daily kline stock market quote ts_code"
+  日k线: "daily kline OHLCV trade_date"
+  k线: "kline daily candlestick"
+  股票基本信息: "stock basic info industry list_date name"
+  查询患者病历: "patient medical record history emr"
+  患者病历: "patient record medical history"
+  查病人病历: "patient medical record 病历 history"
+  病人病历: "patient medical record record"
+  病人: "patient"
+  患者: "patient"
+  会诊记录: "consultation record emr"
+  查询账户余额: "account balance funds available"
+  账户余额: "balance account funds currency"
+  账户: "account"
+  余额: "balance funds"
+  数据中心: "data center"
+  数据中心电源: "data center power supply rack voltage"
+  电源: "power supply"
+  状态: "status state"
+  转账: "transfer funds account amount"
+  删除用户: "delete user account force"
+  用户列表: "list users pagination filter"
+  天气预报: "weather forecast city date"
+  数据中心电源: "power supply data center rack voltage"
+  MDT准入: "mdt admission review 准入 application"
+  MDT准入审核: "mdt admission review eligibility"
+  入院记录质控: "admission record qc quality control"
+  质控报告: "qc quality report medical record"
+  tushare: "ts_code trade_date stock daily basic"
+  财务数据: "finance balance transfer funds"
+  查询: "query get fetch"
+  查: "query get fetch"
+
+tokens:
+  股票: [stock, ts_code, daily, kline, basic]
+  行情: [kline, daily, market, quote]
+  病人: [patient]
+  患者: [patient]
+  病历: [record, medical, emr, history]
+  状态: [status, state]
+  会诊: [consultation, consult]
+  账户: [account, balance]
+  余额: [balance, funds, available]
+  转账: [transfer, funds, amount]
+  用户: [user, account, list, delete]
+  天气: [weather, forecast, city]
+  质控: [qc, quality, control]
+  准入: [admission, mdt, review, eligibility]
+  查询: [query, get, fetch, list]

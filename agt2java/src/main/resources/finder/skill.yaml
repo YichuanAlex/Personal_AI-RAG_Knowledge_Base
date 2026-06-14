@@ -1,0 +1,43 @@
+# Skill 检索 L2 词典 — SKILL.md name / description / trigger 以中文业务词为主
+
+domain: skill
+version: 1
+
+phrases:
+  主线预测: "zhuxian yuce mspa score theme 主线 预测"
+  今天主线: "main theme score today 主线 mspa"
+  明天炒什么: "theme score tomorrow 主线 预测"
+  龙一: "long1 leader dragon 龙头 龙一"
+  龙二: "long2 catch-up 补涨 龙二"
+  龙二补涨: "long2 catch-up 补涨 龙二"
+  MDT准入: "mdt admission review 准入审核 mdt-admission"
+  准入审核: "admission review eligibility mdt 准入"
+  MDT排期: "mdt scheduling schedule 排期 mdt-scheduling"
+  MDT病历: "mdt record medical 病历 mdt-record"
+  入院记录质控: "admission record qc quality 入院"
+  出院记录质控: "discharge record qc 出院"
+  门诊病历质控: "outpatient record qc 门诊 病历"
+  病案首页质控: "medical homepage qc 病案 首页"
+  会诊证据: "consultation evidence 会诊"
+  跨文书一致性: "cross document consistency 一致性"
+  质控报告: "qc report generation 质控 报告"
+  病历 intake: "medical document intake 文书 采集"
+  知识问答: "knowledge qa 知识 问答"
+  PPT: "ppt presentation slide 演示"
+  触发词: "trigger skill 触发"
+
+tokens:
+  主线: [theme, mspa, score, 预测, zhuxian]
+  龙一: [long1, leader, 龙头, dragon]
+  龙二: [long2, catch-up, 补涨]
+  准入: [admission, mdt, review, 审核]
+  排期: [scheduling, schedule, mdt]
+  质控: [qc, quality, control]
+  病历: [record, medical, emr, 文书]
+  会诊: [consultation, consult]
+  入院: [admission, inpatient]
+  出院: [discharge]
+  门诊: [outpatient, clinic]
+  报告: [report, generation]
+  知识: [knowledge, qa]
+  查询: [query, get, search]

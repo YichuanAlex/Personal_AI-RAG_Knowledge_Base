@@ -24,7 +24,7 @@ class ToolSearchIntegrationReportTest {
         report.append("数据源：dgspace 生产 catalog（非 synthetic golden yaml）。\n\n");
         report.append("---\n\n");
 
-        appendSection(report, "MCP", McpSearchBench.runAndReport("find/bench/mcp.golden.yaml"));
+        appendSection(report, "MCP", McpSearchBench.runAndReport(GoldenDatasetLoader.MCP_GOLDEN_CLASSPATH));
         appendSection(report, "CLI",
                 new com.winning.ihs.agentrt.find.bench.ToolSearchEvalReporter("CLI")
                         .toMarkdown(CliSearchBench.run(ProductionCatalogBench.buildCliDataset())));
@@ -58,7 +58,7 @@ class ToolSearchIntegrationReportTest {
     }
 
     private static void appendSummaryRow(StringBuilder report, String label, String source) {
-        var evalReport = McpSearchBench.runClasspath("find/bench/mcp.golden.yaml");
+        var evalReport = McpSearchBench.runClasspath(GoldenDatasetLoader.MCP_GOLDEN_CLASSPATH);
         appendRow(report, label, source, evalReport);
     }
 

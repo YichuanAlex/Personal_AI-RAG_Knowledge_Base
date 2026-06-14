@@ -14,7 +14,7 @@ class McpSearchCiTest {
 
     @Test
     void mcpProductionPipelineMeetsQualityGates() {
-        EvalMetrics metrics = McpSearchBench.runProductionOptimal("find/bench/mcp.golden.yaml");
+        EvalMetrics metrics = McpSearchBench.runProductionOptimal(GoldenDatasetLoader.MCP_GOLDEN_CLASSPATH);
 
         assertThat(metrics.strategyName()).isEqualTo("MCP-P-OPT");
         assertThat(metrics.hitAt1()).isGreaterThanOrEqualTo(MIN_HIT_AT1);
@@ -24,7 +24,7 @@ class McpSearchCiTest {
 
     @Test
     void mcpOptBeatsLegacyOnGoldenSet() {
-        var report = McpSearchBench.runClasspath("find/bench/mcp.golden.yaml");
+        var report = McpSearchBench.runClasspath(GoldenDatasetLoader.MCP_GOLDEN_CLASSPATH);
         EvalMetrics legacy = report.strategyResults().stream()
                 .filter(m -> "MCP-Legacy".equals(m.strategyName()))
                 .findFirst().orElseThrow();

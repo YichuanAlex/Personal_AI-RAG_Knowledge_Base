@@ -39,6 +39,7 @@ public final class RestPartitionSearchIndex {
             byKey.put(tool.toolKey(), tool);
         }
         SearchEngine searchEngine = SearchEngine.builder()
+                .restPreset()
                 .scorer(new L4RestSearchScorer())
                 .optimalPipeline()
                 .build();

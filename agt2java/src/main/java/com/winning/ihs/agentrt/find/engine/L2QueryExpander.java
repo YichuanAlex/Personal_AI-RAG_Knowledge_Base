@@ -21,7 +21,23 @@ public class L2QueryExpander {
     }
 
     public static L2QueryExpander defaults() {
-        return new L2QueryExpander(L2SynonymDictionary.loadClasspath("find/synonyms/tool-search.yaml"));
+        return FinderLexicon.REST.expander();
+    }
+
+    public static L2QueryExpander forRest() {
+        return FinderLexicon.REST.expander();
+    }
+
+    public static L2QueryExpander forMcp() {
+        return FinderLexicon.MCP.expander();
+    }
+
+    public static L2QueryExpander forTool() {
+        return FinderLexicon.TOOL.expander();
+    }
+
+    public static L2QueryExpander forSkill() {
+        return FinderLexicon.SKILL.expander();
     }
 
     /**

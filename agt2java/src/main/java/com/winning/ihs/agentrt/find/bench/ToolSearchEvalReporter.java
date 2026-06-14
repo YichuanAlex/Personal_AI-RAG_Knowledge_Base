@@ -66,7 +66,7 @@ public class ToolSearchEvalReporter {
         if (opt.hitAt1() >= 0.9 && opt.zeroRate() <= 0.1) {
             sb.append("- **当前 P-OPT 在 golden set 上已达标**，优先扩大 golden 覆盖真实 catalog。\n");
         } else {
-            sb.append("- P-OPT 未达标，建议补 `tool-search.yaml` 同义词或场景专用 user dict。\n");
+            sb.append("- P-OPT 未达标，建议补 `finder/{mcp,tool,skill}.yaml` 同义词或场景专用 user dict。\n");
         }
 
         EvalMetrics.BucketMetrics chinese = opt.bucketMetrics().get("chinese_mixed");

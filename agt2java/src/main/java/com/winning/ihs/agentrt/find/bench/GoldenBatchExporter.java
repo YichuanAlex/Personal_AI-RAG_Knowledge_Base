@@ -122,6 +122,62 @@ public final class GoldenBatchExporter {
     }
 
     /**
+     * dgspace/system/rest 全量 catalog — corpus 与 cases 一一对应，目标 100% 覆盖率。
+     * <p>
+     * 每条 operation 先尝试语义 query，失败则使用 partition/group/operationId/path 消歧 query。
+     */
+    public static EvalDataset buildCompleteRestDataset(Path restRoot) throws IOException {
+        List<String> partitions = listPartitionCodes(restRoot);
+        if (partitions.isEmpty()) {
+            return new EvalDataset("rest-catalog-full", 10, List.of(), List.of());
+        }
+
+        List<RestOperation> allOps = new ArrayList<>();
+        for (String code : partitions) {
+            Path dir = restRoot.resolve(code);
+            allOps.addAll(RestCatalogLoader.loadPartitionFromPath(dir, code));
+        }
+
+        List<RestToolInfo> tools = allOps.stream()
+                .map(RestGoldenBridge::fromOperation)
+                .toList();
+        List<SearchDocument> corpus = tools.stream()
+                .map(RestGoldenBridge::toGoldenDocument)
+                .toList();
+
+        RestFindSearch search = RestFindSearch.build(tools);
+        GoldenCaseGenerator.RestCaseValidator validator = (query, expected) -> {
+            var ranked = search.search(query, 10);
+            return MetricsCalculator.hitAt1(ranked, List.of(expected)) >= 1.0;
+        };
+
+        List<EvalCase> cases = new ArrayList<>(allOps.size());
+        List<String> failures = new ArrayList<>();
+        int caseSeq = 1;
+        for (RestOperation op : allOps) {
+            RestToolInfo tool = RestGoldenBridge.fromOperation(op);
+            var generated = GoldenCaseGenerator.tryGenerateRestCase(
+                    tool, op, validator,
+                    "auto-rest-" + String.format("%05d", caseSeq),
+                    buildTags(op));
+            if (generated.isPresent()) {
+                cases.add(generated.get());
+                caseSeq++;
+            } else {
+                failures.add(tool.toolKey() + " summary=" + op.summary());
+            }
+        }
+
+        if (!failures.isEmpty()) {
+            throw new IllegalStateException(
+                    "REST complete dataset: " + failures.size() + "/" + allOps.size()
+                            + " operations missing Hit@1 query; first failure: " + failures.get(0));
+        }
+
+        return new EvalDataset("rest-catalog-full", 10, corpus, cases);
+    }
+
+    /**
      * 全量 REST catalog — 加载 dgspace 所有分区全部 operation（约 10 万级），
      * 再从中验证生成有限数量 case（避免全量 case 生成过慢）。
      */

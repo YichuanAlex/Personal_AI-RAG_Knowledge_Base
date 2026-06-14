@@ -34,6 +34,11 @@ public final class L4RestSearchScorer implements L4Scorer {
         if (fields == null) {
             return total;
         }
+        if (RestSearchIntentBoost.isDeptListIntent(query)) {
+            total += RestSearchIntentBoost.deptListBoost(document);
+            total -= RestSearchIntentBoost.deptListPenalty(document);
+            total += RestSearchIntentBoost.deptListQueryAdjust(query, document);
+        }
         if ("gateway-winex-base".equals(fields.get("partitionCode"))) {
             total += WEIGHT_TAG * 2;
         }

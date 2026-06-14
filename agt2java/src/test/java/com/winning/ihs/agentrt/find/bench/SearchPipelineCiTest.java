@@ -19,7 +19,7 @@ class SearchPipelineCiTest {
 
     @Test
     void optimalPipelineMeetsQualityGates() {
-        EvalMetrics metrics = SearchPipelineBench.runOptimal("find/bench/mcp.golden.yaml");
+        EvalMetrics metrics = SearchPipelineBench.runOptimal(GoldenDatasetLoader.MCP_GOLDEN_CLASSPATH);
 
         assertThat(metrics.strategyName())
                 .isEqualTo(SearchPipelineMatrix.OPTIMAL_ID);
