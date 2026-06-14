@@ -1,0 +1,27 @@
+# encoding: UTF-8
+# local profile — 本地开发 / REST Catalog 同步联调
+
+agentrt.datasource.url=jdbc:postgresql://localhost:5434/agentrt
+agentrt.datasource.username=agserver
+agentrt.datasource.password=agserver123
+
+agentrt.store=disk
+agentrt.root-dir=/Users/admin/Documents/agentrt/.run
+agentrt.logs.llm.httplog=true
+
+
+agentrt.mcp.tushare-mcp.enabled=true
+agentrt.mcp.tushare-mcp.type=remote
+agentrt.mcp.tushare-mcp.url=https://api.tushare.pro/mcp/?token=a8aaf6d27454cababec4ce49fa1c6ef029b4a7e344a4cc20733cb415
+
+
+agentrt.memory.enabled=false
+
+agentrt.dgspace.repo-root=/Users/admin/Documents/agentrt/agentrt/dgspace
+agentrt.dgspace.auth.username=admin
+agentrt.dgspace.auth.password=winning123
+
+agentrt.rest.enabled=true
+agentrt.rest.auth.enabled=true
+# 本地联调：both=Cookie+Authorization 入站；纯 demo 弹窗登录可改为 off
+agentrt.rest.auth.ingress.mode=both

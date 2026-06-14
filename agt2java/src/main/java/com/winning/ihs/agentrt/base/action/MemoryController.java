@@ -51,8 +51,8 @@ public class MemoryController {
     public Result<Map<String, Object>> appendMemory(@RequestBody MemoryWriteRequest request) {
         String uid = effectiveUserId(request.getUserId());
         String scope = MemoryWorkspaceScope.resolve(null, request.getDirectory());
-        MemoryType type = MemoryType.fromString(request.getPath()) != null
-            ? MemoryType.fromString(request.getPath())
+        MemoryType type = MemoryType.fromString(request.getType()) != null
+            ? MemoryType.fromString(request.getType())
             : MemoryType.PROJECT_JOURNAL;
         Memory memory = MemoryService.INSTANCE.write(uid, scope, type, request.getContent(), null);
         if (memory == null) return Result.error(403, "Content blocked by ContentScanner");
@@ -64,8 +64,8 @@ public class MemoryController {
     public Result<Map<String, Object>> writeMemory(@RequestBody MemoryWriteRequest request) {
         String uid = effectiveUserId(request.getUserId());
         String scope = MemoryWorkspaceScope.resolve(null, request.getDirectory());
-        MemoryType type = MemoryType.fromString(request.getPath()) != null
-            ? MemoryType.fromString(request.getPath())
+        MemoryType type = MemoryType.fromString(request.getType()) != null
+            ? MemoryType.fromString(request.getType())
             : MemoryType.PROJECT_JOURNAL;
         Memory memory = MemoryService.INSTANCE.write(uid, scope, type, request.getContent(), null);
         if (memory == null) return Result.error(403, "Content blocked by ContentScanner");

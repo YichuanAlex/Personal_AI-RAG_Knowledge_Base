@@ -55,14 +55,16 @@ public class MemoryService {
         // 生成 embedding
         float[] embedding = generateEmbedding(content);
 
-        // 去重检查
-        Memory similar = store.findSimilar(userId, scope, type, embedding);
-        if (similar != null && cosineSimilarity(similar.getEmbeddingVector(), embedding) > config.getWrite().getDeduplicationThreshold()) {
-            similar.setContent(content);
-            similar.setEmbeddingVector(embedding);
-            similar.setUpdatedAt(Instant.now());
-            store.update(similar);
-            return similar;
+        // 去重检查（需要有效的 embedding）
+        if (embedding != null && embedding.length > 0) {
+            Memory similar = store.findSimilar(userId, scope, type, embedding);
+            if (similar != null && cosineSimilarity(similar.getEmbeddingVector(), embedding) > config.getWrite().getDeduplicationThreshold()) {
+                similar.setContent(content);
+                similar.setEmbeddingVector(embedding);
+                similar.setUpdatedAt(Instant.now());
+                store.update(similar);
+                return similar;
+            }
         }
 
         // 新增
@@ -74,6 +76,8 @@ public class MemoryService {
         memory.setEmbeddingVector(embedding);
         memory.setConfidence(1.0);
         memory.setStatusEnum(MemoryStatus.ACTIVE);
+        memory.setCreatedAt(Instant.now());
+        memory.setUpdatedAt(Instant.now());
         store.insert(memory);
         return memory;
     }
@@ -140,7 +144,7 @@ public class MemoryService {
 
     public List<Memory> loadForPreload(String userId, String scope, String query) {
         float[] queryVector = generateEmbedding(query);
-        if (queryVector == null) return Collections.emptyList();
+        if (queryVector == null || queryVector.length == 0) return Collections.emptyList();
 
         List<Memory> vectorResults = store.searchByVector(userId, scope, queryVector, config.getPreload().getMaxEntries() * 2);
 
@@ -176,7 +180,7 @@ public class MemoryService {
     public List<Memory> search(String userId, String scope, String query,
                                List<MemoryType> types, boolean includeArchived, int limit) {
         float[] queryVector = generateEmbedding(query);
-        if (queryVector == null) return Collections.emptyList();
+        if (queryVector == null || queryVector.length == 0) return Collections.emptyList();
 
         List<MemoryType> effectiveTypes = types != null && !types.isEmpty() ? types : List.of(MemoryType.values());
         List<Memory> results = store.searchFiltered(userId, scope, queryVector, effectiveTypes, includeArchived, limit);

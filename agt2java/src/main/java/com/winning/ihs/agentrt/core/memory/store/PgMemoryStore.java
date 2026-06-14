@@ -62,7 +62,7 @@ public class PgMemoryStore implements MemoryStore {
     public List<Memory> searchFiltered(String userId, String workspaceScope, float[] queryVector,
                                        List<MemoryType> types, boolean includeArchived, int maxResults) {
         String vectorStr = floatArrayToPgVector(queryVector);
-        String typesCsv = types.stream().map(MemoryType::name).collect(Collectors.joining(","));
+        String typesCsv = types.stream().map(t -> "'" + t.name() + "'").collect(Collectors.joining(","));
         String status = includeArchived ? "'ACTIVE','ARCHIVED'" : "'ACTIVE'";
         return mapper.searchFiltered(userId, workspaceScope, vectorStr, typesCsv, status, maxResults);
     }
