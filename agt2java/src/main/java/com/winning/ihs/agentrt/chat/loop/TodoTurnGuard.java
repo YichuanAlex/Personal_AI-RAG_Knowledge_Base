@@ -5,6 +5,7 @@ import com.winning.ihs.agentrt.msg.core.ChatMessage;
 import com.winning.ihs.agentrt.msg.core.MsgPartType;
 import com.winning.ihs.agentrt.msg.part.ToolState;
 import com.winning.ihs.agentrt.sess.content.SessionTodo;
+import com.winning.ihs.agentrt.core.config.AgentRTProp;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -30,6 +31,10 @@ public final class TodoTurnGuard {
     private static final Pattern CURRENT_TODO = Pattern.compile(
             "当前待办[：:]\\s*(.+)$",
             Pattern.DOTALL | Pattern.UNICODE_CASE);
+
+    private static final Pattern CURRENT_TODO_EN = Pattern.compile(
+            "Current todo:\\s*(.+)$",
+            Pattern.DOTALL | Pattern.CASE_INSENSITIVE);
 
     /** 宣称整批/全部待办已完成的表述（单条「第 X/Y 条执行结果」不在此列） */
     private static final Pattern ALL_BATCH_COMPLETE = Pattern.compile(
@@ -64,6 +69,11 @@ public final class TodoTurnGuard {
         Matcher todoMatcher = CURRENT_TODO.matcher(userText);
         if (todoMatcher.find()) {
             todoContent = todoMatcher.group(1).strip();
+        } else {
+            todoMatcher = CURRENT_TODO_EN.matcher(userText);
+            if (todoMatcher.find()) {
+                todoContent = todoMatcher.group(1).strip();
+            }
         }
         return new ExecutionPrompt(step, total, todoContent);
     }
@@ -195,7 +205,7 @@ public final class TodoTurnGuard {
     }
 
     public static String prematureBatchCompletionReminder(String lang, ExecutionPrompt parsed) {
-        if ("zh".equals(lang)) {
+        if (AgentRTProp.INSTANCE.isZh() || "zh".equals(lang)) {
             return """
                     你正在单条待办执行模式（第 %d/%d 条），禁止宣称「全部待办已完成」或「计划全部完成」。
                     - 本轮只汇报当前待办的执行结果与关键发现
@@ -218,29 +228,35 @@ public final class TodoTurnGuard {
     /** 为 execute_async 注入待办快照与更严格的执行约束（幂等：已含快照则跳过）。 */
     public static String enrichExecutionPrompt(String sessionId, String content) {
         if (content == null || content.isBlank()) return content;
-        if (content.contains("【待办队列状态")) return content;
+        if (content.contains("【待办队列状态") || content.contains("[Todo queue snapshot")) return content;
 
         ExecutionPrompt parsed = parseExecutionPrompt(content);
+        boolean zh = AgentRTProp.INSTANCE.isZh();
         List<SessionTodo.Info> todos = SessionTodo.get(sessionId);
         StringBuilder sb = new StringBuilder(content.strip());
         sb.append("\n\n");
-        sb.append(buildTodoStatusSnapshot(todos, parsed));
+        sb.append(buildTodoStatusSnapshot(todos, parsed, zh));
         sb.append("\n");
-        sb.append(buildExecutionConstraints(parsed));
+        sb.append(buildExecutionConstraints(parsed, zh));
         return sb.toString();
     }
 
-    static String buildTodoStatusSnapshot(List<SessionTodo.Info> todos, ExecutionPrompt parsed) {
-        StringBuilder sb = new StringBuilder("【待办队列状态（系统快照，勿自行推断已完成项）】\n");
+    static String buildTodoStatusSnapshot(List<SessionTodo.Info> todos, ExecutionPrompt parsed, boolean zh) {
+        String header = zh
+                ? "【待办队列状态（系统快照，勿自行推断已完成项）】"
+                : "[Todo queue snapshot (system state — do not infer completed items yourself)]";
+        StringBuilder sb = new StringBuilder(header).append('\n');
         if (todos == null || todos.isEmpty()) {
-            sb.append("（无待办）");
+            sb.append(zh ? "（无待办）" : "(no todos)");
             return sb.toString();
         }
         for (int i = 0; i < todos.size(); i++) {
             SessionTodo.Info todo = todos.get(i);
             if (todo == null) continue;
             String status = todo.getStatus() != null ? todo.getStatus() : "pending";
-            String marker = parsed != null && parsed.step() == i + 1 ? " ← 本轮执行" : "";
+            String marker = parsed != null && parsed.step() == i + 1
+                    ? (zh ? " ← 本轮执行" : " ← this turn")
+                    : "";
             sb.append(i + 1).append(". [").append(status).append("] ")
                     .append(todo.getContent() != null ? todo.getContent().strip() : "")
                     .append(marker).append('\n');
@@ -248,15 +264,26 @@ public final class TodoTurnGuard {
         return sb.toString().strip();
     }
 
-    static String buildExecutionConstraints(ExecutionPrompt parsed) {
+    static String buildExecutionConstraints(ExecutionPrompt parsed, boolean zh) {
+        if (zh) {
+            String stepHint = parsed != null
+                    ? "第 " + parsed.step() + "/" + parsed.total() + " 条"
+                    : "当前";
+            return """
+                    严格约束（系统追加）：
+                    3) 禁止宣称「全部待办已完成」「计划全部完成」或替其他条目做完成声明，除非上述快照中每一项均为 completed。
+                    4) 本轮只汇报%s的执行结果；待办状态由系统编排器更新，你不得自行标记 completed。
+                    5) 若当前待办需要读文件/搜索/写文件等工具，必须先实际调用工具再给出完成结论；禁止仅凭历史上下文臆断已完成。
+                    """.formatted(stepHint);
+        }
         String stepHint = parsed != null
-                ? "第 " + parsed.step() + "/" + parsed.total() + " 条"
-                : "当前";
+                ? "step " + parsed.step() + "/" + parsed.total()
+                : "the current";
         return """
-                严格约束（系统追加）：
-                3) 禁止宣称「全部待办已完成」「计划全部完成」或替其他条目做完成声明，除非上述快照中每一项均为 completed。
-                4) 本轮只汇报%s的执行结果；待办状态由系统编排器更新，你不得自行标记 completed。
-                5) 若当前待办需要读文件/搜索/写文件等工具，必须先实际调用工具再给出完成结论；禁止仅凭历史上下文臆断已完成。
+                Strict constraints (system appended):
+                3) Do not claim all todos or the full plan is complete unless every item in the snapshot above is completed.
+                4) Report only %s todo outcome this turn; the orchestrator updates statuses — do not mark completed yourself.
+                5) If tools are needed (read/search/write/API), call them before claiming completion; do not infer done from prior context.
                 """.formatted(stepHint);
     }
 

@@ -7,6 +7,7 @@ import com.winning.ihs.agentrt.base.service.MemoryService;
 import com.winning.ihs.agentrt.base.service.MessageService;
 import com.winning.ihs.agentrt.base.server.RequestCtx;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
+import com.winning.ihs.agentrt.core.agents.AgentInfo;
 import com.winning.ihs.agentrt.chat.core.SystemPromptBuilder;
 import com.winning.ihs.agentrt.msg.convert.MessageConverter;
 import com.winning.ihs.agentrt.msg.core.ChatMessage;
@@ -33,7 +34,8 @@ public class TurnPromptBuilder {
     public static PromptBuildResult build(List<String> systemSegments,
                                           List<ChatMessage> promptMsgs,
                                           String sessionId, int step,
-                                          String modelId, String extraSystemPrompt) {
+                                          String modelId, String extraSystemPrompt,
+                                          AgentInfo agent) {
         List<Message> aiMessages = new ArrayList<>();
 
         // System segments
@@ -57,7 +59,7 @@ public class TurnPromptBuilder {
 
         // Reminders
         if (step > 1 && step % 5 == 0) {
-            String reminder = SystemPromptBuilder.buildReminder(modelId);
+            String reminder = SystemPromptBuilder.buildReminder(modelId, agent);
             aiMessages.add(new SystemMessage(reminder));
         }
 

@@ -525,8 +525,7 @@ public final class TodoOrchestrator {
 
     private String buildExecutionPrompt(SessionTodo.Info todo, int step, int total,
                                         String content, String enrichedContent) {
-        String lang = AgentRTProp.INSTANCE.getLanguage();
-        if ("zh".equals(lang)) {
+        if (AgentRTProp.INSTANCE.isZh()) {
             return "你现在只执行第 " + step + "/" + total + " 条待办。\n" +
                     "当前待办：" + content + "\n\n" +
                     "严格约束：\n" +

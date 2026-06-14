@@ -168,6 +168,6 @@ public final class SystemPromptTexts {
     }
 
     private static boolean isZh() {
-        return "zh".equals(AgentRTProp.INSTANCE.getLanguage());
+        return AgentRTProp.INSTANCE.isZh();
     }
 }

@@ -305,30 +305,53 @@ public class McpClientService {
     }
     /** 生成 server 概要文本 — 用于 System Prompt 注入（搜索模式下替代全量工具注入） */
     public String buildServerSummary() {
+        boolean zh = AgentRTProp.INSTANCE.isZh();
         StringBuilder sb = new StringBuilder("<mcp_servers>\n");
         for (McpClientInfo info : listClients()) {
             if ("connected".equals(info.getStatus())) {
-                sb.append(String.format("%s (%s): %d tools — %s\n",
-                        info.getName(), info.getType(),
-                        info.getTools() != null ? info.getTools().size() : 0,
-                        summarizeServer(info)));
+                if (zh) {
+                    sb.append(String.format("%s（%s）：%d 个工具 — %s%n",
+                            info.getName(), info.getType(),
+                            info.getTools() != null ? info.getTools().size() : 0,
+                            summarizeServer(info)));
+                } else {
+                    sb.append(String.format("%s (%s): %d tools — %s%n",
+                            info.getName(), info.getType(),
+                            info.getTools() != null ? info.getTools().size() : 0,
+                            summarizeServer(info)));
+                }
             }
         }
         sb.append("</mcp_servers>\n");
         sb.append("<mcp_usage>\n");
-        sb.append("Individual MCP tools are NOT in your tool list (too many). Use this workflow:\n");
-        sb.append("1. mcp_search(query=\"what you need\") → returns tool_key\n");
-        sb.append("2. mcp_call(tool_key=\"...\", arguments=\"{...}\") → executes the MCP tool\n");
-        sb.append("mcp_status shows connection health only; it does not invoke clinical/data tools.\n");
+        if (zh) {
+            sb.append("MCP 工具未全量注入（数量过多）。推荐流程：\n");
+            sb.append("1. mcp_search(query=\"你需要的能力\") → 返回 tool_key\n");
+            sb.append("2. mcp_call(tool_key=\"...\", arguments=\"{...}\") → 执行 MCP 工具\n");
+            sb.append("mcp_status 仅用于查看连接状态，不用于调用业务/临床工具。\n");
+        } else {
+            sb.append("Individual MCP tools are NOT in your tool list (too many). Use this workflow:\n");
+            sb.append("1. mcp_search(query=\"what you need\") → returns tool_key\n");
+            sb.append("2. mcp_call(tool_key=\"...\", arguments=\"{...}\") → executes the MCP tool\n");
+            sb.append("mcp_status shows connection health only; it does not invoke clinical/data tools.\n");
+        }
         sb.append("</mcp_usage>");
         return sb.toString();
     }
+
     /** 生成单个 server 的简要描述 — 取前 3 个工具名作为示例 */
     private String summarizeServer(McpClientInfo info) {
-        if (info.getTools() == null || info.getTools().isEmpty()) return "no tools available";
+        boolean zh = AgentRTProp.INSTANCE.isZh();
+        if (info.getTools() == null || info.getTools().isEmpty()) {
+            return zh ? "无可用工具" : "no tools available";
+        }
         int show = Math.min(3, info.getTools().size());
         String examples = info.getTools().subList(0, show).toString();
-        return info.getTools().size() + " tools" + (show < info.getTools().size() ? " (e.g. " + examples + ")" : " " + examples);
+        int total = info.getTools().size();
+        if (zh) {
+            return total + " 个工具" + (show < total ? "（示例 " + examples + "）" : " " + examples);
+        }
+        return total + " tools" + (show < total ? " (e.g. " + examples + ")" : " " + examples);
     }
     /** Spring 生命周期回调 — 销毁时关闭所有客户端和重连调度器 */
     @PreDestroy

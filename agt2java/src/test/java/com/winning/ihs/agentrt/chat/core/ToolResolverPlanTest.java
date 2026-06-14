@@ -25,7 +25,8 @@ class ToolResolverPlanTest {
                 stub("read"),
                 stub("ask_question")
         );
-        PromptTemplate template = PromptTemplate.fromContent("plan", agent.getPrompt());
+        PromptTemplate template = new PromptTemplate();
+        template.setAgentName("plan");
         template.setEnabledTools(agent.getTools().getAllow());
 
         List<ToolCallback> resolved = ToolResolver.resolveToolCallbacks(

@@ -37,6 +37,15 @@ class PropertiesConfigurationBinderTest {
     }
 
     @Test
+    void bindsLanguageFromKebabCaseProperty() {
+        var env = new MockEnvironment().withProperty("agentrt.language", "ZH");
+        AgentRTProp props = AgentRTPropTestSupport.newEmpty();
+        PropertiesConfigurationBinder.bind(env, props);
+        assertThat(props.getLanguage()).isEqualTo("zh");
+        assertThat(props.isZh()).isTrue();
+    }
+
+    @Test
     void bindsEnabledProvidersFromClasspathDefaultsWhenEnvHasNoAgentrtKeys() {
         AgentRTProp props = AgentRTPropTestSupport.newEmpty();
         PropertiesConfigurationBinder.bind(new MockEnvironment(), props);

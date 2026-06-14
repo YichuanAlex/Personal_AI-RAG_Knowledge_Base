@@ -9,6 +9,7 @@ import com.winning.ihs.agentrt.base.server.RequestCtx;
 import com.winning.ihs.agentrt.core.agents.AgentInfo;
 import com.winning.ihs.agentrt.core.agents.AgentResourceAllow;
 import com.winning.ihs.agentrt.core.avatar.AvatarHelper;
+import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.chat.core.PromptTemplate;
 import com.winning.ihs.agentrt.chat.core.ToolResolver;
 import com.winning.ihs.agentrt.chat.core.PromptService;
@@ -53,17 +54,20 @@ public class AgentTurnSetup {
         return new AgentSetupResult(agent, template, toolCallbacks);
     }
 
-    /** 构建 PromptTemplate，含工具白名单配置 */
+    /** 构建 PromptTemplate — 仅承载 agent 名、mode、工具白名单；身份 prompt 走 AgentInfo.getPrompt()。 */
     static PromptTemplate getPromptTemplate(String agentName, AgentInfo agentInfo, String sessionId) {
         if (agentInfo == null) {
             agentInfo = AgentService.INSTANCE.getAgent(agentName);
         }
-        if (agentInfo != null && agentInfo.getPrompt() != null) {
-            PromptTemplate template = PromptTemplate.fromContent(agentName, agentInfo.getPrompt());
-            applyAgentToolAllowList(template, agentInfo, sessionId);
-            return template;
+        if (agentInfo == null) {
+            return PromptTemplate.defaultAsk();
         }
-        return PromptTemplate.defaultAsk();
+        PromptTemplate template = new PromptTemplate();
+        template.setAgentName(agentInfo.getName() != null ? agentInfo.getName() : agentName);
+        String mode = agentInfo.getMode();
+        template.setMode(mode != null && !mode.isBlank() ? mode : "primary");
+        applyAgentToolAllowList(template, agentInfo, sessionId);
+        return template;
     }
 
     /** 智能体工具白名单同步到 PromptTemplate.enabledTools */
@@ -119,11 +123,20 @@ public class AgentTurnSetup {
 
         StringBuilder reminder = new StringBuilder();
         reminder.append("<system-reminder>\n");
-        reminder.append("The active agent has changed from \"").append(lastFinished.getAgent())
-                .append("\" to \"").append(agentName).append("\".\n");
-        reminder.append("You are now acting as the new agent. Follow YOUR system instructions and personality — do NOT continue the previous agent's persona, tone, or behavior.\n");
-        if (!AvatarHelper.isAvatar(agent)) {
-            reminder.append("You are a regular agent without avatar personality customization. Use your own configured prompt and identity.\n");
+        if (AgentRTProp.INSTANCE.isZh()) {
+            reminder.append("活跃智能体已从 \"").append(lastFinished.getAgent())
+                    .append("\" 切换为 \"").append(agentName).append("\"。\n");
+            reminder.append("你现在必须以新智能体身份执行：遵循本智能体的系统说明与人格，不要延续上一智能体的口吻或行为。\n");
+            if (!AvatarHelper.isAvatar(agent)) {
+                reminder.append("当前为常规定制智能体（非数字分身），请使用自身配置的 prompt 与身份。\n");
+            }
+        } else {
+            reminder.append("The active agent has changed from \"").append(lastFinished.getAgent())
+                    .append("\" to \"").append(agentName).append("\".\n");
+            reminder.append("You are now acting as the new agent. Follow YOUR system instructions and personality — do NOT continue the previous agent's persona, tone, or behavior.\n");
+            if (!AvatarHelper.isAvatar(agent)) {
+                reminder.append("You are a regular agent without avatar personality customization. Use your own configured prompt and identity.\n");
+            }
         }
         reminder.append("</system-reminder>");
 

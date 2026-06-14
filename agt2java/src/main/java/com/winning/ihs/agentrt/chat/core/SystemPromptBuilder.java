@@ -1,7 +1,6 @@
 package com.winning.ihs.agentrt.chat.core;
 
 import com.winning.ihs.agentrt.core.skills.SkillInfo;
-import com.winning.ihs.agentrt.core.skills.SkillMetadata;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -20,11 +19,11 @@ import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.mcpsdk.McpClientService;
 import com.winning.ihs.agentrt.rest.loader.RestToolService;
 import com.winning.ihs.agentrt.rest.loader.SessionRestAuthGate;
+import com.winning.ihs.agentrt.tools.cli.CliToolService;
 
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
-import java.util.stream.Collectors;
 
 /**
  * 系统提示构建器 — 组装 LLM 系统提示内容。
@@ -60,6 +59,11 @@ public class SystemPromptBuilder {
             segments.add(identity);
         }
 
+        String instructions = buildInstructionsSegment();
+        if (instructions != null && !instructions.isBlank()) {
+            segments.add(instructions);
+        }
+
         String context = buildContextSegment(template, modelId, extraSystemPrompt, agent);
         if (context != null && !context.isBlank()) {
             segments.add(context);
@@ -81,6 +85,9 @@ public class SystemPromptBuilder {
         if (AvatarHelper.isAvatar(agent)) {
             String avatarName = AvatarHelper.avatarDisplayName(agent);
             log.info("system-prompt-source avatar-fallback name={}", avatarName);
+            if (AgentRTProp.INSTANCE.isZh()) {
+                return "你是 " + avatarName + "，一名 AI 助手。请按照以下说明协助用户。";
+            }
             return "You are " + avatarName + ", an AI assistant. Follow the instructions below to assist the user.";
         }
         if (template.getSystemPrompt() != null && !template.getSystemPrompt().isBlank()) {
@@ -93,18 +100,18 @@ public class SystemPromptBuilder {
         return String.join("\n\n", providerPrompt);
     }
 
+    /** 项目级指令文件 — 独立 segment，与运行时环境块分离。 */
+    static String buildInstructionsSegment() {
+        String instructionContent = loadInstructionPrompt();
+        if (instructionContent == null || instructionContent.isEmpty()) {
+            return "";
+        }
+        return "<instructions>\n" + instructionContent + "\n</instructions>";
+    }
+
     private static String buildContextSegment(PromptTemplate template, String modelId, String extraSystemPrompt, AgentInfo agent) {
         StringBuilder sb = new StringBuilder();
-        sb.append(String.join("\n\n", SystemPrompt.provider(modelId)));
-        sb.append("\n\n");
-        sb.append(template.getSystemPrompt());
-        sb.append("\n\n");
         sb.append(buildAgentIdentityGuard(template.getAgentName()));
-
-        String instructionContent = loadInstructionPrompt();
-        if (instructionContent != null && !instructionContent.isEmpty()) {
-            sb.append("\n\n<instructions>\n").append(instructionContent).append("\n</instructions>");
-        }
 
         sb.append("\n\n<env>\n");
         sb.append("  model: ").append(modelId).append("\n");
@@ -117,36 +124,26 @@ public class SystemPromptBuilder {
         sb.append(buildMcpUsageBlock());
         sb.append(buildRestUsageBlock());
         sb.append(buildRestContextBlock());
+        sb.append(buildCapabilityRoutingBlock(agent));
 
         if (extraSystemPrompt != null && !extraSystemPrompt.isBlank()) {
             sb.append("\n\n<patient-context>\n").append(extraSystemPrompt).append("\n</patient-context>");
         }
 
-        // 注入可用 skills
-        List<SkillInfo> filtered = List.of();
+        // 注入可用 skills（摘要列表；详情通过 skill 工具按需加载）
         if (SkillService.INSTANCE != null) {
             List<SkillInfo> skills = SkillService.INSTANCE.listSkills();
-            filtered = SkillFmt.filterForAgent(skills, agent);
+            List<SkillInfo> filtered = SkillFmt.filterForAgent(skills, agent);
             if (!filtered.isEmpty()) {
-                sb.append("\n\nSkills provide specialized instructions and workflows for specific tasks.");
-                sb.append("\nUse the skill tool to load a skill when a task matches its description.");
-                sb.append("\n\n").append(SkillFmt.fmtVerbose(filtered));
-            }
-        }
-
-        // 注入可见技能的 systemPrompt 片段（始终生效层）
-        if (!filtered.isEmpty()) {
-            List<String> systemPrompts = filtered.stream()
-                    .map(SkillInfo::getMetadata)
-                    .map(SkillMetadata::getSystemPrompt)
-                    .filter(sp -> sp != null && !sp.isBlank())
-                    .collect(Collectors.toList());
-            if (!systemPrompts.isEmpty()) {
-                sb.append("\n\n<skill_system_prompts>\n");
-                for (String sp : systemPrompts) {
-                    sb.append(sp).append("\n");
+                boolean zh = AgentRTProp.INSTANCE.isZh();
+                sb.append("\n\n<available_skills>\n");
+                if (zh) {
+                    sb.append("任务匹配时用 skill 工具加载完整说明。\n");
+                } else {
+                    sb.append("Use the skill tool to load full instructions when a task matches.\n");
                 }
-                sb.append("</skill_system_prompts>");
+                sb.append(SkillFmt.fmtBrief(filtered));
+                sb.append("\n</available_skills>");
             }
         }
 
@@ -163,7 +160,7 @@ public class SystemPromptBuilder {
         sb.append("  type: ").append(ref.type().name().toLowerCase()).append("\n");
         sb.append("  runtime_id: ").append(ref.runtimeId()).append("\n");
         sb.append("  materials_root: ").append(ref.materialsRoot()).append("\n");
-        if ("zh".equalsIgnoreCase(com.winning.ihs.agentrt.core.config.AgentRTProp.INSTANCE.getLanguage())) {
+        if (AgentRTProp.INSTANCE.isZh()) {
             sb.append("  note: 用户业务资料在 materials_root。read/list/grep/glob/write/edit 未指定路径时以此目录为根；")
                     .append("write/edit 仅可在此目录内创建或修改文件，禁止写到 materials_root 之外。")
                     .append("不可访问其他分身或 shared/ 只读区。")
@@ -207,7 +204,7 @@ public class SystemPromptBuilder {
         if (mcpToolCount >= threshold) {
             return "\n\n" + McpClientService.INSTANCE.buildServerSummary();
         }
-        boolean zh = "zh".equalsIgnoreCase(AgentRTProp.INSTANCE.getLanguage());
+        boolean zh = AgentRTProp.INSTANCE.isZh();
         if (zh) {
             return "\n\n<mcp_tools>\n"
                     + "已连接 MCP，工具以 {服务器名}_{工具名} 注册在你的工具列表中（例如 mdt_clinical_xxx）。\n"
@@ -239,7 +236,7 @@ public class SystemPromptBuilder {
         if (restToolCount >= threshold) {
             return "\n\n" + RestToolService.INSTANCE.buildPartitionSummary();
         }
-        boolean zh = "zh".equalsIgnoreCase(AgentRTProp.INSTANCE.getLanguage());
+        boolean zh = AgentRTProp.INSTANCE.isZh();
         if (zh) {
             return "\n\n<rest_tools>\n"
                     + "Akso REST Catalog 已加载（约 " + restToolCount + " 个操作），工具以 {partition}__{group}__{operationId} 注册。\n"
@@ -250,6 +247,98 @@ public class SystemPromptBuilder {
                 + "Akso REST catalog loaded (~" + restToolCount + " operations). Tools use {partition}__{group}__{operationId}.\n"
                 + "Invoke tool_key directly, or use rest_status for health.\n"
                 + "</rest_tools>";
+    }
+
+    /**
+     * 能力路由 — 告诉模型 REST / MCP / CLI / 本地文件 各自适用场景，减少误选工具族。
+     * plan 智能体不注入（其回合不执行桥接工具）。
+     */
+    static String buildCapabilityRoutingBlock(AgentInfo agent) {
+        if (isPlanAgent(agent)) {
+            return "";
+        }
+        return wrapCapabilityRouting(agent, false);
+    }
+
+    private static String wrapCapabilityRouting(AgentInfo agent, boolean compact) {
+        boolean restAvailable = isRestCatalogAvailable();
+        boolean mcpAvailable = isMcpConnected();
+        boolean cliAvailable = isCliAvailable(agent);
+        boolean zh = AgentRTProp.INSTANCE.isZh();
+        String tag = compact ? "reminder" : "capability_routing";
+        StringBuilder sb = new StringBuilder(compact ? "<" + tag + ">\n" : "\n\n<" + tag + ">\n");
+        if (zh) {
+            sb.append(compact ? "工具路由提醒：\n" : "按任务类型选择工具，不要混用或通过 bash/扫目录猜测 API：\n");
+            appendRoutingLine(sb, restAvailable,
+                    "业务数据（科室、医生、患者、医嘱、Winex/Akso）→ rest_search + rest_call");
+            appendRoutingLine(sb, mcpAvailable,
+                    "外部集成（Tushare、浏览器、Datadog 等）→ mcp_search + mcp_call");
+            appendRoutingLine(sb, cliAvailable,
+                    "数字空间 CLI 包（邮件、TFS 等）→ cli_search + cli_tool");
+            appendRoutingLine(sb, true,
+                    "本地文件与代码 → read/grep/glob/list（必要时 write/edit），勿用 bash 扫目录");
+            if (!compact) {
+                sb.append("用户明确要求 REST/MCP/CLI 时，必须按指定路径执行。");
+            }
+        } else {
+            sb.append(compact ? "Tool routing reminder:\n" : "Route by task type; do not mix tool families or guess APIs via bash/directory scans:\n");
+            appendRoutingLine(sb, restAvailable,
+                    "Business data → rest_search + rest_call");
+            appendRoutingLine(sb, mcpAvailable,
+                    "External MCP integrations → mcp_search + mcp_call");
+            appendRoutingLine(sb, cliAvailable,
+                    "DgSpace CLI packages → cli_search + cli_tool");
+            appendRoutingLine(sb, true,
+                    "Local files/code → read/grep/glob/list; avoid bash directory scans");
+            if (!compact) {
+                sb.append("When the user explicitly requests REST, MCP, or CLI, follow that path only.");
+            }
+        }
+        sb.append("\n</").append(tag).append(">");
+        return sb.toString();
+    }
+
+    private static void appendRoutingLine(StringBuilder sb, boolean enabled, String line) {
+        if (!enabled) {
+            return;
+        }
+        sb.append("- ").append(line).append('\n');
+    }
+
+    private static boolean isPlanAgent(AgentInfo agent) {
+        return agent != null && "plan".equalsIgnoreCase(agent.getName());
+    }
+
+    private static boolean isMcpConnected() {
+        if (McpClientService.INSTANCE == null) {
+            return false;
+        }
+        try {
+            return McpClientService.INSTANCE.getToolCallbacks().size() > 0;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private static boolean isRestCatalogAvailable() {
+        if (!SessionRestAuthGate.isRestAvailableForCurrentSession()) {
+            return false;
+        }
+        if (RestToolService.INSTANCE == null || !RestToolService.INSTANCE.isActive()) {
+            return false;
+        }
+        return RestToolService.INSTANCE.getEstimatedToolCount() > 0;
+    }
+
+    private static boolean isCliAvailable(AgentInfo agent) {
+        if (CliToolService.INSTANCE == null) {
+            return false;
+        }
+        try {
+            return !CliToolService.INSTANCE.getToolCallbacksForAgent(agent).isEmpty();
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     /** REST 登录上下文 — 自动注入 userCode、orgName、hospitalSoid 等租户字段，不含 token */
@@ -280,7 +369,7 @@ public class SystemPromptBuilder {
 
     private static String buildAgentIdentityGuard(String agentName) {
         String normalized = (agentName == null || agentName.isBlank()) ? "unknown" : agentName.trim();
-        if ("zh".equalsIgnoreCase(com.winning.ihs.agentrt.core.config.AgentRTProp.INSTANCE.getLanguage())) {
+        if (AgentRTProp.INSTANCE.isZh()) {
             return String.join("\n",
                     "<agent-identity>",
                     "当前回合必须以智能体 '" + normalized + "' 的身份执行与回答。",
@@ -299,17 +388,25 @@ public class SystemPromptBuilder {
     }
 
     /**
-     * 构建周期性提醒消息。
-     *
-     * @param modelId 模型 ID
-     * @return 提醒消息字符串
+     * 构建周期性提醒 — 仅重复工具路由要点，不再复读 env（env 已在 system prompt 主段）。
      */
+    public static String buildReminder(String modelId, AgentInfo agent) {
+        if (isPlanAgent(agent)) {
+            return buildPlanReminder();
+        }
+        return wrapCapabilityRouting(agent, true);
+    }
+
+    /** 兼容旧签名 — 无 agent 上下文时使用通用路由提醒。 */
     public static String buildReminder(String modelId) {
-        return "<reminder>\nCurrent environment:\n  model: " + modelId +
-                "\n  cwd: " + Instance.directory() +
-                "\n  platform: " + System.getProperty("os.name").toLowerCase() +
-                "\n  date: " + new Date() +
-                "\nRemember to use appropriate tools for your task.\n</reminder>";
+        return buildReminder(modelId, null);
+    }
+
+    private static String buildPlanReminder() {
+        if (AgentRTProp.INSTANCE.isZh()) {
+            return "<reminder>\n当前为 plan 模式：用 todo_add 维护待办，用 plan_exit 结束规划；本模式不执行业务 REST/MCP 调用。\n</reminder>";
+        }
+        return "<reminder>\nPlan mode: use todo_add for todos and plan_exit when done; do not invoke REST/MCP bridges in this mode.\n</reminder>";
     }
 
     /**

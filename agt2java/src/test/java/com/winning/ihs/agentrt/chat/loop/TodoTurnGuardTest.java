@@ -7,6 +7,7 @@ import com.winning.ihs.agentrt.msg.core.ChatMessage;
 import com.winning.ihs.agentrt.msg.core.MsgPartType;
 import com.winning.ihs.agentrt.msg.part.ToolState;
 import com.winning.ihs.agentrt.core.project.StorageTestSupport;
+import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.sess.content.SessionTodo;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -28,14 +29,17 @@ class TodoTurnGuardTest {
     Path tempDir;
 
     private AutoCloseable storageScope;
+    private String originalLanguage;
 
     @BeforeEach
     void setUp() throws Exception {
+        originalLanguage = AgentRTProp.INSTANCE.getLanguage();
         storageScope = StorageTestSupport.isolate(tempDir);
     }
 
     @AfterEach
     void tearDown() throws Exception {
+        AgentRTProp.INSTANCE.setLanguage(originalLanguage);
         SessionTodo.getTodoStore().clear();
         if (storageScope != null) {
             storageScope.close();
@@ -77,6 +81,7 @@ class TodoTurnGuardTest {
 
     @Test
     void enrichExecutionPromptAddsSnapshotAndConstraints() {
+        AgentRTProp.INSTANCE.setLanguage("zh");
         SessionTodo.update("session-b", List.of(
                 todo("first", "completed"),
                 todo("second", "in_progress")
@@ -88,6 +93,16 @@ class TodoTurnGuardTest {
         assertThat(enriched).contains("[completed]");
         assertThat(enriched).contains("[in_progress]");
         assertThat(enriched).contains("禁止宣称「全部待办已完成」");
+    }
+
+    @Test
+    void enrichExecutionPromptUsesEnglishWhenLanguageIsEn() {
+        AgentRTProp.INSTANCE.setLanguage("en");
+        SessionTodo.update("session-en", List.of(todo("task", "in_progress")));
+        String base = "You are now executing todo step 1/1.\nCurrent todo: task";
+        String enriched = TodoTurnGuard.enrichExecutionPrompt("session-en", base);
+        assertThat(enriched).contains("[Todo queue snapshot");
+        assertThat(enriched).contains("Strict constraints (system appended)");
     }
 
     @Test
