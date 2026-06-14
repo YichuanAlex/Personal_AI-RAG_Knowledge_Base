@@ -108,6 +108,16 @@ class NlIntentDetectorTest {
     }
 
     @Test
+    @DisplayName("plan_enter/plan_exit 链路 → 不写入 NL 自动执行意图")
+    void testPlanFlowSkipsNlAutoExecute() {
+        ExecutionIntent.Info intent = NlIntentDetector.detect(
+                "请调用 plan_enter 进入规划模式。生成三个待办，输出 Ok1，OK2，OK3，然后执行plan_exit;",
+                "build",
+                "s-plan");
+        assertNull(intent);
+    }
+
+    @Test
     void testNullText() {
         ExecutionIntent.Info intent = NlIntentDetector.detect(null, "build", "s12");
         assertNull(intent);

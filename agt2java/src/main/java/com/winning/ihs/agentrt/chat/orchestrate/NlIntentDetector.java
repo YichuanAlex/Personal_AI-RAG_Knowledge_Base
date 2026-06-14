@@ -63,6 +63,9 @@ public final class NlIntentDetector {
         }
 
         String lower = userText.trim().toLowerCase();
+        if (isPlanFlowRequest(lower)) {
+            return null;
+        }
         boolean hasExecuteHint = containsExecuteHint(lower);
         boolean hasGenerateOnlyHint = false;
 
@@ -197,5 +200,11 @@ public final class NlIntentDetector {
             return "";
         }
         return s.length() <= max ? s : s.substring(0, max) + "…";
+    }
+
+    private static boolean isPlanFlowRequest(String lower) {
+        return lower.contains("plan_enter")
+                || lower.contains("plan_exit")
+                || lower.contains("规划模式");
     }
 }

@@ -4,6 +4,7 @@ import com.winning.ihs.agentrt.base.model.MessagePart;
 import com.winning.ihs.agentrt.msg.core.ChatMessage;
 import com.winning.ihs.agentrt.msg.core.MsgPartType;
 import com.winning.ihs.agentrt.msg.part.ToolState;
+import com.winning.ihs.agentrt.sess.content.PlanTransitionStore;
 import com.winning.ihs.agentrt.sess.content.SessionTodo;
 
 import java.util.ArrayList;
@@ -25,7 +26,11 @@ public final class PlanTurnGuard {
     private static final Pattern QUOTED_CONTENT_ZH = Pattern.compile("「([^」]+)」");
 
     private static final Pattern EXPLICIT_PLAN_EXIT = Pattern.compile(
-            "(只调用\\s*plan_exit|only\\s+call\\s+plan_exit|call\\s+plan_exit)",
+            "(只调用\\s*plan_exit|only\\s+call\\s+plan_exit|call\\s+plan_exit|执行\\s*plan_exit|然后执行\\s*plan_exit|then\\s+plan_exit)",
+            Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
+
+    private static final Pattern OUTPUT_TODO_LIST = Pattern.compile(
+            "(?:输出|output)[:：\\s]+([^。；;\\n]+)",
             Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
 
     private static final Pattern EXPLICIT_TODO_ADD = Pattern.compile(
@@ -111,15 +116,140 @@ public final class PlanTurnGuard {
         return contents;
     }
 
+    /** 从 plan_enter 原始诉求中解析待办条目（引号列表或「输出 Ok1, OK2, OK3」）。 */
+    public static List<String> parsePlanTodoContentsFromRequest(String userText) {
+        List<String> quoted = parseExplicitTodoContents(userText);
+        if (!quoted.isEmpty()) {
+            return quoted;
+        }
+        if (userText == null || userText.isBlank()) {
+            return List.of();
+        }
+        Matcher matcher = OUTPUT_TODO_LIST.matcher(userText);
+        if (!matcher.find()) {
+            return List.of();
+        }
+        return splitTodoTokens(matcher.group(1));
+    }
+
+    static List<String> splitTodoTokens(String raw) {
+        List<String> result = new ArrayList<>();
+        if (raw == null || raw.isBlank()) {
+            return result;
+        }
+        for (String part : raw.split("[,，、\\s]+")) {
+            String token = part.strip();
+            if (token.isEmpty()) {
+                continue;
+            }
+            String lower = token.toLowerCase();
+            if (lower.contains("plan_exit") || lower.contains("plan_enter") || token.contains("然后执行")) {
+                continue;
+            }
+            result.add(token);
+        }
+        return result;
+    }
+
+    public static boolean contentMatches(String expected, String actual) {
+        if (expected == null || actual == null) return false;
+        String e = expected.strip();
+        String a = actual.strip();
+        if (e.isEmpty() || a.isEmpty()) return false;
+        return e.equals(a) || a.contains(e) || e.contains(a);
+    }
+
+    public static boolean todoContentExists(String sessionId, String content) {
+        if (sessionId == null || sessionId.isBlank() || content == null || content.isBlank()) {
+            return false;
+        }
+        List<SessionTodo.Info> todos = SessionTodo.get(sessionId);
+        if (todos == null || todos.isEmpty()) {
+            return false;
+        }
+        for (SessionTodo.Info todo : todos) {
+            if (todo != null && contentMatches(content, todo.getContent())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    static List<String> missingTodoContents(String sessionId, List<String> expected) {
+        List<String> missing = new ArrayList<>();
+        if (expected == null || expected.isEmpty()) {
+            return missing;
+        }
+        for (String content : expected) {
+            if (content == null || content.isBlank()) continue;
+            if (!todoContentExists(sessionId, content)) {
+                missing.add(content);
+            }
+        }
+        return missing;
+    }
+
+    public static boolean needsPlanEnterTodoFallback(String sessionId) {
+        if (PlanTransitionStore.peekOriginAgent(sessionId) == null) {
+            return false;
+        }
+        String request = PlanTransitionStore.peekEnterRequest(sessionId);
+        if (request == null || request.isBlank()) {
+            return false;
+        }
+        List<String> expected = parsePlanTodoContentsFromRequest(request);
+        if (expected.isEmpty()) {
+            return false;
+        }
+        return !missingTodoContents(sessionId, expected).isEmpty();
+    }
+
+    /** plan_enter 链：模型未 todo_add 时，按原始诉求直接写入 pending 待办。 */
+    public static boolean applyPlanEnterTodoFallback(String sessionId) {
+        if (!needsPlanEnterTodoFallback(sessionId)) {
+            return false;
+        }
+        String request = PlanTransitionStore.peekEnterRequest(sessionId);
+        List<String> contents = missingTodoContents(sessionId, parsePlanTodoContentsFromRequest(request));
+        if (contents.isEmpty()) {
+            return false;
+        }
+        List<SessionTodo.Info> items = new ArrayList<>();
+        for (String content : contents) {
+            SessionTodo.Info info = new SessionTodo.Info(content);
+            info.setStatus("pending");
+            info.setPriority("medium");
+            info.setSource("plan");
+            items.add(info);
+        }
+        SessionTodo.add(sessionId, items);
+        return true;
+    }
+
+    public static boolean requestsPlanExit(String userText) {
+        return isExplicitPlanExitRequest(userText);
+    }
+
+    public static String planExitAfterTodoReminder(String lang, String enterRequest) {
+        if (enterRequest != null && requestsPlanExit(enterRequest)) {
+            if ("zh".equals(lang)) {
+                return "待办已由系统写入。请立即调用 plan_exit 退出规划模式并回到 originAgent，不要继续口头描述执行结果。";
+            }
+            return "Todos were persisted by the system. Call plan_exit now to leave plan mode and return to originAgent.";
+        }
+        if ("zh".equals(lang)) {
+            return "待办已由系统写入。若规划已完成，请调用 todo_add 确认或继续调整；plan_enter 链路完成后可调用 plan_exit。";
+        }
+        return "Todos were persisted by the system. Call todo_add to confirm or plan_exit when the plan is ready.";
+    }
+
     /** 用户明确要求 todo_add，但会话中尚未写入足够条目（含模型空口承诺）。 */
     public static boolean needsExplicitTodoWriteFallback(String sessionId, String userText) {
         List<String> expected = parseExplicitTodoContents(userText);
         if (expected.isEmpty()) {
             return false;
         }
-        List<SessionTodo.Info> todos = SessionTodo.get(sessionId);
-        int have = todos != null ? todos.size() : 0;
-        return have < expected.size();
+        return !missingTodoContents(sessionId, expected).isEmpty();
     }
 
     /** 本轮 attempted todo_add 但均未成功完成。 */
@@ -156,7 +286,11 @@ public final class PlanTurnGuard {
         if (sessionId == null || sessionId.isBlank() || !isExplicitTodoWriteRequest(userText)) {
             return false;
         }
-        List<String> contents = parseExplicitTodoContents(userText);
+        List<String> expected = parseExplicitTodoContents(userText);
+        if (expected.isEmpty()) {
+            expected = parsePlanTodoContentsFromRequest(userText);
+        }
+        List<String> contents = missingTodoContents(sessionId, expected);
         if (contents.isEmpty()) {
             return false;
         }

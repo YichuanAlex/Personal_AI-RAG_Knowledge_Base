@@ -297,11 +297,7 @@ public final class TodoTurnGuard {
     }
 
     static boolean contentMatches(String expected, String actual) {
-        if (expected == null || actual == null) return false;
-        String e = expected.strip();
-        String a = actual.strip();
-        if (e.isEmpty() || a.isEmpty()) return false;
-        return e.equals(a) || a.contains(e) || e.contains(a);
+        return PlanTurnGuard.contentMatches(expected, actual);
     }
 
     /** 单条执行轮次是否以可推进的终态结束（与前端 isAssistantTurnComplete 对齐） */

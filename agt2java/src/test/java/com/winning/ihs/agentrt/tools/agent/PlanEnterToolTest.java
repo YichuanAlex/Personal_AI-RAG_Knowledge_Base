@@ -54,6 +54,15 @@ class PlanEnterToolTest {
             Map<String, Object> metadata = (Map<String, Object>) result.get("metadata");
             assertThat(metadata).doesNotContainKey("surfaceId");
         }
+
+        @Test
+        void switchTextIncludesOriginalRequest() {
+            String request = "请调用 plan_enter 进入规划模式。生成三个待办，输出 Ok1，OK2，OK3，然后执行plan_exit;";
+            String text = PlanEnterTool.buildPlanSwitchText("zh", request);
+            assertThat(text).contains("用户原始诉求");
+            assertThat(text).contains("Ok1");
+            assertThat(text).contains("todo_add");
+        }
     }
 
     @Nested

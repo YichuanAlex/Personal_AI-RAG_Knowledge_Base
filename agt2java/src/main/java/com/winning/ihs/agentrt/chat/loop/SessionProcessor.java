@@ -15,6 +15,7 @@ import com.winning.ihs.agentrt.chat.handler.StreamDispatch;
 import com.winning.ihs.agentrt.chat.handler.DispatchResult;
 import com.winning.ihs.agentrt.chat.input.SessionProcessInput;
 import com.winning.ihs.agentrt.chat.state.ProcessorContext;
+import com.winning.ihs.agentrt.chat.orchestrate.PlanExitCoordinator;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.sess.content.ExecutionIntent;
 import com.winning.ihs.agentrt.sess.content.PlanTransitionStore;
@@ -174,6 +175,24 @@ public class SessionProcessor {
                     String lang = AgentRTProp.INSTANCE.getLanguage() == null ? "en" : AgentRTProp.INSTANCE.getLanguage();
                     ctx.incrementPlanTodoNudgeCount();
                     ctx.setNudgeMessage(new SystemMessage(PlanTurnGuard.todoDeliverableReminder(lang)));
+                    continue;
+                }
+                if (enteredViaPlanEnter
+                        && PlanTurnGuard.isPlanAgent(agentName)
+                        && !PlanTurnGuard.hasSuccessfulTodoWrite(ctx.getAssistantMessage())
+                        && !PlanTurnGuard.isConversationalOnly(userText)
+                        && PlanTurnGuard.applyPlanEnterTodoFallback(sessionId)) {
+                    String enterRequest = PlanTransitionStore.peekEnterRequest(sessionId);
+                    log.info("Plan enter todo fallback wrote todos for session {}", sessionId);
+                    if (PlanTurnGuard.isExplicitPlanExitRequest(enterRequest)
+                            && PlanExitCoordinator.prepareAutoExit(sessionId)) {
+                        log.info("Plan enter todo fallback auto plan_exit prepared for session {}", sessionId);
+                        ctx.getAssistantMessage().getInfo().setFinish("end-turn");
+                        return AfterLoopHandler.run(ctx);
+                    }
+                    String lang = AgentRTProp.INSTANCE.getLanguage() == null ? "en" : AgentRTProp.INSTANCE.getLanguage();
+                    ctx.setNudgeMessage(new SystemMessage(
+                            PlanTurnGuard.planExitAfterTodoReminder(lang, enterRequest)));
                     continue;
                 }
 

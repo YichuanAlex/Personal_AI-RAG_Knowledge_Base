@@ -3,6 +3,8 @@ package com.winning.ihs.agentrt.tools.agent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.winning.ihs.agentrt.chat.loop.PlanTurnGuard;
+import com.winning.ihs.agentrt.chat.orchestrate.TodoOrchestrator;
 import com.winning.ihs.agentrt.tools.base.ContextHolder;
 
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
@@ -67,30 +69,68 @@ public class TodoAddTool {
                 return Map.of("error", "No valid todos provided");
             }
 
-            String source = ("plan".equalsIgnoreCase(agentName)) ? "plan" : "skill";
+            TodoOrchestrator orchestrator = TodoOrchestrator.forSession(effectiveSessionId);
+            if (orchestrator.getState() == TodoOrchestrator.State.RUNNING) {
+                return Map.of("error", "编排器执行中禁止 todo_add，请通过当前步骤完成待办推进。");
+            }
+
+            List<SessionTodo.Info> existing = SessionTodo.get(effectiveSessionId);
+            List<SessionTodo.Info> toAdd = new ArrayList<>();
             for (SessionTodo.Info info : parsed) {
+                if (isDuplicateContent(existing, info.getContent())) {
+                    continue;
+                }
+                toAdd.add(info);
+            }
+            if (toAdd.isEmpty()) {
+                List<SessionTodo.Info> current = existing != null ? existing : List.of();
+                return buildSuccessResponse(agentName, effectiveSessionId, current, 0);
+            }
+
+            String source = ("plan".equalsIgnoreCase(agentName)) ? "plan" : "skill";
+            for (SessionTodo.Info info : toAdd) {
                 if (info.getSource() == null || info.getSource().isBlank()) {
                     info.setSource(source);
                 }
             }
 
-            List<SessionTodo.Info> all = SessionTodo.add(effectiveSessionId, parsed);
-            log.info("todo_add appended {} items, session total={}", parsed.size(), all.size());
+            List<SessionTodo.Info> all = SessionTodo.add(effectiveSessionId, toAdd);
+            log.info("todo_add appended {} items ({} duplicates skipped), session total={}",
+                    toAdd.size(), parsed.size() - toAdd.size(), all.size());
 
-            // autoExecute 由 OrchestratorAutoStart 在 prompt.complete 后启动，避免与 todo_add 同轮 idle 竞态
-
-            long pending = all.stream().filter(t -> !"completed".equals(t.getStatus())).count();
-            String json = objectMapper.writeValueAsString(all);
-
-            return Map.of(
-                    "title", pending + " todos",
-                    "output", json,
-                    "metadata", Map.of("todos", all, "agent", agentName != null ? agentName : "", "sessionID", effectiveSessionId)
-            );
+            return buildSuccessResponse(agentName, effectiveSessionId, all, toAdd.size());
         } catch (Exception e) {
             log.error("todo_add parse error: {}", e.getMessage());
             return Map.of("error", "Failed to parse todos: " + e.getMessage());
         }
+    }
+
+    private boolean isDuplicateContent(List<SessionTodo.Info> existing, String content) {
+        if (existing == null || existing.isEmpty() || content == null || content.isBlank()) {
+            return false;
+        }
+        for (SessionTodo.Info todo : existing) {
+            if (todo != null && PlanTurnGuard.contentMatches(content, todo.getContent())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private Map<String, Object> buildSuccessResponse(String agentName, String sessionId,
+                                                     List<SessionTodo.Info> all, int appendedCount)
+            throws Exception {
+        long pending = all.stream().filter(t -> !"completed".equals(t.getStatus())).count();
+        String json = objectMapper.writeValueAsString(all);
+        return Map.of(
+                "title", pending + " todos",
+                "output", json,
+                "metadata", Map.of(
+                        "todos", all,
+                        "agent", agentName != null ? agentName : "",
+                        "sessionID", sessionId,
+                        "appended", appendedCount)
+        );
     }
 
     private List<SessionTodo.Info> parseTodos(Object todosInput) throws Exception {

@@ -7,6 +7,7 @@ import com.winning.ihs.agentrt.msg.core.ChatMessage;
 import com.winning.ihs.agentrt.msg.core.MsgPartType;
 import com.winning.ihs.agentrt.msg.part.ToolState;
 import com.winning.ihs.agentrt.core.project.StorageTestSupport;
+import com.winning.ihs.agentrt.sess.content.PlanTransitionStore;
 import com.winning.ihs.agentrt.sess.content.SessionTodo;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -37,6 +38,36 @@ class PlanTurnGuardTest {
         if (storageScope != null) {
             storageScope.close();
         }
+    }
+
+    @Test
+    void planEnterTodoFallbackParsesOutputList() {
+        String request = "请调用 plan_enter 进入规划模式。生成三个待办，输出 Ok1，OK2，OK3，然后执行plan_exit;";
+        PlanTransitionStore.rememberPlanEnter("session-plan-enter", "build", request);
+        assertThat(PlanTurnGuard.parsePlanTodoContentsFromRequest(request))
+                .containsExactly("Ok1", "OK2", "OK3");
+        assertThat(PlanTurnGuard.applyPlanEnterTodoFallback("session-plan-enter")).isTrue();
+        assertThat(SessionTodo.get("session-plan-enter")).hasSize(3);
+    }
+
+    @Test
+    void planEnterTodoFallbackIsIdempotentByContent() {
+        String request = "请调用 plan_enter 进入规划模式。生成三个待办，输出 Ok1，OK2，OK3，然后执行plan_exit;";
+        PlanTransitionStore.rememberPlanEnter("session-plan-idempotent", "build", request);
+        assertThat(PlanTurnGuard.applyPlanEnterTodoFallback("session-plan-idempotent")).isTrue();
+        assertThat(SessionTodo.get("session-plan-idempotent")).hasSize(3);
+        assertThat(PlanTurnGuard.applyPlanEnterTodoFallback("session-plan-idempotent")).isFalse();
+        assertThat(SessionTodo.get("session-plan-idempotent")).hasSize(3);
+    }
+
+    @Test
+    void planEnterTodoFallbackOnlyAddsMissingContents() {
+        String request = "请调用 plan_enter 进入规划模式。生成三个待办，输出 Ok1，OK2，OK3，然后执行plan_exit;";
+        PlanTransitionStore.rememberPlanEnter("session-plan-partial", "build", request);
+        SessionTodo.add("session-plan-partial", java.util.List.of(todo("Ok1", "pending")));
+        assertThat(PlanTurnGuard.needsPlanEnterTodoFallback("session-plan-partial")).isTrue();
+        assertThat(PlanTurnGuard.applyPlanEnterTodoFallback("session-plan-partial")).isTrue();
+        assertThat(SessionTodo.get("session-plan-partial")).hasSize(3);
     }
 
     @Test
