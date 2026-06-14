@@ -64,7 +64,7 @@ public class EvalReporter {
         EvalMetrics a3 = findStrategy(report, "A3");
 
         if (a1 != null && a4 != null && a4.findScore() > a1.findScore() + 0.05) {
-            sb.append("- Hybrid (A4) 显著优于纯字段匹配 (A1)，建议迁移到 HybridPipeline + RRF。\n");
+            sb.append("- Hybrid (A4) 显著优于纯字段匹配 (A1)，建议迁移到 SearchPipeline + RRF。\n");
         }
         if (a3 != null && a1 != null && a3.mrr() > a1.mrr() + 0.1) {
             sb.append("- BM25 在 MRR 上优于字段匹配，同义词/稀有词场景受益明显。\n");

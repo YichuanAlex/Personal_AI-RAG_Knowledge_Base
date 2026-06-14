@@ -1,11 +1,12 @@
 package com.winning.ihs.agentrt.find;
 
-import com.winning.ihs.agentrt.find.model.SearchDocument;
-import com.winning.ihs.agentrt.find.model.SearchResult;
-import com.winning.ihs.agentrt.find.index.InvertedIndex;
-import com.winning.ihs.agentrt.find.index.VectorIndex;
-import com.winning.ihs.agentrt.find.scorer.CosineSimilarity;
-import com.winning.ihs.agentrt.find.token.CompositeTokenizer;
+import com.winning.ihs.agentrt.find.engine.SearchDocument;
+import com.winning.ihs.agentrt.find.engine.SearchResult;
+import com.winning.ihs.agentrt.find.engine.L0IndexBuilder;
+import com.winning.ihs.agentrt.find.engine.L3InvertedIndex;
+import com.winning.ihs.agentrt.find.engine.L3VectorIndex;
+import com.winning.ihs.agentrt.find.engine.CosineSimilarity;
+import com.winning.ihs.agentrt.find.engine.L1CompositeTokenizer;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -18,13 +19,13 @@ class IndexTest {
 
     @Test
     void invertedIndexIntersectNarrowsCandidates() {
-        CompositeTokenizer tokenizer = CompositeTokenizer.defaultTokenizer();
+        L1CompositeTokenizer tokenizer = L1CompositeTokenizer.defaultTokenizer();
         List<SearchDocument> docs = List.of(
                 SearchDocument.of("1", "query daily kline"),
                 SearchDocument.of("2", "delete user account"),
                 SearchDocument.of("3", "daily report generation")
         );
-        InvertedIndex index = InvertedIndex.build(docs, tokenizer);
+        L3InvertedIndex index = L0IndexBuilder.build(docs, tokenizer);
 
         Set<Integer> candidates = index.intersect(List.of("daily"));
         assertThat(candidates).isNotNull();
@@ -34,12 +35,12 @@ class IndexTest {
 
     @Test
     void invertedIndexUnionExpandsCandidates() {
-        CompositeTokenizer tokenizer = CompositeTokenizer.defaultTokenizer();
+        L1CompositeTokenizer tokenizer = L1CompositeTokenizer.defaultTokenizer();
         List<SearchDocument> docs = List.of(
                 SearchDocument.of("1", "alpha"),
                 SearchDocument.of("2", "beta")
         );
-        InvertedIndex index = InvertedIndex.build(docs, tokenizer);
+        L3InvertedIndex index = L0IndexBuilder.build(docs, tokenizer);
 
         Set<Integer> candidates = index.union(List.of("alpha", "beta"));
         assertThat(candidates).contains(0, 1);
@@ -47,7 +48,7 @@ class IndexTest {
 
     @Test
     void vectorIndexReturnsMostSimilar() {
-        VectorIndex index = new VectorIndex();
+        L3VectorIndex index = new L3VectorIndex();
         List<SearchDocument> docs = List.of(
                 SearchDocument.of("1", "text", java.util.Map.of(), new float[]{1.0f, 0.0f}, 0),
                 SearchDocument.of("2", "text", java.util.Map.of(), new float[]{0.0f, 1.0f}, 0),
@@ -65,7 +66,7 @@ class IndexTest {
 
     @Test
     void vectorIndexSkipsDocsWithoutVector() {
-        VectorIndex index = new VectorIndex();
+        L3VectorIndex index = new L3VectorIndex();
         index.index(List.of(SearchDocument.of("1", "no vector doc")));
         assertThat(index.search(new float[]{1.0f}, 5)).isEmpty();
     }

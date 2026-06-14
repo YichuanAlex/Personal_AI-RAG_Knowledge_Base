@@ -1,6 +1,6 @@
 package com.winning.ihs.agentrt.rest.loader;
 
-import com.winning.ihs.agentrt.find.model.SearchDocument;
+import com.winning.ihs.agentrt.find.engine.SearchDocument;
 import com.winning.ihs.agentrt.rest.model.RestToolInfo;
 
 import java.util.LinkedHashMap;

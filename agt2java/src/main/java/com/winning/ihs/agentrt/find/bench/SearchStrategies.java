@@ -1,16 +1,17 @@
 package com.winning.ihs.agentrt.find.bench;
 
-import com.winning.ihs.agentrt.find.index.InvertedIndex;
-import com.winning.ihs.agentrt.find.model.SearchDocument;
-import com.winning.ihs.agentrt.find.model.SearchEngine;
-import com.winning.ihs.agentrt.find.model.SearchResult;
-import com.winning.ihs.agentrt.find.pipeline.HybridPipeline;
-import com.winning.ihs.agentrt.find.pipeline.MergeStrategy;
-import com.winning.ihs.agentrt.find.rerank.HeuristicReranker;
-import com.winning.ihs.agentrt.find.scorer.Bm25Scorer;
-import com.winning.ihs.agentrt.find.scorer.WeightedFieldScorer;
-import com.winning.ihs.agentrt.find.token.CompositeTokenizer;
-import com.winning.ihs.agentrt.find.token.Tokenizer;
+import com.winning.ihs.agentrt.find.engine.L0IndexBuilder;
+import com.winning.ihs.agentrt.find.engine.L3InvertedIndex;
+import com.winning.ihs.agentrt.find.engine.SearchDocument;
+import com.winning.ihs.agentrt.find.engine.SearchEngine;
+import com.winning.ihs.agentrt.find.engine.SearchResult;
+import com.winning.ihs.agentrt.find.engine.SearchPipeline;
+import com.winning.ihs.agentrt.find.engine.L6MergeStrategy;
+import com.winning.ihs.agentrt.find.engine.L7HeuristicReranker;
+import com.winning.ihs.agentrt.find.engine.L4Bm25Scorer;
+import com.winning.ihs.agentrt.find.engine.L4WeightedFieldScorer;
+import com.winning.ihs.agentrt.find.engine.L1CompositeTokenizer;
+import com.winning.ihs.agentrt.find.engine.L1Tokenizer;
 
 import java.util.List;
 
@@ -25,9 +26,9 @@ public final class SearchStrategies {
 
     /** A1: 加权字段 + 全量扫描（无倒排索引） */
     public static SearchStrategy fieldFullScan(Preset preset, List<SearchDocument> corpus) {
-        WeightedFieldScorer scorer = buildFieldScorer(preset);
-        HybridPipeline pipeline = HybridPipeline.builder()
-                .tokenizer(CompositeTokenizer.defaultTokenizer())
+        L4WeightedFieldScorer scorer = buildFieldScorer(preset);
+        SearchPipeline pipeline = SearchPipeline.builder()
+                .tokenizer(L1CompositeTokenizer.defaultTokenizer())
                 .build();
         return strategy("A1-FieldFullScan", corpus, () -> {}, (q, k) ->
                 pipeline.searchByFields(q, corpus, scorer, null, k));
@@ -43,8 +44,8 @@ public final class SearchStrategies {
 
     /** A3: 内存 BM25 */
     public static SearchStrategy bm25(List<SearchDocument> corpus) {
-        Bm25Scorer bm25 = new Bm25Scorer();
-        Tokenizer tokenizer = CompositeTokenizer.defaultTokenizer();
+        L4Bm25Scorer bm25 = new L4Bm25Scorer();
+        L1Tokenizer tokenizer = L1CompositeTokenizer.defaultTokenizer();
         return strategy("A3-BM25", corpus,
                 () -> bm25.index(corpus, tokenizer),
                 (q, k) -> bm25.search(q, tokenizer.tokenize(q), k));
@@ -52,37 +53,37 @@ public final class SearchStrategies {
 
     /** A4: BM25 + 加权字段 + RRF 混合 */
     public static SearchStrategy hybridRrf(Preset preset, List<SearchDocument> corpus) {
-        WeightedFieldScorer fieldScorer = buildFieldScorer(preset);
-        Bm25Scorer bm25 = new Bm25Scorer();
-        Tokenizer tokenizer = CompositeTokenizer.defaultTokenizer();
-        Holder<InvertedIndex> indexHolder = new Holder<>();
-        HybridPipeline pipeline = HybridPipeline.builder()
+        L4WeightedFieldScorer fieldScorer = buildFieldScorer(preset);
+        L4Bm25Scorer bm25 = new L4Bm25Scorer();
+        L1Tokenizer tokenizer = L1CompositeTokenizer.defaultTokenizer();
+        Holder<L3InvertedIndex> indexHolder = new Holder<>();
+        SearchPipeline pipeline = SearchPipeline.builder()
                 .tokenizer(tokenizer)
-                .mergeStrategy(MergeStrategy.RRF)
+                .mergeStrategy(L6MergeStrategy.RRF)
                 .mergeWeights(0.5, 0.5)
                 .build();
         return strategy("A4-HybridRRF", corpus, () -> {
             bm25.index(corpus, tokenizer);
-            indexHolder.value = InvertedIndex.build(corpus, tokenizer);
+            indexHolder.value = L0IndexBuilder.build(corpus, tokenizer);
         }, (q, k) -> pipeline.search(q, null, corpus, k, null, bm25, fieldScorer, indexHolder.value));
     }
 
     /** A5: A4 + 启发式重排 */
     public static SearchStrategy hybridRrfRerank(Preset preset, List<SearchDocument> corpus) {
-        WeightedFieldScorer fieldScorer = buildFieldScorer(preset);
-        Bm25Scorer bm25 = new Bm25Scorer();
-        Tokenizer tokenizer = CompositeTokenizer.defaultTokenizer();
-        Holder<InvertedIndex> indexHolder = new Holder<>();
-        HybridPipeline pipeline = HybridPipeline.builder()
+        L4WeightedFieldScorer fieldScorer = buildFieldScorer(preset);
+        L4Bm25Scorer bm25 = new L4Bm25Scorer();
+        L1Tokenizer tokenizer = L1CompositeTokenizer.defaultTokenizer();
+        Holder<L3InvertedIndex> indexHolder = new Holder<>();
+        SearchPipeline pipeline = SearchPipeline.builder()
                 .tokenizer(tokenizer)
-                .mergeStrategy(MergeStrategy.RRF)
+                .mergeStrategy(L6MergeStrategy.RRF)
                 .mergeWeights(0.5, 0.5)
-                .reranker(new HeuristicReranker())
+                .reranker(new L7HeuristicReranker())
                 .rerankEnabled(true)
                 .build();
         return strategy("A5-HybridRerank", corpus, () -> {
             bm25.index(corpus, tokenizer);
-            indexHolder.value = InvertedIndex.build(corpus, tokenizer);
+            indexHolder.value = L0IndexBuilder.build(corpus, tokenizer);
         }, (q, k) -> pipeline.search(q, null, corpus, k, null, bm25, fieldScorer, indexHolder.value));
     }
 
@@ -108,8 +109,8 @@ public final class SearchStrategies {
         return b.build();
     }
 
-    private static WeightedFieldScorer buildFieldScorer(Preset preset) {
-        WeightedFieldScorer.Builder b = WeightedFieldScorer.builder();
+    private static L4WeightedFieldScorer buildFieldScorer(Preset preset) {
+        L4WeightedFieldScorer.Builder b = L4WeightedFieldScorer.builder();
         switch (preset) {
             case CLI -> b.mapField("name", 3.0).mapField("description", 2.0).mapField("schema", 1.0);
             case REST -> b.mapField("operationId", 3.0).mapField("description", 2.0)

@@ -1,20 +1,20 @@
 package com.winning.ihs.agentrt.sess.content;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
-import com.winning.ihs.agentrt.sess.flow.SessionDiffEvent;
-import com.winning.ihs.agentrt.sess.flow.SessionRevert;
-import com.winning.ihs.agentrt.core.project.Vcs;
-import com.winning.ihs.agentrt.base.utils.Bus;
-
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.stream.Collectors;;
-import com.winning.ihs.agentrt.msg.core.ChatMessage;
+import java.util.stream.Collectors;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.winning.ihs.agentrt.base.model.MessagePart;
+import com.winning.ihs.agentrt.base.utils.Bus;
+import com.winning.ihs.agentrt.core.project.Vcs;
+import com.winning.ihs.agentrt.msg.core.ChatMessage;
 import com.winning.ihs.agentrt.msg.core.MsgPartType;
+import com.winning.ihs.agentrt.sess.flow.SessionDiffEvent;
+import com.winning.ihs.agentrt.sess.flow.SessionRevert;
 
 
 /**

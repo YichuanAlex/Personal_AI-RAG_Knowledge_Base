@@ -16,14 +16,14 @@
 
 `mcp_search` 已切换为 search **P-OPT** 管道：
 
-Jieba 分词 → QueryExpander → InvertedIndex.union → 场景 Scorer → TopK
+Jieba 分词 → L2 扩展 → L3 召回 → L4 场景 L4Scorer → L5 TopK
 
 ## Legacy vs P-OPT
 
 | Strategy | Hit@1 | MRR | NDCG@K | ZeroRate | SearchScore | p95(ms) |
 |----------|-------|-----|--------|----------|-----------|--------|
 | MCP-P-OPT | 1.00 | 1.00 | 1.00 | 0.00 | **1.000** | 0.0 |
-| MCP-Legacy | 0.60 | 0.60 | 0.60 | 0.40 | **0.620** | 0.0 |
+| MCP-Legacy | 0.60 | 0.60 | 0.60 | 0.40 | **0.620** | 0.1 |
 
 ### 提升幅度（P-OPT vs Legacy）
 
@@ -50,7 +50,7 @@ Jieba 分词 → QueryExpander → InvertedIndex.union → 场景 Scorer → Top
 
 `cli_search` 已切换为 search **P-OPT** 管道：
 
-Jieba 分词 → QueryExpander → InvertedIndex.union → 场景 Scorer → TopK
+Jieba 分词 → L2 扩展 → L3 召回 → L4 场景 L4Scorer → L5 TopK
 
 ## Legacy vs P-OPT
 
@@ -84,7 +84,7 @@ Jieba 分词 → QueryExpander → InvertedIndex.union → 场景 Scorer → Top
 
 `skill_search` 已切换为 search **P-OPT** 管道：
 
-Jieba 分词 → QueryExpander → InvertedIndex.union → 场景 Scorer → TopK
+Jieba 分词 → L2 扩展 → L3 召回 → L4 场景 L4Scorer → L5 TopK
 
 ## Legacy vs P-OPT
 

@@ -10,13 +10,13 @@
 
 `RestPartitionSearchIndex` / `RestToolService.search` 已切换为 search **P-OPT** 管道：
 
-Jieba 分词 → QueryExpander → InvertedIndex.union → RestSearchScorer → TopK
+Jieba 分词 → L2 扩展 → L3 召回 → L4RestSearchScorer → L5 TopK
 
 ## Legacy vs P-OPT
 
 | Strategy | Hit@1 | MRR | NDCG@K | ZeroRate | SearchScore | p95(ms) |
 |----------|-------|-----|--------|----------|-----------|--------|
-| REST-P-OPT | 1.00 | 1.00 | 1.00 | 0.00 | **1.000** | 0.0 |
+| REST-P-OPT | 1.00 | 1.00 | 1.00 | 0.00 | **1.000** | 0.1 |
 | REST-Legacy | 0.93 | 0.95 | 0.96 | 0.00 | **0.954** | 0.1 |
 
 ### 提升幅度（P-OPT vs Legacy）

@@ -1,6 +1,6 @@
 package com.winning.ihs.agentrt.tools.cli;
 
-import com.winning.ihs.agentrt.find.model.SearchDocument;
+import com.winning.ihs.agentrt.find.engine.SearchDocument;
 
 import java.nio.file.Path;
 import java.util.Arrays;

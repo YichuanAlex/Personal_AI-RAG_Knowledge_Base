@@ -1,7 +1,7 @@
 package com.winning.ihs.agentrt.find.bench;
 
 import com.winning.ihs.agentrt.find.bench.EvalCase;
-import com.winning.ihs.agentrt.find.model.SearchResult;
+import com.winning.ihs.agentrt.find.engine.SearchResult;
 
 import java.util.List;
 import java.util.Map;

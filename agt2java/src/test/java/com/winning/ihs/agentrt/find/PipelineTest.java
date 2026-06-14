@@ -1,14 +1,14 @@
 package com.winning.ihs.agentrt.find;
 
-import com.winning.ihs.agentrt.find.model.SearchDocument;
-import com.winning.ihs.agentrt.find.model.SearchEngine;
-import com.winning.ihs.agentrt.find.model.SearchResult;
-import com.winning.ihs.agentrt.find.pipeline.HybridPipeline;
-import com.winning.ihs.agentrt.find.pipeline.MergeStrategy;
-import com.winning.ihs.agentrt.find.rerank.HeuristicReranker;
-import com.winning.ihs.agentrt.find.scorer.Bm25Scorer;
-import com.winning.ihs.agentrt.find.scorer.WeightedFieldScorer;
-import com.winning.ihs.agentrt.find.token.CompositeTokenizer;
+import com.winning.ihs.agentrt.find.engine.SearchDocument;
+import com.winning.ihs.agentrt.find.engine.SearchEngine;
+import com.winning.ihs.agentrt.find.engine.SearchResult;
+import com.winning.ihs.agentrt.find.engine.SearchPipeline;
+import com.winning.ihs.agentrt.find.engine.L6MergeStrategy;
+import com.winning.ihs.agentrt.find.engine.L7HeuristicReranker;
+import com.winning.ihs.agentrt.find.engine.L4Bm25Scorer;
+import com.winning.ihs.agentrt.find.engine.L4WeightedFieldScorer;
+import com.winning.ihs.agentrt.find.engine.L1CompositeTokenizer;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -27,7 +27,7 @@ class PipelineTest {
         List<SearchResult> lane1 = List.of(new SearchResult(doc1, 0.9), new SearchResult(doc2, 0.5));
         List<SearchResult> lane2 = List.of(new SearchResult(doc1, 0.7));
 
-        List<SearchResult> merged = MergeStrategy.WEIGHTED_DEDUP.merge(
+        List<SearchResult> merged = L6MergeStrategy.WEIGHTED_DEDUP.merge(
                 List.of(lane1, lane2), new double[]{0.7, 0.3});
 
         assertThat(merged).hasSize(2);
@@ -42,7 +42,7 @@ class PipelineTest {
         List<SearchResult> lane1 = List.of(new SearchResult(doc1, 1.0), new SearchResult(doc2, 0.5));
         List<SearchResult> lane2 = List.of(new SearchResult(doc2, 1.0), new SearchResult(doc1, 0.5));
 
-        List<SearchResult> merged = MergeStrategy.RRF.merge(
+        List<SearchResult> merged = L6MergeStrategy.RRF.merge(
                 List.of(lane1, lane2), new double[]{1.0, 1.0});
 
         assertThat(merged).hasSize(2);
@@ -57,7 +57,7 @@ class PipelineTest {
         List<SearchResult> lane1 = List.of(new SearchResult(doc1, 1.0), new SearchResult(doc2, 0.5));
         List<SearchResult> lane2 = List.of(new SearchResult(doc1, 0.8));
 
-        List<SearchResult> merged = MergeStrategy.INTERSECTION.merge(
+        List<SearchResult> merged = L6MergeStrategy.INTERSECTION.merge(
                 List.of(lane1, lane2), new double[]{1.0, 1.0});
 
         assertThat(merged).hasSize(1);
@@ -66,13 +66,13 @@ class PipelineTest {
 
     @Test
     void hybridPipelineSearchByFields() {
-        CompositeTokenizer tokenizer = CompositeTokenizer.defaultTokenizer();
-        WeightedFieldScorer scorer = WeightedFieldScorer.builder()
+        L1CompositeTokenizer tokenizer = L1CompositeTokenizer.defaultTokenizer();
+        L4WeightedFieldScorer scorer = L4WeightedFieldScorer.builder()
                 .mapField("name", 3.0)
                 .mapField("description", 2.0)
                 .build();
 
-        HybridPipeline pipeline = HybridPipeline.builder()
+        SearchPipeline pipeline = SearchPipeline.builder()
                 .tokenizer(tokenizer)
                 .build();
 
@@ -88,8 +88,8 @@ class PipelineTest {
 
     @Test
     void hybridPipelineWithBm25AndRerank() {
-        CompositeTokenizer tokenizer = CompositeTokenizer.defaultTokenizer();
-        Bm25Scorer bm25 = new Bm25Scorer();
+        L1CompositeTokenizer tokenizer = L1CompositeTokenizer.defaultTokenizer();
+        L4Bm25Scorer bm25 = new L4Bm25Scorer();
 
         List<SearchDocument> docs = List.of(
                 SearchDocument.of("1", "query A-stock daily kline data"),
@@ -97,9 +97,9 @@ class PipelineTest {
         );
         bm25.index(docs, tokenizer);
 
-        HybridPipeline pipeline = HybridPipeline.builder()
+        SearchPipeline pipeline = SearchPipeline.builder()
                 .tokenizer(tokenizer)
-                .reranker(new HeuristicReranker())
+                .reranker(new L7HeuristicReranker())
                 .rerankEnabled(true)
                 .build();
 

@@ -13,7 +13,7 @@ import com.winning.ihs.agentrt.find.bench.EvalReport;
 import com.winning.ihs.agentrt.find.bench.ToolSearchEvalReporter;
 import com.winning.ihs.agentrt.find.bench.EvalRunner;
 import com.winning.ihs.agentrt.find.bench.SearchStrategy;
-import com.winning.ihs.agentrt.find.model.SearchResult;
+import com.winning.ihs.agentrt.find.engine.SearchResult;
 
 import java.util.List;
 
@@ -29,8 +29,11 @@ public final class SkillSearchBench {
     }
 
     public static EvalReport run(EvalDataset dataset) {
+        return run(dataset, new EvalRunner());
+    }
+
+    public static EvalReport run(EvalDataset dataset, EvalRunner runner) {
         List<SkillInfo> skills = SkillGoldenBridge.toSkillInfos(dataset.corpus());
-        EvalRunner runner = new EvalRunner();
         SkillFindSearch findSearch = SkillFindSearch.build(skills, null, null);
         return runner.compare(List.of(
                 legacyStrategy(skills),

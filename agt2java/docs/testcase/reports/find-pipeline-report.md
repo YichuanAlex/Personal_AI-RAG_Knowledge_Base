@@ -11,33 +11,32 @@
 ## Pipeline Design (P-OPT)
 
 ```
-Query → ① Tokenize (Simple+Jieba) → ② Expand (同义词)
-     → ③ Recall (InvertedIndex UNION + fallback)
-     → ④ Rank (WeightedFieldScorer preset)
-     → TopK
+Query → L0 IndexBuild → L1 Tokenize → L2 Expand
+     → L3 Recall (UNION + fallback) → L4 Rank → L5 TopK
 ```
 
 | Stage | P-OPT Config |
 |-------|-------------|
-| ① Tokenize | SimpleTokenizer + Jieba SEARCH |
-| ② Expand | QueryExpander + tool-search.yaml |
-| ③ Recall | InvertedIndex.union + 空集 fallback 全量 |
-| ④ Rank | WeightedFieldScorer (场景 preset) |
-| ⑤ Merge | 无 (不默认 BM25/RRF) |
+| L0 IndexBuild | L0IndexBuilder + L1 tokenizer |
+| L1 Tokenize | L1CompositeTokenizer + L1JiebaTokenizer |
+| L2 Expand | L2QueryExpander + tool-search.yaml |
+| L3 Recall | L3InvertedIndex.union + fallback 全量 |
+| L4 Rank | L4WeightedFieldScorer (场景 preset) |
+| L5 TopK | L5TopKSelector |
 
 ## Strategy Comparison
 
 | Strategy | Hit@1 | MRR | NDCG@K | Recall@K | ZeroRate | P@K | p95(ms) | SearchScore |
 |----------|-------|-----|--------|----------|----------|-----|---------|----------|
-| P2-Jieba-Expand-FullScan | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 | 0.39 | 0.2 | **1.000** |
-| P3-Jieba-Expand-Union | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 | 0.40 | 0.1 | **1.000** |
-| P6-Jieba-Expand-HybridRRF | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 | 0.40 | 0.1 | **1.000** |
+| P2-Jieba-Expand-FullScan | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 | 0.39 | 0.1 | **1.000** |
+| P3-Jieba-Expand-Union | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 | 0.40 | 0.0 | **1.000** |
+| P6-Jieba-Expand-HybridRRF | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 | 0.40 | 0.0 | **1.000** |
 | P9-Legacy-Expand-Union | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 | 0.40 | 0.0 | **1.000** |
-| P-OPT | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 | 0.40 | 0.0 | **1.000** |
-| P5-Jieba-Expand-BM25 | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 | 0.40 | 0.2 | **0.999** |
+| P-OPT | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 | 0.40 | 0.1 | **1.000** |
+| P5-Jieba-Expand-BM25 | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 | 0.40 | 0.1 | **0.999** |
 | P7-Jieba-Expand-HybridRerank | 1.00 | 1.00 | 0.99 | 1.00 | 0.00 | 0.40 | 0.1 | **0.999** |
 | P4-Jieba-Expand-Intersect | 1.00 | 1.00 | 0.90 | 1.00 | 0.00 | 1.00 | 0.0 | **0.984** |
-| P1-Jieba-FullScan | 0.70 | 0.70 | 0.70 | 0.70 | 0.30 | 0.33 | 0.2 | **0.715** |
+| P1-Jieba-FullScan | 0.70 | 0.70 | 0.70 | 0.70 | 0.30 | 0.33 | 0.1 | **0.715** |
 | P8-Jieba-Union-NoExpand | 0.70 | 0.70 | 0.70 | 0.70 | 0.30 | 0.35 | 0.0 | **0.715** |
 | P0-Legacy-FullScan | 0.60 | 0.60 | 0.60 | 0.60 | 0.40 | 0.30 | 0.1 | **0.620** |
 
@@ -52,7 +51,7 @@ Fixed production pipeline: **P-OPT** (same config as P3-Jieba-Expand-Union)
 | NDCG@K | 1.00 |
 | ZeroRate | 0.00 |
 | SearchScore | **1.000** |
-| p95 (ms) | 0.0 |
+| p95 (ms) | 0.1 |
 
 > Matrix best: **P2-Jieba-Expand-FullScan** (SearchScore=1.000). CI binds to P-OPT for stability.
 

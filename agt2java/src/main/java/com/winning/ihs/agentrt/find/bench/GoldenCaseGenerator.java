@@ -289,4 +289,50 @@ public final class GoldenCaseGenerator {
     public interface CliCaseValidator {
         boolean hitAt1(String query, String expectedGoldenId);
     }
+
+    /** 从 MCP 工具元数据提取候选 query（中文描述 + 工具名） */
+    public static List<String> suggestMcpQueries(String toolName, String description) {
+        Set<String> out = new LinkedHashSet<>();
+        addCandidate(out, extractChineseQuery(description));
+        if (toolName != null && !toolName.isBlank()) {
+            addCandidate(out, toolName.replace('_', ' '));
+        }
+        return List.copyOf(out);
+    }
+
+    public static Optional<EvalCase> tryGenerateMcpCase(
+            String goldenId,
+            String toolName,
+            String description,
+            McpCaseValidator validator,
+            String caseId,
+            List<String> tags) {
+        if (goldenId == null || toolName == null || validator == null) {
+            return Optional.empty();
+        }
+        String bestQuery = null;
+        for (String query : suggestMcpQueries(toolName, description)) {
+            if (!validator.hitAt1(query, goldenId)) {
+                continue;
+            }
+            if (bestQuery == null || scoreQuery(query) > scoreQuery(bestQuery)) {
+                bestQuery = query;
+            }
+        }
+        if (bestQuery == null) {
+            return Optional.empty();
+        }
+        return Optional.of(new EvalCase(
+                caseId,
+                bestQuery,
+                List.of(goldenId),
+                List.of(),
+                List.of(),
+                tags != null ? tags : List.of("auto", "catalog")));
+    }
+
+    @FunctionalInterface
+    public interface McpCaseValidator {
+        boolean hitAt1(String query, String expectedGoldenId);
+    }
 }

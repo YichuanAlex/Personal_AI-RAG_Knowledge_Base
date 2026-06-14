@@ -2,7 +2,7 @@ package com.winning.ihs.agentrt.find.bench;
 
 import com.winning.ihs.agentrt.find.bench.EvalCase;
 import com.winning.ihs.agentrt.find.bench.EvalDataset;
-import com.winning.ihs.agentrt.find.model.SearchDocument;
+import com.winning.ihs.agentrt.find.engine.SearchDocument;
 import org.yaml.snakeyaml.Yaml;
 
 import java.io.InputStream;

@@ -7,7 +7,7 @@ import com.winning.ihs.agentrt.find.bench.EvalReport;
 import com.winning.ihs.agentrt.find.bench.ToolSearchEvalReporter;
 import com.winning.ihs.agentrt.find.bench.EvalRunner;
 import com.winning.ihs.agentrt.find.bench.SearchStrategy;
-import com.winning.ihs.agentrt.find.model.SearchResult;
+import com.winning.ihs.agentrt.find.engine.SearchResult;
 import com.winning.ihs.agentrt.tools.cli.CliFindSearch;
 import com.winning.ihs.agentrt.tools.cli.CliGoldenBridge;
 import com.winning.ihs.agentrt.tools.cli.CliLegacySearch;
@@ -27,8 +27,11 @@ public final class CliSearchBench {
     }
 
     public static EvalReport run(EvalDataset dataset) {
+        return run(dataset, new EvalRunner());
+    }
+
+    public static EvalReport run(EvalDataset dataset, EvalRunner runner) {
         List<CliToolEntry> entries = CliGoldenBridge.toCliToolEntries(dataset.corpus());
-        EvalRunner runner = new EvalRunner();
         CliFindSearch findSearch = CliFindSearch.build(entries);
         return runner.compare(List.of(
                 legacyStrategy(entries),

@@ -1,19 +1,20 @@
 package com.winning.ihs.agentrt.find.bench;
 
-import com.winning.ihs.agentrt.find.expand.QueryExpander;
-import com.winning.ihs.agentrt.find.index.InvertedIndex;
-import com.winning.ihs.agentrt.find.model.SearchDocument;
-import com.winning.ihs.agentrt.find.model.SearchEngine;
-import com.winning.ihs.agentrt.find.model.SearchResult;
-import com.winning.ihs.agentrt.find.pipeline.HybridPipeline;
-import com.winning.ihs.agentrt.find.pipeline.IndexRecallMode;
-import com.winning.ihs.agentrt.find.pipeline.MergeStrategy;
-import com.winning.ihs.agentrt.find.rerank.HeuristicReranker;
-import com.winning.ihs.agentrt.find.scorer.Bm25Scorer;
-import com.winning.ihs.agentrt.find.scorer.Scorer;
-import com.winning.ihs.agentrt.find.scorer.WeightedFieldScorer;
-import com.winning.ihs.agentrt.find.token.CompositeTokenizer;
-import com.winning.ihs.agentrt.find.token.Tokenizer;
+import com.winning.ihs.agentrt.find.engine.L2QueryExpander;
+import com.winning.ihs.agentrt.find.engine.L0IndexBuilder;
+import com.winning.ihs.agentrt.find.engine.L3InvertedIndex;
+import com.winning.ihs.agentrt.find.engine.SearchDocument;
+import com.winning.ihs.agentrt.find.engine.SearchEngine;
+import com.winning.ihs.agentrt.find.engine.SearchResult;
+import com.winning.ihs.agentrt.find.engine.SearchPipeline;
+import com.winning.ihs.agentrt.find.engine.IndexRecallMode;
+import com.winning.ihs.agentrt.find.engine.L6MergeStrategy;
+import com.winning.ihs.agentrt.find.engine.L7HeuristicReranker;
+import com.winning.ihs.agentrt.find.engine.L4Bm25Scorer;
+import com.winning.ihs.agentrt.find.engine.L4Scorer;
+import com.winning.ihs.agentrt.find.engine.L4WeightedFieldScorer;
+import com.winning.ihs.agentrt.find.engine.L1CompositeTokenizer;
+import com.winning.ihs.agentrt.find.engine.L1Tokenizer;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -90,9 +91,9 @@ public final class SearchPipelineMatrix {
 
     private static SearchStrategy build(PipelineId id, SearchStrategies.Preset preset,
                                         List<SearchDocument> corpus, String name) {
-        Tokenizer tokenizer = switch (id) {
-            case P0, P9 -> CompositeTokenizer.legacyCharTokenizer();
-            default -> CompositeTokenizer.defaultTokenizer();
+        L1Tokenizer tokenizer = switch (id) {
+            case P0, P9 -> L1CompositeTokenizer.legacyCharTokenizer();
+            default -> L1CompositeTokenizer.defaultTokenizer();
         };
 
         boolean expand = switch (id) {
@@ -106,31 +107,31 @@ public final class SearchPipelineMatrix {
             default -> IndexRecallMode.UNION;
         };
 
-        WeightedFieldScorer fieldScorer = buildFieldScorer(preset);
+        L4WeightedFieldScorer fieldScorer = buildFieldScorer(preset);
         boolean useBm25 = id == PipelineId.P5 || id == PipelineId.P6 || id == PipelineId.P7;
         boolean useField = id != PipelineId.P5;
 
-        HybridPipeline.Builder pipeBuilder = HybridPipeline.builder()
+        SearchPipeline.Builder pipeBuilder = SearchPipeline.builder()
                 .tokenizer(tokenizer)
                 .indexRecallMode(indexMode)
                 .indexFallbackFullScan(true);
 
         if (expand) {
-            pipeBuilder.queryExpander(QueryExpander.defaults());
+            pipeBuilder.queryExpander(L2QueryExpander.defaults());
         } else {
             pipeBuilder.noQueryExpansion();
         }
 
         if (id == PipelineId.P6 || id == PipelineId.P7) {
-            pipeBuilder.mergeStrategy(MergeStrategy.RRF).mergeWeights(0.5, 0.5);
+            pipeBuilder.mergeStrategy(L6MergeStrategy.RRF).mergeWeights(0.5, 0.5);
         }
         if (id == PipelineId.P7) {
-            pipeBuilder.reranker(new HeuristicReranker()).rerankEnabled(true);
+            pipeBuilder.reranker(new L7HeuristicReranker()).rerankEnabled(true);
         }
 
-        HybridPipeline pipeline = pipeBuilder.build();
-        Bm25Scorer bm25 = useBm25 ? new Bm25Scorer() : null;
-        Holder<InvertedIndex> indexHolder = indexMode == IndexRecallMode.NONE ? null : new Holder<>();
+        SearchPipeline pipeline = pipeBuilder.build();
+        L4Bm25Scorer bm25 = useBm25 ? new L4Bm25Scorer() : null;
+        Holder<L3InvertedIndex> indexHolder = indexMode == IndexRecallMode.NONE ? null : new Holder<>();
 
         return new SearchStrategy() {
             @Override
@@ -144,22 +145,22 @@ public final class SearchPipelineMatrix {
                     bm25.index(corpus, tokenizer);
                 }
                 if (indexHolder != null) {
-                    indexHolder.value = InvertedIndex.build(corpus, tokenizer);
+                    indexHolder.value = L0IndexBuilder.build(corpus, tokenizer);
                 }
             }
 
             @Override
             public List<SearchResult> search(String query, int topK) {
-                Scorer field = useField ? fieldScorer : null;
-                Bm25Scorer bm25Ref = bm25;
-                InvertedIndex index = indexHolder != null ? indexHolder.value : null;
+                L4Scorer field = useField ? fieldScorer : null;
+                L4Bm25Scorer bm25Ref = bm25;
+                L3InvertedIndex index = indexHolder != null ? indexHolder.value : null;
                 return pipeline.search(query, null, corpus, topK, null, bm25Ref, field, index);
             }
         };
     }
 
-    private static WeightedFieldScorer buildFieldScorer(SearchStrategies.Preset preset) {
-        WeightedFieldScorer.Builder b = WeightedFieldScorer.builder();
+    private static L4WeightedFieldScorer buildFieldScorer(SearchStrategies.Preset preset) {
+        L4WeightedFieldScorer.Builder b = L4WeightedFieldScorer.builder();
         switch (preset) {
             case CLI -> b.mapField("name", 3.0).mapField("description", 2.0).mapField("schema", 1.0);
             case REST -> b.mapField("operationId", 3.0).mapField("description", 2.0)

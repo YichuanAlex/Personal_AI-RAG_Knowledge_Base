@@ -1,8 +1,8 @@
 package com.winning.ihs.agentrt.tools.cli;
 
-import com.winning.ihs.agentrt.find.model.SearchDocument;
-import com.winning.ihs.agentrt.find.model.SearchEngine;
-import com.winning.ihs.agentrt.find.model.SearchResult;
+import com.winning.ihs.agentrt.find.engine.SearchDocument;
+import com.winning.ihs.agentrt.find.engine.SearchEngine;
+import com.winning.ihs.agentrt.find.engine.SearchResult;
 
 import java.util.ArrayList;
 import java.util.HashMap;

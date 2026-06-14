@@ -1,9 +1,9 @@
 package com.winning.ihs.agentrt.core.skills;
 
-import com.winning.ihs.agentrt.find.model.SearchDocument;
-import com.winning.ihs.agentrt.find.model.SearchEngine;
-import com.winning.ihs.agentrt.find.model.SearchResult;
-import com.winning.ihs.agentrt.find.pipeline.IndexRecallMode;
+import com.winning.ihs.agentrt.find.engine.SearchDocument;
+import com.winning.ihs.agentrt.find.engine.SearchEngine;
+import com.winning.ihs.agentrt.find.engine.SearchResult;
+import com.winning.ihs.agentrt.find.engine.IndexRecallMode;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -42,7 +42,7 @@ public final class SkillFindSearch {
             byName.put(skill.getName(), skill);
         }
         SearchEngine searchEngine = SearchEngine.builder()
-                .scorer(new SkillSearchScorer(categoryFilter, tagFilters))
+                .scorer(new L4SkillSearchScorer(categoryFilter, tagFilters))
                 .skillPreset()
                 .optimalPipeline()
                 .indexRecallMode(IndexRecallMode.NONE)
@@ -62,7 +62,7 @@ public final class SkillFindSearch {
         String q = query != null ? query.trim() : "";
         if (q.isEmpty()) {
             for (SkillInfo skill : skills) {
-                double score = new SkillSearchScorer(categoryFilter, tagFilters)
+                double score = new L4SkillSearchScorer(categoryFilter, tagFilters)
                         .score(SkillSearchDocumentAdapter.toDocument(skill), "", List.of());
                 if (score > 0) {
                     scores.put(skill.getName(), score);

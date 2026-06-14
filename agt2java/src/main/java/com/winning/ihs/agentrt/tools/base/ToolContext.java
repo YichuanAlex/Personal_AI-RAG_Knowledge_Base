@@ -1,6 +1,7 @@
 package com.winning.ihs.agentrt.tools.base;
 
-import java.util.List;;
+import java.util.List;
+
 import com.winning.ihs.agentrt.msg.core.ChatMessage;
 
 

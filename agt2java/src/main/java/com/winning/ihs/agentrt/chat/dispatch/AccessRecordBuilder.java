@@ -1,12 +1,12 @@
 package com.winning.ihs.agentrt.chat.dispatch;
 
-import com.winning.ihs.agentrt.chat.state.ProcessorContext;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;;
+import java.util.concurrent.ConcurrentHashMap;
+
 import com.winning.ihs.agentrt.base.model.MessagePart;
+import com.winning.ihs.agentrt.chat.state.ProcessorContext;
 
 
 /**

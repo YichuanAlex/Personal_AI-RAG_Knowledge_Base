@@ -1,13 +1,11 @@
 package com.winning.ihs.agentrt.chat.dispatch;
 
+import com.winning.ihs.agentrt.base.model.MessagePart;
 import com.winning.ihs.agentrt.chat.input.EnsureTitleInput;
-import com.winning.ihs.agentrt.sess.content.SessionHeaderService;
-
-;
 import com.winning.ihs.agentrt.msg.core.ChatMessage;
 import com.winning.ihs.agentrt.msg.core.ChatMsgType;
-import com.winning.ihs.agentrt.base.model.MessagePart;
 import com.winning.ihs.agentrt.msg.core.MsgPartType;
+import com.winning.ihs.agentrt.sess.content.SessionHeaderService;
 
 
 /**

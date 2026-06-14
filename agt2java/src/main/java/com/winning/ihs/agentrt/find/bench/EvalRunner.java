@@ -4,7 +4,7 @@ import com.winning.ihs.agentrt.find.bench.EvalCase;
 import com.winning.ihs.agentrt.find.bench.EvalDataset;
 import com.winning.ihs.agentrt.find.bench.EvalMetrics;
 import com.winning.ihs.agentrt.find.bench.EvalReport;
-import com.winning.ihs.agentrt.find.model.SearchResult;
+import com.winning.ihs.agentrt.find.engine.SearchResult;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -63,16 +63,17 @@ public class EvalRunner {
             accumulateBuckets(buckets, evalCase, ranked, topK);
         }
 
-        // 额外 latency 压测（取第一条 query 重复）
+        // 额外 latency 压测 — 轮询 case query，避免单 query 缓存偏差
         if (!cases.isEmpty()) {
-            String sampleQuery = cases.get(0).query();
             for (int i = 0; i < latencyWarmupRuns; i++) {
-                strategy.search(sampleQuery, topK);
+                EvalCase c = cases.get(i % cases.size());
+                strategy.search(c.query(), topK);
             }
             latencies.clear();
             for (int i = 0; i < latencyMeasureRuns; i++) {
+                EvalCase c = cases.get(i % cases.size());
                 long t0 = System.nanoTime();
-                strategy.search(sampleQuery, topK);
+                strategy.search(c.query(), topK);
                 latencies.add(System.nanoTime() - t0);
             }
         }

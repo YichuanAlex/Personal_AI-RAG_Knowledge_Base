@@ -1,12 +1,12 @@
 package com.winning.ihs.agentrt.find;
 
-import com.winning.ihs.agentrt.find.model.SearchDocument;
-import com.winning.ihs.agentrt.find.model.SearchResult;
-import com.winning.ihs.agentrt.find.scorer.Bm25Scorer;
-import com.winning.ihs.agentrt.find.scorer.CosineSimilarity;
-import com.winning.ihs.agentrt.find.scorer.KeywordOverlapScorer;
-import com.winning.ihs.agentrt.find.scorer.WeightedFieldScorer;
-import com.winning.ihs.agentrt.find.token.CompositeTokenizer;
+import com.winning.ihs.agentrt.find.engine.SearchDocument;
+import com.winning.ihs.agentrt.find.engine.SearchResult;
+import com.winning.ihs.agentrt.find.engine.L4Bm25Scorer;
+import com.winning.ihs.agentrt.find.engine.CosineSimilarity;
+import com.winning.ihs.agentrt.find.engine.L4KeywordOverlapScorer;
+import com.winning.ihs.agentrt.find.engine.L4WeightedFieldScorer;
+import com.winning.ihs.agentrt.find.engine.L1CompositeTokenizer;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -19,7 +19,7 @@ class ScorerTest {
 
     @Test
     void weightedFieldScorerRanksNameMatchHigher() {
-        WeightedFieldScorer scorer = WeightedFieldScorer.builder()
+        L4WeightedFieldScorer scorer = L4WeightedFieldScorer.builder()
                 .mapField("name", 3.0)
                 .mapField("description", 2.0)
                 .mapField("schema", 1.0)
@@ -41,7 +41,7 @@ class ScorerTest {
 
     @Test
     void weightedFieldScorerPhraseBonus() {
-        WeightedFieldScorer scorer = WeightedFieldScorer.builder()
+        L4WeightedFieldScorer scorer = L4WeightedFieldScorer.builder()
                 .mapField("name", 3.0)
                 .phraseBonus(5.0)
                 .build();
@@ -55,8 +55,8 @@ class ScorerTest {
 
     @Test
     void bm25ScorerRanksRelevantDocHigher() {
-        CompositeTokenizer tokenizer = CompositeTokenizer.defaultTokenizer();
-        Bm25Scorer bm25 = new Bm25Scorer();
+        L1CompositeTokenizer tokenizer = L1CompositeTokenizer.defaultTokenizer();
+        L4Bm25Scorer bm25 = new L4Bm25Scorer();
 
         List<SearchDocument> docs = List.of(
                 SearchDocument.of("1", "query A-stock daily kline data"),
@@ -74,11 +74,11 @@ class ScorerTest {
 
     @Test
     void bm25ScorerReturnsZeroForNoMatch() {
-        Bm25Scorer bm25 = new Bm25Scorer();
+        L4Bm25Scorer bm25 = new L4Bm25Scorer();
         List<SearchDocument> docs = List.of(
                 SearchDocument.of("1", "hello world")
         );
-        bm25.index(docs, CompositeTokenizer.defaultTokenizer());
+        bm25.index(docs, L1CompositeTokenizer.defaultTokenizer());
 
         List<SearchResult> hits = bm25.search("xyzunknown", List.of("xyzunknown"), 5);
         assertThat(hits).isEmpty();
@@ -108,7 +108,7 @@ class ScorerTest {
 
     @Test
     void keywordOverlapScorerCountsMatches() {
-        KeywordOverlapScorer scorer = new KeywordOverlapScorer(2, 0, true);
+        L4KeywordOverlapScorer scorer = new L4KeywordOverlapScorer(2, 0, true);
         SearchDocument doc = SearchDocument.of("1", "query daily kline for A-stock data");
 
         double score = scorer.score(doc, "daily kline", List.of("daily", "kline"));

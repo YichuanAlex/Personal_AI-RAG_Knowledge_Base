@@ -7,7 +7,7 @@ import com.winning.ihs.agentrt.find.bench.EvalReport;
 import com.winning.ihs.agentrt.find.bench.RestSearchEvalReporter;
 import com.winning.ihs.agentrt.find.bench.EvalRunner;
 import com.winning.ihs.agentrt.find.bench.SearchStrategy;
-import com.winning.ihs.agentrt.find.model.SearchResult;
+import com.winning.ihs.agentrt.find.engine.SearchResult;
 import com.winning.ihs.agentrt.rest.loader.RestFindSearch;
 import com.winning.ihs.agentrt.rest.loader.RestGoldenBridge;
 import com.winning.ihs.agentrt.rest.loader.RestSearchDocumentAdapter;
@@ -30,8 +30,11 @@ public final class RestSearchBench {
     }
 
     public static EvalReport run(EvalDataset dataset) {
+        return run(dataset, new EvalRunner());
+    }
+
+    public static EvalReport run(EvalDataset dataset, EvalRunner runner) {
         List<RestToolInfo> tools = RestGoldenBridge.toRestToolInfos(dataset.corpus());
-        EvalRunner runner = new EvalRunner();
         RestFindSearch findSearch = RestFindSearch.build(tools);
         return runner.compare(List.of(
                 legacyStrategy(tools),

@@ -9,8 +9,8 @@ import com.winning.ihs.agentrt.find.bench.EvalReporter;
 import com.winning.ihs.agentrt.find.bench.EvalRunner;
 import com.winning.ihs.agentrt.find.bench.SearchStrategies;
 import com.winning.ihs.agentrt.find.bench.MetricsCalculator;
-import com.winning.ihs.agentrt.find.model.SearchDocument;
-import com.winning.ihs.agentrt.find.model.SearchResult;
+import com.winning.ihs.agentrt.find.engine.SearchDocument;
+import com.winning.ihs.agentrt.find.engine.SearchResult;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

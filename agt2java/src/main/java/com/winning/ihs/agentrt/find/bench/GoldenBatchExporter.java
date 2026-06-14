@@ -8,7 +8,10 @@ import com.winning.ihs.agentrt.core.skills.SkillMetadata;
 import com.winning.ihs.agentrt.find.bench.EvalCase;
 import com.winning.ihs.agentrt.find.bench.EvalDataset;
 import com.winning.ihs.agentrt.find.bench.MetricsCalculator;
-import com.winning.ihs.agentrt.find.model.SearchDocument;
+import com.winning.ihs.agentrt.find.engine.SearchDocument;
+import com.winning.ihs.agentrt.core.mcpsdk.McpToolInfo;
+import com.winning.ihs.agentrt.tools.mcp.McpFindSearch;
+import com.winning.ihs.agentrt.tools.mcp.McpSearchDocumentAdapter;
 import com.winning.ihs.agentrt.tools.cli.CliFindSearch;
 import com.winning.ihs.agentrt.tools.cli.CliGoldenBridge;
 import com.winning.ihs.agentrt.tools.cli.CliToolEntry;
@@ -28,6 +31,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 /**
@@ -114,6 +119,107 @@ public final class GoldenBatchExporter {
         }
 
         return new EvalDataset("rest-catalog", 10, corpus, cases);
+    }
+
+    /**
+     * 全量 REST catalog — 加载 dgspace 所有分区全部 operation（约 10 万级），
+     * 再从中验证生成有限数量 case（避免全量 case 生成过慢）。
+     */
+    public static EvalDataset buildFullRestDataset(
+            Path restRoot,
+            int maxTotalCases,
+            int maxOpsToTry) throws IOException {
+
+        List<String> partitions = listPartitionCodes(restRoot);
+        if (partitions.isEmpty()) {
+            return new EvalDataset("rest-full", 10, List.of(), List.of());
+        }
+
+        List<RestOperation> allOps = new ArrayList<>();
+        for (String code : partitions) {
+            Path dir = restRoot.resolve(code);
+            allOps.addAll(RestCatalogLoader.loadPartitionFromPath(dir, code));
+        }
+
+        List<RestToolInfo> tools = allOps.stream()
+                .map(RestGoldenBridge::fromOperation)
+                .toList();
+        List<SearchDocument> corpus = tools.stream()
+                .map(RestGoldenBridge::toGoldenDocument)
+                .toList();
+
+        RestFindSearch search = RestFindSearch.build(tools);
+        GoldenCaseGenerator.RestCaseValidator validator = (query, expected) -> {
+            var ranked = search.search(query, 10);
+            return MetricsCalculator.hitAt1(ranked, List.of(expected)) >= 1.0;
+        };
+
+        List<EvalCase> cases = new ArrayList<>();
+        int caseSeq = 1;
+        int tried = 0;
+        for (RestOperation op : allOps) {
+            if (cases.size() >= maxTotalCases || tried >= maxOpsToTry) {
+                break;
+            }
+            tried++;
+            if (!isCandidateOp(op)) {
+                continue;
+            }
+            RestToolInfo tool = RestGoldenBridge.fromOperation(op);
+            var generated = GoldenCaseGenerator.tryGenerateRestCase(
+                    tool, op, validator,
+                    "auto-rest-full-" + String.format("%04d", caseSeq),
+                    buildTags(op));
+            if (generated.isPresent()) {
+                cases.add(generated.get());
+                caseSeq++;
+            }
+        }
+
+        return new EvalDataset("rest-full", 10, corpus, cases);
+    }
+
+    /** 从已加载 MCP 工具列表构建 corpus + P-OPT 验证 case */
+    public static EvalDataset buildMcpDatasetFromTools(
+            List<McpToolInfo> tools,
+            String scenario,
+            int maxTotalCases) {
+
+        if (tools == null || tools.isEmpty()) {
+            return new EvalDataset(scenario != null ? scenario : "mcp-live", 10, List.of(), List.of());
+        }
+
+        List<SearchDocument> corpus = tools.stream()
+                .map(McpSearchDocumentAdapter::toDocument)
+                .toList();
+
+        McpFindSearch search = McpFindSearch.build(tools);
+        GoldenCaseGenerator.McpCaseValidator validator = (query, expectedGoldenId) ->
+                MetricsCalculator.hitAt1(search.search(query, 10), List.of(expectedGoldenId)) >= 1.0;
+
+        List<EvalCase> cases = new ArrayList<>();
+        int caseSeq = 1;
+        for (McpToolInfo tool : tools) {
+            if (cases.size() >= maxTotalCases) {
+                break;
+            }
+            var generated = GoldenCaseGenerator.tryGenerateMcpCase(
+                    tool.key(), tool.originalName(), tool.description(), validator,
+                    "auto-mcp-" + String.format("%04d", caseSeq),
+                    buildMcpTags(tool.description(), "live"));
+            if (generated.isPresent()) {
+                cases.add(generated.get());
+                caseSeq++;
+            }
+        }
+
+        return new EvalDataset(scenario != null ? scenario : "mcp-live", 10, corpus, cases);
+    }
+
+    public static EvalDataset buildTushareLiveDataset(String mcpUrl, String clientName, int maxTotalCases)
+            throws IOException {
+        List<McpToolInfo> tools = LiveTushareMcpCatalog.fetchTools(mcpUrl, clientName);
+        return buildMcpDatasetFromTools(tools, "tushare-live", maxTotalCases);
     }
 
     public static List<SkillRoot> defaultSkillRoots(Path dgspaceRoot) {
@@ -331,6 +437,58 @@ public final class GoldenBatchExporter {
         tags.add("auto");
         tags.add("catalog");
         String text = skill.getDescription() != null ? skill.getDescription() : "";
+        if (text.chars().anyMatch(c -> c >= 0x4e00 && c <= 0x9fff)) {
+            tags.add("chinese_mixed");
+        } else {
+            tags.add("english");
+        }
+        return tags;
+    }
+
+    private static final Pattern MCP_TOOL_HEADING =
+            Pattern.compile("### `(\\w+)`\\s*\\n\\n\\*\\*描述\\*\\*：(.+?)(?=\\n\\n|### )", Pattern.DOTALL);
+
+    /**
+     * 从 dgspace MDT MCP 工具清单 markdown 加载真实工具 corpus，并用 P-OPT 验证 query。
+     *
+     * @param toolListMd dgspace/agents/mdtms/.agent/mcp/工具清单.md
+     * @param clientName   与 system/mcp/mcp.yaml 一致，默认 mdt-clinical
+     * @param maxTotalCases 验证 case 上限
+     */
+    public static EvalDataset buildMcpDatasetFromDgspaceToolList(
+            Path toolListMd,
+            String clientName,
+            int maxTotalCases) throws IOException {
+
+        if (toolListMd == null || !Files.isRegularFile(toolListMd)) {
+            return new EvalDataset("mcp-catalog", 10, List.of(), List.of());
+        }
+        String md = Files.readString(toolListMd);
+        String mcpClient = clientName != null && !clientName.isBlank() ? clientName : "mdt-clinical";
+        String sanitizedClient = mcpClient.replaceAll("[^a-zA-Z0-9]", "_");
+
+        List<McpToolInfo> tools = new ArrayList<>();
+        Matcher matcher = MCP_TOOL_HEADING.matcher(md);
+        while (matcher.find()) {
+            String toolName = matcher.group(1).trim();
+            String description = matcher.group(2).trim().replaceAll("\\s+", " ");
+            String toolKey = sanitizedClient + "_" + toolName;
+            tools.add(new McpToolInfo(toolKey, toolName, mcpClient, description, null));
+        }
+
+        return buildMcpDatasetFromTools(tools, "mcp-catalog", maxTotalCases);
+    }
+
+    private static List<String> buildMcpTags(String description) {
+        return buildMcpTags(description, "dgspace");
+    }
+
+    private static List<String> buildMcpTags(String description, String source) {
+        List<String> tags = new ArrayList<>();
+        tags.add("auto");
+        tags.add("catalog");
+        tags.add(source);
+        String text = description != null ? description : "";
         if (text.chars().anyMatch(c -> c >= 0x4e00 && c <= 0x9fff)) {
             tags.add("chinese_mixed");
         } else {

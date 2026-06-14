@@ -1,8 +1,8 @@
 package com.winning.ihs.agentrt.rest.loader;
 
-import com.winning.ihs.agentrt.find.model.SearchDocument;
-import com.winning.ihs.agentrt.find.model.SearchEngine;
-import com.winning.ihs.agentrt.find.model.SearchResult;
+import com.winning.ihs.agentrt.find.engine.SearchDocument;
+import com.winning.ihs.agentrt.find.engine.SearchEngine;
+import com.winning.ihs.agentrt.find.engine.SearchResult;
 import com.winning.ihs.agentrt.rest.model.RestToolInfo;
 
 import java.util.ArrayList;
@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 单分区 REST 检索 — 基于 find P-OPT 管道（Jieba + Expand + Union + RestSearchScorer）。
+ * 单分区 REST 检索 — 基于 find P-OPT 管道（Jieba + Expand + Union + L4RestSearchScorer）。
  */
 public final class RestPartitionSearchIndex {
 
@@ -39,7 +39,7 @@ public final class RestPartitionSearchIndex {
             byKey.put(tool.toolKey(), tool);
         }
         SearchEngine searchEngine = SearchEngine.builder()
-                .scorer(new RestSearchScorer())
+                .scorer(new L4RestSearchScorer())
                 .optimalPipeline()
                 .build();
         searchEngine.index(docs);

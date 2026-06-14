@@ -33,18 +33,17 @@ public class PipelineEvalReporter {
     private void appendPipelineDesign(StringBuilder sb) {
         sb.append("## Pipeline Design (P-OPT)\n\n");
         sb.append("```\n");
-        sb.append("Query → ① Tokenize (Simple+Jieba) → ② Expand (同义词)\n");
-        sb.append("     → ③ Recall (InvertedIndex UNION + fallback)\n");
-        sb.append("     → ④ Rank (WeightedFieldScorer preset)\n");
-        sb.append("     → TopK\n");
+        sb.append("Query → L0 IndexBuild → L1 Tokenize → L2 Expand\n");
+        sb.append("     → L3 Recall (UNION + fallback) → L4 Rank → L5 TopK\n");
         sb.append("```\n\n");
         sb.append("| Stage | P-OPT Config |\n");
         sb.append("|-------|-------------|\n");
-        sb.append("| ① Tokenize | SimpleTokenizer + Jieba SEARCH |\n");
-        sb.append("| ② Expand | QueryExpander + tool-search.yaml |\n");
-        sb.append("| ③ Recall | InvertedIndex.union + 空集 fallback 全量 |\n");
-        sb.append("| ④ Rank | WeightedFieldScorer (场景 preset) |\n");
-        sb.append("| ⑤ Merge | 无 (不默认 BM25/RRF) |\n\n");
+        sb.append("| L0 IndexBuild | L0IndexBuilder + L1 tokenizer |\n");
+        sb.append("| L1 Tokenize | L1CompositeTokenizer + L1JiebaTokenizer |\n");
+        sb.append("| L2 Expand | L2QueryExpander + tool-search.yaml |\n");
+        sb.append("| L3 Recall | L3InvertedIndex.union + fallback 全量 |\n");
+        sb.append("| L4 Rank | L4WeightedFieldScorer (场景 preset) |\n");
+        sb.append("| L5 TopK | L5TopKSelector |\n\n");
     }
 
     private void appendStrategyComparison(StringBuilder sb, EvalReport report) {

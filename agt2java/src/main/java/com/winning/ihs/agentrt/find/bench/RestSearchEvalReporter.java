@@ -21,7 +21,7 @@ public class RestSearchEvalReporter {
 
         sb.append("## 生产接入说明\n\n");
         sb.append("`RestPartitionSearchIndex` / `RestToolService.search` 已切换为 search **P-OPT** 管道：\n\n");
-        sb.append("Jieba 分词 → QueryExpander → InvertedIndex.union → RestSearchScorer → TopK\n\n");
+        sb.append("Jieba 分词 → L2 扩展 → L3 召回 → L4RestSearchScorer → L5 TopK\n\n");
 
         appendComparison(sb, report);
         appendImprovementHints(sb, report);

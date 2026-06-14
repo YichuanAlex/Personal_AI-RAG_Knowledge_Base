@@ -1,6 +1,6 @@
 package com.winning.ihs.agentrt.find.bench;
 
-import com.winning.ihs.agentrt.find.model.SearchDocument;
+import com.winning.ihs.agentrt.find.engine.SearchDocument;
 
 import java.util.List;
 

@@ -4,7 +4,7 @@ import com.winning.ihs.agentrt.core.bundle.BundleRef;
 import com.winning.ihs.agentrt.core.skills.SkillFileParser;
 import com.winning.ihs.agentrt.core.skills.SkillGoldenBridge;
 import com.winning.ihs.agentrt.core.skills.SkillInfo;
-import com.winning.ihs.agentrt.find.model.SearchDocument;
+import com.winning.ihs.agentrt.find.engine.SearchDocument;
 import com.winning.ihs.agentrt.rest.loader.RestCatalogLoader;
 import com.winning.ihs.agentrt.rest.loader.RestGoldenBridge;
 import com.winning.ihs.agentrt.rest.model.RestOperation;

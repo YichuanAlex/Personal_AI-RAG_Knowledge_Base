@@ -1,7 +1,7 @@
 package com.winning.ihs.agentrt.tools.mcp;
 
 import com.winning.ihs.agentrt.core.mcpsdk.McpToolInfo;
-import com.winning.ihs.agentrt.find.model.SearchDocument;
+import com.winning.ihs.agentrt.find.engine.SearchDocument;
 
 import java.util.Arrays;
 import java.util.HashMap;

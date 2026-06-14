@@ -1,4 +1,4 @@
-# 工具检索中英同义词词典 — 供 QueryExpander 扩展 query token
+# 工具检索中英同义词词典 — 供 L2QueryExpander 扩展 query token
 # phrases: 中文短语 → 扩展为英文 token（空格分隔）
 # tokens:  单词 → 同义词列表
 

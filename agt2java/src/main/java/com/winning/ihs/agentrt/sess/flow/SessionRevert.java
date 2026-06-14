@@ -1,24 +1,24 @@
 package com.winning.ihs.agentrt.sess.flow;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.winning.ihs.agentrt.base.model.MessagePart;
 import com.winning.ihs.agentrt.base.model.Session;
-import com.winning.ihs.agentrt.core.project.Vcs;
-import com.winning.ihs.agentrt.base.utils.Bus;
-import com.winning.ihs.agentrt.base.utils.BusEvent;
-import com.winning.ihs.agentrt.msg.schema.MessageSchema;
-import com.winning.ihs.agentrt.core.project.Snapshot;
 import com.winning.ihs.agentrt.base.service.MessageService;
 import com.winning.ihs.agentrt.base.service.SessionService;
+import com.winning.ihs.agentrt.base.utils.Bus;
+import com.winning.ihs.agentrt.base.utils.BusEvent;
 import com.winning.ihs.agentrt.chat.compact.CompactService;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;;
+import com.winning.ihs.agentrt.core.project.Snapshot;
+import com.winning.ihs.agentrt.core.project.Vcs;
 import com.winning.ihs.agentrt.msg.core.ChatMessage;
-import com.winning.ihs.agentrt.base.model.MessagePart;
 import com.winning.ihs.agentrt.msg.core.MsgPartType;
+import com.winning.ihs.agentrt.msg.schema.MessageSchema;
 
 
 // 会话回退逻辑，提供回退和取消回退操作，对应 TS 侧的 SessionRevert.ts

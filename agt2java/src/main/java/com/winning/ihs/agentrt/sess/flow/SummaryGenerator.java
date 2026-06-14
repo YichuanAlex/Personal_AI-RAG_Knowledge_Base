@@ -1,10 +1,11 @@
 package com.winning.ihs.agentrt.sess.flow;
 
 import java.util.ArrayList;
-import java.util.List;;
+import java.util.List;
+
+import com.winning.ihs.agentrt.base.model.MessagePart;
 import com.winning.ihs.agentrt.msg.core.ChatMessage;
 import com.winning.ihs.agentrt.msg.core.ChatMsgType;
-import com.winning.ihs.agentrt.base.model.MessagePart;
 import com.winning.ihs.agentrt.msg.core.MsgPartType;
 
 

@@ -8,7 +8,7 @@ import com.winning.ihs.agentrt.find.bench.EvalReport;
 import com.winning.ihs.agentrt.find.bench.ToolSearchEvalReporter;
 import com.winning.ihs.agentrt.find.bench.EvalRunner;
 import com.winning.ihs.agentrt.find.bench.SearchStrategy;
-import com.winning.ihs.agentrt.find.model.SearchResult;
+import com.winning.ihs.agentrt.find.engine.SearchResult;
 import com.winning.ihs.agentrt.tools.mcp.McpFindSearch;
 import com.winning.ihs.agentrt.tools.mcp.McpGoldenBridge;
 import com.winning.ihs.agentrt.tools.mcp.McpLegacySearch;
@@ -27,8 +27,11 @@ public final class McpSearchBench {
     }
 
     public static EvalReport run(EvalDataset dataset) {
+        return run(dataset, new EvalRunner());
+    }
+
+    public static EvalReport run(EvalDataset dataset, EvalRunner runner) {
         List<McpToolInfo> tools = McpGoldenBridge.toMcpToolInfos(dataset.corpus());
-        EvalRunner runner = new EvalRunner();
         McpFindSearch findSearch = McpFindSearch.build(tools);
         return runner.compare(List.of(
                 legacyStrategy(tools),
@@ -39,6 +42,10 @@ public final class McpSearchBench {
     public static EvalMetrics runProductionOptimal(String resourcePath) {
         GoldenDatasetLoader loader = new GoldenDatasetLoader();
         EvalDataset dataset = loader.loadFromClasspath(resourcePath);
+        return runProductionOptimal(dataset);
+    }
+
+    public static EvalMetrics runProductionOptimal(EvalDataset dataset) {
         List<McpToolInfo> tools = McpGoldenBridge.toMcpToolInfos(dataset.corpus());
         McpFindSearch findSearch = McpFindSearch.build(tools);
         return new EvalRunner().evaluate(productionStrategy(findSearch), dataset);
