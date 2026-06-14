@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
@@ -20,6 +21,16 @@ public final class PlanTurnGuard {
 
     private static final int MAX_TODO_NUDGES_PER_TURN = 3;
     private static final int MAX_FINAL_REPORT_NUDGES = 1;
+
+    private static final Pattern QUOTED_CONTENT_ZH = Pattern.compile("「([^」]+)」");
+
+    private static final Pattern EXPLICIT_PLAN_EXIT = Pattern.compile(
+            "(只调用\\s*plan_exit|only\\s+call\\s+plan_exit|call\\s+plan_exit)",
+            Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
+
+    private static final Pattern EXPLICIT_TODO_ADD = Pattern.compile(
+            "(只调用\\s*todo_add|only\\s+call\\s+todo_add|call\\s+todo_add\\s+once)",
+            Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
 
     private static final Pattern NON_TASK_TURN = Pattern.compile(
             "^(你好|您好|嗨|hi|hello|hey|谢谢|感谢|好的|ok|okay|嗯|行|收到|继续|知道了|明白了|没问题|"
@@ -43,6 +54,122 @@ public final class PlanTurnGuard {
         if (trimmed.isEmpty()) return false;
         if (trimmed.length() <= 2) return true;
         return NON_TASK_TURN.matcher(trimmed).matches();
+    }
+
+    public static boolean isExplicitPlanExitRequest(String userText) {
+        return userText != null && EXPLICIT_PLAN_EXIT.matcher(userText).find();
+    }
+
+    public static boolean hasPendingTodos(String sessionId) {
+        List<SessionTodo.Info> todos = SessionTodo.get(sessionId);
+        if (todos == null || todos.isEmpty()) {
+            return false;
+        }
+        for (SessionTodo.Info t : todos) {
+            if (t == null) continue;
+            String s = t.getStatus() != null ? t.getStatus().toLowerCase() : "pending";
+            if ("pending".equals(s) || "in_progress".equals(s)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static boolean hasSuccessfulPlanExit(ChatMessage assistantMessage) {
+        if (assistantMessage == null || assistantMessage.getParts() == null) {
+            return false;
+        }
+        for (MessagePart part : assistantMessage.getParts()) {
+            if (part == null || part.getType() != MsgPartType.TOOL) continue;
+            if (!"plan_exit".equalsIgnoreCase(part.getTool())) continue;
+            ToolState state = part.getState();
+            return state != null && state.getStatus() == ToolState.ToolStatus.COMPLETED;
+        }
+        return false;
+    }
+
+    public static boolean isExplicitTodoWriteRequest(String userText) {
+        if (userText == null || userText.isBlank()) return false;
+        if (!EXPLICIT_TODO_ADD.matcher(userText).find() && !userText.toLowerCase().contains("todo_add")) {
+            return false;
+        }
+        return !parseExplicitTodoContents(userText).isEmpty();
+    }
+
+    public static List<String> parseExplicitTodoContents(String userText) {
+        List<String> contents = new ArrayList<>();
+        if (userText == null || userText.isBlank()) {
+            return contents;
+        }
+        Matcher matcher = QUOTED_CONTENT_ZH.matcher(userText);
+        while (matcher.find()) {
+            String item = matcher.group(1).strip();
+            if (!item.isEmpty()) {
+                contents.add(item);
+            }
+        }
+        return contents;
+    }
+
+    /** 用户明确要求 todo_add，但会话中尚未写入足够条目（含模型空口承诺）。 */
+    public static boolean needsExplicitTodoWriteFallback(String sessionId, String userText) {
+        List<String> expected = parseExplicitTodoContents(userText);
+        if (expected.isEmpty()) {
+            return false;
+        }
+        List<SessionTodo.Info> todos = SessionTodo.get(sessionId);
+        int have = todos != null ? todos.size() : 0;
+        return have < expected.size();
+    }
+
+    /** 本轮 attempted todo_add 但均未成功完成。 */
+    public static boolean hasFailedTodoAddAttempts(ChatMessage assistantMessage) {
+        if (assistantMessage == null || assistantMessage.getParts() == null) {
+            return false;
+        }
+        boolean sawTodoAdd = false;
+        for (MessagePart part : assistantMessage.getParts()) {
+            if (part == null || part.getType() != MsgPartType.TOOL) continue;
+            String tool = part.getTool();
+            if (tool == null || !tool.toLowerCase().contains("todo_add")) continue;
+            sawTodoAdd = true;
+            ToolState state = part.getState();
+            if (state != null && state.getStatus() == ToolState.ToolStatus.COMPLETED) {
+                Object output = state.getOutput();
+                if (output != null && output.toString().contains("\"error\"")) continue;
+                return false;
+            }
+        }
+        return sawTodoAdd;
+    }
+
+    /** 本轮仅有 reasoning/step，无 todo_add 工具也无实质正文交付。 */
+    public static boolean isDeliverableMissing(ChatMessage assistantMessage) {
+        if (hasSuccessfulTodoWrite(assistantMessage)) return false;
+        return longestTextPartLength(assistantMessage) < 20;
+    }
+
+    /**
+     * 用户已明确给出 todo_add 条目，但模型只输出 reasoning 未调工具时，后端直接写入待办。
+     */
+    public static boolean applyExplicitTodoWriteFallback(String sessionId, String userText) {
+        if (sessionId == null || sessionId.isBlank() || !isExplicitTodoWriteRequest(userText)) {
+            return false;
+        }
+        List<String> contents = parseExplicitTodoContents(userText);
+        if (contents.isEmpty()) {
+            return false;
+        }
+        List<SessionTodo.Info> items = new ArrayList<>();
+        for (String content : contents) {
+            SessionTodo.Info info = new SessionTodo.Info(content);
+            info.setStatus("pending");
+            info.setPriority("medium");
+            info.setSource("plan");
+            items.add(info);
+        }
+        SessionTodo.add(sessionId, items);
+        return true;
     }
 
     public static boolean hasSuccessfulTodoWrite(ChatMessage assistantMessage) {

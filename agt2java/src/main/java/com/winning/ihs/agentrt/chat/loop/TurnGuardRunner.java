@@ -7,6 +7,7 @@ import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.chat.handler.AfterLoopResult;
 import com.winning.ihs.agentrt.chat.input.SessionProcessInput;
 import com.winning.ihs.agentrt.chat.state.ProcessorContext;
+import com.winning.ihs.agentrt.chat.orchestrate.PlanExitCoordinator;
 import com.winning.ihs.agentrt.sess.content.PlanTransitionStore;
 import com.winning.ihs.agentrt.sess.content.SessionTodo;
 import com.winning.ihs.agentrt.msg.core.ChatMessage;
@@ -32,11 +33,24 @@ public class TurnGuardRunner {
                                          String userText) {
         AfterLoopResult result = currentResult;
 
-        // Plan turn nudge
+        // Plan explicit todo_write fallback / nudge
         String planAgentKey = assistantMessage.getInfo().getAgent() != null
                 ? assistantMessage.getInfo().getAgent() : agentName;
         String rememberedOriginAgent = PlanTransitionStore.peekOriginAgent(sessionId);
         boolean enteredViaPlanEnter = rememberedOriginAgent != null && !rememberedOriginAgent.isBlank();
+        if (PlanTurnGuard.isPlanAgent(planAgentKey)
+                && !ctx.isSuspended()
+                && result != AfterLoopResult.SUSPEND
+                && !PlanTurnGuard.isConversationalOnly(userText)
+                && !PlanTurnGuard.hasSuccessfulTodoWrite(assistantMessage)
+                && PlanTurnGuard.isExplicitTodoWriteRequest(userText)
+                && PlanTurnGuard.needsExplicitTodoWriteFallback(sessionId, userText)) {
+            if (PlanTurnGuard.applyExplicitTodoWriteFallback(sessionId, userText)) {
+                log.info("Plan explicit todo_write fallback completed for session {}", sessionId);
+                assistantMessage.getInfo().setFinish("end-turn");
+                return new GuardResult(AfterLoopResult.CONTINUE);
+            }
+        }
         if (PlanTurnGuard.isPlanAgent(planAgentKey)
                 && enteredViaPlanEnter
                 && !ctx.isSuspended()
@@ -53,8 +67,29 @@ public class TurnGuardRunner {
             result = SessionProcessor.process(processInput);
         }
 
+        // Plan explicit plan_exit fallback（plan_enter 链：待办已写好但未调 plan_exit）
+        if (PlanTurnGuard.isPlanAgent(planAgentKey)
+                && enteredViaPlanEnter
+                && !ctx.isSuspended()
+                && result != AfterLoopResult.SUSPEND
+                && PlanTurnGuard.isExplicitPlanExitRequest(userText)
+                && !PlanTurnGuard.hasSuccessfulPlanExit(assistantMessage)
+                && PlanTurnGuard.hasPendingTodos(sessionId)) {
+            if (PlanExitCoordinator.prepareAutoExit(sessionId)) {
+                log.info("Plan explicit plan_exit fallback prepared for session {}", sessionId);
+                assistantMessage.getInfo().setFinish("end-turn");
+                return new GuardResult(AfterLoopResult.CONTINUE);
+            }
+        }
+
         // Todo execution nudge
         String lang = AgentRTProp.INSTANCE.getLanguage() == null ? "en" : AgentRTProp.INSTANCE.getLanguage();
+        if (!TodoTurnGuard.isTodoExecutionPrompt(userText)
+                && TodoTurnGuard.shouldTrimPostHandoffHallucination(sessionId, userText, assistantMessage)) {
+            log.info("Trimming post-orchestrator handoff hallucination for session {}", sessionId);
+            TodoTurnGuard.trimPostHandoffHallucinatedText(assistantMessage);
+        }
+
         TodoTurnGuard.ExecutionPrompt executionPrompt = TodoTurnGuard.parseExecutionPrompt(userText);
         if (executionPrompt != null
                 && !ctx.isSuspended()

@@ -3,14 +3,10 @@ package com.winning.ihs.agentrt.tools.agent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
+import com.winning.ihs.agentrt.chat.orchestrate.PlanExitCoordinator;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.project.Instance;
-import com.winning.ihs.agentrt.sess.content.ExecutionIntent;
 import com.winning.ihs.agentrt.sess.content.PlanTransitionStore;
-import com.winning.ihs.agentrt.sess.content.SessionTodo;
 import com.winning.ihs.agentrt.tools.base.ContextHolder;
 import org.springframework.ai.tool.annotation.Tool;
 
@@ -66,9 +62,8 @@ public class PlanExitTool {
             planFile = Path.of(worktree).relativize(Path.of(planFile)).toString();
         } catch (Exception ignored) {}
 
-        // 自动链：plan source → skill source（让编排器可自动执行）
         if (autoResumeEnabled) {
-            SessionTodo.promotePlanTodosToSkill(sessionID);
+            PlanExitCoordinator.prepareAutoExit(sessionID);
         }
 
         Map<String, Object> metadata = new LinkedHashMap<>();
@@ -80,17 +75,6 @@ public class PlanExitTool {
             metadata.put("originAgent", originAgent);
             metadata.put("autoExecutePlanTodos", true);
             metadata.put("requiresManualExecution", false);
-
-            // 后端直接启动编排器（替代前端 planExitAutoRun）
-            ExecutionIntent.Info intent = new ExecutionIntent.Info();
-            intent.setSessionId(sessionID);
-            intent.setAutoExecute(true);
-            intent.setTrigger(ExecutionIntent.Trigger.PLAN_EXIT);
-            intent.setScope(ExecutionIntent.Scope.ALL);
-            intent.setAgent(originAgent);
-            intent.setOriginAgent(originAgent);
-            ExecutionIntent.put(intent);
-            // 编排器在 prompt.complete 后由 OrchestratorAutoStart 启动
         } else {
             metadata.put("autoSwitch", false);
             metadata.put("autoExecutePlanTodos", false);

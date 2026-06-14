@@ -3,6 +3,7 @@ package com.winning.ihs.agentrt.chat.loop;
 import com.winning.ihs.agentrt.base.model.MessagePart;
 import com.winning.ihs.agentrt.msg.core.ChatMessage;
 import com.winning.ihs.agentrt.msg.core.MsgPartType;
+import com.winning.ihs.agentrt.msg.part.ToolState;
 import com.winning.ihs.agentrt.sess.content.SessionTodo;
 
 import java.util.ArrayList;
@@ -85,6 +86,94 @@ public final class TodoTurnGuard {
     public static boolean claimsAllBatchComplete(String assistantText) {
         if (assistantText == null || assistantText.isBlank()) return false;
         return ALL_BATCH_COMPLETE.matcher(assistantText).find();
+    }
+
+    /** 编排器 handoff 轮次中，模型用多条 ✅/已完成 口头宣告多项待办完成。 */
+    public static boolean claimsMultipleItemCompletion(String assistantText) {
+        if (assistantText == null || assistantText.isBlank()) return false;
+        int markers = 0;
+        for (int idx = assistantText.indexOf('✅'); idx >= 0; idx = assistantText.indexOf('✅', idx + 1)) {
+            markers++;
+        }
+        int doneCount = 0;
+        int searchFrom = 0;
+        while (true) {
+            int idx = assistantText.indexOf("已完成", searchFrom);
+            if (idx < 0) break;
+            doneCount++;
+            searchFrom = idx + 3;
+        }
+        return markers >= 2 || doneCount >= 2;
+    }
+
+    public static boolean hasSuccessfulOrchestratorStart(ChatMessage assistantMessage) {
+        if (assistantMessage == null || assistantMessage.getParts() == null) return false;
+        for (MessagePart part : assistantMessage.getParts()) {
+            if (part == null || part.getType() != MsgPartType.TOOL) continue;
+            if (!"todo_orchestrate".equalsIgnoreCase(part.getTool())) continue;
+            ToolState state = part.getState();
+            if (state == null || state.getStatus() != ToolState.ToolStatus.COMPLETED) continue;
+            Object output = state.getOutput();
+            if (output == null) continue;
+            String text = output.toString();
+            if (text.contains("\"error\"")) continue;
+            if (text.contains("\"started\":true") || text.contains("started=true")) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * 非单条执行 prompt 的 handoff 轮次：编排器已接手或即将接手，但模型仍口头宣称多项/全部完成。
+     */
+    public static boolean shouldTrimPostHandoffHallucination(String sessionId,
+                                                             String userText,
+                                                             ChatMessage assistantMessage) {
+        if (isTodoExecutionPrompt(userText)) return false;
+        if (!hasSuccessfulOrchestratorStart(assistantMessage)
+                && !PlanTurnGuard.hasSuccessfulTodoWrite(assistantMessage)) {
+            return false;
+        }
+        if (PlanTurnGuard.allTodosCompleted(sessionId)) return false;
+        String assistantText = extractAssistantText(assistantMessage);
+        return claimsAllBatchComplete(assistantText) || claimsMultipleItemCompletion(assistantText);
+    }
+
+    /** 移除 handoff 工具之后的口头完成宣告，保留 handoff 前的说明文本。 */
+    public static void trimPostHandoffHallucinatedText(ChatMessage assistantMessage) {
+        if (assistantMessage == null || assistantMessage.getParts() == null) return;
+        int handoffIndex = -1;
+        List<MessagePart> parts = assistantMessage.getParts();
+        for (int i = 0; i < parts.size(); i++) {
+            MessagePart part = parts.get(i);
+            if (part == null || part.getType() != MsgPartType.TOOL) continue;
+            String tool = part.getTool();
+            if ("todo_orchestrate".equalsIgnoreCase(tool) || "todo_add".equalsIgnoreCase(tool)) {
+                handoffIndex = i;
+            }
+        }
+        if (handoffIndex < 0) return;
+
+        List<MessagePart> kept = new ArrayList<>();
+        for (int i = 0; i < parts.size(); i++) {
+            MessagePart part = parts.get(i);
+            if (part == null) continue;
+            if (i <= handoffIndex) {
+                kept.add(part);
+                continue;
+            }
+            if (part.getType() != MsgPartType.TEXT) {
+                kept.add(part);
+                continue;
+            }
+            String text = part.getText() != null ? part.getText() : "";
+            if (!claimsAllBatchComplete(text) && !claimsMultipleItemCompletion(text)) {
+                kept.add(part);
+            }
+        }
+        parts.clear();
+        parts.addAll(kept);
     }
 
     /**

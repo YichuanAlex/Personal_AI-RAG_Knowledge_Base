@@ -40,6 +40,16 @@ class PlanTurnGuardTest {
     }
 
     @Test
+    void explicitTodoWriteFallbackParsesQuotedContents() {
+        String userText = "请只调用 todo_add 一次，3 条 content：「回复 OK1」「回复 OK2」「回复 OK3」。";
+        assertThat(PlanTurnGuard.isExplicitTodoWriteRequest(userText)).isTrue();
+        assertThat(PlanTurnGuard.parseExplicitTodoContents(userText))
+                .containsExactly("回复 OK1", "回复 OK2", "回复 OK3");
+        assertThat(PlanTurnGuard.applyExplicitTodoWriteFallback("session-fallback", userText)).isTrue();
+        assertThat(SessionTodo.get("session-fallback")).hasSize(3);
+    }
+
+    @Test
     void allTodosCompletedWhenEveryItemDone() {
         SessionTodo.update("session-done", java.util.List.of(
                 todo("A", "completed"),

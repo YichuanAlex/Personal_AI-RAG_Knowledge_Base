@@ -37,7 +37,8 @@ public class TodoOrchestrateTool {
             "Do NOT call this tool:\n" +
             "- When user says 'generate/list todos' (use todo_add instead)\n" +
             "- When user is in plan mode (plan agent should not execute)\n" +
-            "- For simple one-step tasks";
+            "- For simple one-step tasks\n\n" +
+            "After action=start succeeds, stop this turn immediately. Do not describe todo outcomes or claim items are complete; the orchestrator runs each todo in separate turns.";
 
     private static final String PROMPT_ZH =
             "启动、恢复或暂停待办编排器以执行 pending 任务。\n\n" +
@@ -50,7 +51,8 @@ public class TodoOrchestrateTool {
             "不要调用此工具：\n" +
             "- 用户说「生成/列出待办」（用 todo_add）\n" +
             "- 在 plan 模式下（plan 智能体不应执行）\n" +
-            "- 简单单步任务";
+            "- 简单单步任务\n\n" +
+            "action=start 成功后必须立即结束本轮，不要描述各待办执行结果或宣称已完成；编排器会逐条调度执行。";
 
     public static String prompt() {
         return "zh".equals(AgentRTProp.INSTANCE.getLanguage()) ? PROMPT_ZH : PROMPT_EN;
@@ -111,27 +113,16 @@ public class TodoOrchestrateTool {
                 if (!started) {
                     TodoOrchestrator.State currentState = orchestrator.getState();
                     if (currentState == TodoOrchestrator.State.RUNNING) {
-                        return Map.of(
-                                "started", true,
-                                "alreadyRunning", true,
-                                "scope", intent.getScope().name(),
-                                "totalTodos", todos.size(),
-                                "pendingCount", pendingCount,
-                                "trigger", trigger.name()
-                        );
+                        return orchestratorStartResponse(
+                                intent, todos.size(), pendingCount, trigger.name(), true, true);
                     }
                     return Map.of("error", "Failed to start orchestrator (state=" + currentState + ")");
                 }
 
-                return Map.of(
-                        "started", true,
-                        "scope", intent.getScope().name(),
-                        "totalTodos", todos.size(),
-                        "pendingCount", pendingCount,
-                        "runTotal", intent.getScope() == ExecutionIntent.Scope.RANDOM || intent.getScope() == ExecutionIntent.Scope.COUNT
-                                ? Math.min(count != null ? count : pendingCount, pendingCount) : pendingCount,
-                        "trigger", trigger.name()
-                );
+                int runTotal = intent.getScope() == ExecutionIntent.Scope.RANDOM || intent.getScope() == ExecutionIntent.Scope.COUNT
+                        ? Math.min(count != null ? count : pendingCount, pendingCount) : pendingCount;
+                return orchestratorStartResponse(
+                        intent, todos.size(), pendingCount, trigger.name(), true, false, runTotal);
             }
             case "resume" -> {
                 boolean resumed = orchestrator.resume();
@@ -159,6 +150,41 @@ public class TodoOrchestrateTool {
         } catch (IllegalArgumentException e) {
             return ExecutionIntent.Scope.ALL;
         }
+    }
+
+    private Map<String, Object> orchestratorStartResponse(ExecutionIntent.Info intent,
+                                                          int totalTodos,
+                                                          int pendingCount,
+                                                          String trigger,
+                                                          boolean started,
+                                                          boolean alreadyRunning) {
+        return orchestratorStartResponse(intent, totalTodos, pendingCount, trigger, started, alreadyRunning, pendingCount);
+    }
+
+    private Map<String, Object> orchestratorStartResponse(ExecutionIntent.Info intent,
+                                                          int totalTodos,
+                                                          int pendingCount,
+                                                          String trigger,
+                                                          boolean started,
+                                                          boolean alreadyRunning,
+                                                          int runTotal) {
+        String lang = AgentRTProp.INSTANCE.getLanguage();
+        boolean zh = "zh".equals(lang);
+        Map<String, Object> response = new LinkedHashMap<>();
+        response.put("started", started);
+        response.put("scope", intent.getScope().name());
+        response.put("totalTodos", totalTodos);
+        response.put("pendingCount", pendingCount);
+        response.put("runTotal", runTotal);
+        response.put("trigger", trigger);
+        if (alreadyRunning) {
+            response.put("alreadyRunning", true);
+        }
+        response.put("__suspend", true);
+        response.put("output", zh
+                ? "编排器已启动，将逐条执行待办。本轮结束，请勿继续宣称已完成。"
+                : "Orchestrator started; todos will run one by one. End this turn and do not claim completion.");
+        return response;
     }
 
     private List<String> parseTodoIds(String todoIds) {

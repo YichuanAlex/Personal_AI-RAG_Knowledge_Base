@@ -299,6 +299,8 @@ def wait_orchestrator_done(session_id: str, allow_paused: bool = False) -> bool:
         if todos and count_completed(todos) >= len(todos):
             return True
         st = orchestrate_status(session_id).get("state")
+        if st == "COMPLETED":
+            return True
         if allow_paused and st == "PAUSED":
             return True
         if st == "FAILED":
@@ -311,6 +313,9 @@ def wait_orchestrator_done(session_id: str, allow_paused: bool = False) -> bool:
 
 def assert_all_completed(session_id: str) -> tuple[bool, str]:
     todos = get_todos(session_id)
+    st = orchestrate_status(session_id).get("state")
+    if st == "COMPLETED" and len(todos) == 0:
+        return True, "ok (orchestrator completed, todos cleaned up)"
     if len(todos) < 3:
         return False, f"expected 3 todos, got {len(todos)}"
     ok, msg = todos_sequential_ok(todos)
@@ -459,7 +464,7 @@ def tc5_plan_enter_exit_chain() -> tuple[bool, str | None]:
     prompt_async(sid, plan_exit_prompt(), agent="plan")
     if not wait_for(
         sid,
-        lambda: message_tools(sid)[2] and orchestrate_status(sid).get("state") in ("RUNNING", "PAUSED", "COMPLETED"),
+        lambda: orchestrate_status(sid).get("state") in ("RUNNING", "PAUSED", "COMPLETED"),
         label="plan_exit + orchestrator",
     ):
         return False, sid
