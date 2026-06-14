@@ -1,0 +1,292 @@
+package com.winning.ihs.agentrt.find.bench;
+
+import com.winning.ihs.agentrt.core.skills.SkillInfo;
+import com.winning.ihs.agentrt.core.skills.SkillMetadata;
+import com.winning.ihs.agentrt.find.bench.EvalCase;
+import com.winning.ihs.agentrt.rest.loader.RestGoldenBridge;
+import com.winning.ihs.agentrt.rest.model.RestOperation;
+import com.winning.ihs.agentrt.rest.model.RestToolInfo;
+import com.winning.ihs.agentrt.tools.cli.CliToolEntry;
+
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * 从 REST 操作元数据半自动生成 golden query，并用 P-OPT 检索验证 Hit@1。
+ */
+public final class GoldenCaseGenerator {
+
+    private static final Pattern LEADING_ID = Pattern.compile("^\\d{4}-\\d+-\\d+[:：]\\s*");
+    private static final Pattern CHINESE_RUN = Pattern.compile("[\\u4e00-\\u9fff][\\u4e00-\\u9fff\\w]{1,40}");
+
+    private GoldenCaseGenerator() {}
+
+    /** 从 operation 提取候选 query（去重、保序） */
+    public static List<String> suggestQueries(RestOperation op) {
+        Set<String> out = new LinkedHashSet<>();
+        addCandidate(out, extractChineseQuery(op.summary()));
+        addCandidate(out, extractChineseQuery(op.description()));
+        addCandidate(out, englishFromOperationId(op.operationId()));
+        addCandidate(out, englishFromPath(op.path()));
+        if (op.summary() != null && op.summary().contains(":")) {
+            String afterColon = op.summary().substring(op.summary().indexOf(':') + 1).trim();
+            addCandidate(out, afterColon);
+        }
+        return List.copyOf(out);
+    }
+
+    /**
+     * 尝试为单条工具生成已验证 case — 任一候选 query 在 corpus 上 Hit@1 即采纳。
+     */
+    public static Optional<EvalCase> tryGenerateRestCase(
+            RestToolInfo tool,
+            RestOperation op,
+            RestCaseValidator validator,
+            String caseId,
+            List<String> tags) {
+        if (tool == null || validator == null) {
+            return Optional.empty();
+        }
+        String bestQuery = null;
+        for (String query : suggestQueries(op)) {
+            if (!validator.hitAt1(query, tool.toolKey())) {
+                continue;
+            }
+            if (bestQuery == null || scoreQuery(query) > scoreQuery(bestQuery)) {
+                bestQuery = query;
+            }
+        }
+        if (bestQuery == null) {
+            return Optional.empty();
+        }
+        return Optional.of(new EvalCase(
+                caseId,
+                bestQuery,
+                List.of(tool.toolKey()),
+                List.of(),
+                List.of(),
+                tags != null ? tags : List.of("auto", "catalog")));
+    }
+
+    private static int scoreQuery(String q) {
+        int chinese = (int) q.chars().filter(c -> c >= 0x4e00 && c <= 0x9fff).count();
+        return chinese * 10 + q.length();
+    }
+
+    public static RestToolInfo toToolInfo(RestOperation op) {
+        return RestGoldenBridge.fromOperation(op);
+    }
+
+    private static void addCandidate(Set<String> out, String q) {
+        if (q == null) {
+            return;
+        }
+        String trimmed = q.trim();
+        if (trimmed.length() < 2 || trimmed.length() > 80) {
+            return;
+        }
+        if (trimmed.startsWith("/api") || trimmed.startsWith("/v")) {
+            return;
+        }
+        if (isTooGeneric(trimmed)) {
+            return;
+        }
+        out.add(trimmed);
+    }
+
+    private static boolean isTooGeneric(String q) {
+        String lower = q.toLowerCase(Locale.ROOT);
+        if (lower.equals("query")
+                || lower.equals("get")
+                || lower.equals("list")
+                || lower.equals("接口描述")) {
+            return true;
+        }
+        if (lower.matches("^\\d{4}-\\d+-\\d+(_\\d+)?$")) {
+            return true;
+        }
+        long chinese = q.chars().filter(c -> c >= 0x4e00 && c <= 0x9fff).count();
+        if (chinese >= 1 && q.length() < 4) {
+            return true;
+        }
+        if (chinese >= 1 && chinese <= 2 && q.length() < 6) {
+            return true;
+        }
+        return chinese == 0 && q.matches("^[\\d_\\-]+$");
+    }
+
+    private static String extractChineseQuery(String text) {
+        if (text == null || text.isBlank()) {
+            return null;
+        }
+        String cleaned = LEADING_ID.matcher(text.trim()).replaceFirst("").trim();
+        if (cleaned.startsWith("接口描述：") || cleaned.startsWith("接口描述:")) {
+            cleaned = cleaned.substring(5).trim();
+        }
+        Matcher m = CHINESE_RUN.matcher(cleaned);
+        if (m.find()) {
+            return m.group().trim();
+        }
+        return cleaned.length() >= 4 && cleaned.chars().anyMatch(c -> c >= 0x4e00 && c <= 0x9fff)
+                ? cleaned : null;
+    }
+
+    private static String englishFromOperationId(String operationId) {
+        if (operationId == null || operationId.isBlank()) {
+            return null;
+        }
+        if (operationId.matches("^\\d{4}-\\d+-\\d+$")) {
+            return null;
+        }
+        return operationId
+                .replaceAll("Using(GET|POST|PUT|DELETE|PATCH)$", "")
+                .replaceAll("([a-z])([A-Z])", "$1 $2")
+                .toLowerCase(Locale.ROOT)
+                .trim();
+    }
+
+    private static String englishFromPath(String path) {
+        if (path == null || path.isBlank()) {
+            return null;
+        }
+        String[] parts = path.split("/");
+        for (int i = parts.length - 1; i >= 0; i--) {
+            String seg = parts[i].replace("{", "").replace("}", "").trim();
+            if (seg.isBlank() || seg.equals("api") || seg.equals("v1") || seg.equals("v2") || seg.equals("v3")) {
+                continue;
+            }
+            if (seg.contains("_")) {
+                return seg.replace('_', ' ');
+            }
+            if (seg.length() >= 4 && seg.chars().allMatch(c -> Character.isLetter(c) || c == '_')) {
+                return seg;
+            }
+        }
+        return null;
+    }
+
+    /** P-OPT Hit@1 验证器 */
+    @FunctionalInterface
+    public interface RestCaseValidator {
+        boolean hitAt1(String query, String expectedToolKey);
+    }
+
+    /** 从 Skill 元数据提取候选 query */
+    public static List<String> suggestSkillQueries(SkillInfo skill) {
+        Set<String> out = new LinkedHashSet<>();
+        if (skill == null) {
+            return List.of();
+        }
+        addCandidate(out, extractChineseQuery(skill.getDescription()));
+        addTriggerCandidates(out, skill.getDescription());
+        addCandidate(out, skill.getName().replace('-', ' ').replace('_', ' '));
+        SkillMetadata meta = skill.getMetadata();
+        if (meta != null) {
+            if (meta.getTrigger() != null && !meta.getTrigger().isBlank()) {
+                addCandidate(out, meta.getTrigger().replace("/", "").trim());
+            }
+            for (String tag : meta.getTags()) {
+                addCandidate(out, tag);
+            }
+        }
+        return List.copyOf(out);
+    }
+
+    public static Optional<EvalCase> tryGenerateSkillCase(
+            String goldenId,
+            SkillInfo skill,
+            SkillCaseValidator validator,
+            String caseId,
+            List<String> tags) {
+        if (goldenId == null || skill == null || validator == null) {
+            return Optional.empty();
+        }
+        String bestQuery = null;
+        for (String query : suggestSkillQueries(skill)) {
+            if (!validator.hitAt1(query, goldenId)) {
+                continue;
+            }
+            if (bestQuery == null || scoreQuery(query) > scoreQuery(bestQuery)) {
+                bestQuery = query;
+            }
+        }
+        if (bestQuery == null) {
+            return Optional.empty();
+        }
+        return Optional.of(new EvalCase(
+                caseId,
+                bestQuery,
+                List.of(goldenId),
+                List.of(),
+                List.of(),
+                tags != null ? tags : List.of("auto", "catalog")));
+    }
+
+    private static void addTriggerCandidates(Set<String> out, String description) {
+        if (description == null || !description.contains("触发词")) {
+            return;
+        }
+        String part = description.substring(description.indexOf("触发词"));
+        for (String token : part.split("[、，,；;]")) {
+            addCandidate(out, token.replaceAll("触发词[:：]?", "").trim());
+        }
+    }
+
+    @FunctionalInterface
+    public interface SkillCaseValidator {
+        boolean hitAt1(String query, String expectedGoldenId);
+    }
+
+    /** 从 CLI 工具元数据提取候选 query（displayName 优先） */
+    public static List<String> suggestCliQueries(CliToolEntry entry) {
+        Set<String> out = new LinkedHashSet<>();
+        if (entry == null) {
+            return List.of();
+        }
+        addCandidate(out, entry.displayName());
+        addCandidate(out, extractChineseQuery(entry.description()));
+        addCandidate(out, entry.toolCode().replace('_', ' ').replace('-', ' '));
+        return List.copyOf(out);
+    }
+
+    public static Optional<EvalCase> tryGenerateCliCase(
+            String goldenId,
+            CliToolEntry entry,
+            CliCaseValidator validator,
+            String caseId,
+            List<String> tags) {
+        if (goldenId == null || entry == null || validator == null) {
+            return Optional.empty();
+        }
+        String bestQuery = null;
+        for (String query : suggestCliQueries(entry)) {
+            if (!validator.hitAt1(query, goldenId)) {
+                continue;
+            }
+            if (bestQuery == null || scoreQuery(query) > scoreQuery(bestQuery)) {
+                bestQuery = query;
+            }
+        }
+        if (bestQuery == null) {
+            return Optional.empty();
+        }
+        return Optional.of(new EvalCase(
+                caseId,
+                bestQuery,
+                List.of(goldenId),
+                List.of(),
+                List.of(),
+                tags != null ? tags : List.of("auto", "catalog")));
+    }
+
+    @FunctionalInterface
+    public interface CliCaseValidator {
+        boolean hitAt1(String query, String expectedGoldenId);
+    }
+}

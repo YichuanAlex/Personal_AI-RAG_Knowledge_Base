@@ -56,16 +56,21 @@ public final class RestCatalogLoader {
 
     public static List<RestOperation> loadPartitionCatalog(AgentRTProp props, String partitionCode) {
         Path groupsDir = RestResourcePaths.swagerPartitionDir(props, partitionCode);
+        return loadPartitionFromPath(groupsDir, partitionCode);
+    }
+
+    /** 从指定分区目录加载全部 catalog.json（bench 导出用，不依赖 AgentRTProp） */
+    public static List<RestOperation> loadPartitionFromPath(Path partitionDir, String partitionCode) {
         List<RestOperation> ops = new ArrayList<>();
-        if (!Files.isDirectory(groupsDir)) {
+        if (partitionDir == null || !Files.isDirectory(partitionDir)) {
             return ops;
         }
-        try (var stream = Files.list(groupsDir)) {
+        try (var stream = Files.list(partitionDir)) {
             stream.filter(p -> p.getFileName().toString().endsWith(".catalog.json"))
                     .sorted()
                     .forEach(p -> ops.addAll(loadCatalogFile(partitionCode, p)));
         } catch (Exception e) {
-            log.warn("Failed to load rest catalog for {}: {}", partitionCode, e.getMessage());
+            log.warn("Failed to load rest catalog from {}: {}", partitionDir, e.getMessage());
         }
         return ops;
     }

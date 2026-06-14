@@ -28,6 +28,16 @@ phrases:
   获取工作项: "get work item fetch tfs workitem"
   执行: "execute run fetch"
   wiql: "wiql query work item fetch"
+  入院记录: "admission record"
+  入院记录质控: "admission record qc quality"
+  质控: "qc quality control"
+  MDT准入: "mdt admission"
+  MDT准入审核: "mdt admission review 准入"
+  病历摘要: "medical summary emr record"
+  就诊科室: "department dept encounter schedule"
+  就诊科室列表: "department list dept_list schedule 科室"
+  账号余额: "account balance funds"
+  患者病历: "patient medical record 病历"
 
 tokens:
   工作项: [workitem, work, item, wiql, tfs]

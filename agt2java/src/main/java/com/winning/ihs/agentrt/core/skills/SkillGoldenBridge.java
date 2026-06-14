@@ -39,6 +39,42 @@ public final class SkillGoldenBridge {
         return docs.stream().map(SkillGoldenBridge::toSkillInfo).toList();
     }
 
+    /** SkillInfo → golden SearchDocument */
+    public static SearchDocument toGoldenDocument(SkillInfo skill) {
+        SkillMetadata meta = skill.getMetadata();
+        var fields = new java.util.LinkedHashMap<String, String>();
+        fields.put("name", skill.getName());
+        fields.put("description", skill.getDescription() != null ? skill.getDescription() : "");
+        if (meta.getCategory() != null && !meta.getCategory().isBlank()) {
+            fields.put("category", meta.getCategory());
+        }
+        if (meta.getTrigger() != null && !meta.getTrigger().isBlank()) {
+            fields.put("trigger", meta.getTrigger());
+        }
+        if (!meta.getTags().isEmpty()) {
+            fields.put("tags", String.join(" ", meta.getTags()));
+        }
+        fields.put("priority", String.valueOf(meta.getPriority()));
+        String id = "skill:" + sanitizeBundle(skill.getBundleId()) + "/" + skill.getName();
+        return SearchDocument.of(id, buildText(fields), fields);
+    }
+
+    private static String sanitizeBundle(String bundleId) {
+        if (bundleId == null || bundleId.isBlank()) {
+            return "default";
+        }
+        return bundleId.replaceAll("[^a-zA-Z0-9._-]", "_");
+    }
+
+    private static String buildText(java.util.Map<String, String> fields) {
+        return fields.entrySet().stream()
+                .filter(e -> !"priority".equals(e.getKey()))
+                .map(java.util.Map.Entry::getValue)
+                .filter(v -> v != null && !v.isBlank())
+                .reduce((a, b) -> a + " " + b)
+                .orElse("");
+    }
+
     private static List<String> parseTags(String tagField) {
         if (tagField == null || tagField.isBlank()) {
             return List.of();

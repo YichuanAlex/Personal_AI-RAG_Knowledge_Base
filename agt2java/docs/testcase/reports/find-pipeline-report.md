@@ -1,4 +1,4 @@
-# Find Pipeline Benchmark Report
+# Search Pipeline Benchmark Report
 
 **Scenario:** mcp
 
@@ -27,19 +27,19 @@ Query → ① Tokenize (Simple+Jieba) → ② Expand (同义词)
 
 ## Strategy Comparison
 
-| Strategy | Hit@1 | MRR | NDCG@K | Recall@K | ZeroRate | P@K | p95(ms) | FindScore |
+| Strategy | Hit@1 | MRR | NDCG@K | Recall@K | ZeroRate | P@K | p95(ms) | SearchScore |
 |----------|-------|-----|--------|----------|----------|-----|---------|----------|
-| P2-Jieba-Expand-FullScan | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 | 0.38 | 0.0 | **1.000** |
-| P3-Jieba-Expand-Union | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 | 0.40 | 0.0 | **1.000** |
-| P6-Jieba-Expand-HybridRRF | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 | 0.40 | 0.0 | **1.000** |
+| P2-Jieba-Expand-FullScan | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 | 0.39 | 0.2 | **1.000** |
+| P3-Jieba-Expand-Union | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 | 0.40 | 0.1 | **1.000** |
+| P6-Jieba-Expand-HybridRRF | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 | 0.40 | 0.1 | **1.000** |
 | P9-Legacy-Expand-Union | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 | 0.40 | 0.0 | **1.000** |
 | P-OPT | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 | 0.40 | 0.0 | **1.000** |
-| P5-Jieba-Expand-BM25 | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 | 0.40 | 0.0 | **0.999** |
+| P5-Jieba-Expand-BM25 | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 | 0.40 | 0.2 | **0.999** |
 | P7-Jieba-Expand-HybridRerank | 1.00 | 1.00 | 0.99 | 1.00 | 0.00 | 0.40 | 0.1 | **0.999** |
-| P4-Jieba-Expand-Intersect | 1.00 | 1.00 | 0.94 | 1.00 | 0.00 | 0.74 | 0.0 | **0.991** |
-| P1-Jieba-FullScan | 0.70 | 0.70 | 0.70 | 0.70 | 0.30 | 0.33 | 0.0 | **0.715** |
+| P4-Jieba-Expand-Intersect | 1.00 | 1.00 | 0.90 | 1.00 | 0.00 | 1.00 | 0.0 | **0.984** |
+| P1-Jieba-FullScan | 0.70 | 0.70 | 0.70 | 0.70 | 0.30 | 0.33 | 0.2 | **0.715** |
 | P8-Jieba-Union-NoExpand | 0.70 | 0.70 | 0.70 | 0.70 | 0.30 | 0.35 | 0.0 | **0.715** |
-| P0-Legacy-FullScan | 0.60 | 0.60 | 0.60 | 0.60 | 0.40 | 0.30 | 0.0 | **0.620** |
+| P0-Legacy-FullScan | 0.60 | 0.60 | 0.60 | 0.60 | 0.40 | 0.30 | 0.1 | **0.620** |
 
 ## Production Default (P-OPT)
 
@@ -51,10 +51,10 @@ Fixed production pipeline: **P-OPT** (same config as P3-Jieba-Expand-Union)
 | MRR | 1.00 |
 | NDCG@K | 1.00 |
 | ZeroRate | 0.00 |
-| FindScore | **1.000** |
+| SearchScore | **1.000** |
 | p95 (ms) | 0.0 |
 
-> Matrix best: **P2-Jieba-Expand-FullScan** (FindScore=1.000). CI binds to P-OPT for stability.
+> Matrix best: **P2-Jieba-Expand-FullScan** (SearchScore=1.000). CI binds to P-OPT for stability.
 
 ## Bucket Analysis (P-OPT)
 

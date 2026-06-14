@@ -1,4 +1,4 @@
-# MCP 工具检索 Golden Dataset — 用于 find/bench 评估
+# MCP 工具检索 Golden Dataset — 仅用于 find 管道算法回归（MCP 无 dgspace catalog）
 # 扩展方式：从 McpClientService 导出真实工具后追加 cases
 
 scenario: mcp
