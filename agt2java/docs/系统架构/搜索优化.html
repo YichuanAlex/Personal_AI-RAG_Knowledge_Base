@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>灵犀智能体平台 · 搜索优化管道架构</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  background:#f5f7fa;color:#2c3e50;padding:24px;
+  max-width:1440px;margin:0 auto;
+}
+h1{text-align:center;font-size:22px;margin-bottom:4px;color:#1a1a2e}
+.page-meta{text-align:center;font-size:12px;color:#7f8c8d;margin-bottom:20px}
+.page-meta a{color:#3498db;text-decoration:none}
+.main-layout{display:flex;gap:20px}
+.left-col{flex:1;min-width:0}
+.right-col{width:380px;flex-shrink:0}
+.flow-arrow{text-align:center;margin:-4px 0}
+.flow-arrow-inner{display:flex;justify-content:center;gap:40px;font-size:11px;flex-wrap:wrap}
+.arrow-down{display:inline-block;color:#27ae60;font-weight:600;font-size:18px;line-height:1}
+.write-flow{color:#27ae60;font-size:12px}
+
+.layer{margin-bottom:6px}
+.layer-header{display:flex;align-items:center;gap:8px;padding:8px 16px;border-radius:6px;font-size:15px;font-weight:600;color:#fff}
+.layer-header .lbl{font-size:11px;opacity:.85;font-weight:400}
+.group{border-radius:6px;padding:12px 16px;margin-top:8px}
+.group-title{font-size:14px;font-weight:600;margin-bottom:8px}
+
+.canvas-wrap{position:relative;border-radius:6px;overflow:hidden;margin-bottom:8px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.canvas-wrap canvas{display:block;width:100%}
+.canvas-label{position:absolute;top:8px;left:10px;font-size:10px;color:#95a5a6;font-weight:500;background:rgba(255,255,255,.85);padding:2px 8px;border-radius:10px;pointer-events:none}
+.anim-desc{font-size:11px;color:#7f8c8d;line-height:1.5;padding:4px 8px}
+
+/* Layer colors */
+.l0 .layer-header{background:#5d6d7e}
+.l0 .group{background:#f2f4f4;border:1px solid #5d6d7e}
+.l1 .layer-header{background:#3498db}
+.l1 .group{background:#ebf5fb;border:1px solid #3498db}
+.l2 .layer-header{background:#16a085}
+.l2 .group{background:#e8f8f5;border:1px solid #16a085}
+.l3 .layer-header{background:#f39c12}
+.l3 .group{background:#fef5e7;border:1px solid #f39c12}
+.l4 .layer-header{background:#27ae60}
+.l4 .group{background:#e8f8f0;border:1px solid #27ae60}
+.l5 .layer-header{background:#8e44ad}
+.l5 .group{background:#f4ecf7;border:1px solid #8e44ad}
+.l6 .layer-header{background:#2c3e50}
+.l6 .group{background:#f2f4f4;border:1px solid #2c3e50}
+.l7 .layer-header{background:#e74c3c}
+.l7 .group{background:#fdedec;border:1px solid #e74c3c}
+
+.status-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.status-item{background:#fff;border-radius:4px;padding:6px 8px;font-size:11px;border-left:3px solid}
+.status-done{border-left-color:#27ae60}
+.status-partial{border-left-color:#f39c12}
+.status-todo{border-left-color:#e74c3c}
+.status-item strong{display:block;font-size:12px;color:#2c3e50}
+
+.badge{font-size:10px;padding:1px 6px;border-radius:10px;color:#fff;font-weight:500}
+.badge-green{background:#27ae60}.badge-blue{background:#3498db}
+.badge-purple{background:#8e44ad}.badge-orange{background:#e67e22}
+.badge-red{background:#e74c3c}.badge-gray{background:#5d6d7e}.badge-teal{background:#16a085}
+
+.flow-panel{background:#fff;border-radius:8px;border:2px solid #27ae60;overflow:hidden}
+.flow-panel-header{background:#27ae60;color:#fff;padding:10px 16px;font-size:16px;font-weight:600;text-align:center}
+.flow-section{padding:10px 14px;border-bottom:1px solid #ecf0f1}
+.flow-section:last-child{border-bottom:none}
+.flow-section-title{font-size:13px;font-weight:600;margin-bottom:4px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.flow-section-body{font-size:12px;color:#555;line-height:1.6}
+.flow-section-body .step{background:#f8f9fa;border:1px dashed #bdc3c7;border-radius:4px;padding:3px 6px;margin-top:3px;font-size:11px;color:#7f8c8d}
+
+.code-tree{background:#1e1e2e;color:#cdd6f4;font-family:"SF Mono",Monaco,Menlo,monospace;font-size:11px;padding:10px 14px;border-radius:4px;line-height:1.65;overflow-x:auto;white-space:pre}
+.code-tree .dir{color:#89b4fa}.code-tree .file{color:#a6e3a1}.code-tree .comment{color:#6c7086}.code-tree .highlight{color:#fab387}
+
+@media(max-width:900px){.main-layout{flex-direction:column}.right-col{width:100%}}
+@media(max-width:600px){.status-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<h1>灵犀智能体平台 · 搜索优化管道架构</h1>
+<p class="page-meta">七层管道 L0–L7 算法动画演示 · v0.2 · <a href="本体RAG.html">本体 RAG →</a> · <a href="记忆系统.html">记忆系统 →</a> · <a href="../设计方案/搜索优化.md">设计文档</a></p>
+
+<div class="main-layout">
+
+<!-- ========== 左栏：八层动画 ========== -->
+<div class="left-col">
+
+<!-- L0 索引构建 -->
+<div class="layer l0">
+  <div class="layer-header">L0 · 索引构建 <span class="lbl">IndexBuilder — 文档→分词→倒排索引</span></div>
+  <div class="group">
+    <div class="canvas-wrap"><canvas id="c0" width="740" height="220"></canvas><div class="canvas-label">L0 Index Build</div></div>
+    <div class="anim-desc">文档逐篇进入 → 分词提取 term → 构建倒排索引 posting list（term → [docId,...]），同时生成向量 embedding</div>
+  </div>
+</div>
+
+<div class="flow-arrow"><div class="flow-arrow-inner"><span><span class="arrow-down">▼</span> <span class="write-flow">索引就绪 → 接收用户 query</span></span></div></div>
+
+<!-- L1 分词 -->
+<div class="layer l1">
+  <div class="layer-header">L1 · Jieba 分词 <span class="lbl">Tokenizer — DAG + DP 最优路径</span></div>
+  <div class="group">
+    <div class="canvas-wrap"><canvas id="c1" width="740" height="240"></canvas><div class="canvas-label">L1 Jieba DAG + DP</div></div>
+    <div class="anim-desc">构建前缀词典 → 生成 DAG（有向无环图）→ 动态规划求最大概率路径 → 输出分词结果</div>
+  </div>
+</div>
+
+<div class="flow-arrow"><div class="flow-arrow-inner"><span><span class="arrow-down">▼</span> <span class="write-flow">分词结果 → 查询扩展</span></span></div></div>
+
+<!-- L2 查询扩展 -->
+<div class="layer l2">
+  <div class="layer-header">L2 · 查询扩展 <span class="lbl">QueryExpander — 同义词 + 词形还原</span></div>
+  <div class="group">
+    <div class="canvas-wrap"><canvas id="c2" width="740" height="200"></canvas><div class="canvas-label">L2 Query Expansion</div></div>
+    <div class="anim-desc">对每个 query term 查同义词表，扩展出等价查询词；英文词做词干提取（stemming）</div>
+  </div>
+</div>
+
+<div class="flow-arrow"><div class="flow-arrow-inner"><span><span class="arrow-down">▼</span> <span class="write-flow">扩展查询 → 三路并行召回</span></span></div></div>
+
+<!-- L3 三路召回 -->
+<div class="layer l3">
+  <div class="layer-header">L3 · 三路并行召回 <span class="lbl">VectorInvertedField — 向量 / BM25 / 字段</span></div>
+  <div class="group">
+    <div class="canvas-wrap"><canvas id="c3" width="740" height="260"></canvas><div class="canvas-label">L3 Three-Path Recall</div></div>
+    <div class="anim-desc">向量路：query embedding × doc embeddings → cosine 相似度；倒排路：term → posting list → BM25；字段路：结构化精确匹配</div>
+  </div>
+</div>
+
+<div class="flow-arrow"><div class="flow-arrow-inner"><span><span class="arrow-down">▼</span> <span class="write-flow">三路候选集 → 打分</span></span></div></div>
+
+<!-- L4 打分 -->
+<div class="layer l4">
+  <div class="layer-header">L4 · 打分 <span class="lbl">BM25 + WeightedField + KeywordOverlap</span></div>
+  <div class="group">
+    <div class="canvas-wrap"><canvas id="c4" width="740" height="250"></canvas><div class="canvas-label">L4 Multi-Scorer</div></div>
+    <div class="anim-desc">BM25 公式：IDF × TF × 长度归一化；字段加权：名×5 / 描述×2 / 正文×1；关键词重叠：精确 + N-gram 命中率</div>
+  </div>
+</div>
+
+<div class="flow-arrow"><div class="flow-arrow-inner"><span><span class="arrow-down">▼</span> <span class="write-flow">三路候选集各带分数 → L6 多路合并去重</span></span></div></div>
+
+<!-- L6 合并 -->
+<div class="layer l6">
+  <div class="layer-header">L6 · 合并去重 <span class="lbl">MergeStrategy — 跨路去重 + 分数融合</span></div>
+  <div class="group">
+    <div class="canvas-wrap"><canvas id="c6" width="740" height="210"></canvas><div class="canvas-label">L6 Dedup & Fusion</div></div>
+    <div class="anim-desc">同 docId 多条 → 保留最高分；异路分数线性融合：finalScore = α·向量 + β·BM25 + γ·字段</div>
+  </div>
+</div>
+
+<div class="flow-arrow"><div class="flow-arrow-inner"><span><span class="arrow-down">▼</span> <span class="write-flow">合并融合后 → L7 重排序（可选）</span></span></div></div>
+
+<!-- L7 重排 -->
+<div class="layer l7">
+  <div class="layer-header">L7 · 重排序 <span class="lbl">HeuristicReranker — 关键词/时效/来源/置信度</span></div>
+  <div class="group">
+    <div class="canvas-wrap"><canvas id="c7" width="740" height="230"></canvas><div class="canvas-label">L7 Reranker</div></div>
+    <div class="anim-desc">关键词命中加分 → 来源权重（官方>社区）→ 时效衰减 → 置信度衰减（记忆专有）→ 最终排序</div>
+  </div>
+</div>
+
+<div class="flow-arrow"><div class="flow-arrow-inner"><span><span class="arrow-down">▼</span> <span class="write-flow">重排后 → L5 最终 TopK 截断（管道终点）</span></span></div></div>
+
+<!-- L5 TopK -->
+<div class="layer l5">
+  <div class="layer-header">L5 · TopK 截断 <span class="lbl">管道终点 — 按域配置 topK + minScore 过滤</span></div>
+  <div class="group">
+    <div class="canvas-wrap"><canvas id="c5" width="740" height="200"></canvas><div class="canvas-label">L5 TopK Cutoff (final)</div></div>
+    <div class="anim-desc">按分数降序排列 → minScore 过滤低相关 → 取 topK（MCP=5, CLI=5, Memory=20, Skill=10）→ 返回最终 SearchResult[]</div>
+  </div>
+</div>
+
+</div><!-- 左栏 -->
+
+<!-- ========== 右栏 ========== -->
+<div class="right-col">
+<div class="flow-panel">
+  <div class="flow-panel-header">管道配置 · 六域权重</div>
+  <div class="flow-section">
+    <div class="flow-section-title">六域权重预设 <span class="badge badge-blue">配置</span></div>
+    <div class="flow-section-body">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:11px">
+        <div style="background:#ebf5fb;padding:3px 6px;border-radius:3px"><b>MCP</b> v0.2 t0.6 f0.2 K=5</div>
+        <div style="background:#e8f8f5;padding:3px 6px;border-radius:3px"><b>CLI</b> v0.2 t0.7 f0.1 K=5</div>
+        <div style="background:#fef5e7;padding:3px 6px;border-radius:3px"><b>REST</b> v0.3 t0.5 f0.2 K=8</div>
+        <div style="background:#f4ecf7;padding:3px 6px;border-radius:3px"><b>Skill</b> v0.3 t0.5 f0.2 K=10</div>
+        <div style="background:#fdedec;padding:3px 6px;border-radius:3px"><b>Memory</b> v0.7 t0.3 K=20</div>
+        <div style="background:#f2f4f4;padding:3px 6px;border-radius:3px"><b>Web</b> K=5 外部API</div>
+      </div>
+    </div>
+  </div>
+  <div class="flow-section">
+    <div class="flow-section-title">评分体系 <span class="badge badge-purple">公式</span></div>
+    <div class="flow-section-body">
+      <div class="step">
+        <b>BM25</b> = IDF(qᵢ) × (f(k₁+1))/(f+k₁(1−b+b×|D|/avgdl))<br>
+        <b>加权字段</b> = 名×5 + 别名×4 + 描述×2 + 正文×1<br>
+        <b>关键词重叠</b> = |Q∩D| / |Q| × 稀有度加权<br>
+        <b>L6 融合</b> = α·向量 + β·BM25 + γ·字段<br>
+        <b>L7 重排</b> = 原分 + 关键词×0.3 + 来源×0.1 + 时效×0.1
+      </div>
+    </div>
+  </div>
+  <div class="flow-section">
+    <div class="flow-section-title">HybridSearch <span class="badge badge-green">记忆</span></div>
+    <div class="flow-section-body">
+      <div class="step">
+        PgVectorStrategy (0.7) + Bm25Strategy (0.3)<br>
+        无 PG → FileKeywordStrategy 降级<br>
+        MultimodalSearch 图文混合检索
+      </div>
+    </div>
+  </div>
+  <div class="flow-section">
+    <div class="flow-section-title">实现状态 <span class="badge badge-gray">v0.2</span></div>
+    <div class="flow-section-body">
+      <div class="status-grid">
+        <div class="status-item status-done"><strong>✅ L0 索引</strong>L0IndexBuilder</div>
+        <div class="status-item status-done"><strong>✅ L1 分词</strong>Jieba/Composite</div>
+        <div class="status-item status-done"><strong>✅ L2 扩展</strong>同义词+词形</div>
+        <div class="status-item status-done"><strong>✅ L3 召回</strong>三路并行</div>
+        <div class="status-item status-done"><strong>✅ L4 打分</strong>BM25/加权/关键词</div>
+        <div class="status-item status-done"><strong>✅ L5 TopK</strong>截断+minScore</div>
+        <div class="status-item status-done"><strong>✅ L6 合并</strong>去重+融合</div>
+        <div class="status-item status-done"><strong>✅ L7 重排</strong>HeuristicReranker</div>
+        <div class="status-item status-partial"><strong>⚠️ 统一门面</strong>双管道待整合</div>
+        <div class="status-item status-todo"><strong>❌ 评测回归</strong>每域待建基线</div>
+      </div>
+    </div>
+  </div>
+  <div class="flow-section">
+    <div class="flow-section-title">关键源码 <span class="badge badge-gray">Java</span></div>
+    <div class="flow-section-body">
+      <div class="step">
+        find/engine/SearchEngine.java<br>
+        find/engine/SearchPipeline.java<br>
+        find/engine/L1JiebaTokenizer.java<br>
+        find/engine/L2QueryExpander.java<br>
+        find/engine/L3InvertedIndex.java · L3VectorIndex.java<br>
+        find/engine/L4Bm25Scorer.java · L4WeightedFieldScorer.java<br>
+        find/engine/L6MergeStrategy.java<br>
+        find/engine/L7HeuristicReranker.java<br>
+        core/memory/HybridSearchPipeline.java
+      </div>
+    </div>
+  </div>
+  <div class="flow-section">
+    <div class="flow-section-title">相关架构 <span class="badge badge-teal">链接</span></div>
+    <div class="flow-section-body">
+      <div class="step">
+        <a href="本体RAG.html">本体 RAG / GraphRAG</a><br>
+        <a href="记忆系统.html">记忆体系架构</a><br>
+        <a href="压缩体系.html">压缩体系架构</a><br>
+        <a href="工具架构.html">工具设计架构</a>
+      </div>
+    </div>
+  </div>
+</div>
+</div><!-- 右栏 -->
+
+</div><!-- main-layout -->
+
+<script>
+// ============================================================
+// Canvas 动画引擎 — 每层独立绘制
+// ============================================================
+
+const TWO_PI = Math.PI * 2;
+
+// ---------- 工具函数 ----------
+function lerp(a,b,t){return a+(b-a)*t}
+function hsl(h,s,l,a=1){return `hsla(${h},${s}%,${l}%,${a})`}
+function drawRoundedRect(ctx,x,y,w,h,r){
+  ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);
+  ctx.arcTo(x+w,y,x+w,y+r,r);ctx.lineTo(x+w,y+h-r);
+  ctx.arcTo(x+w,y+h,x+w-r,y+h,r);ctx.lineTo(x+r,y+h);
+  ctx.arcTo(x,y+h,x,y+h-r,r);ctx.lineTo(x,y+r);
+  ctx.arcTo(x,y,x+r,y,r);ctx.closePath();
+}
+
+// ============================================================
+// L0: 索引构建 — 文档→分词→倒排索引
+// ============================================================
+(function(){
+  const c=document.getElementById('c0'),ctx=c.getContext('2d');
+  const W=c.width,H=c.height,pad=40,docH=28,idxX=440;
+  const docs=[
+    {id:'D1',text:'灵犀智能体平台'},
+    {id:'D2',text:'智能搜索与推荐'},
+    {id:'D3',text:'灵犀平台部署指南'},
+    {id:'D4',text:'搜索优化方案'},
+  ];
+  const terms=[
+    {t:'灵犀',docs:[true,false,true,false]},
+    {t:'智能',docs:[true,true,false,false]},
+    {t:'搜索',docs:[false,true,false,true]},
+    {t:'平台',docs:[true,false,true,false]},
+    {t:'优化',docs:[false,false,false,true]},
+    {t:'部署',docs:[false,false,true,false]},
+    {t:'推荐',docs:[false,true,false,false]},
+  ];
+
+  function draw(t){
+    ctx.clearRect(0,0,W,H);
+    const T=(t%10000)/10000; // 0→1 cycle
+
+    // --- 左侧文档区 ---
+    ctx.save();
+    ctx.font='12px "PingFang SC","Microsoft YaHei",sans-serif';
+    ctx.fillStyle='#5d6d7e';ctx.fillText('文档集',pad,22);
+    docs.forEach((d,i)=>{
+      const y=40+i*36;
+      const appear=Math.min(1,Math.max(0,(T*4-i)*0.8));
+      const alpha=.3+.7*appear;
+      ctx.globalAlpha=alpha;
+      // 文档卡片
+      const w=280;
+      drawRoundedRect(ctx,pad,y,w,docH,5);
+      ctx.fillStyle='#fff';ctx.fill();
+      ctx.strokeStyle=hsl(200,50,70,alpha);ctx.lineWidth=1.5;ctx.stroke();
+      // 文档 ID
+      ctx.fillStyle='#5d6d7e';ctx.font='bold 11px "PingFang SC","Microsoft YaHei",sans-serif';
+      ctx.fillText(d.id,pad+10,y+19);
+      // 文本（逐字出现）
+      const text=d.text;
+      const visibleChars=Math.floor(text.length*Math.min(1,appear*1.3));
+      let shown='';
+      for(let ci=0;ci<text.length;ci++){
+        const tAppear=Math.min(1,Math.max(0,appear*1.3-ci*0.08));
+        ctx.fillStyle=hsl(0,0,30,tAppear);
+        ctx.font='12px "PingFang SC","Microsoft YaHei",sans-serif';
+        ctx.fillText(text[ci],pad+40+ci*16,y+19);
+      }
+      // 高亮匹配当前 term
+      const activeTermIdx=Math.floor((T*terms.length)%terms.length);
+      if(terms[activeTermIdx]&&terms[activeTermIdx].docs[i]){
+        ctx.fillStyle=hsl(200,80,60,.25);
+        drawRoundedRect(ctx,pad,y,w,docH,5);ctx.fill();
+      }
+      ctx.globalAlpha=1;
+    });
+
+    // --- 右侧倒排索引 ---
+    ctx.font='11px "PingFang SC","Microsoft YaHei",sans-serif';
+    ctx.fillStyle='#5d6d7e';ctx.fillText('倒排索引 (posting list)',idxX,22);
+    terms.forEach((term,i)=>{
+      const y=40+i*24;
+      const activeTermIdx=Math.floor((T*terms.length)%terms.length);
+      const isActive=i===activeTermIdx;
+      // term
+      ctx.fillStyle=isActive?hsl(200,80,50):hsl(0,0,30);
+      ctx.font=`bold ${isActive?'13':'11'}px "PingFang SC","Microsoft YaHei",sans-serif`;
+      ctx.fillText(term.t,idxX+5,y+15);
+      // posting list
+      const posts=term.docs.map((v,j)=>v?docs[j].id:null).filter(Boolean);
+      const pAlpha=isActive?1:.6;
+      posts.forEach((did,j)=>{
+        const px=idxX+55+j*44;
+        ctx.fillStyle=hsl(120,30,70,pAlpha);drawRoundedRect(ctx,px,y+2,36,18,4);ctx.fill();
+        ctx.fillStyle=hsl(0,0,25,pAlpha);ctx.font='10px "PingFang SC","Microsoft YaHei",sans-serif';
+        ctx.fillText(did,px+8,y+16);
+      });
+      // 活跃项箭头
+      if(isActive){
+        const sx=pad+290,sy=40+activeTermIdx*36+14;
+        const ex=idxX-10,ey=y+10;
+        ctx.strokeStyle=hsl(200,80,55,.7);ctx.lineWidth=2;
+        ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(ex,ey);ctx.stroke();
+        // 箭头
+        ctx.beginPath();ctx.moveTo(ex,ey);ctx.lineTo(ex-8,ey-5);ctx.lineTo(ex-8,ey+5);ctx.closePath();
+        ctx.fillStyle=hsl(200,80,55,.7);ctx.fill();
+      }
+    });
+
+    ctx.restore();
+  }
+  function loop(t){draw(t);requestAnimationFrame(loop)}
+  requestAnimationFrame(loop);
+})();
+
+// ============================================================
+// L1: Jieba 分词 — DAG 构建 + DP 最优路径
+// ============================================================
+(function(){
+  const c=document.getElementById('c1'),ctx=c.getContext('2d');
+  const W=c.width,H=c.height;
+  const sentence='灵犀智能体平台搜索优化';
+  const chars=sentence.split('');
+  const pad=20,charW=34,topY=30;
+
+  // 前缀词典中的词条
+  const dict={
+    '灵犀':true,'智能':true,'智能体':true,'平台':true,'搜索':true,'优化':true,
+    '灵':true,'犀':true,'智':true,'能':true,'体':true,'平':true,'台':true,
+    '搜':true,'索':true,'优':true,'化':true,
+  };
+
+  // 生成 DAG (简化版)
+  const dag=[];
+  for(let i=0;i<chars.length;i++){
+    dag[i]=[];
+    for(let j=i;j<chars.length;j++){
+      const w=chars.slice(i,j+1).join('');
+      if(dict[w])dag[i].push(j+1);
+    }
+  }
+
+  // DP 最佳路径
+  const N=chars.length;
+  const dp=new Array(N+1).fill(0);
+  const prev=new Array(N+1).fill(-1);
+  // 简化概率：词越长概率越高
+  for(let i=N-1;i>=0;i--){
+    let bestP=-Infinity;
+    for(const j of dag[i]){
+      const wordLen=j-i;
+      const p=dp[j]+wordLen*wordLen*0.1+1;
+      if(p>bestP){bestP=p;prev[i]=j;}
+    }
+    dp[i]=bestP;
+  }
+
+  // 回溯最佳路径
+  const bestPath=[];
+  let cur=0;
+  while(cur<N){
+    const end=prev[cur];
+    bestPath.push({start:cur,end:end,word:chars.slice(cur,end).join('')});
+    cur=end;
+  }
+
+  function draw(t){
+    ctx.clearRect(0,0,W,H);
+    const T=(t%12000)/12000;
+    const phase=Math.floor(T*3)%3; // 0=DAG, 1=DP, 2=Result
+
+    // --- 第一行：字符 ---
+    chars.forEach((ch,i)=>{
+      const x=pad+i*charW+charW;
+      const y=topY;
+      ctx.fillStyle=hsl(210,30,95);drawRoundedRect(ctx,x-14,y,28,32,6);ctx.fill();
+      ctx.strokeStyle=hsl(210,40,70);ctx.lineWidth=1.5;ctx.stroke();
+      ctx.fillStyle='#2c3e50';ctx.font='bold 16px "PingFang SC","Microsoft YaHei",sans-serif';
+      ctx.fillText(ch,x-8,y+24);
+      // 下标
+      ctx.fillStyle='#95a5a6';ctx.font='9px sans-serif';
+      ctx.fillText(i,x-3,y+40);
+    });
+
+    // --- DAG 边 ---
+    if(phase>=0){
+      dag.forEach((edges,i)=>{
+        edges.forEach(j=>{
+          if(j-1>i){
+            const x1=pad+i*charW+charW;
+            const x2=pad+(j-1)*charW+charW;
+            const y1=topY+46+i*4;
+            const cy=y1+8+(j-i)*3;
+            ctx.strokeStyle=hsl(200,70,60,.35);ctx.lineWidth=1.5;
+            ctx.beginPath();ctx.moveTo(x1,y1);ctx.quadraticCurveTo((x1+x2)/2,cy,x2,y1);ctx.stroke();
+          }
+        });
+      });
+    }
+
+    // --- DP 表 (phase>=1) ---
+    if(phase>=1){
+      const dpY=topY+70;
+      for(let i=0;i<=N;i++){
+        const x=pad+i*charW+charW;
+        ctx.fillStyle=hsl(210,60,95);drawRoundedRect(ctx,x-12,dpY,24,22,4);ctx.fill();
+        ctx.strokeStyle=i===N?hsl(0,0,80):hsl(210,50,75);ctx.lineWidth=1;ctx.stroke();
+        ctx.fillStyle='#2c3e50';ctx.font='10px sans-serif';
+        ctx.fillText(dp[i].toFixed(1),x-10,dpY+15);
+        ctx.fillStyle='#95a5a6';ctx.font='8px sans-serif';
+        ctx.fillText(`dp[${i}]`,x-8,dpY-4);
+      }
+
+      // DP 依赖箭头
+      const fadeP=(T-phase*0.33)/0.33;
+      if(phase===1){
+        for(let i=N-1;i>=0;i--){
+          for(const j of dag[i]){
+            const x1=pad+i*charW+charW;
+            const x2=pad+j*charW+charW;
+            ctx.strokeStyle=hsl(120,60,50,fadeP*.5);ctx.lineWidth=1;
+            ctx.setLineDash([3,3]);
+            ctx.beginPath();ctx.moveTo(x1,dpY+22);ctx.lineTo(x1,dpY+32);
+            ctx.lineTo(x2,dpY+32);ctx.lineTo(x2,dpY+22);ctx.stroke();
+            ctx.setLineDash([]);
+          }
+        }
+      }
+    }
+
+    // --- 最佳路径高亮 (phase>=2) ---
+    if(phase>=2){
+      const fade=(T-phase*0.33)/0.33;
+      bestPath.forEach(seg=>{
+        if(seg.end-seg.start>1){
+          const x1=pad+seg.start*charW+charW;
+          const x2=pad+(seg.end-1)*charW+charW;
+          const y=topY+46+seg.start*4;
+          const cy=y+6+(seg.end-seg.start)*3;
+          ctx.strokeStyle=hsl(350,80,55,fade*.7);ctx.lineWidth=3;
+          ctx.beginPath();ctx.moveTo(x1,y);ctx.quadraticCurveTo((x1+x2)/2,cy,x2,y);ctx.stroke();
+        }
+        // 词标记
+        const mx=pad+seg.start*charW+charW+(seg.end-seg.start-1)*charW;
+        const my=topY+60+seg.start*4+(seg.end-seg.start)*3;
+        ctx.fillStyle=hsl(350,80,55,fade*.9);
+        ctx.font=`bold ${11+(seg.end-seg.start)}px "PingFang SC","Microsoft YaHei",sans-serif`;
+        ctx.fillText(seg.word,mx-18,my);
+      });
+
+      // 结果展示
+      const resultY=H-35;
+      ctx.fillStyle='#2c3e50';ctx.font='12px "PingFang SC","Microsoft YaHei",sans-serif';
+      ctx.fillText('分词结果:',pad,resultY+5);
+      let rx=pad+70;
+      bestPath.forEach((seg,i)=>{
+        const w=seg.word;
+        ctx.fillStyle=hsl(210,30,97,fade);drawRoundedRect(ctx,rx,resultY-2,w.length*13+12,24,4);ctx.fill();
+        ctx.strokeStyle=hsl(350,70,60,fade*.6);ctx.lineWidth=2;ctx.stroke();
+        ctx.fillStyle='#2c3e50';ctx.font='bold 13px "PingFang SC","Microsoft YaHei",sans-serif';
+        ctx.fillText(w,rx+6,resultY+16);
+        rx+=w.length*13+16;
+        if(i<bestPath.length-1){
+          ctx.fillStyle=hsl(0,0,60,fade);ctx.fillText('|',rx-8,resultY+16);
+        }
+      });
+    }
+
+    // 图例
+    ctx.fillStyle='#95a5a6';ctx.font='10px sans-serif';
+    const labels=['DAG 构建','DP 填表','最佳路径'];
+    labels.forEach((l,i)=>{
+      ctx.fillStyle=i===phase?'#2c3e50':'#bdc3c7';
+      ctx.fillText(`● ${l}`,W-200+i*70,H-12);
+    });
+  }
+  function loop(t){draw(t);requestAnimationFrame(loop)}
+  requestAnimationFrame(loop);
+})();
+
+// ============================================================
+// L2: 查询扩展 — 同义词映射
+// ============================================================
+(function(){
+  const c=document.getElementById('c2'),ctx=c.getContext('2d');
+  const W=c.width,H=c.height;
+  const queryTerms=['搜索','优化','管道'];
+  const synonymMap={
+    '搜索':['检索','查询','查找','搜寻'],
+    '优化':['改进','提升','增强','调优'],
+    '管道':['流水线','Pipeline','通道','管线'],
+  };
+
+  function draw(t){
+    ctx.clearRect(0,0,W,H);
+    const T=(t%8000)/8000;
+
+    // 原始查询
+    ctx.fillStyle='#2c3e50';ctx.font='bold 13px "PingFang SC","Microsoft YaHei",sans-serif';
+    ctx.fillText('原始 Query:',20,30);
+
+    let x=20;
+    queryTerms.forEach((term,i)=>{
+      // 原始 term
+      ctx.fillStyle=hsl(180,40,92);drawRoundedRect(ctx,x,40,term.length*16+16,30,6);ctx.fill();
+      ctx.strokeStyle=hsl(180,50,60);ctx.lineWidth=2;ctx.stroke();
+      ctx.fillStyle='#2c3e50';ctx.font='bold 14px "PingFang SC","Microsoft YaHei",sans-serif';
+      ctx.fillText(term,x+8,61);
+      x+=term.length*16+28;
+    });
+
+    // 同义词展开动画 — 逐 term 展开
+    const expandProgress=Math.min(1,(T-0.15)*2.5);
+    const activeTermIdx=Math.floor(T*queryTerms.length)%queryTerms.length;
+
+    let sy=95;
+    queryTerms.forEach((term,i)=>{
+      const synonyms=synonymMap[term];
+      const termExpand=Math.min(1,Math.max(0,(T*queryTerms.length-i)*1.2-0.2));
+
+      ctx.globalAlpha=termExpand;
+      // 连线
+      const fromX=24+i*90;
+      ctx.strokeStyle=hsl(180,50,55,.5);ctx.lineWidth=1.5;
+      ctx.setLineDash([4,3]);
+      ctx.beginPath();ctx.moveTo(fromX+20,70);ctx.lineTo(fromX+20,sy);ctx.stroke();
+      ctx.setLineDash([]);
+
+      // 同义词泡泡
+      let sx=24+i*130;
+      ctx.fillStyle='#2c3e50';ctx.font='11px "PingFang SC","Microsoft YaHei",sans-serif';
+      ctx.fillText(term+' →',sx,sy-2);
+
+      synonyms.forEach((s,j)=>{
+        const sAppear=Math.min(1,Math.max(0,termExpand*1.5-j*0.15));
+        const px=sx+48+j*52;
+        ctx.fillStyle=hsl(160,30,90,sAppear);drawRoundedRect(ctx,px,sy-18,s.length*12+12,24,12);ctx.fill();
+        ctx.strokeStyle=hsl(160,50,55,sAppear*.7);ctx.lineWidth=1.5;ctx.stroke();
+        ctx.fillStyle=hsl(0,0,20,sAppear);ctx.font='11px "PingFang SC","Microsoft YaHei",sans-serif';
+        ctx.fillText(s,px+6,sy-1);
+      });
+      ctx.globalAlpha=1;
+    });
+
+    // 结果汇总
+    ctx.fillStyle='#2c3e50';ctx.font='bold 12px "PingFang SC","Microsoft YaHei",sans-serif';
+    ctx.fillText('扩展后查询:',20,H-30);
+    let rx=20;
+    queryTerms.forEach(term=>{
+      const syns=synonymMap[term];
+      const all=[term,...syns];
+      all.forEach((w,j)=>{
+        const a=j===0?1:.6;
+        ctx.fillStyle=hsl(180,30,93,a);drawRoundedRect(ctx,rx,H-45,w.length*12+12,22,4);ctx.fill();
+        ctx.strokeStyle=hsl(180,40,55,a*.5);ctx.lineWidth=1;ctx.stroke();
+        ctx.fillStyle=hsl(0,0,20,a);ctx.font='11px "PingFang SC","Microsoft YaHei",sans-serif';
+        ctx.fillText(w,rx+5,H-30);
+        rx+=w.length*12+16;
+      });
+      if(term!==queryTerms[queryTerms.length-1]){rx+=6;}
+    });
+  }
+  function loop(t){draw(t);requestAnimationFrame(loop)}
+  requestAnimationFrame(loop);
+})();
+
+// ============================================================
+// L3: 三路并行召回 — 向量 / BM25 / 字段
+// ============================================================
+(function(){
+  const c=document.getElementById('c3'),ctx=c.getContext('2d');
+  const W=c.width,H=c.height;
+  const colW=210,colGap=20,startX=30;
+  const cols=[
+    {label:'向量路',color:3498,desc:'cosine sim',x:startX},
+    {label:'倒排路',color:158,desc:'BM25 lookup',x:startX+colW+colGap},
+    {label:'字段路',color:30,desc:'struct match',x:startX+(colW+colGap)*2},
+  ];
+  const docs=[
+    {id:'D1',v:[.92,.15,.3,.4],f:{name:'灵犀',type:'平台'}},
+    {id:'D2',v:[.85,.2,.5,.35],f:{name:'搜索',type:'工具'}},
+    {id:'D3',v:[.4,.9,.2,.8],f:{name:'优化',type:'方案'}},
+    {id:'D4',v:[.88,.25,.45,.38],f:{name:'智能',type:'引擎'}},
+  ];
+
+  function draw(t){
+    ctx.clearRect(0,0,W,H);
+    const T=(t%10000)/10000;
+
+    cols.forEach((col,ci)=>{
+      const cx=col.x,cy=25;
+      // 列标题
+      ctx.fillStyle=hsl(col.color,70,45);ctx.font='bold 13px "PingFang SC","Microsoft YaHei",sans-serif';
+      ctx.fillText(col.label,cx+5,cy+15);
+      ctx.fillStyle=hsl(col.color,40,60);ctx.font='10px sans-serif';
+      ctx.fillText(col.desc,cx+5,cy+30);
+
+      if(ci===0){
+        // === 向量路：embedding 空间 ===
+        const ex=cx+10,ey=cy+40,ew=colW-20,eh=180;
+        ctx.fillStyle=hsl(col.color,30,96);drawRoundedRect(ctx,ex,ey,ew,eh,8);ctx.fill();
+        ctx.strokeStyle=hsl(col.color,40,80);ctx.lineWidth=1;ctx.stroke();
+
+        // Query 向量
+        const qx=ex+40+T*10,qy=ey+30+Math.sin(T*5)*8;
+        ctx.fillStyle=hsl(0,80,55);ctx.beginPath();ctx.arc(qx,qy,8,0,TWO_PI);ctx.fill();
+        ctx.fillStyle='#fff';ctx.font='bold 9px sans-serif';ctx.fillText('Q',qx-3,qy+4);
+
+        // Doc 向量
+        docs.forEach((d,i)=>{
+          const dx=ex+30+i*38+Math.cos(T*3+i)*6;
+          const dy=ey+120+i*12+Math.sin(T*2+i)*6;
+          const dist=Math.sqrt((dx-qx)**2+(dy-qy)**2)/100;
+          const sim=Math.max(0,1-dist);
+          const size=4+sim*6;
+          ctx.fillStyle=hsl(col.color,70,45+sim*30);ctx.beginPath();ctx.arc(dx,dy,size,0,TWO_PI);ctx.fill();
+          // 连线
+          ctx.strokeStyle=hsl(col.color,50,60,sim*.4);ctx.lineWidth=sim*1.5;
+          ctx.beginPath();ctx.moveTo(qx,qy);ctx.lineTo(dx,dy);ctx.stroke();
+          // 标签
+          ctx.fillStyle='#2c3e50';ctx.font='9px sans-serif';
+          ctx.fillText(`${d.id}(${sim.toFixed(2)})`,dx+8,dy+3);
+        });
+      }else if(ci===1){
+        // === 倒排路：posting list ===
+        const ex=cx+10,ey=cy+40;
+        const terms=['搜索','智能','平台','优化'];
+        terms.forEach((term,i)=>{
+          const ty=ey+i*34;
+          ctx.fillStyle=hsl(col.color,40,90);drawRoundedRect(ctx,ex,ty,60,26,4);ctx.fill();
+          ctx.fillStyle='#2c3e50';ctx.font='bold 11px "PingFang SC","Microsoft YaHei",sans-serif';
+          ctx.fillText(term,ex+5,ty+18);
+          // posting list
+          const posting=[docs[i%4].id,docs[(i+1)%4].id];
+          posting.forEach((did,j)=>{
+            const px=ex+70+j*50;
+            ctx.fillStyle=hsl(col.color,30,80+10*Math.sin(T*5+i+j));drawRoundedRect(ctx,px,ty,40,26,3);ctx.fill();
+            ctx.fillStyle='#2c3e50';ctx.font='10px sans-serif';
+            ctx.fillText(did,px+8,ty+18);
+            // 命中高亮
+            if(j===0){
+              ctx.strokeStyle=hsl(30,80,55,.6);ctx.lineWidth=2;
+              drawRoundedRect(ctx,px,ty,40,26,3);ctx.stroke();
+            }
+          });
+        });
+      }else{
+        // === 字段路：结构化匹配 ===
+        const ex=cx+10,ey=cy+40;
+        ctx.fillStyle=hsl(col.color,30,96);drawRoundedRect(ctx,ex,ey,colW-20,160,6);ctx.fill();
+
+        // 字段过滤
+        const fields=['name=搜索','type=工具'];
+        fields.forEach((f,i)=>{
+          const fy=ey+8+i*28;
+          ctx.fillStyle=hsl(col.color,40,85);drawRoundedRect(ctx,ex+5,fy,colW-30,24,4);ctx.fill();
+          ctx.fillStyle='#2c3e50';ctx.font='11px "PingFang SC","Microsoft YaHei",sans-serif';
+          ctx.fillText(f,ex+12,fy+17);
+        });
+        // 匹配结果
+        ctx.fillStyle=hsl(col.color,50,60);ctx.font='10px sans-serif';
+        ctx.fillText('匹配: D2 (name✓)',ex+8,ey+70);
+        ctx.fillText('匹配: D2 (type✓)',ex+8,ey+90);
+        // 绿色勾
+        ctx.fillStyle=hsl(120,60,45);ctx.font='14px sans-serif';
+        ctx.fillText('✓',ex+colW-30,ey+25);
+      }
+    });
+
+    // 底部聚合提示
+    ctx.fillStyle='#7f8c8d';ctx.font='11px "PingFang SC","Microsoft YaHei",sans-serif';
+    ctx.textAlign='center';
+    ctx.fillText('三路并行执行，各自产出候选集 → 进入 L4 打分',W/2,H-10);
+    ctx.textAlign='start';
+  }
+  function loop(t){draw(t);requestAnimationFrame(loop)}
+  requestAnimationFrame(loop);
+})();
+
+// ============================================================
+// L4: 打分 — BM25 + WeightedField + KeywordOverlap
+// ============================================================
+(function(){
+  const c=document.getElementById('c4'),ctx=c.getContext('2d');
+  const W=c.width,H=c.height;
+  const docs=[
+    {id:'D1',name:'灵犀智能体',desc:'智能搜索平台',score:{bm25:0.82,wf:0.75,ko:0.6}},
+    {id:'D2',name:'搜索优化',desc:'搜索管道优化方案',score:{bm25:0.91,wf:0.88,ko:0.85}},
+    {id:'D3',name:'部署指南',desc:'平台部署流程',score:{bm25:0.45,wf:0.32,ko:0.3}},
+    {id:'D4',name:'数据索引',desc:'倒排索引构建',score:{bm25:0.68,wf:0.55,ko:0.5}},
+  ];
+
+  function draw(t){
+    ctx.clearRect(0,0,W,H);
+    const T=(t%10000)/10000;
+    const activeDoc=Math.floor((T*docs.length)%docs.length);
+
+    // --- BM25 公式区 ---
+    const bmX=20,bmY=10;
+    ctx.fillStyle='#27ae60';ctx.font='bold 12px "PingFang SC","Microsoft YaHei",sans-serif';
+    ctx.fillText('BM25 = Σ IDF(qᵢ) ×',bmX,bmY+16);
+    ctx.fillText('  f(qᵢ,D)·(k₁+1)',bmX,bmY+34);
+    ctx.fillText('  ────────────────',bmX,bmY+48);
+    ctx.fillText('  f(qᵢ,D)+k₁·(1−b+b·|D|/avgdl)',bmX,bmY+62);
+
+    // --- 文档打分卡片 ---
+    const cardY=95,cardH=32,gap=38;
+    docs.forEach((d,i)=>{
+      const y=cardY+i*gap;
+      const progress=Math.min(1,((T*docs.length+1-i*0.7)%docs.length)/1.2);
+
+      // 文档名
+      ctx.fillStyle=hsl(0,0,20);ctx.font='bold 11px "PingFang SC","Microsoft YaHei",sans-serif';
+      ctx.fillText(d.id+': '+d.name,20,y+14);
+
+      // BM25 条
+      ctx.fillStyle=hsl(0,0,90);drawRoundedRect(ctx,130,y+4,90,10,3);ctx.fill();
+      const bw=Math.min(90,90*d.score.bm25*progress);
+      ctx.fillStyle=hsl(200,70,55);drawRoundedRect(ctx,130,y+4,bw,10,3);ctx.fill();
+
+      // WeightedField 条
+      ctx.fillStyle=hsl(0,0,90);drawRoundedRect(ctx,226,y+4,70,10,3);ctx.fill();
+      const fw=Math.min(70,70*d.score.wf*progress);
+      ctx.fillStyle=hsl(120,60,50);drawRoundedRect(ctx,226,y+4,fw,10,3);ctx.fill();
+
+      // KeywordOverlap 条
+      ctx.fillStyle=hsl(0,0,90);drawRoundedRect(ctx,302,y+4,70,10,3);ctx.fill();
+      const kw=Math.min(70,70*d.score.ko*progress);
+      ctx.fillStyle=hsl(30,80,55);drawRoundedRect(ctx,302,y+4,kw,10,3);ctx.fill();
+
+      // 综合分
+      const composite=(d.score.bm25*0.5+d.score.wf*0.3+d.score.ko*0.2)*progress;
+      ctx.fillStyle=hsl(0,0,90);drawRoundedRect(ctx,380,y-2,80,22,4);ctx.fill();
+      const cw=Math.min(80,80*composite);
+      ctx.fillStyle=hsl(280,50,55);drawRoundedRect(ctx,380,y-2,cw,22,4);ctx.fill();
+      ctx.fillStyle='#fff';ctx.font='bold 10px sans-serif';
+      ctx.fillText((composite*100).toFixed(0)+'分',390,y+13);
+
+      // 活跃文档高亮
+      if(i===activeDoc){
+        ctx.strokeStyle=hsl(200,80,55,.6);ctx.lineWidth=2;
+        drawRoundedRect(ctx,15,y-4,460,cardH+8,5);ctx.stroke();
+      }
+    });
+
+    // 图例
+    ctx.fillStyle='#95a5a6';ctx.font='10px sans-serif';
+    const legendY=H-20;
+    ['BM25','字段加权','关键词','综合'].forEach((l,i)=>{
+      const colors=['hsl(200,70,55)','hsl(120,60,50)','hsl(30,80,55)','hsl(280,50,55)'];
+      ctx.fillStyle=colors[i];ctx.beginPath();ctx.arc(145+i*82,legendY-2,4,0,TWO_PI);ctx.fill();
+      ctx.fillStyle='#7f8c8d';ctx.fillText(l,155+i*82,legendY+2);
+    });
+    ctx.fillText('权重: BM25×0.5 + 字段×0.3 + 关键词×0.2',145+4*82,legendY+2);
+  }
+  function loop(t){draw(t);requestAnimationFrame(loop)}
+  requestAnimationFrame(loop);
+})();
+
+// ============================================================
+// L5: TopK 截断
+// ============================================================
+(function(){
+  const c=document.getElementById('c5'),ctx=c.getContext('2d');
+  const W=c.width,H=c.height;
+  const results=[
+    {id:'D2',s:0.88},{id:'D1',s:0.72},{id:'D4',s:0.58},
+    {id:'D3',s:0.36},{id:'D7',s:0.25},{id:'D9',s:0.18},
+    {id:'D5',s:0.12},{id:'D8',s:0.08},
+  ];
+  const K=5,minScore=0.2;
+
+  function draw(t){
+    ctx.clearRect(0,0,W,H);
+    const T=(t%8000)/8000;
+    const sorted=[...results].sort((a,b)=>b.s-a.s);
+
+    // 标题
+    ctx.fillStyle='#8e44ad';ctx.font='bold 13px "PingFang SC","Microsoft YaHei",sans-serif';
+    ctx.fillText('结果排序 (TopK='+K+', minScore='+minScore+')',20,25);
+
+    let y=45;
+    sorted.forEach((r,i)=>{
+      const barAlpha=Math.min(1,(T*results.length+1-i*0.5)%results.length);
+      const barW=Math.min(500,500*r.s*barAlpha);
+      const isAboveThreshold=r.s>=minScore;
+      const isTopK=i<K&&isAboveThreshold;
+
+      // 排名序号
+      ctx.fillStyle=isTopK?'#8e44ad':'#bdc3c7';ctx.font='bold 14px sans-serif';
+      ctx.fillText((i+1).toString().padStart(2,'0'),5,y+14);
+
+      // 进度条背景
+      ctx.fillStyle=hsl(0,0,92);drawRoundedRect(ctx,35,y,500,24,4);ctx.fill();
+
+      // 进度条填充
+      ctx.fillStyle=isTopK?hsl(280,60,60):hsl(0,0,75);
+      drawRoundedRect(ctx,35,y,barW,24,4);ctx.fill();
+
+      // 文档 ID + 分数
+      ctx.fillStyle=isTopK?'#2c3e50':'#bdc3c7';ctx.font='12px "PingFang SC","Microsoft YaHei",sans-serif';
+      ctx.fillText(r.id,45,y+17);
+      ctx.fillText((r.s*100).toFixed(0)+'%',540,y+17);
+
+      // 阈值线（最后一项绘制）
+      if(i===sorted.length-1){
+        const threshY=y-30;
+        ctx.strokeStyle=hsl(0,70,55,.5);ctx.lineWidth=1.5;
+        ctx.setLineDash([6,4]);
+        ctx.beginPath();ctx.moveTo(35,threshY);ctx.lineTo(450,threshY);ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle=hsl(0,70,55,.7);ctx.font='10px sans-serif';
+        ctx.fillText('minScore='+minScore,460,threshY+3);
+
+        // TopK 分割线
+        const cutY=y-2;
+        ctx.strokeStyle=hsl(280,60,50,.5);ctx.lineWidth=2;
+        ctx.setLineDash([8,4]);
+        ctx.beginPath();ctx.moveTo(35,cutY);ctx.lineTo(550,cutY);ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle=hsl(280,60,50,.7);ctx.font='10px sans-serif';
+        ctx.fillText('── Top'+K+' ──',555,cutY+4);
+      }
+
+      y+=32;
+    });
+
+    // 存活计数
+    const survive=sorted.filter((r,i)=>i<K&&r.s>=minScore).length;
+    ctx.fillStyle='#8e44ad';ctx.font='12px "PingFang SC","Microsoft YaHei",sans-serif';
+    ctx.fillText(`最终返回: ${survive} 条 (${sorted.length}→${survive})`,20,H-10);
+  }
+  function loop(t){draw(t);requestAnimationFrame(loop)}
+  requestAnimationFrame(loop);
+})();
+
+// ============================================================
+// L6: 合并去重 + 分数融合
+// ============================================================
+(function(){
+  const c=document.getElementById('c6'),ctx=c.getContext('2d');
+  const W=c.width,H=c.height;
+  // 三路输入
+  const inputs={
+    vector:[{id:'D2',s:0.82},{id:'D1',s:0.70},{id:'D4',s:0.55}],
+    bm25:  [{id:'D2',s:0.91},{id:'D3',s:0.45},{id:'D4',s:0.68}],
+    field: [{id:'D2',s:0.88},{id:'D1',s:0.32},{id:'D3',s:0.30}],
+  };
+
+  const weights={vector:0.4,bm25:0.4,field:0.2};
+
+  function draw(t){
+    ctx.clearRect(0,0,W,H);
+    const T=(t%12000)/12000;
+    const phase=Math.min(1,(T-0.1)*2);
+
+    const sources=[
+      {label:'向量路',key:'vector',x:15,color:200},
+      {label:'BM25路',key:'bm25',x:175,color:130},
+      {label:'字段路',key:'field',x:335,color:30},
+    ];
+
+    // 阶段标签
+    const stageNames=['去重 — 同 docId 保留最高分','','融合 — finalScore 加权合并'];
+    const stageIdx=Math.floor(phase*1.999);
+    ctx.fillStyle='#2c3e50';ctx.font='bold 12px "PingFang SC","Microsoft YaHei",sans-serif';
+    ctx.fillText(stageNames[stageIdx]||'',20,20);
+
+    // 绘制三个来源
+    sources.forEach(src=>{
+      ctx.fillStyle=hsl(src.color,70,45);ctx.font='bold 11px "PingFang SC","Microsoft YaHei",sans-serif';
+      ctx.fillText(src.label,src.x,42);
+      ctx.fillStyle=hsl(src.color,30,94);drawRoundedRect(ctx,src.x,48,145,90,6);ctx.fill();
+
+      inputs[src.key].forEach((r,i)=>{
+        const ry=58+i*26;
+        ctx.fillStyle=hsl(0,0,20);ctx.font='11px "PingFang SC","Microsoft YaHei",sans-serif';
+        ctx.fillText(r.id,src.x+8,ry+12);
+        // 分数条
+        ctx.fillStyle=hsl(0,0,90);drawRoundedRect(ctx,src.x+40,ry,80,14,3);ctx.fill();
+        ctx.fillStyle=hsl(src.color,60,55);drawRoundedRect(ctx,src.x+40,ry,80*r.s,14,3);ctx.fill();
+        ctx.fillStyle='#fff';ctx.font='9px sans-serif';ctx.fillText((r.s*100).toFixed(0),src.x+50,ry+11);
+        // 权重
+        ctx.fillStyle=hsl(src.color,50,50);ctx.font='9px sans-serif';
+        ctx.fillText('×'+weights[src.key],src.x+125,ry+12);
+      });
+    });
+
+    // 去重 → 融合 → 最终结果
+    if(phase>0.4){
+      // 汇聚箭头
+      ctx.strokeStyle=hsl(0,0,50,.5);ctx.lineWidth=2;
+      sources.forEach(src=>{
+        ctx.beginPath();ctx.moveTo(src.x+72,145);ctx.lineTo(src.x+72,158);
+        ctx.lineTo(360,158);ctx.stroke();
+      });
+      ctx.beginPath();ctx.moveTo(360,158);ctx.lineTo(360,168);ctx.stroke();
+      // 箭头尖
+      ctx.beginPath();ctx.moveTo(360,168);ctx.lineTo(355,162);ctx.lineTo(365,162);ctx.closePath();
+      ctx.fillStyle=hsl(0,0,50,.5);ctx.fill();
+
+      // 合并结果
+      const merged=[
+        {id:'D2',s:0.82*0.4+0.91*0.4+0.88*0.2},
+        {id:'D1',s:0.70*0.4+0.32*0.2},
+        {id:'D4',s:0.55*0.4+0.68*0.4},
+        {id:'D3',s:0.45*0.4+0.30*0.2},
+      ].sort((a,b)=>b.s-a.s);
+
+      ctx.fillStyle=hsl(0,0,96);drawRoundedRect(ctx,495,40,225,130,8);ctx.fill();
+      ctx.strokeStyle=hsl(280,50,60);ctx.lineWidth=2;drawRoundedRect(ctx,495,40,225,130,8);ctx.stroke();
+      ctx.fillStyle='#2c3e50';ctx.font='bold 12px "PingFang SC","Microsoft YaHei",sans-serif';
+      ctx.fillText('融合结果 (去重已合并)',505,62);
+
+      merged.forEach((r,i)=>{
+        const ry=75+i*22;
+        ctx.fillStyle='#2c3e50';ctx.font='11px "PingFang SC","Microsoft YaHei",sans-serif';
+        ctx.fillText(r.id,510,ry+11);
+        const barAlpha=Math.min(1,phase*2-i*0.3);
+        ctx.fillStyle=hsl(0,0,90);drawRoundedRect(ctx,540,ry,120,14,3);ctx.fill();
+        ctx.fillStyle=hsl(280,50,55,barAlpha);drawRoundedRect(ctx,540,ry,120*Math.min(1,r.s*barAlpha),14,3);ctx.fill();
+        ctx.fillStyle='#fff';ctx.font='9px sans-serif';
+        ctx.fillText((r.s*100).toFixed(0),550,ry+11);
+      });
+
+      // 去重说明
+      ctx.fillStyle='#7f8c8d';ctx.font='10px sans-serif';
+      ctx.fillText('D2 三条记录 → 保留最高分(0.91)',510,160);
+    }
+  }
+  function loop(t){draw(t);requestAnimationFrame(loop)}
+  requestAnimationFrame(loop);
+})();
+
+// ============================================================
+// L7: 重排序 — 关键词/时效/来源/置信度
+// ============================================================
+(function(){
+  const c=document.getElementById('c7'),ctx=c.getContext('2d');
+  const W=c.width,H=c.height;
+  const items=[
+    {id:'D2',base:0.85,kw:0.9,src:0.8,recency:0.7,conf:1.0},
+    {id:'D1',base:0.72,kw:0.6,src:0.6,recency:0.9,conf:0.8},
+    {id:'D4',base:0.58,kw:0.7,src:0.5,recency:0.5,conf:0.9},
+    {id:'D3',base:0.36,kw:0.3,src:0.4,recency:0.4,conf:0.7},
+  ];
+  const wKw=0.3,wSrc=0.1,wRecency=0.1,wConf=0.1;
+
+  function draw(t){
+    ctx.clearRect(0,0,W,H);
+    const T=(t%10000)/10000;
+
+    // 标题
+    ctx.fillStyle='#e74c3c';ctx.font='bold 13px "PingFang SC","Microsoft YaHei",sans-serif';
+    ctx.fillText('L7 重排序: final = base + kw×'+wKw+' + src×'+wSrc+' + rec×'+wRecency+' + conf×'+wConf,20,22);
+
+    const barW=480,barH=18,startX=110,startY=40,rowH=28;
+    const factorLabels=['基础分','关键词','来源','时效','置信度'];
+
+    // 表头
+    ctx.fillStyle='#95a5a6';ctx.font='10px sans-serif';
+    ctx.fillText('文档',20,startY+12);
+    factorLabels.forEach((l,i)=>{
+      ctx.fillText(l,startX+i*98,startY+12);
+    });
+    ctx.fillText('最终',startX+5*98,startY+12);
+
+    items.forEach((item,i)=>{
+      const y=startY+22+i*rowH;
+      const rowAlpha=Math.min(1,(T*items.length+1-i*0.6)%items.length);
+
+      ctx.fillStyle='#2c3e50';ctx.font='bold 11px "PingFang SC","Microsoft YaHei",sans-serif';
+      ctx.fillText(item.id,20,y+12);
+
+      const factors=[
+        {v:item.base,color:'hsl(0,0,50)'},
+        {v:item.kw,color:'hsl(200,60,55)'},
+        {v:item.src,color:'hsl(120,50,50)'},
+        {v:item.recency,color:'hsl(30,70,55)'},
+        {v:item.conf,color:'hsl(280,50,55)'},
+      ];
+
+      let total=item.base;
+      factors.forEach((f,fi)=>{
+        const fx=startX+fi*98;
+        ctx.fillStyle=hsl(0,0,90);drawRoundedRect(ctx,fx,y,85,barH,3);ctx.fill();
+        ctx.fillStyle=f.color;drawRoundedRect(ctx,fx,y,85*f.v*rowAlpha,barH,3);ctx.fill();
+        ctx.fillStyle='#fff';ctx.font='8px sans-serif';
+        ctx.fillText((f.v*100).toFixed(0),fx+5,y+12);
+
+        if(fi>0){
+          total+=f.v*(fi===1?wKw:fi===2?wSrc:fi===3?wRecency:wConf);
+        }
+      });
+
+      // 最终分
+      const fx=startX+5*98;
+      ctx.fillStyle=hsl(0,0,90);drawRoundedRect(ctx,fx,y,85,barH,3);ctx.fill();
+      ctx.fillStyle='hsl(0,70,55)';drawRoundedRect(ctx,fx,y,85*Math.min(1,total*rowAlpha),barH,3);ctx.fill();
+      ctx.fillStyle='#fff';ctx.font='bold 9px sans-serif';
+      ctx.fillText((total*100).toFixed(0),fx+5,y+12);
+
+      // 排名变化指示
+      const delta=total-item.base;
+      if(i===Math.floor((T*items.length)%items.length)){
+        ctx.strokeStyle='hsl(0,80,55,.5)';ctx.lineWidth=2;
+        drawRoundedRect(ctx,15,y-2,W-40,barH+4,4);ctx.stroke();
+        ctx.fillStyle='hsl(0,80,55)';ctx.font='10px sans-serif';
+        ctx.fillText(delta>0?`↑ +${(delta*100).toFixed(0)}`:`↓ ${(delta*100).toFixed(0)}`,fx+90,y+12);
+      }
+    });
+
+    // 图例
+    ctx.fillStyle='#95a5a6';ctx.font='10px sans-serif';
+    ctx.fillText('base=基础分 kw=关键词命中 src=来源权威度 rec=时效新鲜度 conf=置信度衰减',20,H-10);
+  }
+  function loop(t){draw(t);requestAnimationFrame(loop)}
+  requestAnimationFrame(loop);
+})();
+</script>
+
+</body>
+</html>

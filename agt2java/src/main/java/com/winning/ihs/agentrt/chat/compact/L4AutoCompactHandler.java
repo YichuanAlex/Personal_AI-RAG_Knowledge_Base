@@ -127,10 +127,6 @@ public class L4AutoCompactHandler {
             result.add(messages.get(i));
         }
 
-        if (circuitBreaker != null) {
-            circuitBreaker.recordSuccess();
-        }
-
         log.debug("[L4] 自动摘要完成, 原始={}条, 摘要={}, 结果={}条",
                 messages.size(), summaryEndIndex, result.size());
         return result;
@@ -152,11 +148,20 @@ public class L4AutoCompactHandler {
                 String llmSummary = future.get(
                         autoConfig.getLlmTimeoutMs(), java.util.concurrent.TimeUnit.MILLISECONDS);
                 log.info("[L4] CompactionAgent LLM 摘要成功, 消息数={}", toSummarize.size());
+                if (circuitBreaker != null) {
+                    circuitBreaker.recordSuccess();
+                }
                 return llmSummary;
             } catch (java.util.concurrent.TimeoutException e) {
                 log.warn("[L4] LLM 摘要超时（>{}ms），降级规则摘要", autoConfig.getLlmTimeoutMs());
+                if (circuitBreaker != null) {
+                    circuitBreaker.recordFailure();
+                }
             } catch (Exception e) {
                 log.warn("[L4] LLM 摘要失败，降级规则摘要: {}", e.getMessage());
+                if (circuitBreaker != null) {
+                    circuitBreaker.recordFailure();
+                }
             }
         }
         return buildRuleBasedSummary(toSummarize, config);

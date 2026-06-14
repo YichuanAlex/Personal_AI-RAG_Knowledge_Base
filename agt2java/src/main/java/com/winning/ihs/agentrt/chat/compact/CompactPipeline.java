@@ -70,13 +70,25 @@ public class CompactPipeline {
      */
     public PipelineResult execute(List<ChatMessage> messages, CompactionConfig config,
                                   EntryPoint entryPoint, String modelId, String sessionId) {
+        return execute(messages, config, entryPoint, modelId, sessionId, null);
+    }
+
+    /**
+     * 带 RecoveryContext 的执行入口 — 恢复管线需要文件/Skill/Plan 等上下文时使用。
+     *
+     * @param recoveryContext 恢复上下文（可为 null，此时使用空上下文）
+     */
+    public PipelineResult execute(List<ChatMessage> messages, CompactionConfig config,
+                                  EntryPoint entryPoint, String modelId, String sessionId,
+                                  RecoveryContext recoveryContext) {
         if (messages == null) { messages = new ArrayList<>(); }
-        PipelineResult result = doExecute(messages, config, entryPoint, modelId, sessionId);
+        PipelineResult result = doExecute(messages, config, entryPoint, modelId, sessionId, recoveryContext);
         return ensureUserMessagePreserved(result, messages, config);
     }
 
     private PipelineResult doExecute(List<ChatMessage> messages, CompactionConfig config,
-                                     EntryPoint entryPoint, String modelId, String sessionId) {
+                                     EntryPoint entryPoint, String modelId, String sessionId,
+                                     RecoveryContext recoveryContext) {
         if (config == null) { config = new CompactionConfig(); }
         if (entryPoint == null) { entryPoint = EntryPoint.PRE_CHECK; }
 
@@ -156,7 +168,11 @@ public class CompactPipeline {
         totalTokensSaved = originalTokens - L0TokenEstimatorV2.estimateTokens(current);
 
         if (!overflowDetector.isOverflow(current, threshold)) {
-            RecoveryResult rr = executeRecovery(current, config);
+            RecoveryResult rr = executeRecovery(current, config, recoveryContext);
+            // 恢复管道注入的恢复消息已在 recoveredMessages 中
+            if (rr != null && rr.isSuccess() && !rr.getRecoveryBlock().isEmpty()) {
+                current = rr.getRecoveredMessages();
+            }
             QualityCheckResult qr = executeQualityCheck(messages, current, config,
                     modelTokenLimit, autoCompactBuffer);
             // 质量失败不回滚（L3 输出仍超限，回滚会陷入溢出循环），仅告警供观测
@@ -195,9 +211,12 @@ public class CompactPipeline {
 
     // ===== 恢复和质量校验 =====
 
-    private RecoveryResult executeRecovery(List<ChatMessage> compacted, CompactionConfig config) {
+    private RecoveryResult executeRecovery(List<ChatMessage> compacted, CompactionConfig config,
+                                           RecoveryContext recoveryContext) {
         if (postCompactRecovery != null) {
-            return postCompactRecovery.recover(new RecoveryContext(), config.getRecovery(), compacted);
+            return postCompactRecovery.recover(
+                    recoveryContext != null ? recoveryContext : new RecoveryContext(),
+                    config.getRecovery(), compacted);
         }
         return null;
     }
@@ -225,8 +244,16 @@ public class CompactPipeline {
     }
 
     private boolean isCircuitOpen() {
-        return circuitBreaker != null
-                && circuitBreaker.getState() == L4CompactionCircuitBreaker.CircuitState.OPEN;
+        if (circuitBreaker == null) {
+            return false;
+        }
+        // OPEN → HALF_OPEN 试探：跳过本次 L4 进入 L5，下次 HALF_OPEN 将允许 L4 执行
+        boolean wasOpen = circuitBreaker.getState() == L4CompactionCircuitBreaker.CircuitState.OPEN;
+        if (wasOpen) {
+            circuitBreaker.allow(); // 触发 OPEN → HALF_OPEN 状态转换
+            log.warn("[Pipeline] 熔断器 OPEN，跳过 L4 进入 L5（下次将 HALF_OPEN 试探）");
+        }
+        return wasOpen;
     }
 
     /**

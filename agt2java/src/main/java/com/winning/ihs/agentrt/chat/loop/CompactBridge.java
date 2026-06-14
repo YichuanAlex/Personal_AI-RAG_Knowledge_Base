@@ -142,8 +142,11 @@ public class CompactBridge {
             // 创建管道实例（每个 session 独立熔断器）
             CompactPipeline pipeline = pipelineFactory.create(sessionId);
 
-            // 执行管道
-            PipelineResult result = pipeline.execute(msgs, config, entryPoint, modelId, sessionId);
+            // 构造 RecoveryContext — 从消息列表提取恢复上下文（userQuery/currentPlan）
+            RecoveryContext recoveryCtx = buildRecoveryContext(sessionId, msgs);
+
+            // 执行管道（带 RecoveryContext，恢复管线注入文件/Skill/Plan 片段）
+            PipelineResult result = pipeline.execute(msgs, config, entryPoint, modelId, sessionId, recoveryCtx);
 
             if (result == null || result.getResultMessages() == null) {
                 log.warn("[Bridge] 管道返回空结果: session={}", sessionId);
@@ -273,46 +276,6 @@ public class CompactBridge {
      */
     public void removeSession(String sessionId) {
         pipelineFactory.removeSession(sessionId);
-    }
-
-    // ===== USER 消息保底保障 =====
-
-    /**
-     * 保证管道输出至少包含一条 USER 消息。
-     * <p>
-     * L5 紧急降级可能在 PTL 重试循环中意外删除所有 USER 消息，
-     * 导致 MainLoopRunner.scanMessageState() 找不到 lastUser 而中断。
-     * 本方法在管道输出后检查：如果没有 USER 消息，从原始列表中
-     * 提取最后一条 USER 消息追加到结果末尾。
-     */
-    private List<ChatMessage> ensureUserMessagePreserved(List<ChatMessage> result, List<ChatMessage> original) {
-        boolean hasUser = false;
-        for (ChatMessage msg : result) {
-            if (msg.getInfo() != null && msg.getInfo().getMessageType() == ChatMsgType.USER) {
-                hasUser = true;
-                break;
-            }
-        }
-        if (hasUser) return result;
-
-        log.warn("[Bridge] 管道输出无 USER 消息，从原始列表恢复最后一条 USER 消息");
-        ChatMessage lastUserMsg = null;
-        for (int i = original.size() - 1; i >= 0; i--) {
-            ChatMessage msg = original.get(i);
-            if (msg.getInfo() != null && msg.getInfo().getMessageType() == ChatMsgType.USER) {
-                lastUserMsg = msg;
-                break;
-            }
-        }
-        if (lastUserMsg == null) {
-            log.error("[Bridge] 原始列表也无 USER 消息，无法恢复");
-            return result;
-        }
-
-        List<ChatMessage> fixed = new ArrayList<>(result);
-        fixed.add(lastUserMsg);
-        log.info("[Bridge] 已追加 USER 消息: id={}, 结果={}条", lastUserMsg.getInfo().getId(), fixed.size());
-        return fixed;
     }
 
     // ===== SSE 广播 =====

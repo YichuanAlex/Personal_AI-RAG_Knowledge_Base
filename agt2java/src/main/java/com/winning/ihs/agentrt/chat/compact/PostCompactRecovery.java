@@ -1,10 +1,14 @@
 package com.winning.ihs.agentrt.chat.compact;
 
+import com.winning.ihs.agentrt.base.model.MessageInfo;
+import com.winning.ihs.agentrt.base.model.MessagePart;
 import com.winning.ihs.agentrt.core.config.CompactionConfig;
 import com.winning.ihs.agentrt.msg.core.ChatMessage;
+import com.winning.ihs.agentrt.msg.core.MsgPartType;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 /**
@@ -40,6 +44,31 @@ public class PostCompactRecovery {
 
         List<ChatMessage> recoveredMessages = new ArrayList<>();
         if (compactedMessages != null) { recoveredMessages.addAll(compactedMessages); }
+
+        // 将 recoveryBlock 注入为一条 SYSTEM 消息（摘要之后、尾段保护之前）
+        if (!recoveryBlock.isEmpty() && compactedMessages != null && !compactedMessages.isEmpty()) {
+            // 找到摘要消息位置（首条 SYSTEM + COMPACT part），在其后插入恢复消息
+            int insertAt = findSummaryInsertPosition(compactedMessages);
+            String msgId = "recovery_" + UUID.randomUUID().toString().substring(0, 12);
+            String partId = "part_" + msgId;
+            String sessionId = compactedMessages.get(0).getInfo() != null
+                    ? compactedMessages.get(0).getInfo().getSessionId() : "recovery";
+
+            MessageInfo info = MessageInfo.infoBuilder()
+                    .type(MessageInfo.MessageType.SYSTEM)
+                    .id(msgId).sessionId(sessionId)
+                    .createdAt(System.currentTimeMillis())
+                    .updatedAt(System.currentTimeMillis())
+                    .build();
+            MessagePart part = MessagePart.builder()
+                    .type(MsgPartType.TEXT)
+                    .id(partId).sessionID(sessionId).messageID(msgId)
+                    .text("[恢复上下文·压缩后补充]\n" + recoveryBlock)
+                    .synthetic(true)
+                    .build();
+            ChatMessage recoveryMsg = new ChatMessage(info, List.of(part));
+            recoveredMessages.add(insertAt, recoveryMsg);
+        }
 
         return new RecoveryResult(recoveredMessages, recoveryBlock, true,
                 fileBlock, skillBlock, planBlock, memoryFragments);
@@ -82,6 +111,26 @@ public class PostCompactRecovery {
         int maxCount = config.getMemorySearchCount();
         return predefinedMemories.stream().limit(maxCount)
                 .filter(m -> m != null && !m.isEmpty()).collect(Collectors.toList());
+    }
+
+    /**
+     * 在 compactedMessages 中找到摘要消息后的插入位置。
+     * 摘要消息特征：SYSTEM 类型 + 包含 COMPACT part。
+     * 返回摘要消息的下一个位置（即尾部保护消息开始之前）。
+     */
+    private static int findSummaryInsertPosition(List<ChatMessage> messages) {
+        for (int i = 0; i < messages.size(); i++) {
+            ChatMessage msg = messages.get(i);
+            if (msg.getParts() != null) {
+                for (MessagePart part : msg.getParts()) {
+                    if (part.getType() == MsgPartType.COMPACT) {
+                        return i + 1;
+                    }
+                }
+            }
+        }
+        // 无摘要消息时，插入到列表开头
+        return 0;
     }
 
     private void resetState(RecoveryContext ctx) { /* 当前阶段只做标记 */ }

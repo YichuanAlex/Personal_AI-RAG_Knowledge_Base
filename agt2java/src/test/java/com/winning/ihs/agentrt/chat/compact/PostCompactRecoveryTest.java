@@ -418,18 +418,18 @@ class PostCompactRecoveryTest {
     @Test
     void recoveredMessages_containsCompactedMessages() {
         List<ChatMessage> compacted = buildSimpleCompactedMessages();
-        RecoveryContext ctx = new RecoveryContext();
+        RecoveryContext ctx = new RecoveryContext(); // 空上下文，无恢复内容
 
         RecoveryResult result = recovery.recover(ctx, defaultConfig, compacted);
 
-        // 压缩消息应被包含在 recoveredMessages 中
+        // 空上下文无恢复内容，recoveredMessages 仅包含压缩消息
         assertEquals(compacted.size(), result.getRecoveredMessages().size());
         assertEquals(compacted, result.getRecoveredMessages());
     }
 
     @Test
-    void recoveredMessages_withRecoveryContent_sameAsCompacted() {
-        // 当前阶段：恢复内容不作为新消息注入，recoveredMessages = compactedMessages
+    void recoveredMessages_withRecoveryContent_addsRecoverySystemMessage() {
+        // 有恢复内容（file）时，注入一条 SYSTEM 消息到摘要之后
         RecoveryContext ctx = RecoveryContext.builder()
                 .recentFiles(List.of("file_A"))
                 .build();
@@ -437,6 +437,13 @@ class PostCompactRecoveryTest {
         List<ChatMessage> compacted = buildSimpleCompactedMessages();
         RecoveryResult result = recovery.recover(ctx, defaultConfig, compacted);
 
-        assertEquals(compacted.size(), result.getRecoveredMessages().size());
+        // compacted(1) + recovery SYSTEM(1) = 2
+        assertEquals(compacted.size() + 1, result.getRecoveredMessages().size());
+        // 首条仍是 COMPACT 摘要消息
+        assertEquals(compacted.get(0), result.getRecoveredMessages().get(0));
+        // 第二条是恢复消息
+        ChatMessage recoveryMsg = result.getRecoveredMessages().get(1);
+        assertNotNull(recoveryMsg.getParts());
+        assertTrue(recoveryMsg.getParts().get(0).getText().contains("file_A"));
     }
 }

@@ -74,12 +74,18 @@ public class CompactService {
                         }
                     }
                 } else {
-                    result.addAll(originals);
+                    // lastOriginalMsgId 在原始列表中完全找不到：用 compacted 消息，不追加任何原始消息
+                    // 避免 addAll(originals) 导致上下文膨胀（compactMessages + 全量 originals）
+                    log.warn("[CompactCtx] lastOriginalMsgId={} 在原始消息列表中未找到且无 createdAt "
+                            + "兜底，仅返回 compact 消息（不追加原始消息），session={}",
+                            lastId, sessionId);
                 }
             }
         } else {
-            // 极端兜底：lastOriginalMsgId 为空时追加所有原始消息
-            result.addAll(originals);
+            // lastOriginalMsgId 为空：仅返回 compact 消息，不追加全量原始消息
+            // 避免 N 倍膨胀的恶性循环（compactMessages + 全量 originals → 溢出 → 再压缩）
+            log.warn("[CompactCtx] lastOriginalMsgId 为空，仅返回 compact 消息（不追加原始消息），"
+                    + "session={}", sessionId);
         }
 
         log.debug("[CompactCtx] LLM 拼接: session={}, compact={}msgs, new={}msgs, total={}msgs",
