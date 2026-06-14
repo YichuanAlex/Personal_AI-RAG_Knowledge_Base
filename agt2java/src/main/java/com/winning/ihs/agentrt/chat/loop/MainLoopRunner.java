@@ -5,9 +5,6 @@ import org.slf4j.LoggerFactory;
 import com.winning.ihs.agentrt.base.model.MessagePart;
 import com.winning.ihs.agentrt.base.utils.GlobalBus;
 import com.winning.ihs.agentrt.base.service.MessageService;
-import com.winning.ihs.agentrt.base.service.MemoryService;
-import com.winning.ihs.agentrt.base.server.RequestCtx;
-import com.winning.ihs.agentrt.base.mapper.MapperHolder;
 import com.winning.ihs.agentrt.sess.state.SessionStateTracker;
 import com.winning.ihs.agentrt.msg.core.ChatMessage;
 import com.winning.ihs.agentrt.msg.core.ChatMsgType;
@@ -164,14 +161,13 @@ public class MainLoopRunner {
         }
     }
 
-    /** 会话循环结束后的清理：压缩历史消息、触发记忆提取（失败不阻断返回） */
+    /** 会话循环结束后的清理：压缩历史消息（失败不阻断返回） */
     private void cleanupSession(String sessionId) {
         try {
             CompactBridge.INSTANCE.postLoopPrune(sessionId, MessageService.INSTANCE.getMessages(sessionId));
         } catch (Exception e) {
             log.warn("Session compaction failed for session {}: {}", sessionId, e.getMessage());
         }
-        triggerMemoryExtraction(sessionId);
     }
 
     /** 查找最终的非用户消息作为返回结果 */
@@ -185,20 +181,4 @@ public class MainLoopRunner {
         return null;
     }
 
-    /** 会话结束后触发后台记忆提取(互斥检测) */
-    private static void triggerMemoryExtraction(String sessionId) {
-        try {
-            if (MemoryService.INSTANCE == null) return;
-            List<ChatMessage> msgs = MessageService.INSTANCE.getMessages(sessionId);
-            String userId = RequestCtx.currentUserId();
-            if (userId == null) {
-                com.winning.ihs.agentrt.base.model.Session session =
-                    MapperHolder.INSTANCE.sessionMapper.getById(sessionId);
-                userId = session != null && session.getUserId() != null ? session.getUserId() : "usr_default";
-            }
-            MemoryService.INSTANCE.triggerExtraction(sessionId, userId, "memory", msgs);
-        } catch (Exception e) {
-            log.warn("Memory extraction trigger failed for session {}: {}", sessionId, e.getMessage());
-        }
-    }
 }
