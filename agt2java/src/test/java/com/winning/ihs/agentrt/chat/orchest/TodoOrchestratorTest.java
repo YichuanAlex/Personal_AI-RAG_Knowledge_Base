@@ -1,4 +1,4 @@
-package com.winning.ihs.agentrt.chat.orchestrate;
+package com.winning.ihs.agentrt.chat.orchest;
 
 import com.winning.ihs.agentrt.base.model.MessageInfo;
 import com.winning.ihs.agentrt.base.model.MessagePart;
@@ -11,6 +11,7 @@ import com.winning.ihs.agentrt.msg.core.ChatMessage;
 import com.winning.ihs.agentrt.msg.core.MsgPartType;
 import com.winning.ihs.agentrt.sess.content.ExecutionIntent;
 import com.winning.ihs.agentrt.sess.content.SessionTodo;
+import com.winning.ihs.agentrt.sess.state.SessionStateTracker;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -54,6 +55,7 @@ class TodoOrchestratorTest {
         PromptService.INSTANCE = mockPromptService;
         MessageService.INSTANCE = mockMessageService;
         new GlobalBus();
+        new SessionStateTracker();
     }
 
     @AfterEach
@@ -247,6 +249,30 @@ class TodoOrchestratorTest {
             assertEquals("completed", after.get(0).getStatus());
             assertEquals("in_progress", after.get(1).getStatus());
 
+            orchestrator.pause();
+        }
+
+        @Test
+        @DisplayName("会话 busy 时不因 idle 超时误暂停")
+        void busySessionDoesNotIdleTimeout() throws Exception {
+            String sid = "orch-busy-" + UUID.randomUUID();
+            SessionTodo.update(sid, List.of(todo("first", "pending"), todo("second", "pending")));
+            when(mockMessageService.getMessages(sid)).thenReturn(List.of());
+            when(mockMessageService.getOrCreateSessionMessages(sid)).thenReturn(new ArrayList<>());
+
+            ExecutionIntent.Info intent = intent(ExecutionIntent.Scope.ALL, null);
+            intent.setSessionId(sid);
+            TodoOrchestrator orchestrator = TodoOrchestrator.forSession(sid);
+            assertTrue(orchestrator.start(intent));
+
+            SessionStateTracker.INSTANCE.start(sid);
+            for (int i = 0; i < 50; i++) {
+                emitPromptComplete(sid);
+            }
+            Thread.sleep(600);
+
+            assertEquals(TodoOrchestrator.State.RUNNING, orchestrator.getState());
+            SessionStateTracker.INSTANCE.finish(sid);
             orchestrator.pause();
         }
 

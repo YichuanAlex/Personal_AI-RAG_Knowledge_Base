@@ -3,7 +3,7 @@ package com.winning.ihs.agentrt.tools.agent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.winning.ihs.agentrt.chat.orchestrate.PlanExitCoordinator;
+import com.winning.ihs.agentrt.chat.orchest.PlanExitCoordinator;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.project.Instance;
 import com.winning.ihs.agentrt.sess.content.PlanTransitionStore;

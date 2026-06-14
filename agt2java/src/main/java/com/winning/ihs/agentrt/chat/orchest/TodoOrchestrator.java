@@ -1,4 +1,4 @@
-package com.winning.ihs.agentrt.chat.orchestrate;
+package com.winning.ihs.agentrt.chat.orchest;
 
 import com.winning.ihs.agentrt.base.utils.Bus;
 import com.winning.ihs.agentrt.base.utils.GlobalBus;
@@ -11,6 +11,7 @@ import com.winning.ihs.agentrt.msg.core.ChatMessage;
 import com.winning.ihs.agentrt.msg.core.ChatMsgType;
 import com.winning.ihs.agentrt.sess.content.ExecutionIntent;
 import com.winning.ihs.agentrt.sess.content.SessionTodo;
+import com.winning.ihs.agentrt.sess.state.SessionStateTracker;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -350,6 +351,10 @@ public final class TodoOrchestrator {
 
             TerminalTurn turn = assessTerminalTurn();
             if (!turn.terminal()) {
+                if (isSessionBusy()) {
+                    executor.schedule(this::onSessionIdle, IDLE_FINISH_RETRY_MS, TimeUnit.MILLISECONDS);
+                    return;
+                }
                 if (idleRetryCount < MAX_IDLE_FINISH_RETRIES) {
                     idleRetryCount++;
                     executor.schedule(this::onSessionIdle, IDLE_FINISH_RETRY_MS, TimeUnit.MILLISECONDS);
@@ -372,6 +377,10 @@ public final class TodoOrchestrator {
             }
 
             if (!isOrchestratorExecutionTurn(turn)) {
+                if (isSessionBusy()) {
+                    executor.schedule(this::onSessionIdle, IDLE_FINISH_RETRY_MS, TimeUnit.MILLISECONDS);
+                    return;
+                }
                 log.debug("Orchestrator skip non-execution idle for session {}, messageId={}",
                         sessionId, turn.messageId());
                 return;
@@ -646,5 +655,11 @@ public final class TodoOrchestrator {
             return "";
         }
         return s.length() <= max ? s : s.substring(0, max) + "…";
+    }
+
+    /** 会话仍 busy 时 LLM/工具轮次尚未结束，不应计入 idle 超时。 */
+    private boolean isSessionBusy() {
+        SessionStateTracker tracker = SessionStateTracker.INSTANCE;
+        return tracker != null && tracker.isBusy(sessionId);
     }
 }

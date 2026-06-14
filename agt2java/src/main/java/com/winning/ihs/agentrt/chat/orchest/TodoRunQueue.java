@@ -1,4 +1,4 @@
-package com.winning.ihs.agentrt.chat.orchestrate;
+package com.winning.ihs.agentrt.chat.orchest;
 
 import com.winning.ihs.agentrt.sess.content.ExecutionIntent;
 import com.winning.ihs.agentrt.sess.content.SessionTodo;
