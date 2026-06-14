@@ -24,8 +24,11 @@ public class MemoryConfig {
         public boolean isEnabled() { return enabled; }
         public void setEnabled(boolean enabled) { this.enabled = enabled; }
         public String getModel() { return model; }
+        public void setModel(String model) { this.model = model; }
         public int getDimension() { return dimension; }
+        public void setDimension(int dimension) { this.dimension = dimension; }
         public String getEndpoint() { return endpoint; }
+        public void setEndpoint(String endpoint) { this.endpoint = endpoint; }
     }
 
     public static class PreloadConfig {

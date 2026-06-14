@@ -10,13 +10,20 @@ import java.util.Map;
  */
 class MemoryConfigBinder {
 
-    /** 绑定顶层 Memory 配置 — 仅绑定 enabled 标志；子配置因无 setter 暂不支持外部覆盖 */
+    /** 绑定 Memory 配置 — 绑定 enabled 及 embedding 子配置 */
     static void bindMemory(AgentRTProp props, Map<String, Object> memMap) {
         if (memMap == null) return;
-        if (memMap.get("enabled") instanceof Boolean b) props.getMemory().setEnabled(b);
-        // 新版 MemoryConfig 的内部类（EmbeddingConfig, PreloadConfig, PinConfig, WriteConfig, JobsConfig）
-        // 暂无 setter，后续如需外部配置覆盖需为各内部类添加 setter 方法。
-        // 旧的 embedding/preload/rerank/schedule 绑定已移除。
+        MemoryConfig cfg = props.getMemory();
+        if (memMap.get("enabled") instanceof Boolean b) cfg.setEnabled(b);
+
+        // 绑定 embedding 子配置
+        if (memMap.get("embedding") instanceof Map<?, ?> embMap) {
+            MemoryConfig.EmbeddingConfig emb = cfg.getEmbedding();
+            if (embMap.get("enabled") instanceof Boolean b) emb.setEnabled(b);
+            if (embMap.get("model") instanceof String s) emb.setModel(s);
+            if (embMap.get("dimension") instanceof Number n) emb.setDimension(n.intValue());
+            if (embMap.get("endpoint") instanceof String s) emb.setEndpoint(s);
+        }
     }
 
     /** 绑定稳定性超时配置 — 解析 LLM 请求/流式/排队/交互/数据库等各超时参数 */
