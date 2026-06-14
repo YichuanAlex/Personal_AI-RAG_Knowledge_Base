@@ -21,12 +21,12 @@ public class AgentRTConfigurationBinder {
         var props = AgentRTProp.INSTANCE;
         var memory = props.getMemory();
         log.info(
-                "AgentRT config bound: defaultAgent={}, enabledProviders={}, memory.enabled={}, embedding={}, schedule.daily={}, schedule.longTerm={}",
+                "AgentRT config bound: defaultAgent={}, enabledProviders={}, memory.enabled={}, jobs.extract={}, jobs.consolidate={}, jobs.maintain={}",
                 props.getDefaultAgent(),
                 props.getEnabledProviders(),
                 memory.isEnabled(),
-                memory.getEmbedding().isEnabled(),
-                memory.getSchedule().getDaily().isEnabled(),
-                memory.getSchedule().getLongTerm().isEnabled());
+                memory.getJobs().getExtract().isEnabled(),
+                memory.getJobs().getConsolidate().isEnabled(),
+                memory.getJobs().getMaintain().isEnabled());
     }
 }

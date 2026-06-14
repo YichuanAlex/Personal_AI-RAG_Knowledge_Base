@@ -32,7 +32,7 @@ public class SmartPreload {
             .collect(Collectors.toList());
     }
 
-    /** 格式化注入 — 带 StaleValidator 标注 */
+    /** 格式化注入 */
     public static String format(List<Memory> entries) {
         return format(entries, Integer.MAX_VALUE);
     }
@@ -50,11 +50,9 @@ public class SmartPreload {
 
         for (Memory m : entries) {
             String type = m.getTypeString() != null ? m.getTypeString() : "PROJECT_FACT";
-            long ageMs = m.getUpdatedAt() != null ? System.currentTimeMillis() - m.getUpdatedAt() : 0;
-            long ageDays = ageMs / (24 * 60 * 60 * 1000);
             double conf = ConfidenceCalculator.decay(m);
 
-            String annotation = StaleValidator.formatAnnotation(type, String.valueOf(ageDays), conf);
+            String annotation = "[" + type + ", conf=" + String.format("%.2f", conf) + "]";
             String entry = "- " + annotation + " [" + m.getPath() + "] " + m.getContent() + "\n";
 
             if (estimatedChars + entry.length() > charBudget) break;

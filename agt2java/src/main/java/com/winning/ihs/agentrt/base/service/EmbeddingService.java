@@ -104,7 +104,7 @@ public class EmbeddingService {
 
     /** 判断 embedding 服务是否可用（配置启用且 API 可达） */
     public boolean isAvailable() {
-        if (!AgentRTProp.INSTANCE.getMemory().getEmbedding().isEnabled()) {
+        if (!AgentRTProp.INSTANCE.getMemory().isEnabled()) {
             return false;
         }
         return true; // 粗粒度判断：配置启用即可用；API可达性在 embed() 内处理

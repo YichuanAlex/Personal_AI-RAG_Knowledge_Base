@@ -7,7 +7,6 @@ import com.winning.ihs.agentrt.core.agents.AgentInfo;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.dgspace.DgSpaceSpaceRef;
 import com.winning.ihs.agentrt.core.memory.ConfidenceCalculator;
-import com.winning.ihs.agentrt.core.memory.MemorySource;
 import com.winning.ihs.agentrt.core.memory.MemoryType;
 
 import java.util.ArrayList;
@@ -122,8 +121,9 @@ public final class AvatarMemoryConflictPolicy {
         if (!isUserPersonaType(type)) {
             return true;
         }
-        MemorySource source = MemorySource.fromString(memory.getSource());
-        if (source == MemorySource.PASSIVE) {
+        // MemorySource removed — apply confidence check based on source field string
+        String sourceStr = memory.getSource();
+        if ("PASSIVE".equalsIgnoreCase(sourceStr)) {
             double confidence = ConfidenceCalculator.decay(memory);
             if (confidence < PASSIVE_PRELOAD_MIN_CONFIDENCE) {
                 return false;

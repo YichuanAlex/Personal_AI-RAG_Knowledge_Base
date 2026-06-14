@@ -5,7 +5,7 @@ import jakarta.persistence.*;
 
 /**
  * 记忆冷存储归档实体 — 仅用于 Hibernate DDL 自动建表。
- * 实际数据操作走 MyBatis MemoryMapper，使用 ColdStorage.ArchiveRecord DTO。
+ * 实际数据操作走 MyBatis MemoryMapper。
  */
 @Entity
 @Table(name = "agentrt_memory_archive", indexes = {

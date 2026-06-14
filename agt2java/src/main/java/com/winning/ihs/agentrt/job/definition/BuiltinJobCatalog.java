@@ -16,16 +16,19 @@ public class BuiltinJobCatalog {
     }
 
     public void registerAll() {
-        MemoryConfig.ScheduleConfig schedule = AgentRTProp.INSTANCE.getMemory().getSchedule();
-        if (schedule.getDaily().isEnabled()) {
-            upsertMemoryDef("memory.daily", "memory.daily", schedule.getDaily().getIntervalMinutes());
+        MemoryConfig.JobsConfig jobs = AgentRTProp.INSTANCE.getMemory().getJobs();
+        if (jobs.getExtract().isEnabled()) {
+            upsertMemoryDef("memory.extract", "memory.extract", jobs.getExtract().getInterval());
         }
-        if (schedule.getLongTerm().isEnabled()) {
-            upsertMemoryDef("memory.longTerm", "memory.longTerm", schedule.getLongTerm().getIntervalMinutes());
+        if (jobs.getConsolidate().isEnabled()) {
+            upsertMemoryDef("memory.consolidate", "memory.consolidate", jobs.getConsolidate().getCron());
+        }
+        if (jobs.getMaintain().isEnabled()) {
+            upsertMemoryDef("memory.maintain", "memory.maintain", jobs.getMaintain().getCron());
         }
     }
 
-    private void upsertMemoryDef(String name, String handler, int intervalMinutes) {
+    private void upsertMemoryDef(String name, String handler, String intervalOrCron) {
         JobDef def = new JobDef();
         def.setJobKey(JobKey.of("builtin", "global", name).canonical());
         def.setSource("builtin");
@@ -34,8 +37,14 @@ public class BuiltinJobCatalog {
         def.setDisplayName(name);
         def.setHandler(handler);
         def.setRunMode("BEAN");
-        def.setTriggerType("fixed_delay");
-        def.setTriggerExpr("fixed_delay:" + Math.max(1, intervalMinutes) + "m");
+        // Detect whether it's a cron expression or a fixed-delay interval
+        if (intervalOrCron != null && intervalOrCron.contains(" ")) {
+            def.setTriggerType("cron");
+            def.setTriggerExpr(intervalOrCron);
+        } else {
+            def.setTriggerType("fixed_delay");
+            def.setTriggerExpr("fixed_delay:" + (intervalOrCron != null ? intervalOrCron : "5m"));
+        }
         def.setRouteStrategy("any");
         def.setMisfireStrategy(JobDefRecord.MISFIRE_IGNORE);
         def.setBlockStrategy(JobDefRecord.BLOCK_SERIAL);

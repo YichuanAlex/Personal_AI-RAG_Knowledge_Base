@@ -8,7 +8,6 @@ import java.util.*;
 /**
  * Hybrid Search 管道 — 组合向量+BM25结果，加权合并，调Reranker重排。
  * 核心算法：向量70% + BM25 30% + Reranker重排。
- * 无PG时全走 FileKeywordStrategy 降级。
  */
 public class HybridSearchPipeline {
 
@@ -53,11 +52,11 @@ public class HybridSearchPipeline {
     }
 
     /**
-     * 完整搜索流程 — PG 模式走向量+BM25，无PG走 FileKeywordStrategy 降级。
+     * 完整搜索流程 — PG 模式走向量+BM25。
      */
-    public List<Memory> search(String query, float[] queryVector, List<Memory> allMemories,
+    public List<Memory> search(String query, float[] queryVector,
                                int maxResults, double minScore,
-                               FileKeywordStrategy fallback, HybridSearchOptions opts) {
+                               HybridSearchOptions opts) {
         if (memoryMapper != null && queryVector != null) {
             // PG 模式：向量 + BM25 两路
             PgVectorStrategy vectorStrategy = new PgVectorStrategy(memoryMapper);
@@ -71,15 +70,6 @@ public class HybridSearchPipeline {
 
             if (merged.size() <= maxResults) return merged;
             return merged.subList(0, maxResults);
-        }
-
-        // 降级：全走 FileKeywordStrategy
-        if (fallback != null && allMemories != null) {
-            List<Memory> results = fallback.search(query, allMemories, maxResults, minScore);
-            results = rerankIfNeeded(results, query, opts);
-            // ConfidenceCalculator 衰减过滤
-            results = ConfidenceCalculator.filterDecayed(results, minScore);
-            return results;
         }
 
         return List.of();

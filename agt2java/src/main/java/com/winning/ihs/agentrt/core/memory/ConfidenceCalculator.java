@@ -29,11 +29,8 @@ public class ConfidenceCalculator {
         MemoryType type = m.getType();
         double lambda = type != null ? type.getLambda() : MemoryType.PROJECT_FACT.getLambda();
 
-        // lambdaDiscount: ACTIVE/FLUSH来源λ打50%折(衰减更慢), PASSIVE不打折
-        MemorySource source = MemorySource.fromString(m.getSource());
-        if (source != null && source.isLambdaDiscount()) {
-            lambda *= LAMBDA_DISCOUNT_FACTOR;
-        }
+        // lambdaDiscount: source-based lambda discounting removed (MemorySource deleted)
+        // Previously ACTIVE/FLUSH sources got 50% lambda discount; now all sources use base lambda.
 
         return init * Math.exp(-lambda * ageDays);
     }
