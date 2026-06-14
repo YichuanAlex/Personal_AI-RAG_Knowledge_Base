@@ -41,35 +41,23 @@ function normalizeTodoContent(content: unknown): string {
   return typeof content === "string" ? content.trim() : ""
 }
 
-function contentsAlign(shorter: string, longer: string): boolean {
-  if (!shorter || !longer) return shorter === longer
-  if (shorter === longer) return true
-  return longer.startsWith(shorter) || shorter.startsWith(longer)
-}
-
-/** SSE 实时数据与 DB 轮询数据对齐：每条待办取进度更高的状态 */
+/** SSE 实时数据与 DB 轮询数据对齐：按 id 匹配，取进度更高的状态（禁止跨条目内容模糊匹配） */
 export function reconcileTodoLists(primary: Todo[], secondary: Todo[]): Todo[] {
   if (!secondary.length) return primary
   if (!primary.length) return secondary
-  const base = primary.length >= secondary.length ? primary : secondary
-  const other = primary.length >= secondary.length ? secondary : primary
-  return base.map((todo, idx) => {
-    let best = todo
-    let bestPri = statusPriority(todo)
-    const content = normalizeTodoContent(todo.content)
-    const candidates = [
-      other[idx],
-      ...other.filter((t, i) => i !== idx && contentsAlign(content, normalizeTodoContent(t.content))),
-    ]
-    for (const candidate of candidates) {
-      if (!candidate) continue
-      const pri = statusPriority(candidate)
-      if (pri > bestPri) {
-        bestPri = pri
-        best = { ...best, status: candidate.status }
-      }
+  const byId = new Map<string, Todo>()
+  for (const t of secondary) {
+    if (t?.id) byId.set(t.id, t)
+  }
+  return primary.map((todo) => {
+    const other = todo.id ? byId.get(todo.id) : undefined
+    if (!other) return todo
+    const pri = statusPriority(todo)
+    const otherPri = statusPriority(other)
+    if (otherPri > pri) {
+      return { ...todo, status: other.status }
     }
-    return best
+    return todo
   })
 }
 
@@ -117,10 +105,12 @@ export function isPlanSourceTodoList(todos: Todo[]): boolean {
  * 用于 Dock 展开、隐藏时间线 todo_add、过渡语等。
  */
 export function isBatchExecutionActive(
-  store: Pick<SessionDataStore, "todo" | "session_status">,
+  store: Pick<SessionDataStore, "todo" | "session_status"> & { orchestratorState?: string },
   sessionID: string,
 ): boolean {
   if (!sessionID) return false
+  // 编排器 RUNNING 时视为执行活跃期（避免两条之间 idle 闪灭）
+  if (store.orchestratorState === "RUNNING") return true
   const status = store.session_status[sessionID]
   if (!status || status.type === "idle") return false
   const todos = getSessionTodosForUi(store, sessionID)

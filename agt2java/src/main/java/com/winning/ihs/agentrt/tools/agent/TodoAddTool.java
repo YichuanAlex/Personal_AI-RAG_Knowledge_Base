@@ -77,6 +77,8 @@ public class TodoAddTool {
             List<SessionTodo.Info> all = SessionTodo.add(effectiveSessionId, parsed);
             log.info("todo_add appended {} items, session total={}", parsed.size(), all.size());
 
+            // autoExecute 由 OrchestratorAutoStart 在 prompt.complete 后启动，避免与 todo_add 同轮 idle 竞态
+
             long pending = all.stream().filter(t -> !"completed".equals(t.getStatus())).count();
             String json = objectMapper.writeValueAsString(all);
 

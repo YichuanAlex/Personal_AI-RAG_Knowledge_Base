@@ -19,6 +19,8 @@ import com.winning.ihs.agentrt.base.model.MessageInfo;
 import com.winning.ihs.agentrt.msg.core.MessageCreate;
 import com.winning.ihs.agentrt.chat.loop.MainLoopRunner;
 import com.winning.ihs.agentrt.chat.loop.PromptStateEntry;
+import com.winning.ihs.agentrt.chat.orchestrate.NlIntentDetector;
+import com.winning.ihs.agentrt.sess.content.ExecutionIntent;
 import org.springframework.stereotype.Component;
 import org.springframework.ai.tool.ToolCallback;
 
@@ -140,6 +142,14 @@ public class PromptService {
                                        boolean syntheticUserText) {
         String effectiveAgent = resolveEffectiveAgent(sessionId, agentName);
         String effectiveModelId = modelId != null ? modelId : ChatModelFactory.INSTANCE.getDefaultModelId();
+
+        // 自然语言意图检测：写入 pendingIntent，todo_add 完成后由后端决定是否自动启动编排器
+        if (!syntheticUserText && userContent != null && !userContent.isBlank()) {
+            ExecutionIntent.Info nlIntent = NlIntentDetector.detect(userContent, effectiveAgent, sessionId);
+            if (nlIntent != null) {
+                ExecutionIntent.put(nlIntent);
+            }
+        }
 
         AgentInfo resolvedAgent = AgentService.INSTANCE.getAgent(effectiveAgent);
         String workspaceScope = MemoryWorkspaceScope.resolveFromAgent(resolvedAgent);

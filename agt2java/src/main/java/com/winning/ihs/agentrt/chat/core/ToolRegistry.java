@@ -39,6 +39,7 @@ import com.winning.ihs.agentrt.tools.mem.MemoryToolSupport;
 import com.winning.ihs.agentrt.tools.agent.TodoGetTool;
 import com.winning.ihs.agentrt.tools.agent.TodoAddTool;
 import com.winning.ihs.agentrt.tools.agent.TodoDelTool;
+import com.winning.ihs.agentrt.tools.agent.TodoOrchestrateTool;
 import com.winning.ihs.agentrt.tools.db.DbQueryTool;
 import com.winning.ihs.agentrt.tools.lsp.LspTool;
 import com.winning.ihs.agentrt.tools.mcp.McpCallBridgeTool;
@@ -144,6 +145,7 @@ public class ToolRegistry {
         registerOne(callbacks, new TodoGetTool(), TodoGetTool.prompt());
         registerOne(callbacks, new TodoAddTool(), TodoAddTool.prompt());
         registerOne(callbacks, new TodoDelTool(), TodoDelTool.prompt());
+        registerOne(callbacks, new TodoOrchestrateTool(), TodoOrchestrateTool.prompt());
     }
 
     // ---- MCP / CLI 桥接工具 ----

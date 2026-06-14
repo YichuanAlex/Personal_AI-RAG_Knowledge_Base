@@ -1,9 +1,5 @@
 import { describe, expect, test } from "vitest"
 import {
-  applyHistoricalPlanExitConsumption,
-  extractPlanExitAutoRunSignal,
-} from "../src/session/planExitAutoRun"
-import {
   dockProgressTitle,
   dockBadgeText,
   dockHeaderTitle,
@@ -15,105 +11,6 @@ import {
   shouldHideTodoTransitionLine,
 } from "../src/session/sessionTodoUiState"
 import type { Todo } from "../src/shared/sdk"
-
-describe("planExitAutoRun — applyHistoricalPlanExitConsumption", () => {
-  test("历史 plan_exit 全部标记已消费", () => {
-    const consumed = applyHistoricalPlanExitConsumption(
-      ["msg1:p1", "msg2:p2"],
-      new Set(["old"]),
-      null,
-    )
-    expect([...consumed].sort()).toEqual(["msg1:p1", "msg2:p2", "old"].sort())
-  })
-
-  test("当次 live 键不被历史 bootstrap 误消费", () => {
-    const consumed = applyHistoricalPlanExitConsumption(
-      ["msg_live:p_live", "msg_old:p_old"],
-      new Set(),
-      ["msg_live:p_live"],
-    )
-    expect(consumed.has("msg_live:p_live")).toBe(false)
-    expect(consumed.has("msg_old:p_old")).toBe(true)
-  })
-
-  test("Dock 未 flush 的 buffer 键不被历史 bootstrap 误消费", () => {
-    const consumed = applyHistoricalPlanExitConsumption(
-      ["msg_buffered:p_exit", "msg_old:p_old"],
-      new Set(),
-      ["msg_buffered:p_exit"],
-    )
-    expect(consumed.has("msg_buffered:p_exit")).toBe(false)
-    expect(consumed.has("msg_old:p_old")).toBe(true)
-  })
-
-  test("pendingLive 与 buffer 键同时存在时均受保护", () => {
-    const consumed = applyHistoricalPlanExitConsumption(
-      ["msg_live:p_live", "msg_buffered:p_exit", "msg_old:p_old"],
-      new Set(),
-      ["msg_live:p_live", "msg_buffered:p_exit"],
-    )
-    expect(consumed.has("msg_live:p_live")).toBe(false)
-    expect(consumed.has("msg_buffered:p_exit")).toBe(false)
-    expect(consumed.has("msg_old:p_old")).toBe(true)
-  })
-})
-
-describe("planExitAutoRun — extractPlanExitAutoRunSignal", () => {
-  test("auto chain: plan_enter origin present → auto execute signal", () => {
-    const signal = extractPlanExitAutoRunSignal("msg_auto", {
-      id: "prt_exit",
-      type: "tool",
-      tool: "plan_exit",
-      state: {
-        status: "completed",
-        metadata: {
-          trigger: "plan_exit",
-          autoSwitch: true,
-          autoExecutePlanTodos: true,
-          originAgent: "dev",
-        },
-      },
-    })
-    expect(signal).toEqual({ key: "msg_auto:prt_exit", targetAgent: "dev" })
-  })
-
-  test("manual chain: requiresManualExecution → no signal", () => {
-    const signal = extractPlanExitAutoRunSignal("msg_manual", {
-      id: "prt_exit",
-      type: "tool",
-      tool: "plan_exit",
-      state: {
-        status: "completed",
-        metadata: {
-          trigger: "plan_exit",
-          autoSwitch: false,
-          autoExecutePlanTodos: false,
-          requiresManualExecution: true,
-        },
-      },
-    })
-    expect(signal).toBeNull()
-  })
-
-  test("running/error part → no signal", () => {
-    expect(
-      extractPlanExitAutoRunSignal("m1", {
-        id: "p1",
-        type: "tool",
-        tool: "plan_exit",
-        state: { status: "running", metadata: { autoSwitch: true, autoExecutePlanTodos: true } },
-      }),
-    ).toBeNull()
-    expect(
-      extractPlanExitAutoRunSignal("m1", {
-        id: "p1",
-        type: "tool",
-        tool: "plan_exit",
-        state: { status: "error", metadata: { autoSwitch: true, autoExecutePlanTodos: true } },
-      }),
-    ).toBeNull()
-  })
-})
 
 describe("sessionTodoUiState — 3/3 completion consistency", () => {
   function todo(id: string, status: Todo["status"]): Todo {

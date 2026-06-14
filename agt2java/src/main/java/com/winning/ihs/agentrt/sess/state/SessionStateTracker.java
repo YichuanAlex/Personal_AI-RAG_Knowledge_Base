@@ -3,6 +3,7 @@ package com.winning.ihs.agentrt.sess.state;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.winning.ihs.agentrt.base.utils.Bus;
 import com.winning.ihs.agentrt.base.utils.GlobalBus;
 import org.springframework.stereotype.Component;
 
@@ -37,10 +38,7 @@ public class SessionStateTracker {
         Map<String, Object> properties = new LinkedHashMap<>();
         properties.put("sessionID", sessionId);
         properties.put("status", Map.of("type", "busy"));
-        Map<String, Object> data = new LinkedHashMap<>();
-        data.put("type", "session.status");
-        data.put("properties", properties);
-        GlobalBus.INSTANCE.broadcast("session.status", data);
+        emitSessionStatus(properties);
 
         return state;
     }
@@ -57,10 +55,13 @@ public class SessionStateTracker {
         Map<String, Object> properties = new LinkedHashMap<>();
         properties.put("sessionID", sessionId);
         properties.put("status", Map.of("type", "idle"));
-        Map<String, Object> data = new LinkedHashMap<>();
-        data.put("type", "session.status");
-        data.put("properties", properties);
-        GlobalBus.INSTANCE.broadcast("session.status", data);
+        emitSessionStatus(properties);
+    }
+
+    /** SSE + 进程内 listener（TodoOrchestrator 等）统一走 emit，避免只 broadcast 导致编排器收不到 idle */
+    private static void emitSessionStatus(Map<String, Object> properties) {
+        Bus.EventPayload payload = new Bus.EventPayload("session.status", properties);
+        GlobalBus.emit("session.status", new Bus.GlobalBusEventPayload(null, payload));
     }
 
     // 判断指定会话是否正在处理请求（忙碌状态）

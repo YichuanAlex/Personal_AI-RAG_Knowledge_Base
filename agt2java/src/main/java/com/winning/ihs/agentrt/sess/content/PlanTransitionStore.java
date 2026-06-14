@@ -46,12 +46,26 @@ public final class PlanTransitionStore {
 
     public static String consumeOriginAgent(String sessionID) {
         if (sessionID == null || sessionID.isBlank()) return null;
-        String origin = ORIGIN_AGENT_BY_SESSION.remove(sessionID);
+        // 先标记已消费，不立即删除——编排器成功启动后才 clear
+        String origin = ORIGIN_AGENT_BY_SESSION.get(sessionID);
         if (origin == null || origin.isBlank()) {
             origin = read(sessionID);
         }
+        if (origin != null && !origin.isBlank()) {
+            // 标记 consumed=true，保留 originAgent 直到编排器确认启动
+            writeConsumed(sessionID, origin);
+        } else {
+            // 无 originAgent，直接清除
+            clear(sessionID);
+        }
+        // 从内存移除（但 Storage 中仍保留 consumed 标记）
+        ORIGIN_AGENT_BY_SESSION.remove(sessionID);
+        return origin != null && !origin.isBlank() ? origin.trim() : null;
+    }
+
+    /** 编排器成功启动后调用——清除 Storage 中已消费的 originAgent */
+    public static void confirmConsumedAndClear(String sessionID) {
         clear(sessionID);
-        return origin;
     }
 
     public static void clear(String sessionID) {
@@ -69,10 +83,24 @@ public final class PlanTransitionStore {
             Map<String, Object> payload = new LinkedHashMap<>();
             payload.put("originAgent", originAgent);
             payload.put("enteredFromNonPlan", true);
+            payload.put("consumed", false);
             payload.put("updatedAt", System.currentTimeMillis());
             Storage.write(new String[]{"plan_transition", sessionID}, payload);
         } catch (Exception e) {
             log.debug("write plan transition failed: sessionID={}, msg={}", sessionID, e.getMessage());
+        }
+    }
+
+    private static void writeConsumed(String sessionID, String originAgent) {
+        try {
+            Map<String, Object> payload = new LinkedHashMap<>();
+            payload.put("originAgent", originAgent);
+            payload.put("enteredFromNonPlan", true);
+            payload.put("consumed", true);
+            payload.put("updatedAt", System.currentTimeMillis());
+            Storage.write(new String[]{"plan_transition", sessionID}, payload);
+        } catch (Exception e) {
+            log.debug("write consumed plan transition failed: sessionID={}, msg={}", sessionID, e.getMessage());
         }
     }
 

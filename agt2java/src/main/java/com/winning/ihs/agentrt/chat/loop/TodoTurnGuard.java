@@ -18,9 +18,13 @@ public final class TodoTurnGuard {
 
     private static final int MAX_EXECUTION_NUDGES_PER_TURN = 2;
 
-    private static final Pattern EXECUTION_PROMPT = Pattern.compile(
+    private static final Pattern EXECUTION_PROMPT_ZH = Pattern.compile(
             "你现在只执行第\\s*(\\d+)\\s*/\\s*(\\d+)\\s*条待办",
             Pattern.UNICODE_CASE);
+
+    private static final Pattern EXECUTION_PROMPT_EN = Pattern.compile(
+            "You are now executing todo step\\s*(\\d+)\\s*/\\s*(\\d+)",
+            Pattern.CASE_INSENSITIVE);
 
     private static final Pattern CURRENT_TODO = Pattern.compile(
             "当前待办[：:]\\s*(.+)$",
@@ -41,13 +45,18 @@ public final class TodoTurnGuard {
     }
 
     public static boolean isTodoExecutionPrompt(String userText) {
-        return userText != null && EXECUTION_PROMPT.matcher(userText).find();
+        if (userText == null || userText.isBlank()) return false;
+        return EXECUTION_PROMPT_ZH.matcher(userText).find()
+                || EXECUTION_PROMPT_EN.matcher(userText).find();
     }
 
     public static ExecutionPrompt parseExecutionPrompt(String userText) {
         if (userText == null || userText.isBlank()) return null;
-        Matcher stepMatcher = EXECUTION_PROMPT.matcher(userText);
-        if (!stepMatcher.find()) return null;
+        Matcher stepMatcher = EXECUTION_PROMPT_ZH.matcher(userText);
+        if (!stepMatcher.find()) {
+            stepMatcher = EXECUTION_PROMPT_EN.matcher(userText);
+            if (!stepMatcher.find()) return null;
+        }
         int step = Integer.parseInt(stepMatcher.group(1));
         int total = Integer.parseInt(stepMatcher.group(2));
         String todoContent = "";

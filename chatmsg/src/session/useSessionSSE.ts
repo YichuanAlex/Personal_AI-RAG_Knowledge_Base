@@ -3,20 +3,26 @@ import { getAgentrtSSEUrl } from "./AgentrtHttp"
 import { handleSSEEvent, coalesceKey } from "./SseEventHandler"
 import type { SessionDataStore } from "./SessionDataContext"
 import type { Part } from "../shared/sdk"
-import { extractPlanExitAutoRunSignal } from "./planExitAutoRun"
+import type { OrchestratorProgress } from "./useTodoOrchestratorView"
 
 export interface UseSessionSSEOptions {
   directory: string | (() => string)
   store: SessionDataStore
   sessionId: string | (() => string)
   onSessionIdle?: () => void
-  /** 助手消息终态（end-turn 等）时触发编排器复查；与 onSessionIdle 分离，避免 busy 时误清 sending */
-  onOrchestratorAdvance?: () => void
   onPromptError?: (errorMessage: string) => void
   /** SSE 重连后拉取全量 session status，修正因断线丢失的 idle/busy 状态 */
   rehydrateStatus?: (dir: string) => Promise<Record<string, { type: string }>>
-  /** plan_exit 工具 part 完成时触发（仅 SSE 实时流，不含 API 历史加载） */
-  onPlanExitAutoRun?: (info: { sessionId: string; signal: { key: string; targetAgent?: string } }) => void
+  /** 后端编排器 SSE 事件 */
+  onOrchestratorStarted?: (progress: OrchestratorProgress) => void
+  onOrchestratorProgress?: (progress: OrchestratorProgress) => void
+  onOrchestratorPaused?: (progress: OrchestratorProgress) => void
+  onOrchestratorCompleted?: (progress: OrchestratorProgress) => void
+  onOrchestratorFailed?: (progress: OrchestratorProgress) => void
+  /** 智能体切换信号（plan_exit 后回切 originAgent） */
+  onAgentSwitch?: (agent: string) => void
+  /** 编排器启动时触发贴底滚动 */
+  requestScrollToBottom?: () => void
   /** 用户 Stop 后忽略迟到的 session.status busy（由 PromptSubmitHandler 提供） */
   suppressSessionBusy?: () => boolean
 }
@@ -70,28 +76,41 @@ export function useSessionSSE(options: UseSessionSSEOptions) {
         }
       }
       handleSSEEvent(entry.payload, options.store, activeSessionId)
-      if (entry.payload.type === "message.part.updated") {
-        const part = entry.payload.properties?.part as Part | undefined
-        const eventSid = part?.sessionID ?? activeSessionId
-        if (part && eventSid && activeSessionId && eventSid === activeSessionId) {
-          const signal = extractPlanExitAutoRunSignal(part.messageID, part)
-          if (signal) {
-            options.onPlanExitAutoRun?.({ sessionId: eventSid, signal })
+      // ── orchestrator.* 事件 ──
+      const eventType = entry.payload.type
+      if (eventType?.startsWith("orchestrator.") && activeSessionId) {
+        const progress = entry.payload.properties as OrchestratorProgress | undefined
+        if (progress?.sessionID === activeSessionId) {
+          if (eventType === "orchestrator.started") {
+            options.onOrchestratorStarted?.(progress)
+            options.requestScrollToBottom?.()
+          } else if (eventType === "orchestrator.progress") {
+            options.onOrchestratorProgress?.(progress)
+          } else if (eventType === "orchestrator.paused") {
+            options.onOrchestratorPaused?.(progress)
+          } else if (eventType === "orchestrator.completed") {
+            options.onOrchestratorCompleted?.(progress)
+          } else if (eventType === "orchestrator.failed") {
+            options.onOrchestratorFailed?.(progress)
           }
+        }
+      }
+      if (entry.payload.type === "agent.switch") {
+        const eventSid = entry.payload.properties?.sessionID
+        const agent = entry.payload.properties?.agent
+        if (activeSessionId && eventSid === activeSessionId && typeof agent === "string" && agent) {
+          options.onAgentSwitch?.(agent)
         }
       }
       if (entry.payload.type === "session.status") {
         const status = entry.payload.properties?.status
         if (status?.type === "idle") {
           const eventSid = entry.payload.properties?.sessionID
-          /** 无当前会话 id（欢迎页 / pending）时勿与 undefined 误匹配，否则会立刻清空 sending，发送钮无法进入停止态 */
           if (activeSessionId && eventSid === activeSessionId) {
             options.onSessionIdle?.()
           }
         }
       }
-      // 兼容部分模型/异常路径：仅在会话已 idle 时用 assistant 终态兜底收敛发送态。
-      // 执行中 message.updated 可能短暂带 end-turn，若此处直接 onSessionIdle 会导致发送钮/底部栏与 busy 状态来回跳变（闪烁）。
       if (entry.payload.type === "message.updated") {
         const info = entry.payload.properties?.info
         const finish = info?.finish
@@ -105,10 +124,6 @@ export function useSessionSSE(options: UseSessionSSEOptions) {
           finish !== "unknown" &&
           finish !== "aborted" &&
           finish !== "error"
-        if (isTerminalAssistantFinish) {
-          // 终态可能先于 session.status idle 到达；编排器需在此复查，避免漏推进
-          options.onOrchestratorAdvance?.()
-        }
         const sessionIdle =
           activeSessionId &&
           options.store.session_status[activeSessionId]?.type === "idle"
