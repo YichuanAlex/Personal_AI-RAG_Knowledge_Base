@@ -1,23 +1,23 @@
 package com.winning.ihs.agentrt.find.bench;
 
-import com.winning.ihs.agentrt.find.engine.L2QueryExpander;
-import com.winning.ihs.agentrt.find.engine.L0IndexBuilder;
-import com.winning.ihs.agentrt.find.engine.L3InvertedIndex;
-import com.winning.ihs.agentrt.find.engine.SearchDocument;
-import com.winning.ihs.agentrt.find.engine.SearchEngine;
-import com.winning.ihs.agentrt.find.engine.SearchResult;
-import com.winning.ihs.agentrt.find.engine.SearchPipeline;
+import java.util.ArrayList;
+import java.util.List;
+
 import com.winning.ihs.agentrt.find.engine.IndexRecallMode;
-import com.winning.ihs.agentrt.find.engine.L6MergeStrategy;
-import com.winning.ihs.agentrt.find.engine.L7HeuristicReranker;
+import com.winning.ihs.agentrt.find.engine.L0IndexBuilder;
+import com.winning.ihs.agentrt.find.engine.L1CompositeTokenizer;
+import com.winning.ihs.agentrt.find.engine.L1Tokenizer;
+import com.winning.ihs.agentrt.find.engine.L2QueryExpander;
+import com.winning.ihs.agentrt.find.engine.L3InvertedIndex;
 import com.winning.ihs.agentrt.find.engine.L4Bm25Scorer;
 import com.winning.ihs.agentrt.find.engine.L4Scorer;
 import com.winning.ihs.agentrt.find.engine.L4WeightedFieldScorer;
-import com.winning.ihs.agentrt.find.engine.L1CompositeTokenizer;
-import com.winning.ihs.agentrt.find.engine.L1Tokenizer;
-
-import java.util.ArrayList;
-import java.util.List;
+import com.winning.ihs.agentrt.find.engine.L6MergeStrategy;
+import com.winning.ihs.agentrt.find.engine.L7HeuristicReranker;
+import com.winning.ihs.agentrt.find.engine.SearchDocument;
+import com.winning.ihs.agentrt.find.engine.SearchEngine;
+import com.winning.ihs.agentrt.find.engine.SearchPipeline;
+import com.winning.ihs.agentrt.find.engine.SearchResult;
 
 /**
  * Search 管道评测矩阵 — P0～P9 + P-OPT。
