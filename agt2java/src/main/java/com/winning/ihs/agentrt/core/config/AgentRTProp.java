@@ -2,7 +2,7 @@ package com.winning.ihs.agentrt.core.config;
 
 import java.util.*;
 
-import com.winning.ihs.agentrt.autoconfigure.AgentRTProperties;
+import com.winning.ihs.agentrt.auto.configure.AgentRTProperties;
 
 /**
  * AgentRT 配置 — 统一持有 Properties 配置和环境变量开关。

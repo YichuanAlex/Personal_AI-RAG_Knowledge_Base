@@ -1,6 +1,6 @@
 package com.winning.ihs.agentrt.app.main;
 
-import com.winning.ihs.agentrt.autoconfigure.AgentRTEnvironmentInitializer;
+import com.winning.ihs.agentrt.auto.configure.AgentRTEnvironmentInitializer;
 import com.winning.ihs.agentrt.base.logger.LoggingBootstrap;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;

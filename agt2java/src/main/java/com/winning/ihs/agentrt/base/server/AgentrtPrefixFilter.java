@@ -17,7 +17,7 @@ import java.io.IOException;
  * <p>
  * 原设计：剥离请求中的 /agentrt 前缀，与 TS 版 Hono 后端 API_PREFIX 行为一致。
  * <p>
- * 禁用原因：{@link com.winning.ihs.agentrt.autoconfigure.AgentRTWebMvcConfigurer}
+ * 禁用原因：{@link com.winning.ihs.agentrt.auto.configure.AgentRTWebMvcConfigurer}
  * 已通过 addPathPrefix("/agentrt") 给 Controller 注册了带前缀的路径，
  * 如果此 Filter 再剥掉前缀，DispatcherServlet 将找不到 Controller，
  * 导致全部 REST 请求落入 ResourceHttpRequestHandler 并报 NoResourceFoundException。
@@ -28,7 +28,7 @@ import java.io.IOException;
  *   <li>生产：前端 /agentrt/session → 直接到达 → Controller /agentrt/session ✓</li>
  * </ul>
  *
- * @see com.winning.ihs.agentrt.autoconfigure.AgentRTWebMvcConfigurer
+ * @see com.winning.ihs.agentrt.auto.configure.AgentRTWebMvcConfigurer
  */
 @Deprecated
 public class AgentrtPrefixFilter extends OncePerRequestFilter {

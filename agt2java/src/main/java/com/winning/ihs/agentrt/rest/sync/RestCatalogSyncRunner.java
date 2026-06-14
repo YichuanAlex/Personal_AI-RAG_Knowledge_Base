@@ -1,6 +1,6 @@
 package com.winning.ihs.agentrt.rest.sync;
 
-import com.winning.ihs.agentrt.autoconfigure.AgentRTEnvironmentInitializer;
+import com.winning.ihs.agentrt.auto.configure.AgentRTEnvironmentInitializer;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
