@@ -183,10 +183,41 @@ public class AgentResourceAllow {
         if (isMcpBuiltinBridgeExempt(agent, toolName) || isCliBuiltinBridgeExempt(agent, toolName) || isRestBuiltinBridgeExempt(agent, toolName)) {
             return Action.ALLOW;
         }
+        // agent tools 策略中的内置工具名优先于 MCP 路由，避免 plan_exit 被解析成 MCP server=plan
+        if (isAgentNativeToolName(agent, toolName)) {
+            return actionForTool(agent, toolName);
+        }
         if (agent != null && agent.getMcp() != null && isMcpRuntimeToolName(agent, toolName)) {
             return actionForMcpTool(agent, toolName);
         }
         return actionForTool(agent, toolName);
+    }
+
+    /** 工具名是否出现在 agent tools 策略的具体条目（非通配 *）— 表示内置工具而非 MCP 动态名。 */
+    static boolean isAgentNativeToolName(AgentInfo agent, String toolName) {
+        if (agent == null || agent.getTools() == null || toolName == null || toolName.isBlank()) {
+            return false;
+        }
+        ToolsPolicy tools = agent.getTools();
+        return matchesSpecificToolName(toolName, tools.getAllow())
+                || matchesSpecificToolName(toolName, tools.getDeny())
+                || matchesSpecificToolName(toolName, tools.getAsk());
+    }
+
+    private static boolean matchesSpecificToolName(String name, List<String> patterns) {
+        if (patterns == null || name == null) {
+            return false;
+        }
+        for (String pattern : patterns) {
+            if (pattern == null || "*".equals(pattern)) {
+                continue;
+            }
+            if (pattern.equals(name)
+                    || (pattern.endsWith("*") && name.startsWith(pattern.substring(0, pattern.length() - 1)))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Agent 是否配置了 tools 或 mcp 策略（含 allow:["*"]+deny 默认模式）。 */
