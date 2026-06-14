@@ -8,13 +8,8 @@ import java.util.Set;
 public final class MemoryToolSupport {
 
     public static final Set<String> TOOL_NAMES = Set.of(
-            "memory_get",
-            "memory_append",
-            "memory_write",
-            "memory_search",
-            "memory_list",
-            "memory_delete",
-            "memory_validate");
+            "memory_write", "memory_search", "session_search"
+    );
 
     /** 单元测试可强制视为已启用/禁用。 */
     private static volatile Boolean forceEnabled;
