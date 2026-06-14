@@ -5,8 +5,8 @@ import com.winning.ihs.agentrt.find.engine.SearchDocument;
 import com.winning.ihs.agentrt.find.engine.SearchResult;
 import com.winning.ihs.agentrt.find.engine.L3InvertedIndex;
 import com.winning.ihs.agentrt.find.engine.L3VectorIndex;
-import com.winning.ihs.agentrt.find.engine.L5TopKSelector;
-import com.winning.ihs.agentrt.find.engine.L7Reranker;
+import com.winning.ihs.agentrt.find.engine.L7TopKSelector;
+import com.winning.ihs.agentrt.find.engine.L6Reranker;
 import com.winning.ihs.agentrt.find.engine.L4Bm25Scorer;
 import com.winning.ihs.agentrt.find.engine.L4Scorer;
 import com.winning.ihs.agentrt.find.engine.L1Tokenizer;
@@ -17,15 +17,17 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Search 管道编排 — L1 分词 → L2 扩展 → L3 召回 → L4 打分 → L6 合并 → L7 重排 → L5 TopK。
+ * Search 管道编排 — L1 分词 → L2 扩展 → L3 召回 → L4 打分 → L5 合并 → L6 重排 → L7 TopK。
+ * @deprecated 使用 {@link com.winning.ihs.agentrt.find.engine.SearchEngine} — 已合并 L0-L7 全管道到 SearchEngine 单类
  */
+@Deprecated
 public class SearchPipeline {
 
     private final L1Tokenizer tokenizer;
     private final L2QueryExpander queryExpander;
-    private final L6MergeStrategy mergeStrategy;
+    private final L5MergeStrategy mergeStrategy;
     private final double[] mergeWeights;
-    private final L7Reranker reranker;
+    private final L6Reranker reranker;
     private final boolean rerankEnabled;
     private final IndexRecallMode indexRecallMode;
     private final boolean indexFallbackFullScan;
@@ -43,7 +45,7 @@ public class SearchPipeline {
 
     /**
      * 执行混合搜索 — L0 建索引在 {@link com.winning.ihs.agentrt.find.engine.SearchEngine#index} 完成，
-     * 本方法编排 L1 分词 → L2 扩展 → L3 召回 → L4 打分 → L6 合并 → L7 重排 → L5 TopK。
+     * 本方法编排 L1 分词 → L2 扩展 → L3 召回 → L4 打分 → L5 合并 → L6 重排 → L7 TopK。
      *
      * @param query        查询文本
      * @param queryVector  查询向量（可为 null，跳过向量路）
@@ -94,14 +96,14 @@ public class SearchPipeline {
 
         if (recallLanes.isEmpty()) return List.of();
 
-        // L6 多路合并
-        List<SearchResult> merged = l6MergeLanes(recallLanes);
+        // L5 多路合并
+        List<SearchResult> merged = l5MergeLanes(recallLanes);
 
-        // L7 可选重排
-        merged = l7Rerank(query, merged);
+        // L6 可选重排
+        merged = l6Rerank(query, merged);
 
-        // L5 最终 TopK
-        return l5SelectTopK(merged, topK);
+        // L7 最终 TopK
+        return l7SelectTopK(merged, topK);
     }
 
     /**
@@ -135,7 +137,7 @@ public class SearchPipeline {
         return bm25Scorer.search(query, tokens, limit);
     }
 
-    /** L3 倒排召回 → L4 字段打分 → L5 候选 TopK。 */
+    /** L3 倒排召回 → L4 字段打分 → L7 候选 TopK。 */
     private List<SearchResult> l3l4FieldSearch(List<SearchDocument> documents,
                                                String query, List<String> tokens,
                                                L4Scorer fieldScorer, L3InvertedIndex invertedIndex,
@@ -145,7 +147,7 @@ public class SearchPipeline {
             return List.of();
         }
         List<SearchResult> scored = l4ScoreFieldDocuments(candidates, query, tokens, fieldScorer);
-        return l5SelectTopK(scored, limit);
+        return l7SelectTopK(scored, limit);
     }
 
     // ===== L3 倒排召回 =====
@@ -198,25 +200,25 @@ public class SearchPipeline {
         return results;
     }
 
-    // ===== L6 多路合并 =====
+    // ===== L5 多路合并 =====
 
-    private List<SearchResult> l6MergeLanes(List<List<SearchResult>> recallLanes) {
+    private List<SearchResult> l5MergeLanes(List<List<SearchResult>> recallLanes) {
         return mergeStrategy.merge(recallLanes, mergeWeights);
     }
 
-    // ===== L7 重排 =====
+    // ===== L6 重排 =====
 
-    private List<SearchResult> l7Rerank(String query, List<SearchResult> results) {
+    private List<SearchResult> l6Rerank(String query, List<SearchResult> results) {
         if (!rerankEnabled || reranker == null) {
             return results;
         }
         return reranker.rerank(results, query);
     }
 
-    // ===== L5 TopK =====
+    // ===== L7 TopK =====
 
-    private List<SearchResult> l5SelectTopK(List<SearchResult> results, int topK) {
-        return L5TopKSelector.select(results, topK);
+    private List<SearchResult> l7SelectTopK(List<SearchResult> results, int topK) {
+        return L7TopKSelector.select(results, topK);
     }
 
     public IndexRecallMode getIndexRecallMode() {
@@ -237,9 +239,9 @@ public class SearchPipeline {
     public static class Builder {
         private L1Tokenizer tokenizer;
         private L2QueryExpander queryExpander = L2QueryExpander.defaults();
-        private L6MergeStrategy mergeStrategy = L6MergeStrategy.WEIGHTED_DEDUP;
+        private L5MergeStrategy mergeStrategy = L5MergeStrategy.WEIGHTED_DEDUP;
         private double[] mergeWeights = {0.7, 0.3};
-        private L7Reranker reranker;
+        private L6Reranker reranker;
         private boolean rerankEnabled = false;
         private IndexRecallMode indexRecallMode = IndexRecallMode.UNION;
         private boolean indexFallbackFullScan = true;
@@ -260,7 +262,7 @@ public class SearchPipeline {
             return this;
         }
 
-        public Builder mergeStrategy(L6MergeStrategy strategy) {
+        public Builder mergeStrategy(L5MergeStrategy strategy) {
             this.mergeStrategy = strategy;
             return this;
         }
@@ -270,7 +272,7 @@ public class SearchPipeline {
             return this;
         }
 
-        public Builder reranker(L7Reranker reranker) {
+        public Builder reranker(L6Reranker reranker) {
             this.reranker = reranker;
             return this;
         }

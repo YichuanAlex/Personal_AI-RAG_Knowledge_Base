@@ -12,7 +12,7 @@
 
 ```
 Query → L0 IndexBuild → L1 Tokenize → L2 Expand
-     → L3 Recall (UNION + fallback) → L4 Rank → L5 TopK
+     → L3 Recall (UNION + fallback) → L4 Rank → L5 Merge → L6 Rerank → L7 TopK
 ```
 
 | Stage | P-OPT Config |
@@ -22,7 +22,9 @@ Query → L0 IndexBuild → L1 Tokenize → L2 Expand
 | L2 Expand | L2QueryExpander + tool-search.yaml |
 | L3 Recall | L3InvertedIndex.union + fallback 全量 |
 | L4 Rank | L4WeightedFieldScorer (场景 preset) |
-| L5 TopK | L5TopKSelector |
+| L5 Merge | L5MergeStrategy |
+| L6 Rerank | L6HeuristicReranker |
+| L7 TopK | L7TopKSelector |
 
 ## Strategy Comparison
 
@@ -35,8 +37,8 @@ Query → L0 IndexBuild → L1 Tokenize → L2 Expand
 | P-OPT | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 | 0.40 | 0.1 | **1.000** |
 | P5-Jieba-Expand-BM25 | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 | 0.40 | 0.1 | **0.999** |
 | P7-Jieba-Expand-HybridRerank | 1.00 | 1.00 | 0.99 | 1.00 | 0.00 | 0.40 | 0.1 | **0.999** |
-| P4-Jieba-Expand-Intersect | 1.00 | 1.00 | 0.90 | 1.00 | 0.00 | 1.00 | 0.0 | **0.984** |
-| P0-Legacy-FullScan | 0.60 | 0.60 | 0.60 | 0.60 | 0.40 | 0.31 | 0.0 | **0.620** |
+| P4-Jieba-Expand-Intersect | 1.00 | 1.00 | 0.90 | 1.00 | 0.00 | 1.00 | 0.1 | **0.984** |
+| P0-Legacy-FullScan | 0.60 | 0.60 | 0.60 | 0.60 | 0.40 | 0.31 | 0.1 | **0.620** |
 | P1-Jieba-FullScan | 0.60 | 0.60 | 0.60 | 0.60 | 0.40 | 0.31 | 0.1 | **0.620** |
 | P8-Jieba-Union-NoExpand | 0.60 | 0.60 | 0.60 | 0.60 | 0.40 | 0.31 | 0.0 | **0.620** |
 

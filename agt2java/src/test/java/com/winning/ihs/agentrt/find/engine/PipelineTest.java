@@ -3,9 +3,9 @@ package com.winning.ihs.agentrt.find.engine;
 import com.winning.ihs.agentrt.find.engine.SearchDocument;
 import com.winning.ihs.agentrt.find.engine.SearchEngine;
 import com.winning.ihs.agentrt.find.engine.SearchResult;
-import com.winning.ihs.agentrt.find.engine.SearchPipeline;
-import com.winning.ihs.agentrt.find.engine.L6MergeStrategy;
-import com.winning.ihs.agentrt.find.engine.L7HeuristicReranker;
+import com.winning.ihs.agentrt.find.engine.SearchEngine;
+import com.winning.ihs.agentrt.find.engine.L5MergeStrategy;
+import com.winning.ihs.agentrt.find.engine.L6HeuristicReranker;
 import com.winning.ihs.agentrt.find.engine.L4Bm25Scorer;
 import com.winning.ihs.agentrt.find.engine.L4WeightedFieldScorer;
 import com.winning.ihs.agentrt.find.engine.L1CompositeTokenizer;
@@ -27,7 +27,7 @@ class PipelineTest {
         List<SearchResult> lane1 = List.of(new SearchResult(doc1, 0.9), new SearchResult(doc2, 0.5));
         List<SearchResult> lane2 = List.of(new SearchResult(doc1, 0.7));
 
-        List<SearchResult> merged = L6MergeStrategy.WEIGHTED_DEDUP.merge(
+        List<SearchResult> merged = L5MergeStrategy.WEIGHTED_DEDUP.merge(
                 List.of(lane1, lane2), new double[]{0.7, 0.3});
 
         assertThat(merged).hasSize(2);
@@ -42,7 +42,7 @@ class PipelineTest {
         List<SearchResult> lane1 = List.of(new SearchResult(doc1, 1.0), new SearchResult(doc2, 0.5));
         List<SearchResult> lane2 = List.of(new SearchResult(doc2, 1.0), new SearchResult(doc1, 0.5));
 
-        List<SearchResult> merged = L6MergeStrategy.RRF.merge(
+        List<SearchResult> merged = L5MergeStrategy.RRF.merge(
                 List.of(lane1, lane2), new double[]{1.0, 1.0});
 
         assertThat(merged).hasSize(2);
@@ -57,7 +57,7 @@ class PipelineTest {
         List<SearchResult> lane1 = List.of(new SearchResult(doc1, 1.0), new SearchResult(doc2, 0.5));
         List<SearchResult> lane2 = List.of(new SearchResult(doc1, 0.8));
 
-        List<SearchResult> merged = L6MergeStrategy.INTERSECTION.merge(
+        List<SearchResult> merged = L5MergeStrategy.INTERSECTION.merge(
                 List.of(lane1, lane2), new double[]{1.0, 1.0});
 
         assertThat(merged).hasSize(1);
@@ -72,7 +72,7 @@ class PipelineTest {
                 .mapField("description", 2.0)
                 .build();
 
-        SearchPipeline pipeline = SearchPipeline.builder()
+        SearchEngine engine = SearchEngine.builder()
                 .tokenizer(tokenizer)
                 .build();
 
@@ -81,7 +81,7 @@ class PipelineTest {
                 SearchEngine.doc("2", Map.of("name", "delete_user", "description", "Delete user account"))
         );
 
-        List<SearchResult> hits = pipeline.searchByFields("daily kline", docs, scorer, null, 5);
+        List<SearchResult> hits = engine.searchByFields("daily kline", docs, scorer, null, 5);
         assertThat(hits).isNotEmpty();
         assertThat(hits.get(0).document().getId()).isEqualTo("1");
     }
@@ -97,13 +97,13 @@ class PipelineTest {
         );
         bm25.index(docs, tokenizer);
 
-        SearchPipeline pipeline = SearchPipeline.builder()
+        SearchEngine engine = SearchEngine.builder()
                 .tokenizer(tokenizer)
-                .reranker(new L7HeuristicReranker())
+                .reranker(new L6HeuristicReranker())
                 .rerankEnabled(true)
                 .build();
 
-        List<SearchResult> hits = pipeline.search(
+        List<SearchResult> hits = engine.search(
                 "daily kline", null, docs, 5, null, bm25, null, null);
 
         assertThat(hits).isNotEmpty();

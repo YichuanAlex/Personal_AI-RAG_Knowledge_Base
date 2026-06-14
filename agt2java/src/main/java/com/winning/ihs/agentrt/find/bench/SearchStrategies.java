@@ -5,9 +5,9 @@ import com.winning.ihs.agentrt.find.engine.L3InvertedIndex;
 import com.winning.ihs.agentrt.find.engine.SearchDocument;
 import com.winning.ihs.agentrt.find.engine.SearchEngine;
 import com.winning.ihs.agentrt.find.engine.SearchResult;
-import com.winning.ihs.agentrt.find.engine.SearchPipeline;
-import com.winning.ihs.agentrt.find.engine.L6MergeStrategy;
-import com.winning.ihs.agentrt.find.engine.L7HeuristicReranker;
+import com.winning.ihs.agentrt.find.engine.SearchEngine;
+import com.winning.ihs.agentrt.find.engine.L5MergeStrategy;
+import com.winning.ihs.agentrt.find.engine.L6HeuristicReranker;
 import com.winning.ihs.agentrt.find.engine.L4Bm25Scorer;
 import com.winning.ihs.agentrt.find.engine.L4WeightedFieldScorer;
 import com.winning.ihs.agentrt.find.engine.L1CompositeTokenizer;
@@ -27,7 +27,7 @@ public final class SearchStrategies {
     /** A1: 加权字段 + 全量扫描（无倒排索引） */
     public static SearchStrategy fieldFullScan(Preset preset, List<SearchDocument> corpus) {
         L4WeightedFieldScorer scorer = buildFieldScorer(preset);
-        SearchPipeline pipeline = SearchPipeline.builder()
+        SearchEngine pipeline = SearchEngine.builder()
                 .tokenizer(L1CompositeTokenizer.defaultTokenizer())
                 .build();
         return strategy("A1-FieldFullScan", corpus, () -> {}, (q, k) ->
@@ -57,9 +57,9 @@ public final class SearchStrategies {
         L4Bm25Scorer bm25 = new L4Bm25Scorer();
         L1Tokenizer tokenizer = L1CompositeTokenizer.defaultTokenizer();
         Holder<L3InvertedIndex> indexHolder = new Holder<>();
-        SearchPipeline pipeline = SearchPipeline.builder()
+        SearchEngine pipeline = SearchEngine.builder()
                 .tokenizer(tokenizer)
-                .mergeStrategy(L6MergeStrategy.RRF)
+                .mergeStrategy(L5MergeStrategy.RRF)
                 .mergeWeights(0.5, 0.5)
                 .build();
         return strategy("A4-HybridRRF", corpus, () -> {
@@ -74,11 +74,11 @@ public final class SearchStrategies {
         L4Bm25Scorer bm25 = new L4Bm25Scorer();
         L1Tokenizer tokenizer = L1CompositeTokenizer.defaultTokenizer();
         Holder<L3InvertedIndex> indexHolder = new Holder<>();
-        SearchPipeline pipeline = SearchPipeline.builder()
+        SearchEngine pipeline = SearchEngine.builder()
                 .tokenizer(tokenizer)
-                .mergeStrategy(L6MergeStrategy.RRF)
+                .mergeStrategy(L5MergeStrategy.RRF)
                 .mergeWeights(0.5, 0.5)
-                .reranker(new L7HeuristicReranker())
+                .reranker(new L6HeuristicReranker())
                 .rerankEnabled(true)
                 .build();
         return strategy("A5-HybridRerank", corpus, () -> {

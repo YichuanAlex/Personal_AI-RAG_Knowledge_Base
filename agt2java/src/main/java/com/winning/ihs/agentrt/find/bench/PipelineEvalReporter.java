@@ -34,7 +34,7 @@ public class PipelineEvalReporter {
         sb.append("## Pipeline Design (P-OPT)\n\n");
         sb.append("```\n");
         sb.append("Query → L0 IndexBuild → L1 Tokenize → L2 Expand\n");
-        sb.append("     → L3 Recall (UNION + fallback) → L4 Rank → L5 TopK\n");
+        sb.append("     → L3 Recall (UNION + fallback) → L4 Rank → L5 Merge → L6 Rerank → L7 TopK\n");
         sb.append("```\n\n");
         sb.append("| Stage | P-OPT Config |\n");
         sb.append("|-------|-------------|\n");
@@ -43,7 +43,9 @@ public class PipelineEvalReporter {
         sb.append("| L2 Expand | L2QueryExpander + tool-search.yaml |\n");
         sb.append("| L3 Recall | L3InvertedIndex.union + fallback 全量 |\n");
         sb.append("| L4 Rank | L4WeightedFieldScorer (场景 preset) |\n");
-        sb.append("| L5 TopK | L5TopKSelector |\n\n");
+        sb.append("| L5 Merge | L5MergeStrategy |\n");
+        sb.append("| L6 Rerank | L6HeuristicReranker |\n");
+        sb.append("| L7 TopK | L7TopKSelector |\n\n");
     }
 
     private void appendStrategyComparison(StringBuilder sb, EvalReport report) {

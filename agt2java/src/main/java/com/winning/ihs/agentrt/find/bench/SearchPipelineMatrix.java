@@ -12,11 +12,10 @@ import com.winning.ihs.agentrt.find.engine.L3InvertedIndex;
 import com.winning.ihs.agentrt.find.engine.L4Bm25Scorer;
 import com.winning.ihs.agentrt.find.engine.L4Scorer;
 import com.winning.ihs.agentrt.find.engine.L4WeightedFieldScorer;
-import com.winning.ihs.agentrt.find.engine.L6MergeStrategy;
-import com.winning.ihs.agentrt.find.engine.L7HeuristicReranker;
+import com.winning.ihs.agentrt.find.engine.L5MergeStrategy;
+import com.winning.ihs.agentrt.find.engine.L6HeuristicReranker;
 import com.winning.ihs.agentrt.find.engine.SearchDocument;
 import com.winning.ihs.agentrt.find.engine.SearchEngine;
-import com.winning.ihs.agentrt.find.engine.SearchPipeline;
 import com.winning.ihs.agentrt.find.engine.SearchResult;
 
 /**
@@ -111,7 +110,7 @@ public final class SearchPipelineMatrix {
         boolean useBm25 = id == PipelineId.P5 || id == PipelineId.P6 || id == PipelineId.P7;
         boolean useField = id != PipelineId.P5;
 
-        SearchPipeline.Builder pipeBuilder = SearchPipeline.builder()
+        SearchEngine.Builder pipeBuilder = SearchEngine.builder()
                 .tokenizer(tokenizer)
                 .indexRecallMode(indexMode)
                 .indexFallbackFullScan(true);
@@ -123,13 +122,13 @@ public final class SearchPipelineMatrix {
         }
 
         if (id == PipelineId.P6 || id == PipelineId.P7) {
-            pipeBuilder.mergeStrategy(L6MergeStrategy.RRF).mergeWeights(0.5, 0.5);
+            pipeBuilder.mergeStrategy(L5MergeStrategy.RRF).mergeWeights(0.5, 0.5);
         }
         if (id == PipelineId.P7) {
-            pipeBuilder.reranker(new L7HeuristicReranker()).rerankEnabled(true);
+            pipeBuilder.reranker(new L6HeuristicReranker()).rerankEnabled(true);
         }
 
-        SearchPipeline pipeline = pipeBuilder.build();
+        SearchEngine pipeline = pipeBuilder.build();
         L4Bm25Scorer bm25 = useBm25 ? new L4Bm25Scorer() : null;
         Holder<L3InvertedIndex> indexHolder = indexMode == IndexRecallMode.NONE ? null : new Holder<>();
 

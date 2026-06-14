@@ -9,28 +9,28 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * 启发式重排器 — 提取自 memory/L7Reranker 的逻辑。
+ * L6 启发式重排器 — 提取自 memory/Reranker 的逻辑。
  * <p>
  * 使用关键词重叠评分 + 内容长度惩罚对结果重排。
  */
-public class L7HeuristicReranker implements L7Reranker {
+public class L6HeuristicReranker implements L6Reranker {
 
     private final L4KeywordOverlapScorer overlapScorer;
     private final L1Tokenizer tokenizer;
 
-    public L7HeuristicReranker() {
+    public L6HeuristicReranker() {
         this(new L4KeywordOverlapScorer(), null);
     }
 
-    public L7HeuristicReranker(L4KeywordOverlapScorer overlapScorer) {
+    public L6HeuristicReranker(L4KeywordOverlapScorer overlapScorer) {
         this(overlapScorer, null);
     }
 
-    public L7HeuristicReranker(L1Tokenizer tokenizer) {
+    public L6HeuristicReranker(L1Tokenizer tokenizer) {
         this(new L4KeywordOverlapScorer(), tokenizer);
     }
 
-    public L7HeuristicReranker(L4KeywordOverlapScorer overlapScorer, L1Tokenizer tokenizer) {
+    public L6HeuristicReranker(L4KeywordOverlapScorer overlapScorer, L1Tokenizer tokenizer) {
         this.overlapScorer = overlapScorer;
         this.tokenizer = tokenizer;
     }

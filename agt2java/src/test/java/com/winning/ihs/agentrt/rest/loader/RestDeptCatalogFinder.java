@@ -9,7 +9,11 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 
-/** 从 catalog 中定位科室查询类接口 */
+/**
+ * 测试/集成测试专用 — 从 catalog 中定位科室查询类接口。
+ * <p>
+ * 供 {@link RestDeptCatalogFinderTest}、{@link RestDeptQueryViaCatalogIT} 使用，非生产 API。
+ */
 public final class RestDeptCatalogFinder {
 
     private static final List<String> DEFAULT_PARTITION_ORDER = List.of(

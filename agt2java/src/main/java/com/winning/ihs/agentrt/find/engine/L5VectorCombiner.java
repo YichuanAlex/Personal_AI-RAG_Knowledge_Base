@@ -1,13 +1,13 @@
 package com.winning.ihs.agentrt.find.engine;
 
 /**
- * 向量拼接工具 — 提取自 memory/MultimodalSearch。
+ * 向量拼接工具 — 提取自 memory/MultimodalSearch，属于 L5 合并阶段。
  * <p>
  * 将文本向量和图片向量拼接为多模态联合向量。
  */
-public final class L6VectorCombiner {
+public final class L5VectorCombiner {
 
-    private L6VectorCombiner() {}
+    private L5VectorCombiner() {}
 
     /**
      * 拼接文本向量 + 图片向量。

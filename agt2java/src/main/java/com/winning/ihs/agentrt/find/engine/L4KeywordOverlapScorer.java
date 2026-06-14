@@ -5,7 +5,7 @@ import com.winning.ihs.agentrt.find.engine.SearchDocument;
 import java.util.List;
 
 /**
- * 关键词重叠评分器 — 提取自 memory/L7Reranker 的启发式评分逻辑。
+ * 关键词重叠评分器 — 提取自 memory/Reranker 的启发式评分逻辑。
  * <p>
  * 评分 = 匹配词数 / 查询总词数，可选内容长度惩罚。
  */
@@ -54,7 +54,7 @@ public class L4KeywordOverlapScorer implements L4Scorer {
     }
 
     /**
-     * 按最低分数过滤 — 对应 L7Reranker.filterByScore()。
+     * 按最低分数过滤 — 对应 Reranker.filterByScore()。
      */
     public boolean passesThreshold(SearchDocument document, String query, List<String> tokens, double minScore) {
         return score(document, query, tokens) >= minScore;

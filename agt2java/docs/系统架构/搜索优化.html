@@ -140,35 +140,35 @@ h1{text-align:center;font-size:22px;margin-bottom:4px;color:#1a1a2e}
   </div>
 </div>
 
-<div class="flow-arrow"><div class="flow-arrow-inner"><span><span class="arrow-down">▼</span> <span class="write-flow">三路候选集各带分数 → L6 多路合并去重</span></span></div></div>
+<div class="flow-arrow"><div class="flow-arrow-inner"><span><span class="arrow-down">▼</span> <span class="write-flow">三路候选集各带分数 → L5 多路合并去重</span></span></div></div>
 
-<!-- L6 合并 -->
+<!-- L5 合并 -->
 <div class="layer l6">
-  <div class="layer-header">L6 · 合并去重 <span class="lbl">MergeStrategy — 跨路去重 + 分数融合</span></div>
+  <div class="layer-header">L5 · 合并去重 <span class="lbl">L5MergeStrategy — 跨路去重 + 分数融合</span></div>
   <div class="group">
-    <div class="canvas-wrap"><canvas id="c6" width="740" height="210"></canvas><div class="canvas-label">L6 Dedup & Fusion</div></div>
+    <div class="canvas-wrap"><canvas id="c6" width="740" height="210"></canvas><div class="canvas-label">L5 Dedup & Fusion</div></div>
     <div class="anim-desc">同 docId 多条 → 保留最高分；异路分数线性融合：finalScore = α·向量 + β·BM25 + γ·字段</div>
   </div>
 </div>
 
-<div class="flow-arrow"><div class="flow-arrow-inner"><span><span class="arrow-down">▼</span> <span class="write-flow">合并融合后 → L7 重排序（可选）</span></span></div></div>
+<div class="flow-arrow"><div class="flow-arrow-inner"><span><span class="arrow-down">▼</span> <span class="write-flow">合并融合后 → L6 重排序（可选）</span></span></div></div>
 
-<!-- L7 重排 -->
+<!-- L6 重排 -->
 <div class="layer l7">
-  <div class="layer-header">L7 · 重排序 <span class="lbl">HeuristicReranker — 关键词/时效/来源/置信度</span></div>
+  <div class="layer-header">L6 · 重排序 <span class="lbl">L6HeuristicReranker — 关键词/时效/来源/置信度</span></div>
   <div class="group">
-    <div class="canvas-wrap"><canvas id="c7" width="740" height="230"></canvas><div class="canvas-label">L7 Reranker</div></div>
+    <div class="canvas-wrap"><canvas id="c7" width="740" height="230"></canvas><div class="canvas-label">L6 Reranker</div></div>
     <div class="anim-desc">关键词命中加分 → 来源权重（官方>社区）→ 时效衰减 → 置信度衰减（记忆专有）→ 最终排序</div>
   </div>
 </div>
 
-<div class="flow-arrow"><div class="flow-arrow-inner"><span><span class="arrow-down">▼</span> <span class="write-flow">重排后 → L5 最终 TopK 截断（管道终点）</span></span></div></div>
+<div class="flow-arrow"><div class="flow-arrow-inner"><span><span class="arrow-down">▼</span> <span class="write-flow">重排后 → L7 最终 TopK 截断（管道终点）</span></span></div></div>
 
-<!-- L5 TopK -->
+<!-- L7 TopK -->
 <div class="layer l5">
-  <div class="layer-header">L5 · TopK 截断 <span class="lbl">管道终点 — 按域配置 topK + minScore 过滤</span></div>
+  <div class="layer-header">L7 · TopK 截断 <span class="lbl">L7TopKSelector — 按域配置 topK + minScore 过滤</span></div>
   <div class="group">
-    <div class="canvas-wrap"><canvas id="c5" width="740" height="200"></canvas><div class="canvas-label">L5 TopK Cutoff (final)</div></div>
+    <div class="canvas-wrap"><canvas id="c5" width="740" height="200"></canvas><div class="canvas-label">L7 TopK Cutoff (final)</div></div>
     <div class="anim-desc">按分数降序排列 → minScore 过滤低相关 → 取 topK（MCP=5, CLI=5, Memory=20, Skill=10）→ 返回最终 SearchResult[]</div>
   </div>
 </div>
@@ -199,8 +199,8 @@ h1{text-align:center;font-size:22px;margin-bottom:4px;color:#1a1a2e}
         <b>BM25</b> = IDF(qᵢ) × (f(k₁+1))/(f+k₁(1−b+b×|D|/avgdl))<br>
         <b>加权字段</b> = 名×5 + 别名×4 + 描述×2 + 正文×1<br>
         <b>关键词重叠</b> = |Q∩D| / |Q| × 稀有度加权<br>
-        <b>L6 融合</b> = α·向量 + β·BM25 + γ·字段<br>
-        <b>L7 重排</b> = 原分 + 关键词×0.3 + 来源×0.1 + 时效×0.1
+        <b>L5 融合</b> = α·向量 + β·BM25 + γ·字段<br>
+        <b>L6 重排</b> = 原分 + 关键词×0.3 + 来源×0.1 + 时效×0.1
       </div>
     </div>
   </div>
@@ -223,9 +223,9 @@ h1{text-align:center;font-size:22px;margin-bottom:4px;color:#1a1a2e}
         <div class="status-item status-done"><strong>✅ L2 扩展</strong>同义词+词形</div>
         <div class="status-item status-done"><strong>✅ L3 召回</strong>三路并行</div>
         <div class="status-item status-done"><strong>✅ L4 打分</strong>BM25/加权/关键词</div>
-        <div class="status-item status-done"><strong>✅ L5 TopK</strong>截断+minScore</div>
-        <div class="status-item status-done"><strong>✅ L6 合并</strong>去重+融合</div>
-        <div class="status-item status-done"><strong>✅ L7 重排</strong>HeuristicReranker</div>
+        <div class="status-item status-done"><strong>✅ L5 合并</strong>L5MergeStrategy</div>
+        <div class="status-item status-done"><strong>✅ L6 重排</strong>L6HeuristicReranker</div>
+        <div class="status-item status-done"><strong>✅ L7 TopK</strong>L7TopKSelector</div>
         <div class="status-item status-partial"><strong>⚠️ 统一门面</strong>双管道待整合</div>
         <div class="status-item status-todo"><strong>❌ 评测回归</strong>每域待建基线</div>
       </div>
@@ -241,8 +241,9 @@ h1{text-align:center;font-size:22px;margin-bottom:4px;color:#1a1a2e}
         find/engine/L2QueryExpander.java<br>
         find/engine/L3InvertedIndex.java · L3VectorIndex.java<br>
         find/engine/L4Bm25Scorer.java · L4WeightedFieldScorer.java<br>
-        find/engine/L6MergeStrategy.java<br>
-        find/engine/L7HeuristicReranker.java<br>
+        find/engine/L5MergeStrategy.java<br>
+        find/engine/L6HeuristicReranker.java<br>
+        find/engine/L7TopKSelector.java<br>
         core/memory/HybridSearchPipeline.java
       </div>
     </div>

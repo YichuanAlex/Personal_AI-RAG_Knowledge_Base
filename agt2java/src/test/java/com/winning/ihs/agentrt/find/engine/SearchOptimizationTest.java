@@ -15,7 +15,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * P0: L4WeightedFieldScorer 词边界匹配（替代子串 contains）
  * P1: SearchEngine 并发安全索引构建（volatile + double-checked locking）
  * P2: L2QueryExpander expandPhrases 单次调用（消除重复）
- * P2: L7HeuristicReranker 支持注入 L1Tokenizer（中文分词一致性）
+ * P2: L6HeuristicReranker 支持注入 L1Tokenizer（中文分词一致性）
  */
 class SearchOptimizationTest {
 
@@ -235,13 +235,13 @@ class SearchOptimizationTest {
     @Test
     void P2_reranker_withTokenizer_chineseQueryTokenizedCorrectly() {
         L1CompositeTokenizer tokenizer = L1CompositeTokenizer.defaultTokenizer();
-        L7HeuristicReranker rerankerWithTokenizer = new L7HeuristicReranker(tokenizer);
-        L7HeuristicReranker rerankerNoTokenizer = new L7HeuristicReranker();
+        L6HeuristicReranker rerankerWithTokenizer = new L6HeuristicReranker(tokenizer);
+        L6HeuristicReranker rerankerNoTokenizer = new L6HeuristicReranker();
 
         // 用 L4KeywordOverlapScorer(minTokenLength=2) 使中文短 token 也能匹配
         L4KeywordOverlapScorer overlapScorer2 = new L4KeywordOverlapScorer(2, 0, true);
-        L7HeuristicReranker rerankerWithTokenizerShortToken = new L7HeuristicReranker(overlapScorer2, tokenizer);
-        L7HeuristicReranker rerankerNoTokenizerShortToken = new L7HeuristicReranker(overlapScorer2);
+        L6HeuristicReranker rerankerWithTokenizerShortToken = new L6HeuristicReranker(overlapScorer2, tokenizer);
+        L6HeuristicReranker rerankerNoTokenizerShortToken = new L6HeuristicReranker(overlapScorer2);
 
         // 两个文档：一个更相关（含"股票k线"），一个不太相关（含"病人病历"）
         SearchDocument stockDoc = SearchDocument.of("stock",

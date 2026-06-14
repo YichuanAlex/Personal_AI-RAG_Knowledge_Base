@@ -5,9 +5,11 @@ import com.winning.ihs.agentrt.find.engine.SearchResult;
 import java.util.List;
 
 /**
- * 重排器接口 — 对搜索结果进行二次排序。
+ * L6 重排器接口 — 对搜索结果进行二次排序。
+ * <p>
+ * 位于 L5 合并之后、L7 TopK 之前。
  */
-public interface L7Reranker {
+public interface L6Reranker {
 
     /**
      * 对搜索结果重排序。

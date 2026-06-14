@@ -2,9 +2,9 @@ package com.winning.ihs.agentrt.find.engine;
 
 import com.winning.ihs.agentrt.find.engine.SearchDocument;
 import com.winning.ihs.agentrt.find.engine.SearchResult;
-import com.winning.ihs.agentrt.find.engine.L6VectorCombiner;
+import com.winning.ihs.agentrt.find.engine.L5VectorCombiner;
 import com.winning.ihs.agentrt.find.engine.ConfidenceDecay;
-import com.winning.ihs.agentrt.find.engine.L7HeuristicReranker;
+import com.winning.ihs.agentrt.find.engine.L6HeuristicReranker;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -24,7 +24,7 @@ class RerankAndMultimodalTest {
                 new SearchResult(doc1, 0.5)
         );
 
-        L7HeuristicReranker reranker = new L7HeuristicReranker();
+        L6HeuristicReranker reranker = new L6HeuristicReranker();
         List<SearchResult> reranked = reranker.rerank(input, "kline");
 
         assertThat(reranked).hasSize(2);
@@ -82,7 +82,7 @@ class RerankAndMultimodalTest {
     void vectorCombinerConcatenates() {
         float[] text = {1.0f, 2.0f};
         float[] image = {3.0f, 4.0f};
-        float[] combined = L6VectorCombiner.combine(text, image);
+        float[] combined = L5VectorCombiner.combine(text, image);
 
         assertThat(combined).containsExactly(1.0f, 2.0f, 3.0f, 4.0f);
     }
@@ -90,13 +90,13 @@ class RerankAndMultimodalTest {
     @Test
     void vectorCombinerHandlesNullImage() {
         float[] text = {1.0f, 2.0f};
-        float[] combined = L6VectorCombiner.combine(text, null);
+        float[] combined = L5VectorCombiner.combine(text, null);
         assertThat(combined).containsExactly(1.0f, 2.0f);
     }
 
     @Test
     void vectorCombinerEnrichContent() {
-        String enriched = L6VectorCombiner.enrichContent("main text", "attachment desc", null, "  ");
+        String enriched = L5VectorCombiner.enrichContent("main text", "attachment desc", null, "  ");
         assertThat(enriched).isEqualTo("main text | attachment desc");
     }
 }

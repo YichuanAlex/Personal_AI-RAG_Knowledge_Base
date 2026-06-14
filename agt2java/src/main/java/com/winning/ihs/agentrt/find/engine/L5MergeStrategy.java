@@ -5,9 +5,9 @@ import com.winning.ihs.agentrt.find.engine.SearchResult;
 import java.util.*;
 
 /**
- * 多路召回结果合并策略。
+ * 多路召回结果合并策略 — L5，紧接 L4 打分之后。
  */
-public enum L6MergeStrategy {
+public enum L5MergeStrategy {
 
     /**
      * 加权去重 — 按文档 id 去重，保留首次出现（通常向量路优先）。
