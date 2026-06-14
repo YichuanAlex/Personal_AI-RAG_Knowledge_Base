@@ -34,7 +34,6 @@ import com.winning.ihs.agentrt.tools.job.JobPauseTool;
 import com.winning.ihs.agentrt.tools.job.JobResumeTool;
 import com.winning.ihs.agentrt.tools.job.JobScheduleTool;
 import com.winning.ihs.agentrt.tools.job.JobToolSupport;
-import com.winning.ihs.agentrt.tools.mem.MemoryTool;
 import com.winning.ihs.agentrt.tools.mem.MemoryToolSupport;
 import com.winning.ihs.agentrt.tools.agent.TodoGetTool;
 import com.winning.ihs.agentrt.tools.agent.TodoAddTool;
@@ -127,15 +126,10 @@ public class ToolRegistry {
             log.info("Skip memory_* registration: memory.enabled=false");
             return;
         }
-        ToolCallback[] tcs = ToolCallbacks.from(new MemoryTool());
-        callbacks.add(new CallbackInvoke(tcs[0], MemoryTool.promptGet()));
-        callbacks.add(new CallbackInvoke(tcs[1], MemoryTool.promptAppend()));
-        callbacks.add(new CallbackInvoke(tcs[2], MemoryTool.promptWrite()));
-        callbacks.add(new CallbackInvoke(tcs[3], MemoryTool.promptSearch()));
-        callbacks.add(new CallbackInvoke(tcs[4], MemoryTool.promptList()));
-        callbacks.add(new CallbackInvoke(tcs[5], MemoryTool.promptDelete()));
-        callbacks.add(new CallbackInvoke(tcs[6], MemoryTool.promptValidate()));
-        log.info("Registered memory_* tools (memory.enabled=true)");
+        ToolCallback[] tcs = ToolCallbacks.from(new com.winning.ihs.agentrt.core.memory.tool.MemoryTools());
+        callbacks.add(new CallbackInvoke(tcs[0], com.winning.ihs.agentrt.core.memory.tool.MemoryTools.promptWrite()));
+        callbacks.add(new CallbackInvoke(tcs[1], com.winning.ihs.agentrt.core.memory.tool.MemoryTools.promptSearch()));
+        callbacks.add(new CallbackInvoke(tcs[2], com.winning.ihs.agentrt.core.memory.tool.MemoryTools.promptSessionSearch()));
     }
 
     // ---- 待办工具 ----

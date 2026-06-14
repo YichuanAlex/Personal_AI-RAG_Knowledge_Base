@@ -23,17 +23,14 @@ public class ConfidenceCalculator {
         double init = m.getConfidence() != null ? m.getConfidence() : 1.0;
         if (m.getUpdatedAt() == null) return init;
 
-        long ageMs = System.currentTimeMillis() - m.getUpdatedAt();
+        long ageMs = System.currentTimeMillis() - m.getUpdatedAt().toEpochMilli();
         double ageDays = ageMs / (24.0 * 60 * 60 * 1000);
 
         MemoryType type = m.getType();
-        double lambda = type != null ? type.getLambda() : MemoryType.PROJECT_FACT.getLambda();
+        double lambda = type != null ? type.decayLambda() : MemoryType.PROJECT_JOURNAL.decayLambda();
 
-        // lambdaDiscount: ACTIVE/FLUSH来源λ打50%折(衰减更慢), PASSIVE不打折
-        MemorySource source = MemorySource.fromString(m.getSource());
-        if (source != null && source.isLambdaDiscount()) {
-            lambda *= LAMBDA_DISCOUNT_FACTOR;
-        }
+        // lambdaDiscount: source-based lambda discounting removed (MemorySource deleted)
+        // Previously ACTIVE/FLUSH sources got 50% lambda discount; now all sources use base lambda.
 
         return init * Math.exp(-lambda * ageDays);
     }

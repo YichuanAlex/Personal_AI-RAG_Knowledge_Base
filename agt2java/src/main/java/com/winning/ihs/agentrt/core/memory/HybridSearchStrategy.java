@@ -6,7 +6,7 @@ import java.util.List;
 
 /**
  * Hybrid Search 策略接口 — 各搜索分支的统一契约。
- * 实现：PgVectorStrategy / Bm25Strategy / FileKeywordStrategy
+ * 实现：PgVectorStrategy / Bm25Strategy
  */
 public interface HybridSearchStrategy {
 

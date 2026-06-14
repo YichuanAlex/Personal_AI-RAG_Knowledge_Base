@@ -28,7 +28,7 @@ public class VectorTypeHandler implements TypeHandler<float[]> {
                 sb.append(parameter[j]);
             }
             sb.append("]");
-            ps.setString(i, sb.toString());
+            ps.setObject(i, sb.toString(), java.sql.Types.OTHER);
         }
     }
 

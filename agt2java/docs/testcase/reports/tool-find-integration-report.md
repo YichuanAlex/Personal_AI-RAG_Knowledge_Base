@@ -56,15 +56,15 @@ Jieba 分词 → L2 扩展 → L3 召回 → L4 场景 L4Scorer → L5 TopK
 
 | Strategy | Hit@1 | MRR | NDCG@K | ZeroRate | SearchScore | p95(ms) |
 |----------|-------|-----|--------|----------|-----------|--------|
-| CLI-P-OPT | 1.00 | 1.00 | 1.00 | 0.00 | **1.000** | 0.1 |
-| CLI-Legacy | 0.77 | 0.77 | 0.77 | 0.23 | **0.781** | 0.0 |
+| CLI-P-OPT | 1.00 | 1.00 | 1.00 | 0.00 | **1.000** | 0.0 |
+| CLI-Legacy | 0.92 | 0.92 | 0.92 | 0.08 | **0.927** | 0.0 |
 
 ### 提升幅度（P-OPT vs Legacy）
 
-- Hit@1: 0.77 → **1.00** (+23%)
-- MRR: 0.77 → **1.00**
-- 零结果率: 0.23 → **0.00**
-- SearchScore: 0.781 → **1.000**
+- Hit@1: 0.92 → **1.00** (+8%)
+- MRR: 0.92 → **1.00**
+- 零结果率: 0.08 → **0.00**
+- SearchScore: 0.927 → **1.000**
 
 ## 是否还需改进
 
@@ -91,14 +91,14 @@ Jieba 分词 → L2 扩展 → L3 召回 → L4 场景 L4Scorer → L5 TopK
 | Strategy | Hit@1 | MRR | NDCG@K | ZeroRate | SearchScore | p95(ms) |
 |----------|-------|-----|--------|----------|-----------|--------|
 | Skill-P-OPT | 1.00 | 1.00 | 1.00 | 0.00 | **1.000** | 0.0 |
-| Skill-Legacy | 0.75 | 0.77 | 0.78 | 0.00 | **0.801** | 0.0 |
+| Skill-Legacy | 0.79 | 0.80 | 0.81 | 0.00 | **0.829** | 0.0 |
 
 ### 提升幅度（P-OPT vs Legacy）
 
-- Hit@1: 0.75 → **1.00** (+25%)
-- MRR: 0.77 → **1.00**
+- Hit@1: 0.79 → **1.00** (+21%)
+- MRR: 0.80 → **1.00**
 - 零结果率: 0.00 → **0.00**
-- SearchScore: 0.801 → **1.000**
+- SearchScore: 0.829 → **1.000**
 
 ## 是否还需改进
 
@@ -111,7 +111,7 @@ Jieba 分词 → L2 扩展 → L3 召回 → L4 场景 L4Scorer → L5 TopK
 | 场景 | 数据源 | Legacy Hit@1 | P-OPT Hit@1 |
 |------|--------|-------------|-------------|
 | MCP | mcp.golden.yaml（算法回归） | 0.60 | **1.00** |
-| CLI | dgspace/system/tools | 0.77 | **1.00** |
-| Skill | dgspace agents skills | 0.75 | **1.00** |
+| CLI | dgspace/system/tools | 0.92 | **1.00** |
+| Skill | dgspace agents skills | 0.79 | **1.00** |
 
 REST 接入报告见 `rest-find-integration-report.md`。

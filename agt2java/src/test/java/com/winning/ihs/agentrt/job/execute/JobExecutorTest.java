@@ -36,7 +36,9 @@ class JobExecutorTest {
     void setUp() {
         properties = new JobProperties();
         properties.setInstanceId("test-node");
-        var registry = new JobHandlerRegistry(List.of(new MemoryDailyJobHandler() {
+        var registry = new JobHandlerRegistry(List.of(new JobHandler() {
+            @Override
+            public String handlerName() { return "memory.daily"; }
             @Override
             public JobResult execute(ExecutionContext ctx) {
                 return JobResult.success("ok");

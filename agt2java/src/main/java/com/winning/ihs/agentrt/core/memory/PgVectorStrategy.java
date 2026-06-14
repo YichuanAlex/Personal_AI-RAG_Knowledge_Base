@@ -28,18 +28,16 @@ public class PgVectorStrategy implements HybridSearchStrategy {
         if (queryVector == null || queryVector.length == 0) return List.of();
 
         String vectorStr = vectorToString(queryVector);
-        if (directory != null) {
-            return memoryMapper.searchByVector(directory, userId, vectorStr, maxResults);
-        }
-        String scope = scopedRead(opts);
+        // 统一使用 scoped 查询
+        String scope = (directory != null) ? directory : scopedRead(opts);
         return memoryMapper.searchByVectorScoped(userId, scope, vectorStr, maxResults);
     }
 
     static String scopedRead(HybridSearchOptions opts) {
         if (opts == null || opts.getWorkspaceScope() == null || opts.getWorkspaceScope().isBlank()) {
-            return MemoryWorkspaceScope.storageGlobal();
+            return MemoryWorkspaceScope.GLOBAL;
         }
-        return MemoryWorkspaceScope.normalize(opts.getWorkspaceScope());
+        return opts.getWorkspaceScope();
     }
 
     static String vectorToString(float[] vec) {

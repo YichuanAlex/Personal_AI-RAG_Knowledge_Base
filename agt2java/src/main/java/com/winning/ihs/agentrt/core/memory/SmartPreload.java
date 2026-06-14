@@ -24,15 +24,18 @@ public class SmartPreload {
             .collect(Collectors.toList());
     }
 
-    /** 去重 — 移除 alreadySurfaced 中已出现过的 path */
+    /** 去重 — 移除 alreadySurfaced 中已出现过的 id */
     public static List<Memory> dedup(List<Memory> candidates, List<String> alreadySurfaced) {
         if (alreadySurfaced == null || alreadySurfaced.isEmpty()) return candidates;
         return candidates.stream()
-            .filter(m -> !alreadySurfaced.contains(m.getPath()))
+            .filter(m -> {
+                String key = m.getId() != null ? m.getId().toString() : "";
+                return !alreadySurfaced.contains(key);
+            })
             .collect(Collectors.toList());
     }
 
-    /** 格式化注入 — 带 StaleValidator 标注 */
+    /** 格式化注入 */
     public static String format(List<Memory> entries) {
         return format(entries, Integer.MAX_VALUE);
     }
@@ -49,13 +52,12 @@ public class SmartPreload {
         int charBudget = tokenBudget * 3; // rough char-to-token ratio
 
         for (Memory m : entries) {
-            String type = m.getTypeString() != null ? m.getTypeString() : "PROJECT_FACT";
-            long ageMs = m.getUpdatedAt() != null ? System.currentTimeMillis() - m.getUpdatedAt() : 0;
-            long ageDays = ageMs / (24 * 60 * 60 * 1000);
+            String type = m.getMemoryType() != null ? m.getMemoryType() : "PROJECT_JOURNAL";
             double conf = ConfidenceCalculator.decay(m);
 
-            String annotation = StaleValidator.formatAnnotation(type, String.valueOf(ageDays), conf);
-            String entry = "- " + annotation + " [" + m.getPath() + "] " + m.getContent() + "\n";
+            String annotation = "[" + type + ", conf=" + String.format("%.2f", conf) + "]";
+            String scope = m.getWorkspaceScope() != null ? m.getWorkspaceScope() : "";
+            String entry = "- " + annotation + " [" + scope + "] " + m.getContent() + "\n";
 
             if (estimatedChars + entry.length() > charBudget) break;
             sb.append(entry);

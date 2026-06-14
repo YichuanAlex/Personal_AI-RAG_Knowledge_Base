@@ -18,7 +18,6 @@ import com.winning.ihs.agentrt.msg.core.MsgPartType;
 
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 /**
  * 轮次路由器 — 根据任务类型路由到对应分支执行。
@@ -26,10 +25,8 @@ import java.util.Set;
  */
 public class MainTurnRouter {
     private static final Logger log = LoggerFactory.getLogger(MainTurnRouter.class);
-    private final Set<String> memoryFlushedSessions;
 
-    public MainTurnRouter(Set<String> memoryFlushedSessions) {
-        this.memoryFlushedSessions = memoryFlushedSessions;
+    public MainTurnRouter() {
     }
 
     /** 根据任务类型路由到对应分支，无任务则执行正常轮次 */

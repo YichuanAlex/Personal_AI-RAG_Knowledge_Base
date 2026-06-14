@@ -9,10 +9,21 @@ import static org.assertj.core.api.Assertions.assertThat;
 class JobHandlerRegistryTest {
 
     @Test
-    void resolvesMemoryHandlers() {
+    void resolvesHandlers() {
+        // TODO: update for new memory API — MemoryDailyJobHandler/MemoryLongTermJobHandler removed
+        // Using stub handlers to test registry mechanics
         JobHandlerRegistry registry = new JobHandlerRegistry(
-                List.of(new MemoryDailyJobHandler(), new MemoryLongTermJobHandler()));
-        assertThat(registry.get("memory.daily")).isPresent();
-        assertThat(registry.get("memory.longTerm")).isPresent();
+                List.of(
+                    new JobHandler() {
+                        public String handlerName() { return "memory.extract"; }
+                        public JobResult execute(ExecutionContext ctx) { return JobResult.success("ok"); }
+                    },
+                    new JobHandler() {
+                        public String handlerName() { return "memory.maintain"; }
+                        public JobResult execute(ExecutionContext ctx) { return JobResult.success("ok"); }
+                    }
+                ));
+        assertThat(registry.get("memory.extract")).isPresent();
+        assertThat(registry.get("memory.maintain")).isPresent();
     }
 }

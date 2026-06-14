@@ -23,7 +23,6 @@ public class CompactionConfig {
     private boolean auto = true;
     private boolean prune = true;
     private boolean usePipeline = true;  // 是否使用新的五层压缩管道（灰度已结束，默认开启）
-    private MemoryFlushConfig memoryFlush = new MemoryFlushConfig();
 
     // ===== 溢出检测 =====
     private OverflowConfig overflow = new OverflowConfig();
@@ -60,9 +59,6 @@ public class CompactionConfig {
     public boolean isUsePipeline() { return usePipeline; }
     public void setUsePipeline(boolean usePipeline) { this.usePipeline = usePipeline; }
 
-    public MemoryFlushConfig getMemoryFlush() { return memoryFlush; }
-    public void setMemoryFlush(MemoryFlushConfig memoryFlush) { this.memoryFlush = memoryFlush; }
-
     public OverflowConfig getOverflow() { return overflow; }
     public void setOverflow(OverflowConfig overflow) { this.overflow = overflow; }
 
@@ -88,13 +84,6 @@ public class CompactionConfig {
     public void setQuality(QualityConfig quality) { this.quality = quality; }
 
     // ===== 嵌套配置类 =====
-
-    /** 内存刷盘子配置 */
-    public static class MemoryFlushConfig {
-        private boolean enabled = false;
-        public boolean isEnabled() { return enabled; }
-        public void setEnabled(boolean enabled) { this.enabled = enabled; }
-    }
 
     /** 溢出检测阈值配置 — 控制入口 A/B 的触发条件 */
     public static class OverflowConfig {
