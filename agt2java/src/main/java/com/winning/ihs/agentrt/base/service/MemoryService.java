@@ -144,9 +144,24 @@ public class MemoryService {
 
     public List<Memory> loadForPreload(String userId, String scope, String query) {
         float[] queryVector = generateEmbedding(query);
-        if (queryVector == null || queryVector.length == 0) return Collections.emptyList();
+        List<Memory> vectorResults;
 
-        List<Memory> vectorResults = store.searchByVector(userId, scope, queryVector, config.getPreload().getMaxEntries() * 2);
+        if (queryVector != null && queryVector.length > 0) {
+            vectorResults = store.searchByVector(userId, scope, queryVector, config.getPreload().getMaxEntries() * 2);
+        } else {
+            // 降级：向量不可用时使用文本搜索
+            log.info("Embedding unavailable for preload, falling back to text search");
+            vectorResults = store.searchByText(userId, scope, query, config.getPreload().getMaxEntries() * 2);
+        }
+
+        // 向量搜索结果为空时也降级到文本搜索
+        if (vectorResults.isEmpty() && (queryVector != null && queryVector.length > 0)) {
+            List<Memory> textResults = store.searchByText(userId, scope, query, config.getPreload().getMaxEntries() * 2);
+            if (!textResults.isEmpty()) {
+                log.debug("Vector search returned empty, using text search results");
+                vectorResults = textResults;
+            }
+        }
 
         List<Memory> longTerm = vectorResults.stream()
             .filter(m -> m.getType() != null && m.getType().isLongTerm())
@@ -179,11 +194,26 @@ public class MemoryService {
 
     public List<Memory> search(String userId, String scope, String query,
                                List<MemoryType> types, boolean includeArchived, int limit) {
+        List<Memory> results;
         float[] queryVector = generateEmbedding(query);
-        if (queryVector == null || queryVector.length == 0) return Collections.emptyList();
 
-        List<MemoryType> effectiveTypes = types != null && !types.isEmpty() ? types : List.of(MemoryType.values());
-        List<Memory> results = store.searchFiltered(userId, scope, queryVector, effectiveTypes, includeArchived, limit);
+        if (queryVector != null && queryVector.length > 0) {
+            List<MemoryType> effectiveTypes = types != null && !types.isEmpty() ? types : List.of(MemoryType.values());
+            results = store.searchFiltered(userId, scope, queryVector, effectiveTypes, includeArchived, limit);
+
+            // 向量搜索无结果时降级到文本搜索
+            if (results.isEmpty()) {
+                List<Memory> textResults = store.searchByText(userId, scope, query, limit);
+                if (!textResults.isEmpty()) {
+                    log.debug("Vector search returned empty, falling back to text search");
+                    results = textResults;
+                }
+            }
+        } else {
+            // 降级：向量不可用时直接使用文本搜索
+            log.info("Embedding unavailable for search, falling back to text search");
+            results = store.searchByText(userId, scope, query, limit);
+        }
 
         if (!results.isEmpty()) {
             touchAccessed(results.stream().map(Memory::getId).toList());

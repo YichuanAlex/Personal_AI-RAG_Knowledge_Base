@@ -118,8 +118,7 @@ public class PgMemoryStore implements MemoryStore {
     @Override
     public void touchAccessed(List<Long> ids) {
         if (ids == null || ids.isEmpty()) return;
-        String idsCsv = ids.stream().map(String::valueOf).collect(Collectors.joining(","));
-        mapper.touchAccessed(idsCsv);
+        mapper.touchAccessed(ids);
     }
 
     @Override

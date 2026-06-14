@@ -154,11 +154,16 @@ public interface MemoryMapper {
     @Update("UPDATE agentrt_memory SET status = 'ARCHIVED', updated_at = now() WHERE id = #{id}")
     void archiveById(@Param("id") Long id);
 
-    @Update("""
-        UPDATE agentrt_memory SET updated_at = now(), confidence = LEAST(confidence + 0.01, 1.0)
-        WHERE id IN (${ids})
-        """)
-    void touchAccessed(@Param("ids") String ids);
+    @Update({
+        "<script>",
+        "UPDATE agentrt_memory SET updated_at = now(), confidence = LEAST(confidence + 0.01, 1.0)",
+        "WHERE id IN",
+        "<foreach item='id' collection='ids' open='(' separator=',' close=')'>",
+        "#{id}",
+        "</foreach>",
+        "</script>"
+    })
+    void touchAccessed(@Param("ids") List<Long> ids);
 
     // --- 短期记忆（沉淀用） ---
 
