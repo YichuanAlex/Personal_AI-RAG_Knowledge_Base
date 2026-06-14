@@ -217,6 +217,9 @@ export function dockBadgeText(todos: Todo[]): string {
   return `0/${total}`
 }
 
+/** Plan 模式下 Dock 折叠标题：禁止展示「当前执行项」语义 */
+export const PLAN_MODE_DOCK_BLOCKED_TITLE = "Plan 模式下，任务无法执行"
+
 /** Dock 主标题：展示当前待办正文（截断），而非泛化步数文案 */
 export function dockHeaderTitle(todos: Todo[], maxLen = 48): string {
   const { allDone, active } = executionStepSummary(todos)
@@ -228,6 +231,17 @@ export function dockHeaderTitle(todos: Todo[], maxLen = 48): string {
     inProg ??
     todos.find((t) => !isTodoCompleted(t) && normalizeTodoStatus(t) !== "cancelled")
   return truncateTodoContent(next?.content, maxLen) || "待办列表"
+}
+
+/** Plan 智能体下 Dock 主标题：仅展示规划态提示，不暴露第一条待办正文。 */
+export function dockHeaderTitleForView(
+  todos: Todo[],
+  options?: { isPlanAgent?: boolean; maxLen?: number },
+): string {
+  if (options?.isPlanAgent) {
+    return PLAN_MODE_DOCK_BLOCKED_TITLE
+  }
+  return dockHeaderTitle(todos, options?.maxLen)
 }
 
 /** @deprecated 保留兼容；新 UI 请用 dockBadgeText + dockHeaderTitle */

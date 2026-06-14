@@ -8,8 +8,10 @@ import com.winning.ihs.agentrt.sess.content.PlanTransitionStore;
 import com.winning.ihs.agentrt.sess.content.SessionTodo;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -36,6 +38,34 @@ public final class PlanTurnGuard {
     private static final Pattern EXPLICIT_TODO_ADD = Pattern.compile(
             "(只调用\\s*todo_add|only\\s+call\\s+todo_add|call\\s+todo_add\\s+once)",
             Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
+
+    private static final Pattern TODO_GENERATION_COUNT = Pattern.compile(
+            "(\\d+|[一二两三四五六七八九十]+)\\s*(?:个|条|项)?\\s*待办",
+            Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
+
+    private static final Pattern TODO_GENERATION_COUNT_EN = Pattern.compile(
+            "(?:generate|create|make)\\s+(\\d+|one|two|three|four|five|six|seven|eight|nine|ten)\\s+(?:todo|task)s?",
+            Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
+
+    private static final Map<String, Integer> CN_COUNT = new HashMap<>();
+
+    static {
+        CN_COUNT.put("一", 1);
+        CN_COUNT.put("二", 2);
+        CN_COUNT.put("两", 2);
+        CN_COUNT.put("三", 3);
+        CN_COUNT.put("四", 4);
+        CN_COUNT.put("五", 5);
+        CN_COUNT.put("六", 6);
+        CN_COUNT.put("七", 7);
+        CN_COUNT.put("八", 8);
+        CN_COUNT.put("九", 9);
+        CN_COUNT.put("十", 10);
+    }
+
+    private static final Map<String, Integer> EN_COUNT = Map.of(
+            "one", 1, "two", 2, "three", 3, "four", 4, "five", 5,
+            "six", 6, "seven", 7, "eight", 8, "nine", 9, "ten", 10);
 
     private static final Pattern NON_TASK_TURN = Pattern.compile(
             "^(你好|您好|嗨|hi|hello|hey|谢谢|感谢|好的|ok|okay|嗯|行|收到|继续|知道了|明白了|没问题|"
@@ -204,6 +234,89 @@ public final class PlanTurnGuard {
         return !missingTodoContents(sessionId, expected).isEmpty();
     }
 
+    /** 用户要求「生成 N 个待办」但未给出具体条目时，解析目标数量。 */
+    public static int parseRequestedTodoCount(String userText) {
+        if (userText == null || userText.isBlank()) {
+            return 0;
+        }
+        Matcher matcher = TODO_GENERATION_COUNT.matcher(userText);
+        if (matcher.find()) {
+            return parseCountToken(matcher.group(1));
+        }
+        matcher = TODO_GENERATION_COUNT_EN.matcher(userText);
+        if (matcher.find()) {
+            return parseCountToken(matcher.group(1));
+        }
+        return 0;
+    }
+
+    public static boolean isTodoGenerationRequest(String userText) {
+        return parseRequestedTodoCount(userText) > 0;
+    }
+
+    static int parseCountToken(String token) {
+        if (token == null || token.isBlank()) {
+            return 0;
+        }
+        String trimmed = token.strip();
+        try {
+            int value = Integer.parseInt(trimmed);
+            return value > 0 ? value : 0;
+        } catch (NumberFormatException ignored) {
+            Integer cn = CN_COUNT.get(trimmed);
+            if (cn != null) {
+                return cn;
+            }
+            Integer en = EN_COUNT.get(trimmed.toLowerCase());
+            return en != null ? en : 0;
+        }
+    }
+
+    static int countActiveTodos(String sessionId) {
+        List<SessionTodo.Info> todos = SessionTodo.get(sessionId);
+        if (todos == null || todos.isEmpty()) {
+            return 0;
+        }
+        int count = 0;
+        for (SessionTodo.Info todo : todos) {
+            if (todo == null) {
+                continue;
+            }
+            String status = todo.getStatus() != null ? todo.getStatus().trim().toLowerCase() : "pending";
+            if (!"cancelled".equals(status)) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    public static boolean needsTodoGenerationFallback(String sessionId, String userText) {
+        int requested = parseRequestedTodoCount(userText);
+        if (requested <= 0) {
+            return false;
+        }
+        return countActiveTodos(sessionId) < requested;
+    }
+
+    /** 手动 Plan：模型未 todo_add 时，按「生成 N 个待办」写入占位 pending 条目。 */
+    public static boolean applyTodoGenerationFallback(String sessionId, String userText) {
+        if (!needsTodoGenerationFallback(sessionId, userText)) {
+            return false;
+        }
+        int requested = parseRequestedTodoCount(userText);
+        int existing = countActiveTodos(sessionId);
+        List<SessionTodo.Info> items = new ArrayList<>();
+        for (int i = existing + 1; i <= requested; i++) {
+            SessionTodo.Info info = new SessionTodo.Info("待办项 " + i);
+            info.setStatus("pending");
+            info.setPriority("medium");
+            info.setSource("plan");
+            items.add(info);
+        }
+        SessionTodo.add(sessionId, items);
+        return true;
+    }
+
     /** plan_enter 链：模型未 todo_add 时，按原始诉求直接写入 pending 待办。 */
     public static boolean applyPlanEnterTodoFallback(String sessionId) {
         if (!needsPlanEnterTodoFallback(sessionId)) {
@@ -323,13 +436,17 @@ public final class PlanTurnGuard {
     }
 
     /** 模型试图以纯文本结束本轮且尚未 todo_add → 注入提醒继续推理。 */
-    public static boolean shouldNudgeForTodoWrite(String agentName, String userText,
+    public static boolean shouldNudgeForTodoWrite(String sessionId, String agentName, String userText,
                                                   ChatMessage assistantMessage,
                                                   boolean suspended, int nudgeCount) {
         if (!isPlanAgent(agentName) || suspended || nudgeCount >= MAX_TODO_NUDGES_PER_TURN) return false;
         if (isConversationalOnly(userText)) return false;
         if (hasSuccessfulTodoWrite(assistantMessage)) return false;
         if (isRepetitiveTextOutput(assistantMessage)) return false;
+        if (sessionId != null && isTodoGenerationRequest(userText)
+                && !needsTodoGenerationFallback(sessionId, userText)) {
+            return false;
+        }
         return true;
     }
 

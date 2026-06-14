@@ -169,8 +169,9 @@ public class SessionProcessor {
                 String userText = latestUserText(sessionId);
                 String rememberedOriginAgent = PlanTransitionStore.peekOriginAgent(sessionId);
                 boolean enteredViaPlanEnter = rememberedOriginAgent != null && !rememberedOriginAgent.isBlank();
-                if (enteredViaPlanEnter && PlanTurnGuard.shouldNudgeForTodoWrite(
-                        agentName, userText, ctx.getAssistantMessage(), ctx.isSuspended(),
+                if (PlanTurnGuard.isPlanAgent(agentName)
+                        && PlanTurnGuard.shouldNudgeForTodoWrite(
+                        sessionId, agentName, userText, ctx.getAssistantMessage(), ctx.isSuspended(),
                         ctx.getPlanTodoNudgeCount())) {
                     String lang = AgentRTProp.INSTANCE.getLanguage() == null ? "en" : AgentRTProp.INSTANCE.getLanguage();
                     ctx.incrementPlanTodoNudgeCount();
@@ -194,6 +195,15 @@ public class SessionProcessor {
                     ctx.setNudgeMessage(new SystemMessage(
                             PlanTurnGuard.planExitAfterTodoReminder(lang, enterRequest)));
                     continue;
+                }
+                if (PlanTurnGuard.isPlanAgent(agentName)
+                        && !PlanTurnGuard.hasSuccessfulTodoWrite(ctx.getAssistantMessage())
+                        && !PlanTurnGuard.isConversationalOnly(userText)
+                        && PlanTurnGuard.applyTodoGenerationFallback(sessionId, userText)) {
+                    log.info("Plan todo generation fallback wrote todos for session {}", sessionId);
+                    appendPlanTodoSummaryTextIfMissing(ctx);
+                    ctx.getAssistantMessage().getInfo().setFinish("end-turn");
+                    return AfterLoopHandler.run(ctx);
                 }
 
                 ctx.getAssistantMessage().getInfo().setFinish("end-turn");

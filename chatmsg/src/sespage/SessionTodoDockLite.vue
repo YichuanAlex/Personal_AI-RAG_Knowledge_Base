@@ -4,9 +4,7 @@ import type { Todo } from "../shared/sdk"
 import {
   isTodoCompleted,
   normalizeTodoStatus,
-  dockBadgeText,
-  dockHeaderTitle,
-  truncateTodoContent,
+  dockHeaderTitleForView,
   executionStepSummary,
 } from "../session/sessionTodoUiState"
 import { useTodoOrchestratorView } from "../session/useTodoOrchestratorView"
@@ -27,7 +25,6 @@ const {
   showContinue,
   executeDisabled,
   isCurrentAgentPlan: _isCurrentAgentPlan,
-  isOrchestratorRunning,
   headerTitle,
   badgeText,
   summary,
@@ -45,7 +42,16 @@ const {
 // 覆盖 isCurrentAgentPlan（允许宿主传入）
 const isPlan = computed(() => props.isCurrentAgentPlan ?? _isCurrentAgentPlan.value)
 
-const showHeaderExecute = computed(() => showExecuteAll.value || showContinue.value)
+const displayHeaderTitle = computed(() => {
+  if (isPlan.value) {
+    return dockHeaderTitleForView(todos.value, { isPlanAgent: true })
+  }
+  return headerTitle.value
+})
+
+const showHeaderExecute = computed(
+  () => !isPlan.value && (showExecuteAll.value || showContinue.value),
+)
 
 function onExecuteAll() {
   startOrchestrate("ALL")
@@ -53,10 +59,6 @@ function onExecuteAll() {
 
 function onContinue() {
   resumeOrchestrate()
-}
-
-function onStop() {
-  pauseOrchestrate()
 }
 
 // 冷启动时恢复编排器状态
@@ -89,11 +91,11 @@ defineExpose({
         <span
           class="session-todo-dock-lite__title"
           :data-warn="isPlan ? '' : undefined"
-        >{{ headerTitle }}</span>
+        >{{ displayHeaderTitle }}</span>
         <span class="session-todo-dock-lite__arrow">{{ collapsed ? "▾" : "▴" }}</span>
       </button>
       <div
-          v-if="showHeaderExecute || isOrchestratorRunning"
+          v-if="showHeaderExecute"
           class="session-todo-dock-lite__header-actions"
           @click.stop
           @mousedown.stop
@@ -115,14 +117,6 @@ defineExpose({
             @click="onContinue()"
           >
             继续执行
-          </button>
-          <button
-            v-if="isOrchestratorRunning"
-            type="button"
-            class="session-todo-dock-lite__btn session-todo-dock-lite__btn--default"
-            @click="onStop()"
-          >
-            暂停
           </button>
         </div>
     </div>

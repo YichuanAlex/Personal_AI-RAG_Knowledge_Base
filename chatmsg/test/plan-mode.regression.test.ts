@@ -3,6 +3,8 @@ import {
   dockProgressTitle,
   dockBadgeText,
   dockHeaderTitle,
+  dockHeaderTitleForView,
+  PLAN_MODE_DOCK_BLOCKED_TITLE,
   executionStepSummary,
   getSessionTodosForUi,
   isTodoFinalReportPhase,
@@ -71,6 +73,22 @@ describe("sessionTodoUiState — 3/3 completion consistency", () => {
     setPersistedSessionTodos(sid, [todo("1", "completed"), todo("2", "completed")])
     const store = { todo: { [sid]: [] as Todo[] } }
     expect(getSessionTodosForUi(store, sid)).toEqual([])
+  })
+})
+
+describe("sessionTodoUiState — plan mode dock title", () => {
+  function todo(id: string, status: Todo["status"], content?: string): Todo {
+    return { id, content: content ?? `task-${id}`, status, source: "plan" }
+  }
+
+  test("plan agent uses blocked title instead of first todo content", () => {
+    const todos = [
+      todo("1", "pending", "查看并分析 workspace 中 inverted-index-demo.html 的当前内容"),
+      todo("2", "pending", "第二条待办"),
+      todo("3", "pending", "第三条待办"),
+    ]
+    expect(dockHeaderTitle(todos)).toContain("inverted-index-demo")
+    expect(dockHeaderTitleForView(todos, { isPlanAgent: true })).toBe(PLAN_MODE_DOCK_BLOCKED_TITLE)
   })
 })
 

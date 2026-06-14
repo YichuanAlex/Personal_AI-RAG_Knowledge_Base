@@ -90,12 +90,23 @@ public class TurnGuardRunner {
             }
         }
         if (PlanTurnGuard.isPlanAgent(planAgentKey)
-                && enteredViaPlanEnter
                 && !ctx.isSuspended()
                 && result != AfterLoopResult.SUSPEND
                 && !PlanTurnGuard.isConversationalOnly(userText)
                 && !PlanTurnGuard.hasSuccessfulTodoWrite(assistantMessage)
-                && ctx.getPlanTodoNudgeCount() < PlanTurnGuard.maxTodoNudgesPerTurn()) {
+                && PlanTurnGuard.applyTodoGenerationFallback(sessionId, userText)) {
+            log.info("Plan todo generation fallback completed for session {}", sessionId);
+            assistantMessage.getInfo().setFinish("end-turn");
+            return new GuardResult(AfterLoopResult.CONTINUE);
+        }
+        if (PlanTurnGuard.isPlanAgent(planAgentKey)
+                && !ctx.isSuspended()
+                && result != AfterLoopResult.SUSPEND
+                && !PlanTurnGuard.isConversationalOnly(userText)
+                && !PlanTurnGuard.hasSuccessfulTodoWrite(assistantMessage)
+                && PlanTurnGuard.shouldNudgeForTodoWrite(
+                        sessionId, planAgentKey, userText, assistantMessage, ctx.isSuspended(),
+                        ctx.getPlanTodoNudgeCount())) {
             String lang = AgentRTProp.INSTANCE.getLanguage() == null ? "en" : AgentRTProp.INSTANCE.getLanguage();
             log.info("Plan turn missing todo_add for session {}, running one finalize pass (nudgeCount={})",
                     sessionId, ctx.getPlanTodoNudgeCount());
