@@ -31,12 +31,6 @@ class ExtendedConfigBinder {
         if (compMap == null) return;
         if (compMap.get("auto") instanceof Boolean b) props.getCompaction().setAuto(b);
         if (compMap.get("prune") instanceof Boolean b) props.getCompaction().setPrune(b);
-        // 兼容驼峰、下划线、连字符三种键名格式
-        // （properties 路径中间段不做 kebab→snake 转换，如 agentrt.compaction.memory-flush.* 的段名原样为 "memory-flush"）
-        Map<String, Object> flushMap = sectionMap(compMap, "memoryFlush", "memory_flush", "memory-flush");
-        if (flushMap != null && flushMap.get("enabled") instanceof Boolean b) {
-            props.getCompaction().getMemoryFlush().setEnabled(b);
-        }
         // usePipeline 开关
         if (compMap.get("usePipeline") instanceof Boolean b) props.getCompaction().setUsePipeline(b);
         else if (compMap.get("use_pipeline") instanceof Boolean b) props.getCompaction().setUsePipeline(b);

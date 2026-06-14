@@ -22,7 +22,6 @@ import java.util.concurrent.atomic.AtomicBoolean;
 public class MainLoopRunner {
     private static final Logger log = LoggerFactory.getLogger(MainLoopRunner.class);
     private final Map<String, PromptStateEntry> promptStates = new ConcurrentHashMap<>();
-    private final Set<String> memoryFlushedSessions = ConcurrentHashMap.newKeySet();
 
     /** 请求中止会话推理 — 委托 AbortControl */
     public void requestAbort(String sessionId) {
@@ -65,7 +64,7 @@ public class MainLoopRunner {
             if (pendingUserMsg != null) {
                 addPendingUserMessage(sessionId, pendingUserMsg);
             }
-            MainTurnRouter turnRouter = new MainTurnRouter(memoryFlushedSessions);
+            MainTurnRouter turnRouter = new MainTurnRouter();
             LoopIterExecutor iterExecutor = new LoopIterExecutor(turnRouter);
             int step = 0;
             while (true) {
