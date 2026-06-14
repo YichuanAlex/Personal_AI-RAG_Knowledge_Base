@@ -19,8 +19,8 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 class RestAuthProviderLoginIT {
 
-    /** winex-base 隧道本地端口，对应 application.yml loginUrl 的内网地址 */
-    private static final String TUNNEL_LOGIN_URL = "http://127.0.0.1:8094/base";
+    /** winex-base 隧道本地端口 */
+    private static final String TUNNEL_LOGIN_URL = "http://127.0.0.1:8094";
     private static final int TUNNEL_PORT = 8094;
 
     private String savedLoginUrl;
@@ -82,7 +82,7 @@ class RestAuthProviderLoginIT {
         assertThat(auth.isEnabled()).isTrue();
         assertThat(auth.isAutoLogin()).isTrue();
         // local profile 将 loginUrl 覆盖为 winex-base 隧道
-        assertThat(auth.getLoginUrl()).isEqualTo("http://127.0.0.1:8094/base");
+        assertThat(auth.getLoginUrl()).isEqualTo("http://127.0.0.1:8094");
         assertThat(auth.getUsername()).isEqualTo("cs004");
         assertThat(auth.getPassword()).isEqualTo("1");
         assertThat(auth.isPlaintextCredentials()).isTrue();

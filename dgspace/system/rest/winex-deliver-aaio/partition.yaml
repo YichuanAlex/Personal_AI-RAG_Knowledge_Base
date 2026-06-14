@@ -1,0 +1,11 @@
+apiVersion: agentrt.rest-partition/v1
+code: winex-deliver-aaio
+regFrom: winex-deliver-aaio
+instanceSerials: [1, 70]
+gatewayPrefix: ""
+swaggerPath: /v2/api-docs
+summary: ""
+enabled: false
+consulServices:
+  - winex-deliver-aaio
+  - winning-deliver-magic-api

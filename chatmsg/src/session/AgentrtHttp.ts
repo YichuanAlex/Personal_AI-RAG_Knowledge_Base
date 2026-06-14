@@ -59,7 +59,7 @@ export function readAgentrtUserIdFromEnv(): string {
   return strip(env.VITE_AGENTRT_USER_ID) ?? ""
 }
 
-/** REST auth 模拟登录默认值（从 .env.development 读取，前端登录弹窗初始值） */
+  /** REST auth 模拟登录默认值（loginUrl 为 WiNEX host 根，不含 /base） */
 export interface RestAuthDefaults {
   loginUrl: string
   username: string

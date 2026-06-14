@@ -33,7 +33,7 @@ class RestDeptCatalogFinderTest {
         var partition = partitions.get("winning-winex-encounter-basic-aaio");
         assertThat(partition).isNotNull();
         String url = RestGatewayUrlBuilder.buildForPartition(
-                "http://172.16.7.105/base",
+                "http://172.16.7.105",
                 partition,
                 "/api/v1/app_encounter_schedule/dept_list_by_schedule_empl_auth/query/by_example");
         assertThat(url).isEqualTo(

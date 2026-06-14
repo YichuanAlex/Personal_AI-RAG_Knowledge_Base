@@ -28,10 +28,7 @@ public final class RestAuthLoginClient {
     public record LoginResult(String accessToken, Integer expiresIn, String userCode) {}
 
     public static LoginResult login(RestAuthConfig auth) throws Exception {
-        String base = auth.getLoginUrl().endsWith("/")
-                ? auth.getLoginUrl().substring(0, auth.getLoginUrl().length() - 1)
-                : auth.getLoginUrl();
-        String url = base + LOGIN_PATH;
+        String url = RestGatewayUrlBuilder.resolvePortalBase(auth.getLoginUrl()) + LOGIN_PATH;
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("username", WinexAuthEncryptor.resolveUsername(auth.getUsername(), auth.isPlaintextCredentials()));
         body.put("password", WinexAuthEncryptor.resolvePassword(auth.getPassword(), auth.isPlaintextCredentials()));

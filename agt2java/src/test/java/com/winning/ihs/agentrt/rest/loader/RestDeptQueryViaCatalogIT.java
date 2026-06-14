@@ -62,7 +62,7 @@ class RestDeptQueryViaCatalogIT {
         auth.setEnabled(true);
         auth.setAutoLogin(true);
         auth.setPlaintextCredentials(true);
-        auth.setLoginUrl("http://" + WINEX_HOST + "/base");
+        auth.setLoginUrl("http://" + WINEX_HOST);
         auth.setUsername("cs004");
         auth.setPassword("1");
         auth.setCurrentOrgId("993798");

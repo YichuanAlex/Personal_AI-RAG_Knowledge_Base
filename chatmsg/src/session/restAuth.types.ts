@@ -2,7 +2,7 @@
 export interface RestAuthBootstrap {
   /** Winex 已有 access_token（优先于凭据登录） */
   bearerToken?: string
-  /** confusion_login 网关地址 */
+  /** WiNEX host 根地址，如 http://172.17.1.102（Portal /base 由后端自动拼接） */
   loginUrl?: string
   username?: string
   password?: string

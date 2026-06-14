@@ -4,10 +4,44 @@ import com.winning.ihs.agentrt.rest.model.RestPartition;
 
 import java.util.Optional;
 
-/** 拼接 winex 网关 URL：{host}{gatewayPrefix}{apiPath}（gateway 与 /base 同级，不含 loginUrl 的 /base 段） */
+/**
+ * WiNEX URL 拼接：loginUrl 配置为 host 根（{@code http://host}），Portal 接口经 {@link #resolvePortalBase} 挂 /base。
+ */
 public final class RestGatewayUrlBuilder {
 
+    private static final String PORTAL_BASE_SUFFIX = "/base";
+
     private RestGatewayUrlBuilder() {}
+
+    /** 规范化 loginUrl：去空白、去尾斜杠、修正 {@code http:///host} 三斜杠。 */
+    public static String normalizeLoginUrl(String loginUrl) {
+        if (loginUrl == null) {
+            return "";
+        }
+        String trimmed = loginUrl.trim();
+        if (trimmed.isEmpty()) {
+            return "";
+        }
+        return trimmed.replaceFirst("^(https?):///+", "$1://");
+    }
+
+    /** host 根地址；兼容旧配置 {@code http://host/base}。 */
+    public static String resolveHostRoot(String loginUrl) {
+        String base = trimTrailingSlash(normalizeLoginUrl(loginUrl));
+        if (base.endsWith(PORTAL_BASE_SUFFIX)) {
+            return base.substring(0, base.length() - PORTAL_BASE_SUFFIX.length());
+        }
+        return base;
+    }
+
+    /** Portal 入口根（confusion_login、get_information 等）：{@code {host}/base}。 */
+    public static String resolvePortalBase(String loginUrl) {
+        String hostRoot = resolveHostRoot(loginUrl);
+        if (hostRoot.isEmpty()) {
+            return "";
+        }
+        return hostRoot + PORTAL_BASE_SUFFIX;
+    }
 
     public static String build(String hostRoot, String gatewayPrefix, String apiPath) {
         String root = trimTrailingSlash(hostRoot);
@@ -19,9 +53,9 @@ public final class RestGatewayUrlBuilder {
         return root + prefix + path;
     }
 
-    /** loginUrl 形如 http://host/base 时，网关前缀挂在 host 根路径下 */
+    /** 业务网关 URL：gateway 与 /base 同级，挂在 host 根下。 */
     public static String buildFromLoginUrl(String loginUrl, String gatewayPrefix, String apiPath) {
-        return build(stripLoginBaseSuffix(loginUrl), gatewayPrefix, apiPath);
+        return build(resolveHostRoot(loginUrl), gatewayPrefix, apiPath);
     }
 
     public static String buildForPartition(String loginUrl, RestPartition partition, String apiPath) {
@@ -36,20 +70,12 @@ public final class RestGatewayUrlBuilder {
         }
         if (prefix.isBlank()) {
             Optional<String> inferred = RestGatewayResolver.resolveBaseUrl(
-                    stripLoginBaseSuffix(loginUrl), apiPath);
+                    resolveHostRoot(loginUrl), apiPath);
             if (inferred.isPresent()) {
                 return trimTrailingSlash(inferred.get()) + (apiPath.startsWith("/") ? apiPath : "/" + apiPath);
             }
         }
         return buildFromLoginUrl(loginUrl, prefix, apiPath);
-    }
-
-    static String stripLoginBaseSuffix(String loginUrl) {
-        String base = trimTrailingSlash(loginUrl);
-        if (base.endsWith("/base")) {
-            return base.substring(0, base.length() - "/base".length());
-        }
-        return base;
     }
 
     private static String normalizePrefix(String gatewayPrefix) {

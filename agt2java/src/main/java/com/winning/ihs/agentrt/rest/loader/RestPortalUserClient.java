@@ -25,8 +25,7 @@ public final class RestPortalUserClient {
         if (loginUrl == null || loginUrl.isBlank() || authorization == null || authorization.isBlank()) {
             return "";
         }
-        String base = loginUrl.endsWith("/") ? loginUrl.substring(0, loginUrl.length() - 1) : loginUrl;
-        String url = base + "/api/v1/base/user/get_information";
+        String url = RestGatewayUrlBuilder.resolvePortalBase(loginUrl) + "/api/v1/base/user/get_information";
         HttpRequest request = HttpRequest.newBuilder(URI.create(url))
                 .timeout(Duration.ofSeconds(20))
                 .header("Accept", "application/json")

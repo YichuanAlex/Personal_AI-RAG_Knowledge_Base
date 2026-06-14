@@ -29,7 +29,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class RestDeptQueryDirectIT {
 
     private static final ObjectMapper JSON = new ObjectMapper();
-    private static final String TUNNEL_LOGIN_URL = "http://127.0.0.1:8094/base";
+    private static final String TUNNEL_LOGIN_URL = "http://127.0.0.1:8094";
     private static final int TUNNEL_PORT = 8094;
     private static final String DEPT_PATH = "/schedule-outpatient/api/v1/app_encounter_schedule/dept_list_by_schedule_empl_auth/query/by_example";
     private static final HttpClient CLIENT = HttpClient.newBuilder()

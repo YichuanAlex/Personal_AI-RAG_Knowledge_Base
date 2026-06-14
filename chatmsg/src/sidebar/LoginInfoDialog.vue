@@ -78,7 +78,7 @@ defineExpose({ setResult })
             <div v-if="showAdvanced">
               <label class="login-field">
                 <span class="login-field__name">登录地址</span>
-                <input v-model="form.loginUrl" type="text" class="login-field__input" placeholder="http://..." />
+                <input v-model="form.loginUrl" type="text" class="login-field__input" placeholder="http://172.17.1.102" />
               </label>
               <label class="login-field">
                 <span class="login-field__name">超时(ms)</span>

@@ -1,6 +1,6 @@
 package com.winning.ihs.agentrt.core.config;
 
-/** Rest 登录参数模型 — 会话级 auth 与可选 sync-gateway 共用；JAR 默认不启用、不含租户默认值 */
+/** Rest 登录参数模型 — loginUrl 为 WiNEX host 根（如 http://host），Portal /base 由后端拼接 */
 public class RestAuthConfig {
     private boolean enabled = false;
     private boolean autoLogin = false;

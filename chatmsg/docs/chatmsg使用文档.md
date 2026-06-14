@@ -276,7 +276,7 @@ const sessionId = ref('ses_xxx')
 const restAuthBootstrap = ref<RestAuthBootstrap>({
   bearerToken: '从宿主 SSO 读取',
   userCode: 'demo',
-  loginUrl: 'http://gateway/base',
+  loginUrl: 'http://gateway',
   currentOrgId: '...',
   hospitalSoid: '...',
   expiresIn: 3600,
