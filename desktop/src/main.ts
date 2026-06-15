@@ -6,9 +6,12 @@ import { backendConfig } from './main/backend/BackendConfig';
 import { updateManager } from './main/update/UpdateManager';
 import { initTray, updateTrayIcon, updateTrayMenu } from './main/tray/TrayManager';
 import { notificationBridge } from './main/notify/NotificationBridge';
+import { StaticServer } from './main/backend/StaticServer';
 
 declare const MAIN_WINDOW_VITE_DEV_SERVER_URL: string | undefined;
 declare const MAIN_WINDOW_VITE_NAME: string | undefined;
+
+const staticServer = new StaticServer();
 
 // ── Single instance lock ──────────────────────────────────────────────────
 
@@ -47,6 +50,7 @@ if (!gotTheLock) {
 
     const mode = backendConfig.getMode();
     const backendUrl = backendConfig.getBackendUrl();
+    const isDev = !!MAIN_WINDOW_VITE_DEV_SERVER_URL;
 
     if (mode === 'local') {
       // Attach error listener before start to avoid unhandled EventEmitter error
@@ -56,40 +60,51 @@ if (!gotTheLock) {
 
       // Start local Java backend
       const started = backendProcess.start();
-      if (!started) {
-        console.warn('[main] Backend start failed (JAR not found in dev mode?)');
-        // In dev mode without a JAR, let loadChatmsg() pick the dev URL (http://localhost:3700).
-        // In production without a JAR, use the backend URL (backend will be running externally).
-        if (MAIN_WINDOW_VITE_DEV_SERVER_URL) {
-          mainWindow.loadChatmsg(); // Uses CHATMSG_DEV_URL = http://localhost:3700
-          // In dev mode, the backend may be running externally.
-          // Start external health polling to detect if it's reachable.
-          backendProcess.startExternalHealthCheck();
-        } else {
-          mainWindow.loadChatmsg(backendUrl);
-        }
-        // Dev mode: BrowserView may load later, start monitoring with delay
-        notificationBridge.startMonitoringDelayed();
-        updateTrayIcon(false);
-        updateTrayMenu('未连接');
-      } else {
-        updateTrayIcon(false);
-        updateTrayMenu('启动中');
-      }
 
-      // Wait for backend to become healthy before loading chatmsg
-      // Only reload chatmsg in production (when locally-spawned backend serves frontend).
-      // In dev mode, chatmsg is already loaded from dev server (localhost:3700)
-      // and should NOT be replaced with the backend URL (localhost:5700).
-      if (!MAIN_WINDOW_VITE_DEV_SERVER_URL) {
+      if (isDev) {
+        // ── Dev mode ───────────────────────────────────────────────────
+        // chatmsg is served by Vite dev server at http://localhost:3700
+        mainWindow.loadChatmsg(); // Uses CHATMSG_DEV_URL = http://localhost:3700
+
+        if (!started) {
+          // No JAR in dev — start external health polling
+          backendProcess.startExternalHealthCheck();
+        }
+        notificationBridge.startMonitoringDelayed();
+      } else {
+        // ── Production mode ──────────────────────────────────────────
+        // Start StaticServer to serve chatmsg SPA + proxy /agentrt/ to backend
+        staticServer.configure(backendConfig.getLocalPort(), 3700);
+
+        try {
+          const staticPort = await staticServer.start();
+          mainWindow.loadChatmsg(`http://127.0.0.1:${staticPort}`);
+          notificationBridge.startMonitoring();
+        } catch (err) {
+          console.error('[main] Failed to start StaticServer:', err);
+          // Fallback: try loading directly from backend (won't work unless backend serves frontend)
+          mainWindow.loadChatmsg(backendUrl);
+          notificationBridge.startMonitoringDelayed();
+        }
+
+        // When backend becomes healthy, reload chatmsg from StaticServer URL
         backendProcess.on('healthy', () => {
-          console.log('[main] Backend is healthy, loading chatmsg');
-          mainWindow.loadChatmsg(backendConfig.getBackendUrl());
+          const chatmsgUrl = staticServer.getUrl();
+          console.log('[main] Backend is healthy, loading chatmsg from', chatmsgUrl);
+          mainWindow.loadChatmsg(chatmsgUrl);
           notificationBridge.startMonitoring();
         });
+
+        if (!started) {
+          updateTrayIcon(false);
+          updateTrayMenu('未连接');
+        } else {
+          updateTrayIcon(false);
+          updateTrayMenu('启动中');
+        }
       }
     } else {
-      // Remote mode: validate connectivity, then load chatmsg
+      // ── Remote mode ─────────────────────────────────────────────────
       const reachable = await backendProcess.checkRemote(backendUrl);
       if (reachable) {
         mainWindow.loadChatmsg(backendUrl);
@@ -98,7 +113,6 @@ if (!gotTheLock) {
         updateTrayMenu('运行中');
       } else {
         console.warn('[main] Remote backend not reachable:', backendUrl);
-        // Still attempt to load — the view will show an error page
         mainWindow.loadChatmsg(backendUrl);
         notificationBridge.startMonitoringDelayed();
         updateTrayIcon(false);
@@ -111,7 +125,6 @@ if (!gotTheLock) {
     backendProcess.on('healthy', () => {
       updateTrayIcon(true);
       updateTrayMenu('运行中');
-      // Push backend status to renderer so TitleBar/StatusBar update immediately
       const win = mainWindow.getWin();
       if (win) win.webContents.send('backend:status', backendProcess.getStatus());
     });
@@ -124,7 +137,6 @@ if (!gotTheLock) {
     });
 
     backendProcess.on('state', (state: string) => {
-      // Map backend state to tray menu text
       const stateMap: Record<string, string> = {
         stopped: '已停止',
         starting: '启动中',
@@ -132,7 +144,6 @@ if (!gotTheLock) {
         error: '异常',
       };
       updateTrayMenu(stateMap[state] ?? '未连接');
-      // Push backend status to renderer on every state change
       const win = mainWindow.getWin();
       if (win) win.webContents.send('backend:status', backendProcess.getStatus());
     });
@@ -154,9 +165,8 @@ if (!gotTheLock) {
   // Mark app as quitting so close handler doesn't hide-to-tray
   app.on('before-quit', async () => {
     (app as any).isQuitting = true;
-    // Stop notification monitoring
     notificationBridge.stopMonitoring();
-    // Stop the backend process before quitting
+    await staticServer.stop();
     await backendProcess.stop();
   });
 
@@ -169,4 +179,4 @@ if (!gotTheLock) {
 }
 
 // Export for use by TrayManager, NotificationBridge, etc.
-export { mainWindow, TITLEBAR_HEIGHT, STATUSBAR_HEIGHT, backendProcess, backendConfig, updateManager, notificationBridge };
+export { mainWindow, TITLEBAR_HEIGHT, STATUSBAR_HEIGHT, backendProcess, backendConfig, updateManager, notificationBridge, staticServer };

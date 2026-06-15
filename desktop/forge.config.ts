@@ -9,6 +9,7 @@ const config = {
     extraResource: [
       './resources/backend',
       './resources/static',
+      './resources/chatmsg',
     ],
     // macOS code signing (optional — only needed for production builds)
     osxSign: {
