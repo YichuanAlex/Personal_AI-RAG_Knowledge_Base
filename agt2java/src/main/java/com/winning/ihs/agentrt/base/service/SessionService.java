@@ -143,6 +143,20 @@ public class SessionService {
         }
     }
 
+    /** 仅更新 session.data JSON（供 DbSessionPreference 等外部写入扩展字段） */
+    public void updateData(Session session) {
+        if (session == null || session.getId() == null) return;
+        if (Storage.isDisk()) {
+            Storage.write(new String[]{"session", session.getProjectId(), session.getId()}, session);
+            return;
+        }
+        session.setData(SessionRowMapper.sessionToDataJson(session));
+        MapperHolder.INSTANCE.sessionMapper.update(session);
+        if (Storage.shouldWriteSessionToDisk()) {
+            Storage.write(new String[]{"session", session.getProjectId(), session.getId()}, session);
+        }
+    }
+
     /** 更新 session（标题和归档状态） */
     public Session update(String id, String title, Boolean archived) {
         Session session = MapperHolder.INSTANCE.sessionMapper.getById(id);
