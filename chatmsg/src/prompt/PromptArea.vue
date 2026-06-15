@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from "vue"
+import { computed, onMounted, reactive, ref, withDefaults } from "vue"
 import { Button } from "../widget/button/Button"
 import BasicTool from "../msgpart/tools/shared/BasicTool.vue"
 import { PromptInput } from "./prompt-input"
@@ -20,7 +20,11 @@ import {
 import { readAgentrtDefaultWorkspaceDirectory, readAgentrtDefaultsFromEnv } from "../session/AgentrtHttp"
 import { CHAT_UPLOAD_ACCEPT } from "./chatUploadConstants"
 
-const props = defineProps<PromptAreaProps>()
+const props = withDefaults(defineProps<PromptAreaProps>(), {
+  showSkillPicker: false,
+  showConnectorPicker: false,
+  showDatasourcePicker: false,
+})
 
 const fileInputRef = ref<HTMLInputElement | null>(null)
 const fileAccept = computed(() => props.fileUploadAccept ?? CHAT_UPLOAD_ACCEPT)
@@ -281,6 +285,7 @@ function handleSendOrAbort() {
             :models-empty-text="pickerModelsEmptyText ?? ''"
           />
           <PromptSkillPicker
+            v-if="props.showSkillPicker"
             :workspace-directory="workspaceDirectoryForPickers"
             :agent-name="() => effectiveSelectedAgentName"
             :session-id="() => props.pickerSessionId?.() ?? undefined"
@@ -293,6 +298,7 @@ function handleSendOrAbort() {
             @select="handleSkillSelect"
           />
           <PromptConnectorPicker
+            v-if="props.showConnectorPicker"
             :workspace-directory="workspaceDirectoryForPickers"
             :agent-name="() => effectiveSelectedAgentName"
             :session-id="() => props.pickerSessionId?.() ?? undefined"
@@ -301,6 +307,7 @@ function handleSendOrAbort() {
             :list-empty-text="connectorListEmptyText"
           />
           <PromptDatasourcePicker
+            v-if="props.showDatasourcePicker"
             :workspace-directory="workspaceDirectoryForPickers"
             :session-id="() => props.pickerSessionId?.() ?? undefined"
             :empty-text="datasourceEmptyText"

@@ -129,6 +129,12 @@ export interface SessionPageViewProps {
   agents?: AgentOption[]
   /** 可选模型列表 */
   providers?: ProviderOption[]
+  /** 是否显示底部「技能」选择器，默认 false */
+  showSkillPicker?: boolean
+  /** 是否显示底部「连接器」选择器，默认 false */
+  showConnectorPicker?: boolean
+  /** 是否显示底部「数据源」选择器，默认 false */
+  showDatasourcePicker?: boolean
   /** 标题栏菜单扩展项 */
   titleBarMenuItems?: TitleBarMenuItem[]
   /** 是否显示每轮对话底部的操作按钮，默认 false */
