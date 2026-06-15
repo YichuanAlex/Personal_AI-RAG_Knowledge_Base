@@ -1,4 +1,5 @@
 import { ipcMain, BrowserWindow } from 'electron';
+import { mainWindow } from '../window/MainWindow';
 import {
   IpcChannelName,
   IpcArg,
@@ -59,8 +60,8 @@ export function registerAllHandlers(win: BrowserWindow): void {
   });
 
   handle('window:close', () => {
-    // Hide instead of close to support tray re-show
-    win.hide();
+    // Hide to tray via MainWindow singleton (not raw win.hide)
+    mainWindow.hide();
   });
 
   handle('window:isMaximized', () => {

@@ -1,6 +1,11 @@
 import { app, BrowserWindow } from 'electron';
-import path from 'path';
+import { mainWindow, TITLEBAR_HEIGHT, STATUSBAR_HEIGHT } from './main/window/MainWindow';
 import { registerAllHandlers } from './main/ipc/handlers';
+
+declare const MAIN_WINDOW_VITE_DEV_SERVER_URL: string | undefined;
+declare const MAIN_WINDOW_VITE_NAME: string | undefined;
+
+// ── Single instance lock ──────────────────────────────────────────────────
 
 const gotTheLock = app.requestSingleInstanceLock();
 
@@ -8,61 +13,53 @@ if (!gotTheLock) {
   app.quit();
 } else {
   app.on('second-instance', () => {
-    const win = BrowserWindow.getAllWindows()[0];
-    if (win) {
-      if (win.isMinimized()) win.restore();
-      win.focus();
-    }
+    mainWindow.show();
   });
 
-  let mainWindow: BrowserWindow | null = null;
-
-  function createWindow(): void {
-    mainWindow = new BrowserWindow({
-      width: 1200,
-      height: 800,
-      minWidth: 800,
-      minHeight: 600,
-      show: false,
-      webPreferences: {
-        preload: path.join(__dirname, 'preload.js'),
-        contextIsolation: true,
-        nodeIntegration: false,
-      },
-    });
-
-    mainWindow.once('ready-to-show', () => {
-      mainWindow?.show();
-    });
-
-    // Register IPC handlers (requires the BrowserWindow reference)
-    registerAllHandlers(mainWindow);
-
-    mainWindow.on('closed', () => {
-      mainWindow = null;
-    });
-
-    // Load the renderer
-    if (MAIN_WINDOW_VITE_DEV_SERVER_URL) {
-      mainWindow.loadURL(MAIN_WINDOW_VITE_DEV_SERVER_URL);
-    } else {
-      mainWindow.loadFile(
-        path.join(__dirname, `../renderer/${MAIN_WINDOW_VITE_NAME}/index.html`),
-      );
-    }
-  }
+  // ── App lifecycle ──────────────────────────────────────────────────────
 
   app.whenReady().then(() => {
-    createWindow();
+    // Create the frameless BrowserWindow
+    const win = mainWindow.create();
 
+    // Register IPC handlers (needs BrowserWindow reference)
+    registerAllHandlers(win);
+
+    // Load Vue shell UI
+    if (MAIN_WINDOW_VITE_DEV_SERVER_URL) {
+      mainWindow.loadShellUI(MAIN_WINDOW_VITE_DEV_SERVER_URL);
+    } else {
+      mainWindow.loadShellUI();
+    }
+
+    // Load chatmsg BrowserView
+    mainWindow.loadChatmsg();
+
+    // macOS: re-create window on dock click
     app.on('activate', () => {
       if (BrowserWindow.getAllWindows().length === 0) {
-        createWindow();
+        const newWin = mainWindow.create();
+        registerAllHandlers(newWin);
+        mainWindow.loadShellUI();
+        mainWindow.loadChatmsg();
+      } else {
+        mainWindow.show();
       }
     });
   });
 
+  // Mark app as quitting so close handler doesn't hide-to-tray
+  app.on('before-quit', () => {
+    (app as any).isQuitting = true;
+  });
+
+  // macOS: don't quit when all windows are hidden (tray keeps app alive)
   app.on('window-all-closed', () => {
-    app.quit();
+    if (process.platform !== 'darwin') {
+      app.quit();
+    }
   });
 }
+
+// Export for use by TrayManager, NotificationBridge, etc.
+export { mainWindow, TITLEBAR_HEIGHT, STATUSBAR_HEIGHT };
