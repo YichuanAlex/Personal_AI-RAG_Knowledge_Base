@@ -4,6 +4,7 @@ import { Button } from "../widget/button/Button"
 import BasicTool from "../msgpart/tools/shared/BasicTool.vue"
 import { PromptInput } from "./prompt-input"
 import PromptAgentModelPickers from "./PromptAgentModelPickers.vue"
+import PromptDatasourcePicker from "./PromptDatasourcePicker.vue"
 import type { PendingPromptFileItem, PromptAreaProps } from "./PromptArea.types"
 import Icon from "../widget/icon/Icon.vue"
 import { formatBytes } from "../msgpart/message/formatBytes"
@@ -88,6 +89,14 @@ function handlePickerSelectModel(providerId: string, modelId: string) {
   props.onPickerSelectModel?.(providerId, modelId)
   internalPickerSelection.providerId = providerId
   internalPickerSelection.modelId = modelId
+}
+
+const datasourceEmptyText = computed(
+  () => props.pickerDatasourceEmptyText ?? props.language.t("prompt.datasource.empty"),
+)
+
+function handleDatasourceSwitchNotice(notice: string) {
+  props.onDatasourceSwitchNotice?.(notice)
 }
 
 const placeholderText = computed(() => props.placeholderOverride ?? props.language.t("prompt.placeholder"))
@@ -233,6 +242,12 @@ function handleSendOrAbort() {
             :on-select-model="handlePickerSelectModel"
             :agents-empty-text="pickerAgentsEmptyText ?? ''"
             :models-empty-text="pickerModelsEmptyText ?? ''"
+          />
+          <PromptDatasourcePicker
+            :workspace-directory="workspaceDirectoryForPickers"
+            :session-id="() => props.pickerSessionId?.() ?? undefined"
+            :empty-text="datasourceEmptyText"
+            :on-switch-notice="handleDatasourceSwitchNotice"
           />
           <div class="session-prompt-footer-slot">
             <slot name="footer" />

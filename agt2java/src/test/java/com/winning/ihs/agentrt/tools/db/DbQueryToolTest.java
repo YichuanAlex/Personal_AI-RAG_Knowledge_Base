@@ -1,6 +1,7 @@
 package com.winning.ihs.agentrt.tools.db;
 
 import org.junit.jupiter.api.*;
+import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.tools.base.ToolInfo;
 
 import java.util.List;
@@ -141,6 +142,37 @@ class DbQueryToolTest {
             Map<String, Object> result = dbQueryTool.execute("insert INTO users VALUES (1)", null, null);
             assertThat(result).containsKey("error");
             assertThat((String) result.get("error")).contains("Only SELECT");
+        }
+
+        @Test
+        void blocksUnknownCatalogTableWhenIndexLoaded() throws Exception {
+            AgentRTProp props = AgentRTProp.INSTANCE;
+            String originalRoot = props.getRootDir();
+            props.setRootDir(java.nio.file.Files.createTempDirectory("dbquery-guard").toString());
+            props.getDgSpace().setRepoRoot("dspace");
+            props.setModel("standalone");
+            try {
+                java.nio.file.Path fixtureRoot = java.nio.file.Path.of("src/test/resources/dgspace-dbs");
+                java.nio.file.Path repo = java.nio.file.Path.of(props.getRootDir(), "dspace");
+                java.nio.file.Files.createDirectories(repo.resolve("system/dbs/primary"));
+                java.nio.file.Files.copy(
+                        fixtureRoot.resolve("system/dbs/db_connection.yaml"),
+                        repo.resolve("system/dbs/db_connection.yaml"));
+                java.nio.file.Files.copy(
+                        fixtureRoot.resolve("system/dbs/primary/患者域.md"),
+                        repo.resolve("system/dbs/primary/患者域.md"));
+                com.winning.ihs.agentrt.base.server.RequestCtx.setCurrent("ses_guard", "usr_test", null);
+                SchemaIndex.Cache.invalidateAll();
+                String sql = "SELECT * FROM DI_VALUE WHERE DI_SET_ID IN (SELECT DI_SET_ID FROM DI_SET)";
+                Map<String, Object> result = dbQueryTool.execute(sql, null, null);
+                assertThat(result).containsKey("error");
+                assertThat((String) result.get("error")).contains("DI_VALUE");
+                assertThat((String) result.get("error")).contains("表模型");
+            } finally {
+                SchemaIndex.Cache.invalidateAll();
+                com.winning.ihs.agentrt.base.server.RequestCtx.clear();
+                props.setRootDir(originalRoot);
+            }
         }
     }
 

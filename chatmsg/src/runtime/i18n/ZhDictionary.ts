@@ -39,6 +39,9 @@ export class ZhDictionary {
     "ui.tool.skill": "技能",
     "ui.tool.lsp": "LSP",
     "ui.tool.dbQuery": "数据库查询",
+    "ui.tool.dbStatus": "数据库状态",
+    "ui.tool.dbSchema": "表结构索引",
+    "ui.tool.dbHelp": "表结构详情",
     "ui.tool.askQuestion": "向用户提问",
     "ui.tool.displaySurface": "展示表单",
     "ui.tool.awaitSurface": "等待交互",
@@ -194,6 +197,7 @@ export class ZhDictionary {
     "prompt.toolbar.subAgent": "子代理",
     "prompt.toolbar.diffFile": "Diff",
     "prompt.datasource.empty": "数据源",
+    "prompt.datasource.switchNotice": "数据源已切换",
 
     // ─── 会话 ───
     "session.messages.loading": "正在加载消息…",

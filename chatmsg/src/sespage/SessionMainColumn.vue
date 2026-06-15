@@ -224,6 +224,14 @@ function onRemovePromptFile(id: string) {
   props.handlers.removePromptAttachment(id)
 }
 
+function onDatasourceSwitchNotice(notice: string) {
+  const sid = props.state.persistedSessionId()
+  const dir = props.deps.params?.dir ?? props.deps.sync.directory ?? ""
+  if (!sid || !notice.trim()) return
+  props.handlers.addAssistantMessage(sid, notice.trim(), dir)
+  props.handlers.resumeScroll()
+}
+
 // i18n fallback for empty dropdown text
 const agentsEmptyText = computed(() => {
   const t = props.deps.language.t("session.agents.empty")
@@ -560,6 +568,8 @@ const threadPaperShellClass = computed(() =>
                   "
                   :picker-agents-empty-text="agentsEmptyText"
                   :picker-models-empty-text="modelsEmptyText"
+                  :picker-session-id="() => props.state.persistedSessionId()"
+                  :on-datasource-switch-notice="onDatasourceSwitchNotice"
                   :inline-triggers="inlineTriggers"
                   :inline-popup-slot="inlinePopupSlot"
                   :on-inline-submit-prompt="onInlineSubmitPrompt"
@@ -708,6 +718,8 @@ const threadPaperShellClass = computed(() =>
           "
           :picker-agents-empty-text="agentsEmptyText"
           :picker-models-empty-text="modelsEmptyText"
+          :picker-session-id="() => props.state.persistedSessionId()"
+          :on-datasource-switch-notice="onDatasourceSwitchNotice"
           :inline-triggers="inlineTriggers"
           :inline-popup-slot="inlinePopupSlot"
           :on-inline-submit-prompt="onInlineSubmitPrompt"

@@ -63,6 +63,11 @@ export interface PromptAreaProps {
   onPickerSelectModel?: (providerId: string, modelId: string) => void
   pickerAgentsEmptyText?: string
   pickerModelsEmptyText?: string
+  /** 当前会话 ID — 供数据源下拉与 PATCH /session/:id/datasource */
+  pickerSessionId?: () => string | undefined
+  /** 用户切换数据源后插入会话系统提示（由宿主写入 optimistic assistant 消息） */
+  onDatasourceSwitchNotice?: (notice: string) => void
+  pickerDatasourceEmptyText?: string
   /** 是否正在发送中（发送按钮变为停止态） */
   sending?: boolean
   /** 点击停止时回调 */

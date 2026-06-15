@@ -40,7 +40,8 @@ export const BUILTIN_TOOLS: ReadonlySet<string> = new Set([
   "bash",
   // agent
   "task", "todo_add", "todo_get", "skill", "plan_enter", "plan_exit",
-  "await_surface", "ask_question", "lsp", "db_query", "batch", "mcp_status",
+  "await_surface", "ask_question", "lsp",
+  "db_query", "db_status", "db_schema", "db_help", "batch", "mcp_status",
   // net
   "webfetch", "websearch",
   // memory

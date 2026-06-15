@@ -66,7 +66,7 @@ public class AskAgent {
                 "grep", "glob", "list", "read",
                 "webfetch", "websearch", "code_search",
                 "todo_get", "todo_add", "todo_del",
-                "db_query"));
+                "db_query", "db_status", "db_schema", "db_help"));
         if (MemoryToolSupport.isEnabled()) {
             allow.addAll(List.of("memory_get", "memory_search", "memory_append", "memory_write"));
         }
