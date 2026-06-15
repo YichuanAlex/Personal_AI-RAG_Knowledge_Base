@@ -186,6 +186,7 @@ import { buildProcessCollapsedSummary } from "./turnActivitySummary"
 import { buildProcessFlatDisplayEntries } from "./turnActivityBand"
 import {
   isInlineTimelineGroupVisible,
+  mergeProcessDisplayEntriesByGroupOrder,
   resolveInlineTimelineGroups,
 } from "./turnProcessDisplay"
 import {
@@ -709,7 +710,7 @@ function segmentProcessDisplayEntries(seg: Extract<ViewportTimelineSegment, { ki
     }
     archived.push({ kind: "group", group, key: group.key })
   }
-  return [...routed, ...archived]
+  return mergeProcessDisplayEntriesByGroupOrder(seg.groups, routed, archived)
 }
 
 function segmentProcessHeaderGroups(seg: Extract<ViewportTimelineSegment, { kind: "process" }>) {

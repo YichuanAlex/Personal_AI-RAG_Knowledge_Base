@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest"
 
 import {
   isInlineTimelineGroupVisible,
+  mergeProcessDisplayEntriesByGroupOrder,
   resolveInlineTimelineGroups,
 } from "../src/sesturn/turnProcessDisplay"
 import type { TimelineGroupEntry } from "../src/sesturn/TimelineGroupEntriesView"
@@ -26,6 +27,19 @@ describe("turnProcessDisplay", () => {
     ]
     const out = resolveInlineTimelineGroups(groups, (g) => g.key.includes("q1"))
     expect(out.map((g) => g.key)).toEqual(["part:m1:r1", "part:m1:t-final"])
+  })
+
+  test("mergeProcessDisplayEntriesByGroupOrder keeps archived reasoning before later tools", () => {
+    const reasoning = partEntry("r1", "reasoning")
+    const tool = partEntry("t1", "tool", { tool: "plan_enter" })
+    const routed = [{ kind: "group" as const, group: tool, key: tool.key }]
+    const archived = [{ kind: "group" as const, group: reasoning, key: reasoning.key }]
+    const merged = mergeProcessDisplayEntriesByGroupOrder(
+      [reasoning, tool],
+      routed,
+      archived,
+    )
+    expect(merged.map((e) => e.key)).toEqual(["part:m1:r1", "part:m1:t1"])
   })
 
   test("isInlineTimelineGroupVisible hides empty transition text", () => {
