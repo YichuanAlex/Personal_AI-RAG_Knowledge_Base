@@ -117,6 +117,16 @@ public class MemoryTools {
     }
 
     private String currentScope() {
-        return ""; // TODO: 从 TurnContext 获取
+        // 优先使用 RequestCtx 中已解析的 workspaceScope
+        String scope = com.winning.ihs.agentrt.base.server.RequestCtx.currentWorkspaceScope();
+        if (scope != null && !scope.isBlank()) return scope;
+
+        // 否则从 session directory 解析
+        String directory = com.winning.ihs.agentrt.base.server.RequestCtx.sessionDirectory();
+        if (directory != null && !directory.isBlank()) {
+            return com.winning.ihs.agentrt.core.memory.MemoryWorkspaceScope.resolve(null, directory);
+        }
+
+        return "";
     }
 }
