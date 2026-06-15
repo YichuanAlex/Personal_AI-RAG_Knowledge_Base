@@ -17,9 +17,15 @@ public class MemoryTools {
 
     private MemoryService svc() { return MemoryService.INSTANCE; }
 
-    @Tool(name = "memory_write", description = "写入一条记忆。系统自动识别挂载范围。")
+    @Tool(name = "memory_write", description = "写入一条记忆到长期记忆库。当用户要求「记住」「记录」「以后都…」或主动透露个人信息、项目信息时使用此工具。")
     public Map<String, Object> memoryWrite(
-            @ToolParam(description = "记忆类型: IDENTITY, PREFERENCE, PRACTICE, PROJECT_PORTRAIT, PROJECT_JOURNAL, PROJECT_LESSON") String type,
+            @ToolParam(description = "记忆类型，根据内容选择：\n"
+                + "- IDENTITY: 用户身份信息（姓名、职业、角色），例：「我是Java工程师」\n"
+                + "- PREFERENCE: 用户喜恶偏好（喜欢/不喜欢什么），例：「我喜欢简洁的代码风格」\n"
+                + "- PRACTICE: 用户一贯做法和习惯（跨项目通用的工作方式），例：「我习惯先写测试」「我总是小步提交」\n"
+                + "- PROJECT_PORTRAIT: 项目定稿信息（技术栈、架构、流程），需同时指定 chapter\n"
+                + "- PROJECT_JOURNAL: 项目流水（今天发生了什么、做了什么决策）\n"
+                + "- PROJECT_LESSON: 项目教训（踩坑+原因+修正），例：「连接池没配导致超时，加了pool.maxSize解决」") String type,
             @ToolParam(description = "记忆内容，≤300字（PROJECT_PORTRAIT 除外）") String content,
             @ToolParam(description = "仅 PROJECT_PORTRAIT 时必填: 概况与架构, 技术栈与决策, 协作与流程, 进展与里程碑", required = false) String chapter) {
         if (!MemoryToolSupport.isEnabled()) return Map.of("code", 503, "message", "Memory disabled");
@@ -93,7 +99,9 @@ public class MemoryTools {
     }
 
     public static String promptWrite() {
-        return "写入记忆：记录用户身份、偏好、惯例、项目画像、流水、教训。PROJECT_PORTRAIT 需指定 chapter。";
+        return "写入记忆到长期记忆库。当用户要求「记住」「记录」或主动透露个人信息/项目信息时使用。"
+            + "类型选择：IDENTITY=身份(我是谁), PREFERENCE=偏好(喜欢/不喜欢), PRACTICE=惯例习惯(一贯怎么做), "
+            + "PROJECT_PORTRAIT=项目画像(需指定chapter), PROJECT_JOURNAL=项目流水, PROJECT_LESSON=项目教训(踩坑+修正)。";
     }
 
     public static String promptSearch() {
