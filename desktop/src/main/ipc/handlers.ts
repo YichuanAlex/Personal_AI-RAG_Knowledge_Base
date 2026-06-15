@@ -3,6 +3,7 @@ import { mainWindow } from '../window/MainWindow';
 import { backendProcess } from '../backend/BackendProcess';
 import { backendConfig } from '../backend/BackendConfig';
 import { updateManager } from '../update/UpdateManager';
+import { notificationBridge } from '../notify/NotificationBridge';
 import {
   IpcChannelName,
   IpcArg,
@@ -152,10 +153,9 @@ export function registerAllHandlers(win: BrowserWindow): void {
     return updateManager.getProgress();
   });
 
-  // ── Notify placeholder ──────────────────────────────────────────────
+  // ── Notify ────────────────────────────────────────────────────────────
 
   handle('notify:send', (opts) => {
-    // TODO: integrate with NotificationBridge
-    console.log('[IPC] notify:send →', opts);
+    notificationBridge.sendNotification(opts);
   });
 }

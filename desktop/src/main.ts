@@ -5,6 +5,7 @@ import { backendProcess } from './main/backend/BackendProcess';
 import { backendConfig } from './main/backend/BackendConfig';
 import { updateManager } from './main/update/UpdateManager';
 import { initTray, updateTrayIcon, updateTrayMenu } from './main/tray/TrayManager';
+import { notificationBridge } from './main/notify/NotificationBridge';
 
 declare const MAIN_WINDOW_VITE_DEV_SERVER_URL: string | undefined;
 declare const MAIN_WINDOW_VITE_NAME: string | undefined;
@@ -60,6 +61,8 @@ if (!gotTheLock) {
         // In dev mode without a JAR, load chatmsg pointing to an externally
         // running backend instance at the configured port
         mainWindow.loadChatmsg(backendUrl);
+        // Dev mode: BrowserView may load later, start monitoring with delay
+        notificationBridge.startMonitoringDelayed();
         updateTrayIcon(false);
         updateTrayMenu('未连接');
       } else {
@@ -71,18 +74,21 @@ if (!gotTheLock) {
       backendProcess.on('healthy', () => {
         console.log('[main] Backend is healthy, loading chatmsg');
         mainWindow.loadChatmsg(backendConfig.getBackendUrl());
+        notificationBridge.startMonitoring();
       });
     } else {
       // Remote mode: validate connectivity, then load chatmsg
       const reachable = await backendProcess.checkRemote(backendUrl);
       if (reachable) {
         mainWindow.loadChatmsg(backendUrl);
+        notificationBridge.startMonitoring();
         updateTrayIcon(true);
         updateTrayMenu('运行中');
       } else {
         console.warn('[main] Remote backend not reachable:', backendUrl);
         // Still attempt to load — the view will show an error page
         mainWindow.loadChatmsg(backendUrl);
+        notificationBridge.startMonitoringDelayed();
         updateTrayIcon(false);
         updateTrayMenu('未连接');
       }
@@ -128,6 +134,8 @@ if (!gotTheLock) {
   // Mark app as quitting so close handler doesn't hide-to-tray
   app.on('before-quit', async () => {
     (app as any).isQuitting = true;
+    // Stop notification monitoring
+    notificationBridge.stopMonitoring();
     // Stop the backend process before quitting
     await backendProcess.stop();
   });
@@ -141,4 +149,4 @@ if (!gotTheLock) {
 }
 
 // Export for use by TrayManager, NotificationBridge, etc.
-export { mainWindow, TITLEBAR_HEIGHT, STATUSBAR_HEIGHT, backendProcess, backendConfig, updateManager };
+export { mainWindow, TITLEBAR_HEIGHT, STATUSBAR_HEIGHT, backendProcess, backendConfig, updateManager, notificationBridge };
