@@ -90,7 +90,7 @@ public class MemoryMaintainJob implements JobHandler {
                     MemoryService.INSTANCE.getStore().archiveById(older.getId());
                     older.setStatus("ARCHIVED"); // 本地标记，避免重复处理
                     deduped++;
-                    log.debug("Dedup: archived memory {} (sim={:.2f})", older.getId(), sim);
+                    log.debug("Dedup: archived memory {} (sim={})", older.getId(), String.format("%.2f", sim));
                 }
             }
         }
