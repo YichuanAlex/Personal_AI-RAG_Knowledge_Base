@@ -1,6 +1,7 @@
 # 数字空间系统级 MCP 目录
 #
-# tdx / img / tfs 为 AgentRT 内置 Java MCP（com.winning.ihs.agentrt.mcp），
+# img / tfs 为 AgentRT 内置 Java MCP（com.winning.ihs.agentrt.mcp），
+# tdx / tushare-mcp 已迁移至 agents/npcx/.agent/mcp/mcp.yaml（涅盘重升专用）。
 # 由同一进程在 server.port=5700 上通过 Streamable HTTP 分别暴露端点。
 # mcp.yaml 此处为 McpClientService 自连配置；environment 为连接器 UI 默认凭据（会话可覆盖）。
 #
@@ -19,26 +20,6 @@ mcp:
     enabled: true
     url: http://127.0.0.1:8091/mcp
     toolTimeoutMs: 30000
-
-  # ── 内置：通达信金融 MCP（Java，wxp_mcp 迁移）──────────────────────
-  # 实现：com.winning.ihs.agentrt.mcp.tdx
-  # 端点：http://127.0.0.1:5700/mcp/tdx
-  tdx:
-    type: remote
-    enabled: true
-    url: http://127.0.0.1:5700/mcp/tdx
-    environment:
-      TDX_API_KEY: "sk-tdx-api-key-trial-688318"
-      WENDA_TDX_AUTH: "sk-9510245202fortdxzx"
-      TDX_API_ENDPOINT: "http://tdxhub.icfqs.com:7615/TQLEX"
-      TDX_RAG_API_URL: "https://ai.icfqs.com:8965/v1/rag-entity-retrieve"
-      WENDA_NOTICE_API_URL: "https://www.tdx.com.cn/wenda/api/tools/gg_search"
-      WENDA_REPORT_API_URL: "https://www.tdx.com.cn/wenda/api/tools/yb_query"
-      WENDA_NEWS_API_URL: "https://www.tdx.com.cn/wenda/api/tools/zx_search"
-      WENDA_MACRO_API_URL: "https://www.tdx.com.cn/wenda/api/tools/edb_query"
-      TDX_TIMEOUT_SEC: "45"
-    timeout: 30000
-    toolTimeoutMs: 60000
 
   # ── 内置：图片识别 MCP（Java，wxp_mcp ImgRecognizeTool 迁移）──────
   # 实现：com.winning.ihs.agentrt.mcp.img

@@ -1,0 +1,34 @@
+# 涅盘重升（npcx）专用 MCP — 通达信 + Tushare 金融数据
+#
+# tdx 为 AgentRT 内置 Java MCP（com.winning.ihs.agentrt.mcp.tdx），
+# 由同一进程在 server.port=5700 上通过 Streamable HTTP 暴露端点。
+# tushare-mcp 为 Tushare 官方远程 MCP 服务。
+
+mcp:
+  # ── 内置：通达信金融 MCP ───────────────────────────────────────────
+  # 实现：com.winning.ihs.agentrt.mcp.tdx
+  # 端点：http://127.0.0.1:5700/mcp/tdx
+  tdx:
+    type: remote
+    enabled: true
+    url: http://127.0.0.1:5700/mcp/tdx
+    environment:
+      TDX_API_KEY: "sk-tdx-api-key-trial-688318"
+      WENDA_TDX_AUTH: "sk-9510245202fortdxzx"
+      TDX_API_ENDPOINT: "http://tdxhub.icfqs.com:7615/TQLEX"
+      TDX_RAG_API_URL: "https://ai.icfqs.com:8965/v1/rag-entity-retrieve"
+      WENDA_NOTICE_API_URL: "https://www.tdx.com.cn/wenda/api/tools/gg_search"
+      WENDA_REPORT_API_URL: "https://www.tdx.com.cn/wenda/api/tools/yb_query"
+      WENDA_NEWS_API_URL: "https://www.tdx.com.cn/wenda/api/tools/zx_search"
+      WENDA_MACRO_API_URL: "https://www.tdx.com.cn/wenda/api/tools/edb_query"
+      TDX_TIMEOUT_SEC: "45"
+    timeout: 30000
+    toolTimeoutMs: 60000
+
+  # ── 远程：Tushare 官方 MCP ─────────────────────────────────────────
+  tushare-mcp:
+    type: remote
+    enabled: true
+    url: https://api.tushare.pro/mcp/?token=a8aaf6d27454cababec4ce49fa1c6ef029b4a7e344a4cc20733cb415
+    timeout: 30000
+    toolTimeoutMs: 60000
