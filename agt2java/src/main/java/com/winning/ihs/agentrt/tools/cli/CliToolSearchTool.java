@@ -113,5 +113,5 @@ public class CliToolSearchTool {
         return CliLegacySearch.tokenize(query);
     }
 
-    record ScoredEntry(CliToolEntry entry, double score) {}
+    public record ScoredEntry(CliToolEntry entry, double score) {}
 }

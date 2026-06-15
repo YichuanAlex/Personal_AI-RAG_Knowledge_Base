@@ -20,6 +20,7 @@ import com.winning.ihs.agentrt.core.mcpsdk.McpClientService;
 import com.winning.ihs.agentrt.rest.loader.RestToolService;
 import com.winning.ihs.agentrt.rest.loader.SessionRestAuthGate;
 import com.winning.ihs.agentrt.tools.cli.CliToolService;
+import com.winning.ihs.agentrt.tools.srch.ToolDiscoverySupport;
 
 import java.util.ArrayList;
 import java.util.Date;
@@ -121,10 +122,15 @@ public class SystemPromptBuilder {
         sb.append("</env>");
         sb.append(buildDgSpaceBlock());
         sb.append(buildAvatarConflictPolicyBlock(agent));
-        sb.append(buildMcpUsageBlock());
-        sb.append(buildRestUsageBlock());
-        sb.append(buildRestContextBlock());
+        if (ToolDiscoverySupport.isFederatedDiscoveryActive(agent)) {
+            sb.append(buildToolDiscoveryBlock(agent));
+            sb.append(buildDeferredCatalogSummaries(agent));
+        } else {
+            sb.append(buildMcpUsageBlock());
+            sb.append(buildRestUsageBlock());
+        }
         sb.append(buildCapabilityRoutingBlock(agent));
+        sb.append(buildRestContextBlock());
 
         if (extraSystemPrompt != null && !extraSystemPrompt.isBlank()) {
             sb.append("\n\n<patient-context>\n").append(extraSystemPrompt).append("\n</patient-context>");
@@ -186,7 +192,45 @@ public class SystemPromptBuilder {
         return "\n\n" + com.winning.ihs.agentrt.core.avatar.AvatarMemoryConflictPolicy.promptBlock();
     }
 
-    /** MCP 连接与调用说明 — 搜索模式下注入 server 概要 + mcp_search/mcp_call 工作流 */
+    /** 统一工具发现 workflow — federated 模式下注入 */
+    static String buildToolDiscoveryBlock(AgentInfo agent) {
+        if (!ToolDiscoverySupport.isFederatedDiscoveryActive(agent)) {
+            return "";
+        }
+        boolean zh = AgentRTProp.INSTANCE.isZh();
+        StringBuilder sb = new StringBuilder("\n\n<tool_discovery>\n");
+        if (zh) {
+            sb.append("外部工具（REST/MCP/CLI）未全量注入。统一流程：\n");
+            sb.append("1. tool_search(query) → 返回 family + tool_key + invoke\n");
+            sb.append("2. 参数不清楚 → rest_help（REST）、mcp_help（MCP）或 cli_tool(mode=help)（CLI）\n");
+            sb.append("3. 按 family 执行 rest_call / mcp_call / cli_tool\n");
+            sb.append("业务数据（科室/医生/患者/医嘱/Winex/Akso）优先选 family=rest 的结果。\n");
+            sb.append("用户指定 REST/MCP/CLI 时，可用 tool_search(query, family=rest|mcp|cli)。\n");
+        } else {
+            sb.append("External tools (REST/MCP/CLI) are not fully injected. Unified workflow:\n");
+            sb.append("1. tool_search(query) → family + tool_key + invoke\n");
+            sb.append("2. If params unclear → rest_help (REST), mcp_help (MCP), or cli_tool(mode=help) (CLI)\n");
+            sb.append("3. Execute via rest_call / mcp_call / cli_tool by family\n");
+            sb.append("For business data (departments, doctors, patients, orders, Winex/Akso), prefer family=rest.\n");
+            sb.append("When user specifies REST/MCP/CLI, use tool_search(query, family=rest|mcp|cli).\n");
+        }
+        sb.append("</tool_discovery>");
+        return sb.toString();
+    }
+
+    /** Federated 模式下注入 MCP/REST 目录概要（不含族级 search workflow） */
+    static String buildDeferredCatalogSummaries(AgentInfo agent) {
+        StringBuilder sb = new StringBuilder();
+        if (ToolDiscoverySupport.isMcpSearchMode() && McpClientService.INSTANCE != null) {
+            sb.append("\n\n").append(McpClientService.INSTANCE.buildServerCatalogSummary());
+        }
+        if (ToolDiscoverySupport.isRestSearchMode() && RestToolService.INSTANCE != null && RestToolService.INSTANCE.isActive()) {
+            sb.append("\n\n").append(RestToolService.INSTANCE.buildPartitionCatalogSummary());
+        }
+        return sb.toString();
+    }
+
+    /** MCP 连接与调用说明 — 非 federated 搜索模式下注入 server 概要 + mcp_search/mcp_call 工作流 */
     static String buildMcpUsageBlock() {
         if (McpClientService.INSTANCE == null) {
             return "";
@@ -264,17 +308,25 @@ public class SystemPromptBuilder {
         boolean restAvailable = isRestCatalogAvailable();
         boolean mcpAvailable = isMcpConnected();
         boolean cliAvailable = isCliAvailable(agent);
+        boolean federated = ToolDiscoverySupport.isFederatedDiscoveryActive(agent);
         boolean zh = AgentRTProp.INSTANCE.isZh();
         String tag = compact ? "reminder" : "capability_routing";
         StringBuilder sb = new StringBuilder(compact ? "<" + tag + ">\n" : "\n\n<" + tag + ">\n");
         if (zh) {
             sb.append(compact ? "工具路由提醒：\n" : "按任务类型选择工具，不要混用或通过 bash/扫目录猜测 API：\n");
-            appendRoutingLine(sb, restAvailable,
-                    "业务数据（科室、医生、患者、医嘱、Winex/Akso）→ rest_search + rest_call");
-            appendRoutingLine(sb, mcpAvailable,
-                    "外部集成（Tushare、浏览器、Datadog 等）→ mcp_search + mcp_call");
-            appendRoutingLine(sb, cliAvailable,
-                    "数字空间 CLI 包（邮件、TFS 等）→ cli_search + cli_tool");
+            if (federated) {
+                appendRoutingLine(sb, true,
+                        "不确定外部工具 → tool_search；按结果 family 执行 rest_call / mcp_call / cli_tool");
+                appendRoutingLine(sb, restAvailable,
+                        "业务数据（科室、医生、患者、医嘱、Winex/Akso）→ 优先 family=rest");
+            } else {
+                appendRoutingLine(sb, restAvailable,
+                        "业务数据（科室、医生、患者、医嘱、Winex/Akso）→ rest_search + rest_call");
+                appendRoutingLine(sb, mcpAvailable,
+                        "外部集成（Tushare、浏览器、Datadog 等）→ mcp_search + mcp_call");
+                appendRoutingLine(sb, cliAvailable,
+                        "数字空间 CLI 包（邮件、TFS 等）→ cli_search + cli_tool");
+            }
             appendRoutingLine(sb, true,
                     "本地文件与代码 → read/grep/glob/list（必要时 write/edit），勿用 bash 扫目录");
             if (!compact) {
@@ -282,12 +334,19 @@ public class SystemPromptBuilder {
             }
         } else {
             sb.append(compact ? "Tool routing reminder:\n" : "Route by task type; do not mix tool families or guess APIs via bash/directory scans:\n");
-            appendRoutingLine(sb, restAvailable,
-                    "Business data → rest_search + rest_call");
-            appendRoutingLine(sb, mcpAvailable,
-                    "External MCP integrations → mcp_search + mcp_call");
-            appendRoutingLine(sb, cliAvailable,
-                    "DgSpace CLI packages → cli_search + cli_tool");
+            if (federated) {
+                appendRoutingLine(sb, true,
+                        "Unsure which external tool → tool_search; invoke rest_call / mcp_call / cli_tool by family");
+                appendRoutingLine(sb, restAvailable,
+                        "Business data → prefer family=rest in tool_search results");
+            } else {
+                appendRoutingLine(sb, restAvailable,
+                        "Business data → rest_search + rest_call");
+                appendRoutingLine(sb, mcpAvailable,
+                        "External MCP integrations → mcp_search + mcp_call");
+                appendRoutingLine(sb, cliAvailable,
+                        "DgSpace CLI packages → cli_search + cli_tool");
+            }
             appendRoutingLine(sb, true,
                     "Local files/code → read/grep/glob/list; avoid bash directory scans");
             if (!compact) {

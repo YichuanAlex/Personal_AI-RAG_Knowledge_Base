@@ -1,6 +1,7 @@
 package com.winning.ihs.agentrt.chat.core;
 
 import com.winning.ihs.agentrt.rest.loader.RestToolService;
+import com.winning.ihs.agentrt.tools.srch.ToolDiscoverySupport;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -40,7 +41,12 @@ class ToolResolverRestThresholdTest {
                 .map(cb -> cb.getToolDefinition().name())
                 .collect(Collectors.toSet());
 
-        assertThat(names).contains("rest_status", "rest_search", "rest_call", "rest_list_services", "rest_help");
+        if (ToolDiscoverySupport.isFederatedDiscoveryActive(null)) {
+            assertThat(names).contains("tool_search", "rest_call", "rest_help");
+            assertThat(names).doesNotContain("rest_search", "rest_list_services", "mcp_search", "cli_search");
+        } else {
+            assertThat(names).contains("rest_status", "rest_search", "rest_call", "rest_list_services", "rest_help");
+        }
         long restToolKeys = names.stream().filter(n -> n.contains("__")).count();
         assertThat(restToolKeys).isZero();
     }

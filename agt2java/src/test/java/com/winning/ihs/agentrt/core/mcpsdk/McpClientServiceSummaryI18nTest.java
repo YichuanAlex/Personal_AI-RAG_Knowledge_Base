@@ -29,6 +29,7 @@ class McpClientServiceSummaryI18nTest {
         assertThat(summary).contains("<mcp_usage>");
         assertThat(summary).contains("MCP 工具未全量注入");
         assertThat(summary).contains("mcp_search");
+        assertThat(summary).contains("mcp_help");
         assertThat(summary).doesNotContain("Individual MCP tools are NOT");
     }
 }

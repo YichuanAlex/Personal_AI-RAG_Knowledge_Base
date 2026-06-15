@@ -13,6 +13,7 @@ import com.winning.ihs.agentrt.core.bundle.BundleRuntime;
 import com.winning.ihs.agentrt.tools.cli.CliToolService;
 import com.winning.ihs.agentrt.rest.loader.RestToolService;
 import com.winning.ihs.agentrt.rest.loader.SessionRestAuthGate;
+import com.winning.ihs.agentrt.tools.srch.ToolDiscoverySupport;
 import com.winning.ihs.agentrt.tools.mem.MemoryToolSupport;
 import org.springframework.ai.tool.ToolCallback;
 
@@ -38,6 +39,7 @@ public class ToolResolver {
     private static final Set<String> MCP_DISCOVERY_TOOLS = AgentResourceAllow.MCP_BUILTIN_BRIDGE_TOOLS;
     private static final Set<String> CLI_DISCOVERY_TOOLS = AgentResourceAllow.CLI_BUILTIN_BRIDGE_TOOLS;
     private static final Set<String> REST_DISCOVERY_TOOLS = AgentResourceAllow.REST_BUILTIN_BRIDGE_TOOLS;
+    private static final Set<String> FEDERATED_DISCOVERY_TOOLS = AgentResourceAllow.DISCOVERY_BRIDGE_TOOLS;
 
     /**
      * 解析工具回调 — 对应 TS ResolveTools.resolveTools。
@@ -160,6 +162,12 @@ public class ToolResolver {
                 cliToolCount, cliSearchMode, injectedCliToolNames,
                 restToolCount, restSearchMode, injectedRestToolNames);
 
+        boolean federatedDiscoveryActive = ToolDiscoverySupport.isFederatedDiscoveryActive(agent);
+        if (federatedDiscoveryActive) {
+            callbacks.removeIf(cb -> ToolDiscoverySupport.isHiddenFromLlm(cb.getToolDefinition().name()));
+            log.debug("Federated tool discovery active: tool_search enabled, family search tools hidden");
+        }
+
         if (agent != null && (AgentResourceAllow.hasToolPolicy(agent) || AgentResourceAllow.hasMcpPolicy(agent))) {
             callbacks = callbacks.stream()
                     .filter(cb -> AgentResourceAllow.isCallableTool(agent, cb.getToolDefinition().name()))
@@ -212,6 +220,9 @@ public class ToolResolver {
             alwaysAllow.addAll(injectedRestToolNames);
             alwaysAllow.add("rest_status");
             alwaysAllow.add("rest_call");
+        }
+        if (ToolDiscoverySupport.isFederatedDiscoveryActive(agent)) {
+            alwaysAllow.addAll(FEDERATED_DISCOVERY_TOOLS);
         }
         return callbacks.stream()
                 .filter(cb -> {

@@ -28,13 +28,13 @@ public class RestCallBridgeTool {
     }
 
     private static final String PROMPT_EN =
-            "Invoke a REST operation discovered via rest_search. Pass tool_key and JSON arguments.\n"
+            "Invoke a REST operation discovered via tool_search or rest_search. Pass tool_key and JSON arguments.\n"
                     + "Arguments are routed by Swagger param location: path -> URL, query -> ?params, "
                     + "header -> HTTP headers, body/inputDTO -> request body. Use rest_help for examples.";
 
     private static final String PROMPT_ZH =
-            "调用 rest_search 发现的 REST 操作。传入 tool_key 与 JSON arguments。\n"
-                    + "科室/医生查询：必须使用 rest_search 返回的 gateway-winex-base 分区 tool_key，"
+            "调用 tool_search 或 rest_search 发现的 REST 操作。传入 tool_key 与 JSON arguments。\n"
+                    + "科室/医生查询：必须使用 tool_search 返回的 gateway-winex-base 分区 tool_key，"
                     + "禁止调用直连分区(172.16.9.x)的科室接口。\n"
                     + "arguments 按 Swagger 参数位置分流：path 替换路径，query 进查询串，header 进请求头，"
                     + "body/inputDTO 作为请求体。不清楚时先用 rest_help 查看 exampleArguments。";
@@ -43,20 +43,20 @@ public class RestCallBridgeTool {
         return "zh".equals(AgentRTProp.INSTANCE.getLanguage()) ? PROMPT_ZH : PROMPT_EN;
     }
 
-    @Tool(name = "rest_call", description = "Call a REST operation by tool_key (from rest_search) with JSON arguments routed by param in (path/query/header/body)")
+    @Tool(name = "rest_call", description = "Call a REST operation by tool_key (from tool_search) with JSON arguments routed by param in (path/query/header/body)")
     public String restCall(
-            @ToolParam(description = "tool_key from rest_search, format {partition}__{group}__{operationId}") String tool_key,
+            @ToolParam(description = "tool_key from tool_search, format {partition}__{group}__{operationId}") String tool_key,
             @ToolParam(description = "JSON arguments: path/query/header/body keys per rest_help; default {}", required = false) String arguments) {
 
         if (tool_key == null || tool_key.isBlank()) {
-            return "Error: 'tool_key' parameter is required. Use the key from rest_search results.";
+            return "Error: 'tool_key' parameter is required. Use the key from tool_search results.";
         }
         RestToolService svc = RestToolService.INSTANCE;
         if (svc == null || !svc.isActive()) {
             return "Error: Rest tools not active.";
         }
         if (svc.findTool(tool_key).isEmpty()) {
-            return "Error: Rest tool '" + tool_key + "' not found. Use rest_search first.";
+            return "Error: Rest tool '" + tool_key + "' not found. Use tool_search first.";
         }
         AgentInfo agent = resolveCurrentAgent();
         if (agent != null && AgentResourceAllow.hasToolPolicy(agent)

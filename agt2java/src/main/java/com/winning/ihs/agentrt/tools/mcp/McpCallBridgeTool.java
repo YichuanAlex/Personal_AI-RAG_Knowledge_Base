@@ -13,7 +13,6 @@ import jakarta.annotation.PostConstruct;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
 
-import java.util.List;
 import java.util.Map;
 
 /**
@@ -35,25 +34,24 @@ public class McpCallBridgeTool {
     }
 
     private static final String PROMPT_EN =
-            "Call an MCP tool discovered via mcp_search. Use this when mcp_search returns a tool " +
-            "you want to invoke — pass the tool_key and arguments. " +
-            "This is the ONLY way to actually execute MCP tools in search mode.";
+            "Call an MCP tool discovered via tool_search or mcp_search. Pass the tool_key and arguments. "
+            + "Use mcp_help first when parameters are unclear.";
 
     private static final String PROMPT_ZH =
-            "调用通过 mcp_search 发现的 MCP 工具。当 mcp_search 返回你想使用的工具时，使用此工具传入 " +
-            "tool_key 和 arguments 来实际执行。这是搜索模式下调用 MCP 工具的唯一方式。";
+            "调用通过 tool_search 或 mcp_search 发现的 MCP 工具。传入 tool_key 和 arguments 来实际执行。"
+            + "参数不清楚时先用 mcp_help 查看 inputSchema 与 exampleArguments。";
 
     public static String prompt() {
         return "zh".equals(AgentRTProp.INSTANCE.getLanguage()) ? PROMPT_ZH : PROMPT_EN;
     }
 
-    @Tool(name = "mcp_call", description = "Call an MCP tool by its key (discovered via mcp_search). Pass the tool_key and a JSON arguments string. This is the bridge to actually execute MCP tools.")
+    @Tool(name = "mcp_call", description = "Call an MCP tool by its key (discovered via tool_search). Pass the tool_key and a JSON arguments string.")
     public String mcpCall(
-            @ToolParam(description = "The tool key returned by mcp_search, e.g. 'mdt_clinical_consultation_application_page'") String tool_key,
+            @ToolParam(description = "The tool key returned by tool_search, e.g. 'mdt_clinical_consultation_application_page'") String tool_key,
             @ToolParam(description = "JSON string of arguments for the tool, e.g. '{\"page\":1,\"size\":3}'. Can be empty string '{}' if no arguments needed.") String arguments) {
 
         if (tool_key == null || tool_key.isBlank()) {
-            return "Error: 'tool_key' parameter is required. Use the tool key from mcp_search results.";
+            return "Error: 'tool_key' parameter is required. Use the tool key from tool_search results.";
         }
 
         if (McpClientService.INSTANCE == null) {
@@ -61,24 +59,9 @@ public class McpCallBridgeTool {
         }
 
         // 查找匹配的 MCP 工具
-        List<McpToolInfo> allTools;
-        try {
-            allTools = McpClientService.INSTANCE.getToolInfoList();
-        } catch (Exception e) {
-            log.error("Failed to get MCP tool list for mcp_call: {}", e.getMessage());
-            return "Error: Failed to retrieve MCP tool list.";
-        }
-
-        McpToolInfo matched = null;
-        for (McpToolInfo info : allTools) {
-            if (info.key().equals(tool_key) || info.originalName().equals(tool_key)) {
-                matched = info;
-                break;
-            }
-        }
-
+        McpToolInfo matched = McpClientService.INSTANCE.findTool(tool_key).orElse(null);
         if (matched == null) {
-            return "Error: MCP tool '" + tool_key + "' not found. Use mcp_search to find available tools.";
+            return "Error: MCP tool '" + tool_key + "' not found. Use tool_search to find available tools.";
         }
 
         // 解析参数

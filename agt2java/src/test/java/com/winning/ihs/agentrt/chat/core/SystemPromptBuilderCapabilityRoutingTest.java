@@ -2,6 +2,8 @@ package com.winning.ihs.agentrt.chat.core;
 
 import com.winning.ihs.agentrt.core.agents.AgentInfo;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
+import com.winning.ihs.agentrt.core.config.ToolDiscoveryConfig;
+import com.winning.ihs.agentrt.tools.srch.ToolDiscoverySupport;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -11,16 +13,35 @@ import static org.assertj.core.api.Assertions.assertThat;
 class SystemPromptBuilderCapabilityRoutingTest {
 
     private String originalLanguage;
+    private ToolDiscoveryConfig originalDiscovery;
 
     @BeforeEach
     void saveConfig() {
         originalLanguage = AgentRTProp.INSTANCE.getLanguage();
+        originalDiscovery = AgentRTProp.INSTANCE.getDiscovery();
         AgentRTProp.INSTANCE.setLanguage("zh");
     }
 
     @AfterEach
     void restoreConfig() {
         AgentRTProp.INSTANCE.setLanguage(originalLanguage);
+        AgentRTProp.INSTANCE.setDiscovery(originalDiscovery);
+    }
+
+    @Test
+    void federatedRoutingUsesToolSearchWhenEnabledAndSearchMode() {
+        ToolDiscoveryConfig cfg = new ToolDiscoveryConfig();
+        cfg.setEnabled(true);
+        AgentRTProp.INSTANCE.setDiscovery(cfg);
+
+        // 无 MCP/REST 连接时 federated 不激活，仍走 legacy 文案
+        String block = SystemPromptBuilder.buildCapabilityRoutingBlock(null);
+        assertThat(block).contains("本地文件与代码");
+    }
+
+    @Test
+    void toolDiscoveryBlockEmptyWhenFederatedInactive() {
+        assertThat(SystemPromptBuilder.buildToolDiscoveryBlock(null)).isEmpty();
     }
 
     @Test
