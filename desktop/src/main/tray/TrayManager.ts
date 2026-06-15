@@ -3,6 +3,7 @@ import path from 'path';
 import { mainWindow } from '../window/MainWindow';
 import { backendProcess } from '../backend/BackendProcess';
 import { updateManager } from '../update/UpdateManager';
+import { trayLogger } from '../utils/logger';
 import { BackendState } from '../ipc/channels';
 
 // ── Icon path resolution ──────────────────────────────────────────────────
@@ -61,7 +62,7 @@ function buildContextMenu(): Menu {
     { label: `后端: ${currentStatusText}`, enabled: false }, // status indicator (non-clickable)
     { label: '检查更新', click: () => {
       updateManager.check().catch((err) => {
-        console.warn('[TrayManager] Update check failed:', err.message);
+        trayLogger.warn('Update check failed:', err.message);
       });
     }},
     { type: 'separator' },
@@ -102,7 +103,7 @@ export function initTray(): void {
   currentStatusText = stateToStatusText(state);
   tray.setContextMenu(buildContextMenu());
 
-  console.log('[TrayManager] Tray initialized');
+  trayLogger.info('Tray initialized');
 }
 
 /**

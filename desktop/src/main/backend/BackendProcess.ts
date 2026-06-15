@@ -2,6 +2,7 @@ import { EventEmitter } from 'events';
 import { spawn, ChildProcess } from 'child_process';
 import http from 'http';
 import { ensureBackendJar } from '../utils/paths';
+import { backendLogger } from '../utils/logger';
 import { backendConfig } from './BackendConfig';
 import { BackendMode, BackendStatus } from '../ipc/channels';
 
@@ -38,13 +39,13 @@ export class BackendProcess extends EventEmitter {
    */
   start(): boolean {
     if (this.child) {
-      console.warn('[BackendProcess] Already running, skipping start');
+      backendLogger.warn('Already running, skipping start');
       return true;
     }
 
     const jarPath = ensureBackendJar();
     if (!jarPath) {
-      console.error('[BackendProcess] JAR not found — cannot start backend');
+      backendLogger.error('JAR not found — cannot start backend');
       this.state = 'error';
       this.emit('error', 'JAR not found');
       return false;
@@ -61,13 +62,13 @@ export class BackendProcess extends EventEmitter {
       detached: false,
     });
 
-    console.log('[BackendProcess] Spawned java process, PID:', this.child.pid);
+    backendLogger.info('Spawned java process, PID:', this.child.pid);
 
     // Log stdout
     this.child.stdout?.on('data', (data: Buffer) => {
       const lines = data.toString().trim().split('\n');
       for (const line of lines) {
-        console.log('[BackendProcess stdout]', line);
+        backendLogger.info('[stdout]', line);
       }
     });
 
@@ -75,13 +76,13 @@ export class BackendProcess extends EventEmitter {
     this.child.stderr?.on('data', (data: Buffer) => {
       const lines = data.toString().trim().split('\n');
       for (const line of lines) {
-        console.log('[BackendProcess stderr]', line);
+        backendLogger.info('[stderr]', line);
       }
     });
 
     // Handle exit
     this.child.on('exit', (code, signal) => {
-      console.log(`[BackendProcess] Exited with code=${code}, signal=${signal}`);
+      backendLogger.info('Exited with code=', code, 'signal=', signal);
       this.child = null;
       this.stopHealthCheck();
       this.healthy = false;
@@ -92,7 +93,7 @@ export class BackendProcess extends EventEmitter {
 
     // Handle spawn error
     this.child.on('error', (err) => {
-      console.error('[BackendProcess] Spawn error:', err);
+      backendLogger.error('Spawn error:', err);
       this.child = null;
       this.state = 'error';
       this.emit('error', err.message);
@@ -132,18 +133,18 @@ export class BackendProcess extends EventEmitter {
     try {
       this.child.kill('SIGTERM');
     } catch (err) {
-      console.error('[BackendProcess] SIGTERM error:', err);
+      backendLogger.error('SIGTERM error:', err);
     }
 
     // Wait up to 30 seconds for exit
     const exited = await this.waitForExit(pid, 30000);
 
     if (!exited && this.child) {
-      console.warn('[BackendProcess] Process did not exit after 30s, sending SIGKILL');
+      backendLogger.warn('Process did not exit after 30s, sending SIGKILL');
       try {
         this.child.kill('SIGKILL');
       } catch (err) {
-        console.error('[BackendProcess] SIGKILL error:', err);
+        backendLogger.error('SIGKILL error:', err);
       }
       // Wait a bit more after SIGKILL
       await this.waitForExit(pid, 5000);

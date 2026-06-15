@@ -1,5 +1,6 @@
 import { Notification } from 'electron';
 import { mainWindow } from '../window/MainWindow';
+import { notifyLogger } from '../utils/logger';
 import { NotifyOptions } from '../ipc/channels';
 
 // ── NotificationBridge ──────────────────────────────────────────────────────
@@ -22,7 +23,7 @@ export class NotificationBridge {
 
     const webContents = mainWindow.getChatmsgWebContents();
     if (!webContents) {
-      console.warn('[NotificationBridge] No chatmsg webContents available — cannot monitor');
+      notifyLogger.warn('No chatmsg webContents available — cannot monitor');
       return;
     }
 
@@ -34,7 +35,7 @@ export class NotificationBridge {
     // TS overload set — cast to string to satisfy the type checker.
     (webContents as any).on('console-message', this.consoleHandler);
     this.monitoring = true;
-    console.log('[NotificationBridge] Monitoring started');
+    notifyLogger.info('Monitoring started');
   }
 
   /** Start monitoring with a delay (useful in dev mode where BrowserView loads later). */
@@ -54,7 +55,7 @@ export class NotificationBridge {
 
     this.consoleHandler = null;
     this.monitoring = false;
-    console.log('[NotificationBridge] Monitoring stopped');
+    notifyLogger.info('Monitoring stopped');
   }
 
   /** Parse a console message; if it starts with 'notify:', extract JSON and send notification. */
@@ -66,7 +67,7 @@ export class NotificationBridge {
       const opts: NotifyOptions = JSON.parse(jsonStr);
       this.sendNotification(opts);
     } catch (err) {
-      console.warn('[NotificationBridge] Failed to parse notify payload:', jsonStr, err);
+      notifyLogger.warn('Failed to parse notify payload:', jsonStr, err);
     }
   }
 
@@ -77,7 +78,7 @@ export class NotificationBridge {
    */
   sendNotification(opts: NotifyOptions): void {
     if (!Notification.isSupported()) {
-      console.warn('[NotificationBridge] System notifications not supported on this platform');
+      notifyLogger.warn('System notifications not supported on this platform');
       return;
     }
 

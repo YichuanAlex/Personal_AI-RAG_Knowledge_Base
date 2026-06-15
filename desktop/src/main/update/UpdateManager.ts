@@ -1,5 +1,6 @@
 import { autoUpdater, UpdateCheckResult as ElectronUpdateCheckResult } from 'electron-updater';
 import { mainWindow } from '../window/MainWindow';
+import { updateLogger } from '../utils/logger';
 import { UpdateCheckResult } from '../ipc/channels';
 
 // ── Update progress state ──────────────────────────────────────────────────
@@ -49,7 +50,7 @@ export class UpdateManager {
 
     // Wire up autoUpdater events
     autoUpdater.on('update-available', (info) => {
-      console.log('[UpdateManager] Update available:', info.version);
+      updateLogger.info('Update available:', info.version);
 
       // Push update:available event to renderer
       pushEvent('update:available', {
@@ -60,13 +61,13 @@ export class UpdateManager {
       // Check for force update flag in release notes metadata
       const isForce = this.parseForceUpdate(info);
       if (isForce) {
-        console.log('[UpdateManager] Force update detected, auto-downloading');
+        updateLogger.info('Force update detected, auto-downloading');
         this.download();
       }
     });
 
     autoUpdater.on('update-not-available', (info) => {
-      console.log('[UpdateManager] No update available (current:', info.version, ')');
+      updateLogger.info('No update available (current:', info.version, ')');
     });
 
     autoUpdater.on('download-progress', (progressInfo) => {
@@ -85,7 +86,7 @@ export class UpdateManager {
     });
 
     autoUpdater.on('update-downloaded', (event) => {
-      console.log('[UpdateManager] Update downloaded:', event.version);
+      updateLogger.info('Update downloaded:', event.version);
 
       currentProgress = null;
 
@@ -95,7 +96,7 @@ export class UpdateManager {
     });
 
     autoUpdater.on('error', (error) => {
-      console.error('[UpdateManager] Update error:', error.message);
+      updateLogger.error('Update error:', error.message);
 
       pushEvent('update:error', {
         message: error.message,
@@ -112,7 +113,7 @@ export class UpdateManager {
   startPeriodicCheck(intervalMs = 3600000): void {
     // Check once at startup
     this.check().catch((err) => {
-      console.warn('[UpdateManager] Initial check failed:', err.message);
+      updateLogger.warn('Initial check failed:', err.message);
     });
 
     // Then check periodically
@@ -122,11 +123,11 @@ export class UpdateManager {
 
     periodicCheckInterval = setInterval(() => {
       this.check().catch((err) => {
-        console.warn('[UpdateManager] Periodic check failed:', err.message);
+        updateLogger.warn('Periodic check failed:', err.message);
       });
     }, intervalMs);
 
-    console.log('[UpdateManager] Periodic check started (interval:', intervalMs, 'ms)');
+    updateLogger.info('Periodic check started (interval:', intervalMs, 'ms)');
   }
 
   /**
@@ -136,7 +137,7 @@ export class UpdateManager {
     if (periodicCheckInterval) {
       clearInterval(periodicCheckInterval);
       periodicCheckInterval = null;
-      console.log('[UpdateManager] Periodic check stopped');
+      updateLogger.info('Periodic check stopped');
     }
   }
 
@@ -160,7 +161,7 @@ export class UpdateManager {
         releaseDate: result.updateInfo.releaseDate ?? undefined,
       };
     } catch (err: any) {
-      console.error('[UpdateManager] check() error:', err.message);
+      updateLogger.error('check() error:', err.message);
       pushEvent('update:error', { message: err.message });
       return { available: false };
     }
@@ -176,9 +177,9 @@ export class UpdateManager {
   async download(): Promise<void> {
     try {
       await autoUpdater.downloadUpdate();
-      console.log('[UpdateManager] Download initiated');
+      updateLogger.info('Download initiated');
     } catch (err: any) {
-      console.error('[UpdateManager] download() error:', err.message);
+      updateLogger.error('download() error:', err.message);
       pushEvent('update:error', { message: err.message });
     }
   }
@@ -190,7 +191,7 @@ export class UpdateManager {
    * Should only be called after 'update-downloaded' event.
    */
   install(): void {
-    console.log('[UpdateManager] Installing update (quitAndInstall)');
+    updateLogger.info('Installing update (quitAndInstall)');
     autoUpdater.quitAndInstall();
   }
 
@@ -266,7 +267,7 @@ export class UpdateManager {
     }
 
     forceUpdateCountdownSeconds = seconds;
-    console.log('[UpdateManager] Force update countdown started:', seconds, 'seconds');
+    updateLogger.info('Force update countdown started:', seconds, 'seconds');
 
     forceUpdateCountdownTimer = setInterval(() => {
       forceUpdateCountdownSeconds--;
@@ -282,7 +283,7 @@ export class UpdateManager {
       if (forceUpdateCountdownSeconds <= 0) {
         clearInterval(forceUpdateCountdownTimer!);
         forceUpdateCountdownTimer = null;
-        console.log('[UpdateManager] Force update countdown complete, installing');
+        updateLogger.info('Force update countdown complete, installing');
         this.install();
       }
     }, 1000);
@@ -296,7 +297,7 @@ export class UpdateManager {
       clearInterval(forceUpdateCountdownTimer);
       forceUpdateCountdownTimer = null;
       forceUpdateCountdownSeconds = 0;
-      console.log('[UpdateManager] Force update countdown cancelled');
+      updateLogger.info('Force update countdown cancelled');
     }
   }
 
@@ -308,7 +309,7 @@ export class UpdateManager {
   setFeedUrl(url: string): void {
     this.feedUrl = url;
     autoUpdater.setFeedURL(url);
-    console.log('[UpdateManager] Feed URL updated:', url);
+    updateLogger.info('Feed URL updated:', url);
   }
 
   /**
