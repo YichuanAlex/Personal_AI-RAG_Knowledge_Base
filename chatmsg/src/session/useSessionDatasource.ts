@@ -9,6 +9,11 @@ import {
   patchWorkspaceDatasource,
   type DatasourceItem,
 } from "./DbSessionApi"
+import {
+  bindPromptFooterDropdown,
+  closeExclusivePromptFooterDropdown,
+  openExclusivePromptFooterDropdown,
+} from "../prompt/promptFooterDropdownCoordinator"
 
 const REFRESH_INTERVAL_MS = 30_000
 
@@ -77,14 +82,19 @@ export function useSessionDatasource(options: UseSessionDatasourceOptions) {
 
   function toggleDropdown() {
     if (!configured.value || toggling.value || loading.value) return
-    dropdownOpen.value = !dropdownOpen.value
     if (dropdownOpen.value) {
-      dropdownStyle.value = calcDropdownStyle(triggerRef.value)
+      closeDropdown()
+      return
     }
+    openExclusivePromptFooterDropdown("datasource")
+    dropdownOpen.value = true
+    dropdownStyle.value = calcDropdownStyle(triggerRef.value)
   }
 
   function closeDropdown() {
-    dropdownOpen.value = false
+    closeExclusivePromptFooterDropdown("datasource", (open) => {
+      dropdownOpen.value = open
+    })
   }
 
   async function setDatasourceEnabled(id: string, enabled: boolean) {
@@ -118,6 +128,8 @@ export function useSessionDatasource(options: UseSessionDatasourceOptions) {
     closeDropdown()
   }
 
+  let unbindCoordinator: (() => void) | undefined
+
   watch(
     () => [options.directory(), options.sessionId()] as const,
     () => {
@@ -129,6 +141,9 @@ export function useSessionDatasource(options: UseSessionDatasourceOptions) {
 
   onMounted(() => {
     document.addEventListener("click", onDocumentClick)
+    unbindCoordinator = bindPromptFooterDropdown("datasource", (open) => {
+      dropdownOpen.value = open
+    })
     pollTimer = setInterval(() => {
       void refresh()
     }, REFRESH_INTERVAL_MS)
@@ -136,6 +151,7 @@ export function useSessionDatasource(options: UseSessionDatasourceOptions) {
 
   onBeforeUnmount(() => {
     document.removeEventListener("click", onDocumentClick)
+    unbindCoordinator?.()
     if (pollTimer) {
       clearInterval(pollTimer)
     }

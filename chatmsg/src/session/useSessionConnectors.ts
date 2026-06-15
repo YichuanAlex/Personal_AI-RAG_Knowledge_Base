@@ -11,6 +11,11 @@ import {
   type ConnectorItem,
   type ConnectorKind,
 } from "./ConnectorSessionApi"
+import {
+  bindPromptFooterDropdown,
+  closeExclusivePromptFooterDropdown,
+  openExclusivePromptFooterDropdown,
+} from "../prompt/promptFooterDropdownCoordinator"
 
 export interface UseSessionConnectorsOptions {
   directory: () => string
@@ -57,14 +62,19 @@ export function useSessionConnectors(options: UseSessionConnectorsOptions) {
 
   function toggleDropdown() {
     if (loading.value || toggling.value) return
-    dropdownOpen.value = !dropdownOpen.value
     if (dropdownOpen.value) {
-      dropdownStyle.value = calcDropdownStyle(triggerRef.value)
+      closeDropdown()
+      return
     }
+    openExclusivePromptFooterDropdown("connector")
+    dropdownOpen.value = true
+    dropdownStyle.value = calcDropdownStyle(triggerRef.value)
   }
 
   function closeDropdown() {
-    dropdownOpen.value = false
+    closeExclusivePromptFooterDropdown("connector", (open) => {
+      dropdownOpen.value = open
+    })
   }
 
   async function setConnectorEnabled(kind: ConnectorKind, id: string, enabled: boolean) {
@@ -100,6 +110,8 @@ export function useSessionConnectors(options: UseSessionConnectorsOptions) {
     closeDropdown()
   }
 
+  let unbindCoordinator: (() => void) | undefined
+
   watch(
     () => [options.directory(), options.agentName(), options.sessionId()] as const,
     () => {
@@ -111,10 +123,14 @@ export function useSessionConnectors(options: UseSessionConnectorsOptions) {
 
   onMounted(() => {
     document.addEventListener("click", onDocumentClick)
+    unbindCoordinator = bindPromptFooterDropdown("connector", (open) => {
+      dropdownOpen.value = open
+    })
   })
 
   onBeforeUnmount(() => {
     document.removeEventListener("click", onDocumentClick)
+    unbindCoordinator?.()
   })
 
   return {

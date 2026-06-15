@@ -4,6 +4,11 @@ import {
   sessionAgentDropdownLabel,
   sortSessionDropdownAgents,
 } from "./sortSessionDropdownAgents"
+import {
+  bindPromptFooterDropdown,
+  closeExclusivePromptFooterDropdown,
+  openExclusivePromptFooterDropdown,
+} from "../prompt/promptFooterDropdownCoordinator"
 
 /** useAgentModelSelector 的参数 */
 export interface UseAgentModelSelectorOptions {
@@ -93,34 +98,52 @@ export function useAgentModelSelector(options: UseAgentModelSelectorOptions) {
   }
 
   function toggleAgent() {
-    agentDropdownOpen.value = !agentDropdownOpen.value
     if (agentDropdownOpen.value) {
-      modelDropdownOpen.value = false
-      agentDropdownStyle.value = calcDropdownStyle(agentTriggerRef.value)
+      closeAgentDropdown()
+      return
     }
+    openExclusivePromptFooterDropdown("agent")
+    modelDropdownOpen.value = false
+    agentDropdownOpen.value = true
+    agentDropdownStyle.value = calcDropdownStyle(agentTriggerRef.value)
   }
 
   function toggleModel() {
-    modelDropdownOpen.value = !modelDropdownOpen.value
     if (modelDropdownOpen.value) {
-      agentDropdownOpen.value = false
-      modelDropdownStyle.value = calcDropdownStyle(modelTriggerRef.value)
+      closeModelDropdown()
+      return
     }
+    openExclusivePromptFooterDropdown("model")
+    agentDropdownOpen.value = false
+    modelDropdownOpen.value = true
+    modelDropdownStyle.value = calcDropdownStyle(modelTriggerRef.value)
+  }
+
+  function closeAgentDropdown() {
+    closeExclusivePromptFooterDropdown("agent", (open) => {
+      agentDropdownOpen.value = open
+    })
+  }
+
+  function closeModelDropdown() {
+    closeExclusivePromptFooterDropdown("model", (open) => {
+      modelDropdownOpen.value = open
+    })
   }
 
   function selectAgent(name: string) {
     options.onSelectAgent(name)
-    agentDropdownOpen.value = false
+    closeAgentDropdown()
   }
 
   function selectModel(providerId: string, modelId: string) {
     options.onSelectModel(providerId, modelId)
-    modelDropdownOpen.value = false
+    closeModelDropdown()
   }
 
   function closeAll() {
-    agentDropdownOpen.value = false
-    modelDropdownOpen.value = false
+    closeAgentDropdown()
+    closeModelDropdown()
   }
 
   // 全局点击关闭下拉
@@ -132,8 +155,23 @@ export function useAgentModelSelector(options: UseAgentModelSelectorOptions) {
     closeAll()
   }
 
-  onMounted(() => document.addEventListener("click", onDocumentClick))
-  onBeforeUnmount(() => document.removeEventListener("click", onDocumentClick))
+  let unbindAgentCoordinator: (() => void) | undefined
+  let unbindModelCoordinator: (() => void) | undefined
+
+  onMounted(() => {
+    document.addEventListener("click", onDocumentClick)
+    unbindAgentCoordinator = bindPromptFooterDropdown("agent", (open) => {
+      agentDropdownOpen.value = open
+    })
+    unbindModelCoordinator = bindPromptFooterDropdown("model", (open) => {
+      modelDropdownOpen.value = open
+    })
+  })
+  onBeforeUnmount(() => {
+    document.removeEventListener("click", onDocumentClick)
+    unbindAgentCoordinator?.()
+    unbindModelCoordinator?.()
+  })
 
   return {
     setAgentTriggerRef: (el: unknown) => {
