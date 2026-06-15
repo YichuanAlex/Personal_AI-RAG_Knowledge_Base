@@ -89,17 +89,21 @@ export function registerAllHandlers(win: BrowserWindow): void {
       return backendConfig.getBackendUrl();
     }
 
-    // Stop current backend if running in local mode
-    if (currentMode === 'local') {
-      await backendProcess.stop();
-    }
+    // Stop current backend (also clears health check timer)
+    await backendProcess.stop();
 
     // Switch mode
     backendConfig.setMode(mode);
 
     // Start or validate backend based on new mode
     if (mode === 'local') {
-      backendProcess.start();
+      // Try to spawn local backend; if no JAR, fall back to external health check
+      const started = backendProcess.start();
+      if (!started) {
+        // No JAR available — start external health polling instead
+        // (backend may be running externally, e.g. in dev mode)
+        backendProcess.startExternalHealthCheck();
+      }
     } else {
       // In remote mode, validate the remote URL
       const remoteUrl = backendConfig.getRemoteUrl();
