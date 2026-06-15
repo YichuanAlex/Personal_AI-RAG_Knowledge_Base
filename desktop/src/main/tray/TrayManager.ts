@@ -2,6 +2,7 @@ import { app, Tray, Menu, nativeImage } from 'electron';
 import path from 'path';
 import { mainWindow } from '../window/MainWindow';
 import { backendProcess } from '../backend/BackendProcess';
+import { updateManager } from '../update/UpdateManager';
 import { BackendState } from '../ipc/channels';
 
 // ── Icon path resolution ──────────────────────────────────────────────────
@@ -59,8 +60,9 @@ function buildContextMenu(): Menu {
     { label: '显示窗口', click: () => mainWindow.show() },
     { label: `后端: ${currentStatusText}`, enabled: false }, // status indicator (non-clickable)
     { label: '检查更新', click: () => {
-      // Placeholder for UpdateManager — will be wired later
-      console.log('[TrayManager] Check for updates (placeholder)');
+      updateManager.check().catch((err) => {
+        console.warn('[TrayManager] Update check failed:', err.message);
+      });
     }},
     { type: 'separator' },
     { label: '退出', click: () => {

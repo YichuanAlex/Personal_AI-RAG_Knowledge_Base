@@ -3,6 +3,7 @@ import { mainWindow, TITLEBAR_HEIGHT, STATUSBAR_HEIGHT } from './main/window/Mai
 import { registerAllHandlers } from './main/ipc/handlers';
 import { backendProcess } from './main/backend/BackendProcess';
 import { backendConfig } from './main/backend/BackendConfig';
+import { updateManager } from './main/update/UpdateManager';
 import { initTray, updateTrayIcon, updateTrayMenu } from './main/tray/TrayManager';
 
 declare const MAIN_WINDOW_VITE_DEV_SERVER_URL: string | undefined;
@@ -30,6 +31,9 @@ if (!gotTheLock) {
 
     // Initialize system tray
     initTray();
+
+    // Start periodic update checks (1 hour interval)
+    updateManager.startPeriodicCheck();
 
     // Load Vue shell UI
     if (MAIN_WINDOW_VITE_DEV_SERVER_URL) {
@@ -137,4 +141,4 @@ if (!gotTheLock) {
 }
 
 // Export for use by TrayManager, NotificationBridge, etc.
-export { mainWindow, TITLEBAR_HEIGHT, STATUSBAR_HEIGHT, backendProcess, backendConfig };
+export { mainWindow, TITLEBAR_HEIGHT, STATUSBAR_HEIGHT, backendProcess, backendConfig, updateManager };

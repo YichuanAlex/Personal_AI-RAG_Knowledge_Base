@@ -2,6 +2,7 @@ import { ipcMain, BrowserWindow } from 'electron';
 import { mainWindow } from '../window/MainWindow';
 import { backendProcess } from '../backend/BackendProcess';
 import { backendConfig } from '../backend/BackendConfig';
+import { updateManager } from '../update/UpdateManager';
 import {
   IpcChannelName,
   IpcArg,
@@ -133,26 +134,22 @@ export function registerAllHandlers(win: BrowserWindow): void {
     backendConfig.setRemoteUrl(url);
   });
 
-  // ── Update placeholders ────────────────────────────────────────────
+  // ── Update lifecycle ──────────────────────────────────────────────────
 
-  handle('update:check', () => {
-    // TODO: integrate with electron-updater
-    return { available: false } as const;
+  handle('update:check', async () => {
+    return updateManager.check();
   });
 
-  handle('update:download', () => {
-    // TODO: integrate with UpdateManager
-    console.log('[IPC] update:download');
+  handle('update:download', async () => {
+    await updateManager.download();
   });
 
   handle('update:install', () => {
-    // TODO: integrate with UpdateManager
-    console.log('[IPC] update:install');
+    updateManager.install();
   });
 
   handle('update:getProgress', () => {
-    // TODO: integrate with UpdateManager
-    return null;
+    return updateManager.getProgress();
   });
 
   // ── Notify placeholder ──────────────────────────────────────────────
