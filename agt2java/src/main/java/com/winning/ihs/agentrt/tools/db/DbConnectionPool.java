@@ -9,8 +9,8 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * DB connection pool manager — caches HikariCP DataSource instances per named datasource.
- * Extracted from DbQueryTool.
+    * DB connection pool manager — caches HikariCP DataSource instances per named datasource
+    * Extracted from DbQueryTool
  */
 class DbConnectionPool {
 
@@ -18,13 +18,20 @@ class DbConnectionPool {
     private static final Map<String, HikariDataSource> poolCache = new ConcurrentHashMap<>();
 
     /**
-     * Get or create a HikariCP connection pool for a named datasource.
+        * Get or create a HikariCP connection pool for a named datasource
      */
-    static HikariDataSource getOrCreatePool(String name, DatasourceConfig config) {
-        return poolCache.computeIfAbsent(name, k -> {
+    static HikariDataSource getOrCreatePool(String poolKey, DatasourceConfig config) {
+        return poolCache.computeIfAbsent(poolKey, k -> {
             HikariConfig hikariConfig = new HikariConfig();
-            hikariConfig.setJdbcUrl("jdbc:postgresql://" + config.getHost() + ":" + config.getPort()
-                    + "/" + config.getDatabase());
+            String jdbcUrl = config.getJdbcUrl();
+            if (jdbcUrl == null || jdbcUrl.isBlank()) {
+                jdbcUrl = "jdbc:postgresql://" + config.getHost() + ":" + config.getPort()
+                        + "/" + config.getDatabase();
+            }
+            hikariConfig.setJdbcUrl(jdbcUrl);
+            if (config.getDriverClassName() != null && !config.getDriverClassName().isBlank()) {
+                hikariConfig.setDriverClassName(config.getDriverClassName());
+            }
             hikariConfig.setUsername(config.getUser());
             hikariConfig.setPassword(config.getPassword());
             hikariConfig.setMaximumPoolSize(5);
@@ -32,7 +39,7 @@ class DbConnectionPool {
             hikariConfig.setConnectionTimeout(AgentRTProp.INSTANCE.getStability().getDbConnectionTimeout());
             hikariConfig.setIdleTimeout(300000);
             hikariConfig.setMaxLifetime(1200000);
-            hikariConfig.setPoolName("agentrt-dbquery-" + name);
+            hikariConfig.setPoolName("agentrt-dbquery-" + poolKey.replace(':', '-'));
             return new HikariDataSource(hikariConfig);
         });
     }
