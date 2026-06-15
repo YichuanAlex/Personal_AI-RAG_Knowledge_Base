@@ -9,7 +9,6 @@ export const STATUSBAR_HEIGHT = 28;
 // ── Chatmsg URLs ──────────────────────────────────────────────────────────
 
 const CHATMSG_DEV_URL = 'http://localhost:3700';
-const CHATMSG_PROD_URL = 'http://localhost:5700'; // TODO: read from BackendConfig
 
 // ── MainWindow class ──────────────────────────────────────────────────────
 
@@ -78,7 +77,9 @@ export class MainWindow {
       this.chatmsgView = null;
     }
 
-    const targetUrl = url ?? (MAIN_WINDOW_VITE_DEV_SERVER_URL ? CHATMSG_DEV_URL : CHATMSG_PROD_URL);
+    // In dev mode use the dev server URL; in production the URL must be
+    // provided explicitly (from BackendConfig) — there is no fallback.
+    const targetUrl = url ?? (MAIN_WINDOW_VITE_DEV_SERVER_URL ? CHATMSG_DEV_URL : '');
 
     this.chatmsgView = new BrowserView({
       webPreferences: {

@@ -1,6 +1,8 @@
 import { app, BrowserWindow } from 'electron';
 import { mainWindow, TITLEBAR_HEIGHT, STATUSBAR_HEIGHT } from './main/window/MainWindow';
 import { registerAllHandlers } from './main/ipc/handlers';
+import { backendProcess } from './main/backend/BackendProcess';
+import { backendConfig } from './main/backend/BackendConfig';
 
 declare const MAIN_WINDOW_VITE_DEV_SERVER_URL: string | undefined;
 declare const MAIN_WINDOW_VITE_NAME: string | undefined;
@@ -18,7 +20,7 @@ if (!gotTheLock) {
 
   // ── App lifecycle ──────────────────────────────────────────────────────
 
-  app.whenReady().then(() => {
+  app.whenReady().then(async () => {
     // Create the frameless BrowserWindow
     const win = mainWindow.create();
 
@@ -32,8 +34,42 @@ if (!gotTheLock) {
       mainWindow.loadShellUI();
     }
 
-    // Load chatmsg BrowserView
-    mainWindow.loadChatmsg();
+    // ── Backend initialization ───────────────────────────────────────────
+
+    const mode = backendConfig.getMode();
+    const backendUrl = backendConfig.getBackendUrl();
+
+    if (mode === 'local') {
+      // Attach error listener before start to avoid unhandled EventEmitter error
+      backendProcess.on('error', (msg: string) => {
+        console.warn('[main] Backend error:', msg);
+      });
+
+      // Start local Java backend
+      const started = backendProcess.start();
+      if (!started) {
+        console.warn('[main] Backend start failed (JAR not found in dev mode?)');
+        // In dev mode without a JAR, load chatmsg pointing to an externally
+        // running backend instance at the configured port
+        mainWindow.loadChatmsg(backendUrl);
+      }
+
+      // Wait for backend to become healthy before loading chatmsg
+      backendProcess.on('healthy', () => {
+        console.log('[main] Backend is healthy, loading chatmsg');
+        mainWindow.loadChatmsg(backendConfig.getBackendUrl());
+      });
+    } else {
+      // Remote mode: validate connectivity, then load chatmsg
+      const reachable = await backendProcess.checkRemote(backendUrl);
+      if (reachable) {
+        mainWindow.loadChatmsg(backendUrl);
+      } else {
+        console.warn('[main] Remote backend not reachable:', backendUrl);
+        // Still attempt to load — the view will show an error page
+        mainWindow.loadChatmsg(backendUrl);
+      }
+    }
 
     // macOS: re-create window on dock click
     app.on('activate', () => {
@@ -41,7 +77,8 @@ if (!gotTheLock) {
         const newWin = mainWindow.create();
         registerAllHandlers(newWin);
         mainWindow.loadShellUI();
-        mainWindow.loadChatmsg();
+        // Re-load chatmsg with current backend URL
+        mainWindow.loadChatmsg(backendConfig.getBackendUrl());
       } else {
         mainWindow.show();
       }
@@ -49,8 +86,10 @@ if (!gotTheLock) {
   });
 
   // Mark app as quitting so close handler doesn't hide-to-tray
-  app.on('before-quit', () => {
+  app.on('before-quit', async () => {
     (app as any).isQuitting = true;
+    // Stop the backend process before quitting
+    await backendProcess.stop();
   });
 
   // macOS: don't quit when all windows are hidden (tray keeps app alive)
@@ -62,4 +101,4 @@ if (!gotTheLock) {
 }
 
 // Export for use by TrayManager, NotificationBridge, etc.
-export { mainWindow, TITLEBAR_HEIGHT, STATUSBAR_HEIGHT };
+export { mainWindow, TITLEBAR_HEIGHT, STATUSBAR_HEIGHT, backendProcess, backendConfig };

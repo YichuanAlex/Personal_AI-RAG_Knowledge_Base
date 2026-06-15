@@ -2,7 +2,14 @@
 
 export type BackendMode = 'local' | 'remote';
 
-export type BackendStatus = 'stopped' | 'starting' | 'running' | 'error';
+export type BackendState = 'stopped' | 'starting' | 'running' | 'error';
+
+export interface BackendStatus {
+  mode: BackendMode;
+  url: string;
+  healthy: boolean;
+  state: BackendState;
+}
 
 export interface UpdateCheckResult {
   available: boolean;
@@ -40,7 +47,7 @@ export interface IpcChannels {
   // Backend management
   'backend:getUrl': { arg: void; return: string };
   'backend:getMode': { arg: void; return: BackendMode };
-  'backend:switchMode': { arg: BackendMode; return: void };
+  'backend:switchMode': { arg: BackendMode; return: string };
   'backend:getStatus': { arg: void; return: BackendStatus };
   'backend:start': { arg: void; return: void };
   'backend:stop': { arg: void; return: void };

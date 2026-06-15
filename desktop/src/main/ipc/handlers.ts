@@ -1,5 +1,7 @@
 import { ipcMain, BrowserWindow } from 'electron';
 import { mainWindow } from '../window/MainWindow';
+import { backendProcess } from '../backend/BackendProcess';
+import { backendConfig } from '../backend/BackendConfig';
 import {
   IpcChannelName,
   IpcArg,
@@ -68,49 +70,70 @@ export function registerAllHandlers(win: BrowserWindow): void {
     return win.isMaximized();
   });
 
-  // ── Backend placeholders ──────────────────────────────────────────
+  // ── Backend management ──────────────────────────────────────────────
 
   handle('backend:getUrl', () => {
-    return 'http://localhost:5700';
+    return backendConfig.getBackendUrl();
   });
 
   handle('backend:getMode', () => {
-    return 'local' as const;
+    return backendConfig.getMode();
   });
 
-  handle('backend:switchMode', (mode) => {
-    // TODO: integrate with BackendProcess
-    console.log(`[IPC] backend:switchMode → ${mode}`);
+  handle('backend:switchMode', async (mode) => {
+    const currentMode = backendConfig.getMode();
+    if (currentMode === mode) {
+      return backendConfig.getBackendUrl();
+    }
+
+    // Stop current backend if running in local mode
+    if (currentMode === 'local') {
+      await backendProcess.stop();
+    }
+
+    // Switch mode
+    backendConfig.setMode(mode);
+
+    // Start or validate backend based on new mode
+    if (mode === 'local') {
+      backendProcess.start();
+    } else {
+      // In remote mode, validate the remote URL
+      const remoteUrl = backendConfig.getRemoteUrl();
+      if (remoteUrl) {
+        const reachable = await backendProcess.checkRemote(remoteUrl);
+        if (!reachable) {
+          console.warn('[IPC] Remote URL not reachable:', remoteUrl);
+        }
+      }
+    }
+
+    return backendConfig.getBackendUrl();
   });
 
   handle('backend:getStatus', () => {
-    // TODO: integrate with BackendProcess — return real status
-    return 'stopped' as const;
+    return backendProcess.getStatus();
   });
 
   handle('backend:start', () => {
-    // TODO: integrate with BackendProcess
-    console.log('[IPC] backend:start');
+    backendProcess.start();
   });
 
-  handle('backend:stop', () => {
-    // TODO: integrate with BackendProcess
-    console.log('[IPC] backend:stop');
+  handle('backend:stop', async () => {
+    await backendProcess.stop();
   });
 
-  // ── Config placeholders ───────────────────────────────────────────
+  // ── Config ───────────────────────────────────────────────────────────
 
   handle('config:getRemoteUrl', () => {
-    // TODO: integrate with electron-store
-    return '';
+    return backendConfig.getRemoteUrl();
   });
 
   handle('config:setRemoteUrl', (url) => {
-    // TODO: integrate with electron-store
-    console.log(`[IPC] config:setRemoteUrl → ${url}`);
+    backendConfig.setRemoteUrl(url);
   });
 
-  // ── Update placeholders ───────────────────────────────────────────
+  // ── Update placeholders ────────────────────────────────────────────
 
   handle('update:check', () => {
     // TODO: integrate with electron-updater
@@ -132,7 +155,7 @@ export function registerAllHandlers(win: BrowserWindow): void {
     return null;
   });
 
-  // ── Notify placeholder ────────────────────────────────────────────
+  // ── Notify placeholder ──────────────────────────────────────────────
 
   handle('notify:send', (opts) => {
     // TODO: integrate with NotificationBridge
