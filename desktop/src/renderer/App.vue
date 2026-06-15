@@ -1,6 +1,7 @@
 <template>
   <div class="app-shell">
     <TitleBar @openSettings="showSettings = true" />
+    <SettingsPanel :visible="showSettings" @close="showSettings = false" />
     <div class="app-shell__content">
       <!-- BrowserView area placeholder; BrowserView is managed by MainWindow -->
     </div>
@@ -10,6 +11,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import TitleBar from './components/TitleBar.vue';
+import SettingsPanel from './components/SettingsPanel.vue';
 
 const showSettings = ref(false);
 </script>
