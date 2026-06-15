@@ -37,7 +37,7 @@ public class ToolCallExecutor {
 
     /** 仅交互类工具可挂起会话；read/grep 等返回的文件内容可能含 __suspend 字面量，不得误判。 */
     private static final Set<String> SUSPEND_CAPABLE_TOOLS = Set.of(
-            "question", "ask_question", "plan_enter", "plan_exit",
+            "question", "ask_question", "plan_enter", "plan_exit", "todo_orchestrate",
             "await_surface", "display_surface");
     private static final String EXECUTION_MODE_PARALLEL = "parallel";
     private static final long TASK_WAIT_TIMEOUT_MS = 10 * 60 * 1000L;

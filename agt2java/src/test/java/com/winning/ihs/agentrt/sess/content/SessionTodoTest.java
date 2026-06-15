@@ -189,5 +189,46 @@ class SessionTodoTest {
             assertThat(result.get(0).getStatus()).isEqualTo("in_progress");
             assertThat(result.get(1).getStatus()).isEqualTo("pending");
         }
+
+        @Test
+        void updateStatusByIdRejectsOutOfOrderComplete() {
+            List<SessionTodo.Info> todos = new ArrayList<>();
+            SessionTodo.Info t1 = new SessionTodo.Info("Step 1");
+            t1.setStatus("completed");
+            SessionTodo.Info t2 = new SessionTodo.Info("Step 2");
+            t2.setStatus("in_progress");
+            SessionTodo.Info t3 = new SessionTodo.Info("Step 3");
+            t3.setStatus("pending");
+            todos.add(t1);
+            todos.add(t2);
+            todos.add(t3);
+            SessionTodo.update("test-session", todos);
+
+            SessionTodo.UpdateResult skip = SessionTodo.updateStatusById("test-session", t3.getId(), "completed");
+            assertThat(skip.isOk()).isFalse();
+            assertThat(skip.getError()).contains("out of order");
+
+            SessionTodo.UpdateResult ok = SessionTodo.updateStatusById("test-session", t2.getId(), "completed");
+            assertThat(ok.isOk()).isTrue();
+        }
+
+        @Test
+        void updateRepairsOutOfOrderCompleted() {
+            List<SessionTodo.Info> todos = new ArrayList<>();
+            SessionTodo.Info t1 = new SessionTodo.Info("Step 1");
+            t1.setStatus("completed");
+            SessionTodo.Info t2 = new SessionTodo.Info("Step 2");
+            t2.setStatus("in_progress");
+            SessionTodo.Info t3 = new SessionTodo.Info("Step 3");
+            t3.setStatus("completed");
+            todos.add(t1);
+            todos.add(t2);
+            todos.add(t3);
+
+            SessionTodo.update("test-session", todos);
+            List<SessionTodo.Info> result = SessionTodo.get("test-session");
+            assertThat(result.get(2).getStatus()).isEqualTo("pending");
+            assertThat(result.get(1).getStatus()).isEqualTo("in_progress");
+        }
     }
 }

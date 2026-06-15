@@ -247,10 +247,56 @@ class ExtendedConfigBinder {
     static void bindTools(AgentRTProp props, Map<String, Object> toolsMap) {
         if (toolsMap == null) return;
         for (Map.Entry<String, Object> entry : toolsMap.entrySet()) {
+            if ("discovery".equals(entry.getKey()) || "flags".equals(entry.getKey())) {
+                continue;
+            }
             if (entry.getValue() instanceof Boolean b) {
                 props.getTools().getFlags().put(entry.getKey(), b);
             }
         }
+    }
+
+    /** 绑定统一工具发现配置 — agentrt.tool.discovery.* */
+    @SuppressWarnings("unchecked")
+    static void bindToolDiscovery(AgentRTProp props, Map<String, Object> root) {
+        if (root == null) {
+            return;
+        }
+        Map<String, Object> toolMap = (Map<String, Object>) root.get("tool");
+        Map<String, Object> discoveryMap = toolMap != null
+                ? sectionMap(toolMap, "discovery")
+                : sectionMap(root, "toolDiscovery", "tool_discovery", "tool-discovery");
+        if (discoveryMap == null) {
+            return;
+        }
+        ToolDiscoveryConfig cfg = props.getDiscovery();
+        if (discoveryMap.get("enabled") instanceof Boolean b) {
+            cfg.setEnabled(b);
+        }
+        Object exposeFamily = discoveryMap.get("exposeFamilySearch");
+        if (exposeFamily == null) exposeFamily = discoveryMap.get("expose_family_search");
+        if (exposeFamily instanceof Boolean b) cfg.setExposeFamilySearch(b);
+        Object exposeStatus = discoveryMap.get("exposeStatus");
+        if (exposeStatus == null) exposeStatus = discoveryMap.get("expose_status");
+        if (exposeStatus instanceof Boolean b) cfg.setExposeStatus(b);
+        Object defaultTopK = discoveryMap.get("defaultTopK");
+        if (defaultTopK == null) defaultTopK = discoveryMap.get("default_top_k");
+        if (defaultTopK instanceof Number n) cfg.setDefaultTopK(n.intValue());
+        Object maxTopK = discoveryMap.get("maxTopK");
+        if (maxTopK == null) maxTopK = discoveryMap.get("max_top_k");
+        if (maxTopK instanceof Number n) cfg.setMaxTopK(n.intValue());
+        Object restBoost = discoveryMap.get("restBusinessBoost");
+        if (restBoost == null) restBoost = discoveryMap.get("rest_business_boost");
+        if (restBoost instanceof Number n) cfg.setRestBusinessBoost(n.doubleValue());
+        Object rrfK = discoveryMap.get("rrfK");
+        if (rrfK == null) rrfK = discoveryMap.get("rrf_k");
+        if (rrfK instanceof Number n) cfg.setRrfK(n.intValue());
+        Object cacheEnabled = discoveryMap.get("cacheEnabled");
+        if (cacheEnabled == null) cacheEnabled = discoveryMap.get("cache_enabled");
+        if (cacheEnabled instanceof Boolean b) cfg.setCacheEnabled(b);
+        Object cacheTtlMs = discoveryMap.get("cacheTtlMs");
+        if (cacheTtlMs == null) cacheTtlMs = discoveryMap.get("cache_ttl_ms");
+        if (cacheTtlMs instanceof Number n) cfg.setCacheTtlMs(n.longValue());
     }
     /** 绑定 Skills 配置 — 解析本地路径列表、远程 URL 列表和禁用外部标志 */
     static void bindSkills(AgentRTProp props, Map<String, Object> skillsMap) {

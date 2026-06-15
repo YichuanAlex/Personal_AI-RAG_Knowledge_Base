@@ -9,6 +9,7 @@ import { SessionContentArea } from "../session/SessionContentArea"
 import { PromptArea } from "../prompt/PromptArea"
 import SessionTodoDockLite from "./SessionTodoDockLite.vue"
 import { getSessionTodosForUi } from "../session/sessionTodoUiState"
+import type { TodoOrchestratorHandlers } from "../session/useTodoOrchestratorView"
 import type { PermissionRequest } from "../prompt/PromptArea.types"
 import { resolveQueryFileContent } from "../prompt/resolveQueryFileContent"
 import { SessionPageBiz } from "./SessionPageBiz"
@@ -201,6 +202,19 @@ const hasSessionTodos = computed(
 function toggleTodoDock() {
   todoDockVisible.value = !todoDockVisible.value
 }
+
+const todoDockIntegratedRef = ref<TodoOrchestratorHandlers | null>(null)
+const todoDockStandaloneRef = ref<TodoOrchestratorHandlers | null>(null)
+
+function activeTodoDock(): TodoOrchestratorHandlers | null {
+  return todoDockIntegratedRef.value ?? todoDockStandaloneRef.value
+}
+
+const isCurrentAgentPlan = computed(() => selectedAgent.value?.name === "plan")
+
+defineExpose({
+  getTodoDock: () => activeTodoDock(),
+})
 
 function onAddPromptFiles(files: FileList | File[]) {
   for (const f of Array.from(files)) props.handlers.addPromptAttachment(f)
@@ -503,8 +517,10 @@ const threadPaperShellClass = computed(() =>
           >
             <SessionTodoDockLite
               v-if="hasSessionTodos && todoDockVisible"
+              ref="todoDockIntegratedRef"
               :session-i-d="props.state.persistedSessionId()!"
               :todos="latestSessionTodos"
+              :is-current-agent-plan="isCurrentAgentPlan"
             />
             <PromptArea.View
                   :centered="effectiveColumnCentered"
@@ -649,8 +665,10 @@ const threadPaperShellClass = computed(() =>
     >
         <SessionTodoDockLite
           v-if="hasSessionTodos && todoDockVisible"
+          ref="todoDockStandaloneRef"
           :session-i-d="props.state.persistedSessionId()!"
           :todos="latestSessionTodos"
+          :is-current-agent-plan="isCurrentAgentPlan"
         />
         <PromptArea.View
           :centered="effectiveColumnCentered"

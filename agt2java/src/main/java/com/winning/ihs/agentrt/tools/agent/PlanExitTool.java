@@ -3,6 +3,7 @@ package com.winning.ihs.agentrt.tools.agent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.winning.ihs.agentrt.chat.orchest.PlanExitCoordinator;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.project.Instance;
 import com.winning.ihs.agentrt.sess.content.PlanTransitionStore;
@@ -43,7 +44,7 @@ public class PlanExitTool {
 
     public static final String TOOL_ID = "plan_exit";
 
-    @Tool(name = "plan_exit", description = "Call this tool only for plan_enter -> plan_exit auto-planning flows. It exits plan mode, switches back to the origin agent (the agent before plan_enter), and emits an auto-run signal so pending todos can continue execution outside plan mode. If user selected plan agent manually, do not call this tool.")
+    @Tool(name = "plan_exit", description = "Call this tool only for plan_enter -> plan_exit auto-planning flows. It exits plan mode, switches back to the origin agent (the agent before plan_enter), and starts the backend orchestrator to execute pending todos. If user selected plan agent manually, do not call this tool.")
     public Map<String, Object> planExit() {
         log.info("=== Tool call: plan_exit ===");
         String sessionID = ContextHolder.getSessionID();
@@ -55,12 +56,15 @@ public class PlanExitTool {
         boolean autoResumeEnabled = !normalizedOriginAgent.isBlank();
         String originAgent = autoResumeEnabled ? normalizedOriginAgent : null;
 
-        // 计算 plan 文件路径（与 PlanResumeHandler 对齐）
         String worktree = Instance.worktree();
         String planFile = Path.of(worktree, ".agentrt", "plans", sessionID + ".md").toString();
         try {
             planFile = Path.of(worktree).relativize(Path.of(planFile)).toString();
         } catch (Exception ignored) {}
+
+        if (autoResumeEnabled) {
+            PlanExitCoordinator.prepareAutoExit(sessionID);
+        }
 
         Map<String, Object> metadata = new LinkedHashMap<>();
         metadata.put("planFile", planFile);
@@ -72,7 +76,6 @@ public class PlanExitTool {
             metadata.put("autoExecutePlanTodos", true);
             metadata.put("requiresManualExecution", false);
         } else {
-            // 手动选择 plan 智能体的场景：退出后不自动切换、不自动执行，交由用户手动触发。
             metadata.put("autoSwitch", false);
             metadata.put("autoExecutePlanTodos", false);
             metadata.put("requiresManualExecution", true);

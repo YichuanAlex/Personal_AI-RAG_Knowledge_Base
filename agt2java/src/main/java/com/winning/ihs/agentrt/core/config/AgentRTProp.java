@@ -53,6 +53,7 @@ public class AgentRTProp {
     private int mcpSearchThreshold = 30; // MCP 工具数 >= 该阈值时启用搜索模式（mcp_search）
     private int cliSearchThreshold = 30; // CLI 工具数 >= 该阈值时启用搜索模式（cli_search + cli_tool）
     private RestConfig rest = new RestConfig(); // Akso REST Catalog 与调用配置
+    private ToolDiscoveryConfig discovery = new ToolDiscoveryConfig(); // 统一 tool_search 发现配置
 
     // ===== 环境变量字段（包级可见，由 ExtendedConfigBinder.bindEnvVars 直接赋值） =====
 
@@ -100,7 +101,38 @@ public class AgentRTProp {
     public String getSmallModel() { return smallModel; }
     public void setSmallModel(String smallModel) { this.smallModel = smallModel; }
     public String getLanguage() { return language; }
-    public void setLanguage(String language) { this.language = language; }
+
+    public void setLanguage(String language) {
+        this.language = normalizeLanguage(language);
+    }
+
+    /** 是否为中文界面（zh / ZH / zh-CN / zh_CN 等均视为中文）。 */
+    public boolean isZh() {
+        return "zh".equals(language);
+    }
+
+    /** 是否为英文界面。 */
+    public boolean isEn() {
+        return "en".equals(language);
+    }
+
+    /**
+     * 规范化语言码：trim + 小写；zh* → zh，en* → en；空值 → en。
+     * 所有 {@link #setLanguage} 与配置绑定应经此入口，保证全局判断一致。
+     */
+    public static String normalizeLanguage(String language) {
+        if (language == null || language.isBlank()) {
+            return "en";
+        }
+        String normalized = language.trim().toLowerCase(Locale.ROOT);
+        if (normalized.startsWith("zh")) {
+            return "zh";
+        }
+        if (normalized.startsWith("en")) {
+            return "en";
+        }
+        return normalized;
+    }
     public int getMcpSearchThreshold() { return mcpSearchThreshold; }
     public void setMcpSearchThreshold(int mcpSearchThreshold) { this.mcpSearchThreshold = mcpSearchThreshold; }
     public int getCliSearchThreshold() { return cliSearchThreshold; }
@@ -110,6 +142,10 @@ public class AgentRTProp {
     public boolean isRestEnabled() { return rest.isEnabled(); }
     public int getRestSearchThreshold() { return rest.getSearchThreshold(); }
     public int getRestCallTimeoutMs() { return rest.getCallTimeoutMs(); }
+    public ToolDiscoveryConfig getDiscovery() { return discovery; }
+    public void setDiscovery(ToolDiscoveryConfig discovery) {
+        this.discovery = discovery != null ? discovery : new ToolDiscoveryConfig();
+    }
 
     // ===== 环境变量 Getters（仅保留实际被外部调用的） =====
 

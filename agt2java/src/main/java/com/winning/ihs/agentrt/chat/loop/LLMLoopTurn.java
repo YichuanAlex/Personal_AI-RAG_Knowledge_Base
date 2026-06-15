@@ -83,7 +83,7 @@ public class LLMLoopTurn {
         // 6-7. 构建 AI messages
         List<String> systemSegments = SystemPromptBuilder.buildSystemPromptSegments(template, modelId, input.extraSystemPrompt);
         TurnPromptBuilder.PromptBuildResult promptBuild = TurnPromptBuilder.build(
-                systemSegments, promptMsgs, sessionId, step, modelId, input.extraSystemPrompt);
+                systemSegments, promptMsgs, sessionId, step, modelId, input.extraSystemPrompt, agent);
 
         // 8. 处理流
         SessionProcessInput processInput = new SessionProcessInput(

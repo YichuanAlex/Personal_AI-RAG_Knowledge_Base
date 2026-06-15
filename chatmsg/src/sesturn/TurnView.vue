@@ -214,6 +214,29 @@ const todoTransitionText = computed(() => {
 
   const isExecuting = isTodoTransitionProgressActive(data.store, sid)
 
+  const liveTodos = sid ? getSessionTodosForUi(data.store, sid) : []
+  const formatFromLiveTodos = (): string | undefined => {
+    if (!liveTodos.length) return undefined
+    const { currentStep, total, active, hasInProgress, inProgressCount, completed, allDone } =
+      executionStepSummary(liveTodos)
+    if (allDone || completed >= total) return "正在生成最终报告…"
+    const title = active ? truncateTodoContent(active.content, 32) : ""
+    if (inProgressCount > 1) {
+      return title
+        ? `执行中同步 ${completed + 1}/${total}：${title}`
+        : `执行中同步 ${completed + 1}/${total}`
+    }
+    if (hasInProgress) {
+      return title
+        ? `正在执行 ${currentStep}/${total}：${title}`
+        : `正在执行 ${currentStep}/${total}`
+    }
+    if (completed > 0 && completed < total) {
+      return `已完成 ${completed}/${total}，等待继续下一条…`
+    }
+    return title ? `准备执行：${title}` : undefined
+  }
+
   if (isExecuting) {
     for (let mi = msg.assistantMessages.value.length - 1; mi >= 0; mi--) {
       const m = msg.assistantMessages.value[mi]
@@ -235,11 +258,8 @@ const todoTransitionText = computed(() => {
       }
     }
 
-    const liveTodos = sid ? getSessionTodosForUi(data.store, sid) : []
-    if (liveTodos.length) {
-      const { currentStep, total, active, hasInProgress, inProgressCount, completed, allDone } = executionStepSummary(liveTodos)
-      if (allDone || completed >= total) return "正在生成最终报告…"
-
+    const liveFromExecuting = formatFromLiveTodos()
+    if (liveFromExecuting) {
       let phase = "准备中"
       outer: for (let mi = msg.assistantMessages.value.length - 1; mi >= 0; mi--) {
         const m = msg.assistantMessages.value[mi]
@@ -270,25 +290,23 @@ const todoTransitionText = computed(() => {
           }
         }
       }
-
-      const title = active ? truncateTodoContent(active.content, 32) : ""
-      if (inProgressCount > 1) {
-        return title
-          ? `执行中同步 ${completed + 1}/${total}：${title}（${phase}）`
-          : `执行中同步 ${completed + 1}/${total}（${phase}）`
-      }
-      if (!hasInProgress) {
-        return title ? `启动执行：${title}（${phase}）` : `启动执行（${phase}）`
-      }
-      return title
-        ? `正在执行 ${currentStep}/${total}：${title}（${phase}）`
-        : `正在执行 ${currentStep}/${total}（${phase}）`
+      return `${liveFromExecuting}（${phase}）`
     }
   }
+
+  const liveIdle = formatFromLiveTodos()
+  if (liveIdle) return liveIdle
 
   const textParts = msg.parts.value.filter((p: any) => p?.type === "text")
   for (const part of textParts) {
     const text = (part as { text?: string }).text ?? ""
+    const stepMatch = text.match(/第\s*(\d+)\s*\/\s*(\d+)\s*条待办/)
+    if (stepMatch) {
+      const step = stepMatch[1]
+      const total = stepMatch[2]
+      if (isExecuting) return `开始执行第 ${step}/${total} 条待办…`
+      return `执行第 ${step}/${total} 条待办…`
+    }
     const lines = text.split("\n").filter((l: string) => /^\d+[\.\、]/.test(l.trim()))
     if (lines.length > 0) {
       if (isExecuting) return `开始执行 ${lines.length} 条待办…`

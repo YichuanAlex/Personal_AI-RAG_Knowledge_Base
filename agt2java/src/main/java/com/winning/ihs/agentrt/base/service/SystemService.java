@@ -96,7 +96,11 @@ public class SystemService {
             AgentRTProp.INSTANCE.setSmallModel((String) config.get("smallModel"));
         }
         if (config.containsKey("language")) {
+            String previous = AgentRTProp.INSTANCE.getLanguage();
             AgentRTProp.INSTANCE.setLanguage((String) config.get("language"));
+            if (!previous.equals(AgentRTProp.INSTANCE.getLanguage()) && AgentService.INSTANCE != null) {
+                AgentService.INSTANCE.invalidateAgentRegistry();
+            }
         }
     }
 

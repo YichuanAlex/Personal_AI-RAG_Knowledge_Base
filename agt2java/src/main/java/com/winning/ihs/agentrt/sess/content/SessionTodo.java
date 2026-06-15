@@ -116,7 +116,20 @@ public class SessionTodo {
     // 对齐 TS: standalone 写文件，cluster 写数据库（delete+insert）
     public static void update(String sessionID, List<Info> todos) {
         synchronized (lockForSession(sessionID)) {
-            List<Info> normalized = normalizeSingleInProgress(sessionID, todos);
+            List<Info> normalized = todos != null ? new ArrayList<>(todos) : new ArrayList<>();
+            Set<String> reservedIds = new HashSet<>();
+            for (Info info : normalized) {
+                if (info != null && info.getId() != null && !info.getId().isBlank()) {
+                    reservedIds.add(info.getId());
+                }
+            }
+            for (Info item : normalized) {
+                if (item == null) continue;
+                ensureTodoId(item, reservedIds);
+                reservedIds.add(item.getId());
+            }
+            normalized = normalizeSingleInProgress(sessionID, normalized);
+            normalized = normalizeSequentialProgress(sessionID, normalized);
             todoStore.put(sessionID, normalized);
 
             if (Storage.isDisk()) {
@@ -395,6 +408,15 @@ public class SessionTodo {
                 return UpdateResult.error("todoId not found: " + todoId);
             }
 
+            int targetIdx = indexOfTodo(current, todoId);
+            if ("completed".equals(newStatus) || "complete".equals(newStatus) || "done".equals(newStatus)) {
+                String orderErr = validateSequentialComplete(current, targetIdx, todoId);
+                if (orderErr != null) {
+                    log.warn("updateStatusById rejected: sessionID={}, todoId={}, reason={}", sessionID, todoId, orderErr);
+                    return UpdateResult.error(orderErr);
+                }
+            }
+
             // 约束：同一会话只能一条 in_progress
             if ("in_progress".equals(newStatus)) {
                 for (Info info : current) {
@@ -403,6 +425,11 @@ public class SessionTodo {
                         log.warn("updateStatusById rejected: sessionID={}, todoId={}, reason={}", sessionID, todoId, err);
                         return UpdateResult.error(err);
                     }
+                }
+                String orderErr = validateSequentialInProgress(current, targetIdx);
+                if (orderErr != null) {
+                    log.warn("updateStatusById rejected: sessionID={}, todoId={}, reason={}", sessionID, todoId, orderErr);
+                    return UpdateResult.error(orderErr);
                 }
             }
 
@@ -428,6 +455,7 @@ public class SessionTodo {
             }
 
             current = normalizeSingleInProgress(sessionID, current);
+            current = normalizeSequentialProgress(sessionID, current);
             todoStore.put(sessionID, current);
             Bus.publish(EventUpdated, UpdatedPayload.builder()
                     .sessionID(sessionID)
@@ -504,6 +532,91 @@ public class SessionTodo {
             log.warn("normalizeSingleInProgress: sessionID={}, demotedExtras={}", sessionID, demoted);
         }
         return todos;
+    }
+
+    /**
+     * 顺序约束：在第一条未完成（pending/in_progress）之前可 completed；
+     * 其后不得出现 completed/in_progress，违例条目降级为 pending。
+     */
+    static List<Info> normalizeSequentialProgress(String sessionID, List<Info> todos) {
+        if (todos == null || todos.isEmpty()) return resolveTodos(todos);
+        int firstIncompleteIdx = -1;
+        for (int i = 0; i < todos.size(); i++) {
+            Info info = todos.get(i);
+            if (info == null) continue;
+            if (!isTerminalDoneStatus(info.getStatus())) {
+                firstIncompleteIdx = i;
+                break;
+            }
+        }
+        if (firstIncompleteIdx < 0) {
+            return todos;
+        }
+        int demoted = 0;
+        for (int i = firstIncompleteIdx + 1; i < todos.size(); i++) {
+            Info info = todos.get(i);
+            if (info == null) continue;
+            String status = info.getStatus() != null ? info.getStatus().toLowerCase() : "pending";
+            if ("completed".equals(status) || "complete".equals(status) || "done".equals(status)
+                    || "in_progress".equals(status)) {
+                log.warn("normalizeSequentialProgress: sessionID={}, demote out-of-order todoId={}, was={}",
+                        sessionID, info.getId(), status);
+                info.setStatus("pending");
+                demoted++;
+            }
+        }
+        if (demoted > 0) {
+            log.warn("normalizeSequentialProgress: sessionID={}, demotedCount={}", sessionID, demoted);
+        }
+        return todos;
+    }
+
+    private static int indexOfTodo(List<Info> todos, String todoId) {
+        for (int i = 0; i < todos.size(); i++) {
+            Info info = todos.get(i);
+            if (info != null && todoId.equals(info.getId())) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    private static String validateSequentialComplete(List<Info> todos, int targetIdx, String todoId) {
+        if (targetIdx < 0) {
+            return "todoId not found in list";
+        }
+        for (int i = 0; i < targetIdx; i++) {
+            Info before = todos.get(i);
+            if (before != null && !isTerminalDoneStatus(before.getStatus())) {
+                return "Cannot complete out of order: prior todo not finished (index=" + i + ")";
+            }
+        }
+        for (Info info : todos) {
+            if (info == null || todoId.equals(info.getId())) continue;
+            if ("in_progress".equals(info.getStatus())) {
+                return "Cannot complete todo while another is in_progress (id=" + info.getId() + ")";
+            }
+        }
+        return null;
+    }
+
+    private static String validateSequentialInProgress(List<Info> todos, int targetIdx) {
+        if (targetIdx < 0) {
+            return "todoId not found in list";
+        }
+        for (int i = 0; i < targetIdx; i++) {
+            Info before = todos.get(i);
+            if (before != null && !isTerminalDoneStatus(before.getStatus())) {
+                return "Cannot start todo out of order: prior todo not finished (index=" + i + ")";
+            }
+        }
+        return null;
+    }
+
+    private static boolean isTerminalDoneStatus(String status) {
+        if (status == null) return false;
+        String s = status.toLowerCase();
+        return "completed".equals(s) || "complete".equals(s) || "done".equals(s) || "cancelled".equals(s);
     }
 
     public static ConcurrentHashMap<String, List<Info>> getTodoStore() { return todoStore; }

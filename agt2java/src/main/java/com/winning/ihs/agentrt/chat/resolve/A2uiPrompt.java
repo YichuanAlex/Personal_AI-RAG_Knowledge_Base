@@ -1,6 +1,7 @@
 package com.winning.ihs.agentrt.chat.resolve;
 
 import com.winning.ihs.agentrt.core.agents.AgentInfo;
+import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.tools.a2ui.A2uiCatalogResolver;
 
 import java.util.ArrayList;
@@ -21,6 +22,44 @@ public final class A2uiPrompt {
 
     /** 通道单选 + 阻塞模式约束（对所有 agent 有效） */
     public static String channelRules() {
+        return AgentRTProp.INSTANCE.isZh() ? channelRulesZh() : channelRulesEn();
+    }
+
+    private static String channelRulesZh() {
+        return String.join("\n", List.of(
+                "<a2ui-channel-rules>",
+                "你有三个可产出表单或结构化展示的工具，按以下决策树选择：",
+                "",
+                "  表单是否在下方 catalog 中？",
+                "    ├─ 是 → 看 catalog 中的 mode 标签：",
+                "    │        ├─ (mode: display)  → 调用 `display_surface`（内联展示，不阻塞，调用后可继续生成）",
+                "    │        ├─ (mode: blocking) → 调用 `await_surface`（自动渲染并阻塞，直到用户响应）",
+                "    │        └─ 无 mode 标签      → 默认 blocking → 调用 `await_surface`",
+                "    └─ 否 → 需要向用户收集结构化输入？",
+                "             ├─ 是 → 使用 `ask_question`（AI 生成交互表单，阻塞直到用户回答，答案不入库）",
+                "             └─ 否 → 直接输出纯文本/markdown",
+                "",
+                "**重要**：catalog 中的 `(mode: ...)` 标签是唯一权威，不要自行判断表单是否有按钮或是否需要等待。",
+                "  - display 表单可以有操作按钮，由表单渲染器独立处理，Agent 无需等待。",
+                "  - blocking 表单必须阻塞 Agent 直到用户响应，即使表单看起来很简单。",
+                "  - 始终遵循 catalog mode 标签，不要凭复杂度自行改通道。",
+                "",
+                "工具语义：",
+                "  - **await_surface**（预置 blocking 表单）：对 catalog 中 `(mode: blocking)` 或无 mode 的 formId 调用。工具同时渲染并阻塞。不要输出 ```a2ui-form 代码块。调用后停止生成。",
+                "  - **display_surface**（预置 display 表单）：对 catalog 中 `(mode: display)` 的 formId 调用。内联展示且不阻塞，调用后可继续生成。不要同时输出 ```a2ui-form 代码块。",
+                "  - **ask_question**（澄清/采集）：AI 生成表单收集用户输入，答案仅用于推理，不写入数据库。调用后停止生成。",
+                "",
+                "跨工具规则：",
+                "1. **通道单选**：使用 `await_surface` 或 `display_surface` 时，不要同时输出 ```a2ui-form  fenced block。",
+                "2. **每轮最多一个表单工具**：同一 assistant 回合不要调用两个表单工具。",
+                "3. **blocking 后停止**：调用 `await_surface` 或 `ask_question` 后，在工具返回前不要继续生成。",
+                "4. **display 后可继续**：调用 `display_surface` 后可以继续生成文本。",
+                "5. **mode 权威**：catalog 标记 `(mode: display)` 必须用 `display_surface`；`(mode: blocking)` 必须用 `await_surface`。",
+                "</a2ui-channel-rules>"
+        ));
+    }
+
+    private static String channelRulesEn() {
         return String.join("\n", List.of(
                 "<a2ui-channel-rules>",
                 "You have THREE tools that produce forms or structured displays. Pick the correct one using this decision tree:",
@@ -101,26 +140,35 @@ public final class A2uiPrompt {
         }
 
         List<String> lines = new ArrayList<>();
+        boolean zh = AgentRTProp.INSTANCE.isZh();
         lines.add("<a2ui-form-catalog>");
-        lines.add("The following preset A2UI forms are available:");
+        lines.add(zh ? "以下预置 A2UI 表单可用：" : "The following preset A2UI forms are available:");
         lines.add("");
 
         if (!blockingLines.isEmpty()) {
-            lines.add("=== Blocking forms (use await_surface) ===");
+            lines.add(zh ? "=== 阻塞表单（使用 await_surface）===" : "=== Blocking forms (use await_surface) ===");
             lines.addAll(blockingLines);
             lines.add("");
         }
         if (!displayLines.isEmpty()) {
-            lines.add("=== Display forms (use display_surface) ===");
+            lines.add(zh ? "=== 展示表单（使用 display_surface）===" : "=== Display forms (use display_surface) ===");
             lines.addAll(displayLines);
             lines.add("");
         }
 
-        lines.add("Blocking form usage: call await_surface(surfaceId=\"<surfaceId>\", formId=\"<formId>\", data={ /* optional */ })");
-        lines.add("  → tool auto-renders + blocks. STOP generating after calling. Do NOT emit ```a2ui-form blocks.");
-        lines.add("");
-        lines.add("Display form usage: call display_surface(surfaceId=\"<surfaceId>\", formId=\"<formId>\", data={ /* optional */ })");
-        lines.add("  → tool auto-renders inline. You MAY continue generating text. Do NOT emit ```a2ui-form blocks.");
+        if (zh) {
+            lines.add("阻塞表单用法：await_surface(surfaceId=\"<surfaceId>\", formId=\"<formId>\", data={ /* 可选 */ })");
+            lines.add("  → 工具自动渲染并阻塞；调用后停止生成；不要输出 ```a2ui-form 代码块。");
+            lines.add("");
+            lines.add("展示表单用法：display_surface(surfaceId=\"<surfaceId>\", formId=\"<formId>\", data={ /* 可选 */ })");
+            lines.add("  → 工具内联渲染且不阻塞；可继续生成文本；不要输出 ```a2ui-form 代码块。");
+        } else {
+            lines.add("Blocking form usage: call await_surface(surfaceId=\"<surfaceId>\", formId=\"<formId>\", data={ /* optional */ })");
+            lines.add("  → tool auto-renders + blocks. STOP generating after calling. Do NOT emit ```a2ui-form blocks.");
+            lines.add("");
+            lines.add("Display form usage: call display_surface(surfaceId=\"<surfaceId>\", formId=\"<formId>\", data={ /* optional */ })");
+            lines.add("  → tool auto-renders inline. You MAY continue generating text. Do NOT emit ```a2ui-form blocks.");
+        }
         lines.add("</a2ui-form-catalog>");
 
         return String.join("\n", lines);

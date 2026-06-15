@@ -5,7 +5,9 @@ import com.winning.ihs.agentrt.base.model.MessagePart;
 import com.winning.ihs.agentrt.chat.loop.TodoTurnGuard;
 import com.winning.ihs.agentrt.msg.core.ChatMessage;
 import com.winning.ihs.agentrt.msg.core.MsgPartType;
+import com.winning.ihs.agentrt.msg.part.ToolState;
 import com.winning.ihs.agentrt.core.project.StorageTestSupport;
+import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.sess.content.SessionTodo;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -16,6 +18,7 @@ import java.nio.file.Path;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -26,14 +29,17 @@ class TodoTurnGuardTest {
     Path tempDir;
 
     private AutoCloseable storageScope;
+    private String originalLanguage;
 
     @BeforeEach
     void setUp() throws Exception {
+        originalLanguage = AgentRTProp.INSTANCE.getLanguage();
         storageScope = StorageTestSupport.isolate(tempDir);
     }
 
     @AfterEach
     void tearDown() throws Exception {
+        AgentRTProp.INSTANCE.setLanguage(originalLanguage);
         SessionTodo.getTodoStore().clear();
         if (storageScope != null) {
             storageScope.close();
@@ -75,6 +81,7 @@ class TodoTurnGuardTest {
 
     @Test
     void enrichExecutionPromptAddsSnapshotAndConstraints() {
+        AgentRTProp.INSTANCE.setLanguage("zh");
         SessionTodo.update("session-b", List.of(
                 todo("first", "completed"),
                 todo("second", "in_progress")
@@ -86,6 +93,16 @@ class TodoTurnGuardTest {
         assertThat(enriched).contains("[completed]");
         assertThat(enriched).contains("[in_progress]");
         assertThat(enriched).contains("禁止宣称「全部待办已完成」");
+    }
+
+    @Test
+    void enrichExecutionPromptUsesEnglishWhenLanguageIsEn() {
+        AgentRTProp.INSTANCE.setLanguage("en");
+        SessionTodo.update("session-en", List.of(todo("task", "in_progress")));
+        String base = "You are now executing todo step 1/1.\nCurrent todo: task";
+        String enriched = TodoTurnGuard.enrichExecutionPrompt("session-en", base);
+        assertThat(enriched).contains("[Todo queue snapshot");
+        assertThat(enriched).contains("Strict constraints (system appended)");
     }
 
     @Test
@@ -114,6 +131,53 @@ class TodoTurnGuardTest {
         SessionTodo.UpdateResult result = TodoTurnGuard.tryCompleteMatchingInProgressTodo("session-d", "a");
         assertThat(result.isOk()).isFalse();
         assertThat(result.getError()).contains("multiple in_progress");
+    }
+
+    @Test
+    void claimsMultipleItemCompletionDetectsRepeatedCheckmarks() {
+        String text = "✅ **ok1** — 已完成！\n✅ **ok2** — 已完成！\n✅ **ok3** — 已完成！";
+        assertThat(TodoTurnGuard.claimsMultipleItemCompletion(text)).isTrue();
+    }
+
+    @Test
+    void shouldTrimPostHandoffHallucinationWhenTodosStillPending() {
+        SessionTodo.update("session-e", List.of(
+                todo("ok1", "pending"),
+                todo("ok2", "pending"),
+                todo("ok3", "pending")
+        ));
+        ChatMessage assistant = orchestrateAssistant(
+                "三个待办已创建并已启动自动执行！",
+                "✅ **ok1** — 已完成！\n✅ **ok2** — 已完成！\n✅ **ok3** — 已完成！");
+        assertThat(TodoTurnGuard.shouldTrimPostHandoffHallucination(
+                "session-e", "帮我生成三个待办并自动执行", assistant)).isTrue();
+        TodoTurnGuard.trimPostHandoffHallucinatedText(assistant);
+        assertThat(TodoTurnGuard.extractAssistantText(assistant))
+                .doesNotContain("ok2")
+                .contains("三个待办已创建");
+    }
+
+    private static ChatMessage orchestrateAssistant(String before, String after) {
+        ChatMessage assistant = new ChatMessage();
+        assistant.setInfo(new MessageInfo());
+        assistant.setParts(new ArrayList<>());
+
+        MessagePart textBefore = new MessagePart();
+        textBefore.setType(MsgPartType.TEXT);
+        textBefore.setText(before);
+        assistant.getParts().add(textBefore);
+
+        MessagePart tool = new MessagePart();
+        tool.setType(MsgPartType.TOOL);
+        tool.setTool("todo_orchestrate");
+        tool.setState(ToolState.completed(Map.of("action", "start"), "{\"started\":true}", "", null, System.currentTimeMillis()));
+        assistant.getParts().add(tool);
+
+        MessagePart textAfter = new MessagePart();
+        textAfter.setType(MsgPartType.TEXT);
+        textAfter.setText(after);
+        assistant.getParts().add(textAfter);
+        return assistant;
     }
 
     private static SessionTodo.Info todo(String content, String status) {

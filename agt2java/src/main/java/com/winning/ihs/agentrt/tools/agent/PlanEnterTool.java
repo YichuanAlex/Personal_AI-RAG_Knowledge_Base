@@ -3,13 +3,19 @@ package com.winning.ihs.agentrt.tools.agent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.winning.ihs.agentrt.base.model.MessagePart;
+import com.winning.ihs.agentrt.base.service.MessageService;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.provider.ChatModelFactory;
 import com.winning.ihs.agentrt.chat.core.PromptService;
 import com.winning.ihs.agentrt.sess.content.PlanTransitionStore;
 import com.winning.ihs.agentrt.tools.base.ContextHolder;
+import com.winning.ihs.agentrt.msg.core.ChatMessage;
+import com.winning.ihs.agentrt.msg.core.ChatMsgType;
+import com.winning.ihs.agentrt.msg.core.MsgPartType;
 import org.springframework.ai.tool.annotation.Tool;
 
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -62,14 +68,13 @@ public class PlanEnterTool {
         if (sessionID == null) sessionID = "unknown";
         String currentAgent = ContextHolder.getAgentName();
         String normalizedCurrentAgent = currentAgent != null ? currentAgent.trim().toLowerCase() : "";
+        String enterRequest = resolveLatestRealUserRequest(sessionID);
         if (!normalizedCurrentAgent.isEmpty() && !"plan".equals(normalizedCurrentAgent) && !"unknown".equals(sessionID)) {
-            PlanTransitionStore.rememberOriginAgent(sessionID, currentAgent.trim());
+            PlanTransitionStore.rememberPlanEnter(sessionID, currentAgent.trim(), enterRequest);
         }
 
         String lang = AgentRTProp.INSTANCE.getLanguage();
-        String switchText = "zh".equals(lang)
-                ? "用户已请求进入规划模式。切换到规划智能体并开始规划。"
-                : "User has requested to enter plan mode. Switch to plan mode and begin planning.";
+        String switchText = buildPlanSwitchText(lang, enterRequest);
 
         // 异步启动 plan 智能体轮次（当前轮次即将结束，异步任务等 mutex 释放后进入 mainLoop）
         scheduleAutoSwitch(sessionID, "plan", switchText);
@@ -106,5 +111,71 @@ public class PlanEnterTool {
         if (sessionID == null || sessionID.isBlank()) return "unknown";
         int len = Math.min(8, sessionID.length());
         return sessionID.substring(0, len);
+    }
+
+    static String buildPlanSwitchText(String lang, String enterRequest) {
+        if (enterRequest != null && !enterRequest.isBlank()) {
+            if ("zh".equals(lang)) {
+                return """
+                        用户已通过 plan_enter 进入规划模式。请完成以下规划任务：
+                        - 必须用 todo_add 写入 pending 待办（至少 2 条）后收束
+                        - 若任务要求退出规划，再调用 plan_exit
+                        - 禁止只用文字描述待办而不调用 todo_add
+
+                        用户原始诉求：
+                        """ + enterRequest.strip();
+            }
+            return """
+                    User entered plan mode via plan_enter. Complete the planning task below:
+                    - You MUST call todo_add with pending items (at least 2) before finishing
+                    - Call plan_exit afterward if the task requires it
+                    - Do not describe todos in prose without todo_add
+
+                    Original user request:
+                    """ + enterRequest.strip();
+        }
+        return "zh".equals(lang)
+                ? "用户已请求进入规划模式。切换到规划智能体并开始规划。"
+                : "User has requested to enter plan mode. Switch to plan mode and begin planning.";
+    }
+
+    static String resolveLatestRealUserRequest(String sessionID) {
+        if (sessionID == null || sessionID.isBlank() || "unknown".equals(sessionID)) {
+            return null;
+        }
+        if (MessageService.INSTANCE == null) {
+            return null;
+        }
+        List<ChatMessage> messages = MessageService.INSTANCE.getMessages(sessionID);
+        if (messages == null || messages.isEmpty()) {
+            return null;
+        }
+        for (int i = messages.size() - 1; i >= 0; i--) {
+            ChatMessage msg = messages.get(i);
+            if (msg == null || msg.getInfo() == null
+                    || msg.getInfo().getMessageType() != ChatMsgType.USER
+                    || msg.getParts() == null) {
+                continue;
+            }
+            boolean synthetic = false;
+            StringBuilder text = new StringBuilder();
+            for (MessagePart part : msg.getParts()) {
+                if (part == null) continue;
+                if (Boolean.TRUE.equals(part.getSynthetic())) {
+                    synthetic = true;
+                    break;
+                }
+                if (part.getType() == MsgPartType.TEXT && part.getText() != null && !part.getText().isBlank()) {
+                    if (!text.isEmpty()) text.append('\n');
+                    text.append(part.getText().strip());
+                }
+            }
+            if (synthetic) continue;
+            String merged = text.toString().strip();
+            if (!merged.isEmpty()) {
+                return merged;
+            }
+        }
+        return null;
     }
 }

@@ -306,6 +306,7 @@
       padding: 16px 18px;
       line-height: 1.7;
       min-height: 72px;
+      transition: border-color 0.35s, box-shadow 0.35s;
     }
 
     .explain strong { color: var(--warn); }
@@ -347,6 +348,149 @@
       font-size: 0.8rem;
       line-height: 1.6;
     }
+
+    /* ── Enhanced interactive & visual ── */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image: radial-gradient(circle at 1px 1px, rgba(59,130,246,0.04) 1px, transparent 0);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+    header, .container, footer { position: relative; z-index: 1; }
+
+    .presets {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .preset-label { color: var(--muted); font-size: 0.82rem; }
+    .preset-chip {
+      padding: 5px 12px;
+      border-radius: 8px;
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      color: var(--muted);
+    }
+    .preset-chip:hover {
+      border-color: var(--accent);
+      color: var(--text);
+      background: rgba(59, 130, 246, 0.15);
+      transform: translateY(-1px);
+    }
+
+    .controls input[type="range"] {
+      width: 90px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .explain.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 24px var(--glow);
+    }
+
+    .index-table tbody tr:hover:not(.row-active) {
+      background: rgba(59, 130, 246, 0.06);
+    }
+
+    button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .posting-id:hover {
+      transform: scale(1.18);
+      opacity: 1 !important;
+    }
+
+    .doc-card:hover:not(.highlight):not(.candidate):not(.winner) {
+      opacity: 0.78;
+      transform: scale(0.995);
+    }
+
+    /* ── Help / Guide Panel ── */
+    .guide-toggle {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: color 0.2s;
+      user-select: none;
+      margin-bottom: 4px;
+    }
+    .guide-toggle:hover { color: var(--accent); }
+    .guide-toggle .arrow {
+      display: inline-block;
+      transition: transform 0.25s;
+      font-size: 0.7rem;
+    }
+    .guide-toggle.open .arrow { transform: rotate(90deg); }
+    .guide-panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 0;
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.35s ease, padding 0.35s ease;
+    }
+    .guide-panel.open {
+      max-height: 600px;
+      padding: 16px 18px;
+    }
+    .guide-panel h3 {
+      font-size: 0.92rem;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+    .guide-panel ul {
+      list-style: none;
+      padding: 0;
+    }
+    .guide-panel ul li {
+      font-size: 0.84rem;
+      line-height: 1.7;
+      color: var(--text);
+      padding: 4px 0;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .guide-panel ul li::before {
+      content: "▸";
+      color: var(--accent2);
+      font-size: 0.7rem;
+      flex-shrink: 0;
+      margin-top: 3px;
+    }
+    .guide-section {
+      margin-bottom: 14px;
+    }
+    .guide-section:last-child { margin-bottom: 0; }
+    .guide-section h4 {
+      font-size: 0.82rem;
+      color: var(--warn);
+      margin-bottom: 6px;
+    }
+    .guide-kbd {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      font-family: ui-monospace, monospace;
+      font-size: 0.72rem;
+      color: var(--text);
+    }
   </style>
 </head>
 <body>
@@ -359,6 +503,14 @@
   </header>
 
   <div class="container">
+    <div class="presets">
+      <span class="preset-label">示例：</span>
+      <span class="preset-chip" data-q="daily kline">daily kline</span>
+      <span class="preset-chip" data-q="stock">stock</span>
+      <span class="preset-chip" data-q="user delete">user delete</span>
+      <span class="preset-chip" data-q="patient consultation">patient consultation</span>
+      <span class="preset-chip" data-q="balance funds">balance funds</span>
+    </div>
     <div class="controls">
       <label for="query">搜索词</label>
       <input id="query" type="text" value="daily kline" placeholder="例如：daily kline">
@@ -366,6 +518,8 @@
         <label><input type="radio" name="mode" value="intersect" checked> 交集 intersect</label>
         <label><input type="radio" name="mode" value="union"> 并集 union</label>
       </div>
+      <label for="speed">速度</label>
+      <input id="speed" type="range" min="1" max="5" value="3" step="1" title="1=最慢 3=正常 5=最快">
       <button id="btnPlay">▶ 播放动画</button>
       <button id="btnReset" class="secondary">↺ 重置</button>
     </div>
@@ -400,6 +554,66 @@
         </table>
         <div class="result-list" id="resultList"></div>
       </div>
+    </div>
+  </div>
+
+  <div class="guide-toggle" id="guideToggle"><span class="arrow">▶</span> 使用说明与功能文档</div>
+  <div class="guide-panel" id="guidePanel">
+    <div class="guide-section">
+      <h4>什么是倒排索引？</h4>
+      <ul>
+        <li>倒排索引（Inverted Index）是搜索引擎的核心数据结构：把「词 → 出现在哪些文档里」的关系预先建好表。</li>
+        <li>搜索时只需查表，无需逐个文档全量扫描，大幅提升检索速度。</li>
+        <li>类比：就像字典的索引——知道拼音就能直接翻到对应页码，而非逐页翻找。</li>
+      </ul>
+    </div>
+    <div class="guide-section">
+      <h4>页面功能说明</h4>
+      <ul>
+        <li><strong>正排文档库</strong>（左侧面板）：模拟 5 个 MCP 工具的名称和描述，相当于「原始文档」。</li>
+        <li><strong>倒排索引表</strong>（右侧面板）：对文档分词后生成的「词 → 文档编号」映射表。</li>
+        <li><strong>进度条</strong>（步骤 pill）：动画分 6 步播放，当前步蓝色高亮，已完成步绿色。</li>
+        <li><strong>解释区</strong>：每一步的文字说明，动画播放时边框发光以突出当前步骤。</li>
+      </ul>
+    </div>
+    <div class="guide-section">
+      <h4>操作指南</h4>
+      <ul>
+        <li>在搜索框输入关键词，按 <span class="guide-kbd">Enter</span> 或点击「播放动画」启动逐步动画。</li>
+        <li>点击上方「示例」标签可快速填入预设搜索词并自动播放。</li>
+        <li>拖动「速度」滑块调节动画节奏：1 = 最慢（2.5x），3 = 正常（1x），5 = 最快（0.3x）。</li>
+        <li>选择「交集 intersect」模式：多个词的文档必须全部包含才算候选（精度优先）。</li>
+        <li>选择「并集 union」模式：只要包含任一词即为候选（召回优先，后续精排筛选）。</li>
+        <li>点击「重置」按钮可中断当前动画并回到初始状态。</li>
+      </ul>
+    </div>
+    <div class="guide-section">
+      <h4>动画六步详解</h4>
+      <ul>
+        <li><strong>① 文档库</strong>：展示所有原始文档（正排），全量扫描效率低。</li>
+        <li><strong>② 分词建索引</strong>：对每个文档进行中英文分词，将词与文档编号建立倒排映射。</li>
+        <li><strong>③ Query 分词</strong>：对用户输入的搜索词同样分词，得到查询 Token。</li>
+        <li><strong>④ 查倒排表</strong>：逐个 Token 查倒排表获取 Posting List（命中的文档编号集合）。</li>
+        <li><strong>⑤ 合并候选</strong>：对多个 Token 的 Posting List 取交集或并集，缩小候选文档范围。</li>
+        <li><strong>⑥ 打分排序</strong>：仅对候选文档做加权打分（长词 3 分，短词 2 分），按得分降序输出最终结果。</li>
+      </ul>
+    </div>
+    <div class="guide-section">
+      <h4>颜色含义</h4>
+      <ul>
+        <li><span style="color:var(--accent)">蓝色</span> — 当前正在处理/激活的元素。</li>
+        <li><span style="color:var(--accent2)">绿色</span> — 已命中/已完成的 Token 或文档。</li>
+        <li><span style="color:var(--warn)">橙色</span> — 交集结果/最高得分（Top1）。</li>
+        <li><span style="color:var(--muted)">灰色</span> — 未激活/默认态。</li>
+      </ul>
+    </div>
+    <div class="guide-section">
+      <h4>对应生产代码</h4>
+      <ul>
+        <li>RestPartitionSearchIndex — rest_search 服务的索引加速层。</li>
+        <li>find/index/InvertedIndex.java — find 包的倒排索引实现。</li>
+        <li>生产 rest_search 默认用 intersect（交集）保证精度；find 包优化后用 union（并集）保召回再精排。</li>
+      </ul>
     </div>
   </div>
 
@@ -514,13 +728,19 @@
       el.btnPlay.disabled = false;
     }
 
+    function getSpeed() {
+      const v = +document.getElementById("speed").value;
+      return [2.5, 1.8, 1, 0.6, 0.3][v - 1] || 1;
+    }
+
     function wait(ms) {
-      return new Promise(resolve => { animTimer = setTimeout(resolve, ms); });
+      return new Promise(resolve => { animTimer = setTimeout(resolve, ms * getSpeed()); });
     }
 
     async function playAnimation() {
       clearAnim();
       el.btnPlay.disabled = true;
+      el.explain.classList.add("active");
       el.resultList.innerHTML = "";
 
       const query = el.query.value.trim() || "daily kline";
@@ -530,6 +750,7 @@
       if (queryTokens.length === 0) {
         el.explain.innerHTML = "请输入至少一个有效搜索词（英文单词，长度 &gt; 1）。";
         el.btnPlay.disabled = false;
+        el.explain.classList.remove("active");
         return;
       }
 
@@ -597,6 +818,7 @@
         renderDocs();
         renderIndex(null, hitSets);
         el.btnPlay.disabled = false;
+        el.explain.classList.remove("active");
         return;
       }
       renderDocs(new Set(), candidateSet);
@@ -623,6 +845,7 @@
       el.explain.innerHTML = `<strong>第 6 步</strong>：只对候选文档做加权打分排序。Top1 是 <code>${winner.doc.id}</code>（${winner.doc.name}），得分 ${winner.score}。` +
         ` 这就是 rest_search / find 在索引加速后的精排阶段。`;
       el.btnPlay.disabled = false;
+      el.explain.classList.remove("active");
     }
 
     function reset() {
@@ -635,10 +858,25 @@
       el.tokenArea.innerHTML = "";
       el.resultList.innerHTML = "";
       el.explain.textContent = "点击「播放动画」开始。左侧是工具/文档库，右侧是倒排索引表（词 → 出现在哪些文档里）。";
+      el.explain.classList.remove("active");
     }
 
     el.btnPlay.addEventListener("click", playAnimation);
     el.btnReset.addEventListener("click", reset);
+    el.query.addEventListener("keydown", e => { if (e.key === "Enter") playAnimation(); });
+    document.querySelectorAll(".preset-chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        el.query.value = chip.dataset.q;
+        playAnimation();
+      });
+    });
+    // Guide panel toggle
+    const guideToggle = document.getElementById("guideToggle");
+    const guidePanel = document.getElementById("guidePanel");
+    guideToggle.addEventListener("click", () => {
+      const isOpen = guidePanel.classList.toggle("open");
+      guideToggle.classList.toggle("open", isOpen);
+    });
 
     reset();
   </script>

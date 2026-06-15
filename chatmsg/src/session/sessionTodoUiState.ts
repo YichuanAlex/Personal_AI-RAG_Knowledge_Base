@@ -41,35 +41,23 @@ function normalizeTodoContent(content: unknown): string {
   return typeof content === "string" ? content.trim() : ""
 }
 
-function contentsAlign(shorter: string, longer: string): boolean {
-  if (!shorter || !longer) return shorter === longer
-  if (shorter === longer) return true
-  return longer.startsWith(shorter) || shorter.startsWith(longer)
-}
-
-/** SSE 实时数据与 DB 轮询数据对齐：每条待办取进度更高的状态 */
+/** SSE 实时数据与 DB 轮询数据对齐：按 id 匹配，取进度更高的状态（禁止跨条目内容模糊匹配） */
 export function reconcileTodoLists(primary: Todo[], secondary: Todo[]): Todo[] {
   if (!secondary.length) return primary
   if (!primary.length) return secondary
-  const base = primary.length >= secondary.length ? primary : secondary
-  const other = primary.length >= secondary.length ? secondary : primary
-  return base.map((todo, idx) => {
-    let best = todo
-    let bestPri = statusPriority(todo)
-    const content = normalizeTodoContent(todo.content)
-    const candidates = [
-      other[idx],
-      ...other.filter((t, i) => i !== idx && contentsAlign(content, normalizeTodoContent(t.content))),
-    ]
-    for (const candidate of candidates) {
-      if (!candidate) continue
-      const pri = statusPriority(candidate)
-      if (pri > bestPri) {
-        bestPri = pri
-        best = { ...best, status: candidate.status }
-      }
+  const byId = new Map<string, Todo>()
+  for (const t of secondary) {
+    if (t?.id) byId.set(t.id, t)
+  }
+  return primary.map((todo) => {
+    const other = todo.id ? byId.get(todo.id) : undefined
+    if (!other) return todo
+    const pri = statusPriority(todo)
+    const otherPri = statusPriority(other)
+    if (otherPri > pri) {
+      return { ...todo, status: other.status }
     }
-    return best
+    return todo
   })
 }
 
@@ -117,10 +105,12 @@ export function isPlanSourceTodoList(todos: Todo[]): boolean {
  * 用于 Dock 展开、隐藏时间线 todo_add、过渡语等。
  */
 export function isBatchExecutionActive(
-  store: Pick<SessionDataStore, "todo" | "session_status">,
+  store: Pick<SessionDataStore, "todo" | "session_status"> & { orchestratorState?: string },
   sessionID: string,
 ): boolean {
   if (!sessionID) return false
+  // 编排器 RUNNING 时视为执行活跃期（避免两条之间 idle 闪灭）
+  if (store.orchestratorState === "RUNNING") return true
   const status = store.session_status[sessionID]
   if (!status || status.type === "idle") return false
   const todos = getSessionTodosForUi(store, sessionID)
@@ -227,6 +217,9 @@ export function dockBadgeText(todos: Todo[]): string {
   return `0/${total}`
 }
 
+/** Plan 模式下 Dock 折叠标题：禁止展示「当前执行项」语义 */
+export const PLAN_MODE_DOCK_BLOCKED_TITLE = "Plan 模式下，任务无法执行"
+
 /** Dock 主标题：展示当前待办正文（截断），而非泛化步数文案 */
 export function dockHeaderTitle(todos: Todo[], maxLen = 48): string {
   const { allDone, active } = executionStepSummary(todos)
@@ -238,6 +231,17 @@ export function dockHeaderTitle(todos: Todo[], maxLen = 48): string {
     inProg ??
     todos.find((t) => !isTodoCompleted(t) && normalizeTodoStatus(t) !== "cancelled")
   return truncateTodoContent(next?.content, maxLen) || "待办列表"
+}
+
+/** Plan 智能体下 Dock 主标题：仅展示规划态提示，不暴露第一条待办正文。 */
+export function dockHeaderTitleForView(
+  todos: Todo[],
+  options?: { isPlanAgent?: boolean; maxLen?: number },
+): string {
+  if (options?.isPlanAgent) {
+    return PLAN_MODE_DOCK_BLOCKED_TITLE
+  }
+  return dockHeaderTitle(todos, options?.maxLen)
 }
 
 /** @deprecated 保留兼容；新 UI 请用 dockBadgeText + dockHeaderTitle */

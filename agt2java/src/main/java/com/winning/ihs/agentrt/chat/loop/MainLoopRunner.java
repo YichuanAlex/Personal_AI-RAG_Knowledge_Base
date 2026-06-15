@@ -4,6 +4,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import com.winning.ihs.agentrt.base.model.MessagePart;
 import com.winning.ihs.agentrt.base.utils.GlobalBus;
+import com.winning.ihs.agentrt.base.utils.Bus;
 import com.winning.ihs.agentrt.base.service.MessageService;
 import com.winning.ihs.agentrt.sess.state.SessionStateTracker;
 import com.winning.ihs.agentrt.msg.core.ChatMessage;
@@ -137,8 +138,12 @@ public class MainLoopRunner {
         }
         SessionStateTracker.INSTANCE.finish(sessionId);
         if (!errored) {
+            Map<String, Object> completeProps = new LinkedHashMap<>();
+            completeProps.put("sessionID", sessionId);
             GlobalBus.INSTANCE.broadcast("prompt.complete", Map.of(
-                    "type", "prompt.complete", "properties", Map.of("sessionID", sessionId)));
+                    "type", "prompt.complete", "properties", completeProps));
+            GlobalBus.emit("prompt.complete", new Bus.GlobalBusEventPayload(null,
+                    new Bus.EventPayload("prompt.complete", completeProps)));
         }
     }
 

@@ -5,7 +5,7 @@ import org.slf4j.LoggerFactory;
 
 import com.winning.ihs.agentrt.core.dgspace.DgSpacePathGuard;
 import com.winning.ihs.agentrt.core.patch.PatchHunks.*;
-import com.winning.ihs.agentrt.tools.fs.DgSpaceFsPathHelper;
+import com.winning.ihs.agentrt.tools.file.DgSpaceFsPathHelper;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;

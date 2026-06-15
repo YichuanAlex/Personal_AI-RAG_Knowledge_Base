@@ -161,6 +161,12 @@ public class AgentService {
         }
     }
 
+    /** 清空 agent 注册表，下次访问时按当前配置重新扫描（语言切换等场景）。 */
+    public void invalidateAgentRegistry() {
+        agentRegistry.clear();
+        log.info("Agent registry invalidated; will rescan on next access");
+    }
+
     /** 获取 agent 注册表 */
     public Map<String, AgentInfo> getAgentRegistry() { return agentRegistry; }
 }

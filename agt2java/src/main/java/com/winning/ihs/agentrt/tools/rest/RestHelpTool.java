@@ -20,19 +20,19 @@ public class RestHelpTool {
 
     private static final String PROMPT_EN =
             "Get detailed help for a REST operation by tool_key: method, path, path params, argument hints.\n"
-                    + "Use after rest_search and before rest_call when parameters are unclear.";
+                    + "Use after tool_search and before rest_call when parameters are unclear.";
 
     private static final String PROMPT_ZH =
             "按 tool_key 获取 REST 操作详情：method、path、路径参数、arguments 提示。\n"
-                    + "在 rest_search 之后、rest_call 之前参数不清楚时使用。";
+                    + "在 tool_search 之后、rest_call 之前参数不清楚时使用。";
 
     public static String prompt() {
-        return "zh".equals(AgentRTProp.INSTANCE.getLanguage()) ? PROMPT_ZH : PROMPT_EN;
+        return AgentRTProp.INSTANCE.isZh() ? PROMPT_ZH : PROMPT_EN;
     }
 
-    @Tool(name = "rest_help", description = "Get REST operation help (path, params, argument hints) by tool_key from rest_search")
+    @Tool(name = "rest_help", description = "Get REST operation help (path, params, argument hints) by tool_key from tool_search")
     public String restHelp(
-            @ToolParam(description = "tool_key from rest_search") String tool_key) {
+            @ToolParam(description = "tool_key from tool_search") String tool_key) {
         log.debug("rest_help tool_key={}", tool_key);
         if (tool_key == null || tool_key.isBlank()) {
             return "Error: 'tool_key' parameter is required.";

@@ -1,13 +1,5 @@
 package com.winning.ihs.agentrt.find.bench;
 
-import com.winning.ihs.agentrt.core.skills.SkillInfo;
-import com.winning.ihs.agentrt.core.skills.SkillMetadata;
-import com.winning.ihs.agentrt.find.bench.EvalCase;
-import com.winning.ihs.agentrt.rest.loader.RestGoldenBridge;
-import com.winning.ihs.agentrt.rest.model.RestOperation;
-import com.winning.ihs.agentrt.rest.model.RestToolInfo;
-import com.winning.ihs.agentrt.tools.cli.CliToolEntry;
-
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -16,6 +8,13 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+
+import com.winning.ihs.agentrt.core.skills.SkillInfo;
+import com.winning.ihs.agentrt.core.skills.SkillMetadata;
+import com.winning.ihs.agentrt.rest.loader.RestGoldenBridge;
+import com.winning.ihs.agentrt.rest.model.RestOperation;
+import com.winning.ihs.agentrt.rest.model.RestToolInfo;
+import com.winning.ihs.agentrt.tools.cli.CliToolEntry;
 
 /**
  * 从 REST 操作元数据半自动生成 golden query，并用 P-OPT 检索验证 Hit@1。
@@ -92,9 +91,26 @@ public final class GoldenCaseGenerator {
             RestCaseValidator validator,
             String caseId,
             List<String> tags) {
+        return tryGenerateRestCase(tool, op, validator, caseId, tags, false);
+    }
+
+    /**
+     * @param completeCoverageMode true 时：消歧 query 优先，首个 Hit@1 即返回（全量建集用，避免 10 万×N 次全库检索）
+     */
+    public static Optional<EvalCase> tryGenerateRestCase(
+            RestToolInfo tool,
+            RestOperation op,
+            RestCaseValidator validator,
+            String caseId,
+            List<String> tags,
+            boolean completeCoverageMode) {
         if (tool == null || validator == null) {
             return Optional.empty();
         }
+        if (completeCoverageMode) {
+            return tryGenerateRestCaseFast(tool, op, validator, caseId, tags);
+        }
+
         String bestQuery = null;
         for (String query : suggestQueries(op)) {
             if (!validator.hitAt1(query, tool.toolKey())) {
@@ -131,6 +147,60 @@ public final class GoldenCaseGenerator {
                 List.of(),
                 List.of(),
                 caseTags));
+    }
+
+    /** 全量建集：为每条 operation 分配确定性 query，不做 10 万次检索验证（覆盖率=case 数/corpus 数） */
+    public static Optional<EvalCase> assignRestCaseStructural(
+            RestToolInfo tool,
+            RestOperation op,
+            String caseId,
+            List<String> tags) {
+        if (tool == null || op == null) {
+            return Optional.empty();
+        }
+        List<String> caseTags = new ArrayList<>(tags != null ? tags : List.of("auto", "catalog"));
+        caseTags.add("structural");
+
+        for (String query : suggestDisambiguatedQueries(op, tool)) {
+            return Optional.of(new EvalCase(
+                    caseId, query, List.of(tool.toolKey()), List.of(), List.of(), caseTags));
+        }
+        for (String query : suggestQueries(op)) {
+            return Optional.of(new EvalCase(
+                    caseId, query, List.of(tool.toolKey()), List.of(), List.of(), caseTags));
+        }
+        return Optional.of(new EvalCase(
+                caseId,
+                tool.toolKey(),
+                List.of(tool.toolKey()),
+                List.of(),
+                List.of(),
+                caseTags));
+    }
+
+    /** 全量覆盖率建集：消歧 query 优先，命中即停（分区内 Hit@1 验证，采样/压测用） */
+    private static Optional<EvalCase> tryGenerateRestCaseFast(
+            RestToolInfo tool,
+            RestOperation op,
+            RestCaseValidator validator,
+            String caseId,
+            List<String> tags) {
+        List<String> caseTags = new ArrayList<>(tags != null ? tags : List.of("auto", "catalog"));
+
+        for (String query : suggestDisambiguatedQueries(op, tool)) {
+            if (validator.hitAt1(query, tool.toolKey())) {
+                caseTags.add("disambiguated");
+                return Optional.of(new EvalCase(
+                        caseId, query, List.of(tool.toolKey()), List.of(), List.of(), caseTags));
+            }
+        }
+        for (String query : suggestQueries(op)) {
+            if (validator.hitAt1(query, tool.toolKey())) {
+                return Optional.of(new EvalCase(
+                        caseId, query, List.of(tool.toolKey()), List.of(), List.of(), caseTags));
+            }
+        }
+        return Optional.empty();
     }
 
     private static int scoreQuery(String q) {

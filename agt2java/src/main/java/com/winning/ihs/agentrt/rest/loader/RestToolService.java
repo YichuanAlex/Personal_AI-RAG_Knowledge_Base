@@ -160,7 +160,7 @@ public class RestToolService {
         }
         Optional<RestOperation> op = findOperation(toolKey);
         if (op.isEmpty()) {
-            return "Error: Rest tool '" + toolKey + "' not found. Use rest_search first.";
+            return "Error: Rest tool '" + toolKey + "' not found. Use tool_search or rest_search first.";
         }
         RestPartition partition = partitions.get(parsed.partitionCode());
         try {
@@ -172,10 +172,16 @@ public class RestToolService {
     }
 
     public List<RestToolInfo> search(String query, String partition, int topK) {
+        return searchScored(query, partition, topK).stream()
+                .map(RestSearchIndex.ScoredTool::info)
+                .toList();
+    }
+
+    public List<RestSearchIndex.ScoredTool> searchScored(String query, String partition, int topK) {
         int limit = Math.min(Math.max(topK, 1), 30);
         if (partition != null && !partition.isBlank()) {
             RestPartitionSearchIndex index = getSearchIndex(partition);
-            return index != null ? index.search(query, limit) : List.of();
+            return index != null ? index.searchScored(query, limit) : List.of();
         }
         List<RestSearchIndex.ScoredTool> merged = new ArrayList<>();
         for (RestPartition p : listCallablePartitions()) {
@@ -186,8 +192,7 @@ public class RestToolService {
             merged.addAll(index.searchScored(query, limit));
         }
         merged.sort(java.util.Comparator.comparingDouble(RestSearchIndex.ScoredTool::score).reversed());
-        List<RestToolInfo> hits = merged.stream().limit(limit).map(RestSearchIndex.ScoredTool::info).toList();
-        return hits;
+        return merged.stream().limit(limit).toList();
     }
 
     private RestPartitionSearchIndex getSearchIndex(String partitionCode) {
@@ -210,7 +215,7 @@ public class RestToolService {
         ensurePartitionIndexed(parsed.partitionCode());
         RestOperation op = operationByKey.get(toolKey);
         if (op == null) {
-            return "Error: Rest tool '" + toolKey + "' not found. Use rest_search first.";
+            return "Error: Rest tool '" + toolKey + "' not found. Use tool_search or rest_search first.";
         }
         RestPartition partition = partitions.get(parsed.partitionCode());
         if (partition == null || !isPartitionCallable(partition)) {
@@ -238,6 +243,11 @@ public class RestToolService {
 
     /** 搜索模式下注入 System Prompt 的分区概要 */
     public String buildPartitionSummary() {
+        return buildPartitionCatalogSummary() + buildPartitionUsageBlock();
+    }
+
+    /** 仅 REST 分区目录概要（不含 workflow） */
+    public String buildPartitionCatalogSummary() {
         RestConfig cfg = props().getRest();
         boolean zh = "zh".equalsIgnoreCase(props().getLanguage());
         StringBuilder sb = new StringBuilder("<rest_partitions>\n");
@@ -257,21 +267,26 @@ public class RestToolService {
         }
         if (callable.size() > shown) {
             sb.append(zh
-                    ? String.format("... 另有 %d 个分区，请用 rest_list_services 查看%n", callable.size() - shown)
-                    : String.format("... and %d more partitions; use rest_list_services%n", callable.size() - shown));
+                    ? String.format("... 另有 %d 个分区，可用 tool_search(scope=partition) 过滤%n", callable.size() - shown)
+                    : String.format("... and %d more partitions; filter with tool_search(scope=partition)%n", callable.size() - shown));
         }
         sb.append("</rest_partitions>\n");
-        sb.append("<rest_usage>\n");
+        return sb.toString();
+    }
+
+    private String buildPartitionUsageBlock() {
+        boolean zh = "zh".equalsIgnoreCase(props().getLanguage());
+        StringBuilder sb = new StringBuilder("<rest_usage>\n");
         if (zh) {
             sb.append("REST 工具未全量注入（数量过多）。推荐流程：\n");
-            sb.append("1. rest_list_services(keyword?) → 选择 partition\n");
-            sb.append("2. rest_search(query, service=partition) → 返回 tool_key\n");
+            sb.append("1. rest_list_services(keyword?) 或 tool_search(query, family=rest) → 选择 partition\n");
+            sb.append("2. rest_search(query, service=partition) 或 tool_search → 返回 tool_key\n");
             sb.append("3. rest_help(tool_key) → 查看 path/header/body 分流与 exampleArguments（可选）\n");
             sb.append("4. rest_call(tool_key, arguments) → 按 in 分流执行 HTTP（header 不进 body）\n");
         } else {
             sb.append("Individual REST operations are NOT all in your tool list (too many). Workflow:\n");
-            sb.append("1. rest_list_services(keyword?) → pick a partition\n");
-            sb.append("2. rest_search(query, service=partition) → returns tool_key\n");
+            sb.append("1. rest_list_services(keyword?) or tool_search(query, family=rest) → pick a partition\n");
+            sb.append("2. rest_search(query, service=partition) or tool_search → returns tool_key\n");
             sb.append("3. rest_help(tool_key) → path/header/body routing + exampleArguments (optional)\n");
             sb.append("4. rest_call(tool_key, arguments) → HTTP call with args routed by param in\n");
         }

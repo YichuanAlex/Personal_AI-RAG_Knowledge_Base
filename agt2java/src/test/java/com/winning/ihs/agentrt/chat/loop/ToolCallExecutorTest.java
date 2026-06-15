@@ -24,4 +24,10 @@ class ToolCallExecutorTest {
         assertThat(ToolCallExecutor.isSuspendResult(json, "question")).isTrue();
         assertThat(ToolCallExecutor.isSuspendResult(json, "plan_exit")).isTrue();
     }
+
+    @Test
+    void todoOrchestrateStartSuspendDetected() {
+        String json = "{\"started\":true,\"__suspend\":true,\"output\":\"Orchestrator started\"}";
+        assertThat(ToolCallExecutor.isSuspendResult(json, "todo_orchestrate")).isTrue();
+    }
 }

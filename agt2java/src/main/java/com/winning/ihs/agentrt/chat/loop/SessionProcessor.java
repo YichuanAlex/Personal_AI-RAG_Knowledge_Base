@@ -15,7 +15,9 @@ import com.winning.ihs.agentrt.chat.handler.StreamDispatch;
 import com.winning.ihs.agentrt.chat.handler.DispatchResult;
 import com.winning.ihs.agentrt.chat.input.SessionProcessInput;
 import com.winning.ihs.agentrt.chat.state.ProcessorContext;
+import com.winning.ihs.agentrt.chat.orchest.PlanExitCoordinator;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
+import com.winning.ihs.agentrt.sess.content.ExecutionIntent;
 import com.winning.ihs.agentrt.sess.content.PlanTransitionStore;
 import com.winning.ihs.agentrt.msg.convert.MessageConverter;
 import com.winning.ihs.agentrt.msg.core.ChatMessage;
@@ -103,9 +105,19 @@ public class SessionProcessor {
                         ctx.setSuspended(true);
                         return AfterLoopResult.SUSPEND;
                     }
+                    String currentAgent = ctx.getAssistantMessage().getInfo().getAgent();
+                    // build + 自动执行意图：todo_add 成功后立即收束，由 OrchestratorAutoStart 在 prompt.complete 后启动，
+                    // 避免模型在同一轮口头宣称“全部已完成”。
+                    if (!PlanTurnGuard.isPlanAgent(currentAgent)
+                            && PlanTurnGuard.hasSuccessfulTodoWrite(ctx.getAssistantMessage())
+                            && !TodoTurnGuard.hasSuccessfulOrchestratorStart(ctx.getAssistantMessage())
+                            && ExecutionIntent.getUnconsumedAutoIntent(sessionId) != null) {
+                        appendAutoExecuteHandoffTextIfMissing(ctx);
+                        ctx.getAssistantMessage().getInfo().setFinish("end-turn");
+                        return AfterLoopHandler.run(ctx);
+                    }
                     // 手动进入 Plan（无 originAgent）时，todo_add 成功后应立即收束本轮并等待用户下一步，
                     // 避免模型在同一轮反复追加 todo_add 导致“规划停不下来”。
-                    String currentAgent = ctx.getAssistantMessage().getInfo().getAgent();
                     if (PlanTurnGuard.isPlanAgent(currentAgent)
                             && PlanTurnGuard.hasSuccessfulTodoWrite(ctx.getAssistantMessage())) {
                         String rememberedOriginAgent = PlanTransitionStore.peekOriginAgent(sessionId);
@@ -157,13 +169,41 @@ public class SessionProcessor {
                 String userText = latestUserText(sessionId);
                 String rememberedOriginAgent = PlanTransitionStore.peekOriginAgent(sessionId);
                 boolean enteredViaPlanEnter = rememberedOriginAgent != null && !rememberedOriginAgent.isBlank();
-                if (enteredViaPlanEnter && PlanTurnGuard.shouldNudgeForTodoWrite(
-                        agentName, userText, ctx.getAssistantMessage(), ctx.isSuspended(),
+                if (PlanTurnGuard.isPlanAgent(agentName)
+                        && PlanTurnGuard.shouldNudgeForTodoWrite(
+                        sessionId, agentName, userText, ctx.getAssistantMessage(), ctx.isSuspended(),
                         ctx.getPlanTodoNudgeCount())) {
                     String lang = AgentRTProp.INSTANCE.getLanguage() == null ? "en" : AgentRTProp.INSTANCE.getLanguage();
                     ctx.incrementPlanTodoNudgeCount();
                     ctx.setNudgeMessage(new SystemMessage(PlanTurnGuard.todoDeliverableReminder(lang)));
                     continue;
+                }
+                if (enteredViaPlanEnter
+                        && PlanTurnGuard.isPlanAgent(agentName)
+                        && !PlanTurnGuard.hasSuccessfulTodoWrite(ctx.getAssistantMessage())
+                        && !PlanTurnGuard.isConversationalOnly(userText)
+                        && PlanTurnGuard.applyPlanEnterTodoFallback(sessionId)) {
+                    String enterRequest = PlanTransitionStore.peekEnterRequest(sessionId);
+                    log.info("Plan enter todo fallback wrote todos for session {}", sessionId);
+                    if (PlanTurnGuard.isExplicitPlanExitRequest(enterRequest)
+                            && PlanExitCoordinator.prepareAutoExit(sessionId)) {
+                        log.info("Plan enter todo fallback auto plan_exit prepared for session {}", sessionId);
+                        ctx.getAssistantMessage().getInfo().setFinish("end-turn");
+                        return AfterLoopHandler.run(ctx);
+                    }
+                    String lang = AgentRTProp.INSTANCE.getLanguage() == null ? "en" : AgentRTProp.INSTANCE.getLanguage();
+                    ctx.setNudgeMessage(new SystemMessage(
+                            PlanTurnGuard.planExitAfterTodoReminder(lang, enterRequest)));
+                    continue;
+                }
+                if (PlanTurnGuard.isPlanAgent(agentName)
+                        && !PlanTurnGuard.hasSuccessfulTodoWrite(ctx.getAssistantMessage())
+                        && !PlanTurnGuard.isConversationalOnly(userText)
+                        && PlanTurnGuard.applyTodoGenerationFallback(sessionId, userText)) {
+                    log.info("Plan todo generation fallback wrote todos for session {}", sessionId);
+                    appendPlanTodoSummaryTextIfMissing(ctx);
+                    ctx.getAssistantMessage().getInfo().setFinish("end-turn");
+                    return AfterLoopHandler.run(ctx);
                 }
 
                 ctx.getAssistantMessage().getInfo().setFinish("end-turn");
@@ -252,6 +292,33 @@ public class SessionProcessor {
      * 仅在本轮没有任何文本回复时，为 plan todo_add 结果补一条简短说明，
      * 避免前端因隐藏 todo_add 卡片后出现“会话区空白”。
      */
+    private static void appendAutoExecuteHandoffTextIfMissing(ProcessorContext ctx) {
+        if (ctx == null || ctx.getAssistantMessage() == null) return;
+        List<MessagePart> parts = ctx.getAssistantMessage().getParts();
+        if (parts != null) {
+            for (MessagePart part : parts) {
+                if (part != null
+                        && part.getType() == MsgPartType.TEXT
+                        && part.getText() != null
+                        && !part.getText().isBlank()) {
+                    return;
+                }
+            }
+        }
+
+        String sessionId = ctx.getAssistantMessage().getInfo().getSessionId();
+        String messageId = ctx.getAssistantMessage().getInfo().getId();
+        MessagePart summary = MessagePart.textPart(
+                Identifier.ascending("part"),
+                sessionId,
+                messageId,
+                "已创建待办，编排器将自动逐步执行。"
+        );
+        MessageService.INSTANCE.updatePart(summary);
+        ctx.emitPartUpdated(summary, null);
+        ctx.getAssistantMessage().getParts().add(summary);
+    }
+
     private static void appendPlanTodoSummaryTextIfMissing(ProcessorContext ctx) {
         if (ctx == null || ctx.getAssistantMessage() == null) return;
         List<MessagePart> parts = ctx.getAssistantMessage().getParts();

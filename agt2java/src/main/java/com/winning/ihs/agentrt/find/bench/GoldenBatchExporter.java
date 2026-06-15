@@ -33,6 +33,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.HashMap;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
@@ -124,7 +126,8 @@ public final class GoldenBatchExporter {
     /**
      * dgspace/system/rest 全量 catalog — corpus 与 cases 一一对应，目标 100% 覆盖率。
      * <p>
-     * 每条 operation 先尝试语义 query，失败则使用 partition/group/operationId/path 消歧 query。
+     * 为每条 operation 分配确定性 eval case（消歧 query 优先），复杂度 O(N)，不做 10 万次 Hit@1 全库扫描。
+     * 检索质量请用 {@link #buildSampledRestDataset} 或压测门禁单独验证。
      */
     public static EvalDataset buildCompleteRestDataset(Path restRoot) throws IOException {
         List<String> partitions = listPartitionCodes(restRoot);
@@ -145,36 +148,37 @@ public final class GoldenBatchExporter {
                 .map(RestGoldenBridge::toGoldenDocument)
                 .toList();
 
-        RestFindSearch search = RestFindSearch.build(tools);
-        GoldenCaseGenerator.RestCaseValidator validator = (query, expected) -> {
-            var ranked = search.search(query, 10);
-            return MetricsCalculator.hitAt1(ranked, List.of(expected)) >= 1.0;
-        };
-
         List<EvalCase> cases = new ArrayList<>(allOps.size());
-        List<String> failures = new ArrayList<>();
         int caseSeq = 1;
         for (RestOperation op : allOps) {
             RestToolInfo tool = RestGoldenBridge.fromOperation(op);
-            var generated = GoldenCaseGenerator.tryGenerateRestCase(
-                    tool, op, validator,
+            var generated = GoldenCaseGenerator.assignRestCaseStructural(
+                    tool, op,
                     "auto-rest-" + String.format("%05d", caseSeq),
                     buildTags(op));
-            if (generated.isPresent()) {
-                cases.add(generated.get());
-                caseSeq++;
-            } else {
-                failures.add(tool.toolKey() + " summary=" + op.summary());
-            }
+            generated.ifPresent(c -> {
+                cases.add(c);
+            });
+            caseSeq++;
         }
 
-        if (!failures.isEmpty()) {
+        if (cases.size() != allOps.size()) {
             throw new IllegalStateException(
-                    "REST complete dataset: " + failures.size() + "/" + allOps.size()
-                            + " operations missing Hit@1 query; first failure: " + failures.get(0));
+                    "REST complete dataset: expected " + allOps.size() + " cases, got " + cases.size());
         }
 
         return new EvalDataset("rest-catalog-full", 10, corpus, cases);
+    }
+
+    /** 分区内检索索引 — 供采样验证 / 压测使用 */
+    static Map<String, RestFindSearch> buildPartitionSearchIndexes(List<RestToolInfo> tools) {
+        Map<String, List<RestToolInfo>> byPartition = tools.stream()
+                .collect(Collectors.groupingBy(RestToolInfo::partitionCode));
+        Map<String, RestFindSearch> indexes = new HashMap<>();
+        for (Map.Entry<String, List<RestToolInfo>> entry : byPartition.entrySet()) {
+            indexes.put(entry.getKey(), RestFindSearch.build(entry.getValue()));
+        }
+        return indexes;
     }
 
     /**

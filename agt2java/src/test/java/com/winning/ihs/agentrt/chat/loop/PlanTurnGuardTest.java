@@ -7,6 +7,7 @@ import com.winning.ihs.agentrt.msg.core.ChatMessage;
 import com.winning.ihs.agentrt.msg.core.MsgPartType;
 import com.winning.ihs.agentrt.msg.part.ToolState;
 import com.winning.ihs.agentrt.core.project.StorageTestSupport;
+import com.winning.ihs.agentrt.sess.content.PlanTransitionStore;
 import com.winning.ihs.agentrt.sess.content.SessionTodo;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -37,6 +38,46 @@ class PlanTurnGuardTest {
         if (storageScope != null) {
             storageScope.close();
         }
+    }
+
+    @Test
+    void planEnterTodoFallbackParsesOutputList() {
+        String request = "请调用 plan_enter 进入规划模式。生成三个待办，输出 Ok1，OK2，OK3，然后执行plan_exit;";
+        PlanTransitionStore.rememberPlanEnter("session-plan-enter", "build", request);
+        assertThat(PlanTurnGuard.parsePlanTodoContentsFromRequest(request))
+                .containsExactly("Ok1", "OK2", "OK3");
+        assertThat(PlanTurnGuard.applyPlanEnterTodoFallback("session-plan-enter")).isTrue();
+        assertThat(SessionTodo.get("session-plan-enter")).hasSize(3);
+    }
+
+    @Test
+    void planEnterTodoFallbackIsIdempotentByContent() {
+        String request = "请调用 plan_enter 进入规划模式。生成三个待办，输出 Ok1，OK2，OK3，然后执行plan_exit;";
+        PlanTransitionStore.rememberPlanEnter("session-plan-idempotent", "build", request);
+        assertThat(PlanTurnGuard.applyPlanEnterTodoFallback("session-plan-idempotent")).isTrue();
+        assertThat(SessionTodo.get("session-plan-idempotent")).hasSize(3);
+        assertThat(PlanTurnGuard.applyPlanEnterTodoFallback("session-plan-idempotent")).isFalse();
+        assertThat(SessionTodo.get("session-plan-idempotent")).hasSize(3);
+    }
+
+    @Test
+    void planEnterTodoFallbackOnlyAddsMissingContents() {
+        String request = "请调用 plan_enter 进入规划模式。生成三个待办，输出 Ok1，OK2，OK3，然后执行plan_exit;";
+        PlanTransitionStore.rememberPlanEnter("session-plan-partial", "build", request);
+        SessionTodo.add("session-plan-partial", java.util.List.of(todo("Ok1", "pending")));
+        assertThat(PlanTurnGuard.needsPlanEnterTodoFallback("session-plan-partial")).isTrue();
+        assertThat(PlanTurnGuard.applyPlanEnterTodoFallback("session-plan-partial")).isTrue();
+        assertThat(SessionTodo.get("session-plan-partial")).hasSize(3);
+    }
+
+    @Test
+    void explicitTodoWriteFallbackParsesQuotedContents() {
+        String userText = "请只调用 todo_add 一次，3 条 content：「回复 OK1」「回复 OK2」「回复 OK3」。";
+        assertThat(PlanTurnGuard.isExplicitTodoWriteRequest(userText)).isTrue();
+        assertThat(PlanTurnGuard.parseExplicitTodoContents(userText))
+                .containsExactly("回复 OK1", "回复 OK2", "回复 OK3");
+        assertThat(PlanTurnGuard.applyExplicitTodoWriteFallback("session-fallback", userText)).isTrue();
+        assertThat(SessionTodo.get("session-fallback")).hasSize(3);
     }
 
     @Test
@@ -79,7 +120,7 @@ class PlanTurnGuardTest {
         assertThat(PlanTurnGuard.isConversationalOnly("你是谁")).isTrue();
         assertThat(PlanTurnGuard.isConversationalOnly("你能做什么？")).isTrue();
         assertThat(PlanTurnGuard.shouldNudgeForTodoWrite(
-                "plan", "你是谁", new ChatMessage(), false, 0)).isFalse();
+                "session-id", "plan", "你是谁", new ChatMessage(), false, 0)).isFalse();
     }
 
     @Test
@@ -87,7 +128,7 @@ class PlanTurnGuardTest {
         ChatMessage assistant = new ChatMessage();
         assistant.setInfo(new MessageInfo());
         assertThat(PlanTurnGuard.shouldNudgeForTodoWrite(
-                "plan", "请做计划", assistant, false, 0)).isTrue();
+                "session-id", "plan", "请做计划", assistant, false, 0)).isTrue();
     }
 
     @Test
@@ -108,7 +149,7 @@ class PlanTurnGuardTest {
 
         assertThat(PlanTurnGuard.hasSuccessfulTodoWrite(assistant)).isTrue();
         assertThat(PlanTurnGuard.shouldNudgeForTodoWrite(
-                "plan", "请做计划", assistant, false, 0)).isFalse();
+                "session-id", "plan", "请做计划", assistant, false, 0)).isFalse();
     }
 
     @Test
@@ -116,7 +157,7 @@ class PlanTurnGuardTest {
         ChatMessage assistant = new ChatMessage();
         assistant.setInfo(new MessageInfo());
         assertThat(PlanTurnGuard.shouldNudgeForTodoWrite(
-                "plan", "你好", assistant, false, 0)).isFalse();
+                "session-id", "plan", "你好", assistant, false, 0)).isFalse();
     }
 
     @Test
@@ -141,6 +182,41 @@ class PlanTurnGuardTest {
 
         // 任意文本内容 → 不催促，尊重模型判断
         assertThat(PlanTurnGuard.shouldNudgeForFinalReport(assistant, 0)).isFalse();
+    }
+
+    @Test
+    void parseRequestedTodoCountFromChinesePhrase() {
+        assertThat(PlanTurnGuard.parseRequestedTodoCount("帮我生成三个待办")).isEqualTo(3);
+        assertThat(PlanTurnGuard.parseRequestedTodoCount("请创建 5 条待办")).isEqualTo(5);
+        assertThat(PlanTurnGuard.isTodoGenerationRequest("帮我生成三个待办")).isTrue();
+    }
+
+    @Test
+    void todoGenerationFallbackWritesPlaceholderTodos() {
+        String userText = "帮我生成三个待办";
+        assertThat(PlanTurnGuard.needsTodoGenerationFallback("session-manual-plan", userText)).isTrue();
+        assertThat(PlanTurnGuard.applyTodoGenerationFallback("session-manual-plan", userText)).isTrue();
+        assertThat(SessionTodo.get("session-manual-plan")).hasSize(3);
+        assertThat(SessionTodo.get("session-manual-plan").get(0).getContent()).isEqualTo("待办项 1");
+        assertThat(PlanTurnGuard.applyTodoGenerationFallback("session-manual-plan", userText)).isFalse();
+    }
+
+    @Test
+    void todoGenerationFallbackOnlyAddsMissingItems() {
+        String userText = "帮我生成三个待办";
+        SessionTodo.add("session-manual-partial", java.util.List.of(todo("待办项 1", "pending")));
+        assertThat(PlanTurnGuard.applyTodoGenerationFallback("session-manual-partial", userText)).isTrue();
+        assertThat(SessionTodo.get("session-manual-partial")).hasSize(3);
+    }
+
+    @Test
+    void shouldNotNudgeWhenTodoGenerationFallbackAlreadySatisfied() {
+        ChatMessage assistant = new ChatMessage();
+        assistant.setInfo(new MessageInfo());
+        String userText = "帮我生成三个待办";
+        assertThat(PlanTurnGuard.applyTodoGenerationFallback("session-manual-done", userText)).isTrue();
+        assertThat(PlanTurnGuard.shouldNudgeForTodoWrite(
+                "session-manual-done", "plan", userText, assistant, false, 0)).isFalse();
     }
 
     @Test

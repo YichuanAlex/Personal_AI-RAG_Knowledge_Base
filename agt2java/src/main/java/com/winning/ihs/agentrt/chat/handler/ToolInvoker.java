@@ -84,11 +84,11 @@ public class ToolInvoker {
             try {
                 Map<String, Object> normalizedInput = normalizeInputForTool(toolName, input);
                 emitFileToolRunningProgress(callId, toolName, normalizedInput, ctx);
-                if ("multiedit".equals(toolName) && com.winning.ihs.agentrt.tools.fs.MultiEditTool.INSTANCE != null) {
+                if ("multiedit".equals(toolName) && com.winning.ihs.agentrt.tools.file.MultiEditTool.INSTANCE != null) {
                     Object toolArg = normalizedInput.containsKey("edits")
                             ? normalizedInput.get("edits")
                             : normalizedInput;
-                    result = toJsonString(com.winning.ihs.agentrt.tools.fs.MultiEditTool.INSTANCE.multiEdit(toolArg));
+                    result = toJsonString(com.winning.ihs.agentrt.tools.file.MultiEditTool.INSTANCE.multiEdit(toolArg));
                 } else if ("batch".equals(toolName) && com.winning.ihs.agentrt.tools.agent.BatchTool.INSTANCE != null) {
                     Object toolArg = normalizedInput.containsKey("tool_calls")
                             ? normalizedInput

@@ -4,63 +4,76 @@ import type { Todo } from "../shared/sdk"
 import {
   isTodoCompleted,
   normalizeTodoStatus,
-  dockBadgeText,
-  dockHeaderTitle,
-  truncateTodoContent,
+  dockHeaderTitleForView,
   executionStepSummary,
 } from "../session/sessionTodoUiState"
-import { useTodoBatchExecution } from "../session/useTodoBatchExecution"
-import { SessionDataContext } from "../session/SessionDataContext"
+import { useTodoOrchestratorView } from "../session/useTodoOrchestratorView"
 
 const props = defineProps<{
   sessionID: string
   todos: Todo[]
+  isCurrentAgentPlan?: boolean
 }>()
 
 const collapsed = ref(true)
 const sessionID = toRef(props, "sessionID")
 const todos = toRef(props, "todos")
 
-const batch = useTodoBatchExecution(sessionID, todos)
+const orch = useTodoOrchestratorView(sessionID, todos)
 const {
   showExecuteAll,
   showContinue,
   executeDisabled,
-  isCurrentAgentPlan,
-  isExecuting,
-  isBusy,
-  runBatchExecute,
-  orchestratorRunning,
-  orchestratorProgress,
-  onAgentIdle,
-  cancelOrchestrator,
-} = batch
+  isCurrentAgentPlan: _isCurrentAgentPlan,
+  headerTitle,
+  badgeText,
+  summary,
+  startOrchestrate,
+  resumeOrchestrate,
+  pauseOrchestrate,
+  fetchOrchestratorStatus,
+  handleOrchestratorStarted,
+  handleOrchestratorProgress,
+  handleOrchestratorPaused,
+  handleOrchestratorCompleted,
+  handleOrchestratorFailed,
+} = orch
 
-// 注册编排器 idle 和 cancel 回调到 SessionDataContext
-const sessionData = SessionDataContext.use()
-if (sessionData.registerOrchestratorIdle) {
-  sessionData.registerOrchestratorIdle(onAgentIdle)
-}
-if (sessionData.registerOrchestratorCancel) {
-  sessionData.registerOrchestratorCancel(cancelOrchestrator)
-}
+// 覆盖 isCurrentAgentPlan（允许宿主传入）
+const isPlan = computed(() => props.isCurrentAgentPlan ?? _isCurrentAgentPlan.value)
 
-const summary = computed(() => executionStepSummary(props.todos))
-
-/** 左侧紧凑步数：如 2/5、3/3 */
-const badgeText = computed(() => dockBadgeText(props.todos))
-
-/** 主标题：当前待办正文（执行中优先取编排器 currentContent） */
-const headerTitle = computed(() => {
-  if (isCurrentAgentPlan.value) return "Plan 模式不能执行待办，请切换智能体"
-  if (orchestratorRunning.value && orchestratorProgress.value?.currentContent) {
-    return truncateTodoContent(orchestratorProgress.value.currentContent, 48)
+const displayHeaderTitle = computed(() => {
+  if (isPlan.value) {
+    return dockHeaderTitleForView(todos.value, { isPlanAgent: true })
   }
-  return dockHeaderTitle(props.todos)
+  return headerTitle.value
 })
-const showHeaderExecute = computed(() => showExecuteAll.value || showContinue.value)
 
-defineExpose({ onAgentIdle })
+const showHeaderExecute = computed(
+  () => !isPlan.value && (showExecuteAll.value || showContinue.value),
+)
+
+function onExecuteAll() {
+  startOrchestrate("ALL")
+}
+
+function onContinue() {
+  resumeOrchestrate()
+}
+
+// 冷启动时恢复编排器状态
+fetchOrchestratorStatus()
+
+// 暴露 SSE handler 供宿主注册
+defineExpose({
+  handleOrchestratorStarted,
+  handleOrchestratorProgress,
+  handleOrchestratorPaused,
+  handleOrchestratorCompleted,
+  handleOrchestratorFailed,
+  fetchOrchestratorStatus,
+  pauseOrchestrate,
+})
 </script>
 
 <template>
@@ -77,8 +90,8 @@ defineExpose({ onAgentIdle })
       >
         <span
           class="session-todo-dock-lite__title"
-          :data-warn="isCurrentAgentPlan ? '' : undefined"
-        >{{ headerTitle }}</span>
+          :data-warn="isPlan ? '' : undefined"
+        >{{ displayHeaderTitle }}</span>
         <span class="session-todo-dock-lite__arrow">{{ collapsed ? "▾" : "▴" }}</span>
       </button>
       <div
@@ -91,8 +104,8 @@ defineExpose({ onAgentIdle })
             v-if="showExecuteAll"
             type="button"
             class="session-todo-dock-lite__btn session-todo-dock-lite__btn--primary"
-            :disabled="executeDisabled || isCurrentAgentPlan"
-            @click="runBatchExecute()"
+            :disabled="executeDisabled || isPlan"
+            @click="onExecuteAll()"
           >
             开始执行
           </button>
@@ -100,8 +113,8 @@ defineExpose({ onAgentIdle })
             v-if="showContinue"
             type="button"
             class="session-todo-dock-lite__btn session-todo-dock-lite__btn--primary"
-            :disabled="executeDisabled || isCurrentAgentPlan"
-            @click="runBatchExecute()"
+            :disabled="executeDisabled || isPlan"
+            @click="onContinue()"
           >
             继续执行
           </button>
@@ -241,6 +254,16 @@ defineExpose({ onAgentIdle })
   border-color: #4096ff;
 }
 
+.session-todo-dock-lite__btn--default {
+  border: 1px solid #d9d9d9;
+  background: #fff;
+  color: #595959;
+}
+
+.session-todo-dock-lite__btn--default:hover:not(:disabled) {
+  border-color: #4096ff;
+  color: #1677ff;
+}
 
 .session-todo-dock-lite__list {
   position: relative;

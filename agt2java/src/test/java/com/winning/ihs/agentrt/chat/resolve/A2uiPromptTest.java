@@ -51,8 +51,17 @@ class A2uiPromptTest {
     }
 
     @Test
+    void channelRulesZhWhenLanguageIsChinese() {
+        AgentRTProp.INSTANCE.setLanguage("ZH");
+        String rules = A2uiPrompt.channelRules();
+        assertThat(rules).contains("你有三个可产出表单");
+        assertThat(rules).contains("await_surface");
+    }
+
+    @Test
     void formCatalogListsVisibleTemplatesWithModeSplit() throws Exception {
         AgentRTProp props = AgentRTProp.INSTANCE;
+        props.setLanguage("en");
         props.setRootDir(tempDir.toString());
         props.getDgSpace().setRepoRoot("dspace");
 
@@ -110,8 +119,37 @@ class A2uiPromptTest {
     }
 
     @Test
+    void formCatalogUsesChineseHeadersWhenLanguageIsZh() throws Exception {
+        AgentRTProp props = AgentRTProp.INSTANCE;
+        props.setLanguage("zh");
+        props.setRootDir(tempDir.toString());
+        props.getDgSpace().setRepoRoot("dspace");
+
+        Path form = tempDir.resolve("dspace/system/a2ui/zh_form.json");
+        Files.createDirectories(form.getParent());
+        Files.writeString(form, """
+                {
+                  "formId": "zh_form",
+                  "surfaceId": "zh_form",
+                  "catalogMeta": { "mode": "blocking", "description": "测试" },
+                  "components": [],
+                  "data": {}
+                }
+                """);
+
+        new BundleScopeService().getCurrentBundle();
+        AgentInfo agent = new AgentInfo();
+        agent.setName("test-agent");
+
+        String catalog = A2uiPrompt.formCatalog(agent);
+        assertThat(catalog).contains("=== 阻塞表单（使用 await_surface）===");
+        assertThat(catalog).contains("阻塞表单用法");
+    }
+
+    @Test
     void formCatalogRespectsAgentDenyPolicy() throws Exception {
         AgentRTProp props = AgentRTProp.INSTANCE;
+        props.setLanguage("en");
         props.setRootDir(tempDir.toString());
         props.getDgSpace().setRepoRoot("dspace");
 

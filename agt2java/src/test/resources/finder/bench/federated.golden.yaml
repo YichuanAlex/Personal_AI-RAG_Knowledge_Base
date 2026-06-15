@@ -1,0 +1,29 @@
+scenario: federated-routing
+topK: 5
+description: >
+  Synthetic federated routing cases — REST business queries should rank REST
+  hits above MCP clinical overlap. Evaluated by FederatedRoutingGoldenTest.
+cases:
+  - id: dept-rest-first
+    query: 查询科室列表
+    relevant: ["rest:gw__dept__queryDeptList"]
+    partial: ["mcp:mdt_query_dept_list"]
+    tags: [chinese_mixed, business, rest_priority]
+
+  - id: doctor-rest-first
+    query: 查询医生列表
+    relevant: ["rest:gw__doctor__queryDoctorList"]
+    partial: ["mcp:mdt_query_doctor_list"]
+    tags: [chinese_mixed, business, rest_priority]
+
+  - id: order-rest-first
+    query: 查询患者医嘱
+    relevant: ["rest:gw__order__queryOrders"]
+    partial: ["mcp:mdt_query_orders"]
+    tags: [chinese_mixed, business, rest_priority]
+
+  - id: tushare-mcp-first
+    query: A股日线行情
+    relevant: ["mcp:tushare_daily"]
+    partial: ["rest:gw__misc__foo"]
+    tags: [external, no_rest_boost]

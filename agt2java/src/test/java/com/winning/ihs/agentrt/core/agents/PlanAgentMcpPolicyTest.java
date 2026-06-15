@@ -24,4 +24,15 @@ class PlanAgentMcpPolicyTest {
         assertThat(AgentResourceAllow.actionForResource(plan, "task"))
                 .isEqualTo(AgentResourceAllow.Action.DENY);
     }
+
+    @Test
+    void planAllowsPlanFlowBuiltinToolsDespiteMcpWildcardDeny() {
+        AgentInfo plan = PlanAgent.build();
+        assertThat(AgentResourceAllow.actionForResource(plan, "plan_exit"))
+                .isEqualTo(AgentResourceAllow.Action.ALLOW);
+        assertThat(AgentResourceAllow.actionForResource(plan, "todo_add"))
+                .isEqualTo(AgentResourceAllow.Action.ALLOW);
+        assertThat(AgentResourceAllow.actionForResource(plan, "todo_get"))
+                .isEqualTo(AgentResourceAllow.Action.ALLOW);
+    }
 }

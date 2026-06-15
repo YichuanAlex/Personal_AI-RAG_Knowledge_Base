@@ -7,7 +7,7 @@ import { SessionMainColumn } from "../sespage/SessionMainColumn"
 import { PromptSubmitHandler } from "../prompt/PromptSubmitHandler"
 import { GlobalSyncContext } from "../runtime/sync/GlobalSyncContext"
 import { MarkedContext } from "../markdown/context/MarkedContext"
-import { SessionDataContext } from "../session/SessionDataContext"
+import { SessionDataContext, type SessionDataStore } from "../session/SessionDataContext"
 import { A2uiHttpConfig } from "../shared/a2ui/A2uiHttpConfig"
 import { provideAgentrtSessionDirectory } from "../session/AgentrtSessionDirectory"
 import {
@@ -20,8 +20,6 @@ import {
 import { useSessionSSE } from "../session/useSessionSSE"
 import {
   postPromptAsync,
-  putTodoStatusById,
-  postTodoExecuteAsync,
   fetchSessionMeta,
   fetchSessionMessages,
   fetchAgentrtConfig,
@@ -324,38 +322,17 @@ const sessionCtx = SessionDataContext.provide({
   onQuestionReply: ({ requestID, answers }) => postQuestionReply(requestID, props.directory, answers),
   onQuestionReject: ({ requestID }) => postQuestionReject(requestID, props.directory),
   requestScrollToBottom: () => state.autoScroll.forceScrollToBottom(),
-  onUpdateTodoStatus: async (sessionID, todoId, status) => {
-    await putTodoStatusById(sessionID, todoId, status, props.directory)
-  },
-  onSendSinglePrompt: (sessionID, content, agent) => {
-    postTodoExecuteAsync(
-      "",
-      sessionID,
-      props.directory,
-      content,
-      {
-        agent: agent ?? selectedAgent.value,
-        model: selectedModel.value,
-      },
-      props.systemPrompt,
-      true,
-    )
-      .catch((e) => {
-        const msg = e instanceof Error ? e.message : String(e)
-        ToastArk.showToast({ title: "待办执行失败", description: msg, variant: "error" })
-      })
-    startTodoPolling(sessionID)
-  },
   onOpenChildSessionOverlay: openChildSessionOverlay,
 })
 Object.assign(sessionCtx, { locale: "zh-CN", t: deps.language.t })
 provide("i18n", { locale: "zh-CN", t: deps.language.t })
 
-// 提取编排器 idle 触发函数，供 SSE idle 回调使用（避免在非 setup 上下文调 use）
-const triggerOrchestratorIdle = sessionCtx.triggerOrchestratorIdle
-const triggerOrchestratorCancel = sessionCtx.triggerOrchestratorCancel
-const triggerPlanExitAutoRun = sessionCtx.triggerPlanExitAutoRun
-const notifyPlanExitHistoryLoaded = sessionCtx.notifyPlanExitHistoryLoaded
+const mainColumnRef = ref<InstanceType<typeof SessionMainColumn.View> | null>(null)
+
+function getTodoDock() {
+  return mainColumnRef.value?.getTodoDock?.() ?? null
+}
+
 const childOverlaySessionId = ref<string | undefined>(undefined)
 const childOverlayTitle = computed(() => {
   const sid = childOverlaySessionId.value
@@ -372,6 +349,10 @@ function closeChildSessionOverlay() {
   childOverlaySessionId.value = undefined
 }
 
+function syncOrchestratorState(state: string) {
+  ;(store as SessionDataStore & { orchestratorState?: string }).orchestratorState = state
+}
+
 // ===== SSE + Transport =====
 const sse = useSessionSSE({
   directory: () => props.directory,
@@ -383,7 +364,6 @@ const sse = useSessionSSE({
   onSessionIdle: () => {
     const sid = params.id ?? ""
     const dir = props.directory
-    const abortInFlight = deps.promptSubmitHandler.aborting.value
     if (sid && sid !== pendingSessionKey()) {
       void fetchSessionTodos(sid, dir)
         .then((todos) => {
@@ -393,21 +373,37 @@ const sse = useSessionSSE({
         .catch(() => {})
     }
     deps.promptSubmitHandler.onSessionIdle()
-    // Stop 期间迟到的 idle 不得推进编排器，否则 cancel 后仍会发下一条 execute
-    if (!abortInFlight && !deps.promptSubmitHandler.shouldSuppressSessionBusy()) {
-      triggerOrchestratorIdle?.()
-    }
+    getTodoDock()?.fetchOrchestratorStatus?.()
     if (props.onSessionIdle) {
       props.onSessionIdle({ sessionId: sid })
     }
   },
   suppressSessionBusy: () => deps.promptSubmitHandler.shouldSuppressSessionBusy(),
-  onOrchestratorAdvance: () => {
-    if (deps.promptSubmitHandler.aborting.value || deps.promptSubmitHandler.shouldSuppressSessionBusy()) {
-      return
-    }
-    triggerOrchestratorIdle?.()
+  onOrchestratorStarted: (progress) => {
+    syncOrchestratorState("RUNNING")
+    getTodoDock()?.handleOrchestratorStarted(progress)
   },
+  onOrchestratorProgress: (progress) => {
+    syncOrchestratorState("RUNNING")
+    getTodoDock()?.handleOrchestratorProgress(progress)
+  },
+  onOrchestratorPaused: (progress) => {
+    syncOrchestratorState("PAUSED")
+    getTodoDock()?.handleOrchestratorPaused(progress)
+  },
+  onOrchestratorCompleted: (progress) => {
+    syncOrchestratorState("COMPLETED")
+    getTodoDock()?.handleOrchestratorCompleted(progress)
+  },
+  onOrchestratorFailed: (progress) => {
+    syncOrchestratorState("FAILED")
+    getTodoDock()?.handleOrchestratorFailed(progress)
+  },
+  onAgentSwitch: (agent) => {
+    if (!agent) return
+    selectedAgent.value = agent
+  },
+  requestScrollToBottom: () => state.autoScroll.forceScrollToBottom(),
   onPromptError: (errorMessage: string) => {
     deps.promptSubmitHandler.lastError.value = errorMessage
     ToastArk.showToast({
@@ -423,9 +419,6 @@ const sse = useSessionSSE({
       return {}
     }
   },
-  onPlanExitAutoRun: ({ signal }) => {
-    triggerPlanExitAutoRun?.(signal)
-  },
 })
 
 deps.promptSubmitHandler.setTransport({
@@ -434,10 +427,8 @@ deps.promptSubmitHandler.setTransport({
   abortApi: async (sid, dir) => {
     // 丢弃已排队未 flush 的 SSE，避免 abort 后迟到的 busy 覆盖乐观 idle
     sse.clearQueue()
-    // 同步触发编排器取消——必须在 abort fetch 之前，
-    // 因为 SSE idle 先于 abort HTTP 响应到达，
-    // 若 cancel 在 abort 之后才触发，onAgentIdle 已先执行推进了
-    triggerOrchestratorCancel?.()
+    // 同步暂停后端编排器——必须在 abort fetch 之前
+    getTodoDock()?.pauseOrchestrate?.()
 
     const base = deps.getSessionBase()
     const prefix = base ? `${base}` : getAgentrtHttpPrefix()
@@ -588,7 +579,6 @@ async function loadPersistedSessionMessages(sid: string, dir: string) {
   try {
     const rows = await fetchSessionMessages("", sid, dir)
     applyApiMessagesToStore(store, sid, rows)
-    notifyPlanExitHistoryLoaded?.(sid)
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e)
     props.onError?.(msg)
@@ -728,6 +718,7 @@ watch(
     <template v-else>
       <div v-if="displayError" class="session-page-view-error">{{ displayError }}</div>
       <SessionMainColumn.View
+        ref="mainColumnRef"
         class="session-page-view-main"
         embedded-readable-layout
         :deps="deps"

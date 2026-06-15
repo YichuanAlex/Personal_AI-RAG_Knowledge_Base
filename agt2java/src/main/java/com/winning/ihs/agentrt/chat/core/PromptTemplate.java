@@ -22,16 +22,11 @@ public class PromptTemplate {
     private List<String> enabledTools; // 启用的工具名称列表
     private String mode; // 运行模式："primary" 或 "subagent"
 
-    /** 创建默认的 ask 模板 */
+    /** 兜底 ask 模板 — 仅在没有 AgentInfo 时使用；身份 prompt 由 AskAgent / SystemPrompt.provider 提供。 */
     public static PromptTemplate defaultAsk() {
         PromptTemplate template = new PromptTemplate();
         template.agentName = "ask";
         template.mode = "primary";
-        template.systemPrompt = """
-                You are a helpful AI assistant. You help users with their questions and tasks.
-                You have access to various tools to help accomplish tasks.
-                Always think step-by-step and provide clear, actionable responses.
-                """;
         template.enabledTools = defaultAskEnabledTools();
         return template;
     }

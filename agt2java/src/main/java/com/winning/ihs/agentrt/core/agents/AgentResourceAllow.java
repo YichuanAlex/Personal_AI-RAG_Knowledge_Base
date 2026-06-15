@@ -2,6 +2,7 @@ package com.winning.ihs.agentrt.core.agents;
 
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.mcpsdk.McpToolKeys;
+import com.winning.ihs.agentrt.tools.srch.ToolDiscoverySupport;
 
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -15,7 +16,7 @@ public class AgentResourceAllow {
 
     /** MCP 发现/调用桥 — 除 plan 外不纳入各 Agent tools.allow，运行时始终放行。 */
     public static final Set<String> MCP_BUILTIN_BRIDGE_TOOLS = Set.of(
-            "mcp_status", "mcp_search", "mcp_call");
+            "mcp_status", "mcp_search", "mcp_help", "mcp_call");
 
     /** CLI 发现/调用桥 — 除 plan 外始终放行。 */
     public static final Set<String> CLI_BUILTIN_BRIDGE_TOOLS = Set.of(
@@ -24,6 +25,9 @@ public class AgentResourceAllow {
     /** Rest 发现/调用桥 — 除 plan 外始终放行。 */
     public static final Set<String> REST_BUILTIN_BRIDGE_TOOLS = Set.of(
             "rest_status", "rest_list_services", "rest_search", "rest_help", "rest_call");
+
+    /** 统一工具发现桥 — 除 plan 外始终放行。 */
+    public static final Set<String> DISCOVERY_BRIDGE_TOOLS = ToolDiscoverySupport.DISCOVERY_BRIDGE_TOOLS;
 
     public enum Action {
         ALLOW, DENY, ASK
@@ -53,8 +57,17 @@ public class AgentResourceAllow {
         return agent == null || !"plan".equalsIgnoreCase(agent.getName());
     }
 
+    /** 是否跳过 Agent 工具白名单（统一 tool_search 桥；plan 智能体仍禁止）。 */
+    public static boolean isDiscoveryBridgeExempt(AgentInfo agent, String toolName) {
+        if (toolName == null || !DISCOVERY_BRIDGE_TOOLS.contains(toolName)) {
+            return false;
+        }
+        return agent == null || !"plan".equalsIgnoreCase(agent.getName());
+    }
+
     public static Action actionForTool(AgentInfo agent, String toolName) {
-        if (isMcpBuiltinBridgeExempt(agent, toolName) || isCliBuiltinBridgeExempt(agent, toolName) || isRestBuiltinBridgeExempt(agent, toolName)) {
+        if (isMcpBuiltinBridgeExempt(agent, toolName) || isCliBuiltinBridgeExempt(agent, toolName)
+                || isRestBuiltinBridgeExempt(agent, toolName) || isDiscoveryBridgeExempt(agent, toolName)) {
             return Action.ALLOW;
         }
         if (agent == null || agent.getTools() == null) return Action.ASK;
@@ -180,13 +193,45 @@ public class AgentResourceAllow {
      * 分发到 actionForTool / actionForMcpTool。
      */
     public static Action actionForResource(AgentInfo agent, String toolName) {
-        if (isMcpBuiltinBridgeExempt(agent, toolName) || isCliBuiltinBridgeExempt(agent, toolName) || isRestBuiltinBridgeExempt(agent, toolName)) {
+        if (isMcpBuiltinBridgeExempt(agent, toolName) || isCliBuiltinBridgeExempt(agent, toolName)
+                || isRestBuiltinBridgeExempt(agent, toolName) || isDiscoveryBridgeExempt(agent, toolName)) {
             return Action.ALLOW;
+        }
+        // agent tools 策略中的内置工具名优先于 MCP 路由，避免 plan_exit 被解析成 MCP server=plan
+        if (isAgentNativeToolName(agent, toolName)) {
+            return actionForTool(agent, toolName);
         }
         if (agent != null && agent.getMcp() != null && isMcpRuntimeToolName(agent, toolName)) {
             return actionForMcpTool(agent, toolName);
         }
         return actionForTool(agent, toolName);
+    }
+
+    /** 工具名是否出现在 agent tools 策略的具体条目（非通配 *）— 表示内置工具而非 MCP 动态名。 */
+    static boolean isAgentNativeToolName(AgentInfo agent, String toolName) {
+        if (agent == null || agent.getTools() == null || toolName == null || toolName.isBlank()) {
+            return false;
+        }
+        ToolsPolicy tools = agent.getTools();
+        return matchesSpecificToolName(toolName, tools.getAllow())
+                || matchesSpecificToolName(toolName, tools.getDeny())
+                || matchesSpecificToolName(toolName, tools.getAsk());
+    }
+
+    private static boolean matchesSpecificToolName(String name, List<String> patterns) {
+        if (patterns == null || name == null) {
+            return false;
+        }
+        for (String pattern : patterns) {
+            if (pattern == null || "*".equals(pattern)) {
+                continue;
+            }
+            if (pattern.equals(name)
+                    || (pattern.endsWith("*") && name.startsWith(pattern.substring(0, pattern.length() - 1)))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Agent 是否配置了 tools 或 mcp 策略（含 allow:["*"]+deny 默认模式）。 */
