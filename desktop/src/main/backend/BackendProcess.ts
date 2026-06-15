@@ -10,11 +10,20 @@ import { BackendMode, BackendStatus } from '../ipc/channels';
 
 type ProcessState = 'stopped' | 'starting' | 'running' | 'error';
 
-interface HealthResponse {
+/**
+ * The backend health endpoint can return two formats:
+ * 1. Wrapped: {"code": 0, "data": {"status": "UP", ...}}  (older format)
+ * 2. Direct: {"status": "UP", "version": "...", "uptime": ...}  (current format)
+ */
+interface HealthResponseWrapped {
   code: number;
-  data: {
-    status: string;
-  };
+  data: { status: string };
+}
+
+interface HealthResponseDirect {
+  status: string;
+  version?: string;
+  uptime?: number;
 }
 
 // ── BackendProcess class ────────────────────────────────────────────────────────
@@ -173,12 +182,21 @@ export class BackendProcess extends EventEmitter {
     }
   }
 
+  /** Parse backend health response — supports both formats. */
+  private isUp(body: any): boolean {
+    // Direct format: {"status": "UP", ...}
+    if (body.status === 'UP') return true;
+    // Wrapped format: {"code": 0, "data": {"status": "UP"}}
+    if (body.code === 0 && body.data?.status === 'UP') return true;
+    return false;
+  }
+
   private pollHealth(): void {
     const url = `http://localhost:${this.port}/agentrt/health`;
     this.httpGet(url)
       .then((res) => {
-        const body = JSON.parse(res) as HealthResponse;
-        if (body.code === 0 && body.data?.status === 'UP') {
+        const body = JSON.parse(res);
+        if (this.isUp(body)) {
           if (!this.healthy) {
             this.healthy = true;
             this.state = 'running';
@@ -212,8 +230,7 @@ export class BackendProcess extends EventEmitter {
     const healthUrl = `${baseUrl}/agentrt/health`;
     try {
       const res = await this.httpGet(healthUrl);
-      const body = JSON.parse(res) as HealthResponse;
-      return body.code === 0 && body.data?.status === 'UP';
+      return this.isUp(JSON.parse(res));
     } catch {
       return false;
     }
@@ -235,8 +252,8 @@ export class BackendProcess extends EventEmitter {
       const url = `http://localhost:${this.port}/agentrt/health`;
       this.httpGet(url)
         .then((res) => {
-          const body = JSON.parse(res) as HealthResponse;
-          if (body.code === 0 && body.data?.status === 'UP') {
+          const body = JSON.parse(res);
+          if (this.isUp(body)) {
             if (!this.healthy) {
               this.healthy = true;
               this.state = 'running';
