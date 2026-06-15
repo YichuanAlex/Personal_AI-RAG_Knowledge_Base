@@ -19,6 +19,9 @@ public class MemoryService {
     private MemoryStore store;
     private MemoryConfig config;
 
+    public MemoryStore getStore() { return store; }
+    public MemoryConfig getConfig() { return config; }
+
     public MemoryService() { INSTANCE = this; }
 
     public void init(MemoryStore store, MemoryConfig config) {
