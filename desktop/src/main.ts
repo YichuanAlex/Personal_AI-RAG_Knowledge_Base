@@ -3,6 +3,7 @@ import { mainWindow, TITLEBAR_HEIGHT, STATUSBAR_HEIGHT } from './main/window/Mai
 import { registerAllHandlers } from './main/ipc/handlers';
 import { backendProcess } from './main/backend/BackendProcess';
 import { backendConfig } from './main/backend/BackendConfig';
+import { initTray, updateTrayIcon, updateTrayMenu } from './main/tray/TrayManager';
 
 declare const MAIN_WINDOW_VITE_DEV_SERVER_URL: string | undefined;
 declare const MAIN_WINDOW_VITE_NAME: string | undefined;
@@ -26,6 +27,9 @@ if (!gotTheLock) {
 
     // Register IPC handlers (needs BrowserWindow reference)
     registerAllHandlers(win);
+
+    // Initialize system tray
+    initTray();
 
     // Load Vue shell UI
     if (MAIN_WINDOW_VITE_DEV_SERVER_URL) {
@@ -52,6 +56,11 @@ if (!gotTheLock) {
         // In dev mode without a JAR, load chatmsg pointing to an externally
         // running backend instance at the configured port
         mainWindow.loadChatmsg(backendUrl);
+        updateTrayIcon(false);
+        updateTrayMenu('未连接');
+      } else {
+        updateTrayIcon(false);
+        updateTrayMenu('启动中');
       }
 
       // Wait for backend to become healthy before loading chatmsg
@@ -64,12 +73,39 @@ if (!gotTheLock) {
       const reachable = await backendProcess.checkRemote(backendUrl);
       if (reachable) {
         mainWindow.loadChatmsg(backendUrl);
+        updateTrayIcon(true);
+        updateTrayMenu('运行中');
       } else {
         console.warn('[main] Remote backend not reachable:', backendUrl);
         // Still attempt to load — the view will show an error page
         mainWindow.loadChatmsg(backendUrl);
+        updateTrayIcon(false);
+        updateTrayMenu('未连接');
       }
     }
+
+    // ── Tray updates on backend status changes ──────────────────────────
+
+    backendProcess.on('healthy', () => {
+      updateTrayIcon(true);
+      updateTrayMenu('运行中');
+    });
+
+    backendProcess.on('unhealthy', () => {
+      updateTrayIcon(false);
+      updateTrayMenu('未连接');
+    });
+
+    backendProcess.on('state', (state: string) => {
+      // Map backend state to tray menu text
+      const stateMap: Record<string, string> = {
+        stopped: '已停止',
+        starting: '启动中',
+        running: '运行中',
+        error: '异常',
+      };
+      updateTrayMenu(stateMap[state] ?? '未连接');
+    });
 
     // macOS: re-create window on dock click
     app.on('activate', () => {
