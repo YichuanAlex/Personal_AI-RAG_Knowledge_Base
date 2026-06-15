@@ -10,6 +10,7 @@ import com.winning.ihs.agentrt.tools.db.DbSessionPreference;
 import com.winning.ihs.agentrt.core.connector.ConnectorService;
 import com.winning.ihs.agentrt.core.connector.SessionConnectorPreference;
 import com.winning.ihs.agentrt.core.connector.WorkspaceRestService;
+import com.winning.ihs.agentrt.tools.db.WorkspaceDbService;
 import com.winning.ihs.agentrt.tools.db.DbToolSupport;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -243,6 +244,9 @@ public class SessionController {
         if (WorkspaceRestService.INSTANCE != null) {
             WorkspaceRestService.INSTANCE.syncCurrentWorkspaceToSession(session.getId());
         }
+        if (WorkspaceDbService.INSTANCE != null) {
+            WorkspaceDbService.INSTANCE.syncCurrentWorkspaceToSession(session.getId());
+        }
         log.info("Session created: {}", session.getId());
         return Result.success(session);
     }
@@ -276,31 +280,7 @@ public class SessionController {
     @PatchMapping("/{sessionID}/datasource")
     public Result<Map<String, Object>> updateDatasource(@PathVariable String sessionID,
                                                          @RequestBody Map<String, Object> body) {
-        Object dsObj = body != null ? body.get("datasource") : null;
-        String dsName = dsObj != null ? String.valueOf(dsObj).trim() : "";
-        RequestCtx.setCurrent(sessionID, RequestCtx.currentUserId(), RequestCtx.currentProviderId());
-        DbScopeResult scope = DbScopeResolver.resolveForRequest();
-        if (!scope.hasAny()) {
-            return Result.error(503, DbToolSupport.isZh() ? "无数据库配置" : "No database configured");
-        }
-        if (dsName.isBlank()) {
-            DbSessionPreference.setSelected(sessionID, null);
-        } else if (!scope.datasources().containsKey(dsName)) {
-            return Result.error(400, DbToolSupport.datasourceNotFound(dsName, scope));
-        } else {
-            DbSessionPreference.setSelected(sessionID, dsName);
-        }
-        DbScopeResult refreshed = DbScopeResolver.resolveForRequest();
-        DatasourceConfig cfg = refreshed.datasources().get(refreshed.effectiveName());
-        DbDialect.Type dialect = cfg != null ? DbDialect.detect(cfg) : DbDialect.Type.UNKNOWN;
-        boolean zh = DbToolSupport.isZh();
-        String notice = zh
-                ? "数据源已切换为 " + refreshed.effectiveName() + " (" + DbDialect.label(dialect) + ")"
-                : "Datasource switched to " + refreshed.effectiveName() + " (" + DbDialect.label(dialect) + ")";
-        Map<String, Object> payload = new LinkedHashMap<>(DbHealthService.buildStatusPayload(refreshed, null, false));
-        payload.put("notice", notice);
-        log.info("Session {} datasource set to {}", sessionID, refreshed.effectiveName());
-        return Result.success(payload);
+        return Result.error(400, "数据源请使用 PATCH /workspace/datasource");
     }
 
     /**

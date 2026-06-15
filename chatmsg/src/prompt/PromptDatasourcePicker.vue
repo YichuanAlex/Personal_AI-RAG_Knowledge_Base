@@ -1,30 +1,39 @@
 <script setup lang="ts">
-import { computed } from "vue"
+import { computed, ref } from "vue"
+import type { DatasourceItem, DatasourceAuth } from "../session/DbSessionApi"
 import {
+  datasourceAuthToForm,
   datasourceStatusClass,
   resolveDatasourceLabel,
-  useSessionDatasource,
-} from "../session/useSessionDatasource"
+  postWorkspaceDbConnect,
+  syncWorkspaceDbToSession,
+} from "../session/DbSessionApi"
+import { useSessionDatasource } from "../session/useSessionDatasource"
+import DbConnectDialog from "./DbConnectDialog.vue"
+import PromptDatasourcePanel from "./PromptDatasourcePanel.vue"
 
 const props = defineProps<{
   workspaceDirectory: () => string
   sessionId: () => string | undefined
   emptyText: string
+  listEmptyText: string
   onSwitchNotice?: (notice: string) => void
 }>()
 
 const {
   configured,
   loading,
-  switching,
-  current,
+  toggling,
+  activeId,
   items,
+  triggerRef,
   dropdownOpen,
   dropdownStyle,
-  currentItem,
   toggleDropdown,
-  selectDatasource,
+  setDatasourceEnabled,
+  refresh,
   setTriggerRef,
+  currentItem,
 } = useSessionDatasource({
   directory: () => props.workspaceDirectory(),
   sessionId: () => props.sessionId(),
@@ -32,12 +41,76 @@ const {
 })
 
 const displayLabel = computed(() =>
-  resolveDatasourceLabel(current.value, currentItem(), props.emptyText),
+  resolveDatasourceLabel(activeId.value, props.emptyText),
 )
 
+const buttonTitle = computed(() => currentItem()?.description ?? displayLabel.value)
+
 const currentStatusClass = computed(() =>
-  datasourceStatusClass(currentItem()?.status),
+  activeId.value ? datasourceStatusClass(currentItem()?.status) : "session-ds-dot--unknown",
 )
+
+const connectVisible = ref(false)
+const pendingItem = ref<DatasourceItem | null>(null)
+const connectInitialAuth = ref<DatasourceAuth | undefined>(undefined)
+const connectDialogRef = ref<InstanceType<typeof DbConnectDialog> | null>(null)
+
+async function onToggle(item: DatasourceItem, enabled: boolean) {
+  if (!enabled) {
+    await setDatasourceEnabled(item.id, false)
+    return
+  }
+
+  if (item.status === "available") {
+    await setDatasourceEnabled(item.id, true)
+    const sid = props.sessionId()
+    const dir = props.workspaceDirectory()
+    if (sid && dir) {
+      await syncWorkspaceDbToSession(dir, sid)
+    }
+    return
+  }
+
+  await setDatasourceEnabled(item.id, true)
+  await refresh()
+  const updated = items.value.find((i) => i.id === item.id)
+  if (updated?.status === "available" && updated.sessionEnabled) {
+    const sid = props.sessionId()
+    const dir = props.workspaceDirectory()
+    if (sid && dir) {
+      await syncWorkspaceDbToSession(dir, sid)
+    }
+    return
+  }
+
+  pendingItem.value = item
+  connectInitialAuth.value = item.auth ? datasourceAuthToForm(item.auth) : undefined
+  connectVisible.value = true
+}
+
+function onConnectClose() {
+  connectVisible.value = false
+  pendingItem.value = null
+  void refresh()
+}
+
+async function onDbConnect(auth: DatasourceAuth) {
+  const dir = props.workspaceDirectory()
+  const item = pendingItem.value
+  if (!dir || !item) return
+
+  const result = await postWorkspaceDbConnect(dir, item.id, auth)
+  connectDialogRef.value?.setResult(result)
+  if (!result.ok) return
+
+  await setDatasourceEnabled(item.id, true)
+  const sid = props.sessionId()
+  if (sid) {
+    await syncWorkspaceDbToSession(dir, sid)
+  }
+  connectVisible.value = false
+  pendingItem.value = null
+}
 </script>
 
 <template>
@@ -46,8 +119,8 @@ const currentStatusClass = computed(() =>
       :ref="setTriggerRef"
       type="button"
       class="session-meta-btn session-meta-btn--dropdown session-meta-btn--datasource"
-      :disabled="switching || loading"
-      :title="currentItem()?.purpose"
+      :disabled="toggling || loading"
+      :title="buttonTitle"
       @click.stop="toggleDropdown()"
     >
       <span class="session-ds-dot" :class="currentStatusClass" aria-hidden="true" />
@@ -58,36 +131,38 @@ const currentStatusClass = computed(() =>
     <Teleport to="body">
       <div
         v-if="dropdownOpen"
-        class="session-dropdown-menu session-ds-dropdown-menu"
+        class="prompt-datasource-picker__panel-anchor"
         :style="dropdownStyle"
         @click.stop
       >
-        <button
-          v-for="item in items"
-          :key="item.name"
-          type="button"
-          class="session-dropdown-item session-ds-dropdown-item"
-          :class="{ 'session-dropdown-item--active': item.name === current }"
-          @click="selectDatasource(item.name)"
-        >
-          <span class="session-ds-dropdown-row">
-            <span
-              class="session-ds-dot"
-              :class="datasourceStatusClass(item.status)"
-              aria-hidden="true"
-            />
-            <span class="session-dropdown-item-name">{{ item.name }}</span>
-          </span>
-          <span v-if="item.purpose" class="session-dropdown-item-desc">{{ item.purpose }}</span>
-        </button>
+        <PromptDatasourcePanel
+          :items="items"
+          :list-empty-text="listEmptyText"
+          :toggling="toggling"
+          @toggle="onToggle"
+        />
       </div>
     </Teleport>
+
+    <DbConnectDialog
+      ref="connectDialogRef"
+      :visible="connectVisible"
+      :datasource-name="pendingItem?.name"
+      :initial-auth="connectInitialAuth"
+      @close="onConnectClose"
+      @connect="onDbConnect"
+    />
   </div>
 </template>
 
 <style scoped>
 .prompt-datasource-picker {
   flex-shrink: 0;
+}
+
+.prompt-datasource-picker__panel-anchor {
+  position: fixed;
+  z-index: 9999;
 }
 
 .session-meta-btn--datasource {
@@ -119,20 +194,12 @@ const currentStatusClass = computed(() =>
   background: #ef4444;
 }
 
+.session-ds-dot--pending {
+  background: #eab308;
+}
+
 .session-ds-dot--unknown {
   background: #a3a3a3;
-}
-
-.session-ds-dropdown-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  min-width: 0;
-}
-
-.session-ds-dropdown-item {
-  gap: 2px;
 }
 
 .session-meta-btn {
@@ -165,75 +232,5 @@ const currentStatusClass = computed(() =>
   font-size: 10px;
   color: var(--text-weaker);
   margin-left: 2px;
-}
-
-.session-dropdown-menu {
-  position: fixed;
-  z-index: 9999;
-  min-width: 220px;
-  max-width: 360px;
-  max-height: 320px;
-  overflow-y: auto;
-  background: var(--surface-raised-stronger, #fff);
-  border: 1px solid var(--border-weak-base, #e5e5e5);
-  border-radius: 10px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
-  padding: 4px;
-}
-
-.session-dropdown-item {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  width: 100%;
-  padding: 7px 10px;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--text-base);
-  font-size: 14px;
-  line-height: 1.4;
-  cursor: pointer;
-  text-align: left;
-  transition: background 0.1s;
-}
-
-.session-dropdown-item:hover:not(.session-dropdown-item--active) {
-  background: color-mix(
-    in srgb,
-    var(--w3-font-color-normal, var(--text-base, #0f172a)) 4%,
-    transparent
-  );
-}
-
-.session-dropdown-item--active {
-  background: color-mix(
-    in srgb,
-    var(--w3-color-primary, var(--COLOR-NORMAL, var(--syntax-type, var(--surface-brand-base)))) 8%,
-    transparent
-  );
-  color: var(
-    --w3-color-primary,
-    var(--COLOR-NORMAL, var(--syntax-type, var(--text-interactive-base)))
-  );
-  font-weight: 600;
-}
-
-.session-dropdown-item-name {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 100%;
-}
-
-.session-dropdown-item-desc {
-  font-size: 11px;
-  color: var(--text-weaker);
-  margin-top: 1px;
-  padding-left: 16px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 100%;
 }
 </style>

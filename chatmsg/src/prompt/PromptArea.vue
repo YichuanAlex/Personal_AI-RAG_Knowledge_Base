@@ -98,6 +98,9 @@ function handlePickerSelectModel(providerId: string, modelId: string) {
 const datasourceEmptyText = computed(
   () => props.pickerDatasourceEmptyText ?? props.language.t("prompt.datasource.empty"),
 )
+const datasourceListEmptyText = computed(
+  () => props.pickerDatasourceListEmptyText ?? props.language.t("prompt.datasource.listEmpty"),
+)
 
 const skillEmptyText = computed(() => props.language.t("prompt.skill.empty"))
 
@@ -301,6 +304,7 @@ function handleSendOrAbort() {
             :workspace-directory="workspaceDirectoryForPickers"
             :session-id="() => props.pickerSessionId?.() ?? undefined"
             :empty-text="datasourceEmptyText"
+            :list-empty-text="datasourceListEmptyText"
             :on-switch-notice="handleDatasourceSwitchNotice"
           />
           <div class="session-prompt-footer-slot">

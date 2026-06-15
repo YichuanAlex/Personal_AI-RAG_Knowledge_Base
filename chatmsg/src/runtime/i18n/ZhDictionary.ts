@@ -204,6 +204,7 @@ export class ZhDictionary {
     "prompt.toolbar.subAgent": "子代理",
     "prompt.toolbar.diffFile": "Diff",
     "prompt.datasource.empty": "数据源",
+    "prompt.datasource.listEmpty": "无可用数据源",
     "prompt.datasource.switchNotice": "数据源已切换",
     "prompt.skill.empty": "技能",
     "prompt.skill.emptyHint": "当前智能体/分身未绑定技能",

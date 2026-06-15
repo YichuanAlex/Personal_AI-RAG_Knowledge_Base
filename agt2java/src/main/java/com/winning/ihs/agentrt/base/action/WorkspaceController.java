@@ -7,6 +7,8 @@ import com.winning.ihs.agentrt.core.agents.AgentInfo;
 import com.winning.ihs.agentrt.core.connector.ConnectorService;
 import com.winning.ihs.agentrt.core.connector.WorkspaceRestService;
 import com.winning.ihs.agentrt.rest.loader.SessionRestAuthService;
+import com.winning.ihs.agentrt.tools.db.DatasourceService;
+import com.winning.ihs.agentrt.tools.db.WorkspaceDbService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -112,6 +114,74 @@ public class WorkspaceController {
                 ws.syncCurrentWorkspaceToSession(sessionId);
             }
             Map<String, Object> payload = new LinkedHashMap<>(ConnectorService.listForAgent(agentInfo, sessionId));
+            payload.putAll(patchResult);
+            return Result.success(payload);
+        } catch (IllegalArgumentException e) {
+            return Result.error(400, e.getMessage());
+        }
+    }
+
+    @GetMapping("/db_connect")
+    public Result<Map<String, String>> getDbConnect() {
+        WorkspaceDbService ws = WorkspaceDbService.INSTANCE;
+        if (ws == null) {
+            return Result.success(Map.of("status", "disconnected"));
+        }
+        return Result.success(ws.status(WorkspaceDbService.currentWorkspaceKey()));
+    }
+
+    @PostMapping("/db_connect")
+    public Result<Map<String, String>> postDbConnect(@RequestBody Map<String, Object> body) {
+        WorkspaceDbService ws = WorkspaceDbService.INSTANCE;
+        if (ws == null) {
+            return Result.error(503, "WorkspaceDbService unavailable");
+        }
+        try {
+            return Result.success(ws.connect(WorkspaceDbService.currentWorkspaceKey(), body));
+        } catch (IllegalArgumentException e) {
+            return Result.error(400, e.getMessage());
+        } catch (Exception e) {
+            log.warn("Workspace DB connect failed: {}", e.getMessage());
+            return Result.error(500, "连接失败: " + e.getMessage());
+        }
+    }
+
+    @PostMapping("/db_connect/sync")
+    public Result<Map<String, String>> syncDbConnectToSession(@RequestBody Map<String, Object> body) {
+        Object sessionObj = body != null ? body.get("sessionId") : null;
+        String sessionId = sessionObj != null ? String.valueOf(sessionObj).trim() : "";
+        if (sessionId.isBlank()) {
+            return Result.error(400, "sessionId is required");
+        }
+        WorkspaceDbService ws = WorkspaceDbService.INSTANCE;
+        if (ws == null) {
+            return Result.error(503, "WorkspaceDbService unavailable");
+        }
+        ws.syncCurrentWorkspaceToSession(sessionId);
+        return Result.success(ws.status(WorkspaceDbService.currentWorkspaceKey()));
+    }
+
+    @PatchMapping("/datasource")
+    public Result<Map<String, Object>> updateDatasource(@RequestBody Map<String, Object> body) {
+        Object idObj = body != null ? body.get("id") : null;
+        Object enabledObj = body != null ? body.get("enabled") : null;
+        String id = idObj != null ? String.valueOf(idObj).trim() : "";
+        if (id.isBlank() || enabledObj == null) {
+            return Result.error(400, "id and enabled are required");
+        }
+        boolean enabled = Boolean.TRUE.equals(enabledObj) || "true".equalsIgnoreCase(String.valueOf(enabledObj));
+        WorkspaceDbService ws = WorkspaceDbService.INSTANCE;
+        if (ws == null) {
+            return Result.error(503, "WorkspaceDbService unavailable");
+        }
+        try {
+            Map<String, Object> patchResult = ws.setDatasourceEnabled(
+                    WorkspaceDbService.currentWorkspaceKey(), id, enabled);
+            String sessionId = RequestCtx.currentSessionId();
+            if (sessionId != null && !sessionId.isBlank()) {
+                ws.syncCurrentWorkspaceToSession(sessionId);
+            }
+            Map<String, Object> payload = new LinkedHashMap<>(DatasourceService.listForWorkspace(sessionId));
             payload.putAll(patchResult);
             return Result.success(payload);
         } catch (IllegalArgumentException e) {

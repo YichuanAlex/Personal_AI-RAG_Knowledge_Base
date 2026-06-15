@@ -69,6 +69,7 @@ export interface PromptAreaProps {
   /** 用户切换数据源后插入会话系统提示（由宿主写入 optimistic assistant 消息） */
   onDatasourceSwitchNotice?: (notice: string) => void
   pickerDatasourceEmptyText?: string
+  pickerDatasourceListEmptyText?: string
   /** 是否正在发送中（发送按钮变为停止态） */
   sending?: boolean
   /** 点击停止时回调 */

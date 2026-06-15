@@ -18,6 +18,7 @@ import com.winning.ihs.agentrt.base.server.RequestCtx;
 import com.winning.ihs.agentrt.core.connector.SessionConnectorPreference;
 import com.winning.ihs.agentrt.tools.srch.ToolDiscoverySupport;
 import com.winning.ihs.agentrt.tools.db.DbQueryTool;
+import com.winning.ihs.agentrt.tools.db.WorkspaceDbGate;
 import com.winning.ihs.agentrt.tools.mem.MemoryToolSupport;
 import org.springframework.ai.tool.ToolCallback;
 
@@ -192,7 +193,9 @@ public class ToolResolver {
             return callbacks;
         }
         SessionConnectorPreference.SessionConnectorState pref = SessionConnectorPreference.getState(sessionId);
-        if (pref.disabledMcp().isEmpty() && SessionRestAuthGate.isRestAvailableForSession(sessionId)) {
+        if (pref.disabledMcp().isEmpty()
+                && SessionRestAuthGate.isRestAvailableForSession(sessionId)
+                && !needsDbConnectorFilter()) {
             return callbacks;
         }
         Set<String> mcpServers = new HashSet<>();
@@ -216,6 +219,9 @@ public class ToolResolver {
                     if (!mcpServer.isEmpty() && mcpServers.contains(mcpServer)) {
                         return SessionConnectorPreference.isMcpEnabled(sessionId, mcpServer);
                     }
+                    if (DB_BRIDGE_TOOLS.contains(name)) {
+                        return WorkspaceDbGate.isDbAvailableForSession(sessionId);
+                    }
                     return true;
                 })
                 .collect(Collectors.toList());
@@ -223,6 +229,10 @@ public class ToolResolver {
 
     private static boolean isRestRuntimeTool(String toolName) {
         return RestToolKeys.parse(toolName) != null;
+    }
+
+    private static boolean needsDbConnectorFilter() {
+        return DbQueryTool.hasConfig() && !WorkspaceDbGate.isDbAvailableForCurrentSession();
     }
 
     private static List<ToolCallback> applyEnabledToolsFilter(List<ToolCallback> callbacks, AgentInfo agent,
@@ -270,7 +280,7 @@ public class ToolResolver {
         if (ToolDiscoverySupport.isFederatedDiscoveryActive(agent)) {
             alwaysAllow.addAll(FEDERATED_DISCOVERY_TOOLS);
         }
-        if (DbQueryTool.hasConfig() && notPlan) {
+        if (DbQueryTool.hasConfig() && notPlan && WorkspaceDbGate.isDbAvailableForCurrentSession()) {
             alwaysAllow.addAll(DB_BRIDGE_TOOLS);
         }
         return callbacks.stream()

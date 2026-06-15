@@ -34,7 +34,22 @@ export {
   getSessionRequestHeaders,
   type RestAuthResult,
 } from "./session/SessionApi"
-export { fetchDbStatus, patchSessionDatasource, type DbStatusPayload, type DbDatasourceItem } from "./session/DbSessionApi"
+export {
+  fetchDbStatus,
+  fetchDatasourceList,
+  patchSessionDatasource,
+  patchWorkspaceDatasource,
+  postWorkspaceDbConnect,
+  syncWorkspaceDbToSession,
+  datasourceStatusClass,
+  resolveDatasourceLabel,
+  type DbStatusPayload,
+  type DbDatasourceItem,
+  type DatasourceItem,
+  type DatasourceListPayload,
+  type DatasourceAuth,
+  type DbConnectResult,
+} from "./session/DbSessionApi"
 export {
   fetchAgentConnectors,
   patchSessionConnector,

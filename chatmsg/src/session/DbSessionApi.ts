@@ -4,22 +4,51 @@ import {
 } from "./AgentrtHttp"
 import { getSessionRequestHeaders } from "./SessionApi"
 
-export type DbDatasourceItem = {
-  name: string
-  dialect: string
-  status: string
-  latency_ms?: number | null
-  selected?: boolean
-  purpose?: string
-  domains?: number
-  tables?: number
+export type DatasourceStatus = "available" | "unavailable" | "pending" | "unknown"
+
+export type DatasourceAuth = {
+  jdbcUrl: string
+  username: string
+  password: string
+  driverClassName: string
+  connectionTimeoutMs: string
 }
 
-export type DbStatusPayload = {
+export type DatasourceItem = {
+  kind: "db"
+  id: string
+  name: string
+  description?: string
+  dialect: string
+  status: DatasourceStatus
+  sessionEnabled: boolean
+  latency_ms?: number | null
+  domains?: number
+  tables?: number
+  auth?: DatasourceAuth
+}
+
+export type DatasourceListPayload = {
+  items: DatasourceItem[]
+  count: number
   current: string
-  datasources: DbDatasourceItem[]
+  activeDatasourceId?: string
   schema_catalog_loaded?: boolean
   notice?: string
+  /** @deprecated 兼容旧 /db/status 字段 */
+  datasources?: DatasourceItem[]
+}
+
+/** @deprecated 使用 DatasourceListPayload */
+export type DbStatusPayload = DatasourceListPayload
+
+/** @deprecated 使用 DatasourceItem */
+export type DbDatasourceItem = DatasourceItem
+
+export type DbConnectResult = {
+  ok: boolean
+  message?: string
+  username?: string
 }
 
 type AgentrtResult<T> = {
@@ -29,7 +58,10 @@ type AgentrtResult<T> = {
 }
 
 async function dbApiFetch(url: string, init: RequestInit = {}): Promise<Response> {
-  const mergedHeaders: Record<string, string> = { ...getSessionRequestHeaders() }
+  const mergedHeaders: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...getSessionRequestHeaders(),
+  }
   if (init.headers) {
     if (init.headers instanceof Headers) {
       init.headers.forEach((v, k) => {
@@ -66,40 +98,139 @@ async function parseResult<T>(res: Response): Promise<T | null> {
   return json as T
 }
 
-/** GET /db/status — 数据源列表与连接状态（供 UI 下拉与状态灯） */
-export async function fetchDbStatus(
+function parseDbConnectResponse(raw: string, resOk: boolean): DbConnectResult {
+  if (!resOk) {
+    let msg = "HTTP error"
+    try {
+      const err = JSON.parse(raw) as Record<string, unknown>
+      if (typeof err.message === "string") msg = String(err.message)
+      else if (typeof err.error === "string") msg = String(err.error)
+    } catch {
+      msg = raw.length > 120 ? raw.slice(0, 120) + "…" : raw
+    }
+    return { ok: false, message: msg }
+  }
+  const j = JSON.parse(raw) as Record<string, unknown>
+  const data = (j.data != null ? j.data : j) as Record<string, unknown>
+  const status = typeof data.status === "string" ? data.status : ""
+  return {
+    ok: status === "connected",
+    username: typeof data.username === "string" ? data.username : undefined,
+    message: typeof j.message === "string" ? j.message : undefined,
+  }
+}
+
+/** GET /db/datasources — 数据源列表 + 工作区选中/连接状态 */
+export async function fetchDatasourceList(
   directory: string,
   sessionId?: string,
-  refresh = false,
-): Promise<DbStatusPayload | null> {
+): Promise<DatasourceListPayload | null> {
   const prefix = getAgentrtHttpPrefix()
-  let url = withDirectory(`${prefix}/db/status`, directory)
+  let url = withDirectory(`${prefix}/db/datasources`, directory)
   const u = new URL(url, typeof window !== "undefined" ? window.location.origin : "http://localhost")
   if (sessionId) {
     u.searchParams.set("sessionId", sessionId)
   }
-  if (refresh) {
-    u.searchParams.set("refresh", "true")
-  }
   url = u.pathname + u.search
   const res = await dbApiFetch(url, { method: "GET" })
-  return parseResult<DbStatusPayload>(res)
+  return parseResult<DatasourceListPayload>(res)
 }
 
-/** PATCH /session/:id/datasource — 切换会话 db_query 数据源偏好 */
+/** PATCH /workspace/datasource — 工作区级数据源互斥开关 */
+export async function patchWorkspaceDatasource(
+  directory: string,
+  id: string,
+  enabled: boolean,
+): Promise<DatasourceListPayload | null> {
+  const prefix = getAgentrtHttpPrefix()
+  const url = withDirectory(`${prefix}/workspace/datasource`, directory)
+  const res = await dbApiFetch(url, {
+    method: "PATCH",
+    body: JSON.stringify({ id, enabled }),
+  })
+  return parseResult<DatasourceListPayload>(res)
+}
+
+/** POST /workspace/db_connect — 测试连接并写入工作区态 */
+export async function postWorkspaceDbConnect(
+  directory: string,
+  datasourceId: string,
+  auth: DatasourceAuth,
+): Promise<DbConnectResult> {
+  const prefix = getAgentrtHttpPrefix()
+  const url = withDirectory(`${prefix}/workspace/db_connect`, directory)
+  const res = await dbApiFetch(url, {
+    method: "POST",
+    body: JSON.stringify({
+      datasourceId,
+      jdbcUrl: auth.jdbcUrl,
+      username: auth.username,
+      password: auth.password,
+      driverClassName: auth.driverClassName,
+      connectionTimeoutMs: Number(auth.connectionTimeoutMs) || 5000,
+    }),
+  })
+  const raw = await res.text()
+  return parseDbConnectResponse(raw, res.ok)
+}
+
+/** POST /workspace/db_connect/sync — 同步工作区数据源态到会话 */
+export async function syncWorkspaceDbToSession(
+  directory: string,
+  sessionId: string,
+): Promise<DbConnectResult> {
+  if (!sessionId?.trim()) {
+    return { ok: false, message: "sessionId is required" }
+  }
+  const prefix = getAgentrtHttpPrefix()
+  const url = withDirectory(`${prefix}/workspace/db_connect/sync`, directory)
+  const res = await dbApiFetch(url, {
+    method: "POST",
+    body: JSON.stringify({ sessionId }),
+  })
+  const raw = await res.text()
+  return parseDbConnectResponse(raw, res.ok)
+}
+
+/** @deprecated 使用 fetchDatasourceList */
+export async function fetchDbStatus(
+  directory: string,
+  sessionId?: string,
+  refresh = false,
+): Promise<DatasourceListPayload | null> {
+  return fetchDatasourceList(directory, sessionId)
+}
+
+/** @deprecated 使用 patchWorkspaceDatasource */
 export async function patchSessionDatasource(
   directory: string,
   sessionId: string,
   datasource: string,
-): Promise<DbStatusPayload | null> {
-  const prefix = getAgentrtHttpPrefix()
-  const url = withDirectory(
-    `${prefix}/session/${encodeURIComponent(sessionId)}/datasource`,
-    directory,
-  )
-  const res = await dbApiFetch(url, {
-    method: "PATCH",
-    body: JSON.stringify({ datasource }),
-  })
-  return parseResult<DbStatusPayload>(res)
+): Promise<DatasourceListPayload | null> {
+  void sessionId
+  return patchWorkspaceDatasource(directory, datasource, true)
+}
+
+export function datasourceStatusClass(status: DatasourceStatus | string | undefined): string {
+  if (status === "available") return "session-ds-dot--available"
+  if (status === "unavailable") return "session-ds-dot--unavailable"
+  if (status === "pending") return "session-ds-dot--pending"
+  return "session-ds-dot--unknown"
+}
+
+export function datasourceAuthToForm(auth: DatasourceAuth): DatasourceAuth {
+  return {
+    jdbcUrl: auth.jdbcUrl ?? "",
+    username: auth.username ?? "",
+    password: auth.password ?? "",
+    driverClassName: auth.driverClassName ?? "",
+    connectionTimeoutMs: String(auth.connectionTimeoutMs ?? "5000"),
+  }
+}
+
+export function resolveDatasourceLabel(
+  activeId: string,
+  emptyLabel: string,
+): string {
+  return activeId?.trim() ? activeId.trim() : emptyLabel
 }
