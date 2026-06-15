@@ -1,5 +1,6 @@
 package com.winning.ihs.agentrt.base.service;
 
+import com.winning.ihs.agentrt.base.mapper.MapperHolder;
 import com.winning.ihs.agentrt.base.model.Memory;
 import com.winning.ihs.agentrt.core.config.MemoryConfig;
 import com.winning.ihs.agentrt.core.memory.*;
@@ -18,6 +19,9 @@ public class MemoryService {
 
     private MemoryStore store;
     private MemoryConfig config;
+
+    public MemoryStore getStore() { return store; }
+    public MemoryConfig getConfig() { return config; }
 
     public MemoryService() { INSTANCE = this; }
 
@@ -86,6 +90,9 @@ public class MemoryService {
         List<Memory> written = new ArrayList<>();
         for (Memory entry : entries) {
             try {
+                if (entry.getContent() == null || entry.getContent().isBlank()) continue;
+                if (entry.getCreatedAt() == null) entry.setCreatedAt(Instant.now());
+                if (entry.getUpdatedAt() == null) entry.setUpdatedAt(Instant.now());
                 if (entry.getEmbeddingVector() == null) {
                     entry.setEmbeddingVector(generateEmbedding(entry.getContent()));
                 }
@@ -117,6 +124,8 @@ public class MemoryService {
             portrait.setEmbeddingVector(generateEmbedding(fullContent));
             portrait.setConfidence(1.0);
             portrait.setStatusEnum(MemoryStatus.ACTIVE);
+            portrait.setCreatedAt(Instant.now());
+            portrait.setUpdatedAt(Instant.now());
             store.insert(portrait);
         } else {
             fullContent = replaceChapter(portrait.getContent(), chapter, chapterContent);
@@ -222,9 +231,48 @@ public class MemoryService {
     }
 
     public List<Map<String, Object>> searchSession(String userId, String query, String sessionId, int limit) {
-        // session_search 走消息表，不在 agentrt_memory
-        // TODO: 实现消息表搜索
-        return Collections.emptyList();
+        // session_search 走消息表
+        List<Map<String, Object>> results = new ArrayList<>();
+        try {
+            if (sessionId != null && !sessionId.isBlank()) {
+                // 搜索指定 session
+                searchInSession(sessionId, query, limit, results);
+            } else if (MapperHolder.INSTANCE != null && MapperHolder.INSTANCE.sessionMapper != null) {
+                // 搜索用户最近 session
+                long cutoff = Instant.now().minus(7, java.time.temporal.ChronoUnit.DAYS).toEpochMilli();
+                var sessions = MapperHolder.INSTANCE.sessionMapper.listByUser(userId, 0);
+                int count = 0;
+                for (var session : sessions) {
+                    if (results.size() >= limit || count >= 20) break;
+                    searchInSession(session.getId(), query, limit - results.size(), results);
+                    count++;
+                }
+            }
+        } catch (Exception e) {
+            log.warn("searchSession failed: {}", e.getMessage());
+        }
+        return results;
+    }
+
+    private void searchInSession(String sessionId, String query, int limit, List<Map<String, Object>> results) {
+        List<com.winning.ihs.agentrt.msg.core.ChatMessage> messages = MessageService.INSTANCE.getMessages(sessionId);
+        if (messages == null) return;
+        String lowerQuery = query.toLowerCase();
+        for (var msg : messages) {
+            if (results.size() >= limit) break;
+            if (msg.getParts() == null) continue;
+            for (var part : msg.getParts()) {
+                String text = part.getText();
+                if (text != null && text.toLowerCase().contains(lowerQuery)) {
+                    Map<String, Object> item = new java.util.LinkedHashMap<>();
+                    item.put("session_id", sessionId);
+                    item.put("role", msg.getInfo() != null ? msg.getInfo().getRole() : "unknown");
+                    item.put("content", text.length() > 500 ? text.substring(0, 500) + "..." : text);
+                    results.add(item);
+                    break; // 每条消息只取一次
+                }
+            }
+        }
     }
 
     // ==================== 维护 ====================
