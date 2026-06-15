@@ -287,7 +287,7 @@ const showSurfaceToolBar = computed(
   },
 )
 
-const surfaceAnsweredExpanded = ref(true)
+const surfaceAnsweredExpanded = ref(false)
 
 const expandLabel = computed(() => t("ui.tool.askQuestion.expand"))
 const collapseLabel = computed(() => t("ui.tool.askQuestion.collapse"))

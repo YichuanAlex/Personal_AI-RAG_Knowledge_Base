@@ -282,6 +282,9 @@ provide("welcome-context", {
     else await defaultWelcomeSubmit(text)
   },
   sending: deps.promptSubmitHandler.sending,
+  showSkillPicker: props.showSkillPicker ?? false,
+  showConnectorPicker: props.showConnectorPicker ?? false,
+  showDatasourcePicker: props.showDatasourcePicker ?? false,
 })
 
 // ===== Context provides =====
