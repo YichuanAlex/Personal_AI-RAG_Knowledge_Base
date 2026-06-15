@@ -1,5 +1,9 @@
 <template>
-  <div data-slot="session-turn-timeline" :aria-hidden="working">
+  <div
+    data-slot="session-turn-timeline"
+    :data-viewport-timeline="isViewportMode ? '' : undefined"
+    :aria-hidden="working"
+  >
     <!-- viewport：过程视口 + 独立正文区 -->
     <template v-if="isViewportMode">
       <template v-for="(seg, segIdx) in viewportTimelineSegments" :key="seg.key">
@@ -13,7 +17,7 @@
           :working="isActiveProcessSegment(segIdx)"
           :process-settled="processSegmentSettled(seg, segIdx)"
           :seed-part-errors="processSegmentPartErrorSeed(seg)"
-          :has-content="segmentViewportFlatItems(seg).length > 0"
+          :has-content="segmentProcessHasViewportBody(seg)"
           :flat-items="segmentViewportFlatItems(seg)"
           :assistant-messages="assistantMessages"
           :header-phase="processSegmentHeaderState(seg, segIdx).phase"
@@ -84,25 +88,26 @@
       </template>
 
       <div
-        v-if="responseEntry"
+        v-for="entry in responseEntries"
+        :key="entry.key"
         data-slot="session-turn-response"
-        :data-message-id="responseEntry.messageID"
-        :data-part-id="responseEntry.part.id"
-        :data-part-type="responseEntry.part.type"
+        :data-message-id="entry.messageID"
+        :data-part-id="entry.part.id"
+        :data-part-type="entry.part.type"
         data-final-text=""
       >
         <ReasoningCardView
-          v-if="responseEntry.part.type === 'reasoning'"
-          :part="(responseEntry.part as ReasoningPart)"
-          :message="responseEntry.message"
+          v-if="entry.part.type === 'reasoning'"
+          :part="(entry.part as ReasoningPart)"
+          :message="entry.message"
           :working="working"
           :content-after="false"
           :promote-as-sole-reply="true"
         />
         <PartRendererView
           v-else
-          :part="responseEntry.part"
-          :message="(responseEntry.message as any)"
+          :part="entry.part"
+          :message="(entry.message as any)"
         />
       </div>
     </template>
@@ -166,11 +171,15 @@ import { useLanguage } from "../runtime/i18n/LanguageContext"
 import { timelineToolDefaultOpen, timelineUxFromConfig } from "../session/TimelineUxConfig"
 import PartRendererView from "../msgpart/registry/PartRendererView.vue"
 import ReasoningCardView from "./ReasoningCardView.vue"
-import { isActiveReasoningPart, reasoningHasContentAfter } from "./turnProcessReasoning"
+import {
+  isActiveReasoningPart,
+  isReasoningVisibleInProcessViewport,
+  reasoningHasContentAfter,
+} from "./turnProcessReasoning"
 import TimelineEntryRenderer from "./TimelineEntryRenderer.vue"
 import TurnProcessViewport from "./TurnProcessViewport.vue"
 import ThinkingShimmerView from "./ThinkingShimmerView.vue"
-import { todosFromTodowritePart, isBatchExecutionActive } from "../session/sessionTodoUiState"
+import { todosFromTodowritePart, isBatchExecutionActive, shouldShowTodosToolInTimeline, isPlanTodowritePart } from "../session/sessionTodoUiState"
 import { PartUtils, type ContextToolPart } from "./PartUtils"
 import { buildProcessCollapsedSummary } from "./turnActivitySummary"
 import { buildProcessFlatDisplayEntries } from "./turnActivityBand"
@@ -203,6 +212,7 @@ import {
 } from "./turnProcessArchive"
 import {
   buildViewportTimelineSegments,
+  collectProcessSegmentPartIds,
   findLastProcessSegmentIndex,
   flatItemsForProcessGroups,
   isActiveProcessSegment as isActiveProcessSegmentIndex,
@@ -523,15 +533,24 @@ function isDeliverableEntry(g: Group): boolean {
 
 function isTodoPanelEntry(g: Group): boolean {
   if (g.kind !== "part" || g.part.type !== "tool") return false
-  return (g.part as ToolPart).tool === "todo_add"
+  const tp = g.part as ToolPart
+  if (tp.tool !== "todo_add") return false
+  // Plan 阶段 todo_add 只在 Dock 展示，不切 todos 分段（避免 build/plan 之间出现第二个「推理过程」）
+  if (g.message?.agent === "plan") return false
+  const todos = todosFromTodowritePart(tp)
+  if (todos.length > 0 && isPlanTodowritePart(tp, todos)) return false
+  return true
 }
 
 const actionGroups = computed(() => groups.value.filter((g) => isPendingActionEntry(g)))
 
-const responseEntry = computed(() => {
-  const found = groups.value.find((g) => isResponseGroup(g))
-  return found?.kind === "part" ? found : undefined
-})
+const responseEntries = computed(() =>
+  groups.value.filter(
+    (g): g is Extract<Group, { kind: "part" }> => g.kind === "part" && isResponseGroup(g),
+  ),
+)
+
+const responseEntry = computed(() => responseEntries.value.at(-1))
 
 const hasFinalResponse = computed(() =>
   hasFinalResponseStarted({
@@ -551,12 +570,13 @@ const actionDisplayEntries = computed((): (TimelineDisplayEntry & { key: string 
 })
 
 function isVisibleTodoGroup(g: Group): boolean {
-  if (g.kind !== "part") return false
-  const todos = todosFromTodowritePart(g.part as ToolPart)
-  if (!todos.length) return false
+  if (g.kind !== "part" || g.part.type !== "tool") return false
+  const tp = g.part as ToolPart
+  if (tp.tool !== "todo_add") return false
   const sid = sessionID.value
-  if (sid && isBatchExecutionActive(data.store, sid)) return false
-  return true
+  if (!sid) return false
+  if (isBatchExecutionActive(data.store, sid)) return false
+  return shouldShowTodosToolInTimeline(data.store, sid, g.messageID, tp.id, tp)
 }
 
 const viewportTimelineSegments = computed((): ViewportTimelineSegment[] =>
@@ -587,14 +607,47 @@ function segmentProcessFlatItems(seg: Extract<ViewportTimelineSegment, { kind: "
 
 function segmentViewportFlatItems(seg: Extract<ViewportTimelineSegment, { kind: "process" }>) {
   const routed = segmentProcessFlatItems(seg)
-  const merged = mergeProcessViewportFlatItems(routed, flatItems.value)
+  const merged = mergeProcessViewportFlatItems(
+    routed,
+    flatItems.value,
+    collectProcessSegmentPartIds(seg.groups),
+  )
   const isLast = seg.key === viewportTimelineSegments.value[lastProcessSegmentIndex.value]?.key
   if (!isLast) return merged
   return flatItemsWithSnapshotFallback(merged, props.userMessageID, props.assistantMessages)
 }
 
+function shouldHideFromProcessViewport(g: TimelineGroupEntry): boolean {
+  const sid = sessionID.value
+  if (!sid) return false
+  if (g.kind !== "part" || g.part.type !== "tool") return false
+  const tp = g.part as ToolPart
+  if (tp.tool !== "await_surface" && tp.tool !== "display_surface") return false
+  return isTimelineDeliverableGroup(g, data.store, sid)
+}
+
+function reasoningContentAfter(partId: string): boolean {
+  return reasoningHasContentAfter(
+    visibleItems.value.map((x) => ({ part: x.part })),
+    partId,
+    { working: props.working },
+  )
+}
+
+function segmentProcessHasViewportBody(seg: Extract<ViewportTimelineSegment, { kind: "process" }>) {
+  return segmentProcessDisplayEntries(seg).length > 0
+}
+
 function segmentProcessDisplayEntries(seg: Extract<ViewportTimelineSegment, { kind: "process" }>) {
   const visible = (g: TimelineGroupEntry) => {
+    if (shouldHideFromProcessViewport(g)) return false
+    if (g.kind === "part" && g.part.type === "reasoning") {
+      return isReasoningVisibleInProcessViewport(
+        g.part,
+        g.contentAfterReasoning ?? reasoningContentAfter(g.part.id),
+        props.working,
+      )
+    }
     if (g.kind === "part" && g.part.type === "text" && g.textSegment === "transition" && !g.part.text?.trim()) {
       return false
     }
@@ -608,7 +661,28 @@ function segmentProcessDisplayEntries(seg: Extract<ViewportTimelineSegment, { ki
   const archived: (TimelineDisplayEntry & { key: string })[] = []
   for (const item of segmentViewportFlatItems(seg)) {
     if (routedIds.has(item.part.id)) continue
+    if (item.part.type === "reasoning") {
+      if (
+        !isReasoningVisibleInProcessViewport(
+          item.part,
+          reasoningContentAfter(item.part.id),
+          props.working,
+        )
+      ) {
+        continue
+      }
+    }
     if (item.part.type !== "reasoning" && item.part.type !== "tool") continue
+    if (item.part.type === "tool") {
+      const group: TimelineGroupEntry = {
+        kind: "part",
+        key: `part:${item.messageID}:${item.part.id}`,
+        messageID: item.messageID,
+        message: item.message,
+        part: item.part,
+      }
+      if (shouldHideFromProcessViewport(group)) continue
+    }
     const group: TimelineGroupEntry = {
       kind: "part",
       key: `part:${item.messageID}:${item.part.id}`,
@@ -688,8 +762,19 @@ function showProcessSegmentViewport(
   seg: Extract<ViewportTimelineSegment, { kind: "process" }>,
   segIdx: number,
 ) {
+  const hasBody = segmentProcessHasViewportBody(seg)
   const flat = segmentViewportFlatItems(seg)
-  if (flat.length > 0) return true
+  if (hasBody || flat.length > 0) return true
+
+  // 无 groups 的 awaiting 占位：仅 turn 开头（尚无 part）时展示「思考中」
+  if (seg.groups.length === 0) {
+    return (
+      segIdx === 0 &&
+      viewportTimelineSegments.value.length === 1 &&
+      props.working
+    )
+  }
+
   if (isActiveProcessSegment(segIdx)) return true
   if (hasDurableProcessParts(flatItems.value.filter((x) => segmentProcessFlatItems(seg).some((r) => r.part.id === x.part.id)))) {
     return true
@@ -700,6 +785,7 @@ function showProcessSegmentViewport(
 
 function shouldRenderViewportSegment(seg: ViewportTimelineSegment, segIdx: number): boolean {
   if (seg.kind === "process") return showProcessSegmentViewport(seg, segIdx)
+  if (seg.kind === "todos") return isVisibleTodoGroup(seg.group)
   return true
 }
 

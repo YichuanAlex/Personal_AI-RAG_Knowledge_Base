@@ -42,6 +42,7 @@
                 :set-sticky-ref="fx.setStickyRef"
                 :todo-transition-text="todoTransitionText"
                 :todo-transition-active="todoTransitionActive"
+                :todo-transition-completed="todoTransitionCompleted"
               />
               <AssistantTimelineView
                 :user-message-i-d="props.messageID"
@@ -103,6 +104,10 @@ import {
   truncateTodoContent,
   shouldHideTodoTransitionLine,
   isTodoTransitionProgressActive,
+  parseSyntheticExecutionPrompt,
+  formatCompletedTodoTransitionLabel,
+  isTodoFinalReportPhase,
+  isCompletedTodoTransitionText,
 } from "../session/sessionTodoUiState"
 import PartRendererView from "../msgpart/registry/PartRendererView.vue"
 import AssistantTimelineView from "./AssistantTimelineView.vue"
@@ -205,15 +210,57 @@ const isLatestSyntheticUserTurn = computed(
   () => msg.message.value?.id != null && msg.message.value.id === latestSyntheticUserMessageId.value,
 )
 
-/** 待办执行过渡语：synthetic turn 且含待办编号内容时持久显示执行启动标识 */
+const syntheticUserText = computed(() =>
+  msg.parts.value
+    .filter((p) => p?.type === "text")
+    .map((p) => (p as { text?: string }).text ?? "")
+    .join("\n"),
+)
+
+const parsedSyntheticExecution = computed(() => parseSyntheticExecutionPrompt(syntheticUserText.value))
+
+function resolveHistoricalTodoTransitionText(): string | undefined {
+  const parsed = parsedSyntheticExecution.value
+  if (parsed) return formatCompletedTodoTransitionLabel(parsed)
+
+  const textParts = msg.parts.value.filter((p: any) => p?.type === "text")
+  for (const part of textParts) {
+    const text = (part as { text?: string }).text ?? ""
+    const stepMatch = text.match(/第\s*(\d+)\s*\/\s*(\d+)\s*条待办/)
+    if (stepMatch) {
+      return `已执行第 ${stepMatch[1]}/${stepMatch[2]} 条待办`
+    }
+    const lines = text.split("\n").filter((l: string) => /^\d+[\.\、]/.test(l.trim()))
+    if (lines.length > 0) return `已执行 ${lines.length} 条待办`
+  }
+  return undefined
+}
+
+/** 待办执行过渡语：synthetic turn 持久显示；历史轮冻结为「已执行 x/y」 */
 const todoTransitionText = computed(() => {
   if (!msg.isSyntheticUserMessage.value) return undefined
-  if (!isLatestSyntheticUserTurn.value) return undefined
   const sid = props.sessionID
   if (!sid) return undefined
-  if (shouldHideTodoTransitionLine(data.store, sid)) return undefined
 
+  const isLatest = isLatestSyntheticUserTurn.value
+
+  if (!isLatest) {
+    return resolveHistoricalTodoTransitionText()
+  }
+
+  const parsed = parsedSyntheticExecution.value
   const isExecuting = isTodoTransitionProgressActive(data.store, sid)
+  const inFinalReport = isTodoFinalReportPhase(data.store, sid)
+
+  // 批量结束隐藏 live 行时，最后一步仍保留「已执行」冻结标识
+  if (shouldHideTodoTransitionLine(data.store, sid)) {
+    return parsed ? formatCompletedTodoTransitionLabel(parsed) : resolveHistoricalTodoTransitionText()
+  }
+
+  // 最新轮（含最后一步）：本 turn 已结束则冻结，避免只剩「推理过程」无执行标识
+  if (parsed && !work.working.value && !(inFinalReport && isExecuting)) {
+    return formatCompletedTodoTransitionLabel(parsed)
+  }
 
   const liveTodos = sid ? getSessionTodosForUi(data.store, sid) : []
   const formatFromLiveTodos = (): string | undefined => {
@@ -319,7 +366,14 @@ const todoTransitionText = computed(() => {
 })
 
 const todoTransitionActive = computed(() => {
+  if (!isLatestSyntheticUserTurn.value) return false
+  if (todoTransitionCompleted.value) return false
   const sid = props.sessionID
   return sid ? isTodoTransitionProgressActive(data.store, sid) : false
+})
+
+const todoTransitionCompleted = computed(() => {
+  if (!msg.isSyntheticUserMessage.value || !todoTransitionText.value) return false
+  return isCompletedTodoTransitionText(todoTransitionText.value)
 })
 </script>

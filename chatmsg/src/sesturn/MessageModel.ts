@@ -106,7 +106,9 @@ export class MessageModel {
       if (!msg) return emptyAssistant
       const messages = allMessages.value ?? emptyMessages
       const index = messageIndex.value
-      return resolveAssistantMessagesForUserTurn(msg.id, messages, index)
+      return resolveAssistantMessagesForUserTurn(msg.id, messages, index, {
+        getParts: (id) => data.store.part[id],
+      })
     })
 
     const lastAssistantMessage = computed(() => assistantMessages.value.at(-1))

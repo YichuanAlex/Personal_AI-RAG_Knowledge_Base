@@ -41,9 +41,12 @@
   <div
     v-if="syntheticUserTurn && todoTransitionText"
     class="todo-transition-line"
-    :class="{ 'todo-transition-line--active': todoTransitionActive }"
+    :class="{
+      'todo-transition-line--active': todoTransitionActive,
+      'todo-transition-line--completed': todoTransitionCompleted,
+    }"
   >
-    <span class="todo-transition-line__icon">{{ todoTransitionActive ? "◉" : "▶" }}</span>
+    <span class="todo-transition-line__icon">{{ transitionIcon }}</span>
     <span class="todo-transition-line__text">{{ todoTransitionText }}</span>
   </div>
 </template>
@@ -78,6 +81,8 @@ const props = defineProps<{
   todoTransitionText?: string
   /** 执行中：过渡行显示脉冲动画 */
   todoTransitionActive?: boolean
+  /** 历史步骤已完成：冻结标识样式 */
+  todoTransitionCompleted?: boolean
   /** 当前 turn 是否处于活跃流式（用于决定 bot header 是否显示） */
   working: boolean
   /** 当前 turn 是否已有 reasoning/tool/text 等步骤产生（同样用于 bot header 显隐） */
@@ -85,6 +90,12 @@ const props = defineProps<{
   i18n: I18nLike
   setStickyRef: (el: HTMLDivElement | undefined) => void
 }>()
+
+const transitionIcon = computed(() => {
+  if (props.todoTransitionActive) return "◉"
+  if (props.todoTransitionCompleted) return "✓"
+  return "▶"
+})
 
 const resolveAgentInfo = inject<(rawName: string) => { displayName: string; avatarUrl?: string } | null>("agentInfoResolver", () => null)
 
@@ -131,6 +142,20 @@ const resolvedBotAvatar = computed(() => {
 
 .todo-transition-line--active .todo-transition-line__text {
   color: rgba(0, 0, 0, 0.78);
+}
+
+.todo-transition-line--completed {
+  opacity: 0.92;
+}
+
+.todo-transition-line--completed .todo-transition-line__icon {
+  color: #52c41a;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.todo-transition-line--completed .todo-transition-line__text {
+  color: rgba(0, 0, 0, 0.55);
 }
 
 @keyframes todo-pulse {

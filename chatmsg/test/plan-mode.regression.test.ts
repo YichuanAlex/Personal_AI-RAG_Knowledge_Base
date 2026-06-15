@@ -12,6 +12,9 @@ import {
   setPersistedSessionTodos,
   shouldHideTodoTransitionLine,
   shouldPreferMessageStreamTodoList,
+  parseSyntheticExecutionPrompt,
+  formatCompletedTodoTransitionLabel,
+  isCompletedTodoTransitionText,
 } from "../src/session/sessionTodoUiState"
 import type { Todo } from "../src/shared/sdk"
 
@@ -178,5 +181,31 @@ describe("sessionTodoUiState — todo transition line visibility", () => {
     }
     expect(shouldHideTodoTransitionLine(store, sid)).toBe(false)
     expect(isTodoTransitionProgressActive(store, sid)).toBe(true)
+  })
+})
+
+describe("sessionTodoUiState — synthetic execution transition labels", () => {
+  test("parseSyntheticExecutionPrompt extracts step and todo title", () => {
+    const text =
+      "你现在只执行第 1/3 条待办。\n当前待办：用 echo 输出 OK1\n\n严格约束：\n1) 只能执行当前待办"
+    expect(parseSyntheticExecutionPrompt(text)).toEqual({
+      step: 1,
+      total: 3,
+      title: "用 echo 输出 OK1",
+    })
+  })
+
+  test("formatCompletedTodoTransitionLabel freezes historical step line", () => {
+    const parsed = parseSyntheticExecutionPrompt(
+      "你现在只执行第 2/3 条待办。\n当前待办：写入报告\n",
+    )
+    expect(parsed).toBeTruthy()
+    expect(formatCompletedTodoTransitionLabel(parsed!)).toBe("已执行 2/3：写入报告")
+    expect(isCompletedTodoTransitionText(formatCompletedTodoTransitionLabel(parsed!))).toBe(true)
+  })
+
+  test("isCompletedTodoTransitionText detects frozen labels", () => {
+    expect(isCompletedTodoTransitionText("已执行 3/3：最后一步")).toBe(true)
+    expect(isCompletedTodoTransitionText("正在执行 1/3：foo")).toBe(false)
   })
 })
