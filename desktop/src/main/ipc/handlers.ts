@@ -1,5 +1,6 @@
 import { ipcMain, BrowserWindow } from 'electron';
 import { mainWindow } from '../window/MainWindow';
+import { openSettings, closeSettings } from '../window/SettingsWindow';
 import { backendProcess } from '../backend/BackendProcess';
 import { backendConfig } from '../backend/BackendConfig';
 import { updateManager } from '../update/UpdateManager';
@@ -159,16 +160,17 @@ export function registerAllHandlers(win: BrowserWindow): void {
     notificationBridge.sendNotification(opts);
   });
 
-  // ── Settings overlay ────────────────────────────────────────────────
-  // BrowserView renders on top of the BrowserWindow content, so overlay
-  // UI (SettingsPanel) is hidden behind it. These handlers temporarily
-  // remove/restore the BrowserView so overlays become visible.
+  // ── Settings window ──────────────────────────────────────────────────
+  // Open settings as a separate BrowserWindow (not overlay) because
+  // BrowserView renders on top of BrowserWindow content and would
+  // hide any overlay UI.
 
   on('settings:show', () => {
-    mainWindow.hideChatmsgView();
+    const win = mainWindow.getWin();
+    if (win) openSettings(win);
   });
 
   on('settings:hide', () => {
-    mainWindow.showChatmsgView();
+    closeSettings();
   });
 }

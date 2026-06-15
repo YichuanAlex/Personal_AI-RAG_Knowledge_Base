@@ -14,7 +14,7 @@
       </span>
     </div>
 
-    <button class="titlebar__settings" @click="$emit('openSettings')">&#9881;</button>
+    <button class="titlebar__settings" @click="openSettings">&#9881;</button>
 
     <!-- Window control buttons: only shown on Windows/Linux -->
     <div v-if="!isMac" class="titlebar__controls">
@@ -66,6 +66,10 @@ function close() {
   window.api.invoke('window:close');
 }
 
+function openSettings() {
+  window.api.send('settings:show');
+}
+
 // ── Backend status polling ─────────────────────────────────────────────
 
 let pollTimer: ReturnType<typeof setInterval> | null = null;
@@ -110,10 +114,4 @@ onUnmounted(() => {
     pollTimer = null;
   }
 });
-
-// ── Events ─────────────────────────────────────────────────────────────
-
-defineEmits<{
-  openSettings: [];
-}>();
 </script>

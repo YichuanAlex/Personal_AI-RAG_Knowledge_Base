@@ -101,16 +101,21 @@ if (!gotTheLock) {
       }
     }
 
-    // ── Tray updates on backend status changes ──────────────────────────
+    // ── Tray updates + renderer push on backend status changes ───────────
 
     backendProcess.on('healthy', () => {
       updateTrayIcon(true);
       updateTrayMenu('运行中');
+      // Push backend status to renderer so TitleBar/StatusBar update immediately
+      const win = mainWindow.getWin();
+      if (win) win.webContents.send('backend:status', backendProcess.getStatus());
     });
 
     backendProcess.on('unhealthy', () => {
       updateTrayIcon(false);
       updateTrayMenu('未连接');
+      const win = mainWindow.getWin();
+      if (win) win.webContents.send('backend:status', backendProcess.getStatus());
     });
 
     backendProcess.on('state', (state: string) => {
@@ -122,6 +127,9 @@ if (!gotTheLock) {
         error: '异常',
       };
       updateTrayMenu(stateMap[state] ?? '未连接');
+      // Push backend status to renderer on every state change
+      const win = mainWindow.getWin();
+      if (win) win.webContents.send('backend:status', backendProcess.getStatus());
     });
 
     // macOS: re-create window on dock click
