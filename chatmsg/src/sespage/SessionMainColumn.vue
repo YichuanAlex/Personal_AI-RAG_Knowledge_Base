@@ -8,7 +8,7 @@ import { SessionTitleBar } from "../titlebar/SessionTitleBar"
 import { SessionContentArea } from "../session/SessionContentArea"
 import { PromptArea } from "../prompt/PromptArea"
 import SessionTodoDockLite from "./SessionTodoDockLite.vue"
-import { getSessionTodosForUi } from "../session/sessionTodoUiState"
+import { getSessionTodosForUi, todosFromLatestMessageStream } from "../session/sessionTodoUiState"
 import type { TodoOrchestratorHandlers } from "../session/useTodoOrchestratorView"
 import type { PermissionRequest } from "../prompt/PromptArea.types"
 import { resolveQueryFileContent } from "../prompt/resolveQueryFileContent"
@@ -156,41 +156,13 @@ const promptPendingFilesForUi = computed(() =>
   })),
 )
 
-const latestSessionTodosRaw = computed((): Todo[] => {
-  // 优先从 SSE todo.updated 推送的 store.todo 读取（实时，路径短）
-  const sid = props.state.persistedSessionId()
-  if (sid) {
-    const fromStore = props.deps.sync.data.todo?.[sid]
-    if (Array.isArray(fromStore) && fromStore.length > 0) return fromStore as Todo[]
-  }
-  // Fallback：从消息流中反向扫描 todo_add/todo_get part
-  const messages = props.state.messages()
-  for (let i = messages.length - 1; i >= 0; i--) {
-    const msg = messages[i]
-    const parts = props.deps.sync.data.part[msg.id] ?? []
-    for (let j = parts.length - 1; j >= 0; j--) {
-      const p = parts[j] as {
-        type?: string
-        tool?: string
-        state?: { metadata?: { todos?: unknown }; input?: { todos?: unknown } }
-      }
-      if (p?.type !== "tool") continue
-      if (p.tool !== "todo_add" && p.tool !== "todo_get") continue
-      const metaTodos = p.state?.metadata?.todos
-      if (Array.isArray(metaTodos)) return metaTodos as Todo[]
-      const inputTodos = p.state?.input?.todos
-      if (Array.isArray(inputTodos)) return inputTodos as Todo[]
-    }
-  }
-  return []
-})
-
 const latestSessionTodos = computed((): Todo[] => {
   const sid = props.state.persistedSessionId()
-  if (!sid) return latestSessionTodosRaw.value
-  const raw = latestSessionTodosRaw.value
-  const store = props.deps.sync.data as Pick<SessionDataStore, "todo">
-  return getSessionTodosForUi(store, sid, raw)
+  const messages = props.state.messages()
+  const syncData = props.deps.sync.data as Pick<SessionDataStore, "part" | "message" | "todo" | "session_status">
+  const fromMessages = todosFromLatestMessageStream(syncData, sid ?? "", messages)
+  if (!sid) return fromMessages
+  return getSessionTodosForUi(syncData, sid, fromMessages)
 })
 
 const todoDockVisible = ref(true)
@@ -198,6 +170,10 @@ const todoDockVisible = ref(true)
 const hasSessionTodos = computed(
   () => latestSessionTodos.value.length > 0 && Boolean(props.state.persistedSessionId()),
 )
+
+watch(hasSessionTodos, (has) => {
+  if (has) todoDockVisible.value = true
+})
 
 function toggleTodoDock() {
   todoDockVisible.value = !todoDockVisible.value

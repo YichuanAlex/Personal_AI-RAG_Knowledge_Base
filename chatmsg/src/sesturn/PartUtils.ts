@@ -191,8 +191,8 @@ export class PartUtils {
     }
     if (part.type === "text") return ((part as TextPart).text ?? "").length > 0
     if (part.type === "reasoning") {
-      const r = part as ReasoningPart
-      return !!r.text?.trim()
+      // 压缩后可能无 text/time，但 part 仍在 store——需保留以维持「推理过程」折叠条
+      return true
     }
     if (part.type === "step-start" || part.type === "step-finish") return false
     return true

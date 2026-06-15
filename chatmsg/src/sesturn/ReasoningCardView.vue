@@ -1,6 +1,6 @@
 <template>
   <div
-    v-if="throttledText"
+    v-if="hasRenderableReasoning"
     data-component="reasoning-card"
     :data-state="visualState"
     :data-compact="compact ? '' : undefined"
@@ -109,6 +109,8 @@ const userHasInteracted = ref(false)
 /** 推理文本（节流） */
 const text = computed(() => (props.part.text ?? "").trim())
 const throttledText = useThrottledString(() => text.value, PartText.TEXT_RENDER_THROTTLE_MS)
+/** 压缩后 text 可能为空，但 part 仍在 store——需渲染折叠卡片 */
+const hasRenderableReasoning = computed(() => true)
 
 /** 推理是否已结束：后端写入 time.end，或流式已停止，或已有后续内容开始输出 */
 const isFinished = computed(() =>

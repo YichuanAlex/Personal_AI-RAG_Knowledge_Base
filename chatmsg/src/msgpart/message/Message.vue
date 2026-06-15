@@ -53,7 +53,7 @@
     <div v-if="text" data-slot="user-message-with-actions">
       <div
         data-slot="user-message-text"
-        :class="!expanded && canExpand ? 'line-clamp-3' : ''"
+        :class="!expanded && canExpand ? 'line-clamp-5' : ''"
         :ref="(el) => setTextRef(el as HTMLDivElement | null)"
         @click="toggleExpanded"
       >

@@ -62,7 +62,7 @@ export function resolveFinalTextPartID(input: {
   if (input.metadataSegment === "transition") return undefined
   if (input.metadataSegment === "response") {
     if (input.messageFinish === "aborted") return undefined
-    if (input.hasInProgressProcessSteps) return undefined
+    if (input.hasProcessStepsAfterTarget) return undefined
     return input.finalTextPartID
   }
 
@@ -135,4 +135,21 @@ export function shouldPromoteReasoningAsReply(input: {
     return false
   })
   return !hasOtherProcessContent
+}
+
+/**
+ * 时间线路由：viewport / 待办批量执行期间禁止把 reasoning 挪到回复区，
+ * 否则已完成轮次的「推理过程」折叠条会在 reasoning 结束后消失。
+ */
+export function shouldPromoteReasoningInTimeline(input: {
+  viewportMode: boolean
+  batchExecutionActive: boolean
+  working?: boolean
+  hasFinalText: boolean
+  lastReasoningPartId?: string
+  visibleItems: PromoteReasoningItem[]
+}): boolean {
+  if (input.viewportMode) return false
+  if (input.batchExecutionActive) return false
+  return shouldPromoteReasoningAsReply(input)
 }

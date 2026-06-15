@@ -88,7 +88,6 @@ export function resolveProcessHeaderState(input: {
       headerDotActive: false,
     }
   }
-
   if (!input.hasContent) {
     return {
       phase: "awaiting",

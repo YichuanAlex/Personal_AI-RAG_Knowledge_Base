@@ -98,7 +98,7 @@ describe("turnProcessInteraction", () => {
     expect(isPendingActionGroup(entry, makeStore(), "s1")).toBe(true)
   })
 
-  test("isPendingActionGroup keeps completed interactive tool in process zone", () => {
+  test("isPendingActionGroup keeps completed await_surface in process zone", () => {
     const part = {
       id: "p1",
       type: "tool",

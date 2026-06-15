@@ -209,21 +209,54 @@ describe("resolveFinalTextPartID with step boundaries", () => {
         finalTextPartID: "t1",
         working: true,
         metadataSegment: "response",
-        hasProcessStepsAfterTarget: true,
-        hasInProgressProcessSteps: false,
+        hasProcessStepsAfterTarget: false,
+        hasInProgressProcessSteps: true,
       }),
     ).toBe("t1")
   })
 
-  test("metadata.segment response waits while process still in progress", () => {
+  test("metadata.segment response stays in process when more steps follow after text", () => {
     expect(
       resolveFinalTextPartID({
         finalTextPartID: "t1",
         working: true,
         metadataSegment: "response",
-        hasInProgressProcessSteps: true,
+        hasProcessStepsAfterTarget: true,
+        hasInProgressProcessSteps: false,
       }),
     ).toBeUndefined()
+  })
+
+  test("metadata.segment response stays in process while unrelated tools still running", () => {
+    expect(
+      resolvePartTextUiSegment({
+        items: stepItems([
+          { id: "t1", type: "text", text: "正文流式…", metadata: { segment: "response" } },
+          { id: "tool1", type: "tool" },
+        ]),
+        partId: "t1",
+        working: true,
+        hasInProgressProcessSteps: true,
+        hasProcessStepsAfterTarget: true,
+        legacyFinalTextPartID: "t1",
+      }),
+    ).toBe("transition")
+  })
+
+  test("metadata.segment response stays in reply while unrelated tools still running", () => {
+    expect(
+      resolvePartTextUiSegment({
+        items: stepItems([
+          { id: "tool1", type: "tool" },
+          { id: "t1", type: "text", text: "正文流式…", metadata: { segment: "response" } },
+        ]),
+        partId: "t1",
+        working: true,
+        hasInProgressProcessSteps: true,
+        hasProcessStepsAfterTarget: false,
+        legacyFinalTextPartID: "t1",
+      }),
+    ).toBe("final")
   })
 
   test("keeps third transition in process when only prior transitions (ses_906cea2a pattern)", () => {

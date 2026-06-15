@@ -132,9 +132,56 @@
       </div>
     </div>
 
-    <!-- 已回复状态 -->
+    <!-- 已回复：常显答案卡片（主时间线交付物，非可折叠工具条） -->
+    <div
+      v-else-if="!hideDetails"
+      data-component="ask-question-answered"
+      class="ask-question-answered"
+      :data-collapsed="answeredExpanded ? undefined : ''"
+    >
+      <button
+        type="button"
+        class="ask-question-answered__header"
+        :aria-expanded="answeredExpanded"
+        :aria-label="answeredExpanded ? collapseLabel : expandLabel"
+        @click="answeredExpanded = !answeredExpanded"
+      >
+        <span class="ask-question-answered__mark" aria-hidden="true">
+          <Icon name="circle-check" size="small" />
+        </span>
+        <div class="ask-question-answered__header-main">
+          <span class="ask-question-answered__badge">{{ answeredBadge }}</span>
+          <span class="ask-question-answered__meta">{{ answeredMeta }}</span>
+          <span
+            v-if="!answeredExpanded && collapsedPreview"
+            class="ask-question-answered__preview"
+          >{{ collapsedPreview }}</span>
+        </div>
+        <span class="ask-question-answered__chevron" aria-hidden="true">
+          <Icon name="chevron-down" size="small" />
+        </span>
+      </button>
+
+      <ul v-if="answeredExpanded && questions.length > 0" class="ask-question-answered__list">
+        <li
+          v-for="(q, i) in questions"
+          :key="i"
+          class="ask-question-answered__item"
+        >
+          <span class="ask-question-answered__question">{{ q.question }}</span>
+          <span
+            class="ask-question-answered__answer"
+            :class="{ 'is-empty': formatAnswer(i) === '无回答' }"
+          >{{ formatAnswer(i) }}</span>
+        </li>
+      </ul>
+
+      <p v-if="answeredExpanded && !hasAnswers && output" class="ask-question-answered__fallback">{{ output }}</p>
+    </div>
+
+    <!-- hideDetails：过程区内仍用 BasicTool 折叠 -->
     <BasicTool
-      v-if="!pending"
+      v-else
       :icon="iconName"
       :hide-details="hideDetails"
       :force-open="forceOpen"
@@ -167,6 +214,7 @@ import QuestionDatetime from "./QuestionDatetime.vue"
 import QuestionTime from "./QuestionTime.vue"
 import QuestionNumber from "./QuestionNumber.vue"
 import QuestionTextarea from "./QuestionTextarea.vue"
+import Icon from "../../../widget/icon/Icon.vue"
 
 type QuestionType = "choice" | "select" | "date" | "datetime" | "time" | "number" | "textarea"
 
@@ -395,6 +443,24 @@ function formatAnswer(i: number): string {
 }
 
 const { t } = useI18n()
+
+const answeredExpanded = ref(true)
+
+const expandLabel = computed(() => t("ui.tool.askQuestion.expand"))
+const collapseLabel = computed(() => t("ui.tool.askQuestion.collapse"))
+
+const collapsedPreview = computed(() => {
+  if (questions.value.length === 0) return undefined
+  const first = formatAnswer(0)
+  if (!first || first === "无回答") return undefined
+  return first
+})
+
+const answeredBadge = computed(() => t("ui.tool.askQuestion.badgeAnswered"))
+const answeredMeta = computed(() =>
+  t("ui.tool.askQuestion.subtitleAnswered", { count: questions.value.length }),
+)
+
 const iconName = computed(() => "bubble-5")
 const triggerInfo = computed(() => {
   const count = questions.value.length

@@ -17,7 +17,7 @@ describe("sessionTodoUiState — orchestratorState", () => {
     expect(isBatchExecutionActive(store, sid)).toBe(true)
   })
 
-  test("orchestratorState=IDLE 且 session idle → 非活跃", () => {
+  test("orchestratorState=IDLE 且 session idle、尚未开始执行 → 非活跃", () => {
     const sid = "sess-orch-idle"
     const store = {
       todo: { [sid]: [todo("1", "pending")] },
@@ -25,5 +25,15 @@ describe("sessionTodoUiState — orchestratorState", () => {
       orchestratorState: "IDLE",
     }
     expect(isBatchExecutionActive(store, sid)).toBe(false)
+  })
+
+  test("orchestratorState=IDLE 且 session idle、已有 completed → 条间仍活跃", () => {
+    const sid = "sess-orch-gap"
+    const store = {
+      todo: { [sid]: [todo("1", "completed"), todo("2", "pending")] },
+      session_status: { [sid]: { type: "idle" as const } },
+      orchestratorState: "IDLE",
+    }
+    expect(isBatchExecutionActive(store, sid)).toBe(true)
   })
 })
