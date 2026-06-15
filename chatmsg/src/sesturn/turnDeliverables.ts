@@ -1,9 +1,7 @@
-import type { ToolPart } from "../shared/sdk/client"
+import type { ToolPart, Part as PartType } from "../shared/sdk/client"
 import type { SessionDataStore } from "../session/SessionDataContext"
 import type { TimelineGroupEntry } from "./TimelineGroupEntriesView"
 import { isPartPendingInteraction, isPendingActionGroup } from "./turnProcessInteraction"
-import { getSurfaceFormIdIssue } from "../shared/a2ui/surfaceToolFormId"
-import { resolveSurfaceToolFormId } from "./turnSurfaceErrors"
 
 const ASK_QUESTION_TOOLS = new Set(["ask_question", "question"])
 
@@ -30,7 +28,12 @@ function isCompletedToolDeliverable(
 
 function isDisplayModeTool(tp: ToolPart): boolean {
   if (tp.tool === "display_surface") return true
-  return resolveToolPartMetadata(tp).redirectedMode === "display"
+  const meta = resolveToolPartMetadata(tp)
+  if (meta.redirectedMode === "display") return true
+  const input = (tp.state as { input?: Record<string, unknown> } | undefined)?.input
+    ?? (tp as { input?: Record<string, unknown> }).input
+  const mode = input?.mode ?? meta.mode
+  return mode === "display"
 }
 
 /**
@@ -48,8 +51,22 @@ export function isCompletedAskDeliverableGroup(
   return isCompletedToolDeliverable(entry, store, sessionID)
 }
 
+/** 是否为展示型 surface 工具 part（display_surface 或 redirectedMode=display） */
+export function isDisplaySurfaceToolPart(part: PartType): boolean {
+  if (part.type !== "tool") return false
+  return isDisplayModeTool(part as ToolPart)
+}
+
+/** display 型 surface 是否处于可展示生命周期（含流式 running，不含 error） */
+function isDisplaySurfaceVisibleStatus(tp: ToolPart): boolean {
+  const status = tp.state?.status
+  if (status === "error") return false
+  return status === "pending" || status === "running" || status === "completed" || status == null
+}
+
 /**
  * 展示型 A2UI（display_surface 或 redirectedMode=display）→ 常显区，与 inline 一致始终可见。
+ * pending / running / completed 均进常显区；非阻断，surface store 中残留 request 不影响路由。
  */
 export function isDisplaySurfaceDeliverableGroup(
   entry: TimelineGroupEntry,
@@ -59,16 +76,28 @@ export function isDisplaySurfaceDeliverableGroup(
   if (entry.kind !== "part" || entry.part.type !== "tool") return false
   const tp = entry.part as ToolPart
   if (!isDisplayModeTool(tp)) return false
-  if (!isCompletedToolDeliverable(entry, store, sessionID)) return false
-  // 表单标识无效时不进常显区，错误留在过程视口内工具条
-  const formId = resolveSurfaceToolFormId(tp, store)
-  return !getSurfaceFormIdIssue(formId)
+  return isDisplaySurfaceVisibleStatus(tp)
 }
 
 /**
- * 已完成的 blocking await_surface（用户已提交业务表单）→ 常显区。
+ * blocking await_surface 表单 → 常显区（pending / running / completed 同一槽位，避免交互区→常显区跳动）。
  * 展示型 redirect 由 {@link isDisplaySurfaceDeliverableGroup} 处理。
  */
+export function isAwaitSurfaceFormDeliverableGroup(
+  entry: TimelineGroupEntry,
+  _store: SessionDataStore,
+  _sessionID: string,
+): boolean {
+  if (entry.kind !== "part" || entry.part.type !== "tool") return false
+  const tp = entry.part as ToolPart
+  if (tp.tool !== "await_surface") return false
+  if (isDisplayModeTool(tp)) return false
+  const status = tp.state?.status
+  if (status === "error") return false
+  return status === "pending" || status === "running" || status === "completed" || status == null
+}
+
+/** @deprecated 使用 {@link isAwaitSurfaceFormDeliverableGroup} */
 export function isCompletedAwaitSurfaceDeliverableGroup(
   entry: TimelineGroupEntry,
   store: SessionDataStore,
@@ -76,9 +105,8 @@ export function isCompletedAwaitSurfaceDeliverableGroup(
 ): boolean {
   if (entry.kind !== "part" || entry.part.type !== "tool") return false
   const tp = entry.part as ToolPart
-  if (tp.tool !== "await_surface") return false
-  if (isDisplayModeTool(tp)) return false
-  return isCompletedToolDeliverable(entry, store, sessionID)
+  if (tp.state?.status !== "completed") return false
+  return isAwaitSurfaceFormDeliverableGroup(entry, store, sessionID)
 }
 
 /** viewport 主时间线常显交付物（不进可折叠过程视口） */
@@ -90,6 +118,6 @@ export function isTimelineDeliverableGroup(
   return (
     isCompletedAskDeliverableGroup(entry, store, sessionID) ||
     isDisplaySurfaceDeliverableGroup(entry, store, sessionID) ||
-    isCompletedAwaitSurfaceDeliverableGroup(entry, store, sessionID)
+    isAwaitSurfaceFormDeliverableGroup(entry, store, sessionID)
   )
 }

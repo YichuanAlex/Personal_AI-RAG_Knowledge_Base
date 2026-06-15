@@ -27,11 +27,39 @@ export {
 export {
   postRestAuthInject,
   postRestAuthContext,
+  postWorkspaceRestAuthContext,
   fetchSessionRestAuth,
+  fetchWorkspaceRestAuth,
+  syncWorkspaceRestToSession,
   getSessionRequestHeaders,
   type RestAuthResult,
 } from "./session/SessionApi"
-export { fetchDbStatus, patchSessionDatasource, type DbStatusPayload, type DbDatasourceItem } from "./session/DbSessionApi"
+export {
+  fetchDbStatus,
+  fetchDatasourceList,
+  patchSessionDatasource,
+  patchWorkspaceDatasource,
+  postWorkspaceDbConnect,
+  syncWorkspaceDbToSession,
+  datasourceStatusClass,
+  resolveDatasourceLabel,
+  type DbStatusPayload,
+  type DbDatasourceItem,
+  type DatasourceItem,
+  type DatasourceListPayload,
+  type DatasourceAuth,
+  type DbConnectResult,
+} from "./session/DbSessionApi"
+export {
+  fetchAgentConnectors,
+  patchSessionConnector,
+  patchWorkspaceConnector,
+  type ConnectorItem,
+  type ConnectorKind,
+  type ConnectorListPayload,
+  type ConnectorStatus,
+  type RestConnectorAuth,
+} from "./session/ConnectorSessionApi"
 export {
   setAgentrtHttpPrefix,
   getAgentrtHttpPrefix,

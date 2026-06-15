@@ -8,6 +8,11 @@ import {
   fetchAgentSkills,
   type AgentSkillItem,
 } from "./SkillSessionApi"
+import {
+  bindPromptFooterDropdown,
+  closeExclusivePromptFooterDropdown,
+  openExclusivePromptFooterDropdown,
+} from "../prompt/promptFooterDropdownCoordinator"
 
 export interface UseSessionSkillsOptions {
   directory: () => string
@@ -53,14 +58,19 @@ export function useSessionSkills(options: UseSessionSkillsOptions) {
 
   function toggleDropdown() {
     if (loading.value) return
-    dropdownOpen.value = !dropdownOpen.value
     if (dropdownOpen.value) {
-      dropdownStyle.value = calcDropdownStyle(triggerRef.value)
+      closeDropdown()
+      return
     }
+    openExclusivePromptFooterDropdown("skill")
+    dropdownOpen.value = true
+    dropdownStyle.value = calcDropdownStyle(triggerRef.value)
   }
 
   function closeDropdown() {
-    dropdownOpen.value = false
+    closeExclusivePromptFooterDropdown("skill", (open) => {
+      dropdownOpen.value = open
+    })
   }
 
   function onDocumentClick(e: MouseEvent) {
@@ -70,6 +80,8 @@ export function useSessionSkills(options: UseSessionSkillsOptions) {
     if (target.closest(".session-meta-btn--skill")) return
     closeDropdown()
   }
+
+  let unbindCoordinator: (() => void) | undefined
 
   watch(
     () => [options.directory(), options.agentName(), options.sessionId()] as const,
@@ -82,10 +94,14 @@ export function useSessionSkills(options: UseSessionSkillsOptions) {
 
   onMounted(() => {
     document.addEventListener("click", onDocumentClick)
+    unbindCoordinator = bindPromptFooterDropdown("skill", (open) => {
+      dropdownOpen.value = open
+    })
   })
 
   onBeforeUnmount(() => {
     document.removeEventListener("click", onDocumentClick)
+    unbindCoordinator?.()
   })
 
   return {

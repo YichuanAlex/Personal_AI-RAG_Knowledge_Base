@@ -85,7 +85,7 @@ public class StreamDispatch {
                 }
                 TextSegmentMarking.mark(
                         currentTextPart,
-                        aborted || hasToolCalls ? TextSegmentMarking.TRANSITION : TextSegmentMarking.RESPONSE);
+                        PostSurfaceReplyContext.resolveStreamSegment(currentTextPart, aborted, hasToolCalls));
                 persistPart(currentTextPart);
                 ctx.emitPartUpdated(currentTextPart, null);
                 if (!ctx.getAssistantMessage().getParts().contains(currentTextPart)) {

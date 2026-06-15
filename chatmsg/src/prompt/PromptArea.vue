@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from "vue"
+import { computed, onMounted, reactive, ref, withDefaults } from "vue"
 import { Button } from "../widget/button/Button"
 import BasicTool from "../msgpart/tools/shared/BasicTool.vue"
 import { PromptInput } from "./prompt-input"
@@ -20,7 +20,11 @@ import {
 import { readAgentrtDefaultWorkspaceDirectory, readAgentrtDefaultsFromEnv } from "../session/AgentrtHttp"
 import { CHAT_UPLOAD_ACCEPT } from "./chatUploadConstants"
 
-const props = defineProps<PromptAreaProps>()
+const props = withDefaults(defineProps<PromptAreaProps>(), {
+  showSkillPicker: false,
+  showConnectorPicker: false,
+  showDatasourcePicker: false,
+})
 
 const fileInputRef = ref<HTMLInputElement | null>(null)
 const fileAccept = computed(() => props.fileUploadAccept ?? CHAT_UPLOAD_ACCEPT)
@@ -98,6 +102,9 @@ function handlePickerSelectModel(providerId: string, modelId: string) {
 const datasourceEmptyText = computed(
   () => props.pickerDatasourceEmptyText ?? props.language.t("prompt.datasource.empty"),
 )
+const datasourceListEmptyText = computed(
+  () => props.pickerDatasourceListEmptyText ?? props.language.t("prompt.datasource.listEmpty"),
+)
 
 const skillEmptyText = computed(() => props.language.t("prompt.skill.empty"))
 
@@ -125,7 +132,9 @@ function handleSkillSelect(skill: AgentSkillItem) {
 
 const connectorLabel = computed(() => props.language.t("prompt.connector.empty"))
 
-const connectorPlaceholderHint = computed(() => props.language.t("prompt.connector.placeholder"))
+const connectorEmptyHint = computed(() => props.language.t("prompt.connector.emptyHint"))
+
+const connectorListEmptyText = computed(() => props.language.t("prompt.connector.listEmpty"))
 
 function handleDatasourceSwitchNotice(notice: string) {
   props.onDatasourceSwitchNotice?.(notice)
@@ -276,6 +285,7 @@ function handleSendOrAbort() {
             :models-empty-text="pickerModelsEmptyText ?? ''"
           />
           <PromptSkillPicker
+            v-if="props.showSkillPicker"
             :workspace-directory="workspaceDirectoryForPickers"
             :agent-name="() => effectiveSelectedAgentName"
             :session-id="() => props.pickerSessionId?.() ?? undefined"
@@ -288,13 +298,20 @@ function handleSendOrAbort() {
             @select="handleSkillSelect"
           />
           <PromptConnectorPicker
+            v-if="props.showConnectorPicker"
+            :workspace-directory="workspaceDirectoryForPickers"
+            :agent-name="() => effectiveSelectedAgentName"
+            :session-id="() => props.pickerSessionId?.() ?? undefined"
             :label="connectorLabel"
-            :placeholder-hint="connectorPlaceholderHint"
+            :empty-hint="connectorEmptyHint"
+            :list-empty-text="connectorListEmptyText"
           />
           <PromptDatasourcePicker
+            v-if="props.showDatasourcePicker"
             :workspace-directory="workspaceDirectoryForPickers"
             :session-id="() => props.pickerSessionId?.() ?? undefined"
             :empty-text="datasourceEmptyText"
+            :list-empty-text="datasourceListEmptyText"
             :on-switch-notice="handleDatasourceSwitchNotice"
           />
           <div class="session-prompt-footer-slot">

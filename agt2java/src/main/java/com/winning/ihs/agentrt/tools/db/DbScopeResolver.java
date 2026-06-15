@@ -29,8 +29,17 @@ public final class DbScopeResolver {
 
     public static DbScopeResult resolveForRequest() {
         String sessionId = RequestCtx.currentSessionId();
+        if (sessionId != null && !sessionId.isBlank() && WorkspaceDbService.INSTANCE != null) {
+            WorkspaceDbService.INSTANCE.syncCurrentWorkspaceToSession(sessionId);
+        }
+        String workspaceActive = WorkspaceDbService.INSTANCE != null
+                ? WorkspaceDbService.INSTANCE.getActiveDatasourceId(WorkspaceDbService.currentWorkspaceKey())
+                : "";
         String sessionSelected = DbSessionPreference.getSelected(sessionId);
-        return resolve(sessionSelected);
+        String selected = workspaceActive != null && !workspaceActive.isBlank()
+                ? workspaceActive
+                : sessionSelected;
+        return resolve(selected);
     }
 
     public static DbScopeResult resolve(String sessionSelected) {
@@ -78,7 +87,7 @@ public final class DbScopeResolver {
 
         String effective = sessionSelected;
         if (effective == null || effective.isBlank() || !configs.containsKey(effective)) {
-            effective = defaultName;
+            effective = null;
         }
 
         String scopeKey = layers.stream()

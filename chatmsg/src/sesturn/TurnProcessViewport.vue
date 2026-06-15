@@ -1,6 +1,6 @@
 <template>
   <div
-    v-if="hasContent || working"
+    v-if="shouldShowViewport"
     data-component="turn-process-viewport"
     :data-collapsed="isCollapsed ? '' : undefined"
     :data-expanded="!isCollapsed ? '' : undefined"
@@ -86,8 +86,9 @@ import { ProgrammaticScrollMark } from "../shared/scroll/ProgrammaticScrollMark"
 import Icon from "../widget/icon/Icon.vue"
 import { buildProcessCollapsedSummary } from "./turnActivitySummary"
 import type { ProcessHeaderPhase } from "./turnProcessHeader"
+import { hasDurableProcessParts } from "./turnProcessArchive"
 import { resolveProcessPanelExpanded } from "./turnProcessViewportState"
-import { turnProcessPinScrollKey } from "./turnProcessViewportContext"
+import { turnProcessPanelExpandedKey, turnProcessPinScrollKey } from "./turnProcessViewportContext"
 import type { ProcessPartErrorMap } from "./turnProcessPartErrorContext"
 import { turnProcessPartErrorKey } from "./turnProcessPartErrorContext"
 
@@ -152,6 +153,7 @@ function pinProcessScroll() {
 }
 
 provide(turnProcessPinScrollKey, pinProcessScroll)
+
 const scrollBottomThreshold = 24
 /** 取消 pin 的迟滞阈值：比 pin 阈值更宽松，防止在边界附近反复振荡 */
 const unpinThreshold = 48
@@ -167,6 +169,13 @@ let lastProgrammaticScrollTime = 0
 /** 流式进行中不收起，避免过渡语只在摘要条外可见 */
 const canCollapse = computed(() => props.processSettled && !props.working)
 const isCollapsed = computed(() => canCollapse.value && !userExpanded.value)
+const hasDurableFlatItems = computed(() => hasDurableProcessParts(props.flatItems))
+/** 结束后 reasoning 不再计入 hasContent，但 flatItems 仍应保留折叠条 */
+const shouldShowViewport = computed(
+  () => props.hasContent || props.working || hasDurableFlatItems.value,
+)
+const processPanelExpanded = computed(() => !isCollapsed.value)
+provide(turnProcessPanelExpandedKey, processPanelExpanded)
 /** 流式已开始但尚无过程步骤：仅展示标题行，不渲染空白内容区 */
 const isAwaitingContent = computed(() => props.working && !props.hasContent)
 

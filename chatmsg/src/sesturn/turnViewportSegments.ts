@@ -1,4 +1,4 @@
-import type { AssistantMessage, Part as PartType } from "../shared/sdk/client"
+import type { AssistantMessage, Part as PartType, ToolPart } from "../shared/sdk/client"
 import type { TimelineGroupEntry } from "./TimelineGroupEntriesView"
 import { isProcessSettled } from "./turnProcessCollapse"
 import {
@@ -79,7 +79,36 @@ export function buildViewportTimelineSegments(
     })
   }
 
-  return segments
+  return coalesceAdjacentProcessSegments(segments)
+}
+
+/** 连续 process 段合并为单条「推理过程」视口（plan_enter 等多阶段 turn） */
+export function coalesceAdjacentProcessSegments(
+  segments: ViewportTimelineSegment[],
+): ViewportTimelineSegment[] {
+  const out: ViewportTimelineSegment[] = []
+  for (const seg of segments) {
+    if (seg.kind === "process" && out.at(-1)?.kind === "process") {
+      const prev = out[out.length - 1] as Extract<ViewportTimelineSegment, { kind: "process" }>
+      prev.groups.push(...seg.groups)
+      continue
+    }
+    out.push(
+      seg.kind === "process"
+        ? { kind: "process", key: seg.key, groups: [...seg.groups] }
+        : { ...seg },
+    )
+  }
+  return out
+}
+
+/** A2UI 表单常显段：不在其下方插入空「思考中」过程占位（等有真实 part 再切段） */
+export function isSurfaceFormDeliverableSegment(segment: ViewportTimelineSegment): boolean {
+  if (segment.kind !== "deliverable") return false
+  const g = segment.group
+  if (g.kind !== "part" || g.part.type !== "tool") return false
+  const tool = (g.part as ToolPart).tool
+  return tool === "display_surface" || tool === "await_surface"
 }
 
 /** 交互/交付之后智能体继续思考但尚无新 part：保留尾部空过程段以展示「思考中」 */
@@ -91,6 +120,8 @@ export function needsTrailingAwaitingProcessSegment(
   if (segments.length === 0) return true
   const last = segments.at(-1)
   if (!last) return true
+  // A2UI 表单已常显：勿在表单下闪空「推理过程」，后续步骤到达时会自然新开 process 段
+  if (last.kind === "deliverable" && isSurfaceFormDeliverableSegment(last)) return false
   return last.kind === "deliverable" || last.kind === "action" || last.kind === "todos"
 }
 
@@ -101,15 +132,20 @@ export function findLastProcessSegmentIndex(segments: ViewportTimelineSegment[])
   return -1
 }
 
-export function flatItemsForProcessGroups(
-  groups: TimelineGroupEntry[],
-  allFlatItems: TimelineFlatItem[],
-): TimelineFlatItem[] {
+export function collectProcessSegmentPartIds(groups: TimelineGroupEntry[]): Set<string> {
   const keys = new Set<string>()
   for (const g of groups) {
     if (g.kind === "part") keys.add(g.part.id)
     else for (const x of g.parts) keys.add(x.part.id)
   }
+  return keys
+}
+
+export function flatItemsForProcessGroups(
+  groups: TimelineGroupEntry[],
+  allFlatItems: TimelineFlatItem[],
+): TimelineFlatItem[] {
+  const keys = collectProcessSegmentPartIds(groups)
   return allFlatItems.filter((x) => keys.has(x.part.id))
 }
 

@@ -1,5 +1,55 @@
+# 数字空间系统级 MCP 目录
+#
+# img / tfs 为 AgentRT 内置 Java MCP（com.winning.ihs.agentrt.mcp），
+# tdx / tushare-mcp 已迁移至 agents/npcx/.agent/mcp/mcp.yaml（涅盘重升专用）。
+# 由同一进程在 server.port=5700 上通过 Streamable HTTP 分别暴露端点。
+# mcp.yaml 此处为 McpClientService 自连配置；environment 为连接器 UI 默认凭据（会话可覆盖）。
+#
+# 字段说明（与 BundleMcpLoader / McpConfig 对齐）：
+#   type            local | remote
+#   enabled         是否注册并尝试连接
+#   url             remote 时 MCP Streamable HTTP 端点（5700 内置服务）
+#   environment     连接器默认凭据 / 内置服务配置项（非 stdio 子进程）
+#   toolTimeoutMs   单次工具调用超时（毫秒）
+#   timeout         连接/握手超时（毫秒）
+
 mcp:
+  # ── 既有：临床 MCP（外部远程）──────────────────────────────────────
   mdt-clinical:
     type: remote
     enabled: true
     url: http://127.0.0.1:8091/mcp
+    toolTimeoutMs: 30000
+
+  # ── 内置：图片识别 MCP（Java，wxp_mcp ImgRecognizeTool 迁移）──────
+  # 实现：com.winning.ihs.agentrt.mcp.img
+  # 端点：http://127.0.0.1:5700/mcp/img
+  img:
+    type: remote
+    enabled: true
+    url: http://127.0.0.1:5700/mcp/img
+    environment:
+      IMG_MCP_API_KEY: "sk-9510245202fortdxzx"
+      IMG_MCP_BASE_URL: "http://localhost:1235"
+      IMG_MCP_MODEL: "qwen/qwen3.6-35b-a3b"
+      IMG_MCP_IMAGE_MODE: "base64"
+      IMG_MCP_IMAGE_DETAIL: "auto"
+      IMG_MCP_CONTENT_ORDER: "text-first"
+      IMG_MCP_DEBUG: "false"
+    timeout: 30000
+    toolTimeoutMs: 120000
+
+  # ── 内置：TFS MCP（Java 重写，参考 opencode/tfs-mcp）──────────────
+  # 实现：com.winning.ihs.agentrt.mcp.tfs
+  # 端点：http://127.0.0.1:5700/mcp/tfs
+  tfs:
+    type: remote
+    enabled: true
+    url: http://127.0.0.1:5700/mcp/tfs
+    environment:
+      TFS_URL: "http://tfs2018-web.winning.com.cn:8080/tfs"
+      TFS_PAT: "qhdz3mpup4kvssi2oebk3afnmuzwd3yxff5uu6hoe56mkal5frma"
+      TFS_COLLECTION: "WINNING-6.0"
+      TFS_DEBUG: "false"
+    timeout: 45000
+    toolTimeoutMs: 60000

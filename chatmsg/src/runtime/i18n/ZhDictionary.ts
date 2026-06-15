@@ -124,6 +124,9 @@ export class ZhDictionary {
     "ui.sessionTurn.surface.error.placeholder": "表单标识无效（{{formId}}），智能体可能未正确传入 formId 或 surfaceId。",
     "ui.sessionTurn.surface.error.fetchFailed": "表单「{{formId}}」加载失败：{{detail}}",
     "ui.sessionTurn.surface.error.notFound": "表单「{{formId}}」不存在或未发布到当前环境。",
+    "ui.sessionTurn.surface.error.loadPartial": "部分数据未加载完整（code={{code}}），已展示已有内容。",
+    "ui.sessionTurn.surface.error.loadFailed": "远程数据加载失败：{{detail}}，已展示表单与本地已有字段。",
+    "ui.sessionTurn.surface.error.businessParamsFailed": "业务参数推理失败：{{detail}}，已展示表单骨架。",
     "ui.sessionTurn.action.title": "待您确认",
     "ui.sessionTurn.action.title.confirm": "待您确认",
     "ui.sessionTurn.action.title.question": "待您回答",
@@ -204,6 +207,7 @@ export class ZhDictionary {
     "prompt.toolbar.subAgent": "子代理",
     "prompt.toolbar.diffFile": "Diff",
     "prompt.datasource.empty": "数据源",
+    "prompt.datasource.listEmpty": "无可用数据源",
     "prompt.datasource.switchNotice": "数据源已切换",
     "prompt.skill.empty": "技能",
     "prompt.skill.emptyHint": "当前智能体/分身未绑定技能",
@@ -214,7 +218,8 @@ export class ZhDictionary {
     "prompt.skill.chipRemove": "移除技能",
     "prompt.skill.count": "{{count}} 技能",
     "prompt.connector.empty": "连接器",
-    "prompt.connector.placeholder": "连接器（即将上线）",
+    "prompt.connector.emptyHint": "当前智能体/分身未绑定连接器",
+    "prompt.connector.listEmpty": "当前智能体/分身未绑定连接器",
 
     // ─── 会话 ───
     "session.messages.loading": "正在加载消息…",

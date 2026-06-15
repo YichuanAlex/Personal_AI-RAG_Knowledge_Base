@@ -15,6 +15,7 @@ import java.util.Objects;
 import com.winning.ihs.agentrt.msg.core.ChatMessage;
 import com.winning.ihs.agentrt.base.model.MessagePart;
 import com.winning.ihs.agentrt.msg.core.MsgPartType;
+import com.winning.ihs.agentrt.chat.handler.PostSurfaceReplyContext;
 
 
 /**
@@ -77,6 +78,7 @@ public class ResumeWorker {
             partMetadata.put("interactStatus", resultType);
             Long startTimeRaw = partToUpdate.getState() != null ? partToUpdate.getState().getStartTime() : null;
             long startTime = startTimeRaw != null ? startTimeRaw : System.currentTimeMillis();
+            long interactCompletedAt = System.currentTimeMillis();
 
             // 构建完成状态
             ToolState completedState = ToolState.completed(
@@ -99,6 +101,12 @@ public class ResumeWorker {
 
             log.info("resume: starting agent turn", Map.of(
                     "sessionID", req.getSessionID(), "requestID", req.getRequestID()));
+
+            // 表单/问答提交后的下一段 text 标记为 response，并保证 time 序晚于交互完成
+            if ("replied".equals(resultType)
+                    && ("surface".equals(req.getType()) || "question".equals(req.getType()))) {
+                PostSurfaceReplyContext.markPending(req.getSessionID(), interactCompletedAt);
+            }
 
             // 启动新的 Agent 转向
             PromptService.INSTANCE.mainLoopPublic(req.getSessionID());

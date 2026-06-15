@@ -10,6 +10,12 @@ import java.util.Map;
  */
 public class PlanAgent {
 
+    private static final String DISPLAY_NAME_EN = "Plan"; // 英文显示名称
+    private static final String DISPLAY_NAME_ZH = "规划"; // 中文显示名称
+
+    private static final String DESCRIPTION_EN = "Plan mode. Disallows all edit tools.";
+    private static final String DESCRIPTION_ZH = "规划模式。禁止所有编辑工具。";
+
     private static final String PROMPT_EN = // 英文提示词：Plan 模式规则说明
             "You are the 'plan' agent. Your job is planning only—never execute the user's task in this mode.\n\n" +
             "Conversation and deliverable rules:\n" +
@@ -69,8 +75,8 @@ public class PlanAgent {
         String lang = AgentRTProp.INSTANCE.getLanguage();
         return AgentInfo.builder()
                 .name("plan")
-                .displayName("Plan")
-                .description("Plan mode. Disallows all edit tools.")
+                .displayName("zh".equals(lang) ? DISPLAY_NAME_ZH : DISPLAY_NAME_EN)
+                .description("zh".equals(lang) ? DESCRIPTION_ZH : DESCRIPTION_EN)
                 .mode("primary")
                 .native_(true)
                 .hidden(false)

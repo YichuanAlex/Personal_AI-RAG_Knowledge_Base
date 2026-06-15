@@ -3,6 +3,7 @@ import type { AssistantMessage, TextPart } from "../src/shared/sdk/client"
 import {
   captureTurnProcessSnapshot,
   clearTurnProcessSnapshots,
+  ensureProcessSegmentForSettledTurn,
   flatItemsWithSnapshotFallback,
   getTurnProcessSnapshot,
   shouldCaptureTurnProcessSnapshot,
@@ -83,5 +84,43 @@ describe("turnProcessTurnSnapshot — step-only todo turns", () => {
       [assistant],
     )
     expect(stats.reasoningSeconds).toBe(4)
+  })
+
+  test("flatItemsWithSnapshotFallback works before snapshot is captured", () => {
+    const userId = "msg_user_pre_snap"
+    const flat = [
+      {
+        messageID: assistant.id,
+        message: assistant,
+        part: { id: "step1", type: "step-start" as const },
+      },
+      {
+        messageID: assistant.id,
+        message: assistant,
+        part: { id: "txt1", type: "text", text: "ok" } as TextPart,
+      },
+    ]
+    const withFallback = flatItemsWithSnapshotFallback([], userId, [assistant], flat)
+    expect(withFallback).toHaveLength(1)
+    expect(withFallback[0]?.part.type).toBe("reasoning")
+  })
+
+  test("ensureProcessSegmentForSettledTurn inserts process segment for step-only turn", () => {
+    const userId = "msg_user_seg"
+    const flat = [
+      {
+        messageID: assistant.id,
+        message: assistant,
+        part: { id: "txt1", type: "text", text: "ok" } as TextPart,
+      },
+    ]
+    const segments = ensureProcessSegmentForSettledTurn([], {
+      userMessageId: userId,
+      flatItems: flat,
+      assistantMessages: [assistant],
+      working: false,
+    })
+    expect(segments).toHaveLength(1)
+    expect(segments[0]?.kind).toBe("process")
   })
 })

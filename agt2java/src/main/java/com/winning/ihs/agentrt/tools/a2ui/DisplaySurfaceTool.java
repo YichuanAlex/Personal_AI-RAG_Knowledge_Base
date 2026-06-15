@@ -13,9 +13,7 @@ import org.springframework.ai.tool.annotation.ToolParam;
 import java.util.Map;
 
 /**
- * Display surface tool — mirrors TS DisplaySurfaceTool.ts 1:1.
- *
- * 默认非阻断；若误用于 blocking 表单，运行时自动纠偏为阻断。
+ * Display surface tool — 始终非阻断展示，不因 catalog mode 纠偏为 await。
  */
 public class DisplaySurfaceTool {
 
@@ -55,7 +53,6 @@ public class DisplaySurfaceTool {
         String resolvedFormId = A2uiFormIdResolver.canonicalFormId(
                 A2uiFormIdResolver.pickToolFormId(formId, surfaceId));
         A2uiCatalogResolver.FormMeta meta = A2uiCatalogResolver.resolve(resolvedFormId);
-        String mode = meta != null ? meta.mode : "blocking";
         String resolvedSurfaceId = meta != null
                 ? meta.surfaceId
                 : (surfaceId != null ? surfaceId : "unknown");
@@ -75,34 +72,7 @@ public class DisplaySurfaceTool {
             // 读取 a2uiParams 失败不影响主流程
         }
 
-        // runtime 纠偏：blocking 表单应走阻断
-        if (!"display".equals(mode)) {
-            InteractRequest.ToolContext toolCtx = ContextHolder.get();
-            String sessionID = ContextHolder.getSessionID();
-            if (sessionID == null) sessionID = "unknown";
-
-            Map<String, Object> payload = new java.util.LinkedHashMap<>();
-            payload.put("formId", resolvedFormId);
-            if (data != null) payload.put("data", data);
-            if (a2uiParamsList != null) payload.put("a2uiParams", a2uiParamsList);
-
-            InteractRequest req = InteractService.INSTANCE.request(
-                    sessionID, "surface", payload, toolCtx, resolvedSurfaceId);
-
-            return Map.of(
-                    "__suspend", true,
-                    "__suspendType", "interact",
-                    "title", "Waiting for response: " + resolvedFormId,
-                    "output", "Waiting for user to complete the form...",
-                    "metadata", Map.of(
-                            "requestID", req.getRequestID(),
-                            "surfaceId", resolvedFormId,
-                            "resolvedSurfaceId", resolvedSurfaceId
-                    )
-            );
-        }
-
-        // 非阻断展示仍创建 surface request，确保前端能拿到可渲染的交互上下文（但不挂起推理）
+        // display_surface 调用方已显式选择展示通道：始终非阻断渲染，不因 catalog mode 纠偏为 await。
         InteractRequest.ToolContext toolCtx = ContextHolder.get();
         String sessionID = ContextHolder.getSessionID();
         if (sessionID == null) sessionID = "unknown";

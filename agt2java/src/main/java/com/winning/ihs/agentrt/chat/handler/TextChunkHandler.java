@@ -32,7 +32,7 @@ final class TextChunkHandler {
                                  AtomicReference<MessagePart> currentTextPartRef,
                                  StringBuilder textAccumulator) {
         MessagePart part = currentTextPartRef.get();
-        if (part != null) {
+        if (part != null && !PostSurfaceReplyContext.isAfterSurfaceInteractPart(part)) {
             TextSegmentMarking.mark(part, TextSegmentMarking.TRANSITION);
             if (MessageService.INSTANCE != null) {
                 MessageService.INSTANCE.updatePart(part);

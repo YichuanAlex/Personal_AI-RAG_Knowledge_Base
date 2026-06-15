@@ -7,6 +7,10 @@ import com.winning.ihs.agentrt.tools.db.DbHealthService;
 import com.winning.ihs.agentrt.tools.db.DbScopeResolver;
 import com.winning.ihs.agentrt.tools.db.DbScopeResult;
 import com.winning.ihs.agentrt.tools.db.DbSessionPreference;
+import com.winning.ihs.agentrt.core.connector.ConnectorService;
+import com.winning.ihs.agentrt.core.connector.SessionConnectorPreference;
+import com.winning.ihs.agentrt.core.connector.WorkspaceRestService;
+import com.winning.ihs.agentrt.tools.db.WorkspaceDbService;
 import com.winning.ihs.agentrt.tools.db.DbToolSupport;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -29,6 +33,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.winning.ihs.agentrt.base.agtdto.SessionCreateRequest;
 import com.winning.ihs.agentrt.base.agtdto.SessionUpdateRequest;
+import com.winning.ihs.agentrt.mcp.conn.SessionMcpAuthService;
 import com.winning.ihs.agentrt.rest.loader.SessionRestAuthService;
 import com.winning.ihs.agentrt.base.model.Result;
 import com.winning.ihs.agentrt.base.model.Session;
@@ -169,6 +174,27 @@ public class SessionController {
         }
     }
 
+    /** POST /{sessionID}/mcp_auth — 保存内置 MCP 连接器凭据（tdx/img/tfs） */
+    @PostMapping("/{sessionID}/mcp_auth")
+    public Result<Map<String, String>> postMcpAuth(@PathVariable String sessionID,
+                                                   @RequestBody Map<String, Object> body) {
+        if (SessionMcpAuthService.INSTANCE == null) {
+            return Result.error(503, "SessionMcpAuthService unavailable");
+        }
+        Object serverObj = body != null ? body.get("serverId") : null;
+        String serverId = serverObj != null ? String.valueOf(serverObj).trim() : "";
+        if (serverId.isBlank()) {
+            return Result.error(400, "serverId is required");
+        }
+        @SuppressWarnings("unchecked")
+        Map<String, String> env = body.get("env") instanceof Map<?, ?> raw
+                ? raw.entrySet().stream().collect(java.util.stream.Collectors.toMap(
+                e -> String.valueOf(e.getKey()), e -> String.valueOf(e.getValue())))
+                : Map.of();
+        SessionMcpAuthService.INSTANCE.save(sessionID, serverId, env);
+        return Result.success(SessionMcpAuthService.INSTANCE.status(sessionID, serverId));
+    }
+
     /**
      * GET /{sessionID}/children — 该会话 fork 出的子会话列表
      * 对齐 TS: Session.children(sessionID)
@@ -237,6 +263,12 @@ public class SessionController {
                 : (request.getDirectory() != null ? request.getDirectory() : System.getProperty("user.dir"));
         String title = request.getTitle();
         Session session = SessionService.INSTANCE.create(userId, projectId, dir, title);
+        if (WorkspaceRestService.INSTANCE != null) {
+            WorkspaceRestService.INSTANCE.syncCurrentWorkspaceToSession(session.getId());
+        }
+        if (WorkspaceDbService.INSTANCE != null) {
+            WorkspaceDbService.INSTANCE.syncCurrentWorkspaceToSession(session.getId());
+        }
         log.info("Session created: {}", session.getId());
         return Result.success(session);
     }
@@ -270,31 +302,43 @@ public class SessionController {
     @PatchMapping("/{sessionID}/datasource")
     public Result<Map<String, Object>> updateDatasource(@PathVariable String sessionID,
                                                          @RequestBody Map<String, Object> body) {
-        Object dsObj = body != null ? body.get("datasource") : null;
-        String dsName = dsObj != null ? String.valueOf(dsObj).trim() : "";
+        return Result.error(400, "数据源请使用 PATCH /workspace/datasource");
+    }
+
+    /**
+     * PATCH /{sessionID}/connector — 切换会话内连接器启用状态（仅本会话，不改智能体配置）
+     */
+    @PatchMapping("/{sessionID}/connector")
+    public Result<Map<String, Object>> updateConnector(@PathVariable String sessionID,
+                                                        @RequestBody Map<String, Object> body) {
+        Object kindObj = body != null ? body.get("kind") : null;
+        Object idObj = body != null ? body.get("id") : null;
+        Object enabledObj = body != null ? body.get("enabled") : null;
+        String kind = kindObj != null ? String.valueOf(kindObj).trim() : "";
+        String id = idObj != null ? String.valueOf(idObj).trim() : "";
+        if (kind.isBlank() || id.isBlank() || enabledObj == null) {
+            return Result.error(400, "kind, id and enabled are required");
+        }
+        if ("rest".equalsIgnoreCase(kind)) {
+            return Result.error(400, "REST 连接器请使用 PATCH /workspace/connector");
+        }
+        boolean enabled = Boolean.TRUE.equals(enabledObj) || "true".equalsIgnoreCase(String.valueOf(enabledObj));
         RequestCtx.setCurrent(sessionID, RequestCtx.currentUserId(), RequestCtx.currentProviderId());
-        DbScopeResult scope = DbScopeResolver.resolveForRequest();
-        if (!scope.hasAny()) {
-            return Result.error(503, DbToolSupport.isZh() ? "无数据库配置" : "No database configured");
+        SessionConnectorPreference.setEnabled(sessionID, kind, id, enabled);
+        Object agentObj = body.get("agent");
+        String agentName = agentObj != null ? String.valueOf(agentObj).trim() : "";
+        if (agentName.isBlank()) {
+            Map<String, Object> payload = new LinkedHashMap<>();
+            payload.put("kind", kind);
+            payload.put("id", id);
+            payload.put("sessionEnabled", enabled);
+            return Result.success(payload);
         }
-        if (dsName.isBlank()) {
-            DbSessionPreference.setSelected(sessionID, null);
-        } else if (!scope.datasources().containsKey(dsName)) {
-            return Result.error(400, DbToolSupport.datasourceNotFound(dsName, scope));
-        } else {
-            DbSessionPreference.setSelected(sessionID, dsName);
+        var agentInfo = com.winning.ihs.agentrt.base.service.AgentService.INSTANCE.getAgent(agentName);
+        if (agentInfo == null) {
+            return Result.error(400, "Agent '" + agentName + "' not found");
         }
-        DbScopeResult refreshed = DbScopeResolver.resolveForRequest();
-        DatasourceConfig cfg = refreshed.datasources().get(refreshed.effectiveName());
-        DbDialect.Type dialect = cfg != null ? DbDialect.detect(cfg) : DbDialect.Type.UNKNOWN;
-        boolean zh = DbToolSupport.isZh();
-        String notice = zh
-                ? "数据源已切换为 " + refreshed.effectiveName() + " (" + DbDialect.label(dialect) + ")"
-                : "Datasource switched to " + refreshed.effectiveName() + " (" + DbDialect.label(dialect) + ")";
-        Map<String, Object> payload = new LinkedHashMap<>(DbHealthService.buildStatusPayload(refreshed, null, false));
-        payload.put("notice", notice);
-        log.info("Session {} datasource set to {}", sessionID, refreshed.effectiveName());
-        return Result.success(payload);
+        return Result.success(ConnectorService.listForAgent(agentInfo, sessionID));
     }
 
     

@@ -580,6 +580,78 @@ export async function postRestAuthContext(
   return parseRestAuthResponse(raw, res.ok)
 }
 
+/** POST /workspace/rest_auth — 工作区级 REST 登录（欢迎页无 sessionId 可用） */
+export async function postWorkspaceRestAuthContext(
+  auth: RestAuthDefaults,
+  directory: string,
+  connectorId?: string,
+): Promise<RestAuthResult> {
+  const prefix = getAgentrtHttpPrefix()
+  const payload: Record<string, unknown> = {
+    loginUrl: auth.loginUrl,
+    username: auth.username,
+    password: auth.password,
+    plaintextCredentials: true,
+    loginTimeoutMs: Number(auth.loginTimeoutMs) || 15000,
+    currentOrgId: auth.currentOrgId,
+    orgName: auth.orgName,
+    hospitalSoid: auth.hospitalSoid,
+    hospitalAreaId: auth.hospitalAreaId,
+  }
+  if (connectorId?.trim()) {
+    payload.connectorId = connectorId.trim()
+  }
+  const url = withDirectory(`${prefix}/workspace/rest_auth`, directory)
+  const res = await agentrtFetch(url, {
+    method: "POST",
+    headers: getHeaders(),
+    body: JSON.stringify(payload),
+  })
+  const raw = await res.text()
+  return parseRestAuthResponse(raw, res.ok)
+}
+
+/** GET /workspace/rest_auth — 读取工作区 REST 登录状态 */
+export async function fetchWorkspaceRestAuth(directory: string): Promise<RestAuthResult> {
+  const prefix = getAgentrtHttpPrefix()
+  const url = withDirectory(`${prefix}/workspace/rest_auth`, directory)
+  try {
+    const res = await agentrtFetch(url, { method: "GET", headers: getHeaders() })
+    if (!res.ok) {
+      return { ok: false, message: `HTTP ${res.status}` }
+    }
+    const j = (await res.json()) as Record<string, unknown>
+    const data = (j.data != null ? j.data : j) as Record<string, unknown>
+    const status = typeof data.status === "string" ? data.status : ""
+    return {
+      ok: status === "logged_in",
+      userCode: typeof data.userCode === "string" ? data.userCode : undefined,
+      expireTime: typeof data.expireTime === "string" ? data.expireTime : undefined,
+    }
+  } catch (e) {
+    return { ok: false, message: e instanceof Error ? e.message : String(e) }
+  }
+}
+
+/** POST /workspace/rest_auth/sync — 将工作区 REST 态同步到指定会话 */
+export async function syncWorkspaceRestToSession(
+  directory: string,
+  sessionId: string,
+): Promise<RestAuthResult> {
+  if (!sessionId?.trim()) {
+    return { ok: false, message: "sessionId is required" }
+  }
+  const prefix = getAgentrtHttpPrefix()
+  const url = withDirectory(`${prefix}/workspace/rest_auth/sync`, directory)
+  const res = await agentrtFetch(url, {
+    method: "POST",
+    headers: getHeaders(),
+    body: JSON.stringify({ sessionId }),
+  })
+  const raw = await res.text()
+  return parseRestAuthResponse(raw, res.ok)
+}
+
 /** GET /session/:id/rest_auth — 读取会话登录状态（不含 token） */
 export async function fetchSessionRestAuth(sessionId: string, directory: string): Promise<RestAuthResult> {
   const prefix = getAgentrtHttpPrefix()

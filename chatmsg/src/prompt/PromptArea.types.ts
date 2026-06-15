@@ -69,6 +69,7 @@ export interface PromptAreaProps {
   /** 用户切换数据源后插入会话系统提示（由宿主写入 optimistic assistant 消息） */
   onDatasourceSwitchNotice?: (notice: string) => void
   pickerDatasourceEmptyText?: string
+  pickerDatasourceListEmptyText?: string
   /** 是否正在发送中（发送按钮变为停止态） */
   sending?: boolean
   /** 点击停止时回调 */
@@ -91,4 +92,10 @@ export interface PromptAreaProps {
   todoDockVisible?: boolean
   /** 切换待办 Dock 显隐；未传则不展示待办按钮 */
   onToggleTodoDock?: () => void
+  /** 是否显示底部「技能」选择器，默认 false */
+  showSkillPicker?: boolean
+  /** 是否显示底部「连接器」选择器，默认 false */
+  showConnectorPicker?: boolean
+  /** 是否显示底部「数据源」选择器，默认 false */
+  showDatasourcePicker?: boolean
 }

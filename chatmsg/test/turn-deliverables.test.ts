@@ -3,6 +3,7 @@ import { describe, expect, test } from "vitest"
 import type { SessionDataStore } from "../src/session/SessionDataContext"
 import {
   isCompletedAskDeliverableGroup,
+  isAwaitSurfaceFormDeliverableGroup,
   isCompletedAwaitSurfaceDeliverableGroup,
   isDisplaySurfaceDeliverableGroup,
   isTimelineDeliverableGroup,
@@ -135,7 +136,24 @@ describe("turnDeliverables", () => {
     expect(isDisplaySurfaceDeliverableGroup(entry, makeStore(), "s1")).toBe(true)
   })
 
-  test("isDisplaySurfaceDeliverableGroup skips invalid formId (stays in process viewport)", () => {
+  test("isDisplaySurfaceDeliverableGroup promotes running display_surface to deliverable", () => {
+    const entry = {
+      kind: "part",
+      key: "part:m1:p3r",
+      messageID: "m1",
+      message: { id: "m1", sessionID: "s1" },
+      part: {
+        id: "p3r",
+        type: "tool",
+        tool: "display_surface",
+        callID: "c3r",
+        state: { status: "running" },
+      } as ToolPart,
+    } as TimelineGroupEntry
+    expect(isDisplaySurfaceDeliverableGroup(entry, makeStore(), "s1")).toBe(true)
+  })
+
+  test("isDisplaySurfaceDeliverableGroup promotes invalid formId to deliverable for visible error", () => {
     const entry = {
       kind: "part",
       key: "part:m1:p7",
@@ -149,7 +167,78 @@ describe("turnDeliverables", () => {
         state: { status: "completed" },
       } as ToolPart,
     } as TimelineGroupEntry
-    expect(isDisplaySurfaceDeliverableGroup(entry, makeStore(), "s1")).toBe(false)
+    expect(isDisplaySurfaceDeliverableGroup(entry, makeStore(), "s1")).toBe(true)
+  })
+
+  test("isDisplaySurfaceDeliverableGroup accepts input.mode display on await_surface", () => {
+    const entry = {
+      kind: "part",
+      key: "part:m1:p8",
+      messageID: "m1",
+      message: { id: "m1", sessionID: "s1" },
+      part: {
+        id: "p8",
+        type: "tool",
+        tool: "await_surface",
+        callID: "c8",
+        state: {
+          status: "completed",
+          input: { mode: "display", formId: "4.排班确认" },
+        },
+      } as ToolPart,
+    } as TimelineGroupEntry
+    expect(isDisplaySurfaceDeliverableGroup(entry, makeStore(), "s1")).toBe(true)
+  })
+
+  test("isDisplaySurfaceDeliverableGroup promotes display_surface even with pending surface request in store", () => {
+    const entry = {
+      kind: "part",
+      key: "part:m1:p9",
+      messageID: "m1",
+      message: { id: "m1", sessionID: "s1" },
+      part: {
+        id: "p9",
+        type: "tool",
+        tool: "display_surface",
+        callID: "c9",
+        state: { status: "completed" },
+      } as ToolPart,
+    } as TimelineGroupEntry
+    const store = makeStore({
+      surface: {
+        s1: [{
+          id: "sur1",
+          sessionID: "s1",
+          surfaceId: "4.排班确认",
+          tool: { messageID: "m1", callID: "c9" },
+        }],
+      },
+    })
+    expect(isDisplaySurfaceDeliverableGroup(entry, store, "s1")).toBe(true)
+    expect(isTimelineDeliverableGroup(entry, store, "s1")).toBe(true)
+  })
+
+  test("isAwaitSurfaceFormDeliverableGroup promotes pending blocking await_surface", () => {
+    const entry = {
+      kind: "part",
+      key: "part:m1:p6p",
+      messageID: "m1",
+      message: { id: "m1", sessionID: "s1" },
+      part: {
+        id: "p6p",
+        type: "tool",
+        tool: "await_surface",
+        callID: "c6p",
+        state: { status: "running" },
+      } as ToolPart,
+    } as TimelineGroupEntry
+    const store = makeStore({
+      surface: {
+        s1: [{ id: "sf1", sessionID: "s1", tool: { callID: "c6p" } }],
+      },
+    })
+    expect(isAwaitSurfaceFormDeliverableGroup(entry, store, "s1")).toBe(true)
+    expect(isTimelineDeliverableGroup(entry, store, "s1")).toBe(true)
   })
 
   test("isCompletedAwaitSurfaceDeliverableGroup promotes completed blocking await_surface", () => {
