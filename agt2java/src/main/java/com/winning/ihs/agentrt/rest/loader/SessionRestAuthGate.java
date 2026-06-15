@@ -3,6 +3,7 @@ package com.winning.ihs.agentrt.rest.loader;
 import com.winning.ihs.agentrt.base.server.RequestCtx;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.connector.SessionConnectorPreference;
+import com.winning.ihs.agentrt.core.connector.WorkspaceRestService;
 
 /**
  * 判断当前会话是否可向 LLM 暴露 REST 工具。
@@ -22,7 +23,13 @@ public final class SessionRestAuthGate {
         if (sessionId == null || sessionId.isBlank()) {
             return false;
         }
-        if (!SessionConnectorPreference.isRestConnectorActive(sessionId)) {
+        WorkspaceRestService ws = WorkspaceRestService.INSTANCE;
+        if (ws != null) {
+            ws.syncCurrentWorkspaceToSession(sessionId);
+            if (!ws.hasActiveConnector(WorkspaceRestService.currentWorkspaceKey())) {
+                return false;
+            }
+        } else if (!SessionConnectorPreference.isRestConnectorActive(sessionId)) {
             return false;
         }
         SessionRestAuthService svc = SessionRestAuthService.INSTANCE;

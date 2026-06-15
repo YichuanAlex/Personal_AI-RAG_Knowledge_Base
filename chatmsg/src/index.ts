@@ -27,7 +27,10 @@ export {
 export {
   postRestAuthInject,
   postRestAuthContext,
+  postWorkspaceRestAuthContext,
   fetchSessionRestAuth,
+  fetchWorkspaceRestAuth,
+  syncWorkspaceRestToSession,
   getSessionRequestHeaders,
   type RestAuthResult,
 } from "./session/SessionApi"
@@ -35,6 +38,7 @@ export { fetchDbStatus, patchSessionDatasource, type DbStatusPayload, type DbDat
 export {
   fetchAgentConnectors,
   patchSessionConnector,
+  patchWorkspaceConnector,
   type ConnectorItem,
   type ConnectorKind,
   type ConnectorListPayload,

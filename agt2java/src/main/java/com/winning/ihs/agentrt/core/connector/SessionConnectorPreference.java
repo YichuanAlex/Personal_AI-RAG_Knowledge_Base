@@ -76,11 +76,32 @@ public final class SessionConnectorPreference {
     }
 
     public static boolean isRestConnectorActive(String sessionId) {
+        WorkspaceRestService ws = WorkspaceRestService.INSTANCE;
+        if (ws != null && ws.hasActiveConnector(WorkspaceRestService.currentWorkspaceKey())) {
+            return true;
+        }
         return getState(sessionId).hasActiveRestConnector();
     }
 
     public static String getActiveRestConnectorId(String sessionId) {
+        WorkspaceRestService ws = WorkspaceRestService.INSTANCE;
+        if (ws != null) {
+            String workspaceId = ws.getActiveConnectorId(WorkspaceRestService.currentWorkspaceKey());
+            if (workspaceId != null && !workspaceId.isBlank()) {
+                return workspaceId;
+            }
+        }
         return getState(sessionId).activeRestConnectorId();
+    }
+
+    /** 工作区 REST 选中态同步到会话运行时（不写 session.data） */
+    public static void setRestConnectorFromWorkspace(String sessionId, String connectorId) {
+        if (sessionId == null || sessionId.isBlank()) {
+            return;
+        }
+        SessionConnectorState current = getState(sessionId);
+        SessionConnectorState next = new SessionConnectorState(current.disabledMcp(), connectorId != null ? connectorId : "");
+        cache.put(sessionId, next);
     }
 
     public static boolean isRestConnectorSelected(String sessionId, String connectorId) {
@@ -105,11 +126,7 @@ public final class SessionConnectorPreference {
                 mcp.add(normalizedId);
             }
         } else if ("rest".equalsIgnoreCase(kind)) {
-            if (enabled) {
-                activeRest = normalizedId;
-            } else if (normalizedId.equals(activeRest)) {
-                activeRest = "";
-            }
+            throw new IllegalArgumentException("REST 连接器请使用 PATCH /workspace/connector");
         } else {
             return current;
         }

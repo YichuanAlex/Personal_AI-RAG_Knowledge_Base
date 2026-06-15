@@ -7,6 +7,7 @@ import {
 import {
   fetchAgentConnectors,
   patchSessionConnector,
+  patchWorkspaceConnector,
   type ConnectorItem,
   type ConnectorKind,
 } from "./ConnectorSessionApi"
@@ -70,10 +71,14 @@ export function useSessionConnectors(options: UseSessionConnectorsOptions) {
     const dir = options.directory()
     const agent = options.agentName()
     const sid = options.sessionId()
-    if (!dir || !agent || !sid) return
+    if (!dir || !agent) return
+    if (kind === "mcp" && !sid) return
     toggling.value = true
     try {
-      const data = await patchSessionConnector(dir, sid, agent, kind, id, enabled)
+      const data =
+        kind === "rest"
+          ? await patchWorkspaceConnector(dir, agent, kind, id, enabled)
+          : await patchSessionConnector(dir, sid!, agent, kind, id, enabled)
       if (data?.items) {
         items.value = data.items
       } else {

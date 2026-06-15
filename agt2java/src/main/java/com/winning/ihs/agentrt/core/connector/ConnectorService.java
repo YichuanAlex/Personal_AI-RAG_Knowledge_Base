@@ -30,15 +30,19 @@ public final class ConnectorService {
     private ConnectorService() {}
 
     public static Map<String, Object> listForAgent(AgentInfo agent, String sessionId) {
+        if (sessionId != null && !sessionId.isBlank() && WorkspaceRestService.INSTANCE != null) {
+            WorkspaceRestService.INSTANCE.syncCurrentWorkspaceToSession(sessionId);
+        }
         SessionConnectorPreference.SessionConnectorState pref =
                 SessionConnectorPreference.getState(sessionId);
+        String activeRestId = SessionConnectorPreference.getActiveRestConnectorId(sessionId);
         List<Map<String, Object>> items = new ArrayList<>();
         items.addAll(listMcpConnectors(agent, pref));
-        items.addAll(listRestConnectors(agent, sessionId, pref));
+        items.addAll(listRestConnectors(agent, sessionId, activeRestId));
         Map<String, Object> payload = new LinkedHashMap<>();
         payload.put("items", items);
         payload.put("count", items.size());
-        payload.put("activeRestConnectorId", pref.activeRestConnectorId());
+        payload.put("activeRestConnectorId", activeRestId);
         return payload;
     }
 
@@ -81,7 +85,7 @@ public final class ConnectorService {
     private static List<Map<String, Object>> listRestConnectors(
             AgentInfo agent,
             String sessionId,
-            SessionConnectorPreference.SessionConnectorState pref) {
+            String activeId) {
         if (!isRestConnectorVisible(agent)) {
             return List.of();
         }
@@ -91,7 +95,6 @@ public final class ConnectorService {
         }
         SessionRestAuthContext authCtx = currentAuthContext(sessionId);
         boolean sessionAuthed = authCtx != null && authCtx.hasValidAuth();
-        String activeId = pref.activeRestConnectorId();
         List<Map<String, Object>> rows = new ArrayList<>();
         for (RestConnectorProfile profile : catalog.list()) {
             boolean selected = profile.id().equals(activeId);
@@ -132,6 +135,13 @@ public final class ConnectorService {
     }
 
     private static SessionRestAuthContext currentAuthContext(String sessionId) {
+        WorkspaceRestService ws = WorkspaceRestService.INSTANCE;
+        if (ws != null) {
+            SessionRestAuthContext workspaceCtx = ws.getAuthContext(WorkspaceRestService.currentWorkspaceKey());
+            if (workspaceCtx != null && workspaceCtx.hasValidAuth()) {
+                return workspaceCtx;
+            }
+        }
         if (sessionId == null || sessionId.isBlank() || SessionRestAuthService.INSTANCE == null) {
             return null;
         }

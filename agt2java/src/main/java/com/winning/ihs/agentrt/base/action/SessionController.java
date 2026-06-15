@@ -9,6 +9,7 @@ import com.winning.ihs.agentrt.tools.db.DbScopeResult;
 import com.winning.ihs.agentrt.tools.db.DbSessionPreference;
 import com.winning.ihs.agentrt.core.connector.ConnectorService;
 import com.winning.ihs.agentrt.core.connector.SessionConnectorPreference;
+import com.winning.ihs.agentrt.core.connector.WorkspaceRestService;
 import com.winning.ihs.agentrt.tools.db.DbToolSupport;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -239,6 +240,9 @@ public class SessionController {
                 : (request.getDirectory() != null ? request.getDirectory() : System.getProperty("user.dir"));
         String title = request.getTitle();
         Session session = SessionService.INSTANCE.create(userId, projectId, dir, title);
+        if (WorkspaceRestService.INSTANCE != null) {
+            WorkspaceRestService.INSTANCE.syncCurrentWorkspaceToSession(session.getId());
+        }
         log.info("Session created: {}", session.getId());
         return Result.success(session);
     }
@@ -312,6 +316,9 @@ public class SessionController {
         String id = idObj != null ? String.valueOf(idObj).trim() : "";
         if (kind.isBlank() || id.isBlank() || enabledObj == null) {
             return Result.error(400, "kind, id and enabled are required");
+        }
+        if ("rest".equalsIgnoreCase(kind)) {
+            return Result.error(400, "REST 连接器请使用 PATCH /workspace/connector");
         }
         boolean enabled = Boolean.TRUE.equals(enabledObj) || "true".equalsIgnoreCase(String.valueOf(enabledObj));
         RequestCtx.setCurrent(sessionID, RequestCtx.currentUserId(), RequestCtx.currentProviderId());

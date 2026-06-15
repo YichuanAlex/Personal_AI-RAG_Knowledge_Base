@@ -101,7 +101,24 @@ export async function fetchAgentConnectors(
   return parseResult<ConnectorListPayload>(res)
 }
 
-/** PATCH /session/:id/connector — 切换本会话连接器启用状态 */
+/** PATCH /workspace/connector — 工作区级 REST 连接器互斥开关（欢迎页无 sessionId 可用） */
+export async function patchWorkspaceConnector(
+  directory: string,
+  agentName: string,
+  kind: ConnectorKind,
+  id: string,
+  enabled: boolean,
+): Promise<ConnectorListPayload | null> {
+  const prefix = getAgentrtHttpPrefix()
+  const url = withDirectory(`${prefix}/workspace/connector`, directory)
+  const res = await connectorApiFetch(url, {
+    method: "PATCH",
+    body: JSON.stringify({ kind, id, enabled, agent: agentName }),
+  })
+  return parseResult<ConnectorListPayload>(res)
+}
+
+/** PATCH /session/:id/connector — 切换本会话 MCP 连接器启用状态 */
 export async function patchSessionConnector(
   directory: string,
   sessionId: string,

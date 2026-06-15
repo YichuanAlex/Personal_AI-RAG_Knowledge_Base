@@ -2,8 +2,9 @@ import type { RestAuthDefaults } from "./AgentrtHttp"
 import { isCookieRestAuthMode } from "./AgentrtHttp"
 import {
   fetchSessionRestAuth,
-  postRestAuthContext,
+  fetchWorkspaceRestAuth,
   postRestAuthInject,
+  syncWorkspaceRestToSession,
   type RestAuthResult,
 } from "./SessionApi"
 import type { RestAuthBootstrap, RestAuthBootstrapSource } from "./restAuth.types"
@@ -161,7 +162,7 @@ export async function injectRestAuthToAllSessions(
   return { injected, failed }
 }
 
-/** 切换 session 或新建 session 时：全局已登录且该 session 仍 logged_out 则懒补注入 */
+/** 切换 session 或新建 session 时：工作区已登录则同步到该 session */
 export async function ensureSessionRestAuth(
   sessionId: string,
   directory: string,
@@ -169,6 +170,14 @@ export async function ensureSessionRestAuth(
 ): Promise<RestAuthResult | null> {
   if (isCookieRestAuthMode()) {
     return fetchSessionRestAuth(sessionId, directory)
+  }
+  const workspace = await fetchWorkspaceRestAuth(directory)
+  if (workspace.ok) {
+    const synced = await syncWorkspaceRestToSession(directory, sessionId)
+    if (synced.ok && synced.userCode) {
+      globalUserCode = synced.userCode
+    }
+    return synced.ok ? synced : fetchSessionRestAuth(sessionId, directory)
   }
   const ctx = await resolveRestAuthBootstrap(bootstrap ?? globalRestAuthBootstrap ?? undefined)
   if (!ctx) return null

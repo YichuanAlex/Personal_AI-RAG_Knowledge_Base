@@ -3,7 +3,10 @@ import { computed, ref } from "vue"
 import type { ConnectorItem } from "../session/ConnectorSessionApi"
 import { restConnectorAuthToDefaults } from "../session/ConnectorSessionApi"
 import { isCookieRestAuthMode } from "../session/AgentrtHttp"
-import { postRestAuthContext } from "../session/SessionApi"
+import {
+  postWorkspaceRestAuthContext,
+  syncWorkspaceRestToSession,
+} from "../session/SessionApi"
 import {
   persistDemoRestAuth,
   setGlobalRestAuth,
@@ -83,18 +86,21 @@ function onLoginClose() {
 }
 
 async function onRestLogin(auth: RestAuthDefaults) {
-  const sid = props.sessionId()
   const dir = props.workspaceDirectory()
   const item = pendingRest.value
-  if (!sid || !dir || !item) return
+  if (!dir || !item) return
 
-  const result = await postRestAuthContext(auth, dir, sid)
+  const result = await postWorkspaceRestAuthContext(auth, dir, item.id)
   loginDialogRef.value?.setResult(result)
   if (!result.ok) return
 
   setGlobalRestAuth(auth, result.userCode)
   persistDemoRestAuth(auth)
   await setConnectorEnabled(item.kind, item.id, true)
+  const sid = props.sessionId()
+  if (sid) {
+    await syncWorkspaceRestToSession(dir, sid)
+  }
   loginVisible.value = false
   pendingRest.value = null
 }
