@@ -1,11 +1,15 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from "vue"
+import { computed, onMounted, reactive, ref, withDefaults } from "vue"
 import { Button } from "../widget/button/Button"
 import BasicTool from "../msgpart/tools/shared/BasicTool.vue"
 import { PromptInput } from "./prompt-input"
 import PromptAgentModelPickers from "./PromptAgentModelPickers.vue"
+import PromptConnectorPicker from "./PromptConnectorPicker.vue"
 import PromptDatasourcePicker from "./PromptDatasourcePicker.vue"
+import PromptSkillPicker from "./PromptSkillPicker.vue"
 import type { PendingPromptFileItem, PromptAreaProps } from "./PromptArea.types"
+import type { AgentSkillItem } from "../session/SkillSessionApi"
+import { insertSkillChip } from "./skill-chip"
 import Icon from "../widget/icon/Icon.vue"
 import { formatBytes } from "../msgpart/message/formatBytes"
 import { getAgentrtSessionDirectory } from "../session/AgentrtSessionDirectory"
@@ -16,7 +20,11 @@ import {
 import { readAgentrtDefaultWorkspaceDirectory, readAgentrtDefaultsFromEnv } from "../session/AgentrtHttp"
 import { CHAT_UPLOAD_ACCEPT } from "./chatUploadConstants"
 
-const props = defineProps<PromptAreaProps>()
+const props = withDefaults(defineProps<PromptAreaProps>(), {
+  showSkillPicker: false,
+  showConnectorPicker: false,
+  showDatasourcePicker: false,
+})
 
 const fileInputRef = ref<HTMLInputElement | null>(null)
 const fileAccept = computed(() => props.fileUploadAccept ?? CHAT_UPLOAD_ACCEPT)
@@ -94,6 +102,39 @@ function handlePickerSelectModel(providerId: string, modelId: string) {
 const datasourceEmptyText = computed(
   () => props.pickerDatasourceEmptyText ?? props.language.t("prompt.datasource.empty"),
 )
+const datasourceListEmptyText = computed(
+  () => props.pickerDatasourceListEmptyText ?? props.language.t("prompt.datasource.listEmpty"),
+)
+
+const skillEmptyText = computed(() => props.language.t("prompt.skill.empty"))
+
+const skillEmptyHint = computed(() => props.language.t("prompt.skill.emptyHint"))
+
+const skillListEmptyText = computed(() => props.language.t("prompt.skill.listEmpty"))
+
+const skillSearchPlaceholder = computed(() => props.language.t("prompt.skill.search"))
+
+const skillImportLabel = computed(() => props.language.t("prompt.skill.import"))
+
+const skillImportHint = computed(() => props.language.t("prompt.skill.importHint"))
+
+const composerInputEl = ref<HTMLDivElement | null>(null)
+
+function bindComposerInputRef(el: HTMLDivElement) {
+  composerInputEl.value = el
+  props.inputRef(el)
+}
+
+function handleSkillSelect(skill: AgentSkillItem) {
+  if (!composerInputEl.value) return
+  insertSkillChip(composerInputEl.value, skill)
+}
+
+const connectorLabel = computed(() => props.language.t("prompt.connector.empty"))
+
+const connectorEmptyHint = computed(() => props.language.t("prompt.connector.emptyHint"))
+
+const connectorListEmptyText = computed(() => props.language.t("prompt.connector.listEmpty"))
 
 function handleDatasourceSwitchNotice(notice: string) {
   props.onDatasourceSwitchNotice?.(notice)
@@ -212,7 +253,7 @@ function handleSendOrAbort() {
           </span>
         </div>
         <PromptInput.View
-          :input-ref="inputRef"
+          :input-ref="bindComposerInputRef"
           :new-session-worktree="newSessionWorktree"
           :on-new-session-worktree-reset="onNewSessionWorktreeReset"
           :on-submit="onSubmit"
@@ -243,10 +284,34 @@ function handleSendOrAbort() {
             :agents-empty-text="pickerAgentsEmptyText ?? ''"
             :models-empty-text="pickerModelsEmptyText ?? ''"
           />
+          <PromptSkillPicker
+            v-if="props.showSkillPicker"
+            :workspace-directory="workspaceDirectoryForPickers"
+            :agent-name="() => effectiveSelectedAgentName"
+            :session-id="() => props.pickerSessionId?.() ?? undefined"
+            :empty-text="skillEmptyText"
+            :empty-hint="skillEmptyHint"
+            :list-empty-text="skillListEmptyText"
+            :search-placeholder="skillSearchPlaceholder"
+            :import-label="skillImportLabel"
+            :import-hint="skillImportHint"
+            @select="handleSkillSelect"
+          />
+          <PromptConnectorPicker
+            v-if="props.showConnectorPicker"
+            :workspace-directory="workspaceDirectoryForPickers"
+            :agent-name="() => effectiveSelectedAgentName"
+            :session-id="() => props.pickerSessionId?.() ?? undefined"
+            :label="connectorLabel"
+            :empty-hint="connectorEmptyHint"
+            :list-empty-text="connectorListEmptyText"
+          />
           <PromptDatasourcePicker
+            v-if="props.showDatasourcePicker"
             :workspace-directory="workspaceDirectoryForPickers"
             :session-id="() => props.pickerSessionId?.() ?? undefined"
             :empty-text="datasourceEmptyText"
+            :list-empty-text="datasourceListEmptyText"
             :on-switch-notice="handleDatasourceSwitchNotice"
           />
           <div class="session-prompt-footer-slot">

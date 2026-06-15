@@ -1,6 +1,7 @@
 package com.winning.ihs.agentrt.core.skills;
 
 import com.winning.ihs.agentrt.base.server.RequestCtx;
+import com.winning.ihs.agentrt.core.agents.AgentInfo;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.dgspace.DgSpaceSpaceRef;
 import com.winning.ihs.agentrt.core.project.InstanceContext;
@@ -13,6 +14,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -163,6 +165,28 @@ class SkillServiceDgSpaceScopedLoadTest {
         assertThat(skillService.listSkills()).extracting(SkillInfo::getName)
                 .contains("mdtms-only")
                 .doesNotContain("emrqc-only");
+    }
+
+    @Test
+    void listSkillsForAgentLoadsAgentBundleWithoutSessionContext() throws Exception {
+        Path mdtmsDir = tempDir.resolve("dspace/agents/mdtms");
+        writeSkill(tempDir.resolve("dspace/system/skills/shared-skill"), "shared-skill");
+        writeSkill(mdtmsDir.resolve(".agent/skills/mdtms-only"), "mdtms-only");
+        writeSkill(tempDir.resolve("dspace/agents/emrqc/.agent/skills/emrqc-only"), "emrqc-only");
+
+        AgentInfo mdtms = AgentInfo.builder()
+                .name("mdtms")
+                .options(Map.of(
+                        com.winning.ihs.agentrt.core.memory.MemoryWorkspaceScope.OPTION_DGSPACE_AGENT_ID,
+                        "mdtms"))
+                .build();
+
+        Set<String> names = skillService.listSkillsForAgent(mdtms).stream()
+                .map(SkillInfo::getName)
+                .collect(Collectors.toSet());
+
+        assertThat(names).containsExactlyInAnyOrder("shared-skill", "mdtms-only");
+        assertThat(names).doesNotContain("emrqc-only");
     }
 
     private static void writeSkill(Path skillDir, String name) throws Exception {

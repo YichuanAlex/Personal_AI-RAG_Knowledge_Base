@@ -3,7 +3,7 @@
 > **npm 包名**：`agentrt-chat`  
 > **当前版本**：`0.1.1`  
 > **适用对象**：在 Vue 3 应用中嵌入 AgentRT 会话 UI 的前端开发者  
-> **更新日期**：2026-06-12
+> **更新日期**：2026-06-15
 
 ---
 
@@ -16,6 +16,7 @@
 - [3. 嵌入场景（SPA / 工作台）](#3-嵌入场景spa--工作台)
 - [4. 自定义标题栏菜单](#4-自定义标题栏菜单)
 - [5. 自定义底部工具栏](#5-自定义底部工具栏)
+  - [5.4 技能 / 连接器 / 数据源选择器](#54-技能--连接器--数据源选择器)
 - [6. 内联触发器（`/` 命令、`@` 提及）](#6-内联触发器-命令-提及)
 - [7. 发送前钩子](#7-发送前钩子)
 - [8. 会话生命周期回调](#8-会话生命周期回调)
@@ -403,8 +404,9 @@ const titleBarMenuItems: TitleBarMenuItem[] = [
 
 1. **智能体选择器**
 2. **模型选择器**
-3. **快捷按钮区**（`shortcuts` + `promptExtra`）
-4. **回形针（附件）+ 麦克风（语音）+ 发送/停止**（固定内置）
+3. **技能 / 连接器 / 数据源选择器**（可选，默认隐藏，见 [5.4](#54-技能--连接器--数据源选择器)）
+4. **快捷按钮区**（`shortcuts` + `promptExtra`）
+5. **回形针（附件）+ 麦克风（语音）+ 发送/停止**（固定内置）
 
 ### 5.1 快捷按钮（shortcuts）
 
@@ -489,6 +491,30 @@ interface ProviderOption {
   ]"
 />
 ```
+
+### 5.4 技能 / 连接器 / 数据源选择器
+
+底部输入栏在智能体、模型选择器之后，可额外展示三个与 AgentRT 后端联动的选择器：
+
+| 选择器 | 属性 | 说明 |
+|--------|------|------|
+| 技能 | `showSkillPicker` | 按当前智能体加载 Agent Skills，选中后插入输入框 chip |
+| 连接器 | `showConnectorPicker` | 管理 MCP / REST 等连接器绑定 |
+| 数据源 | `showDatasourcePicker` | 切换会话数据源（`PATCH /session/:id/datasource`） |
+
+**默认均为 `false`（隐藏）**，嵌入宿主通常不需要展示；本仓库 demo 与完整 chatmsg 前台会显式开启。
+
+```vue
+<SessionPageView
+  :directory="directory"
+  :session-id="sessionId"
+  show-skill-picker
+  show-connector-picker
+  show-datasource-picker
+/>
+```
+
+独立使用 `PromptArea.View` 时传同名 props 即可；数据源切换若需写入会话系统提示，配合 `pickerSessionId` 与 `onDatasourceSwitchNotice`。
 
 ---
 
@@ -774,6 +800,7 @@ function onSubmit() {
 | 停止生成 | `sending`、`onAbort` |
 | 附件 | `pendingPromptFiles`、`onAddPromptFiles`、`onRemovePromptFile` |
 | 智能体 / 模型 | `pickerWorkspaceDirectory`、`pickerSelected*` |
+| 技能 / 连接器 / 数据源 | `showSkillPicker`、`showConnectorPicker`、`showDatasourcePicker` |
 | 内联触发器 | `inlineTriggers`、`inlinePopupSlot`、`onInlineSubmitPrompt` |
 | 权限请求 | `request`、`responding`、`onDecide` |
 | 快捷按钮 | `#footer` slot |
@@ -833,6 +860,9 @@ function onSubmit() {
 | `promptExtra` | `Component` | — | 发送按钮左侧扩展组件 |
 | `agents` | `AgentOption[]` | `undefined` | 可选智能体列表；`undefined` 时自动拉取 |
 | `providers` | `ProviderOption[]` | `undefined` | 可选模型列表；`undefined` 时自动拉取 |
+| `showSkillPicker` | `boolean` | `false` | 底部「技能」选择器 |
+| `showConnectorPicker` | `boolean` | `false` | 底部「连接器」选择器 |
+| `showDatasourcePicker` | `boolean` | `false` | 底部「数据源」选择器 |
 
 ### 内联命令
 
@@ -920,6 +950,11 @@ function onSubmit() {
 | `inlineTriggers` | `InlineTriggerSpec[]` | — | 内联触发器 |
 | `inlinePopupSlot` | `Component` | — | 内联弹窗组件 |
 | `onInlineSubmitPrompt` | `(payload: InlineTriggerSubmitResult) => void` | — | 内联直接提交回调 |
+| `showSkillPicker` | `boolean` | `false` | 底部「技能」选择器 |
+| `showConnectorPicker` | `boolean` | `false` | 底部「连接器」选择器 |
+| `showDatasourcePicker` | `boolean` | `false` | 底部「数据源」选择器 |
+| `pickerSessionId` | `() => string \| undefined` | — | 当前会话 ID（数据源切换等） |
+| `onDatasourceSwitchNotice` | `(notice: string) => void` | — | 切换数据源后插入系统提示 |
 
 ## APIref: PromptArea.View Slots
 
@@ -1136,6 +1171,7 @@ import type {
 
 | 功能 | 说明 | 宿主接入点 |
 |------|------|-----------|
+| **底部技能/连接器/数据源** | 输入栏可选扩展选择器，默认隐藏 | `showSkillPicker`、`showConnectorPicker`、`showDatasourcePicker` |
 | **会话中止回调** | 用户点击停止后同步通知宿主 | `onSessionAbort` |
 | **会话 idle 回调** | SSE 会话结束一轮执行后通知宿主 | `onSessionIdle` |
 | **数字分身 userId** | 请求头携带当前用户 ID | `userId` prop 或 `VITE_AGENTRT_USER_ID` |

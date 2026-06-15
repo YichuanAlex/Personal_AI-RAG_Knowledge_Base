@@ -71,6 +71,19 @@ export function computeTurnActivityStats(
     }
   }
 
+  if (stats.reasoningSeconds === 0) {
+    for (const msg of _messages) {
+      const created = msg.time?.created
+      const completed = msg.time?.completed
+      if (typeof created === "number" && typeof completed === "number" && completed > created) {
+        stats.reasoningSeconds = Math.max(
+          stats.reasoningSeconds,
+          Math.max(1, Math.ceil((completed - created) / 1000)),
+        )
+      }
+    }
+  }
+
   return stats
 }
 

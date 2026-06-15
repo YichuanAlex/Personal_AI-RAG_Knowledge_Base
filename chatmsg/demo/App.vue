@@ -35,6 +35,9 @@
         :show-content-area="true"
         :show-prompt-bar="true"
         :show-turn-actions="false"
+        show-skill-picker
+        show-connector-picker
+        show-datasource-picker
         user-id="1776648119377593"
         placeholder="随便问点什么..."
         :on-session-created="onSessionCreated"

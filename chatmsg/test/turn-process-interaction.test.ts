@@ -80,7 +80,7 @@ describe("turnProcessInteraction", () => {
     expect(hasActiveInteractiveToolInTurn([{ part: part as PartType }])).toBe(false)
   })
 
-  test("isPendingActionGroup routes running await_surface to action zone", () => {
+  test("isPendingActionGroup keeps await_surface in deliverable zone", () => {
     const part = {
       id: "p1",
       type: "tool",
@@ -95,10 +95,10 @@ describe("turnProcessInteraction", () => {
       message: { id: "m1", sessionID: "s1" },
       part,
     } as TimelineGroupEntry
-    expect(isPendingActionGroup(entry, makeStore(), "s1")).toBe(true)
+    expect(isPendingActionGroup(entry, makeStore(), "s1")).toBe(false)
   })
 
-  test("isPendingActionGroup keeps completed interactive tool in process zone", () => {
+  test("isPendingActionGroup keeps completed await_surface in process zone", () => {
     const part = {
       id: "p1",
       type: "tool",
@@ -134,7 +134,7 @@ describe("turnProcessInteraction", () => {
     expect(isPendingActionGroup(entry, makeStore(), "s1")).toBe(false)
   })
 
-  test("isPendingActionGroup detects store surface request", () => {
+  test("isPendingActionGroup keeps await_surface in deliverable zone even with store surface request", () => {
     const part = {
       id: "p1",
       type: "tool",
@@ -154,6 +154,6 @@ describe("turnProcessInteraction", () => {
         s1: [{ id: "sf1", sessionID: "s1", tool: { callID: "c1" } }],
       },
     })
-    expect(isPendingActionGroup(entry, store, "s1")).toBe(true)
+    expect(isPendingActionGroup(entry, store, "s1")).toBe(false)
   })
 })

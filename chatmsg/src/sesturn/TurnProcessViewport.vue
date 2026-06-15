@@ -1,6 +1,6 @@
 <template>
   <div
-    v-if="hasContent || working"
+    v-if="shouldShowViewport"
     data-component="turn-process-viewport"
     :data-collapsed="isCollapsed ? '' : undefined"
     :data-expanded="!isCollapsed ? '' : undefined"
@@ -8,6 +8,7 @@
     :data-user-pinned="userPinnedScroll ? '' : undefined"
     :data-awaiting-content="isAwaitingContent ? '' : undefined"
     :data-header-phase="headerPhase !== 'settled' ? headerPhase : undefined"
+    :data-has-process-errors="hasProcessErrors ? '' : undefined"
   >
     <div
       data-slot="turn-process-glass-surface"
@@ -25,7 +26,14 @@
         @click.stop="onPanelHeaderClick"
       >
         <span data-slot="turn-process-panel-header-leading" aria-hidden="true">
-          <span v-if="headerDotState === 'done'" data-slot="turn-process-panel-header-icon">
+          <span
+            v-if="showHeaderErrorIcon"
+            data-slot="turn-process-panel-header-icon"
+            data-tone="error"
+          >
+            <Icon name="circle-x" size="small" />
+          </span>
+          <span v-else-if="headerDotState === 'done'" data-slot="turn-process-panel-header-icon">
             <Icon name="brain" size="small" />
           </span>
           <span v-else data-slot="turn-process-panel-status-dot" :data-state="headerDotState" />
@@ -78,8 +86,11 @@ import { ProgrammaticScrollMark } from "../shared/scroll/ProgrammaticScrollMark"
 import Icon from "../widget/icon/Icon.vue"
 import { buildProcessCollapsedSummary } from "./turnActivitySummary"
 import type { ProcessHeaderPhase } from "./turnProcessHeader"
+import { hasDurableProcessParts } from "./turnProcessArchive"
 import { resolveProcessPanelExpanded } from "./turnProcessViewportState"
-import { turnProcessPinScrollKey } from "./turnProcessViewportContext"
+import { turnProcessPanelExpandedKey, turnProcessPinScrollKey } from "./turnProcessViewportContext"
+import type { ProcessPartErrorMap } from "./turnProcessPartErrorContext"
+import { turnProcessPartErrorKey } from "./turnProcessPartErrorContext"
 
 const props = defineProps<{
   working: boolean
@@ -87,11 +98,48 @@ const props = defineProps<{
   hasContent: boolean
   flatItems: { messageID: string; message: AssistantMessage; part: PartType }[]
   assistantMessages: AssistantMessage[]
+  seedPartErrors?: ProcessPartErrorMap
   headerPhase?: ProcessHeaderPhase
   headerSubtitle?: string
   headerDotActive?: boolean
   showHeaderSubtitleShimmer?: boolean
 }>()
+
+const registeredPartErrors = ref<ProcessPartErrorMap>({})
+
+const partErrors = computed<ProcessPartErrorMap>(() => ({
+  ...props.seedPartErrors,
+  ...registeredPartErrors.value,
+}))
+
+function registerPartError(partId: string, message: string) {
+  const trimmed = message.trim()
+  if (!partId || !trimmed) return
+  registeredPartErrors.value = { ...registeredPartErrors.value, [partId]: trimmed }
+}
+
+function unregisterPartError(partId: string) {
+  if (!partId || !registeredPartErrors.value[partId]) return
+  const next = { ...registeredPartErrors.value }
+  delete next[partId]
+  registeredPartErrors.value = next
+}
+
+provide(turnProcessPartErrorKey, {
+  partErrors,
+  registerPartError,
+  unregisterPartError,
+})
+
+const hasProcessErrors = computed(() => Object.keys(partErrors.value).length > 0)
+const showHeaderErrorIcon = computed(() => hasProcessErrors.value && !props.working)
+
+watch(
+  () => props.seedPartErrors,
+  () => {
+    registeredPartErrors.value = {}
+  },
+)
 
 const lang = useLanguage()
 const t = (k: string, params?: Record<string, string | number>) => lang.t(k, params)
@@ -105,6 +153,7 @@ function pinProcessScroll() {
 }
 
 provide(turnProcessPinScrollKey, pinProcessScroll)
+
 const scrollBottomThreshold = 24
 /** 取消 pin 的迟滞阈值：比 pin 阈值更宽松，防止在边界附近反复振荡 */
 const unpinThreshold = 48
@@ -120,6 +169,13 @@ let lastProgrammaticScrollTime = 0
 /** 流式进行中不收起，避免过渡语只在摘要条外可见 */
 const canCollapse = computed(() => props.processSettled && !props.working)
 const isCollapsed = computed(() => canCollapse.value && !userExpanded.value)
+const hasDurableFlatItems = computed(() => hasDurableProcessParts(props.flatItems))
+/** 结束后 reasoning 不再计入 hasContent，但 flatItems 仍应保留折叠条 */
+const shouldShowViewport = computed(
+  () => props.hasContent || props.working || hasDurableFlatItems.value,
+)
+const processPanelExpanded = computed(() => !isCollapsed.value)
+provide(turnProcessPanelExpandedKey, processPanelExpanded)
 /** 流式已开始但尚无过程步骤：仅展示标题行，不渲染空白内容区 */
 const isAwaitingContent = computed(() => props.working && !props.hasContent)
 

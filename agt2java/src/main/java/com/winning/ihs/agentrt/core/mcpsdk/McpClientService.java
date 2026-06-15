@@ -5,11 +5,11 @@ import org.slf4j.LoggerFactory;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.config.McpConfig;
 import com.winning.ihs.agentrt.core.shedule.McpReconnectManager;
-import com.winning.ihs.agentrt.core.bundle.BundleRuntime;
 import com.winning.ihs.agentrt.core.bundle.McpDgSpaceBootstrap;
 import com.winning.ihs.agentrt.base.utils.GlobalBus;
 import io.modelcontextprotocol.client.McpSyncClient;
 import io.modelcontextprotocol.spec.McpSchema;
+import com.winning.ihs.agentrt.mcp.server.BuiltinMcpToolBridge;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
@@ -255,6 +255,10 @@ public class McpClientService {
 
     /** 调用指定客户端的指定工具 — 含熔断器检查 + 超时保护，所有调用路径共享此保护 */
     public McpSchema.CallToolResult callTool(String clientName, String toolName, Map<String, Object> arguments) {
+        // 内置 MCP 进程内直连，保留会话凭据上下文
+        if (BuiltinMcpToolBridge.handles(clientName)) {
+            return BuiltinMcpToolBridge.callTool(clientName, toolName, arguments);
+        }
         // 1. 熔断器检查
         McpCircuitBreaker breaker = getCircuitBreaker(clientName);
         if (breaker != null && !breaker.allowCall()) {

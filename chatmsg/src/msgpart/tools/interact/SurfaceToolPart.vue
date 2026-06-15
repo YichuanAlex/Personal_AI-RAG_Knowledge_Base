@@ -1,14 +1,87 @@
 <template>
   <div data-component="surface-tool-part" class="flex flex-col gap-2">
     <!-- pending 状态：渲染 A2UI 表单 -->
-    <div v-if="isPending" ref="a2uiContainerRef" class="surface-tool-a2ui" :class="{ 'interact-form-expired': isExpired }"></div>
+    <div
+      v-if="isPending && !suppressProcessInlineShell"
+      ref="a2uiContainerRef"
+      class="surface-tool-a2ui"
+      :class="{ 'interact-form-expired': isExpired }"
+    ></div>
 
-    <!-- display_surface completed 状态：直接渲染 A2UI 展示表单，不需要 BasicTool 折叠触发器 -->
-    <div v-if="isDisplaySurfaceCompleted" ref="displayA2uiContainerRef" class="surface-tool-a2ui"></div>
+    <!-- display_surface：始终渲染 A2UI 容器；缺数据/部分失败时仍展示表单骨架与已有字段 -->
+    <div
+      v-if="displaySurfaceWarningMessage"
+      data-slot="display-surface-warning"
+      class="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900"
+    >
+      {{ displaySurfaceWarningMessage }}
+    </div>
+    <div
+      v-if="isDisplaySurfaceRenderable"
+      ref="displayA2uiContainerRef"
+      class="surface-tool-a2ui"
+    ></div>
 
-    <!-- 完成状态（非 display_surface） -->
+    <!-- 已回复 await_surface：常显答案卡片（与 ask_question 交付物样式一致） -->
+    <div
+      v-else-if="showAwaitSurfaceAnsweredCard"
+      data-component="ask-question-answered"
+      class="ask-question-answered"
+      :data-collapsed="surfaceAnsweredExpanded ? undefined : ''"
+    >
+      <button
+        type="button"
+        class="ask-question-answered__header"
+        :aria-expanded="surfaceAnsweredExpanded"
+        :aria-label="surfaceAnsweredExpanded ? collapseLabel : expandLabel"
+        @click="surfaceAnsweredExpanded = !surfaceAnsweredExpanded"
+      >
+        <span class="ask-question-answered__mark" aria-hidden="true">
+          <Icon name="circle-check" size="small" />
+        </span>
+        <div class="ask-question-answered__header-main">
+          <span class="ask-question-answered__badge">{{ answeredBadge }}</span>
+          <span class="ask-question-answered__meta">{{ surfaceAnsweredMeta }}</span>
+          <span
+            v-if="!surfaceAnsweredExpanded && surfaceAnsweredPreview"
+            class="ask-question-answered__preview"
+          >{{ surfaceAnsweredPreview }}</span>
+        </div>
+        <span class="ask-question-answered__chevron" aria-hidden="true">
+          <Icon name="chevron-down" size="small" />
+        </span>
+      </button>
+
+      <div
+        v-if="surfaceAnsweredExpanded && surfaceAnsweredView"
+        class="surface-answered-body"
+      >
+        <div
+          v-if="surfaceAnsweredView.statusLabel"
+          class="surface-answered-status"
+          :data-status="surfaceAnsweredView.status"
+        >
+          {{ surfaceAnsweredView.statusLabel }}
+        </div>
+        <ul v-if="surfaceAnsweredView.rows.length" class="ask-question-answered__list">
+          <li
+            v-for="row in surfaceAnsweredView.rows"
+            :key="row.key"
+            class="ask-question-answered__item"
+          >
+            <span class="ask-question-answered__question">{{ row.label }}</span>
+            <span
+              class="ask-question-answered__answer"
+              :class="{ 'is-error': row.key === 'message' && surfaceAnsweredView.status === 'failure' }"
+            >{{ row.value }}</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 完成状态（非 display_surface，或 display 拉取失败时回落工具条；过程区内 hideDetails 时） -->
     <BasicTool
-      v-if="showSurfaceToolBar"
+      v-else-if="showSurfaceToolBar"
       :status="props.status"
       :output="props.output"
       :error-message="props.errorMessage"
@@ -46,11 +119,16 @@
 <script setup lang="ts">
 import { computed, ref, onMounted, onUnmounted, watch, nextTick } from "vue"
 import { A2UI_ACTION_AGENT_RELY_ANSWER_KEY, type A2uiParamEntry } from "../../../shared/types/a2ui"
+import { formatAwaitSurfaceAnswerDisplay } from "../../../shared/a2ui/formatAwaitSurfaceAnswerDisplay"
 import { A2uiRender } from "../../../shared/a2ui/A2uiRender"
 import { A2uiDom } from "../../../shared/a2ui/A2uiDom"
+import { getSurfaceFormIdIssue, pickA2uiToolFormId } from "../../../shared/a2ui/surfaceToolFormId"
 import { SessionDataContext, isInteractFormExpired, type SurfaceRequest } from "../../../session/SessionDataContext"
+import { resolveSurfaceToolFormId } from "../../../sesturn/turnSurfaceErrors"
+import { injectProcessPartErrors } from "../../../sesturn/injectProcessPartErrors"
 import { useI18n } from "../../../widget/context"
 import BasicTool from "../shared/BasicTool.vue"
+import Icon from "../../../widget/icon/Icon.vue"
 
 const props = withDefaults(
   defineProps<{
@@ -79,10 +157,44 @@ const props = withDefaults(
 
 const { t } = useI18n()
 const data = SessionDataContext.use()
+const processPartErrors = injectProcessPartErrors()
+const processPartId = computed(() => {
+  const raw = props.metadata?.partID
+  return typeof raw === "string" && raw.trim() ? raw.trim() : undefined
+})
+
 const a2uiContainerRef = ref<HTMLElement | null>(null)
 const displayA2uiContainerRef = ref<HTMLElement | null>(null)
 let a2uiApp: any = null
 let displayA2uiApp: any = null
+
+function registerProcessPartError(message: string): boolean {
+  const id = processPartId.value
+  if (!id || !processPartErrors) return false
+  const trimmed = message.trim()
+  if (!trimmed) {
+    processPartErrors.unregisterPartError(id)
+    return true
+  }
+  processPartErrors.registerPartError(id, trimmed)
+  return true
+}
+
+function showContainerError(container: HTMLElement, message: string) {
+  if (registerProcessPartError(message)) {
+    container.replaceChildren()
+    return
+  }
+  container.replaceChildren()
+  container.appendChild(A2uiDom.createError(message))
+}
+
+/** display 型：非阻断警告，不卸载已渲染表单 */
+function warnDisplaySurface(message: string) {
+  const trimmed = message.trim()
+  if (!trimmed) return
+  displaySurfaceWarningMessage.value = trimmed
+}
 
 const iconName = computed(() => "bubble-5")
 
@@ -99,8 +211,10 @@ const pendingRequest = computed<SurfaceRequest | undefined>(() => {
   return undefined
 })
 
-/** 交互是否仍在等待用户操作（与 tool part status 解耦，因为 await_surface 的 tool 状态始终 completed） */
-const isPending = computed(() => Boolean(pendingRequest.value))
+/** 交互是否仍在等待用户操作（blocking await_surface；display_surface 不走此路径） */
+const isPending = computed(
+  () => !isDisplaySurface.value && Boolean(pendingRequest.value),
+)
 
 /** 表单是否已过期（存在比该表单更晚的用户消息，说明用户已跳过此表单） */
 const isExpired = computed(() => {
@@ -119,21 +233,109 @@ const hasToolError = computed(
   () => props.status === "error" || Boolean(props.errorMessage?.trim()),
 )
 
-const showSurfaceToolBar = computed(
-  () => !isDisplaySurface.value && (isCompleted.value || hasToolError.value),
+const surfaceToolPart = computed(() => ({
+  type: "tool" as const,
+  tool: props.tool,
+  input: props.input,
+  metadata: props.metadata,
+  state: { status: props.status },
+}))
+
+const formId = computed(() => resolveSurfaceToolFormId(surfaceToolPart.value as any, data.store))
+
+const surfaceFormIdIssue = computed(() => getSurfaceFormIdIssue(formId.value))
+
+function formatSurfaceFormIdError(): string {
+  const issue = surfaceFormIdIssue.value
+  if (!issue) return ""
+  if (issue === "missing") return t("ui.sessionTurn.surface.error.missing")
+  return t("ui.sessionTurn.surface.error.placeholder", { formId: formId.value ?? "unknown" })
+}
+
+const isDisplaySurface = computed(() => props.tool === "display_surface" || props.metadata?.redirectedMode === "display")
+const isDisplaySurfaceRenderable = computed(
+  () =>
+    isDisplaySurface.value &&
+    (props.status === "completed" || props.status === "running" || props.status === "pending"),
+)
+const displaySurfaceWarningMessage = ref("")
+
+/** 仅 await_surface：读取 createActionCallback 写入的专用 rely 键（见 A2uiRender.buildActionReplyAnswers） */
+const awaitSurfaceAgentRelyText = computed(() => {
+  if (props.tool !== "await_surface") return ""
+  const answers = props.metadata?.answers
+  if (!answers || typeof answers !== "object" || Array.isArray(answers)) return ""
+  const raw = (answers as Record<string, unknown>)[A2UI_ACTION_AGENT_RELY_ANSWER_KEY]
+  if (!Array.isArray(raw) || raw.length === 0) return ""
+  return raw.map((s) => String(s)).join("\n")
+})
+
+const showAwaitSurfaceAnsweredCard = computed(
+  () =>
+    props.tool === "await_surface" &&
+    isCompleted.value &&
+    !props.hideDetails &&
+    !hasToolError.value &&
+    !isDisplaySurface.value,
 )
 
-// formId：tool input 优先；interact.asked 常早于 running input 到达，需读 payload
-const formId = computed(() => {
-  if (props.tool !== "await_surface" && props.tool !== "display_surface") return undefined
-  const fromInput = (props.input?.formId ?? props.input?.surfaceId) as string | undefined
-  if (typeof fromInput === "string" && fromInput.trim()) return fromInput.trim()
-  const fromPayload = pendingRequest.value?.payload?.formId
-  if (typeof fromPayload === "string" && fromPayload.trim()) return fromPayload.trim()
-  const fromMeta = props.metadata?.surfaceId
-  if (typeof fromMeta === "string" && fromMeta.trim()) return fromMeta.trim()
-  return undefined
+const showSurfaceToolBar = computed(
+  () => {
+    if (showAwaitSurfaceAnsweredCard.value) return false
+    if (isDisplaySurface.value) return false
+    return isCompleted.value || hasToolError.value
+  },
+)
+
+const surfaceAnsweredExpanded = ref(true)
+
+const expandLabel = computed(() => t("ui.tool.askQuestion.expand"))
+const collapseLabel = computed(() => t("ui.tool.askQuestion.collapse"))
+const answeredBadge = computed(() => t("ui.tool.askQuestion.badgeAnswered"))
+
+const surfaceAnsweredMeta = computed(() => {
+  const header = props.input?.header || props.metadata?.header
+  if (typeof header === "string" && header.trim()) return header.trim()
+  return t("ui.tool.awaitSurface")
 })
+
+const surfaceAnsweredView = computed(() =>
+  formatAwaitSurfaceAnswerDisplay({
+    answers:
+      props.metadata?.answers && typeof props.metadata.answers === "object" && !Array.isArray(props.metadata.answers)
+        ? (props.metadata.answers as Record<string, unknown>)
+        : undefined,
+    output: props.output,
+  }),
+)
+
+const surfaceAnsweredPreview = computed(() => {
+  const preview = surfaceAnsweredView.value?.preview?.trim()
+  if (!preview) return undefined
+  return preview.length > 80 ? `${preview.slice(0, 80)}…` : preview
+})
+
+const activeProcessError = computed(() => {
+  if (hasToolError.value && props.errorMessage?.trim()) return props.errorMessage.trim()
+  const idErr = formatSurfaceFormIdError()
+  if (idErr) return idErr
+  if (isDisplaySurface.value) return ""
+  return displaySurfaceWarningMessage.value.trim()
+})
+
+const suppressProcessInlineShell = computed(
+  () => Boolean(processPartErrors) && Boolean(activeProcessError.value),
+)
+
+watch(
+  activeProcessError,
+  (msg) => {
+    if (!processPartErrors || !processPartId.value) return
+    if (msg) registerProcessPartError(msg)
+    else processPartErrors.unregisterPartError(processPartId.value)
+  },
+  { immediate: true },
+)
 
 function resolveToolInitialData(): Record<string, unknown> {
   const fromPayload = (pendingRequest.value?.payload?.data ?? {}) as Record<string, unknown>
@@ -151,9 +353,6 @@ function templateFetchOptions(): { agent?: string } {
   return sessionAgent.value ? { agent: sessionAgent.value } : {}
 }
 
-const isDisplaySurface = computed(() => props.tool === "display_surface" || props.metadata?.redirectedMode === "display")
-const isDisplaySurfaceCompleted = computed(() => isDisplaySurface.value && props.status === "completed")
-
 const questions = computed(() => {
   if (props.tool === "question") {
     return (props.input?.questions ?? []) as Array<{ question: string; header: string; options: Array<{ label: string; description: string }> }>
@@ -164,16 +363,6 @@ const questions = computed(() => {
 const hasAnswers = computed(() => {
   const answers = props.metadata?.answers
   return Array.isArray(answers) && answers.length > 0
-})
-
-/** 仅 await_surface：读取 createActionCallback 写入的专用 rely 键（见 A2uiRender.buildActionReplyAnswers） */
-const awaitSurfaceAgentRelyText = computed(() => {
-  if (props.tool !== "await_surface") return ""
-  const answers = props.metadata?.answers
-  if (!answers || typeof answers !== "object" || Array.isArray(answers)) return ""
-  const raw = (answers as Record<string, unknown>)[A2UI_ACTION_AGENT_RELY_ANSWER_KEY]
-  if (!Array.isArray(raw) || raw.length === 0) return ""
-  return raw.map((s) => String(s)).join("\n")
 })
 
 function formatAnswer(q: any, i: number): string {
@@ -217,20 +406,33 @@ const triggerInfo = computed(() => {
 
 async function renderA2uiForm() {
   const container = a2uiContainerRef.value
-  if (!container || !formId.value || !isPending.value) return
+  if (!container || !isPending.value) return
+
+  const syncErr = formatSurfaceFormIdError()
+  if (syncErr) {
+    showContainerError(container, syncErr)
+    return
+  }
 
   const fid = formId.value
+  if (!fid) return
 
   // 1. fetch template
   let template: { formId: string; bundleId: string | null; content: any } | null = null
   try {
     template = await A2uiRender.fetchFormTemplate(fid, templateFetchOptions())
   } catch (err) {
-    container.appendChild(A2uiDom.createError(`A2UI 表单 '${fid}' 拉取失败: ${(err as Error).message}`))
+    showContainerError(
+      container,
+      t("ui.sessionTurn.surface.error.fetchFailed", {
+        formId: fid,
+        detail: (err as Error).message,
+      }),
+    )
     return
   }
   if (!template || !template.content) {
-    container.appendChild(A2uiDom.createError(`A2UI 表单 '${fid}' 不存在`))
+    showContainerError(container, t("ui.sessionTurn.surface.error.notFound", { formId: fid }))
     return
   }
 
@@ -374,32 +576,95 @@ function cleanupDisplayA2ui() {
   }
 }
 
-// ── display_surface A2UI 渲染逻辑 ──
+function supplementSessionCtxFromToolData(
+  container: HTMLElement,
+  toolData: Record<string, unknown>,
+) {
+  const sessionCtx = (container as any).__a2ui_session_ctx as Record<string, unknown> | undefined
+  if (!toolData || !sessionCtx) return
+  for (const [k, v] of Object.entries(toolData)) {
+    const current = sessionCtx[k]
+    if (v != null && String(v).trim() && (current == null || String(current).trim() === "")) {
+      sessionCtx[k] = v
+    }
+  }
+  ;(container as any).__a2ui_session_ctx = sessionCtx
+}
+
+function applyLoadEventDataModel(container: HTMLElement) {
+  const loadEventData = (container as any).__a2ui_load_event_data
+  if (!loadEventData?.data || typeof loadEventData.data !== "object") return
+  if (loadEventData.code !== 20000) {
+    warnDisplaySurface(
+      t("ui.sessionTurn.surface.error.loadPartial", {
+        code: String(loadEventData.code ?? "unknown"),
+      }),
+    )
+  }
+  const surfaceId = container.getAttribute("data-a2ui-surface-id") ?? ""
+  if (!surfaceId) return
+  try {
+    const processor = (container as any).__a2ui_processor
+    if (!processor?.processMessages) return
+    for (const [path, value] of Object.entries(loadEventData.data as Record<string, unknown>)) {
+      processor.processMessages([{ version: "v0.9", updateDataModel: { surfaceId, path, value } }])
+    }
+  } catch {
+    // 部分字段写入失败不影响整体展示
+  }
+}
+
+function resolveDisplayFormId(): string | undefined {
+  const primary = formId.value
+  if (primary && !getSurfaceFormIdIssue(primary)) return primary
+  const fallback = pickA2uiToolFormId(
+    props.input?.formId as string | undefined,
+    (props.input?.surfaceId as string | undefined)
+      ?? (props.metadata?.resolvedSurfaceId as string | undefined)
+      ?? (props.metadata?.surfaceId as string | undefined),
+  )
+  if (fallback && !getSurfaceFormIdIssue(fallback)) return fallback
+  return primary ?? fallback
+}
+
+// ── display_surface A2UI 渲染逻辑（best-effort：缺字段仍展示表单） ──
 
 async function renderDisplayA2uiForm() {
   const container = displayA2uiContainerRef.value
-  if (!container || !formId.value) return
+  if (!container) return
 
-  const fid = formId.value
+  displaySurfaceWarningMessage.value = ""
 
-  // 1. fetch template
+  const syncErr = formatSurfaceFormIdError()
+  if (syncErr) warnDisplaySurface(syncErr)
+
+  const fid = resolveDisplayFormId()
+  if (!fid) {
+    showContainerError(container, t("ui.sessionTurn.surface.error.missing"))
+    return
+  }
+
   let template: { formId: string; bundleId: string | null; content: any } | null = null
   try {
     template = await A2uiRender.fetchFormTemplate(fid, templateFetchOptions())
   } catch (err) {
-    container.appendChild(A2uiDom.createError(`A2UI 表单 '${fid}' 拉取失败: ${(err as Error).message}`))
+    showContainerError(
+      container,
+      t("ui.sessionTurn.surface.error.fetchFailed", {
+        formId: fid,
+        detail: (err as Error).message,
+      }),
+    )
     return
   }
-  if (!template || !template.content) {
-    container.appendChild(A2uiDom.createError(`A2UI 表单 '${fid}' 不存在`))
+  if (!template?.content) {
+    showContainerError(container, t("ui.sessionTurn.surface.error.notFound", { formId: fid }))
     return
   }
 
-  // 2. merge data
-  const initialData = (props.input?.data ?? {}) as Record<string, unknown>
+  const initialData = resolveToolInitialData()
   const merged = A2uiRender.mergeFormData(template.content, initialData)
 
-  // 3. setup DOM attrs
   const escapedData = JSON.stringify(merged)
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
@@ -411,125 +676,127 @@ async function renderDisplayA2uiForm() {
   container.setAttribute("data-a2ui-template-mode", "remote-form")
   container.classList.add("markdown-a2ui-container")
 
-  // 4. resolve surfaceId
   const tmplSurfaceId = typeof (template.content as any)?.surfaceId === "string"
     ? (template.content as any).surfaceId.trim()
     : ""
   if (tmplSurfaceId) {
     container.setAttribute("data-a2ui-surface-id", tmplSurfaceId)
   } else {
-    const sid = (props.input?.surfaceId as string) ?? fid
+    const sid =
+      (props.input?.surfaceId as string) ??
+      (props.metadata?.resolvedSurfaceId as string) ??
+      pendingRequest.value?.surfaceId ??
+      fid
     container.setAttribute("data-a2ui-surface-id", sid)
   }
 
-  // 5. setup sessionCtx + businessParams
   const sessionCtxParamEntries = A2uiRender.extractSessionCtxParams(template.content)
   const inputParams = A2uiRender.extractInputParams(template.content)
   const hasSessionCtxParams = Boolean(sessionCtxParamEntries && sessionCtxParamEntries.length > 0)
   const hasInputParams = Boolean(inputParams && inputParams.length > 0)
-  if (hasSessionCtxParams || hasInputParams) {
-    ;(container as any).__a2ui_raw_template = template.content
-    ;(container as any).__a2ui_session_ctx = A2uiRender.buildSessionCtxFromAgentrt(sessionCtxParamEntries)
-    ;(container as any).__a2ui_business_params = {}
-    if (hasInputParams && inputParams) {
-      try {
-        ;(container as any).__a2ui_business_params = await A2uiRender.buildBusinessParamsViaReasoning(
-          inputParams,
-          fid,
-        )
-      } catch (err) {
-        console.warn(`[A2UI] businessParams reasoning failed for form '${fid}': ${(err as Error).message}`)
-        ;(container as any).__a2ui_business_params = {}
-      }
+  ;(container as any).__a2ui_raw_template = template.content
+  ;(container as any).__a2ui_session_ctx = hasSessionCtxParams
+    ? A2uiRender.buildSessionCtxFromAgentrt(sessionCtxParamEntries)
+    : {}
+  ;(container as any).__a2ui_business_params = {}
+  if (hasInputParams && inputParams) {
+    try {
+      ;(container as any).__a2ui_business_params = await A2uiRender.buildBusinessParamsViaReasoning(
+        inputParams,
+        fid,
+      )
+    } catch (err) {
+      console.warn(`[A2UI] businessParams reasoning failed for form '${fid}': ${(err as Error).message}`)
+      warnDisplaySurface(
+        t("ui.sessionTurn.surface.error.businessParamsFailed", {
+          detail: (err as Error).message,
+        }),
+      )
     }
-  } else {
-    ;(container as any).__a2ui_raw_template = template.content
-    ;(container as any).__a2ui_session_ctx = {}
-    ;(container as any).__a2ui_business_params = {}
   }
 
-  // 5b. loadEventHandler.url 数据加载
+  supplementSessionCtxFromToolData(container, initialData)
+
   const loadUrl = A2uiRender.extractLoadEventUrl(template.content)
-  if (loadUrl && !hasInputParams) {
+  if (loadUrl) {
     const sessionCtx = (container as any).__a2ui_session_ctx ?? {}
     try {
       ;(container as any).__a2ui_load_event_data = await A2uiRender.fetchLoadEventData(loadUrl, sessionCtx)
     } catch (err) {
       console.warn(`[A2UI] loadEventHandler fetch failed for form '${fid}': ${(err as Error).message}`)
+      warnDisplaySurface(
+        t("ui.sessionTurn.surface.error.loadFailed", {
+          detail: (err as Error).message,
+        }),
+      )
     }
   }
 
-  // 6. add loading spinner
   A2uiDom.ensureLoadingSpinner(container)
 
-  // 6.5. 存储 a2uiParams 和 agentData 到 container，供 renderContainer 内部 onSurfaceCreated/onSurfaceUpdated 回调使用
   const a2uiParamsListPreRender = A2uiRender.extractA2uiParams(template.content)
+  const a2uiParamsFromInteractPayloadPreRender = (pendingRequest.value?.payload?.a2uiParams ?? []) as A2uiParamEntry[]
   const a2uiParamsFromToolInputPreRender = (props.input?.a2uiParams ?? []) as A2uiParamEntry[]
-  const a2uiParamsFromPayloadPreRender = a2uiParamsFromToolInputPreRender
-  const mergedA2uiParamsPreRender = (a2uiParamsListPreRender && a2uiParamsListPreRender.length > 0) ? a2uiParamsListPreRender : a2uiParamsFromPayloadPreRender
-  const agentDataPreRender = (props.input?.data ?? {}) as Record<string, unknown>
+  const a2uiParamsFromPayloadPreRender = a2uiParamsFromInteractPayloadPreRender.length > 0
+    ? a2uiParamsFromInteractPayloadPreRender
+    : a2uiParamsFromToolInputPreRender
+  const mergedA2uiParamsPreRender = (a2uiParamsListPreRender && a2uiParamsListPreRender.length > 0)
+    ? a2uiParamsListPreRender
+    : a2uiParamsFromPayloadPreRender
+  const agentDataPreRender = initialData
   ;(container as any).__a2ui_agent_data = agentDataPreRender
   ;(container as any).__a2ui_payload_a2uiParams = a2uiParamsFromPayloadPreRender
 
-  // 7. render (display_surface)
   await A2uiRender.renderContainer(container)
 
-  // 7b. 将 loadEventHandler 加载的数据写入 data model
-  const loadEventData = (container as any).__a2ui_load_event_data
-  if (loadEventData?.data && typeof loadEventData.data === "object") {
-    const surfaceId = container.getAttribute("data-a2ui-surface-id") ?? ""
-    if (surfaceId && loadEventData.code === 20000) {
-      try {
-        const processor = (container as any).__a2ui_processor
-        if (processor?.processMessages) {
-          for (const [path, value] of Object.entries(loadEventData.data as Record<string, unknown>)) {
-            processor.processMessages([{ version: "v0.9", updateDataModel: { surfaceId, path, value } }])
-          }
-        }
-      } catch {
-        // 更新失败不影响主流程
-      }
-    }
-  }
+  applyLoadEventDataModel(container)
 
-  // 7c. a2uiParams 推理填充（直接调用，onSurfaceCreated 回调由 renderContainer 内部处理）
   if (mergedA2uiParamsPreRender.length > 0) {
     const sid = container.getAttribute("data-a2ui-surface-id") ?? ""
     const processor = (container as any).__a2ui_processor
     if (sid && processor?.processMessages) {
       A2uiRender.applyA2uiParamsFromAgentData(processor, sid, mergedA2uiParamsPreRender, agentDataPreRender)
+      setTimeout(() => {
+        if (processor?.processMessages) {
+          A2uiRender.applyA2uiParamsFromAgentData(processor, sid, mergedA2uiParamsPreRender, agentDataPreRender)
+          applyLoadEventDataModel(container)
+        }
+      }, 2000)
     }
   }
 
-  // 8. track Vue app for cleanup
   displayA2uiApp = (container as any).__a2ui_app
 }
 
 onMounted(() => {
-  if (isPending.value && formId.value) {
+  if (isPending.value) {
     nextTick(() => renderA2uiForm())
   }
-  if (isDisplaySurfaceCompleted.value && formId.value) {
+  if (isDisplaySurfaceRenderable.value) {
     nextTick(() => renderDisplayA2uiForm())
   }
 })
 
-watch([isPending, formId], ([pending, fid]) => {
-  if (pending && fid) {
+watch([isPending, formId], ([pending]) => {
+  if (pending) {
     cleanupA2ui()
     nextTick(() => renderA2uiForm())
-  } else if (!pending) {
+  } else {
     cleanupA2ui()
   }
 })
 
-watch(isDisplaySurfaceCompleted, (completed) => {
-  if (completed && formId.value) {
+watch(isDisplaySurfaceRenderable, (renderable) => {
+  if (renderable) {
+    displaySurfaceWarningMessage.value = ""
     nextTick(() => renderDisplayA2uiForm())
   }
 })
 
 onUnmounted(() => {
+  if (processPartId.value && processPartErrors) {
+    processPartErrors.unregisterPartError(processPartId.value)
+  }
   cleanupA2ui()
   cleanupDisplayA2ui()
 })

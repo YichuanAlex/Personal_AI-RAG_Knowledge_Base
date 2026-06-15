@@ -743,6 +743,9 @@ watch(
         :reasoningDisplay="props.reasoningDisplay"
         :inlineTriggers="props.inlineTriggers"
         :inlinePopupSlot="props.inlinePopupSlot"
+        :showSkillPicker="props.showSkillPicker"
+        :showConnectorPicker="props.showConnectorPicker"
+        :showDatasourcePicker="props.showDatasourcePicker"
         @shortcut-click="(s) => emit('shortcutClick', s)"
       />
       <div

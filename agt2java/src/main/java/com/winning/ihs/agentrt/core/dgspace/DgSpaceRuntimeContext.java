@@ -98,6 +98,36 @@ public final class DgSpaceRuntimeContext {
         return List.copyOf(roots);
     }
 
+    /** 按 AgentInfo 解析 bundle 引用（system + agent 或 doppel 分身）。 */
+    public static List<BundleRef> resolveBundleRefsForAgentInfo(AgentInfo agent, String userId) {
+        if (agent == null) {
+            return resolveBundleRefs(null, null, null);
+        }
+        if (AvatarHelper.isAvatar(agent)) {
+            Map<String, Object> meta = AvatarHelper.avatarMeta(agent);
+            String avatarId = null;
+            String resolvedUserId = userId;
+            if (meta != null) {
+                Object instanceId = meta.get("instanceId");
+                if (instanceId == null) {
+                    instanceId = meta.get("avatarDir");
+                }
+                if (instanceId instanceof String s && !s.isBlank()) {
+                    avatarId = s.trim();
+                }
+                Object metaUserId = meta.get("userId");
+                if (metaUserId instanceof String s && !s.isBlank()) {
+                    resolvedUserId = s.trim();
+                }
+            }
+            String userCode = resolvedUserId != null && !resolvedUserId.isBlank()
+                    ? DgSpaceUserResolver.resolveUserCode(resolvedUserId)
+                    : null;
+            return resolveBundleRefs(null, userCode, avatarId);
+        }
+        return resolveBundleRefsForAgent(agent);
+    }
+
     /** 按 AgentInfo 解析 bundle 引用（system + 该 agent 的 .agent）。 */
     public static List<BundleRef> resolveBundleRefsForAgent(AgentInfo agent) {
         if (agent == null) {

@@ -91,6 +91,24 @@ public final class DbHealthService {
         return fresh;
     }
 
+    public static HealthEntry probeWithConfig(
+            String scopeKey,
+            String dsName,
+            DatasourceConfig cfg,
+            boolean force) {
+        ensureStarted();
+        if (cfg == null || dsName == null || dsName.isBlank()) {
+            return HealthEntry.unknown();
+        }
+        String poolKey = scopeKey + ":" + dsName;
+        if (force) {
+            DbConnectionPool.evict(poolKey);
+        }
+        HealthEntry fresh = doProbeConfig(cfg, poolKey);
+        CACHE.put(poolKey, fresh);
+        return fresh;
+    }
+
     public static String cachedBadge(String dsName) {
         DbScopeResult scope = DbScopeResolver.resolveForRequest();
         if (scope == null || dsName == null) {
@@ -157,6 +175,13 @@ public final class DbHealthService {
 
     private static HealthEntry doProbe(DbScopeResult scope, String dsName, String poolKey) {
         DatasourceConfig cfg = scope.datasources().get(dsName);
+        return doProbeConfig(cfg, poolKey);
+    }
+
+    private static HealthEntry doProbeConfig(DatasourceConfig cfg, String poolKey) {
+        if (cfg == null) {
+            return HealthEntry.unknown();
+        }
         DbDialect.Type dialect = DbDialect.detect(cfg);
         long start = System.currentTimeMillis();
         try {
