@@ -478,20 +478,10 @@ export function shouldShowTodosToolInTimeline(
   part?: ToolPart,
 ): boolean {
   if (part?.tool === "todo_add" && todosFromTodowritePart(part).length === 0) return false
+  // 待办清单统一由 Dock 展示；消息流 todo_add 不在会话时间线/过程视口渲染
+  if (part?.tool === "todo_add") return false
   if (!sessionID) return true
   if (!messageID || !partID) return true
-
-  if (part?.tool === "todo_add") {
-    const msg = (store.message[sessionID] ?? []).find((m) => m.id === messageID) as
-      | { agent?: string }
-      | undefined
-    if (msg?.agent === "plan") return false
-
-    const live = getSessionTodosForUi(store, sessionID)
-    if (live.length > 0) return false
-    const partTodos = todosFromTodowritePart(part)
-    if (partTodos.length > 0 && isPlanTodowritePart(part, partTodos)) return false
-  }
 
   const todos = part ? todosFromTodowritePart(part) : []
   const persisted = persistedTodosBySession[sessionID]
