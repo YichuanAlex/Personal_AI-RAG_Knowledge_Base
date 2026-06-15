@@ -1,0 +1,45 @@
+package com.winning.ihs.agentrt.tools.mcp;
+
+import com.winning.ihs.agentrt.core.config.AgentRTProp;
+import com.winning.ihs.agentrt.core.mcpsdk.McpClientService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.ai.tool.annotation.Tool;
+import org.springframework.ai.tool.annotation.ToolParam;
+
+/** MCP 工具帮助 — 按需返回 inputSchema、required、exampleArguments */
+public class McpHelpTool {
+
+    private static final Logger log = LoggerFactory.getLogger(McpHelpTool.class);
+
+    public static volatile McpHelpTool INSTANCE;
+
+    public McpHelpTool() {
+        INSTANCE = this;
+    }
+
+    private static final String PROMPT_EN =
+            "Get detailed help for an MCP tool by tool_key: description, inputSchema, required fields, exampleArguments.\n"
+                    + "Use after tool_search and before mcp_call when parameters are unclear.";
+
+    private static final String PROMPT_ZH =
+            "按 tool_key 获取 MCP 工具详情：description、inputSchema、必填项、exampleArguments。\n"
+                    + "在 tool_search 之后、mcp_call 之前参数不清楚时使用。";
+
+    public static String prompt() {
+        return AgentRTProp.INSTANCE.isZh() ? PROMPT_ZH : PROMPT_EN;
+    }
+
+    @Tool(name = "mcp_help", description = "Get MCP tool help (inputSchema, required, exampleArguments) by tool_key from tool_search")
+    public String mcpHelp(
+            @ToolParam(description = "tool_key from tool_search") String tool_key) {
+        log.debug("mcp_help tool_key={}", tool_key);
+        if (tool_key == null || tool_key.isBlank()) {
+            return "Error: 'tool_key' parameter is required.";
+        }
+        if (McpClientService.INSTANCE == null) {
+            return "Error: MCP client service not initialized.";
+        }
+        return McpClientService.INSTANCE.help(tool_key);
+    }
+}

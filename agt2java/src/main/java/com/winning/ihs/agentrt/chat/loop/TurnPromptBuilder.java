@@ -3,16 +3,23 @@ package com.winning.ihs.agentrt.chat.loop;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.winning.ihs.agentrt.base.model.Memory;
+import com.winning.ihs.agentrt.base.model.MessageInfo;
+import com.winning.ihs.agentrt.base.model.MessagePart;
+import com.winning.ihs.agentrt.base.model.Session;
 import com.winning.ihs.agentrt.base.service.MemoryService;
 import com.winning.ihs.agentrt.base.service.MessageService;
+import com.winning.ihs.agentrt.base.service.SessionService;
 import com.winning.ihs.agentrt.base.server.RequestCtx;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
+import com.winning.ihs.agentrt.core.agents.AgentInfo;
 import com.winning.ihs.agentrt.chat.core.SystemPromptBuilder;
+import com.winning.ihs.agentrt.core.config.AgentRTProp;
+import com.winning.ihs.agentrt.core.config.MemoryConfig;
+import com.winning.ihs.agentrt.core.memory.MemoryWorkspaceScope;
 import com.winning.ihs.agentrt.msg.convert.MessageConverter;
 import com.winning.ihs.agentrt.msg.core.ChatMessage;
 import com.winning.ihs.agentrt.msg.core.ChatMsgType;
-import com.winning.ihs.agentrt.base.model.MessageInfo;
-import com.winning.ihs.agentrt.base.model.MessagePart;
 import com.winning.ihs.agentrt.msg.core.MsgPartType;
 
 import org.springframework.ai.chat.messages.Message;
@@ -33,21 +40,23 @@ public class TurnPromptBuilder {
     public static PromptBuildResult build(List<String> systemSegments,
                                           List<ChatMessage> promptMsgs,
                                           String sessionId, int step,
-                                          String modelId, String extraSystemPrompt) {
+                                          String modelId, String extraSystemPrompt,
+                                          AgentInfo agent) {
         List<Message> aiMessages = new ArrayList<>();
 
-        // System segments
+        // Build system content baseline (for agent priority filtering)
+        StringBuilder systemContentBuilder = new StringBuilder();
         for (String segment : systemSegments) {
             if (segment != null && !segment.isBlank()) {
                 aiMessages.add(new SystemMessage(segment));
+                systemContentBuilder.append(segment).append("\n");
             }
         }
         aiMessages.addAll(MessageConverter.toModelMessages(promptMsgs));
 
         // Memory preload (step 1 only)
-        AgentRTProp props = AgentRTProp.INSTANCE;
-        if (step == 1 && props.getMemory().isEnabled() && props.getMemory().getPreload().isEnabled()) {
-            String preloadText = loadMemoryPreload(sessionId);
+        if (step == 1) {
+            String preloadText = loadMemoryPreload(sessionId, systemContentBuilder.toString());
             log.info("Memory preload result: length={}, content={}", preloadText != null ? preloadText.length() : 0,
                 preloadText != null && preloadText.length() > 200 ? preloadText.substring(0, 200) + "..." : preloadText);
             if (preloadText != null && !preloadText.isEmpty()) {
@@ -57,7 +66,7 @@ public class TurnPromptBuilder {
 
         // Reminders
         if (step > 1 && step % 5 == 0) {
-            String reminder = SystemPromptBuilder.buildReminder(modelId);
+            String reminder = SystemPromptBuilder.buildReminder(modelId, agent);
             aiMessages.add(new SystemMessage(reminder));
         }
 
@@ -140,19 +149,82 @@ public class TurnPromptBuilder {
         return "";
     }
 
-    private static String loadMemoryPreload(String sessionId) {
+    private static String loadMemoryPreload(String sessionId, String baseline) {
+        if (MemoryService.INSTANCE == null) return "";
+        MemoryConfig cfg = AgentRTProp.INSTANCE.getMemory();
+        if (!cfg.isEnabled() || !cfg.getPreload().isEnabled()) return "";
+
+        String userId = RequestCtx.currentUserId();
+        if (userId == null) return "";
+
+        Session session = SessionService.INSTANCE != null ? SessionService.INSTANCE.getById(sessionId) : null;
+        String sessionDirectory = session != null ? session.getDirectory() : null;
+        String scope = MemoryWorkspaceScope.resolve(null, sessionDirectory);
+
+        // Pin
+        List<Memory> pins = MemoryService.INSTANCE.loadPin(userId);
+        // 智能体/分身优先级过滤
+        boolean hasIdentity = baselineContains(baseline, "identity", "身份", "角色");
+        boolean hasPreference = baselineContains(baseline, "preference", "偏好", "风格");
+        pins = pins.stream()
+            .filter(m -> !(hasIdentity && "IDENTITY".equals(m.getMemoryType())))
+            .filter(m -> !(hasPreference && "PREFERENCE".equals(m.getMemoryType())))
+            .toList();
+
+        // Preload
+        String userQuery = extractLastUserQuery(sessionId);
+        List<Memory> recalls = MemoryService.INSTANCE.loadForPreload(userId, scope, userQuery);
+
+        return formatMemoryPreload(pins, recalls);
+    }
+
+    private static boolean baselineContains(String baseline, String... keywords) {
+        if (baseline == null) return false;
+        String lower = baseline.toLowerCase();
+        for (String kw : keywords) {
+            if (lower.contains(kw.toLowerCase())) return true;
+        }
+        return false;
+    }
+
+    private static String formatMemoryPreload(List<Memory> pins, List<Memory> recalls) {
+        StringBuilder sb = new StringBuilder();
+        sb.append("\n<memory_preload>\n");
+        if (!pins.isEmpty()) {
+            sb.append("  <pin>\n");
+            for (Memory p : pins) {
+                String tag = p.getMemoryType().toLowerCase();
+                sb.append("    <").append(tag).append(">")
+                  .append(p.getContent())
+                  .append("</").append(tag).append(">\n");
+            }
+            sb.append("  </pin>\n");
+        }
+        if (!recalls.isEmpty()) {
+            sb.append("  <recall>\n");
+            for (Memory r : recalls) {
+                String tag = r.getMemoryType().toLowerCase();
+                sb.append("    <").append(tag).append(">")
+                  .append(r.getContent())
+                  .append("</").append(tag).append(">\n");
+            }
+            sb.append("  </recall>\n");
+        }
+        sb.append("</memory_preload>\n");
+        return sb.toString();
+    }
+
+    private static String extractLastUserQuery(String sessionId) {
+        if (MessageService.INSTANCE == null || sessionId == null) return "";
         List<ChatMessage> msgs = MessageService.INSTANCE.getMessages(sessionId);
-        String userQuery = "";
+        if (msgs == null) return "";
         for (int i = msgs.size() - 1; i >= 0; i--) {
             ChatMessage msg = msgs.get(i);
             if (msg == null || msg.getInfo() == null) continue;
             if (msg.getInfo().getMessageType() != ChatMsgType.USER) continue;
-            userQuery = textFromMessage(msg);
-            if (!userQuery.isBlank()) break;
+            String text = textFromMessage(msg);
+            if (!text.isBlank()) return text;
         }
-        if (userQuery.isEmpty()) return "";
-        String userId = RequestCtx.currentUserId();
-        if (userId == null) userId = "usr_default";
-        return MemoryService.INSTANCE.loadPreload(sessionId, userQuery, userId);
+        return "";
     }
 }

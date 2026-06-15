@@ -143,10 +143,10 @@ h1{text-align:center;font-size:22px;margin-bottom:4px;color:#1a1a2e}
 <div class="flow-arrow"><div class="flow-arrow-inner"><span><span class="arrow-down">▼</span> <span class="write-flow">三路候选集各带分数 → L5 多路合并去重</span></span></div></div>
 
 <!-- L5 合并 -->
-<div class="layer l6">
+<div class="layer l5">
   <div class="layer-header">L5 · 合并去重 <span class="lbl">L5MergeStrategy — 跨路去重 + 分数融合</span></div>
   <div class="group">
-    <div class="canvas-wrap"><canvas id="c6" width="740" height="210"></canvas><div class="canvas-label">L5 Dedup & Fusion</div></div>
+    <div class="canvas-wrap"><canvas id="c5" width="740" height="210"></canvas><div class="canvas-label">L5 Dedup & Fusion</div></div>
     <div class="anim-desc">同 docId 多条 → 保留最高分；异路分数线性融合：finalScore = α·向量 + β·BM25 + γ·字段</div>
   </div>
 </div>
@@ -154,10 +154,10 @@ h1{text-align:center;font-size:22px;margin-bottom:4px;color:#1a1a2e}
 <div class="flow-arrow"><div class="flow-arrow-inner"><span><span class="arrow-down">▼</span> <span class="write-flow">合并融合后 → L6 重排序（可选）</span></span></div></div>
 
 <!-- L6 重排 -->
-<div class="layer l7">
+<div class="layer l6">
   <div class="layer-header">L6 · 重排序 <span class="lbl">L6HeuristicReranker — 关键词/时效/来源/置信度</span></div>
   <div class="group">
-    <div class="canvas-wrap"><canvas id="c7" width="740" height="230"></canvas><div class="canvas-label">L6 Reranker</div></div>
+    <div class="canvas-wrap"><canvas id="c6" width="740" height="230"></canvas><div class="canvas-label">L6 Reranker</div></div>
     <div class="anim-desc">关键词命中加分 → 来源权重（官方>社区）→ 时效衰减 → 置信度衰减（记忆专有）→ 最终排序</div>
   </div>
 </div>
@@ -165,10 +165,10 @@ h1{text-align:center;font-size:22px;margin-bottom:4px;color:#1a1a2e}
 <div class="flow-arrow"><div class="flow-arrow-inner"><span><span class="arrow-down">▼</span> <span class="write-flow">重排后 → L7 最终 TopK 截断（管道终点）</span></span></div></div>
 
 <!-- L7 TopK -->
-<div class="layer l5">
+<div class="layer l7">
   <div class="layer-header">L7 · TopK 截断 <span class="lbl">L7TopKSelector — 按域配置 topK + minScore 过滤</span></div>
   <div class="group">
-    <div class="canvas-wrap"><canvas id="c5" width="740" height="200"></canvas><div class="canvas-label">L7 TopK Cutoff (final)</div></div>
+    <div class="canvas-wrap"><canvas id="c7" width="740" height="200"></canvas><div class="canvas-label">L7 TopK Cutoff (final)</div></div>
     <div class="anim-desc">按分数降序排列 → minScore 过滤低相关 → 取 topK（MCP=5, CLI=5, Memory=20, Skill=10）→ 返回最终 SearchResult[]</div>
   </div>
 </div>
@@ -827,87 +827,10 @@ function drawRoundedRect(ctx,x,y,w,h,r){
 })();
 
 // ============================================================
-// L5: TopK 截断
+// L5: 合并去重 + 分数融合
 // ============================================================
 (function(){
   const c=document.getElementById('c5'),ctx=c.getContext('2d');
-  const W=c.width,H=c.height;
-  const results=[
-    {id:'D2',s:0.88},{id:'D1',s:0.72},{id:'D4',s:0.58},
-    {id:'D3',s:0.36},{id:'D7',s:0.25},{id:'D9',s:0.18},
-    {id:'D5',s:0.12},{id:'D8',s:0.08},
-  ];
-  const K=5,minScore=0.2;
-
-  function draw(t){
-    ctx.clearRect(0,0,W,H);
-    const T=(t%8000)/8000;
-    const sorted=[...results].sort((a,b)=>b.s-a.s);
-
-    // 标题
-    ctx.fillStyle='#8e44ad';ctx.font='bold 13px "PingFang SC","Microsoft YaHei",sans-serif';
-    ctx.fillText('结果排序 (TopK='+K+', minScore='+minScore+')',20,25);
-
-    let y=45;
-    sorted.forEach((r,i)=>{
-      const barAlpha=Math.min(1,(T*results.length+1-i*0.5)%results.length);
-      const barW=Math.min(500,500*r.s*barAlpha);
-      const isAboveThreshold=r.s>=minScore;
-      const isTopK=i<K&&isAboveThreshold;
-
-      // 排名序号
-      ctx.fillStyle=isTopK?'#8e44ad':'#bdc3c7';ctx.font='bold 14px sans-serif';
-      ctx.fillText((i+1).toString().padStart(2,'0'),5,y+14);
-
-      // 进度条背景
-      ctx.fillStyle=hsl(0,0,92);drawRoundedRect(ctx,35,y,500,24,4);ctx.fill();
-
-      // 进度条填充
-      ctx.fillStyle=isTopK?hsl(280,60,60):hsl(0,0,75);
-      drawRoundedRect(ctx,35,y,barW,24,4);ctx.fill();
-
-      // 文档 ID + 分数
-      ctx.fillStyle=isTopK?'#2c3e50':'#bdc3c7';ctx.font='12px "PingFang SC","Microsoft YaHei",sans-serif';
-      ctx.fillText(r.id,45,y+17);
-      ctx.fillText((r.s*100).toFixed(0)+'%',540,y+17);
-
-      // 阈值线（最后一项绘制）
-      if(i===sorted.length-1){
-        const threshY=y-30;
-        ctx.strokeStyle=hsl(0,70,55,.5);ctx.lineWidth=1.5;
-        ctx.setLineDash([6,4]);
-        ctx.beginPath();ctx.moveTo(35,threshY);ctx.lineTo(450,threshY);ctx.stroke();
-        ctx.setLineDash([]);
-        ctx.fillStyle=hsl(0,70,55,.7);ctx.font='10px sans-serif';
-        ctx.fillText('minScore='+minScore,460,threshY+3);
-
-        // TopK 分割线
-        const cutY=y-2;
-        ctx.strokeStyle=hsl(280,60,50,.5);ctx.lineWidth=2;
-        ctx.setLineDash([8,4]);
-        ctx.beginPath();ctx.moveTo(35,cutY);ctx.lineTo(550,cutY);ctx.stroke();
-        ctx.setLineDash([]);
-        ctx.fillStyle=hsl(280,60,50,.7);ctx.font='10px sans-serif';
-        ctx.fillText('── Top'+K+' ──',555,cutY+4);
-      }
-
-      y+=32;
-    });
-
-    // 存活计数
-    const survive=sorted.filter((r,i)=>i<K&&r.s>=minScore).length;
-    ctx.fillStyle='#8e44ad';ctx.font='12px "PingFang SC","Microsoft YaHei",sans-serif';
-    ctx.fillText(`最终返回: ${survive} 条 (${sorted.length}→${survive})`,20,H-10);
-  }
-  function loop(t){draw(t);requestAnimationFrame(loop)}
-  requestAnimationFrame(loop);
-})();
-
-// ============================================================
-// L6: 合并去重 + 分数融合
-// ============================================================
-(function(){
-  const c=document.getElementById('c6'),ctx=c.getContext('2d');
   const W=c.width,H=c.height;
   // 三路输入
   const inputs={
@@ -932,7 +855,7 @@ function drawRoundedRect(ctx,x,y,w,h,r){
     // 阶段标签
     const stageNames=['去重 — 同 docId 保留最高分','','融合 — finalScore 加权合并'];
     const stageIdx=Math.floor(phase*1.999);
-    ctx.fillStyle='#2c3e50';ctx.font='bold 12px "PingFang SC","Microsoft YaHei",sans-serif';
+    ctx.fillStyle='#8e44ad';ctx.font='bold 12px "PingFang SC","Microsoft YaHei",sans-serif';
     ctx.fillText(stageNames[stageIdx]||'',20,20);
 
     // 绘制三个来源
@@ -1002,10 +925,10 @@ function drawRoundedRect(ctx,x,y,w,h,r){
 })();
 
 // ============================================================
-// L7: 重排序 — 关键词/时效/来源/置信度
+// L6: 重排序 — 关键词/时效/来源/置信度
 // ============================================================
 (function(){
-  const c=document.getElementById('c7'),ctx=c.getContext('2d');
+  const c=document.getElementById('c6'),ctx=c.getContext('2d');
   const W=c.width,H=c.height;
   const items=[
     {id:'D2',base:0.85,kw:0.9,src:0.8,recency:0.7,conf:1.0},
@@ -1020,8 +943,8 @@ function drawRoundedRect(ctx,x,y,w,h,r){
     const T=(t%10000)/10000;
 
     // 标题
-    ctx.fillStyle='#e74c3c';ctx.font='bold 13px "PingFang SC","Microsoft YaHei",sans-serif';
-    ctx.fillText('L7 重排序: final = base + kw×'+wKw+' + src×'+wSrc+' + rec×'+wRecency+' + conf×'+wConf,20,22);
+    ctx.fillStyle='#2c3e50';ctx.font='bold 13px "PingFang SC","Microsoft YaHei",sans-serif';
+    ctx.fillText('L6 重排序: final = base + kw×'+wKw+' + src×'+wSrc+' + rec×'+wRecency+' + conf×'+wConf,20,22);
 
     const barW=480,barH=18,startX=110,startY=40,rowH=28;
     const factorLabels=['基础分','关键词','来源','时效','置信度'];
@@ -1082,6 +1005,83 @@ function drawRoundedRect(ctx,x,y,w,h,r){
     // 图例
     ctx.fillStyle='#95a5a6';ctx.font='10px sans-serif';
     ctx.fillText('base=基础分 kw=关键词命中 src=来源权威度 rec=时效新鲜度 conf=置信度衰减',20,H-10);
+  }
+  function loop(t){draw(t);requestAnimationFrame(loop)}
+  requestAnimationFrame(loop);
+})();
+
+// ============================================================
+// L7: TopK 截断
+// ============================================================
+(function(){
+  const c=document.getElementById('c7'),ctx=c.getContext('2d');
+  const W=c.width,H=c.height;
+  const results=[
+    {id:'D2',s:0.88},{id:'D1',s:0.72},{id:'D4',s:0.58},
+    {id:'D3',s:0.36},{id:'D7',s:0.25},{id:'D9',s:0.18},
+    {id:'D5',s:0.12},{id:'D8',s:0.08},
+  ];
+  const K=5,minScore=0.2;
+
+  function draw(t){
+    ctx.clearRect(0,0,W,H);
+    const T=(t%8000)/8000;
+    const sorted=[...results].sort((a,b)=>b.s-a.s);
+
+    // 标题
+    ctx.fillStyle='#e74c3c';ctx.font='bold 13px "PingFang SC","Microsoft YaHei",sans-serif';
+    ctx.fillText('结果排序 (TopK='+K+', minScore='+minScore+')',20,25);
+
+    let y=45;
+    sorted.forEach((r,i)=>{
+      const barAlpha=Math.min(1,(T*results.length+1-i*0.5)%results.length);
+      const barW=Math.min(500,500*r.s*barAlpha);
+      const isAboveThreshold=r.s>=minScore;
+      const isTopK=i<K&&isAboveThreshold;
+
+      // 排名序号
+      ctx.fillStyle=isTopK?'#e74c3c':'#bdc3c7';ctx.font='bold 14px sans-serif';
+      ctx.fillText((i+1).toString().padStart(2,'0'),5,y+14);
+
+      // 进度条背景
+      ctx.fillStyle=hsl(0,0,92);drawRoundedRect(ctx,35,y,500,24,4);ctx.fill();
+
+      // 进度条填充
+      ctx.fillStyle=isTopK?hsl(0,70,55):hsl(0,0,75);
+      drawRoundedRect(ctx,35,y,barW,24,4);ctx.fill();
+
+      // 文档 ID + 分数
+      ctx.fillStyle=isTopK?'#2c3e50':'#bdc3c7';ctx.font='12px "PingFang SC","Microsoft YaHei",sans-serif';
+      ctx.fillText(r.id,45,y+17);
+      ctx.fillText((r.s*100).toFixed(0)+'%',540,y+17);
+
+      // 阈值线（最后一项绘制）
+      if(i===sorted.length-1){
+        const threshY=y-30;
+        ctx.strokeStyle=hsl(0,70,55,.5);ctx.lineWidth=1.5;
+        ctx.setLineDash([6,4]);
+        ctx.beginPath();ctx.moveTo(35,threshY);ctx.lineTo(450,threshY);ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle=hsl(0,70,55,.7);ctx.font='10px sans-serif';
+        ctx.fillText('minScore='+minScore,460,threshY+3);
+
+        // TopK 分割线
+        const cutY=y-2;
+        ctx.strokeStyle=hsl(0,70,50,.5);ctx.lineWidth=2;
+        ctx.setLineDash([8,4]);
+        ctx.beginPath();ctx.moveTo(35,cutY);ctx.lineTo(550,cutY);ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle=hsl(0,70,50,.7);ctx.font='10px sans-serif';
+        ctx.fillText('── Top'+K+' ──',555,cutY+4);
+      }
+
+      y+=32;
+    });
+
+    // 存活计数
+    const survive=sorted.filter((r,i)=>i<K&&r.s>=minScore).length;
+    ctx.fillStyle='#e74c3c';ctx.font='12px "PingFang SC","Microsoft YaHei",sans-serif';
+    ctx.fillText(`最终返回: ${survive} 条 (${sorted.length}→${survive})`,20,H-10);
   }
   function loop(t){draw(t);requestAnimationFrame(loop)}
   requestAnimationFrame(loop);

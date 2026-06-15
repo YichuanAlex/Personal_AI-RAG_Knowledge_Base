@@ -1,7 +1,7 @@
 package com.winning.ihs.agentrt.find.engine;
 
 /**
- * 向量拼接工具 — 提取自 memory/MultimodalSearch，属于 L5 合并阶段。
+ * 向量拼接工具 — 属于 L5 合并阶段。
  * <p>
  * 将文本向量和图片向量拼接为多模态联合向量。
  */

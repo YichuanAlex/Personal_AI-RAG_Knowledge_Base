@@ -15,7 +15,7 @@ import jakarta.annotation.PostConstruct;
  * standalone + job.enabled：内存队列调度，不写 agentrt_job_* 表。
  */
 @Component
-@ConditionalOnProperty(prefix = "job", name = "enabled", havingValue = "true")
+@ConditionalOnProperty(prefix = "agentrt.job", name = "enabled", havingValue = "true")
 public class StandaloneJobCoordinator {
 
     private final StandaloneJobQueue queue;
@@ -32,12 +32,15 @@ public class StandaloneJobCoordinator {
             return;
         }
         long now = System.currentTimeMillis();
-        MemoryConfig.ScheduleConfig schedule = AgentRTProp.INSTANCE.getMemory().getSchedule();
-        if (schedule.getDaily().isEnabled()) {
-            queue.enqueue(buildMemoryDef("memory.daily", "memory.daily", schedule.getDaily().getIntervalMinutes()), now);
+        MemoryConfig.JobsConfig jobs = AgentRTProp.INSTANCE.getMemory().getJobs();
+        if (jobs.getExtract().isEnabled()) {
+            queue.enqueue(buildMemoryDef("memory.extract", "memory.extract", jobs.getExtract().getInterval()), now);
         }
-        if (schedule.getLongTerm().isEnabled()) {
-            queue.enqueue(buildMemoryDef("memory.longTerm", "memory.longTerm", schedule.getLongTerm().getIntervalMinutes()), now);
+        if (jobs.getConsolidate().isEnabled()) {
+            queue.enqueue(buildMemoryDef("memory.consolidate", "memory.consolidate", jobs.getConsolidate().getCron()), now);
+        }
+        if (jobs.getMaintain().isEnabled()) {
+            queue.enqueue(buildMemoryDef("memory.maintain", "memory.maintain", jobs.getMaintain().getCron()), now);
         }
     }
 
@@ -53,7 +56,7 @@ public class StandaloneJobCoordinator {
         return AgentRTProp.INSTANCE.getStore().isDisk();
     }
 
-    private static JobDef buildMemoryDef(String name, String handler, int intervalMinutes) {
+    private static JobDef buildMemoryDef(String name, String handler, String intervalOrCron) {
         JobDef def = new JobDef();
         def.setJobKey(JobKey.of("builtin", "global", name).canonical());
         def.setSource("builtin");
@@ -61,8 +64,14 @@ public class StandaloneJobCoordinator {
         def.setName(name);
         def.setHandler(handler);
         def.setRunMode("BEAN");
-        def.setTriggerType("fixed_delay");
-        def.setTriggerExpr("fixed_delay:" + Math.max(1, intervalMinutes) + "m");
+        // Detect whether it's a cron expression or a fixed-delay interval
+        if (intervalOrCron != null && intervalOrCron.contains(" ")) {
+            def.setTriggerType("cron");
+            def.setTriggerExpr(intervalOrCron);
+        } else {
+            def.setTriggerType("fixed_delay");
+            def.setTriggerExpr("fixed_delay:" + (intervalOrCron != null ? intervalOrCron : "5m"));
+        }
         def.setRouteStrategy("any");
         def.setMisfireStrategy(JobDefRecord.MISFIRE_IGNORE);
         def.setBlockStrategy(JobDefRecord.BLOCK_SERIAL);

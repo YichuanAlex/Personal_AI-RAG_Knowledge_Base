@@ -206,5 +206,5 @@ public class McpSearchTool {
     }
 
     /** 带分数的工具匹配结果 */
-    record ScoredTool(McpToolInfo tool, double score) {}
+    public record ScoredTool(McpToolInfo tool, double score) {}
 }

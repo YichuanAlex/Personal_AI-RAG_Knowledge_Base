@@ -11,7 +11,7 @@ import com.winning.ihs.agentrt.msg.core.ChatMessage;
  * Prompt state mutex and callback queue — mirrors TS PromptState.ts 1:1.
  *
  * Methods: start(sessionID), cancel(sessionID), assertNotBusy(sessionID)
- * Fields: memoryFlushedSessions (Set), OUTPUT_TOKEN_MAX (int)
+ * Fields: OUTPUT_TOKEN_MAX (int)
  *
  * TS uses Instance.state for worktree-scoped state + AbortController.
  * Java uses ConcurrentHashMap + AtomicBoolean for mutex + callback queue.
@@ -20,9 +20,6 @@ public class PromptState {
 
     /** 最大输出 token 数 */
     private static final int OUTPUT_TOKEN_MAX = 32_000;
-
-    /** 已执行内存刷写的会话集合 — 对应 TS PromptState.memoryFlushedSessions */
-    public static final java.util.Set<String> memoryFlushedSessions = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     // ===== 会话级状态（对应 TS PromptState.state Record<string, PromptStateItem>） =====
 

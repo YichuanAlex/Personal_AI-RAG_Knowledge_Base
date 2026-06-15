@@ -19,7 +19,7 @@ import com.winning.ihs.agentrt.base.model.MessageInfo;
 import com.winning.ihs.agentrt.msg.core.MessageCreate;
 import com.winning.ihs.agentrt.chat.loop.MainLoopRunner;
 import com.winning.ihs.agentrt.chat.loop.PromptStateEntry;
-import com.winning.ihs.agentrt.chat.orchestrate.NlIntentDetector;
+import com.winning.ihs.agentrt.chat.orchest.NlIntentDetector;
 import com.winning.ihs.agentrt.sess.content.ExecutionIntent;
 import org.springframework.stereotype.Component;
 import org.springframework.ai.tool.ToolCallback;

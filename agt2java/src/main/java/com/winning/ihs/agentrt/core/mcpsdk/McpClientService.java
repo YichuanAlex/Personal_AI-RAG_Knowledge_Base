@@ -10,6 +10,7 @@ import com.winning.ihs.agentrt.core.bundle.McpDgSpaceBootstrap;
 import com.winning.ihs.agentrt.base.utils.GlobalBus;
 import io.modelcontextprotocol.client.McpSyncClient;
 import io.modelcontextprotocol.spec.McpSchema;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
 import java.util.*;
@@ -27,6 +28,8 @@ import org.springframework.stereotype.Service;
 @Service
 @DependsOn("bundleLifecycleConfig")
 public class McpClientService {
+
+    private static final ObjectMapper JSON = new ObjectMapper();
     /** 构造方法 — 初始化单例并创建子管理器 */
     public McpClientService() {
         INSTANCE = this;
@@ -213,8 +216,35 @@ public class McpClientService {
     }
     /** 聚合所有已连接客户端的工具列表 */
     public List<McpToolInfo> aggregateTools() { return capabilityHub.aggregateTools(); }
-    /** 获取工具信息列表 — 供 mcp_search 遍历搜索 */
+    /** 获取工具信息列表 — 供 mcp_search / tool_search 遍历搜索 */
     public List<McpToolInfo> getToolInfoList() { return capabilityHub.aggregateTools(); }
+
+    /** 按 tool_key 或 originalName 查找 MCP 工具元数据 */
+    public Optional<McpToolInfo> findTool(String toolKey) {
+        if (toolKey == null || toolKey.isBlank()) {
+            return Optional.empty();
+        }
+        for (McpToolInfo info : getToolInfoList()) {
+            if (info.key().equals(toolKey) || info.originalName().equals(toolKey)) {
+                return Optional.of(info);
+            }
+        }
+        return Optional.empty();
+    }
+
+    /** 生成 mcp_help 详情 — JSON 优先，失败时回退纯文本 */
+    public String help(String toolKey) {
+        Optional<McpToolInfo> matched = findTool(toolKey);
+        if (matched.isEmpty()) {
+            return "Error: MCP tool '" + toolKey + "' not found. Use tool_search first.";
+        }
+        try {
+            return JSON.writerWithDefaultPrettyPrinter()
+                    .writeValueAsString(McpOperationHelp.buildHelp(matched.get()));
+        } catch (Exception e) {
+            return McpOperationHelp.formatText(matched.get());
+        }
+    }
     /** 专用线程池 — 用于包裹 MCP callTool 以实现超时控制，避免阻塞调用线程 */
     private static final ExecutorService MCP_CALL_EXECUTOR =
             Executors.newCachedThreadPool(r -> {
@@ -305,30 +335,63 @@ public class McpClientService {
     }
     /** 生成 server 概要文本 — 用于 System Prompt 注入（搜索模式下替代全量工具注入） */
     public String buildServerSummary() {
+        return buildServerCatalogSummary() + buildServerUsageBlock();
+    }
+
+    /** 仅 MCP server 目录概要（不含 workflow） */
+    public String buildServerCatalogSummary() {
+        boolean zh = AgentRTProp.INSTANCE.isZh();
         StringBuilder sb = new StringBuilder("<mcp_servers>\n");
         for (McpClientInfo info : listClients()) {
             if ("connected".equals(info.getStatus())) {
-                sb.append(String.format("%s (%s): %d tools — %s\n",
-                        info.getName(), info.getType(),
-                        info.getTools() != null ? info.getTools().size() : 0,
-                        summarizeServer(info)));
+                if (zh) {
+                    sb.append(String.format("%s（%s）：%d 个工具 — %s%n",
+                            info.getName(), info.getType(),
+                            info.getTools() != null ? info.getTools().size() : 0,
+                            summarizeServer(info)));
+                } else {
+                    sb.append(String.format("%s (%s): %d tools — %s%n",
+                            info.getName(), info.getType(),
+                            info.getTools() != null ? info.getTools().size() : 0,
+                            summarizeServer(info)));
+                }
             }
         }
         sb.append("</mcp_servers>\n");
-        sb.append("<mcp_usage>\n");
-        sb.append("Individual MCP tools are NOT in your tool list (too many). Use this workflow:\n");
-        sb.append("1. mcp_search(query=\"what you need\") → returns tool_key\n");
-        sb.append("2. mcp_call(tool_key=\"...\", arguments=\"{...}\") → executes the MCP tool\n");
-        sb.append("mcp_status shows connection health only; it does not invoke clinical/data tools.\n");
+        return sb.toString();
+    }
+
+    private String buildServerUsageBlock() {
+        boolean zh = AgentRTProp.INSTANCE.isZh();
+        StringBuilder sb = new StringBuilder("<mcp_usage>\n");
+        if (zh) {
+            sb.append("MCP 工具未全量注入（数量过多）。推荐流程：\n");
+            sb.append("1. mcp_search(query=\"你需要的能力\") 或 tool_search(query) → 返回 tool_key\n");
+            sb.append("2. mcp_help(tool_key) → 查看 inputSchema 与 exampleArguments（可选）\n");
+            sb.append("3. mcp_call(tool_key=\"...\", arguments=\"{...}\") → 执行 MCP 工具\n");
+        } else {
+            sb.append("Individual MCP tools are NOT in your tool list (too many). Use this workflow:\n");
+            sb.append("1. mcp_search(query=\"what you need\") or tool_search(query) → returns tool_key\n");
+            sb.append("2. mcp_help(tool_key) → inputSchema + exampleArguments (optional)\n");
+            sb.append("3. mcp_call(tool_key=\"...\", arguments=\"{...}\") → executes the MCP tool\n");
+        }
         sb.append("</mcp_usage>");
         return sb.toString();
     }
+
     /** 生成单个 server 的简要描述 — 取前 3 个工具名作为示例 */
     private String summarizeServer(McpClientInfo info) {
-        if (info.getTools() == null || info.getTools().isEmpty()) return "no tools available";
+        boolean zh = AgentRTProp.INSTANCE.isZh();
+        if (info.getTools() == null || info.getTools().isEmpty()) {
+            return zh ? "无可用工具" : "no tools available";
+        }
         int show = Math.min(3, info.getTools().size());
         String examples = info.getTools().subList(0, show).toString();
-        return info.getTools().size() + " tools" + (show < info.getTools().size() ? " (e.g. " + examples + ")" : " " + examples);
+        int total = info.getTools().size();
+        if (zh) {
+            return total + " 个工具" + (show < total ? "（示例 " + examples + "）" : " " + examples);
+        }
+        return total + " tools" + (show < total ? " (e.g. " + examples + ")" : " " + examples);
     }
     /** Spring 生命周期回调 — 销毁时关闭所有客户端和重连调度器 */
     @PreDestroy

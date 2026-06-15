@@ -7,14 +7,14 @@ import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.interact.InteractService;
 import com.winning.ihs.agentrt.tools.base.CallbackInvoke;
 import com.winning.ihs.agentrt.tools.base.InvalidTool;
-import com.winning.ihs.agentrt.tools.fs.ApplyPatchTool;
-import com.winning.ihs.agentrt.tools.fs.EditTool;
-import com.winning.ihs.agentrt.tools.fs.GlobTool;
-import com.winning.ihs.agentrt.tools.fs.GrepTool;
-import com.winning.ihs.agentrt.tools.fs.ListTool;
-import com.winning.ihs.agentrt.tools.fs.MultiEditTool;
-import com.winning.ihs.agentrt.tools.fs.ReadTool;
-import com.winning.ihs.agentrt.tools.fs.WriteTool;
+import com.winning.ihs.agentrt.tools.file.ApplyPatchTool;
+import com.winning.ihs.agentrt.tools.file.EditTool;
+import com.winning.ihs.agentrt.tools.file.GlobTool;
+import com.winning.ihs.agentrt.tools.file.GrepTool;
+import com.winning.ihs.agentrt.tools.file.ListTool;
+import com.winning.ihs.agentrt.tools.file.MultiEditTool;
+import com.winning.ihs.agentrt.tools.file.ReadTool;
+import com.winning.ihs.agentrt.tools.file.WriteTool;
 import com.winning.ihs.agentrt.tools.shell.BashTool;
 import com.winning.ihs.agentrt.tools.agent.BatchTool;
 import com.winning.ihs.agentrt.tools.agent.PlanEnterTool;
@@ -34,7 +34,6 @@ import com.winning.ihs.agentrt.tools.job.JobPauseTool;
 import com.winning.ihs.agentrt.tools.job.JobResumeTool;
 import com.winning.ihs.agentrt.tools.job.JobScheduleTool;
 import com.winning.ihs.agentrt.tools.job.JobToolSupport;
-import com.winning.ihs.agentrt.tools.mem.MemoryTool;
 import com.winning.ihs.agentrt.tools.mem.MemoryToolSupport;
 import com.winning.ihs.agentrt.tools.agent.TodoGetTool;
 import com.winning.ihs.agentrt.tools.agent.TodoAddTool;
@@ -43,6 +42,7 @@ import com.winning.ihs.agentrt.tools.agent.TodoOrchestrateTool;
 import com.winning.ihs.agentrt.tools.db.DbQueryTool;
 import com.winning.ihs.agentrt.tools.lsp.LspTool;
 import com.winning.ihs.agentrt.tools.mcp.McpCallBridgeTool;
+import com.winning.ihs.agentrt.tools.mcp.McpHelpTool;
 import com.winning.ihs.agentrt.tools.mcp.McpStatusTool;
 import com.winning.ihs.agentrt.tools.mcp.McpSearchTool;
 import com.winning.ihs.agentrt.tools.cli.CliToolBridgeTool;
@@ -52,6 +52,7 @@ import com.winning.ihs.agentrt.tools.rest.RestHelpTool;
 import com.winning.ihs.agentrt.tools.rest.RestListServicesTool;
 import com.winning.ihs.agentrt.tools.rest.RestSearchTool;
 import com.winning.ihs.agentrt.tools.rest.RestStatusTool;
+import com.winning.ihs.agentrt.tools.srch.ToolSearchTool;
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.ai.support.ToolCallbacks;
 
@@ -81,6 +82,8 @@ public class ToolRegistry {
         InteractService.INSTANCE.init(AgentRTProp.INSTANCE);
         new CliToolSearchTool();
         new CliToolBridgeTool();
+        new ToolSearchTool();
+        new McpHelpTool();
 
         List<ToolCallback> callbacks = new ArrayList<>();
 
@@ -89,6 +92,7 @@ public class ToolRegistry {
         registerMemoryTools(callbacks);
         registerTodoTools(callbacks);
         registerMcpCliTools(callbacks);
+        registerDiscoveryTools(callbacks);
         registerRestTools(callbacks);
         registerAgentTools(callbacks);
         registerUiTools(callbacks);
@@ -128,15 +132,10 @@ public class ToolRegistry {
             log.info("Skip memory_* registration: memory.enabled=false");
             return;
         }
-        ToolCallback[] tcs = ToolCallbacks.from(new MemoryTool());
-        callbacks.add(new CallbackInvoke(tcs[0], MemoryTool.promptGet()));
-        callbacks.add(new CallbackInvoke(tcs[1], MemoryTool.promptAppend()));
-        callbacks.add(new CallbackInvoke(tcs[2], MemoryTool.promptWrite()));
-        callbacks.add(new CallbackInvoke(tcs[3], MemoryTool.promptSearch()));
-        callbacks.add(new CallbackInvoke(tcs[4], MemoryTool.promptList()));
-        callbacks.add(new CallbackInvoke(tcs[5], MemoryTool.promptDelete()));
-        callbacks.add(new CallbackInvoke(tcs[6], MemoryTool.promptValidate()));
-        log.info("Registered memory_* tools (memory.enabled=true)");
+        ToolCallback[] tcs = ToolCallbacks.from(new com.winning.ihs.agentrt.core.memory.tool.MemoryTools());
+        callbacks.add(new CallbackInvoke(tcs[0], com.winning.ihs.agentrt.core.memory.tool.MemoryTools.promptWrite()));
+        callbacks.add(new CallbackInvoke(tcs[1], com.winning.ihs.agentrt.core.memory.tool.MemoryTools.promptSearch()));
+        callbacks.add(new CallbackInvoke(tcs[2], com.winning.ihs.agentrt.core.memory.tool.MemoryTools.promptSessionSearch()));
     }
 
     // ---- 待办工具 ----
@@ -153,9 +152,14 @@ public class ToolRegistry {
     private static void registerMcpCliTools(List<ToolCallback> callbacks) {
         registerOne(callbacks, new McpStatusTool(), McpStatusTool.prompt());
         registerOne(callbacks, new McpSearchTool(), McpSearchTool.prompt());
+        registerOne(callbacks, new McpHelpTool(), McpHelpTool.prompt());
         registerOne(callbacks, new McpCallBridgeTool(), McpCallBridgeTool.prompt());
         registerOne(callbacks, new CliToolSearchTool(), CliToolSearchTool.prompt());
         registerOne(callbacks, new CliToolBridgeTool(), CliToolBridgeTool.prompt());
+    }
+
+    private static void registerDiscoveryTools(List<ToolCallback> callbacks) {
+        registerOne(callbacks, new ToolSearchTool(), ToolSearchTool.prompt());
     }
 
     // ---- REST 桥接工具 ----

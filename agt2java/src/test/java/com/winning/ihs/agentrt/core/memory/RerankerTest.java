@@ -4,24 +4,23 @@ import com.winning.ihs.agentrt.base.model.Memory;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+import java.time.Instant;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Mirrors TS Reranker test logic 1:1.
- *
  * Tests the static rerank/filterByScore/score methods of Reranker.
- * Constructs Memory objects manually for testing.
+ * Updated for new Memory model (no path/directory fields).
  */
 class RerankerTest {
 
-    private Memory createMemory(String path, String content) {
+    private Memory createMemory(String scope, String content) {
         Memory m = new Memory();
-        m.setPath(path);
+        m.setWorkspaceScope(scope);
         m.setContent(content);
-        m.setDirectory("test-project");
         m.setUserId("user-001");
+        m.setUpdatedAt(Instant.now());
         return m;
     }
 
@@ -30,24 +29,24 @@ class RerankerTest {
 
         @Test
         void returnsSameListForSingleResult() {
-            Memory m = createMemory("MEMORY", "hello world");
+            Memory m = createMemory("test", "hello world");
             List<Memory> results = List.of(m);
             List<Memory> reranked = Reranker.rerank(results, "hello");
             assertThat(reranked).hasSize(1);
-            assertThat(reranked.get(0).getPath()).isEqualTo("MEMORY");
+            assertThat(reranked.get(0).getContent()).isEqualTo("hello world");
         }
 
         @Test
         void reranksByKeywordRelevance() {
-            Memory m1 = createMemory("MEMORY", "I prefer dark mode for coding");
-            Memory m2 = createMemory("memory/2025-03-09", "Meeting with vendor about pricing");
+            Memory m1 = createMemory("test", "I prefer dark mode for coding");
+            Memory m2 = createMemory("test", "Meeting with vendor about pricing");
 
             List<Memory> results = List.of(m1, m2);
             List<Memory> reranked = Reranker.rerank(results, "vendor pricing");
 
-            // "vendor pricing" matches m2 better (contains "vendor" and "pricing")
+            // "vendor pricing" matches m2 better
             assertThat(reranked).hasSize(2);
-            assertThat(reranked.get(0).getPath()).isEqualTo("memory/2025-03-09");
+            assertThat(reranked.get(0).getContent()).isEqualTo("Meeting with vendor about pricing");
         }
 
         @Test
@@ -63,20 +62,19 @@ class RerankerTest {
 
         @Test
         void filtersResultsBelowMinimumScore() {
-            Memory m1 = createMemory("MEMORY", "I prefer dark mode for coding");
-            Memory m2 = createMemory("memory/2025-03-09", "Meeting with vendor about pricing");
+            Memory m1 = createMemory("test", "I prefer dark mode for coding");
+            Memory m2 = createMemory("test", "Meeting with vendor about pricing");
 
             List<Memory> results = List.of(m1, m2);
             List<Memory> filtered = Reranker.filterByScore(results, "vendor pricing", 0.5);
 
-            // Only m2 has sufficient keyword overlap (vendor + pricing = 2/2 = 1.0 >= 0.5)
             assertThat(filtered).hasSize(1);
-            assertThat(filtered.get(0).getPath()).isEqualTo("memory/2025-03-09");
+            assertThat(filtered.get(0).getContent()).isEqualTo("Meeting with vendor about pricing");
         }
 
         @Test
         void returnsEmptyForNoMatchingResults() {
-            Memory m = createMemory("MEMORY", "hello world");
+            Memory m = createMemory("test", "hello world");
             List<Memory> results = List.of(m);
             List<Memory> filtered = Reranker.filterByScore(results, "zzzznonexistent", 0.5);
             assertThat(filtered).isEmpty();
@@ -84,8 +82,8 @@ class RerankerTest {
 
         @Test
         void returnsAllWhenAllMatch() {
-            Memory m1 = createMemory("MEMORY", "vendor pricing discussed");
-            Memory m2 = createMemory("memory/2025-03-09", "vendor pricing agreement");
+            Memory m1 = createMemory("test", "vendor pricing discussed");
+            Memory m2 = createMemory("test", "vendor pricing agreement");
 
             List<Memory> results = List.of(m1, m2);
             List<Memory> filtered = Reranker.filterByScore(results, "vendor pricing", 0.5);
@@ -105,14 +103,14 @@ class RerankerTest {
 
         @Test
         void scoresHighForFullKeywordMatch() {
-            Memory m = createMemory("MEMORY", "Meeting with vendor about pricing");
+            Memory m = createMemory("test", "Meeting with vendor about pricing");
             double score = Reranker.score(m, "vendor pricing");
             assertThat(score).isGreaterThan(0.5);
         }
 
         @Test
         void scoresLowForPartialMatch() {
-            Memory m = createMemory("MEMORY", "hello world nothing here");
+            Memory m = createMemory("test", "hello world nothing here");
             double score = Reranker.score(m, "vendor pricing");
             assertThat(score).isLessThan(0.5);
         }
@@ -124,22 +122,20 @@ class RerankerTest {
 
         @Test
         void returnsZeroForNullContent() {
-            Memory m = createMemory("MEMORY", null);
+            Memory m = createMemory("test", null);
             assertThat(Reranker.score(m, "query")).isEqualTo(0);
         }
 
         @Test
         void returnsZeroForNullQuery() {
-            Memory m = createMemory("MEMORY", "content");
+            Memory m = createMemory("test", "content");
             assertThat(Reranker.score(m, null)).isEqualTo(0);
         }
 
         @Test
         void ignoresShortQueryWords() {
-            // Words with length <= 2 are ignored in scoring
-            Memory m = createMemory("MEMORY", "the big test");
+            Memory m = createMemory("test", "the big test");
             double score = Reranker.score(m, "a b test");
-            // Only "test" (length > 2) counts; "a" and "b" are ignored
             assertThat(score).isEqualTo(1.0 / 3.0);
         }
     }

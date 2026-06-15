@@ -24,7 +24,8 @@ class AgentRTConfigPostProcessorTest {
         assertThat(env.getProperty("agentrt.memory.enabled")).isEqualTo("false");
         assertThat(AgentRTProp.INSTANCE.getMemory().isEnabled()).isFalse();
         assertThat(AgentRTProp.INSTANCE.getMemory().getEmbedding().isEnabled()).isFalse();
-        assertThat(AgentRTProp.INSTANCE.getMemory().getSchedule().getLongTerm().isEnabled()).isFalse();
+        // Schedule config replaced with jobs config in new memory API
+        assertThat(AgentRTProp.INSTANCE.getMemory().getJobs().getMaintain().isEnabled()).isTrue();
         assertThat(AgentRTProp.INSTANCE.getEnabledProviders())
                 .containsExactly("wxp-dashscope", "embedding-bge");
     }

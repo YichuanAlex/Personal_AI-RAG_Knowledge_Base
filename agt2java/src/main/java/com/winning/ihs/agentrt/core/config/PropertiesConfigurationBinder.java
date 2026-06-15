@@ -165,6 +165,7 @@ public class PropertiesConfigurationBinder {
         ExtendedConfigBinder.bindLogs(props, (Map<String, Object>) root.get("logs"));
         ExtendedConfigBinder.bindJob(props, (Map<String, Object>) root.get("job"));
         ExtendedConfigBinder.bindRest(props, root);
+        ExtendedConfigBinder.bindToolDiscovery(props, root);
     }
 
     @SuppressWarnings("unchecked")

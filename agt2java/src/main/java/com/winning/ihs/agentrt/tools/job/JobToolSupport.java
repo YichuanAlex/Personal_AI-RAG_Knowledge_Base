@@ -20,7 +20,7 @@ import java.util.Set;
 public final class JobToolSupport {
 
     public static final Set<String> HANDLER_WHITELIST = Set.of(
-            "prompt.run", "memory.daily", "memory.longTerm", "memory.flush", "noop");
+            "prompt.run", "memory.extract", "memory.consolidate", "memory.maintain", "memory.flush", "noop");
 
     /** 单元测试可强制视为已启用。 */
     private static volatile Boolean forceEnabled;

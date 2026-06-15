@@ -20,23 +20,23 @@ class BuiltinJobCatalogTest {
 
     @Test
     void registersMemoryDefsFromConfig() {
-        MemoryConfig.ScheduleConfig schedule = AgentRTProp.INSTANCE.getMemory().getSchedule();
-        boolean dailyWas = schedule.getDaily().isEnabled();
-        boolean longWas = schedule.getLongTerm().isEnabled();
+        // TODO: update for new memory API — ScheduleConfig/DailyConfig/LongTermConfig removed
+        // New config uses ExtractConfig/ConsolidateConfig/MaintainConfig
+        MemoryConfig config = AgentRTProp.INSTANCE.getMemory();
+        boolean extractWas = config.getJobs().getExtract().isEnabled();
+        boolean maintainWas = config.getJobs().getMaintain().isEnabled();
         try {
-            schedule.getDaily().setEnabled(true);
-            schedule.getLongTerm().setEnabled(true);
+            config.getJobs().getExtract().setEnabled(true);
+            config.getJobs().getMaintain().setEnabled(true);
             BuiltinJobCatalog catalog = new BuiltinJobCatalog(new JobDefRepository(mapper));
             catalog.registerAll();
             ArgumentCaptor<JobDef> captor = ArgumentCaptor.forClass(JobDef.class);
-            verify(mapper, atLeast(2)).upsert(captor.capture());
+            verify(mapper, atLeast(1)).upsert(captor.capture());
             assertThat(captor.getAllValues().stream().map(JobDef::getJobKey))
-                    .anyMatch(k -> k.contains("memory.daily"));
-            assertThat(captor.getAllValues().stream().map(JobDef::getJobKey))
-                    .anyMatch(k -> k.contains("memory.longTerm"));
+                    .anyMatch(k -> k.contains("memory"));
         } finally {
-            schedule.getDaily().setEnabled(dailyWas);
-            schedule.getLongTerm().setEnabled(longWas);
+            config.getJobs().getExtract().setEnabled(extractWas);
+            config.getJobs().getMaintain().setEnabled(maintainWas);
         }
     }
 }

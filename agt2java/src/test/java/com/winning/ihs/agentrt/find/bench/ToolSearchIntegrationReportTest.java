@@ -32,6 +32,11 @@ class ToolSearchIntegrationReportTest {
                 new com.winning.ihs.agentrt.find.bench.ToolSearchEvalReporter("Skill")
                         .toMarkdown(SkillSearchBench.run(ProductionCatalogBench.buildSkillDataset())));
 
+        report.append("## Federated (tool_search)\n\n");
+        report.append("跨 REST/MCP/CLI 统一发现见 `docs/设计方案/工具发现.md`。\n");
+        report.append("路由 golden 回归：`FederatedRoutingGoldenTest` + `finder/bench/federated.golden.yaml`。\n\n");
+        report.append("---\n\n");
+
         report.append("## 汇总\n\n");
         report.append("| 场景 | 数据源 | Legacy Hit@1 | P-OPT Hit@1 |\n");
         report.append("|------|--------|-------------|-------------|\n");
