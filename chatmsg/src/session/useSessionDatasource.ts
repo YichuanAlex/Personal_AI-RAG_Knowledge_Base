@@ -5,9 +5,9 @@ import {
   watch,
 } from "vue"
 import {
-  fetchDbStatus,
-  patchSessionDatasource,
-  type DbDatasourceItem,
+  fetchDatasourceList,
+  patchWorkspaceDatasource,
+  type DatasourceItem,
 } from "./DbSessionApi"
 
 const REFRESH_INTERVAL_MS = 30_000
@@ -21,43 +21,44 @@ export interface UseSessionDatasourceOptions {
 export function useSessionDatasource(options: UseSessionDatasourceOptions) {
   const configured = ref(false)
   const loading = ref(false)
-  const switching = ref(false)
-  const current = ref("")
-  const items = ref<DbDatasourceItem[]>([])
+  const toggling = ref(false)
+  const activeId = ref("")
+  const items = ref<DatasourceItem[]>([])
   const triggerRef = ref<HTMLElement | null>(null)
   const dropdownOpen = ref(false)
   const dropdownStyle = ref<Record<string, string>>({})
 
   let pollTimer: ReturnType<typeof setInterval> | undefined
 
-  function statusFor(name: string): string {
-    const item = items.value.find((d) => d.name === name)
-    return item?.status ?? "unknown"
+  function currentItem(): DatasourceItem | undefined {
+    if (!activeId.value) return undefined
+    return items.value.find((d) => d.id === activeId.value)
   }
 
-  function currentItem(): DbDatasourceItem | undefined {
-    return items.value.find((d) => d.name === current.value)
-  }
-
-  async function refreshStatus(force = false) {
+  async function refresh() {
     const dir = options.directory()
     if (!dir) {
       configured.value = false
       items.value = []
+      activeId.value = ""
       return
     }
     loading.value = true
     try {
-      const data = await fetchDbStatus(dir, options.sessionId(), force)
-      if (!data?.datasources?.length) {
+      const data = await fetchDatasourceList(dir, options.sessionId())
+      if (!data?.items?.length) {
         configured.value = false
         items.value = []
-        current.value = ""
+        activeId.value = ""
         return
       }
       configured.value = true
-      current.value = data.current
-      items.value = data.datasources
+      activeId.value = data.activeDatasourceId ?? data.current ?? ""
+      items.value = data.items
+      const notice = data.notice?.trim()
+      if (notice) {
+        options.onSwitchNotice?.(notice)
+      }
     } finally {
       loading.value = false
     }
@@ -70,12 +71,12 @@ export function useSessionDatasource(options: UseSessionDatasourceOptions) {
       position: "fixed",
       bottom: `${globalThis.innerHeight - rect.top + 6}px`,
       left: `${Math.max(0, rect.left)}px`,
-      minWidth: `${Math.max(rect.width, 220)}px`,
+      minWidth: `${Math.max(rect.width, 300)}px`,
     }
   }
 
   function toggleDropdown() {
-    if (!configured.value || switching.value) return
+    if (!configured.value || toggling.value || loading.value) return
     dropdownOpen.value = !dropdownOpen.value
     if (dropdownOpen.value) {
       dropdownStyle.value = calcDropdownStyle(triggerRef.value)
@@ -86,38 +87,33 @@ export function useSessionDatasource(options: UseSessionDatasourceOptions) {
     dropdownOpen.value = false
   }
 
-  async function selectDatasource(name: string) {
-    if (name === current.value) {
-      closeDropdown()
-      return
-    }
-    const sid = options.sessionId()
+  async function setDatasourceEnabled(id: string, enabled: boolean) {
     const dir = options.directory()
-    if (!sid || !dir) {
-      closeDropdown()
-      return
-    }
-    switching.value = true
+    if (!dir) return
+    toggling.value = true
     try {
-      const data = await patchSessionDatasource(dir, sid, name)
-      if (data) {
-        current.value = data.current
-        items.value = data.datasources
-        const notice = data.notice?.trim()
-        if (notice) {
-          options.onSwitchNotice?.(notice)
+      const data = await patchWorkspaceDatasource(dir, id, enabled)
+      if (data?.items) {
+        items.value = data.items
+        activeId.value = data.activeDatasourceId ?? data.current ?? ""
+      } else if (!enabled) {
+        const idx = items.value.findIndex((item) => item.id === id)
+        if (idx >= 0) {
+          items.value[idx] = { ...items.value[idx], sessionEnabled: false }
+        }
+        if (activeId.value === id) {
+          activeId.value = ""
         }
       }
     } finally {
-      switching.value = false
-      closeDropdown()
+      toggling.value = false
     }
   }
 
   function onDocumentClick(e: MouseEvent) {
     const target = e.target as HTMLElement | null
     if (!target) return
-    if (target.closest(".session-ds-dropdown-menu")) return
+    if (target.closest(".prompt-datasource-picker__panel-anchor")) return
     if (target.closest(".session-meta-btn--datasource")) return
     closeDropdown()
   }
@@ -125,7 +121,8 @@ export function useSessionDatasource(options: UseSessionDatasourceOptions) {
   watch(
     () => [options.directory(), options.sessionId()] as const,
     () => {
-      void refreshStatus()
+      closeDropdown()
+      void refresh()
     },
     { immediate: true },
   )
@@ -133,7 +130,7 @@ export function useSessionDatasource(options: UseSessionDatasourceOptions) {
   onMounted(() => {
     document.addEventListener("click", onDocumentClick)
     pollTimer = setInterval(() => {
-      void refreshStatus()
+      void refresh()
     }, REFRESH_INTERVAL_MS)
   })
 
@@ -147,17 +144,18 @@ export function useSessionDatasource(options: UseSessionDatasourceOptions) {
   return {
     configured,
     loading,
-    switching,
-    current,
+    toggling,
+    activeId,
+    current: activeId,
     items,
     triggerRef,
     dropdownOpen,
     dropdownStyle,
-    statusFor,
     currentItem,
-    refreshStatus,
+    refresh,
     toggleDropdown,
-    selectDatasource,
+    closeDropdown,
+    setDatasourceEnabled,
     setTriggerRef: (el: unknown) => {
       triggerRef.value = el instanceof HTMLElement ? el : null
     },
@@ -165,18 +163,3 @@ export function useSessionDatasource(options: UseSessionDatasourceOptions) {
 }
 
 export type SessionDatasourcePickerBindings = ReturnType<typeof useSessionDatasource>
-
-export function datasourceStatusClass(status: string | undefined): string {
-  if (status === "available") return "session-ds-dot--available"
-  if (status === "unavailable") return "session-ds-dot--unavailable"
-  return "session-ds-dot--unknown"
-}
-
-export function resolveDatasourceLabel(
-  name: string,
-  _item: DbDatasourceItem | undefined,
-  emptyLabel: string,
-): string {
-  return name || emptyLabel
-}
-

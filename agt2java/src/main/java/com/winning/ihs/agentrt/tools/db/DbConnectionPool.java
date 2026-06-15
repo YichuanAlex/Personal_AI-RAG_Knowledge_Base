@@ -43,4 +43,18 @@ class DbConnectionPool {
             return new HikariDataSource(hikariConfig);
         });
     }
+
+    static void evict(String poolKey) {
+        if (poolKey == null || poolKey.isBlank()) {
+            return;
+        }
+        HikariDataSource removed = poolCache.remove(poolKey);
+        if (removed != null) {
+            try {
+                removed.close();
+            } catch (Exception ignored) {
+                /* ignore */
+            }
+        }
+    }
 }

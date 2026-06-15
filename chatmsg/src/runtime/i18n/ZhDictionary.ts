@@ -207,6 +207,7 @@ export class ZhDictionary {
     "prompt.toolbar.subAgent": "子代理",
     "prompt.toolbar.diffFile": "Diff",
     "prompt.datasource.empty": "数据源",
+    "prompt.datasource.listEmpty": "无可用数据源",
     "prompt.datasource.switchNotice": "数据源已切换",
     "prompt.skill.empty": "技能",
     "prompt.skill.emptyHint": "当前智能体/分身未绑定技能",
@@ -217,7 +218,8 @@ export class ZhDictionary {
     "prompt.skill.chipRemove": "移除技能",
     "prompt.skill.count": "{{count}} 技能",
     "prompt.connector.empty": "连接器",
-    "prompt.connector.placeholder": "连接器（即将上线）",
+    "prompt.connector.emptyHint": "当前智能体/分身未绑定连接器",
+    "prompt.connector.listEmpty": "当前智能体/分身未绑定连接器",
 
     // ─── 会话 ───
     "session.messages.loading": "正在加载消息…",

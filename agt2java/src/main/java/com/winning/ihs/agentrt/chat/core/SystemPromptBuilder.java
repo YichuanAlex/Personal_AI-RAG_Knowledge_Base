@@ -25,6 +25,7 @@ import com.winning.ihs.agentrt.tools.db.DbQueryTool;
 import com.winning.ihs.agentrt.tools.db.DbScopeResolver;
 import com.winning.ihs.agentrt.tools.db.DbScopeResult;
 import com.winning.ihs.agentrt.tools.db.SchemaIndex;
+import com.winning.ihs.agentrt.tools.db.WorkspaceDbGate;
 import com.winning.ihs.agentrt.tools.srch.ToolDiscoverySupport;
 
 import java.util.ArrayList;
@@ -301,11 +302,11 @@ public class SystemPromptBuilder {
 
     /** DB 工具工作流 — 有 db_connection.yaml 时注入 */
     static String buildDbToolsBlock() {
-        if (!DbQueryTool.hasConfig()) {
+        if (!DbQueryTool.hasConfig() || !WorkspaceDbGate.isDbAvailableForCurrentSession()) {
             return "";
         }
         DbScopeResult scope = DbScopeResolver.resolveForRequest();
-        if (!scope.hasAny()) {
+        if (!scope.hasAny() || scope.effectiveName() == null || scope.effectiveName().isBlank()) {
             return "";
         }
         String ds = scope.effectiveName();

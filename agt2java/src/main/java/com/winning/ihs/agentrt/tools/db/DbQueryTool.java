@@ -76,6 +76,9 @@ public class DbQueryTool {
         if (!scope.hasAny()) {
             return Map.of("error", "db_query is disabled: no valid datasource found in current dgspace scope");
         }
+        if (!WorkspaceDbGate.isDbAvailableForCurrentSession()) {
+            return Map.of("error", "db_query is disabled: no datasource selected or connected in workspace");
+        }
         String dsName;
         if (datasource != null && !datasource.isBlank()) {
             dsName = datasource.trim();
@@ -109,10 +112,16 @@ public class DbQueryTool {
         if (dsName == null) {
             return Map.of("error", "No datasource available in current scope");
         }
-        DatasourceConfig dsConfig = scope.datasources().get(dsName);
+        DatasourceConfig dsConfig = WorkspaceDbService.INSTANCE != null
+                ? WorkspaceDbService.INSTANCE.resolveEffectiveConfig(scope, dsName)
+                : scope.datasources().get(dsName);
+        if (dsConfig == null) {
+            return Map.of("error", "No datasource available in current scope");
+        }
         DbDialect.Type dialect = DbDialect.detect(dsConfig);
         boolean zh = "zh".equals(AgentRTProp.INSTANCE.getLanguage());
         String poolKey = scope.scopeKey() + ":" + dsName;
+        DbConnectionPool.evict(poolKey);
         DataSource ds = DbConnectionPool.getOrCreatePool(poolKey, dsConfig);
         int timeout = timeoutSeconds != null ? Math.min(Math.max(timeoutSeconds, 1), MAX_TIMEOUT) : DEFAULT_TIMEOUT;
         try (Connection conn = ds.getConnection(); Statement stmt = conn.createStatement()) {

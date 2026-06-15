@@ -319,6 +319,14 @@ public class SessionRestAuthService {
         cache.put(sessionId, ctx);
     }
 
+    /** 工作区同步到会话时写入运行时 cache（不经 sessionExists 校验） */
+    public void putContextPublic(String sessionId, SessionRestAuthContext ctx) {
+        if (sessionId == null || sessionId.isBlank() || ctx == null) {
+            return;
+        }
+        putContext(sessionId, ctx);
+    }
+
     private static void applyRequestFields(SessionRestAuthContext ctx, Map<String, Object> body) {
         if (body == null) {
             return;
