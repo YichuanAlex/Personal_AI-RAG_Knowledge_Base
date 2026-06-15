@@ -83,6 +83,8 @@ public class MemoryConfig {
         private int lessonCapPerSession = 1;
         private int lessonCapPerDay = 3;
         private double extractionSimilarityThreshold = 0.9;
+        /** 可配置的信号关键词列表，用于辅助信号检测。空列表表示只依赖 tool 调用信号。 */
+        private java.util.List<String> signalWords = java.util.List.of();
         public boolean isEnabled() { return enabled; }
         public void setEnabled(boolean enabled) { this.enabled = enabled; }
         public String getInterval() { return interval; }
@@ -93,6 +95,8 @@ public class MemoryConfig {
         public int getLessonCapPerSession() { return lessonCapPerSession; }
         public int getLessonCapPerDay() { return lessonCapPerDay; }
         public double getExtractionSimilarityThreshold() { return extractionSimilarityThreshold; }
+        public java.util.List<String> getSignalWords() { return signalWords; }
+        public void setSignalWords(java.util.List<String> signalWords) { this.signalWords = signalWords != null ? signalWords : java.util.List.of(); }
     }
 
     public static class ConsolidateConfig {

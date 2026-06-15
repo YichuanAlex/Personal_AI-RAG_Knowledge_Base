@@ -25,6 +25,9 @@ public interface MemoryStore {
     /** 文本检索（scoped） */
     List<Memory> searchByText(String userId, String workspaceScope, String query, int maxResults);
 
+    /** Hybrid 检索（向量 × 0.7 + 文本 × 0.3 × confidence 融合排序） */
+    List<Memory> searchHybrid(String userId, String workspaceScope, float[] queryVector, String query, int maxResults);
+
     /** 带类型过滤的检索 */
     List<Memory> searchFiltered(String userId, String workspaceScope, float[] queryVector,
                                 List<MemoryType> types, boolean includeArchived, int maxResults);
@@ -38,8 +41,17 @@ public interface MemoryStore {
     /** 获取 ACTIVE 短期记忆 */
     List<Memory> findActiveShortTerm(String userId, String workspaceScope);
 
+    /** 向量检索短期记忆（沉淀相关性检测用） */
+    List<Memory> searchShortTermByVector(String userId, String workspaceScope, float[] queryVector, int maxResults);
+
     /** 获取所有有短期记忆的 workspace 分组 */
     List<String[]> findDistinctWorkspaceGroups();
+
+    /** 获取所有有 ACTIVE 记忆的 workspace 分组（全类型，去重用） */
+    List<String[]> findAllActiveWorkspaceGroups();
+
+    /** 获取某 scope 下所有 ACTIVE 记忆（去重用） */
+    List<Memory> findActiveByScope(String userId, String workspaceScope, int limit);
 
     /** 当日计数 */
     int countTodayByType(String userId, String workspaceScope, MemoryType type);
@@ -61,4 +73,7 @@ public interface MemoryStore {
 
     /** 查找无 embedding 的记录 */
     List<Memory> findNullEmbedding(int limit);
+
+    /** 确保 embedding 向量索引存在（HNSW） */
+    void ensureEmbeddingIndex();
 }

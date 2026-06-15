@@ -62,6 +62,9 @@ if (!gotTheLock) {
         // In production without a JAR, use the backend URL (backend will be running externally).
         if (MAIN_WINDOW_VITE_DEV_SERVER_URL) {
           mainWindow.loadChatmsg(); // Uses CHATMSG_DEV_URL = http://localhost:3700
+          // In dev mode, the backend may be running externally.
+          // Start external health polling to detect if it's reachable.
+          backendProcess.startExternalHealthCheck();
         } else {
           mainWindow.loadChatmsg(backendUrl);
         }

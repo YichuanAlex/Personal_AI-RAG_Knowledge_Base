@@ -219,6 +219,50 @@ export class BackendProcess extends EventEmitter {
     }
   }
 
+  /**
+   * Start health polling for an externally-running backend (dev mode).
+   * This is used when no JAR was found locally but the user has an
+   * external backend running at the configured URL.
+   */
+  startExternalHealthCheck(): void {
+    if (this.healthCheckTimer) return; // Already polling
+
+    backendLogger.info('Starting external health polling for dev mode');
+    this.state = 'starting';
+    this.emit('state', this.state);
+
+    this.healthCheckTimer = setInterval(() => {
+      const url = `http://localhost:${this.port}/agentrt/health`;
+      this.httpGet(url)
+        .then((res) => {
+          const body = JSON.parse(res) as HealthResponse;
+          if (body.code === 0 && body.data?.status === 'UP') {
+            if (!this.healthy) {
+              this.healthy = true;
+              this.state = 'running';
+              this.emit('healthy');
+              this.emit('state', this.state);
+            }
+          } else {
+            if (this.healthy) {
+              this.healthy = false;
+              this.state = 'error';
+              this.emit('unhealthy');
+              this.emit('state', this.state);
+            }
+          }
+        })
+        .catch(() => {
+          if (this.healthy) {
+            this.healthy = false;
+            this.state = 'error';
+            this.emit('unhealthy');
+            this.emit('state', this.state);
+          }
+        });
+    }, 2000);
+  }
+
   // ── Public getters ──────────────────────────────────────────────────────────
 
   isHealthy(): boolean {

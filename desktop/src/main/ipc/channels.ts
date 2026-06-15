@@ -64,6 +64,10 @@ export interface IpcChannels {
 
   // Notifications
   'notify:send': { arg: NotifyOptions; return: void };
+
+  // Settings overlay — toggle BrowserView visibility
+  'settings:show': { arg: void; return: void };
+  'settings:hide': { arg: void; return: void };
 }
 
 // ── Derived utility types ──────────────────────────────────────────────

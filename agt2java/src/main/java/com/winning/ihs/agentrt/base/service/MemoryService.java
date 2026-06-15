@@ -88,6 +88,7 @@ public class MemoryService {
 
     public List<Memory> batchWrite(List<Memory> entries) {
         List<Memory> written = new ArrayList<>();
+        double dedupThreshold = config.getWrite().getDeduplicationThreshold();
         for (Memory entry : entries) {
             try {
                 if (entry.getContent() == null || entry.getContent().isBlank()) continue;
@@ -96,6 +97,22 @@ public class MemoryService {
                 if (entry.getEmbeddingVector() == null) {
                     entry.setEmbeddingVector(generateEmbedding(entry.getContent()));
                 }
+
+                // 去重检查：同 user+scope+type 下 embedding 相似度 > 阈值 → 合并更新而非新增
+                float[] embedding = entry.getEmbeddingVector();
+                if (embedding != null && embedding.length > 0 && entry.getType() != null) {
+                    Memory similar = store.findSimilar(entry.getUserId(), entry.getWorkspaceScope(), entry.getType(), embedding);
+                    if (similar != null && !similar.getId().equals(entry.getId())
+                        && cosineSimilarity(similar.getEmbeddingVector(), embedding) > dedupThreshold) {
+                        similar.setContent(entry.getContent());
+                        similar.setEmbeddingVector(embedding);
+                        similar.setUpdatedAt(Instant.now());
+                        store.update(similar);
+                        written.add(similar);
+                        continue;
+                    }
+                }
+
                 store.insert(entry);
                 written.add(entry);
             } catch (Exception e) {
@@ -111,9 +128,52 @@ public class MemoryService {
 
     // ==================== 画像 ====================
 
+    private static final String[] PORTRAIT_CHAPTERS = {"概况与架构", "技术栈与决策", "协作与流程", "进展与里程碑"};
+
     private Memory writePortraitChapter(String userId, String scope, String chapter, String chapterContent) {
         Memory portrait = store.findPortrait(userId, scope);
         String fullContent;
+        String metadata;
+
+        // 构建 metadata：记录每个章节距上次主动写入的天数
+        // 当前更新的章节设 0（今天写入），其他章节从旧 metadata 读取
+        java.util.Map<String, Object> chapterDaysMap = new java.util.LinkedHashMap<>();
+        if (portrait != null && portrait.getMetadata() != null) {
+            java.util.Map<String, Object> oldMeta = parseMetadataJson(portrait.getMetadata());
+            java.util.Map<String, Object> oldDays = oldMeta.get("chapterUpdatedDaysAgo") instanceof java.util.Map ? (java.util.Map<String, Object>) oldMeta.get("chapterUpdatedDaysAgo") : null;
+            if (oldDays != null) {
+                for (String ch : PORTRAIT_CHAPTERS) {
+                    if (ch.equals(chapter)) {
+                        chapterDaysMap.put(ch, 0);  // 本次写入的章节
+                    } else {
+                        Object oldVal = oldDays.get(ch);
+                        // 旧值可能是整数，保留；null/不存在也保留 null
+                        chapterDaysMap.put(ch, oldVal);
+                    }
+                }
+            } else {
+                // 无旧 metadata：被更新的章节设 0，其他设 null
+                for (String ch : PORTRAIT_CHAPTERS) {
+                    chapterDaysMap.put(ch, ch.equals(chapter) ? 0 : null);
+                }
+            }
+        } else {
+            // 新画像：当前章节设 0，其他设 null
+            for (String ch : PORTRAIT_CHAPTERS) {
+                chapterDaysMap.put(ch, ch.equals(chapter) ? 0 : null);
+            }
+        }
+
+        java.util.Map<String, Object> metaMap = new java.util.LinkedHashMap<>();
+        if (portrait != null && portrait.getMetadata() != null) {
+            java.util.Map<String, Object> oldMeta = parseMetadataJson(portrait.getMetadata());
+            if (oldMeta.containsKey("lastConsolidateAt")) {
+                metaMap.put("lastConsolidateAt", oldMeta.get("lastConsolidateAt"));
+            }
+        }
+        metaMap.put("chapterUpdatedDaysAgo", chapterDaysMap);
+        metadata = toJsonString(metaMap);
+
         if (portrait == null) {
             fullContent = buildPortraitTemplate(chapter, chapterContent);
             portrait = new Memory();
@@ -124,6 +184,7 @@ public class MemoryService {
             portrait.setEmbeddingVector(generateEmbedding(fullContent));
             portrait.setConfidence(1.0);
             portrait.setStatusEnum(MemoryStatus.ACTIVE);
+            portrait.setMetadata(metadata);
             portrait.setCreatedAt(Instant.now());
             portrait.setUpdatedAt(Instant.now());
             store.insert(portrait);
@@ -131,10 +192,32 @@ public class MemoryService {
             fullContent = replaceChapter(portrait.getContent(), chapter, chapterContent);
             portrait.setContent(fullContent);
             portrait.setEmbeddingVector(generateEmbedding(fullContent));
+            portrait.setMetadata(metadata);
             portrait.setUpdatedAt(Instant.now());
             store.update(portrait);
         }
         return portrait;
+    }
+
+    /** 解析 metadata JSON 为 Map */
+    public java.util.Map<String, Object> parseMetadataJson(String json) {
+        if (json == null || json.isBlank()) return new java.util.LinkedHashMap<>();
+        try {
+            return new com.fasterxml.jackson.databind.ObjectMapper().readValue(json, java.util.Map.class);
+        } catch (Exception e) {
+            log.warn("Failed to parse portrait metadata: {}", e.getMessage());
+            return new java.util.LinkedHashMap<>();
+        }
+    }
+
+    /** 将 Map 序列化为 JSON 字符串 */
+    public String toJsonString(java.util.Map<String, Object> map) {
+        try {
+            return new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(map);
+        } catch (Exception e) {
+            log.warn("Failed to serialize portrait metadata: {}", e.getMessage());
+            return "{}";
+        }
     }
 
     public Memory getPortrait(String userId, String scope) {
@@ -153,30 +236,30 @@ public class MemoryService {
 
     public List<Memory> loadForPreload(String userId, String scope, String query) {
         float[] queryVector = generateEmbedding(query);
-        List<Memory> vectorResults;
+        List<Memory> results;
 
+        // Spec §6.5：hybrid search（cosine × 0.7 + text × 0.3 × confidence 融合排序）
         if (queryVector != null && queryVector.length > 0) {
-            vectorResults = store.searchByVector(userId, scope, queryVector, config.getPreload().getMaxEntries() * 2);
-        } else {
-            // 降级：向量不可用时使用文本搜索
-            log.info("Embedding unavailable for preload, falling back to text search");
-            vectorResults = store.searchByText(userId, scope, query, config.getPreload().getMaxEntries() * 2);
-        }
-
-        // 向量搜索结果为空时也降级到文本搜索
-        if (vectorResults.isEmpty() && (queryVector != null && queryVector.length > 0)) {
-            List<Memory> textResults = store.searchByText(userId, scope, query, config.getPreload().getMaxEntries() * 2);
-            if (!textResults.isEmpty()) {
-                log.debug("Vector search returned empty, using text search results");
-                vectorResults = textResults;
+            results = store.searchHybrid(userId, scope, queryVector, query, config.getPreload().getMaxEntries() * 2);
+            // hybrid search 无结果时降级到纯文本搜索
+            if (results.isEmpty()) {
+                List<Memory> textResults = store.searchByText(userId, scope, query, config.getPreload().getMaxEntries() * 2);
+                if (!textResults.isEmpty()) {
+                    log.debug("Hybrid search returned empty, using text search results");
+                    results = textResults;
+                }
             }
+        } else {
+            // 向量不可用时降级到纯文本搜索
+            log.info("Embedding unavailable for preload, falling back to text search");
+            results = store.searchByText(userId, scope, query, config.getPreload().getMaxEntries() * 2);
         }
 
-        List<Memory> longTerm = vectorResults.stream()
+        List<Memory> longTerm = results.stream()
             .filter(m -> m.getType() != null && m.getType().isLongTerm())
             .limit(8)
             .toList();
-        List<Memory> shortTerm = vectorResults.stream()
+        List<Memory> shortTerm = results.stream()
             .filter(m -> m.getType() != null && m.getType().isShortTerm())
             .limit(config.getPreload().getShortTermMaxEntries())
             .toList();
@@ -295,7 +378,46 @@ public class MemoryService {
     }
 
     public int deduplicate(String userId, String scope) {
-        return 0;
+        double threshold = config.getJobs().getMaintain().getDeduplicationThreshold();
+        int deduped = 0;
+
+        List<Memory> all = store.findActiveByScope(userId, scope, 100);
+        if (all.size() < 2) return 0;
+
+        // 按 memoryType 分组后 pairwise 比较
+        java.util.Map<String, List<Memory>> byType = new java.util.LinkedHashMap<>();
+        for (Memory m : all) {
+            String typeKey = m.getMemoryType();
+            byType.computeIfAbsent(typeKey, k -> new ArrayList<>()).add(m);
+        }
+
+        for (java.util.Map.Entry<String, List<Memory>> entry : byType.entrySet()) {
+            List<Memory> group = entry.getValue();
+            if (group.size() < 2) continue;
+
+            // pairwise cosine 比较
+            java.util.Set<Long> alreadyArchived = new java.util.HashSet<>();
+            for (int i = 0; i < group.size(); i++) {
+                Memory a = group.get(i);
+                if (a.getEmbeddingVector() == null || alreadyArchived.contains(a.getId())) continue;
+
+                for (int j = i + 1; j < group.size(); j++) {
+                    Memory b = group.get(j);
+                    if (b.getEmbeddingVector() == null || alreadyArchived.contains(b.getId())) continue;
+
+                    double sim = cosineSimilarity(a.getEmbeddingVector(), b.getEmbeddingVector());
+                    if (sim > threshold) {
+                        // 归档较旧的（updated_at 更早的）
+                        Memory older = a.getUpdatedAt().isBefore(b.getUpdatedAt()) ? a : b;
+                        store.archiveById(older.getId());
+                        alreadyArchived.add(older.getId());
+                        deduped++;
+                        log.debug("Dedup: archived memory {} (type={}, sim={})", older.getId(), entry.getKey(), String.format("%.3f", sim));
+                    }
+                }
+            }
+        }
+        return deduped;
     }
 
     // ==================== 内部方法 ====================
@@ -309,6 +431,11 @@ public class MemoryService {
         }
     }
 
+    /** 公开 generateEmbedding — 供 ConsolidateJob 等外部调用 */
+    public float[] generateEmbeddingPublic(String text) {
+        return generateEmbedding(text);
+    }
+
     private double cosineSimilarity(float[] a, float[] b) {
         if (a == null || b == null || a.length != b.length) return 0;
         double dot = 0, normA = 0, normB = 0;
@@ -318,6 +445,11 @@ public class MemoryService {
             normB += b[i] * b[i];
         }
         return dot / (Math.sqrt(normA) * Math.sqrt(normB));
+    }
+
+    /** 公开 cosineSimilarity — 供 ConsolidateJob 等外部调用 */
+    public static double computeCosineSimilarity(float[] a, float[] b) {
+        return INSTANCE.cosineSimilarity(a, b);
     }
 
     private String buildPortraitTemplate(String chapter, String content) {

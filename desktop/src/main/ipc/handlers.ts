@@ -158,4 +158,17 @@ export function registerAllHandlers(win: BrowserWindow): void {
   handle('notify:send', (opts) => {
     notificationBridge.sendNotification(opts);
   });
+
+  // ── Settings overlay ────────────────────────────────────────────────
+  // BrowserView renders on top of the BrowserWindow content, so overlay
+  // UI (SettingsPanel) is hidden behind it. These handlers temporarily
+  // remove/restore the BrowserView so overlays become visible.
+
+  on('settings:show', () => {
+    mainWindow.hideChatmsgView();
+  });
+
+  on('settings:hide', () => {
+    mainWindow.showChatmsgView();
+  });
 }

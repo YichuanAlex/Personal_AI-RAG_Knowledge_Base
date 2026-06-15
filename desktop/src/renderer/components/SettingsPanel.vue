@@ -62,9 +62,20 @@ import { ref, computed, onMounted, onUnmounted, watch } from 'vue';
 // ── Props & Events ──────────────────────────────────────────────────────
 
 const props = defineProps<{ visible: boolean }>();
-defineEmits<{ close: [] }>();
+const emit = defineEmits<{ close: [] }>();
 
-// ── Reactive state ──────────────────────────────────────────────────────
+// ── When settings opens/closes, toggle BrowserView visibility ──────────
+// BrowserView renders on top of the shell UI, so we must hide it
+// for overlay panels to be visible.
+
+watch(() => props.visible, (newVal) => {
+  if (newVal) {
+    window.api.send('settings:show');
+  } else {
+    window.api.send('settings:hide');
+  }
+  if (newVal) fetchStatus();
+});// ── Reactive state ──────────────────────────────────────────────────────
 
 const currentMode = ref<'local' | 'remote'>('local');
 const remoteUrl = ref('');
@@ -143,11 +154,5 @@ onUnmounted(() => {
     clearInterval(pollTimer);
     pollTimer = null;
   }
-});
-
-// ── Watch visible to refresh on open ────────────────────────────────────
-
-watch(() => props.visible, (newVal) => {
-  if (newVal) fetchStatus();
 });
 </script>

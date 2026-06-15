@@ -135,6 +135,21 @@ export class MainWindow {
     return this.chatmsgView?.webContents ?? null;
   }
 
+  /** Temporarily remove BrowserView so overlay UI (e.g. SettingsPanel) is visible. */
+  hideChatmsgView(): void {
+    if (this.chatmsgView && this.win) {
+      this.win.removeBrowserView(this.chatmsgView);
+    }
+  }
+
+  /** Restore BrowserView after overlay UI is closed. */
+  showChatmsgView(): void {
+    if (this.chatmsgView && this.win) {
+      this.win.addBrowserView(this.chatmsgView);
+      this.layoutBrowserView();
+    }
+  }
+
   /** Destroy the window and chatmsg view (called on app quit). */
   destroy(): void {
     if (this.chatmsgView && this.win) {
