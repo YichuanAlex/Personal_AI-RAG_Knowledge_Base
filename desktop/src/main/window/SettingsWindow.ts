@@ -38,12 +38,14 @@ export function openSettings(parentWin: BrowserWindow): void {
     settingsWin = null;
   });
 
+  // Load the same renderer entry point with ?view=settings query param
+  // The renderer.ts will mount SettingsPanel instead of App when it sees this param
   if (MAIN_WINDOW_VITE_DEV_SERVER_URL) {
-    settingsWin.loadURL(MAIN_WINDOW_VITE_DEV_SERVER_URL + '#settings');
+    settingsWin.loadURL(MAIN_WINDOW_VITE_DEV_SERVER_URL + '?view=settings');
   } else {
     settingsWin.loadFile(
       path.join(__dirname, `../renderer/${MAIN_WINDOW_VITE_NAME}/index.html`),
-      { hash: '#settings' },
+      { query: { view: 'settings' } },
     );
   }
 }
