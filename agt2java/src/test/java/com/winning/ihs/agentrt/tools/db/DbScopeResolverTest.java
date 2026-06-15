@@ -34,7 +34,7 @@ class DbScopeResolverTest {
         originalRepoRoot = props.getDgSpace().getRepoRoot();
         props.setRootDir(repoRoot.toString());
         props.getDgSpace().setRepoRoot("dspace");
-        props.getDeployment().setMode("standalone");
+        props.setModel("standalone");
         RequestCtx.setCurrent("ses_test", "usr_test", null);
     }
 
