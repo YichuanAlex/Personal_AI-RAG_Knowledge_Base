@@ -78,11 +78,16 @@ if (!gotTheLock) {
       }
 
       // Wait for backend to become healthy before loading chatmsg
-      backendProcess.on('healthy', () => {
-        console.log('[main] Backend is healthy, loading chatmsg');
-        mainWindow.loadChatmsg(backendConfig.getBackendUrl());
-        notificationBridge.startMonitoring();
-      });
+      // Only reload chatmsg in production (when locally-spawned backend serves frontend).
+      // In dev mode, chatmsg is already loaded from dev server (localhost:3700)
+      // and should NOT be replaced with the backend URL (localhost:5700).
+      if (!MAIN_WINDOW_VITE_DEV_SERVER_URL) {
+        backendProcess.on('healthy', () => {
+          console.log('[main] Backend is healthy, loading chatmsg');
+          mainWindow.loadChatmsg(backendConfig.getBackendUrl());
+          notificationBridge.startMonitoring();
+        });
+      }
     } else {
       // Remote mode: validate connectivity, then load chatmsg
       const reachable = await backendProcess.checkRemote(backendUrl);
