@@ -11,6 +11,31 @@ export const PATHS = {
   logs: app.getPath('userData'),
 };
 
+// ── JRE resolution ──────────────────────────────────────────────────────────
+
+/**
+ * Find the Java binary to use for spawning the backend.
+ * Priority:
+ * 1. Bundled JRE in resources/backend/jre/bin/java (packaged app)
+ * 2. System `java` from PATH (dev mode or user-installed Java)
+ */
+export function resolveJavaBinary(): string {
+  const platform = process.platform;
+
+  // Try bundled JRE first
+  const jreDir = path.join(process.resourcesPath, 'backend', 'jre');
+  const javaBin = platform === 'win32'
+    ? path.join(jreDir, 'bin', 'java.exe')
+    : path.join(jreDir, 'bin', 'java');
+
+  if (fs.existsSync(javaBin)) {
+    return javaBin;
+  }
+
+  // Fall back to system Java
+  return 'java';
+}
+
 // ── JAR extraction utility ───────────────────────────────────────────────────
 
 /**

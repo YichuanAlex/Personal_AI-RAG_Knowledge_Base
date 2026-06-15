@@ -1,7 +1,7 @@
 import { EventEmitter } from 'events';
 import { spawn, ChildProcess } from 'child_process';
 import http from 'http';
-import { ensureBackendJar } from '../utils/paths';
+import { ensureBackendJar, resolveJavaBinary } from '../utils/paths';
 import { backendLogger } from '../utils/logger';
 import { backendConfig } from './BackendConfig';
 import { BackendMode, BackendStatus } from '../ipc/channels';
@@ -63,7 +63,11 @@ export class BackendProcess extends EventEmitter {
     this.state = 'starting';
     this.emit('state', this.state);
 
-    this.child = spawn('java', [
+    // Use bundled JRE if available, fall back to system java
+    const javaBin = resolveJavaBinary();
+    backendLogger.info('Using Java binary:', javaBin);
+
+    this.child = spawn(javaBin, [
       '-jar', jarPath,
       `--server.port=${this.port}`,
     ], {
