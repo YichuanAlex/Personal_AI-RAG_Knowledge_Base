@@ -58,9 +58,13 @@ if (!gotTheLock) {
       const started = backendProcess.start();
       if (!started) {
         console.warn('[main] Backend start failed (JAR not found in dev mode?)');
-        // In dev mode without a JAR, load chatmsg pointing to an externally
-        // running backend instance at the configured port
-        mainWindow.loadChatmsg(backendUrl);
+        // In dev mode without a JAR, let loadChatmsg() pick the dev URL (http://localhost:3700).
+        // In production without a JAR, use the backend URL (backend will be running externally).
+        if (MAIN_WINDOW_VITE_DEV_SERVER_URL) {
+          mainWindow.loadChatmsg(); // Uses CHATMSG_DEV_URL = http://localhost:3700
+        } else {
+          mainWindow.loadChatmsg(backendUrl);
+        }
         // Dev mode: BrowserView may load later, start monitoring with delay
         notificationBridge.startMonitoringDelayed();
         updateTrayIcon(false);

@@ -30,10 +30,13 @@ body {
   display: flex;
   flex-direction: column;
   height: 100vh;
+  /* TitleBar and StatusBar have their own dark backgrounds.
+     Content area is transparent so BrowserView shows through. */
 }
 
 .app-shell__content {
   flex: 1;
   overflow: hidden;
+  background: transparent; /* BrowserView overlays this area — transparent so chatmsg shows */
 }
 </style>
