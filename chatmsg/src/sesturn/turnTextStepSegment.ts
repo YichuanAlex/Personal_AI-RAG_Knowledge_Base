@@ -1,5 +1,3 @@
-import { resolveFinalTextPartID } from "./turnProcessCollapse"
-
 export type StepPartRef = {
   messageID: string
   part: {
@@ -87,7 +85,7 @@ export function collectPriorTextSegmentsInTurn(
 export type TextUiSegment = "transition" | "final"
 
 /**
- * 单段 text 的 UI 分区（主路由 metadata.segment，无标记时仅对最后一段 text 走 legacy）。
+ * 单段 text 的 UI 分区：仅显式 `metadata.segment: "transition"` 留在过程区，其余进回复区。
  */
 export function resolvePartTextUiSegment(input: {
   items: StepPartRef[]
@@ -97,7 +95,7 @@ export function resolvePartTextUiSegment(input: {
   hasProcessStepsAfterTarget?: boolean
   assistantTurnComplete?: boolean
   messageFinish?: string
-  /** 时间线上最后一段非空 text（旧数据 legacy 推断用） */
+  /** 时间线上最后一段非空 text（findResponseTextPartId / legacy 兼容用） */
   legacyFinalTextPartID?: string
 }): TextUiSegment {
   const target = input.items.find((x) => x.part.id === input.partId)
@@ -105,29 +103,15 @@ export function resolvePartTextUiSegment(input: {
 
   const metadataSegment = resolveTextMetadataSegment(input.items, input.partId)
 
-  if (metadataSegment === "transition") return "transition"
-  if (metadataSegment === "response") {
-    if (input.messageFinish === "aborted") return "transition"
-    // 仅当该 text 之后仍有 tool/reasoning 时留在过程区；勿因其它进行中工具把正文拽回过程区闪烁
-    if (input.hasProcessStepsAfterTarget) return "transition"
-    return "final"
-  }
+  if (target.part.metadata?.afterSurfaceInteract === true) return "final"
 
-  if (input.partId !== input.legacyFinalTextPartID) return "transition"
+  if (metadataSegment === "transition") return "transition"
 
   if (input.messageFinish === "aborted") return "transition"
+  // 该 text 之后仍有 tool/reasoning 时暂留过程区，避免正文与后续步骤交错
+  if (input.hasProcessStepsAfterTarget) return "transition"
 
-  const legacyFinal = resolveFinalTextPartID({
-    finalTextPartID: input.partId,
-    working: input.working,
-    hasInProgressProcessSteps: input.hasInProgressProcessSteps,
-    hasProcessStepsAfterTarget: input.hasProcessStepsAfterTarget,
-    assistantTurnComplete: input.assistantTurnComplete,
-    messageFinish: input.messageFinish,
-    stepFinishReason: resolveTextPartStepFinishReason(input.items, input.partId),
-    metadataSegment: undefined,
-  })
-  return legacyFinal ? "final" : "transition"
+  return "final"
 }
 
 /** 从可见 text 倒序找第一段应进回复区的 part */

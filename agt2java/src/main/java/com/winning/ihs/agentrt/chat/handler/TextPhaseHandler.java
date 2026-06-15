@@ -32,12 +32,21 @@ final class TextPhaseHandler {
         if (currentTextPartRef.get() != null) {
             return;
         }
+        Long interactCompletedAt = PostSurfaceReplyContext.consumePending(ctx.getSessionID());
+        long startTime = interactCompletedAt != null
+                ? Math.max(System.currentTimeMillis(), interactCompletedAt + 1L)
+                : System.currentTimeMillis();
         MessagePart part = MessagePart.builder().type(MsgPartType.TEXT)
                 .id(Identifier.ascending("part")).sessionID(ctx.getSessionID())
                 .messageID(ctx.getAssistantMessage().getInfo().getId())
-                .text("").startTime(System.currentTimeMillis()).build();
-        // 流式首包尚无法区分过渡/正文：先标 response，前端进回复区；若随后出现 tool 则由 flushBeforeTools 降回 transition
-        TextSegmentMarking.mark(part, TextSegmentMarking.RESPONSE);
+                .text("").startTime(startTime).build();
+        if (interactCompletedAt != null) {
+            // 表单/问答提交后的首段 text：稳定进回复区，startTime 晚于交互完成时间
+            PostSurfaceReplyContext.tagAfterSurfaceInteract(part, interactCompletedAt);
+        } else {
+            // 流式首包尚无法区分过渡/正文：先标 response；若随后出现 tool 则由 flushBeforeTools 降回 transition
+            TextSegmentMarking.mark(part, TextSegmentMarking.RESPONSE);
+        }
         currentTextPartRef.set(part);
         // 在首字 DELTA 之前推送空 part + segment，供前端提前路由
         persistPart(part);

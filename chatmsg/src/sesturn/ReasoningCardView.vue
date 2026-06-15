@@ -7,7 +7,7 @@
   >
     <!-- 过程区流式中由视口区域标题展示「思考中」，卡片内仅保留 5 行预览 -->
     <button
-      v-if="!hideHeaderForCompactStreaming"
+      v-if="!hideHeaderForCompactProcess"
       type="button"
       data-slot="reasoning-card-header"
       :aria-expanded="isExpanded"
@@ -80,8 +80,8 @@ import { turnProcessPinScrollKey } from "./turnProcessViewportContext"
  * - expanded            ：展开态，完整 MarkdownView 内容
  * - finished-collapsed  ：思考结束，折叠为一行「已思考 N 秒」
  *
- * 过程区 compact：区域标题「圆点 + 思考中」由 TurnProcessViewport 展示；卡片内仅 5 行预览。
- * 结束后自动收起为「已思考 N 秒」标题行。非 compact 行为不变。
+ * 过程区 compact：区域标题「圆点 + 思考中 / 已思考 N 秒」由 TurnProcessViewport 展示；
+ * 流式中卡片内仅 5 行预览；结束后收起为不可见（展开过程面板时仍可点开看 Markdown）。
  */
 const props = defineProps<{
   part: ReasoningPart
@@ -109,8 +109,13 @@ const userHasInteracted = ref(false)
 /** 推理文本（节流） */
 const text = computed(() => (props.part.text ?? "").trim())
 const throttledText = useThrottledString(() => text.value, PartText.TEXT_RENDER_THROTTLE_MS)
-/** 压缩后 text 可能为空，但 part 仍在 store——需渲染折叠卡片 */
-const hasRenderableReasoning = computed(() => true)
+/** 压缩后 text 可能为空，但 part 仍在 store——需渲染折叠卡片；compact 结束后由视口标题统一摘要，不再重复卡片行 */
+const hasRenderableReasoning = computed(() => {
+  if (props.compact && isFinished.value && !isExpanded.value) return false
+  // 过程区：无正文时不渲染 5 行空白预览占位
+  if (props.compact && !text.value) return false
+  return true
+})
 
 /** 推理是否已结束：后端写入 time.end，或流式已停止，或已有后续内容开始输出 */
 const isFinished = computed(() =>
@@ -127,8 +132,8 @@ const isExpanded = computed(() => {
   )
 })
 
-/** 过程区流式中隐藏卡片标题，避免与区域标题重复 */
-const hideHeaderForCompactStreaming = computed(() => props.compact && !isFinished.value)
+/** 过程区 compact：标题与「已思考 N 秒」由 TurnProcessViewport 统一展示，卡片内不重复 */
+const hideHeaderForCompactProcess = computed(() => props.compact && !isExpanded.value)
 
 /** 三种视觉状态 */
 const visualState = computed(() => {

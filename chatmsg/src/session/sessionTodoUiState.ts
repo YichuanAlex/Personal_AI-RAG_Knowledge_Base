@@ -327,6 +327,55 @@ export function truncateTodoContent(content: unknown, max = 36): string {
   return text.length <= max ? text : `${text.slice(0, max)}…`
 }
 
+/** synthetic 编排执行轮 user 文案解析（TodoOrchestrator.buildExecutionPrompt） */
+export type SyntheticExecutionPrompt = {
+  step: number
+  total: number
+  title?: string
+}
+
+export function parseSyntheticExecutionPrompt(text: string): SyntheticExecutionPrompt | undefined {
+  const trimmed = text.trim()
+  if (!trimmed) return undefined
+
+  let step: number | undefined
+  let total: number | undefined
+
+  const zhMatch = trimmed.match(/第\s*(\d+)\s*\/\s*(\d+)\s*条待办/)
+  if (zhMatch) {
+    step = Number(zhMatch[1])
+    total = Number(zhMatch[2])
+  } else {
+    const enMatch = trimmed.match(/executing todo step\s*(\d+)\s*\/\s*(\d+)/i)
+    if (enMatch) {
+      step = Number(enMatch[1])
+      total = Number(enMatch[2])
+    }
+  }
+
+  if (!step || !total || step < 1 || total < 1) return undefined
+
+  let title: string | undefined
+  const zhTitle = trimmed.match(/当前待办[：:]\s*([^\n]+)/)
+  if (zhTitle?.[1]) title = truncateTodoContent(zhTitle[1].trim(), 32)
+  else {
+    const enTitle = trimmed.match(/Current todo:\s*([^\n]+)/i)
+    if (enTitle?.[1]) title = truncateTodoContent(enTitle[1].trim(), 32)
+  }
+
+  return { step, total, title }
+}
+
+/** 已完成步骤的冻结过渡行文案 */
+export function formatCompletedTodoTransitionLabel(parsed: SyntheticExecutionPrompt): string {
+  const { step, total, title } = parsed
+  return title ? `已执行 ${step}/${total}：${title}` : `已执行 ${step}/${total}`
+}
+
+export function isCompletedTodoTransitionText(text: string | undefined): boolean {
+  return Boolean(text?.startsWith("已执行"))
+}
+
 export function todosFromTodowritePart(part: ToolPart): Todo[] {
   const state = part.state as {
     metadata?: { todos?: unknown }
@@ -358,6 +407,8 @@ function isPlanTodowritePart(part: ToolPart, todos: Todo[]): boolean {
     state?.metadata?.agent === "plan"
   )
 }
+
+export { isPlanTodowritePart }
 
 /** 从消息流中选取最新 todo_add/todo_get 列表（与 latestTodowritePartKey 同评分规则） */
 export function todosFromLatestMessageStream(
@@ -431,6 +482,11 @@ export function shouldShowTodosToolInTimeline(
   if (!messageID || !partID) return true
 
   if (part?.tool === "todo_add") {
+    const msg = (store.message[sessionID] ?? []).find((m) => m.id === messageID) as
+      | { agent?: string }
+      | undefined
+    if (msg?.agent === "plan") return false
+
     const live = getSessionTodosForUi(store, sessionID)
     if (live.length > 0) return false
     const partTodos = todosFromTodowritePart(part)

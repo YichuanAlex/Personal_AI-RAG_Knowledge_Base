@@ -5,8 +5,8 @@ import type { TimelineGroupEntry } from "./TimelineGroupEntriesView"
 /** 需要用户确认/作答的交互，进入 Action 区 */
 export const ACTION_ZONE_TOOLS = new Set(["ask_question", "await_surface"])
 
-/** 委派执行（子智能体 task 等）留在过程区，不占「待您确认」 */
-export const DELEGATED_PROCESS_TOOLS = new Set(["task", "display_surface"])
+/** 委派执行（子智能体 task 等）留在过程区，不占「待您确认」；display_surface 走常显交付区 */
+export const DELEGATED_PROCESS_TOOLS = new Set(["task"])
 
 export type ActionZoneKind = "confirm" | "question" | "permission"
 

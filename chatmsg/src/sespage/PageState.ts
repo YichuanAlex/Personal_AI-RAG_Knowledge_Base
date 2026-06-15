@@ -4,6 +4,7 @@ import type { UserMessage } from "../shared/sdk"
 import { Base64 } from "../shared/utils/Base64"
 import type { PendingPromptFile, SessionPageDeps, SessionPageState } from "./SessionPage.types"
 import { SessionRouteId } from "../session/SessionRouteId"
+import { isHiddenPlanHandoffUserTurn } from "../sesturn/turnPlanHandoff"
 
 const emptyUserMessages: UserMessage[] = []
 
@@ -104,7 +105,9 @@ function createSessionPageState(deps: SessionPageDeps): SessionPageState {
   const lastUserMessage = computed(() => visibleUserMessages.value.at(-1))
 
   const renderedUserMessages = computed(() => {
-    const msgs = visibleUserMessages.value
+    const msgs = visibleUserMessages.value.filter(
+      (m) => !isHiddenPlanHandoffUserTurn(m, (id) => deps.sync.data.part[id]),
+    )
     const start = store.turnStart
     if (start <= 0) return msgs
     if (start >= msgs.length) return emptyUserMessages

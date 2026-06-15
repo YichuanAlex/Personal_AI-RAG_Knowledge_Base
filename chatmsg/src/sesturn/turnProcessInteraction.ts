@@ -1,6 +1,7 @@
 import type { Part as PartType, ToolPart } from "../shared/sdk/client"
 import type { SessionDataStore } from "../session/SessionDataContext"
 import type { TimelineGroupEntry } from "./TimelineGroupEntriesView"
+import { isDisplaySurfaceToolPart } from "./turnDeliverables"
 
 import { ACTION_ZONE_TOOLS, DELEGATED_PROCESS_TOOLS } from "./turnActionZone"
 
@@ -82,7 +83,7 @@ export function isPartPendingInteraction(
   return false
 }
 
-/** 待用户操作的交互条目 → 独立 Action 区，不进入过程区 */
+/** 待用户操作的交互条目 → 独立 Action 区，不进入过程区（A2UI 表单走常显交付区） */
 export function isPendingActionGroup(
   entry: TimelineGroupEntry,
   store: SessionDataStore,
@@ -90,6 +91,9 @@ export function isPendingActionGroup(
 ): boolean {
   if (entry.kind !== "part" || entry.part.type !== "tool") return false
   const tp = entry.part as ToolPart
+  if (isDisplaySurfaceToolPart(entry.part)) return false
+  // await_surface 表单从首次出现即在常显区，避免 action→deliverable 视觉跳动
+  if (tp.tool === "await_surface") return false
   if (isPartPendingInteraction(entry.part, store, sessionID)) return true
   if (!ACTION_ZONE_TOOLS.has(tp.tool)) return false
   const status = tp.state?.status

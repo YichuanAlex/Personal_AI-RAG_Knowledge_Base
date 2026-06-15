@@ -31,6 +31,20 @@ describe("turnProcessArchive", () => {
     expect(merged[0]?.part.id).toBe("r1")
   })
 
+  test("mergeProcessViewportFlatItems does not pull parts from other process segments", () => {
+    const r1: ReasoningPart = { id: "r1", type: "reasoning", text: "", time: { start: 1, end: 2_000 } }
+    const r2: ReasoningPart = { id: "r2", type: "reasoning", text: "", time: { start: 3, end: 8_000 } }
+    const all = [flatItem("r1", r1), flatItem("r2", r2)]
+    const merged = mergeProcessViewportFlatItems([], all, new Set(["r1"]))
+    expect(merged.map((x) => x.part.id)).toEqual(["r1"])
+  })
+
+  test("empty segment scope does not merge whole turn durable parts", () => {
+    const r1: ReasoningPart = { id: "r1", type: "reasoning", text: "" }
+    const all = [flatItem("r1", r1)]
+    expect(mergeProcessViewportFlatItems([], all, new Set())).toHaveLength(0)
+  })
+
   test("hasDurableProcessParts detects reasoning in flat list", () => {
     const part: ReasoningPart = { id: "r1", type: "reasoning" }
     expect(hasDurableProcessParts([flatItem("r1", part)])).toBe(true)

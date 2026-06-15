@@ -53,4 +53,45 @@ describe("resolveAssistantMessagesForUserTurn", () => {
     expect(resolveAssistantMessagesForUserTurn("u-t2", messages, 4).map((m) => m.id)).toEqual(["a-t2"])
     expect(resolveAssistantMessagesForUserTurn("u-t3", messages, 6).map((m) => m.id)).toEqual(["a-t3"])
   })
+
+  test("folds plan_enter synthetic user assistants into real user turn", () => {
+    const messages = [
+      user("u-real"),
+      assistant("a-build", "u-real"),
+      user("u-plan-synthetic"),
+      assistant("a-plan", "u-plan-synthetic"),
+      user("u-todo"),
+      assistant("a-todo", "u-todo"),
+    ]
+    const getParts = (id: string) => {
+      if (id === "u-plan-synthetic") {
+        return [
+          {
+            id: "p1",
+            type: "text",
+            text: "用户已通过 plan_enter 进入规划模式。请完成以下规划任务：",
+            synthetic: true,
+          },
+        ]
+      }
+      if (id === "u-todo") {
+        return [
+          {
+            id: "p2",
+            type: "text",
+            text: "你现在只执行第 1/3 条待办。",
+            synthetic: true,
+          },
+        ]
+      }
+      return [{ id: "p0", type: "text", text: "hello" }]
+    }
+
+    expect(
+      resolveAssistantMessagesForUserTurn("u-real", messages, 0, { getParts }).map((m) => m.id),
+    ).toEqual(["a-build", "a-plan"])
+    expect(
+      resolveAssistantMessagesForUserTurn("u-todo", messages, 4, { getParts }).map((m) => m.id),
+    ).toEqual(["a-todo"])
+  })
 })

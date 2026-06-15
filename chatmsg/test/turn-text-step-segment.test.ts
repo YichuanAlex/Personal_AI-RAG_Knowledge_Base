@@ -112,6 +112,22 @@ describe("resolvePartTextUiSegment", () => {
     ).toBe("final")
   })
 
+  test("text without segment defaults to external reply, not process transition", () => {
+    const items = stepItems([
+      { id: "t1", type: "text", text: "中间说明" },
+      { id: "t2", type: "text", text: "最终正文" },
+    ])
+    expect(
+      resolvePartTextUiSegment({
+        items,
+        partId: "t1",
+        working: false,
+        assistantTurnComplete: true,
+        legacyFinalTextPartID: "t2",
+      }),
+    ).toBe("final")
+  })
+
   test("middle transition with prior response candidate stays transition (ses_906cea2a)", () => {
     const items = stepItems([
       { id: "t1", type: "text", text: "过渡1", metadata: { segment: "transition" } },
@@ -225,6 +241,22 @@ describe("resolveFinalTextPartID with step boundaries", () => {
         hasInProgressProcessSteps: false,
       }),
     ).toBeUndefined()
+  })
+
+  test("afterSurfaceInteract response stays in reply even when tools follow in timeline", () => {
+    const items = stepItems([
+      { id: "t1", type: "text", text: "表单后总结", metadata: { segment: "response", afterSurfaceInteract: true } },
+      { id: "tool1", type: "tool" },
+    ])
+    expect(
+      resolvePartTextUiSegment({
+        items,
+        partId: "t1",
+        working: true,
+        hasProcessStepsAfterTarget: true,
+        legacyFinalTextPartID: "t1",
+      }),
+    ).toBe("final")
   })
 
   test("metadata.segment response stays in process while unrelated tools still running", () => {

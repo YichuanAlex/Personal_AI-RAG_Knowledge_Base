@@ -30,16 +30,21 @@ export function isDurableProcessPart(part: PartType | undefined): boolean {
 }
 
 /**
- * 路由后的 processFlatItems + 未进入过程区但仍应保留摘要的 durable part（如压缩后的 reasoning）。
+ * 路由后的 processFlatItems + 本段内未路由但仍应保留摘要的 durable part（如压缩后的 reasoning）。
+ *
+ * `segmentPartIds` 限定 merge 范围，避免把后续 process 段的 reasoning 误并入前段，
+ * 或让尾部 awaiting 空段带上整轮 part 从而多出一个「推理过程」折叠条。
  */
 export function mergeProcessViewportFlatItems(
   routed: TimelineFlatItem[],
   all: TimelineFlatItem[],
+  segmentPartIds?: ReadonlySet<string>,
 ): TimelineFlatItem[] {
   const seen = new Set(routed.map((x) => x.part.id))
   const merged: TimelineFlatItem[] = [...routed]
   for (const item of all) {
     if (seen.has(item.part.id)) continue
+    if (segmentPartIds && !segmentPartIds.has(item.part.id)) continue
     if (!isDurableProcessPart(item.part)) continue
     merged.push(item)
     seen.add(item.part.id)
