@@ -1,5 +1,6 @@
 import { app, BrowserWindow } from 'electron';
 import path from 'path';
+import { registerAllHandlers } from './main/ipc/handlers';
 
 const gotTheLock = app.requestSingleInstanceLock();
 
@@ -33,6 +34,9 @@ if (!gotTheLock) {
     mainWindow.once('ready-to-show', () => {
       mainWindow?.show();
     });
+
+    // Register IPC handlers (requires the BrowserWindow reference)
+    registerAllHandlers(mainWindow);
 
     mainWindow.on('closed', () => {
       mainWindow = null;

@@ -1,0 +1,82 @@
+// ── Supporting types ──────────────────────────────────────────────────
+
+export type BackendMode = 'local' | 'remote';
+
+export type BackendStatus = 'stopped' | 'starting' | 'running' | 'error';
+
+export interface UpdateCheckResult {
+  available: boolean;
+  version?: string;
+  releaseDate?: string;
+}
+
+export interface NotifyOptions {
+  title: string;
+  body: string;
+  icon?: string;
+  urgency?: 'low' | 'normal' | 'critical';
+}
+
+// ── Main → Renderer push event payloads ────────────────────────────────
+
+export interface IpcPushEvents {
+  'update:available': { version: string; releaseDate: string };
+  'update:progress': { percent: number; transferred: number; total: number };
+  'update:downloaded': { version: string };
+  'update:error': { message: string };
+  'backend:status': BackendStatus;
+}
+
+// ── Discriminated union: Renderer → Main invoke / send channels ───────
+
+export interface IpcChannels {
+  // Window controls
+  'window:minimize': { arg: void; return: void };
+  'window:maximize': { arg: void; return: void };
+  'window:unmaximize': { arg: void; return: void };
+  'window:close': { arg: void; return: void };
+  'window:isMaximized': { arg: void; return: boolean };
+
+  // Backend management
+  'backend:getUrl': { arg: void; return: string };
+  'backend:getMode': { arg: void; return: BackendMode };
+  'backend:switchMode': { arg: BackendMode; return: void };
+  'backend:getStatus': { arg: void; return: BackendStatus };
+  'backend:start': { arg: void; return: void };
+  'backend:stop': { arg: void; return: void };
+
+  // Config
+  'config:getRemoteUrl': { arg: void; return: string };
+  'config:setRemoteUrl': { arg: string; return: void };
+
+  // Update lifecycle
+  'update:check': { arg: void; return: UpdateCheckResult };
+  'update:download': { arg: void; return: void };
+  'update:install': { arg: void; return: void };
+  'update:getProgress': { arg: void; return: { percent: number } | null };
+
+  // Notifications
+  'notify:send': { arg: NotifyOptions; return: void };
+}
+
+// ── Derived utility types ──────────────────────────────────────────────
+
+export type IpcChannelName = keyof IpcChannels;
+
+export type IpcArg<K extends IpcChannelName> = IpcChannels[K]['arg'];
+
+export type IpcReturn<K extends IpcChannelName> = IpcChannels[K]['return'];
+
+/** Channels where the arg type is void (i.e. no argument needed) */
+export type VoidArgChannel = {
+  [K in IpcChannelName]: IpcArg<K> extends void ? K : never;
+}[IpcChannelName];
+
+/** Channels where the arg type is not void */
+export type NonVoidArgChannel = Exclude<IpcChannelName, VoidArgChannel>;
+
+// ── Push event derived types ───────────────────────────────────────────
+
+export type PushEventName = keyof IpcPushEvents;
+
+export type PushEventPayload<K extends PushEventName> = IpcPushEvents[K];

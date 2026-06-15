@@ -1,4 +1,4 @@
-import { ExposedAPI } from '../preload';
+import type { ExposedAPI } from '../preload';
 
 declare global {
   interface Window {
