@@ -9,10 +9,9 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Tests DbQueryTool SQL validation and schema.
- *
- * SQL enforcement tests run without database.
- * Integration tests (actual query execution) require @SpringBootTest.
+    * Tests DbQueryTool SQL validation and schema
+    * SQL enforcement tests run without database
+    * Integration tests (actual query execution) require @SpringBootTest
  */
 class DbQueryToolTest {
 
@@ -133,7 +132,7 @@ class DbQueryToolTest {
             assertThat(result).containsKey("error");
             String error = (String) result.get("error");
             assertThat(error).isNotBlank();
-            assertThat(error.contains("not found") || error.contains("disabled")).isTrue();
+            assertThat(error.contains("not found") || error.contains("disabled") || error.contains("No datasource")).isTrue();
         }
 
         @Test

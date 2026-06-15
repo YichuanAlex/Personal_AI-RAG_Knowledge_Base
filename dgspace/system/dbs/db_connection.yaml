@@ -1,0 +1,17 @@
+# 数字空间 system 数据源声明 — 供 db_query 工具及 IDE 数据库客户端参考
+# 前置：SSH 隧道 primarydb（本地 8098 → 172.16.9.192:1521）
+#   ./devops/scripts/ssh2port/ssh2port.sh start primarydb
+
+default: primary
+
+datasources:
+  primary:
+    purpose: "WINEX 主库 winex_rc_991827（SSH 隧道 primarydb）"
+    enabled: true
+    driver-class-name: oracle.jdbc.OracleDriver
+    url: jdbc:oracle:thin:@//127.0.0.1:8098/winex_rc_991827
+    host: 127.0.0.1
+    port: 8098
+    database: winex_rc_991827
+    username: WINDBA
+    password: "Win.2024"
