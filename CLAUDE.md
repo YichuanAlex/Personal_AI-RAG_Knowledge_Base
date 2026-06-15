@@ -19,6 +19,10 @@
 
 Skills 目录：`.agents/skills/`
 
+## 开发约定
+
+- **测试完毕必须清理端口**：通过启动服务（如 `java -jar`、`mvn spring-boot:run`）测试程序后，在测试结束时主动 kill 占用的端口（`kill $(lsof -ti:<port>)`），不要留给用户手动清理。
+
 ## 文档速查
 
 - 测试：`agt2java/docs/testcase/`
