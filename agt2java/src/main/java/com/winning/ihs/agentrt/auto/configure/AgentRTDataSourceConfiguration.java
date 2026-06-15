@@ -37,9 +37,13 @@ public class AgentRTDataSourceConfiguration {
         ds.setIdleTimeout(pool.getIdleTimeout());
         ds.setMaxLifetime(pool.getMaxLifetime());
         ds.setConnectionTimeout(pool.getConnectionTimeout());
+        ds.setInitializationFailTimeout(pool.getInitializationFailTimeout());
+        String testQuery = pool.getConnectionTestQuery();
+        if (testQuery != null && !testQuery.isBlank()) {
+            ds.setConnectionTestQuery(testQuery);
+        }
         String poolName = pool.getName();
         ds.setPoolName(poolName != null && !poolName.isBlank() ? poolName : "AgentRTHikariPool");
-        ds.setInitializationFailTimeout(-1);
         return ds;
     }
 

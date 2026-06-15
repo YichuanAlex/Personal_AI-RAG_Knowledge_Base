@@ -153,10 +153,11 @@ public class MemoryConsolidateJob implements JobHandler {
     private String extractChapterContent(String fullContent, String chapter) {
         if (fullContent == null) return "";
         String marker = "## " + chapter;
-        String[] sections = fullContent.split("(?=^## )", -1);
+        String[] sections = fullContent.split("(?=\\n## |^## )", -1);
         for (String section : sections) {
-            if (section.startsWith(marker)) {
-                return section.substring(marker.length()).trim();
+            String trimmed = section.stripLeading();
+            if (trimmed.startsWith(marker)) {
+                return trimmed.substring(marker.length()).trim();
             }
         }
         return "";

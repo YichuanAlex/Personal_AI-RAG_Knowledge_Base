@@ -75,8 +75,10 @@ public class AgentRTProperties {
             private int minimumIdle = 5;
             private int maximumPoolSize = 20;
             private long idleTimeout = 300_000L;
-            private long maxLifetime = 1_200_000L;
+            private long maxLifetime = 1_800_000L;      // 30 分钟，避免被中间网络设备杀连接后重建太频繁
             private long connectionTimeout = 30_000L;
+            private long initializationFailTimeout = 1L; // 1ms 快速失败，不再无限重试阻塞启动
+            private String connectionTestQuery = "SELECT 1"; // 空闲连接健康检查，防止池中 dead 连接
             private String name = "AgentRTHikariPool";
 
             public int getMinimumIdle() { return minimumIdle; }
@@ -89,6 +91,10 @@ public class AgentRTProperties {
             public void setMaxLifetime(long maxLifetime) { this.maxLifetime = maxLifetime; }
             public long getConnectionTimeout() { return connectionTimeout; }
             public void setConnectionTimeout(long connectionTimeout) { this.connectionTimeout = connectionTimeout; }
+            public long getInitializationFailTimeout() { return initializationFailTimeout; }
+            public void setInitializationFailTimeout(long initializationFailTimeout) { this.initializationFailTimeout = initializationFailTimeout; }
+            public String getConnectionTestQuery() { return connectionTestQuery; }
+            public void setConnectionTestQuery(String connectionTestQuery) { this.connectionTestQuery = connectionTestQuery; }
             public String getName() { return name; }
             public void setName(String name) { this.name = name; }
         }

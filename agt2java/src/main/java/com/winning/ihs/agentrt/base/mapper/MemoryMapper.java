@@ -13,7 +13,7 @@ public interface MemoryMapper {
         INSERT INTO agentrt_memory (user_id, workspace_scope, memory_type, content, embedding, confidence, status, metadata, created_at, updated_at)
         VALUES (#{userId}, #{workspaceScope}, #{memoryType}, #{content},
                 #{embeddingVector, typeHandler=com.winning.ihs.agentrt.base.mybatis.VectorTypeHandler},
-                #{confidence}, #{status}, #{metadata}, #{createdAt}, #{updatedAt})
+                #{confidence}, #{status}, #{metadata, typeHandler=com.winning.ihs.agentrt.base.mybatis.JsonbTypeHandler}, #{createdAt}, #{updatedAt})
         """)
     @Options(useGeneratedKeys = true, keyProperty = "id")
     void insert(Memory memory);
@@ -21,7 +21,7 @@ public interface MemoryMapper {
     @Update("""
         UPDATE agentrt_memory
         SET content = #{content}, embedding = #{embeddingVector, typeHandler=com.winning.ihs.agentrt.base.mybatis.VectorTypeHandler},
-            confidence = #{confidence}, status = #{status}, metadata = #{metadata}, updated_at = #{updatedAt}
+            confidence = #{confidence}, status = #{status}, metadata = #{metadata, typeHandler=com.winning.ihs.agentrt.base.mybatis.JsonbTypeHandler}, updated_at = #{updatedAt}
         WHERE id = #{id}
         """)
     void update(Memory memory);

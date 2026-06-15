@@ -333,11 +333,12 @@ public class MemoryService {
     private String replaceChapter(String fullContent, String chapter, String newContent) {
         if (fullContent == null) return buildPortraitTemplate(chapter, newContent);
         String marker = "## " + chapter;
-        String[] sections = fullContent.split("(?=^## )", -1);
+        String[] sections = fullContent.split("(?=\\n## |^## )", -1);
         StringBuilder sb = new StringBuilder();
         boolean found = false;
         for (String section : sections) {
-            if (section.startsWith(marker)) {
+            String trimmed = section.stripLeading();
+            if (trimmed.startsWith(marker)) {
                 sb.append(marker).append("\n").append(newContent).append("\n\n");
                 found = true;
             } else {
