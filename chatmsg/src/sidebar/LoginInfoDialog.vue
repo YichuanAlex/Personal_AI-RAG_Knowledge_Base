@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { ref, reactive } from "vue"
+import { ref, reactive, watch } from "vue"
 import { readRestAuthDefaultsFromEnv, type RestAuthDefaults } from "../session/AgentrtHttp"
 import type { RestAuthResult } from "../session/SessionApi"
 
 const props = defineProps<{
   visible: boolean
+  initialAuth?: RestAuthDefaults
 }>()
 
 const emit = defineEmits<{
@@ -18,6 +19,24 @@ const submitting = ref(false)
 const loginResult = ref<RestAuthResult | null>(null)
 const showAdvanced = ref(false)
 const showPassword = ref(false)
+
+function resetForm() {
+  const seed = props.initialAuth ?? readRestAuthDefaultsFromEnv()
+  Object.assign(form, seed)
+  showAdvanced.value = Boolean(seed.loginUrl)
+}
+
+watch(
+  () => [props.visible, props.initialAuth] as const,
+  ([visible]) => {
+    if (visible) {
+      loginResult.value = null
+      submitting.value = false
+      resetForm()
+    }
+  },
+  { immediate: true, deep: true },
+)
 
 function onLogin() {
   submitting.value = true

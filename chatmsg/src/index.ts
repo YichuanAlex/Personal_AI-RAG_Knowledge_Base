@@ -39,6 +39,7 @@ export {
   type ConnectorKind,
   type ConnectorListPayload,
   type ConnectorStatus,
+  type RestConnectorAuth,
 } from "./session/ConnectorSessionApi"
 export {
   setAgentrtHttpPrefix,

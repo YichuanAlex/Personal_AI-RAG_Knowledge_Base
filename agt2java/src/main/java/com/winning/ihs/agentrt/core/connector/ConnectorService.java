@@ -3,16 +3,18 @@ package com.winning.ihs.agentrt.core.connector;
 import com.winning.ihs.agentrt.core.agents.AgentInfo;
 import com.winning.ihs.agentrt.core.agents.AgentResourceAllow;
 import com.winning.ihs.agentrt.core.agents.McpPolicy;
-import com.winning.ihs.agentrt.core.agents.ToolsPolicy;
 import com.winning.ihs.agentrt.core.bundle.BundleRuntime;
 import com.winning.ihs.agentrt.core.bundle.BundleScopeService;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.mcpsdk.McpClientInfo;
 import com.winning.ihs.agentrt.core.mcpsdk.McpClientService;
 import com.winning.ihs.agentrt.core.mcpsdk.McpToolKeys;
+import com.winning.ihs.agentrt.rest.loader.RestConnectorCatalog;
 import com.winning.ihs.agentrt.rest.loader.RestToolService;
+import com.winning.ihs.agentrt.rest.loader.SessionRestAuthContext;
 import com.winning.ihs.agentrt.rest.loader.SessionRestAuthGate;
-import com.winning.ihs.agentrt.rest.model.RestPartition;
+import com.winning.ihs.agentrt.rest.loader.SessionRestAuthService;
+import com.winning.ihs.agentrt.rest.model.RestConnectorProfile;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -31,17 +33,17 @@ public final class ConnectorService {
         SessionConnectorPreference.SessionConnectorState pref =
                 SessionConnectorPreference.getState(sessionId);
         List<Map<String, Object>> items = new ArrayList<>();
-        items.addAll(listMcpConnectors(agent, sessionId, pref));
+        items.addAll(listMcpConnectors(agent, pref));
         items.addAll(listRestConnectors(agent, sessionId, pref));
         Map<String, Object> payload = new LinkedHashMap<>();
         payload.put("items", items);
         payload.put("count", items.size());
+        payload.put("activeRestConnectorId", pref.activeRestConnectorId());
         return payload;
     }
 
     private static List<Map<String, Object>> listMcpConnectors(
             AgentInfo agent,
-            String sessionId,
             SessionConnectorPreference.SessionConnectorState pref) {
         if (agent == null || agent.getMcp() == null) {
             return List.of();
@@ -70,7 +72,7 @@ public final class ConnectorService {
             row.put("name", server);
             row.put("description", client != null && client.type != null ? client.type : "mcp");
             row.put("status", resolveMcpStatus(client));
-            row.put("sessionEnabled", pref.disabledMcp().isEmpty() || !pref.disabledMcp().contains(server));
+            row.put("sessionEnabled", !pref.disabledMcp().contains(server));
             rows.add(row);
         }
         return rows;
@@ -80,29 +82,92 @@ public final class ConnectorService {
             AgentInfo agent,
             String sessionId,
             SessionConnectorPreference.SessionConnectorState pref) {
-        if (agent == null || RestToolService.INSTANCE == null || !RestToolService.INSTANCE.isActive()) {
+        if (!isRestConnectorVisible(agent)) {
             return List.of();
         }
-        boolean sessionAuthed = SessionRestAuthGate.isRestAvailableForSession(sessionId);
+        RestConnectorCatalog catalog = RestConnectorCatalog.INSTANCE;
+        if (catalog == null || !catalog.hasConnectors()) {
+            return List.of();
+        }
+        SessionRestAuthContext authCtx = currentAuthContext(sessionId);
+        boolean sessionAuthed = authCtx != null && authCtx.hasValidAuth();
+        String activeId = pref.activeRestConnectorId();
         List<Map<String, Object>> rows = new ArrayList<>();
-        for (RestPartition partition : RestToolService.INSTANCE.listPartitions()) {
-            if (partition == null || !partition.enabled()) {
-                continue;
-            }
-            if (!isBoundRestPartition(agent, partition.code())) {
-                continue;
-            }
+        for (RestConnectorProfile profile : catalog.list()) {
+            boolean selected = profile.id().equals(activeId);
             Map<String, Object> row = new LinkedHashMap<>();
             row.put("kind", "rest");
-            row.put("id", partition.code());
-            row.put("name", displayRestName(partition));
-            row.put("description", partition.summary() != null ? partition.summary() : partition.code());
-            row.put("status", resolveRestStatus(partition, sessionAuthed));
-            row.put("sessionEnabled",
-                    pref.disabledRest().isEmpty() || !pref.disabledRest().contains(partition.code()));
+            row.put("id", profile.id());
+            row.put("name", profile.name());
+            row.put("description", profile.loginUrl());
+            row.put("status", resolveRestConnectorStatus(profile, selected, sessionAuthed, authCtx));
+            row.put("sessionEnabled", selected);
+            row.put("auth", restAuthMap(profile));
             rows.add(row);
         }
         return rows;
+    }
+
+    private static boolean isRestConnectorVisible(AgentInfo agent) {
+        if (agent == null || "plan".equalsIgnoreCase(agent.getName())) {
+            return false;
+        }
+        if (RestToolService.INSTANCE == null || !RestToolService.INSTANCE.isActive()) {
+            return false;
+        }
+        return AgentResourceAllow.isRestBuiltinBridgeExempt(agent, "rest_status");
+    }
+
+    private static Map<String, Object> restAuthMap(RestConnectorProfile profile) {
+        Map<String, Object> auth = new LinkedHashMap<>();
+        auth.put("loginUrl", profile.loginUrl());
+        auth.put("username", profile.username());
+        auth.put("password", profile.password());
+        auth.put("loginTimeoutMs", String.valueOf(profile.loginTimeoutMs()));
+        auth.put("currentOrgId", profile.currentOrgId());
+        auth.put("orgName", profile.orgName());
+        auth.put("hospitalSoid", profile.hospitalSoid());
+        auth.put("hospitalAreaId", profile.hospitalAreaId());
+        return auth;
+    }
+
+    private static SessionRestAuthContext currentAuthContext(String sessionId) {
+        if (sessionId == null || sessionId.isBlank() || SessionRestAuthService.INSTANCE == null) {
+            return null;
+        }
+        return SessionRestAuthService.INSTANCE.ensureFresh(sessionId);
+    }
+
+    private static String resolveRestConnectorStatus(
+            RestConnectorProfile profile,
+            boolean selected,
+            boolean sessionAuthed,
+            SessionRestAuthContext authCtx) {
+        if (!selected) {
+            return "unavailable";
+        }
+        if (sessionAuthed && authCtx != null && loginUrlMatches(profile, authCtx.getLoginUrl())) {
+            return "available";
+        }
+        return "pending";
+    }
+
+    private static boolean loginUrlMatches(RestConnectorProfile profile, String sessionLoginUrl) {
+        if (profile == null || sessionLoginUrl == null) {
+            return false;
+        }
+        return profile.normalizedLoginUrl().equalsIgnoreCase(normalizeLoginUrl(sessionLoginUrl));
+    }
+
+    private static String normalizeLoginUrl(String loginUrl) {
+        if (loginUrl == null) {
+            return "";
+        }
+        String trimmed = loginUrl.trim();
+        while (trimmed.endsWith("/")) {
+            trimmed = trimmed.substring(0, trimmed.length() - 1);
+        }
+        return trimmed;
     }
 
     private static Set<String> collectMcpCandidates(AgentInfo agent) {
@@ -145,41 +210,6 @@ public final class ConnectorService {
         return AgentResourceAllow.actionForMcpTool(agent, probe) != AgentResourceAllow.Action.DENY;
     }
 
-    static boolean isBoundRestPartition(AgentInfo agent, String partitionCode) {
-        if (agent == null || partitionCode == null || partitionCode.isBlank()) {
-            return false;
-        }
-        if ("plan".equalsIgnoreCase(agent.getName())) {
-            return false;
-        }
-        if (!AgentResourceAllow.hasToolPolicy(agent)) {
-            return true;
-        }
-        ToolsPolicy tools = agent.getTools();
-        if (tools.getAllow() != null && tools.getAllow().contains("*")) {
-            return true;
-        }
-        String prefix = partitionCode + "__";
-        return matchesRestPrefix(tools.getAllow(), prefix)
-                || matchesRestPrefix(tools.getAsk(), prefix)
-                || matchesRestPrefix(tools.getDeny(), prefix);
-    }
-
-    private static boolean matchesRestPrefix(List<String> patterns, String prefix) {
-        if (patterns == null || prefix == null) {
-            return false;
-        }
-        for (String pattern : patterns) {
-            if (pattern == null) {
-                continue;
-            }
-            if ("*".equals(pattern) || pattern.startsWith(prefix) || prefix.startsWith(pattern)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
     private static String resolveMcpStatus(McpClientInfo client) {
         if (client == null || client.status == null) {
             return "unknown";
@@ -195,25 +225,5 @@ public final class ConnectorService {
             return "unavailable";
         }
         return "unknown";
-    }
-
-    private static String resolveRestStatus(RestPartition partition, boolean sessionAuthed) {
-        if (partition == null) {
-            return "unknown";
-        }
-        if (partition.hasEndpoint()) {
-            return "available";
-        }
-        if (partition.isCallableInSession()) {
-            return sessionAuthed ? "available" : "pending";
-        }
-        return "unavailable";
-    }
-
-    private static String displayRestName(RestPartition partition) {
-        if (partition.summary() != null && !partition.summary().isBlank()) {
-            return partition.summary();
-        }
-        return partition.code();
     }
 }

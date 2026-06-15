@@ -1,8 +1,17 @@
 <script setup lang="ts">
-import { computed } from "vue"
+import { computed, ref } from "vue"
 import type { ConnectorItem } from "../session/ConnectorSessionApi"
+import { restConnectorAuthToDefaults } from "../session/ConnectorSessionApi"
+import { isCookieRestAuthMode } from "../session/AgentrtHttp"
+import { postRestAuthContext } from "../session/SessionApi"
+import {
+  persistDemoRestAuth,
+  setGlobalRestAuth,
+} from "../session/restAuthInject"
 import { useSessionConnectors } from "../session/useSessionConnectors"
+import LoginInfoDialog from "../sidebar/LoginInfoDialog.vue"
 import PromptConnectorPanel from "./PromptConnectorPanel.vue"
+import type { RestAuthDefaults } from "../session/AgentrtHttp"
 
 const props = defineProps<{
   workspaceDirectory: () => string
@@ -22,6 +31,7 @@ const {
   dropdownStyle,
   toggleDropdown,
   setConnectorEnabled,
+  refresh,
   setTriggerRef,
 } = useSessionConnectors({
   directory: () => props.workspaceDirectory(),
@@ -35,8 +45,58 @@ const buttonTitle = computed(() =>
   items.value.length ? props.label : props.emptyHint,
 )
 
-function onToggle(item: ConnectorItem, enabled: boolean) {
-  void setConnectorEnabled(item.kind, item.id, enabled)
+const loginVisible = ref(false)
+const pendingRest = ref<ConnectorItem | null>(null)
+const loginInitialAuth = ref<RestAuthDefaults | undefined>(undefined)
+const loginDialogRef = ref<InstanceType<typeof LoginInfoDialog> | null>(null)
+
+async function onToggle(item: ConnectorItem, enabled: boolean) {
+  if (item.kind === "mcp") {
+    await setConnectorEnabled(item.kind, item.id, enabled)
+    return
+  }
+
+  if (!enabled) {
+    await setConnectorEnabled(item.kind, item.id, false)
+    return
+  }
+
+  if (isCookieRestAuthMode()) {
+    await setConnectorEnabled(item.kind, item.id, true)
+    return
+  }
+
+  if (item.status === "available") {
+    await setConnectorEnabled(item.kind, item.id, true)
+    return
+  }
+
+  pendingRest.value = item
+  loginInitialAuth.value = item.auth ? restConnectorAuthToDefaults(item.auth) : undefined
+  loginVisible.value = true
+}
+
+function onLoginClose() {
+  loginVisible.value = false
+  pendingRest.value = null
+  void refresh()
+}
+
+async function onRestLogin(auth: RestAuthDefaults) {
+  const sid = props.sessionId()
+  const dir = props.workspaceDirectory()
+  const item = pendingRest.value
+  if (!sid || !dir || !item) return
+
+  const result = await postRestAuthContext(auth, dir, sid)
+  loginDialogRef.value?.setResult(result)
+  if (!result.ok) return
+
+  setGlobalRestAuth(auth, result.userCode)
+  persistDemoRestAuth(auth)
+  await setConnectorEnabled(item.kind, item.id, true)
+  loginVisible.value = false
+  pendingRest.value = null
 }
 </script>
 
@@ -69,6 +129,14 @@ function onToggle(item: ConnectorItem, enabled: boolean) {
         />
       </div>
     </Teleport>
+
+    <LoginInfoDialog
+      ref="loginDialogRef"
+      :visible="loginVisible"
+      :initial-auth="loginInitialAuth"
+      @close="onLoginClose"
+      @login="onRestLogin"
+    />
   </div>
 </template>
 

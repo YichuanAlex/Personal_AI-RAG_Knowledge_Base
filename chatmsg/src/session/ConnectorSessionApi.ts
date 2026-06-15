@@ -1,12 +1,24 @@
 import {
   getAgentrtHttpPrefix,
   withDirectory,
+  type RestAuthDefaults,
 } from "./AgentrtHttp"
 import { getSessionRequestHeaders } from "./SessionApi"
 
 export type ConnectorKind = "mcp" | "rest"
 
 export type ConnectorStatus = "available" | "unavailable" | "pending" | "unknown"
+
+export type RestConnectorAuth = {
+  loginUrl: string
+  username: string
+  password: string
+  loginTimeoutMs: string
+  currentOrgId: string
+  orgName: string
+  hospitalSoid: string
+  hospitalAreaId: string
+}
 
 export type ConnectorItem = {
   kind: ConnectorKind
@@ -15,11 +27,13 @@ export type ConnectorItem = {
   description?: string
   status: ConnectorStatus
   sessionEnabled: boolean
+  auth?: RestConnectorAuth
 }
 
 export type ConnectorListPayload = {
   items: ConnectorItem[]
   count: number
+  activeRestConnectorId?: string
 }
 
 type AgentrtResult<T> = {
@@ -117,4 +131,17 @@ export function connectorStatusClass(status: ConnectorStatus | undefined): strin
 
 export function connectorKindLabel(kind: ConnectorKind): string {
   return kind === "mcp" ? "MCP" : "REST"
+}
+
+export function restConnectorAuthToDefaults(auth: RestConnectorAuth): RestAuthDefaults {
+  return {
+    loginUrl: auth.loginUrl ?? "",
+    username: auth.username ?? "",
+    password: auth.password ?? "",
+    loginTimeoutMs: String(auth.loginTimeoutMs ?? "15000"),
+    currentOrgId: auth.currentOrgId ?? "",
+    orgName: auth.orgName ?? "",
+    hospitalSoid: auth.hospitalSoid ?? "",
+    hospitalAreaId: auth.hospitalAreaId ?? "",
+  }
 }

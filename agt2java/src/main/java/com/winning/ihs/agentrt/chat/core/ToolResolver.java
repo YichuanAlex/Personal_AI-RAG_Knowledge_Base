@@ -192,7 +192,7 @@ public class ToolResolver {
             return callbacks;
         }
         SessionConnectorPreference.SessionConnectorState pref = SessionConnectorPreference.getState(sessionId);
-        if (pref.disabledMcp().isEmpty() && pref.disabledRest().isEmpty()) {
+        if (pref.disabledMcp().isEmpty() && SessionRestAuthGate.isRestAvailableForSession(sessionId)) {
             return callbacks;
         }
         Set<String> mcpServers = new HashSet<>();
@@ -206,23 +206,23 @@ public class ToolResolver {
         return callbacks.stream()
                 .filter(cb -> {
                     String name = cb.getToolDefinition().name();
+                    if (REST_DISCOVERY_TOOLS.contains(name) || isRestRuntimeTool(name)) {
+                        return SessionRestAuthGate.isRestAvailableForSession(sessionId);
+                    }
                     if (MCP_DISCOVERY_TOOLS.contains(name)) {
                         return pref.disabledMcp().isEmpty();
-                    }
-                    if (REST_DISCOVERY_TOOLS.contains(name)) {
-                        return pref.disabledRest().isEmpty();
                     }
                     String mcpServer = McpToolKeys.resolveServerName(name, mcpServers);
                     if (!mcpServer.isEmpty() && mcpServers.contains(mcpServer)) {
                         return SessionConnectorPreference.isMcpEnabled(sessionId, mcpServer);
                     }
-                    RestToolKeys.Parsed rest = RestToolKeys.parse(name);
-                    if (rest != null && rest.partitionCode() != null && !rest.partitionCode().isBlank()) {
-                        return SessionConnectorPreference.isRestEnabled(sessionId, rest.partitionCode());
-                    }
                     return true;
                 })
                 .collect(Collectors.toList());
+    }
+
+    private static boolean isRestRuntimeTool(String toolName) {
+        return RestToolKeys.parse(toolName) != null;
     }
 
     private static List<ToolCallback> applyEnabledToolsFilter(List<ToolCallback> callbacks, AgentInfo agent,

@@ -2,10 +2,11 @@ package com.winning.ihs.agentrt.rest.loader;
 
 import com.winning.ihs.agentrt.base.server.RequestCtx;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
+import com.winning.ihs.agentrt.core.connector.SessionConnectorPreference;
 
 /**
  * 判断当前会话是否可向 LLM 暴露 REST 工具。
- * 必须：rest.enabled + catalog 存在 + 该 session 已登录（内存 cache）。
+ * 必须：rest.enabled + catalog 存在 + 已选择 REST 连接器 + 该 session 已登录（内存 cache）。
  */
 public final class SessionRestAuthGate {
 
@@ -19,6 +20,9 @@ public final class SessionRestAuthGate {
             return false;
         }
         if (sessionId == null || sessionId.isBlank()) {
+            return false;
+        }
+        if (!SessionConnectorPreference.isRestConnectorActive(sessionId)) {
             return false;
         }
         SessionRestAuthService svc = SessionRestAuthService.INSTANCE;

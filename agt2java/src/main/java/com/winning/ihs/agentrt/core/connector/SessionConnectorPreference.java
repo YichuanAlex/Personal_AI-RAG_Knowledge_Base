@@ -24,14 +24,18 @@ public final class SessionConnectorPreference {
 
     private SessionConnectorPreference() {}
 
-    public record SessionConnectorState(Set<String> disabledMcp, Set<String> disabledRest) {
+    public record SessionConnectorState(Set<String> disabledMcp, String activeRestConnectorId) {
         public SessionConnectorState {
             disabledMcp = disabledMcp != null ? Set.copyOf(disabledMcp) : Set.of();
-            disabledRest = disabledRest != null ? Set.copyOf(disabledRest) : Set.of();
+            activeRestConnectorId = activeRestConnectorId != null ? activeRestConnectorId.trim() : "";
         }
 
         public static SessionConnectorState empty() {
-            return new SessionConnectorState(Set.of(), Set.of());
+            return new SessionConnectorState(Set.of(), "");
+        }
+
+        public boolean hasActiveRestConnector() {
+            return activeRestConnectorId != null && !activeRestConnectorId.isBlank();
         }
     }
 
@@ -71,11 +75,19 @@ public final class SessionConnectorPreference {
         return !getState(sessionId).disabledMcp().contains(serverName.trim());
     }
 
-    public static boolean isRestEnabled(String sessionId, String partitionCode) {
-        if (partitionCode == null || partitionCode.isBlank()) {
-            return true;
+    public static boolean isRestConnectorActive(String sessionId) {
+        return getState(sessionId).hasActiveRestConnector();
+    }
+
+    public static String getActiveRestConnectorId(String sessionId) {
+        return getState(sessionId).activeRestConnectorId();
+    }
+
+    public static boolean isRestConnectorSelected(String sessionId, String connectorId) {
+        if (connectorId == null || connectorId.isBlank()) {
+            return false;
         }
-        return !getState(sessionId).disabledRest().contains(partitionCode.trim());
+        return connectorId.trim().equals(getActiveRestConnectorId(sessionId));
     }
 
     public static SessionConnectorState setEnabled(String sessionId, String kind, String id, boolean enabled) {
@@ -85,7 +97,7 @@ public final class SessionConnectorPreference {
         String normalizedId = id.trim();
         SessionConnectorState current = getState(sessionId);
         Set<String> mcp = new LinkedHashSet<>(current.disabledMcp());
-        Set<String> rest = new LinkedHashSet<>(current.disabledRest());
+        String activeRest = current.activeRestConnectorId();
         if ("mcp".equalsIgnoreCase(kind)) {
             if (enabled) {
                 mcp.remove(normalizedId);
@@ -94,14 +106,14 @@ public final class SessionConnectorPreference {
             }
         } else if ("rest".equalsIgnoreCase(kind)) {
             if (enabled) {
-                rest.remove(normalizedId);
-            } else {
-                rest.add(normalizedId);
+                activeRest = normalizedId;
+            } else if (normalizedId.equals(activeRest)) {
+                activeRest = "";
             }
         } else {
             return current;
         }
-        SessionConnectorState next = new SessionConnectorState(mcp, rest);
+        SessionConnectorState next = new SessionConnectorState(mcp, activeRest);
         cache.put(sessionId, next);
         persist(sessionId, next);
         return next;
@@ -113,8 +125,15 @@ public final class SessionConnectorPreference {
             return SessionConnectorState.empty();
         }
         Set<String> mcp = parseIdSet(map.get("disabledMcp"));
-        Set<String> rest = parseIdSet(map.get("disabledRest"));
-        return new SessionConnectorState(mcp, rest);
+        String activeRest = "";
+        Object activeObj = map.get("activeRestConnectorId");
+        if (activeObj == null) {
+            activeObj = map.get("activeRest");
+        }
+        if (activeObj != null) {
+            activeRest = String.valueOf(activeObj).trim();
+        }
+        return new SessionConnectorState(mcp, activeRest);
     }
 
     private static Set<String> parseIdSet(Object raw) {
@@ -152,8 +171,8 @@ public final class SessionConnectorPreference {
             if (!state.disabledMcp().isEmpty()) {
                 connectors.put("disabledMcp", new ArrayList<>(state.disabledMcp()));
             }
-            if (!state.disabledRest().isEmpty()) {
-                connectors.put("disabledRest", new ArrayList<>(state.disabledRest()));
+            if (state.hasActiveRestConnector()) {
+                connectors.put("activeRestConnectorId", state.activeRestConnectorId());
             }
             if (connectors.isEmpty()) {
                 data.remove(SESSION_DATA_KEY);
