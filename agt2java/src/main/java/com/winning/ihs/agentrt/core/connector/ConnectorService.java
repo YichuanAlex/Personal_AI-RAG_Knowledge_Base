@@ -14,6 +14,11 @@ import com.winning.ihs.agentrt.rest.loader.RestToolService;
 import com.winning.ihs.agentrt.rest.loader.SessionRestAuthContext;
 import com.winning.ihs.agentrt.rest.loader.SessionRestAuthGate;
 import com.winning.ihs.agentrt.rest.loader.SessionRestAuthService;
+import com.winning.ihs.agentrt.mcp.conn.BuiltinMcpIds;
+import com.winning.ihs.agentrt.mcp.conn.McpConnectorCatalog;
+import com.winning.ihs.agentrt.mcp.conn.McpConnectorProfile;
+import com.winning.ihs.agentrt.mcp.conn.SessionMcpAuthContext;
+import com.winning.ihs.agentrt.mcp.conn.SessionMcpAuthService;
 import com.winning.ihs.agentrt.rest.model.RestConnectorProfile;
 
 import java.util.ArrayList;
@@ -64,19 +69,28 @@ public final class ConnectorService {
                 }
             }
         }
+        McpConnectorCatalog catalog = McpConnectorCatalog.INSTANCE;
+        String sessionId = com.winning.ihs.agentrt.base.server.RequestCtx.currentSessionId();
         List<Map<String, Object>> rows = new ArrayList<>();
         for (String server : candidates) {
             if (!isBoundMcpServer(agent, server)) {
                 continue;
             }
             McpClientInfo client = clientByName.get(server);
+            McpConnectorProfile profile = catalog != null
+                    ? catalog.profile(server).orElse(null) : null;
             Map<String, Object> row = new LinkedHashMap<>();
             row.put("kind", "mcp");
             row.put("id", server);
-            row.put("name", server);
-            row.put("description", client != null && client.type != null ? client.type : "mcp");
-            row.put("status", resolveMcpStatus(client));
+            row.put("name", profile != null ? profile.name() : server);
+            row.put("description", profile != null ? profile.description()
+                    : (client != null && client.type != null ? client.type : "mcp"));
+            row.put("status", resolveMcpStatus(server, client, sessionId));
             row.put("sessionEnabled", !pref.disabledMcp().contains(server));
+            if (profile != null) {
+                row.put("mcpFormType", profile.formType());
+                row.put("auth", profile.defaults());
+            }
             rows.add(row);
         }
         return rows;
@@ -203,6 +217,9 @@ public final class ConnectorService {
                 }
             }
         }
+        candidates.addAll(BuiltinMcpIds.ALL.stream()
+                .filter(id -> AgentRTProp.INSTANCE.getMcp().containsKey(id))
+                .toList());
         if (BundleScopeService.INSTANCE != null && BundleRuntime.isDgSpaceEnabled()) {
             Set<String> scoped = BundleScopeService.INSTANCE.getCurrentMcpServerNames();
             if (!scoped.isEmpty()) {
@@ -218,6 +235,31 @@ public final class ConnectorService {
         }
         String probe = McpToolKeys.runtimePrefix(serverName) + "probe";
         return AgentResourceAllow.actionForMcpTool(agent, probe) != AgentResourceAllow.Action.DENY;
+    }
+
+    private static String resolveMcpStatus(String serverId, McpClientInfo client, String sessionId) {
+        if (BuiltinMcpIds.isBuiltin(serverId)) {
+            SessionMcpAuthContext ctx = SessionMcpAuthService.contextFor(serverId, sessionId);
+            boolean authed = ctx != null && ctx.hasRequiredCredentials();
+            if (!authed) {
+                McpConnectorProfile profile = McpConnectorCatalog.INSTANCE != null
+                        ? McpConnectorCatalog.INSTANCE.profile(serverId).orElse(null) : null;
+                if (profile != null && profile.defaults() != null && hasRequiredDefaults(serverId, profile.defaults())) {
+                    authed = true;
+                }
+            }
+            String base = resolveMcpStatus(client);
+            if ("available".equals(base) && !authed) {
+                return "pending";
+            }
+            return base;
+        }
+        return resolveMcpStatus(client);
+    }
+
+    private static boolean hasRequiredDefaults(String serverId, Map<String, String> defaults) {
+        SessionMcpAuthContext probe = new SessionMcpAuthContext(serverId, defaults, 0);
+        return probe.hasRequiredCredentials();
     }
 
     private static String resolveMcpStatus(McpClientInfo client) {

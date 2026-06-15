@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import { computed, ref } from "vue"
-import type { ConnectorItem } from "../session/ConnectorSessionApi"
-import { restConnectorAuthToDefaults } from "../session/ConnectorSessionApi"
+import type { ConnectorItem, McpConnectorAuth } from "../session/ConnectorSessionApi"
+import {
+  postSessionMcpAuth,
+  restConnectorAuthToDefaults,
+} from "../session/ConnectorSessionApi"
 import { isCookieRestAuthMode } from "../session/AgentrtHttp"
 import {
   postWorkspaceRestAuthContext,
@@ -13,6 +16,7 @@ import {
 } from "../session/restAuthInject"
 import { useSessionConnectors } from "../session/useSessionConnectors"
 import LoginInfoDialog from "../sidebar/LoginInfoDialog.vue"
+import McpConfigDialog from "./McpConfigDialog.vue"
 import PromptConnectorPanel from "./PromptConnectorPanel.vue"
 import type { RestAuthDefaults } from "../session/AgentrtHttp"
 
@@ -53,9 +57,28 @@ const pendingRest = ref<ConnectorItem | null>(null)
 const loginInitialAuth = ref<RestAuthDefaults | undefined>(undefined)
 const loginDialogRef = ref<InstanceType<typeof LoginInfoDialog> | null>(null)
 
+const mcpVisible = ref(false)
+const pendingMcp = ref<ConnectorItem | null>(null)
+const mcpDialogRef = ref<InstanceType<typeof McpConfigDialog> | null>(null)
+
+const mcpInitialAuth = computed(() => {
+  const auth = pendingMcp.value?.auth
+  if (!auth || typeof auth !== "object") return undefined
+  return auth as McpConnectorAuth
+})
+
 async function onToggle(item: ConnectorItem, enabled: boolean) {
   if (item.kind === "mcp") {
-    await setConnectorEnabled(item.kind, item.id, enabled)
+    if (!enabled) {
+      await setConnectorEnabled(item.kind, item.id, false)
+      return
+    }
+    if (item.status === "available") {
+      await setConnectorEnabled(item.kind, item.id, true)
+      return
+    }
+    pendingMcp.value = item
+    mcpVisible.value = true
     return
   }
 
@@ -83,6 +106,29 @@ function onLoginClose() {
   loginVisible.value = false
   pendingRest.value = null
   void refresh()
+}
+
+function onMcpClose() {
+  mcpVisible.value = false
+  pendingMcp.value = null
+  void refresh()
+}
+
+async function onMcpSave(env: McpConnectorAuth) {
+  const dir = props.workspaceDirectory()
+  const sid = props.sessionId()
+  const item = pendingMcp.value
+  if (!dir || !sid || !item) return
+
+  const result = await postSessionMcpAuth(dir, sid, item.id, env)
+  if (!result || result.configured !== "true") {
+    mcpDialogRef.value?.setError("保存失败，请检查必填项")
+    return
+  }
+
+  await setConnectorEnabled(item.kind, item.id, true)
+  mcpVisible.value = false
+  pendingMcp.value = null
 }
 
 async function onRestLogin(auth: RestAuthDefaults) {
@@ -142,6 +188,17 @@ async function onRestLogin(auth: RestAuthDefaults) {
       :initial-auth="loginInitialAuth"
       @close="onLoginClose"
       @login="onRestLogin"
+    />
+
+    <McpConfigDialog
+      ref="mcpDialogRef"
+      :visible="mcpVisible"
+      :server-id="pendingMcp?.id ?? ''"
+      :server-name="pendingMcp?.name ?? 'MCP'"
+      :form-type="pendingMcp?.mcpFormType ?? ''"
+      :initial-auth="mcpInitialAuth"
+      @close="onMcpClose"
+      @save="onMcpSave"
     />
   </div>
 </template>

@@ -33,6 +33,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.winning.ihs.agentrt.base.agtdto.SessionCreateRequest;
 import com.winning.ihs.agentrt.base.agtdto.SessionUpdateRequest;
+import com.winning.ihs.agentrt.mcp.conn.SessionMcpAuthService;
 import com.winning.ihs.agentrt.rest.loader.SessionRestAuthService;
 import com.winning.ihs.agentrt.base.model.Result;
 import com.winning.ihs.agentrt.base.model.Session;
@@ -171,6 +172,27 @@ public class SessionController {
             log.warn("Session REST auth failed sessionId={}: {}", sessionID, e.getMessage());
             return Result.error(500, "登录失败: " + e.getMessage());
         }
+    }
+
+    /** POST /{sessionID}/mcp_auth — 保存内置 MCP 连接器凭据（tdx/img/tfs） */
+    @PostMapping("/{sessionID}/mcp_auth")
+    public Result<Map<String, String>> postMcpAuth(@PathVariable String sessionID,
+                                                   @RequestBody Map<String, Object> body) {
+        if (SessionMcpAuthService.INSTANCE == null) {
+            return Result.error(503, "SessionMcpAuthService unavailable");
+        }
+        Object serverObj = body != null ? body.get("serverId") : null;
+        String serverId = serverObj != null ? String.valueOf(serverObj).trim() : "";
+        if (serverId.isBlank()) {
+            return Result.error(400, "serverId is required");
+        }
+        @SuppressWarnings("unchecked")
+        Map<String, String> env = body.get("env") instanceof Map<?, ?> raw
+                ? raw.entrySet().stream().collect(java.util.stream.Collectors.toMap(
+                e -> String.valueOf(e.getKey()), e -> String.valueOf(e.getValue())))
+                : Map.of();
+        SessionMcpAuthService.INSTANCE.save(sessionID, serverId, env);
+        return Result.success(SessionMcpAuthService.INSTANCE.status(sessionID, serverId));
     }
 
     /**
