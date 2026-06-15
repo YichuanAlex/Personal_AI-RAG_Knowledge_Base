@@ -13,6 +13,9 @@ import com.winning.ihs.agentrt.core.bundle.BundleRuntime;
 import com.winning.ihs.agentrt.tools.cli.CliToolService;
 import com.winning.ihs.agentrt.rest.loader.RestToolService;
 import com.winning.ihs.agentrt.rest.loader.SessionRestAuthGate;
+import com.winning.ihs.agentrt.rest.loader.RestToolKeys;
+import com.winning.ihs.agentrt.base.server.RequestCtx;
+import com.winning.ihs.agentrt.core.connector.SessionConnectorPreference;
 import com.winning.ihs.agentrt.tools.srch.ToolDiscoverySupport;
 import com.winning.ihs.agentrt.tools.db.DbQueryTool;
 import com.winning.ihs.agentrt.tools.mem.MemoryToolSupport;
@@ -178,7 +181,48 @@ public class ToolResolver {
                     agent.getName(), callbacks.size());
         }
 
+        callbacks = applySessionConnectorFilter(callbacks, agent);
+
         return callbacks;
+    }
+
+    private static List<ToolCallback> applySessionConnectorFilter(List<ToolCallback> callbacks, AgentInfo agent) {
+        String sessionId = RequestCtx.currentSessionId();
+        if (sessionId == null || sessionId.isBlank()) {
+            return callbacks;
+        }
+        SessionConnectorPreference.SessionConnectorState pref = SessionConnectorPreference.getState(sessionId);
+        if (pref.disabledMcp().isEmpty() && pref.disabledRest().isEmpty()) {
+            return callbacks;
+        }
+        Set<String> mcpServers = new HashSet<>();
+        if (McpClientService.INSTANCE != null) {
+            McpClientService.INSTANCE.listClients().forEach(c -> {
+                if (c != null && c.name != null) {
+                    mcpServers.add(c.name);
+                }
+            });
+        }
+        return callbacks.stream()
+                .filter(cb -> {
+                    String name = cb.getToolDefinition().name();
+                    if (MCP_DISCOVERY_TOOLS.contains(name)) {
+                        return pref.disabledMcp().isEmpty();
+                    }
+                    if (REST_DISCOVERY_TOOLS.contains(name)) {
+                        return pref.disabledRest().isEmpty();
+                    }
+                    String mcpServer = McpToolKeys.resolveServerName(name, mcpServers);
+                    if (!mcpServer.isEmpty() && mcpServers.contains(mcpServer)) {
+                        return SessionConnectorPreference.isMcpEnabled(sessionId, mcpServer);
+                    }
+                    RestToolKeys.Parsed rest = RestToolKeys.parse(name);
+                    if (rest != null && rest.partitionCode() != null && !rest.partitionCode().isBlank()) {
+                        return SessionConnectorPreference.isRestEnabled(sessionId, rest.partitionCode());
+                    }
+                    return true;
+                })
+                .collect(Collectors.toList());
     }
 
     private static List<ToolCallback> applyEnabledToolsFilter(List<ToolCallback> callbacks, AgentInfo agent,

@@ -125,7 +125,9 @@ function handleSkillSelect(skill: AgentSkillItem) {
 
 const connectorLabel = computed(() => props.language.t("prompt.connector.empty"))
 
-const connectorPlaceholderHint = computed(() => props.language.t("prompt.connector.placeholder"))
+const connectorEmptyHint = computed(() => props.language.t("prompt.connector.emptyHint"))
+
+const connectorListEmptyText = computed(() => props.language.t("prompt.connector.listEmpty"))
 
 function handleDatasourceSwitchNotice(notice: string) {
   props.onDatasourceSwitchNotice?.(notice)
@@ -288,8 +290,12 @@ function handleSendOrAbort() {
             @select="handleSkillSelect"
           />
           <PromptConnectorPicker
+            :workspace-directory="workspaceDirectoryForPickers"
+            :agent-name="() => effectiveSelectedAgentName"
+            :session-id="() => props.pickerSessionId?.() ?? undefined"
             :label="connectorLabel"
-            :placeholder-hint="connectorPlaceholderHint"
+            :empty-hint="connectorEmptyHint"
+            :list-empty-text="connectorListEmptyText"
           />
           <PromptDatasourcePicker
             :workspace-directory="workspaceDirectoryForPickers"

@@ -33,6 +33,14 @@ export {
 } from "./session/SessionApi"
 export { fetchDbStatus, patchSessionDatasource, type DbStatusPayload, type DbDatasourceItem } from "./session/DbSessionApi"
 export {
+  fetchAgentConnectors,
+  patchSessionConnector,
+  type ConnectorItem,
+  type ConnectorKind,
+  type ConnectorListPayload,
+  type ConnectorStatus,
+} from "./session/ConnectorSessionApi"
+export {
   setAgentrtHttpPrefix,
   getAgentrtHttpPrefix,
   readRestAuthDefaultsFromEnv,
