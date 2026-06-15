@@ -9,7 +9,8 @@ import type {
   InlineTriggerSubmitResult,
 } from "./inline-trigger.types"
 import InlineCommandPalette from "./InlineCommandPalette.vue"
-import { isMentionChip, tagMentionChipsInSubtree } from "./mention-chip"
+import { tagMentionChipsInSubtree } from "./mention-chip"
+import { isComposerChip, isSkillChip, removeSkillChipNode } from "./skill-chip"
 
 const props = defineProps<{
   class?: string
@@ -247,11 +248,25 @@ function focus(): void {
   root.value?.focus()
 }
 
+function onClick(e: MouseEvent): void {
+  const target = e.target as HTMLElement | null
+  if (!target?.closest("[data-skill-remove]")) return
+  const chip = target.closest("[data-chatmsg-skill-chip]")
+  if (chip instanceof HTMLElement) {
+    e.preventDefault()
+    removeSkillChipNode(chip)
+  }
+}
+
 /** 不可编辑提及 chip：浏览器常无法在一次退格中删掉，需在边界整颗移除（标记由 replaceRangeWithHtml 自动写入） */
 /** 与宿主 chip 尾随 ZWSP 桥接一致，避免「先删 ZWSP、再删 chip、偶发多一次边界退格」 */
 const ZWSP = "\u200b"
 
 function removeMentionChipAndZwspBridge(chip: HTMLElement, sel: Selection): void {
+  if (isSkillChip(chip)) {
+    removeSkillChipNode(chip)
+    return
+  }
   const parent = chip.parentNode
   if (!parent) return
   const idx = Array.prototype.indexOf.call(parent.childNodes, chip)
@@ -283,11 +298,11 @@ function findMentionChipForCollapsedBackspace(el: HTMLDivElement, range: Range):
   if (startContainer.nodeType === Node.TEXT_NODE) {
     const tn = startContainer as Text
     const prevChip = tn.previousElementSibling
-    if (startOffset === 0 && isMentionChip(prevChip)) {
+    if (startOffset === 0 && isComposerChip(prevChip)) {
       return prevChip
     }
     if (
-      isMentionChip(prevChip) &&
+      isComposerChip(prevChip) &&
       tn.length > 0 &&
       tn.data === ZWSP &&
       startOffset === tn.length
@@ -299,13 +314,13 @@ function findMentionChipForCollapsedBackspace(el: HTMLDivElement, range: Range):
 
   if (startContainer === el && startOffset > 0) {
     const left = el.childNodes[startOffset - 1] as Element
-    if (isMentionChip(left)) {
+    if (isComposerChip(left)) {
       return left
     }
     if (left?.nodeType === Node.TEXT_NODE) {
       const t = left as unknown as Text
       const chip = t.previousElementSibling
-      if (isMentionChip(chip) && t.length > 0 && t.data === ZWSP) {
+      if (isComposerChip(chip) && t.length > 0 && t.data === ZWSP) {
         return chip
       }
     }
@@ -336,7 +351,7 @@ function tryRemoveAdjacentMentionChip(el: HTMLDivElement, e: KeyboardEvent): boo
       const tn = endContainer as Text
       if (endOffset === tn.length) {
         const nextEl = tn.nextElementSibling
-        if (isMentionChip(nextEl)) {
+        if (isComposerChip(nextEl)) {
           e.preventDefault()
           removeMentionChipAndZwspBridge(nextEl, sel)
           return true
@@ -345,7 +360,7 @@ function tryRemoveAdjacentMentionChip(el: HTMLDivElement, e: KeyboardEvent): boo
     }
     if (startContainer === el && startOffset < el.childNodes.length) {
       const next = el.childNodes[startOffset] as Element
-      if (isMentionChip(next)) {
+      if (isComposerChip(next)) {
         e.preventDefault()
         removeMentionChipAndZwspBridge(next, sel)
         return true
@@ -626,6 +641,7 @@ function onKeydown(e: KeyboardEvent) {
     @compositionstart="onCompositionStart"
     @compositionend="onCompositionEnd"
     @input="onInput"
+    @click="onClick"
   />
     <InlineCommandPalette
         v-if="activePaletteCtx"
@@ -657,5 +673,44 @@ function onKeydown(e: KeyboardEvent) {
   content: attr(data-placeholder);
   color: var(--text-weak, #999);
   pointer-events: none;
+}
+
+.prompt-input :deep(.prompt-skill-chip-inline) {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: min(100%, 16rem);
+  margin: 0 2px 2px 0;
+  padding: 2px 6px 2px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, #7c3aed 10%, var(--surface-strong, #fff));
+  color: color-mix(in srgb, #5b21b6 88%, var(--text-base));
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.3;
+  vertical-align: baseline;
+  user-select: none;
+}
+
+.prompt-input :deep(.prompt-skill-chip-inline__glyph) {
+  font-size: 11px;
+  opacity: 0.75;
+}
+
+.prompt-input :deep(.prompt-skill-chip-inline__name) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.prompt-input :deep(.prompt-skill-chip-inline__remove) {
+  cursor: pointer;
+  opacity: 0.65;
+  padding: 0 2px;
+  line-height: 1;
+}
+
+.prompt-input :deep(.prompt-skill-chip-inline__remove:hover) {
+  opacity: 1;
 }
 </style>

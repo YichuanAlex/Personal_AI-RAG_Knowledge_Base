@@ -1,6 +1,7 @@
 import type { AgentOption, ProviderOption } from "../sespage/SessionMainColumn.types"
 import type { Component } from "vue"
 import type { InlineTriggerSpec, InlineTriggerSubmitResult } from "./inline-trigger.types"
+import type { AgentSkillItem } from "../session/SkillSessionApi"
 
 /** 输入区待发送附件展示项（药丸） */
 export interface PendingPromptFileItem {
