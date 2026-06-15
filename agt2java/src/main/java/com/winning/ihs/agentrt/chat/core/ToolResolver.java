@@ -14,6 +14,7 @@ import com.winning.ihs.agentrt.tools.cli.CliToolService;
 import com.winning.ihs.agentrt.rest.loader.RestToolService;
 import com.winning.ihs.agentrt.rest.loader.SessionRestAuthGate;
 import com.winning.ihs.agentrt.tools.srch.ToolDiscoverySupport;
+import com.winning.ihs.agentrt.tools.db.DbQueryTool;
 import com.winning.ihs.agentrt.tools.mem.MemoryToolSupport;
 import org.springframework.ai.tool.ToolCallback;
 
@@ -39,6 +40,7 @@ public class ToolResolver {
     private static final Set<String> MCP_DISCOVERY_TOOLS = AgentResourceAllow.MCP_BUILTIN_BRIDGE_TOOLS;
     private static final Set<String> CLI_DISCOVERY_TOOLS = AgentResourceAllow.CLI_BUILTIN_BRIDGE_TOOLS;
     private static final Set<String> REST_DISCOVERY_TOOLS = AgentResourceAllow.REST_BUILTIN_BRIDGE_TOOLS;
+    private static final Set<String> DB_BRIDGE_TOOLS = AgentResourceAllow.DB_BUILTIN_BRIDGE_TOOLS;
     private static final Set<String> FEDERATED_DISCOVERY_TOOLS = AgentResourceAllow.DISCOVERY_BRIDGE_TOOLS;
 
     /**
@@ -223,6 +225,9 @@ public class ToolResolver {
         }
         if (ToolDiscoverySupport.isFederatedDiscoveryActive(agent)) {
             alwaysAllow.addAll(FEDERATED_DISCOVERY_TOOLS);
+        }
+        if (DbQueryTool.hasConfig() && notPlan) {
+            alwaysAllow.addAll(DB_BRIDGE_TOOLS);
         }
         return callbacks.stream()
                 .filter(cb -> {

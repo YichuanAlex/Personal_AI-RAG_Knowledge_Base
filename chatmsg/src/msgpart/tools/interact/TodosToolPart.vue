@@ -141,8 +141,9 @@ function statusLabel(todo: Todo): string {
 const showInTimeline = computed(() => {
   if (props.tool !== "todo_add") return true
   const sid = sessionID.value
-  // 待办执行中：隐藏会话区卡片，Dock 承担进度展示
   if (sid && isBatchExecutionActive(data.store, sid)) return false
+  if (todosList.value.length === 0) return false
+  if (isPlanSource.value) return true
   const messageID = typeof props.metadata?.messageID === "string" ? props.metadata.messageID : ""
   const partID = typeof props.metadata?.partID === "string" ? props.metadata.partID : ""
   const stub: ToolPart = {

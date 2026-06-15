@@ -12,6 +12,7 @@ import type { SessionDataContext } from "../session/SessionDataContext"
 import type { I18nLike } from "../shared/types/i18n"
 import { PartUtils } from "./PartUtils"
 import { sortTimelinePartRefs } from "./turnTimelineOrder"
+import { resolveAssistantMessagesForUserTurn } from "./turnAssistantMessages"
 import type { TurnTypes } from "./TurnTypes"
 import type { ViewProps } from "./ViewProps"
 
@@ -105,15 +106,7 @@ export class MessageModel {
       if (!msg) return emptyAssistant
       const messages = allMessages.value ?? emptyMessages
       const index = messageIndex.value
-      if (index < 0) return emptyAssistant
-      const result: AssistantMessage[] = []
-      for (let i = index + 1; i < messages.length; i++) {
-        const item = messages[i]
-        if (!item) continue
-        if (item.role === "user") break
-        if (item.role === "assistant" && item.parentID === msg.id) result.push(item as AssistantMessage)
-      }
-      return result
+      return resolveAssistantMessagesForUserTurn(msg.id, messages, index)
     })
 
     const lastAssistantMessage = computed(() => assistantMessages.value.at(-1))

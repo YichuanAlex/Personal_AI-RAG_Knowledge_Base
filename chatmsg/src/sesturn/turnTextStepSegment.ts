@@ -108,7 +108,8 @@ export function resolvePartTextUiSegment(input: {
   if (metadataSegment === "transition") return "transition"
   if (metadataSegment === "response") {
     if (input.messageFinish === "aborted") return "transition"
-    if (input.hasInProgressProcessSteps) return "transition"
+    // 仅当该 text 之后仍有 tool/reasoning 时留在过程区；勿因其它进行中工具把正文拽回过程区闪烁
+    if (input.hasProcessStepsAfterTarget) return "transition"
     return "final"
   }
 

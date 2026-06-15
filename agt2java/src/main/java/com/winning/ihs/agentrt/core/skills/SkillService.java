@@ -4,9 +4,13 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.winning.ihs.agentrt.core.bundle.BundleEntry;
+import com.winning.ihs.agentrt.core.bundle.BundleRef;
 import com.winning.ihs.agentrt.core.bundle.BundleScopeService;
 import com.winning.ihs.agentrt.core.bundle.BundleRuntime;
 import com.winning.ihs.agentrt.core.bundle.ScopedBundle;
+import com.winning.ihs.agentrt.core.agents.AgentInfo;
+import com.winning.ihs.agentrt.core.dgspace.DgSpaceRuntimeContext;
+import com.winning.ihs.agentrt.base.server.RequestCtx;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -36,10 +40,25 @@ public class SkillService {
     }
 
     public List<SkillInfo> listSkills() {
+        return listSkillsForBundle(resourceScopeService.getCurrentBundle());
+    }
+
+    /**
+     * 按智能体/分身绑定的 bundle 根加载技能（供 UI 下拉，不依赖会话 DgSpaceRef）。
+     */
+    public List<SkillInfo> listSkillsForAgent(AgentInfo agent) {
         if (!BundleRuntime.isDgSpaceEnabled()) {
             return List.of();
         }
-        ScopedBundle bundle = resourceScopeService.getCurrentBundle();
+        List<BundleRef> roots = DgSpaceRuntimeContext.resolveBundleRefsForAgentInfo(
+                agent, RequestCtx.currentUserId());
+        return listSkillsForBundle(resourceScopeService.getBundle(roots));
+    }
+
+    private List<SkillInfo> listSkillsForBundle(ScopedBundle bundle) {
+        if (!BundleRuntime.isDgSpaceEnabled()) {
+            return List.of();
+        }
         LinkedHashMap<String, SkillInfo> cached = cacheByScope.get(bundle.scopeKey());
         if (cached != null) {
             return new ArrayList<>(cached.values());

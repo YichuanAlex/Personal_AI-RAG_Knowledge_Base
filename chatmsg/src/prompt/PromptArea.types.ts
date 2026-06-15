@@ -1,6 +1,7 @@
 import type { AgentOption, ProviderOption } from "../sespage/SessionMainColumn.types"
 import type { Component } from "vue"
 import type { InlineTriggerSpec, InlineTriggerSubmitResult } from "./inline-trigger.types"
+import type { AgentSkillItem } from "../session/SkillSessionApi"
 
 /** 输入区待发送附件展示项（药丸） */
 export interface PendingPromptFileItem {
@@ -63,6 +64,11 @@ export interface PromptAreaProps {
   onPickerSelectModel?: (providerId: string, modelId: string) => void
   pickerAgentsEmptyText?: string
   pickerModelsEmptyText?: string
+  /** 当前会话 ID — 供数据源下拉与 PATCH /session/:id/datasource */
+  pickerSessionId?: () => string | undefined
+  /** 用户切换数据源后插入会话系统提示（由宿主写入 optimistic assistant 消息） */
+  onDatasourceSwitchNotice?: (notice: string) => void
+  pickerDatasourceEmptyText?: string
   /** 是否正在发送中（发送按钮变为停止态） */
   sending?: boolean
   /** 点击停止时回调 */

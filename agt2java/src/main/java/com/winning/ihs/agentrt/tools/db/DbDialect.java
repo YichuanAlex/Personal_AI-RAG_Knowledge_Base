@@ -75,6 +75,10 @@ public final class DbDialect {
         return sql != null && !sql.isBlank() && MYSQL_SYNTAX.matcher(sql).find();
     }
 
+    public static String probeSql(Type type) {
+        return type == Type.ORACLE ? "SELECT 1 FROM dual" : "SELECT 1";
+    }
+
     public static String enrichError(Type dialect, String sql, String rawError, boolean zh) {
         if (dialect != Type.ORACLE || !looksLikeMysqlSyntax(sql) || rawError == null) {
             return rawError;

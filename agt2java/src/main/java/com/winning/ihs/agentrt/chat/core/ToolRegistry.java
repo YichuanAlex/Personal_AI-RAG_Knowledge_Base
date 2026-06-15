@@ -39,7 +39,10 @@ import com.winning.ihs.agentrt.tools.agent.TodoGetTool;
 import com.winning.ihs.agentrt.tools.agent.TodoAddTool;
 import com.winning.ihs.agentrt.tools.agent.TodoDelTool;
 import com.winning.ihs.agentrt.tools.agent.TodoOrchestrateTool;
+import com.winning.ihs.agentrt.tools.db.DbHelpTool;
 import com.winning.ihs.agentrt.tools.db.DbQueryTool;
+import com.winning.ihs.agentrt.tools.db.DbSchemaTool;
+import com.winning.ihs.agentrt.tools.db.DbStatusTool;
 import com.winning.ihs.agentrt.tools.lsp.LspTool;
 import com.winning.ihs.agentrt.tools.mcp.McpCallBridgeTool;
 import com.winning.ihs.agentrt.tools.mcp.McpHelpTool;
@@ -199,9 +202,17 @@ public class ToolRegistry {
 
     private static void registerDbAndJobTools(List<ToolCallback> callbacks) {
         if (DbQueryTool.hasConfig()) {
+            registerOne(callbacks, new DbStatusTool(), DbStatusTool.prompt());
             registerOne(callbacks, new DbQueryTool(), DbQueryTool.prompt());
+            if (DbSchemaTool.hasSchemaCatalog()) {
+                registerOne(callbacks, new DbSchemaTool(), DbSchemaTool.prompt());
+                registerOne(callbacks, new DbHelpTool(), DbHelpTool.prompt());
+                log.info("Registered db_schema + db_help (schema catalog present)");
+            } else {
+                log.info("Skip db_schema/db_help: no schema MD under dbs/{{datasource}}/");
+            }
         } else {
-            log.info("Skip db_query registration: no valid db_connection.yaml datasource found");
+            log.info("Skip db_* registration: no valid db_connection.yaml datasource found");
         }
         if (JobToolSupport.isEnabled()) {
             registerOne(callbacks, new JobScheduleTool(), JobScheduleTool.prompt());

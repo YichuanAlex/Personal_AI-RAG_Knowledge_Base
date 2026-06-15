@@ -44,6 +44,7 @@
                 :todo-transition-active="todoTransitionActive"
               />
               <AssistantTimelineView
+                :user-message-i-d="props.messageID"
                 :assistant-messages="msg.assistantMessages.value"
                 :final-text-part-i-d="work.responsePartId.value"
                 :reasoning-display="props.reasoningDisplay ?? 'viewport'"

@@ -1,0 +1,8 @@
+default: primary
+
+datasources:
+  primary:
+    purpose: test primary
+    url: jdbc:postgresql://127.0.0.1:5432/test
+    username: test
+    password: test

@@ -15,6 +15,9 @@ const STANDALONE_BAND_TOOLS = new Set([
   "batch",
   "code_search",
   "db_query",
+  "db_status",
+  "db_schema",
+  "db_help",
   "mcp_call",
 ])
 const MEMORY_TOOLS = new Set(["memory_search", "memory_get", "memory_write", "memory_append"])

@@ -6,6 +6,8 @@ import com.winning.ihs.agentrt.core.dgspace.DgSpaceRuntimeContext;
 import com.winning.ihs.agentrt.core.mcpsdk.McpClientService;
 import com.winning.ihs.agentrt.core.mcpsdk.McpRuntimeRegistry;
 import com.winning.ihs.agentrt.core.skills.SkillService;
+import com.winning.ihs.agentrt.tools.db.DbHealthService;
+import com.winning.ihs.agentrt.tools.db.SchemaIndex;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -83,6 +85,8 @@ public class BundleScopeService {
 
     public void invalidateAll() {
         cache.clear();
+        SchemaIndex.Cache.invalidateAll();
+        DbHealthService.invalidateAll();
         if (SkillService.INSTANCE != null) {
             SkillService.INSTANCE.invalidateCache();
         }
@@ -93,6 +97,8 @@ public class BundleScopeService {
             return;
         }
         cache.keySet().removeIf(key -> key.equals(bundleId) || key.contains(bundleId));
+        SchemaIndex.Cache.invalidateAll();
+        DbHealthService.invalidateAll();
         if (SkillService.INSTANCE != null) {
             SkillService.INSTANCE.invalidateCache();
         }

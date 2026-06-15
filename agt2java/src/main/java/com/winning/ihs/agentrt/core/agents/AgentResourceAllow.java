@@ -26,6 +26,10 @@ public class AgentResourceAllow {
     public static final Set<String> REST_BUILTIN_BRIDGE_TOOLS = Set.of(
             "rest_status", "rest_list_services", "rest_search", "rest_help", "rest_call");
 
+    /** DB 发现/执行桥 — 除 plan 外始终放行。 */
+    public static final Set<String> DB_BUILTIN_BRIDGE_TOOLS = Set.of(
+            "db_status", "db_schema", "db_help", "db_query");
+
     /** 统一工具发现桥 — 除 plan 外始终放行。 */
     public static final Set<String> DISCOVERY_BRIDGE_TOOLS = ToolDiscoverySupport.DISCOVERY_BRIDGE_TOOLS;
 
@@ -57,6 +61,14 @@ public class AgentResourceAllow {
         return agent == null || !"plan".equalsIgnoreCase(agent.getName());
     }
 
+    /** 是否跳过 Agent 工具白名单（DB 内置桥；plan 智能体仍禁止）。 */
+    public static boolean isDbBuiltinBridgeExempt(AgentInfo agent, String toolName) {
+        if (toolName == null || !DB_BUILTIN_BRIDGE_TOOLS.contains(toolName)) {
+            return false;
+        }
+        return agent == null || !"plan".equalsIgnoreCase(agent.getName());
+    }
+
     /** 是否跳过 Agent 工具白名单（统一 tool_search 桥；plan 智能体仍禁止）。 */
     public static boolean isDiscoveryBridgeExempt(AgentInfo agent, String toolName) {
         if (toolName == null || !DISCOVERY_BRIDGE_TOOLS.contains(toolName)) {
@@ -67,7 +79,8 @@ public class AgentResourceAllow {
 
     public static Action actionForTool(AgentInfo agent, String toolName) {
         if (isMcpBuiltinBridgeExempt(agent, toolName) || isCliBuiltinBridgeExempt(agent, toolName)
-                || isRestBuiltinBridgeExempt(agent, toolName) || isDiscoveryBridgeExempt(agent, toolName)) {
+                || isRestBuiltinBridgeExempt(agent, toolName) || isDbBuiltinBridgeExempt(agent, toolName)
+                || isDiscoveryBridgeExempt(agent, toolName)) {
             return Action.ALLOW;
         }
         if (agent == null || agent.getTools() == null) return Action.ASK;
@@ -194,7 +207,8 @@ public class AgentResourceAllow {
      */
     public static Action actionForResource(AgentInfo agent, String toolName) {
         if (isMcpBuiltinBridgeExempt(agent, toolName) || isCliBuiltinBridgeExempt(agent, toolName)
-                || isRestBuiltinBridgeExempt(agent, toolName) || isDiscoveryBridgeExempt(agent, toolName)) {
+                || isRestBuiltinBridgeExempt(agent, toolName) || isDbBuiltinBridgeExempt(agent, toolName)
+                || isDiscoveryBridgeExempt(agent, toolName)) {
             return Action.ALLOW;
         }
         // agent tools 策略中的内置工具名优先于 MCP 路由，避免 plan_exit 被解析成 MCP server=plan

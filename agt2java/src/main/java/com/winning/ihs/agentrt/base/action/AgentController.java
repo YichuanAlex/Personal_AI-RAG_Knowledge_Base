@@ -13,10 +13,13 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.winning.ihs.agentrt.base.model.Result;
+import com.winning.ihs.agentrt.base.server.RequestCtx;
 import com.winning.ihs.agentrt.base.service.AgentService;
 import com.winning.ihs.agentrt.core.agt2ui.A2uiResourceIndex;
 import com.winning.ihs.agentrt.core.agt2ui.A2uiResourceService;
 import com.winning.ihs.agentrt.core.agents.AgentInfo;
+import com.winning.ihs.agentrt.core.skills.SkillFmt;
+import com.winning.ihs.agentrt.core.skills.SkillInfo;
 import com.winning.ihs.agentrt.core.skills.SkillService;
 
 /**
@@ -75,24 +78,47 @@ public class AgentController {
     }
 
     /**
-     * GET /skill — 获取所有可用 Skill 列表
-     * 对齐 TS: Skill.all() → Skill.Info[]
+     * GET /skill — 获取 Skill 列表；传 agent 时按智能体/分身策略过滤（与 a2ui?agent= 一致）。
      */
     @GetMapping("/skill")
-    public Result<List<Map<String, Object>>> listSkills() {
-        // 获取所有可用 Skill 列表
-        var skills = SkillService.INSTANCE.listSkills();
-        // 将每个 Skill 转换为前端友好的 Map 结构
+    public Result<List<Map<String, Object>>> listSkills(
+            @RequestParam(required = false) String agent,
+            @RequestParam(required = false) String sessionId) {
+        if (sessionId != null && !sessionId.isBlank()) {
+            RequestCtx.setCurrent(sessionId, RequestCtx.currentUserId(), RequestCtx.currentProviderId());
+        }
+        AgentInfo agentInfo = null;
+        if (agent != null && !agent.isBlank()) {
+            agentInfo = AgentService.INSTANCE.getAgent(agent);
+            if (agentInfo == null) {
+                return Result.error(400, "Agent '" + agent + "' not found");
+            }
+        }
+        List<SkillInfo> skills = agentInfo != null
+                ? SkillService.INSTANCE.listSkillsForAgent(agentInfo)
+                : SkillService.INSTANCE.listSkills();
+        if (agentInfo != null) {
+            skills = SkillFmt.filterForAgent(skills, agentInfo);
+        }
         List<Map<String, Object>> result = skills.stream()
-                .map(s -> {
-                    Map<String, Object> info = new LinkedHashMap<>();
-                    info.put("name", s.getName());
-                    info.put("bundleId", s.getBundleId());
-                    info.put("description", s.getDescription());
-                    return info;
-                })
+                .map(AgentController::skillToMap)
                 .toList();
         return Result.success(result);
+    }
+
+    private static Map<String, Object> skillToMap(SkillInfo s) {
+        Map<String, Object> info = new LinkedHashMap<>();
+        info.put("name", s.getName());
+        info.put("bundleId", s.getBundleId());
+        info.put("description", s.getDescription());
+        if (s.getCategory() != null) {
+            info.put("category", s.getCategory());
+        }
+        if (s.getTrigger() != null) {
+            info.put("trigger", s.getTrigger());
+        }
+        info.put("priority", s.getPriority());
+        return info;
     }
 
     /**

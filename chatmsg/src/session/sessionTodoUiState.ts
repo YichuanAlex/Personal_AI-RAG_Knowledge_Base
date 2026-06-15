@@ -41,6 +41,46 @@ function normalizeTodoContent(content: unknown): string {
   return typeof content === "string" ? content.trim() : ""
 }
 
+function todoListIdSet(list: Todo[]): Set<string> {
+  return new Set(list.filter((t) => t.id).map((t) => t.id!))
+}
+
+function todoListContentSignature(list: Todo[]): string {
+  return list.map((t) => `${t.id ?? ""}:${normalizeTodoContent(t.content)}`).join("|")
+}
+
+function todoListsHaveIdOverlap(a: Todo[], b: Todo[]): boolean {
+  const aIds = todoListIdSet(a)
+  return [...todoListIdSet(b)].some((id) => aIds.has(id))
+}
+
+/**
+ * 消息流 todo_add 已写入新 Plan 列表，但 SSE store.todo 仍为上一轮数据时，优先采用消息流。
+ * 执行中（in_progress）且 id 有交集时仍走 SSE reconcile，避免覆盖实时进度。
+ */
+export function shouldPreferMessageStreamTodoList(sseList: Todo[], messageList: Todo[]): boolean {
+  if (!messageList.length) return false
+  if (!sseList.length) return true
+
+  const overlap = todoListsHaveIdOverlap(sseList, messageList)
+  const msgIsPlan = isPlanSourceTodoList(messageList)
+  const sseHasInProgress = sseList.some((t) => normalizeTodoStatus(t) === "in_progress")
+
+  if (msgIsPlan && !overlap) return true
+
+  if (msgIsPlan && !sseHasInProgress) {
+    if (todoListContentSignature(messageList) !== todoListContentSignature(sseList)) {
+      return true
+    }
+  }
+
+  if (allTodosCompletedInList(sseList) && msgIsPlan && messageList.some((t) => !isTodoCompleted(t))) {
+    return true
+  }
+
+  return false
+}
+
 /** SSE 实时数据与 DB 轮询数据对齐：按 id 匹配，取进度更高的状态（禁止跨条目内容模糊匹配） */
 export function reconcileTodoLists(primary: Todo[], secondary: Todo[]): Todo[] {
   if (!secondary.length) return primary
@@ -62,11 +102,11 @@ export function reconcileTodoLists(primary: Todo[], secondary: Todo[]): Todo[] {
 }
 
 /**
- * UI 唯一待办数据源：SSE store.todo + DB 轮询 reconcile。
- * fallback 仅用于会话冷启动、尚无 SSE/DB 数据时从消息流读取 Plan 列表。
+ * UI 唯一待办数据源：SSE store.todo + DB 轮询 reconcile + 消息流 todo_add 兜底。
+ * fallback 来自消息流最新 todo_add；当 SSE 滞后于新 Plan 列表时优先 fallback。
  */
 export function getSessionTodosForUi(
-  store: Pick<SessionDataStore, "todo">,
+  store: Pick<SessionDataStore, "todo" | "session_status">,
   sessionID: string,
   fallback: Todo[] = [],
 ): Todo[] {
@@ -76,12 +116,34 @@ export function getSessionTodosForUi(
   const fromSse = hasSseEntry ? todoBucket[sessionID] : undefined
   const fromDb = getPersistedSessionTodos(sessionID) ?? []
 
-  // SSE 已推送空列表：会话内全部 completed 后 15s 整表物理删除，忽略过期 DB 轮询缓存
-  if (hasSseEntry && fromSse!.length === 0) return []
+  // SSE 已推送空列表：completed 后整表物理删除；勿用消息里未更新的 todo_add 快照（仍为 pending）
+  if (hasSseEntry && fromSse!.length === 0) {
+    if (fallback.length > 0 && !allTodosCompletedInList(fallback)) {
+      const status = store.session_status?.[sessionID]
+      const sessionIdle = !status || status.type === "idle"
+      if (sessionIdle) return []
+      return fallback
+    }
+    return []
+  }
 
   const sseList = fromSse ?? []
   const merged = reconcileTodoLists(sseList, fromDb)
-  return merged.length > 0 ? merged : fallback
+
+  if (shouldPreferMessageStreamTodoList(merged, fallback)) {
+    if (fallback.length > 0 && merged.length > 0 && todoListsHaveIdOverlap(merged, fallback)) {
+      return reconcileTodoLists(fallback, merged)
+    }
+    return fallback
+  }
+
+  if (merged.length > 0) {
+    if (fallback.length > 0 && todoListsHaveIdOverlap(merged, fallback)) {
+      return reconcileTodoLists(merged, fallback)
+    }
+    return merged
+  }
+  return fallback
 }
 
 /** @deprecated 使用 getSessionTodosForUi */
@@ -109,13 +171,16 @@ export function isBatchExecutionActive(
   sessionID: string,
 ): boolean {
   if (!sessionID) return false
-  // 编排器 RUNNING 时视为执行活跃期（避免两条之间 idle 闪灭）
-  if (store.orchestratorState === "RUNNING") return true
-  const status = store.session_status[sessionID]
-  if (!status || status.type === "idle") return false
+  // 编排器 RUNNING/PAUSED 时视为执行活跃期（避免条间 idle 闪灭）
+  if (store.orchestratorState === "RUNNING" || store.orchestratorState === "PAUSED") return true
   const todos = getSessionTodosForUi(store, sessionID)
   if (!todos.length) return false
-  return !executionStepSummary(todos).allDone
+  const summary = executionStepSummary(todos)
+  // 已启动执行但未全部完成：条间 session idle 仍算批量执行期
+  if (!summary.allDone && (summary.completed > 0 || summary.hasInProgress)) return true
+  const status = store.session_status[sessionID]
+  if (!status || status.type === "idle") return false
+  return !summary.allDone
 }
 
 /** SSE 推送空列表：全部 completed 后 15s 整表物理删除 */
@@ -292,6 +357,40 @@ function isPlanTodowritePart(part: ToolPart, todos: Todo[]): boolean {
     todos.some((t) => t.source === "plan") ||
     state?.metadata?.agent === "plan"
   )
+}
+
+/** 从消息流中选取最新 todo_add/todo_get 列表（与 latestTodowritePartKey 同评分规则） */
+export function todosFromLatestMessageStream(
+  store: Pick<SessionDataStore, "part" | "message">,
+  sessionID: string,
+  messageIds?: Array<{ id: string }>,
+): Todo[] {
+  if (!sessionID && !messageIds?.length) return []
+  const msgs = messageIds ?? store.message[sessionID] ?? []
+  let bestTodos: Todo[] = []
+  let bestScore = -1
+  const persisted = sessionID ? getPersistedSessionTodos(sessionID) : undefined
+  const executionDone = persisted?.length ? allTodosCompletedInList(persisted) : false
+
+  for (const msg of msgs) {
+    const parts = store.part[msg.id] ?? []
+    for (const p of parts) {
+      if (p?.type !== "tool") continue
+      const tp = p as ToolPart
+      if (tp.tool !== "todo_add" && tp.tool !== "todo_get") continue
+      if (tp.tool === "todo_add" && tp.state?.status === "error") continue
+      const todos = todosFromTodowritePart(tp)
+      if (!todos.length) continue
+      const isPlan = isPlanTodowritePart(tp, todos)
+      if (executionDone && !isPlan) continue
+      const score = todos.length * 10 + (isPlan ? 1000 : 0) + (tp.tool === "todo_add" ? 1 : 0)
+      if (score >= bestScore) {
+        bestScore = score
+        bestTodos = todos
+      }
+    }
+  }
+  return bestTodos
 }
 
 export function latestTodowritePartKey(store: SessionDataStore, sessionID: string): string | undefined {

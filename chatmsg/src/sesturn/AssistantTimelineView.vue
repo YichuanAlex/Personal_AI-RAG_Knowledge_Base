@@ -2,32 +2,86 @@
   <div data-slot="session-turn-timeline" :aria-hidden="working">
     <!-- viewport：过程视口 + 独立正文区 -->
     <template v-if="isViewportMode">
-      <TurnProcessViewport
-        v-if="processFlatItems.length > 0 || working"
-        :working="working"
-        :process-settled="processSettled"
-        :has-content="processFlatItems.length > 0"
-        :flat-items="processFlatItems"
-        :assistant-messages="assistantMessages"
-        :header-phase="processHeaderState.phase"
-        :header-subtitle="processHeaderState.subtitle"
-        :header-dot-active="processHeaderState.headerDotActive"
-        :show-header-subtitle-shimmer="processHeaderState.showSubtitleShimmer"
-      >
-        <template v-for="(entry, idx) in processDisplayEntries" :key="entry.key">
+      <template v-for="(seg, segIdx) in viewportTimelineSegments" :key="seg.key">
+        <div
+          v-if="shouldRenderViewportSegment(seg, segIdx)"
+          data-slot="session-turn-viewport-segment"
+          :data-segment-kind="seg.kind"
+        >
+        <TurnProcessViewport
+          v-if="seg.kind === 'process' && showProcessSegmentViewport(seg, segIdx)"
+          :working="isActiveProcessSegment(segIdx)"
+          :process-settled="processSegmentSettled(seg, segIdx)"
+          :seed-part-errors="processSegmentPartErrorSeed(seg)"
+          :has-content="segmentViewportFlatItems(seg).length > 0"
+          :flat-items="segmentViewportFlatItems(seg)"
+          :assistant-messages="assistantMessages"
+          :header-phase="processSegmentHeaderState(seg, segIdx).phase"
+          :header-subtitle="processSegmentHeaderState(seg, segIdx).subtitle"
+          :header-dot-active="processSegmentHeaderState(seg, segIdx).headerDotActive"
+          :show-header-subtitle-shimmer="processSegmentHeaderState(seg, segIdx).showSubtitleShimmer"
+        >
+          <template
+            v-for="(entry, idx) in segmentProcessDisplayEntries(seg)"
+            :key="entry.key"
+          >
+            <TimelineEntryRenderer
+              :entry="entry.group"
+              :working="isActiveProcessSegment(segIdx)"
+              :latest-assistant-message-i-d="latestAssistantMessageID"
+              :tool-default-open="entry.group.kind === 'part' ? toolDefaultOpenFor(entry.group.part) : undefined"
+              :tool-group-busy="isSegmentTimelineGroupBusy(seg, segIdx, entry.group)"
+              :process-part-busy="isSegmentProcessPartBusy(seg, segIdx, entry.group)"
+              :tool-group-default-expanded="shouldExpandProcessToolGroup(entry.group, idx)"
+              :compact-reasoning="true"
+              :process-viewport="true"
+            />
+          </template>
+        </TurnProcessViewport>
+
+        <div
+          v-else-if="seg.kind === 'todos'"
+          data-slot="session-turn-todos"
+        >
           <TimelineEntryRenderer
-            :entry="entry.group"
+            :entry="seg.group"
             :working="working"
             :latest-assistant-message-i-d="latestAssistantMessageID"
-            :tool-default-open="entry.group.kind === 'part' ? toolDefaultOpenFor(entry.group.part) : undefined"
-            :tool-group-busy="isTimelineGroupBusy(entry.group)"
-            :process-part-busy="isProcessPartBusy(entry.group)"
-            :tool-group-default-expanded="shouldExpandProcessToolGroup(entry.group, idx)"
-            :compact-reasoning="true"
-            :process-viewport="true"
+            :tool-default-open="true"
+            :compact-reasoning="false"
+            :process-viewport="false"
           />
-        </template>
-      </TurnProcessViewport>
+        </div>
+
+        <div
+          v-else-if="seg.kind === 'deliverable'"
+          data-slot="session-turn-deliverables"
+        >
+          <TimelineEntryRenderer
+            :entry="seg.group"
+            :working="working"
+            :latest-assistant-message-i-d="latestAssistantMessageID"
+            :tool-default-open="true"
+            :compact-reasoning="false"
+            :process-viewport="false"
+          />
+        </div>
+
+        <div
+          v-else-if="seg.kind === 'action'"
+          data-slot="session-turn-interaction"
+        >
+          <TimelineEntryRenderer
+            :entry="seg.group"
+            :working="working"
+            :latest-assistant-message-i-d="latestAssistantMessageID"
+            :tool-default-open="true"
+            :compact-reasoning="false"
+            :process-viewport="false"
+          />
+        </div>
+        </div>
+      </template>
 
       <div
         v-if="responseEntry"
@@ -71,24 +125,22 @@
         :tool-group-busy="isInlineTimelineGroupBusy(entry.group, idx)"
         :compact-reasoning="false"
       />
+      <div
+        v-if="actionDisplayEntries.length > 0"
+        data-slot="session-turn-interaction"
+      >
+        <template v-for="entry in actionDisplayEntries" :key="entry.key">
+          <TimelineEntryRenderer
+            :entry="entry.group"
+            :working="working"
+            :latest-assistant-message-i-d="latestAssistantMessageID"
+            :tool-default-open="true"
+            :compact-reasoning="false"
+            :process-viewport="false"
+          />
+        </template>
+      </div>
     </template>
-
-    <!-- 交互区（A2UI / 问答）：无「待您确认 / 待您回答」外框；ask_question 由 wrapper 阴影突出 -->
-    <div
-      v-if="actionDisplayEntries.length > 0"
-      data-slot="session-turn-interaction"
-    >
-      <template v-for="entry in actionDisplayEntries" :key="entry.key">
-        <TimelineEntryRenderer
-          :entry="entry.group"
-          :working="working"
-          :latest-assistant-message-i-d="latestAssistantMessageID"
-          :tool-default-open="true"
-          :compact-reasoning="false"
-          :process-viewport="false"
-        />
-      </template>
-    </div>
 
     <div
       v-if="error && !hasToolPartError && Boolean((errorDisplayMessage ?? '').trim())"
@@ -100,7 +152,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, withDefaults } from "vue"
+import { computed, watch, withDefaults } from "vue"
 import {
   type AssistantMessage,
   type Part as PartType,
@@ -118,7 +170,7 @@ import { isActiveReasoningPart, reasoningHasContentAfter } from "./turnProcessRe
 import TimelineEntryRenderer from "./TimelineEntryRenderer.vue"
 import TurnProcessViewport from "./TurnProcessViewport.vue"
 import ThinkingShimmerView from "./ThinkingShimmerView.vue"
-import { shouldShowTodosToolInTimeline } from "../session/sessionTodoUiState"
+import { todosFromTodowritePart, isBatchExecutionActive } from "../session/sessionTodoUiState"
 import { PartUtils, type ContextToolPart } from "./PartUtils"
 import { buildProcessCollapsedSummary } from "./turnActivitySummary"
 import { buildProcessFlatDisplayEntries } from "./turnActivityBand"
@@ -128,27 +180,48 @@ import {
 } from "./turnProcessDisplay"
 import {
   hasActiveProcessWhileWorking,
-  resolveProcessHeaderState,
 } from "./turnProcessHeader"
 import { isPendingActionGroup } from "./turnProcessInteraction"
+import { isTimelineDeliverableGroup } from "./turnDeliverables"
+import { buildProcessPartErrorSeed } from "./turnProcessToolErrors"
 import {
   hasFinalResponseStarted,
   hasInProgressProcessSteps,
   hasProcessStepsAfterPart,
   isProcessSettled,
   isToolPartInProgress,
-  shouldPromoteReasoningAsReply,
+  shouldPromoteReasoningInTimeline,
   sortTimelinePartRefs,
 } from "./turnProcessCollapse"
 import {
   findResponseTextPartId,
   resolvePartTextUiSegment,
 } from "./turnTextStepSegment"
+import {
+  hasDurableProcessParts,
+  mergeProcessViewportFlatItems,
+} from "./turnProcessArchive"
+import {
+  buildViewportTimelineSegments,
+  findLastProcessSegmentIndex,
+  flatItemsForProcessGroups,
+  isActiveProcessSegment as isActiveProcessSegmentIndex,
+  isProcessSegmentSettled,
+  processHeaderGroupsFromSegment,
+  resolveProcessSegmentHeaderState,
+  type ViewportTimelineSegment,
+} from "./turnViewportSegments"
+import {
+  captureTurnProcessSnapshot,
+  flatItemsWithSnapshotFallback,
+  getTurnProcessSnapshot,
+} from "./turnProcessTurnSnapshot"
 import type { TimelineDisplayEntry, TimelineGroupEntry } from "./TimelineGroupEntriesView"
 import type { ReasoningDisplay } from "./ViewProps"
 
 const props = withDefaults(
   defineProps<{
+    userMessageID?: string
     assistantMessages: AssistantMessage[]
     finalTextPartID: string | undefined
     reasoningDisplay?: ReasoningDisplay
@@ -205,7 +278,11 @@ const visibleItems = computed(() => {
     if (x.part.type === "tool") {
       const tp = x.part as ToolPart
       if (tp.tool === "todo_add") {
-        return shouldShowTodosToolInTimeline(data.store, x.message.sessionID, x.messageID, tp.id, tp)
+        const todos = todosFromTodowritePart(tp)
+        if (!todos.length) return false
+        const sid = x.message.sessionID
+        if (sid && isBatchExecutionActive(data.store, sid)) return false
+        return true
       }
     }
     return true
@@ -286,8 +363,14 @@ const effectiveFinalTextPartID = computed(() =>
   }),
 )
 
+const batchExecutionActive = computed(() =>
+  sessionID.value ? isBatchExecutionActive(data.store, sessionID.value) : false,
+)
+
 const promoteReasoningAsReply = computed(() =>
-  shouldPromoteReasoningAsReply({
+  shouldPromoteReasoningInTimeline({
+    viewportMode: isViewportMode.value,
+    batchExecutionActive: batchExecutionActive.value,
     working: props.working,
     hasFinalText: !!effectiveFinalTextPartID.value,
     lastReasoningPartId: lastVisibleReasoningPartId.value,
@@ -432,11 +515,18 @@ function isPendingActionEntry(g: Group): boolean {
   return isPendingActionGroup(g, data.store, sid)
 }
 
-const actionGroups = computed(() => groups.value.filter((g) => isPendingActionEntry(g)))
+function isDeliverableEntry(g: Group): boolean {
+  const sid = sessionID.value
+  if (!sid) return false
+  return isTimelineDeliverableGroup(g, data.store, sid)
+}
 
-const processGroups = computed(() =>
-  groups.value.filter((g) => !isResponseGroup(g) && !isPendingActionEntry(g)),
-)
+function isTodoPanelEntry(g: Group): boolean {
+  if (g.kind !== "part" || g.part.type !== "tool") return false
+  return (g.part as ToolPart).tool === "todo_add"
+}
+
+const actionGroups = computed(() => groups.value.filter((g) => isPendingActionEntry(g)))
 
 const responseEntry = computed(() => {
   const found = groups.value.find((g) => isResponseGroup(g))
@@ -454,10 +544,197 @@ const hasFinalResponse = computed(() =>
 
 const actionDisplayEntries = computed((): (TimelineDisplayEntry & { key: string })[] => {
   return actionGroups.value.map((g) => ({
+    kind: "group" as const,
     group: g,
     key: g.key,
   }))
 })
+
+function isVisibleTodoGroup(g: Group): boolean {
+  if (g.kind !== "part") return false
+  const todos = todosFromTodowritePart(g.part as ToolPart)
+  if (!todos.length) return false
+  const sid = sessionID.value
+  if (sid && isBatchExecutionActive(data.store, sid)) return false
+  return true
+}
+
+const viewportTimelineSegments = computed((): ViewportTimelineSegment[] =>
+  buildViewportTimelineSegments(
+    groups.value,
+    {
+      isResponseGroup,
+      isPendingActionEntry,
+      isDeliverableEntry,
+      isTodoPanelEntry,
+      isVisibleTodoEntry: isVisibleTodoGroup,
+    },
+    { working: props.working },
+  ),
+)
+
+const lastProcessSegmentIndex = computed(() =>
+  findLastProcessSegmentIndex(viewportTimelineSegments.value),
+)
+
+function isActiveProcessSegment(segIdx: number): boolean {
+  return isActiveProcessSegmentIndex(segIdx, viewportTimelineSegments.value, props.working)
+}
+
+function segmentProcessFlatItems(seg: Extract<ViewportTimelineSegment, { kind: "process" }>) {
+  return flatItemsForProcessGroups(seg.groups, flatItems.value)
+}
+
+function segmentViewportFlatItems(seg: Extract<ViewportTimelineSegment, { kind: "process" }>) {
+  const routed = segmentProcessFlatItems(seg)
+  const merged = mergeProcessViewportFlatItems(routed, flatItems.value)
+  const isLast = seg.key === viewportTimelineSegments.value[lastProcessSegmentIndex.value]?.key
+  if (!isLast) return merged
+  return flatItemsWithSnapshotFallback(merged, props.userMessageID, props.assistantMessages)
+}
+
+function segmentProcessDisplayEntries(seg: Extract<ViewportTimelineSegment, { kind: "process" }>) {
+  const visible = (g: TimelineGroupEntry) => {
+    if (g.kind === "part" && g.part.type === "text" && g.textSegment === "transition" && !g.part.text?.trim()) {
+      return false
+    }
+    return true
+  }
+  const routed = buildProcessFlatDisplayEntries(seg.groups, visible).map((e) => ({
+    ...e,
+    key: e.group.key,
+  }))
+  const routedIds = new Set(segmentProcessFlatItems(seg).map((x) => x.part.id))
+  const archived: (TimelineDisplayEntry & { key: string })[] = []
+  for (const item of segmentViewportFlatItems(seg)) {
+    if (routedIds.has(item.part.id)) continue
+    if (item.part.type !== "reasoning" && item.part.type !== "tool") continue
+    const group: TimelineGroupEntry = {
+      kind: "part",
+      key: `part:${item.messageID}:${item.part.id}`,
+      messageID: item.messageID,
+      message: item.message,
+      part: item.part,
+    }
+    archived.push({ kind: "group", group, key: group.key })
+  }
+  return [...routed, ...archived]
+}
+
+function segmentProcessHeaderGroups(seg: Extract<ViewportTimelineSegment, { kind: "process" }>) {
+  return processHeaderGroupsFromSegment(seg.groups)
+}
+
+function segmentProcessActiveWhileWorking(
+  seg: Extract<ViewportTimelineSegment, { kind: "process" }>,
+  segIdx: number,
+) {
+  const flat = segmentViewportFlatItems(seg)
+  return hasActiveProcessWhileWorking({
+    working: isActiveProcessSegment(segIdx),
+    hasContent: flat.length > 0,
+    flatItems: flat.map((x) => ({ part: x.part })),
+    processGroups: segmentProcessHeaderGroups(seg),
+  })
+}
+
+function processSegmentSettled(
+  seg: Extract<ViewportTimelineSegment, { kind: "process" }>,
+  segIdx: number,
+) {
+  return isProcessSegmentSettled({
+    segmentIndex: segIdx,
+    segments: viewportTimelineSegments.value,
+    working: props.working,
+    hasActiveProcess: segmentProcessActiveWhileWorking(seg, segIdx),
+    hasFinalResponse: hasFinalResponse.value,
+  })
+}
+
+function processSegmentHeaderState(
+  seg: Extract<ViewportTimelineSegment, { kind: "process" }>,
+  segIdx: number,
+) {
+  const flat = segmentViewportFlatItems(seg)
+  const summaryFromLive = buildProcessCollapsedSummary(flat, props.assistantMessages, t)
+  const segmentPartIds = new Set(flat.map((x) => x.part.id))
+  const hasLiveReasoning = flatItems.value.some(
+    (x) => x.part.type === "reasoning" && segmentPartIds.has(x.part.id),
+  )
+  return resolveProcessSegmentHeaderState({
+    segmentIndex: segIdx,
+    segments: viewportTimelineSegments.value,
+    working: props.working,
+    hasContent: flat.length > 0,
+    flatItems: flat,
+    processGroups: segmentProcessHeaderGroups(seg),
+    processSettled: processSegmentSettled(seg, segIdx),
+    summaryLine: summaryFromLive,
+    hasLiveReasoning,
+    snapshotSummaryLine: turnProcessSnapshot.value?.summaryLine,
+    t,
+  })
+}
+
+function processSegmentPartErrorSeed(seg: Extract<ViewportTimelineSegment, { kind: "process" }>) {
+  return buildProcessPartErrorSeed(
+    segmentViewportFlatItems(seg).map((x) => ({ part: x.part as ToolPart })),
+    data.store,
+    t,
+  )
+}
+
+function showProcessSegmentViewport(
+  seg: Extract<ViewportTimelineSegment, { kind: "process" }>,
+  segIdx: number,
+) {
+  const flat = segmentViewportFlatItems(seg)
+  if (flat.length > 0) return true
+  if (isActiveProcessSegment(segIdx)) return true
+  if (hasDurableProcessParts(flatItems.value.filter((x) => segmentProcessFlatItems(seg).some((r) => r.part.id === x.part.id)))) {
+    return true
+  }
+  if (segIdx === 0 && !!turnProcessSnapshot.value) return true
+  return false
+}
+
+function shouldRenderViewportSegment(seg: ViewportTimelineSegment, segIdx: number): boolean {
+  if (seg.kind === "process") return showProcessSegmentViewport(seg, segIdx)
+  return true
+}
+
+function lastSegmentProcessEntryKey(
+  seg: Extract<ViewportTimelineSegment, { kind: "process" }>,
+) {
+  return segmentProcessDisplayEntries(seg).at(-1)?.key
+}
+
+function isSegmentTimelineGroupBusy(
+  seg: Extract<ViewportTimelineSegment, { kind: "process" }>,
+  segIdx: number,
+  entry: TimelineGroupEntry,
+) {
+  if (entry.kind !== "context" && entry.kind !== "mcp") return false
+  if (isGroupBusy(entry.parts)) return true
+  if (!isActiveProcessSegment(segIdx) || lastSegmentProcessEntryKey(seg) !== entry.key) return false
+  return entry.parts.some((x) => isPartInProgress(x.part))
+}
+
+function isSegmentProcessPartBusy(
+  seg: Extract<ViewportTimelineSegment, { kind: "process" }>,
+  segIdx: number,
+  entry: TimelineGroupEntry,
+) {
+  if (entry.kind !== "part") return false
+  if (!isActiveProcessSegment(segIdx)) return false
+  if (entry.part.type === "reasoning") {
+    const items = visibleItems.value.map((x) => ({ part: x.part }))
+    return isActiveReasoningPart(entry.part, items, props.working)
+  }
+  if (entry.part.type !== "tool") return false
+  if (lastSegmentProcessEntryKey(seg) !== entry.key) return false
+  return isPartInProgress(entry.part)
+}
 
 const inlineGroups = computed(() =>
   resolveInlineTimelineGroups(groups.value, isPendingActionEntry),
@@ -479,32 +756,9 @@ function isInlineTimelineGroupBusy(entry: TimelineGroupEntry, idx: number): bool
   return entry.parts.some((x) => isPartInProgress(x.part))
 }
 
-const processDisplayEntries = computed((): (TimelineDisplayEntry & { key: string })[] => {
-  const visible = (g: TimelineGroupEntry) => {
-    if (g.kind === "part" && g.part.type === "text" && g.textSegment === "transition" && !g.part.text?.trim()) {
-      return false
-    }
-    return true
-  }
-  return buildProcessFlatDisplayEntries(processGroups.value, visible).map((e) => ({
-    ...e,
-    key: e.group.key,
-  }))
-})
-
-const processFlatItems = computed(() => {
-  const keys = new Set<string>()
-  for (const g of processGroups.value) {
-    if (g.kind === "part") keys.add(g.part.id)
-    else for (const x of g.parts) keys.add(x.part.id)
-  }
-  return flatItems.value.filter((x) => keys.has(x.part.id))
-})
-
-const processVisibleCount = computed(() => processFlatItems.value.length)
+const turnProcessSnapshot = computed(() => getTurnProcessSnapshot(props.userMessageID))
 
 const latestAssistantMessageID = computed(() => props.assistantMessages.at(-1)?.id ?? "")
-const lastProcessEntry = computed(() => processDisplayEntries.value.at(-1))
 
 /** 过程区内工具组默认折叠 */
 function shouldExpandProcessToolGroup(entry: TimelineGroupEntry, _idx: number): boolean {
@@ -523,60 +777,37 @@ function isPartInProgress(part: PartType): boolean {
   return isToolPartInProgress(part)
 }
 
-/** 工具组扫光：组内仍有进行中 part，或（流式中）作为最后一步且尚未终态 */
-function isTimelineGroupBusy(entry: TimelineGroupEntry): boolean {
-  if (entry.kind !== "context" && entry.kind !== "mcp") return false
-  if (isGroupBusy(entry.parts)) return true
-  if (!props.working || lastProcessEntry.value?.key !== entry.key) return false
-  return entry.parts.some((x) => isPartInProgress(x.part))
-}
-
-function isProcessPartBusy(entry: TimelineGroupEntry): boolean {
-  if (entry.kind !== "part") return false
-  if (!props.working) return false
-  if (entry.part.type === "reasoning") {
-    const items = visibleItems.value.map((x) => ({ part: x.part }))
-    return isActiveReasoningPart(entry.part, items, props.working)
+const processSettled = computed(() => {
+  const segs = viewportTimelineSegments.value
+  const lastIdx = findLastProcessSegmentIndex(segs)
+  const lastSeg = segs[lastIdx]
+  if (lastSeg?.kind !== "process") {
+    return isProcessSettled({
+      working: props.working,
+      hasFinalResponse: hasFinalResponse.value,
+      hasActiveProcess: props.working,
+    })
   }
-  if (entry.part.type !== "tool") return false
-  if (lastProcessEntry.value?.key !== entry.key) return false
-  return isPartInProgress(entry.part)
-}
+  return processSegmentSettled(lastSeg, lastIdx)
+})
 
-const processHeaderGroups = computed(() =>
-  processGroups.value.flatMap((g) => {
-    if (g.kind === "context" || g.kind === "mcp") return [{ kind: g.kind, parts: g.parts }]
-    return []
+watch(
+  () => ({
+    userMessageID: props.userMessageID,
+    settled: processSettled.value && !props.working,
+    flat: flatItems.value,
+    assistantIds: props.assistantMessages.map((m) => m.id).join(","),
   }),
-)
-
-const processActiveWhileWorking = computed(() =>
-  hasActiveProcessWhileWorking({
-    working: props.working,
-    hasContent: processVisibleCount.value > 0,
-    flatItems: processFlatItems.value.map((x) => ({ part: x.part })),
-    processGroups: processHeaderGroups.value,
-  }),
-)
-
-const processSettled = computed(() =>
-  isProcessSettled({
-    working: props.working,
-    hasFinalResponse: hasFinalResponse.value,
-    hasActiveProcess: processActiveWhileWorking.value,
-  }),
-)
-
-const processHeaderState = computed(() =>
-  resolveProcessHeaderState({
-    working: props.working,
-    hasContent: processVisibleCount.value > 0,
-    flatItems: processFlatItems.value.map((x) => ({ part: x.part })),
-    processGroups: processHeaderGroups.value,
-    canCollapse: processSettled.value && !props.working,
-    summaryLine: buildProcessCollapsedSummary(processFlatItems.value, props.assistantMessages, t),
-    t,
-  }),
+  (state) => {
+    if (!state.userMessageID || !state.settled) return
+    captureTurnProcessSnapshot({
+      userMessageId: state.userMessageID,
+      flatItems: state.flat,
+      assistantMessages: props.assistantMessages,
+      t,
+    })
+  },
+  { immediate: true },
 )
 
 function toolDefaultOpenFor(part: PartType) {

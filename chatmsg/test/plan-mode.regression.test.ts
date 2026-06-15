@@ -11,6 +11,7 @@ import {
   isTodoTransitionProgressActive,
   setPersistedSessionTodos,
   shouldHideTodoTransitionLine,
+  shouldPreferMessageStreamTodoList,
 } from "../src/session/sessionTodoUiState"
 import type { Todo } from "../src/shared/sdk"
 
@@ -73,6 +74,44 @@ describe("sessionTodoUiState — 3/3 completion consistency", () => {
     setPersistedSessionTodos(sid, [todo("1", "completed"), todo("2", "completed")])
     const store = { todo: { [sid]: [] as Todo[] } }
     expect(getSessionTodosForUi(store, sid)).toEqual([])
+  })
+
+  test("新 Plan 列表写入消息流但 SSE 仍为旧列表时，Dock 优先采用消息流", () => {
+    const sid = "sess-new-plan"
+    const oldSse = [
+      todo("old-1", "pending", "输出 he1"),
+      todo("old-2", "pending", "输出 he2"),
+      todo("old-3", "pending", "输出 he3"),
+    ]
+    const newPlan = [
+      todo("new-1", "pending", "输出 h1"),
+      todo("new-2", "pending", "输出 h2"),
+      todo("new-3", "pending", "输出 h3"),
+    ]
+    const store = { todo: { [sid]: oldSse } }
+    const ui = getSessionTodosForUi(store, sid, newPlan)
+    expect(ui.map((t) => t.content)).toEqual(["输出 h1", "输出 h2", "输出 h3"])
+    expect(dockHeaderTitle(ui)).toContain("输出 h1")
+    expect(dockBadgeText(ui)).toBe("0/3")
+  })
+
+  test("执行中 in_progress 时仍保留 SSE 进度，不被消息流覆盖", () => {
+    const sid = "sess-running"
+    const sseRunning = [
+      todo("1", "completed"),
+      todo("2", "in_progress", "正在执行第二条"),
+      todo("3", "pending"),
+    ]
+    const messageSnapshot = [
+      todo("1", "pending"),
+      todo("2", "pending"),
+      todo("3", "pending"),
+    ]
+    const store = { todo: { [sid]: sseRunning } }
+    expect(shouldPreferMessageStreamTodoList(sseRunning, messageSnapshot)).toBe(false)
+    const ui = getSessionTodosForUi(store, sid, messageSnapshot)
+    expect(ui[1].status).toBe("in_progress")
+    expect(dockHeaderTitle(ui)).toContain("正在执行第二条")
   })
 })
 

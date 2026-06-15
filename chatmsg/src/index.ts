@@ -28,8 +28,10 @@ export {
   postRestAuthInject,
   postRestAuthContext,
   fetchSessionRestAuth,
+  getSessionRequestHeaders,
   type RestAuthResult,
 } from "./session/SessionApi"
+export { fetchDbStatus, patchSessionDatasource, type DbStatusPayload, type DbDatasourceItem } from "./session/DbSessionApi"
 export {
   setAgentrtHttpPrefix,
   getAgentrtHttpPrefix,

@@ -8,7 +8,7 @@ import { SessionTitleBar } from "../titlebar/SessionTitleBar"
 import { SessionContentArea } from "../session/SessionContentArea"
 import { PromptArea } from "../prompt/PromptArea"
 import SessionTodoDockLite from "./SessionTodoDockLite.vue"
-import { getSessionTodosForUi } from "../session/sessionTodoUiState"
+import { getSessionTodosForUi, todosFromLatestMessageStream } from "../session/sessionTodoUiState"
 import type { TodoOrchestratorHandlers } from "../session/useTodoOrchestratorView"
 import type { PermissionRequest } from "../prompt/PromptArea.types"
 import { resolveQueryFileContent } from "../prompt/resolveQueryFileContent"
@@ -18,6 +18,9 @@ import maleAvatarUrl from "../widget/assets/男性.svg"
 import type { SessionMainColumnProps, ShortcutItem, TitleBarMenuItem, AgentOption, ProviderOption } from "./SessionMainColumn.types"
 import { fileExtDisplayLabel } from "../msgpart/message/formatBytes"
 import type { InlineTriggerSubmitResult } from "../prompt/inline-trigger.types"
+import type { AgentSkillItem } from "../session/SkillSessionApi"
+import { applySelectedSkillsToPrompt } from "../prompt/promptSkillUtils"
+import { parseComposerForSubmit, removeAllSkillChips } from "../prompt/skill-chip"
 import type { Todo } from "../shared/sdk"
 import { useSessionAgentProviderCatalog } from "../session/useSessionAgentProviderCatalog"
 import type { SessionDataStore } from "../session/SessionDataContext"
@@ -156,41 +159,13 @@ const promptPendingFilesForUi = computed(() =>
   })),
 )
 
-const latestSessionTodosRaw = computed((): Todo[] => {
-  // 优先从 SSE todo.updated 推送的 store.todo 读取（实时，路径短）
-  const sid = props.state.persistedSessionId()
-  if (sid) {
-    const fromStore = props.deps.sync.data.todo?.[sid]
-    if (Array.isArray(fromStore) && fromStore.length > 0) return fromStore as Todo[]
-  }
-  // Fallback：从消息流中反向扫描 todo_add/todo_get part
-  const messages = props.state.messages()
-  for (let i = messages.length - 1; i >= 0; i--) {
-    const msg = messages[i]
-    const parts = props.deps.sync.data.part[msg.id] ?? []
-    for (let j = parts.length - 1; j >= 0; j--) {
-      const p = parts[j] as {
-        type?: string
-        tool?: string
-        state?: { metadata?: { todos?: unknown }; input?: { todos?: unknown } }
-      }
-      if (p?.type !== "tool") continue
-      if (p.tool !== "todo_add" && p.tool !== "todo_get") continue
-      const metaTodos = p.state?.metadata?.todos
-      if (Array.isArray(metaTodos)) return metaTodos as Todo[]
-      const inputTodos = p.state?.input?.todos
-      if (Array.isArray(inputTodos)) return inputTodos as Todo[]
-    }
-  }
-  return []
-})
-
 const latestSessionTodos = computed((): Todo[] => {
   const sid = props.state.persistedSessionId()
-  if (!sid) return latestSessionTodosRaw.value
-  const raw = latestSessionTodosRaw.value
-  const store = props.deps.sync.data as Pick<SessionDataStore, "todo">
-  return getSessionTodosForUi(store, sid, raw)
+  const messages = props.state.messages()
+  const syncData = props.deps.sync.data as Pick<SessionDataStore, "part" | "message" | "todo" | "session_status">
+  const fromMessages = todosFromLatestMessageStream(syncData, sid ?? "", messages)
+  if (!sid) return fromMessages
+  return getSessionTodosForUi(syncData, sid, fromMessages)
 })
 
 const todoDockVisible = ref(true)
@@ -198,6 +173,10 @@ const todoDockVisible = ref(true)
 const hasSessionTodos = computed(
   () => latestSessionTodos.value.length > 0 && Boolean(props.state.persistedSessionId()),
 )
+
+watch(hasSessionTodos, (has) => {
+  if (has) todoDockVisible.value = true
+})
 
 function toggleTodoDock() {
   todoDockVisible.value = !todoDockVisible.value
@@ -222,6 +201,14 @@ function onAddPromptFiles(files: FileList | File[]) {
 
 function onRemovePromptFile(id: string) {
   props.handlers.removePromptAttachment(id)
+}
+
+function onDatasourceSwitchNotice(notice: string) {
+  const sid = props.state.persistedSessionId()
+  const dir = props.deps.params?.dir ?? props.deps.sync.directory ?? ""
+  if (!sid || !notice.trim()) return
+  props.handlers.addAssistantMessage(sid, notice.trim(), dir)
+  props.handlers.resumeScroll()
 }
 
 // i18n fallback for empty dropdown text
@@ -297,12 +284,21 @@ function setPromptInputRef(el: HTMLDivElement) {
   props.handlers.setInputRef(el)
 }
 
-function getPromptText() {
+watch(
+  () => selectedAgent.value?.name,
+  () => {
+    if (promptInputEl.value) removeAllSkillChips(promptInputEl.value)
+  },
+)
+
+function getPromptPayload() {
   const el = promptInputEl.value
-  if (!el) return ""
-  const ser = props.deps.serializePromptForSubmit
-  const raw = ser ? ser(el) : (el.innerText ?? "")
-  return raw.replace(/\r\n/g, "\n").trim()
+  if (!el) return { text: "", skills: [] as AgentSkillItem[] }
+  return parseComposerForSubmit(el, props.deps.serializePromptForSubmit)
+}
+
+function getPromptText() {
+  return getPromptPayload().text
 }
 
 function clearPromptInput() {
@@ -333,7 +329,8 @@ function onPromptSubmit() {
     return
   }
   if (props.welcomePromptMode && props.promptBusyOverride) return
-  const text = getPromptText()
+  const { text: rawText, skills } = getPromptPayload()
+  const text = applySelectedSkillsToPrompt(rawText, skills)
   const hasFiles = props.state.store.pendingPromptFiles.length > 0
   if (!text && !hasFiles) return
   clearPromptInput()
@@ -560,6 +557,8 @@ const threadPaperShellClass = computed(() =>
                   "
                   :picker-agents-empty-text="agentsEmptyText"
                   :picker-models-empty-text="modelsEmptyText"
+                  :picker-session-id="() => props.state.persistedSessionId()"
+                  :on-datasource-switch-notice="onDatasourceSwitchNotice"
                   :inline-triggers="inlineTriggers"
                   :inline-popup-slot="inlinePopupSlot"
                   :on-inline-submit-prompt="onInlineSubmitPrompt"
@@ -708,6 +707,8 @@ const threadPaperShellClass = computed(() =>
           "
           :picker-agents-empty-text="agentsEmptyText"
           :picker-models-empty-text="modelsEmptyText"
+          :picker-session-id="() => props.state.persistedSessionId()"
+          :on-datasource-switch-notice="onDatasourceSwitchNotice"
           :inline-triggers="inlineTriggers"
           :inline-popup-slot="inlinePopupSlot"
           :on-inline-submit-prompt="onInlineSubmitPrompt"

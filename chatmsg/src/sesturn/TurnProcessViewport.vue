@@ -8,6 +8,7 @@
     :data-user-pinned="userPinnedScroll ? '' : undefined"
     :data-awaiting-content="isAwaitingContent ? '' : undefined"
     :data-header-phase="headerPhase !== 'settled' ? headerPhase : undefined"
+    :data-has-process-errors="hasProcessErrors ? '' : undefined"
   >
     <div
       data-slot="turn-process-glass-surface"
@@ -25,7 +26,14 @@
         @click.stop="onPanelHeaderClick"
       >
         <span data-slot="turn-process-panel-header-leading" aria-hidden="true">
-          <span v-if="headerDotState === 'done'" data-slot="turn-process-panel-header-icon">
+          <span
+            v-if="showHeaderErrorIcon"
+            data-slot="turn-process-panel-header-icon"
+            data-tone="error"
+          >
+            <Icon name="circle-x" size="small" />
+          </span>
+          <span v-else-if="headerDotState === 'done'" data-slot="turn-process-panel-header-icon">
             <Icon name="brain" size="small" />
           </span>
           <span v-else data-slot="turn-process-panel-status-dot" :data-state="headerDotState" />
@@ -80,6 +88,8 @@ import { buildProcessCollapsedSummary } from "./turnActivitySummary"
 import type { ProcessHeaderPhase } from "./turnProcessHeader"
 import { resolveProcessPanelExpanded } from "./turnProcessViewportState"
 import { turnProcessPinScrollKey } from "./turnProcessViewportContext"
+import type { ProcessPartErrorMap } from "./turnProcessPartErrorContext"
+import { turnProcessPartErrorKey } from "./turnProcessPartErrorContext"
 
 const props = defineProps<{
   working: boolean
@@ -87,11 +97,48 @@ const props = defineProps<{
   hasContent: boolean
   flatItems: { messageID: string; message: AssistantMessage; part: PartType }[]
   assistantMessages: AssistantMessage[]
+  seedPartErrors?: ProcessPartErrorMap
   headerPhase?: ProcessHeaderPhase
   headerSubtitle?: string
   headerDotActive?: boolean
   showHeaderSubtitleShimmer?: boolean
 }>()
+
+const registeredPartErrors = ref<ProcessPartErrorMap>({})
+
+const partErrors = computed<ProcessPartErrorMap>(() => ({
+  ...props.seedPartErrors,
+  ...registeredPartErrors.value,
+}))
+
+function registerPartError(partId: string, message: string) {
+  const trimmed = message.trim()
+  if (!partId || !trimmed) return
+  registeredPartErrors.value = { ...registeredPartErrors.value, [partId]: trimmed }
+}
+
+function unregisterPartError(partId: string) {
+  if (!partId || !registeredPartErrors.value[partId]) return
+  const next = { ...registeredPartErrors.value }
+  delete next[partId]
+  registeredPartErrors.value = next
+}
+
+provide(turnProcessPartErrorKey, {
+  partErrors,
+  registerPartError,
+  unregisterPartError,
+})
+
+const hasProcessErrors = computed(() => Object.keys(partErrors.value).length > 0)
+const showHeaderErrorIcon = computed(() => hasProcessErrors.value && !props.working)
+
+watch(
+  () => props.seedPartErrors,
+  () => {
+    registeredPartErrors.value = {}
+  },
+)
 
 const lang = useLanguage()
 const t = (k: string, params?: Record<string, string | number>) => lang.t(k, params)
