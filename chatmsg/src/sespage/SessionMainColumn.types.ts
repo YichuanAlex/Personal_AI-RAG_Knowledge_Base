@@ -119,6 +119,13 @@ export interface SessionMainColumnProps {
   /** 内联弹窗挂载组件（宿主传入，chatmsg 在输入框旁渲染） */
   inlinePopupSlot?: Component
 
+  /** 是否显示底部「技能」选择器，默认 false */
+  showSkillPicker?: boolean
+  /** 是否显示底部「连接器」选择器，默认 false */
+  showConnectorPicker?: boolean
+  /** 是否显示底部「数据源」选择器，默认 false */
+  showDatasourcePicker?: boolean
+
   /**
    * 为 true 时：供 `SessionPageView` 嵌入宿主。
    * - 不因 URL 含 `/mainapp` 走主壳贴边分支；

@@ -36,6 +36,9 @@ const props = withDefaults(defineProps<SessionMainColumnProps>(), {
   contentBg: DEFAULT_SESSION_COLUMN_CONTENT_BG,
   showTurnActions: false,
   welcomePromptMode: false,
+  showSkillPicker: false,
+  showConnectorPicker: false,
+  showDatasourcePicker: false,
 })
 
 const emit = defineEmits<{
@@ -564,6 +567,9 @@ const threadPaperShellClass = computed(() =>
                   :on-inline-submit-prompt="onInlineSubmitPrompt"
                   :todo-dock-visible="todoDockVisible"
                   :on-toggle-todo-dock="hasSessionTodos ? toggleTodoDock : undefined"
+                  :show-skill-picker="props.showSkillPicker"
+                  :show-connector-picker="props.showConnectorPicker"
+                  :show-datasource-picker="props.showDatasourcePicker"
                 >
                   <template #footer>
                     <div v-if="shortcuts?.length" class="session-prompt-shortcuts">
@@ -714,6 +720,9 @@ const threadPaperShellClass = computed(() =>
           :on-inline-submit-prompt="onInlineSubmitPrompt"
           :todo-dock-visible="todoDockVisible"
           :on-toggle-todo-dock="hasSessionTodos ? toggleTodoDock : undefined"
+          :show-skill-picker="props.showSkillPicker"
+          :show-connector-picker="props.showConnectorPicker"
+          :show-datasource-picker="props.showDatasourcePicker"
         >
           <template #footer>
             <div v-if="shortcuts?.length" class="session-prompt-shortcuts">

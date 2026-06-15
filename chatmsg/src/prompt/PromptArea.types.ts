@@ -92,4 +92,10 @@ export interface PromptAreaProps {
   todoDockVisible?: boolean
   /** 切换待办 Dock 显隐；未传则不展示待办按钮 */
   onToggleTodoDock?: () => void
+  /** 是否显示底部「技能」选择器，默认 false */
+  showSkillPicker?: boolean
+  /** 是否显示底部「连接器」选择器，默认 false */
+  showConnectorPicker?: boolean
+  /** 是否显示底部「数据源」选择器，默认 false */
+  showDatasourcePicker?: boolean
 }

@@ -91,8 +91,8 @@ function onWelcomePromptSubmit() {
   <div class="demo-welcome">
     <div class="demo-welcome__center">
       <div class="demo-welcome__header">
-        <div class="demo-welcome__title"><span>I</span><span>H</span><span>S</span><span>-</span><span>M</span><span>D</span><span>T</span><span> </span><span>A</span><span>I</span></div>
-        <div class="demo-welcome__subtitle">多学科会诊智能协作平台</div>
+        <div class="demo-welcome__title"><span>L</span><span>I</span><span>N</span><span>G</span><span>X</span><span>I</span></div>
+        <div class="demo-welcome__subtitle">IHS-灵犀智能体</div>
       </div>
 
       <!-- 与主会话列共用的底部输入区（无标题栏、无中间内容，避免递归渲染 NewSessionView） -->

@@ -70,7 +70,7 @@ import { PartText } from "../msgpart/core/PartText"
 import Icon from "../widget/icon/Icon.vue"
 import MarkdownView from "../markdown/core/MarkdownView.vue"
 import { PartUtils } from "./PartUtils"
-import { turnProcessPinScrollKey } from "./turnProcessViewportContext"
+import { turnProcessPanelExpandedKey, turnProcessPinScrollKey } from "./turnProcessViewportContext"
 
 /**
  * 统一可折叠卡片：替代 ReasoningCollapsedView + ReasoningPartDisplay 在时间线中的职责
@@ -99,6 +99,7 @@ const props = defineProps<{
 const lang = useLanguage()
 const t = (k: string, params?: Record<string, string | number>) => lang.t(k, params)
 const pinProcessScroll = inject(turnProcessPinScrollKey, undefined)
+const processPanelExpanded = inject(turnProcessPanelExpandedKey, undefined)
 
 /** 当前是否手动展开（可 toggle） */
 const userManuallyExpanded = ref(false)
@@ -111,7 +112,10 @@ const text = computed(() => (props.part.text ?? "").trim())
 const throttledText = useThrottledString(() => text.value, PartText.TEXT_RENDER_THROTTLE_MS)
 /** 压缩后 text 可能为空，但 part 仍在 store——需渲染折叠卡片；compact 结束后由视口标题统一摘要，不再重复卡片行 */
 const hasRenderableReasoning = computed(() => {
-  if (props.compact && isFinished.value && !isExpanded.value) return false
+  if (props.compact && isFinished.value && !isExpanded.value) {
+    // 折叠态摘要由 TurnProcessViewport 标题展示；展开面板后恢复可点击的「已思考 N 秒」行
+    if (processPanelExpanded?.value !== true) return false
+  }
   // 过程区：无正文时不渲染 5 行空白预览占位
   if (props.compact && !text.value) return false
   return true

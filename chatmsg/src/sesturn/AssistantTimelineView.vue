@@ -179,7 +179,7 @@ import {
 import TimelineEntryRenderer from "./TimelineEntryRenderer.vue"
 import TurnProcessViewport from "./TurnProcessViewport.vue"
 import ThinkingShimmerView from "./ThinkingShimmerView.vue"
-import { todosFromTodowritePart, isBatchExecutionActive, shouldShowTodosToolInTimeline, isPlanTodowritePart } from "../session/sessionTodoUiState"
+import { todosFromTodowritePart, isBatchExecutionActive, shouldShowTodosToolInTimeline, shouldShowTodosToolPart, isPlanTodowritePart } from "../session/sessionTodoUiState"
 import { PartUtils, type ContextToolPart } from "./PartUtils"
 import { buildProcessCollapsedSummary } from "./turnActivitySummary"
 import { buildProcessFlatDisplayEntries } from "./turnActivityBand"
@@ -208,6 +208,7 @@ import {
 } from "./turnTextStepSegment"
 import {
   hasDurableProcessParts,
+  isDurableProcessPart,
   mergeProcessViewportFlatItems,
 } from "./turnProcessArchive"
 import {
@@ -223,6 +224,7 @@ import {
 } from "./turnViewportSegments"
 import {
   captureTurnProcessSnapshot,
+  ensureProcessSegmentForSettledTurn,
   flatItemsWithSnapshotFallback,
   getTurnProcessSnapshot,
 } from "./turnProcessTurnSnapshot"
@@ -287,13 +289,8 @@ const visibleItems = computed(() => {
     if (!PartUtils.isVisibleAssistantPart(x.part)) return false
     if (x.part.type === "tool") {
       const tp = x.part as ToolPart
-      if (tp.tool === "todo_add") {
-        const todos = todosFromTodowritePart(tp)
-        if (!todos.length) return false
-        const sid = x.message.sessionID
-        if (sid && isBatchExecutionActive(data.store, sid)) return false
-        return true
-      }
+      const sid = x.message.sessionID
+      if (sid && !shouldShowTodosToolPart(data.store, sid, x.messageID, tp)) return false
     }
     return true
   })
@@ -580,16 +577,24 @@ function isVisibleTodoGroup(g: Group): boolean {
 }
 
 const viewportTimelineSegments = computed((): ViewportTimelineSegment[] =>
-  buildViewportTimelineSegments(
-    groups.value,
+  ensureProcessSegmentForSettledTurn(
+    buildViewportTimelineSegments(
+      groups.value,
+      {
+        isResponseGroup,
+        isPendingActionEntry,
+        isDeliverableEntry,
+        isTodoPanelEntry,
+        isVisibleTodoEntry: isVisibleTodoGroup,
+      },
+      { working: props.working },
+    ),
     {
-      isResponseGroup,
-      isPendingActionEntry,
-      isDeliverableEntry,
-      isTodoPanelEntry,
-      isVisibleTodoEntry: isVisibleTodoGroup,
+      userMessageId: props.userMessageID,
+      flatItems: flatItems.value,
+      assistantMessages: props.assistantMessages,
+      working: props.working,
     },
-    { working: props.working },
   ),
 )
 
@@ -614,7 +619,12 @@ function segmentViewportFlatItems(seg: Extract<ViewportTimelineSegment, { kind: 
   )
   const isLast = seg.key === viewportTimelineSegments.value[lastProcessSegmentIndex.value]?.key
   if (!isLast) return merged
-  return flatItemsWithSnapshotFallback(merged, props.userMessageID, props.assistantMessages)
+  return flatItemsWithSnapshotFallback(
+    merged,
+    props.userMessageID,
+    props.assistantMessages,
+    flatItems.value,
+  )
 }
 
 function shouldHideFromProcessViewport(g: TimelineGroupEntry): boolean {
@@ -641,6 +651,10 @@ function segmentProcessHasViewportBody(seg: Extract<ViewportTimelineSegment, { k
 function segmentProcessDisplayEntries(seg: Extract<ViewportTimelineSegment, { kind: "process" }>) {
   const visible = (g: TimelineGroupEntry) => {
     if (shouldHideFromProcessViewport(g)) return false
+    if (g.kind === "part" && g.part.type === "tool") {
+      const sid = sessionID.value
+      if (sid && !shouldShowTodosToolPart(data.store, sid, g.messageID, g.part as ToolPart)) return false
+    }
     if (g.kind === "part" && g.part.type === "reasoning") {
       return isReasoningVisibleInProcessViewport(
         g.part,
@@ -662,18 +676,14 @@ function segmentProcessDisplayEntries(seg: Extract<ViewportTimelineSegment, { ki
   for (const item of segmentViewportFlatItems(seg)) {
     if (routedIds.has(item.part.id)) continue
     if (item.part.type === "reasoning") {
-      if (
-        !isReasoningVisibleInProcessViewport(
-          item.part,
-          reasoningContentAfter(item.part.id),
-          props.working,
-        )
-      ) {
-        continue
-      }
+      // 归档 reasoning 在 turn 结束后仍保留，供展开过程面板后查看
+      if (!isDurableProcessPart(item.part)) continue
     }
     if (item.part.type !== "reasoning" && item.part.type !== "tool") continue
     if (item.part.type === "tool") {
+      if (!isDurableProcessPart(item.part)) continue
+      const sid = sessionID.value
+      if (sid && !shouldShowTodosToolPart(data.store, sid, item.messageID, item.part as ToolPart)) continue
       const group: TimelineGroupEntry = {
         kind: "part",
         key: `part:${item.messageID}:${item.part.id}`,
@@ -776,10 +786,8 @@ function showProcessSegmentViewport(
   }
 
   if (isActiveProcessSegment(segIdx)) return true
-  if (hasDurableProcessParts(flatItems.value.filter((x) => segmentProcessFlatItems(seg).some((r) => r.part.id === x.part.id)))) {
-    return true
-  }
-  if (segIdx === 0 && !!turnProcessSnapshot.value) return true
+  if (hasDurableProcessParts(flat)) return true
+  if (segIdx === lastProcessSegmentIndex.value && !!turnProcessSnapshot.value) return true
   return false
 }
 
