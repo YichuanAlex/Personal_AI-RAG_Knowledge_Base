@@ -5,6 +5,7 @@
     <div class="app-shell__content">
       <!-- BrowserView area placeholder; BrowserView is managed by MainWindow -->
     </div>
+    <StatusBar />
   </div>
 </template>
 
@@ -12,6 +13,7 @@
 import { ref } from 'vue';
 import TitleBar from './components/TitleBar.vue';
 import SettingsPanel from './components/SettingsPanel.vue';
+import StatusBar from './components/StatusBar.vue';
 
 const showSettings = ref(false);
 </script>
