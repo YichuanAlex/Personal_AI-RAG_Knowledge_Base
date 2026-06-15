@@ -3,6 +3,7 @@ package com.winning.ihs.agentrt.tools.db;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.winning.ihs.agentrt.base.server.RequestCtx;
 import com.winning.ihs.agentrt.tools.base.ToolDefintion;
 import com.winning.ihs.agentrt.tools.base.ToolInfo;
 import org.springframework.ai.tool.annotation.Tool;
@@ -30,7 +31,8 @@ public class DbQueryTool {
             "Execute a read-only SQL query against the session datasource and return the result set as JSON.\n\n" +
             "- Takes a SQL query string, optional datasource name, and optional timeout (default 30 seconds, max 120 seconds)\n" +
             "- If datasource is omitted, uses the session default (merged from system → agent → doppel scope)\n" +
-            "- Check the <datasources> block in system context for dialect (oracle/postgresql/mysql) and sql_hint before writing SQL\n" +
+            "- Before writing SQL, use db_schema for dialect/sql_hint and db_help for table columns\n" +
+            "- Only query tables that appear in db_schema/db_help; invented table names are rejected before execution\n" +
             "- Executes SELECT queries only; DML is rejected\n" +
             "- Returns JSON array where each element is a row object\n" +
             "- Results are capped at 5000 rows\n" +
@@ -39,7 +41,8 @@ public class DbQueryTool {
             "对当前会话数据源执行只读 SQL 查询，以 JSON 格式返回结果集。\n\n" +
             "- 接收 SQL 查询字符串、可选数据源名称和可选超时时间（默认30秒，最大120秒）\n" +
             "- 如果未指定数据源，使用会话默认数据源（按 system → agent → 分身 Scope 合并）\n" +
-            "- 写 SQL 前先看系统上下文 <datasources> 中的 dialect 与 sql_hint，按数据库方言编写语句\n" +
+            "- 写 SQL 前用 db_schema 查看 dialect/sql_hint，用 db_help 查看表字段\n" +
+            "- 只能查询 db_schema/db_help 中已登记的表；臆造表名会在执行前被拒绝\n" +
             "- 仅执行 SELECT 查询；DML 语句会被拒绝\n" +
             "- 返回 JSON 数组，每个元素是一个行对象\n" +
             "- 结果上限为 5000 行\n" +
@@ -80,15 +83,28 @@ public class DbQueryTool {
                 List<String> available = new ArrayList<>(scope.datasources().keySet());
                 return Map.of("error", "Datasource \"" + dsName + "\" not found. Available: " + available);
             }
+            DbToolSupport.persistDatasourcePreference(datasource);
         } else {
             dsName = scope.resolveName(null);
         }
-        log.info("=== Tool call: db_query === datasource={}, timeout={}, scope={}", dsName, timeoutSeconds, scope.scopeKey());
+        String sessionId = RequestCtx.currentSessionId();
+        log.info("=== Tool call: db_query === session={}, datasource={}, timeout={}, scope={}",
+                sessionId, dsName, timeoutSeconds, scope.scopeKey());
         if (sql == null || sql.isBlank()) return Map.of("error", "SQL query is required");
         String cleanSql = stripComments(sql).trim();
+        if (cleanSql.length() > 200) {
+            log.info("db_query audit session={} ds={} sql={}…", sessionId, dsName, cleanSql.substring(0, 200));
+        } else {
+            log.info("db_query audit session={} ds={} sql={}", sessionId, dsName, cleanSql);
+        }
         if (FORBIDDEN_PATTERN.matcher(cleanSql).find()) {
             return Map.of("error", "Only SELECT queries are allowed. "
                     + "INSERT, UPDATE, DELETE, DROP, ALTER, CREATE, TRUNCATE, EXEC, GRANT, REVOKE, DENY, MERGE are forbidden.");
+        }
+        String catalogError = validateCatalogTables(scope, dsName, cleanSql);
+        if (catalogError != null) {
+            log.warn("db_query blocked unknown tables session={} ds={} sql={}", sessionId, dsName, cleanSql);
+            return Map.of("error", catalogError, "output", catalogError);
         }
         if (dsName == null) {
             return Map.of("error", "No datasource available in current scope");
@@ -142,6 +158,10 @@ public class DbQueryTool {
                 metadata.put("dialect", DbDialect.label(dialect));
                 metadata.put("scope", scope.scopeKey());
                 metadata.put("truncated", truncated);
+                List<String> crossHints = buildCrossDatasourceHints(scope, dsName, cleanSql);
+                if (!crossHints.isEmpty()) {
+                    metadata.put("cross_datasource_hints", crossHints);
+                }
                 return Map.of(
                         "title", "Query result: " + rowCount + " row(s)" + (truncated ? " (truncated at " + MAX_ROWS + ")" : ""),
                         "metadata", metadata, "output", json.toString());
@@ -158,6 +178,52 @@ public class DbQueryTool {
 
     static String stripComments(String sql) {
         return sql.replaceAll("/\\*.*?\\*/", " ").replaceAll("--[^\n]*", " ");
+    }
+
+    /** 表模型已加载时，拒绝 SQL 中未登记的表名（跨数据源表仍放行，由 soft hint 处理） */
+    static String validateCatalogTables(DbScopeResult scope, String dsName, String sql) {
+        SchemaIndex index = SchemaIndex.Cache.getOrBuild(scope);
+        if (!index.hasAny()) {
+            return null;
+        }
+        List<String> unknown = new ArrayList<>();
+        for (String table : SqlTableExtractor.extractTableNames(sql)) {
+            if (index.findTable(dsName, table) != null) {
+                continue;
+            }
+            if (index.findTableAnyDatasource(table) != null) {
+                continue;
+            }
+            unknown.add(table);
+        }
+        if (unknown.isEmpty()) {
+            return null;
+        }
+        boolean zh = DbToolSupport.isZh();
+        if (zh) {
+            return "SQL 引用了未在表模型中登记的表: " + unknown
+                    + "。请先用 db_schema(search_tables) 确认表名，再用 db_help 查看字段；禁止臆造表名。";
+        }
+        return "SQL references table(s) not in schema catalog: " + unknown
+                + ". Use db_schema(search_tables) and db_help first; do not invent table names.";
+    }
+
+    private static List<String> buildCrossDatasourceHints(DbScopeResult scope, String dsName, String sql) {
+        SchemaIndex index = SchemaIndex.Cache.getOrBuild(scope);
+        List<String> hints = new ArrayList<>();
+        boolean zh = DbToolSupport.isZh();
+        for (String table : SqlTableExtractor.extractTableNames(sql)) {
+            if (index.findTable(dsName, table) != null) {
+                continue;
+            }
+            String other = index.findOtherDatasourceForTable(dsName, table);
+            if (other != null) {
+                hints.add(zh
+                        ? "表 " + table + " 可能属于数据源 " + other + "，请分别查询"
+                        : "Table " + table + " may belong to datasource " + other + "; query separately");
+            }
+        }
+        return hints;
     }
 
     private static String escapeJson(String s) {

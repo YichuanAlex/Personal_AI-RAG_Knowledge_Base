@@ -4,7 +4,12 @@ import { Button } from "../widget/button/Button"
 import BasicTool from "../msgpart/tools/shared/BasicTool.vue"
 import { PromptInput } from "./prompt-input"
 import PromptAgentModelPickers from "./PromptAgentModelPickers.vue"
+import PromptConnectorPicker from "./PromptConnectorPicker.vue"
+import PromptDatasourcePicker from "./PromptDatasourcePicker.vue"
+import PromptSkillPicker from "./PromptSkillPicker.vue"
 import type { PendingPromptFileItem, PromptAreaProps } from "./PromptArea.types"
+import type { AgentSkillItem } from "../session/SkillSessionApi"
+import { insertSkillChip } from "./skill-chip"
 import Icon from "../widget/icon/Icon.vue"
 import { formatBytes } from "../msgpart/message/formatBytes"
 import { getAgentrtSessionDirectory } from "../session/AgentrtSessionDirectory"
@@ -88,6 +93,42 @@ function handlePickerSelectModel(providerId: string, modelId: string) {
   props.onPickerSelectModel?.(providerId, modelId)
   internalPickerSelection.providerId = providerId
   internalPickerSelection.modelId = modelId
+}
+
+const datasourceEmptyText = computed(
+  () => props.pickerDatasourceEmptyText ?? props.language.t("prompt.datasource.empty"),
+)
+
+const skillEmptyText = computed(() => props.language.t("prompt.skill.empty"))
+
+const skillEmptyHint = computed(() => props.language.t("prompt.skill.emptyHint"))
+
+const skillListEmptyText = computed(() => props.language.t("prompt.skill.listEmpty"))
+
+const skillSearchPlaceholder = computed(() => props.language.t("prompt.skill.search"))
+
+const skillImportLabel = computed(() => props.language.t("prompt.skill.import"))
+
+const skillImportHint = computed(() => props.language.t("prompt.skill.importHint"))
+
+const composerInputEl = ref<HTMLDivElement | null>(null)
+
+function bindComposerInputRef(el: HTMLDivElement) {
+  composerInputEl.value = el
+  props.inputRef(el)
+}
+
+function handleSkillSelect(skill: AgentSkillItem) {
+  if (!composerInputEl.value) return
+  insertSkillChip(composerInputEl.value, skill)
+}
+
+const connectorLabel = computed(() => props.language.t("prompt.connector.empty"))
+
+const connectorPlaceholderHint = computed(() => props.language.t("prompt.connector.placeholder"))
+
+function handleDatasourceSwitchNotice(notice: string) {
+  props.onDatasourceSwitchNotice?.(notice)
 }
 
 const placeholderText = computed(() => props.placeholderOverride ?? props.language.t("prompt.placeholder"))
@@ -203,7 +244,7 @@ function handleSendOrAbort() {
           </span>
         </div>
         <PromptInput.View
-          :input-ref="inputRef"
+          :input-ref="bindComposerInputRef"
           :new-session-worktree="newSessionWorktree"
           :on-new-session-worktree-reset="onNewSessionWorktreeReset"
           :on-submit="onSubmit"
@@ -233,6 +274,28 @@ function handleSendOrAbort() {
             :on-select-model="handlePickerSelectModel"
             :agents-empty-text="pickerAgentsEmptyText ?? ''"
             :models-empty-text="pickerModelsEmptyText ?? ''"
+          />
+          <PromptSkillPicker
+            :workspace-directory="workspaceDirectoryForPickers"
+            :agent-name="() => effectiveSelectedAgentName"
+            :session-id="() => props.pickerSessionId?.() ?? undefined"
+            :empty-text="skillEmptyText"
+            :empty-hint="skillEmptyHint"
+            :list-empty-text="skillListEmptyText"
+            :search-placeholder="skillSearchPlaceholder"
+            :import-label="skillImportLabel"
+            :import-hint="skillImportHint"
+            @select="handleSkillSelect"
+          />
+          <PromptConnectorPicker
+            :label="connectorLabel"
+            :placeholder-hint="connectorPlaceholderHint"
+          />
+          <PromptDatasourcePicker
+            :workspace-directory="workspaceDirectoryForPickers"
+            :session-id="() => props.pickerSessionId?.() ?? undefined"
+            :empty-text="datasourceEmptyText"
+            :on-switch-notice="handleDatasourceSwitchNotice"
           />
           <div class="session-prompt-footer-slot">
             <slot name="footer" />

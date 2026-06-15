@@ -132,6 +132,12 @@ export class PartToolInfo {
         }
       case "db_query":
         return { icon: "mcp", title: t("ui.tool.dbQuery"), subtitle: input.sql }
+      case "db_status":
+        return { icon: "mcp", title: t("ui.tool.dbStatus"), subtitle: input.datasource }
+      case "db_schema":
+        return { icon: "mcp", title: t("ui.tool.dbSchema"), subtitle: input.action ?? input.query }
+      case "db_help":
+        return { icon: "mcp", title: t("ui.tool.dbHelp"), subtitle: input.table ?? input.domain }
       case "invalid":
         return { icon: "mcp", title: t("ui.tool.invalid") }
 

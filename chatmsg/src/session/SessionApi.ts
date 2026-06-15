@@ -28,6 +28,11 @@ function getHeaders(): Record<string, string> {
   return h
 }
 
+/** 供 DbSessionApi 等模块复用（含 X-Agentrt-User-Id） */
+export function getSessionRequestHeaders(): Record<string, string> {
+  return getHeaders()
+}
+
 /** Winex 入站头（与后端 agentrt.rest.auth.ingress.header-* 对齐） */
 function appendWinexIngressHeaders(h: Record<string, string>): void {
   const bearer = readRestAuthBearerFromEnv()

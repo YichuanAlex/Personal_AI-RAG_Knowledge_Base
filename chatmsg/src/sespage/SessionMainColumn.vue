@@ -18,6 +18,9 @@ import maleAvatarUrl from "../widget/assets/男性.svg"
 import type { SessionMainColumnProps, ShortcutItem, TitleBarMenuItem, AgentOption, ProviderOption } from "./SessionMainColumn.types"
 import { fileExtDisplayLabel } from "../msgpart/message/formatBytes"
 import type { InlineTriggerSubmitResult } from "../prompt/inline-trigger.types"
+import type { AgentSkillItem } from "../session/SkillSessionApi"
+import { applySelectedSkillsToPrompt } from "../prompt/promptSkillUtils"
+import { parseComposerForSubmit, removeAllSkillChips } from "../prompt/skill-chip"
 import type { Todo } from "../shared/sdk"
 import { useSessionAgentProviderCatalog } from "../session/useSessionAgentProviderCatalog"
 import type { SessionDataStore } from "../session/SessionDataContext"
@@ -200,6 +203,14 @@ function onRemovePromptFile(id: string) {
   props.handlers.removePromptAttachment(id)
 }
 
+function onDatasourceSwitchNotice(notice: string) {
+  const sid = props.state.persistedSessionId()
+  const dir = props.deps.params?.dir ?? props.deps.sync.directory ?? ""
+  if (!sid || !notice.trim()) return
+  props.handlers.addAssistantMessage(sid, notice.trim(), dir)
+  props.handlers.resumeScroll()
+}
+
 // i18n fallback for empty dropdown text
 const agentsEmptyText = computed(() => {
   const t = props.deps.language.t("session.agents.empty")
@@ -273,12 +284,21 @@ function setPromptInputRef(el: HTMLDivElement) {
   props.handlers.setInputRef(el)
 }
 
-function getPromptText() {
+watch(
+  () => selectedAgent.value?.name,
+  () => {
+    if (promptInputEl.value) removeAllSkillChips(promptInputEl.value)
+  },
+)
+
+function getPromptPayload() {
   const el = promptInputEl.value
-  if (!el) return ""
-  const ser = props.deps.serializePromptForSubmit
-  const raw = ser ? ser(el) : (el.innerText ?? "")
-  return raw.replace(/\r\n/g, "\n").trim()
+  if (!el) return { text: "", skills: [] as AgentSkillItem[] }
+  return parseComposerForSubmit(el, props.deps.serializePromptForSubmit)
+}
+
+function getPromptText() {
+  return getPromptPayload().text
 }
 
 function clearPromptInput() {
@@ -309,7 +329,8 @@ function onPromptSubmit() {
     return
   }
   if (props.welcomePromptMode && props.promptBusyOverride) return
-  const text = getPromptText()
+  const { text: rawText, skills } = getPromptPayload()
+  const text = applySelectedSkillsToPrompt(rawText, skills)
   const hasFiles = props.state.store.pendingPromptFiles.length > 0
   if (!text && !hasFiles) return
   clearPromptInput()
@@ -536,6 +557,8 @@ const threadPaperShellClass = computed(() =>
                   "
                   :picker-agents-empty-text="agentsEmptyText"
                   :picker-models-empty-text="modelsEmptyText"
+                  :picker-session-id="() => props.state.persistedSessionId()"
+                  :on-datasource-switch-notice="onDatasourceSwitchNotice"
                   :inline-triggers="inlineTriggers"
                   :inline-popup-slot="inlinePopupSlot"
                   :on-inline-submit-prompt="onInlineSubmitPrompt"
@@ -684,6 +707,8 @@ const threadPaperShellClass = computed(() =>
           "
           :picker-agents-empty-text="agentsEmptyText"
           :picker-models-empty-text="modelsEmptyText"
+          :picker-session-id="() => props.state.persistedSessionId()"
+          :on-datasource-switch-notice="onDatasourceSwitchNotice"
           :inline-triggers="inlineTriggers"
           :inline-popup-slot="inlinePopupSlot"
           :on-inline-submit-prompt="onInlineSubmitPrompt"
