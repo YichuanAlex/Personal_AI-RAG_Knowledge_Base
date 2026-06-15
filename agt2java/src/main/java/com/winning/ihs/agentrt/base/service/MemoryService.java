@@ -90,6 +90,9 @@ public class MemoryService {
         List<Memory> written = new ArrayList<>();
         for (Memory entry : entries) {
             try {
+                if (entry.getContent() == null || entry.getContent().isBlank()) continue;
+                if (entry.getCreatedAt() == null) entry.setCreatedAt(Instant.now());
+                if (entry.getUpdatedAt() == null) entry.setUpdatedAt(Instant.now());
                 if (entry.getEmbeddingVector() == null) {
                     entry.setEmbeddingVector(generateEmbedding(entry.getContent()));
                 }
