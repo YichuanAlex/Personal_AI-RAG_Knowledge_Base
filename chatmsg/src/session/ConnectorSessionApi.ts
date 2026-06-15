@@ -20,6 +20,8 @@ export type RestConnectorAuth = {
   hospitalAreaId: string
 }
 
+export type McpConnectorAuth = Record<string, string>
+
 export type ConnectorItem = {
   kind: ConnectorKind
   id: string
@@ -27,7 +29,8 @@ export type ConnectorItem = {
   description?: string
   status: ConnectorStatus
   sessionEnabled: boolean
-  auth?: RestConnectorAuth
+  auth?: RestConnectorAuth | McpConnectorAuth
+  mcpFormType?: string
 }
 
 export type ConnectorListPayload = {
@@ -116,6 +119,30 @@ export async function patchWorkspaceConnector(
     body: JSON.stringify({ kind, id, enabled, agent: agentName }),
   })
   return parseResult<ConnectorListPayload>(res)
+}
+
+export type McpAuthResult = {
+  serverId: string
+  configured: string
+}
+
+/** POST /session/:id/mcp_auth — 保存内置 MCP 连接器凭据（tdx/img/tfs） */
+export async function postSessionMcpAuth(
+  directory: string,
+  sessionId: string,
+  serverId: string,
+  env: McpConnectorAuth,
+): Promise<McpAuthResult | null> {
+  const prefix = getAgentrtHttpPrefix()
+  const url = withDirectory(
+    `${prefix}/session/${encodeURIComponent(sessionId)}/mcp_auth`,
+    directory,
+  )
+  const res = await connectorApiFetch(url, {
+    method: "POST",
+    body: JSON.stringify({ serverId, env }),
+  })
+  return parseResult<McpAuthResult>(res)
 }
 
 /** PATCH /session/:id/connector — 切换本会话 MCP 连接器启用状态 */
