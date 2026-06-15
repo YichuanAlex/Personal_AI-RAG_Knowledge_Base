@@ -15,6 +15,7 @@
         <TurnProcessViewport
           v-if="seg.kind === 'process' && showProcessSegmentViewport(seg, segIdx)"
           :working="isActiveProcessSegment(segIdx)"
+          :global-working="working"
           :process-settled="processSegmentSettled(seg, segIdx)"
           :seed-part-errors="processSegmentPartErrorSeed(seg)"
           :has-content="segmentProcessHasViewportBody(seg)"
@@ -671,10 +672,16 @@ function segmentProcessDisplayEntries(seg: Extract<ViewportTimelineSegment, { ki
     ...e,
     key: e.group.key,
   }))
-  const routedIds = new Set(segmentProcessFlatItems(seg).map((x) => x.part.id))
+  /** 仅跳过已在 routed 中展示的 part；勿用 segment 全量 partId，否则已结束的 reasoning 会被误跳过 */
+  const displayedPartIds = new Set<string>()
+  for (const e of routed) {
+    const g = e.group
+    if (g.kind === "part") displayedPartIds.add(g.part.id)
+    else for (const p of g.parts) displayedPartIds.add(p.part.id)
+  }
   const archived: (TimelineDisplayEntry & { key: string })[] = []
   for (const item of segmentViewportFlatItems(seg)) {
-    if (routedIds.has(item.part.id)) continue
+    if (displayedPartIds.has(item.part.id)) continue
     if (item.part.type === "reasoning") {
       // 归档 reasoning 在 turn 结束后仍保留，供展开过程面板后查看
       if (!isDurableProcessPart(item.part)) continue

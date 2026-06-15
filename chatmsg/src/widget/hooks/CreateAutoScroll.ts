@@ -41,6 +41,21 @@ export const CreateAutoScroll = {
 
     const canScroll = (el: HTMLElement) => el.scrollHeight - el.clientHeight > 1
 
+    /** 事件目标到主滚动区之间，是否存在仍可向上滚动的 overflow 容器 */
+    const overflowScrollCanMoveUp = (target: Element | undefined, root: HTMLElement) => {
+      let node = target instanceof HTMLElement ? target : null
+      while (node && node !== root) {
+        if (node.scrollHeight > node.clientHeight + 1) {
+          const oy = getComputedStyle(node).overflowY
+          if (oy === "auto" || oy === "scroll" || oy === "overlay") {
+            if (node.scrollTop > 0) return true
+          }
+        }
+        node = node.parentElement
+      }
+      return false
+    }
+
     const scrollToBottomNow = () => {
       const el = scroll
       if (!el) return
@@ -74,6 +89,7 @@ export const CreateAutoScroll = {
       if (e.deltaY >= 0) return
       const el = scroll
       const target = e.target instanceof Element ? e.target : undefined
+      if (el && overflowScrollCanMoveUp(target, el)) return
       const nested = target?.closest("[data-scrollable]")
       // 嵌套滚动区（过程视口、代码块等）仍可内部滚动时，不暂停主区贴底
       if (el && nested && nested !== el) {

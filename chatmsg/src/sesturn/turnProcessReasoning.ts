@@ -1,4 +1,4 @@
-import type { Part as PartType, ReasoningPart, TextPart } from "../shared/sdk/client"
+import type { AssistantMessage, Part as PartType, ReasoningPart, TextPart } from "../shared/sdk/client"
 
 type TimelineItem = { part: PartType }
 
@@ -62,6 +62,32 @@ export function isActiveReasoningPart(
   return true
 }
 
+/** reasoning 时长（秒）：优先 part.time，否则用 assistant 消息 created→completed 估算（与过程区摘要一致） */
+export function resolveReasoningDurationSeconds(
+  part: ReasoningPart,
+  message?: AssistantMessage,
+): number {
+  if (part.time?.start) {
+    const end = part.time.end ?? Date.now()
+    const ms = Math.max(0, end - part.time.start)
+    return Math.max(1, Math.ceil(ms / 1000))
+  }
+  const created = message?.time?.created
+  const completed = message?.time?.completed
+  if (typeof created === "number" && typeof completed === "number" && completed > created) {
+    return Math.max(1, Math.ceil((completed - created) / 1000))
+  }
+  return 0
+}
+
+/** 压缩后 reasoning 无正文时，是否仍应展示「已思考 N 秒」折叠行 */
+export function hasReasoningDurationHint(
+  part: ReasoningPart,
+  message?: AssistantMessage,
+): boolean {
+  return resolveReasoningDurationSeconds(part, message) > 0
+}
+
 /**
  * 过程视口 compact 模式下是否会渲染 ReasoningCardView。
  * 与 ReasoningCardView.hasRenderableReasoning 保持一致，避免 entry 仍在但卡片不渲染导致空白 body。
@@ -77,4 +103,41 @@ export function isReasoningVisibleInProcessViewport(
   const finished = !!rp.time?.end || !working || Boolean(contentAfter)
   if (finished) return false
   return true
+}
+
+/** 过程区 compact：过程面板展开且已结束时，是否渲染卡片（含无正文的压缩空壳） */
+export function shouldRenderCompactProcessReasoningCard(input: {
+  compact: boolean
+  finished: boolean
+  processPanelExpanded: boolean
+  hasText: boolean
+  hasDurationHint: boolean
+}): boolean {
+  if (!input.compact) return true
+  if (!input.finished) return input.hasText
+  if (!input.processPanelExpanded) return false
+  return input.hasText || input.hasDurationHint
+}
+
+/** 过程区 compact：仅用户点开卡片后才展示 Markdown（不因过程面板展开而自动铺开） */
+export function shouldShowCompactProcessReasoningMarkdown(input: {
+  compact: boolean
+  cardExpanded: boolean
+  hasText: boolean
+}): boolean {
+  if (!input.hasText) return false
+  if (!input.compact) return input.cardExpanded
+  return input.cardExpanded
+}
+
+/** 过程区 compact：流式中隐藏卡片标题（用预览）；结束后过程面板展开时显示可点的「已思考 N 秒」 */
+export function shouldHideCompactProcessReasoningHeader(input: {
+  compact: boolean
+  finished: boolean
+  cardExpanded: boolean
+  processPanelExpanded: boolean
+}): boolean {
+  if (!input.compact || input.cardExpanded) return false
+  if (!input.finished) return true
+  return !input.processPanelExpanded
 }

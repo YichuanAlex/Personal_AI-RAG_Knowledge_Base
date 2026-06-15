@@ -55,7 +55,7 @@
       </button>
 
       <div
-        v-if="hasContent"
+        v-if="!isCollapsed && (hasContent || hasDurableFlatItems)"
         data-slot="turn-process-panel-body-shell"
         :data-panel-body-collapsed="isCollapsed ? '' : undefined"
         :aria-hidden="isCollapsed ? true : undefined"
@@ -94,6 +94,8 @@ import { turnProcessPartErrorKey } from "./turnProcessPartErrorContext"
 
 const props = defineProps<{
   working: boolean
+  /** 本 turn 是否仍在流式输出（用于禁止过程条在步骤切换时自动收起） */
+  globalWorking?: boolean
   processSettled: boolean
   hasContent: boolean
   flatItems: { messageID: string; message: AssistantMessage; part: PartType }[]
@@ -167,7 +169,9 @@ let lastKnownScrollTop = 0
 let lastProgrammaticScrollTime = 0
 
 /** 流式进行中不收起，避免过渡语只在摘要条外可见 */
-const canCollapse = computed(() => props.processSettled && !props.working)
+const canCollapse = computed(
+  () => props.processSettled && !props.working && !props.globalWorking,
+)
 const isCollapsed = computed(() => canCollapse.value && !userExpanded.value)
 const hasDurableFlatItems = computed(() => hasDurableProcessParts(props.flatItems))
 /** 结束后 reasoning 不再计入 hasContent，但 flatItems 仍应保留折叠条 */
@@ -301,7 +305,12 @@ watch(
     settled: props.processSettled,
   }),
   (next, prev) => {
-    userExpanded.value = resolveProcessPanelExpanded(next, prev, userExpanded.value)
+    userExpanded.value = resolveProcessPanelExpanded(
+      next,
+      prev,
+      userExpanded.value,
+      props.globalWorking,
+    )
     if (!next.working) userPinnedScroll.value = false
   },
   { immediate: true },

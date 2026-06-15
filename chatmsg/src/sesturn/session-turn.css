@@ -2178,11 +2178,10 @@
   line-height: var(--line-height-large);
 }
 
-/* 过程区内单条推理展开限高，避免挤掉同屏的工具步骤 */
-[data-slot="turn-process-viewport-scroll"] [data-component="reasoning-card"][data-compact][data-state="expanded"] [data-slot="reasoning-card-content"] {
-  max-height: 140px;
-  overflow-y: auto;
-  scrollbar-width: thin;
+/* 过程区内推理正文由外层视口统一滚动，避免嵌套双滚动条干扰外层贴底 */
+[data-slot="turn-process-viewport-scroll"] [data-component="reasoning-card"][data-compact] [data-slot="reasoning-card-content"] {
+  max-height: none;
+  overflow: visible;
 }
 
 /* 过程视口内所有子行统一无边框 */
