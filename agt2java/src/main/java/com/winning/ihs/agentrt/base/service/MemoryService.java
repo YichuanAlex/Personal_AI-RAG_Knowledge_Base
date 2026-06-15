@@ -117,6 +117,8 @@ public class MemoryService {
             portrait.setEmbeddingVector(generateEmbedding(fullContent));
             portrait.setConfidence(1.0);
             portrait.setStatusEnum(MemoryStatus.ACTIVE);
+            portrait.setCreatedAt(Instant.now());
+            portrait.setUpdatedAt(Instant.now());
             store.insert(portrait);
         } else {
             fullContent = replaceChapter(portrait.getContent(), chapter, chapterContent);
