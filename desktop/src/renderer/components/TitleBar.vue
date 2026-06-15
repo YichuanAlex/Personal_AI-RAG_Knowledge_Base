@@ -73,7 +73,7 @@ let pollTimer: ReturnType<typeof setInterval> | null = null;
 async function pollBackendStatus() {
   try {
     const status = await window.api.invoke('backend:getStatus');
-    backendHealthy.value = status === 'running';
+    backendHealthy.value = status.healthy;
   } catch {
     backendHealthy.value = false;
   }
