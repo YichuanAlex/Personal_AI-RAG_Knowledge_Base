@@ -1,7 +1,5 @@
 package com.winning.ihs.agentrt.core.bundle;
 
-import com.winning.ihs.agentrt.core.config.AgentRTProp;
-import com.winning.ihs.agentrt.core.config.McpConfig;
 import com.winning.ihs.agentrt.core.dgspace.DgSpacePathResolver;
 import com.winning.ihs.agentrt.tools.cli.CliToolEntry;
 import com.winning.ihs.agentrt.tools.cli.CliToolScanner;
@@ -13,7 +11,6 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 
 /** 在 BundleRef 列表上扫描 skills / tools / mcp / a2ui，构建 ScopedBundle。 */
 final class BundleScopeScanner {
@@ -40,8 +37,6 @@ final class BundleScopeScanner {
             }
         }
 
-        appendPlatformMcps(mcps);
-
         return new ScopedBundle(
                 scopeKey,
                 List.copyOf(roots != null ? roots : List.of()),
@@ -51,24 +46,6 @@ final class BundleScopeScanner {
                 List.copyOf(a2uiDirs),
                 List.copyOf(a2uiEntries)
         );
-    }
-
-    private static void appendPlatformMcps(List<BundleMcpLoader.McpResource> mcps) {
-        Map<String, McpConfig> configured = AgentRTProp.INSTANCE.getMcp();
-        if (configured == null) {
-            return;
-        }
-        for (Map.Entry<String, McpConfig> entry : configured.entrySet()) {
-            String name = entry.getKey();
-            McpConfig config = entry.getValue();
-            if (config == null || !config.isEnabled()) {
-                continue;
-            }
-            if (mcps.stream().anyMatch(m -> m.name().equals(name))) {
-                continue;
-            }
-            mcps.add(new BundleMcpLoader.McpResource(name, config, "platform", 0));
-        }
     }
 
     private static void scanBundleRef(Path root, String bundleId, int priority,

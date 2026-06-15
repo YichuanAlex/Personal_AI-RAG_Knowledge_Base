@@ -85,11 +85,36 @@ const params = reactive({ id: props.sessionId ?? undefined, dir: props.directory
 /** 每嵌入实例独立 handler，避免 PageSingletons 共享导致 setTransport/abort 落到错误的 SSE */
 const sessionPagePromptHandler = new PromptSubmitHandler()
 
-const selectedAgent = ref(props.defaultAgent ?? readAgentrtDefaultsFromEnv().agent)
-const selectedModel = ref(props.defaultModel ?? readAgentrtDefaultsFromEnv().model)
-
 const SESSION_STORAGE_KEY_AGENT = "agentrt:lastSelectedAgent"
 const SESSION_STORAGE_KEY_MODEL = "agentrt:lastSelectedModel"
+
+function readPersistedAgent(): string {
+  try {
+    const saved = sessionStorage.getItem(SESSION_STORAGE_KEY_AGENT)
+    if (saved?.trim()) return saved.trim()
+  } catch {
+    /* ignore */
+  }
+  return props.defaultAgent ?? readAgentrtDefaultsFromEnv().agent
+}
+
+function readPersistedModel(): { modelID: string; providerID: string } {
+  try {
+    const saved = sessionStorage.getItem(SESSION_STORAGE_KEY_MODEL)
+    if (saved) {
+      const parsed = JSON.parse(saved) as { modelID?: string; providerID?: string }
+      if (parsed?.modelID && parsed?.providerID) {
+        return { modelID: parsed.modelID, providerID: parsed.providerID }
+      }
+    }
+  } catch {
+    /* ignore */
+  }
+  return props.defaultModel ?? readAgentrtDefaultsFromEnv().model
+}
+
+const selectedAgent = ref(readPersistedAgent())
+const selectedModel = ref(readPersistedModel())
 
 watch(() => props.sessionId, (id) => { params.id = id ?? undefined })
 watch(() => props.apiBase, (base) => {
@@ -637,21 +662,6 @@ function recoverAgentModelFromMessages(sid: string): void {
 onMounted(async () => {
   try { deps.globalSync.data.config = await fetchAgentrtConfig(props.directory) } catch { /* ignore */ }
 
-  const sid = props.sessionId
-  if (!sid || sid === pendingSessionKey()) {
-    const savedAgent = sessionStorage.getItem(SESSION_STORAGE_KEY_AGENT)
-    const savedModel = sessionStorage.getItem(SESSION_STORAGE_KEY_MODEL)
-    if (savedAgent) {
-      selectedAgent.value = savedAgent
-    } else {
-      selectedAgent.value = props.defaultAgent ?? readAgentrtDefaultsFromEnv().agent
-    }
-    if (savedModel) {
-      try { selectedModel.value = JSON.parse(savedModel) } catch { /* ignore */ }
-    } else {
-      selectedModel.value = props.defaultModel ?? readAgentrtDefaultsFromEnv().model
-    }
-  }
   if (props.onPromptSubmitReady) {
     teardownPromptSubmitReady = props.onPromptSubmitReady({
       submitText: (text) => handlers.submitPrompt(text),

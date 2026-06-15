@@ -142,6 +142,25 @@ public class McpClientService {
         });
     }
 
+    /** 指定 MCP server 是否已连接成功（仅 {@code connected} 状态为真）。 */
+    public boolean isServerConnected(String name) {
+        return name != null && !name.isBlank() && "connected".equals(statusMap.get(name));
+    }
+
+    /** 从候选 server 中筛出当前已连接的子集 — resolve 热路径仅处理这部分，未连接的不做 listTools。 */
+    public Set<String> filterConnectedServers(Collection<String> serverNames) {
+        if (serverNames == null || serverNames.isEmpty()) {
+            return Set.of();
+        }
+        Set<String> connected = new HashSet<>();
+        for (String name : serverNames) {
+            if (isServerConnected(name)) {
+                connected.add(name);
+            }
+        }
+        return connected;
+    }
+
     static long resolveConnectCooldownMs(McpConfig config) {
         if (config != null && config.getCircuitBreaker() != null) {
             return Math.max(5_000, config.getCircuitBreaker().getCooldownMs());
@@ -165,6 +184,7 @@ public class McpClientService {
             }
             clients.put(name, client);
             statusMap.put(name, "connected");
+            capabilityHub.invalidateToolCache(name);
             broadcast("mcp.connected", Map.of("name", name, "type", config.getType()));
             return buildClientInfo(name, client, config);
         } catch (Exception e) {
@@ -187,6 +207,7 @@ public class McpClientService {
     public McpClientInfo disconnect(String name) {
         reconnectManager.cancelReconnect(name);           // 取消已有的重连任务
         connectionManager.disconnectInternal(name);        // 关闭并移除客户端连接
+        capabilityHub.invalidateToolCache(name);
         statusMap.put(name, "disabled");
         broadcast("mcp.disconnected", Map.of("name", name));
         return new McpClientInfo(name, "disconnected", "disabled", null, Map.of(), List.of(), List.of(), List.of());
@@ -211,6 +232,7 @@ public class McpClientService {
     public void removeClient(String name) {
         reconnectManager.cancelReconnect(name);
         connectionManager.disconnectInternal(name);
+        capabilityHub.invalidateToolCache(name);
         AgentRTProp.INSTANCE.getMcp().remove(name);
         statusMap.remove(name);
     }
@@ -319,12 +341,26 @@ public class McpClientService {
     public List<McpPromptInfo> aggregatePrompts() { return capabilityHub.aggregatePrompts(); }
     /** 聚合所有已连接客户端的资源列表 */
     public List<McpResourceInfo> aggregateResources() { return capabilityHub.aggregateResources(); }
+    /** 列出所有已注册客户端名（无 RPC，仅供 server 名解析）。 */
+    public List<String> listClientNames() { return capabilityHub.listClientNames(); }
     /** 列出所有客户端的完整状态信息 */
     public List<McpClientInfo> listClients() { return capabilityHub.listClients(); }
+    /** 统计指定 server 的工具数（带缓存，供阈值判断）。 */
+    public int countToolsForServers(java.util.Collection<String> serverNames) {
+        return capabilityHub.countToolsForServers(serverNames);
+    }
+    /** 获取指定 server 的工具 Spring AI ToolCallback 包装 — 按 server 聚合，避免全量扫描。 */
+    public List<org.springframework.ai.tool.ToolCallback> getToolCallbacksForServers(
+            java.util.Collection<String> serverNames) {
+        return capabilityHub.getToolCallbacksForServers(serverNames);
+    }
     /** 获取所有工具的 Spring AI ToolCallback 包装 — 用于注入到 AI 模型 */
     public List<org.springframework.ai.tool.ToolCallback> getToolCallbacks() { return capabilityHub.getToolCallbacks(); }
     /** 处理运行时断线 — 由工具调用异常触发重连 */
-    public void handleRuntimeDisconnect(String name, Exception e) { reconnectManager.handleRuntimeDisconnect(name, e); }
+    public void handleRuntimeDisconnect(String name, Exception e) {
+        capabilityHub.invalidateToolCache(name);
+        reconnectManager.handleRuntimeDisconnect(name, e);
+    }
     /** 获取指定 server 的熔断器 — 按需创建，配置来自 McpConfig */
     public McpCircuitBreaker getCircuitBreaker(String serverName) {
         return circuitBreakers.computeIfAbsent(serverName, name -> {
