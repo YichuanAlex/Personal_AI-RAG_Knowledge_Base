@@ -1,4 +1,5 @@
 {
+  "catalogVersion" : 2,
   "swagger" : "2.0",
   "info" : {
     "description" : "Api文档",
@@ -13,5 +14,5 @@
   "operations" : [ ],
   "group" : "winning-winex-his-scriptcenter",
   "sourceUrl" : "/v2/api-docs?group=winning-winex-his-scriptcenter",
-  "contentHash" : "6df4707f24a28423"
+  "contentHash" : "2bd0c77bfd986a99"
 }

@@ -1,4 +1,5 @@
 {
+  "catalogVersion" : 2,
   "swagger" : "2.0",
   "info" : {
     "description" : "Api文档",
@@ -101,7 +102,27 @@
       "required" : true,
       "type" : "object",
       "description" : "model"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "model",
+      "schemaRef" : "#/definitions/BaseEntityProperty",
+      "properties" : {
+        "isDel" : {
+          "type" : "boolean"
+        },
+        "pageIndex" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "sort" : {
+          "type" : "string"
+        }
+      }
+    }
   }, {
     "path" : "/api/basic/screenDictionary/addList",
     "method" : "POST",
@@ -151,7 +172,10 @@
       "required" : true,
       "type" : "array",
       "description" : "modelList"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "modelList"
+    }
   }, {
     "path" : "/api/basic/screenDictionary/cancelScreenDictionaryById",
     "method" : "POST",
@@ -201,7 +225,91 @@
       "required" : true,
       "type" : "object",
       "description" : "examDictionary"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "examDictionary",
+      "schemaRef" : "#/definitions/ScreenDictionary",
+      "properties" : {
+        "alterFlag" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "可修改标志"
+        },
+        "createdAt" : {
+          "type" : "string",
+          "format" : "date-time"
+        },
+        "createdBy" : {
+          "type" : "string"
+        },
+        "createdName" : {
+          "type" : "string"
+        },
+        "dictClassName" : {
+          "type" : "string",
+          "description" : "字典分类名称"
+        },
+        "dictExternNo" : {
+          "type" : "string",
+          "description" : "外部映射编码"
+        },
+        "dictItemName" : {
+          "type" : "string",
+          "description" : "字典项名称"
+        },
+        "dictItemNo" : {
+          "type" : "string",
+          "description" : "字典项编码"
+        },
+        "isDel" : {
+          "type" : "boolean"
+        },
+        "mem1No" : {
+          "type" : "string",
+          "description" : "记忆码一"
+        },
+        "mem2No" : {
+          "type" : "string",
+          "description" : "记忆码二"
+        },
+        "modifiedAt" : {
+          "type" : "string",
+          "format" : "date-time"
+        },
+        "modifiedBy" : {
+          "type" : "string"
+        },
+        "modifiedName" : {
+          "type" : "string"
+        },
+        "pageIndex" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "screenDictionaryId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "检查字典标识"
+        },
+        "seqNo" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "排序"
+        },
+        "sort" : {
+          "type" : "string"
+        },
+        "visibleFlag" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "是否可见"
+        }
+      }
+    }
   }, {
     "path" : "/api/basic/screenDictionary/count",
     "method" : "GET",
@@ -251,7 +359,27 @@
       "required" : false,
       "type" : "object",
       "description" : "model"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "model",
+      "schemaRef" : "#/definitions/BaseEntityProperty",
+      "properties" : {
+        "isDel" : {
+          "type" : "boolean"
+        },
+        "pageIndex" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "sort" : {
+          "type" : "string"
+        }
+      }
+    }
   }, {
     "path" : "/api/basic/screenDictionary/count",
     "method" : "POST",
@@ -301,7 +429,27 @@
       "required" : false,
       "type" : "object",
       "description" : "model"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "model",
+      "schemaRef" : "#/definitions/BaseEntityProperty",
+      "properties" : {
+        "isDel" : {
+          "type" : "boolean"
+        },
+        "pageIndex" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "sort" : {
+          "type" : "string"
+        }
+      }
+    }
   }, {
     "path" : "/api/basic/screenDictionary/deList",
     "method" : "POST",
@@ -351,7 +499,10 @@
       "required" : true,
       "type" : "array",
       "description" : "ids"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "ids"
+    }
   }, {
     "path" : "/api/basic/screenDictionary/del",
     "method" : "GET",
@@ -501,7 +652,10 @@
       "required" : true,
       "type" : "array",
       "description" : "ids"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "ids"
+    }
   }, {
     "path" : "/api/basic/screenDictionary/getScreenDictionaryByParam",
     "method" : "POST",
@@ -551,7 +705,31 @@
       "required" : true,
       "type" : "object",
       "description" : "examDicParamDto"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "examDicParamDto",
+      "schemaRef" : "#/definitions/ScreenDicParamDto",
+      "properties" : {
+        "dictClassName" : {
+          "type" : "string",
+          "description" : "分类名称"
+        },
+        "pageIndex" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "页号"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "页大小"
+        },
+        "param" : {
+          "type" : "string",
+          "description" : "查询字段"
+        }
+      }
+    }
   }, {
     "path" : "/api/basic/screenDictionary/getScreenDictionaryClassName",
     "method" : "GET",
@@ -651,7 +829,27 @@
       "required" : false,
       "type" : "object",
       "description" : "model"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "model",
+      "schemaRef" : "#/definitions/BaseEntityProperty",
+      "properties" : {
+        "isDel" : {
+          "type" : "boolean"
+        },
+        "pageIndex" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "sort" : {
+          "type" : "string"
+        }
+      }
+    }
   }, {
     "path" : "/api/basic/screenDictionary/query",
     "method" : "POST",
@@ -701,7 +899,27 @@
       "required" : false,
       "type" : "object",
       "description" : "model"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "model",
+      "schemaRef" : "#/definitions/BaseEntityProperty",
+      "properties" : {
+        "isDel" : {
+          "type" : "boolean"
+        },
+        "pageIndex" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "sort" : {
+          "type" : "string"
+        }
+      }
+    }
   }, {
     "path" : "/api/basic/screenDictionary/queryScreenDictionary",
     "method" : "POST",
@@ -751,7 +969,91 @@
       "required" : true,
       "type" : "object",
       "description" : "examDictionary"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "examDictionary",
+      "schemaRef" : "#/definitions/ScreenDictionary",
+      "properties" : {
+        "alterFlag" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "可修改标志"
+        },
+        "createdAt" : {
+          "type" : "string",
+          "format" : "date-time"
+        },
+        "createdBy" : {
+          "type" : "string"
+        },
+        "createdName" : {
+          "type" : "string"
+        },
+        "dictClassName" : {
+          "type" : "string",
+          "description" : "字典分类名称"
+        },
+        "dictExternNo" : {
+          "type" : "string",
+          "description" : "外部映射编码"
+        },
+        "dictItemName" : {
+          "type" : "string",
+          "description" : "字典项名称"
+        },
+        "dictItemNo" : {
+          "type" : "string",
+          "description" : "字典项编码"
+        },
+        "isDel" : {
+          "type" : "boolean"
+        },
+        "mem1No" : {
+          "type" : "string",
+          "description" : "记忆码一"
+        },
+        "mem2No" : {
+          "type" : "string",
+          "description" : "记忆码二"
+        },
+        "modifiedAt" : {
+          "type" : "string",
+          "format" : "date-time"
+        },
+        "modifiedBy" : {
+          "type" : "string"
+        },
+        "modifiedName" : {
+          "type" : "string"
+        },
+        "pageIndex" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "screenDictionaryId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "检查字典标识"
+        },
+        "seqNo" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "排序"
+        },
+        "sort" : {
+          "type" : "string"
+        },
+        "visibleFlag" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "是否可见"
+        }
+      }
+    }
   }, {
     "path" : "/api/basic/screenDictionary/saveScreenDictionary",
     "method" : "POST",
@@ -801,7 +1103,91 @@
       "required" : true,
       "type" : "object",
       "description" : "examDictionary"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "examDictionary",
+      "schemaRef" : "#/definitions/ScreenDictionary",
+      "properties" : {
+        "alterFlag" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "可修改标志"
+        },
+        "createdAt" : {
+          "type" : "string",
+          "format" : "date-time"
+        },
+        "createdBy" : {
+          "type" : "string"
+        },
+        "createdName" : {
+          "type" : "string"
+        },
+        "dictClassName" : {
+          "type" : "string",
+          "description" : "字典分类名称"
+        },
+        "dictExternNo" : {
+          "type" : "string",
+          "description" : "外部映射编码"
+        },
+        "dictItemName" : {
+          "type" : "string",
+          "description" : "字典项名称"
+        },
+        "dictItemNo" : {
+          "type" : "string",
+          "description" : "字典项编码"
+        },
+        "isDel" : {
+          "type" : "boolean"
+        },
+        "mem1No" : {
+          "type" : "string",
+          "description" : "记忆码一"
+        },
+        "mem2No" : {
+          "type" : "string",
+          "description" : "记忆码二"
+        },
+        "modifiedAt" : {
+          "type" : "string",
+          "format" : "date-time"
+        },
+        "modifiedBy" : {
+          "type" : "string"
+        },
+        "modifiedName" : {
+          "type" : "string"
+        },
+        "pageIndex" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "screenDictionaryId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "检查字典标识"
+        },
+        "seqNo" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "排序"
+        },
+        "sort" : {
+          "type" : "string"
+        },
+        "visibleFlag" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "是否可见"
+        }
+      }
+    }
   }, {
     "path" : "/api/basic/screenDictionary/update",
     "method" : "POST",
@@ -851,7 +1237,27 @@
       "required" : true,
       "type" : "object",
       "description" : "model"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "model",
+      "schemaRef" : "#/definitions/BaseEntityProperty",
+      "properties" : {
+        "isDel" : {
+          "type" : "boolean"
+        },
+        "pageIndex" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "sort" : {
+          "type" : "string"
+        }
+      }
+    }
   }, {
     "path" : "/api/basic/screenDictionary/updateList",
     "method" : "POST",
@@ -901,7 +1307,10 @@
       "required" : true,
       "type" : "array",
       "description" : "modelList"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "modelList"
+    }
   }, {
     "path" : "/api/basic/screenDictionary/updateListWithNull",
     "method" : "POST",
@@ -951,7 +1360,10 @@
       "required" : true,
       "type" : "array",
       "description" : "modelList"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "modelList"
+    }
   }, {
     "path" : "/api/basic/screenDictionary/updateScreenDictionary",
     "method" : "POST",
@@ -1001,7 +1413,10 @@
       "required" : true,
       "type" : "array",
       "description" : "examDictionaries"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "examDictionaries"
+    }
   }, {
     "path" : "/api/basic/screenDictionary/updateScreenDictionarySort",
     "method" : "POST",
@@ -1051,7 +1466,35 @@
       "required" : true,
       "type" : "object",
       "description" : "model"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "model",
+      "schemaRef" : "#/definitions/ScreenDictionaryUpdateDto",
+      "properties" : {
+        "className" : {
+          "type" : "string",
+          "description" : "字典分类名称"
+        },
+        "data" : {
+          "type" : "array",
+          "description" : "分类名称被移动的字典"
+        },
+        "end" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "结束位置"
+        },
+        "old" : {
+          "type" : "object",
+          "description" : "分类名称被移动的字典"
+        },
+        "start" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "起始位置"
+        }
+      }
+    }
   }, {
     "path" : "/api/basic/screenDictionary/updateWithNull",
     "method" : "POST",
@@ -1101,7 +1544,27 @@
       "required" : true,
       "type" : "object",
       "description" : "model"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "model",
+      "schemaRef" : "#/definitions/BaseEntityProperty",
+      "properties" : {
+        "isDel" : {
+          "type" : "boolean"
+        },
+        "pageIndex" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "sort" : {
+          "type" : "string"
+        }
+      }
+    }
   }, {
     "path" : "/api/basic/screenMediaResource/add",
     "method" : "POST",
@@ -1151,7 +1614,27 @@
       "required" : true,
       "type" : "object",
       "description" : "model"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "model",
+      "schemaRef" : "#/definitions/BaseEntityProperty",
+      "properties" : {
+        "isDel" : {
+          "type" : "boolean"
+        },
+        "pageIndex" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "sort" : {
+          "type" : "string"
+        }
+      }
+    }
   }, {
     "path" : "/api/basic/screenMediaResource/addList",
     "method" : "POST",
@@ -1201,7 +1684,10 @@
       "required" : true,
       "type" : "array",
       "description" : "modelList"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "modelList"
+    }
   }, {
     "path" : "/api/basic/screenMediaResource/cancelScreenMediaResource",
     "method" : "POST",
@@ -1251,7 +1737,81 @@
       "required" : true,
       "type" : "object",
       "description" : "screenMediaResource"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "screenMediaResource",
+      "schemaRef" : "#/definitions/ScreenMediaResourceDto",
+      "properties" : {
+        "createdAt" : {
+          "type" : "string",
+          "format" : "date-time"
+        },
+        "createdBy" : {
+          "type" : "string"
+        },
+        "createdName" : {
+          "type" : "string"
+        },
+        "fileName" : {
+          "type" : "string"
+        },
+        "hash" : {
+          "type" : "string"
+        },
+        "isDel" : {
+          "type" : "boolean"
+        },
+        "mediaResourceName" : {
+          "type" : "string",
+          "description" : "资源名称"
+        },
+        "mediaResourcePath" : {
+          "type" : "string",
+          "description" : "资源路径"
+        },
+        "mediaResourceSize" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "资源大小(KB)"
+        },
+        "mediaResourceTypeNo" : {
+          "type" : "string",
+          "description" : "资源类型"
+        },
+        "modifiedAt" : {
+          "type" : "string",
+          "format" : "date-time"
+        },
+        "modifiedBy" : {
+          "type" : "string"
+        },
+        "modifiedName" : {
+          "type" : "string"
+        },
+        "pageIndex" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "screenMediaResourceId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "主键"
+        },
+        "sort" : {
+          "type" : "string"
+        },
+        "sourceId" : {
+          "type" : "string"
+        },
+        "type" : {
+          "type" : "string"
+        }
+      }
+    }
   }, {
     "path" : "/api/basic/screenMediaResource/count",
     "method" : "GET",
@@ -1301,7 +1861,27 @@
       "required" : false,
       "type" : "object",
       "description" : "model"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "model",
+      "schemaRef" : "#/definitions/BaseEntityProperty",
+      "properties" : {
+        "isDel" : {
+          "type" : "boolean"
+        },
+        "pageIndex" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "sort" : {
+          "type" : "string"
+        }
+      }
+    }
   }, {
     "path" : "/api/basic/screenMediaResource/count",
     "method" : "POST",
@@ -1351,7 +1931,27 @@
       "required" : false,
       "type" : "object",
       "description" : "model"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "model",
+      "schemaRef" : "#/definitions/BaseEntityProperty",
+      "properties" : {
+        "isDel" : {
+          "type" : "boolean"
+        },
+        "pageIndex" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "sort" : {
+          "type" : "string"
+        }
+      }
+    }
   }, {
     "path" : "/api/basic/screenMediaResource/deList",
     "method" : "POST",
@@ -1401,7 +2001,10 @@
       "required" : true,
       "type" : "array",
       "description" : "ids"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "ids"
+    }
   }, {
     "path" : "/api/basic/screenMediaResource/del",
     "method" : "GET",
@@ -1551,7 +2154,10 @@
       "required" : true,
       "type" : "array",
       "description" : "ids"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "ids"
+    }
   }, {
     "path" : "/api/basic/screenMediaResource/getFileNames",
     "method" : "POST",
@@ -1645,7 +2251,81 @@
       "required" : true,
       "type" : "object",
       "description" : "screenMediaResourceDto"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "screenMediaResourceDto",
+      "schemaRef" : "#/definitions/ScreenMediaResourceDto",
+      "properties" : {
+        "createdAt" : {
+          "type" : "string",
+          "format" : "date-time"
+        },
+        "createdBy" : {
+          "type" : "string"
+        },
+        "createdName" : {
+          "type" : "string"
+        },
+        "fileName" : {
+          "type" : "string"
+        },
+        "hash" : {
+          "type" : "string"
+        },
+        "isDel" : {
+          "type" : "boolean"
+        },
+        "mediaResourceName" : {
+          "type" : "string",
+          "description" : "资源名称"
+        },
+        "mediaResourcePath" : {
+          "type" : "string",
+          "description" : "资源路径"
+        },
+        "mediaResourceSize" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "资源大小(KB)"
+        },
+        "mediaResourceTypeNo" : {
+          "type" : "string",
+          "description" : "资源类型"
+        },
+        "modifiedAt" : {
+          "type" : "string",
+          "format" : "date-time"
+        },
+        "modifiedBy" : {
+          "type" : "string"
+        },
+        "modifiedName" : {
+          "type" : "string"
+        },
+        "pageIndex" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "screenMediaResourceId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "主键"
+        },
+        "sort" : {
+          "type" : "string"
+        },
+        "sourceId" : {
+          "type" : "string"
+        },
+        "type" : {
+          "type" : "string"
+        }
+      }
+    }
   }, {
     "path" : "/api/basic/screenMediaResource/preview",
     "method" : "GET",
@@ -1745,7 +2425,27 @@
       "required" : false,
       "type" : "object",
       "description" : "model"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "model",
+      "schemaRef" : "#/definitions/BaseEntityProperty",
+      "properties" : {
+        "isDel" : {
+          "type" : "boolean"
+        },
+        "pageIndex" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "sort" : {
+          "type" : "string"
+        }
+      }
+    }
   }, {
     "path" : "/api/basic/screenMediaResource/query",
     "method" : "POST",
@@ -1795,7 +2495,27 @@
       "required" : false,
       "type" : "object",
       "description" : "model"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "model",
+      "schemaRef" : "#/definitions/BaseEntityProperty",
+      "properties" : {
+        "isDel" : {
+          "type" : "boolean"
+        },
+        "pageIndex" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "sort" : {
+          "type" : "string"
+        }
+      }
+    }
   }, {
     "path" : "/api/basic/screenMediaResource/queryScreenMediaResources",
     "method" : "POST",
@@ -1845,7 +2565,69 @@
       "required" : true,
       "type" : "object",
       "description" : "screenMediaResource"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "screenMediaResource",
+      "schemaRef" : "#/definitions/ScreenMediaResource",
+      "properties" : {
+        "createdAt" : {
+          "type" : "string",
+          "format" : "date-time"
+        },
+        "createdBy" : {
+          "type" : "string"
+        },
+        "createdName" : {
+          "type" : "string"
+        },
+        "isDel" : {
+          "type" : "boolean"
+        },
+        "mediaResourceName" : {
+          "type" : "string",
+          "description" : "资源名称"
+        },
+        "mediaResourcePath" : {
+          "type" : "string",
+          "description" : "资源路径"
+        },
+        "mediaResourceSize" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "资源大小(KB)"
+        },
+        "mediaResourceTypeNo" : {
+          "type" : "string",
+          "description" : "资源类型"
+        },
+        "modifiedAt" : {
+          "type" : "string",
+          "format" : "date-time"
+        },
+        "modifiedBy" : {
+          "type" : "string"
+        },
+        "modifiedName" : {
+          "type" : "string"
+        },
+        "pageIndex" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "screenMediaResourceId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "主键"
+        },
+        "sort" : {
+          "type" : "string"
+        }
+      }
+    }
   }, {
     "path" : "/api/basic/screenMediaResource/saveScreenMediaResource",
     "method" : "POST",
@@ -1895,7 +2677,69 @@
       "required" : true,
       "type" : "object",
       "description" : "screenMediaResource"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "screenMediaResource",
+      "schemaRef" : "#/definitions/ScreenMediaResource",
+      "properties" : {
+        "createdAt" : {
+          "type" : "string",
+          "format" : "date-time"
+        },
+        "createdBy" : {
+          "type" : "string"
+        },
+        "createdName" : {
+          "type" : "string"
+        },
+        "isDel" : {
+          "type" : "boolean"
+        },
+        "mediaResourceName" : {
+          "type" : "string",
+          "description" : "资源名称"
+        },
+        "mediaResourcePath" : {
+          "type" : "string",
+          "description" : "资源路径"
+        },
+        "mediaResourceSize" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "资源大小(KB)"
+        },
+        "mediaResourceTypeNo" : {
+          "type" : "string",
+          "description" : "资源类型"
+        },
+        "modifiedAt" : {
+          "type" : "string",
+          "format" : "date-time"
+        },
+        "modifiedBy" : {
+          "type" : "string"
+        },
+        "modifiedName" : {
+          "type" : "string"
+        },
+        "pageIndex" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "screenMediaResourceId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "主键"
+        },
+        "sort" : {
+          "type" : "string"
+        }
+      }
+    }
   }, {
     "path" : "/api/basic/screenMediaResource/shardUpload",
     "method" : "POST",
@@ -2019,7 +2863,27 @@
       "required" : true,
       "type" : "object",
       "description" : "model"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "model",
+      "schemaRef" : "#/definitions/BaseEntityProperty",
+      "properties" : {
+        "isDel" : {
+          "type" : "boolean"
+        },
+        "pageIndex" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "sort" : {
+          "type" : "string"
+        }
+      }
+    }
   }, {
     "path" : "/api/basic/screenMediaResource/updateList",
     "method" : "POST",
@@ -2069,7 +2933,10 @@
       "required" : true,
       "type" : "array",
       "description" : "modelList"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "modelList"
+    }
   }, {
     "path" : "/api/basic/screenMediaResource/updateListWithNull",
     "method" : "POST",
@@ -2119,7 +2986,10 @@
       "required" : true,
       "type" : "array",
       "description" : "modelList"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "modelList"
+    }
   }, {
     "path" : "/api/basic/screenMediaResource/updateWithNull",
     "method" : "POST",
@@ -2169,7 +3039,27 @@
       "required" : true,
       "type" : "object",
       "description" : "model"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "model",
+      "schemaRef" : "#/definitions/BaseEntityProperty",
+      "properties" : {
+        "isDel" : {
+          "type" : "boolean"
+        },
+        "pageIndex" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "sort" : {
+          "type" : "string"
+        }
+      }
+    }
   }, {
     "path" : "/api/basic/screenSettings/add",
     "method" : "POST",
@@ -2219,7 +3109,27 @@
       "required" : true,
       "type" : "object",
       "description" : "model"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "model",
+      "schemaRef" : "#/definitions/BaseEntityProperty",
+      "properties" : {
+        "isDel" : {
+          "type" : "boolean"
+        },
+        "pageIndex" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "sort" : {
+          "type" : "string"
+        }
+      }
+    }
   }, {
     "path" : "/api/basic/screenSettings/addList",
     "method" : "POST",
@@ -2269,7 +3179,10 @@
       "required" : true,
       "type" : "array",
       "description" : "modelList"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "modelList"
+    }
   }, {
     "path" : "/api/basic/screenSettings/count",
     "method" : "GET",
@@ -2319,7 +3232,27 @@
       "required" : false,
       "type" : "object",
       "description" : "model"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "model",
+      "schemaRef" : "#/definitions/BaseEntityProperty",
+      "properties" : {
+        "isDel" : {
+          "type" : "boolean"
+        },
+        "pageIndex" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "sort" : {
+          "type" : "string"
+        }
+      }
+    }
   }, {
     "path" : "/api/basic/screenSettings/count",
     "method" : "POST",
@@ -2369,7 +3302,27 @@
       "required" : false,
       "type" : "object",
       "description" : "model"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "model",
+      "schemaRef" : "#/definitions/BaseEntityProperty",
+      "properties" : {
+        "isDel" : {
+          "type" : "boolean"
+        },
+        "pageIndex" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "sort" : {
+          "type" : "string"
+        }
+      }
+    }
   }, {
     "path" : "/api/basic/screenSettings/deList",
     "method" : "POST",
@@ -2419,7 +3372,10 @@
       "required" : true,
       "type" : "array",
       "description" : "ids"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "ids"
+    }
   }, {
     "path" : "/api/basic/screenSettings/del",
     "method" : "GET",
@@ -2569,7 +3525,10 @@
       "required" : true,
       "type" : "array",
       "description" : "ids"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "ids"
+    }
   }, {
     "path" : "/api/basic/screenSettings/getDefaultSettingValue",
     "method" : "POST",
@@ -2675,7 +3634,95 @@
       "required" : true,
       "type" : "object",
       "description" : "examSettings"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "examSettings",
+      "schemaRef" : "#/definitions/ScreenSettings",
+      "properties" : {
+        "createdAt" : {
+          "type" : "string",
+          "format" : "date-time"
+        },
+        "createdBy" : {
+          "type" : "string"
+        },
+        "createdName" : {
+          "type" : "string"
+        },
+        "defaultValue" : {
+          "type" : "string",
+          "description" : "默认值"
+        },
+        "isDel" : {
+          "type" : "boolean"
+        },
+        "modifiedAt" : {
+          "type" : "string",
+          "format" : "date-time"
+        },
+        "modifiedBy" : {
+          "type" : "string"
+        },
+        "modifiedName" : {
+          "type" : "string"
+        },
+        "pageIndex" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "privateBy" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "私人用户标识"
+        },
+        "screenSettingsId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "检查个性设置标识"
+        },
+        "seqNo" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "排序"
+        },
+        "settingItemDatatype" : {
+          "type" : "string",
+          "description" : "设置项数据类型"
+        },
+        "settingItemDomainName" : {
+          "type" : "string",
+          "description" : "设置项范围名称"
+        },
+        "settingItemDomainNo" : {
+          "type" : "string",
+          "description" : "设置项范围编码"
+        },
+        "settingItemEntry" : {
+          "type" : "string",
+          "description" : "设置项实体"
+        },
+        "settingItemKey" : {
+          "type" : "string",
+          "description" : "设置项关键词"
+        },
+        "settingItemSection" : {
+          "type" : "string",
+          "description" : "设置项分组"
+        },
+        "sort" : {
+          "type" : "string"
+        },
+        "visibleFlag" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "可见标志"
+        }
+      }
+    }
   }, {
     "path" : "/api/basic/screenSettings/getHospitalScreenSettingsByItemKey",
     "method" : "GET",
@@ -2875,7 +3922,10 @@
       "required" : true,
       "type" : "array",
       "description" : "examSettings"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "examSettings"
+    }
   }, {
     "path" : "/api/basic/screenSettings/getScreenSettingsById",
     "method" : "POST",
@@ -2925,7 +3975,95 @@
       "required" : true,
       "type" : "object",
       "description" : "examSettings"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "examSettings",
+      "schemaRef" : "#/definitions/ScreenSettings",
+      "properties" : {
+        "createdAt" : {
+          "type" : "string",
+          "format" : "date-time"
+        },
+        "createdBy" : {
+          "type" : "string"
+        },
+        "createdName" : {
+          "type" : "string"
+        },
+        "defaultValue" : {
+          "type" : "string",
+          "description" : "默认值"
+        },
+        "isDel" : {
+          "type" : "boolean"
+        },
+        "modifiedAt" : {
+          "type" : "string",
+          "format" : "date-time"
+        },
+        "modifiedBy" : {
+          "type" : "string"
+        },
+        "modifiedName" : {
+          "type" : "string"
+        },
+        "pageIndex" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "privateBy" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "私人用户标识"
+        },
+        "screenSettingsId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "检查个性设置标识"
+        },
+        "seqNo" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "排序"
+        },
+        "settingItemDatatype" : {
+          "type" : "string",
+          "description" : "设置项数据类型"
+        },
+        "settingItemDomainName" : {
+          "type" : "string",
+          "description" : "设置项范围名称"
+        },
+        "settingItemDomainNo" : {
+          "type" : "string",
+          "description" : "设置项范围编码"
+        },
+        "settingItemEntry" : {
+          "type" : "string",
+          "description" : "设置项实体"
+        },
+        "settingItemKey" : {
+          "type" : "string",
+          "description" : "设置项关键词"
+        },
+        "settingItemSection" : {
+          "type" : "string",
+          "description" : "设置项分组"
+        },
+        "sort" : {
+          "type" : "string"
+        },
+        "visibleFlag" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "可见标志"
+        }
+      }
+    }
   }, {
     "path" : "/api/basic/screenSettings/getScreenSettingsByItemKey",
     "method" : "POST",
@@ -3069,7 +4207,27 @@
       "required" : false,
       "type" : "object",
       "description" : "model"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "model",
+      "schemaRef" : "#/definitions/BaseEntityProperty",
+      "properties" : {
+        "isDel" : {
+          "type" : "boolean"
+        },
+        "pageIndex" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "sort" : {
+          "type" : "string"
+        }
+      }
+    }
   }, {
     "path" : "/api/basic/screenSettings/query",
     "method" : "POST",
@@ -3119,7 +4277,27 @@
       "required" : false,
       "type" : "object",
       "description" : "model"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "model",
+      "schemaRef" : "#/definitions/BaseEntityProperty",
+      "properties" : {
+        "isDel" : {
+          "type" : "boolean"
+        },
+        "pageIndex" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "sort" : {
+          "type" : "string"
+        }
+      }
+    }
   }, {
     "path" : "/api/basic/screenSettings/queryPageScreenSettings",
     "method" : "POST",
@@ -3169,7 +4347,95 @@
       "required" : false,
       "type" : "object",
       "description" : "examSettings"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "examSettings",
+      "schemaRef" : "#/definitions/ScreenSettings",
+      "properties" : {
+        "createdAt" : {
+          "type" : "string",
+          "format" : "date-time"
+        },
+        "createdBy" : {
+          "type" : "string"
+        },
+        "createdName" : {
+          "type" : "string"
+        },
+        "defaultValue" : {
+          "type" : "string",
+          "description" : "默认值"
+        },
+        "isDel" : {
+          "type" : "boolean"
+        },
+        "modifiedAt" : {
+          "type" : "string",
+          "format" : "date-time"
+        },
+        "modifiedBy" : {
+          "type" : "string"
+        },
+        "modifiedName" : {
+          "type" : "string"
+        },
+        "pageIndex" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "privateBy" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "私人用户标识"
+        },
+        "screenSettingsId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "检查个性设置标识"
+        },
+        "seqNo" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "排序"
+        },
+        "settingItemDatatype" : {
+          "type" : "string",
+          "description" : "设置项数据类型"
+        },
+        "settingItemDomainName" : {
+          "type" : "string",
+          "description" : "设置项范围名称"
+        },
+        "settingItemDomainNo" : {
+          "type" : "string",
+          "description" : "设置项范围编码"
+        },
+        "settingItemEntry" : {
+          "type" : "string",
+          "description" : "设置项实体"
+        },
+        "settingItemKey" : {
+          "type" : "string",
+          "description" : "设置项关键词"
+        },
+        "settingItemSection" : {
+          "type" : "string",
+          "description" : "设置项分组"
+        },
+        "sort" : {
+          "type" : "string"
+        },
+        "visibleFlag" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "可见标志"
+        }
+      }
+    }
   }, {
     "path" : "/api/basic/screenSettings/savePersonalScreenSettings",
     "method" : "POST",
@@ -3219,7 +4485,95 @@
       "required" : true,
       "type" : "object",
       "description" : "examSettings"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "examSettings",
+      "schemaRef" : "#/definitions/ScreenSettings",
+      "properties" : {
+        "createdAt" : {
+          "type" : "string",
+          "format" : "date-time"
+        },
+        "createdBy" : {
+          "type" : "string"
+        },
+        "createdName" : {
+          "type" : "string"
+        },
+        "defaultValue" : {
+          "type" : "string",
+          "description" : "默认值"
+        },
+        "isDel" : {
+          "type" : "boolean"
+        },
+        "modifiedAt" : {
+          "type" : "string",
+          "format" : "date-time"
+        },
+        "modifiedBy" : {
+          "type" : "string"
+        },
+        "modifiedName" : {
+          "type" : "string"
+        },
+        "pageIndex" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "privateBy" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "私人用户标识"
+        },
+        "screenSettingsId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "检查个性设置标识"
+        },
+        "seqNo" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "排序"
+        },
+        "settingItemDatatype" : {
+          "type" : "string",
+          "description" : "设置项数据类型"
+        },
+        "settingItemDomainName" : {
+          "type" : "string",
+          "description" : "设置项范围名称"
+        },
+        "settingItemDomainNo" : {
+          "type" : "string",
+          "description" : "设置项范围编码"
+        },
+        "settingItemEntry" : {
+          "type" : "string",
+          "description" : "设置项实体"
+        },
+        "settingItemKey" : {
+          "type" : "string",
+          "description" : "设置项关键词"
+        },
+        "settingItemSection" : {
+          "type" : "string",
+          "description" : "设置项分组"
+        },
+        "sort" : {
+          "type" : "string"
+        },
+        "visibleFlag" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "可见标志"
+        }
+      }
+    }
   }, {
     "path" : "/api/basic/screenSettings/saveScreenSettingList",
     "method" : "POST",
@@ -3269,7 +4623,10 @@
       "required" : true,
       "type" : "array",
       "description" : "examSettings"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "examSettings"
+    }
   }, {
     "path" : "/api/basic/screenSettings/saveScreenSettings",
     "method" : "POST",
@@ -3319,7 +4676,95 @@
       "required" : true,
       "type" : "object",
       "description" : "examSettings"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "examSettings",
+      "schemaRef" : "#/definitions/ScreenSettings",
+      "properties" : {
+        "createdAt" : {
+          "type" : "string",
+          "format" : "date-time"
+        },
+        "createdBy" : {
+          "type" : "string"
+        },
+        "createdName" : {
+          "type" : "string"
+        },
+        "defaultValue" : {
+          "type" : "string",
+          "description" : "默认值"
+        },
+        "isDel" : {
+          "type" : "boolean"
+        },
+        "modifiedAt" : {
+          "type" : "string",
+          "format" : "date-time"
+        },
+        "modifiedBy" : {
+          "type" : "string"
+        },
+        "modifiedName" : {
+          "type" : "string"
+        },
+        "pageIndex" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "privateBy" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "私人用户标识"
+        },
+        "screenSettingsId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "检查个性设置标识"
+        },
+        "seqNo" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "排序"
+        },
+        "settingItemDatatype" : {
+          "type" : "string",
+          "description" : "设置项数据类型"
+        },
+        "settingItemDomainName" : {
+          "type" : "string",
+          "description" : "设置项范围名称"
+        },
+        "settingItemDomainNo" : {
+          "type" : "string",
+          "description" : "设置项范围编码"
+        },
+        "settingItemEntry" : {
+          "type" : "string",
+          "description" : "设置项实体"
+        },
+        "settingItemKey" : {
+          "type" : "string",
+          "description" : "设置项关键词"
+        },
+        "settingItemSection" : {
+          "type" : "string",
+          "description" : "设置项分组"
+        },
+        "sort" : {
+          "type" : "string"
+        },
+        "visibleFlag" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "可见标志"
+        }
+      }
+    }
   }, {
     "path" : "/api/basic/screenSettings/update",
     "method" : "POST",
@@ -3369,7 +4814,27 @@
       "required" : true,
       "type" : "object",
       "description" : "model"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "model",
+      "schemaRef" : "#/definitions/BaseEntityProperty",
+      "properties" : {
+        "isDel" : {
+          "type" : "boolean"
+        },
+        "pageIndex" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "sort" : {
+          "type" : "string"
+        }
+      }
+    }
   }, {
     "path" : "/api/basic/screenSettings/updateAndRefreshCacheSettings",
     "method" : "POST",
@@ -3419,7 +4884,95 @@
       "required" : true,
       "type" : "object",
       "description" : "examSettings"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "examSettings",
+      "schemaRef" : "#/definitions/ScreenSettings",
+      "properties" : {
+        "createdAt" : {
+          "type" : "string",
+          "format" : "date-time"
+        },
+        "createdBy" : {
+          "type" : "string"
+        },
+        "createdName" : {
+          "type" : "string"
+        },
+        "defaultValue" : {
+          "type" : "string",
+          "description" : "默认值"
+        },
+        "isDel" : {
+          "type" : "boolean"
+        },
+        "modifiedAt" : {
+          "type" : "string",
+          "format" : "date-time"
+        },
+        "modifiedBy" : {
+          "type" : "string"
+        },
+        "modifiedName" : {
+          "type" : "string"
+        },
+        "pageIndex" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "privateBy" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "私人用户标识"
+        },
+        "screenSettingsId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "检查个性设置标识"
+        },
+        "seqNo" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "排序"
+        },
+        "settingItemDatatype" : {
+          "type" : "string",
+          "description" : "设置项数据类型"
+        },
+        "settingItemDomainName" : {
+          "type" : "string",
+          "description" : "设置项范围名称"
+        },
+        "settingItemDomainNo" : {
+          "type" : "string",
+          "description" : "设置项范围编码"
+        },
+        "settingItemEntry" : {
+          "type" : "string",
+          "description" : "设置项实体"
+        },
+        "settingItemKey" : {
+          "type" : "string",
+          "description" : "设置项关键词"
+        },
+        "settingItemSection" : {
+          "type" : "string",
+          "description" : "设置项分组"
+        },
+        "sort" : {
+          "type" : "string"
+        },
+        "visibleFlag" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "可见标志"
+        }
+      }
+    }
   }, {
     "path" : "/api/basic/screenSettings/updateList",
     "method" : "POST",
@@ -3469,7 +5022,10 @@
       "required" : true,
       "type" : "array",
       "description" : "modelList"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "modelList"
+    }
   }, {
     "path" : "/api/basic/screenSettings/updateListWithNull",
     "method" : "POST",
@@ -3519,7 +5075,10 @@
       "required" : true,
       "type" : "array",
       "description" : "modelList"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "modelList"
+    }
   }, {
     "path" : "/api/basic/screenSettings/updateWithNull",
     "method" : "POST",
@@ -3569,7 +5128,27 @@
       "required" : true,
       "type" : "object",
       "description" : "model"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "model",
+      "schemaRef" : "#/definitions/BaseEntityProperty",
+      "properties" : {
+        "isDel" : {
+          "type" : "boolean"
+        },
+        "pageIndex" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "sort" : {
+          "type" : "string"
+        }
+      }
+    }
   }, {
     "path" : "/api/external/screen/screenPeripheralSetting/add",
     "method" : "POST",
@@ -3619,7 +5198,81 @@
       "required" : true,
       "type" : "object",
       "description" : "model"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "model",
+      "schemaRef" : "#/definitions/ScreenPeripheralSetting",
+      "properties" : {
+        "createdAt" : {
+          "type" : "string",
+          "format" : "date-time"
+        },
+        "createdBy" : {
+          "type" : "string"
+        },
+        "createdName" : {
+          "type" : "string"
+        },
+        "isDel" : {
+          "type" : "boolean"
+        },
+        "modifiedAt" : {
+          "type" : "string",
+          "format" : "date-time"
+        },
+        "modifiedBy" : {
+          "type" : "string"
+        },
+        "modifiedName" : {
+          "type" : "string"
+        },
+        "pageIndex" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "peripheralSettingContent" : {
+          "type" : "string",
+          "description" : "外围设备配置内容"
+        },
+        "peripheralSettingGroup" : {
+          "type" : "string",
+          "description" : "外设分组"
+        },
+        "peripheralSettingLogo" : {
+          "type" : "string",
+          "description" : "外围设置配置logo"
+        },
+        "peripheralSettingName" : {
+          "type" : "string",
+          "description" : "外围设备配置名称"
+        },
+        "peripheralTypeNo" : {
+          "type" : "string",
+          "description" : "外设类型"
+        },
+        "screenPeripheralSettingId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "检查外围设备设置标识"
+        },
+        "screenTriagePeripheralId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "检查分诊外围设备标识"
+        },
+        "sort" : {
+          "type" : "string"
+        },
+        "systemSourceNo" : {
+          "type" : "string",
+          "description" : "设别配置所属子系统"
+        }
+      }
+    }
   }, {
     "path" : "/api/external/screen/screenPeripheralSetting/addList",
     "method" : "POST",
@@ -3669,7 +5322,10 @@
       "required" : true,
       "type" : "array",
       "description" : "modelList"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "modelList"
+    }
   }, {
     "path" : "/api/external/screen/screenPeripheralSetting/cancelPeripheralSetting",
     "method" : "POST",
@@ -3769,7 +5425,81 @@
       "required" : false,
       "type" : "object",
       "description" : "model"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "model",
+      "schemaRef" : "#/definitions/ScreenPeripheralSetting",
+      "properties" : {
+        "createdAt" : {
+          "type" : "string",
+          "format" : "date-time"
+        },
+        "createdBy" : {
+          "type" : "string"
+        },
+        "createdName" : {
+          "type" : "string"
+        },
+        "isDel" : {
+          "type" : "boolean"
+        },
+        "modifiedAt" : {
+          "type" : "string",
+          "format" : "date-time"
+        },
+        "modifiedBy" : {
+          "type" : "string"
+        },
+        "modifiedName" : {
+          "type" : "string"
+        },
+        "pageIndex" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "peripheralSettingContent" : {
+          "type" : "string",
+          "description" : "外围设备配置内容"
+        },
+        "peripheralSettingGroup" : {
+          "type" : "string",
+          "description" : "外设分组"
+        },
+        "peripheralSettingLogo" : {
+          "type" : "string",
+          "description" : "外围设置配置logo"
+        },
+        "peripheralSettingName" : {
+          "type" : "string",
+          "description" : "外围设备配置名称"
+        },
+        "peripheralTypeNo" : {
+          "type" : "string",
+          "description" : "外设类型"
+        },
+        "screenPeripheralSettingId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "检查外围设备设置标识"
+        },
+        "screenTriagePeripheralId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "检查分诊外围设备标识"
+        },
+        "sort" : {
+          "type" : "string"
+        },
+        "systemSourceNo" : {
+          "type" : "string",
+          "description" : "设别配置所属子系统"
+        }
+      }
+    }
   }, {
     "path" : "/api/external/screen/screenPeripheralSetting/count",
     "method" : "POST",
@@ -3819,7 +5549,81 @@
       "required" : false,
       "type" : "object",
       "description" : "model"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "model",
+      "schemaRef" : "#/definitions/ScreenPeripheralSetting",
+      "properties" : {
+        "createdAt" : {
+          "type" : "string",
+          "format" : "date-time"
+        },
+        "createdBy" : {
+          "type" : "string"
+        },
+        "createdName" : {
+          "type" : "string"
+        },
+        "isDel" : {
+          "type" : "boolean"
+        },
+        "modifiedAt" : {
+          "type" : "string",
+          "format" : "date-time"
+        },
+        "modifiedBy" : {
+          "type" : "string"
+        },
+        "modifiedName" : {
+          "type" : "string"
+        },
+        "pageIndex" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "peripheralSettingContent" : {
+          "type" : "string",
+          "description" : "外围设备配置内容"
+        },
+        "peripheralSettingGroup" : {
+          "type" : "string",
+          "description" : "外设分组"
+        },
+        "peripheralSettingLogo" : {
+          "type" : "string",
+          "description" : "外围设置配置logo"
+        },
+        "peripheralSettingName" : {
+          "type" : "string",
+          "description" : "外围设备配置名称"
+        },
+        "peripheralTypeNo" : {
+          "type" : "string",
+          "description" : "外设类型"
+        },
+        "screenPeripheralSettingId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "检查外围设备设置标识"
+        },
+        "screenTriagePeripheralId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "检查分诊外围设备标识"
+        },
+        "sort" : {
+          "type" : "string"
+        },
+        "systemSourceNo" : {
+          "type" : "string",
+          "description" : "设别配置所属子系统"
+        }
+      }
+    }
   }, {
     "path" : "/api/external/screen/screenPeripheralSetting/deList",
     "method" : "POST",
@@ -3869,7 +5673,10 @@
       "required" : true,
       "type" : "array",
       "description" : "ids"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "ids"
+    }
   }, {
     "path" : "/api/external/screen/screenPeripheralSetting/del",
     "method" : "GET",
@@ -4019,7 +5826,10 @@
       "required" : true,
       "type" : "array",
       "description" : "ids"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "ids"
+    }
   }, {
     "path" : "/api/external/screen/screenPeripheralSetting/getAutoScreenNameByTypeNo",
     "method" : "POST",
@@ -4069,7 +5879,81 @@
       "required" : true,
       "type" : "object",
       "description" : "screenPeripheralSetting"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "screenPeripheralSetting",
+      "schemaRef" : "#/definitions/ScreenPeripheralSetting",
+      "properties" : {
+        "createdAt" : {
+          "type" : "string",
+          "format" : "date-time"
+        },
+        "createdBy" : {
+          "type" : "string"
+        },
+        "createdName" : {
+          "type" : "string"
+        },
+        "isDel" : {
+          "type" : "boolean"
+        },
+        "modifiedAt" : {
+          "type" : "string",
+          "format" : "date-time"
+        },
+        "modifiedBy" : {
+          "type" : "string"
+        },
+        "modifiedName" : {
+          "type" : "string"
+        },
+        "pageIndex" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "peripheralSettingContent" : {
+          "type" : "string",
+          "description" : "外围设备配置内容"
+        },
+        "peripheralSettingGroup" : {
+          "type" : "string",
+          "description" : "外设分组"
+        },
+        "peripheralSettingLogo" : {
+          "type" : "string",
+          "description" : "外围设置配置logo"
+        },
+        "peripheralSettingName" : {
+          "type" : "string",
+          "description" : "外围设备配置名称"
+        },
+        "peripheralTypeNo" : {
+          "type" : "string",
+          "description" : "外设类型"
+        },
+        "screenPeripheralSettingId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "检查外围设备设置标识"
+        },
+        "screenTriagePeripheralId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "检查分诊外围设备标识"
+        },
+        "sort" : {
+          "type" : "string"
+        },
+        "systemSourceNo" : {
+          "type" : "string",
+          "description" : "设别配置所属子系统"
+        }
+      }
+    }
   }, {
     "path" : "/api/external/screen/screenPeripheralSetting/getClassifyList",
     "method" : "GET",
@@ -4213,7 +6097,19 @@
       "required" : true,
       "type" : "object",
       "description" : "classifyQueryEquipmentDto"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "classifyQueryEquipmentDto",
+      "schemaRef" : "#/definitions/ClassifyQueryEquipmentDto",
+      "properties" : {
+        "classifyIdList" : {
+          "type" : "array",
+          "items" : {
+            "type" : "string"
+          }
+        }
+      }
+    }
   }, {
     "path" : "/api/external/screen/screenPeripheralSetting/getPassNoReportList",
     "method" : "POST",
@@ -4263,7 +6159,19 @@
       "required" : true,
       "type" : "object",
       "description" : "classifyIdList"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "classifyIdList",
+      "schemaRef" : "#/definitions/ClassifyQueryParamDto",
+      "properties" : {
+        "classifyItemList" : {
+          "type" : "array"
+        },
+        "scene" : {
+          "type" : "string"
+        }
+      }
+    }
   }, {
     "path" : "/api/external/screen/screenPeripheralSetting/getScreenBaseConfigData",
     "method" : "GET",
@@ -4363,7 +6271,19 @@
       "required" : true,
       "type" : "object",
       "description" : "classifyIdList"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "classifyIdList",
+      "schemaRef" : "#/definitions/ClassifyQueryParamDto",
+      "properties" : {
+        "classifyItemList" : {
+          "type" : "array"
+        },
+        "scene" : {
+          "type" : "string"
+        }
+      }
+    }
   }, {
     "path" : "/api/external/screen/screenPeripheralSetting/query",
     "method" : "GET",
@@ -4413,7 +6333,81 @@
       "required" : false,
       "type" : "object",
       "description" : "model"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "model",
+      "schemaRef" : "#/definitions/ScreenPeripheralSetting",
+      "properties" : {
+        "createdAt" : {
+          "type" : "string",
+          "format" : "date-time"
+        },
+        "createdBy" : {
+          "type" : "string"
+        },
+        "createdName" : {
+          "type" : "string"
+        },
+        "isDel" : {
+          "type" : "boolean"
+        },
+        "modifiedAt" : {
+          "type" : "string",
+          "format" : "date-time"
+        },
+        "modifiedBy" : {
+          "type" : "string"
+        },
+        "modifiedName" : {
+          "type" : "string"
+        },
+        "pageIndex" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "peripheralSettingContent" : {
+          "type" : "string",
+          "description" : "外围设备配置内容"
+        },
+        "peripheralSettingGroup" : {
+          "type" : "string",
+          "description" : "外设分组"
+        },
+        "peripheralSettingLogo" : {
+          "type" : "string",
+          "description" : "外围设置配置logo"
+        },
+        "peripheralSettingName" : {
+          "type" : "string",
+          "description" : "外围设备配置名称"
+        },
+        "peripheralTypeNo" : {
+          "type" : "string",
+          "description" : "外设类型"
+        },
+        "screenPeripheralSettingId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "检查外围设备设置标识"
+        },
+        "screenTriagePeripheralId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "检查分诊外围设备标识"
+        },
+        "sort" : {
+          "type" : "string"
+        },
+        "systemSourceNo" : {
+          "type" : "string",
+          "description" : "设别配置所属子系统"
+        }
+      }
+    }
   }, {
     "path" : "/api/external/screen/screenPeripheralSetting/query",
     "method" : "POST",
@@ -4463,7 +6457,81 @@
       "required" : false,
       "type" : "object",
       "description" : "model"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "model",
+      "schemaRef" : "#/definitions/ScreenPeripheralSetting",
+      "properties" : {
+        "createdAt" : {
+          "type" : "string",
+          "format" : "date-time"
+        },
+        "createdBy" : {
+          "type" : "string"
+        },
+        "createdName" : {
+          "type" : "string"
+        },
+        "isDel" : {
+          "type" : "boolean"
+        },
+        "modifiedAt" : {
+          "type" : "string",
+          "format" : "date-time"
+        },
+        "modifiedBy" : {
+          "type" : "string"
+        },
+        "modifiedName" : {
+          "type" : "string"
+        },
+        "pageIndex" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "peripheralSettingContent" : {
+          "type" : "string",
+          "description" : "外围设备配置内容"
+        },
+        "peripheralSettingGroup" : {
+          "type" : "string",
+          "description" : "外设分组"
+        },
+        "peripheralSettingLogo" : {
+          "type" : "string",
+          "description" : "外围设置配置logo"
+        },
+        "peripheralSettingName" : {
+          "type" : "string",
+          "description" : "外围设备配置名称"
+        },
+        "peripheralTypeNo" : {
+          "type" : "string",
+          "description" : "外设类型"
+        },
+        "screenPeripheralSettingId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "检查外围设备设置标识"
+        },
+        "screenTriagePeripheralId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "检查分诊外围设备标识"
+        },
+        "sort" : {
+          "type" : "string"
+        },
+        "systemSourceNo" : {
+          "type" : "string",
+          "description" : "设别配置所属子系统"
+        }
+      }
+    }
   }, {
     "path" : "/api/external/screen/screenPeripheralSetting/queryAllExamTriageScreen",
     "method" : "POST",
@@ -4607,7 +6675,81 @@
       "required" : true,
       "type" : "object",
       "description" : "screenPeripheralSetting"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "screenPeripheralSetting",
+      "schemaRef" : "#/definitions/ScreenPeripheralSetting",
+      "properties" : {
+        "createdAt" : {
+          "type" : "string",
+          "format" : "date-time"
+        },
+        "createdBy" : {
+          "type" : "string"
+        },
+        "createdName" : {
+          "type" : "string"
+        },
+        "isDel" : {
+          "type" : "boolean"
+        },
+        "modifiedAt" : {
+          "type" : "string",
+          "format" : "date-time"
+        },
+        "modifiedBy" : {
+          "type" : "string"
+        },
+        "modifiedName" : {
+          "type" : "string"
+        },
+        "pageIndex" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "peripheralSettingContent" : {
+          "type" : "string",
+          "description" : "外围设备配置内容"
+        },
+        "peripheralSettingGroup" : {
+          "type" : "string",
+          "description" : "外设分组"
+        },
+        "peripheralSettingLogo" : {
+          "type" : "string",
+          "description" : "外围设置配置logo"
+        },
+        "peripheralSettingName" : {
+          "type" : "string",
+          "description" : "外围设备配置名称"
+        },
+        "peripheralTypeNo" : {
+          "type" : "string",
+          "description" : "外设类型"
+        },
+        "screenPeripheralSettingId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "检查外围设备设置标识"
+        },
+        "screenTriagePeripheralId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "检查分诊外围设备标识"
+        },
+        "sort" : {
+          "type" : "string"
+        },
+        "systemSourceNo" : {
+          "type" : "string",
+          "description" : "设别配置所属子系统"
+        }
+      }
+    }
   }, {
     "path" : "/api/external/screen/screenPeripheralSetting/queryAllSetting",
     "method" : "GET",
@@ -4789,7 +6931,81 @@
       "required" : true,
       "type" : "object",
       "description" : "examPeripheralSetting"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "examPeripheralSetting",
+      "schemaRef" : "#/definitions/ScreenPeripheralSetting",
+      "properties" : {
+        "createdAt" : {
+          "type" : "string",
+          "format" : "date-time"
+        },
+        "createdBy" : {
+          "type" : "string"
+        },
+        "createdName" : {
+          "type" : "string"
+        },
+        "isDel" : {
+          "type" : "boolean"
+        },
+        "modifiedAt" : {
+          "type" : "string",
+          "format" : "date-time"
+        },
+        "modifiedBy" : {
+          "type" : "string"
+        },
+        "modifiedName" : {
+          "type" : "string"
+        },
+        "pageIndex" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "peripheralSettingContent" : {
+          "type" : "string",
+          "description" : "外围设备配置内容"
+        },
+        "peripheralSettingGroup" : {
+          "type" : "string",
+          "description" : "外设分组"
+        },
+        "peripheralSettingLogo" : {
+          "type" : "string",
+          "description" : "外围设置配置logo"
+        },
+        "peripheralSettingName" : {
+          "type" : "string",
+          "description" : "外围设备配置名称"
+        },
+        "peripheralTypeNo" : {
+          "type" : "string",
+          "description" : "外设类型"
+        },
+        "screenPeripheralSettingId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "检查外围设备设置标识"
+        },
+        "screenTriagePeripheralId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "检查分诊外围设备标识"
+        },
+        "sort" : {
+          "type" : "string"
+        },
+        "systemSourceNo" : {
+          "type" : "string",
+          "description" : "设别配置所属子系统"
+        }
+      }
+    }
   }, {
     "path" : "/api/external/screen/screenPeripheralSetting/queryPeripheralSetting",
     "method" : "GET",
@@ -4989,7 +7205,21 @@
       "required" : true,
       "type" : "object",
       "description" : "examTriagePeripheralSettingDto"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "examTriagePeripheralSettingDto",
+      "schemaRef" : "#/definitions/屏幕配置信息DTO",
+      "properties" : {
+        "screenPeripheralSetting" : {
+          "type" : "object",
+          "description" : "屏幕配置"
+        },
+        "screenTriagePeripheral" : {
+          "type" : "object",
+          "description" : "屏幕设备"
+        }
+      }
+    }
   }, {
     "path" : "/api/external/screen/screenPeripheralSetting/testSoundMessage",
     "method" : "POST",
@@ -5039,7 +7269,21 @@
       "required" : true,
       "type" : "object",
       "description" : "screenSoundDto"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "screenSoundDto",
+      "schemaRef" : "#/definitions/分诊语音叫号测试",
+      "properties" : {
+        "classifyId" : {
+          "type" : "string",
+          "description" : "分类ID"
+        },
+        "hostName" : {
+          "type" : "string",
+          "description" : "主机名称"
+        }
+      }
+    }
   }, {
     "path" : "/api/external/screen/screenPeripheralSetting/update",
     "method" : "POST",
@@ -5089,7 +7333,81 @@
       "required" : true,
       "type" : "object",
       "description" : "model"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "model",
+      "schemaRef" : "#/definitions/ScreenPeripheralSetting",
+      "properties" : {
+        "createdAt" : {
+          "type" : "string",
+          "format" : "date-time"
+        },
+        "createdBy" : {
+          "type" : "string"
+        },
+        "createdName" : {
+          "type" : "string"
+        },
+        "isDel" : {
+          "type" : "boolean"
+        },
+        "modifiedAt" : {
+          "type" : "string",
+          "format" : "date-time"
+        },
+        "modifiedBy" : {
+          "type" : "string"
+        },
+        "modifiedName" : {
+          "type" : "string"
+        },
+        "pageIndex" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "peripheralSettingContent" : {
+          "type" : "string",
+          "description" : "外围设备配置内容"
+        },
+        "peripheralSettingGroup" : {
+          "type" : "string",
+          "description" : "外设分组"
+        },
+        "peripheralSettingLogo" : {
+          "type" : "string",
+          "description" : "外围设置配置logo"
+        },
+        "peripheralSettingName" : {
+          "type" : "string",
+          "description" : "外围设备配置名称"
+        },
+        "peripheralTypeNo" : {
+          "type" : "string",
+          "description" : "外设类型"
+        },
+        "screenPeripheralSettingId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "检查外围设备设置标识"
+        },
+        "screenTriagePeripheralId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "检查分诊外围设备标识"
+        },
+        "sort" : {
+          "type" : "string"
+        },
+        "systemSourceNo" : {
+          "type" : "string",
+          "description" : "设别配置所属子系统"
+        }
+      }
+    }
   }, {
     "path" : "/api/external/screen/screenPeripheralSetting/updateList",
     "method" : "POST",
@@ -5139,7 +7457,10 @@
       "required" : true,
       "type" : "array",
       "description" : "modelList"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "modelList"
+    }
   }, {
     "path" : "/api/external/screen/screenPeripheralSetting/updateListWithNull",
     "method" : "POST",
@@ -5189,7 +7510,10 @@
       "required" : true,
       "type" : "array",
       "description" : "modelList"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "modelList"
+    }
   }, {
     "path" : "/api/external/screen/screenPeripheralSetting/updatePeripheralScreenHostName",
     "method" : "GET",
@@ -5301,7 +7625,81 @@
       "required" : true,
       "type" : "object",
       "description" : "model"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "model",
+      "schemaRef" : "#/definitions/ScreenPeripheralSetting",
+      "properties" : {
+        "createdAt" : {
+          "type" : "string",
+          "format" : "date-time"
+        },
+        "createdBy" : {
+          "type" : "string"
+        },
+        "createdName" : {
+          "type" : "string"
+        },
+        "isDel" : {
+          "type" : "boolean"
+        },
+        "modifiedAt" : {
+          "type" : "string",
+          "format" : "date-time"
+        },
+        "modifiedBy" : {
+          "type" : "string"
+        },
+        "modifiedName" : {
+          "type" : "string"
+        },
+        "pageIndex" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "peripheralSettingContent" : {
+          "type" : "string",
+          "description" : "外围设备配置内容"
+        },
+        "peripheralSettingGroup" : {
+          "type" : "string",
+          "description" : "外设分组"
+        },
+        "peripheralSettingLogo" : {
+          "type" : "string",
+          "description" : "外围设置配置logo"
+        },
+        "peripheralSettingName" : {
+          "type" : "string",
+          "description" : "外围设备配置名称"
+        },
+        "peripheralTypeNo" : {
+          "type" : "string",
+          "description" : "外设类型"
+        },
+        "screenPeripheralSettingId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "检查外围设备设置标识"
+        },
+        "screenTriagePeripheralId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "检查分诊外围设备标识"
+        },
+        "sort" : {
+          "type" : "string"
+        },
+        "systemSourceNo" : {
+          "type" : "string",
+          "description" : "设别配置所属子系统"
+        }
+      }
+    }
   }, {
     "path" : "/api/sys/screenSys/add",
     "method" : "POST",
@@ -5351,7 +7749,27 @@
       "required" : true,
       "type" : "object",
       "description" : "model"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "model",
+      "schemaRef" : "#/definitions/BaseEntityProperty",
+      "properties" : {
+        "isDel" : {
+          "type" : "boolean"
+        },
+        "pageIndex" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "sort" : {
+          "type" : "string"
+        }
+      }
+    }
   }, {
     "path" : "/api/sys/screenSys/addList",
     "method" : "POST",
@@ -5401,7 +7819,10 @@
       "required" : true,
       "type" : "array",
       "description" : "modelList"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "modelList"
+    }
   }, {
     "path" : "/api/sys/screenSys/clear_cache",
     "method" : "GET",
@@ -5495,7 +7916,10 @@
       "required" : true,
       "type" : "array",
       "description" : "keys"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "keys"
+    }
   }, {
     "path" : "/api/sys/screenSys/count",
     "method" : "GET",
@@ -5545,7 +7969,27 @@
       "required" : false,
       "type" : "object",
       "description" : "model"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "model",
+      "schemaRef" : "#/definitions/BaseEntityProperty",
+      "properties" : {
+        "isDel" : {
+          "type" : "boolean"
+        },
+        "pageIndex" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "sort" : {
+          "type" : "string"
+        }
+      }
+    }
   }, {
     "path" : "/api/sys/screenSys/count",
     "method" : "POST",
@@ -5595,7 +8039,27 @@
       "required" : false,
       "type" : "object",
       "description" : "model"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "model",
+      "schemaRef" : "#/definitions/BaseEntityProperty",
+      "properties" : {
+        "isDel" : {
+          "type" : "boolean"
+        },
+        "pageIndex" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "sort" : {
+          "type" : "string"
+        }
+      }
+    }
   }, {
     "path" : "/api/sys/screenSys/deList",
     "method" : "POST",
@@ -5645,7 +8109,10 @@
       "required" : true,
       "type" : "array",
       "description" : "ids"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "ids"
+    }
   }, {
     "path" : "/api/sys/screenSys/del",
     "method" : "GET",
@@ -5945,7 +8412,10 @@
       "required" : true,
       "type" : "array",
       "description" : "ids"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "ids"
+    }
   }, {
     "path" : "/api/sys/screenSys/getAllApkList",
     "method" : "GET",
@@ -6353,7 +8823,27 @@
       "required" : false,
       "type" : "object",
       "description" : "model"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "model",
+      "schemaRef" : "#/definitions/BaseEntityProperty",
+      "properties" : {
+        "isDel" : {
+          "type" : "boolean"
+        },
+        "pageIndex" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "sort" : {
+          "type" : "string"
+        }
+      }
+    }
   }, {
     "path" : "/api/sys/screenSys/query",
     "method" : "POST",
@@ -6403,7 +8893,27 @@
       "required" : false,
       "type" : "object",
       "description" : "model"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "model",
+      "schemaRef" : "#/definitions/BaseEntityProperty",
+      "properties" : {
+        "isDel" : {
+          "type" : "boolean"
+        },
+        "pageIndex" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "sort" : {
+          "type" : "string"
+        }
+      }
+    }
   }, {
     "path" : "/api/sys/screenSys/update",
     "method" : "POST",
@@ -6453,7 +8963,27 @@
       "required" : true,
       "type" : "object",
       "description" : "model"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "model",
+      "schemaRef" : "#/definitions/BaseEntityProperty",
+      "properties" : {
+        "isDel" : {
+          "type" : "boolean"
+        },
+        "pageIndex" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "sort" : {
+          "type" : "string"
+        }
+      }
+    }
   }, {
     "path" : "/api/sys/screenSys/updateList",
     "method" : "POST",
@@ -6503,7 +9033,10 @@
       "required" : true,
       "type" : "array",
       "description" : "modelList"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "modelList"
+    }
   }, {
     "path" : "/api/sys/screenSys/updateListWithNull",
     "method" : "POST",
@@ -6553,7 +9086,10 @@
       "required" : true,
       "type" : "array",
       "description" : "modelList"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "modelList"
+    }
   }, {
     "path" : "/api/sys/screenSys/updateWithNull",
     "method" : "POST",
@@ -6603,7 +9139,27 @@
       "required" : true,
       "type" : "object",
       "description" : "model"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "model",
+      "schemaRef" : "#/definitions/BaseEntityProperty",
+      "properties" : {
+        "isDel" : {
+          "type" : "boolean"
+        },
+        "pageIndex" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "sort" : {
+          "type" : "string"
+        }
+      }
+    }
   }, {
     "path" : "/api/sys/screenSys/uploadApkFile",
     "method" : "POST",
@@ -6703,7 +9259,27 @@
       "required" : true,
       "type" : "object",
       "description" : "model"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "model",
+      "schemaRef" : "#/definitions/BaseEntityProperty",
+      "properties" : {
+        "isDel" : {
+          "type" : "boolean"
+        },
+        "pageIndex" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "sort" : {
+          "type" : "string"
+        }
+      }
+    }
   }, {
     "path" : "/api/sys/screenWebLog/addList",
     "method" : "POST",
@@ -6753,7 +9329,10 @@
       "required" : true,
       "type" : "array",
       "description" : "modelList"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "modelList"
+    }
   }, {
     "path" : "/api/sys/screenWebLog/count",
     "method" : "GET",
@@ -6803,7 +9382,27 @@
       "required" : false,
       "type" : "object",
       "description" : "model"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "model",
+      "schemaRef" : "#/definitions/BaseEntityProperty",
+      "properties" : {
+        "isDel" : {
+          "type" : "boolean"
+        },
+        "pageIndex" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "sort" : {
+          "type" : "string"
+        }
+      }
+    }
   }, {
     "path" : "/api/sys/screenWebLog/count",
     "method" : "POST",
@@ -6853,7 +9452,27 @@
       "required" : false,
       "type" : "object",
       "description" : "model"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "model",
+      "schemaRef" : "#/definitions/BaseEntityProperty",
+      "properties" : {
+        "isDel" : {
+          "type" : "boolean"
+        },
+        "pageIndex" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "sort" : {
+          "type" : "string"
+        }
+      }
+    }
   }, {
     "path" : "/api/sys/screenWebLog/deList",
     "method" : "POST",
@@ -6903,7 +9522,10 @@
       "required" : true,
       "type" : "array",
       "description" : "ids"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "ids"
+    }
   }, {
     "path" : "/api/sys/screenWebLog/del",
     "method" : "GET",
@@ -7053,7 +9675,10 @@
       "required" : true,
       "type" : "array",
       "description" : "ids"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "ids"
+    }
   }, {
     "path" : "/api/sys/screenWebLog/getWebLogConfig",
     "method" : "GET",
@@ -7147,7 +9772,27 @@
       "required" : false,
       "type" : "object",
       "description" : "model"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "model",
+      "schemaRef" : "#/definitions/BaseEntityProperty",
+      "properties" : {
+        "isDel" : {
+          "type" : "boolean"
+        },
+        "pageIndex" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "sort" : {
+          "type" : "string"
+        }
+      }
+    }
   }, {
     "path" : "/api/sys/screenWebLog/query",
     "method" : "POST",
@@ -7197,7 +9842,27 @@
       "required" : false,
       "type" : "object",
       "description" : "model"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "model",
+      "schemaRef" : "#/definitions/BaseEntityProperty",
+      "properties" : {
+        "isDel" : {
+          "type" : "boolean"
+        },
+        "pageIndex" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "sort" : {
+          "type" : "string"
+        }
+      }
+    }
   }, {
     "path" : "/api/sys/screenWebLog/update",
     "method" : "POST",
@@ -7247,7 +9912,27 @@
       "required" : true,
       "type" : "object",
       "description" : "model"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "model",
+      "schemaRef" : "#/definitions/BaseEntityProperty",
+      "properties" : {
+        "isDel" : {
+          "type" : "boolean"
+        },
+        "pageIndex" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "sort" : {
+          "type" : "string"
+        }
+      }
+    }
   }, {
     "path" : "/api/sys/screenWebLog/updateList",
     "method" : "POST",
@@ -7297,7 +9982,10 @@
       "required" : true,
       "type" : "array",
       "description" : "modelList"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "modelList"
+    }
   }, {
     "path" : "/api/sys/screenWebLog/updateListWithNull",
     "method" : "POST",
@@ -7347,7 +10035,10 @@
       "required" : true,
       "type" : "array",
       "description" : "modelList"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "modelList"
+    }
   }, {
     "path" : "/api/sys/screenWebLog/updateWithNull",
     "method" : "POST",
@@ -7397,7 +10088,27 @@
       "required" : true,
       "type" : "object",
       "description" : "model"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "model",
+      "schemaRef" : "#/definitions/BaseEntityProperty",
+      "properties" : {
+        "isDel" : {
+          "type" : "boolean"
+        },
+        "pageIndex" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "sort" : {
+          "type" : "string"
+        }
+      }
+    }
   }, {
     "path" : "/api/sys/screenWebLog/webLog",
     "method" : "POST",
@@ -7447,7 +10158,29 @@
       "required" : true,
       "type" : "object",
       "description" : "webLog"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "webLog",
+      "schemaRef" : "#/definitions/前端日志",
+      "properties" : {
+        "message" : {
+          "type" : "string",
+          "description" : "日志信息"
+        },
+        "mode" : {
+          "type" : "string",
+          "description" : "日志模式"
+        },
+        "name" : {
+          "type" : "string",
+          "description" : "日志类型"
+        },
+        "stack" : {
+          "type" : "object",
+          "description" : "日志调用栈信息"
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/akso/id/generate/info",
     "method" : "POST",
@@ -7591,7 +10324,10 @@
       "required" : true,
       "type" : "object",
       "description" : "data"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "data"
+    }
   }, {
     "path" : "/api/v1/record/lite/check",
     "method" : "POST",
@@ -7641,7 +10377,10 @@
       "required" : true,
       "type" : "object",
       "description" : "data"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "data"
+    }
   }, {
     "path" : "/api/v1/record/lite/close",
     "method" : "POST",
@@ -7691,7 +10430,10 @@
       "required" : true,
       "type" : "object",
       "description" : "data"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "data"
+    }
   }, {
     "path" : "/api/v1/record/lite/open",
     "method" : "POST",
@@ -7741,7 +10483,10 @@
       "required" : true,
       "type" : "object",
       "description" : "data"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "data"
+    }
   }, {
     "path" : "/api/v1/record/lite/searchRoot",
     "method" : "POST",
@@ -7791,7 +10536,10 @@
       "required" : true,
       "type" : "object",
       "description" : "data"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "data"
+    }
   }, {
     "path" : "/framework/jetty/session/cache/housekeeper/config",
     "method" : "GET",
@@ -8393,7 +11141,25 @@
       "required" : true,
       "type" : "object",
       "description" : "envVersionQueryDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "envVersionQueryDTO",
+      "schemaRef" : "#/definitions/EnvVersionQueryDTO",
+      "properties" : {
+        "envId" : {
+          "type" : "string",
+          "description" : "环境id"
+        },
+        "envVersions" : {
+          "type" : "array",
+          "description" : "环境版本信息"
+        },
+        "queryFlag" : {
+          "type" : "boolean",
+          "description" : "查询标识，true 则查询并更新，false 只查询"
+        }
+      }
+    }
   }, {
     "path" : "/framework/service/xxljob/queryAll",
     "method" : "POST",
@@ -8441,5 +11207,5 @@
   } ],
   "group" : "default",
   "sourceUrl" : "/v2/api-docs",
-  "contentHash" : "a9c5ecbe77b09369"
+  "contentHash" : "da0ad97a7c4a8ff4"
 }

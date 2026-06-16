@@ -17,7 +17,7 @@ public final class RestOperationHelp {
 
     public static Map<String, Object> buildHelp(RestOperation op, RestPartition partition) {
         Map<String, Object> help = new LinkedHashMap<>();
-        help.put("tool_key", RestToolInfo.buildToolKey(op.partitionCode(), op.swaggerGroup(), op.operationId()));
+        help.put("tool_key", op.effectiveToolKey());
         help.put("partition", op.partitionCode());
         help.put("group", op.swaggerGroup());
         help.put("operationId", op.operationId());
@@ -130,6 +130,10 @@ public final class RestOperationHelp {
         if (groups.bodyParam() != null) {
             sb.append("Body key \"").append(groups.bodyParam())
                     .append("\" (or \"body\") is sent as JSON request body. ");
+            if (op.requestBody() != null && !op.requestBody().tenancyFields().isEmpty()) {
+                sb.append("Auto-injected tenancy fields (session rest-context): ")
+                        .append(op.requestBody().tenancyFields()).append(". ");
+            }
         } else if ("GET".equals(method) || "DELETE".equals(method) || "HEAD".equals(method)) {
             sb.append("Unclassified keys become query string parameters. ");
         } else {
@@ -149,10 +153,13 @@ public final class RestOperationHelp {
         for (String queryParam : groups.queryParams()) {
             example.put(queryParam, "value");
         }
-        if (groups.bodyParam() != null) {
-            example.put(groups.bodyParam(), Map.of("field", "value"));
+        Map<String, Object> bodyExample = RestSchemaSupport.exampleBody(op);
+        if (!bodyExample.isEmpty()) {
+            example.putAll(bodyExample);
+        } else if (groups.bodyParam() != null) {
+            example.put(groups.bodyParam(), Map.of());
         } else if (!"GET".equalsIgnoreCase(op.method()) && !"DELETE".equalsIgnoreCase(op.method())) {
-            example.put("field", "value");
+            example.put("body", Map.of());
         }
         return example;
     }

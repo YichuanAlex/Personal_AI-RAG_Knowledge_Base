@@ -1,4 +1,5 @@
 {
+  "catalogVersion" : 2,
   "swagger" : "2.0",
   "info" : {
     "description" : "Api文档",
@@ -252,7 +253,18 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/InitModuleClassTableQueryInputDTO",
+      "properties" : {
+        "parentInitModuleClassId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "上级分类id"
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/groupmanagement/colum_name/check",
     "method" : "POST",
@@ -308,7 +320,19 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/ColumNameCheckInputDTO",
+      "properties" : {
+        "columName" : {
+          "type" : "string"
+        },
+        "tableName" : {
+          "type" : "string"
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/groupmanagement/data_dic/app_menu/list",
     "method" : "POST",
@@ -364,7 +388,11 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/DataDicAppMenuQueryInputDTO"
+    }
   }, {
     "path" : "/api/v1/groupmanagement/data_dic/attr/list",
     "method" : "POST",
@@ -420,7 +448,17 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/DataDicAttrListInputDTO",
+      "properties" : {
+        "appMenuId" : {
+          "type" : "integer",
+          "format" : "int64"
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/groupmanagement/data_dic/distribution/batch_save",
     "method" : "POST",
@@ -476,7 +514,26 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/SaveDataDicDistributionInputDTO",
+      "properties" : {
+        "appMenuId" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "dataDicAttrIds" : {
+          "type" : "array",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "distributeList" : {
+          "type" : "array"
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/groupmanagement/data_dic/distribution/list",
     "method" : "POST",
@@ -532,7 +589,17 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/DataDicDistributionListInputDTO",
+      "properties" : {
+        "dataDicAttrId" : {
+          "type" : "integer",
+          "format" : "int64"
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/groupmanagement/data_dic_config/del",
     "method" : "POST",
@@ -588,7 +655,18 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/DelDataDicConfigInputDTO",
+      "properties" : {
+        "saasGroupDataDicConfigId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "字典配置标识"
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/groupmanagement/data_dic_config/enable",
     "method" : "POST",
@@ -644,7 +722,23 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/EnableDataDicConfigInputDTO",
+      "properties" : {
+        "enabledFlag" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "起停用"
+        },
+        "saasGroupDataDicConfigId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "字典配置标识"
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/groupmanagement/data_dic_config/list",
     "method" : "POST",
@@ -700,7 +794,60 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/DataDicConfigQueryInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "dicConfigIds" : {
+          "type" : "array",
+          "description" : "字典Id",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "enabledFlag" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "起停用"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "医院id"
+        },
+        "keywords" : {
+          "type" : "string",
+          "description" : "关键字"
+        },
+        "pageNo" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "当前页数，从0开始"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "每页大小，默认100"
+        },
+        "pageType" : {
+          "type" : "string",
+          "description" : "是否需要分页,默认值是分页"
+        },
+        "queryNullCols" : {
+          "type" : "array",
+          "description" : "传入需要查询null值的属性",
+          "items" : {
+            "type" : "string"
+          }
+        }
+      },
+      "tenancyFields" : [ "hospitalSOID" ]
+    }
   }, {
     "path" : "/api/v1/groupmanagement/data_dic_config/save",
     "method" : "POST",
@@ -756,7 +903,47 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/DataDicConfigInputDTO",
+      "properties" : {
+        "controlType" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "管控方式"
+        },
+        "dataDicConfigScriptInputDTOS" : {
+          "type" : "array",
+          "description" : "脚本"
+        },
+        "dataDicName" : {
+          "type" : "string",
+          "description" : "字典名称"
+        },
+        "enabledFlag" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "起停用"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "医院"
+        },
+        "produceType" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "生产方式"
+        },
+        "saasGroupDataDicConfigId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "字典配置标识"
+        }
+      },
+      "tenancyFields" : [ "hospitalSOID" ]
+    }
   }, {
     "path" : "/api/v1/groupmanagement/data_table_config/config/delete",
     "method" : "POST",
@@ -812,7 +999,48 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/DataTableConfigInfoInputDTO",
+      "properties" : {
+        "columns" : {
+          "type" : "string",
+          "description" : "裂变字段，多个英文,隔开"
+        },
+        "id" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "主键"
+        },
+        "ownerName" : {
+          "type" : "string",
+          "description" : "所属人姓名"
+        },
+        "productId" : {
+          "type" : "string",
+          "description" : "产品Id"
+        },
+        "productName" : {
+          "type" : "string",
+          "description" : "所属产品名"
+        },
+        "saasGroupDataDicConfigId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "字典Id"
+        },
+        "status" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "状态 1启用 ，0停用"
+        },
+        "tableName" : {
+          "type" : "string",
+          "description" : "表名"
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/groupmanagement/data_table_config/config/product_list",
     "method" : "POST",
@@ -918,7 +1146,55 @@
       "required" : true,
       "type" : "object",
       "description" : "inuputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inuputDTO",
+      "schemaRef" : "#/definitions/DataTableConfigQueryInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "dataDicConfigId" : {
+          "type" : "string",
+          "description" : "字典Id"
+        },
+        "pageNo" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "当前页数，从0开始"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "每页大小，默认100"
+        },
+        "pageType" : {
+          "type" : "string",
+          "description" : "是否需要分页,默认值是分页"
+        },
+        "productId" : {
+          "type" : "string",
+          "description" : "产品Id"
+        },
+        "queryNullCols" : {
+          "type" : "array",
+          "description" : "传入需要查询null值的属性",
+          "items" : {
+            "type" : "string"
+          }
+        },
+        "status" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "状态 0 停用，1启用"
+        },
+        "tableName" : {
+          "type" : "string",
+          "description" : "表名"
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/groupmanagement/data_table_config/config/save",
     "method" : "POST",
@@ -974,7 +1250,48 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/DataTableConfigInfoInputDTO",
+      "properties" : {
+        "columns" : {
+          "type" : "string",
+          "description" : "裂变字段，多个英文,隔开"
+        },
+        "id" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "主键"
+        },
+        "ownerName" : {
+          "type" : "string",
+          "description" : "所属人姓名"
+        },
+        "productId" : {
+          "type" : "string",
+          "description" : "产品Id"
+        },
+        "productName" : {
+          "type" : "string",
+          "description" : "所属产品名"
+        },
+        "saasGroupDataDicConfigId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "字典Id"
+        },
+        "status" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "状态 1启用 ，0停用"
+        },
+        "tableName" : {
+          "type" : "string",
+          "description" : "表名"
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/groupmanagement/database/add",
     "method" : "POST",
@@ -1030,7 +1347,30 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/AddDataBaseTableInputDTO",
+      "properties" : {
+        "datasourceId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "数据源id"
+        },
+        "tableName" : {
+          "type" : "array",
+          "description" : "表名",
+          "items" : {
+            "type" : "string"
+          }
+        },
+        "type" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "类型(1.全表，2清库表,3初始化表)"
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/groupmanagement/database/clear_datasource",
     "method" : "POST",
@@ -1086,7 +1426,38 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/ClearDataSourceInputDTO",
+      "properties" : {
+        "clearType" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "清除方式，1.全表清除（TRUNCATE ），2：按照医院清除（delete in）"
+        },
+        "datasourceId" : {
+          "type" : "string",
+          "description" : "数据源id"
+        },
+        "isContinue" : {
+          "type" : "boolean",
+          "description" : "是否是继续执行上一个记录的"
+        },
+        "orgId" : {
+          "type" : "array",
+          "description" : "机构id,当clearType=2的时候必填",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "saasGroupDatabaseRecordId" : {
+          "type" : "string",
+          "description" : "操作记录id"
+        }
+      },
+      "tenancyFields" : [ "orgId" ]
+    }
   }, {
     "path" : "/api/v1/groupmanagement/database/config/dic/get_dic_status",
     "method" : "POST",
@@ -1142,7 +1513,60 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/DataDicStatusQueryInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "dicConfigIds" : {
+          "type" : "array",
+          "description" : "字典Id",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "enabledFlag" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "起停用"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "医院id"
+        },
+        "keywords" : {
+          "type" : "string",
+          "description" : "关键字"
+        },
+        "pageNo" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "当前页数，从0开始"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "每页大小，默认100"
+        },
+        "pageType" : {
+          "type" : "string",
+          "description" : "是否需要分页,默认值是分页"
+        },
+        "queryNullCols" : {
+          "type" : "array",
+          "description" : "传入需要查询null值的属性",
+          "items" : {
+            "type" : "string"
+          }
+        }
+      },
+      "tenancyFields" : [ "hospitalSOID" ]
+    }
   }, {
     "path" : "/api/v1/groupmanagement/database/config/dic/get_dic_sync_process",
     "method" : "POST",
@@ -1198,7 +1622,18 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/GetDicSyncStatusInputDTO",
+      "properties" : {
+        "hospitalId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "库的医院id"
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/groupmanagement/database/config/get",
     "method" : "POST",
@@ -1254,7 +1689,25 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/GetDatabaseConfigInputDTO",
+      "properties" : {
+        "dicConfigIds" : {
+          "type" : "array",
+          "description" : "字典标识列表",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "hospitalId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "库的医院id"
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/groupmanagement/database/config/init/data_check",
     "method" : "POST",
@@ -1310,7 +1763,25 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/DataSyncCheckInputDTO",
+      "properties" : {
+        "dicConfigIds" : {
+          "type" : "array",
+          "description" : "字典Id集合",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "hospitalId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "医院id"
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/groupmanagement/database/config/init/execute",
     "method" : "POST",
@@ -1366,7 +1837,25 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/GetDatabaseConfigInputDTO",
+      "properties" : {
+        "dicConfigIds" : {
+          "type" : "array",
+          "description" : "字典标识列表",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "hospitalId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "库的医院id"
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/groupmanagement/database/config/init/get",
     "method" : "POST",
@@ -1422,7 +1911,25 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/GetDatabaseConfigInputDTO",
+      "properties" : {
+        "dicConfigIds" : {
+          "type" : "array",
+          "description" : "字典标识列表",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "hospitalId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "库的医院id"
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/groupmanagement/database/config/init/get_init_data",
     "method" : "POST",
@@ -1478,7 +1985,53 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/DataInitLogListInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "hospitalId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "库的医院id"
+        },
+        "pageNo" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "当前页数，从0开始"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "每页大小，默认100"
+        },
+        "pageType" : {
+          "type" : "string",
+          "description" : "是否需要分页,默认值是分页"
+        },
+        "queryNullCols" : {
+          "type" : "array",
+          "description" : "传入需要查询null值的属性",
+          "items" : {
+            "type" : "string"
+          }
+        },
+        "saasGroupDataSyncProgressId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "同步进度标识"
+        },
+        "status" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "状态"
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/groupmanagement/database/config/init/query_data_check",
     "method" : "POST",
@@ -1534,7 +2087,55 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/QueryDataSyncCheckInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "checkResult" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "核查状态，1:正常  2:异常  3:错误"
+        },
+        "dicConfigIds" : {
+          "type" : "array",
+          "description" : "字典Id集合",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "hospitalId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "医院id"
+        },
+        "pageNo" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "当前页数，从0开始"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "每页大小，默认100"
+        },
+        "pageType" : {
+          "type" : "string",
+          "description" : "是否需要分页,默认值是分页"
+        },
+        "queryNullCols" : {
+          "type" : "array",
+          "description" : "传入需要查询null值的属性",
+          "items" : {
+            "type" : "string"
+          }
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/groupmanagement/database/config/init/save",
     "method" : "POST",
@@ -1590,7 +2191,42 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/GroupDataInitConfigSaveInputDTO",
+      "properties" : {
+        "dataInitMode" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "数据库模式"
+        },
+        "dataSourceId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "数据源id"
+        },
+        "groupName" : {
+          "type" : "string",
+          "description" : "数据源分组名，多个分组用逗号隔开"
+        },
+        "hospitalId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "医院id"
+        },
+        "saasGroupDatabaseConfigId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "数据库配置主键"
+        },
+        "sourceDatabaseHospitalId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "数据来源医院id"
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/groupmanagement/database/config/save",
     "method" : "POST",
@@ -1646,7 +2282,42 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/GroupDataBaseConfigSaveInputDTO",
+      "properties" : {
+        "dataSourceId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "数据源id"
+        },
+        "dataStorageMode" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "数据库模式"
+        },
+        "hospitalId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "医院id"
+        },
+        "hospitalName" : {
+          "type" : "string",
+          "description" : "医院名称"
+        },
+        "saasGroupDatabaseConfigId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "数据库配置主键"
+        },
+        "sameDatabaseHospitalId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "合库医院id"
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/groupmanagement/database/delete",
     "method" : "POST",
@@ -1702,7 +2373,16 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/IdInputDTO",
+      "properties" : {
+        "id" : {
+          "type" : "string"
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/groupmanagement/database/get_data_base_log_list",
     "method" : "POST",
@@ -1758,7 +2438,51 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/GetDataBaseLogListInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "pageNo" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "当前页数，从0开始"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "每页大小，默认100"
+        },
+        "pageType" : {
+          "type" : "string",
+          "description" : "是否需要分页,默认值是分页"
+        },
+        "queryNullCols" : {
+          "type" : "array",
+          "description" : "传入需要查询null值的属性",
+          "items" : {
+            "type" : "string"
+          }
+        },
+        "saasGroupDatabaseRecordId" : {
+          "type" : "string",
+          "description" : "操作记录id"
+        },
+        "status" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "操作状态(1成功，2失败)"
+        },
+        "tableName" : {
+          "type" : "string",
+          "description" : "表名"
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/groupmanagement/database/get_data_base_record_list",
     "method" : "POST",
@@ -1814,7 +2538,41 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/GetDataBaseRecordListInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "databaseId" : {
+          "type" : "string"
+        },
+        "pageNo" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "当前页数，从0开始"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "每页大小，默认100"
+        },
+        "pageType" : {
+          "type" : "string",
+          "description" : "是否需要分页,默认值是分页"
+        },
+        "queryNullCols" : {
+          "type" : "array",
+          "description" : "传入需要查询null值的属性",
+          "items" : {
+            "type" : "string"
+          }
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/groupmanagement/database/hospital_data/init/execute",
     "method" : "POST",
@@ -1870,7 +2628,25 @@
       "required" : true,
       "type" : "object",
       "description" : "syncInputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "syncInputDTO",
+      "schemaRef" : "#/definitions/DataSyncInputDTO",
+      "properties" : {
+        "initSourceHospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "initTargetHospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "ip" : {
+          "type" : "string"
+        }
+      },
+      "tenancyFields" : [ "initSourceHospitalSOID", "initTargetHospitalSOID" ]
+    }
   }, {
     "path" : "/api/v1/groupmanagement/database/list/query/by_con",
     "method" : "POST",
@@ -1926,7 +2702,47 @@
       "required" : true,
       "type" : "object",
       "description" : "inuputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inuputDTO",
+      "schemaRef" : "#/definitions/GetGroupDataBaseTableListByConInuputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "pageNo" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "当前页数，从0开始"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "每页大小，默认100"
+        },
+        "pageType" : {
+          "type" : "string",
+          "description" : "是否需要分页,默认值是分页"
+        },
+        "queryNullCols" : {
+          "type" : "array",
+          "description" : "传入需要查询null值的属性",
+          "items" : {
+            "type" : "string"
+          }
+        },
+        "tableName" : {
+          "type" : "string",
+          "description" : "表名"
+        },
+        "type" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "类型(1.全表，2清库表,3初始化表)"
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/groupmanagement/database/valid_clear_datasource",
     "method" : "POST",
@@ -1982,7 +2798,38 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/ClearDataSourceInputDTO",
+      "properties" : {
+        "clearType" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "清除方式，1.全表清除（TRUNCATE ），2：按照医院清除（delete in）"
+        },
+        "datasourceId" : {
+          "type" : "string",
+          "description" : "数据源id"
+        },
+        "isContinue" : {
+          "type" : "boolean",
+          "description" : "是否是继续执行上一个记录的"
+        },
+        "orgId" : {
+          "type" : "array",
+          "description" : "机构id,当clearType=2的时候必填",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "saasGroupDatabaseRecordId" : {
+          "type" : "string",
+          "description" : "操作记录id"
+        }
+      },
+      "tenancyFields" : [ "orgId" ]
+    }
   }, {
     "path" : "/api/v1/groupmanagement/error_excel/download",
     "method" : "POST",
@@ -2138,7 +2985,19 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/ExtendSqlCheckInputDTO",
+      "properties" : {
+        "extendedSql" : {
+          "type" : "string"
+        },
+        "tableName" : {
+          "type" : "string"
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/groupmanagement/group_control/add_hospital_group_control",
     "method" : "POST",
@@ -2194,7 +3053,10 @@
       "required" : true,
       "type" : "array",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO"
+    }
   }, {
     "path" : "/api/v1/groupmanagement/group_control/get_group_control_by_con",
     "method" : "POST",
@@ -2250,7 +3112,23 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/GetGroupControlByConInputDTO",
+      "properties" : {
+        "code" : {
+          "type" : "string",
+          "description" : "元素类型 员工:employee; 术语:term; 参数：parameter；业务单元:businessUnit"
+        },
+        "orgId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "医院id"
+        }
+      },
+      "tenancyFields" : [ "orgId" ]
+    }
   }, {
     "path" : "/api/v1/groupmanagement/group_control/get_group_control_list",
     "method" : "POST",
@@ -2356,7 +3234,18 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/OrgIdInputDTO",
+      "properties" : {
+        "orgId" : {
+          "type" : "integer",
+          "format" : "int64"
+        }
+      },
+      "tenancyFields" : [ "orgId" ]
+    }
   }, {
     "path" : "/api/v1/groupmanagement/group_hospital_group/query",
     "method" : "POST",
@@ -2568,7 +3457,22 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/LoginInputDTO",
+      "properties" : {
+        "loginCode" : {
+          "type" : "string",
+          "description" : "登录账号"
+        },
+        "password" : {
+          "type" : "string",
+          "description" : "登录密码"
+        }
+      },
+      "required" : [ "loginCode" ]
+    }
   }, {
     "path" : "/api/v1/groupmanagement/group_login/logout",
     "method" : "POST",
@@ -2680,7 +3584,62 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/UserAddOrUpdateInputDTO",
+      "properties" : {
+        "enabled" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "启用状态 1启用 0未启用"
+        },
+        "loginList" : {
+          "type" : "array",
+          "description" : "关联用户"
+        },
+        "orgIds" : {
+          "type" : "array",
+          "description" : "医院范围",
+          "items" : {
+            "type" : "string"
+          }
+        },
+        "roleCode" : {
+          "type" : "string",
+          "description" : "管理员类型code 集团管理员:group_admin 医院组管理员:hospital_group_admin 医院管理员:hospital_admin"
+        },
+        "roleName" : {
+          "type" : "string",
+          "description" : "管理员类型名称"
+        },
+        "saasGroupUserId" : {
+          "type" : "string",
+          "description" : "管理员主键id 新增不传，编辑必传"
+        },
+        "sourceIds" : {
+          "type" : "array",
+          "description" : "资源范围",
+          "items" : {
+            "type" : "string"
+          }
+        },
+        "type" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "操作类型 1新增 2编辑"
+        },
+        "userCode" : {
+          "type" : "string",
+          "description" : "用户编码"
+        },
+        "userName" : {
+          "type" : "string",
+          "description" : "用户姓名"
+        }
+      },
+      "tenancyFields" : [ "orgIds" ]
+    }
   }, {
     "path" : "/api/v1/groupmanagement/group_user/auth_setting",
     "method" : "POST",
@@ -2736,7 +3695,32 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/UserAuthSettingInputDTO",
+      "properties" : {
+        "orgIds" : {
+          "type" : "array",
+          "description" : "医院范围",
+          "items" : {
+            "type" : "string"
+          }
+        },
+        "saasGroupUserId" : {
+          "type" : "string",
+          "description" : "管理员主键id 必传"
+        },
+        "sourceIds" : {
+          "type" : "array",
+          "description" : "资源范围",
+          "items" : {
+            "type" : "string"
+          }
+        }
+      },
+      "tenancyFields" : [ "orgIds" ]
+    }
   }, {
     "path" : "/api/v1/groupmanagement/group_user/check_relation_login",
     "method" : "POST",
@@ -2792,7 +3776,21 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/UserRealtionInputDTO",
+      "properties" : {
+        "loginList" : {
+          "type" : "array",
+          "description" : "关联用户"
+        },
+        "saasGroupUserId" : {
+          "type" : "string",
+          "description" : "管理员主键id 必传"
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/groupmanagement/group_user/control_source_select",
     "method" : "POST",
@@ -2848,7 +3846,30 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/ControlSourceSelectInputDTO",
+      "properties" : {
+        "orgIds" : {
+          "type" : "array",
+          "description" : "医院组/医院下拉框选中的数据",
+          "items" : {
+            "type" : "string"
+          }
+        },
+        "saasGroupUserId" : {
+          "type" : "string",
+          "description" : "管理员主键id 后端处理后期从token中取"
+        },
+        "type" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "下拉框类型 1新增集团管理员 2新增医院组管理员 3新增医院管理员"
+        }
+      },
+      "tenancyFields" : [ "orgIds" ]
+    }
   }, {
     "path" : "/api/v1/groupmanagement/group_user/enabled",
     "method" : "POST",
@@ -2904,7 +3925,22 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/UserEnabledInputDTO",
+      "properties" : {
+        "enabled" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "启用状态 1启用 0未启用"
+        },
+        "saasGroupUserId" : {
+          "type" : "string",
+          "description" : "管理员主键id 必传"
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/groupmanagement/group_user/get_hospital_or_group_select",
     "method" : "POST",
@@ -2960,7 +3996,27 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/HospitalOrGroupSelectInputDTO",
+      "properties" : {
+        "orgId" : {
+          "type" : "string",
+          "description" : "医院id"
+        },
+        "saasGroupUserId" : {
+          "type" : "string",
+          "description" : "管理员主键id 后端处理后期从token中取"
+        },
+        "type" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "下拉框类型 1新增集团管理员 2新增医院组管理员 3新增医院管理员"
+        }
+      },
+      "tenancyFields" : [ "orgId" ]
+    }
   }, {
     "path" : "/api/v1/groupmanagement/group_user/get_info",
     "method" : "POST",
@@ -3016,7 +4072,17 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/GetInfoInputDTO",
+      "properties" : {
+        "saasGroupUserId" : {
+          "type" : "string",
+          "description" : "管理员主键id 必传"
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/groupmanagement/group_user/hospital_list",
     "method" : "POST",
@@ -3072,7 +4138,51 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/GetAdminListInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "keywords" : {
+          "type" : "string",
+          "description" : "搜索框"
+        },
+        "orgId" : {
+          "type" : "string",
+          "description" : "医院id"
+        },
+        "pageNo" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "当前页数，从0开始"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "每页大小，默认100"
+        },
+        "pageType" : {
+          "type" : "string",
+          "description" : "是否需要分页,默认值是分页"
+        },
+        "queryNullCols" : {
+          "type" : "array",
+          "description" : "传入需要查询null值的属性",
+          "items" : {
+            "type" : "string"
+          }
+        },
+        "roleCode" : {
+          "type" : "string",
+          "description" : "列表类型 集团管理员:group_admin 医院组管理员:hospital_group_admin 医院管理员:hospital_admin"
+        }
+      },
+      "tenancyFields" : [ "orgId" ]
+    }
   }, {
     "path" : "/api/v1/groupmanagement/group_user/hospital_or_group_select",
     "method" : "POST",
@@ -3128,7 +4238,27 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/HospitalOrGroupSelectInputDTO",
+      "properties" : {
+        "orgId" : {
+          "type" : "string",
+          "description" : "医院id"
+        },
+        "saasGroupUserId" : {
+          "type" : "string",
+          "description" : "管理员主键id 后端处理后期从token中取"
+        },
+        "type" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "下拉框类型 1新增集团管理员 2新增医院组管理员 3新增医院管理员"
+        }
+      },
+      "tenancyFields" : [ "orgId" ]
+    }
   }, {
     "path" : "/api/v1/groupmanagement/group_user/list",
     "method" : "POST",
@@ -3184,7 +4314,51 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/GetAdminListInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "keywords" : {
+          "type" : "string",
+          "description" : "搜索框"
+        },
+        "orgId" : {
+          "type" : "string",
+          "description" : "医院id"
+        },
+        "pageNo" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "当前页数，从0开始"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "每页大小，默认100"
+        },
+        "pageType" : {
+          "type" : "string",
+          "description" : "是否需要分页,默认值是分页"
+        },
+        "queryNullCols" : {
+          "type" : "array",
+          "description" : "传入需要查询null值的属性",
+          "items" : {
+            "type" : "string"
+          }
+        },
+        "roleCode" : {
+          "type" : "string",
+          "description" : "列表类型 集团管理员:group_admin 医院组管理员:hospital_group_admin 医院管理员:hospital_admin"
+        }
+      },
+      "tenancyFields" : [ "orgId" ]
+    }
   }, {
     "path" : "/api/v1/groupmanagement/group_user/relation_login",
     "method" : "POST",
@@ -3240,7 +4414,21 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/UserRealtionInputDTO",
+      "properties" : {
+        "loginList" : {
+          "type" : "array",
+          "description" : "关联用户"
+        },
+        "saasGroupUserId" : {
+          "type" : "string",
+          "description" : "管理员主键id 必传"
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/groupmanagement/group_user/relation_login_select",
     "method" : "POST",
@@ -3296,7 +4484,55 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/RelationLoginSelectInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "keywords" : {
+          "type" : "string",
+          "description" : "关键词"
+        },
+        "orgIds" : {
+          "type" : "array",
+          "description" : "医院组/医院下拉框选中的数据",
+          "items" : {
+            "type" : "string"
+          }
+        },
+        "pageNo" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "当前页数，从0开始"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "每页大小，默认100"
+        },
+        "pageType" : {
+          "type" : "string",
+          "description" : "是否需要分页,默认值是分页"
+        },
+        "queryNullCols" : {
+          "type" : "array",
+          "description" : "传入需要查询null值的属性",
+          "items" : {
+            "type" : "string"
+          }
+        },
+        "type" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "下拉框类型 1新增集团管理员 2新增医院组管理员 3新增医院管理员"
+        }
+      },
+      "tenancyFields" : [ "orgIds" ]
+    }
   }, {
     "path" : "/api/v1/groupmanagement/group_user/render_control",
     "method" : "POST",
@@ -3352,7 +4588,17 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/RenderControlInputDTO",
+      "properties" : {
+        "saasGroupUserId" : {
+          "type" : "string",
+          "description" : "管理员主键id"
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/groupmanagement/hospital_soid/batch_replace",
     "method" : "POST",
@@ -3408,7 +4654,30 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/BatchReplaceInputDTO",
+      "properties" : {
+        "filterBakTableFlag" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "sourceHospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "targetHospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64"
+        }
+      },
+      "tenancyFields" : [ "hospitalSOID", "sourceHospitalSOID", "targetHospitalSOID" ]
+    }
   }, {
     "path" : "/api/v1/groupmanagement/init/analysis",
     "method" : "POST",
@@ -3514,7 +4783,17 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/CheckHospitalAdminInputDTO",
+      "properties" : {
+        "userCode" : {
+          "type" : "string",
+          "description" : "用户工号"
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/groupmanagement/init_admin/init/add",
     "method" : "POST",
@@ -3570,7 +4849,31 @@
       "required" : true,
       "type" : "object",
       "description" : "adminInputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "adminInputDTO",
+      "schemaRef" : "#/definitions/AddHospitalAdminInputDTO",
+      "properties" : {
+        "employeeName" : {
+          "type" : "string",
+          "description" : "员工姓名"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "隶属医院ID：要初始化到哪个医院"
+        },
+        "userCode" : {
+          "type" : "string",
+          "description" : "用户工号"
+        },
+        "userHospitalInputDTOList" : {
+          "type" : "array",
+          "description" : "用户可服务的组织"
+        }
+      },
+      "tenancyFields" : [ "hospitalSOID" ]
+    }
   }, {
     "path" : "/api/v1/groupmanagement/init_admin/org_affiliate/query",
     "method" : "POST",
@@ -3726,7 +5029,19 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/GetHospitalAdminInputDTO",
+      "properties" : {
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "医院SOID"
+        }
+      },
+      "tenancyFields" : [ "hospitalSOID" ]
+    }
   }, {
     "path" : "/api/v1/groupmanagement/init_admin/org_tree/query",
     "method" : "POST",
@@ -3832,7 +5147,19 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/GetHospitalAdminInputDTO",
+      "properties" : {
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "医院SOID"
+        }
+      },
+      "tenancyFields" : [ "hospitalSOID" ]
+    }
   }, {
     "path" : "/api/v1/groupmanagement/init_hospital_config/add",
     "method" : "POST",
@@ -3888,7 +5215,49 @@
       "required" : true,
       "type" : "object",
       "description" : "addInputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "addInputDTO",
+      "schemaRef" : "#/definitions/InitHospitalConfigAddInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区ID"
+        },
+        "hospitalAreaIds" : {
+          "type" : "object",
+          "description" : "院区IDS,key为soid的索引,value为对应的ID集"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,如果非医院，也可传入集团ID"
+        },
+        "initModuleClassIds" : {
+          "type" : "array",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,读取使用此属性,写入操作使用hospitalSOID,保证至少一个有值",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "targetHospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64"
+        }
+      },
+      "tenancyFields" : [ "hospitalAreaId", "hospitalAreaIds", "hospitalSOID", "soid", "targetHospitalSOID" ]
+    }
   }, {
     "path" : "/api/v1/groupmanagement/init_hospital_config/delete",
     "method" : "POST",
@@ -3944,7 +5313,47 @@
       "required" : true,
       "type" : "object",
       "description" : "deleteInputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "deleteInputDTO",
+      "schemaRef" : "#/definitions/InitHospitalConfigDeleteInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区ID"
+        },
+        "hospitalAreaIds" : {
+          "type" : "object",
+          "description" : "院区IDS,key为soid的索引,value为对应的ID集"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,如果非医院，也可传入集团ID"
+        },
+        "initModuleClassId" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,读取使用此属性,写入操作使用hospitalSOID,保证至少一个有值",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "targetHospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64"
+        }
+      },
+      "tenancyFields" : [ "hospitalAreaId", "hospitalAreaIds", "hospitalSOID", "soid", "targetHospitalSOID" ]
+    }
   }, {
     "path" : "/api/v1/groupmanagement/init_hospital_config/modified",
     "method" : "POST",
@@ -4000,7 +5409,57 @@
       "required" : true,
       "type" : "object",
       "description" : "modifiedInputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "modifiedInputDTO",
+      "schemaRef" : "#/definitions/InitHospitalConfigModifiedInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区ID"
+        },
+        "hospitalAreaIds" : {
+          "type" : "object",
+          "description" : "院区IDS,key为soid的索引,value为对应的ID集"
+        },
+        "hospitalDataCopyFlag" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,如果非医院，也可传入集团ID"
+        },
+        "initModuleClassIds" : {
+          "type" : "array",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "shareHospitalId" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,读取使用此属性,写入操作使用hospitalSOID,保证至少一个有值",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "targetHospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64"
+        }
+      },
+      "tenancyFields" : [ "hospitalAreaId", "hospitalAreaIds", "hospitalSOID", "soid", "targetHospitalSOID" ]
+    }
   }, {
     "path" : "/api/v1/groupmanagement/init_hospital_config/query",
     "method" : "POST",
@@ -4056,7 +5515,71 @@
       "required" : true,
       "type" : "object",
       "description" : "queryInputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "queryInputDTO",
+      "schemaRef" : "#/definitions/InitHospitalConfigQueryInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "controlTypeCode" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区ID"
+        },
+        "hospitalAreaIds" : {
+          "type" : "object",
+          "description" : "院区IDS,key为soid的索引,value为对应的ID集"
+        },
+        "initHospitalConfigId" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "keyword" : {
+          "type" : "string"
+        },
+        "pageNo" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "当前页数，从0开始"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "每页大小，默认100"
+        },
+        "pageType" : {
+          "type" : "string",
+          "description" : "是否需要分页,默认值是分页"
+        },
+        "queryNullCols" : {
+          "type" : "array",
+          "description" : "传入需要查询null值的属性",
+          "items" : {
+            "type" : "string"
+          }
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "targetHospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64"
+        }
+      },
+      "required" : [ "soid" ],
+      "tenancyFields" : [ "hospitalAreaId", "hospitalAreaIds", "soid", "targetHospitalSOID" ]
+    }
   }, {
     "path" : "/api/v1/groupmanagement/init_module/check_sync_data_type/get",
     "method" : "POST",
@@ -4162,7 +5685,24 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/ModuleClassByCheckSynTypeInputDTO",
+      "properties" : {
+        "checkSyncDataTypeId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "管控类型标识"
+        },
+        "initBatchNumbers" : {
+          "type" : "array",
+          "items" : {
+            "type" : "string"
+          }
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/groupmanagement/init_module/init/check",
     "method" : "POST",
@@ -4218,7 +5758,24 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/InitCheckInputDTO",
+      "properties" : {
+        "initSourceHospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "源医院SOID"
+        },
+        "initTargetHospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "目标医院SOID"
+        }
+      },
+      "tenancyFields" : [ "initSourceHospitalSOID", "initTargetHospitalSOID" ]
+    }
   }, {
     "path" : "/api/v1/groupmanagement/init_module/init_module_class/control_type_code/batch_save",
     "method" : "POST",
@@ -4274,7 +5831,31 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/ModuleClassByConTypeCodeSaveInputDTO",
+      "properties" : {
+        "controlTypeCode" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "delInitModuleClassIds" : {
+          "type" : "array",
+          "description" : "删除的模块分类标识",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "initModuleClassIds" : {
+          "type" : "array",
+          "description" : "新增的模块分类标识",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/groupmanagement/init_module/init_module_class/control_type_code/save",
     "method" : "POST",
@@ -4330,7 +5911,22 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/InitModuleClassConTypeCodeSaveInputDTO",
+      "properties" : {
+        "controlTypeCode" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "initModuleClassId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "模块分类标识"
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/groupmanagement/init_module/init_module_class/edit",
     "method" : "POST",
@@ -4386,7 +5982,32 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/InitModuleClassEditInputDTO",
+      "properties" : {
+        "initModuleClassId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "模块分类标识"
+        },
+        "moduleName" : {
+          "type" : "string",
+          "description" : "名称"
+        },
+        "moduleStatus" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "模块状态"
+        },
+        "parentInitModuleClassId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "上级模块分类标识"
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/groupmanagement/init_module/init_module_table_x_colum/by_class_id",
     "method" : "POST",
@@ -4442,7 +6063,18 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/InitModuleTableXColumInputDTO",
+      "properties" : {
+        "initModuleClassId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "模块分类标识"
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/groupmanagement/init_module/init_org_module_class/batch_save",
     "method" : "POST",
@@ -4498,7 +6130,28 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/InitOrgModuleClassSaveInputDTO",
+      "properties" : {
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "医院标识"
+        },
+        "initOrgModuleClassList" : {
+          "type" : "array",
+          "description" : "模块分类标识"
+        },
+        "orgId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "组织标识"
+        }
+      },
+      "tenancyFields" : [ "hospitalSOID", "orgId" ]
+    }
   }, {
     "path" : "/api/v1/groupmanagement/init_module/module_class/get_by_check_sync_type",
     "method" : "POST",
@@ -4554,7 +6207,24 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/ModuleClassByCheckSynTypeInputDTO",
+      "properties" : {
+        "checkSyncDataTypeId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "管控类型标识"
+        },
+        "initBatchNumbers" : {
+          "type" : "array",
+          "items" : {
+            "type" : "string"
+          }
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/groupmanagement/init_module/tree/get",
     "method" : "POST",
@@ -4610,7 +6280,11 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/InitModuleClassInputDTO"
+    }
   }, {
     "path" : "/api/v1/groupmanagement/init_module_class/batch_delete",
     "method" : "POST",
@@ -4666,7 +6340,47 @@
       "required" : true,
       "type" : "object",
       "description" : "deleteInputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "deleteInputDTO",
+      "schemaRef" : "#/definitions/ModuleClassDeleteInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区ID"
+        },
+        "hospitalAreaIds" : {
+          "type" : "object",
+          "description" : "院区IDS,key为soid的索引,value为对应的ID集"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,如果非医院，也可传入集团ID"
+        },
+        "onlyDeleteSuccessFlag" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,读取使用此属性,写入操作使用hospitalSOID,保证至少一个有值",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "targetHospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64"
+        }
+      },
+      "tenancyFields" : [ "hospitalAreaId", "hospitalAreaIds", "hospitalSOID", "soid", "targetHospitalSOID" ]
+    }
   }, {
     "path" : "/api/v1/groupmanagement/init_module_class/data_flow/query",
     "method" : "POST",
@@ -4722,7 +6436,47 @@
       "required" : true,
       "type" : "object",
       "description" : "queryInputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "queryInputDTO",
+      "schemaRef" : "#/definitions/ModuleClassDataFlowInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区ID"
+        },
+        "hospitalAreaIds" : {
+          "type" : "object",
+          "description" : "院区IDS,key为soid的索引,value为对应的ID集"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,如果非医院，也可传入集团ID"
+        },
+        "initHospitalConfigId" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,读取使用此属性,写入操作使用hospitalSOID,保证至少一个有值",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "targetHospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64"
+        }
+      },
+      "tenancyFields" : [ "hospitalAreaId", "hospitalAreaIds", "hospitalSOID", "soid", "targetHospitalSOID" ]
+    }
   }, {
     "path" : "/api/v1/groupmanagement/init_module_class/query",
     "method" : "POST",
@@ -4778,7 +6532,75 @@
       "required" : true,
       "type" : "object",
       "description" : "queryInputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "queryInputDTO",
+      "schemaRef" : "#/definitions/ModuleClassQueryInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "categoryQueryFlag" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区ID"
+        },
+        "hospitalAreaIds" : {
+          "type" : "object",
+          "description" : "院区IDS,key为soid的索引,value为对应的ID集"
+        },
+        "keyword" : {
+          "type" : "string"
+        },
+        "moduleStatus" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "pageNo" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "当前页数，从0开始"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "每页大小，默认100"
+        },
+        "pageType" : {
+          "type" : "string",
+          "description" : "是否需要分页,默认值是分页"
+        },
+        "parentInitModuleClassId" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "queryNullCols" : {
+          "type" : "array",
+          "description" : "传入需要查询null值的属性",
+          "items" : {
+            "type" : "string"
+          }
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "targetHospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64"
+        }
+      },
+      "required" : [ "soid" ],
+      "tenancyFields" : [ "hospitalAreaId", "hospitalAreaIds", "soid", "targetHospitalSOID" ]
+    }
   }, {
     "path" : "/api/v1/groupmanagement/init_module_class/query/by_control_type_code",
     "method" : "POST",
@@ -4834,7 +6656,17 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/ModuleClassByConTypeCodeInputDTO",
+      "properties" : {
+        "controlTypeCode" : {
+          "type" : "integer",
+          "format" : "int64"
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/groupmanagement/init_module_class/query_by_example",
     "method" : "POST",
@@ -4890,7 +6722,22 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/InitModuleClassQueryInputDTO",
+      "properties" : {
+        "keyword" : {
+          "type" : "string",
+          "description" : "关键词"
+        },
+        "parentInitModuleClassId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "上级分类id"
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/groupmanagement/init_org_module_class/query/by_org_id",
     "method" : "POST",
@@ -4946,7 +6793,19 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/InitOrgModuleClassInputDTO",
+      "properties" : {
+        "orgId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "组织标识"
+        }
+      },
+      "tenancyFields" : [ "orgId" ]
+    }
   }, {
     "path" : "/api/v1/groupmanagement/log_record/list",
     "method" : "POST",
@@ -5002,7 +6861,78 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/LogRecordListInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "endTime" : {
+          "type" : "string",
+          "description" : "结束时间"
+        },
+        "flag" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "日志分类 1登录日志 2操作日志"
+        },
+        "hospitalParam" : {
+          "type" : "string",
+          "description" : "医院参数"
+        },
+        "moduleName" : {
+          "type" : "array",
+          "description" : "模块名称",
+          "items" : {
+            "type" : "string"
+          }
+        },
+        "operateParam" : {
+          "type" : "string",
+          "description" : "操作人参数"
+        },
+        "orgId" : {
+          "type" : "string",
+          "description" : "医院id"
+        },
+        "pageNo" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "当前页数，从0开始"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "每页大小，默认100"
+        },
+        "pageType" : {
+          "type" : "string",
+          "description" : "是否需要分页,默认值是分页"
+        },
+        "queryNullCols" : {
+          "type" : "array",
+          "description" : "传入需要查询null值的属性",
+          "items" : {
+            "type" : "string"
+          }
+        },
+        "startTime" : {
+          "type" : "string",
+          "description" : "开始时间"
+        },
+        "type" : {
+          "type" : "array",
+          "description" : "日志类型 1新增 2修改 3删除 4登录 5退出 6启用 7禁用 8账号解冻",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      },
+      "tenancyFields" : [ "orgId" ]
+    }
   }, {
     "path" : "/api/v1/groupmanagement/module_no/check",
     "method" : "POST",
@@ -5058,7 +6988,16 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/ModuleNoCheckInputDTO",
+      "properties" : {
+        "moduleNo" : {
+          "type" : "string"
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/groupmanagement/module_x_table/set",
     "method" : "POST",
@@ -5114,7 +7053,17 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/ModuleTableSetInputDTO",
+      "properties" : {
+        "moduleTableList" : {
+          "type" : "array",
+          "description" : "初始化模块对应表标识"
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/groupmanagement/module_x_table_x_colum/save",
     "method" : "POST",
@@ -5170,7 +7119,55 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/ModuleTableColumSaveInputDTO",
+      "properties" : {
+        "controlTypeCode" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "moduleDelExeSeqNo" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "moduleName" : {
+          "type" : "string"
+        },
+        "moduleNo" : {
+          "type" : "string"
+        },
+        "moduleStatus" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "moduleTypeCode" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "parentInitModuleClassId" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "recursiveHierarchy" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "seqNo" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "tableList" : {
+          "type" : "array"
+        }
+      },
+      "tenancyFields" : [ "hospitalSOID" ]
+    }
   }, {
     "path" : "/api/v1/groupmanagement/module_x_table_x_colum/upload",
     "method" : "POST",
@@ -5226,7 +7223,32 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/ExcelDataInputDTO",
+      "properties" : {
+        "excelData" : {
+          "type" : "string",
+          "format" : "byte",
+          "description" : "excelData"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "name" : {
+          "type" : "string",
+          "description" : "文件名"
+        },
+        "size" : {
+          "type" : "string",
+          "description" : "大小"
+        }
+      },
+      "required" : [ "excelData", "name" ],
+      "tenancyFields" : [ "hospitalSOID" ]
+    }
   }, {
     "path" : "/api/v1/groupmanagement/operation_log/add",
     "method" : "POST",
@@ -5282,7 +7304,86 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/OperationLogAddInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区ID"
+        },
+        "hospitalAreaIds" : {
+          "type" : "object",
+          "description" : "院区IDS,key为soid的索引,value为对应的ID集"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,如果非医院，也可传入集团ID"
+        },
+        "ipAddress" : {
+          "type" : "string",
+          "description" : "ip地址"
+        },
+        "moduleName" : {
+          "type" : "string",
+          "description" : "模块名称"
+        },
+        "operateContent" : {
+          "type" : "string",
+          "description" : "操作内容（记录变更）"
+        },
+        "operateStatus" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "操作状态 1成功 0失败"
+        },
+        "operationRequestParam" : {
+          "type" : "string",
+          "description" : "入参"
+        },
+        "operationResponseParam" : {
+          "type" : "string",
+          "description" : "出参"
+        },
+        "operationUri" : {
+          "type" : "string",
+          "description" : "接口url"
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,读取使用此属性,写入操作使用hospitalSOID,保证至少一个有值",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "stepName" : {
+          "type" : "string",
+          "description" : "操作环节名称"
+        },
+        "systemName" : {
+          "type" : "string",
+          "description" : "系统名称"
+        },
+        "type" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "日志类型 1新增 2修改 3删除 4登录 5退出 6启用 7禁用 8账号解冻"
+        },
+        "userId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "用户id"
+        }
+      },
+      "tenancyFields" : [ "hospitalAreaId", "hospitalAreaIds", "hospitalSOID", "soid" ]
+    }
   }, {
     "path" : "/api/v1/groupmanagement/organization/by_concept_domain_ids",
     "method" : "POST",
@@ -5338,7 +7439,61 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/ValueSetQueryByExampleV2InputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "conceptDomainIds" : {
+          "type" : "array",
+          "description" : "概念域ID列表",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "conceptIds" : {
+          "type" : "array",
+          "description" : "概念ID列表",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区ID"
+        },
+        "hospitalAreaIds" : {
+          "type" : "object",
+          "description" : "院区IDS,key为soid的索引,value为对应的ID集"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,如果非医院，也可传入集团ID"
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,读取使用此属性,写入操作使用hospitalSOID,保证至少一个有值",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "tagIds" : {
+          "type" : "array",
+          "description" : "标签标识列表",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      },
+      "required" : [ "conceptDomainIds" ],
+      "tenancyFields" : [ "hospitalAreaId", "hospitalAreaIds", "hospitalSOID", "soid" ]
+    }
   }, {
     "path" : "/api/v1/groupmanagement/organization/clear_no_bind_data",
     "method" : "POST",
@@ -5394,7 +7549,52 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/ClearNoBindDataInputDTO",
+      "properties" : {
+        "dataSourceDriverClass" : {
+          "type" : "string",
+          "description" : "后端处理"
+        },
+        "dataSourceId" : {
+          "type" : "string",
+          "description" : "数据源id"
+        },
+        "dataSourcePwd" : {
+          "type" : "string",
+          "description" : "后端处理"
+        },
+        "dataSourceUrl" : {
+          "type" : "string",
+          "description" : "后端处理"
+        },
+        "dataSourceUser" : {
+          "type" : "string",
+          "description" : "后端处理"
+        },
+        "idList" : {
+          "type" : "array",
+          "description" : "主键id",
+          "items" : {
+            "type" : "string"
+          }
+        },
+        "sqlList" : {
+          "type" : "array",
+          "description" : "后端处理",
+          "items" : {
+            "type" : "string"
+          }
+        },
+        "type" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "1选中清除 2全部清除"
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/groupmanagement/organization/config_hospitalapply",
     "method" : "POST",
@@ -5450,7 +7650,57 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/ConfigHostpitalApplyInputDTO",
+      "properties" : {
+        "dataSourceId" : {
+          "type" : "string",
+          "description" : "目的数据源id"
+        },
+        "fromDataSourceId" : {
+          "type" : "string",
+          "description" : "拷贝源数据源id"
+        },
+        "fromHospitalId" : {
+          "type" : "string",
+          "description" : "拷贝医院id"
+        },
+        "groupName" : {
+          "type" : "string",
+          "description" : "数据源分组名，多个分组用逗号隔开"
+        },
+        "initHosType" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "初始化医院类型：1:医院，2:集团，3:医院组，4:院区,默认医院类型"
+        },
+        "initType" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "初始化医院的模式，1：逻辑模式初始化医院，2：物理模式初始化医院，3数据库无需初始化"
+        },
+        "isContinue" : {
+          "type" : "boolean",
+          "description" : "是否是继续执行上一个记录的"
+        },
+        "orgId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "医院id"
+        },
+        "orgName" : {
+          "type" : "string",
+          "description" : "医院名称"
+        },
+        "saasGroupDatabaseRecordId" : {
+          "type" : "string",
+          "description" : "操作记录id"
+        }
+      },
+      "tenancyFields" : [ "orgId" ]
+    }
   }, {
     "path" : "/api/v1/groupmanagement/organization/get_common_hospital_list",
     "method" : "POST",
@@ -5556,7 +7806,24 @@
       "required" : true,
       "type" : "object",
       "description" : "inuptDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inuptDTO",
+      "schemaRef" : "#/definitions/GetGroupListInuptDTO",
+      "properties" : {
+        "orgId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "医院id"
+        },
+        "roleType" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "角色类型，1集团管理员，2医院组管理员,3医院管理员"
+        }
+      },
+      "tenancyFields" : [ "orgId" ]
+    }
   }, {
     "path" : "/api/v1/groupmanagement/organization/get_group_org_list",
     "method" : "POST",
@@ -5612,7 +7879,17 @@
       "required" : true,
       "type" : "object",
       "description" : "inuptDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inuptDTO",
+      "schemaRef" : "#/definitions/GroupOrgListInputDTO",
+      "properties" : {
+        "dataSourceId" : {
+          "type" : "integer",
+          "format" : "int64"
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/groupmanagement/organization/get_hospital_by_id",
     "method" : "POST",
@@ -5668,7 +7945,18 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/OrgIdInputDTO",
+      "properties" : {
+        "orgId" : {
+          "type" : "integer",
+          "format" : "int64"
+        }
+      },
+      "tenancyFields" : [ "orgId" ]
+    }
   }, {
     "path" : "/api/v1/groupmanagement/organization/get_hospital_inited_list",
     "method" : "POST",
@@ -5874,7 +8162,18 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/OrgIdInputDTO",
+      "properties" : {
+        "orgId" : {
+          "type" : "integer",
+          "format" : "int64"
+        }
+      },
+      "tenancyFields" : [ "orgId" ]
+    }
   }, {
     "path" : "/api/v1/groupmanagement/organization/query_no_bind_data_list",
     "method" : "POST",
@@ -5930,7 +8229,50 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/QueryNoBindDataListInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "dataSourceId" : {
+          "type" : "string",
+          "description" : "数据源id"
+        },
+        "hospitalId" : {
+          "type" : "string",
+          "description" : "hospitalId"
+        },
+        "pageNo" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "当前页数，从0开始"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "每页大小，默认100"
+        },
+        "pageType" : {
+          "type" : "string",
+          "description" : "是否需要分页,默认值是分页"
+        },
+        "queryNullCols" : {
+          "type" : "array",
+          "description" : "传入需要查询null值的属性",
+          "items" : {
+            "type" : "string"
+          }
+        },
+        "tableName" : {
+          "type" : "string",
+          "description" : "表名"
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/groupmanagement/organization/scan_no_bind_data",
     "method" : "POST",
@@ -5986,7 +8328,40 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/ScanNoBindDataInputDTO",
+      "properties" : {
+        "dataSourceDriverClass" : {
+          "type" : "string",
+          "description" : "驱动类"
+        },
+        "dataSourceId" : {
+          "type" : "string",
+          "description" : "数据源id"
+        },
+        "dataSourcePwd" : {
+          "type" : "string",
+          "description" : "后端处理"
+        },
+        "dataSourceUrl" : {
+          "type" : "string",
+          "description" : "后端处理"
+        },
+        "dataSourceUser" : {
+          "type" : "string",
+          "description" : "后端处理"
+        },
+        "hospitalIds" : {
+          "type" : "array",
+          "description" : "hospitalIds",
+          "items" : {
+            "type" : "string"
+          }
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/groupmanagement/organization/update_hospital",
     "method" : "POST",
@@ -6042,7 +8417,88 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/OrgSyncInfoInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区ID"
+        },
+        "hospitalAreaIds" : {
+          "type" : "object",
+          "description" : "院区IDS,key为soid的索引,value为对应的ID集"
+        },
+        "hospitalInfo" : {
+          "type" : "object",
+          "description" : "医院信息的入参"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,如果非医院，也可传入集团ID"
+        },
+        "orgDesc" : {
+          "type" : "string",
+          "description" : "组织描述"
+        },
+        "orgId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "组织标识"
+        },
+        "orgResourceList" : {
+          "type" : "array",
+          "description" : "组织资源入参"
+        },
+        "orgTelecomList" : {
+          "type" : "array",
+          "description" : "组织联系方式入参"
+        },
+        "organizationAddressList" : {
+          "type" : "array",
+          "description" : "组织地址入参"
+        },
+        "organizationAliasList" : {
+          "type" : "array",
+          "description" : "组织别名入参"
+        },
+        "organizationEnterprise" : {
+          "type" : "object",
+          "description" : "组织企业扩展信息的入参"
+        },
+        "organizationLocationList" : {
+          "type" : "array",
+          "description" : "组织位置的入参"
+        },
+        "pinyin" : {
+          "type" : "string",
+          "description" : "拼音码"
+        },
+        "shortcut" : {
+          "type" : "string",
+          "description" : "助记码"
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,读取使用此属性,写入操作使用hospitalSOID,保证至少一个有值",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "wubi" : {
+          "type" : "string",
+          "description" : "五笔码"
+        }
+      },
+      "tenancyFields" : [ "hospitalAreaId", "hospitalAreaIds", "hospitalSOID", "orgId", "soid" ]
+    }
   }, {
     "path" : "/api/v1/groupmanagement/organization/valid_hospitalapply",
     "method" : "POST",
@@ -6098,7 +8554,33 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/ValidInitHospitalInputDTO",
+      "properties" : {
+        "dataSourceId" : {
+          "type" : "string",
+          "description" : "数据源id"
+        },
+        "initType" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "初始化医院的方式(初始化医院的模式，1：逻辑模式初始化医院，2：物理模式初始化医院，3数据库无需初始化)"
+        },
+        "oldOrgId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "数据库原机构id"
+        },
+        "orgId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "机构id"
+        }
+      },
+      "tenancyFields" : [ "oldOrgId", "orgId" ]
+    }
   }, {
     "path" : "/api/v1/groupmanagement/organization/view_no_bind_data",
     "method" : "POST",
@@ -6154,7 +8636,45 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/ViewNoBindDataInputDTO",
+      "properties" : {
+        "columnName" : {
+          "type" : "string",
+          "description" : "列名 后端处理"
+        },
+        "dataSourceDriverClass" : {
+          "type" : "string",
+          "description" : "后端处理"
+        },
+        "dataSourcePwd" : {
+          "type" : "string",
+          "description" : "后端处理"
+        },
+        "dataSourceUrl" : {
+          "type" : "string",
+          "description" : "后端处理"
+        },
+        "dataSourceUser" : {
+          "type" : "string",
+          "description" : "后端处理"
+        },
+        "hospitalId" : {
+          "type" : "string",
+          "description" : "医院id 后端处理"
+        },
+        "saasGroupHospitalNoBindId" : {
+          "type" : "string",
+          "description" : "主键id"
+        },
+        "tableName" : {
+          "type" : "string",
+          "description" : "表名 后端处理"
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/groupmanagement/source_hospital_list/query/by_target",
     "method" : "POST",
@@ -6210,7 +8730,21 @@
       "required" : true,
       "type" : "object",
       "description" : "queryInputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "queryInputDTO",
+      "schemaRef" : "#/definitions/SourceHospitalQueryInputDTO",
+      "properties" : {
+        "ip" : {
+          "type" : "string"
+        },
+        "targetHospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64"
+        }
+      },
+      "tenancyFields" : [ "targetHospitalSOID" ]
+    }
   }, {
     "path" : "/api/v1/groupmanagement/sync_batch/by_source_and_target",
     "method" : "POST",
@@ -6266,7 +8800,22 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/QuerySyncBatchInputDTO",
+      "properties" : {
+        "sourceHospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "targetHospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64"
+        }
+      },
+      "tenancyFields" : [ "sourceHospitalSOID", "targetHospitalSOID" ]
+    }
   }, {
     "path" : "/api/v1/groupmanagement/sys_datasource/check",
     "method" : "POST",
@@ -6322,7 +8871,37 @@
       "required" : true,
       "type" : "object",
       "description" : "dto"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "dto",
+      "schemaRef" : "#/definitions/SysDatasourceCheckInputDTO",
+      "properties" : {
+        "dataSourceId" : {
+          "type" : "string",
+          "description" : "数据源Id"
+        },
+        "dataSourceName" : {
+          "type" : "string",
+          "description" : "数据源名称"
+        },
+        "driverClassName" : {
+          "type" : "string",
+          "description" : "driverclassname"
+        },
+        "password" : {
+          "type" : "string",
+          "description" : "数据源password"
+        },
+        "url" : {
+          "type" : "string",
+          "description" : "数据源url"
+        },
+        "username" : {
+          "type" : "string",
+          "description" : "数据源username"
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/groupmanagement/sys_datasource/create",
     "method" : "POST",
@@ -6378,7 +8957,141 @@
       "required" : true,
       "type" : "object",
       "description" : "dto"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "dto",
+      "schemaRef" : "#/definitions/SysDatasourceInputDTO",
+      "properties" : {
+        "cloudStatus" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "云环境类型"
+        },
+        "dataSourceName" : {
+          "type" : "string",
+          "description" : "数据源名称"
+        },
+        "dataSourceType" : {
+          "type" : "string",
+          "description" : "dataSourceType 1 本地 2云端"
+        },
+        "driverClassName" : {
+          "type" : "string",
+          "description" : "driverclassname"
+        },
+        "filters" : {
+          "type" : "string",
+          "description" : "filters"
+        },
+        "hosSourceType" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "数据源对应的医院类型"
+        },
+        "initialSize" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "initialsize"
+        },
+        "isForbidden" : {
+          "type" : "boolean",
+          "description" : "isForbidden"
+        },
+        "isShare" : {
+          "type" : "boolean",
+          "description" : "isShare"
+        },
+        "keepAliveBetweenTimeMillis" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "保持连接时间"
+        },
+        "maxActive" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "maxactive"
+        },
+        "maxEvictableIdleTimeMillis" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "在最少空闲等多少秒逐出"
+        },
+        "maxPoolPreparedStatementPerConnectionSize" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "maxpoolpreparedstatementperconnectionsize"
+        },
+        "minEvictableIdleTimeMillis" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "在最大空闲和最少空间的区间内逐出时间180秒"
+        },
+        "minIdle" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "minidle"
+        },
+        "parentId" : {
+          "type" : "string",
+          "description" : "关联数据源父id"
+        },
+        "password" : {
+          "type" : "string",
+          "description" : "数据源password"
+        },
+        "poolPreparedStatements" : {
+          "type" : "boolean",
+          "description" : "poolpreparedstatements"
+        },
+        "remark" : {
+          "type" : "string",
+          "description" : "中文描述"
+        },
+        "showSql" : {
+          "type" : "boolean",
+          "description" : "showsql"
+        },
+        "testOnBorrow" : {
+          "type" : "boolean",
+          "description" : "测试有效在借出"
+        },
+        "testOnReturn" : {
+          "type" : "boolean",
+          "description" : "测试有效在归还"
+        },
+        "testWhileIdle" : {
+          "type" : "boolean",
+          "description" : "测试在空闲"
+        },
+        "timeBetweenEvictionRunsMillis" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "空闲时候每60秒测试一次"
+        },
+        "url" : {
+          "type" : "string",
+          "description" : "数据源url"
+        },
+        "useGlobalDataSourceStat" : {
+          "type" : "boolean",
+          "description" : "useglobaldatasourcestat"
+        },
+        "username" : {
+          "type" : "string",
+          "description" : "数据源username"
+        },
+        "validationQuery" : {
+          "type" : "string",
+          "description" : "validationquery"
+        },
+        "validationQueryTimeout" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "测试连接时候10秒为超时失效"
+        }
+      },
+      "required" : [ "cloudStatus", "dataSourceName", "hosSourceType", "password", "remark", "url", "username" ]
+    }
   }, {
     "path" : "/api/v1/groupmanagement/sys_datasource/delete",
     "method" : "POST",
@@ -6434,7 +9147,20 @@
       "required" : true,
       "type" : "object",
       "description" : "dto"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "dto",
+      "schemaRef" : "#/definitions/SysDatasourceDeleteInputDTO",
+      "properties" : {
+        "ids" : {
+          "type" : "array",
+          "description" : "主键ID",
+          "items" : {
+            "type" : "string"
+          }
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/groupmanagement/sys_datasource/forbidden",
     "method" : "POST",
@@ -6490,7 +9216,22 @@
       "required" : true,
       "type" : "object",
       "description" : "dto"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "dto",
+      "schemaRef" : "#/definitions/SysDatasourceForbiddenInputDTO",
+      "properties" : {
+        "dataSourceId" : {
+          "type" : "string",
+          "description" : "数据源id"
+        },
+        "isForbidden" : {
+          "type" : "boolean",
+          "description" : "启用/禁用"
+        }
+      },
+      "required" : [ "dataSourceId", "isForbidden" ]
+    }
   }, {
     "path" : "/api/v1/groupmanagement/sys_datasource/get_group_list",
     "method" : "POST",
@@ -6596,7 +9337,17 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/GetInfoByHospitalIdInputDTO",
+      "properties" : {
+        "hospitalId" : {
+          "type" : "integer",
+          "format" : "int64"
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/groupmanagement/sys_datasource/query/by_hosptial",
     "method" : "POST",
@@ -6652,7 +9403,58 @@
       "required" : true,
       "type" : "object",
       "description" : "dto"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "dto",
+      "schemaRef" : "#/definitions/SysTenancyQueryInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "groupName" : {
+          "type" : "string",
+          "description" : "groupName"
+        },
+        "hospital" : {
+          "type" : "string",
+          "description" : "soid或者医院名称"
+        },
+        "isShare" : {
+          "type" : "boolean",
+          "description" : "是否共享"
+        },
+        "pageNo" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "当前页数，从0开始"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "每页大小，默认100"
+        },
+        "pageType" : {
+          "type" : "string",
+          "description" : "是否需要分页,默认值是分页"
+        },
+        "queryNullCols" : {
+          "type" : "array",
+          "description" : "传入需要查询null值的属性",
+          "items" : {
+            "type" : "string"
+          }
+        },
+        "soids" : {
+          "type" : "array",
+          "description" : "soids",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      },
+      "tenancyFields" : [ "soids" ]
+    }
   }, {
     "path" : "/api/v1/groupmanagement/sys_datasource/query/by_id",
     "method" : "POST",
@@ -6708,7 +9510,17 @@
       "required" : true,
       "type" : "object",
       "description" : "dto"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "dto",
+      "schemaRef" : "#/definitions/SysDatasourceQueryIDInputDTO",
+      "properties" : {
+        "id" : {
+          "type" : "string",
+          "description" : "id"
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/groupmanagement/sys_datasource/query/by_soid",
     "method" : "POST",
@@ -6764,7 +9576,37 @@
       "required" : true,
       "type" : "object",
       "description" : "dto"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "dto",
+      "schemaRef" : "#/definitions/SysDatasourceQueryInputDTO",
+      "properties" : {
+        "dataSourceParentId" : {
+          "type" : "string",
+          "description" : "父数据源Id"
+        },
+        "groupName" : {
+          "type" : "string",
+          "description" : "groupName"
+        },
+        "hospitalIdOrName" : {
+          "type" : "string",
+          "description" : "hospitalIdOrName"
+        },
+        "pageTab" : {
+          "type" : "string",
+          "description" : "页签默认为空 未占用页签传0 已占用页签传1"
+        },
+        "soids" : {
+          "type" : "array",
+          "description" : "soids",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      },
+      "tenancyFields" : [ "soids" ]
+    }
   }, {
     "path" : "/api/v1/groupmanagement/sys_datasource/query/by_soid/page",
     "method" : "POST",
@@ -6820,7 +9662,37 @@
       "required" : true,
       "type" : "object",
       "description" : "dto"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "dto",
+      "schemaRef" : "#/definitions/SysDatasourceQueryInputDTO",
+      "properties" : {
+        "dataSourceParentId" : {
+          "type" : "string",
+          "description" : "父数据源Id"
+        },
+        "groupName" : {
+          "type" : "string",
+          "description" : "groupName"
+        },
+        "hospitalIdOrName" : {
+          "type" : "string",
+          "description" : "hospitalIdOrName"
+        },
+        "pageTab" : {
+          "type" : "string",
+          "description" : "页签默认为空 未占用页签传0 已占用页签传1"
+        },
+        "soids" : {
+          "type" : "array",
+          "description" : "soids",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      },
+      "tenancyFields" : [ "soids" ]
+    }
   }, {
     "path" : "/api/v1/groupmanagement/sys_datasource/query/getExamDataSourceList",
     "method" : "POST",
@@ -6876,7 +9748,17 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/GetExamDataSourceListInPutDTO",
+      "properties" : {
+        "cloudFlag" : {
+          "type" : "boolean",
+          "description" : "私有云标志"
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/groupmanagement/sys_datasource/query/getParentDataSourceList",
     "method" : "POST",
@@ -6932,7 +9814,23 @@
       "required" : true,
       "type" : "object",
       "description" : "inPutDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inPutDTO",
+      "schemaRef" : "#/definitions/ParentDataSourceInPutDTO",
+      "properties" : {
+        "envirFlag" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "后端处理，前端无需处理"
+        },
+        "hosSourceType" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "数据源查询类型，2查询医院组的父级（集团），3查询医院的父级（集团+医院组）"
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/groupmanagement/sys_datasource/query/get_datasource_detail_by_id",
     "method" : "POST",
@@ -6988,7 +9886,17 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/DataSourceByIdInputDTO",
+      "properties" : {
+        "dataSourceId" : {
+          "type" : "string",
+          "description" : "数据源id"
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/groupmanagement/sys_datasource/query/get_ref_hos_data_source_list",
     "method" : "POST",
@@ -7094,7 +10002,33 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/DataSourceListInputDTOApi",
+      "properties" : {
+        "dataSourceType" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "1 本地 2云端"
+        },
+        "hosSourceType" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "'数据源对应的医院类型，1：集团，2医院组库，3医院',"
+        },
+        "isAllowedInit" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "是否允许作为初始化数据源，1，是，2否"
+        },
+        "isShare" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "是否是共享数据源1独立，0共享"
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/groupmanagement/sys_datasource/query/getdatasourcelist/v2",
     "method" : "POST",
@@ -7150,7 +10084,28 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/GetDataSourceInPutDTO",
+      "properties" : {
+        "envirFlag" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "后端处理，前端无需处理"
+        },
+        "hosSourceType" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "数据源查询类型，1查询集团，2医院组,3.查询医院的数据源"
+        },
+        "isAllowedInit" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "是否允许初始化"
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/groupmanagement/sys_datasource/queryStrategy/by_soid",
     "method" : "POST",
@@ -7206,7 +10161,37 @@
       "required" : true,
       "type" : "object",
       "description" : "dto"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "dto",
+      "schemaRef" : "#/definitions/SysDatasourceQueryInputDTO",
+      "properties" : {
+        "dataSourceParentId" : {
+          "type" : "string",
+          "description" : "父数据源Id"
+        },
+        "groupName" : {
+          "type" : "string",
+          "description" : "groupName"
+        },
+        "hospitalIdOrName" : {
+          "type" : "string",
+          "description" : "hospitalIdOrName"
+        },
+        "pageTab" : {
+          "type" : "string",
+          "description" : "页签默认为空 未占用页签传0 已占用页签传1"
+        },
+        "soids" : {
+          "type" : "array",
+          "description" : "soids",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      },
+      "tenancyFields" : [ "soids" ]
+    }
   }, {
     "path" : "/api/v1/groupmanagement/sys_datasource/relatedSoid",
     "method" : "POST",
@@ -7262,7 +10247,31 @@
       "required" : true,
       "type" : "object",
       "description" : "dto"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "dto",
+      "schemaRef" : "#/definitions/RelatedSoidInputDTO",
+      "properties" : {
+        "datasourceId" : {
+          "type" : "string",
+          "description" : "数据源id"
+        },
+        "groupName" : {
+          "type" : "string",
+          "description" : "groupName"
+        },
+        "hospitalId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "hospitalId"
+        },
+        "hospitalName" : {
+          "type" : "string",
+          "description" : "hospitalName"
+        }
+      },
+      "required" : [ "datasourceId", "hospitalId", "hospitalName" ]
+    }
   }, {
     "path" : "/api/v1/groupmanagement/sys_datasource/unrelatedSoid",
     "method" : "POST",
@@ -7318,7 +10327,27 @@
       "required" : true,
       "type" : "object",
       "description" : "dto"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "dto",
+      "schemaRef" : "#/definitions/UnRelatedSoidInputDTO",
+      "properties" : {
+        "datasourceId" : {
+          "type" : "string",
+          "description" : "数据源id"
+        },
+        "hospitalId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "hospitalId"
+        },
+        "id" : {
+          "type" : "string",
+          "description" : "id"
+        }
+      },
+      "required" : [ "datasourceId", "hospitalId", "id" ]
+    }
   }, {
     "path" : "/api/v1/groupmanagement/sys_datasource/update",
     "method" : "POST",
@@ -7374,7 +10403,145 @@
       "required" : true,
       "type" : "object",
       "description" : "dto"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "dto",
+      "schemaRef" : "#/definitions/SysDatasourceUpdateInputDTO",
+      "properties" : {
+        "cloudStatus" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "云环境类型，1：私有云，2公有云 默认1"
+        },
+        "dataSourceName" : {
+          "type" : "string",
+          "description" : "数据源名称"
+        },
+        "dataSourceType" : {
+          "type" : "string",
+          "description" : "dataSourceType 1 本地 2云端"
+        },
+        "driverClassName" : {
+          "type" : "string",
+          "description" : "driverclassname"
+        },
+        "filters" : {
+          "type" : "string",
+          "description" : "filters"
+        },
+        "hosSourceType" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "数据源对应的医院类型"
+        },
+        "id" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "id"
+        },
+        "initialSize" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "initialsize"
+        },
+        "isForbidden" : {
+          "type" : "boolean",
+          "description" : "isForbidden"
+        },
+        "isShare" : {
+          "type" : "boolean",
+          "description" : "isShare"
+        },
+        "keepAliveBetweenTimeMillis" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "保持连接时间"
+        },
+        "maxActive" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "maxactive"
+        },
+        "maxEvictableIdleTimeMillis" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "在最少空闲等多少秒逐出"
+        },
+        "maxPoolPreparedStatementPerConnectionSize" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "maxpoolpreparedstatementperconnectionsize"
+        },
+        "minEvictableIdleTimeMillis" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "在最大空闲和最少空间的区间内逐出时间180秒"
+        },
+        "minIdle" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "minidle"
+        },
+        "parentId" : {
+          "type" : "string",
+          "description" : "关联数据源父id"
+        },
+        "password" : {
+          "type" : "string",
+          "description" : "数据源password"
+        },
+        "poolPreparedStatements" : {
+          "type" : "boolean",
+          "description" : "poolpreparedstatements"
+        },
+        "remark" : {
+          "type" : "string",
+          "description" : "中文描述"
+        },
+        "showSql" : {
+          "type" : "boolean"
+        },
+        "testOnBorrow" : {
+          "type" : "boolean",
+          "description" : "测试有效在借出"
+        },
+        "testOnReturn" : {
+          "type" : "boolean",
+          "description" : "测试有效在归还"
+        },
+        "testWhileIdle" : {
+          "type" : "boolean",
+          "description" : "测试在空闲"
+        },
+        "timeBetweenEvictionRunsMillis" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "空闲时候每60秒测试一次"
+        },
+        "url" : {
+          "type" : "string",
+          "description" : "数据源url"
+        },
+        "useGlobalDataSourceStat" : {
+          "type" : "boolean",
+          "description" : "useglobaldatasourcestat"
+        },
+        "username" : {
+          "type" : "string",
+          "description" : "数据源username"
+        },
+        "validationQuery" : {
+          "type" : "string",
+          "description" : "validationquery"
+        },
+        "validationQueryTimeout" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "测试连接时候10秒为超时失效"
+        }
+      },
+      "required" : [ "cloudStatus", "hosSourceType", "id", "isForbidden", "remark" ]
+    }
   }, {
     "path" : "/api/v1/groupmanagement/table_name/check",
     "method" : "POST",
@@ -7430,7 +10597,16 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/TableNameCheckInputDTO",
+      "properties" : {
+        "tableName" : {
+          "type" : "string"
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/groupmanagement/table_status/update",
     "method" : "POST",
@@ -7486,7 +10662,23 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/TableStatusUpdateInputDTO",
+      "properties" : {
+        "initModuleXTableId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "初始化模块对应表标识"
+        },
+        "tableStatus" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "表状态"
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/groupmanagement/table_x_colum/get",
     "method" : "POST",
@@ -7542,7 +10734,18 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/TableXColumGetInputDTO",
+      "properties" : {
+        "initModuleXTableId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "初始化模块对应表标识"
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/groupmanagement/table_x_colum/get_by_id",
     "method" : "POST",
@@ -7598,7 +10801,18 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/TableXColumGetInputDTO",
+      "properties" : {
+        "initModuleXTableId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "初始化模块对应表标识"
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/groupmanagement/table_x_column/edit",
     "method" : "POST",
@@ -7654,7 +10868,49 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/TableColumEditInputDTO",
+      "properties" : {
+        "columList" : {
+          "type" : "array"
+        },
+        "delExeSeqNo" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "extendedSql" : {
+          "type" : "string"
+        },
+        "initModuleClassId" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "initModuleXTableId" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "mergeDsCopyFlag" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "separateDsCopyFlag" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "tableDesc" : {
+          "type" : "string"
+        },
+        "tableName" : {
+          "type" : "string"
+        },
+        "tableStatus" : {
+          "type" : "integer",
+          "format" : "int64"
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/groupmanagement/table_x_column/set",
     "method" : "POST",
@@ -7710,7 +10966,17 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/TableColumSetInputDTO",
+      "properties" : {
+        "tableColumList" : {
+          "type" : "array",
+          "description" : "初始化模块对应表标识"
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/groupmanagement/upload/get_file_uri",
     "method" : "POST",
@@ -7884,7 +11150,10 @@
       "required" : true,
       "type" : "object",
       "description" : "data"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "data"
+    }
   }, {
     "path" : "/api/v1/record/lite/check",
     "method" : "POST",
@@ -7940,7 +11209,10 @@
       "required" : true,
       "type" : "object",
       "description" : "data"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "data"
+    }
   }, {
     "path" : "/api/v1/record/lite/close",
     "method" : "POST",
@@ -7996,7 +11268,10 @@
       "required" : true,
       "type" : "object",
       "description" : "data"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "data"
+    }
   }, {
     "path" : "/api/v1/record/lite/open",
     "method" : "POST",
@@ -8052,7 +11327,10 @@
       "required" : true,
       "type" : "object",
       "description" : "data"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "data"
+    }
   }, {
     "path" : "/api/v1/record/lite/searchRoot",
     "method" : "POST",
@@ -8108,7 +11386,10 @@
       "required" : true,
       "type" : "object",
       "description" : "data"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "data"
+    }
   }, {
     "path" : "/api/v2/groupmanagement/group_control/add_hospital_group_control",
     "method" : "POST",
@@ -8164,7 +11445,21 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/AddGroupControlInputDTOV2",
+      "properties" : {
+        "orgId" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "orgIdOutputDTOV2List" : {
+          "type" : "array"
+        }
+      },
+      "tenancyFields" : [ "orgId", "orgIdOutputDTOV2List" ]
+    }
   }, {
     "path" : "/api/v2/groupmanagement/group_control/get_group_control_list_by_org_id",
     "method" : "POST",
@@ -8220,7 +11515,18 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/OrgIdInputDTO",
+      "properties" : {
+        "orgId" : {
+          "type" : "integer",
+          "format" : "int64"
+        }
+      },
+      "tenancyFields" : [ "orgId" ]
+    }
   }, {
     "path" : "/api/v2/groupmanagement/organization/get_group_list",
     "method" : "POST",
@@ -8276,7 +11582,24 @@
       "required" : true,
       "type" : "object",
       "description" : "inuptDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inuptDTO",
+      "schemaRef" : "#/definitions/GetGroupListInuptDTO",
+      "properties" : {
+        "orgId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "医院id"
+        },
+        "roleType" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "角色类型，1集团管理员，2医院组管理员,3医院管理员"
+        }
+      },
+      "tenancyFields" : [ "orgId" ]
+    }
   }, {
     "path" : "/framework/jetty/session/cache/housekeeper/config",
     "method" : "GET",
@@ -8806,7 +12129,56 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/ReflectFixInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "service" : {
+          "type" : "string",
+          "description" : "调用的类名<br/>例如：com.winning.clinical.service.ItemRpcService/SpringContext查找的name名"
+        },
+        "type" : {
+          "type" : "string",
+          "description" : "调用类型<br/>spring：调用spring类，支持类名与spring名查找，默认是以这种方式调用<br/>static：调用静态方法"
+        },
+        "method" : {
+          "type" : "string",
+          "description" : "调用方法"
+        },
+        "field" : {
+          "type" : "string",
+          "description" : "调用的成员变量<br/>空：最终执行method<br/>非空：最终执行bean中成员变量field的method"
+        },
+        "params" : {
+          "type" : "array",
+          "description" : "请求参数数组<br/>参数定义方式例子：<br/>1、int#1<br/>2、Integer#1<br/>3、String#winning<br/>4、com.winning.item.test.dto.ItemSaveInputDTO#{\\\"hospitalSOID\\\":10,\\\"itemName\\\":\\\"12345",
+          "items" : {
+            "type" : "string"
+          }
+        },
+        "returnObjectMethod" : {
+          "type" : "string",
+          "description" : "返回值调用-方法名"
+        },
+        "returnObjectField" : {
+          "type" : "string",
+          "description" : "返回值调用-调用的成员变量"
+        },
+        "returnObjectInvokeParams" : {
+          "type" : "array",
+          "description" : "返回值调用-请求参数数组",
+          "items" : {
+            "type" : "string"
+          }
+        }
+      },
+      "required" : [ "method", "params", "service" ]
+    }
   }, {
     "path" : "/framework/service/nginx/queryAll",
     "method" : "POST",
@@ -8962,7 +12334,25 @@
       "required" : true,
       "type" : "object",
       "description" : "envVersionQueryDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "envVersionQueryDTO",
+      "schemaRef" : "#/definitions/EnvVersionQueryDTO",
+      "properties" : {
+        "envId" : {
+          "type" : "string",
+          "description" : "环境id"
+        },
+        "envVersions" : {
+          "type" : "array",
+          "description" : "环境版本信息"
+        },
+        "queryFlag" : {
+          "type" : "boolean",
+          "description" : "查询标识，true 则查询并更新，false 只查询"
+        }
+      }
+    }
   }, {
     "path" : "/framework/service/xxljob/queryAll",
     "method" : "POST",
@@ -9068,7 +12458,18 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/GetControlByUserIdInputDTO",
+      "properties" : {
+        "userId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "用户id"
+        }
+      }
+    }
   }, {
     "path" : "/unauth/api/v1/groupmanagement/get_control/by_userid_and_orgid",
     "method" : "POST",
@@ -9124,7 +12525,24 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/GetControlInputDTO",
+      "properties" : {
+        "orgId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "机构id"
+        },
+        "userId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "用户id"
+        }
+      },
+      "tenancyFields" : [ "orgId" ]
+    }
   }, {
     "path" : "/unauth/api/v1/groupmanagement/get_control/get_control_by_menuid",
     "method" : "POST",
@@ -9180,7 +12598,23 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/GetControlByMenuIdInputDTO",
+      "properties" : {
+        "appMenuId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "用户id"
+        },
+        "hospitalS0ID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "机构id"
+        }
+      }
+    }
   }, {
     "path" : "/unauth/api/v1/groupmanagement/get_control/get_group_control_list_by_org_id",
     "method" : "POST",
@@ -9236,9 +12670,21 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/GetControlByOrgIdInputDTO",
+      "properties" : {
+        "orgId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "组织id"
+        }
+      },
+      "tenancyFields" : [ "orgId" ]
+    }
   } ],
   "group" : "default",
   "sourceUrl" : "/v2/api-docs",
-  "contentHash" : "503825bb92bd05b8"
+  "contentHash" : "67fc31a6c842a5a3"
 }

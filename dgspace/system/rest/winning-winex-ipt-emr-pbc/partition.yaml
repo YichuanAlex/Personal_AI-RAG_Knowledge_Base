@@ -1,7 +1,7 @@
 apiVersion: agentrt.rest-partition/v1
 code: winning-winex-ipt-emr-pbc
 regFrom: winning-winex-ipt-emr-pbc
-instanceSerials: [153, 253]
+instanceSerials: [153, 253, 1008806, 1034867, 1035117, 1039452]
 gatewayPrefix: "/inpatient-consultation"
 gatewayPrefixes:
   - /inpatient-consultation
@@ -12,17 +12,24 @@ summary: ""
 enabled: false
 consulServices:
   - winning-amts-emr-consultation
+  - winning-amts-emr-outp
+  - winning-amts-internet
   - winning-amts-record-emr
   - winning-bas-emr-consultation
+  - winning-bas-record-emr
   - winning-bas-record-inpatient
   - winning-bmts-emr-consultation
+  - winning-bmts-emr-outp
   - winning-bmts-record-emr
   - winning-coordinator-plugin-record
+  - winning-coordinator-plugin-record-outp
   - winning-emr-consultation-next
   - winning-hec-cis-external
+  - winning-ias-biz-gateway-emr
   - winning-mas-record
   - winning-mds-emr-template
   - winning-mds-record
   - winning-mds-record-inpatient
+  - winning-winex-emr-outp-aaio
   - winning-winex-ipt-emr-pbc
   - winning-winex-std-ipt-emr

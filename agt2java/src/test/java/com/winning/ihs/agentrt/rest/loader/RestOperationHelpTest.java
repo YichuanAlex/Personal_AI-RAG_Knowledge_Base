@@ -27,5 +27,6 @@ class RestOperationHelpTest {
         @SuppressWarnings("unchecked")
         Map<String, Object> example = (Map<String, Object>) help.get("exampleArguments");
         assertThat(example).containsKeys("W-FLOW", "inputDTO");
+        assertThat(example.get("inputDTO")).isNotEqualTo(Map.of("field", "value"));
     }
 }

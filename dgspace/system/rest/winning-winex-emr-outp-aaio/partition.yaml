@@ -1,7 +1,7 @@
 apiVersion: agentrt.rest-partition/v1
 code: winning-winex-emr-outp-aaio
 regFrom: winning-winex-emr-outp-aaio
-instanceSerials: [185, 1006971]
+instanceSerials: [185, 1022357]
 gatewayPrefix: "/inpatient-consultation"
 gatewayPrefixes:
   - /inpatient-consultation
