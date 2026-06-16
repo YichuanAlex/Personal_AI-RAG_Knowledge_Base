@@ -90,7 +90,12 @@ public class MemoryService {
     public List<Memory> batchWrite(List<Memory> entries) {
         List<Memory> written = new ArrayList<>();
         double dedupThreshold = config.getWrite().getDeduplicationThreshold();
-        for (Memory entry : entries) {
+
+        // 组内去重：同批次中语义高度相似的条目只保留第一条
+        // 防止不同 session 抽取出的内容（措辞不同但语义相同）重复写入
+        List<Memory> dedupedEntries = dedupWithinBatch(entries, 0.85);
+
+        for (Memory entry : dedupedEntries) {
             try {
                 if (entry.getContent() == null || entry.getContent().isBlank()) continue;
                 if (entry.getId() == null) entry.setId(Memory.generateId());
@@ -122,6 +127,38 @@ public class MemoryService {
             }
         }
         return written;
+    }
+
+    /** 批次内去重 — 同批次中语义相似度 > innerThreshold 的条目只保留第一条 */
+    private List<Memory> dedupWithinBatch(List<Memory> entries, double innerThreshold) {
+        if (entries == null || entries.size() <= 1) return entries;
+        List<Memory> result = new ArrayList<>();
+        for (Memory candidate : entries) {
+            if (candidate.getContent() == null || candidate.getContent().isBlank()) continue;
+            boolean duplicate = false;
+            for (Memory kept : result) {
+                // 同 user+scope+type 才比较；不同 scope 的内容不互斥
+                if (!Objects.equals(candidate.getUserId(), kept.getUserId())
+                    || !Objects.equals(candidate.getWorkspaceScope(), kept.getWorkspaceScope())
+                    || candidate.getType() != kept.getType()) continue;
+
+                float[] candEmb = candidate.getEmbeddingVector();
+                float[] keptEmb = kept.getEmbeddingVector();
+                if (candEmb != null && keptEmb != null && candEmb.length == keptEmb.length) {
+                    double sim = cosineSimilarity(candEmb, keptEmb);
+                    if (sim > innerThreshold) {
+                        log.debug("batchWrite inner dedup: discarding '{}' (sim={:.3f} vs '{}')",
+                            candidate.getContent().substring(0, Math.min(50, candidate.getContent().length())),
+                            sim,
+                            kept.getContent().substring(0, Math.min(50, kept.getContent().length())));
+                        duplicate = true;
+                        break;
+                    }
+                }
+            }
+            if (!duplicate) result.add(candidate);
+        }
+        return result;
     }
 
     public void archive(String memoryId) {
