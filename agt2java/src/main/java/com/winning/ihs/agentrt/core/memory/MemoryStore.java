@@ -12,9 +12,9 @@ public interface MemoryStore {
 
     void update(Memory memory);
 
-    Memory findById(Long id);
+    Memory findById(String id);
 
-    void deleteById(Long id);
+    void deleteById(String id);
 
     /** Pin 加载：IDENTITY + PREFERENCE */
     List<Memory> findPin(String userId, int limit);
@@ -66,10 +66,10 @@ public interface MemoryStore {
     int deleteExpiredArchived(int maxAgeDays);
 
     /** 归档单条 */
-    void archiveById(Long id);
+    void archiveById(String id);
 
     /** 更新访问时间 */
-    void touchAccessed(List<Long> ids);
+    void touchAccessed(List<String> ids);
 
     /** 查找无 embedding 的记录 */
     List<Memory> findNullEmbedding(int limit);

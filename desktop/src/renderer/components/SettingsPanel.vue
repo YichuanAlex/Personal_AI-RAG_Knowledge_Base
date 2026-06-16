@@ -21,8 +21,8 @@
           <button
             class="settings-page__radio-btn"
             :class="{ 'settings-page__radio-btn--active': currentMode === 'remote' }"
-            :disabled="switching"
-            @click="switchMode('remote')"
+            disabled
+            title="暂未开放"
           >
             远程
           </button>

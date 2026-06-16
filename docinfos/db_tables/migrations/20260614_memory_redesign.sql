@@ -5,12 +5,13 @@
 DROP TABLE IF EXISTS agentrt_memory_archive CASCADE;
 DROP TABLE IF EXISTS agentrt_memory CASCADE;
 
--- 2. 确保 pgvector 扩展
+-- 2. 确保 pgvector + pg_trgm 扩展（pg_trgm 为 hybrid search 的 similarity() 函数所需）
 CREATE EXTENSION IF NOT EXISTS vector;
+CREATE EXTENSION IF NOT EXISTS pg_trgm;
 
 -- 3. 创建新表
 CREATE TABLE agentrt_memory (
-    id              BIGSERIAL PRIMARY KEY,
+    id              VARCHAR(20) PRIMARY KEY,
     user_id         VARCHAR(64)  NOT NULL,
     workspace_scope VARCHAR(255) NOT NULL DEFAULT '',
     memory_type     VARCHAR(32)  NOT NULL,
