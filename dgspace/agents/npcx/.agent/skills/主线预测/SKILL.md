@@ -1,5 +1,5 @@
 ---
-name: zhuxian-yuce
+name: 主线预测
 description: 主线预测——MSPA-V1（八维）与 MSPA-V2（六维）双版本并行，计算当日主导主线 Score_T、Grade、持续性及次日 Score_T+1。用户问今天主线、明天炒什么、V1/V2对比时使用。找龙一→主线龙一；买龙二→主线龙二。
 ---
 

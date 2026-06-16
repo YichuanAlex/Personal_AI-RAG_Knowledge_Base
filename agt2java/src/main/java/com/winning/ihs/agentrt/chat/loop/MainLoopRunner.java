@@ -34,7 +34,7 @@ public class MainLoopRunner {
         return AbortControl.isAbortRequested(sessionId);
     }
 
-    /** 保持外部 API 兼容：PromptService 调用 */
+    /** 保持外部 API 兼容：ChatService 调用 */
     public static void clearAbortRequest(String sessionId) {
         AbortControl.clearAbortRequest(sessionId);
     }

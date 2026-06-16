@@ -1,21 +1,55 @@
 package com.winning.ihs.agentrt.base.model;
 
+import com.winning.ihs.agentrt.base.convert.Char19TimestampConverter;
+import jakarta.persistence.*;
+
 /**
  * 执行器实例心跳 — agentrt_job_instance。
  */
+@Entity
+@Table(name = "agentrt_job_instance")
 public class JobInstance {
+
+    @Id
+    @Column(name = "instance_id", nullable = false, length = 128)
     private String instanceId;
+
+    @Column(length = 128)
     private String host;
+
+    @Column
     private Integer port;
+
+    @Column(length = 32)
     private String version;
+
+    @Column(name = "agent_codes_json", columnDefinition = "TEXT")
     private String agentCodesJson;
+
+    @Column(name = "handler_list_json", columnDefinition = "TEXT")
     private String handlerListJson;
+
+    @Column(name = "active_jobs", nullable = false)
     private int activeJobs;
+
+    @Column(name = "active_sessions", nullable = false)
     private int activeSessions;
+
+    @Column(name = "load_pct", nullable = false)
     private int loadPct;
+
+    @Column(nullable = false, length = 16)
     private String status;
+
+    @Convert(converter = Char19TimestampConverter.class)
+    @Column(name = "lease_until", nullable = false, columnDefinition = "CHAR(19)")
     private long leaseUntil;
+
+    @Convert(converter = Char19TimestampConverter.class)
+    @Column(name = "updated_at", nullable = false, columnDefinition = "CHAR(19)")
     private long updatedAt;
+
+    public JobInstance() { }
 
     public String getInstanceId() { return instanceId; }
     public void setInstanceId(String instanceId) { this.instanceId = instanceId; }

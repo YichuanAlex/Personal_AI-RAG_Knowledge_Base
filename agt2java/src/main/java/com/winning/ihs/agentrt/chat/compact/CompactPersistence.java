@@ -20,8 +20,11 @@ public class CompactPersistence {
     private static final Logger log = LoggerFactory.getLogger(CompactPersistence.class);
     private static final ObjectMapper JSON = new ObjectMapper();
 
-    /** 同步保存：写入 DB（INSERT or UPDATE） */
+    /** 同步保存：写入 DB（INSERT or UPDATE）；standalone 无 DB 时仅依赖内存缓存 */
     public void save(String sessionId, CompactContext ctx) {
+        if (MapperHolder.INSTANCE == null || MapperHolder.INSTANCE.compactMapper == null) {
+            return;
+        }
         try {
             Compact existing = MapperHolder.INSTANCE.compactMapper.selectBySessionId(sessionId);
             Compact row = toRow(sessionId, ctx);
@@ -46,6 +49,9 @@ public class CompactPersistence {
 
     /** 从 DB 加载：反序列化 compact_data JSON → CompactContext */
     public CompactContext load(String sessionId) {
+        if (MapperHolder.INSTANCE == null || MapperHolder.INSTANCE.compactMapper == null) {
+            return null;
+        }
         try {
             Compact row = MapperHolder.INSTANCE.compactMapper.selectBySessionId(sessionId);
             if (row == null) return null;
@@ -64,6 +70,9 @@ public class CompactPersistence {
 
     /** 删除会话的压缩上下文行 */
     public void delete(String sessionId) {
+        if (MapperHolder.INSTANCE == null || MapperHolder.INSTANCE.compactMapper == null) {
+            return;
+        }
         try {
             MapperHolder.INSTANCE.compactMapper.deleteBySessionId(sessionId);
         } catch (Exception e) {

@@ -2,7 +2,7 @@ package com.winning.ihs.agentrt.chat.orchest;
 
 import com.winning.ihs.agentrt.base.utils.Bus;
 import com.winning.ihs.agentrt.base.utils.GlobalBus;
-import com.winning.ihs.agentrt.chat.core.PromptService;
+import com.winning.ihs.agentrt.chat.service.ChatService;
 import com.winning.ihs.agentrt.chat.loop.LoopStateHelper;
 import com.winning.ihs.agentrt.base.model.MessagePart;
 import com.winning.ihs.agentrt.chat.loop.TodoTurnGuard;
@@ -280,7 +280,9 @@ public final class TodoOrchestrator {
 
     // ===== 核心编排循环 =====
 
-    private static final ScheduledExecutorService executor = Executors.newScheduledThreadPool(2, r -> {
+    private static final int ORCHESTRATOR_POOL_SIZE = 5;
+
+    private static final ScheduledExecutorService executor = Executors.newScheduledThreadPool(ORCHESTRATOR_POOL_SIZE, r -> {
         Thread t = new Thread(r, "todo-orchestrator");
         t.setDaemon(true);
         return t;
@@ -331,7 +333,7 @@ public final class TodoOrchestrator {
         // 3. 提交执行
         String agent = intent != null && intent.getAgent() != null ? intent.getAgent() : "";
         try {
-            PromptService.INSTANCE.promptSyntheticUser(sessionId, executionPrompt, agent, null, null);
+            ChatService.INSTANCE.promptSyntheticUser(sessionId, executionPrompt, agent, null, null);
         } catch (Exception e) {
             reason = "execute_failed: " + e.getMessage();
             finishOrchestrator(false, reason);

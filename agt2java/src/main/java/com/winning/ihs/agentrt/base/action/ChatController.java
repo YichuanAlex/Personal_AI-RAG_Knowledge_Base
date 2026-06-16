@@ -30,7 +30,7 @@ import com.winning.ihs.agentrt.chat.dispatch.CommandResult;
 import com.winning.ihs.agentrt.chat.dispatch.PromptCommand;
 import com.winning.ihs.agentrt.chat.dispatch.PromptShell;
 import com.winning.ihs.agentrt.chat.dispatch.ShellResult;
-import com.winning.ihs.agentrt.chat.core.PromptService;
+import com.winning.ihs.agentrt.chat.service.ChatService;
 import com.winning.ihs.agentrt.chat.loop.ToolCallExecutor;
 import com.winning.ihs.agentrt.chat.input.CommandInput;
 import com.winning.ihs.agentrt.chat.input.ShellInput;
@@ -65,7 +65,7 @@ public class ChatController {
         try {
             String agent = request.getAgent();
             String resolvedModelId = PromptRequestResolver.resolveModelId(request);
-            ChatMessage response = PromptService.INSTANCE.prompt(sessionID, request.getContent(), agent, resolvedModelId);
+            ChatMessage response = ChatService.INSTANCE.prompt(sessionID, request.getContent(), agent, resolvedModelId);
             if (response == null) {
                 return Result.error("No response generated");
             }
@@ -107,7 +107,7 @@ public class ChatController {
             try {
                 String agent = request.getAgent();
                 String resolvedModelId = PromptRequestResolver.resolveModelId(request);
-                ChatMessage response = PromptService.INSTANCE.prompt(sessionID, request.getContent(), agent, resolvedModelId);
+                ChatMessage response = ChatService.INSTANCE.prompt(sessionID, request.getContent(), agent, resolvedModelId);
                 String content = response != null ? response.getParts().stream()
                         .filter(p -> p.getType() == MsgPartType.TEXT)
                         .map(p -> p.getText())
@@ -142,7 +142,7 @@ public class ChatController {
         executor.submit(() -> runWithRequestContext(sessionID, capturedUserId, capturedProviderId, () ->
                 InstanceContext.run(workspaceDir, () -> {
             try {
-                PromptService.INSTANCE.prompt(sessionID, request.getContent(), request.getAgent(), resolvedModelId, request.getSystem());
+                ChatService.INSTANCE.prompt(sessionID, request.getContent(), request.getAgent(), resolvedModelId, request.getSystem());
                 // prompt.complete / prompt.error are already broadcast by MainLoopRunner's finally block;
                 // no need to broadcast a duplicate prompt_complete here.
             } catch (Exception e) {
@@ -182,7 +182,7 @@ public class ChatController {
             executor.submit(() -> runWithRequestContext(sessionID, capturedUserId, capturedProviderId, () ->
                     InstanceContext.run(workspaceDir, () -> {
                 try {
-                    PromptService.INSTANCE.promptSyntheticUser(
+                    ChatService.INSTANCE.promptSyntheticUser(
                             sessionID, enrichedContent, request.getAgent(), resolvedModelId, request.getSystem());
                     // prompt.complete / prompt.error are already broadcast by MainLoopRunner's finally block.
                 } catch (Exception e) {
@@ -435,8 +435,8 @@ public class ChatController {
      */
     @PostMapping("/abort")
     public Result<Boolean> abortSession(@PathVariable String sessionID) {
-        if (PromptService.INSTANCE != null) {
-            PromptService.INSTANCE.requestAbort(sessionID);
+        if (ChatService.INSTANCE != null) {
+            ChatService.INSTANCE.requestAbort(sessionID);
         } else {
             SessionStateTracker.INSTANCE.finish(sessionID);
         }

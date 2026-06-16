@@ -1,5 +1,7 @@
 package com.winning.ihs.agentrt.auto.configure;
 
+import com.winning.ihs.agentrt.base.mybatis.Char19TimestampTypeHandler;
+import com.winning.ihs.agentrt.base.mybatis.TimestamptzInstantTypeHandler;
 import org.apache.ibatis.session.Configuration;
 import org.apache.ibatis.session.SqlSessionFactory;
 import org.mybatis.spring.SqlSessionFactoryBean;
@@ -35,6 +37,8 @@ public class AgentRTMyBatisConfiguration {
 
         Configuration configuration = new Configuration();
         configuration.setMapUnderscoreToCamelCase(mybatis.isMapUnderscoreToCamelCase());
+        configuration.getTypeHandlerRegistry().register(new Char19TimestampTypeHandler());
+        configuration.getTypeHandlerRegistry().register(new TimestamptzInstantTypeHandler());
 
         SqlSessionFactoryBean factory = new SqlSessionFactoryBean();
         factory.setDataSource(dataSource);

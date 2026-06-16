@@ -1,7 +1,10 @@
 package com.winning.ihs.agentrt.tools.mcp;
 
+import com.winning.ihs.agentrt.chat.tools.McpAgentScope;
+import com.winning.ihs.agentrt.core.agents.AgentInfo;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.mcpsdk.McpClientService;
+import com.winning.ihs.agentrt.core.mcpsdk.McpToolInfo;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.tool.annotation.Tool;
@@ -39,6 +42,14 @@ public class McpHelpTool {
         }
         if (McpClientService.INSTANCE == null) {
             return "Error: MCP client service not initialized.";
+        }
+        AgentInfo agent = McpAgentScope.resolveCurrentAgent();
+        McpToolInfo matched = McpClientService.INSTANCE.findTool(tool_key).orElse(null);
+        if (matched == null) {
+            return "Error: MCP tool '" + tool_key + "' not found. Use tool_search first.";
+        }
+        if (!McpAgentScope.isToolAllowed(agent, matched)) {
+            return McpAgentScope.deniedToolMessage(agent, tool_key, matched.clientName());
         }
         return McpClientService.INSTANCE.help(tool_key);
     }

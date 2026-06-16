@@ -10,9 +10,9 @@ import com.winning.ihs.agentrt.core.agents.AgentInfo;
 import com.winning.ihs.agentrt.core.agents.AgentResourceAllow;
 import com.winning.ihs.agentrt.core.avatar.AvatarHelper;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
-import com.winning.ihs.agentrt.chat.core.PromptTemplate;
-import com.winning.ihs.agentrt.chat.core.ToolResolver;
-import com.winning.ihs.agentrt.chat.core.PromptService;
+import com.winning.ihs.agentrt.chat.service.ChatTemplate;
+import com.winning.ihs.agentrt.chat.tools.ToolResolver;
+import com.winning.ihs.agentrt.chat.service.ChatService;
 import com.winning.ihs.agentrt.chat.input.RunMainTurnInput;
 import com.winning.ihs.agentrt.sess.content.PlanTransitionStore;
 import com.winning.ihs.agentrt.msg.core.ChatMessage;
@@ -27,13 +27,13 @@ import org.springframework.ai.tool.ToolCallback;
 import java.util.*;
 
 /**
- * 智能体轮次准备 — 解析 agent、构建 PromptTemplate、配置工具白名单、注入切换提醒。
+ * 智能体轮次准备 — 解析 agent、构建 ChatTemplate、配置工具白名单、注入切换提醒。
  */
 public class AgentTurnSetup {
     private static final Logger log = LoggerFactory.getLogger(AgentTurnSetup.class);
 
     /** 智能体解析结果 */
-    public record AgentSetupResult(AgentInfo agent, PromptTemplate template,
+    public record AgentSetupResult(AgentInfo agent, ChatTemplate template,
                                    List<ToolCallback> toolCallbacks) {}
 
     /** 解析 agent + 构建 template + 解析工具，返回完整准备结果 */
@@ -48,21 +48,21 @@ public class AgentTurnSetup {
                 AvatarHelper.isAvatar(agent),
                 RequestCtx.currentUserId());
 
-        PromptTemplate template = getPromptTemplate(agentName, agent, sessionId);
+        ChatTemplate template = getChatTemplate(agentName, agent, sessionId);
         List<ToolCallback> toolCallbacks = ToolResolver.resolveToolCallbacks(
-                agent, template, PromptService.INSTANCE.getBuiltinToolCallbacks());
+                agent, template, ChatService.INSTANCE.getBuiltinToolCallbacks());
         return new AgentSetupResult(agent, template, toolCallbacks);
     }
 
-    /** 构建 PromptTemplate — 仅承载 agent 名、mode、工具白名单；身份 prompt 走 AgentInfo.getPrompt()。 */
-    static PromptTemplate getPromptTemplate(String agentName, AgentInfo agentInfo, String sessionId) {
+    /** 构建 ChatTemplate — 仅承载 agent 名、mode、工具白名单；身份 prompt 走 AgentInfo.getPrompt()。 */
+    static ChatTemplate getChatTemplate(String agentName, AgentInfo agentInfo, String sessionId) {
         if (agentInfo == null) {
             agentInfo = AgentService.INSTANCE.getAgent(agentName);
         }
         if (agentInfo == null) {
-            return PromptTemplate.defaultAsk();
+            return ChatTemplate.defaultAsk();
         }
-        PromptTemplate template = new PromptTemplate();
+        ChatTemplate template = new ChatTemplate();
         template.setAgentName(agentInfo.getName() != null ? agentInfo.getName() : agentName);
         String mode = agentInfo.getMode();
         template.setMode(mode != null && !mode.isBlank() ? mode : "primary");
@@ -70,8 +70,8 @@ public class AgentTurnSetup {
         return template;
     }
 
-    /** 智能体工具白名单同步到 PromptTemplate.enabledTools */
-    static void applyAgentToolAllowList(PromptTemplate template, AgentInfo agentInfo, String sessionId) {
+    /** 智能体工具白名单同步到 ChatTemplate.enabledTools */
+    static void applyAgentToolAllowList(ChatTemplate template, AgentInfo agentInfo, String sessionId) {
         if (template == null || agentInfo == null || agentInfo.getTools() == null) {
             return;
         }

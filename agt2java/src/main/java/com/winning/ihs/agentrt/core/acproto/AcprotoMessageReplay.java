@@ -6,7 +6,7 @@ import org.slf4j.LoggerFactory;
 import com.winning.ihs.agentrt.base.server.SseEventBus;
 
 import java.util.List;
-import java.util.Map;;
+import java.util.Map;
 import com.winning.ihs.agentrt.base.model.MessagePart;
 
 

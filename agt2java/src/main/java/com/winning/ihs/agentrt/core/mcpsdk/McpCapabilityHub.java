@@ -10,8 +10,12 @@ import io.modelcontextprotocol.client.McpSyncClient;
 import io.modelcontextprotocol.spec.McpSchema;
 
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
 /**
@@ -26,6 +30,9 @@ class McpCapabilityHub {
     private final Map<String, McpSyncClient> clients;
     private final Map<String, String> statusMap;
     private final McpReconnectManager reconnectManager;
+    /** 按 server 缓存 ToolCallback 列表，避免每轮 resolve 重复 listTools RPC。 */
+    private final ConcurrentHashMap<String, List<org.springframework.ai.tool.ToolCallback>> toolCallbacksByServer =
+            new ConcurrentHashMap<>();
 
     McpCapabilityHub(Map<String, McpSyncClient> clients, Map<String, String> statusMap,
                       McpReconnectManager reconnectManager) {
@@ -98,24 +105,83 @@ class McpCapabilityHub {
         return allResources;
     }
 
-    /** 获取所有工具的 Spring AI ToolCallback 包装 — 用于注入到 AI 模型工具列表 */
-    List<org.springframework.ai.tool.ToolCallback> getToolCallbacks() {
-        List<org.springframework.ai.tool.ToolCallback> result = new ArrayList<>();
-        for (Map.Entry<String, McpSyncClient> entry : clients.entrySet()) {
-            String name = entry.getKey();
-            if ("connected".equals(statusMap.get(name))) {
-                try {
-                    for (McpSchema.Tool tool : entry.getValue().listTools().tools()) {
-                        String rtName = sanitize(name) + "_" + sanitize(tool.name());
-                        result.add(new McpToolCallback(name, entry.getValue(), tool, rtName,
-                                clients, reconnectManager::handleRuntimeDisconnect));
-                    }
-                } catch (Exception e) {
-                    log.warn("Failed to get tools for MCP client {}: {}", name, e.getMessage());
-                }
+    /** 统计指定 server 的工具数量（优先读缓存，无缓存时单次 listTools 并写入缓存）。 */
+    int countToolsForServers(Collection<String> serverNames) {
+        if (serverNames == null || serverNames.isEmpty()) {
+            return 0;
+        }
+        int total = 0;
+        for (String server : serverNames) {
+            if (server == null || server.isBlank()) {
+                continue;
             }
+            total += cachedToolsForServer(server).size();
+        }
+        return total;
+    }
+
+    /** 获取指定 server 的工具 Spring AI ToolCallback 包装 — 按 server 聚合，带缓存。 */
+    List<org.springframework.ai.tool.ToolCallback> getToolCallbacksForServers(Collection<String> serverNames) {
+        if (serverNames == null || serverNames.isEmpty()) {
+            return List.of();
+        }
+        List<org.springframework.ai.tool.ToolCallback> result = new ArrayList<>();
+        for (String server : serverNames) {
+            if (server == null || server.isBlank()) {
+                continue;
+            }
+            result.addAll(cachedToolsForServer(server));
         }
         return result;
+    }
+
+    void invalidateToolCache(String serverName) {
+        if (serverName != null && !serverName.isBlank()) {
+            toolCallbacksByServer.remove(serverName);
+        }
+    }
+
+    void invalidateAllToolCaches() {
+        toolCallbacksByServer.clear();
+    }
+
+    private List<org.springframework.ai.tool.ToolCallback> cachedToolsForServer(String serverName) {
+        if (!"connected".equals(statusMap.get(serverName))) {
+            toolCallbacksByServer.remove(serverName);
+            return List.of();
+        }
+        return toolCallbacksByServer.computeIfAbsent(serverName, this::loadToolCallbacksForServer);
+    }
+
+    private List<org.springframework.ai.tool.ToolCallback> loadToolCallbacksForServer(String name) {
+        if (!"connected".equals(statusMap.get(name))) {
+            return List.of();
+        }
+        McpSyncClient client = clients.get(name);
+        if (client == null) {
+            return List.of();
+        }
+        List<org.springframework.ai.tool.ToolCallback> result = new ArrayList<>();
+        try {
+            for (McpSchema.Tool tool : client.listTools().tools()) {
+                String rtName = sanitize(name) + "_" + sanitize(tool.name());
+                result.add(new McpToolCallback(name, client, tool, rtName,
+                        clients, reconnectManager::handleRuntimeDisconnect));
+            }
+        } catch (Exception e) {
+            log.warn("Failed to get tools for MCP client {}: {}", name, e.getMessage());
+        }
+        return List.copyOf(result);
+    }
+
+    /** 获取所有已连接 server 的工具（走 per-server 缓存）。 */
+    List<org.springframework.ai.tool.ToolCallback> getToolCallbacks() {
+        return getToolCallbacksForServers(listClientNames());
+    }
+
+    /** 列出所有已注册客户端名（无 RPC，仅供 server 名解析）。 */
+    List<String> listClientNames() {
+        return new ArrayList<>(clients.keySet());
     }
 
     /** 列出所有客户端的完整状态信息 — 包含工具/提示/资源名称列表 */

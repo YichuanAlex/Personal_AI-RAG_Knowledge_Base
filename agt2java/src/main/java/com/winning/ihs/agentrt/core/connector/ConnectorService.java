@@ -8,7 +8,6 @@ import com.winning.ihs.agentrt.core.bundle.BundleScopeService;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.mcpsdk.McpClientInfo;
 import com.winning.ihs.agentrt.core.mcpsdk.McpClientService;
-import com.winning.ihs.agentrt.core.mcpsdk.McpToolKeys;
 import com.winning.ihs.agentrt.rest.loader.RestConnectorCatalog;
 import com.winning.ihs.agentrt.rest.loader.RestToolService;
 import com.winning.ihs.agentrt.rest.loader.SessionRestAuthContext;
@@ -195,46 +194,43 @@ public final class ConnectorService {
     }
 
     private static Set<String> collectMcpCandidates(AgentInfo agent) {
+        Set<String> scoped = resolveAgentMcpScope(agent);
         Set<String> candidates = new LinkedHashSet<>();
         McpPolicy mcp = agent.getMcp();
-        if (mcp.getAllow() != null) {
-            candidates.addAll(mcp.getAllow().keySet());
-        }
-        if (mcp.getDeny() != null) {
-            candidates.addAll(mcp.getDeny().keySet());
-        }
-        if (mcp.getAsk() != null) {
-            candidates.addAll(mcp.getAsk().keySet());
-        }
-        candidates.remove("*");
-        if (mcp.getAllow() != null && mcp.getAllow().containsKey("*")) {
-            candidates.addAll(AgentRTProp.INSTANCE.getMcp().keySet());
-            if (McpClientService.INSTANCE != null) {
-                for (McpClientInfo client : McpClientService.INSTANCE.listClients()) {
-                    if (client != null && client.name != null) {
-                        candidates.add(client.name);
-                    }
-                }
+        boolean wildcardAllow = mcp.getAllow() != null && mcp.getAllow().containsKey("*");
+        if (wildcardAllow) {
+            candidates.addAll(scoped);
+        } else {
+            if (mcp.getAllow() != null) {
+                candidates.addAll(mcp.getAllow().keySet());
             }
-        }
-        candidates.addAll(BuiltinMcpIds.ALL.stream()
-                .filter(id -> AgentRTProp.INSTANCE.getMcp().containsKey(id))
-                .toList());
-        if (BundleScopeService.INSTANCE != null && BundleRuntime.isDgSpaceEnabled()) {
-            Set<String> scoped = BundleScopeService.INSTANCE.getCurrentMcpServerNames();
+            if (mcp.getDeny() != null) {
+                candidates.addAll(mcp.getDeny().keySet());
+            }
+            if (mcp.getAsk() != null) {
+                candidates.addAll(mcp.getAsk().keySet());
+            }
             if (!scoped.isEmpty()) {
                 candidates.retainAll(scoped);
             }
         }
+        candidates.remove("*");
         return candidates;
     }
 
+    private static Set<String> resolveAgentMcpScope(AgentInfo agent) {
+        if (BundleScopeService.INSTANCE == null || !BundleRuntime.isDgSpaceEnabled()) {
+            return Set.of();
+        }
+        return BundleScopeService.INSTANCE.getBundleForAgent(agent).mcpServerNames();
+    }
+
     static boolean isBoundMcpServer(AgentInfo agent, String serverName) {
-        if (agent == null || serverName == null || serverName.isBlank() || agent.getMcp() == null) {
+        if (!AgentResourceAllow.isAllowedMcpServer(agent, serverName)) {
             return false;
         }
-        String probe = McpToolKeys.runtimePrefix(serverName) + "probe";
-        return AgentResourceAllow.actionForMcpTool(agent, probe) != AgentResourceAllow.Action.DENY;
+        Set<String> scoped = resolveAgentMcpScope(agent);
+        return scoped.isEmpty() || scoped.contains(serverName);
     }
 
     private static String resolveMcpStatus(String serverId, McpClientInfo client, String sessionId) {

@@ -7,7 +7,7 @@ import com.winning.ihs.agentrt.base.model.MessagePart;
 import com.winning.ihs.agentrt.base.service.MessageService;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.provider.ChatModelFactory;
-import com.winning.ihs.agentrt.chat.core.PromptService;
+import com.winning.ihs.agentrt.chat.service.ChatService;
 import com.winning.ihs.agentrt.sess.content.PlanTransitionStore;
 import com.winning.ihs.agentrt.tools.base.ContextHolder;
 import com.winning.ihs.agentrt.msg.core.ChatMessage;
@@ -100,7 +100,7 @@ public class PlanEnterTool {
                 Thread.sleep(300);
             } catch (InterruptedException ignored) {}
             try {
-                PromptService.INSTANCE.promptSyntheticUser(sessionID, switchText, agent, modelId, null);
+                ChatService.INSTANCE.promptSyntheticUser(sessionID, switchText, agent, modelId, null);
             } catch (Exception e) {
                 log.error("Auto-switch failed: sessionID={}, agent={}", sessionID, agent, e);
             }

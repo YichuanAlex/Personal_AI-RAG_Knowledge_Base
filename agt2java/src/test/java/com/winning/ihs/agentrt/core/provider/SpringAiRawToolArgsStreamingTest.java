@@ -36,7 +36,7 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /**
  * 原生 Spring AI 实证测试：
- * 不经过本项目 PromptService/Session/GlobalBus 封装链路，
+ * 不经过本项目 ChatService/Session/GlobalBus 封装链路，
  * 直接观察 ChatModel.stream() 返回的 tool-call 参数形态。
  *
  * <p>实测结论（DashScope compatible-mode，2026-05-22）：

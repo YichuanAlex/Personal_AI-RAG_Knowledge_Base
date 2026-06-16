@@ -2,12 +2,14 @@ package com.winning.ihs.agentrt.chat.loop;
 
 import com.winning.ihs.agentrt.base.model.MessagePart;
 import com.winning.ihs.agentrt.base.service.MessageService;
-import com.winning.ihs.agentrt.base.utils.Identifier;
 import com.winning.ihs.agentrt.chat.compact.CompactService;
 import com.winning.ihs.agentrt.chat.compact.ErrorClassification;
 import com.winning.ihs.agentrt.chat.compact.ErrorClassifier;
 import com.winning.ihs.agentrt.chat.compact.EntryPoint;
 import com.winning.ihs.agentrt.chat.compact.PipelineResult;
+import com.winning.ihs.agentrt.chat.plugin.PhaseRunResult;
+import com.winning.ihs.agentrt.chat.plugin.TurnExtensionCoordinator;
+import com.winning.ihs.agentrt.chat.plugin.TurnPhase;
 import com.winning.ihs.agentrt.chat.handler.AfterLoopHandler;
 import com.winning.ihs.agentrt.chat.handler.AfterLoopResult;
 import com.winning.ihs.agentrt.chat.handler.RetryHandler;
@@ -15,10 +17,7 @@ import com.winning.ihs.agentrt.chat.handler.StreamDispatch;
 import com.winning.ihs.agentrt.chat.handler.DispatchResult;
 import com.winning.ihs.agentrt.chat.input.SessionProcessInput;
 import com.winning.ihs.agentrt.chat.state.ProcessorContext;
-import com.winning.ihs.agentrt.chat.orchest.PlanExitCoordinator;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
-import com.winning.ihs.agentrt.sess.content.ExecutionIntent;
-import com.winning.ihs.agentrt.sess.content.PlanTransitionStore;
 import com.winning.ihs.agentrt.msg.convert.MessageConverter;
 import com.winning.ihs.agentrt.msg.core.ChatMessage;
 import com.winning.ihs.agentrt.msg.core.ChatMsgType;
@@ -42,8 +41,7 @@ import java.util.List;
 /**
  * 会话处理器 — 对应 TS session/prompt/one/SessionProcessor.ts 1:1。
  *
- * 工具调用执行已分离到 ToolCallExecutor。
- * 执行期 nudge 和批量执行逻辑已移除——前端编排器驱动 todo 状态推进。
+ * 领域守卫通过 {@link TurnExtensionCoordinator} 注册扩展接入，核心类仅保留推理循环骨架。
  */
 public class SessionProcessor {
 
@@ -58,6 +56,9 @@ public class SessionProcessor {
         String sessionId = input.sessionId;
 
         StreamDispatch streamDispatch = new StreamDispatch();
+        String userText = latestUserText(sessionId);
+        String agentName = ctx.getAssistantMessage().getInfo().getAgent();
+        TurnExtensionCoordinator.runPreflight(ctx, input, agentName, userText);
 
         while (true) {
             try {
@@ -99,38 +100,20 @@ public class SessionProcessor {
                         ctx.getAssistantMessage().getInfo().setFinish("aborted");
                         return AfterLoopHandler.run(ctx);
                     }
-                    // 工具轮次结束后继续主循环：不在此处写 tool-calls，避免 SSE 在仍 busy 时
-                    // 以 tool-calls 终态误导前端编排器；终态由下一轮 stream 的 StepFinishHandler 写入。
                     if (suspended) {
                         ctx.setSuspended(true);
                         return AfterLoopResult.SUSPEND;
                     }
-                    String currentAgent = ctx.getAssistantMessage().getInfo().getAgent();
-                    // build + 自动执行意图：todo_add 成功后立即收束，由 OrchestratorAutoStart 在 prompt.complete 后启动，
-                    // 避免模型在同一轮口头宣称“全部已完成”。
-                    if (!PlanTurnGuard.isPlanAgent(currentAgent)
-                            && PlanTurnGuard.hasSuccessfulTodoWrite(ctx.getAssistantMessage())
-                            && !TodoTurnGuard.hasSuccessfulOrchestratorStart(ctx.getAssistantMessage())
-                            && ExecutionIntent.getUnconsumedAutoIntent(sessionId) != null) {
-                        appendAutoExecuteHandoffTextIfMissing(ctx);
-                        ctx.getAssistantMessage().getInfo().setFinish("end-turn");
-                        return AfterLoopHandler.run(ctx);
+
+                    PhaseRunResult afterTools = TurnExtensionCoordinator.runPhase(
+                            TurnPhase.AFTER_TOOL_CALLS, ctx, input, agentName, userText);
+                    if (afterTools instanceof PhaseRunResult.Done done) {
+                        return done.result();
                     }
-                    // 手动进入 Plan（无 originAgent）时，todo_add 成功后应立即收束本轮并等待用户下一步，
-                    // 避免模型在同一轮反复追加 todo_add 导致“规划停不下来”。
-                    if (PlanTurnGuard.isPlanAgent(currentAgent)
-                            && PlanTurnGuard.hasSuccessfulTodoWrite(ctx.getAssistantMessage())) {
-                        String rememberedOriginAgent = PlanTransitionStore.peekOriginAgent(sessionId);
-                        boolean enteredViaPlanEnter = rememberedOriginAgent != null && !rememberedOriginAgent.isBlank();
-                        if (!enteredViaPlanEnter) {
-                            appendPlanTodoSummaryTextIfMissing(ctx);
-                            ctx.getAssistantMessage().getInfo().setFinish("end-turn");
-                            return AfterLoopHandler.run(ctx);
-                        }
+                    if (afterTools instanceof PhaseRunResult.Retry) {
+                        continue;
                     }
 
-                    // POST_CHECK: 工具执行后主动检测上下文是否溢出，
-                    // 在下一轮 LLM 调用前预防性压缩，避免 400 Bad Request
                     if (AgentRTProp.INSTANCE.getCompaction().isUsePipeline()) {
                         try {
                             List<ChatMessage> currentMsgs =
@@ -145,8 +128,6 @@ public class SessionProcessor {
                                 if (postResult != null && !postResult.isFatal()) {
                                     log.info("[POST_CHECK] Context compressed successfully, session={}", sessionId);
                                     ctx.resetForNextIteration();
-                                    // 压缩结果已写入 CompactService，必须重建本轮 aiMessages，
-                                    // 否则后续迭代仍发送压缩前的旧上下文，压缩对当次推理无效
                                     aiMessages = rebuildAiMessagesAfterCompaction(aiMessages, sessionId, ctx);
                                 } else {
                                     log.warn("[POST_CHECK] Context compression failed, session={}", sessionId);
@@ -164,53 +145,19 @@ public class SessionProcessor {
                     continue;
                 }
 
-                // Plan 模式：禁止以纯文本长文收束，必须 todo_add 待办列表
-                String agentName = ctx.getAssistantMessage().getInfo().getAgent();
-                String userText = latestUserText(sessionId);
-                String rememberedOriginAgent = PlanTransitionStore.peekOriginAgent(sessionId);
-                boolean enteredViaPlanEnter = rememberedOriginAgent != null && !rememberedOriginAgent.isBlank();
-                if (PlanTurnGuard.isPlanAgent(agentName)
-                        && PlanTurnGuard.shouldNudgeForTodoWrite(
-                        sessionId, agentName, userText, ctx.getAssistantMessage(), ctx.isSuspended(),
-                        ctx.getPlanTodoNudgeCount())) {
-                    String lang = AgentRTProp.INSTANCE.getLanguage() == null ? "en" : AgentRTProp.INSTANCE.getLanguage();
-                    ctx.incrementPlanTodoNudgeCount();
-                    ctx.setNudgeMessage(new SystemMessage(PlanTurnGuard.todoDeliverableReminder(lang)));
-                    continue;
+                PhaseRunResult beforeEnd = TurnExtensionCoordinator.runPhase(
+                        TurnPhase.BEFORE_END_TURN, ctx, input, agentName, userText);
+                if (beforeEnd instanceof PhaseRunResult.Done done) {
+                    return done.result();
                 }
-                if (enteredViaPlanEnter
-                        && PlanTurnGuard.isPlanAgent(agentName)
-                        && !PlanTurnGuard.hasSuccessfulTodoWrite(ctx.getAssistantMessage())
-                        && !PlanTurnGuard.isConversationalOnly(userText)
-                        && PlanTurnGuard.applyPlanEnterTodoFallback(sessionId)) {
-                    String enterRequest = PlanTransitionStore.peekEnterRequest(sessionId);
-                    log.info("Plan enter todo fallback wrote todos for session {}", sessionId);
-                    if (PlanTurnGuard.isExplicitPlanExitRequest(enterRequest)
-                            && PlanExitCoordinator.prepareAutoExit(sessionId)) {
-                        log.info("Plan enter todo fallback auto plan_exit prepared for session {}", sessionId);
-                        ctx.getAssistantMessage().getInfo().setFinish("end-turn");
-                        return AfterLoopHandler.run(ctx);
-                    }
-                    String lang = AgentRTProp.INSTANCE.getLanguage() == null ? "en" : AgentRTProp.INSTANCE.getLanguage();
-                    ctx.setNudgeMessage(new SystemMessage(
-                            PlanTurnGuard.planExitAfterTodoReminder(lang, enterRequest)));
+                if (beforeEnd instanceof PhaseRunResult.Retry) {
                     continue;
-                }
-                if (PlanTurnGuard.isPlanAgent(agentName)
-                        && !PlanTurnGuard.hasSuccessfulTodoWrite(ctx.getAssistantMessage())
-                        && !PlanTurnGuard.isConversationalOnly(userText)
-                        && PlanTurnGuard.applyTodoGenerationFallback(sessionId, userText)) {
-                    log.info("Plan todo generation fallback wrote todos for session {}", sessionId);
-                    appendPlanTodoSummaryTextIfMissing(ctx);
-                    ctx.getAssistantMessage().getInfo().setFinish("end-turn");
-                    return AfterLoopHandler.run(ctx);
                 }
 
                 ctx.getAssistantMessage().getInfo().setFinish("end-turn");
                 return AfterLoopHandler.run(ctx);
 
             } catch (Exception e) {
-                // PTL 错误优先拦截：路由到压缩管道 L5 紧急降级
                 if (AgentRTProp.INSTANCE.getCompaction().isUsePipeline()) {
                     String errMsg = e.getMessage() != null ? e.getMessage() : e.getClass().getName();
                     ErrorClassification cls = ErrorClassifier.classify(errMsg);
@@ -221,9 +168,8 @@ public class SessionProcessor {
                                 sessionId, currentMsgs, modelId, EntryPoint.PTL_ERROR);
                         if (result != null && !result.isFatal()) {
                             ctx.resetForNextIteration();
-                            // 同 POST_CHECK：重建 aiMessages，确保重试时发送压缩后的上下文
                             aiMessages = rebuildAiMessagesAfterCompaction(aiMessages, sessionId, ctx);
-                            continue; // 压缩成功，重试 LLM 调用
+                            continue;
                         }
                         log.warn("PTL L5 emergency failed for session {}, falling back to RetryHandler", sessionId);
                     }
@@ -236,14 +182,6 @@ public class SessionProcessor {
         }
     }
 
-    /**
-     * 压缩完成后重建本轮 AI 消息列表。
-     * <p>
-     * 保留原列表中的 system 消息（系统提示段 / 记忆预加载 / 周期提醒），
-     * 对话部分整体替换为 CompactService 压缩后的 LLM 视图（compactMessages + 新原始消息），
-     * 并排除当前进行中的 assistant 消息——它的工具结果由每轮迭代经
-     * MessageConverter.toToolResultMessages(ctx.getAssistantMessage()) 单独追加，避免重复。
-     */
     private static List<Message> rebuildAiMessagesAfterCompaction(List<Message> oldAiMessages,
                                                                   String sessionId,
                                                                   ProcessorContext ctx) {
@@ -286,63 +224,5 @@ public class SessionProcessor {
             return "";
         }
         return "";
-    }
-
-    /**
-     * 仅在本轮没有任何文本回复时，为 plan todo_add 结果补一条简短说明，
-     * 避免前端因隐藏 todo_add 卡片后出现“会话区空白”。
-     */
-    private static void appendAutoExecuteHandoffTextIfMissing(ProcessorContext ctx) {
-        if (ctx == null || ctx.getAssistantMessage() == null) return;
-        List<MessagePart> parts = ctx.getAssistantMessage().getParts();
-        if (parts != null) {
-            for (MessagePart part : parts) {
-                if (part != null
-                        && part.getType() == MsgPartType.TEXT
-                        && part.getText() != null
-                        && !part.getText().isBlank()) {
-                    return;
-                }
-            }
-        }
-
-        String sessionId = ctx.getAssistantMessage().getInfo().getSessionId();
-        String messageId = ctx.getAssistantMessage().getInfo().getId();
-        MessagePart summary = MessagePart.textPart(
-                Identifier.ascending("part"),
-                sessionId,
-                messageId,
-                "已创建待办，编排器将自动逐步执行。"
-        );
-        MessageService.INSTANCE.updatePart(summary);
-        ctx.emitPartUpdated(summary, null);
-        ctx.getAssistantMessage().getParts().add(summary);
-    }
-
-    private static void appendPlanTodoSummaryTextIfMissing(ProcessorContext ctx) {
-        if (ctx == null || ctx.getAssistantMessage() == null) return;
-        List<MessagePart> parts = ctx.getAssistantMessage().getParts();
-        if (parts != null) {
-            for (MessagePart part : parts) {
-                if (part != null
-                        && part.getType() == MsgPartType.TEXT
-                        && part.getText() != null
-                        && !part.getText().isBlank()) {
-                    return;
-                }
-            }
-        }
-
-        String sessionId = ctx.getAssistantMessage().getInfo().getSessionId();
-        String messageId = ctx.getAssistantMessage().getInfo().getId();
-        MessagePart summary = MessagePart.textPart(
-                Identifier.ascending("part"),
-                sessionId,
-                messageId,
-                "已创建待办列表，请在待办面板中确认并继续执行。"
-        );
-        MessageService.INSTANCE.updatePart(summary);
-        ctx.emitPartUpdated(summary, null);
-        ctx.getAssistantMessage().getParts().add(summary);
     }
 }
