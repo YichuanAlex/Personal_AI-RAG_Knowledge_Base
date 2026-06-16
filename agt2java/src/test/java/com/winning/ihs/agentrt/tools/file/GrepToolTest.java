@@ -102,6 +102,27 @@ class GrepToolTest {
     }
 
     @Nested
+    class LargeFileSkip {
+
+        @Test
+        void skipsOversizedFileAndStillFindsSmallMatches() throws IOException {
+            Path small = tempDir.resolve("small.txt");
+            Path large = tempDir.resolve("large.txt");
+            Files.writeString(small, "needle\n", StandardCharsets.UTF_8);
+            byte[] padding = new byte[(int) FsToolLimits.MAX_GREP_FILE_BYTES + 1024];
+            java.util.Arrays.fill(padding, (byte) 'x');
+            Files.write(large, padding);
+
+            Map<String, Object> result = grepTool.grep("needle", tempDir.toString(), null);
+
+            assertThat(result).doesNotContainKey("error");
+            String output = String.valueOf(result.get("output"));
+            assertThat(output).contains("needle");
+            assertThat(output).contains("Some paths were inaccessible and skipped");
+        }
+    }
+
+    @Nested
     class ToolDefinition {
 
         @Test

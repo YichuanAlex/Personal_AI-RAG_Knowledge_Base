@@ -2,7 +2,6 @@ package com.winning.ihs.agentrt.tools.file;
 
 import com.winning.ihs.agentrt.base.server.RequestCtx;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
-import com.winning.ihs.agentrt.core.gurad.DgSpacePathGuard;
 import com.winning.ihs.agentrt.core.dgspace.DgSpaceRuntimeContext;
 import com.winning.ihs.agentrt.core.dgspace.DgSpaceSpaceRef;
 import com.winning.ihs.agentrt.core.agents.AgentInfo;
@@ -188,6 +187,27 @@ class DgSpaceFsToolsTest {
         ReadTool tool = new ReadTool();
         Map<String, Object> result = tool.read("note.md", null);
         assertThat(result).containsEntry("content", "hello");
+    }
+
+    @Test
+    void grepIncludeMatchesNestedFilesByFileName() throws Exception {
+        Path sourceRoot = tempDir.resolve("src/main/java");
+        Path sourceFile = sourceRoot.resolve("com/example/Demo.java");
+        Files.createDirectories(sourceFile.getParent());
+        Files.writeString(sourceFile, "package com.example;\nclass Demo { ThreadLocal<String> ctx; }\n");
+
+        Map<String, Object> result = new GrepTool().grep(
+                "ThreadLocal",
+                sourceRoot.toString(),
+                "*.java");
+
+        assertThat(result).doesNotContainKey("error");
+        assertThat(result).containsEntry("title", "ThreadLocal");
+        assertThat(String.valueOf(result.get("output"))).contains("Demo.java");
+        assertThat(String.valueOf(result.get("output"))).contains("ThreadLocal");
+        @SuppressWarnings("unchecked")
+        Map<String, Object> metadata = (Map<String, Object>) result.get("metadata");
+        assertThat(metadata).containsEntry("matches", 1);
     }
 
     @Test

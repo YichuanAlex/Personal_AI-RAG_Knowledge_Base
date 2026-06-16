@@ -9,7 +9,6 @@ import com.winning.ihs.agentrt.tools.base.ToolInfo;
 import org.springframework.ai.tool.annotation.Tool;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.gurad.DgSpacePathGuard;
-import com.winning.ihs.agentrt.tools.file.DgSpaceFsPathHelper;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -24,30 +23,24 @@ import org.springframework.ai.tool.annotation.ToolParam;
 public class ReadTool {
 
     private static final String PROMPT_EN =
-            "Reads a file from the local filesystem. You can access any file directly by using this tool.\n" +
-            "Assume this tool is able to read all files on the machine. If the User provides a path to a file assume that path is valid. It is okay to read a file that does not exist; an error will be returned.\n\n" +
+            "Reads a file from the local filesystem within the current session's allowed roots.\n\n" +
             "Usage:\n" +
-            "- The filePath parameter must be an absolute path, not a relative path\n" +
-            "- By default, it reads up to 2000 lines starting from the beginning of the file\n" +
-            "- You can optionally specify a line offset and limit (especially handy for long files), but it's recommended to read the whole file by not providing these parameters\n" +
-            "- Any lines longer than 2000 characters will be truncated\n" +
-            "- Results are returned using cat -n format, with line numbers starting at 1\n" +
-            "- You have the capability to call multiple tools in a single response. It is always better to speculatively read multiple files as a batch that are potentially useful.\n" +
-            "- If you read a file that exists but has empty contents you will receive a system reminder warning in place of file contents.\n" +
-            "- You can read image files using this tool.";
+            "- Parameter `path`: absolute path, or relative path under the session workspace / materials root\n" +
+            "- Parameter `maxChars` (optional): maximum characters to return; default 10000. Longer files are truncated with `...(truncated)`\n" +
+            "- Files larger than 10MB cannot be read whole; use Grep or search with a smaller scope\n" +
+            "- Do NOT pass line offset/limit — this tool does not support them; use `maxChars` or Grep instead\n" +
+            "- Prefer batch read (via batch tool) when multiple files may be useful\n" +
+            "- Returns `{content, path, chars_read, truncated}` on success, or `{error}` on failure";
 
     private static final String PROMPT_ZH =
-            "从本地文件系统读取文件。你可以使用此工具直接访问任何文件。\n" +
-            "假定此工具能够读取机器上的所有文件。如果用户提供了文件路径，请假定该路径有效。读取不存在的文件时将返回错误信息。\n\n" +
+            "从当前会话允许的路径范围内读取文件。\n\n" +
             "使用说明：\n" +
-            "- filePath 参数必须是绝对路径，不能是相对路径\n" +
-            "- 默认从文件开头读取最多 2000 行\n" +
-            "- 可以指定行偏移量和限制（尤其适合大文件），但建议不提供这些参数以读取整个文件\n" +
-            "- 超过 2000 字符的行将被截断\n" +
-            "- 结果使用 cat -n 格式返回，行号从 1 开始\n" +
-            "- 你可以在单次响应中调用多个工具。批量读取可能有用的多个文件始终是更好的选择。\n" +
-            "- 如果读取的文件存在但内容为空，你将收到系统提醒警告而非文件内容。\n" +
-            "- 你可以使用此工具读取图片文件。";
+            "- 参数 `path`：绝对路径，或相对于会话工作区 / materials 根目录的相对路径\n" +
+            "- 参数 `maxChars`（可选）：最多返回的字符数，默认 10000；超出部分以 `...(truncated)` 截断\n" +
+            "- 超过 10MB 的文件无法整文件读取；请用 Grep 或缩小范围\n" +
+            "- 不要传行偏移/行数限制 — 本工具不支持；请用 `maxChars` 或 Grep\n" +
+            "- 可能需要多个文件时，优先用 batch 批量 read\n" +
+            "- 成功返回 `{content, path, chars_read, truncated}`，失败返回 `{error}`";
 
     /** 根据语言配置返回提示词 */
     public static String prompt() {
@@ -57,15 +50,31 @@ public class ReadTool {
     public ReadTool() { INSTANCE = this; }
     public static volatile ReadTool INSTANCE;
     private static final Logger log = LoggerFactory.getLogger(ReadTool.class);
+
     @Tool(name = "read", description = "Read file content from the filesystem")
     public Map<String, Object> read(
-            @ToolParam(description = "Absolute file path to read") String path,
+            @ToolParam(description = "File path (absolute or relative under workspace) to read") String path,
             @ToolParam(description = "Maximum number of characters to read, defaults to 10000", required = false) Integer maxChars) {
         log.info("=== Tool call: read === path={}", path);
+        if (path == null || path.isBlank()) {
+            return Map.of("error", "Path is required");
+        }
         try {
             Path target = DgSpaceFsPathHelper.resolveReadRoot(path);
+            if (!Files.isRegularFile(target)) {
+                return Map.of("error", "Not a file: " + path, "path", path);
+            }
+            long fileBytes = Files.size(target);
+            if (fileBytes > FsToolLimits.MAX_READ_FILE_BYTES) {
+                return Map.of(
+                        "error",
+                        "File too large to read (max " + (FsToolLimits.MAX_READ_FILE_BYTES / 1024 / 1024) + "MB); use Grep or a narrower read",
+                        "path", target.toString(),
+                        "size_bytes", fileBytes);
+            }
             String content = Files.readString(target);
             int max = maxChars != null ? maxChars : 10000;
+            if (max < 0) max = 0;
             boolean truncated = content.length() > max;
             String result = truncated ? content.substring(0, max) + "\n...(truncated)" : content;
             return Map.of("content", result, "path", target.toString(), "chars_read", result.length(), "truncated", truncated);
@@ -88,8 +97,8 @@ public class ReadTool {
                 {
                   "type": "object",
                   "properties": {
-                    "path": { "type": "string", "description": "Absolute file path to read" },
-                    "max_chars": { "type": "number", "description": "Maximum number of characters to read, defaults to 10000", "default": 10000 }
+                    "path": { "type": "string", "description": "File path (absolute or relative under workspace)" },
+                    "maxChars": { "type": "number", "description": "Maximum characters to return, defaults to 10000", "default": 10000 }
                   },
                   "required": ["path"]
                 }

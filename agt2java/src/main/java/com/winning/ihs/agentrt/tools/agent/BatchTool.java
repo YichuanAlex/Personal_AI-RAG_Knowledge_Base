@@ -3,13 +3,19 @@ package com.winning.ihs.agentrt.tools.agent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.winning.ihs.agentrt.base.server.RequestCtx;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
+import com.winning.ihs.agentrt.core.dgspace.DgSpaceSpaceRef;
 import com.winning.ihs.agentrt.core.gurad.BatchPathGuard;
+import com.winning.ihs.agentrt.core.interact.InteractRequest;
+import com.winning.ihs.agentrt.core.project.InstanceContext;
+import com.winning.ihs.agentrt.tools.base.ContextHolder;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
 import org.springframework.ai.tool.ToolCallback;
 import com.winning.ihs.agentrt.chat.service.ChatService;
 
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -17,6 +23,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.*;
+import java.util.concurrent.Callable;
 
 /**
  * Batch tool — mirrors TS agent/tools/agent/BatchTool.ts 1:1.
@@ -67,7 +74,70 @@ public class BatchTool {
     public static volatile BatchTool INSTANCE; // 单例实例
     private static final Logger log = LoggerFactory.getLogger(BatchTool.class); // 日志器
     private final BatchInputParser parser = new BatchInputParser(); // 输入解析器
+    private final com.fasterxml.jackson.databind.ObjectMapper objectMapper = new com.fasterxml.jackson.databind.ObjectMapper();
     public static final String TOOL_ID = "batch"; // 工具 ID
+
+    private record WorkerContext(
+            String sessionId,
+            String userId,
+            String providerId,
+            String workspaceScope,
+            DgSpaceSpaceRef dgSpaceRef,
+            Path skillReadRoot,
+            String instanceDirectory,
+            InteractRequest.ToolContext toolContext,
+            String agentName,
+            String modelId) {
+
+        static WorkerContext capture() {
+            RequestCtx ctx = RequestCtx.getCurrent();
+            return new WorkerContext(
+                    ctx != null ? ctx.getSessionId() : null,
+                    ctx != null ? ctx.getUserId() : null,
+                    ctx != null ? ctx.getProviderId() : null,
+                    ctx != null ? ctx.getWorkspaceScope() : null,
+                    RequestCtx.currentDgSpaceRef(),
+                    RequestCtx.currentSkillReadRoot(),
+                    InstanceContext.get(),
+                    ContextHolder.get(),
+                    ContextHolder.getAgentName(),
+                    ContextHolder.getModelID());
+        }
+
+        void apply() {
+            if (sessionId != null) {
+                RequestCtx.setCurrent(sessionId, userId, providerId, workspaceScope);
+                if (dgSpaceRef != null) {
+                    RequestCtx.setDgSpaceRef(dgSpaceRef);
+                }
+                if (skillReadRoot != null) {
+                    RequestCtx.setSkillReadRoot(skillReadRoot);
+                }
+            }
+            if (instanceDirectory != null && !instanceDirectory.isBlank()) {
+                InstanceContext.set(instanceDirectory);
+                RequestCtx.captureSessionDirectory();
+            }
+            if (toolContext != null) {
+                ContextHolder.set(toolContext);
+            }
+            if (sessionId != null) {
+                ContextHolder.setSessionID(sessionId);
+            }
+            if (agentName != null) {
+                ContextHolder.setAgentName(agentName);
+            }
+            if (modelId != null) {
+                ContextHolder.setModelID(modelId);
+            }
+        }
+
+        void clear() {
+            RequestCtx.clear();
+            InstanceContext.clear();
+            ContextHolder.clear();
+        }
+    }
 
     @Tool(name = "batch", description = "Parallel independent tool calls. Task delegation is NOT supported in batch: emit multiple task calls directly in one turn. Each file path may only be mutated once per batch (write/edit/multiedit/apply_patch); use one multiedit for multiple edits on the same file.")
     public Map<String, Object> batch(
@@ -80,27 +150,62 @@ public class BatchTool {
             String pathConflict = BatchPathGuard.validateUniqueMutationPaths(calls);
             if (pathConflict != null) return Map.of("error", pathConflict, "resultsProcessed", 0);
             ExecutorService executor = Executors.newFixedThreadPool(Math.min(calls.size(), 10));
-            List<Future<Map<String, Object>>> futures = new ArrayList<>();
-            List<ToolCallback> availableCallbacks = getAvailableToolCallbacks();
-            for (BatchInputParser.BatchCall call : calls)
-                futures.add(executor.submit(() -> executeSingleCall(call, availableCallbacks)));
-            List<Map<String, Object>> results = new ArrayList<>();
-            int successes = 0, failures = 0;
-            for (Future<Map<String, Object>> future : futures) {
-                try {
-                    Map<String, Object> result = future.get(60, TimeUnit.SECONDS);
-                    results.add(result);
-                    if (result.containsKey("error")) failures++; else successes++;
-                } catch (Exception e) {
-                    results.add(Map.of("error", "Call timed out or failed: " + e.getMessage()));
-                    failures++;
+            try {
+                WorkerContext workerContext = WorkerContext.capture();
+                List<Future<Map<String, Object>>> futures = new ArrayList<>();
+                List<ToolCallback> availableCallbacks = getAvailableToolCallbacks();
+                for (BatchInputParser.BatchCall call : calls)
+                    futures.add(executor.submit(() -> runWithWorkerContext(workerContext, () -> executeSingleCall(call, availableCallbacks))));
+                List<Map<String, Object>> results = new ArrayList<>();
+                int successes = 0, failures = 0;
+                for (Future<Map<String, Object>> future : futures) {
+                    try {
+                        Map<String, Object> result = future.get(60, TimeUnit.SECONDS);
+                        results.add(result);
+                        if (isFailedCallResult(result)) failures++; else successes++;
+                    } catch (Exception e) {
+                        future.cancel(true);
+                        results.add(Map.of("error", "Call timed out or failed: " + e.getMessage()));
+                        failures++;
+                    }
                 }
+                return Map.of("results", results, "totalCalls", calls.size(), "successes", successes, "failures", failures);
+            } finally {
+                executor.shutdownNow();
             }
-            executor.shutdown();
-            return Map.of("results", results, "totalCalls", calls.size(), "successes", successes, "failures", failures);
         } catch (Exception e) {
             log.error("batch error: {}", e.getMessage());
             return Map.of("error", "Batch execution failed: " + e.getMessage(), "resultsProcessed", 0);
+        }
+    }
+
+    private Map<String, Object> runWithWorkerContext(WorkerContext workerContext, Callable<Map<String, Object>> action) {
+        workerContext.apply();
+        try {
+            return action.call();
+        } catch (Exception e) {
+            return Map.of("error", "Call failed: " + e.getMessage(), "status", "error");
+        } finally {
+            workerContext.clear();
+        }
+    }
+
+    private boolean isFailedCallResult(Map<String, Object> result) {
+        if (result.containsKey("error")) {
+            return true;
+        }
+        if (!"success".equals(result.get("status"))) {
+            return true;
+        }
+        Object payload = result.get("result");
+        if (!(payload instanceof String json) || json.isBlank()) {
+            return false;
+        }
+        try {
+            var node = objectMapper.readTree(json);
+            return node.has("error") && !node.get("error").asText("").isBlank();
+        } catch (Exception ignored) {
+            return false;
         }
     }
 
@@ -162,6 +267,6 @@ public class BatchTool {
     }
 
     private String toJson(Map<String, Object> params) throws com.fasterxml.jackson.core.JsonProcessingException {
-        return new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(params != null ? params : Map.of());
+        return objectMapper.writeValueAsString(params != null ? params : Map.of());
     }
 }

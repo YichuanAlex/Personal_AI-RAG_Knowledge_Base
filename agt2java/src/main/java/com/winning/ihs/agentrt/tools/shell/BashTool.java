@@ -12,8 +12,12 @@ import org.springframework.ai.tool.annotation.ToolParam;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.project.Instance;
 
+import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.Path;
+import java.nio.charset.StandardCharsets;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * Shell command execution tool — delegates to ProcessBuilder.
@@ -21,7 +25,7 @@ import java.util.Map;
 public class BashTool {
 
     private static final String PROMPT_EN =
-            "Executes a given bash command in a persistent shell session with optional timeout, ensuring proper handling and security measures.\n\n" +
+            "Executes a given bash command in a fresh subprocess (each call is independent — no shared shell state between calls).\n\n" +
             "All commands run in the working directory by default. Use the `workdir` parameter if you need to run a command in a different directory. AVOID using `cd <directory> && <command>` patterns - use `workdir` instead.\n\n" +
             "IMPORTANT: This tool is for terminal operations like git, npm, docker, etc. DO NOT use it for file operations (reading, writing, editing, searching, finding files) - use the specialized tools for this instead.\n\n" +
             "Before executing the command, please follow these steps:\n\n" +
@@ -34,9 +38,9 @@ public class BashTool {
             "   - Capture the output of the command.\n\n" +
             "Usage notes:\n" +
             "  - The command argument is required.\n" +
-            "  - You can specify an optional timeout in milliseconds. If not specified, commands will time out after 120000ms (2 minutes).\n" +
-            "  - It is very helpful if you write a clear, concise description of what this command does in 5-10 words.\n" +
-            "  - If the output exceeds a certain limit, it will be truncated and the full output will be written to a file. You can use Read with offset/limit to read specific sections or Grep to search the full content. Because of this, you do NOT need to use `head`, `tail`, or other truncation commands to limit output - just run the command directly.\n\n" +
+            "  - You can specify an optional timeout in seconds (`timeout`). If not specified, commands time out after 120 seconds.\n" +
+            "  - Use `workdir` (absolute directory path) to run in a different folder; do NOT use `cd dir && cmd`.\n" +
+            "  - If the output exceeds a certain limit, it will be truncated and the full output may be written to a file. Use Read or Grep to inspect the saved file. Because of this, you do NOT need to use `head`, `tail`, or other truncation commands to limit output - just run the command directly.\n\n" +
             "  - Avoid using Bash with the `find`, `grep`, `cat`, `head`, `tail`, `sed`, `awk`, or `echo` commands, unless explicitly instructed or when these commands are truly necessary for the task. Instead, always prefer using the dedicated tools for these commands:\n" +
             "    - File search: Use Glob (NOT find or ls)\n" +
             "    - Content search: Use Grep (NOT grep or rg)\n" +
@@ -59,7 +63,7 @@ public class BashTool {
             "- NEVER commit changes unless the user explicitly asks you to. It is VERY IMPORTANT to only commit when explicitly asked.";
 
     private static final String PROMPT_ZH =
-            "在持久 shell 会话中执行给定的 bash 命令，支持可选超时，确保正确处理和安全措施。\n\n" +
+            "在独立的 bash 子进程中执行命令（每次调用相互独立，没有跨调用的 shell 状态）。\n\n" +
             "所有命令默认在工作目录中运行。如果需要在不同目录中运行命令，请使用 `workdir` 参数。避免使用 `cd <directory> && <command>` 模式 — 请改用 `workdir`。\n\n" +
             "重要提示：此工具用于终端操作，如 git、npm、docker 等。不要用它进行文件操作（读取、写入、编辑、搜索、查找文件）— 请使用专用工具。\n\n" +
             "执行命令前，请遵循以下步骤：\n\n" +
@@ -72,9 +76,9 @@ public class BashTool {
             "   - 捕获命令输出。\n\n" +
             "使用说明：\n" +
             "  - command 参数是必填的。\n" +
-            "  - 可以指定可选的超时时间（毫秒）。未指定时，命令将在 120000ms（2分钟）后超时。\n" +
-            "  - 建议用 5-10 个词清晰简洁地描述命令的作用。\n" +
-            "  - 如果输出超过一定限制，将被截断，完整输出会写入文件。可以使用 Read 的 offset/limit 参数读取特定部分，或使用 Grep 搜索完整内容。因此，不需要使用 `head`、`tail` 等截断命令来限制输出 — 直接运行命令即可。\n\n" +
+            "  - 可指定可选超时时间（秒，`timeout`）。未指定时，命令在 120 秒后超时。\n" +
+            "  - 使用 `workdir`（绝对目录路径）切换工作目录；不要用 `cd dir && cmd`。\n" +
+            "  - 如果输出超过一定限制，将被截断，完整输出可能写入文件。请用 Read 或 Grep 查看保存的文件。因此，不需要使用 `head`、`tail` 等截断命令 — 直接运行命令即可。\n\n" +
             "  - 避免使用 Bash 执行 `find`、`grep`、`cat`、`head`、`tail`、`sed`、`awk` 或 `echo` 命令，除非明确指示或确实需要。请优先使用专用工具：\n" +
             "    - 文件搜索：使用 Glob（而非 find 或 ls）\n" +
             "    - 内容搜索：使用 Grep（而非 grep 或 rg）\n" +
@@ -104,31 +108,122 @@ public class BashTool {
     public BashTool() { INSTANCE = this; }
     public static volatile BashTool INSTANCE;
     private static final Logger log = LoggerFactory.getLogger(BashTool.class);
+    /** 单次 stdout/stderr 最大读取字节数，防止大输出 OOM */
+    public static final int MAX_OUTPUT_BYTES = 10 * 1024 * 1024;
+    /** 超时后等待进程退出的宽限秒数 */
+    private static final int DESTROY_GRACE_SECONDS = 5;
+
+    /**
+     * 专用 stdout/stderr drain 线程池 — 守护线程、按需伸缩、60s 回收空闲线程。
+     * 不占用 ForkJoinPool.commonPool，避免大量并发 bash 时拖垮公共池/造成假死。
+     */
+    private static final java.util.concurrent.ExecutorService DRAIN_POOL =
+            new java.util.concurrent.ThreadPoolExecutor(
+                    0, Integer.MAX_VALUE,
+                    60L, java.util.concurrent.TimeUnit.SECONDS,
+                    new java.util.concurrent.SynchronousQueue<>(),
+                    new DrainThreadFactory());
+
+    private static final class DrainThreadFactory implements java.util.concurrent.ThreadFactory {
+        private final java.util.concurrent.atomic.AtomicInteger seq = new java.util.concurrent.atomic.AtomicInteger();
+
+        @Override
+        public Thread newThread(Runnable r) {
+            Thread t = new Thread(r, "bash-drain-" + seq.incrementAndGet());
+            t.setDaemon(true);
+            return t;
+        }
+    }
+
     @Tool(name = "bash", description = "Execute a shell command and return stdout, stderr, and exit code")
     public Map<String, Object> execute(
             @ToolParam(description = "The shell command to execute") String command,
-            @ToolParam(description = "Timeout in seconds, defaults to 30", required = false) Integer timeout) {
+            @ToolParam(description = "Timeout in seconds, defaults to 120", required = false) Integer timeout,
+            @ToolParam(description = "Working directory for the command, defaults to session workspace", required = false) String workdir) {
         log.info("=== Tool call: bash === command={}", command);
+        if (command == null || command.isBlank()) {
+            return Map.of("exitCode", -1, "stdout", "", "stderr", "Command is required");
+        }
+        Process process = null;
         try {
+            Path cwd = resolveWorkingDirectory(workdir);
+            if (cwd == null) {
+                return Map.of("exitCode", -1, "stdout", "", "stderr", "Invalid workdir: " + workdir);
+            }
             ProcessBuilder pb = new ProcessBuilder("bash", "-c", command);
-            pb.directory(Path.of(Instance.directory()).toFile());
+            pb.directory(cwd.toFile());
             pb.redirectErrorStream(false);
-            Process process = pb.start();
+            process = pb.start();
+            Process proc = process;
+            CompletableFuture<String> stdoutFuture = CompletableFuture.supplyAsync(() -> readStream(proc.getInputStream()), DRAIN_POOL);
+            CompletableFuture<String> stderrFuture = CompletableFuture.supplyAsync(() -> readStream(proc.getErrorStream()), DRAIN_POOL);
 
-            int timeoutSec = timeout != null ? timeout : 30;
+            int timeoutSec = timeout != null ? timeout : 120;
             boolean completed = process.waitFor(timeoutSec, java.util.concurrent.TimeUnit.SECONDS);
             if (!completed) {
+                closeProcessStreams(process);
                 process.destroyForcibly();
-                return Map.of("exitCode", -1, "stdout", "", "stderr", "Command timed out after " + timeoutSec + "s");
+                process.waitFor(DESTROY_GRACE_SECONDS, java.util.concurrent.TimeUnit.SECONDS);
+                String stdout = stdoutFuture.getNow("");
+                String stderr = stderrFuture.getNow("");
+                String timeoutMessage = "Command timed out after " + timeoutSec + "s";
+                return Map.of(
+                        "exitCode", -1,
+                        "stdout", stdout,
+                        "stderr", stderr.isBlank() ? timeoutMessage : stderr + "\n" + timeoutMessage);
             }
 
-            String stdout = new String(process.getInputStream().readAllBytes());
-            String stderr = new String(process.getErrorStream().readAllBytes());
+            String stdout = stdoutFuture.join();
+            String stderr = stderrFuture.join();
             int exitCode = process.exitValue();
             return Map.of("exitCode", exitCode, "stdout", stdout, "stderr", stderr);
         } catch (Exception e) {
             log.error("bash error: {}", e.getMessage());
             return Map.of("exitCode", -1, "stdout", "", "stderr", "Command execution failed: " + e.getMessage());
+        } finally {
+            if (process != null && process.isAlive()) {
+                closeProcessStreams(process);
+                process.destroyForcibly();
+            }
+        }
+    }
+
+    private Path resolveWorkingDirectory(String workdir) {
+        if (workdir == null || workdir.isBlank()) {
+            return Path.of(Instance.directory()).toAbsolutePath().normalize();
+        }
+        Path cwd = Path.of(workdir).toAbsolutePath().normalize();
+        if (!java.nio.file.Files.isDirectory(cwd)) {
+            return null;
+        }
+        return cwd;
+    }
+
+    private void closeProcessStreams(Process process) {
+        try {
+            process.getInputStream().close();
+        } catch (IOException ignored) {
+        }
+        try {
+            process.getOutputStream().close();
+        } catch (IOException ignored) {
+        }
+        try {
+            process.getErrorStream().close();
+        } catch (IOException ignored) {
+        }
+    }
+
+    private String readStream(InputStream stream) {
+        try (stream) {
+            byte[] data = stream.readNBytes(MAX_OUTPUT_BYTES + 1);
+            if (data.length > MAX_OUTPUT_BYTES) {
+                return new String(data, 0, MAX_OUTPUT_BYTES, StandardCharsets.UTF_8)
+                        + "\n...(output truncated at " + MAX_OUTPUT_BYTES + " bytes)";
+            }
+            return new String(data, StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            return "";
         }
     }
 
@@ -144,7 +239,8 @@ public class BashTool {
                   "type": "object",
                   "properties": {
                     "command": { "type": "string", "description": "The shell command to execute" },
-                    "timeout": { "type": "number", "description": "Timeout in seconds, defaults to 30", "default": 30 }
+                    "timeout": { "type": "number", "description": "Timeout in seconds, defaults to 120", "default": 120 },
+                    "workdir": { "type": "string", "description": "Working directory for the command, defaults to session workspace" }
                   },
                   "required": ["command"]
                 }

@@ -1,21 +1,208 @@
 package com.winning.ihs.agentrt.tools.agent;
 
+import com.winning.ihs.agentrt.base.server.RequestCtx;
+import com.winning.ihs.agentrt.chat.service.ChatService;
+import com.winning.ihs.agentrt.core.agents.AgentInfo;
+import com.winning.ihs.agentrt.core.agents.AgentRegistry;
+import com.winning.ihs.agentrt.core.dgspace.DgSpaceRuntimeBinder;
+import com.winning.ihs.agentrt.core.dgspace.DgSpaceSpaceRef;
+import com.winning.ihs.agentrt.core.project.InstanceContext;
+import com.winning.ihs.agentrt.tools.base.CallbackInvoke;
+import com.winning.ihs.agentrt.tools.file.ReadTool;
 import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.io.TempDir;
+import org.springframework.ai.support.ToolCallbacks;
+import org.springframework.ai.tool.ToolCallback;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 class BatchToolTest {
 
     private BatchTool tool;
 
+    @TempDir
+    Path tempDir;
+
     @BeforeEach
     void setUp() {
         tool = new BatchTool();
+        ReadTool.INSTANCE = new ReadTool();
+    }
+
+    @AfterEach
+    void tearDown() {
+        RequestCtx.clear();
+        InstanceContext.clear();
+    }
+
+    @Nested
+    class ContextPropagation {
+
+        private ChatService originalChatService;
+
+        @BeforeEach
+        void registerReadCallback() {
+            originalChatService = ChatService.INSTANCE;
+            ChatService chatService = mock(ChatService.class);
+            ToolCallback readCallback = new CallbackInvoke(
+                    ToolCallbacks.from(new ReadTool())[0], ReadTool.prompt());
+            when(chatService.getBuiltinToolCallbacks()).thenReturn(List.of(readCallback));
+            ChatService.INSTANCE = chatService;
+        }
+
+        @AfterEach
+        void restoreChatService() {
+            ChatService.INSTANCE = originalChatService;
+        }
+
+        @Test
+        void batchReadUsesCapturedRequestContextOnWorkerThreads() throws Exception {
+            Path materials = tempDir.resolve("avatar-a");
+            Path sourceFile = materials.resolve("note.md");
+            Files.createDirectories(materials);
+            Files.writeString(sourceFile, "hello from batch");
+
+            RequestCtx.setCurrent("s1", "user-1", null);
+            RequestCtx.setDgSpaceRef(new DgSpaceSpaceRef(
+                    DgSpaceSpaceRef.SpaceType.AGENT,
+                    "coordinator",
+                    materials,
+                    "coordinator",
+                    null,
+                    null));
+            InstanceContext.set(materials.toString());
+
+            Map<String, Object> result = tool.batch("""
+                    {"tool_calls":[{"tool":"read","parameters":{"path":"%s"}}]}
+                    """.formatted(sourceFile));
+
+            assertThat(result).containsEntry("totalCalls", 1);
+            assertThat(result).containsEntry("successes", 1);
+            assertThat(result).containsEntry("failures", 0);
+            @SuppressWarnings("unchecked")
+            List<Map<String, Object>> results = (List<Map<String, Object>>) result.get("results");
+            assertThat(results.get(0)).containsEntry("status", "success");
+            assertThat(String.valueOf(results.get(0).get("result"))).contains("hello from batch");
+        }
+
+        @Test
+        void doesNotLeakWorkerThreadsAcrossManyBatches() throws Exception {
+            int before = Thread.activeCount();
+            for (int i = 0; i < 30; i++) {
+                tool.batch("""
+                        {"tool_calls":[{"tool":"read","parameters":{"path":"/definitely/missing/file%d.txt"}}]}
+                        """.formatted(i));
+            }
+            Thread.sleep(500);
+            int after = Thread.activeCount();
+            assertThat(after - before).isLessThan(20);
+        }
+
+        @Test
+        void innerToolErrorIsCountedAsFailure() {
+            Map<String, Object> result = tool.batch("""
+                    {"tool_calls":[{"tool":"read","parameters":{"path":"/definitely/missing/file.txt"}}]}
+                    """);
+            assertThat(result).containsEntry("totalCalls", 1);
+            assertThat(result).containsEntry("successes", 0);
+            assertThat(result).containsEntry("failures", 1);
+        }
+    }
+
+    /**
+     * 使用会话 ses_e46358878e104239bcb414a579 中真实 batch read 载荷回归。
+     * 来源：.run/data/part/msg_530608708341750/prt_*.json
+     */
+    @Nested
+    class SessionReplay {
+
+        private static final String SESSION_ID = "ses_e46358878e104239bcb414a579";
+        private static final String USER_ID = "1776648119377593";
+        private static final String WORKSPACE = "/Users/admin/Documents/agentrt/agentrt/agt2java";
+
+        /** prt_ed0df1033001r0NeFm0bNh — 7 项 read，会话中 successes=7 但内层全为路径不可访问 */
+        private static final String BATCH_7_READS = """
+                {"tool_calls":[{"tool":"read","parameters":{"path":"/Users/admin/Documents/agentrt/agentrt/agt2java/src/main/java/com/winning/ihs/agentrt/core/memory/MemoryStore.java"}},{"tool":"read","parameters":{"path":"/Users/admin/Documents/agentrt/agentrt/agt2java/src/main/java/com/winning/ihs/agentrt/core/memory/MemoryWorkspaceScope.java"}},{"tool":"read","parameters":{"path":"/Users/admin/Documents/agentrt/agentrt/agt2java/src/main/java/com/winning/ihs/agentrt/rest/loader/RestSearchIndex.java"}},{"tool":"read","parameters":{"path":"/Users/admin/Documents/agentrt/agentrt/agt2java/src/main/java/com/winning/ihs/agentrt/rest/loader/RestGoldenRegistry.java"}},{"tool":"read","parameters":{"path":"/Users/admin/Documents/agentrt/agentrt/agt2java/src/main/java/com/winning/ihs/agentrt/sess/content/SessionTodo.java"}},{"tool":"read","parameters":{"path":"/Users/admin/Documents/agentrt/agentrt/agt2java/src/main/java/com/winning/ihs/agentrt/chat/service/ChatService.java"}},{"tool":"read","parameters":{"path":"/Users/admin/Documents/agentrt/agentrt/agt2java/src/main/java/com/winning/ihs/agentrt/core/memory/store/PgMemoryStore.java"}}]}
+                """;
+
+        /** prt_ed0dfbec7001UkoQ1VVjqS — 5 项 read */
+        private static final String BATCH_5_READS = """
+                {"tool_calls":[{"tool":"read","parameters":{"path":"/Users/admin/Documents/agentrt/agentrt/agt2java/src/main/java/com/winning/ihs/agentrt/chat/loop/ToolCallExecutor.java"}},{"tool":"read","parameters":{"path":"/Users/admin/Documents/agentrt/agentrt/agt2java/src/main/java/com/winning/ihs/agentrt/core/gurad/ToolGuardrail.java"}},{"tool":"read","parameters":{"path":"/Users/admin/Documents/agentrt/agentrt/agt2java/src/main/java/com/winning/ihs/agentrt/core/interact/ResumeWorker.java"}},{"tool":"read","parameters":{"path":"/Users/admin/Documents/agentrt/agentrt/agt2java/src/main/java/com/winning/ihs/agentrt/sess/content/ExecutionIntent.java"}},{"tool":"read","parameters":{"path":"/Users/admin/Documents/agentrt/agentrt/agt2java/src/main/java/com/winning/ihs/agentrt/chat/loop/MainLoopRunner.java"}}]}
+                """;
+
+        private ChatService originalChatService;
+
+        @BeforeEach
+        void bindSessionLikeProduction() {
+            originalChatService = ChatService.INSTANCE;
+            ChatService chatService = mock(ChatService.class);
+            ToolCallback readCallback = new CallbackInvoke(
+                    ToolCallbacks.from(new ReadTool())[0], ReadTool.prompt());
+            when(chatService.getBuiltinToolCallbacks()).thenReturn(List.of(readCallback));
+            ChatService.INSTANCE = chatService;
+
+            RequestCtx.setCurrent(SESSION_ID, USER_ID, null);
+            InstanceContext.set(WORKSPACE);
+            RequestCtx.captureSessionDirectory();
+            AgentInfo build = AgentRegistry.get("build");
+            DgSpaceRuntimeBinder.bindForAgent(build);
+        }
+
+        @AfterEach
+        void restoreChatService() {
+            ChatService.INSTANCE = originalChatService;
+        }
+
+        @Test
+        void sessionBatch7ReadsAllSucceedWithContent() {
+            Map<String, Object> result = tool.batch(BATCH_7_READS);
+            assertThat(result).containsEntry("totalCalls", 7);
+            assertThat(result).containsEntry("successes", 7);
+            assertThat(result).containsEntry("failures", 0);
+            @SuppressWarnings("unchecked")
+            List<Map<String, Object>> results = (List<Map<String, Object>>) result.get("results");
+            assertThat(results).hasSize(7);
+            for (Map<String, Object> item : results) {
+                assertThat(item).containsEntry("status", "success");
+                String payload = String.valueOf(item.get("result"));
+                assertThat(payload).doesNotContain("路径不可访问");
+                assertThat(payload).contains("\"content\"");
+            }
+        }
+
+        @Test
+        void sessionBatch5ReadsAllSucceedWithContent() {
+            Map<String, Object> result = tool.batch(BATCH_5_READS);
+            assertThat(result).containsEntry("totalCalls", 5);
+            assertThat(result).containsEntry("successes", 5);
+            assertThat(result).containsEntry("failures", 0);
+            @SuppressWarnings("unchecked")
+            List<Map<String, Object>> results = (List<Map<String, Object>>) result.get("results");
+            assertThat(results).hasSize(5);
+            for (Map<String, Object> item : results) {
+                assertThat(item).containsEntry("status", "success");
+                String payload = String.valueOf(item.get("result"));
+                assertThat(payload).doesNotContain("路径不可访问");
+                assertThat(payload).contains("\"content\"");
+            }
+        }
+
+        @Test
+        void singleReadOnMainThreadAlsoSucceedsForSamePath() {
+            String path = WORKSPACE + "/src/main/java/com/winning/ihs/agentrt/core/memory/MemoryStore.java";
+            Map<String, Object> direct = ReadTool.INSTANCE.read(path, null);
+            assertThat(direct).containsKey("content");
+            assertThat(direct).doesNotContainKey("error");
+        }
     }
 
     @Nested
