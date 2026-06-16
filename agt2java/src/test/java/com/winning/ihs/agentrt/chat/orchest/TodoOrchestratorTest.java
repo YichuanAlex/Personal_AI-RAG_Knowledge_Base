@@ -304,7 +304,10 @@ class TodoOrchestratorTest {
 
             assertTrue(orchestrator.resume());
             assertEquals(TodoOrchestrator.State.RUNNING, orchestrator.getState());
-            assertEquals(1, orchestrator.getProgress().toMap().get("runStep"));
+            // 全量口径：第1条已完成，正在执行第2条「second」→ runStep=2（与会话整体进度一致，
+            // 不再因 resume rebuild 而跳回 1）。
+            assertEquals(2, orchestrator.getProgress().toMap().get("runStep"));
+            assertEquals(3, orchestrator.getProgress().toMap().get("runTotal"));
 
             Thread.sleep(200);
             verify(mockChatService, atLeastOnce()).promptSyntheticUser(eq(sid), contains("second"), eq("build"), isNull(), isNull());

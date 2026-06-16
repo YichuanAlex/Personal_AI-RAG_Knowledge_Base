@@ -14,6 +14,7 @@ import {
   closeExclusivePromptFooterDropdown,
   openExclusivePromptFooterDropdown,
 } from "../prompt/promptFooterDropdownCoordinator"
+import { createPickerRefreshController } from "../prompt/promptFooterPickerRefresh"
 
 const REFRESH_INTERVAL_MS = 30_000
 
@@ -24,8 +25,8 @@ export interface UseSessionDatasourceOptions {
 }
 
 export function useSessionDatasource(options: UseSessionDatasourceOptions) {
+  const refreshCtl = createPickerRefreshController()
   const configured = ref(false)
-  const loading = ref(false)
   const toggling = ref(false)
   const activeId = ref("")
   const items = ref<DatasourceItem[]>([])
@@ -40,32 +41,30 @@ export function useSessionDatasource(options: UseSessionDatasourceOptions) {
     return items.value.find((d) => d.id === activeId.value)
   }
 
-  async function refresh() {
+  async function refreshOnce() {
     const dir = options.directory()
     if (!dir) {
-      configured.value = false
-      items.value = []
-      activeId.value = ""
-      return
-    }
-    loading.value = true
-    try {
-      const data = await fetchDatasourceList(dir, options.sessionId())
-      if (!data?.items?.length) {
-        configured.value = false
+      if (!configured.value) {
         items.value = []
         activeId.value = ""
-        return
       }
-      configured.value = true
-      activeId.value = data.activeDatasourceId ?? data.current ?? ""
-      items.value = data.items
-      const notice = data.notice?.trim()
-      if (notice) {
-        options.onSwitchNotice?.(notice)
+      return
+    }
+    const data = await fetchDatasourceList(dir, options.sessionId())
+    if (!data?.items?.length) {
+      // 后台 refresh 失败/空响应：保留已展示的数据源条，避免 v-if 卸载闪烁
+      if (!configured.value) {
+        items.value = []
+        activeId.value = ""
       }
-    } finally {
-      loading.value = false
+      return
+    }
+    configured.value = true
+    activeId.value = data.activeDatasourceId ?? data.current ?? ""
+    items.value = data.items
+    const notice = data.notice?.trim()
+    if (notice) {
+      options.onSwitchNotice?.(notice)
     }
   }
 
@@ -81,7 +80,7 @@ export function useSessionDatasource(options: UseSessionDatasourceOptions) {
   }
 
   function toggleDropdown() {
-    if (!configured.value || toggling.value || loading.value) return
+    if (!configured.value || toggling.value || refreshCtl.uiLocked.value) return
     if (dropdownOpen.value) {
       closeDropdown()
       return
@@ -134,7 +133,7 @@ export function useSessionDatasource(options: UseSessionDatasourceOptions) {
     () => [options.directory(), options.sessionId()] as const,
     () => {
       closeDropdown()
-      void refresh()
+      refreshCtl.scheduleRefresh(refreshOnce, true)
     },
     { immediate: true },
   )
@@ -145,7 +144,7 @@ export function useSessionDatasource(options: UseSessionDatasourceOptions) {
       dropdownOpen.value = open
     })
     pollTimer = setInterval(() => {
-      void refresh()
+      refreshCtl.scheduleRefresh(refreshOnce)
     }, REFRESH_INTERVAL_MS)
   })
 
@@ -155,11 +154,12 @@ export function useSessionDatasource(options: UseSessionDatasourceOptions) {
     if (pollTimer) {
       clearInterval(pollTimer)
     }
+    refreshCtl.dispose()
   })
 
   return {
     configured,
-    loading,
+    loading: refreshCtl.uiLocked,
     toggling,
     activeId,
     current: activeId,
@@ -168,7 +168,7 @@ export function useSessionDatasource(options: UseSessionDatasourceOptions) {
     dropdownOpen,
     dropdownStyle,
     currentItem,
-    refresh,
+    refresh: () => refreshCtl.scheduleRefresh(refreshOnce),
     toggleDropdown,
     closeDropdown,
     setDatasourceEnabled,

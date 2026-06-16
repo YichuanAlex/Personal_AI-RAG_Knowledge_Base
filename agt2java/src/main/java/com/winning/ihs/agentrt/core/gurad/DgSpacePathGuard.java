@@ -1,11 +1,11 @@
-package com.winning.ihs.agentrt.core.dgspace;
+package com.winning.ihs.agentrt.core.gurad;
 
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Set;
 
 /** 数字空间资料路径校验 — 只读区边界与禁入段。 */
-public final class DgSpacePathGuard {
+public final class DgSpacePathGuard implements AgentGuard {
 
     public static final class ForbiddenPathException extends RuntimeException {
         public ForbiddenPathException(String message) {
@@ -15,7 +15,14 @@ public final class DgSpacePathGuard {
 
     private static final Set<String> FORBIDDEN_SEGMENTS = Set.of(".agent", ".git", ".gitkeep");
 
+    public static final DgSpacePathGuard INSTANCE = new DgSpacePathGuard();
+
     private DgSpacePathGuard() {}
+
+    @Override
+    public String guardId() {
+        return "dgspace-path";
+    }
 
     public static Path resolveReadPath(String userPath, Path materialsRoot) {
         return resolveReadPathAnyRoot(userPath, List.of(materialsRoot));

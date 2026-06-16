@@ -2,9 +2,9 @@
   <div
     ref="anchorRef"
     data-slot="process-tool-error-anchor"
-    @mouseenter="show"
+    @mouseenter="onMouseEnter"
     @mouseleave="scheduleHide"
-    @focusin="show"
+    @focusin="onFocusIn"
     @focusout="onFocusOut"
   >
     <slot />
@@ -25,6 +25,8 @@
 <script setup lang="ts">
 import { onUnmounted, ref, shallowRef } from "vue"
 
+/** 鼠标悬停多久后才展示错误详情，避免扫过过程区时误弹 */
+const SHOW_DELAY_MS = 1200
 const HIDE_DELAY_MS = 150
 
 const props = defineProps<{
@@ -35,26 +37,21 @@ const props = defineProps<{
 const anchorRef = ref<HTMLElement | null>(null)
 const visible = ref(false)
 const tipStyle = shallowRef<Record<string, string>>({})
+let showTimer: ReturnType<typeof setTimeout> | null = null
 let hideTimer: ReturnType<typeof setTimeout> | null = null
+
+function clearShowTimer() {
+  if (showTimer) {
+    clearTimeout(showTimer)
+    showTimer = null
+  }
+}
 
 function clearHideTimer() {
   if (hideTimer) {
     clearTimeout(hideTimer)
     hideTimer = null
   }
-}
-
-function cancelHide() {
-  clearHideTimer()
-  visible.value = true
-}
-
-function scheduleHide() {
-  clearHideTimer()
-  hideTimer = setTimeout(() => {
-    visible.value = false
-    hideTimer = null
-  }, HIDE_DELAY_MS)
 }
 
 function updatePosition() {
@@ -77,11 +74,44 @@ function updatePosition() {
   }
 }
 
-function show() {
+function revealTip() {
   if (!props.text) return
-  cancelHide()
+  clearShowTimer()
+  clearHideTimer()
   updatePosition()
   visible.value = true
+}
+
+function scheduleShow(delayMs: number) {
+  if (!props.text) return
+  clearHideTimer()
+  clearShowTimer()
+  showTimer = setTimeout(() => {
+    showTimer = null
+    revealTip()
+  }, delayMs)
+}
+
+function onMouseEnter() {
+  scheduleShow(SHOW_DELAY_MS)
+}
+
+function onFocusIn() {
+  revealTip()
+}
+
+function cancelHide() {
+  clearHideTimer()
+  if (props.text) visible.value = true
+}
+
+function scheduleHide() {
+  clearShowTimer()
+  clearHideTimer()
+  hideTimer = setTimeout(() => {
+    visible.value = false
+    hideTimer = null
+  }, HIDE_DELAY_MS)
 }
 
 function onFocusOut(event: FocusEvent) {
@@ -91,6 +121,7 @@ function onFocusOut(event: FocusEvent) {
 }
 
 onUnmounted(() => {
+  clearShowTimer()
   clearHideTimer()
 })
 </script>

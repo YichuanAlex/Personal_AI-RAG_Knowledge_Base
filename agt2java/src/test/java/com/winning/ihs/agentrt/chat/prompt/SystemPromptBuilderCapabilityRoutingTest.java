@@ -81,8 +81,7 @@ class SystemPromptBuilderCapabilityRoutingTest {
         AgentInfo plan = new AgentInfo();
         plan.setName("plan");
         assertThat(SystemPromptBuilder.buildReminder("gpt-4", plan))
-                .contains("todo_add")
-                .contains("plan_exit");
+                .contains("todo_add");
     }
 
     @Test

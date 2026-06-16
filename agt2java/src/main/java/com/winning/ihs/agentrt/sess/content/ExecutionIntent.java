@@ -12,7 +12,6 @@ import java.util.concurrent.ConcurrentHashMap;
  *
  * 三种触发来源：
  * - MANUAL：用户手动点按钮或调 POST /todo/orchestrate
- * - PLAN_EXIT：plan_enter→plan_exit 自动链
  * - NL_AUTO：自然语言意图（规则层关键词检测 或 todo_orchestrate 工具调用）
  *
  * 持久化到 Storage，防止 JVM 重启丢失。
@@ -24,9 +23,9 @@ public final class ExecutionIntent {
     /** 触发来源 */
     public enum Trigger {
         MANUAL,       // 用户手动
-        PLAN_EXIT,    // plan_exit 自动链
         NL_AUTO,      // 自然语言意图
-        TOOL          // todo_orchestrate 工具显式调用
+        TOOL,         // todo_orchestrate 工具显式调用
+        AGENT_TODO    // 助手自发 todo_add 自动推进
     }
 
     /** 执行范围 */

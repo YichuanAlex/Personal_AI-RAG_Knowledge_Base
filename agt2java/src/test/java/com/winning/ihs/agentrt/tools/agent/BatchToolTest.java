@@ -140,15 +140,15 @@ class BatchToolTest {
         }
 
         @Test
-        void planEnterIsRejectedInBatch() {
+        void askQuestionIsRejectedInBatch() {
             Map<String, Object> result = tool.batch("""
-                    {"tool_calls":[{"tool":"plan_enter","parameters":{}}]}
+                    {"tool_calls":[{"tool":"ask_question","parameters":{}}]}
                     """);
             assertThat(result).containsEntry("totalCalls", 1);
             @SuppressWarnings("unchecked")
             List<Map<String, Object>> results = (List<Map<String, Object>>) result.get("results");
             assertThat(results).hasSize(1);
-            assertThat(results.get(0)).containsEntry("tool", "plan_enter");
+            assertThat(results.get(0)).containsEntry("tool", "ask_question");
             assertThat(results.get(0)).containsEntry("status", "error");
             assertThat(String.valueOf(results.get(0).get("error"))).contains("not allowed in batch");
         }

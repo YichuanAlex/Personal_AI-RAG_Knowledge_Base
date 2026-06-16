@@ -20,12 +20,27 @@ export function partTimelineSortKey(part: TimelinePartLike): number {
   return Number.MAX_SAFE_INTEGER
 }
 
-/** 按 time.start/end 排序；无时间戳的 part 保持相对顺序并靠后 */
+function partHasTimelineTimestamp(part: TimelinePartLike): boolean {
+  return partTimelineSortKey(part) !== Number.MAX_SAFE_INTEGER
+}
+
+/**
+ * 按 time.start/end 排序。
+ * 若任一侧缺少时间戳，则按 store 追加序排列，避免流式 reasoning（无 time）被排到已带 state.time 的工具之后。
+ */
 export function sortTimelinePartRefs<T extends TimelinePartRef>(items: T[]): T[] {
   return items
-    .map((item, index) => ({ item, index, key: partTimelineSortKey(item.part) }))
+    .map((item, index) => ({
+      item,
+      index,
+      key: partTimelineSortKey(item.part),
+      hasTime: partHasTimelineTimestamp(item.part),
+    }))
     .sort((a, b) => {
-      if (a.key !== b.key) return a.key - b.key
+      if (a.hasTime && b.hasTime) {
+        if (a.key !== b.key) return a.key - b.key
+        return a.index - b.index
+      }
       return a.index - b.index
     })
     .map((x) => x.item)

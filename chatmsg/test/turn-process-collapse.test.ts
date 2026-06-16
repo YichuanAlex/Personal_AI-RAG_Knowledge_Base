@@ -6,11 +6,43 @@ import {
   hasProcessStepsAfterPart,
   isProcessSettled,
   isToolPartInProgress,
+  isUserTurnStillStreaming,
   resolveFinalTextPartID,
   shouldPromoteReasoningAsReply,
 } from "../src/sesturn/turnProcessCollapse"
 
 describe("turnProcessCollapse", () => {
+  test("isUserTurnStillStreaming true after plan_enter while session idle", () => {
+    expect(
+      isUserTurnStillStreaming(
+        [{ time: { completed: 1 }, finish: "tool-calls" }],
+        false,
+      ),
+    ).toBe(true)
+  })
+
+  test("isUserTurnStillStreaming false when last assistant ends turn", () => {
+    expect(
+      isUserTurnStillStreaming(
+        [{ time: { completed: 1 }, finish: "end-turn" }],
+        false,
+      ),
+    ).toBe(false)
+  })
+
+  test("isProcessSettled false during plan handoff gap", () => {
+    expect(
+      isProcessSettled({
+        working: isUserTurnStillStreaming(
+          [{ time: { completed: 1 }, finish: "tool-calls" }],
+          false,
+        ),
+        hasFinalResponse: false,
+        hasActiveProcess: false,
+      }),
+    ).toBe(false)
+  })
+
   test("resolveFinalTextPartID returns undefined for lone transition text while working", () => {
     expect(
       resolveFinalTextPartID({

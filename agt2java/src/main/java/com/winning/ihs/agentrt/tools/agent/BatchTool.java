@@ -4,6 +4,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
+import com.winning.ihs.agentrt.core.gurad.BatchPathGuard;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
 import org.springframework.ai.tool.ToolCallback;
@@ -27,7 +28,7 @@ public class BatchTool {
             "Payload Format (JSON array): [{tool, parameters}, ...]\n\n" +
             "Notes: 1-25 tool calls per batch, all in parallel (order NOT guaranteed), partial failures don't stop others, no nested batch.\n\n" +
             "Allowed (if registered): read, write, edit, multiedit, apply_patch, bash, list, glob, grep, websearch, webfetch, mcp_status, etc.\n" +
-            "Denied: batch (nested), todo_get/todo_add, task, plan_enter/plan_exit, ask_question, await_surface, display_surface.\n\n" +
+            "Denied: batch (nested), todo_get/todo_add, task, ask_question, await_surface, display_surface.\n\n" +
             "Important: batch does NOT support task delegation. If you need multiple subagents, emit multiple task calls directly in one turn.\n\n" +
             "File mutations in batch (write, edit, multiedit, apply_patch):\n" +
             "- CRITICAL: each file path may appear in at most ONE mutating tool call per batch (enforced at runtime).\n" +
@@ -41,7 +42,7 @@ public class BatchTool {
             "载荷格式（JSON 数组）：[{tool, parameters}, ...]\n\n" +
             "说明：每批次 1-25 个调用，全部并行启动（不保证顺序），部分失败不影响其他调用，不支持嵌套 batch。\n\n" +
             "默认允许（已注册即可）：read、write、edit、multiedit、apply_patch、bash、list、glob、grep、websearch、webfetch、mcp_status 等。\n" +
-            "默认禁止：batch（嵌套）、todo_get/todo_add、task、plan_enter/plan_exit、ask_question、await_surface、display_surface。\n\n" +
+            "默认禁止：batch（嵌套）、todo_get/todo_add、task、ask_question、await_surface、display_surface。\n\n" +
             "重要：batch 不支持 task 委派；如需多个子智能体并行，请在同一轮直接发起多个 task 调用。\n\n" +
             "批处理中的文件修改（write、edit、multiedit、apply_patch）：\n" +
             "- 硬性规则：同一文件路径在一个 batch 里只能出现在一个写类工具调用中（运行时会校验）。\n" +
@@ -53,7 +54,7 @@ public class BatchTool {
     /** 与 TS BatchTool.DISALLOWED 对齐：默认仅禁嵌套 batch + 流程/交互类工具；read/write/edit 等可由注册表执行。 */
     private static final Set<String> DEFAULT_DENIED_TOOLS = Set.of(
             "batch",
-            "task", "plan_enter", "plan_exit",
+            "task",
             "todo_get", "todo_add", "todo_del", "todo_read", "todo_write",
             "ask_question", "askquestion",
             "await_surface", "display_surface"

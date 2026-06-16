@@ -24,11 +24,11 @@ public class InsertReminders {
 
     private static final String PLAN_REMINDER_EN =
             "You are the 'plan' agent. Analyze the task and create a structured plan. " +
-            "Do not execute the plan — just design it. Use plan_enter to enter plan mode.";
+            "Do not execute the plan — just design it.";
 
     private static final String PLAN_REMINDER_ZH =
             "你是 'plan' 智能体。请分析任务并输出结构化计划。" +
-            "不要执行计划，只做规划。需要时使用 plan_enter 进入规划模式。";
+            "不要执行计划，只做规划。";
 
     private static final String EXECUTION_SWITCH_EN =
             "You are now in execution mode outside the 'plan' agent. " +

@@ -1,4 +1,4 @@
-package com.winning.ihs.agentrt.chat.loop;
+package com.winning.ihs.agentrt.core.gurad;
 
 import com.winning.ihs.agentrt.base.model.MessagePart;
 import com.winning.ihs.agentrt.msg.core.ChatMessage;
@@ -16,7 +16,7 @@ import java.util.regex.Pattern;
  * 待办单条执行轮次守卫：约束 execute_async prompt，并在模型过早宣称「全部完成」时注入纠正。
  * 状态推进主责仍在前端编排器；本类提供 prompt 增强与 end-turn 兜底对齐。
  */
-public final class TodoTurnGuard {
+public final class TodoTurnGuard implements AgentGuard {
 
     private static final int MAX_EXECUTION_NUDGES_PER_TURN = 2;
 
@@ -44,7 +44,14 @@ public final class TodoTurnGuard {
                     + "all\\s+\\d+\\s+todos?\\s+(are\\s+)?(done|complete(d)?)",
             Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE | Pattern.DOTALL);
 
+    public static final TodoTurnGuard INSTANCE = new TodoTurnGuard();
+
     private TodoTurnGuard() {
+    }
+
+    @Override
+    public String guardId() {
+        return "todo-turn";
     }
 
     public record ExecutionPrompt(int step, int total, String todoContent) {

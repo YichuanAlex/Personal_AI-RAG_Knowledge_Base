@@ -1,6 +1,57 @@
 import { describe, expect, test } from "vitest"
 
-import { resolveProcessPanelExpanded } from "../src/sesturn/turnProcessViewportState"
+import {
+  resolveProcessPanelCollapsed,
+  resolveProcessPanelExpanded,
+  shouldClearUserOverrideForAutoCollapse,
+} from "../src/sesturn/turnProcessViewportState"
+
+describe("resolveProcessPanelCollapsed", () => {
+  test("manual collapse while streaming overrides auto expanded", () => {
+    expect(
+      resolveProcessPanelCollapsed({
+        userOverride: false,
+        canAutoCollapse: false,
+        autoExpandedPref: true,
+      }),
+    ).toBe(true)
+  })
+
+  test("manual expand while auto collapsed overrides settle", () => {
+    expect(
+      resolveProcessPanelCollapsed({
+        userOverride: true,
+        canAutoCollapse: true,
+        autoExpandedPref: false,
+      }),
+    ).toBe(false)
+  })
+
+  test("auto mode follows canAutoCollapse and autoExpandedPref", () => {
+    expect(
+      resolveProcessPanelCollapsed({
+        userOverride: null,
+        canAutoCollapse: true,
+        autoExpandedPref: false,
+      }),
+    ).toBe(true)
+    expect(
+      resolveProcessPanelCollapsed({
+        userOverride: null,
+        canAutoCollapse: false,
+        autoExpandedPref: false,
+      }),
+    ).toBe(false)
+  })
+})
+
+describe("shouldClearUserOverrideForAutoCollapse", () => {
+  test("clears override when process newly auto-collapses", () => {
+    const prev = { working: true, settled: false }
+    const next = { working: true, settled: true }
+    expect(shouldClearUserOverrideForAutoCollapse(next, prev, false)).toBe(true)
+  })
+})
 
 describe("resolveProcessPanelExpanded", () => {
   test("auto-collapses only when process newly becomes settled", () => {
@@ -9,10 +60,16 @@ describe("resolveProcessPanelExpanded", () => {
     expect(resolveProcessPanelExpanded(next, prev, true)).toBe(false)
   })
 
-  test("keeps expanded while global turn still streaming", () => {
+  test("keeps expanded while global turn still streaming without interaction below", () => {
     const prev = { working: true, settled: false }
     const next = { working: false, settled: true }
     expect(resolveProcessPanelExpanded(next, prev, true, true)).toBe(true)
+  })
+
+  test("globalWorking auto-collapses when interaction deliverables appear below", () => {
+    const prev = { working: true, settled: false }
+    const next = { working: true, settled: true }
+    expect(resolveProcessPanelExpanded(next, prev, true, true, true)).toBe(false)
   })
 
   test("keeps user expansion after settled is already true", () => {
@@ -31,5 +88,10 @@ describe("resolveProcessPanelExpanded", () => {
     const prev = { working: true, settled: true }
     const next = { working: false, settled: true }
     expect(resolveProcessPanelExpanded(next, prev, true)).toBe(false)
+  })
+
+  test("collapses on initial mount when already settled", () => {
+    const next = { working: false, settled: true }
+    expect(resolveProcessPanelExpanded(next, undefined, false)).toBe(false)
   })
 })

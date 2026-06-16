@@ -887,26 +887,4 @@ public class SessionTodo {
         }
     }
 
-    /**
-     * 将会话中 plan 来源待办提升为 skill 来源。
-     *
-     * 用于非 plan -> plan -> plan_exit 自动回切后触发自动执行。
-     * 返回转换数量。
-     */
-    public static int promotePlanTodosToSkill(String sessionID) {
-        List<Info> current = get(sessionID);
-        if (current == null || current.isEmpty()) return 0;
-        int changed = 0;
-        for (Info info : current) {
-            if (info == null) continue;
-            if ("plan".equalsIgnoreCase(info.getSource())) {
-                info.setSource("skill");
-                changed++;
-            }
-        }
-        if (changed > 0) {
-            update(sessionID, current);
-        }
-        return changed;
-    }
 }

@@ -48,6 +48,7 @@
         v-else
         :part="entry.part"
         :message="(entry.message as any)"
+        :hide-details="processViewport"
         :default-open="processViewport ? false : toolDefaultOpen"
       />
     </div>

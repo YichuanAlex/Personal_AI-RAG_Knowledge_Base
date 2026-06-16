@@ -8,7 +8,7 @@ import { SessionTitleBar } from "../titlebar/SessionTitleBar"
 import { SessionContentArea } from "../session/SessionContentArea"
 import { PromptArea } from "../prompt/PromptArea"
 import SessionTodoDockLite from "./SessionTodoDockLite.vue"
-import { getSessionTodosForUi, todosFromLatestMessageStream } from "../session/sessionTodoUiState"
+import { getSessionTodosForUi, shouldShowSessionTodoDock, todosFromLatestMessageStream } from "../session/sessionTodoUiState"
 import type { TodoOrchestratorHandlers } from "../session/useTodoOrchestratorView"
 import type { PermissionRequest } from "../prompt/PromptArea.types"
 import { resolveQueryFileContent } from "../prompt/resolveQueryFileContent"
@@ -24,6 +24,8 @@ import { parseComposerForSubmit, removeAllSkillChips } from "../prompt/skill-chi
 import type { Todo } from "../shared/sdk"
 import { useSessionAgentProviderCatalog } from "../session/useSessionAgentProviderCatalog"
 import type { SessionDataStore } from "../session/SessionDataContext"
+import type { ReasoningDisplay } from "../session/types"
+import { Persist } from "../shared/utils/Persist"
 
 
 /** 须与 withDefaults 里 contentBg 默认值一致：只铺外层 .session-content，内层对话「纸张」仍为白底 */
@@ -162,16 +164,54 @@ const promptPendingFilesForUi = computed(() =>
   })),
 )
 
+/** 基于 SSE 推送的 session_status 判断是否正在工作中 */
+const sessionBusy = computed(() => {
+  const s = props.state.status()
+  return s.type !== "idle"
+})
+
 const latestSessionTodos = computed((): Todo[] => {
   const sid = props.state.persistedSessionId()
+  if (!sid) return []
   const messages = props.state.messages()
-  const syncData = props.deps.sync.data as Pick<SessionDataStore, "part" | "message" | "todo" | "session_status">
-  const fromMessages = todosFromLatestMessageStream(syncData, sid ?? "", messages)
-  if (!sid) return fromMessages
-  return getSessionTodosForUi(syncData, sid, fromMessages)
+  const syncData = props.deps.sync.data as Pick<
+    SessionDataStore,
+    "part" | "message" | "todo" | "session_status"
+  > & { orchestratorState?: string }
+  const fromMessages = todosFromLatestMessageStream(syncData, sid, messages)
+  const todos = getSessionTodosForUi(syncData, sid, fromMessages)
+  if (
+    !shouldShowSessionTodoDock({
+      store: syncData,
+      sessionID: sid,
+      messages,
+      sessionBusy: sessionBusy.value,
+      todos,
+    })
+  ) {
+    return []
+  }
+  return todos
 })
 
 const todoDockVisible = ref(true)
+
+const [reasoningDisplayPrefs] = Persist.attach<{ mode: ReasoningDisplay }>(
+  Persist.global("reasoningDisplay"),
+  { mode: "viewport" },
+)
+
+const effectiveReasoningDisplay = computed(
+  () => props.reasoningDisplay ?? reasoningDisplayPrefs.mode,
+)
+
+function setReasoningDisplay(mode: ReasoningDisplay) {
+  reasoningDisplayPrefs.mode = mode
+}
+
+const reasoningDisplayChangeHandler = computed(() =>
+  props.reasoningDisplay === undefined ? setReasoningDisplay : undefined,
+)
 
 const hasSessionTodos = computed(
   () => latestSessionTodos.value.length > 0 && Boolean(props.state.persistedSessionId()),
@@ -273,12 +313,6 @@ function onInlineSubmitPrompt(payload: InlineTriggerSubmitResult) {
 
 // ===== Prompt =====
 const promptInputEl = ref<HTMLDivElement | null>(null)
-
-/** 基于 SSE 推送的 session_status 判断是否正在工作中 */
-const sessionBusy = computed(() => {
-  const s = props.state.status()
-  return s.type !== "idle"
-})
 
 const sendCircleStop = computed(() => !props.welcomePromptMode && (sessionBusy.value || props.state.sending()))
 
@@ -472,7 +506,7 @@ const threadPaperShellClass = computed(() =>
                   :dock-prompt-flat-top="titleInsideThreadPaper"
                   :showTurnActions="props.showTurnActions"
                   :showDiffs="props.showDiffs"
-                  :reasoningDisplay="props.reasoningDisplay"
+                  :reasoningDisplay="effectiveReasoningDisplay"
                   :onExportDocx="onExportDocx"
                   :onExportPdf="onExportPdf"
                   :onShare="onShare"
@@ -570,6 +604,8 @@ const threadPaperShellClass = computed(() =>
                   :show-skill-picker="props.showSkillPicker"
                   :show-connector-picker="props.showConnectorPicker"
                   :show-datasource-picker="props.showDatasourcePicker"
+                  :reasoning-display="effectiveReasoningDisplay"
+                  :on-reasoning-display-change="reasoningDisplayChangeHandler"
                 >
                   <template #footer>
                     <div v-if="shortcuts?.length" class="session-prompt-shortcuts">
@@ -609,7 +645,7 @@ const threadPaperShellClass = computed(() =>
               :content-bg="contentAreaPaperBg"
               :showTurnActions="props.showTurnActions"
               :showDiffs="props.showDiffs"
-              :reasoningDisplay="props.reasoningDisplay"
+              :reasoningDisplay="effectiveReasoningDisplay"
               :onExportDocx="onExportDocx"
               :onExportPdf="onExportPdf"
               :onShare="onShare"
@@ -723,6 +759,8 @@ const threadPaperShellClass = computed(() =>
           :show-skill-picker="props.showSkillPicker"
           :show-connector-picker="props.showConnectorPicker"
           :show-datasource-picker="props.showDatasourcePicker"
+          :reasoning-display="effectiveReasoningDisplay"
+          :on-reasoning-display-change="reasoningDisplayChangeHandler"
         >
           <template #footer>
             <div v-if="shortcuts?.length" class="session-prompt-shortcuts">

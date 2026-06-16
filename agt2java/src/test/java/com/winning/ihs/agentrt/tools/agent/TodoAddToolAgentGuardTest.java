@@ -1,7 +1,14 @@
 package com.winning.ihs.agentrt.tools.agent;
 
+import com.winning.ihs.agentrt.base.model.MessageInfo;
+import com.winning.ihs.agentrt.base.model.MessagePart;
+import com.winning.ihs.agentrt.base.service.MessageService;
 import com.winning.ihs.agentrt.chat.orchest.TodoOrchestrator;
+import com.winning.ihs.agentrt.chat.service.ChatService;
 import com.winning.ihs.agentrt.core.project.StorageTestSupport;
+import com.winning.ihs.agentrt.msg.core.ChatMessage;
+import com.winning.ihs.agentrt.msg.core.ChatMsgType;
+import com.winning.ihs.agentrt.msg.core.MsgPartType;
 import com.winning.ihs.agentrt.sess.content.SessionTodo;
 import com.winning.ihs.agentrt.tools.base.ContextHolder;
 import org.junit.jupiter.api.AfterEach;
@@ -16,10 +23,15 @@ import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 class TodoAddToolAgentGuardTest {
 
     private TodoAddTool tool;
+    private MessageService originalMessageService;
+    private ChatService originalChatService;
 
     @TempDir
     Path tempDir;
@@ -31,11 +43,18 @@ class TodoAddToolAgentGuardTest {
         storageScope = StorageTestSupport.isolate(tempDir);
         SessionTodo.getTodoStore().clear();
         tool = new TodoAddTool();
+        originalMessageService = MessageService.INSTANCE;
+        originalChatService = ChatService.INSTANCE;
+        MessageService.INSTANCE = mock(MessageService.class);
+        ChatService.INSTANCE = mock(ChatService.class);
+        stubUserMessage("添加待办");
         ContextHolder.setSessionID("test-session-todo-guard");
     }
 
     @AfterEach
     void tearDown() throws Exception {
+        MessageService.INSTANCE = originalMessageService;
+        ChatService.INSTANCE = originalChatService;
         SessionTodo.getTodoStore().clear();
         String sessionId = ContextHolder.getSessionID();
         if (sessionId != null) {
@@ -45,6 +64,22 @@ class TodoAddToolAgentGuardTest {
         if (storageScope != null) {
             storageScope.close();
         }
+    }
+
+    private void stubUserMessage(String text) {
+        MessagePart part = MessagePart.builder()
+                .type(MsgPartType.TEXT)
+                .text(text)
+                .build();
+        ChatMessage user = ChatMessage.builder()
+                .info(MessageInfo.infoBuilder()
+                        .id("msg_user")
+                        .type(ChatMsgType.USER)
+                        .sessionId("test-session-todo-guard")
+                        .build())
+                .parts(List.of(part))
+                .build();
+        when(MessageService.INSTANCE.getMessages(anyString())).thenReturn(List.of(user));
     }
 
     @Test

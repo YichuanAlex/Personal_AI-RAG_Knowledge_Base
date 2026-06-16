@@ -1,4 +1,4 @@
-package com.winning.ihs.agentrt.tools.base;
+package com.winning.ihs.agentrt.core.gurad;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -19,11 +19,16 @@ import java.util.concurrent.ConcurrentHashMap;
  *
  * 成功调用会重置该签名的计数器。
  */
-public class ToolGuardrail {
+public class ToolGuardrail implements AgentGuard {
 
     private static final Logger log = LoggerFactory.getLogger(ToolGuardrail.class);
 
     public static volatile ToolGuardrail INSTANCE = new ToolGuardrail();
+
+    @Override
+    public String guardId() {
+        return "tool-guardrail";
+    }
 
     private static final int WARN_AT = 3;
     private static final int HARD_STOP_AT = 5;

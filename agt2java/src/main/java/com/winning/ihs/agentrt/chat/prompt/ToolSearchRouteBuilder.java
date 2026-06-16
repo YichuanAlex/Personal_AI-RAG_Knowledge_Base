@@ -97,8 +97,8 @@ final class ToolSearchRouteBuilder {
 
     private static String buildPlanReminder() {
         if (AgentRTProp.INSTANCE.isZh()) {
-            return "<reminder>\n当前为 plan 模式：用 todo_add 维护待办，用 plan_exit 结束规划；本模式不执行业务 REST/MCP 调用。\n</reminder>";
+            return "<reminder>\n当前为 plan 模式：用 todo_add 维护待办；本模式不执行业务 REST/MCP 调用。\n</reminder>";
         }
-        return "<reminder>\nPlan mode: use todo_add for todos and plan_exit when done; do not invoke REST/MCP bridges in this mode.\n</reminder>";
+        return "<reminder>\nPlan mode: use todo_add for todos; do not invoke REST/MCP bridges in this mode.\n</reminder>";
     }
 }

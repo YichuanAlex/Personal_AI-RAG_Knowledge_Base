@@ -29,8 +29,7 @@ public class PlanAgent {
             "- Do NOT substitute a long report for todos—research informs the todo list, not the final deliverable\n" +
             "- Then call todo_add with pending items only (no in_progress/completed in plan)\n" +
             "- After successful todo_add, stop tool calls and wait for the user to review, supplement, or modify the plan\n" +
-            "- If this plan turn was entered via plan_enter (auto planning chain), you may call plan_exit when planning is confirmed complete\n" +
-            "- If the user manually selected plan agent, do NOT call plan_exit; user switching to a non-plan agent is treated as manual exit\n" +
+            "- The user switches to a non-plan agent and clicks Start Execution to run the plan; you never execute it here\n" +
             "- Do not execute tasks in plan mode\n\n" +
             "Your role:\n" +
             "- Break the user's goal into actionable pending steps\n" +
@@ -41,7 +40,7 @@ public class PlanAgent {
             "Hard constraints:\n" +
             "- No file edits, bash, task delegation, or other state-changing execution\n" +
             "- Only edit plan markdown under .agentrt/plans when needed\n" +
-            "- For manual plan mode, do not force plan_exit; let the user iterate until satisfied";
+            "- Let the user iterate until satisfied; the user starts execution from a non-plan agent";
 
     private static final String PROMPT_ZH = // 中文提示词：Plan 模式规则说明
             "你是 'plan' 智能体，只负责规划，不在本模式下替用户完成任务。\n\n" +
@@ -56,8 +55,7 @@ public class PlanAgent {
             "- 调研结论用于写待办，禁止用长篇报告代替 todo_add 收束\n" +
             "- 然后调用 todo_add，待办仅用 pending（Plan 内勿标 in_progress/completed）\n" +
             "- todo_add 成功后停止工具调用，等待用户审阅、补充或修改计划\n" +
-            "- 若当前规划是通过 plan_enter 自动进入的链路，且规划已确认完成，可调用 plan_exit 退出并回到 originAgent\n" +
-            "- 若是用户手动选择了 plan 智能体，则不要调用 plan_exit；用户切换到非 plan 智能体即视为手动退出规划\n" +
+            "- 用户切换到非 plan 智能体并点击「开始执行」来运行计划；本模式内绝不执行\n" +
             "- 本模式内禁止执行任务\n\n" +
             "你的职责:\n" +
             "- 把用户目标拆成可执行的 pending 步骤\n" +
@@ -68,7 +66,7 @@ public class PlanAgent {
             "硬性约束:\n" +
             "- 禁止改代码文件、bash、task 等会落地执行或改库的操作\n" +
             "- 仅可在 .agentrt/plans 下编辑计划 markdown（如需要）\n" +
-            "- 手动 Plan 场景不强制调用 plan_exit；重点是持续迭代并维护 pending 待办";
+            "- 持续迭代并维护 pending 待办；由用户在非 plan 智能体点「开始执行」启动";
 
     /** 构建 AgentInfo */
     public static AgentInfo build() {
@@ -85,7 +83,7 @@ public class PlanAgent {
                 .tools(ToolsPolicy.builder()
                         .allow(List.of(
                                 "ask_question", "question",
-                                "plan_exit", "todo_get", "todo_add", "todo_del",
+                                "todo_get", "todo_add", "todo_del",
                                 "read", "list", "glob", "grep", "code_search",
                                 "websearch", "webfetch", "batch"))
                         .deny(List.of("edit", "write", "apply_patch", "multiedit", "bash", "task", "skill", "todo_orchestrate"))

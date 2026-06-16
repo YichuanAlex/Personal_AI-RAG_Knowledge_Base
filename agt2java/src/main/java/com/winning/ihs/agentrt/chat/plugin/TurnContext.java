@@ -103,19 +103,6 @@ public final class TurnContext {
         }
     }
 
-    public String effectivePlanUserText() {
-        String enterRequest = com.winning.ihs.agentrt.sess.content.PlanTransitionStore.peekEnterRequest(sessionId);
-        if (enterRequest != null && !enterRequest.isBlank()) {
-            return enterRequest;
-        }
-        return userText;
-    }
-
-    public boolean enteredViaPlanEnter() {
-        String origin = com.winning.ihs.agentrt.sess.content.PlanTransitionStore.peekOriginAgent(sessionId);
-        return origin != null && !origin.isBlank();
-    }
-
     public String lang() {
         String lang = com.winning.ihs.agentrt.core.config.AgentRTProp.INSTANCE.getLanguage();
         return lang == null ? "en" : lang;

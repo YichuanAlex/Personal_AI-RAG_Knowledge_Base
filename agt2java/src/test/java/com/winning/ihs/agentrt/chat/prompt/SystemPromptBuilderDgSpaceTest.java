@@ -29,7 +29,7 @@ class SystemPromptBuilderDgSpaceTest {
     }
 
     @Test
-    void dgSpaceBlockIncludesMaterialsRootAndFiles() throws Exception {
+    void dgSpaceBlockReferencesCwdNotMaterialsRootAndIncludesFiles() throws Exception {
         Path materials = tempDir.resolve("avatar-a");
         Files.createDirectories(materials);
         Files.writeString(materials.resolve("doc.pdf"), "x");
@@ -42,17 +42,45 @@ class SystemPromptBuilderDgSpaceTest {
                 "avatar-a",
                 "u1"));
 
-        String block = SystemPromptBuilder.buildDgSpaceBlock();
-        assertThat(block).contains("<dgspace>");
-        assertThat(block).contains("materials_root: " + materials.toAbsolutePath().normalize());
-        assertThat(block).contains("doc.pdf");
-        assertThat(block).contains("runtime_id: nutrition_bot");
-        assertThat(block).contains(".agent/");
+        String dgBlock = SystemPromptBuilder.buildDgSpaceBlock();
+        assertThat(dgBlock).contains("<dgspace>");
+        assertThat(dgBlock).doesNotContain("materials_root:");
+        assertThat(dgBlock).contains("cwd");
+        assertThat(dgBlock).contains("doc.pdf");
+        assertThat(dgBlock).contains("runtime_id: nutrition_bot");
+        assertThat(dgBlock).contains(".agent/");
+
+        String envBlock = EnvPromptBuilder.buildEnvBlock("m1");
+        assertThat(envBlock).contains("cwd: " + materials.toAbsolutePath().normalize());
     }
 
     @Test
     void dgSpaceBlockEmptyWhenUnbound() {
         assertThat(SystemPromptBuilder.buildDgSpaceBlock()).isEmpty();
+    }
+
+    @Test
+    void envCwdAlignsToMaterialsRootWhenBound() throws Exception {
+        Path materials = tempDir.resolve("avatar-a");
+        Files.createDirectories(materials);
+
+        RequestCtx.setDgSpaceRef(new DgSpaceSpaceRef(
+                DgSpaceSpaceRef.SpaceType.AVATAR,
+                "nutrition_bot",
+                materials,
+                null,
+                "avatar-a",
+                "u1"));
+
+        String block = EnvPromptBuilder.buildEnvBlock("m1");
+        assertThat(block).contains("cwd: " + materials);
+    }
+
+    @Test
+    void envCwdFallsBackToInstanceDirectoryWhenUnbound() {
+        String block = EnvPromptBuilder.buildEnvBlock("m1");
+        assertThat(block).contains("cwd: "
+                + com.winning.ihs.agentrt.core.project.Instance.directory());
     }
 
     @Test
