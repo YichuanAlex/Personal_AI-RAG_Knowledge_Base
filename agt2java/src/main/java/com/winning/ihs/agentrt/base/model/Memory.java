@@ -1,7 +1,7 @@
 package com.winning.ihs.agentrt.base.model;
 
 import com.winning.ihs.agentrt.core.memory.MemoryType;
-import com.winning.ihs.agentrt.core.memory.model.MemoryStatus;
+import com.winning.ihs.agentrt.core.memory.MemoryStatus;
 import jakarta.persistence.*;
 import java.time.Instant;
 import java.util.concurrent.ThreadLocalRandom;

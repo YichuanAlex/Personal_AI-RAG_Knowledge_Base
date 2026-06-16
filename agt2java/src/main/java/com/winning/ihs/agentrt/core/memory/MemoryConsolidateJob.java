@@ -1,10 +1,9 @@
-package com.winning.ihs.agentrt.core.memory.job;
+package com.winning.ihs.agentrt.core.memory;
 
 import com.winning.ihs.agentrt.base.model.Memory;
 import com.winning.ihs.agentrt.base.service.MemoryService;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.config.MemoryConfig;
-import com.winning.ihs.agentrt.core.memory.MemoryType;
 import com.winning.ihs.agentrt.core.provider.ChatModelFactory;
 import com.winning.ihs.agentrt.job.execute.ExecutionContext;
 import com.winning.ihs.agentrt.job.execute.JobHandler;
@@ -18,7 +17,6 @@ import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.stereotype.Component;
 
 import java.time.Instant;
-import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 

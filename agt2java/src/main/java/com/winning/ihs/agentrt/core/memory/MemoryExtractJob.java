@@ -1,4 +1,4 @@
-package com.winning.ihs.agentrt.core.memory.job;
+package com.winning.ihs.agentrt.core.memory;
 
 import com.winning.ihs.agentrt.base.mapper.MapperHolder;
 import com.winning.ihs.agentrt.base.model.Memory;
@@ -7,10 +7,6 @@ import com.winning.ihs.agentrt.base.service.MemoryService;
 import com.winning.ihs.agentrt.base.service.MessageService;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.config.MemoryConfig;
-import com.winning.ihs.agentrt.core.memory.MemoryType;
-import com.winning.ihs.agentrt.core.memory.MemoryWorkspaceScope;
-import com.winning.ihs.agentrt.core.memory.extract.JournalExtractor;
-import com.winning.ihs.agentrt.core.memory.extract.LessonExtractor;
 import com.winning.ihs.agentrt.job.execute.ExecutionContext;
 import com.winning.ihs.agentrt.job.execute.JobHandler;
 import com.winning.ihs.agentrt.job.execute.JobResult;
@@ -22,7 +18,6 @@ import org.springframework.stereotype.Component;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -90,48 +85,69 @@ public class MemoryExtractJob implements JobHandler {
         String scope = MemoryWorkspaceScope.resolve(null, session.getDirectory());
         String userId = session.getUserId();
 
-        // 6. 调用抽取器
-        List<Memory> toWrite = new ArrayList<>();
+        // 6. 抽取 + 逐条写入（每条写入前重新检查 cap）
+        int written = 0;
 
-        // 流水抽取（cap 检查）
-        int journalToday = MemoryService.INSTANCE.getStore().countTodayByType(userId, scope, MemoryType.PROJECT_JOURNAL);
-        if (journalToday < cfg.getJournalCapPerDay()) {
-            List<Map<String, String>> journals = journalExtractor.extract(conversationText, cfg.getJournalCapPerSession());
-            for (Map<String, String> j : journals) {
-                Memory m = new Memory();
-                m.setUserId(userId);
-                m.setWorkspaceScope(scope);
-                m.setType(MemoryType.PROJECT_JOURNAL);
-                m.setContent(j.getOrDefault("content", ""));
-                m.setConfidence(0.8);
-                m.setMetadata(String.format("{\"sourceSessionId\":\"%s\",\"date\":\"%s\"}", session.getId(), LocalDate.now().toString()));
-                toWrite.add(m);
+        // 流水抽取
+        List<Map<String, String>> journals = journalExtractor.extract(conversationText, cfg.getJournalCapPerSession());
+        for (Map<String, String> j : journals) {
+            String content = j.getOrDefault("content", "");
+            if (content.isBlank()) continue;
+
+            // 每条写入前重新检查当日 cap（防竞态超额）
+            int journalToday = MemoryService.INSTANCE.getStore().countTodayByType(userId, scope, MemoryType.PROJECT_JOURNAL);
+            if (journalToday >= cfg.getJournalCapPerDay()) {
+                log.info("MemoryExtractJob: journal daily cap reached ({}/{}) for user={}, scope={}", journalToday, cfg.getJournalCapPerDay(), userId, scope);
+                break;
             }
+
+            Memory m = new Memory();
+            m.setId(Memory.generateId());
+            m.setUserId(userId);
+            m.setWorkspaceScope(scope);
+            m.setType(MemoryType.PROJECT_JOURNAL);
+            m.setContent(content);
+            m.setConfidence(0.8);
+            m.setMetadata(String.format("{\"sourceSessionId\":\"%s\",\"date\":\"%s\"}", session.getId(), LocalDate.now().toString()));
+            m.setCreatedAt(Instant.now());
+            m.setUpdatedAt(Instant.now());
+
+            List<Memory> result = MemoryService.INSTANCE.batchWrite(List.of(m));
+            written += result.size();
         }
 
-        // 教训抽取（cap 检查）
-        int lessonToday = MemoryService.INSTANCE.getStore().countTodayByType(userId, scope, MemoryType.PROJECT_LESSON);
-        if (lessonToday < cfg.getLessonCapPerDay()) {
-            List<Map<String, String>> lessons = lessonExtractor.extract(conversationText, cfg.getLessonCapPerSession());
-            for (Map<String, String> l : lessons) {
-                Memory m = new Memory();
-                m.setUserId(userId);
-                m.setWorkspaceScope(scope);
-                m.setType(MemoryType.PROJECT_LESSON);
-                m.setContent(l.getOrDefault("content", ""));
-                m.setConfidence(0.8);
-                m.setMetadata(String.format("{\"sourceSessionId\":\"%s\",\"date\":\"%s\"}", session.getId(), LocalDate.now().toString()));
-                toWrite.add(m);
+        // 教训抽取
+        List<Map<String, String>> lessons = lessonExtractor.extract(conversationText, cfg.getLessonCapPerSession());
+        for (Map<String, String> l : lessons) {
+            String content = l.getOrDefault("content", "");
+            if (content.isBlank()) continue;
+
+            // 每条写入前重新检查当日 cap
+            int lessonToday = MemoryService.INSTANCE.getStore().countTodayByType(userId, scope, MemoryType.PROJECT_LESSON);
+            if (lessonToday >= cfg.getLessonCapPerDay()) {
+                log.info("MemoryExtractJob: lesson daily cap reached ({}/{}) for user={}, scope={}", lessonToday, cfg.getLessonCapPerDay(), userId, scope);
+                break;
             }
+
+            Memory m = new Memory();
+            m.setId(Memory.generateId());
+            m.setUserId(userId);
+            m.setWorkspaceScope(scope);
+            m.setType(MemoryType.PROJECT_LESSON);
+            m.setContent(content);
+            m.setConfidence(0.8);
+            m.setMetadata(String.format("{\"sourceSessionId\":\"%s\",\"date\":\"%s\"}", session.getId(), LocalDate.now().toString()));
+            m.setCreatedAt(Instant.now());
+            m.setUpdatedAt(Instant.now());
+
+            List<Memory> result = MemoryService.INSTANCE.batchWrite(List.of(m));
+            written += result.size();
         }
 
-        // 7. 批量写入
-        if (!toWrite.isEmpty()) {
-            List<Memory> written = MemoryService.INSTANCE.batchWrite(toWrite);
-            log.info("MemoryExtractJob: session {} → wrote {} memories", session.getId(), written.size());
-            return written.size();
+        if (written > 0) {
+            log.info("MemoryExtractJob: session {} → wrote {} memories", session.getId(), written);
         }
-        return 0;
+        return written;
     }
 
     private String buildConversationText(List<ChatMessage> messages) {

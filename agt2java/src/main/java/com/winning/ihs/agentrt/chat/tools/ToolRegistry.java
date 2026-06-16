@@ -1,5 +1,6 @@
 package com.winning.ihs.agentrt.chat.tools;
 
+import com.winning.ihs.agentrt.core.memory.MemoryTools;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -133,10 +134,10 @@ public class ToolRegistry {
             log.info("Skip memory_* registration: memory.enabled=false");
             return;
         }
-        ToolCallback[] tcs = ToolCallbacks.from(new com.winning.ihs.agentrt.core.memory.tool.MemoryTools());
-        callbacks.add(new CallbackInvoke(tcs[0], com.winning.ihs.agentrt.core.memory.tool.MemoryTools.promptWrite()));
-        callbacks.add(new CallbackInvoke(tcs[1], com.winning.ihs.agentrt.core.memory.tool.MemoryTools.promptSearch()));
-        callbacks.add(new CallbackInvoke(tcs[2], com.winning.ihs.agentrt.core.memory.tool.MemoryTools.promptSessionSearch()));
+        ToolCallback[] tcs = ToolCallbacks.from(new MemoryTools());
+        callbacks.add(new CallbackInvoke(tcs[0], MemoryTools.promptWrite()));
+        callbacks.add(new CallbackInvoke(tcs[1], MemoryTools.promptSearch()));
+        callbacks.add(new CallbackInvoke(tcs[2], MemoryTools.promptSessionSearch()));
     }
 
     // ---- 待办工具 ----
