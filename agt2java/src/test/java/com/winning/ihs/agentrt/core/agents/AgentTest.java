@@ -110,6 +110,10 @@ class AgentTest {
         @Test
         void askAgentIsPrimaryAndAllowsMemoryWritesWhenMemoryEnabled() {
             MemoryToolSupport.setForceEnabled(true);
+            // MemoryToolSupport.enabled 影响 AskAgent.build() 的 allow 列表，
+            // init() 已在 setUp 中执行（此时 forceEnabled 为 null → memory 未加入）。
+            // 需在 setForceEnabled(true) 后重新注册 ask agent 以重建含 memory 工具的 allow 列表。
+            AgentRegistry.register("ask", AskAgent.build());
             AgentInfo ask = AgentRegistry.get("ask");
             if (ask == null) {
                 ask = AskAgent.build();

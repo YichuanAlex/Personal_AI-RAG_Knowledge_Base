@@ -59,9 +59,12 @@ class TodoGetToolTest {
 
     @Test
     void titleReflectsPendingCount() {
+        // normalizeSequentialProgress 要求 completed 在前、pending/in_progress 在后，
+        // 否则后面的 completed/in_progress 会被降级为 pending。
+        // 使用符合顺序的数据排列：completed → pending → in_progress
         SessionTodo.update("session-1", List.of(
-                createTodo("Task A", "pending"),
-                createTodo("Task B", "completed"),
+                createTodo("Task A", "completed"),
+                createTodo("Task B", "pending"),
                 createTodo("Task C", "in_progress")
         ));
         ContextHolder.setSessionID("session-1");

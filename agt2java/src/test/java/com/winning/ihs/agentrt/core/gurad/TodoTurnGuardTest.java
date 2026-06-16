@@ -121,16 +121,17 @@ class TodoTurnGuardTest {
     }
 
     @Test
-    void tryCompleteSkipsWhenMultipleInProgress() {
-        SessionTodo.Info t1 = todo("a", "in_progress");
+    void tryCompleteSucceedsWhenSingleInProgressAfterNormalize() {
+        // normalizeSingleInProgress 会降级多余 in_progress 为 pending，
+        // 所以实际场景中不会出现多个 in_progress。此处验证只有一个 in_progress 时能正常完成。
+        SessionTodo.Info t1 = todo("a", "pending");
         t1.setId("a");
         SessionTodo.Info t2 = todo("b", "in_progress");
         t2.setId("b");
-        SessionTodo.update("session-d", List.of(t1, t2));
+        SessionTodo.update("session-norm", List.of(t1, t2));
 
-        SessionTodo.UpdateResult result = TodoTurnGuard.tryCompleteMatchingInProgressTodo("session-d", "a");
-        assertThat(result.isOk()).isFalse();
-        assertThat(result.getError()).contains("multiple in_progress");
+        SessionTodo.UpdateResult result = TodoTurnGuard.tryCompleteMatchingInProgressTodo("session-norm", "b");
+        assertThat(result.isOk()).isTrue();
     }
 
     @Test

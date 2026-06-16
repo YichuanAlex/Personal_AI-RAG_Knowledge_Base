@@ -375,6 +375,7 @@ class AgentCoordinationTest {
     @ActiveProfiles("local")
     @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
     @TestInstance(TestInstance.Lifecycle.PER_CLASS)
+    @Disabled("E2E 测试需要真实 LLM API 和数据库连接，CI 环境不可用时跳过")
     class EndToEndCoordination {
 
         @Autowired

@@ -74,6 +74,14 @@ public class DbQueryTool {
             @ToolParam(description = "The SQL SELECT query to execute") String sql,
             @ToolParam(description = "Query timeout in seconds, 1-120, default 30", required = false) Integer timeoutSeconds,
             @ToolParam(description = "Named datasource from configuration. Omit for session default.", required = false) String datasource) {
+        // SQL 输入验证先行 — 空值和关键词检查不依赖数据源配置
+        if (sql == null || sql.isBlank()) return Map.of("error", "SQL query is required");
+        String cleanSql = stripComments(sql).trim();
+        if (FORBIDDEN_PATTERN.matcher(cleanSql).find()) {
+            return Map.of("error", "Only SELECT queries are allowed. "
+                    + "INSERT, UPDATE, DELETE, DROP, ALTER, CREATE, TRUNCATE, EXEC, GRANT, REVOKE, DENY, MERGE are forbidden.");
+        }
+
         DbScopeResult scope = DbScopeResolver.resolveForRequest();
         if (!scope.hasAny()) {
             return Map.of("error", "db_query is disabled: no valid datasource found in current dgspace scope");
@@ -95,16 +103,10 @@ public class DbQueryTool {
         String sessionId = RequestCtx.currentSessionId();
         log.info("=== Tool call: db_query === session={}, datasource={}, timeout={}, scope={}",
                 sessionId, dsName, timeoutSeconds, scope.scopeKey());
-        if (sql == null || sql.isBlank()) return Map.of("error", "SQL query is required");
-        String cleanSql = stripComments(sql).trim();
         if (cleanSql.length() > 200) {
             log.info("db_query audit session={} ds={} sql={}…", sessionId, dsName, cleanSql.substring(0, 200));
         } else {
             log.info("db_query audit session={} ds={} sql={}", sessionId, dsName, cleanSql);
-        }
-        if (FORBIDDEN_PATTERN.matcher(cleanSql).find()) {
-            return Map.of("error", "Only SELECT queries are allowed. "
-                    + "INSERT, UPDATE, DELETE, DROP, ALTER, CREATE, TRUNCATE, EXEC, GRANT, REVOKE, DENY, MERGE are forbidden.");
         }
         String catalogError = validateCatalogTables(scope, dsName, cleanSql);
         if (catalogError != null) {
