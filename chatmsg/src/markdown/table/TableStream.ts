@@ -1,64 +1,70 @@
 import { TABLE_STREAM_FORCE_FOLLOW } from "../core/markdown-types"
+import { ProgrammaticScrollMark } from "../../shared/scroll/ProgrammaticScrollMark"
 
-const TABLE_AUTO_SCROLL_WINDOW_MS = 400
+const TABLE_PROGRAMMATIC_SCROLL_WINDOW_MS = 800
+const OUTER_PIN_BOTTOM_THRESHOLD = 80
 
 export type TableScrollState = {
   lastRowCount: number
   lastColCount: number
+  lastScrollHeight: number
   userScrolled: boolean
 }
 
-type TableAutoMark = {
-  top: number
-  scrollHeight: number
-  time: number
+export function tableStreamContentChanged(
+  state: TableScrollState,
+  currentRowCount: number,
+  currentScrollHeight: number,
+): boolean {
+  return (
+    currentRowCount > state.lastRowCount
+    || currentScrollHeight > state.lastScrollHeight + 1
+  )
+}
+
+export function tableStreamShouldFollow(
+  state: TableScrollState,
+  scrollContainerNearBottom: boolean,
+  forceFollow = TABLE_STREAM_FORCE_FOLLOW,
+): boolean {
+  return forceFollow || !state.userScrolled || scrollContainerNearBottom
 }
 
 /**
  * 流式 Markdown 下表格 MutationObserver 与纵向自动跟随
  *
- * 为新插入 table 包临时横向滚动壳；在 body 增行时视情况滚到底部。
+ * 为新插入 table 包临时横向滚动壳；在 body 增行或高度增长时视情况滚到底部。
  */
 export class TableStream {
-  private static autoMarks = new WeakMap<HTMLElement, TableAutoMark>()
-
-  private static markAutoScroll(scrollContainer: HTMLElement): void {
-    TableStream.autoMarks.set(scrollContainer, {
-      top: scrollContainer.scrollTop,
-      scrollHeight: scrollContainer.scrollHeight,
-      time: Date.now(),
-    })
+  private static distanceFromBottom(el: HTMLElement): number {
+    return el.scrollHeight - el.clientHeight - el.scrollTop
   }
 
-  private static isAutoScroll(scrollContainer: HTMLElement): boolean {
-    const mark = TableStream.autoMarks.get(scrollContainer)
-    if (!mark) return false
-    if (Date.now() - mark.time > TABLE_AUTO_SCROLL_WINDOW_MS) {
-      TableStream.autoMarks.delete(scrollContainer)
-      return false
-    }
-    if (Math.abs(scrollContainer.scrollTop - mark.top) < 2) return true
-    if (
-      scrollContainer.scrollHeight > mark.scrollHeight
-      && scrollContainer.scrollTop >= mark.top - 50
-    ) {
-      return true
-    }
-    return false
+  private static isNearBottom(el: HTMLElement, threshold = 50): boolean {
+    return TableStream.distanceFromBottom(el) < threshold
   }
 
   /** 表格内滚到底时，若主会话区已在底部附近则同步贴底 */
   private static pinOuterScrollIfFollowing(scrollContainer: HTMLElement): void {
-    const outer = scrollContainer.closest("[data-session-content-area]")
-    if (!(outer instanceof HTMLElement)) return
-    const distance = outer.scrollHeight - outer.clientHeight - outer.scrollTop
-    if (distance > 50) return
-    outer.dispatchEvent(new CustomEvent("mdt-auto-scroll-mark"))
-    outer.scrollTop = outer.scrollHeight
+    ProgrammaticScrollMark.pinParentIfNearBottom(scrollContainer, OUTER_PIN_BOTTOM_THRESHOLD)
+  }
+
+  private static scrollFollowingContainer(scrollContainer: HTMLElement): void {
+    const run = () => {
+      const canScrollInner = scrollContainer.scrollHeight > scrollContainer.clientHeight + 1
+      if (canScrollInner) {
+        ProgrammaticScrollMark.scrollToBottom(scrollContainer)
+      }
+      TableStream.pinOuterScrollIfFollowing(scrollContainer)
+    }
+    requestAnimationFrame(() => {
+      run()
+      requestAnimationFrame(run)
+    })
   }
 
   /**
-   * 单行数变化时更新滚动位置与用户是否手动离开底部
+   * 行数或内容高度变化时更新滚动位置与用户是否手动离开底部
    */
   static checkAndAutoScroll(
     scrollContainer: HTMLElement,
@@ -68,25 +74,27 @@ export class TableStream {
   ): void {
     const rows = table.querySelectorAll("tr")
     const currentRowCount = rows.length
+    const currentScrollHeight = scrollContainer.scrollHeight
 
     const prevState = tableScrollState.get(scrollContainer)
-    const state = prevState || { lastRowCount: 0, lastColCount: 0, userScrolled: false }
+    const state: TableScrollState = prevState ?? {
+      lastRowCount: 0,
+      lastColCount: 0,
+      lastScrollHeight: 0,
+      userScrolled: false,
+    }
 
-    const hasNewRows = currentRowCount > state.lastRowCount
+    const contentChanged = tableStreamContentChanged(state, currentRowCount, currentScrollHeight)
+    const shouldFollow = tableStreamShouldFollow(state, TableStream.isNearBottom(scrollContainer))
 
-    const isNearBottom = scrollContainer.scrollHeight - scrollContainer.scrollTop - scrollContainer.clientHeight < 50
-
-    if (hasNewRows && (TABLE_STREAM_FORCE_FOLLOW || !state.userScrolled || isNearBottom)) {
-      requestAnimationFrame(() => {
-        TableStream.markAutoScroll(scrollContainer)
-        scrollContainer.scrollTop = scrollContainer.scrollHeight
-        TableStream.pinOuterScrollIfFollowing(scrollContainer)
-      })
+    if (contentChanged && shouldFollow) {
+      TableStream.scrollFollowingContainer(scrollContainer)
     }
 
     tableScrollState.set(scrollContainer, {
       lastRowCount: currentRowCount,
       lastColCount: state.lastColCount,
+      lastScrollHeight: currentScrollHeight,
       userScrolled: state.userScrolled,
     })
 
@@ -95,16 +103,18 @@ export class TableStream {
         const currentState = tableScrollState.get(scrollContainer)
         if (!currentState) return
 
-        if (TableStream.isAutoScroll(scrollContainer)) {
+        if (
+          ProgrammaticScrollMark.isMarked(scrollContainer, {
+            windowMs: TABLE_PROGRAMMATIC_SCROLL_WINDOW_MS,
+            threshold: 50,
+          })
+        ) {
           currentState.userScrolled = false
           TableStream.pinOuterScrollIfFollowing(scrollContainer)
           return
         }
 
-        const nowNearBottom =
-          scrollContainer.scrollHeight - scrollContainer.scrollTop - scrollContainer.clientHeight < 50
-
-        if (!nowNearBottom) {
+        if (!TableStream.isNearBottom(scrollContainer)) {
           currentState.userScrolled = true
         } else {
           currentState.userScrolled = false
@@ -122,6 +132,18 @@ export class TableStream {
     }
   }
 
+  private static scheduleCheck(
+    scrollContainer: HTMLElement,
+    tableScrollState: Map<HTMLElement, TableScrollState>,
+    registerCleanup: (fn: () => void) => void,
+  ): void {
+    const table = scrollContainer.querySelector("table")
+    if (!(table instanceof HTMLTableElement)) return
+    requestAnimationFrame(() => {
+      TableStream.checkAndAutoScroll(scrollContainer, table, tableScrollState, registerCleanup)
+    })
+  }
+
   /**
    * @param registerCleanup - Solid `onCleanup`
    */
@@ -131,6 +153,8 @@ export class TableStream {
     registerCleanup: (fn: () => void) => void,
   ): MutationObserver {
     const observer = new MutationObserver((mutations) => {
+      const scrollContainers = new Set<HTMLElement>()
+
       for (const mutation of mutations) {
         for (const node of mutation.addedNodes) {
           if (node instanceof HTMLTableElement) {
@@ -146,7 +170,6 @@ export class TableStream {
               tempContainer.setAttribute("data-slot", "markdown-table-scroll-temp")
               tempContainer.setAttribute("data-scrollable", "")
               tempContainer.style.overflowX = "auto"
-              tempContainer.style.overflowY = "auto"
               tempContainer.style.maxWidth = "100%"
               parent.replaceChild(tempContainer, node)
               tempContainer.appendChild(node)
@@ -154,25 +177,26 @@ export class TableStream {
           }
         }
 
-        if (mutation.type === "childList" && mutation.target instanceof HTMLElement) {
-          const scrollContainer = mutation.target.closest(
+        const target = mutation.target
+        if (target instanceof HTMLElement) {
+          const scrollContainer = target.closest(
             '[data-slot="markdown-table-body"], [data-slot="markdown-table-scroll"], [data-slot="markdown-table-scroll-temp"]',
           )
           if (scrollContainer instanceof HTMLElement) {
-            const table = scrollContainer.querySelector("table")
-            if (table instanceof HTMLTableElement) {
-              requestAnimationFrame(() => {
-                TableStream.checkAndAutoScroll(scrollContainer, table, tableScrollState, registerCleanup)
-              })
-            }
+            scrollContainers.add(scrollContainer)
           }
         }
+      }
+
+      for (const scrollContainer of scrollContainers) {
+        TableStream.scheduleCheck(scrollContainer, tableScrollState, registerCleanup)
       }
     })
 
     observer.observe(container, {
       childList: true,
       subtree: true,
+      characterData: true,
     })
 
     return observer
@@ -189,13 +213,12 @@ export class TableStream {
     const scrollContainers = container.querySelectorAll(
       '[data-slot="markdown-table-body"], [data-slot="markdown-table-scroll"], [data-slot="markdown-table-scroll-temp"]',
     )
-    for (const scrollContainer of scrollContainers) {
-      if (scrollContainer instanceof HTMLElement) {
-        const table = scrollContainer.querySelector("table")
-        if (table instanceof HTMLTableElement) {
-          TableStream.checkAndAutoScroll(scrollContainer, table, tableScrollState, registerCleanup)
+    requestAnimationFrame(() => {
+      for (const scrollContainer of scrollContainers) {
+        if (scrollContainer instanceof HTMLElement) {
+          TableStream.scheduleCheck(scrollContainer, tableScrollState, registerCleanup)
         }
       }
-    }
+    })
   }
 }

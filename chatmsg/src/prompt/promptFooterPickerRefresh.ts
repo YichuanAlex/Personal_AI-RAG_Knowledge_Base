@@ -1,4 +1,4 @@
-import { ref, type Ref } from "vue"
+import { ref, watch, type Ref, type WatchStopHandle } from "vue"
 
 export type PickerRefreshController = {
   initialLoading: Ref<boolean>
@@ -44,4 +44,37 @@ export function createPickerRefreshController(debounceMs = 240): PickerRefreshCo
   }
 
   return { initialLoading, uiLocked, scheduleRefresh, dispose }
+}
+
+/** 仅在 directory / agent / session 身份实际变化时触发 refresh，避免流式回复期间重复拉取 */
+export function watchPickerIdentity(
+  getKey: () => string,
+  onChange: (immediate: boolean) => void,
+): WatchStopHandle {
+  let prev: string | undefined
+  return watch(
+    getKey,
+    (key) => {
+      const immediate = prev === undefined
+      if (!immediate && key === prev) return
+      prev = key
+      onChange(immediate)
+    },
+    { immediate: true },
+  )
+}
+
+export function pickerIdentityKey(
+  directory: string,
+  agentName: string | undefined,
+  sessionId: string | undefined,
+): string {
+  return `${directory}\0${agentName ?? ""}\0${sessionId ?? ""}`
+}
+
+export function datasourcePickerIdentityKey(
+  directory: string,
+  sessionId: string | undefined,
+): string {
+  return `${directory}\0${sessionId ?? ""}`
 }

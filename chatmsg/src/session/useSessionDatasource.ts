@@ -2,7 +2,6 @@ import {
   onBeforeUnmount,
   onMounted,
   ref,
-  watch,
 } from "vue"
 import {
   fetchDatasourceList,
@@ -14,7 +13,11 @@ import {
   closeExclusivePromptFooterDropdown,
   openExclusivePromptFooterDropdown,
 } from "../prompt/promptFooterDropdownCoordinator"
-import { createPickerRefreshController } from "../prompt/promptFooterPickerRefresh"
+import {
+  createPickerRefreshController,
+  datasourcePickerIdentityKey,
+  watchPickerIdentity,
+} from "../prompt/promptFooterPickerRefresh"
 
 const REFRESH_INTERVAL_MS = 30_000
 
@@ -128,14 +131,14 @@ export function useSessionDatasource(options: UseSessionDatasourceOptions) {
   }
 
   let unbindCoordinator: (() => void) | undefined
+  let stopIdentityWatch: (() => void) | undefined
 
-  watch(
-    () => [options.directory(), options.sessionId()] as const,
-    () => {
+  stopIdentityWatch = watchPickerIdentity(
+    () => datasourcePickerIdentityKey(options.directory(), options.sessionId()),
+    (immediate) => {
       closeDropdown()
-      refreshCtl.scheduleRefresh(refreshOnce, true)
+      refreshCtl.scheduleRefresh(refreshOnce, immediate)
     },
-    { immediate: true },
   )
 
   onMounted(() => {
@@ -149,6 +152,7 @@ export function useSessionDatasource(options: UseSessionDatasourceOptions) {
   })
 
   onBeforeUnmount(() => {
+    stopIdentityWatch?.()
     document.removeEventListener("click", onDocumentClick)
     unbindCoordinator?.()
     if (pollTimer) {

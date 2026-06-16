@@ -1,5 +1,6 @@
 import type { AssistantMessage, Part as PartType, ToolPart } from "../shared/sdk/client"
 import type { TimelineGroupEntry } from "./TimelineGroupEntriesView"
+import { isInteractBridgeTextGroup } from "./turnDeliverables"
 import { isProcessSettled } from "./turnProcessCollapse"
 import {
   hasActiveProcessWhileWorking,
@@ -105,13 +106,29 @@ export function coalesceAdjacentProcessSegments(
   return out
 }
 
-/** A2UI 表单常显段：不在其下方插入空「思考中」过程占位（等有真实 part 再切段） */
+const INTERACTION_FORM_DELIVERABLE_TOOLS = new Set([
+  "display_surface",
+  "await_surface",
+  "ask_question",
+  "question",
+])
+
+/** A2UI / ask 表单常显段：不在其下方插入空「思考中」过程占位（等有真实 part 再切段） */
 export function isSurfaceFormDeliverableSegment(segment: ViewportTimelineSegment): boolean {
   if (segment.kind !== "deliverable") return false
   const g = segment.group
   if (g.kind !== "part" || g.part.type !== "tool") return false
   const tool = (g.part as ToolPart).tool
-  return tool === "display_surface" || tool === "await_surface"
+  return INTERACTION_FORM_DELIVERABLE_TOOLS.has(tool)
+}
+
+/**
+ * 交互类 deliverable（表单 / 填表后桥接语）：流式续跑时不插空 process 占位。
+ */
+export function isInteractionDeliverableSegment(segment: ViewportTimelineSegment): boolean {
+  if (segment.kind !== "deliverable") return false
+  if (isSurfaceFormDeliverableSegment(segment)) return true
+  return isInteractBridgeTextGroup(segment.group)
 }
 
 /**
@@ -126,8 +143,8 @@ export function needsTrailingAwaitingProcessSegment(
   if (segments.length === 0) return true
   const last = segments.at(-1)
   if (!last) return true
-  // A2UI 表单已常显：勿在表单下闪空「推理过程」，后续步骤到达时会自然新开 process 段
-  if (last.kind === "deliverable" && isSurfaceFormDeliverableSegment(last)) return false
+  // 交互常显区（A2UI / ask / 填表后桥接语）：勿在其下闪空「推理过程」
+  if (last.kind === "deliverable" && isInteractionDeliverableSegment(last)) return false
   return last.kind === "deliverable" || last.kind === "todos"
 }
 

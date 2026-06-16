@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from "vue"
+import { computed, ref, watch } from "vue"
 import type { DatasourceItem, DatasourceAuth } from "../session/DbSessionApi"
 import {
   datasourceAuthToForm,
@@ -39,6 +39,11 @@ const {
   sessionId: () => props.sessionId(),
   onSwitchNotice: (notice) => props.onSwitchNotice?.(notice),
 })
+
+const shellVisible = ref(false)
+watch(configured, (value) => {
+  if (value) shellVisible.value = true
+}, { immediate: true })
 
 const displayLabel = computed(() =>
   resolveDatasourceLabel(activeId.value, props.emptyText),
@@ -114,7 +119,7 @@ async function onDbConnect(auth: DatasourceAuth) {
 </script>
 
 <template>
-  <div v-if="configured" class="prompt-datasource-picker">
+  <div v-if="shellVisible" class="prompt-datasource-picker">
     <button
       :ref="setTriggerRef"
       type="button"

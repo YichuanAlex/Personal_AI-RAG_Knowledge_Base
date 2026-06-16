@@ -9,15 +9,17 @@
   >
     <slot />
     <Teleport to="body">
-      <div
-        v-if="visible && text"
-        :id="tipId"
-        data-slot="process-tool-error-tip"
-        role="tooltip"
-        :style="tipStyle"
-        @mouseenter="cancelHide"
-        @mouseleave="scheduleHide"
-      >{{ text }}</div>
+      <Transition name="process-tool-error-tip">
+        <div
+          v-if="visible && text"
+          :id="tipId"
+          data-slot="process-tool-error-tip"
+          role="tooltip"
+          :style="tipStyle"
+          @mouseenter="cancelHide"
+          @mouseleave="scheduleHide"
+        >{{ text }}</div>
+      </Transition>
     </Teleport>
   </div>
 </template>
@@ -32,6 +34,8 @@ const HIDE_DELAY_MS = 150
 const props = defineProps<{
   text?: string
   tipId?: string
+  /** 悬停多久后展示；默认 1.2s，避免扫过过程区时误弹 */
+  showDelayMs?: number
 }>()
 
 const anchorRef = ref<HTMLElement | null>(null)
@@ -93,7 +97,7 @@ function scheduleShow(delayMs: number) {
 }
 
 function onMouseEnter() {
-  scheduleShow(SHOW_DELAY_MS)
+  scheduleShow(props.showDelayMs ?? SHOW_DELAY_MS)
 }
 
 function onFocusIn() {
@@ -125,3 +129,35 @@ onUnmounted(() => {
   clearHideTimer()
 })
 </script>
+
+<style>
+.process-tool-error-tip-enter-active {
+  transition:
+    opacity 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.process-tool-error-tip-leave-active {
+  transition: opacity 0.15s ease;
+}
+
+.process-tool-error-tip-enter-from,
+.process-tool-error-tip-leave-to {
+  opacity: 0;
+}
+
+.process-tool-error-tip-enter-from {
+  transform: translateY(calc(-100% + 8px)) !important;
+}
+
+.process-tool-error-tip-enter-to {
+  transform: translateY(-100%) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .process-tool-error-tip-enter-active,
+  .process-tool-error-tip-leave-active {
+    transition: none;
+  }
+}
+</style>

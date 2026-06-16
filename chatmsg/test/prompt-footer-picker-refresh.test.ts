@@ -1,6 +1,9 @@
 import { describe, expect, test, vi } from "vitest"
 
-import { createPickerRefreshController } from "../src/prompt/promptFooterPickerRefresh"
+import {
+  createPickerRefreshController,
+  watchPickerIdentity,
+} from "../src/prompt/promptFooterPickerRefresh"
 
 describe("createPickerRefreshController", () => {
   test("first refresh locks ui; later refreshes run silently", async () => {
@@ -28,5 +31,29 @@ describe("createPickerRefreshController", () => {
 
     ctl.dispose()
     vi.useRealTimers()
+  })
+})
+
+describe("watchPickerIdentity", () => {
+  test("fires on first run and only when identity key changes", async () => {
+    const { ref, nextTick } = await import("vue")
+    const key = ref("a\0b\0c")
+    const calls: boolean[] = []
+
+    const stop = watchPickerIdentity(() => key.value, (immediate) => {
+      calls.push(immediate)
+    })
+
+    expect(calls).toEqual([true])
+
+    key.value = "a\0b\0c"
+    await nextTick()
+    expect(calls).toEqual([true])
+
+    key.value = "a\0b\0d"
+    await nextTick()
+    expect(calls).toEqual([true, false])
+
+    stop()
   })
 })

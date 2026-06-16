@@ -160,14 +160,52 @@ describe("turnViewportSegments", () => {
     expect(needsTrailingAwaitingProcessSegment(segments, true)).toBe(false)
   })
 
-  test("needsTrailingAwaitingProcessSegment after non-surface deliverable while working", () => {
+  test("needsTrailingAwaitingProcessSegment after completed ask_question while working", () => {
     const segments = buildViewportTimelineSegments(
       [reasoningGroup("r1"), toolGroup("ask_question", "q1", "completed", "c1")],
       classify([]),
       { working: true },
     )
-    expect(segments.map((s) => s.kind)).toEqual(["process", "deliverable", "process"])
-    expect(segments[2]?.kind === "process" && segments[2].groups).toHaveLength(0)
+    expect(segments.map((s) => s.kind)).toEqual(["process", "deliverable"])
+    expect(needsTrailingAwaitingProcessSegment(segments, true)).toBe(false)
+  })
+
+  test("needsTrailingAwaitingProcessSegment after interact bridge text while working", () => {
+    const bridge = {
+      kind: "part",
+      key: "part:m1:t-bridge",
+      messageID: "m1",
+      message: { id: "m1", sessionID: "s1" },
+      part: {
+        id: "t-bridge",
+        type: "text",
+        text: "第一个表单已收到",
+        metadata: { afterSurfaceInteract: true, segment: "response" },
+      },
+    } as TimelineGroupEntry
+    const segments = buildViewportTimelineSegments(
+      [
+        reasoningGroup("r1"),
+        toolGroup("ask_question", "q1", "completed", "c1"),
+        bridge,
+      ],
+      classify([]),
+      { working: true },
+    )
+    expect(segments.map((s) => s.kind)).toEqual(["process", "deliverable", "deliverable"])
+    expect(needsTrailingAwaitingProcessSegment(segments, true)).toBe(false)
+  })
+
+  test("needsTrailingAwaitingProcessSegment after non-interaction deliverable while working", () => {
+    const segments = [
+      { kind: "process" as const, key: "p0", groups: [reasoningGroup("r1")] },
+      {
+        kind: "deliverable" as const,
+        key: "d1",
+        group: toolGroup("read", "t1", "completed"),
+      },
+    ]
+    expect(needsTrailingAwaitingProcessSegment(segments, true)).toBe(true)
   })
 
   test("does not add trailing process after pending ask action while working", () => {

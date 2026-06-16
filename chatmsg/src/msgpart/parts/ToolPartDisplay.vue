@@ -7,12 +7,40 @@
     :data-surface="showAwaitSurface"
     :data-question="showAskQuestion"
   >
-    <div v-if="showInlineErrorCard" data-component="tool-error-card" :class="errorCard!.isDismiss ? 'tool-error-box-dismiss' : 'tool-error-box-error'">
-      <div :data-component="errorCard!.isDismiss ? 'surface-dismissed' : 'tool-error'" class="tool-error-inner">
-        <Icon name="circle-ban-sign" size="small" />
-        <span data-slot="message-part-error-text">{{ errorCard!.body }}</span>
+    <ProcessToolErrorTip
+      v-if="showInlineErrorCard"
+      :text="errorCard!.detail"
+      :tip-id="errorTipId"
+    >
+      <div
+        data-component="tool-error-card"
+        :class="isProcessCompactError ? undefined : (errorCard!.isDismiss ? 'tool-error-box-dismiss' : 'tool-error-box-error')"
+        :data-process-compact-error="isProcessCompactError ? '' : undefined"
+      >
+        <div
+          :data-component="errorCard!.isDismiss ? 'surface-dismissed' : 'tool-error'"
+          class="tool-error-inner"
+          :data-has-error-detail="errorCard!.detail ? '' : undefined"
+        >
+          <template v-if="isProcessCompactError">
+            <span data-slot="message-part-error-text">{{ errorCard!.body }}</span>
+            <span
+              v-if="errorCard!.detail"
+              data-slot="tool-error-inline-dot"
+              aria-hidden="true"
+            />
+          </template>
+          <template v-else>
+            <Icon
+              :name="errorCard!.isDismiss ? 'circle-ban-sign' : 'circle-x'"
+              size="small"
+              data-slot="tool-error-status-icon"
+            />
+            <span data-slot="message-part-error-text">{{ errorCard!.body }}</span>
+          </template>
+        </div>
       </div>
-    </div>
+    </ProcessToolErrorTip>
     <template v-else>
       <component
         :is="render"
@@ -57,6 +85,8 @@ import Icon from "../../widget/icon/Icon.vue"
 import { useLanguage } from "../../runtime/i18n/LanguageContext"
 import { ToolRegistry } from "../registry/ToolRegistry"
 import { parseToolResultError } from "../tools/shared/toolResultError"
+import { resolveProcessErrorSummary } from "../tools/shared/toolErrorDisplay"
+import ProcessToolErrorTip from "../../sesturn/ProcessToolErrorTip.vue"
 import type { MessagePartProps, ToolComponent } from "../registry/PartRenderer"
 import { BackendUrl } from "../../shared/utils/BackendUrl"
 
@@ -172,40 +202,65 @@ const messageError = computed(() => {
 
 const errorCard = computed(() => {
   const p = getPart()
+  const toolName = getPart().tool || ""
   const output = (p.state as { output?: string }).output
   const embeddedError = parseToolResultError(output)
+  let rawDetail: string | undefined
+
   if (p.state.status !== "error" || !p.state.error) {
     if (embeddedError) {
-      return { body: embeddedError, isDismiss: false }
+      rawDetail = embeddedError
+    } else {
+      return null
     }
-    return null
+  } else {
+    rawDetail = (p.state.error as string).replace("Error: ", "")
   }
-  const errorStr = (p.state.error as string).replace("Error: ", "")
-  // Surface/Question 被用户关闭：显示友好中文提示（灰色，不警示）
+
+  const errorStr = rawDetail!
   const isDismiss = errorStr.startsWith("SurfaceRejected") || errorStr.startsWith("QuestionRejected")
   if (isDismiss) {
-    return { body: t("ui.surface.dismissed"), isDismiss: true }
+    return { body: t("ui.surface.dismissed"), isDismiss: true as const }
   }
-  // 优先使用消息级错误来翻译（提供更准确的上下文，如超时/限流等）
+
   const ctx = messageError.value ?? errorStr
-  const toolName = getPart().tool || ""
-  if (ctx.includes("Stream chunk timed out")) return { body: t("ui.error.streamTimeout", { tool: toolName }), isDismiss: false }
-  if (ctx.includes("rate limit") || ctx.includes("RateLimitError")) return { body: t("ui.error.rateLimit", { tool: toolName }), isDismiss: false }
-  if (ctx.includes("connection") || ctx.includes("network") || ctx.includes("NetworkError")) return { body: t("ui.error.networkError", { tool: toolName }), isDismiss: false }
-  // AbortError 无消息级超时上下文 → 用户主动取消
-  if (errorStr.includes("AbortError") || errorStr.includes("aborted")) return { body: t("ui.error.operationCancelled"), isDismiss: false }
-  // 其他已知错误（含 ": " 分隔）：保留 title/body 分割逻辑
+  if (ctx.includes("Stream chunk timed out")) {
+    return { body: t("ui.error.streamTimeout", { tool: toolName }), isDismiss: false as const }
+  }
+  if (ctx.includes("rate limit") || ctx.includes("RateLimitError")) {
+    return { body: t("ui.error.rateLimit", { tool: toolName }), isDismiss: false as const }
+  }
+  if (ctx.includes("connection") || ctx.includes("network") || ctx.includes("NetworkError")) {
+    return { body: t("ui.error.networkError", { tool: toolName }), isDismiss: false as const }
+  }
+  if (errorStr.includes("AbortError") || errorStr.includes("aborted")) {
+    return { body: t("ui.error.operationCancelled"), isDismiss: false as const }
+  }
+
+  if (props.hideDetails) {
+    const summary = resolveProcessErrorSummary(errorStr, toolName, t)
+    return {
+      body: summary,
+      detail: summary !== errorStr ? errorStr : undefined,
+      isDismiss: false as const,
+    }
+  }
+
   const [title, ...rest] = errorStr.split(": ")
   if (title && title.length < 30 && rest.length > 0) {
-    // 保留完整错误文案，避免只显示尾段（如仅显示 session id）造成误判
-    return { title, body: errorStr, isDismiss: false }
+    return { body: errorStr, isDismiss: false as const }
   }
-  if (ctx.trim()) return { body: ctx.trim(), isDismiss: false }
-  return { body: t("ui.error.toolUnavailable", { tool: toolName }), isDismiss: false }
+  if (ctx.trim()) return { body: ctx.trim(), isDismiss: false as const }
+  return { body: t("ui.error.toolUnavailable", { tool: toolName }), isDismiss: false as const }
 })
 
-/** 过程视口精简行：错误仅走 ProcessToolErrorTip 悬浮框，不 inline 展示原文 */
-const showInlineErrorCard = computed(() => Boolean(errorCard.value) && !props.hideDetails)
+const errorTipId = computed(() => `tool-part-error-${getPart().id}`)
+
+const showInlineErrorCard = computed(() => Boolean(errorCard.value))
+
+const isProcessCompactError = computed(
+  () => Boolean(errorCard.value && props.hideDetails && !errorCard.value.isDismiss),
+)
 
 interface FileAtt {
   id?: string
@@ -260,6 +315,15 @@ const toolBind = computed(() => ({
 
 <style scoped>
 /* 错误卡片：与 basic-tool-root / basic-tool-trigger 尺寸一致 */
+.tool-error-box-error[data-process-compact-error],
+.tool-error-inner:has([data-slot="tool-error-inline-dot"]) {
+  width: auto;
+  max-width: 100%;
+  border: none;
+  background: transparent;
+  overflow: visible;
+  padding: 0;
+}
 .tool-error-box-error {
   width: 100%;
   margin: 0;
@@ -283,5 +347,8 @@ const toolBind = computed(() => ({
   padding: 4px 10px;
   font-size: 13px;
   line-height: 150%;
+}
+.tool-error-inner[data-has-error-detail] {
+  cursor: help;
 }
 </style>

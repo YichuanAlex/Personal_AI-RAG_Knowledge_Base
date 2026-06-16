@@ -102,6 +102,14 @@ const effectiveSelectedModelId = computed(
   () => props.pickerSelectedModelId ?? internalPickerSelection.modelId,
 )
 
+function agentNameForPickers(): string | undefined {
+  return effectiveSelectedAgentName.value
+}
+
+function sessionIdForPickers(): string | undefined {
+  return props.pickerSessionId?.() ?? undefined
+}
+
 function handlePickerSelectAgent(name: string) {
   props.onPickerSelectAgent?.(name)
   internalPickerSelection.agentName = name
@@ -327,8 +335,8 @@ function toggleReasoningDisplay() {
           <PromptSkillPicker
             v-if="props.showSkillPicker"
             :workspace-directory="workspaceDirectoryForPickers"
-            :agent-name="() => effectiveSelectedAgentName"
-            :session-id="() => props.pickerSessionId?.() ?? undefined"
+            :agent-name="agentNameForPickers"
+            :session-id="sessionIdForPickers"
             :empty-text="skillEmptyText"
             :empty-hint="skillEmptyHint"
             :list-empty-text="skillListEmptyText"
@@ -340,8 +348,8 @@ function toggleReasoningDisplay() {
           <PromptConnectorPicker
             v-if="props.showConnectorPicker"
             :workspace-directory="workspaceDirectoryForPickers"
-            :agent-name="() => effectiveSelectedAgentName"
-            :session-id="() => props.pickerSessionId?.() ?? undefined"
+            :agent-name="agentNameForPickers"
+            :session-id="sessionIdForPickers"
             :label="connectorLabel"
             :empty-hint="connectorEmptyHint"
             :list-empty-text="connectorListEmptyText"
@@ -349,7 +357,7 @@ function toggleReasoningDisplay() {
           <PromptDatasourcePicker
             v-if="props.showDatasourcePicker"
             :workspace-directory="workspaceDirectoryForPickers"
-            :session-id="() => props.pickerSessionId?.() ?? undefined"
+            :session-id="sessionIdForPickers"
             :empty-text="datasourceEmptyText"
             :list-empty-text="datasourceListEmptyText"
             :on-switch-notice="handleDatasourceSwitchNotice"
