@@ -39,7 +39,7 @@ class RestLogRoutingTest {
         assertThat(restTools.isAdditive()).isFalse();
         assertThat(appenderNames(restTools)).containsExactly("REST_FILE");
 
-        Logger restResolver = context.getLogger("com.winning.ihs.agentrt.chat.core.RestToolResolver");
+        Logger restResolver = context.getLogger("com.winning.ihs.agentrt.chat.tools.RestToolResolver");
         assertThat(restResolver.isAdditive()).isFalse();
         assertThat(appenderNames(restResolver)).containsExactly("REST_FILE");
 

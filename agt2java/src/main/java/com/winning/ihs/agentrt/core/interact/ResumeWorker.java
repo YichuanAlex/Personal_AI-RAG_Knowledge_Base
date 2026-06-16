@@ -7,7 +7,7 @@ import com.winning.ihs.agentrt.msg.part.ToolState;
 
 import com.winning.ihs.agentrt.base.service.MessageService;
 import com.winning.ihs.agentrt.base.utils.GlobalBus;
-import com.winning.ihs.agentrt.chat.core.PromptService;
+import com.winning.ihs.agentrt.chat.service.ChatService;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -109,7 +109,7 @@ public class ResumeWorker {
             }
 
             // 启动新的 Agent 转向
-            PromptService.INSTANCE.mainLoopPublic(req.getSessionID());
+            ChatService.INSTANCE.mainLoopPublic(req.getSessionID());
 
         } catch (Exception e) {
             log.error("agent resume failed", Map.of("requestID", req.getRequestID(), "error", e.getMessage()));

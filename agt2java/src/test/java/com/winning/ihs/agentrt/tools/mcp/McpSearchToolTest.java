@@ -1,6 +1,6 @@
 package com.winning.ihs.agentrt.tools.mcp;
 
-import com.winning.ihs.agentrt.chat.core.McpAgentScope;
+import com.winning.ihs.agentrt.chat.tools.McpAgentScope;
 import com.winning.ihs.agentrt.core.mcpsdk.McpCircuitBreaker;
 import com.winning.ihs.agentrt.core.mcpsdk.McpClientService;
 import com.winning.ihs.agentrt.core.mcpsdk.McpToolInfo;

@@ -14,7 +14,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * 权限审批路由 — 对齐 TS permiss segment。
  *
  * 提供待审批权限请求的查询、回复（允许/拒绝）及创建端点。
- * 当 Agent 工具需要人工审批时，由 PromptService 调用 createRequest 发起审批请求。
+ * 当 Agent 工具需要人工审批时，由 ChatService 调用 createRequest 发起审批请求。
  */
 @RestController
 @RequestMapping("/permiss")
@@ -44,14 +44,14 @@ public class PermissionController {
         log.info("Permission reply for {}: {}", requestID, action);
         Map<String, Object> request = pendingRequests.remove(requestID);
         if (request != null) {
-            // Store the reply for the PromptService to pick up
+            // Store the reply for the ChatService to pick up
             PermissionService.INSTANCE.recordReply(requestID, action, body.get("reason"));
         }
         return Result.success();
     }
 
     /**
-     * 创建待审批权限请求（由 PromptService 在工具需人工审批时调用）
+     * 创建待审批权限请求（由 ChatService 在工具需人工审批时调用）
      */
     public String createRequest(String toolName, String toolInput, String sessionId) {
         String requestId = "perm_" + System.nanoTime();

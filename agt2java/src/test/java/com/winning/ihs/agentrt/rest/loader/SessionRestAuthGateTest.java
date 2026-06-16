@@ -1,9 +1,9 @@
 package com.winning.ihs.agentrt.rest.loader;
 
 import com.winning.ihs.agentrt.base.server.RequestCtx;
-import com.winning.ihs.agentrt.chat.core.PromptService;
-import com.winning.ihs.agentrt.chat.core.PromptTemplate;
-import com.winning.ihs.agentrt.chat.core.ToolResolver;
+import com.winning.ihs.agentrt.chat.service.ChatService;
+import com.winning.ihs.agentrt.chat.service.ChatTemplate;
+import com.winning.ihs.agentrt.chat.tools.ToolResolver;
 import com.winning.ihs.agentrt.core.agents.AgentResourceAllow;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -33,14 +33,14 @@ class SessionRestAuthGateTest {
         if (RestToolService.INSTANCE == null || !RestToolService.INSTANCE.isCatalogPresent()) {
             return;
         }
-        PromptService promptService = PromptService.INSTANCE;
+        ChatService promptService = ChatService.INSTANCE;
         if (promptService == null) {
             return;
         }
 
         List<ToolCallback> resolved = ToolResolver.resolveToolCallbacks(
                 null,
-                PromptTemplate.fromContent("ask", "test"),
+                ChatTemplate.fromContent("ask", "test"),
                 promptService.getBuiltinToolCallbacks());
 
         Set<String> names = resolved.stream()

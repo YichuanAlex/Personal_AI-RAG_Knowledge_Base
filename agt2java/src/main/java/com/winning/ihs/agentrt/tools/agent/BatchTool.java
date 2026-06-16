@@ -7,7 +7,7 @@ import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
 import org.springframework.ai.tool.ToolCallback;
-import com.winning.ihs.agentrt.chat.core.PromptService;
+import com.winning.ihs.agentrt.chat.service.ChatService;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -155,8 +155,8 @@ public class BatchTool {
     }
 
     private List<ToolCallback> getAvailableToolCallbacks() {
-        if (PromptService.INSTANCE == null) return List.of();
-        List<ToolCallback> callbacks = PromptService.INSTANCE.getBuiltinToolCallbacks();
+        if (ChatService.INSTANCE == null) return List.of();
+        List<ToolCallback> callbacks = ChatService.INSTANCE.getBuiltinToolCallbacks();
         return callbacks != null ? callbacks : List.of();
     }
 

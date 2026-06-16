@@ -40,7 +40,7 @@ import com.winning.ihs.agentrt.base.model.Session;
 import com.winning.ihs.agentrt.base.service.SessionService;
 import com.winning.ihs.agentrt.chat.compact.PipelineResult;
 import com.winning.ihs.agentrt.chat.loop.CompactBridge;
-import com.winning.ihs.agentrt.chat.core.PromptService;
+import com.winning.ihs.agentrt.chat.service.ChatService;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.sess.content.SessionTodo;
 import com.winning.ihs.agentrt.sess.flow.RevertInput;
@@ -434,7 +434,7 @@ public class SessionController {
         sessionItem.put("type", "session");
         sessionItem.put("data", session);
         exportData.add(sessionItem);
-        List<ChatMessage> messages = PromptService.INSTANCE.getMessages(sessionID);
+        List<ChatMessage> messages = ChatService.INSTANCE.getMessages(sessionID);
         for (ChatMessage msg : messages) {
             Map<String, Object> messageItem = new LinkedHashMap<>();
             messageItem.put("type", "message");

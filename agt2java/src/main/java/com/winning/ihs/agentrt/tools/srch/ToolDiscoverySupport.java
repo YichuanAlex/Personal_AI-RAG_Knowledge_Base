@@ -45,7 +45,7 @@ public final class ToolDiscoverySupport {
                 return false;
             }
             int count = agent != null
-                    ? com.winning.ihs.agentrt.chat.core.McpAgentScope.countToolsForAgent(agent)
+                    ? com.winning.ihs.agentrt.chat.tools.McpAgentScope.countToolsForAgent(agent)
                     : McpClientService.INSTANCE.getToolCallbacks().size();
             return count > 0 && count >= AgentRTProp.INSTANCE.getMcpSearchThreshold();
         } catch (Exception e) {

@@ -6,7 +6,7 @@ import com.winning.ihs.agentrt.base.model.JobDef;
 import com.winning.ihs.agentrt.base.model.JobTodo;
 import com.winning.ihs.agentrt.job.alarm.JobAlarmEvent;
 import com.winning.ihs.agentrt.job.alarm.JobAlarmSink;
-import com.winning.ihs.agentrt.chat.core.PromptService;
+import com.winning.ihs.agentrt.chat.service.ChatService;
 import com.winning.ihs.agentrt.job.execute.HeadlessPromptRunner;
 import com.winning.ihs.agentrt.job.execute.RunningJobRegistry;
 import org.springframework.stereotype.Component;
@@ -40,8 +40,8 @@ public class JobWatchdog {
                 continue;
             }
             runningRegistry.cancel(todo.getId());
-            if (PromptService.INSTANCE != null && "prompt.run".equals(def.getHandler())) {
-                PromptService.INSTANCE.requestAbort(HeadlessPromptRunner.jobSessionId(todo.getId()));
+            if (ChatService.INSTANCE != null && "prompt.run".equals(def.getHandler())) {
+                ChatService.INSTANCE.requestAbort(HeadlessPromptRunner.jobSessionId(todo.getId()));
             }
             todoMapper.updateStatus(todo.getId(), "timeout");
             alarmSink.onTimeout(new JobAlarmEvent(def.getJobKey(), todo.getId(), def.getOwner(), "timeout", now - started, todo.getAttempt()));

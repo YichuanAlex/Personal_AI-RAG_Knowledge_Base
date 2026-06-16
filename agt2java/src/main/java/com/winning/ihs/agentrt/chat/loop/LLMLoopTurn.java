@@ -12,8 +12,8 @@ import com.winning.ihs.agentrt.core.provider.ChatModelFactory;
 import com.winning.ihs.agentrt.core.agents.AgentInfo;
 import com.winning.ihs.agentrt.chat.compact.CompactService;
 import com.winning.ihs.agentrt.chat.compact.PipelineResult;
-import com.winning.ihs.agentrt.chat.core.PromptTemplate;
-import com.winning.ihs.agentrt.chat.core.SystemPromptBuilder;
+import com.winning.ihs.agentrt.chat.service.ChatTemplate;
+import com.winning.ihs.agentrt.chat.prompt.SystemPromptBuilder;
 import com.winning.ihs.agentrt.chat.plugin.TurnExtensionCoordinator;
 import com.winning.ihs.agentrt.chat.handler.AfterLoopResult;
 import com.winning.ihs.agentrt.chat.input.RunMainTurnInput;
@@ -51,7 +51,7 @@ public class LLMLoopTurn {
         // 1. 解析 agent + template + tools
         AgentTurnSetup.AgentSetupResult setup = AgentTurnSetup.resolve(agentName, sessionId, modelId, providerId);
         AgentInfo agent = setup.agent();
-        PromptTemplate template = setup.template();
+        ChatTemplate template = setup.template();
 
         // PRE_CHECK: Turn 开始前检测并压缩
         PipelineResult preCheckResult = CompactBridge.INSTANCE.runPreCheckIfNeeded(sessionId, modelId);

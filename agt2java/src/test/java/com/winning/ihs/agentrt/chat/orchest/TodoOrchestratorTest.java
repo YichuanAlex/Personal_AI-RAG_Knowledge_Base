@@ -5,7 +5,7 @@ import com.winning.ihs.agentrt.base.model.MessagePart;
 import com.winning.ihs.agentrt.base.service.MessageService;
 import com.winning.ihs.agentrt.base.utils.Bus;
 import com.winning.ihs.agentrt.base.utils.GlobalBus;
-import com.winning.ihs.agentrt.chat.core.PromptService;
+import com.winning.ihs.agentrt.chat.service.ChatService;
 import com.winning.ihs.agentrt.core.project.StorageTestSupport;
 import com.winning.ihs.agentrt.msg.core.ChatMessage;
 import com.winning.ihs.agentrt.msg.core.MsgPartType;
@@ -39,20 +39,20 @@ class TodoOrchestratorTest {
     Path tempDir;
 
     private AutoCloseable storageScope;
-    private PromptService originalPromptService;
+    private ChatService originalChatService;
     private MessageService originalMessageService;
-    private PromptService mockPromptService;
+    private ChatService mockChatService;
     private MessageService mockMessageService;
 
     @BeforeEach
     void setUp() throws Exception {
         storageScope = StorageTestSupport.isolate(tempDir);
         SessionTodo.getTodoStore().clear();
-        originalPromptService = PromptService.INSTANCE;
+        originalChatService = ChatService.INSTANCE;
         originalMessageService = MessageService.INSTANCE;
-        mockPromptService = mock(PromptService.class);
+        mockChatService = mock(ChatService.class);
         mockMessageService = mock(MessageService.class);
-        PromptService.INSTANCE = mockPromptService;
+        ChatService.INSTANCE = mockChatService;
         MessageService.INSTANCE = mockMessageService;
         new GlobalBus();
         new SessionStateTracker();
@@ -60,7 +60,7 @@ class TodoOrchestratorTest {
 
     @AfterEach
     void tearDown() throws Exception {
-        PromptService.INSTANCE = originalPromptService;
+        ChatService.INSTANCE = originalChatService;
         MessageService.INSTANCE = originalMessageService;
         SessionTodo.getTodoStore().clear();
         if (storageScope != null) {
@@ -195,7 +195,7 @@ class TodoOrchestratorTest {
             assertEquals(2, orchestrator.getProgress().toMap().get("runTotal"));
 
             Thread.sleep(200);
-            verify(mockPromptService, atLeastOnce()).promptSyntheticUser(eq(sid), anyString(), eq("build"), isNull(), isNull());
+            verify(mockChatService, atLeastOnce()).promptSyntheticUser(eq(sid), anyString(), eq("build"), isNull(), isNull());
 
             orchestrator.pause();
             assertEquals(TodoOrchestrator.State.PAUSED, orchestrator.getState());
@@ -307,7 +307,7 @@ class TodoOrchestratorTest {
             assertEquals(1, orchestrator.getProgress().toMap().get("runStep"));
 
             Thread.sleep(200);
-            verify(mockPromptService, atLeastOnce()).promptSyntheticUser(eq(sid), contains("second"), eq("build"), isNull(), isNull());
+            verify(mockChatService, atLeastOnce()).promptSyntheticUser(eq(sid), contains("second"), eq("build"), isNull(), isNull());
 
             orchestrator.pause();
         }
@@ -333,7 +333,7 @@ class TodoOrchestratorTest {
             assertEquals(TodoOrchestrator.State.RUNNING, orchestrator.getState());
 
             Thread.sleep(200);
-            verify(mockPromptService, atLeastOnce()).promptSyntheticUser(eq(sid), contains("second"), eq("build"), isNull(), isNull());
+            verify(mockChatService, atLeastOnce()).promptSyntheticUser(eq(sid), contains("second"), eq("build"), isNull(), isNull());
 
             orchestrator.pause();
         }

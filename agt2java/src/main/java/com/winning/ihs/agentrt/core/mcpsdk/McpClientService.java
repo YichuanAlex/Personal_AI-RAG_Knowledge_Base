@@ -390,7 +390,7 @@ public class McpClientService {
         boolean zh = AgentRTProp.INSTANCE.isZh();
         StringBuilder sb = new StringBuilder("<mcp_servers>\n");
         List<McpClientInfo> clients = agent != null
-                ? com.winning.ihs.agentrt.chat.core.McpAgentScope.filterClients(
+                ? com.winning.ihs.agentrt.chat.tools.McpAgentScope.filterClients(
                         agent, listClients())
                 : listClients();
         for (McpClientInfo info : clients) {

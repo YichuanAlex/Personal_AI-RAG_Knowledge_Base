@@ -3,7 +3,7 @@ package com.winning.ihs.agentrt.core.agents;
 import com.winning.ihs.agentrt.chat.loop.SessionHierarchy;
 import com.winning.ihs.agentrt.base.service.MessageService;
 import com.winning.ihs.agentrt.base.service.SessionService;
-import com.winning.ihs.agentrt.chat.core.PromptService;
+import com.winning.ihs.agentrt.chat.service.ChatService;
 import com.winning.ihs.agentrt.msg.core.ChatMessage;
 import com.winning.ihs.agentrt.base.model.MessagePart;
 import com.winning.ihs.agentrt.msg.core.MsgPartType;
@@ -381,7 +381,7 @@ class AgentCoordinationTest {
         private SessionService sessionService;
 
         @Autowired
-        private PromptService promptService;
+        private ChatService promptService;
 
         @Autowired
         private MessageService messageService;
