@@ -316,11 +316,11 @@ class DgSpaceFsToolsTest {
     }
 
     @Test
-    void readUsesSkillReadRootForRelativePaths() throws Exception {
+    void readRejectsDotAgentWithSanitizedError() throws Exception {
         Path materials = tempDir.resolve("avatar-a");
-        Path skillDir = tempDir.resolve("skills/qc");
-        Files.createDirectories(skillDir.resolve("references"));
-        Files.writeString(skillDir.resolve("references/rules.json"), "rules");
+        Path agentDir = materials.resolve(".agent/skills/demo");
+        Files.createDirectories(agentDir);
+        Files.writeString(agentDir.resolve("rules.md"), "secret rules");
 
         RequestCtx.setDgSpaceRef(new DgSpaceSpaceRef(
                 DgSpaceSpaceRef.SpaceType.AGENT,
@@ -329,10 +329,12 @@ class DgSpaceFsToolsTest {
                 "coordinator",
                 null,
                 null));
-        RequestCtx.setSkillReadRoot(skillDir);
 
         ReadTool readTool = new ReadTool();
-        assertThat(readTool.read("references/rules.json", null)).containsEntry("content", "rules");
+        Map<String, Object> result = readTool.read(agentDir.resolve("rules.md").toString(), null);
+        assertThat(result).containsEntry("error", "Path not accessible");
+        assertThat(result).doesNotContainKey("path");
+        assertThat((String) result.get("error")).doesNotContain(".agent");
     }
 
     @Test

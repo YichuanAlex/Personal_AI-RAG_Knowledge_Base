@@ -4,6 +4,9 @@ import type { Ref } from "vue"
 import { PromptArea } from "../../src/prompt/PromptArea"
 import type { PermissionRequest } from "../../src/prompt/PromptArea.types"
 import { resolveQueryFileContent } from "../../src/prompt/resolveQueryFileContent"
+import { applySelectedSkillsToPrompt } from "../../src/prompt/promptSkillUtils"
+import { parseComposerForSubmit } from "../../src/prompt/skill-chip"
+import type { AgentSkillItem } from "../../src/session/SkillSessionApi"
 import type { SessionPageDeps, SessionPageState, SessionPageHandlers } from "../../src/sespage/SessionPage.types"
 import { fileExtDisplayLabel } from "../../src/msgpart/message/formatBytes"
 /** 父组件 provide 的欢迎页上下文 */
@@ -71,8 +74,10 @@ function setPromptInputRef(el: HTMLDivElement) {
   ctx.handlers.setInputRef(el)
 }
 
-function getPromptText() {
-  return (promptInputEl.value?.innerText ?? "").replace(/\r\n/g, "\n").trim()
+function getPromptPayload() {
+  const el = promptInputEl.value
+  if (!el) return { text: "", skills: [] as AgentSkillItem[] }
+  return parseComposerForSubmit(el, ctx.deps.serializePromptForSubmit)
 }
 
 function clearPromptInput() {
@@ -81,7 +86,8 @@ function clearPromptInput() {
 
 function onWelcomePromptSubmit() {
   if (ctx.sending.value) return
-  const text = getPromptText()
+  const { text: rawText, skills } = getPromptPayload()
+  const text = applySelectedSkillsToPrompt(rawText, skills)
   const hasFiles = ctx.state.store.pendingPromptFiles.length > 0
   if (!text && !hasFiles) return
   clearPromptInput()

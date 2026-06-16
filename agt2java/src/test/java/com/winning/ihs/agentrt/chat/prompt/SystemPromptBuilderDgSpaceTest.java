@@ -48,7 +48,8 @@ class SystemPromptBuilderDgSpaceTest {
         assertThat(dgBlock).contains("cwd");
         assertThat(dgBlock).contains("doc.pdf");
         assertThat(dgBlock).contains("runtime_id: nutrition_bot");
-        assertThat(dgBlock).contains(".agent/");
+        assertThat(dgBlock).doesNotContain(".agent/");
+        assertThat(dgBlock).contains("skill");
 
         String envBlock = EnvPromptBuilder.buildEnvBlock("m1");
         assertThat(envBlock).contains("cwd: " + materials.toAbsolutePath().normalize());

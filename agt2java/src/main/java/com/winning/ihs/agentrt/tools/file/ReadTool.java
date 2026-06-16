@@ -70,7 +70,7 @@ public class ReadTool {
             String result = truncated ? content.substring(0, max) + "\n...(truncated)" : content;
             return Map.of("content", result, "path", target.toString(), "chars_read", result.length(), "truncated", truncated);
         } catch (DgSpacePathGuard.ForbiddenPathException e) {
-            return Map.of("error", DgSpaceFsPathHelper.readPathError(e), "path", path);
+            return Map.of("error", DgSpaceFsPathHelper.readPathError(e));
         } catch (IOException e) {
             log.error("read error: {}", e.getMessage());
             return Map.of("error", "Failed to read file: " + e.getMessage(), "path", path);
