@@ -14,7 +14,6 @@ import com.winning.ihs.agentrt.chat.service.ChatTemplate;
 import com.winning.ihs.agentrt.chat.tools.ToolResolver;
 import com.winning.ihs.agentrt.chat.service.ChatService;
 import com.winning.ihs.agentrt.chat.input.RunMainTurnInput;
-import com.winning.ihs.agentrt.sess.content.PlanTransitionStore;
 import com.winning.ihs.agentrt.msg.core.ChatMessage;
 import com.winning.ihs.agentrt.msg.core.ChatMsgType;
 import com.winning.ihs.agentrt.base.model.MessageInfo;
@@ -81,13 +80,8 @@ public class AgentTurnSetup {
         }
         List<String> enabledTools = new ArrayList<>(allow);
         if ("plan".equalsIgnoreCase(agentInfo.getName())) {
-            String originAgent = PlanTransitionStore.peekOriginAgent(sessionId);
-            boolean enteredViaPlanEnter = originAgent != null && !originAgent.isBlank();
-            if (!enteredViaPlanEnter) {
-                enabledTools.removeIf(t -> "plan_exit".equalsIgnoreCase(t));
-                enabledTools.removeIf(t -> "ask_question".equalsIgnoreCase(t));
-                enabledTools.removeIf(t -> "question".equalsIgnoreCase(t));
-            }
+            enabledTools.removeIf(t -> "ask_question".equalsIgnoreCase(t));
+            enabledTools.removeIf(t -> "question".equalsIgnoreCase(t));
         }
         if (!"plan".equalsIgnoreCase(agentInfo.getName())) {
             for (String bridge : AgentResourceAllow.MCP_BUILTIN_BRIDGE_TOOLS) {

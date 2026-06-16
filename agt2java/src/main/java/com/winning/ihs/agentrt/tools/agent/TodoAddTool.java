@@ -4,11 +4,18 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.winning.ihs.agentrt.chat.loop.PlanTurnGuard;
+import com.winning.ihs.agentrt.chat.loop.TodoCreationIntent;
 import com.winning.ihs.agentrt.chat.orchest.TodoOrchestrator;
+import com.winning.ihs.agentrt.sess.content.ExecutionIntent;
 import com.winning.ihs.agentrt.tools.base.ContextHolder;
 
+import com.winning.ihs.agentrt.base.model.MessagePart;
+import com.winning.ihs.agentrt.base.service.MessageService;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.winning.ihs.agentrt.msg.core.ChatMessage;
+import com.winning.ihs.agentrt.msg.core.ChatMsgType;
+import com.winning.ihs.agentrt.msg.core.MsgPartType;
 import com.winning.ihs.agentrt.sess.content.SessionTodo;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
@@ -58,6 +65,18 @@ public class TodoAddTool {
         if (todos == null) {
             return Map.of("error", "todos is required");
         }
+
+        TodoOrchestrator orchestrator = TodoOrchestrator.forSession(effectiveSessionId);
+        if (orchestrator.getState() == TodoOrchestrator.State.RUNNING) {
+            return Map.of("error", "编排器执行中禁止 todo_add，请通过当前步骤完成待办推进。");
+        }
+
+        boolean agentInitiated = false;
+        if (!PlanTurnGuard.isPlanAgent(agentName)) {
+            String userRequest = resolveLatestRealUserRequest(effectiveSessionId);
+            agentInitiated = TodoCreationIntent.isAgentInitiatedTodoCreation(userRequest);
+        }
+
         try {
             List<SessionTodo.Info> parsed = parseTodos(todos);
             String planStatusError = validatePlanTodoStatuses(agentName, effectiveSessionId, parsed);
@@ -69,11 +88,6 @@ public class TodoAddTool {
                 return Map.of("error", "No valid todos provided");
             }
 
-            TodoOrchestrator orchestrator = TodoOrchestrator.forSession(effectiveSessionId);
-            if (orchestrator.getState() == TodoOrchestrator.State.RUNNING) {
-                return Map.of("error", "编排器执行中禁止 todo_add，请通过当前步骤完成待办推进。");
-            }
-
             List<SessionTodo.Info> existing = SessionTodo.get(effectiveSessionId);
             List<SessionTodo.Info> toAdd = new ArrayList<>();
             for (SessionTodo.Info info : parsed) {
@@ -82,27 +96,48 @@ public class TodoAddTool {
                 }
                 toAdd.add(info);
             }
+
+            List<SessionTodo.Info> all;
             if (toAdd.isEmpty()) {
-                List<SessionTodo.Info> current = existing != null ? existing : List.of();
-                return buildSuccessResponse(agentName, effectiveSessionId, current, 0);
-            }
-
-            String source = ("plan".equalsIgnoreCase(agentName)) ? "plan" : "skill";
-            for (SessionTodo.Info info : toAdd) {
-                if (info.getSource() == null || info.getSource().isBlank()) {
-                    info.setSource(source);
+                all = existing != null ? existing : List.of();
+            } else {
+                String source = ("plan".equalsIgnoreCase(agentName)) ? "plan" : "skill";
+                for (SessionTodo.Info info : toAdd) {
+                    if (info.getSource() == null || info.getSource().isBlank()) {
+                        info.setSource(source);
+                    }
                 }
+                all = SessionTodo.add(effectiveSessionId, toAdd);
+                log.info("todo_add appended {} items ({} duplicates skipped), session total={}",
+                        toAdd.size(), parsed.size() - toAdd.size(), all.size());
             }
 
-            List<SessionTodo.Info> all = SessionTodo.add(effectiveSessionId, toAdd);
-            log.info("todo_add appended {} items ({} duplicates skipped), session total={}",
-                    toAdd.size(), parsed.size() - toAdd.size(), all.size());
+            // 助手自发创建待办：写入 AGENT_TODO 自动执行意图，由 TurnExtension handoff +
+            // OrchestratorAutoStart 在 prompt.complete 后自动推进（不切 plan）。
+            if (agentInitiated && PlanTurnGuard.hasPendingTodos(effectiveSessionId)) {
+                writeAgentTodoAutoExecuteIntent(effectiveSessionId, agentName);
+            }
 
             return buildSuccessResponse(agentName, effectiveSessionId, all, toAdd.size());
         } catch (Exception e) {
             log.error("todo_add parse error: {}", e.getMessage());
             return Map.of("error", "Failed to parse todos: " + e.getMessage());
         }
+    }
+
+    /** 助手自发 todo_add → 写入未消费的 AGENT_TODO 自动执行意图（已有未消费 intent 时不覆盖）。 */
+    private void writeAgentTodoAutoExecuteIntent(String sessionId, String agentName) {
+        if (ExecutionIntent.getUnconsumedAutoIntent(sessionId) != null) {
+            return;
+        }
+        ExecutionIntent.Info intent = new ExecutionIntent.Info();
+        intent.setSessionId(sessionId);
+        intent.setAutoExecute(true);
+        intent.setTrigger(ExecutionIntent.Trigger.AGENT_TODO);
+        intent.setScope(ExecutionIntent.Scope.ALL);
+        intent.setAgent(agentName != null && !agentName.isBlank() ? agentName : "build");
+        ExecutionIntent.put(intent);
+        log.info("todo_add agent-initiated → AGENT_TODO autoExecute intent session={}", sessionId);
     }
 
     private boolean isDuplicateContent(List<SessionTodo.Info> existing, String content) {
@@ -200,6 +235,47 @@ public class TodoAddTool {
             String status = item.getStatus() != null ? item.getStatus().trim().toLowerCase() : "pending";
             if ("in_progress".equals(status) || "completed".equals(status) || "complete".equals(status) || "done".equals(status)) {
                 return "Plan 模式下 todo_add 仅允许 pending/cancelled 状态。";
+            }
+        }
+        return null;
+    }
+
+    /** 取会话中最近一条非 synthetic 的 USER 消息文本。 */
+    private static String resolveLatestRealUserRequest(String sessionID) {
+        if (sessionID == null || sessionID.isBlank() || "unknown".equals(sessionID)) {
+            return null;
+        }
+        if (MessageService.INSTANCE == null) {
+            return null;
+        }
+        List<ChatMessage> messages = MessageService.INSTANCE.getMessages(sessionID);
+        if (messages == null || messages.isEmpty()) {
+            return null;
+        }
+        for (int i = messages.size() - 1; i >= 0; i--) {
+            ChatMessage msg = messages.get(i);
+            if (msg == null || msg.getInfo() == null
+                    || msg.getInfo().getMessageType() != ChatMsgType.USER
+                    || msg.getParts() == null) {
+                continue;
+            }
+            boolean synthetic = false;
+            StringBuilder text = new StringBuilder();
+            for (MessagePart part : msg.getParts()) {
+                if (part == null) continue;
+                if (Boolean.TRUE.equals(part.getSynthetic())) {
+                    synthetic = true;
+                    break;
+                }
+                if (part.getType() == MsgPartType.TEXT && part.getText() != null && !part.getText().isBlank()) {
+                    if (!text.isEmpty()) text.append('\n');
+                    text.append(part.getText().strip());
+                }
+            }
+            if (synthetic) continue;
+            String merged = text.toString().strip();
+            if (!merged.isEmpty()) {
+                return merged;
             }
         }
         return null;

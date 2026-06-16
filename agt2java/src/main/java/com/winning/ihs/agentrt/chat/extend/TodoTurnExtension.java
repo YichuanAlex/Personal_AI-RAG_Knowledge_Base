@@ -7,9 +7,9 @@ import com.winning.ihs.agentrt.chat.plugin.TurnExtensionSupport;
 import com.winning.ihs.agentrt.chat.plugin.TurnPhase;
 import com.winning.ihs.agentrt.chat.handler.AfterLoopResult;
 import com.winning.ihs.agentrt.chat.loop.PlanTurnGuard;
+import com.winning.ihs.agentrt.chat.loop.TodoCreationIntent;
 import com.winning.ihs.agentrt.chat.loop.TodoTurnGuard;
 import com.winning.ihs.agentrt.sess.content.ExecutionIntent;
-import com.winning.ihs.agentrt.sess.content.PlanTransitionStore;
 import com.winning.ihs.agentrt.sess.content.SessionTodo;
 import org.springframework.ai.chat.messages.UserMessage;
 
@@ -45,7 +45,12 @@ public final class TodoTurnExtension implements TurnExtension {
             return true;
         }
         String agent = ctx.processorCtx().getAssistantMessage().getInfo().getAgent();
-        return PlanTurnGuard.isPlanAgent(agent) && PlanTurnGuard.hasSuccessfulTodoWrite(ctx.processorCtx().getAssistantMessage());
+        if (!PlanTurnGuard.isPlanAgent(agent)
+                && PlanTurnGuard.hasSuccessfulTodoWrite(ctx.processorCtx().getAssistantMessage())) {
+            return true;
+        }
+        return PlanTurnGuard.isPlanAgent(agent)
+                && PlanTurnGuard.hasSuccessfulTodoWrite(ctx.processorCtx().getAssistantMessage());
     }
 
     @Override
@@ -66,20 +71,22 @@ public final class TodoTurnExtension implements TurnExtension {
 
         if (!PlanTurnGuard.isPlanAgent(currentAgent)
                 && PlanTurnGuard.hasSuccessfulTodoWrite(assistant)
-                && !TodoTurnGuard.hasSuccessfulOrchestratorStart(assistant)
-                && ExecutionIntent.getUnconsumedAutoIntent(ctx.sessionId()) != null) {
-            TurnExtensionSupport.appendTextIfMissing(ctx, "已创建待办，编排器将自动逐步执行。");
-            return TurnExtensionResult.complete("todo auto execute handoff");
+                && !TodoTurnGuard.hasSuccessfulOrchestratorStart(assistant)) {
+            ExecutionIntent.Info intent = ExecutionIntent.getUnconsumedAutoIntent(ctx.sessionId());
+            if (intent != null && intent.isAutoExecute()) {
+                TurnExtensionSupport.appendTextIfMissing(ctx, "已创建待办，编排器将自动逐步执行。");
+                return TurnExtensionResult.complete("todo auto execute handoff");
+            }
+            if (TodoCreationIntent.isUserExplicitTodoCreationRequest(ctx.userText())) {
+                TurnExtensionSupport.appendTextIfMissing(ctx, "已创建待办列表，请在待办面板中确认并继续执行。");
+                return TurnExtensionResult.complete("user explicit todo_add finish");
+            }
         }
 
         if (PlanTurnGuard.isPlanAgent(currentAgent)
                 && PlanTurnGuard.hasSuccessfulTodoWrite(assistant)) {
-            String rememberedOriginAgent = PlanTransitionStore.peekOriginAgent(ctx.sessionId());
-            boolean enteredViaPlanEnter = rememberedOriginAgent != null && !rememberedOriginAgent.isBlank();
-            if (!enteredViaPlanEnter) {
-                TurnExtensionSupport.appendTextIfMissing(ctx, "已创建待办列表，请在待办面板中确认并继续执行。");
-                return TurnExtensionResult.complete("manual plan todo_add finish");
-            }
+            TurnExtensionSupport.appendTextIfMissing(ctx, "已创建待办列表，请在待办面板中确认并继续执行。");
+            return TurnExtensionResult.complete("manual plan todo_add finish");
         }
 
         return TurnExtensionResult.pass();

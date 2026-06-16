@@ -7,7 +7,6 @@ import com.winning.ihs.agentrt.chat.plugin.TurnExtensionSupport;
 import com.winning.ihs.agentrt.chat.plugin.TurnPhase;
 import com.winning.ihs.agentrt.chat.handler.AfterLoopResult;
 import com.winning.ihs.agentrt.chat.loop.PlanTurnGuard;
-import com.winning.ihs.agentrt.chat.orchest.PlanExitCoordinator;
 import com.winning.ihs.agentrt.msg.core.ChatMessage;
 import org.springframework.ai.chat.messages.SystemMessage;
 import org.springframework.ai.chat.messages.UserMessage;
@@ -67,20 +66,6 @@ public final class PlanTurnExtension implements TurnExtension {
                     "plan missing todo_add");
         }
 
-        if (ctx.enteredViaPlanEnter()
-                && !PlanTurnGuard.hasSuccessfulTodoWrite(assistant)
-                && !PlanTurnGuard.isConversationalOnly(userText)
-                && PlanTurnGuard.applyPlanEnterTodoFallback(ctx.sessionId())) {
-            String enterRequest = ctx.effectivePlanUserText();
-            if (PlanTurnGuard.isExplicitPlanExitRequest(enterRequest)
-                    && PlanExitCoordinator.prepareAutoExit(ctx.sessionId())) {
-                return TurnExtensionResult.complete("plan enter todo fallback + auto plan_exit");
-            }
-            return TurnExtensionResult.retry(
-                    new SystemMessage(PlanTurnGuard.planExitAfterTodoReminder(ctx.lang(), enterRequest)),
-                    "plan enter todo fallback");
-        }
-
         if (!PlanTurnGuard.hasSuccessfulTodoWrite(assistant)
                 && !PlanTurnGuard.isConversationalOnly(userText)
                 && PlanTurnGuard.applyTodoGenerationFallback(ctx.sessionId(), userText)) {
@@ -97,62 +82,32 @@ public final class PlanTurnExtension implements TurnExtension {
             planAgentKey = ctx.agentName();
         }
         ChatMessage assistant = ctx.processorCtx().getAssistantMessage();
-        String effectivePlanUserText = ctx.effectivePlanUserText();
+        String userText = ctx.userText();
 
-        if (!PlanTurnGuard.isConversationalOnly(effectivePlanUserText)
+        if (!PlanTurnGuard.isConversationalOnly(userText)
                 && !PlanTurnGuard.hasSuccessfulTodoWrite(assistant)
-                && PlanTurnGuard.isExplicitTodoWriteRequest(effectivePlanUserText)
-                && PlanTurnGuard.needsExplicitTodoWriteFallback(ctx.sessionId(), effectivePlanUserText)
-                && PlanTurnGuard.applyExplicitTodoWriteFallback(ctx.sessionId(), effectivePlanUserText)) {
+                && PlanTurnGuard.isExplicitTodoWriteRequest(userText)
+                && PlanTurnGuard.needsExplicitTodoWriteFallback(ctx.sessionId(), userText)
+                && PlanTurnGuard.applyExplicitTodoWriteFallback(ctx.sessionId(), userText)) {
             return TurnExtensionResult.complete("plan explicit todo_write fallback");
         }
 
-        if (ctx.enteredViaPlanEnter()
-                && !PlanTurnGuard.isConversationalOnly(effectivePlanUserText)
+        if (!PlanTurnGuard.isConversationalOnly(userText)
                 && !PlanTurnGuard.hasSuccessfulTodoWrite(assistant)
-                && PlanTurnGuard.applyPlanEnterTodoFallback(ctx.sessionId())) {
-            if (PlanTurnGuard.isExplicitPlanExitRequest(effectivePlanUserText)
-                    && PlanExitCoordinator.prepareAutoExit(ctx.sessionId())) {
-                return TurnExtensionResult.complete("plan enter fallback post-turn");
-            }
-            ctx.clearFinish();
-            return TurnExtensionResult.reprocess(
-                    new UserMessage(PlanTurnGuard.planExitAfterTodoReminder(ctx.lang(), effectivePlanUserText)),
-                    "plan enter fallback reprocess");
-        }
-
-        if (!PlanTurnGuard.isConversationalOnly(ctx.userText())
-                && !PlanTurnGuard.hasSuccessfulTodoWrite(assistant)
-                && PlanTurnGuard.isExplicitTodoWriteRequest(ctx.userText())
-                && PlanTurnGuard.needsExplicitTodoWriteFallback(ctx.sessionId(), ctx.userText())
-                && PlanTurnGuard.applyExplicitTodoWriteFallback(ctx.sessionId(), ctx.userText())) {
-            return TurnExtensionResult.complete("plan explicit todo_write fallback (user text)");
-        }
-
-        if (!PlanTurnGuard.isConversationalOnly(ctx.userText())
-                && !PlanTurnGuard.hasSuccessfulTodoWrite(assistant)
-                && PlanTurnGuard.applyTodoGenerationFallback(ctx.sessionId(), ctx.userText())) {
+                && PlanTurnGuard.applyTodoGenerationFallback(ctx.sessionId(), userText)) {
             return TurnExtensionResult.complete("plan todo generation fallback post-turn");
         }
 
-        if (!PlanTurnGuard.isConversationalOnly(ctx.userText())
+        if (!PlanTurnGuard.isConversationalOnly(userText)
                 && !PlanTurnGuard.hasSuccessfulTodoWrite(assistant)
                 && PlanTurnGuard.shouldNudgeForTodoWrite(
-                        ctx.sessionId(), planAgentKey, ctx.userText(), assistant, ctx.isSuspended(),
+                        ctx.sessionId(), planAgentKey, userText, assistant, ctx.isSuspended(),
                         ctx.nudgeCount(KEY_PLAN_NUDGE))) {
             ctx.incrementNudgeCount(KEY_PLAN_NUDGE);
             ctx.clearFinish();
             return TurnExtensionResult.reprocess(
                     new UserMessage(PlanTurnGuard.todoDeliverableReminder(ctx.lang())),
                     "plan todo nudge post-turn");
-        }
-
-        if (ctx.enteredViaPlanEnter()
-                && PlanTurnGuard.isExplicitPlanExitRequest(effectivePlanUserText)
-                && !PlanTurnGuard.hasSuccessfulPlanExit(assistant)
-                && PlanTurnGuard.hasPendingTodos(ctx.sessionId())
-                && PlanExitCoordinator.prepareAutoExit(ctx.sessionId())) {
-            return TurnExtensionResult.complete("plan explicit plan_exit fallback");
         }
 
         return TurnExtensionResult.pass();

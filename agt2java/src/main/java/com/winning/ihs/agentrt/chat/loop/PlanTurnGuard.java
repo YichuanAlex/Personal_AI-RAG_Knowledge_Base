@@ -4,7 +4,6 @@ import com.winning.ihs.agentrt.base.model.MessagePart;
 import com.winning.ihs.agentrt.msg.core.ChatMessage;
 import com.winning.ihs.agentrt.msg.core.MsgPartType;
 import com.winning.ihs.agentrt.msg.part.ToolState;
-import com.winning.ihs.agentrt.sess.content.PlanTransitionStore;
 import com.winning.ihs.agentrt.sess.content.SessionTodo;
 
 import java.util.ArrayList;
@@ -26,10 +25,6 @@ public final class PlanTurnGuard {
     private static final int MAX_FINAL_REPORT_NUDGES = 1;
 
     private static final Pattern QUOTED_CONTENT_ZH = Pattern.compile("「([^」]+)」");
-
-    private static final Pattern EXPLICIT_PLAN_EXIT = Pattern.compile(
-            "(只调用\\s*plan_exit|only\\s+call\\s+plan_exit|call\\s+plan_exit|执行\\s*plan_exit|然后执行\\s*plan_exit|then\\s+plan_exit)",
-            Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
 
     private static final Pattern OUTPUT_TODO_LIST = Pattern.compile(
             "(?:输出|output)[:：\\s]+([^。；;\\n]+)",
@@ -91,10 +86,6 @@ public final class PlanTurnGuard {
         return NON_TASK_TURN.matcher(trimmed).matches();
     }
 
-    public static boolean isExplicitPlanExitRequest(String userText) {
-        return userText != null && EXPLICIT_PLAN_EXIT.matcher(userText).find();
-    }
-
     public static boolean hasPendingTodos(String sessionId) {
         List<SessionTodo.Info> todos = SessionTodo.get(sessionId);
         if (todos == null || todos.isEmpty()) {
@@ -106,19 +97,6 @@ public final class PlanTurnGuard {
             if ("pending".equals(s) || "in_progress".equals(s)) {
                 return true;
             }
-        }
-        return false;
-    }
-
-    public static boolean hasSuccessfulPlanExit(ChatMessage assistantMessage) {
-        if (assistantMessage == null || assistantMessage.getParts() == null) {
-            return false;
-        }
-        for (MessagePart part : assistantMessage.getParts()) {
-            if (part == null || part.getType() != MsgPartType.TOOL) continue;
-            if (!"plan_exit".equalsIgnoreCase(part.getTool())) continue;
-            ToolState state = part.getState();
-            return state != null && state.getStatus() == ToolState.ToolStatus.COMPLETED;
         }
         return false;
     }
@@ -219,21 +197,6 @@ public final class PlanTurnGuard {
         return missing;
     }
 
-    public static boolean needsPlanEnterTodoFallback(String sessionId) {
-        if (PlanTransitionStore.peekOriginAgent(sessionId) == null) {
-            return false;
-        }
-        String request = PlanTransitionStore.peekEnterRequest(sessionId);
-        if (request == null || request.isBlank()) {
-            return false;
-        }
-        List<String> expected = parsePlanTodoContentsFromRequest(request);
-        if (expected.isEmpty()) {
-            return false;
-        }
-        return !missingTodoContents(sessionId, expected).isEmpty();
-    }
-
     /** 用户要求「生成 N 个待办」但未给出具体条目时，解析目标数量。 */
     public static int parseRequestedTodoCount(String userText) {
         if (userText == null || userText.isBlank()) {
@@ -315,45 +278,6 @@ public final class PlanTurnGuard {
         }
         SessionTodo.add(sessionId, items);
         return true;
-    }
-
-    /** plan_enter 链：模型未 todo_add 时，按原始诉求直接写入 pending 待办。 */
-    public static boolean applyPlanEnterTodoFallback(String sessionId) {
-        if (!needsPlanEnterTodoFallback(sessionId)) {
-            return false;
-        }
-        String request = PlanTransitionStore.peekEnterRequest(sessionId);
-        List<String> contents = missingTodoContents(sessionId, parsePlanTodoContentsFromRequest(request));
-        if (contents.isEmpty()) {
-            return false;
-        }
-        List<SessionTodo.Info> items = new ArrayList<>();
-        for (String content : contents) {
-            SessionTodo.Info info = new SessionTodo.Info(content);
-            info.setStatus("pending");
-            info.setPriority("medium");
-            info.setSource("plan");
-            items.add(info);
-        }
-        SessionTodo.add(sessionId, items);
-        return true;
-    }
-
-    public static boolean requestsPlanExit(String userText) {
-        return isExplicitPlanExitRequest(userText);
-    }
-
-    public static String planExitAfterTodoReminder(String lang, String enterRequest) {
-        if (enterRequest != null && requestsPlanExit(enterRequest)) {
-            if ("zh".equals(lang)) {
-                return "待办已由系统写入。请立即调用 plan_exit 退出规划模式并回到 originAgent，不要继续口头描述执行结果。";
-            }
-            return "Todos were persisted by the system. Call plan_exit now to leave plan mode and return to originAgent.";
-        }
-        if ("zh".equals(lang)) {
-            return "待办已由系统写入。若规划已完成，请调用 todo_add 确认或继续调整；plan_enter 链路完成后可调用 plan_exit。";
-        }
-        return "Todos were persisted by the system. Call todo_add to confirm or plan_exit when the plan is ready.";
     }
 
     /** 用户明确要求 todo_add，但会话中尚未写入足够条目（含模型空口承诺）。 */

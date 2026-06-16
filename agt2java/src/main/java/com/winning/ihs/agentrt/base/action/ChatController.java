@@ -20,7 +20,6 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 import com.winning.ihs.agentrt.base.agtdto.PromptRequest;
 import com.winning.ihs.agentrt.base.model.Result;
 import com.winning.ihs.agentrt.sess.content.ExecutionIntent;
-import com.winning.ihs.agentrt.sess.content.SessionTodo;
 import com.winning.ihs.agentrt.chat.orchest.TodoOrchestrator;
 import com.winning.ihs.agentrt.base.model.Session;
 import com.winning.ihs.agentrt.base.service.SessionService;
@@ -229,10 +228,6 @@ public class ChatController {
                     intent.setScope(parseScope(scope));
                     intent.setCount(count);
                     intent.setAgent(agent);
-
-                    if (trigger == ExecutionIntent.Trigger.PLAN_EXIT) {
-                        SessionTodo.promotePlanTodosToSkill(sessionID);
-                    }
 
                     boolean started = orchestrator.start(intent);
                     if (!started && orchestrator.getState() == TodoOrchestrator.State.RUNNING) {
