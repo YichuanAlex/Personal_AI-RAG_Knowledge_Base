@@ -107,12 +107,12 @@ onUnmounted(() => {
   max-width: min(240px, calc(100vw - 24px));
   padding: 10px 12px;
   border-radius: 10px;
-  border: 1px solid color-mix(in srgb, var(--border-weak-base, #e5e7eb) 72%, transparent);
-  background: var(--surface-float-base, #1f2937);
-  color: var(--text-invert-strong, #f9fafb);
+  border: 1px solid var(--border-weak-base, #e5e7eb);
+  background: var(--surface-strong, #ffffff);
+  color: var(--text-strong-base, #18181b);
   box-shadow:
-    0 4px 6px -2px color-mix(in srgb, #000 12%, transparent),
-    0 12px 28px -6px color-mix(in srgb, #000 22%, transparent);
+    0 2px 4px -1px color-mix(in srgb, #000 6%, transparent),
+    0 8px 20px -4px color-mix(in srgb, #000 10%, transparent);
   pointer-events: none;
   text-align: left;
 }
@@ -126,8 +126,8 @@ onUnmounted(() => {
   height: 10px;
   transform: translateX(-50%) rotate(45deg);
   background: inherit;
-  border-right: 1px solid color-mix(in srgb, var(--border-weak-base, #e5e7eb) 72%, transparent);
-  border-bottom: 1px solid color-mix(in srgb, var(--border-weak-base, #e5e7eb) 72%, transparent);
+  border-right: 1px solid var(--border-weak-base, #e5e7eb);
+  border-bottom: 1px solid var(--border-weak-base, #e5e7eb);
 }
 
 .prompt-footer-hover-tip__title {
@@ -143,17 +143,17 @@ onUnmounted(() => {
   font-size: 12px;
   font-weight: 400;
   line-height: 1.5;
-  color: color-mix(in srgb, var(--text-invert-strong, #f9fafb) 78%, transparent);
+  color: var(--text-weak-base, #71717a);
 }
 
 .prompt-footer-hover-tip__hint {
   margin: 8px 0 0;
   padding-top: 7px;
-  border-top: 1px solid color-mix(in srgb, var(--text-invert-strong, #fff) 14%, transparent);
+  border-top: 1px solid var(--border-weaker-base, rgba(0, 0, 0, 0.06));
   font-size: 11px;
   font-weight: 500;
   line-height: 1.3;
-  color: color-mix(in srgb, var(--w3-color-primary, #93c5fd) 88%, var(--text-invert-strong, #f9fafb) 12%);
+  color: var(--text-weak-base, #71717a);
 }
 
 .prompt-footer-hover-tip-fade-enter-active,
