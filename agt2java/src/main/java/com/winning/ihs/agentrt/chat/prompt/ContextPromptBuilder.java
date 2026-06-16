@@ -12,6 +12,7 @@ final class ContextPromptBuilder {
     static String buildContextSegment(ChatTemplate template, String modelId, String extraSystemPrompt, AgentInfo agent) {
         StringBuilder sb = new StringBuilder();
         sb.append(IdentityPromptBuilder.buildAgentIdentityGuard(template.getAgentName()));
+        sb.append(OutputLanguagePromptBuilder.buildOutputLanguageBlock());
         sb.append(EnvPromptBuilder.buildEnvBlock(modelId));
         sb.append(DgSpacePromptBuilder.buildDgSpaceBlock());
         sb.append(AvatarPromptBuilder.buildAvatarConflictPolicyBlock(agent));
