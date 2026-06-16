@@ -1,4 +1,4 @@
-import { computed, ref, type Ref } from "vue"
+import { computed, ref, watch, type Ref } from "vue"
 import type { Todo } from "../shared/sdk"
 import {
   isTodoCompleted,
@@ -182,6 +182,26 @@ export function useTodoOrchestratorView(sessionID: Ref<string>, todos: Ref<Todo[
 
   const summary = computed(() => executionStepSummary(todos.value))
 
+  watch(
+    todos,
+    (next) => {
+      const s = executionStepSummary(next)
+      if (
+        (orchestratorState.value === "COMPLETED" || orchestratorState.value === "FAILED")
+        && !s.allDone
+        && s.total > 0
+      ) {
+        orchestratorState.value = "IDLE"
+        syncOrchestratorStoreState("IDLE")
+        orchestratorRunTotal.value = 0
+        orchestratorRunStep.value = 0
+        orchestratorCurrentContent.value = ""
+        orchestratorReason.value = null
+      }
+    },
+    { deep: true },
+  )
+
   const hasRunnable = computed(() => {
     return todos.value.some(
       (t) => !isTodoCompleted(t) && normalizeTodoStatus(t) !== "cancelled",
@@ -227,6 +247,9 @@ export function useTodoOrchestratorView(sessionID: Ref<string>, todos: Ref<Todo[
   })
 
   const badgeText = computed(() => {
+    if (summary.value.allDone && summary.value.total > 0) {
+      return `${summary.value.total}/${summary.value.total}`
+    }
     if (isOrchestratorRunning.value && orchestratorRunTotal.value > 0) {
       const step = orchestratorRunStep.value
       return `${step > 0 ? step : 1}/${orchestratorRunTotal.value}`

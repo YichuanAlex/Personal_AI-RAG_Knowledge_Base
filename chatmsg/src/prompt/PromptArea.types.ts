@@ -2,6 +2,7 @@ import type { AgentOption, ProviderOption } from "../sespage/SessionMainColumn.t
 import type { Component } from "vue"
 import type { InlineTriggerSpec, InlineTriggerSubmitResult } from "./inline-trigger.types"
 import type { AgentSkillItem } from "../session/SkillSessionApi"
+import type { ReasoningDisplay } from "../session/types"
 
 /** 输入区待发送附件展示项（药丸） */
 export interface PendingPromptFileItem {
@@ -98,4 +99,8 @@ export interface PromptAreaProps {
   showConnectorPicker?: boolean
   /** 是否显示底部「数据源」选择器，默认 false */
   showDatasourcePicker?: boolean
+  /** 推理过程展示布局（与消息区联动） */
+  reasoningDisplay?: ReasoningDisplay
+  /** 切换 viewport / inline；未传则不展示切换器 */
+  onReasoningDisplayChange?: (mode: ReasoningDisplay) => void
 }

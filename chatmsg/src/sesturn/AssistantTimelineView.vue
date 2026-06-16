@@ -14,8 +14,9 @@
         >
         <TurnProcessViewport
           v-if="seg.kind === 'process' && showProcessSegmentViewport(seg, segIdx)"
-          :working="isActiveProcessSegment(segIdx)"
-          :global-working="working"
+          :working="processSegmentViewportWorking(seg, segIdx)"
+          :global-working="processSegmentGlobalWorking(segIdx)"
+          :interaction-deliverables-below="processSegmentHasInteractionBelow(seg, segIdx)"
           :process-settled="processSegmentSettled(seg, segIdx)"
           :seed-part-errors="processSegmentPartErrorSeed(seg)"
           :has-content="segmentProcessHasViewportBody(seg)"
@@ -180,7 +181,7 @@ import {
 import TimelineEntryRenderer from "./TimelineEntryRenderer.vue"
 import TurnProcessViewport from "./TurnProcessViewport.vue"
 import ThinkingShimmerView from "./ThinkingShimmerView.vue"
-import { todosFromTodowritePart, isBatchExecutionActive, shouldShowTodosToolInTimeline, shouldShowTodosToolPart, isPlanTodowritePart } from "../session/sessionTodoUiState"
+import { todosFromTodowritePart, isBatchExecutionActive, isTodoTransitionProgressActive, shouldShowTodosToolInTimeline, shouldShowTodosToolPart, isPlanTodowritePart } from "../session/sessionTodoUiState"
 import { PartUtils, type ContextToolPart } from "./PartUtils"
 import { buildProcessCollapsedSummary } from "./turnActivitySummary"
 import { buildProcessFlatDisplayEntries } from "./turnActivityBand"
@@ -201,6 +202,7 @@ import {
   hasProcessStepsAfterPart,
   isProcessSettled,
   isToolPartInProgress,
+  isUserTurnStillStreaming,
   shouldPromoteReasoningInTimeline,
   sortTimelinePartRefs,
 } from "./turnProcessCollapse"
@@ -218,9 +220,11 @@ import {
   collectProcessSegmentPartIds,
   findLastProcessSegmentIndex,
   flatItemsForProcessGroups,
+  hasInteractionSegmentsAfter,
   isActiveProcessSegment as isActiveProcessSegmentIndex,
   isProcessSegmentSettled,
   processHeaderGroupsFromSegment,
+  processSegmentPlanHandoffSettled,
   resolveProcessSegmentHeaderState,
   type ViewportTimelineSegment,
 } from "./turnViewportSegments"
@@ -319,6 +323,16 @@ const timelineTextParts = computed(() =>
 
 const timelineInProgress = computed(() =>
   hasInProgressProcessSteps(visibleItems.value, props.working),
+)
+
+/** 整轮 turn 未结束（含 plan_enter 后 session 短暂 idle） */
+const turnStillStreaming = computed(() =>
+  isUserTurnStillStreaming(props.assistantMessages, props.working),
+)
+
+/** 待办执行/过渡行活跃期：仅用于收起较早的过程段 */
+const todoBatchExecuting = computed(() =>
+  sessionID.value ? isTodoTransitionProgressActive(data.store, sessionID.value) : false,
 )
 
 const assistantTurnComplete = computed(() => {
@@ -589,13 +603,13 @@ const viewportTimelineSegments = computed((): ViewportTimelineSegment[] =>
         isTodoPanelEntry,
         isVisibleTodoEntry: isVisibleTodoGroup,
       },
-      { working: props.working },
+      { working: turnStillStreaming.value },
     ),
     {
       userMessageId: props.userMessageID,
       flatItems: flatItems.value,
       assistantMessages: props.assistantMessages,
-      working: props.working,
+      working: turnStillStreaming.value,
     },
   ),
 )
@@ -605,7 +619,29 @@ const lastProcessSegmentIndex = computed(() =>
 )
 
 function isActiveProcessSegment(segIdx: number): boolean {
-  return isActiveProcessSegmentIndex(segIdx, viewportTimelineSegments.value, props.working)
+  return isActiveProcessSegmentIndex(segIdx, viewportTimelineSegments.value, turnStillStreaming.value)
+}
+
+/** 规划 handoff 完成后不再视为「处理中」，以便刷新/待办执行前自动收起 */
+function processSegmentViewportWorking(
+  seg: Extract<ViewportTimelineSegment, { kind: "process" }>,
+  segIdx: number,
+): boolean {
+  if (!isActiveProcessSegment(segIdx)) return false
+  if (processSegmentPlanHandoffSettled(seg)) return false
+  return true
+}
+
+/** 仅最后一段过程区继承整轮 streaming 语义；历史段与 plan handoff 完成后应能自动收起 */
+function processSegmentGlobalWorking(segIdx: number): boolean {
+  if (!isActiveProcessSegment(segIdx)) return false
+  const seg = viewportTimelineSegments.value[segIdx]
+  if (seg?.kind === "process" && processSegmentPlanHandoffSettled(seg)) return false
+  return turnStillStreaming.value
+}
+
+function processSegmentHasInteractionBelow(_seg: Extract<ViewportTimelineSegment, { kind: "process" }>, segIdx: number): boolean {
+  return hasInteractionSegmentsAfter(viewportTimelineSegments.value, segIdx)
 }
 
 function segmentProcessFlatItems(seg: Extract<ViewportTimelineSegment, { kind: "process" }>) {
@@ -734,12 +770,16 @@ function processSegmentSettled(
   seg: Extract<ViewportTimelineSegment, { kind: "process" }>,
   segIdx: number,
 ) {
+  const segments = viewportTimelineSegments.value
+  const lastIdx = findLastProcessSegmentIndex(segments)
   return isProcessSegmentSettled({
     segmentIndex: segIdx,
-    segments: viewportTimelineSegments.value,
-    working: props.working,
+    segments,
+    working: turnStillStreaming.value,
     hasActiveProcess: segmentProcessActiveWhileWorking(seg, segIdx),
     hasFinalResponse: hasFinalResponse.value,
+    todoBatchExecuting: todoBatchExecuting.value,
+    subsequentProcessActive: segIdx < lastIdx && isActiveProcessSegment(lastIdx),
   })
 }
 
@@ -756,7 +796,7 @@ function processSegmentHeaderState(
   return resolveProcessSegmentHeaderState({
     segmentIndex: segIdx,
     segments: viewportTimelineSegments.value,
-    working: props.working,
+    working: processSegmentViewportWorking(seg, segIdx) ? props.working : false,
     hasContent: flat.length > 0,
     flatItems: flat,
     processGroups: segmentProcessHeaderGroups(seg),
@@ -896,7 +936,7 @@ const processSettled = computed(() => {
 watch(
   () => ({
     userMessageID: props.userMessageID,
-    settled: processSettled.value && !props.working,
+    settled: processSettled.value && !turnStillStreaming.value,
     flat: flatItems.value,
     assistantIds: props.assistantMessages.map((m) => m.id).join(","),
   }),

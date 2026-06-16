@@ -16,6 +16,7 @@ import {
   closeExclusivePromptFooterDropdown,
   openExclusivePromptFooterDropdown,
 } from "../prompt/promptFooterDropdownCoordinator"
+import { createPickerRefreshController } from "../prompt/promptFooterPickerRefresh"
 
 export interface UseSessionConnectorsOptions {
   directory: () => string
@@ -24,7 +25,7 @@ export interface UseSessionConnectorsOptions {
 }
 
 export function useSessionConnectors(options: UseSessionConnectorsOptions) {
-  const loading = ref(false)
+  const refreshCtl = createPickerRefreshController()
   const toggling = ref(false)
   const items = ref<ConnectorItem[]>([])
   const triggerRef = ref<HTMLElement | null>(null)
@@ -33,20 +34,15 @@ export function useSessionConnectors(options: UseSessionConnectorsOptions) {
 
   const hasItems = () => items.value.length > 0
 
-  async function refresh() {
+  async function refreshOnce() {
     const dir = options.directory()
     const agent = options.agentName()
     if (!dir || !agent) {
       items.value = []
       return
     }
-    loading.value = true
-    try {
-      const data = await fetchAgentConnectors(dir, agent, options.sessionId())
-      items.value = data?.items ?? []
-    } finally {
-      loading.value = false
-    }
+    const data = await fetchAgentConnectors(dir, agent, options.sessionId())
+    items.value = data?.items ?? []
   }
 
   function calcDropdownStyle(trigger: HTMLElement | null): Record<string, string> {
@@ -61,7 +57,7 @@ export function useSessionConnectors(options: UseSessionConnectorsOptions) {
   }
 
   function toggleDropdown() {
-    if (loading.value || toggling.value) return
+    if (refreshCtl.uiLocked.value || toggling.value) return
     if (dropdownOpen.value) {
       closeDropdown()
       return
@@ -116,7 +112,7 @@ export function useSessionConnectors(options: UseSessionConnectorsOptions) {
     () => [options.directory(), options.agentName(), options.sessionId()] as const,
     () => {
       closeDropdown()
-      void refresh()
+      refreshCtl.scheduleRefresh(refreshOnce, true)
     },
     { immediate: true },
   )
@@ -131,17 +127,18 @@ export function useSessionConnectors(options: UseSessionConnectorsOptions) {
   onBeforeUnmount(() => {
     document.removeEventListener("click", onDocumentClick)
     unbindCoordinator?.()
+    refreshCtl.dispose()
   })
 
   return {
-    loading,
+    loading: refreshCtl.uiLocked,
     toggling,
     items,
     hasItems,
     triggerRef,
     dropdownOpen,
     dropdownStyle,
-    refresh,
+    refresh: () => refreshCtl.scheduleRefresh(refreshOnce),
     toggleDropdown,
     closeDropdown,
     setConnectorEnabled,

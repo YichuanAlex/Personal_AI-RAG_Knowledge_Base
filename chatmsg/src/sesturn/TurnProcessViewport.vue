@@ -9,6 +9,7 @@
     :data-awaiting-content="isAwaitingContent ? '' : undefined"
     :data-header-phase="headerPhase !== 'settled' ? headerPhase : undefined"
     :data-has-process-errors="hasProcessErrors ? '' : undefined"
+    :data-auto-collapse="isAutoCollapsing ? '' : undefined"
   >
     <div
       data-slot="turn-process-glass-surface"
@@ -19,10 +20,9 @@
       <button
         type="button"
         data-slot="turn-process-panel-header"
-        :aria-expanded="!isCollapsed && hasContent"
+        :aria-expanded="!isCollapsed"
         :aria-label="headerAriaLabel"
         :title="isCollapsed ? summaryLine : undefined"
-        :disabled="!isCollapsed && isAwaitingContent ? true : undefined"
         @click.stop="onPanelHeaderClick"
       >
         <span data-slot="turn-process-panel-header-leading" aria-hidden="true">
@@ -55,7 +55,7 @@
       </button>
 
       <div
-        v-if="!isCollapsed && (hasContent || hasDurableFlatItems)"
+        v-if="showBodyShell"
         data-slot="turn-process-panel-body-shell"
         :data-panel-body-collapsed="isCollapsed ? '' : undefined"
         :aria-hidden="isCollapsed ? true : undefined"
@@ -87,7 +87,7 @@ import Icon from "../widget/icon/Icon.vue"
 import { buildProcessCollapsedSummary } from "./turnActivitySummary"
 import type { ProcessHeaderPhase } from "./turnProcessHeader"
 import { hasDurableProcessParts } from "./turnProcessArchive"
-import { resolveProcessPanelExpanded } from "./turnProcessViewportState"
+import { resolveProcessPanelExpanded, resolveProcessPanelCollapsed, shouldClearUserOverrideForAutoCollapse, type ProcessPanelUserOverride } from "./turnProcessViewportState"
 import { turnProcessPanelExpandedKey, turnProcessPinScrollKey } from "./turnProcessViewportContext"
 import type { ProcessPartErrorMap } from "./turnProcessPartErrorContext"
 import { turnProcessPartErrorKey } from "./turnProcessPartErrorContext"
@@ -96,6 +96,8 @@ const props = defineProps<{
   working: boolean
   /** 本 turn 是否仍在流式输出（用于禁止过程条在步骤切换时自动收起） */
   globalWorking?: boolean
+  /** 下方已有 ask/A2UI 常显区：流式中也允许收起 */
+  interactionDeliverablesBelow?: boolean
   processSettled: boolean
   hasContent: boolean
   flatItems: { messageID: string; message: AssistantMessage; part: PartType }[]
@@ -146,7 +148,8 @@ watch(
 const lang = useLanguage()
 const t = (k: string, params?: Record<string, string | number>) => lang.t(k, params)
 
-const userExpanded = ref(false)
+const userOverride = ref<ProcessPanelUserOverride>(null)
+const autoExpandedPref = ref(false)
 const userPinnedScroll = ref(false)
 const scrollRef = ref<HTMLElement | null>(null)
 
@@ -168,12 +171,44 @@ let followScrollTimer: ReturnType<typeof setInterval> | undefined
 let lastKnownScrollTop = 0
 let lastProgrammaticScrollTime = 0
 
-/** 流式进行中不收起，避免过渡语只在摘要条外可见 */
+const AUTO_COLLAPSE_MS = 480
+const isAutoCollapsing = ref(false)
+let autoCollapseEndTimer: ReturnType<typeof setTimeout> | undefined
+
+function clearAutoCollapseTimer() {
+  if (autoCollapseEndTimer !== undefined) {
+    clearTimeout(autoCollapseEndTimer)
+    autoCollapseEndTimer = undefined
+  }
+}
+
+function startAutoCollapseAnimation() {
+  isAutoCollapsing.value = true
+  clearAutoCollapseTimer()
+  autoCollapseEndTimer = setTimeout(() => {
+    isAutoCollapsing.value = false
+    autoCollapseEndTimer = undefined
+  }, AUTO_COLLAPSE_MS)
+}
+
+/** 流式进行中不收起，避免过渡语只在摘要条外可见；表单常显区出现时例外 */
 const canCollapse = computed(
-  () => props.processSettled && !props.working && !props.globalWorking,
+  () =>
+    props.processSettled &&
+    !props.working &&
+    (!props.globalWorking || props.interactionDeliverablesBelow),
 )
-const isCollapsed = computed(() => canCollapse.value && !userExpanded.value)
+const isCollapsed = computed(() =>
+  resolveProcessPanelCollapsed({
+    userOverride: userOverride.value,
+    canAutoCollapse: canCollapse.value,
+    autoExpandedPref: autoExpandedPref.value,
+  }),
+)
 const hasDurableFlatItems = computed(() => hasDurableProcessParts(props.flatItems))
+const showBodyShell = computed(
+  () => props.hasContent || props.working || hasDurableFlatItems.value,
+)
 /** 结束后 reasoning 不再计入 hasContent，但 flatItems 仍应保留折叠条 */
 const shouldShowViewport = computed(
   () => props.hasContent || props.working || hasDurableFlatItems.value,
@@ -200,6 +235,10 @@ const headerDotState = computed((): HeaderDotState => {
 })
 
 const headerDisplaySubtitle = computed(() => {
+  // 自动收起动画期间保持流式副标题，避免与高度动画叠加产生「文案跳变」
+  if (isCollapsed.value && isAutoCollapsing.value) {
+    return props.headerSubtitle || summaryLine.value || undefined
+  }
   if (isCollapsed.value) {
     if (props.working) return props.headerSubtitle
     return summaryLine.value || props.headerSubtitle || undefined
@@ -209,18 +248,12 @@ const headerDisplaySubtitle = computed(() => {
 
 const showHeaderSubtitleShimmer = computed(() => Boolean(props.showHeaderSubtitleShimmer))
 
-const headerAriaLabel = computed(() => {
-  if (isCollapsed.value) return expandLabel.value
-  if (canCollapse.value) return collapseLabel.value
-  return undefined
-})
+const headerAriaLabel = computed(() =>
+  isCollapsed.value ? expandLabel.value : collapseLabel.value,
+)
 
 function onPanelHeaderClick() {
-  if (isCollapsed.value) {
-    userExpanded.value = true
-    return
-  }
-  if (canCollapse.value) userExpanded.value = false
+  userOverride.value = isCollapsed.value ? true : false
 }
 
 function distanceFromBottom(el: HTMLElement) {
@@ -305,15 +338,33 @@ watch(
     settled: props.processSettled,
   }),
   (next, prev) => {
-    userExpanded.value = resolveProcessPanelExpanded(
+    const resolved = resolveProcessPanelExpanded(
       next,
       prev,
-      userExpanded.value,
+      autoExpandedPref.value,
       props.globalWorking,
+      props.interactionDeliverablesBelow,
     )
+    if (shouldClearUserOverrideForAutoCollapse(next, prev, resolved)) {
+      userOverride.value = null
+    }
+    autoExpandedPref.value = resolved
     if (!next.working) userPinnedScroll.value = false
   },
   { immediate: true },
+)
+
+watch(
+  () => isCollapsed.value,
+  (collapsed, prevCollapsed) => {
+    if (collapsed && prevCollapsed === false) {
+      if (userOverride.value !== false) startAutoCollapseAnimation()
+    } else if (!collapsed) {
+      isAutoCollapsing.value = false
+      clearAutoCollapseTimer()
+      nextTick(followProcessScroll)
+    }
+  },
 )
 
 watch(
@@ -344,6 +395,7 @@ watch(
 
 onUnmounted(() => {
   if (followScrollTimer) clearInterval(followScrollTimer)
+  clearAutoCollapseTimer()
   resizeObserver?.disconnect()
   mutationObserver?.disconnect()
 })

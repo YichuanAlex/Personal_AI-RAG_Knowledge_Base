@@ -7,11 +7,14 @@ import {
   PLAN_MODE_DOCK_BLOCKED_TITLE,
   executionStepSummary,
   getSessionTodosForUi,
+  isStaleMessageStreamTodoSnapshot,
   isTodoFinalReportPhase,
   isTodoTransitionProgressActive,
   setPersistedSessionTodos,
   shouldHideTodoTransitionLine,
   shouldPreferMessageStreamTodoList,
+  shouldShowSessionTodoDock,
+  todosFromLatestMessageStream,
   parseSyntheticExecutionPrompt,
   formatCompletedTodoTransitionLabel,
   isCompletedTodoTransitionText,
@@ -19,8 +22,8 @@ import {
 import type { Todo } from "../src/shared/sdk"
 
 describe("sessionTodoUiState — 3/3 completion consistency", () => {
-  function todo(id: string, status: Todo["status"]): Todo {
-    return { id, content: `task-${id}`, status, source: "plan" }
+  function todo(id: string, status: Todo["status"], content?: string): Todo {
+    return { id, content: content ?? `task-${id}`, status, source: "plan" }
   }
 
   test("all completed → dock title 已完成 3/3", () => {
@@ -115,6 +118,187 @@ describe("sessionTodoUiState — 3/3 completion consistency", () => {
     const ui = getSessionTodosForUi(store, sid, messageSnapshot)
     expect(ui[1].status).toBe("in_progress")
     expect(dockHeaderTitle(ui)).toContain("正在执行第二条")
+  })
+
+  test("SSE 全部 completed 时勿被同 id 的 pending 消息流覆盖为 0/3", () => {
+    const sid = "sess-done-sse"
+    const allCompleted = [todo("1", "completed"), todo("2", "completed"), todo("3", "completed")]
+    const stalePending = [todo("1", "pending"), todo("2", "pending"), todo("3", "pending")]
+    setPersistedSessionTodos(sid, allCompleted)
+    const store = { todo: { [sid]: allCompleted } }
+    expect(shouldPreferMessageStreamTodoList(allCompleted, stalePending)).toBe(false)
+    const ui = getSessionTodosForUi(store, sid, stalePending)
+    expect(dockBadgeText(ui)).toBe("3/3")
+    expect(dockHeaderTitle(ui)).toContain("task-3")
+  })
+
+  test("SSE 空列表且 persisted 已完成时忽略 stale pending 消息流", () => {
+    const sid = "sess-empty-stale"
+    const allCompleted = [todo("1", "completed"), todo("2", "completed"), todo("3", "completed")]
+    const stalePending = [todo("1", "pending"), todo("2", "pending"), todo("3", "pending")]
+    setPersistedSessionTodos(sid, allCompleted)
+    const store = {
+      todo: { [sid]: [] as Todo[] },
+      session_status: { [sid]: { type: "busy" as const } },
+    }
+    expect(isStaleMessageStreamTodoSnapshot(stalePending, sid, allCompleted)).toBe(true)
+    expect(getSessionTodosForUi(store, sid, stalePending)).toEqual([])
+  })
+
+  test("新一轮 Plan（id 不重叠）仍优先采用消息流", () => {
+    const sid = "sess-new-plan-after-done"
+    const oldCompleted = [todo("old-1", "completed"), todo("old-2", "completed")]
+    const newPlan = [
+      { id: "new-1", content: "输出 h1", status: "pending" as const, source: "plan" as const },
+      { id: "new-2", content: "输出 h2", status: "pending" as const, source: "plan" as const },
+    ]
+    setPersistedSessionTodos(sid, oldCompleted)
+    const store = { todo: { [sid]: oldCompleted } }
+    expect(shouldPreferMessageStreamTodoList(oldCompleted, newPlan)).toBe(true)
+    const ui = getSessionTodosForUi(store, sid, newPlan)
+    expect(ui.map((t) => t.content)).toEqual(["输出 h1", "输出 h2"])
+    expect(dockBadgeText(ui)).toBe("0/2")
+    expect(dockHeaderTitle(ui)).toContain("输出 h1")
+  })
+
+  test("todosFromLatestMessageStream 跳过已完成批次的 stale plan 快照", () => {
+    const sid = "sess-stream-stale"
+    const allCompleted = [todo("1", "completed"), todo("2", "completed")]
+    const stalePending = [todo("1", "pending"), todo("2", "pending")]
+    setPersistedSessionTodos(sid, allCompleted)
+    const store = {
+      part: {
+        msg1: [
+          {
+            id: "p1",
+            type: "tool",
+            tool: "todo_add",
+            state: {
+              status: "completed",
+              metadata: { agent: "plan", todos: stalePending },
+            },
+          },
+        ],
+      },
+      message: { [sid]: [{ id: "msg1" }] },
+    } as unknown as import("../src/session/SessionDataContext").SessionDataStore
+    expect(todosFromLatestMessageStream(store, sid)).toEqual([])
+  })
+})
+
+describe("sessionTodoUiState — todo dock visibility on new user turn", () => {
+  function todo(id: string, status: Todo["status"], content?: string): Todo {
+    return { id, content: content ?? `task-${id}`, status, source: "plan" as const }
+  }
+
+  test("session busy 且最后 user 之后尚无 todo_add → 隐藏 Dock（勿闪旧 0/3）", () => {
+    const sid = "sess-new-turn-busy"
+    const oldPending = [
+      todo("1", "pending", "执行 echo OK1"),
+      todo("2", "pending", "执行 echo OK2"),
+      todo("3", "pending", "执行 echo OK3"),
+    ]
+    setPersistedSessionTodos(sid, oldPending)
+    const messages = [
+      { id: "u-old", role: "user" as const },
+      { id: "a-old", role: "assistant" as const },
+      { id: "u-new", role: "user" as const },
+    ]
+    const store = {
+      todo: { [sid]: oldPending },
+      session_status: { [sid]: { type: "busy" as const } },
+      part: {
+        "a-old": [
+          {
+            id: "p-old",
+            type: "tool",
+            tool: "todo_add",
+            state: { status: "completed", metadata: { agent: "plan", todos: oldPending } },
+          },
+        ],
+      },
+    }
+    expect(
+      shouldShowSessionTodoDock({
+        store,
+        sessionID: sid,
+        messages,
+        sessionBusy: true,
+        todos: oldPending,
+      }),
+    ).toBe(false)
+  })
+
+  test("session busy 且新一轮 todo_add 已写入 → 展示新 Dock", () => {
+    const sid = "sess-new-turn-plan"
+    const newPlan = [
+      todo("n1", "pending", "输出 00OK1"),
+      todo("n2", "pending", "输出 00OK2"),
+      todo("n3", "pending", "输出 00OK3"),
+    ]
+    const messages = [
+      { id: "u-old", role: "user" as const },
+      { id: "a-old", role: "assistant" as const },
+      { id: "u-new", role: "user" as const },
+      { id: "a-new", role: "assistant" as const },
+    ]
+    const store = {
+      todo: { [sid]: newPlan },
+      session_status: { [sid]: { type: "busy" as const } },
+      part: {
+        "a-new": [
+          {
+            id: "p-new",
+            type: "tool",
+            tool: "todo_add",
+            state: { status: "completed", metadata: { agent: "plan", todos: newPlan } },
+          },
+        ],
+      },
+    }
+    const fromMessages = todosFromLatestMessageStream(store as never, sid, messages)
+    expect(fromMessages.map((t) => t.content)).toEqual(["输出 00OK1", "输出 00OK2", "输出 00OK3"])
+    expect(
+      shouldShowSessionTodoDock({
+        store,
+        sessionID: sid,
+        messages,
+        sessionBusy: true,
+        todos: newPlan,
+      }),
+    ).toBe(true)
+  })
+
+  test("session idle 且当前轮 todo_add 已存在 → 仍展示待执行 Dock", () => {
+    const sid = "sess-idle-pending"
+    const pending = [todo("1", "pending", "执行 echo OK1"), todo("2", "pending"), todo("3", "pending")]
+    const messages = [
+      { id: "u1", role: "user" as const },
+      { id: "a1", role: "assistant" as const },
+    ]
+    const store = {
+      todo: { [sid]: pending },
+      session_status: { [sid]: { type: "idle" as const } },
+      part: {
+        a1: [
+          {
+            id: "p1",
+            type: "tool",
+            tool: "todo_add",
+            state: { status: "completed", metadata: { agent: "plan", todos: pending } },
+          },
+        ],
+      },
+    }
+    expect(
+      shouldShowSessionTodoDock({
+        store,
+        sessionID: sid,
+        messages,
+        sessionBusy: false,
+        todos: pending,
+      }),
+    ).toBe(true)
   })
 })
 

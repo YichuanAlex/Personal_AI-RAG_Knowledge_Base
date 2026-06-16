@@ -258,7 +258,7 @@ describe("resolveFinalTextPartID with step boundaries", () => {
     ).toBeUndefined()
   })
 
-  test("afterSurfaceInteract response stays in reply even when tools follow in timeline", () => {
+  test("afterSurfaceInteract bridge text stays in timeline deliverable, not reply zone", () => {
     const items = stepItems([
       { id: "t1", type: "text", text: "表单后总结", metadata: { segment: "response", afterSurfaceInteract: true } },
       { id: "tool1", type: "tool" },
@@ -271,7 +271,7 @@ describe("resolveFinalTextPartID with step boundaries", () => {
         hasProcessStepsAfterTarget: true,
         legacyFinalTextPartID: "t1",
       }),
-    ).toBe("final")
+    ).toBe("transition")
   })
 
   test("metadata.segment response stays in process while unrelated tools still running", () => {

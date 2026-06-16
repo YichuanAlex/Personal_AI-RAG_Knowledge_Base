@@ -13,6 +13,22 @@ describe("turnTimelineOrder", () => {
     expect(sortTimelinePartRefs(items).map((x) => x.part.id)).toEqual(["a", "m", "z"])
   })
 
+  test("sortTimelinePartRefs keeps append order when reasoning lacks timestamp", () => {
+    const items = [
+      { part: { id: "r1", type: "reasoning", text: "thinking" } },
+      {
+        part: {
+          id: "q1",
+          type: "tool",
+          tool: "ask_question",
+          time: {},
+          state: { status: "running", time: { start: 100 } },
+        },
+      },
+    ]
+    expect(sortTimelinePartRefs(items).map((x) => x.part.id)).toEqual(["r1", "q1"])
+  })
+
   test("hasProcessStepsAfterPart uses chronological order not part id order", () => {
     const items = [
       { part: { id: "text1", type: "text", time: { start: 200 } } },

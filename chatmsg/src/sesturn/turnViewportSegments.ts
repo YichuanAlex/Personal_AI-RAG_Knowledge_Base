@@ -68,6 +68,7 @@ export function buildViewportTimelineSegments(
       continue
     }
     processBuf.push(g)
+    if (isPlanExitGroupEntry(g)) flushProcess()
   }
   flushProcess()
 
@@ -90,8 +91,10 @@ export function coalesceAdjacentProcessSegments(
   for (const seg of segments) {
     if (seg.kind === "process" && out.at(-1)?.kind === "process") {
       const prev = out[out.length - 1] as Extract<ViewportTimelineSegment, { kind: "process" }>
-      prev.groups.push(...seg.groups)
-      continue
+      if (!processSegmentEndsWithPlanExit(prev)) {
+        prev.groups.push(...seg.groups)
+        continue
+      }
     }
     out.push(
       seg.kind === "process"
@@ -111,7 +114,10 @@ export function isSurfaceFormDeliverableSegment(segment: ViewportTimelineSegment
   return tool === "display_surface" || tool === "await_surface"
 }
 
-/** 交互/交付之后智能体继续思考但尚无新 part：保留尾部空过程段以展示「思考中」 */
+/**
+ * 交付/待办之后智能体继续思考但尚无新 part：保留尾部空过程段以展示「思考中」。
+ * pending action（待填 ask 等）不在此列：用户在交互，勿在表单下方闪空「推理过程」。
+ */
 export function needsTrailingAwaitingProcessSegment(
   segments: ViewportTimelineSegment[],
   working: boolean,
@@ -122,7 +128,7 @@ export function needsTrailingAwaitingProcessSegment(
   if (!last) return true
   // A2UI 表单已常显：勿在表单下闪空「推理过程」，后续步骤到达时会自然新开 process 段
   if (last.kind === "deliverable" && isSurfaceFormDeliverableSegment(last)) return false
-  return last.kind === "deliverable" || last.kind === "action" || last.kind === "todos"
+  return last.kind === "deliverable" || last.kind === "todos"
 }
 
 export function findLastProcessSegmentIndex(segments: ViewportTimelineSegment[]): number {
@@ -130,6 +136,110 @@ export function findLastProcessSegmentIndex(segments: ViewportTimelineSegment[])
     if (segments[i]?.kind === "process") return i
   }
   return -1
+}
+
+/**
+ * 过程段之后是否已有 ask/A2UI 等交互常显区（应收起推理面板让出空间）。
+ * 待办 todos 段不在此列：过渡语仍在过程区内，收起会显得文案突然消失。
+ */
+export function hasInteractionSegmentsAfter(
+  segments: ViewportTimelineSegment[],
+  processSegmentIndex: number,
+): boolean {
+  for (let i = processSegmentIndex + 1; i < segments.length; i++) {
+    const kind = segments[i]?.kind
+    if (kind === "deliverable" || kind === "action") return true
+  }
+  return false
+}
+
+function isPlanExitGroupEntry(g: TimelineGroupEntry): boolean {
+  return g.kind === "part" && g.part.type === "tool" && (g.part as ToolPart).tool === "plan_exit"
+}
+
+/** 过程段是否以 plan_exit 结束（规划/build 分界，禁止与下一段 process 合并） */
+export function processSegmentEndsWithPlanExit(
+  seg: Extract<ViewportTimelineSegment, { kind: "process" }>,
+): boolean {
+  for (let i = seg.groups.length - 1; i >= 0; i--) {
+    const g = seg.groups[i]
+    if (isPlanExitGroupEntry(g)) return true
+    if (g.kind === "part" && g.part.type === "tool") return false
+  }
+  return false
+}
+
+/**
+ * plan_exit 已完成且段内尚无 build 阶段 reasoning/工具：整轮仍在续跑但规划过程应收起。
+ * 刷新后 session idle、待办尚未执行时亦适用。
+ */
+export function processSegmentPlanHandoffSettled(
+  seg: Extract<ViewportTimelineSegment, { kind: "process" }>,
+): boolean {
+  let planExitIdx = -1
+  for (let i = 0; i < seg.groups.length; i++) {
+    const g = seg.groups[i]
+    if (isPlanExitGroupEntry(g) && (g.part as ToolPart).state?.status === "completed") {
+      planExitIdx = i
+    }
+  }
+  if (planExitIdx < 0) return false
+  for (let i = planExitIdx + 1; i < seg.groups.length; i++) {
+    const g = seg.groups[i]
+    if (g.kind === "context" || g.kind === "mcp") return false
+    if (g.kind !== "part") continue
+    if (g.part.type === "text" && !g.part.text?.trim()) continue
+    if (g.part.type === "reasoning" || g.part.type === "tool") return false
+  }
+  return true
+}
+
+/** 过程段内是否已有 reasoning / 工具步骤（相对空「思考中」占位） */
+export function processSegmentHasStepContent(
+  seg: Extract<ViewportTimelineSegment, { kind: "process" }>,
+): boolean {
+  for (const g of seg.groups) {
+    if (g.kind === "context" || g.kind === "mcp") return true
+    if (g.kind !== "part") continue
+    const t = g.part.type
+    if (t === "reasoning" || t === "tool") return true
+  }
+  return false
+}
+
+/**
+ * 较早的过程段是否应收起：后续待办已开始执行，或后面出现了新的推理/工具过程。
+ * 仅 todos + 空占位时仍保持展开（规划过渡语可见）。
+ */
+export function shouldSettleHistoricalProcessSegment(input: {
+  segments: ViewportTimelineSegment[]
+  segmentIndex: number
+  lastProcessIdx: number
+  turnWorking: boolean
+  todoBatchExecuting?: boolean
+  /** 最后一段过程区是否为当前活跃段（下方「思考中/处理中」） */
+  subsequentProcessActive?: boolean
+}): boolean {
+  if (input.segmentIndex >= input.lastProcessIdx) return false
+  if (hasInteractionSegmentsAfter(input.segments, input.segmentIndex)) return true
+  if (input.todoBatchExecuting) return true
+
+  const lastSeg = input.segments[input.lastProcessIdx]
+  if (
+    input.subsequentProcessActive &&
+    lastSeg?.kind === "process" &&
+    processSegmentHasStepContent(lastSeg)
+  ) {
+    return true
+  }
+
+  for (let i = input.segmentIndex + 1; i < input.lastProcessIdx; i++) {
+    const seg = input.segments[i]
+    if (seg?.kind === "process" && processSegmentHasStepContent(seg)) return true
+  }
+
+  if (!input.turnWorking) return true
+  return false
 }
 
 export function collectProcessSegmentPartIds(groups: TimelineGroupEntry[]): Set<string> {
@@ -164,10 +274,33 @@ export function isProcessSegmentSettled(input: {
   working: boolean
   hasActiveProcess: boolean
   hasFinalResponse: boolean
+  todoBatchExecuting?: boolean
+  subsequentProcessActive?: boolean
 }): boolean {
   const lastProcessIdx = findLastProcessSegmentIndex(input.segments)
-  if (input.segmentIndex < lastProcessIdx) return true
+  if (input.segmentIndex < lastProcessIdx) {
+    return shouldSettleHistoricalProcessSegment({
+      segments: input.segments,
+      segmentIndex: input.segmentIndex,
+      lastProcessIdx,
+      turnWorking: input.working,
+      todoBatchExecuting: input.todoBatchExecuting,
+      subsequentProcessActive: input.subsequentProcessActive,
+    })
+  }
   if (input.segmentIndex !== lastProcessIdx) return true
+
+  const lastSeg = input.segments[lastProcessIdx]
+  if (lastSeg?.kind === "process" && processSegmentPlanHandoffSettled(lastSeg)) {
+    return true
+  }
+
+  if (
+    hasInteractionSegmentsAfter(input.segments, input.segmentIndex) &&
+    !input.hasActiveProcess
+  ) {
+    return true
+  }
   return isProcessSettled({
     working: input.working,
     hasFinalResponse: input.hasFinalResponse,
@@ -211,5 +344,8 @@ export function isActiveProcessSegment(
   working: boolean,
 ): boolean {
   if (!working) return false
-  return segmentIndex === findLastProcessSegmentIndex(segments)
+  const lastProcessIdx = findLastProcessSegmentIndex(segments)
+  if (segmentIndex !== lastProcessIdx) return false
+  if (hasInteractionSegmentsAfter(segments, segmentIndex)) return false
+  return true
 }

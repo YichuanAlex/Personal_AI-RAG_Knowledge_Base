@@ -103,8 +103,6 @@ export function resolvePartTextUiSegment(input: {
 
   const metadataSegment = resolveTextMetadataSegment(input.items, input.partId)
 
-  if (target.part.metadata?.afterSurfaceInteract === true) return "final"
-
   if (metadataSegment === "transition") return "transition"
 
   if (input.messageFinish === "aborted") return "transition"

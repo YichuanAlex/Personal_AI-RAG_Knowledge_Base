@@ -7,10 +7,10 @@
     :data-surface="showAwaitSurface"
     :data-question="showAskQuestion"
   >
-    <div v-if="errorCard" data-component="tool-error-card" :class="errorCard.isDismiss ? 'tool-error-box-dismiss' : 'tool-error-box-error'">
-      <div :data-component="errorCard.isDismiss ? 'surface-dismissed' : 'tool-error'" class="tool-error-inner">
+    <div v-if="showInlineErrorCard" data-component="tool-error-card" :class="errorCard!.isDismiss ? 'tool-error-box-dismiss' : 'tool-error-box-error'">
+      <div :data-component="errorCard!.isDismiss ? 'surface-dismissed' : 'tool-error'" class="tool-error-inner">
         <Icon name="circle-ban-sign" size="small" />
-        <span data-slot="message-part-error-text">{{ errorCard.body }}</span>
+        <span data-slot="message-part-error-text">{{ errorCard!.body }}</span>
       </div>
     </div>
     <template v-else>
@@ -204,6 +204,9 @@ const errorCard = computed(() => {
   return { body: t("ui.error.toolUnavailable", { tool: toolName }), isDismiss: false }
 })
 
+/** 过程视口精简行：错误仅走 ProcessToolErrorTip 悬浮框，不 inline 展示原文 */
+const showInlineErrorCard = computed(() => Boolean(errorCard.value) && !props.hideDetails)
+
 interface FileAtt {
   id?: string
   type: "file"
@@ -247,6 +250,7 @@ const toolBind = computed(() => ({
   metadata: metadata(),
   output: (getPart().state as { output?: string }).output,
   status: getPart().state.status,
+  errorMessage: errorCard.value?.body,
   hideDetails: props.hideDetails,
   forceOpen: forceOpen.value,
   locked: showPermission.value || showAwaitSurface.value || showAskQuestion.value,

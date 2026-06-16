@@ -85,6 +85,29 @@ export function resolveFinalTextPartID(input: {
   return undefined
 }
 
+type TurnCompletionMessage = {
+  time?: { completed?: number }
+  finish?: string
+}
+
+/**
+ * 整轮 user turn 是否仍在进行（含 plan_enter 后 session 短暂 idle、plan 续跑）。
+ * 勿仅用 session_status：build 步结束与 plan 步开始之间会误判为可收起。
+ */
+export function isUserTurnStillStreaming(
+  assistantMessages: TurnCompletionMessage[],
+  sessionWorking: boolean,
+): boolean {
+  if (sessionWorking) return true
+  if (assistantMessages.length === 0) return false
+  const last = assistantMessages.at(-1)
+  if (!last) return false
+  if (typeof last.time?.completed !== "number") return true
+  const finish = last.finish
+  if (finish === "end-turn" || finish === "aborted") return false
+  return true
+}
+
 /**
  * 过程区是否应收起为摘要。
  * 交互后继续思考/跑工具时，即使回复区已有正文，仍保持「思考中」未收起态。
