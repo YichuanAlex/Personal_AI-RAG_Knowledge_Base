@@ -23,8 +23,8 @@ final class EnvPromptBuilder {
     }
 
     /**
-     * 解析注入给模型的 cwd。
-     * 绑定了数字空间时，cwd 必须对齐 materials_root，与 fs 工具护栏（DgSpacePathGuard）一致，
+     * 解析注入给模型的 cwd（工作空间根）。
+     * 绑定了数字空间时与 {@link DgSpaceSpaceRef#materialsRoot()} 对齐，与 fs 工具护栏一致，
      * 避免模型把进程启动目录（user.dir）当作工作根而触发 "Path outside digital space"。
      */
     private static String resolveCwd() {
