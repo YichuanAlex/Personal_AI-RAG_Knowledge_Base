@@ -1,41 +1,120 @@
 package com.winning.ihs.agentrt.base.model;
 
+import com.winning.ihs.agentrt.base.convert.Char19TimestampConverter;
+import jakarta.persistence.*;
+
 /**
  * 任务定义 — agentrt_job_def。
  */
+@Entity
+@Table(name = "agentrt_job_def", indexes = {
+        @Index(name = "idx_job_def_next_fire", columnList = "enabled, next_fire_at"),
+        @Index(name = "idx_job_def_source_scope", columnList = "source, scope"),
+        @Index(name = "idx_job_def_platform", columnList = "platform_task_id")
+})
 public class JobDef {
+
+    @Id
+    @Column(name = "job_key", nullable = false, length = 128)
     private String jobKey;
+
+    @Column(nullable = false, length = 16)
     private String source;
+
+    @Column(nullable = false, length = 128)
     private String scope;
+
+    @Column(nullable = false, length = 64)
     private String name;
+
+    @Column(name = "display_name", length = 128)
     private String displayName;
+
+    @Column(columnDefinition = "TEXT")
     private String description;
+
+    @Column(name = "executor_group", length = 64)
     private String executorGroup;
+
+    @Column(name = "agent_code", length = 64)
     private String agentCode;
+
+    @Column(nullable = false, length = 64)
     private String handler;
+
+    @Column(name = "run_mode", nullable = false, length = 16)
     private String runMode;
+
+    @Column(name = "params_json", columnDefinition = "TEXT")
     private String paramsJson;
+
+    @Column(name = "trigger_type", nullable = false, length = 16)
     private String triggerType;
+
+    @Column(name = "trigger_expr", length = 128)
     private String triggerExpr;
+
+    @Column(name = "trigger_tz", length = 64)
     private String triggerTz;
+
+    @Column(name = "event_trigger", columnDefinition = "TEXT")
     private String eventTrigger;
+
+    @Column(name = "route_strategy", nullable = false, length = 32)
     private String routeStrategy;
+
+    @Column(name = "misfire_strategy", nullable = false, length = 16)
     private String misfireStrategy;
+
+    @Column(name = "block_strategy", nullable = false, length = 16)
     private String blockStrategy;
+
+    @Column(name = "timeout_sec", nullable = false)
     private int timeoutSec;
+
+    @Column(name = "max_retries", nullable = false)
     private int maxRetries;
+
+    @Column(name = "retry_interval_sec", nullable = false)
     private int retryIntervalSec;
+
+    @Column(length = 128)
     private String owner;
+
+    @Column(name = "alarm_channels_json", columnDefinition = "TEXT")
     private String alarmChannelsJson;
+
+    @Column(name = "child_job_keys", columnDefinition = "TEXT")
     private String childJobKeys;
+
+    @Column(nullable = false)
     private int enabled;
+
+    @Convert(converter = Char19TimestampConverter.class)
+    @Column(name = "next_fire_at", nullable = false, columnDefinition = "CHAR(19)")
     private long nextFireAt;
+
+    @Column(nullable = false)
     private int version;
+
+    @Column(name = "platform_task_id", length = 64)
     private String platformTaskId;
+
+    @Column(name = "resource_path", columnDefinition = "TEXT")
     private String resourcePath;
+
+    @Column(length = 64)
     private String checksum;
+
+    @Convert(converter = Char19TimestampConverter.class)
+    @Column(name = "created_at", nullable = false, columnDefinition = "CHAR(19)")
     private long createdAt;
+
+    @Convert(converter = Char19TimestampConverter.class)
+    @Column(name = "updated_at", nullable = false, columnDefinition = "CHAR(19)")
     private long updatedAt;
+
+    public JobDef() { }
 
     public String getJobKey() { return jobKey; }
     public void setJobKey(String jobKey) { this.jobKey = jobKey; }

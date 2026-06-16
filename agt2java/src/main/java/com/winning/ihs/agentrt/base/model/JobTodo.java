@@ -1,28 +1,85 @@
 package com.winning.ihs.agentrt.base.model;
 
+import com.winning.ihs.agentrt.base.convert.Char19TimestampConverter;
+import jakarta.persistence.*;
+
 /**
  * 任务实例 — agentrt_job_todo。
  */
+@Entity
+@Table(name = "agentrt_job_todo", indexes = {
+        @Index(name = "idx_job_todo_claim", columnList = "status, fire_at"),
+        @Index(name = "idx_job_todo_job_key", columnList = "job_key, fire_at"),
+        @Index(name = "idx_job_todo_executor", columnList = "executor_id, status")
+}, uniqueConstraints = {
+        @UniqueConstraint(name = "uq_job_todo_key_fire", columnNames = {"job_key", "fire_at"})
+})
 public class JobTodo {
+
+    @Id
+    @Column(nullable = false, length = 32)
     private String id;
+
+    @Column(name = "job_key", nullable = false, length = 128)
     private String jobKey;
+
+    @Convert(converter = Char19TimestampConverter.class)
+    @Column(name = "fire_at", nullable = false, columnDefinition = "CHAR(19)")
     private long fireAt;
+
+    @Column(nullable = false, length = 16)
     private String status;
+
+    @Column(name = "trigger_mode", nullable = false, length = 16)
     private String triggerMode;
+
+    @Column(name = "executor_id", length = 128)
     private String executorId;
+
+    @Convert(converter = Char19TimestampConverter.class)
+    @Column(name = "claimed_at", columnDefinition = "CHAR(19)")
     private Long claimedAt;
+
+    @Convert(converter = Char19TimestampConverter.class)
+    @Column(name = "started_at", columnDefinition = "CHAR(19)")
     private Long startedAt;
+
+    @Convert(converter = Char19TimestampConverter.class)
+    @Column(name = "finished_at", columnDefinition = "CHAR(19)")
     private Long finishedAt;
+
+    @Column(name = "duration_ms")
     private Long durationMs;
+
+    @Column(nullable = false)
     private int attempt;
+
+    @Column(name = "shard_index", nullable = false)
     private int shardIndex;
+
+    @Column(name = "shard_total", nullable = false)
     private int shardTotal;
+
+    @Column(name = "params_snapshot", columnDefinition = "TEXT")
     private String paramsSnapshot;
+
+    @Column(name = "result_summary", columnDefinition = "TEXT")
     private String resultSummary;
+
+    @Column(name = "error_message", columnDefinition = "TEXT")
     private String errorMessage;
+
+    @Column(name = "token_json", columnDefinition = "TEXT")
     private String tokenJson;
+
+    @Column(name = "parent_todo_id", length = 32)
     private String parentTodoId;
+
+    @Convert(converter = Char19TimestampConverter.class)
+    @Column(name = "created_at", nullable = false, columnDefinition = "CHAR(19)")
     private long createdAt;
+
+    public JobTodo() { }
 
     public String getId() { return id; }
     public void setId(String id) { this.id = id; }
