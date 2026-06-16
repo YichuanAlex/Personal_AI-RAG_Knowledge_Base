@@ -53,6 +53,7 @@ public class PromptService {
     public void initToolCallbacks() { // @PostConstruct 初始化 — 注册所有内置工具回调
         INSTANCE = this;
         toolRegistry.initToolCallbacks();
+        com.winning.ihs.agentrt.chat.plugin.TurnExtensionBootstrap.init();
     }
 
     /** 获取内置工具回调列表 */

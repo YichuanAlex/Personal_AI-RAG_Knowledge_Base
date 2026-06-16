@@ -3,7 +3,7 @@ package com.winning.ihs.agentrt.chat.state;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Consumer;;
+import java.util.function.Consumer;
 import com.winning.ihs.agentrt.msg.core.ChatMessage;
 
 
