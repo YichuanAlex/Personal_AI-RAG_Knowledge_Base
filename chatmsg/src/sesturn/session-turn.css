@@ -1529,6 +1529,7 @@
   --turn-process-error-border: rgba(220, 38, 38, 0.34);
   --turn-process-error-surface: #fef2f2;
   --turn-process-error-text: #991b1b;
+  --turn-process-error-icon: color-mix(in srgb, var(--turn-process-error-accent) 36%, var(--turn-process-text-tertiary));
   width: 100%;
   min-width: 0;
   margin-bottom: 0;
@@ -1556,35 +1557,91 @@
     --turn-process-error-border: rgba(248, 113, 113, 0.42);
     --turn-process-error-surface: rgba(127, 29, 29, 0.22);
     --turn-process-error-text: #fecaca;
+    --turn-process-error-icon: color-mix(in srgb, var(--turn-process-error-accent) 48%, var(--turn-process-text-tertiary));
   }
-}
-
-[data-component="turn-process-viewport"][data-has-process-errors]
-  [data-slot="turn-process-panel-header-icon"][data-tone="error"] {
-  color: var(--turn-process-error-accent);
-}
-
-[data-component="turn-process-viewport"][data-has-process-errors]
-  [data-slot="turn-process-panel-header-icon"][data-tone="error"] [data-component="icon"] {
-  color: var(--turn-process-error-accent);
 }
 
 [data-slot="turn-process-viewport-scroll"] [data-component="mcp-tool-group"][data-has-error],
 [data-slot="turn-process-viewport-scroll"] [data-component="context-tool-group"][data-has-error],
 [data-slot="turn-process-viewport-scroll"] [data-process-part-error] {
   position: relative;
-  border: 1px solid var(--turn-process-error-border);
-  border-radius: 6px;
-  background: color-mix(in srgb, var(--turn-process-error-surface) 72%, transparent);
-}
-
-[data-slot="turn-process-viewport-scroll"] [data-process-part-error] [data-component="tool-error-card"] {
-  display: none !important;
 }
 
 [data-slot="turn-process-viewport-scroll"] [data-slot="process-tool-group-row"],
 [data-slot="turn-process-viewport-scroll"] [data-slot="process-tool-error-anchor"] {
   position: relative;
+}
+
+/* 过程区内联错误：纯文案 + 标题右侧红点，悬浮 1.2s 看详情 */
+[data-slot="turn-process-viewport-scroll"] [data-component="tool-error-card"][data-process-compact-error] {
+  width: auto;
+  max-width: 100%;
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  overflow: visible;
+}
+
+[data-slot="turn-process-viewport-scroll"] [data-component="tool-error-card"][data-process-compact-error] .tool-error-inner {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-inline-start: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.25;
+  color: var(--turn-process-text-secondary);
+  max-width: 100%;
+}
+
+[data-slot="turn-process-viewport-scroll"] [data-component="tool-error-card"][data-process-compact-error] [data-slot="message-part-error-text"] {
+  font-weight: 400;
+  letter-spacing: normal;
+}
+
+[data-slot="turn-process-viewport-scroll"] [data-component="tool-error-card"][data-process-compact-error] [data-slot="tool-error-inline-dot"] {
+  display: block;
+  flex-shrink: 0;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--turn-process-error-accent, #dc2626);
+}
+
+[data-slot="turn-process-viewport-scroll"] [data-component="tool-error-card"][data-process-compact-error] .tool-error-inner[data-has-error-detail] {
+  cursor: help;
+}
+
+[data-slot="turn-process-viewport-scroll"] [data-slot="context-tool-group-content"] [data-component="tool-part-wrapper"],
+[data-slot="turn-process-viewport-scroll"] [data-slot="mcp-tool-group-content"] [data-component="tool-part-wrapper"] {
+  margin: 0 !important;
+}
+
+[data-slot="turn-process-viewport-scroll"] [data-slot="context-tool-group-content"],
+[data-slot="turn-process-viewport-scroll"] [data-slot="mcp-tool-group-content"] {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding-top: 0;
+  padding-bottom: 4px;
+}
+
+/* 多条紧凑错误：行间细分隔，避免「读取文件失败」连成一块 */
+[data-slot="turn-process-viewport-scroll"] [data-slot="context-tool-group-content"] [data-component="tool-part-wrapper"]:has([data-process-compact-error]),
+[data-slot="turn-process-viewport-scroll"] [data-slot="mcp-tool-group-content"] [data-component="tool-part-wrapper"]:has([data-process-compact-error]) {
+  padding: 1px 0;
+}
+
+[data-slot="turn-process-viewport-scroll"] [data-slot="context-tool-group-content"] [data-component="tool-part-wrapper"]:has([data-process-compact-error]) + [data-component="tool-part-wrapper"]:has([data-process-compact-error]),
+[data-slot="turn-process-viewport-scroll"] [data-slot="mcp-tool-group-content"] [data-component="tool-part-wrapper"]:has([data-process-compact-error]) + [data-component="tool-part-wrapper"]:has([data-process-compact-error]) {
+  margin-top: 0 !important;
+  padding-top: 5px;
+  border-top: 1px solid color-mix(in srgb, var(--border-weaker-base) 68%, transparent);
 }
 
 [data-slot="process-tool-error-tip"] {
@@ -1610,13 +1667,6 @@
     color: #fecaca;
     box-shadow: 0 10px 24px -14px rgba(0, 0, 0, 0.55);
   }
-}
-
-[data-slot="mcp-tool-group-error-badge"],
-[data-slot="context-tool-group-error-badge"] {
-  display: flex;
-  flex-shrink: 0;
-  color: var(--turn-process-error-accent);
 }
 
 [data-slot="turn-process-viewport-scroll"] .markdown-a2ui-error {
@@ -2252,8 +2302,16 @@
 [data-slot="turn-process-viewport-scroll"] [data-slot="context-tool-group-content"],
 [data-slot="turn-process-viewport-scroll"] [data-slot="turn-activity-band-content"] {
   border-top: none;
-  padding-left: 24px;
+  padding-left: 16px;
   padding-right: 0;
+}
+
+/* 展开工具组：摘要行与详情列表分隔（须覆盖上文 border-top: none） */
+[data-slot="turn-process-viewport-scroll"] [data-component="context-tool-group"][data-expanded] > [data-slot="context-tool-group-content"],
+[data-slot="turn-process-viewport-scroll"] [data-component="mcp-tool-group"][data-expanded] > [data-slot="mcp-tool-group-content"] {
+  margin-top: 4px;
+  padding-top: 6px;
+  border-top: 1px solid color-mix(in srgb, var(--border-weaker-base) 72%, transparent);
 }
 
 /* 过程区内进行中的工具组：恢复横向底色扫光（与全局 busy 一致，无边框行内卡片） */

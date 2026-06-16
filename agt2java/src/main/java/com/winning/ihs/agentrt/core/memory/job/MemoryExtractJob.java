@@ -20,6 +20,7 @@ import com.winning.ihs.agentrt.msg.core.ChatMessage;
 import org.springframework.stereotype.Component;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
@@ -79,11 +80,11 @@ public class MemoryExtractJob implements JobHandler {
         List<ChatMessage> messages = MessageService.INSTANCE.getMessages(session.getId());
         if (messages == null || messages.size() < 4) return 0; // 太少消息不值得抽取
 
-        // 3. 构建对话文本
-        String conversationText = buildConversationText(messages);
+        // 4. 信号检测：tool 调用（主信号） + 可配置关键词（辅助信号）
+        if (!hasProjectSignals(messages, cfg)) return 0;
 
-        // 4. 信号检测：是否包含项目向内容（tool 调用、决策关键词等）
-        if (!hasProjectSignals(conversationText)) return 0;
+        // 3. 构建对话文本（只取 TEXT 部分，tool 部分不纳入 LLM 抽取）
+        String conversationText = buildConversationText(messages);
 
         // 5. 解析 workspace_scope
         String scope = MemoryWorkspaceScope.resolve(null, session.getDirectory());
@@ -103,7 +104,7 @@ public class MemoryExtractJob implements JobHandler {
                 m.setType(MemoryType.PROJECT_JOURNAL);
                 m.setContent(j.getOrDefault("content", ""));
                 m.setConfidence(0.8);
-                m.setMetadata(String.format("{\"sourceSessionId\":\"%s\"}", session.getId()));
+                m.setMetadata(String.format("{\"sourceSessionId\":\"%s\",\"date\":\"%s\"}", session.getId(), LocalDate.now().toString()));
                 toWrite.add(m);
             }
         }
@@ -119,7 +120,7 @@ public class MemoryExtractJob implements JobHandler {
                 m.setType(MemoryType.PROJECT_LESSON);
                 m.setContent(l.getOrDefault("content", ""));
                 m.setConfidence(0.8);
-                m.setMetadata(String.format("{\"sourceSessionId\":\"%s\"}", session.getId()));
+                m.setMetadata(String.format("{\"sourceSessionId\":\"%s\",\"date\":\"%s\"}", session.getId(), LocalDate.now().toString()));
                 toWrite.add(m);
             }
         }
@@ -152,16 +153,39 @@ public class MemoryExtractJob implements JobHandler {
         return sb.toString();
     }
 
-    private boolean hasProjectSignals(String text) {
-        // 简单关键词信号检测
-        String lower = text.toLowerCase();
-        String[] signals = {"部署", "配置", "bug", "错误", "修复", "超时", "失败", "决定", "选择",
-            "技术栈", "架构", "重构", "优化", "数据库", "接口", "api", "服务",
-            "nginx", "redis", "docker", "kafka", "mysql", "postgres", "spring",
-            "lesson", "问题", "解决", "原因", "排查"};
-        for (String signal : signals) {
-            if (lower.contains(signal)) return true;
+    /**
+     * 信号检测：两层通用信号，适配任何业务领域的 Agent。
+     *
+     * 主信号 — tool 调用：消息中存在 finish="tool-calls" 或 MsgPartType.TOOL，
+     * 表示 agent 在认真做事（开发/业务/医疗/财务…所有领域通用）。
+     *
+     * 辅助信号 — 可配置关键词：从 cfg.signalWords 中匹配，
+     * 允许各业务 Agent 自行定义触发词（如"准入审核"、"理赔"），
+     * 默认为空列表（只依赖 tool 调用）。
+     */
+    private boolean hasProjectSignals(List<ChatMessage> messages, MemoryConfig.ExtractConfig cfg) {
+        // 主信号：tool 调用（通用，适配所有领域）
+        for (ChatMessage msg : messages) {
+            if (msg.getInfo() != null) {
+                String finish = msg.getInfo().getFinish();
+                if ("tool-calls".equals(finish)) return true;
+            }
+            if (msg.getParts() != null) {
+                for (var part : msg.getParts()) {
+                    if (part.getType() == com.winning.ihs.agentrt.msg.core.MsgPartType.TOOL) return true;
+                }
+            }
         }
+
+        // 辅助信号：可配置关键词（可选）
+        List<String> signalWords = cfg.getSignalWords();
+        if (signalWords != null && !signalWords.isEmpty()) {
+            String lowerText = buildConversationText(messages).toLowerCase();
+            for (String signal : signalWords) {
+                if (lowerText.contains(signal.toLowerCase())) return true;
+            }
+        }
+
         return false;
     }
 }

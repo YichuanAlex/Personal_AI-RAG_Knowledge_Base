@@ -26,14 +26,7 @@
         @click.stop="onPanelHeaderClick"
       >
         <span data-slot="turn-process-panel-header-leading" aria-hidden="true">
-          <span
-            v-if="showHeaderErrorIcon"
-            data-slot="turn-process-panel-header-icon"
-            data-tone="error"
-          >
-            <Icon name="circle-x" size="small" />
-          </span>
-          <span v-else-if="headerDotState === 'done'" data-slot="turn-process-panel-header-icon">
+          <span v-if="headerDotState === 'done'" data-slot="turn-process-panel-header-icon">
             <Icon name="brain" size="small" />
           </span>
           <span v-else data-slot="turn-process-panel-status-dot" :data-state="headerDotState" />
@@ -136,7 +129,6 @@ provide(turnProcessPartErrorKey, {
 })
 
 const hasProcessErrors = computed(() => Object.keys(partErrors.value).length > 0)
-const showHeaderErrorIcon = computed(() => hasProcessErrors.value && !props.working)
 
 watch(
   () => props.seedPartErrors,

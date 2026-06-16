@@ -2,7 +2,6 @@ import {
   onBeforeUnmount,
   onMounted,
   ref,
-  watch,
 } from "vue"
 import {
   fetchAgentSkills,
@@ -13,7 +12,7 @@ import {
   closeExclusivePromptFooterDropdown,
   openExclusivePromptFooterDropdown,
 } from "../prompt/promptFooterDropdownCoordinator"
-import { createPickerRefreshController } from "../prompt/promptFooterPickerRefresh"
+import { createPickerRefreshController, pickerIdentityKey, watchPickerIdentity } from "../prompt/promptFooterPickerRefresh"
 
 export interface UseSessionSkillsOptions {
   directory: () => string
@@ -34,11 +33,11 @@ export function useSessionSkills(options: UseSessionSkillsOptions) {
     const dir = options.directory()
     const agent = options.agentName()
     if (!dir || !agent) {
-      items.value = []
+      if (items.value.length === 0) items.value = []
       return
     }
     const data = await fetchAgentSkills(dir, agent, options.sessionId())
-    items.value = data ?? []
+    if (data) items.value = data
   }
 
   function calcDropdownStyle(trigger: HTMLElement | null): Record<string, string> {
@@ -78,14 +77,19 @@ export function useSessionSkills(options: UseSessionSkillsOptions) {
   }
 
   let unbindCoordinator: (() => void) | undefined
+  let stopIdentityWatch: (() => void) | undefined
 
-  watch(
-    () => [options.directory(), options.agentName(), options.sessionId()] as const,
-    () => {
+  stopIdentityWatch = watchPickerIdentity(
+    () =>
+      pickerIdentityKey(
+        options.directory(),
+        options.agentName(),
+        options.sessionId(),
+      ),
+    (immediate) => {
       closeDropdown()
-      refreshCtl.scheduleRefresh(refreshOnce, true)
+      refreshCtl.scheduleRefresh(refreshOnce, immediate)
     },
-    { immediate: true },
   )
 
   onMounted(() => {
@@ -96,6 +100,7 @@ export function useSessionSkills(options: UseSessionSkillsOptions) {
   })
 
   onBeforeUnmount(() => {
+    stopIdentityWatch?.()
     document.removeEventListener("click", onDocumentClick)
     unbindCoordinator?.()
     refreshCtl.dispose()

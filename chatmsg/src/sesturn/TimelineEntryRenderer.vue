@@ -12,22 +12,16 @@
     :busy="toolGroupBusy"
     :default-expanded="toolGroupDefaultExpanded"
   />
-  <ProcessToolErrorTip
+  <div
     v-else
-    :text="partProcessError"
-    :tip-id="partProcessErrorTipId"
+    :data-slot="actionViewport ? 'turn-action-entry' : undefined"
+    :data-process-step-busy="processViewport && processPartBusy ? '' : undefined"
+    :data-message-id="entry.messageID"
+    :data-part-id="entry.part.id"
+    :data-part-type="entry.part.type"
+    :data-final-text="entry.part.id === finalTextPartID ? '' : undefined"
+    :data-text-segment="entry.part.type === 'text' ? entry.textSegment : undefined"
   >
-    <div
-      :data-slot="actionViewport ? 'turn-action-entry' : undefined"
-      :data-process-step-busy="processViewport && processPartBusy ? '' : undefined"
-      :data-process-part-error="partProcessError ? '' : undefined"
-      :data-message-id="entry.messageID"
-      :data-part-id="entry.part.id"
-      :data-part-type="entry.part.type"
-      :data-final-text="entry.part.id === finalTextPartID ? '' : undefined"
-      :data-text-segment="entry.part.type === 'text' ? entry.textSegment : undefined"
-      :aria-describedby="partProcessError ? partProcessErrorTipId : undefined"
-    >
       <ReasoningCardView
         v-if="entry.part.type === 'reasoning'"
         :part="(entry.part as ReasoningPart)"
@@ -51,14 +45,11 @@
         :hide-details="processViewport"
         :default-open="processViewport ? false : toolDefaultOpen"
       />
-    </div>
-  </ProcessToolErrorTip>
+  </div>
 </template>
 
 <script setup lang="ts">
-import { computed } from "vue"
 import {
-  type AssistantMessage,
   type Part as PartType,
   type ReasoningPart,
   type ToolPart,
@@ -68,11 +59,8 @@ import ContextToolGroupView from "./ContextToolGroupView.vue"
 import McpToolGroupView from "./McpToolGroupView.vue"
 import ReasoningCardView from "./ReasoningCardView.vue"
 import WriteFileActivityView from "./WriteFileActivityView.vue"
-import ProcessToolErrorTip from "./ProcessToolErrorTip.vue"
 import { isFileWriteActivityTool } from "./fileWriteActivity"
 import type { TimelineGroupEntry } from "./TimelineGroupEntriesView"
-import type { ContextToolPart } from "./PartUtils"
-import { injectProcessPartErrors } from "./injectProcessPartErrors"
 
 const props = defineProps<{
   entry: TimelineGroupEntry
@@ -87,15 +75,6 @@ const props = defineProps<{
   actionViewport?: boolean
   processPartBusy?: boolean
 }>()
-
-const processPartErrors = injectProcessPartErrors()
-
-const partProcessError = computed(() => {
-  if (!props.processViewport || props.entry.kind !== "part") return undefined
-  return processPartErrors?.partErrors.value[props.entry.part.id]
-})
-
-const partProcessErrorTipId = computed(() => `part-process-error-${props.entry.part.id}`)
 
 function isFileWriteTimelinePart(part: PartType): boolean {
   return isFileWriteActivityTool(part)

@@ -108,11 +108,11 @@ public class MemoryConsolidateJob implements JobHandler {
 
         for (String chapter : CHAPTERS) {
             // 检查主动写入保护
-            if (isChapterRecentlyWritten(currentContent, chapter, cfg.getActiveWriteProtectionDays())) {
+            if (isChapterRecentlyWritten(portrait, chapter, cfg.getActiveWriteProtectionDays())) {
                 continue;
             }
 
-            // 筛选与该章节相关的短期记忆（简单关键词匹配 + embedding 相似度）
+            // 筛选与该章节相关的短期记忆（embedding cosine 相似度 > threshold）
             String chapterContent = extractChapterContent(currentContent, chapter);
             List<Memory> relevant = findRelevantShortTerm(shortTerm, chapter, chapterContent, cfg.getRelevanceThreshold());
             if (relevant.isEmpty()) continue;
@@ -138,16 +138,60 @@ public class MemoryConsolidateJob implements JobHandler {
             totalArchived++;
         }
 
-        if (totalArchived > 0) {
+        // 6. 更新画像 metadata（记录 lastConsolidateAt + 递增未合并章节的天数）
+        if (totalArchived > 0 || portrait != null) {
+            Memory portraitUpdated = MemoryService.INSTANCE.getPortrait(userId, scope);
+            if (portraitUpdated != null) {
+                java.util.Map<String, Object> metaMap = MemoryService.INSTANCE.parseMetadataJson(portraitUpdated.getMetadata());
+                metaMap.put("lastConsolidateAt", Instant.now().toEpochMilli());
+
+                // 递增未被合并的章节天数（沉淀不等于主动写入，天数继续增长）
+                java.util.Map<String, Object> daysAgo = metaMap.get("chapterUpdatedDaysAgo") instanceof java.util.Map
+                    ? (java.util.Map<String, Object>) metaMap.get("chapterUpdatedDaysAgo")
+                    : new java.util.LinkedHashMap<>();
+                for (String ch : CHAPTERS) {
+                    Object val = daysAgo.get(ch);
+                    if (val != null) {
+                        int currentDays = ((Number) val).intValue();
+                        daysAgo.put(ch, currentDays + 1);
+                    }
+                }
+                metaMap.put("chapterUpdatedDaysAgo", daysAgo);
+
+                portraitUpdated.setMetadata(MemoryService.INSTANCE.toJsonString(metaMap));
+                MemoryService.INSTANCE.getStore().update(portraitUpdated);
+            }
             log.info("MemoryConsolidateJob: {}/{} → archived {} short-term memories", userId, scope, totalArchived);
         }
         return totalArchived;
     }
 
-    private boolean isChapterRecentlyWritten(String fullContent, String chapter, int protectionDays) {
-        // 简化实现：检查画像的 updatedAt 是否在保护期内
-        // 更精确的实现需要记录每个章节的最后写入时间
-        return false; // 暂不启用主动写入保护
+    /**
+     * 主动写入保护：检查画像章节是否在近期被主动写入过。
+     * Spec §5.3：「该章节 7 天内有 ACTIVE 主动写入 → 跳过」
+     *
+     * 通过画像 metadata.chapterUpdatedDaysAgo 判断：
+     * 如果某章节的天数 ≤ protectionDays，说明近期有主动写入，沉淀应跳过。
+     */
+    private boolean isChapterRecentlyWritten(Memory portrait, String chapter, int protectionDays) {
+        if (portrait == null || portrait.getMetadata() == null || portrait.getMetadata().isBlank()) return false;
+
+        try {
+            com.fasterxml.jackson.databind.ObjectMapper mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+            java.util.Map<String, Object> meta = mapper.readValue(portrait.getMetadata(), java.util.Map.class);
+            Object daysAgoObj = meta.get("chapterUpdatedDaysAgo");
+            if (!(daysAgoObj instanceof java.util.Map)) return false;
+
+            java.util.Map<String, Object> daysAgo = (java.util.Map<String, Object>) daysAgoObj;
+            Object chapterDaysObj = daysAgo.get(chapter);
+            if (chapterDaysObj == null) return false;
+
+            int chapterDays = ((Number) chapterDaysObj).intValue();
+            return chapterDays <= protectionDays;
+        } catch (Exception e) {
+            log.warn("Failed to parse portrait metadata for write protection: {}", e.getMessage());
+            return false;
+        }
     }
 
     private String extractChapterContent(String fullContent, String chapter) {
@@ -163,35 +207,42 @@ public class MemoryConsolidateJob implements JobHandler {
         return "";
     }
 
+    /**
+     * 用 embedding cosine 相似度筛选与章节相关的短期记忆。
+     * Spec §5.3：「筛选相关短期记忆（cosine > 0.5）」
+     *
+     * 1. 将章节名 + 章节内容拼接后生成 embedding
+     * 2. 对已加载的短期记忆逐条计算 cosine similarity
+     * 3. 过滤 > threshold 的条目
+     * 4. embedding 不可用时降级到关键词匹配
+     */
     private List<Memory> findRelevantShortTerm(List<Memory> shortTerm, String chapter, String chapterContent, double threshold) {
-        // 简单关键词匹配：章节名 + 章节内容中的关键词
-        List<String> keywords = new ArrayList<>();
-        keywords.add(chapter);
-        // 从章节内容提取关键词（简化：取前几个名词）
-        if (chapterContent.length() > 10) {
-            keywords.add(chapterContent.substring(0, Math.min(20, chapterContent.length())));
+        String queryText = chapter + " " + (chapterContent != null && !chapterContent.isBlank() ? chapterContent : "");
+        float[] chapterEmbedding = MemoryService.INSTANCE.generateEmbeddingPublic(queryText);
+
+        if (chapterEmbedding != null && chapterEmbedding.length > 0) {
+            // 用 cosine similarity 精确过滤（Spec: cosine > threshold）
+            List<Memory> relevant = new ArrayList<>();
+            for (Memory m : shortTerm) {
+                if (m.getEmbeddingVector() != null && m.getEmbeddingVector().length > 0) {
+                    double similarity = MemoryService.computeCosineSimilarity(chapterEmbedding, m.getEmbeddingVector());
+                    if (similarity > threshold) {
+                        relevant.add(m);
+                    }
+                }
+            }
+            return relevant;
         }
 
+        // embedding 不可用时降级：关键词 substring 匹配
+        log.debug("ConsolidateJob: embedding unavailable for chapter '{}', falling back to keyword matching", chapter);
+        String lowerChapter = chapter.toLowerCase();
         List<Memory> relevant = new ArrayList<>();
         for (Memory m : shortTerm) {
-            String content = m.getContent().toLowerCase();
-            for (String kw : keywords) {
-                if (content.contains(kw.toLowerCase())) {
-                    relevant.add(m);
-                    break;
-                }
+            if (m.getContent().toLowerCase().contains(lowerChapter)) {
+                relevant.add(m);
             }
         }
-
-        // 如果关键词匹配太少，取所有教训（教训通常与画像相关）
-        if (relevant.size() < 2) {
-            for (Memory m : shortTerm) {
-                if (m.getType() == MemoryType.PROJECT_LESSON && !relevant.contains(m)) {
-                    relevant.add(m);
-                }
-            }
-        }
-
         return relevant;
     }
 

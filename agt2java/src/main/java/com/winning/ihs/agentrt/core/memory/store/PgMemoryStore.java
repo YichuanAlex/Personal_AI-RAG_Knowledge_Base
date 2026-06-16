@@ -59,6 +59,12 @@ public class PgMemoryStore implements MemoryStore {
     }
 
     @Override
+    public List<Memory> searchHybrid(String userId, String workspaceScope, float[] queryVector, String query, int maxResults) {
+        String vectorStr = floatArrayToPgVector(queryVector);
+        return mapper.searchHybridScoped(userId, workspaceScope, vectorStr, query, maxResults);
+    }
+
+    @Override
     public List<Memory> searchFiltered(String userId, String workspaceScope, float[] queryVector,
                                        List<MemoryType> types, boolean includeArchived, int maxResults) {
         String vectorStr = floatArrayToPgVector(queryVector);
@@ -84,10 +90,28 @@ public class PgMemoryStore implements MemoryStore {
     }
 
     @Override
+    public List<Memory> searchShortTermByVector(String userId, String workspaceScope, float[] queryVector, int maxResults) {
+        String vectorStr = floatArrayToPgVector(queryVector);
+        return mapper.searchShortTermByVector(userId, workspaceScope, vectorStr, maxResults);
+    }
+
+    @Override
     public List<String[]> findDistinctWorkspaceGroups() {
         return mapper.findDistinctWorkspaceGroups().stream()
             .map(m -> new String[]{m.getUserId(), m.getWorkspaceScope()})
             .toList();
+    }
+
+    @Override
+    public List<String[]> findAllActiveWorkspaceGroups() {
+        return mapper.findAllActiveWorkspaceGroups().stream()
+            .map(m -> new String[]{m.getUserId(), m.getWorkspaceScope()})
+            .toList();
+    }
+
+    @Override
+    public List<Memory> findActiveByScope(String userId, String workspaceScope, int limit) {
+        return mapper.findActiveByScope(userId, workspaceScope, limit);
     }
 
     @Override
@@ -124,6 +148,16 @@ public class PgMemoryStore implements MemoryStore {
     @Override
     public List<Memory> findNullEmbedding(int limit) {
         return mapper.findNullEmbedding(limit);
+    }
+
+    @Override
+    public void ensureEmbeddingIndex() {
+        try {
+            mapper.createEmbeddingIndexIfAbsent();
+            log.info("Embedding HNSW index ensured on agentrt_memory");
+        } catch (Exception e) {
+            log.warn("Failed to create embedding index (may need pgvector extension): {}", e.getMessage());
+        }
     }
 
     private String floatArrayToPgVector(float[] vec) {

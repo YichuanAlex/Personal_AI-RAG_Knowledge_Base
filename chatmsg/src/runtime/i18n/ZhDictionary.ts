@@ -188,6 +188,9 @@ export class ZhDictionary {
     "ui.error.serviceUnavailable": "服务暂时不可用，请稍后重试",
     "ui.error.toolUnavailable": "{{tool}} 服务暂时不可用，请稍后重试",
     "ui.error.operationCancelled": "操作已取消",
+    "ui.error.operationFailed": "操作失败",
+    "ui.error.readFileFailed": "读取文件失败",
+    "ui.error.writeFileFailed": "写入文件失败",
 
     // ─── Shell / 通用 UI ───
     "common.goBack": "返回",

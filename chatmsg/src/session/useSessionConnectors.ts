@@ -2,7 +2,6 @@ import {
   onBeforeUnmount,
   onMounted,
   ref,
-  watch,
 } from "vue"
 import {
   fetchAgentConnectors,
@@ -16,6 +15,11 @@ import {
   closeExclusivePromptFooterDropdown,
   openExclusivePromptFooterDropdown,
 } from "../prompt/promptFooterDropdownCoordinator"
+import {
+  createPickerRefreshController,
+  pickerIdentityKey,
+  watchPickerIdentity,
+} from "../prompt/promptFooterPickerRefresh"
 
 export interface UseSessionConnectorsOptions {
   directory: () => string
@@ -24,7 +28,7 @@ export interface UseSessionConnectorsOptions {
 }
 
 export function useSessionConnectors(options: UseSessionConnectorsOptions) {
-  const loading = ref(false)
+  const refreshCtl = createPickerRefreshController()
   const toggling = ref(false)
   const items = ref<ConnectorItem[]>([])
   const triggerRef = ref<HTMLElement | null>(null)
@@ -33,27 +37,16 @@ export function useSessionConnectors(options: UseSessionConnectorsOptions) {
 
   const hasItems = () => items.value.length > 0
 
-  let refreshGeneration = 0
-
-  async function refresh() {
+  async function refreshOnce() {
     const dir = options.directory()
     const agent = options.agentName()?.trim()
     if (!dir || !agent) {
-      refreshGeneration += 1
-      items.value = []
-      loading.value = false
+      if (items.value.length === 0) items.value = []
       return
     }
-    const generation = ++refreshGeneration
-    loading.value = true
-    try {
-      const data = await fetchAgentConnectors(dir, agent, options.sessionId())
-      if (generation !== refreshGeneration) return
-      items.value = data?.items ?? []
-    } finally {
-      if (generation === refreshGeneration) {
-        loading.value = false
-      }
+    const data = await fetchAgentConnectors(dir, agent, options.sessionId())
+    if (data?.items) {
+      items.value = data.items
     }
   }
 
@@ -69,7 +62,7 @@ export function useSessionConnectors(options: UseSessionConnectorsOptions) {
   }
 
   function toggleDropdown() {
-    if (loading.value || toggling.value) return
+    if (refreshCtl.uiLocked.value || toggling.value) return
     if (dropdownOpen.value) {
       closeDropdown()
       return
@@ -119,14 +112,19 @@ export function useSessionConnectors(options: UseSessionConnectorsOptions) {
   }
 
   let unbindCoordinator: (() => void) | undefined
+  let stopIdentityWatch: (() => void) | undefined
 
-  watch(
-    () => [options.directory(), options.agentName(), options.sessionId()] as const,
-    () => {
+  stopIdentityWatch = watchPickerIdentity(
+    () =>
+      pickerIdentityKey(
+        options.directory(),
+        options.agentName()?.trim(),
+        options.sessionId(),
+      ),
+    (immediate) => {
       closeDropdown()
-      void refresh()
+      refreshCtl.scheduleRefresh(refreshOnce, immediate)
     },
-    { immediate: true },
   )
 
   onMounted(() => {
@@ -137,19 +135,21 @@ export function useSessionConnectors(options: UseSessionConnectorsOptions) {
   })
 
   onBeforeUnmount(() => {
+    stopIdentityWatch?.()
     document.removeEventListener("click", onDocumentClick)
     unbindCoordinator?.()
+    refreshCtl.dispose()
   })
 
   return {
-    loading,
+    loading: refreshCtl.uiLocked,
     toggling,
     items,
     hasItems,
     triggerRef,
     dropdownOpen,
     dropdownStyle,
-    refresh,
+    refresh: () => refreshCtl.scheduleRefresh(refreshOnce),
     toggleDropdown,
     closeDropdown,
     setConnectorEnabled,
