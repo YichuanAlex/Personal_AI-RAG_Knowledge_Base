@@ -280,7 +280,9 @@ public final class TodoOrchestrator {
 
     // ===== 核心编排循环 =====
 
-    private static final ScheduledExecutorService executor = Executors.newScheduledThreadPool(2, r -> {
+    private static final int ORCHESTRATOR_POOL_SIZE = 5;
+
+    private static final ScheduledExecutorService executor = Executors.newScheduledThreadPool(ORCHESTRATOR_POOL_SIZE, r -> {
         Thread t = new Thread(r, "todo-orchestrator");
         t.setDaemon(true);
         return t;
