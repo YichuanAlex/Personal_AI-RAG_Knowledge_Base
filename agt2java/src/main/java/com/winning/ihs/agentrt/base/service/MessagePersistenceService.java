@@ -122,6 +122,32 @@ public class MessagePersistenceService {
     }
 
     public ChatMessage getMessageById(String sessionId, String messageId) {
+        if (Storage.isDisk()) {
+            try {
+                MessageInfo info = Storage.read(new String[]{"message", sessionId, messageId}, MessageInfo.class);
+                List<MessagePart> parts = new ArrayList<>();
+                for (String[] partKey : Storage.list(new String[]{"part", messageId})) {
+                    try {
+                        parts.add(Storage.read(partKey, MessagePart.class));
+                    } catch (Storage.NotFoundError ignored) {
+                    }
+                }
+                parts.sort(Comparator
+                        .comparingLong((MessagePart p) -> {
+                            if (p.getStartTime() != null) {
+                                return p.getStartTime();
+                            }
+                            if (p.getState() != null && p.getState().getStartTime() != null) {
+                                return p.getState().getStartTime();
+                            }
+                            return Long.MAX_VALUE;
+                        })
+                        .thenComparing(p -> p.getId() != null ? p.getId() : ""));
+                return new ChatMessage(info, parts);
+            } catch (Storage.NotFoundError e) {
+                return null;
+            }
+        }
         MessageInfo row = MapperHolder.INSTANCE.messageMapper.getMessageRow(messageId);
         if (row == null) {
             return null;
