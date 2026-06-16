@@ -4,7 +4,7 @@ import com.winning.ihs.agentrt.chat.input.CreateUserMessageInput;
 import com.winning.ihs.agentrt.msg.core.MessageCreate;
 import com.winning.ihs.agentrt.base.model.MessageInfo;
 
-import java.util.List;;
+import java.util.List;
 
 import com.winning.ihs.agentrt.msg.core.ChatMessage;
 

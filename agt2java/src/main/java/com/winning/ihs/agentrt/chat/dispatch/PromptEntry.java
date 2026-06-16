@@ -6,7 +6,7 @@ import org.slf4j.LoggerFactory;
 import com.winning.ihs.agentrt.base.utils.GlobalBus;
 import com.winning.ihs.agentrt.chat.loop.AgentResolver;
 import com.winning.ihs.agentrt.base.service.MessageService;
-import com.winning.ihs.agentrt.chat.core.PromptService;
+import com.winning.ihs.agentrt.chat.service.ChatService;
 import com.winning.ihs.agentrt.chat.resolve.CreateUserMessage;
 import com.winning.ihs.agentrt.chat.input.CreateUserMessageInput;
 import com.winning.ihs.agentrt.chat.input.PromptEntryInput;
@@ -80,7 +80,7 @@ public class PromptEntry {
             return userMsg;
         }
 
-        ChatMessage result = PromptService.INSTANCE.promptWithExistingMessage(input.sessionID, null);
+        ChatMessage result = ChatService.INSTANCE.promptWithExistingMessage(input.sessionID, null);
         return result;
     }
 

@@ -4,7 +4,7 @@ import com.winning.ihs.agentrt.base.utils.GlobalBus;
 import com.winning.ihs.agentrt.base.model.MessageInfo;
 
 import java.util.LinkedHashMap;
-import java.util.Map;;
+import java.util.Map;
 
 import com.winning.ihs.agentrt.base.model.MessagePart;
 

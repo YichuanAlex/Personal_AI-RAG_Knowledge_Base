@@ -32,6 +32,7 @@ public class DbQueryTool {
             "- Takes a SQL query string, optional datasource name, and optional timeout (default 30 seconds, max 120 seconds)\n" +
             "- If datasource is omitted, uses the session default (merged from system → agent → doppel scope)\n" +
             "- Before writing SQL, use db_schema for dialect/sql_hint and db_help for table columns\n" +
+            "- To count domains/tables, use db_schema(action=datasources/domains); do not query ALL_TABLES/USER_TABLES/information_schema via db_query\n" +
             "- Only query tables that appear in db_schema/db_help; invented table names are rejected before execution\n" +
             "- Executes SELECT queries only; DML is rejected\n" +
             "- Returns JSON array where each element is a row object\n" +
@@ -42,6 +43,7 @@ public class DbQueryTool {
             "- 接收 SQL 查询字符串、可选数据源名称和可选超时时间（默认30秒，最大120秒）\n" +
             "- 如果未指定数据源，使用会话默认数据源（按 system → agent → 分身 Scope 合并）\n" +
             "- 写 SQL 前用 db_schema 查看 dialect/sql_hint，用 db_help 查看表字段\n" +
+            "- 统计域数/表数请用 db_schema(action=datasources/domains)，禁止用 db_query 查 ALL_TABLES/USER_TABLES/information_schema\n" +
             "- 只能查询 db_schema/db_help 中已登记的表；臆造表名会在执行前被拒绝\n" +
             "- 仅执行 SELECT 查询；DML 语句会被拒绝\n" +
             "- 返回 JSON 数组，每个元素是一个行对象\n" +
@@ -209,12 +211,27 @@ public class DbQueryTool {
             return null;
         }
         boolean zh = DbToolSupport.isZh();
+        boolean allMetadata = unknown.stream().allMatch(DbDialect::isSystemMetadataObject);
+        if (allMetadata) {
+            if (zh) {
+                return "SQL 引用了数据库系统元数据视图 " + unknown
+                        + "，db_query 不允许查询系统视图。"
+                        + " 统计域数/表数请用 db_schema(action=datasources) 或 db_schema(action=domains)；"
+                        + "查业务表请用 db_schema(action=search_tables) + db_help。";
+            }
+            return "SQL references system metadata view(s) " + unknown
+                    + "; db_query cannot query system views. "
+                    + "Count domains/tables with db_schema(action=datasources) or db_schema(action=domains); "
+                    + "find business tables with db_schema(action=search_tables) + db_help.";
+        }
         if (zh) {
             return "SQL 引用了未在表模型中登记的表: " + unknown
-                    + "。请先用 db_schema(search_tables) 确认表名，再用 db_help 查看字段；禁止臆造表名。";
+                    + "。请用 db_schema(action=search_tables) 搜业务表名，db_help 查字段；"
+                    + "统计域数/表数用 db_schema(action=datasources/domains)；禁止臆造表名。";
         }
         return "SQL references table(s) not in schema catalog: " + unknown
-                + ". Use db_schema(search_tables) and db_help first; do not invent table names.";
+                + ". Use db_schema(action=search_tables) and db_help for business tables; "
+                + "count domains/tables with db_schema(action=datasources/domains); do not invent table names.";
     }
 
     private static List<String> buildCrossDatasourceHints(DbScopeResult scope, String dsName, String sql) {

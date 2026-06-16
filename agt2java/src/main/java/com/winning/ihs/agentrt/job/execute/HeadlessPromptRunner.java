@@ -10,7 +10,7 @@ import com.winning.ihs.agentrt.base.model.Session;
 import com.winning.ihs.agentrt.base.service.AgentService;
 import com.winning.ihs.agentrt.base.service.MessageService;
 import com.winning.ihs.agentrt.base.store.SessionRowMapper;
-import com.winning.ihs.agentrt.chat.core.PromptService;
+import com.winning.ihs.agentrt.chat.service.ChatService;
 import com.winning.ihs.agentrt.core.agents.AgentInfo;
 import com.winning.ihs.agentrt.core.project.Storage;
 import com.winning.ihs.agentrt.msg.core.ChatMessage;
@@ -24,7 +24,7 @@ import java.util.UUID;
 import java.util.concurrent.*;
 
 /**
- * prompt.run 无 UI 执行：系统 session（{@code ses_job_*}）+ {@link PromptService#promptSyntheticUser} MainLoop。
+ * prompt.run 无 UI 执行：系统 session（{@code ses_job_*}）+ {@link ChatService#promptSyntheticUser} MainLoop。
  */
 @Component
 public class HeadlessPromptRunner {
@@ -43,8 +43,8 @@ public class HeadlessPromptRunner {
         if (prompt == null || prompt.isBlank()) {
             return JobResult.fail("Missing prompt");
         }
-        if (PromptService.INSTANCE == null) {
-            return JobResult.fail("PromptService not initialized");
+        if (ChatService.INSTANCE == null) {
+            return JobResult.fail("ChatService not initialized");
         }
 
         String sessionId = jobSessionId(ctx.todo().getId());
@@ -61,7 +61,7 @@ public class HeadlessPromptRunner {
             return future.get(timeoutSec, TimeUnit.SECONDS);
         } catch (TimeoutException e) {
             log.warn("prompt.run timeout todo={} session={} after {}s", ctx.todo().getId(), sessionId, timeoutSec);
-            PromptService.INSTANCE.requestAbort(sessionId);
+            ChatService.INSTANCE.requestAbort(sessionId);
             return JobResult.fail("timeout after " + timeoutSec + "s");
         } catch (ExecutionException e) {
             Throwable cause = e.getCause() != null ? e.getCause() : e;
@@ -69,7 +69,7 @@ public class HeadlessPromptRunner {
             return JobResult.fail(cause.getMessage() != null ? cause.getMessage() : "prompt.run failed");
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            PromptService.INSTANCE.requestAbort(sessionId);
+            ChatService.INSTANCE.requestAbort(sessionId);
             return JobResult.fail("interrupted");
         } finally {
             runner.shutdownNow();
@@ -82,7 +82,7 @@ public class HeadlessPromptRunner {
         }
         log.info("prompt.run todo={} session={} agent={} starting headless MainLoop", ctx.todo().getId(), sessionId, agent);
         try {
-            ChatMessage result = PromptService.INSTANCE.promptSyntheticUser(sessionId, prompt, agent, null, null);
+            ChatMessage result = ChatService.INSTANCE.promptSyntheticUser(sessionId, prompt, agent, null, null);
             String summary = extractSummary(sessionId, result);
             log.info("prompt.run todo={} session={} completed, summaryLen={}", ctx.todo().getId(), sessionId, summary.length());
             return JobResult.success(summary.isBlank() ? "prompt.run completed session=" + sessionId : summary);

@@ -174,6 +174,37 @@ class DbQueryToolTest {
                 props.setRootDir(originalRoot);
             }
         }
+
+        @Test
+        void blocksSystemMetadataViewsWithDedicatedHint() throws Exception {
+            AgentRTProp props = AgentRTProp.INSTANCE;
+            String originalRoot = props.getRootDir();
+            props.setRootDir(java.nio.file.Files.createTempDirectory("dbquery-meta").toString());
+            props.getDgSpace().setRepoRoot("dspace");
+            props.setModel("standalone");
+            try {
+                java.nio.file.Path fixtureRoot = java.nio.file.Path.of("src/test/resources/dgspace-dbs");
+                java.nio.file.Path repo = java.nio.file.Path.of(props.getRootDir(), "dspace");
+                java.nio.file.Files.createDirectories(repo.resolve("system/dbs/primary"));
+                java.nio.file.Files.copy(
+                        fixtureRoot.resolve("system/dbs/db_connection.yaml"),
+                        repo.resolve("system/dbs/db_connection.yaml"));
+                java.nio.file.Files.copy(
+                        fixtureRoot.resolve("system/dbs/primary/患者域.md"),
+                        repo.resolve("system/dbs/primary/患者域.md"));
+                SchemaIndex.Cache.invalidateAll();
+                DbScopeResult scope = DbScopeResolver.resolve(null);
+                String error = DbQueryTool.validateCatalogTables(
+                        scope, "primary", "SELECT COUNT(*) FROM ALL_TABLES");
+                assertThat(error).isNotNull();
+                assertThat(error).contains("ALL_TABLES");
+                assertThat(error).contains("db_schema(action=datasources)");
+                assertThat(error).matches("(?i).*system metadata.*|.*系统元数据.*");
+            } finally {
+                SchemaIndex.Cache.invalidateAll();
+                props.setRootDir(originalRoot);
+            }
+        }
     }
 
     @Nested

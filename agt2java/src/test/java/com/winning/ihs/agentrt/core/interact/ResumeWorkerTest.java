@@ -4,7 +4,7 @@ import com.winning.ihs.agentrt.base.model.MessageInfo;
 import com.winning.ihs.agentrt.base.model.MessagePart;
 import com.winning.ihs.agentrt.base.service.MessageService;
 import com.winning.ihs.agentrt.base.utils.GlobalBus;
-import com.winning.ihs.agentrt.chat.core.PromptService;
+import com.winning.ihs.agentrt.chat.service.ChatService;
 import com.winning.ihs.agentrt.msg.core.ChatMessage;
 import com.winning.ihs.agentrt.msg.core.MsgPartType;
 import com.winning.ihs.agentrt.msg.part.ToolState;
@@ -21,7 +21,7 @@ import static org.mockito.Mockito.*;
 class ResumeWorkerTest {
 
     private MessageService originalMessageService;
-    private PromptService originalPromptService;
+    private ChatService originalChatService;
     private InteractService originalInteractService;
     private GlobalBus originalGlobalBus;
 
@@ -29,7 +29,7 @@ class ResumeWorkerTest {
     @SuppressWarnings("unused")
     void restoreStatics() {
         MessageService.INSTANCE = originalMessageService;
-        PromptService.INSTANCE = originalPromptService;
+        ChatService.INSTANCE = originalChatService;
         InteractService.INSTANCE = originalInteractService;
         GlobalBus.INSTANCE = originalGlobalBus;
     }
@@ -37,14 +37,14 @@ class ResumeWorkerTest {
     @Test
     void fallsBackToPersistentMessageWhenCacheMissed() {
         originalMessageService = MessageService.INSTANCE;
-        originalPromptService = PromptService.INSTANCE;
+        originalChatService = ChatService.INSTANCE;
         originalGlobalBus = GlobalBus.INSTANCE;
 
         MessageService messageService = mock(MessageService.class);
-        PromptService promptService = mock(PromptService.class);
+        ChatService promptService = mock(ChatService.class);
         GlobalBus globalBus = mock(GlobalBus.class);
         MessageService.INSTANCE = messageService;
-        PromptService.INSTANCE = promptService;
+        ChatService.INSTANCE = promptService;
         GlobalBus.INSTANCE = globalBus;
 
         InteractRequest req = InteractRequest.create(
@@ -108,12 +108,12 @@ class ResumeWorkerTest {
     @Test
     void fallsBackByRequestIdWhenToolContextMismatch() {
         originalMessageService = MessageService.INSTANCE;
-        originalPromptService = PromptService.INSTANCE;
+        originalChatService = ChatService.INSTANCE;
 
         MessageService messageService = mock(MessageService.class);
-        PromptService promptService = mock(PromptService.class);
+        ChatService promptService = mock(ChatService.class);
         MessageService.INSTANCE = messageService;
-        PromptService.INSTANCE = promptService;
+        ChatService.INSTANCE = promptService;
 
         InteractRequest req = InteractRequest.create(
                 "ses_resume_reqid",
@@ -174,7 +174,7 @@ class ResumeWorkerTest {
     @Test
     void repairsAwaitSurfaceWaitingOutputByRequestIdOnRead() throws Exception {
         originalMessageService = MessageService.INSTANCE;
-        originalPromptService = PromptService.INSTANCE;
+        originalChatService = ChatService.INSTANCE;
         originalInteractService = InteractService.INSTANCE;
 
         MessageService messageService = mock(MessageService.class);

@@ -36,19 +36,27 @@ public final class ToolDiscoverySupport {
     }
 
     public static boolean isAnyFamilySearchMode(AgentInfo agent) {
-        return isMcpSearchMode() || isRestSearchMode() || isCliSearchMode(agent);
+        return isMcpSearchMode(agent) || isRestSearchMode() || isCliSearchMode(agent);
     }
 
-    public static boolean isMcpSearchMode() {
+    public static boolean isMcpSearchMode(AgentInfo agent) {
         try {
             if (McpClientService.INSTANCE == null) {
                 return false;
             }
-            int count = McpClientService.INSTANCE.getToolCallbacks().size();
+            int count = agent != null
+                    ? com.winning.ihs.agentrt.chat.tools.McpAgentScope.countToolsForAgent(agent)
+                    : McpClientService.INSTANCE.getToolCallbacks().size();
             return count > 0 && count >= AgentRTProp.INSTANCE.getMcpSearchThreshold();
         } catch (Exception e) {
             return false;
         }
+    }
+
+    /** @deprecated 使用 {@link #isMcpSearchMode(AgentInfo)} */
+    @Deprecated
+    public static boolean isMcpSearchMode() {
+        return isMcpSearchMode(null);
     }
 
     public static boolean isRestSearchMode() {

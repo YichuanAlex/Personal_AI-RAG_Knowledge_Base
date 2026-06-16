@@ -10,9 +10,9 @@ import com.winning.ihs.agentrt.base.utils.BusEvent;
  * - Updates session title/header based on conversation content
  * - Generates titles via LLM (title agent) when user sends first message
  *
- * Java adaptation: delegates to PromptService for LLM title generation.
+ * Java adaptation: delegates to ChatService for LLM title generation.
  */
-// 会话标题服务，对应 TS 侧的 SessionHeaderService.ts，负责根据对话内容更新会话标题，Java 侧委托 PromptService 生成标题
+// 会话标题服务，对应 TS 侧的 SessionHeaderService.ts，负责根据对话内容更新会话标题，Java 侧委托 ChatService 生成标题
 public class SessionHeaderService {
 
     // ===== 事件定义 — 对应 TS 侧的 Session.Event.HeaderUpdated =====
@@ -76,12 +76,12 @@ public class SessionHeaderService {
      * @param content User's first message text content
      * @return Generated title (simplified — uses first line of content)
      */
-    // 从消息内容生成会话标题，简化版：取首行最多50字符，完整版将通过 PromptService 调用 LLM
+    // 从消息内容生成会话标题，简化版：取首行最多50字符，完整版将通过 ChatService 调用 LLM
     public static String generateTitle(String sessionID, String content) {
         if (content == null || content.isEmpty()) return "New Session";
 
         // 简化标题生成 — 对应 TS 侧的 title agent LLM 调用
-        // 完整 LLM 标题生成将通过 PromptService 使用 "title" agent
+        // 完整 LLM 标题生成将通过 ChatService 使用 "title" agent
         String firstLine = content.split("\n")[0];
         if (firstLine.length() > 50) {
             firstLine = firstLine.substring(0, 50) + "...";
