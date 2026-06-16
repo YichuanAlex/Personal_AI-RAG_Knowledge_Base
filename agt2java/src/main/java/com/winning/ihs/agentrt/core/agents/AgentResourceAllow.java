@@ -1,9 +1,11 @@
 package com.winning.ihs.agentrt.core.agents;
 
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
+import com.winning.ihs.agentrt.core.mcpsdk.McpClientService;
 import com.winning.ihs.agentrt.core.mcpsdk.McpToolKeys;
 import com.winning.ihs.agentrt.tools.srch.ToolDiscoverySupport;
 
+import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -135,36 +137,44 @@ public class AgentResourceAllow {
     }
 
     public static Action actionForMcpTool(AgentInfo agent, String mcpToolName) {
-        if (agent == null || agent.getMcp() == null) return Action.ASK;
+        if (agent == null) {
+            return Action.ASK;
+        }
+        String serverName = resolveMcpServerNameForTool(mcpToolName, agent);
+        if (serverName.isEmpty()) {
+            return hasExplicitMcpServerAllow(agent) ? Action.DENY : Action.ASK;
+        }
+        return isAllowedMcpServer(agent, serverName) ? Action.ALLOW : Action.DENY;
+    }
 
-        String serverName = resolveMcpServerName(mcpToolName, agent);
-
-        if (agent.getMcp().getDeny() != null) {
-            for (java.util.Map.Entry<String, java.util.List<String>> entry : agent.getMcp().getDeny().entrySet()) {
-                if (matchesAny(mcpToolName, entry.getValue()) || matchesAny(serverName + "_*", entry.getValue())) {
-                    return Action.DENY;
+    /** 连接器/UI：该 MCP server 是否在 agent 策略中显式绑定（allow 含 server 或通配 *）。 */
+    public static boolean isAllowedMcpServer(AgentInfo agent, String serverName) {
+        if (agent == null || serverName == null || serverName.isBlank()) {
+            return false;
+        }
+        McpPolicy mcp = agent.getMcp();
+        if (mcp == null) {
+            return true;
+        }
+        if (mcp.getDeny() != null) {
+            for (java.util.Map.Entry<String, java.util.List<String>> entry : mcp.getDeny().entrySet()) {
+                if (!mcpServerPolicyKeyMatches(entry.getKey(), serverName, null)) {
+                    continue;
+                }
+                java.util.List<String> patterns = entry.getValue();
+                if (patterns != null && patterns.contains("*")) {
+                    return false;
                 }
             }
         }
-
-        if (agent.getMcp().getAllow() != null) {
-            for (java.util.Map.Entry<String, java.util.List<String>> entry : agent.getMcp().getAllow().entrySet()) {
-                if (matchesAny(mcpToolName, entry.getValue()) || matchesAny(serverName + "_*", entry.getValue())) {
-                    return Action.ALLOW;
-                }
-            }
+        java.util.Map<String, java.util.List<String>> allow = mcp.getAllow();
+        if (allow == null || allow.isEmpty()) {
+            return true;
         }
-
-        if (agent.getMcp().getAsk() != null) {
-            for (java.util.Map.Entry<String, java.util.List<String>> entry : agent.getMcp().getAsk().entrySet()) {
-                if (matchesAny(mcpToolName, entry.getValue()) || matchesAny(serverName + "_*", entry.getValue())) {
-                    return Action.ASK;
-                }
-            }
+        if (allow.containsKey("*")) {
+            return true;
         }
-
-        if (hasExplicitMcpAllow(agent.getMcp().getAllow())) return Action.DENY;
-        return Action.ASK;
+        return allow.containsKey(serverName);
     }
 
     private static boolean hasExplicitAllowList(java.util.List<String> allow) {
@@ -174,6 +184,14 @@ public class AgentResourceAllow {
     private static boolean hasExplicitMcpAllow(java.util.Map<String, java.util.List<String>> allow) {
         if (allow == null || allow.isEmpty()) return false;
         return allow.values().stream().anyMatch(list -> list != null && !list.isEmpty());
+    }
+
+    private static boolean hasExplicitMcpServerAllow(AgentInfo agent) {
+        if (agent == null || agent.getMcp() == null) {
+            return false;
+        }
+        java.util.Map<String, java.util.List<String>> allow = agent.getMcp().getAllow();
+        return allow != null && !allow.isEmpty();
     }
 
     private static boolean matchA2uiTarget(java.util.List<String> patterns, String formId) {
@@ -202,8 +220,8 @@ public class AgentResourceAllow {
     }
 
     /**
-     * 统一资源权限路由 — 根据工具名自动判断是内置工具还是 MCP 工具，
-     * 分发到 actionForTool / actionForMcpTool。
+     * 统一资源权限路由 — 内置工具走 {@link #actionForTool}；
+     * MCP 运行时工具仅校验 server 是否可见（工具级权限由 MCP 服务端控制）。
      */
     public static Action actionForResource(AgentInfo agent, String toolName) {
         if (isMcpBuiltinBridgeExempt(agent, toolName) || isCliBuiltinBridgeExempt(agent, toolName)
@@ -291,6 +309,11 @@ public class AgentResourceAllow {
                 || hasExplicitMcpMap(mcp.getAsk());
     }
 
+    /** Scope 池内内置/桥接工具是否可注入 LLM（不走 MCP 路由，避免解析期 RPC）。 */
+    public static boolean isCallableBuiltinTool(AgentInfo agent, String toolName) {
+        return actionForTool(agent, toolName) == Action.ALLOW;
+    }
+
     /** Scope 池内工具/MCP/CLI 是否可注入 LLM（仅 ALLOW）。 */
     public static boolean isCallableTool(AgentInfo agent, String toolName) {
         return actionForResource(agent, toolName) == Action.ALLOW;
@@ -333,24 +356,42 @@ public class AgentResourceAllow {
         return hasMcpPolicy(agent);
     }
 
+    /** 工具名是否属于已知 MCP server 的运行时前缀（解析期跳过 tools 级策略）。 */
+    public static boolean isMcpRuntimeToolName(String toolName, Collection<String> knownServers) {
+        if (toolName == null || toolName.isBlank() || knownServers == null || knownServers.isEmpty()) {
+            return false;
+        }
+        for (String server : knownServers) {
+            if (server != null && !server.isBlank() && McpToolKeys.belongsToServer(toolName, server)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private static boolean isMcpRuntimeToolName(AgentInfo agent, String toolName) {
-        if (toolName == null || toolName.isBlank() || agent.getMcp() == null) {
+        if (agent == null || agent.getMcp() == null) {
             return false;
         }
-        Set<String> policyServers = mcpPolicyServerKeys(agent.getMcp());
-        if (policyServers.contains("*")) {
-            Set<String> configured = new LinkedHashSet<>(AgentRTProp.INSTANCE.getMcp().keySet());
-            configured.addAll(policyServers);
-            policyServers = configured;
+        return isMcpRuntimeToolName(toolName, knownMcpServerNames(agent));
+    }
+
+    private static Set<String> configuredMcpServerNames() {
+        Set<String> configured = new LinkedHashSet<>(AgentRTProp.INSTANCE.getMcp().keySet());
+        if (McpClientService.INSTANCE != null) {
+            configured.addAll(McpClientService.INSTANCE.listClientNames());
         }
-        String resolved = McpToolKeys.resolveServerName(toolName, policyServers);
-        if (resolved.isEmpty()) {
-            return false;
+        return configured;
+    }
+
+    /** 解析期识别 MCP 运行时工具用的 server 名集合（配置 + 已连接 + agent MCP 策略键）。 */
+    public static Set<String> knownMcpServerNames(AgentInfo agent) {
+        Set<String> names = configuredMcpServerNames();
+        if (agent != null && agent.getMcp() != null) {
+            names.addAll(mcpPolicyServerKeys(agent.getMcp()));
         }
-        McpPolicy mcp = agent.getMcp();
-        return (mcp.getAllow() != null && (mcp.getAllow().containsKey(resolved) || mcp.getAllow().containsKey("*")))
-                || (mcp.getDeny() != null && (mcp.getDeny().containsKey(resolved) || mcp.getDeny().containsKey("*")))
-                || (mcp.getAsk() != null && (mcp.getAsk().containsKey(resolved) || mcp.getAsk().containsKey("*")));
+        names.remove("*");
+        return names;
     }
 
     private static Set<String> mcpPolicyServerKeys(McpPolicy mcp) {
@@ -370,6 +411,23 @@ public class AgentResourceAllow {
             policyServers = configured;
         }
         return McpToolKeys.resolveServerName(mcpToolName, policyServers);
+    }
+
+    private static String resolveMcpServerNameForTool(String mcpToolName, AgentInfo agent) {
+        return McpToolKeys.resolveServerName(mcpToolName, knownMcpServerNames(agent));
+    }
+
+    private static boolean mcpServerPolicyKeyMatches(String policyKey, String serverName, String mcpToolName) {
+        if ("*".equals(policyKey)) {
+            return true;
+        }
+        if (policyKey == null || policyKey.isBlank()) {
+            return false;
+        }
+        if (serverName != null && !serverName.isBlank() && policyKey.equals(serverName)) {
+            return true;
+        }
+        return mcpToolName != null && McpToolKeys.belongsToServer(mcpToolName, policyKey);
     }
 
     private static boolean hasExplicitMcpMap(Map<String, List<String>> map) {

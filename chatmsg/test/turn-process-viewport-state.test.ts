@@ -9,6 +9,12 @@ describe("resolveProcessPanelExpanded", () => {
     expect(resolveProcessPanelExpanded(next, prev, true)).toBe(false)
   })
 
+  test("keeps expanded while global turn still streaming", () => {
+    const prev = { working: true, settled: false }
+    const next = { working: false, settled: true }
+    expect(resolveProcessPanelExpanded(next, prev, true, true)).toBe(true)
+  })
+
   test("keeps user expansion after settled is already true", () => {
     const prev = { working: true, settled: true }
     const next = { working: true, settled: true }

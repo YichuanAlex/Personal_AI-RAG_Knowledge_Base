@@ -444,7 +444,7 @@ function formatAnswer(i: number): string {
 
 const { t } = useI18n()
 
-const answeredExpanded = ref(true)
+const answeredExpanded = ref(false)
 
 const expandLabel = computed(() => t("ui.tool.askQuestion.expand"))
 const collapseLabel = computed(() => t("ui.tool.askQuestion.collapse"))

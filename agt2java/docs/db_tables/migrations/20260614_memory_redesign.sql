@@ -19,8 +19,8 @@ CREATE TABLE agentrt_memory (
     confidence      FLOAT        NOT NULL DEFAULT 1.0,
     status          VARCHAR(16)  NOT NULL DEFAULT 'ACTIVE',
     metadata        JSONB,
-    created_at      TIMESTAMP    NOT NULL DEFAULT now(),
-    updated_at      TIMESTAMP    NOT NULL DEFAULT now()
+    created_at      TIMESTAMPTZ  NOT NULL DEFAULT now(),
+    updated_at      TIMESTAMPTZ  NOT NULL DEFAULT now()
 );
 
 -- 4. 索引

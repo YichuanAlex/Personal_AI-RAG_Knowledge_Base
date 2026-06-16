@@ -21,7 +21,7 @@ describe("turnProcessCollapse", () => {
     ).toBeUndefined()
   })
 
-  test("resolveFinalTextPartID optimistically promotes last text while working without segment", () => {
+  test("resolveFinalTextPartID keeps unsegmented text in process while step open", () => {
     expect(
       resolveFinalTextPartID({
         finalTextPartID: "t1",
@@ -29,7 +29,7 @@ describe("turnProcessCollapse", () => {
         hasInProgressProcessSteps: false,
         hasProcessStepsAfterTarget: false,
       }),
-    ).toBe("t1")
+    ).toBeUndefined()
   })
 
   test("resolveFinalTextPartID keeps transition text when tools follow it", () => {

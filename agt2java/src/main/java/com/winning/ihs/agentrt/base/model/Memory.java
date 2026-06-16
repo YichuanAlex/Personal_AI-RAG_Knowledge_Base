@@ -41,10 +41,10 @@ public class Memory {
     @Column(name = "metadata", columnDefinition = "JSONB")
     private String metadata;
 
-    @Column(name = "created_at", nullable = false)
+    @Column(name = "created_at", nullable = false, columnDefinition = "TIMESTAMP(6) WITH TIME ZONE")
     private Instant createdAt;
 
-    @Column(name = "updated_at", nullable = false)
+    @Column(name = "updated_at", nullable = false, columnDefinition = "TIMESTAMP(6) WITH TIME ZONE")
     private Instant updatedAt;
 
     // --- 便捷方法 ---

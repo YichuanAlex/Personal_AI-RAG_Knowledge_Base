@@ -1507,20 +1507,15 @@
   --turn-process-panel-expand-ease: cubic-bezier(0.16, 0, 0.22, 1);
   --turn-process-panel-collapse-duration: 0.28s;
   --turn-process-panel-collapse-ease: cubic-bezier(0.4, 0, 0.2, 1);
-  /* 高级灰：扁平色块，无渐变 */
-  --turn-process-surface: #fafafa;
-  --turn-process-surface-body: #f8f8f9;
-  --turn-process-header: #f4f4f5;
-  --turn-process-header-hover: #ececed;
-  --turn-process-border: rgba(24, 24, 27, 0.05);
-  --turn-process-border-subtle: rgba(24, 24, 27, 0.025);
-  --turn-process-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.02),
-    0 4px 12px -8px rgba(0, 0, 0, 0.035),
-    0 0 0 1px var(--turn-process-border-subtle);
-  --turn-process-shadow-collapsed:
-    0 1px 2px -1px rgba(24, 24, 27, 0.04),
-    0 0 0 1px var(--turn-process-border-subtle);
+  /* 高级灰：浅底色区分层次，无外边框 */
+  --turn-process-surface: #f9f9fb;
+  --turn-process-surface-body: #f6f6f8;
+  --turn-process-header: #f2f2f4;
+  --turn-process-header-hover: #ebebed;
+  --turn-process-border: transparent;
+  --turn-process-border-subtle: transparent;
+  --turn-process-shadow: none;
+  --turn-process-shadow-collapsed: none;
   --turn-process-text-primary: #3f3f46;
   --turn-process-text-secondary: #71717a;
   --turn-process-text-tertiary: #a1a1aa;
@@ -1540,19 +1535,14 @@
 
 @media (prefers-color-scheme: dark) {
   [data-component="turn-process-viewport"] {
-    --turn-process-surface: #1c1c1e;
-    --turn-process-surface-body: #1a1a1d;
-    --turn-process-header: #27272a;
-    --turn-process-header-hover: #303034;
-    --turn-process-border: rgba(255, 255, 255, 0.06);
-    --turn-process-border-subtle: rgba(255, 255, 255, 0.035);
-    --turn-process-shadow:
-      0 1px 2px rgba(0, 0, 0, 0.22),
-      0 4px 14px -10px rgba(0, 0, 0, 0.32),
-      0 0 0 1px var(--turn-process-border-subtle);
-    --turn-process-shadow-collapsed:
-      0 1px 2px -1px rgba(0, 0, 0, 0.28),
-      0 0 0 1px var(--turn-process-border-subtle);
+    --turn-process-surface: #2c2c2f;
+    --turn-process-surface-body: #262629;
+    --turn-process-header: #343438;
+    --turn-process-header-hover: #3c3c40;
+    --turn-process-border: transparent;
+    --turn-process-border-subtle: transparent;
+    --turn-process-shadow: none;
+    --turn-process-shadow-collapsed: none;
     --turn-process-text-primary: #e4e4e7;
     --turn-process-text-secondary: #a1a1aa;
     --turn-process-text-tertiary: #71717a;
@@ -1655,14 +1645,13 @@
 
 /* 过程面板：扁平高级灰 */
 [data-component="turn-process-viewport"] [data-slot="turn-process-glass-surface"][data-layout="td-panel"] {
-  border: 1px solid var(--turn-process-border);
+  border: none;
   border-radius: 8px;
   background-color: var(--turn-process-surface);
   overflow: hidden;
   box-shadow: var(--turn-process-shadow);
   transition:
-    box-shadow var(--turn-process-panel-expand-duration) var(--turn-process-panel-expand-ease),
-    border-color var(--turn-process-panel-expand-duration) var(--turn-process-panel-expand-ease);
+    background-color var(--turn-process-panel-expand-duration) var(--turn-process-panel-expand-ease);
 }
 
 [data-slot="turn-process-glass-surface"][data-layout="td-panel"][data-panel-collapsed] {
@@ -1681,19 +1670,25 @@
   margin: 0;
   padding: 0 12px;
   border: none;
-  border-bottom: 1px solid var(--turn-process-border-subtle);
+  border-bottom: none;
   background: var(--turn-process-header);
   font-family: var(--font-family-sans);
   line-height: 0;
   cursor: pointer;
   text-align: left;
+  border-radius: 8px;
   transition:
-    background-color 0.15s ease,
-    border-bottom-color var(--turn-process-panel-expand-duration) var(--turn-process-panel-expand-ease);
+    background-color 0.15s ease;
 }
 
-[data-slot="turn-process-glass-surface"][data-panel-collapsed] [data-slot="turn-process-panel-header"] {
-  border-bottom-color: transparent;
+[data-slot="turn-process-glass-surface"][data-layout="td-panel"]:not([data-panel-collapsed])
+  [data-slot="turn-process-panel-header"] {
+  border-radius: 8px 8px 0 0;
+}
+
+[data-slot="turn-process-glass-surface"][data-layout="td-panel"][data-panel-collapsed]
+  [data-slot="turn-process-panel-header"] {
+  border-radius: 8px;
 }
 
 [data-component="turn-process-viewport"] [data-slot="turn-process-panel-header"]:hover {
@@ -2177,17 +2172,16 @@
 [data-component="turn-process-viewport"] [data-slot="turn-process-panel-body"] [data-slot="reasoning-card-content"] {
   margin: 2px 0 6px 8px;
   padding: 2px 0 4px 12px;
-  border-left: 2px solid var(--turn-process-border);
+  border-left: 2px solid rgba(24, 24, 27, 0.08);
   color: var(--turn-process-text-secondary);
   font-size: var(--font-size-small);
   line-height: var(--line-height-large);
 }
 
-/* 过程区内单条推理展开限高，避免挤掉同屏的工具步骤 */
-[data-slot="turn-process-viewport-scroll"] [data-component="reasoning-card"][data-compact][data-state="expanded"] [data-slot="reasoning-card-content"] {
-  max-height: 140px;
-  overflow-y: auto;
-  scrollbar-width: thin;
+/* 过程区内推理正文由外层视口统一滚动，避免嵌套双滚动条干扰外层贴底 */
+[data-slot="turn-process-viewport-scroll"] [data-component="reasoning-card"][data-compact] [data-slot="reasoning-card-content"] {
+  max-height: none;
+  overflow: visible;
 }
 
 /* 过程视口内所有子行统一无边框 */
@@ -2367,10 +2361,43 @@
 
 [data-slot="session-turn-deliverables"] [data-component="tool-part-wrapper"][data-tool="display_surface"] {
   border-radius: 8px;
-  border: 1px solid color-mix(in srgb, var(--border-weaker-base, #e5e5e5) 90%, #2d5afa 10%);
-  background: var(--background-base, #fff);
-  box-shadow: var(--shadow-xs-border-base, 0 1px 2px rgba(0, 0, 0, 0.04));
+  border: none;
+  background: var(--turn-process-surface, #f9f9fb);
+  box-shadow: none;
   overflow: hidden;
+}
+
+/* viewport 时间线：已回答 / 交付物与过程视口统一浅底，无外框 */
+[data-slot="session-turn-timeline"][data-viewport-timeline] .ask-question-answered {
+  --turn-process-surface: #f9f9fb;
+  --turn-process-surface-body: #f6f6f8;
+  --turn-process-header: #f2f2f4;
+  --turn-process-header-hover: #ebebed;
+  border: none;
+  box-shadow: none;
+  background: var(--turn-process-surface);
+}
+
+[data-slot="session-turn-timeline"][data-viewport-timeline] .ask-question-answered:not([data-collapsed]) .ask-question-answered__header {
+  border-bottom: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-slot="session-turn-deliverables"] [data-component="tool-part-wrapper"][data-tool="display_surface"] {
+    background: var(--turn-process-surface, #2c2c2f);
+  }
+
+  [data-slot="session-turn-timeline"][data-viewport-timeline] .ask-question-answered {
+    --turn-process-surface: #2c2c2f;
+    --turn-process-surface-body: #262629;
+    --turn-process-header: #343438;
+    --turn-process-header-hover: #3c3c40;
+    background: var(--turn-process-surface);
+  }
+
+  [data-component="turn-process-viewport"] [data-slot="turn-process-panel-body"] [data-slot="reasoning-card-content"] {
+    border-left-color: rgba(255, 255, 255, 0.1);
+  }
 }
 
 /* 已回答 ask 标题栏与过程视口 header 右缘 chevron 对齐（同 36px 行高、12px 内边距、16px 箭头格） */
@@ -2387,7 +2414,7 @@
 }
 
 .ask-question-answered:not([data-collapsed]) .ask-question-answered__header {
-  border-bottom: 1px solid color-mix(in srgb, var(--border-weaker-base, #e5e5e5) 85%, transparent);
+  border-bottom: none;
 }
 
 @keyframes session-turn-deliverable-enter {
@@ -2407,10 +2434,18 @@
   /* 正文与标题文字列左缘对齐（跳过头像列） */
   --aq-content-inset: calc(var(--aq-pad-x) + var(--aq-icon-size) + var(--aq-header-gap));
   border-radius: 8px;
-  border: 1px solid color-mix(in srgb, var(--border-weaker-base, #e5e5e5) 90%, #2d5afa 10%);
-  background: var(--background-base, #fff);
-  box-shadow: var(--shadow-xs-border-base, 0 1px 2px rgba(0, 0, 0, 0.04));
+  border: none;
+  background: var(--turn-process-surface, #f9f9fb);
+  box-shadow: none;
   overflow: hidden;
+}
+
+.ask-question-answered:not([data-collapsed]) {
+  background: var(--turn-process-surface-body, #f6f6f8);
+}
+
+.ask-question-answered[data-collapsed] {
+  background: var(--turn-process-header, #f2f2f4);
 }
 
 .ask-question-answered__header {
@@ -2425,15 +2460,20 @@
   margin: 0;
   padding: 0 var(--aq-pad-x, 12px);
   border: none;
-  background: transparent;
+  background: var(--turn-process-header, #f2f2f4);
   text-align: left;
   line-height: 0;
   cursor: pointer;
   transition: background-color 0.15s ease;
+  border-radius: 8px;
+}
+
+.ask-question-answered:not([data-collapsed]) .ask-question-answered__header {
+  border-radius: 8px 8px 0 0;
 }
 
 .ask-question-answered__header:hover {
-  background: color-mix(in srgb, var(--border-weaker-base, #f5f5f5) 80%, transparent);
+  background: var(--turn-process-header-hover, #ebebed);
 }
 
 .ask-question-answered__chevron {

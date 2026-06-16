@@ -37,7 +37,7 @@ describe("turnTimelineOrder", () => {
     expect(isLastContentPartInTimeline(items, "text1")).toBe(true)
   })
 
-  test("resolveFinalTextPartID optimistically promotes single text while working", () => {
+  test("resolveFinalTextPartID keeps single text in process while step open", () => {
     expect(
       resolveFinalTextPartID({
         finalTextPartID: "t1",
@@ -47,7 +47,7 @@ describe("turnTimelineOrder", () => {
         hasProcessStepsAfterTarget: false,
         isLastContentPart: true,
       }),
-    ).toBe("t1")
+    ).toBeUndefined()
   })
 
   test("isLastContentPartInTimeline", () => {

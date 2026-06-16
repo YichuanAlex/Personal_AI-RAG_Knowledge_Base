@@ -77,6 +77,73 @@
         <appender-ref ref="LLM_HTTP_CONSOLE"/>
     </logger>
 
+    <!-- ===== Appender: MCP 连接 / 客户端日志 — 独立文件 ===== -->
+    <appender name="MCP_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_DIR}/mcp.log</file>
+        <encoder>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] %logger{36} - %msg%n</pattern>
+        </encoder>
+        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+            <fileNamePattern>${LOG_DIR}/%d{yyyy-MM-dd}/mcp.%i.gz</fileNamePattern>
+            <maxFileSize>50MB</maxFileSize>
+            <maxHistory>30</maxHistory>
+            <totalSizeCap>2GB</totalSizeCap>
+        </rollingPolicy>
+    </appender>
+
+    <!--
+      MCP 客户端日志隔离：连接、重连、listTools 等（线程 mcp-connect / mcp-reconnect）
+      additivity=false → 不进入控制台、agentrt.log、error.log
+    -->
+    <logger name="com.winning.ihs.agentrt.core.mcpsdk" level="INFO" additivity="false">
+        <appender-ref ref="MCP_FILE"/>
+    </logger>
+    <logger name="com.winning.ihs.agentrt.core.shedule.McpReconnectManager" level="INFO" additivity="false">
+        <appender-ref ref="MCP_FILE"/>
+    </logger>
+    <!-- MCP Java SDK（LifecycleInitializer / McpClientSession / HttpClient 线程 WARN/ERROR） -->
+    <logger name="io.modelcontextprotocol" level="INFO" additivity="false">
+        <appender-ref ref="MCP_FILE"/>
+    </logger>
+    <logger name="com.winning.ihs.agentrt.tools.mcp" level="INFO" additivity="false">
+        <appender-ref ref="MCP_FILE"/>
+    </logger>
+    <!-- MCP SDK 内部 Reactor 链未处理异常（onErrorDropped），避免污染控制台/error.log -->
+    <logger name="reactor.core.publisher.Operators" level="ERROR" additivity="false">
+        <appender-ref ref="MCP_FILE"/>
+    </logger>
+
+    <!-- ===== Appender: REST 目录同步 / 调用日志 — 独立文件 ===== -->
+    <appender name="REST_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_DIR}/rest.log</file>
+        <encoder>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] %logger{36} - %msg%n</pattern>
+        </encoder>
+        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+            <fileNamePattern>${LOG_DIR}/%d{yyyy-MM-dd}/rest.%i.gz</fileNamePattern>
+            <maxFileSize>50MB</maxFileSize>
+            <maxHistory>30</maxHistory>
+            <totalSizeCap>2GB</totalSizeCap>
+        </rollingPolicy>
+    </appender>
+
+    <!--
+      REST 客户端日志隔离：Consul 发现、Swagger 同步、rest_call、鉴权等
+      additivity=false → 不进入控制台、agentrt.log、error.log
+    -->
+    <logger name="com.winning.ihs.agentrt.rest" level="INFO" additivity="false">
+        <appender-ref ref="REST_FILE"/>
+    </logger>
+    <logger name="com.winning.ihs.agentrt.tools.rest" level="INFO" additivity="false">
+        <appender-ref ref="REST_FILE"/>
+    </logger>
+    <logger name="com.winning.ihs.agentrt.chat.core.RestToolResolver" level="INFO" additivity="false">
+        <appender-ref ref="REST_FILE"/>
+    </logger>
+    <logger name="com.winning.ihs.agentrt.core.connector.WorkspaceRestService" level="INFO" additivity="false">
+        <appender-ref ref="REST_FILE"/>
+    </logger>
+
     <!-- ===== 根 Logger ===== -->
     <root level="WARN">
         <appender-ref ref="CONSOLE"/>

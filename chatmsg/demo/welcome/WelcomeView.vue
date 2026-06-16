@@ -13,6 +13,9 @@ export interface WelcomeContext {
   handlers: SessionPageHandlers
   onPromptSubmit: (text: string) => Promise<void>
   sending: Ref<boolean>
+  showSkillPicker?: boolean
+  showConnectorPicker?: boolean
+  showDatasourcePicker?: boolean
 }
 
 const WELCOME_KEY = "welcome-context"
@@ -85,6 +88,14 @@ function onWelcomePromptSubmit() {
   void ctx.onPromptSubmit(text)
   ctx.handlers.resumeScroll()
 }
+
+function onDatasourceSwitchNotice(notice: string) {
+  const sid = ctx.state.persistedSessionId()
+  const dir = ctx.deps.params?.dir ?? ctx.deps.sync.directory ?? ""
+  if (!sid || !notice.trim()) return
+  ctx.handlers.addAssistantMessage(sid, notice.trim(), dir)
+  ctx.handlers.resumeScroll()
+}
 </script>
 
 <template>
@@ -141,6 +152,11 @@ function onWelcomePromptSubmit() {
               :pending-prompt-files="promptPendingFilesForUi"
               :on-add-prompt-files="onAddPromptFiles"
               :on-remove-prompt-file="onRemovePromptFile"
+              :picker-session-id="() => ctx.state.persistedSessionId()"
+              :on-datasource-switch-notice="onDatasourceSwitchNotice"
+              :show-skill-picker="ctx.showSkillPicker"
+              :show-connector-picker="ctx.showConnectorPicker"
+              :show-datasource-picker="ctx.showDatasourcePicker"
             />
         </div>
       </div>

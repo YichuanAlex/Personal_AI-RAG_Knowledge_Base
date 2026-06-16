@@ -96,7 +96,7 @@ describe("resolvePartTextUiSegment", () => {
     ).toBe("transition")
   })
 
-  test("last text without segment optimistically promotes to final while streaming", () => {
+  test("last text without segment stays in process while streaming", () => {
     const items = stepItems([
       { id: "ss1", type: "step-start" },
       { id: "t1", type: "text", text: "流式中…" },
@@ -109,7 +109,22 @@ describe("resolvePartTextUiSegment", () => {
         hasInProgressProcessSteps: false,
         legacyFinalTextPartID: "t1",
       }),
-    ).toBe("final")
+    ).toBe("transition")
+  })
+
+  test("unsegmented text after plan_enter gap stays in process until turn ends", () => {
+    const items = stepItems([
+      { id: "pe1", type: "tool", tool: "plan_enter" },
+      { id: "t1", type: "text", text: "我来按要求生成待办…" },
+    ])
+    expect(
+      resolvePartTextUiSegment({
+        items,
+        partId: "t1",
+        working: true,
+        hasProcessStepsAfterTarget: false,
+      }),
+    ).toBe("transition")
   })
 
   test("text without segment defaults to external reply, not process transition", () => {
@@ -303,7 +318,7 @@ describe("resolveFinalTextPartID with step boundaries", () => {
     ).toBeUndefined()
   })
 
-  test("optimistically promotes streaming text before segment arrives", () => {
+  test("keeps unsegmented text in process before step-finish reason arrives", () => {
     expect(
       resolveFinalTextPartID({
         finalTextPartID: "t3",
@@ -311,7 +326,7 @@ describe("resolveFinalTextPartID with step boundaries", () => {
         hasInProgressProcessSteps: false,
         hasProcessStepsAfterTarget: false,
       }),
-    ).toBe("t3")
+    ).toBeUndefined()
   })
 
   test("aborted message does not promote response segment", () => {

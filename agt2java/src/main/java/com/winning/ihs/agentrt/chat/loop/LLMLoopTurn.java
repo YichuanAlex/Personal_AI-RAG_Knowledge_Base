@@ -6,7 +6,7 @@ import org.slf4j.LoggerFactory;
 import com.winning.ihs.agentrt.base.service.MessageService;
 import com.winning.ihs.agentrt.base.utils.GlobalBus;
 import com.winning.ihs.agentrt.base.mapper.MapperHolder;
-import com.winning.ihs.agentrt.core.config.AgentRTProp;
+import com.winning.ihs.agentrt.core.project.Storage;
 import com.winning.ihs.agentrt.core.project.Instance;
 import com.winning.ihs.agentrt.core.provider.ChatModelFactory;
 import com.winning.ihs.agentrt.core.agents.AgentInfo;
@@ -128,7 +128,10 @@ public class LLMLoopTurn {
     private static void persistAssistantMessage(ChatMessage assistantMessage) {
         MessageService.INSTANCE.updateMessage(assistantMessage.getInfo());
         for (MessagePart part : new ArrayList<>(assistantMessage.getParts())) {
-            if (MapperHolder.INSTANCE.messageMapper.getPartRow(part.getId()) == null) {
+            if (Storage.isDisk()) {
+                // standalone：add/update 均写 Storage，直接 upsert
+                MessageService.INSTANCE.updatePart(part);
+            } else if (MapperHolder.INSTANCE.messageMapper.getPartRow(part.getId()) == null) {
                 MessageService.INSTANCE.addPart(part);
             } else {
                 MessageService.INSTANCE.updatePart(part);

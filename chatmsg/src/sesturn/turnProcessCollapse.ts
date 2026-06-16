@@ -71,8 +71,11 @@ export function resolveFinalTextPartID(input: {
   if (input.stepFinishReason === "tool-calls") return undefined
   if (input.messageFinish === "aborted") return undefined
 
-  /** 无 segment 且流式中：无法区分过渡/正文时乐观进回复区 */
-  if (input.working) return input.finalTextPartID
+  /** 无 segment 且流式中：step 未闭合时先留过程区，避免回复区闪入后再被收进折叠条 */
+  if (input.working) {
+    if (input.stepFinishReason === undefined) return undefined
+    return input.finalTextPartID
+  }
 
   if (!input.assistantTurnComplete) return undefined
 

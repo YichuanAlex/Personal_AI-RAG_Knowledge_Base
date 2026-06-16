@@ -33,19 +33,27 @@ export function useSessionConnectors(options: UseSessionConnectorsOptions) {
 
   const hasItems = () => items.value.length > 0
 
+  let refreshGeneration = 0
+
   async function refresh() {
     const dir = options.directory()
-    const agent = options.agentName()
+    const agent = options.agentName()?.trim()
     if (!dir || !agent) {
+      refreshGeneration += 1
       items.value = []
+      loading.value = false
       return
     }
+    const generation = ++refreshGeneration
     loading.value = true
     try {
       const data = await fetchAgentConnectors(dir, agent, options.sessionId())
+      if (generation !== refreshGeneration) return
       items.value = data?.items ?? []
     } finally {
-      loading.value = false
+      if (generation === refreshGeneration) {
+        loading.value = false
+      }
     }
   }
 
