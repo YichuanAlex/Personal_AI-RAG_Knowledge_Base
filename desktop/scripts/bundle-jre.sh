@@ -1,12 +1,36 @@
 #!/bin/bash
 # bundle-jre.sh — Download and bundle a JRE for local mode packaging.
-# Usage: ./scripts/bundle-jre.sh [platform]
+# Usage: ./scripts/bundle-jre.sh [platform] [--local-jdk <path>]
 #   platform: mac-arm64 | mac-x64 | win-x64 | linux-x64 | linux-arm64
 #   Default: mac-arm64 (current platform)
+#   --local-jdk <path>: Use a local JDK/JRE instead of downloading from Adoptium
 
 set -e
 
-PLATFORM="${1:-}"
+PLATFORM=""
+LOCAL_JDK_PATH=""
+
+# Parse arguments
+for arg in "$@"; do
+  case "$arg" in
+    --local-jdk)
+      # Next argument is the path — read it with shift in a separate loop below
+      NEED_JDK_PATH=true
+      ;;
+    mac-arm64|mac-x64|win-x64|linux-x64|linux-arm64)
+      PLATFORM="$arg"
+      ;;
+    *)
+      if [ "$NEED_JDK_PATH" = true ]; then
+        LOCAL_JDK_PATH="$arg"
+        NEED_JDK_PATH=false
+      else
+        echo "Unknown argument: $arg"; exit 1
+      fi
+      ;;
+  esac
+done
+unset NEED_JDK_PATH
 
 # Auto-detect current platform if not specified
 if [ -z "$PLATFORM" ]; then
@@ -47,6 +71,69 @@ esac
 # Construct download URL
 # Adoptium API: https://api.adoptium.net/v3/binary/latest/${JRE_MAJOR}/${ADOPT_OS}/${ADOPT_ARCH}/jre/hotspot/normal/eclipse
 URL="https://api.adoptium.net/v3/binary/latest/${JRE_MAJOR}/${ADOPT_OS}/${ADOPT_ARCH}/jre/hotspot/normal/eclipse?project=jdk"
+
+# ── Local JDK mode ──────────────────────────────────────────────────────
+
+if [ -n "$LOCAL_JDK_PATH" ]; then
+  echo "Using local JDK/JRE from: $LOCAL_JDK_PATH"
+
+  # Validate: must contain a java binary
+  LOCAL_JAVA=""
+  if [ -f "$LOCAL_JDK_PATH/bin/java" ]; then
+    LOCAL_JAVA="$LOCAL_JDK_PATH/bin/java"
+  elif [ -f "$LOCAL_JDK_PATH/bin/java.exe" ]; then
+    LOCAL_JAVA="$LOCAL_JDK_PATH/bin/java.exe"
+  else
+    echo "❌ No java binary found in $LOCAL_JDK_PATH/bin/"
+    exit 1
+  fi
+
+  # Verify it works and is Java 17+
+  JAVA_VER=$("$LOCAL_JAVA" -version 2>&1 | head -1)
+  echo "   Version: $JAVA_VER"
+  JAVA_MAJOR=$("$LOCAL_JAVA" -version 2>&1 | grep -oE '[0-9]+' | head -1)
+  # Java 8 reports "1.8.x" — extract the real major version
+  if [ "$JAVA_MAJOR" = "1" ]; then
+    JAVA_MAJOR=$("$LOCAL_JAVA" -version 2>&1 | grep -oE '1\.([0-9]+)' | grep -oE '[0-9]+' | tail -1)
+  fi
+  if [ "$JAVA_MAJOR" -lt 17 ] 2>/dev/null; then
+    echo "⚠️  Warning: Java version is $JAVA_MAJOR, agt2java requires 17+"
+    echo "   Packaging will continue, but local mode may not work correctly"
+  fi
+
+  # Clean up existing JRE
+  rm -rf "$JRE_DIR"
+  mkdir -p "$JRE_DIR"
+
+  # Copy JDK — use rsync to skip huge JDK-only dirs (jmods, man, demo) that a JRE doesn't need
+  echo "Copying JDK (stripping JDK-only artifacts)..."
+  rsync -a --exclude='jmods' --exclude='man' --exclude='demo' --exclude='sample' \
+        "$LOCAL_JDK_PATH/" "$JRE_DIR/"
+
+  # Fix permissions — JDK files may be read-only, which blocks macOS xattr clearing later
+  chmod -R u+w "$JRE_DIR/"
+
+  # Verify
+  JAVA_PATH="$JRE_DIR/$JAVA_BIN"
+  if [ -f "$JAVA_PATH" ]; then
+    chmod +x "$JAVA_PATH"
+    echo "✅ Local JDK bundled successfully!"
+    echo "   Java binary: $JAVA_PATH"
+    "$JAVA_PATH" -version
+  else
+    echo "❌ Bundling failed — java binary not found at $JAVA_PATH"
+    exit 1
+  fi
+
+  echo ""
+  echo "JRE size:"
+  du -sh "$JRE_DIR"
+  echo ""
+  echo "Now run: npm run package (or npm run make:mac / make:win / make:linux)"
+  exit 0
+fi
+
+# ── Download mode ──────────────────────────────────────────────────────
 
 echo "Downloading JRE from: $URL"
 echo "Target directory: $JRE_DIR"

@@ -20,6 +20,7 @@
 #   --skip-jar       跳过 JAR 复制（假设已手动放置）
 #   --skip-install   跳过 npm install（假设依赖已安装）
 #   --dev            开发打包（不包含 JRE，仅远程模式可用）
+#   --local-jdk <path> 使用本地 JDK 代替下载（如 --local-jdk /Users/x/program/jdk17）
 #   --sign           启用 macOS 签名（需要 APPLE_SIGN_IDENTITY_HASH 环境变量）
 #
 # 示例:
@@ -27,6 +28,7 @@
 #   ./scripts/pack.sh mac --dev        # Mac 开发包（无 JRE）
 #   ./scripts/pack.sh win-x64          # Windows 打包
 #   ./scripts/pack.sh mac-arm64 --skip-jre  # Mac ARM，跳过 JRE
+#   ./scripts/pack.sh mac --local-jdk /Users/x/program/jdk17  # 使用本地 JDK
 #   ./scripts/pack.sh mac --sign       # Mac 签名打包
 #
 
@@ -62,16 +64,25 @@ SKIP_CHATMSG=false
 SKIP_JAR=false
 SKIP_INSTALL=false
 DEV_MODE=false
+LOCAL_JDK_PATH=""
 SIGN=false
 
-# 第一个非 -- 参数是平台
+# 解析参数 — --local-jdk 需要捕获下一个参数作为路径
+PREV_ARG=""
 for arg in "$@"; do
+  if [ "$PREV_ARG" = "--local-jdk" ]; then
+    LOCAL_JDK_PATH="$arg"
+    PREV_ARG=""
+    continue
+  fi
+
   case "$arg" in
     --skip-jre)     SKIP_JRE=true;     ;;
     --skip-chatmsg) SKIP_CHATMSG=true;  ;;
     --skip-jar)     SKIP_JAR=true;      ;;
     --skip-install) SKIP_INSTALL=true;  ;;
     --dev)          DEV_MODE=true;      ;;
+    --local-jdk)    PREV_ARG="--local-jdk"; continue ;;  # 下一个参数是路径，跳过后续重置
     --sign)         SIGN=true;          ;;
     mac-arm64|mac-x64|mac|win-x64|win|linux-x64|linux-arm64|linux|all)
       PLATFORM="$arg"; ;;
@@ -79,9 +90,10 @@ for arg in "$@"; do
       err "未知参数: $arg"
       echo "用法: $0 [平台] [选项...]"
       echo "平台: mac-arm64 | mac-x64 | mac | win-x64 | linux-x64 | linux-arm64 | all"
-      echo "选项: --skip-jre | --skip-chatmsg | --skip-jar | --skip-install | --dev | --sign"
+      echo "选项: --skip-jre | --skip-chatmsg | --skip-jar | --skip-install | --dev | --local-jdk <path> | --sign"
       exit 1 ;;
   esac
+  PREV_ARG=""
 done
 
 # ── 平台解析 ─────────────────────────────────────────────────────────────
@@ -135,6 +147,7 @@ info "╚═══════════════════════�
 info "平台:       $PLATFORM"
 info "开发模式:   $DEV_MODE"
 info "跳过 JRE:   $SKIP_JRE"
+info "本地 JDK:   ${LOCAL_JDK_PATH:-无}"
 info "跳过 chatmsg: $SKIP_CHATMSG"
 info "跳过 JAR:   $SKIP_JAR"
 info "签名:       $SIGN"
@@ -214,7 +227,22 @@ if [ "$SKIP_JAR" = false ]; then
   JAR_FILE=$(find target/ -name "agentrt-*-exec.jar" -type f 2>/dev/null | head -1)
 
   if [ -n "$JAR_FILE" ]; then
-    ok "fat JAR 已存在: $JAR_FILE ($(du -sh "$JAR_FILE" | cut -f1))"
+    # 智能缓存：比较源码最新修改时间 vs JAR 修改时间
+    JAR_MTIME=$(stat -f %m "$JAR_FILE" 2>/dev/null || stat -c %Y "$JAR_FILE" 2>/dev/null)
+    SRC_NEWEST=$(find src/ -type f -newer "$JAR_FILE" -print -quit 2>/dev/null)
+
+    if [ -n "$SRC_NEWEST" ]; then
+      warn "源码已更新（$(stat -f %Sm -t '%Y-%m-%d %H:%M' "$SRC_NEWEST" 2>/dev/null || stat -c %y "$SRC_NEWEST" 2>/dev/null)），重新构建 JAR..."
+      mvn clean package -DskipTests 2>&1 | tail -5
+      JAR_FILE=$(find target/ -name "agentrt-*-exec.jar" -type f 2>/dev/null | head -1)
+      if [ -z "$JAR_FILE" ]; then
+        err "fat JAR 构建失败"
+        exit 1
+      fi
+      ok "fat JAR 重新构建完成: $JAR_FILE"
+    else
+      ok "fat JAR 已存在且源码无变更: $JAR_FILE ($(du -sh "$JAR_FILE" | cut -f1))"
+    fi
   else
     info "执行 mvn clean package..."
     mvn clean package -DskipTests 2>&1 | tail -5
@@ -285,18 +313,38 @@ echo ""
 # ── Step 4: 下载 JRE ──────────────────────────────────────────────────
 
 if [ "$DEV_MODE" = false ] && [ "$SKIP_JRE" = false ]; then
-  info "Step 4: 下载并嵌入 JRE..."
+  if [ -n "$LOCAL_JDK_PATH" ]; then
+    info "Step 4: 使用本地 JDK 嵌入 JRE..."
+  else
+    info "Step 4: 下载并嵌入 JRE..."
+  fi
 
   cd "$DESKTOP_DIR"
 
   if [ "$PLATFORM" = "all" ]; then
-    # 打包所有平台需要所有 JRE
-    for p in mac-arm64 mac-x64 win-x64 linux-x64 linux-arm64; do
-      info "下载 JRE for $p..."
-      ./scripts/bundle-jre.sh "$p"
-    done
+    # 打包所有平台 — local-jdk 仅适用于当前架构，其他平台仍需下载
+    if [ -n "$LOCAL_JDK_PATH" ]; then
+      warn "打包所有平台时，--local-jdk 仅用于当前平台，其他平台仍需下载 JRE"
+      info "嵌入本地 JDK for $JRE_PLATFORM..."
+      ./scripts/bundle-jre.sh "$JRE_PLATFORM" --local-jdk "$LOCAL_JDK_PATH"
+      for p in mac-arm64 mac-x64 win-x64 linux-x64 linux-arm64; do
+        if [ "$p" != "$JRE_PLATFORM" ]; then
+          info "下载 JRE for $p..."
+          ./scripts/bundle-jre.sh "$p"
+        fi
+      done
+    else
+      for p in mac-arm64 mac-x64 win-x64 linux-x64 linux-arm64; do
+        info "下载 JRE for $p..."
+        ./scripts/bundle-jre.sh "$p"
+      done
+    fi
   else
-    ./scripts/bundle-jre.sh "$JRE_PLATFORM"
+    if [ -n "$LOCAL_JDK_PATH" ]; then
+      ./scripts/bundle-jre.sh "$JRE_PLATFORM" --local-jdk "$LOCAL_JDK_PATH"
+    else
+      ./scripts/bundle-jre.sh "$JRE_PLATFORM"
+    fi
   fi
 
   ok "JRE 嵌入完成"

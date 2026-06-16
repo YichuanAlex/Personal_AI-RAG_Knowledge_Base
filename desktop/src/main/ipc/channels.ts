@@ -43,6 +43,8 @@ export interface IpcChannels {
   'window:unmaximize': { arg: void; return: void };
   'window:close': { arg: void; return: void };
   'window:isMaximized': { arg: void; return: boolean };
+  'window:reloadChatmsg': { arg: void; return: void };
+  'window:toggleDevTools': { arg: void; return: void };
 
   // Backend management
   'backend:getUrl': { arg: void; return: string };
@@ -55,6 +57,11 @@ export interface IpcChannels {
   // Config
   'config:getRemoteUrl': { arg: void; return: string };
   'config:setRemoteUrl': { arg: string; return: void };
+  'config:getDgspacePath': { arg: void; return: string };
+  'config:setDgspacePath': { arg: string; return: void };
+  'config:selectDgspacePath': { arg: void; return: string | null };
+  'config:getDefaultDgspacePath': { arg: void; return: string };
+  'backend:restartForConfig': { arg: void; return: BackendStatus };
 
   // Update lifecycle
   'update:check': { arg: void; return: UpdateCheckResult };

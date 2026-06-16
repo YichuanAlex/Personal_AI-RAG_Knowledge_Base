@@ -2,6 +2,7 @@ import { EventEmitter } from 'events';
 import { spawn, ChildProcess } from 'child_process';
 import http from 'http';
 import { ensureBackendJar, resolveJavaBinary } from '../utils/paths';
+import { PATHS } from '../utils/paths';
 import { backendLogger } from '../utils/logger';
 import { backendConfig } from './BackendConfig';
 import { BackendMode, BackendStatus } from '../ipc/channels';
@@ -34,6 +35,8 @@ export class BackendProcess extends EventEmitter {
   private healthy = false;
   private state: ProcessState = 'stopped';
   private port: number;
+  /** Flag set by restartForConfig handler; consumed by healthy listener in main.ts */
+  public needsChatmsgReload = false;
 
   constructor() {
     super();
@@ -73,6 +76,19 @@ export class BackendProcess extends EventEmitter {
     ], {
       stdio: ['ignore', 'pipe', 'pipe'],
       detached: false,
+      env: {
+        ...process.env,
+        // agt2java RunDirResolver uses AGENTRT_RUN_ROOT to resolve the log directory.
+        // In packaged macOS apps, user.dir resolves to "/" (root), making the default
+        // ".run/logs" path resolve to "/.run/logs" which is not writable.
+        // Point it to userData so logs go to ~/Library/Application Support/agentrt-desktop/.
+        AGENTRT_RUN_ROOT: PATHS.userData,
+        // agt2java DgSpacePathResolver uses AGENTRT_DGSPACE_REPO_ROOT to resolve
+        // the dgspace repo directory. If not set, defaults to ./dgspace relative to
+        // AGENTRT_RUN_ROOT. Setting this explicitly ensures the user's chosen path
+        // (or the default userData/dgspace) is used consistently.
+        AGENTRT_DGSPACE_REPO_ROOT: backendConfig.getDgspacePathOrDefault(),
+      },
     });
 
     backendLogger.info('Spawned java process, PID:', this.child.pid);

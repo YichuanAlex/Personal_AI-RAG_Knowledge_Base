@@ -1,4 +1,4 @@
-import { app, BrowserWindow, BrowserView } from 'electron';
+import { app, BrowserWindow, WebContentsView } from 'electron';
 import path from 'path';
 
 // ── Layout constants ──────────────────────────────────────────────────────
@@ -14,7 +14,7 @@ const CHATMSG_DEV_URL = 'http://localhost:3700';
 
 export class MainWindow {
   private win: BrowserWindow | null = null;
-  private chatmsgView: BrowserView | null = null;
+  private chatmsgView: WebContentsView | null = null;
 
   /** Create the frameless BrowserWindow with shell UI config. */
   create(): BrowserWindow {
@@ -34,8 +34,8 @@ export class MainWindow {
       },
     });
 
-    // Re-layout BrowserView on every window resize
-    this.win.on('resize', () => this.layoutBrowserView());
+    // Re-layout WebContentsView on every window resize
+    this.win.on('resize', () => this.layoutChatmsgView());
 
     // Hide to tray on close (not quit) — TrayManager will call destroy() on app quit
     this.win.on('close', (e) => {
@@ -66,13 +66,13 @@ export class MainWindow {
     }
   }
 
-  /** Create and attach a BrowserView that loads the chatmsg web frontend. */
+  /** Create and attach a WebContentsView that loads the chatmsg web frontend. */
   loadChatmsg(url?: string): void {
     if (!this.win) return;
 
     // Remove existing view if present
     if (this.chatmsgView) {
-      this.win.removeBrowserView(this.chatmsgView);
+      this.win.contentView.removeChildView(this.chatmsgView);
       this.chatmsgView.webContents.close();
       this.chatmsgView = null;
     }
@@ -81,7 +81,7 @@ export class MainWindow {
     // provided explicitly (from BackendConfig) — there is no fallback.
     const targetUrl = url ?? (MAIN_WINDOW_VITE_DEV_SERVER_URL ? CHATMSG_DEV_URL : '');
 
-    this.chatmsgView = new BrowserView({
+    this.chatmsgView = new WebContentsView({
       webPreferences: {
         contextIsolation: true,
         sandbox: true,
@@ -89,13 +89,13 @@ export class MainWindow {
       },
     });
 
-    this.win.addBrowserView(this.chatmsgView);
+    this.win.contentView.addChildView(this.chatmsgView);
     this.chatmsgView.webContents.loadURL(targetUrl);
-    this.layoutBrowserView();
+    this.layoutChatmsgView();
   }
 
-  /** Position BrowserView below titlebar and above statusbar. */
-  private layoutBrowserView(): void {
+  /** Position WebContentsView below titlebar and above statusbar. */
+  private layoutChatmsgView(): void {
     if (!this.win || !this.chatmsgView) return;
 
     const { width, height } = this.win.getContentBounds();
@@ -130,7 +130,13 @@ export class MainWindow {
     return this.win;
   }
 
-  /** Get the chatmsg BrowserView's webContents (for NotificationBridge etc.). */
+  /** Reload the chatmsg WebContentsView (e.g. after backend restart). */
+  reloadChatmsg(): void {
+    if (!this.chatmsgView) return;
+    this.chatmsgView.webContents.reload();
+  }
+
+  /** Get the chatmsg WebContentsView's webContents (for NotificationBridge etc.). */
   getChatmsgWebContents(): Electron.WebContents | null {
     return this.chatmsgView?.webContents ?? null;
   }
@@ -138,7 +144,7 @@ export class MainWindow {
   /** Destroy the window and chatmsg view (called on app quit). */
   destroy(): void {
     if (this.chatmsgView && this.win) {
-      this.win.removeBrowserView(this.chatmsgView);
+      this.win.contentView.removeChildView(this.chatmsgView);
       this.chatmsgView.webContents.close();
       this.chatmsgView = null;
     }

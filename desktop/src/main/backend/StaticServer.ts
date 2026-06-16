@@ -3,6 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import { app } from 'electron';
 import url from 'url';
+import { logger } from '../utils/logger';
 
 /**
  * Lightweight static file server that serves the chatmsg SPA
@@ -88,7 +89,7 @@ export class StaticServer {
       });
 
       this.server.listen(port, '127.0.0.1', () => {
-        console.log(`[StaticServer] Listening on http://127.0.0.1:${port}`);
+        logger.info(`[StaticServer] Listening on http://127.0.0.1:${port}`);
         resolve(port);
       });
     });
@@ -124,8 +125,12 @@ export class StaticServer {
 
   /** Serve a static file from the chatmsg SPA directory. */
   private serveStaticFile(pathname: string, res: http.ServerResponse): void {
+    // Decode URL-encoded pathname (e.g. %E6%9C%BA%E5%99%A8%E4%BA%BA → 机器人)
+    // so that assets with non-ASCII filenames can be resolved on the filesystem.
+    const decodedPathname = decodeURIComponent(pathname);
+
     // Default to index.html for SPA routes (Vue Router hash mode)
-    let filePath = path.join(this.chatmsgDir, pathname === '/' ? 'index.html' : pathname);
+    let filePath = path.join(this.chatmsgDir, decodedPathname === '/' ? 'index.html' : decodedPathname);
 
     // If file doesn't exist, serve index.html (SPA fallback)
     if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {

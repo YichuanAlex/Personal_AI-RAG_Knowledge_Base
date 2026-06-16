@@ -1,4 +1,4 @@
-import { ipcMain, BrowserWindow } from 'electron';
+import { ipcMain, BrowserWindow, dialog } from 'electron';
 import { mainWindow } from '../window/MainWindow';
 import { openSettings, closeSettings } from '../window/SettingsWindow';
 import { backendProcess } from '../backend/BackendProcess';
@@ -73,6 +73,17 @@ export function registerAllHandlers(win: BrowserWindow): void {
     return win.isMaximized();
   });
 
+  handle('window:reloadChatmsg', () => {
+    mainWindow.reloadChatmsg();
+  });
+
+  handle('window:toggleDevTools', () => {
+    const wc = mainWindow.getChatmsgWebContents();
+    if (wc) {
+      wc.toggleDevTools();
+    }
+  });
+
   // ── Backend management ──────────────────────────────────────────────
 
   handle('backend:getUrl', () => {
@@ -138,6 +149,48 @@ export function registerAllHandlers(win: BrowserWindow): void {
 
   handle('config:setRemoteUrl', (url) => {
     backendConfig.setRemoteUrl(url);
+  });
+
+  handle('config:getDgspacePath', () => {
+    return backendConfig.getDgspacePath();
+  });
+
+  handle('config:setDgspacePath', (path) => {
+    backendConfig.setDgspacePath(path);
+  });
+
+  handle('config:selectDgspacePath', async () => {
+    const result = await dialog.showOpenDialog(win, {
+      properties: ['openDirectory', 'createDirectory'],
+      title: '选择数字空间目录',
+      defaultPath: backendConfig.getDgspacePathOrDefault(),
+    });
+    if (result.canceled || result.filePaths.length === 0) {
+      return null;
+    }
+    return result.filePaths[0];
+  });
+
+  handle('config:getDefaultDgspacePath', () => {
+    return backendConfig.getDgspacePathOrDefault();
+  });
+
+  handle('backend:restartForConfig', async () => {
+    if (backendConfig.getMode() !== 'local') {
+      return backendProcess.getStatus();
+    }
+
+    await backendProcess.stop();
+
+    // Mark that chatmsg needs reload after backend becomes healthy again
+    backendProcess.needsChatmsgReload = true;
+
+    const started = backendProcess.start();
+    if (!started) {
+      backendProcess.startExternalHealthCheck();
+    }
+
+    return backendProcess.getStatus();
   });
 
   // ── Update lifecycle ──────────────────────────────────────────────────

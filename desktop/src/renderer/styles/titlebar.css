@@ -59,6 +59,11 @@
   color: #f44336;
 }
 
+.titlebar__badge--starting {
+  background: rgba(255, 152, 0, 0.15);
+  color: #ff9800;
+}
+
 .titlebar__badge-dot {
   width: 6px;
   height: 6px;
@@ -74,29 +79,48 @@
   background: #f44336;
 }
 
-/* ── Settings button ──────────────────────────────────────────────────── */
+.titlebar__badge--starting .titlebar__badge-dot {
+  background: #ff9800;
+}
 
-.titlebar__settings {
+/* ── Action buttons group (refresh, devtools, settings) ────────────── */
+
+.titlebar__actions {
   -webkit-app-region: no-drag;
-  width: 28px;
-  height: 28px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: 8px;
+}
+
+.titlebar__icon-btn {
+  width: 32px;
+  height: 32px;
   display: flex;
   align-items: center;
   justify-content: center;
   border: none;
   background: transparent;
   color: #888;
-  font-size: 14px;
   cursor: pointer;
   border-radius: 4px;
   transition: background 0.15s, color 0.15s;
   padding: 0;
-  margin-left: 4px;
 }
 
-.titlebar__settings:hover {
+.titlebar__icon-btn svg {
+  /* Make icons slightly larger than the 16x16 viewBox */
+  width: 16px;
+  height: 16px;
+}
+
+.titlebar__icon-btn:hover {
   background: rgba(255, 255, 255, 0.08);
   color: #e0e0e0;
+}
+
+.titlebar__icon-btn:active {
+  background: rgba(255, 255, 255, 0.12);
 }
 
 /* ── Window control buttons (Windows/Linux only) ────────────────────── */

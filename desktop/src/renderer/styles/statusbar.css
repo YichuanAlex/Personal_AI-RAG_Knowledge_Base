@@ -37,6 +37,10 @@
   background: #f44336;
 }
 
+.statusbar__dot--starting {
+  background: #ff9800;
+}
+
 .statusbar__text {
   white-space: nowrap;
 }

@@ -4,7 +4,7 @@
     <div class="statusbar__left">
       <span
         class="statusbar__dot"
-        :class="backendHealthy ? 'statusbar__dot--healthy' : 'statusbar__dot--offline'"
+        :class="dotClass"
       ></span>
       <span class="statusbar__text">{{ statusLabel }}</span>
     </div>
@@ -48,6 +48,7 @@ import type { BackendStatus } from '../../main/ipc/channels';
 // ── Reactive state ──────────────────────────────────────────────────────────
 
 const backendHealthy = ref(false);
+const backendState = ref<string>('starting');
 const backendMode = ref<'local' | 'remote'>('local');
 const updateAvailable = ref(false);
 const updateVersion = ref('');
@@ -59,8 +60,19 @@ const appVersion = ref('0.1.0');
 // ── Computed labels ─────────────────────────────────────────────────────────
 
 const statusLabel = computed(() => {
+  if (backendState.value === 'starting') return '启动中';
+  if (backendState.value === 'error') return '异常';
+  if (backendState.value === 'stopped') return '已停止';
   if (!backendHealthy.value) return '后端离线';
   return backendMode.value === 'local' ? '本地后端' : '远程后端';
+});
+
+const dotClass = computed(() => {
+  if (backendState.value === 'starting') return 'statusbar__dot--starting';
+  if (backendState.value === 'error') return 'statusbar__dot--offline';
+  if (backendState.value === 'stopped') return 'statusbar__dot--offline';
+  if (!backendHealthy.value) return 'statusbar__dot--offline';
+  return 'statusbar__dot--healthy';
 });
 
 // ── Backend status polling ──────────────────────────────────────────────────
@@ -72,6 +84,7 @@ async function pollBackendStatus() {
     const status: BackendStatus = await window.api.invoke('backend:getStatus');
     backendHealthy.value = status.healthy;
     backendMode.value = status.mode;
+    backendState.value = status.state;
   } catch {
     backendHealthy.value = false;
   }
@@ -125,11 +138,12 @@ function subscribePushEvents() {
     window.api.on('backend:status', (payload) => {
       backendHealthy.value = payload.healthy;
       backendMode.value = payload.mode;
+      backendState.value = payload.state;
     }),
   );
 }
 
-// ── Lifecycle ───────────────────────────────────────────────────────────────
+// ── Lifecycle ────────────────────────────────────────────────────────────────
 
 onMounted(() => {
   pollBackendStatus();

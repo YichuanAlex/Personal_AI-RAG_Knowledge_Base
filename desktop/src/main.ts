@@ -7,6 +7,8 @@ import { updateManager } from './main/update/UpdateManager';
 import { initTray, updateTrayIcon, updateTrayMenu } from './main/tray/TrayManager';
 import { notificationBridge } from './main/notify/NotificationBridge';
 import { StaticServer } from './main/backend/StaticServer';
+import { getSettingsWin } from './main/window/SettingsWindow';
+import { logger } from './main/utils/logger';
 
 declare const MAIN_WINDOW_VITE_DEV_SERVER_URL: string | undefined;
 declare const MAIN_WINDOW_VITE_NAME: string | undefined;
@@ -46,6 +48,18 @@ if (!gotTheLock) {
       mainWindow.loadShellUI();
     }
 
+    // Push initial backend status to shell renderer so it knows the state
+    // before chatmsg BrowserView is loaded (e.g. "starting" overlay)
+    // Wait for shell page to be ready before sending IPC
+    const pushInitialStatus = () => {
+      win.webContents.send('backend:status', backendProcess.getStatus());
+    };
+    if (win.webContents.isLoading()) {
+      win.webContents.on('dom-ready', pushInitialStatus);
+    } else {
+      pushInitialStatus();
+    }
+
     // ── Backend initialization ───────────────────────────────────────────
 
     const mode = backendConfig.getMode();
@@ -55,43 +69,62 @@ if (!gotTheLock) {
     if (mode === 'local') {
       // Attach error listener before start to avoid unhandled EventEmitter error
       backendProcess.on('error', (msg: string) => {
-        console.warn('[main] Backend error:', msg);
+        logger.warn('[main] Backend error:', msg);
       });
 
       // Start local Java backend
       const started = backendProcess.start();
 
+      // chatmsgLoaded flag: only load BrowserView once when backend first becomes healthy.
+      // Before that, the shell renderer overlay covers the content area (no BrowserView competing).
+      let chatmsgLoaded = false;
+
       if (isDev) {
         // ── Dev mode ───────────────────────────────────────────────────
-        // chatmsg is served by Vite dev server at http://localhost:3700
-        mainWindow.loadChatmsg(); // Uses CHATMSG_DEV_URL = http://localhost:3700
-
+        // Don't load BrowserView yet — overlay covers content area until backend healthy
         if (!started) {
           // No JAR in dev — start external health polling
           backendProcess.startExternalHealthCheck();
         }
         notificationBridge.startMonitoringDelayed();
+
+        backendProcess.on('healthy', () => {
+          if (chatmsgLoaded) return;
+          chatmsgLoaded = true;
+          logger.info('[main] Backend healthy (dev), loading chatmsg from dev server');
+          mainWindow.loadChatmsg(); // Uses CHATMSG_DEV_URL = http://localhost:3700
+        });
       } else {
         // ── Production mode ──────────────────────────────────────────
         // Start StaticServer to serve chatmsg SPA + proxy /agentrt/ to backend
         staticServer.configure(backendConfig.getLocalPort(), 3700);
 
         try {
-          const staticPort = await staticServer.start();
-          mainWindow.loadChatmsg(`http://127.0.0.1:${staticPort}`);
+          await staticServer.start();
           notificationBridge.startMonitoring();
         } catch (err) {
-          console.error('[main] Failed to start StaticServer:', err);
-          // Fallback: try loading directly from backend (won't work unless backend serves frontend)
-          mainWindow.loadChatmsg(backendUrl);
+          logger.error('[main] Failed to start StaticServer:', err);
           notificationBridge.startMonitoringDelayed();
         }
 
-        // When backend becomes healthy, reload chatmsg from StaticServer URL
+        // Don't load BrowserView yet — overlay covers content area until backend healthy
         backendProcess.on('healthy', () => {
+          if (chatmsgLoaded) return;
+          chatmsgLoaded = true;
           const chatmsgUrl = staticServer.getUrl();
-          console.log('[main] Backend is healthy, loading chatmsg from', chatmsgUrl);
+          logger.info('[main] Backend healthy, loading chatmsg from', chatmsgUrl);
           mainWindow.loadChatmsg(chatmsgUrl);
+
+          // Verify BrowserView loaded (delayed check since webContents may need time)
+          setTimeout(() => {
+            const bv = mainWindow.getChatmsgWebContents();
+            if (bv) {
+              logger.info('[main] WebContentsView URL after 1s:', bv.getURL());
+            } else {
+              logger.error('[main] WebContentsView webContents is null after loadChatmsg!');
+            }
+          }, 1000);
+
           notificationBridge.startMonitoring();
         });
 
@@ -122,18 +155,33 @@ if (!gotTheLock) {
 
     // ── Tray updates + renderer push on backend status changes ───────────
 
+    /** Push backend status to both main and settings windows */
+    function pushBackendStatus(): void {
+      const status = backendProcess.getStatus();
+      const win = mainWindow.getWin();
+      if (win) win.webContents.send('backend:status', status);
+      const settingsWin = getSettingsWin();
+      if (settingsWin) settingsWin.webContents.send('backend:status', status);
+    }
+
     backendProcess.on('healthy', () => {
+      logger.info('[main] Global healthy event fired');
       updateTrayIcon(true);
       updateTrayMenu('运行中');
-      const win = mainWindow.getWin();
-      if (win) win.webContents.send('backend:status', backendProcess.getStatus());
+      pushBackendStatus();
+
+      // Reload chatmsg page after backend restart (first healthy is handled by
+      // the local chatmsgLoaded closures above; this handles subsequent restarts)
+      if (backendProcess.needsChatmsgReload) {
+        backendProcess.needsChatmsgReload = false;
+        mainWindow.reloadChatmsg();
+      }
     });
 
     backendProcess.on('unhealthy', () => {
       updateTrayIcon(false);
       updateTrayMenu('未连接');
-      const win = mainWindow.getWin();
-      if (win) win.webContents.send('backend:status', backendProcess.getStatus());
+      pushBackendStatus();
     });
 
     backendProcess.on('state', (state: string) => {
@@ -144,8 +192,7 @@ if (!gotTheLock) {
         error: '异常',
       };
       updateTrayMenu(stateMap[state] ?? '未连接');
-      const win = mainWindow.getWin();
-      if (win) win.webContents.send('backend:status', backendProcess.getStatus());
+      pushBackendStatus();
     });
 
     // macOS: re-create window on dock click

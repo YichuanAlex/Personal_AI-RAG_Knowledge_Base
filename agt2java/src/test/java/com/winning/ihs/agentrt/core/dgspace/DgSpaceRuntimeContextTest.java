@@ -137,6 +137,9 @@ class DgSpaceRuntimeContextTest {
         boolean agentsEnabled = props.getDgSpace().getAgents().isEnabled();
         boolean usersEnabled = props.getDgSpace().getDoppel().isEnabled();
         boolean systemEnabled = props.getDgSpace().getSystem().isEnabled();
+        String originalRepoRootVal = props.getDgSpace().getRepoRoot();
+        // 完全未配置：repoRoot 清空 + 所有 repo enabled=false
+        props.getDgSpace().setRepoRoot(null);
         props.getDgSpace().getAgents().setEnabled(false);
         props.getDgSpace().getDoppel().setEnabled(false);
         props.getDgSpace().getSystem().setEnabled(false);
@@ -144,6 +147,7 @@ class DgSpaceRuntimeContextTest {
         AgentInfo agent = AgentInfo.builder().name("x").build();
         assertThat(DgSpaceRuntimeContext.resolve(agent, null)).isEmpty();
 
+        props.getDgSpace().setRepoRoot(originalRepoRootVal);
         props.getDgSpace().getAgents().setEnabled(agentsEnabled);
         props.getDgSpace().getDoppel().setEnabled(usersEnabled);
         props.getDgSpace().getSystem().setEnabled(systemEnabled);

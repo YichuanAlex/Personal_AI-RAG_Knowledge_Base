@@ -15,7 +15,7 @@ export function openSettings(parentWin: BrowserWindow): void {
 
   settingsWin = new BrowserWindow({
     width: 340,
-    height: 420,
+    height: 560,
     parent: parentWin,
     modal: false,
     frame: false,
@@ -48,6 +48,10 @@ export function openSettings(parentWin: BrowserWindow): void {
       { query: { view: 'settings' } },
     );
   }
+}
+
+export function getSettingsWin(): BrowserWindow | null {
+  return settingsWin;
 }
 
 export function closeSettings(): void {
