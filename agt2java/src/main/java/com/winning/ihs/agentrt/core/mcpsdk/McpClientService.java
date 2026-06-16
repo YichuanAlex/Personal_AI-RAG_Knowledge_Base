@@ -2,6 +2,7 @@ package com.winning.ihs.agentrt.core.mcpsdk;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import com.winning.ihs.agentrt.core.agents.AgentInfo;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.config.McpConfig;
 import com.winning.ihs.agentrt.core.shedule.McpReconnectManager;
@@ -374,15 +375,25 @@ public class McpClientService {
         });
     }
     /** 生成 server 概要文本 — 用于 System Prompt 注入（搜索模式下替代全量工具注入） */
-    public String buildServerSummary() {
-        return buildServerCatalogSummary() + buildServerUsageBlock();
+    public String buildServerSummary(AgentInfo agent) {
+        return buildServerCatalogSummary(agent) + buildServerUsageBlock();
     }
 
-    /** 仅 MCP server 目录概要（不含 workflow） */
-    public String buildServerCatalogSummary() {
+    /** @deprecated 使用 {@link #buildServerSummary(AgentInfo)} */
+    @Deprecated
+    public String buildServerSummary() {
+        return buildServerSummary(null);
+    }
+
+    /** 仅 MCP server 目录概要（不含 workflow）— 仅包含 agent 可见 server */
+    public String buildServerCatalogSummary(AgentInfo agent) {
         boolean zh = AgentRTProp.INSTANCE.isZh();
         StringBuilder sb = new StringBuilder("<mcp_servers>\n");
-        for (McpClientInfo info : listClients()) {
+        List<McpClientInfo> clients = agent != null
+                ? com.winning.ihs.agentrt.chat.core.McpAgentScope.filterClients(
+                        agent, listClients())
+                : listClients();
+        for (McpClientInfo info : clients) {
             if ("connected".equals(info.getStatus())) {
                 if (zh) {
                     sb.append(String.format("%s（%s）：%d 个工具 — %s%n",

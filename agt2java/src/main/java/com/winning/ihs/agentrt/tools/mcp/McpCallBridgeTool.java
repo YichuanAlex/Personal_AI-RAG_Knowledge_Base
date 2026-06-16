@@ -5,6 +5,8 @@ import org.slf4j.LoggerFactory;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.winning.ihs.agentrt.chat.core.McpAgentScope;
+import com.winning.ihs.agentrt.core.agents.AgentInfo;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.mcpsdk.McpClientService;
 import com.winning.ihs.agentrt.core.mcpsdk.McpToolInfo;
@@ -58,10 +60,13 @@ public class McpCallBridgeTool {
             return "Error: MCP client service not initialized.";
         }
 
-        // 查找匹配的 MCP 工具
+        AgentInfo agent = McpAgentScope.resolveCurrentAgent();
         McpToolInfo matched = McpClientService.INSTANCE.findTool(tool_key).orElse(null);
         if (matched == null) {
             return "Error: MCP tool '" + tool_key + "' not found. Use tool_search to find available tools.";
+        }
+        if (!McpAgentScope.isToolAllowed(agent, matched)) {
+            return McpAgentScope.deniedToolMessage(agent, tool_key, matched.clientName());
         }
 
         // 解析参数

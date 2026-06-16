@@ -1,5 +1,6 @@
 package com.winning.ihs.agentrt.tools.mcp;
 
+import com.winning.ihs.agentrt.chat.core.McpAgentScope;
 import com.winning.ihs.agentrt.core.mcpsdk.McpCircuitBreaker;
 import com.winning.ihs.agentrt.core.mcpsdk.McpClientService;
 import com.winning.ihs.agentrt.core.mcpsdk.McpToolInfo;
@@ -36,11 +37,14 @@ class McpSearchToolTest {
     void setUp() {
         searchTool = new McpSearchTool();
         originalService = McpClientService.INSTANCE;
+        McpAgentScope.setAllowedServersOverrideForTest(Set.of(
+                "tushare", "other", "server", "server1", "broken-server", "weather"));
     }
 
     @AfterEach
     void tearDown() {
         McpClientService.INSTANCE = originalService;
+        McpAgentScope.clearAllowedServersOverrideForTest();
     }
 
     // ===== 输入验证 =====

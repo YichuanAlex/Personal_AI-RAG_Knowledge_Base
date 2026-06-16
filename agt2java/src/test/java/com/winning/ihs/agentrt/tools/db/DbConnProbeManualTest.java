@@ -9,7 +9,7 @@ import java.sql.ResultSet;
 import java.sql.Statement;
 
 /** 手工探测 db_connection.yaml — 默认 @Disabled */
-class DbConnectionProbeManualTest {
+class DbConnProbeManualTest {
 
     private static void probe(String label, String url, String user, String password) throws Exception {
         try (Connection conn = DriverManager.getConnection(url, user, password);

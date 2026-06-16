@@ -4,6 +4,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 
+import com.winning.ihs.agentrt.chat.core.McpAgentScope;
+import com.winning.ihs.agentrt.core.agents.AgentInfo;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.mcpsdk.McpClientService;
 import com.winning.ihs.agentrt.core.mcpsdk.McpClientInfo;
@@ -41,10 +43,11 @@ public class McpStatusTool {
     public McpStatusTool() { INSTANCE = this; }
     public static volatile McpStatusTool INSTANCE;
     private static final Logger log = LoggerFactory.getLogger(McpStatusTool.class);
-    @Tool(name = "mcp_status", description = "Get the status, connection URL, and tool counts of all connected MCP servers")
+    @Tool(name = "mcp_status", description = "Get the status, connection URL, and tool counts of MCP servers available to the current agent")
     public Map<String, Object> mcpStatus() {
         log.info("=== Tool call: mcp_status ===");
-        List<McpClientInfo> clients = McpClientService.INSTANCE.listClients();
+        AgentInfo agent = McpAgentScope.resolveCurrentAgent();
+        List<McpClientInfo> clients = McpAgentScope.filterClients(agent, McpClientService.INSTANCE.listClients());
         return Map.of("code", 200, "servers", clients, "count", clients.size());
     }
 

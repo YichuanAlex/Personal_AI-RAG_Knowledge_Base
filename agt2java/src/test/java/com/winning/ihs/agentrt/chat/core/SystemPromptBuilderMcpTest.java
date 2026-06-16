@@ -8,6 +8,6 @@ class SystemPromptBuilderMcpTest {
 
     @Test
     void mcpUsageBlockEmptyWhenNoMcpService() {
-        assertThat(SystemPromptBuilder.buildMcpUsageBlock()).isEmpty();
+        assertThat(SystemPromptBuilder.buildMcpUsageBlock(null)).isEmpty();
     }
 }

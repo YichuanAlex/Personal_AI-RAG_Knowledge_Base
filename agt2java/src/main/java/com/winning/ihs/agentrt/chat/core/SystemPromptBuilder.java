@@ -132,7 +132,7 @@ public class SystemPromptBuilder {
             sb.append(buildToolDiscoveryBlock(agent));
             sb.append(buildDeferredCatalogSummaries(agent));
         } else {
-            sb.append(buildMcpUsageBlock());
+            sb.append(buildMcpUsageBlock(agent));
             sb.append(buildRestUsageBlock());
         }
         sb.append(buildCapabilityRoutingBlock(agent));
@@ -228,8 +228,8 @@ public class SystemPromptBuilder {
     /** Federated 模式下注入 MCP/REST 目录概要（不含族级 search workflow） */
     static String buildDeferredCatalogSummaries(AgentInfo agent) {
         StringBuilder sb = new StringBuilder();
-        if (ToolDiscoverySupport.isMcpSearchMode() && McpClientService.INSTANCE != null) {
-            sb.append("\n\n").append(McpClientService.INSTANCE.buildServerCatalogSummary());
+        if (ToolDiscoverySupport.isMcpSearchMode(agent) && McpClientService.INSTANCE != null) {
+            sb.append("\n\n").append(McpClientService.INSTANCE.buildServerCatalogSummary(agent));
         }
         if (ToolDiscoverySupport.isRestSearchMode() && RestToolService.INSTANCE != null && RestToolService.INSTANCE.isActive()) {
             sb.append("\n\n").append(RestToolService.INSTANCE.buildPartitionCatalogSummary());
@@ -238,22 +238,17 @@ public class SystemPromptBuilder {
     }
 
     /** MCP 连接与调用说明 — 非 federated 搜索模式下注入 server 概要 + mcp_search/mcp_call 工作流 */
-    static String buildMcpUsageBlock() {
+    static String buildMcpUsageBlock(AgentInfo agent) {
         if (McpClientService.INSTANCE == null) {
             return "";
         }
-        int mcpToolCount;
-        try {
-            mcpToolCount = McpClientService.INSTANCE.getToolCallbacks().size();
-        } catch (Exception e) {
-            return "";
-        }
+        int mcpToolCount = McpAgentScope.countToolsForAgent(agent);
         if (mcpToolCount <= 0) {
             return "";
         }
         int threshold = AgentRTProp.INSTANCE.getMcpSearchThreshold();
         if (mcpToolCount >= threshold) {
-            return "\n\n" + McpClientService.INSTANCE.buildServerSummary();
+            return "\n\n" + McpClientService.INSTANCE.buildServerSummary(agent);
         }
         boolean zh = AgentRTProp.INSTANCE.isZh();
         if (zh) {
@@ -353,7 +348,7 @@ public class SystemPromptBuilder {
 
     private static String wrapCapabilityRouting(AgentInfo agent, boolean compact) {
         boolean restAvailable = isRestCatalogAvailable();
-        boolean mcpAvailable = isMcpConnected();
+        boolean mcpAvailable = isMcpConnected(agent);
         boolean cliAvailable = isCliAvailable(agent);
         boolean federated = ToolDiscoverySupport.isFederatedDiscoveryActive(agent);
         boolean zh = AgentRTProp.INSTANCE.isZh();
@@ -415,15 +410,11 @@ public class SystemPromptBuilder {
         return agent != null && "plan".equalsIgnoreCase(agent.getName());
     }
 
-    private static boolean isMcpConnected() {
+    private static boolean isMcpConnected(AgentInfo agent) {
         if (McpClientService.INSTANCE == null) {
             return false;
         }
-        try {
-            return McpClientService.INSTANCE.getToolCallbacks().size() > 0;
-        } catch (Exception e) {
-            return false;
-        }
+        return McpAgentScope.countToolsForAgent(agent) > 0;
     }
 
     private static boolean isRestCatalogAvailable() {

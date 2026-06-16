@@ -1,5 +1,6 @@
 package com.winning.ihs.agentrt.tools.srch;
 
+import com.winning.ihs.agentrt.chat.core.McpAgentScope;
 import com.winning.ihs.agentrt.core.agents.AgentInfo;
 import com.winning.ihs.agentrt.core.mcpsdk.McpCircuitBreaker;
 import com.winning.ihs.agentrt.core.mcpsdk.McpClientService;
@@ -44,6 +45,8 @@ public final class McpFamilySearcher implements ToolFamilySearcher {
                     return breaker == null || breaker.getState() != McpCircuitBreaker.State.OPEN;
                 })
                 .collect(Collectors.toList());
+
+        available = McpAgentScope.filterTools(agent, available);
 
         List<McpToolInfo> candidates = available;
         if (scope != null && !scope.isBlank()) {

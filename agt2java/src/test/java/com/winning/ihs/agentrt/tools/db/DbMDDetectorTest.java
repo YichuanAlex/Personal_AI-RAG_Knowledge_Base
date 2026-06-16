@@ -1,10 +1,9 @@
 package com.winning.ihs.agentrt.tools.db;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import org.junit.jupiter.api.Test;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
-class DbMetadataIntentDetectorTest {
+class DbMDDetectorTest {
 
     @Test
     void detectsTableCountQuestion() {
