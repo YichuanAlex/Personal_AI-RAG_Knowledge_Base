@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "outDir": ".vite/build/preload",
+    "lib": ["ES2022"]
+  },
+  "include": ["src/preload.ts", "src/env.d.ts"]
+}

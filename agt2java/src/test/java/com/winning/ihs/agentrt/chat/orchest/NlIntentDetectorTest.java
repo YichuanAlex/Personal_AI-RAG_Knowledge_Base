@@ -22,29 +22,17 @@ class NlIntentDetectorTest {
     }
 
     @Test
-    @DisplayName("含执行关键词「开始执行」→ autoExecute=true")
-    void testExecuteHintStart() {
+    @DisplayName("含执行关键词「开始执行」但无待办创建词 → null")
+    void testExecuteHintWithoutTodoCreation() {
         ExecutionIntent.Info intent = NlIntentDetector.detect("开始执行待办", "build", "s2");
-        assertNotNull(intent);
-        assertTrue(intent.isAutoExecute());
+        assertNull(intent);
     }
 
     @Test
-    @DisplayName("含「随机」+ 执行关键词 → scope=RANDOM, count=3")
-    void testRandomScope() {
-        ExecutionIntent.Info intent = NlIntentDetector.detect("随机完成三个待办并自动执行", "build", "s3");
-        assertNotNull(intent);
-        assertTrue(intent.isAutoExecute());
-        assertEquals(ExecutionIntent.Scope.RANDOM, intent.getScope());
-        assertEquals(3, intent.getCount());
-    }
-
-    @Test
-    @DisplayName("含英文执行关键词 → autoExecute=true")
-    void testExecuteHintEn() {
+    @DisplayName("含英文 execute all todos 但无创建待办词 → null")
+    void testExecuteAllTodosWithoutCreation() {
         ExecutionIntent.Info intent = NlIntentDetector.detect("execute all todos", "build", "s4");
-        assertNotNull(intent);
-        assertTrue(intent.isAutoExecute());
+        assertNull(intent);
     }
 
     @Test
@@ -78,19 +66,12 @@ class NlIntentDetectorTest {
     }
 
     @Test
-    @DisplayName("中文数字提取：三个 → count=3")
-    void testCnNumberThree() {
-        ExecutionIntent.Info intent = NlIntentDetector.detect("随机完成三个待办并自动执行", "build", "s9");
+    @DisplayName("「随机...自动执行」→ autoExecute=true 且 scope=ALL（不再 RANDOM）")
+    void testRandomPhraseStillRunsAll() {
+        ExecutionIntent.Info intent = NlIntentDetector.detect("随机生成三个待办并自动执行", "build", "s9");
         assertNotNull(intent);
-        assertEquals(3, intent.getCount());
-    }
-
-    @Test
-    @DisplayName("阿拉伯数字提取：5 → count=5")
-    void testArabicNumber() {
-        ExecutionIntent.Info intent = NlIntentDetector.detect("随机完成5个待办并自动执行", "build", "s10");
-        assertNotNull(intent);
-        assertEquals(5, intent.getCount());
+        assertTrue(intent.isAutoExecute());
+        assertEquals(ExecutionIntent.Scope.ALL, intent.getScope());
     }
 
     @Test

@@ -5,7 +5,7 @@ import com.winning.ihs.agentrt.base.utils.GlobalBus;
 import com.winning.ihs.agentrt.chat.service.ChatService;
 import com.winning.ihs.agentrt.chat.loop.LoopStateHelper;
 import com.winning.ihs.agentrt.base.model.MessagePart;
-import com.winning.ihs.agentrt.chat.loop.TodoTurnGuard;
+import com.winning.ihs.agentrt.core.gurad.TodoTurnGuard;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.msg.core.ChatMessage;
 import com.winning.ihs.agentrt.msg.core.ChatMsgType;
@@ -25,9 +25,9 @@ import java.util.function.Consumer;
  * 状态：IDLE → RUNNING → PAUSED → COMPLETED / FAILED
  * 循环：选条 → PUT in_progress → execute → 等 idle → mark completed → 下一条
  *
- * 三种触发来源汇入同一引擎：
+ * 触发来源汇入同一引擎：
  * - MANUAL：用户手动 POST /todo/orchestrate
- * - PLAN_EXIT：plan_enter→plan_exit 自动链
+ * - AGENT_TODO：模型自发 todo_add 自动推进
  * - NL_AUTO / TOOL：自然语言意图或 todo_orchestrate 工具
  */
 public final class TodoOrchestrator {
@@ -132,12 +132,30 @@ public final class TodoOrchestrator {
             currentId = current != null ? current.getId() : null;
             currentContent = current != null ? current.getContent() : null;
         }
+
+        // 顺序全跑（ALL/RESUME）时，对外进度用「会话全量待办」口径，避免 stop→resume 后
+        // rebuild 把已完成项移出队列导致 runTotal/runStep 跳变（如 4/13 → 1/10）。
+        // 子集执行（COUNT/RANDOM/IDS）才保留队列口径。
+        ExecutionIntent.Scope scope = intent != null ? intent.getScope() : null;
+        boolean fullRun = scope == null
+                || scope == ExecutionIntent.Scope.ALL
+                || scope == ExecutionIntent.Scope.RESUME;
+        int runTotal;
+        int runStep;
+        if (fullRun) {
+            runTotal = total;
+            runStep = (state == State.COMPLETED) ? total : Math.min(completed + 1, total);
+        } else {
+            runTotal = runQueue != null ? runQueue.size() : 0;
+            runStep = runIndex + 1;
+        }
+
         return new Progress(
                 sessionId, state,
                 intent != null && intent.getTrigger() != null ? intent.getTrigger().name() : null,
                 intent != null && intent.getScope() != null ? intent.getScope().name() : null,
-                runQueue != null ? runQueue.size() : 0,
-                runIndex + 1,
+                runTotal,
+                runStep,
                 currentId, currentContent,
                 total, completed, reason
         );

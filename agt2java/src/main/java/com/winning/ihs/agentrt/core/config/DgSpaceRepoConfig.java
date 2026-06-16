@@ -9,8 +9,17 @@ public class DgSpaceRepoConfig {
     private String branch = "main";
     private String local;
 
+    /**
+     * 仓库是否已配置 — Git 模式需 URL，disk/local-only 模式只需 local 子目录名。
+     * <p>disk 模式下用户仅设 repo-root，不配 git URL，此时 enabled + local 非空即可视为 configured，
+     * 否则 {@code scanDgSpaceAgents()} 会因 url==null 而整段跳过，导致本地目录下的 agent 无法加载。
+     */
     public boolean isConfigured() {
-        return enabled && url != null && !url.isBlank();
+        if (!enabled) return false;
+        // Git 模式：URL 必须非空
+        if (url != null && !url.isBlank()) return true;
+        // Disk/local-only 模式：local 子目录名非空（如 "agents"/"system"）
+        return local != null && !local.isBlank();
     }
 
     public boolean isEnabled() { return enabled; }

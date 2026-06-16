@@ -1,11 +1,13 @@
 package com.winning.ihs.agentrt.tools.db;
 
+import com.winning.ihs.agentrt.core.gurad.DbMDTurnGuard;
+
 import java.util.List;
 import java.util.regex.Pattern;
 
 /**
  * 规则层检测「数据库元数据概览」类问题。
- * 命中后由 {@link DbMetadataTurnGuard} 服务端预调 db_schema，不依赖 LLM 选工具。
+ * 命中后由 {@link DbMDTurnGuard} 服务端预调 db_schema，不依赖 LLM 选工具。
  */
 public final class DbMetadataIntentDetector {
 

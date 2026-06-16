@@ -10,8 +10,13 @@ public class DgSpaceDoppelRepoConfig {
     private String branch = "main";
     private String local = "doppel";
 
+    /** 是否已配置 — Git 模式需 baseUrl，disk/local-only 模式只需 local 子目录名。 */
     public boolean isConfigured() {
-        return enabled && baseUrl != null && !baseUrl.isBlank();
+        if (!enabled) return false;
+        // Git 模式：baseUrl 必须非空
+        if (baseUrl != null && !baseUrl.isBlank()) return true;
+        // Disk/local-only 模式：local 子目录名非空（如 "doppel"）
+        return local != null && !local.isBlank();
     }
 
     public String resolveUrl(String userId) {

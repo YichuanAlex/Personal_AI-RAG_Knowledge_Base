@@ -17,8 +17,6 @@ import com.winning.ihs.agentrt.tools.file.ReadTool;
 import com.winning.ihs.agentrt.tools.file.WriteTool;
 import com.winning.ihs.agentrt.tools.shell.BashTool;
 import com.winning.ihs.agentrt.tools.agent.BatchTool;
-import com.winning.ihs.agentrt.tools.agent.PlanEnterTool;
-import com.winning.ihs.agentrt.tools.agent.PlanExitTool;
 import com.winning.ihs.agentrt.tools.agent.SkillTool;
 import com.winning.ihs.agentrt.tools.agent.TaskTool;
 import com.winning.ihs.agentrt.tools.a2ui.A2uiTemplateInfoTool;
@@ -185,8 +183,6 @@ public class ToolRegistry {
     private static void registerAgentTools(List<ToolCallback> callbacks) {
         registerOne(callbacks, new BatchTool(), BatchTool.prompt());
         registerOne(callbacks, new TaskTool(), TaskTool.prompt());
-        registerOne(callbacks, new PlanEnterTool(), PlanEnterTool.prompt());
-        registerOne(callbacks, new PlanExitTool(), PlanExitTool.prompt());
     }
 
     // ---- UI 交互工具 ----

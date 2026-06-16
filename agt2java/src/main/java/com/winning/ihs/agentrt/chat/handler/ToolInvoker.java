@@ -7,7 +7,7 @@ import org.slf4j.LoggerFactory;
 import com.winning.ihs.agentrt.chat.state.ProcessorContext;
 import com.winning.ihs.agentrt.msg.part.ToolState;
 import com.winning.ihs.agentrt.core.storage.ToolResultStorage;
-import com.winning.ihs.agentrt.tools.base.ToolGuardrail;
+import com.winning.ihs.agentrt.core.gurad.ToolGuardrail;
 import com.winning.ihs.agentrt.core.mcpsdk.McpClientService;
 import com.winning.ihs.agentrt.core.mcpsdk.McpToolInfo;
 import com.winning.ihs.agentrt.rest.loader.RestToolService;

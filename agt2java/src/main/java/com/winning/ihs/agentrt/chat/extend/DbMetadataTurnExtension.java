@@ -4,7 +4,7 @@ import com.winning.ihs.agentrt.chat.plugin.TurnContext;
 import com.winning.ihs.agentrt.chat.plugin.TurnExtension;
 import com.winning.ihs.agentrt.chat.plugin.TurnExtensionResult;
 import com.winning.ihs.agentrt.chat.plugin.TurnPhase;
-import com.winning.ihs.agentrt.chat.loop.DbMetadataTurnGuard;
+import com.winning.ihs.agentrt.core.gurad.DbMDTurnGuard;
 import com.winning.ihs.agentrt.tools.db.DbMetadataIntent;
 import com.winning.ihs.agentrt.tools.db.DbMetadataIntentDetector;
 import com.winning.ihs.agentrt.tools.db.DbSchemaTool;
@@ -66,11 +66,11 @@ public final class DbMetadataTurnExtension implements TurnExtension {
         if (Boolean.TRUE.equals(ctx.getState(KEY_PREFLIGHT, Boolean.class))) {
             return TurnExtensionResult.pass();
         }
-        boolean ok = DbMetadataTurnGuard.applyPreflight(ctx.processorCtx(), intent);
+        boolean ok = DbMDTurnGuard.applyPreflight(ctx.processorCtx(), intent);
         ctx.putState(KEY_PREFLIGHT, true);
         ctx.putState(KEY_INTENT, intent);
         if (ok) {
-            ctx.setNudge(new SystemMessage(DbMetadataTurnGuard.synthesisReminder(intent)));
+            ctx.setNudge(new SystemMessage(DbMDTurnGuard.synthesisReminder(intent)));
         }
         return TurnExtensionResult.pass();
     }
@@ -80,16 +80,16 @@ public final class DbMetadataTurnExtension implements TurnExtension {
         int nudgeCount = ctx.nudgeCount(KEY_NUDGE);
         var assistant = ctx.processorCtx().getAssistantMessage();
 
-        if (DbMetadataTurnGuard.shouldNudgeForUngroundedMetadata(
+        if (DbMDTurnGuard.shouldNudgeForUngroundedMetadata(
                 intent, assistant, preflightApplied, nudgeCount)) {
             ctx.incrementNudgeCount(KEY_NUDGE);
-            DbMetadataTurnGuard.stripUngroundedMetadataText(assistant);
+            DbMDTurnGuard.stripUngroundedMetadataText(assistant);
             return TurnExtensionResult.retry(
-                    new SystemMessage(DbMetadataTurnGuard.metadataGroundingReminder()),
+                    new SystemMessage(DbMDTurnGuard.metadataGroundingReminder()),
                     "db metadata reply ungrounded");
         }
-        if (!DbMetadataTurnGuard.hasSuccessfulDbSchema(assistant)) {
-            DbMetadataTurnGuard.appendFailureReply(ctx.processorCtx());
+        if (!DbMDTurnGuard.hasSuccessfulDbSchema(assistant)) {
+            DbMDTurnGuard.appendFailureReply(ctx.processorCtx());
         }
         return TurnExtensionResult.pass();
     }

@@ -39,7 +39,10 @@ public class MemoryMaintainJob implements JobHandler {
             // 3. 补 embedding
             int backfilled = backfillEmbeddings();
 
-            String summary = String.format("decay/archive=%d, dedup=%d, backfill=%d", decayArchived, deduped, backfilled);
+            // 4. 确保向量索引存在
+            MemoryService.INSTANCE.getStore().ensureEmbeddingIndex();
+
+            String summary = String.format("decay/archive=%d, dedup=%d, backfill=%d, index=ensured", decayArchived, deduped, backfilled);
             log.info("MemoryMaintainJob completed: {}", summary);
             return JobResult.success("MemoryMaintainJob: " + summary);
         } catch (Exception e) {
@@ -49,50 +52,20 @@ public class MemoryMaintainJob implements JobHandler {
     }
 
     /**
-     * 去重：扫描 ACTIVE 记忆，同 user+scope+type 下 embedding 相似度 > 阈值的对，归档较旧的
+     * 去重：遍历所有有 ACTIVE 记忆的分组，pairwise cosine > 阈值 → 归档较旧的
+     * Spec §5.4：「按 user_id + workspace_scope + memory_type 分组，pairwise cosine similarity > 0.95」
      */
     private int runDeduplication(double threshold) {
         int deduped = 0;
         try {
-            // 获取所有有短期记忆的分组
-            List<String[]> groups = MemoryService.INSTANCE.getStore().findDistinctWorkspaceGroups();
+            List<String[]> groups = MemoryService.INSTANCE.getStore().findAllActiveWorkspaceGroups();
             for (String[] group : groups) {
                 String userId = group[0];
                 String scope = group[1];
-                deduped += deduplicateGroup(userId, scope, threshold);
+                deduped += MemoryService.INSTANCE.deduplicate(userId, scope);
             }
-            // 也处理用户级记忆（scope = ""）
-            // 简化：用户级去重通过全量扫描完成
         } catch (Exception e) {
             log.warn("Deduplication failed: {}", e.getMessage());
-        }
-        return deduped;
-    }
-
-    private int deduplicateGroup(String userId, String scope, double threshold) {
-        int deduped = 0;
-        // 获取该分组所有 ACTIVE 记忆
-        List<Memory> all = MemoryService.INSTANCE.getStore().findActiveShortTerm(userId, scope);
-        if (all.size() < 2) return 0;
-
-        // pairwise 比较（小规模，通常 < 20 条）
-        for (int i = 0; i < all.size(); i++) {
-            Memory a = all.get(i);
-            if (a.getEmbeddingVector() == null || !a.isActive()) continue;
-
-            Memory similar = MemoryService.INSTANCE.getStore().findSimilar(
-                userId, scope, a.getType(), a.getEmbeddingVector());
-            if (similar != null && !similar.getId().equals(a.getId())) {
-                double sim = cosineSimilarity(a.getEmbeddingVector(), similar.getEmbeddingVector());
-                if (sim > threshold) {
-                    // 归档较旧的
-                    Memory older = a.getUpdatedAt().isBefore(similar.getUpdatedAt()) ? a : similar;
-                    MemoryService.INSTANCE.getStore().archiveById(older.getId());
-                    older.setStatus("ARCHIVED"); // 本地标记，避免重复处理
-                    deduped++;
-                    log.debug("Dedup: archived memory {} (sim={})", older.getId(), String.format("%.2f", sim));
-                }
-            }
         }
         return deduped;
     }
@@ -123,16 +96,5 @@ public class MemoryMaintainJob implements JobHandler {
             log.info("Backfilled {} embeddings", backfilled);
         }
         return backfilled;
-    }
-
-    private double cosineSimilarity(float[] a, float[] b) {
-        if (a == null || b == null || a.length != b.length) return 0;
-        double dot = 0, normA = 0, normB = 0;
-        for (int i = 0; i < a.length; i++) {
-            dot += a[i] * b[i];
-            normA += a[i] * a[i];
-            normB += b[i] * b[i];
-        }
-        return dot / (Math.sqrt(normA) * Math.sqrt(normB));
     }
 }

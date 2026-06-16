@@ -22,7 +22,7 @@ class ToolCallExecutorTest {
     void interactToolJsonSuspendStillDetected() {
         String json = "{\"__suspend\":true,\"__suspendType\":\"interact\"}";
         assertThat(ToolCallExecutor.isSuspendResult(json, "question")).isTrue();
-        assertThat(ToolCallExecutor.isSuspendResult(json, "plan_exit")).isTrue();
+        assertThat(ToolCallExecutor.isSuspendResult(json, "ask_question")).isTrue();
     }
 
     @Test
