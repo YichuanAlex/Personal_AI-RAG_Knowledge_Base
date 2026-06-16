@@ -2,7 +2,7 @@ package com.winning.ihs.agentrt.tools.file;
 
 import com.winning.ihs.agentrt.base.server.RequestCtx;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
-import com.winning.ihs.agentrt.core.dgspace.DgSpacePathGuard;
+import com.winning.ihs.agentrt.core.gurad.DgSpacePathGuard;
 import com.winning.ihs.agentrt.core.dgspace.DgSpaceRuntimeContext;
 import com.winning.ihs.agentrt.core.dgspace.DgSpaceSpaceRef;
 import com.winning.ihs.agentrt.core.agents.AgentInfo;

@@ -1,4 +1,4 @@
-package com.winning.ihs.agentrt.chat.loop;
+package com.winning.ihs.agentrt.core.gurad;
 
 import com.winning.ihs.agentrt.base.model.MessagePart;
 import com.winning.ihs.agentrt.base.service.MessageService;
@@ -27,13 +27,20 @@ import java.util.regex.Pattern;
  * 1. 意图命中 → 在 LLM 首轮推理前执行 db_schema，注入已完成工具 Part
  * 2. end-turn 前校验回复是否 grounded；未 grounded 则 nudge 重试或输出失败说明
  */
-public final class DbMetadataTurnGuard {
+public final class DbMDTurnGuard implements AgentGuard {
 
     private static final int MAX_METADATA_NUDGES = 2;
     private static final Pattern TABLE_COUNT_CLAIM = Pattern.compile("(\\d+)\\s*张表");
     private static final Pattern MARKDOWN_TABLE_ROW = Pattern.compile("\\|\\s*\\d+\\s*\\|\\s*([A-Z][A-Z0-9_]*)\\s*\\|");
 
-    private DbMetadataTurnGuard() {}
+    public static final DbMDTurnGuard INSTANCE = new DbMDTurnGuard();
+
+    private DbMDTurnGuard() {}
+
+    @Override
+    public String guardId() {
+        return "db-metadata-turn";
+    }
 
     public static String resolveSchemaAction(DbMetadataIntent intent) {
         return intent == DbMetadataIntent.DOMAIN_LIST ? "domains" : "datasources";

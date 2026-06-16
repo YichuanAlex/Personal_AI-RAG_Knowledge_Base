@@ -15,7 +15,7 @@ import java.util.Map;
  * Batch input parser — parses various input formats for BatchTool.
  * Extracted from BatchTool.
  */
-class BatchInputParser {
+public class BatchInputParser {
 
     private static final Logger log = LoggerFactory.getLogger(BatchInputParser.class);
 
@@ -93,8 +93,8 @@ class BatchInputParser {
     }
 
     /** 批量调用数据结构 — 包含工具名称和参数 */
-    static class BatchCall {
-        String tool; // 工具名称
-        Map<String, Object> parameters; // 工具参数
+    public static class BatchCall {
+        public String tool; // 工具名称
+        public Map<String, Object> parameters; // 工具参数
     }
 }

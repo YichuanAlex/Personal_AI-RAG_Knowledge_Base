@@ -1,4 +1,4 @@
-package com.winning.ihs.agentrt.chat.loop;
+package com.winning.ihs.agentrt.core.gurad;
 
 import com.winning.ihs.agentrt.base.model.MessagePart;
 import com.winning.ihs.agentrt.msg.core.ChatMessage;
@@ -19,7 +19,7 @@ import java.util.regex.Pattern;
  * Plan 模式轮次守卫：任务类用户输入必须以 todo_add 待办列表收束，不能用长文报告代替。
  * 执行推动逻辑已移除——前端编排器驱动 todo 状态推进。
  */
-public final class PlanTurnGuard {
+public final class PlanTurnGuard implements AgentGuard {
 
     private static final int MAX_TODO_NUDGES_PER_TURN = 3;
     private static final int MAX_FINAL_REPORT_NUDGES = 1;
@@ -71,7 +71,14 @@ public final class PlanTurnGuard {
                     + "[\\s!！。?？~～]*$",
             Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
 
+    public static final PlanTurnGuard INSTANCE = new PlanTurnGuard();
+
     private PlanTurnGuard() {
+    }
+
+    @Override
+    public String guardId() {
+        return "plan-turn";
     }
 
     public static boolean isPlanAgent(String agentName) {

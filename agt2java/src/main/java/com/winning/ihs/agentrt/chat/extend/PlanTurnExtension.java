@@ -6,7 +6,7 @@ import com.winning.ihs.agentrt.chat.plugin.TurnExtensionResult;
 import com.winning.ihs.agentrt.chat.plugin.TurnExtensionSupport;
 import com.winning.ihs.agentrt.chat.plugin.TurnPhase;
 import com.winning.ihs.agentrt.chat.handler.AfterLoopResult;
-import com.winning.ihs.agentrt.chat.loop.PlanTurnGuard;
+import com.winning.ihs.agentrt.core.gurad.PlanTurnGuard;
 import com.winning.ihs.agentrt.msg.core.ChatMessage;
 import org.springframework.ai.chat.messages.SystemMessage;
 import org.springframework.ai.chat.messages.UserMessage;

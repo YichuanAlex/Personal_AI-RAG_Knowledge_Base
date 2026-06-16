@@ -1,6 +1,7 @@
-package com.winning.ihs.agentrt.tools.agent;
+package com.winning.ihs.agentrt.core.gurad;
 
 import com.winning.ihs.agentrt.core.patch.PatchFacade;
+import com.winning.ihs.agentrt.tools.agent.BatchInputParser;
 import com.winning.ihs.agentrt.core.patch.PatchHunks.ParseResult;
 import com.winning.ihs.agentrt.core.patch.PatchHunks.PatchHunk;
 import com.winning.ihs.agentrt.core.patch.PatchHunks.UpdateHunk;
@@ -17,13 +18,20 @@ import java.util.Set;
 /**
  * batch 内写文件工具的路径冲突检测：同一文件路径只能出现在一个写类工具调用中。
  */
-final class BatchPathGuard {
+public final class BatchPathGuard implements AgentGuard {
 
     static final Set<String> MUTATING_TOOLS = Set.of("write", "edit", "multiedit", "apply_patch");
 
+    public static final BatchPathGuard INSTANCE = new BatchPathGuard();
+
     private BatchPathGuard() {}
 
-    static String validateUniqueMutationPaths(List<BatchInputParser.BatchCall> calls) {
+    @Override
+    public String guardId() {
+        return "batch-path";
+    }
+
+    public static String validateUniqueMutationPaths(List<BatchInputParser.BatchCall> calls) {
         Map<String, Set<Integer>> pathToCallIndexes = new HashMap<>();
         for (int i = 0; i < calls.size(); i++) {
             BatchInputParser.BatchCall call = calls.get(i);
@@ -100,7 +108,7 @@ final class BatchPathGuard {
         }
     }
 
-    static String canonicalToolName(String toolName) {
+    public static String canonicalToolName(String toolName) {
         if (toolName == null || toolName.isBlank()) return "";
         String normalized = toolName.trim().toLowerCase();
         if ("patch".equals(normalized)) return "apply_patch";

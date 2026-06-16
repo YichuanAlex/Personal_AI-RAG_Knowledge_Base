@@ -56,6 +56,30 @@ class SystemPromptBuilderDgSpaceTest {
     }
 
     @Test
+    void envCwdAlignsToMaterialsRootWhenBound() throws Exception {
+        Path materials = tempDir.resolve("avatar-a");
+        Files.createDirectories(materials);
+
+        RequestCtx.setDgSpaceRef(new DgSpaceSpaceRef(
+                DgSpaceSpaceRef.SpaceType.AVATAR,
+                "nutrition_bot",
+                materials,
+                null,
+                "avatar-a",
+                "u1"));
+
+        String block = EnvPromptBuilder.buildEnvBlock("m1");
+        assertThat(block).contains("cwd: " + materials);
+    }
+
+    @Test
+    void envCwdFallsBackToInstanceDirectoryWhenUnbound() {
+        String block = EnvPromptBuilder.buildEnvBlock("m1");
+        assertThat(block).contains("cwd: "
+                + com.winning.ihs.agentrt.core.project.Instance.directory());
+    }
+
+    @Test
     void avatarConflictPolicyInjectedForAvatarAgent() {
         AgentInfo avatar = new AgentInfo();
         avatar.setName("1779368195637612");

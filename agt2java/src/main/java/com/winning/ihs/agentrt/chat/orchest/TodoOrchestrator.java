@@ -5,7 +5,7 @@ import com.winning.ihs.agentrt.base.utils.GlobalBus;
 import com.winning.ihs.agentrt.chat.service.ChatService;
 import com.winning.ihs.agentrt.chat.loop.LoopStateHelper;
 import com.winning.ihs.agentrt.base.model.MessagePart;
-import com.winning.ihs.agentrt.chat.loop.TodoTurnGuard;
+import com.winning.ihs.agentrt.core.gurad.TodoTurnGuard;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.msg.core.ChatMessage;
 import com.winning.ihs.agentrt.msg.core.ChatMsgType;

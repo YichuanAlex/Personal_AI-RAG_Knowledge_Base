@@ -1,4 +1,4 @@
-package com.winning.ihs.agentrt.chat.loop;
+package com.winning.ihs.agentrt.core.gurad;
 
 import com.winning.ihs.agentrt.base.model.MessagePart;
 import com.winning.ihs.agentrt.msg.core.ChatMessage;
@@ -16,12 +16,12 @@ class DbMetadataTurnGuardTest {
 
     @Test
     void resolveSchemaActionForTableCount() {
-        assertThat(DbMetadataTurnGuard.resolveSchemaAction(DbMetadataIntent.TABLE_COUNT)).isEqualTo("datasources");
+        assertThat(DbMDTurnGuard.resolveSchemaAction(DbMetadataIntent.TABLE_COUNT)).isEqualTo("datasources");
     }
 
     @Test
     void resolveSchemaActionForDomainList() {
-        assertThat(DbMetadataTurnGuard.resolveSchemaAction(DbMetadataIntent.DOMAIN_LIST)).isEqualTo("domains");
+        assertThat(DbMDTurnGuard.resolveSchemaAction(DbMetadataIntent.DOMAIN_LIST)).isEqualTo("domains");
     }
 
     @Test
@@ -33,14 +33,14 @@ class DbMetadataTurnGuardTest {
                 | 1 | DOCTOR | 医生信息 |
                 | 2 | PATIENT | 患者信息 |
                 """;
-        assertThat(DbMetadataTurnGuard.looksLikeFabricatedMetadata(fabricated, toolOutput)).isTrue();
+        assertThat(DbMDTurnGuard.looksLikeFabricatedMetadata(fabricated, toolOutput)).isTrue();
     }
 
     @Test
     void acceptsGroundedTableCount() {
         String toolOutput = "可用数据源：\n- primary (oracle) | 域=20, 表=4085 | 可用";
         String grounded = "primary 数据源共有 20 个域、4085 张表。";
-        assertThat(DbMetadataTurnGuard.looksLikeFabricatedMetadata(grounded, toolOutput)).isFalse();
+        assertThat(DbMDTurnGuard.looksLikeFabricatedMetadata(grounded, toolOutput)).isFalse();
     }
 
     @Test
@@ -58,7 +58,7 @@ class DbMetadataTurnGuardTest {
                         System.currentTimeMillis()))
                 .build();
         msg.getParts().add(part);
-        assertThat(DbMetadataTurnGuard.hasSuccessfulDbSchema(msg)).isTrue();
+        assertThat(DbMDTurnGuard.hasSuccessfulDbSchema(msg)).isTrue();
     }
 
     @Test
@@ -69,7 +69,7 @@ class DbMetadataTurnGuardTest {
                 .type(MsgPartType.TEXT)
                 .text("当前共有 13 张表。")
                 .build());
-        assertThat(DbMetadataTurnGuard.shouldNudgeForUngroundedMetadata(
+        assertThat(DbMDTurnGuard.shouldNudgeForUngroundedMetadata(
                 DbMetadataIntent.TABLE_COUNT, msg, true, 0)).isTrue();
     }
 }

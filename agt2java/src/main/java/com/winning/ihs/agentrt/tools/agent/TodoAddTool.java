@@ -3,7 +3,7 @@ package com.winning.ihs.agentrt.tools.agent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.winning.ihs.agentrt.chat.loop.PlanTurnGuard;
+import com.winning.ihs.agentrt.core.gurad.PlanTurnGuard;
 import com.winning.ihs.agentrt.chat.loop.TodoCreationIntent;
 import com.winning.ihs.agentrt.chat.orchest.TodoOrchestrator;
 import com.winning.ihs.agentrt.sess.content.ExecutionIntent;

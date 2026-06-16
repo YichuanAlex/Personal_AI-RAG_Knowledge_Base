@@ -1,9 +1,7 @@
-package com.winning.ihs.agentrt.core.plugin;
+package com.winning.ihs.agentrt.core.gurad;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
-import java.util.Map;
 
 /**
  * ChatBI 输出守卫清洗器 — 对应 TS 端 ont-tian/plugins/guard/sanitizer.ts。
@@ -13,10 +11,17 @@ import java.util.Map;
  * 2. 保留"未查到数据。"开头
  * 3. 将"未查到数据"前的垃圾内容移除，以"未查到数据"开头
  */
-public class ChatbiOutputGuardSanitizer {
+public class OutputGuardSanitizer implements AgentGuard {
 
     /** 日志记录器 */
-    private static final Logger log = LoggerFactory.getLogger(ChatbiOutputGuardSanitizer.class);
+    private static final Logger log = LoggerFactory.getLogger(OutputGuardSanitizer.class);
+
+    public static final OutputGuardSanitizer INSTANCE = new OutputGuardSanitizer();
+
+    @Override
+    public String guardId() {
+        return "chatbi-output";
+    }
 
     /**
      * 清洗最终文本输出 — 对应 TS 端 ChatbiOutputGuardSanitizer.sanitizeFinalText(text)。

@@ -172,7 +172,7 @@ public class ChatController {
             if (content.isEmpty()) {
                 return ResponseEntity.badRequest().build();
             }
-            String enrichedContent = com.winning.ihs.agentrt.chat.loop.TodoTurnGuard.enrichExecutionPrompt(sessionID, content);
+            String enrichedContent = com.winning.ihs.agentrt.core.gurad.TodoTurnGuard.enrichExecutionPrompt(sessionID, content);
             log.info("Async todo execute received for session {}: {}", sessionID, enrichedContent);
             String resolvedModelId = PromptRequestResolver.resolveModelId(request);
             final String workspaceDir = resolveWorkspaceDirectory(directory, sessionID);
