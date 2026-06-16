@@ -810,6 +810,19 @@
   }
 
   /*
+   * inline 初始占位（尚无 part）：取消时间线左 padding 与 shimmer 额外缩进，
+   * 与 bot 头像行左缘对齐（比 40px 双列网格更靠左）。
+   */
+  [data-slot="session-turn-timeline"]:not([data-viewport-timeline]) > [data-component="thinking-shimmer"] {
+    display: flex;
+    align-items: center;
+    width: calc(100% + 12px);
+    margin-left: -2px;
+    margin-top: 0;
+    padding-left: 0;
+  }
+
+  /*
    * 进行中扫光文案（共用）：ThinkingShimmer / 推理标题「思考中」
    * MCP/Context 工具组摘要见文件末尾全局规则，避免被其它层叠盖住且对比更强
    */

@@ -5,9 +5,10 @@ DROP TABLE IF EXISTS agentrt_memory_archive CASCADE;
 DROP TABLE IF EXISTS agentrt_memory CASCADE;
 
 CREATE EXTENSION IF NOT EXISTS vector;
+CREATE EXTENSION IF NOT EXISTS pg_trgm;
 
 CREATE TABLE agentrt_memory (
-    id              BIGSERIAL PRIMARY KEY,
+    id              VARCHAR(20) PRIMARY KEY,
     user_id         VARCHAR(64)  NOT NULL,
     workspace_scope VARCHAR(255) NOT NULL DEFAULT '',
     memory_type     VARCHAR(32)  NOT NULL,

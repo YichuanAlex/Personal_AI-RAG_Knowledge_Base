@@ -10,14 +10,13 @@ public interface MemoryMapper {
     // --- CRUD ---
 
     @Insert("""
-        INSERT INTO agentrt_memory (user_id, workspace_scope, memory_type, content, embedding, confidence, status, metadata, created_at, updated_at)
-        VALUES (#{userId}, #{workspaceScope}, #{memoryType}, #{content},
+        INSERT INTO agentrt_memory (id, user_id, workspace_scope, memory_type, content, embedding, confidence, status, metadata, created_at, updated_at)
+        VALUES (#{id}, #{userId}, #{workspaceScope}, #{memoryType}, #{content},
                 #{embeddingVector, typeHandler=com.winning.ihs.agentrt.base.mybatis.VectorTypeHandler},
                 #{confidence}, #{status}, #{metadata, typeHandler=com.winning.ihs.agentrt.base.mybatis.JsonbTypeHandler},
                 #{createdAt, typeHandler=com.winning.ihs.agentrt.base.mybatis.TimestamptzInstantTypeHandler},
                 #{updatedAt, typeHandler=com.winning.ihs.agentrt.base.mybatis.TimestamptzInstantTypeHandler})
         """)
-    @Options(useGeneratedKeys = true, keyProperty = "id")
     void insert(Memory memory);
 
     @Update("""
@@ -30,10 +29,10 @@ public interface MemoryMapper {
     void update(Memory memory);
 
     @Select("SELECT * FROM agentrt_memory WHERE id = #{id}")
-    Memory findById(@Param("id") Long id);
+    Memory findById(@Param("id") String id);
 
     @Delete("DELETE FROM agentrt_memory WHERE id = #{id}")
-    void deleteById(@Param("id") Long id);
+    void deleteById(@Param("id") String id);
 
     // --- Pin 加载 ---
 
@@ -177,7 +176,7 @@ public interface MemoryMapper {
     int deleteExpiredArchived(@Param("maxAgeDays") int maxAgeDays);
 
     @Update("UPDATE agentrt_memory SET status = 'ARCHIVED', updated_at = now() WHERE id = #{id}")
-    void archiveById(@Param("id") Long id);
+    void archiveById(@Param("id") String id);
 
     @Update({
         "<script>",
@@ -188,9 +187,9 @@ public interface MemoryMapper {
         "</foreach>",
         "</script>"
     })
-    void touchAccessed(@Param("ids") List<Long> ids);
+    void touchAccessed(@Param("ids") List<String> ids);
 
-    // --- 短期记忆（沉淀用） ——
+    // --- 短期记忆（沉淀用） --—
 
     @Select("""
         SELECT * FROM agentrt_memory

@@ -89,10 +89,6 @@ export interface PromptAreaProps {
   inlinePopupSlot?: Component
   /** 内联指令返回 `{ submitPrompt }` 时提交（与底部快捷按钮同源） */
   onInlineSubmitPrompt?: (payload: InlineTriggerSubmitResult) => void
-  /** 待办 Dock 是否可见（与底部待办按钮联动） */
-  todoDockVisible?: boolean
-  /** 切换待办 Dock 显隐；未传则不展示待办按钮 */
-  onToggleTodoDock?: () => void
   /** 是否显示底部「技能」选择器，默认 false */
   showSkillPicker?: boolean
   /** 是否显示底部「连接器」选择器，默认 false */

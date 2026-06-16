@@ -104,7 +104,7 @@ public class MemoryConsolidateJob implements JobHandler {
         // 4. 逐章节处理
         int totalArchived = 0;
         String currentContent = portrait.getContent() != null ? portrait.getContent() : "";
-        List<Long> archivedIds = new ArrayList<>();
+        List<String> archivedIds = new ArrayList<>();
 
         for (String chapter : CHAPTERS) {
             // 检查主动写入保护
@@ -133,7 +133,7 @@ public class MemoryConsolidateJob implements JobHandler {
         }
 
         // 5. 归档被合并的短期记忆
-        for (Long id : archivedIds) {
+        for (String id : archivedIds) {
             MemoryService.INSTANCE.getStore().archiveById(id);
             totalArchived++;
         }

@@ -17,7 +17,8 @@ public class MemoryTools {
 
     private MemoryService svc() { return MemoryService.INSTANCE; }
 
-    @Tool(name = "memory_write", description = "写入一条记忆到长期记忆库。当用户要求「记住」「记录」「以后都…」或主动透露个人信息、项目信息时使用此工具。")
+    @Tool(name = "memory_write", description = "写入一条记忆到长期记忆库。当用户要求「记住」「记录」「以后都…」或主动透露个人信息、项目信息时使用此工具。\n"
+        + "【重要】同一句话可能包含多种类型信息，应拆成多次调用分别写入。例如「我是医生助理，回复要幽默活泼」→ 调用两次：IDENTITY(医生助理) + PREFERENCE(幽默活泼风格)。")
     public Map<String, Object> memoryWrite(
             @ToolParam(description = "记忆类型，根据内容选择：\n"
                 + "- IDENTITY: 用户身份信息（姓名、职业、角色），例：「我是Java工程师」\n"
@@ -100,6 +101,7 @@ public class MemoryTools {
 
     public static String promptWrite() {
         return "写入记忆到长期记忆库。当用户要求「记住」「记录」或主动透露个人信息/项目信息时使用。"
+            + "【重要】一句话含多种类型信息时应拆成多次调用分别写入，如「我是医生助理，回复要幽默」→ IDENTITY + PREFERENCE。"
             + "类型选择：IDENTITY=身份(我是谁), PREFERENCE=偏好(喜欢/不喜欢), PRACTICE=惯例习惯(一贯怎么做), "
             + "PROJECT_PORTRAIT=项目画像(需指定chapter), PROJECT_JOURNAL=项目流水, PROJECT_LESSON=项目教训(踩坑+修正)。";
     }

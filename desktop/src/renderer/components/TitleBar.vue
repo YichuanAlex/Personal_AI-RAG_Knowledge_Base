@@ -4,7 +4,8 @@
       class="titlebar__drag"
       @dblclick="toggleMaximize"
     >
-      <span class="titlebar__title">AgentRT</span>
+      <span class="titlebar__title">IHS-灵犀智能体</span>
+      <span class="titlebar__sep"></span>
       <span
         class="titlebar__badge"
         :class="badgeClass"
@@ -14,28 +15,16 @@
       </span>
     </div>
 
-    <!-- Action buttons: refresh, devtools, settings -->
+    <!-- Action buttons -->
     <div class="titlebar__actions">
       <button class="titlebar__icon-btn" @click="reloadChatmsg" title="刷新页面">
-        <!-- Refresh icon: circle with arrow -->
-        <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5">
-          <path d="M13.5 8a5.5 5.5 0 1 1-1.6-4"/>
-          <polyline points="13 2.5 13.5 8 8.5 7.5" stroke-linejoin="round"/>
-        </svg>
+        <RefreshCw :size="16" :stroke-width="1.5" />
       </button>
       <button class="titlebar__icon-btn" @click="toggleDevTools" title="开发者工具">
-        <!-- DevTools icon: terminal/console -->
-        <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5">
-          <polyline points="2 4 6 8 2 12"/>
-          <line x1="8" y1="12" x2="14" y2="12"/>
-        </svg>
+        <Terminal :size="16" :stroke-width="1.5" />
       </button>
       <button class="titlebar__icon-btn" @click="openSettings" title="设置">
-        <!-- Settings icon: gear -->
-        <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4">
-          <circle cx="8" cy="8" r="2"/>
-          <path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.05 3.05l1.4 1.4M11.55 11.55l1.4 1.4M3.05 12.95l1.4-1.4M11.55 4.45l1.4-1.4"/>
-        </svg>
+        <Settings :size="16" :stroke-width="1.5" />
       </button>
     </div>
 
@@ -52,6 +41,7 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue';
+import { RefreshCw, Terminal, Settings } from 'lucide-vue-next';
 import type { BackendStatus } from '../../main/ipc/channels';
 
 // ── Platform detection ─────────────────────────────────────────────────

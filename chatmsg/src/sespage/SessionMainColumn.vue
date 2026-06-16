@@ -194,8 +194,6 @@ const latestSessionTodos = computed((): Todo[] => {
   return todos
 })
 
-const todoDockVisible = ref(true)
-
 const [reasoningDisplayPrefs] = Persist.attach<{ mode: ReasoningDisplay }>(
   Persist.global("reasoningDisplay"),
   { mode: "viewport" },
@@ -216,14 +214,6 @@ const reasoningDisplayChangeHandler = computed(() =>
 const hasSessionTodos = computed(
   () => latestSessionTodos.value.length > 0 && Boolean(props.state.persistedSessionId()),
 )
-
-watch(hasSessionTodos, (has) => {
-  if (has) todoDockVisible.value = true
-})
-
-function toggleTodoDock() {
-  todoDockVisible.value = !todoDockVisible.value
-}
 
 const todoDockIntegratedRef = ref<TodoOrchestratorHandlers | null>(null)
 const todoDockStandaloneRef = ref<TodoOrchestratorHandlers | null>(null)
@@ -550,7 +540,7 @@ const threadPaperShellClass = computed(() =>
             :class="threadPaperInsetX"
           >
             <SessionTodoDockLite
-              v-if="hasSessionTodos && todoDockVisible"
+              v-if="hasSessionTodos"
               ref="todoDockIntegratedRef"
               :session-i-d="props.state.persistedSessionId()!"
               :todos="latestSessionTodos"
@@ -599,8 +589,6 @@ const threadPaperShellClass = computed(() =>
                   :inline-triggers="inlineTriggers"
                   :inline-popup-slot="inlinePopupSlot"
                   :on-inline-submit-prompt="onInlineSubmitPrompt"
-                  :todo-dock-visible="todoDockVisible"
-                  :on-toggle-todo-dock="hasSessionTodos ? toggleTodoDock : undefined"
                   :show-skill-picker="props.showSkillPicker"
                   :show-connector-picker="props.showConnectorPicker"
                   :show-datasource-picker="props.showDatasourcePicker"
@@ -705,7 +693,7 @@ const threadPaperShellClass = computed(() =>
       ]"
     >
         <SessionTodoDockLite
-          v-if="hasSessionTodos && todoDockVisible"
+          v-if="hasSessionTodos"
           ref="todoDockStandaloneRef"
           :session-i-d="props.state.persistedSessionId()!"
           :todos="latestSessionTodos"
@@ -754,8 +742,6 @@ const threadPaperShellClass = computed(() =>
           :inline-triggers="inlineTriggers"
           :inline-popup-slot="inlinePopupSlot"
           :on-inline-submit-prompt="onInlineSubmitPrompt"
-          :todo-dock-visible="todoDockVisible"
-          :on-toggle-todo-dock="hasSessionTodos ? toggleTodoDock : undefined"
           :show-skill-picker="props.showSkillPicker"
           :show-connector-picker="props.showConnectorPicker"
           :show-datasource-picker="props.showDatasourcePicker"

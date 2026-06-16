@@ -71,8 +71,9 @@ public class MemoryService {
             }
         }
 
-        // 新增
+        // 新增（MyBatis 不触发 @PrePersist，需手动赋值 id/timestamps）
         Memory memory = new Memory();
+        memory.setId(Memory.generateId());
         memory.setUserId(userId);
         memory.setWorkspaceScope(scope);
         memory.setType(type);
@@ -92,6 +93,7 @@ public class MemoryService {
         for (Memory entry : entries) {
             try {
                 if (entry.getContent() == null || entry.getContent().isBlank()) continue;
+                if (entry.getId() == null) entry.setId(Memory.generateId());
                 if (entry.getCreatedAt() == null) entry.setCreatedAt(Instant.now());
                 if (entry.getUpdatedAt() == null) entry.setUpdatedAt(Instant.now());
                 if (entry.getEmbeddingVector() == null) {
@@ -122,7 +124,7 @@ public class MemoryService {
         return written;
     }
 
-    public void archive(Long memoryId) {
+    public void archive(String memoryId) {
         store.archiveById(memoryId);
     }
 
@@ -177,6 +179,7 @@ public class MemoryService {
         if (portrait == null) {
             fullContent = buildPortraitTemplate(chapter, chapterContent);
             portrait = new Memory();
+            portrait.setId(Memory.generateId());
             portrait.setUserId(userId);
             portrait.setWorkspaceScope(scope);
             portrait.setType(MemoryType.PROJECT_PORTRAIT);
@@ -360,7 +363,7 @@ public class MemoryService {
 
     // ==================== 维护 ====================
 
-    public void touchAccessed(List<Long> memoryIds) {
+    public void touchAccessed(List<String> memoryIds) {
         if (memoryIds == null || memoryIds.isEmpty()) return;
         store.touchAccessed(memoryIds);
     }
@@ -396,7 +399,7 @@ public class MemoryService {
             if (group.size() < 2) continue;
 
             // pairwise cosine 比较
-            java.util.Set<Long> alreadyArchived = new java.util.HashSet<>();
+            java.util.Set<String> alreadyArchived = new java.util.HashSet<>();
             for (int i = 0; i < group.size(); i++) {
                 Memory a = group.get(i);
                 if (a.getEmbeddingVector() == null || alreadyArchived.contains(a.getId())) continue;

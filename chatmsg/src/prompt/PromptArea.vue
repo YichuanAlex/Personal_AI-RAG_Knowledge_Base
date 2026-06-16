@@ -385,17 +385,6 @@ function toggleReasoningDisplay() {
             </button>
           </PromptFooterHoverTip>
           <button
-            v-if="props.onToggleTodoDock"
-            type="button"
-            class="session-footer-icon-btn"
-            :class="{ 'session-footer-icon-btn--active': props.todoDockVisible }"
-            :aria-label="language.t('prompt.toolbar.todo')"
-            :title="language.t('prompt.toolbar.todo')"
-            @click="props.onToggleTodoDock()"
-          >
-            <Icon name="checklist" size="small" />
-          </button>
-          <button
             type="button"
             class="session-footer-icon-btn"
             :class="{ 'opacity-40 pointer-events-none': sending }"

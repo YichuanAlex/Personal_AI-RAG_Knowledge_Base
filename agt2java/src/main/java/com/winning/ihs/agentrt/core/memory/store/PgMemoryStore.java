@@ -33,12 +33,12 @@ public class PgMemoryStore implements MemoryStore {
     }
 
     @Override
-    public Memory findById(Long id) {
+    public Memory findById(String id) {
         return mapper.findById(id);
     }
 
     @Override
-    public void deleteById(Long id) {
+    public void deleteById(String id) {
         mapper.deleteById(id);
     }
 
@@ -135,12 +135,12 @@ public class PgMemoryStore implements MemoryStore {
     }
 
     @Override
-    public void archiveById(Long id) {
+    public void archiveById(String id) {
         mapper.archiveById(id);
     }
 
     @Override
-    public void touchAccessed(List<Long> ids) {
+    public void touchAccessed(List<String> ids) {
         if (ids == null || ids.isEmpty()) return;
         mapper.touchAccessed(ids);
     }
