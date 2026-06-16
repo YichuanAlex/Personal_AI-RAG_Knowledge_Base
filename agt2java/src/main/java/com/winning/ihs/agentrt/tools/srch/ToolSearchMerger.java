@@ -12,7 +12,7 @@ import java.util.regex.Pattern;
 public final class ToolSearchMerger {
 
     private static final Pattern REST_BUSINESS_QUERY = Pattern.compile(
-            "科室|医生|患者|医嘱|Winex|Akso|winex|akso|住院|门诊|会诊|病区|组织|机构",
+            "科室|医生|患者|医嘱|Winex|Akso|winex|akso|住院|门诊|会诊|病区|组织|机构|员工|employee|人员|职员",
             Pattern.CASE_INSENSITIVE);
 
     private ToolSearchMerger() {}

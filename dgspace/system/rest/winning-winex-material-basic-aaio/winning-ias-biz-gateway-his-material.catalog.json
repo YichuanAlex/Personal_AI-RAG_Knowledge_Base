@@ -1,4 +1,5 @@
 {
+  "catalogVersion" : 2,
   "swagger" : "2.0",
   "info" : {
     "description" : "Api文档",
@@ -241,7 +242,39 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/ApiLogCodeModelInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区ID"
+        },
+        "hospitalAreaIds" : {
+          "type" : "object",
+          "description" : "院区IDS,key为soid的索引,value为对应的ID集"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,如果非医院，也可传入集团ID"
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,读取使用此属性,写入操作使用hospitalSOID,保证至少一个有值",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      },
+      "tenancyFields" : [ "hospitalAreaId", "hospitalAreaIds", "hospitalSOID", "soid" ]
+    }
   }, {
     "path" : "/api/biz_gateway/apiService/retry",
     "method" : "POST",
@@ -297,7 +330,70 @@
       "required" : true,
       "type" : "object",
       "description" : "apiLogInfoInputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "apiLogInfoInputDTO",
+      "schemaRef" : "#/definitions/ApiLogInfoInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "apiMemo" : {
+          "type" : "string"
+        },
+        "apiName" : {
+          "type" : "string"
+        },
+        "apiNo" : {
+          "type" : "string"
+        },
+        "bizClassName" : {
+          "type" : "string"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区ID"
+        },
+        "hospitalAreaIds" : {
+          "type" : "object",
+          "description" : "院区IDS,key为soid的索引,value为对应的ID集"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,如果非医院，也可传入集团ID"
+        },
+        "httpHeaders" : {
+          "type" : "string"
+        },
+        "httpMethod" : {
+          "type" : "string"
+        },
+        "matApiLogId" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "requestBody" : {
+          "type" : "string"
+        },
+        "requestSessionNo" : {
+          "type" : "string"
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,读取使用此属性,写入操作使用hospitalSOID,保证至少一个有值",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "url" : {
+          "type" : "string"
+        }
+      },
+      "tenancyFields" : [ "hospitalAreaId", "hospitalAreaIds", "hospitalSOID", "soid" ]
+    }
   }, {
     "path" : "/api/v1/biz_gateway/blood_stock/query",
     "method" : "POST",
@@ -353,7 +449,46 @@
       "required" : true,
       "type" : "object",
       "description" : "dto"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "dto",
+      "schemaRef" : "#/definitions/ClinicalBloodServiceStorageQueryInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "csBloodNoList" : {
+          "type" : "array",
+          "description" : "临床血液服务编码",
+          "items" : {
+            "type" : "string"
+          }
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区ID"
+        },
+        "hospitalAreaIds" : {
+          "type" : "object",
+          "description" : "院区IDS,key为soid的索引,value为对应的ID集"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,如果非医院，也可传入集团ID"
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,读取使用此属性,写入操作使用hospitalSOID,保证至少一个有值",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      },
+      "tenancyFields" : [ "hospitalAreaId", "hospitalAreaIds", "hospitalSOID", "soid" ]
+    }
   }, {
     "path" : "/api/v1/biz_gateway/cabinet_stock/query/by_example",
     "method" : "POST",
@@ -409,7 +544,68 @@
       "required" : true,
       "type" : "object",
       "description" : "supplementReturnInputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "supplementReturnInputDTO",
+      "schemaRef" : "#/definitions/InpPharmacyExtSupplementReturnBizInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "drugStorageCabinetId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "三级药柜标识"
+        },
+        "drugStorageId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "库房标识"
+        },
+        "endDate" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "补退药结束时间"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区ID"
+        },
+        "hospitalAreaIds" : {
+          "type" : "object",
+          "description" : "院区IDS,key为soid的索引,value为对应的ID集"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,如果非医院，也可传入集团ID"
+        },
+        "medStockMoveOrderNo" : {
+          "type" : "string",
+          "description" : "单据号"
+        },
+        "medStockMoveOrderStatus" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "单据执行状态"
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,读取使用此属性,写入操作使用hospitalSOID,保证至少一个有值",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "startDate" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "补退药开始时间"
+        }
+      },
+      "tenancyFields" : [ "hospitalAreaId", "hospitalAreaIds", "hospitalSOID", "soid" ]
+    }
   }, {
     "path" : "/api/v1/biz_gateway/depart_apply_drug_storage/query",
     "method" : "POST",
@@ -465,7 +661,22 @@
       "required" : true,
       "type" : "object",
       "description" : "dto"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "dto",
+      "schemaRef" : "#/definitions/BizGatewayRequestDTO«DrugStorageQueryInputDTO»",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "Request" : {
+          "type" : "object",
+          "description" : "业务网关标准入参信息V2"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v1/biz_gateway/dispense_request_bar/batch_handle",
     "method" : "POST",
@@ -521,7 +732,22 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/BizGatewayRequestDTO«PIVASBarHandleInputDTO»",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "Request" : {
+          "type" : "object",
+          "description" : "业务网关标准入参信息V2"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v1/biz_gateway/dispense_request_prepare_code/update",
     "method" : "POST",
@@ -825,7 +1051,22 @@
       "required" : true,
       "type" : "object",
       "description" : "dto"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "dto",
+      "schemaRef" : "#/definitions/BizGatewayRequestDTO«DrugStorageWorkStatusNotifyBodyInputDTO»",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "Request" : {
+          "type" : "object",
+          "description" : "业务网关标准入参信息V2"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v1/biz_gateway/drugstorage_medicine/query",
     "method" : "POST",
@@ -881,7 +1122,22 @@
       "required" : true,
       "type" : "object",
       "description" : "dto"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "dto",
+      "schemaRef" : "#/definitions/BizGatewayRequestDTO«DrugStorageMedicineQueryV2BodyInputDTO»",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "Request" : {
+          "type" : "object",
+          "description" : "业务网关标准入参信息V2"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v1/biz_gateway/drugstorage_medicine_container/query",
     "method" : "POST",
@@ -937,7 +1193,22 @@
       "required" : true,
       "type" : "object",
       "description" : "dto"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "dto",
+      "schemaRef" : "#/definitions/BizGatewayRequestDTO«DrugStorageMedicineContainerQueryV2BodyInputDTO»",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "Request" : {
+          "type" : "object",
+          "description" : "业务网关标准入参信息V2"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v1/biz_gateway/ext_inp_med_dispense_request/pivas/commit",
     "method" : "POST",
@@ -993,7 +1264,47 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/PIVASExtInpMedDispenseRequestInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区ID"
+        },
+        "hospitalAreaIds" : {
+          "type" : "object",
+          "description" : "院区IDS,key为soid的索引,value为对应的ID集"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,如果非医院，也可传入集团ID"
+        },
+        "inpMedDispenseRequestList" : {
+          "type" : "array",
+          "description" : "病区领药申请提交入参"
+        },
+        "pushPsyFlag" : {
+          "type" : "boolean",
+          "description" : "毒麻精药是否推送静配标识"
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,读取使用此属性,写入操作使用hospitalSOID,保证至少一个有值",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      },
+      "tenancyFields" : [ "hospitalAreaId", "hospitalAreaIds", "hospitalSOID", "soid" ]
+    }
   }, {
     "path" : "/api/v1/biz_gateway/ext_inp_med_dispense_request/pivas/invalid",
     "method" : "POST",
@@ -1049,7 +1360,43 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/PIVASExtInpMedDispenseRequestInvalidInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区ID"
+        },
+        "hospitalAreaIds" : {
+          "type" : "object",
+          "description" : "院区IDS,key为soid的索引,value为对应的ID集"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,如果非医院，也可传入集团ID"
+        },
+        "invalidInputDTOList" : {
+          "type" : "array",
+          "description" : "外部发药申请撤销（作废）/停止(操作)/入参"
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,读取使用此属性,写入操作使用hospitalSOID,保证至少一个有值",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      },
+      "tenancyFields" : [ "hospitalAreaId", "hospitalAreaIds", "hospitalSOID", "soid" ]
+    }
   }, {
     "path" : "/api/v1/biz_gateway/ext_inp_med_dispense_request/pivas/sign",
     "method" : "POST",
@@ -1105,7 +1452,54 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/PIVASExtInpMedDispenseRequestSignInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "executedBy" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "执行人员标识"
+        },
+        "executedTime" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "执行时间"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区ID"
+        },
+        "hospitalAreaIds" : {
+          "type" : "object",
+          "description" : "院区IDS,key为soid的索引,value为对应的ID集"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,如果非医院，也可传入集团ID"
+        },
+        "signInputDTOList" : {
+          "type" : "array",
+          "description" : "外部发药申请签收入参"
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,读取使用此属性,写入操作使用hospitalSOID,保证至少一个有值",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      },
+      "required" : [ "executedBy", "executedTime" ],
+      "tenancyFields" : [ "hospitalAreaId", "hospitalAreaIds", "hospitalSOID", "soid" ]
+    }
   }, {
     "path" : "/api/v1/biz_gateway/ext_inp_med_return_request/pivas/commit",
     "method" : "POST",
@@ -1161,7 +1555,47 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/PIVASExtInpMedReturnRequestInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区ID"
+        },
+        "hospitalAreaIds" : {
+          "type" : "object",
+          "description" : "院区IDS,key为soid的索引,value为对应的ID集"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,如果非医院，也可传入集团ID"
+        },
+        "inpMedReturnRequestList" : {
+          "type" : "array",
+          "description" : "病区退药申请详情入参"
+        },
+        "pushPsyFlag" : {
+          "type" : "boolean",
+          "description" : "毒麻精药是否推送静配标识"
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,读取使用此属性,写入操作使用hospitalSOID,保证至少一个有值",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      },
+      "tenancyFields" : [ "hospitalAreaId", "hospitalAreaIds", "hospitalSOID", "soid" ]
+    }
   }, {
     "path" : "/api/v1/biz_gateway/ext_inp_med_return_request/pivas/invalid",
     "method" : "POST",
@@ -1217,7 +1651,43 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/PIVASExtInpMedReturnRequestInvalidInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区ID"
+        },
+        "hospitalAreaIds" : {
+          "type" : "object",
+          "description" : "院区IDS,key为soid的索引,value为对应的ID集"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,如果非医院，也可传入集团ID"
+        },
+        "invalidInputDTOList" : {
+          "type" : "array",
+          "description" : "外部退药申请撤销（作废）/停止(操作)/入参"
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,读取使用此属性,写入操作使用hospitalSOID,保证至少一个有值",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      },
+      "tenancyFields" : [ "hospitalAreaId", "hospitalAreaIds", "hospitalSOID", "soid" ]
+    }
   }, {
     "path" : "/api/v1/biz_gateway/external/business_forward",
     "method" : "POST",
@@ -1273,7 +1743,55 @@
       "required" : true,
       "type" : "object",
       "description" : "dto"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "dto",
+      "schemaRef" : "#/definitions/MaterialExternalForwardRequestInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "header" : {
+          "type" : "object",
+          "description" : "外部接口请求header"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区ID"
+        },
+        "hospitalAreaIds" : {
+          "type" : "object",
+          "description" : "院区IDS,key为soid的索引,value为对应的ID集"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,如果非医院，也可传入集团ID"
+        },
+        "httpMethod" : {
+          "type" : "string",
+          "description" : "请求方式。默认post"
+        },
+        "param" : {
+          "type" : "string",
+          "description" : "外部接口请求参数。json格式"
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,读取使用此属性,写入操作使用hospitalSOID,保证至少一个有值",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "url" : {
+          "type" : "string",
+          "description" : "请求地址"
+        }
+      },
+      "tenancyFields" : [ "hospitalAreaId", "hospitalAreaIds", "hospitalSOID", "soid" ]
+    }
   }, {
     "path" : "/api/v1/biz_gateway/external/business_forward_entrance",
     "method" : "POST",
@@ -1329,7 +1847,22 @@
       "required" : true,
       "type" : "object",
       "description" : "dto"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "dto",
+      "schemaRef" : "#/definitions/BizGatewayRequestDTO«MaterialExternalForwardRequestInputDTO»",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "Request" : {
+          "type" : "object",
+          "description" : "业务网关标准入参信息V2"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v1/biz_gateway/external/supply/outp_dispense_reqn/cli_order_item/search/by_reqn_ids",
     "method" : "POST",
@@ -1385,7 +1918,26 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/BizGatewayInputDTO«OutpDispAggregationQueryGwInputDTO»",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "header" : {
+          "type" : "object",
+          "description" : "业务网关标准入参头信息"
+        },
+        "body" : {
+          "type" : "object",
+          "description" : "业务网关标准入参主体信息"
+        }
+      },
+      "required" : [ "header" ]
+    }
   }, {
     "path" : "/api/v1/biz_gateway/external/supply/outp_med_recipe/med_decoction_method/change_check",
     "method" : "POST",
@@ -1441,7 +1993,44 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/OutpMedRecipeLinkageRuleJudgeRequestDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区ID"
+        },
+        "hospitalAreaIds" : {
+          "type" : "object",
+          "description" : "院区IDS,key为soid的索引,value为对应的ID集"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,如果非医院，也可传入集团ID"
+        },
+        "outpRecipeInfoList" : {
+          "type" : "array",
+          "description" : "处方信息列表"
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,读取使用此属性,写入操作使用hospitalSOID,保证至少一个有值",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      },
+      "required" : [ "outpRecipeInfoList" ],
+      "tenancyFields" : [ "hospitalAreaId", "hospitalAreaIds", "hospitalSOID", "soid" ]
+    }
   }, {
     "path" : "/api/v1/biz_gateway/inp_med_ext_dispense/query/by_example",
     "method" : "POST",
@@ -1497,7 +2086,92 @@
       "required" : true,
       "type" : "object",
       "description" : "inpPharmacyExtDispenseQueryInput"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inpPharmacyExtDispenseQueryInput",
+      "schemaRef" : "#/definitions/InpPharmacyExtDispenseBizInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "drugStorageCabinetId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "库房药柜标识"
+        },
+        "drugStorageId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "库房标识"
+        },
+        "encounterId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "就诊标识"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区ID"
+        },
+        "hospitalAreaIds" : {
+          "type" : "object",
+          "description" : "院区IDS,key为soid的索引,value为对应的ID集"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,如果非医院，也可传入集团ID"
+        },
+        "inpDispReqExtRefId" : {
+          "type" : "array",
+          "description" : "外部系统发药申请标识",
+          "items" : {
+            "type" : "string"
+          }
+        },
+        "personId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "个人信息标识"
+        },
+        "requestedBeginAt" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "申请开始时间"
+        },
+        "requestedBy" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "申请人员标识"
+        },
+        "requestedEndAt" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "申请结束时间"
+        },
+        "requestedSource" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "申请来源"
+        },
+        "requestingOrgId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "申请组织标识"
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,读取使用此属性,写入操作使用hospitalSOID,保证至少一个有值",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      },
+      "required" : [ "drugStorageId", "encounterId", "requestedSource", "requestingOrgId" ],
+      "tenancyFields" : [ "hospitalAreaId", "hospitalAreaIds", "hospitalSOID", "requestingOrgId", "soid" ]
+    }
   }, {
     "path" : "/api/v1/biz_gateway/inp_med_ext_dispense_medicine/batch/confirm",
     "method" : "POST",
@@ -1553,7 +2227,54 @@
       "required" : true,
       "type" : "object",
       "description" : "dispenseMedConfirmInput"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "dispenseMedConfirmInput",
+      "schemaRef" : "#/definitions/InpPharmacyDispenseMedConfirmInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "dispenseMedSystem" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "发药系统（1-静配系统）"
+        },
+        "dispenseRequestList" : {
+          "type" : "array",
+          "description" : "发药申请明细信息"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区ID"
+        },
+        "hospitalAreaIds" : {
+          "type" : "object",
+          "description" : "院区IDS,key为soid的索引,value为对应的ID集"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,如果非医院，也可传入集团ID"
+        },
+        "medDispensedBy" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "发药人标识"
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,读取使用此属性,写入操作使用hospitalSOID,保证至少一个有值",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      },
+      "required" : [ "dispenseRequestList", "medDispensedBy" ],
+      "tenancyFields" : [ "hospitalAreaId", "hospitalAreaIds", "hospitalSOID", "soid" ]
+    }
   }, {
     "path" : "/api/v1/biz_gateway/inp_med_ext_dispense_request/query/by_example",
     "method" : "POST",
@@ -1609,7 +2330,89 @@
       "required" : true,
       "type" : "object",
       "description" : "inpPharmacyDispenseRequestQueryInput"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inpPharmacyDispenseRequestQueryInput",
+      "schemaRef" : "#/definitions/InpPharmacyExtDispenseRequestQueryInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "cliOrderId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "医嘱标识"
+        },
+        "drugStorageId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "库房标识"
+        },
+        "encounterId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "患者标识"
+        },
+        "execPlanId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "执行计划标识"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区ID"
+        },
+        "hospitalAreaIds" : {
+          "type" : "object",
+          "description" : "院区IDS,key为soid的索引,value为对应的ID集"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,如果非医院，也可传入集团ID"
+        },
+        "imrn" : {
+          "type" : "string",
+          "description" : "住院病历号"
+        },
+        "plannedExecEndAt" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "给药结束时间"
+        },
+        "plannedExecStartAt" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "给药开始时间"
+        },
+        "requestEndAt" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "申请结束时间"
+        },
+        "requestStartAt" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "申请开始时间"
+        },
+        "requestingOrgId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "病区标识"
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,读取使用此属性,写入操作使用hospitalSOID,保证至少一个有值",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      },
+      "required" : [ "drugStorageId" ],
+      "tenancyFields" : [ "hospitalAreaId", "hospitalAreaIds", "hospitalSOID", "requestingOrgId", "soid" ]
+    }
   }, {
     "path" : "/api/v1/biz_gateway/inp_med_ext_return/query/by_example",
     "method" : "POST",
@@ -1665,7 +2468,92 @@
       "required" : true,
       "type" : "object",
       "description" : "inpPharmacyExtDispenseRetQueryInput"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inpPharmacyExtDispenseRetQueryInput",
+      "schemaRef" : "#/definitions/InpPharmacyExtReturnBizInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "drugStorageCabinetId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "库房药柜标识"
+        },
+        "drugStorageId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "库房标识"
+        },
+        "encounterId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "就诊标识"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区ID"
+        },
+        "hospitalAreaIds" : {
+          "type" : "object",
+          "description" : "院区IDS,key为soid的索引,value为对应的ID集"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,如果非医院，也可传入集团ID"
+        },
+        "inpMedRetExtDetailIdList" : {
+          "type" : "array",
+          "description" : "外部系统实际退药明细标识",
+          "items" : {
+            "type" : "string"
+          }
+        },
+        "personId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "个人信息标识"
+        },
+        "requestedBeginAt" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "申请开始时间"
+        },
+        "requestedBy" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "申请人员标识"
+        },
+        "requestedEndAt" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "申请结束时间"
+        },
+        "requestedSource" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "申请来源"
+        },
+        "requestingOrgId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "申请组织标识"
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,读取使用此属性,写入操作使用hospitalSOID,保证至少一个有值",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      },
+      "required" : [ "drugStorageId", "encounterId", "requestedSource" ],
+      "tenancyFields" : [ "hospitalAreaId", "hospitalAreaIds", "hospitalSOID", "requestingOrgId", "soid" ]
+    }
   }, {
     "path" : "/api/v1/biz_gateway/inp_med_liquid_prepare_code/pivas/update",
     "method" : "POST",
@@ -1721,7 +2609,53 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/PIVASExtUpdateInpMedLiquidPrepareCodeInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "executedAt" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "执行日期时间"
+        },
+        "executedBy" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "执行人员标识"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区ID"
+        },
+        "hospitalAreaIds" : {
+          "type" : "object",
+          "description" : "院区IDS,key为soid的索引,value为对应的ID集"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,如果非医院，也可传入集团ID"
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,读取使用此属性,写入操作使用hospitalSOID,保证至少一个有值",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "updateRequestList" : {
+          "type" : "array",
+          "description" : "修改领药申请配药模式代码明细"
+        }
+      },
+      "tenancyFields" : [ "hospitalAreaId", "hospitalAreaIds", "hospitalSOID", "soid" ]
+    }
   }, {
     "path" : "/api/v1/biz_gateway/inp_med_person_allergy_test/query",
     "method" : "POST",
@@ -1777,7 +2711,22 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/BizGatewayRequestDTO«QueryMedicineAllergyTestInputDTO»",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "Request" : {
+          "type" : "object",
+          "description" : "业务网关标准入参信息V2"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v1/biz_gateway/inp_med_prepare_status/query/by_barcode",
     "method" : "POST",
@@ -1833,7 +2782,22 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/BizGatewayRequestDTO«PIVASPrepareStatusQueryInputDTO»",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "Request" : {
+          "type" : "object",
+          "description" : "业务网关标准入参信息V2"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v1/biz_gateway/inp_pharmacy_cabinet_material_stock/query",
     "method" : "POST",
@@ -1889,7 +2853,57 @@
       "required" : true,
       "type" : "object",
       "description" : "queryInputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "queryInputDTO",
+      "schemaRef" : "#/definitions/InpPharmacyCabinetMedicineStockBatchQueryInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "drugStorageCabinetId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "库房药柜标识"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区ID"
+        },
+        "hospitalAreaIds" : {
+          "type" : "object",
+          "description" : "院区IDS,key为soid的索引,value为对应的ID集"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,如果非医院，也可传入集团ID"
+        },
+        "medicineIdList" : {
+          "type" : "array",
+          "description" : "药品商品标识集合",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "modifiedAt" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "更新日期"
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,读取使用此属性,写入操作使用hospitalSOID,保证至少一个有值",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      },
+      "required" : [ "drugStorageCabinetId" ],
+      "tenancyFields" : [ "hospitalAreaId", "hospitalAreaIds", "hospitalSOID", "soid" ]
+    }
   }, {
     "path" : "/api/v1/biz_gateway/inp_pharmacy_medicine_stock/query",
     "method" : "POST",
@@ -1945,7 +2959,57 @@
       "required" : true,
       "type" : "object",
       "description" : "queryInputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "queryInputDTO",
+      "schemaRef" : "#/definitions/InpPharmacyMedicineStockQueryInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区ID"
+        },
+        "hospitalAreaIds" : {
+          "type" : "object",
+          "description" : "院区IDS,key为soid的索引,value为对应的ID集"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,如果非医院，也可传入集团ID"
+        },
+        "medicineIdList" : {
+          "type" : "array",
+          "description" : "药品商品标识集合",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "modifiedAt" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "更新日期"
+        },
+        "orgId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "组织标识"
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,读取使用此属性,写入操作使用hospitalSOID,保证至少一个有值",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      },
+      "required" : [ "orgId" ],
+      "tenancyFields" : [ "hospitalAreaId", "hospitalAreaIds", "hospitalSOID", "orgId", "soid" ]
+    }
   }, {
     "path" : "/api/v1/biz_gateway/inp_pharmacy_medicine_stock_batch/query",
     "method" : "POST",
@@ -2001,7 +3065,71 @@
       "required" : true,
       "type" : "object",
       "description" : "queryInputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "queryInputDTO",
+      "schemaRef" : "#/definitions/InpPharmacyMedicineStockBatchQueryInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区ID"
+        },
+        "hospitalAreaIds" : {
+          "type" : "object",
+          "description" : "院区IDS,key为soid的索引,value为对应的ID集"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,如果非医院，也可传入集团ID"
+        },
+        "medicineIdList" : {
+          "type" : "array",
+          "description" : "药品商品标识集合",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "medicineMfrBatchNoList" : {
+          "type" : "array",
+          "description" : "药品产品批号",
+          "items" : {
+            "type" : "string"
+          }
+        },
+        "medicineStockBatchDetailIdList" : {
+          "type" : "array",
+          "description" : "批次明细标识",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "modifiedAt" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "更新日期"
+        },
+        "orgId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "药房标识"
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,读取使用此属性,写入操作使用hospitalSOID,保证至少一个有值",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      },
+      "required" : [ "medicineIdList", "orgId" ],
+      "tenancyFields" : [ "hospitalAreaId", "hospitalAreaIds", "hospitalSOID", "orgId", "soid" ]
+    }
   }, {
     "path" : "/api/v1/biz_gateway/material/external/allInOne",
     "method" : "POST",
@@ -2057,7 +3185,26 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/BizGatewayInputDTO«object»",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "header" : {
+          "type" : "object",
+          "description" : "业务网关标准入参头信息"
+        },
+        "body" : {
+          "type" : "object",
+          "description" : "业务网关标准入参主体信息"
+        }
+      },
+      "required" : [ "header" ]
+    }
   }, {
     "path" : "/api/v1/biz_gateway/material/external/allInOne/dualChannel",
     "method" : "POST",
@@ -2113,7 +3260,10 @@
       "required" : true,
       "type" : "string",
       "description" : "inputJSON"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputJSON"
+    }
   }, {
     "path" : "/api/v1/biz_gateway/material/external/allInOne/singleHospDualChannel",
     "method" : "POST",
@@ -2169,7 +3319,10 @@
       "required" : true,
       "type" : "string",
       "description" : "inputJSON"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputJSON"
+    }
   }, {
     "path" : "/api/v1/biz_gateway/material/router_plugin/{type}/{soid}/{pluginNo}",
     "method" : "POST",
@@ -2243,7 +3396,10 @@
       "required" : true,
       "type" : "string",
       "description" : "type"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "body"
+    }
   }, {
     "path" : "/api/v1/biz_gateway/med_recipe_template/query/by_example",
     "method" : "POST",
@@ -2299,7 +3455,22 @@
       "required" : true,
       "type" : "object",
       "description" : "dto"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "dto",
+      "schemaRef" : "#/definitions/BizGatewayRequestDTO«MedRecipeTemplateQueryBodyInputDTO»",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "Request" : {
+          "type" : "object",
+          "description" : "业务网关标准入参信息V2"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v1/biz_gateway/med_recipe_template_detail/query/by_example",
     "method" : "POST",
@@ -2355,7 +3526,22 @@
       "required" : true,
       "type" : "object",
       "description" : "dto"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "dto",
+      "schemaRef" : "#/definitions/BizGatewayRequestDTO«MedRecipeTemplateDetailQueryBodyInputDTO»",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "Request" : {
+          "type" : "object",
+          "description" : "业务网关标准入参信息V2"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v1/biz_gateway/medicine_stock/query",
     "method" : "POST",
@@ -2411,7 +3597,44 @@
       "required" : true,
       "type" : "object",
       "description" : "dto"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "dto",
+      "schemaRef" : "#/definitions/MedicineStockQueryInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区ID"
+        },
+        "hospitalAreaIds" : {
+          "type" : "object",
+          "description" : "院区IDS,key为soid的索引,value为对应的ID集"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,如果非医院，也可传入集团ID"
+        },
+        "queryList" : {
+          "type" : "array",
+          "description" : "库存查询列表"
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,读取使用此属性,写入操作使用hospitalSOID,保证至少一个有值",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      },
+      "required" : [ "queryList" ],
+      "tenancyFields" : [ "hospitalAreaId", "hospitalAreaIds", "hospitalSOID", "soid" ]
+    }
   }, {
     "path" : "/api/v1/biz_gateway/medicine_stock/sync",
     "method" : "POST",
@@ -2467,7 +3690,22 @@
       "required" : true,
       "type" : "object",
       "description" : "dto"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "dto",
+      "schemaRef" : "#/definitions/BizGatewayRequestDTO«DrugInventoryBatchSynchronizeInputDTO»",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "Request" : {
+          "type" : "object",
+          "description" : "业务网关标准入参信息V2"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v1/biz_gateway/medicine_stock_price/query",
     "method" : "POST",
@@ -2523,7 +3761,43 @@
       "required" : true,
       "type" : "object",
       "description" : "dto"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "dto",
+      "schemaRef" : "#/definitions/MedicineStockPriceQueryInfoInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区ID"
+        },
+        "hospitalAreaIds" : {
+          "type" : "object",
+          "description" : "院区IDS,key为soid的索引,value为对应的ID集"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,如果非医院，也可传入集团ID"
+        },
+        "medicineList" : {
+          "type" : "array",
+          "description" : "药品信息列表"
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,读取使用此属性,写入操作使用hospitalSOID,保证至少一个有值",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      },
+      "tenancyFields" : [ "hospitalAreaId", "hospitalAreaIds", "hospitalSOID", "soid" ]
+    }
   }, {
     "path" : "/api/v1/biz_gateway/out_material/dispensing/query/query_patient_presc_drug_detail_with_status",
     "method" : "POST",
@@ -2579,7 +3853,22 @@
       "required" : true,
       "type" : "object",
       "description" : "bizDto"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "bizDto",
+      "schemaRef" : "#/definitions/BizGatewayRequestDTO«OutQueryAllPrescWithPageInputDTO»_1",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "Request" : {
+          "type" : "object",
+          "description" : "业务网关标准入参信息V2"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v1/biz_gateway/out_material/gy/query/query_all_presc_drug_detail_with_page",
     "method" : "POST",
@@ -2635,7 +3924,22 @@
       "required" : true,
       "type" : "object",
       "description" : "bizDto"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "bizDto",
+      "schemaRef" : "#/definitions/BizGatewayRequestDTO«OutQueryAllPrescWithPageInputDTO»",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "Request" : {
+          "type" : "object",
+          "description" : "业务网关标准入参信息V2"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v1/biz_gateway/out_material/gy/query/query_need_dispensing_presc_drug_detail",
     "method" : "POST",
@@ -2691,7 +3995,22 @@
       "required" : true,
       "type" : "object",
       "description" : "bizDto"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "bizDto",
+      "schemaRef" : "#/definitions/BizGatewayRequestDTO«OutNeedDispensingPrescInputDTO»",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "Request" : {
+          "type" : "object",
+          "description" : "业务网关标准入参信息V2"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v1/biz_gateway/out_material/gy/update/do_dispensing_complete",
     "method" : "POST",
@@ -2747,7 +4066,22 @@
       "required" : true,
       "type" : "object",
       "description" : "bizDto"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "bizDto",
+      "schemaRef" : "#/definitions/BizGatewayRequestDTO«OutPrescDispensingCompleteInputDTO»",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "Request" : {
+          "type" : "object",
+          "description" : "业务网关标准入参信息V2"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v1/biz_gateway/pharmacy_psychotropics/inout/query",
     "method" : "POST",
@@ -2803,7 +4137,22 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/BizGatewayRequestDTO«MedicineIdStockInoutQueryExternalV2BodyInputDTO»",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "Request" : {
+          "type" : "object",
+          "description" : "业务网关标准入参信息V2"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v1/biz_gateway/pivas_box/query/by_barcode",
     "method" : "POST",
@@ -2859,7 +4208,52 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/QueryPivasBoxGateWayInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "boxBarcode" : {
+          "type" : "string",
+          "description" : "物流箱条形码"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区ID"
+        },
+        "hospitalAreaIds" : {
+          "type" : "object",
+          "description" : "院区IDS,key为soid的索引,value为对应的ID集"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,如果非医院，也可传入集团ID"
+        },
+        "httpUrl" : {
+          "type" : "string",
+          "description" : "http接口的url"
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,读取使用此属性,写入操作使用hospitalSOID,保证至少一个有值",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "wardId" : {
+          "type" : "string",
+          "description" : "病区代码"
+        }
+      },
+      "required" : [ "boxBarcode" ],
+      "tenancyFields" : [ "hospitalAreaId", "hospitalAreaIds", "hospitalSOID", "soid" ]
+    }
   }, {
     "path" : "/api/v1/biz_gateway/pivas_med_refundable_status/query/by_barcode",
     "method" : "POST",
@@ -2915,7 +4309,47 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/PivasMedRefundableStatusInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "barcodeList" : {
+          "type" : "array",
+          "description" : "瓶贴条形码",
+          "items" : {
+            "type" : "string"
+          }
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区ID"
+        },
+        "hospitalAreaIds" : {
+          "type" : "object",
+          "description" : "院区IDS,key为soid的索引,value为对应的ID集"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,如果非医院，也可传入集团ID"
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,读取使用此属性,写入操作使用hospitalSOID,保证至少一个有值",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      },
+      "required" : [ "barcodeList" ],
+      "tenancyFields" : [ "hospitalAreaId", "hospitalAreaIds", "hospitalSOID", "soid" ]
+    }
   }, {
     "path" : "/api/v1/biz_gateway/pivas_medication/query/by_barcode",
     "method" : "POST",
@@ -2971,7 +4405,47 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/QueryPivasMedGateWayInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "bottleBarcode" : {
+          "type" : "string",
+          "description" : "瓶贴条形码"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区ID"
+        },
+        "hospitalAreaIds" : {
+          "type" : "object",
+          "description" : "院区IDS,key为soid的索引,value为对应的ID集"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,如果非医院，也可传入集团ID"
+        },
+        "httpUrl" : {
+          "type" : "string",
+          "description" : "http接口的url"
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,读取使用此属性,写入操作使用hospitalSOID,保证至少一个有值",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      },
+      "tenancyFields" : [ "hospitalAreaId", "hospitalAreaIds", "hospitalSOID", "soid" ]
+    }
   }, {
     "path" : "/api/v1/biz_gateway/spd_material/external/allInOne",
     "method" : "POST",
@@ -3027,7 +4501,10 @@
       "required" : true,
       "type" : "string",
       "description" : "inputXml"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputXml"
+    }
   }, {
     "path" : "/api/v1/biz_gateway/storage_cabinet/search",
     "method" : "POST",
@@ -3083,7 +4560,80 @@
       "required" : true,
       "type" : "object",
       "description" : "dto"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "dto",
+      "schemaRef" : "#/definitions/DrugStorageCabinetPagedQueryInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "drugStorageId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "库房组织标识"
+        },
+        "enabledFlag" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "药柜启用标志(98360:启用, 98361:停用)"
+        },
+        "enabledStorageCabinetFlag" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "药房启用药柜标识(98360:启用, 98361:停用)"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区ID"
+        },
+        "hospitalAreaIds" : {
+          "type" : "object",
+          "description" : "院区IDS,key为soid的索引,value为对应的ID集"
+        },
+        "keyword" : {
+          "type" : "string",
+          "description" : "查询关键字（药柜名称、拼音码、五笔码、助记码）"
+        },
+        "orgId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "组织标识（服务部门标识）"
+        },
+        "pageNo" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "当前页数，从0开始"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "每页大小，默认100"
+        },
+        "pageType" : {
+          "type" : "string",
+          "description" : "是否需要分页,默认值是分页"
+        },
+        "queryNullCols" : {
+          "type" : "array",
+          "description" : "传入需要查询null值的属性",
+          "items" : {
+            "type" : "string"
+          }
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      },
+      "required" : [ "soid" ],
+      "tenancyFields" : [ "hospitalAreaId", "hospitalAreaIds", "orgId", "soid" ]
+    }
   }, {
     "path" : "/api/v1/biz_gateway/storage_medicine_catalog/all_sync",
     "method" : "POST",
@@ -3139,7 +4689,22 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/BizGatewayRequestDTO«StorageMedicineCatalogSyncItemGatewayInputDTO»",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "Request" : {
+          "type" : "object",
+          "description" : "业务网关标准入参信息V2"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v1/biz_gateway/substance_stock/sync",
     "method" : "POST",
@@ -3195,7 +4760,26 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/BizGatewayInputDTO«SubstanceStockSyncGatewayInputDTO»",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "header" : {
+          "type" : "object",
+          "description" : "业务网关标准入参头信息"
+        },
+        "body" : {
+          "type" : "object",
+          "description" : "业务网关标准入参主体信息"
+        }
+      },
+      "required" : [ "header" ]
+    }
   }, {
     "path" : "/api/v1/biz_his_pub/inter_core/clear_inter_plugin_cache",
     "method" : "POST",
@@ -3251,7 +4835,51 @@
       "required" : true,
       "type" : "object",
       "description" : "request"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "request",
+      "schemaRef" : "#/definitions/InterClearRequest",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "domain" : {
+          "type" : "string",
+          "description" : "模块域"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区ID"
+        },
+        "hospitalAreaIds" : {
+          "type" : "object",
+          "description" : "院区IDS,key为soid的索引,value为对应的ID集"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,如果非医院，也可传入集团ID"
+        },
+        "interConfigNo" : {
+          "type" : "string",
+          "description" : "接口配置编码"
+        },
+        "interPluginNo" : {
+          "type" : "string",
+          "description" : "接口插件编码"
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,读取使用此属性,写入操作使用hospitalSOID,保证至少一个有值",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      },
+      "tenancyFields" : [ "hospitalAreaId", "hospitalAreaIds", "hospitalSOID", "soid" ]
+    }
   }, {
     "path" : "/api/v1/biz_his_pub/inter_core/compile_plugin_script",
     "method" : "POST",
@@ -3307,7 +4935,51 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/InterPluginScriptCompileInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "domain" : {
+          "type" : "string",
+          "description" : "模块域"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区ID"
+        },
+        "hospitalAreaIds" : {
+          "type" : "object",
+          "description" : "院区IDS,key为soid的索引,value为对应的ID集"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,如果非医院，也可传入集团ID"
+        },
+        "scriptLanguage" : {
+          "type" : "string",
+          "description" : "脚本语言:groovy,mix"
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,读取使用此属性,写入操作使用hospitalSOID,保证至少一个有值",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "sourceContent" : {
+          "type" : "string",
+          "description" : "脚本"
+        }
+      },
+      "tenancyFields" : [ "hospitalAreaId", "hospitalAreaIds", "hospitalSOID", "soid" ]
+    }
   }, {
     "path" : "/api/v1/biz_his_pub/inter_core/inter_plugin_point",
     "method" : "POST",
@@ -3363,7 +5035,67 @@
       "required" : true,
       "type" : "object",
       "description" : "request"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "request",
+      "schemaRef" : "#/definitions/InterPluginRequest",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "domain" : {
+          "type" : "string",
+          "description" : "模块域"
+        },
+        "header" : {
+          "type" : "object",
+          "description" : "扩展数据头"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区ID"
+        },
+        "hospitalAreaIds" : {
+          "type" : "object",
+          "description" : "院区IDS,key为soid的索引,value为对应的ID集"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,如果非医院，也可传入集团ID"
+        },
+        "input" : {
+          "type" : "object",
+          "description" : "请求参数"
+        },
+        "interPluginNo" : {
+          "type" : "string",
+          "description" : "接口插件编码"
+        },
+        "isApiServicePoint" : {
+          "type" : "boolean",
+          "description" : "是否接口扩展"
+        },
+        "requestPath" : {
+          "type" : "string",
+          "description" : "请求路径"
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,读取使用此属性,写入操作使用hospitalSOID,保证至少一个有值",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "traceId" : {
+          "type" : "string",
+          "description" : "追踪ID"
+        }
+      },
+      "tenancyFields" : [ "hospitalAreaId", "hospitalAreaIds", "hospitalSOID", "soid" ]
+    }
   }, {
     "path" : "/api/v1/biz_his_pub/inter_core/inter_router_point",
     "method" : "POST",
@@ -3419,7 +5151,81 @@
       "required" : true,
       "type" : "object",
       "description" : "dto"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "dto",
+      "schemaRef" : "#/definitions/EventGatewayRequest",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "domain" : {
+          "type" : "string",
+          "description" : "模块域"
+        },
+        "fillFullStack" : {
+          "type" : "boolean",
+          "description" : "是否返回异常堆栈信息"
+        },
+        "head" : {
+          "type" : "object",
+          "description" : "扩展数据头"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区ID"
+        },
+        "hospitalAreaIds" : {
+          "type" : "object",
+          "description" : "院区IDS,key为soid的索引,value为对应的ID集"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,如果非医院，也可传入集团ID"
+        },
+        "input" : {
+          "type" : "object",
+          "description" : "业务数据"
+        },
+        "interConfigNo" : {
+          "type" : "string",
+          "description" : "接口配置编码"
+        },
+        "isApiServicePoint" : {
+          "type" : "boolean",
+          "description" : "是否接口扩展"
+        },
+        "isNotFoundSkipError" : {
+          "type" : "boolean",
+          "description" : "事件不存在时不抛出异常"
+        },
+        "maxRetryTime" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "最大控制重试次数"
+        },
+        "retryTime" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "重试次数"
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,读取使用此属性,写入操作使用hospitalSOID,保证至少一个有值",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "traceId" : {
+          "type" : "string",
+          "description" : "追踪ID"
+        }
+      },
+      "tenancyFields" : [ "hospitalAreaId", "hospitalAreaIds", "hospitalSOID", "soid" ]
+    }
   }, {
     "path" : "/api/v1/his_biz_gateway/external/drug_storage_medicine/query/by_org_param",
     "method" : "POST",
@@ -3475,7 +5281,26 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/BizGatewayInputDTO«StorageMedicineQueryExternalInputDTO»",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "header" : {
+          "type" : "object",
+          "description" : "业务网关标准入参头信息"
+        },
+        "body" : {
+          "type" : "object",
+          "description" : "业务网关标准入参主体信息"
+        }
+      },
+      "required" : [ "header" ]
+    }
   }, {
     "path" : "/api/v1/his_biz_gateway/external/medicine/query/by_medicine_type",
     "method" : "POST",
@@ -3531,7 +5356,26 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/BizGatewayInputDTO«ExternalMedicineQueryByMedicineTypeInputDTO»",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "header" : {
+          "type" : "object",
+          "description" : "业务网关标准入参头信息"
+        },
+        "body" : {
+          "type" : "object",
+          "description" : "业务网关标准入参主体信息"
+        }
+      },
+      "required" : [ "header" ]
+    }
   }, {
     "path" : "/api/v1/his_biz_gateway/external/medicine_base/query/by_medicine_ids",
     "method" : "POST",
@@ -3587,7 +5431,26 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/BizGatewayInputDTO«MedicineIdListQueryExternalInputDTO»",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "header" : {
+          "type" : "object",
+          "description" : "业务网关标准入参头信息"
+        },
+        "body" : {
+          "type" : "object",
+          "description" : "业务网关标准入参主体信息"
+        }
+      },
+      "required" : [ "header" ]
+    }
   }, {
     "path" : "/api/v2/biz_gateway/bind_medicine_equipment/batch/save",
     "method" : "POST",
@@ -3643,7 +5506,22 @@
       "required" : true,
       "type" : "object",
       "description" : "dto"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "dto",
+      "schemaRef" : "#/definitions/BizGatewayRequestDTO«药房药品绑定设备入参»",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "Request" : {
+          "type" : "object",
+          "description" : "业务网关标准入参信息V2"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v2/biz_gateway/express/add_order",
     "method" : "POST",
@@ -3699,7 +5577,22 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/BizGatewayRequestDTO«SfExpressAddOrderInputDTO»",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "Request" : {
+          "type" : "object",
+          "description" : "业务网关标准入参信息V2"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v2/biz_gateway/express/do_add_med_express_order_with_detail",
     "method" : "POST",
@@ -3755,7 +5648,22 @@
       "required" : true,
       "type" : "object",
       "description" : "res"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "res",
+      "schemaRef" : "#/definitions/BizGatewayRequestDTO«GatewayMedExpressOrderInputDTO»",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "Request" : {
+          "type" : "object",
+          "description" : "业务网关标准入参信息V2"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v2/biz_gateway/express/freight_query",
     "method" : "POST",
@@ -3811,7 +5719,22 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/BizGatewayRequestDTO«SfExpressFreightQueryInputDTO»",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "Request" : {
+          "type" : "object",
+          "description" : "业务网关标准入参信息V2"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v2/biz_gateway/express/list_order_route",
     "method" : "POST",
@@ -3867,7 +5790,22 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/BizGatewayRequestDTO«SfExpressListOrderRouteInputDTO»",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "Request" : {
+          "type" : "object",
+          "description" : "业务网关标准入参信息V2"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v2/biz_gateway/express/multi_prescription_couriable_query",
     "method" : "POST",
@@ -3923,7 +5861,22 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/BizGatewayRequestDTO«MultiPrescriptionCouriableQueryInputDTO»",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "Request" : {
+          "type" : "object",
+          "description" : "业务网关标准入参信息V2"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v2/biz_gateway/express/pending_delivery_patient_list_query",
     "method" : "POST",
@@ -3979,7 +5932,22 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/BizGatewayRequestDTO«PendingDeliveryPatientListQueryInputDTO»",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "Request" : {
+          "type" : "object",
+          "description" : "业务网关标准入参信息V2"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v2/biz_gateway/express/prescription_express_order_save",
     "method" : "POST",
@@ -4035,7 +6003,22 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/BizGatewayRequestDTO«Prescription2ExpressOrderSaveInputDTO»",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "Request" : {
+          "type" : "object",
+          "description" : "业务网关标准入参信息V2"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v2/biz_gateway/express/prescription_query",
     "method" : "POST",
@@ -4091,7 +6074,22 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/BizGatewayRequestDTO«CouriablePaidUnissuedPrescriptionQueryInputDTO»",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "Request" : {
+          "type" : "object",
+          "description" : "业务网关标准入参信息V2"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v2/biz_gateway/express/update_express_address",
     "method" : "POST",
@@ -4147,7 +6145,22 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/BizGatewayRequestDTO«SfExpressUpdateAddressInputDTO»",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "Request" : {
+          "type" : "object",
+          "description" : "业务网关标准入参信息V2"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v2/biz_gateway/external/supply/outp_deposit_med/prepare",
     "method" : "POST",
@@ -4203,7 +6216,22 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/BizGatewayRequestDTO«OutpDepositMedPrepareBodyInputDTO»",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "Request" : {
+          "type" : "object",
+          "description" : "业务网关标准入参信息V2"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v2/biz_gateway/external/supply/outp_deposit_med/prepare/verify",
     "method" : "POST",
@@ -4259,7 +6287,22 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/BizGatewayRequestDTO«OutpDepositMedPrepareVerifyBodyInputDTO»",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "Request" : {
+          "type" : "object",
+          "description" : "业务网关标准入参信息V2"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v2/biz_gateway/external/supply/outp_fever_dispense_request_recipe/search/by_example",
     "method" : "POST",
@@ -4315,7 +6358,22 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/BizGatewayRequestDTO«OutpMedDispenseRequestRecipeQueryV2BodyInputDTO»",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "Request" : {
+          "type" : "object",
+          "description" : "业务网关标准入参信息V2"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v2/biz_gateway/external/supply/outp_med_called_callback/receive",
     "method" : "POST",
@@ -4371,7 +6429,22 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/BizGatewayRequestDTO«OutpMedCalledShowScreenCallbackV2BodyInputDTO»",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "Request" : {
+          "type" : "object",
+          "description" : "业务网关标准入参信息V2"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v2/biz_gateway/external/supply/outp_med_dispense/confirm",
     "method" : "POST",
@@ -4427,7 +6500,22 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/BizGatewayRequestDTO«OutpMedDispConfirmBodyInputDTO»",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "Request" : {
+          "type" : "object",
+          "description" : "业务网关标准入参信息V2"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v2/biz_gateway/external/supply/outp_med_dispense/revoke",
     "method" : "POST",
@@ -4483,7 +6571,22 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/BizGatewayRequestDTO«OutpMedDispRevokeBodyInputDTO»",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "Request" : {
+          "type" : "object",
+          "description" : "业务网关标准入参信息V2"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v2/biz_gateway/external/supply/outp_med_dispense/submit",
     "method" : "POST",
@@ -4539,7 +6642,22 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/BizGatewayRequestDTO«OutpMedDispSubmitV2BodyInputDTO»",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "Request" : {
+          "type" : "object",
+          "description" : "业务网关标准入参信息V2"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v2/biz_gateway/external/supply/outp_med_dispense_detail/search/by_example",
     "method" : "POST",
@@ -4595,7 +6713,22 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/BizGatewayRequestDTO«OutpMedDispenseDetailQueryInputDTO»",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "Request" : {
+          "type" : "object",
+          "description" : "业务网关标准入参信息V2"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v2/biz_gateway/external/supply/outp_med_dispense_prepare/receive",
     "method" : "POST",
@@ -4651,7 +6784,22 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/BizGatewayRequestDTO«OutpMedDispPrepareReceiveV2BodyInputDTO»",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "Request" : {
+          "type" : "object",
+          "description" : "业务网关标准入参信息V2"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v2/biz_gateway/external/supply/outp_med_dispense_prepare_complete/receive",
     "method" : "POST",
@@ -4707,7 +6855,22 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/BizGatewayRequestDTO«OutpMedDispPrepareCompleteV2BodyInputDTO»",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "Request" : {
+          "type" : "object",
+          "description" : "业务网关标准入参信息V2"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v2/biz_gateway/external/supply/outp_med_dispense_recipe/receive",
     "method" : "POST",
@@ -4763,7 +6926,22 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/BizGatewayRequestDTO«OutpMedDispRecipeReceiveBatchV2BodyInputDTO»",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "Request" : {
+          "type" : "object",
+          "description" : "业务网关标准入参信息V2"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v2/biz_gateway/external/supply/outp_med_dispense_request_recipe/search/by_example",
     "method" : "POST",
@@ -4819,7 +6997,22 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/BizGatewayRequestDTO«OutpMedDispenseRequestRecipeQueryV2BodyInputDTO»",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "Request" : {
+          "type" : "object",
+          "description" : "业务网关标准入参信息V2"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v2/biz_gateway/external/supply/outp_med_recipe/ext_pull",
     "method" : "POST",
@@ -4875,7 +7068,22 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/BizGatewayRequestDTO«OutpMedRecipeExtPullV2InputDTO»",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "Request" : {
+          "type" : "object",
+          "description" : "业务网关标准入参信息V2"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v2/biz_gateway/external/supply/outp_med_return/submit",
     "method" : "POST",
@@ -4931,7 +7139,22 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/BizGatewayRequestDTO«OutpMedReturnSubmitBodyInputDTO»",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "Request" : {
+          "type" : "object",
+          "description" : "业务网关标准入参信息V2"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v2/biz_gateway/external/supply/outp_med_send_equipment_status_callback/receive",
     "method" : "POST",
@@ -4987,7 +7210,22 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/BizGatewayRequestDTO«OutpMedSendEquipmentStatusCallbackV2BodyInputDTO»",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "Request" : {
+          "type" : "object",
+          "description" : "业务网关标准入参信息V2"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v2/biz_gateway/external/supply/outp_not_sign_recipe/search/by_example",
     "method" : "POST",
@@ -5043,7 +7281,22 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/BizGatewayRequestDTO«OutpMedNotSignRecipeQueryV2BodyInputDTO»",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "Request" : {
+          "type" : "object",
+          "description" : "业务网关标准入参信息V2"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v2/biz_gateway/external/supply/outp_patient_sign_in/receive",
     "method" : "POST",
@@ -5099,7 +7352,22 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/BizGatewayRequestDTO«OutpMedPatientEquipmentSignInV2BodyInputDTO»",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "Request" : {
+          "type" : "object",
+          "description" : "业务网关标准入参信息V2"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v2/biz_gateway/external/supply/outp_recipe_delivery_info/query/by_example",
     "method" : "POST",
@@ -5155,7 +7423,22 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/BizGatewayRequestDTO«OutpMedRecipeDeliveryInfoQueryV2BodyInputDTO»",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "Request" : {
+          "type" : "object",
+          "description" : "业务网关标准入参信息V2"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v2/biz_gateway/external/supply/outp_recipe_dispense_request/query/by_example",
     "method" : "POST",
@@ -5211,7 +7494,22 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/BizGatewayRequestDTO«OutpMedRecipeDispenseRequestDetailQueryV2BodyInputDTO»",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "Request" : {
+          "type" : "object",
+          "description" : "业务网关标准入参信息V2"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v2/biz_gateway/external/supply/outp_sign_in_update_window/receive",
     "method" : "POST",
@@ -5267,7 +7565,22 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/BizGatewayRequestDTO«OutpMedPatientEquipmentSignInUpdateWindowV2BodyInputDTO»",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "Request" : {
+          "type" : "object",
+          "description" : "业务网关标准入参信息V2"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v2/biz_gateway/hrp/force/scan/query/by_example",
     "method" : "POST",
@@ -5323,7 +7636,40 @@
       "required" : true,
       "type" : "object",
       "description" : "forceScanInputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "forceScanInputDTO",
+      "schemaRef" : "#/definitions/ForceScanInputDTO",
+      "properties" : {
+        "chargeItemNo" : {
+          "type" : "string",
+          "description" : "收费项目编码"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区ID"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,如果非医院，也可传入集团ID"
+        },
+        "orgId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区标识"
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,读取使用此属性,写入操作使用hospitalSOID,保证至少一个有值",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      },
+      "tenancyFields" : [ "hospitalAreaId", "hospitalSOID", "orgId", "soid" ]
+    }
   }, {
     "path" : "/api/v2/biz_gateway/hrp/query/by/example",
     "method" : "POST",
@@ -5379,7 +7725,57 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/QhrpInputDTO",
+      "properties" : {
+        "appType" : {
+          "type" : "string",
+          "description" : "app类型"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区标识"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "医院编码"
+        },
+        "ipAddress" : {
+          "type" : "string",
+          "description" : "ip地址"
+        },
+        "itemCodes" : {
+          "type" : "array",
+          "description" : "物料编码集合",
+          "items" : {
+            "type" : "string"
+          }
+        },
+        "organizationCode" : {
+          "type" : "string",
+          "description" : "院区代码"
+        },
+        "projectNames" : {
+          "type" : "array",
+          "description" : "收费项目编码集合",
+          "items" : {
+            "type" : "string"
+          }
+        },
+        "serialNumbers" : {
+          "type" : "array",
+          "description" : "条形码集合",
+          "items" : {
+            "type" : "string"
+          }
+        }
+      },
+      "tenancyFields" : [ "hospitalAreaId", "hospitalSOID" ]
+    }
   }, {
     "path" : "/api/v2/biz_gateway/inp_med_ext_dispense_medicine/batch/confirm",
     "method" : "POST",
@@ -5435,7 +7831,22 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/BizGatewayRequestDTO«InpPharmacyDispenseMedConfirmInputDTO»",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "Request" : {
+          "type" : "object",
+          "description" : "业务网关标准入参信息V2"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v2/biz_gateway/inp_med_ext_dispense_medicine/batch/confirm/by_pts",
     "method" : "POST",
@@ -5491,7 +7902,22 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/BizGatewayRequestDTO«InpPharmacyDispenseMedConfirmV2InputDTO»",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "Request" : {
+          "type" : "object",
+          "description" : "业务网关标准入参信息V2"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v2/biz_gateway/inp_med_ext_dispense_medicine/batch/refuse",
     "method" : "POST",
@@ -5547,7 +7973,22 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/BizGatewayRequestDTO«InpPharmacyDispenseMedRefuseInputDTO»",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "Request" : {
+          "type" : "object",
+          "description" : "业务网关标准入参信息V2"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v2/biz_gateway/inp_med_ext_dispense_medicine/batch/submit",
     "method" : "POST",
@@ -5603,7 +8044,22 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/BizGatewayRequestDTO«InpPharmacyExtDispenseMedSubmitBizV2InputDTO»",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "Request" : {
+          "type" : "object",
+          "description" : "业务网关标准入参信息V2"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v2/biz_gateway/inp_med_ext_dispense_request/query/by_example",
     "method" : "POST",
@@ -5659,7 +8115,22 @@
       "required" : true,
       "type" : "object",
       "description" : "queryInputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "queryInputDTO",
+      "schemaRef" : "#/definitions/BizGatewayRequestDTO«InpPharmacyExtDispenseRequestQueryV2BodyInputDTO»",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "Request" : {
+          "type" : "object",
+          "description" : "业务网关标准入参信息V2"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v2/biz_gateway/inp_med_ext_equipment_dispense_detail/query/by_action_id",
     "method" : "POST",
@@ -5715,7 +8186,22 @@
       "required" : true,
       "type" : "object",
       "description" : "queryInputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "queryInputDTO",
+      "schemaRef" : "#/definitions/BizGatewayRequestDTO«InpPharmacyExtDispenseDetailByActionIdQueryInputDTO»",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "Request" : {
+          "type" : "object",
+          "description" : "业务网关标准入参信息V2"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v2/biz_gateway/inp_med_ext_pivas_dispense_detail/query/by_action_id/call",
     "method" : "POST",
@@ -5771,7 +8257,22 @@
       "required" : true,
       "type" : "object",
       "description" : "queryInputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "queryInputDTO",
+      "schemaRef" : "#/definitions/BizGatewayRequestDTO«InpPharmacyExtDispenseDetailByActionIdQueryInputDTO»",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "Request" : {
+          "type" : "object",
+          "description" : "业务网关标准入参信息V2"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v2/biz_gateway/inp_med_ext_return/batch/confirm",
     "method" : "POST",
@@ -5827,7 +8328,22 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/BizGatewayRequestDTO«InpPharmacyReturnMedConfirmInputDTO»",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "Request" : {
+          "type" : "object",
+          "description" : "业务网关标准入参信息V2"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v2/biz_gateway/inp_med_ext_return/batch/confirm_by_exec_plan",
     "method" : "POST",
@@ -5883,7 +8399,22 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/BizGatewayRequestDTO«InpPharmacyReturnMedConfirmV2InputDTO»",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "Request" : {
+          "type" : "object",
+          "description" : "业务网关标准入参信息V2"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v2/biz_gateway/inp_med_ext_return/batch/refuse",
     "method" : "POST",
@@ -5939,7 +8470,22 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/BizGatewayRequestDTO«InpPharmacyReturnMedRefuseInputDTO»",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "Request" : {
+          "type" : "object",
+          "description" : "业务网关标准入参信息V2"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v2/biz_gateway/inp_med_ext_return_medicine/batch/submit",
     "method" : "POST",
@@ -5995,7 +8541,22 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/BizGatewayRequestDTO«InpPharmacyExtReturnMedSubmitBizV2BodyInputDTO»",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "Request" : {
+          "type" : "object",
+          "description" : "业务网关标准入参信息V2"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v2/biz_gateway/inp_med_ext_return_status/sync",
     "method" : "POST",
@@ -6051,7 +8612,22 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/BizGatewayRequestDTO«InpPharmacyExtReturnStautsSyncInputDTO»",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "Request" : {
+          "type" : "object",
+          "description" : "业务网关标准入参信息V2"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v2/biz_gateway/inp_pharmacy_cabinet_material_stock/query",
     "method" : "POST",
@@ -6107,7 +8683,22 @@
       "required" : true,
       "type" : "object",
       "description" : "queryInputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "queryInputDTO",
+      "schemaRef" : "#/definitions/BizGatewayRequestDTO«InpPharmacyCabinetMedicineStockBatchQueryV2BodyInputDTO»",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "Request" : {
+          "type" : "object",
+          "description" : "业务网关标准入参信息V2"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v2/biz_gateway/inp_pharmacy_ext_review_status/sync",
     "method" : "POST",
@@ -6163,7 +8754,22 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/BizGatewayRequestDTO«InpPharmacyExtDrugReviewInputDTO»",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "Request" : {
+          "type" : "object",
+          "description" : "业务网关标准入参信息V2"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v2/biz_gateway/inp_pharmacy_medicine_stock/query",
     "method" : "POST",
@@ -6219,7 +8825,22 @@
       "required" : true,
       "type" : "object",
       "description" : "queryInputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "queryInputDTO",
+      "schemaRef" : "#/definitions/BizGatewayRequestDTO«InpPharmacyMedicineStockQueryV2BodyInputDTO»",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "Request" : {
+          "type" : "object",
+          "description" : "业务网关标准入参信息V2"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v2/biz_gateway/inp_pharmacy_medicine_stock_batch/query",
     "method" : "POST",
@@ -6275,7 +8896,22 @@
       "required" : true,
       "type" : "object",
       "description" : "queryInputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "queryInputDTO",
+      "schemaRef" : "#/definitions/BizGatewayRequestDTO«InpPharmacyMedicineStockBatchQueryV2BodyInputDTO»",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "Request" : {
+          "type" : "object",
+          "description" : "业务网关标准入参信息V2"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v2/biz_gateway/inp_pharmacy_send_status_notify/save",
     "method" : "POST",
@@ -6331,7 +8967,22 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/BizGatewayRequestDTO«InpPharmacyExtSendEquipmentStatusNotifyV2BodyInputDTO»",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "Request" : {
+          "type" : "object",
+          "description" : "业务网关标准入参信息V2"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v2/biz_gateway/inter/inp_med_disp_exec_plan_detail/ext_pivas/call",
     "method" : "POST",
@@ -6387,7 +9038,55 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/InpPharmacyInterDispDetailQueryByActionIdInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区ID"
+        },
+        "hospitalAreaIds" : {
+          "type" : "object",
+          "description" : "院区IDS,key为soid的索引,value为对应的ID集"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,如果非医院，也可传入集团ID"
+        },
+        "inpMedDispActionLogId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "批量发药操作标识"
+        },
+        "inpMedDispDetailIdList" : {
+          "type" : "array",
+          "description" : "实际发药明细标识",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "queryOnly" : {
+          "type" : "string",
+          "description" : "是否只查询不调用静配接口（填了:是；不填：否-默认）"
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,读取使用此属性,写入操作使用hospitalSOID,保证至少一个有值",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      },
+      "tenancyFields" : [ "hospitalAreaId", "hospitalAreaIds", "hospitalSOID", "soid" ]
+    }
   }, {
     "path" : "/api/v2/biz_gateway/inter/inp_med_ret_status/ext_pivas/call",
     "method" : "POST",
@@ -6443,7 +9142,80 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/InpPharmacyInterReturnStautsSyncInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区ID"
+        },
+        "hospitalAreaIds" : {
+          "type" : "object",
+          "description" : "院区IDS,key为soid的索引,value为对应的ID集"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,如果非医院，也可传入集团ID"
+        },
+        "inpMedRetId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "住院实际退药标识"
+        },
+        "inpMedRetReqIdList" : {
+          "type" : "array",
+          "description" : "退药申请标识集合",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "inpMedRetReqnId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "住院退药申请单标识"
+        },
+        "inpMedReturnActionLogId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "住院退药批量操作标识"
+        },
+        "operatedAt" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "操作时间"
+        },
+        "operatedBy" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "操作人id"
+        },
+        "queryOnly" : {
+          "type" : "string",
+          "description" : "是否只查询不调用静配接口（填了:是；不填：否-默认）"
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,读取使用此属性,写入操作使用hospitalSOID,保证至少一个有值",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "syncStatus" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "需要同步给外部系统的状态-1：确认退药；2：拒绝退药"
+        }
+      },
+      "tenancyFields" : [ "hospitalAreaId", "hospitalAreaIds", "hospitalSOID", "soid" ]
+    }
   }, {
     "path" : "/api/v2/biz_gateway/material/external/allInOne",
     "method" : "POST",
@@ -6499,7 +9271,22 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/BizGatewayRequestDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "Request" : {
+          "type" : "object",
+          "description" : "业务网关标准入参信息V2"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v2/biz_gateway/med_ext_psychotropics_dispense_return/query/by_example",
     "method" : "POST",
@@ -6555,7 +9342,22 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/BizGatewayRequestDTO«PharmacyPsychotropicsDispenseReturnQueryV2BodyInputDTO»",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "Request" : {
+          "type" : "object",
+          "description" : "业务网关标准入参信息V2"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v2/biz_gateway/osteopathic/query/by/example",
     "method" : "POST",
@@ -6611,7 +9413,40 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/OsteopathicBagInputDTO",
+      "properties" : {
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区ID"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,如果非医院，也可传入集团ID"
+        },
+        "orgId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区标识"
+        },
+        "poNumber" : {
+          "type" : "string",
+          "description" : "包号"
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,读取使用此属性,写入操作使用hospitalSOID,保证至少一个有值",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      },
+      "tenancyFields" : [ "hospitalAreaId", "hospitalSOID", "orgId", "soid" ]
+    }
   }, {
     "path" : "/api/v2/biz_gateway/storage_cabinet/search",
     "method" : "POST",
@@ -6667,7 +9502,22 @@
       "required" : true,
       "type" : "object",
       "description" : "dto"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "dto",
+      "schemaRef" : "#/definitions/BizGatewayRequestDTO«DrugStorageCabinetSearchV2BodyInputDTO»",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "Request" : {
+          "type" : "object",
+          "description" : "业务网关标准入参信息V2"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v2/his_biz_gateway/external/drug_storage_medicine/query/by_org_param",
     "method" : "POST",
@@ -6723,7 +9573,22 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/BizGatewayRequestDTO«StorageMedicineQueryExternalV2BodyInputDTO»",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "Request" : {
+          "type" : "object",
+          "description" : "业务网关标准入参信息V2"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v2/his_biz_gateway/external/medicine/query/by_cs_ids",
     "method" : "POST",
@@ -6779,7 +9644,22 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/BizGatewayRequestDTO«CsIdListQueryExternalV2BodyInputDTO»",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "Request" : {
+          "type" : "object",
+          "description" : "业务网关标准入参信息V2"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v2/his_biz_gateway/external/medicine/query/by_medicine_type",
     "method" : "POST",
@@ -6835,7 +9715,22 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/BizGatewayRequestDTO«ExternalMedicineQueryByMedicineTypeV2BodyInputDTO»",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "Request" : {
+          "type" : "object",
+          "description" : "业务网关标准入参信息V2"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v2/his_biz_gateway/external/medicine_base/query/by_medicine_ids",
     "method" : "POST",
@@ -6891,7 +9786,22 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/BizGatewayRequestDTO«MedicineIdListQueryExternalV2BodyInputDTO»",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "Request" : {
+          "type" : "object",
+          "description" : "业务网关标准入参信息V2"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v2/his_biz_gateway/external/medicine_publicity/query/batch",
     "method" : "POST",
@@ -6947,9 +9857,24 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/BizGatewayRequestDTO«MedicineIdListQueryExternalV2BodyInputDTO»",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "Request" : {
+          "type" : "object",
+          "description" : "业务网关标准入参信息V2"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   } ],
   "group" : "winning-ias-biz-gateway-his-material",
   "sourceUrl" : "/v2/api-docs?group=winning-ias-biz-gateway-his-material",
-  "contentHash" : "27890f30305a64ea"
+  "contentHash" : "e96b17a44de56519"
 }

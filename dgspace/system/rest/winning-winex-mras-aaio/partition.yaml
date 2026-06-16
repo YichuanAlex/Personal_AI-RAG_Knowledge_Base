@@ -1,7 +1,7 @@
 apiVersion: agentrt.rest-partition/v1
 code: winning-winex-mras-aaio
 regFrom: winning-winex-mras-aaio
-instanceSerials: [167, 1041887]
+instanceSerials: [167]
 gatewayPrefix: "/mras-mdm"
 gatewayPrefixes:
   - /mras-mdm

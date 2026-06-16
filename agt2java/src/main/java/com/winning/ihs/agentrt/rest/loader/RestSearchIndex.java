@@ -77,7 +77,7 @@ public final class RestSearchIndex {
             desc = op.method() + " " + op.path();
         }
         return new RestToolInfo(
-                RestToolInfo.buildToolKey(op.partitionCode(), op.swaggerGroup(), op.operationId()),
+                op.effectiveToolKey(),
                 op.partitionCode(),
                 op.swaggerGroup(),
                 op.operationId(),

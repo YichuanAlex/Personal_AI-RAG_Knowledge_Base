@@ -4,6 +4,7 @@ import com.winning.ihs.agentrt.base.service.AgentService;
 import com.winning.ihs.agentrt.core.agents.AgentInfo;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.config.ToolDiscoveryConfig;
+import com.winning.ihs.agentrt.rest.loader.RestSearchIntent;
 import com.winning.ihs.agentrt.tools.base.ContextHolder;
 
 import java.util.EnumMap;
@@ -55,6 +56,9 @@ public final class ToolSearchService {
             AgentInfo resolved,
             ToolDiscoveryConfig cfg) {
         ToolFamily family = ToolFamily.parse(familyFilter);
+        if (family == null && RestSearchIntent.detectExplicitRest(query)) {
+            family = ToolFamily.REST;
+        }
 
         Map<ToolFamily, List<ToolSearchHit>> perFamily = new EnumMap<>(ToolFamily.class);
         for (ToolFamilySearcher searcher : SEARCHERS) {

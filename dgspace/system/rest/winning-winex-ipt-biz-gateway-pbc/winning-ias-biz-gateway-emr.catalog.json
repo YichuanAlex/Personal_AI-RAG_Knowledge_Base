@@ -1,4 +1,5 @@
 {
+  "catalogVersion" : 2,
   "swagger" : "2.0",
   "info" : {
     "description" : "Api文档",
@@ -86,7 +87,22 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/BizGatewayInputDTOV2«InpPatStatusModifyInputDTO»",
+      "properties" : {
+        "Request" : {
+          "type" : "object",
+          "description" : "参数名称：住院业务网关标准入参格式Request"
+        },
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v1/biz_gateway/inpatient_emr/archive/by_tripartite/modify",
     "method" : "POST",
@@ -142,7 +158,22 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/BizGatewayInputDTOV2«InpEmrArchiveModifyInputDTO»",
+      "properties" : {
+        "Request" : {
+          "type" : "object",
+          "description" : "参数名称：住院业务网关标准入参格式Request"
+        },
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v1/biz_gateway/inpatient_emr/archive_data/tripartite/patch",
     "method" : "POST",
@@ -198,7 +229,22 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/BizGatewayInputDTOV2«InpEmrArchiveDataTriGwInputDTO»",
+      "properties" : {
+        "Request" : {
+          "type" : "object",
+          "description" : "参数名称：住院业务网关标准入参格式Request"
+        },
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v1/biz_gateway/inpatient_emr/archive_data/tripartite/query",
     "method" : "POST",
@@ -254,7 +300,22 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/BizGatewayInputDTOV2«InpEmrArchiveDataTriGwInputDTO»",
+      "properties" : {
+        "Request" : {
+          "type" : "object",
+          "description" : "参数名称：住院业务网关标准入参格式Request"
+        },
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v1/biz_gateway/inpatient_emr/archive_to_tripartite/send",
     "method" : "POST",
@@ -310,7 +371,38 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/InpEmrArchiveQueryInputDTO",
+      "properties" : {
+        "encounterIds" : {
+          "type" : "array",
+          "description" : "就诊标识集合",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "esbUrl" : {
+          "type" : "string",
+          "description" : "esb调用地址url"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "医院id"
+        },
+        "patchEncounterList" : {
+          "type" : "array",
+          "description" : "就诊患者列表"
+        },
+        "tranCode" : {
+          "type" : "string",
+          "description" : "tranCode值 说明：归档：4199-3041-01 封存：4199-3047-02，默认归档"
+        }
+      },
+      "tenancyFields" : [ "hospitalSOID" ]
+    }
   }, {
     "path" : "/api/v1/biz_gateway/inpatient_emr/employee_ca_data/write_back",
     "method" : "POST",
@@ -366,7 +458,22 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/BizGatewayInputDTOV2«EmrEmployeeCaWriteBackInputDTO»",
+      "properties" : {
+        "Request" : {
+          "type" : "object",
+          "description" : "参数名称：住院业务网关标准入参格式Request"
+        },
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v1/biz_gateway/inpatient_emr/emr_consult_invited/query",
     "method" : "POST",
@@ -422,7 +529,22 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/BizGatewayInputDTOV2«ConsultInvitedInputDTO»",
+      "properties" : {
+        "Request" : {
+          "type" : "object",
+          "description" : "参数名称：住院业务网关标准入参格式Request"
+        },
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v1/biz_gateway/inpatient_emr/emr_inpatient_complete_doc/by_example",
     "method" : "POST",
@@ -478,7 +600,74 @@
       "required" : true,
       "type" : "object",
       "description" : "inputAO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputAO",
+      "schemaRef" : "#/definitions/InpatIncompleteDocQueryInputDTO",
+      "properties" : {
+        "bizRoleId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "业务角色标识"
+        },
+        "containIgnoreFlag" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "是否包含忽略"
+        },
+        "deptId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "科室ID"
+        },
+        "emrMrtMonitorId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "监控类型ID"
+        },
+        "encounterId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "就诊标识"
+        },
+        "endDate" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "参数名称：结束日期"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "inpatIncompleteDocId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称：住院病历未完成文书标识\n 说明：无 \n 默认值：无"
+        },
+        "inpatientEmrTypeIds" : {
+          "type" : "array",
+          "description" : "病历类型id",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "isDelFlag" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "是否查询所有"
+        },
+        "repeat" : {
+          "type" : "boolean",
+          "description" : "参数名称：待书写去重标志 \n 说明：无 \n 默认值：去重"
+        },
+        "startDate" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "参数名称：起始日期"
+        }
+      },
+      "tenancyFields" : [ "hospitalSOID" ]
+    }
   }, {
     "path" : "/api/v1/biz_gateway/inpatient_emr/emr_operation/query",
     "method" : "POST",
@@ -534,7 +723,22 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/BizGatewayInputDTOV2«InpEmrOperationQueryInputDTO»",
+      "properties" : {
+        "Request" : {
+          "type" : "object",
+          "description" : "参数名称：住院业务网关标准入参格式Request"
+        },
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v1/biz_gateway/inpatient_emr/emr_qc/document_score_group_item/query/by_encounter_id_and_emr_set_id",
     "method" : "POST",
@@ -590,7 +794,34 @@
       "required" : true,
       "type" : "object",
       "description" : "inputAO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputAO",
+      "schemaRef" : "#/definitions/EmrQcDocumentInputDTO",
+      "properties" : {
+        "curDoctor" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "当前医生编码"
+        },
+        "emrSetId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "电子病历记录标识"
+        },
+        "encounterId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "就诊标识"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "医院SOID"
+        }
+      },
+      "tenancyFields" : [ "hospitalSOID" ]
+    }
   }, {
     "path" : "/api/v1/biz_gateway/inpatient_emr/mahp_data_adapter/converter",
     "method" : "POST",
@@ -646,7 +877,53 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/InpEmrMahpAdapterInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "dataElements" : {
+          "type" : "array",
+          "description" : "数据元集合"
+        },
+        "encounterId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "就诊标识"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区ID"
+        },
+        "hospitalAreaIds" : {
+          "type" : "object",
+          "description" : "院区IDS,key为soid的索引,value为对应的ID集"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,如果非医院，也可传入集团ID"
+        },
+        "operatorBy" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "操作人员标识"
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,读取使用此属性,写入操作使用hospitalSOID,保证至少一个有值",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      },
+      "tenancyFields" : [ "hospitalAreaId", "hospitalAreaIds", "hospitalSOID", "soid" ]
+    }
   }, {
     "path" : "/api/v1/biz_gateway/inpatient_emr/recall_apply_to_tripartite/send",
     "method" : "POST",
@@ -702,7 +979,27 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/InpEmrRecallToTriGwInputDTO",
+      "properties" : {
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "医院soid"
+        },
+        "recallSendEsbInput" : {
+          "type" : "object",
+          "description" : "召回通知三方入参"
+        },
+        "tripartiteUrl" : {
+          "type" : "string",
+          "description" : "三方接口地址"
+        }
+      },
+      "tenancyFields" : [ "hospitalSOID" ]
+    }
   }, {
     "path" : "/api/v1/biz_gateway/inpatient_emr/rhb_record_printed_status/write_back",
     "method" : "POST",
@@ -758,7 +1055,22 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/BizGatewayInputDTOV2«InpEmrRhbRecordInfoGwInputDTO»",
+      "properties" : {
+        "Request" : {
+          "type" : "object",
+          "description" : "参数名称：住院业务网关标准入参格式Request"
+        },
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v1/biz_gateway/inpatient_emr/tripartite_recall_review/write_back",
     "method" : "POST",
@@ -814,7 +1126,22 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/BizGatewayInputDTOV2«InpEmrRecallWriteGwInputDTO»",
+      "properties" : {
+        "Request" : {
+          "type" : "object",
+          "description" : "参数名称：住院业务网关标准入参格式Request"
+        },
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v1/biz_gateway/inpatient_emr/tripartite_revision/write_back",
     "method" : "POST",
@@ -870,7 +1197,22 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/BizGatewayInputDTOV2«InpEmrRevisionGwInputDTO»",
+      "properties" : {
+        "Request" : {
+          "type" : "object",
+          "description" : "参数名称：住院业务网关标准入参格式Request"
+        },
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v1/biz_gateway/inpatient_record_emr/emr_medical_archive/by_example",
     "method" : "POST",
@@ -926,7 +1268,22 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/BizGatewayInputDTOV2«InpEmrMedicalArchiveQueryInputDTO»",
+      "properties" : {
+        "Request" : {
+          "type" : "object",
+          "description" : "参数名称：住院业务网关标准入参格式Request"
+        },
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v1/biz_gateway/inpatient_record_emr/emr_medical_info/by_id",
     "method" : "POST",
@@ -982,7 +1339,62 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/InpEmrMedicalQueryInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "cancelFlag" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "“取消”标识"
+        },
+        "encounterId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "就诊标识"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区ID"
+        },
+        "hospitalAreaIds" : {
+          "type" : "object",
+          "description" : "院区IDS,key为soid的索引,value为对应的ID集"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,如果非医院，也可传入集团ID"
+        },
+        "interfaceType" : {
+          "type" : "string",
+          "description" : "调用接口类型 说明：1：ESB 2：模拟RPC调用，默认1"
+        },
+        "modifiedBy" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "操作人员标识"
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,读取使用此属性,写入操作使用hospitalSOID,保证至少一个有值",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "url" : {
+          "type" : "string",
+          "description" : "调用地址"
+        }
+      },
+      "tenancyFields" : [ "hospitalAreaId", "hospitalAreaIds", "hospitalSOID", "soid" ]
+    }
   }, {
     "path" : "/api/v1/biz_gateway/inpatient_record_emr/emr_set/by_id",
     "method" : "POST",
@@ -1038,7 +1450,91 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/InpatientEmrInfoQueryInputDTO",
+      "properties" : {
+        "admissionNumber" : {
+          "type" : "string"
+        },
+        "archiveStatus" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "createdAtEnd" : {
+          "type" : "string",
+          "format" : "date-time"
+        },
+        "createdAtStart" : {
+          "type" : "string",
+          "format" : "date-time"
+        },
+        "encounterExtId" : {
+          "type" : "string"
+        },
+        "encounterId" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "encounterIds" : {
+          "type" : "array",
+          "description" : "就诊标识集合",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "host" : {
+          "type" : "string"
+        },
+        "inpEmrClassId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称：病历分类标识\n 说明：无 \n 默认值：无"
+        },
+        "inpMrtMonitorIds" : {
+          "type" : "array",
+          "description" : "监控类型",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "inpatEmrSetIds" : {
+          "type" : "array",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "inpatEncRegSeqNo" : {
+          "type" : "string",
+          "description" : "住院就诊登记流水号"
+        },
+        "inpatientMonitorId" : {
+          "type" : "array",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "patientExtId" : {
+          "type" : "string"
+        },
+        "queryFlag" : {
+          "type" : "boolean",
+          "description" : "病程是否连续（true 不连续 其他连续）默认连续"
+        },
+        "queryTypeCodes" : {
+          "type" : "array",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      },
+      "tenancyFields" : [ "hospitalSOID" ]
+    }
   }, {
     "path" : "/api/v1/biz_gateway/inpatient_record_emr/gpt_verify_data/save",
     "method" : "POST",
@@ -1094,7 +1590,22 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/BizGatewayInputDTOV2«InpEmrGptVerifyInfoGwInputDTO»",
+      "properties" : {
+        "Request" : {
+          "type" : "object",
+          "description" : "参数名称：住院业务网关标准入参格式Request"
+        },
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v1/biz_gateway/inpatient_record_emr/ner",
     "method" : "POST",
@@ -1150,7 +1661,17 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/EmrNerQueryInputDTO",
+      "properties" : {
+        "sentence" : {
+          "type" : "string",
+          "description" : "内容"
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/biz_gateway/inpatient_record_emr/new_born/by_encounter_id",
     "method" : "POST",
@@ -1206,7 +1727,91 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/InpatientEmrInfoQueryInputDTO",
+      "properties" : {
+        "admissionNumber" : {
+          "type" : "string"
+        },
+        "archiveStatus" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "createdAtEnd" : {
+          "type" : "string",
+          "format" : "date-time"
+        },
+        "createdAtStart" : {
+          "type" : "string",
+          "format" : "date-time"
+        },
+        "encounterExtId" : {
+          "type" : "string"
+        },
+        "encounterId" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "encounterIds" : {
+          "type" : "array",
+          "description" : "就诊标识集合",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "host" : {
+          "type" : "string"
+        },
+        "inpEmrClassId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称：病历分类标识\n 说明：无 \n 默认值：无"
+        },
+        "inpMrtMonitorIds" : {
+          "type" : "array",
+          "description" : "监控类型",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "inpatEmrSetIds" : {
+          "type" : "array",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "inpatEncRegSeqNo" : {
+          "type" : "string",
+          "description" : "住院就诊登记流水号"
+        },
+        "inpatientMonitorId" : {
+          "type" : "array",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "patientExtId" : {
+          "type" : "string"
+        },
+        "queryFlag" : {
+          "type" : "boolean",
+          "description" : "病程是否连续（true 不连续 其他连续）默认连续"
+        },
+        "queryTypeCodes" : {
+          "type" : "array",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      },
+      "tenancyFields" : [ "hospitalSOID" ]
+    }
   }, {
     "path" : "/api/v1/biz_gateway/inpatient_record_emr/type_general_pre/by_example",
     "method" : "POST",
@@ -1262,7 +1867,30 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/TypeWritingGeneralPreInputDTO",
+      "properties" : {
+        "input" : {
+          "type" : "string",
+          "description" : "文件结构：文本内容"
+        },
+        "ks" : {
+          "type" : "string",
+          "description" : "科室名称，如：骨科、中医科等"
+        },
+        "mod" : {
+          "type" : "string",
+          "description" : "模式：cf 查房、cy 出院记录、zs 主诉"
+        },
+        "topN" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "取数数量，默认为10"
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/biz_gateway/inpatient_record_emr/type_history/by_example",
     "method" : "POST",
@@ -1318,7 +1946,28 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/TypeWritingHistoryQueryInputDTO",
+      "properties" : {
+        "disease" : {
+          "type" : "array",
+          "description" : "疾病名称，默认为空字串，可不提供",
+          "items" : {
+            "type" : "string"
+          }
+        },
+        "ks" : {
+          "type" : "string",
+          "description" : "科室名称，如：骨科、中医科等"
+        },
+        "zs" : {
+          "type" : "string",
+          "description" : "文件结构：主诉"
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/biz_gateway/inpatient_record_emr/type_history_pre/by_example",
     "method" : "POST",
@@ -1374,7 +2023,37 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/TypeWritingHistoryPreInputDTO",
+      "properties" : {
+        "input" : {
+          "type" : "string",
+          "description" : "文件结构：现病史"
+        },
+        "ks" : {
+          "type" : "string",
+          "description" : "科室名称，如：骨科、中医科等"
+        },
+        "list" : {
+          "type" : "array",
+          "description" : "基于主诉候选集合",
+          "items" : {
+            "type" : "string"
+          }
+        },
+        "mod" : {
+          "type" : "string",
+          "description" : "模式：cf"
+        },
+        "topN" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "取数数量，默认为10"
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/biz_gateway/inpatient_record_emr/type_pre/by_example",
     "method" : "POST",
@@ -1430,7 +2109,30 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/TypeWritingPreInputDTO",
+      "properties" : {
+        "ks" : {
+          "type" : "string",
+          "description" : "科室名称，如：骨科、中医科等"
+        },
+        "mod" : {
+          "type" : "string",
+          "description" : "模式：cf"
+        },
+        "topN" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "取数数量，默认为10"
+        },
+        "zs" : {
+          "type" : "string",
+          "description" : "文件结构：主诉"
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/biz_gateway/ipt/consultation/consult_operate/cancel/by_example",
     "method" : "POST",
@@ -1486,7 +2188,62 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/ConsultationOperateCancelInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区ID"
+        },
+        "hospitalAreaIds" : {
+          "type" : "object",
+          "description" : "院区IDS,key为soid的索引,value为对应的ID集"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,如果非医院，也可传入集团ID"
+        },
+        "inpConsultApplyId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "住院会诊申请标识"
+        },
+        "ipAddress" : {
+          "type" : "string"
+        },
+        "modifiedBy" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "修改人员"
+        },
+        "modifiedByNo" : {
+          "type" : "string",
+          "description" : "修改人员工号"
+        },
+        "orderId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "文字医嘱id"
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,读取使用此属性,写入操作使用hospitalSOID,保证至少一个有值",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      },
+      "required" : [ "inpConsultApplyId" ],
+      "tenancyFields" : [ "hospitalAreaId", "hospitalAreaIds", "hospitalSOID", "soid" ]
+    }
   }, {
     "path" : "/api/v1/biz_gateway/ipt/data_set_structured_data/query/by_example",
     "method" : "POST",
@@ -1542,7 +2299,22 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/BizGatewayInputDTOV2«InpatientEmrSetStructuredDataQueryDTO»",
+      "properties" : {
+        "Request" : {
+          "type" : "object",
+          "description" : "参数名称：住院业务网关标准入参格式Request"
+        },
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v1/biz_gateway/ipt/inpatient_emr/structured_data/query",
     "method" : "POST",
@@ -1598,7 +2370,22 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/BizGatewayInputDTOV2«InpEmrStructuredDataQueryInputDTO»",
+      "properties" : {
+        "Request" : {
+          "type" : "object",
+          "description" : "参数名称：住院业务网关标准入参格式Request"
+        },
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v1/biz_gateway/ipt/inpatient_emr_set/seal/by_encounter_id",
     "method" : "POST",
@@ -1654,7 +2441,22 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/BizGatewayInputDTOV2«InpEmrSealingInputSaveDTO»",
+      "properties" : {
+        "Request" : {
+          "type" : "object",
+          "description" : "参数名称：住院业务网关标准入参格式Request"
+        },
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v1/biz_gateway/ipt/inpatient_record_emr/desensitise/query",
     "method" : "POST",
@@ -1710,7 +2512,22 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/BizGatewayInputDTOV2«InpEmrDesensitiseQueryInputDTO»",
+      "properties" : {
+        "Request" : {
+          "type" : "object",
+          "description" : "参数名称：住院业务网关标准入参格式Request"
+        },
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v1/biz_gateway/ipt/inpatient_record_emr/emr_access_auth/query/by_example",
     "method" : "POST",
@@ -1766,7 +2583,22 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/BizGatewayInputDTOV2«InpEmrAccessAuthQueryInputDTO»",
+      "properties" : {
+        "Request" : {
+          "type" : "object",
+          "description" : "参数名称：住院业务网关标准入参格式Request"
+        },
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v1/biz_gateway/ipt/inpatient_record_emr/inp_emr_set/info/query/by_encounter_id",
     "method" : "POST",
@@ -1822,7 +2654,22 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/BizGatewayInputDTOV2«InpEmrSetDetailQueryInputDTO»",
+      "properties" : {
+        "Request" : {
+          "type" : "object",
+          "description" : "参数名称：住院业务网关标准入参格式Request"
+        },
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v1/biz_gateway/ipt/inpatient_record_emr/inpatient_set/add",
     "method" : "POST",
@@ -1878,7 +2725,22 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/BizGatewayInputDTOV2«InpEmrSetInputDTO»",
+      "properties" : {
+        "Request" : {
+          "type" : "object",
+          "description" : "参数名称：住院业务网关标准入参格式Request"
+        },
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v1/biz_gateway/ipt/inpatient_record_emr/mobile_inspection_date_list/by_encounter_id",
     "method" : "POST",
@@ -1934,7 +2796,24 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/InpMobileInspectionDateListGetInputDTO",
+      "properties" : {
+        "encounterId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "就诊标识"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "医院id"
+        }
+      },
+      "tenancyFields" : [ "hospitalSOID" ]
+    }
   }, {
     "path" : "/api/v1/biz_gateway/ipt/inpatient_record_emr/mobile_inspection_record/by_encounter_id",
     "method" : "POST",
@@ -1990,7 +2869,44 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/InpMobileInspectionRecordGetInputDTO",
+      "properties" : {
+        "encounterId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "就诊标识"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "医院id"
+        },
+        "inspectionDetailTypeCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "记录类型编码（Long类型），1：拍照， 2：语音, 3：视频, 默认所有"
+        },
+        "recordingEndAt" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "记录结束时间"
+        },
+        "recordingStartAt" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "记录开始时间"
+        },
+        "sortTypeCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "排序方式（1: 正序， 2: 倒序， 默认正序（旧->新，小->大））"
+        }
+      },
+      "tenancyFields" : [ "hospitalSOID" ]
+    }
   }, {
     "path" : "/api/v1/biz_gateway/ipt/inpatient_record_emr/patient_ca_data/rewrite",
     "method" : "POST",
@@ -2046,7 +2962,22 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/BizGatewayInputDTOV2«InpEmrPatientCaInputDTO»",
+      "properties" : {
+        "Request" : {
+          "type" : "object",
+          "description" : "参数名称：住院业务网关标准入参格式Request"
+        },
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v1/biz_gateway/ipt/inpatient_record_emr/section_content/by_encounter_id",
     "method" : "POST",
@@ -2102,7 +3033,91 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/InpatientEmrInfoQueryInputDTO",
+      "properties" : {
+        "admissionNumber" : {
+          "type" : "string"
+        },
+        "archiveStatus" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "createdAtEnd" : {
+          "type" : "string",
+          "format" : "date-time"
+        },
+        "createdAtStart" : {
+          "type" : "string",
+          "format" : "date-time"
+        },
+        "encounterExtId" : {
+          "type" : "string"
+        },
+        "encounterId" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "encounterIds" : {
+          "type" : "array",
+          "description" : "就诊标识集合",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "host" : {
+          "type" : "string"
+        },
+        "inpEmrClassId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称：病历分类标识\n 说明：无 \n 默认值：无"
+        },
+        "inpMrtMonitorIds" : {
+          "type" : "array",
+          "description" : "监控类型",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "inpatEmrSetIds" : {
+          "type" : "array",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "inpatEncRegSeqNo" : {
+          "type" : "string",
+          "description" : "住院就诊登记流水号"
+        },
+        "inpatientMonitorId" : {
+          "type" : "array",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "patientExtId" : {
+          "type" : "string"
+        },
+        "queryFlag" : {
+          "type" : "boolean",
+          "description" : "病程是否连续（true 不连续 其他连续）默认连续"
+        },
+        "queryTypeCodes" : {
+          "type" : "array",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      },
+      "tenancyFields" : [ "hospitalSOID" ]
+    }
   }, {
     "path" : "/api/v1/biz_gateway/ipt/inpatient_record_emr/structured_content/by_encounter_id",
     "method" : "POST",
@@ -2158,7 +3173,22 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/BizGatewayInputDTOV2«InpatientEmrStructuredContentQueryInputDTO»",
+      "properties" : {
+        "Request" : {
+          "type" : "object",
+          "description" : "参数名称：住院业务网关标准入参格式Request"
+        },
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v1/biz_gateway/ipt/inpatient_record_emr/type_writing/by_example",
     "method" : "POST",
@@ -2214,7 +3244,41 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/TypeWritingQueryInputDTO",
+      "properties" : {
+        "ctx" : {
+          "type" : "string",
+          "description" : "已输入文本，长度小于 800，默认为空字串"
+        },
+        "ksdm" : {
+          "type" : "string",
+          "description" : "科室名称，如：骨科、中医科等，默认为急诊科"
+        },
+        "mode" : {
+          "type" : "string",
+          "description" : "0 为拼音联想，1 为句子联想，2 为词语联想"
+        },
+        "pos" : {
+          "type" : "string",
+          "description" : "光标在传入文本中的位置，默认为句尾"
+        },
+        "py" : {
+          "type" : "string",
+          "description" : "拼音文本，默认为空字串"
+        },
+        "uid" : {
+          "type" : "string",
+          "description" : "住院医生编码，默认为空字串，可不提供"
+        },
+        "wjjg" : {
+          "type" : "string",
+          "description" : "文件结构，如：主诉、现病史等，默认为现病史"
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/biz_gateway/ipt/record_emr/current_emr/query/by_example",
     "method" : "POST",
@@ -2270,7 +3334,44 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/CurrentEmrSetQueryInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "encRegSeqNo" : {
+          "type" : "string",
+          "description" : "参数名称：就诊登记流水号 对应60 encounterId"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区ID"
+        },
+        "hospitalAreaIds" : {
+          "type" : "object",
+          "description" : "院区IDS,key为soid的索引,value为对应的ID集"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,如果非医院，也可传入集团ID"
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,读取使用此属性,写入操作使用hospitalSOID,保证至少一个有值",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      },
+      "required" : [ "encRegSeqNo" ],
+      "tenancyFields" : [ "hospitalAreaId", "hospitalAreaIds", "hospitalSOID", "soid" ]
+    }
   }, {
     "path" : "/api/v1/biz_gateway/ipt/record_emr/emr/get/by_id",
     "method" : "POST",
@@ -2326,7 +3427,44 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/EmrSetGetInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "emrSetId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称：电子病历记录业务标识"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区ID"
+        },
+        "hospitalAreaIds" : {
+          "type" : "object",
+          "description" : "院区IDS,key为soid的索引,value为对应的ID集"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,如果非医院，也可传入集团ID"
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,读取使用此属性,写入操作使用hospitalSOID,保证至少一个有值",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      },
+      "tenancyFields" : [ "hospitalAreaId", "hospitalAreaIds", "hospitalSOID", "soid" ]
+    }
   }, {
     "path" : "/api/v1/biz_gateway/ipt/record_emr/emr_content/get/by_id",
     "method" : "POST",
@@ -2382,7 +3520,44 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/EmrContentGetInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "emrSetId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称：电子病历记录业务标识"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区ID"
+        },
+        "hospitalAreaIds" : {
+          "type" : "object",
+          "description" : "院区IDS,key为soid的索引,value为对应的ID集"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,如果非医院，也可传入集团ID"
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,读取使用此属性,写入操作使用hospitalSOID,保证至少一个有值",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      },
+      "tenancyFields" : [ "hospitalAreaId", "hospitalAreaIds", "hospitalSOID", "soid" ]
+    }
   }, {
     "path" : "/api/v1/biz_gateway/ipt/record_emr/emr_image/get/by_id",
     "method" : "POST",
@@ -2438,7 +3613,44 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/EmrSetGetInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "emrSetId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称：电子病历记录业务标识"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区ID"
+        },
+        "hospitalAreaIds" : {
+          "type" : "object",
+          "description" : "院区IDS,key为soid的索引,value为对应的ID集"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,如果非医院，也可传入集团ID"
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,读取使用此属性,写入操作使用hospitalSOID,保证至少一个有值",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      },
+      "tenancyFields" : [ "hospitalAreaId", "hospitalAreaIds", "hospitalSOID", "soid" ]
+    }
   }, {
     "path" : "/api/v1/biz_gateway/ipt/record_emr/history_emr/query/by_example",
     "method" : "POST",
@@ -2494,7 +3706,74 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/HistoryEmrSetQueryInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "encRegSeqNo" : {
+          "type" : "string",
+          "description" : "参数名称：就诊登记流水号 对应60 encounterId  \n 说明：去除该就诊的病历记录"
+        },
+        "endDate" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "参数名称：结束日期\n 说明：默认半年内 \n 默认值：无"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区ID"
+        },
+        "hospitalAreaIds" : {
+          "type" : "object",
+          "description" : "院区IDS,key为soid的索引,value为对应的ID集"
+        },
+        "pageNo" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "当前页数，从0开始"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "每页大小，默认100"
+        },
+        "pageType" : {
+          "type" : "string",
+          "description" : "是否需要分页,默认值是分页"
+        },
+        "patientId" : {
+          "type" : "string",
+          "description" : "参数名称：HIS 患者ID，对应60的bizRoleId\n 说明：必填 \n 默认值：无"
+        },
+        "queryNullCols" : {
+          "type" : "array",
+          "description" : "传入需要查询null值的属性",
+          "items" : {
+            "type" : "string"
+          }
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "startDate" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "参数名称：起始日期\n 说明：默认半年内 \n 默认值：无"
+        }
+      },
+      "required" : [ "patientId", "soid" ],
+      "tenancyFields" : [ "hospitalAreaId", "hospitalAreaIds", "soid" ]
+    }
   }, {
     "path" : "/api/v2/biz_gateway/inpatient_record_emr/critical_value/rewrite/save",
     "method" : "POST",
@@ -2550,7 +3829,22 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/BizGatewayInputDTOV2«InpEmrCriticalValueGwInputDTO»",
+      "properties" : {
+        "Request" : {
+          "type" : "object",
+          "description" : "参数名称：住院业务网关标准入参格式Request"
+        },
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v2/biz_gateway/inpatient_record_emr/discharged_summary/by_encounter_id",
     "method" : "POST",
@@ -2606,7 +3900,22 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/BizGatewayInputDTOV2«InpatientEmrInfoQueryInputDTO»",
+      "properties" : {
+        "Request" : {
+          "type" : "object",
+          "description" : "参数名称：住院业务网关标准入参格式Request"
+        },
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v2/biz_gateway/inpatient_record_emr/emr_class_set_pdf/by_dept_id",
     "method" : "POST",
@@ -2662,7 +3971,22 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/BizGatewayInputDTOV2«InpatientInfoQueryInputDTO»",
+      "properties" : {
+        "Request" : {
+          "type" : "object",
+          "description" : "参数名称：住院业务网关标准入参格式Request"
+        },
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v2/biz_gateway/inpatient_record_emr/emr_consult/applysreceive_by_example",
     "method" : "POST",
@@ -2718,7 +4042,22 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/BizGatewayInputDTOV2«InpatientConsultInvitedListQueryInputDTO»",
+      "properties" : {
+        "Request" : {
+          "type" : "object",
+          "description" : "参数名称：住院业务网关标准入参格式Request"
+        },
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v2/biz_gateway/inpatient_record_emr/emr_consult/get_content/by_id",
     "method" : "POST",
@@ -2774,7 +4113,22 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/BizGatewayInputDTOV2«InpatientConsultContentInputDTO»",
+      "properties" : {
+        "Request" : {
+          "type" : "object",
+          "description" : "参数名称：住院业务网关标准入参格式Request"
+        },
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v2/biz_gateway/inpatient_record_emr/emr_consult/query",
     "method" : "POST",
@@ -2830,7 +4184,22 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/BizGatewayInputDTOV2«ConsultApplyInputDTO»",
+      "properties" : {
+        "Request" : {
+          "type" : "object",
+          "description" : "参数名称：住院业务网关标准入参格式Request"
+        },
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v2/biz_gateway/inpatient_record_emr/emr_set/by_id",
     "method" : "POST",
@@ -2886,7 +4255,22 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/BizGatewayInputDTOV2«InpatientEmrInfoQueryInputDTO»",
+      "properties" : {
+        "Request" : {
+          "type" : "object",
+          "description" : "参数名称：住院业务网关标准入参格式Request"
+        },
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v2/biz_gateway/inpatient_record_emr/emr_set/query/by_example",
     "method" : "POST",
@@ -2942,7 +4326,22 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/BizGatewayInputDTOV2«InpEmrSetQueryInputDTO»",
+      "properties" : {
+        "Request" : {
+          "type" : "object",
+          "description" : "参数名称：住院业务网关标准入参格式Request"
+        },
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v2/biz_gateway/inpatient_record_emr/emr_set_html/query",
     "method" : "POST",
@@ -2998,7 +4397,22 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/BizGatewayInputDTOV2«InpEmrSetHtmlQueryInputDTO»",
+      "properties" : {
+        "Request" : {
+          "type" : "object",
+          "description" : "参数名称：住院业务网关标准入参格式Request"
+        },
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v2/biz_gateway/inpatient_record_emr/emr_set_list/query/by_encounter_id",
     "method" : "POST",
@@ -3054,7 +4468,22 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/BizGatewayInputDTOV2«InpatientEmrInfoQueryInputDTO»",
+      "properties" : {
+        "Request" : {
+          "type" : "object",
+          "description" : "参数名称：住院业务网关标准入参格式Request"
+        },
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v2/biz_gateway/inpatient_record_emr/emr_set_qc_info/rewrite/by_id",
     "method" : "POST",
@@ -3110,7 +4539,22 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/BizGatewayInputDTOV2«InpatientEmrQcInfoQueryInputDTO»",
+      "properties" : {
+        "Request" : {
+          "type" : "object",
+          "description" : "参数名称：住院业务网关标准入参格式Request"
+        },
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v2/biz_gateway/inpatient_record_emr/inpatient_emr_set/pdf/query",
     "method" : "POST",
@@ -3166,7 +4610,22 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/BizGatewayInputDTOV2«InpatientEmrInfoQueryInputDTO»",
+      "properties" : {
+        "Request" : {
+          "type" : "object",
+          "description" : "参数名称：住院业务网关标准入参格式Request"
+        },
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v2/biz_gateway/inpatient_record_emr/inpatient_info/by_person_id",
     "method" : "POST",
@@ -3222,7 +4681,22 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/BizGatewayInputDTOV2«InpatientInfoQueryInputDTO»",
+      "properties" : {
+        "Request" : {
+          "type" : "object",
+          "description" : "参数名称：住院业务网关标准入参格式Request"
+        },
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v2/biz_gateway/inpatient_record_emr/medical_insurance/by_encounter_id",
     "method" : "POST",
@@ -3278,7 +4752,22 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/BizGatewayInputDTOV2«InpatientEmrInfoQueryInputDTO»",
+      "properties" : {
+        "Request" : {
+          "type" : "object",
+          "description" : "参数名称：住院业务网关标准入参格式Request"
+        },
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v2/biz_gateway/inpatient_record_emr/other_info/insert",
     "method" : "POST",
@@ -3334,7 +4823,22 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/BizGatewayInputDTOV2«InpatientEmrOtherInfoInsertInputDTO»",
+      "properties" : {
+        "Request" : {
+          "type" : "object",
+          "description" : "参数名称：住院业务网关标准入参格式Request"
+        },
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v2/biz_gateway/inpatient_record_emr/patient_ca_record/save",
     "method" : "POST",
@@ -3390,7 +4894,22 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/BizGatewayInputDTOV2«InpEmrPatCaRecordGwInputDTO»",
+      "properties" : {
+        "Request" : {
+          "type" : "object",
+          "description" : "参数名称：住院业务网关标准入参格式Request"
+        },
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v2/biz_gateway/inpatient_record_emr/phrase_import",
     "method" : "POST",
@@ -3446,7 +4965,22 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/BizGatewayInputDTOV2«InpPhraseImportGateInputDTO»",
+      "properties" : {
+        "Request" : {
+          "type" : "object",
+          "description" : "参数名称：住院业务网关标准入参格式Request"
+        },
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v2/biz_gateway/inpatient_record_emr/vte_risk_assessment_course/create",
     "method" : "POST",
@@ -3502,7 +5036,22 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/BizGatewayInputDTOV2«InpEmrVteRiskCourseGwInputDTO»",
+      "properties" : {
+        "Request" : {
+          "type" : "object",
+          "description" : "参数名称：住院业务网关标准入参格式Request"
+        },
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v2/biz_gateway/ipt/inpatient_record_emr/section_content/by_encounter_id",
     "method" : "POST",
@@ -3558,7 +5107,22 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/BizGatewayInputDTOV2«InpatientEmrInfoQueryInputDTO»",
+      "properties" : {
+        "Request" : {
+          "type" : "object",
+          "description" : "参数名称：住院业务网关标准入参格式Request"
+        },
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   }, {
     "path" : "/api/v2/biz_gateway/ipt/inpatient_record_emr/section_content/by_ids",
     "method" : "POST",
@@ -3614,9 +5178,24 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/BizGatewayInputDTOV2«InpatientEmrInfoQueryInputDTO»",
+      "properties" : {
+        "Request" : {
+          "type" : "object",
+          "description" : "参数名称：住院业务网关标准入参格式Request"
+        },
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   } ],
   "group" : "winning-ias-biz-gateway-emr",
   "sourceUrl" : "/v2/api-docs?group=winning-ias-biz-gateway-emr",
-  "contentHash" : "29b686ca7cffed2b"
+  "contentHash" : "9d7f19d90b207275"
 }

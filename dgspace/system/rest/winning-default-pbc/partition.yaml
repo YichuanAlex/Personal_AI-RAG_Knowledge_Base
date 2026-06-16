@@ -1,0 +1,10 @@
+apiVersion: agentrt.rest-partition/v1
+code: winning-default-pbc
+regFrom: winning-default-pbc
+instanceSerials: [18]
+gatewayPrefix: ""
+swaggerPath: /v2/api-docs
+summary: ""
+enabled: false
+consulServices:
+  - winning-saas-console-center

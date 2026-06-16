@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.rest.model.RestOperation;
 import com.winning.ihs.agentrt.rest.model.RestParameter;
+import com.winning.ihs.agentrt.rest.model.RestRequestBody;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -100,7 +101,9 @@ public final class RestCatalogLoader {
                         str(m.get("description")),
                         tagList(m.get("tags")),
                         sourceUrl,
-                        paramList(m.get("parameters"))));
+                        paramList(m.get("parameters")),
+                        requestBodyOf(m.get("requestBody")),
+                        str(m.get("canonicalKey")).isBlank() ? null : str(m.get("canonicalKey"))));
             }
         } catch (Exception e) {
             log.warn("Skip catalog file {}: {}", catalogFile, e.getMessage());
@@ -126,6 +129,40 @@ public final class RestCatalogLoader {
                     str(m.get("description"))));
         }
         return List.copyOf(params);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static RestRequestBody requestBodyOf(Object raw) {
+        if (!(raw instanceof Map<?, ?> m) || m.isEmpty()) {
+            return null;
+        }
+        Map<String, Object> properties = m.get("properties") instanceof Map<?, ?> props
+                ? (Map<String, Object>) props : Map.of();
+        List<String> required = stringList(m.get("required"));
+        List<String> tenancy = stringList(m.get("tenancyFields"));
+        Map<String, Object> example = m.get("example") instanceof Map<?, ?> ex
+                ? (Map<String, Object>) ex : Map.of();
+        return new RestRequestBody(
+                str(m.get("name")),
+                str(m.get("schemaRef")).isBlank() ? null : str(m.get("schemaRef")),
+                properties,
+                required,
+                tenancy,
+                example);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static List<String> stringList(Object raw) {
+        if (!(raw instanceof List<?> list)) {
+            return List.of();
+        }
+        List<String> out = new ArrayList<>();
+        for (Object o : list) {
+            if (o != null) {
+                out.add(String.valueOf(o));
+            }
+        }
+        return List.copyOf(out);
     }
 
     @SuppressWarnings("unchecked")

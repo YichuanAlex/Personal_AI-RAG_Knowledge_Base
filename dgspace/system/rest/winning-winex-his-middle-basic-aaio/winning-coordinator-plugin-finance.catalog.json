@@ -1,4 +1,5 @@
 {
+  "catalogVersion" : 2,
   "swagger" : "2.0",
   "info" : {
     "description" : "Api文档",
@@ -13,5 +14,5 @@
   "operations" : [ ],
   "group" : "winning-coordinator-plugin-finance",
   "sourceUrl" : "/v2/api-docs?group=winning-coordinator-plugin-finance",
-  "contentHash" : "085f9d3a2ae747f4"
+  "contentHash" : "c84cedb8ec292e73"
 }

@@ -1,7 +1,7 @@
 apiVersion: agentrt.rest-partition/v1
 code: winning-winex-ipt-ward-pbc
 regFrom: winning-winex-ipt-ward-pbc
-instanceSerials: [156, 251]
+instanceSerials: [156, 251, 1010561, 1012700, 1025094]
 gatewayPrefix: "/inpatient-encounter"
 gatewayPrefixes:
   - /inpatient-encounter

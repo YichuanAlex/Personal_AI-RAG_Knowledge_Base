@@ -33,6 +33,7 @@ public class RestToolService {
     private final Map<String, List<RestToolInfo>> toolsByPartition = new ConcurrentHashMap<>();
     private final Map<String, RestPartitionSearchIndex> searchIndexByPartition = new ConcurrentHashMap<>();
     private final Map<String, RestOperation> operationByKey = new ConcurrentHashMap<>();
+    private final Map<String, String> aliasToCanonical = new ConcurrentHashMap<>();
     private final Map<String, Integer> estimatedCountByPartition = new ConcurrentHashMap<>();
     private final Map<String, RestCircuitBreaker> circuitBreakers = new ConcurrentHashMap<>();
     private volatile boolean catalogPresent;
@@ -74,6 +75,7 @@ public class RestToolService {
         toolsByPartition.clear();
         searchIndexByPartition.clear();
         operationByKey.clear();
+        aliasToCanonical.clear();
         estimatedCountByPartition.clear();
         circuitBreakers.clear();
         estimatedToolCount = -1;
@@ -141,13 +143,15 @@ public class RestToolService {
 
     public Optional<RestToolInfo> findTool(String toolKey) {
         ensurePartitionIndexed(findPartitionForKey(toolKey));
-        RestOperation op = operationByKey.get(toolKey);
+        String resolved = aliasToCanonical.getOrDefault(toolKey, toolKey);
+        RestOperation op = operationByKey.get(resolved);
         return op == null ? Optional.empty() : Optional.of(RestSearchIndex.toToolInfo(op));
     }
 
     public Optional<RestOperation> findOperation(String toolKey) {
         ensurePartitionIndexed(findPartitionForKey(toolKey));
-        return Optional.ofNullable(operationByKey.get(toolKey));
+        String resolved = aliasToCanonical.getOrDefault(toolKey, toolKey);
+        return Optional.ofNullable(operationByKey.get(resolved));
     }
 
     public String help(String toolKey) {
@@ -208,12 +212,13 @@ public class RestToolService {
         if (parsed == null) {
             return "Error: Invalid rest tool_key format. Expected {partition}__{group}__{operationId}";
         }
+        String resolvedKey = aliasToCanonical.getOrDefault(toolKey, toolKey);
         RestCircuitBreaker breaker = circuitBreaker(parsed.partitionCode());
         if (!breaker.allowCall()) {
             return "Error: " + breaker.getFailureMessage();
         }
         ensurePartitionIndexed(parsed.partitionCode());
-        RestOperation op = operationByKey.get(toolKey);
+        RestOperation op = operationByKey.get(resolvedKey);
         if (op == null) {
             return "Error: Rest tool '" + toolKey + "' not found. Use tool_search or rest_search first.";
         }
@@ -233,7 +238,7 @@ public class RestToolService {
             } else {
                 breaker.recordSuccess();
             }
-            return result;
+            return RestCallResponseAdvisor.advise(result, op, args);
         } catch (Exception e) {
             breaker.recordFailure();
             log.error("rest_call failed {}: {}", toolKey, e.getMessage());
@@ -326,16 +331,26 @@ public class RestToolService {
             searchIndexByPartition.put(partitionCode, RestPartitionSearchIndex.build(List.of()));
             return;
         }
-        List<RestOperation> ops = RestCatalogLoader.loadPartitionCatalog(AgentRTProp.INSTANCE, partitionCode);
+        List<RestOperation> rawOps = RestCatalogLoader.loadPartitionCatalog(AgentRTProp.INSTANCE, partitionCode);
+        List<RestOperation> ops = RestOperationCanonicalizer.dedupe(rawOps);
+        Map<String, String> aliases = RestOperationCanonicalizer.aliasMap(rawOps);
+        aliasToCanonical.putAll(aliases);
         List<RestToolInfo> tools = new ArrayList<>();
         for (RestOperation op : ops) {
             RestToolInfo info = RestSearchIndex.toToolInfo(op);
             tools.add(info);
             operationByKey.put(info.toolKey(), op);
         }
+        for (Map.Entry<String, String> alias : aliases.entrySet()) {
+            RestOperation canonical = operationByKey.get(alias.getValue());
+            if (canonical != null) {
+                operationByKey.put(alias.getKey(), canonical);
+            }
+        }
         toolsByPartition.put(partitionCode, List.copyOf(tools));
         searchIndexByPartition.put(partitionCode, RestPartitionSearchIndex.build(tools));
-        log.info("Indexed rest partition {}: {} operations", partitionCode, tools.size());
+        log.info("Indexed rest partition {}: {} canonical operations ({} aliases)",
+                partitionCode, tools.size(), aliases.size());
     }
 
     private String findPartitionForKey(String toolKey) {

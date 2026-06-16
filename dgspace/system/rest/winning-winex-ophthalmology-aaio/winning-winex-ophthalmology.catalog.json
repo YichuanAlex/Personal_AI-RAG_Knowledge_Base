@@ -1,4 +1,5 @@
 {
+  "catalogVersion" : 2,
   "swagger" : "2.0",
   "info" : {
     "description" : "Api文档",
@@ -113,7 +114,63 @@
       "required" : true,
       "type" : "object",
       "description" : "inputAO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputAO",
+      "schemaRef" : "#/definitions/EdtEmrHistoryInputAO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "endDate" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "结束时间"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "机构标识"
+        },
+        "omrn" : {
+          "type" : "string",
+          "description" : "门诊病历号"
+        },
+        "pageNo" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "当前页数，从0开始"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "每页大小，默认100"
+        },
+        "pageType" : {
+          "type" : "string",
+          "description" : "是否需要分页,默认值是分页"
+        },
+        "personId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "个人标识"
+        },
+        "queryNullCols" : {
+          "type" : "array",
+          "description" : "传入需要查询null值的属性",
+          "items" : {
+            "type" : "string"
+          }
+        },
+        "startDate" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "开始时间"
+        }
+      },
+      "tenancyFields" : [ "hospitalSOID" ]
+    }
   }, {
     "path" : "/api/v1/app_ophthalmology/cornea_label/save",
     "method" : "POST",
@@ -169,7 +226,29 @@
       "required" : true,
       "type" : "object",
       "description" : "ophthCorneaLabelRecordAO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "ophthCorneaLabelRecordAO",
+      "schemaRef" : "#/definitions/OphthCorneaLabelRecordAO",
+      "properties" : {
+        "encounterId" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "personId" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "recordList" : {
+          "type" : "array"
+        }
+      },
+      "tenancyFields" : [ "hospitalSOID" ]
+    }
   }, {
     "path" : "/api/v1/app_ophthalmology/data_element/query/by_example",
     "method" : "POST",
@@ -225,7 +304,48 @@
       "required" : true,
       "type" : "object",
       "description" : "inputAO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputAO",
+      "schemaRef" : "#/definitions/QueryElementInputAO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "医院标识"
+        },
+        "keyWords" : {
+          "type" : "string",
+          "description" : "查询关键字"
+        },
+        "pageNo" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "当前页数，从0开始"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "每页大小，默认100"
+        },
+        "pageType" : {
+          "type" : "string",
+          "description" : "是否需要分页,默认值是分页"
+        },
+        "queryNullCols" : {
+          "type" : "array",
+          "description" : "传入需要查询null值的属性",
+          "items" : {
+            "type" : "string"
+          }
+        }
+      },
+      "tenancyFields" : [ "hospitalSOID" ]
+    }
   }, {
     "path" : "/api/v1/app_ophthalmology/employee/query",
     "method" : "POST",
@@ -281,7 +401,46 @@
       "required" : true,
       "type" : "object",
       "description" : "inputAO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputAO",
+      "schemaRef" : "#/definitions/QueryEmployeeInoutAO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "keyword" : {
+          "type" : "string"
+        },
+        "pageNo" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "当前页数，从0开始"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "每页大小，默认100"
+        },
+        "pageType" : {
+          "type" : "string",
+          "description" : "是否需要分页,默认值是分页"
+        },
+        "queryNullCols" : {
+          "type" : "array",
+          "description" : "传入需要查询null值的属性",
+          "items" : {
+            "type" : "string"
+          }
+        }
+      },
+      "tenancyFields" : [ "hospitalSOID" ]
+    }
   }, {
     "path" : "/api/v1/app_ophthalmology/emr_data/query/by_example",
     "method" : "POST",
@@ -337,7 +496,48 @@
       "required" : true,
       "type" : "object",
       "description" : "inputAO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputAO",
+      "schemaRef" : "#/definitions/EdtEmrContentInputAO",
+      "properties" : {
+        "emrEditorTypeCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称：病历编辑器类型"
+        },
+        "emrId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称：病历记录标识\n 说明：非必填 \n 默认值：无"
+        },
+        "emrSetId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称：电子病历记录业务标识\n 说明：必填 \n 默认值：无"
+        },
+        "emrTypeCode" : {
+          "type" : "string",
+          "description" : "参数名称：病历标识 门诊138138;住院256002"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称：机构代码"
+        },
+        "submitBy" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称：提交人"
+        },
+        "submitByDesc" : {
+          "type" : "string",
+          "description" : "参数名称：提交人姓名"
+        }
+      },
+      "required" : [ "emrSetId" ],
+      "tenancyFields" : [ "hospitalSOID" ]
+    }
   }, {
     "path" : "/api/v1/app_ophthalmology/emr_history/query/by_example",
     "method" : "POST",
@@ -393,7 +593,63 @@
       "required" : true,
       "type" : "object",
       "description" : "inputAO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputAO",
+      "schemaRef" : "#/definitions/EdtEmrHistoryInputAO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "endDate" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "结束时间"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "机构标识"
+        },
+        "omrn" : {
+          "type" : "string",
+          "description" : "门诊病历号"
+        },
+        "pageNo" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "当前页数，从0开始"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "每页大小，默认100"
+        },
+        "pageType" : {
+          "type" : "string",
+          "description" : "是否需要分页,默认值是分页"
+        },
+        "personId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "个人标识"
+        },
+        "queryNullCols" : {
+          "type" : "array",
+          "description" : "传入需要查询null值的属性",
+          "items" : {
+            "type" : "string"
+          }
+        },
+        "startDate" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "开始时间"
+        }
+      },
+      "tenancyFields" : [ "hospitalSOID" ]
+    }
   }, {
     "path" : "/api/v1/app_ophthalmology/emr_struct_data/query/by_example",
     "method" : "POST",
@@ -449,7 +705,33 @@
       "required" : true,
       "type" : "object",
       "description" : "inputAO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputAO",
+      "schemaRef" : "#/definitions/EmrStructDataInputAO",
+      "properties" : {
+        "conceptId" : {
+          "type" : "array",
+          "description" : "概念标识",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "emrIdList" : {
+          "type" : "array",
+          "description" : "病历标识",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "机构号"
+        }
+      },
+      "tenancyFields" : [ "hospitalSOID" ]
+    }
   }, {
     "path" : "/api/v1/app_ophthalmology/gateway/ophth/query",
     "method" : "POST",
@@ -505,7 +787,44 @@
       "required" : true,
       "type" : "object",
       "description" : "ophthExamDataInputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "ophthExamDataInputDTO",
+      "schemaRef" : "#/definitions/OphthExamDataInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "encounterId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "就诊标识"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区ID"
+        },
+        "hospitalAreaIds" : {
+          "type" : "object",
+          "description" : "院区IDS,key为soid的索引,value为对应的ID集"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,如果非医院，也可传入集团ID"
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,读取使用此属性,写入操作使用hospitalSOID,保证至少一个有值",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      },
+      "tenancyFields" : [ "hospitalAreaId", "hospitalAreaIds", "hospitalSOID", "soid" ]
+    }
   }, {
     "path" : "/api/v1/app_ophthalmology/glasses_info/query",
     "method" : "POST",
@@ -561,7 +880,24 @@
       "required" : true,
       "type" : "object",
       "description" : "inputAO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputAO",
+      "schemaRef" : "#/definitions/GlassesInfoInputAO",
+      "properties" : {
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "机构号"
+        },
+        "omrn" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "门诊病历号"
+        }
+      },
+      "tenancyFields" : [ "hospitalSOID" ]
+    }
   }, {
     "path" : "/api/v1/app_ophthalmology/gonio_label/save",
     "method" : "POST",
@@ -617,7 +953,29 @@
       "required" : true,
       "type" : "object",
       "description" : "ophthGonioLabelRecordInputAO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "ophthGonioLabelRecordInputAO",
+      "schemaRef" : "#/definitions/OphthGonioLabelRecordInputAO",
+      "properties" : {
+        "encounterId" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "personId" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "recordList" : {
+          "type" : "array"
+        }
+      },
+      "tenancyFields" : [ "hospitalSOID" ]
+    }
   }, {
     "path" : "/api/v1/app_ophthalmology/inp_emr_data/query/by_example",
     "method" : "POST",
@@ -673,7 +1031,48 @@
       "required" : true,
       "type" : "object",
       "description" : "inputAO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputAO",
+      "schemaRef" : "#/definitions/EdtEmrContentInputAO",
+      "properties" : {
+        "emrEditorTypeCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称：病历编辑器类型"
+        },
+        "emrId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称：病历记录标识\n 说明：非必填 \n 默认值：无"
+        },
+        "emrSetId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称：电子病历记录业务标识\n 说明：必填 \n 默认值：无"
+        },
+        "emrTypeCode" : {
+          "type" : "string",
+          "description" : "参数名称：病历标识 门诊138138;住院256002"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称：机构代码"
+        },
+        "submitBy" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称：提交人"
+        },
+        "submitByDesc" : {
+          "type" : "string",
+          "description" : "参数名称：提交人姓名"
+        }
+      },
+      "required" : [ "emrSetId" ],
+      "tenancyFields" : [ "hospitalSOID" ]
+    }
   }, {
     "path" : "/api/v1/app_ophthalmology/inp_emr_history/query/by_example",
     "method" : "POST",
@@ -729,7 +1128,63 @@
       "required" : true,
       "type" : "object",
       "description" : "inputAO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputAO",
+      "schemaRef" : "#/definitions/EdtEmrHistoryInputAO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "endDate" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "结束时间"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "机构标识"
+        },
+        "omrn" : {
+          "type" : "string",
+          "description" : "门诊病历号"
+        },
+        "pageNo" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "当前页数，从0开始"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "每页大小，默认100"
+        },
+        "pageType" : {
+          "type" : "string",
+          "description" : "是否需要分页,默认值是分页"
+        },
+        "personId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "个人标识"
+        },
+        "queryNullCols" : {
+          "type" : "array",
+          "description" : "传入需要查询null值的属性",
+          "items" : {
+            "type" : "string"
+          }
+        },
+        "startDate" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "开始时间"
+        }
+      },
+      "tenancyFields" : [ "hospitalSOID" ]
+    }
   }, {
     "path" : "/api/v1/app_ophthalmology/inspection_item_record/workload_statistics/query",
     "method" : "POST",
@@ -785,7 +1240,60 @@
       "required" : true,
       "type" : "object",
       "description" : "ophthWorkloadStatisticsInputAO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "ophthWorkloadStatisticsInputAO",
+      "schemaRef" : "#/definitions/OphthWorkloadStatisticsInputAO",
+      "properties" : {
+        "endDate" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "结束时间"
+        },
+        "examItemNo" : {
+          "type" : "string",
+          "description" : "检查项目"
+        },
+        "execUser" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "检查人"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "医院SOID"
+        },
+        "inputData" : {
+          "type" : "string",
+          "description" : "输入框"
+        },
+        "pageNo" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "当前页数，从0开始"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "每页大小，默认100"
+        },
+        "sortField" : {
+          "type" : "string",
+          "description" : "排序字段：examItemNo-检查项目名称，execUser-检查人，execDate-检查时间"
+        },
+        "sortOrder" : {
+          "type" : "string",
+          "description" : "排序方式：asc-升序，desc-降序"
+        },
+        "startDate" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "开始时间"
+        }
+      },
+      "tenancyFields" : [ "hospitalSOID" ]
+    }
   }, {
     "path" : "/api/v1/app_ophthalmology/inspection_record/workload_statistics/query",
     "method" : "POST",
@@ -841,7 +1349,60 @@
       "required" : true,
       "type" : "object",
       "description" : "ophthWorkloadStatisticsInputAO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "ophthWorkloadStatisticsInputAO",
+      "schemaRef" : "#/definitions/OphthWorkloadStatisticsInputAO",
+      "properties" : {
+        "endDate" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "结束时间"
+        },
+        "examItemNo" : {
+          "type" : "string",
+          "description" : "检查项目"
+        },
+        "execUser" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "检查人"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "医院SOID"
+        },
+        "inputData" : {
+          "type" : "string",
+          "description" : "输入框"
+        },
+        "pageNo" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "当前页数，从0开始"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "每页大小，默认100"
+        },
+        "sortField" : {
+          "type" : "string",
+          "description" : "排序字段：examItemNo-检查项目名称，execUser-检查人，execDate-检查时间"
+        },
+        "sortOrder" : {
+          "type" : "string",
+          "description" : "排序方式：asc-升序，desc-降序"
+        },
+        "startDate" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "开始时间"
+        }
+      },
+      "tenancyFields" : [ "hospitalSOID" ]
+    }
   }, {
     "path" : "/api/v1/app_ophthalmology/mdm/category/query",
     "method" : "POST",
@@ -897,7 +1458,63 @@
       "required" : true,
       "type" : "object",
       "description" : "inspectionItemsCategoryInputAO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inspectionItemsCategoryInputAO",
+      "schemaRef" : "#/definitions/InspectionItemsCategoryInputAO",
+      "properties" : {
+        "childList" : {
+          "type" : "array",
+          "description" : "子节点"
+        },
+        "displayName" : {
+          "type" : "string",
+          "description" : "显示名称"
+        },
+        "enabledFlag" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "启用标志"
+        },
+        "extractRule" : {
+          "type" : "string",
+          "description" : "解析规则"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "机构标识"
+        },
+        "indicatorRange" : {
+          "type" : "string",
+          "description" : "指标值域"
+        },
+        "indicatorRule" : {
+          "type" : "string",
+          "description" : "指标规则"
+        },
+        "levelNo" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "层级编号"
+        },
+        "ophthExamConfigId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "主键id"
+        },
+        "pacsElementNo" : {
+          "type" : "string",
+          "description" : "pacs元素编码"
+        },
+        "seqNo" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "排序序号"
+        }
+      },
+      "tenancyFields" : [ "hospitalSOID" ]
+    }
   }, {
     "path" : "/api/v1/app_ophthalmology/mdm/category_tree/query",
     "method" : "POST",
@@ -953,7 +1570,63 @@
       "required" : true,
       "type" : "object",
       "description" : "inspectionItemsCategoryInputAO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inspectionItemsCategoryInputAO",
+      "schemaRef" : "#/definitions/InspectionItemsCategoryInputAO",
+      "properties" : {
+        "childList" : {
+          "type" : "array",
+          "description" : "子节点"
+        },
+        "displayName" : {
+          "type" : "string",
+          "description" : "显示名称"
+        },
+        "enabledFlag" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "启用标志"
+        },
+        "extractRule" : {
+          "type" : "string",
+          "description" : "解析规则"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "机构标识"
+        },
+        "indicatorRange" : {
+          "type" : "string",
+          "description" : "指标值域"
+        },
+        "indicatorRule" : {
+          "type" : "string",
+          "description" : "指标规则"
+        },
+        "levelNo" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "层级编号"
+        },
+        "ophthExamConfigId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "主键id"
+        },
+        "pacsElementNo" : {
+          "type" : "string",
+          "description" : "pacs元素编码"
+        },
+        "seqNo" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "排序序号"
+        }
+      },
+      "tenancyFields" : [ "hospitalSOID" ]
+    }
   }, {
     "path" : "/api/v1/app_ophthalmology/mdm/employee_info/list/query",
     "method" : "POST",
@@ -1009,7 +1682,48 @@
       "required" : true,
       "type" : "object",
       "description" : "inutAo"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inutAo",
+      "schemaRef" : "#/definitions/EmpListInputAO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "所属机构号"
+        },
+        "keyword" : {
+          "type" : "string",
+          "description" : "关键字"
+        },
+        "pageNo" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "当前页数，从0开始"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "每页大小，默认100"
+        },
+        "pageType" : {
+          "type" : "string",
+          "description" : "是否需要分页,默认值是分页"
+        },
+        "queryNullCols" : {
+          "type" : "array",
+          "description" : "传入需要查询null值的属性",
+          "items" : {
+            "type" : "string"
+          }
+        }
+      },
+      "tenancyFields" : [ "hospitalSOID" ]
+    }
   }, {
     "path" : "/api/v1/app_ophthalmology/mdm/enabled_flag/update",
     "method" : "POST",
@@ -1065,7 +1779,63 @@
       "required" : true,
       "type" : "object",
       "description" : "inspectionItemsCategoryInputAO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inspectionItemsCategoryInputAO",
+      "schemaRef" : "#/definitions/InspectionItemsCategoryInputAO",
+      "properties" : {
+        "childList" : {
+          "type" : "array",
+          "description" : "子节点"
+        },
+        "displayName" : {
+          "type" : "string",
+          "description" : "显示名称"
+        },
+        "enabledFlag" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "启用标志"
+        },
+        "extractRule" : {
+          "type" : "string",
+          "description" : "解析规则"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "机构标识"
+        },
+        "indicatorRange" : {
+          "type" : "string",
+          "description" : "指标值域"
+        },
+        "indicatorRule" : {
+          "type" : "string",
+          "description" : "指标规则"
+        },
+        "levelNo" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "层级编号"
+        },
+        "ophthExamConfigId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "主键id"
+        },
+        "pacsElementNo" : {
+          "type" : "string",
+          "description" : "pacs元素编码"
+        },
+        "seqNo" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "排序序号"
+        }
+      },
+      "tenancyFields" : [ "hospitalSOID" ]
+    }
   }, {
     "path" : "/api/v1/app_ophthalmology/mdm/items/query",
     "method" : "POST",
@@ -1121,7 +1891,63 @@
       "required" : true,
       "type" : "object",
       "description" : "inspectionItemsCategoryInputAO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inspectionItemsCategoryInputAO",
+      "schemaRef" : "#/definitions/InspectionItemsCategoryInputAO",
+      "properties" : {
+        "childList" : {
+          "type" : "array",
+          "description" : "子节点"
+        },
+        "displayName" : {
+          "type" : "string",
+          "description" : "显示名称"
+        },
+        "enabledFlag" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "启用标志"
+        },
+        "extractRule" : {
+          "type" : "string",
+          "description" : "解析规则"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "机构标识"
+        },
+        "indicatorRange" : {
+          "type" : "string",
+          "description" : "指标值域"
+        },
+        "indicatorRule" : {
+          "type" : "string",
+          "description" : "指标规则"
+        },
+        "levelNo" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "层级编号"
+        },
+        "ophthExamConfigId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "主键id"
+        },
+        "pacsElementNo" : {
+          "type" : "string",
+          "description" : "pacs元素编码"
+        },
+        "seqNo" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "排序序号"
+        }
+      },
+      "tenancyFields" : [ "hospitalSOID" ]
+    }
   }, {
     "path" : "/api/v1/app_ophthalmology/mdm/items/update",
     "method" : "POST",
@@ -1177,7 +2003,63 @@
       "required" : true,
       "type" : "object",
       "description" : "inspectionItemsCategoryInputAO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inspectionItemsCategoryInputAO",
+      "schemaRef" : "#/definitions/InspectionItemsCategoryInputAO",
+      "properties" : {
+        "childList" : {
+          "type" : "array",
+          "description" : "子节点"
+        },
+        "displayName" : {
+          "type" : "string",
+          "description" : "显示名称"
+        },
+        "enabledFlag" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "启用标志"
+        },
+        "extractRule" : {
+          "type" : "string",
+          "description" : "解析规则"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "机构标识"
+        },
+        "indicatorRange" : {
+          "type" : "string",
+          "description" : "指标值域"
+        },
+        "indicatorRule" : {
+          "type" : "string",
+          "description" : "指标规则"
+        },
+        "levelNo" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "层级编号"
+        },
+        "ophthExamConfigId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "主键id"
+        },
+        "pacsElementNo" : {
+          "type" : "string",
+          "description" : "pacs元素编码"
+        },
+        "seqNo" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "排序序号"
+        }
+      },
+      "tenancyFields" : [ "hospitalSOID" ]
+    }
   }, {
     "path" : "/api/v1/app_ophthalmology/mdm/ophthalmology_exam_template/enabled_flag/update",
     "method" : "POST",
@@ -1233,7 +2115,65 @@
       "required" : true,
       "type" : "object",
       "description" : "ophthalmologyExamTemplateAO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "ophthalmologyExamTemplateAO",
+      "schemaRef" : "#/definitions/OphthalmologyExamTemplateAO",
+      "properties" : {
+        "createdBy" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "创建人员标识"
+        },
+        "enabledFlag" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "启用标志"
+        },
+        "examItemList" : {
+          "type" : "array",
+          "description" : "检查项目集合"
+        },
+        "modifiedAt" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "修改时间"
+        },
+        "ophthExamTemplateId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "眼科检查模板标识"
+        },
+        "scopeDeptIdSet" : {
+          "type" : "string",
+          "description" : "适用科室集合"
+        },
+        "scopeDeptList" : {
+          "type" : "array"
+        },
+        "scopeEmployeeIdSet" : {
+          "type" : "string",
+          "description" : "适用员工标识集合"
+        },
+        "scopeEmployeeList" : {
+          "type" : "array",
+          "description" : "适用员工出集合"
+        },
+        "scopeTypeCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "适用范围代码"
+        },
+        "scopeTypeDesc" : {
+          "type" : "string",
+          "description" : "适用范围描述"
+        },
+        "templateName" : {
+          "type" : "string",
+          "description" : "模板名称"
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/app_ophthalmology/mdm/ophthalmology_exam_template/list/query",
     "method" : "POST",
@@ -1289,7 +2229,18 @@
       "required" : true,
       "type" : "object",
       "description" : "inutAo"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inutAo",
+      "schemaRef" : "#/definitions/QueryOphthalmologyExamTemplateListInutAO",
+      "properties" : {
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64"
+        }
+      },
+      "tenancyFields" : [ "hospitalSOID" ]
+    }
   }, {
     "path" : "/api/v1/app_ophthalmology/mdm/ophthalmology_exam_template/save",
     "method" : "POST",
@@ -1345,7 +2296,65 @@
       "required" : true,
       "type" : "object",
       "description" : "inutAo"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inutAo",
+      "schemaRef" : "#/definitions/OphthalmologyExamTemplateAO",
+      "properties" : {
+        "createdBy" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "创建人员标识"
+        },
+        "enabledFlag" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "启用标志"
+        },
+        "examItemList" : {
+          "type" : "array",
+          "description" : "检查项目集合"
+        },
+        "modifiedAt" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "修改时间"
+        },
+        "ophthExamTemplateId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "眼科检查模板标识"
+        },
+        "scopeDeptIdSet" : {
+          "type" : "string",
+          "description" : "适用科室集合"
+        },
+        "scopeDeptList" : {
+          "type" : "array"
+        },
+        "scopeEmployeeIdSet" : {
+          "type" : "string",
+          "description" : "适用员工标识集合"
+        },
+        "scopeEmployeeList" : {
+          "type" : "array",
+          "description" : "适用员工出集合"
+        },
+        "scopeTypeCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "适用范围代码"
+        },
+        "scopeTypeDesc" : {
+          "type" : "string",
+          "description" : "适用范围描述"
+        },
+        "templateName" : {
+          "type" : "string",
+          "description" : "模板名称"
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/app_ophthalmology/mdm/organization/list/query",
     "method" : "POST",
@@ -1401,7 +2410,48 @@
       "required" : true,
       "type" : "object",
       "description" : "inutAo"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inutAo",
+      "schemaRef" : "#/definitions/QueryOrganizationListInputAO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "机构号"
+        },
+        "keyword" : {
+          "type" : "string",
+          "description" : "关键字"
+        },
+        "pageNo" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "当前页数，从0开始"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "每页大小，默认100"
+        },
+        "pageType" : {
+          "type" : "string",
+          "description" : "是否需要分页,默认值是分页"
+        },
+        "queryNullCols" : {
+          "type" : "array",
+          "description" : "传入需要查询null值的属性",
+          "items" : {
+            "type" : "string"
+          }
+        }
+      },
+      "tenancyFields" : [ "hospitalSOID" ]
+    }
   }, {
     "path" : "/api/v1/app_ophthalmology/mdm/param/query",
     "method" : "POST",
@@ -1457,7 +2507,25 @@
       "required" : true,
       "type" : "object",
       "description" : "inputAO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputAO",
+      "schemaRef" : "#/definitions/OphthParamInputAO",
+      "properties" : {
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "paramIds" : {
+          "type" : "array",
+          "description" : "参数集合",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      },
+      "tenancyFields" : [ "hospitalSOID" ]
+    }
   }, {
     "path" : "/api/v1/app_ophthalmology/mdm/seq_no/update",
     "method" : "POST",
@@ -1513,7 +2581,16 @@
       "required" : true,
       "type" : "object",
       "description" : "inspectionSeqNoInputAO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inspectionSeqNoInputAO",
+      "schemaRef" : "#/definitions/InspectionSeqNoInputAO",
+      "properties" : {
+        "inspectionItemsCategoryList" : {
+          "type" : "array"
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/app_ophthalmology/medch_report_file_preview",
     "method" : "GET",
@@ -1625,7 +2702,41 @@
       "required" : true,
       "type" : "object",
       "description" : "inputAO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputAO",
+      "schemaRef" : "#/definitions/OphthMedtechReportInputAO",
+      "properties" : {
+        "encounterId" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "endAt" : {
+          "type" : "string",
+          "format" : "date-time"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "omrn" : {
+          "type" : "string"
+        },
+        "ophthMedtechReportId" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "personId" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "startAt" : {
+          "type" : "string",
+          "format" : "date-time"
+        }
+      },
+      "tenancyFields" : [ "hospitalSOID" ]
+    }
   }, {
     "path" : "/api/v1/app_ophthalmology/medtech_report_ext/query/by_example",
     "method" : "POST",
@@ -1681,7 +2792,41 @@
       "required" : true,
       "type" : "object",
       "description" : "inputAO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputAO",
+      "schemaRef" : "#/definitions/OphthMedtechReportInputAO",
+      "properties" : {
+        "encounterId" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "endAt" : {
+          "type" : "string",
+          "format" : "date-time"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "omrn" : {
+          "type" : "string"
+        },
+        "ophthMedtechReportId" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "personId" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "startAt" : {
+          "type" : "string",
+          "format" : "date-time"
+        }
+      },
+      "tenancyFields" : [ "hospitalSOID" ]
+    }
   }, {
     "path" : "/api/v1/app_ophthalmology/movement_label/query",
     "method" : "POST",
@@ -1737,7 +2882,25 @@
       "required" : true,
       "type" : "object",
       "description" : "ophthMovementLabelRecordInputAO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "ophthMovementLabelRecordInputAO",
+      "schemaRef" : "#/definitions/OphthMovementLabelRecordInputAO",
+      "properties" : {
+        "encounterId" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "recordInfoList" : {
+          "type" : "array"
+        }
+      },
+      "tenancyFields" : [ "hospitalSOID" ]
+    }
   }, {
     "path" : "/api/v1/app_ophthalmology/movement_label/save",
     "method" : "POST",
@@ -1793,7 +2956,25 @@
       "required" : true,
       "type" : "object",
       "description" : "ophthMovementLabelRecordInputAO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "ophthMovementLabelRecordInputAO",
+      "schemaRef" : "#/definitions/OphthMovementLabelRecordInputAO",
+      "properties" : {
+        "encounterId" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "recordInfoList" : {
+          "type" : "array"
+        }
+      },
+      "tenancyFields" : [ "hospitalSOID" ]
+    }
   }, {
     "path" : "/api/v1/app_ophthalmology/ophthalmology_exam_template/query/by_example",
     "method" : "POST",
@@ -1849,7 +3030,29 @@
       "required" : true,
       "type" : "object",
       "description" : "inutAo"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inutAo",
+      "schemaRef" : "#/definitions/QueryOphthalmologyExamTemplateInutAO",
+      "properties" : {
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "医院soid"
+        },
+        "itemId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "科室标识"
+        },
+        "scopeTypeCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "科室标识 256527:个人/256526:科室"
+        }
+      },
+      "tenancyFields" : [ "hospitalSOID" ]
+    }
   }, {
     "path" : "/api/v1/app_ophthalmology/ophthalmology_spec_exam/history_query",
     "method" : "POST",
@@ -1905,7 +3108,29 @@
       "required" : true,
       "type" : "object",
       "description" : "inputAO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputAO",
+      "schemaRef" : "#/definitions/OphthExamHistoryInputAO",
+      "properties" : {
+        "encounterId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "当前就诊标识"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "医院SOID"
+        },
+        "personId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "患者标识"
+        }
+      },
+      "tenancyFields" : [ "hospitalSOID" ]
+    }
   }, {
     "path" : "/api/v1/app_ophthalmology/ophthalmology_spec_exam/optometric_medical_record/save",
     "method" : "POST",
@@ -1961,7 +3186,41 @@
       "required" : true,
       "type" : "object",
       "description" : "ophthMedtechReportInputAO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "ophthMedtechReportInputAO",
+      "schemaRef" : "#/definitions/OphthMedtechReportInputAO",
+      "properties" : {
+        "encounterId" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "endAt" : {
+          "type" : "string",
+          "format" : "date-time"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "omrn" : {
+          "type" : "string"
+        },
+        "ophthMedtechReportId" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "personId" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "startAt" : {
+          "type" : "string",
+          "format" : "date-time"
+        }
+      },
+      "tenancyFields" : [ "hospitalSOID" ]
+    }
   }, {
     "path" : "/api/v1/app_ophthalmology/ophthalmology_spec_exam/patient_history_info/query",
     "method" : "POST",
@@ -2017,7 +3276,43 @@
       "required" : true,
       "type" : "object",
       "description" : "encounterInfoCommonInputAO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "encounterInfoCommonInputAO",
+      "schemaRef" : "#/definitions/EncounterInfoCommonInputAO",
+      "properties" : {
+        "filterKeyword" : {
+          "type" : "string",
+          "description" : "过滤查询关键字 [门诊号，姓名，就诊号]"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "机构标识"
+        },
+        "ophthExamCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "眼科检查项目代码"
+        },
+        "personId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "患者标识"
+        },
+        "scheduledBeginDate" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "就诊日期"
+        },
+        "scheduledEndDate" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "就诊结束日期"
+        }
+      },
+      "tenancyFields" : [ "hospitalSOID" ]
+    }
   }, {
     "path" : "/api/v1/app_ophthalmology/ophthalmology_spec_exam/query",
     "method" : "POST",
@@ -2073,7 +3368,24 @@
       "required" : true,
       "type" : "object",
       "description" : "ophthExamRecordInputAO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "ophthExamRecordInputAO",
+      "schemaRef" : "#/definitions/OphthExamRecordInputAO",
+      "properties" : {
+        "encounterId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "患者就诊标识"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "医院SOID"
+        }
+      },
+      "tenancyFields" : [ "hospitalSOID" ]
+    }
   }, {
     "path" : "/api/v1/app_ophthalmology/ophthalmology_spec_exam/save",
     "method" : "POST",
@@ -2129,7 +3441,32 @@
       "required" : true,
       "type" : "object",
       "description" : "ophthExamRecordListInputAO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "ophthExamRecordListInputAO",
+      "schemaRef" : "#/definitions/OphthExamRecordListInputAO",
+      "properties" : {
+        "encounterId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "患者就诊标识"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "医院SOID"
+        },
+        "personId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "患者标识"
+        },
+        "recordList" : {
+          "type" : "array"
+        }
+      },
+      "tenancyFields" : [ "hospitalSOID" ]
+    }
   }, {
     "path" : "/api/v1/app_ophthalmology/ophthalmology_spec_exam/tendency_chart_info/query",
     "method" : "POST",
@@ -2185,7 +3522,43 @@
       "required" : true,
       "type" : "object",
       "description" : "encounterInfoCommonInputAO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "encounterInfoCommonInputAO",
+      "schemaRef" : "#/definitions/EncounterInfoCommonInputAO",
+      "properties" : {
+        "filterKeyword" : {
+          "type" : "string",
+          "description" : "过滤查询关键字 [门诊号，姓名，就诊号]"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "机构标识"
+        },
+        "ophthExamCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "眼科检查项目代码"
+        },
+        "personId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "患者标识"
+        },
+        "scheduledBeginDate" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "就诊日期"
+        },
+        "scheduledEndDate" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "就诊结束日期"
+        }
+      },
+      "tenancyFields" : [ "hospitalSOID" ]
+    }
   }, {
     "path" : "/api/v1/app_ophthalmology/ophthalmology_spec_exam_sync/save",
     "method" : "POST",
@@ -2241,7 +3614,33 @@
       "required" : true,
       "type" : "object",
       "description" : "ophthSpecExamSyncInputAO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "ophthSpecExamSyncInputAO",
+      "schemaRef" : "#/definitions/OphthSpecExamSyncInputAO",
+      "properties" : {
+        "encounterId" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "omrn" : {
+          "type" : "string"
+        },
+        "operatorId" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "personId" : {
+          "type" : "integer",
+          "format" : "int64"
+        }
+      },
+      "tenancyFields" : [ "hospitalSOID" ]
+    }
   }, {
     "path" : "/api/v1/app_ophthalmology/ophthalmology_surgery/delete",
     "method" : "POST",
@@ -2297,7 +3696,19 @@
       "required" : true,
       "type" : "object",
       "description" : "inputAO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputAO",
+      "schemaRef" : "#/definitions/DelSurgeryInputAO",
+      "properties" : {
+        "ophthSurgeryHistoryIdList" : {
+          "type" : "array",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/app_ophthalmology/ophthalmology_surgery/query",
     "method" : "POST",
@@ -2353,7 +3764,29 @@
       "required" : true,
       "type" : "object",
       "description" : "inputAO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputAO",
+      "schemaRef" : "#/definitions/PersonFileCommonInputAO",
+      "properties" : {
+        "encounterId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "患者就诊标识"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "机构标识"
+        },
+        "personId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "个人信息标识"
+        }
+      },
+      "tenancyFields" : [ "hospitalSOID" ]
+    }
   }, {
     "path" : "/api/v1/app_ophthalmology/ophthalmology_surgery/save",
     "method" : "POST",
@@ -2409,7 +3842,25 @@
       "required" : true,
       "type" : "object",
       "description" : "inputAO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputAO",
+      "schemaRef" : "#/definitions/SaveSurgeryInputAO",
+      "properties" : {
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "ophthSurgeryList" : {
+          "type" : "array"
+        },
+        "personId" : {
+          "type" : "integer",
+          "format" : "int64"
+        }
+      },
+      "tenancyFields" : [ "hospitalSOID" ]
+    }
   }, {
     "path" : "/api/v1/app_ophthalmology/ophthalmology_surgery_name/query",
     "method" : "POST",
@@ -2465,7 +3916,41 @@
       "required" : true,
       "type" : "object",
       "description" : "inputAO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputAO",
+      "schemaRef" : "#/definitions/QuerySurgeryNameInputAO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "keyword" : {
+          "type" : "string"
+        },
+        "pageNo" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "当前页数，从0开始"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "每页大小，默认100"
+        },
+        "pageType" : {
+          "type" : "string",
+          "description" : "是否需要分页,默认值是分页"
+        },
+        "queryNullCols" : {
+          "type" : "array",
+          "description" : "传入需要查询null值的属性",
+          "items" : {
+            "type" : "string"
+          }
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/app_ophthalmology/person_enc_info/query",
     "method" : "POST",
@@ -2521,7 +4006,33 @@
       "required" : true,
       "type" : "object",
       "description" : "scanEncounterInfoInputAO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "scanEncounterInfoInputAO",
+      "schemaRef" : "#/definitions/QueryScanEncounterInfoInputAO",
+      "properties" : {
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "机构标识"
+        },
+        "identityId" : {
+          "type" : "string",
+          "description" : "身份标识"
+        },
+        "scheduledBeginDate" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "就诊日期"
+        },
+        "scheduledEndDate" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "就诊结束日期"
+        }
+      },
+      "tenancyFields" : [ "hospitalSOID" ]
+    }
   }, {
     "path" : "/api/v1/app_ophthalmology/retina_label/save",
     "method" : "POST",
@@ -2577,7 +4088,56 @@
       "required" : true,
       "type" : "object",
       "description" : "ophthRetinaLabelRecordInputAO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "ophthRetinaLabelRecordInputAO",
+      "schemaRef" : "#/definitions/OphthRetinaLabelRecordInputAO",
+      "properties" : {
+        "bloodFlag" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "encounterId" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "eyeSideCode" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "hiatusCode" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "hyperplasiaFlag" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "modificationCode" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "ophthLabel" : {
+          "type" : "string"
+        },
+        "ophthLabelPath" : {
+          "type" : "string"
+        },
+        "personId" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "tearFlag" : {
+          "type" : "integer",
+          "format" : "int64"
+        }
+      },
+      "tenancyFields" : [ "hospitalSOID" ]
+    }
   }, {
     "path" : "/api/v1/app_ophthalmology/spec/enc_eye_history/query",
     "method" : "POST",
@@ -2633,7 +4193,29 @@
       "required" : true,
       "type" : "object",
       "description" : "personFileCommonInputAO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "personFileCommonInputAO",
+      "schemaRef" : "#/definitions/PersonFileCommonInputAO",
+      "properties" : {
+        "encounterId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "患者就诊标识"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "机构标识"
+        },
+        "personId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "个人信息标识"
+        }
+      },
+      "tenancyFields" : [ "hospitalSOID" ]
+    }
   }, {
     "path" : "/api/v1/app_ophthalmology/spec/enc_eye_history/save",
     "method" : "POST",
@@ -2689,7 +4271,25 @@
       "required" : true,
       "type" : "object",
       "description" : "savePersonFileEyeHistoryInputAO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "savePersonFileEyeHistoryInputAO",
+      "schemaRef" : "#/definitions/SavePersonFileEyeHistoryInputAO",
+      "properties" : {
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "personFileEyeHistoryList" : {
+          "type" : "array"
+        },
+        "personId" : {
+          "type" : "integer",
+          "format" : "int64"
+        }
+      },
+      "tenancyFields" : [ "hospitalSOID" ]
+    }
   }, {
     "path" : "/api/v1/app_ophthalmology/spec/enc_info/query",
     "method" : "POST",
@@ -2745,7 +4345,43 @@
       "required" : true,
       "type" : "object",
       "description" : "encounterInfoCommonInputAO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "encounterInfoCommonInputAO",
+      "schemaRef" : "#/definitions/EncounterInfoCommonInputAO",
+      "properties" : {
+        "filterKeyword" : {
+          "type" : "string",
+          "description" : "过滤查询关键字 [门诊号，姓名，就诊号]"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "机构标识"
+        },
+        "ophthExamCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "眼科检查项目代码"
+        },
+        "personId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "患者标识"
+        },
+        "scheduledBeginDate" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "就诊日期"
+        },
+        "scheduledEndDate" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "就诊结束日期"
+        }
+      },
+      "tenancyFields" : [ "hospitalSOID" ]
+    }
   }, {
     "path" : "/api/v1/app_ophthalmology/spec/person_file/query",
     "method" : "POST",
@@ -2801,7 +4437,29 @@
       "required" : true,
       "type" : "object",
       "description" : "personFileCommonInputAO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "personFileCommonInputAO",
+      "schemaRef" : "#/definitions/PersonFileCommonInputAO",
+      "properties" : {
+        "encounterId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "患者就诊标识"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "机构标识"
+        },
+        "personId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "个人信息标识"
+        }
+      },
+      "tenancyFields" : [ "hospitalSOID" ]
+    }
   }, {
     "path" : "/api/v1/app_ophthalmology/specPlat/equip_data/enabled_flag",
     "method" : "POST",
@@ -2857,7 +4515,97 @@
       "required" : true,
       "type" : "object",
       "description" : "ophthEquipDataConfigInputAO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "ophthEquipDataConfigInputAO",
+      "schemaRef" : "#/definitions/OphthEquipDataConfigInputAO",
+      "properties" : {
+        "createdAt" : {
+          "type" : "string",
+          "format" : "date-time"
+        },
+        "createdBy" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "enabledFlag" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "启用标志"
+        },
+        "equipLocation" : {
+          "type" : "string",
+          "description" : "设备位置"
+        },
+        "equipModelCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "设备型号代码"
+        },
+        "equipModelDesc" : {
+          "type" : "string",
+          "description" : "设备型号名称"
+        },
+        "equipNo" : {
+          "type" : "string",
+          "description" : "设备编码"
+        },
+        "equipTypeCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "设备类型代码"
+        },
+        "equipTypeDesc" : {
+          "type" : "string",
+          "description" : "设备类型名称"
+        },
+        "examItemName" : {
+          "type" : "string",
+          "description" : "对应医嘱名称"
+        },
+        "extractionFormatCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "提取格式代码"
+        },
+        "extractionFormatDesc" : {
+          "type" : "string",
+          "description" : "提取格式名称"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "isDel" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "operatorBy" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "ophthEquipDataConfigId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "主键"
+        },
+        "parseFlag" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "解析标志"
+        },
+        "protocolTypeCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "协议类型代码"
+        },
+        "protocolTypeDesc" : {
+          "type" : "string",
+          "description" : "协议类型名称"
+        }
+      },
+      "tenancyFields" : [ "hospitalSOID" ]
+    }
   }, {
     "path" : "/api/v1/app_ophthalmology/specPlat/equip_data/parse_flag",
     "method" : "POST",
@@ -2913,7 +4661,97 @@
       "required" : true,
       "type" : "object",
       "description" : "ophthEquipDataConfigInputAO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "ophthEquipDataConfigInputAO",
+      "schemaRef" : "#/definitions/OphthEquipDataConfigInputAO",
+      "properties" : {
+        "createdAt" : {
+          "type" : "string",
+          "format" : "date-time"
+        },
+        "createdBy" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "enabledFlag" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "启用标志"
+        },
+        "equipLocation" : {
+          "type" : "string",
+          "description" : "设备位置"
+        },
+        "equipModelCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "设备型号代码"
+        },
+        "equipModelDesc" : {
+          "type" : "string",
+          "description" : "设备型号名称"
+        },
+        "equipNo" : {
+          "type" : "string",
+          "description" : "设备编码"
+        },
+        "equipTypeCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "设备类型代码"
+        },
+        "equipTypeDesc" : {
+          "type" : "string",
+          "description" : "设备类型名称"
+        },
+        "examItemName" : {
+          "type" : "string",
+          "description" : "对应医嘱名称"
+        },
+        "extractionFormatCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "提取格式代码"
+        },
+        "extractionFormatDesc" : {
+          "type" : "string",
+          "description" : "提取格式名称"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "isDel" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "operatorBy" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "ophthEquipDataConfigId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "主键"
+        },
+        "parseFlag" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "解析标志"
+        },
+        "protocolTypeCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "协议类型代码"
+        },
+        "protocolTypeDesc" : {
+          "type" : "string",
+          "description" : "协议类型名称"
+        }
+      },
+      "tenancyFields" : [ "hospitalSOID" ]
+    }
   }, {
     "path" : "/api/v1/app_ophthalmology/specPlat/equip_data/query",
     "method" : "POST",
@@ -2969,7 +4807,97 @@
       "required" : true,
       "type" : "object",
       "description" : "ophthEquipDataConfigInputAO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "ophthEquipDataConfigInputAO",
+      "schemaRef" : "#/definitions/OphthEquipDataConfigInputAO",
+      "properties" : {
+        "createdAt" : {
+          "type" : "string",
+          "format" : "date-time"
+        },
+        "createdBy" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "enabledFlag" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "启用标志"
+        },
+        "equipLocation" : {
+          "type" : "string",
+          "description" : "设备位置"
+        },
+        "equipModelCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "设备型号代码"
+        },
+        "equipModelDesc" : {
+          "type" : "string",
+          "description" : "设备型号名称"
+        },
+        "equipNo" : {
+          "type" : "string",
+          "description" : "设备编码"
+        },
+        "equipTypeCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "设备类型代码"
+        },
+        "equipTypeDesc" : {
+          "type" : "string",
+          "description" : "设备类型名称"
+        },
+        "examItemName" : {
+          "type" : "string",
+          "description" : "对应医嘱名称"
+        },
+        "extractionFormatCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "提取格式代码"
+        },
+        "extractionFormatDesc" : {
+          "type" : "string",
+          "description" : "提取格式名称"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "isDel" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "operatorBy" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "ophthEquipDataConfigId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "主键"
+        },
+        "parseFlag" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "解析标志"
+        },
+        "protocolTypeCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "协议类型代码"
+        },
+        "protocolTypeDesc" : {
+          "type" : "string",
+          "description" : "协议类型名称"
+        }
+      },
+      "tenancyFields" : [ "hospitalSOID" ]
+    }
   }, {
     "path" : "/api/v1/app_ophthalmology/specPlat/equip_data/save",
     "method" : "POST",
@@ -3025,7 +4953,97 @@
       "required" : true,
       "type" : "object",
       "description" : "ophthEquipDataConfigInputAO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "ophthEquipDataConfigInputAO",
+      "schemaRef" : "#/definitions/OphthEquipDataConfigInputAO",
+      "properties" : {
+        "createdAt" : {
+          "type" : "string",
+          "format" : "date-time"
+        },
+        "createdBy" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "enabledFlag" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "启用标志"
+        },
+        "equipLocation" : {
+          "type" : "string",
+          "description" : "设备位置"
+        },
+        "equipModelCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "设备型号代码"
+        },
+        "equipModelDesc" : {
+          "type" : "string",
+          "description" : "设备型号名称"
+        },
+        "equipNo" : {
+          "type" : "string",
+          "description" : "设备编码"
+        },
+        "equipTypeCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "设备类型代码"
+        },
+        "equipTypeDesc" : {
+          "type" : "string",
+          "description" : "设备类型名称"
+        },
+        "examItemName" : {
+          "type" : "string",
+          "description" : "对应医嘱名称"
+        },
+        "extractionFormatCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "提取格式代码"
+        },
+        "extractionFormatDesc" : {
+          "type" : "string",
+          "description" : "提取格式名称"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "isDel" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "operatorBy" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "ophthEquipDataConfigId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "主键"
+        },
+        "parseFlag" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "解析标志"
+        },
+        "protocolTypeCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "协议类型代码"
+        },
+        "protocolTypeDesc" : {
+          "type" : "string",
+          "description" : "协议类型名称"
+        }
+      },
+      "tenancyFields" : [ "hospitalSOID" ]
+    }
   }, {
     "path" : "/api/v1/app_ophthalmology/specPlat/equip_data_record/query_by_image_uid",
     "method" : "POST",
@@ -3081,7 +5099,47 @@
       "required" : true,
       "type" : "object",
       "description" : "ophthEquipDataRecordInputAO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "ophthEquipDataRecordInputAO",
+      "schemaRef" : "#/definitions/OphthEquipDataRecordInputAO",
+      "properties" : {
+        "equipNo" : {
+          "type" : "string",
+          "description" : "设备编码"
+        },
+        "examContent" : {
+          "type" : "string",
+          "description" : "检查数据内容"
+        },
+        "fileUrl" : {
+          "type" : "string",
+          "description" : "文件地址"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "imageUid" : {
+          "type" : "string",
+          "description" : "图像编号"
+        },
+        "omrn" : {
+          "type" : "string",
+          "description" : "门诊病历号"
+        },
+        "ophthEquipDataRecordId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "主键id"
+        },
+        "studyUid" : {
+          "type" : "string",
+          "description" : "检查编号"
+        }
+      },
+      "tenancyFields" : [ "hospitalSOID" ]
+    }
   }, {
     "path" : "/api/v1/app_ophthalmology/specPlat/equip_data_record/query_by_omrn",
     "method" : "POST",
@@ -3137,7 +5195,47 @@
       "required" : true,
       "type" : "object",
       "description" : "ophthEquipDataRecordInputAO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "ophthEquipDataRecordInputAO",
+      "schemaRef" : "#/definitions/OphthEquipDataRecordInputAO",
+      "properties" : {
+        "equipNo" : {
+          "type" : "string",
+          "description" : "设备编码"
+        },
+        "examContent" : {
+          "type" : "string",
+          "description" : "检查数据内容"
+        },
+        "fileUrl" : {
+          "type" : "string",
+          "description" : "文件地址"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "imageUid" : {
+          "type" : "string",
+          "description" : "图像编号"
+        },
+        "omrn" : {
+          "type" : "string",
+          "description" : "门诊病历号"
+        },
+        "ophthEquipDataRecordId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "主键id"
+        },
+        "studyUid" : {
+          "type" : "string",
+          "description" : "检查编号"
+        }
+      },
+      "tenancyFields" : [ "hospitalSOID" ]
+    }
   }, {
     "path" : "/api/v1/app_ophthalmology/specPlat/equip_data_record/save",
     "method" : "POST",
@@ -3193,7 +5291,47 @@
       "required" : true,
       "type" : "object",
       "description" : "ophthEquipDataRecordInputAO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "ophthEquipDataRecordInputAO",
+      "schemaRef" : "#/definitions/OphthEquipDataRecordInputAO",
+      "properties" : {
+        "equipNo" : {
+          "type" : "string",
+          "description" : "设备编码"
+        },
+        "examContent" : {
+          "type" : "string",
+          "description" : "检查数据内容"
+        },
+        "fileUrl" : {
+          "type" : "string",
+          "description" : "文件地址"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "imageUid" : {
+          "type" : "string",
+          "description" : "图像编号"
+        },
+        "omrn" : {
+          "type" : "string",
+          "description" : "门诊病历号"
+        },
+        "ophthEquipDataRecordId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "主键id"
+        },
+        "studyUid" : {
+          "type" : "string",
+          "description" : "检查编号"
+        }
+      },
+      "tenancyFields" : [ "hospitalSOID" ]
+    }
   }, {
     "path" : "/api/v1/app_ophthalmology/value_set/query/by_example",
     "method" : "POST",
@@ -3249,7 +5387,42 @@
       "required" : true,
       "type" : "object",
       "description" : "queryValueSetInputAO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "queryValueSetInputAO",
+      "schemaRef" : "#/definitions/QueryValueSetInputAO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "conceptDomainId" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "pageNo" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "当前页数，从0开始"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "每页大小，默认100"
+        },
+        "pageType" : {
+          "type" : "string",
+          "description" : "是否需要分页,默认值是分页"
+        },
+        "queryNullCols" : {
+          "type" : "array",
+          "description" : "传入需要查询null值的属性",
+          "items" : {
+            "type" : "string"
+          }
+        }
+      }
+    }
   }, {
     "path" : "/ophth_pacs_data_transport",
     "method" : "POST",
@@ -3305,7 +5478,19 @@
       "required" : true,
       "type" : "object",
       "description" : "ophthPacsInputAO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "ophthPacsInputAO",
+      "schemaRef" : "#/definitions/OphthPacsInputDTO",
+      "properties" : {
+        "body" : {
+          "type" : "object"
+        },
+        "head" : {
+          "type" : "object"
+        }
+      }
+    }
   }, {
     "path" : "/ophth_pacs_data_transport_plat",
     "method" : "POST",
@@ -3361,9 +5546,24 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTOV2"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTOV2",
+      "schemaRef" : "#/definitions/BizGatewayInputDTOV2«OphthPacsDataBodyDTO»",
+      "properties" : {
+        "Request" : {
+          "type" : "object",
+          "description" : "参数名称：住院业务网关标准入参格式Request"
+        },
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        }
+      },
+      "required" : [ "Request" ]
+    }
   } ],
   "group" : "winning-winex-ophthalmology",
   "sourceUrl" : "/v2/api-docs?group=winning-winex-ophthalmology",
-  "contentHash" : "ca8b779fd3cb14b5"
+  "contentHash" : "c29d3c26e655ad64"
 }

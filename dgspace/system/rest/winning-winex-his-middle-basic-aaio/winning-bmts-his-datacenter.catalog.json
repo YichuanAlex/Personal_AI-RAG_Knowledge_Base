@@ -1,4 +1,5 @@
 {
+  "catalogVersion" : 2,
   "swagger" : "2.0",
   "info" : {
     "description" : "Api文档",
@@ -71,7 +72,53 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/BizOpPointVerifyInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "arrearsControlTimeCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "业务操作点控制场景代码"
+        },
+        "bizOpPointCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "业务操作点代码"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区ID"
+        },
+        "hospitalAreaIds" : {
+          "type" : "object",
+          "description" : "院区IDS,key为soid的索引,value为对应的ID集"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,如果非医院，也可传入集团ID"
+        },
+        "serviceNo" : {
+          "type" : "string",
+          "description" : "SQL编码"
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,读取使用此属性,写入操作使用hospitalSOID,保证至少一个有值",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      },
+      "tenancyFields" : [ "hospitalAreaId", "hospitalAreaIds", "hospitalSOID", "soid" ]
+    }
   }, {
     "path" : "/api/v1/his_error_log/save",
     "method" : "POST",
@@ -127,7 +174,102 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/HisErrorLogInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "billId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "账单标识"
+        },
+        "bizErrorPoint" : {
+          "type" : "string",
+          "description" : "业务错误埋点"
+        },
+        "createdAt" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "创建日期时间"
+        },
+        "createdBy" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "创建人员标识"
+        },
+        "encounterId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "就诊标识"
+        },
+        "errorContent" : {
+          "type" : "string",
+          "description" : "错误内容"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区ID"
+        },
+        "hospitalAreaIds" : {
+          "type" : "object",
+          "description" : "院区IDS,key为soid的索引,value为对应的ID集"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,如果非医院，也可传入集团ID"
+        },
+        "patientName" : {
+          "type" : "string",
+          "description" : "患者姓名"
+        },
+        "personId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "人员标识"
+        },
+        "requestBody" : {
+          "type" : "string",
+          "description" : "请求报文"
+        },
+        "requestUrl" : {
+          "type" : "string",
+          "description" : "请求地址"
+        },
+        "responseBody" : {
+          "type" : "string",
+          "description" : "响应报文"
+        },
+        "servicePurchOrderId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "订单标识"
+        },
+        "settlementId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "结算单标识"
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,读取使用此属性,写入操作使用hospitalSOID,保证至少一个有值",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "traceNo" : {
+          "type" : "string",
+          "description" : "链路跟踪"
+        }
+      },
+      "tenancyFields" : [ "hospitalAreaId", "hospitalAreaIds", "hospitalSOID", "soid" ]
+    }
   }, {
     "path" : "/api/v1/multi_query",
     "method" : "POST",
@@ -183,7 +325,42 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/DataCenterMultiQueryParamInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区ID"
+        },
+        "hospitalAreaIds" : {
+          "type" : "object",
+          "description" : "院区IDS,key为soid的索引,value为对应的ID集"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,如果非医院，也可传入集团ID"
+        },
+        "queryParamList" : {
+          "type" : "array"
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,读取使用此属性,写入操作使用hospitalSOID,保证至少一个有值",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      },
+      "tenancyFields" : [ "hospitalAreaId", "hospitalAreaIds", "hospitalSOID", "soid" ]
+    }
   }, {
     "path" : "/api/v1/page",
     "method" : "POST",
@@ -239,7 +416,83 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/DataCenterPageInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "autoMockFlag" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "base64ModeFlag" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "Base64模式标志（是-98175；否-98176，默认否）"
+        },
+        "countFlag" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "createdBy" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区ID"
+        },
+        "hospitalAreaIds" : {
+          "type" : "object",
+          "description" : "院区IDS,key为soid的索引,value为对应的ID集"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,如果非医院，也可传入集团ID"
+        },
+        "mockFlag" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "nameSpace" : {
+          "type" : "string"
+        },
+        "pageNo" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "当前页"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "页大小"
+        },
+        "queryParam" : {
+          "type" : "object"
+        },
+        "resultKeyCameCaseFlag" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "serviceNO" : {
+          "type" : "string"
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,读取使用此属性,写入操作使用hospitalSOID,保证至少一个有值",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      },
+      "tenancyFields" : [ "hospitalAreaId", "hospitalAreaIds", "hospitalSOID", "soid" ]
+    }
   }, {
     "path" : "/api/v1/query",
     "method" : "POST",
@@ -295,7 +548,73 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/DataCenterQueryParamInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "autoMockFlag" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "base64ModeFlag" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "Base64模式标志（是-98175；否-98176，默认否）"
+        },
+        "countFlag" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "createdBy" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区ID"
+        },
+        "hospitalAreaIds" : {
+          "type" : "object",
+          "description" : "院区IDS,key为soid的索引,value为对应的ID集"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,如果非医院，也可传入集团ID"
+        },
+        "mockFlag" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "nameSpace" : {
+          "type" : "string"
+        },
+        "queryParam" : {
+          "type" : "object"
+        },
+        "resultKeyCameCaseFlag" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "serviceNO" : {
+          "type" : "string"
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,读取使用此属性,写入操作使用hospitalSOID,保证至少一个有值",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      },
+      "tenancyFields" : [ "hospitalAreaId", "hospitalAreaIds", "hospitalSOID", "soid" ]
+    }
   }, {
     "path" : "/api/v1/sql_script_file/exists",
     "method" : "POST",
@@ -351,7 +670,43 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/SqlScriptFileExistsInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区ID"
+        },
+        "hospitalAreaIds" : {
+          "type" : "object",
+          "description" : "院区IDS,key为soid的索引,value为对应的ID集"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,如果非医院，也可传入集团ID"
+        },
+        "serviceNO" : {
+          "type" : "string",
+          "description" : "SQL编码"
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,读取使用此属性,写入操作使用hospitalSOID,保证至少一个有值",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      },
+      "tenancyFields" : [ "hospitalAreaId", "hospitalAreaIds", "hospitalSOID", "soid" ]
+    }
   }, {
     "path" : "/api/v1/sql_script_file/find",
     "method" : "POST",
@@ -407,9 +762,50 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/SqlScriptFileFindInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "countFlag" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "count查询标志（是-98175；否-98176） 默认：98176"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区ID"
+        },
+        "hospitalAreaIds" : {
+          "type" : "object",
+          "description" : "院区IDS,key为soid的索引,value为对应的ID集"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,如果非医院，也可传入集团ID"
+        },
+        "serviceNO" : {
+          "type" : "string",
+          "description" : "SQL编码"
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,读取使用此属性,写入操作使用hospitalSOID,保证至少一个有值",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      },
+      "tenancyFields" : [ "hospitalAreaId", "hospitalAreaIds", "hospitalSOID", "soid" ]
+    }
   } ],
   "group" : "winning-bmts-his-datacenter",
   "sourceUrl" : "/v2/api-docs?group=winning-bmts-his-datacenter",
-  "contentHash" : "f6083696edd21d96"
+  "contentHash" : "738161dc2ad09a39"
 }
