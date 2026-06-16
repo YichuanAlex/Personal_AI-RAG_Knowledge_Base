@@ -191,6 +191,7 @@ export class ZhDictionary {
     "ui.error.operationFailed": "操作失败",
     "ui.error.readFileFailed": "读取文件失败",
     "ui.error.writeFileFailed": "写入文件失败",
+    "ui.error.detailTitle": "错误详情",
 
     // ─── Shell / 通用 UI ───
     "common.goBack": "返回",

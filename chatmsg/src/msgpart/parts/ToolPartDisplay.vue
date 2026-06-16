@@ -6,38 +6,61 @@
     :data-permission="showPermission"
     :data-surface="showAwaitSurface"
     :data-question="showAskQuestion"
+    :data-process-part-error="isProcessCompactError ? '' : undefined"
   >
+    <div v-if="isProcessCompactError" data-slot="process-tool-error-row">
+      <div data-slot="process-tool-error-row-tool">
+        <component
+          :is="render"
+          v-bind="toolBind"
+        />
+        <div v-if="toolAttachments.length" data-slot="tool-attachments" class="mt-2 flex flex-wrap gap-2">
+          <a
+            v-for="att in toolAttachments"
+            :key="att.id"
+            :href="downloadUrl(att)"
+            :download="att.filename"
+            class="inline-flex items-center gap-1 rounded border border-zinc-200 bg-white px-2 py-1 text-xs text-zinc-700 hover:bg-zinc-50 hover:text-blue-600 transition-colors"
+          >
+            <Icon name="download" size="small" />
+            <span>{{ att.filename || 'Download' }}</span>
+          </a>
+        </div>
+      </div>
+      <ProcessToolErrorTip
+        v-if="processErrorDetail"
+        :text="processErrorDetail"
+        :tip-id="errorTipId"
+      >
+        <button
+          type="button"
+          data-slot="tool-error-inline-dot"
+          :aria-label="t('ui.error.detailTitle')"
+        >
+          <span data-slot="tool-error-inline-dot-visual" aria-hidden="true" />
+        </button>
+      </ProcessToolErrorTip>
+    </div>
     <ProcessToolErrorTip
-      v-if="showInlineErrorCard"
+      v-else-if="showInlineErrorCard"
       :text="errorCard!.detail"
       :tip-id="errorTipId"
     >
       <div
         data-component="tool-error-card"
-        :class="isProcessCompactError ? undefined : (errorCard!.isDismiss ? 'tool-error-box-dismiss' : 'tool-error-box-error')"
-        :data-process-compact-error="isProcessCompactError ? '' : undefined"
+        :class="errorCard!.isDismiss ? 'tool-error-box-dismiss' : 'tool-error-box-error'"
       >
         <div
           :data-component="errorCard!.isDismiss ? 'surface-dismissed' : 'tool-error'"
           class="tool-error-inner"
           :data-has-error-detail="errorCard!.detail ? '' : undefined"
         >
-          <template v-if="isProcessCompactError">
-            <span data-slot="message-part-error-text">{{ errorCard!.body }}</span>
-            <span
-              v-if="errorCard!.detail"
-              data-slot="tool-error-inline-dot"
-              aria-hidden="true"
-            />
-          </template>
-          <template v-else>
-            <Icon
-              :name="errorCard!.isDismiss ? 'circle-ban-sign' : 'circle-x'"
-              size="small"
-              data-slot="tool-error-status-icon"
-            />
-            <span data-slot="message-part-error-text">{{ errorCard!.body }}</span>
-          </template>
+          <Icon
+            :name="errorCard!.isDismiss ? 'circle-ban-sign' : 'circle-x'"
+            size="small"
+            data-slot="tool-error-status-icon"
+          />
+          <span data-slot="message-part-error-text">{{ errorCard!.body }}</span>
         </div>
       </div>
     </ProcessToolErrorTip>
@@ -84,15 +107,16 @@ import GenericTool from "../tools/shared/GenericTool.vue"
 import Icon from "../../widget/icon/Icon.vue"
 import { useLanguage } from "../../runtime/i18n/LanguageContext"
 import { ToolRegistry } from "../registry/ToolRegistry"
-import { parseToolResultError } from "../tools/shared/toolResultError"
-import { resolveProcessErrorSummary } from "../tools/shared/toolErrorDisplay"
 import ProcessToolErrorTip from "../../sesturn/ProcessToolErrorTip.vue"
+import { injectProcessPartErrors } from "../../sesturn/injectProcessPartErrors"
+import { resolveToolPartProcessError } from "../../sesturn/turnProcessToolErrors"
 import type { MessagePartProps, ToolComponent } from "../registry/PartRenderer"
 import { BackendUrl } from "../../shared/utils/BackendUrl"
 
 const props = defineProps<MessagePartProps>()
 
 const data = SessionDataContext.use()
+const processPartErrors = injectProcessPartErrors()
 const lang = useLanguage()
 const t = (k: string, params?: Record<string, string | number>) => lang.t(k, params)
 
@@ -200,24 +224,20 @@ const messageError = computed(() => {
   return msg.error?.data?.message as string | undefined
 })
 
+const resolvedToolError = computed((): string | undefined => {
+  const p = getPart()
+  const fromResolver = resolveToolPartProcessError(p, data.store, t)
+  if (fromResolver?.trim()) return fromResolver.trim()
+  const injected = processPartErrors?.partErrors.value[p.id]
+  return injected?.trim() || undefined
+})
+
 const errorCard = computed(() => {
   const p = getPart()
   const toolName = getPart().tool || ""
-  const output = (p.state as { output?: string }).output
-  const embeddedError = parseToolResultError(output)
-  let rawDetail: string | undefined
+  const errorStr = resolvedToolError.value
+  if (!errorStr) return null
 
-  if (p.state.status !== "error" || !p.state.error) {
-    if (embeddedError) {
-      rawDetail = embeddedError
-    } else {
-      return null
-    }
-  } else {
-    rawDetail = (p.state.error as string).replace("Error: ", "")
-  }
-
-  const errorStr = rawDetail!
   const isDismiss = errorStr.startsWith("SurfaceRejected") || errorStr.startsWith("QuestionRejected")
   if (isDismiss) {
     return { body: t("ui.surface.dismissed"), isDismiss: true as const }
@@ -225,23 +245,22 @@ const errorCard = computed(() => {
 
   const ctx = messageError.value ?? errorStr
   if (ctx.includes("Stream chunk timed out")) {
-    return { body: t("ui.error.streamTimeout", { tool: toolName }), isDismiss: false as const }
+    return { body: t("ui.error.streamTimeout", { tool: toolName }), detail: errorStr, isDismiss: false as const }
   }
   if (ctx.includes("rate limit") || ctx.includes("RateLimitError")) {
-    return { body: t("ui.error.rateLimit", { tool: toolName }), isDismiss: false as const }
+    return { body: t("ui.error.rateLimit", { tool: toolName }), detail: errorStr, isDismiss: false as const }
   }
   if (ctx.includes("connection") || ctx.includes("network") || ctx.includes("NetworkError")) {
-    return { body: t("ui.error.networkError", { tool: toolName }), isDismiss: false as const }
+    return { body: t("ui.error.networkError", { tool: toolName }), detail: errorStr, isDismiss: false as const }
   }
   if (errorStr.includes("AbortError") || errorStr.includes("aborted")) {
-    return { body: t("ui.error.operationCancelled"), isDismiss: false as const }
+    return { body: t("ui.error.operationCancelled"), detail: errorStr, isDismiss: false as const }
   }
 
   if (props.hideDetails) {
-    const summary = resolveProcessErrorSummary(errorStr, toolName, t)
     return {
-      body: summary,
-      detail: summary !== errorStr ? errorStr : undefined,
+      body: "",
+      detail: errorStr,
       isDismiss: false as const,
     }
   }
@@ -256,10 +275,16 @@ const errorCard = computed(() => {
 
 const errorTipId = computed(() => `tool-part-error-${getPart().id}`)
 
-const showInlineErrorCard = computed(() => Boolean(errorCard.value))
+const showInlineErrorCard = computed(
+  () => Boolean(errorCard.value && !isProcessCompactError.value),
+)
 
 const isProcessCompactError = computed(
   () => Boolean(errorCard.value && props.hideDetails && !errorCard.value.isDismiss),
+)
+
+const processErrorDetail = computed(() =>
+  isProcessCompactError.value ? errorCard.value?.detail : undefined,
 )
 
 interface FileAtt {
@@ -290,6 +315,7 @@ function downloadUrl(att: FileAtt): string {
 /** 隐藏的 / 空 todo_add 不渲染外层 wrapper，避免出现空白细条占位；执行中也不渲染 */
 const showToolWrapper = computed(() => {
   const p = getPart()
+  if (isProcessCompactError.value) return true
   if (errorCard.value) return true
   if (permission.value || surfaceRequest.value || questionRequest.value) return true
   if (toolAttachments.value.length > 0) return true
@@ -305,7 +331,7 @@ const toolBind = computed(() => ({
   metadata: metadata(),
   output: (getPart().state as { output?: string }).output,
   status: getPart().state.status,
-  errorMessage: errorCard.value?.body,
+  errorMessage: isProcessCompactError.value ? undefined : errorCard.value?.body,
   hideDetails: props.hideDetails,
   forceOpen: forceOpen.value,
   locked: showPermission.value || showAwaitSurface.value || showAskQuestion.value,
@@ -314,16 +340,6 @@ const toolBind = computed(() => ({
 </script>
 
 <style scoped>
-/* 错误卡片：与 basic-tool-root / basic-tool-trigger 尺寸一致 */
-.tool-error-box-error[data-process-compact-error],
-.tool-error-inner:has([data-slot="tool-error-inline-dot"]) {
-  width: auto;
-  max-width: 100%;
-  border: none;
-  background: transparent;
-  overflow: visible;
-  padding: 0;
-}
 .tool-error-box-error {
   width: 100%;
   margin: 0;

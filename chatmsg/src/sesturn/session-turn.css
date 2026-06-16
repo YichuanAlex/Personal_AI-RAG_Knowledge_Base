@@ -1570,51 +1570,82 @@
 [data-slot="turn-process-viewport-scroll"] [data-slot="process-tool-group-row"],
 [data-slot="turn-process-viewport-scroll"] [data-slot="process-tool-error-anchor"] {
   position: relative;
+  width: 100%;
 }
 
-/* 过程区内联错误：纯文案 + 标题右侧红点，悬浮 1.2s 看详情 */
-[data-slot="turn-process-viewport-scroll"] [data-component="tool-error-card"][data-process-compact-error] {
-  width: auto;
-  max-width: 100%;
-  margin: 0;
-  border: none;
-  border-radius: 0;
-  background: transparent;
-  overflow: visible;
+[data-slot="turn-process-viewport-scroll"] [data-slot="process-tool-group-row"] {
+  display: flex;
+  align-items: stretch;
+  min-height: 28px;
 }
 
-[data-slot="turn-process-viewport-scroll"] [data-component="tool-error-card"][data-process-compact-error] .tool-error-inner {
-  display: inline-flex;
+/* 过程区失败行：与成功同款工具行 + 右侧错误圆点（仅悬停圆点 1.2s 出气泡） */
+[data-slot="turn-process-viewport-scroll"] [data-slot="process-tool-error-row"] {
+  display: flex;
   align-items: center;
   gap: 6px;
-  margin-inline-start: 0;
-  padding: 0;
-  border: none;
-  border-radius: 0;
-  background: transparent;
-  font-size: 12px;
-  font-weight: 400;
-  line-height: 1.25;
-  color: var(--turn-process-text-secondary);
+  width: 100%;
+  min-width: 0;
+  min-height: 28px;
+  border-radius: 4px;
+  transition: background-color 0.15s ease;
+}
+
+[data-slot="turn-process-viewport-scroll"] [data-slot="process-tool-error-row"]:hover {
+  background-color: var(--turn-process-header-hover, #ebebed);
+}
+
+[data-slot="turn-process-viewport-scroll"] [data-slot="process-tool-error-row"]:hover [data-component="basic-tool"] .basic-tool-trigger {
+  background-color: transparent;
+  color: var(--turn-process-text-primary, #3f3f46);
+}
+
+[data-slot="turn-process-viewport-scroll"] [data-slot="process-tool-error-row"] [data-component="basic-tool"] .basic-tool-trigger:hover {
+  background-color: transparent;
+  color: var(--turn-process-text-primary, #3f3f46);
+}
+
+[data-slot="turn-process-viewport-scroll"] [data-slot="process-tool-error-row"] [data-component="basic-tool"] .basic-tool-trigger {
+  background-color: transparent;
+}
+
+[data-slot="turn-process-viewport-scroll"] [data-slot="process-tool-error-row-tool"] {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+}
+
+[data-slot="turn-process-viewport-scroll"] [data-slot="process-tool-error-row-tool"] [data-component="basic-tool"] {
+  min-width: 0;
   max-width: 100%;
 }
 
-[data-slot="turn-process-viewport-scroll"] [data-component="tool-error-card"][data-process-compact-error] [data-slot="message-part-error-text"] {
-  font-weight: 400;
-  letter-spacing: normal;
+[data-slot="turn-process-viewport-scroll"] [data-slot="process-tool-error-row"] [data-slot="process-tool-error-anchor"] {
+  flex: 0 0 auto;
+  align-self: center;
+  width: auto;
 }
 
-[data-slot="turn-process-viewport-scroll"] [data-component="tool-error-card"][data-process-compact-error] [data-slot="tool-error-inline-dot"] {
-  display: block;
+[data-slot="turn-process-viewport-scroll"] [data-slot="tool-error-inline-dot"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
-  width: 5px;
-  height: 5px;
+  margin: 0;
+  padding: 6px;
+  border: none;
+  background: transparent;
+  cursor: help;
+  line-height: 0;
+}
+
+[data-slot="turn-process-viewport-scroll"] [data-slot="tool-error-inline-dot-visual"] {
+  display: block;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   background: var(--turn-process-error-accent, #dc2626);
-}
-
-[data-slot="turn-process-viewport-scroll"] [data-component="tool-error-card"][data-process-compact-error] .tool-error-inner[data-has-error-detail] {
-  cursor: help;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--turn-process-error-accent, #dc2626) 18%, transparent);
 }
 
 [data-slot="turn-process-viewport-scroll"] [data-slot="context-tool-group-content"] [data-component="tool-part-wrapper"],
@@ -1629,44 +1660,20 @@
   gap: 0;
   padding-top: 0;
   padding-bottom: 4px;
+  overflow: visible;
 }
 
-/* 多条紧凑错误：行间细分隔，避免「读取文件失败」连成一块 */
-[data-slot="turn-process-viewport-scroll"] [data-slot="context-tool-group-content"] [data-component="tool-part-wrapper"]:has([data-process-compact-error]),
-[data-slot="turn-process-viewport-scroll"] [data-slot="mcp-tool-group-content"] [data-component="tool-part-wrapper"]:has([data-process-compact-error]) {
+/* 多条失败行：行间细分隔 */
+[data-slot="turn-process-viewport-scroll"] [data-slot="context-tool-group-content"] [data-component="tool-part-wrapper"][data-process-part-error],
+[data-slot="turn-process-viewport-scroll"] [data-slot="mcp-tool-group-content"] [data-component="tool-part-wrapper"][data-process-part-error] {
   padding: 1px 0;
 }
 
-[data-slot="turn-process-viewport-scroll"] [data-slot="context-tool-group-content"] [data-component="tool-part-wrapper"]:has([data-process-compact-error]) + [data-component="tool-part-wrapper"]:has([data-process-compact-error]),
-[data-slot="turn-process-viewport-scroll"] [data-slot="mcp-tool-group-content"] [data-component="tool-part-wrapper"]:has([data-process-compact-error]) + [data-component="tool-part-wrapper"]:has([data-process-compact-error]) {
+[data-slot="turn-process-viewport-scroll"] [data-slot="context-tool-group-content"] [data-component="tool-part-wrapper"][data-process-part-error] + [data-component="tool-part-wrapper"][data-process-part-error],
+[data-slot="turn-process-viewport-scroll"] [data-slot="mcp-tool-group-content"] [data-component="tool-part-wrapper"][data-process-part-error] + [data-component="tool-part-wrapper"][data-process-part-error] {
   margin-top: 0 !important;
   padding-top: 5px;
   border-top: 1px solid color-mix(in srgb, var(--border-weaker-base) 68%, transparent);
-}
-
-[data-slot="process-tool-error-tip"] {
-  padding: 8px 10px;
-  border-radius: 8px;
-  border: 1px solid rgba(220, 38, 38, 0.34);
-  background: #fef2f2;
-  color: #991b1b;
-  font-size: 12px;
-  line-height: 1.45;
-  white-space: pre-wrap;
-  word-break: break-word;
-  box-shadow: 0 10px 24px -14px rgba(127, 29, 29, 0.55);
-  max-width: calc(100vw - 24px);
-  box-sizing: border-box;
-  pointer-events: auto;
-}
-
-@media (prefers-color-scheme: dark) {
-  [data-slot="process-tool-error-tip"] {
-    border-color: rgba(248, 113, 113, 0.42);
-    background: #3f1515;
-    color: #fecaca;
-    box-shadow: 0 10px 24px -14px rgba(0, 0, 0, 0.55);
-  }
 }
 
 [data-slot="turn-process-viewport-scroll"] .markdown-a2ui-error {
@@ -2059,9 +2066,10 @@
   gap: 8px;
   width: 100%;
   min-height: 28px;
-  padding: 2px 0;
+  padding: 0;
   border: none;
   background: transparent;
+  box-sizing: border-box;
 }
 
 [data-slot="turn-process-viewport-scroll"] [data-component="basic-tool"] [data-slot="basic-tool-tool-trigger-content"] {
@@ -2114,10 +2122,12 @@
 [data-slot="turn-process-viewport-scroll"] [data-slot="mcp-tool-group-trigger"],
 [data-slot="turn-process-viewport-scroll"] [data-slot="context-tool-group-trigger"],
 [data-slot="turn-process-viewport-scroll"] [data-slot="turn-activity-band-trigger"] {
+  flex: 1 1 auto;
+  align-self: stretch;
   font-size: 12px;
   font-weight: 400;
-  min-height: 24px;
-  padding: 1px 0;
+  min-height: 28px;
+  border-radius: 4px;
 }
 
 [data-slot="turn-process-viewport-scroll"] [data-slot="reasoning-card-header"],
@@ -2125,7 +2135,14 @@
 [data-slot="turn-process-viewport-scroll"] [data-slot="context-tool-group-trigger"],
 [data-slot="turn-process-viewport-scroll"] [data-slot="turn-activity-band-trigger"],
 [data-slot="turn-process-viewport-scroll"] [data-component="basic-tool"] .basic-tool-trigger {
-  min-height: 24px;
+  min-height: 28px;
+}
+
+[data-slot="turn-process-viewport-scroll"] [data-component="mcp-tool-group"]:not([data-busy]) [data-slot="mcp-tool-group-trigger"]:hover,
+[data-slot="turn-process-viewport-scroll"] [data-component="context-tool-group"]:not([data-busy]) [data-slot="context-tool-group-trigger"]:hover,
+[data-slot="turn-process-viewport-scroll"] [data-component="turn-activity-band"]:not([data-busy]) [data-slot="turn-activity-band-trigger"]:hover {
+  background-color: var(--turn-process-header-hover, #ebebed);
+  color: var(--turn-process-text-primary, #3f3f46);
 }
 
 [data-slot="turn-process-viewport-scroll"] [data-slot="reasoning-card-preview"][data-compact] {
@@ -2294,6 +2311,7 @@
   background: transparent;
   margin: 0 !important;
   box-shadow: none;
+  overflow: visible;
 }
 
 [data-slot="turn-process-viewport-scroll"] [data-component="basic-tool"] .basic-tool-content,
