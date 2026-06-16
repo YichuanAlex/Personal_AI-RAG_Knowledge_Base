@@ -1,9 +1,7 @@
-package com.winning.ihs.agentrt.core.memory.store;
+package com.winning.ihs.agentrt.core.memory;
 
 import com.winning.ihs.agentrt.base.mapper.MemoryMapper;
 import com.winning.ihs.agentrt.base.model.Memory;
-import com.winning.ihs.agentrt.core.memory.MemoryStore;
-import com.winning.ihs.agentrt.core.memory.MemoryType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 

@@ -1,9 +1,7 @@
-package com.winning.ihs.agentrt.core.memory.tool;
+package com.winning.ihs.agentrt.core.memory;
 
 import com.winning.ihs.agentrt.base.service.MemoryService;
 import com.winning.ihs.agentrt.base.model.Memory;
-import com.winning.ihs.agentrt.core.memory.MemoryType;
-import com.winning.ihs.agentrt.core.memory.MemoryWorkspaceScope;
 import com.winning.ihs.agentrt.tools.mem.MemoryToolSupport;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

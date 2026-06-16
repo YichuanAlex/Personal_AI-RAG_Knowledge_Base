@@ -182,7 +182,7 @@ git commit -m "refactor(memory): rewrite MemoryType to 6 flat types"
 package com.winning.ihs.agentrt.base.model;
 
 import com.winning.ihs.agentrt.core.memory.MemoryType;
-import com.winning.ihs.agentrt.core.memory.model.MemoryStatus;
+import com.winning.ihs.agentrt.core.memory.MemoryStatus;
 import jakarta.persistence.*;
 import java.time.Instant;
 
@@ -1095,8 +1095,8 @@ package com.winning.ihs.agentrt.base.service;
 import com.winning.ihs.agentrt.base.model.Memory;
 import com.winning.ihs.agentrt.core.config.MemoryConfig;
 import com.winning.ihs.agentrt.core.memory.*;
-import com.winning.ihs.agentrt.core.memory.model.MemoryStatus;
-import com.winning.ihs.agentrt.core.memory.store.PgMemoryStore;
+import com.winning.ihs.agentrt.core.memory.MemoryStatus;
+import com.winning.ihs.agentrt.core.memory.PgMemoryStore;
 import com.winning.ihs.agentrt.base.service.EmbeddingService;
 import com.winning.ihs.agentrt.core.memory.ContentScanner;
 import com.winning.ihs.agentrt.core.memory.Tokenizer;
@@ -1718,8 +1718,8 @@ git commit -m "feat(memory): add JournalExtractor and LessonExtractor"
 package com.winning.ihs.agentrt.core.memory.job;
 
 import com.winning.ihs.agentrt.base.service.MemoryService;
-import com.winning.ihs.agentrt.core.memory.extract.JournalExtractor;
-import com.winning.ihs.agentrt.core.memory.extract.LessonExtractor;
+import com.winning.ihs.agentrt.core.memory.JournalExtractor;
+import com.winning.ihs.agentrt.core.memory.LessonExtractor;
 import com.winning.ihs.agentrt.job.execute.ExecutionContext;
 import com.winning.ihs.agentrt.job.execute.JobHandler;
 import com.winning.ihs.agentrt.job.execute.JobResult;

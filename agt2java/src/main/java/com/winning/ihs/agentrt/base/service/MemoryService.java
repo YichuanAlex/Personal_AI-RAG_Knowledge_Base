@@ -4,7 +4,7 @@ import com.winning.ihs.agentrt.base.mapper.MapperHolder;
 import com.winning.ihs.agentrt.base.model.Memory;
 import com.winning.ihs.agentrt.core.config.MemoryConfig;
 import com.winning.ihs.agentrt.core.memory.*;
-import com.winning.ihs.agentrt.core.memory.model.MemoryStatus;
+import com.winning.ihs.agentrt.core.memory.MemoryStatus;
 
 import com.winning.ihs.agentrt.core.memory.Tokenizer;
 import org.slf4j.Logger;

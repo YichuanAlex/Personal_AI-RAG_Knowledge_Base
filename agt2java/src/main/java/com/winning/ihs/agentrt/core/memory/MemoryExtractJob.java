@@ -1,4 +1,4 @@
-package com.winning.ihs.agentrt.core.memory.job;
+package com.winning.ihs.agentrt.core.memory;
 
 import com.winning.ihs.agentrt.base.mapper.MapperHolder;
 import com.winning.ihs.agentrt.base.model.Memory;
@@ -7,10 +7,6 @@ import com.winning.ihs.agentrt.base.service.MemoryService;
 import com.winning.ihs.agentrt.base.service.MessageService;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.config.MemoryConfig;
-import com.winning.ihs.agentrt.core.memory.MemoryType;
-import com.winning.ihs.agentrt.core.memory.MemoryWorkspaceScope;
-import com.winning.ihs.agentrt.core.memory.extract.JournalExtractor;
-import com.winning.ihs.agentrt.core.memory.extract.LessonExtractor;
 import com.winning.ihs.agentrt.job.execute.ExecutionContext;
 import com.winning.ihs.agentrt.job.execute.JobHandler;
 import com.winning.ihs.agentrt.job.execute.JobResult;
@@ -22,7 +18,6 @@ import org.springframework.stereotype.Component;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
