@@ -1,17 +1,14 @@
-package com.winning.ihs.agentrt.chat.resolve;
+package com.winning.ihs.agentrt.chat.prompt;
 
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 
 /**
- * SystemPrompt 文案模板集中管理。
- *
- * 目标：
- * - 与 tools 侧保持一致：PROMPT_EN / PROMPT_ZH + language 切换
- * - 让 SystemPrompt 仅负责组装，避免内嵌大量文案
+ * 模型 provider 兜底身份文案 — 按模型族 + 语言切换，含图表渲染规则。
  */
-public final class SystemPromptTexts {
+final class ProviderPromptTexts {
 
-    private SystemPromptTexts() {}
+    private ProviderPromptTexts() {
+    }
 
     private static final String CHART_RENDERING_RULES_EN = String.join("\n",
             "## Chart Rendering (IMPORTANT)",
@@ -93,14 +90,6 @@ public final class SystemPromptTexts {
             "你是一个有帮助的 AI 助手，负责协助用户完成问题与任务。 " +
                     "你可以使用多种工具来完成任务。请始终分步骤思考，并给出清晰、可执行的答复。";
 
-    static String instructions() {
-        if (isZh()) {
-            return "你是一个可访问读写文件与执行代码工具的 AI 助手。请使用工具完成用户任务，并分步骤思考。";
-        }
-        return "You are an AI assistant with access to tools for reading, writing, and executing code. " +
-                "Use the tools to accomplish the user's task. Think step-by-step.";
-    }
-
     static String anthropicPrompt() {
         return withChartRules(isZh() ? PROMPT_ANTHROPIC_ZH : PROMPT_ANTHROPIC_EN);
     }
@@ -119,48 +108,6 @@ public final class SystemPromptTexts {
 
     static String defaultPrompt() {
         return withChartRules(isZh() ? PROMPT_DEFAULT_ZH : PROMPT_DEFAULT_EN);
-    }
-
-    static String sessionEnvironment(String agentName, String sessionId) {
-        if (isZh()) {
-            return String.join("\n",
-                    "你由名为 '" + agentName + "' 的 AI Agent 驱动。",
-                    "会话 ID: " + sessionId,
-                    "平台: " + System.getProperty("os.name"),
-                    "今天日期: " + java.time.LocalDate.now()
-            );
-        }
-        return String.join("\n",
-                "You are powered by an AI agent named '" + agentName + "'.",
-                "Session ID: " + sessionId,
-                "Platform: " + System.getProperty("os.name"),
-                "Today's date: " + java.time.LocalDate.now()
-        );
-    }
-
-    static String modelEnvironment(String modelId, String providerId, String workingDirectory, boolean isGitRepo) {
-        if (isZh()) {
-            return String.join("\n",
-                    "你由名为 " + modelId + " 的模型驱动。精确模型 ID 为 " + providerId + "/" + modelId,
-                    "以下是你运行环境的有用信息：",
-                    "<env>",
-                    "  工作目录: " + workingDirectory,
-                    "  当前目录是否为 git 仓库: " + (isGitRepo ? "是" : "否"),
-                    "  平台: " + System.getProperty("os.name"),
-                    "  今天日期: " + java.time.LocalDate.now(),
-                    "</env>"
-            );
-        }
-        return String.join("\n",
-                "You are powered by the model named " + modelId + ". The exact model ID is " + providerId + "/" + modelId,
-                "Here is some useful information about the environment you are running in:",
-                "<env>",
-                "  Working directory: " + workingDirectory,
-                "  Is directory a git repo: " + (isGitRepo ? "yes" : "no"),
-                "  Platform: " + System.getProperty("os.name"),
-                "  Today's date: " + java.time.LocalDate.now(),
-                "</env>"
-        );
     }
 
     private static String withChartRules(String basePrompt) {

@@ -1,6 +1,5 @@
 package com.winning.ihs.agentrt.chat.prompt;
 
-import com.winning.ihs.agentrt.chat.resolve.SystemPrompt;
 import com.winning.ihs.agentrt.chat.service.ChatTemplate;
 import com.winning.ihs.agentrt.core.agents.AgentInfo;
 import com.winning.ihs.agentrt.core.avatar.AvatarHelper;
@@ -33,7 +32,7 @@ final class IdentityPromptBuilder {
         if (template.getSystemPrompt() != null && !template.getSystemPrompt().isBlank()) {
             return template.getSystemPrompt();
         }
-        List<String> providerPrompt = SystemPrompt.provider(modelId);
+        List<String> providerPrompt = ProviderPromptBuilder.provider(modelId);
         if (providerPrompt == null || providerPrompt.isEmpty()) {
             return null;
         }

@@ -4,13 +4,13 @@ import com.winning.ihs.agentrt.core.agents.AgentInfo;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 
 /** 统一工具发现 workflow {@code <tool_discovery>} 与 federated 目录概要。 */
-final class ToolDiscoveryPromptBuilder {
+final class ToolSearchPromptBuilder {
 
-    private ToolDiscoveryPromptBuilder() {
+    private ToolSearchPromptBuilder() {
     }
 
     static String buildToolDiscoveryBlock(AgentInfo agent) {
-        if (!ToolDiscoveryPromptSupport.isFederatedDiscoveryActive(agent)) {
+        if (!ToolSearchPromptSupport.isFederatedDiscoveryActive(agent)) {
             return "";
         }
         boolean zh = AgentRTProp.INSTANCE.isZh();

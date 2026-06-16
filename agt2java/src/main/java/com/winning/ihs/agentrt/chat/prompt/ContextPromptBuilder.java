@@ -16,7 +16,7 @@ final class ContextPromptBuilder {
         sb.append(DgSpacePromptBuilder.buildDgSpaceBlock());
         sb.append(AvatarPromptBuilder.buildAvatarConflictPolicyBlock(agent));
         sb.append(buildToolBlocks(agent));
-        sb.append(CapabilityRoutingPromptBuilder.buildCapabilityRoutingBlock(agent));
+        sb.append(ToolSearchRouteBuilder.buildCapabilityRoutingBlock(agent));
         sb.append(RestPromptBuilder.buildRestContextBlock());
         sb.append(DbPromptBuilder.buildDbToolsBlock());
 
@@ -28,10 +28,10 @@ final class ContextPromptBuilder {
     }
 
     private static String buildToolBlocks(AgentInfo agent) {
-        if (ToolDiscoveryPromptSupport.isFederatedDiscoveryActive(agent)) {
+        if (ToolSearchPromptSupport.isFederatedDiscoveryActive(agent)) {
             StringBuilder sb = new StringBuilder();
-            sb.append(ToolDiscoveryPromptBuilder.buildToolDiscoveryBlock(agent));
-            sb.append(ToolDiscoveryPromptBuilder.buildDeferredCatalogSummaries(agent));
+            sb.append(ToolSearchPromptBuilder.buildToolDiscoveryBlock(agent));
+            sb.append(ToolSearchPromptBuilder.buildDeferredCatalogSummaries(agent));
             return sb.toString();
         }
         StringBuilder sb = new StringBuilder();

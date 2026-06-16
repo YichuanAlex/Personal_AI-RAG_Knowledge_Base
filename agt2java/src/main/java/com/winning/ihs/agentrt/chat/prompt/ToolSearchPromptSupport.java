@@ -2,14 +2,13 @@ package com.winning.ihs.agentrt.chat.prompt;
 
 import com.winning.ihs.agentrt.chat.tools.McpAgentScope;
 import com.winning.ihs.agentrt.core.agents.AgentInfo;
-import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.mcpsdk.McpClientService;
 import com.winning.ihs.agentrt.tools.srch.ToolDiscoverySupport;
 
 /** 工具发现模式判定 — 供 prompt 各 builder 共享。 */
-final class ToolDiscoveryPromptSupport {
+final class ToolSearchPromptSupport {
 
-    private ToolDiscoveryPromptSupport() {
+    private ToolSearchPromptSupport() {
     }
 
     static boolean isMcpSearchMode(AgentInfo agent) {

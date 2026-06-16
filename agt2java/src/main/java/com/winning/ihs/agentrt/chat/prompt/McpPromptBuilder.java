@@ -40,7 +40,7 @@ final class McpPromptBuilder {
     }
 
     static String buildMcpCatalogSummary(AgentInfo agent) {
-        if (!ToolDiscoveryPromptSupport.isMcpSearchMode(agent) || McpClientService.INSTANCE == null) {
+        if (!ToolSearchPromptSupport.isMcpSearchMode(agent) || McpClientService.INSTANCE == null) {
             return "";
         }
         return "\n\n" + McpClientService.INSTANCE.buildServerCatalogSummary(agent);

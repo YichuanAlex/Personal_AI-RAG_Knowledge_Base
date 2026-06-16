@@ -5,7 +5,6 @@ import com.winning.ihs.agentrt.chat.service.ChatTemplate;
 import com.winning.ihs.agentrt.core.agents.AgentInfo;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.project.Instance;
-import com.winning.ihs.agentrt.chat.resolve.SystemPrompt;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -52,7 +51,7 @@ class SystemPromptBuilderOptimizationTest {
 
         String identity = segments.get(0);
         String context = segments.get(1);
-        String providerSnippet = SystemPrompt.provider("unknown-model").get(0);
+        String providerSnippet = ProviderPromptBuilder.provider("unknown-model").get(0);
 
         int identityCount = countOccurrences(identity, providerSnippet);
         int contextCount = countOccurrences(context, providerSnippet);

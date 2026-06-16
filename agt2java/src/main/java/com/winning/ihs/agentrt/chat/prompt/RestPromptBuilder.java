@@ -40,7 +40,7 @@ final class RestPromptBuilder {
     }
 
     static String buildRestCatalogSummary() {
-        if (!ToolDiscoveryPromptSupport.isRestSearchMode()
+        if (!ToolSearchPromptSupport.isRestSearchMode()
                 || RestToolService.INSTANCE == null
                 || !RestToolService.INSTANCE.isActive()) {
             return "";

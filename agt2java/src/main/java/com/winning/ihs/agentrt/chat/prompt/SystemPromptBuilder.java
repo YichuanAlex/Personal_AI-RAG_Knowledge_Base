@@ -77,11 +77,11 @@ public final class SystemPromptBuilder {
     }
 
     static String buildToolDiscoveryBlock(AgentInfo agent) {
-        return ToolDiscoveryPromptBuilder.buildToolDiscoveryBlock(agent);
+        return ToolSearchPromptBuilder.buildToolDiscoveryBlock(agent);
     }
 
     static String buildDeferredCatalogSummaries(AgentInfo agent) {
-        return ToolDiscoveryPromptBuilder.buildDeferredCatalogSummaries(agent);
+        return ToolSearchPromptBuilder.buildDeferredCatalogSummaries(agent);
     }
 
     static String buildMcpUsageBlock(AgentInfo agent) {
@@ -97,7 +97,7 @@ public final class SystemPromptBuilder {
     }
 
     static String buildCapabilityRoutingBlock(AgentInfo agent) {
-        return CapabilityRoutingPromptBuilder.buildCapabilityRoutingBlock(agent);
+        return ToolSearchRouteBuilder.buildCapabilityRoutingBlock(agent);
     }
 
     static String buildRestContextBlock() {

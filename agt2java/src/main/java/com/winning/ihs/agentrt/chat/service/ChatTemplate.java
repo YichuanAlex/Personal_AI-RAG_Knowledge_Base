@@ -22,7 +22,7 @@ public class ChatTemplate {
     private List<String> enabledTools; // 启用的工具名称列表
     private String mode; // 运行模式："primary" 或 "subagent"
 
-    /** 兜底 ask 模板 — 仅在没有 AgentInfo 时使用；身份 prompt 由 AskAgent / SystemPrompt.provider 提供。 */
+    /** 兜底 ask 模板 — 仅在没有 AgentInfo 时使用；身份 prompt 由 AskAgent / ProviderPromptBuilder 提供。 */
     public static ChatTemplate defaultAsk() {
         ChatTemplate template = new ChatTemplate();
         template.agentName = "ask";

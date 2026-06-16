@@ -9,6 +9,6 @@ final class ReminderBuilder {
     }
 
     static String buildReminder(String modelId, AgentInfo agent) {
-        return CapabilityRoutingPromptBuilder.buildCompactReminder(agent);
+        return ToolSearchRouteBuilder.buildCompactReminder(agent);
     }
 }

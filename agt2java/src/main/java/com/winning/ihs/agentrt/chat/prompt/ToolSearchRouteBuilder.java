@@ -5,9 +5,9 @@ import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.tools.cli.CliToolService;
 
 /** 工具能力路由 {@code <capability_routing>} 与 compact reminder 文案。 */
-final class CapabilityRoutingPromptBuilder {
+final class ToolSearchRouteBuilder {
 
-    private CapabilityRoutingPromptBuilder() {
+    private ToolSearchRouteBuilder() {
     }
 
     static String buildCapabilityRoutingBlock(AgentInfo agent) {
@@ -26,9 +26,9 @@ final class CapabilityRoutingPromptBuilder {
 
     private static String wrapCapabilityRouting(AgentInfo agent, boolean compact) {
         boolean restAvailable = RestPromptBuilder.isRestCatalogAvailable();
-        boolean mcpAvailable = ToolDiscoveryPromptSupport.isMcpConnected(agent);
+        boolean mcpAvailable = ToolSearchPromptSupport.isMcpConnected(agent);
         boolean cliAvailable = isCliAvailable(agent);
-        boolean federated = ToolDiscoveryPromptSupport.isFederatedDiscoveryActive(agent);
+        boolean federated = ToolSearchPromptSupport.isFederatedDiscoveryActive(agent);
         boolean zh = AgentRTProp.INSTANCE.isZh();
         String tag = compact ? "reminder" : "capability_routing";
         StringBuilder sb = new StringBuilder(compact ? "<" + tag + ">\n" : "\n\n<" + tag + ">\n");
