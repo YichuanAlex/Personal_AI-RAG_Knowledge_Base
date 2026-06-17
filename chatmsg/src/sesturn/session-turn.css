@@ -274,6 +274,10 @@
       font-size: 15px;
     }
 
+    [data-component="markdown-table"][data-table-mode="compact"] {
+      margin: 0.5rem 0;
+    }
+
     &[data-fade="true"] > * {
       animation: fadeUp 0.4s ease-out forwards;
       opacity: 0;
@@ -1124,6 +1128,25 @@
     margin-top: 0px;
   }
 
+  /* 最终回复正文：统一字号行高，与过程区拉开层次 */
+  [data-slot="session-turn-response"] [data-component="markdown"] {
+    color: var(--text-base);
+    font-size: var(--font-size-base);
+    line-height: 1.6;
+  }
+
+  [data-slot="session-turn-response"] [data-component="markdown"] p {
+    margin-bottom: 0.625rem;
+  }
+
+  [data-slot="session-turn-response"] [data-component="markdown"] > *:last-child {
+    margin-bottom: 0;
+  }
+
+  [data-slot="session-turn-response"] [data-component="markdown-table"] {
+    margin: 0.75rem 0;
+  }
+
   /* ========== 图标：纯平面 16px，无装饰 ========== */
 
   [data-slot="reasoning-card-icon"],
@@ -1210,33 +1233,37 @@
     letter-spacing: -0.2px;
   }
 
-  /* 操作图标栏 */
+  /* 操作图标栏：回答结束后常显（显隐由 TurnView → AssistantTimelineView #turn-actions 控制） */
   [data-slot="session-turn-actions"] {
     display: flex;
     align-items: center;
     gap: 2px;
-    padding-top: 6px;
     flex-wrap: wrap;
-    opacity: 0;
-    transform: translateY(4px);
-    transition: opacity 0.2s ease, transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    opacity: 1;
+    transform: translateY(0);
 
     [data-component="icon-button"] {
       width: 28px;
       height: 28px;
+      border: none;
+      box-shadow: none;
       border-radius: 6px;
       color: var(--text-weak);
-      transition: color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
+      transition: color 0.15s ease, background-color 0.15s ease;
 
       &:hover {
         color: var(--text-base);
         background-color: var(--surface-base-hover);
-        transform: scale(1.1);
       }
 
       [data-component="icon"] {
         width: 16px;
         height: 16px;
+      }
+
+      [data-component="icon"][data-icon-tone="file"] {
+        width: 22px;
+        height: 22px;
       }
     }
 
@@ -1244,12 +1271,6 @@
     [data-component="icon-button"][data-active="true"] {
       color: var(--text-interactive-base);
     }
-  }
-
-  [data-slot="session-turn-response-section"]:hover [data-slot="session-turn-actions"],
-  [data-slot="session-turn-summary-section"]:hover [data-slot="session-turn-actions"] {
-    opacity: 1;
-    transform: translateY(0);
   }
 
   /* sticky 区域在 chat 模式下去掉默认渐变遮罩 */
@@ -2974,7 +2995,51 @@
   font-weight: 600;
 }
 
-[data-slot="session-turn-response"] + [data-slot="session-turn-interaction"],
+[data-slot="session-turn-response"] + [data-slot="session-turn-response-section"] {
+  margin-top: 4px;
+}
+
+[data-slot="session-turn-response-section"] [data-slot="session-turn-actions"] [data-component="icon-button"] {
+  min-width: 28px;
+  min-height: 28px;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  border: none;
+  box-shadow: none;
+  background: transparent;
+  color: var(--text-weak);
+  cursor: pointer;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+[data-slot="session-turn-response-section"] [data-slot="session-turn-actions"] [data-component="icon-button"]:hover {
+  color: var(--text-base);
+  background-color: var(--surface-base-hover);
+  transform: none;
+}
+
+[data-slot="session-turn-actions"] [data-icon-tone="file"] {
+  border-radius: 4px;
+  box-shadow: none;
+}
+
+[data-slot="session-turn-actions"] [data-component="icon-button"] [data-icon-tone="file"] {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+}
+
+[data-slot="session-turn-actions"] [data-icon-tone="file"] [data-slot="icon-svg"] {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+[data-slot="session-turn-response-section"] [data-slot="session-turn-actions"] [data-component="icon-button"]:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--color-primary, #0052d9) 40%, transparent);
+  outline-offset: 1px;
+}
 [data-slot="session-turn-response"] + [data-component="turn-action-viewport"] {
   margin-top: 12px;
 }

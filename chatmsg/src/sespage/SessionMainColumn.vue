@@ -36,7 +36,7 @@ const props = withDefaults(defineProps<SessionMainColumnProps>(), {
   showContentArea: true,
   showPromptBar: true,
   contentBg: DEFAULT_SESSION_COLUMN_CONTENT_BG,
-  showTurnActions: false,
+  showTurnActions: true,
   welcomePromptMode: false,
   showSkillPicker: false,
   showConnectorPicker: false,
@@ -194,7 +194,7 @@ const latestSessionTodos = computed((): Todo[] => {
   return todos
 })
 
-const [reasoningDisplayPrefs] = Persist.attach<{ mode: ReasoningDisplay }>(
+const [reasoningDisplayPrefs, setReasoningDisplayPrefs] = Persist.attach<{ mode: ReasoningDisplay }>(
   Persist.global("reasoningDisplay"),
   { mode: "viewport" },
 )
@@ -204,7 +204,9 @@ const effectiveReasoningDisplay = computed(
 )
 
 function setReasoningDisplay(mode: ReasoningDisplay) {
-  reasoningDisplayPrefs.mode = mode
+  setReasoningDisplayPrefs((draft) => {
+    draft.mode = mode
+  })
 }
 
 const reasoningDisplayChangeHandler = computed(() =>

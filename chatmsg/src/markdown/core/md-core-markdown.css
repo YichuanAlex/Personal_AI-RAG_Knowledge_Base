@@ -243,11 +243,16 @@
 
   /* Tables：仅 markdown 管道打上 markdown-generated-table 的表格 */
   table.markdown-generated-table {
+    --markdown-table-cell-py: 6px;
+    --markdown-table-cell-px: 10px;
+    --markdown-table-line-height: 1.35;
+
     width: 100%;
     max-width: 100%;
     border-collapse: collapse;
     margin: 0.75rem 0;
     font-size: var(--font-size-base);
+    line-height: var(--markdown-table-line-height);
     /* 确保表格不会超出容器 */
     box-sizing: border-box;
     /* 关键：使用 contain 属性限制表格的布局影响 */
@@ -264,7 +269,8 @@
   table.markdown-generated-table td {
     /* 添加单元格边框，形成清晰的网格 */
     border: 1px solid var(--border-weaker-base);
-    padding: 8px 12px;
+    padding: var(--markdown-table-cell-py) var(--markdown-table-cell-px);
+    line-height: var(--markdown-table-line-height);
     text-align: left;
     vertical-align: middle;
   }
@@ -303,7 +309,7 @@
     flex-shrink: 0;
     background-color: #f3f6ff;
     position: sticky;
-    top: 36px;
+    top: var(--markdown-table-toolbar-height, 42px);
     z-index: 2;
   }
 
@@ -404,6 +410,11 @@
 
   /* Table wrapper with toolbar */
   [data-component="markdown-table"] {
+    --markdown-table-cell-py: 6px;
+    --markdown-table-cell-px: 10px;
+    --markdown-table-line-height: 1.35;
+    --markdown-table-toolbar-height: 42px;
+
     border: 1px solid var(--border-weak-base);
     border-radius: 8px;
     background-color: white;
@@ -427,14 +438,13 @@
     isolation: isolate;
   }
 
-  [data-slot="markdown-table-toolbar"] {
+  [data-slot="markdown-table-toolbar"]:not([data-toolbar-layout="overlay"]) {
     display: flex;
     align-items: center;
     justify-content: flex-end;
-    gap: 0.5rem;
-    padding: 6px 12px;
-    border-bottom: 1px solid var(--border-weak-base);
-    background: #ffffff;
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--border-weaker-base);
+    background: var(--surface-base, #ffffff);
     margin: 0;
     width: 100%;
     box-sizing: border-box;
@@ -444,18 +454,46 @@
     min-width: 0;
     visibility: visible;
     opacity: 1;
-    /* 不再使用 sticky，避免随页面滚动时表格整体“动一下”导致表体滑入表头下方、出现透出/跳动 */
   }
 
-  /* 最大化(描边)等图标统一灰阶；Excel/PDF 品牌色见 icon-button.css。略增描边线宽以接近填充图标的视觉重量 */
-  [data-slot="markdown-table-toolbar"]
-    [data-component="icon-button"][data-variant="secondary"]:not([data-action="export-excel"]):not([data-action="export-pdf"])
-    [data-slot="icon-svg"] {
-    color: var(--icon-base);
+  [data-slot="markdown-table-toolbar"][data-toolbar-layout="overlay"] {
+    position: absolute;
+    top: var(--markdown-table-toolbar-inset-block, 6px);
+    right: var(--markdown-table-toolbar-inset-inline, 6px);
+    left: auto;
+    bottom: auto;
+    width: auto;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: none;
+    background: transparent;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.2s ease, visibility 0.2s ease;
+    z-index: 5;
   }
 
-  [data-slot="markdown-table-toolbar"] [data-slot="icon-svg"] path[stroke] {
-    stroke-width: 1.2;
+  [data-component="markdown-table"][data-table-mode="compact"]:hover
+    [data-slot="markdown-table-toolbar"][data-toolbar-layout="overlay"],
+  [data-component="markdown-table"][data-table-mode="compact"]:focus-within
+    [data-slot="markdown-table-toolbar"][data-toolbar-layout="overlay"] {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  [data-slot="markdown-table-toolbar"][data-toolbar-layout="overlay"] [data-slot="markdown-table-action-group"] {
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    background: color-mix(in srgb, var(--surface-raised-base, #ffffff) 94%, #ffffff);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot="markdown-table-toolbar"][data-toolbar-layout="overlay"] {
+      transition: none;
+    }
   }
 
   [data-slot="markdown-table-scroll"] {
@@ -498,7 +536,7 @@
     scrollbar-width: none;
     -ms-overflow-style: none;
     position: sticky;
-    top: 36px;
+    top: var(--markdown-table-toolbar-height, 42px);
     z-index: 2;
   }
 
@@ -554,6 +592,34 @@
     border: 1px solid var(--border-weaker-base);
   }
 
+  [data-component="markdown-table"] table th,
+  [data-component="markdown-table"] table td {
+    padding: var(--markdown-table-cell-py) var(--markdown-table-cell-px);
+    font-size: var(--font-size-base);
+    line-height: var(--markdown-table-line-height, 1.45);
+    font-weight: var(--font-weight-regular);
+  }
+
+  [data-component="markdown-table"] table th {
+    font-weight: var(--font-weight-medium);
+  }
+
+  /* 单元格内嵌 Markdown：避免 p/strong 带来额外间距或字号跳变 */
+  [data-component="markdown-table"] th p,
+  [data-component="markdown-table"] td p,
+  [data-component="markdown-table"] th li,
+  [data-component="markdown-table"] td li {
+    margin: 0;
+    font-size: inherit;
+    line-height: inherit;
+  }
+
+  [data-component="markdown-table"] th strong,
+  [data-component="markdown-table"] td strong {
+    font-size: inherit;
+    font-weight: var(--font-weight-medium);
+  }
+
   /* 不完整的表格（没有表头）：稍微降低不透明度，但仍显示边框 */
   table.markdown-generated-table[data-table-incomplete="true"] {
     opacity: 0.6;
@@ -602,7 +668,9 @@
   [data-slot="markdown-table-scroll-temp"] table td {
     border: 1px solid var(--border-weaker-base);
     /* 与 table.markdown-generated-table th/td 一致：流式阶段若尚未打上 class，仍保持相同内边距，避免表头从「扁」变「高」 */
-    padding: 8px 12px;
+    padding: 6px 10px;
+    font-size: var(--font-size-base);
+    line-height: 1.35;
     text-align: left;
     vertical-align: middle;
   }
@@ -616,48 +684,102 @@
     overflow: visible;
   }
 
-  /* Fullscreen overlay */
-  [data-component="markdown-table-fullscreen"] {
-    --surface-base: #ffffff;
-    --border-weak-base: #e5e5e5;
-    --border-weaker-base: #f0f0f0;
-    --text-base: #1a1a1a;
-    --text-strong: #000000;
+  /* Compact mode: 小表单表布局，hover 浮层工具栏（不占文档流，避免内容跳动） */
+  [data-component="markdown-table"][data-table-mode="compact"] {
+    --markdown-table-cell-py: 5px;
+    --markdown-table-cell-px: 9px;
+    --markdown-table-toolbar-inset-block: var(--markdown-table-cell-py);
+    --markdown-table-toolbar-inset-inline: var(--markdown-table-cell-px);
+
+    max-height: none;
+    border-radius: 8px;
+    border-color: var(--border-weaker-base);
+    background-color: var(--surface-base, #ffffff);
+    position: relative;
+    overflow: hidden;
+    transition:
+      border-color 0.2s ease,
+      box-shadow 0.2s ease;
   }
 
-  @media (prefers-color-scheme: dark) {
-    [data-component="markdown-table-fullscreen"] {
-      --surface-base: #1a1a1a;
-      --border-weak-base: #404040;
-      --border-weaker-base: #2a2a2a;
-      --text-base: #e5e5e5;
-      --text-strong: #ffffff;
+  [data-component="markdown-table"][data-table-mode="compact"]:hover,
+  [data-component="markdown-table"][data-table-mode="compact"]:focus-within {
+    border-color: color-mix(in srgb, var(--primary-base, #4f6ef7) 20%, var(--border-weaker-base));
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--primary-base, #4f6ef7) 10%, transparent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-component="markdown-table"][data-table-mode="compact"] {
+      transition: none;
     }
   }
 
-  [data-component="markdown-table-fullscreen-container"] {
-    background-color: white;
+  [data-component="markdown-table"][data-table-mode="compact"] [data-slot="markdown-table-scroll"] {
+    max-height: none;
+    overflow-y: visible;
+    position: relative;
+  }
+
+  [data-component="markdown-table"][data-table-mode="compact"]
+    [data-slot="markdown-table-scroll"]
+    > [data-slot="markdown-table-toolbar"][data-toolbar-layout="overlay"] {
+    top: var(--markdown-table-toolbar-inset-block);
+    right: var(--markdown-table-toolbar-inset-inline);
+  }
+
+  /* compact 浮层：尺寸恒定，仅 hover 控制显隐，避免移入移出时大小跳动 */
+  [data-component="markdown-table"][data-table-mode="compact"] [data-slot="markdown-table-action-group"] {
+    padding: 2px;
     border-radius: 8px;
-    padding: 1rem;
-    max-width: 95vw;
-    max-height: 95vh;
-    display: flex;
-    flex-direction: column;
-    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.3);
+    box-shadow:
+      0 1px 2px color-mix(in srgb, #0f172a 5%, transparent),
+      0 3px 10px color-mix(in srgb, #0f172a 6%, transparent);
   }
 
-  [data-component="markdown-table-fullscreen"] [data-slot="markdown-table-scroll"] {
-    max-height: calc(95vh - 120px);
-    overflow: auto;
+  [data-component="markdown-table"][data-table-mode="compact"]
+    [data-slot="markdown-table-action-group"]
+    [data-component="icon-button"][data-variant="secondary"] {
+    width: 22px;
+    height: 22px;
+    min-width: 22px;
+    min-height: 22px;
+    border-radius: 6px;
   }
 
-  [data-component="markdown-table-fullscreen"] table {
-    background-color: white;
-    color: var(--text-base);
+  [data-component="markdown-table"][data-table-mode="compact"]
+    [data-slot="markdown-table-action-group"]
+    [data-component="icon"] {
+    width: 14px;
+    height: 14px;
   }
 
-  [data-component="markdown-table-fullscreen"] th {
-    color: var(--text-strong);
+  [data-component="markdown-table"][data-table-mode="compact"]
+    [data-slot="markdown-table-action-group"]
+    [data-action="export-excel"] [data-component="icon"],
+  [data-component="markdown-table"][data-table-mode="compact"]
+    [data-slot="markdown-table-action-group"]
+    [data-action="export-pdf"] [data-component="icon"] {
+    width: 14px;
+    height: 14px;
+  }
+
+  [data-component="markdown-table"][data-table-mode="compact"] table {
+    border: 0;
+  }
+
+  [data-component="markdown-table"][data-table-mode="compact"] table th {
+    background: color-mix(in srgb, var(--primary-base, #4f6ef7) 6%, var(--surface-base, #ffffff));
+  }
+
+  [data-component="markdown-table"][data-table-mode="compact"] tbody tr:hover td {
+    background: var(--surface-base-hover, #f5f5f7);
+  }
+
+  [data-component="markdown-table"][data-table-mode="compact"] .markdown-table-filename-cell {
+    font-family: var(--font-family-mono);
+    font-size: var(--font-size-base);
+    word-break: break-all;
+    overflow-wrap: anywhere;
   }
 
   /* Images */
@@ -668,4 +790,170 @@
     margin: 0.75rem 0;
     display: block;
   }
+}
+
+/* 表格工具栏操作组 — markdown 内联/浮层与全屏顶栏共用 */
+[data-slot="markdown-table-action-group"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  padding: 3px;
+  border-radius: 10px;
+  border: 1px solid var(--border-weaker-base, #eef0f3);
+  background: var(--surface-raised-base, #ffffff);
+  box-shadow:
+    0 1px 2px color-mix(in srgb, #0f172a 6%, transparent),
+    0 4px 14px color-mix(in srgb, #0f172a 7%, transparent);
+}
+
+[data-slot="markdown-table-action-divider"] {
+  width: 1px;
+  height: 14px;
+  margin: 0 1px;
+  flex-shrink: 0;
+  background: var(--border-weaker-base, #eef0f3);
+}
+
+[data-slot="markdown-table-action-group"] [data-component="icon-button"][data-variant="secondary"] {
+  width: 24px;
+  height: 24px;
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+[data-slot="markdown-table-action-group"] [data-component="icon-button"][data-variant="secondary"]:hover:not(:disabled) {
+  background-color: var(--surface-base-hover, #f1f5f9);
+}
+
+[data-slot="markdown-table-action-group"] [data-component="icon-button"][data-variant="secondary"]:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--primary-base, #4f6ef7) 45%, transparent);
+  outline-offset: 1px;
+  background-color: transparent;
+  box-shadow: none;
+}
+
+[data-slot="markdown-table-action-group"] [data-component="icon"] {
+  width: 16px;
+  height: 16px;
+  color: var(--icon-base, #64748b);
+}
+
+[data-slot="markdown-table-action-group"] [data-slot="icon-svg"] {
+  color: var(--icon-base, #64748b);
+}
+
+[data-slot="markdown-table-action-group"] [data-slot="icon-svg"] path[stroke] {
+  stroke-width: 1.2;
+}
+
+[data-slot="markdown-table-action-group"] [data-action="export-excel"] [data-component="icon"],
+[data-slot="markdown-table-action-group"] [data-action="export-pdf"] [data-component="icon"] {
+  width: 15px;
+  height: 15px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="markdown-table-action-group"] [data-component="icon-button"] {
+    transition: none;
+  }
+}
+
+/* 全屏表格预览 — 挂载在 document.body，不可嵌套在 markdown 选择器内 */
+[data-component="markdown-table-fullscreen"] {
+  --surface-base: #ffffff;
+  --surface-raised-base: #ffffff;
+  --surface-base-hover: #f1f5f9;
+  --border-weak-base: #e5e7eb;
+  --border-weaker-base: #eef0f3;
+  --text-base: #111827;
+  --text-strong: #0f172a;
+  --icon-base: #64748b;
+  --primary-base: #4f6ef7;
+
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(1rem, 3vw, 2rem);
+  background: color-mix(in srgb, var(--text-strong) 52%, transparent);
+  backdrop-filter: blur(6px);
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-component="markdown-table-fullscreen"] {
+    --surface-base: #1a1a1a;
+    --surface-raised-base: #222222;
+    --surface-base-hover: #2a2a2a;
+    --border-weak-base: #404040;
+    --border-weaker-base: #2a2a2a;
+    --text-base: #e5e5e5;
+    --text-strong: #ffffff;
+    --icon-base: #94a3b8;
+  }
+}
+
+[data-component="markdown-table-fullscreen-container"] {
+  width: min(95vw, 1200px);
+  max-height: 95vh;
+  display: flex;
+  flex-direction: column;
+  border-radius: 12px;
+  border: 1px solid var(--border-weak-base);
+  background: var(--surface-base);
+  color: var(--text-base);
+  box-shadow:
+    0 8px 32px color-mix(in srgb, var(--text-strong) 18%, transparent),
+    0 2px 8px color-mix(in srgb, var(--text-strong) 8%, transparent);
+  overflow: hidden;
+}
+
+[data-slot="markdown-table-fullscreen-header"] {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border-weaker-base);
+  background: color-mix(in srgb, var(--surface-base) 96%, var(--text-base));
+  flex-shrink: 0;
+}
+
+[data-slot="markdown-table-fullscreen-header"] [data-slot="markdown-table-action-group"] {
+  box-shadow: none;
+}
+
+[data-slot="markdown-table-fullscreen-scroll"] {
+  overflow: auto;
+  max-height: calc(95vh - 64px);
+  padding: 12px 16px 16px;
+  background: var(--surface-base);
+}
+
+table.markdown-table-fullscreen-preview {
+  --markdown-table-cell-py: 7px;
+  --markdown-table-cell-px: 11px;
+  --markdown-table-line-height: 1.35;
+
+  width: 100%;
+  min-width: 100%;
+  margin: 0;
+  border-collapse: collapse;
+  table-layout: auto;
+  background: var(--surface-base);
+  color: var(--text-base);
+  line-height: var(--markdown-table-line-height);
+}
+
+table.markdown-table-fullscreen-preview th,
+table.markdown-table-fullscreen-preview td {
+  padding: var(--markdown-table-cell-py) var(--markdown-table-cell-px);
+  line-height: var(--markdown-table-line-height);
 }
