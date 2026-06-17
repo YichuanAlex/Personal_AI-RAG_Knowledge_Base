@@ -2,6 +2,7 @@ package com.winning.ihs.agentrt.find.bench;
 
 import com.winning.ihs.agentrt.find.bench.EvalMetrics;
 import com.winning.ihs.agentrt.find.bench.SearchPipelineMatrix;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -9,6 +10,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 /**
  * CI 门禁 — 绑定固定生产管道 P-OPT（P3 配置），非矩阵最高分。
  */
+@Disabled("依赖 dgSpace 环境")
 class SearchPipelineCiTest {
 
     private static final double MIN_HIT_AT1 = 0.75;

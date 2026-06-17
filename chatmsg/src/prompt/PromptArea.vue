@@ -437,10 +437,10 @@ function toggleReasoningDisplay() {
 .session-prompt-footer {
   border-top: 1px solid var(--border-weaker-base, rgba(0, 0, 0, 0.06));
   display: flex;
-  align-items: center;
+  align-items: stretch;
   justify-content: space-between;
   gap: 12px;
-  padding: 6px 14px 8px;
+  padding: 8px 14px;
   background: var(--surface-strong, #fff);
 }
 
@@ -450,6 +450,25 @@ function toggleReasoningDisplay() {
   gap: 10px;
   flex: 1;
   min-width: 0;
+  align-self: stretch;
+}
+
+.session-prompt-footer-left :deep(.prompt-agent-model-pickers),
+.session-prompt-footer-left :deep(.prompt-skill-picker),
+.session-prompt-footer-left :deep(.prompt-connector-picker),
+.session-prompt-footer-left :deep(.prompt-datasource-picker),
+.session-prompt-footer-left :deep(.session-prompt-meta) {
+  display: flex;
+  align-items: center;
+}
+
+.session-prompt-footer-left :deep(.session-meta-btn--dropdown) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 24px;
+  line-height: 1.2;
+  box-sizing: border-box;
 }
 
 .session-prompt-footer-slot {
@@ -465,6 +484,7 @@ function toggleReasoningDisplay() {
   align-items: center;
   gap: 10px;
   flex-shrink: 0;
+  align-self: stretch;
 }
 
 .session-footer-icon-btn {

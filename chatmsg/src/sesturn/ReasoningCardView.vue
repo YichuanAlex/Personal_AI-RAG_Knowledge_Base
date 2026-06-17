@@ -187,19 +187,23 @@ const collapseLabel = computed(() => t("ui.sessionTurn.reasoning.collapse"))
 
 /** 切换展开/收起 */
 function toggleExpand() {
-  if (props.compact) pinProcessScroll?.()
   userHasInteracted.value = true
-  userManuallyExpanded.value = !userManuallyExpanded.value
+  const willExpand = !userManuallyExpanded.value
+  if (props.compact && willExpand) pinProcessScroll?.()
+  userManuallyExpanded.value = willExpand
 }
 
 const PREVIEW_LINE_COUNT = 5
 
-/** 5 行预览：取最新 5 行非空文本 */
+/** 5 行预览：过程区 compact 只渲染非空行；其余模式保留五行渐变槽位 */
 const previewLines = computed(() => {
   const raw = text.value
-  if (!raw) return Array.from({ length: PREVIEW_LINE_COUNT }, () => "")
+  if (!raw) {
+    return props.compact ? [] : Array.from({ length: PREVIEW_LINE_COUNT }, () => "")
+  }
   const lines = raw.split(/\n/).filter((l) => l.trim())
   const lastLines = lines.slice(-PREVIEW_LINE_COUNT)
+  if (props.compact) return lastLines
   while (lastLines.length < PREVIEW_LINE_COUNT) lastLines.unshift("")
   return lastLines
 })

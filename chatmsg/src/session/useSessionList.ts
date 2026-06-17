@@ -1,5 +1,6 @@
 import { ref, computed, watch, type Ref, type ComputedRef } from "vue"
 import { fetchSessionList, deleteSession as apiDeleteSession, postCreateSession, type SessionRow } from "./SessionApi"
+import { formatSessionTitle } from "../prompt/skillMessageDisplay"
 
 export interface SessionItem {
   id: string
@@ -17,7 +18,7 @@ function rowToItem(row: SessionRow): SessionItem {
   const timeRow = row as SessionTimeRow
   return {
     id: row.id,
-    title: row.title ?? "未命名会话",
+    title: formatSessionTitle(row.title ?? "") || "未命名会话",
     // 同时兼容 snake_case（历史）与 camelCase（Java 返回）
     created_at: row.created_at ?? timeRow.createdAt ?? 0,
     updated_at: row.updated_at ?? timeRow.updatedAt ?? 0,

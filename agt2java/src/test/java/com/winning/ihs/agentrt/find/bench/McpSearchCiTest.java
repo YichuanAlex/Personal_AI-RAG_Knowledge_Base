@@ -1,11 +1,15 @@
 package com.winning.ihs.agentrt.find.bench;
 
 import com.winning.ihs.agentrt.find.bench.EvalMetrics;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledIf;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 /** MCP 生产 P-OPT CI 门禁 */
+@Disabled("依赖 dgSpace 环境")
 class McpSearchCiTest {
 
     private static final double MIN_HIT_AT1 = 0.75;

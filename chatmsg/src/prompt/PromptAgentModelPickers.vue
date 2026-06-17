@@ -4,6 +4,8 @@ import type { AgentOption, ProviderOption } from "../sespage/SessionMainColumn.t
 import { useAgentModelSelector } from "../session/useAgentModelSelector"
 import { useSessionAgentProviderCatalog } from "../session/useSessionAgentProviderCatalog"
 import { sessionAgentDropdownLabel } from "../session/sortSessionDropdownAgents"
+import PromptFooterDropdownAnchor from "./PromptFooterDropdownAnchor.vue"
+import PromptFooterDropdownChevron from "./PromptFooterDropdownChevron.vue"
 
 const props = defineProps<{
   workspaceDirectory: () => string
@@ -53,7 +55,6 @@ const {
 
 const agentDropdownStylePlain = computed(() => unref(agentDropdownStyle))
 const modelDropdownStylePlain = computed(() => unref(modelDropdownStyle))
-
 </script>
 
 <template>
@@ -63,71 +64,65 @@ const modelDropdownStylePlain = computed(() => unref(modelDropdownStyle))
         :ref="setAgentTriggerRef"
         type="button"
         class="session-meta-btn session-meta-btn--dropdown"
+        :aria-expanded="agentDropdownOpen"
         @click.stop="toggleAgent()"
       >
-        {{ agentDisplay }} <span class="session-meta-arrow">▼</span>
+        {{ agentDisplay }}
+        <PromptFooterDropdownChevron :expanded="agentDropdownOpen" />
       </button>
       <button
         :ref="setModelTriggerRef"
         type="button"
         class="session-meta-btn session-meta-btn--dropdown"
+        :aria-expanded="modelDropdownOpen"
         @click.stop="toggleModel()"
       >
-        {{ modelDisplay }} <span class="session-meta-arrow">▼</span>
+        {{ modelDisplay }}
+        <PromptFooterDropdownChevron :expanded="modelDropdownOpen" />
       </button>
     </div>
 
-    <Teleport to="body">
-    <div
-      v-if="agentDropdownOpen"
-      class="session-dropdown-menu"
-      :style="agentDropdownStylePlain"
-      @click.stop
-    >
-      <button
-        v-for="agent in dropdownAgents"
-        :key="agent.name"
-        type="button"
-        class="session-dropdown-item"
-        :class="{ 'session-dropdown-item--active': agent.name === selectedAgentName }"
-        @click="selectAgent(agent.name)"
-      >
-        <span class="session-dropdown-item-name">{{ sessionAgentDropdownLabel(agent) }}</span>
-        <span v-if="agent.description" class="session-dropdown-item-desc">{{ agent.description }}</span>
-      </button>
-      <div v-if="!dropdownAgents.length" class="session-dropdown-empty">
-        {{ agentsEmptyText }}
-      </div>
-    </div>
-  </Teleport>
-
-  <Teleport to="body">
-    <div
-      v-if="modelDropdownOpen"
-      class="session-dropdown-menu"
-      :style="modelDropdownStylePlain"
-      @click.stop
-    >
-      <template v-for="provider in dropdownProviders" :key="provider.id">
+    <PromptFooterDropdownAnchor :open="agentDropdownOpen" :style="agentDropdownStylePlain">
+      <div class="session-dropdown-menu">
         <button
-          v-for="(model, modelKey) in provider.models ?? {}"
-          :key="String(modelKey)"
+          v-for="agent in dropdownAgents"
+          :key="agent.name"
           type="button"
           class="session-dropdown-item"
-          :class="{
-            'session-dropdown-item--active':
-              String(modelKey) === selectedModelId && provider.id === selectedProviderId,
-          }"
-          @click="selectModel(provider.id, String(modelKey))"
+          :class="{ 'session-dropdown-item--active': agent.name === selectedAgentName }"
+          @click="selectAgent(agent.name)"
         >
-          <span class="session-dropdown-item-name">{{ model.name ?? String(modelKey) }}</span>
+          <span class="session-dropdown-item-name">{{ sessionAgentDropdownLabel(agent) }}</span>
+          <span v-if="agent.description" class="session-dropdown-item-desc">{{ agent.description }}</span>
         </button>
-      </template>
-      <div v-if="!dropdownProviders.length" class="session-dropdown-empty">
-        {{ modelsEmptyText }}
+        <div v-if="!dropdownAgents.length" class="session-dropdown-empty">
+          {{ agentsEmptyText }}
+        </div>
       </div>
-    </div>
-  </Teleport>
+    </PromptFooterDropdownAnchor>
+
+    <PromptFooterDropdownAnchor :open="modelDropdownOpen" :style="modelDropdownStylePlain">
+      <div class="session-dropdown-menu">
+        <template v-for="provider in dropdownProviders" :key="provider.id">
+          <button
+            v-for="(model, modelKey) in provider.models ?? {}"
+            :key="String(modelKey)"
+            type="button"
+            class="session-dropdown-item"
+            :class="{
+              'session-dropdown-item--active':
+                String(modelKey) === selectedModelId && provider.id === selectedProviderId,
+            }"
+            @click="selectModel(provider.id, String(modelKey))"
+          >
+            <span class="session-dropdown-item-name">{{ model.name ?? String(modelKey) }}</span>
+          </button>
+        </template>
+        <div v-if="!dropdownProviders.length" class="session-dropdown-empty">
+          {{ modelsEmptyText }}
+        </div>
+      </div>
+    </PromptFooterDropdownAnchor>
   </div>
 </template>
 
@@ -154,6 +149,9 @@ const modelDropdownStylePlain = computed(() => unref(modelDropdownStyle))
 }
 
 .session-meta-btn--dropdown {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
   cursor: pointer;
   padding: 4px 8px;
   border-radius: 6px;
@@ -164,15 +162,7 @@ const modelDropdownStylePlain = computed(() => unref(modelDropdownStyle))
   background: var(--background-weaker-base, rgba(0, 0, 0, 0.04));
 }
 
-.session-meta-arrow {
-  font-size: 10px;
-  color: var(--text-weaker);
-  margin-left: 2px;
-}
-
 .session-dropdown-menu {
-  position: fixed;
-  z-index: 9999;
   min-width: 200px;
   max-width: 320px;
   max-height: 320px;
@@ -201,7 +191,6 @@ const modelDropdownStylePlain = computed(() => unref(modelDropdownStyle))
   transition: background 0.1s;
 }
 
-/* 与 InlineCommandPalette 一致：优先宿主 WinDesign --w3-*，无则回退 chatmsg theme */
 .session-dropdown-item:hover:not(.session-dropdown-item--active) {
   background: color-mix(
     in srgb,
@@ -246,5 +235,4 @@ const modelDropdownStylePlain = computed(() => unref(modelDropdownStyle))
   color: var(--text-weaker);
   text-align: center;
 }
-
 </style>

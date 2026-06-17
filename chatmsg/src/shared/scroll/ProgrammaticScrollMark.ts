@@ -8,15 +8,25 @@ const marks = new WeakMap<HTMLElement, ScrollMark>()
 
 const canScroll = (el: HTMLElement) => el.scrollHeight - el.clientHeight > 1
 
-const distanceFromBottom = (el: HTMLElement) => el.scrollHeight - el.clientHeight - el.scrollTop
+export const maxScrollTop = (el: HTMLElement): number =>
+  Math.max(0, el.scrollHeight - el.clientHeight)
+
+const distanceFromBottom = (el: HTMLElement) => maxScrollTop(el) - el.scrollTop
 
 /**
  * 标记「程序化滚动」，避免后续 scroll 事件被误判为用户手动滚动。
  */
 export const ProgrammaticScrollMark = {
+  maxScrollTop,
+
+  isAtBottom(el: HTMLElement, threshold = 2): boolean {
+    if (!canScroll(el)) return true
+    return distanceFromBottom(el) <= threshold
+  },
+
   mark(el: HTMLElement): void {
     marks.set(el, {
-      top: Math.max(0, el.scrollHeight - el.clientHeight),
+      top: maxScrollTop(el),
       scrollHeight: el.scrollHeight,
       time: Date.now(),
     })
@@ -36,9 +46,12 @@ export const ProgrammaticScrollMark = {
     return false
   },
 
-  scrollToBottom(el: HTMLElement): void {
+  /** 已在底部时不重复赋值 scrollTop，避免流式期间多余 scroll 事件引发抖动 */
+  scrollToBottom(el: HTMLElement, threshold = 2): void {
+    const max = maxScrollTop(el)
     ProgrammaticScrollMark.mark(el)
-    el.scrollTop = el.scrollHeight
+    if (Math.abs(el.scrollTop - max) <= threshold) return
+    el.scrollTop = max
   },
 
   /** 沿祖先链同步贴底：每个已在底部附近的可滚动容器都滚到底 */

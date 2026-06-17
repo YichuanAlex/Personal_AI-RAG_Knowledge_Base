@@ -1,5 +1,6 @@
 package com.winning.ihs.agentrt.find.bench;
 
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIf;
 import org.junit.jupiter.api.Timeout;
@@ -21,6 +22,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  *
  * 报告：target/production-scale-stress-report.md
  */
+@Disabled("依赖 dgSpace 环境")
 class ProductionScaleStressTest {
 
     static boolean prerequisitesPresent() {

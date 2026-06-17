@@ -1,7 +1,6 @@
 package com.winning.ihs.agentrt.find.bench;
 
-import com.winning.ihs.agentrt.find.bench.EvalDataset;
-import com.winning.ihs.agentrt.find.bench.EvalMetrics;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIf;
 
@@ -12,6 +11,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * <p>
  * 与 synthetic golden yaml 不同，本测试的数据源与生产运行时一致。
  */
+@Disabled("依赖 dgSpace 环境")
 class ProductionCatalogSearchCiTest {
 
     private static final double MIN_HIT_AT1 = 0.90;

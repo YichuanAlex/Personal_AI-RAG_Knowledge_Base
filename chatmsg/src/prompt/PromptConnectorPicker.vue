@@ -17,6 +17,8 @@ import {
 import { useSessionConnectors } from "../session/useSessionConnectors"
 import LoginInfoDialog from "../sidebar/LoginInfoDialog.vue"
 import McpConfigDialog from "./McpConfigDialog.vue"
+import PromptFooterDropdownAnchor from "./PromptFooterDropdownAnchor.vue"
+import PromptFooterDropdownChevron from "./PromptFooterDropdownChevron.vue"
 import PromptConnectorPanel from "./PromptConnectorPanel.vue"
 import type { RestAuthDefaults } from "../session/AgentrtHttp"
 
@@ -159,28 +161,22 @@ async function onRestLogin(auth: RestAuthDefaults) {
       type="button"
       class="session-meta-btn session-meta-btn--dropdown session-meta-btn--connector"
       :disabled="loading || toggling"
+      :aria-expanded="dropdownOpen"
       :title="buttonTitle"
       @click.stop="toggleDropdown()"
     >
       <span class="session-connector-label">{{ displayLabel }}</span>
-      <span class="session-meta-arrow">▼</span>
+      <PromptFooterDropdownChevron :expanded="dropdownOpen" />
     </button>
 
-    <Teleport to="body">
-      <div
-        v-if="dropdownOpen"
-        class="prompt-connector-picker__panel-anchor"
-        :style="dropdownStyle"
-        @click.stop
-      >
-        <PromptConnectorPanel
-          :items="items"
-          :list-empty-text="listEmptyText"
-          :toggling="toggling"
-          @toggle="onToggle"
-        />
-      </div>
-    </Teleport>
+    <PromptFooterDropdownAnchor :open="dropdownOpen" :style="dropdownStyle">
+      <PromptConnectorPanel
+        :items="items"
+        :list-empty-text="listEmptyText"
+        :toggling="toggling"
+        @toggle="onToggle"
+      />
+    </PromptFooterDropdownAnchor>
 
     <LoginInfoDialog
       ref="loginDialogRef"
@@ -208,11 +204,6 @@ async function onRestLogin(auth: RestAuthDefaults) {
   flex-shrink: 0;
 }
 
-.prompt-connector-picker__panel-anchor {
-  position: fixed;
-  z-index: 9999;
-}
-
 .session-meta-btn--connector {
   display: inline-flex;
   align-items: center;
@@ -237,6 +228,9 @@ async function onRestLogin(auth: RestAuthDefaults) {
 }
 
 .session-meta-btn--dropdown {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
   cursor: pointer;
   padding: 4px 8px;
   border-radius: 6px;
@@ -250,11 +244,5 @@ async function onRestLogin(auth: RestAuthDefaults) {
 .session-meta-btn--dropdown:disabled {
   opacity: 0.6;
   cursor: wait;
-}
-
-.session-meta-arrow {
-  font-size: 10px;
-  color: var(--text-weaker);
-  margin-left: 2px;
 }
 </style>

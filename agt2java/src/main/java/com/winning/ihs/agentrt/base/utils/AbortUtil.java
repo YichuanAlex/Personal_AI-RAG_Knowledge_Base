@@ -49,17 +49,23 @@ public class AbortUtil {
         java.util.concurrent.ScheduledExecutorService scheduler =
                 java.util.concurrent.Executors.newSingleThreadScheduledExecutor();
 
-        // Set up timeout
+        // 外部信号监控池 — 无外部信号时为 null，避免凭空创建线程池
+        final java.util.concurrent.ScheduledExecutorService monitor =
+                (signals != null && signals.length > 0)
+                        ? java.util.concurrent.Executors.newSingleThreadScheduledExecutor()
+                        : null;
+
+        // Set up timeout — 超时触发时必须同时关闭 monitor，否则其轮询线程会永久残留（每次调用泄露 1 个线程）
         java.util.concurrent.ScheduledFuture<?> future = scheduler.schedule(() -> {
             combined.set(true);
             scheduler.shutdown();
+            if (monitor != null) monitor.shutdown();
         }, ms, java.util.concurrent.TimeUnit.MILLISECONDS);
 
         // Monitor external signals (polling approach — Java has no AbortSignal.any equivalent)
-        if (signals != null && signals.length > 0) {
-            java.util.concurrent.ScheduledExecutorService monitor =
-                    java.util.concurrent.Executors.newSingleThreadScheduledExecutor();
+        if (monitor != null) {
             monitor.scheduleAtFixedRate(() -> {
+                if (signals == null) return;
                 for (AtomicBoolean sig : signals) {
                     if (sig.get()) {
                         combined.set(true);
@@ -72,9 +78,11 @@ public class AbortUtil {
             }, 0, 50, java.util.concurrent.TimeUnit.MILLISECONDS);
         }
 
+        // clearTimeout 路径同样必须关闭 monitor，覆盖调用方主动取消的场景
         Runnable clearTimeout = () -> {
             future.cancel(false);
             scheduler.shutdown();
+            if (monitor != null) monitor.shutdown();
         };
 
         return new AbortAnyResult(combined, clearTimeout);

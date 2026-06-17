@@ -12,6 +12,7 @@ import java.util.Map;
  * Each session spawns a PTY subprocess (bash/sh) and bridges stdin/stdout over WebSocket.
  * Mirrors the TS WebPTY pattern: create session → spawn process → WebSocket → bidirectional I/O.
  */
+import jakarta.annotation.PreDestroy;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -181,4 +182,10 @@ public class WebPtyService {
 
     /** 获取所有 session 映射表 */
     public Map<String, PtySession> getSessions() { return sessions; }
+
+    /** 应用关闭时兜底终止所有残留 PTY 子进程，防止 OS 进程 + 文件描述符泄露。 */
+    @PreDestroy
+    public void shutdown() {
+        new ArrayList<>(sessions.keySet()).forEach(this::closeSession);
+    }
 }

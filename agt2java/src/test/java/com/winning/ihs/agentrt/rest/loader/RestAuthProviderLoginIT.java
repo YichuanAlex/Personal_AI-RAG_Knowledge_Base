@@ -4,9 +4,10 @@ import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.config.RestAuthConfig;
 import com.winning.ihs.agentrt.core.config.RestConfig;
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Assumptions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
 
 import java.net.InetSocketAddress;
 import java.net.Socket;
@@ -17,6 +18,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * RestAuth confusion_login 集成测试 — 依赖 winex-base SSH 隧道（127.0.0.1:8094 → 172.16.7.105:80）。
  * 凭证与 application.yml rest.auth 段一致；网络不可达时自动跳过。
  */
+@Disabled("REST集成测试，依赖内网SSH隧道")
 class RestAuthProviderLoginIT {
 
     /** winex-base 隧道本地端口 */

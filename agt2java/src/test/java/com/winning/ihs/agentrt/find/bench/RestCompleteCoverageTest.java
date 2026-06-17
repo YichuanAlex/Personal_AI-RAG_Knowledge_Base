@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.api.condition.EnabledIf;
@@ -20,6 +21,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * <p>
  * 建集为 O(N) 结构性分配，不做 10 万次 Hit@1 检索；另抽样验证分区内检索仍可用。
  */
+@Disabled("依赖 dgSpace 环境")
 class RestCompleteCoverageTest {
 
     private static final int SAMPLE_HIT_AT1 = 64;

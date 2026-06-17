@@ -66,8 +66,9 @@ const showExpanded = computed(() => expanded.value && hasExpandableContent.value
 
 function toggleExpanded() {
   if (!hasExpandableContent.value) return
-  pinProcessScroll?.()
-  expanded.value = !expanded.value
+  const willExpand = !expanded.value
+  if (willExpand) pinProcessScroll?.()
+  expanded.value = willExpand
 }
 
 watch(
