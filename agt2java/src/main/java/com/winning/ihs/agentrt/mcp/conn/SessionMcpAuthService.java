@@ -54,6 +54,11 @@ public class SessionMcpAuthService {
         return out;
     }
 
+    /** 清除指定会话的所有 MCP 凭据缓存 */
+    public void clear(String sessionId) {
+        bySession.remove(sessionId);
+    }
+
     /** Tool 调用链无 HTTP 头时，回退 RequestCtx 当前会话。 */
     public String defaultSessionId() {
         return RequestCtx.currentSessionId() != null ? RequestCtx.currentSessionId() : "";

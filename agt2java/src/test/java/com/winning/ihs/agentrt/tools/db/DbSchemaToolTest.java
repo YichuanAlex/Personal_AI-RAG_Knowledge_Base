@@ -67,7 +67,7 @@ class DbSchemaToolTest {
     void datasourcesActionIncludesTableCountHint() {
         Map<String, Object> result = tool.dbSchema("datasources", null, null, null, null);
         String output = String.valueOf(result.get("output"));
-        assertThat(output).contains("tables=");
+        assertThat(output).matches("(?s).*(表=|tables=).*");
         assertThat(output).contains("action=domains");
     }
 

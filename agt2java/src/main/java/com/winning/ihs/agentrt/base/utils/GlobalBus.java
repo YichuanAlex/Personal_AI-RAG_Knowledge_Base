@@ -135,7 +135,7 @@ public class GlobalBus {
      */
 
     public SseEmitter createEmitter(String clientId) {
-        SseEmitter emitter = new SseEmitter(0L); // no timeout
+        SseEmitter emitter = new SseEmitter(30 * 60 * 1000L); // 30min timeout
         emitter.onCompletion(() -> {
             log.info("SSE emitter completed: {}", clientId);
             staticEmitters.remove(clientId);

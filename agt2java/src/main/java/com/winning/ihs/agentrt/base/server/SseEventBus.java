@@ -30,10 +30,12 @@ public class SseEventBus {
 
 
     /**
-     * 创建新的 SSE emitter 并注册到总线，超时时间设为 0（永不超时）。
+     * 创建新的 SSE emitter 并注册到总线，超时时间设为 30 分钟。
+     * 设置合理超时避免 zombie emitter 在静默断连时永远残留；
+     * 心跳机制会在发送失败时主动移除，超时是额外的兜底保护。
      */
     public SseEmitter createEmitter(String clientId) {
-        SseEmitter emitter = new SseEmitter(0L); // 永不超时
+        SseEmitter emitter = new SseEmitter(30 * 60 * 1000L); // 30min timeout
         emitter.onCompletion(() -> {
             log.info("SSE emitter completed: {}", clientId);
             emitters.remove(clientId);
