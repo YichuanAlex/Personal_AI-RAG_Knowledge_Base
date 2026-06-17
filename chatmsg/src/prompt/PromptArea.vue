@@ -12,6 +12,9 @@ import type { AgentSkillItem } from "../session/SkillSessionApi"
 import { insertSkillChip } from "./skill-chip"
 import Icon from "../widget/icon/Icon.vue"
 import { formatBytes } from "../msgpart/message/formatBytes"
+import { useLanguage } from "../runtime/i18n/LanguageContext"
+import { ZhDictionary } from "../runtime/i18n/ZhDictionary"
+import PromptFooterHoverTip from "./PromptFooterHoverTip.vue"
 import { getAgentrtSessionDirectory } from "../session/AgentrtSessionDirectory"
 import {
   ensureInternalWorkspaceDirectory,
@@ -25,6 +28,17 @@ const props = withDefaults(defineProps<PromptAreaProps>(), {
   showConnectorPicker: false,
   showDatasourcePicker: false,
 })
+
+const builtinLanguage = useLanguage()
+
+/** 宿主 i18n 未覆盖时回退到 chatmsg 内置中文，避免 tooltip 显示英文 key */
+function promptT(key: string): string {
+  const fromHost = props.language.t(key)
+  if (fromHost && fromHost !== key) return fromHost
+  const fromBuiltin = builtinLanguage.t(key)
+  if (fromBuiltin && fromBuiltin !== key) return fromBuiltin
+  return ZhDictionary.dict[key] ?? key
+}
 
 const fileInputRef = ref<HTMLInputElement | null>(null)
 const fileAccept = computed(() => props.fileUploadAccept ?? CHAT_UPLOAD_ACCEPT)
@@ -87,6 +101,14 @@ const effectiveSelectedProviderId = computed(
 const effectiveSelectedModelId = computed(
   () => props.pickerSelectedModelId ?? internalPickerSelection.modelId,
 )
+
+function agentNameForPickers(): string | undefined {
+  return effectiveSelectedAgentName.value
+}
+
+function sessionIdForPickers(): string | undefined {
+  return props.pickerSessionId?.() ?? undefined
+}
 
 function handlePickerSelectAgent(name: string) {
   props.onPickerSelectAgent?.(name)
@@ -160,6 +182,32 @@ function handleSendOrAbort() {
   } else {
     props.onSubmit()
   }
+}
+
+const reasoningDisplayIsViewport = computed(() => props.reasoningDisplay === "viewport")
+
+const reasoningDisplayIsInline = computed(() => props.reasoningDisplay === "inline")
+
+const reasoningDisplayModeKey = computed(() =>
+  reasoningDisplayIsViewport.value ? "viewport" : "inline",
+)
+
+const reasoningDisplayTooltip = computed(() => {
+  const mode = reasoningDisplayModeKey.value
+  return {
+    title: promptT(`prompt.toolbar.reasoningDisplay.${mode}.title`),
+    description: promptT(`prompt.toolbar.reasoningDisplay.${mode}.desc`),
+    hint: promptT("prompt.toolbar.reasoningDisplay.hint"),
+  }
+})
+
+const reasoningDisplayAriaLabel = computed(
+  () => `${reasoningDisplayTooltip.value.title}：${reasoningDisplayTooltip.value.description}`,
+)
+
+function toggleReasoningDisplay() {
+  if (!props.onReasoningDisplayChange || props.reasoningDisplay == null) return
+  props.onReasoningDisplayChange(reasoningDisplayIsViewport.value ? "inline" : "viewport")
 }
 </script>
 
@@ -287,8 +335,8 @@ function handleSendOrAbort() {
           <PromptSkillPicker
             v-if="props.showSkillPicker"
             :workspace-directory="workspaceDirectoryForPickers"
-            :agent-name="() => effectiveSelectedAgentName"
-            :session-id="() => props.pickerSessionId?.() ?? undefined"
+            :agent-name="agentNameForPickers"
+            :session-id="sessionIdForPickers"
             :empty-text="skillEmptyText"
             :empty-hint="skillEmptyHint"
             :list-empty-text="skillListEmptyText"
@@ -300,8 +348,8 @@ function handleSendOrAbort() {
           <PromptConnectorPicker
             v-if="props.showConnectorPicker"
             :workspace-directory="workspaceDirectoryForPickers"
-            :agent-name="() => effectiveSelectedAgentName"
-            :session-id="() => props.pickerSessionId?.() ?? undefined"
+            :agent-name="agentNameForPickers"
+            :session-id="sessionIdForPickers"
             :label="connectorLabel"
             :empty-hint="connectorEmptyHint"
             :list-empty-text="connectorListEmptyText"
@@ -309,7 +357,7 @@ function handleSendOrAbort() {
           <PromptDatasourcePicker
             v-if="props.showDatasourcePicker"
             :workspace-directory="workspaceDirectoryForPickers"
-            :session-id="() => props.pickerSessionId?.() ?? undefined"
+            :session-id="sessionIdForPickers"
             :empty-text="datasourceEmptyText"
             :list-empty-text="datasourceListEmptyText"
             :on-switch-notice="handleDatasourceSwitchNotice"
@@ -319,26 +367,23 @@ function handleSendOrAbort() {
           </div>
         </div>
         <div class="session-prompt-footer-actions">
-          <button
-            v-if="props.onToggleTodoDock"
-            type="button"
-            class="session-footer-icon-btn"
-            :class="{ 'session-footer-icon-btn--active': props.todoDockVisible }"
-            :aria-label="language.t('prompt.toolbar.todo')"
-            :title="language.t('prompt.toolbar.todo')"
-            @click="props.onToggleTodoDock()"
+          <PromptFooterHoverTip
+            v-if="props.reasoningDisplay != null && props.onReasoningDisplayChange"
+            :title="reasoningDisplayTooltip.title"
+            :description="reasoningDisplayTooltip.description"
+            :hint="reasoningDisplayTooltip.hint"
           >
-            <Icon name="checklist" size="small" />
-          </button>
-          <button
-            type="button"
-            class="session-footer-icon-btn session-footer-icon-btn--placeholder"
-            :aria-label="language.t('prompt.toolbar.diffFile')"
-            :title="language.t('prompt.toolbar.diffFile')"
-            tabindex="-1"
-          >
-            <Icon name="pen" size="small" />
-          </button>
+            <button
+              type="button"
+              class="session-footer-icon-btn"
+              :class="{ 'session-footer-icon-btn--active': reasoningDisplayIsInline }"
+              :aria-label="reasoningDisplayAriaLabel"
+              :aria-pressed="reasoningDisplayIsInline"
+              @click="toggleReasoningDisplay"
+            >
+              <Icon name="bullet-list" size="small" />
+            </button>
+          </PromptFooterHoverTip>
           <button
             type="button"
             class="session-footer-icon-btn"
@@ -448,17 +493,6 @@ function handleSendOrAbort() {
   background: color-mix(in srgb, var(--w3-color-primary, #2d5afa) 12%, transparent);
   color: var(--w3-color-primary, var(--syntax-type, #2d5afa));
   --icon-base: var(--w3-color-primary, var(--syntax-type, #2d5afa));
-}
-
-.session-footer-icon-btn--placeholder {
-  opacity: 0.55;
-  cursor: default;
-}
-
-.session-footer-icon-btn--placeholder:hover {
-  background: transparent;
-  color: var(--text-base, #333);
-  --icon-base: var(--text-base, #333);
 }
 
 .session-send-circle {

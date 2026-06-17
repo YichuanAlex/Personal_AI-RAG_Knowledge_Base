@@ -1,7 +1,15 @@
 package com.winning.ihs.agentrt.tools.agent;
 
+import com.winning.ihs.agentrt.base.model.MessageInfo;
+import com.winning.ihs.agentrt.base.model.MessagePart;
+import com.winning.ihs.agentrt.base.service.MessageService;
+import com.winning.ihs.agentrt.chat.orchest.OrchestratorAutoStart;
 import com.winning.ihs.agentrt.chat.orchest.TodoOrchestrator;
+import com.winning.ihs.agentrt.chat.service.ChatService;
 import com.winning.ihs.agentrt.core.project.StorageTestSupport;
+import com.winning.ihs.agentrt.msg.core.ChatMessage;
+import com.winning.ihs.agentrt.msg.core.ChatMsgType;
+import com.winning.ihs.agentrt.msg.core.MsgPartType;
 import com.winning.ihs.agentrt.sess.content.ExecutionIntent;
 import com.winning.ihs.agentrt.sess.content.SessionTodo;
 import com.winning.ihs.agentrt.tools.base.ContextHolder;
@@ -20,12 +28,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
-import com.winning.ihs.agentrt.chat.core.PromptService;
-import com.winning.ihs.agentrt.base.service.MessageService;
-import com.winning.ihs.agentrt.base.utils.GlobalBus;
-
 /**
- * todo_add 检测到 pending autoExecute ExecutionIntent 后自动启动编排器。
+ * 用户显式创建待办 + autoExecute intent → todo_add 后由 OrchestratorAutoStart 启动。
  */
 class TodoAddAutoOrchestrateTest {
 
@@ -34,7 +38,7 @@ class TodoAddAutoOrchestrateTest {
 
     private AutoCloseable storageScope;
     private TodoAddTool tool;
-    private PromptService originalPromptService;
+    private ChatService originalChatService;
     private MessageService originalMessageService;
 
     @BeforeEach
@@ -42,19 +46,30 @@ class TodoAddAutoOrchestrateTest {
         storageScope = StorageTestSupport.isolate(tempDir);
         SessionTodo.getTodoStore().clear();
         tool = new TodoAddTool();
-        originalPromptService = PromptService.INSTANCE;
+        originalChatService = ChatService.INSTANCE;
         originalMessageService = MessageService.INSTANCE;
-        PromptService mockPrompt = mock(PromptService.class);
+        ChatService mockPrompt = mock(ChatService.class);
         MessageService mockMessage = mock(MessageService.class);
-        when(mockMessage.getMessages(anyString())).thenReturn(List.of());
-        PromptService.INSTANCE = mockPrompt;
+        ChatMessage user = ChatMessage.builder()
+                .info(MessageInfo.infoBuilder()
+                        .id("msg_user")
+                        .type(ChatMsgType.USER)
+                        .sessionId("sid")
+                        .build())
+                .parts(List.of(MessagePart.builder()
+                        .type(MsgPartType.TEXT)
+                        .text("创建待办并自动执行")
+                        .build()))
+                .build();
+        when(mockMessage.getMessages(anyString())).thenReturn(List.of(user));
+        ChatService.INSTANCE = mockPrompt;
         MessageService.INSTANCE = mockMessage;
-        new GlobalBus();
+        new com.winning.ihs.agentrt.base.utils.GlobalBus();
     }
 
     @AfterEach
     void tearDown() throws Exception {
-        PromptService.INSTANCE = originalPromptService;
+        ChatService.INSTANCE = originalChatService;
         MessageService.INSTANCE = originalMessageService;
         ContextHolder.clear();
         SessionTodo.getTodoStore().clear();
@@ -64,8 +79,8 @@ class TodoAddAutoOrchestrateTest {
     }
 
     @Test
-    @DisplayName("pending autoExecute intent → todo_add 后编排器 RUNNING")
-    void todoAddStartsOrchestratorWhenIntentPending() throws Exception {
+    @DisplayName("用户显式创建 + autoExecute intent → OrchestratorAutoStart 启动 RUNNING")
+    void orchestratorStartsAfterTodoAddAndAutoStart() throws Exception {
         String sid = "auto-orch-" + UUID.randomUUID();
         ContextHolder.setSessionID(sid);
         ContextHolder.setAgentName("build");
@@ -84,12 +99,16 @@ class TodoAddAutoOrchestrateTest {
         ));
 
         assertThat(result).doesNotContainKey("error");
+        assertThat(result).doesNotContainKey("__suspend");
+
+        OrchestratorAutoStart.tryAutoStart(sid);
+
         TodoOrchestrator orchestrator = TodoOrchestrator.forSession(sid);
         assertThat(orchestrator.getState()).isEqualTo(TodoOrchestrator.State.RUNNING);
         assertThat(orchestrator.getProgress().toMap().get("runTotal")).isEqualTo(2);
 
         orchestrator.pause();
-        verify(PromptService.INSTANCE, timeout(1000).atLeastOnce())
+        verify(ChatService.INSTANCE, timeout(1000).atLeastOnce())
                 .promptSyntheticUser(eq(sid), anyString(), eq("build"), isNull(), isNull());
     }
 }

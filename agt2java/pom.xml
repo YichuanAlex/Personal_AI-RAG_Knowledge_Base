@@ -13,7 +13,7 @@
 
     <groupId>com.winning.ihs</groupId>
     <artifactId>agentrt</artifactId>
-    <version>0.1.8-SNAPSHOT</version>
+    <version>0.1.9-SNAPSHOT</version>
     <name>agentrt</name>
     <description>AI Agent Runtime — Spring Boot (Spring AI + MyBatis + MCP Server)</description>
 
@@ -205,6 +205,17 @@
                             <version>${lombok.version}</version>
                         </path>
                     </annotationProcessorPaths>
+                </configuration>
+            </plugin>
+            <!-- Surefire 配置 — 解决 fork JVM 的 ClassNotFoundException 间歇性问题 -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <!-- 不复用 fork JVM，避免增量编译时 classpath 不一致 -->
+                    <reuseForks>false</reuseForks>
+                    <!-- 使用 manifest-only JAR 传递 classpath，比命令行更可靠 -->
+                    <useManifestOnlyJar>true</useManifestOnlyJar>
                 </configuration>
             </plugin>
         </plugins>

@@ -24,7 +24,7 @@ import com.winning.ihs.agentrt.sess.content.SessionHeaderService;
  * 9. Write title back via Session.update (with touch: false)
  *
  * Java adaptation: title generation uses SessionHeaderService.generateTitle as simplified version.
- * Full LLM title generation will use the "title" agent via PromptService.
+ * Full LLM title generation will use the "title" agent via ChatService.
  */
 public class EnsureSessionTitle {
 
@@ -57,7 +57,7 @@ public class EnsureSessionTitle {
 
         if (firstUserContent != null) {
             // Simplified title generation — mirrors TS title agent LLM call
-            // Full LLM title generation uses the "title" agent via PromptService
+            // Full LLM title generation uses the "title" agent via ChatService
             String title = SessionHeaderService.generateTitle(input.sessionID, firstUserContent);
 
             // Clean result — mirrors TS title cleaning:

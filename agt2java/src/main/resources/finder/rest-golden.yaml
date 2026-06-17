@@ -1,0 +1,10 @@
+cases:
+  - queries:
+      - "查员工数量"
+      - "有多少员工"
+      - "员工列表"
+      - "查询本院员工"
+      - "employee count"
+      - "employee info query"
+    tool_key: winning-winex-person-basic-aaio__default__1140-8021-01_1
+    partition: winning-winex-person-basic-aaio

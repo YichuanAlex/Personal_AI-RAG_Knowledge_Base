@@ -21,11 +21,13 @@ public class DbSchemaTool {
 
     private static final String PROMPT_EN =
             "Discover database schema catalog: datasources, domains, tables, and keyword search.\n"
-                    + "Use search_tables when unsure of table name. Use db_help(table=...) for field details, db_query for SQL.";
+                    + "Count domains/tables with action=datasources or action=domains; list tables per domain with action=tables.\n"
+                    + "Use search_tables when unsure of table name. Use db_help(table=...) for field details, db_query for SQL on registered business tables only.";
 
     private static final String PROMPT_ZH =
             "发现数据库表结构索引：数据源、域、表列表与关键词搜表。\n"
-                    + "不确定表名时用 search_tables；字段详情用 db_help(table=...)；执行 SQL 用 db_query。";
+                    + "统计域数/表数用 action=datasources 或 action=domains；按域列全表用 action=tables(domain=域名)。\n"
+                    + "不确定表名时用 search_tables；字段详情用 db_help(table=...)；db_query 仅查已登记业务表。";
 
     public DbSchemaTool() {
         INSTANCE = this;
@@ -98,8 +100,8 @@ public class DbSchemaTool {
         out.append("\n").append(zh ? "当前会话数据源: " : "Current session datasource: ")
                 .append(scope.effectiveName()).append("\n");
         out.append(zh
-                ? "下一步: db_schema(action=search_tables, query=\"关键词\") 或 db_help(table=表名)"
-                : "Next: db_schema(action=search_tables, query=\"...\") or db_help(table=...)");
+                ? "下一步: 各域表数明细用 db_schema(action=domains)；按域列全表用 db_schema(action=tables, domain=域名)；搜表用 search_tables"
+                : "Next: db_schema(action=domains) for per-domain counts; action=tables with domain for full list; search_tables to search");
         Map<String, Object> meta = new LinkedHashMap<>();
         meta.put("action", "datasources");
         meta.put("current", scope.effectiveName());
@@ -107,6 +109,10 @@ public class DbSchemaTool {
     }
 
     private Map<String, Object> domains(DbScopeResult scope, String explicitDs) {
+        return domainsSummary(scope, explicitDs, false);
+    }
+
+    private Map<String, Object> domainsSummary(DbScopeResult scope, String explicitDs, boolean fromTablesAction) {
         String dsName = resolveDs(scope, explicitDs);
         if (dsName == null) {
             return DbToolSupport.error(explicitDs != null && !explicitDs.isBlank()
@@ -121,13 +127,27 @@ public class DbSchemaTool {
             out.append("- ").append(d).append(" (").append(index.listTables(dsName, d).size())
                     .append(zh ? " 表" : " tables").append(")\n");
         }
-        Map<String, Object> meta = Map.of("action", "domains", "datasource", dsName);
+        if (fromTablesAction) {
+            out.append(zh
+                    ? "\n提示: action=tables 未传 domain，已返回各域表数汇总。"
+                    + "查看某域全部表请传 domain 参数，例如 db_schema(action=tables, domain=\"患者域\")。"
+                    : "\nHint: domain omitted for action=tables; showing per-domain counts. "
+                    + "Pass domain to list all tables in one domain.");
+        }
+        Map<String, Object> meta = new LinkedHashMap<>();
+        meta.put("action", fromTablesAction ? "tables" : "domains");
+        if (fromTablesAction) {
+            meta.put("fallback", "domains_summary");
+        }
+        meta.put("datasource", dsName);
+        meta.put("domain_count", index.listDomains(dsName).size());
+        meta.put("table_count", index.tableCount(dsName));
         return DbToolSupport.ok(zh ? "域列表" : "Domains", meta, out.toString());
     }
 
     private Map<String, Object> tables(DbScopeResult scope, String explicitDs, String domain) {
         if (domain == null || domain.isBlank()) {
-            return DbToolSupport.error("domain is required for action=tables");
+            return domainsSummary(scope, explicitDs, true);
         }
         String dsName = resolveDs(scope, explicitDs);
         if (dsName == null) {

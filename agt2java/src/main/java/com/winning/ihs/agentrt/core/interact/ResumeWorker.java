@@ -7,7 +7,7 @@ import com.winning.ihs.agentrt.msg.part.ToolState;
 
 import com.winning.ihs.agentrt.base.service.MessageService;
 import com.winning.ihs.agentrt.base.utils.GlobalBus;
-import com.winning.ihs.agentrt.chat.core.PromptService;
+import com.winning.ihs.agentrt.chat.service.ChatService;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -22,7 +22,7 @@ import com.winning.ihs.agentrt.chat.handler.PostSurfaceReplyContext;
  * Agent 恢复工作器 — 由 InteractService.reply()/reject() 异步触发。
  * 对应 TS ResumeWorker.ts 1:1。
  *
- * Plan Resume 逻辑委托给 PlanResumeHandler，输出格式化委托给 InteractionOutputFormatter。
+ * 输出格式化委托给 InteractionOutputFormatter。
  */
 public class ResumeWorker {
     private static final Logger log = LoggerFactory.getLogger(ResumeWorker.class);
@@ -94,11 +94,6 @@ public class ResumeWorker {
             MessageService.INSTANCE.updatePart(partToUpdate);
             emitPartUpdatedEvent(partToUpdate, null);
 
-            // Plan-enter/plan-exit 确认后的合成消息逻辑（对应 TS ResumeWorker.handlePlanResume）
-            if ("replied".equals(resultType) && "surface".equals(req.getType())) {
-                PlanResumeHandler.handlePlanResume(req);
-            }
-
             log.info("resume: starting agent turn", Map.of(
                     "sessionID", req.getSessionID(), "requestID", req.getRequestID()));
 
@@ -109,7 +104,7 @@ public class ResumeWorker {
             }
 
             // 启动新的 Agent 转向
-            PromptService.INSTANCE.mainLoopPublic(req.getSessionID());
+            ChatService.INSTANCE.mainLoopPublic(req.getSessionID());
 
         } catch (Exception e) {
             log.error("agent resume failed", Map.of("requestID", req.getRequestID(), "error", e.getMessage()));

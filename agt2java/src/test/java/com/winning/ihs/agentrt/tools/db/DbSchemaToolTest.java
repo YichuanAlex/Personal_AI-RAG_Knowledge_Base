@@ -48,6 +48,29 @@ class DbSchemaToolTest {
         assertThat(String.valueOf(result.get("output"))).contains("PATIENT_INFO");
     }
 
+    @Test
+    void tablesWithoutDomainReturnsDomainsSummary() {
+        Map<String, Object> result = tool.dbSchema("tables", "primary", null, null, null);
+        assertThat(result).containsKey("output");
+        String output = String.valueOf(result.get("output"));
+        assertThat(output).contains("患者域");
+        assertThat(output).contains("就诊域");
+        assertThat(output).matches("(?s).*(未传 domain|domain omitted).*");
+        @SuppressWarnings("unchecked")
+        Map<String, Object> meta = (Map<String, Object>) result.get("metadata");
+        assertThat(meta.get("action")).isEqualTo("tables");
+        assertThat(meta.get("fallback")).isEqualTo("domains_summary");
+        assertThat(meta.get("table_count")).isEqualTo(4);
+    }
+
+    @Test
+    void datasourcesActionIncludesTableCountHint() {
+        Map<String, Object> result = tool.dbSchema("datasources", null, null, null, null);
+        String output = String.valueOf(result.get("output"));
+        assertThat(output).contains("tables=");
+        assertThat(output).contains("action=domains");
+    }
+
     private static void copy(Path src, Path dest) throws Exception {
         Files.createDirectories(dest.getParent());
         Files.copy(src, dest);

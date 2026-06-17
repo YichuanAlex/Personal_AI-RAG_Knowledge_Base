@@ -352,11 +352,18 @@ public final class RestSwaggerCatalogSync {
                 Object desc = spec.get("description");
                 op.put("description", desc == null ? "" : String.valueOf(desc).substring(0, Math.min(200, String.valueOf(desc).length())));
                 op.put("tags", spec.get("tags"));
-                op.put("parameters", compactParams((List<Map<String, Object>>) spec.get("parameters")));
+                List<Map<String, Object>> rawParams = (List<Map<String, Object>>) spec.get("parameters");
+                List<Map<String, Object>> params = compactParams(rawParams);
+                op.put("parameters", params);
+                Map<String, Object> requestBody = extractRequestBody(rawParams, doc);
+                if (!requestBody.isEmpty()) {
+                    op.put("requestBody", requestBody);
+                }
                 ops.add(op);
             }
         }
         Map<String, Object> summary = new LinkedHashMap<>();
+        summary.put("catalogVersion", 2);
         summary.put("swagger", doc.get("swagger"));
         summary.put("info", doc.get("info"));
         summary.put("basePath", doc.get("basePath"));
@@ -366,6 +373,20 @@ public final class RestSwaggerCatalogSync {
         summary.put("tags", tags.size() > 50 ? tags.subList(0, 50) : tags);
         summary.put("operations", ops);
         return summary;
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> extractRequestBody(List<Map<String, Object>> params,
+                                                          Map<String, Object> doc) {
+        if (params == null) {
+            return Map.of();
+        }
+        for (Map<String, Object> p : params) {
+            if ("body".equals(p.get("in"))) {
+                return RestSwaggerSchemaResolver.resolveBodyParam(p, doc);
+            }
+        }
+        return Map.of();
     }
 
     private static List<Map<String, Object>> compactParams(List<Map<String, Object>> params) {

@@ -3,7 +3,7 @@ package com.winning.ihs.agentrt.core.agents;
 import com.winning.ihs.agentrt.chat.loop.SessionHierarchy;
 import com.winning.ihs.agentrt.base.service.MessageService;
 import com.winning.ihs.agentrt.base.service.SessionService;
-import com.winning.ihs.agentrt.chat.core.PromptService;
+import com.winning.ihs.agentrt.chat.service.ChatService;
 import com.winning.ihs.agentrt.msg.core.ChatMessage;
 import com.winning.ihs.agentrt.base.model.MessagePart;
 import com.winning.ihs.agentrt.msg.core.MsgPartType;
@@ -177,14 +177,12 @@ class AgentCoordinationTest {
                     .options(Map.of())
                     .build();
 
-            // MCP 工具走 actionForMcpTool 路径
+            // MCP 工具仅校验 server 是否绑定；未绑定 server 的工具回退到 actionForTool
             assertThat(AgentResourceAllow.actionForResource(exploreMcp, "codegraph_search"))
                     .isEqualTo(AgentResourceAllow.Action.ALLOW);
             assertThat(AgentResourceAllow.actionForResource(exploreMcp, "codegraph_context"))
                     .isEqualTo(AgentResourceAllow.Action.ALLOW);
 
-            // 未配置的 MCP server 工具 — isMcpServerKey 返回 false，
-            // 回退到 actionForTool，deny=["*"] 先匹配返回 DENY。
             assertThat(AgentResourceAllow.actionForResource(exploreMcp, "unknown_tool"))
                     .isEqualTo(AgentResourceAllow.Action.DENY);
         }
@@ -377,13 +375,14 @@ class AgentCoordinationTest {
     @ActiveProfiles("local")
     @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
     @TestInstance(TestInstance.Lifecycle.PER_CLASS)
+    @Disabled("E2E 测试需要真实 LLM API 和数据库连接，CI 环境不可用时跳过")
     class EndToEndCoordination {
 
         @Autowired
         private SessionService sessionService;
 
         @Autowired
-        private PromptService promptService;
+        private ChatService promptService;
 
         @Autowired
         private MessageService messageService;

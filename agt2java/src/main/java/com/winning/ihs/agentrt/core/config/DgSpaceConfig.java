@@ -11,8 +11,19 @@ public class DgSpaceConfig {
     private DgSpaceDoppelRepoConfig doppel = new DgSpaceDoppelRepoConfig();
     private AvatarAuthConfig auth;
 
+    /**
+     * 数字空间是否已配置 — git 模式（repos URL）或 disk/local-only 模式（repoRoot 本地路径）。
+     * <p>disk 模式下仅设 repo-root 不配 git URL 时，仍应视为 configured，
+     * 否则 {@code DgSpaceRuntimeContext.resolve()} 会因 isConfigured()==false 而返回 Optional.empty()，
+     * 导致 materialsRoot 未绑定、workspace 回退到 .run/data。
+     */
     public boolean isConfigured() {
-        return agents.isConfigured() || doppel.isConfigured() || system.isConfigured();
+        return isLocalConfigured() || agents.isConfigured() || doppel.isConfigured() || system.isConfigured();
+    }
+
+    /** Disk/local-only 模式：repoRoot 已设（无需 git URL）。 */
+    public boolean isLocalConfigured() {
+        return repoRoot != null && !repoRoot.isBlank();
     }
 
     public String getRepoRoot() { return repoRoot; }

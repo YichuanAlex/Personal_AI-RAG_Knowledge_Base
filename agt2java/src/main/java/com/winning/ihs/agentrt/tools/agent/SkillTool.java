@@ -8,7 +8,6 @@ import com.winning.ihs.agentrt.tools.base.ToolInfo;
 import org.springframework.ai.tool.annotation.Tool;
 import com.winning.ihs.agentrt.tools.base.ContextHolder;
 
-import com.winning.ihs.agentrt.base.server.RequestCtx;
 import com.winning.ihs.agentrt.core.agents.AgentInfo;
 import com.winning.ihs.agentrt.core.agents.AgentResourceAllow;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
@@ -19,10 +18,9 @@ import com.winning.ihs.agentrt.core.skills.SkillFmt;
 import com.winning.ihs.agentrt.core.skills.SkillMDInjector;
 import com.winning.ihs.agentrt.core.skills.DependSkillChecker;
 import com.winning.ihs.agentrt.core.skills.DependCheckResult;
+import com.winning.ihs.agentrt.core.skills.SkillReference;
 import org.springframework.ai.tool.annotation.ToolParam;
 
-import java.net.URI;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
@@ -44,13 +42,13 @@ public class SkillTool {
 
     private static final String PROMPT_EN =
             "Load a specialized skill when the task at hand matches one of the skills listed in the system prompt.\n\n"
-            + "Use this tool to inject the skill's instructions and resources into current conversation. "
-            + "The output may contain detailed workflow guidance as well as references to scripts, files, etc in the same directory as the skill.\n\n"
+            + "Use this tool to inject the skill's instructions and reference materials into the current conversation. "
+            + "Reference files are inlined in the output — do not use read/list/grep to load them again.\n\n"
             + "The skill name must match one of the skills listed in your system prompt.";
 
     private static final String PROMPT_ZH =
             "当任务匹配系统提示中列出的某个技能时，加载该专业技能。\n\n"
-            + "使用此工具将技能的指令和资源注入当前对话。输出可能包含详细的工作流指引，以及技能目录中的脚本、文件等参考资源。\n\n"
+            + "使用此工具将技能指令与参考材料注入当前对话；附属参考文件会内联在输出中，请勿再用 read/list/grep 重复读取。\n\n"
             + "技能名称必须与系统提示中列出的可用技能之一匹配。";
 
     /** 根据语言配置返回提示词 — mirrors BashTool.prompt() pattern */
@@ -93,7 +91,6 @@ public class SkillTool {
             List<String> available = visibleSkillsForCurrentAgent().stream()
                     .map(SkillInfo::getName)
                     .toList();
-            RequestCtx.setSkillReadRoot(null);
             return Map.of(
                     "error", "Skill \"" + name + "\" not found.",
                     "available", available,
@@ -101,47 +98,17 @@ public class SkillTool {
             );
         }
 
-        // Build skill_content
-        String baseDirectory = info.getDirectory() != null && !info.getDirectory().isEmpty()
-                ? info.getDirectory() : "";
-        Path dirPath = baseDirectory.isEmpty() ? null : Path.of(baseDirectory);
-        if (dirPath != null) {
-            RequestCtx.setSkillReadRoot(dirPath.toAbsolutePath().normalize());
-        } else {
-            RequestCtx.setSkillReadRoot(null);
-        }
-        String baseUrl = pathToUrl(dirPath);
+        Path dirPath = info.getDirectory() != null && !info.getDirectory().isEmpty()
+                ? Path.of(info.getDirectory()).toAbsolutePath().normalize()
+                : null;
 
         StringBuilder content = new StringBuilder();
-        content.append("<skill_content name=\"").append(info.getName()).append("\"");
-        if (!baseDirectory.isEmpty()) {
-            content.append(" base_directory=\"").append(baseDirectory).append("\"");
-        }
-        content.append(">\n");
+        content.append("<skill_content name=\"").append(info.getName()).append("\">\n");
         content.append("# Skill: ").append(info.getName()).append("\n\n");
         content.append(info.getContent()).append("\n\n");
 
-        if (!baseDirectory.isEmpty() && dirPath != null) {
-            content.append("Base directory for this skill: ").append(baseUrl).append("\n");
-            content.append("Relative paths in this skill (e.g., scripts/, reference/) are relative to this base directory.\n");
-            content.append("Note: file list is sampled.\n\n");
-
-            // skill_files
-            content.append("<skill_files>\n");
-            try (var stream = Files.walk(dirPath)) {
-                List<String> files = stream
-                        .filter(Files::isRegularFile)
-                        .filter(p -> !p.getFileName().toString().equals("SKILL.md"))
-                        .limit(50)
-                        .map(p -> dirPath.relativize(p).toString())
-                        .collect(Collectors.toList());
-                for (String f : files) {
-                    content.append(f).append("\n");
-                }
-            } catch (Exception e) {
-                log.warn("Failed to list skill files: {}", e.getMessage());
-            }
-            content.append("</skill_files>\n");
+        if (dirPath != null) {
+            SkillReference.appendInlinedReferences(content, dirPath);
         }
 
         // 技能元数据声明注入（模型推荐、MCP/技能依赖状态）
@@ -167,7 +134,7 @@ public class SkillTool {
         return Map.of(
                 "title", "Loaded skill: " + info.getName(),
                 "output", content.toString(),
-                "metadata", Map.of("name", info.getName(), "dir", baseDirectory)
+                "metadata", Map.of("name", info.getName())
         );
     }
 
@@ -210,12 +177,4 @@ public class SkillTool {
         return SkillFmt.filterForAgent(SkillService.INSTANCE.listSkills(), agent);
     }
 
-    private static String pathToUrl(Path path) {
-        if (path == null) return "";
-        try {
-            return new URI("file", path.toAbsolutePath().toString(), null).toString();
-        } catch (Exception e) {
-            return path.toAbsolutePath().toString();
-        }
-    }
 }

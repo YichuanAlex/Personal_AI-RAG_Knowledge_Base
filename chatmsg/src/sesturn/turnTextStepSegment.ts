@@ -103,13 +103,14 @@ export function resolvePartTextUiSegment(input: {
 
   const metadataSegment = resolveTextMetadataSegment(input.items, input.partId)
 
-  if (target.part.metadata?.afterSurfaceInteract === true) return "final"
-
   if (metadataSegment === "transition") return "transition"
 
   if (input.messageFinish === "aborted") return "transition"
   // 该 text 之后仍有 tool/reasoning 时暂留过程区，避免正文与后续步骤交错
   if (input.hasProcessStepsAfterTarget) return "transition"
+
+  // 流式整轮未结束前，无 segment 的中间语先留过程区，避免先在回复区露出再被收进折叠过程条
+  if (input.working && metadataSegment !== "response") return "transition"
 
   return "final"
 }

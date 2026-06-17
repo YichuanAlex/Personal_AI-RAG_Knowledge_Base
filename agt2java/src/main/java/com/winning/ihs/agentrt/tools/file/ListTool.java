@@ -9,7 +9,7 @@ import com.winning.ihs.agentrt.tools.base.ToolInfo;
 import org.springframework.ai.tool.annotation.Tool;
 import com.winning.ihs.agentrt.base.server.RequestCtx;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
-import com.winning.ihs.agentrt.core.dgspace.DgSpacePathGuard;
+import com.winning.ihs.agentrt.core.gurad.DgSpacePathGuard;
 import com.winning.ihs.agentrt.core.storage.RunDirResolver;
 
 import com.winning.ihs.agentrt.core.project.Instance;
@@ -30,14 +30,14 @@ import java.util.stream.Stream;
 public class ListTool {
 
     private static final String PROMPT_EN =
-            "Lists files and directories in a given path. The path parameter must be absolute; omit it to use the current workspace directory. " +
-            "You can optionally provide an array of glob patterns to ignore with the ignore parameter. " +
-            "You should generally prefer the Glob and Grep tools, if you know which directories to search.";
+            "Lists files and directories in a given path. Omit `path` to list the current workspace directory. " +
+            "`path` may be absolute or relative under allowed read roots. Common build/vendor dirs are filtered automatically. " +
+            "Prefer Glob or Grep when you know which patterns to search.";
 
     private static final String PROMPT_ZH =
-            "列出给定路径下的文件和目录。path 参数必须是绝对路径；省略时使用当前工作目录。 " +
-            "可以通过 ignore 参数提供要忽略的 glob 模式数组。 " +
-            "如果你知道要搜索的目录，通常应优先使用 Glob 和 Grep 工具。";
+            "列出给定路径下的文件和目录。省略 `path` 则列出当前工作目录。 " +
+            "`path` 可以是绝对路径，或在允许读取根下的相对路径。常见构建/依赖目录会自动过滤。 " +
+            "若已知搜索模式，通常应优先使用 Glob 或 Grep。";
 
     /** 根据语言配置返回提示词 */
     public static String prompt() {

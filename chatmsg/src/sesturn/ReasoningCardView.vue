@@ -47,7 +47,7 @@
     </div>
 
     <!-- 展开态：完整 markdown 推理内容 -->
-    <div v-if="isExpanded" data-slot="reasoning-card-content">
+    <div v-if="showMarkdownBody" data-slot="reasoning-card-content">
       <MarkdownView
         :text="throttledText"
         :cache-key="part.id"
@@ -69,7 +69,7 @@ import { useThrottledString } from "../shared/hooks/useThrottledString"
 import { PartText } from "../msgpart/core/PartText"
 import Icon from "../widget/icon/Icon.vue"
 import MarkdownView from "../markdown/core/MarkdownView.vue"
-import { PartUtils } from "./PartUtils"
+import { hasReasoningDurationHint, resolveReasoningDurationSeconds, shouldHideCompactProcessReasoningHeader, shouldRenderCompactProcessReasoningCard, shouldShowCompactProcessReasoningMarkdown } from "./turnProcessReasoning"
 import { turnProcessPanelExpandedKey, turnProcessPinScrollKey } from "./turnProcessViewportContext"
 
 /**
@@ -80,8 +80,8 @@ import { turnProcessPanelExpandedKey, turnProcessPinScrollKey } from "./turnProc
  * - expanded            ：展开态，完整 MarkdownView 内容
  * - finished-collapsed  ：思考结束，折叠为一行「已思考 N 秒」
  *
- * 过程区 compact：区域标题「圆点 + 思考中 / 已思考 N 秒」由 TurnProcessViewport 展示；
- * 流式中卡片内仅 5 行预览；结束后收起为不可见（展开过程面板时仍可点开看 Markdown）。
+ * 过程区 compact：外层标题负责阶段摘要；流式中卡片内 5 行预览；
+ * 结束后过程面板展开时显示可点击的「已思考 N 秒」，点开才看 Markdown。
  */
 const props = defineProps<{
   part: ReasoningPart
@@ -110,15 +110,16 @@ const userHasInteracted = ref(false)
 /** 推理文本（节流） */
 const text = computed(() => (props.part.text ?? "").trim())
 const throttledText = useThrottledString(() => text.value, PartText.TEXT_RENDER_THROTTLE_MS)
-/** 压缩后 text 可能为空，但 part 仍在 store——需渲染折叠卡片；compact 结束后由视口标题统一摘要，不再重复卡片行 */
+/** 压缩后 text 可能为空，但 part 仍在 store——过程面板展开后仍显示「已思考 N 秒」行 */
 const hasRenderableReasoning = computed(() => {
-  if (props.compact && isFinished.value && !isExpanded.value) {
-    // 折叠态摘要由 TurnProcessViewport 标题展示；展开面板后恢复可点击的「已思考 N 秒」行
-    if (processPanelExpanded?.value !== true) return false
-  }
-  // 过程区：无正文时不渲染 5 行空白预览占位
-  if (props.compact && !text.value) return false
-  return true
+  if (!props.compact) return true
+  return shouldRenderCompactProcessReasoningCard({
+    compact: true,
+    finished: isFinished.value,
+    processPanelExpanded: processPanelExpanded?.value === true,
+    hasText: Boolean(text.value),
+    hasDurationHint: hasReasoningDurationHint(props.part, props.message),
+  })
 })
 
 /** 推理是否已结束：后端写入 time.end，或流式已停止，或已有后续内容开始输出 */
@@ -136,12 +137,28 @@ const isExpanded = computed(() => {
   )
 })
 
-/** 过程区 compact：标题与「已思考 N 秒」由 TurnProcessViewport 统一展示，卡片内不重复 */
-const hideHeaderForCompactProcess = computed(() => props.compact && !isExpanded.value)
+/** 完整 Markdown：仅卡片展开时展示 */
+const showMarkdownBody = computed(() =>
+  shouldShowCompactProcessReasoningMarkdown({
+    compact: props.compact === true,
+    cardExpanded: isExpanded.value,
+    hasText: Boolean(text.value),
+  }),
+)
+
+/** 过程区 compact：流式隐藏标题；结束后在展开的过程面板内显示「已思考 N 秒」行 */
+const hideHeaderForCompactProcess = computed(() =>
+  shouldHideCompactProcessReasoningHeader({
+    compact: props.compact === true,
+    finished: isFinished.value,
+    cardExpanded: isExpanded.value,
+    processPanelExpanded: processPanelExpanded?.value === true,
+  }),
+)
 
 /** 三种视觉状态 */
 const visualState = computed(() => {
-  if (isExpanded.value) return "expanded"
+  if (showMarkdownBody.value) return "expanded"
   if (!isFinished.value) return "streaming-collapsed"
   return "finished-collapsed"
 })
@@ -149,7 +166,7 @@ const visualState = computed(() => {
 /** 标题文案：进行中「思考中」，结束后「已思考 N 秒」 */
 const titleText = computed(() => {
   if (!isFinished.value) return t("ui.sessionTurn.status.thinking")
-  const seconds = PartUtils.reasoningDurationSeconds(props.part)
+  const seconds = resolveReasoningDurationSeconds(props.part, props.message)
   return t("ui.sessionTurn.reasoning.thoughtFor", { seconds })
 })
 

@@ -1,7 +1,7 @@
 apiVersion: agentrt.rest-partition/v1
 code: winning-winex-outpatient-aaio
 regFrom: winning-winex-outpatient-aaio
-instanceSerials: [62, 173]
+instanceSerials: [62, 173, 1015278, 1042004, 1044457]
 gatewayPrefix: "/outpat-finance"
 gatewayPrefixes:
   - /outpat-finance

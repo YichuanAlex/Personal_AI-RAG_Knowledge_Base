@@ -71,8 +71,11 @@ export function resolveFinalTextPartID(input: {
   if (input.stepFinishReason === "tool-calls") return undefined
   if (input.messageFinish === "aborted") return undefined
 
-  /** 无 segment 且流式中：无法区分过渡/正文时乐观进回复区 */
-  if (input.working) return input.finalTextPartID
+  /** 无 segment 且流式中：step 未闭合时先留过程区，避免回复区闪入后再被收进折叠条 */
+  if (input.working) {
+    if (input.stepFinishReason === undefined) return undefined
+    return input.finalTextPartID
+  }
 
   if (!input.assistantTurnComplete) return undefined
 
@@ -80,6 +83,29 @@ export function resolveFinalTextPartID(input: {
   if (input.messageFinish === "end-turn") return input.finalTextPartID
 
   return undefined
+}
+
+type TurnCompletionMessage = {
+  time?: { completed?: number }
+  finish?: string
+}
+
+/**
+ * 整轮 user turn 是否仍在进行（含 plan_enter 后 session 短暂 idle、plan 续跑）。
+ * 勿仅用 session_status：build 步结束与 plan 步开始之间会误判为可收起。
+ */
+export function isUserTurnStillStreaming(
+  assistantMessages: TurnCompletionMessage[],
+  sessionWorking: boolean,
+): boolean {
+  if (sessionWorking) return true
+  if (assistantMessages.length === 0) return false
+  const last = assistantMessages.at(-1)
+  if (!last) return false
+  if (typeof last.time?.completed !== "number") return true
+  const finish = last.finish
+  if (finish === "end-turn" || finish === "aborted") return false
+  return true
 }
 
 /**

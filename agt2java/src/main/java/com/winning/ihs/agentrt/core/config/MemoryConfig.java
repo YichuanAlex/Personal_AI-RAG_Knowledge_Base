@@ -40,19 +40,28 @@ public class MemoryConfig {
         private double shortTermMaxTokenRatio = 0.2;
         private boolean includeArchived = false;
         public boolean isEnabled() { return enabled; }
+        public void setEnabled(boolean enabled) { this.enabled = enabled; }
         public int getOnlyStep() { return onlyStep; }
+        public void setOnlyStep(int onlyStep) { this.onlyStep = onlyStep; }
         public int getMaxEntries() { return maxEntries; }
+        public void setMaxEntries(int maxEntries) { this.maxEntries = maxEntries; }
         public int getMaxTokens() { return maxTokens; }
+        public void setMaxTokens(int maxTokens) { this.maxTokens = maxTokens; }
         public int getShortTermMaxEntries() { return shortTermMaxEntries; }
+        public void setShortTermMaxEntries(int shortTermMaxEntries) { this.shortTermMaxEntries = shortTermMaxEntries; }
         public double getShortTermMaxTokenRatio() { return shortTermMaxTokenRatio; }
+        public void setShortTermMaxTokenRatio(double shortTermMaxTokenRatio) { this.shortTermMaxTokenRatio = shortTermMaxTokenRatio; }
         public boolean isIncludeArchived() { return includeArchived; }
+        public void setIncludeArchived(boolean includeArchived) { this.includeArchived = includeArchived; }
     }
 
     public static class PinConfig {
         private int identityMaxTokens = 300;
         private int optionalPreferenceMaxTokens = 150;
         public int getIdentityMaxTokens() { return identityMaxTokens; }
+        public void setIdentityMaxTokens(int identityMaxTokens) { this.identityMaxTokens = identityMaxTokens; }
         public int getOptionalPreferenceMaxTokens() { return optionalPreferenceMaxTokens; }
+        public void setOptionalPreferenceMaxTokens(int optionalPreferenceMaxTokens) { this.optionalPreferenceMaxTokens = optionalPreferenceMaxTokens; }
     }
 
     public static class WriteConfig {
@@ -60,8 +69,11 @@ public class MemoryConfig {
         private int portraitMaxContentLength = 3000;
         private double deduplicationThreshold = 0.95;
         public int getMaxContentLength() { return maxContentLength; }
+        public void setMaxContentLength(int maxContentLength) { this.maxContentLength = maxContentLength; }
         public int getPortraitMaxContentLength() { return portraitMaxContentLength; }
+        public void setPortraitMaxContentLength(int portraitMaxContentLength) { this.portraitMaxContentLength = portraitMaxContentLength; }
         public double getDeduplicationThreshold() { return deduplicationThreshold; }
+        public void setDeduplicationThreshold(double deduplicationThreshold) { this.deduplicationThreshold = deduplicationThreshold; }
     }
 
     public static class JobsConfig {
@@ -83,16 +95,28 @@ public class MemoryConfig {
         private int lessonCapPerSession = 1;
         private int lessonCapPerDay = 3;
         private double extractionSimilarityThreshold = 0.9;
+        /** 可配置的信号关键词列表，用于辅助信号检测。空列表表示只依赖 tool 调用信号。 */
+        private java.util.List<String> signalWords = java.util.List.of();
         public boolean isEnabled() { return enabled; }
         public void setEnabled(boolean enabled) { this.enabled = enabled; }
         public String getInterval() { return interval; }
+        public void setInterval(String interval) { this.interval = interval; }
         public String getSessionWindow() { return sessionWindow; }
+        public void setSessionWindow(String sessionWindow) { this.sessionWindow = sessionWindow; }
         public int getMaxSessionsPerRun() { return maxSessionsPerRun; }
+        public void setMaxSessionsPerRun(int maxSessionsPerRun) { this.maxSessionsPerRun = maxSessionsPerRun; }
         public int getJournalCapPerSession() { return journalCapPerSession; }
+        public void setJournalCapPerSession(int journalCapPerSession) { this.journalCapPerSession = journalCapPerSession; }
         public int getJournalCapPerDay() { return journalCapPerDay; }
+        public void setJournalCapPerDay(int journalCapPerDay) { this.journalCapPerDay = journalCapPerDay; }
         public int getLessonCapPerSession() { return lessonCapPerSession; }
+        public void setLessonCapPerSession(int lessonCapPerSession) { this.lessonCapPerSession = lessonCapPerSession; }
         public int getLessonCapPerDay() { return lessonCapPerDay; }
+        public void setLessonCapPerDay(int lessonCapPerDay) { this.lessonCapPerDay = lessonCapPerDay; }
         public double getExtractionSimilarityThreshold() { return extractionSimilarityThreshold; }
+        public void setExtractionSimilarityThreshold(double extractionSimilarityThreshold) { this.extractionSimilarityThreshold = extractionSimilarityThreshold; }
+        public java.util.List<String> getSignalWords() { return signalWords; }
+        public void setSignalWords(java.util.List<String> signalWords) { this.signalWords = signalWords != null ? signalWords : java.util.List.of(); }
     }
 
     public static class ConsolidateConfig {
@@ -106,11 +130,17 @@ public class MemoryConfig {
         public boolean isEnabled() { return enabled; }
         public void setEnabled(boolean enabled) { this.enabled = enabled; }
         public String getCron() { return cron; }
+        public void setCron(String cron) { this.cron = cron; }
         public int getMinShortTermEntries() { return minShortTermEntries; }
+        public void setMinShortTermEntries(int minShortTermEntries) { this.minShortTermEntries = minShortTermEntries; }
         public int getMinIntervalHours() { return minIntervalHours; }
+        public void setMinIntervalHours(int minIntervalHours) { this.minIntervalHours = minIntervalHours; }
         public int getActiveWriteProtectionDays() { return activeWriteProtectionDays; }
+        public void setActiveWriteProtectionDays(int activeWriteProtectionDays) { this.activeWriteProtectionDays = activeWriteProtectionDays; }
         public int getMinEntriesToConsolidate() { return minEntriesToConsolidate; }
+        public void setMinEntriesToConsolidate(int minEntriesToConsolidate) { this.minEntriesToConsolidate = minEntriesToConsolidate; }
         public double getRelevanceThreshold() { return relevanceThreshold; }
+        public void setRelevanceThreshold(double relevanceThreshold) { this.relevanceThreshold = relevanceThreshold; }
     }
 
     public static class MaintainConfig {
@@ -123,9 +153,14 @@ public class MemoryConfig {
         public boolean isEnabled() { return enabled; }
         public void setEnabled(boolean enabled) { this.enabled = enabled; }
         public String getCron() { return cron; }
+        public void setCron(String cron) { this.cron = cron; }
         public double getArchiveConfidenceThreshold() { return archiveConfidenceThreshold; }
+        public void setArchiveConfidenceThreshold(double archiveConfidenceThreshold) { this.archiveConfidenceThreshold = archiveConfidenceThreshold; }
         public int getArchiveMinAgeDays() { return archiveMinAgeDays; }
+        public void setArchiveMinAgeDays(int archiveMinAgeDays) { this.archiveMinAgeDays = archiveMinAgeDays; }
         public int getDeleteArchivedAgeDays() { return deleteArchivedAgeDays; }
+        public void setDeleteArchivedAgeDays(int deleteArchivedAgeDays) { this.deleteArchivedAgeDays = deleteArchivedAgeDays; }
         public double getDeduplicationThreshold() { return deduplicationThreshold; }
+        public void setDeduplicationThreshold(double deduplicationThreshold) { this.deduplicationThreshold = deduplicationThreshold; }
     }
 }

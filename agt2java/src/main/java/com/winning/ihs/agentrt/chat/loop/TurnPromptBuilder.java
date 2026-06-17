@@ -13,7 +13,7 @@ import com.winning.ihs.agentrt.base.service.SessionService;
 import com.winning.ihs.agentrt.base.server.RequestCtx;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.agents.AgentInfo;
-import com.winning.ihs.agentrt.chat.core.SystemPromptBuilder;
+import com.winning.ihs.agentrt.chat.prompt.SystemPromptBuilder;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.config.MemoryConfig;
 import com.winning.ihs.agentrt.core.memory.MemoryWorkspaceScope;

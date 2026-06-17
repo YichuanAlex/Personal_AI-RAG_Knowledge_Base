@@ -3,7 +3,6 @@ package com.winning.ihs.agentrt.chat.orchest;
 import com.winning.ihs.agentrt.base.utils.Bus;
 import com.winning.ihs.agentrt.base.utils.GlobalBus;
 import com.winning.ihs.agentrt.sess.content.ExecutionIntent;
-import com.winning.ihs.agentrt.sess.content.PlanTransitionStore;
 import com.winning.ihs.agentrt.sess.content.SessionTodo;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -57,8 +56,8 @@ public final class OrchestratorAutoStart {
         log.info("OrchestratorAutoStart registered on prompt.complete");
     }
 
-    /** 供测试或非 Spring 环境手动注册 */
-    static void tryAutoStart(String sessionId) {
+    /** 供测试或非 Spring 环境手动触发 */
+    public static void tryAutoStart(String sessionId) {
         if (sessionId == null || sessionId.isBlank()) {
             return;
         }
@@ -77,23 +76,7 @@ public final class OrchestratorAutoStart {
         }
 
         log.info("AutoStart orchestrator for session {}, trigger={}", sessionId, intent.getTrigger());
-        boolean started = orchestrator.start(intent);
-        if (!started) {
-            return;
-        }
-
-        if (intent.getTrigger() == ExecutionIntent.Trigger.PLAN_EXIT) {
-            PlanTransitionStore.confirmConsumedAndClear(sessionId);
-            String agent = intent.getAgent();
-            if (agent != null && !agent.isBlank()) {
-                GlobalBus.INSTANCE.broadcast("agent.switch", Map.of(
-                        "type", "agent.switch",
-                        "properties", Map.of(
-                                "sessionID", sessionId,
-                                "agent", agent
-                        )));
-            }
-        }
+        orchestrator.start(intent);
     }
 
     private static boolean hasRunnableTodos(String sessionId) {

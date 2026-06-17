@@ -55,6 +55,22 @@ function todoListsHaveIdOverlap(a: Todo[], b: Todo[]): boolean {
 }
 
 /**
+ * 消息流 todo_add 仍为 pending，但 DB/SSE 同 id 批次已全部 completed：
+ * 属于未随执行进度更新的快照，不得再驱动 Dock（否则 3/3→0/3、旧标题闪现）。
+ */
+export function isStaleMessageStreamTodoSnapshot(
+  messageTodos: Todo[],
+  sessionID: string,
+  completedBaseline?: Todo[],
+): boolean {
+  if (!messageTodos.length || !sessionID) return false
+  const baseline = completedBaseline ?? getPersistedSessionTodos(sessionID)
+  if (!baseline?.length || !allTodosCompletedInList(baseline)) return false
+  if (!todoListsHaveIdOverlap(baseline, messageTodos)) return false
+  return messageTodos.some((t) => !isTodoCompleted(t))
+}
+
+/**
  * 消息流 todo_add 已写入新 Plan 列表，但 SSE store.todo 仍为上一轮数据时，优先采用消息流。
  * 执行中（in_progress）且 id 有交集时仍走 SSE reconcile，避免覆盖实时进度。
  */
@@ -74,8 +90,9 @@ export function shouldPreferMessageStreamTodoList(sseList: Todo[], messageList: 
     }
   }
 
+  // SSE 已全部 completed：仅当消息流是 id 不重叠的新 Plan；同 id pending 快照必须忽略
   if (allTodosCompletedInList(sseList) && msgIsPlan && messageList.some((t) => !isTodoCompleted(t))) {
-    return true
+    return !overlap
   }
 
   return false
@@ -118,6 +135,8 @@ export function getSessionTodosForUi(
 
   // SSE 已推送空列表：completed 后整表物理删除；勿用消息里未更新的 todo_add 快照（仍为 pending）
   if (hasSseEntry && fromSse!.length === 0) {
+    if (fromDb.length > 0 && allTodosCompletedInList(fromDb)) return []
+    if (isStaleMessageStreamTodoSnapshot(fallback, sessionID, fromDb)) return []
     if (fallback.length > 0 && !allTodosCompletedInList(fallback)) {
       const status = store.session_status?.[sessionID]
       const sessionIdle = !status || status.type === "idle"
@@ -129,6 +148,11 @@ export function getSessionTodosForUi(
 
   const sseList = fromSse ?? []
   const merged = reconcileTodoLists(sseList, fromDb)
+
+  if (isStaleMessageStreamTodoSnapshot(fallback, sessionID, merged.length ? merged : fromDb)) {
+    if (merged.length > 0) return merged
+    return []
+  }
 
   if (shouldPreferMessageStreamTodoList(merged, fallback)) {
     if (fallback.length > 0 && merged.length > 0 && todoListsHaveIdOverlap(merged, fallback)) {
@@ -143,6 +167,7 @@ export function getSessionTodosForUi(
     }
     return merged
   }
+  if (isStaleMessageStreamTodoSnapshot(fallback, sessionID, fromDb)) return []
   return fallback
 }
 
@@ -180,6 +205,8 @@ export function isBatchExecutionActive(
   if (!summary.allDone && (summary.completed > 0 || summary.hasInProgress)) return true
   const status = store.session_status[sessionID]
   if (!status || status.type === "idle") return false
+  // session busy 但尚无 completed/in_progress：新 turn 规划中，勿把旧 pending 0/3 当作执行期
+  if (summary.completed === 0 && !summary.hasInProgress) return false
   return !summary.allDone
 }
 
@@ -410,20 +437,26 @@ function isPlanTodowritePart(part: ToolPart, todos: Todo[]): boolean {
 
 export { isPlanTodowritePart }
 
-/** 从消息流中选取最新 todo_add/todo_get 列表（与 latestTodowritePartKey 同评分规则） */
-export function todosFromLatestMessageStream(
-  store: Pick<SessionDataStore, "part" | "message">,
-  sessionID: string,
-  messageIds?: Array<{ id: string }>,
-): Todo[] {
-  if (!sessionID && !messageIds?.length) return []
-  const msgs = messageIds ?? store.message[sessionID] ?? []
-  let bestTodos: Todo[] = []
-  let bestScore = -1
-  const persisted = sessionID ? getPersistedSessionTodos(sessionID) : undefined
-  const executionDone = persisted?.length ? allTodosCompletedInList(persisted) : false
+type SessionMessageRef = { id: string; role?: string }
 
-  for (const msg of msgs) {
+/** 会话时间线中最后一条 user 消息下标 */
+export function findLastUserMessageIndex(messages: SessionMessageRef[]): number {
+  for (let i = messages.length - 1; i >= 0; i--) {
+    if (messages[i]?.role === "user") return i
+  }
+  return -1
+}
+
+/** 指定 user 消息之后是否已有 todo_add / todo_get（含新一轮 Plan 写入） */
+export function hasTodoBatchAfterMessageIndex(
+  store: Pick<SessionDataStore, "part">,
+  messages: SessionMessageRef[],
+  afterIndex: number,
+  sessionID: string,
+): boolean {
+  for (let i = afterIndex + 1; i < messages.length; i++) {
+    const msg = messages[i]
+    if (msg?.role !== "assistant") continue
     const parts = store.part[msg.id] ?? []
     for (const p of parts) {
       if (p?.type !== "tool") continue
@@ -432,8 +465,67 @@ export function todosFromLatestMessageStream(
       if (tp.tool === "todo_add" && tp.state?.status === "error") continue
       const todos = todosFromTodowritePart(tp)
       if (!todos.length) continue
+      if (sessionID && isStaleMessageStreamTodoSnapshot(todos, sessionID)) continue
+      return true
+    }
+  }
+  return false
+}
+
+/** 当前 store/消息流中的待办是否属于「最后一条 user 消息」这一轮 */
+export function isTodoBatchAnchoredToCurrentTurn(
+  store: Pick<SessionDataStore, "part">,
+  sessionID: string,
+  messages: SessionMessageRef[],
+): boolean {
+  const userIdx = findLastUserMessageIndex(messages)
+  if (userIdx < 0) return true
+  return hasTodoBatchAfterMessageIndex(store, messages, userIdx, sessionID)
+}
+
+/**
+ * 底部 Todo Dock 是否展示。
+ * 新一轮 user 请求已发出、session busy 且尚无 todo_add 时隐藏，避免继续展示上一轮 0/3 与旧标题。
+ */
+export function shouldShowSessionTodoDock(input: {
+  store: Pick<SessionDataStore, "todo" | "session_status" | "part"> & { orchestratorState?: string }
+  sessionID: string
+  messages: SessionMessageRef[]
+  sessionBusy: boolean
+  todos: Todo[]
+}): boolean {
+  if (!input.todos.length || !input.sessionID) return false
+  if (isBatchExecutionActive(input.store, input.sessionID)) return true
+  if (isTodoFinalReportPhase(input.store, input.sessionID)) return true
+  return isTodoBatchAnchoredToCurrentTurn(input.store, input.sessionID, input.messages)
+}
+
+/** 从消息流中选取最新 todo_add/todo_get 列表（与 latestTodowritePartKey 同评分规则） */
+export function todosFromLatestMessageStream(
+  store: Pick<SessionDataStore, "part" | "message">,
+  sessionID: string,
+  messageIds?: Array<{ id: string; role?: string }>,
+): Todo[] {
+  if (!sessionID && !messageIds?.length) return []
+  const msgs = messageIds ?? store.message[sessionID] ?? []
+  let bestTodos: Todo[] = []
+  let bestScore = -1
+  const persisted = sessionID ? getPersistedSessionTodos(sessionID) : undefined
+  const lastUserIdx = findLastUserMessageIndex(msgs)
+  const scanFrom = lastUserIdx >= 0 ? lastUserIdx + 1 : 0
+
+  for (let mi = scanFrom; mi < msgs.length; mi++) {
+    const msg = msgs[mi]
+    const parts = store.part[msg.id] ?? []
+    for (const p of parts) {
+      if (p?.type !== "tool") continue
+      const tp = p as ToolPart
+      if (tp.tool !== "todo_add" && tp.tool !== "todo_get") continue
+      if (tp.tool === "todo_add" && tp.state?.status === "error") continue
+      const todos = todosFromTodowritePart(tp)
+      if (!todos.length) continue
+      if (sessionID && isStaleMessageStreamTodoSnapshot(todos, sessionID, persisted)) continue
       const isPlan = isPlanTodowritePart(tp, todos)
-      if (executionDone && !isPlan) continue
       const score = todos.length * 10 + (isPlan ? 1000 : 0) + (tp.tool === "todo_add" ? 1 : 0)
       if (score >= bestScore) {
         bestScore = score
@@ -450,16 +542,18 @@ export function latestTodowritePartKey(store: SessionDataStore, sessionID: strin
   let bestScore = -1
   const msgs = store.message[sessionID] ?? []
   const persisted = persistedTodosBySession[sessionID]
-  const executionDone = persisted?.length ? allTodosCompletedInList(persisted) : false
-  for (const msg of msgs) {
+  const lastUserIdx = findLastUserMessageIndex(msgs)
+  const scanFrom = lastUserIdx >= 0 ? lastUserIdx + 1 : 0
+  for (let mi = scanFrom; mi < msgs.length; mi++) {
+    const msg = msgs[mi]
     const parts = store.part[msg.id] ?? []
     for (const p of parts) {
       if (p?.type !== "tool") continue
       const tp = p as ToolPart
       if (tp.tool !== "todo_add" || tp.state?.status === "error") continue
       const todos = todosFromTodowritePart(tp)
+      if (isStaleMessageStreamTodoSnapshot(todos, sessionID, persisted)) continue
       const isPlan = isPlanTodowritePart(tp, todos)
-      if (executionDone && !isPlan) continue
       const score = todos.length * 10 + (isPlan ? 1000 : 0)
       if (score >= bestScore) {
         bestScore = score

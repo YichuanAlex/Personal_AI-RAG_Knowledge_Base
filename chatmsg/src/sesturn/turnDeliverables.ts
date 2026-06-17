@@ -1,4 +1,4 @@
-import type { ToolPart, Part as PartType } from "../shared/sdk/client"
+import type { TextPart, ToolPart, Part as PartType } from "../shared/sdk/client"
 import type { SessionDataStore } from "../session/SessionDataContext"
 import type { TimelineGroupEntry } from "./TimelineGroupEntriesView"
 import { isPartPendingInteraction, isPendingActionGroup } from "./turnProcessInteraction"
@@ -34,6 +34,13 @@ function isDisplayModeTool(tp: ToolPart): boolean {
     ?? (tp as { input?: Record<string, unknown> }).input
   const mode = input?.mode ?? meta.mode
   return mode === "display"
+}
+
+/** 用户提交表单后、下一段 assistant 过渡正文（按时间线插在表单之间，不进底部回复区） */
+export function isInteractBridgeTextGroup(entry: TimelineGroupEntry): boolean {
+  if (entry.kind !== "part" || entry.part.type !== "text") return false
+  const meta = (entry.part as TextPart).metadata
+  return meta?.afterSurfaceInteract === true
 }
 
 /**
@@ -116,6 +123,7 @@ export function isTimelineDeliverableGroup(
   sessionID: string,
 ): boolean {
   return (
+    isInteractBridgeTextGroup(entry) ||
     isCompletedAskDeliverableGroup(entry, store, sessionID) ||
     isDisplaySurfaceDeliverableGroup(entry, store, sessionID) ||
     isAwaitSurfaceFormDeliverableGroup(entry, store, sessionID)

@@ -13,10 +13,16 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 @ConditionalOnProperty(prefix = "agentrt", name = "enabled", havingValue = "true", matchIfMissing = true)
 @ComponentScan(
         basePackages = "com.winning.ihs.agentrt",
-        excludeFilters = @ComponentScan.Filter(
-                type = FilterType.ASSIGNABLE_TYPE,
-                classes = com.winning.ihs.agentrt.app.main.AgentRTApplication.class
-        )
+        excludeFilters = {
+                @ComponentScan.Filter(
+                        type = FilterType.ASSIGNABLE_TYPE,
+                        classes = com.winning.ihs.agentrt.app.main.AgentRTApplication.class
+                ),
+                @ComponentScan.Filter(
+                        type = FilterType.CUSTOM,
+                        classes = AgentRTDiskStoreComponentExcludeFilter.class
+                )
+        }
 )
 public class AgentRTAutoConfiguration {
 }

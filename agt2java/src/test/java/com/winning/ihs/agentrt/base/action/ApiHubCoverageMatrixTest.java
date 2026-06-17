@@ -75,7 +75,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * ═══════════════════════════════════════════════════════════════
  *
  * - SessionController 全路由 (需要 DB)
- * - PromptController (需要 PromptService + 模型)
+ * - PromptController (需要 ChatService + 模型)
  * - MessageController (需要 MessageService + DB)
  * - SSE eventStream (需要 GlobalBus + SseEmitter)
  * - agent/skill 列表 (需要 AgentService/SkillService 初始化)

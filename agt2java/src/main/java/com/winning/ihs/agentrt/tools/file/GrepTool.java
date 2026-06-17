@@ -9,9 +9,8 @@ import com.winning.ihs.agentrt.tools.base.ToolInfo;
 import org.springframework.ai.tool.annotation.Tool;
 import com.winning.ihs.agentrt.base.server.RequestCtx;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
-import com.winning.ihs.agentrt.core.dgspace.DgSpacePathGuard;
+import com.winning.ihs.agentrt.core.gurad.DgSpacePathGuard;
 
-import com.winning.ihs.agentrt.core.project.Instance;
 import org.springframework.ai.tool.annotation.ToolParam;
 
 import java.io.IOException;
@@ -38,7 +37,7 @@ public class GrepTool {
             "- Filter files by pattern with the include parameter (eg. \"*.js\", \"*.{ts,tsx}\")\n" +
             "- Returns file paths and line numbers with at least one match sorted by modification time\n" +
             "- Use this tool when you need to find files containing specific patterns\n" +
-            "- If you need to identify/count the number of matches within files, use the Bash tool with `rg` (ripgrep) directly. Do NOT use `grep`.\n" +
+            "- Do not assume shell search commands such as `rg` are installed; prefer this tool and Glob for code search\n" +
             "- When you are doing an open-ended search that may require multiple rounds of globbing and grepping, use the Task tool instead";
 
     private static final String PROMPT_ZH =
@@ -48,7 +47,7 @@ public class GrepTool {
             "- 使用 include 参数按模式过滤文件（如 \"*.js\"、\"*.{ts,tsx}\"）\n" +
             "- 返回至少有一个匹配的文件路径和行号，按修改时间排序\n" +
             "- 当你需要查找包含特定模式的文件时使用此工具\n" +
-            "- 如果需要识别/计算文件中的匹配数量，请直接使用 Bash 工具的 `rg`（ripgrep）。不要使用 `grep`。\n" +
+            "- 不要假设 shell 搜索命令（如 `rg`）一定已安装；代码搜索优先使用本工具和 Glob\n" +
             "- 当你进行开放式搜索（可能需要多轮 glob 和 grep）时，请使用 Task 工具";
 
     /** 根据语言配置返回提示词 */
@@ -68,8 +67,24 @@ public class GrepTool {
             @ToolParam(description = "File path or directory to search in, defaults to current directory", required = false) String path,
             @ToolParam(description = "File glob filter (e.g. *.java), defaults to all files", required = false) String include) {
         log.info("=== Tool call: grep === pattern={}, path={}, include={}", pattern, path, include);
+        if (pattern == null || pattern.isBlank()) {
+            return Map.of("error", "Pattern is required");
+        }
+        Pattern regex;
         try {
-            Pattern regex = Pattern.compile(pattern);
+            regex = Pattern.compile(pattern);
+        } catch (java.util.regex.PatternSyntaxException e) {
+            return Map.of("error", "Invalid regex pattern: " + e.getMessage());
+        }
+        PathMatcher globMatcher;
+        try {
+            globMatcher = include != null
+                    ? FileSystems.getDefault().getPathMatcher("glob:" + include)
+                    : null;
+        } catch (Exception e) {
+            return Map.of("error", "Invalid include glob: " + e.getMessage());
+        }
+        try {
             Path searchPath;
             try {
                 searchPath = DgSpaceFsPathHelper.resolveReadRoot(path).toAbsolutePath();
@@ -77,23 +92,34 @@ public class GrepTool {
                 return Map.of("error", DgSpaceFsPathHelper.readPathError(e));
             }
 
-            PathMatcher globMatcher = include != null
-                    ? FileSystems.getDefault().getPathMatcher("glob:" + include)
-                    : null;
-
             List<Match> allMatches = new ArrayList<>();
             boolean partial = false;
+            boolean walkTruncated = false;
 
             Path materialsRoot = RequestCtx.currentMaterialsRoot();
             if (Files.isDirectory(searchPath)) {
+                int filesScanned = 0;
                 try (var stream = Files.walk(searchPath)) {
-                    var files = stream.filter(Files::isRegularFile)
-                            .filter(p -> DgSpacePathGuard.isVisibleListingEntry(searchPath, p, materialsRoot))
-                            .filter(p -> globMatcher == null || globMatcher.matches(searchPath.relativize(p)))
-                            .toList();
-                    for (Path file : files) {
+                    for (Path p : (Iterable<Path>) stream::iterator) {
+                        if (!Files.isRegularFile(p)) {
+                            continue;
+                        }
+                        filesScanned++;
+                        if (filesScanned > FsToolLimits.maxWalkFiles()) {
+                            walkTruncated = true;
+                            partial = true;
+                            break;
+                        }
+                        if (!DgSpacePathGuard.isVisibleListingEntry(searchPath, p, materialsRoot)) {
+                            continue;
+                        }
+                        if (!matchesInclude(globMatcher, searchPath.relativize(p))) {
+                            continue;
+                        }
                         try {
-                            searchInFile(file, regex, allMatches);
+                            if (!searchInFile(p, regex, allMatches)) {
+                                partial = true;
+                            }
                         } catch (IOException ignored) {
                             partial = true;
                         }
@@ -101,7 +127,9 @@ public class GrepTool {
                 }
             } else if (Files.isRegularFile(searchPath)) {
                 try {
-                    searchInFile(searchPath, regex, allMatches);
+                    if (!searchInFile(searchPath, regex, allMatches)) {
+                        partial = true;
+                    }
                 } catch (IOException ignored) {
                     partial = true;
                 }
@@ -159,11 +187,18 @@ public class GrepTool {
             if (partial) {
                 output.append("\n\n(Some paths were inaccessible and skipped)");
             }
+            if (walkTruncated) {
+                output.append("\n\n(Scan stopped after ").append(FsToolLimits.maxWalkFiles())
+                        .append(" files; narrow the path or pattern.)");
+            }
 
             return Map.of(
                     "title", pattern,
                     "output", output.toString(),
-                    "metadata", Map.of("matches", total, "truncated", truncated)
+                    "metadata", Map.of(
+                            "matches", total,
+                            "truncated", truncated,
+                            "walkTruncated", walkTruncated)
             );
         } catch (IOException e) {
             log.error("grep error: {}", e.getMessage());
@@ -171,7 +206,19 @@ public class GrepTool {
         }
     }
 
-    private void searchInFile(Path file, Pattern regex, List<Match> results) throws IOException {
+    private boolean matchesInclude(PathMatcher globMatcher, Path relativePath) {
+        if (globMatcher == null) {
+            return true;
+        }
+        return globMatcher.matches(relativePath)
+                || (relativePath.getFileName() != null && globMatcher.matches(relativePath.getFileName()));
+    }
+
+    /** @return false if file was skipped (too large), true if searched */
+    private boolean searchInFile(Path file, Pattern regex, List<Match> results) throws IOException {
+        if (Files.size(file) > FsToolLimits.MAX_GREP_FILE_BYTES) {
+            return false;
+        }
         List<String> lines = Files.readAllLines(file);
         String absPath = file.toAbsolutePath().toString();
         for (int i = 0; i < lines.size(); i++) {
@@ -179,6 +226,7 @@ public class GrepTool {
                 results.add(new Match(absPath, i + 1, lines.get(i)));
             }
         }
+        return true;
     }
 
     private record Match(String file, int line, String content) {}

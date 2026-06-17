@@ -4,6 +4,9 @@ import type { Ref } from "vue"
 import { PromptArea } from "../../src/prompt/PromptArea"
 import type { PermissionRequest } from "../../src/prompt/PromptArea.types"
 import { resolveQueryFileContent } from "../../src/prompt/resolveQueryFileContent"
+import { applySelectedSkillsToPrompt } from "../../src/prompt/promptSkillUtils"
+import { parseComposerForSubmit } from "../../src/prompt/skill-chip"
+import type { AgentSkillItem } from "../../src/session/SkillSessionApi"
 import type { SessionPageDeps, SessionPageState, SessionPageHandlers } from "../../src/sespage/SessionPage.types"
 import { fileExtDisplayLabel } from "../../src/msgpart/message/formatBytes"
 /** 父组件 provide 的欢迎页上下文 */
@@ -13,6 +16,9 @@ export interface WelcomeContext {
   handlers: SessionPageHandlers
   onPromptSubmit: (text: string) => Promise<void>
   sending: Ref<boolean>
+  showSkillPicker?: boolean
+  showConnectorPicker?: boolean
+  showDatasourcePicker?: boolean
 }
 
 const WELCOME_KEY = "welcome-context"
@@ -68,8 +74,10 @@ function setPromptInputRef(el: HTMLDivElement) {
   ctx.handlers.setInputRef(el)
 }
 
-function getPromptText() {
-  return (promptInputEl.value?.innerText ?? "").replace(/\r\n/g, "\n").trim()
+function getPromptPayload() {
+  const el = promptInputEl.value
+  if (!el) return { text: "", skills: [] as AgentSkillItem[] }
+  return parseComposerForSubmit(el, ctx.deps.serializePromptForSubmit)
 }
 
 function clearPromptInput() {
@@ -78,11 +86,20 @@ function clearPromptInput() {
 
 function onWelcomePromptSubmit() {
   if (ctx.sending.value) return
-  const text = getPromptText()
+  const { text: rawText, skills } = getPromptPayload()
+  const text = applySelectedSkillsToPrompt(rawText, skills)
   const hasFiles = ctx.state.store.pendingPromptFiles.length > 0
   if (!text && !hasFiles) return
   clearPromptInput()
   void ctx.onPromptSubmit(text)
+  ctx.handlers.resumeScroll()
+}
+
+function onDatasourceSwitchNotice(notice: string) {
+  const sid = ctx.state.persistedSessionId()
+  const dir = ctx.deps.params?.dir ?? ctx.deps.sync.directory ?? ""
+  if (!sid || !notice.trim()) return
+  ctx.handlers.addAssistantMessage(sid, notice.trim(), dir)
   ctx.handlers.resumeScroll()
 }
 </script>
@@ -141,6 +158,11 @@ function onWelcomePromptSubmit() {
               :pending-prompt-files="promptPendingFilesForUi"
               :on-add-prompt-files="onAddPromptFiles"
               :on-remove-prompt-file="onRemovePromptFile"
+              :picker-session-id="() => ctx.state.persistedSessionId()"
+              :on-datasource-switch-notice="onDatasourceSwitchNotice"
+              :show-skill-picker="ctx.showSkillPicker"
+              :show-connector-picker="ctx.showConnectorPicker"
+              :show-datasource-picker="ctx.showDatasourcePicker"
             />
         </div>
       </div>

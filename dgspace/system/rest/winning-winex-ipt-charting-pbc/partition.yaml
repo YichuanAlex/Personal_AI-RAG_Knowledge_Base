@@ -1,11 +1,12 @@
 apiVersion: agentrt.rest-partition/v1
 code: winning-winex-ipt-charting-pbc
 regFrom: winning-winex-ipt-charting-pbc
-instanceSerials: [152, 254, 1016155]
+instanceSerials: [152, 254, 1010745, 1029744, 1047224]
 gatewayPrefix: "/inpatient-charting"
 gatewayPrefixes:
   - /inpatient-charting
   - /charting-mdm
+  - /nis-consultation
 swaggerPath: /v2/api-docs
 summary: ""
 enabled: false

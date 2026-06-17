@@ -42,7 +42,7 @@ public final class RestHttpExecutor {
         RestRequestBuilder.RequestParts parts = RestRequestBuilder.build(operation, args);
         String method = operation.method() == null ? "GET" : operation.method().toUpperCase();
         boolean bodyMethod = !("GET".equals(method) || "DELETE".equals(method) || "HEAD".equals(method));
-        String bodyJson = RestAuthBodyEnricher.enrich(parts.bodyJson(), bodyMethod, parts.path(), sessionAuth);
+        String bodyJson = RestAuthBodyEnricher.enrich(parts.bodyJson(), bodyMethod, parts.path(), sessionAuth, operation);
         boolean hasBody = bodyJson != null && !bodyJson.isBlank();
 
         String uriString = resolveUriString(partition, endpoint, sessionAuth, parts);

@@ -6,14 +6,15 @@ import org.slf4j.LoggerFactory;
 import com.winning.ihs.agentrt.base.service.MessageService;
 import com.winning.ihs.agentrt.base.utils.GlobalBus;
 import com.winning.ihs.agentrt.base.mapper.MapperHolder;
-import com.winning.ihs.agentrt.core.config.AgentRTProp;
+import com.winning.ihs.agentrt.core.project.Storage;
 import com.winning.ihs.agentrt.core.project.Instance;
 import com.winning.ihs.agentrt.core.provider.ChatModelFactory;
 import com.winning.ihs.agentrt.core.agents.AgentInfo;
 import com.winning.ihs.agentrt.chat.compact.CompactService;
 import com.winning.ihs.agentrt.chat.compact.PipelineResult;
-import com.winning.ihs.agentrt.chat.core.PromptTemplate;
-import com.winning.ihs.agentrt.chat.core.SystemPromptBuilder;
+import com.winning.ihs.agentrt.chat.service.ChatTemplate;
+import com.winning.ihs.agentrt.chat.prompt.SystemPromptBuilder;
+import com.winning.ihs.agentrt.chat.plugin.TurnExtensionCoordinator;
 import com.winning.ihs.agentrt.chat.handler.AfterLoopResult;
 import com.winning.ihs.agentrt.chat.input.RunMainTurnInput;
 import com.winning.ihs.agentrt.chat.input.SessionProcessInput;
@@ -32,7 +33,7 @@ import java.util.*;
  * 正常轮次执行 — 对应 TS LoopTurn.ts 1:1。
  *
  * 智能体解析委托 AgentTurnSetup，消息构建委托 TurnPromptBuilder，
- * 守卫 nudge 委托 TurnGuardRunner。
+ * 守卫 nudge 委托 {@link TurnExtensionCoordinator}。
  */
 public class LLMLoopTurn {
     private static final Logger log = LoggerFactory.getLogger(LLMLoopTurn.class);
@@ -50,7 +51,7 @@ public class LLMLoopTurn {
         // 1. 解析 agent + template + tools
         AgentTurnSetup.AgentSetupResult setup = AgentTurnSetup.resolve(agentName, sessionId, modelId, providerId);
         AgentInfo agent = setup.agent();
-        PromptTemplate template = setup.template();
+        ChatTemplate template = setup.template();
 
         // PRE_CHECK: Turn 开始前检测并压缩
         PipelineResult preCheckResult = CompactBridge.INSTANCE.runPreCheckIfNeeded(sessionId, modelId);
@@ -90,14 +91,11 @@ public class LLMLoopTurn {
                 ctx, promptBuild.aiMessages(), toolCallbacks, chatModel, modelId, sessionId);
         AfterLoopResult result = SessionProcessor.process(processInput);
 
-        // 9. Plan/Todo nudge guards
         String userText = TurnPromptBuilder.userTextFrom(promptMsgs, lastUser);
         if (userText.isBlank()) {
             userText = TurnPromptBuilder.lastUserTextInSession(sessionId);
         }
-        TurnGuardRunner.GuardResult guardResult = TurnGuardRunner.runNudges(
-                sessionId, agentName, assistantMessage, ctx, result, processInput, userText);
-        result = guardResult.afterLoopResult();
+        result = TurnExtensionCoordinator.runPostTurn(ctx, processInput, agentName, userText, result);
 
         // 10. 持久化
         persistAssistantMessage(assistantMessage);
@@ -128,7 +126,10 @@ public class LLMLoopTurn {
     private static void persistAssistantMessage(ChatMessage assistantMessage) {
         MessageService.INSTANCE.updateMessage(assistantMessage.getInfo());
         for (MessagePart part : new ArrayList<>(assistantMessage.getParts())) {
-            if (MapperHolder.INSTANCE.messageMapper.getPartRow(part.getId()) == null) {
+            if (Storage.isDisk()) {
+                // standalone：add/update 均写 Storage，直接 upsert
+                MessageService.INSTANCE.updatePart(part);
+            } else if (MapperHolder.INSTANCE.messageMapper.getPartRow(part.getId()) == null) {
                 MessageService.INSTANCE.addPart(part);
             } else {
                 MessageService.INSTANCE.updatePart(part);

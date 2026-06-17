@@ -1,4 +1,5 @@
 {
+  "catalogVersion" : 2,
   "swagger" : "2.0",
   "info" : {
     "description" : "Api文档",
@@ -101,7 +102,43 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/OutpRecommendWinCollectionAmtsInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区ID"
+        },
+        "hospitalAreaIds" : {
+          "type" : "object",
+          "description" : "院区IDS,key为soid的索引,value为对应的ID集"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,如果非医院，也可传入集团ID"
+        },
+        "inputDTOS" : {
+          "type" : "array",
+          "description" : "推荐窗口入参集合"
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,读取使用此属性,写入操作使用hospitalSOID,保证至少一个有值",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      },
+      "tenancyFields" : [ "hospitalAreaId", "hospitalAreaIds", "hospitalSOID", "soid" ]
+    }
   }, {
     "path" : "/api/v1/common_tester/outp_dispense_reqn/recommend_win_impl",
     "method" : "POST",
@@ -157,7 +194,43 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/OutpRecommendWinCollectionAmtsInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区ID"
+        },
+        "hospitalAreaIds" : {
+          "type" : "object",
+          "description" : "院区IDS,key为soid的索引,value为对应的ID集"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,如果非医院，也可传入集团ID"
+        },
+        "inputDTOS" : {
+          "type" : "array",
+          "description" : "推荐窗口入参集合"
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,读取使用此属性,写入操作使用hospitalSOID,保证至少一个有值",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      },
+      "tenancyFields" : [ "hospitalAreaId", "hospitalAreaIds", "hospitalSOID", "soid" ]
+    }
   }, {
     "path" : "/api/v1/direct_download_excel_material_by_scripts_data/{url1}/{url2}/{url3}",
     "method" : "POST",
@@ -213,7 +286,86 @@
       "required" : true,
       "type" : "object",
       "description" : "downLoadInput"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "downLoadInput",
+      "schemaRef" : "#/definitions/模板导出基础输入参数",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "dynamicFields" : {
+          "type" : "object",
+          "description" : "存储动态字段"
+        },
+        "exportName" : {
+          "type" : "string",
+          "description" : "导出文件名称"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区标识"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "医院id"
+        },
+        "loginEmployeeId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "登录用户ID"
+        },
+        "loginEmployeeName" : {
+          "type" : "string",
+          "description" : "登录用户姓名"
+        },
+        "loginEmployeeNo" : {
+          "type" : "string",
+          "description" : "登录用户No"
+        },
+        "loginUserId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "登录UserID"
+        },
+        "orgId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "库房id"
+        },
+        "receiptsTypeCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "单据模板编码"
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "租户标识",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "tagIds" : {
+          "type" : "array",
+          "description" : "标记id",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "templateName" : {
+          "type" : "string",
+          "description" : "文件模板名称"
+        },
+        "templatePath" : {
+          "type" : "string",
+          "description" : "文件服务器模板路径目录"
+        }
+      },
+      "tenancyFields" : [ "hospitalAreaId", "hospitalSOID", "orgId", "soid" ]
+    }
   }, {
     "path" : "/api/v1/download_file_material_by_scripts/{url1}/{url2}/{url3}",
     "method" : "POST",
@@ -269,7 +421,86 @@
       "required" : true,
       "type" : "object",
       "description" : "downLoadInput"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "downLoadInput",
+      "schemaRef" : "#/definitions/模板导出基础输入参数",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "dynamicFields" : {
+          "type" : "object",
+          "description" : "存储动态字段"
+        },
+        "exportName" : {
+          "type" : "string",
+          "description" : "导出文件名称"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区标识"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "医院id"
+        },
+        "loginEmployeeId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "登录用户ID"
+        },
+        "loginEmployeeName" : {
+          "type" : "string",
+          "description" : "登录用户姓名"
+        },
+        "loginEmployeeNo" : {
+          "type" : "string",
+          "description" : "登录用户No"
+        },
+        "loginUserId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "登录UserID"
+        },
+        "orgId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "库房id"
+        },
+        "receiptsTypeCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "单据模板编码"
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "租户标识",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "tagIds" : {
+          "type" : "array",
+          "description" : "标记id",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "templateName" : {
+          "type" : "string",
+          "description" : "文件模板名称"
+        },
+        "templatePath" : {
+          "type" : "string",
+          "description" : "文件服务器模板路径目录"
+        }
+      },
+      "tenancyFields" : [ "hospitalAreaId", "hospitalSOID", "orgId", "soid" ]
+    }
   }, {
     "path" : "/api/v1/mat/sql_monitor_test/query_result_set_size_test",
     "method" : "POST",
@@ -325,7 +556,43 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/OutpRecommendWinCollectionAmtsInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区ID"
+        },
+        "hospitalAreaIds" : {
+          "type" : "object",
+          "description" : "院区IDS,key为soid的索引,value为对应的ID集"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,如果非医院，也可传入集团ID"
+        },
+        "inputDTOS" : {
+          "type" : "array",
+          "description" : "推荐窗口入参集合"
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,读取使用此属性,写入操作使用hospitalSOID,保证至少一个有值",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      },
+      "tenancyFields" : [ "hospitalAreaId", "hospitalAreaIds", "hospitalSOID", "soid" ]
+    }
   }, {
     "path" : "/api/v1/mat/sql_monitor_test/sql_safe_level_test",
     "method" : "POST",
@@ -381,7 +648,43 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDTO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDTO",
+      "schemaRef" : "#/definitions/OutpRecommendWinCollectionAmtsInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区ID"
+        },
+        "hospitalAreaIds" : {
+          "type" : "object",
+          "description" : "院区IDS,key为soid的索引,value为对应的ID集"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,如果非医院，也可传入集团ID"
+        },
+        "inputDTOS" : {
+          "type" : "array",
+          "description" : "推荐窗口入参集合"
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,读取使用此属性,写入操作使用hospitalSOID,保证至少一个有值",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      },
+      "tenancyFields" : [ "hospitalAreaId", "hospitalAreaIds", "hospitalSOID", "soid" ]
+    }
   }, {
     "path" : "/api/v1/mat_threshold_manage/all_request_count_cache/get",
     "method" : "POST",
@@ -537,7 +840,66 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/MatThresholdManageInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "dynamicFields" : {
+          "type" : "object",
+          "description" : "存储动态字段"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区标识"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "医院id"
+        },
+        "loginEmployeeId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "登录用户ID"
+        },
+        "loginEmployeeName" : {
+          "type" : "string",
+          "description" : "登录用户姓名"
+        },
+        "loginEmployeeNo" : {
+          "type" : "string",
+          "description" : "登录用户No"
+        },
+        "loginUserId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "登录UserID"
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "租户标识",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "threshold" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "阈值"
+        },
+        "url" : {
+          "type" : "string",
+          "description" : "路径"
+        }
+      },
+      "tenancyFields" : [ "hospitalAreaId", "hospitalSOID", "soid" ]
+    }
   }, {
     "path" : "/api/v1/mat_threshold_manage/threshold_config/set",
     "method" : "POST",
@@ -593,7 +955,66 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/MatThresholdManageInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "dynamicFields" : {
+          "type" : "object",
+          "description" : "存储动态字段"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区标识"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "医院id"
+        },
+        "loginEmployeeId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "登录用户ID"
+        },
+        "loginEmployeeName" : {
+          "type" : "string",
+          "description" : "登录用户姓名"
+        },
+        "loginEmployeeNo" : {
+          "type" : "string",
+          "description" : "登录用户No"
+        },
+        "loginUserId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "登录UserID"
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "租户标识",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "threshold" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "阈值"
+        },
+        "url" : {
+          "type" : "string",
+          "description" : "路径"
+        }
+      },
+      "tenancyFields" : [ "hospitalAreaId", "hospitalSOID", "soid" ]
+    }
   }, {
     "path" : "/api/v1/material-file-bas/file/resource/by_example",
     "method" : "POST",
@@ -649,7 +1070,116 @@
       "required" : true,
       "type" : "object",
       "description" : "dto"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "dto",
+      "schemaRef" : "#/definitions/QueryMedFileResourceBasInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "medFileCreatedBy" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "物品文件创建人"
+        },
+        "medFileCreatedCondition" : {
+          "type" : "string",
+          "description" : "物品文件创建条件"
+        },
+        "medFileCreatedConditionMd5" : {
+          "type" : "string",
+          "description" : "物品文件创建条件MD5码"
+        },
+        "medFileCreatedSyncFlag" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "是否为同步创建"
+        },
+        "medFileExpireAt" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "文件失效日间"
+        },
+        "medFileFinishCreatedAt" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "物品文件创建完成时间"
+        },
+        "medFileFirstClassNo" : {
+          "type" : "string",
+          "description" : "文件一级分类编码"
+        },
+        "medFileLocaltion" : {
+          "type" : "string",
+          "description" : "文件存放相对位置"
+        },
+        "medFileMd5" : {
+          "type" : "string",
+          "description" : "文件MD5码"
+        },
+        "medFileName" : {
+          "type" : "string",
+          "description" : "文件名"
+        },
+        "medFileResourceId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "物品文件资源标识"
+        },
+        "medFileSecondClassNo" : {
+          "type" : "string",
+          "description" : "文件二级分类编码"
+        },
+        "medFileServerTypeNo" : {
+          "type" : "string",
+          "description" : "文件服务器类型编码"
+        },
+        "medFileSize" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "文件大小(字节)"
+        },
+        "medFileStartCreatedAt" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "物品文件创建开始时间"
+        },
+        "medFileStatusList" : {
+          "type" : "array",
+          "description" : "文件状态",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "medFileSuffixName" : {
+          "type" : "string",
+          "description" : "文件后缀名"
+        },
+        "pageNo" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "当前页数，从0开始"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "每页大小，默认100"
+        },
+        "pageType" : {
+          "type" : "string",
+          "description" : "是否需要分页,默认值是分页"
+        },
+        "queryNullCols" : {
+          "type" : "array",
+          "description" : "传入需要查询null值的属性",
+          "items" : {
+            "type" : "string"
+          }
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/material-file-bas/med_file_resource/upload_and_add",
     "method" : "POST",
@@ -785,7 +1315,56 @@
       "required" : true,
       "type" : "object",
       "description" : "dto"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "dto",
+      "schemaRef" : "#/definitions/MedFileSrcDlHistoryBasAddInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "medFileDownloadFailReason" : {
+          "type" : "string",
+          "description" : "文件下载失败原因"
+        },
+        "medFileDownloadFinishAt" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "文件下载完成时间"
+        },
+        "medFileDownloadFlag" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "文件下载成功标识"
+        },
+        "medFileDownloadReason" : {
+          "type" : "string",
+          "description" : "文件下载原因"
+        },
+        "medFileDownloadStartAt" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "文件下载发起时间"
+        },
+        "medFileResourceId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "物品文件资源标识"
+        },
+        "medFileSrcDlBy" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "文件下载人"
+        },
+        "medFileSrcDlHistoryId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "物品文件资源下载记录标识"
+        }
+      },
+      "required" : [ "medFileResourceId" ]
+    }
   }, {
     "path" : "/api/v1/material-file-bmts/med_file_resource/add",
     "method" : "POST",
@@ -841,7 +1420,119 @@
       "required" : true,
       "type" : "object",
       "description" : "dto"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "dto",
+      "schemaRef" : "#/definitions/MedFileResourceAddInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区ID"
+        },
+        "hospitalAreaIds" : {
+          "type" : "object",
+          "description" : "院区IDS,key为soid的索引,value为对应的ID集"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,如果非医院，也可传入集团ID"
+        },
+        "medFileCreatedBy" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "物品文件创建人"
+        },
+        "medFileCreatedCondition" : {
+          "type" : "string",
+          "description" : "物品文件创建条件"
+        },
+        "medFileCreatedConditionMd5" : {
+          "type" : "string",
+          "description" : "物品文件创建条件MD5码"
+        },
+        "medFileCreatedSyncFlag" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "是否为同步创建"
+        },
+        "medFileExpireAt" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "文件失效日间"
+        },
+        "medFileFinishCreatedAt" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "物品文件创建完成时间"
+        },
+        "medFileFirstClassNo" : {
+          "type" : "string",
+          "description" : "文件一级分类编码"
+        },
+        "medFileLocaltion" : {
+          "type" : "string",
+          "description" : "文件存放相对位置"
+        },
+        "medFileMd5" : {
+          "type" : "string",
+          "description" : "文件MD5码"
+        },
+        "medFileName" : {
+          "type" : "string",
+          "description" : "文件名"
+        },
+        "medFileOriginalName" : {
+          "type" : "string",
+          "description" : "原文件名"
+        },
+        "medFileResourceId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "物品文件资源标识"
+        },
+        "medFileSecondClassNo" : {
+          "type" : "string",
+          "description" : "文件二级分类编码"
+        },
+        "medFileServerTypeNo" : {
+          "type" : "string",
+          "description" : "文件服务器类型编码"
+        },
+        "medFileSize" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "文件大小(字节)"
+        },
+        "medFileStartCreatedAt" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "物品文件创建开始时间"
+        },
+        "medFileStatus" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "文件状态"
+        },
+        "medFileSuffixName" : {
+          "type" : "string",
+          "description" : "文件后缀名"
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,读取使用此属性,写入操作使用hospitalSOID,保证至少一个有值",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      },
+      "tenancyFields" : [ "hospitalAreaId", "hospitalAreaIds", "hospitalSOID", "soid" ]
+    }
   }, {
     "path" : "/api/v1/material-file-bmts/med_file_resource/query/by_example",
     "method" : "POST",
@@ -897,7 +1588,146 @@
       "required" : true,
       "type" : "object",
       "description" : "dto"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "dto",
+      "schemaRef" : "#/definitions/MedFileResourceQueryInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区ID"
+        },
+        "hospitalAreaIds" : {
+          "type" : "object",
+          "description" : "院区IDS,key为soid的索引,value为对应的ID集"
+        },
+        "medFileCreatedBy" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "物品文件创建人"
+        },
+        "medFileCreatedCondition" : {
+          "type" : "string",
+          "description" : "物品文件创建条件"
+        },
+        "medFileCreatedConditionMd5" : {
+          "type" : "string",
+          "description" : "物品文件创建条件MD5码"
+        },
+        "medFileCreatedSyncFlag" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "是否为同步创建"
+        },
+        "medFileExpireAt" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "文件失效日间"
+        },
+        "medFileFinishCreatedAt" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "物品文件创建完成时间"
+        },
+        "medFileFirstClassNoList" : {
+          "type" : "array",
+          "description" : "文件一级分类编码",
+          "items" : {
+            "type" : "string"
+          }
+        },
+        "medFileLocaltion" : {
+          "type" : "string",
+          "description" : "文件存放相对位置"
+        },
+        "medFileMd5" : {
+          "type" : "string",
+          "description" : "文件MD5码"
+        },
+        "medFileName" : {
+          "type" : "string",
+          "description" : "文件名"
+        },
+        "medFileOriginalName" : {
+          "type" : "string",
+          "description" : "原文件名"
+        },
+        "medFileResourceIdList" : {
+          "type" : "array",
+          "description" : "物品文件资源标识",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "medFileSecondClassNoList" : {
+          "type" : "array",
+          "description" : "文件二级分类编码",
+          "items" : {
+            "type" : "string"
+          }
+        },
+        "medFileServerTypeNo" : {
+          "type" : "string",
+          "description" : "文件服务器类型编码"
+        },
+        "medFileSize" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "文件大小(字节)"
+        },
+        "medFileStartCreatedAt" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "物品文件创建开始时间"
+        },
+        "medFileStatusList" : {
+          "type" : "array",
+          "description" : "文件状态",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "medFileSuffixName" : {
+          "type" : "string",
+          "description" : "文件后缀名"
+        },
+        "pageNo" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "当前页数，从0开始"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "每页大小，默认100"
+        },
+        "pageType" : {
+          "type" : "string",
+          "description" : "是否需要分页,默认值是分页"
+        },
+        "queryNullCols" : {
+          "type" : "array",
+          "description" : "传入需要查询null值的属性",
+          "items" : {
+            "type" : "string"
+          }
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      },
+      "required" : [ "soid" ],
+      "tenancyFields" : [ "hospitalAreaId", "hospitalAreaIds", "soid" ]
+    }
   }, {
     "path" : "/api/v1/material-file-bmts/med_file_resource/update",
     "method" : "POST",
@@ -953,7 +1783,119 @@
       "required" : true,
       "type" : "object",
       "description" : "dto"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "dto",
+      "schemaRef" : "#/definitions/MedFileResourceUpdateInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区ID"
+        },
+        "hospitalAreaIds" : {
+          "type" : "object",
+          "description" : "院区IDS,key为soid的索引,value为对应的ID集"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,如果非医院，也可传入集团ID"
+        },
+        "medFileCreatedBy" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "物品文件创建人"
+        },
+        "medFileCreatedCondition" : {
+          "type" : "string",
+          "description" : "物品文件创建条件"
+        },
+        "medFileCreatedConditionMd5" : {
+          "type" : "string",
+          "description" : "物品文件创建条件MD5码"
+        },
+        "medFileCreatedSyncFlag" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "是否为同步创建"
+        },
+        "medFileExpireAt" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "文件失效日间"
+        },
+        "medFileFinishCreatedAt" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "物品文件创建完成时间"
+        },
+        "medFileFirstClassNo" : {
+          "type" : "string",
+          "description" : "文件一级分类编码"
+        },
+        "medFileLocaltion" : {
+          "type" : "string",
+          "description" : "文件存放相对位置"
+        },
+        "medFileMd5" : {
+          "type" : "string",
+          "description" : "文件MD5码"
+        },
+        "medFileName" : {
+          "type" : "string",
+          "description" : "文件名"
+        },
+        "medFileOriginalName" : {
+          "type" : "string",
+          "description" : "原文件名"
+        },
+        "medFileResourceId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "物品文件资源标识"
+        },
+        "medFileSecondClassNo" : {
+          "type" : "string",
+          "description" : "文件二级分类编码"
+        },
+        "medFileServerTypeNo" : {
+          "type" : "string",
+          "description" : "文件服务器类型编码"
+        },
+        "medFileSize" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "文件大小(字节)"
+        },
+        "medFileStartCreatedAt" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "物品文件创建开始时间"
+        },
+        "medFileStatus" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "文件状态"
+        },
+        "medFileSuffixName" : {
+          "type" : "string",
+          "description" : "文件后缀名"
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,读取使用此属性,写入操作使用hospitalSOID,保证至少一个有值",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      },
+      "tenancyFields" : [ "hospitalAreaId", "hospitalAreaIds", "hospitalSOID", "soid" ]
+    }
   }, {
     "path" : "/api/v1/material-file-bmts/med_file_src_dl_history/add",
     "method" : "POST",
@@ -1009,7 +1951,78 @@
       "required" : true,
       "type" : "object",
       "description" : "dto"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "dto",
+      "schemaRef" : "#/definitions/MedFileSrcDlHistoryAddInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区ID"
+        },
+        "hospitalAreaIds" : {
+          "type" : "object",
+          "description" : "院区IDS,key为soid的索引,value为对应的ID集"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,如果非医院，也可传入集团ID"
+        },
+        "medFileDownloadFailReason" : {
+          "type" : "string",
+          "description" : "文件下载失败原因"
+        },
+        "medFileDownloadFinishAt" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "文件下载完成时间"
+        },
+        "medFileDownloadFlag" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "文件下载成功标识"
+        },
+        "medFileDownloadReason" : {
+          "type" : "string",
+          "description" : "文件下载原因"
+        },
+        "medFileDownloadStartAt" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "文件下载发起时间"
+        },
+        "medFileResourceId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "物品文件资源标识"
+        },
+        "medFileSrcDlBy" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "文件下载人"
+        },
+        "medFileSrcDlHistoryId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "物品文件资源下载记录标识"
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,读取使用此属性,写入操作使用hospitalSOID,保证至少一个有值",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      },
+      "required" : [ "medFileResourceId" ],
+      "tenancyFields" : [ "hospitalAreaId", "hospitalAreaIds", "hospitalSOID", "soid" ]
+    }
   }, {
     "path" : "/api/v1/material-file-bmts/med_file_src_dl_history/query/by_example",
     "method" : "POST",
@@ -1065,7 +2078,96 @@
       "required" : true,
       "type" : "object",
       "description" : "dto"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "dto",
+      "schemaRef" : "#/definitions/MedFileSrcDlHistoryAddInputDTO_1",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区ID"
+        },
+        "hospitalAreaIds" : {
+          "type" : "object",
+          "description" : "院区IDS,key为soid的索引,value为对应的ID集"
+        },
+        "medFileDownloadFailReason" : {
+          "type" : "string",
+          "description" : "文件下载失败原因"
+        },
+        "medFileDownloadFinishAt" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "文件下载完成时间"
+        },
+        "medFileDownloadFlag" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "文件下载成功标识"
+        },
+        "medFileDownloadReason" : {
+          "type" : "string",
+          "description" : "文件下载原因"
+        },
+        "medFileDownloadStartAt" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "文件下载发起时间"
+        },
+        "medFileResourceIdList" : {
+          "type" : "array",
+          "description" : "物品文件资源标识",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "medFileSrcDlBy" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "文件下载人"
+        },
+        "medFileSrcDlHistoryId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "物品文件资源下载记录标识"
+        },
+        "pageNo" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "当前页数，从0开始"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "每页大小，默认100"
+        },
+        "pageType" : {
+          "type" : "string",
+          "description" : "是否需要分页,默认值是分页"
+        },
+        "queryNullCols" : {
+          "type" : "array",
+          "description" : "传入需要查询null值的属性",
+          "items" : {
+            "type" : "string"
+          }
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      },
+      "required" : [ "soid" ],
+      "tenancyFields" : [ "hospitalAreaId", "hospitalAreaIds", "soid" ]
+    }
   }, {
     "path" : "/api/v1/material-file-bmts/med_file_src_dl_history/update",
     "method" : "POST",
@@ -1121,7 +2223,77 @@
       "required" : true,
       "type" : "object",
       "description" : "dto"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "dto",
+      "schemaRef" : "#/definitions/MedFileSrcDlHistoryUpdateInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区ID"
+        },
+        "hospitalAreaIds" : {
+          "type" : "object",
+          "description" : "院区IDS,key为soid的索引,value为对应的ID集"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,如果非医院，也可传入集团ID"
+        },
+        "medFileDownloadFailReason" : {
+          "type" : "string",
+          "description" : "文件下载失败原因"
+        },
+        "medFileDownloadFinishAt" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "文件下载完成时间"
+        },
+        "medFileDownloadFlag" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "文件下载成功标识"
+        },
+        "medFileDownloadReason" : {
+          "type" : "string",
+          "description" : "文件下载原因"
+        },
+        "medFileDownloadStartAt" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "文件下载发起时间"
+        },
+        "medFileResourceId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "物品文件资源标识"
+        },
+        "medFileSrcDlBy" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "文件下载人"
+        },
+        "medFileSrcDlHistoryId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "物品文件资源下载记录标识"
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,读取使用此属性,写入操作使用hospitalSOID,保证至少一个有值",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      },
+      "tenancyFields" : [ "hospitalAreaId", "hospitalAreaIds", "hospitalSOID", "soid" ]
+    }
   }, {
     "path" : "/api/v1/material-file-bmts/med_print_record/add",
     "method" : "POST",
@@ -1177,7 +2349,113 @@
       "required" : true,
       "type" : "object",
       "description" : "dto"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "dto",
+      "schemaRef" : "#/definitions/MedPrintRecordAddInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "appMenuId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "功能菜单标识"
+        },
+        "appMenuName" : {
+          "type" : "string",
+          "description" : "功能菜单名称"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区ID"
+        },
+        "hospitalAreaIds" : {
+          "type" : "object",
+          "description" : "院区IDS,key为soid的索引,value为对应的ID集"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,如果非医院，也可传入集团ID"
+        },
+        "lastPrintAt" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "最后打印时间"
+        },
+        "lastPrintBy" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "最后打印人"
+        },
+        "medFileResourceId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "物品文件资源标识"
+        },
+        "medPrintRecordId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "主键id"
+        },
+        "printCreatedAt" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "打印创建时间"
+        },
+        "printCreatedBy" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "打印创建人标识"
+        },
+        "printCreatedDeptId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "打印创建人科室标识"
+        },
+        "printCreatedDeptName" : {
+          "type" : "string",
+          "description" : "打印创建人科室标识"
+        },
+        "printCreatedFullName" : {
+          "type" : "string",
+          "description" : "打印创建人姓名"
+        },
+        "printDataSource" : {
+          "type" : "string",
+          "description" : "打印数据源"
+        },
+        "printDataSrcQueryCondition" : {
+          "type" : "string",
+          "description" : "打印数据源查询条件"
+        },
+        "printMemo" : {
+          "type" : "string",
+          "description" : "备注"
+        },
+        "printNum" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "打印次数"
+        },
+        "printOrderCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "打印单据代码"
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,读取使用此属性,写入操作使用hospitalSOID,保证至少一个有值",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      },
+      "tenancyFields" : [ "hospitalAreaId", "hospitalAreaIds", "hospitalSOID", "soid" ]
+    }
   }, {
     "path" : "/api/v1/material-file-bmts/med_print_record/query/by_example",
     "method" : "POST",
@@ -1233,7 +2511,87 @@
       "required" : true,
       "type" : "object",
       "description" : "dto"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "dto",
+      "schemaRef" : "#/definitions/MedPrintRecordQueryInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "appMenuIdList" : {
+          "type" : "array",
+          "description" : "功能菜单标识",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区ID"
+        },
+        "hospitalAreaIds" : {
+          "type" : "object",
+          "description" : "院区IDS,key为soid的索引,value为对应的ID集"
+        },
+        "pageNo" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "当前页数，从0开始"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "每页大小，默认100"
+        },
+        "pageType" : {
+          "type" : "string",
+          "description" : "是否需要分页,默认值是分页"
+        },
+        "printCreatedByList" : {
+          "type" : "array",
+          "description" : "打印创建人标识",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "printCreatedEndAt" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "打印创建结束时间"
+        },
+        "printCreatedStartAt" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "打印创建开始时间"
+        },
+        "printOrderCodeList" : {
+          "type" : "array",
+          "description" : "打印单据代码",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "queryNullCols" : {
+          "type" : "array",
+          "description" : "传入需要查询null值的属性",
+          "items" : {
+            "type" : "string"
+          }
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      },
+      "required" : [ "soid" ],
+      "tenancyFields" : [ "hospitalAreaId", "hospitalAreaIds", "soid" ]
+    }
   }, {
     "path" : "/api/v1/material-file-bmts/med_print_record/update",
     "method" : "POST",
@@ -1289,7 +2647,113 @@
       "required" : true,
       "type" : "object",
       "description" : "dto"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "dto",
+      "schemaRef" : "#/definitions/MedPrintRecordUpdateInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "appMenuId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "功能菜单标识"
+        },
+        "appMenuName" : {
+          "type" : "string",
+          "description" : "功能菜单名称"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区ID"
+        },
+        "hospitalAreaIds" : {
+          "type" : "object",
+          "description" : "院区IDS,key为soid的索引,value为对应的ID集"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,如果非医院，也可传入集团ID"
+        },
+        "lastPrintAt" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "最后打印时间"
+        },
+        "lastPrintBy" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "最后打印人"
+        },
+        "medFileResourceId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "物品文件资源标识"
+        },
+        "medPrintRecordId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "文件资源操作标识"
+        },
+        "printCreatedAt" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "打印创建时间"
+        },
+        "printCreatedBy" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "打印创建人标识"
+        },
+        "printCreatedDeptId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "打印创建人科室标识"
+        },
+        "printCreatedDeptName" : {
+          "type" : "string",
+          "description" : "打印创建人科室标识"
+        },
+        "printCreatedFullName" : {
+          "type" : "string",
+          "description" : "打印创建人姓名"
+        },
+        "printDataSource" : {
+          "type" : "string",
+          "description" : "打印数据源"
+        },
+        "printDataSrcQueryCondition" : {
+          "type" : "string",
+          "description" : "打印数据源查询条件"
+        },
+        "printMemo" : {
+          "type" : "string",
+          "description" : "备注"
+        },
+        "printNum" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "打印次数"
+        },
+        "printOrderCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "打印单据代码"
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,读取使用此属性,写入操作使用hospitalSOID,保证至少一个有值",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      },
+      "tenancyFields" : [ "hospitalAreaId", "hospitalAreaIds", "hospitalSOID", "soid" ]
+    }
   }, {
     "path" : "/api/v1/material-file-bmts/med_reprint_history/add",
     "method" : "POST",
@@ -1345,7 +2809,63 @@
       "required" : true,
       "type" : "object",
       "description" : "dto"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "dto",
+      "schemaRef" : "#/definitions/MedReprintHistoryAddInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区ID"
+        },
+        "hospitalAreaIds" : {
+          "type" : "object",
+          "description" : "院区IDS,key为soid的索引,value为对应的ID集"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,如果非医院，也可传入集团ID"
+        },
+        "medPrintRecordId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "物品打印记录标识"
+        },
+        "medReprintHistoryId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "主键id"
+        },
+        "reprintCreatedAt" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "打印创建时间"
+        },
+        "reprintCreatedBy" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "重打人标识"
+        },
+        "reprintMemo" : {
+          "type" : "string",
+          "description" : "备注"
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,读取使用此属性,写入操作使用hospitalSOID,保证至少一个有值",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      },
+      "tenancyFields" : [ "hospitalAreaId", "hospitalAreaIds", "hospitalSOID", "soid" ]
+    }
   }, {
     "path" : "/api/v1/material-file-bmts/med_reprint_history/query/by_example",
     "method" : "POST",
@@ -1401,7 +2921,63 @@
       "required" : true,
       "type" : "object",
       "description" : "dto"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "dto",
+      "schemaRef" : "#/definitions/MedReprintHistoryQueryInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区ID"
+        },
+        "hospitalAreaIds" : {
+          "type" : "object",
+          "description" : "院区IDS,key为soid的索引,value为对应的ID集"
+        },
+        "medPrintRecordIdList" : {
+          "type" : "array",
+          "description" : "物品打印记录标识",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "pageNo" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "当前页数，从0开始"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "每页大小，默认100"
+        },
+        "pageType" : {
+          "type" : "string",
+          "description" : "是否需要分页,默认值是分页"
+        },
+        "queryNullCols" : {
+          "type" : "array",
+          "description" : "传入需要查询null值的属性",
+          "items" : {
+            "type" : "string"
+          }
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      },
+      "required" : [ "soid" ],
+      "tenancyFields" : [ "hospitalAreaId", "hospitalAreaIds", "soid" ]
+    }
   }, {
     "path" : "/api/v1/material-file-bmts/med_reprint_history/update",
     "method" : "POST",
@@ -1457,7 +3033,63 @@
       "required" : true,
       "type" : "object",
       "description" : "dto"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "dto",
+      "schemaRef" : "#/definitions/MedReprintHistoryUpdateInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区ID"
+        },
+        "hospitalAreaIds" : {
+          "type" : "object",
+          "description" : "院区IDS,key为soid的索引,value为对应的ID集"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,如果非医院，也可传入集团ID"
+        },
+        "medPrintRecordId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "物品打印记录标识"
+        },
+        "medReprintHistoryId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "主键id"
+        },
+        "reprintCreatedAt" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "打印创建时间"
+        },
+        "reprintCreatedBy" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "重打人标识"
+        },
+        "reprintMemo" : {
+          "type" : "string",
+          "description" : "备注"
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,读取使用此属性,写入操作使用hospitalSOID,保证至少一个有值",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      },
+      "tenancyFields" : [ "hospitalAreaId", "hospitalAreaIds", "hospitalSOID", "soid" ]
+    }
   }, {
     "path" : "/api/v1/material-file-print-bas/med_print_record/add",
     "method" : "POST",
@@ -1513,7 +3145,91 @@
       "required" : true,
       "type" : "object",
       "description" : "dto"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "dto",
+      "schemaRef" : "#/definitions/MedPrintRecordBasAddInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "appMenuId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "功能菜单标识"
+        },
+        "appMenuName" : {
+          "type" : "string",
+          "description" : "功能菜单名称"
+        },
+        "lastPrintAt" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "最后打印时间"
+        },
+        "lastPrintBy" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "最后打印人"
+        },
+        "medFileResourceId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "物品文件资源标识"
+        },
+        "medPrintRecordId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "主键id"
+        },
+        "printCreatedAt" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "打印创建时间"
+        },
+        "printCreatedBy" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "打印创建人标识"
+        },
+        "printCreatedDeptId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "打印创建人科室标识"
+        },
+        "printCreatedDeptName" : {
+          "type" : "string",
+          "description" : "打印创建人科室标识"
+        },
+        "printCreatedFullName" : {
+          "type" : "string",
+          "description" : "打印创建人姓名"
+        },
+        "printDataSource" : {
+          "type" : "string",
+          "description" : "打印数据源"
+        },
+        "printDataSrcQueryCondition" : {
+          "type" : "string",
+          "description" : "打印数据源查询条件"
+        },
+        "printMemo" : {
+          "type" : "string",
+          "description" : "备注"
+        },
+        "printNum" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "打印次数"
+        },
+        "printOrderCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "打印单据代码"
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/material-file-print-bas/med_print_record/query/by_example",
     "method" : "POST",
@@ -1569,7 +3285,63 @@
       "required" : true,
       "type" : "object",
       "description" : "dto"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "dto",
+      "schemaRef" : "#/definitions/QueryMedPrintRecordBasInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "appMenuId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "功能菜单标识"
+        },
+        "pageNo" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "当前页数，从0开始"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "每页大小，默认100"
+        },
+        "pageType" : {
+          "type" : "string",
+          "description" : "是否需要分页,默认值是分页"
+        },
+        "printCreatedBy" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "打印创建人标识"
+        },
+        "printCreatedEndAt" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "打印创建结束时间"
+        },
+        "printCreatedStartAt" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "打印创建开始时间"
+        },
+        "printOrderCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "打印单据代码"
+        },
+        "queryNullCols" : {
+          "type" : "array",
+          "description" : "传入需要查询null值的属性",
+          "items" : {
+            "type" : "string"
+          }
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/material-file-print-bas/med_reprint_history/add",
     "method" : "POST",
@@ -1625,7 +3397,91 @@
       "required" : true,
       "type" : "object",
       "description" : "dto"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "dto",
+      "schemaRef" : "#/definitions/MedPrintRecordBasAddInputDTO_1",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "appMenuId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "功能菜单标识"
+        },
+        "appMenuName" : {
+          "type" : "string",
+          "description" : "功能菜单名称"
+        },
+        "lastPrintAt" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "最后打印时间"
+        },
+        "lastPrintBy" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "最后打印人"
+        },
+        "medFileResourceId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "物品文件资源标识"
+        },
+        "medPrintRecordId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "主键id"
+        },
+        "printCreatedAt" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "打印创建时间"
+        },
+        "printCreatedBy" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "打印创建人标识"
+        },
+        "printCreatedDeptId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "打印创建人科室标识"
+        },
+        "printCreatedDeptName" : {
+          "type" : "string",
+          "description" : "打印创建人科室标识"
+        },
+        "printCreatedFullName" : {
+          "type" : "string",
+          "description" : "打印创建人姓名"
+        },
+        "printDataSource" : {
+          "type" : "string",
+          "description" : "打印数据源"
+        },
+        "printDataSrcQueryCondition" : {
+          "type" : "string",
+          "description" : "打印数据源查询条件"
+        },
+        "printMemo" : {
+          "type" : "string",
+          "description" : "备注"
+        },
+        "printNum" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "打印次数"
+        },
+        "printOrderCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "打印单据代码"
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/material-file-print-bas/med_reprint_history/query/by_example",
     "method" : "POST",
@@ -1681,7 +3537,63 @@
       "required" : true,
       "type" : "object",
       "description" : "dto"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "dto",
+      "schemaRef" : "#/definitions/QueryMedPrintRecordBasInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "appMenuId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "功能菜单标识"
+        },
+        "pageNo" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "当前页数，从0开始"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "每页大小，默认100"
+        },
+        "pageType" : {
+          "type" : "string",
+          "description" : "是否需要分页,默认值是分页"
+        },
+        "printCreatedBy" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "打印创建人标识"
+        },
+        "printCreatedEndAt" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "打印创建结束时间"
+        },
+        "printCreatedStartAt" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "打印创建开始时间"
+        },
+        "printOrderCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "打印单据代码"
+        },
+        "queryNullCols" : {
+          "type" : "array",
+          "description" : "传入需要查询null值的属性",
+          "items" : {
+            "type" : "string"
+          }
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/material/monitor/sql/config/update/{key}/{value}",
     "method" : "POST",
@@ -1799,7 +3711,50 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/MatBizMsgIgnoreAllInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "bizMessageThirdCatalog" : {
+          "type" : "string",
+          "description" : "消息归属三级业务模块"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区ID"
+        },
+        "hospitalAreaIds" : {
+          "type" : "object",
+          "description" : "院区IDS,key为soid的索引,value为对应的ID集"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,如果非医院，也可传入集团ID"
+        },
+        "relBizIdList" : {
+          "type" : "array",
+          "description" : "关联业务唯一标识",
+          "items" : {
+            "type" : "string"
+          }
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,读取使用此属性,写入操作使用hospitalSOID,保证至少一个有值",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      },
+      "tenancyFields" : [ "hospitalAreaId", "hospitalAreaIds", "hospitalSOID", "soid" ]
+    }
   }, {
     "path" : "/api/v1/material_message/default_message_manager/message_biz/send",
     "method" : "POST",
@@ -1855,7 +3810,113 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/MatBizMsgAddInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "bizMessageContent" : {
+          "type" : "string",
+          "description" : "消息内容"
+        },
+        "bizMessageFirstCatalog" : {
+          "type" : "string",
+          "description" : "消息归属一级业务模块"
+        },
+        "bizMessageLevelCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "消息等级分类"
+        },
+        "bizMessageNote" : {
+          "type" : "string",
+          "description" : "消息备注"
+        },
+        "bizMessageRemindAt" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "消息提醒日期"
+        },
+        "bizMessageSecondCatalog" : {
+          "type" : "string",
+          "description" : "消息归属二级业务模块"
+        },
+        "bizMessageSendBy" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "消息发送人标识"
+        },
+        "bizMessageSendName" : {
+          "type" : "string",
+          "description" : "消息发送人"
+        },
+        "bizMessageSendOrgId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "消息发送组织标识"
+        },
+        "bizMessageSendOrgName" : {
+          "type" : "string",
+          "description" : "消息发送组织名称"
+        },
+        "bizMessageSourceCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "消息来源代码"
+        },
+        "bizMessageThirdCatalog" : {
+          "type" : "string",
+          "description" : "消息归属三级业务模块"
+        },
+        "bizMessageTitle" : {
+          "type" : "string",
+          "description" : "消息标题"
+        },
+        "bizMessageTypeCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "消息类型"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区ID"
+        },
+        "hospitalAreaIds" : {
+          "type" : "object",
+          "description" : "院区IDS,key为soid的索引,value为对应的ID集"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,如果非医院，也可传入集团ID"
+        },
+        "matBizMsgReceiverList" : {
+          "type" : "array",
+          "description" : "消息接收方列表"
+        },
+        "relBizId" : {
+          "type" : "string",
+          "description" : "关联业务唯一标识"
+        },
+        "relBizNo" : {
+          "type" : "string",
+          "description" : "关联业务单据编码"
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,读取使用此属性,写入操作使用hospitalSOID,保证至少一个有值",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      },
+      "tenancyFields" : [ "bizMessageSendOrgId", "hospitalAreaId", "hospitalAreaIds", "hospitalSOID", "soid" ]
+    }
   }, {
     "path" : "/api/v1/material_message/default_message_manager/publish",
     "method" : "POST",
@@ -1911,7 +3972,38 @@
       "required" : true,
       "type" : "object",
       "description" : "reserveMessage"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "reserveMessage",
+      "schemaRef" : "#/definitions/ReserveMessage",
+      "properties" : {
+        "eventId" : {
+          "type" : "string",
+          "description" : "消息事件ID,区分不同业务事件消息"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "message" : {
+          "type" : "string",
+          "description" : "消息"
+        },
+        "messageId" : {
+          "type" : "string",
+          "description" : "消息唯一ID"
+        },
+        "operateType" : {
+          "type" : "string",
+          "description" : "操作类型ID ，add、delete、update、other"
+        }
+      },
+      "tenancyFields" : [ "hospitalAreaId", "hospitalSOID" ]
+    }
   }, {
     "path" : "/api/v1/material_message/default_message_manager/readable_msg_body/get",
     "method" : "POST",
@@ -1967,7 +4059,160 @@
       "required" : true,
       "type" : "object",
       "description" : "dto"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "dto",
+      "schemaRef" : "#/definitions/MatBizMsgReadableInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "bizMessageIgnoreFlag" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "忽略消息标志"
+        },
+        "bizMessageLevelCodeList" : {
+          "type" : "array",
+          "description" : "业务消息级别编码",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "bizMessageReadFlag" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "消息是否已读标志"
+        },
+        "bizMessageThirdCatalog" : {
+          "type" : "string",
+          "description" : "实际消息业务操作"
+        },
+        "catalogList" : {
+          "type" : "array",
+          "description" : "业务操作编码",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "currentDate" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "当前时间"
+        },
+        "dynamicFields" : {
+          "type" : "object",
+          "description" : "存储动态字段"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区标识"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "医院id"
+        },
+        "loadPage" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "加载页数,不传默认查询第一页"
+        },
+        "loadSize" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "加载数量"
+        },
+        "loginEmployeeId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "登录用户ID"
+        },
+        "loginEmployeeName" : {
+          "type" : "string",
+          "description" : "登录用户姓名"
+        },
+        "loginEmployeeNo" : {
+          "type" : "string",
+          "description" : "登录用户No"
+        },
+        "loginUserId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "登录UserID"
+        },
+        "receiveByList" : {
+          "type" : "array",
+          "description" : "消息接收人标识",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "receiveIpAddress" : {
+          "type" : "string",
+          "description" : "消息接收IP地址"
+        },
+        "receiveMacAddress" : {
+          "type" : "string",
+          "description" : "消息接收MAC地址"
+        },
+        "receiveOrgIdList" : {
+          "type" : "array",
+          "description" : "消息接收组织标识",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "receiveWinIdList" : {
+          "type" : "array",
+          "description" : "消息接收门诊窗口(发药窗口、配药窗口)标识",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "relBizNo" : {
+          "type" : "string",
+          "description" : "关联业务单据编码"
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "租户标识",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "startDate" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "查询消息开始时间"
+        },
+        "startMsgNum" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "查询消息开始序号"
+        },
+        "startTime" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "查询消息开始时间"
+        },
+        "storageBizMessageIdList" : {
+          "type" : "array",
+          "description" : "存储业务消息标识",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "waitTime" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "消息查询等待间隔，单位秒,默认15秒,不能超过2分钟"
+        }
+      },
+      "tenancyFields" : [ "hospitalAreaId", "hospitalSOID", "receiveOrgIdList", "soid" ]
+    }
   }, {
     "path" : "/api/v1/material_message/default_message_manager/receiver_flag/change",
     "method" : "POST",
@@ -2023,7 +4268,61 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/MatBizMsgReceiverReadInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "bizMessageIgnoreFlag" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "忽略消息标志"
+        },
+        "bizMessageReadFlag" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "消息是否已读标志"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区ID"
+        },
+        "hospitalAreaIds" : {
+          "type" : "object",
+          "description" : "院区IDS,key为soid的索引,value为对应的ID集"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,如果非医院，也可传入集团ID"
+        },
+        "readEmpId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "登录操作人"
+        },
+        "receiverIdList" : {
+          "type" : "array",
+          "description" : "消息接收标识",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,读取使用此属性,写入操作使用hospitalSOID,保证至少一个有值",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      },
+      "tenancyFields" : [ "hospitalAreaId", "hospitalAreaIds", "hospitalSOID", "soid" ]
+    }
   }, {
     "path" : "/api/v1/material_scripts_api/{url1}/{url2}/{url3}",
     "method" : "POST",
@@ -2097,7 +4396,57 @@
       "required" : true,
       "type" : "string",
       "description" : "url3"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "reserveInput",
+      "schemaRef" : "#/definitions/MatWinMvcRequest",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "dynamicFields" : {
+          "type" : "object",
+          "description" : "存储动态字段"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区标识"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "医院id"
+        },
+        "loginEmployeeId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "登录用户ID"
+        },
+        "loginEmployeeName" : {
+          "type" : "string",
+          "description" : "登录用户姓名"
+        },
+        "loginEmployeeNo" : {
+          "type" : "string",
+          "description" : "登录用户No"
+        },
+        "loginUserId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "登录UserID"
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "租户标识",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      },
+      "tenancyFields" : [ "hospitalAreaId", "hospitalSOID", "soid" ]
+    }
   }, {
     "path" : "/api/v2/mat_transform_manager/drug_for_field/query",
     "method" : "POST",
@@ -2153,7 +4502,17 @@
       "required" : true,
       "type" : "object",
       "description" : "request"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "request",
+      "schemaRef" : "#/definitions/WinMvcRequest",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        }
+      }
+    }
   }, {
     "path" : "/api/v2/mat_transform_manager/drug_for_id/query",
     "method" : "POST",
@@ -2209,7 +4568,17 @@
       "required" : true,
       "type" : "object",
       "description" : "request"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "request",
+      "schemaRef" : "#/definitions/WinMvcRequest",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        }
+      }
+    }
   }, {
     "path" : "/api/v2/mat_transform_manager/drug_num_sp_el/query",
     "method" : "POST",
@@ -2365,7 +4734,51 @@
       "required" : true,
       "type" : "object",
       "description" : "request"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "request",
+      "schemaRef" : "#/definitions/InterClearRequest",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "domain" : {
+          "type" : "string",
+          "description" : "模块域"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区ID"
+        },
+        "hospitalAreaIds" : {
+          "type" : "object",
+          "description" : "院区IDS,key为soid的索引,value为对应的ID集"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,如果非医院，也可传入集团ID"
+        },
+        "interConfigNo" : {
+          "type" : "string",
+          "description" : "接口配置编码"
+        },
+        "interPluginNo" : {
+          "type" : "string",
+          "description" : "接口插件编码"
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,读取使用此属性,写入操作使用hospitalSOID,保证至少一个有值",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      },
+      "tenancyFields" : [ "hospitalAreaId", "hospitalAreaIds", "hospitalSOID", "soid" ]
+    }
   }, {
     "path" : "/winning-material-commons/api/v1/biz_his_pub/inter_core/compile_plugin_script",
     "method" : "POST",
@@ -2421,7 +4834,51 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/InterPluginScriptCompileInputDTO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "domain" : {
+          "type" : "string",
+          "description" : "模块域"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区ID"
+        },
+        "hospitalAreaIds" : {
+          "type" : "object",
+          "description" : "院区IDS,key为soid的索引,value为对应的ID集"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,如果非医院，也可传入集团ID"
+        },
+        "scriptLanguage" : {
+          "type" : "string",
+          "description" : "脚本语言:groovy,mix"
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,读取使用此属性,写入操作使用hospitalSOID,保证至少一个有值",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "sourceContent" : {
+          "type" : "string",
+          "description" : "脚本"
+        }
+      },
+      "tenancyFields" : [ "hospitalAreaId", "hospitalAreaIds", "hospitalSOID", "soid" ]
+    }
   }, {
     "path" : "/winning-material-commons/api/v1/biz_his_pub/inter_core/inter_plugin_point",
     "method" : "POST",
@@ -2477,7 +4934,67 @@
       "required" : true,
       "type" : "object",
       "description" : "request"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "request",
+      "schemaRef" : "#/definitions/InterPluginRequest",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "domain" : {
+          "type" : "string",
+          "description" : "模块域"
+        },
+        "header" : {
+          "type" : "object",
+          "description" : "扩展数据头"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区ID"
+        },
+        "hospitalAreaIds" : {
+          "type" : "object",
+          "description" : "院区IDS,key为soid的索引,value为对应的ID集"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,如果非医院，也可传入集团ID"
+        },
+        "input" : {
+          "type" : "object",
+          "description" : "请求参数"
+        },
+        "interPluginNo" : {
+          "type" : "string",
+          "description" : "接口插件编码"
+        },
+        "isApiServicePoint" : {
+          "type" : "boolean",
+          "description" : "是否接口扩展"
+        },
+        "requestPath" : {
+          "type" : "string",
+          "description" : "请求路径"
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,读取使用此属性,写入操作使用hospitalSOID,保证至少一个有值",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "traceId" : {
+          "type" : "string",
+          "description" : "追踪ID"
+        }
+      },
+      "tenancyFields" : [ "hospitalAreaId", "hospitalAreaIds", "hospitalSOID", "soid" ]
+    }
   }, {
     "path" : "/winning-material-commons/api/v1/biz_his_pub/inter_core/inter_router_point",
     "method" : "POST",
@@ -2533,9 +5050,83 @@
       "required" : true,
       "type" : "object",
       "description" : "dto"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "dto",
+      "schemaRef" : "#/definitions/EventGatewayRequest",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "domain" : {
+          "type" : "string",
+          "description" : "模块域"
+        },
+        "fillFullStack" : {
+          "type" : "boolean",
+          "description" : "是否返回异常堆栈信息"
+        },
+        "head" : {
+          "type" : "object",
+          "description" : "扩展数据头"
+        },
+        "hospitalAreaId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "院区ID"
+        },
+        "hospitalAreaIds" : {
+          "type" : "object",
+          "description" : "院区IDS,key为soid的索引,value为对应的ID集"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,如果非医院，也可传入集团ID"
+        },
+        "input" : {
+          "type" : "object",
+          "description" : "业务数据"
+        },
+        "interConfigNo" : {
+          "type" : "string",
+          "description" : "接口配置编码"
+        },
+        "isApiServicePoint" : {
+          "type" : "boolean",
+          "description" : "是否接口扩展"
+        },
+        "isNotFoundSkipError" : {
+          "type" : "boolean",
+          "description" : "事件不存在时不抛出异常"
+        },
+        "maxRetryTime" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "最大控制重试次数"
+        },
+        "retryTime" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "重试次数"
+        },
+        "soid" : {
+          "type" : "array",
+          "description" : "SaaS模式或者总分院模式下医院的租户ID,读取使用此属性,写入操作使用hospitalSOID,保证至少一个有值",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "traceId" : {
+          "type" : "string",
+          "description" : "追踪ID"
+        }
+      },
+      "tenancyFields" : [ "hospitalAreaId", "hospitalAreaIds", "hospitalSOID", "soid" ]
+    }
   } ],
   "group" : "winning-material-commons",
   "sourceUrl" : "/v2/api-docs?group=winning-material-commons",
-  "contentHash" : "5e3fcc2e47a5eb36"
+  "contentHash" : "eba2d9a6855c3057"
 }

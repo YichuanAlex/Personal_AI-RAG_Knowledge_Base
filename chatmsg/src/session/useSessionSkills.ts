@@ -2,7 +2,6 @@ import {
   onBeforeUnmount,
   onMounted,
   ref,
-  watch,
 } from "vue"
 import {
   fetchAgentSkills,
@@ -13,6 +12,7 @@ import {
   closeExclusivePromptFooterDropdown,
   openExclusivePromptFooterDropdown,
 } from "../prompt/promptFooterDropdownCoordinator"
+import { createPickerRefreshController, pickerIdentityKey, watchPickerIdentity } from "../prompt/promptFooterPickerRefresh"
 
 export interface UseSessionSkillsOptions {
   directory: () => string
@@ -21,7 +21,7 @@ export interface UseSessionSkillsOptions {
 }
 
 export function useSessionSkills(options: UseSessionSkillsOptions) {
-  const loading = ref(false)
+  const refreshCtl = createPickerRefreshController()
   const items = ref<AgentSkillItem[]>([])
   const triggerRef = ref<HTMLElement | null>(null)
   const dropdownOpen = ref(false)
@@ -29,20 +29,15 @@ export function useSessionSkills(options: UseSessionSkillsOptions) {
 
   const hasItems = () => items.value.length > 0
 
-  async function refresh() {
+  async function refreshOnce() {
     const dir = options.directory()
     const agent = options.agentName()
     if (!dir || !agent) {
-      items.value = []
+      if (items.value.length === 0) items.value = []
       return
     }
-    loading.value = true
-    try {
-      const data = await fetchAgentSkills(dir, agent, options.sessionId())
-      items.value = data ?? []
-    } finally {
-      loading.value = false
-    }
+    const data = await fetchAgentSkills(dir, agent, options.sessionId())
+    if (data) items.value = data
   }
 
   function calcDropdownStyle(trigger: HTMLElement | null): Record<string, string> {
@@ -57,7 +52,7 @@ export function useSessionSkills(options: UseSessionSkillsOptions) {
   }
 
   function toggleDropdown() {
-    if (loading.value) return
+    if (refreshCtl.uiLocked.value) return
     if (dropdownOpen.value) {
       closeDropdown()
       return
@@ -82,14 +77,19 @@ export function useSessionSkills(options: UseSessionSkillsOptions) {
   }
 
   let unbindCoordinator: (() => void) | undefined
+  let stopIdentityWatch: (() => void) | undefined
 
-  watch(
-    () => [options.directory(), options.agentName(), options.sessionId()] as const,
-    () => {
+  stopIdentityWatch = watchPickerIdentity(
+    () =>
+      pickerIdentityKey(
+        options.directory(),
+        options.agentName(),
+        options.sessionId(),
+      ),
+    (immediate) => {
       closeDropdown()
-      void refresh()
+      refreshCtl.scheduleRefresh(refreshOnce, immediate)
     },
-    { immediate: true },
   )
 
   onMounted(() => {
@@ -100,18 +100,20 @@ export function useSessionSkills(options: UseSessionSkillsOptions) {
   })
 
   onBeforeUnmount(() => {
+    stopIdentityWatch?.()
     document.removeEventListener("click", onDocumentClick)
     unbindCoordinator?.()
+    refreshCtl.dispose()
   })
 
   return {
-    loading,
+    loading: refreshCtl.uiLocked,
     items,
     hasItems,
     triggerRef,
     dropdownOpen,
     dropdownStyle,
-    refresh,
+    refresh: () => refreshCtl.scheduleRefresh(refreshOnce),
     toggleDropdown,
     closeDropdown,
     setTriggerRef: (el: unknown) => {

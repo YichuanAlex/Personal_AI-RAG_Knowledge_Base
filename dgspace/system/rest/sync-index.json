@@ -4,6 +4,12 @@
   "useForward" : false,
   "outputDir" : "dgspace/system/rest",
   "partitions" : [ {
+    "code" : "winning-default-pbc",
+    "status" : "ok",
+    "groups" : 1,
+    "errors" : [ ],
+    "catalogCount" : 1
+  }, {
     "code" : "winning-ias-biz-gateway-his-aaio",
     "status" : "ok",
     "groups" : 5,
@@ -52,12 +58,6 @@
     "errors" : [ ],
     "catalogCount" : 2
   }, {
-    "code" : "winning-winex-his-config-pbc",
-    "status" : "ok",
-    "groups" : 7,
-    "errors" : [ ],
-    "catalogCount" : 5
-  }, {
     "code" : "winning-winex-his-middle-basic-aaio",
     "status" : "ok",
     "groups" : 7,
@@ -78,9 +78,9 @@
   }, {
     "code" : "winning-winex-ipt-charting-pbc",
     "status" : "ok",
-    "groups" : 1,
+    "groups" : 5,
     "errors" : [ ],
-    "catalogCount" : 1
+    "catalogCount" : 3
   }, {
     "code" : "winning-winex-ipt-emr-pbc",
     "status" : "ok",
@@ -121,7 +121,7 @@
     "code" : "winning-winex-mras-aaio",
     "status" : "ok",
     "groups" : 5,
-    "errors" : [ "group default: -1 Unexpected character ('2' (code 50)): was expecting double-quote to start field name\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 20534123]", "group winning-winex-mras: -1 Unexpected character ('2' (code 50)): was expecting double-quote to start field name\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 19410943]" ],
+    "errors" : [ "group default: -1 Unexpected character ('2' (code 50)): was expecting double-quote to start field name\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 20550339]", "group winning-winex-mras: -1 Unexpected character ('2' (code 50)): was expecting double-quote to start field name\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 19427153]" ],
     "catalogCount" : 1
   }, {
     "code" : "winning-winex-ophthalmology-aaio",

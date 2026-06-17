@@ -1,7 +1,7 @@
 apiVersion: agentrt.rest-partition/v1
 code: winning-winex-specialized-aaio
 regFrom: winning-winex-specialized-aaio
-instanceSerials: [186]
+instanceSerials: [186, 1000718]
 gatewayPrefix: "/outpatient-mdm-api/outpat-encounter-mdt"
 gatewayPrefixes:
   - /outpatient-mdm-api/outpat-encounter-mdt

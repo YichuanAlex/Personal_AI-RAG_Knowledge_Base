@@ -2,7 +2,7 @@ package com.winning.ihs.agentrt.chat.resolve;
 
 import java.io.IOException;
 import java.nio.file.Files;
-import java.nio.file.Path;;
+import java.nio.file.Path;
 import com.winning.ihs.agentrt.base.model.MessagePart;
 import com.winning.ihs.agentrt.msg.core.MsgPartType;
 

@@ -3,6 +3,8 @@ package com.winning.ihs.agentrt.tools.mcp;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.winning.ihs.agentrt.chat.tools.McpAgentScope;
+import com.winning.ihs.agentrt.core.agents.AgentInfo;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.mcpsdk.McpCircuitBreaker;
 import com.winning.ihs.agentrt.core.mcpsdk.McpClientService;
@@ -123,6 +125,9 @@ public class McpSearchTool {
                     return breaker == null || breaker.getState() != McpCircuitBreaker.State.OPEN;
                 })
                 .collect(Collectors.toList());
+
+        AgentInfo agent = McpAgentScope.resolveCurrentAgent();
+        available = McpAgentScope.filterTools(agent, available);
 
         // 按 server 过滤
         List<McpToolInfo> candidates = available;

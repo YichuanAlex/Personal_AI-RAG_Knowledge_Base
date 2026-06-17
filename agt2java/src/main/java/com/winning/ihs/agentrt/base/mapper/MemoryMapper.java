@@ -10,27 +10,29 @@ public interface MemoryMapper {
     // --- CRUD ---
 
     @Insert("""
-        INSERT INTO agentrt_memory (user_id, workspace_scope, memory_type, content, embedding, confidence, status, metadata, created_at, updated_at)
-        VALUES (#{userId}, #{workspaceScope}, #{memoryType}, #{content},
+        INSERT INTO agentrt_memory (id, user_id, workspace_scope, memory_type, content, embedding, confidence, status, metadata, created_at, updated_at)
+        VALUES (#{id}, #{userId}, #{workspaceScope}, #{memoryType}, #{content},
                 #{embeddingVector, typeHandler=com.winning.ihs.agentrt.base.mybatis.VectorTypeHandler},
-                #{confidence}, #{status}, #{metadata, typeHandler=com.winning.ihs.agentrt.base.mybatis.JsonbTypeHandler}, #{createdAt}, #{updatedAt})
+                #{confidence}, #{status}, #{metadata, typeHandler=com.winning.ihs.agentrt.base.mybatis.JsonbTypeHandler},
+                #{createdAt, typeHandler=com.winning.ihs.agentrt.base.mybatis.TimestamptzInstantTypeHandler},
+                #{updatedAt, typeHandler=com.winning.ihs.agentrt.base.mybatis.TimestamptzInstantTypeHandler})
         """)
-    @Options(useGeneratedKeys = true, keyProperty = "id")
     void insert(Memory memory);
 
     @Update("""
         UPDATE agentrt_memory
         SET content = #{content}, embedding = #{embeddingVector, typeHandler=com.winning.ihs.agentrt.base.mybatis.VectorTypeHandler},
-            confidence = #{confidence}, status = #{status}, metadata = #{metadata, typeHandler=com.winning.ihs.agentrt.base.mybatis.JsonbTypeHandler}, updated_at = #{updatedAt}
+            confidence = #{confidence}, status = #{status}, metadata = #{metadata, typeHandler=com.winning.ihs.agentrt.base.mybatis.JsonbTypeHandler},
+            updated_at = #{updatedAt, typeHandler=com.winning.ihs.agentrt.base.mybatis.TimestamptzInstantTypeHandler}
         WHERE id = #{id}
         """)
     void update(Memory memory);
 
     @Select("SELECT * FROM agentrt_memory WHERE id = #{id}")
-    Memory findById(@Param("id") Long id);
+    Memory findById(@Param("id") String id);
 
     @Delete("DELETE FROM agentrt_memory WHERE id = #{id}")
-    void deleteById(@Param("id") Long id);
+    void deleteById(@Param("id") String id);
 
     // --- Pin 加载 ---
 
@@ -61,7 +63,7 @@ public interface MemoryMapper {
         @Param("queryVector") String queryVector,
         @Param("maxResults") int maxResults);
 
-    // --- 文本检索（scoped） ---
+    // --- 文本检索（scoped） --—
 
     @Select("""
         SELECT *, similarity(content, #{query}) AS score
@@ -76,6 +78,28 @@ public interface MemoryMapper {
     List<Memory> searchByTextScoped(
         @Param("userId") String userId,
         @Param("workspaceScope") String workspaceScope,
+        @Param("query") String query,
+        @Param("maxResults") int maxResults);
+
+    // --- Hybrid 检索（向量 + 文本融合排序，Preload 用） ---
+    // Spec §6.5：「cosine × 0.7 + text_rank × 0.3 × confidence 融合排序」
+
+    @Select("""
+        SELECT *,
+          ((1 - (embedding <=> #{queryVector}::vector)) * 0.7
+           + similarity(content, #{query}) * 0.3) * confidence AS score
+        FROM agentrt_memory
+        WHERE user_id = #{userId}
+          AND (workspace_scope = #{workspaceScope} OR workspace_scope = '')
+          AND status = 'ACTIVE'
+          AND embedding IS NOT NULL
+        ORDER BY score DESC
+        LIMIT #{maxResults}
+        """)
+    List<Memory> searchHybridScoped(
+        @Param("userId") String userId,
+        @Param("workspaceScope") String workspaceScope,
+        @Param("queryVector") String queryVector,
         @Param("query") String query,
         @Param("maxResults") int maxResults);
 
@@ -152,7 +176,7 @@ public interface MemoryMapper {
     int deleteExpiredArchived(@Param("maxAgeDays") int maxAgeDays);
 
     @Update("UPDATE agentrt_memory SET status = 'ARCHIVED', updated_at = now() WHERE id = #{id}")
-    void archiveById(@Param("id") Long id);
+    void archiveById(@Param("id") String id);
 
     @Update({
         "<script>",
@@ -163,9 +187,9 @@ public interface MemoryMapper {
         "</foreach>",
         "</script>"
     })
-    void touchAccessed(@Param("ids") List<Long> ids);
+    void touchAccessed(@Param("ids") List<String> ids);
 
-    // --- 短期记忆（沉淀用） ---
+    // --- 短期记忆（沉淀用） --—
 
     @Select("""
         SELECT * FROM agentrt_memory
@@ -178,6 +202,24 @@ public interface MemoryMapper {
         @Param("userId") String userId,
         @Param("workspaceScope") String workspaceScope);
 
+    /** 向量检索短期记忆（沉淀相关性检测用） */
+    @Select("""
+        SELECT *, (1 - (embedding <=> #{queryVector}::vector)) * confidence AS score
+        FROM agentrt_memory
+        WHERE user_id = #{userId}
+          AND (workspace_scope = #{workspaceScope} OR workspace_scope = '')
+          AND memory_type IN ('PROJECT_JOURNAL', 'PROJECT_LESSON')
+          AND status = 'ACTIVE'
+          AND embedding IS NOT NULL
+        ORDER BY score DESC
+        LIMIT #{maxResults}
+        """)
+    List<Memory> searchShortTermByVector(
+        @Param("userId") String userId,
+        @Param("workspaceScope") String workspaceScope,
+        @Param("queryVector") String queryVector,
+        @Param("maxResults") int maxResults);
+
     @Select("""
         SELECT DISTINCT user_id, workspace_scope
         FROM agentrt_memory
@@ -186,7 +228,15 @@ public interface MemoryMapper {
         """)
     List<Memory> findDistinctWorkspaceGroups();
 
-    // --- 当日计数 ---
+    /** 获取所有有 ACTIVE 记忆的 workspace 分组（全类型，去重用） */
+    @Select("""
+        SELECT DISTINCT user_id, workspace_scope
+        FROM agentrt_memory
+        WHERE status = 'ACTIVE' AND embedding IS NOT NULL
+        """)
+    List<Memory> findAllActiveWorkspaceGroups();
+
+    // --- 当日计数 --—
 
     @Select("""
         SELECT COUNT(*) FROM agentrt_memory
@@ -199,10 +249,32 @@ public interface MemoryMapper {
         @Param("workspaceScope") String workspaceScope,
         @Param("memoryType") String memoryType);
 
-    // --- 补 embedding ---
+    /** 获取某 scope 下所有 ACTIVE 记忆（去重用） */
+    @Select("""
+        SELECT * FROM agentrt_memory
+        WHERE user_id = #{userId} AND workspace_scope = #{workspaceScope}
+          AND status = 'ACTIVE' AND embedding IS NOT NULL
+        ORDER BY memory_type, updated_at DESC
+        LIMIT #{limit}
+        """)
+    List<Memory> findActiveByScope(
+        @Param("userId") String userId,
+        @Param("workspaceScope") String workspaceScope,
+        @Param("limit") int limit);
+
+    // --- 补 embedding --—
 
     @Select("SELECT * FROM agentrt_memory WHERE embedding IS NULL LIMIT #{limit}")
     List<Memory> findNullEmbedding(@Param("limit") int limit);
+
+    // --- 向量索引 --—
+
+    /** 创建 HNSW 向量索引（如不存在）。hnsw 比 ivfflat 更适合实时查询，不需要先有数据。 */
+    @Update("""
+        CREATE INDEX IF NOT EXISTS idx_memory_embedding
+        ON agentrt_memory USING hnsw (embedding vector_cosine_ops)
+        """)
+    void createEmbeddingIndexIfAbsent();
 
     // --- Audit Log（保留） ---
 

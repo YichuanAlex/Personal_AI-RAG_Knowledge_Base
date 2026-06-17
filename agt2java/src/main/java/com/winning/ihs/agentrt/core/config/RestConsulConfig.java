@@ -2,7 +2,7 @@ package com.winning.ihs.agentrt.core.config;
 
 /** Rest Catalog 同步 — Consul 连接配置 */
 public class RestConsulConfig {
-    private boolean enabled = false;
+    private boolean enabled = true;
     private String host = "127.0.0.1";
     private int port = 8500;
     private String datacenter = "winex-dc1";

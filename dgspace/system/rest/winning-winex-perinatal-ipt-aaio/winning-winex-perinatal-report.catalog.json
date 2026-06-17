@@ -1,4 +1,5 @@
 {
+  "catalogVersion" : 2,
   "swagger" : "2.0",
   "info" : {
     "description" : "Api文档",
@@ -77,7 +78,28 @@
       "required" : true,
       "type" : "object",
       "description" : "inputDto"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputDto",
+      "schemaRef" : "#/definitions/GetPregnancyDocumentInputDTO",
+      "properties" : {
+        "hospitalSoid" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "医院soid"
+        },
+        "idcardNo" : {
+          "type" : "string",
+          "description" : "证件号"
+        },
+        "manufacturerCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "上报厂商编码"
+        }
+      },
+      "tenancyFields" : [ "hospitalSoid" ]
+    }
   }, {
     "path" : "/api/v1/app_perinatal_report/breast_cancer/report",
     "method" : "POST",
@@ -133,7 +155,48 @@
       "required" : true,
       "type" : "object",
       "description" : "inputAO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputAO",
+      "schemaRef" : "#/definitions/ReportRequestInputAO",
+      "properties" : {
+        "businessTypeCodes" : {
+          "type" : "array",
+          "description" : "业务类型代码",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "dataReportId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "上报数据标识(单条数据补传时传入该字段)"
+        },
+        "endDate" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "上报数据结束时间"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "机构号"
+        },
+        "soidArray" : {
+          "type" : "array",
+          "description" : "机构号数组",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "startDate" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "上报数据开始时间"
+        }
+      },
+      "tenancyFields" : [ "hospitalSOID", "soidArray" ]
+    }
   }, {
     "path" : "/api/v1/app_perinatal_report/cervic_cancer/report",
     "method" : "POST",
@@ -189,7 +252,48 @@
       "required" : true,
       "type" : "object",
       "description" : "inputAO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputAO",
+      "schemaRef" : "#/definitions/ReportRequestInputAO",
+      "properties" : {
+        "businessTypeCodes" : {
+          "type" : "array",
+          "description" : "业务类型代码",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "dataReportId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "上报数据标识(单条数据补传时传入该字段)"
+        },
+        "endDate" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "上报数据结束时间"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "机构号"
+        },
+        "soidArray" : {
+          "type" : "array",
+          "description" : "机构号数组",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "startDate" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "上报数据开始时间"
+        }
+      },
+      "tenancyFields" : [ "hospitalSOID", "soidArray" ]
+    }
   }, {
     "path" : "/api/v1/app_perinatal_report/delivery_info/report",
     "method" : "POST",
@@ -245,7 +349,48 @@
       "required" : true,
       "type" : "object",
       "description" : "inputAO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputAO",
+      "schemaRef" : "#/definitions/ReportRequestInputAO",
+      "properties" : {
+        "businessTypeCodes" : {
+          "type" : "array",
+          "description" : "业务类型代码",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "dataReportId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "上报数据标识(单条数据补传时传入该字段)"
+        },
+        "endDate" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "上报数据结束时间"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "机构号"
+        },
+        "soidArray" : {
+          "type" : "array",
+          "description" : "机构号数组",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "startDate" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "上报数据开始时间"
+        }
+      },
+      "tenancyFields" : [ "hospitalSOID", "soidArray" ]
+    }
   }, {
     "path" : "/api/v1/app_perinatal_report/first_exma/report",
     "method" : "POST",
@@ -301,7 +446,48 @@
       "required" : true,
       "type" : "object",
       "description" : "inputAO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputAO",
+      "schemaRef" : "#/definitions/ReportRequestInputAO",
+      "properties" : {
+        "businessTypeCodes" : {
+          "type" : "array",
+          "description" : "业务类型代码",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "dataReportId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "上报数据标识(单条数据补传时传入该字段)"
+        },
+        "endDate" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "上报数据结束时间"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "机构号"
+        },
+        "soidArray" : {
+          "type" : "array",
+          "description" : "机构号数组",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "startDate" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "上报数据开始时间"
+        }
+      },
+      "tenancyFields" : [ "hospitalSOID", "soidArray" ]
+    }
   }, {
     "path" : "/api/v1/app_perinatal_report/jingbai/end",
     "method" : "POST",
@@ -357,7 +543,48 @@
       "required" : true,
       "type" : "object",
       "description" : "inputAO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputAO",
+      "schemaRef" : "#/definitions/ReportRequestInputAO",
+      "properties" : {
+        "businessTypeCodes" : {
+          "type" : "array",
+          "description" : "业务类型代码",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "dataReportId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "上报数据标识(单条数据补传时传入该字段)"
+        },
+        "endDate" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "上报数据结束时间"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "机构号"
+        },
+        "soidArray" : {
+          "type" : "array",
+          "description" : "机构号数组",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "startDate" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "上报数据开始时间"
+        }
+      },
+      "tenancyFields" : [ "hospitalSOID", "soidArray" ]
+    }
   }, {
     "path" : "/api/v1/app_perinatal_report/list/query/by_example",
     "method" : "POST",
@@ -413,7 +640,60 @@
       "required" : true,
       "type" : "object",
       "description" : "inputAo"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputAo",
+      "schemaRef" : "#/definitions/QueryDataReportListInputAO",
+      "properties" : {
+        "businessTypeCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "业务类型代码"
+        },
+        "encounterTypeCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "就诊类型"
+        },
+        "fullName" : {
+          "type" : "string",
+          "description" : "患者姓名"
+        },
+        "imrn" : {
+          "type" : "string",
+          "description" : "住院号"
+        },
+        "pageNo" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "当前页数，从0开始"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "每页大小，默认100"
+        },
+        "pageType" : {
+          "type" : "string",
+          "description" : "是否需要分页,默认值是分页"
+        },
+        "reportDateEnd" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "上报时间结束"
+        },
+        "reportDateStart" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "上报时间起始"
+        },
+        "reportStatus" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "上报状态代码"
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/app_perinatal_report/newborn/report",
     "method" : "POST",
@@ -469,7 +749,48 @@
       "required" : true,
       "type" : "object",
       "description" : "inputAO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputAO",
+      "schemaRef" : "#/definitions/ReportRequestInputAO",
+      "properties" : {
+        "businessTypeCodes" : {
+          "type" : "array",
+          "description" : "业务类型代码",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "dataReportId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "上报数据标识(单条数据补传时传入该字段)"
+        },
+        "endDate" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "上报数据结束时间"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "机构号"
+        },
+        "soidArray" : {
+          "type" : "array",
+          "description" : "机构号数组",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "startDate" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "上报数据开始时间"
+        }
+      },
+      "tenancyFields" : [ "hospitalSOID", "soidArray" ]
+    }
   }, {
     "path" : "/api/v1/app_perinatal_report/post_exam/report",
     "method" : "POST",
@@ -525,7 +846,48 @@
       "required" : true,
       "type" : "object",
       "description" : "inputAO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputAO",
+      "schemaRef" : "#/definitions/ReportRequestInputAO",
+      "properties" : {
+        "businessTypeCodes" : {
+          "type" : "array",
+          "description" : "业务类型代码",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "dataReportId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "上报数据标识(单条数据补传时传入该字段)"
+        },
+        "endDate" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "上报数据结束时间"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "机构号"
+        },
+        "soidArray" : {
+          "type" : "array",
+          "description" : "机构号数组",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "startDate" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "上报数据开始时间"
+        }
+      },
+      "tenancyFields" : [ "hospitalSOID", "soidArray" ]
+    }
   }, {
     "path" : "/api/v1/app_perinatal_report/pregnant_document/report",
     "method" : "POST",
@@ -581,7 +943,48 @@
       "required" : true,
       "type" : "object",
       "description" : "inputAO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputAO",
+      "schemaRef" : "#/definitions/ReportRequestInputAO",
+      "properties" : {
+        "businessTypeCodes" : {
+          "type" : "array",
+          "description" : "业务类型代码",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "dataReportId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "上报数据标识(单条数据补传时传入该字段)"
+        },
+        "endDate" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "上报数据结束时间"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "机构号"
+        },
+        "soidArray" : {
+          "type" : "array",
+          "description" : "机构号数组",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "startDate" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "上报数据开始时间"
+        }
+      },
+      "tenancyFields" : [ "hospitalSOID", "soidArray" ]
+    }
   }, {
     "path" : "/api/v1/app_perinatal_report/report",
     "method" : "POST",
@@ -687,7 +1090,18 @@
       "required" : true,
       "type" : "object",
       "description" : "inputAo"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputAo",
+      "schemaRef" : "#/definitions/DataReportRetryInputAO",
+      "properties" : {
+        "dataReportId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "数据上报标识"
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/app_perinatal_report/review_exam/report",
     "method" : "POST",
@@ -743,7 +1157,48 @@
       "required" : true,
       "type" : "object",
       "description" : "inputAO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputAO",
+      "schemaRef" : "#/definitions/ReportRequestInputAO",
+      "properties" : {
+        "businessTypeCodes" : {
+          "type" : "array",
+          "description" : "业务类型代码",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "dataReportId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "上报数据标识(单条数据补传时传入该字段)"
+        },
+        "endDate" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "上报数据结束时间"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "机构号"
+        },
+        "soidArray" : {
+          "type" : "array",
+          "description" : "机构号数组",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "startDate" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "上报数据开始时间"
+        }
+      },
+      "tenancyFields" : [ "hospitalSOID", "soidArray" ]
+    }
   }, {
     "path" : "/api/v1/app_perinatal_report/valueset/codesystemid/query",
     "method" : "POST",
@@ -799,7 +1254,20 @@
       "required" : true,
       "type" : "object",
       "description" : "inputAo"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputAo",
+      "schemaRef" : "#/definitions/QueryValueSetInputAO",
+      "properties" : {
+        "codeSystemIdList" : {
+          "type" : "array",
+          "description" : "编码体系id集合",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/app_perinatal_report/wanda/test/report",
     "method" : "POST",
@@ -855,7 +1323,32 @@
       "required" : true,
       "type" : "object",
       "description" : "inputBO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputBO",
+      "schemaRef" : "#/definitions/QueryRecordInputBO",
+      "properties" : {
+        "businessTypeCodes" : {
+          "type" : "array",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "hospitalSoid" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "personId" : {
+          "type" : "integer",
+          "format" : "int64"
+        },
+        "pregnancyDocumentId" : {
+          "type" : "integer",
+          "format" : "int64"
+        }
+      },
+      "tenancyFields" : [ "hospitalSoid" ]
+    }
   }, {
     "path" : "/api/v1/app_perinatal_reportwanda/breast_cancer/report",
     "method" : "POST",
@@ -911,7 +1404,48 @@
       "required" : true,
       "type" : "object",
       "description" : "inputAO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputAO",
+      "schemaRef" : "#/definitions/ReportRequestInputAO",
+      "properties" : {
+        "businessTypeCodes" : {
+          "type" : "array",
+          "description" : "业务类型代码",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "dataReportId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "上报数据标识(单条数据补传时传入该字段)"
+        },
+        "endDate" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "上报数据结束时间"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "机构号"
+        },
+        "soidArray" : {
+          "type" : "array",
+          "description" : "机构号数组",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "startDate" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "上报数据开始时间"
+        }
+      },
+      "tenancyFields" : [ "hospitalSOID", "soidArray" ]
+    }
   }, {
     "path" : "/api/v1/app_perinatal_reportwanda/cervic_cancer/report",
     "method" : "POST",
@@ -967,9 +1501,50 @@
       "required" : true,
       "type" : "object",
       "description" : "inputAO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputAO",
+      "schemaRef" : "#/definitions/ReportRequestInputAO",
+      "properties" : {
+        "businessTypeCodes" : {
+          "type" : "array",
+          "description" : "业务类型代码",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "dataReportId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "上报数据标识(单条数据补传时传入该字段)"
+        },
+        "endDate" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "上报数据结束时间"
+        },
+        "hospitalSOID" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "机构号"
+        },
+        "soidArray" : {
+          "type" : "array",
+          "description" : "机构号数组",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "startDate" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "上报数据开始时间"
+        }
+      },
+      "tenancyFields" : [ "hospitalSOID", "soidArray" ]
+    }
   } ],
   "group" : "winning-winex-perinatal-report",
   "sourceUrl" : "/v2/api-docs?group=winning-winex-perinatal-report",
-  "contentHash" : "ff0dbb401bac95d8"
+  "contentHash" : "d150ccafd8f1ef77"
 }

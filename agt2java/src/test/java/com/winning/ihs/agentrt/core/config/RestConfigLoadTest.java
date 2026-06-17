@@ -10,18 +10,19 @@ class RestConfigLoadTest {
     @Test
     void restConfigLoadedFromYaml() {
         RestConfig rest = AgentRTProp.INSTANCE.getRest();
-        assertThat(rest.isEnabled()).isTrue();
+        // default properties 中 rest.enabled=false；local profile 可能覆盖
+        assertThat(rest.isEnabled()).isFalse();
         assertThat(AgentRTProp.INSTANCE.getRestSearchThreshold()).isEqualTo(20);
         assertThat(rest.getCallTimeoutMs()).isEqualTo(30_000);
         assertThat(rest.getMaxPartitionsInPrompt()).isEqualTo(30);
         assertThat(rest.getCircuitBreakerThreshold()).isEqualTo(3);
         assertThat(rest.getCircuitBreakerCooldownMs()).isEqualTo(60_000);
         assertThat(rest.getConsul().isEnabled()).isTrue();
-        assertThat(rest.getConsul().getHost()).isEqualTo("172.16.9.104");
+        assertThat(rest.getConsul().getHost()).isEqualTo("127.0.0.1");
         assertThat(rest.getConsul().getPort()).isEqualTo(8500);
         assertThat(rest.getConsul().getDatacenter()).isEqualTo("winex-dc1");
-        assertThat(rest.getSync().isEnabled()).isTrue();
-        assertThat(rest.getSync().isOnStartup()).isTrue();
+        assertThat(rest.getSync().isEnabled()).isFalse();
+        assertThat(rest.getSync().isOnStartup()).isFalse();
         assertThat(rest.getSync().isDiscoverPartitions()).isTrue();
         assertThat(rest.getSync().getIntervalMinutes()).isEqualTo(360);
     }

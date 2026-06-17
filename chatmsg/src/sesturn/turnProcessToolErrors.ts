@@ -19,12 +19,15 @@ export function resolveToolPartProcessError(
   t: ProcessErrorTranslator,
 ): string | undefined {
   const status = tp.state?.status
+  const embedded = parseToolResultError(tp.state?.output)
+
   if (status === "error") {
     const fromState = (tp.state as { error?: string } | undefined)?.error?.trim()
-    if (fromState) return fromState
-    const parsed = parseToolResultError(tp.state?.output)
-    if (parsed) return parsed
+    if (fromState) return fromState.replace(/^Error:\s*/, "")
+    if (embedded) return embedded
   }
+
+  if (embedded) return embedded
 
   if (SURFACE_TOOLS.has(tp.tool)) {
     if (status === "pending" || status === "running") return undefined

@@ -7,7 +7,7 @@ import com.winning.ihs.agentrt.msg.part.ToolState;
 
 import com.winning.ihs.agentrt.base.service.MessageService;
 import com.winning.ihs.agentrt.msg.core.MessageCreate;
-import com.winning.ihs.agentrt.chat.core.PromptService;
+import com.winning.ihs.agentrt.chat.service.ChatService;
 import com.winning.ihs.agentrt.chat.input.RunSubtaskInput;
 import com.winning.ihs.agentrt.core.agents.AgentInfo;
 import com.winning.ihs.agentrt.core.agents.AgentRegistry;
@@ -137,7 +137,7 @@ public class LoopSubtask {
         try {
             // === P0-2: 超时控制 — 使用 Future.get(timeout) ===
             Future<ChatMessage> future = subtaskExecutor.submit(() ->
-                    PromptService.INSTANCE.prompt(childSessionId, taskPrompt, taskAgent, resolvedModelId));
+                    ChatService.INSTANCE.prompt(childSessionId, taskPrompt, taskAgent, resolvedModelId));
 
             ChatMessage childResultMsg;
             try {

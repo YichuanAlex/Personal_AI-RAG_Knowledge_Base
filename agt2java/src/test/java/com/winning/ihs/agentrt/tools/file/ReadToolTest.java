@@ -57,7 +57,13 @@ class ReadToolTest {
         void returnsErrorForNonExistentFile() {
             Map<String, Object> result = readTool.read(tempDir.resolve("nonexistent.txt").toString(), null);
             assertThat(result.get("error")).isNotNull();
-            assertThat((String) result.get("error")).contains("Failed to read file");
+            assertThat((String) result.get("error")).contains("Not a file");
+        }
+
+        @Test
+        void rejectsBlankPath() {
+            Map<String, Object> result = readTool.read("", null);
+            assertThat(result).containsEntry("error", "Path is required");
         }
     }
 

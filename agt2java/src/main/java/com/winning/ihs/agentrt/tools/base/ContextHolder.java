@@ -4,9 +4,9 @@ import com.winning.ihs.agentrt.core.interact.InteractRequest;
 
 /**
  * ThreadLocal holder for current tool call context.
- * Set by PromptService before tool execution, read by interact tools.
+ * Set by ChatService before tool execution, read by interact tools.
  * Mirrors TS ToolContext concept — provides messageID/callID to interact tools
- * without requiring them to depend on PromptService internals.
+ * without requiring them to depend on ChatService internals.
  */
 /** 工具上下文 ThreadLocal 持有器 — 对应 TS ToolContext 概念 */
 public class ContextHolder {

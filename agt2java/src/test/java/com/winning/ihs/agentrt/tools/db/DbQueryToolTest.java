@@ -151,6 +151,7 @@ class DbQueryToolTest {
             props.setRootDir(java.nio.file.Files.createTempDirectory("dbquery-guard").toString());
             props.getDgSpace().setRepoRoot("dspace");
             props.setModel("standalone");
+            WorkspaceDbService originalWsService = WorkspaceDbService.INSTANCE;
             try {
                 java.nio.file.Path fixtureRoot = java.nio.file.Path.of("src/test/resources/dgspace-dbs");
                 java.nio.file.Path repo = java.nio.file.Path.of(props.getRootDir(), "dspace");
@@ -163,14 +164,75 @@ class DbQueryToolTest {
                         repo.resolve("system/dbs/primary/患者域.md"));
                 com.winning.ihs.agentrt.base.server.RequestCtx.setCurrent("ses_guard", "usr_test", null);
                 SchemaIndex.Cache.invalidateAll();
+
+                // 初始化 WorkspaceDbService，设置 active + connected 以通过 WorkspaceDbGate 检查
+                WorkspaceDbService wsService = new WorkspaceDbService();
+                String wsKey = WorkspaceDbService.currentWorkspaceKey();
+                wsService.setActiveDatasource(wsKey, "primary");
+                WorkspaceDbConnectionContext ctx = new WorkspaceDbConnectionContext();
+                ctx.setDatasourceId("primary");
+                ctx.setJdbcUrl("jdbc:postgresql://127.0.0.1:5432/test");
+                ctx.setUsername("test");
+                ctx.setPassword("test");
+                ctx.setStatus("connected");
+                ctx.setConnectedAt(System.currentTimeMillis());
+                wsService.getConnection(wsKey, "primary"); // 仅为触发 key 计算
+                // 直接写入 connectionByWorkspace（通过反射，因为 connectionKey 是 private）
+                // connectionKey 格式：workspaceKey + "|" + datasourceId
+                try {
+                    java.lang.reflect.Field connField = WorkspaceDbService.class.getDeclaredField("connectionByWorkspace");
+                    connField.setAccessible(true);
+                    @SuppressWarnings("unchecked")
+                    java.util.concurrent.ConcurrentHashMap<String, WorkspaceDbConnectionContext> connMap =
+                            (java.util.concurrent.ConcurrentHashMap<String, WorkspaceDbConnectionContext>) connField.get(wsService);
+                    String connKey = wsKey + "|primary";
+                    connMap.put(connKey, ctx);
+                } catch (Exception e) {
+                    throw new RuntimeException("Failed to set connection context via reflection", e);
+                }
+
                 String sql = "SELECT * FROM DI_VALUE WHERE DI_SET_ID IN (SELECT DI_SET_ID FROM DI_SET)";
                 Map<String, Object> result = dbQueryTool.execute(sql, null, null);
                 assertThat(result).containsKey("error");
                 assertThat((String) result.get("error")).contains("DI_VALUE");
-                assertThat((String) result.get("error")).contains("表模型");
+                // 表名校验提示可能以中文"表模型"或英文"schema catalog"返回
+                assertThat((String) result.get("error"))
+                        .matches("(?s).*(表模型|schema catalog).*");
             } finally {
                 SchemaIndex.Cache.invalidateAll();
                 com.winning.ihs.agentrt.base.server.RequestCtx.clear();
+                props.setRootDir(originalRoot);
+                WorkspaceDbService.INSTANCE = originalWsService;
+            }
+        }
+
+        @Test
+        void blocksSystemMetadataViewsWithDedicatedHint() throws Exception {
+            AgentRTProp props = AgentRTProp.INSTANCE;
+            String originalRoot = props.getRootDir();
+            props.setRootDir(java.nio.file.Files.createTempDirectory("dbquery-meta").toString());
+            props.getDgSpace().setRepoRoot("dspace");
+            props.setModel("standalone");
+            try {
+                java.nio.file.Path fixtureRoot = java.nio.file.Path.of("src/test/resources/dgspace-dbs");
+                java.nio.file.Path repo = java.nio.file.Path.of(props.getRootDir(), "dspace");
+                java.nio.file.Files.createDirectories(repo.resolve("system/dbs/primary"));
+                java.nio.file.Files.copy(
+                        fixtureRoot.resolve("system/dbs/db_connection.yaml"),
+                        repo.resolve("system/dbs/db_connection.yaml"));
+                java.nio.file.Files.copy(
+                        fixtureRoot.resolve("system/dbs/primary/患者域.md"),
+                        repo.resolve("system/dbs/primary/患者域.md"));
+                SchemaIndex.Cache.invalidateAll();
+                DbScopeResult scope = DbScopeResolver.resolve(null);
+                String error = DbQueryTool.validateCatalogTables(
+                        scope, "primary", "SELECT COUNT(*) FROM ALL_TABLES");
+                assertThat(error).isNotNull();
+                assertThat(error).contains("ALL_TABLES");
+                assertThat(error).contains("db_schema(action=datasources)");
+                assertThat(error).matches("(?i).*system metadata.*|.*系统元数据.*");
+            } finally {
+                SchemaIndex.Cache.invalidateAll();
                 props.setRootDir(originalRoot);
             }
         }

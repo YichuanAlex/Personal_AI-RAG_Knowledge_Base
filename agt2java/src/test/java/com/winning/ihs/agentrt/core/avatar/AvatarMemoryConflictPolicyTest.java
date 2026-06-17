@@ -35,19 +35,19 @@ class AvatarMemoryConflictPolicyTest {
     @Test
     void filtersDuplicateUserPreferenceFromPreload() {
         String baseline = "## 用户画像\n\n偏好正式语气";
-        Memory duplicate = memory(1L, MemoryType.PREFERENCE, "偏好正式语气", 0.9);
-        Memory unique = memory(2L, MemoryType.PREFERENCE, "称呼用户为张医生", 0.9);
+        Memory duplicate = memory("1", MemoryType.PREFERENCE, "偏好正式语气", 0.9);
+        Memory unique = memory("2", MemoryType.PREFERENCE, "称呼用户为张医生", 0.9);
 
         List<Memory> filtered = AvatarMemoryConflictPolicy.filterPreload(
                 List.of(duplicate, unique), baseline);
 
-        assertThat(filtered).extracting(Memory::getId).containsExactly(2L);
+        assertThat(filtered).extracting(Memory::getId).containsExactly("2");
     }
 
     @Test
     void keepsProjectJournalEvenWithBaseline() {
         String baseline = "## 行为规则\n\n禁止编造检验结果";
-        Memory fact = memory(1L, MemoryType.PROJECT_JOURNAL, "上次随访日期 2026-01-01", 0.7);
+        Memory fact = memory("1", MemoryType.PROJECT_JOURNAL, "上次随访日期 2026-01-01", 0.7);
 
         assertThat(AvatarMemoryConflictPolicy.includeInPreload(fact, baseline)).isTrue();
     }
@@ -75,7 +75,7 @@ class AvatarMemoryConflictPolicyTest {
         assertThat(AvatarMemoryConflictPolicy.resolveBaselinePrompt()).isNull();
     }
 
-    private static Memory memory(Long id, MemoryType type, String content, double confidence) {
+    private static Memory memory(String id, MemoryType type, String content, double confidence) {
         Memory m = new Memory();
         m.setId(id);
         m.setWorkspaceScope("test-scope");

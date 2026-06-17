@@ -6,6 +6,7 @@ import {
   isAwaitSurfaceFormDeliverableGroup,
   isCompletedAwaitSurfaceDeliverableGroup,
   isDisplaySurfaceDeliverableGroup,
+  isInteractBridgeTextGroup,
   isTimelineDeliverableGroup,
   resolveToolPartMetadata,
 } from "../src/sesturn/turnDeliverables"
@@ -270,6 +271,23 @@ describe("turnDeliverables", () => {
       header: "h1",
       redirectedMode: "display",
     })
+  })
+
+  test("isInteractBridgeTextGroup promotes afterSurfaceInteract text to deliverable timeline", () => {
+    const entry = {
+      kind: "part",
+      key: "part:m1:t1",
+      messageID: "m1",
+      message: { id: "m1", sessionID: "s1" },
+      part: {
+        id: "t1",
+        type: "text",
+        text: "表单后总结",
+        metadata: { afterSurfaceInteract: true, segment: "response" },
+      },
+    } as TimelineGroupEntry
+    expect(isInteractBridgeTextGroup(entry)).toBe(true)
+    expect(isTimelineDeliverableGroup(entry, makeStore(), "s1")).toBe(true)
   })
 
   test("isTimelineDeliverableGroup unions ask and display_surface", () => {

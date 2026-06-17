@@ -1,12 +1,11 @@
 package com.winning.ihs.agentrt.chat.orchest;
 
 import com.winning.ihs.agentrt.sess.content.ExecutionIntent;
+import com.winning.ihs.agentrt.chat.loop.TodoCreationIntent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.List;
-import java.util.regex.Pattern;
-
 /**
  * 自然语言意图检测 — 规则层关键词匹配。
  *
@@ -66,6 +65,12 @@ public final class NlIntentDetector {
         if (isPlanFlowRequest(lower)) {
             return null;
         }
+
+        boolean explicitTodoCreation = TodoCreationIntent.isUserExplicitTodoCreationRequest(userText);
+        if (!explicitTodoCreation) {
+            return null;
+        }
+
         boolean hasExecuteHint = containsExecuteHint(lower);
         boolean hasGenerateOnlyHint = false;
 
@@ -88,19 +93,15 @@ public final class NlIntentDetector {
             log.info("NL intent detected: autoExecute=true for session {}, text snippet: {}",
                     sessionId, truncate(userText, 50));
 
+            // 自动执行统一按顺序全跑（scope=ALL）。
+            // 不再因「随机」字样设 RANDOM —— 用户语境中「随机生成」修饰的是待办内容，
+            // 且 RANDOM/COUNT 子集执行会与 SessionTodo 的「禁止跳步」顺序守卫冲突。
             ExecutionIntent.Info intent = new ExecutionIntent.Info();
             intent.setSessionId(sessionId);
             intent.setAutoExecute(true);
             intent.setTrigger(ExecutionIntent.Trigger.NL_AUTO);
             intent.setScope(ExecutionIntent.Scope.ALL);
             intent.setAgent(agentName != null ? agentName : "build");
-
-            if (lower.contains("随机") || lower.contains("random")) {
-                intent.setScope(ExecutionIntent.Scope.RANDOM);
-                Integer count = extractNumber(lower);
-                intent.setCount(count);
-            }
-
             return intent;
         }
 
@@ -115,11 +116,19 @@ public final class NlIntentDetector {
             return intent;
         }
 
-        return null;
+        // 用户明确要求创建待办但未提自动执行 → 路径 A
+        log.debug("NL intent detected: explicit todo creation without auto execute for session {}", sessionId);
+        ExecutionIntent.Info intent = new ExecutionIntent.Info();
+        intent.setSessionId(sessionId);
+        intent.setAutoExecute(false);
+        intent.setTrigger(ExecutionIntent.Trigger.NL_AUTO);
+        intent.setScope(ExecutionIntent.Scope.ALL);
+        intent.setAgent(agentName != null ? agentName : "build");
+        return intent;
     }
 
     /** 匹配执行词，但忽略「不要/勿/别/禁止」等否定前缀（如「不要开始执行」） */
-    static boolean containsExecuteHint(String lower) {
+    public static boolean containsExecuteHint(String lower) {
         for (String hint : EXECUTE_HINTS_ZH) {
             if (containsUnnegatedHint(lower, hint)) {
                 return true;
@@ -162,39 +171,6 @@ public final class NlIntentDetector {
                 || prefix.endsWith("dont ");
     }
 
-    private static final Pattern NUMBER_PATTERN = Pattern.compile("(\\d+)");
-    private static final Pattern CN_NUMBER_PATTERN = Pattern.compile("(一|两|二|三|四|五|六|七|八|九|十)");
-
-    private static Integer extractNumber(String text) {
-        var matcher = NUMBER_PATTERN.matcher(text);
-        if (matcher.find()) {
-            try {
-                return Integer.parseInt(matcher.group(1));
-            } catch (NumberFormatException ignored) { }
-        }
-        var cnMatcher = CN_NUMBER_PATTERN.matcher(text);
-        if (cnMatcher.find()) {
-            return cnNumberToInt(cnMatcher.group(1));
-        }
-        return null;
-    }
-
-    private static int cnNumberToInt(String cn) {
-        switch (cn) {
-            case "一": return 1;
-            case "两", "二": return 2;
-            case "三": return 3;
-            case "四": return 4;
-            case "五": return 5;
-            case "六": return 6;
-            case "七": return 7;
-            case "八": return 8;
-            case "九": return 9;
-            case "十": return 10;
-            default: return 3;
-        }
-    }
-
     private static String truncate(String s, int max) {
         if (s == null) {
             return "";
@@ -203,8 +179,6 @@ public final class NlIntentDetector {
     }
 
     private static boolean isPlanFlowRequest(String lower) {
-        return lower.contains("plan_enter")
-                || lower.contains("plan_exit")
-                || lower.contains("规划模式");
+        return lower.contains("规划模式");
     }
 }

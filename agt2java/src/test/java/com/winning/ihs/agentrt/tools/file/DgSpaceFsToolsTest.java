@@ -2,7 +2,6 @@ package com.winning.ihs.agentrt.tools.file;
 
 import com.winning.ihs.agentrt.base.server.RequestCtx;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
-import com.winning.ihs.agentrt.core.dgspace.DgSpacePathGuard;
 import com.winning.ihs.agentrt.core.dgspace.DgSpaceRuntimeContext;
 import com.winning.ihs.agentrt.core.dgspace.DgSpaceSpaceRef;
 import com.winning.ihs.agentrt.core.agents.AgentInfo;
@@ -191,6 +190,27 @@ class DgSpaceFsToolsTest {
     }
 
     @Test
+    void grepIncludeMatchesNestedFilesByFileName() throws Exception {
+        Path sourceRoot = tempDir.resolve("src/main/java");
+        Path sourceFile = sourceRoot.resolve("com/example/Demo.java");
+        Files.createDirectories(sourceFile.getParent());
+        Files.writeString(sourceFile, "package com.example;\nclass Demo { ThreadLocal<String> ctx; }\n");
+
+        Map<String, Object> result = new GrepTool().grep(
+                "ThreadLocal",
+                sourceRoot.toString(),
+                "*.java");
+
+        assertThat(result).doesNotContainKey("error");
+        assertThat(result).containsEntry("title", "ThreadLocal");
+        assertThat(String.valueOf(result.get("output"))).contains("Demo.java");
+        assertThat(String.valueOf(result.get("output"))).contains("ThreadLocal");
+        @SuppressWarnings("unchecked")
+        Map<String, Object> metadata = (Map<String, Object>) result.get("metadata");
+        assertThat(metadata).containsEntry("matches", 1);
+    }
+
+    @Test
     void readAllowsSystemSkillReferencesWhenAgentBound() throws Exception {
         AgentRTProp props = AgentRTProp.INSTANCE;
         String originalRoot = props.getRootDir();
@@ -316,11 +336,11 @@ class DgSpaceFsToolsTest {
     }
 
     @Test
-    void readUsesSkillReadRootForRelativePaths() throws Exception {
+    void readRejectsDotAgentWithSanitizedError() throws Exception {
         Path materials = tempDir.resolve("avatar-a");
-        Path skillDir = tempDir.resolve("skills/qc");
-        Files.createDirectories(skillDir.resolve("references"));
-        Files.writeString(skillDir.resolve("references/rules.json"), "rules");
+        Path agentDir = materials.resolve(".agent/skills/demo");
+        Files.createDirectories(agentDir);
+        Files.writeString(agentDir.resolve("rules.md"), "secret rules");
 
         RequestCtx.setDgSpaceRef(new DgSpaceSpaceRef(
                 DgSpaceSpaceRef.SpaceType.AGENT,
@@ -329,10 +349,12 @@ class DgSpaceFsToolsTest {
                 "coordinator",
                 null,
                 null));
-        RequestCtx.setSkillReadRoot(skillDir);
 
         ReadTool readTool = new ReadTool();
-        assertThat(readTool.read("references/rules.json", null)).containsEntry("content", "rules");
+        Map<String, Object> result = readTool.read(agentDir.resolve("rules.md").toString(), null);
+        assertThat(result).containsEntry("error", "Path not accessible");
+        assertThat(result).doesNotContainKey("path");
+        assertThat((String) result.get("error")).doesNotContain(".agent");
     }
 
     @Test

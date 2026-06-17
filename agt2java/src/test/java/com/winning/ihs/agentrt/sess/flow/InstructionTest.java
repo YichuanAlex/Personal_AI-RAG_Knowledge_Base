@@ -14,7 +14,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  *
  * TS tests InstructionPrompt.resolve and InstructionPrompt.systemPaths.
  * Java adaptation: tests the instruction file loading logic directly.
- * Since PromptService.loadInstructionPrompt is private, we test the
+ * Since ChatService.loadInstructionPrompt is private, we test the
  * underlying file reading behavior directly (same logic, different access path).
  */
 class InstructionTest {
@@ -143,7 +143,7 @@ class InstructionTest {
         }
     }
 
-    // ===== Helper: mirrors PromptService.loadInstructionPrompt logic =====
+    // ===== Helper: mirrors ChatService.loadInstructionPrompt logic =====
 
     private String readInstructionFiles(String cwd) {
         StringBuilder content = new StringBuilder();

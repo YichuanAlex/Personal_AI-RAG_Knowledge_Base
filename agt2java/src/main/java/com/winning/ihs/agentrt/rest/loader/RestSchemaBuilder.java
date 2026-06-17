@@ -3,6 +3,7 @@ package com.winning.ihs.agentrt.rest.loader;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.winning.ihs.agentrt.rest.model.RestOperation;
 import com.winning.ihs.agentrt.rest.model.RestParameter;
+import com.winning.ihs.agentrt.rest.model.RestRequestBody;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -39,10 +40,7 @@ public final class RestSchemaBuilder {
                     continue;
                 }
                 if ("body".equals(p.in())) {
-                    Map<String, Object> bodyProp = new LinkedHashMap<>();
-                    bodyProp.put("type", p.type() != null && !p.type().isBlank() ? p.type() : "object");
-                    bodyProp.put("in", "body");
-                    bodyProp.put("description", bodyDescription(p));
+                    Map<String, Object> bodyProp = buildBodyProperty(op.requestBody(), p);
                     properties.put(p.name(), bodyProp);
                     if (p.required()) {
                         required.add(p.name());
@@ -79,6 +77,28 @@ public final class RestSchemaBuilder {
             schema.put("required", List.copyOf(required));
         }
         return schema;
+    }
+
+    private static Map<String, Object> buildBodyProperty(RestRequestBody requestBody, RestParameter p) {
+        Map<String, Object> bodyProp = new LinkedHashMap<>();
+        bodyProp.put("type", p.type() != null && !p.type().isBlank() ? p.type() : "object");
+        bodyProp.put("in", "body");
+        bodyProp.put("description", bodyDescription(p));
+        if (requestBody != null) {
+            if (requestBody.schemaRef() != null) {
+                bodyProp.put("schemaRef", requestBody.schemaRef());
+            }
+            if (requestBody.hasProperties()) {
+                bodyProp.put("properties", requestBody.properties());
+            }
+            if (!requestBody.required().isEmpty()) {
+                bodyProp.put("required", requestBody.required());
+            }
+            if (!requestBody.tenancyFields().isEmpty()) {
+                bodyProp.put("autoInject", requestBody.tenancyFields());
+            }
+        }
+        return bodyProp;
     }
 
     private static String bodyDescription(RestParameter p) {

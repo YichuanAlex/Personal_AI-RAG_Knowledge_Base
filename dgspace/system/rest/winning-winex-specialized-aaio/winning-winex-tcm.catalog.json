@@ -1,4 +1,5 @@
 {
+  "catalogVersion" : 2,
   "swagger" : "2.0",
   "info" : {
     "description" : "Api文档",
@@ -110,7 +111,24 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/TcmDiagnosisRecordInputDTO",
+      "properties" : {
+        "bizRoleId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "业务角色标识"
+        },
+        "diagnosisCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "诊断类型代码"
+        }
+      },
+      "required" : [ "bizRoleId", "diagnosisCode" ]
+    }
   }, {
     "path" : "/api/v1/tcm_cis/diagnosis_treatment/query/by_example",
     "method" : "POST",
@@ -166,7 +184,24 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/TcmDiagnosisRecordInputDTO",
+      "properties" : {
+        "bizRoleId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "业务角色标识"
+        },
+        "diagnosisCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "诊断类型代码"
+        }
+      },
+      "required" : [ "bizRoleId", "diagnosisCode" ]
+    }
   }, {
     "path" : "/api/v1/tcm_cis/four_diag_dx_rela/delete",
     "method" : "POST",
@@ -222,7 +257,24 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/TcmFourDiagDxRelaDeleteByDxInputAO",
+      "properties" : {
+        "diagnosisCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称： 诊断代码"
+        },
+        "diagnosisCodeSystemId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称： 诊断代码体系标识"
+        }
+      },
+      "required" : [ "diagnosisCode", "diagnosisCodeSystemId" ]
+    }
   }, {
     "path" : "/api/v1/tcm_cis/four_diag_dx_rela/query/by_example",
     "method" : "POST",
@@ -278,7 +330,63 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/TcmFourDiagDxRelaQueryByExampleInputAO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "diagnosisCodeList" : {
+          "type" : "array",
+          "description" : "参数名称：诊断代码",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "diagnosisCodeSystemId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称：诊断代码体系标识"
+        },
+        "enableAllowedFlag" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称： 是否允许启用标志列表"
+        },
+        "pageNo" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "当前页数，从0开始"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "每页大小，默认100"
+        },
+        "pageType" : {
+          "type" : "string",
+          "description" : "是否需要分页,默认值是分页"
+        },
+        "queryNullCols" : {
+          "type" : "array",
+          "description" : "传入需要查询null值的属性",
+          "items" : {
+            "type" : "string"
+          }
+        },
+        "tcmFourDiagCodeList" : {
+          "type" : "array",
+          "description" : "参数名称： 中医四诊代码",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      },
+      "required" : [ "enableAllowedFlag" ]
+    }
   }, {
     "path" : "/api/v1/tcm_cis/four_diag_dx_rela/query/by_four_diag_code_list",
     "method" : "POST",
@@ -334,7 +442,20 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/TcmFourDiagDxRelaQueryByFourDiagInputAO",
+      "properties" : {
+        "tcmFourDiagCodeList" : {
+          "type" : "array",
+          "description" : "参数名称： 中医四诊代码",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/tcm_cis/four_diag_dx_rela/save",
     "method" : "POST",
@@ -390,7 +511,28 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/TcmFourDiagDxRelaSaveInputAO",
+      "properties" : {
+        "diagnosisCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称： 诊断代码"
+        },
+        "diagnosisCodeSystemId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称： 诊断代码体系标识"
+        },
+        "tcmFourDiagDxRelaList" : {
+          "type" : "array",
+          "description" : "参数名称： 保存中医四诊诊断关系明细列表"
+        }
+      },
+      "required" : [ "diagnosisCode", "diagnosisCodeSystemId", "tcmFourDiagDxRelaList" ]
+    }
   }, {
     "path" : "/api/v1/tcm_cis/four_diag_dx_rela_enable_allowed_flag/update",
     "method" : "POST",
@@ -446,7 +588,29 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/TcmFourDiagDxRelaEnableAllowedFlagUpdateInputAO",
+      "properties" : {
+        "diagnosisCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称： 诊断代码"
+        },
+        "diagnosisCodeSystemId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称： 诊断代码体系标识"
+        },
+        "enableAllowedFlag" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称： 是否允许启用标志"
+        }
+      },
+      "required" : [ "diagnosisCode", "diagnosisCodeSystemId" ]
+    }
   }, {
     "path" : "/api/v1/tcm_cis/latest_tcm_emr/get/by_example",
     "method" : "POST",
@@ -502,7 +666,24 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/TcmEncounterIdOnlyInputAO",
+      "properties" : {
+        "cdTypeCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称：文档类型代码\n 说明：必填 \n 默认值：无"
+        },
+        "encounterId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称:就诊标识"
+        }
+      },
+      "required" : [ "encounterId" ]
+    }
   }, {
     "path" : "/api/v1/tcm_cis/latest_tcm_emr_content/get/by_example",
     "method" : "POST",
@@ -558,7 +739,24 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/TcmEncounterIdOnlyInputAO",
+      "properties" : {
+        "cdTypeCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称：文档类型代码\n 说明：必填 \n 默认值：无"
+        },
+        "encounterId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称:就诊标识"
+        }
+      },
+      "required" : [ "encounterId" ]
+    }
   }, {
     "path" : "/api/v1/tcm_cis/tcm_dept_list/query/by_example",
     "method" : "POST",
@@ -714,7 +912,10 @@
       "required" : true,
       "type" : "array",
       "description" : "ruleList"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "ruleList"
+    }
   }, {
     "path" : "/api/v1/tcm_cis/tcm_diag_mutual_excl/delete/by_id",
     "method" : "POST",
@@ -770,7 +971,19 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/中医四诊互斥规则逻辑删除入参",
+      "properties" : {
+        "tcmDiagMutualExclId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "主键"
+        }
+      },
+      "required" : [ "tcmDiagMutualExclId" ]
+    }
   }, {
     "path" : "/api/v1/tcm_cis/tcm_diag_mutual_excl/query",
     "method" : "POST",
@@ -876,7 +1089,11 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/启/禁用中医四诊互斥规则入参"
+    }
   }, {
     "path" : "/api/v1/tcm_cis/tcm_diag_not_required_sum/query",
     "method" : "POST",
@@ -932,7 +1149,24 @@
       "required" : true,
       "type" : "object",
       "description" : "tcmFourDiagQueryInputAO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "tcmFourDiagQueryInputAO",
+      "schemaRef" : "#/definitions/TcmFourDiagQueryInputAO",
+      "properties" : {
+        "emrSetId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称： 电子病历记录标识"
+        },
+        "encDeptId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称： 患者就诊科室"
+        }
+      },
+      "required" : [ "emrSetId" ]
+    }
   }, {
     "path" : "/api/v1/tcm_cis/tcm_diag_obs/query/all",
     "method" : "POST",
@@ -1038,7 +1272,10 @@
       "required" : true,
       "type" : "array",
       "description" : "inputList"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputList"
+    }
   }, {
     "path" : "/api/v1/tcm_cis/tcm_diag_obs/update/enabled_flag",
     "method" : "POST",
@@ -1094,7 +1331,11 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/启/禁用中医四诊项目入参"
+    }
   }, {
     "path" : "/api/v1/tcm_cis/tcm_diag_obs_concept/init",
     "method" : "POST",
@@ -1200,7 +1441,26 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/查询中医四诊项目概念域入参",
+      "properties" : {
+        "conceptDomainIds" : {
+          "type" : "array",
+          "description" : "概念域标识",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "tcmDiagObsId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "中医四诊项目标识"
+        }
+      },
+      "required" : [ "tcmDiagObsId" ]
+    }
   }, {
     "path" : "/api/v1/tcm_cis/tcm_diag_obs_concept/save",
     "method" : "POST",
@@ -1256,7 +1516,10 @@
       "required" : true,
       "type" : "array",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input"
+    }
   }, {
     "path" : "/api/v1/tcm_cis/tcm_diag_obs_concept/sync",
     "method" : "POST",
@@ -1312,7 +1575,21 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/集团化改造-同步中医四诊项目设置",
+      "properties" : {
+        "hospitalSOID" : {
+          "type" : "array",
+          "description" : "待同步目标医院标识",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      },
+      "tenancyFields" : [ "hospitalSOID" ]
+    }
   }, {
     "path" : "/api/v1/tcm_cis/tcm_diag_obs_seq_no/save",
     "method" : "POST",
@@ -1368,7 +1645,10 @@
       "required" : true,
       "type" : "array",
       "description" : "inputList"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputList"
+    }
   }, {
     "path" : "/api/v1/tcm_cis/tcm_doctor_dictionary_mrt_sort_all/search",
     "method" : "POST",
@@ -1424,7 +1704,41 @@
       "required" : true,
       "type" : "object",
       "description" : "inputAO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "inputAO",
+      "schemaRef" : "#/definitions/TcmPersonalDirectoryMrtAllQueryInputAO",
+      "properties" : {
+        "businessScopeTypeCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称：业务适用范围类型代码\n "
+        },
+        "cdTypeCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称：文档类型代码"
+        },
+        "doctorId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称：员工标识"
+        },
+        "emrEditorTypeCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称：编辑器类型"
+        },
+        "subjIdList" : {
+          "type" : "array",
+          "description" : "学科标识列表",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      },
+      "required" : [ "subjIdList" ]
+    }
   }, {
     "path" : "/api/v1/tcm_cis/tcm_employee/query/by_example",
     "method" : "POST",
@@ -1480,7 +1794,42 @@
       "required" : true,
       "type" : "object",
       "description" : "employeeQueryInput"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "employeeQueryInput",
+      "schemaRef" : "#/definitions/EmployeeQueryInputAO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "keyword" : {
+          "type" : "string",
+          "description" : "参数名称：检索框:支持员工编码、用户账号、姓名、拼音、五笔"
+        },
+        "pageNo" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "当前页数，从0开始"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "每页大小，默认100"
+        },
+        "pageType" : {
+          "type" : "string",
+          "description" : "是否需要分页,默认值是分页"
+        },
+        "queryNullCols" : {
+          "type" : "array",
+          "description" : "传入需要查询null值的属性",
+          "items" : {
+            "type" : "string"
+          }
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/tcm_cis/tcm_emr/add/with_mrt_id",
     "method" : "POST",
@@ -1536,7 +1885,39 @@
       "required" : true,
       "type" : "object",
       "description" : "recordAddInputAO"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "recordAddInputAO",
+      "schemaRef" : "#/definitions/RecordAddWithMrtIdInputAO",
+      "properties" : {
+        "age" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "年龄"
+        },
+        "deptId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称：科室标识\n 说明：必填 \n 默认值：无"
+        },
+        "encounterId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称：就诊标识\n 说明：必填 \n 默认值：无"
+        },
+        "mrtId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "模板标识"
+        },
+        "patientRoleId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称：患者角色标识\n 说明：必填 \n 默认值：无"
+        }
+      },
+      "required" : [ "deptId", "encounterId", "mrtId", "patientRoleId" ]
+    }
   }, {
     "path" : "/api/v1/tcm_cis/tcm_emr/init",
     "method" : "POST",
@@ -1592,7 +1973,90 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/TcmRecordInitializeInputAO",
+      "properties" : {
+        "age" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "年龄"
+        },
+        "birthDay" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "出生日期"
+        },
+        "businessTypeCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称：业务分类代码\n 说明：必填 \n 默认值：无"
+        },
+        "cdTypeCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称：文档类型代码"
+        },
+        "createdBy" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称：创建人标识\n 说明：必填 \n 默认值：无"
+        },
+        "defaultTemplateFlag" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "是否推荐默认模板"
+        },
+        "deptId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称：科室标识\n 说明：必填 \n 默认值：无"
+        },
+        "doctorLevelCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "医师级别代码,后端关联"
+        },
+        "emrEditorTypeCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称：病历编辑器类型"
+        },
+        "encounterId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称：就诊标识\n 说明：必填 \n 默认值：无"
+        },
+        "genderCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "性别代码"
+        },
+        "hospitalSoid" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称：机构标识"
+        },
+        "mrtId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "模板标识"
+        },
+        "patientRoleId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称：患者角色标识\n 说明：必填 \n 默认值：无"
+        },
+        "visitCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "初复诊标识"
+        }
+      },
+      "required" : [ "businessTypeCode", "cdTypeCode", "deptId", "encounterId", "patientRoleId" ],
+      "tenancyFields" : [ "hospitalSoid" ]
+    }
   }, {
     "path" : "/api/v1/tcm_cis/tcm_emr_pref_tpl/delete",
     "method" : "POST",
@@ -1648,7 +2112,19 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/TcmEmrPrefTemplateDeleteInputAO",
+      "properties" : {
+        "tcmEmrPrefTemplateId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称： 中医病历偏好模板标识"
+        }
+      },
+      "required" : [ "tcmEmrPrefTemplateId" ]
+    }
   }, {
     "path" : "/api/v1/tcm_cis/tcm_emr_pref_tpl/save",
     "method" : "POST",
@@ -1704,7 +2180,54 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/TcmEmrPrefTemplateSaveInputAO",
+      "properties" : {
+        "businessScopeCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称： 业务适用范围代码"
+        },
+        "defaultFlag" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称：默认标志"
+        },
+        "prefTemplateContent" : {
+          "type" : "string",
+          "description" : "参数名称： 偏好模板内容"
+        },
+        "prefTemplateDispName" : {
+          "type" : "string",
+          "description" : "参数名称： 偏好模板显示名称"
+        },
+        "prefTypeCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称： 偏好类型代码"
+        },
+        "seqNo" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "参数名称： 排序序号"
+        },
+        "tcmEmrPrefTemplateId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称： 中医病历偏好模板标识"
+        },
+        "tcmPersonalizedFavLabelIdList" : {
+          "type" : "array",
+          "description" : "参数名称： 中医个性化收藏标签标识列表",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      },
+      "required" : [ "businessScopeCode", "prefTypeCode" ]
+    }
   }, {
     "path" : "/api/v1/tcm_cis/tcm_emr_pref_tpl_default_flag/update",
     "method" : "POST",
@@ -1760,7 +2283,24 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/TcmEmrPrefTemplateUpdateInputAO",
+      "properties" : {
+        "defaultFlag" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称：默认标志"
+        },
+        "tcmEmrPrefTemplateId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称： 中医病历偏好模板标识"
+        }
+      },
+      "required" : [ "tcmEmrPrefTemplateId" ]
+    }
   }, {
     "path" : "/api/v1/tcm_cis/tcm_emr_pref_tpl_list/query/by_example",
     "method" : "POST",
@@ -1816,7 +2356,34 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/TcmEmrPrefTemplateQueryInputAO",
+      "properties" : {
+        "businessScopeCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称： 业务适用范围代码"
+        },
+        "defaultFlag" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称： 默认标志"
+        },
+        "prefTypeCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称： 偏好类型代码"
+        },
+        "tcmPersonalizedFavLabelId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称： 中医个性化收藏标签标识"
+        }
+      },
+      "required" : [ "businessScopeCode", "prefTypeCode" ]
+    }
   }, {
     "path" : "/api/v1/tcm_cis/tcm_emr_pref_tpl_list/save",
     "method" : "POST",
@@ -1872,7 +2439,10 @@
       "required" : true,
       "type" : "array",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input"
+    }
   }, {
     "path" : "/api/v1/tcm_cis/tcm_emr_standard_tpl/delete",
     "method" : "POST",
@@ -1928,7 +2498,19 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/TcmEmrStandardTemplateDeleteInputAO",
+      "properties" : {
+        "tcmEmrStandardTemplateId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称： 中医病历标准模板标识"
+        }
+      },
+      "required" : [ "tcmEmrStandardTemplateId" ]
+    }
   }, {
     "path" : "/api/v1/tcm_cis/tcm_emr_standard_tpl/save",
     "method" : "POST",
@@ -1984,7 +2566,58 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/TcmEmrStandardTemplateSaveInputAO",
+      "properties" : {
+        "businessScopeCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称： 业务适用范围代码"
+        },
+        "defaultFlag" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称：默认标志"
+        },
+        "seqNo" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "参数名称： 排序序号"
+        },
+        "standardTemplateContent" : {
+          "type" : "string",
+          "description" : "参数名称： 标准模板内容"
+        },
+        "standardTemplateDispName" : {
+          "type" : "string",
+          "description" : "参数名称： 标准模板显示名称"
+        },
+        "standardTemplateTitle" : {
+          "type" : "string",
+          "description" : "参数名称： 标准模板标题"
+        },
+        "standardTypeCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称： 标准类型代码"
+        },
+        "tcmEmrStandardTemplateId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称： 中医病历标准模板标识"
+        },
+        "tcmPersonalizedFavLabelIdList" : {
+          "type" : "array",
+          "description" : "参数名称： 中医个性化收藏标签标识列表",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      },
+      "required" : [ "businessScopeCode", "standardTypeCode" ]
+    }
   }, {
     "path" : "/api/v1/tcm_cis/tcm_emr_standard_tpl_default_flag/update",
     "method" : "POST",
@@ -2040,7 +2673,24 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/TcmEmrStandardTemplateUpdateInputAO",
+      "properties" : {
+        "defaultFlag" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称：默认标志"
+        },
+        "tcmEmrStandardTemplateId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称： 中医病历标准模板标识"
+        }
+      },
+      "required" : [ "tcmEmrStandardTemplateId" ]
+    }
   }, {
     "path" : "/api/v1/tcm_cis/tcm_emr_standard_tpl_list/query/by_example",
     "method" : "POST",
@@ -2096,7 +2746,34 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/TcmEmrStandardTemplateQueryInputAO",
+      "properties" : {
+        "businessScopeCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称： 业务适用范围代码"
+        },
+        "defaultFlag" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称： 默认标志"
+        },
+        "standardTypeCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称： 标准类型代码"
+        },
+        "tcmPersonalizedFavLabelId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称： 中医个性化收藏标签标识"
+        }
+      },
+      "required" : [ "businessScopeCode", "standardTypeCode" ]
+    }
   }, {
     "path" : "/api/v1/tcm_cis/tcm_emr_standard_tpl_list/save",
     "method" : "POST",
@@ -2152,7 +2829,10 @@
       "required" : true,
       "type" : "array",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input"
+    }
   }, {
     "path" : "/api/v1/tcm_cis/tcm_enc_subject/query/by_example",
     "method" : "POST",
@@ -2208,7 +2888,42 @@
       "required" : true,
       "type" : "object",
       "description" : "encSubjQueryInput"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "encSubjQueryInput",
+      "schemaRef" : "#/definitions/EncSubjQueryInputAO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "keyword" : {
+          "type" : "string",
+          "description" : "参数名称： 关键字（支持科目名称、拼音、五笔）"
+        },
+        "pageNo" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "当前页数，从0开始"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "每页大小，默认100"
+        },
+        "pageType" : {
+          "type" : "string",
+          "description" : "是否需要分页,默认值是分页"
+        },
+        "queryNullCols" : {
+          "type" : "array",
+          "description" : "传入需要查询null值的属性",
+          "items" : {
+            "type" : "string"
+          }
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/tcm_cis/tcm_four_diag_list/query/by_emr_set_id",
     "method" : "POST",
@@ -2264,7 +2979,24 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/TcmFourDiagQueryInputAO",
+      "properties" : {
+        "emrSetId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称： 电子病历记录标识"
+        },
+        "encDeptId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称： 患者就诊科室"
+        }
+      },
+      "required" : [ "emrSetId" ]
+    }
   }, {
     "path" : "/api/v1/tcm_cis/tcm_four_diag_list/save",
     "method" : "POST",
@@ -2320,7 +3052,19 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/TcmFourDiagBatchSaveInputAO",
+      "properties" : {
+        "emrSetId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称： 电子病历记录标识"
+        }
+      },
+      "required" : [ "emrSetId" ]
+    }
   }, {
     "path" : "/api/v1/tcm_cis/tcm_four_diag_list_cache/save",
     "method" : "POST",
@@ -2376,7 +3120,23 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/TcmFourDiagCacheBatchSaveInputAO",
+      "properties" : {
+        "emrSetId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称： 电子病历记录标识"
+        },
+        "tcmFourDiagList" : {
+          "type" : "array",
+          "description" : "参数名称： 中医四诊列表"
+        }
+      },
+      "required" : [ "emrSetId" ]
+    }
   }, {
     "path" : "/api/v1/tcm_cis/tcm_herb/delete",
     "method" : "POST",
@@ -2432,7 +3192,19 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/TcmHerbDeleltInputAO",
+      "properties" : {
+        "tcmHerbId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称： 中医中草药标识"
+        }
+      },
+      "required" : [ "tcmHerbId" ]
+    }
   }, {
     "path" : "/api/v1/tcm_cis/tcm_herb/query/by_example",
     "method" : "POST",
@@ -2488,7 +3260,53 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/TcmHerbQueryInputAO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "csIdNotNullFlag" : {
+          "type" : "boolean",
+          "description" : "临床服务不为空标识"
+        },
+        "keyword" : {
+          "type" : "string",
+          "description" : "参数名称：关键词：支持中草药名称、拼音码、五笔码"
+        },
+        "pageNo" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "当前页数，从0开始"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "每页大小，默认100"
+        },
+        "pageType" : {
+          "type" : "string",
+          "description" : "是否需要分页,默认值是分页"
+        },
+        "queryNullCols" : {
+          "type" : "array",
+          "description" : "传入需要查询null值的属性",
+          "items" : {
+            "type" : "string"
+          }
+        },
+        "tcmHerbCodeList" : {
+          "type" : "array",
+          "description" : "参数名称： 中医中草药代码集合",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/tcm_cis/tcm_herb/save",
     "method" : "POST",
@@ -2544,7 +3362,46 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/TcmHerbSaveInputAO",
+      "properties" : {
+        "csId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称： 临床服务标识"
+        },
+        "medicineId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称： 药品商品标识"
+        },
+        "pinyin" : {
+          "type" : "string",
+          "description" : "参数名称： 拼音码"
+        },
+        "tcmHerbCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称： 中医中草药代码"
+        },
+        "tcmHerbId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称： 中医中草药标识"
+        },
+        "tcmHerbName" : {
+          "type" : "string",
+          "description" : "参数名称： 中医中草药名称"
+        },
+        "wubi" : {
+          "type" : "string",
+          "description" : "参数名称： 五笔码"
+        }
+      },
+      "required" : [ "tcmHerbCode" ]
+    }
   }, {
     "path" : "/api/v1/tcm_cis/tcm_herb_code_list/query/by_tcm_herb_codes",
     "method" : "POST",
@@ -2600,7 +3457,20 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/TcmHerbCodesQueryInputAO",
+      "properties" : {
+        "tcmHerbCodeList" : {
+          "type" : "array",
+          "description" : "参数名称： 中医中草药代码集合",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/tcm_cis/tcm_herb_deltail/query/by_example",
     "method" : "POST",
@@ -2656,7 +3526,53 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/TcmHerbQueryInputAO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "csIdNotNullFlag" : {
+          "type" : "boolean",
+          "description" : "临床服务不为空标识"
+        },
+        "keyword" : {
+          "type" : "string",
+          "description" : "参数名称：关键词：支持中草药名称、拼音码、五笔码"
+        },
+        "pageNo" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "当前页数，从0开始"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "每页大小，默认100"
+        },
+        "pageType" : {
+          "type" : "string",
+          "description" : "是否需要分页,默认值是分页"
+        },
+        "queryNullCols" : {
+          "type" : "array",
+          "description" : "传入需要查询null值的属性",
+          "items" : {
+            "type" : "string"
+          }
+        },
+        "tcmHerbCodeList" : {
+          "type" : "array",
+          "description" : "参数名称： 中医中草药代码集合",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/tcm_cis/tcm_herb_knowledge_manage/query/by_majorVersion",
     "method" : "POST",
@@ -2712,7 +3628,19 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/TcmHerbKnowledgeManageQueryInputAO",
+      "properties" : {
+        "majorVersion" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称： 主版本号"
+        }
+      },
+      "required" : [ "majorVersion" ]
+    }
   }, {
     "path" : "/api/v1/tcm_cis/tcm_herb_knowledge_manage/save",
     "method" : "POST",
@@ -2768,7 +3696,28 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/TcmHerbKnowledgeManageSaveInputAO",
+      "properties" : {
+        "majorVersion" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称： 主版本号"
+        },
+        "tcmHerbKnowledgeManageId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称： 中医中草药知识版本管理标识"
+        },
+        "versionModifyDesc" : {
+          "type" : "string",
+          "description" : "参数名称： 版本修改说明"
+        }
+      },
+      "required" : [ "majorVersion" ]
+    }
   }, {
     "path" : "/api/v1/tcm_cis/tcm_herb_list/mapping",
     "method" : "POST",
@@ -2874,7 +3823,20 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/TcmHerbCodesQueryInputAO",
+      "properties" : {
+        "tcmHerbCodeList" : {
+          "type" : "array",
+          "description" : "参数名称： 中医中草药代码集合",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/tcm_cis/tcm_herb_order_tpl/delete",
     "method" : "POST",
@@ -2930,7 +3892,19 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/TcmHerbOrderTplDeleteInputAO",
+      "properties" : {
+        "tcmHerbOrderTplId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称： 中医中草药医嘱模板标识"
+        }
+      },
+      "required" : [ "tcmHerbOrderTplId" ]
+    }
   }, {
     "path" : "/api/v1/tcm_cis/tcm_herb_order_tpl/publish",
     "method" : "POST",
@@ -2986,7 +3960,31 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/TcmHerbOrderTplPublishInputAO",
+      "properties" : {
+        "majorVersion" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称： 主版本号"
+        },
+        "relasedBy" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称： 发布人员"
+        },
+        "tcmHerbOrderTplIdList" : {
+          "type" : "array",
+          "description" : "参数名称： 中医中草药医嘱模板标识",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      },
+      "required" : [ "majorVersion", "relasedBy", "tcmHerbOrderTplIdList" ]
+    }
   }, {
     "path" : "/api/v1/tcm_cis/tcm_herb_order_tpl/save",
     "method" : "POST",
@@ -3042,7 +4040,111 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/TcmHerbOrderTplSaveInputAO",
+      "properties" : {
+        "dosageRouteCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称： 给药途径代码"
+        },
+        "dosePerTime" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "参数名称： 单次剂量（ml）"
+        },
+        "drugEfficacy" : {
+          "type" : "string",
+          "description" : "参数名称： 药物功效"
+        },
+        "enabledFlag" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称： 启用标志"
+        },
+        "freqCyleTypeCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称： 频次周期类型代码"
+        },
+        "memo" : {
+          "type" : "string",
+          "description" : "参数名称： 备注"
+        },
+        "pinyin" : {
+          "type" : "string",
+          "description" : "参数名称： 拼音码"
+        },
+        "publishFlag" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称： 发布标志"
+        },
+        "quantity" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "参数名称： 剂数"
+        },
+        "seqNo" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "参数名称： 序号"
+        },
+        "sourceDesc" : {
+          "type" : "string",
+          "description" : "参数名称： 出处描述"
+        },
+        "tcmHerbOrderItemAltTplList" : {
+          "type" : "array",
+          "description" : "参数名称： 中医中草药医嘱替换项模板列表"
+        },
+        "tcmHerbOrderItemTplList" : {
+          "type" : "array",
+          "description" : "参数名称： 中医中草药医嘱项模板列表"
+        },
+        "tcmHerbOrderTplId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称： 中医中草药医嘱模板标识"
+        },
+        "tcmHerbOrderTplName" : {
+          "type" : "string",
+          "description" : "参数名称： 中医中草药医嘱模板名称"
+        },
+        "tcmHerbOrderTplTypeCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称： 中医中草药医嘱模板类型代码"
+        },
+        "tcmTreatMethodCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称： 中医治法编码"
+        },
+        "usageDescTypeCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称： 用法说明类型代码"
+        },
+        "usageTimesPerDay" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "参数名称： 服用次数（每日剂数）"
+        },
+        "usegeTimeCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称： 服药时间代码"
+        },
+        "wubi" : {
+          "type" : "string",
+          "description" : "参数名称： 五笔码"
+        }
+      },
+      "required" : [ "tcmHerbOrderTplName", "tcmHerbOrderTplTypeCode" ]
+    }
   }, {
     "path" : "/api/v1/tcm_cis/tcm_herb_order_tpl_compare/query/by_id",
     "method" : "POST",
@@ -3098,7 +4200,18 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/TcmHerbOrderTplCompareInputAO",
+      "properties" : {
+        "tcmHerbOrderTplSaveInputList" : {
+          "type" : "array",
+          "description" : "参数名称： 中医中草药医嘱模板表"
+        }
+      },
+      "required" : [ "tcmHerbOrderTplSaveInputList" ]
+    }
   }, {
     "path" : "/api/v1/tcm_cis/tcm_herb_order_tpl_list/query/by_example",
     "method" : "POST",
@@ -3154,7 +4267,64 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/TcmHerbOrderTplQueryInputAO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "businessScopeCodeList" : {
+          "type" : "array",
+          "description" : "参数名称： 业务范围代码列表",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "enabledFlag" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称： 启用标志"
+        },
+        "keyword" : {
+          "type" : "string",
+          "description" : "参数名称： 参数名称：检索框: 中医中草药医嘱模板名称、拼音、五笔"
+        },
+        "pageNo" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "当前页数，从0开始"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "每页大小，默认100"
+        },
+        "pageType" : {
+          "type" : "string",
+          "description" : "是否需要分页,默认值是分页"
+        },
+        "publishFlag" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称： 发布标志"
+        },
+        "queryNullCols" : {
+          "type" : "array",
+          "description" : "传入需要查询null值的属性",
+          "items" : {
+            "type" : "string"
+          }
+        },
+        "tcmHerbOrderTplTypeCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称： 中医中草药医嘱模板类型代码"
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/tcm_cis/tcm_herb_order_tpl_list_pub/query/by_code",
     "method" : "POST",
@@ -3210,7 +4380,19 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/TcmHerbOrderTplPublishListQueryInputAO",
+      "properties" : {
+        "tcmHerbOrderTplId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称： 中医中草药医嘱模板标识"
+        }
+      },
+      "required" : [ "tcmHerbOrderTplId" ]
+    }
   }, {
     "path" : "/api/v1/tcm_cis/tcm_herb_order_tpl_list_pub/query/by_example",
     "method" : "POST",
@@ -3266,7 +4448,64 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/TcmHerbOrderTplPublishQueryInputAO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "businessScopeCodeList" : {
+          "type" : "array",
+          "description" : "参数名称： 业务范围代码列表",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "enabledFlag" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称： 启用标志"
+        },
+        "keyword" : {
+          "type" : "string",
+          "description" : "参数名称： 参数名称：检索框: 中医中草药医嘱模板名称、拼音、五笔"
+        },
+        "majorVersion" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称： 主版本号"
+        },
+        "pageNo" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "当前页数，从0开始"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "每页大小，默认100"
+        },
+        "pageType" : {
+          "type" : "string",
+          "description" : "是否需要分页,默认值是分页"
+        },
+        "queryNullCols" : {
+          "type" : "array",
+          "description" : "传入需要查询null值的属性",
+          "items" : {
+            "type" : "string"
+          }
+        },
+        "tcmHerbOrderTplPublishTypeCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称： 中医中草药医嘱模板类型代码"
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/tcm_cis/tcm_herb_order_tpl_pub/delete",
     "method" : "POST",
@@ -3322,7 +4561,19 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/TcmHerbOrderTplPublishDeleteInputAO",
+      "properties" : {
+        "tcmHerbOrderTplPublishId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称： 中医中草药医嘱模板发布标识"
+        }
+      },
+      "required" : [ "tcmHerbOrderTplPublishId" ]
+    }
   }, {
     "path" : "/api/v1/tcm_cis/tcm_herb_order_tpl_pub/save",
     "method" : "POST",
@@ -3378,7 +4629,130 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/TcmHerbOrderTplPublishSaveInputAO",
+      "properties" : {
+        "dosageRouteCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称： 给药途径代码"
+        },
+        "dosePerTime" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "参数名称： 单次剂量（ml）"
+        },
+        "drugEfficacy" : {
+          "type" : "string",
+          "description" : "参数名称： 药物功效"
+        },
+        "enabledFlag" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称： 启用标志"
+        },
+        "freqCyleTypeCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称： 频次周期类型代码"
+        },
+        "majorVersion" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称： 主版本号"
+        },
+        "memo" : {
+          "type" : "string",
+          "description" : "参数名称： 备注"
+        },
+        "pinyin" : {
+          "type" : "string",
+          "description" : "参数名称： 拼音码"
+        },
+        "quantity" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "参数名称： 剂数"
+        },
+        "relasedBy" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称： 发布人员"
+        },
+        "releasedAt" : {
+          "type" : "string",
+          "format" : "date-time",
+          "description" : "参数名称： 发布时间"
+        },
+        "seqNo" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "参数名称： 序号"
+        },
+        "sourceDesc" : {
+          "type" : "string",
+          "description" : "参数名称： 出处描述"
+        },
+        "tcmHerbOrderItemAltTplList" : {
+          "type" : "array",
+          "description" : "参数名称： 中医中草药医嘱替换项模板列表"
+        },
+        "tcmHerbOrderItemTplList" : {
+          "type" : "array",
+          "description" : "参数名称： 中医中草药医嘱项模板列表"
+        },
+        "tcmHerbOrderTplId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称： 中医中草药医嘱模板发布标识"
+        },
+        "tcmHerbOrderTplName" : {
+          "type" : "string",
+          "description" : "参数名称： 中医中草药医嘱模板名称"
+        },
+        "tcmHerbOrderTplPublishId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称： 中医中草药医嘱模板标识"
+        },
+        "tcmHerbOrderTplPublishScopeList" : {
+          "type" : "array",
+          "description" : "参数名称： 中医中草药医嘱模板适用范围列表"
+        },
+        "tcmHerbOrderTplTypeCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称： 中医中草药医嘱模板类型代码"
+        },
+        "tcmTreatMethodCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称： 中医治法编码"
+        },
+        "usageDescTypeCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称： 用法说明类型代码"
+        },
+        "usageTimesPerDay" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "参数名称： 服用次数（每日剂数）"
+        },
+        "usegeTimeCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称： 服药时间代码"
+        },
+        "wubi" : {
+          "type" : "string",
+          "description" : "参数名称： 五笔码"
+        }
+      },
+      "required" : [ "tcmHerbOrderTplName", "tcmHerbOrderTplTypeCode" ]
+    }
   }, {
     "path" : "/api/v1/tcm_cis/tcm_herb_order_tpl_pub_latest/query/by_example",
     "method" : "POST",
@@ -3434,7 +4808,39 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/TcmHerbOrderTplPublishLastestQueryInputAO",
+      "properties" : {
+        "businessScopeCodeList" : {
+          "type" : "array",
+          "description" : "参数名称： 业务范围代码列表",
+          "items" : {
+            "type" : "integer"
+          }
+        },
+        "enabledFlag" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称： 启用标志"
+        },
+        "keyword" : {
+          "type" : "string",
+          "description" : "参数名称： 参数名称：检索框: 中医中草药医嘱模板名称、拼音、五笔"
+        },
+        "majorVersion" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称： 主版本号"
+        },
+        "tcmHerbOrderTplPublishTypeCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称： 中医中草药医嘱模板类型代码"
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/tcm_cis/tcm_herb_order_tpl_pub_list/save",
     "method" : "POST",
@@ -3490,7 +4896,10 @@
       "required" : true,
       "type" : "array",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input"
+    }
   }, {
     "path" : "/api/v1/tcm_cis/tcm_herb_order_tpl_pub_status/update",
     "method" : "POST",
@@ -3546,7 +4955,24 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/TcmHerbOrderTplPublishStatusUpdateInputAO",
+      "properties" : {
+        "enabledFlag" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称： 启用标志"
+        },
+        "tcmHerbOrderTplPublishId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称： 中医中草药医嘱模板发布标识"
+        }
+      },
+      "required" : [ "enabledFlag", "tcmHerbOrderTplPublishId" ]
+    }
   }, {
     "path" : "/api/v1/tcm_cis/tcm_herb_order_tpl_pub_version/get",
     "method" : "POST",
@@ -3652,7 +5078,24 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/TcmHerbOrderTplStatusUpdateInputAO",
+      "properties" : {
+        "enabledFlag" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称： 启用标志"
+        },
+        "tcmHerbOrderTplId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称： 中医中草药医嘱模板标识"
+        }
+      },
+      "required" : [ "enabledFlag", "tcmHerbOrderTplId" ]
+    }
   }, {
     "path" : "/api/v1/tcm_cis/tcm_medecine/query/by_example",
     "method" : "POST",
@@ -3708,7 +5151,42 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/TcmMedicineQueryInputAO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "keyword" : {
+          "type" : "string",
+          "description" : "参数名称： 关键词"
+        },
+        "pageNo" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "当前页数，从0开始"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "每页大小，默认100"
+        },
+        "pageType" : {
+          "type" : "string",
+          "description" : "是否需要分页,默认值是分页"
+        },
+        "queryNullCols" : {
+          "type" : "array",
+          "description" : "传入需要查询null值的属性",
+          "items" : {
+            "type" : "string"
+          }
+        }
+      }
+    }
   }, {
     "path" : "/api/v1/tcm_cis/tcm_past_history/get/by_biz_role_id",
     "method" : "POST",
@@ -3764,7 +5242,19 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/InitPastHistoryInputAO",
+      "properties" : {
+        "bizRoleId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "业务角色标识"
+        }
+      },
+      "required" : [ "bizRoleId" ]
+    }
   }, {
     "path" : "/api/v1/tcm_cis/tcm_personal_history/query/by_biz_role_id",
     "method" : "POST",
@@ -3820,7 +5310,19 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/PastHistoryGetInputAO",
+      "properties" : {
+        "bizRoleId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "角色标识"
+        }
+      },
+      "required" : [ "bizRoleId" ]
+    }
   }, {
     "path" : "/api/v1/tcm_cis/tcm_personal_history/save",
     "method" : "POST",
@@ -3876,7 +5378,55 @@
       "required" : true,
       "type" : "object",
       "description" : "pastHistoryInput"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "pastHistoryInput",
+      "schemaRef" : "#/definitions/PastHistorySaveInputAO",
+      "properties" : {
+        "bizRoleId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "角色标识"
+        },
+        "personalAllergyHistory" : {
+          "type" : "array",
+          "description" : "过敏史"
+        },
+        "personalDiseaseHistory" : {
+          "type" : "array",
+          "description" : "疾病史"
+        },
+        "personalDrinkingHistory" : {
+          "type" : "array",
+          "description" : "饮酒史"
+        },
+        "personalDrugAbuseHistory" : {
+          "type" : "array",
+          "description" : "吸毒史"
+        },
+        "personalGeneticDiseaseHis" : {
+          "type" : "array",
+          "description" : "家族史"
+        },
+        "personalMenstruationHistory" : {
+          "type" : "array",
+          "description" : "月经史"
+        },
+        "personalPregnantHistory" : {
+          "type" : "array",
+          "description" : "孕产史"
+        },
+        "personalSmokingHistory" : {
+          "type" : "array",
+          "description" : "吸烟史"
+        },
+        "personalSurgeryHistory" : {
+          "type" : "array",
+          "description" : "手术史"
+        }
+      },
+      "required" : [ "bizRoleId" ]
+    }
   }, {
     "path" : "/api/v1/tcm_cis/tcm_personalized_fav_label/delete",
     "method" : "POST",
@@ -3932,7 +5482,19 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/TcmPersonalizedFavLabelDelInputAO",
+      "properties" : {
+        "tcmPersonalizedFavLabelId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称： 中医个性化收藏标签标识"
+        }
+      },
+      "required" : [ "tcmPersonalizedFavLabelId" ]
+    }
   }, {
     "path" : "/api/v1/tcm_cis/tcm_personalized_fav_label/query/by_example",
     "method" : "POST",
@@ -3988,7 +5550,29 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/TcmPersonalizedFavLabelQueryInputAO",
+      "properties" : {
+        "doctorId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称： 医生标识"
+        },
+        "standardFlag" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称：标准标志"
+        },
+        "tcmPerFavLabelTypeCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称：中医个性化收藏标签类型代码"
+        }
+      },
+      "required" : [ "doctorId", "standardFlag", "tcmPerFavLabelTypeCode" ]
+    }
   }, {
     "path" : "/api/v1/tcm_cis/tcm_personalized_fav_label/save",
     "method" : "POST",
@@ -4044,7 +5628,43 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/TcmPersonalizedFavLabelSaveInputAO",
+      "properties" : {
+        "doctorId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称： 医生标识"
+        },
+        "seqNo" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "参数名称： 排序"
+        },
+        "standardFlag" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称：标准标志"
+        },
+        "tcmPerFavLabelName" : {
+          "type" : "string",
+          "description" : "参数名称： 中医个性化收藏标签名称"
+        },
+        "tcmPerFavLabelTypeCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称：中医个性化收藏标签类型代码"
+        },
+        "tcmPersonalizedFavLabelId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称： 中医个性化收藏标签标识"
+        }
+      },
+      "required" : [ "doctorId", "standardFlag", "tcmPerFavLabelName" ]
+    }
   }, {
     "path" : "/api/v1/tcm_cis/tcm_personalized_fav_label_list/save",
     "method" : "POST",
@@ -4100,7 +5720,10 @@
       "required" : true,
       "type" : "array",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input"
+    }
   }, {
     "path" : "/api/v1/tcm_cis/tcm_pref_settings/query/by_example",
     "method" : "POST",
@@ -4156,7 +5779,24 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/TcmPrefSettingsQueryInputAO",
+      "properties" : {
+        "employeeId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "员工标识"
+        },
+        "tcmPrefSettingsTypeCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "中医偏好设置类型代码"
+        }
+      },
+      "required" : [ "employeeId", "tcmPrefSettingsTypeCode" ]
+    }
   }, {
     "path" : "/api/v1/tcm_cis/tcm_pref_settings/save",
     "method" : "POST",
@@ -4212,7 +5852,33 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/TcmPrefSettingsSaveInputAO",
+      "properties" : {
+        "employeeId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "员工标识"
+        },
+        "tcmPrefSettingsContent" : {
+          "type" : "string",
+          "description" : "中医偏好设置内容"
+        },
+        "tcmPrefSettingsId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "中医偏好设置标识"
+        },
+        "tcmPrefSettingsTypeCode" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "中医偏好设置类型代码"
+        }
+      },
+      "required" : [ "employeeId", "tcmPrefSettingsTypeCode" ]
+    }
   }, {
     "path" : "/api/v1/tcm_cis/tcm_value_set/query/by_concept_domain_ids",
     "method" : "POST",
@@ -4268,7 +5934,21 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/ValueSetGetInputAO",
+      "properties" : {
+        "conceptDomainIds" : {
+          "type" : "array",
+          "description" : "参数名称：概念域标识",
+          "items" : {
+            "type" : "integer"
+          }
+        }
+      },
+      "required" : [ "conceptDomainIds" ]
+    }
   }, {
     "path" : "/api/v1/tcm_cis/tcm_value_set/query/by_example",
     "method" : "POST",
@@ -4324,7 +6004,48 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/ValueSetQueryByPageInputAO",
+      "properties" : {
+        "aksoExtMap" : {
+          "type" : "object",
+          "description" : "扩展属性.用作额外数据传递使用"
+        },
+        "conceptDomainId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "概念域ID"
+        },
+        "keyword" : {
+          "type" : "string",
+          "description" : "值名称、值拼音码、值五笔码"
+        },
+        "pageNo" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "当前页数，从0开始"
+        },
+        "pageSize" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "每页大小，默认100"
+        },
+        "pageType" : {
+          "type" : "string",
+          "description" : "是否需要分页,默认值是分页"
+        },
+        "queryNullCols" : {
+          "type" : "array",
+          "description" : "传入需要查询null值的属性",
+          "items" : {
+            "type" : "string"
+          }
+        }
+      },
+      "required" : [ "conceptDomainId" ]
+    }
   }, {
     "path" : "/api/v1/tcm_cis/tcm_value_set_tag/query/by_concept_domain_id",
     "method" : "POST",
@@ -4380,7 +6101,19 @@
       "required" : true,
       "type" : "object",
       "description" : "input"
-    } ]
+    } ],
+    "requestBody" : {
+      "name" : "input",
+      "schemaRef" : "#/definitions/ValueSetTagInputAO",
+      "properties" : {
+        "conceptDomainId" : {
+          "type" : "integer",
+          "format" : "int64",
+          "description" : "参数名称：概念域标识"
+        }
+      },
+      "required" : [ "conceptDomainId" ]
+    }
   }, {
     "path" : "/api/v1/tcm_cistcm_herb_list/sync",
     "method" : "POST",
@@ -4434,5 +6167,5 @@
   } ],
   "group" : "winning-winex-tcm",
   "sourceUrl" : "/v2/api-docs?group=winning-winex-tcm",
-  "contentHash" : "6941392072ec32e4"
+  "contentHash" : "69fd62ac289fa7ad"
 }

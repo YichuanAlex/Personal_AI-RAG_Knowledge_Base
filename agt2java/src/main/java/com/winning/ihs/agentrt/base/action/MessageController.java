@@ -14,7 +14,7 @@ import com.winning.ihs.agentrt.base.model.MessagePart;
 /**
  * Message API controller — mirrors TS SessionMessageRoutes 1:1.
  *
- * Uses MessageService for DB-backed persistence instead of PromptService memory store.
+ * Uses MessageService for DB-backed persistence instead of ChatService memory store.
  * API reads go to DB for consistency; streaming writes go through MessageService cache.
  */
 @RestController

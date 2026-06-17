@@ -2,10 +2,10 @@ package com.winning.ihs.agentrt.chat.orchest;
 
 import com.winning.ihs.agentrt.base.utils.Bus;
 import com.winning.ihs.agentrt.base.utils.GlobalBus;
-import com.winning.ihs.agentrt.chat.core.PromptService;
+import com.winning.ihs.agentrt.chat.service.ChatService;
 import com.winning.ihs.agentrt.chat.loop.LoopStateHelper;
 import com.winning.ihs.agentrt.base.model.MessagePart;
-import com.winning.ihs.agentrt.chat.loop.TodoTurnGuard;
+import com.winning.ihs.agentrt.core.gurad.TodoTurnGuard;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.msg.core.ChatMessage;
 import com.winning.ihs.agentrt.msg.core.ChatMsgType;
@@ -25,9 +25,9 @@ import java.util.function.Consumer;
  * 状态：IDLE → RUNNING → PAUSED → COMPLETED / FAILED
  * 循环：选条 → PUT in_progress → execute → 等 idle → mark completed → 下一条
  *
- * 三种触发来源汇入同一引擎：
+ * 触发来源汇入同一引擎：
  * - MANUAL：用户手动 POST /todo/orchestrate
- * - PLAN_EXIT：plan_enter→plan_exit 自动链
+ * - AGENT_TODO：模型自发 todo_add 自动推进
  * - NL_AUTO / TOOL：自然语言意图或 todo_orchestrate 工具
  */
 public final class TodoOrchestrator {
@@ -100,6 +100,13 @@ public final class TodoOrchestrator {
     private final Object advanceLock = new Object();
     private volatile String lastAdvancedAssistantMessageId;
 
+    /** 最近一次推进动作时间戳（提交执行 / 完成一条待办时刷新），供看门狗判定停摆 */
+    private volatile long lastProgressAt;
+    /** 看门狗任务句柄 */
+    private volatile ScheduledFuture<?> watchdogFuture;
+    /** 看门狗自愈重试计数 */
+    private volatile int watchdogRecoveries;
+
     private TodoOrchestrator(String sessionId) {
         this.sessionId = sessionId;
     }
@@ -132,12 +139,30 @@ public final class TodoOrchestrator {
             currentId = current != null ? current.getId() : null;
             currentContent = current != null ? current.getContent() : null;
         }
+
+        // 顺序全跑（ALL/RESUME）时，对外进度用「会话全量待办」口径，避免 stop→resume 后
+        // rebuild 把已完成项移出队列导致 runTotal/runStep 跳变（如 4/13 → 1/10）。
+        // 子集执行（COUNT/RANDOM/IDS）才保留队列口径。
+        ExecutionIntent.Scope scope = intent != null ? intent.getScope() : null;
+        boolean fullRun = scope == null
+                || scope == ExecutionIntent.Scope.ALL
+                || scope == ExecutionIntent.Scope.RESUME;
+        int runTotal;
+        int runStep;
+        if (fullRun) {
+            runTotal = total;
+            runStep = (state == State.COMPLETED) ? total : Math.min(completed + 1, total);
+        } else {
+            runTotal = runQueue != null ? runQueue.size() : 0;
+            runStep = runIndex + 1;
+        }
+
         return new Progress(
                 sessionId, state,
                 intent != null && intent.getTrigger() != null ? intent.getTrigger().name() : null,
                 intent != null && intent.getScope() != null ? intent.getScope().name() : null,
-                runQueue != null ? runQueue.size() : 0,
-                runIndex + 1,
+                runTotal,
+                runStep,
                 currentId, currentContent,
                 total, completed, reason
         );
@@ -174,6 +199,7 @@ public final class TodoOrchestrator {
 
         state = State.RUNNING;
         ExecutionIntent.markConsumed(sessionId);
+        startWatchdog();
         broadcastProgress("orchestrator.started");
 
         log.info("Orchestrator started for session {}, scope={}, runTotal={}, trigger={}",
@@ -220,6 +246,7 @@ public final class TodoOrchestrator {
         idleRetryCount = 0;
         lastAdvancedAssistantMessageId = null;
         subscribeIdleEvent();
+        startWatchdog();
         broadcastProgress("orchestrator.started");
 
         executor.submit(this::advanceToNext);
@@ -263,6 +290,7 @@ public final class TodoOrchestrator {
         state = State.PAUSED;
         reason = "user_pause";
         unsubscribeIdleEvent();
+        stopWatchdog();
         broadcastProgress("orchestrator.paused");
         log.info("Orchestrator paused by user for session {}", sessionId);
     }
@@ -270,6 +298,7 @@ public final class TodoOrchestrator {
     /** 清除编排器状态 */
     public void reset() {
         unsubscribeIdleEvent();
+        stopWatchdog();
         state = State.IDLE;
         runQueue = null;
         runIndex = -1;
@@ -280,13 +309,61 @@ public final class TodoOrchestrator {
 
     // ===== 核心编排循环 =====
 
-    private static final ScheduledExecutorService executor = Executors.newScheduledThreadPool(2, r -> {
+    private static final int ORCHESTRATOR_POOL_SIZE = 5;
+
+    private static final ScheduledExecutorService executor = Executors.newScheduledThreadPool(ORCHESTRATOR_POOL_SIZE, r -> {
         Thread t = new Thread(r, "todo-orchestrator");
         t.setDaemon(true);
         return t;
     });
 
+    /**
+     * 看门狗专用单线程调度器 —— 刻意独立于业务池 executor。
+     * 这样即使业务池 5 线程被挂起的 LLM 请求全部占死，看门狗仍能运行、发现停摆并自愈/告警。
+     */
+    private static final ScheduledExecutorService watchdogScheduler = Executors.newSingleThreadScheduledExecutor(r -> {
+        Thread t = new Thread(r, "todo-orchestrator-watchdog");
+        t.setDaemon(true);
+        return t;
+    });
+
+    /**
+     * 待办执行专用线程池 —— 跑同步阻塞的 promptSyntheticUser（整轮 LLM）。
+     * 刻意与编排调度池 executor、看门狗 watchdogScheduler 隔离：
+     * 一个会话的 LLM 执行（哪怕挂起）只占用本池线程，绝不阻塞其他会话的推进调度与看门狗。
+     * 采用 cached 池：每个活跃编排会话同时至多一条待办在执行，按需弹性扩容、空闲回收。
+     */
+    private static final ExecutorService executionExecutor = Executors.newCachedThreadPool(r -> {
+        Thread t = new Thread(r, "todo-orchestrator-exec");
+        t.setDaemon(true);
+        return t;
+    });
+
+    /** 看门狗轮询间隔 */
+    private static final long WATCHDOG_INTERVAL_MS = 30_000;
+    /** 非 busy 且超过该时长无推进 → 判定推进任务丢失/被吞，触发自愈 */
+    private static final long WATCHDOG_STALL_MS = 90_000;
+    /** busy（LLM/工具仍在跑）但超过该时长无推进 → 疑似请求挂起，仅告警 */
+    private static final long WATCHDOG_BUSY_WARN_MS = 360_000;
+    /** 看门狗自愈最大重试次数，超过则暂停等待人工介入 */
+    private static final int MAX_WATCHDOG_RECOVERIES = 3;
+
+    /**
+     * 推进入口：必须吞掉所有异常并转为显式终态，否则 executor.submit 的 Future 无人读取，
+     * 任何 RuntimeException 都会被 ScheduledThreadPoolExecutor 静默丢弃 → 编排器永久卡在 RUNNING。
+     */
     private void advanceToNext() {
+        try {
+            advanceToNextInternal();
+        } catch (Throwable t) {
+            log.error("Orchestrator advanceToNext failed for session {} at runIndex {}: {}",
+                    sessionId, runIndex, t.getMessage(), t);
+            reason = "advance_failed: " + t.getMessage();
+            finishOrchestrator(false, reason);
+        }
+    }
+
+    private void advanceToNextInternal() {
         if (state != State.RUNNING) {
             return;
         }
@@ -322,20 +399,27 @@ public final class TodoOrchestrator {
             }
         }
 
+        // 记录推进动作，喂狗（提交执行前刷新，避免长轮次被误判停摆）
+        lastProgressAt = System.currentTimeMillis();
         broadcastProgress("orchestrator.progress");
 
         // 2. 构造执行 prompt（含 TodoTurnGuard enrich）
         String enrichedContent = TodoTurnGuard.enrichExecutionPrompt(sessionId, content);
         String executionPrompt = buildExecutionPrompt(todo, runIndex + 1, runQueue.size(), content, enrichedContent);
 
-        // 3. 提交执行
-        String agent = intent != null && intent.getAgent() != null ? intent.getAgent() : "";
-        try {
-            PromptService.INSTANCE.promptSyntheticUser(sessionId, executionPrompt, agent, null, null);
-        } catch (Exception e) {
-            reason = "execute_failed: " + e.getMessage();
-            finishOrchestrator(false, reason);
-        }
+        // 3. 提交执行 —— 异步派发到执行专用池，advanceToNext 立即返回，不在调度池上同步阻塞整轮 LLM。
+        //    推进由 onSessionIdle（prompt.complete / idle 事件）驱动，无需在此等待返回值。
+        final String agent = intent != null && intent.getAgent() != null ? intent.getAgent() : "";
+        executionExecutor.submit(() -> {
+            try {
+                ChatService.INSTANCE.promptSyntheticUser(sessionId, executionPrompt, agent, null, null);
+            } catch (Throwable e) {
+                log.error("Orchestrator execution failed for session {} at runIndex {}: {}",
+                        sessionId, runIndex, e.getMessage(), e);
+                reason = "execute_failed: " + e.getMessage();
+                finishOrchestrator(false, reason);
+            }
+        });
     }
 
     private volatile int idleRetryCount = 0;
@@ -362,6 +446,7 @@ public final class TodoOrchestrator {
                     reason = "idle_timeout: assistant turn not terminal";
                     state = State.PAUSED;
                     unsubscribeIdleEvent();
+                    stopWatchdog();
                     broadcastProgress("orchestrator.paused");
                     log.warn("Orchestrator idle without terminal assistant for session {} after {} retries",
                             sessionId, MAX_IDLE_FINISH_RETRIES);
@@ -390,8 +475,11 @@ public final class TodoOrchestrator {
             if (!TodoTurnGuard.isSuccessfulExecutionFinish(finish, false)) {
                 reason = "todo_aborted: " + (runIndex >= 0 && runIndex < runQueue.size()
                         ? runQueue.get(runIndex).getContent() : "");
+                log.warn("Orchestrator paused (todo_aborted) for session {} at runIndex {}, finish={}",
+                        sessionId, runIndex, finish);
                 state = State.PAUSED;
                 unsubscribeIdleEvent();
+                stopWatchdog();
                 broadcastProgress("orchestrator.paused");
                 return;
             }
@@ -400,8 +488,11 @@ public final class TodoOrchestrator {
             String lastText = turn.text();
             if (TodoRunQueue.needsUserClarification(lastText)) {
                 reason = "clarification_needed: " + truncate(lastText, 80);
+                log.info("Orchestrator paused (clarification_needed) for session {} at runIndex {}",
+                        sessionId, runIndex);
                 state = State.PAUSED;
                 unsubscribeIdleEvent();
+                stopWatchdog();
                 broadcastProgress("orchestrator.paused");
                 return;
             }
@@ -416,6 +507,7 @@ public final class TodoOrchestrator {
                         reason = "mark_completed_failed: " + completed.getError();
                         state = State.PAUSED;
                         unsubscribeIdleEvent();
+                        stopWatchdog();
                         broadcastProgress("orchestrator.paused");
                         log.warn("Orchestrator failed to mark todo completed for session {}: {}",
                                 sessionId, completed.getError());
@@ -426,6 +518,8 @@ public final class TodoOrchestrator {
 
             lastAdvancedAssistantMessageId = turn.messageId();
             runIndex++;
+            // 完成一条，喂狗
+            lastProgressAt = System.currentTimeMillis();
             if (runIndex >= runQueue.size()) {
                 finishOrchestrator(true, "all_completed");
                 return;
@@ -441,11 +535,75 @@ public final class TodoOrchestrator {
             finishReason = "incomplete_todos";
         }
         unsubscribeIdleEvent();
+        stopWatchdog();
         this.reason = finishReason;
         state = success ? State.COMPLETED : State.FAILED;
         ExecutionIntent.clear(sessionId);
         broadcastProgress(success ? "orchestrator.completed" : "orchestrator.failed");
         log.info("Orchestrator finished for session {}, success={}, reason={}", sessionId, success, finishReason);
+    }
+
+    // ===== 看门狗：发现编排器停摆（推进任务丢失 / LLM 请求挂起）并自愈或告警 =====
+
+    private void startWatchdog() {
+        stopWatchdog();
+        watchdogRecoveries = 0;
+        lastProgressAt = System.currentTimeMillis();
+        watchdogFuture = watchdogScheduler.scheduleWithFixedDelay(() -> {
+            try {
+                watchdogCheck();
+            } catch (Throwable t) {
+                log.warn("Orchestrator watchdog error for session {}: {}", sessionId, t.getMessage());
+            }
+        }, WATCHDOG_INTERVAL_MS, WATCHDOG_INTERVAL_MS, TimeUnit.MILLISECONDS);
+    }
+
+    private void stopWatchdog() {
+        ScheduledFuture<?> f = watchdogFuture;
+        if (f != null) {
+            f.cancel(false);
+            watchdogFuture = null;
+        }
+    }
+
+    /**
+     * 周期检查：
+     * - 非 RUNNING：自行停表。
+     * - busy（LLM/工具仍在跑）：仅在异常超长时告警（疑似请求挂起），不强行中断（中断属 LLM 超时治理范畴）。
+     * - 非 busy 且长时间无推进：判定推进任务被静默丢弃/吞没，重新提交 advanceToNext 自愈；
+     *   超过最大重试次数则暂停，等待人工 resume，避免无限空转。
+     */
+    private void watchdogCheck() {
+        if (state != State.RUNNING) {
+            stopWatchdog();
+            return;
+        }
+        long idleMs = System.currentTimeMillis() - lastProgressAt;
+        if (isSessionBusy()) {
+            if (idleMs > WATCHDOG_BUSY_WARN_MS) {
+                log.warn("Orchestrator watchdog: session {} busy {}ms without progress at runIndex {} (suspected hung LLM/tool request)",
+                        sessionId, idleMs, runIndex);
+            }
+            return;
+        }
+        if (idleMs <= WATCHDOG_STALL_MS) {
+            return;
+        }
+        if (watchdogRecoveries < MAX_WATCHDOG_RECOVERIES) {
+            watchdogRecoveries++;
+            log.warn("Orchestrator watchdog: session {} stalled {}ms at runIndex {}, re-submitting advance (recovery {}/{})",
+                    sessionId, idleMs, runIndex, watchdogRecoveries, MAX_WATCHDOG_RECOVERIES);
+            lastProgressAt = System.currentTimeMillis();
+            executor.submit(this::advanceToNext);
+        } else {
+            log.warn("Orchestrator watchdog: session {} stalled beyond {} recoveries at runIndex {}, pausing for manual resume",
+                    sessionId, MAX_WATCHDOG_RECOVERIES, runIndex);
+            reason = "watchdog_stalled";
+            state = State.PAUSED;
+            unsubscribeIdleEvent();
+            stopWatchdog();
+            broadcastProgress("orchestrator.paused");
+        }
     }
 
     // ===== SSE =====

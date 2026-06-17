@@ -1,0 +1,7 @@
+node_modules/
+.vite/
+dist/
+out/
+*.log
+resources/backend/*.jar
+!resources/backend/.gitkeep
