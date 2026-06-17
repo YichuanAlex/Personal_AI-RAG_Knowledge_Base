@@ -10,6 +10,7 @@ import org.springframework.ai.openai.OpenAiChatModel;
 import org.springframework.ai.openai.OpenAiChatOptions;
 import org.springframework.ai.openai.api.OpenAiApi;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
+import org.springframework.http.client.reactive.JdkClientHttpConnector;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.reactive.function.client.WebClient;
 
@@ -156,6 +157,22 @@ public class ChatModelFactory {
 
     private WebClient.Builder createWebClientBuilder(boolean enableThinking) {
         WebClient.Builder builder = WebClient.builder();
+
+        // 流式调用超时：默认 WebClient 不设响应超时，曾导致挂起的 /chat/completions 流式请求
+        // 长时间（实测可达 1 小时）占死线程。底层为 JDK HttpClient（无 reactor-netty），
+        // 故用 JdkClientHttpConnector.setReadTimeout 施加「流式 chunk 间隔超时」
+        // （Flux.timeout 语义：两次数据信号之间超过该时长即失败），对应 stability.streamChunkTimeout。
+        int chunkTimeoutMs = AgentRTProp.INSTANCE.getStability().getStreamChunkTimeout();
+        int connectTimeoutMs = AgentRTProp.INSTANCE.getStability().getWebFetchConnectTimeout();
+        java.net.http.HttpClient jdkHttpClient = java.net.http.HttpClient.newBuilder()
+                .connectTimeout(Duration.ofMillis(connectTimeoutMs))
+                .build();
+        JdkClientHttpConnector connector = new JdkClientHttpConnector(jdkHttpClient);
+        connector.setReadTimeout(Duration.ofMillis(chunkTimeoutMs));
+        builder.clientConnector(connector);
+        log.info("WebClient stream timeout configured: connectTimeout={}ms, chunkReadTimeout={}ms",
+                connectTimeoutMs, chunkTimeoutMs);
+
         boolean logHttp = AgentRTProp.INSTANCE.getLogs().getLlm().isHttplog();
         // EnableThinkingFilter 内部已集成 HTTP 日志功能（记录原始请求 JSON）
         // 无论 enableThinking 是否为 true，只要 logHttp 开启就需要注入 filter

@@ -122,9 +122,9 @@ class TodoTurnGuardTest {
 
     @Test
     void tryCompleteSucceedsWhenSingleInProgressAfterNormalize() {
-        // normalizeSingleInProgress 会降级多余 in_progress 为 pending，
-        // 所以实际场景中不会出现多个 in_progress。此处验证只有一个 in_progress 时能正常完成。
-        SessionTodo.Info t1 = todo("a", "pending");
+        // normalizeSequentialProgress 约束：in_progress 必须是第一个未完成项，
+        // 否则会被降级为 pending。因此 completed → in_progress 顺序才有效。
+        SessionTodo.Info t1 = todo("a", "completed");
         t1.setId("a");
         SessionTodo.Info t2 = todo("b", "in_progress");
         t2.setId("b");

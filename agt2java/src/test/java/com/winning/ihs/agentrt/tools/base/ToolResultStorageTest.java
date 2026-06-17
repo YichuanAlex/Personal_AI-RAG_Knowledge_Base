@@ -1,6 +1,8 @@
 package com.winning.ihs.agentrt.tools.base;
 
+import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.storage.ToolResultStorage;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -222,6 +224,22 @@ class ToolResultStorageTest {
 
     @Nested
     class GetDir {
+
+        // 保存原始 rootDir，防止其他测试污染 AgentRTProp.INSTANCE.rootDir
+        private String originalRootDir;
+
+        @BeforeEach
+        void restoreDefaultRootDir() {
+            originalRootDir = AgentRTProp.INSTANCE.getRootDir();
+            AgentRTProp.INSTANCE.setRootDir(".run");
+            ToolResultStorage.reset();
+        }
+
+        @AfterEach
+        void restoreOriginalRootDir() {
+            AgentRTProp.INSTANCE.setRootDir(originalRootDir);
+            ToolResultStorage.reset();
+        }
 
         @Test
         void returnsResolvedOutputDirectory() {
