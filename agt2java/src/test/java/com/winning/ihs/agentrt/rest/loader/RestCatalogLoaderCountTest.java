@@ -1,10 +1,12 @@
 package com.winning.ihs.agentrt.rest.loader;
 
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+@Disabled("REST集成测试，依赖dgspace环境")
 class RestCatalogLoaderCountTest {
 
     @Test

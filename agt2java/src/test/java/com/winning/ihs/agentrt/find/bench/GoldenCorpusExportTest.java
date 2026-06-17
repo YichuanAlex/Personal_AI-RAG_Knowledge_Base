@@ -3,6 +3,7 @@ package com.winning.ihs.agentrt.find.bench;
 import com.winning.ihs.agentrt.find.bench.GoldenCorpusExporter;
 import com.winning.ihs.agentrt.tools.cli.CliToolScanner;
 import com.winning.ihs.agentrt.core.bundle.BundleRef;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIf;
 
@@ -12,6 +13,7 @@ import java.nio.file.Path;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /** 从 dgspace 导出 corpus 片段（调试/文档用） */
+@Disabled("依赖 dgSpace 环境")
 class GoldenCorpusExportTest {
 
     static boolean dgspacePresent() {

@@ -6,9 +6,12 @@ import org.springframework.web.socket.*;
 import org.springframework.web.socket.handler.TextWebSocketHandler;
 
 import java.net.URI;
+import java.util.ArrayList;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.*;
+
+import jakarta.annotation.PreDestroy;
 
 /**
  * WebPTY WebSocket 处理器 — 桥接浏览器与 PTY 子进程。
@@ -119,19 +122,45 @@ public class WebPtyWebSocketHandler extends TextWebSocketHandler {
 
     @Override
     public void afterConnectionClosed(WebSocketSession session, CloseStatus status) {
-        String ptySessionId = wsToPty.remove(session.getId());
-        ScheduledFuture<?> future = outputReaders.remove(session.getId());
-        if (future != null) future.cancel(false);
-
-        if (ptySessionId != null) {
-            WebPtyService.INSTANCE.closeSession(ptySessionId);
-            log.info("WebSocket closed for PTY session {} (status: {})", ptySessionId, status);
-        }
+        cleanupWsSession(session.getId(), "closed status=" + status);
     }
 
     @Override
     public void handleTransportError(WebSocketSession session, Throwable exception) {
         log.error("WebSocket transport error for session {}: {}", session.getId(), exception.getMessage());
+        // 传输错误后 Spring 不保证一定回调 afterConnectionClosed，必须主动清理，
+        // 否则 PTY 子进程 + 两个管道流 + 输出读取定时任务会永久残留。
+        cleanupWsSession(session.getId(), "transportError");
+    }
+
+    /**
+     * 释放一个 WebSocket 对应的所有资源 — 幂等，可被 onClose / onError 重复调用。
+     * 取消输出读取定时任务、关闭 PTY 子进程并移除映射。
+     */
+    private void cleanupWsSession(String wsSessionId, String reason) {
+        String ptySessionId = wsToPty.remove(wsSessionId);
+        ScheduledFuture<?> future = outputReaders.remove(wsSessionId);
+        if (future != null) future.cancel(false);
+        if (ptySessionId != null) {
+            WebPtyService.INSTANCE.closeSession(ptySessionId);
+            log.info("WebSocket cleaned up for PTY session {} ({})", ptySessionId, reason);
+        }
+    }
+
+    /** 应用关闭时回收定时线程池（非 daemon）并清理残留 PTY 会话，避免阻塞 JVM 退出 + 进程泄露。 */
+    @PreDestroy
+    public void shutdown() {
+        scheduler.shutdownNow();
+        outputReaders.values().forEach(f -> f.cancel(false));
+        outputReaders.clear();
+        new ArrayList<>(wsToPty.values()).forEach(ptyId -> {
+            try {
+                WebPtyService.INSTANCE.closeSession(ptyId);
+            } catch (Exception ignored) {
+                /* ignore */
+            }
+        });
+        wsToPty.clear();
     }
 
     // ===== 工具方法 =====

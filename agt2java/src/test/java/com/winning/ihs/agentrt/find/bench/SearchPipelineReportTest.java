@@ -1,5 +1,6 @@
 package com.winning.ihs.agentrt.find.bench;
 
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import java.nio.file.Files;
@@ -8,6 +9,7 @@ import java.nio.file.Path;
 /**
  * 生成 Search 管道评测报告 — 运行后查看 docs/testcase/reports/find-pipeline-report.md
  */
+@Disabled("依赖 dgSpace 环境")
 class SearchPipelineReportTest {
 
     private static final Path DOCS_REPORT =

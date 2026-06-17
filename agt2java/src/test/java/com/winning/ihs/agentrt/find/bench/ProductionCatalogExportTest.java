@@ -1,5 +1,6 @@
 package com.winning.ihs.agentrt.find.bench;
 
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIf;
 
@@ -9,6 +10,7 @@ import java.nio.file.Path;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /** 从 dgspace 导出生产 catalog golden 草稿（供人工审查，非 CI 数据源） */
+@Disabled("依赖 dgSpace 环境")
 class ProductionCatalogExportTest {
 
     static boolean dgspacePresent() {
