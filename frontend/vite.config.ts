@@ -7,7 +7,7 @@ export default defineConfig({
   server: {
     proxy: {
       '/agentrt': {
-        target: 'http://localhost:5700',
+        target: 'http://localhost:5800',
         changeOrigin: true,
       },
     },
