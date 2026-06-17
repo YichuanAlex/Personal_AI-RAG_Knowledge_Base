@@ -1,5 +1,6 @@
 import type { AgentSkillItem } from "../session/SkillSessionApi"
 import { isMentionChip, tagMentionChipsInSubtree } from "./mention-chip"
+import { recoverSkillsFromLeakedText } from "./skillMessageDisplay"
 
 export const CHATMSG_SKILL_CHIP_ATTR = "data-chatmsg-skill-chip"
 export const CHATMSG_SKILL_CHIP_SEL = `[${CHATMSG_SKILL_CHIP_ATTR}]`
@@ -51,7 +52,18 @@ export function findSkillChip(root: ParentNode): HTMLElement | null {
 
 export function findAllSkillChips(root: ParentNode): HTMLElement[] {
   if (!(root instanceof HTMLElement)) return []
-  return Array.from(root.querySelectorAll(CHATMSG_SKILL_CHIP_SEL)) as HTMLElement[]
+  const byAttr = Array.from(root.querySelectorAll(CHATMSG_SKILL_CHIP_SEL)) as HTMLElement[]
+  const byClass = Array.from(
+    root.querySelectorAll(".prompt-skill-chip-inline:not([data-chatmsg-skill-chip])"),
+  ) as HTMLElement[]
+  const seen = new Set(byAttr)
+  for (const el of byClass) {
+    if (!seen.has(el)) {
+      seen.add(el)
+      byAttr.push(el)
+    }
+  }
+  return byAttr
 }
 
 function hasSkillChipWithName(el: HTMLElement, name: string): boolean {
@@ -61,7 +73,10 @@ function hasSkillChipWithName(el: HTMLElement, name: string): boolean {
 }
 
 function skillChipFromElement(chip: HTMLElement): AgentSkillItem | null {
-  const name = chip.getAttribute("data-skill-name")?.trim()
+  let name = chip.getAttribute("data-skill-name")?.trim()
+  if (!name) {
+    name = chip.querySelector(".prompt-skill-chip-inline__name")?.textContent?.trim() ?? ""
+  }
   if (!name) return null
   const trigger = chip.getAttribute("data-skill-trigger")?.trim()
   return {
@@ -104,8 +119,8 @@ function focusAfterSkillChip(chip: HTMLElement, el: HTMLElement): void {
 }
 
 export function removeAllSkillChips(el: HTMLElement): void {
-  el.querySelectorAll(CHATMSG_SKILL_CHIP_SEL).forEach((node) => {
-    removeSkillChipNode(node as HTMLElement)
+  findAllSkillChips(el).forEach((node) => {
+    removeSkillChipNode(node)
   })
 }
 
@@ -170,9 +185,7 @@ export function getComposerPlainText(
   serialize?: (inputEl: HTMLDivElement) => string,
 ): string {
   const clone = el.cloneNode(true) as HTMLElement
-  clone.querySelectorAll(CHATMSG_SKILL_CHIP_SEL).forEach((node) => {
-    removeSkillChipNodeFromClone(node as HTMLElement)
-  })
+  removeSkillChipNodesFromClone(clone)
   if (serialize) {
     return serialize(clone as HTMLDivElement).replace(/\r\n/g, "\n").trim()
   }
@@ -189,12 +202,19 @@ function removeSkillChipNodeFromClone(chip: HTMLElement): void {
   chip.remove()
 }
 
+function removeSkillChipNodesFromClone(root: ParentNode): void {
+  if (!(root instanceof HTMLElement)) return
+  root.querySelectorAll(`${CHATMSG_SKILL_CHIP_SEL}, .prompt-skill-chip-inline`).forEach((node) => {
+    removeSkillChipNodeFromClone(node as HTMLElement)
+  })
+}
+
 export function parseComposerForSubmit(
   el: HTMLElement,
   serialize?: (inputEl: HTMLDivElement) => string,
 ): { text: string; skills: AgentSkillItem[] } {
-  return {
-    text: getComposerPlainText(el, serialize),
-    skills: readSkillsFromComposer(el),
-  }
+  let text = getComposerPlainText(el, serialize)
+  let skills = readSkillsFromComposer(el)
+  ;({ text, skills } = recoverSkillsFromLeakedText(text, skills))
+  return { text, skills }
 }

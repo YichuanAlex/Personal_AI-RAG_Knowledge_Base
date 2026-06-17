@@ -24,3 +24,4 @@
 @import "../../../msgpart/entry/message-part.css" layer(components);
 @import "../../../review/session-review.css" layer(components);
 @import "../../../sesturn/session-turn.css" layer(components);
+@import "../../../prompt/prompt-footer-dropdown.css" layer(components);

@@ -43,6 +43,7 @@
         :part="entry.part"
         :message="(entry.message as any)"
         :hide-details="processViewport"
+        :compact-tool-error="!processViewport"
         :default-open="processViewport ? false : toolDefaultOpen"
       />
   </div>

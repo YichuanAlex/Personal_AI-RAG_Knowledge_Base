@@ -10,6 +10,8 @@ export interface MessagePartProps {
   part: PartType
   message: MessageType
   hideDetails?: boolean
+  /** inline 时间线过程步骤：失败时用紧凑工具行 + 右侧错误圆点 */
+  compactToolError?: boolean
   defaultOpen?: boolean
 }
 

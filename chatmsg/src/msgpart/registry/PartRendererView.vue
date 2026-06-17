@@ -15,6 +15,7 @@ const component = computed(() => PartRenderer.mapping[props.part.type])
     :part="props.part"
     :message="props.message"
     :hideDetails="props.hideDetails"
+    :compactToolError="props.compactToolError"
     :defaultOpen="props.defaultOpen"
   />
 </template>

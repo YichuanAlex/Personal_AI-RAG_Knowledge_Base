@@ -2,6 +2,7 @@
 import { ref, computed, watch, onMounted, onUnmounted, nextTick } from "vue"
 import type { Component } from "vue"
 import DeleteSession from "../session/DeleteSession.vue"
+import { formatSessionTitle } from "../prompt/skillMessageDisplay"
 
 const props = defineProps<{
   sessionID: string | undefined
@@ -101,6 +102,8 @@ onUnmounted(() => {
   document.removeEventListener("keydown", onDocumentKeydown)
 })
 
+const displayTitle = computed(() => formatSessionTitle(props.title ?? ""))
+
 const menuStyle = computed(() => {
   if (!triggerRef.value) return { top: "0px", right: "0px" }
   const rect = triggerRef.value.getBoundingClientRect()
@@ -161,7 +164,7 @@ const menuStyle = computed(() => {
               class="text-16-medium text-text-strong truncate min-w-0 cursor-default"
               @dblclick="onTitleDblClick"
             >
-              {{ title }}
+              {{ displayTitle }}
             </h1>
           </template>
         </div>

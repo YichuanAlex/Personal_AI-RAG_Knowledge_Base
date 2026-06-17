@@ -12,7 +12,9 @@ export function tagMentionChipsInSubtree(root: ParentNode): void {
   const nodes =
     root instanceof DocumentFragment
       ? root.querySelectorAll('[contenteditable="false"]')
-      : root.querySelectorAll(`[contenteditable="false"]:not([${CHATMSG_MENTION_CHIP_ATTR}])`)
+      : root.querySelectorAll(
+          `[contenteditable="false"]:not([${CHATMSG_MENTION_CHIP_ATTR}]):not([data-chatmsg-skill-chip])`,
+        )
   nodes.forEach((el) => {
     if (isContentEditableFalse(el)) {
       el.setAttribute(CHATMSG_MENTION_CHIP_ATTR, "")

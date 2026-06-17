@@ -2,6 +2,8 @@
 import { computed } from "vue"
 import type { AgentSkillItem } from "../session/SkillSessionApi"
 import { useSessionSkills } from "../session/useSessionSkills"
+import PromptFooterDropdownAnchor from "./PromptFooterDropdownAnchor.vue"
+import PromptFooterDropdownChevron from "./PromptFooterDropdownChevron.vue"
 import PromptSkillPanel from "./PromptSkillPanel.vue"
 
 const props = defineProps<{
@@ -51,41 +53,30 @@ function onSelect(skill: AgentSkillItem) {
       type="button"
       class="session-meta-btn session-meta-btn--dropdown session-meta-btn--skill"
       :disabled="loading"
+      :aria-expanded="dropdownOpen"
       :title="items.length ? emptyText : emptyHint"
       @click.stop="toggleDropdown()"
     >
       <span class="session-skill-label">{{ displayLabel }}</span>
-      <span class="session-meta-arrow">▼</span>
+      <PromptFooterDropdownChevron :expanded="dropdownOpen" />
     </button>
 
-    <Teleport to="body">
-      <div
-        v-if="dropdownOpen"
-        class="prompt-skill-picker__panel-anchor"
-        :style="dropdownStyle"
-        @click.stop
-      >
-        <PromptSkillPanel
-          :items="items"
-          :search-placeholder="searchPlaceholder"
-          :list-empty-text="listEmptyText"
-          :import-label="importLabel"
-          :import-hint="importHint"
-          @select="onSelect"
-        />
-      </div>
-    </Teleport>
+    <PromptFooterDropdownAnchor :open="dropdownOpen" :style="dropdownStyle">
+      <PromptSkillPanel
+        :items="items"
+        :search-placeholder="searchPlaceholder"
+        :list-empty-text="listEmptyText"
+        :import-label="importLabel"
+        :import-hint="importHint"
+        @select="onSelect"
+      />
+    </PromptFooterDropdownAnchor>
   </div>
 </template>
 
 <style scoped>
 .prompt-skill-picker {
   flex-shrink: 0;
-}
-
-.prompt-skill-picker__panel-anchor {
-  position: fixed;
-  z-index: 9999;
 }
 
 .session-meta-btn--skill {
@@ -112,6 +103,9 @@ function onSelect(skill: AgentSkillItem) {
 }
 
 .session-meta-btn--dropdown {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
   cursor: pointer;
   padding: 4px 8px;
   border-radius: 6px;
@@ -125,11 +119,5 @@ function onSelect(skill: AgentSkillItem) {
 .session-meta-btn--dropdown:disabled {
   opacity: 0.6;
   cursor: wait;
-}
-
-.session-meta-arrow {
-  font-size: 10px;
-  color: var(--text-weaker);
-  margin-left: 2px;
 }
 </style>

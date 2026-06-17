@@ -10,6 +10,8 @@ import {
 } from "../session/DbSessionApi"
 import { useSessionDatasource } from "../session/useSessionDatasource"
 import DbConnectDialog from "./DbConnectDialog.vue"
+import PromptFooterDropdownAnchor from "./PromptFooterDropdownAnchor.vue"
+import PromptFooterDropdownChevron from "./PromptFooterDropdownChevron.vue"
 import PromptDatasourcePanel from "./PromptDatasourcePanel.vue"
 
 const props = defineProps<{
@@ -125,29 +127,23 @@ async function onDbConnect(auth: DatasourceAuth) {
       type="button"
       class="session-meta-btn session-meta-btn--dropdown session-meta-btn--datasource"
       :disabled="toggling || loading"
+      :aria-expanded="dropdownOpen"
       :title="buttonTitle"
       @click.stop="toggleDropdown()"
     >
       <span class="session-ds-dot" :class="currentStatusClass" aria-hidden="true" />
       <span class="session-ds-label">{{ displayLabel }}</span>
-      <span class="session-meta-arrow">▼</span>
+      <PromptFooterDropdownChevron :expanded="dropdownOpen" />
     </button>
 
-    <Teleport to="body">
-      <div
-        v-if="dropdownOpen"
-        class="prompt-datasource-picker__panel-anchor"
-        :style="dropdownStyle"
-        @click.stop
-      >
-        <PromptDatasourcePanel
-          :items="items"
-          :list-empty-text="listEmptyText"
-          :toggling="toggling"
-          @toggle="onToggle"
-        />
-      </div>
-    </Teleport>
+    <PromptFooterDropdownAnchor :open="dropdownOpen" :style="dropdownStyle">
+      <PromptDatasourcePanel
+        :items="items"
+        :list-empty-text="listEmptyText"
+        :toggling="toggling"
+        @toggle="onToggle"
+      />
+    </PromptFooterDropdownAnchor>
 
     <DbConnectDialog
       ref="connectDialogRef"
@@ -163,11 +159,6 @@ async function onDbConnect(auth: DatasourceAuth) {
 <style scoped>
 .prompt-datasource-picker {
   flex-shrink: 0;
-}
-
-.prompt-datasource-picker__panel-anchor {
-  position: fixed;
-  z-index: 9999;
 }
 
 .session-meta-btn--datasource {
@@ -218,6 +209,9 @@ async function onDbConnect(auth: DatasourceAuth) {
 }
 
 .session-meta-btn--dropdown {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
   cursor: pointer;
   padding: 4px 8px;
   border-radius: 6px;
@@ -231,11 +225,5 @@ async function onDbConnect(auth: DatasourceAuth) {
 .session-meta-btn--dropdown:disabled {
   opacity: 0.6;
   cursor: wait;
-}
-
-.session-meta-arrow {
-  font-size: 10px;
-  color: var(--text-weaker);
-  margin-left: 2px;
 }
 </style>
