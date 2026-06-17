@@ -1,5 +1,6 @@
 package com.winning.ihs.agentrt.find.bench;
 
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIf;
 
@@ -12,6 +13,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 /**
  * 生产 catalog 检索压测 — 一轮完整评估（REST / MCP / Skill / CLI），输出真实数据报告。
  */
+@Disabled("依赖 dgSpace 环境")
 class ProductionSearchStressTest {
 
     static boolean dgspacePresent() {

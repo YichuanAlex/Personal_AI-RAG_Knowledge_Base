@@ -2,7 +2,6 @@ package com.winning.ihs.agentrt.chat.loop;
 
 import com.winning.ihs.agentrt.core.gurad.PlanTurnGuard;
 
-import java.util.List;
 import java.util.regex.Pattern;
 
 /**
@@ -31,16 +30,15 @@ public final class TodoCreationIntent {
         if (userText == null || userText.isBlank()) {
             return false;
         }
+        // isExplicitTodoWriteRequest 内部要求配合 "todo_add"/"只调用 todo_add" 语境，
+        // 才用引号内容解析条目；此处不再裸用 parseExplicitTodoContents /
+        // parsePlanTodoContentsFromRequest 判定——否则消息中任意书名号引用
+        // （如「主线预测」技能名、文件名、专有名词）都会被误判为「用户显式列出的待办项」，
+        // 从而错误关闭助手自发拆步的 AGENT_TODO 自动推进路径。
         if (PlanTurnGuard.isExplicitTodoWriteRequest(userText)) {
             return true;
         }
         if (PlanTurnGuard.isTodoGenerationRequest(userText)) {
-            return true;
-        }
-        if (!PlanTurnGuard.parseExplicitTodoContents(userText).isEmpty()) {
-            return true;
-        }
-        if (!PlanTurnGuard.parsePlanTodoContentsFromRequest(userText).isEmpty()) {
             return true;
         }
         String trimmed = userText.strip();

@@ -1,5 +1,6 @@
 package com.winning.ihs.agentrt.find.bench;
 
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIf;
 
@@ -7,6 +8,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 /** 生成 MCP / CLI / Skill 生产 catalog 评测报告 */
+@Disabled("依赖 dgSpace 环境")
 class ToolSearchIntegrationReportTest {
 
     private static final Path DOCS_REPORT =

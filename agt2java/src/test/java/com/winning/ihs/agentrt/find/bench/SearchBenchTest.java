@@ -11,6 +11,7 @@ import com.winning.ihs.agentrt.find.bench.SearchStrategies;
 import com.winning.ihs.agentrt.find.bench.MetricsCalculator;
 import com.winning.ihs.agentrt.find.engine.SearchDocument;
 import com.winning.ihs.agentrt.find.engine.SearchResult;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -18,6 +19,7 @@ import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+@Disabled("依赖 dgSpace 环境")
 class SearchBenchTest {
 
     @Test

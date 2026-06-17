@@ -1,5 +1,6 @@
 package com.winning.ihs.agentrt.find.bench;
 
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import java.nio.file.Files;
@@ -8,6 +9,7 @@ import java.nio.file.Path;
 /**
  * 生成并输出 Benchmark 报告 — 运行后可查看 target/find-bench-report.md
  */
+@Disabled("依赖 dgSpace 环境")
 class SearchBenchReportTest {
 
     @Test

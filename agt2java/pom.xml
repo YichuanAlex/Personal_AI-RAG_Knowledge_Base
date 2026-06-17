@@ -214,8 +214,8 @@
                 <configuration>
                     <!-- 不复用 fork JVM，避免增量编译时 classpath 不一致 -->
                     <reuseForks>false</reuseForks>
-                    <!-- 使用 manifest-only JAR 传递 classpath，比命令行更可靠 -->
-                    <useManifestOnlyJar>true</useManifestOnlyJar>
+                    <!-- 使用 classpath 字符串方式（不打包 manifest JAR），避免 fork 启动时 ClassNotFoundException -->
+                    <useManifestOnlyJar>false</useManifestOnlyJar>
                 </configuration>
             </plugin>
         </plugins>
