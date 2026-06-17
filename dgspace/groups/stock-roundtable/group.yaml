@@ -1,0 +1,100 @@
+# ============================================================
+# 群组定义（圆桌协作）— 示例：短线操盘圆桌
+# 放置路径：dgspace/groups/{groupId}/group.yaml
+#
+# 席位（seat）模式说明：
+#   本组所有分析席位底层都由同一个全能炒股 agent `npcx`（涅盘重升）执行，
+#   通过 member.agent 指定真实执行体、member.skill_focus 限定该席位的技能视角。
+#   member.id 是「席位」语义标识（唯一），不要求等于 agent 名。
+#   —— 未来某席位成熟后，可拆成独立 agent 或 avatar，仅改 member.agent 即可，结构不变。
+# ============================================================
+
+id: stock-roundtable
+display_name: 短线操盘圆桌
+description: 以涅盘重升框架为纲，由操盘总管统筹情绪、主线、龙头、补涨、资金、风控多席位会商，给出可追溯的短线研判（非投资建议）
+
+# ── 总管（圆桌主持人 / 首席）─────────────────────────────
+# 复用 npcx 作总管：它本身就是"编排者只做路由与汇总"的角色
+coordinator:
+  agent: npcx
+
+# ── 目标闭环策略 ─────────────────────────────────────────
+goal:
+  mode: until_complete            # 选股结论达成即止；有分歧再追轮
+  max_rounds: 3                   # 盘中要快，最多 3 轮会商
+
+# ── 成员席位 ─────────────────────────────────────────────
+# kind=agent，但底层执行体由 agent 字段指定（此处均为 npcx 不同技能视角）
+members:
+  - kind: agent
+    id: 情绪主线席
+    agent: npcx
+    role: 情绪周期与主线分析师
+    skill_focus: [主线预测]
+    capabilities: [情绪阶段判定, 主线识别, Grade评分, 持续性预测, V1V2对比]
+
+  - kind: agent
+    id: 龙头研判席
+    agent: npcx
+    role: 龙一与中军研判师
+    skill_focus: [主线龙一]
+    capabilities: [龙一标尺, 中军确认, 核心标的, 真受益甄别]
+
+  - kind: agent
+    id: 补涨策略席
+    agent: npcx
+    role: 龙二补涨策略师
+    skill_focus: [主线龙二]
+    capabilities: [龙二筛选, 弹性评估, 体感判断, 首选备选]
+
+  - kind: agent
+    id: 资金验真席
+    agent: npcx
+    role: 资金面验真分析师
+    skill_focus: [tushare]
+    capabilities: [主力净流入, 板块资金, 价涨钱出识别, 量价背离]
+
+  - kind: agent
+    id: 风控排雷席
+    agent: npcx
+    role: 基本面与风险分析师
+    skill_focus: [tushare]
+    capabilities: [ST警示, 质押解禁, 估值财报, 暴雷排查]
+
+# ── 分派策略 ─────────────────────────────────────────────
+dispatch:
+  strategy: capability_match
+  max_parallel: 3
+  default_timeout_ms: 300000
+  routes:
+    - { when: "/情绪|主线|今天炒什么|能持续/",      assign: 情绪主线席 }
+    - { when: "/龙头|龙一|中军|核心标的/",          assign: 龙头研判席 }
+    - { when: "/龙二|补涨|选股|弹性/",              assign: 补涨策略席 }
+    - { when: "/资金|主力|净流入|价涨钱出/",        assign: 资金验真席 }
+    - { when: "/风险|排雷|ST|质押|解禁|估值|财报/", assign: 风控排雷席 }
+
+# ── 讨论协议（圆桌会商核心）─────────────────────────────────
+discussion:
+  enabled: true
+
+  turn_taking:
+    mode: coordinator
+    intra_round: adaptive         # 发散阶段并行拉数给意见，聚焦阶段串行互评
+    allow_mention_jump: true      # 资金席质疑某标的时可 @补涨席回应
+    allow_user_interrupt: true
+    default_order: relevance
+    max_speakers_per_round: 5     # 五席可同轮发言
+
+  convergence:
+    mode: hybrid
+    max_rounds: 3
+    max_duration_ms: 480000       # 8 分钟封顶，盘中决策不宜拖
+    quiet_rounds: 1               # 各席无新观点即收敛
+    require_no_objection: true    # 资金验真席/风控席若 object（价涨钱出、暴雷），总管必须裁决
+
+# ── 决策权重（注入总管，用于汇总裁决）─────────────────────────
+# 对齐 npcx 排序权重：资金验真 > 主线贴合 > 弹性 > 体感
+decision:
+  priority: [资金验真, 主线贴合, 弹性, 体感]
+  veto_seats: [资金验真席, 风控排雷席]   # 这两席的强反对可一票否决某标的
+  disclaimer: 所有结论为基于公开数据的研究框架，不构成投资建议或收益承诺
