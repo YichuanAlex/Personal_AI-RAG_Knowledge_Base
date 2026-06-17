@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/package.json",
   "name": "agentrt-chat",
-  "version": "0.4.6",
+  "version": "0.4.7",
   "type": "module",
   "files": [
     "dist"
@@ -47,7 +47,7 @@
     "shiki": "^3.0.0",
     "ulid": "^3.0.0",
     "vue": "^3.5.0",
-    "win-design-a2ui-vue": "^0.4.9",
+    "win-design-a2ui-vue": "^0.5.1",
     "win-design-ai": "^0.1.6",
     "win-design-next": "^1.2.1",
     "xlsx": "^0.18.5",
