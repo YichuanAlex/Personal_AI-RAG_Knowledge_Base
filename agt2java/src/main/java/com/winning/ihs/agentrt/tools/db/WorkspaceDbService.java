@@ -2,6 +2,7 @@ package com.winning.ihs.agentrt.tools.db;
 
 import com.winning.ihs.agentrt.base.server.RequestCtx;
 import com.winning.ihs.agentrt.core.config.DatasourceConfig;
+import jakarta.annotation.PreDestroy;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -285,5 +286,18 @@ public class WorkspaceDbService {
             }
         }
         return "";
+    }
+
+    /**
+     * 应用关闭时回收本包动态创建的连接池 + 清空工作区连接凭据。
+     * DbConnectionPool 为静态缓存、非 Spring Bean，借本 @Service 生命周期统一触发批量关闭，
+     * 否则动态 HikariDataSource（TCP 连接 + 后台线程）不会随应用退出被回收。
+     */
+    @PreDestroy
+    public void shutdown() {
+        connectionByWorkspace.clear();
+        activeDatasourceByWorkspace.clear();
+        DbConnectionPool.closeAll();
+        log.info("WorkspaceDbService 关闭：已清空工作区连接并回收动态连接池");
     }
 }

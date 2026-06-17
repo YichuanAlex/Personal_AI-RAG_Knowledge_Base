@@ -37,7 +37,7 @@ public final class SkillFindSearch {
         List<SearchDocument> docs = new ArrayList<>();
         Map<String, SkillInfo> byName = new HashMap<>();
         for (SkillInfo skill : filtered) {
-            SearchDocument doc = SkillSearchDocumentAdapter.toDocument(skill);
+            SearchDocument doc = SkillSearchDoc.toDocument(skill);
             docs.add(doc);
             byName.put(skill.getName(), skill);
         }
@@ -63,7 +63,7 @@ public final class SkillFindSearch {
         if (q.isEmpty()) {
             for (SkillInfo skill : skills) {
                 double score = new L4SkillSearchScorer(categoryFilter, tagFilters)
-                        .score(SkillSearchDocumentAdapter.toDocument(skill), "", List.of());
+                        .score(SkillSearchDoc.toDocument(skill), "", List.of());
                 if (score > 0) {
                     scores.put(skill.getName(), score);
                     matched.add(skill);

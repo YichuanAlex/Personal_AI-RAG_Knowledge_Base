@@ -29,7 +29,7 @@ public class SmartPreload {
         if (alreadySurfaced == null || alreadySurfaced.isEmpty()) return candidates;
         return candidates.stream()
             .filter(m -> {
-                String key = m.getId() != null ? m.getId().toString() : "";
+                String key = m.getId() != null ? m.getId() : "";
                 return !alreadySurfaced.contains(key);
             })
             .collect(Collectors.toList());

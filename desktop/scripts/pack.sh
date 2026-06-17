@@ -195,10 +195,20 @@ fi
 if [ "$SIGN" = true ]; then
   if [ -z "$APPLE_SIGN_IDENTITY_HASH" ]; then
     err "macOS 签名需要 APPLE_SIGN_IDENTITY_HASH 环境变量"
-    err "还需要: APPLE_ID, APPLE_APP_SPECIFIC_PASSWORD, APPLE_TEAM_ID"
+    err "  在 Keychain Access 中查找 'Developer ID Application' 证书的 SHA-1 hash"
+    err "  例: export APPLE_SIGN_IDENTITY_HASH=ABC123DEF456..."
     exit 1
   fi
-  ok "签名身份已设置"
+  ok "签名身份已设置: APPLE_SIGN_IDENTITY_HASH"
+
+  if [ -z "$APPLE_ID" ] || [ -z "$APPLE_APP_SPECIFIC_PASSWORD" ] || [ -z "$APPLE_TEAM_ID" ]; then
+    err "macOS 公证需要以下环境变量:"
+    err "  APPLE_ID          — Apple ID (邮箱)"
+    err "  APPLE_APP_SPECIFIC_PASSWORD — App-Specific Password (https://appleid.apple.com > 安全 > App 专用密码)"
+    err "  APPLE_TEAM_ID     — Developer Portal Team ID (https://developer.apple.com/account)"
+    exit 1
+  fi
+  ok "公证凭证已设置: APPLE_ID, APPLE_TEAM_ID"
 fi
 
 echo ""
@@ -505,6 +515,28 @@ info "╚═══════════════════════�
 echo ""
 info "产物目录: $DESKTOP_DIR/out/"
 echo ""
+
+# macOS 签名/公证提示
+if [[ "$PLATFORM" == mac-* ]]; then
+  if [ "$SIGN" = true ]; then
+    ok "此 .app 已签名 + 公证，可直接分发到其他 Mac"
+  else
+    warn "此 .app 未签名/公证，在其他 Mac 上打开时 Gatekeeper 会报'文件已损坏'"
+    warn "收件人需执行以下命令绕过 Gatekeeper:"
+    echo ""
+    echo "  xattr -cr /path/to/agentrt-desktop.app"
+    echo ""
+    warn "正式分发请使用 --sign 参数并设置 Apple Developer 环境变量:"
+    echo ""
+    echo "  export APPLE_SIGN_IDENTITY_HASH=<SHA1>"
+    echo "  export APPLE_ID=<apple-id-email>"
+    echo "  export APPLE_APP_SPECIFIC_PASSWORD=<app-specific-password>"
+    echo "  export APPLE_TEAM_ID=<team-id>"
+    echo "  ./scripts/pack.sh mac --sign"
+    echo ""
+  fi
+fi
+
 info "运行打包后的应用:"
 case "$PLATFORM" in
   mac-arm64|mac-x64)

@@ -4,7 +4,7 @@ import com.winning.ihs.agentrt.base.mapper.MapperHolder;
 import com.winning.ihs.agentrt.base.model.Memory;
 import com.winning.ihs.agentrt.core.config.MemoryConfig;
 import com.winning.ihs.agentrt.core.memory.*;
-import com.winning.ihs.agentrt.core.memory.model.MemoryStatus;
+import com.winning.ihs.agentrt.core.memory.MemoryStatus;
 
 import com.winning.ihs.agentrt.core.memory.Tokenizer;
 import org.slf4j.Logger;
@@ -71,8 +71,9 @@ public class MemoryService {
             }
         }
 
-        // 新增
+        // 新增（MyBatis 不触发 @PrePersist，需手动赋值 id/timestamps）
         Memory memory = new Memory();
+        memory.setId(Memory.generateId());
         memory.setUserId(userId);
         memory.setWorkspaceScope(scope);
         memory.setType(type);
@@ -89,9 +90,15 @@ public class MemoryService {
     public List<Memory> batchWrite(List<Memory> entries) {
         List<Memory> written = new ArrayList<>();
         double dedupThreshold = config.getWrite().getDeduplicationThreshold();
-        for (Memory entry : entries) {
+
+        // 组内去重：同批次中语义高度相似的条目只保留第一条
+        // 防止不同 session 抽取出的内容（措辞不同但语义相同）重复写入
+        List<Memory> dedupedEntries = dedupWithinBatch(entries, 0.85);
+
+        for (Memory entry : dedupedEntries) {
             try {
                 if (entry.getContent() == null || entry.getContent().isBlank()) continue;
+                if (entry.getId() == null) entry.setId(Memory.generateId());
                 if (entry.getCreatedAt() == null) entry.setCreatedAt(Instant.now());
                 if (entry.getUpdatedAt() == null) entry.setUpdatedAt(Instant.now());
                 if (entry.getEmbeddingVector() == null) {
@@ -122,7 +129,39 @@ public class MemoryService {
         return written;
     }
 
-    public void archive(Long memoryId) {
+    /** 批次内去重 — 同批次中语义相似度 > innerThreshold 的条目只保留第一条 */
+    private List<Memory> dedupWithinBatch(List<Memory> entries, double innerThreshold) {
+        if (entries == null || entries.size() <= 1) return entries;
+        List<Memory> result = new ArrayList<>();
+        for (Memory candidate : entries) {
+            if (candidate.getContent() == null || candidate.getContent().isBlank()) continue;
+            boolean duplicate = false;
+            for (Memory kept : result) {
+                // 同 user+scope+type 才比较；不同 scope 的内容不互斥
+                if (!Objects.equals(candidate.getUserId(), kept.getUserId())
+                    || !Objects.equals(candidate.getWorkspaceScope(), kept.getWorkspaceScope())
+                    || candidate.getType() != kept.getType()) continue;
+
+                float[] candEmb = candidate.getEmbeddingVector();
+                float[] keptEmb = kept.getEmbeddingVector();
+                if (candEmb != null && keptEmb != null && candEmb.length == keptEmb.length) {
+                    double sim = cosineSimilarity(candEmb, keptEmb);
+                    if (sim > innerThreshold) {
+                        log.debug("batchWrite inner dedup: discarding '{}' (sim={:.3f} vs '{}')",
+                            candidate.getContent().substring(0, Math.min(50, candidate.getContent().length())),
+                            sim,
+                            kept.getContent().substring(0, Math.min(50, kept.getContent().length())));
+                        duplicate = true;
+                        break;
+                    }
+                }
+            }
+            if (!duplicate) result.add(candidate);
+        }
+        return result;
+    }
+
+    public void archive(String memoryId) {
         store.archiveById(memoryId);
     }
 
@@ -177,6 +216,7 @@ public class MemoryService {
         if (portrait == null) {
             fullContent = buildPortraitTemplate(chapter, chapterContent);
             portrait = new Memory();
+            portrait.setId(Memory.generateId());
             portrait.setUserId(userId);
             portrait.setWorkspaceScope(scope);
             portrait.setType(MemoryType.PROJECT_PORTRAIT);
@@ -360,7 +400,7 @@ public class MemoryService {
 
     // ==================== 维护 ====================
 
-    public void touchAccessed(List<Long> memoryIds) {
+    public void touchAccessed(List<String> memoryIds) {
         if (memoryIds == null || memoryIds.isEmpty()) return;
         store.touchAccessed(memoryIds);
     }
@@ -396,7 +436,7 @@ public class MemoryService {
             if (group.size() < 2) continue;
 
             // pairwise cosine 比较
-            java.util.Set<Long> alreadyArchived = new java.util.HashSet<>();
+            java.util.Set<String> alreadyArchived = new java.util.HashSet<>();
             for (int i = 0; i < group.size(); i++) {
                 Memory a = group.get(i);
                 if (a.getEmbeddingVector() == null || alreadyArchived.contains(a.getId())) continue;

@@ -8,8 +8,6 @@ import com.winning.ihs.agentrt.tools.base.ToolDefintion;
 import com.winning.ihs.agentrt.tools.base.ToolInfo;
 import org.springframework.ai.tool.annotation.Tool;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
-
-import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.gurad.DgSpacePathGuard;
 
 import org.springframework.ai.tool.annotation.ToolParam;
@@ -28,7 +26,7 @@ public class WriteTool {
             "Writes a file to the local filesystem.\n\n" +
             "Usage:\n" +
             "- This tool will overwrite the existing file if there is one at the provided path.\n" +
-            "- If this is an existing file, you MUST use the Read tool first to read the file's contents. This tool will fail if you did not read the file first.\n" +
+            "- For existing files, prefer Read then Edit/MultiEdit; use Write for new files or full replacement when appropriate.\n" +
             "- ALWAYS prefer editing existing files in the codebase. NEVER write new files unless explicitly required.\n" +
             "- NEVER proactively create documentation files (*.md) or README files. Only create documentation files if explicitly requested by the User.\n" +
             "- Only use emojis if the user explicitly requests it. Avoid writing emojis to files unless asked.";
@@ -37,7 +35,7 @@ public class WriteTool {
             "将文件写入本地文件系统。\n\n" +
             "使用说明：\n" +
             "- 此工具将覆盖指定路径上的现有文件。\n" +
-            "- 如果是现有文件，你必须先使用 Read 工具读取文件内容。如果未先读取文件，此工具将报错。\n" +
+            "- 修改已有文件时，优先 Read 后用 Edit/MultiEdit；新建或整文件替换时再用 Write。\n" +
             "- 始终优先编辑代码库中的现有文件。除非明确要求，不要创建新文件。\n" +
             "- 不要主动创建文档文件（*.md）或 README 文件。仅在用户明确要求时才创建文档文件。\n" +
             "- 仅在用户明确要求时使用表情符号。除非被要求，避免在文件中写入表情符号。";
@@ -52,9 +50,15 @@ public class WriteTool {
     private static final Logger log = LoggerFactory.getLogger(WriteTool.class);
     @Tool(name = "write", description = "Write content to a file on the filesystem")
     public Map<String, Object> write(
-            @ToolParam(description = "Absolute file path to write") String path,
+            @ToolParam(description = "File path (absolute or relative under workspace) to write") String path,
             @ToolParam(description = "Content to write to the file") String content) {
         log.info("=== Tool call: write === path={}", path);
+        if (path == null || path.isBlank()) {
+            return Map.of("error", "Path is required");
+        }
+        if (content == null) {
+            return Map.of("error", "Content is required", "path", path);
+        }
         try {
             Path target = DgSpaceFsPathHelper.resolveWritePath(path);
             Path parent = target.getParent();
@@ -82,7 +86,7 @@ public class WriteTool {
                 {
                   "type": "object",
                   "properties": {
-                    "path": { "type": "string", "description": "Absolute file path to write" },
+                    "path": { "type": "string", "description": "File path (absolute or relative under workspace)" },
                     "content": { "type": "string", "description": "Content to write to the file" }
                   },
                   "required": ["path", "content"]

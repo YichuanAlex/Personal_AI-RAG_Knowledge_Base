@@ -14,3 +14,5 @@ dist/
 agt2java/logs/
 agt2java/data/
 .devctl/
+
+/desktop/resources/

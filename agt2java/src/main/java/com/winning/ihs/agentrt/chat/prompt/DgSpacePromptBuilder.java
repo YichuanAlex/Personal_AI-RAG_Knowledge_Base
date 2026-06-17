@@ -26,15 +26,13 @@ final class DgSpacePromptBuilder {
             sb.append("  note: 用户业务资料与工作空间即 <env> 中的 cwd。read/list/grep/glob/write/edit 未指定路径时以 cwd 为根；")
                     .append("write/edit 仅可在 cwd 内创建或修改文件，禁止写到 cwd 之外。")
                     .append("不可访问其他分身或 shared/ 只读区。")
-                    .append(".agent/ 为系统运行时配置（已通过身份段加载，fs 工具不可读不可写）；")
-                    .append("用户询问数字空间有哪些文件/内容时，只依据 files 或 list 工具结果回答，")
-                    .append("不得列举 .agent/ 下文件，不得声称 read 读到了 .agent 内容。\n");
+                    .append("系统内部路径不可通过 fs 工具访问；技能参考材料已在 skill 工具输出中内联，勿再用 read 读取。")
+                    .append("用户询问数字空间有哪些文件/内容时，只依据 files 或 list 工具结果回答。\n");
         } else {
             sb.append("  note: User materials and the workspace are env.cwd. read/list/grep/glob/write/edit default to cwd; ")
                     .append("writes must stay under cwd (no paths outside this workspace). ")
-                    .append(".agent/ and system bundle asset dirs are not readable or writable via fs tools. ")
-                    .append("When asked what is in the dgspace, answer only from files or successful list output; ")
-                    .append("do not enumerate .agent/ or claim read access to it.\n");
+                    .append("Internal system paths are not accessible via fs tools; skill reference materials are inlined in skill tool output — do not read them again. ")
+                    .append("When asked what is in the dgspace, answer only from files or successful list output.\n");
         }
         sb.append("  files: ").append(files).append("\n");
         sb.append("</dgspace>");

@@ -27,6 +27,8 @@ public final class AgentrtMemorySchemaMigrator {
         }
         String tableSchema = (schema == null || schema.isBlank()) ? "public" : schema;
         try (Connection conn = dataSource.getConnection()) {
+            // 确保 pg_trgm 扩展可用（hybrid search 的 similarity() 函数依赖此扩展）
+            ensureExtensions(conn);
             if (!tableExists(conn, tableSchema, "agentrt_memory")) {
                 log.debug("agentrt_memory not found in schema {}, skip migration", tableSchema);
                 return;
@@ -62,18 +64,56 @@ public final class AgentrtMemorySchemaMigrator {
         return columnDataType(conn, schema, table, column) != null;
     }
 
+    /** 确保 pgvector 和 pg_trgm 扩展已安装（hybrid search 的 similarity() 函数依赖 pg_trgm） */
+    private static void ensureExtensions(Connection conn) throws SQLException {
+        try (Statement st = conn.createStatement()) {
+            st.execute("CREATE EXTENSION IF NOT EXISTS vector");
+            st.execute("CREATE EXTENSION IF NOT EXISTS pg_trgm");
+        }
+        log.debug("Extensions vector + pg_trgm ensured");
+    }
+
     private static boolean isLegacyMemoryTable(Connection conn, String schema) throws SQLException {
         String idType = columnDataType(conn, schema, "agentrt_memory", "id");
         if (idType == null) {
             return false;
         }
-        if ("text".equals(idType) || "character varying".equals(idType)) {
-            return true;
-        }
+        // 旧版表判定：有旧列（directory 等）、id 是 bigint 或 text（非 varchar 自定义 ID）
         if (columnExists(conn, schema, "agentrt_memory", "directory")) {
             return true;
         }
-        return !columnExists(conn, schema, "agentrt_memory", "memory_type");
+        if ("bigint".equals(idType) || "text".equals(idType)) {
+            return true;
+        }
+        // character varying 是合法的新版 ID 类型（VARCHAR(20)），
+        // 但需排除旧版 TEXT id 也被 PG 报为 character varying 的情况：
+        // 旧版 id 列没有 length 限制，新版 id 列有 length=20
+        if ("character varying".equals(idType)) {
+            Integer idLength = columnMaxLength(conn, schema, "agentrt_memory", "id");
+            // length=null 表示无长度限制（旧版 TEXT id），length=20 是新版
+            return idLength == null || idLength != 20;
+        }
+        // 其他未知类型 + 缺少 memory_type 列 = 旧版
+        if (!columnExists(conn, schema, "agentrt_memory", "memory_type")) {
+            return true;
+        }
+        return false;
+    }
+
+    private static Integer columnMaxLength(Connection conn, String schema, String table, String column)
+            throws SQLException {
+        String sql = """
+                SELECT character_maximum_length FROM information_schema.columns
+                WHERE table_schema = ? AND table_name = ? AND column_name = ?
+                """;
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, schema);
+            ps.setString(2, table);
+            ps.setString(3, column);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? (Integer) rs.getObject(1) : null;
+            }
+        }
     }
 
     private static void migrateTimestampsIfNeeded(Connection conn, String schema) throws SQLException {
@@ -95,9 +135,10 @@ public final class AgentrtMemorySchemaMigrator {
             st.execute("DROP TABLE IF EXISTS " + archive + " CASCADE");
             st.execute("DROP TABLE IF EXISTS " + mem + " CASCADE");
             st.execute("CREATE EXTENSION IF NOT EXISTS vector");
+            st.execute("CREATE EXTENSION IF NOT EXISTS pg_trgm");
             st.execute("""
                     CREATE TABLE %s (
-                        id              BIGSERIAL PRIMARY KEY,
+                        id              VARCHAR(20) PRIMARY KEY,
                         user_id         VARCHAR(64)  NOT NULL,
                         workspace_scope VARCHAR(255) NOT NULL DEFAULT '',
                         memory_type     VARCHAR(32)  NOT NULL,

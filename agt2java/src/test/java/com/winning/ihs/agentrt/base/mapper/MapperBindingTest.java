@@ -1,6 +1,7 @@
 package com.winning.ihs.agentrt.base.mapper;
 
 import com.winning.ihs.agentrt.base.model.Session;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -16,6 +17,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 @SpringBootTest(classes = com.winning.ihs.agentrt.app.main.AgentRTApplication.class)
 @ActiveProfiles("local")
+@Disabled("需要数据库连接")
 class MapperBindingTest {
 
     @Autowired

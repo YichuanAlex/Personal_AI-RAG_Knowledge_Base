@@ -1,11 +1,13 @@
 package com.winning.ihs.agentrt.rest.loader;
 
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import java.nio.file.Path;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+@Disabled("REST集成测试，依赖dgspace环境")
 class RestPartitionLoaderTest {
 
     @Test

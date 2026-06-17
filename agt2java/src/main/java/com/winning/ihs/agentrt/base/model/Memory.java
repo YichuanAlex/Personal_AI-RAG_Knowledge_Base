@@ -1,9 +1,10 @@
 package com.winning.ihs.agentrt.base.model;
 
 import com.winning.ihs.agentrt.core.memory.MemoryType;
-import com.winning.ihs.agentrt.core.memory.model.MemoryStatus;
+import com.winning.ihs.agentrt.core.memory.MemoryStatus;
 import jakarta.persistence.*;
 import java.time.Instant;
+import java.util.concurrent.ThreadLocalRandom;
 
 @Entity
 @Table(name = "agentrt_memory", indexes = {
@@ -14,8 +15,8 @@ import java.time.Instant;
 public class Memory {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @Column(name = "id", length = 20)
+    private String id;
 
     @Column(name = "user_id", nullable = false, length = 64)
     private String userId;
@@ -46,6 +47,19 @@ public class Memory {
 
     @Column(name = "updated_at", nullable = false, columnDefinition = "TIMESTAMP(6) WITH TIME ZONE")
     private Instant updatedAt;
+
+    // --- ID 生成 ---
+
+    /** 生成 20 位随机字符串 ID（62 种字符：0-9 a-z A-Z） */
+    public static String generateId() {
+        final char[] ALPHANUM = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ".toCharArray();
+        StringBuilder sb = new StringBuilder(20);
+        ThreadLocalRandom rng = ThreadLocalRandom.current();
+        for (int i = 0; i < 20; i++) {
+            sb.append(ALPHANUM[rng.nextInt(ALPHANUM.length)]);
+        }
+        return sb.toString();
+    }
 
     // --- 便捷方法 ---
 
@@ -87,6 +101,7 @@ public class Memory {
     @PrePersist
     void prePersist() {
         Instant now = Instant.now();
+        if (id == null) id = generateId();
         if (createdAt == null) createdAt = now;
         if (updatedAt == null) updatedAt = now;
         if (status == null) status = "ACTIVE";
@@ -101,8 +116,8 @@ public class Memory {
 
     // --- Getters/Setters ---
 
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
+    public String getId() { return id; }
+    public void setId(String id) { this.id = id; }
     public String getUserId() { return userId; }
     public void setUserId(String userId) { this.userId = userId; }
     public String getWorkspaceScope() { return workspaceScope; }

@@ -5,7 +5,7 @@ import java.util.Map;
 
 /** Rest 微服务工具配置 — dgspace/system/rest Catalog + HTTP 执行 + Consul 同步 */
 public class RestConfig {
-    private boolean enabled = true;
+    private boolean enabled = false;
     private int searchThreshold = 20;
     private int callTimeoutMs = 30_000;
     private int maxPartitionsInPrompt = 30;

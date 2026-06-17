@@ -6,7 +6,7 @@ import java.util.List;
 /** Rest Catalog 同步调度 — 从 Consul 生成本地 dgspace/system/rest 并热加载 */
 public class RestSyncConfig {
     private boolean enabled = false;
-    private boolean onStartup = true;
+    private boolean onStartup = false;
     /** 同步前是否从 Consul 重新发现分区（写 rest/{code}/partition.yaml） */
     private boolean discoverPartitions = true;
     /** 定时同步间隔（分钟）；全量 Swagger 同步较慢，默认 6 小时 */

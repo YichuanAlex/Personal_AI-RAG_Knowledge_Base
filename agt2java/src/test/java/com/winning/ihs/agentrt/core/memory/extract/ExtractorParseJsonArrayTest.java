@@ -1,5 +1,7 @@
 package com.winning.ihs.agentrt.core.memory.extract;
 
+import com.winning.ihs.agentrt.core.memory.JournalExtractor;
+import com.winning.ihs.agentrt.core.memory.LessonExtractor;
 import org.junit.jupiter.api.*;
 import java.util.*;
 import java.util.Map;

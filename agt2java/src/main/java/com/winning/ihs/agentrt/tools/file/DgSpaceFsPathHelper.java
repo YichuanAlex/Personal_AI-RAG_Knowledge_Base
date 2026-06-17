@@ -60,19 +60,30 @@ public final class DgSpaceFsPathHelper {
     }
 
     public static String readPathError(DgSpacePathGuard.ForbiddenPathException e) {
-        return e.getMessage();
+        String msg = e != null ? e.getMessage() : null;
+        if (msg == null || msg.isBlank()) {
+            return pathNotAccessibleMessage();
+        }
+        if (msg.startsWith("Forbidden segment:")
+                || msg.startsWith("Path outside digital space")
+                || msg.startsWith("Write to read-only path")
+                || msg.startsWith("Path not allowed")) {
+            return pathNotAccessibleMessage();
+        }
+        return msg;
+    }
+
+    private static String pathNotAccessibleMessage() {
+        AgentRTProp props = AgentRTProp.INSTANCE;
+        return props != null && props.isZh() ? "路径不可访问" : "Path not accessible";
     }
 
     /**
-     * 只读根顺序：当前 skill 目录 → agent/avatar materials → system/skills|tools|...
-     * 分身场景不包含 doppel/{userCode}/shared/（由 Scope 单独挂载）。
+     * 只读根顺序：agent/avatar materials → system/skills|tools|...
+     * 技能附属文件通过 skill 工具内联，不通过 fs 工具暴露 .agent 等内部路径。
      */
     static List<Path> allowedReadRoots() {
         Set<Path> ordered = new LinkedHashSet<>();
-        Path skillRoot = RequestCtx.currentSkillReadRoot();
-        if (skillRoot != null) {
-            ordered.add(skillRoot.toAbsolutePath().normalize());
-        }
         Path materialsRoot = RequestCtx.currentMaterialsRoot();
         if (materialsRoot != null) {
             ordered.add(materialsRoot.toAbsolutePath().normalize());

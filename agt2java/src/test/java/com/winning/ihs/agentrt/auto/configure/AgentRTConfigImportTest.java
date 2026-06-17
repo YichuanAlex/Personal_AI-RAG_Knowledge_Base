@@ -18,7 +18,8 @@ class AgentRTConfigImportTest {
     void defaultPropertiesContainBootstrapKeys() throws Exception {
         var resource = new ClassPathResource("agentrt/agentrt-default.properties");
         Properties p = PropertiesFiles.loadUtf8(resource);
-        assertThat(p.getProperty("spring.application.name")).isEqualTo("agentrt");
+        // spring.application.name 在 agentrt-standalone.properties 中，不在 default 中
+        assertThat(p.getProperty("agentrt.enabled")).isEqualTo("true");
         assertThat(p.getProperty("spring.config.encoding")).isEqualTo("UTF-8");
     }
 

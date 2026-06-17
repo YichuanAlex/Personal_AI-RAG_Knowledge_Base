@@ -149,7 +149,7 @@ public class TaskTool {
                             "status", "error", "subagentType", subagentType,
                             "error", "Empty bash command");
                 }
-                Map<String, Object> shellResult = new BashTool().execute(command, 30);
+                Map<String, Object> shellResult = new BashTool().execute(command, 30, null);
                 int exitCode = (shellResult.get("exitCode") instanceof Number n) ? n.intValue() : -1;
                 TaskInfo taskInfo = taskStore.get(taskId);
                 if (taskInfo != null) {

@@ -11,7 +11,6 @@ import com.winning.ihs.agentrt.base.server.RequestCtx;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.gurad.DgSpacePathGuard;
 
-import com.winning.ihs.agentrt.core.project.Instance;
 import org.springframework.ai.tool.annotation.ToolParam;
 
 import java.io.IOException;
@@ -33,7 +32,7 @@ public class GlobTool {
     private static final String PROMPT_EN =
             "- Fast file pattern matching tool that works with any codebase size\n" +
             "- Supports glob patterns like \"**/*.js\" or \"src/**/*.ts\"\n" +
-            "- Returns matching file paths sorted by modification time\n" +
+            "- Returns matching file paths sorted by modification time (max " + FsToolLimits.MAX_WALK_FILES + " files scanned per call)\n" +
             "- Use this tool when you need to find files by name patterns\n" +
             "- When you are doing an open-ended search that may require multiple rounds of globbing and grepping, use the Task tool instead\n" +
             "- You have the capability to call multiple tools in a single response. It is always better to speculatively perform multiple searches as a batch that are potentially useful.";
@@ -61,6 +60,9 @@ public class GlobTool {
             @ToolParam(description = "Glob pattern to match (e.g. **/*.java)") String pattern,
             @ToolParam(description = "Base directory to search in, defaults to current working directory", required = false) String path) {
         log.info("=== Tool call: glob === pattern={}, path={}", pattern, path);
+        if (pattern == null || pattern.isBlank()) {
+            return Map.of("error", "Pattern is required");
+        }
         try {
             Path baseDir;
             try {
@@ -71,22 +73,40 @@ public class GlobTool {
             if (!Files.isDirectory(baseDir)) {
                 return Map.of("error", "glob path must be a directory: " + baseDir);
             }
-            PathMatcher matcher = FileSystems.getDefault().getPathMatcher("glob:" + pattern);
+            PathMatcher matcher;
+            try {
+                matcher = FileSystems.getDefault().getPathMatcher("glob:" + pattern);
+            } catch (Exception e) {
+                return Map.of("error", "Invalid glob pattern: " + e.getMessage());
+            }
             List<FileEntry> entries = new ArrayList<>();
+            boolean walkTruncated = false;
 
             Path materialsRoot = RequestCtx.currentMaterialsRoot();
+            int filesScanned = 0;
             try (var stream = Files.walk(baseDir)) {
-                stream.filter(Files::isRegularFile)
-                      .filter(p -> DgSpacePathGuard.isVisibleListingEntry(baseDir, p, materialsRoot))
-                      .filter(p -> matcher.matches(baseDir.relativize(p)))
-                      .forEach(p -> {
-                          try {
-                              FileTime mtime = Files.getLastModifiedTime(p);
-                              entries.add(new FileEntry(p.toAbsolutePath().toString(), mtime.toMillis()));
-                          } catch (IOException ignored) {
-                              entries.add(new FileEntry(p.toAbsolutePath().toString(), 0));
-                          }
-                      });
+                for (Path p : (Iterable<Path>) stream::iterator) {
+                    if (!Files.isRegularFile(p)) {
+                        continue;
+                    }
+                    filesScanned++;
+                    if (filesScanned > FsToolLimits.maxWalkFiles()) {
+                        walkTruncated = true;
+                        break;
+                    }
+                    if (!DgSpacePathGuard.isVisibleListingEntry(baseDir, p, materialsRoot)) {
+                        continue;
+                    }
+                    if (!matcher.matches(baseDir.relativize(p))) {
+                        continue;
+                    }
+                    try {
+                        FileTime mtime = Files.getLastModifiedTime(p);
+                        entries.add(new FileEntry(p.toAbsolutePath().toString(), mtime.toMillis()));
+                    } catch (IOException ignored) {
+                        entries.add(new FileEntry(p.toAbsolutePath().toString(), 0));
+                    }
+                }
             }
 
             boolean truncated = entries.size() > RESULT_LIMIT;
@@ -105,12 +125,19 @@ public class GlobTool {
                     output.append("\n(Results are truncated: showing first ").append(RESULT_LIMIT)
                           .append(" results. Consider using a more specific path or pattern.)");
                 }
+                if (walkTruncated) {
+                    output.append("\n(Scan stopped after ").append(FsToolLimits.maxWalkFiles())
+                          .append(" files; narrow the path or pattern.)");
+                }
             }
 
             return Map.of(
                     "title", title,
                     "output", output.toString().trim(),
-                    "metadata", Map.of("count", displayEntries.size(), "truncated", truncated)
+                    "metadata", Map.of(
+                            "count", displayEntries.size(),
+                            "truncated", truncated,
+                            "walkTruncated", walkTruncated)
             );
         } catch (IOException e) {
             log.error("glob error: {}", e.getMessage());

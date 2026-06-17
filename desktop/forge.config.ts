@@ -3,6 +3,14 @@ import { MakerSquirrel } from '@electron-forge/maker-squirrel';
 import { MakerDMG } from '@electron-forge/maker-dmg';
 import { MakerAppImage } from '@reforged/maker-appimage';
 
+// ── macOS signing/notarization: only enabled when env vars are present ──
+// Without these env vars, Forge skips signing/notarization entirely and
+// produces an unsigned .app (which works locally but triggers Gatekeeper
+// "file is damaged" on other Macs).
+
+const hasSignIdentity = !!process.env.APPLE_SIGN_IDENTITY_HASH;
+const hasNotarizeCreds = !!process.env.APPLE_ID && !!process.env.APPLE_APP_SPECIFIC_PASSWORD && !!process.env.APPLE_TEAM_ID;
+
 const config = {
   packagerConfig: {
     asar: true,
@@ -11,14 +19,24 @@ const config = {
       './resources/static',
       './resources/chatmsg',
     ],
-    // macOS code signing (optional — only needed for production builds)
-    osxSign: {
-      hardenedRuntime: true,
-      entitlements: 'build/entitlements.mac.plist',
-      entitlementsInherit: 'build/entitlements.mac.plist',
-      // Identity is optional; set APPLE_SIGN_IDENTITY_HASH env var for production signing
-      identity: process.env.APPLE_SIGN_IDENTITY_HASH,
-    },
+    // macOS code signing: only when APPLE_SIGN_IDENTITY_HASH is set
+    ...(hasSignIdentity ? {
+      osxSign: {
+        hardenedRuntime: true,
+        entitlements: 'build/entitlements.mac.plist',
+        entitlementsInherit: 'build/entitlements.mac.plist',
+        identity: process.env.APPLE_SIGN_IDENTITY_HASH,
+      },
+    } : {}),
+    // macOS notarization: only when all three Apple creds are set
+    // Requires signing to be enabled first (notarization verifies a signed app)
+    ...(hasSignIdentity && hasNotarizeCreds ? {
+      osxNotarize: {
+        appleId: process.env.APPLE_ID!,
+        appleIdPassword: process.env.APPLE_APP_SPECIFIC_PASSWORD!,
+        teamId: process.env.APPLE_TEAM_ID!,
+      },
+    } : {}),
   },
   rebuildConfig: {},
   makers: [
@@ -29,12 +47,6 @@ const config = {
     }),
     new MakerDMG({
       name: 'AgentRT',
-      contents: [
-        { x: 130, y: 220, type: 'file', path: 'agentrt-desktop.app' },
-        { x: 410, y: 220, type: 'link', path: '/Applications' },
-        { x: 130, y: 90, type: 'position', path: '.background' },
-        { x: 410, y: 90, type: 'position', path: '.VolumeIcon.icns' },
-      ],
     }),
     new MakerAppImage({
       name: 'AgentRT',

@@ -10,6 +10,7 @@ import com.winning.ihs.agentrt.rest.sync.RestCatalogSyncRunner;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import java.nio.file.Files;
@@ -32,6 +33,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * 科室查询集成测试：载入 partition/catalog → 登录 → 经 gatewayPrefix 调科室接口。
  * 依赖 winex-base 可达（默认 172.16.7.105:80）及 dgspace/system/rest catalog。
  */
+@Disabled("REST集成测试，依赖dgspace和内网winex-base可达")
 class RestDeptQueryViaCatalogIT {
 
     private static final ObjectMapper JSON = new ObjectMapper();

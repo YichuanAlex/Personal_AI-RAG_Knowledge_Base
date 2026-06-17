@@ -57,4 +57,20 @@ class DbConnectionPool {
             }
         }
     }
+
+    /**
+     * 关闭并清空所有动态创建的连接池 — 供应用关闭时回收。
+     * 每个 HikariDataSource 持有 TCP 连接 + 后台线程，应用退出前必须显式关闭，
+     * 否则不会随主数据源（Spring 托管）一起被自动回收。
+     */
+    static void closeAll() {
+        poolCache.values().forEach(ds -> {
+            try {
+                ds.close();
+            } catch (Exception ignored) {
+                /* ignore */
+            }
+        });
+        poolCache.clear();
+    }
 }

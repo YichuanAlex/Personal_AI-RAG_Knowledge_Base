@@ -1,4 +1,4 @@
-package com.winning.ihs.agentrt.core.memory.model;
+package com.winning.ihs.agentrt.core.memory;
 
 public enum MemoryStatus {
     ACTIVE,

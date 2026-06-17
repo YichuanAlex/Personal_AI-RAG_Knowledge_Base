@@ -28,9 +28,14 @@ class LogDirPropertyDefinerTest {
     }
 
     @Test
-    void localProfileUsesWorkspaceRunNotModuleRun() {
-        Path logDir = RunDirResolver.resolveLogDir(AgentRTProp.INSTANCE);
-        assertThat(logDir.toString()).isEqualTo("/Users/admin/Documents/agentrt/.run/logs");
-        assertThat(logDir.toString()).doesNotContain("/agt2java/.run");
+    void localProfileResolvesLogDirFromDefaultRootDir() {
+        String saved = AgentRTProp.INSTANCE.getRootDir();
+        try {
+            AgentRTProp.INSTANCE.setRootDir(".run");
+            Path logDir = RunDirResolver.resolveLogDir(AgentRTProp.INSTANCE);
+            assertThat(logDir.toString()).endsWith("/.run/logs");
+        } finally {
+            AgentRTProp.INSTANCE.setRootDir(saved);
+        }
     }
 }

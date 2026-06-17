@@ -1,15 +1,12 @@
 package com.winning.ihs.agentrt.core.skills;
 
 import com.winning.ihs.agentrt.find.engine.SearchDocument;
-import com.winning.ihs.agentrt.find.engine.L4Scorer;
-import com.winning.ihs.agentrt.find.engine.L4WeightedFieldScorer;
 
-import java.util.List;
 import java.util.stream.Collectors;
 
-public final class SkillSearchDocumentAdapter {
+public final class SkillSearchDoc {
 
-    private SkillSearchDocumentAdapter() {}
+    private SkillSearchDoc() {}
 
     public static SearchDocument toDocument(SkillInfo skill) {
         SkillMetadata meta = skill.getMetadata();

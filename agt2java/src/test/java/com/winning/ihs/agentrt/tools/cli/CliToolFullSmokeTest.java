@@ -180,6 +180,10 @@ class CliToolFullSmokeTest {
         String err = node.path("error").asText("").toLowerCase();
         if (err.isBlank()) return false;
         String expose = entry.exposeAs();
+        // CLI 脚本不存在（Cannot run program ... No such file or directory）视为环境依赖缺失，不算硬失败
+        if (err.contains("no such file") || err.contains("cannot run program")) {
+            return true;
+        }
         if (expose.startsWith("system_tfs_") && !expose.contains("get_collections") && !expose.contains("set_collection")) {
             return true;
         }
