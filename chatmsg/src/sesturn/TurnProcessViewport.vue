@@ -368,16 +368,31 @@ watch(
   () => ({
     working: props.working,
     settled: props.processSettled,
+    globalWorking: props.globalWorking,
+    interactionDeliverablesBelow: props.interactionDeliverablesBelow,
   }),
   (next, prev) => {
+    const panelState = { working: next.working, settled: next.settled }
+    const prevPanelState = prev
+      ? { working: prev.working, settled: prev.settled }
+      : undefined
     const resolved = resolveProcessPanelExpanded(
-      next,
-      prev,
+      panelState,
+      prevPanelState,
       autoExpandedPref.value,
-      props.globalWorking,
-      props.interactionDeliverablesBelow,
+      next.globalWorking,
+      next.interactionDeliverablesBelow,
+      prev?.globalWorking,
     )
-    if (shouldClearUserOverrideForAutoCollapse(next, prev, resolved)) {
+    if (
+      shouldClearUserOverrideForAutoCollapse(
+        panelState,
+        prevPanelState,
+        resolved,
+        next.globalWorking,
+        prev?.globalWorking,
+      )
+    ) {
       userOverride.value = null
     }
     autoExpandedPref.value = resolved

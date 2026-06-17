@@ -117,10 +117,21 @@ export class TableSplitLayout {
 
     requestAnimationFrame(() => {
       TableColumnSync.syncColumnWidths(headerTable, bodyTable, scrollContainer)
+
+      const tbody = bodyTable.querySelector("tbody")
+      if (!tbody) return
+
+      let syncScheduled = false
       const observer = new MutationObserver(() => {
-        TableColumnSync.syncColumnWidths(headerTable, bodyTable, scrollContainer)
+        if (syncScheduled) return
+        syncScheduled = true
+        requestAnimationFrame(() => {
+          syncScheduled = false
+          TableColumnSync.syncColumnWidths(headerTable, bodyTable, scrollContainer)
+        })
       })
-      observer.observe(bodyTable, { childList: true, subtree: true })
+      // 只观察 tbody 行变化；若观察 table 根节点，colgroup 写入会再次触发 observer 导致死循环卡死
+      observer.observe(tbody, { childList: true, subtree: true, characterData: true })
       setTimeout(() => observer.disconnect(), 60000)
     })
 

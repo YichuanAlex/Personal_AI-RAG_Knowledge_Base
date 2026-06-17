@@ -90,6 +90,27 @@ describe("resolveProcessPanelExpanded", () => {
     expect(resolveProcessPanelExpanded(next, prev, true)).toBe(false)
   })
 
+  test("collapses when global turn finishes while process already settled", () => {
+    const settledWhileGlobal = { working: false, settled: true }
+    expect(
+      resolveProcessPanelExpanded(
+        settledWhileGlobal,
+        settledWhileGlobal,
+        true,
+        false,
+        false,
+        true,
+      ),
+    ).toBe(false)
+  })
+
+  test("clears override when global turn finishes while process settled", () => {
+    const state = { working: false, settled: true }
+    expect(
+      shouldClearUserOverrideForAutoCollapse(state, state, false, false, true),
+    ).toBe(true)
+  })
+
   test("collapses on initial mount when already settled", () => {
     const next = { working: false, settled: true }
     expect(resolveProcessPanelExpanded(next, undefined, false)).toBe(false)
