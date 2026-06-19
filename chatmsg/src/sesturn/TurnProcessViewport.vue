@@ -22,7 +22,7 @@
         data-slot="turn-process-panel-header"
         :aria-expanded="!isCollapsed"
         :aria-label="headerAriaLabel"
-        :title="isCollapsed ? summaryLine : undefined"
+        :title="collapsedSummaryTitle"
         @click.stop="onPanelHeaderClick"
       >
         <span data-slot="turn-process-panel-header-leading" aria-hidden="true">
@@ -78,7 +78,7 @@ import type { AssistantMessage, Part as PartType } from "../shared/sdk/client"
 import { useLanguage } from "../runtime/i18n/LanguageContext"
 import { ProgrammaticScrollMark } from "../shared/scroll/ProgrammaticScrollMark"
 import Icon from "../widget/icon/Icon.vue"
-import { buildProcessCollapsedSummary } from "./turnActivitySummary"
+import { buildProcessCollapsedSummary, isProcessSummaryEmptyLine } from "./turnActivitySummary"
 import type { ProcessHeaderPhase } from "./turnProcessHeader"
 import { hasDurableProcessParts } from "./turnProcessArchive"
 import { resolveProcessPanelExpanded, resolveProcessPanelCollapsed, shouldClearUserOverrideForAutoCollapse, type ProcessPanelUserOverride } from "./turnProcessViewportState"
@@ -96,6 +96,8 @@ const props = defineProps<{
   hasContent: boolean
   flatItems: { messageID: string; message: AssistantMessage; part: PartType }[]
   assistantMessages: AssistantMessage[]
+  /** 用户消息 created，过程摘要无 part 时间戳时回退为整轮耗时 */
+  userMessageCreated?: unknown
   seedPartErrors?: ProcessPartErrorMap
   headerPhase?: ProcessHeaderPhase
   headerSubtitle?: string
@@ -220,8 +222,25 @@ provide(turnProcessPanelExpandedKey, processPanelExpanded)
 /** 流式已开始但尚无过程步骤：仅展示标题行，不渲染空白内容区 */
 const isAwaitingContent = computed(() => props.working && !props.hasContent)
 
+const summaryTick = ref(0)
+watch(
+  () => props.working || props.globalWorking,
+  (active, _, onCleanup) => {
+    if (!active) return
+    const id = window.setInterval(() => {
+      summaryTick.value++
+    }, 1000)
+    onCleanup(() => window.clearInterval(id))
+  },
+  { immediate: true },
+)
+
 const summaryLine = computed(() =>
-  buildProcessCollapsedSummary(props.flatItems, props.assistantMessages, t),
+  buildProcessCollapsedSummary(props.flatItems, props.assistantMessages, t, {
+    userMessageCreated: props.userMessageCreated,
+    useNowIfIncomplete: Boolean(props.working || props.globalWorking),
+    tick: summaryTick.value,
+  }),
 )
 
 const mainTitle = computed(() => t("ui.sessionTurn.process.title"))
@@ -243,7 +262,10 @@ const headerDisplaySubtitle = computed(() => {
   }
   if (isCollapsed.value) {
     if (props.working) return props.headerSubtitle
-    return summaryLine.value || props.headerSubtitle || undefined
+    if (summaryLine.value && !isProcessSummaryEmptyLine(summaryLine.value, t)) {
+      return summaryLine.value
+    }
+    return props.headerSubtitle || summaryLine.value || undefined
   }
   // 展开且已结束：正文卡片已有各段「已思考 N 秒」，标题栏不再重复时长摘要
   if (props.working) return props.headerSubtitle
@@ -251,6 +273,14 @@ const headerDisplaySubtitle = computed(() => {
 })
 
 const showHeaderSubtitleShimmer = computed(() => Boolean(props.showHeaderSubtitleShimmer))
+
+const collapsedSummaryTitle = computed(() => {
+  if (!isCollapsed.value) return undefined
+  if (summaryLine.value && !isProcessSummaryEmptyLine(summaryLine.value, t)) {
+    return summaryLine.value
+  }
+  return props.headerSubtitle || summaryLine.value || undefined
+})
 
 const headerAriaLabel = computed(() =>
   isCollapsed.value ? expandLabel.value : collapseLabel.value,

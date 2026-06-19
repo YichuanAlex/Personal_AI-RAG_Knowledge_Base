@@ -133,16 +133,20 @@ export class EffectsModel {
 
     // duration update
     let durationTimer: ReturnType<typeof setInterval> | undefined
-    watch(() => working.value, (isWorking) => {
-      if (durationTimer) {
-        clearInterval(durationTimer)
-        durationTimer = undefined
-      }
-      const update = () => { store.duration = duration() }
-      update()
-      if (!isWorking) return
-      durationTimer = setInterval(update, 1000)
-    }, { immediate: true })
+    const refreshDuration = () => { store.duration = duration() }
+    watch(
+      () => [working.value, message.value?.id, message.value?.time.created, lastAssistantMessage.value?.time?.completed] as const,
+      ([isWorking]) => {
+        if (durationTimer) {
+          clearInterval(durationTimer)
+          durationTimer = undefined
+        }
+        refreshDuration()
+        if (!isWorking) return
+        durationTimer = setInterval(refreshDuration, 1000)
+      },
+      { immediate: true },
+    )
 
     // permissionCount → force scroll
     watch(permissionCount, (count, prev) => {

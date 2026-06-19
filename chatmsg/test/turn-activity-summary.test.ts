@@ -313,6 +313,23 @@ describe("turnActivitySummary", () => {
     expect(stats.processSeconds).toBe(4)
   })
 
+  test("computeProcessWallClockSeconds uses message bounds when parts lack timestamps", () => {
+    const assistant = {
+      id: "m1",
+      sessionID: "s1",
+      role: "assistant",
+      time: { created: 1_000, completed: 45_000 },
+    } as AssistantMessage
+    const items = [
+      {
+        messageID: assistant.id,
+        message: assistant,
+        part: { id: "r1", type: "reasoning", text: "" } as ReasoningPart,
+      },
+    ]
+    expect(computeProcessWallClockSeconds(items, [assistant])).toBe(44)
+  })
+
   test("detectTurnFailure is false for successful turn", () => {
     const readPart = { type: "tool", id: "p1", tool: "read", state: { status: "completed" } } as ToolPart
     const items = [{ messageID: msg.id, message: msg, part: readPart as PartType }]

@@ -116,6 +116,11 @@ export class ZhDictionary {
     // ─── 路线 1：reasoning 折叠摘要 ───
     "ui.sessionTurn.reasoning.thoughtFor": "已思考 {{seconds}} 秒",
     "ui.sessionTurn.process.elapsedFor": "耗时 {{seconds}} 秒",
+    "ui.sessionTurn.turnDuration.elapsed": "已用时 {{duration}}",
+    "ui.sessionTurn.turnDuration.total": "本轮用时 {{duration}}",
+    "ui.sessionTurn.turnDuration.elapsedLabel": "已用时",
+    "ui.sessionTurn.turnDuration.totalLabel": "本轮用时",
+    "ui.sessionTurn.turnDuration.measuring": "已用时…",
     "ui.sessionTurn.reasoning.thinking": "思考中…",
     "ui.sessionTurn.reasoning.expand": "展开思考过程",
     "ui.sessionTurn.reasoning.collapse": "收起思考过程",

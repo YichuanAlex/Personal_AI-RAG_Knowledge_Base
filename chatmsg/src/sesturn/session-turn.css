@@ -498,10 +498,52 @@
   }
 
   [data-slot="session-turn-response-section"] {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
     width: 100%;
     min-width: 0;
     margin-left: 0;
     padding-left: 0;
+  }
+
+  [data-slot="session-turn-response-section"][data-has-duration] {
+    margin-top: 2px;
+    padding-top: 10px;
+    border-top: 1px solid color-mix(in srgb, var(--border-weaker-base, rgba(15, 23, 42, 0.08)) 72%, transparent);
+  }
+
+  [data-slot="session-turn-turn-duration"] {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+    font-size: 11px;
+    line-height: 1.35;
+    letter-spacing: 0.01em;
+    color: color-mix(in srgb, var(--text-weak) 78%, transparent);
+    user-select: none;
+  }
+
+  [data-slot="session-turn-turn-duration-label"] {
+    opacity: 0.88;
+  }
+
+  [data-slot="session-turn-turn-duration-sep"] {
+    opacity: 0.45;
+    font-weight: 400;
+  }
+
+  [data-slot="session-turn-turn-duration-value"] {
+    font-variant-numeric: tabular-nums;
+    color: color-mix(in srgb, var(--text-weak) 92%, transparent);
+  }
+
+  [data-slot="session-turn-response-section-actions"] {
+    display: flex;
+    align-items: center;
+    margin-left: auto;
   }
 
   [data-slot="session-turn-timeline"] {
@@ -3034,6 +3076,21 @@
 }
 
 [data-slot="session-turn-response"] + [data-slot="session-turn-response-section"] {
+  margin-top: 4px;
+}
+
+[data-slot="session-turn-response"] + [data-slot="session-turn-response-section"][data-has-duration] {
+  margin-top: 2px;
+}
+
+[data-slot="session-turn-viewport-segment"] + [data-slot="session-turn-response-section"],
+[data-slot="session-turn-interaction"] + [data-slot="session-turn-response-section"],
+[data-slot="session-turn-deliverables"] + [data-slot="session-turn-response-section"] {
+  margin-top: 8px;
+}
+
+[data-slot="session-turn-response-section"]:only-child,
+[data-slot="session-turn-timeline"] > [data-slot="session-turn-response-section"]:first-child:last-child {
   margin-top: 4px;
 }
 

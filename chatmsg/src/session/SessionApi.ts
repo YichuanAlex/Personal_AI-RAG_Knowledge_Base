@@ -201,7 +201,12 @@ export async function fetchSessionMessages(
   if (!res.ok) {
     throw new Error(`GET messages failed: ${res.status}`)
   }
-  return (await res.json()) as unknown[]
+  const json = (await res.json()) as unknown
+  if (Array.isArray(json)) return json
+  if (json && typeof json === "object" && Array.isArray((json as { data?: unknown }).data)) {
+    return (json as { data: unknown[] }).data
+  }
+  return []
 }
 
 export async function postPromptAsync(
