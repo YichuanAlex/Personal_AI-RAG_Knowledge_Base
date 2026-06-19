@@ -51,6 +51,7 @@
                 :final-text-part-i-d="work.responsePartId.value"
                 :reasoning-display="props.reasoningDisplay ?? 'viewport'"
                 :working="work.working.value"
+                :user-message-created="msg.message.value.time.created"
                 :error="msg.error.value"
                 :error-display-message="msg.errorDisplayMessage.value"
                 :thinking-heading="reasoningHeading"

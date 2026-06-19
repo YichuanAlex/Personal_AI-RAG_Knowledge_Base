@@ -22,7 +22,7 @@
         data-slot="turn-process-panel-header"
         :aria-expanded="!isCollapsed"
         :aria-label="headerAriaLabel"
-        :title="isCollapsed ? summaryLine : undefined"
+        :title="collapsedSummaryTitle"
         @click.stop="onPanelHeaderClick"
       >
         <span data-slot="turn-process-panel-header-leading" aria-hidden="true">
@@ -78,7 +78,11 @@ import type { AssistantMessage, Part as PartType } from "../shared/sdk/client"
 import { useLanguage } from "../runtime/i18n/LanguageContext"
 import { ProgrammaticScrollMark } from "../shared/scroll/ProgrammaticScrollMark"
 import Icon from "../widget/icon/Icon.vue"
-import { buildProcessCollapsedSummary } from "./turnActivitySummary"
+import {
+  buildProcessCollapsedSummary,
+  isProcessSummaryEmptyLine,
+  resolveCollapsedProcessSummary,
+} from "./turnActivitySummary"
 import type { ProcessHeaderPhase } from "./turnProcessHeader"
 import { hasDurableProcessParts } from "./turnProcessArchive"
 import { resolveProcessPanelExpanded, resolveProcessPanelCollapsed, shouldClearUserOverrideForAutoCollapse, type ProcessPanelUserOverride } from "./turnProcessViewportState"
@@ -96,9 +100,13 @@ const props = defineProps<{
   hasContent: boolean
   flatItems: { messageID: string; message: AssistantMessage; part: PartType }[]
   assistantMessages: AssistantMessage[]
+  /** 用户消息 created，过程摘要无 part 时间戳时回退为整轮耗时 */
+  userMessageCreated?: unknown
   seedPartErrors?: ProcessPartErrorMap
   headerPhase?: ProcessHeaderPhase
   headerSubtitle?: string
+  /** turn 快照摘要：live 摘要被压缩清空时兜底 */
+  pinnedCollapsedSummary?: string
   headerDotActive?: boolean
   showHeaderSubtitleShimmer?: boolean
 }>()
@@ -175,6 +183,8 @@ let lastFollowScrollHeight = 0
 
 const AUTO_COLLAPSE_MS = 480
 const isAutoCollapsing = ref(false)
+/** 收起瞬间冻结的摘要，避免动画结束后 reactive 摘要源切换导致副标题闪灭 */
+const collapsedSummaryPin = ref<string | undefined>(undefined)
 let autoCollapseEndTimer: ReturnType<typeof setTimeout> | undefined
 
 function clearAutoCollapseTimer() {
@@ -220,9 +230,41 @@ provide(turnProcessPanelExpandedKey, processPanelExpanded)
 /** 流式已开始但尚无过程步骤：仅展示标题行，不渲染空白内容区 */
 const isAwaitingContent = computed(() => props.working && !props.hasContent)
 
-const summaryLine = computed(() =>
-  buildProcessCollapsedSummary(props.flatItems, props.assistantMessages, t),
+const summaryTick = ref(0)
+watch(
+  () => props.working || props.globalWorking,
+  (active, _, onCleanup) => {
+    if (!active) return
+    const id = window.setInterval(() => {
+      summaryTick.value++
+    }, 1000)
+    onCleanup(() => window.clearInterval(id))
+  },
+  { immediate: true },
 )
+
+const summaryLine = computed(() =>
+  buildProcessCollapsedSummary(props.flatItems, props.assistantMessages, t, {
+    userMessageCreated: props.userMessageCreated,
+    useNowIfIncomplete: Boolean(props.working || props.globalWorking),
+    tick: summaryTick.value,
+  }),
+)
+
+function pickCollapsedSummary(): string | undefined {
+  return resolveCollapsedProcessSummary(
+    [summaryLine.value, props.pinnedCollapsedSummary, props.headerSubtitle],
+    t,
+  )
+}
+
+const headerSummaryLine = computed(() => {
+  if (isCollapsed.value) {
+    const pinned = collapsedSummaryPin.value
+    if (pinned && !isProcessSummaryEmptyLine(pinned, t)) return pinned
+  }
+  return pickCollapsedSummary()
+})
 
 const mainTitle = computed(() => t("ui.sessionTurn.process.title"))
 const expandLabel = computed(() => t("ui.sessionTurn.process.expand"))
@@ -237,18 +279,20 @@ const headerDotState = computed((): HeaderDotState => {
 })
 
 const headerDisplaySubtitle = computed(() => {
-  // 自动收起动画期间保持流式副标题，避免与高度动画叠加产生「文案跳变」
-  if (isCollapsed.value && isAutoCollapsing.value) {
-    return props.headerSubtitle || summaryLine.value || undefined
-  }
   if (isCollapsed.value) {
-    if (props.working) return props.headerSubtitle
-    return summaryLine.value || props.headerSubtitle || undefined
+    if (props.working && !headerSummaryLine.value) return props.headerSubtitle
+    return headerSummaryLine.value
   }
-  return props.headerSubtitle
+  if (props.working) return props.headerSubtitle || headerSummaryLine.value
+  return headerSummaryLine.value || props.headerSubtitle
 })
 
 const showHeaderSubtitleShimmer = computed(() => Boolean(props.showHeaderSubtitleShimmer))
+
+const collapsedSummaryTitle = computed(() => {
+  if (!isCollapsed.value) return undefined
+  return headerSummaryLine.value
+})
 
 const headerAriaLabel = computed(() =>
   isCollapsed.value ? expandLabel.value : collapseLabel.value,
@@ -409,8 +453,14 @@ watch(
   () => isCollapsed.value,
   (collapsed, prevCollapsed) => {
     if (collapsed && prevCollapsed === false) {
-      if (userOverride.value !== false) startAutoCollapseAnimation()
+      const picked = pickCollapsedSummary()
+      if (picked) collapsedSummaryPin.value = picked
+      // 手动收起（userOverride=false）不跑自动收起动画，避免副标题 opacity 过渡闪灭
+      if (userOverride.value !== false) {
+        startAutoCollapseAnimation()
+      }
     } else if (!collapsed) {
+      collapsedSummaryPin.value = undefined
       isAutoCollapsing.value = false
       clearAutoCollapseTimer()
       nextTick(scheduleFollowProcessScroll)

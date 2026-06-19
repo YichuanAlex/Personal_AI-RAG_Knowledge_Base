@@ -498,10 +498,52 @@
   }
 
   [data-slot="session-turn-response-section"] {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
     width: 100%;
     min-width: 0;
     margin-left: 0;
     padding-left: 0;
+  }
+
+  [data-slot="session-turn-response-section"][data-has-duration] {
+    margin-top: 2px;
+    padding-top: 10px;
+    border-top: 1px solid color-mix(in srgb, var(--border-weaker-base, rgba(15, 23, 42, 0.08)) 72%, transparent);
+  }
+
+  [data-slot="session-turn-turn-duration"] {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+    font-size: 11px;
+    line-height: 1.35;
+    letter-spacing: 0.01em;
+    color: color-mix(in srgb, var(--text-weak) 78%, transparent);
+    user-select: none;
+  }
+
+  [data-slot="session-turn-turn-duration-label"] {
+    opacity: 0.88;
+  }
+
+  [data-slot="session-turn-turn-duration-sep"] {
+    opacity: 0.45;
+    font-weight: 400;
+  }
+
+  [data-slot="session-turn-turn-duration-value"] {
+    font-variant-numeric: tabular-nums;
+    color: color-mix(in srgb, var(--text-weak) 92%, transparent);
+  }
+
+  [data-slot="session-turn-response-section-actions"] {
+    display: flex;
+    align-items: center;
+    margin-left: auto;
   }
 
   [data-slot="session-turn-timeline"] {
@@ -1165,7 +1207,8 @@
 
   [data-slot="mcp-tool-group-chevron"],
   [data-slot="context-tool-group-chevron"],
-  [data-slot="reasoning-card-arrow"] {
+  [data-slot="reasoning-card-arrow"],
+  [data-slot="basic-tool-chevron"] {
     width: 16px;
     height: 16px;
     flex-shrink: 0;
@@ -1180,13 +1223,15 @@
 
   [data-slot="mcp-tool-group-trigger"]:hover [data-slot="mcp-tool-group-chevron"],
   [data-slot="context-tool-group-trigger"]:hover [data-slot="context-tool-group-chevron"],
-  [data-slot="reasoning-card-header"]:hover [data-slot="reasoning-card-arrow"] {
+  [data-slot="reasoning-card-header"]:hover [data-slot="reasoning-card-arrow"],
+  [data-component="basic-tool"] .basic-tool-trigger:hover [data-slot="basic-tool-chevron"] {
     opacity: 0.8;
   }
 
   [data-component="mcp-tool-group"][data-expanded] [data-slot="mcp-tool-group-chevron"],
   [data-component="context-tool-group"][data-expanded] [data-slot="context-tool-group-chevron"],
-  [data-component="reasoning-card"][data-state="expanded"] [data-slot="reasoning-card-arrow"] {
+  [data-component="reasoning-card"][data-state="expanded"] [data-slot="reasoning-card-arrow"],
+  [data-component="basic-tool"][data-expanded] [data-slot="basic-tool-chevron"] {
     transform: rotate(0deg);
     opacity: 0.6;
   }
@@ -1306,10 +1351,16 @@
     align-items: center;
     font-size: var(--font-size-small);
     color: var(--text-weak);
+    border-radius: 6px;
     transition: background-color 0.15s ease, color 0.15s ease;
   }
 
-  [data-component="basic-tool"] .basic-tool-trigger:hover {
+  [data-component="basic-tool"][data-expanded] .basic-tool-trigger {
+    border-radius: 6px 6px 0 0;
+  }
+
+  [data-component="basic-tool"] .basic-tool-trigger:hover,
+  [data-component="basic-tool"] .basic-tool-trigger:focus-visible {
     background-color: var(--surface-base-hover);
     color: var(--text-base);
   }
@@ -1715,6 +1766,17 @@
   align-items: center;
 }
 
+/* 展开 mcp_call 等详情时须拉伸至行宽，避免 JSON 块随内容收缩 */
+[data-slot="process-tool-error-row"]:has([data-component="basic-tool"][data-expanded]) {
+  align-items: stretch;
+}
+
+[data-slot="process-tool-error-row-tool"]:has([data-component="basic-tool"][data-expanded]) {
+  align-items: stretch;
+  align-self: stretch;
+  overflow: visible;
+}
+
 [data-slot="process-tool-error-row-tool"] [data-component="basic-tool"] {
   min-width: 0;
   max-width: 100%;
@@ -1967,6 +2029,7 @@
   font-weight: var(--font-weight-regular, 400);
   line-height: 16px;
   color: var(--turn-process-text-secondary);
+  opacity: 1;
 }
 
 [data-component="turn-process-viewport"][data-header-phase="continuing"]
@@ -2072,6 +2135,16 @@
 [data-component="turn-process-viewport"] [data-slot="turn-process-panel-body-shell"][data-panel-body-collapsed] {
   grid-template-rows: 0fr;
   transition: grid-template-rows var(--turn-process-panel-collapse-duration) var(--turn-process-panel-collapse-ease);
+}
+
+/* 收起瞬间须压住内部滚动区高度，避免流式 max-height 规则失效后内容先撑高再被 grid 压回（卡顿） */
+[data-component="turn-process-viewport"] [data-slot="turn-process-panel-body-shell"][data-panel-body-collapsed]
+  [data-slot="turn-process-viewport-scroll"] {
+  max-height: 0 !important;
+  min-height: 0 !important;
+  padding-top: 0;
+  padding-bottom: 0;
+  overflow: hidden;
 }
 
 [data-component="turn-process-viewport"][data-auto-collapse] [data-slot="turn-process-panel-body-shell"][data-panel-body-collapsed] {
@@ -2239,7 +2312,8 @@
 
 [data-slot="turn-process-viewport-scroll"] [data-slot="mcp-tool-group-trigger"],
 [data-slot="turn-process-viewport-scroll"] [data-slot="context-tool-group-trigger"],
-[data-slot="turn-process-viewport-scroll"] [data-slot="turn-activity-band-trigger"] {
+[data-slot="turn-process-viewport-scroll"] [data-slot="turn-activity-band-trigger"],
+[data-slot="turn-process-viewport-scroll"] [data-component="basic-tool"] .basic-tool-trigger {
   flex: 1 1 auto;
   align-self: stretch;
   font-size: 12px;
@@ -2248,17 +2322,19 @@
   border-radius: 4px;
 }
 
-[data-slot="turn-process-viewport-scroll"] [data-slot="reasoning-card-header"],
-[data-slot="turn-process-viewport-scroll"] [data-slot="mcp-tool-group-trigger"],
-[data-slot="turn-process-viewport-scroll"] [data-slot="context-tool-group-trigger"],
-[data-slot="turn-process-viewport-scroll"] [data-slot="turn-activity-band-trigger"],
-[data-slot="turn-process-viewport-scroll"] [data-component="basic-tool"] .basic-tool-trigger {
+[data-slot="turn-process-viewport-scroll"] [data-slot="reasoning-card-header"] {
   min-height: 28px;
+}
+
+[data-slot="turn-process-viewport-scroll"] [data-component="basic-tool"][data-expanded] .basic-tool-trigger {
+  border-radius: 4px 4px 0 0;
 }
 
 [data-slot="turn-process-viewport-scroll"] [data-component="mcp-tool-group"]:not([data-busy]) [data-slot="mcp-tool-group-trigger"]:hover,
 [data-slot="turn-process-viewport-scroll"] [data-component="context-tool-group"]:not([data-busy]) [data-slot="context-tool-group-trigger"]:hover,
-[data-slot="turn-process-viewport-scroll"] [data-component="turn-activity-band"]:not([data-busy]) [data-slot="turn-activity-band-trigger"]:hover {
+[data-slot="turn-process-viewport-scroll"] [data-component="turn-activity-band"]:not([data-busy]) [data-slot="turn-activity-band-trigger"]:hover,
+[data-slot="turn-process-viewport-scroll"] [data-component="basic-tool"]:not([data-busy]) .basic-tool-trigger:hover,
+[data-slot="turn-process-viewport-scroll"] [data-component="basic-tool"]:not([data-busy]) .basic-tool-trigger:focus-visible {
   background-color: var(--turn-process-header-hover, #ebebed);
   color: var(--turn-process-text-primary, #3f3f46);
 }
@@ -2542,6 +2618,11 @@
   border-top: none;
   padding-left: 16px;
   padding-right: 0;
+}
+
+[data-slot="turn-process-viewport-scroll"] [data-component="basic-tool"] .basic-tool-content:has([data-component="mcp-call-detail"]) {
+  max-height: none;
+  overflow: visible;
 }
 
 /* 展开工具组：摘要行与详情列表分隔（须覆盖上文 border-top: none） */
@@ -2996,6 +3077,21 @@
 }
 
 [data-slot="session-turn-response"] + [data-slot="session-turn-response-section"] {
+  margin-top: 4px;
+}
+
+[data-slot="session-turn-response"] + [data-slot="session-turn-response-section"][data-has-duration] {
+  margin-top: 2px;
+}
+
+[data-slot="session-turn-viewport-segment"] + [data-slot="session-turn-response-section"],
+[data-slot="session-turn-interaction"] + [data-slot="session-turn-response-section"],
+[data-slot="session-turn-deliverables"] + [data-slot="session-turn-response-section"] {
+  margin-top: 8px;
+}
+
+[data-slot="session-turn-response-section"]:only-child,
+[data-slot="session-turn-timeline"] > [data-slot="session-turn-response-section"]:first-child:last-child {
   margin-top: 4px;
 }
 

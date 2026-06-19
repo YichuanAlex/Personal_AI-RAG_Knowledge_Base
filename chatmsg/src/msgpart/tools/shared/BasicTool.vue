@@ -1,78 +1,121 @@
 <template>
-  <div data-component="basic-tool" class="basic-tool-root">
-    <button
-      type="button"
-      class="basic-tool-trigger"
-      data-component="tool-trigger"
-      @click="toggle"
-      :aria-disabled="props.loading ? 'true' : undefined"
+  <div
+    data-component="basic-tool"
+    class="basic-tool-root"
+    :data-expanded="showCollapseControl && open ? '' : undefined"
+    :data-expandable="showCollapseControl ? '' : undefined"
+  >
+    <component
+      :is="hoverTipActive ? BasicToolHoverTip : 'div'"
+      class="basic-tool-trigger-host"
+      v-bind="
+        hoverTipActive
+          ? {
+              label: hoverTipLabel,
+              title: hoverTipTitle,
+              lines: hoverTipLines,
+              hint: hoverTipHint,
+              disabled: open,
+              showDelayMs: 2000,
+            }
+          : {}
+      "
     >
       <div
-        data-slot="basic-tool-tool-trigger-content"
-        class="flex items-start gap-2 min-w-0 flex-1"
-        :data-shimmer="props.triggerShimmer ? '' : undefined"
+        :role="showCollapseControl ? 'button' : undefined"
+        :tabindex="showCollapseControl && !props.loading ? 0 : undefined"
+        class="basic-tool-trigger"
+        data-component="tool-trigger"
+        :data-loading="props.loading ? '' : undefined"
+        :aria-disabled="props.loading ? 'true' : undefined"
+        :aria-expanded="showCollapseControl ? open : undefined"
+        :aria-label="collapseAriaLabel"
+        @click="onTriggerClick"
+        @keydown.enter.prevent="onTriggerKeydown"
+        @keydown.space.prevent="onTriggerKeydown"
       >
-        <Icon :name="icon" size="small" />
-        <div class="min-w-0 flex-1">
-          <div v-if="isStructured" data-slot="basic-tool-tool-info-structured" class="flex min-w-0 flex-1 items-start justify-between gap-2">
-            <div data-slot="basic-tool-tool-info-main" class="min-w-0">
-              <span data-slot="basic-tool-tool-title" :class="structured?.titleClass">{{ structured?.title }}</span>
-              <span
-                v-if="structured?.subtitle"
-                data-slot="basic-tool-tool-subtitle"
-                :class="[
-                  structured?.subtitleClass,
-                  onSubtitleClick ? 'cursor-pointer underline decoration-dotted' : '',
-                ]"
-                @click.stop="onSubtitleClick?.()"
-              >
-                {{ structured?.subtitle }}
-              </span>
-              <span
-                v-for="(arg, i) in structured?.args ?? []"
-                :key="i"
-                data-slot="basic-tool-tool-arg"
-                :class="structured?.argsClass"
-                class="ml-1 text-xs text-zinc-500"
-              >
-                {{ arg }}
-              </span>
-            </div>
-            <div v-if="$slots.action" data-component="tool-action" class="shrink-0 self-center">
-              <slot name="action" />
-            </div>
-          </div>
-          <div v-else data-slot="basic-tool-tool-info" class="flex min-w-0 flex-1 items-center gap-2">
-            <div class="min-w-0 flex-1">
-              <slot name="trigger" />
-            </div>
+        <div
+          data-slot="basic-tool-tool-trigger-content"
+          class="flex items-start gap-2 min-w-0 flex-1"
+          :data-shimmer="props.triggerShimmer ? '' : undefined"
+        >
+          <Icon :name="icon" size="small" />
+          <div class="min-w-0 flex-1">
             <div
-              v-if="$slots.action"
-              data-component="tool-action"
-              class="shrink-0 self-center file-preview-toolbar-wrap"
-              @click.stop
-              @mousedown.stop
+              v-if="isStructured"
+              data-slot="basic-tool-tool-info-structured"
+              class="flex min-w-0 flex-1 items-start justify-between gap-2"
             >
-              <slot name="action" />
+              <div
+                data-slot="basic-tool-tool-info-main"
+                class="min-w-0"
+                :data-stacked="structured?.stacked ? '' : undefined"
+              >
+                <span data-slot="basic-tool-tool-title" :class="structured?.titleClass">
+                  {{ structured?.title }}
+                </span>
+                <div
+                  v-if="structured?.subtitle || (structured?.args?.length ?? 0) > 0"
+                  data-slot="basic-tool-tool-meta"
+                  class="min-w-0"
+                >
+                  <span
+                    v-if="structured?.subtitle"
+                    data-slot="basic-tool-tool-subtitle"
+                    :class="[
+                      structured?.subtitleClass,
+                      onSubtitleClick ? 'cursor-pointer underline decoration-dotted' : '',
+                    ]"
+                    @click.stop="onSubtitleClick?.()"
+                  >
+                    {{ structured?.subtitle }}
+                  </span>
+                  <span
+                    v-for="(arg, i) in structured?.args ?? []"
+                    :key="i"
+                    data-slot="basic-tool-tool-arg"
+                    :class="structured?.argsClass"
+                    class="ml-1 text-xs text-zinc-500"
+                  >
+                    {{ arg }}
+                  </span>
+                </div>
+              </div>
+              <div v-if="$slots.action" data-component="tool-action" class="shrink-0 self-center">
+                <slot name="action" />
+              </div>
+            </div>
+            <div v-else data-slot="basic-tool-tool-info" class="flex min-w-0 flex-1 items-center gap-2">
+              <div class="min-w-0 flex-1">
+                <slot name="trigger" />
+              </div>
+              <div
+                v-if="$slots.action"
+                data-component="tool-action"
+                class="shrink-0 self-center file-preview-toolbar-wrap"
+                @click.stop
+                @mousedown.stop
+              >
+                <slot name="action" />
+              </div>
             </div>
           </div>
         </div>
+        <span
+          v-if="showCollapseControl && props.loading"
+          data-component="spinner"
+          class="basic-tool-spinner"
+          aria-hidden="true"
+        />
+        <span
+          v-else-if="showCollapseControl"
+          data-slot="basic-tool-chevron"
+          aria-hidden="true"
+        >
+          <Icon name="chevron-down" size="small" />
+        </span>
       </div>
-      <Icon
-        v-if="hasSlotContent && !hideDetails && !locked && !hideCollapseIcon"
-        v-show="!props.loading"
-        :name="open ? 'chevron-down' : 'chevron-right'"
-        size="small"
-        class="text-zinc-400 shrink-0 self-center"
-        aria-hidden="true"
-      />
-      <span
-        v-if="hasSlotContent && !hideDetails && !hideCollapseIcon && props.loading"
-        data-component="spinner"
-        class="basic-tool-spinner"
-        aria-hidden="true"
-      />
-    </button>
+    </component>
     <div v-if="$slots['streaming-preview']" data-slot="basic-tool-streaming-preview">
       <slot name="streaming-preview" />
     </div>
@@ -84,7 +127,7 @@
       <slot name="persistent" />
     </div>
     <div
-      v-if="hasSlotContent && !hideDetails && open && !triggerShimmer"
+      v-if="showCollapseControl && open && !triggerShimmer"
       data-slot="basic-tool-content"
       class="basic-tool-content"
     >
@@ -96,6 +139,8 @@
 <script setup lang="ts">
 import { computed, ref, useSlots, watch } from "vue"
 import Icon from "../../../widget/icon/Icon.vue"
+import BasicToolHoverTip from "./BasicToolHoverTip.vue"
+import { useI18n } from "../../../widget/context"
 import type { TriggerTitle } from "./basic-tool-types"
 
 const props = withDefaults(
@@ -111,6 +156,8 @@ const props = withDefaults(
     onSubtitleClick?: () => void
     /** 详情尚未就绪时在触发条上显示整卡横向底色扫光 */
     triggerShimmer?: boolean
+    /** 无 default 插槽时仍显示展开控件（如 mcp_call 详情区） */
+    collapsible?: boolean
   }>(),
   {
     hideDetails: false,
@@ -120,9 +167,11 @@ const props = withDefaults(
     hideCollapseIcon: false,
     loading: false,
     triggerShimmer: false,
+    collapsible: false,
   },
 )
 
+const { t } = useI18n()
 const slots = useSlots()
 const open = ref(props.defaultOpen ?? false)
 
@@ -131,6 +180,41 @@ const isStructured = computed(() => Boolean(props.trigger && props.trigger.title
 const structured = computed(() => (isStructured.value ? props.trigger : undefined))
 
 const hasSlotContent = computed(() => !!slots.default)
+
+const showCollapseControl = computed(
+  () =>
+    (props.collapsible || (hasSlotContent.value && !props.hideDetails)) &&
+    !props.locked &&
+    !props.hideCollapseIcon,
+)
+
+const hoverTipTitle = computed(() => structured.value?.tooltipTitle ?? structured.value?.title)
+
+const hoverTipLines = computed(() => {
+  const tr = structured.value
+  if (!tr) return []
+  if (tr.tooltipLines?.length) {
+    return tr.tooltipLines.filter((line) => typeof line === "string" && line.trim().length > 0)
+  }
+  if (tr.tooltip?.trim()) return [tr.tooltip.trim()]
+  const parts = [tr.subtitle, ...(tr.args ?? [])].filter(
+    (x) => typeof x === "string" && x.length > 0,
+  ) as string[]
+  return parts
+})
+
+const hoverTipActive = computed(() => structured.value?.enableHoverTip === true)
+
+const hoverTipLabel = computed(() =>
+  hoverTipActive.value ? t("ui.tool.triggerPreview") : undefined,
+)
+
+const hoverTipHint = computed(() => undefined)
+
+const collapseAriaLabel = computed(() => {
+  if (!showCollapseControl.value) return undefined
+  return open.value ? t("ui.tool.detailCollapse") : t("ui.tool.detailExpand")
+})
 
 watch(
   () => props.forceOpen,
@@ -142,8 +226,19 @@ watch(
 
 function toggle() {
   if (props.loading) return
+  if (!showCollapseControl.value) return
   if (props.locked && open.value) return
   open.value = !open.value
+}
+
+function onTriggerClick(event: MouseEvent) {
+  const target = event.target as HTMLElement | null
+  if (target?.closest("[data-component='tool-action']")) return
+  toggle()
+}
+
+function onTriggerKeydown() {
+  toggle()
 }
 </script>
 

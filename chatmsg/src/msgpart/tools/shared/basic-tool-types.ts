@@ -5,6 +5,16 @@ export type TriggerTitle = {
   subtitleClass?: string
   args?: string[]
   argsClass?: string
+  /** 标题与摘要分两行展示，窄宽度下避免单行挤截断 */
+  stacked?: boolean
+  /** 悬停提示完整文案（单行回退） */
+  tooltip?: string
+  /** 悬停卡片标题 */
+  tooltipTitle?: string
+  /** 悬停卡片多行正文 */
+  tooltipLines?: string[]
+  /** 为 true 时才展示悬停卡片（默认关闭，避免与触发条/展开区重复） */
+  enableHoverTip?: boolean
 }
 
 export interface BasicToolProps {

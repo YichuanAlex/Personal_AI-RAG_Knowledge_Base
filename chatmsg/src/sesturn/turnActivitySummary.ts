@@ -1,4 +1,10 @@
 import type { AssistantMessage, Part as PartType, ReasoningPart, ToolPart } from "../shared/sdk/client"
+import {
+  computePartWallClockSeconds,
+  resolveTurnEndMs,
+  resolveTurnStartMs,
+  coerceEpochMs,
+} from "./turnTimeUtils"
 
 export type TurnActivityStats = {
   planSteps: number
@@ -8,7 +14,10 @@ export type TurnActivityStats = {
   commandsRun: number
   skillCalls: number
   questionsAnswered: number
+  /** 各段 reasoning part 的 start→end 之和（纯思考累计） */
   reasoningSeconds: number
+  /** 过程区首步 start 至末步 end 的墙钟跨度（含工具等待） */
+  processSeconds: number
 }
 
 type FlatItem = { messageID: string; message: AssistantMessage; part: PartType }
@@ -21,6 +30,89 @@ const QUESTION_TOOLS = new Set(["ask_question"])
 
 function isBashProbeFailure(part: ToolPart): boolean {
   return part.tool === "bash" && part.state?.status === "error"
+}
+
+function resolvePartTimeBounds(part: PartType): { start?: number; end?: number } {
+  if (part.type === "reasoning") {
+    const r = part as ReasoningPart
+    return {
+      start: coerceEpochMs(r.time?.start),
+      end: coerceEpochMs(r.time?.end),
+    }
+  }
+  if (part.type === "tool") {
+    const st = (part as ToolPart).state as { time?: { start?: unknown; end?: unknown } } | undefined
+    return {
+      start: coerceEpochMs(st?.time?.start),
+      end: coerceEpochMs(st?.time?.end),
+    }
+  }
+  return {}
+}
+
+/** 过程区墙钟时长：最早 reasoning/tool start 至最晚 end，覆盖工具执行间隙 */
+export function computeProcessWallClockSeconds(
+  items: FlatItem[],
+  messages?: AssistantMessage[],
+): number {
+  let minStart = Number.POSITIVE_INFINITY
+  let maxEnd = 0
+  let sawStart = false
+  let sawEnd = false
+
+  for (const { part } of items) {
+    if (part.type !== "reasoning" && part.type !== "tool") continue
+    const { start, end } = resolvePartTimeBounds(part)
+    if (typeof start === "number") {
+      minStart = Math.min(minStart, start)
+      sawStart = true
+    }
+    if (typeof end === "number") {
+      maxEnd = Math.max(maxEnd, end)
+      sawEnd = true
+    }
+  }
+
+  if (sawStart && sawEnd && maxEnd > minStart) {
+    return Math.max(1, Math.ceil((maxEnd - minStart) / 1000))
+  }
+
+  if (messages) {
+    for (const msg of messages) {
+      const created = coerceEpochMs(msg.time?.created)
+      const completed = coerceEpochMs(msg.time?.completed)
+      if (typeof created === "number") {
+        minStart = Math.min(minStart, created)
+        sawStart = true
+      }
+      if (typeof completed === "number") {
+        maxEnd = Math.max(maxEnd, completed)
+        sawEnd = true
+      }
+    }
+  }
+
+  if (!sawStart || !sawEnd || maxEnd <= minStart) return 0
+  return Math.max(1, Math.ceil((maxEnd - minStart) / 1000))
+}
+
+export function isProcessSummaryEmptyLine(
+  line: string | undefined,
+  t: (key: string, params?: Record<string, string | number>) => string,
+): boolean {
+  if (!line?.trim()) return true
+  return line === t("ui.sessionTurn.process.summaryEmpty")
+}
+
+/** 折叠标题副文案：按优先级取第一条非空摘要，避免收起动画结束后来源切换导致闪灭 */
+export function resolveCollapsedProcessSummary(
+  candidates: Array<string | undefined>,
+  t: StatTranslate,
+): string | undefined {
+  for (const line of candidates) {
+    if (line && !isProcessSummaryEmptyLine(line, t)) return line
+  }
+  return candidates.find((line) => line?.trim()) ?? undefined
 }
 
 export function countProbeFailures(items: FlatItem[]): number {
@@ -42,6 +134,7 @@ export function computeTurnActivityStats(
     skillCalls: 0,
     questionsAnswered: 0,
     reasoningSeconds: 0,
+    processSeconds: 0,
   }
 
   for (const { part } of items) {
@@ -71,13 +164,15 @@ export function computeTurnActivityStats(
     }
   }
 
-  if (stats.reasoningSeconds === 0) {
+  stats.processSeconds = computeProcessWallClockSeconds(items, _messages)
+
+  if (stats.processSeconds === 0) {
     for (const msg of _messages) {
-      const created = msg.time?.created
-      const completed = msg.time?.completed
+      const created = coerceEpochMs(msg.time?.created)
+      const completed = coerceEpochMs(msg.time?.completed)
       if (typeof created === "number" && typeof completed === "number" && completed > created) {
-        stats.reasoningSeconds = Math.max(
-          stats.reasoningSeconds,
+        stats.processSeconds = Math.max(
+          stats.processSeconds,
           Math.max(1, Math.ceil((completed - created) / 1000)),
         )
       }
@@ -96,8 +191,58 @@ export function hasTurnActivityProcess(stats: TurnActivityStats): boolean {
     stats.commandsRun > 0 ||
     stats.skillCalls > 0 ||
     stats.questionsAnswered > 0 ||
-    stats.reasoningSeconds > 0
+    stats.reasoningSeconds > 0 ||
+    stats.processSeconds > 0
   )
+}
+
+export const SURFACE_TIMELINE_TOOLS = new Set(["await_surface", "display_surface"])
+
+type StatTranslate = (key: string, params?: Record<string, string | number>) => string
+
+export function buildTurnActivityStatSegments(
+  stats: TurnActivityStats,
+  t: StatTranslate,
+  options?: { includeDuration?: boolean; probeFailureCount?: number },
+): string[] {
+  const segments: string[] = []
+  const includeDuration = options?.includeDuration !== false
+
+  if (includeDuration && stats.processSeconds > 0) {
+    segments.push(
+      t("ui.sessionTurn.process.elapsedFor", { seconds: stats.processSeconds }),
+    )
+  }
+  if (stats.planSteps > 0) {
+    segments.push(t("ui.sessionTurn.activityBand.plannedSteps", { count: stats.planSteps }))
+  }
+  if (stats.filesCreated > 0) {
+    segments.push(t("ui.sessionTurn.activityBand.createdFiles", { count: stats.filesCreated }))
+  }
+  if (stats.filesRead > 0) {
+    segments.push(t("ui.sessionTurn.contextGroup.readFiles", { count: stats.filesRead }))
+  }
+  if (stats.filesEdited > 0) {
+    segments.push(t("ui.sessionTurn.activityBand.editedFiles", { count: stats.filesEdited }))
+  }
+  if (stats.commandsRun > 0) {
+    segments.push(t("ui.sessionTurn.activityBand.ranCommands", { count: stats.commandsRun }))
+  }
+  if (stats.skillCalls > 0) {
+    segments.push(t("ui.sessionTurn.activityBand.calledSkills", { count: stats.skillCalls }))
+  }
+  if (stats.questionsAnswered > 0) {
+    segments.push(
+      t("ui.sessionTurn.activityBand.answeredQuestions", { count: stats.questionsAnswered }),
+    )
+  }
+
+  const probeCount = options?.probeFailureCount ?? 0
+  if (probeCount > 0) {
+    segments.push(t("ui.sessionTurn.activitySummary.probeFailures", { count: probeCount }))
+  }
+
+  return segments
 }
 
 export function formatTurnDurationSeconds(totalSeconds: number): string {
@@ -106,6 +251,34 @@ export function formatTurnDurationSeconds(totalSeconds: number): string {
   const seconds = totalSeconds % 60
   if (seconds === 0) return `${minutes} 分`
   return `${minutes} 分 ${seconds} 秒`
+}
+
+/** 整轮墙钟时长：用户发消息 → 最后一条 assistant 完成（流式中可选 Date.now） */
+export function computeTurnTotalWallClockSeconds(
+  userMessageCreated: unknown,
+  messages: AssistantMessage[],
+  options?: { useNowIfIncomplete?: boolean },
+): number {
+  const startMs = resolveTurnStartMs(userMessageCreated, messages)
+  if (!startMs) {
+    if (!options?.useNowIfIncomplete) return 0
+    return 1
+  }
+  const endMs = resolveTurnEndMs(messages, options)
+  if (!endMs || endMs <= startMs) {
+    if (!options?.useNowIfIncomplete) return 0
+    const nowEnd = Date.now()
+    if (nowEnd <= startMs) return 0
+    return Math.max(1, Math.ceil((nowEnd - startMs) / 1000))
+  }
+  return Math.max(1, Math.ceil((endMs - startMs) / 1000))
+}
+
+export type ProcessSummaryOptions = {
+  userMessageCreated?: unknown
+  useNowIfIncomplete?: boolean
+  /** 流式中每秒 tick，驱动摘要里的实时耗时刷新 */
+  tick?: number
 }
 
 export function detectTurnFailure(items: FlatItem[], messages: AssistantMessage[]): boolean {
@@ -136,13 +309,25 @@ export function buildProcessCollapsedSummary(
   items: FlatItem[],
   messages: AssistantMessage[],
   t: (key: string, params?: Record<string, string | number>) => string,
+  options?: ProcessSummaryOptions,
 ): string {
+  void options?.tick
   const stats = computeTurnActivityStats(items, messages)
   const segments: string[] = []
 
-  if (stats.reasoningSeconds > 0) {
+  let elapsedSeconds = stats.processSeconds
+  if (elapsedSeconds === 0) {
+    elapsedSeconds = computeTurnTotalWallClockSeconds(options?.userMessageCreated, messages, {
+      useNowIfIncomplete: options?.useNowIfIncomplete,
+    })
+  }
+  if (elapsedSeconds === 0) {
+    elapsedSeconds = computePartWallClockSeconds(items)
+  }
+
+  if (elapsedSeconds > 0) {
     segments.push(
-      t("ui.sessionTurn.reasoning.thoughtFor", { seconds: stats.reasoningSeconds }),
+      t("ui.sessionTurn.process.elapsedFor", { seconds: elapsedSeconds }),
     )
   }
   if (stats.filesRead > 0) {
