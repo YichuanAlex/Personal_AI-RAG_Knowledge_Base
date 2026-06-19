@@ -409,7 +409,8 @@ watch(
   () => isCollapsed.value,
   (collapsed, prevCollapsed) => {
     if (collapsed && prevCollapsed === false) {
-      if (userOverride.value !== false) startAutoCollapseAnimation()
+      // 手动/自动收起共用同一套过渡时长，避免副标题文案与高度动画不同步
+      startAutoCollapseAnimation()
     } else if (!collapsed) {
       isAutoCollapsing.value = false
       clearAutoCollapseTimer()
