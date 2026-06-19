@@ -513,6 +513,11 @@ public class SessionTodo {
         return SESSION_LOCKS.computeIfAbsent(sessionID, __ -> new Object());
     }
 
+    /** 移除会话级锁 — 会话结束时由 SessionLifecycleManager 调用 */
+    public static void removeSessionLock(String sessionID) {
+        SESSION_LOCKS.remove(sessionID);
+    }
+
     private static List<Info> normalizeSingleInProgress(String sessionID, List<Info> todos) {
         if (todos == null || todos.isEmpty()) return resolveTodos(todos);
         int firstIdx = -1;

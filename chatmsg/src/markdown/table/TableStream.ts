@@ -2,7 +2,6 @@ import { TABLE_STREAM_FORCE_FOLLOW } from "../core/markdown-types"
 import { ProgrammaticScrollMark } from "../../shared/scroll/ProgrammaticScrollMark"
 
 const TABLE_PROGRAMMATIC_SCROLL_WINDOW_MS = 800
-const OUTER_PIN_BOTTOM_THRESHOLD = 80
 
 export type TableScrollState = {
   lastRowCount: number
@@ -30,6 +29,25 @@ export function tableStreamShouldFollow(
   return forceFollow || !state.userScrolled || scrollContainerNearBottom
 }
 
+/** 主会话滚动容器是否已离开底部（可单独测距，不依赖 DOM 树） */
+export function isMainSessionFarFromBottom(
+  main: Pick<HTMLElement, "scrollHeight" | "clientHeight" | "scrollTop">,
+  threshold = 80,
+): boolean {
+  if (main.scrollHeight - main.clientHeight <= 1) return false
+  return main.scrollHeight - main.clientHeight - main.scrollTop > threshold
+}
+
+/** 主会话区已离开底部（用户上滚看历史）时不应再驱动表格内贴底，避免表格在视口内上下抖 */
+export function isSessionScrolledAwayFromBottom(
+  scrollContainer: HTMLElement,
+  threshold = 80,
+): boolean {
+  const main = scrollContainer.closest("[data-session-content-area]")
+  if (!(main instanceof HTMLElement)) return false
+  return isMainSessionFarFromBottom(main, threshold)
+}
+
 /**
  * 流式 Markdown 下表格 MutationObserver 与纵向自动跟随
  *
@@ -44,22 +62,13 @@ export class TableStream {
     return TableStream.distanceFromBottom(el) < threshold
   }
 
-  /** 表格内滚到底时，若主会话区已在底部附近则同步贴底 */
-  private static pinOuterScrollIfFollowing(scrollContainer: HTMLElement): void {
-    ProgrammaticScrollMark.pinParentIfNearBottom(scrollContainer, OUTER_PIN_BOTTOM_THRESHOLD)
-  }
-
+  /** 仅滚动表格自身容器；外层会话/过程视口由各自的 auto-scroll 负责，避免多级贴底互相拉扯闪烁 */
   private static scrollFollowingContainer(scrollContainer: HTMLElement): void {
-    const run = () => {
+    requestAnimationFrame(() => {
       const canScrollInner = scrollContainer.scrollHeight > scrollContainer.clientHeight + 1
       if (canScrollInner) {
         ProgrammaticScrollMark.scrollToBottom(scrollContainer)
       }
-      TableStream.pinOuterScrollIfFollowing(scrollContainer)
-    }
-    requestAnimationFrame(() => {
-      run()
-      requestAnimationFrame(run)
     })
   }
 
@@ -85,7 +94,13 @@ export class TableStream {
     }
 
     const contentChanged = tableStreamContentChanged(state, currentRowCount, currentScrollHeight)
-    const shouldFollow = tableStreamShouldFollow(state, TableStream.isNearBottom(scrollContainer))
+    const slot = scrollContainer.getAttribute("data-slot")
+    // 流式临时表格纵向增高由主会话贴底负责，勿在表内重复滚动
+    const mainHandlesGrowth = slot === "markdown-table-scroll-temp"
+    const shouldFollow =
+      !mainHandlesGrowth
+      && tableStreamShouldFollow(state, TableStream.isNearBottom(scrollContainer))
+      && !isSessionScrolledAwayFromBottom(scrollContainer)
 
     if (contentChanged && shouldFollow) {
       TableStream.scrollFollowingContainer(scrollContainer)
@@ -110,7 +125,6 @@ export class TableStream {
           })
         ) {
           currentState.userScrolled = false
-          TableStream.pinOuterScrollIfFollowing(scrollContainer)
           return
         }
 
@@ -137,6 +151,8 @@ export class TableStream {
     tableScrollState: Map<HTMLElement, TableScrollState>,
     registerCleanup: (fn: () => void) => void,
   ): void {
+    if (scrollContainer.closest('[data-table-mode="compact"]')) return
+
     const table = scrollContainer.querySelector("table")
     if (!(table instanceof HTMLTableElement)) return
     requestAnimationFrame(() => {
@@ -183,6 +199,7 @@ export class TableStream {
             '[data-slot="markdown-table-body"], [data-slot="markdown-table-scroll"], [data-slot="markdown-table-scroll-temp"]',
           )
           if (scrollContainer instanceof HTMLElement) {
+            if (scrollContainer.closest('[data-table-mode="compact"]')) continue
             scrollContainers.add(scrollContainer)
           }
         }
@@ -216,6 +233,7 @@ export class TableStream {
     requestAnimationFrame(() => {
       for (const scrollContainer of scrollContainers) {
         if (scrollContainer instanceof HTMLElement) {
+          if (scrollContainer.closest('[data-table-mode="compact"]')) continue
           TableStream.scheduleCheck(scrollContainer, tableScrollState, registerCleanup)
         }
       }

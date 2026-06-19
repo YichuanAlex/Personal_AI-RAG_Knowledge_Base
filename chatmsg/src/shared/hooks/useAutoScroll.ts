@@ -67,19 +67,24 @@ export function useAutoScroll(input: {
     input.onUserInteracted?.()
   }
 
-  function forceScrollToBottom() {
+  function scrollToBottomIfAuto() {
+    if (isUserScrolling.value) return
     const el = scrollContainer.value
     if (!el) return
-    // 聊天布局下 turn 容器为 overflow-visible，不应通过 pinParent 抢占会话主滚动
     if (el.scrollHeight - el.clientHeight <= 1) return
-    ProgrammaticScrollMark.scrollToBottom(el)
+    if (ProgrammaticScrollMark.isAtBottom(el, 2)) return
+    ProgrammaticScrollMark.scrollToBottom(el, 2)
     lastKnownScrollTop = el.scrollTop
     isUserScrolling.value = false
   }
 
-  function scrollToBottomIfAuto() {
-    if (isUserScrolling.value) return
-    forceScrollToBottom()
+  function forceScrollToBottom() {
+    const el = scrollContainer.value
+    if (!el) return
+    if (el.scrollHeight - el.clientHeight <= 1) return
+    ProgrammaticScrollMark.scrollToBottom(el, 2)
+    lastKnownScrollTop = el.scrollTop
+    isUserScrolling.value = false
   }
 
   watch(input.working, (isWorking) => {
@@ -88,16 +93,7 @@ export function useAutoScroll(input: {
     }
   })
 
-  let autoScrollTimer: ReturnType<typeof setInterval> | undefined
-  watch(input.working, (isWorking) => {
-    if (autoScrollTimer) clearInterval(autoScrollTimer)
-    if (isWorking) {
-      autoScrollTimer = setInterval(scrollToBottomIfAuto, 100)
-    }
-  })
-
   onUnmounted(() => {
-    if (autoScrollTimer) clearInterval(autoScrollTimer)
     resizeObserver?.disconnect()
   })
 

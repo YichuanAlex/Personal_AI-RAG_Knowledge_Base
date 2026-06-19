@@ -1,4 +1,5 @@
-import { defineComponent, h, inject, provide, ref, type InjectionKey } from "vue"
+import { defineComponent, h, inject, provide, type InjectionKey, type VNodeChild } from "vue"
+import Icon from "../icon/Icon.vue"
 
 export type DialogApi = {
   active: boolean
@@ -26,19 +27,76 @@ export const Dialog = {
     name: "CompatDialog",
     props: {
       title: { type: String, default: "" },
+      description: { type: String, default: "" },
       fit: { type: Boolean, default: false },
+      noScroll: { type: Boolean, default: false },
+      showClose: { type: Boolean, default: true },
       containerStyle: { type: Object, default: () => ({}) },
     },
     setup(props, { slots }) {
-      return () =>
-        h(
+      const dialogApi = useDialog()
+      return () => {
+        const children: VNodeChild[] = []
+
+        const hasHeader = props.title || props.description || props.showClose
+        if (hasHeader) {
+          children.push(
+            h("div", { class: "compat-dialog__header" }, [
+              h("div", { class: "compat-dialog__header-text" }, [
+                props.title ? h("h2", { class: "compat-dialog__title" }, props.title) : null,
+                props.description ? h("p", { class: "compat-dialog__description" }, props.description) : null,
+              ]),
+              props.showClose
+                ? h(
+                    "button",
+                    {
+                      type: "button",
+                      class: "compat-dialog__close",
+                      "aria-label": "关闭",
+                      onClick: () => dialogApi.close(),
+                    },
+                    [h(Icon, { name: "close-small", size: "small" })],
+                  )
+                : null,
+            ]),
+          )
+        }
+
+        if (slots.default) {
+          children.push(
+            h(
+              "div",
+              {
+                class: [
+                  "compat-dialog__body",
+                  props.noScroll ? "compat-dialog__body--no-scroll" : undefined,
+                ],
+              },
+              slots.default(),
+            ),
+          )
+        }
+
+        if (slots.footer) {
+          children.push(h("div", { class: "compat-dialog__footer" }, slots.footer()))
+        }
+
+        return h(
           "div",
           {
-            class: "compat-dialog p-4 border rounded-lg bg-white dark:bg-neutral-900 shadow",
+            "data-component": "compat-dialog",
+            class: [
+              props.fit ? "compat-dialog--fit" : undefined,
+              props.noScroll ? "compat-dialog--no-scroll" : undefined,
+            ],
             style: props.containerStyle as Record<string, string>,
+            role: "dialog",
+            "aria-modal": "true",
+            "aria-labelledby": props.title ? "compat-dialog-title" : undefined,
           },
-          [h("h2", { class: "text-sm font-medium mb-2" }, props.title), slots.default?.()],
+          children,
         )
+      }
     },
   }),
 }

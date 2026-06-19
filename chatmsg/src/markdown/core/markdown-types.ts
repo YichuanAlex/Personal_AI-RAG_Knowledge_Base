@@ -27,5 +27,5 @@ export const ENABLE_TABLE_DEDUPE = true
 /** fullSignature 采样行数（含表头） */
 export const TABLE_SIGNATURE_SAMPLE_ROWS = 8
 
-/** 流式增量期间，表格新增行时强制滚动到底部 */
-export const TABLE_STREAM_FORCE_FOLLOW = true
+/** 流式增量期间是否无视用户滚动强制贴底（易与主会话/过程视口贴底冲突导致闪烁，默认关闭） */
+export const TABLE_STREAM_FORCE_FOLLOW = false

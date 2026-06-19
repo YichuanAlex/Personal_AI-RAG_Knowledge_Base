@@ -89,29 +89,29 @@
         </div>
       </template>
 
-      <div
-        v-for="entry in responseEntries"
-        :key="entry.key"
-        data-slot="session-turn-response"
-        :data-message-id="entry.messageID"
-        :data-part-id="entry.part.id"
-        :data-part-type="entry.part.type"
-        data-final-text=""
-      >
-        <ReasoningCardView
-          v-if="entry.part.type === 'reasoning'"
-          :part="(entry.part as ReasoningPart)"
-          :message="entry.message"
-          :working="working"
-          :content-after="false"
-          :promote-as-sole-reply="true"
-        />
-        <PartRendererView
-          v-else
-          :part="entry.part"
-          :message="(entry.message as any)"
-        />
-      </div>
+      <template v-for="entry in responseEntries" :key="entry.key">
+        <div
+          data-slot="session-turn-response"
+          :data-message-id="entry.messageID"
+          :data-part-id="entry.part.id"
+          :data-part-type="entry.part.type"
+          data-final-text=""
+        >
+          <ReasoningCardView
+            v-if="entry.part.type === 'reasoning'"
+            :part="(entry.part as ReasoningPart)"
+            :message="entry.message"
+            :working="working"
+            :content-after="false"
+            :promote-as-sole-reply="true"
+          />
+          <PartRendererView
+            v-else
+            :part="entry.part"
+            :message="(entry.message as any)"
+          />
+        </div>
+      </template>
     </template>
 
     <!-- inline：时间线平铺；context/mcp 默认折叠为组摘要（可点开看明细），无 Activity Band、无过程视口 -->
@@ -150,6 +150,13 @@
     </template>
 
     <div
+      v-if="showTurnActionsSlot"
+      data-slot="session-turn-response-section"
+    >
+      <slot name="turn-actions" />
+    </div>
+
+    <div
       v-if="error && !hasToolPartError && Boolean((errorDisplayMessage ?? '').trim())"
       class="error-card mt-2 rounded border border-red-200 bg-red-50/90 p-2 text-sm text-red-800"
     >
@@ -159,7 +166,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, watch, withDefaults } from "vue"
+import { computed, useSlots, watch, withDefaults } from "vue"
 import {
   type AssistantMessage,
   type Part as PartType,
@@ -234,6 +241,7 @@ import {
   flatItemsWithSnapshotFallback,
   getTurnProcessSnapshot,
 } from "./turnProcessTurnSnapshot"
+import { computeTurnActionsReady, resolveExportableBodyText } from "./turnActionsVisibility"
 import type { TimelineDisplayEntry, TimelineGroupEntry } from "./TimelineGroupEntriesView"
 import type { ReasoningDisplay } from "./ViewProps"
 
@@ -932,6 +940,33 @@ const processSettled = computed(() => {
   }
   return processSegmentSettled(lastSeg, lastIdx)
 })
+
+const slots = useSlots()
+
+const exportableBodyText = computed(() => {
+  const responseParts = responseEntries.value.map((e) => e.part)
+  let finalTextPart: PartType | undefined
+  const finalId = effectiveFinalTextPartID.value
+  if (finalId) {
+    for (const item of visibleItems.value) {
+      if (item.part.id === finalId) {
+        finalTextPart = item.part
+        break
+      }
+    }
+  }
+  return resolveExportableBodyText({ responseParts, finalTextPart })
+})
+
+const turnActionsReady = computed(() =>
+  computeTurnActionsReady({
+    turnStillStreaming: turnStillStreaming.value,
+    timelineInProgress: timelineInProgress.value,
+    hasExportableBody: exportableBodyText.value.length > 0,
+  }),
+)
+
+const showTurnActionsSlot = computed(() => !!slots["turn-actions"] && turnActionsReady.value)
 
 watch(
   () => ({

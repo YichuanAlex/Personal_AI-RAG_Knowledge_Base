@@ -54,34 +54,29 @@
                 :error="msg.error.value"
                 :error-display-message="msg.errorDisplayMessage.value"
                 :thinking-heading="reasoningHeading"
-              />
+              >
+                <template v-if="props.showTurnActions !== false" #turn-actions>
+                  <ChatActionsView
+                    :messageID="props.messageID"
+                    :copied="fx.copied"
+                    :handleCopy="fx.handleCopy"
+                    :onSaveLocal="props.onSaveLocal"
+                    :onExportDocx="props.onExportDocx"
+                    :onExportPdf="props.onExportPdf"
+                    :onShare="props.onShare"
+                    :onExtractSql="props.onExtractSql"
+                  />
+                </template>
+              </AssistantTimelineView>
               <div class="sr-only" aria-live="polite">
                 {{ !work.working.value && work.displayResponse.value ? work.displayResponse.value : "" }}
               </div>
               <SummaryPanelView
                 :i18n="i18n"
-                :working="work.working.value"
-                :display-response="work.displayResponse.value"
                 :has-diffs="work.hasDiffs.value"
-                :response-text-defined="props.responseText !== undefined"
-                :message-i-d="props.messageID"
-                :response-part-id="work.responsePartId.value"
                 :message-diffs="work.messageDiffs.value"
                 :store="fx.store"
                 :diff-component="diffComponent"
-                :variant="props.variant"
-                :copied="fx.copied"
-                :feedback="fx.feedback"
-                :set-feedback="fx.setFeedback"
-                :handle-copy="fx.handleCopy"
-                :on-save-local="props.onSaveLocal"
-                :on-export-docx="props.onExportDocx"
-                :on-export-pdf="props.onExportPdf"
-                :on-share="props.onShare"
-                :on-extract-sql="props.onExtractSql"
-                :on-thumbs-up="props.onThumbsUp"
-                :on-thumbs-down="props.onThumbsDown"
-                :show-turn-actions="props.showTurnActions"
                 :show-diffs="props.showDiffs"
               />
             </template>
@@ -117,6 +112,7 @@ import MessageColumnView from "./MessageColumnView.vue"
 import { MessageModel } from "./MessageModel"
 import { PartUtils } from "./PartUtils"
 import { PendingModel } from "./PendingModel"
+import ChatActionsView from "./ChatActionsView.vue"
 import SummaryPanelView from "./SummaryPanelView.vue"
 import { WorkingModel } from "./WorkingModel"
 import type { ViewProps } from "./ViewProps"

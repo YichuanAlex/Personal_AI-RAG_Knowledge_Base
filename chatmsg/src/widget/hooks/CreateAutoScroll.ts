@@ -33,6 +33,9 @@ export const CreateAutoScroll = {
     const threshold = options.bottomThreshold ?? 10
     const overflowAnchor = options.overflowAnchor ?? "dynamic"
     let lastKnownScrollTop = 0
+    let lastLayoutScrollHeight = 0
+    let lastLayoutClientHeight = 0
+    let lastFollowScrollHeight = 0
     const userScrollMinDelta = 3
 
     const active = () => options.working() || settling
@@ -59,9 +62,24 @@ export const CreateAutoScroll = {
     const scrollToBottomNow = () => {
       const el = scroll
       if (!el) return
-      ProgrammaticScrollMark.scrollToBottom(el)
+      const scrollHeight = el.scrollHeight
+      if (
+        scrollHeight <= lastFollowScrollHeight
+        && ProgrammaticScrollMark.isAtBottom(el, threshold)
+      ) {
+        return
+      }
+      ProgrammaticScrollMark.scrollToBottom(el, 2)
+      lastFollowScrollHeight = scrollHeight
       lastKnownScrollTop = el.scrollTop
-      ProgrammaticScrollMark.pinParentIfNearBottom(el, threshold * 4)
+      lastLayoutScrollHeight = scrollHeight
+      lastLayoutClientHeight = el.clientHeight
+    }
+
+    const followIfNeeded = () => {
+      if (userScrolled.value) return
+      if (!active()) return
+      scrollToBottomNow()
     }
 
     const scrollToBottom = (force: boolean) => {
@@ -85,19 +103,22 @@ export const CreateAutoScroll = {
       options.onUserInteracted?.()
     }
 
+    /** 嵌套 [data-scrollable] 是否仍能在滚轮方向上消费手势（避免过程视口/表格内滚动误暂停主区贴底） */
+    const nestedScrollConsumesWheel = (target: Element | undefined, root: HTMLElement, deltaY: number) => {
+      const nested = target?.closest("[data-scrollable]")
+      if (!nested || nested === root || !(nested instanceof HTMLElement)) return false
+      const max = nested.scrollHeight - nested.clientHeight
+      if (max <= 1) return false
+      if (deltaY < 0) return nested.scrollTop > 0
+      return max - nested.scrollTop > 1
+    }
+
     const handleWheel = (e: WheelEvent) => {
-      if (e.deltaY >= 0) return
       const el = scroll
       const target = e.target instanceof Element ? e.target : undefined
+      if (el && nestedScrollConsumesWheel(target, el, e.deltaY)) return
+      if (e.deltaY >= 0) return
       if (el && overflowScrollCanMoveUp(target, el)) return
-      const nested = target?.closest("[data-scrollable]")
-      // 嵌套滚动区（过程视口、代码块等）仍可内部滚动时，不暂停主区贴底
-      if (el && nested && nested !== el) {
-        if (nested instanceof HTMLElement) {
-          const max = nested.scrollHeight - nested.clientHeight
-          if (max > 1 && nested.scrollTop > 0) return
-        }
-      }
       stop()
     }
 
@@ -106,22 +127,36 @@ export const CreateAutoScroll = {
       if (!el) return
       const currentTop = el.scrollTop
       const delta = currentTop - lastKnownScrollTop
+      const scrollHeight = el.scrollHeight
+      const clientHeight = el.clientHeight
+      const layoutOnly =
+        scrollHeight === lastLayoutScrollHeight && clientHeight !== lastLayoutClientHeight
       lastKnownScrollTop = currentTop
+      lastLayoutScrollHeight = scrollHeight
+      lastLayoutClientHeight = clientHeight
       if (!canScroll(el)) {
         if (userScrolled.value) userScrolled.value = false
         return
       }
-      if (distanceFromBottom(el) < threshold) {
-        if (userScrolled.value) userScrolled.value = false
+      if (ProgrammaticScrollMark.isMarked(el, { threshold })) {
         return
       }
-      // 用户明确向上滚：立即暂停贴底，避免被 ProgrammaticScrollMark 误判后拉回底部
+      // 待办 dock / 输入区高度变化会改变 clientHeight，不应误判为「回到底部」或触发 pause
+      if (layoutOnly) {
+        return
+      }
+      const atBottom = distanceFromBottom(el) < threshold
+      if (atBottom) {
+        if (userScrolled.value && delta > userScrollMinDelta) {
+          userScrolled.value = false
+        }
+        return
+      }
       if (delta < -userScrollMinDelta) {
         stop()
         return
       }
-      if (!userScrolled.value && ProgrammaticScrollMark.isMarked(el, { threshold })) {
-        scrollToBottom(false)
+      if (delta > userScrollMinDelta) {
         return
       }
       if (Math.abs(delta) >= userScrollMinDelta) {
@@ -149,32 +184,46 @@ export const CreateAutoScroll = {
         el.style.overflowAnchor = "auto"
         return
       }
-      // "dynamic" mode
-      el.style.overflowAnchor = userScrolled.value ? "auto" : "none"
+      // dynamic：贴底跟随时交给浏览器锚定；用户上滚后关闭，避免上方插入内容时跳动
+      el.style.overflowAnchor = userScrolled.value ? "none" : "auto"
     }
+
+    let contentScrollRaf: number | undefined
 
     const setupContentObservers = () => {
       resizeObserver?.disconnect()
       mutationObserver?.disconnect()
+      if (contentScrollRaf !== undefined) {
+        cancelAnimationFrame(contentScrollRaf)
+        contentScrollRaf = undefined
+      }
       if (!content) return
       const onContentChange = () => {
         const el = scroll
         if (el && !canScroll(el)) {
           if (userScrolled.value) userScrolled.value = false
+          lastFollowScrollHeight = 0
           return
         }
         if (!active()) return
         if (userScrolled.value) return
+        if (el && ProgrammaticScrollMark.isAtBottom(el, threshold)) {
+          lastFollowScrollHeight = el.scrollHeight
+          return
+        }
         scrollToBottomNow()
       }
-      resizeObserver = new ResizeObserver(() => {
-        requestAnimationFrame(onContentChange)
-      })
+      const scheduleContentScroll = () => {
+        if (contentScrollRaf !== undefined) return
+        contentScrollRaf = requestAnimationFrame(() => {
+          contentScrollRaf = undefined
+          onContentChange()
+        })
+      }
+      resizeObserver = new ResizeObserver(scheduleContentScroll)
       resizeObserver.observe(content)
       if (typeof MutationObserver !== "undefined") {
-        mutationObserver = new MutationObserver(() => {
-          requestAnimationFrame(onContentChange)
-        })
+        mutationObserver = new MutationObserver(scheduleContentScroll)
         mutationObserver.observe(content, { childList: true, subtree: true, characterData: true })
       }
     }
@@ -195,14 +244,16 @@ export const CreateAutoScroll = {
     })
 
     // Watch userScrolled to update overflow-anchor on scrollRef
-    watch(userScrolled, () => {
+    watch(userScrolled, (scrolled) => {
       const el = scroll
       if (!el) return
+      if (scrolled) lastFollowScrollHeight = 0
       updateOverflowAnchor(el)
     })
 
     onScopeDispose(() => {
       if (settleTimer) clearTimeout(settleTimer)
+      if (contentScrollRaf !== undefined) cancelAnimationFrame(contentScrollRaf)
       resizeObserver?.disconnect()
       mutationObserver?.disconnect()
       if (wheelCleanup) wheelCleanup()
@@ -217,6 +268,8 @@ export const CreateAutoScroll = {
         scroll = el
         if (!el) return
         lastKnownScrollTop = el.scrollTop
+        lastLayoutScrollHeight = el.scrollHeight
+        lastLayoutClientHeight = el.clientHeight
         updateOverflowAnchor(el)
         el.addEventListener("wheel", handleWheel, { passive: true })
         wheelCleanup = () => el.removeEventListener("wheel", handleWheel)
@@ -234,6 +287,7 @@ export const CreateAutoScroll = {
       },
       scrollToBottom: () => scrollToBottom(false),
       forceScrollToBottom: () => scrollToBottom(true),
+      followIfNeeded,
       userScrolled: () => userScrolled.value,
     }
   },

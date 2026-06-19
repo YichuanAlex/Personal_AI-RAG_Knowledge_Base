@@ -1,3 +1,5 @@
+import { getAgentrtHttpPrefix } from "../../session/AgentrtHttp"
+
 /** 构造 AgentRT 后端基路径 */
 export const BackendUrl = {
   fromWindow(): string {
@@ -7,12 +9,12 @@ export const BackendUrl = {
   join(base: string, path: string): string {
     return `${base.replace(/\/$/, "")}/${path.replace(/^\//, "")}`
   },
-  /** HTTP API 基址（占位：与主站 BackendUrl 对齐时可由宿主覆盖） */
+  /** HTTP API 基址：优先 window 注入，否则与 AgentrtHttp 前缀一致 */
   getHttpApiBase(): string {
     if (typeof window !== "undefined" && (window as unknown as { __HTTP_API_BASE__?: string }).__HTTP_API_BASE__) {
       return (window as unknown as { __HTTP_API_BASE__: string }).__HTTP_API_BASE__
     }
-    return ""
+    return getAgentrtHttpPrefix()
   },
   getBackendUrl(): string {
     if (typeof window === "undefined") return ""

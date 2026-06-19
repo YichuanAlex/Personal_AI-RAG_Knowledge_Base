@@ -274,6 +274,10 @@
       font-size: 15px;
     }
 
+    [data-component="markdown-table"][data-table-mode="compact"] {
+      margin: 0.5rem 0;
+    }
+
     &[data-fade="true"] > * {
       animation: fadeUp 0.4s ease-out forwards;
       opacity: 0;
@@ -1124,6 +1128,25 @@
     margin-top: 0px;
   }
 
+  /* 最终回复正文：统一字号行高，与过程区拉开层次 */
+  [data-slot="session-turn-response"] [data-component="markdown"] {
+    color: var(--text-base);
+    font-size: var(--font-size-base);
+    line-height: 1.6;
+  }
+
+  [data-slot="session-turn-response"] [data-component="markdown"] p {
+    margin-bottom: 0.625rem;
+  }
+
+  [data-slot="session-turn-response"] [data-component="markdown"] > *:last-child {
+    margin-bottom: 0;
+  }
+
+  [data-slot="session-turn-response"] [data-component="markdown-table"] {
+    margin: 0.75rem 0;
+  }
+
   /* ========== 图标：纯平面 16px，无装饰 ========== */
 
   [data-slot="reasoning-card-icon"],
@@ -1210,33 +1233,37 @@
     letter-spacing: -0.2px;
   }
 
-  /* 操作图标栏 */
+  /* 操作图标栏：回答结束后常显（显隐由 TurnView → AssistantTimelineView #turn-actions 控制） */
   [data-slot="session-turn-actions"] {
     display: flex;
     align-items: center;
     gap: 2px;
-    padding-top: 6px;
     flex-wrap: wrap;
-    opacity: 0;
-    transform: translateY(4px);
-    transition: opacity 0.2s ease, transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    opacity: 1;
+    transform: translateY(0);
 
     [data-component="icon-button"] {
       width: 28px;
       height: 28px;
+      border: none;
+      box-shadow: none;
       border-radius: 6px;
       color: var(--text-weak);
-      transition: color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
+      transition: color 0.15s ease, background-color 0.15s ease;
 
       &:hover {
         color: var(--text-base);
         background-color: var(--surface-base-hover);
-        transform: scale(1.1);
       }
 
       [data-component="icon"] {
         width: 16px;
         height: 16px;
+      }
+
+      [data-component="icon"][data-icon-tone="file"] {
+        width: 22px;
+        height: 22px;
       }
     }
 
@@ -1244,12 +1271,6 @@
     [data-component="icon-button"][data-active="true"] {
       color: var(--text-interactive-base);
     }
-  }
-
-  [data-slot="session-turn-response-section"]:hover [data-slot="session-turn-actions"],
-  [data-slot="session-turn-summary-section"]:hover [data-slot="session-turn-actions"] {
-    opacity: 1;
-    transform: translateY(0);
   }
 
   /* sticky 区域在 chat 模式下去掉默认渐变遮罩 */
@@ -1309,6 +1330,16 @@
   [data-slot="context-tool-group-content"] {
     padding: 4px 10px 8px;
     border-top: 1px solid var(--border-weaker-base);
+  }
+
+  /* inline 紧凑失败行：hover 底色由 process-tool-error-row 统一控制（见文件后部全局规则） */
+  [data-slot="session-turn-timeline"] [data-component="tool-part-wrapper"][data-process-part-error] {
+    min-width: 0;
+  }
+
+  [data-slot="process-tool-error-row"] [data-component="basic-tool"] .basic-tool-trigger:hover {
+    background-color: transparent;
+    color: var(--text-base);
   }
 
   /* BasicTool chevron */
@@ -1523,9 +1554,10 @@
   --turn-process-panel-auto-collapse-fade-duration: 0.22s;
   --turn-process-panel-collapse-ease: cubic-bezier(0.4, 0, 0.2, 1);
   --turn-process-panel-auto-collapse-ease: cubic-bezier(0.33, 1, 0.38, 1);
+  --turn-process-transition-enter-duration: 0.42s;
   /* 高级灰：浅底色区分层次，无外边框 */
   --turn-process-surface: #f9f9fb;
-  --turn-process-surface-body: #f6f6f8;
+  --turn-process-surface-body: #f9f9fb;
   --turn-process-header: #f2f2f4;
   --turn-process-header-hover: #ebebed;
   --turn-process-border: transparent;
@@ -1535,6 +1567,7 @@
   --turn-process-text-primary: #3f3f46;
   --turn-process-text-secondary: #71717a;
   --turn-process-text-tertiary: #a1a1aa;
+  --turn-process-tool-text: #3f3f46;
   --turn-process-dot-active: #52525b;
   --turn-process-dot-idle: #d4d4d8;
   --turn-process-icon: #a1a1aa;
@@ -1553,7 +1586,7 @@
 @media (prefers-color-scheme: dark) {
   [data-component="turn-process-viewport"] {
     --turn-process-surface: #2c2c2f;
-    --turn-process-surface-body: #262629;
+    --turn-process-surface-body: #2c2c2f;
     --turn-process-header: #343438;
     --turn-process-header-hover: #3c3c40;
     --turn-process-border: transparent;
@@ -1563,6 +1596,7 @@
     --turn-process-text-primary: #e4e4e7;
     --turn-process-text-secondary: #a1a1aa;
     --turn-process-text-tertiary: #71717a;
+    --turn-process-tool-text: #d4d4d8;
     --turn-process-dot-active: #a1a1aa;
     --turn-process-dot-idle: #52525b;
     --turn-process-icon: #71717a;
@@ -1574,91 +1608,153 @@
   }
 }
 
-[data-slot="turn-process-viewport-scroll"] [data-component="mcp-tool-group"][data-has-error],
-[data-slot="turn-process-viewport-scroll"] [data-component="context-tool-group"][data-has-error],
-[data-slot="turn-process-viewport-scroll"] [data-process-part-error] {
+:is([data-slot="turn-process-viewport-scroll"], [data-slot="session-turn-timeline"])
+  [data-component="mcp-tool-group"][data-has-error],
+:is([data-slot="turn-process-viewport-scroll"], [data-slot="session-turn-timeline"])
+  [data-component="context-tool-group"][data-has-error],
+:is([data-slot="turn-process-viewport-scroll"], [data-slot="session-turn-timeline"])
+  [data-process-part-error] {
   position: relative;
-}
-
-[data-slot="turn-process-viewport-scroll"] [data-slot="process-tool-group-row"],
-[data-slot="turn-process-viewport-scroll"] [data-slot="process-tool-error-anchor"] {
-  position: relative;
-  width: 100%;
 }
 
 [data-slot="turn-process-viewport-scroll"] [data-slot="process-tool-group-row"] {
+  position: relative;
   display: flex;
   align-items: stretch;
+  width: 100%;
   min-height: 28px;
 }
 
-/* 过程区失败行：与成功同款工具行 + 右侧错误圆点（仅悬停圆点 1.2s 出气泡） */
-[data-slot="turn-process-viewport-scroll"] [data-slot="process-tool-error-row"] {
+[data-slot="process-tool-error-anchor"] {
+  position: relative;
+}
+
+[data-slot="process-tool-error-anchor"]:has([data-component="tool-error-card"]) {
+  width: 100%;
+}
+
+/* 过程视口 / inline 时间线共用：紧凑失败行 + 右侧错误圆点（悬停圆点 1.2s 出气泡） */
+[data-slot="process-tool-error-row"] {
+  --process-tool-error-row-hover: var(--turn-process-header-hover, var(--surface-base-hover, #ebebed));
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 0;
   width: 100%;
   min-width: 0;
   min-height: 28px;
+  padding: 0;
+  box-sizing: border-box;
   border-radius: 4px;
   transition: background-color 0.15s ease;
 }
 
-[data-slot="turn-process-viewport-scroll"] [data-slot="process-tool-error-row"]:hover {
-  background-color: var(--turn-process-header-hover, #ebebed);
+[data-slot="process-tool-error-row"]:is(:hover, :focus-within) {
+  background-color: var(--process-tool-error-row-hover);
 }
 
-[data-slot="turn-process-viewport-scroll"] [data-slot="process-tool-error-row"]:hover [data-component="basic-tool"] .basic-tool-trigger {
+[data-slot="process-tool-error-row"] [data-component="basic-tool"].basic-tool-root {
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  margin: 0 !important;
+  box-shadow: none;
+  overflow: visible;
+  width: 100%;
+}
+
+[data-component="session-turn"] [data-slot="process-tool-error-row"] [data-component="basic-tool"].basic-tool-root {
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+}
+
+[data-slot="process-tool-error-row"] [data-component="basic-tool"] .basic-tool-trigger,
+[data-slot="process-tool-error-row"] [data-component="basic-tool"] .basic-tool-trigger:hover,
+[data-slot="process-tool-error-row"]:is(:hover, :focus-within) [data-component="basic-tool"] .basic-tool-trigger,
+[data-component="session-turn"] [data-slot="process-tool-error-row"] [data-component="basic-tool"] .basic-tool-trigger {
+  display: flex;
+  align-items: center;
+  min-height: 28px;
+  width: 100%;
+  padding: 0;
+  border: none;
+  outline: none;
+  box-shadow: none;
   background-color: transparent;
-  color: var(--turn-process-text-primary, #3f3f46);
+  color: var(--turn-process-text-primary, var(--text-base, #3f3f46));
 }
 
-[data-slot="turn-process-viewport-scroll"] [data-slot="process-tool-error-row"] [data-component="basic-tool"] .basic-tool-trigger:hover {
-  background-color: transparent;
-  color: var(--turn-process-text-primary, #3f3f46);
+[data-slot="process-tool-error-row"] [data-component="basic-tool"] .basic-tool-trigger:focus,
+[data-slot="process-tool-error-row"] [data-component="basic-tool"] .basic-tool-trigger:focus-visible {
+  outline: none;
+  box-shadow: none;
 }
 
-[data-slot="turn-process-viewport-scroll"] [data-slot="process-tool-error-row"] [data-component="basic-tool"] .basic-tool-trigger {
-  background-color: transparent;
+[data-slot="process-tool-error-row"] [data-slot="basic-tool-tool-trigger-content"] {
+  gap: 8px;
+  width: 100%;
 }
 
-[data-slot="turn-process-viewport-scroll"] [data-slot="process-tool-error-row-tool"] {
+[data-slot="process-tool-error-row"] [data-component="tool-trigger"] {
+  gap: 8px;
+  justify-content: flex-start;
+}
+
+[data-slot="process-tool-error-row"] [data-slot="basic-tool-tool-info-structured"] {
+  align-items: center !important;
+}
+
+[data-slot="process-tool-error-row-tool"] {
   flex: 1 1 auto;
   min-width: 0;
   overflow: hidden;
+  display: flex;
+  align-items: center;
 }
 
-[data-slot="turn-process-viewport-scroll"] [data-slot="process-tool-error-row-tool"] [data-component="basic-tool"] {
+[data-slot="process-tool-error-row-tool"] [data-component="basic-tool"] {
   min-width: 0;
   max-width: 100%;
+  width: 100%;
 }
 
-[data-slot="turn-process-viewport-scroll"] [data-slot="process-tool-error-row"] [data-slot="process-tool-error-anchor"] {
+[data-slot="process-tool-error-row"] [data-slot="process-tool-error-anchor"] {
+  position: relative;
   flex: 0 0 auto;
   align-self: center;
-  width: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  z-index: 2;
 }
 
-[data-slot="turn-process-viewport-scroll"] [data-slot="tool-error-inline-dot"] {
+[data-slot="tool-error-inline-dot"] {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
   margin: 0;
-  padding: 6px;
+  padding: 0;
+  width: 28px;
+  height: 28px;
   border: none;
   background: transparent;
   cursor: help;
   line-height: 0;
 }
 
-[data-slot="turn-process-viewport-scroll"] [data-slot="tool-error-inline-dot-visual"] {
+[data-slot="tool-error-inline-dot-visual"] {
   display: block;
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--turn-process-error-accent, #dc2626);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--turn-process-error-accent, #dc2626) 18%, transparent);
+  background-color: var(--turn-process-error-accent, #dc2626);
+  box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.18);
 }
 
 [data-slot="turn-process-viewport-scroll"] [data-slot="context-tool-group-content"] [data-component="tool-part-wrapper"],
@@ -1677,15 +1773,18 @@
 }
 
 /* 多条失败行：行间细分隔 */
-[data-slot="turn-process-viewport-scroll"] [data-slot="context-tool-group-content"] [data-component="tool-part-wrapper"][data-process-part-error],
-[data-slot="turn-process-viewport-scroll"] [data-slot="mcp-tool-group-content"] [data-component="tool-part-wrapper"][data-process-part-error] {
+:is([data-slot="turn-process-viewport-scroll"], [data-slot="session-turn-timeline"])
+  [data-slot="context-tool-group-content"] [data-component="tool-part-wrapper"][data-process-part-error],
+:is([data-slot="turn-process-viewport-scroll"], [data-slot="session-turn-timeline"])
+  [data-slot="mcp-tool-group-content"] [data-component="tool-part-wrapper"][data-process-part-error] {
   padding: 1px 0;
 }
 
-[data-slot="turn-process-viewport-scroll"] [data-slot="context-tool-group-content"] [data-component="tool-part-wrapper"][data-process-part-error] + [data-component="tool-part-wrapper"][data-process-part-error],
-[data-slot="turn-process-viewport-scroll"] [data-slot="mcp-tool-group-content"] [data-component="tool-part-wrapper"][data-process-part-error] + [data-component="tool-part-wrapper"][data-process-part-error] {
+:is([data-slot="turn-process-viewport-scroll"], [data-slot="session-turn-timeline"])
+  [data-slot="context-tool-group-content"] [data-component="tool-part-wrapper"][data-process-part-error] + [data-component="tool-part-wrapper"][data-process-part-error],
+:is([data-slot="turn-process-viewport-scroll"], [data-slot="session-turn-timeline"])
+  [data-slot="mcp-tool-group-content"] [data-component="tool-part-wrapper"][data-process-part-error] + [data-component="tool-part-wrapper"][data-process-part-error] {
   margin-top: 0 !important;
-  padding-top: 5px;
   border-top: 1px solid color-mix(in srgb, var(--border-weaker-base) 68%, transparent);
 }
 
@@ -1966,7 +2065,7 @@
 
 [data-component="turn-process-viewport"] [data-slot="turn-process-panel-body-shell"] {
   display: grid;
-  grid-template-rows: 1fr;
+  grid-template-rows: minmax(0, auto);
   transition: grid-template-rows var(--turn-process-panel-expand-duration) var(--turn-process-panel-expand-ease);
 }
 
@@ -2010,14 +2109,20 @@
 
 [data-component="turn-process-viewport"] [data-slot="turn-process-panel-body"] {
   background: var(--turn-process-surface-body);
+  min-height: 0;
+  overflow: hidden;
 }
 
 [data-slot="turn-process-viewport-scroll"] {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: 6px 10px 8px;
+  padding: 6px 10px 12px;
   scrollbar-width: thin;
+  min-height: 0;
+  box-sizing: border-box;
+  overflow-anchor: none;
+  scroll-padding-bottom: 6px;
 }
 
 [data-slot="turn-process-viewport-scroll"]:empty {
@@ -2026,7 +2131,7 @@
   min-height: 0;
 }
 
-/* 流式贴底：默认限高 100px；用户展开子项或手动滚动后放宽，便于查看中间步骤 */
+/* 流式贴底：默认最高 100px，内容不足时随内容收缩；用户展开/手动滚动后放宽上限 */
 [data-component="turn-process-viewport"][data-working][data-expanded]:not([data-collapsed]):not([data-user-pinned])
   [data-slot="turn-process-viewport-scroll"] {
   max-height: var(--turn-process-viewport-height, 100px);
@@ -2161,11 +2266,30 @@
 [data-slot="turn-process-viewport-scroll"] [data-slot="reasoning-card-preview"][data-compact] {
   font-size: 11px;
   line-height: 1.4;
+  padding: 0 8px 2px 10px;
+  cursor: pointer;
+  --turn-process-preview-line-height: calc(11px * 1.4);
+  max-height: calc(var(--turn-process-preview-line-height) * 5 + 6px);
+  overflow: hidden;
+  flex-shrink: 0;
 }
 
 [data-slot="turn-process-viewport-scroll"] [data-slot="reasoning-preview-line"] {
   font-size: 11px;
   line-height: 1.4;
+  display: block;
+  min-height: var(--turn-process-preview-line-height, calc(11px * 1.4));
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex-shrink: 0;
+  opacity: 1;
+  color: var(--turn-process-tool-text, var(--turn-process-text-primary));
+}
+
+[data-slot="turn-process-viewport-scroll"] [data-slot="reasoning-preview-line"]:empty {
+  display: none;
+  min-height: 0;
 }
 
 /* 过程区内 reasoning 行去掉单独卡片底，避免与视口毛玻璃双层叠加 */
@@ -2258,15 +2382,29 @@
   }
 }
 
+[data-slot="turn-process-viewport-scroll"] [data-slot="mcp-tool-group-summary-text"],
+[data-slot="turn-process-viewport-scroll"] [data-slot="context-tool-group-summary-text"],
+[data-slot="turn-process-viewport-scroll"] [data-slot="basic-tool-tool-title"],
+[data-slot="turn-process-viewport-scroll"] [data-slot="turn-activity-band-text"],
+[data-slot="turn-process-viewport-scroll"] [data-slot="write-file-activity-title"],
+[data-slot="turn-process-viewport-scroll"] [data-slot="reasoning-card-title"] {
+  color: var(--turn-process-tool-text, var(--turn-process-text-primary));
+}
+
+[data-slot="turn-process-viewport-scroll"] [data-component="mcp-tool-group"]:not([data-busy]) [data-slot="mcp-tool-group-trigger"],
+[data-slot="turn-process-viewport-scroll"] [data-component="context-tool-group"]:not([data-busy]) [data-slot="context-tool-group-trigger"] {
+  color: var(--turn-process-tool-text, var(--turn-process-text-primary));
+}
+
 /* 扫光结束后必须重置 text-fill，否则 WebKit 下摘要文字会收成不可见的细线 */
 [data-slot="turn-process-viewport-scroll"] [data-slot="context-tool-group-summary-text"]:not([data-shimmer]),
 [data-slot="turn-process-viewport-scroll"] [data-slot="mcp-tool-group-summary-text"]:not([data-shimmer]),
 [data-slot="turn-process-viewport-scroll"] [data-slot="write-file-activity-title"]:not([data-shimmer]),
 [data-slot="turn-process-viewport-scroll"] [data-slot="basic-tool-tool-trigger-content"]:not([data-shimmer]) [data-slot="basic-tool-tool-title"],
-[data-slot="turn-process-viewport-scroll"] [data-slot="basic-tool-tool-trigger-content"]:not([data-shimmer]) [data-slot="basic-tool-tool-subtitle"] {
+[data-slot="turn-process-viewport-scroll"] [data-slot="reasoning-card-title"]:not([data-shimmer]) {
   display: inline-block;
   max-width: 100%;
-  color: var(--turn-process-text-secondary);
+  color: var(--turn-process-tool-text, var(--turn-process-text-primary));
   -webkit-text-fill-color: currentColor;
   background: none;
   background-image: none;
@@ -2274,9 +2412,13 @@
   font-weight: 400;
 }
 
-[data-slot="turn-process-viewport-scroll"] [data-component="mcp-tool-group"]:not([data-busy]) [data-slot="mcp-tool-group-trigger"],
-[data-slot="turn-process-viewport-scroll"] [data-component="context-tool-group"]:not([data-busy]) [data-slot="context-tool-group-trigger"] {
-  color: var(--text-weak);
+[data-slot="turn-process-viewport-scroll"] [data-slot="basic-tool-tool-trigger-content"]:not([data-shimmer]) [data-slot="basic-tool-tool-subtitle"] {
+  color: var(--turn-process-text-secondary);
+}
+
+/* 过程区已有外层滚动裁剪，预览内不再叠底部渐隐（否则会盖住最后一行） */
+[data-slot="turn-process-viewport-scroll"] [data-slot="reasoning-card-preview"]::after {
+  display: none;
 }
 
 [data-slot="turn-process-viewport-scroll"] [data-component="reasoning-card"],
@@ -2287,15 +2429,80 @@
   border: none !important;
   box-shadow: none;
   animation: none !important;
+  flex-shrink: 0;
 }
 
-[data-slot="turn-process-viewport-scroll"] [data-slot="reasoning-card-preview"][data-compact] {
-  padding: 0 8px 6px 10px;
-  cursor: pointer;
+[data-slot="turn-process-viewport-scroll"] > *:last-child {
+  margin-bottom: 2px;
 }
 
-[data-slot="turn-process-viewport-scroll"] [data-slot="reasoning-card-preview"][data-compact]::after {
-  background: linear-gradient(to bottom, transparent, var(--turn-process-surface-body));
+/* 过渡语进入过程区：自下方轻滑入 + 渐显（与面板展开同一曲线，仅首次挂载播放） */
+@keyframes turn-process-transition-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+[data-slot="turn-process-viewport-scroll"] > [data-text-segment="transition"] {
+  animation: turn-process-transition-enter
+    var(--turn-process-transition-enter-duration)
+    var(--turn-process-panel-expand-ease)
+    both;
+  padding: 2px 10px;
+  min-height: 28px;
+  box-sizing: border-box;
+}
+
+[data-slot="turn-process-viewport-scroll"] > [data-text-segment="transition"] [data-slot="text-part-body"] {
+  margin-top: 0;
+  padding: 0;
+  border-left: none;
+  width: 100%;
+}
+
+[data-slot="turn-process-viewport-scroll"] > [data-text-segment="transition"] [data-slot="text-part-copy-wrapper"] {
+  display: none;
+}
+
+[data-slot="turn-process-viewport-scroll"] > [data-text-segment="transition"] [data-component="markdown"] {
+  margin-top: 0 !important;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 1.35;
+  color: var(--turn-process-text-secondary);
+}
+
+[data-slot="turn-process-viewport-scroll"] > [data-text-segment="transition"] [data-component="markdown"] p,
+[data-slot="turn-process-viewport-scroll"] > [data-text-segment="transition"] [data-component="markdown"] li,
+[data-slot="turn-process-viewport-scroll"] > [data-text-segment="transition"] [data-component="markdown"] span {
+  margin: 0;
+  font-size: inherit;
+  font-style: normal;
+  font-weight: inherit;
+  line-height: inherit;
+  color: inherit;
+}
+
+[data-slot="turn-process-viewport-scroll"] > [data-text-segment="transition"] [data-component="markdown"] p + p {
+  margin-top: 4px;
+}
+
+[data-slot="turn-process-viewport-scroll"] > [data-text-segment="transition"] [data-component="markdown"] strong {
+  font-weight: 500;
+  color: var(--turn-process-text-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="turn-process-viewport-scroll"] > [data-text-segment="transition"] {
+    animation: none;
+  }
 }
 
 /* 展开推理详情：TDesign 左侧引导线 */
@@ -2788,7 +2995,51 @@
   font-weight: 600;
 }
 
-[data-slot="session-turn-response"] + [data-slot="session-turn-interaction"],
+[data-slot="session-turn-response"] + [data-slot="session-turn-response-section"] {
+  margin-top: 4px;
+}
+
+[data-slot="session-turn-response-section"] [data-slot="session-turn-actions"] [data-component="icon-button"] {
+  min-width: 28px;
+  min-height: 28px;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  border: none;
+  box-shadow: none;
+  background: transparent;
+  color: var(--text-weak);
+  cursor: pointer;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+[data-slot="session-turn-response-section"] [data-slot="session-turn-actions"] [data-component="icon-button"]:hover {
+  color: var(--text-base);
+  background-color: var(--surface-base-hover);
+  transform: none;
+}
+
+[data-slot="session-turn-actions"] [data-icon-tone="file"] {
+  border-radius: 4px;
+  box-shadow: none;
+}
+
+[data-slot="session-turn-actions"] [data-component="icon-button"] [data-icon-tone="file"] {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+}
+
+[data-slot="session-turn-actions"] [data-icon-tone="file"] [data-slot="icon-svg"] {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+[data-slot="session-turn-response-section"] [data-slot="session-turn-actions"] [data-component="icon-button"]:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--color-primary, #0052d9) 40%, transparent);
+  outline-offset: 1px;
+}
 [data-slot="session-turn-response"] + [data-component="turn-action-viewport"] {
   margin-top: 12px;
 }

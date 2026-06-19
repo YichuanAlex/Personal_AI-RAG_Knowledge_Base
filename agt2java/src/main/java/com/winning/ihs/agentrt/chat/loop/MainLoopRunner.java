@@ -137,6 +137,12 @@ public class MainLoopRunner {
             stateEntry.notifyAll();
         }
         SessionStateTracker.INSTANCE.finish(sessionId);
+        promptStates.remove(sessionId);
+        // 发射 session.end 事件，触发 SessionLifecycleManager 统一清理所有会话级状态
+        Map<String, Object> endProps = new LinkedHashMap<>();
+        endProps.put("sessionID", sessionId);
+        GlobalBus.emit("session.end", new Bus.GlobalBusEventPayload(null,
+                new Bus.EventPayload("session.end", endProps)));
         if (!errored) {
             Map<String, Object> completeProps = new LinkedHashMap<>();
             completeProps.put("sessionID", sessionId);

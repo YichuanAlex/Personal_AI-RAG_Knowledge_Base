@@ -12,6 +12,7 @@
 @import "./icon.css" layer(components);
 @import "./icon-button.css" layer(components);
 @import "./button.css" layer(components);
+@import "../../../widget/dialog/dialog.css" layer(components);
 @import "./tooltip.css" layer(components);
 @import "./spinner.css" layer(components);
 @import "./code.css" layer(components);
@@ -24,3 +25,4 @@
 @import "../../../msgpart/entry/message-part.css" layer(components);
 @import "../../../review/session-review.css" layer(components);
 @import "../../../sesturn/session-turn.css" layer(components);
+@import "../../../prompt/prompt-footer-dropdown.css" layer(components);

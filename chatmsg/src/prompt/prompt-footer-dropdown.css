@@ -1,0 +1,46 @@
+/* 底栏下拉面板：展开/收起动画 */
+.prompt-footer-dropdown-anchor {
+  position: fixed;
+  z-index: 9999;
+  transform-origin: bottom left;
+}
+
+.prompt-footer-dropdown-enter-active {
+  transition:
+    opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.prompt-footer-dropdown-leave-active {
+  transition:
+    opacity 0.14s ease,
+    transform 0.14s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.prompt-footer-dropdown-enter-from,
+.prompt-footer-dropdown-leave-to {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+.prompt-footer-dropdown-enter-to,
+.prompt-footer-dropdown-leave-from {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.prompt-footer-dropdown-anchor .session-dropdown-menu {
+  width: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prompt-footer-dropdown-enter-active,
+  .prompt-footer-dropdown-leave-active {
+    transition-duration: 0.01ms;
+  }
+
+  .prompt-footer-dropdown-enter-from,
+  .prompt-footer-dropdown-leave-to {
+    transform: none;
+  }
+}

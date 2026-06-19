@@ -34,7 +34,7 @@
         :show-title-bar="true"
         :show-content-area="true"
         :show-prompt-bar="true"
-        :show-turn-actions="false"
+        :show-turn-actions="true"
         show-skill-picker
         show-connector-picker
         show-datasource-picker

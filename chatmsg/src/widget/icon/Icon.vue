@@ -3,8 +3,26 @@ import { computed } from "vue"
 
 const props = defineProps<{ name: string; size?: "small" | "normal" | "medium" | "large"; class?: string }>()
 
-const icons: Record<string, string> = {
-  "align-right": `<path d="M12.292 6.04167L16.2503 9.99998L12.292 13.9583M2.91699 9.99998H15.6253M17.0837 3.75V16.25" stroke="currentColor" stroke-linecap="square"/>`,
+/** 文件类图标：浅灰文档底 + 彩色字母（与 PDF 导出按钮一致） */
+const FILE_DOC_SHELL =
+  "M854.6 288.6L639.4 73.4c-6-6-14.1-9.4-22.6-9.4H192c-17.7 0-32 14.3-32 32v832c0 17.7 14.3 32 32 32h640c17.7 0 32-14.3 32-32V311.3c0-8.5-3.4-16.7-9.4-22.7zM602 137.8L790.2 326H602V137.8zM792 888H232V136h302v216a42 42 0 0042 42h216v494z"
+const FILE_PAGE_FILL = "#F0F0F0"
+const FILE_PDF_LETTER = "#FF4D4F"
+const FILE_WORD_LETTER = "#2B579A"
+const FILE_MD_LETTER = "#595959"
+
+function fileTypeIcon(letterPath: string, letterColor: string) {
+  return `<path fill="${FILE_PAGE_FILL}" d="${FILE_DOC_SHELL}"/><path fill="${letterColor}" d="${letterPath}"/>`
+}
+
+const FILE_PDF_LETTERS =
+  "M424 476c-4.4 0-8 3.6-8 8v276c0 4.4 3.6 8 8 8h32.5c4.4 0 8-3.6 8-8v-95.5h63.3c59.4 0 96.2-38.9 96.2-94.1 0-54.5-36.3-94.3-96-94.3H424zm150.6 94.3c0 43.4-26.5 54.3-71.2 54.3h-38.9V516.2h56.2c33.8 0 53.9 19.7 53.9 54.1z"
+const FILE_WORD_LETTERS =
+  "M528.1 472h-32.2c-5.5 0-10.3 3.7-11.6 9.1L434.6 680l-46.1-198.7c-1.3-5.4-6.1-9.3-11.7-9.3h-35.4a12.02 12.02 0 00-11.6 15.1l74.2 276c1.4 5.2 6.2 8.9 11.6 8.9h32c5.4 0 10.2-3.6 11.6-8.9l52.8-197 52.8 197c1.4 5.2 6.2 8.9 11.6 8.9h31.8c5.4 0 10.2-3.6 11.6-8.9l74.4-276a12.04 12.04 0 00-11.6-15.1H647c-5.6 0-10.4 3.9-11.7 9.3l-45.8 199.1-49.8-199.3c-1.3-5.4-6.1-9.1-11.6-9.1z"
+const FILE_MD_LETTERS =
+  "M429 481.2c-1.9-4.4-6.2-7.2-11-7.2h-35c-6.6 0-12 5.4-12 12v272c0 6.6 5.4 12 12 12h27.1c6.6 0 12-5.4 12-12V582.1l66.8 150.2a12 12 0 0011 7.1H524c4.7 0 9-2.8 11-7.1l66.8-150.6V758c0 6.6 5.4 12 12 12H641c6.6 0 12-5.4 12-12V486c0-6.6-5.4-12-12-12h-34.7c-4.8 0-9.1 2.8-11 7.2l-83.1 191-83.2-191z"
+
+const icons: Record<string, string> = {  "align-right": `<path d="M12.292 6.04167L16.2503 9.99998L12.292 13.9583M2.91699 9.99998H15.6253M17.0837 3.75V16.25" stroke="currentColor" stroke-linecap="square"/>`,
   "arrow-up": `<path fill-rule="evenodd" clip-rule="evenodd" d="M9.99991 2.24121L16.0921 8.33343L15.2083 9.21731L10.6249 4.63397V17.5001H9.37492V4.63398L4.7916 9.21731L3.90771 8.33343L9.99991 2.24121Z" fill="currentColor"/>`,
   "arrow-up-line": `<path d="M10 4.58398V17.0846M4.58398 8.33464L10 4.58398L15.4173 8.33464" stroke="currentColor" stroke-width="1.68" stroke-linecap="square" stroke-linejoin="miter"/>`,
   "arrow-left": `<path d="M8.33464 4.58398L2.91797 10.0007L8.33464 15.4173M3.33464 10.0007H17.0846" stroke="currentColor" stroke-linecap="square"/>`,
@@ -41,8 +59,14 @@ const icons: Record<string, string> = {
   "thumbs-up": `<path d="M6.25 9.16667H3.33333C2.8731 9.16667 2.5 9.53976 2.5 10V16.6667C2.5 17.1269 2.8731 17.5 3.33333 17.5H6.25M6.25 9.16667V17.5M6.25 9.16667L9.16667 2.5C9.86304 2.5 10.5309 2.77674 11.0232 3.26874C11.5155 3.76089 11.7917 4.42899 11.7917 5.125V7.5H15.9583C16.1902 7.49737 16.4198 7.5448 16.6306 7.63887C16.8414 7.73293 17.0283 7.87133 17.1778 8.04426C17.3274 8.21719 17.4362 8.42046 17.4963 8.63945C17.5564 8.85843 17.5665 9.08795 17.5258 9.31117L16.4425 15.9778C16.3742 16.3575 16.1753 16.7003 15.879 16.9462C15.5828 17.1921 15.2083 17.325 14.8225 17.3233H6.25" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>`,
   "thumbs-down": `<path d="M13.75 10.8333H16.6667C17.1269 10.8333 17.5 10.4602 17.5 10V3.33333C17.5 2.8731 17.1269 2.5 16.6667 2.5H13.75M13.75 10.8333V2.5M13.75 10.8333L10.8333 17.5C10.137 17.5 9.46905 17.2233 8.97676 16.7313C8.48461 16.2391 8.20833 15.571 8.20833 14.875V12.5H4.04167C3.80978 12.5026 3.58022 12.4552 3.36941 12.3611C3.15861 12.2671 2.97173 12.1287 2.82222 11.9557C2.67256 11.7828 2.56381 11.5795 2.50369 11.3606C2.44356 11.1416 2.43353 10.912 2.47417 10.6888L3.5575 4.02217C3.62579 3.64249 3.82468 3.29975 4.12097 3.05383C4.41726 2.80791 4.79172 2.67499 5.1775 2.67667H13.75" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>`,
   share: `<path d="M10.0013 12.0846L10.0013 3.33464M13.7513 6.66797L10.0013 2.91797L6.2513 6.66797M17.0846 10.418V17.0846H2.91797V10.418" stroke="currentColor" stroke-linecap="square"/>`,
+  /** 三点连线：分享 */
+  "share-network": `<circle cx="14.167" cy="5.833" r="2" stroke="currentColor"/><circle cx="5.833" cy="10" r="2" stroke="currentColor"/><circle cx="14.167" cy="14.167" r="2" stroke="currentColor"/><path d="M7.583 9.167L12.267 6.733M7.583 10.833L12.267 13.267" stroke="currentColor" stroke-linecap="square"/>`,
+  /** 软盘：保存 */
+  save: `<path d="M3.75 3.75H11.25L16.25 8.75V16.25H3.75V3.75Z" stroke="currentColor" stroke-linecap="square"/><path d="M11.25 3.75V8.75H16.25" stroke="currentColor" stroke-linecap="square"/><path d="M6.25 11.25H13.75V16.25H6.25V11.25Z" stroke="currentColor" stroke-linecap="square"/>`,
   download: `<path d="M13.9583 10.6257L10 14.584L6.04167 10.6257M10 2.08398V13.959M16.25 17.9173H3.75" stroke="currentColor" stroke-linecap="square"/>`,
-  "speech-bubble": `<path d="M18.3334 10.0003C18.3334 5.57324 15.0927 2.91699 10.0001 2.91699C4.90749 2.91699 1.66675 5.57324 1.66675 10.0003C1.66675 11.1497 2.45578 13.1016 2.5771 13.3949C2.5878 13.4207 2.59839 13.4444 2.60802 13.4706C2.69194 13.6996 3.04282 14.9364 1.66675 16.7684C3.5186 17.6538 5.48526 16.1982 5.48526 16.1982C6.84592 16.9202 8.46491 17.0837 10.0001 17.0837C15.0927 17.0837 18.3334 14.4274 18.3334 10.0003Z" stroke="currentColor" stroke-linecap="square"/>`,
+  pdf: fileTypeIcon(FILE_PDF_LETTERS, FILE_PDF_LETTER),
+  word: fileTypeIcon(FILE_WORD_LETTERS, FILE_WORD_LETTER),
+  markdown: fileTypeIcon(FILE_MD_LETTERS, FILE_MD_LETTER),  "speech-bubble": `<path d="M18.3334 10.0003C18.3334 5.57324 15.0927 2.91699 10.0001 2.91699C4.90749 2.91699 1.66675 5.57324 1.66675 10.0003C1.66675 11.1497 2.45578 13.1016 2.5771 13.3949C2.5878 13.4207 2.59839 13.4444 2.60802 13.4706C2.69194 13.6996 3.04282 14.9364 1.66675 16.7684C3.5186 17.6538 5.48526 16.1982 5.48526 16.1982C6.84592 16.9202 8.46491 17.0837 10.0001 17.0837C15.0927 17.0837 18.3334 14.4274 18.3334 10.0003Z" stroke="currentColor" stroke-linecap="square"/>`,
   stop: `<rect x="5.5" y="5.5" width="9" height="9" rx="1" fill="#fff"/>`,
   form: `<path d="M3.75 1.66669H16.25V18.3334H3.75V1.66669Z" stroke="currentColor" stroke-linecap="square"/><path d="M6.66669 5.83331H13.3334M6.66669 9.16669H13.3334M6.66669 12.5H10.8334" stroke="currentColor" stroke-linecap="square"/>`,
   /** 子代理：小机器人（尽量占满 20×20 视口，与其他 stroke 图标视觉一致） */
@@ -58,8 +82,12 @@ const icons: Record<string, string> = {
 const iconViewBoxMap: Record<string, string> = {
   "paper-clip": "0 0 1024 1024",
   mic: "0 0 1024 1024",
+  pdf: "64 64 896 896",
+  word: "64 64 896 896",
+  markdown: "64 64 896 896",
 }
 
+const fileTypeIconNames = new Set(["pdf", "word", "markdown"])
 const sizeMap: Record<string, { w: string; h: string }> = {
   small: { w: "16px", h: "16px" },
   normal: { w: "20px", h: "20px" },
@@ -76,11 +104,10 @@ const svgViewBox = computed(() => iconViewBoxMap[props.name] ?? "0 0 20 20")
 
 <template>
   <div
-  
     :data-component="'icon'"
     :data-size="props.size ?? 'small'"
-    :class="[$props.class]"
-    :style="{ ...sizeStyle, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, aspectRatio: '1/1' }"
+    :data-icon-tone="fileTypeIconNames.has(props.name) ? 'file' : undefined"
+    :class="[$props.class]"    :style="{ ...sizeStyle, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, aspectRatio: '1/1' }"
     aria-hidden="true"
   >
     <svg data-slot="icon-svg" fill="none" :viewBox="svgViewBox" :style="{ width: '100%', height: 'auto' }" v-html="svgContent" />

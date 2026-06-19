@@ -51,6 +51,8 @@ export interface BuildSessionPageDepsOptions {
   transformBeforeSubmit?: (rawText: string) => string | Promise<string>
   /** 将输入框 DOM 序列化为提交用纯文本 */
   serializePromptForSubmit?: (inputEl: HTMLDivElement) => string
+  /** 嵌入场景传入真实 dialog（分享弹窗等）；缺省为 noop */
+  dialog?: import("../widget/dialog/Dialog").DialogApi
 }
 
 /**
@@ -117,7 +119,7 @@ export function buildSessionPageDeps(
     language,
     params,
     navigate: options?.navigate ?? ((path: string) => { window.location.href = path }),
-    dialog: { show: noop as () => void, active: undefined } as unknown as SessionPageDeps["dialog"],
+    dialog: options?.dialog ?? ({ show: noop as () => void, active: false, close: noop } as unknown as SessionPageDeps["dialog"]),
     layout: {
       ready: () => true,
       tabs: tabsFn,

@@ -37,6 +37,8 @@ import { publishA2uiSurfaceStore, publishA2uiResolvedSurfaceIds } from "../share
 import type { PendingInteractItem } from "../session/SessionApi"
 import { buildSessionPageDeps } from "./BuildSessionPageDeps"
 import type { DataStore } from "./BuildSessionPageDeps"
+import { createEmbeddedDialogApi } from "./createEmbeddedDialogApi"
+import EmbeddedDialogHost from "./EmbeddedDialogHost.vue"
 import type { SessionPageViewProps } from "./SessionPageView.types"
 import { MDT_EMBED_PENDING_SESSION_ID } from "./SessionPageView.types"
 import { applyRestAuthBootstrapIfNeeded } from "../session/restAuthInject"
@@ -206,6 +208,8 @@ const skipPromptAbortEffective =
   ?? (props.embedFirstTurnCreateSession ? () => (params.id ?? "") === pendingSessionKey() : undefined)
 
 // ===== Deps / State / Handlers =====
+const embeddedDialog = createEmbeddedDialogApi()
+
 const deps = buildSessionPageDeps(store, params, { agent: selectedAgent, model: selectedModel }, {
   navigate: props.navigate,
   /** 与 apiBase 一致，避免嵌入场景只改了 api-base 却仍以默认前缀请求 abort */
@@ -217,6 +221,7 @@ const deps = buildSessionPageDeps(store, params, { agent: selectedAgent, model: 
   newSessionView: props.newSessionView,
   transformBeforeSubmit: props.transformBeforeSubmit,
   serializePromptForSubmit: props.serializePromptForSubmit,
+  dialog: embeddedDialog.api,
 })
 deps.promptSubmitHandler = sessionPagePromptHandler
 
@@ -730,6 +735,7 @@ watch(
     <div v-if="!ready" class="session-page-view-loading">准备会话数据…</div>
     <template v-else>
       <div v-if="displayError" class="session-page-view-error">{{ displayError }}</div>
+      <EmbeddedDialogHost :dialog="embeddedDialog.api" :render="embeddedDialog.render">
       <SessionMainColumn.View
         ref="mainColumnRef"
         class="session-page-view-main"
@@ -761,6 +767,7 @@ watch(
         :showDatasourcePicker="props.showDatasourcePicker"
         @shortcut-click="(s) => emit('shortcutClick', s)"
       />
+      </EmbeddedDialogHost>
       <div
         v-if="childOverlaySessionId"
         class="session-child-overlay"

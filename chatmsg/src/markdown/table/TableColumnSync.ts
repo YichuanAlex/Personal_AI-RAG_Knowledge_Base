@@ -4,6 +4,8 @@
  * 通过 canvas 测量文本首选宽度，写 colgroup，并使 header/body 总宽一致。
  */
 export class TableColumnSync {
+  private static syncing = false
+
   /**
    * 按像素宽度写入 colgroup
    */
@@ -57,6 +59,20 @@ export class TableColumnSync {
    * 根据表头与 tbody 采样行计算列宽并应用到两表
    */
   static syncColumnWidths(
+    headerTable: HTMLTableElement,
+    bodyTable: HTMLTableElement,
+    scrollContainer: HTMLElement,
+  ): void {
+    if (TableColumnSync.syncing) return
+    TableColumnSync.syncing = true
+    try {
+      TableColumnSync.syncColumnWidthsInner(headerTable, bodyTable, scrollContainer)
+    } finally {
+      TableColumnSync.syncing = false
+    }
+  }
+
+  private static syncColumnWidthsInner(
     headerTable: HTMLTableElement,
     bodyTable: HTMLTableElement,
     scrollContainer: HTMLElement,

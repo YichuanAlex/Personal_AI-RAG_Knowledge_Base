@@ -8,6 +8,32 @@ import { TableMerge } from "./TableMerge"
  * 计算结构签名、为流式表格打稳定 id、同 id+签名去重。
  */
 export class TableIdentity {
+  static readonly COMPACT_MAX_ROWS = 10
+  static readonly COMPACT_MAX_COLS = 4
+
+  /**
+   * 行数 / 列数摘要
+   */
+  static getTableDimensions(table: HTMLTableElement): { rowCount: number; colCount: number } {
+    const rows = table.querySelectorAll("tr")
+    const headerRow = table.querySelector("thead tr") || table.querySelector("tr:first-child")
+    const colCount = headerRow ? headerRow.querySelectorAll("th, td").length : 0
+    return { rowCount: rows.length, colCount }
+  }
+
+  /**
+   * 是否适合 compact 布局（小表不走表头/表体拆分）
+   */
+  static isCompactTable(table: HTMLTableElement): boolean {
+    const { rowCount, colCount } = TableIdentity.getTableDimensions(table)
+    return (
+      rowCount >= 1
+      && colCount >= 1
+      && rowCount <= TableIdentity.COMPACT_MAX_ROWS
+      && colCount <= TableIdentity.COMPACT_MAX_COLS
+    )
+  }
+
   /**
    * 是否已有可识别的表头行（含 th 或 thead tr）
    */
@@ -127,22 +153,54 @@ export class TableIdentity {
     }
   }
 
-  private static removeLogicalTableNode(node: HTMLElement): void {
+  static removeLogicalTableNode(node: HTMLElement): void {
     if (node.parentElement) {
       node.parentElement.removeChild(node)
     }
   }
 
+  private static getLogicalTableRowCount(node: HTMLElement): number {
+    const table = TableIdentity.getCompleteTableFromNode(node)
+    if (!table) return 0
+    return table.querySelectorAll("tr").length
+  }
+
   /**
-   * 相同 tableId + fullSignature 只保留最后一个逻辑节点
+   * 相同 tableId 只保留行数最多（内容最新）的逻辑节点；同 id+签名重复则只保留最后一个
    */
   static dedupeLogicalTables(root: HTMLElement): void {
     if (!ENABLE_TABLE_DEDUPE) return
     const logicalNodes = TableIdentity.getLogicalTableNodes(root)
     if (logicalNodes.length <= 1) return
 
-    const seen = new Map<string, HTMLElement>()
+    const byTableId = new Map<string, HTMLElement>()
     for (const node of logicalNodes) {
+      const table = TableIdentity.getCompleteTableFromNode(node)
+      if (!table) continue
+      const tableId = node.getAttribute("data-table-id") || table.getAttribute("data-table-id") || ""
+      if (!tableId) continue
+
+      const prev = byTableId.get(tableId)
+      if (!prev) {
+        byTableId.set(tableId, node)
+        continue
+      }
+
+      const prevRows = TableIdentity.getLogicalTableRowCount(prev)
+      const nextRows = TableIdentity.getLogicalTableRowCount(node)
+      if (nextRows >= prevRows) {
+        TableIdentity.removeLogicalTableNode(prev)
+        byTableId.set(tableId, node)
+      } else {
+        TableIdentity.removeLogicalTableNode(node)
+      }
+    }
+
+    const remaining = Array.from(byTableId.values())
+    if (remaining.length <= 1) return
+
+    const seen = new Map<string, HTMLElement>()
+    for (const node of remaining) {
       const table = TableIdentity.getCompleteTableFromNode(node)
       if (!table) continue
       const tableId = node.getAttribute("data-table-id") || table.getAttribute("data-table-id") || ""

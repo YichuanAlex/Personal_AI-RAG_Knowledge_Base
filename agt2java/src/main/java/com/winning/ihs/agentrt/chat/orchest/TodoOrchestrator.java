@@ -539,6 +539,7 @@ public final class TodoOrchestrator {
         this.reason = finishReason;
         state = success ? State.COMPLETED : State.FAILED;
         ExecutionIntent.clear(sessionId);
+        INSTANCES.remove(sessionId);
         broadcastProgress(success ? "orchestrator.completed" : "orchestrator.failed");
         log.info("Orchestrator finished for session {}, success={}, reason={}", sessionId, success, finishReason);
     }

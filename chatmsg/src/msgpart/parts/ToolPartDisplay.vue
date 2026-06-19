@@ -280,7 +280,12 @@ const showInlineErrorCard = computed(
 )
 
 const isProcessCompactError = computed(
-  () => Boolean(errorCard.value && props.hideDetails && !errorCard.value.isDismiss),
+  () =>
+    Boolean(
+      errorCard.value &&
+        !errorCard.value.isDismiss &&
+        (props.hideDetails || props.compactToolError),
+    ),
 )
 
 const processErrorDetail = computed(() =>

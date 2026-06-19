@@ -1,7 +1,7 @@
 package com.winning.ihs.agentrt.base.action;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.winning.ihs.agentrt.base.service.AgentService;
 import com.winning.ihs.agentrt.core.agents.AgentInfo;
 import com.winning.ihs.agentrt.core.agents.AgentResourceAllow;
@@ -12,9 +12,11 @@ import com.winning.ihs.agentrt.core.agt2ui.A2uiResourceIndex;
 import com.winning.ihs.agentrt.core.agt2ui.A2uiResourceService;
 import com.winning.ihs.agentrt.tools.a2ui.A2uiCatalogResolver;
 import com.winning.ihs.agentrt.tools.a2ui.A2uiFormIdResolver;
+import com.winning.ihs.agentrt.tools.a2ui.A2uiTemplateJsonMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -32,11 +34,10 @@ import java.util.Map;
 public class A2uiTemplateController {
 
     private static final Logger log = LoggerFactory.getLogger(A2uiTemplateController.class);
-    private static final ObjectMapper MAPPER = new ObjectMapper();
 
     /** formId 含 `.`（如 4.排班确认）时必须用 `{formId:.+}`，否则 Spring 可能只匹配到 `4` */
-    @GetMapping("/a2ui-template/{formId:.+}")
-    public ResponseEntity<Map<String, Object>> getTemplate(
+    @GetMapping(value = "/a2ui-template/{formId:.+}", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<?> getTemplate(
             @PathVariable("formId") String formId,
             @RequestParam(required = false) String agent,
             @RequestParam(required = false) String surfaceId,
@@ -69,12 +70,18 @@ public class A2uiTemplateController {
 
         try {
             JsonNode content = A2uiCatalogResolver.loadTemplateContent(Path.of(found.filepath()));
-            Object contentBody = MAPPER.convertValue(content, Object.class);
-            Map<String, Object> out = new LinkedHashMap<>();
+            ObjectNode out = A2uiTemplateJsonMapper.createObjectNode();
             out.put("formId", responseFormId(content, found.filepath(), resolvedFormId));
-            out.put("bundleId", found.bundleId());
-            out.put("content", contentBody);
-            return ResponseEntity.ok(out);
+            if (found.bundleId() != null) {
+                out.put("bundleId", found.bundleId());
+            } else {
+                out.putNull("bundleId");
+            }
+            out.set("content", content);
+            // 成功响应：专用 mapper 预序列化，绕过宿主 WRITE_NUMBERS_AS_STRINGS
+            return ResponseEntity.ok()
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(A2uiTemplateJsonMapper.writeValueAsString(out));
         } catch (Exception e) {
             log.error("Failed to load A2UI template {} from {}: {}",
                     resolvedFormId, found.filepath(), e.getMessage(), e);

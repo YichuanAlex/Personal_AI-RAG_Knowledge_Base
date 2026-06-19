@@ -5,7 +5,7 @@
     :data-collapsed="isCollapsed ? '' : undefined"
     :data-expanded="!isCollapsed ? '' : undefined"
     :data-working="working ? '' : undefined"
-    :data-user-pinned="userPinnedScroll ? '' : undefined"
+    :data-user-pinned="viewportExpanded ? '' : undefined"
     :data-awaiting-content="isAwaitingContent ? '' : undefined"
     :data-header-phase="headerPhase !== 'settled' ? headerPhase : undefined"
     :data-has-process-errors="hasProcessErrors ? '' : undefined"
@@ -61,6 +61,7 @@
               :ref="setScrollRef"
               @scroll="handleProcessScroll"
               @wheel="handleProcessWheel"
+              @pointerdown="handleProcessPointerDown"
             >
               <slot />
             </div>
@@ -142,14 +143,22 @@ const t = (k: string, params?: Record<string, string | number>) => lang.t(k, par
 
 const userOverride = ref<ProcessPanelUserOverride>(null)
 const autoExpandedPref = ref(false)
-const userPinnedScroll = ref(false)
+/** 用户展开子项（推理详情、工具组等）→ 放宽视口高度，仍自动贴底 */
+const userExpandedViewport = ref(false)
+/** 用户手动滚动离开底部 → 暂停贴底，保留当前阅读位置 */
+const userScrollPinned = ref(false)
 const scrollRef = ref<HTMLElement | null>(null)
 
-function pinProcessScroll() {
-  userPinnedScroll.value = true
+/** 子项展开：仅放宽高度，不暂停贴底 */
+function expandProcessViewport() {
+  userExpandedViewport.value = true
+  nextTick(scheduleFollowProcessScroll)
 }
 
-provide(turnProcessPinScrollKey, pinProcessScroll)
+provide(turnProcessPinScrollKey, expandProcessViewport)
+
+/** 是否使用较高视口（展开子项或手动滚动后） */
+const viewportExpanded = computed(() => userExpandedViewport.value || userScrollPinned.value)
 
 const scrollBottomThreshold = 24
 /** 取消 pin 的迟滞阈值：比 pin 阈值更宽松，防止在边界附近反复振荡 */
@@ -160,8 +169,9 @@ const userScrollMinDelta = 3
 let resizeObserver: ResizeObserver | undefined
 let mutationObserver: MutationObserver | undefined
 let followScrollTimer: ReturnType<typeof setInterval> | undefined
+let followScrollRaf: number | undefined
 let lastKnownScrollTop = 0
-let lastProgrammaticScrollTime = 0
+let lastFollowScrollHeight = 0
 
 const AUTO_COLLAPSE_MS = 480
 const isAutoCollapsing = ref(false)
@@ -256,38 +266,69 @@ function handleProcessScroll() {
   const el = scrollRef.value
   if (!el) return
   const currentTop = el.scrollTop
-  const delta = Math.abs(currentTop - lastKnownScrollTop)
+  const delta = currentTop - lastKnownScrollTop
   lastKnownScrollTop = currentTop
-
-  if (distanceFromBottom(el) <= scrollBottomThreshold) {
-    userPinnedScroll.value = false
-    return
-  }
 
   if (ProgrammaticScrollMark.isMarked(el, { threshold: unpinThreshold })) {
     return
   }
 
-  const sinceProgrammatic = Date.now() - lastProgrammaticScrollTime
-  if (sinceProgrammatic < 200 && delta < userScrollMinDelta) {
+  if (delta < -userScrollMinDelta) {
+    userScrollPinned.value = true
     return
   }
 
-  userPinnedScroll.value = true
+  // 向下滚（含自动贴底）不应触发 pin，否则会误升到 360px 并停止贴底
+  if (delta > userScrollMinDelta) {
+    return
+  }
+
+  if (distanceFromBottom(el) <= scrollBottomThreshold) {
+    userScrollPinned.value = false
+    return
+  }
+
+  if (Math.abs(delta) >= userScrollMinDelta) {
+    userScrollPinned.value = true
+  }
 }
 
 function handleProcessWheel(e: WheelEvent) {
-  if (e.deltaY < -2) userPinnedScroll.value = true
+  if (e.deltaY < -2) userScrollPinned.value = true
+}
+
+function handleProcessPointerDown(e: PointerEvent) {
+  if (e.pointerType === "mouse" && e.button !== 0) return
+  const el = scrollRef.value
+  if (!el) return
+  if (distanceFromBottom(el) > scrollBottomThreshold) {
+    userScrollPinned.value = true
+  }
 }
 
 function followProcessScroll() {
   if (!props.working || isCollapsed.value) return
-  if (userPinnedScroll.value) return
+  if (userScrollPinned.value) return
   const el = scrollRef.value
   if (!el) return
-  lastProgrammaticScrollTime = Date.now()
-  ProgrammaticScrollMark.scrollToBottom(el)
+  const scrollHeight = el.scrollHeight
+  if (
+    scrollHeight <= lastFollowScrollHeight
+    && ProgrammaticScrollMark.isAtBottom(el, scrollBottomThreshold)
+  ) {
+    return
+  }
+  lastFollowScrollHeight = scrollHeight
+  ProgrammaticScrollMark.scrollToBottom(el, 2)
   lastKnownScrollTop = el.scrollTop
+}
+
+function scheduleFollowProcessScroll() {
+  if (followScrollRaf !== undefined) return
+  followScrollRaf = requestAnimationFrame(() => {
+    followScrollRaf = undefined
+    followProcessScroll()
+  })
 }
 
 function observeScrollChildren(el: HTMLElement) {
@@ -303,14 +344,13 @@ function bindScrollObservers(el: HTMLElement | null) {
   if (!el) return
 
   resizeObserver = new ResizeObserver(() => {
-    requestAnimationFrame(followProcessScroll)
+    scheduleFollowProcessScroll()
   })
-  resizeObserver.observe(el)
   observeScrollChildren(el)
 
   mutationObserver = new MutationObserver(() => {
     observeScrollChildren(el)
-    requestAnimationFrame(followProcessScroll)
+    scheduleFollowProcessScroll()
   })
   mutationObserver.observe(el, { childList: true, subtree: true, characterData: true })
 }
@@ -320,7 +360,7 @@ function setScrollRef(el: unknown) {
   scrollRef.value = node
   nextTick(() => {
     bindScrollObservers(node)
-    followProcessScroll()
+    scheduleFollowProcessScroll()
   })
 }
 
@@ -328,20 +368,39 @@ watch(
   () => ({
     working: props.working,
     settled: props.processSettled,
+    globalWorking: props.globalWorking,
+    interactionDeliverablesBelow: props.interactionDeliverablesBelow,
   }),
   (next, prev) => {
+    const panelState = { working: next.working, settled: next.settled }
+    const prevPanelState = prev
+      ? { working: prev.working, settled: prev.settled }
+      : undefined
     const resolved = resolveProcessPanelExpanded(
-      next,
-      prev,
+      panelState,
+      prevPanelState,
       autoExpandedPref.value,
-      props.globalWorking,
-      props.interactionDeliverablesBelow,
+      next.globalWorking,
+      next.interactionDeliverablesBelow,
+      prev?.globalWorking,
     )
-    if (shouldClearUserOverrideForAutoCollapse(next, prev, resolved)) {
+    if (
+      shouldClearUserOverrideForAutoCollapse(
+        panelState,
+        prevPanelState,
+        resolved,
+        next.globalWorking,
+        prev?.globalWorking,
+      )
+    ) {
       userOverride.value = null
     }
     autoExpandedPref.value = resolved
-    if (!next.working) userPinnedScroll.value = false
+    if (!next.working) {
+      userExpandedViewport.value = false
+      userScrollPinned.value = false
+      lastFollowScrollHeight = 0
+    }
   },
   { immediate: true },
 )
@@ -354,14 +413,14 @@ watch(
     } else if (!collapsed) {
       isAutoCollapsing.value = false
       clearAutoCollapseTimer()
-      nextTick(followProcessScroll)
+      nextTick(scheduleFollowProcessScroll)
     }
   },
 )
 
 watch(
   () => [props.working, isCollapsed.value, props.headerSubtitle, props.flatItems.length] as const,
-  () => nextTick(followProcessScroll),
+  () => nextTick(scheduleFollowProcessScroll),
 )
 
 watch(
@@ -369,7 +428,7 @@ watch(
     const part = item.part as { text?: string; id?: string }
     return `${item.messageID}:${part.id ?? ""}:${part.text?.length ?? 0}`
   }).join("|"),
-  () => nextTick(followProcessScroll),
+  () => nextTick(scheduleFollowProcessScroll),
 )
 
 watch(
@@ -379,14 +438,16 @@ watch(
       clearInterval(followScrollTimer)
       followScrollTimer = undefined
     }
-    if (!active) return
-    followScrollTimer = setInterval(followProcessScroll, 100)
+    if (!active) {
+      lastFollowScrollHeight = 0
+    }
   },
   { immediate: true },
 )
 
 onUnmounted(() => {
   if (followScrollTimer) clearInterval(followScrollTimer)
+  if (followScrollRaf !== undefined) cancelAnimationFrame(followScrollRaf)
   clearAutoCollapseTimer()
   resizeObserver?.disconnect()
   mutationObserver?.disconnect()
