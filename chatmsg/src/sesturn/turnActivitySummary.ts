@@ -104,6 +104,17 @@ export function isProcessSummaryEmptyLine(
   return line === t("ui.sessionTurn.process.summaryEmpty")
 }
 
+/** 折叠标题副文案：按优先级取第一条非空摘要，避免收起动画结束后来源切换导致闪灭 */
+export function resolveCollapsedProcessSummary(
+  candidates: Array<string | undefined>,
+  t: StatTranslate,
+): string | undefined {
+  for (const line of candidates) {
+    if (line && !isProcessSummaryEmptyLine(line, t)) return line
+  }
+  return candidates.find((line) => line?.trim()) ?? undefined
+}
+
 export function countProbeFailures(items: FlatItem[]): number {
   return items.filter(
     (x) => x.part.type === "tool" && isBashProbeFailure(x.part as ToolPart),

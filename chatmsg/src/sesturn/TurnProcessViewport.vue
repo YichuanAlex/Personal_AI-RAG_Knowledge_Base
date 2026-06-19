@@ -78,7 +78,11 @@ import type { AssistantMessage, Part as PartType } from "../shared/sdk/client"
 import { useLanguage } from "../runtime/i18n/LanguageContext"
 import { ProgrammaticScrollMark } from "../shared/scroll/ProgrammaticScrollMark"
 import Icon from "../widget/icon/Icon.vue"
-import { buildProcessCollapsedSummary, isProcessSummaryEmptyLine } from "./turnActivitySummary"
+import {
+  buildProcessCollapsedSummary,
+  isProcessSummaryEmptyLine,
+  resolveCollapsedProcessSummary,
+} from "./turnActivitySummary"
 import type { ProcessHeaderPhase } from "./turnProcessHeader"
 import { hasDurableProcessParts } from "./turnProcessArchive"
 import { resolveProcessPanelExpanded, resolveProcessPanelCollapsed, shouldClearUserOverrideForAutoCollapse, type ProcessPanelUserOverride } from "./turnProcessViewportState"
@@ -101,6 +105,8 @@ const props = defineProps<{
   seedPartErrors?: ProcessPartErrorMap
   headerPhase?: ProcessHeaderPhase
   headerSubtitle?: string
+  /** turn 快照摘要：live 摘要被压缩清空时兜底 */
+  pinnedCollapsedSummary?: string
   headerDotActive?: boolean
   showHeaderSubtitleShimmer?: boolean
 }>()
@@ -177,6 +183,8 @@ let lastFollowScrollHeight = 0
 
 const AUTO_COLLAPSE_MS = 480
 const isAutoCollapsing = ref(false)
+/** 收起瞬间冻结的摘要，避免动画结束后 reactive 摘要源切换导致副标题闪灭 */
+const collapsedSummaryPin = ref<string | undefined>(undefined)
 let autoCollapseEndTimer: ReturnType<typeof setTimeout> | undefined
 
 function clearAutoCollapseTimer() {
@@ -243,6 +251,21 @@ const summaryLine = computed(() =>
   }),
 )
 
+function pickCollapsedSummary(): string | undefined {
+  return resolveCollapsedProcessSummary(
+    [summaryLine.value, props.pinnedCollapsedSummary, props.headerSubtitle],
+    t,
+  )
+}
+
+const headerSummaryLine = computed(() => {
+  if (isCollapsed.value) {
+    const pinned = collapsedSummaryPin.value
+    if (pinned && !isProcessSummaryEmptyLine(pinned, t)) return pinned
+  }
+  return pickCollapsedSummary()
+})
+
 const mainTitle = computed(() => t("ui.sessionTurn.process.title"))
 const expandLabel = computed(() => t("ui.sessionTurn.process.expand"))
 const collapseLabel = computed(() => t("ui.sessionTurn.process.collapse"))
@@ -256,30 +279,19 @@ const headerDotState = computed((): HeaderDotState => {
 })
 
 const headerDisplaySubtitle = computed(() => {
-  // 自动收起动画期间保持流式副标题，避免与高度动画叠加产生「文案跳变」
-  if (isCollapsed.value && isAutoCollapsing.value) {
-    return props.headerSubtitle || summaryLine.value || undefined
-  }
   if (isCollapsed.value) {
-    if (props.working) return props.headerSubtitle
-    if (summaryLine.value && !isProcessSummaryEmptyLine(summaryLine.value, t)) {
-      return summaryLine.value
-    }
-    return props.headerSubtitle || summaryLine.value || undefined
+    if (props.working && !headerSummaryLine.value) return props.headerSubtitle
+    return headerSummaryLine.value
   }
-  // 展开且已结束：正文卡片已有各段「已思考 N 秒」，标题栏不再重复时长摘要
-  if (props.working) return props.headerSubtitle
-  return undefined
+  if (props.working) return props.headerSubtitle || headerSummaryLine.value
+  return headerSummaryLine.value || props.headerSubtitle
 })
 
 const showHeaderSubtitleShimmer = computed(() => Boolean(props.showHeaderSubtitleShimmer))
 
 const collapsedSummaryTitle = computed(() => {
   if (!isCollapsed.value) return undefined
-  if (summaryLine.value && !isProcessSummaryEmptyLine(summaryLine.value, t)) {
-    return summaryLine.value
-  }
-  return props.headerSubtitle || summaryLine.value || undefined
+  return headerSummaryLine.value
 })
 
 const headerAriaLabel = computed(() =>
@@ -441,9 +453,14 @@ watch(
   () => isCollapsed.value,
   (collapsed, prevCollapsed) => {
     if (collapsed && prevCollapsed === false) {
-      // 手动/自动收起共用同一套过渡时长，避免副标题文案与高度动画不同步
-      startAutoCollapseAnimation()
+      const picked = pickCollapsedSummary()
+      if (picked) collapsedSummaryPin.value = picked
+      // 手动收起（userOverride=false）不跑自动收起动画，避免副标题 opacity 过渡闪灭
+      if (userOverride.value !== false) {
+        startAutoCollapseAnimation()
+      }
     } else if (!collapsed) {
+      collapsedSummaryPin.value = undefined
       isAutoCollapsing.value = false
       clearAutoCollapseTimer()
       nextTick(scheduleFollowProcessScroll)

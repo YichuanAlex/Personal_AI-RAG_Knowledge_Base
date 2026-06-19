@@ -18,6 +18,8 @@ import {
 
   hasTurnActivityProcess,
 
+  resolveCollapsedProcessSummary,
+
 } from "../src/sesturn/turnActivitySummary"
 
 import type { AssistantMessage, Part as PartType, ReasoningPart, ToolPart } from "../src/shared/sdk/client"
@@ -335,6 +337,25 @@ describe("turnActivitySummary", () => {
     const items = [{ messageID: msg.id, message: msg, part: readPart as PartType }]
     expect(detectTurnFailure(items, [msg])).toBe(false)
     expect(detectTurnFlowFailure(items, [msg])).toBe(false)
+  })
+
+  test("resolveCollapsedProcessSummary prefers first non-empty line and skips summaryEmpty", () => {
+    const t = (key: string, params?: Record<string, string | number>) => {
+      if (key === "ui.sessionTurn.process.summaryEmpty") return "已执行若干步骤"
+      if (key === "ui.sessionTurn.activityBand.calledSkills" && params?.count) {
+        return `调用技能 ${params.count} 次`
+      }
+      return key
+    }
+    expect(
+      resolveCollapsedProcessSummary(
+        [t("ui.sessionTurn.process.summaryEmpty"), "耗时 137 秒、调用技能 1 次", undefined],
+        t,
+      ),
+    ).toBe("耗时 137 秒、调用技能 1 次")
+    expect(
+      resolveCollapsedProcessSummary([undefined, "耗时 90 秒", "耗时 137 秒"], t),
+    ).toBe("耗时 90 秒")
   })
 
 })

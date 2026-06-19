@@ -25,6 +25,7 @@
           :user-message-created="resolvedUserMessageCreated"
           :header-phase="processSegmentHeaderState(seg, segIdx).phase"
           :header-subtitle="processSegmentHeaderState(seg, segIdx).subtitle"
+          :pinned-collapsed-summary="turnProcessSnapshot?.summaryLine"
           :header-dot-active="processSegmentHeaderState(seg, segIdx).headerDotActive"
           :show-header-subtitle-shimmer="processSegmentHeaderState(seg, segIdx).showSubtitleShimmer"
         >
