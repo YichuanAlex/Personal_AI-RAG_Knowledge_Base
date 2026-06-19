@@ -11,6 +11,9 @@ import {
 import { computeTurnActivityStats } from "../src/sesturn/turnActivitySummary"
 
 const t = (key: string, params?: Record<string, string | number>) => {
+  if (key === "ui.sessionTurn.process.elapsedFor" && params?.seconds) {
+    return `耗时 ${params.seconds} 秒`
+  }
   if (key === "ui.sessionTurn.reasoning.thoughtFor" && params?.seconds) {
     return `已思考 ${params.seconds} 秒`
   }
@@ -64,15 +67,15 @@ describe("turnProcessTurnSnapshot — step-only todo turns", () => {
       t,
     })
     const snap = getTurnProcessSnapshot(userId)
-    expect(snap?.reasoningSeconds).toBeGreaterThan(0)
-    expect(snap?.summaryLine).toContain("已思考")
+    expect(snap?.processSeconds).toBeGreaterThan(0)
+    expect(snap?.summaryLine).toContain("耗时")
 
     const withFallback = flatItemsWithSnapshotFallback([], userId, [assistant])
     expect(withFallback).toHaveLength(1)
     expect(withFallback[0]?.part.type).toBe("reasoning")
   })
 
-  test("computeTurnActivityStats uses assistant message duration when no reasoning", () => {
+  test("computeTurnActivityStats uses assistant message duration when no timed parts", () => {
     const stats = computeTurnActivityStats(
       [
         {
@@ -83,7 +86,8 @@ describe("turnProcessTurnSnapshot — step-only todo turns", () => {
       ],
       [assistant],
     )
-    expect(stats.reasoningSeconds).toBe(4)
+    expect(stats.reasoningSeconds).toBe(0)
+    expect(stats.processSeconds).toBe(4)
   })
 
   test("flatItemsWithSnapshotFallback works before snapshot is captured", () => {

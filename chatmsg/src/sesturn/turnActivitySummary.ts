@@ -8,7 +8,10 @@ export type TurnActivityStats = {
   commandsRun: number
   skillCalls: number
   questionsAnswered: number
+  /** 各段 reasoning part 的 start→end 之和（纯思考累计） */
   reasoningSeconds: number
+  /** 过程区首步 start 至末步 end 的墙钟跨度（含工具等待） */
+  processSeconds: number
 }
 
 type FlatItem = { messageID: string; message: AssistantMessage; part: PartType }
@@ -21,6 +24,42 @@ const QUESTION_TOOLS = new Set(["ask_question"])
 
 function isBashProbeFailure(part: ToolPart): boolean {
   return part.tool === "bash" && part.state?.status === "error"
+}
+
+function resolvePartTimeBounds(part: PartType): { start?: number; end?: number } {
+  if (part.type === "reasoning") {
+    const r = part as ReasoningPart
+    return { start: r.time?.start, end: r.time?.end }
+  }
+  if (part.type === "tool") {
+    const st = (part as ToolPart).state as { time?: { start?: number; end?: number } } | undefined
+    return { start: st?.time?.start, end: st?.time?.end }
+  }
+  return {}
+}
+
+/** 过程区墙钟时长：最早 reasoning/tool start 至最晚 end，覆盖工具执行间隙 */
+export function computeProcessWallClockSeconds(items: FlatItem[]): number {
+  let minStart = Number.POSITIVE_INFINITY
+  let maxEnd = 0
+  let sawStart = false
+  let sawEnd = false
+
+  for (const { part } of items) {
+    if (part.type !== "reasoning" && part.type !== "tool") continue
+    const { start, end } = resolvePartTimeBounds(part)
+    if (typeof start === "number") {
+      minStart = Math.min(minStart, start)
+      sawStart = true
+    }
+    if (typeof end === "number") {
+      maxEnd = Math.max(maxEnd, end)
+      sawEnd = true
+    }
+  }
+
+  if (!sawStart || !sawEnd || maxEnd <= minStart) return 0
+  return Math.max(1, Math.ceil((maxEnd - minStart) / 1000))
 }
 
 export function countProbeFailures(items: FlatItem[]): number {
@@ -42,6 +81,7 @@ export function computeTurnActivityStats(
     skillCalls: 0,
     questionsAnswered: 0,
     reasoningSeconds: 0,
+    processSeconds: 0,
   }
 
   for (const { part } of items) {
@@ -71,13 +111,15 @@ export function computeTurnActivityStats(
     }
   }
 
-  if (stats.reasoningSeconds === 0) {
+  stats.processSeconds = computeProcessWallClockSeconds(items)
+
+  if (stats.processSeconds === 0) {
     for (const msg of _messages) {
       const created = msg.time?.created
       const completed = msg.time?.completed
       if (typeof created === "number" && typeof completed === "number" && completed > created) {
-        stats.reasoningSeconds = Math.max(
-          stats.reasoningSeconds,
+        stats.processSeconds = Math.max(
+          stats.processSeconds,
           Math.max(1, Math.ceil((completed - created) / 1000)),
         )
       }
@@ -96,7 +138,8 @@ export function hasTurnActivityProcess(stats: TurnActivityStats): boolean {
     stats.commandsRun > 0 ||
     stats.skillCalls > 0 ||
     stats.questionsAnswered > 0 ||
-    stats.reasoningSeconds > 0
+    stats.reasoningSeconds > 0 ||
+    stats.processSeconds > 0
   )
 }
 
@@ -140,9 +183,9 @@ export function buildProcessCollapsedSummary(
   const stats = computeTurnActivityStats(items, messages)
   const segments: string[] = []
 
-  if (stats.reasoningSeconds > 0) {
+  if (stats.processSeconds > 0) {
     segments.push(
-      t("ui.sessionTurn.reasoning.thoughtFor", { seconds: stats.reasoningSeconds }),
+      t("ui.sessionTurn.process.elapsedFor", { seconds: stats.processSeconds }),
     )
   }
   if (stats.filesRead > 0) {

@@ -8,6 +8,7 @@ import type { ViewportTimelineSegment } from "./turnViewportSegments"
 export type TurnProcessSnapshot = {
   summaryLine: string
   reasoningSeconds: number
+  processSeconds: number
   partIds: string[]
 }
 
@@ -59,6 +60,7 @@ export function captureTurnProcessSnapshot(input: {
   snapshotsByUserTurn[userMessageId] = {
     summaryLine: buildProcessCollapsedSummary(flatItems, assistantMessages, t),
     reasoningSeconds: stats.reasoningSeconds,
+    processSeconds: stats.processSeconds,
     partIds: durable.length > 0 ? durable.map((x) => x.part.id) : [`snapshot:${userMessageId}`],
   }
 }
@@ -77,12 +79,17 @@ export function flatItemsWithSnapshotFallback(
   if (!snap && !shouldCaptureTurnProcessSnapshot(flatForCapture, assistantMessages)) return live
 
   const stats = snap
-    ? { reasoningSeconds: snap.reasoningSeconds }
+    ? { reasoningSeconds: snap.reasoningSeconds, processSeconds: snap.processSeconds }
     : computeTurnActivityStats(flatForCapture, assistantMessages)
   if (!snap && !hasTurnActivityProcess(stats)) return live
 
   const msg = assistantMessages.at(-1)
   if (!msg) return live
+
+  const durationMs = Math.max(
+    1000,
+    (stats.processSeconds > 0 ? stats.processSeconds : stats.reasoningSeconds) * 1000,
+  )
 
   const placeholder: PartType = {
     id: snap?.partIds[0] ?? `snapshot:${userMessageId}`,
@@ -90,7 +97,7 @@ export function flatItemsWithSnapshotFallback(
     text: "",
     time: {
       start: 0,
-      end: Math.max(1000, stats.reasoningSeconds * 1000),
+      end: durationMs,
     },
   }
 

@@ -2,6 +2,10 @@ import { describe, expect, test } from "vitest"
 
 import {
 
+  buildProcessCollapsedSummary,
+
+  computeProcessWallClockSeconds,
+
   computeTurnActivityStats,
 
   countProbeFailures,
@@ -16,7 +20,7 @@ import {
 
 } from "../src/sesturn/turnActivitySummary"
 
-import type { AssistantMessage, Part as PartType, ToolPart } from "../src/shared/sdk/client"
+import type { AssistantMessage, Part as PartType, ReasoningPart, ToolPart } from "../src/shared/sdk/client"
 
 
 
@@ -172,17 +176,148 @@ describe("turnActivitySummary", () => {
 
 
 
+  test("user scenario: two reasoning cards + context tool group uses wall clock not sum", () => {
+    const msg = {
+      id: "msg_asst",
+      sessionID: "s1",
+      role: "assistant",
+      time: { created: 1_700_000_000_000, completed: 1_700_000_040_000 },
+    } as AssistantMessage
+
+    // 模拟 UI：已思考 11 秒 + grep/list 工具组 + 已思考 9 秒
+    const items = [
+      {
+        messageID: msg.id,
+        message: msg,
+        part: {
+          id: "r1",
+          type: "reasoning",
+          text: "first thought",
+          time: { start: 1_700_000_000_000, end: 1_700_000_011_000 },
+        } as ReasoningPart,
+      },
+      {
+        messageID: msg.id,
+        message: msg,
+        part: {
+          type: "tool",
+          id: "grep1",
+          tool: "grep",
+          state: {
+            status: "completed",
+            time: { start: 1_700_000_011_000, end: 1_700_000_018_000 },
+          },
+        } as ToolPart,
+      },
+      {
+        messageID: msg.id,
+        message: msg,
+        part: {
+          type: "tool",
+          id: "list1",
+          tool: "list",
+          state: {
+            status: "completed",
+            time: { start: 1_700_000_018_000, end: 1_700_000_025_000 },
+          },
+        } as ToolPart,
+      },
+      {
+        messageID: msg.id,
+        message: msg,
+        part: {
+          id: "r2",
+          type: "reasoning",
+          text: "second thought",
+          time: { start: 1_700_000_025_000, end: 1_700_000_034_000 },
+        } as ReasoningPart,
+      },
+    ]
+
+    const stats = computeTurnActivityStats(items, [msg])
+    expect(stats.reasoningSeconds).toBe(20) // 11 + 9，仅纯思考累计
+    expect(stats.processSeconds).toBe(34) // 首段 start → 末段 end，含工具 7+7 秒
+    expect(stats.filesRead).toBe(0)
+
+    const t = (key: string, params?: Record<string, string | number>) => {
+      if (key === "ui.sessionTurn.process.elapsedFor" && params?.seconds) {
+        return `耗时 ${params.seconds} 秒`
+      }
+      if (key === "ui.sessionTurn.contextGroup.separator") return "、"
+      return key
+    }
+    const summary = buildProcessCollapsedSummary(items, [msg], t)
+    expect(summary).toBe("耗时 34 秒")
+    expect(summary).not.toContain("20")
+  })
+
+  test("computeProcessWallClockSeconds spans reasoning gaps and tool execution", () => {
+    const msg = { id: "m1", sessionID: "s1", role: "assistant", time: { created: 1000 } } as AssistantMessage
+    const items = [
+      {
+        messageID: msg.id,
+        message: msg,
+        part: {
+          id: "r1",
+          type: "reasoning",
+          text: "a",
+          time: { start: 1_000, end: 12_000 },
+        } as ReasoningPart,
+      },
+      {
+        messageID: msg.id,
+        message: msg,
+        part: {
+          type: "tool",
+          id: "t1",
+          tool: "grep",
+          state: { status: "completed", time: { start: 12_000, end: 26_000 } },
+        } as ToolPart,
+      },
+      {
+        messageID: msg.id,
+        message: msg,
+        part: {
+          id: "r2",
+          type: "reasoning",
+          text: "b",
+          time: { start: 26_000, end: 35_000 },
+        } as ReasoningPart,
+      },
+    ]
+
+    expect(computeProcessWallClockSeconds(items)).toBe(34)
+    const stats = computeTurnActivityStats(items, [msg])
+    expect(stats.reasoningSeconds).toBe(20)
+    expect(stats.processSeconds).toBe(34)
+  })
+
+  test("computeTurnActivityStats uses assistant message duration when no timed parts", () => {
+    const assistant = {
+      id: "m1",
+      sessionID: "s1",
+      role: "assistant",
+      time: { created: 1_000, completed: 5_000 },
+    } as AssistantMessage
+    const stats = computeTurnActivityStats(
+      [
+        {
+          messageID: assistant.id,
+          message: assistant,
+          part: { id: "txt1", type: "text", text: "ok" } as PartType,
+        },
+      ],
+      [assistant],
+    )
+    expect(stats.reasoningSeconds).toBe(0)
+    expect(stats.processSeconds).toBe(4)
+  })
+
   test("detectTurnFailure is false for successful turn", () => {
-
     const readPart = { type: "tool", id: "p1", tool: "read", state: { status: "completed" } } as ToolPart
-
     const items = [{ messageID: msg.id, message: msg, part: readPart as PartType }]
-
     expect(detectTurnFailure(items, [msg])).toBe(false)
-
     expect(detectTurnFlowFailure(items, [msg])).toBe(false)
-
   })
 
 })
-

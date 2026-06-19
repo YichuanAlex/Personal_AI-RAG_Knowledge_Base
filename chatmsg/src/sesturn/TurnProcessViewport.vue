@@ -245,7 +245,9 @@ const headerDisplaySubtitle = computed(() => {
     if (props.working) return props.headerSubtitle
     return summaryLine.value || props.headerSubtitle || undefined
   }
-  return props.headerSubtitle
+  // 展开且已结束：正文卡片已有各段「已思考 N 秒」，标题栏不再重复时长摘要
+  if (props.working) return props.headerSubtitle
+  return undefined
 })
 
 const showHeaderSubtitleShimmer = computed(() => Boolean(props.showHeaderSubtitleShimmer))
