@@ -19,6 +19,9 @@ public class PromptRequest {
     /** 前端传入的追加系统提示（如患者上下文），注入到系统提示尾部 */
     private String system;
 
+    /** 群组 v0.6 用户路由（slash / chip / @） */
+    private Map<String, Object> groupRouting;
+
     public PromptRequest() { }
 
     /** 获取用户输入文本：优先从 parts 提取，兼容 content 字段 */
@@ -54,6 +57,8 @@ public class PromptRequest {
     public void setCommand(String command) { this.command = command; }
     public String getSystem() { return system; }
     public void setSystem(String system) { this.system = system; }
+    public Map<String, Object> getGroupRouting() { return groupRouting; }
+    public void setGroupRouting(Map<String, Object> groupRouting) { this.groupRouting = groupRouting; }
 
     /**
      * 前端 model 字段格式：{providerID: "wxp-dashscope", modelID: "glm-5"}

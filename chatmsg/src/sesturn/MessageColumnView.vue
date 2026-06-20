@@ -22,20 +22,6 @@
     <div v-else data-slot="session-turn-message-content" aria-live="off">
       <MessageView :message="userMessage" :parts="stickyParts" />
     </div>
-    <div
-      v-if="variant === 'chat' && (working || hasSteps)"
-      data-slot="session-turn-bot-header"
-      class="mt-2 flex items-center gap-2"
-    >
-      <img
-        v-if="resolvedBotAvatar"
-        data-slot="session-turn-avatar"
-        :src="resolvedBotAvatar"
-        :alt="resolvedBotName"
-        class="h-10 w-10 rounded-full"
-      />
-      <span v-if="resolvedBotName" data-slot="session-turn-bot-name">{{ resolvedBotName }}</span>
-    </div>
   </div>
   <!-- 待办执行过渡语：synthetic turn 隐藏用户气泡后，用一条简洁行标识执行启动 -->
   <div
@@ -49,15 +35,42 @@
     <span class="todo-transition-line__icon">{{ transitionIcon }}</span>
     <span class="todo-transition-line__text">{{ todoTransitionText }}</span>
   </div>
+  <!-- 群组接力 / 普通 turn：发言者头像与名称（synthetic 成员轮次也须展示） -->
+  <div
+    v-if="variant === 'chat' && showBotSpeakerHeader"
+    data-slot="session-turn-bot-header"
+    class="mt-2 flex items-center gap-2"
+  >
+    <img
+      v-if="displayedBotAvatar"
+      data-slot="session-turn-avatar"
+      :src="displayedBotAvatar"
+      :alt="resolvedBotName"
+      class="h-10 w-10 rounded-full object-cover"
+      @error="onBotAvatarError"
+    />
+    <span
+      v-else-if="turnSpeakerAgent"
+      data-slot="session-turn-avatar"
+      class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-semibold text-white"
+      :style="speakerAvatarFallbackStyle(fallbackSeatId)"
+    >
+      {{ resolvedBotName.charAt(0) }}
+    </span>
+    <span v-if="resolvedBotName" data-slot="session-turn-bot-name">{{ resolvedBotName }}</span>
+  </div>
 </template>
 
 <script setup lang="ts">
-import { computed, inject } from "vue"
+import { computed, inject, ref, watch } from "vue"
 import { FilePart, type Part as PartType, type UserMessage } from "../shared/sdk/client"
 import { Message } from "../msgpart/message/Message"
 import type { I18nLike } from "../shared/types/i18n"
 import botAvatarUrl from "../widget/assets/机器人.svg"
 import maleAvatarUrl from "../widget/assets/男性.svg"
+import { resolveAgentAvatarSrc } from "../session/resolveAgentAvatarSrc"
+import { knownSpeakerDisplayName } from "../session/resolveGroupSpeakerInfo"
+import { speakerAvatarFallbackStyle } from "../session/speakerAvatarStyle"
 
 const MessageView = Message.View
 
@@ -76,6 +89,8 @@ const props = defineProps<{
   userName?: string
   botAvatar?: string
   botName?: string
+  /** 本 turn 实际发言 agent（群组接力 synthetic 轮优先于全局 botName） */
+  speakerAgent?: string
   syntheticUserTurn?: boolean
   /** 待办执行过渡语（如"开始执行 2 条待办..."），synthetic turn 时替代隐藏的用户消息 */
   todoTransitionText?: string
@@ -83,6 +98,8 @@ const props = defineProps<{
   todoTransitionActive?: boolean
   /** 历史步骤已完成：冻结标识样式 */
   todoTransitionCompleted?: boolean
+  /** 待办编排 execute_async 拟合轮（非群组接力 synthetic） */
+  todoOrchestrationSynthetic?: boolean
   /** 当前 turn 是否处于活跃流式（用于决定 bot header 是否显示） */
   working: boolean
   /** 当前 turn 是否已有 reasoning/tool/text 等步骤产生（同样用于 bot header 显隐） */
@@ -101,20 +118,74 @@ const resolveAgentInfo = inject<(rawName: string) => { displayName: string; avat
 
 const resolvedUserAvatar = computed(() => props.userAvatar || maleAvatarUrl)
 
+function readMessageAgent(message: UserMessage | undefined): string | undefined {
+  if (!message) return undefined
+  const raw = (message as unknown as { agent?: string | { name?: string; id?: string } }).agent
+  if (!raw) return undefined
+  return typeof raw === "string" ? raw : raw.name || raw.id || undefined
+}
+
+const turnSpeakerAgent = computed(() => props.speakerAgent?.trim() || readMessageAgent(props.userMessage))
+
 const perMessageAgentInfo = computed(() => {
-  const messageAgent = (props.userMessage as unknown as { agent?: string | { name?: string; id?: string; display_name?: string } }).agent
-  if (!messageAgent) return null
-  const rawName = typeof messageAgent === "string" ? messageAgent : (messageAgent.name || messageAgent.id || "")
+  const rawName = turnSpeakerAgent.value
   return rawName ? resolveAgentInfo(rawName) : null
 })
 
-const resolvedBotName = computed(() => {
-  if (perMessageAgentInfo.value) return perMessageAgentInfo.value.displayName
-  return props.botName || ""
+const showBotSpeakerHeader = computed(() => {
+  if (!props.working && !props.hasSteps) return false
+  if (!props.syntheticUserTurn) return true
+  // 待办编排 synthetic：过渡行已标识步骤，不展示发言者头像/名称
+  if (props.todoOrchestrationSynthetic) return false
+  return Boolean(turnSpeakerAgent.value)
 })
+
+const resolvedBotName = computed(() => {
+  if (perMessageAgentInfo.value?.displayName) return perMessageAgentInfo.value.displayName
+  const agent = turnSpeakerAgent.value
+  if (agent) {
+    const known = knownSpeakerDisplayName(agent)
+    if (known) return known
+  }
+  const resolveLabel = (raw?: string) => {
+    if (!raw) return ""
+    const info = resolveAgentInfo(raw)
+    return info?.displayName ?? raw
+  }
+  if (props.working && props.botName) return resolveLabel(props.botName)
+  return resolveLabel(props.botName)
+})
+
 const resolvedBotAvatar = computed(() => {
-  if (perMessageAgentInfo.value?.avatarUrl) return perMessageAgentInfo.value.avatarUrl
-  return props.botAvatar || botAvatarUrl
+  if (perMessageAgentInfo.value?.avatarUrl) {
+    return resolveAgentAvatarSrc(perMessageAgentInfo.value.avatarUrl)
+  }
+  if (props.working && props.botAvatar) return resolveAgentAvatarSrc(props.botAvatar)
+  return resolveAgentAvatarSrc(props.botAvatar)
+})
+
+const botAvatarErrored = ref(false)
+watch(resolvedBotAvatar, () => {
+  botAvatarErrored.value = false
+})
+function onBotAvatarError() {
+  botAvatarErrored.value = true
+}
+
+const displayedBotAvatar = computed(() => {
+  if (botAvatarErrored.value) return undefined
+  if (perMessageAgentInfo.value?.avatarUrl) {
+    return resolveAgentAvatarSrc(perMessageAgentInfo.value.avatarUrl)
+  }
+  if (props.working && props.botAvatar) return resolveAgentAvatarSrc(props.botAvatar)
+  const fallback = resolveAgentAvatarSrc(props.botAvatar)
+  return fallback !== botAvatarUrl ? fallback : undefined
+})
+
+const fallbackSeatId = computed(() => {
+  const agent = turnSpeakerAgent.value
+  if (!agent) return "agent"
+  return agent.startsWith("seat-") ? agent.slice("seat-".length) : agent
 })
 </script>
 

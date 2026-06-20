@@ -1,4 +1,4 @@
-package com.winning.ihs.agentrt.core.bundle;
+package com.winning.ihs.agentrt.asset.bundle;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -20,7 +20,7 @@ class BundleMcpCatalogTest {
         Files.createDirectories(mcpRoot);
         Files.writeString(mcpRoot.resolve("mcp.yaml"), "mcp: {}\n");
 
-        List<BundleMcpLoader.McpResource> resources =
+        List<McpResource> resources =
                 BundleMcpLoader.scanUserMcpRoot(mcpRoot, "user-u", 1);
         assertThat(resources).isEmpty();
     }
@@ -37,7 +37,7 @@ class BundleMcpCatalogTest {
                 enabled: true
             """);
 
-        List<BundleMcpLoader.McpResource> resources =
+        List<McpResource> resources =
                 BundleMcpLoader.scanUserMcpRoot(mcpRoot, "user-u", 1);
         assertThat(resources).hasSize(1);
         assertThat(resources.get(0).name()).isEqualTo("my-mcp");

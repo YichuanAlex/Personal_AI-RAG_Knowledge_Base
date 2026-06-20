@@ -8,10 +8,11 @@ import com.winning.ihs.agentrt.tools.base.ToolInfo;
 import org.springframework.ai.tool.annotation.Tool;
 import com.winning.ihs.agentrt.tools.base.ContextHolder;
 
-import com.winning.ihs.agentrt.core.agents.AgentInfo;
-import com.winning.ihs.agentrt.core.agents.AgentResourceAllow;
+import com.winning.ihs.agentrt.asset.agent.Agent;
+import com.winning.ihs.agentrt.asset.agent.AgentInfo;
+import com.winning.ihs.agentrt.asset.policy.AgentResourceAllow;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
-import com.winning.ihs.agentrt.base.service.AgentService;
+import com.winning.ihs.agentrt.asset.group.EffectiveAgentResolver;
 import com.winning.ihs.agentrt.core.skills.SkillService;
 import com.winning.ihs.agentrt.core.skills.SkillInfo;
 import com.winning.ihs.agentrt.core.skills.SkillFmt;
@@ -72,7 +73,7 @@ public class SkillTool {
 
         // Permission check
         String agentName = ContextHolder.getAgentName();
-        AgentInfo agent = AgentService.INSTANCE != null ? AgentService.INSTANCE.getAgent(agentName) : null;
+        AgentInfo agent = toInfo(EffectiveAgentResolver.resolveRuntime(agentName));
         AgentResourceAllow.Action action = AgentResourceAllow.actionForSkill(agent, name);
         if (action == AgentResourceAllow.Action.DENY) {
             return Map.of(
@@ -173,8 +174,12 @@ public class SkillTool {
             return List.of();
         }
         String agentName = ContextHolder.getAgentName();
-        AgentInfo agent = AgentService.INSTANCE != null ? AgentService.INSTANCE.getAgent(agentName) : null;
+        AgentInfo agent = toInfo(EffectiveAgentResolver.resolveRuntime(agentName));
         return SkillFmt.filterForAgent(SkillService.INSTANCE.listSkills(), agent);
+    }
+
+    private static AgentInfo toInfo(Agent agent) {
+        return agent != null ? agent.info() : null;
     }
 
 }

@@ -1,8 +1,13 @@
 package com.winning.ihs.agentrt.chat.orchest;
 
+import com.winning.ihs.agentrt.base.model.Session;
+import com.winning.ihs.agentrt.base.server.RequestCtx;
+import com.winning.ihs.agentrt.base.service.SessionService;
 import com.winning.ihs.agentrt.base.utils.Bus;
 import com.winning.ihs.agentrt.base.utils.GlobalBus;
 import com.winning.ihs.agentrt.chat.service.ChatService;
+import com.winning.ihs.agentrt.core.project.Instance;
+import com.winning.ihs.agentrt.core.project.InstanceContext;
 import com.winning.ihs.agentrt.chat.loop.LoopStateHelper;
 import com.winning.ihs.agentrt.base.model.MessagePart;
 import com.winning.ihs.agentrt.core.gurad.TodoTurnGuard;
@@ -410,7 +415,7 @@ public final class TodoOrchestrator {
         // 3. 提交执行 —— 异步派发到执行专用池，advanceToNext 立即返回，不在调度池上同步阻塞整轮 LLM。
         //    推进由 onSessionIdle（prompt.complete / idle 事件）驱动，无需在此等待返回值。
         final String agent = intent != null && intent.getAgent() != null ? intent.getAgent() : "";
-        executionExecutor.submit(() -> {
+        executionExecutor.submit(() -> runTodoExecutionWithContext(() -> {
             try {
                 ChatService.INSTANCE.promptSyntheticUser(sessionId, executionPrompt, agent, null, null);
             } catch (Throwable e) {
@@ -419,7 +424,32 @@ public final class TodoOrchestrator {
                 reason = "execute_failed: " + e.getMessage();
                 finishOrchestrator(false, reason);
             }
-        });
+        }));
+    }
+
+    /**
+     * 编排器在独立线程池执行 prompt，须与 {@code ChatController.runWithRequestContext} 对齐：
+     * McpHelpGate、SessionConnToolFilter 等依赖 {@link RequestCtx#currentSessionId()}。
+     */
+    private void runTodoExecutionWithContext(Runnable action) {
+        String userId = null;
+        String workspaceDir = Instance.directory();
+        if (SessionService.INSTANCE != null) {
+            Session session = SessionService.INSTANCE.getById(sessionId);
+            if (session != null) {
+                userId = session.getUserId();
+                if (session.getDirectory() != null && !session.getDirectory().isBlank()) {
+                    workspaceDir = session.getDirectory().trim();
+                }
+            }
+        }
+        final String resolvedWorkspaceDir = workspaceDir;
+        RequestCtx.setCurrent(sessionId, userId, null);
+        try {
+            InstanceContext.run(resolvedWorkspaceDir, action);
+        } finally {
+            RequestCtx.clear();
+        }
     }
 
     private volatile int idleRetryCount = 0;

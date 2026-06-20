@@ -4,6 +4,7 @@ import { handleSSEEvent, coalesceKey } from "./SseEventHandler"
 import type { SessionDataStore } from "./SessionDataContext"
 import type { Part } from "../shared/sdk"
 import type { OrchestratorProgress } from "./useTodoOrchestratorView"
+import { emitGroupSessionSse } from "./groupSessionEvents"
 
 export interface UseSessionSSEOptions {
   directory: string | (() => string)
@@ -76,8 +77,17 @@ export function useSessionSSE(options: UseSessionSSEOptions) {
         }
       }
       handleSSEEvent(entry.payload, options.store, activeSessionId)
-      // ── orchestrator.* 事件 ──
       const eventType = entry.payload.type
+      if (
+        eventType === "group.phase" ||
+        eventType === "group.user_queue"
+      ) {
+        const eventSid = entry.payload.properties?.sessionId
+        if (!activeSessionId || eventSid === activeSessionId) {
+          emitGroupSessionSse(entry.payload)
+        }
+      }
+      // ── orchestrator.* 事件 ──
       if (eventType?.startsWith("orchestrator.") && activeSessionId) {
         const progress = entry.payload.properties as OrchestratorProgress | undefined
         if (progress?.sessionID === activeSessionId) {

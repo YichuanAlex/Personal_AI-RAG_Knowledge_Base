@@ -36,6 +36,7 @@
                 :user-name="props.userName"
                 :bot-avatar="props.botAvatar"
                 :bot-name="props.botName"
+                :speaker-agent="turnSpeakerAgent"
                 :working="work.working.value"
                 :has-steps="msg.hasSteps.value"
                 :i18n="i18n"
@@ -43,6 +44,7 @@
                 :todo-transition-text="todoTransitionText"
                 :todo-transition-active="todoTransitionActive"
                 :todo-transition-completed="todoTransitionCompleted"
+                :todo-orchestration-synthetic="isTodoOrchestrationSynthetic"
               />
               <AssistantTimelineView
                 :key="props.reasoningDisplay ?? 'viewport'"
@@ -109,6 +111,7 @@ import {
   formatCompletedTodoTransitionLabel,
   isTodoFinalReportPhase,
   isCompletedTodoTransitionText,
+  isTodoOrchestrationSyntheticText,
 } from "../session/sessionTodoUiState"
 import PartRendererView from "../msgpart/registry/PartRendererView.vue"
 import AssistantTimelineView from "./AssistantTimelineView.vue"
@@ -189,6 +192,16 @@ const timelineDerived = computed(() => {
 })
 const reasoningHeading = computed(() => timelineDerived.value.heading)
 
+const turnSpeakerAgent = computed(() => {
+  const userAgent = (msg.message.value as { agent?: string } | undefined)?.agent
+  if (userAgent) return userAgent
+  for (const am of msg.assistantMessages.value) {
+    const agent = (am as { agent?: string }).agent
+    if (agent) return agent
+  }
+  return undefined
+})
+
 const latestSyntheticUserMessageId = computed(() => {
   const sid = props.sessionID
   if (!sid) return undefined
@@ -220,6 +233,10 @@ const syntheticUserText = computed(() =>
 
 const parsedSyntheticExecution = computed(() => parseSyntheticExecutionPrompt(syntheticUserText.value))
 
+const isTodoOrchestrationSynthetic = computed(
+  () => msg.isSyntheticUserMessage.value && isTodoOrchestrationSyntheticText(syntheticUserText.value),
+)
+
 function resolveHistoricalTodoTransitionText(): string | undefined {
   const parsed = parsedSyntheticExecution.value
   if (parsed) return formatCompletedTodoTransitionLabel(parsed)
@@ -231,15 +248,13 @@ function resolveHistoricalTodoTransitionText(): string | undefined {
     if (stepMatch) {
       return `已执行第 ${stepMatch[1]}/${stepMatch[2]} 条待办`
     }
-    const lines = text.split("\n").filter((l: string) => /^\d+[\.\、]/.test(l.trim()))
-    if (lines.length > 0) return `已执行 ${lines.length} 条待办`
   }
   return undefined
 }
 
-/** 待办执行过渡语：synthetic turn 持久显示；历史轮冻结为「已执行 x/y」 */
+/** 待办执行过渡语：仅待办编排 synthetic turn 展示；历史轮冻结为「已执行 x/y」 */
 const todoTransitionText = computed(() => {
-  if (!msg.isSyntheticUserMessage.value) return undefined
+  if (!isTodoOrchestrationSynthetic.value) return undefined
   const sid = props.sessionID
   if (!sid) return undefined
 

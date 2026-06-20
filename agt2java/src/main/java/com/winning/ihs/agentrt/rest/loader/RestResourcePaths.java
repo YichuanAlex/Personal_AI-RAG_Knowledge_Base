@@ -1,7 +1,7 @@
 package com.winning.ihs.agentrt.rest.loader;
 
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
-import com.winning.ihs.agentrt.core.dgspace.DgSpacePathResolver;
+import com.winning.ihs.agentrt.asset.dgspace.DgSpacePaths;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -14,7 +14,8 @@ public final class RestResourcePaths {
     private RestResourcePaths() {}
 
     public static Path restRoot(AgentRTProp props) {
-        return DgSpacePathResolver.systemRepo(props).resolve(REST_ROOT).normalize();
+        Path system = DgSpacePaths.systemRepo(props);
+        return system == null ? null : system.resolve(REST_ROOT);
     }
 
     public static Path partitionsIndex(AgentRTProp props) {

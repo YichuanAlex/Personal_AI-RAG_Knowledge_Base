@@ -45,14 +45,12 @@ import com.winning.ihs.agentrt.tools.db.DbStatusTool;
 import com.winning.ihs.agentrt.tools.lsp.LspTool;
 import com.winning.ihs.agentrt.tools.mcp.McpCallBridgeTool;
 import com.winning.ihs.agentrt.tools.mcp.McpHelpTool;
+import com.winning.ihs.agentrt.tools.mcp.McpListToolsTool;
 import com.winning.ihs.agentrt.tools.mcp.McpStatusTool;
-import com.winning.ihs.agentrt.tools.mcp.McpSearchTool;
 import com.winning.ihs.agentrt.tools.cli.CliToolBridgeTool;
-import com.winning.ihs.agentrt.tools.cli.CliToolSearchTool;
 import com.winning.ihs.agentrt.tools.rest.RestCallBridgeTool;
 import com.winning.ihs.agentrt.tools.rest.RestHelpTool;
-import com.winning.ihs.agentrt.tools.rest.RestListServicesTool;
-import com.winning.ihs.agentrt.tools.rest.RestSearchTool;
+import com.winning.ihs.agentrt.tools.rest.RestListToolsTool;
 import com.winning.ihs.agentrt.tools.rest.RestStatusTool;
 import com.winning.ihs.agentrt.tools.srch.ToolSearchTool;
 import org.springframework.ai.tool.ToolCallback;
@@ -82,7 +80,6 @@ public class ToolRegistry {
     public void initToolCallbacks() {
         new InteractService();
         InteractService.INSTANCE.init(AgentRTProp.INSTANCE);
-        new CliToolSearchTool();
         new CliToolBridgeTool();
         new ToolSearchTool();
         new McpHelpTool();
@@ -153,10 +150,9 @@ public class ToolRegistry {
 
     private static void registerMcpCliTools(List<ToolCallback> callbacks) {
         registerOne(callbacks, new McpStatusTool(), McpStatusTool.prompt());
-        registerOne(callbacks, new McpSearchTool(), McpSearchTool.prompt());
+        registerOne(callbacks, new McpListToolsTool(), McpListToolsTool.prompt());
         registerOne(callbacks, new McpHelpTool(), McpHelpTool.prompt());
         registerOne(callbacks, new McpCallBridgeTool(), McpCallBridgeTool.prompt());
-        registerOne(callbacks, new CliToolSearchTool(), CliToolSearchTool.prompt());
         registerOne(callbacks, new CliToolBridgeTool(), CliToolBridgeTool.prompt());
     }
 
@@ -172,8 +168,7 @@ public class ToolRegistry {
             return;
         }
         registerOne(callbacks, new RestHelpTool(), RestHelpTool.prompt());
-        registerOne(callbacks, new RestListServicesTool(), RestListServicesTool.prompt());
-        registerOne(callbacks, new RestSearchTool(), RestSearchTool.prompt());
+        registerOne(callbacks, new RestListToolsTool(), RestListToolsTool.prompt());
         registerOne(callbacks, new RestStatusTool(), RestStatusTool.prompt());
         registerOne(callbacks, new RestCallBridgeTool(), RestCallBridgeTool.prompt());
         log.info("Registered rest_* bridge tools (rest.enabled=true)");
@@ -184,6 +179,8 @@ public class ToolRegistry {
     private static void registerAgentTools(List<ToolCallback> callbacks) {
         registerOne(callbacks, new BatchTool(), BatchTool.prompt());
         registerOne(callbacks, new TaskTool(), TaskTool.prompt());
+        registerOne(callbacks, new com.winning.ihs.agentrt.tools.agent.RelayQueueTool(),
+                com.winning.ihs.agentrt.tools.agent.RelayQueueTool.prompt());
     }
 
     // ---- UI 交互工具 ----

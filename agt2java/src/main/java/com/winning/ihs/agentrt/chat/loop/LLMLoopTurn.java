@@ -9,7 +9,7 @@ import com.winning.ihs.agentrt.base.mapper.MapperHolder;
 import com.winning.ihs.agentrt.core.project.Storage;
 import com.winning.ihs.agentrt.core.project.Instance;
 import com.winning.ihs.agentrt.core.provider.ChatModelFactory;
-import com.winning.ihs.agentrt.core.agents.AgentInfo;
+import com.winning.ihs.agentrt.asset.agent.AgentInfo;
 import com.winning.ihs.agentrt.chat.compact.CompactService;
 import com.winning.ihs.agentrt.chat.compact.PipelineResult;
 import com.winning.ihs.agentrt.chat.service.ChatTemplate;
@@ -82,7 +82,8 @@ public class LLMLoopTurn {
         ChatModel chatModel = ChatModelFactory.INSTANCE.getChatModel(providerId);
 
         // 6-7. 构建 AI messages
-        List<String> systemSegments = SystemPromptBuilder.buildSystemPromptSegments(template, modelId, input.extraSystemPrompt);
+        List<String> systemSegments = SystemPromptBuilder.buildSystemPromptSegments(
+                template, modelId, input.extraSystemPrompt, agent);
         TurnPromptBuilder.PromptBuildResult promptBuild = TurnPromptBuilder.build(
                 systemSegments, promptMsgs, sessionId, step, modelId, input.extraSystemPrompt, agent);
 

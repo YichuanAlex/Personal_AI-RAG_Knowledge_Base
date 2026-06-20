@@ -2,6 +2,7 @@ package com.winning.ihs.agentrt.chat.orchest;
 
 import com.winning.ihs.agentrt.base.model.MessageInfo;
 import com.winning.ihs.agentrt.base.model.MessagePart;
+import com.winning.ihs.agentrt.base.server.RequestCtx;
 import com.winning.ihs.agentrt.base.service.MessageService;
 import com.winning.ihs.agentrt.base.utils.Bus;
 import com.winning.ihs.agentrt.base.utils.GlobalBus;
@@ -173,6 +174,29 @@ class TodoOrchestratorTest {
             intent.setSessionId(sid);
             TodoOrchestrator orchestrator = TodoOrchestrator.forSession(sid);
             assertFalse(orchestrator.start(intent));
+        }
+
+        @Test
+        @DisplayName("编排执行线程绑定 RequestCtx sessionId")
+        void executionBindsRequestContext() throws Exception {
+            String sid = "orch-ctx-" + UUID.randomUUID();
+            SessionTodo.update(sid, List.of(todo("step1", "pending")));
+            when(mockMessageService.getMessages(sid)).thenReturn(List.of());
+            when(mockMessageService.getOrCreateSessionMessages(sid)).thenReturn(new ArrayList<>());
+            doAnswer(inv -> {
+                assertEquals(sid, RequestCtx.currentSessionId(),
+                        "orchestrator exec must bind sessionId for McpHelpGate");
+                return null;
+            }).when(mockChatService).promptSyntheticUser(eq(sid), anyString(), eq("build"), isNull(), isNull());
+
+            ExecutionIntent.Info intent = intent(ExecutionIntent.Scope.ALL, null);
+            intent.setSessionId(sid);
+            TodoOrchestrator orchestrator = TodoOrchestrator.forSession(sid);
+            assertTrue(orchestrator.start(intent));
+
+            Thread.sleep(300);
+            verify(mockChatService, atLeastOnce()).promptSyntheticUser(eq(sid), anyString(), eq("build"), isNull(), isNull());
+            orchestrator.pause();
         }
 
         @Test

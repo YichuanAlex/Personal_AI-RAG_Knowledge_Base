@@ -20,7 +20,11 @@ const lastMessageAgentName = computed(() => {
   if (typeof agent === "string") return agent.trim()
   return agent?.name?.trim() || agent?.id?.trim() || ""
 })
-const effectiveBotName = computed(() => props.turnIdentity.botName || selectedAgentName.value || lastMessageAgentName.value || "")
+const effectiveBotName = computed(() => {
+  const fromTurn = props.turnIdentity.botName?.trim()
+  if (fromTurn) return fromTurn
+  return selectedAgentName.value || lastMessageAgentName.value || ""
+})
 
 /** 与 SessionMainColumn 的 contentBg 语义一致；显式 none/transparent 用透明覆盖全局 CSS 的 #fff */
 const contentAreaBgStyle = computed(() => {

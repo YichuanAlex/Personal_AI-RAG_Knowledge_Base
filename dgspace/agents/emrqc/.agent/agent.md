@@ -13,10 +13,9 @@ skills:
   deny: []
   ask: []
 mcp:
-  allow:
-    "*": ["*"]
-  deny: {}
-  ask: {}
+  allow: ["*"]
+  deny: []
+  ask: []
 a2ui:
   allow: ["*"]
   deny: []

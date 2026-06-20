@@ -1,6 +1,6 @@
 package com.winning.ihs.agentrt.core.mcpsdk;
 
-import com.winning.ihs.agentrt.core.bundle.BundleMcpLoader;
+import com.winning.ihs.agentrt.asset.bundle.McpResource;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.config.McpConfig;
 import org.slf4j.Logger;
@@ -33,7 +33,7 @@ public final class McpRuntimeRegistry {
      * 将 scope 内扫描到的 MCP 写入运行时配置。
      * 数字空间来源 {@code put} 覆盖；application/platform 来源 {@code putIfAbsent} 兜底。
      */
-    public static void applyScopedMcp(BundleMcpLoader.McpResource resource) {
+    public static void applyScopedMcp(McpResource resource) {
         if (resource == null || resource.name() == null || resource.config() == null) {
             return;
         }
@@ -65,14 +65,41 @@ public final class McpRuntimeRegistry {
      * 在 apply 之后确保 MCP 已连接；数字空间覆盖导致配置变化时会重连。
      */
     public static void recordConnectedFingerprint(String name) {
-        McpConfig config = AgentRTProp.INSTANCE.getMcp().get(name);
-        if (config != null && McpClientService.INSTANCE != null
-                && "connected".equals(McpClientService.INSTANCE.getStatusMap().get(name))) {
-            CONNECTED_FINGERPRINTS.put(name, fingerprint(config));
+        recordConnectedFingerprint(name, AgentRTProp.INSTANCE.getMcp().get(name));
+    }
+
+    /** 用建连时实际使用的配置记录指纹，避免慢速建连期间配置被覆盖后指纹错位。 */
+    public static void recordConnectedFingerprint(String name, McpConfig configUsed) {
+        if (configUsed == null || McpClientService.INSTANCE == null) {
+            return;
+        }
+        if ("connected".equals(McpClientService.INSTANCE.getStatusMap().get(name))) {
+            CONNECTED_FINGERPRINTS.put(name, fingerprint(configUsed));
         }
     }
 
-    public static void ensureConnected(BundleMcpLoader.McpResource resource) {
+    /**
+     * 已连接且指纹缺失时，仅在健康探测通过后才补录，避免活连接与当前配置不一致。
+     */
+    static boolean tryRecordFingerprintAfterProbe(String name) {
+        if (name == null || McpClientService.INSTANCE == null) {
+            return false;
+        }
+        if (!"connected".equals(McpClientService.INSTANCE.getStatusMap().get(name))) {
+            return false;
+        }
+        if (CONNECTED_FINGERPRINTS.containsKey(name)) {
+            return true;
+        }
+        if (!McpClientService.INSTANCE.probeServerHealth(name)) {
+            return false;
+        }
+        McpConfig config = AgentRTProp.INSTANCE.getMcp().get(name);
+        recordConnectedFingerprint(name, config);
+        return CONNECTED_FINGERPRINTS.containsKey(name);
+    }
+
+    public static void ensureConnected(McpResource resource) {
         if (resource == null || McpClientService.INSTANCE == null) {
             return;
         }
@@ -96,6 +123,13 @@ public final class McpRuntimeRegistry {
             return;
         }
 
+        // 已连接但指纹缺失 — 强制 reconcile 重连，避免活连接与当前配置错位
+        if (connected && CONNECTED_FINGERPRINTS.get(name) == null) {
+            McpClientService.INSTANCE.scheduleConnect(name, true);
+            log.debug("Scheduled MCP {} reconnect after missing fingerprint", name);
+            return;
+        }
+
         // 数字空间覆盖导致配置变化：异步强制重连，不阻塞对话线程
         if (connected && !fingerprintMatch) {
             McpClientService.INSTANCE.scheduleConnect(name, true);
@@ -103,7 +137,7 @@ public final class McpRuntimeRegistry {
             return;
         }
 
-        // 已在连接、重连或已失败：交给后台任务 / McpReconnectManager，不在热路径重试
+        // 已在连接、重连或已失败：交给 Coordinator 后台任务 / 定时同步，不在热路径重试
         if ("connecting".equals(status) || "reconnecting".equals(status) || "failed".equals(status)) {
             return;
         }

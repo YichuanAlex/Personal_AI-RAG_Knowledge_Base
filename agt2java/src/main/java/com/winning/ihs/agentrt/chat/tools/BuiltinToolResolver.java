@@ -3,9 +3,10 @@ package com.winning.ihs.agentrt.chat.tools;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.winning.ihs.agentrt.core.agents.AgentInfo;
-import com.winning.ihs.agentrt.core.agents.AgentResourceAllow;
-import com.winning.ihs.agentrt.core.agents.ToolsPolicy;
+import com.winning.ihs.agentrt.asset.agent.AgentInfo;
+import com.winning.ihs.agentrt.asset.policy.AgentResourceAllow;
+import com.winning.ihs.agentrt.asset.policy.ToolsPolicy;
+import com.winning.ihs.agentrt.asset.avatar.AvatarInfo;
 import com.winning.ihs.agentrt.tools.mem.MemoryToolSupport;
 import org.springframework.ai.tool.ToolCallback;
 
@@ -24,6 +25,18 @@ public final class BuiltinToolResolver {
         if (MemoryToolSupport.isEnabled()) {
             return;
         }
+        stripMemoryTools(callbacks);
+    }
+
+    /** 数字分身不使用记忆 — 移除 memory_* / session_search 工具。 */
+    public static void stripAvatarMemoryTools(List<ToolCallback> callbacks, AgentInfo agent) {
+        if (!AvatarInfo.isAvatar(agent)) {
+            return;
+        }
+        stripMemoryTools(callbacks);
+    }
+
+    private static void stripMemoryTools(List<ToolCallback> callbacks) {
         callbacks.removeIf(cb -> MemoryToolSupport.isMemoryTool(cb.getToolDefinition().name()));
     }
 

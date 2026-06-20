@@ -1,6 +1,6 @@
 package com.winning.ihs.agentrt.find.bench;
 
-import com.winning.ihs.agentrt.core.bundle.BundleRef;
+import com.winning.ihs.agentrt.asset.bundle.BundleRef;
 import com.winning.ihs.agentrt.core.skills.SkillFindSearch;
 import com.winning.ihs.agentrt.core.skills.SkillGoldenBridge;
 import com.winning.ihs.agentrt.core.skills.SkillInfo;

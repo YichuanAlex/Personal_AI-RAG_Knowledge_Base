@@ -1,10 +1,11 @@
 package com.winning.ihs.agentrt.tools.cli;
 
+import com.winning.ihs.agentrt.asset.bundle.RuntimeAssetsLoader;
+
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
-import com.winning.ihs.agentrt.core.dgspace.DgSpaceRuntimeContext;
-import com.winning.ihs.agentrt.core.bundle.BundleScopeService;
+import com.winning.ihs.agentrt.asset.bundle.BundleRootResolver;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -22,13 +23,11 @@ class CliToolDspaceIntegrationTest {
     private static final ObjectMapper JSON = new ObjectMapper();
 
     private CliToolService service;
-    private BundleScopeService scopeService;
-    private String originalRepoRoot;
+        private String originalRepoRoot;
 
     @BeforeEach
     void setUp() throws Exception {
-        scopeService = new BundleScopeService();
-        service = new CliToolService(scopeService);
+                service = new CliToolService();
         AgentRTProp props = AgentRTProp.INSTANCE;
         originalRepoRoot = props.getDgSpace().getRepoRoot();
         Path dspace = Path.of("/Users/admin/Documents/agentrt/agentrt/dgspace").toAbsolutePath().normalize();
@@ -36,7 +35,7 @@ class CliToolDspaceIntegrationTest {
         props.getDgSpace().getSystem().setUrl(null);
         props.getDgSpace().getAgents().setUrl(null);
         props.getDgSpace().getDoppel().setBaseUrl(null);
-        scopeService.getCurrentBundle();
+        RuntimeAssetsLoader.loadMergedForCurrentRequest();
     }
 
     @org.junit.jupiter.api.AfterEach

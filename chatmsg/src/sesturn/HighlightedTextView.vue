@@ -4,7 +4,7 @@
       v-for="(s, i) in segments"
       :key="i"
       :class="s.type === 'skill' ? 'user-message-skill-chip' : undefined"
-      :data-highlight="s.type || undefined"
+      :data-highlight="s.type === 'group-member' ? 'group-member' : s.type || undefined"
     >{{ s.text }}</span>
   </span>
 </template>
@@ -14,10 +14,36 @@ import { computed } from "vue"
 import type { FilePart, AgentPart } from "../shared/sdk"
 import { splitSkillMessageTokens, normalizeSkillMessageForDisplay } from "../prompt/skillMessageDisplay"
 
-type Seg = { text: string; type?: "file" | "query" | "agent" | "patient" | "skill" }
+type Seg = { text: string; type?: "file" | "query" | "agent" | "patient" | "skill" | "group-member" }
+
+/** 用户消息中的 @群组成员（与 composer chip 序列化结果一致） */
+const GROUP_MEMBER_AT_RE = /(^|\s)(@[^\s@]+)/g
 
 /** 提交态纯文本里的患者占位（与 chip 序列化结果一致），在气泡中与 @文件/@agent 同类高亮 */
 const PATIENT_RE = /@patient:\d+/g
+
+function splitGroupMemberMentionTokens(segs: Seg[]): Seg[] {
+  return segs.flatMap((seg) => {
+    if (seg.type) return [seg]
+    const t = seg.text
+    const parts: Seg[] = []
+    let last = 0
+    GROUP_MEMBER_AT_RE.lastIndex = 0
+    for (const m of t.matchAll(GROUP_MEMBER_AT_RE)) {
+      const mi = m.index ?? 0
+      const lead = m[1] ?? ""
+      const mention = m[2] ?? ""
+      if (mention.startsWith("@patient:")) continue
+      const mentionStart = mi + lead.length
+      if (mi > last) parts.push({ text: t.slice(last, mi) })
+      if (lead && lead !== " ") parts.push({ text: lead })
+      parts.push({ text: mention, type: "group-member" })
+      last = mentionStart + mention.length
+    }
+    if (last < t.length) parts.push({ text: t.slice(last) })
+    return parts.length ? parts : [{ text: t }]
+  })
+}
 
 function splitPatientTokens(segs: Seg[]): Seg[] {
   return segs.flatMap((seg) => {
@@ -71,6 +97,6 @@ const segments = computed((): Seg[] => {
     last = ref.end
   }
   if (last < t.length) result.push({ text: t.slice(last) })
-  return splitSkillMessageTokens(splitPatientTokens(result))
+  return splitSkillMessageTokens(splitGroupMemberMentionTokens(splitPatientTokens(result)))
 })
 </script>

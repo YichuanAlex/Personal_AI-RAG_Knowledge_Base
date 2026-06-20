@@ -334,11 +334,11 @@ public class SessionController {
             payload.put("sessionEnabled", enabled);
             return Result.success(payload);
         }
-        var agentInfo = com.winning.ihs.agentrt.base.service.AgentService.INSTANCE.getAgent(agentName);
-        if (agentInfo == null) {
+        var runtime = com.winning.ihs.agentrt.asset.group.EffectiveAgentResolver.resolveRuntime(agentName);
+        if (runtime == null) {
             return Result.error(400, "Agent '" + agentName + "' not found");
         }
-        return Result.success(ConnectorService.listForAgent(agentInfo, sessionID));
+        return Result.success(ConnectorService.listForAgent(runtime.info(), sessionID));
     }
 
     

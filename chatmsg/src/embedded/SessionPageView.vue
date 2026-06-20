@@ -29,6 +29,7 @@ import {
   fetchPendingInteracts,
   fetchAllSessionStatus,
   fetchSessionTodos, setUserId,
+  ensureGroupBoundForSession,
 } from "../session/SessionApi"
 import { setPersistedSessionTodos } from "../session/sessionTodoUiState"
 import { buildPromptPartsForUpload, extractDocxWithMammoth, type PromptPartBody } from "../prompt/chatUploadParts"
@@ -194,6 +195,11 @@ const preparePromptSubmitEffective = async (text: string): Promise<boolean | voi
   if (hostPrep) {
     const hostResult = await hostPrep(text)
     if (hostResult === false) return false
+  }
+  const dir = props.directory
+  const sid = params.id
+  if (dir && sid) {
+    await ensureGroupBoundForSession(sid, dir, selectedAgent.value)
   }
   if (props.embedFirstTurnCreateSession) {
     return mdtFirstTurnPreparePromptSubmit(text)
@@ -450,8 +456,8 @@ const sse = useSessionSSE({
 })
 
 deps.promptSubmitHandler.setTransport({
-  postPrompt: (sid, dir, legacyTextSummary, opts, partsOverride) =>
-    postPromptAsync("", sid, dir, legacyTextSummary, opts, props.systemPrompt, partsOverride),
+  postPrompt: (sid, dir, legacyTextSummary, opts, partsOverride, groupRouting) =>
+    postPromptAsync("", sid, dir, legacyTextSummary, opts, props.systemPrompt, partsOverride, groupRouting),
   abortApi: async (sid, dir) => {
     // 丢弃已排队未 flush 的 SSE，避免 abort 后迟到的 busy 覆盖乐观 idle
     sse.clearQueue()

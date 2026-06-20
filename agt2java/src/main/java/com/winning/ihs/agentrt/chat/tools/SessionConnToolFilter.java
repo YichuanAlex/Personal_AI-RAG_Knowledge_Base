@@ -1,7 +1,7 @@
 package com.winning.ihs.agentrt.chat.tools;
 
 import com.winning.ihs.agentrt.base.server.RequestCtx;
-import com.winning.ihs.agentrt.core.agents.AgentResourceAllow;
+import com.winning.ihs.agentrt.asset.policy.AgentResourceAllow;
 import com.winning.ihs.agentrt.core.connector.SessionConnectorPreference;
 import com.winning.ihs.agentrt.core.mcpsdk.McpClientService;
 import com.winning.ihs.agentrt.core.mcpsdk.McpToolKeys;

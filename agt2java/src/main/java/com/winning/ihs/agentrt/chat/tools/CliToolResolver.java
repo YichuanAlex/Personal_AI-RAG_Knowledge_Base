@@ -3,8 +3,8 @@ package com.winning.ihs.agentrt.chat.tools;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.winning.ihs.agentrt.core.agents.AgentInfo;
-import com.winning.ihs.agentrt.core.agents.AgentResourceAllow;
+import com.winning.ihs.agentrt.asset.agent.AgentInfo;
+import com.winning.ihs.agentrt.asset.policy.AgentResourceAllow;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.tools.cli.CliToolService;
 import org.springframework.ai.tool.ToolCallback;

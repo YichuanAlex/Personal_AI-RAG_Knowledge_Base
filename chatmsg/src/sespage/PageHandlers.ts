@@ -16,6 +16,8 @@ import type { AddCommentToContextInput } from "../session/types"
 import { createTabNormalizer, getScrollDeps as buildScrollDeps, getBackfillDeps as buildBackfillDeps } from "./SharedBuilders"
 import { CHAT_UPLOAD_MAX_FILES, CHAT_UPLOAD_MAX_TOTAL_BYTES } from "../prompt/chatUploadConstants"
 import { assertAllowedUpload, buildPromptPartsForUpload, extractDocxWithMammoth } from "../prompt/chatUploadParts"
+import { consumePendingGroupRouting, detectMixedGroupRouting, resolveGroupRoutingForSubmit } from "../session/groupRouting"
+import { readGroupMemberMentionFromComposer } from "../prompt/group-member-chip"
 
 const scrollGestureWindowMs = 250
 
@@ -368,9 +370,23 @@ function createSessionPageHandlers(
         state.store.pendingPromptFiles = []
       }
 
+      const mentionEl = state.refs.inputRef
+      const mentionSeatId = mentionEl
+        ? readGroupMemberMentionFromComposer(mentionEl)?.seatId ?? null
+        : null
+      const pending = consumePendingGroupRouting()
+      const mixed = detectMixedGroupRouting(pending, mentionSeatId)
+      if (mixed) {
+        deps.promptSubmitHandler.lastError.value = mixed
+        restorePending()
+        return
+      }
+      const groupRouting = resolveGroupRoutingForSubmit(pending, mentionSeatId)
+
       await deps.promptSubmitHandler.submitParts(parts, getPromptSubmitRuntime(), {
         onSuccessClearPending: clearPending,
         onFailureRestore: restorePending,
+        groupRouting,
       })
     },
 

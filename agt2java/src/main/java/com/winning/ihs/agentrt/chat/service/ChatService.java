@@ -5,23 +5,39 @@ import org.slf4j.LoggerFactory;
 
 import com.winning.ihs.agentrt.base.utils.GlobalBus;
 import com.winning.ihs.agentrt.base.service.MessageService;
-import com.winning.ihs.agentrt.base.service.AgentService;
-import com.winning.ihs.agentrt.core.agents.AgentInfo;
+import com.winning.ihs.agentrt.asset.agent.Agent;
+import com.winning.ihs.agentrt.asset.agent.AgentService;
+import com.winning.ihs.agentrt.asset.agent.AgentInfo;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
-import com.winning.ihs.agentrt.core.avatar.AvatarHelper;
-import com.winning.ihs.agentrt.core.avatar.AvatarSessionBinder;
-import com.winning.ihs.agentrt.core.dgspace.DgSpaceRuntimeBinder;
+import com.winning.ihs.agentrt.asset.avatar.AvatarInfo;
+import com.winning.ihs.agentrt.asset.avatar.AvatarSessionBinder;
+import com.winning.ihs.agentrt.asset.dgspace.DgspaceService;
+import com.winning.ihs.agentrt.asset.bundle.RuntimeAssetsLoader;
+import com.winning.ihs.agentrt.asset.group.EffectiveAgentResolver;
 import com.winning.ihs.agentrt.core.memory.MemoryWorkspaceScope;
 import com.winning.ihs.agentrt.base.server.RequestCtx;
 import com.winning.ihs.agentrt.core.provider.ChatModelFactory;
 import com.winning.ihs.agentrt.core.project.Instance;
 import com.winning.ihs.agentrt.base.model.MessageInfo;
 import com.winning.ihs.agentrt.msg.core.MessageCreate;
+import com.winning.ihs.agentrt.chat.hoster.GroupDiscussionController;
+import com.winning.ihs.agentrt.chat.group.GroupIntentDetector;
+import com.winning.ihs.agentrt.chat.group.GroupDirectDispatch;
+import com.winning.ihs.agentrt.chat.group.GroupRouting;
+import com.winning.ihs.agentrt.chat.group.GroupSessionBinder;
+import com.winning.ihs.agentrt.chat.group.GroupUserQueuedException;
+import com.winning.ihs.agentrt.chat.group.GroupUserRoutingDecision;
+import com.winning.ihs.agentrt.chat.group.GroupUserRoutingResolver;
+import com.winning.ihs.agentrt.chat.group.UtteranceKind;
+import com.winning.ihs.agentrt.chat.hoster.UserMessageQueue;
+import com.winning.ihs.agentrt.asset.group.GroupInfo;
+import com.winning.ihs.agentrt.asset.group.GroupRegistry;
 import com.winning.ihs.agentrt.chat.loop.MainLoopRunner;
 import com.winning.ihs.agentrt.chat.loop.PromptStateEntry;
 import com.winning.ihs.agentrt.chat.orchest.NlIntentDetector;
 import com.winning.ihs.agentrt.chat.tools.ToolRegistry;
 import com.winning.ihs.agentrt.sess.content.ExecutionIntent;
+import com.winning.ihs.agentrt.sess.state.SessionStateTracker;
 import org.springframework.stereotype.Component;
 import org.springframework.ai.tool.ToolCallback;
 
@@ -79,14 +95,20 @@ public class ChatService {
     /** 4 参数重载（无 extra system prompt） */
     public ChatMessage prompt(String sessionId, String userContent,
                               String agentName, String modelId) {
-        return prompt(sessionId, userContent, agentName, modelId, null);
+        return prompt(sessionId, userContent, agentName, modelId, null, null);
     }
 
     /** 创建用户消息并进入 MainLoop — 对应 TS PromptEntry.prompt */
     public ChatMessage prompt(String sessionId, String userContent,
                               String agentName, String modelId, String extraSystemPrompt) {
+        return prompt(sessionId, userContent, agentName, modelId, extraSystemPrompt, null);
+    }
+
+    public ChatMessage prompt(String sessionId, String userContent,
+                              String agentName, String modelId, String extraSystemPrompt,
+                              GroupRouting groupRouting) {
         log.info("=== PromptEntry for session {} === agent={}, model={}", sessionId, agentName, modelId);
-        return promptInternal(sessionId, userContent, agentName, modelId, extraSystemPrompt, false);
+        return promptInternal(sessionId, userContent, agentName, modelId, extraSystemPrompt, false, groupRouting);
     }
 
     /**
@@ -96,7 +118,7 @@ public class ChatService {
     public ChatMessage promptSyntheticUser(String sessionId, String userContent,
                                            String agentName, String modelId, String extraSystemPrompt) {
         log.info("=== PromptEntry(synthetic-user) for session {} === agent={}, model={}", sessionId, agentName, modelId);
-        return promptInternal(sessionId, userContent, agentName, modelId, extraSystemPrompt, true);
+        return promptInternal(sessionId, userContent, agentName, modelId, extraSystemPrompt, true, null);
     }
 
     /** ResumeWorker 重入入口 */
@@ -141,9 +163,10 @@ public class ChatService {
 
     private ChatMessage promptInternal(String sessionId, String userContent,
                                        String agentName, String modelId, String extraSystemPrompt,
-                                       boolean syntheticUserText) {
+                                       boolean syntheticUserText, GroupRouting groupRouting) {
         String effectiveAgent = resolveEffectiveAgent(sessionId, agentName);
         String effectiveModelId = modelId != null ? modelId : ChatModelFactory.INSTANCE.getDefaultModelId();
+        GroupRouting explicitRouting = groupRouting != null ? groupRouting : GroupRouting.empty();
 
         // 自然语言意图检测：写入 pendingIntent，todo_add 完成后由后端决定是否自动启动编排器
         if (!syntheticUserText && userContent != null && !userContent.isBlank()) {
@@ -153,13 +176,21 @@ public class ChatService {
             }
         }
 
-        AgentInfo resolvedAgent = AgentService.INSTANCE.getAgent(effectiveAgent);
+        Agent requested = EffectiveAgentResolver.resolveRuntime(effectiveAgent);
+        AgentInfo resolvedAgent = EffectiveAgentResolver.resolveEffectiveAgent(sessionId, effectiveAgent,
+                requested != null ? requested.info() : null);
+        if (resolvedAgent == null) {
+            Agent defaultAgent = AgentService.INSTANCE.getDefaultAgent();
+            resolvedAgent = defaultAgent != null ? defaultAgent.info() : null;
+        }
         String workspaceScope = MemoryWorkspaceScope.resolveFromAgent(resolvedAgent);
         RequestCtx.setWorkspaceScope(workspaceScope);
         RequestCtx.captureSessionDirectory();
-        DgSpaceRuntimeBinder.bindForAgent(resolvedAgent);
+        GroupSessionBinder.ensureBoundForCoordinatorAgent(sessionId, effectiveAgent);
+        DgspaceService.bindForAgent(resolvedAgent);
+        RuntimeAssetsLoader.ensureScopeMcpsConnected();
         log.debug("Prompt workspace scope for session {}: {}", sessionId, workspaceScope);
-        if (resolvedAgent != null && AvatarHelper.isAvatar(resolvedAgent)) {
+        if (resolvedAgent != null && AvatarInfo.isAvatar(resolvedAgent)) {
             AvatarSessionBinder.bindIfNeeded(sessionId, effectiveAgent);
         } else {
             AvatarSessionBinder.unbindIfNeeded(sessionId, effectiveAgent);
@@ -171,10 +202,65 @@ public class ChatService {
 
         MainLoopRunner.clearAbortRequest(sessionId);
 
+        if (!syntheticUserText && userContent != null && !userContent.isBlank()) {
+            releaseGroupBindingIfAgentOutOfScope(sessionId, effectiveAgent, explicitRouting);
+            String boundGroup = GroupSessionBinder.getBoundGroup(sessionId);
+            if (boundGroup != null) {
+                GroupDiscussionController.restoreIfPresent(sessionId);
+                GroupDiscussionController gdc = GroupDiscussionController.forSession(sessionId);
+                GroupInfo group = GroupRegistry.get(boundGroup);
+                GroupUserRoutingDecision routing = group != null
+                        ? GroupUserRoutingResolver.resolve(group, userContent, explicitRouting, sessionId)
+                        : null;
+
+                if (routing != null && routing.utteranceKind() == UtteranceKind.EXECUTE
+                        && gdc.getPhase() == GroupDiscussionController.Phase.DISCUSS) {
+                    gdc.toExecute();
+                    log.info("Group session {} switched to EXECUTE by user intent", sessionId);
+                }
+
+                boolean busy = shouldQueueUserMessage(sessionId, gdc);
+                boolean isExplicitRouting = routing != null && routing.explicitRouting();
+                boolean mentionJump = busy && routing != null && routing.isDirect() && isExplicitRouting
+                        && group != null && group.getDiscussion().getTurnTaking().isAllowMentionJump();
+
+                if (mentionJump) {
+                    mainLoopRunner.requestAbort(sessionId);
+                    gdc.preemptActiveMemberTurn();
+                    log.info("Group mention jump preempt session={} seats={}", sessionId, routing.seatIds());
+                } else if (busy) {
+                    // §8.8：busy 时 slash/续议/普通文本一律入队（携带 groupRouting）；仅 direct+mentionJump 抢占
+                    UserMessageQueue.enqueue(sessionId, userContent, explicitRouting);
+                    throw new GroupUserQueuedException(UserMessageQueue.depth(sessionId));
+                }
+
+                if (gdc.isAwaitingUser()) {
+                    gdc.setAwaitingUser(false);
+                    log.info("Group session {} resumed from awaiting_user by user message", sessionId);
+                }
+
+                if (routing != null && routing.isDirect() && group != null) {
+                    return GroupDirectDispatch.dispatch(
+                            sessionId, userContent, group, gdc, routing, explicitRouting, effectiveModelId);
+                }
+
+                if (routing != null) {
+                    gdc.setLastUtteranceKind(routing.utteranceKind());
+                    if (routing.coordinatorAgent() != null && !routing.coordinatorAgent().isBlank()) {
+                        effectiveAgent = routing.coordinatorAgent();
+                        Agent coordinator = EffectiveAgentResolver.resolveRuntime(effectiveAgent);
+                        resolvedAgent = EffectiveAgentResolver.resolveEffectiveAgent(sessionId, effectiveAgent,
+                                coordinator != null ? coordinator.info() : null);
+                    }
+                }
+            }
+        }
+
         ChatMessage userMsg = MessageCreate.createUserMessage(sessionId, userContent);
         userMsg.getInfo().setAgent(effectiveAgent);
         userMsg.getInfo().setModel(effectiveModelId);
         userMsg.getInfo().setDirectory(Instance.directory());
+        attachGroupRoutingMetadata(userMsg, explicitRouting);
         if (syntheticUserText && userMsg.getParts() != null) {
             for (MessagePart part : userMsg.getParts()) {
                 if (part != null) {
@@ -210,5 +296,51 @@ public class ChatService {
             return bound;
         }
         return AgentRTProp.INSTANCE.getDefaultAgent();
+    }
+
+    /**
+     * 用户切回单智能体（非总管/席位）且未携带显式 groupRouting 时，解除遗留的群组绑定，
+     * 避免 prompt 仍被会商路由到总管。
+     */
+    private static void releaseGroupBindingIfAgentOutOfScope(
+            String sessionId, String agentName, GroupRouting explicitRouting) {
+        if (explicitRouting.isExplicit()) {
+            return;
+        }
+        String boundGroup = GroupSessionBinder.getBoundGroup(sessionId);
+        if (boundGroup == null) {
+            return;
+        }
+        GroupInfo group = GroupRegistry.get(boundGroup);
+        if (group == null) {
+            GroupSessionBinder.unbind(sessionId);
+            return;
+        }
+        if (!group.isCoordinatorAgent(agentName) && group.resolveMemberIdByAgent(agentName) == null) {
+            GroupSessionBinder.unbind(sessionId);
+            log.info("Released group {} from session {} — prompt agent {} is outside group scope",
+                    boundGroup, sessionId, agentName);
+        }
+    }
+
+    /** 会商进行中且会话忙碌时，用户插话入队而非打断当前调用。 */
+    private static boolean shouldQueueUserMessage(String sessionId, GroupDiscussionController gdc) {
+        if (gdc.isAwaitingUser()) {
+            return false;
+        }
+        if (gdc.getPhase() != GroupDiscussionController.Phase.DISCUSS) {
+            return false;
+        }
+        return SessionStateTracker.INSTANCE.isBusy(sessionId) || gdc.hasActiveMemberTurn();
+    }
+
+    private static void attachGroupRoutingMetadata(ChatMessage userMsg, GroupRouting routing) {
+        if (routing == null || !routing.isExplicit() || userMsg.getParts() == null) return;
+        for (MessagePart part : userMsg.getParts()) {
+            if (part != null && part.getType() == com.winning.ihs.agentrt.msg.core.MsgPartType.TEXT) {
+                part.setMetadata(routing.toUserPartMetadata());
+                break;
+            }
+        }
     }
 }

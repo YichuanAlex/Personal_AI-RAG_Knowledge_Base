@@ -12,8 +12,8 @@ import com.winning.ihs.agentrt.base.service.MessageService;
 import com.winning.ihs.agentrt.base.service.SessionService;
 import com.winning.ihs.agentrt.base.server.RequestCtx;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
-import com.winning.ihs.agentrt.core.agents.AgentInfo;
-import com.winning.ihs.agentrt.chat.prompt.SystemPromptBuilder;
+import com.winning.ihs.agentrt.asset.agent.AgentInfo;
+import com.winning.ihs.agentrt.chat.prompt.ReminderBuilder;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.config.MemoryConfig;
 import com.winning.ihs.agentrt.core.memory.MemoryWorkspaceScope;
@@ -54,8 +54,8 @@ public class TurnPromptBuilder {
         }
         aiMessages.addAll(MessageConverter.toModelMessages(promptMsgs));
 
-        // Memory preload (step 1 only)
-        if (step == 1) {
+        // Memory preload (step 1 only; avatars have no memory)
+        if (step == 1 && !com.winning.ihs.agentrt.asset.avatar.AvatarInfo.isAvatar(agent)) {
             String preloadText = loadMemoryPreload(sessionId, systemContentBuilder.toString());
             log.info("Memory preload result: length={}, content={}", preloadText != null ? preloadText.length() : 0,
                 preloadText != null && preloadText.length() > 200 ? preloadText.substring(0, 200) + "..." : preloadText);
@@ -66,7 +66,7 @@ public class TurnPromptBuilder {
 
         // Reminders
         if (step > 1 && step % 5 == 0) {
-            String reminder = SystemPromptBuilder.buildReminder(modelId, agent);
+            String reminder = ReminderBuilder.buildReminder(modelId, agent);
             aiMessages.add(new SystemMessage(reminder));
         }
 

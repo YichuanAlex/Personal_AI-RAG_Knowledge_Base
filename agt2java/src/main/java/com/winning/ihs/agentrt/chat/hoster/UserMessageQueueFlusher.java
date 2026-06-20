@@ -1,0 +1,75 @@
+package com.winning.ihs.agentrt.chat.hoster;
+
+import com.winning.ihs.agentrt.chat.group.GroupDirectDispatch;
+import com.winning.ihs.agentrt.chat.group.GroupRouting;
+import com.winning.ihs.agentrt.chat.group.GroupUserRoutingDecision;
+import com.winning.ihs.agentrt.chat.group.GroupUserRoutingResolver;
+import com.winning.ihs.agentrt.asset.group.GroupInfo;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/**
+ * 用户消息队列 flush — 每条 item 携带 groupRouting 时再 resolve 并按 direct/host 执行（v0.6 P2）。
+ */
+public final class UserMessageQueueFlusher {
+
+    private static final Logger log = LoggerFactory.getLogger(UserMessageQueueFlusher.class);
+
+    public record Result(
+            int flushedCount,
+            GroupUserRoutingDecision lastDecision,
+            boolean directDispatched) {}
+
+    private UserMessageQueueFlusher() {}
+
+    public static Result flush(
+            String sessionId,
+            String agent,
+            String modelId,
+            String directory,
+            GroupInfo group,
+            GroupDiscussionController gdc) {
+        if (sessionId == null || sessionId.isBlank() || group == null || gdc == null) {
+            return new Result(0, null, false);
+        }
+
+        var items = UserMessageQueue.listPending(sessionId);
+        if (items.isEmpty()) {
+            return new Result(0, null, false);
+        }
+
+        GroupUserRoutingDecision lastDecision = null;
+        int flushed = 0;
+        UserMessageQueue.Item lastItem = null;
+
+        for (UserMessageQueue.Item item : items) {
+            GroupRouting routing = GroupRouting.fromMap(item.groupRouting());
+            GroupUserRoutingDecision decision = GroupUserRoutingResolver.resolve(
+                    group, item.text(), routing, sessionId);
+            lastDecision = decision;
+            lastItem = item;
+
+            UserMessageQueue.writeUserBubble(
+                    sessionId, item.text(), agent, modelId, directory, routing, decision);
+            gdc.setLastUtteranceKind(decision.utteranceKind());
+            flushed++;
+        }
+
+        UserMessageQueue.markFlushed(sessionId, items.stream().map(UserMessageQueue.Item::id).toList());
+
+        boolean directDispatched = false;
+        if (lastDecision != null && lastDecision.isDirect() && lastItem != null) {
+            GroupRouting lastRouting = GroupRouting.fromMap(lastItem.groupRouting());
+            GroupDirectDispatch.dispatch(
+                    sessionId, lastItem.text(), group, gdc, lastDecision, lastRouting, modelId);
+            directDispatched = true;
+            log.info("UserMessageQueueFlusher direct dispatch session={} seat={} flushed={}",
+                    sessionId, lastDecision.seatIds(), flushed);
+        } else {
+            log.info("UserMessageQueueFlusher host flush session={} flushed={} kind={}",
+                    sessionId, flushed, lastDecision != null ? lastDecision.utteranceKind() : null);
+        }
+
+        return new Result(flushed, lastDecision, directDispatched);
+    }
+}

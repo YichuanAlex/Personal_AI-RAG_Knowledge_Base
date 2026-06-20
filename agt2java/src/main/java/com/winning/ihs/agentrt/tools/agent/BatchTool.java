@@ -5,7 +5,7 @@ import org.slf4j.LoggerFactory;
 
 import com.winning.ihs.agentrt.base.server.RequestCtx;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
-import com.winning.ihs.agentrt.core.dgspace.DgSpaceSpaceRef;
+import com.winning.ihs.agentrt.asset.dgspace.WorkspaceRef;
 import com.winning.ihs.agentrt.core.gurad.BatchPathGuard;
 import com.winning.ihs.agentrt.core.interact.InteractRequest;
 import com.winning.ihs.agentrt.core.project.InstanceContext;
@@ -43,6 +43,7 @@ public class BatchTool {
             "- Never batch write+edit, write+apply_patch, edit+edit, etc. on the same path in parallel.\n" +
             "- apply_patch uses patch text on disk (NOT git); one apply_patch may touch multiple different files.\n" +
             "- read/glob/grep: safe to parallelize freely.\n\n" +
+            "MCP (mcp_help / mcp_call): within one batch, all mcp_help run before any mcp_call (input order ignored).\n\n" +
             "When NOT to use batch: ops needing prior tool output, flow/interaction tools.";
     private static final String PROMPT_ZH =
             "并发执行多个独立的工具调用以减少延迟。\n\n" +
@@ -57,6 +58,7 @@ public class BatchTool {
             "- 禁止对同一路径并行 write+edit、write+apply_patch、edit+edit 等任意组合。\n" +
             "- apply_patch 用补丁文本直写磁盘（不依赖 Git）；一次 apply_patch 可改多个不同文件。\n" +
             "- read/glob/grep：只读，可随意并行。\n\n" +
+            "MCP（mcp_help / mcp_call）：同批 batch 会先完成全部 mcp_help，再执行 mcp_call（勿依赖入参顺序）。\n\n" +
             "不适用 batch：依赖上一步输出的操作、流程/交互类工具。";
     /** 与 TS BatchTool.DISALLOWED 对齐：默认仅禁嵌套 batch + 流程/交互类工具；read/write/edit 等可由注册表执行。 */
     private static final Set<String> DEFAULT_DENIED_TOOLS = Set.of(
@@ -82,7 +84,7 @@ public class BatchTool {
             String userId,
             String providerId,
             String workspaceScope,
-            DgSpaceSpaceRef dgSpaceRef,
+            WorkspaceRef dgSpaceRef,
             Path skillReadRoot,
             String instanceDirectory,
             InteractRequest.ToolContext toolContext,
@@ -149,33 +151,96 @@ public class BatchTool {
             if (calls.size() > 25) return Map.of("error", "Too many tool calls (max 25)", "resultsProcessed", 0);
             String pathConflict = BatchPathGuard.validateUniqueMutationPaths(calls);
             if (pathConflict != null) return Map.of("error", pathConflict, "resultsProcessed", 0);
-            ExecutorService executor = Executors.newFixedThreadPool(Math.min(calls.size(), 10));
-            try {
-                WorkerContext workerContext = WorkerContext.capture();
-                List<Future<Map<String, Object>>> futures = new ArrayList<>();
-                List<ToolCallback> availableCallbacks = getAvailableToolCallbacks();
-                for (BatchInputParser.BatchCall call : calls)
-                    futures.add(executor.submit(() -> runWithWorkerContext(workerContext, () -> executeSingleCall(call, availableCallbacks))));
-                List<Map<String, Object>> results = new ArrayList<>();
-                int successes = 0, failures = 0;
-                for (Future<Map<String, Object>> future : futures) {
-                    try {
-                        Map<String, Object> result = future.get(60, TimeUnit.SECONDS);
-                        results.add(result);
-                        if (isFailedCallResult(result)) failures++; else successes++;
-                    } catch (Exception e) {
-                        future.cancel(true);
-                        results.add(Map.of("error", "Call timed out or failed: " + e.getMessage()));
-                        failures++;
-                    }
+            WorkerContext workerContext = WorkerContext.capture();
+            List<ToolCallback> availableCallbacks = getAvailableToolCallbacks();
+            List<Map<String, Object>> results = executeBatchCalls(calls, workerContext, availableCallbacks);
+            int successes = 0;
+            int failures = 0;
+            for (Map<String, Object> result : results) {
+                if (isFailedCallResult(result)) {
+                    failures++;
+                } else {
+                    successes++;
                 }
-                return Map.of("results", results, "totalCalls", calls.size(), "successes", successes, "failures", failures);
-            } finally {
-                executor.shutdownNow();
             }
+            return Map.of("results", results, "totalCalls", calls.size(), "successes", successes, "failures", failures);
         } catch (Exception e) {
             log.error("batch error: {}", e.getMessage());
             return Map.of("error", "Batch execution failed: " + e.getMessage(), "resultsProcessed", 0);
+        }
+    }
+
+    /**
+     * 两阶段并行：先跑非 {@code mcp_call}（含 {@code mcp_help}），再跑 {@code mcp_call}，
+     * 保证同批 batch 内 McpHelpGate 已记录 help 后再 call。
+     */
+    private List<Map<String, Object>> executeBatchCalls(
+            List<BatchInputParser.BatchCall> calls,
+            WorkerContext workerContext,
+            List<ToolCallback> availableCallbacks) {
+        int size = calls.size();
+        List<Map<String, Object>> results = new ArrayList<>(size);
+        for (int i = 0; i < size; i++) {
+            results.add(null);
+        }
+        List<Integer> prelude = new ArrayList<>();
+        List<Integer> mcpCalls = new ArrayList<>();
+        for (int i = 0; i < size; i++) {
+            if (isMcpCallTool(calls.get(i).tool)) {
+                mcpCalls.add(i);
+            } else {
+                prelude.add(i);
+            }
+        }
+        runBatchPhase(calls, prelude, results, workerContext, availableCallbacks);
+        runBatchPhase(calls, mcpCalls, results, workerContext, availableCallbacks);
+        return results;
+    }
+
+    private static boolean isMcpCallTool(String toolName) {
+        return "mcp_call".equals(BatchPathGuard.canonicalToolName(toolName));
+    }
+
+    private void runBatchPhase(
+            List<BatchInputParser.BatchCall> calls,
+            List<Integer> indices,
+            List<Map<String, Object>> results,
+            WorkerContext workerContext,
+            List<ToolCallback> availableCallbacks) {
+        if (indices.isEmpty()) {
+            return;
+        }
+        ExecutorService executor = Executors.newFixedThreadPool(Math.min(indices.size(), 10));
+        try {
+            List<Future<Void>> futures = new ArrayList<>(indices.size());
+            for (int index : indices) {
+                BatchInputParser.BatchCall call = calls.get(index);
+                futures.add(executor.submit(() -> {
+                    Map<String, Object> result = runWithWorkerContext(
+                            workerContext, () -> executeSingleCall(call, availableCallbacks));
+                    synchronized (results) {
+                        results.set(index, result);
+                    }
+                    return null;
+                }));
+            }
+            for (Future<Void> future : futures) {
+                try {
+                    future.get(60, TimeUnit.SECONDS);
+                } catch (Exception e) {
+                    future.cancel(true);
+                }
+            }
+        } finally {
+            executor.shutdownNow();
+        }
+        for (int index : indices) {
+            if (results.get(index) == null) {
+                results.set(index, Map.of(
+                        "tool", calls.get(index).tool,
+                        "error", "Call timed out or failed",
+                        "status", "error"));
+            }
         }
     }
 

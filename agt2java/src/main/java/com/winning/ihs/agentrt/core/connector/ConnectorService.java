@@ -1,10 +1,11 @@
 package com.winning.ihs.agentrt.core.connector;
 
-import com.winning.ihs.agentrt.core.agents.AgentInfo;
-import com.winning.ihs.agentrt.core.agents.AgentResourceAllow;
-import com.winning.ihs.agentrt.core.agents.McpPolicy;
-import com.winning.ihs.agentrt.core.bundle.BundleRuntime;
-import com.winning.ihs.agentrt.core.bundle.BundleScopeService;
+import com.winning.ihs.agentrt.asset.agent.Agent;
+import com.winning.ihs.agentrt.asset.agent.AgentInfo;
+import com.winning.ihs.agentrt.asset.avatar.Avatar;
+import com.winning.ihs.agentrt.asset.policy.AgentResourceAllow;
+import com.winning.ihs.agentrt.asset.policy.McpPolicy;
+import com.winning.ihs.agentrt.asset.dgspace.DgspaceService;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.mcpsdk.McpClientInfo;
 import com.winning.ihs.agentrt.core.mcpsdk.McpClientService;
@@ -33,7 +34,13 @@ public final class ConnectorService {
 
     private ConnectorService() {}
 
-    public static Map<String, Object> listForAgent(AgentInfo agent, String sessionId) {
+    public static Map<String, Object> listForAgent(AgentInfo agentInfo, String sessionId) {
+        Agent agent = agentInfo != null ? Agent.of(agentInfo) : null;
+        return listForAgent(agent, sessionId);
+    }
+
+    public static Map<String, Object> listForAgent(Agent agent, String sessionId) {
+        AgentInfo agentInfo = agent != null ? agent.info() : null;
         if (sessionId != null && !sessionId.isBlank() && WorkspaceRestService.INSTANCE != null) {
             WorkspaceRestService.INSTANCE.syncCurrentWorkspaceToSession(sessionId);
         }
@@ -41,8 +48,8 @@ public final class ConnectorService {
                 SessionConnectorPreference.getState(sessionId);
         String activeRestId = SessionConnectorPreference.getActiveRestConnectorId(sessionId);
         List<Map<String, Object>> items = new ArrayList<>();
-        items.addAll(listMcpConnectors(agent, pref));
-        items.addAll(listRestConnectors(agent, sessionId, activeRestId));
+        items.addAll(listMcpConnectors(agentInfo, pref));
+        items.addAll(listRestConnectors(agentInfo, sessionId, activeRestId));
         Map<String, Object> payload = new LinkedHashMap<>();
         payload.put("items", items);
         payload.put("count", items.size());
@@ -197,18 +204,18 @@ public final class ConnectorService {
         Set<String> scoped = resolveAgentMcpScope(agent);
         Set<String> candidates = new LinkedHashSet<>();
         McpPolicy mcp = agent.getMcp();
-        boolean wildcardAllow = mcp.getAllow() != null && mcp.getAllow().containsKey("*");
+        boolean wildcardAllow = mcp.getAllow() != null && mcp.getAllow().contains("*");
         if (wildcardAllow) {
             candidates.addAll(scoped);
         } else {
             if (mcp.getAllow() != null) {
-                candidates.addAll(mcp.getAllow().keySet());
+                candidates.addAll(mcp.getAllow());
             }
             if (mcp.getDeny() != null) {
-                candidates.addAll(mcp.getDeny().keySet());
+                candidates.addAll(mcp.getDeny());
             }
             if (mcp.getAsk() != null) {
-                candidates.addAll(mcp.getAsk().keySet());
+                candidates.addAll(mcp.getAsk());
             }
             if (!scoped.isEmpty()) {
                 candidates.retainAll(scoped);
@@ -219,10 +226,10 @@ public final class ConnectorService {
     }
 
     private static Set<String> resolveAgentMcpScope(AgentInfo agent) {
-        if (BundleScopeService.INSTANCE == null || !BundleRuntime.isDgSpaceEnabled()) {
+        if (!DgspaceService.isEnabled() || agent == null) {
             return Set.of();
         }
-        return BundleScopeService.INSTANCE.getBundleForAgent(agent).mcpServerNames();
+        return Avatar.assetsFor(agent).mcpServerNames();
     }
 
     static boolean isBoundMcpServer(AgentInfo agent, String serverName) {

@@ -1,16 +1,10 @@
 package com.winning.ihs.agentrt.core.shedule;
 
-import com.winning.ihs.agentrt.base.service.AgentService;
-import com.winning.ihs.agentrt.core.avatar.AvatarBundleManager;
-import com.winning.ihs.agentrt.core.avatar.AvatarCacheManager;
-import com.winning.ihs.agentrt.core.avatar.AvatarService;
-import com.winning.ihs.agentrt.core.avatar.GitCommandRunner;
-import com.winning.ihs.agentrt.core.bundle.BundleRuntime;
+import com.winning.ihs.agentrt.asset.avatar.AvatarBundleManager;
+import com.winning.ihs.agentrt.asset.avatar.AvatarCacheManager;
+import com.winning.ihs.agentrt.asset.avatar.AvatarService;
+import com.winning.ihs.agentrt.asset.dgspace.DgspaceService;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
-import com.winning.ihs.agentrt.core.dgspace.DgSpacePathResolver;
-import com.winning.ihs.agentrt.core.dgspace.DgSpaceRepoType;
-import com.winning.ihs.agentrt.core.dgspace.DgSpaceSyncService;
-import com.winning.ihs.agentrt.core.dgspace.DgSpaceUserResolver;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.SchedulingConfigurer;
@@ -18,11 +12,7 @@ import org.springframework.scheduling.config.IntervalTask;
 import org.springframework.scheduling.config.ScheduledTaskRegistrar;
 import org.springframework.stereotype.Component;
 
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.List;
-
-/** 定时拉取 dgspace 三仓并失效 Bundle 缓存。 */
+/** 定时拉取 dgspace 仓库；仅 git pull 有变更时调用 {@link DgspaceService#reload()} 热加载。 */
 @Component
 public class BundlePullScheduler implements SchedulingConfigurer {
 
@@ -44,10 +34,7 @@ public class BundlePullScheduler implements SchedulingConfigurer {
         if (!props.getDgSpace().isConfigured()) {
             return AvatarService.isEnabled();
         }
-        if (DgSpaceSyncService.isGitSyncEnabled(props)) {
-            return true;
-        }
-        return props.getDgSpace().getDoppel().isConfigured();
+        return true;
     }
 
     public void tick() {
@@ -65,49 +52,29 @@ public class BundlePullScheduler implements SchedulingConfigurer {
     }
 
     static void pullDgSpaceRepos(AgentRTProp props) {
-        if (!DgSpaceSyncService.isGitSyncEnabled(props)) {
+        DgspaceService svc = DgspaceService.INSTANCE != null
+                ? DgspaceService.INSTANCE
+                : DgspaceService.view(props);
+        if (svc == null) {
+            return;
+        }
+        if (!svc.isGitSyncEnabled()) {
+            // 本地仓无 git pull；资源变更由 POST /dgspace/reload 手动触发（见任务调度 bundle.cache 设计）
             return;
         }
         try {
-            if (props.getDgSpace().getAgents().isConfigured()
-                    && DgSpaceSyncService.pullRepo(props, DgSpaceRepoType.AGENTS, null)) {
-                reloadBundles();
+            boolean changed = false;
+            if (props.getDgSpace().isPlatformGitConfigured() && svc.pullPlatform()) {
+                changed = true;
             }
-            if (props.getDgSpace().getSystem().isConfigured()
-                    && DgSpaceSyncService.pullRepo(props, DgSpaceRepoType.SYSTEM, null)) {
-                reloadBundles();
+            if (svc.pullActiveUsers()) {
+                changed = true;
             }
-            if (props.getDgSpace().getDoppel().isConfigured()) {
-                for (String userId : listCachedDgSpaceUsers(props)) {
-                    try {
-                        Path localPath = DgSpacePathResolver.doppelUserRepo(props, userId);
-                        String before = GitCommandRunner.gitHead(localPath);
-                        DgSpaceSyncService.pullRepo(props, DgSpaceRepoType.DOPPEL, userId);
-                        String after = GitCommandRunner.gitHead(localPath);
-                        if (before != null && after != null && !before.equals(after)) {
-                            AvatarService.invalidateUser(userId);
-                            if (BundleRuntime.INSTANCE != null) {
-                                BundleRuntime.INSTANCE.invalidateUser(userId);
-                            }
-                            log.info("Digital space user repo updated, cache invalidated for user {}", userId);
-                        }
-                    } catch (Exception e) {
-                        log.warn("Pull digital space user repo failed for {}: {}", userId, e.getMessage());
-                    }
-                }
+            if (changed) {
+                svc.reload();
             }
         } catch (Exception e) {
             log.warn("Digital space pull failed: {}", e.getMessage());
-        }
-    }
-
-    public static void reloadBundles() {
-        if (BundleRuntime.INSTANCE != null && BundleRuntime.isDgSpaceEnabled()) {
-            BundleRuntime.INSTANCE.invalidateCache();
-        }
-        if (AgentService.INSTANCE != null) {
-            AgentService.INSTANCE.getAgentRegistry().clear();
-            AgentService.INSTANCE.listAgents();
         }
     }
 
@@ -116,32 +83,6 @@ public class BundlePullScheduler implements SchedulingConfigurer {
             return props.getDgSpace().getSync().getMaxCachedUsers();
         }
         return props.getAvatar().getMaxCachedUsers();
-    }
-
-    private static List<String> listCachedDgSpaceUsers(AgentRTProp props) {
-        AvatarBundleManager manager = AvatarBundleManager.fromConfig();
-        if (manager != null) {
-            List<String> cached = manager.listCachedUsers();
-            if (!cached.isEmpty()) {
-                return cached;
-            }
-        }
-        Path doppelRoot = DgSpacePathResolver.doppelRoot(props);
-        if (!Files.isDirectory(doppelRoot)) {
-            return List.of();
-        }
-        try (var stream = Files.list(doppelRoot)) {
-            return stream
-                    .filter(Files::isDirectory)
-                    .filter(DgSpaceSyncService::isGitRepo)
-                    .map(DgSpaceUserResolver::resolveUserIdFromRepoDir)
-                    .filter(id -> id != null && !id.isBlank())
-                    .distinct()
-                    .toList();
-        } catch (Exception e) {
-            log.warn("Failed to list cached digital space users: {}", e.getMessage());
-            return List.of();
-        }
     }
 
     private void pullCachedAvatarBundles() {
@@ -155,7 +96,7 @@ public class BundlePullScheduler implements SchedulingConfigurer {
             }
             for (String userId : manager.listCachedUsers()) {
                 try {
-                    Path localPath = manager.getLocalPath(userId);
+                    var localPath = manager.getLocalPath(userId);
                     String before = manager.head(localPath);
                     manager.pullRepo(localPath);
                     String after = manager.head(localPath);

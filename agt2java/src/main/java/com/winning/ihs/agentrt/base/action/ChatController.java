@@ -30,6 +30,8 @@ import com.winning.ihs.agentrt.chat.dispatch.PromptCommand;
 import com.winning.ihs.agentrt.chat.dispatch.PromptShell;
 import com.winning.ihs.agentrt.chat.dispatch.ShellResult;
 import com.winning.ihs.agentrt.chat.service.ChatService;
+import com.winning.ihs.agentrt.chat.group.GroupRouting;
+import com.winning.ihs.agentrt.chat.group.GroupUserQueuedException;
 import com.winning.ihs.agentrt.chat.loop.ToolCallExecutor;
 import com.winning.ihs.agentrt.chat.input.CommandInput;
 import com.winning.ihs.agentrt.chat.input.ShellInput;
@@ -64,7 +66,9 @@ public class ChatController {
         try {
             String agent = request.getAgent();
             String resolvedModelId = PromptRequestResolver.resolveModelId(request);
-            ChatMessage response = ChatService.INSTANCE.prompt(sessionID, request.getContent(), agent, resolvedModelId);
+            ChatMessage response = ChatService.INSTANCE.prompt(
+                    sessionID, request.getContent(), agent, resolvedModelId,
+                    null, GroupRouting.fromMap(request.getGroupRouting()));
             if (response == null) {
                 return Result.error("No response generated");
             }
@@ -83,6 +87,9 @@ public class ChatController {
                     "messageId", response.getInfo().getId(),
                     "finishReason", response.getInfo().getFinish() != null ? response.getInfo().getFinish() : "unknown",
                     "suspended", suspended));
+        } catch (GroupUserQueuedException e) {
+            log.info("User message queued for session {} depth={}", sessionID, e.getDepth());
+            return Result.success(Map.of("queued", true, "depth", e.getDepth()));
         } catch (IllegalStateException e) {
             log.error("Session busy for {}: {}", sessionID, e.getMessage());
             return Result.error(409, e.getMessage());
@@ -106,7 +113,9 @@ public class ChatController {
             try {
                 String agent = request.getAgent();
                 String resolvedModelId = PromptRequestResolver.resolveModelId(request);
-                ChatMessage response = ChatService.INSTANCE.prompt(sessionID, request.getContent(), agent, resolvedModelId);
+                ChatMessage response = ChatService.INSTANCE.prompt(
+                        sessionID, request.getContent(), agent, resolvedModelId,
+                        null, GroupRouting.fromMap(request.getGroupRouting()));
                 String content = response != null ? response.getParts().stream()
                         .filter(p -> p.getType() == MsgPartType.TEXT)
                         .map(p -> p.getText())
@@ -141,9 +150,13 @@ public class ChatController {
         executor.submit(() -> runWithRequestContext(sessionID, capturedUserId, capturedProviderId, () ->
                 InstanceContext.run(workspaceDir, () -> {
             try {
-                ChatService.INSTANCE.prompt(sessionID, request.getContent(), request.getAgent(), resolvedModelId, request.getSystem());
+                ChatService.INSTANCE.prompt(
+                        sessionID, request.getContent(), request.getAgent(), resolvedModelId,
+                        request.getSystem(), GroupRouting.fromMap(request.getGroupRouting()));
                 // prompt.complete / prompt.error are already broadcast by MainLoopRunner's finally block;
                 // no need to broadcast a duplicate prompt_complete here.
+            } catch (GroupUserQueuedException e) {
+                log.info("User message queued (async) for session {} depth={}", sessionID, e.getDepth());
             } catch (Exception e) {
                 // Fallback for errors that occur outside MainLoopRunner (e.g., in promptInternal before mainLoop).
                 // MainLoopRunner errors are caught inside its while loop and broadcast prompt_error via SSE.

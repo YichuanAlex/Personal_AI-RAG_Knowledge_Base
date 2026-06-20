@@ -1,11 +1,18 @@
 <script setup lang="ts">
-import { computed, unref } from "vue"
+import { computed, onMounted, ref, unref, watch } from "vue"
 import type { AgentOption, ProviderOption } from "../sespage/SessionMainColumn.types"
 import { useAgentModelSelector } from "../session/useAgentModelSelector"
 import { useSessionAgentProviderCatalog } from "../session/useSessionAgentProviderCatalog"
 import { sessionAgentDropdownLabel } from "../session/sortSessionDropdownAgents"
+import { fetchGroups, fetchGroupStatus, startGroup, stopGroupSession, type GroupSummary } from "../session/SessionApi"
 import PromptFooterDropdownAnchor from "./PromptFooterDropdownAnchor.vue"
 import PromptFooterDropdownChevron from "./PromptFooterDropdownChevron.vue"
+import {
+  readAgentPickerDisplayMode,
+  resolveAgentPickerTriggerLabel,
+  writeAgentPickerDisplayMode,
+  type AgentPickerDisplayMode,
+} from "./agentPickerDisplayMode"
 
 const props = defineProps<{
   workspaceDirectory: () => string
@@ -14,13 +21,14 @@ const props = defineProps<{
   selectedAgentName?: string
   selectedProviderId?: string
   selectedModelId?: string
+  sessionId?: () => string | undefined
   onSelectAgent: (name: string) => void
   onSelectModel: (providerId: string, modelId: string) => void
   agentsEmptyText: string
   modelsEmptyText: string
 }>()
 
-const { agents: catalogAgents, providers: catalogProviders } = useSessionAgentProviderCatalog(
+const { agents: catalogAgents, allAgents: catalogAgentsAll, providers: catalogProviders } = useSessionAgentProviderCatalog(
   () => props.workspaceDirectory(),
   () => props.agentsOverride?.(),
   () => props.providersOverride?.(),
@@ -41,8 +49,10 @@ const {
   toggleModel,
   selectAgent,
   selectModel,
+  closeAll,
 } = useAgentModelSelector({
   agents: catalogAgents,
+  agentLabelCatalog: catalogAgentsAll,
   providers: catalogProviders,
   selectedAgentName: computed(() => props.selectedAgentName),
   selectedProviderId: computed(() => props.selectedProviderId),
@@ -55,6 +65,153 @@ const {
 
 const agentDropdownStylePlain = computed(() => unref(agentDropdownStyle))
 const modelDropdownStylePlain = computed(() => unref(modelDropdownStyle))
+
+// ── 群组：智能体下拉框中展示，以「X人」标签区分 ──
+const groups = ref<GroupSummary[]>([])
+const groupStarting = ref<string | null>(null)
+const activeGroupId = ref<string | null>(null)
+/** status 接口带回的群组摘要，groups 列表尚未加载时也能显示「短线操盘」 */
+const boundGroupSummary = ref<GroupSummary | null>(null)
+/** 底部触发器展示模式：选群组 vs 选单 agent（按会话持久化，避免刷新/异步 restore 覆盖） */
+const agentPickerDisplayMode = ref<AgentPickerDisplayMode>("agent")
+let lastGroupDir = ""
+let restoreInFlight: Promise<void> | null = null
+
+function syncDisplayModeFromStorage() {
+  const sid = props.sessionId?.()
+  agentPickerDisplayMode.value = readAgentPickerDisplayMode(sid) ?? "agent"
+}
+
+function persistDisplayMode(mode: AgentPickerDisplayMode) {
+  agentPickerDisplayMode.value = mode
+  writeAgentPickerDisplayMode(props.sessionId?.(), mode)
+}
+
+const activeGroup = computed(
+  () => groups.value.find((g) => g.id === activeGroupId.value) ?? boundGroupSummary.value ?? null,
+)
+
+const agentTriggerLabel = computed(() =>
+  resolveAgentPickerTriggerLabel({
+    displayMode: agentPickerDisplayMode.value,
+    groupDisplayName: activeGroup.value?.displayName,
+    agentDisplayName: agentDisplay.value,
+  }),
+)
+
+async function loadGroups() {
+  const dir = props.workspaceDirectory()
+  if (!dir) return
+  try {
+    groups.value = await fetchGroups(dir)
+  } catch {
+    groups.value = []
+  }
+}
+
+/** 刷新/切会话后，从后端绑定恢复「群组已选中」态，并同步总管 agent */
+async function restoreActiveGroup() {
+  if (restoreInFlight) return restoreInFlight
+  restoreInFlight = (async () => {
+    syncDisplayModeFromStorage()
+    if (agentPickerDisplayMode.value === "agent") {
+      activeGroupId.value = null
+      boundGroupSummary.value = null
+    }
+    const sid = props.sessionId?.()
+    const dir = props.workspaceDirectory()
+    if (!sid || !dir) {
+      activeGroupId.value = null
+      boundGroupSummary.value = null
+      return
+    }
+    if (!groups.value.length) await loadGroups()
+    const status = await fetchGroupStatus(sid, dir)
+    if (agentPickerDisplayMode.value === "agent") return
+    if (status?.bound && status.groupId) {
+      activeGroupId.value = status.groupId
+      boundGroupSummary.value =
+        status.group ?? groups.value.find((g) => g.id === status.groupId) ?? null
+      const coordinator =
+        status.group?.coordinator ?? groups.value.find((g) => g.id === status.groupId)?.coordinator
+      if (coordinator && props.selectedAgentName !== coordinator) selectAgent(coordinator)
+    } else {
+      activeGroupId.value = null
+      boundGroupSummary.value = null
+    }
+  })()
+  try {
+    await restoreInFlight
+  } finally {
+    restoreInFlight = null
+  }
+}
+
+onMounted(() => {
+  syncDisplayModeFromStorage()
+  void loadGroups()
+  void restoreActiveGroup()
+})
+watch(
+  () => props.workspaceDirectory(),
+  (dir) => {
+    if (dir && dir !== lastGroupDir) {
+      lastGroupDir = dir
+      void loadGroups()
+    }
+  },
+  { immediate: true },
+)
+watch(
+  () => props.sessionId?.(),
+  (sid, prev) => {
+    if (sid !== prev) {
+      activeGroupId.value = null
+      boundGroupSummary.value = null
+      syncDisplayModeFromStorage()
+    }
+    void restoreActiveGroup()
+  },
+)
+
+/** 选中群组：把当前会话绑定到群组并切换到总管 agent（总管将带群组上下文运行） */
+async function selectGroup(g: GroupSummary) {
+  persistDisplayMode("group")
+  if (groupStarting.value) return
+  groupStarting.value = g.id
+  const dir = props.workspaceDirectory()
+  const sid = props.sessionId?.()
+  let coordinator = g.coordinator
+  try {
+    const started = await startGroup(g.id, sid, dir)
+    coordinator = started?.coordinator || g.coordinator
+    activeGroupId.value = g.id
+    boundGroupSummary.value = g
+  } catch (e) {
+    console.error("startGroup failed", g.id, e)
+  } finally {
+    groupStarting.value = null
+  }
+  if (coordinator) selectAgent(coordinator)
+  else closeAll()
+}
+
+/** 选中普通 agent：清除群组激活态并解除后端绑定（回到单 agent 模式） */
+async function selectAgentItem(name: string) {
+  persistDisplayMode("agent")
+  activeGroupId.value = null
+  boundGroupSummary.value = null
+  const sid = props.sessionId?.()
+  const dir = props.workspaceDirectory()
+  if (sid && dir) {
+    try {
+      await stopGroupSession(sid, dir)
+    } catch (e) {
+      console.warn("stopGroupSession failed", e)
+    }
+  }
+  selectAgent(name)
+}
 </script>
 
 <template>
@@ -67,7 +224,8 @@ const modelDropdownStylePlain = computed(() => unref(modelDropdownStyle))
         :aria-expanded="agentDropdownOpen"
         @click.stop="toggleAgent()"
       >
-        {{ agentDisplay }}
+        <span v-if="agentPickerDisplayMode === 'group' && activeGroup" class="session-meta-group-dot" aria-hidden="true"></span>
+        {{ agentTriggerLabel }}
         <PromptFooterDropdownChevron :expanded="agentDropdownOpen" />
       </button>
       <button
@@ -89,8 +247,8 @@ const modelDropdownStylePlain = computed(() => unref(modelDropdownStyle))
           :key="agent.name"
           type="button"
           class="session-dropdown-item"
-          :class="{ 'session-dropdown-item--active': agent.name === selectedAgentName }"
-          @click="selectAgent(agent.name)"
+          :class="{ 'session-dropdown-item--active': agentPickerDisplayMode !== 'group' && agent.name === selectedAgentName }"
+          @click="selectAgentItem(agent.name)"
         >
           <span class="session-dropdown-item-name">{{ sessionAgentDropdownLabel(agent) }}</span>
           <span v-if="agent.description" class="session-dropdown-item-desc">{{ agent.description }}</span>
@@ -98,6 +256,27 @@ const modelDropdownStylePlain = computed(() => unref(modelDropdownStyle))
         <div v-if="!dropdownAgents.length" class="session-dropdown-empty">
           {{ agentsEmptyText }}
         </div>
+
+        <template v-if="groups.length">
+          <div class="session-dropdown-divider" role="separator"></div>
+          <button
+            v-for="g in groups"
+            :key="g.id"
+            type="button"
+            class="session-dropdown-item session-dropdown-item--group"
+            :class="{ 'session-dropdown-item--active': agentPickerDisplayMode === 'group' && g.id === activeGroupId }"
+            :disabled="groupStarting === g.id"
+            @click="selectGroup(g)"
+          >
+            <span class="session-dropdown-item-name">
+              {{ g.displayName }}
+              <span v-if="g.memberCount" class="session-dropdown-group-badge">{{ g.memberCount }}人</span>
+              <span v-if="groupStarting === g.id" class="session-dropdown-group-badge">启动中…</span>
+              <span v-else-if="g.id === activeGroupId" class="session-dropdown-group-badge">已选中</span>
+            </span>
+            <span v-if="g.description" class="session-dropdown-item-desc">{{ g.description }}</span>
+          </button>
+        </template>
       </div>
     </PromptFooterDropdownAnchor>
 
@@ -234,5 +413,38 @@ const modelDropdownStylePlain = computed(() => unref(modelDropdownStyle))
   font-size: 13px;
   color: var(--text-weaker);
   text-align: center;
+}
+
+.session-dropdown-divider {
+  height: 1px;
+  margin: 4px 6px;
+  background: var(--border-weak-base, #e5e5e5);
+}
+
+.session-dropdown-item--group:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.session-meta-group-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 5px;
+  border-radius: 50%;
+  background: var(--w3-color-primary, var(--surface-brand-base, #2f6bff));
+  vertical-align: middle;
+}
+
+.session-dropdown-group-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 6px;
+  font-size: 10px;
+  line-height: 16px;
+  border-radius: 8px;
+  color: var(--text-weak);
+  background: var(--background-weaker-base, rgba(0, 0, 0, 0.06));
+  vertical-align: middle;
 }
 </style>

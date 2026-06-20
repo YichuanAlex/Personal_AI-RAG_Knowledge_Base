@@ -1,7 +1,7 @@
 package com.winning.ihs.agentrt.chat.tools;
 
 import com.winning.ihs.agentrt.chat.service.ChatTemplate;
-import com.winning.ihs.agentrt.core.agents.AgentInfo;
+import com.winning.ihs.agentrt.asset.agent.AgentInfo;
 import org.springframework.ai.tool.ToolCallback;
 
 import java.util.ArrayList;
@@ -28,12 +28,12 @@ public final class ToolResolver {
             List<ToolCallback> builtinToolCallbacks) {
         List<ToolCallback> callbacks = new ArrayList<>(builtinToolCallbacks);
         BuiltinToolResolver.stripDisabledMemoryTools(callbacks);
+        BuiltinToolResolver.stripAvatarMemoryTools(callbacks, agent);
         callbacks = BuiltinToolResolver.applyResourcePolicy(callbacks, agent);
 
         Set<String> mcpServers = McpToolResolver.resolveAllowedServersForAgent(agent);
         ResolveFamilies families = resolveExternalFamilies(agent, callbacks, mcpServers);
         callbacks = EnabledToolsFilter.apply(callbacks, agent, template, families);
-        FederatedDiscoveryFilter.stripHiddenTools(callbacks, agent);
         return SessionConnToolFilter.apply(callbacks, mcpServers);
     }
 

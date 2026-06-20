@@ -2,8 +2,9 @@ package com.winning.ihs.agentrt.base.action;
 
 import com.winning.ihs.agentrt.base.model.Result;
 import com.winning.ihs.agentrt.base.server.RequestCtx;
-import com.winning.ihs.agentrt.base.service.AgentService;
-import com.winning.ihs.agentrt.core.agents.AgentInfo;
+import com.winning.ihs.agentrt.asset.agent.Agent;
+import com.winning.ihs.agentrt.asset.group.EffectiveAgentResolver;
+import com.winning.ihs.agentrt.asset.agent.AgentInfo;
 import com.winning.ihs.agentrt.core.connector.ConnectorService;
 import com.winning.ihs.agentrt.core.connector.WorkspaceRestService;
 import com.winning.ihs.agentrt.rest.loader.SessionRestAuthService;
@@ -105,10 +106,11 @@ public class WorkspaceController {
             if (agentName.isBlank()) {
                 return Result.success(patchResult);
             }
-            AgentInfo agentInfo = AgentService.INSTANCE.getAgent(agentName);
-            if (agentInfo == null) {
+            Agent runtime = EffectiveAgentResolver.resolveRuntime(agentName);
+            if (runtime == null) {
                 return Result.error(400, "Agent '" + agentName + "' not found");
             }
+            AgentInfo agentInfo = runtime.info();
             String sessionId = RequestCtx.currentSessionId();
             if (sessionId != null && !sessionId.isBlank()) {
                 ws.syncCurrentWorkspaceToSession(sessionId);

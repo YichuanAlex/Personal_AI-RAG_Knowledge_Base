@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 
 import jakarta.annotation.PostConstruct;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -49,7 +50,7 @@ public class RestToolService {
         warmUpSearchIndexesAsync();
     }
 
-    /** 后台预建全部分区检索索引，避免用户首次 rest_search 承担冷启动 */
+    /** 后台预建全部分区检索索引，避免用户首次 tool_search 承担冷启动 */
     private void warmUpSearchIndexesAsync() {
         if (!catalogPresent || !props().isRestEnabled()) {
             return;
@@ -164,7 +165,7 @@ public class RestToolService {
         }
         Optional<RestOperation> op = findOperation(toolKey);
         if (op.isEmpty()) {
-            return "Error: Rest tool '" + toolKey + "' not found. Use tool_search or rest_search first.";
+            return "Error: Rest tool '" + toolKey + "' not found. Use tool_search first.";
         }
         RestPartition partition = partitions.get(parsed.partitionCode());
         try {
@@ -220,7 +221,7 @@ public class RestToolService {
         ensurePartitionIndexed(parsed.partitionCode());
         RestOperation op = operationByKey.get(resolvedKey);
         if (op == null) {
-            return "Error: Rest tool '" + toolKey + "' not found. Use tool_search or rest_search first.";
+            return "Error: Rest tool '" + toolKey + "' not found. Use tool_search first.";
         }
         RestPartition partition = partitions.get(parsed.partitionCode());
         if (partition == null || !isPartitionCallable(partition)) {
@@ -246,16 +247,16 @@ public class RestToolService {
         }
     }
 
-    /** 搜索模式下注入 System Prompt 的分区概要 */
-    public String buildPartitionSummary() {
-        return buildPartitionCatalogSummary() + buildPartitionUsageBlock();
+    /** 搜索模式下注入的 REST 调用 workflow（不含分区清单）。 */
+    public String buildRestUsagePromptBlock() {
+        return buildPartitionUsageBlock();
     }
 
-    /** 仅 REST 分区目录概要（不含 workflow） */
-    public String buildPartitionCatalogSummary() {
+    /** REST 分区简要列表 — 供 {@code <rest_inventory>} 注入。 */
+    public String formatPartitionBriefList() {
         RestConfig cfg = props().getRest();
         boolean zh = "zh".equalsIgnoreCase(props().getLanguage());
-        StringBuilder sb = new StringBuilder("<rest_partitions>\n");
+        StringBuilder sb = new StringBuilder();
         List<RestPartition> callable = listCallablePartitions();
         int shown = 0;
         int max = Math.max(cfg.getMaxPartitionsInPrompt(), 1);
@@ -266,17 +267,64 @@ public class RestToolService {
             int opCount = getEstimatedCountForPartition(p.code());
             String endpoint = p.hasEndpoint() ? p.endpoint().baseUrl() : "n/a";
             String summary = p.summary() == null || p.summary().isBlank() ? p.code() : p.summary();
-            sb.append(String.format("%s: ~%d operations, endpoint %s — %s%n",
-                    p.code(), opCount, endpoint, summary));
+            sb.append(String.format("- **%s**", p.code()));
+            if (zh) {
+                sb.append(String.format("（约 %d 个操作，endpoint %s — %s）%n", opCount, endpoint, summary));
+            } else {
+                sb.append(String.format(" (~%d operations, endpoint %s — %s)%n", opCount, endpoint, summary));
+            }
             shown++;
         }
         if (callable.size() > shown) {
             sb.append(zh
-                    ? String.format("... 另有 %d 个分区，可用 tool_search(scope=partition) 过滤%n", callable.size() - shown)
-                    : String.format("... and %d more partitions; filter with tool_search(scope=partition)%n", callable.size() - shown));
+                    ? String.format("... 另有 %d 个分区未列出（完整清单见 <rest_inventory> 或 rest_list_tools / tool_search scope=partition）%n",
+                    callable.size() - shown)
+                    : String.format("... and %d more partitions not listed (see <rest_inventory> or rest_list_tools / tool_search scope=partition)%n",
+                    callable.size() - shown));
         }
-        sb.append("</rest_partitions>\n");
         return sb.toString();
+    }
+
+    /** 按分区分页列举 REST 操作 — 供 {@code rest_list_tools} 使用。 */
+    public Map<String, Object> listToolsForPartition(String partitionCode, Integer page, Integer pageSize) {
+        int pageNum = page == null || page < 1 ? 1 : page;
+        int size = pageSize == null ? 50 : Math.min(Math.max(pageSize, 1), 100);
+        RestPartition partition = partitions.get(partitionCode);
+        if (partition == null) {
+            return Map.of("code", 404, "error", "Error: REST partition '" + partitionCode + "' not found in catalog.");
+        }
+        if (!isPartitionCallable(partition)) {
+            return Map.of("code", 503, "error",
+                    "Error: Partition '" + partitionCode + "' is not callable in this session (no endpoint / not logged in).");
+        }
+        List<RestToolInfo> all = getToolsForPartition(partitionCode);
+        int total = all.size();
+        int from = (pageNum - 1) * size;
+        List<Map<String, Object>> rows = new ArrayList<>();
+        if (from < total) {
+            int to = Math.min(from + size, total);
+            for (RestToolInfo info : all.subList(from, to)) {
+                Map<String, Object> row = new LinkedHashMap<>();
+                row.put("tool_key", info.toolKey());
+                row.put("method", info.method());
+                row.put("path", info.path());
+                if (info.description() != null && !info.description().isBlank()) {
+                    row.put("description", info.description());
+                }
+                rows.add(row);
+            }
+        }
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("code", 200);
+        body.put("partition", partitionCode);
+        body.put("total", total);
+        body.put("page", pageNum);
+        body.put("pageSize", size);
+        body.put("tools", rows);
+        if (total > pageNum * size) {
+            body.put("hasMore", true);
+        }
+        return body;
     }
 
     private String buildPartitionUsageBlock() {
@@ -284,16 +332,14 @@ public class RestToolService {
         StringBuilder sb = new StringBuilder("<rest_usage>\n");
         if (zh) {
             sb.append("REST 工具未全量注入（数量过多）。推荐流程：\n");
-            sb.append("1. rest_list_services(keyword?) 或 tool_search(query, family=rest) → 选择 partition\n");
-            sb.append("2. rest_search(query, service=partition) 或 tool_search → 返回 tool_key\n");
-            sb.append("3. rest_help(tool_key) → 查看 path/header/body 分流与 exampleArguments（可选）\n");
-            sb.append("4. rest_call(tool_key, arguments) → 按 in 分流执行 HTTP（header 不进 body）\n");
+            sb.append("1. tool_search(query, family=rest) → 返回 partition / tool_key\n");
+            sb.append("2. rest_help(tool_key) → 查看 path/header/body 分流与 exampleArguments（可选）\n");
+            sb.append("3. rest_call(tool_key, arguments) → 按 in 分流执行 HTTP（header 不进 body）\n");
         } else {
             sb.append("Individual REST operations are NOT all in your tool list (too many). Workflow:\n");
-            sb.append("1. rest_list_services(keyword?) or tool_search(query, family=rest) → pick a partition\n");
-            sb.append("2. rest_search(query, service=partition) or tool_search → returns tool_key\n");
-            sb.append("3. rest_help(tool_key) → path/header/body routing + exampleArguments (optional)\n");
-            sb.append("4. rest_call(tool_key, arguments) → HTTP call with args routed by param in\n");
+            sb.append("1. tool_search(query, family=rest) → partition / tool_key\n");
+            sb.append("2. rest_help(tool_key) → path/header/body routing + exampleArguments (optional)\n");
+            sb.append("3. rest_call(tool_key, arguments) → HTTP call with args routed by param in\n");
         }
         sb.append("</rest_usage>");
         return sb.toString();

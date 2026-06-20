@@ -18,6 +18,7 @@ import {
   parseSyntheticExecutionPrompt,
   formatCompletedTodoTransitionLabel,
   isCompletedTodoTransitionText,
+  isTodoOrchestrationSyntheticText,
 } from "../src/session/sessionTodoUiState"
 import type { Todo } from "../src/shared/sdk"
 
@@ -388,8 +389,14 @@ describe("sessionTodoUiState — synthetic execution transition labels", () => {
     expect(isCompletedTodoTransitionText(formatCompletedTodoTransitionLabel(parsed!))).toBe(true)
   })
 
-  test("isCompletedTodoTransitionText detects frozen labels", () => {
-    expect(isCompletedTodoTransitionText("已执行 3/3：最后一步")).toBe(true)
-    expect(isCompletedTodoTransitionText("正在执行 1/3：foo")).toBe(false)
+  test("isTodoOrchestrationSyntheticText matches execute_async prompt only", () => {
+    expect(
+      isTodoOrchestrationSyntheticText(
+        "你现在只执行第 2/3 条待办。\n当前待办：写入报告\n\n严格约束：\n1) 只能执行当前待办",
+      ),
+    ).toBe(true)
+    expect(
+      isTodoOrchestrationSyntheticText("【你的角色】情绪主线席\n【用户议题】卫宁健康"),
+    ).toBe(false)
   })
 })

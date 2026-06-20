@@ -93,6 +93,10 @@ public class SessionLifecycleManager {
         // AccessRecordBuilder — 访问记录
         clearSafely("AccessRecordBuilder", () -> AccessRecordBuilder.clearRecords(sessionId));
 
+        // McpHelpGate — mcp_help 门禁缓存
+        clearSafely("McpHelpGate", () ->
+                com.winning.ihs.agentrt.tools.mcp.McpHelpGate.clearSession(sessionId));
+
         // MainLoopRunner promptStates — 主循环状态入口
         // 注意：promptStates 清理在 releaseMutex 中处理，此处不重复
 

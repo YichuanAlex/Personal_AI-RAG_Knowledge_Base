@@ -1,10 +1,11 @@
 package com.winning.ihs.agentrt.chat.prompt;
 
-import com.winning.ihs.agentrt.base.service.AgentService;
+import com.winning.ihs.agentrt.asset.agent.AgentService;
 import com.winning.ihs.agentrt.chat.service.ChatTemplate;
-import com.winning.ihs.agentrt.core.agents.AgentInfo;
+import com.winning.ihs.agentrt.asset.agent.AgentInfo;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.project.Instance;
+import com.winning.ihs.agentrt.core.project.InstanceContext;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -29,6 +30,7 @@ class SystemPromptBuilderOptimizationTest {
         if (AgentService.INSTANCE == null) {
             new AgentService();
         }
+        InstanceContext.clear();
         originalLanguage = AgentRTProp.INSTANCE.getLanguage();
         originalProjectDir = Instance.get().getProjectDirectory();
         AgentRTProp.INSTANCE.setLanguage("zh");
@@ -38,6 +40,7 @@ class SystemPromptBuilderOptimizationTest {
     void restore() {
         AgentRTProp.INSTANCE.setLanguage(originalLanguage);
         Instance.get().setProjectDirectory(originalProjectDir);
+        InstanceContext.clear();
     }
 
     @Test
@@ -77,7 +80,7 @@ class SystemPromptBuilderOptimizationTest {
 
     @Test
     void identityUsesAgentPromptNotTemplateDuplicate() {
-        AgentInfo agent = AgentService.INSTANCE.getAgent(AgentRTProp.INSTANCE.getDefaultAgent());
+        AgentInfo agent = AgentService.INSTANCE.getAgent(AgentRTProp.INSTANCE.getDefaultAgent()).info();
         assertThat(agent).isNotNull();
         String originalPrompt = agent.getPrompt();
         agent.setPrompt("agent identity prompt");

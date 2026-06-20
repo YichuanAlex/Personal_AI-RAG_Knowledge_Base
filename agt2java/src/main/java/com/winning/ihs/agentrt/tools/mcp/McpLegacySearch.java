@@ -19,16 +19,16 @@ public final class McpLegacySearch {
 
     private McpLegacySearch() {}
 
-    public static List<McpSearchTool.ScoredTool> searchScored(List<McpToolInfo> tools, String query, int topK) {
+    public static List<McpFindSearch.ScoredTool> searchScored(List<McpToolInfo> tools, String query, int topK) {
         if (tools == null || tools.isEmpty()) {
             return List.of();
         }
         String[] tokens = tokenize(query);
-        List<McpSearchTool.ScoredTool> scored = new ArrayList<>();
+        List<McpFindSearch.ScoredTool> scored = new ArrayList<>();
         for (McpToolInfo tool : tools) {
             double score = scoreTool(tool, tokens);
             if (score > 0) {
-                scored.add(new McpSearchTool.ScoredTool(tool, score));
+                scored.add(new McpFindSearch.ScoredTool(tool, score));
             }
         }
         scored.sort((a, b) -> Double.compare(b.score(), a.score()));

@@ -1,8 +1,8 @@
 package com.winning.ihs.agentrt.chat.tools;
 
 import com.winning.ihs.agentrt.chat.service.ChatTemplate;
-import com.winning.ihs.agentrt.core.agents.AgentInfo;
-import com.winning.ihs.agentrt.core.agents.AgentResourceAllow;
+import com.winning.ihs.agentrt.asset.agent.AgentInfo;
+import com.winning.ihs.agentrt.asset.policy.AgentResourceAllow;
 import com.winning.ihs.agentrt.tools.db.DbQueryTool;
 import com.winning.ihs.agentrt.tools.db.WorkspaceDbGate;
 import com.winning.ihs.agentrt.tools.srch.ToolDiscoverySupport;
@@ -53,7 +53,7 @@ public final class EnabledToolsFilter {
         appendFamilyAllow(alwaysAllow, families.mcp(), MCP_DISCOVERY_TOOLS, notPlan);
         appendFamilyAllow(alwaysAllow, families.cli(), CLI_DISCOVERY_TOOLS, notPlan);
         appendRestFamilyAllow(alwaysAllow, families.rest(), notPlan);
-        if (ToolDiscoverySupport.isFederatedDiscoveryActive(agent)) {
+        if (ToolDiscoverySupport.isAnyFamilySearchMode(agent)) {
             alwaysAllow.addAll(FEDERATED_DISCOVERY_TOOLS);
         }
         if (DbQueryTool.hasConfig() && notPlan && WorkspaceDbGate.isDbAvailableForCurrentSession()) {

@@ -1,9 +1,9 @@
 package com.winning.ihs.agentrt.chat.tools;
 
 import com.winning.ihs.agentrt.chat.service.ChatTemplate;
-import com.winning.ihs.agentrt.core.agents.AgentInfo;
-import com.winning.ihs.agentrt.core.agents.McpPolicy;
-import com.winning.ihs.agentrt.core.agents.ToolsPolicy;
+import com.winning.ihs.agentrt.asset.agent.AgentInfo;
+import com.winning.ihs.agentrt.asset.policy.McpPolicy;
+import com.winning.ihs.agentrt.asset.policy.ToolsPolicy;
 import com.winning.ihs.agentrt.tools.mem.MemoryToolSupport;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Tag;
@@ -56,7 +56,7 @@ class ToolResolverPerformanceTest {
         AgentInfo agent = AgentInfo.builder()
                 .name("mdtms")
                 .tools(ToolsPolicy.builder().allow(List.of("*")).build())
-                .mcp(McpPolicy.builder().allow(Map.of("mdt-clinical", List.of("*"))).build())
+                .mcp(McpPolicy.builder().allow(List.of("mdt-clinical")).build())
                 .build();
         ChatTemplate template = ChatTemplate.defaultAsk();
         List<ToolCallback> builtins = buildLargeBuiltinSet(120);
@@ -77,7 +77,7 @@ class ToolResolverPerformanceTest {
         AgentInfo agent = AgentInfo.builder()
                 .name("emrqc")
                 .tools(ToolsPolicy.builder().allow(List.of("*")).build())
-                .mcp(McpPolicy.builder().allow(Map.of("*", List.of("*"))).build())
+                .mcp(McpPolicy.builder().allow(List.of("*")).build())
                 .build();
         ChatTemplate template = ChatTemplate.defaultAsk();
         List<ToolCallback> builtins = buildLargeBuiltinSet(80);
@@ -150,7 +150,7 @@ class ToolResolverPerformanceTest {
         return AgentInfo.builder()
                 .name(name)
                 .tools(ToolsPolicy.builder().allow(List.of("*")).build())
-                .mcp(McpPolicy.builder().allow(Map.of("*", List.of("*"))).build())
+                .mcp(McpPolicy.builder().allow(List.of("*")).build())
                 .build();
     }
 }

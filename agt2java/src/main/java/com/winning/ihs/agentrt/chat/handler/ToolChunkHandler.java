@@ -29,8 +29,9 @@ final class ToolChunkHandler {
         if (msg.getToolCalls() == null || msg.getToolCalls().isEmpty()) {
             return;
         }
+        String upcomingToolName = msg.getToolCalls().get(0).name();
         // 同一轮流式里先 text 后 tool 时：先封存 text，避免前端只依赖增量导致漏渲染
-        TextChunkHandler.flushBeforeTools(ctx, currentTextPartRef, textAccumulator);
+        TextChunkHandler.flushBeforeTools(ctx, currentTextPartRef, textAccumulator, upcomingToolName);
         textStartedRef.set(false);
         for (AssistantMessage.ToolCall tc : msg.getToolCalls()) {
             String callId = tc.id();

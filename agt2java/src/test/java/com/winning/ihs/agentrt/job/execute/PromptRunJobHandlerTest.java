@@ -2,7 +2,7 @@ package com.winning.ihs.agentrt.job.execute;
 
 import com.winning.ihs.agentrt.base.model.JobDef;
 import com.winning.ihs.agentrt.base.model.JobTodo;
-import com.winning.ihs.agentrt.base.service.AgentService;
+import com.winning.ihs.agentrt.asset.agent.AgentService;
 import com.winning.ihs.agentrt.job.execute.ExecutionContext;
 import com.winning.ihs.agentrt.job.execute.HeadlessPromptRunner;
 import com.winning.ihs.agentrt.job.execute.JobResult;

@@ -1,8 +1,10 @@
 package com.winning.ihs.agentrt.base.service;
 
-import com.winning.ihs.agentrt.core.agents.AgentInfo;
-import com.winning.ihs.agentrt.core.agents.AgentResourceAllow;
-import com.winning.ihs.agentrt.core.agents.McpPolicy;
+import com.winning.ihs.agentrt.asset.agent.AgentInfo;
+import com.winning.ihs.agentrt.asset.agent.Agent;
+import com.winning.ihs.agentrt.asset.group.EffectiveAgentResolver;
+import com.winning.ihs.agentrt.asset.policy.AgentResourceAllow;
+import com.winning.ihs.agentrt.asset.policy.McpPolicy;
 import com.winning.ihs.agentrt.core.permiss.Rule;
 import com.winning.ihs.agentrt.core.permiss.Ruleset;
 import com.winning.ihs.agentrt.tools.base.ContextHolder;
@@ -34,7 +36,8 @@ public class AgentRulesetBuilder {
             return new Ruleset();
         }
 
-        AgentInfo agent = AgentService.INSTANCE != null ? AgentService.INSTANCE.getAgent(agentName) : null;
+        Agent runtime = EffectiveAgentResolver.resolveRuntime(agentName);
+        AgentInfo agent = runtime != null ? runtime.info() : null;
         if (agent == null) {
             log.debug("Agent {} not found, skip agent-level rules", agentName);
             return new Ruleset();
@@ -76,7 +79,7 @@ public class AgentRulesetBuilder {
         return new Ruleset(rules);
     }
 
-    private void addToolPolicyRuleset(List<Rule> rules, com.winning.ihs.agentrt.core.agents.ToolsPolicy policy) {
+    private void addToolPolicyRuleset(List<Rule> rules, com.winning.ihs.agentrt.asset.policy.ToolsPolicy policy) {
         java.util.function.Function<String, String> permissionFor = PermissionEvaluationService::mapToolToPermission;
         addWildcardPolicyRules(rules, policy.getAllow(), "allow", permissionFor);
         addWildcardPolicyRules(rules, policy.getDeny(), "deny", permissionFor);
@@ -154,32 +157,11 @@ public class AgentRulesetBuilder {
     }
 
     /**
-     * 构建 MCP 权限规则 — 将 server→tool 映射展开为权限规则。
+     * 构建 MCP 权限规则 — server 列表展开为权限规则。
      */
     public void addMcpPolicyRules(List<Rule> rules, McpPolicy mcpPolicy) {
-        if (mcpPolicy.getAllow() != null) {
-            for (Map.Entry<String, List<String>> entry : mcpPolicy.getAllow().entrySet()) {
-                String server = entry.getKey();
-                for (String tool : entry.getValue()) {
-                    rules.add(new Rule(server + "_" + tool, "*", "allow"));
-                }
-            }
-        }
-        if (mcpPolicy.getDeny() != null) {
-            for (Map.Entry<String, List<String>> entry : mcpPolicy.getDeny().entrySet()) {
-                String server = entry.getKey();
-                for (String tool : entry.getValue()) {
-                    rules.add(new Rule(server + "_" + tool, "*", "deny"));
-                }
-            }
-        }
-        if (mcpPolicy.getAsk() != null) {
-            for (Map.Entry<String, List<String>> entry : mcpPolicy.getAsk().entrySet()) {
-                String server = entry.getKey();
-                for (String tool : entry.getValue()) {
-                    rules.add(new Rule(server + "_" + tool, "*", "ask"));
-                }
-            }
-        }
+        addDomainPolicyRules(rules, "mcp", mcpPolicy.getAllow(), "allow");
+        addDomainPolicyRules(rules, "mcp", mcpPolicy.getDeny(), "deny");
+        addDomainPolicyRules(rules, "mcp", mcpPolicy.getAsk(), "ask");
     }
 }

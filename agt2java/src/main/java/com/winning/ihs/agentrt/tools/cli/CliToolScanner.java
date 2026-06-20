@@ -1,7 +1,7 @@
 package com.winning.ihs.agentrt.tools.cli;
 
-import com.winning.ihs.agentrt.core.dgspace.DgSpacePathResolver;
-import com.winning.ihs.agentrt.core.bundle.BundleRef;
+import com.winning.ihs.agentrt.asset.dgspace.DgSpacePaths;
+import com.winning.ihs.agentrt.asset.bundle.BundleRef;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -39,11 +39,21 @@ public final class CliToolScanner {
         }
         List<CliToolEntry> found = new ArrayList<>();
         scanToolsAt(root.resolve("tools"), bundleId, priority, found);
-        Path nested = DgSpacePathResolver.nestedSharedDir(root);
+        Path nested = DgSpacePaths.nestedSharedDir(root);
         if (nested != null) {
             scanToolsAt(nested.resolve("tools"), bundleId, priority, found);
         }
         return found;
+    }
+
+    /** 仅扫描 bundle 根 {@code tools/}，不含 nested {@code shared/}。 */
+    public static List<CliToolEntry> loadBundleTools(Path bundleRoot, String bundleId, int priority) {
+        if (bundleRoot == null || !Files.isDirectory(bundleRoot)) {
+            return List.of();
+        }
+        List<CliToolEntry> found = new ArrayList<>();
+        scanToolsAt(bundleRoot.resolve("tools"), bundleId, priority, found);
+        return List.copyOf(found);
     }
 
     private static void scanToolsAt(Path toolsRoot, String bundleId, int priority, List<CliToolEntry> found) {
@@ -56,7 +66,7 @@ public final class CliToolScanner {
                     continue;
                 }
                 String name = child.getFileName().toString();
-                if (name.startsWith(".") || DgSpacePathResolver.isHiddenOrSharedDir(name)) {
+                if (name.startsWith(".") || DgSpacePaths.isHiddenOrSharedDir(name)) {
                     continue;
                 }
                 Path manifest = child.resolve("tool.yaml");

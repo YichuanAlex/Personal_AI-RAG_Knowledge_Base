@@ -10,8 +10,8 @@ import com.winning.ihs.agentrt.chat.input.PromptEntryInput;
 import com.winning.ihs.agentrt.chat.resolve.LastModel;
 import com.winning.ihs.agentrt.chat.resolve.ModelInfo;
 import com.winning.ihs.agentrt.chat.resolve.ResolvePromptParts;
-import com.winning.ihs.agentrt.core.agents.Agent;
-import com.winning.ihs.agentrt.core.agents.AgentInfo;
+import com.winning.ihs.agentrt.asset.agent.Agent;
+import com.winning.ihs.agentrt.asset.agent.AgentInfo;
 import com.winning.ihs.agentrt.base.model.MessageInfo;
 
 import java.util.ArrayList;

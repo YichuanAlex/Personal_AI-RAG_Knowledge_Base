@@ -11,6 +11,7 @@ import type {
 import InlineCommandPalette from "./InlineCommandPalette.vue"
 import { tagMentionChipsInSubtree } from "./mention-chip"
 import { isComposerChip, isSkillChip, removeSkillChipNode } from "./skill-chip"
+import { isGroupMemberChip, CHATMSG_GROUP_MEMBER_CHIP_SEL } from "./group-member-chip"
 
 const props = defineProps<{
   class?: string
@@ -35,6 +36,8 @@ const props = defineProps<{
    * 以便点击外部区域时与内置命令面板一并关闭（见 PromptInput 文档说明）。
    */
   inlinePopupSlot?: Component
+  /** 群组成员列表（@ mention popover，v0.6 P2） */
+  members?: Array<{ id: string; displayName: string }>
   /** 内联触发返回 `{ submitPrompt }` 时调用，与 SessionMainColumn 快捷按钮同源提交 */
   onInlineSubmitPrompt?: (payload: InlineTriggerSubmitResult) => void
 }>()
@@ -425,12 +428,22 @@ function dedupeTriggersByPrefix(list: InlineTriggerSpec[]): InlineTriggerSpec[] 
   })
 }
 
+function hasGroupMemberChipInComposer(): boolean {
+  return Boolean(root.value?.querySelector(CHATMSG_GROUP_MEMBER_CHIP_SEL))
+}
+
+function triggersForInlineScan(): InlineTriggerSpec[] {
+  const list = sortedTriggers.value
+  if (!hasGroupMemberChipInComposer()) return list
+  return list.filter((t) => t.id !== "group-member-mention")
+}
+
 function resolveInlineUi(): void {
   activeTriggerCtx.value = null
   activePaletteCtx.value = null
   paletteActiveIndex.value = 0
 
-  const triggers = sortedTriggers.value
+  const triggers = triggersForInlineScan()
   if (!triggers.length) return
 
   const fullText = getText()
@@ -591,14 +604,20 @@ function onKeydown(e: KeyboardEvent) {
   }
 
   if (triggerActive.value) {
-    if (e.key === "Enter" || e.key === "Tab") {
+    const triggerId = activeTriggerCtx.value?.triggerId
+    if (
+      e.key === "Enter"
+      && triggerId === "group-member-mention"
+      && hasGroupMemberChipInComposer()
+    ) {
+      clearInlineUi()
+    } else if (e.key === "Enter" || e.key === "Tab") {
       if (e.key === "Enter") {
         if (blockEnterSubmitForIme(e)) return
         e.preventDefault()
       }
       return
-    }
-    if (e.key === "Escape") {
+    } else if (e.key === "Escape") {
       clearInlineUi()
       e.preventDefault()
       return
@@ -661,6 +680,7 @@ function onKeydown(e: KeyboardEvent) {
         :trigger-context="activeTriggerCtx"
         :palette-context="activePaletteCtx"
         :palette-active-index="paletteActiveIndex"
+        :members="members"
     />
   </div>
 </template>
@@ -708,6 +728,17 @@ function onKeydown(e: KeyboardEvent) {
   opacity: 0.65;
   padding: 0 2px;
   line-height: 1;
+}
+
+.prompt-input :deep(.prompt-group-member-chip) {
+  display: inline;
+  margin: 0 2px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--w3-color-primary, #2f6bff) 12%, transparent);
+  color: var(--w3-color-primary, #2f6bff);
+  font-weight: 500;
+  user-select: none;
 }
 
 .prompt-input :deep(.prompt-skill-chip-inline__remove:hover) {

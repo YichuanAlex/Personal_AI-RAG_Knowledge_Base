@@ -61,9 +61,11 @@ public class McpConnectionManager {
         transport.setStdErrorHandler(line -> log.warn("[MCP:{} stderr] {}", name, line));
 
         int timeout = config.getTimeout() > 0 ? config.getTimeout() : 30000;
+        Duration initTimeout = Duration.ofMillis(Math.max(timeout, 60_000));
 
         McpSyncClient client = McpClient.sync(transport)
                 .requestTimeout(Duration.ofMillis(timeout))
+                .initializationTimeout(initTimeout)
                 .capabilities(new McpSchema.ClientCapabilities(
                         null, // experimental
                         new McpSchema.ClientCapabilities.RootCapabilities(true), // roots with listChanged
@@ -178,8 +180,11 @@ public class McpConnectionManager {
      * 但公共的 capabilities/clientInfo/requestTimeout 配置已提取为常量避免重复。
      */
     McpSyncClient buildSyncClient(McpClientTransport transport, String name, int timeout) {
+        Duration requestTimeout = Duration.ofMillis(timeout);
+        Duration initTimeout = Duration.ofMillis(Math.max(timeout, 60_000));
         McpClient.SyncSpec spec = McpClient.sync(transport)
-                .requestTimeout(Duration.ofMillis(timeout))
+                .requestTimeout(requestTimeout)
+                .initializationTimeout(initTimeout)
                 .capabilities(new McpSchema.ClientCapabilities(
                         null, // experimental
                         new McpSchema.ClientCapabilities.RootCapabilities(true), // roots with listChanged

@@ -1,0 +1,14 @@
+# seats/{id}/seat.yaml — 群组内席位配置
+#
+# 合并规则（运行时）：
+#   seat.yaml  → tools / skills / mcp / capabilities / on_call
+#   doppel     → model / steps / SOUL / appearance
+#
+# on_call：
+#   主持器拟合 synthetic user 时注入的兜底 hint（见 GroupRelayHintBuilder）
+#   优先级：relay_queue.hints > seat.on_call.default
+#   不是预置剧本；发言顺序与汇总方式仍由总管读主会话动态决定
+#
+# 不写：
+#   relay_queue — 主持人角色默认，不在此 deny
+#   权重/否决/免责 — 不在 group.md 配置；总管收尾时读讨论内容自行裁决

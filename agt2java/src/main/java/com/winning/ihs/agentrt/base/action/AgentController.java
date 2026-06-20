@@ -14,10 +14,12 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.winning.ihs.agentrt.base.model.Result;
 import com.winning.ihs.agentrt.base.server.RequestCtx;
-import com.winning.ihs.agentrt.base.service.AgentService;
+import com.winning.ihs.agentrt.asset.agent.AgentService;
+import com.winning.ihs.agentrt.asset.group.EffectiveAgentResolver;
 import com.winning.ihs.agentrt.core.agt2ui.A2uiResourceIndex;
 import com.winning.ihs.agentrt.core.agt2ui.A2uiResourceService;
-import com.winning.ihs.agentrt.core.agents.AgentInfo;
+import com.winning.ihs.agentrt.asset.agent.Agent;
+import com.winning.ihs.agentrt.asset.agent.AgentInfo;
 import com.winning.ihs.agentrt.core.skills.SkillFmt;
 import com.winning.ihs.agentrt.core.skills.SkillInfo;
 import com.winning.ihs.agentrt.core.skills.SkillService;
@@ -39,39 +41,37 @@ public class AgentController {
      */
     @GetMapping("/agent")
     public Result<List<Map<String, Object>>> listAgents() {
-        // 获取所有可用 Agent 列表
-        var agents = AgentService.INSTANCE.listAgents();
-        // 将每个 Agent 转换为前端友好的 Map 结构
-        List<Map<String, Object>> result = agents.stream()
-                .map(a -> {
-                    Map<String, Object> info = new LinkedHashMap<>();
-                    info.put("name", a.getName());
-                    info.put("display_name", a.getDisplayName());
-                    info.put("description", a.getDescription());
-                    info.put("default", a.isDefault());
-                    info.put("mode", a.getMode());
-                    info.put("hidden", a.getHidden());
-                    info.put("native", a.getNative());
-                    info.put("model", a.getModel() != null ? Map.of(
-                            "providerID", a.getModel().getProviderID() != null ? a.getModel().getProviderID() : "",
-                            "modelID", a.getModel().getModelID() != null ? a.getModel().getModelID() : ""
+        List<Map<String, Object>> result = AgentService.INSTANCE.listAgents().stream()
+                .map(runtime -> {
+                    AgentInfo agent = runtime.info();
+                    Map<String, Object> body = new LinkedHashMap<>();
+                    body.put("name", agent.getName());
+                    body.put("display_name", agent.getDisplayName());
+                    body.put("description", agent.getDescription());
+                    body.put("default", agent.isDefault());
+                    body.put("mode", agent.getMode());
+                    body.put("hidden", agent.getHidden());
+                    body.put("native", agent.getNative());
+                    body.put("model", agent.getModel() != null ? Map.of(
+                            "providerID", agent.getModel().getProviderID() != null ? agent.getModel().getProviderID() : "",
+                            "modelID", agent.getModel().getModelID() != null ? agent.getModel().getModelID() : ""
                     ) : null);
-                    info.put("prompt", a.getPrompt());
-                    info.put("steps", a.getSteps());
-                    info.put("options", a.getOptions());
-                    if (a.getOptions() != null && a.getOptions().get("__avatar") != null) {
-                        info.put("__avatar", a.getOptions().get("__avatar"));
+                    body.put("prompt", agent.getPrompt());
+                    body.put("steps", agent.getSteps());
+                    body.put("options", agent.getOptions());
+                    if (agent.getOptions() != null && agent.getOptions().get("__avatar") != null) {
+                        body.put("__avatar", agent.getOptions().get("__avatar"));
                     }
-                    info.put("variant", a.getVariant());
-                    info.put("temperature", a.getTemperature());
-                    info.put("topP", a.getTopP());
-                    info.put("color", a.getColor());
-                    info.put("tools", PolicyJsonSerializer.policyToMap(a.getTools()));
-                    info.put("skills", PolicyJsonSerializer.policyToMap(a.getSkills()));
-                    info.put("a2ui", PolicyJsonSerializer.policyToMap(a.getA2ui()));
-                    info.put("mcp", PolicyJsonSerializer.mcpPolicyToMap(a.getMcp()));
-                    info.put("permission", PolicyJsonSerializer.permissionToList(a));
-                    return info;
+                    body.put("variant", agent.getVariant());
+                    body.put("temperature", agent.getTemperature());
+                    body.put("topP", agent.getTopP());
+                    body.put("color", agent.getColor());
+                    body.put("tools", PolicyJsonSerializer.policyToMap(agent.getTools()));
+                    body.put("skills", PolicyJsonSerializer.policyToMap(agent.getSkills()));
+                    body.put("a2ui", PolicyJsonSerializer.policyToMap(agent.getA2ui()));
+                    body.put("mcp", PolicyJsonSerializer.mcpPolicyToMap(agent.getMcp()));
+                    body.put("permission", PolicyJsonSerializer.permissionToList(agent));
+                    return body;
                 })
                 .toList();
         return Result.success(result);
@@ -87,18 +87,15 @@ public class AgentController {
         if (sessionId != null && !sessionId.isBlank()) {
             RequestCtx.setCurrent(sessionId, RequestCtx.currentUserId(), RequestCtx.currentProviderId());
         }
-        AgentInfo agentInfo = null;
+        List<SkillInfo> skills;
         if (agent != null && !agent.isBlank()) {
-            agentInfo = AgentService.INSTANCE.getAgent(agent);
-            if (agentInfo == null) {
+            Agent runtime = EffectiveAgentResolver.resolveRuntime(agent);
+            if (runtime == null) {
                 return Result.error(400, "Agent '" + agent + "' not found");
             }
-        }
-        List<SkillInfo> skills = agentInfo != null
-                ? SkillService.INSTANCE.listSkillsForAgent(agentInfo)
-                : SkillService.INSTANCE.listSkills();
-        if (agentInfo != null) {
-            skills = SkillFmt.filterForAgent(skills, agentInfo);
+            skills = SkillService.INSTANCE.listSkillsFor(runtime);
+        } else {
+            skills = SkillService.INSTANCE.listSkills();
         }
         List<Map<String, Object>> result = skills.stream()
                 .map(AgentController::skillToMap)
@@ -133,17 +130,13 @@ public class AgentController {
         boolean useSummary = summary != null && ("1".equals(summary) || "true".equals(summary));
         String resolvedBundleId = bundleId != null && !bundleId.isBlank() ? bundleId : bundle;
 
-        if (agent != null && !agent.isBlank()) {
-            AgentInfo agentInfo = AgentService.INSTANCE.getAgent(agent);
-            if (agentInfo == null) {
-                return Result.error(400, "Agent '" + agent + "' not found");
-            }
-        }
-
         A2uiResourceIndex.Index index = A2uiResourceService.filteredIndex(resolvedBundleId);
         if (agent != null && !agent.isBlank()) {
-            AgentInfo agentInfo = AgentService.INSTANCE.getAgent(agent);
-            index = A2uiResourceService.filterIndexByAgent(index, agentInfo);
+            Agent runtime = EffectiveAgentResolver.resolveRuntime(agent);
+            if (runtime == null) {
+                return Result.error(400, "Agent '" + agent + "' not found");
+            }
+            index = A2uiResourceService.filterIndexByAgent(index, runtime.info());
         }
 
         Map<String, Object> result = useSummary

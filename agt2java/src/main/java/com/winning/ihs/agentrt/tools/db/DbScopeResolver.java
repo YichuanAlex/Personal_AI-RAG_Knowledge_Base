@@ -1,12 +1,12 @@
 package com.winning.ihs.agentrt.tools.db;
 
 import com.winning.ihs.agentrt.base.server.RequestCtx;
-import com.winning.ihs.agentrt.core.bundle.BundleRuntime;
+import com.winning.ihs.agentrt.asset.dgspace.DgspaceService;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.config.DatasourceConfig;
-import com.winning.ihs.agentrt.core.dgspace.DgSpacePathResolver;
-import com.winning.ihs.agentrt.core.dgspace.DgSpaceSpaceRef;
-import com.winning.ihs.agentrt.core.dgspace.DgSpaceUserResolver;
+import com.winning.ihs.agentrt.asset.dgspace.DgSpacePaths;
+import com.winning.ihs.agentrt.asset.dgspace.WorkspaceRef;
+import com.winning.ihs.agentrt.asset.dgspace.UserCodeResolver;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -43,7 +43,7 @@ public final class DbScopeResolver {
     }
 
     public static DbScopeResult resolve(String sessionSelected) {
-        if (!BundleRuntime.isDgSpaceEnabled()) {
+        if (!DgspaceService.isEnabled()) {
             return DbScopeResult.empty();
         }
         List<LayerSource> layers = collectLayerSources();
@@ -105,11 +105,11 @@ public final class DbScopeResolver {
     }
 
     public static boolean hasSystemConfig() {
-        if (!BundleRuntime.isDgSpaceEnabled()) {
+        if (!DgspaceService.isEnabled()) {
             return false;
         }
         AgentRTProp props = AgentRTProp.INSTANCE;
-        Path systemDbs = DgSpacePathResolver.systemRepo(props).resolve("dbs").resolve(CONFIG_FILE);
+        Path systemDbs = DgSpacePaths.systemRepo(props).resolve("dbs").resolve(CONFIG_FILE);
         return hasValidConfig(systemDbs);
     }
 
@@ -142,32 +142,32 @@ public final class DbScopeResolver {
         AgentRTProp props = AgentRTProp.INSTANCE;
         List<LayerSource> layers = new ArrayList<>();
 
-        Path systemRepo = DgSpacePathResolver.systemRepo(props);
+        Path systemRepo = DgSpacePaths.systemRepo(props);
         addLayerIfExists(layers, "system", systemRepo.resolve("dbs").resolve(CONFIG_FILE));
         addLayerIfExists(layers, "system", systemRepo.resolve(CONFIG_FILE));
 
-        DgSpaceSpaceRef ref = RequestCtx.currentDgSpaceRef();
+        WorkspaceRef ref = RequestCtx.currentDgSpaceRef();
         String agentId = ref != null ? ref.agentDirId() : null;
         String avatarId = ref != null ? ref.avatarDir() : null;
         String userCode = resolveUserCode(ref);
 
         if (agentId != null && !agentId.isBlank()) {
-            Path agentConfig = DgSpacePathResolver.agentDotAgentDir(props, agentId.trim())
+            Path agentConfig = DgSpacePaths.agentDotAgentDir(props, agentId.trim())
                     .resolve("dbs").resolve(CONFIG_FILE);
             addLayerIfExists(layers, "agent:" + agentId.trim(), agentConfig);
         }
 
         if (userCode != null && !userCode.isBlank()) {
-            Path userRepo = DgSpacePathResolver.doppelUserRepo(props, userCode);
-            Path shared = DgSpacePathResolver.userSharedDir(userRepo);
+            Path userRepo = DgSpacePaths.doppelUserRepo(props, userCode);
+            Path shared = DgSpacePaths.userSharedDir(userRepo);
             addLayerIfExists(layers, "doppel-shared", shared.resolve("dbs").resolve(CONFIG_FILE));
-            addLayerIfExists(layers, "doppel-shared", shared.resolve(DgSpacePathResolver.AGENT_CONFIG_DIR)
+            addLayerIfExists(layers, "doppel-shared", shared.resolve(DgSpacePaths.AGENT_CONFIG_DIR)
                     .resolve("dbs").resolve(CONFIG_FILE));
         }
 
         if (userCode != null && !userCode.isBlank() && avatarId != null && !avatarId.isBlank()) {
-            Path avatarConfig = DgSpacePathResolver.avatarDotAgentDir(
-                    DgSpacePathResolver.doppelUserRepo(props, userCode), avatarId.trim())
+            Path avatarConfig = DgSpacePaths.avatarDotAgentDir(
+                    DgSpacePaths.doppelUserRepo(props, userCode), avatarId.trim())
                     .resolve("dbs").resolve(CONFIG_FILE);
             addLayerIfExists(layers, "avatar:" + avatarId.trim(), avatarConfig);
         }
@@ -175,13 +175,13 @@ public final class DbScopeResolver {
         return layers;
     }
 
-    private static String resolveUserCode(DgSpaceSpaceRef ref) {
+    private static String resolveUserCode(WorkspaceRef ref) {
         if (ref != null && ref.ownerUserId() != null && !ref.ownerUserId().isBlank()) {
-            return DgSpaceUserResolver.resolveUserCode(ref.ownerUserId());
+            return UserCodeResolver.resolveUserCode(ref.ownerUserId());
         }
         String userId = RequestCtx.currentUserId();
         if (userId != null && !userId.isBlank()) {
-            return DgSpaceUserResolver.resolveUserCode(userId);
+            return UserCodeResolver.resolveUserCode(userId);
         }
         return null;
     }

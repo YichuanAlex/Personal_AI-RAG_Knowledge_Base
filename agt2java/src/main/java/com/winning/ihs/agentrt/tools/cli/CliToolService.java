@@ -1,10 +1,11 @@
 package com.winning.ihs.agentrt.tools.cli;
 
-import com.winning.ihs.agentrt.core.agents.AgentInfo;
-import com.winning.ihs.agentrt.core.agents.AgentResourceAllow;
-import com.winning.ihs.agentrt.core.bundle.BundleScopeService;
-import com.winning.ihs.agentrt.core.bundle.BundleRuntime;
-import com.winning.ihs.agentrt.core.bundle.ScopedBundle;
+import com.winning.ihs.agentrt.asset.agent.Agent;
+import com.winning.ihs.agentrt.asset.agent.AgentInfo;
+import com.winning.ihs.agentrt.asset.avatar.Avatar;
+import com.winning.ihs.agentrt.asset.group.GroupSeat;
+import com.winning.ihs.agentrt.asset.bundle.RuntimeAssetsLoader;
+import com.winning.ihs.agentrt.asset.dgspace.DgspaceService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.tool.ToolCallback;
@@ -24,37 +25,59 @@ public class CliToolService {
 
     private static final Logger log = LoggerFactory.getLogger(CliToolService.class);
 
-    private final BundleScopeService resourceScopeService;
-
-    public CliToolService(BundleScopeService resourceScopeService) {
-        this.resourceScopeService = resourceScopeService;
+    public CliToolService() {
         INSTANCE = this;
     }
 
-    private ScopedBundle currentBundle() {
-        if (!BundleRuntime.isDgSpaceEnabled()) {
-            return new ScopedBundle("__none__", List.of(), List.of(), List.of(), List.of(), List.of(), List.of());
+    private List<CliToolEntry> currentEffectiveEntries() {
+        GroupSeat seat = GroupSeat.current();
+        if (seat != null) {
+            return seat.assets().cliTools();
         }
-        return resourceScopeService.getCurrentBundle();
-    }
-
-    public int getToolCount() {
-        return currentBundle().cliTools().size();
+        Avatar avatar = Avatar.current();
+        if (avatar != null) {
+            return avatar.assets().cliTools();
+        }
+        Agent agent = Agent.current();
+        if (agent != null) {
+            return agent.assets().cliTools();
+        }
+        if (DgspaceService.isEnabled()) {
+            return RuntimeAssetsLoader.loadMergedForCurrentRequest().cliTools();
+        }
+        return List.of();
     }
 
     public List<CliToolEntry> getEntries() {
-        return currentBundle().cliTools();
+        return currentEffectiveEntries();
+    }
+
+    public List<CliToolEntry> getEntriesFor(Avatar avatar) {
+        if (avatar == null) {
+            return getEntries();
+        }
+        return avatar.assets().cliTools();
+    }
+
+    public List<CliToolEntry> getEntriesFor(Agent agent) {
+        if (agent == null) {
+            return getEntries();
+        }
+        return agent.assets().cliTools();
     }
 
     public List<CliToolEntry> getEntriesForAgent(AgentInfo agent) {
-        return filterByToolPolicy(getEntries(), agent);
+        if (agent == null) {
+            return getEntries();
+        }
+        return Avatar.assetsFor(agent).cliTools();
     }
 
     public Optional<CliToolEntry> findByExposeAs(String exposeAs) {
         if (exposeAs == null) {
             return Optional.empty();
         }
-        return currentBundle().cliTools().stream()
+        return currentEffectiveEntries().stream()
                 .filter(e -> exposeAs.equals(e.exposeAs()))
                 .findFirst();
     }
@@ -63,18 +86,31 @@ public class CliToolService {
         return getToolCallbacksForAgent(null);
     }
 
-    public List<ToolCallback> getToolCallbacksForAgent(AgentInfo agent) {
-        return filterByToolPolicy(currentBundle().cliTools(), agent).stream()
+    public List<ToolCallback> getToolCallbacksFor(Avatar avatar) {
+        List<CliToolEntry> entries = avatar == null
+                ? currentEffectiveEntries()
+                : avatar.assets().cliTools();
+        return entries.stream()
                 .<ToolCallback>map(CliToolCallback::new)
                 .toList();
     }
 
-    private static List<CliToolEntry> filterByToolPolicy(List<CliToolEntry> entries, AgentInfo agent) {
-        if (agent == null || !AgentResourceAllow.hasToolPolicy(agent)) {
-            return entries;
-        }
+    public List<ToolCallback> getToolCallbacksFor(Agent agent) {
+        List<CliToolEntry> entries = agent == null
+                ? currentEffectiveEntries()
+                : agent.assets().cliTools();
         return entries.stream()
-                .filter(e -> AgentResourceAllow.isCallableTool(agent, e.exposeAs()))
+                .<ToolCallback>map(CliToolCallback::new)
+                .toList();
+    }
+
+    public List<ToolCallback> getToolCallbacksForAgent(AgentInfo agent) {
+        if (agent == null) {
+            return getToolCallbacksFor((Agent) null);
+        }
+        List<CliToolEntry> entries = Avatar.assetsFor(agent).cliTools();
+        return entries.stream()
+                .<ToolCallback>map(CliToolCallback::new)
                 .toList();
     }
 

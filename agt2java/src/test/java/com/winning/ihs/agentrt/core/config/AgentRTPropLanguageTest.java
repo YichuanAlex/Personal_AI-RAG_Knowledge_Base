@@ -1,7 +1,7 @@
 package com.winning.ihs.agentrt.core.config;
 
-import com.winning.ihs.agentrt.core.agents.AskAgent;
-import com.winning.ihs.agentrt.core.agents.AgentInfo;
+import com.winning.ihs.agentrt.asset.builtin.AskAgent;
+import com.winning.ihs.agentrt.asset.agent.AgentInfo;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Disabled;
@@ -55,11 +55,11 @@ class AgentRTPropLanguageTest {
     @Disabled("MemoryToolSupport ClassNotFoundException")
     void askAgentPromptFollowsNormalizedLanguage() {
         AgentRTProp.INSTANCE.setLanguage("ZH");
-        AgentInfo ask = AskAgent.build();
+        AgentInfo ask = AskAgent.build().info();
         assertThat(ask.getPrompt()).contains("Ask 模式");
 
         AgentRTProp.INSTANCE.setLanguage("en");
-        AgentInfo askEn = AskAgent.build();
+        AgentInfo askEn = AskAgent.build().info();
         assertThat(askEn.getPrompt()).contains("Ask mode");
     }
 }

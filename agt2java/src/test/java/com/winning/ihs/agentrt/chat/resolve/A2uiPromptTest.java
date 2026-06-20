@@ -1,8 +1,9 @@
 package com.winning.ihs.agentrt.chat.resolve;
 
-import com.winning.ihs.agentrt.core.agents.AgentInfo;
-import com.winning.ihs.agentrt.core.agents.A2uiPolicy;
-import com.winning.ihs.agentrt.core.bundle.BundleScopeService;
+import com.winning.ihs.agentrt.asset.bundle.RuntimeAssetsLoader;
+
+import com.winning.ihs.agentrt.asset.agent.AgentInfo;
+import com.winning.ihs.agentrt.asset.policy.A2uiPolicy;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.tools.a2ui.A2uiCatalogResolver;
 import org.junit.jupiter.api.AfterEach;
@@ -98,7 +99,7 @@ class A2uiPromptTest {
                 }
                 """);
 
-        new BundleScopeService().getCurrentBundle();
+        RuntimeAssetsLoader.loadMergedForCurrentRequest();
 
         AgentInfo agent = new AgentInfo();
         agent.setName("test-agent");
@@ -137,7 +138,7 @@ class A2uiPromptTest {
                 }
                 """);
 
-        new BundleScopeService().getCurrentBundle();
+        RuntimeAssetsLoader.loadMergedForCurrentRequest();
         AgentInfo agent = new AgentInfo();
         agent.setName("test-agent");
 
@@ -165,7 +166,7 @@ class A2uiPromptTest {
                 }
                 """);
 
-        new BundleScopeService().getCurrentBundle();
+        RuntimeAssetsLoader.loadMergedForCurrentRequest();
 
         AgentInfo agent = new AgentInfo();
         agent.setName("restricted-agent");

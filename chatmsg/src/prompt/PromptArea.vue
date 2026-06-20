@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, withDefaults } from "vue"
+import type { Component } from "vue"
 import { Button } from "../widget/button/Button"
 import BasicTool from "../msgpart/tools/shared/BasicTool.vue"
 import { PromptInput } from "./prompt-input"
@@ -15,6 +16,10 @@ import { formatBytes } from "../msgpart/message/formatBytes"
 import { useLanguage } from "../runtime/i18n/LanguageContext"
 import { ZhDictionary } from "../runtime/i18n/ZhDictionary"
 import PromptFooterHoverTip from "./PromptFooterHoverTip.vue"
+import GroupSessionTools from "./GroupSessionTools.vue"
+import GroupMemberMentionPopup from "./GroupMemberMentionPopup.vue"
+import { createGroupInlineTriggers } from "./groupInlineTriggers"
+import { insertGroupMemberChipIntoComposer } from "./group-member-chip"
 import { getAgentrtSessionDirectory } from "../session/AgentrtSessionDirectory"
 import {
   ensureInternalWorkspaceDirectory,
@@ -141,6 +146,31 @@ const skillImportLabel = computed(() => props.language.t("prompt.skill.import"))
 const skillImportHint = computed(() => props.language.t("prompt.skill.importHint"))
 
 const composerInputEl = ref<HTMLDivElement | null>(null)
+const groupBound = ref(false)
+const groupMembersForMention = ref<Array<{ id: string; displayName: string }>>([])
+
+const effectiveInlinePopupSlot = computed<Component | undefined>(() => {
+  if (groupBound.value) return GroupMemberMentionPopup
+  return props.inlinePopupSlot
+})
+
+function onGroupMembersChange(members: Array<{ id: string; displayName: string }>) {
+  groupMembersForMention.value = members
+}
+
+const mergedInlineTriggers = computed(() => [
+  ...createGroupInlineTriggers(groupBound.value),
+  ...(props.inlineTriggers ?? []),
+])
+
+function onGroupMemberSelect(payload: { seatId: string; displayName: string }) {
+  if (!composerInputEl.value) return
+  insertGroupMemberChipIntoComposer(
+    composerInputEl.value,
+    payload.seatId,
+    payload.displayName,
+  )
+}
 
 function bindComposerInputRef(el: HTMLDivElement) {
   composerInputEl.value = el
@@ -300,6 +330,13 @@ function toggleReasoningDisplay() {
             </span>
           </span>
         </div>
+        <GroupSessionTools
+          :session-id="sessionIdForPickers"
+          :workspace-directory="workspaceDirectoryForPickers"
+          @select-member="onGroupMemberSelect"
+          @bound-change="(v) => { groupBound = v }"
+          @members-change="onGroupMembersChange"
+        />
         <PromptInput.View
           :input-ref="bindComposerInputRef"
           :new-session-worktree="newSessionWorktree"
@@ -313,8 +350,9 @@ function toggleReasoningDisplay() {
           :sending="sending"
           :on-abort="onAbort"
           composer-embedded
-          :inline-triggers="inlineTriggers"
-          :inline-popup-slot="inlinePopupSlot"
+          :inline-triggers="mergedInlineTriggers"
+          :inline-popup-slot="effectiveInlinePopupSlot"
+          :members="groupMembersForMention"
           :on-inline-submit-prompt="onInlineSubmitPrompt"
         />
       </div>
@@ -327,6 +365,7 @@ function toggleReasoningDisplay() {
             :selected-agent-name="effectiveSelectedAgentName"
             :selected-provider-id="effectiveSelectedProviderId"
             :selected-model-id="effectiveSelectedModelId"
+            :session-id="sessionIdForPickers"
             :on-select-agent="handlePickerSelectAgent"
             :on-select-model="handlePickerSelectModel"
             :agents-empty-text="pickerAgentsEmptyText ?? ''"
@@ -367,6 +406,7 @@ function toggleReasoningDisplay() {
           </div>
         </div>
         <div class="session-prompt-footer-actions">
+          <div id="group-session-footer-icons" class="session-prompt-footer-group-icons" />
           <PromptFooterHoverTip
             v-if="props.reasoningDisplay != null && props.onReasoningDisplayChange"
             :title="reasoningDisplayTooltip.title"
@@ -381,7 +421,7 @@ function toggleReasoningDisplay() {
               :aria-pressed="reasoningDisplayIsInline"
               @click="toggleReasoningDisplay"
             >
-              <Icon name="bullet-list" size="small" />
+              <Icon :name="reasoningDisplayIsInline ? 'code-lines' : 'collapse'" size="small" />
             </button>
           </PromptFooterHoverTip>
           <button
@@ -485,6 +525,12 @@ function toggleReasoningDisplay() {
   gap: 10px;
   flex-shrink: 0;
   align-self: stretch;
+}
+
+.session-prompt-footer-group-icons:not(:empty) {
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
 
 .session-footer-icon-btn {

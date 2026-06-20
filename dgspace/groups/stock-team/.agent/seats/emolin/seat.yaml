@@ -1,0 +1,27 @@
+seat_id: emolin
+kind: avatar
+user_code: admin
+avatar_id: emolin
+doppel: doppel/admin/emolin
+
+display_name: 情绪主线席
+role: 情绪周期与主线分析师
+capabilities: [情绪阶段判定, 主线识别, Grade评分, 持续性预测, V1V2对比]
+
+tools:
+  allow: ["*"]
+  deny: []
+  ask: []
+
+skills:
+  allow: [主线预测]
+  deny: []
+  ask: []
+
+mcp:
+  allow: [tdx, tushare]
+  deny: []
+
+# 合成 user 消息时的兜底 hint（relay_queue 未给 hint 时由主持器注入）
+on_call:
+  default: 请先定调：情绪阶段、主线 Grade 与持续性（V1/V2 对比）

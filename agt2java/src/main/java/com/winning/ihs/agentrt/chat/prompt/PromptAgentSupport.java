@@ -1,6 +1,6 @@
 package com.winning.ihs.agentrt.chat.prompt;
 
-import com.winning.ihs.agentrt.core.agents.AgentInfo;
+import com.winning.ihs.agentrt.asset.agent.AgentInfo;
 
 /** agent 类型判定 — prompt 构建共享。 */
 final class PromptAgentSupport {

@@ -2,11 +2,11 @@ package com.winning.ihs.agentrt.chat.tools;
 
 import com.winning.ihs.agentrt.chat.service.ChatTemplate;
 import com.winning.ihs.agentrt.base.server.RequestCtx;
-import com.winning.ihs.agentrt.core.agents.AgentInfo;
-import com.winning.ihs.agentrt.core.agents.AgentResourceAllow;
-import com.winning.ihs.agentrt.core.agents.McpPolicy;
-import com.winning.ihs.agentrt.core.agents.PlanAgent;
-import com.winning.ihs.agentrt.core.agents.ToolsPolicy;
+import com.winning.ihs.agentrt.asset.agent.AgentInfo;
+import com.winning.ihs.agentrt.asset.policy.AgentResourceAllow;
+import com.winning.ihs.agentrt.asset.policy.McpPolicy;
+import com.winning.ihs.agentrt.asset.builtin.PlanAgent;
+import com.winning.ihs.agentrt.asset.policy.ToolsPolicy;
 import com.winning.ihs.agentrt.core.connector.SessionConnectorPreference;
 import com.winning.ihs.agentrt.tools.mem.MemoryToolSupport;
 import org.junit.jupiter.api.AfterEach;
@@ -67,7 +67,7 @@ class ToolResolverResolveTest {
         void removesMcpBridgeWhenMcpClientUnavailable() {
             AgentInfo agent = wildcardAgent("test");
             List<ToolCallback> builtins = ToolResolverTestSupport.namedTools(
-                    "read", "mcp_search", "mcp_call", "mcp_status", "mcp_help");
+                    "read", "mcp_call", "mcp_status", "mcp_help");
 
             List<ToolCallback> resolved = ToolResolver.resolveToolCallbacks(
                     agent, ChatTemplate.defaultAsk(), builtins);
@@ -125,7 +125,7 @@ class ToolResolverResolveTest {
             AgentInfo agent = AgentInfo.builder()
                     .name("mdtms")
                     .tools(ToolsPolicy.builder().allow(List.of("*")).deny(List.of()).build())
-                    .mcp(McpPolicy.builder().allow(Map.of("mdt-clinical", List.of("*"))).build())
+                    .mcp(McpPolicy.builder().allow(List.of("mdt-clinical")).build())
                     .build();
             ChatTemplate template = new ChatTemplate();
             template.setEnabledTools(List.of("*"));
@@ -139,7 +139,7 @@ class ToolResolverResolveTest {
 
         @Test
         void planAgentKeepsExplicitAllowListOnly() {
-            var agent = PlanAgent.build();
+            var agent = PlanAgent.build().info();
             ChatTemplate template = new ChatTemplate();
             template.setAgentName("plan");
             template.setEnabledTools(agent.getTools().getAllow());
@@ -166,13 +166,13 @@ class ToolResolverResolveTest {
             SessionConnectorPreference.setEnabled("ses_tool_resolver", "mcp", "tdx", false);
             AgentInfo agent = wildcardAgent("npcx");
             List<ToolCallback> builtins = ToolResolverTestSupport.namedTools(
-                    "read", "mcp_search", "tdx_quotes", "img_recognize");
+                    "read", "tdx_quotes", "img_recognize");
 
             List<ToolCallback> resolved = ToolResolver.resolveToolCallbacks(
                     agent, ChatTemplate.defaultAsk(), builtins);
 
             assertThat(names(resolved)).contains("read");
-            assertThat(names(resolved)).doesNotContain("mcp_search", "tdx_quotes");
+            assertThat(names(resolved)).doesNotContain("tdx_quotes");
         }
 
         @Test
@@ -193,7 +193,7 @@ class ToolResolverResolveTest {
 
         @Test
         void detectsPlanExplicitAllowList() {
-            assertThat(ToolResolver.usesExplicitToolAllowList(PlanAgent.build())).isTrue();
+            assertThat(ToolResolver.usesExplicitToolAllowList(PlanAgent.build().info())).isTrue();
         }
 
         @Test
@@ -209,7 +209,7 @@ class ToolResolverResolveTest {
         void removesCliBridgeWhenCliServiceUnavailable() {
             AgentInfo agent = wildcardAgent("test");
             List<ToolCallback> builtins = ToolResolverTestSupport.namedTools(
-                    "read", "cli_search", "cli_tool");
+                    "read", "cli_tool");
 
             List<ToolCallback> resolved = ToolResolver.resolveToolCallbacks(
                     agent, ChatTemplate.defaultAsk(), builtins);
@@ -221,7 +221,7 @@ class ToolResolverResolveTest {
         void removesRestBridgeWhenSessionNotReady() {
             AgentInfo agent = wildcardAgent("test");
             List<ToolCallback> builtins = ToolResolverTestSupport.namedTools(
-                    "read", "rest_status", "rest_call", "rest_search");
+                    "read", "rest_status", "rest_call");
 
             List<ToolCallback> resolved = ToolResolver.resolveToolCallbacks(
                     agent, ChatTemplate.defaultAsk(), builtins);
@@ -234,7 +234,7 @@ class ToolResolverResolveTest {
         return AgentInfo.builder()
                 .name(name)
                 .tools(ToolsPolicy.builder().allow(List.of("*")).build())
-                .mcp(McpPolicy.builder().allow(Map.of("*", List.of("*"))).build())
+                .mcp(McpPolicy.builder().allow(List.of("*")).build())
                 .build();
     }
 

@@ -3,7 +3,7 @@ import { fetchAgents, fetchProviders } from "./SessionApi"
 import type { AgentOption, ProviderOption } from "../sespage/SessionMainColumn.types"
 
 /** 模块级缓存：同一 directory 的 catalog 数据供新组件实例立即使用，避免渲染时序竞争导致显示原始名称 */
-const catalogCache = new Map<string, { agents: AgentOption[]; providers: ProviderOption[] }>()
+const catalogCache = new Map<string, { agentsAll: AgentOption[]; providers: ProviderOption[] }>()
 
 function catalogWatchSignature(
   dir: string,
@@ -49,8 +49,13 @@ export function useSessionAgentProviderCatalog(
   getDirectory: () => string,
   getPropsAgents: () => AgentOption[] | undefined,
   getPropsProviders: () => ProviderOption[] | undefined,
-): { agents: ComputedRef<AgentOption[]>; providers: ComputedRef<ProviderOption[]> } {
+): {
+  agents: ComputedRef<AgentOption[]>
+  allAgents: ComputedRef<AgentOption[]>
+  providers: ComputedRef<ProviderOption[]>
+} {
   const fetchedAgents = ref<AgentOption[]>([])
+  const fetchedAgentsAll = ref<AgentOption[]>([])
   const fetchedProviders = ref<ProviderOption[]>([])
   let loadSeq = 0
   let lastWatchSig = ""
@@ -59,7 +64,8 @@ export function useSessionAgentProviderCatalog(
   const initDir = getDirectory()
   const cached = initDir ? catalogCache.get(initDir) : undefined
   if (cached) {
-    fetchedAgents.value = cached.agents
+    fetchedAgentsAll.value = cached.agentsAll
+    fetchedAgents.value = cached.agentsAll.filter((a) => !a.hidden && a.mode !== "subagent")
     fetchedProviders.value = cached.providers
   }
 
@@ -75,19 +81,22 @@ export function useSessionAgentProviderCatalog(
       const [agents, providers] = await Promise.all([fetchAgents(dir), fetchProviders(dir)])
       if (seq !== loadSeq) return
       if (needAgents) {
-        const next = agents.filter((a) => !a.hidden && a.mode !== "subagent") as AgentOption[]
+        const nextAll = agents as AgentOption[]
+        const next = nextAll.filter((a) => !a.hidden && a.mode !== "subagent") as AgentOption[]
         if (!sameAgentCatalog(fetchedAgents.value, next)) fetchedAgents.value = next
+        if (!sameAgentCatalog(fetchedAgentsAll.value, nextAll)) fetchedAgentsAll.value = nextAll
       }
       if (needProviders) {
         const next = providers.all as ProviderOption[]
         if (!sameProviderCatalog(fetchedProviders.value, next)) fetchedProviders.value = next
       }
-      catalogCache.set(dir, { agents: fetchedAgents.value, providers: fetchedProviders.value })
+      catalogCache.set(dir, { agentsAll: fetchedAgentsAll.value, providers: fetchedProviders.value })
     } catch {
       if (seq !== loadSeq) return
       const fallback = catalogCache.get(dir)
-      if (needAgents && fetchedAgents.value.length === 0 && fallback?.agents.length) {
-        fetchedAgents.value = fallback.agents
+      if (needAgents && fetchedAgents.value.length === 0 && fallback?.agentsAll.length) {
+        fetchedAgentsAll.value = fallback.agentsAll
+        fetchedAgents.value = fallback.agentsAll.filter((a) => !a.hidden && a.mode !== "subagent")
       }
       if (needProviders && fetchedProviders.value.length === 0 && fallback?.providers.length) {
         fetchedProviders.value = fallback.providers
@@ -105,7 +114,10 @@ export function useSessionAgentProviderCatalog(
       lastWatchSig = sig
       const dir = getDirectory()
       const cachedNow = dir ? catalogCache.get(dir) : undefined
-      if (cachedNow && getPropsAgents() === undefined) fetchedAgents.value = cachedNow.agents
+      if (cachedNow && getPropsAgents() === undefined) {
+        fetchedAgentsAll.value = cachedNow.agentsAll
+        fetchedAgents.value = cachedNow.agentsAll.filter((a) => !a.hidden && a.mode !== "subagent")
+      }
       if (cachedNow && getPropsProviders() === undefined) fetchedProviders.value = cachedNow.providers
       void loadFromBackend()
     },
@@ -117,10 +129,17 @@ export function useSessionAgentProviderCatalog(
     return p !== undefined ? p : fetchedAgents.value
   })
 
+  /** 含 hidden / 分身等，供群组发言席解析展示名与头像 */
+  const allAgents = computed(() => {
+    const p = getPropsAgents()
+    if (p !== undefined) return p
+    return fetchedAgentsAll.value.length ? fetchedAgentsAll.value : fetchedAgents.value
+  })
+
   const providers = computed(() => {
     const p = getPropsProviders()
     return p !== undefined ? p : fetchedProviders.value
   })
 
-  return { agents, providers }
+  return { agents, allAgents, providers }
 }

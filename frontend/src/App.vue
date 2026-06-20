@@ -8,6 +8,7 @@ import {
 } from 'agentrt-chat'
 import Sidebar from './components/Sidebar.vue'
 import { useSessionList } from './composables/useSessionList'
+import { useGroupList } from './composables/useGroupList'
 
 const directory = ref('default')
 const sessionId = ref<string | undefined>(undefined)
@@ -50,6 +51,12 @@ const {
   },
 })
 
+const { groups, startGroup } = useGroupList({
+  onNavigate: (id: string) => {
+    sessionId.value = id
+  },
+})
+
 async function onSessionCreated(newSessionId: string) {
   const dir = directory.value
   if (dir) {
@@ -74,6 +81,7 @@ function onSessionNavigate(id: string) {
       :show-delete-confirm="showDeleteConfirm"
       :delete-target="deleteTarget"
       :deleting="!!deletingId"
+      :groups="groups"
       @toggle-collapsed="toggleCollapsed"
       @create-session="createNewSession"
       @update:search-query="searchQuery = $event"
@@ -81,6 +89,7 @@ function onSessionNavigate(id: string) {
       @delete-session="requestDelete($event)"
       @cancel-delete="cancelDelete"
       @confirm-delete="confirmDelete"
+      @start-group="startGroup"
     />
 
     <!-- 主内容区 -->

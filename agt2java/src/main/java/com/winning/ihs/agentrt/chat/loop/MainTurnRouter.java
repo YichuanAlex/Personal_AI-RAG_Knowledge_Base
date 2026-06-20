@@ -5,9 +5,9 @@ import org.slf4j.LoggerFactory;
 import com.winning.ihs.agentrt.base.model.MessageInfo;
 import com.winning.ihs.agentrt.base.model.MessagePart;
 import com.winning.ihs.agentrt.base.utils.GlobalBus;
-import com.winning.ihs.agentrt.core.agents.AgentInfo;
-import com.winning.ihs.agentrt.core.agents.AgentRegistry;
-import com.winning.ihs.agentrt.core.dgspace.DgSpaceRuntimeBinder;
+import com.winning.ihs.agentrt.asset.agent.AgentInfo;
+import com.winning.ihs.agentrt.asset.agent.AgentRegistry;
+import com.winning.ihs.agentrt.asset.dgspace.DgspaceService;
 import com.winning.ihs.agentrt.chat.compact.CompactService;
 import com.winning.ihs.agentrt.chat.compact.EntryPoint;
 import com.winning.ihs.agentrt.chat.compact.PipelineResult;
@@ -92,7 +92,7 @@ public class MainTurnRouter {
         turnInput.modelID = modelId;
         turnInput.providerID = providerId;
         turnInput.agentName = agentName;
-        DgSpaceRuntimeBinder.bindForAgentName(turnInput.agentName);
+        DgspaceService.bindForAgentName(sessionId, turnInput.agentName);
         turnInput.extraSystemPrompt = extraSystemPrompt;
 
         MainTurnResult turnResult = LLMLoopTurn.runMainTurn(turnInput);

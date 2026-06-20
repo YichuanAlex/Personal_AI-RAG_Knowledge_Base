@@ -13,6 +13,8 @@ import com.winning.ihs.agentrt.tools.base.ContextHolder;
 import com.winning.ihs.agentrt.chat.loop.LoopSubtask;
 import com.winning.ihs.agentrt.chat.loop.SessionHierarchy;
 import com.winning.ihs.agentrt.chat.input.RunSubtaskInput;
+import com.winning.ihs.agentrt.chat.hoster.GroupDiscussionController;
+import com.winning.ihs.agentrt.chat.group.GroupSessionBinder;
 import com.winning.ihs.agentrt.base.model.MessagePart;
 import com.winning.ihs.agentrt.msg.core.MsgPartType;
 import org.springframework.ai.tool.annotation.Tool;
@@ -165,6 +167,23 @@ public class TaskTool {
             String parentSessionId = ContextHolder.getSessionID();
             String modelId = ContextHolder.getModelID();
 
+            if (parentSessionId != null && !parentSessionId.isEmpty()) {
+                String boundGroup = GroupSessionBinder.getBoundGroup(parentSessionId);
+                if (boundGroup != null) {
+                    GroupDiscussionController gdc = GroupDiscussionController.forSession(parentSessionId);
+                    if (gdc.getPhase() == GroupDiscussionController.Phase.DISCUSS) {
+                        return Map.of(
+                                "taskId", taskId,
+                                "description", description != null ? description : "",
+                                "status", "error",
+                                "subagentType", subagentType != null ? subagentType : "",
+                                "error", AgentRTProp.INSTANCE.isZh()
+                                        ? "讨论阶段禁止 task：请用 relay_queue 设队并正常发言；执行阶段再 task 派活"
+                                        : "task is blocked in DISCUSS phase; use relay_queue + normal text, then task in EXECUTE");
+                    }
+                }
+            }
+
             if (parentSessionId == null || parentSessionId.isEmpty()) {
                 log.warn("TaskTool: no parent session ID in ContextHolder, falling back to event-only");
                 GlobalBus.INSTANCE.broadcast("task.created", Map.of(
@@ -174,6 +193,7 @@ public class TaskTool {
                 metadata.put("executionMode", normalizedExecutionMode);
                 metadata.put("parallelGroupId", parallelGroupId == null ? "" : parallelGroupId);
                 metadata.put("runInBackground", shouldRunInBackground);
+                metadata.put("subagentType", resolveSubagentType(subagentType));
                 return Map.of("taskId", taskId, "description", description,
                         "status", existing != null ? "running" : "created",
                         "subagentType", subagentType,
@@ -196,6 +216,7 @@ public class TaskTool {
             input.modelID = modelId != null ? modelId : "glm-5.1";
             input.depth = depth;
             input.childSessionId = childSessionId;
+            input.managedByToolCall = true;
 
             // 构造 task MessagePart — LoopSubtask 读取 task.getTool() 作为 agent 名称
             MessagePart taskPart = MessagePart.builder()
@@ -231,6 +252,7 @@ public class TaskTool {
                 metadata.put("executionMode", normalizedExecutionMode);
                 metadata.put("parallelGroupId", parallelGroupId == null ? "" : parallelGroupId);
                 metadata.put("runInBackground", true);
+                metadata.put("subagentType", resolveSubagentType(subagentType));
                 return Map.of("taskId", taskId, "description", description,
                         "status", "running", "subagentType", subagentType,
                         "result", "Subtask is running in background",
@@ -262,6 +284,7 @@ public class TaskTool {
             metadata.put("executionMode", executionMode);
             metadata.put("parallelGroupId", parallelGroupId == null ? "" : parallelGroupId);
             metadata.put("runInBackground", false);
+            metadata.put("subagentType", resolveSubagentType(subagentType));
             GlobalBus.INSTANCE.broadcast("task.updated", Map.of(
                     "taskId", taskId,
                     "sessionId", childSessionId,
@@ -285,6 +308,7 @@ public class TaskTool {
             metadata.put("executionMode", executionMode);
             metadata.put("parallelGroupId", parallelGroupId == null ? "" : parallelGroupId);
             metadata.put("runInBackground", false);
+            metadata.put("subagentType", resolveSubagentType(subagentType));
             GlobalBus.INSTANCE.broadcast("task.updated", Map.of(
                     "taskId", taskId,
                     "sessionId", childSessionId,
@@ -324,12 +348,23 @@ public class TaskTool {
      * 并行 task 汇总完成时构建 metadata（供 ToolCallExecutor 写入 completed part）。
      */
     public static Map<String, Object> completionMetadataForChild(String childSessionId, String finalText) {
+        return completionMetadataForChild(childSessionId, finalText, null);
+    }
+
+    public static Map<String, Object> completionMetadataForChild(String childSessionId, String finalText,
+                                                                   String subagentType) {
         Map<String, Object> metadata = new java.util.LinkedHashMap<>();
         metadata.put("sessionId", childSessionId);
         metadata.put("finalText", finalText != null ? finalText : "");
         metadata.put("summary", INSTANCE != null ? INSTANCE.collectChildToolSummary(childSessionId) : List.of());
         metadata.put("runInBackground", true);
+        metadata.put("subagentType", resolveSubagentType(subagentType));
         return metadata;
+    }
+
+    private static String resolveSubagentType(String subagentType) {
+        if (subagentType == null || subagentType.isBlank()) return "general";
+        return subagentType.trim();
     }
 
     public static TaskInfo awaitTaskCompletion(String taskId, long timeoutMs) {

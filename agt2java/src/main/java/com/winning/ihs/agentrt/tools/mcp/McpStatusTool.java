@@ -5,7 +5,7 @@ import org.slf4j.LoggerFactory;
 
 
 import com.winning.ihs.agentrt.chat.tools.McpAgentScope;
-import com.winning.ihs.agentrt.core.agents.AgentInfo;
+import com.winning.ihs.agentrt.asset.agent.AgentInfo;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.mcpsdk.McpClientService;
 import com.winning.ihs.agentrt.core.mcpsdk.McpClientInfo;

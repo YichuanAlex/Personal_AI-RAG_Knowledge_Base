@@ -2,6 +2,7 @@ package com.winning.ihs.agentrt.base.service;
 
 import com.winning.ihs.agentrt.base.mapper.MapperHolder;
 import com.winning.ihs.agentrt.base.model.Memory;
+import com.winning.ihs.agentrt.asset.avatar.AvatarInfo;
 import com.winning.ihs.agentrt.core.config.MemoryConfig;
 import com.winning.ihs.agentrt.core.memory.*;
 import com.winning.ihs.agentrt.core.memory.MemoryStatus;
@@ -33,6 +34,10 @@ public class MemoryService {
     // ==================== 写入 ====================
 
     public Memory write(String userId, String scope, MemoryType type, String content, String chapter) {
+        if (AvatarInfo.isAvatarSession()) {
+            log.debug("Memory write skipped: avatar session");
+            return null;
+        }
         // 安全检查
         ContentScanner.ScanResult scan = ContentScanner.scan(content);
         if (!scan.isSafe()) {

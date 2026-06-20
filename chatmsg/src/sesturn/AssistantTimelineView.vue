@@ -215,6 +215,7 @@ import {
   isDurableProcessPart,
   mergeProcessViewportFlatItems,
 } from "./turnProcessArchive"
+import { dedupeTaskToolMirrorParts } from "./turnTaskToolDedup"
 import {
   buildViewportTimelineSegments,
   collectProcessSegmentPartIds,
@@ -287,7 +288,7 @@ const flatItems = computed(() => {
       items.push({ messageID: msg.id, message: msg, part })
     }
   }
-  return items
+  return dedupeTaskToolMirrorParts(items)
 })
 
 const visibleItems = computed(() => {

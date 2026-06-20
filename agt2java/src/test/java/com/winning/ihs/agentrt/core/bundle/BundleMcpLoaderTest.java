@@ -1,4 +1,4 @@
-package com.winning.ihs.agentrt.core.bundle;
+package com.winning.ihs.agentrt.asset.bundle;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -24,7 +24,7 @@ class BundleMcpLoaderTest {
                 enabled: true
                 """);
 
-        List<BundleMcpLoader.McpResource> resources =
+        List<McpResource> resources =
                 BundleMcpLoader.scanMcpDir(tempDir, "system", 0);
 
         assertThat(resources).hasSize(1);

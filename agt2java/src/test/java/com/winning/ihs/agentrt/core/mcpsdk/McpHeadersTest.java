@@ -6,31 +6,13 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
- * Mirrors TS test/mcp/headers.test.ts 1:1.
- *
- * TS test uses mock.module to intercept MCP transport constructors and
- * verify that headers and authProvider are passed correctly. The test verifies:
- * 1. Headers are passed to transports when oauth is enabled (default)
- * 2. Headers are passed to transports when oauth is explicitly disabled
- * 3. No requestInit when headers are not provided
- *
- * Java adaptation: Since Java McpClientFactory.createRemote() creates real
- * transport objects internally (HttpClientStreamableHttpTransport / SSEClientTransport),
- * we cannot easily intercept the constructor calls like TS does with mock.module.
- *
- * Instead, we test the McpConfig headers configuration flow and the
- * McpClientFactory code paths that handle headers:
- * 1. McpConfig headers are correctly stored and retrieved
- * 2. McpClientFactory.createRemote() validates URL requirement
- * 3. McpClientFactory.createLocal() validates command requirement
- *
- * The actual transport-level header passing is tested via integration tests
- * (connecting to a real MCP server), not unit tests.
+ * McpConfig headers 配置与 {@link McpConnectionManager} 参数校验。
  */
 class McpHeadersTest {
 
@@ -39,8 +21,6 @@ class McpHeadersTest {
 
         @Test
         void headersArePassedWhenOAuthEnabled() {
-            // TS: "headers are passed to transports when oauth is enabled (default)"
-            // Java: verify McpConfig stores and returns headers correctly
             McpConfig config = new McpConfig();
             config.setType("remote");
             config.setUrl("https://example.com/mcp");
@@ -57,13 +37,11 @@ class McpHeadersTest {
 
         @Test
         void headersArePassedWhenOAuthExplicitlyDisabled() {
-            // TS: "headers are passed to transports when oauth is explicitly disabled"
-            // Java: McpOAuthConfig can be null (no oauth), headers still work
             McpConfig config = new McpConfig();
             config.setType("remote");
             config.setUrl("https://example.com/mcp");
             config.setHeaders(Map.of("Authorization", "Bearer test-token"));
-            config.setOauth(null); // OAuth explicitly disabled / not configured
+            config.setOauth(null);
 
             assertThat(config.getHeaders()).containsEntry("Authorization", "Bearer test-token");
             assertThat(config.getOauth()).isNull();
@@ -71,8 +49,6 @@ class McpHeadersTest {
 
         @Test
         void noHeadersWhenNotProvided() {
-            // TS: "no requestInit when headers are not provided"
-            // Java: default McpConfig has empty headers map
             McpConfig config = new McpConfig();
             config.setType("remote");
             config.setUrl("https://example.com/mcp");
@@ -82,46 +58,44 @@ class McpHeadersTest {
     }
 
     @Nested
-    class McpClientFactoryRemoteValidation {
+    class McpConnectionManagerRemoteValidation {
 
         @Test
-        void createRemoteThrowsWhenUrlIsNull() {
-            // Java-specific: McpClientFactory requires URL for remote type
-            McpClientFactory factory = new McpClientFactory();
+        void connectRemoteThrowsWhenUrlIsNull() {
+            McpConnectionManager manager = new McpConnectionManager(new ConcurrentHashMap<>());
             McpConfig config = new McpConfig();
             config.setType("remote");
             config.setUrl(null);
 
-            assertThatThrownBy(() -> factory.createRemote("test-no-url", config))
+            assertThatThrownBy(() -> manager.connectRemote("test-no-url", config))
                     .isInstanceOf(IllegalArgumentException.class)
                     .hasMessageContaining("requires url");
         }
 
         @Test
-        void createRemoteThrowsWhenUrlIsEmpty() {
-            McpClientFactory factory = new McpClientFactory();
+        void connectRemoteThrowsWhenUrlIsEmpty() {
+            McpConnectionManager manager = new McpConnectionManager(new ConcurrentHashMap<>());
             McpConfig config = new McpConfig();
             config.setType("remote");
             config.setUrl("");
 
-            assertThatThrownBy(() -> factory.createRemote("test-empty-url", config))
+            assertThatThrownBy(() -> manager.connectRemote("test-empty-url", config))
                     .isInstanceOf(IllegalArgumentException.class)
                     .hasMessageContaining("requires url");
         }
     }
 
     @Nested
-    class McpClientFactoryLocalValidation {
+    class McpConnectionManagerLocalValidation {
 
         @Test
-        void createLocalThrowsWhenCommandIsEmpty() {
-            // Java-specific: McpClientFactory requires command for local type
-            McpClientFactory factory = new McpClientFactory();
+        void connectLocalThrowsWhenCommandIsEmpty() {
+            McpConnectionManager manager = new McpConnectionManager(new ConcurrentHashMap<>());
             McpConfig config = new McpConfig();
             config.setType("local");
             config.setCommand(List.of());
 
-            assertThatThrownBy(() -> factory.createLocal("test-no-command", config))
+            assertThatThrownBy(() -> manager.connectLocal("test-no-command", config))
                     .isInstanceOf(IllegalArgumentException.class)
                     .hasMessageContaining("requires command");
         }

@@ -1,11 +1,11 @@
 package com.winning.ihs.agentrt.tools.db;
 
 import com.winning.ihs.agentrt.base.server.RequestCtx;
-import com.winning.ihs.agentrt.core.bundle.BundleRuntime;
+import com.winning.ihs.agentrt.asset.dgspace.DgspaceService;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
-import com.winning.ihs.agentrt.core.dgspace.DgSpacePathResolver;
-import com.winning.ihs.agentrt.core.dgspace.DgSpaceSpaceRef;
-import com.winning.ihs.agentrt.core.dgspace.DgSpaceUserResolver;
+import com.winning.ihs.agentrt.asset.dgspace.DgSpacePaths;
+import com.winning.ihs.agentrt.asset.dgspace.WorkspaceRef;
+import com.winning.ihs.agentrt.asset.dgspace.UserCodeResolver;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -42,7 +42,7 @@ public final class SchemaPathResolver {
 
     public static Map<String, Path> resolveDomainFiles(DbScopeResult scope, String datasourceName) {
         LinkedHashMap<String, Path> merged = new LinkedHashMap<>();
-        if (!BundleRuntime.isDgSpaceEnabled() || datasourceName == null || datasourceName.isBlank()) {
+        if (!DgspaceService.isEnabled() || datasourceName == null || datasourceName.isBlank()) {
             return merged;
         }
         for (Path layerBase : collectSchemaLayerBases()) {
@@ -102,40 +102,39 @@ public final class SchemaPathResolver {
         AgentRTProp props = AgentRTProp.INSTANCE;
         List<Path> bases = new ArrayList<>();
 
-        Path systemRepo = DgSpacePathResolver.systemRepo(props);
-        addDirIfExists(bases, systemRepo.resolve("dbs"));
+        addDirIfExists(bases, DgSpacePaths.systemRepo(props).resolve("dbs"));
 
-        DgSpaceSpaceRef ref = RequestCtx.currentDgSpaceRef();
+        WorkspaceRef ref = RequestCtx.currentDgSpaceRef();
         String agentId = ref != null ? ref.agentDirId() : null;
         String avatarId = ref != null ? ref.avatarDir() : null;
         String userCode = resolveUserCode(ref);
 
         if (agentId != null && !agentId.isBlank()) {
-            addDirIfExists(bases, DgSpacePathResolver.agentDotAgentDir(props, agentId.trim()).resolve("dbs"));
+            addDirIfExists(bases, DgSpacePaths.agentDotAgentDir(props, agentId.trim()).resolve("dbs"));
         }
 
         if (userCode != null && !userCode.isBlank()) {
-            Path userRepo = DgSpacePathResolver.doppelUserRepo(props, userCode);
-            Path shared = DgSpacePathResolver.userSharedDir(userRepo);
+            Path userRepo = DgSpacePaths.doppelUserRepo(props, userCode);
+            Path shared = DgSpacePaths.userSharedDir(userRepo);
             addDirIfExists(bases, shared.resolve("dbs"));
-            addDirIfExists(bases, shared.resolve(DgSpacePathResolver.AGENT_CONFIG_DIR).resolve("dbs"));
+            addDirIfExists(bases, shared.resolve(DgSpacePaths.AGENT_CONFIG_DIR).resolve("dbs"));
         }
 
         if (userCode != null && !userCode.isBlank() && avatarId != null && !avatarId.isBlank()) {
-            addDirIfExists(bases, DgSpacePathResolver.avatarDotAgentDir(
-                    DgSpacePathResolver.doppelUserRepo(props, userCode), avatarId.trim()).resolve("dbs"));
+            addDirIfExists(bases, DgSpacePaths.avatarDotAgentDir(
+                    DgSpacePaths.doppelUserRepo(props, userCode), avatarId.trim()).resolve("dbs"));
         }
 
         return bases;
     }
 
-    private static String resolveUserCode(DgSpaceSpaceRef ref) {
+    private static String resolveUserCode(WorkspaceRef ref) {
         if (ref != null && ref.ownerUserId() != null && !ref.ownerUserId().isBlank()) {
-            return DgSpaceUserResolver.resolveUserCode(ref.ownerUserId());
+            return UserCodeResolver.resolveUserCode(ref.ownerUserId());
         }
         String userId = RequestCtx.currentUserId();
         if (userId != null && !userId.isBlank()) {
-            return DgSpaceUserResolver.resolveUserCode(userId);
+            return UserCodeResolver.resolveUserCode(userId);
         }
         return null;
     }

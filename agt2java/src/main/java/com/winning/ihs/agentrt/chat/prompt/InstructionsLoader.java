@@ -8,12 +8,20 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 /** 项目级 instructions 文件加载（AGENTS.md / CLAUDE.md 等）。 */
-final class InstructionsLoader {
+final class InstructionsLoader extends AbsSysPromptBuilder {
 
     private static final Logger log = LoggerFactory.getLogger(InstructionsLoader.class);
     private static final String[] INSTRUCTION_FILES = {"AGENTS.md", "CLAUDE.md", ".llmbrain/instructions.md"};
 
+    static final InstructionsLoader INSTANCE = new InstructionsLoader();
+
     private InstructionsLoader() {
+        super("instructions");
+    }
+
+    @Override
+    public String build(SysPromptContext ctx) {
+        return buildInstructionsSegment();
     }
 
     static String buildInstructionsSegment() {

@@ -3,7 +3,7 @@ package com.winning.ihs.agentrt.tools.file;
 import com.winning.ihs.agentrt.base.server.RequestCtx;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.gurad.DgSpacePathGuard;
-import com.winning.ihs.agentrt.core.dgspace.DgSpacePathResolver;
+import com.winning.ihs.agentrt.asset.dgspace.DgSpacePaths;
 import com.winning.ihs.agentrt.core.project.Instance;
 import com.winning.ihs.agentrt.core.storage.RunDirResolver;
 
@@ -91,10 +91,10 @@ public final class DgSpaceFsPathHelper {
         AgentRTProp props = AgentRTProp.INSTANCE;
         if (props != null && props.getDgSpace().getRepoRoot() != null
                 && !props.getDgSpace().getRepoRoot().isBlank()) {
-            ordered.addAll(DgSpacePathResolver.systemBundleRefs(props));
+            ordered.addAll(DgSpacePaths.systemFsAssetRoots(props));
         }
         if (shouldAttachBrowseRoots(props)) {
-            for (Path root : DgSpacePathResolver.fsBrowseReadRoots(props, RequestCtx.currentUserId())) {
+            for (Path root : DgSpacePaths.fsBrowseReadRoots(props, RequestCtx.currentUserId())) {
                 ordered.add(root);
             }
         }
@@ -126,7 +126,7 @@ public final class DgSpaceFsPathHelper {
         if (repoRootStr == null || repoRootStr.isBlank()) {
             return false;
         }
-        Path repo = DgSpacePathResolver.repoRoot(props);
+        Path repo = DgSpacePaths.repoRoot(props);
         if (!Files.isDirectory(repo)) {
             return false;
         }

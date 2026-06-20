@@ -61,6 +61,11 @@ public final class OrchestratorAutoStart {
         if (sessionId == null || sessionId.isBlank()) {
             return;
         }
+        // 历史 relay_* 子会话残留：跳过 todo 自动编排（v0.4 已不再创建此类子会话）
+        if (sessionId.startsWith("relay_")) {
+            log.debug("AutoStart skipped for relay child session {}", sessionId);
+            return;
+        }
         ExecutionIntent.Info intent = ExecutionIntent.getUnconsumedAutoIntent(sessionId);
         if (intent == null) {
             return;

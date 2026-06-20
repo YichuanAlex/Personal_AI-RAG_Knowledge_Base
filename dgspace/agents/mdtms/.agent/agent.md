@@ -9,10 +9,9 @@ tools:
   deny: ["todowrite", "bash", "system_tfs*", "system_mail*", "system_echo*", "system_ping*", "system_calc*", "db_query"]
   ask: []
 mcp:
-  allow:
-    mdt-clinical: ["*"]
-  deny: {}
-  ask: {}
+  allow: ["mdt-clinical"]
+  deny: []
+  ask: []
 
 skills:
   allow: ["mdt-admission", "mdt-scheduling", "mdt-precheck", "mdt-record", "PPT_skill","mdt-autoflow"]

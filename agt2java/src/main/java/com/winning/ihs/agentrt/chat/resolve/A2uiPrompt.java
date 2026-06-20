@@ -1,6 +1,6 @@
 package com.winning.ihs.agentrt.chat.resolve;
 
-import com.winning.ihs.agentrt.core.agents.AgentInfo;
+import com.winning.ihs.agentrt.asset.agent.AgentInfo;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.tools.a2ui.A2uiCatalogResolver;
 

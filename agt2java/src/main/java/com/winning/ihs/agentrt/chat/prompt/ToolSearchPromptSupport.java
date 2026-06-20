@@ -1,7 +1,7 @@
 package com.winning.ihs.agentrt.chat.prompt;
 
 import com.winning.ihs.agentrt.chat.tools.McpAgentScope;
-import com.winning.ihs.agentrt.core.agents.AgentInfo;
+import com.winning.ihs.agentrt.asset.agent.AgentInfo;
 import com.winning.ihs.agentrt.core.mcpsdk.McpClientService;
 import com.winning.ihs.agentrt.tools.srch.ToolDiscoverySupport;
 
@@ -21,6 +21,11 @@ final class ToolSearchPromptSupport {
 
     static boolean isFederatedDiscoveryActive(AgentInfo agent) {
         return ToolDiscoverySupport.isFederatedDiscoveryActive(agent);
+    }
+
+    /** 任一外部工具族处于搜索模式 — 统一走 tool_search。 */
+    static boolean isUnifiedToolSearchActive(AgentInfo agent) {
+        return isFederatedDiscoveryActive(agent);
     }
 
     static boolean isMcpConnected(AgentInfo agent) {

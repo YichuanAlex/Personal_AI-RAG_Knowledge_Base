@@ -1,7 +1,8 @@
 package com.winning.ihs.agentrt.tools.a2ui;
 
+import com.winning.ihs.agentrt.asset.bundle.RuntimeAssetsLoader;
+
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
-import com.winning.ihs.agentrt.core.bundle.BundleScopeService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -55,7 +56,7 @@ class A2uiCatalogResolverDgSpaceTest {
                 }
                 """);
 
-        new BundleScopeService().getCurrentBundle();
+        RuntimeAssetsLoader.loadMergedForCurrentRequest();
 
         A2uiCatalogResolver.TemplateHit hit = A2uiCatalogResolver.findTemplate("4.排班确认");
         assertThat(hit).isNotNull();
@@ -81,7 +82,7 @@ class A2uiCatalogResolverDgSpaceTest {
                 }
                 """);
 
-        new BundleScopeService().getCurrentBundle();
+        RuntimeAssetsLoader.loadMergedForCurrentRequest();
 
         assertThat(A2uiCatalogResolver.findTemplate("4.排班确认")).isNotNull();
         assertThat(A2uiCatalogResolver.findTemplate("schedule_confirm")).isNotNull();
@@ -105,8 +106,8 @@ class A2uiCatalogResolverDgSpaceTest {
                 }
                 """);
 
-        new BundleScopeService().invalidateAll();
-        new BundleScopeService().getCurrentBundle();
+        RuntimeAssetsLoader.invalidateAll();
+        RuntimeAssetsLoader.loadMergedForCurrentRequest();
 
         A2uiCatalogResolver.FormMeta meta = A2uiCatalogResolver.resolve("illness_summary");
         assertThat(meta).isNotNull();

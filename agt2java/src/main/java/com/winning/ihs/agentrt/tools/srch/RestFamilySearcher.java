@@ -1,6 +1,6 @@
 package com.winning.ihs.agentrt.tools.srch;
 
-import com.winning.ihs.agentrt.core.agents.AgentInfo;
+import com.winning.ihs.agentrt.asset.agent.AgentInfo;
 import com.winning.ihs.agentrt.rest.loader.RestGoldenRegistry;
 import com.winning.ihs.agentrt.rest.loader.RestSearchIndex;
 import com.winning.ihs.agentrt.rest.loader.RestToolService;

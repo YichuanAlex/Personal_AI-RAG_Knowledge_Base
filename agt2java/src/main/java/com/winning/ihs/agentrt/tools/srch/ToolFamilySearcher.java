@@ -1,6 +1,6 @@
 package com.winning.ihs.agentrt.tools.srch;
 
-import com.winning.ihs.agentrt.core.agents.AgentInfo;
+import com.winning.ihs.agentrt.asset.agent.AgentInfo;
 
 import java.util.List;
 

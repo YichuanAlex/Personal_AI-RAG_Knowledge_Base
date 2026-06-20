@@ -270,15 +270,6 @@ class ExtendedConfigBinder {
             return;
         }
         ToolDiscoveryConfig cfg = props.getDiscovery();
-        if (discoveryMap.get("enabled") instanceof Boolean b) {
-            cfg.setEnabled(b);
-        }
-        Object exposeFamily = discoveryMap.get("exposeFamilySearch");
-        if (exposeFamily == null) exposeFamily = discoveryMap.get("expose_family_search");
-        if (exposeFamily instanceof Boolean b) cfg.setExposeFamilySearch(b);
-        Object exposeStatus = discoveryMap.get("exposeStatus");
-        if (exposeStatus == null) exposeStatus = discoveryMap.get("expose_status");
-        if (exposeStatus instanceof Boolean b) cfg.setExposeStatus(b);
         Object defaultTopK = discoveryMap.get("defaultTopK");
         if (defaultTopK == null) defaultTopK = discoveryMap.get("default_top_k");
         if (defaultTopK instanceof Number n) cfg.setDefaultTopK(n.intValue());

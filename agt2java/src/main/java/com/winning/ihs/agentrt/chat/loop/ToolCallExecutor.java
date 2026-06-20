@@ -186,7 +186,8 @@ public class ToolCallExecutor {
 
         String finalText = done != null && done.getResult() != null ? done.getResult() : "";
         if (childSessionId != null && !childSessionId.isBlank()) {
-            Map<String, Object> metadata = TaskTool.completionMetadataForChild(childSessionId, finalText);
+            String subagentType = done != null ? done.getSubagentType() : null;
+            Map<String, Object> metadata = TaskTool.completionMetadataForChild(childSessionId, finalText, subagentType);
             if (runningMeta != null) {
                 copyIfPresent(runningMeta, metadata, "executionMode");
                 copyIfPresent(runningMeta, metadata, "parallelGroupId");

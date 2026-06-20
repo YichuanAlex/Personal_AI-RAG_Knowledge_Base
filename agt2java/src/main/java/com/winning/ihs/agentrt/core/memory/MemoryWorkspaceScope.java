@@ -156,7 +156,7 @@ public class MemoryWorkspaceScope {
     }
 
     /** @deprecated 从 AgentInfo.options 中提取 dirId 来 resolve scope */
-    public static String resolveFromAgent(com.winning.ihs.agentrt.core.agents.AgentInfo agent) {
+    public static String resolveFromAgent(com.winning.ihs.agentrt.asset.agent.AgentInfo agent) {
         if (agent == null) return GLOBAL;
         java.util.Map<String, Object> opts = agent.getOptions();
         if (opts != null) {

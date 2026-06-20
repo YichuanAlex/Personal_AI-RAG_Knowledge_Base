@@ -1,7 +1,8 @@
 package com.winning.ihs.agentrt.tools.srch;
 
-import com.winning.ihs.agentrt.base.service.AgentService;
-import com.winning.ihs.agentrt.core.agents.AgentInfo;
+import com.winning.ihs.agentrt.asset.agent.Agent;
+import com.winning.ihs.agentrt.asset.group.EffectiveAgentResolver;
+import com.winning.ihs.agentrt.asset.agent.AgentInfo;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.tools.base.ContextHolder;
 import jakarta.annotation.PostConstruct;
@@ -31,7 +32,7 @@ public class ToolSearchTool {
     private static final String PROMPT_ZH =
             "按自然语言跨 REST / MCP / CLI 统一搜索外部工具。\n"
                     + "返回 family、tool_key、invoke（rest_call/mcp_call/cli_tool）及可选 help。\n"
-                    + "不确定用哪个工具族时，只用此工具发现，不要用 mcp_search/rest_search/cli_search。\n"
+                    + "不确定用哪个工具族时，只用 tool_search 发现外部工具。\n"
                     + "可选 family 过滤：rest | mcp | cli；scope 可为 REST 分区、MCP 服务器或 CLI 包名。";
 
     public static String prompt() {
@@ -50,9 +51,10 @@ public class ToolSearchTool {
 
     private static AgentInfo resolveCurrentAgent() {
         String agentName = ContextHolder.getAgentName();
-        if (agentName == null || agentName.isBlank() || AgentService.INSTANCE == null) {
+        if (agentName == null || agentName.isBlank()) {
             return null;
         }
-        return AgentService.INSTANCE.getAgent(agentName);
+        Agent runtime = EffectiveAgentResolver.resolveRuntime(agentName);
+        return runtime != null ? runtime.info() : null;
     }
 }

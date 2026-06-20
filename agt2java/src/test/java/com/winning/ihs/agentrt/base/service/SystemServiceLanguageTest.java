@@ -1,6 +1,7 @@
 package com.winning.ihs.agentrt.base.service;
 
-import com.winning.ihs.agentrt.core.agents.AskAgent;
+import com.winning.ihs.agentrt.asset.agent.AgentService;
+import com.winning.ihs.agentrt.asset.builtin.AskAgent;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -39,11 +40,11 @@ class SystemServiceLanguageTest {
     void runtimeLanguageChangeReloadsBuiltInAgentPrompt() {
         AgentRTProp.INSTANCE.setLanguage("en");
         agentService.invalidateAgentRegistry();
-        assertThat(agentService.getAgent("ask").getPrompt()).contains("Ask mode");
+        assertThat(agentService.getAgent("ask").info().getPrompt()).contains("Ask mode");
 
         systemService.updateGlobalConfig(Map.of("language", "ZH"));
 
         assertThat(AgentRTProp.INSTANCE.getLanguage()).isEqualTo("zh");
-        assertThat(agentService.getAgent("ask").getPrompt()).contains("Ask 模式");
+        assertThat(agentService.getAgent("ask").info().getPrompt()).contains("Ask 模式");
     }
 }

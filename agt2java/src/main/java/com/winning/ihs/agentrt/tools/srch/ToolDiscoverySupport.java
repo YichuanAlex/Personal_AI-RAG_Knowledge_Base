@@ -1,8 +1,7 @@
 package com.winning.ihs.agentrt.tools.srch;
 
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
-import com.winning.ihs.agentrt.core.config.ToolDiscoveryConfig;
-import com.winning.ihs.agentrt.core.agents.AgentInfo;
+import com.winning.ihs.agentrt.asset.agent.AgentInfo;
 import com.winning.ihs.agentrt.core.mcpsdk.McpClientService;
 import com.winning.ihs.agentrt.rest.loader.RestToolService;
 import com.winning.ihs.agentrt.rest.loader.SessionRestAuthGate;
@@ -10,13 +9,10 @@ import com.winning.ihs.agentrt.tools.cli.CliToolService;
 
 import java.util.Set;
 
-/** 统一 tool_search 激活条件与 LLM 可见性 */
+/** 统一 tool_search 激活条件（任一外部工具族超阈值即进入搜索模式）。 */
 public final class ToolDiscoverySupport {
 
     public static final Set<String> DISCOVERY_BRIDGE_TOOLS = Set.of("tool_search");
-    public static final Set<String> FAMILY_SEARCH_TOOLS = Set.of(
-            "mcp_search", "rest_search", "cli_search", "rest_list_services");
-    public static final Set<String> STATUS_BRIDGE_TOOLS = Set.of("mcp_status", "rest_status");
 
     private ToolDiscoverySupport() {}
 
@@ -24,11 +20,8 @@ public final class ToolDiscoverySupport {
         return agent != null && "plan".equalsIgnoreCase(agent.getName());
     }
 
+    /** 任一外部工具族处于搜索模式 — 统一暴露 tool_search。 */
     public static boolean isFederatedDiscoveryActive(AgentInfo agent) {
-        ToolDiscoveryConfig cfg = AgentRTProp.INSTANCE.getDiscovery();
-        if (cfg == null || !cfg.isEnabled()) {
-            return false;
-        }
         if (isPlanAgent(agent)) {
             return false;
         }
@@ -84,19 +77,5 @@ public final class ToolDiscoverySupport {
         } catch (Exception e) {
             return false;
         }
-    }
-
-    public static boolean isHiddenFromLlm(String toolName) {
-        ToolDiscoveryConfig cfg = AgentRTProp.INSTANCE.getDiscovery();
-        if (cfg == null || !cfg.isEnabled()) {
-            return false;
-        }
-        if (!cfg.isExposeFamilySearch() && FAMILY_SEARCH_TOOLS.contains(toolName)) {
-            return true;
-        }
-        if (!cfg.isExposeStatus() && STATUS_BRIDGE_TOOLS.contains(toolName)) {
-            return true;
-        }
-        return false;
     }
 }

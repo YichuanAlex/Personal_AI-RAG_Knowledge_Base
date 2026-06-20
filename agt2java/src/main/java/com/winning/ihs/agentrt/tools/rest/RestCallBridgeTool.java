@@ -2,9 +2,10 @@ package com.winning.ihs.agentrt.tools.rest;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.winning.ihs.agentrt.base.service.AgentService;
-import com.winning.ihs.agentrt.core.agents.AgentInfo;
-import com.winning.ihs.agentrt.core.agents.AgentResourceAllow;
+import com.winning.ihs.agentrt.asset.agent.Agent;
+import com.winning.ihs.agentrt.asset.group.EffectiveAgentResolver;
+import com.winning.ihs.agentrt.asset.agent.AgentInfo;
+import com.winning.ihs.agentrt.asset.policy.AgentResourceAllow;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.rest.loader.RestToolService;
 import com.winning.ihs.agentrt.tools.base.ContextHolder;
@@ -28,12 +29,12 @@ public class RestCallBridgeTool {
     }
 
     private static final String PROMPT_EN =
-            "Invoke a REST operation discovered via tool_search or rest_search. Pass tool_key and JSON arguments.\n"
+            "Invoke a REST operation discovered via tool_search. Pass tool_key and JSON arguments.\n"
                     + "Arguments are routed by Swagger param location: path -> URL, query -> ?params, "
                     + "header -> HTTP headers, body/inputDTO -> request body. Use rest_help for examples.";
 
     private static final String PROMPT_ZH =
-            "调用 tool_search 或 rest_search 发现的 REST 操作。传入 tool_key 与 JSON arguments。\n"
+            "调用 tool_search 发现的 REST 操作。传入 tool_key 与 JSON arguments。\n"
                     + "科室/医生查询：必须使用 tool_search 返回的 gateway-winex-base 分区 tool_key，"
                     + "禁止调用直连分区(172.16.9.x)的科室接口。\n"
                     + "arguments 按 Swagger 参数位置分流：path 替换路径，query 进查询串，header 进请求头，"
@@ -80,9 +81,10 @@ public class RestCallBridgeTool {
 
     private static AgentInfo resolveCurrentAgent() {
         String agentName = ContextHolder.getAgentName();
-        if (agentName == null || agentName.isBlank() || AgentService.INSTANCE == null) {
+        if (agentName == null || agentName.isBlank()) {
             return null;
         }
-        return AgentService.INSTANCE.getAgent(agentName);
+        Agent runtime = EffectiveAgentResolver.resolveRuntime(agentName);
+        return runtime != null ? runtime.info() : null;
     }
 }

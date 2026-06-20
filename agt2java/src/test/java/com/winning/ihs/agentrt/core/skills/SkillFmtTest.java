@@ -278,15 +278,33 @@ class SkillFmtTest {
             SkillInfo denied = makeSkill("other-skill", "其他", null, null,
                     Collections.emptyList(), false, Collections.emptyList());
 
-            com.winning.ihs.agentrt.core.agents.AgentInfo agent = new com.winning.ihs.agentrt.core.agents.AgentInfo();
+            com.winning.ihs.agentrt.asset.agent.AgentInfo agent = new com.winning.ihs.agentrt.asset.agent.AgentInfo();
             agent.setName("nutrition_bot");
-            agent.setSkills(com.winning.ihs.agentrt.core.agents.SkillsPolicy.builder()
+            agent.setSkills(com.winning.ihs.agentrt.asset.policy.SkillsPolicy.builder()
                     .allow(List.of("mdt-admission"))
                     .build());
 
             List<SkillInfo> filtered = SkillFmt.filterForAgent(List.of(allowed, denied), agent);
             assertEquals(1, filtered.size());
             assertEquals("mdt-admission", filtered.get(0).getName());
+        }
+
+        @Test
+        @DisplayName("skills.allow 白名单优先于 deny 通配 *（五席 manifest 模式）")
+        void explicitAllowOverridesWildcardDeny() {
+            com.winning.ihs.agentrt.asset.agent.AgentInfo agent = new com.winning.ihs.agentrt.asset.agent.AgentInfo();
+            agent.setName("seat-ldrone");
+            agent.setSkills(com.winning.ihs.agentrt.asset.policy.SkillsPolicy.builder()
+                    .allow(List.of("主线龙一"))
+                    .deny(List.of("*"))
+                    .build());
+
+            assertEquals(
+                    com.winning.ihs.agentrt.asset.policy.AgentResourceAllow.Action.ALLOW,
+                    com.winning.ihs.agentrt.asset.policy.AgentResourceAllow.actionForSkill(agent, "主线龙一"));
+            assertEquals(
+                    com.winning.ihs.agentrt.asset.policy.AgentResourceAllow.Action.DENY,
+                    com.winning.ihs.agentrt.asset.policy.AgentResourceAllow.actionForSkill(agent, "其他技能"));
         }
 
         @Test
@@ -297,9 +315,9 @@ class SkillFmtTest {
             SkillInfo denied = makeSkill("blocked", "禁止", null, null,
                     Collections.emptyList(), false, Collections.emptyList());
 
-            com.winning.ihs.agentrt.core.agents.AgentInfo agent = new com.winning.ihs.agentrt.core.agents.AgentInfo();
+            com.winning.ihs.agentrt.asset.agent.AgentInfo agent = new com.winning.ihs.agentrt.asset.agent.AgentInfo();
             agent.setName("bot");
-            agent.setSkills(com.winning.ihs.agentrt.core.agents.SkillsPolicy.builder()
+            agent.setSkills(com.winning.ihs.agentrt.asset.policy.SkillsPolicy.builder()
                     .deny(List.of("blocked"))
                     .build());
 

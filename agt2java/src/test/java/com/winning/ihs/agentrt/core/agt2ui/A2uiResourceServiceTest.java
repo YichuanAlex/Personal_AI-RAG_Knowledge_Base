@@ -1,8 +1,9 @@
 package com.winning.ihs.agentrt.core.agt2ui;
 
-import com.winning.ihs.agentrt.core.agents.AgentInfo;
-import com.winning.ihs.agentrt.core.agents.A2uiPolicy;
-import com.winning.ihs.agentrt.core.bundle.BundleScopeService;
+import com.winning.ihs.agentrt.asset.bundle.RuntimeAssetsLoader;
+
+import com.winning.ihs.agentrt.asset.agent.AgentInfo;
+import com.winning.ihs.agentrt.asset.policy.A2uiPolicy;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -62,7 +63,7 @@ class A2uiResourceServiceTest {
                 }
                 """);
 
-        new BundleScopeService().getCurrentBundle();
+        RuntimeAssetsLoader.loadMergedForCurrentRequest();
 
         A2uiResourceIndex.Index index = A2uiResourceService.index();
         assertThat(index.templates()).hasSize(1);
@@ -91,7 +92,7 @@ class A2uiResourceServiceTest {
                 {"formId":"hidden_form","surfaceId":"hidden_form","catalogMeta":{"mode":"blocking"},"components":[],"data":{}}
                 """);
 
-        new BundleScopeService().getCurrentBundle();
+        RuntimeAssetsLoader.loadMergedForCurrentRequest();
 
         AgentInfo agent = new AgentInfo();
         agent.setName("restricted-agent");
@@ -121,7 +122,7 @@ class A2uiResourceServiceTest {
                 }
                 """);
 
-        new BundleScopeService().getCurrentBundle();
+        RuntimeAssetsLoader.loadMergedForCurrentRequest();
 
         A2uiResourceIndex.TemplateLookup lookup = A2uiResourceService.findTemplateByFormId(
                 A2uiResourceService.index(), "4.排班确认");

@@ -6,12 +6,13 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.winning.ihs.agentrt.base.model.MessagePart;
-import com.winning.ihs.agentrt.base.service.AgentService;
+import com.winning.ihs.agentrt.asset.agent.Agent;
+import com.winning.ihs.agentrt.asset.group.EffectiveAgentResolver;
 import com.winning.ihs.agentrt.base.service.PermissionEvaluationService;
 import com.winning.ihs.agentrt.base.service.PermissionService;
 import com.winning.ihs.agentrt.chat.state.ProcessorContext;
-import com.winning.ihs.agentrt.core.agents.AgentInfo;
-import com.winning.ihs.agentrt.core.agents.AgentResourceAllow;
+import com.winning.ihs.agentrt.asset.agent.AgentInfo;
+import com.winning.ihs.agentrt.asset.policy.AgentResourceAllow;
 import com.winning.ihs.agentrt.msg.core.MsgPartType;
 import com.winning.ihs.agentrt.msg.part.ToolState;
 import com.winning.ihs.agentrt.tools.base.ContextHolder;
@@ -109,10 +110,11 @@ public class PermissionGate {
 
     private static boolean isAgentToolExplicitlyAllowed(String toolName) {
         String agentName = ContextHolder.getAgentName();
-        if (agentName == null || agentName.isBlank() || AgentService.INSTANCE == null) {
+        if (agentName == null || agentName.isBlank()) {
             return false;
         }
-        AgentInfo agent = AgentService.INSTANCE.getAgent(agentName);
+        Agent runtime = EffectiveAgentResolver.resolveRuntime(agentName);
+        AgentInfo agent = runtime != null ? runtime.info() : null;
         if (agent == null || !(AgentResourceAllow.hasToolPolicy(agent) || AgentResourceAllow.hasMcpPolicy(agent))) {
             return false;
         }
@@ -130,10 +132,11 @@ public class PermissionGate {
     private static PermissionResult checkAgentToolPolicy(String toolName, Map<String, Object> input,
                                                           Long startTime) {
         String agentName = ContextHolder.getAgentName();
-        if (agentName == null || agentName.isBlank() || AgentService.INSTANCE == null) {
+        if (agentName == null || agentName.isBlank()) {
             return null;
         }
-        AgentInfo agent = AgentService.INSTANCE.getAgent(agentName);
+        Agent runtime = EffectiveAgentResolver.resolveRuntime(agentName);
+        AgentInfo agent = runtime != null ? runtime.info() : null;
         if (agent == null || !(AgentResourceAllow.hasToolPolicy(agent) || AgentResourceAllow.hasMcpPolicy(agent))) {
             return null;
         }

@@ -52,8 +52,8 @@ public final class ToolSearchResultFormatter {
             }
             boolean zh = AgentRTProp.INSTANCE.isZh();
             payload.put("workflow", zh
-                    ? "选定一条 → 必要时 help → invoke 执行"
-                    : "Pick one result → optional help → invoke");
+                    ? "选定一条 → mcp_help(同一 tool_key) → mcp_call 执行"
+                    : "Pick one result → mcp_help(same tool_key) → mcp_call");
             return JSON.writerWithDefaultPrettyPrinter().writeValueAsString(payload);
         } catch (Exception e) {
             return fallbackText(query, hits, hint);

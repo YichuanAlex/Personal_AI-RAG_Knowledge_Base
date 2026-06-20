@@ -1,0 +1,91 @@
+package com.winning.ihs.agentrt.chat.group;
+
+import com.winning.ihs.agentrt.asset.group.GroupInfo;
+import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+class GroupUserRoutingResolverTest {
+
+    @Test
+    void slashDiscussForcesOpenTopicHost() {
+        GroupInfo group = sampleGroup();
+        GroupRouting explicit = GroupRouting.empty();
+        explicit.setSlashCommand("discuss");
+        explicit.setMode(GroupRouting.Mode.host);
+        explicit.setUtteranceKind(UtteranceKind.OPEN_TOPIC);
+
+        GroupUserRoutingDecision d = GroupUserRoutingResolver.resolve(
+                group, "卫宁健康值不值得", explicit, "ses_test");
+
+        assertThat(d.mode()).isEqualTo(GroupRouting.Mode.host);
+        assertThat(d.utteranceKind()).isEqualTo(UtteranceKind.OPEN_TOPIC);
+        assertThat(d.explicitRouting()).isTrue();
+    }
+
+    @Test
+    void explicitDirectChipRoutesToSeat() {
+        GroupInfo group = sampleGroup();
+        GroupRouting explicit = GroupRouting.empty();
+        explicit.setMode(GroupRouting.Mode.direct);
+        explicit.setSeatIds(java.util.List.of("emolin"));
+        explicit.setSource("chip");
+
+        GroupUserRoutingDecision d = GroupUserRoutingResolver.resolve(
+                group, "你有什么技能", explicit, "ses_test");
+
+        assertThat(d.isDirect()).isTrue();
+        assertThat(d.seatIds()).containsExactly("emolin");
+    }
+
+    @Test
+    void plainOpenTopicTextRoutesToHost() {
+        GroupInfo group = sampleGroup();
+        GroupUserRoutingDecision d = GroupUserRoutingResolver.resolve(
+                group, "讨论一下卫宁健康值不值得", GroupRouting.empty(), "ses_test");
+
+        assertThat(d.isHost()).isTrue();
+        assertThat(d.utteranceKind()).isEqualTo(UtteranceKind.OPEN_TOPIC);
+    }
+
+    @Test
+    void slashContinueRoutesToHost() {
+        GroupInfo group = sampleGroup();
+        GroupRouting explicit = GroupRouting.empty();
+        explicit.setSlashCommand("continue");
+        explicit.setMode(GroupRouting.Mode.host);
+        explicit.setUtteranceKind(UtteranceKind.CONTINUE);
+
+        GroupUserRoutingDecision d = GroupUserRoutingResolver.resolve(
+                group, "请资金席补充", explicit, "ses_test");
+
+        assertThat(d.isHost()).isTrue();
+        assertThat(d.utteranceKind()).isEqualTo(UtteranceKind.CONTINUE);
+        assertThat(d.explicitRouting()).isTrue();
+    }
+
+    @Test
+    void slashCloseRoutesToCloseRequest() {
+        GroupInfo group = sampleGroup();
+        GroupRouting explicit = GroupRouting.empty();
+        explicit.setSlashCommand("close");
+
+        GroupUserRoutingDecision d = GroupUserRoutingResolver.resolve(
+                group, "结束吧", explicit, "ses_test");
+
+        assertThat(d.isHost()).isTrue();
+        assertThat(d.utteranceKind()).isEqualTo(UtteranceKind.CLOSE_REQUEST);
+        assertThat(d.explicitRouting()).isTrue();
+    }
+
+    private static GroupInfo sampleGroup() {
+        GroupInfo g = new GroupInfo();
+        g.setId("stock-team");
+        g.setCoordinatorAgent("stkhds");
+        com.winning.ihs.agentrt.asset.group.GroupMember emolin = new com.winning.ihs.agentrt.asset.group.GroupMember();
+        emolin.setId("emolin");
+        emolin.setDisplayName("情绪主线席");
+        g.setMembers(java.util.List.of(emolin));
+        return g;
+    }
+}

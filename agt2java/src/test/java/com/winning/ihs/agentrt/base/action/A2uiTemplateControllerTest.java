@@ -1,10 +1,11 @@
 package com.winning.ihs.agentrt.base.action;
 
-import com.winning.ihs.agentrt.base.service.AgentService;
-import com.winning.ihs.agentrt.core.agents.AgentInfo;
-import com.winning.ihs.agentrt.core.agents.A2uiPolicy;
+import com.winning.ihs.agentrt.asset.bundle.RuntimeAssetsLoader;
+
+import com.winning.ihs.agentrt.asset.agent.AgentService;
+import com.winning.ihs.agentrt.asset.agent.AgentInfo;
+import com.winning.ihs.agentrt.asset.policy.A2uiPolicy;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
-import com.winning.ihs.agentrt.core.bundle.BundleScopeService;
 import com.winning.ihs.agentrt.core.memory.MemoryWorkspaceScope;
 import com.winning.ihs.agentrt.tools.a2ui.A2uiCatalogResolver;
 import org.junit.jupiter.api.AfterEach;
@@ -34,7 +35,7 @@ class A2uiTemplateControllerTest {
         if (AgentService.INSTANCE == null) {
             new AgentService();
         }
-        new BundleScopeService().invalidateAll();
+        RuntimeAssetsLoader.invalidateAll();
         AgentRTProp props = AgentRTProp.INSTANCE;
         originalRepoRoot = props.getDgSpace().getRepoRoot();
         originalSystemUrl = props.getDgSpace().getSystem().getUrl();
@@ -77,7 +78,7 @@ class A2uiTemplateControllerTest {
                 }
                 """);
 
-        new BundleScopeService().getCurrentBundle();
+        RuntimeAssetsLoader.loadMergedForCurrentRequest();
         assertThat(A2uiCatalogResolver.findTemplate("4.排班确认")).isNotNull();
 
         A2uiTemplateController controller = new A2uiTemplateController();
@@ -164,7 +165,7 @@ class A2uiTemplateControllerTest {
                 }
                 """);
 
-        new BundleScopeService().getCurrentBundle();
+        RuntimeAssetsLoader.loadMergedForCurrentRequest();
 
         AgentInfo agent = new AgentInfo();
         agent.setName("deny-agent");

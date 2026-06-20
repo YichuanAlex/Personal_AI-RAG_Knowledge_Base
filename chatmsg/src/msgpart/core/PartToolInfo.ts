@@ -1,5 +1,6 @@
 import { PathUtil } from "../../shared/agutils/PathUtil"
 import type { I18nLike } from "../../shared/types/i18n"
+import { TASK_TOOL_TITLE, formatSubagentParamLabel } from "../tools/interact/resolveSubagentLabel"
 
 /** 工具条展示用图标与文案 */
 export type ToolInfo = {
@@ -92,8 +93,8 @@ export class PartToolInfo {
       case "task":
         return {
           icon: "task",
-          title: t("ui.tool.agent", { type: input.subagent_type || "task" }),
-          subtitle: input.description,
+          title: TASK_TOOL_TITLE,
+          subtitle: formatSubagentParamLabel(input),
         }
       case "batch":
         return { icon: "mcp", title: t("ui.tool.batch") }

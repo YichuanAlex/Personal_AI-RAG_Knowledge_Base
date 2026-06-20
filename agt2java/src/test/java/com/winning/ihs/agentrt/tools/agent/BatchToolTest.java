@@ -2,13 +2,18 @@ package com.winning.ihs.agentrt.tools.agent;
 
 import com.winning.ihs.agentrt.base.server.RequestCtx;
 import com.winning.ihs.agentrt.chat.service.ChatService;
-import com.winning.ihs.agentrt.core.agents.AgentInfo;
-import com.winning.ihs.agentrt.core.agents.AgentRegistry;
-import com.winning.ihs.agentrt.core.dgspace.DgSpaceRuntimeBinder;
-import com.winning.ihs.agentrt.core.dgspace.DgSpaceSpaceRef;
+import com.winning.ihs.agentrt.asset.agent.AgentInfo;
+import com.winning.ihs.agentrt.asset.agent.AgentRegistry;
+import com.winning.ihs.agentrt.asset.dgspace.DgspaceService;
+import com.winning.ihs.agentrt.asset.dgspace.WorkspaceRef;
 import com.winning.ihs.agentrt.core.project.InstanceContext;
-import com.winning.ihs.agentrt.tools.base.CallbackInvoke;
 import com.winning.ihs.agentrt.tools.file.ReadTool;
+import com.winning.ihs.agentrt.tools.base.CallbackInvoke;
+import com.winning.ihs.agentrt.chat.tools.McpAgentScope;
+import com.winning.ihs.agentrt.core.mcpsdk.McpClientService;
+import com.winning.ihs.agentrt.tools.mcp.McpCallBridgeTool;
+import com.winning.ihs.agentrt.tools.mcp.McpHelpGate;
+import com.winning.ihs.agentrt.tools.mcp.McpHelpTool;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.ai.support.ToolCallbacks;
@@ -72,8 +77,8 @@ class BatchToolTest {
             Files.writeString(sourceFile, "hello from batch");
 
             RequestCtx.setCurrent("s1", "user-1", null);
-            RequestCtx.setDgSpaceRef(new DgSpaceSpaceRef(
-                    DgSpaceSpaceRef.SpaceType.AGENT,
+            RequestCtx.setDgSpaceRef(new WorkspaceRef(
+                    WorkspaceRef.SpaceType.AGENT,
                     "coordinator",
                     materials,
                     "coordinator",
@@ -154,7 +159,7 @@ class BatchToolTest {
             InstanceContext.set(WORKSPACE);
             RequestCtx.captureSessionDirectory();
             AgentInfo build = AgentRegistry.get("build");
-            DgSpaceRuntimeBinder.bindForAgent(build);
+            DgspaceService.bindForAgent(build);
         }
 
         @AfterEach
@@ -428,6 +433,74 @@ class BatchToolTest {
             assertThat(results.get(0)).containsEntry("tool", "batch");
             assertThat(results.get(0)).containsEntry("status", "error");
             assertThat(String.valueOf(results.get(0).get("error"))).contains("not allowed in batch");
+        }
+    }
+
+    @Nested
+    class McpGateOrdering {
+
+        private ChatService originalChatService;
+
+        @BeforeEach
+        void registerMcpCallbacks() {
+            originalChatService = ChatService.INSTANCE;
+            McpHelpGate.clearSession("ses_batch_mcp");
+            RequestCtx.setCurrent("ses_batch_mcp", "user-1", null);
+
+            McpClientService stub = new McpClientService() {
+                @Override
+                public java.util.Optional<com.winning.ihs.agentrt.core.mcpsdk.McpToolInfo> findTool(String toolKey) {
+                    if ("tushare_trade_cal".equals(toolKey)) {
+                        return java.util.Optional.of(new com.winning.ihs.agentrt.core.mcpsdk.McpToolInfo(
+                                "tushare_trade_cal", "trade_cal", "tushare", "cal",
+                                Map.of("type", "object", "properties", Map.of(), "required", List.of())));
+                    }
+                    return java.util.Optional.empty();
+                }
+
+                @Override
+                public String help(String toolKey) {
+                    return "{\"tool_key\":\"tushare_trade_cal\"}";
+                }
+
+                @Override
+                public io.modelcontextprotocol.spec.McpSchema.CallToolResult callTool(
+                        String clientName, String toolName, Map<String, Object> arguments) {
+                    return new io.modelcontextprotocol.spec.McpSchema.CallToolResult(
+                            List.of(new io.modelcontextprotocol.spec.McpSchema.TextContent("ok")),
+                            false, null, null);
+                }
+            };
+            McpClientService.INSTANCE = stub;
+            McpAgentScope.setAllowedServersOverrideForTest(java.util.Set.of("tushare"));
+
+            ChatService chatService = mock(ChatService.class);
+            ToolCallback[] mcpCallbacks = ToolCallbacks.from(new McpHelpTool(), new McpCallBridgeTool());
+            when(chatService.getBuiltinToolCallbacks()).thenReturn(List.of(mcpCallbacks));
+            ChatService.INSTANCE = chatService;
+        }
+
+        @AfterEach
+        void restore() {
+            ChatService.INSTANCE = originalChatService;
+            McpHelpGate.clearSession("ses_batch_mcp");
+            RequestCtx.clear();
+            McpAgentScope.clearAllowedServersOverrideForTest();
+        }
+
+        @Test
+        void mcpCallInBatchSucceedsWhenMcpHelpListedAfterMcpCall() {
+            Map<String, Object> result = tool.batch("""
+                    {"tool_calls":[
+                      {"tool":"mcp_call","parameters":{"tool_key":"tushare_trade_cal","arguments":"{}"}},
+                      {"tool":"mcp_help","parameters":{"tool_key":"tushare_trade_cal"}}
+                    ]}
+                    """);
+            assertThat(result).containsEntry("totalCalls", 2);
+            assertThat(result).containsEntry("failures", 0);
+            @SuppressWarnings("unchecked")
+            List<Map<String, Object>> results = (List<Map<String, Object>>) result.get("results");
+            assertThat(String.valueOf(results.get(0).get("result"))).contains("ok");
         }
     }
 }

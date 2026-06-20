@@ -27,7 +27,6 @@
 import { computed, ref } from "vue"
 import { useLanguage } from "../../runtime/i18n/LanguageContext"
 import { useThrottledString } from "../../shared/hooks/useThrottledString"
-import type { I18nLike } from "../../shared/types/i18n"
 import MarkdownView from "../../markdown/core/MarkdownView.vue"
 import Icon from "../../widget/icon/Icon.vue"
 import type { MessagePartProps } from "../registry/PartRenderer"
@@ -38,7 +37,7 @@ const props = defineProps<MessagePartProps>()
 const lang = useLanguage()
 const t = (k: string) => lang.t(k)
 
-// 助手正文原样展示，避免工作目录等绝对路径被“相对化”后出现空值或 "."
+// 助手正文原样展示，避免工作目录等绝对路径被「相对化」后出现空值或 "."
 const rawText = computed(() => (props.part as TextPart).text ?? "")
 const hasText = computed(() => rawText.value.length > 0)
 const displayText = computed(() => rawText.value.trim())

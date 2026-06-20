@@ -4,8 +4,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.winning.ihs.agentrt.base.server.RequestCtx;
-import com.winning.ihs.agentrt.core.agents.AgentInfo;
-import com.winning.ihs.agentrt.base.service.AgentService;
+import com.winning.ihs.agentrt.asset.agent.Agent;
+import com.winning.ihs.agentrt.asset.agent.AgentInfo;
+import com.winning.ihs.agentrt.asset.group.EffectiveAgentResolver;
 import com.winning.ihs.agentrt.core.skills.SkillService;
 import com.winning.ihs.agentrt.core.skills.SkillInfo;
 import com.winning.ihs.agentrt.core.skills.SkillSearchUtil;
@@ -48,7 +49,8 @@ public class SkillSearchTool {
         List<SkillInfo> skills = SkillService.INSTANCE.listSkills();
 
         String agentName = ContextHolder.getAgentName();
-        AgentInfo agent = AgentService.INSTANCE != null ? AgentService.INSTANCE.getAgent(agentName) : null;
+        Agent runtime = EffectiveAgentResolver.resolveRuntime(agentName);
+        AgentInfo agent = runtime != null ? runtime.info() : null;
         skills = SkillFmt.filterForAgent(skills, agent);
 
         // 解析 tags 参数（逗号分隔）

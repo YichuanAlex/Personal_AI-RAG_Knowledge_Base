@@ -1,28 +1,31 @@
 package com.winning.ihs.agentrt.chat.prompt;
 
 import com.winning.ihs.agentrt.base.server.RequestCtx;
-import com.winning.ihs.agentrt.core.config.AgentRTProp;
-import com.winning.ihs.agentrt.core.dgspace.DgSpaceMaterialsLister;
-import com.winning.ihs.agentrt.core.dgspace.DgSpaceSpaceRef;
+import com.winning.ihs.agentrt.chat.prompt.MaterialsLister;
+import com.winning.ihs.agentrt.asset.dgspace.WorkspaceRef;
 
 import java.util.List;
 
 /** 数字空间 {@code <dgspace>} 块。 */
-final class DgSpacePromptBuilder {
+final class DgSpacePromptBuilder extends AbsSysPromptBuilder {
+
+    static final DgSpacePromptBuilder INSTANCE = new DgSpacePromptBuilder();
 
     private DgSpacePromptBuilder() {
+        super("dgspace");
     }
 
-    static String buildDgSpaceBlock() {
-        DgSpaceSpaceRef ref = RequestCtx.currentDgSpaceRef();
+    @Override
+    public String build(SysPromptContext ctx) {
+        WorkspaceRef ref = RequestCtx.currentDgSpaceRef();
         if (ref == null) {
             return "";
         }
-        List<String> files = DgSpaceMaterialsLister.listTopLevel(ref.materialsRoot());
+        List<String> files = MaterialsLister.listTopLevel(ref.materialsRoot());
         StringBuilder sb = new StringBuilder("\n\n<dgspace>\n");
         sb.append("  type: ").append(ref.type().name().toLowerCase()).append("\n");
         sb.append("  runtime_id: ").append(ref.runtimeId()).append("\n");
-        if (AgentRTProp.INSTANCE.isZh()) {
+        if (zh()) {
             sb.append("  note: 用户业务资料与工作空间即 <env> 中的 cwd。read/list/grep/glob/write/edit 未指定路径时以 cwd 为根；")
                     .append("write/edit 仅可在 cwd 内创建或修改文件，禁止写到 cwd 之外。")
                     .append("不可访问其他分身或 shared/ 只读区。")
@@ -37,5 +40,9 @@ final class DgSpacePromptBuilder {
         sb.append("  files: ").append(files).append("\n");
         sb.append("</dgspace>");
         return sb.toString();
+    }
+
+    static String buildDgSpaceBlock() {
+        return INSTANCE.buildOrEmpty(SysPromptContext.empty());
     }
 }

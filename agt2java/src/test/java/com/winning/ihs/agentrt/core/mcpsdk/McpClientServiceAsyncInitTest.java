@@ -42,7 +42,7 @@ class McpClientServiceAsyncInitTest {
     }
 
     @Test
-    void initRegistersOnlyConnectDeferredUntilInitAll() throws Exception {
+    void initAllSchedulesConnectInBackground() throws Exception {
         originalMcpConfigs = getCurrentMcpConfigs();
 
         McpConfig config = new McpConfig();
@@ -66,7 +66,6 @@ class McpClientServiceAsyncInitTest {
             }
         };
 
-        service.init();
         assertThat(backgroundStarted.await(200, TimeUnit.MILLISECONDS)).isFalse();
 
         service.initAll();

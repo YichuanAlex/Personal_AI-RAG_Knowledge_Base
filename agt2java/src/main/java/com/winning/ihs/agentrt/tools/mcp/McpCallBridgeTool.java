@@ -6,7 +6,7 @@ import org.slf4j.LoggerFactory;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.winning.ihs.agentrt.chat.tools.McpAgentScope;
-import com.winning.ihs.agentrt.core.agents.AgentInfo;
+import com.winning.ihs.agentrt.asset.agent.AgentInfo;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.mcpsdk.McpClientService;
 import com.winning.ihs.agentrt.core.mcpsdk.McpToolInfo;
@@ -19,9 +19,7 @@ import java.util.Map;
 
 /**
  * MCP 工具调用桥 — 搜索模式下 LLM 通过此工具真正调用 MCP 工具。
- * 解决 mcp_search 发现工具后 LLM 无法直接调用的问题：
- * LLM 的工具列表中没有 MCP 工具函数（搜索模式下仅注入 mcp_search），
- * 因此需要 mcp_call 作为通用桥接来执行实际的 MCP 工具调用。
+ * 工具列表中不含具体 MCP 函数（搜索模式下走 tool_search → mcp_call）。
  */
 public class McpCallBridgeTool {
 
@@ -36,12 +34,12 @@ public class McpCallBridgeTool {
     }
 
     private static final String PROMPT_EN =
-            "Call an MCP tool discovered via tool_search or mcp_search. Pass the tool_key and arguments. "
-            + "Use mcp_help first when parameters are unclear.";
+            "Call an MCP tool discovered via tool_search. Pass the tool_key and arguments.\n"
+                    + "Workflow: tool_search → mcp_help(same tool_key) → mcp_call. mcp_call is rejected without prior mcp_help.";
 
     private static final String PROMPT_ZH =
-            "调用通过 tool_search 或 mcp_search 发现的 MCP 工具。传入 tool_key 和 arguments 来实际执行。"
-            + "参数不清楚时先用 mcp_help 查看 inputSchema 与 exampleArguments。";
+            "调用通过 tool_search 发现的 MCP 工具。传入 tool_key 和 arguments 来实际执行。\n"
+                    + "流程：tool_search → mcp_help(同一 tool_key) → mcp_call；未先 mcp_help 将被拒绝。";
 
     public static String prompt() {
         return "zh".equals(AgentRTProp.INSTANCE.getLanguage()) ? PROMPT_ZH : PROMPT_EN;
@@ -80,6 +78,15 @@ public class McpCallBridgeTool {
         } catch (Exception e) {
             return "Error: Failed to parse arguments JSON: " + e.getMessage()
                     + ". Arguments must be a valid JSON object string.";
+        }
+
+        if (!McpHelpGate.hasHelp(tool_key)) {
+            return McpHelpGate.requireHelpMessage(tool_key, AgentRTProp.INSTANCE.isZh());
+        }
+
+        String validationError = McpArgumentValidator.validate(matched, args);
+        if (validationError != null) {
+            return validationError;
         }
 
         // 调用 MCP 工具

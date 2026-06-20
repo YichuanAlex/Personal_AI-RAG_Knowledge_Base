@@ -1,7 +1,7 @@
 package com.winning.ihs.agentrt.tools.mcp;
 
 import com.winning.ihs.agentrt.chat.tools.McpAgentScope;
-import com.winning.ihs.agentrt.core.agents.AgentInfo;
+import com.winning.ihs.agentrt.asset.agent.AgentInfo;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.mcpsdk.McpClientService;
 import com.winning.ihs.agentrt.core.mcpsdk.McpToolInfo;
@@ -23,11 +23,11 @@ public class McpHelpTool {
 
     private static final String PROMPT_EN =
             "Get detailed help for an MCP tool by tool_key: description, inputSchema, required fields, exampleArguments.\n"
-                    + "Use after tool_search and before mcp_call when parameters are unclear.";
+                    + "REQUIRED before mcp_call: run mcp_help for the same tool_key after tool_search.";
 
     private static final String PROMPT_ZH =
             "按 tool_key 获取 MCP 工具详情：description、inputSchema、必填项、exampleArguments。\n"
-                    + "在 tool_search 之后、mcp_call 之前参数不清楚时使用。";
+                    + "mcp_call 前必须先对同一 tool_key 调用本工具（tool_search → mcp_help → mcp_call）。";
 
     public static String prompt() {
         return AgentRTProp.INSTANCE.isZh() ? PROMPT_ZH : PROMPT_EN;
@@ -51,6 +51,8 @@ public class McpHelpTool {
         if (!McpAgentScope.isToolAllowed(agent, matched)) {
             return McpAgentScope.deniedToolMessage(agent, tool_key, matched.clientName());
         }
-        return McpClientService.INSTANCE.help(tool_key);
+        String help = McpClientService.INSTANCE.help(tool_key);
+        McpHelpGate.recordHelp(tool_key);
+        return help;
     }
 }

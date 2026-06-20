@@ -14,10 +14,9 @@ skills:
   deny: []
   ask: []
 mcp:
-  allow:
-    "*": ["*"]
-  deny: {}
-  ask: {}
+  allow: ["*"]
+  deny: []
+  ask: []
 a2ui:
   allow: ["*"]
   deny: []
@@ -107,7 +106,7 @@ a2ui:
 
 | MCP | 用途 |
 |-----|------|
-| `tushare-mcp` | 涨停 `limit_list_d`、热榜 `ths_hot`/`dc_hot`、资金流 `moneyflow*`、行情 `daily`、基本面、研报 |
+| `tushare` | 涨停 `limit_list_d`、热榜 `ths_hot`/`dc_hot`、资金流 `moneyflow*`、行情 `daily`、基本面、研报 |
 | `tdx` | 实时行情 `tdx_quotes`、K 线 `tdx_kline`、选股 `tdx_screener`、指标选股、公告/研报/新闻/宏观问达 |
 | `img` | K 线图、分时截图识别（用户上传图片时） |
 

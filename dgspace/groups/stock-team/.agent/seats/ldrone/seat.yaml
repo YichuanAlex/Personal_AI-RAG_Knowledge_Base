@@ -1,0 +1,26 @@
+seat_id: ldrone
+kind: avatar
+user_code: admin
+avatar_id: ldrone
+doppel: doppel/admin/ldrone
+
+display_name: 龙头研判席
+role: 龙一与中军研判师
+capabilities: [龙一标尺, 中军确认, 核心标的, 真受益甄别]
+
+tools:
+  allow: ["*"]
+  deny: []
+  ask: []
+
+skills:
+  allow: [主线龙一]
+  deny: []
+  ask: []
+
+mcp:
+  allow: [tdx, tushare]
+  deny: []
+
+on_call:
+  default: 请从龙一/中军角度接力，给出核心标的与真受益甄别

@@ -1,52 +1,65 @@
 package com.winning.ihs.agentrt.chat.prompt;
 
-import com.winning.ihs.agentrt.core.agents.AgentInfo;
+import com.winning.ihs.agentrt.asset.agent.AgentInfo;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.tools.cli.CliToolService;
 
 /** 工具能力路由 {@code <capability_routing>} 与 compact reminder 文案。 */
 final class ToolSearchRouteBuilder {
 
+    static final CapabilityRoutingSegment CAPABILITY_ROUTING = new CapabilityRoutingSegment();
+
     private ToolSearchRouteBuilder() {
     }
 
     static String buildCapabilityRoutingBlock(AgentInfo agent) {
-        if (PromptAgentSupport.isPlanAgent(agent)) {
-            return "";
-        }
-        return wrapCapabilityRouting(agent, false);
+        return CAPABILITY_ROUTING.buildOrEmpty(new SysPromptContext(null, null, null, agent));
     }
 
     static String buildCompactReminder(AgentInfo agent) {
-        if (PromptAgentSupport.isPlanAgent(agent)) {
-            return buildPlanReminder();
-        }
-        return wrapCapabilityRouting(agent, true);
+        return ReminderBuilder.INSTANCE.buildOrEmpty(new SysPromptContext(null, null, null, agent));
     }
 
-    private static String wrapCapabilityRouting(AgentInfo agent, boolean compact) {
+    static final class CapabilityRoutingSegment extends AbsSysPromptBuilder {
+
+        CapabilityRoutingSegment() {
+            super("capability-routing");
+        }
+
+        @Override
+        public boolean applies(SysPromptContext ctx) {
+            return !PromptAgentSupport.isPlanAgent(ctx.agent());
+        }
+
+        @Override
+        public String build(SysPromptContext ctx) {
+            return wrapCapabilityRouting(ctx.agent(), false);
+        }
+    }
+
+    static String wrapCapabilityRouting(AgentInfo agent, boolean compact) {
         boolean restAvailable = RestPromptBuilder.isRestCatalogAvailable();
         boolean mcpAvailable = ToolSearchPromptSupport.isMcpConnected(agent);
         boolean cliAvailable = isCliAvailable(agent);
-        boolean federated = ToolSearchPromptSupport.isFederatedDiscoveryActive(agent);
-        boolean zh = AgentRTProp.INSTANCE.isZh();
+        boolean unifiedSearch = ToolSearchPromptSupport.isUnifiedToolSearchActive(agent);
         String tag = compact ? "reminder" : "capability_routing";
         StringBuilder sb = new StringBuilder(compact ? "<" + tag + ">\n" : "\n\n<" + tag + ">\n");
-        if (zh) {
+        if (AgentRTProp.INSTANCE.isZh()) {
             sb.append(compact ? "工具路由提醒：\n" : "按任务类型选择工具，不要混用或通过 bash/扫目录猜测 API：\n");
-            if (federated) {
+            if (unifiedSearch) {
                 appendRoutingLine(sb, true,
                         "不确定外部工具 → tool_search；按结果 family 执行 rest_call / mcp_call / cli_tool");
-                appendRoutingLine(sb, restAvailable,
-                        "业务数据（科室、医生、患者、医嘱、Winex/Akso）→ 优先 family=rest");
-            } else {
-                appendRoutingLine(sb, restAvailable,
-                        "业务数据（科室、医生、患者、医嘱、Winex/Akso）→ rest_search + rest_call");
-                appendRoutingLine(sb, mcpAvailable,
-                        "外部集成（Tushare、浏览器、Datadog 等）→ mcp_search + mcp_call");
-                appendRoutingLine(sb, cliAvailable,
-                        "数字空间 CLI 包（邮件、TFS 等）→ cli_search + cli_tool");
             }
+            appendRoutingLine(sb, mcpAvailable,
+                    "用户问有哪些 MCP 服务 → 读 <mcp_inventory>；问某 MCP 工具列表 → mcp_list_tools(server=名或地址)");
+            appendRoutingLine(sb, restAvailable,
+                    "用户问有哪些 REST 分区 → 读 <rest_inventory>；问某分区接口列表 → rest_list_tools(partition=code)");
+            appendRoutingLine(sb, restAvailable && unifiedSearch,
+                    "业务数据（科室、医生、患者、医嘱、Winex/Akso）→ tool_search(query, family=rest) + rest_call");
+            appendRoutingLine(sb, mcpAvailable && unifiedSearch,
+                    "外部集成（Tushare、浏览器、Datadog 等）→ tool_search(query, family=mcp) + mcp_call");
+            appendRoutingLine(sb, cliAvailable && unifiedSearch,
+                    "数字空间 CLI 包（邮件、TFS 等）→ tool_search(query, family=cli) + cli_tool");
             appendRoutingLine(sb, true,
                     "本地文件与代码 → read/grep/glob/list（必要时 write/edit），勿用 bash 扫目录");
             if (!compact) {
@@ -54,19 +67,20 @@ final class ToolSearchRouteBuilder {
             }
         } else {
             sb.append(compact ? "Tool routing reminder:\n" : "Route by task type; do not mix tool families or guess APIs via bash/directory scans:\n");
-            if (federated) {
+            if (unifiedSearch) {
                 appendRoutingLine(sb, true,
                         "Unsure which external tool → tool_search; invoke rest_call / mcp_call / cli_tool by family");
-                appendRoutingLine(sb, restAvailable,
-                        "Business data → prefer family=rest in tool_search results");
-            } else {
-                appendRoutingLine(sb, restAvailable,
-                        "Business data → rest_search + rest_call");
-                appendRoutingLine(sb, mcpAvailable,
-                        "External MCP integrations → mcp_search + mcp_call");
-                appendRoutingLine(sb, cliAvailable,
-                        "DgSpace CLI packages → cli_search + cli_tool");
             }
+            appendRoutingLine(sb, mcpAvailable,
+                    "User asks which MCP servers exist → read <mcp_inventory>; tool names → mcp_list_tools(server=name or URL)");
+            appendRoutingLine(sb, restAvailable,
+                    "User asks which REST partitions exist → read <rest_inventory>; operations → rest_list_tools(partition=code)");
+            appendRoutingLine(sb, restAvailable && unifiedSearch,
+                    "Business data → tool_search(query, family=rest) + rest_call");
+            appendRoutingLine(sb, mcpAvailable && unifiedSearch,
+                    "External MCP integrations → tool_search(query, family=mcp) + mcp_call");
+            appendRoutingLine(sb, cliAvailable && unifiedSearch,
+                    "DgSpace CLI packages → tool_search(query, family=cli) + cli_tool");
             appendRoutingLine(sb, true,
                     "Local files/code → read/grep/glob/list; avoid bash directory scans");
             if (!compact) {
@@ -95,7 +109,7 @@ final class ToolSearchRouteBuilder {
         }
     }
 
-    private static String buildPlanReminder() {
+    static String buildPlanReminder() {
         if (AgentRTProp.INSTANCE.isZh()) {
             return "<reminder>\n当前为 plan 模式：用 todo_add 维护待办；本模式不执行业务 REST/MCP 调用。\n</reminder>";
         }

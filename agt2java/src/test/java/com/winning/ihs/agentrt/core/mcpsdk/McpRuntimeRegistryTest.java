@@ -1,6 +1,7 @@
 package com.winning.ihs.agentrt.core.mcpsdk;
 
-import com.winning.ihs.agentrt.core.bundle.BundleMcpLoader;
+import com.winning.ihs.agentrt.asset.bundle.BundleMcpLoader;
+import com.winning.ihs.agentrt.asset.bundle.McpResource;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.config.McpConfig;
 import org.junit.jupiter.api.AfterEach;
@@ -36,7 +37,7 @@ class McpRuntimeRegistryTest {
 
         McpConfig dg = remoteConfig("http://127.0.0.1:8091/mcp");
         McpRuntimeRegistry.applyScopedMcp(
-                new BundleMcpLoader.McpResource("mdt-clinical", dg, "agent-mdtms", 0));
+                new McpResource("mdt-clinical", dg, "agent-mdtms", 0));
 
         assertThat(AgentRTProp.INSTANCE.getMcp().get("mdt-clinical").getUrl())
                 .isEqualTo("http://127.0.0.1:8091/mcp");
@@ -49,7 +50,7 @@ class McpRuntimeRegistryTest {
 
         McpConfig platform = remoteConfig("http://127.0.0.1:9000/mcp");
         McpRuntimeRegistry.applyScopedMcp(
-                new BundleMcpLoader.McpResource("mdt-clinical", platform, McpRuntimeRegistry.PLATFORM_BUNDLE_ID, 0));
+                new McpResource("mdt-clinical", platform, McpRuntimeRegistry.PLATFORM_BUNDLE_ID, 0));
 
         assertThat(AgentRTProp.INSTANCE.getMcp().get("mdt-clinical").getUrl())
                 .isEqualTo("http://127.0.0.1:8091/mcp");
@@ -59,7 +60,7 @@ class McpRuntimeRegistryTest {
     void platformFillsMissingApplicationEntry() {
         McpConfig platform = remoteConfig("http://127.0.0.1:9000/mcp");
         McpRuntimeRegistry.applyScopedMcp(
-                new BundleMcpLoader.McpResource("tushareMcp", platform, McpRuntimeRegistry.PLATFORM_BUNDLE_ID, 0));
+                new McpResource("tushareMcp", platform, McpRuntimeRegistry.PLATFORM_BUNDLE_ID, 0));
 
         assertThat(AgentRTProp.INSTANCE.getMcp()).containsKey("tushareMcp");
         assertThat(AgentRTProp.INSTANCE.getMcp().get("tushareMcp").getUrl())
