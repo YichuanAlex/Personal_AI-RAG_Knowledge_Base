@@ -12,6 +12,7 @@ import com.winning.ihs.agentrt.asset.agent.AgentInfo;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.mcpsdk.McpClientService;
 import com.winning.ihs.agentrt.core.mcpsdk.McpToolInfo;
+import com.winning.ihs.agentrt.tools.srch.ToolFamilyRoutingHints;
 import io.modelcontextprotocol.spec.McpSchema;
 import jakarta.annotation.PostConstruct;
 import org.springframework.ai.tool.annotation.Tool;
@@ -61,6 +62,11 @@ public class McpCallBridgeTool extends McpBridgeTool {
 
         if (tool_key == null || tool_key.isBlank()) {
             return "Error: 'tool_key' parameter is required. Use the tool key from tool_search results.";
+        }
+        String restMisroute = ToolFamilyRoutingHints.restMisrouteFromMcp(
+                tool_key, AgentRTProp.INSTANCE.isZh());
+        if (restMisroute != null) {
+            return restMisroute;
         }
 
         if (McpClientService.INSTANCE == null) {

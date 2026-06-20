@@ -5,8 +5,10 @@ import com.winning.ihs.agentrt.tools.base.ToolInfo;
 import com.winning.ihs.agentrt.chat.tools.McpAgentScope;
 import com.winning.ihs.agentrt.asset.agent.AgentInfo;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
+import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.mcpsdk.McpClientService;
 import com.winning.ihs.agentrt.core.mcpsdk.McpToolInfo;
+import com.winning.ihs.agentrt.tools.srch.ToolFamilyRoutingHints;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.tool.annotation.Tool;
@@ -42,6 +44,11 @@ public class McpHelpTool extends McpBridgeTool {
         log.debug("mcp_help tool_key={}", tool_key);
         if (tool_key == null || tool_key.isBlank()) {
             return "Error: 'tool_key' parameter is required.";
+        }
+        String restMisroute = ToolFamilyRoutingHints.restMisrouteFromMcp(
+                tool_key, AgentRTProp.INSTANCE.isZh());
+        if (restMisroute != null) {
+            return restMisroute;
         }
         if (McpClientService.INSTANCE == null) {
             return "Error: MCP client service not initialized.";

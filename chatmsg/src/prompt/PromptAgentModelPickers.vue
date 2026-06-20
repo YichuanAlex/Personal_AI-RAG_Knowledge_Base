@@ -24,6 +24,7 @@ const props = defineProps<{
   sessionId?: () => string | undefined
   onSelectAgent: (name: string) => void
   onSelectModel: (providerId: string, modelId: string) => void
+  onGroupBindingChanged?: () => void
   agentsEmptyText: string
   modelsEmptyText: string
 }>()
@@ -194,6 +195,7 @@ async function selectGroup(g: GroupSummary) {
   }
   if (coordinator) selectAgent(coordinator)
   else closeAll()
+  props.onGroupBindingChanged?.()
 }
 
 /** 选中普通 agent：清除群组激活态并解除后端绑定（回到单 agent 模式） */
@@ -211,6 +213,7 @@ async function selectAgentItem(name: string) {
     }
   }
   selectAgent(name)
+  props.onGroupBindingChanged?.()
 }
 </script>
 

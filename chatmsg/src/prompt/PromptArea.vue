@@ -19,7 +19,6 @@ import PromptFooterHoverTip from "./PromptFooterHoverTip.vue"
 import GroupSessionTools from "./GroupSessionTools.vue"
 import GroupMemberMentionPopup from "./GroupMemberMentionPopup.vue"
 import { createGroupInlineTriggers } from "./groupInlineTriggers"
-import { insertGroupMemberChipIntoComposer } from "./group-member-chip"
 import { getAgentrtSessionDirectory } from "../session/AgentrtSessionDirectory"
 import {
   ensureInternalWorkspaceDirectory,
@@ -146,6 +145,7 @@ const skillImportLabel = computed(() => props.language.t("prompt.skill.import"))
 const skillImportHint = computed(() => props.language.t("prompt.skill.importHint"))
 
 const composerInputEl = ref<HTMLDivElement | null>(null)
+const groupSessionToolsRef = ref<InstanceType<typeof GroupSessionTools> | null>(null)
 const groupBound = ref(false)
 const groupMembersForMention = ref<Array<{ id: string; displayName: string }>>([])
 
@@ -163,13 +163,8 @@ const mergedInlineTriggers = computed(() => [
   ...(props.inlineTriggers ?? []),
 ])
 
-function onGroupMemberSelect(payload: { seatId: string; displayName: string }) {
-  if (!composerInputEl.value) return
-  insertGroupMemberChipIntoComposer(
-    composerInputEl.value,
-    payload.seatId,
-    payload.displayName,
-  )
+function onGroupBindingChanged() {
+  void groupSessionToolsRef.value?.refresh()
 }
 
 function bindComposerInputRef(el: HTMLDivElement) {
@@ -331,10 +326,10 @@ function toggleReasoningDisplay() {
           </span>
         </div>
         <GroupSessionTools
+          ref="groupSessionToolsRef"
           :session-id="sessionIdForPickers"
           :workspace-directory="workspaceDirectoryForPickers"
-          @select-member="onGroupMemberSelect"
-          @bound-change="(v) => { groupBound = v }"
+          @bound-change="(v) => { groupBound.value = v }"
           @members-change="onGroupMembersChange"
         />
         <PromptInput.View
@@ -368,6 +363,7 @@ function toggleReasoningDisplay() {
             :session-id="sessionIdForPickers"
             :on-select-agent="handlePickerSelectAgent"
             :on-select-model="handlePickerSelectModel"
+            :on-group-binding-changed="onGroupBindingChanged"
             :agents-empty-text="pickerAgentsEmptyText ?? ''"
             :models-empty-text="pickerModelsEmptyText ?? ''"
           />
