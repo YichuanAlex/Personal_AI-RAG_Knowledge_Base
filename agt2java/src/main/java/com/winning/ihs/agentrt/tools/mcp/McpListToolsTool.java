@@ -1,5 +1,7 @@
 package com.winning.ihs.agentrt.tools.mcp;
 
+import com.winning.ihs.agentrt.tools.base.ToolInfo;
+
 import com.winning.ihs.agentrt.chat.tools.McpAgentScope;
 import com.winning.ihs.agentrt.asset.agent.AgentInfo;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
@@ -19,7 +21,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /** 按 MCP server 分页列举工具 — 配合 {@code <mcp_inventory>} 使用。 */
-public class McpListToolsTool {
+public class McpListToolsTool extends McpBridgeTool {
 
     private static final Logger log = LoggerFactory.getLogger(McpListToolsTool.class);
     private static final int DEFAULT_PAGE_SIZE = 50;
@@ -43,9 +45,16 @@ public class McpListToolsTool {
                     + "参数：server（必填）、page（可选，默认 1）、page_size（可选，默认 50，最大 100）。\n"
                     + "仅 connected 的服务器返回工具名；未连接时返回状态与空列表。";
 
+    @Deprecated
     public static String prompt() {
-        return AgentRTProp.INSTANCE.isZh() ? PROMPT_ZH : PROMPT_EN;
+        return legacyPrompt(PROMPT_EN, PROMPT_ZH);
     }
+
+    @Override
+    public ToolInfo info() {
+        return infoFromPrompts(null, PROMPT_EN, PROMPT_ZH);
+    }
+
 
     @Tool(name = "mcp_list_tools", description = "List MCP tools for one server (name or URL), paginated")
     public Map<String, Object> mcpListTools(

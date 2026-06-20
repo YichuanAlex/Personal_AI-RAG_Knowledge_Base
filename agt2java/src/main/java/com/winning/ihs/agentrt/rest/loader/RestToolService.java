@@ -6,6 +6,8 @@ import com.winning.ihs.agentrt.core.config.RestConfig;
 import com.winning.ihs.agentrt.rest.model.RestOperation;
 import com.winning.ihs.agentrt.rest.model.RestPartition;
 import com.winning.ihs.agentrt.rest.model.RestToolInfo;
+import com.winning.ihs.agentrt.tools.base.AbstractAgentTool;
+import com.winning.ihs.agentrt.tools.base.AgentToolSupport;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.tool.ToolCallback;
@@ -138,8 +140,14 @@ public class RestToolService {
         return operationByKey.values().stream().map(RestSearchIndex::toToolInfo).toList();
     }
 
+    public List<AbstractAgentTool> getAgentTools() {
+        return getToolInfoList().stream()
+                .map(info -> AgentToolSupport.fromCallback(new RestToolCallback(info)))
+                .toList();
+    }
+
     public List<ToolCallback> getToolCallbacks() {
-        return getToolInfoList().stream().<ToolCallback>map(RestToolCallback::new).toList();
+        return getAgentTools().stream().map(AbstractAgentTool::toCallback).toList();
     }
 
     public Optional<RestToolInfo> findTool(String toolKey) {

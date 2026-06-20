@@ -5,10 +5,13 @@ import com.winning.ihs.agentrt.asset.agent.AgentInfo;
 import com.winning.ihs.agentrt.asset.avatar.Avatar;
 import com.winning.ihs.agentrt.asset.group.GroupSeat;
 import com.winning.ihs.agentrt.asset.bundle.RuntimeAssetsLoader;
-import com.winning.ihs.agentrt.asset.dgspace.DgspaceService;
+import com.winning.ihs.agentrt.asset.space.DgspaceService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import com.winning.ihs.agentrt.tools.base.AbstractAgentTool;
+import com.winning.ihs.agentrt.tools.base.ToolInfo;
 import org.springframework.ai.tool.ToolCallback;
+import org.springframework.ai.tool.definition.ToolDefinition;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -82,6 +85,23 @@ public class CliToolService {
                 .findFirst();
     }
 
+    public List<AbstractAgentTool> getAgentToolsForAgent(AgentInfo agent) {
+        return getEntriesForAgent(agent).stream()
+                .map(this::toAgentTool)
+                .toList();
+    }
+
+    private AbstractAgentTool toAgentTool(CliToolEntry entry) {
+        CliToolCallback callback = new CliToolCallback(entry);
+        ToolDefinition def = callback.getToolDefinition();
+        ToolInfo info = ToolInfo.builder()
+                .id(def.name())
+                .description(def.description())
+                .parameters(def.inputSchema())
+                .build();
+        return AbstractAgentTool.bind(info, callback);
+    }
+
     public List<ToolCallback> getToolCallbacks() {
         return getToolCallbacksForAgent(null);
     }
@@ -105,13 +125,7 @@ public class CliToolService {
     }
 
     public List<ToolCallback> getToolCallbacksForAgent(AgentInfo agent) {
-        if (agent == null) {
-            return getToolCallbacksFor((Agent) null);
-        }
-        List<CliToolEntry> entries = Avatar.assetsFor(agent).cliTools();
-        return entries.stream()
-                .<ToolCallback>map(CliToolCallback::new)
-                .toList();
+        return getAgentToolsForAgent(agent).stream().map(AbstractAgentTool::toCallback).toList();
     }
 
     public String execute(String exposeAs, Map<String, Object> args) {

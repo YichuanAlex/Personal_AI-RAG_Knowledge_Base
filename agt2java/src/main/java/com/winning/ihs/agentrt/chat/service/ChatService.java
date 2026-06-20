@@ -9,9 +9,10 @@ import com.winning.ihs.agentrt.asset.agent.Agent;
 import com.winning.ihs.agentrt.asset.agent.AgentService;
 import com.winning.ihs.agentrt.asset.agent.AgentInfo;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
+import com.winning.ihs.agentrt.core.interact.InteractService;
 import com.winning.ihs.agentrt.asset.avatar.AvatarInfo;
 import com.winning.ihs.agentrt.asset.avatar.AvatarSessionBinder;
-import com.winning.ihs.agentrt.asset.dgspace.DgspaceService;
+import com.winning.ihs.agentrt.asset.space.DgspaceService;
 import com.winning.ihs.agentrt.asset.bundle.RuntimeAssetsLoader;
 import com.winning.ihs.agentrt.asset.group.EffectiveAgentResolver;
 import com.winning.ihs.agentrt.core.memory.MemoryWorkspaceScope;
@@ -51,7 +52,7 @@ import com.winning.ihs.agentrt.base.model.MessagePart;
  * 对话运行时服务 — ChatService 对外门面。
  *
  * 职责：
- * - @PostConstruct: 通过 ToolRegistry 注册内置工具回调
+ * - @PostConstruct: 初始化 InteractService、注册内置工具回调
  * - prompt(): 创建用户消息 → 进入 MainLoopRunner.mainLoop()
  * - 消息存储访问和 SSE 事件辅助方法
  *
@@ -69,8 +70,19 @@ public class ChatService {
     @jakarta.annotation.PostConstruct
     public void initToolCallbacks() { // @PostConstruct 初始化 — 注册所有内置工具回调
         INSTANCE = this;
+        bootstrapInteractService();
         toolRegistry.initToolCallbacks();
         com.winning.ihs.agentrt.chat.plugin.TurnExtensionBootstrap.init();
+    }
+
+    /** 交互服务 bootstrap — a2ui 工具与 InteractController 共用 */
+    private static void bootstrapInteractService() {
+        if (InteractService.INSTANCE == null) {
+            new InteractService();
+        }
+        if (InteractService.INSTANCE.getStore() == null) {
+            InteractService.INSTANCE.init(AgentRTProp.INSTANCE);
+        }
     }
 
     /** 获取内置工具回调列表 */

@@ -22,7 +22,7 @@ import java.util.concurrent.CompletableFuture;
 /**
  * Shell command execution tool — delegates to ProcessBuilder.
  */
-public class BashTool {
+public class BashTool extends ShellTool {
 
     private static final String PROMPT_EN =
             "Executes a given bash command in a fresh subprocess (each call is independent — no shared shell state between calls).\n\n" +
@@ -100,10 +100,17 @@ public class BashTool {
             "- 关键：始终创建新提交而非修改现有提交，除非用户明确要求 amend\n" +
             "- 不要在用户未明确要求时提交更改。仅在明确要求时才提交。";
 
-    /** 根据语言配置返回提示词 */
+    @Deprecated
     public static String prompt() {
-        return "zh".equals(AgentRTProp.INSTANCE.getLanguage()) ? PROMPT_ZH : PROMPT_EN;
+        return legacyPrompt(PROMPT_EN, PROMPT_ZH);
     }
+
+
+    @Override
+    public ToolInfo info() {
+        return define();
+    }
+
 
     public BashTool() { INSTANCE = this; }
     public static volatile BashTool INSTANCE;

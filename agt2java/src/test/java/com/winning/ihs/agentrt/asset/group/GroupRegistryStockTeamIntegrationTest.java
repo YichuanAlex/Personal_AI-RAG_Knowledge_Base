@@ -1,13 +1,13 @@
 package com.winning.ihs.agentrt.asset.group;
 
-import com.winning.ihs.agentrt.asset.dgspace.DgspaceTestSupport;
+import com.winning.ihs.agentrt.asset.space.DgspaceTestSupport;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIf;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 /** 加载仓库内真实 stock-team bundle（需 dgspace 路径存在）。 */
-@EnabledIf("com.winning.ihs.agentrt.asset.dgspace.DgspaceTestSupport#isRepoPresent")
+@EnabledIf("com.winning.ihs.agentrt.asset.space.DgspaceTestSupport#isRepoPresent")
 class GroupRegistryStockTeamIntegrationTest {
 
     @Test

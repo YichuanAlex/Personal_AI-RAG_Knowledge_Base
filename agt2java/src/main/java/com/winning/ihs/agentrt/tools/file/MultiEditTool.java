@@ -1,5 +1,7 @@
 package com.winning.ihs.agentrt.tools.file;
 
+import com.winning.ihs.agentrt.tools.base.ToolInfo;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -18,7 +20,7 @@ import java.util.Map;
 /**
  * Multi-edit tool — mirrors TS agent/tools/fs/MultiEditTool.ts 1:1.
  */
-public class MultiEditTool {
+public class MultiEditTool extends FsTool {
 
     private static final String PROMPT_EN =
             "This is a tool for making multiple edits to a single file in one operation. It is built on top of the Edit tool and allows you to perform multiple find-and-replace operations efficiently. " +
@@ -59,9 +61,16 @@ public class MultiEditTool {
             "警告：\n" +
             "- 如果 edits.oldString 与文件内容不完全匹配（包括空格），工具将失败\n" +
             "- 由于编辑按顺序执行，确保前面的编辑不会影响后面编辑要查找的文本";
+    @Deprecated
     public static String prompt() {
-        return "zh".equals(AgentRTProp.INSTANCE.getLanguage()) ? PROMPT_ZH : PROMPT_EN;
+        return legacyPrompt(PROMPT_EN, PROMPT_ZH);
     }
+
+    @Override
+    public ToolInfo info() {
+        return infoFromPrompts(null, PROMPT_EN, PROMPT_ZH);
+    }
+
 
     public MultiEditTool() { INSTANCE = this; }
     public static volatile MultiEditTool INSTANCE;

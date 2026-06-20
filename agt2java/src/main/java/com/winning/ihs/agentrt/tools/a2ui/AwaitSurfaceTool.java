@@ -1,5 +1,6 @@
 package com.winning.ihs.agentrt.tools.a2ui;
 
+import com.winning.ihs.agentrt.tools.base.ToolInfo;
 import com.winning.ihs.agentrt.tools.base.ContextHolder;
 
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
@@ -18,7 +19,7 @@ import java.util.Map;
  * Payload structure aligned with TS: {formId, header, data}.
  * Returns __suspend + __suspendType + title + output + metadata.
  */
-public class AwaitSurfaceTool {
+public class AwaitSurfaceTool extends UiTool {
 
     private static final String PROMPT_EN =
             "Render an A2UI form and wait for user interaction. " +
@@ -38,10 +39,18 @@ public class AwaitSurfaceTool {
             "⚠ 若模板含 a2uiParams 推理参数，请先调用 get_a2ui_template_info 查看 desc 描述，" +
             "基于会诊上下文推理参数值后填入 data。data 键名与 a2uiParams tar 一致（去掉前导 /）。";
 
-    /** 根据语言配置返回提示词 */
+    @Deprecated
     public static String prompt() {
-        return "zh".equals(AgentRTProp.INSTANCE.getLanguage()) ? PROMPT_ZH : PROMPT_EN;
+        return legacyPrompt(PROMPT_EN, PROMPT_ZH);
     }
+
+
+    @Override
+    public ToolInfo info() {
+        return infoFromPrompts(null, PROMPT_EN, PROMPT_ZH);
+    }
+
+
 
     public AwaitSurfaceTool() { INSTANCE = this; }
     public static volatile AwaitSurfaceTool INSTANCE;

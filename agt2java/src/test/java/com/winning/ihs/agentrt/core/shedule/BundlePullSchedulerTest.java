@@ -3,7 +3,7 @@ package com.winning.ihs.agentrt.core.shedule;
 import com.winning.ihs.agentrt.asset.bundle.BundleAssets;
 import com.winning.ihs.agentrt.asset.bundle.BundleRef;
 import com.winning.ihs.agentrt.asset.bundle.RuntimeAssetsLoader;
-import com.winning.ihs.agentrt.asset.dgspace.DgspaceService;
+import com.winning.ihs.agentrt.asset.space.DgspaceService;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;

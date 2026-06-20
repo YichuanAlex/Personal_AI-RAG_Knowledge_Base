@@ -1,7 +1,7 @@
 package com.winning.ihs.agentrt.base.action;
 
 import com.winning.ihs.agentrt.base.model.Result;
-import com.winning.ihs.agentrt.tools.base.ToolRegistry;
+import com.winning.ihs.agentrt.tools.base.AgentToolRegistry;
 import org.junit.jupiter.api.*;
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.ai.tool.definition.ToolDefinition;
@@ -23,18 +23,24 @@ import static org.assertj.core.api.Assertions.assertThat;
  * - worktree.reset  → POST /runtime/worktree/reset ❌ Java 缺失
  * - resource.list   → GET /runtime/resource ❌ Java 缺失
  */
-@Disabled("ToolRegistry类路径问题")
+@Disabled("需完整 Spring 上下文加载内置工具")
 class RuntimeControllerTest {
 
     private RuntimeController runtimeController;
 
     @BeforeEach
     void setUp() {
-        // 注册桩工具到静态 ToolRegistry，供纯单元测试使用
-        ToolRegistry.register("bash", stubCallback("bash"));
-        ToolRegistry.register("read", stubCallback("read"));
-        ToolRegistry.register("write", stubCallback("write"));
+        AgentToolRegistry.resetForTests();
+        // 注册桩工具到 AgentToolRegistry，供纯单元测试使用
+        AgentToolRegistry.registerCustom("bash", stubCallback("bash"));
+        AgentToolRegistry.registerCustom("read", stubCallback("read"));
+        AgentToolRegistry.registerCustom("write", stubCallback("write"));
         runtimeController = new RuntimeController();
+    }
+
+    @AfterEach
+    void tearDown() {
+        AgentToolRegistry.resetForTests();
     }
 
     private static ToolCallback stubCallback(String name) {

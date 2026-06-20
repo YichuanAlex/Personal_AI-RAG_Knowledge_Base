@@ -20,7 +20,7 @@ import java.util.Map;
 /**
  * Write file content tool — writes file with Files.writeString.
  */
-public class WriteTool {
+public class WriteTool extends FsTool {
 
     private static final String PROMPT_EN =
             "Writes a file to the local filesystem.\n\n" +
@@ -40,10 +40,17 @@ public class WriteTool {
             "- 不要主动创建文档文件（*.md）或 README 文件。仅在用户明确要求时才创建文档文件。\n" +
             "- 仅在用户明确要求时使用表情符号。除非被要求，避免在文件中写入表情符号。";
 
-    /** 根据语言配置返回提示词 */
+    @Deprecated
     public static String prompt() {
-        return "zh".equals(AgentRTProp.INSTANCE.getLanguage()) ? PROMPT_ZH : PROMPT_EN;
+        return legacyPrompt(PROMPT_EN, PROMPT_ZH);
     }
+
+
+    @Override
+    public ToolInfo info() {
+        return define();
+    }
+
 
     public WriteTool() { INSTANCE = this; }
     public static volatile WriteTool INSTANCE;

@@ -1,6 +1,10 @@
 package com.winning.ihs.agentrt.chat.handler;
 
 import com.winning.ihs.agentrt.base.service.MessageService;
+import com.winning.ihs.agentrt.tools.batch.BatchTool;
+import com.winning.ihs.agentrt.tools.todo.TodoAddTool;
+import com.winning.ihs.agentrt.tools.todo.TodoDelTool;
+import com.winning.ihs.agentrt.tools.todo.TodoGetTool;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -89,28 +93,28 @@ public class ToolInvoker {
                             ? normalizedInput.get("edits")
                             : normalizedInput;
                     result = toJsonString(com.winning.ihs.agentrt.tools.file.MultiEditTool.INSTANCE.multiEdit(toolArg));
-                } else if ("batch".equals(toolName) && com.winning.ihs.agentrt.tools.agent.BatchTool.INSTANCE != null) {
+                } else if ("batch".equals(toolName) && BatchTool.INSTANCE != null) {
                     Object toolArg = normalizedInput.containsKey("tool_calls")
                             ? normalizedInput
                             : normalizedInput.getOrDefault("calls", normalizedInput);
-                    result = toJsonString(com.winning.ihs.agentrt.tools.agent.BatchTool.INSTANCE.batch(toolArg));
-                } else if ("todo_add".equals(toolName) && com.winning.ihs.agentrt.tools.agent.TodoAddTool.INSTANCE != null) {
+                    result = toJsonString(BatchTool.INSTANCE.batch(toolArg));
+                } else if ("todo_add".equals(toolName) && TodoAddTool.INSTANCE != null) {
                     // todo_add: Spring AI @Tool(Object) 参数映射失败时 todos=null，
                     // 手动从 normalizedInput 提取 todos 并直接调用
                     Object todosArg = normalizedInput.containsKey("todos")
                             ? normalizedInput.get("todos")
                             : normalizedInput;
                     log.info("todo_add manual call: todosArg type={}, keys={}", todosArg != null ? todosArg.getClass().getSimpleName() : "null", normalizedInput.keySet());
-                    result = toJsonString(com.winning.ihs.agentrt.tools.agent.TodoAddTool.INSTANCE.todoAdd(todosArg));
-                } else if ("todo_get".equals(toolName) && com.winning.ihs.agentrt.tools.agent.TodoGetTool.INSTANCE != null) {
-                    result = toJsonString(com.winning.ihs.agentrt.tools.agent.TodoGetTool.INSTANCE.todoGet());
-                } else if ("todo_del".equals(toolName) && com.winning.ihs.agentrt.tools.agent.TodoDelTool.INSTANCE != null) {
+                    result = toJsonString(TodoAddTool.INSTANCE.todoAdd(todosArg));
+                } else if ("todo_get".equals(toolName) && TodoGetTool.INSTANCE != null) {
+                    result = toJsonString(TodoGetTool.INSTANCE.todoGet());
+                } else if ("todo_del".equals(toolName) && TodoDelTool.INSTANCE != null) {
                     Object idsArg = normalizedInput.containsKey("ids")
                             ? normalizedInput.get("ids")
                             : normalizedInput;
                     log.info("todo_del manual call: idsArg type={}, keys={}",
                             idsArg != null ? idsArg.getClass().getSimpleName() : "null", normalizedInput.keySet());
-                    result = toJsonString(com.winning.ihs.agentrt.tools.agent.TodoDelTool.INSTANCE.todoDel(idsArg));
+                    result = toJsonString(TodoDelTool.INSTANCE.todoDel(idsArg));
                 } else {
                     String callbackArgsJson = currentState != null && currentState.getRaw() != null && !currentState.getRaw().isEmpty()
                             ? currentState.getRaw()

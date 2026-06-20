@@ -9,7 +9,7 @@ import com.winning.ihs.agentrt.msg.part.ToolState;
 import com.winning.ihs.agentrt.chat.handler.ToolCallHandler;
 import com.winning.ihs.agentrt.chat.state.ProcessorContext;
 import com.winning.ihs.agentrt.core.interact.InteractRequest;
-import com.winning.ihs.agentrt.tools.agent.TaskTool;
+import com.winning.ihs.agentrt.tools.base.TaskTool;
 import com.winning.ihs.agentrt.tools.base.ContextHolder;
 import org.springframework.ai.tool.ToolCallback;
 

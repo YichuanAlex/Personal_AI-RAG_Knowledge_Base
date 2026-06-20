@@ -1,5 +1,6 @@
 package com.winning.ihs.agentrt.tools.a2ui;
 
+import com.winning.ihs.agentrt.tools.base.ToolInfo;
 import com.winning.ihs.agentrt.tools.base.ContextHolder;
 
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
@@ -19,7 +20,7 @@ import java.util.Map;
  * Payload structure aligned with TS: {questions: QuestionInfo[], header: String}.
  * Returns __suspend + __suspendType + title + output + metadata.
  */
-public class AskQuestionTool {
+public class AskQuestionTool extends UiTool {
 
     private static final String PROMPT_EN =
             "Ask the user a question and wait for their response. " +
@@ -38,10 +39,18 @@ public class AskQuestionTool {
             "- header：简短标签（最多30个字符）\n" +
             "- 当 type 为 choice 或 select 时，不要让 options 为空";
 
-    /** 根据语言配置返回提示词 */
+    @Deprecated
     public static String prompt() {
-        return "zh".equals(AgentRTProp.INSTANCE.getLanguage()) ? PROMPT_ZH : PROMPT_EN;
+        return legacyPrompt(PROMPT_EN, PROMPT_ZH);
     }
+
+
+    @Override
+    public ToolInfo info() {
+        return infoFromPrompts(null, PROMPT_EN, PROMPT_ZH);
+    }
+
+
 
     public AskQuestionTool() { INSTANCE = this; }
     public static volatile AskQuestionTool INSTANCE;

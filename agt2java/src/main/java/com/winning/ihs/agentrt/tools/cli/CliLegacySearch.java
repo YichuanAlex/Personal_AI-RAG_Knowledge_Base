@@ -35,7 +35,7 @@ public final class CliLegacySearch {
     public static List<SearchResult> search(List<CliToolEntry> entries, String query, int topK) {
         return searchScored(entries, query, topK).stream()
                 .map(s -> new SearchResult(
-                        CliSearchDocumentAdapter.toDocument(s.entry()), s.score()))
+                        CliSearchDocument.toDocument(s.entry()), s.score()))
                 .toList();
     }
 

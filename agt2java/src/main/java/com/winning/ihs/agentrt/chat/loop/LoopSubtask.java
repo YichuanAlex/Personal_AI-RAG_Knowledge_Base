@@ -154,7 +154,7 @@ public class LoopSubtask {
         final String ctxUserId = input.userId;
         final String ctxProviderId = input.providerId;
         final String ctxWorkspaceScope = input.workspaceScope;
-        final com.winning.ihs.agentrt.asset.dgspace.WorkspaceRef ctxDgSpaceRef = input.dgSpaceRef;
+        final com.winning.ihs.agentrt.asset.space.WorkspaceRef ctxDgSpaceRef = input.dgSpaceRef;
 
         try {
             Future<ChatMessage> future = subtaskExecutor.submit(() -> {

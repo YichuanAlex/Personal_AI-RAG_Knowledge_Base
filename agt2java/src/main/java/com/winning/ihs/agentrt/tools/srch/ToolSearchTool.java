@@ -3,25 +3,18 @@ package com.winning.ihs.agentrt.tools.srch;
 import com.winning.ihs.agentrt.asset.agent.Agent;
 import com.winning.ihs.agentrt.asset.group.EffectiveAgentResolver;
 import com.winning.ihs.agentrt.asset.agent.AgentInfo;
-import com.winning.ihs.agentrt.core.config.AgentRTProp;
+import com.winning.ihs.agentrt.tools.base.OtherTool;
+import com.winning.ihs.agentrt.tools.base.ToolInfo;
 import com.winning.ihs.agentrt.tools.base.ContextHolder;
-import jakarta.annotation.PostConstruct;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
 
 /** 统一外部工具搜索 — 跨 REST / MCP / CLI */
-public class ToolSearchTool {
+public class ToolSearchTool extends OtherTool {
 
     private static final Logger log = LoggerFactory.getLogger(ToolSearchTool.class);
-
-    public static volatile ToolSearchTool INSTANCE;
-
-    @PostConstruct
-    public void init() {
-        INSTANCE = this;
-    }
 
     private static final String PROMPT_EN =
             "Search external tools across REST, MCP, and CLI catalogs by natural language query.\n"
@@ -35,9 +28,16 @@ public class ToolSearchTool {
                     + "不确定用哪个工具族时，只用 tool_search 发现外部工具。\n"
                     + "可选 family 过滤：rest | mcp | cli；scope 可为 REST 分区、MCP 服务器或 CLI 包名。";
 
+    @Deprecated
     public static String prompt() {
-        return AgentRTProp.INSTANCE.isZh() ? PROMPT_ZH : PROMPT_EN;
+        return legacyPrompt(PROMPT_EN, PROMPT_ZH);
     }
+
+    @Override
+    public ToolInfo info() {
+        return infoFromPrompts(null, PROMPT_EN, PROMPT_ZH);
+    }
+
 
     @Tool(name = "tool_search", description = "Unified search across REST, MCP, and CLI tools. Returns family, tool_key, invoke bridge, and help hint.")
     public String toolSearch(

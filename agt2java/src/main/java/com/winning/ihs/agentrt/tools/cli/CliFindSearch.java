@@ -33,7 +33,7 @@ public final class CliFindSearch {
         Map<String, CliToolEntry> byId = new HashMap<>();
         List<CliToolEntry> source = entries != null ? entries : List.of();
         for (CliToolEntry entry : source) {
-            SearchDocument doc = CliSearchDocumentAdapter.toDocument(entry);
+            SearchDocument doc = CliSearchDocument.toDocument(entry);
             docs.add(doc);
             byId.put(doc.getId(), entry);
         }
@@ -71,7 +71,7 @@ public final class CliFindSearch {
     public List<SearchResult> search(String query, int topK) {
         return searchScored(query, topK).stream()
                 .map(s -> new SearchResult(
-                        CliSearchDocumentAdapter.toDocument(s.entry()), s.score()))
+                        CliSearchDocument.toDocument(s.entry()), s.score()))
                 .toList();
     }
 }

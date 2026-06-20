@@ -3,7 +3,7 @@ package com.winning.ihs.agentrt.job.definition;
 import com.winning.ihs.agentrt.base.model.JobDef;
 import com.winning.ihs.agentrt.asset.bundle.BundleChecksum;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
-import com.winning.ihs.agentrt.asset.dgspace.DgSpacePaths;
+import com.winning.ihs.agentrt.asset.space.DgSpacePaths;
 import com.winning.ihs.agentrt.job.execute.JobHandlerRegistry;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -50,7 +50,7 @@ public class JobDefScanner {
     }
 
     public int scanDgSpaceRepos() {
-        if (!com.winning.ihs.agentrt.asset.dgspace.DgspaceService.isEnabled()) {
+        if (!com.winning.ihs.agentrt.asset.space.DgspaceService.isEnabled()) {
             return 0;
         }
         AgentRTProp props = AgentRTProp.INSTANCE;

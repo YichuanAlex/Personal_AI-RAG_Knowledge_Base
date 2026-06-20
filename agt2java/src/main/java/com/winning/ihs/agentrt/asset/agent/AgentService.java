@@ -3,8 +3,8 @@ package com.winning.ihs.agentrt.asset.agent;
 import com.winning.ihs.agentrt.asset.builtin.DefaultAgentRegistry;
 import com.winning.ihs.agentrt.asset.agent.AgentSpaceScanner;
 import com.winning.ihs.agentrt.rest.loader.DgSpaceAssetUrl;
-import com.winning.ihs.agentrt.asset.dgspace.DgspaceService;
-import com.winning.ihs.agentrt.asset.dgspace.DgSpacePaths;
+import com.winning.ihs.agentrt.asset.space.DgspaceService;
+import com.winning.ihs.agentrt.asset.space.DgSpacePaths;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.config.DgSpaceConfig;
 import org.slf4j.Logger;
@@ -124,7 +124,7 @@ public class AgentService {
     private static Path agentsRepoRoot() {
         DgspaceService svc = DgspaceService.current();
         if (svc != null) {
-            return svc.contentRoot(com.winning.ihs.agentrt.asset.dgspace.ContentKind.AGENTS);
+            return svc.contentRoot(com.winning.ihs.agentrt.asset.space.ContentKind.AGENTS);
         }
         return DgSpacePaths.agentsRepo(AgentRTProp.INSTANCE);
     }

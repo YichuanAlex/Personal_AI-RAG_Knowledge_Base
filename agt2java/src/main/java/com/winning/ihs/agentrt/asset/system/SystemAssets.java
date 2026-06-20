@@ -3,7 +3,7 @@ package com.winning.ihs.agentrt.asset.system;
 import com.winning.ihs.agentrt.asset.bundle.BundleAssets;
 import com.winning.ihs.agentrt.asset.bundle.BundleRef;
 import com.winning.ihs.agentrt.asset.bundle.BundleService;
-import com.winning.ihs.agentrt.asset.dgspace.DgSpacePaths;
+import com.winning.ihs.agentrt.asset.space.DgSpacePaths;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 
 import java.nio.file.Files;

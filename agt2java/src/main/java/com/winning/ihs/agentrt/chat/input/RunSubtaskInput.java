@@ -2,7 +2,7 @@ package com.winning.ihs.agentrt.chat.input;
 
 import com.winning.ihs.agentrt.base.model.MessageInfo;
 import com.winning.ihs.agentrt.base.model.MessagePart;
-import com.winning.ihs.agentrt.asset.dgspace.WorkspaceRef;
+import com.winning.ihs.agentrt.asset.space.WorkspaceRef;
 import com.winning.ihs.agentrt.msg.core.ChatMessage;
 
 import java.util.List;

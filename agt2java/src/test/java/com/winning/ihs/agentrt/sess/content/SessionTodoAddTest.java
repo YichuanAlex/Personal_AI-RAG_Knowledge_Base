@@ -1,7 +1,7 @@
 package com.winning.ihs.agentrt.sess.content;
 
 import com.winning.ihs.agentrt.core.project.StorageTestSupport;
-import com.winning.ihs.agentrt.tools.agent.TodoAddTool;
+import com.winning.ihs.agentrt.tools.todo.TodoAddTool;
 import com.winning.ihs.agentrt.tools.base.ContextHolder;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;

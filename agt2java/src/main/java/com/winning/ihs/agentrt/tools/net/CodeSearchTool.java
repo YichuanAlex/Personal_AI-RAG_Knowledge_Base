@@ -20,7 +20,7 @@ import java.util.stream.Stream;
 /**
  * Code search tool — mirrors TS agent/tools/fs/CodeSearchTool.ts 1:1.
  */
-public class CodeSearchTool {
+public class CodeSearchTool extends NetBaseTool {
 
     private static final String PROMPT_EN =
             "- Search and get relevant context for any programming task using Exa Code API\n" +
@@ -46,10 +46,17 @@ public class CodeSearchTool {
             "  - 对具体问题使用较低值，对全面文档使用较高值\n" +
             "  - 支持关于框架、库、API 和编程概念的查询";
 
-    /** 根据语言配置返回提示词 */
+    @Deprecated
     public static String prompt() {
-        return "zh".equals(AgentRTProp.INSTANCE.getLanguage()) ? PROMPT_ZH : PROMPT_EN;
+        return legacyPrompt(PROMPT_EN, PROMPT_ZH);
     }
+
+
+    @Override
+    public ToolInfo info() {
+        return infoFromPrompts(null, PROMPT_EN, PROMPT_ZH);
+    }
+
 
     public CodeSearchTool() { INSTANCE = this; }
     public static volatile CodeSearchTool INSTANCE;

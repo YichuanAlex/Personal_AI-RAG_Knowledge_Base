@@ -1,8 +1,8 @@
 package com.winning.ihs.agentrt.asset.avatar;
 
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
-import com.winning.ihs.agentrt.asset.dgspace.DgspaceService;
-import com.winning.ihs.agentrt.core.git.GitCommandRunner;
+import com.winning.ihs.agentrt.asset.space.DgspaceService;
+import com.winning.ihs.agentrt.asset.space.GitCommandRunner;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 

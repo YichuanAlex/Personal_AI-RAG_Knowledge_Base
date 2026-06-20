@@ -8,7 +8,7 @@ import com.winning.ihs.agentrt.asset.avatar.Avatar;
 import com.winning.ihs.agentrt.asset.bundle.A2uiForm;
 import com.winning.ihs.agentrt.asset.bundle.BundleAssets;
 import com.winning.ihs.agentrt.asset.policy.AgentResourceAllow;
-import com.winning.ihs.agentrt.asset.dgspace.DgspaceService;
+import com.winning.ihs.agentrt.asset.space.DgspaceService;
 
 import java.io.IOException;
 import java.nio.file.Files;

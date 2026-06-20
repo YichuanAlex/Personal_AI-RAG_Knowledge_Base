@@ -6,7 +6,7 @@ import org.slf4j.LoggerFactory;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.config.RestConfig;
 import com.winning.ihs.agentrt.asset.avatar.AvatarService;
-import com.winning.ihs.agentrt.asset.dgspace.DgspaceService;
+import com.winning.ihs.agentrt.asset.space.DgspaceService;
 import com.winning.ihs.agentrt.rest.loader.SessionRestAuthService;
 import com.winning.ihs.agentrt.base.model.Result;
 import com.winning.ihs.agentrt.base.service.ProviderService;

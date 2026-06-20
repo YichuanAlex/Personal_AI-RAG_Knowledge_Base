@@ -7,7 +7,7 @@ import com.winning.ihs.agentrt.base.model.Result;
 import com.winning.ihs.agentrt.core.project.Instance;
 import com.winning.ihs.agentrt.core.project.Vcs;
 import com.winning.ihs.agentrt.core.mcpsdk.McpClientService;
-import com.winning.ihs.agentrt.tools.base.ToolRegistry;
+import com.winning.ihs.agentrt.tools.base.AgentToolRegistry;
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.web.bind.annotation.*;
 
@@ -42,7 +42,7 @@ public class RuntimeController {
      */
     @GetMapping("/tool/ids")
     public Result<List<String>> toolIds() {
-        return Result.success(ToolRegistry.ids());
+        return Result.success(AgentToolRegistry.allToolIds());
     }
 
     /**
@@ -53,7 +53,7 @@ public class RuntimeController {
             @RequestParam(required = false) String provider,
             @RequestParam(required = false) String model) {
         // 获取所有工具回调并转换为前端友好的 Map 结构
-        List<ToolCallback> callbacks = ToolRegistry.all();
+        List<ToolCallback> callbacks = AgentToolRegistry.allCallbacks();
         List<Map<String, Object>> tools = callbacks.stream()
                 .map(cb -> {
                     Map<String, Object> toolInfo = new LinkedHashMap<>();

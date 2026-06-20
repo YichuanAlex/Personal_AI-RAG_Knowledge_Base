@@ -4,7 +4,7 @@ import com.winning.ihs.agentrt.asset.bundle.RuntimeAssetsLoader;
 
 import com.winning.ihs.agentrt.core.skills.SkillInfo;
 import com.winning.ihs.agentrt.asset.bundle.BundleRootResolver;
-import com.winning.ihs.agentrt.asset.dgspace.DgspaceService;
+import com.winning.ihs.agentrt.asset.space.DgspaceService;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.config.McpConfig;
 import org.junit.jupiter.api.AfterEach;

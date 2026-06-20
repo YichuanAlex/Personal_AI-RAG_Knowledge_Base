@@ -1,5 +1,7 @@
 package com.winning.ihs.agentrt.tools.job;
 
+import com.winning.ihs.agentrt.tools.base.ToolInfo;
+
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.job.definition.JobDefRepository;
 import org.springframework.ai.tool.annotation.Tool;
@@ -8,7 +10,10 @@ import org.springframework.ai.tool.annotation.ToolParam;
 import java.util.Map;
 
 /** 恢复已暂停的任务。 */
-public class JobResumeTool {
+public class JobResumeTool extends JobTool {
+    private static final String PROMPT_EN = "Resume a paused scheduled job definition in the current workspace.";
+    private static final String PROMPT_ZH = "恢复当前工作区内已暂停的定时任务定义。";
+
 
     private final JobDefRepository repository;
 
@@ -20,11 +25,17 @@ public class JobResumeTool {
         this.repository = repository;
     }
 
+    @Deprecated
     public static String prompt() {
-        return "zh".equals(AgentRTProp.INSTANCE.getLanguage())
-                ? "恢复指定任务。jobKey 可传完整 job_key 或当前工作区内的任务名。"
-                : "Resume a paused job by canonical job_key or task name (enabled=true).";
+        return legacyPrompt(PROMPT_EN, PROMPT_ZH);
     }
+
+
+    @Override
+    public ToolInfo info() {
+        return infoFromPrompts(null, PROMPT_EN, PROMPT_ZH);
+    }
+
 
     @Tool(name = "job_resume", description = "Resume a paused job (enabled=true).")
     public Map<String, Object> jobResume(

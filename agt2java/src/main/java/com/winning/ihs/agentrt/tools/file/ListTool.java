@@ -27,7 +27,7 @@ import java.util.stream.Stream;
 /**
  * List directory contents tool — uses Files.list.
  */
-public class ListTool {
+public class ListTool extends FsTool {
 
     private static final String PROMPT_EN =
             "Lists files and directories in a given path. Omit `path` to list the current workspace directory. " +
@@ -39,10 +39,17 @@ public class ListTool {
             "`path` 可以是绝对路径，或在允许读取根下的相对路径。常见构建/依赖目录会自动过滤。 " +
             "若已知搜索模式，通常应优先使用 Glob 或 Grep。";
 
-    /** 根据语言配置返回提示词 */
+    @Deprecated
     public static String prompt() {
-        return "zh".equals(AgentRTProp.INSTANCE.getLanguage()) ? PROMPT_ZH : PROMPT_EN;
+        return legacyPrompt(PROMPT_EN, PROMPT_ZH);
     }
+
+
+    @Override
+    public ToolInfo info() {
+        return define();
+    }
+
 
     public ListTool() { INSTANCE = this; }
     public static volatile ListTool INSTANCE;

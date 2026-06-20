@@ -1,6 +1,6 @@
 package com.winning.ihs.agentrt.rest.loader;
 
-import com.winning.ihs.agentrt.asset.dgspace.DgSpacePaths;
+import com.winning.ihs.agentrt.asset.space.DgSpacePaths;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 
 import java.net.URLEncoder;

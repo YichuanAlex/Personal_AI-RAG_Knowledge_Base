@@ -2,7 +2,7 @@ package com.winning.ihs.agentrt.mcp.conn;
 
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.config.McpConfig;
-import com.winning.ihs.agentrt.asset.dgspace.DgSpacePaths;
+import com.winning.ihs.agentrt.asset.space.DgSpacePaths;
 import org.springframework.stereotype.Service;
 
 import java.nio.file.Files;

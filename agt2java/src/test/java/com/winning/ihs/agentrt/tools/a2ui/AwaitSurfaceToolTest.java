@@ -3,7 +3,7 @@ package com.winning.ihs.agentrt.tools.a2ui;
 import com.winning.ihs.agentrt.asset.bundle.RuntimeAssetsLoader;
 
 import com.winning.ihs.agentrt.base.utils.GlobalBus;
-import com.winning.ihs.agentrt.asset.dgspace.DgspaceService;
+import com.winning.ihs.agentrt.asset.space.DgspaceService;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.interact.FileInteractStore;
 import com.winning.ihs.agentrt.core.interact.InteractRequest;

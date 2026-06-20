@@ -2,7 +2,7 @@ package com.winning.ihs.agentrt.asset.group;
 
 import com.winning.ihs.agentrt.asset.agent.AgentInfo;
 import com.winning.ihs.agentrt.asset.avatar.AvatarInfo;
-import com.winning.ihs.agentrt.asset.dgspace.DgspaceService;
+import com.winning.ihs.agentrt.asset.space.DgspaceService;
 import com.winning.ihs.agentrt.chat.group.GroupBlackboard;
 import com.winning.ihs.agentrt.chat.group.GroupConvergence;
 import com.winning.ihs.agentrt.chat.group.GroupRouting;

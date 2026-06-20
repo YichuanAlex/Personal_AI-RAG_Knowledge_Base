@@ -27,7 +27,7 @@ import java.util.Map;
 /**
  * Glob pattern file search tool — mirrors TS glob.ts behavior.
  */
-public class GlobTool {
+public class GlobTool extends FsTool {
 
     private static final String PROMPT_EN =
             "- Fast file pattern matching tool that works with any codebase size\n" +
@@ -45,10 +45,17 @@ public class GlobTool {
             "- 当你进行开放式搜索（可能需要多轮 glob 和 grep）时，请使用 Task 工具\n" +
             "- 你可以在单次响应中调用多个工具。批量执行可能有用的多个搜索始终是更好的选择。";
 
-    /** 根据语言配置返回提示词 */
+    @Deprecated
     public static String prompt() {
-        return "zh".equals(AgentRTProp.INSTANCE.getLanguage()) ? PROMPT_ZH : PROMPT_EN;
+        return legacyPrompt(PROMPT_EN, PROMPT_ZH);
     }
+
+
+    @Override
+    public ToolInfo info() {
+        return define();
+    }
+
 
     private static final int RESULT_LIMIT = 100;
 

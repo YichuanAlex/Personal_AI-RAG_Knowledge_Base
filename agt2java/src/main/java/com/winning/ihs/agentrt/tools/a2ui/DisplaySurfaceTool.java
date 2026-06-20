@@ -3,6 +3,7 @@ package com.winning.ihs.agentrt.tools.a2ui;
 
 import com.winning.ihs.agentrt.core.interact.InteractRequest;
 import com.winning.ihs.agentrt.core.interact.InteractService;
+import com.winning.ihs.agentrt.tools.base.ToolInfo;
 import com.winning.ihs.agentrt.tools.base.ContextHolder;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -15,7 +16,7 @@ import java.util.Map;
 /**
  * Display surface tool — 始终非阻断展示，不因 catalog mode 纠偏为 await。
  */
-public class DisplaySurfaceTool {
+public class DisplaySurfaceTool extends UiTool {
 
     private static final String PROMPT_EN =
             "Display an A2UI form without blocking the agent. " +
@@ -35,10 +36,18 @@ public class DisplaySurfaceTool {
             "⚠ 若模板含 a2uiParams 推理参数，请先调用 get_a2ui_template_info 查看 desc 描述，" +
             "基于会诊上下文推理参数值后填入 data。data 键名与 a2uiParams tar 一致（去掉前导 /）。";
 
-    /** 根据语言配置返回提示词 */
+    @Deprecated
     public static String prompt() {
-        return "zh".equals(AgentRTProp.INSTANCE.getLanguage()) ? PROMPT_ZH : PROMPT_EN;
+        return legacyPrompt(PROMPT_EN, PROMPT_ZH);
     }
+
+
+    @Override
+    public ToolInfo info() {
+        return infoFromPrompts(null, PROMPT_EN, PROMPT_ZH);
+    }
+
+
 
     public DisplaySurfaceTool() { INSTANCE = this; }
     public static volatile DisplaySurfaceTool INSTANCE;

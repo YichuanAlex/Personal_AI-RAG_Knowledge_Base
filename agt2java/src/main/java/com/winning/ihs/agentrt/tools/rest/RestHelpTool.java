@@ -1,5 +1,8 @@
 package com.winning.ihs.agentrt.tools.rest;
 
+import com.winning.ihs.agentrt.tools.base.ToolInfo;
+import com.winning.ihs.agentrt.tools.base.ToolScope;
+
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.rest.loader.RestToolService;
 import org.slf4j.Logger;
@@ -8,7 +11,7 @@ import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
 
 /** Rest 操作帮助 — 按需返回 path、参数提示，降低 search 结果 token 消耗 */
-public class RestHelpTool {
+public class RestHelpTool extends RestBridgeTool {
 
     private static final Logger log = LoggerFactory.getLogger(RestHelpTool.class);
 
@@ -26,9 +29,22 @@ public class RestHelpTool {
             "按 tool_key 获取 REST 操作详情：method、path、路径参数、arguments 提示。\n"
                     + "在 tool_search 之后、rest_call 之前参数不清楚时使用。";
 
+    @Deprecated
     public static String prompt() {
-        return AgentRTProp.INSTANCE.isZh() ? PROMPT_ZH : PROMPT_EN;
+        return legacyPrompt(PROMPT_EN, PROMPT_ZH);
     }
+
+
+    @Override
+    public boolean isRegistered(ToolScope scope) {
+        return AgentRTProp.INSTANCE.getRest().isEnabled();
+    }
+
+    @Override
+    public ToolInfo info() {
+        return infoFromPrompts(null, PROMPT_EN, PROMPT_ZH);
+    }
+
 
     @Tool(name = "rest_help", description = "Get REST operation help (path, params, argument hints) by tool_key from tool_search")
     public String restHelp(

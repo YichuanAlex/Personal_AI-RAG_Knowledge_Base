@@ -2,7 +2,7 @@ package com.winning.ihs.agentrt.asset.bundle;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.winning.ihs.agentrt.asset.dgspace.DgSpacePaths;
+import com.winning.ihs.agentrt.asset.space.DgSpacePaths;
 import com.winning.ihs.agentrt.tools.a2ui.A2uiCatalogResolver;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

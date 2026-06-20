@@ -3,7 +3,7 @@ package com.winning.ihs.agentrt.core.shedule;
 import com.winning.ihs.agentrt.asset.avatar.AvatarBundleManager;
 import com.winning.ihs.agentrt.asset.avatar.AvatarCacheManager;
 import com.winning.ihs.agentrt.asset.avatar.AvatarService;
-import com.winning.ihs.agentrt.asset.dgspace.DgspaceService;
+import com.winning.ihs.agentrt.asset.space.DgspaceService;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

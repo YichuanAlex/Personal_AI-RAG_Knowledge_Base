@@ -15,7 +15,12 @@ import java.util.Map;
  * calls a nonexistent or unmapped tool name. It prevents empty/broken responses.
  */
 /** 无效工具回退 — 对应 TS InvalidTool，当模型调用不存在或未映射的工具名时返回错误信息 */
-public class InvalidTool {
+public class InvalidTool extends OtherTool {
+
+    @Override
+    public ToolInfo info() {
+        return tool();
+    }
 
     public InvalidTool() { INSTANCE = this; }
     public static volatile InvalidTool INSTANCE;

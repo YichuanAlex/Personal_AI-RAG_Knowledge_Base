@@ -1,8 +1,8 @@
 package com.winning.ihs.agentrt.base.action;
 
-import com.winning.ihs.agentrt.asset.dgspace.ContentKind;
-import com.winning.ihs.agentrt.asset.dgspace.DgspaceService;
-import com.winning.ihs.agentrt.asset.dgspace.DgspaceService;
+import com.winning.ihs.agentrt.asset.space.ContentKind;
+import com.winning.ihs.agentrt.asset.space.DgspaceService;
+import com.winning.ihs.agentrt.asset.space.DgspaceService;
 import com.winning.ihs.agentrt.base.model.Result;
 import com.winning.ihs.agentrt.base.server.RequestCtx;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;

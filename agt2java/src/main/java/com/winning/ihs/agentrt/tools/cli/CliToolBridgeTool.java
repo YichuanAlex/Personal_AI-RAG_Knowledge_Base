@@ -6,9 +6,8 @@ import com.winning.ihs.agentrt.asset.agent.Agent;
 import com.winning.ihs.agentrt.asset.group.EffectiveAgentResolver;
 import com.winning.ihs.agentrt.asset.agent.AgentInfo;
 import com.winning.ihs.agentrt.asset.policy.AgentResourceAllow;
-import com.winning.ihs.agentrt.core.config.AgentRTProp;
+import com.winning.ihs.agentrt.tools.base.ToolInfo;
 import com.winning.ihs.agentrt.tools.base.ContextHolder;
-import jakarta.annotation.PostConstruct;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.tool.annotation.Tool;
@@ -19,17 +18,10 @@ import java.util.Map;
 /**
  * CLI 工具调用桥 — 搜索模式下通过 tool_key 执行或拉取 --help。
  */
-public class CliToolBridgeTool {
+public class CliToolBridgeTool extends CliBridgeTool {
 
     private static final Logger log = LoggerFactory.getLogger(CliToolBridgeTool.class);
     private static final ObjectMapper JSON = new ObjectMapper();
-
-    public static volatile CliToolBridgeTool INSTANCE;
-
-    @PostConstruct
-    public void init() {
-        INSTANCE = this;
-    }
 
     private static final String PROMPT_EN =
             "Invoke a CLI tool from tool_search results. mode=run executes with JSON arguments; "
@@ -37,9 +29,16 @@ public class CliToolBridgeTool {
     private static final String PROMPT_ZH =
             "调用 tool_search 发现的 CLI 工具。mode=run 传入 arguments 执行；mode=help 拉取 --help 用法。";
 
+    @Deprecated
     public static String prompt() {
-        return "zh".equals(AgentRTProp.INSTANCE.getLanguage()) ? PROMPT_ZH : PROMPT_EN;
+        return legacyPrompt(PROMPT_EN, PROMPT_ZH);
     }
+
+    @Override
+    public ToolInfo info() {
+        return infoFromPrompts(null, PROMPT_EN, PROMPT_ZH);
+    }
+
 
     @Tool(name = "cli_tool", description = "Call a CLI tool by tool_key (from tool_search). mode=run|help.")
     public String cliTool(

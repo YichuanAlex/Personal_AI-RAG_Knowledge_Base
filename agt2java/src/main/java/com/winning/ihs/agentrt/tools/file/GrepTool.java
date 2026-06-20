@@ -28,7 +28,7 @@ import java.util.regex.Pattern;
 /**
  * Text search in files tool — mirrors TS grep.ts behavior.
  */
-public class GrepTool {
+public class GrepTool extends FsTool {
 
     private static final String PROMPT_EN =
             "- Fast content search tool that works with any codebase size\n" +
@@ -50,10 +50,17 @@ public class GrepTool {
             "- 不要假设 shell 搜索命令（如 `rg`）一定已安装；代码搜索优先使用本工具和 Glob\n" +
             "- 当你进行开放式搜索（可能需要多轮 glob 和 grep）时，请使用 Task 工具";
 
-    /** 根据语言配置返回提示词 */
+    @Deprecated
     public static String prompt() {
-        return "zh".equals(AgentRTProp.INSTANCE.getLanguage()) ? PROMPT_ZH : PROMPT_EN;
+        return legacyPrompt(PROMPT_EN, PROMPT_ZH);
     }
+
+
+    @Override
+    public ToolInfo info() {
+        return define();
+    }
+
 
     private static final int RESULT_LIMIT = 100;
     private static final int MAX_LINE_LENGTH = 2000;

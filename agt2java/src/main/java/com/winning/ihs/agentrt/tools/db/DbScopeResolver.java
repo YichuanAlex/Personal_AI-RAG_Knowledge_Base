@@ -1,12 +1,12 @@
 package com.winning.ihs.agentrt.tools.db;
 
 import com.winning.ihs.agentrt.base.server.RequestCtx;
-import com.winning.ihs.agentrt.asset.dgspace.DgspaceService;
+import com.winning.ihs.agentrt.asset.space.DgspaceService;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.config.DatasourceConfig;
-import com.winning.ihs.agentrt.asset.dgspace.DgSpacePaths;
-import com.winning.ihs.agentrt.asset.dgspace.WorkspaceRef;
-import com.winning.ihs.agentrt.asset.dgspace.UserCodeResolver;
+import com.winning.ihs.agentrt.asset.space.DgSpacePaths;
+import com.winning.ihs.agentrt.asset.space.WorkspaceRef;
+import com.winning.ihs.agentrt.asset.space.UserCodeResolver;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 

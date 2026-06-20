@@ -4,6 +4,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.winning.ihs.agentrt.base.utils.GlobalBus;
 import com.winning.ihs.agentrt.asset.agent.AgentInfo;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
+import com.winning.ihs.agentrt.tools.base.AbstractAgentTool;
+import com.winning.ihs.agentrt.tools.base.AgentToolSupport;
 import com.winning.ihs.agentrt.core.config.McpConfig;
 import com.winning.ihs.agentrt.mcp.server.BuiltinMcpToolBridge;
 import io.modelcontextprotocol.client.McpSyncClient;
@@ -227,12 +229,20 @@ public class McpClientService {
         return store.countToolsForServers(serverNames);
     }
 
+    public List<AbstractAgentTool> getAgentToolsForServers(Collection<String> serverNames) {
+        return AgentToolSupport.fromCallbacks(store.getToolCallbacksForServers(serverNames));
+    }
+
     public List<org.springframework.ai.tool.ToolCallback> getToolCallbacksForServers(Collection<String> serverNames) {
-        return store.getToolCallbacksForServers(serverNames);
+        return getAgentToolsForServers(serverNames).stream().map(AbstractAgentTool::toCallback).toList();
+    }
+
+    public List<AbstractAgentTool> getAgentTools() {
+        return AgentToolSupport.fromCallbacks(store.getToolCallbacks());
     }
 
     public List<org.springframework.ai.tool.ToolCallback> getToolCallbacks() {
-        return store.getToolCallbacks();
+        return getAgentTools().stream().map(AbstractAgentTool::toCallback).toList();
     }
 
     public void handleRuntimeDisconnect(String name, Exception e) {

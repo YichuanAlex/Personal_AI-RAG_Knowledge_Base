@@ -141,9 +141,9 @@ public class AvatarInfo extends AgentInfo {
 
     /** 当前请求是否绑定数字分身 workspace（分身不使用记忆系统）。 */
     public static boolean isAvatarSession() {
-        com.winning.ihs.agentrt.asset.dgspace.WorkspaceRef ref =
+        com.winning.ihs.agentrt.asset.space.WorkspaceRef ref =
                 com.winning.ihs.agentrt.base.server.RequestCtx.currentDgSpaceRef();
-        return ref != null && ref.type() == com.winning.ihs.agentrt.asset.dgspace.WorkspaceRef.SpaceType.AVATAR;
+        return ref != null && ref.type() == com.winning.ihs.agentrt.asset.space.WorkspaceRef.SpaceType.AVATAR;
     }
 
     /** 将分身字段写回 {@code options.__avatar}，保持与历史 JSON 结构兼容。 */

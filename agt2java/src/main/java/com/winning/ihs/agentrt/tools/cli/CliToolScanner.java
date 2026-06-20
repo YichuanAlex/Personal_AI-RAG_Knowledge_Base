@@ -1,6 +1,6 @@
 package com.winning.ihs.agentrt.tools.cli;
 
-import com.winning.ihs.agentrt.asset.dgspace.DgSpacePaths;
+import com.winning.ihs.agentrt.asset.space.DgSpacePaths;
 import com.winning.ihs.agentrt.asset.bundle.BundleRef;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

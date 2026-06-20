@@ -17,7 +17,7 @@ import java.util.Map;
 /**
  * Apply patch tool — mirrors TS agent/tools/fs/ApplyPatchTool.ts 1:1.
  */
-public class ApplyPatchTool {
+public class ApplyPatchTool extends FsTool {
 
     private static final String PROMPT_EN =
             "Use the `apply_patch` tool to edit files. Your patch language is a stripped-down, file-oriented diff format designed to be easy to parse and safe to apply.\n\n" +
@@ -47,10 +47,17 @@ public class ApplyPatchTool {
             "- 必须包含标题以说明你的操作意图（Add/Delete/Update）\n" +
             "- 即使创建新文件，也必须用 `+` 前缀标记新行";
 
-    /** 根据语言配置返回提示词 */
+    @Deprecated
     public static String prompt() {
-        return "zh".equals(AgentRTProp.INSTANCE.getLanguage()) ? PROMPT_ZH : PROMPT_EN;
+        return legacyPrompt(PROMPT_EN, PROMPT_ZH);
     }
+
+
+    @Override
+    public ToolInfo info() {
+        return infoFromPrompts(null, PROMPT_EN, PROMPT_ZH);
+    }
+
 
     public ApplyPatchTool() { INSTANCE = this; }
     public static volatile ApplyPatchTool INSTANCE;

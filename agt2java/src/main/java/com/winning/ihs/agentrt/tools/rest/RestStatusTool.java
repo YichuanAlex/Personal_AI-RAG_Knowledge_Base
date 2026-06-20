@@ -1,5 +1,8 @@
 package com.winning.ihs.agentrt.tools.rest;
 
+import com.winning.ihs.agentrt.tools.base.ToolInfo;
+import com.winning.ihs.agentrt.tools.base.ToolScope;
+
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.rest.loader.RestToolService;
 import com.winning.ihs.agentrt.rest.sync.RestCatalogSyncService;
@@ -12,7 +15,7 @@ import java.util.List;
 import java.util.Map;
 
 /** Rest 状态查询 — Catalog 分区数、可调用 endpoint、已索引操作数 */
-public class RestStatusTool {
+public class RestStatusTool extends RestBridgeTool {
 
     private static final Logger log = LoggerFactory.getLogger(RestStatusTool.class);
 
@@ -30,9 +33,22 @@ public class RestStatusTool {
             "获取 Akso REST Catalog 状态：分区数、可调用 endpoint、已索引操作数及搜索模式阈值。\n"
                     + "当用户询问可用微服务、REST 接口覆盖或 Rest 工具模式时使用。";
 
+    @Deprecated
     public static String prompt() {
-        return "zh".equals(AgentRTProp.INSTANCE.getLanguage()) ? PROMPT_ZH : PROMPT_EN;
+        return legacyPrompt(PROMPT_EN, PROMPT_ZH);
     }
+
+
+    @Override
+    public boolean isRegistered(ToolScope scope) {
+        return AgentRTProp.INSTANCE.getRest().isEnabled();
+    }
+
+    @Override
+    public ToolInfo info() {
+        return infoFromPrompts(null, PROMPT_EN, PROMPT_ZH);
+    }
+
 
     @Tool(name = "rest_status", description = "Get REST catalog status: partitions, callable endpoints, indexed operations")
     public Map<String, Object> restStatus() {

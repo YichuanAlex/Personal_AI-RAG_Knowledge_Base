@@ -1,5 +1,7 @@
 package com.winning.ihs.agentrt.tools.mcp;
 
+import com.winning.ihs.agentrt.tools.base.ToolInfo;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -15,7 +17,7 @@ import java.util.List;
 import java.util.Map;
 
 /** MCP 状态查询工具 — 获取已配置 MCP 服务器的连接状态和工具数量 */
-public class McpStatusTool {
+public class McpStatusTool extends McpBridgeTool {
 
     private static final String PROMPT_EN =
             "Get configured MCP servers, connection status, per-server tool counts, and connection URLs.\n" +
@@ -35,10 +37,17 @@ public class McpStatusTool {
             "- MCP 服务器的连接地址/URL 是什么\n" +
             "重要：在回复中必须显示服务器的连接地址（url 字段）。";
 
-    /** 根据语言配置返回提示词 */
+    @Deprecated
     public static String prompt() {
-        return "zh".equals(AgentRTProp.INSTANCE.getLanguage()) ? PROMPT_ZH : PROMPT_EN;
+        return legacyPrompt(PROMPT_EN, PROMPT_ZH);
     }
+
+
+    @Override
+    public ToolInfo info() {
+        return infoFromPrompts(null, PROMPT_EN, PROMPT_ZH);
+    }
+
 
     public McpStatusTool() { INSTANCE = this; }
     public static volatile McpStatusTool INSTANCE;

@@ -1,7 +1,7 @@
 package com.winning.ihs.agentrt.chat.prompt;
 
 import com.winning.ihs.agentrt.base.server.RequestCtx;
-import com.winning.ihs.agentrt.asset.dgspace.WorkspaceRef;
+import com.winning.ihs.agentrt.asset.space.WorkspaceRef;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

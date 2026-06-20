@@ -1,5 +1,7 @@
 package com.winning.ihs.agentrt.tools.mcp;
 
+import com.winning.ihs.agentrt.tools.base.ToolInfo;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -21,7 +23,7 @@ import java.util.Map;
  * MCP 工具调用桥 — 搜索模式下 LLM 通过此工具真正调用 MCP 工具。
  * 工具列表中不含具体 MCP 函数（搜索模式下走 tool_search → mcp_call）。
  */
-public class McpCallBridgeTool {
+public class McpCallBridgeTool extends McpBridgeTool {
 
     private static final Logger log = LoggerFactory.getLogger(McpCallBridgeTool.class);
     private static final ObjectMapper JSON = new ObjectMapper();
@@ -41,9 +43,16 @@ public class McpCallBridgeTool {
             "调用通过 tool_search 发现的 MCP 工具。传入 tool_key 和 arguments 来实际执行。\n"
                     + "流程：tool_search → mcp_help(同一 tool_key) → mcp_call；未先 mcp_help 将被拒绝。";
 
+    @Deprecated
     public static String prompt() {
-        return "zh".equals(AgentRTProp.INSTANCE.getLanguage()) ? PROMPT_ZH : PROMPT_EN;
+        return legacyPrompt(PROMPT_EN, PROMPT_ZH);
     }
+
+    @Override
+    public ToolInfo info() {
+        return infoFromPrompts(null, PROMPT_EN, PROMPT_ZH);
+    }
+
 
     @Tool(name = "mcp_call", description = "Call an MCP tool by its key (discovered via tool_search). Pass the tool_key and a JSON arguments string.")
     public String mcpCall(

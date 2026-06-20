@@ -1,7 +1,7 @@
 package com.winning.ihs.agentrt.rest.loader;
 
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
-import com.winning.ihs.agentrt.asset.dgspace.DgSpacePaths;
+import com.winning.ihs.agentrt.asset.space.DgSpacePaths;
 
 import java.nio.file.Files;
 import java.nio.file.Path;

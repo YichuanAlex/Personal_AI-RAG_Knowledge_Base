@@ -1,8 +1,8 @@
 package com.winning.ihs.agentrt.base.action;
 
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
-import com.winning.ihs.agentrt.asset.dgspace.DgspaceService;
-import com.winning.ihs.agentrt.asset.dgspace.DgSpacePaths;
+import com.winning.ihs.agentrt.asset.space.DgspaceService;
+import com.winning.ihs.agentrt.asset.space.DgSpacePaths;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.core.io.FileSystemResource;

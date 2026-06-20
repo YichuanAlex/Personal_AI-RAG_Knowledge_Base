@@ -1,5 +1,8 @@
 package com.winning.ihs.agentrt.tools.rest;
 
+import com.winning.ihs.agentrt.tools.base.ToolInfo;
+import com.winning.ihs.agentrt.tools.base.ToolScope;
+
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.rest.loader.RestToolService;
 import com.winning.ihs.agentrt.rest.loader.SessionRestAuthGate;
@@ -13,7 +16,7 @@ import java.util.List;
 import java.util.Map;
 
 /** 按 REST 分区列举接口 — 配合 {@code <rest_inventory>} 使用。 */
-public class RestListToolsTool {
+public class RestListToolsTool extends RestBridgeTool {
 
     private static final Logger log = LoggerFactory.getLogger(RestListToolsTool.class);
 
@@ -33,9 +36,22 @@ public class RestListToolsTool {
                     + "当用户问某分区有多少 REST 接口、要列出 tool_key/接口名时使用。\n"
                     + "参数：partition（必填）、page（可选，默认 1）、page_size（可选，默认 50，最大 100）。";
 
+    @Deprecated
     public static String prompt() {
-        return AgentRTProp.INSTANCE.isZh() ? PROMPT_ZH : PROMPT_EN;
+        return legacyPrompt(PROMPT_EN, PROMPT_ZH);
     }
+
+
+    @Override
+    public boolean isRegistered(ToolScope scope) {
+        return AgentRTProp.INSTANCE.getRest().isEnabled();
+    }
+
+    @Override
+    public ToolInfo info() {
+        return infoFromPrompts(null, PROMPT_EN, PROMPT_ZH);
+    }
+
 
     @Tool(name = "rest_list_tools", description = "List REST operations for one partition, paginated")
     public Map<String, Object> restListTools(

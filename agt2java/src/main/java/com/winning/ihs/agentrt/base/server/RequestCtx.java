@@ -1,6 +1,6 @@
 package com.winning.ihs.agentrt.base.server;
 
-import com.winning.ihs.agentrt.asset.dgspace.WorkspaceRef;
+import com.winning.ihs.agentrt.asset.space.WorkspaceRef;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 

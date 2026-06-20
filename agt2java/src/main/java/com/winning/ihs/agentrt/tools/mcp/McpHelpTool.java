@@ -1,5 +1,7 @@
 package com.winning.ihs.agentrt.tools.mcp;
 
+import com.winning.ihs.agentrt.tools.base.ToolInfo;
+
 import com.winning.ihs.agentrt.chat.tools.McpAgentScope;
 import com.winning.ihs.agentrt.asset.agent.AgentInfo;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
@@ -11,15 +13,9 @@ import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
 
 /** MCP 工具帮助 — 按需返回 inputSchema、required、exampleArguments */
-public class McpHelpTool {
+public class McpHelpTool extends McpBridgeTool {
 
     private static final Logger log = LoggerFactory.getLogger(McpHelpTool.class);
-
-    public static volatile McpHelpTool INSTANCE;
-
-    public McpHelpTool() {
-        INSTANCE = this;
-    }
 
     private static final String PROMPT_EN =
             "Get detailed help for an MCP tool by tool_key: description, inputSchema, required fields, exampleArguments.\n"
@@ -29,9 +25,16 @@ public class McpHelpTool {
             "按 tool_key 获取 MCP 工具详情：description、inputSchema、必填项、exampleArguments。\n"
                     + "mcp_call 前必须先对同一 tool_key 调用本工具（tool_search → mcp_help → mcp_call）。";
 
+    @Deprecated
     public static String prompt() {
-        return AgentRTProp.INSTANCE.isZh() ? PROMPT_ZH : PROMPT_EN;
+        return legacyPrompt(PROMPT_EN, PROMPT_ZH);
     }
+
+    @Override
+    public ToolInfo info() {
+        return infoFromPrompts(null, PROMPT_EN, PROMPT_ZH);
+    }
+
 
     @Tool(name = "mcp_help", description = "Get MCP tool help (inputSchema, required, exampleArguments) by tool_key from tool_search")
     public String mcpHelp(

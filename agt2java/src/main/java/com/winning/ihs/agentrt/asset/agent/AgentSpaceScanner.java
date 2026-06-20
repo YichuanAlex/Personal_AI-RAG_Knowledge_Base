@@ -1,6 +1,6 @@
 package com.winning.ihs.agentrt.asset.agent;
 
-import com.winning.ihs.agentrt.asset.dgspace.DgSpacePaths;
+import com.winning.ihs.agentrt.asset.space.DgSpacePaths;
 
 import java.io.IOException;
 import java.nio.file.Files;

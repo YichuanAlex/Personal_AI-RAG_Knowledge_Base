@@ -1,5 +1,7 @@
 package com.winning.ihs.agentrt.tools.net;
 
+import com.winning.ihs.agentrt.tools.base.ToolInfo;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -18,7 +20,7 @@ import java.util.Map;
 /**
  * 网页搜索工具 — 1:1 镜像 TS agent/tools/net/WebSearchTool.ts。
  */
-public class WebSearchTool {
+public class WebSearchTool extends NetBaseTool {
 
     private static final String PROMPT_EN =
             "- Search the web using Exa AI - performs real-time web searches and can scrape content from specific URLs\n" +
@@ -44,10 +46,17 @@ public class WebSearchTool {
             "  - 可配置上下文长度，优化 LLM 集成\n" +
             "  - 支持域名过滤和高级搜索选项";
 
-    /** 根据语言配置返回提示词 */
+    @Deprecated
     public static String prompt() {
-        return "zh".equals(AgentRTProp.INSTANCE.getLanguage()) ? PROMPT_ZH : PROMPT_EN;
+        return legacyPrompt(PROMPT_EN, PROMPT_ZH);
     }
+
+
+    @Override
+    public ToolInfo info() {
+        return infoFromPrompts(null, PROMPT_EN, PROMPT_ZH);
+    }
+
 
     public WebSearchTool() { INSTANCE = this; }
     public static volatile WebSearchTool INSTANCE;

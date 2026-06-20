@@ -8,6 +8,8 @@ import com.winning.ihs.agentrt.asset.agent.AgentInfo;
 import com.winning.ihs.agentrt.asset.policy.AgentResourceAllow;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.rest.loader.RestToolService;
+import com.winning.ihs.agentrt.tools.base.ToolInfo;
+import com.winning.ihs.agentrt.tools.base.ToolScope;
 import com.winning.ihs.agentrt.tools.base.ContextHolder;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -17,7 +19,7 @@ import org.springframework.ai.tool.annotation.ToolParam;
 import java.util.Map;
 
 /** Rest 调用桥 — 搜索模式下通过 tool_key 执行 HTTP REST 操作 */
-public class RestCallBridgeTool {
+public class RestCallBridgeTool extends RestBridgeTool {
 
     private static final Logger log = LoggerFactory.getLogger(RestCallBridgeTool.class);
     private static final ObjectMapper JSON = new ObjectMapper();
@@ -40,9 +42,22 @@ public class RestCallBridgeTool {
                     + "arguments 按 Swagger 参数位置分流：path 替换路径，query 进查询串，header 进请求头，"
                     + "body/inputDTO 作为请求体。不清楚时先用 rest_help 查看 exampleArguments。";
 
+    @Deprecated
     public static String prompt() {
-        return "zh".equals(AgentRTProp.INSTANCE.getLanguage()) ? PROMPT_ZH : PROMPT_EN;
+        return legacyPrompt(PROMPT_EN, PROMPT_ZH);
     }
+
+
+    @Override
+    public boolean isRegistered(ToolScope scope) {
+        return AgentRTProp.INSTANCE.getRest().isEnabled();
+    }
+
+    @Override
+    public ToolInfo info() {
+        return infoFromPrompts(null, PROMPT_EN, PROMPT_ZH);
+    }
+
 
     @Tool(name = "rest_call", description = "Call a REST operation by tool_key (from tool_search) with JSON arguments routed by param in (path/query/header/body)")
     public String restCall(

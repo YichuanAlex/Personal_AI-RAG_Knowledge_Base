@@ -1,5 +1,8 @@
 package com.winning.ihs.agentrt.tools.db;
 
+import com.winning.ihs.agentrt.tools.base.ToolInfo;
+import com.winning.ihs.agentrt.tools.base.ToolScope;
+
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.config.DatasourceConfig;
 import org.springframework.ai.tool.annotation.Tool;
@@ -11,7 +14,7 @@ import java.util.List;
 import java.util.Map;
 
 /** Schema 发现层 — 域/表索引与跨域搜表 */
-public class DbSchemaTool {
+public class DbSchemaTool extends DbTool {
 
     public static final String TOOL_ID = "db_schema";
     public static volatile DbSchemaTool INSTANCE;
@@ -33,9 +36,22 @@ public class DbSchemaTool {
         INSTANCE = this;
     }
 
+    @Deprecated
     public static String prompt() {
-        return DbToolSupport.isZh() ? PROMPT_ZH : PROMPT_EN;
+        return legacyPrompt(PROMPT_EN, PROMPT_ZH);
     }
+
+
+    @Override
+    public boolean isRegistered(ToolScope scope) {
+        return DbSchemaTool.hasSchemaCatalog();
+    }
+
+    @Override
+    public ToolInfo info() {
+        return infoFromPrompts(null, PROMPT_EN, PROMPT_ZH);
+    }
+
 
     public static boolean hasSchemaCatalog() {
         if (!DbQueryTool.hasConfig()) {
