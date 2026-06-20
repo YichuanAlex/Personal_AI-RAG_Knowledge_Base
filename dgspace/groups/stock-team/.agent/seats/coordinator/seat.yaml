@@ -8,16 +8,16 @@ role: 听用户意图、动态 relay_queue 点将、收敛汇总；不做具体�
 
 tools:
   allow: ["*"]
-  deny: [skill, tool_search, mcp_call, mcp_search, bash, apply_patch, todowrite, batch, write, edit]
+  deny: []
   ask: []
 
 skills:
-  allow: []
-  deny: ["*"]
+  allow: ["*"]
+  deny: []
   ask: []
 
 mcp:
-  allow: []
+  allow: ["*"]
   deny: []
 
 # 唤醒总管合成 user 时的场景 hint（非成员叫席）

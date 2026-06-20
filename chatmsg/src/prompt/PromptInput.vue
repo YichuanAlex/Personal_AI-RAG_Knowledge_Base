@@ -37,9 +37,13 @@ const props = defineProps<{
    */
   inlinePopupSlot?: Component
   /** 群组成员列表（@ mention popover，v0.6 P2） */
-  members?: Array<{ id: string; displayName: string }>
+  members?: Array<{ id: string; displayName: string; avatarUrl?: string }>
   /** 内联触发返回 `{ submitPrompt }` 时调用，与 SessionMainColumn 快捷按钮同源提交 */
   onInlineSubmitPrompt?: (payload: InlineTriggerSubmitResult) => void
+  /** composer 内容变化（含 @ chip 增删） */
+  onComposerChange?: () => void
+  /** 点击 @成员 chip 切换技能/连接器焦点 */
+  onGroupMemberChipClick?: (seatId: string) => void
 }>()
 
 const root = ref<HTMLDivElement | null>(null)
@@ -253,7 +257,19 @@ function focus(): void {
 
 function onClick(e: MouseEvent): void {
   const target = e.target as HTMLElement | null
-  if (!target?.closest("[data-skill-remove]")) return
+  if (!target) return
+
+  const memberChip = target.closest(CHATMSG_GROUP_MEMBER_CHIP_SEL)
+  if (memberChip instanceof HTMLElement) {
+    const seatId = memberChip.getAttribute("data-seat-id")?.trim()
+    if (seatId) {
+      e.preventDefault()
+      props.onGroupMemberChipClick?.(seatId)
+    }
+    return
+  }
+
+  if (!target.closest("[data-skill-remove]")) return
   const chip = target.closest("[data-chatmsg-skill-chip]")
   if (chip instanceof HTMLElement) {
     e.preventDefault()
@@ -428,14 +444,8 @@ function dedupeTriggersByPrefix(list: InlineTriggerSpec[]): InlineTriggerSpec[] 
   })
 }
 
-function hasGroupMemberChipInComposer(): boolean {
-  return Boolean(root.value?.querySelector(CHATMSG_GROUP_MEMBER_CHIP_SEL))
-}
-
 function triggersForInlineScan(): InlineTriggerSpec[] {
-  const list = sortedTriggers.value
-  if (!hasGroupMemberChipInComposer()) return list
-  return list.filter((t) => t.id !== "group-member-mention")
+  return sortedTriggers.value
 }
 
 function resolveInlineUi(): void {
@@ -526,6 +536,7 @@ function onPaste(e: ClipboardEvent) {
 
 function onInput() {
   resolveInlineUi()
+  props.onComposerChange?.()
 }
 
 const triggerActive = computed(() => activeTriggerCtx.value !== null)
@@ -604,22 +615,16 @@ function onKeydown(e: KeyboardEvent) {
   }
 
   if (triggerActive.value) {
-    const triggerId = activeTriggerCtx.value?.triggerId
-    if (
-      e.key === "Enter"
-      && triggerId === "group-member-mention"
-      && hasGroupMemberChipInComposer()
-    ) {
-      clearInlineUi()
-    } else if (e.key === "Enter" || e.key === "Tab") {
-      if (e.key === "Enter") {
-        if (blockEnterSubmitForIme(e)) return
-        e.preventDefault()
-      }
+    if (e.key === "Enter" || e.key === "Tab") {
+      if (e.key === "Enter" && blockEnterSubmitForIme(e)) return
+      e.preventDefault()
+      e.stopPropagation()
       return
-    } else if (e.key === "Escape") {
+    }
+    if (e.key === "Escape") {
       clearInlineUi()
       e.preventDefault()
+      e.stopPropagation()
       return
     }
   }
@@ -739,6 +744,13 @@ function onKeydown(e: KeyboardEvent) {
   color: var(--w3-color-primary, #2f6bff);
   font-weight: 500;
   user-select: none;
+  cursor: pointer;
+  transition: background 0.15s, box-shadow 0.15s;
+}
+
+.prompt-input :deep(.prompt-group-member-chip[data-chatmsg-group-member-focus="true"]) {
+  background: color-mix(in srgb, var(--w3-color-primary, #2f6bff) 22%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--w3-color-primary, #2f6bff) 45%, transparent);
 }
 
 .prompt-input :deep(.prompt-skill-chip-inline__remove:hover) {

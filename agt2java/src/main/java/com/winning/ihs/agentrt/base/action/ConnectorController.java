@@ -2,7 +2,7 @@ package com.winning.ihs.agentrt.base.action;
 
 import com.winning.ihs.agentrt.base.model.Result;
 import com.winning.ihs.agentrt.base.server.RequestCtx;
-import com.winning.ihs.agentrt.asset.agent.Agent;
+import com.winning.ihs.agentrt.asset.agent.AgentInfo;
 import com.winning.ihs.agentrt.asset.group.EffectiveAgentResolver;
 import com.winning.ihs.agentrt.asset.agent.AgentInfo;
 import com.winning.ihs.agentrt.core.connector.ConnectorService;
@@ -33,10 +33,10 @@ public class ConnectorController {
         if (sessionId != null && !sessionId.isBlank()) {
             RequestCtx.setCurrent(sessionId, RequestCtx.currentUserId(), RequestCtx.currentProviderId());
         }
-        Agent runtime = EffectiveAgentResolver.resolveRuntime(agent);
-        if (runtime == null) {
+        AgentInfo effective = EffectiveAgentResolver.resolveEffectiveAgent(sessionId, agent);
+        if (effective == null) {
             return Result.error(400, "Agent '" + agent + "' not found");
         }
-        return Result.success(ConnectorService.listForAgent(runtime.info(), sessionId));
+        return Result.success(ConnectorService.listForAgent(effective, sessionId));
     }
 }

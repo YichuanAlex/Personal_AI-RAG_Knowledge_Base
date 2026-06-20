@@ -1,15 +1,43 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue"
+import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue"
 import type { InlinePopupSlotProps } from "./inline-trigger.types"
 import { insertGroupMemberChip } from "./group-member-chip"
+import { speakerAvatarFallbackStyle } from "../session/speakerAvatarStyle"
+import {
+  caretRectToAnchor,
+  getComposerCaretRect,
+  layoutMentionPopupAboveCaret,
+  type CaretAnchorPoint,
+} from "./composerCaretGeometry"
+
+export type GroupMemberMentionOption = {
+  id: string
+  displayName: string
+  avatarUrl?: string
+}
 
 const props = defineProps<
   InlinePopupSlotProps & {
-    members?: Array<{ id: string; displayName: string }>
+    members?: GroupMemberMentionOption[]
   }
 >()
 
 const activeIndex = ref(0)
+const popupScrollRef = ref<HTMLElement | null>(null)
+const showScrollbar = ref(false)
+let scrollHideTimer = 0
+
+function revealScrollbar() {
+  showScrollbar.value = true
+  clearTimeout(scrollHideTimer)
+  scrollHideTimer = window.setTimeout(() => {
+    showScrollbar.value = false
+  }, 900)
+}
+
+function onPopupScroll() {
+  revealScrollbar()
+}
 
 const members = computed(() => props.members ?? [])
 
@@ -30,7 +58,7 @@ watch(
   },
 )
 
-function pick(member: { id: string; displayName: string }) {
+function pick(member: GroupMemberMentionOption) {
   const ctx = props.triggerContext
   if (!ctx || ctx.triggerId !== "group-member-mention") return
   if (!props.inputEl) return
@@ -41,23 +69,31 @@ function pick(member: { id: string; displayName: string }) {
     member.id,
     member.displayName,
   )
-  props.inputApi.dismissInlineTrigger()
+  // 延迟关闭，避免 Enter 冒泡到输入框时被误判为「发送」
+  void nextTick(() => props.inputApi.dismissInlineTrigger())
+}
+
+function consumeKey(e: KeyboardEvent) {
+  e.preventDefault()
+  e.stopPropagation()
 }
 
 function onDocKeydown(e: KeyboardEvent) {
   if (!props.active || props.triggerId !== "group-member-mention") return
   const n = filtered.value.length
-  if (n <= 0) return
-  if (e.key === "ArrowDown") {
-    e.preventDefault()
+  if (e.key === "ArrowDown" && n > 0) {
+    consumeKey(e)
     activeIndex.value = (activeIndex.value + 1) % n
-  } else if (e.key === "ArrowUp") {
-    e.preventDefault()
+    revealScrollbar()
+  } else if (e.key === "ArrowUp" && n > 0) {
+    consumeKey(e)
     activeIndex.value = (activeIndex.value - 1 + n) % n
+    revealScrollbar()
   } else if (e.key === "Enter" || e.key === "Tab") {
-    e.preventDefault()
-    pick(filtered.value[activeIndex.value] ?? filtered.value[0])
+    consumeKey(e)
+    if (n > 0) pick(filtered.value[activeIndex.value] ?? filtered.value[0])
   } else if (e.key === "Escape") {
+    consumeKey(e)
     props.inputApi.dismissInlineTrigger()
   }
 }
@@ -66,28 +102,120 @@ watch(
   () => props.active && props.triggerId === "group-member-mention",
   (on) => {
     if (on) document.addEventListener("keydown", onDocKeydown, true)
-    else document.removeEventListener("keydown", onDocKeydown, true)
+    else {
+      document.removeEventListener("keydown", onDocKeydown, true)
+      showScrollbar.value = false
+      clearTimeout(scrollHideTimer)
+    }
+  },
+)
+
+function memberInitial(name: string): string {
+  const t = name.trim()
+  return t ? t.charAt(0) : "?"
+}
+
+const caretAnchor = ref<CaretAnchorPoint | null>(null)
+let repositionRaf = 0
+let scrollInputEl: HTMLDivElement | null = null
+
+function updateCaretAnchor() {
+  const el = props.inputEl
+  if (!el || !props.active || props.triggerId !== "group-member-mention") {
+    caretAnchor.value = null
+    return
+  }
+  const rect = getComposerCaretRect(el, props.triggerContext?.caretOffset)
+  caretAnchor.value = rect ? caretRectToAnchor(rect) : null
+}
+
+function scheduleCaretAnchorUpdate() {
+  cancelAnimationFrame(repositionRaf)
+  repositionRaf = requestAnimationFrame(updateCaretAnchor)
+}
+
+watch(
+  () =>
+    [
+      props.active,
+      props.triggerId,
+      props.triggerContext?.caretOffset,
+      props.triggerContext?.query,
+      props.inputEl,
+    ] as const,
+  () => {
+    if (props.active && props.triggerId === "group-member-mention") {
+      scheduleCaretAnchorUpdate()
+    }
+  },
+  { immediate: true },
+)
+
+watch(
+  () => props.active && props.triggerId === "group-member-mention",
+  (on) => {
+    if (on) {
+      scrollInputEl = props.inputEl
+      window.addEventListener("scroll", scheduleCaretAnchorUpdate, true)
+      window.addEventListener("resize", scheduleCaretAnchorUpdate)
+      document.addEventListener("selectionchange", scheduleCaretAnchorUpdate)
+      scrollInputEl?.addEventListener("scroll", scheduleCaretAnchorUpdate)
+      scrollInputEl?.addEventListener("input", scheduleCaretAnchorUpdate)
+      void nextTick(updateCaretAnchor)
+    } else {
+      window.removeEventListener("scroll", scheduleCaretAnchorUpdate, true)
+      window.removeEventListener("resize", scheduleCaretAnchorUpdate)
+      document.removeEventListener("selectionchange", scheduleCaretAnchorUpdate)
+      scrollInputEl?.removeEventListener("scroll", scheduleCaretAnchorUpdate)
+      scrollInputEl?.removeEventListener("input", scheduleCaretAnchorUpdate)
+      scrollInputEl = null
+      caretAnchor.value = null
+    }
   },
 )
 
 onBeforeUnmount(() => {
   document.removeEventListener("keydown", onDocKeydown, true)
+  cancelAnimationFrame(repositionRaf)
+  clearTimeout(scrollHideTimer)
+  window.removeEventListener("scroll", scheduleCaretAnchorUpdate, true)
+  window.removeEventListener("resize", scheduleCaretAnchorUpdate)
+  document.removeEventListener("selectionchange", scheduleCaretAnchorUpdate)
+  scrollInputEl?.removeEventListener("scroll", scheduleCaretAnchorUpdate)
+  scrollInputEl?.removeEventListener("input", scheduleCaretAnchorUpdate)
+})
+
+const popupLayout = computed(() => {
+  const anchor = caretAnchor.value
+  if (!anchor) {
+    return { popup: { display: "none" }, beak: {} }
+  }
+  return layoutMentionPopupAboveCaret(anchor)
+})
+
+const popupStyle = computed(() => popupLayout.value.popup)
+const beakStyle = computed(() => popupLayout.value.beak)
+
+watch(activeIndex, () => {
+  void nextTick(() => {
+    popupScrollRef.value
+      ?.querySelector<HTMLElement>(".group-member-mention-popup__item--active")
+      ?.scrollIntoView({ block: "nearest" })
+  })
 })
 </script>
 
 <template>
   <Teleport v-if="active && triggerId === 'group-member-mention' && inputEl" to="body">
     <div
+      ref="popupScrollRef"
       class="group-member-mention-popup"
+      :class="{ 'group-member-mention-popup--scrolling': showScrollbar }"
       data-chatmsg-inline-ui
-      :style="{
-        position: 'fixed',
-        left: `${inputEl.getBoundingClientRect().left}px`,
-        bottom: `${window.innerHeight - inputEl.getBoundingClientRect().top + 6}px`,
-        minWidth: `${Math.max(inputEl.getBoundingClientRect().width, 200)}px`,
-      }"
+      :style="popupStyle"
+      @scroll="onPopupScroll"
+      @wheel="revealScrollbar"
     >
-      <div class="group-member-mention-popup__title">选择群组成员</div>
       <ul v-if="filtered.length" class="group-member-mention-popup__list">
         <li
           v-for="(m, i) in filtered"
@@ -97,11 +225,26 @@ onBeforeUnmount(() => {
           @mousedown.prevent="pick(m)"
           @mouseenter="activeIndex = i"
         >
+          <span class="group-member-mention-popup__avatar-wrap">
+            <img
+              v-if="m.avatarUrl"
+              class="group-member-mention-popup__avatar"
+              :src="m.avatarUrl"
+              :alt="m.displayName"
+            />
+            <span
+              v-else
+              class="group-member-mention-popup__avatar group-member-mention-popup__avatar--fallback"
+              :style="speakerAvatarFallbackStyle(m.id)"
+            >
+              {{ memberInitial(m.displayName) }}
+            </span>
+          </span>
           <span class="group-member-mention-popup__name">{{ m.displayName }}</span>
-          <span class="group-member-mention-popup__id">{{ m.id }}</span>
         </li>
       </ul>
       <p v-else class="group-member-mention-popup__empty">无匹配成员</p>
+      <span class="group-member-mention-popup__beak" aria-hidden="true" :style="beakStyle" />
     </div>
   </Teleport>
 </template>
@@ -112,50 +255,109 @@ onBeforeUnmount(() => {
   max-height: 240px;
   overflow-y: auto;
   border-radius: 8px;
-  border: 1px solid var(--border-weak, #e5e7eb);
-  background: var(--surface-strong, #fff);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
-  font-size: 13px;
+  background: #fff;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.12);
+  font-size: 16px;
+  position: relative;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 
-.group-member-mention-popup__title {
-  padding: 8px 12px 4px;
-  font-weight: 600;
-  color: var(--text-weak, #666);
+.group-member-mention-popup::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
+.group-member-mention-popup--scrolling {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 0, 0, 0.22) transparent;
+}
+
+.group-member-mention-popup--scrolling::-webkit-scrollbar {
+  width: 4px;
+}
+
+.group-member-mention-popup--scrolling::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.group-member-mention-popup--scrolling::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.22);
+  border-radius: 999px;
+}
+
+.group-member-mention-popup--scrolling::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 0, 0, 0.32);
 }
 
 .group-member-mention-popup__list {
   margin: 0;
-  padding: 4px 0 8px;
+  padding: 4px 0;
   list-style: none;
 }
 
 .group-member-mention-popup__item {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 6px 12px;
+  gap: 12px;
+  padding: 10px 16px;
   cursor: pointer;
+  transition: background 0.12s ease;
 }
 
 .group-member-mention-popup__item:hover,
 .group-member-mention-popup__item--active {
-  background: color-mix(in srgb, var(--w3-color-primary, #2f6bff) 10%, transparent);
+  background: #ececec;
+}
+
+.group-member-mention-popup__avatar-wrap {
+  flex-shrink: 0;
+}
+
+.group-member-mention-popup__avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 4px;
+  object-fit: cover;
+  display: block;
+}
+
+.group-member-mention-popup__avatar--fallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 600;
+  color: #fff;
 }
 
 .group-member-mention-popup__name {
-  font-weight: 500;
-}
-
-.group-member-mention-popup__id {
-  font-size: 11px;
-  opacity: 0.65;
+  min-width: 0;
+  flex: 1;
+  font-weight: 400;
+  color: #111;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .group-member-mention-popup__empty {
   margin: 0;
-  padding: 8px 12px 12px;
-  opacity: 0.65;
+  padding: 16px;
+  color: #999;
+  font-size: 14px;
+  text-align: center;
+}
+
+.group-member-mention-popup__beak {
+  position: absolute;
+  bottom: -5px;
+  width: 10px;
+  height: 10px;
+  background: #fff;
+  box-shadow: 2px 2px 4px rgba(0, 0, 0, 0.06);
+  transform: rotate(45deg);
+  pointer-events: none;
 }
 </style>

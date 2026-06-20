@@ -89,11 +89,11 @@ public class AgentController {
         }
         List<SkillInfo> skills;
         if (agent != null && !agent.isBlank()) {
-            Agent runtime = EffectiveAgentResolver.resolveRuntime(agent);
-            if (runtime == null) {
+            AgentInfo effective = EffectiveAgentResolver.resolveEffectiveAgent(sessionId, agent);
+            if (effective == null) {
                 return Result.error(400, "Agent '" + agent + "' not found");
             }
-            skills = SkillService.INSTANCE.listSkillsFor(runtime);
+            skills = SkillService.INSTANCE.listSkillsForAgent(effective);
         } else {
             skills = SkillService.INSTANCE.listSkills();
         }

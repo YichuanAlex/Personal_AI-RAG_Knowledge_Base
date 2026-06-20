@@ -39,6 +39,29 @@ class GroupUserRoutingResolverTest {
     }
 
     @Test
+    void explicitDirectMultiSeatPreservesOrder() {
+        GroupInfo group = sampleGroup();
+        com.winning.ihs.agentrt.asset.group.GroupMember ldrone = new com.winning.ihs.agentrt.asset.group.GroupMember();
+        ldrone.setId("ldrone");
+        ldrone.setDisplayName("龙头席");
+        group.setMembers(java.util.List.of(
+                group.getMembers().get(0),
+                ldrone));
+
+        GroupRouting explicit = GroupRouting.empty();
+        explicit.setMode(GroupRouting.Mode.direct);
+        explicit.setSeatIds(java.util.List.of("emolin", "ldrone"));
+        explicit.setSource("mention");
+
+        GroupUserRoutingDecision d = GroupUserRoutingResolver.resolve(
+                group, "今天主线怎么看", explicit, "ses_test");
+
+        assertThat(d.isDirect()).isTrue();
+        assertThat(d.explicitRouting()).isTrue();
+        assertThat(d.seatIds()).containsExactly("emolin", "ldrone");
+    }
+
+    @Test
     void plainOpenTopicTextRoutesToHost() {
         GroupInfo group = sampleGroup();
         GroupUserRoutingDecision d = GroupUserRoutingResolver.resolve(

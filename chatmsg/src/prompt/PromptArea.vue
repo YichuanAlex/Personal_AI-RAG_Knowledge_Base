@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref, withDefaults } from "vue"
+import { computed, inject, onMounted, reactive, ref, watch } from "vue"
 import type { Component } from "vue"
 import { Button } from "../widget/button/Button"
 import BasicTool from "../msgpart/tools/shared/BasicTool.vue"
@@ -18,14 +18,21 @@ import { ZhDictionary } from "../runtime/i18n/ZhDictionary"
 import PromptFooterHoverTip from "./PromptFooterHoverTip.vue"
 import GroupSessionTools from "./GroupSessionTools.vue"
 import GroupMemberMentionPopup from "./GroupMemberMentionPopup.vue"
+import type { GroupMemberMentionOption } from "./GroupMemberMentionPopup.vue"
 import { createGroupInlineTriggers } from "./groupInlineTriggers"
+import {
+  applyGroupMemberChipFocus,
+  readGroupMemberMentionsFromComposer,
+} from "./group-member-chip"
 import { getAgentrtSessionDirectory } from "../session/AgentrtSessionDirectory"
 import {
   ensureInternalWorkspaceDirectory,
   internalWorkspaceDirectory,
 } from "../session/workspaceDirectoryInternal"
 import { readAgentrtDefaultWorkspaceDirectory, readAgentrtDefaultsFromEnv } from "../session/AgentrtHttp"
+import { fetchGroupDetail, fetchGroupSessionStatus } from "../session/SessionApi"
 import { CHAT_UPLOAD_ACCEPT } from "./chatUploadConstants"
+import { resolveGroupPickerAgent } from "./groupPickerAgent"
 
 const props = withDefaults(defineProps<PromptAreaProps>(), {
   showSkillPicker: false,
@@ -106,8 +113,17 @@ const effectiveSelectedModelId = computed(
   () => props.pickerSelectedModelId ?? internalPickerSelection.modelId,
 )
 
+const pickerAgentName = computed(() => {
+  if (!groupBound.value) return effectiveSelectedAgentName.value
+  return resolveGroupPickerAgent(
+    focusMemberSeatId.value,
+    groupCoordinatorId.value,
+    effectiveSelectedAgentName.value,
+  )
+})
+
 function agentNameForPickers(): string | undefined {
-  return effectiveSelectedAgentName.value
+  return pickerAgentName.value
 }
 
 function sessionIdForPickers(): string | undefined {
@@ -147,29 +163,145 @@ const skillImportHint = computed(() => props.language.t("prompt.skill.importHint
 const composerInputEl = ref<HTMLDivElement | null>(null)
 const groupSessionToolsRef = ref<InstanceType<typeof GroupSessionTools> | null>(null)
 const groupBound = ref(false)
-const groupMembersForMention = ref<Array<{ id: string; displayName: string }>>([])
+const groupCoordinatorId = ref<string | undefined>(undefined)
+const groupMembersForMention = ref<GroupMemberMentionOption[]>([])
+const focusMemberSeatId = ref<string | null>(null)
+let prevMentionChipCount = 0
+
+const resolveAgentInfo = inject<
+  (rawName: string) => { displayName: string; avatarUrl?: string } | null
+>("agentInfoResolver", () => null)
+
+function memberDisplayName(id: string): string {
+  return resolveAgentInfo?.(id)?.displayName ?? id
+}
+
+function memberAvatarUrl(id: string): string | undefined {
+  return resolveAgentInfo?.(id)?.avatarUrl
+}
+
+const groupInlineEnabled = computed(
+  () => groupBound.value || groupMembersForMention.value.length > 0 || !!groupCoordinatorId.value,
+)
 
 const effectiveInlinePopupSlot = computed<Component | undefined>(() => {
-  if (groupBound.value) return GroupMemberMentionPopup
+  if (groupInlineEnabled.value) return GroupMemberMentionPopup
   return props.inlinePopupSlot
 })
 
-function onGroupMembersChange(members: Array<{ id: string; displayName: string }>) {
+function onGroupMembersChange(members: GroupMemberMentionOption[]) {
   groupMembersForMention.value = members
 }
 
+function onGroupCoordinatorChange(coordinator: string | undefined) {
+  groupCoordinatorId.value = coordinator
+}
+
+function syncFocusFromComposer() {
+  const el = composerInputEl.value
+  if (!el || !groupBound.value) {
+    focusMemberSeatId.value = null
+    prevMentionChipCount = 0
+    return
+  }
+  const mentions = readGroupMemberMentionsFromComposer(el)
+  if (!mentions.length) {
+    focusMemberSeatId.value = null
+    prevMentionChipCount = 0
+    applyGroupMemberChipFocus(el, null)
+    return
+  }
+  const ids = mentions.map((m) => m.seatId)
+  if (mentions.length > prevMentionChipCount) {
+    focusMemberSeatId.value = mentions[mentions.length - 1].seatId
+  } else if (!focusMemberSeatId.value || !ids.includes(focusMemberSeatId.value)) {
+    focusMemberSeatId.value = mentions[mentions.length - 1].seatId
+  }
+  prevMentionChipCount = mentions.length
+  applyGroupMemberChipFocus(el, focusMemberSeatId.value)
+}
+
+function onGroupMemberChipClick(seatId: string) {
+  focusMemberSeatId.value = seatId
+  if (composerInputEl.value) {
+    applyGroupMemberChipFocus(composerInputEl.value, seatId)
+  }
+}
+
+function onComposerChange() {
+  syncFocusFromComposer()
+}
+
 const mergedInlineTriggers = computed(() => [
-  ...createGroupInlineTriggers(groupBound.value),
+  ...createGroupInlineTriggers(groupInlineEnabled.value),
   ...(props.inlineTriggers ?? []),
 ])
 
+function onGroupBoundChange(v: boolean) {
+  groupBound.value = v
+  if (!v) {
+    groupCoordinatorId.value = undefined
+    focusMemberSeatId.value = null
+    prevMentionChipCount = 0
+  }
+}
+
+async function syncGroupContextFromServer() {
+  const sid = sessionIdForPickers()
+  const dir = workspaceDirectoryForPickers()
+  if (!sid || !dir) {
+    onGroupBoundChange(false)
+    onGroupMembersChange([])
+    onGroupCoordinatorChange(undefined)
+    return
+  }
+  try {
+    const status = await fetchGroupSessionStatus(sid, dir)
+    onGroupBoundChange(Boolean(status?.bound))
+    if (!status?.bound) {
+      onGroupMembersChange([])
+      onGroupCoordinatorChange(undefined)
+      return
+    }
+    let coordinator = status.group?.coordinator
+    if (status.groupId) {
+      const detail = await fetchGroupDetail(status.groupId, dir)
+      coordinator = detail?.coordinator ?? coordinator
+      onGroupMembersChange(
+        (detail?.members ?? []).map((m) => ({
+          id: m.id,
+          displayName: memberDisplayName(m.id),
+          avatarUrl: memberAvatarUrl(m.id),
+        })),
+      )
+    } else {
+      onGroupMembersChange([])
+    }
+    onGroupCoordinatorChange(coordinator)
+  } catch {
+    onGroupBoundChange(false)
+    onGroupMembersChange([])
+    onGroupCoordinatorChange(undefined)
+  }
+}
+
 function onGroupBindingChanged() {
+  void syncGroupContextFromServer()
   void groupSessionToolsRef.value?.refresh()
 }
+
+watch(
+  () => [sessionIdForPickers(), workspaceDirectoryForPickers()] as const,
+  () => {
+    void syncGroupContextFromServer()
+  },
+  { immediate: true },
+)
 
 function bindComposerInputRef(el: HTMLDivElement) {
   composerInputEl.value = el
   props.inputRef(el)
+  syncFocusFromComposer()
 }
 
 function handleSkillSelect(skill: AgentSkillItem) {
@@ -329,8 +461,9 @@ function toggleReasoningDisplay() {
           ref="groupSessionToolsRef"
           :session-id="sessionIdForPickers"
           :workspace-directory="workspaceDirectoryForPickers"
-          @bound-change="(v) => { groupBound.value = v }"
+          @bound-change="onGroupBoundChange"
           @members-change="onGroupMembersChange"
+          @coordinator-change="onGroupCoordinatorChange"
         />
         <PromptInput.View
           :input-ref="bindComposerInputRef"
@@ -349,6 +482,8 @@ function toggleReasoningDisplay() {
           :inline-popup-slot="effectiveInlinePopupSlot"
           :members="groupMembersForMention"
           :on-inline-submit-prompt="onInlineSubmitPrompt"
+          :on-composer-change="onComposerChange"
+          :on-group-member-chip-click="onGroupMemberChipClick"
         />
       </div>
       <div v-if="showBottomBar" class="session-prompt-footer">

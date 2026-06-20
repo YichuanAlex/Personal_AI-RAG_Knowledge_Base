@@ -17,7 +17,8 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   boundChange: [bound: boolean]
-  membersChange: [members: Array<{ id: string; displayName: string }>]
+  membersChange: [members: Array<{ id: string; displayName: string; avatarUrl?: string }>]
+  coordinatorChange: [coordinator: string | undefined]
 }>()
 
 const queueOpen = ref(false)
@@ -35,6 +36,10 @@ const resolveAgentInfo = inject<(rawName: string) => { displayName: string; avat
 
 function memberDisplayName(id: string): string {
   return resolveAgentInfo?.(id)?.displayName ?? id
+}
+
+function memberAvatarUrl(id: string): string | undefined {
+  return resolveAgentInfo?.(id)?.avatarUrl
 }
 
 async function refreshQueue() {
@@ -56,6 +61,7 @@ async function refreshMembers() {
     groupBound.value = false
     emit("membersChange", [])
     emit("boundChange", false)
+    emit("coordinatorChange", undefined)
     return
   }
   const status = await fetchGroupSessionStatus(sessionId, directory)
@@ -65,21 +71,27 @@ async function refreshMembers() {
     groupMembers.value = []
     queueItems.value = []
     emit("membersChange", [])
+    emit("coordinatorChange", undefined)
     return
   }
+  let coordinator: string | undefined
   if (status.groupId) {
     const detail = await fetchGroupDetail(status.groupId, directory)
     groupMembers.value = detail?.members ?? []
+    coordinator = detail?.coordinator ?? status.group?.coordinator
     emit(
       "membersChange",
       groupMembers.value.map((m) => ({
         id: m.id,
         displayName: memberDisplayName(m.id),
+        avatarUrl: memberAvatarUrl(m.id),
       })),
     )
   } else {
+    coordinator = status.group?.coordinator
     emit("membersChange", [])
   }
+  emit("coordinatorChange", coordinator)
   await refreshQueue()
 }
 

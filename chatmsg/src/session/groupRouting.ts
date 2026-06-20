@@ -1,5 +1,5 @@
 /** 与后端 {@code PromptRequest.groupRouting} 对齐（v0.6） */
-import { readGroupMemberMentionFromComposer } from "../prompt/group-member-chip"
+import { readGroupMemberMentionsFromComposer } from "../prompt/group-member-chip"
 
 export type GroupRoutingPayload = {
   mode?: "host" | "direct"
@@ -28,11 +28,11 @@ export function peekPendingGroupRouting(): GroupRoutingPayload | null {
 
 /** 提交前从 composer 合并 pending + @ chip（须在清空输入框之前调用） */
 export function commitComposerGroupRouting(el: HTMLElement | null): string | null {
-  const mentionSeatId = el ? readGroupMemberMentionFromComposer(el)?.seatId ?? null : null
+  const mentionSeatIds = el ? readGroupMemberMentionsFromComposer(el).map((m) => m.seatId) : []
   const pending = peekPendingGroupRouting()
-  const mixed = detectMixedGroupRouting(pending, mentionSeatId)
+  const mixed = detectMixedGroupRouting(pending, mentionSeatIds)
   if (mixed) return mixed
-  const routing = resolveGroupRoutingForSubmit(pending, mentionSeatId)
+  const routing = resolveGroupRoutingForSubmit(pending, mentionSeatIds)
   if (routing) setPendingGroupRouting(routing)
   return null
 }
@@ -68,30 +68,26 @@ export function buildCloseRouting(): GroupRoutingPayload {
 }
 
 export function buildDirectChipRouting(seatId: string): GroupRoutingPayload {
-  return {
-    mode: "direct",
-    seatIds: [seatId],
-    source: "chip",
-    resolvedBy: "explicit",
-  }
+  return buildDirectMentionRouting([seatId])
 }
 
-export function buildDirectMentionRouting(seatId: string): GroupRoutingPayload {
+export function buildDirectMentionRouting(seatIds: string | string[]): GroupRoutingPayload {
+  const ids = (Array.isArray(seatIds) ? seatIds : [seatIds]).filter(Boolean)
   return {
     mode: "direct",
-    seatIds: [seatId],
+    seatIds: ids,
     source: "mention",
     resolvedBy: "explicit",
   }
 }
 
-/** 提交时合并 pending routing 与 composer 内 @ 成员 chip */
+/** 提交时合并 pending routing 与 composer 内 @ 成员 chip（按 DOM 顺序） */
 export function resolveGroupRoutingForSubmit(
   pending: GroupRoutingPayload | null,
-  mentionSeatId: string | null,
+  mentionSeatIds: string[],
 ): GroupRoutingPayload | null {
   if (pending) return pending
-  if (mentionSeatId) return buildDirectMentionRouting(mentionSeatId)
+  if (mentionSeatIds.length) return buildDirectMentionRouting(mentionSeatIds)
   return null
 }
 
@@ -107,14 +103,14 @@ export function isHostExplicitRouting(routing: GroupRoutingPayload | null | unde
 /** MVP：slash 与 @ 成员 chip 不可同条提交 */
 export function detectMixedGroupRouting(
   pending: GroupRoutingPayload | null,
-  mentionSeatId: string | null,
+  mentionSeatIds: string[],
 ): string | null {
   const hasSlash = Boolean(pending?.slashCommand)
-  const hasDirect = isDirectExplicitRouting(pending) || Boolean(mentionSeatId)
+  const hasDirect = isDirectExplicitRouting(pending) || mentionSeatIds.length > 0
   if (hasSlash && hasDirect) {
     return "不可在同一条消息中混用 slash 命令与 @/成员点名"
   }
-  if (pending?.slashCommand && mentionSeatId && !pending.seatIds?.length) {
+  if (pending?.slashCommand && mentionSeatIds.length && !pending.seatIds?.length) {
     return "不可在同一条消息中混用 slash 命令与 @/成员点名"
   }
   return null

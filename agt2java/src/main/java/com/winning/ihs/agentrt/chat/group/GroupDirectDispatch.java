@@ -42,7 +42,11 @@ public final class GroupDirectDispatch {
         }
 
         gdc.setLastUtteranceKind(decision.utteranceKind());
-        gdc.clearRelayQueue();
+        if (decision.seatIds().size() > 1) {
+            gdc.replaceRelayQueue(decision.seatIds().subList(1, decision.seatIds().size()));
+        } else {
+            gdc.clearRelayQueue();
+        }
 
         ChatMessage userMsg = MessageCreate.createUserMessage(sessionId, userContent);
         userMsg.getInfo().setAgent(group.getCoordinatorAgent());

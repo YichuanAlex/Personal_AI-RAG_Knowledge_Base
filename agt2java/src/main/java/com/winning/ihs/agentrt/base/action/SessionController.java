@@ -1,6 +1,7 @@
 package com.winning.ihs.agentrt.base.action;
 
 import com.winning.ihs.agentrt.base.server.RequestCtx;
+import com.winning.ihs.agentrt.asset.agent.AgentInfo;
 import com.winning.ihs.agentrt.core.config.DatasourceConfig;
 import com.winning.ihs.agentrt.tools.db.DbDialect;
 import com.winning.ihs.agentrt.tools.db.DbHealthService;
@@ -334,11 +335,12 @@ public class SessionController {
             payload.put("sessionEnabled", enabled);
             return Result.success(payload);
         }
-        var runtime = com.winning.ihs.agentrt.asset.group.EffectiveAgentResolver.resolveRuntime(agentName);
-        if (runtime == null) {
+        AgentInfo effective = com.winning.ihs.agentrt.asset.group.EffectiveAgentResolver
+                .resolveEffectiveAgent(sessionID, agentName);
+        if (effective == null) {
             return Result.error(400, "Agent '" + agentName + "' not found");
         }
-        return Result.success(ConnectorService.listForAgent(runtime.info(), sessionID));
+        return Result.success(ConnectorService.listForAgent(effective, sessionID));
     }
 
     

@@ -12,11 +12,11 @@ import { planGroupBusySubmit } from "../src/session/groupBusySubmit"
 describe("detectMixedGroupRouting", () => {
   it("rejects slash + mention in same submit", () => {
     const pending = buildDiscussRouting()
-    expect(detectMixedGroupRouting(pending, "emolin")).toMatch(/混用/)
+    expect(detectMixedGroupRouting(pending, ["emolin"])).toMatch(/混用/)
   })
 
   it("allows direct chip without slash", () => {
-    expect(detectMixedGroupRouting(buildDirectChipRouting("emolin"), null)).toBeNull()
+    expect(detectMixedGroupRouting(buildDirectChipRouting("emolin"), [])).toBeNull()
   })
 })
 
@@ -38,10 +38,22 @@ describe("planGroupBusySubmit", () => {
 })
 
 describe("resolveGroupRoutingForSubmit with mention", () => {
-  it("builds direct mention routing for lngtwo", () => {
-    const routing = resolveGroupRoutingForSubmit(null, "lngtwo")
+  it("builds direct mention routing for single seat", () => {
+    const routing = resolveGroupRoutingForSubmit(null, ["lngtwo"])
     expect(routing?.mode).toBe("direct")
     expect(routing?.seatIds).toEqual(["lngtwo"])
     expect(routing?.source).toBe("mention")
+  })
+
+  it("preserves multi-seat order for relay", () => {
+    const routing = resolveGroupRoutingForSubmit(null, ["emolin", "ldrone", "fundfl"])
+    expect(routing?.seatIds).toEqual(["emolin", "ldrone", "fundfl"])
+  })
+})
+
+describe("buildDirectMentionRouting", () => {
+  it("accepts string or array", () => {
+    expect(buildDirectMentionRouting("a").seatIds).toEqual(["a"])
+    expect(buildDirectMentionRouting(["a", "b"]).seatIds).toEqual(["a", "b"])
   })
 })

@@ -42,13 +42,13 @@ public final class GroupUserRoutingResolver {
                     GroupRouting.Mode.host, UtteranceKind.CLOSE_REQUEST, List.of(), coordinator, true);
         }
 
-        // L1: explicit direct
+        // L1: explicit direct（支持多席按序接力）
         if (routing.getMode() == GroupRouting.Mode.direct && !routing.getSeatIds().isEmpty()) {
             UtteranceKind kind = routing.getUtteranceKind() != null
                     ? routing.getUtteranceKind()
                     : inferDirectKind(text);
             List<String> seats = normalizeSeatIds(group, routing.getSeatIds());
-            if (seats.size() == 1) {
+            if (!seats.isEmpty()) {
                 return new GroupUserRoutingDecision(
                         GroupRouting.Mode.direct, kind, seats, coordinator, true);
             }
@@ -99,10 +99,14 @@ public final class GroupUserRoutingResolver {
     }
 
     private static List<String> normalizeSeatIds(GroupInfo group, List<String> seatIds) {
-        return seatIds.stream()
-                .filter(id -> id != null && !id.isBlank() && group.findMember(id.trim()) != null)
-                .map(String::trim)
-                .distinct()
-                .toList();
+        java.util.LinkedHashSet<String> ordered = new java.util.LinkedHashSet<>();
+        for (String id : seatIds) {
+            if (id == null || id.isBlank()) continue;
+            String trimmed = id.trim();
+            if (group.findMember(trimmed) != null) {
+                ordered.add(trimmed);
+            }
+        }
+        return List.copyOf(ordered);
     }
 }

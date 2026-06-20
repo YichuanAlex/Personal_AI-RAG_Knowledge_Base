@@ -106,16 +106,15 @@ public class WorkspaceController {
             if (agentName.isBlank()) {
                 return Result.success(patchResult);
             }
-            Agent runtime = EffectiveAgentResolver.resolveRuntime(agentName);
-            if (runtime == null) {
+            String sessionId = RequestCtx.currentSessionId();
+            AgentInfo effective = EffectiveAgentResolver.resolveEffectiveAgent(sessionId, agentName);
+            if (effective == null) {
                 return Result.error(400, "Agent '" + agentName + "' not found");
             }
-            AgentInfo agentInfo = runtime.info();
-            String sessionId = RequestCtx.currentSessionId();
             if (sessionId != null && !sessionId.isBlank()) {
                 ws.syncCurrentWorkspaceToSession(sessionId);
             }
-            Map<String, Object> payload = new LinkedHashMap<>(ConnectorService.listForAgent(agentInfo, sessionId));
+            Map<String, Object> payload = new LinkedHashMap<>(ConnectorService.listForAgent(effective, sessionId));
             payload.putAll(patchResult);
             return Result.success(payload);
         } catch (IllegalArgumentException e) {

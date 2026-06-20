@@ -5,7 +5,7 @@ import {
   resolveGroupRoutingForSubmit,
   shouldSubmitImmediatelyWhileBusy,
 } from "./groupRouting"
-import { readGroupMemberMentionFromComposer } from "../prompt/group-member-chip"
+import { readGroupMemberMentionsFromComposer } from "../prompt/group-member-chip"
 
 export type GroupBusySubmitPlan =
   | { action: "enqueue"; text: string; groupRouting: GroupRoutingPayload | null }
@@ -20,12 +20,12 @@ export function planGroupBusySubmit(
   const trimmed = text.trim()
   if (!trimmed) return { action: "reject", error: "empty" }
 
-  const mention = inputEl ? readGroupMemberMentionFromComposer(inputEl) : null
+  const mentionSeatIds = inputEl ? readGroupMemberMentionsFromComposer(inputEl).map((m) => m.seatId) : []
   const pending = consumePendingGroupRouting()
-  const mixed = detectMixedGroupRouting(pending, mention?.seatId ?? null)
+  const mixed = detectMixedGroupRouting(pending, mentionSeatIds)
   if (mixed) return { action: "reject", error: mixed }
 
-  const groupRouting = resolveGroupRoutingForSubmit(pending, mention?.seatId ?? null)
+  const groupRouting = resolveGroupRoutingForSubmit(pending, mentionSeatIds)
   if (shouldSubmitImmediatelyWhileBusy(groupRouting)) {
     return { action: "submit", text: trimmed, groupRouting }
   }

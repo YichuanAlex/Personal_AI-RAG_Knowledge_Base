@@ -17,7 +17,7 @@ import { createTabNormalizer, getScrollDeps as buildScrollDeps, getBackfillDeps 
 import { CHAT_UPLOAD_MAX_FILES, CHAT_UPLOAD_MAX_TOTAL_BYTES } from "../prompt/chatUploadConstants"
 import { assertAllowedUpload, buildPromptPartsForUpload, extractDocxWithMammoth } from "../prompt/chatUploadParts"
 import { consumePendingGroupRouting, detectMixedGroupRouting, resolveGroupRoutingForSubmit } from "../session/groupRouting"
-import { readGroupMemberMentionFromComposer } from "../prompt/group-member-chip"
+import { readGroupMemberMentionsFromComposer } from "../prompt/group-member-chip"
 
 const scrollGestureWindowMs = 250
 
@@ -371,17 +371,17 @@ function createSessionPageHandlers(
       }
 
       const mentionEl = state.refs.inputRef
-      const mentionSeatId = mentionEl
-        ? readGroupMemberMentionFromComposer(mentionEl)?.seatId ?? null
-        : null
+  const mentionSeatIds = mentionEl
+        ? readGroupMemberMentionsFromComposer(mentionEl).map((m) => m.seatId)
+        : []
       const pending = consumePendingGroupRouting()
-      const mixed = detectMixedGroupRouting(pending, mentionSeatId)
+      const mixed = detectMixedGroupRouting(pending, mentionSeatIds)
       if (mixed) {
         deps.promptSubmitHandler.lastError.value = mixed
         restorePending()
         return
       }
-      const groupRouting = resolveGroupRoutingForSubmit(pending, mentionSeatId)
+      const groupRouting = resolveGroupRoutingForSubmit(pending, mentionSeatIds)
 
       await deps.promptSubmitHandler.submitParts(parts, getPromptSubmitRuntime(), {
         onSuccessClearPending: clearPending,

@@ -2,8 +2,11 @@ import { tagMentionChipsInSubtree } from "./mention-chip"
 
 export const CHATMSG_GROUP_MEMBER_CHIP_ATTR = "data-chatmsg-group-member-chip"
 export const CHATMSG_GROUP_MEMBER_CHIP_SEL = `[${CHATMSG_GROUP_MEMBER_CHIP_ATTR}]`
+export const CHATMSG_GROUP_MEMBER_CHIP_FOCUS_ATTR = "data-chatmsg-group-member-focus"
 
 const ZWSP = "\u200b"
+
+export type GroupMemberMention = { seatId: string; displayName: string }
 
 function escapeAttr(value: string): string {
   return value
@@ -24,22 +27,46 @@ export function isGroupMemberChip(el: Element | null | undefined): el is HTMLEle
   return el.hasAttribute(CHATMSG_GROUP_MEMBER_CHIP_ATTR)
 }
 
-export function buildGroupMemberChipHtml(seatId: string, displayName: string): string {
+export function buildGroupMemberChipHtml(seatId: string, displayName: string, focused = false): string {
   const name = escapeText(displayName)
+  const focusAttr = focused ? ` ${CHATMSG_GROUP_MEMBER_CHIP_FOCUS_ATTR}="true"` : ""
   return (
     `<span class="prompt-group-member-chip" contenteditable="false" ${CHATMSG_GROUP_MEMBER_CHIP_ATTR} ` +
-    `data-seat-id="${escapeAttr(seatId)}" data-display-name="${escapeAttr(displayName)}">` +
+    `data-seat-id="${escapeAttr(seatId)}" data-display-name="${escapeAttr(displayName)}"${focusAttr}>` +
     `@${name}</span>${ZWSP}`
   )
 }
 
-export function readGroupMemberMentionFromComposer(el: HTMLElement): { seatId: string; displayName: string } | null {
-  const chip = el.querySelector(CHATMSG_GROUP_MEMBER_CHIP_SEL) as HTMLElement | null
-  if (!chip) return null
-  const seatId = chip.getAttribute("data-seat-id")?.trim()
-  const displayName = chip.getAttribute("data-display-name")?.trim() ?? seatId ?? ""
-  if (!seatId) return null
-  return { seatId, displayName }
+/** 按 DOM 顺序读取全部 @成员 chip（去重保留首次出现顺序） */
+export function readGroupMemberMentionsFromComposer(el: HTMLElement): GroupMemberMention[] {
+  const out: GroupMemberMention[] = []
+  const seen = new Set<string>()
+  el.querySelectorAll(CHATMSG_GROUP_MEMBER_CHIP_SEL).forEach((node) => {
+    const chip = node as HTMLElement
+    const seatId = chip.getAttribute("data-seat-id")?.trim()
+    if (!seatId || seen.has(seatId)) return
+    seen.add(seatId)
+    const displayName = chip.getAttribute("data-display-name")?.trim() ?? seatId
+    out.push({ seatId, displayName })
+  })
+  return out
+}
+
+/** @deprecated 请用 readGroupMemberMentionsFromComposer；保留兼容，返回第一个 */
+export function readGroupMemberMentionFromComposer(el: HTMLElement): GroupMemberMention | null {
+  return readGroupMemberMentionsFromComposer(el)[0] ?? null
+}
+
+export function applyGroupMemberChipFocus(el: HTMLElement, focusSeatId: string | null): void {
+  el.querySelectorAll(CHATMSG_GROUP_MEMBER_CHIP_SEL).forEach((node) => {
+    const chip = node as HTMLElement
+    const seatId = chip.getAttribute("data-seat-id")?.trim()
+    if (focusSeatId && seatId === focusSeatId) {
+      chip.setAttribute(CHATMSG_GROUP_MEMBER_CHIP_FOCUS_ATTR, "true")
+    } else {
+      chip.removeAttribute(CHATMSG_GROUP_MEMBER_CHIP_FOCUS_ATTR)
+    }
+  })
 }
 
 function focusAfterGroupMemberChip(chip: HTMLElement, el: HTMLElement): void {
@@ -70,43 +97,6 @@ export function removeAllGroupMemberChips(el: HTMLElement): void {
   })
 }
 
-/** 在输入框内插入 @成员 chip（微信式，单条消息仅保留一个点名） */
-export function insertGroupMemberChipIntoComposer(
-  el: HTMLElement,
-  seatId: string,
-  displayName: string,
-): void {
-  removeAllGroupMemberChips(el)
-
-  const tpl = document.createElement("template")
-  tpl.innerHTML = buildGroupMemberChipHtml(seatId, displayName).trim()
-  tagMentionChipsInSubtree(tpl.content)
-  const frag = tpl.content
-
-  const sel = window.getSelection()
-  const range =
-    sel && sel.rangeCount > 0 && el.contains(sel.anchorNode)
-      ? sel.getRangeAt(0).cloneRange()
-      : null
-
-  if (range) {
-    range.deleteContents()
-    range.insertNode(frag)
-    const chip = el.querySelector(CHATMSG_GROUP_MEMBER_CHIP_SEL) as HTMLElement | null
-    if (chip) focusAfterGroupMemberChip(chip, el)
-    else el.focus()
-    el.dispatchEvent(new InputEvent("input", { bubbles: true }))
-    return
-  }
-
-  el.appendChild(frag)
-  const chip = el.querySelector(CHATMSG_GROUP_MEMBER_CHIP_SEL) as HTMLElement | null
-  if (chip) focusAfterGroupMemberChip(chip, el)
-  else el.focus()
-
-  el.dispatchEvent(new InputEvent("input", { bubbles: true }))
-}
-
 export function insertGroupMemberChip(
   el: HTMLElement,
   inputApi: {
@@ -119,13 +109,15 @@ export function insertGroupMemberChip(
   displayName: string,
 ): void {
   const end = inputApi.getCaretOffset()
-  removeAllGroupMemberChips(el)
   const tpl = document.createElement("template")
   tpl.innerHTML = buildGroupMemberChipHtml(seatId, displayName).trim()
   tagMentionChipsInSubtree(tpl.content)
   const html = tpl.innerHTML
   inputApi.replaceRangeWithHtml(triggerStart, end, html)
-  inputApi.focus()
+  el.dispatchEvent(new InputEvent("input", { bubbles: true }))
+  const chip = el.querySelector(`${CHATMSG_GROUP_MEMBER_CHIP_SEL}[data-seat-id="${CSS.escape(seatId)}"]`) as HTMLElement | null
+  if (chip) focusAfterGroupMemberChip(chip, el)
+  else inputApi.focus()
 }
 
 export function stripGroupMemberChipsFromClone(root: ParentNode): void {
