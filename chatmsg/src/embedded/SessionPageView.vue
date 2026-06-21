@@ -32,6 +32,7 @@ import {
   ensureGroupBoundForSession,
 } from "../session/SessionApi"
 import { setPersistedSessionTodos } from "../session/sessionTodoUiState"
+import { consumePendingGroupRouting } from "../session/groupRouting"
 import { buildPromptPartsForUpload, extractDocxWithMammoth, type PromptPartBody } from "../prompt/chatUploadParts"
 import { applyApiMessagesToStore } from "../session/ApiMessageAdapter"
 import { publishA2uiSurfaceStore, publishA2uiResolvedSurfaceIds } from "../shared/a2ui/a2uiSurfaceStoreBridge"
@@ -286,10 +287,11 @@ async function defaultWelcomeSubmit(text: string) {
     )
     store.part[oid] = optimisticPartsFromPromptBodies(parts, oid, sid) as never[]
 
+    const groupRouting = consumePendingGroupRouting()
     await postPromptAsync("", sid, dir, userText || pending[0]?.file.name || " ", {
       agent: selectedAgent.value,
       model: { providerID: selectedModel.value.providerID, modelID: selectedModel.value.modelID },
-    }, props.systemPrompt, parts)
+    }, props.systemPrompt, parts, groupRouting)
 
     state.store.pendingPromptFiles = []
 

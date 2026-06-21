@@ -4,9 +4,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.*;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.Executor;
-import java.util.concurrent.ForkJoinPool;
+import java.util.concurrent.*;
 import java.util.stream.Collectors;
 
 /** 聚合搜索引擎 — 并行请求多引擎，超时+去重+按优先级排序。 */
@@ -25,11 +23,17 @@ public class SearchAggregator {
     private static final int DEFAULT_TIMEOUT_SECONDS = 5;
 
     private final List<SearchEngine> engines;
-    private final Executor executor;
+
+    /** 独立 bounded 线程池 — 最多 4 线程，避免占用 ForkJoinPool.commonPool */
+    private final ExecutorService searchExecutor = Executors.newFixedThreadPool(4,
+            r -> {
+                Thread t = new Thread(r, "websearch-engine");
+                t.setDaemon(true);  // JVM 退出时自动终止，不阻塞进程关闭
+                return t;
+            });
 
     public SearchAggregator(List<SearchEngine> engines) {
         this.engines = engines;
-        this.executor = ForkJoinPool.commonPool();
     }
 
     /** 执行搜索 — 并行请求所有引擎，超时 5 秒，去重排序 */
@@ -49,7 +53,7 @@ public class SearchAggregator {
                             log.error("[aggregator] {} 异常: {}", engine.name(), ex.getMessage());
                             return new ArrayList<>();
                         }
-                    }, executor)
+                    }, searchExecutor)
                     .orTimeout(DEFAULT_TIMEOUT_SECONDS, java.util.concurrent.TimeUnit.SECONDS)
                     .exceptionally(ex -> {
                         log.warn("[aggregator] {} 超时: {}", engine.name(), ex.getMessage());

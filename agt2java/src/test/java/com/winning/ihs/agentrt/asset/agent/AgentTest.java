@@ -415,13 +415,12 @@ class AgentTest {
     class DefaultPermissionIncludes {
 
         @Test
-        void defaultPermissionIncludesDoomLoopAndExtDirAsAsk() {
-            // TS: doom_loop and ext_dir default to "ask"
+        void defaultPermissionIsAllowWhenNoRules() {
             Rule defaultRule = PermissEvaluate.evaluate("doom_loop", "*", new Ruleset());
-            assertThat(defaultRule.getAction()).isEqualTo("ask");
+            assertThat(defaultRule.getAction()).isEqualTo("allow");
 
             Rule extDirRule = PermissEvaluate.evaluate("ext_dir", "*", new Ruleset());
-            assertThat(extDirRule.getAction()).isEqualTo("ask");
+            assertThat(extDirRule.getAction()).isEqualTo("allow");
         }
 
         @Test

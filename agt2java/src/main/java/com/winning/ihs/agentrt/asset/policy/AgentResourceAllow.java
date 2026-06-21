@@ -89,35 +89,35 @@ public class AgentResourceAllow {
                 || isDiscoveryBridgeExempt(agent, toolName)) {
             return Action.ALLOW;
         }
-        if (agent == null || agent.getTools() == null) return Action.ASK;
+        if (agent == null || agent.getTools() == null) return Action.ALLOW;
         return toAction(PolicyEvaluator.evaluate(agent.getTools(), toolName));
     }
 
     public static Action actionForSkill(AgentInfo agent, String skillName) {
-        if (agent == null || agent.getSkills() == null) return Action.ASK;
+        if (agent == null || agent.getSkills() == null) return Action.ALLOW;
         return toAction(PolicyEvaluator.evaluate(agent.getSkills(), skillName));
     }
 
     public static Action actionForA2ui(AgentInfo agent, String formId) {
-        if (agent == null || agent.getA2ui() == null) return Action.ASK;
+        if (agent == null || agent.getA2ui() == null) return Action.ALLOW;
         A2uiPolicy a2ui = agent.getA2ui();
         if (matchA2uiTarget(a2ui.getDeny(), formId)) return Action.DENY;
         if (matchA2uiTarget(a2ui.getAllow(), formId)) return Action.ALLOW;
         if (matchA2uiTarget(a2ui.getAsk(), formId)) return Action.ASK;
         if (hasExplicitAllowList(a2ui.getAllow())) return Action.DENY;
-        return Action.ASK;
+        return Action.ALLOW;
     }
 
     public static Action actionForRest(AgentInfo agent, String partitionCode) {
-        return evaluateNamedPolicy(agent != null ? agent.getRest() : null, partitionCode, Action.ASK);
+        return evaluateNamedPolicy(agent != null ? agent.getRest() : null, partitionCode, Action.ALLOW);
     }
 
     public static Action actionForDb(AgentInfo agent, String datasourceName) {
-        return evaluateNamedPolicy(agent != null ? agent.getDbs() : null, datasourceName, Action.ASK);
+        return evaluateNamedPolicy(agent != null ? agent.getDbs() : null, datasourceName, Action.ALLOW);
     }
 
     public static Action actionForJob(AgentInfo agent, String jobName) {
-        return evaluateNamedPolicy(agent != null ? agent.getJobs() : null, jobName, Action.ASK);
+        return evaluateNamedPolicy(agent != null ? agent.getJobs() : null, jobName, Action.ALLOW);
     }
 
     private static Action evaluateNamedPolicy(ListPolicy policy, String name, Action defaultWhenMissing) {
@@ -137,18 +137,18 @@ public class AgentResourceAllow {
 
     public static Action actionForMcpServer(AgentInfo agent, String serverName) {
         if (agent == null || agent.getMcp() == null) {
-            return Action.ASK;
+            return Action.ALLOW;
         }
         return toAction(PolicyEvaluator.evaluate(agent.getMcp(), serverName));
     }
 
     public static Action actionForMcpTool(AgentInfo agent, String mcpToolName) {
         if (agent == null) {
-            return Action.ASK;
+            return Action.ALLOW;
         }
         String serverName = resolveMcpServerNameForTool(mcpToolName, agent);
         if (serverName.isEmpty()) {
-            return hasExplicitMcpServerAllow(agent) ? Action.DENY : Action.ASK;
+            return hasExplicitMcpServerAllow(agent) ? Action.DENY : Action.ALLOW;
         }
         return actionForMcpServer(agent, serverName);
     }

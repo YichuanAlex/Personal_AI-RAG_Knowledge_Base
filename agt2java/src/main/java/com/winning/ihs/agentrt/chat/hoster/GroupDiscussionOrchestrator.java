@@ -114,12 +114,6 @@ public final class GroupDiscussionOrchestrator {
                         + "请结合近期群聊发言评进展，决定是否 relay_queue 再 relay 或 pauseOrchestrator 收尾。\n"
                         + "当前 phase=" + gdc.getPhase().name() + " round=" + gdc.getRound() + "。";
             }
-            if (lastKind == UtteranceKind.DIRECT_QA || lastKind == UtteranceKind.DIRECT_TASK) {
-                return "【主持器】用户点名单席已完成发言。\n"
-                        + "请简短收尾：若用户仅做 QA 可提示「若要开题请输入 /讨论」；"
-                        + "若需继续多席会商可 relay_queue 点下一席。\n"
-                        + "当前 phase=" + gdc.getPhase().name() + " round=" + gdc.getRound() + "。";
-            }
             return "【主持器】本段接力队列已发言完毕（relay_remaining=0）。\n"
                     + "请直接输出评进展/收尾正文：\n"
                     + "  · 若需继续讨论：relay_queue action=set 设定新顺序（可带 hints），然后 end_turn；\n"
@@ -134,9 +128,6 @@ public final class GroupDiscussionOrchestrator {
         }
         if (lastKind == UtteranceKind.CONTINUE) {
             return "[Orchestrator] User continue interjection flushed. Review recent discussion and relay or close.";
-        }
-        if (lastKind == UtteranceKind.DIRECT_QA || lastKind == UtteranceKind.DIRECT_TASK) {
-            return "[Orchestrator] Direct seat turn finished. Brief wrap-up; suggest /discuss for deliberation if needed.";
         }
         return "[Orchestrator] Relay queue drained. Reply in normal text: "
                 + "relay_queue set for another segment, or pauseOrchestrator=true on relay_queue to close.";

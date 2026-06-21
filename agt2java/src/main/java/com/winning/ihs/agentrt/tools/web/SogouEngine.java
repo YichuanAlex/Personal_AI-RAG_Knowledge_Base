@@ -13,6 +13,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.client.RestTemplate;
 
+import java.net.URI;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -31,7 +32,7 @@ public class SogouEngine implements SearchEngine {
 
     public SogouEngine(EngineSuspendManager suspendManager) {
         this.suspendManager = suspendManager;
-        this.restTemplate = NetHttpTemplates.create();
+        this.restTemplate = NetHttpTemplates.createForSearch();
     }
 
     @Override
@@ -55,7 +56,8 @@ public class SogouEngine implements SearchEngine {
             headers.set("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36");
             HttpEntity<String> entity = new HttpEntity<>(headers);
 
-            ResponseEntity<String> response = restTemplate.exchange(url, org.springframework.http.HttpMethod.GET, entity, String.class);
+            URI uri = new URI(url);
+            ResponseEntity<String> response = restTemplate.exchange(uri, org.springframework.http.HttpMethod.GET, entity, String.class);
 
             // 验证码检测 — 302 重定向到 sogou.com/antispider
             String location = response.getHeaders().getFirst("Location");

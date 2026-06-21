@@ -11,17 +11,18 @@ public class SearchResult {
     public SearchResult() {}
 
     public SearchResult(String title, String url, String snippet, String source) {
-        this.title = title;
-        this.url = url;
-        this.snippet = snippet;
-        this.source = source;
+        this.title = title != null ? title : "";
+        this.url = url != null ? url : "";
+        this.snippet = snippet != null ? snippet : "";
+        this.source = source != null ? source : "";
     }
 
     public String getTitle() { return title; }
     public void setTitle(String title) { this.title = title; }
     public String getUrl() { return url; }
     public void setUrl(String url) { this.url = url; }
-    public String getSnippet() { return snippet; }
+    /** 永不返回 null — 构造时已兜底为空字符串 */
+    public String getSnippet() { return snippet != null ? snippet : ""; }
     public void setSnippet(String snippet) { this.snippet = snippet; }
     public String getSource() { return source; }
     public void setSource(String source) { this.source = source; }

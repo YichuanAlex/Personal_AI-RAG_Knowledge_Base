@@ -76,7 +76,7 @@ export function createGroupInlineTriggers(groupBound: boolean): InlineTriggerSpe
       prefix: "@",
       id: "group-member-mention",
       label: "@ 成员",
-      description: "点名群组成员（direct 单席问答）",
+      description: "点名群组成员（direct，可多席）",
       paletteOrder: 3,
       interceptEnter: true,
       onTrigger: () => {

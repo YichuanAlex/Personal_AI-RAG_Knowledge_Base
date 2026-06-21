@@ -358,7 +358,6 @@ public final class GroupDiscussionController {
         state.put("relayQueue", seats);
         state.put("activeChildSessionId", activeChildSessionId);
         state.put("activeMemberId", activeMemberId);
-        state.put("lastRelayPrompt", lastRelayPrompt);
         state.put("lastFinishedMemberId", lastFinishedMemberId);
         state.put("convergenceShouldConverge", convergenceShouldConverge);
         state.put("convergenceNeedsArbitration", convergenceNeedsArbitration);
@@ -391,7 +390,6 @@ public final class GroupDiscussionController {
                 }
                 gdc.activeChildSessionId = str(state.get("activeChildSessionId"));
                 gdc.activeMemberId = str(state.get("activeMemberId"));
-                gdc.lastRelayPrompt = str(state.get("lastRelayPrompt"));
                 gdc.lastFinishedMemberId = str(state.get("lastFinishedMemberId"));
                 if (state.get("convergenceShouldConverge") instanceof Boolean b) {
                     gdc.convergenceShouldConverge = b;

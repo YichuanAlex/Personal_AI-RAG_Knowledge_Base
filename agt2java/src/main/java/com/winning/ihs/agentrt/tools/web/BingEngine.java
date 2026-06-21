@@ -20,9 +20,9 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
-import java.util.Map;
 
-/** Bing 搜索引擎 — cn.bing.com，HTML 解析 + base64 URL 解码。 */
+/** Bing 搜索引擎 — cn.bing.com，HTML 解析 + base64 URL 解码。
+ *  不使用 Cookie 缓存（首页 Cookie 反而触发 bot 检测），直接请求即可。 */
 public class BingEngine implements SearchEngine {
 
     private static final Logger log = LoggerFactory.getLogger(BingEngine.class);
@@ -34,7 +34,7 @@ public class BingEngine implements SearchEngine {
 
     public BingEngine(EngineSuspendManager suspendManager) {
         this.suspendManager = suspendManager;
-        this.restTemplate = NetHttpTemplates.create();
+        this.restTemplate = NetHttpTemplates.createForSearch();
     }
 
     @Override
@@ -50,16 +50,17 @@ public class BingEngine implements SearchEngine {
             return List.of();
         }
         try {
-            String url = BASE_URL + "?q=" + URLEncoder.encode(query, StandardCharsets.UTF_8)
+            String urlStr = BASE_URL + "?q=" + URLEncoder.encode(query, StandardCharsets.UTF_8)
                     + "&count=" + count + "&mkt=zh-CN";
+            URI uri = new URI(urlStr);
 
             HttpHeaders headers = new HttpHeaders();
-            headers.setAccept(List.of(MediaType.TEXT_HTML, MediaType.APPLICATION_JSON));
+            headers.setAccept(List.of(MediaType.TEXT_HTML));
             headers.set("Accept-Language", "zh-CN,zh;q=0.9,en;q=0.3");
             headers.set("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36");
             HttpEntity<String> entity = new HttpEntity<>(headers);
 
-            ResponseEntity<String> response = restTemplate.exchange(url, org.springframework.http.HttpMethod.GET, entity, String.class);
+            ResponseEntity<String> response = restTemplate.exchange(uri, org.springframework.http.HttpMethod.GET, entity, String.class);
 
             if (!response.getStatusCode().is2xxSuccessful() || response.getBody() == null) {
                 log.warn("[bing] HTTP {}", response.getStatusCode());
@@ -67,8 +68,7 @@ public class BingEngine implements SearchEngine {
             }
 
             String html = response.getBody();
-            // 验证码检测
-            if (html.contains("captcha") || html.contains("verify") && html.contains("challenge")) {
+            if (html.contains("captcha") || (html.contains("verify") && html.contains("challenge"))) {
                 log.warn("[bing] 检测到验证码，暂停 24h");
                 suspendManager.suspend(NAME);
                 return List.of();
@@ -94,10 +94,8 @@ public class BingEngine implements SearchEngine {
             String href = link.attr("href");
             if (title.isEmpty() || href.isEmpty()) continue;
 
-            // Bing cn 可能用 base64 编码的跳转链接
             href = decodeBingUrl(href);
 
-            // 摘要 — 取 .b_caption p 或 item 内所有 p 文本
             Element caption = item.selectFirst(".b_caption p");
             String snippet = caption != null ? caption.text() : "";
             if (snippet.isEmpty()) {
@@ -113,20 +111,18 @@ public class BingEngine implements SearchEngine {
     /** 解码 Bing 的 base64url 跳转链接 — /ck/a?u=a1xxxxxx 格式 */
     static String decodeBingUrl(String href) {
         try {
-            URI uri = new URI(href);
-            if (!uri.getHost().contains("bing.com") || !uri.getPath().startsWith("/ck/a")) {
+            URI parsed = new URI(href);
+            if (!parsed.getHost().contains("bing.com") || !parsed.getPath().startsWith("/ck/a")) {
                 return href;
             }
-            String query = uri.getQuery();
+            String query = parsed.getQuery();
             if (query == null) return href;
-            // 解析 u 参数
             for (String param : query.split("&")) {
                 String[] kv = param.split("=", 2);
                 if (kv.length == 2 && "u".equals(kv[0])) {
                     String uVal = URLDecoder.decode(kv[1], StandardCharsets.UTF_8);
                     if (uVal.startsWith("a1")) {
                         String encoded = uVal.substring(2);
-                        // base64url without padding → 补齐 padding
                         int pad = (4 - encoded.length() % 4) % 4;
                         encoded += "=".repeat(pad);
                         byte[] decoded = Base64.getUrlDecoder().decode(encoded);

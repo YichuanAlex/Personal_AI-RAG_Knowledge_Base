@@ -2,6 +2,7 @@ package com.winning.ihs.agentrt.chat.extend;
 
 import com.winning.ihs.agentrt.base.model.MessagePart;
 import com.winning.ihs.agentrt.chat.group.GroupIntentDetector;
+import com.winning.ihs.agentrt.chat.group.GroupOrch;
 import com.winning.ihs.agentrt.chat.group.GroupSessionBinder;
 import com.winning.ihs.agentrt.chat.group.GroupSpeechContext;
 import com.winning.ihs.agentrt.chat.handler.AfterLoopResult;
@@ -65,6 +66,12 @@ public final class GroupTurnExtension implements TurnExtension {
         }
 
         String sessionId = ctx.sessionId();
+        if (GroupOrch.isRunning(sessionId)) {
+            String agent = ctx.processorCtx().getAssistantMessage().getInfo().getAgent();
+            GroupOrch.onSeatTurnComplete(sessionId, agent);
+            return TurnExtensionResult.pass();
+        }
+
         GroupDiscussionController.restoreIfPresent(sessionId);
         GroupDiscussionController gdc = GroupDiscussionController.forSession(sessionId);
         if (gdc.getPhase() != GroupDiscussionController.Phase.DISCUSS) {

@@ -118,13 +118,12 @@ class AgentCoordinationTest {
         }
 
         @Test
-        void agentWithoutToolsPolicyDefaultsToAsk() {
-            // 无 tools 策略的 agent，actionForTool 返回 ASK
+        void agentWithoutToolsPolicyDefaultsToAllow() {
             AgentInfo noPolicy = AgentInfo.builder().name("bare").options(Map.of()).build();
             assertThat(AgentResourceAllow.actionForTool(noPolicy, "read"))
-                    .isEqualTo(AgentResourceAllow.Action.ASK);
+                    .isEqualTo(AgentResourceAllow.Action.ALLOW);
             assertThat(AgentResourceAllow.actionForTool(noPolicy, "edit"))
-                    .isEqualTo(AgentResourceAllow.Action.ASK);
+                    .isEqualTo(AgentResourceAllow.Action.ALLOW);
         }
 
         @Test

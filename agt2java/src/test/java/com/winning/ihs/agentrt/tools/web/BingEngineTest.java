@@ -1,5 +1,9 @@
 package com.winning.ihs.agentrt.tools.web;
 
+import org.jsoup.Jsoup;
+import org.jsoup.nodes.Document;
+import org.jsoup.nodes.Element;
+import org.jsoup.select.Elements;
 import org.junit.jupiter.api.Test;
 
 import java.nio.charset.StandardCharsets;
@@ -12,14 +16,11 @@ class BingEngineTest {
 
     @Test
     void decodeBingUrl_withBase64EncodedLink_decodesCorrectly() {
-        // 构造一个 base64url 编码的 URL
         String originalUrl = "https://example.com/page";
         String encoded = Base64.getUrlEncoder().withoutPadding()
                 .encodeToString(originalUrl.getBytes(StandardCharsets.UTF_8));
         String bingLink = "https://www.bing.com/ck/a?u=a1" + encoded;
-
-        String decoded = BingEngine.decodeBingUrl(bingLink);
-        assertThat(decoded).isEqualTo(originalUrl);
+        assertThat(BingEngine.decodeBingUrl(bingLink)).isEqualTo(originalUrl);
     }
 
     @Test
@@ -31,7 +32,6 @@ class BingEngineTest {
     @Test
     void decodeBingUrl_withInvalidBase64_returnsOriginal() {
         String badLink = "https://www.bing.com/ck/a?u=a1!!!invalid!!!";
-        // 解码失败时回退到原始 URL
         assertThat(BingEngine.decodeBingUrl(badLink)).isEqualTo(badLink);
     }
 
@@ -55,17 +55,12 @@ class BingEngineTest {
 
     @Test
     void parseBingResults_fromMockHtml() {
-        EngineSuspendManager mgr = new EngineSuspendManager();
-        BingEngine engine = new BingEngine(mgr);
-
-        // 直接调用内部解析方法（通过反射或间接测试）
-        // 这里用简化方式：构建一段模拟 Bing HTML
         String mockHtml = """
             <html><body>
             <ol id="b_results">
               <li class="b_algo">
-                <h2><a href="https://example.com/result1">Result Title 1</a></h2>
-                <div class="b_caption"><p>Snippet text 1</p></div>
+                <h2><a href="https://www.winning.com.cn/">Winning - 卫宁健康科技集团</a></h2>
+                <div class="b_caption"><p>卫宁健康科技集团股份有限公司是国内专注于医疗健康</p></div>
               </li>
               <li class="b_algo">
                 <h2><a href="https://example.com/result2">Result Title 2</a></h2>
@@ -75,8 +70,24 @@ class BingEngineTest {
             </body></html>
             """;
 
-        // 通过 engine 的 search 方法需要真实 HTTP 请求
-        // 但我们可以直接测试 decodeBingUrl 等纯逻辑方法
-        // parseBingResults 是 private，但核心逻辑已在 decodeBingUrl 测试中覆盖
+        Document doc = Jsoup.parse(mockHtml);
+        Elements items = doc.select("#b_results li.b_algo");
+        assertThat(items).hasSize(2);
+
+        Element link1 = items.get(0).selectFirst("h2 a");
+        assertThat(link1).isNotNull();
+        assertThat(link1.text()).isEqualTo("Winning - 卫宁健康科技集团");
+        assertThat(link1.attr("href")).isEqualTo("https://www.winning.com.cn/");
+
+        Element caption1 = items.get(0).selectFirst(".b_caption p");
+        assertThat(caption1).isNotNull();
+        assertThat(caption1.text()).isEqualTo("卫宁健康科技集团股份有限公司是国内专注于医疗健康");
+
+        // 第二条没有 b_caption，回退到普通 p
+        Element caption2 = items.get(1).selectFirst(".b_caption p");
+        assertThat(caption2).isNull();
+        Element p2 = items.get(1).selectFirst("p");
+        assertThat(p2).isNotNull();
+        assertThat(p2.text()).isEqualTo("Snippet text 2");
     }
 }

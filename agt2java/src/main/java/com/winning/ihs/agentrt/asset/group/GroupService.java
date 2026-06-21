@@ -3,7 +3,6 @@ package com.winning.ihs.agentrt.asset.group;
 import com.winning.ihs.agentrt.asset.agent.AgentInfo;
 import com.winning.ihs.agentrt.asset.avatar.AvatarInfo;
 import com.winning.ihs.agentrt.asset.space.DgspaceService;
-import com.winning.ihs.agentrt.chat.group.GroupBlackboard;
 import com.winning.ihs.agentrt.chat.group.GroupConvergence;
 import com.winning.ihs.agentrt.chat.group.GroupRouting;
 import com.winning.ihs.agentrt.chat.group.GroupSessionBinder;
@@ -88,7 +87,7 @@ public class GroupService {
         return out;
     }
 
-    /** 会话的群组状态 + 会商推进器 + 黑板摘要。 */
+    /** 会话的群组状态 + 会商推进器。 */
     public Map<String, Object> status(String sessionId) {
         String groupId = GroupSessionBinder.getBoundGroup(sessionId);
         Map<String, Object> out = new LinkedHashMap<>();
@@ -105,12 +104,6 @@ public class GroupService {
 
         GroupInfo g = group(groupId);
         if (g != null) out.put("group", toSummary(g));
-        GroupBlackboard board = GroupBlackboard.forGroup(groupId);
-        if (board != null) {
-            out.put("seq", board.currentSeq());
-            out.put("summary", board.readSummary());
-            out.put("artifacts", board.listArtifacts());
-        }
         return out;
     }
 

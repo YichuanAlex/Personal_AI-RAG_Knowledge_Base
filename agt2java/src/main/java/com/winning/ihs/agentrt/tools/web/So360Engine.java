@@ -15,19 +15,23 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.client.RestTemplate;
 
+import java.net.URI;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 
-/** 360搜索引擎 — so.com，HTML 解析 + Cookie 缓存（1h TTL）。 */
+/** 360搜索引擎 — so.com，HTML 解析 + Cookie 缓存（1h TTL）+ 反爬空壳页面检测。 */
 public class So360Engine implements SearchEngine {
 
     private static final Logger log = LoggerFactory.getLogger(So360Engine.class);
     private static final String NAME = "so360";
     private static final String BASE_URL = "https://www.so.com/s";
     private static final String HOME_URL = "https://www.so.com/";
+
+    /** 360 正常搜索结果页 HTML 至少有 10KB；空壳反爬页面只有 ~3KB */
+    private static final int MIN_VALID_HTML_LENGTH = 5000;
 
     private final RestTemplate restTemplate;
     private final EngineSuspendManager suspendManager;
@@ -40,7 +44,7 @@ public class So360Engine implements SearchEngine {
 
     public So360Engine(EngineSuspendManager suspendManager) {
         this.suspendManager = suspendManager;
-        this.restTemplate = NetHttpTemplates.create();
+        this.restTemplate = NetHttpTemplates.createForSearch();
     }
 
     @Override
@@ -58,7 +62,7 @@ public class So360Engine implements SearchEngine {
         try {
             // 获取/缓存 Cookie
             String cookie = getCookie();
-            if (cookie == null) {
+            if (cookie == null || cookie.isEmpty()) {
                 log.warn("[so360] 无法获取 Cookie");
                 return List.of();
             }
@@ -72,48 +76,72 @@ public class So360Engine implements SearchEngine {
             headers.set("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36");
             HttpEntity<String> entity = new HttpEntity<>(headers);
 
-            ResponseEntity<String> response = restTemplate.exchange(url, org.springframework.http.HttpMethod.GET, entity, String.class);
+            URI uri = new URI(url);
+            ResponseEntity<String> response = restTemplate.exchange(uri, org.springframework.http.HttpMethod.GET, entity, String.class);
 
             if (!response.getStatusCode().is2xxSuccessful() || response.getBody() == null) {
                 log.warn("[so360] HTTP {}", response.getStatusCode());
                 return List.of();
             }
 
-            return parseSo360Results(response.getBody());
+            String html = response.getBody();
+
+            // 反爬检测 — 360 返回"空壳页面"：HTML 很短 + 含 antispider + 无搜索结果
+            if (isAntiSpiderPage(html)) {
+                log.warn("[so360] 检测到反爬空壳页面（HTML {} 字符，含 antispider 或无结果），暂停 24h", html.length());
+                suspendManager.suspend(NAME);
+                return List.of();
+            }
+
+            return parseSo360Results(html);
         } catch (Exception e) {
             log.error("[so360] 搜索异常: {}", e.getMessage());
             return List.of();
         }
     }
 
-    /** 从首页获取 Cookie 并缓存 */
-    private String getCookie() {
-        String cached = cookieCache.getIfPresent("cookie");
-        if (cached != null) return cached;
-
-        try {
-            HttpHeaders headers = new HttpHeaders();
-            headers.set("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36");
-            HttpEntity<String> entity = new HttpEntity<>(headers);
-
-            ResponseEntity<String> response = restTemplate.exchange(HOME_URL, org.springframework.http.HttpMethod.GET, entity, String.class);
-            List<String> cookies = response.getHeaders().get("Set-Cookie");
-            if (cookies == null || cookies.isEmpty()) return null;
-
-            // 合成 Cookie 字符串（取 name=value 部分）
-            StringBuilder sb = new StringBuilder();
-            for (String c : cookies) {
-                String nameValue = c.split(";")[0];
-                if (!sb.isEmpty()) sb.append("; ");
-                sb.append(nameValue);
+    /** 检测 360 反爬空壳页面 — HTML 短 + 含 antispider 关键词 + 无结果容器 */
+    private boolean isAntiSpiderPage(String html) {
+        if (html.length() < MIN_VALID_HTML_LENGTH) {
+            // 短页面几乎不可能是正常搜索结果页
+            if (html.contains("antispider") || html.contains("验证码")) {
+                return true;
             }
-            String cookieStr = sb.toString();
-            cookieCache.put("cookie", cookieStr);
-            return cookieStr;
-        } catch (Exception e) {
-            log.error("[so360] Cookie 获取失败: {}", e.getMessage());
-            return null;
+            // 即使不含 antispider，3KB 的"搜索结果页"一定不正常
+            Document doc = Jsoup.parse(html);
+            if (doc.select("li.res-list").isEmpty() && doc.select("h3.res-title").isEmpty()) {
+                return true;
+            }
         }
+        return false;
+    }
+
+    /** 从首页获取 Cookie 并缓存 — Caffeine get() 自带并发保护，避免多次并发请求首页 */
+    private String getCookie() {
+        return cookieCache.get("cookie", key -> {
+            try {
+                HttpHeaders headers = new HttpHeaders();
+                headers.set("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36");
+                HttpEntity<String> entity = new HttpEntity<>(headers);
+
+                URI homeUri = new URI(HOME_URL);
+                ResponseEntity<String> response = restTemplate.exchange(homeUri, org.springframework.http.HttpMethod.GET, entity, String.class);
+                List<String> cookies = response.getHeaders().get("Set-Cookie");
+                if (cookies == null || cookies.isEmpty()) return null;
+
+                // 合成 Cookie 字符串（取 name=value 部分）
+                StringBuilder sb = new StringBuilder();
+                for (String c : cookies) {
+                    String nameValue = c.split(";")[0];
+                    if (!sb.isEmpty()) sb.append("; ");
+                    sb.append(nameValue);
+                }
+                return sb.toString();
+            } catch (Exception e) {
+                log.error("[so360] Cookie 获取失败: {}", e.getMessage());
+                return null;
+            }
+        });
     }
 
     private List<SearchResult> parseSo360Results(String html) {

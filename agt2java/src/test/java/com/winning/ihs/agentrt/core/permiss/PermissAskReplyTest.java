@@ -24,6 +24,10 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  */
 class PermissAskReplyTest {
 
+    private static Ruleset askRuleset(String permission) {
+        return new Ruleset(List.of(new Rule(permission, "*", "ask")));
+    }
+
     @BeforeEach
     void clearState() {
         // Clear PermissStore state between tests — both pending and approved
@@ -116,7 +120,7 @@ class PermissAskReplyTest {
             request.setMetadata(Map.of());
             request.setAlways(List.of());
 
-            PermissAskReply.ask(request, new Ruleset());
+            PermissAskReply.ask(request, askRuleset("bash"));
 
             // Reply once resolves without throwing
             // TS: reply({requestID, reply:"once"}) → resolves promise
@@ -165,7 +169,7 @@ class PermissAskReplyTest {
             request.setMetadata(Map.of());
             request.setAlways(List.of("ls"));
 
-            PermissAskReply.ask(request, new Ruleset());
+            PermissAskReply.ask(request, askRuleset("bash"));
 
             PermissAskReply.reply("permission_test3", "always", null);
 

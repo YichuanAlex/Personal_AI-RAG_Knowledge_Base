@@ -5,6 +5,7 @@ import {
   buildDirectMentionRouting,
   detectMixedGroupRouting,
   resolveGroupRoutingForSubmit,
+  setPendingGroupRouting,
   shouldSubmitImmediatelyWhileBusy,
 } from "../src/session/groupRouting"
 import { planGroupBusySubmit } from "../src/session/groupBusySubmit"
@@ -25,15 +26,30 @@ describe("shouldSubmitImmediatelyWhileBusy", () => {
     expect(shouldSubmitImmediatelyWhileBusy(buildDirectChipRouting("emolin"))).toBe(true)
   })
 
+  it("multi-seat direct routes submit while busy", () => {
+    expect(
+      shouldSubmitImmediatelyWhileBusy(buildDirectMentionRouting(["emolin", "ldrone"])),
+    ).toBe(true)
+  })
+
   it("host slash routes enqueue while busy", () => {
     expect(shouldSubmitImmediatelyWhileBusy(buildDiscussRouting())).toBe(false)
   })
 })
 
 describe("planGroupBusySubmit", () => {
-  it("enqueue host slash when busy", () => {
+  it("enqueue plain text when busy", () => {
     const plan = planGroupBusySubmit("卫宁健康值不值得关注", null)
     expect(plan.action).toBe("enqueue")
+  })
+
+  it("submit direct @ while busy (mentionJump)", () => {
+    setPendingGroupRouting(buildDirectMentionRouting(["emolin"]))
+    const plan = planGroupBusySubmit("@emolin 请分析卫宁健康", null)
+    expect(plan.action).toBe("submit")
+    expect(plan.groupRouting?.mode).toBe("direct")
+    expect(plan.groupRouting?.seatIds).toEqual(["emolin"])
+    expect(plan.groupRouting?.utteranceKind).toBeUndefined()
   })
 })
 
@@ -52,8 +68,14 @@ describe("resolveGroupRoutingForSubmit with mention", () => {
 })
 
 describe("buildDirectMentionRouting", () => {
-  it("accepts string or array", () => {
-    expect(buildDirectMentionRouting("a").seatIds).toEqual(["a"])
+  it("accepts string or array without utteranceKind", () => {
+    expect(buildDirectMentionRouting("a")).toMatchObject({
+      mode: "direct",
+      seatIds: ["a"],
+      source: "mention",
+      resolvedBy: "explicit",
+    })
+    expect(buildDirectMentionRouting("a").utteranceKind).toBeUndefined()
     expect(buildDirectMentionRouting(["a", "b"]).seatIds).toEqual(["a", "b"])
   })
 })
