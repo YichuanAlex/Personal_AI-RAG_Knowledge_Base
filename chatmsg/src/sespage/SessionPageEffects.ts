@@ -8,6 +8,7 @@ import { watch, watchEffect, effectScope, onScopeDispose, onWatcherCleanup } fro
 import { unref } from "vue"
 import type { LocalPTY } from "../shared/types/terminal"
 import { SessionRouteId } from "../session/SessionRouteId"
+import { shouldSyncPickerAgentFromUserMessage } from "../session/userMessageAgentSync"
 
 /**
  * 会话页副作用注册器
@@ -203,7 +204,18 @@ export class SessionPageEffects {
         () => {
           const msg = this.state.lastUserMessage()
           if (!msg) return
-          if (msg.agent) this.deps.local.agent.set(msg.agent)
+          const getParts = (id: string) => this.deps.sync.data.part[id]
+          if (
+            msg.agent &&
+            shouldSyncPickerAgentFromUserMessage(msg.id, msg.agent as string | { name?: string; id?: string }, getParts)
+          ) {
+            const agentName =
+              typeof msg.agent === "string"
+                ? msg.agent
+                : (msg.agent as { name?: string; id?: string }).name ??
+                  (msg.agent as { name?: string; id?: string }).id
+            if (agentName) this.deps.local.agent.set(agentName)
+          }
           if (msg.model) this.deps.local.model.set(msg.model)
         })
   }

@@ -22,6 +22,8 @@ const props = defineProps<{
   selectedProviderId?: string
   selectedModelId?: string
   sessionId?: () => string | undefined
+  /** 会话是否已绑定群组（auto-bind / 用户选群组）— 用于固定底部 picker 为群组名 */
+  groupSessionBound?: () => boolean
   onSelectAgent: (name: string) => void
   onSelectModel: (providerId: string, modelId: string) => void
   onGroupBindingChanged?: () => void
@@ -115,10 +117,6 @@ async function restoreActiveGroup() {
   if (restoreInFlight) return restoreInFlight
   restoreInFlight = (async () => {
     syncDisplayModeFromStorage()
-    if (agentPickerDisplayMode.value === "agent") {
-      activeGroupId.value = null
-      boundGroupSummary.value = null
-    }
     const sid = props.sessionId?.()
     const dir = props.workspaceDirectory()
     if (!sid || !dir) {
@@ -128,18 +126,27 @@ async function restoreActiveGroup() {
     }
     if (!groups.value.length) await loadGroups()
     const status = await fetchGroupStatus(sid, dir)
-    if (agentPickerDisplayMode.value === "agent") return
     if (status?.bound && status.groupId) {
+      if (agentPickerDisplayMode.value !== "group") {
+        persistDisplayMode("group")
+      }
       activeGroupId.value = status.groupId
       boundGroupSummary.value =
         status.group ?? groups.value.find((g) => g.id === status.groupId) ?? null
       const coordinator =
         status.group?.coordinator ?? groups.value.find((g) => g.id === status.groupId)?.coordinator
-      if (coordinator && props.selectedAgentName !== coordinator) selectAgent(coordinator)
-    } else {
+      if (coordinator && props.selectedAgentName !== coordinator) {
+        selectAgent(coordinator)
+      }
+      return
+    }
+    if (agentPickerDisplayMode.value === "agent") {
       activeGroupId.value = null
       boundGroupSummary.value = null
+      return
     }
+    activeGroupId.value = null
+    boundGroupSummary.value = null
   })()
   try {
     await restoreInFlight
@@ -171,6 +178,11 @@ watch(
       boundGroupSummary.value = null
       syncDisplayModeFromStorage()
     }
+  },
+)
+watch(
+  () => [props.sessionId?.(), props.groupSessionBound?.()] as const,
+  () => {
     void restoreActiveGroup()
   },
 )

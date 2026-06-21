@@ -130,6 +130,10 @@ function sessionIdForPickers(): string | undefined {
   return props.pickerSessionId?.() ?? undefined
 }
 
+function groupSessionBoundForPickers(): boolean {
+  return props.pickerGroupSessionBound?.() ?? groupBound.value
+}
+
 function handlePickerSelectAgent(name: string) {
   props.onPickerSelectAgent?.(name)
   internalPickerSelection.agentName = name
@@ -496,6 +500,7 @@ function toggleReasoningDisplay() {
             :selected-provider-id="effectiveSelectedProviderId"
             :selected-model-id="effectiveSelectedModelId"
             :session-id="sessionIdForPickers"
+            :group-session-bound="groupSessionBoundForPickers"
             :on-select-agent="handlePickerSelectAgent"
             :on-select-model="handlePickerSelectModel"
             :on-group-binding-changed="onGroupBindingChanged"
