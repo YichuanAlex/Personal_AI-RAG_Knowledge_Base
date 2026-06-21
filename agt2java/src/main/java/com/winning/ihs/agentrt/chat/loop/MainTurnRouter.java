@@ -154,4 +154,16 @@ public class MainTurnRouter {
         return lastUser.getAgent() != null && !lastUser.getAgent().isBlank()
                 ? lastUser.getAgent() : AgentResolver.effectiveAgent(sessionId);
     }
+
+    /** ResumeWorker 专用：从 session 消息历史推断 agent 名称 */
+    public static String resolveCurrentAgentForResume(String sessionId) {
+        List<ChatMessage> msgs = com.winning.ihs.agentrt.base.service.MessageService.INSTANCE.getMessages(sessionId);
+        for (int i = msgs.size() - 1; i >= 0; i--) {
+            MessageInfo info = msgs.get(i).getInfo();
+            if (info.getAgent() != null && !info.getAgent().isBlank()) {
+                return info.getAgent();
+            }
+        }
+        return AgentResolver.effectiveAgent(sessionId);
+    }
 }
