@@ -12,7 +12,6 @@ import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.gurad.DgSpacePathGuard;
 import com.winning.ihs.agentrt.core.storage.RunDirResolver;
 
-import com.winning.ihs.agentrt.core.project.Instance;
 import org.springframework.ai.tool.annotation.ToolParam;
 
 import java.io.IOException;
@@ -27,7 +26,7 @@ import java.util.stream.Stream;
 /**
  * List directory contents tool — uses Files.list.
  */
-public class ListTool extends FsTool {
+public class ListTool extends FielTool {
 
     private static final String PROMPT_EN =
             "Lists files and directories in a given path. Omit `path` to list the current workspace directory. " +

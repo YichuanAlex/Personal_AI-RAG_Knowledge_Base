@@ -2,7 +2,7 @@ package com.winning.ihs.agentrt.chat.prompt;
 
 import com.winning.ihs.agentrt.base.server.RequestCtx;
 import com.winning.ihs.agentrt.chat.group.UtteranceKind;
-import com.winning.ihs.agentrt.chat.hoster.GroupDiscussionController;
+import com.winning.ihs.agentrt.chat.group.GroupSessionState;
 import com.winning.ihs.agentrt.chat.group.GroupSessionBinder;
 import com.winning.ihs.agentrt.asset.group.GroupInfo;
 import com.winning.ihs.agentrt.asset.group.GroupMember;
@@ -31,8 +31,8 @@ final class GroupPromptBuilder extends AbsSysPromptBuilder {
         GroupInfo group = GroupRegistry.get(groupId);
         if (group == null) return "";
 
-        GroupDiscussionController.restoreIfPresent(sessionId);
-        GroupDiscussionController gdc = GroupDiscussionController.forSession(sessionId);
+        GroupSessionState.restoreIfPresent(sessionId);
+        GroupSessionState gdc = GroupSessionState.forSession(sessionId);
 
         boolean zh = zh();
         StringBuilder sb = new StringBuilder();
@@ -54,31 +54,31 @@ final class GroupPromptBuilder extends AbsSysPromptBuilder {
                     .append(lastKind.name()).append("\n");
             if (lastKind == UtteranceKind.CLOSE_REQUEST) {
                 sb.append(zh
-                        ? "  用户已请求结束会商：正文收尾后 relay_queue pauseOrchestrator=true。\n"
-                        : "  user requested close: wrap up then relay_queue pauseOrchestrator=true.\n");
+                        ? "  用户已请求结束会商：正文收尾后 seat_queue pause。\n"
+                        : "  user requested close: wrap up then seat_queue pause.\n");
             } else if (lastKind == UtteranceKind.CONTINUE) {
                 sb.append(zh
-                        ? "  用户续议插话：结合主会话近期发言再 relay 或收尾。\n"
-                        : "  user continue: review recent turns before relay or close.\n");
+                        ? "  用户续议插话：结合主会话近期发言再 seat_queue 或收尾。\n"
+                        : "  user continue: review recent turns before seat_queue or close.\n");
             }
         }
 
         sb.append(zh
-                ? "  role: 你是本群组的圆桌主持人。讨论阶段用 relay_queue 设队并正常发言；主持器自动叫席；执行阶段用 task 派活。\n"
-                : "  role: You are the round-table coordinator. Discussion: relay_queue + normal text; orchestrator auto-calls seats; execution: task.\n");
+                ? "  role: 你是本群组的圆桌主持人。讨论阶段用 seat_queue 设队并正常发言；GroupOrch 自动叫席；执行阶段用 task 派活。\n"
+                : "  role: You are the round-table coordinator. Discussion: seat_queue + normal text; GroupOrch auto-calls seats; execution: task.\n");
         sb.append(zh
-                ? "  讨论链路（v0.4）:\n"
+                ? "  讨论链路（v0.7）:\n"
                   + "    1) 直接输出开题/评进展正文（主会话普通 assistant turn）\n"
-                  + "    2) relay_queue action=set 设定接力顺序与 hints（第一席由你根据用户意图决定）\n"
-                  + "    3) relay_queue 成功后若开题已写完，直接 end_turn，勿再重复议题/表格\n"
-                  + "    4) end_turn 后主持器拟合 synthetic user 异步叫第一席；每席 end_turn 后再叫下一席\n"
-                  + "    5) 队列空后主持器拟合唤醒你；可再 relay_queue 或 pauseOrchestrator=true 收尾\n"
-                  + "    6) 执行阶段用 task 委派成员；讨论阶段禁止 task / group_dispatch（已废弃）\n"
-                : "  discussion flow (v0.4):\n"
+                  + "    2) seat_queue action=set 设定叫席顺序；hints 须具体、可执行\n"
+                  + "    3) seat_queue 成功后若开题已写完，直接 end_turn；禁止第二段开题/表格复述\n"
+                  + "    4) end_turn 后 GroupOrch 拟合 orchestrator-turn + coordinator-ask 异步叫席（成员读 MainLoop 全历史，无 prior-turns）\n"
+                  + "    5) 队列空后薄 wake 总管；可再 seat_queue 或 pause 收尾\n"
+                  + "    6) 执行阶段用 task 委派成员；讨论阶段禁止 task\n"
+                : "  discussion flow (v0.7):\n"
                   + "    1) open/review in normal assistant text\n"
-                  + "    2) relay_queue action=set with member order and optional hints\n"
-                  + "    3) orchestrator auto-calls seats after each end_turn\n"
-                  + "    4) when queue empty orchestrator wakes you; pauseOrchestrator=true to stop\n"
+                  + "    2) seat_queue action=set with member order and concrete hints\n"
+                  + "    3) end_turn → GroupOrch synthetic seat call (no prior-turns in prompt)\n"
+                  + "    4) when queue empty thin wake coordinator; seat_queue or pause to close\n"
                   + "    5) task for execution phase\n");
         sb.append(zh
                 ? "  用户插话: 用户消息会进入队列，主持器叫席前自动 flush，不打断当前发言席。\n"
@@ -89,8 +89,8 @@ final class GroupPromptBuilder extends AbsSysPromptBuilder {
                   + " round=" + gdc.getRound()
                   + " relay_remaining=" + gdc.relayQueueSize()
                   + " awaiting_user=" + gdc.isAwaitingUser()
-                  + (gdc.getPhase() == GroupDiscussionController.Phase.EXECUTE
-                      ? "（执行阶段：用 task 派活，勿用 relay_queue）" : "")
+                  + (gdc.getPhase() == GroupSessionState.Phase.EXECUTE
+                      ? "（执行阶段：用 task 派活，勿用 seat_queue）" : "")
                   + "\n"
                 : "  state: phase=" + gdc.getPhase().name()
                   + " controlMode=" + gdc.getControlMode().name()

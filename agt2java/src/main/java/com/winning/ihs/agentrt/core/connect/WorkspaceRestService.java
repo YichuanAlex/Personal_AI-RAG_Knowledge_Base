@@ -1,4 +1,4 @@
-package com.winning.ihs.agentrt.core.connector;
+package com.winning.ihs.agentrt.core.connect;
 
 import com.winning.ihs.agentrt.base.server.RequestCtx;
 import com.winning.ihs.agentrt.core.config.RestAuthConfig;

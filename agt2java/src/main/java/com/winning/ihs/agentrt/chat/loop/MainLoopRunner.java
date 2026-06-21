@@ -137,7 +137,8 @@ public class MainLoopRunner {
             stateEntry.notifyAll();
         }
         SessionStateTracker.INSTANCE.finish(sessionId);
-        promptStates.remove(sessionId);
+        // 保留 promptStates 条目：释放后若 remove，并发 synthetic-user 会 computeIfAbsent 出新条目，
+        // 与仍在 wait 的旧 PromptStateEntry 并行 acquire，导致同 session 双 MainLoop（同时吐字）。
         // 发射 session.end 事件，触发 SessionLifecycleManager 统一清理所有会话级状态
         Map<String, Object> endProps = new LinkedHashMap<>();
         endProps.put("sessionID", sessionId);

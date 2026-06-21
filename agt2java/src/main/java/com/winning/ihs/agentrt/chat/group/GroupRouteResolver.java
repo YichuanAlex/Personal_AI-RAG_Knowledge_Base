@@ -5,17 +5,17 @@ import com.winning.ihs.agentrt.asset.group.GroupInfo;
 import java.util.List;
 
 /** L1 显式用户路由：slash / direct+seatIds → 对应路径，否则 host NEUTRAL。 */
-public final class GroupUserRoutingResolver {
+public final class GroupRouteResolver {
 
-    private GroupUserRoutingResolver() {}
+    private GroupRouteResolver() {}
 
-    public static GroupUserRoutingDecision resolve(
+    public static GroupRouteDecision resolve(
             GroupInfo group,
             String text,
             GroupRouting explicit,
             String sessionId) {
         if (group == null) {
-            return new GroupUserRoutingDecision(
+            return new GroupRouteDecision(
                     GroupRouting.Mode.host, UtteranceKind.NEUTRAL, List.of(), null, false);
         }
         String coordinator = group.getCoordinatorAgent();
@@ -24,33 +24,33 @@ public final class GroupUserRoutingResolver {
         if ("discuss".equalsIgnoreCase(routing.getSlashCommand())
                 || routing.getUtteranceKind() == UtteranceKind.OPEN_TOPIC
                         && routing.getMode() == GroupRouting.Mode.host) {
-            return new GroupUserRoutingDecision(
+            return new GroupRouteDecision(
                     GroupRouting.Mode.host, UtteranceKind.OPEN_TOPIC, List.of(), coordinator, true);
         }
 
         if ("continue".equalsIgnoreCase(routing.getSlashCommand())
                 || routing.getUtteranceKind() == UtteranceKind.CONTINUE
                         && routing.getMode() == GroupRouting.Mode.host) {
-            return new GroupUserRoutingDecision(
+            return new GroupRouteDecision(
                     GroupRouting.Mode.host, UtteranceKind.CONTINUE, List.of(), coordinator, true);
         }
 
         if ("close".equalsIgnoreCase(routing.getSlashCommand())
                 || routing.getUtteranceKind() == UtteranceKind.CLOSE_REQUEST) {
-            return new GroupUserRoutingDecision(
+            return new GroupRouteDecision(
                     GroupRouting.Mode.host, UtteranceKind.CLOSE_REQUEST, List.of(), coordinator, true);
         }
 
         if (routing.getMode() == GroupRouting.Mode.direct && !routing.getSeatIds().isEmpty()) {
-            UtteranceKind kind = DirectUtteranceClassifier.infer(text, routing);
+            UtteranceKind kind = DirectKindInfer.infer(text, routing);
             List<String> seats = normalizeSeatIds(group, routing.getSeatIds());
             if (!seats.isEmpty()) {
-                return new GroupUserRoutingDecision(
+                return new GroupRouteDecision(
                         GroupRouting.Mode.direct, kind, seats, coordinator, true);
             }
         }
 
-        return new GroupUserRoutingDecision(
+        return new GroupRouteDecision(
                 GroupRouting.Mode.host, UtteranceKind.NEUTRAL, List.of(), coordinator, false);
     }
 

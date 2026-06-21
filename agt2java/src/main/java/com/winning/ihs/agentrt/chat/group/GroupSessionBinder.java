@@ -1,6 +1,6 @@
 package com.winning.ihs.agentrt.chat.group;
 
-import com.winning.ihs.agentrt.chat.hoster.GroupDiscussionController;
+import com.winning.ihs.agentrt.chat.group.GroupSessionState;
 import com.winning.ihs.agentrt.asset.group.GroupInfo;
 import com.winning.ihs.agentrt.asset.group.GroupRegistry;
 import com.winning.ihs.agentrt.core.project.Storage;
@@ -51,13 +51,13 @@ public final class GroupSessionBinder {
         if (sessionId == null || sessionId.isBlank()) return null;
         String existing = getBoundGroup(sessionId);
         if (existing != null) {
-            GroupDiscussionController.restoreIfPresent(sessionId);
+            GroupSessionState.restoreIfPresent(sessionId);
             return existing;
         }
         GroupInfo group = GroupRegistry.findByCoordinatorAgent(agentName);
         if (group == null) return null;
         bind(sessionId, group.getId());
-        GroupDiscussionController.forSession(sessionId).start(group.getId());
+        GroupSessionState.forSession(sessionId).start(group.getId());
         log.info("Auto-bound session {} to group {} (coordinator {})", sessionId, group.getId(), agentName);
         return group.getId();
     }

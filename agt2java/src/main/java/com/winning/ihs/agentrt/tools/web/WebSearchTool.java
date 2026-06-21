@@ -134,20 +134,21 @@ public class WebSearchTool extends AbstractAgentTool {
      * 此方法先用核心关键词搜索，如果结果与查询词不相关则再用完整查询词重试。
      */
     List<SearchResult> smartSearch(String query, int max) {
-        // 短查询词（≤15字符）直接搜索，Bing 通常能正确处理
-        if (query.length() <= 15) {
+        // Bing cn 对多关键词中文查询质量很差（常只匹配首字/首词）
+        // 判断条件：查询词包含空格（即 ≥2 个关键词）→ 需要优化
+        String coreQuery = extractCoreQuery(query);
+        if (coreQuery.equals(query)) {
+            // 单关键词查询，Bing 通常能正确处理，直接搜索
             return aggregator.search(query, max);
         }
 
-        // 拆分查询词，提取核心关键词（取前2个词）
-        String coreQuery = extractCoreQuery(query);
+        // 多关键词查询：只用第一个核心关键词搜索，结果不足时再用完整查询词补充
         log.info("[smartSearch] 原始查询: '{}', 核心查询: '{}'", query, coreQuery);
 
         // 先用核心关键词搜索
         List<SearchResult> coreResults = aggregator.search(coreQuery, max);
 
-        // 检查结果相关性：如果核心关键词搜索结果标题中包含原始查询词的核心字，
-        // 说明结果质量好，直接返回
+        // 检查结果相关性：如果核心关键词搜索结果好，直接返回
         if (isRelevant(coreResults, query)) {
             log.info("[smartSearch] 核心查询 '{}' 结果相关（{}条），直接返回", coreQuery, coreResults.size());
             return coreResults;
@@ -157,7 +158,7 @@ public class WebSearchTool extends AbstractAgentTool {
         log.info("[smartSearch] 核心查询 '{}' 结果不相关，用完整查询词 '{}' 补充搜索", coreQuery, query);
         List<SearchResult> fullResults = aggregator.search(query, max);
 
-        // 合并去重：核心结果 + 完整查询结果，同 URL 只保留一个
+        // 合并去重：核心结果优先 + 完整查询结果补充，同 URL 只保留一个
         Set<String> seenUrls = new LinkedHashSet<>();
         List<SearchResult> merged = new ArrayList<>();
         for (SearchResult r : coreResults) {
@@ -174,11 +175,11 @@ public class WebSearchTool extends AbstractAgentTool {
         return merged;
     }
 
-    /** 提取核心查询词 — 取查询词的前2个部分（按空格分隔） */
+    /** 提取核心查询词 — 只取查询词的第一个部分（Bing cn 对单核心词搜索质量好） */
     static String extractCoreQuery(String query) {
         String[] parts = query.trim().split("\\s+");
-        if (parts.length <= 2) return query;
-        return parts[0] + " " + parts[1];
+        if (parts.length <= 1) return query;
+        return parts[0];
     }
 
     /** 检查搜索结果是否与原始查询词相关 */

@@ -8,7 +8,6 @@ import com.winning.ihs.agentrt.tools.base.ToolDefintion;
 import com.winning.ihs.agentrt.tools.base.ToolInfo;
 import org.springframework.ai.tool.annotation.Tool;
 import com.winning.ihs.agentrt.base.server.RequestCtx;
-import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.gurad.DgSpacePathGuard;
 
 import org.springframework.ai.tool.annotation.ToolParam;
@@ -28,7 +27,7 @@ import java.util.regex.Pattern;
 /**
  * Text search in files tool — mirrors TS grep.ts behavior.
  */
-public class GrepTool extends FsTool {
+public class GrepTool extends FielTool {
 
     private static final String PROMPT_EN =
             "- Fast content search tool that works with any codebase size\n" +

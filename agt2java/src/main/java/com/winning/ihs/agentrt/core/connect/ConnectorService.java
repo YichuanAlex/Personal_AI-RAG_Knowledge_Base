@@ -1,4 +1,4 @@
-package com.winning.ihs.agentrt.core.connector;
+package com.winning.ihs.agentrt.core.connect;
 
 import com.winning.ihs.agentrt.asset.agent.Agent;
 import com.winning.ihs.agentrt.asset.agent.AgentInfo;
@@ -6,13 +6,11 @@ import com.winning.ihs.agentrt.asset.avatar.Avatar;
 import com.winning.ihs.agentrt.asset.policy.AgentResourceAllow;
 import com.winning.ihs.agentrt.asset.policy.McpPolicy;
 import com.winning.ihs.agentrt.asset.space.DgspaceService;
-import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.mcpsdk.McpClientInfo;
 import com.winning.ihs.agentrt.core.mcpsdk.McpClientService;
 import com.winning.ihs.agentrt.rest.loader.RestConnectorCatalog;
 import com.winning.ihs.agentrt.rest.loader.RestToolService;
 import com.winning.ihs.agentrt.rest.loader.SessionRestAuthContext;
-import com.winning.ihs.agentrt.rest.loader.SessionRestAuthGate;
 import com.winning.ihs.agentrt.rest.loader.SessionRestAuthService;
 import com.winning.ihs.agentrt.mcp.conn.BuiltinMcpIds;
 import com.winning.ihs.agentrt.mcp.conn.McpConnectorCatalog;

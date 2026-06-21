@@ -1,9 +1,7 @@
-package com.winning.ihs.agentrt.chat.hoster;
+package com.winning.ihs.agentrt.chat.group;
 
-import com.winning.ihs.agentrt.chat.group.GroupConvergence;
-import com.winning.ihs.agentrt.chat.group.GroupSseHelper;
-import com.winning.ihs.agentrt.chat.group.UtteranceKind;
 import com.winning.ihs.agentrt.core.project.Storage;
+import com.winning.ihs.agentrt.msg.user.UserMessageQueue;
 import com.winning.ihs.agentrt.sess.state.SessionStateTracker;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -16,19 +14,18 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
- * 会商推进器 — 每群组主会话唯一状态机，维护 HostDrive/RelayDrive、接力队列与会商相位。
+ * 群组会商会话状态 — 每主会话唯一：phase、seat_queue、awaitingUser、activeMember 等。
  *
- * <p>主持器在任意席位 {@code end_turn} 后同步决策，经 {@link com.winning.ihs.agentrt.chat.group.GroupPromptDispatcher}
- * 异步在主会话叫下一席（见 docinfos/设计方案/群组设计.md v0.4）。
+ * <p>编排推进由 {@link GroupOrch} / {@link GroupRelayOrch} 负责；本类只做状态持久化，不是 LLM「主持器」。
  */
-public final class GroupDiscussionController {
+public final class GroupSessionState {
 
-    private static final Logger log = LoggerFactory.getLogger(GroupDiscussionController.class);
+    private static final Logger log = LoggerFactory.getLogger(GroupSessionState.class);
 
     public enum ControlMode { HostDrive, RelayDrive }
     public enum Phase { DISCUSS, EXECUTE, COMPLETED }
 
-    private static final ConcurrentHashMap<String, GroupDiscussionController> INSTANCES = new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<String, GroupSessionState> INSTANCES = new ConcurrentHashMap<>();
 
     private final String sessionId;
     private volatile String groupId;
@@ -38,7 +35,6 @@ public final class GroupDiscussionController {
     private volatile boolean interrupted = false;
     private volatile boolean awaitingUser = false;
     private final CopyOnWriteArrayList<RelaySeat> relayQueue = new CopyOnWriteArrayList<>();
-    private volatile String activeChildSessionId;
     private volatile String activeMemberId;
     private volatile String lastRelayPrompt;
     private volatile String lastFinishedMemberId;
@@ -46,13 +42,15 @@ public final class GroupDiscussionController {
     private volatile Boolean convergenceNeedsArbitration;
     private volatile String convergenceReason;
     private volatile UtteranceKind lastUtteranceKind;
+    /** 当前 relay 段总席位数（replace/set 时写入，队列清空时归零）。 */
+    private volatile int relaySegmentSize;
 
-    private GroupDiscussionController(String sessionId) {
+    private GroupSessionState(String sessionId) {
         this.sessionId = sessionId;
     }
 
-    public static GroupDiscussionController forSession(String sessionId) {
-        return INSTANCES.computeIfAbsent(sessionId, GroupDiscussionController::new);
+    public static GroupSessionState forSession(String sessionId) {
+        return INSTANCES.computeIfAbsent(sessionId, GroupSessionState::new);
     }
 
     public static void remove(String sessionId) {
@@ -69,7 +67,6 @@ public final class GroupDiscussionController {
         this.interrupted = false;
         this.awaitingUser = false;
         this.relayQueue.clear();
-        this.activeChildSessionId = null;
         this.activeMemberId = null;
         this.lastRelayPrompt = null;
         this.lastFinishedMemberId = null;
@@ -77,10 +74,11 @@ public final class GroupDiscussionController {
         this.convergenceNeedsArbitration = null;
         this.convergenceReason = null;
         this.lastUtteranceKind = null;
+        this.relaySegmentSize = 0;
         GroupConvergence.startDiscussion(sessionId);
         persist();
         broadcastStatus("start");
-        log.info("GDC[{}] started group={}", sessionId, groupId);
+        log.info("GSS[{}] started group={}", sessionId, groupId);
     }
 
     public synchronized void interrupt() {
@@ -149,8 +147,10 @@ public final class GroupDiscussionController {
         if (!relayQueue.isEmpty()) {
             controlMode = ControlMode.RelayDrive;
             awaitingUser = false;
+            relaySegmentSize = relayQueue.size();
         } else {
             controlMode = ControlMode.HostDrive;
+            relaySegmentSize = 0;
         }
         persist();
         broadcastStatus("relay_queue_set");
@@ -175,6 +175,7 @@ public final class GroupDiscussionController {
         if (!relayQueue.isEmpty()) {
             controlMode = ControlMode.RelayDrive;
             awaitingUser = false;
+            relaySegmentSize = relayQueue.size();
         }
         persist();
         broadcastStatus("relay_queue_append");
@@ -187,7 +188,10 @@ public final class GroupDiscussionController {
                 if (m != null) relayQueue.removeIf(s -> m.trim().equals(s.memberId()));
             }
         }
-        if (relayQueue.isEmpty()) controlMode = ControlMode.HostDrive;
+        if (relayQueue.isEmpty()) {
+            controlMode = ControlMode.HostDrive;
+            relaySegmentSize = 0;
+        }
         persist();
         broadcastStatus("relay_queue_remove");
         return listRelayQueue();
@@ -196,6 +200,7 @@ public final class GroupDiscussionController {
     public synchronized List<String> clearRelayQueue() {
         relayQueue.clear();
         controlMode = ControlMode.HostDrive;
+        relaySegmentSize = 0;
         persist();
         broadcastStatus("relay_queue_clear");
         return List.of();
@@ -218,20 +223,35 @@ public final class GroupDiscussionController {
     public synchronized RelaySeat popRelaySeat() {
         if (relayQueue.isEmpty()) {
             controlMode = ControlMode.HostDrive;
+            relaySegmentSize = 0;
             persist();
             return null;
         }
         RelaySeat head = relayQueue.remove(0);
-        if (relayQueue.isEmpty()) controlMode = ControlMode.HostDrive;
+        if (relayQueue.isEmpty()) {
+            controlMode = ControlMode.HostDrive;
+            relaySegmentSize = 0;
+        }
         persist();
         return head;
     }
 
+    /** v0.7：软覆盖队首下一席 hint，不改顺序。 */
+    public synchronized boolean setNextHintForHead(String hint) {
+        if (relayQueue.isEmpty() || hint == null || hint.isBlank()) {
+            return false;
+        }
+        RelaySeat head = relayQueue.get(0);
+        relayQueue.set(0, new RelaySeat(head.memberId(), hint.trim(), head.topic()));
+        persist();
+        broadcastStatus("seat_queue_set_next_hint");
+        return true;
+    }
+
     // ── member turn tracking ──
 
-    /** 主持器已异步发出成员 prompt，主会话即将/正在跑该席 turn。 */
+    /** 编排器已异步发出成员 prompt，主会话即将/正在跑该席 turn。 */
     public synchronized void markMemberDispatched(String memberId, String prompt) {
-        this.activeChildSessionId = null;
         this.activeMemberId = memberId;
         this.lastRelayPrompt = prompt;
         this.controlMode = ControlMode.RelayDrive;
@@ -248,7 +268,6 @@ public final class GroupDiscussionController {
             return;
         }
         String finishedMember = activeMemberId != null ? activeMemberId : memberId;
-        activeChildSessionId = null;
         activeMemberId = null;
         lastFinishedMemberId = finishedMember;
 
@@ -256,28 +275,35 @@ public final class GroupDiscussionController {
             controlMode = ControlMode.HostDrive;
             persist();
             broadcastStatus("member_done_host_drive");
-            log.info("GDC[{}] member {} done, queue empty -> HostDrive", sessionId, finishedMember);
+            log.info("GSS[{}] member {} done, queue empty -> HostDrive", sessionId, finishedMember);
         } else {
             controlMode = ControlMode.RelayDrive;
             persist();
             broadcastStatus("member_done_relay_continue");
-            log.info("GDC[{}] member {} done, {} remaining in relay", sessionId, finishedMember, relayQueue.size());
+            log.info("GSS[{}] member {} done, {} remaining in relay", sessionId, finishedMember, relayQueue.size());
         }
     }
 
     /** busy 时用户点名抢占话筒 — 清除 activeMember 但不 mark finished。 */
     public synchronized void preemptActiveMemberTurn() {
-        if (activeMemberId == null && activeChildSessionId == null) return;
-        activeChildSessionId = null;
+        if (activeMemberId == null) return;
         activeMemberId = null;
         lastRelayPrompt = null;
         persist();
         broadcastStatus("member_preempted");
-        log.info("GDC[{}] active member preempted by user mention jump", sessionId);
+        log.info("GSS[{}] active member preempted by user mention jump", sessionId);
     }
 
     public boolean hasActiveMemberTurn() {
         return activeMemberId != null && !activeMemberId.isBlank();
+    }
+
+    public String getActiveMemberId() {
+        return activeMemberId;
+    }
+
+    public int getRelaySegmentSize() {
+        return relaySegmentSize;
     }
 
     public String getLastRelayPrompt() { return lastRelayPrompt; }
@@ -301,6 +327,8 @@ public final class GroupDiscussionController {
     }
 
     // ── getters ──
+
+    public String getSessionId() { return sessionId; }
 
     public String getGroupId() { return groupId; }
     public ControlMode getControlMode() { return controlMode; }
@@ -356,13 +384,13 @@ public final class GroupDiscussionController {
             seats.add(row);
         }
         state.put("relayQueue", seats);
-        state.put("activeChildSessionId", activeChildSessionId);
         state.put("activeMemberId", activeMemberId);
         state.put("lastFinishedMemberId", lastFinishedMemberId);
         state.put("convergenceShouldConverge", convergenceShouldConverge);
         state.put("convergenceNeedsArbitration", convergenceNeedsArbitration);
         state.put("convergenceReason", convergenceReason);
         if (lastUtteranceKind != null) state.put("lastUtteranceKind", lastUtteranceKind.name());
+        state.put("relaySegmentSize", relaySegmentSize);
         Storage.write(storageKey(sessionId), state);
     }
 
@@ -372,7 +400,7 @@ public final class GroupDiscussionController {
         try {
             Map<String, Object> state = Storage.read(storageKey(sessionId), Map.class);
             if (state == null) return;
-            GroupDiscussionController gdc = forSession(sessionId);
+            GroupSessionState gdc = forSession(sessionId);
             synchronized (gdc) {
                 gdc.groupId = str(state.get("groupId"));
                 gdc.controlMode = parseControlMode(str(state.get("controlMode")));
@@ -388,7 +416,6 @@ public final class GroupDiscussionController {
                         if (seat != null) gdc.relayQueue.add(seat);
                     }
                 }
-                gdc.activeChildSessionId = str(state.get("activeChildSessionId"));
                 gdc.activeMemberId = str(state.get("activeMemberId"));
                 gdc.lastFinishedMemberId = str(state.get("lastFinishedMemberId"));
                 if (state.get("convergenceShouldConverge") instanceof Boolean b) {
@@ -405,6 +432,7 @@ public final class GroupDiscussionController {
                     } catch (IllegalArgumentException ignored) {
                     }
                 }
+                gdc.relaySegmentSize = intVal(state.get("relaySegmentSize"), gdc.relayQueue.size());
             }
         } catch (Exception ignored) {
         }

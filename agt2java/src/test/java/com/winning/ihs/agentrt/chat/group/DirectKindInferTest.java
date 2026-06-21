@@ -8,25 +8,25 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-class DirectUtteranceClassifierTest {
+class DirectKindInferTest {
 
     @Test
     void infersDirectQaForSkillsQuestion() {
-        assertThat(DirectUtteranceClassifier.infer("你有什么技能", GroupRouting.empty()))
+        assertThat(DirectKindInfer.infer("你有什么技能", GroupRouting.empty()))
                 .isEqualTo(UtteranceKind.DIRECT_QA);
-        assertThat(DirectUtteranceClassifier.infer("有哪些连接器", GroupRouting.empty()))
+        assertThat(DirectKindInfer.infer("有哪些连接器", GroupRouting.empty()))
                 .isEqualTo(UtteranceKind.DIRECT_QA);
     }
 
     @Test
     void infersDirectReviewForOpinionQuestion() {
-        assertThat(DirectUtteranceClassifier.infer("你觉得上面的分析如何", GroupRouting.empty()))
+        assertThat(DirectKindInfer.infer("你觉得上面的分析如何", GroupRouting.empty()))
                 .isEqualTo(UtteranceKind.DIRECT_REVIEW);
     }
 
     @Test
     void infersDirectTaskForAnalysisAsk() {
-        assertThat(DirectUtteranceClassifier.infer("今天主线怎么看", GroupRouting.empty()))
+        assertThat(DirectKindInfer.infer("今天主线怎么看", GroupRouting.empty()))
                 .isEqualTo(UtteranceKind.DIRECT_TASK);
     }
 
@@ -34,7 +34,7 @@ class DirectUtteranceClassifierTest {
     void explicitUtteranceKindWins() {
         GroupRouting r = GroupRouting.empty();
         r.setUtteranceKind(UtteranceKind.DIRECT_TASK);
-        assertThat(DirectUtteranceClassifier.infer("你有什么技能", r))
+        assertThat(DirectKindInfer.infer("你有什么技能", r))
                 .isEqualTo(UtteranceKind.DIRECT_TASK);
     }
 }

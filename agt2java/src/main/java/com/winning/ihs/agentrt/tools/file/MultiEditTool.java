@@ -5,7 +5,6 @@ import com.winning.ihs.agentrt.tools.base.ToolInfo;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.gurad.DgSpacePathGuard;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
@@ -20,7 +19,7 @@ import java.util.Map;
 /**
  * Multi-edit tool — mirrors TS agent/tools/fs/MultiEditTool.ts 1:1.
  */
-public class MultiEditTool extends FsTool {
+public class MultiEditTool extends FielTool {
 
     private static final String PROMPT_EN =
             "This is a tool for making multiple edits to a single file in one operation. It is built on top of the Edit tool and allows you to perform multiple find-and-replace operations efficiently. " +

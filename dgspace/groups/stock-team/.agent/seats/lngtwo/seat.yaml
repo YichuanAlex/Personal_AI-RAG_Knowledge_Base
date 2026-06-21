@@ -21,6 +21,3 @@ skills:
 mcp:
   allow: [tdx, tushare]
   deny: []
-
-on_call:
-  default: 请给龙二首选/备选（未涨停、好成交、价涨钱进）

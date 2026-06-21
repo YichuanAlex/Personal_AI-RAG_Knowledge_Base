@@ -2,8 +2,8 @@ package com.winning.ihs.agentrt.chat.group;
 
 import java.util.List;
 
-/** {@link GroupUserRoutingResolver} 输出。 */
-public record GroupUserRoutingDecision(
+/** {@link GroupRouteResolver} 输出。 */
+public record GroupRouteDecision(
         GroupRouting.Mode mode,
         UtteranceKind utteranceKind,
         List<String> seatIds,

@@ -3,7 +3,7 @@ package com.winning.ihs.agentrt.chat.group;
 import com.winning.ihs.agentrt.base.model.MessagePart;
 import com.winning.ihs.agentrt.base.service.MessageService;
 import com.winning.ihs.agentrt.base.utils.GlobalBus;
-import com.winning.ihs.agentrt.chat.hoster.GroupDiscussionController;
+import com.winning.ihs.agentrt.chat.group.GroupSessionState;
 import com.winning.ihs.agentrt.asset.group.GroupInfo;
 import com.winning.ihs.agentrt.asset.group.GroupRegistry;
 import com.winning.ihs.agentrt.core.project.Instance;
@@ -23,7 +23,7 @@ import java.util.Map;
  *
  * <p>写一次用户气泡，自有 runQueue，全部席位完成后 COMPLETED，不唤醒总管。
  */
-public final class GroupOrch implements GroupOrchHost {
+public final class GroupOrch implements GroupOrchCallbacks {
 
     private static final Logger log = LoggerFactory.getLogger(GroupOrch.class);
 
@@ -69,8 +69,8 @@ public final class GroupOrch implements GroupOrchHost {
             String sessionId,
             String userContent,
             GroupInfo group,
-            GroupDiscussionController gdc,
-            GroupUserRoutingDecision decision,
+            GroupSessionState gdc,
+            GroupRouteDecision decision,
             GroupRouting routingMeta,
             String modelId) {
         GroupOrch orch = forSession(sessionId);
@@ -109,8 +109,8 @@ public final class GroupOrch implements GroupOrchHost {
     private boolean tryStart(
             String userContent,
             GroupInfo group,
-            GroupDiscussionController gdc,
-            GroupUserRoutingDecision decision,
+            GroupSessionState gdc,
+            GroupRouteDecision decision,
             GroupRouting routingMeta,
             String modelId) {
         resetTerminalStateForNewStart();
@@ -174,6 +174,24 @@ public final class GroupOrch implements GroupOrchHost {
 
         GroupOrchPools.scheduler.submit(this::advanceToNext);
         return true;
+    }
+
+    /**
+     * 统一 turn 完成入口 — direct {@link GroupOrchState#RUNNING} 走席位链，否则 DISCUSS seat_queue。
+     */
+    public static void notifyTurnComplete(String sessionId, String finishedAgent) {
+        if (sessionId == null || sessionId.isBlank()) {
+            return;
+        }
+        try {
+            if (isRunning(sessionId)) {
+                onSeatTurnComplete(sessionId, finishedAgent);
+                return;
+            }
+            GroupRelayOrch.advanceAfterTurn(sessionId, finishedAgent);
+        } catch (Exception e) {
+            log.error("GroupOrch notifyTurnComplete failed session={}: {}", sessionId, e.getMessage(), e);
+        }
     }
 
     /** 席位 turn 完成 — 由 {@link com.winning.ihs.agentrt.chat.extend.GroupTurnExtension} 回调 */
@@ -286,20 +304,20 @@ public final class GroupOrch implements GroupOrchHost {
         if (groupId == null || groupId.isBlank()) {
             return;
         }
-        if (com.winning.ihs.agentrt.chat.hoster.UserMessageQueue.depth(ctx.sessionId) <= 0) {
+        if (com.winning.ihs.agentrt.msg.user.UserMessageQueue.depth(ctx.sessionId) <= 0) {
             return;
         }
         GroupInfo group = GroupRegistry.get(groupId);
         if (group == null) {
             return;
         }
-        GroupDiscussionController gdc = GroupDiscussionController.forSession(ctx.sessionId);
+        GroupSessionState gdc = GroupSessionState.forSession(ctx.sessionId);
         String coordinator = group.getCoordinatorAgent();
         String effectiveModel = modelId != null && !modelId.isBlank()
                 ? modelId
                 : com.winning.ihs.agentrt.core.provider.ChatModelFactory.INSTANCE.getDefaultModelId();
         try {
-            com.winning.ihs.agentrt.chat.hoster.UserMessageQueueFlusher.flush(
+            com.winning.ihs.agentrt.msg.user.UserMessageQueueFlusher.flush(
                     ctx.sessionId, coordinator, effectiveModel, Instance.directory(), group, gdc);
         } catch (Exception e) {
             log.warn("GroupOrch drain queued direct messages failed session={}: {}",
@@ -312,7 +330,7 @@ public final class GroupOrch implements GroupOrchHost {
         idleHandler.unsubscribe();
     }
 
-    static boolean isHostRelayBusy(GroupDiscussionController gdc) {
+    static boolean isHostRelayBusy(GroupSessionState gdc) {
         if (gdc == null) return false;
         return gdc.relayQueueSize() > 0 || gdc.hasActiveMemberTurn();
     }
@@ -333,7 +351,7 @@ public final class GroupOrch implements GroupOrchHost {
             String sessionId,
             String userContent,
             GroupInfo group,
-            GroupUserRoutingDecision decision,
+            GroupRouteDecision decision,
             GroupRouting routingMeta,
             String modelId) {
         ChatMessage userMsg = MessageCreate.createUserMessage(sessionId, userContent);
@@ -348,7 +366,7 @@ public final class GroupOrch implements GroupOrchHost {
     }
 
     private static void attachRoutingMetadata(
-            ChatMessage userMsg, GroupUserRoutingDecision decision, GroupRouting routingMeta) {
+            ChatMessage userMsg, GroupRouteDecision decision, GroupRouting routingMeta) {
         if (userMsg.getParts() == null) return;
         Map<String, Object> meta = routingMeta != null && routingMeta.isExplicit()
                 ? routingMeta.toUserPartMetadata()
@@ -361,7 +379,7 @@ public final class GroupOrch implements GroupOrchHost {
         }
     }
 
-    private static Map<String, Object> buildExplicitDirectMetadata(GroupUserRoutingDecision decision) {
+    private static Map<String, Object> buildExplicitDirectMetadata(GroupRouteDecision decision) {
         Map<String, Object> meta = new LinkedHashMap<>();
         meta.put("kind", "group.user_routing");
         meta.put("mode", "direct");

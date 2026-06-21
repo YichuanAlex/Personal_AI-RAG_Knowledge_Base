@@ -7,7 +7,6 @@ import org.slf4j.LoggerFactory;
 import com.winning.ihs.agentrt.tools.base.ToolDefintion;
 import com.winning.ihs.agentrt.tools.base.ToolInfo;
 import org.springframework.ai.tool.annotation.Tool;
-import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.patch.PatchFacade;
 import com.winning.ihs.agentrt.core.patch.PatchHunks;
 import org.springframework.ai.tool.annotation.ToolParam;
@@ -17,7 +16,7 @@ import java.util.Map;
 /**
  * Apply patch tool — mirrors TS agent/tools/fs/ApplyPatchTool.ts 1:1.
  */
-public class ApplyPatchTool extends FsTool {
+public class ApplyPatchTool extends FielTool {
 
     private static final String PROMPT_EN =
             "Use the `apply_patch` tool to edit files. Your patch language is a stripped-down, file-oriented diff format designed to be easy to parse and safe to apply.\n\n" +

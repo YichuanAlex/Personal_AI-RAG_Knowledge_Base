@@ -2,8 +2,8 @@ package com.winning.ihs.agentrt.rest.loader;
 
 import com.winning.ihs.agentrt.base.server.RequestCtx;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
-import com.winning.ihs.agentrt.core.connector.SessionConnectorPreference;
-import com.winning.ihs.agentrt.core.connector.WorkspaceRestService;
+import com.winning.ihs.agentrt.core.connect.SessionConnectorPreference;
+import com.winning.ihs.agentrt.core.connect.WorkspaceRestService;
 
 /**
  * 判断当前会话是否可向 LLM 暴露 REST 工具。

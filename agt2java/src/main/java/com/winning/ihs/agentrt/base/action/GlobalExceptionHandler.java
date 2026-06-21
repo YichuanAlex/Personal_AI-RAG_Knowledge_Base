@@ -9,6 +9,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.async.AsyncRequestNotUsableException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.util.Map;
 
@@ -21,6 +22,14 @@ import java.util.Map;
 public class GlobalExceptionHandler {
     /** 服务端统一日志记录器 */
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+
+    /** 静态资源未找到 — 返回 404，对齐 TS Hono 的 c.notFound()，不打印堆栈 */
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<Map<String, Object>> handleNoResource(NoResourceFoundException e) {
+        log.debug("Static resource not found: {}", e.getMessage());
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(Map.of("error", "Not found: " + e.getResourcePath()));
+    }
 
     /** SSE 客户端关闭连接 — 不写入 JSON 响应体，避免向已关闭的 event-stream 写数据 */
     @ExceptionHandler(AsyncRequestNotUsableException.class)

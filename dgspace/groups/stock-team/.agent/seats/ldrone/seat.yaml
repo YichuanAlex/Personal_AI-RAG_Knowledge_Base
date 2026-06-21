@@ -21,6 +21,3 @@ skills:
 mcp:
   allow: [tdx, tushare]
   deny: []
-
-on_call:
-  default: 请从龙一/中军角度接力，给出核心标的与真受益甄别

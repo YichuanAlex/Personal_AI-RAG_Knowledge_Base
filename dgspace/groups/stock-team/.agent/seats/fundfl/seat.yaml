@@ -21,7 +21,3 @@ skills:
 mcp:
   allow: [tdx, tushare]
   deny: []
-
-on_call:
-  default: 请做主线资金面验真（主力净流入、价涨钱出）
-  review: 请复核：有无价涨钱出、量价背离

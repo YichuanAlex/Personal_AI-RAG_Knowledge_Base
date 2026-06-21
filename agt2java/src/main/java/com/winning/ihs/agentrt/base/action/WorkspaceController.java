@@ -2,11 +2,10 @@ package com.winning.ihs.agentrt.base.action;
 
 import com.winning.ihs.agentrt.base.model.Result;
 import com.winning.ihs.agentrt.base.server.RequestCtx;
-import com.winning.ihs.agentrt.asset.agent.Agent;
 import com.winning.ihs.agentrt.asset.group.EffectiveAgentResolver;
 import com.winning.ihs.agentrt.asset.agent.AgentInfo;
-import com.winning.ihs.agentrt.core.connector.ConnectorService;
-import com.winning.ihs.agentrt.core.connector.WorkspaceRestService;
+import com.winning.ihs.agentrt.core.connect.ConnectorService;
+import com.winning.ihs.agentrt.core.connect.WorkspaceRestService;
 import com.winning.ihs.agentrt.rest.loader.SessionRestAuthService;
 import com.winning.ihs.agentrt.tools.db.DatasourceService;
 import com.winning.ihs.agentrt.tools.db.WorkspaceDbService;

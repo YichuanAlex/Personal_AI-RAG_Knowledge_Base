@@ -8,10 +8,7 @@ import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/**
- * 集成测试 — 需要网络连接 Bing cn，用于验证 smartSearch 对中文长查询的改善效果。
- * 默认 @Disabled，手动运行时去掉注解。
- */
+/** 集成测试 — 需要网络连接 Bing cn，手动运行验证。 */
 @Disabled("需要网络连接，手动运行")
 class SmartSearchIntegrationTest {
 
@@ -56,6 +53,19 @@ class SmartSearchIntegrationTest {
         System.out.println("=== 直接搜索 '卫宁健康 公司信息'（无优化）=== ");
         for (SearchResult r : directResults) {
             System.out.println("  " + r.getTitle());
+        }
+    }
+
+    @Test
+    void directSearch_shortQuery_weiningOnly() {
+        EngineSuspendManager mgr = new EngineSuspendManager();
+        BingEngine bing = new BingEngine(mgr);
+        // 不带空格的"卫宁健康"只有4个字符
+        List<SearchResult> results = bing.search("卫宁健康", 8);
+
+        System.out.println("=== 直接搜索 '卫宁健康'（纯短查询）=== ");
+        for (SearchResult r : results) {
+            System.out.println("  " + r.getTitle() + " → " + r.getUrl());
         }
     }
 

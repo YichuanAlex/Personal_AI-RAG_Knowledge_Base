@@ -1,12 +1,16 @@
-package com.winning.ihs.agentrt.chat.hoster;
+package com.winning.ihs.agentrt.chat.message;
 
 import com.winning.ihs.agentrt.base.service.MessageService;
 import com.winning.ihs.agentrt.base.utils.GlobalBus;
 import com.winning.ihs.agentrt.chat.group.GroupRouting;
 import com.winning.ihs.agentrt.chat.group.UtteranceKind;
+import com.winning.ihs.agentrt.chat.group.GroupSessionState;
 import com.winning.ihs.agentrt.asset.group.GroupInfo;
 import com.winning.ihs.agentrt.asset.group.GroupMember;
 import com.winning.ihs.agentrt.core.project.StorageTestSupport;
+import com.winning.ihs.agentrt.msg.user.UserMessageQueue;
+import com.winning.ihs.agentrt.msg.user.UserMessageQueueFlusher;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -16,7 +20,6 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -34,7 +37,7 @@ class UserMessageQueueFlusherTest {
     void setUp() throws Exception {
         storageScope = StorageTestSupport.isolate(tempDir);
         sessionId = "ses_flush_" + System.nanoTime();
-        GroupDiscussionController.forSession(sessionId).start("stock-team");
+        GroupSessionState.forSession(sessionId).start("stock-team");
 
         originalMessageService = MessageService.INSTANCE;
         MessageService mockMessage = mock(MessageService.class);
@@ -47,14 +50,14 @@ class UserMessageQueueFlusherTest {
     void tearDown() throws Exception {
         MessageService.INSTANCE = originalMessageService;
         UserMessageQueue.clear(sessionId);
-        GroupDiscussionController.remove(sessionId);
+        GroupSessionState.remove(sessionId);
         if (storageScope != null) storageScope.close();
     }
 
     @Test
     void flushHostContinueSetsLastUtteranceKind() {
         GroupInfo group = sampleGroup();
-        GroupDiscussionController gdc = GroupDiscussionController.forSession(sessionId);
+        GroupSessionState gdc = GroupSessionState.forSession(sessionId);
 
         GroupRouting routing = GroupRouting.empty();
         routing.setSlashCommand("continue");

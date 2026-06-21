@@ -29,7 +29,7 @@ import com.winning.ihs.agentrt.tools.file.ListTool;
 import com.winning.ihs.agentrt.tools.file.MultiEditTool;
 import com.winning.ihs.agentrt.tools.file.ReadTool;
 import com.winning.ihs.agentrt.tools.file.WriteTool;
-import com.winning.ihs.agentrt.tools.group.RelayQueueTool;
+import com.winning.ihs.agentrt.tools.group.SeatQueueTool;
 import com.winning.ihs.agentrt.tools.job.JobCancelTool;
 import com.winning.ihs.agentrt.tools.job.JobListTool;
 import com.winning.ihs.agentrt.tools.job.JobPauseTool;
@@ -153,7 +153,7 @@ public class ToolRegistry {
     private static void registerAgentTools(List<AgentTool> tools) {
         tools.add(new BatchTool());
         tools.add(new TaskTool());
-        tools.add(new RelayQueueTool());
+        tools.add(new SeatQueueTool());
     }
 
     private static void registerUiTools(List<AgentTool> tools) {

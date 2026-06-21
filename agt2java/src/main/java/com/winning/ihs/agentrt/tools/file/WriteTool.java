@@ -7,7 +7,6 @@ import org.slf4j.LoggerFactory;
 import com.winning.ihs.agentrt.tools.base.ToolDefintion;
 import com.winning.ihs.agentrt.tools.base.ToolInfo;
 import org.springframework.ai.tool.annotation.Tool;
-import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.gurad.DgSpacePathGuard;
 
 import org.springframework.ai.tool.annotation.ToolParam;
@@ -20,7 +19,7 @@ import java.util.Map;
 /**
  * Write file content tool — writes file with Files.writeString.
  */
-public class WriteTool extends FsTool {
+public class WriteTool extends FielTool {
 
     private static final String PROMPT_EN =
             "Writes a file to the local filesystem.\n\n" +

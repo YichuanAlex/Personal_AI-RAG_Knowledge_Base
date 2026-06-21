@@ -6,8 +6,8 @@ import com.winning.ihs.agentrt.asset.space.DgspaceService;
 import com.winning.ihs.agentrt.chat.group.GroupConvergence;
 import com.winning.ihs.agentrt.chat.group.GroupRouting;
 import com.winning.ihs.agentrt.chat.group.GroupSessionBinder;
-import com.winning.ihs.agentrt.chat.hoster.GroupDiscussionController;
-import com.winning.ihs.agentrt.chat.hoster.UserMessageQueue;
+import com.winning.ihs.agentrt.chat.group.GroupSessionState;
+import com.winning.ihs.agentrt.msg.user.UserMessageQueue;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import org.springframework.stereotype.Service;
 
@@ -45,7 +45,7 @@ public class GroupService {
         if (g == null) return null;
         String sid = (sessionId != null && !sessionId.isBlank()) ? sessionId : UUID.randomUUID().toString();
         GroupSessionBinder.bind(sid, groupId);
-        GroupDiscussionController.forSession(sid).start(groupId);
+        GroupSessionState.forSession(sid).start(groupId);
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("sessionId", sid);
         out.put("groupId", groupId);
@@ -71,7 +71,7 @@ public class GroupService {
 
     /** 用户喊停（最高优先级）。 */
     public Map<String, Object> interrupt(String sessionId) {
-        GroupDiscussionController gdc = GroupDiscussionController.forSession(sessionId);
+        GroupSessionState gdc = GroupSessionState.forSession(sessionId);
         gdc.interrupt();
         GroupConvergence.Decision decision = GroupConvergence.evaluate(
                 sessionId, gdc.getRound(),
@@ -98,8 +98,8 @@ public class GroupService {
             return out;
         }
         out.put("bound", true);
-        GroupDiscussionController.restoreIfPresent(sessionId);
-        GroupDiscussionController gdc = GroupDiscussionController.forSession(sessionId);
+        GroupSessionState.restoreIfPresent(sessionId);
+        GroupSessionState gdc = GroupSessionState.forSession(sessionId);
         out.putAll(gdc.toStatusMap());
 
         GroupInfo g = group(groupId);

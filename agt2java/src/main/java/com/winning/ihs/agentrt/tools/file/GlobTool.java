@@ -8,7 +8,6 @@ import com.winning.ihs.agentrt.tools.base.ToolDefintion;
 import com.winning.ihs.agentrt.tools.base.ToolInfo;
 import org.springframework.ai.tool.annotation.Tool;
 import com.winning.ihs.agentrt.base.server.RequestCtx;
-import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.gurad.DgSpacePathGuard;
 
 import org.springframework.ai.tool.annotation.ToolParam;
@@ -27,7 +26,7 @@ import java.util.Map;
 /**
  * Glob pattern file search tool — mirrors TS glob.ts behavior.
  */
-public class GlobTool extends FsTool {
+public class GlobTool extends FielTool {
 
     private static final String PROMPT_EN =
             "- Fast file pattern matching tool that works with any codebase size\n" +

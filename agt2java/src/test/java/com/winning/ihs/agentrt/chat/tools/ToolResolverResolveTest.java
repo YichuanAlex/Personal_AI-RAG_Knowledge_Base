@@ -3,11 +3,10 @@ package com.winning.ihs.agentrt.chat.tools;
 import com.winning.ihs.agentrt.chat.service.ChatTemplate;
 import com.winning.ihs.agentrt.base.server.RequestCtx;
 import com.winning.ihs.agentrt.asset.agent.AgentInfo;
-import com.winning.ihs.agentrt.asset.policy.AgentResourceAllow;
 import com.winning.ihs.agentrt.asset.policy.McpPolicy;
 import com.winning.ihs.agentrt.asset.builtin.PlanAgent;
 import com.winning.ihs.agentrt.asset.policy.ToolsPolicy;
-import com.winning.ihs.agentrt.core.connector.SessionConnectorPreference;
+import com.winning.ihs.agentrt.core.connect.SessionConnectorPreference;
 import com.winning.ihs.agentrt.tools.mem.MemoryToolSupport;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -16,7 +15,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.ai.tool.ToolCallback;
 
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 

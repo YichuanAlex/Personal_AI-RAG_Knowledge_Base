@@ -22,7 +22,7 @@ class GroupRegistryStockTeamIntegrationTest {
 
             GroupMember emolin = g.findMember("emolin");
             assertThat(emolin).isNotNull();
-            assertThat(emolin.getOnCallDefault()).isNotBlank();
+            assertThat(emolin.getRole()).isNotBlank();
             assertThat(emolin.getSkills().getAllow()).contains("主线预测");
 
             assertThat(g.resolveMemberIdByAgent("seat-emolin")).isEqualTo("emolin");

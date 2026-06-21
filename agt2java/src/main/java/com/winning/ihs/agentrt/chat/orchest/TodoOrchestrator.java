@@ -1,5 +1,6 @@
 package com.winning.ihs.agentrt.chat.orchest;
 
+import com.winning.ihs.agentrt.chat.group.GroupTodoGate;
 import com.winning.ihs.agentrt.core.gurad.TodoTurnGuard;
 import com.winning.ihs.agentrt.sess.content.ExecutionIntent;
 import com.winning.ihs.agentrt.sess.content.SessionTodo;
@@ -223,6 +224,7 @@ public final class TodoOrchestrator implements TodoOrchHost {
         TodoOrchRegistry.remove(ctx.sessionId);
         broadcastProgress(success ? "orchestrator.completed" : "orchestrator.failed");
         log.info("Orchestrator finished for session {}, success={}, reason={}", ctx.sessionId, success, finishReason);
+        GroupTodoGate.resumeAfterTodoOrchestrator(ctx.sessionId);
     }
 
     @Override

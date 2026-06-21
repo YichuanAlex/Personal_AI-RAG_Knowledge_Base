@@ -3,7 +3,7 @@ package com.winning.ihs.agentrt.chat.group;
 import com.winning.ihs.agentrt.asset.group.GroupInfo;
 import com.winning.ihs.agentrt.base.service.MessageService;
 import com.winning.ihs.agentrt.base.utils.GlobalBus;
-import com.winning.ihs.agentrt.chat.hoster.GroupDiscussionController;
+import com.winning.ihs.agentrt.chat.group.GroupSessionState;
 import com.winning.ihs.agentrt.core.project.StorageTestSupport;
 import com.winning.ihs.agentrt.sess.state.SessionStateTracker;
 import org.junit.jupiter.api.AfterEach;
@@ -42,7 +42,7 @@ class GroupOrchTest {
     @AfterEach
     void tearDown() throws Exception {
         MessageService.INSTANCE = originalMessageService;
-        GroupDiscussionController.remove("ses_orch_test");
+        GroupSessionState.remove("ses_orch_test");
         GroupOrchRegistry.remove("ses_orch_test");
         GroupOrchPersistence.clear("ses_orch_test");
         if (storageScope != null) {
@@ -53,11 +53,11 @@ class GroupOrchTest {
     @Test
     void startRejectsWhenHostRelayBusy() {
         GroupInfo group = sampleGroup();
-        GroupDiscussionController gdc = GroupDiscussionController.forSession("ses_orch_test");
+        GroupSessionState gdc = GroupSessionState.forSession("ses_orch_test");
         gdc.start("stock-team");
         gdc.replaceRelayQueue(java.util.List.of("emolin"));
 
-        GroupUserRoutingDecision decision = new GroupUserRoutingDecision(
+        GroupRouteDecision decision = new GroupRouteDecision(
                 GroupRouting.Mode.direct, UtteranceKind.DIRECT_QA,
                 java.util.List.of("emolin"), "stkhds", true);
 
@@ -122,8 +122,8 @@ class GroupOrchTest {
         GroupOrchPersistence.persist(internal);
 
         GroupInfo group = sampleGroup();
-        GroupDiscussionController gdc = GroupDiscussionController.forSession("ses_orch_test");
-        GroupUserRoutingDecision decision = new GroupUserRoutingDecision(
+        GroupSessionState gdc = GroupSessionState.forSession("ses_orch_test");
+        GroupRouteDecision decision = new GroupRouteDecision(
                 GroupRouting.Mode.direct, UtteranceKind.DIRECT_TASK,
                 java.util.List.of("emolin"), "stkhds", true);
 
@@ -145,8 +145,8 @@ class GroupOrchTest {
         GroupOrchPersistence.persist(internal);
 
         GroupInfo group = sampleGroup();
-        GroupDiscussionController gdc = GroupDiscussionController.forSession("ses_orch_test");
-        GroupUserRoutingDecision decision = new GroupUserRoutingDecision(
+        GroupSessionState gdc = GroupSessionState.forSession("ses_orch_test");
+        GroupRouteDecision decision = new GroupRouteDecision(
                 GroupRouting.Mode.direct, UtteranceKind.DIRECT_QA,
                 java.util.List.of("emolin"), "stkhds", true);
 

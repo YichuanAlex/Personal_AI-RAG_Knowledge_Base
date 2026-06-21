@@ -3,6 +3,8 @@ package com.winning.ihs.agentrt.chat.group;
 import com.winning.ihs.agentrt.base.utils.Bus;
 import com.winning.ihs.agentrt.base.utils.GlobalBus;
 import com.winning.ihs.agentrt.chat.loop.LoopStateHelper;
+import com.winning.ihs.agentrt.chat.orchest.TodoOrchState;
+import com.winning.ihs.agentrt.chat.orchest.TodoOrchestrator;
 import com.winning.ihs.agentrt.sess.state.SessionStateTracker;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,12 +22,12 @@ final class GroupOrchIdleHandler {
     private static final long IDLE_FINISH_RETRY_MS = 250;
 
     private final GroupOrchContext ctx;
-    private final GroupOrchHost host;
+    private final GroupOrchCallbacks host;
 
     private Consumer<Bus.GlobalBusEventPayload> idleListener;
     private Consumer<Bus.GlobalBusEventPayload> promptCompleteListener;
 
-    GroupOrchIdleHandler(GroupOrchContext ctx, GroupOrchHost host) {
+    GroupOrchIdleHandler(GroupOrchContext ctx, GroupOrchCallbacks host) {
         this.ctx = ctx;
         this.host = host;
     }
@@ -150,6 +152,11 @@ final class GroupOrchIdleHandler {
                 return;
             }
 
+            if (shouldDeferForTodo(ctx.sessionId)) {
+                scheduleRetry();
+                return;
+            }
+
             GroupSpeechContext.unregister(ctx.sessionId);
             ctx.activeSeatId = null;
             ctx.lastAdvancedAssistantMessageId = turn.messageId();
@@ -171,5 +178,12 @@ final class GroupOrchIdleHandler {
 
     private static boolean isSessionBusy(String sessionId) {
         return SessionStateTracker.INSTANCE != null && SessionStateTracker.INSTANCE.isBusy(sessionId);
+    }
+
+    private static boolean shouldDeferForTodo(String sessionId) {
+        if (GroupTodoGate.hasPendingAgentTodoAutoExecute(sessionId)) {
+            return true;
+        }
+        return TodoOrchestrator.forSession(sessionId).getState() == TodoOrchState.RUNNING;
     }
 }

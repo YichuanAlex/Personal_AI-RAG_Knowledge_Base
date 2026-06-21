@@ -38,7 +38,7 @@ class GroupBundleLoaderTest {
         GroupMember emolin = g.findMember("emolin");
         assertThat(emolin).isNotNull();
         assertThat(emolin.getKind()).isEqualTo(GroupSeatRef.Kind.AVATAR);
-        assertThat(emolin.getOnCallDefault()).contains("定调");
+        assertThat(emolin.getRole()).contains("情绪");
         assertThat(emolin.getSkills().getAllow()).containsExactly("主线预测");
         assertThat(emolin.getMcp().getAllow()).contains("tdx", "tushare-mcp");
 

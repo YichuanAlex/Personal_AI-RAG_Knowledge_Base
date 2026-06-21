@@ -7,7 +7,6 @@ import org.slf4j.LoggerFactory;
 import com.winning.ihs.agentrt.tools.base.ToolDefintion;
 import com.winning.ihs.agentrt.tools.base.ToolInfo;
 import org.springframework.ai.tool.annotation.Tool;
-import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.gurad.DgSpacePathGuard;
 
 import java.io.IOException;
@@ -20,7 +19,7 @@ import org.springframework.ai.tool.annotation.ToolParam;
 /**
  * Read file content tool — reads file with Files.readString.
  */
-public class ReadTool extends FsTool {
+public class ReadTool extends FielTool {
 
     private static final String PROMPT_EN =
             "Reads a file from the local filesystem within the current session's allowed roots.\n\n" +

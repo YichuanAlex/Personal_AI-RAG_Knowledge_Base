@@ -1,6 +1,6 @@
 package com.winning.ihs.agentrt.chat.group;
 
-import com.winning.ihs.agentrt.chat.hoster.GroupDiscussionController;
+import com.winning.ihs.agentrt.chat.group.GroupSessionState;
 import com.winning.ihs.agentrt.asset.group.GroupRegistry;
 import com.winning.ihs.agentrt.core.project.Storage;
 import org.junit.jupiter.api.AfterEach;
@@ -37,7 +37,7 @@ class GroupSessionBinderTest {
         String groupId = GroupSessionBinder.ensureBoundForCoordinatorAgent(SESSION, "stkhds");
         assertEquals("stock-team", groupId);
         assertEquals("stock-team", GroupSessionBinder.getBoundGroup(SESSION));
-        GroupDiscussionController gdc = GroupDiscussionController.forSession(SESSION);
+        GroupSessionState gdc = GroupSessionState.forSession(SESSION);
         assertEquals("stock-team", gdc.getGroupId());
     }
 

@@ -15,7 +15,7 @@ import java.util.EnumSet;
 import java.util.Set;
 
 /** DB 元数据轮次扩展：服务端 preflight db_schema + 防编造 grounding */
-public final class DbMetadataTurnExtension implements TurnExtension {
+public final class DbMdTurnExtension implements TurnExtension {
 
     private static final String KEY_INTENT = "dbMetadata.intent";
     private static final String KEY_PREFLIGHT = "dbMetadata.preflightApplied";

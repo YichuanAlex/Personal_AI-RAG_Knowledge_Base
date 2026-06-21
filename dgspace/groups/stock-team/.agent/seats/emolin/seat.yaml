@@ -21,7 +21,3 @@ skills:
 mcp:
   allow: [tdx, tushare]
   deny: []
-
-# 合成 user 消息时的兜底 hint（relay_queue 未给 hint 时由主持器注入）
-on_call:
-  default: 请先定调：情绪阶段、主线 Grade 与持续性（V1/V2 对比）

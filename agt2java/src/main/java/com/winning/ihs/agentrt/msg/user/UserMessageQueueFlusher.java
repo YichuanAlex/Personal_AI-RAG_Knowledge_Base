@@ -1,9 +1,10 @@
-package com.winning.ihs.agentrt.chat.hoster;
+package com.winning.ihs.agentrt.msg.user;
 
 import com.winning.ihs.agentrt.chat.group.GroupOrch;
 import com.winning.ihs.agentrt.chat.group.GroupRouting;
-import com.winning.ihs.agentrt.chat.group.GroupUserRoutingDecision;
-import com.winning.ihs.agentrt.chat.group.GroupUserRoutingResolver;
+import com.winning.ihs.agentrt.chat.group.GroupRouteDecision;
+import com.winning.ihs.agentrt.chat.group.GroupRouteResolver;
+import com.winning.ihs.agentrt.chat.group.GroupSessionState;
 import com.winning.ihs.agentrt.chat.orchest.TodoOrchState;
 import com.winning.ihs.agentrt.chat.orchest.TodoOrchestrator;
 import com.winning.ihs.agentrt.asset.group.GroupInfo;
@@ -19,7 +20,7 @@ public final class UserMessageQueueFlusher {
 
     public record Result(
             int flushedCount,
-            GroupUserRoutingDecision lastDecision,
+            GroupRouteDecision lastDecision,
             boolean directDispatched) {}
 
     private UserMessageQueueFlusher() {}
@@ -30,7 +31,7 @@ public final class UserMessageQueueFlusher {
             String modelId,
             String directory,
             GroupInfo group,
-            GroupDiscussionController gdc) {
+            GroupSessionState gdc) {
         if (sessionId == null || sessionId.isBlank() || group == null || gdc == null) {
             return new Result(0, null, false);
         }
@@ -40,14 +41,14 @@ public final class UserMessageQueueFlusher {
             return new Result(0, null, false);
         }
 
-        GroupUserRoutingDecision lastDecision = null;
+        GroupRouteDecision lastDecision = null;
         int flushed = 0;
         UserMessageQueue.Item lastItem = null;
 
         for (int i = 0; i < items.size(); i++) {
             UserMessageQueue.Item item = items.get(i);
             GroupRouting routing = GroupRouting.fromMap(item.groupRouting());
-            GroupUserRoutingDecision decision = GroupUserRoutingResolver.resolve(
+            GroupRouteDecision decision = GroupRouteResolver.resolve(
                     group, item.text(), routing, sessionId);
             lastDecision = decision;
             lastItem = item;

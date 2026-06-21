@@ -7,12 +7,12 @@ import com.winning.ihs.agentrt.asset.group.GroupInfo;
 import com.winning.ihs.agentrt.asset.group.GroupRegistry;
 import com.winning.ihs.agentrt.chat.group.GroupOrch;
 import com.winning.ihs.agentrt.chat.group.GroupSessionBinder;
-import com.winning.ihs.agentrt.chat.group.GroupUserQueuedException;
-import com.winning.ihs.agentrt.chat.group.GroupUserRoutingDecision;
-import com.winning.ihs.agentrt.chat.group.GroupUserRoutingResolver;
+import com.winning.ihs.agentrt.chat.group.GroupQueuedException;
+import com.winning.ihs.agentrt.chat.group.GroupRouteDecision;
+import com.winning.ihs.agentrt.chat.group.GroupRouteResolver;
 import com.winning.ihs.agentrt.chat.group.UtteranceKind;
-import com.winning.ihs.agentrt.chat.hoster.GroupDiscussionController;
-import com.winning.ihs.agentrt.chat.hoster.UserMessageQueue;
+import com.winning.ihs.agentrt.chat.group.GroupSessionState;
+import com.winning.ihs.agentrt.msg.user.UserMessageQueue;
 import com.winning.ihs.agentrt.chat.loop.MainLoopRunner;
 import com.winning.ihs.agentrt.chat.orchest.TodoOrchState;
 import com.winning.ihs.agentrt.chat.orchest.TodoOrchestrator;
@@ -28,7 +28,7 @@ import org.slf4j.LoggerFactory;
  * <ol>
  *   <li>解析 L1 路由：{@code /讨论}、{@code @direct}、host 中性</li>
  *   <li>busy + {@code @direct} + allowMentionJump → 抢占当前成员 turn</li>
- *   <li>busy 且非抢占 → 入队 {@link UserMessageQueue}，抛出 {@link GroupUserQueuedException}</li>
+ *   <li>busy 且非抢占 → 入队 {@link UserMessageQueue}，抛出 {@link GroupQueuedException}</li>
  *   <li>显式 {@code @direct} → {@link GroupOrch} 短路（写 user 气泡后按席 dispatch）</li>
  *   <li>host 路径 → 改写 {@link PromptRequestContext#effectiveAgent} 为总管，继续常规 MainLoop</li>
  * </ol>
@@ -53,14 +53,14 @@ final class GroupBoundPromptRouter {
             return null;
         }
 
-        GroupDiscussionController.restoreIfPresent(ctx.sessionId);
-        GroupDiscussionController gdc = GroupDiscussionController.forSession(ctx.sessionId);
+        GroupSessionState.restoreIfPresent(ctx.sessionId);
+        GroupSessionState gdc = GroupSessionState.forSession(ctx.sessionId);
         GroupInfo group = GroupRegistry.get(boundGroup);
         if (group == null) {
             return null;
         }
 
-        GroupUserRoutingDecision routing = GroupUserRoutingResolver.resolve(
+        GroupRouteDecision routing = GroupRouteResolver.resolve(
                 group, ctx.userContent, ctx.explicitRouting, ctx.sessionId);
 
         applyExecutePhaseIfNeeded(ctx.sessionId, gdc, routing);
@@ -78,11 +78,11 @@ final class GroupBoundPromptRouter {
 
     /** 用户表达「开始执行」类意图时，会商阶段切到 EXECUTE。 */
     private static void applyExecutePhaseIfNeeded(
-            String sessionId, GroupDiscussionController gdc, GroupUserRoutingDecision routing) {
+            String sessionId, GroupSessionState gdc, GroupRouteDecision routing) {
         if (routing == null || routing.utteranceKind() != UtteranceKind.EXECUTE) {
             return;
         }
-        if (gdc.getPhase() != GroupDiscussionController.Phase.DISCUSS) {
+        if (gdc.getPhase() != GroupSessionState.Phase.DISCUSS) {
             return;
         }
         gdc.toExecute();
@@ -96,9 +96,9 @@ final class GroupBoundPromptRouter {
     private static void handleBusyState(
             PromptRequestContext ctx,
             MainLoopRunner mainLoopRunner,
-            GroupDiscussionController gdc,
+            GroupSessionState gdc,
             GroupInfo group,
-            GroupUserRoutingDecision routing) {
+            GroupRouteDecision routing) {
         if (!shouldQueueUserMessage(ctx.sessionId, gdc)) {
             return;
         }
@@ -115,10 +115,10 @@ final class GroupBoundPromptRouter {
         }
 
         UserMessageQueue.enqueue(ctx.sessionId, ctx.userContent, ctx.explicitRouting);
-        throw new GroupUserQueuedException(UserMessageQueue.depth(ctx.sessionId));
+        throw new GroupQueuedException(UserMessageQueue.depth(ctx.sessionId));
     }
 
-    private static void resumeFromAwaitingUser(GroupDiscussionController gdc, String sessionId) {
+    private static void resumeFromAwaitingUser(GroupSessionState gdc, String sessionId) {
         if (!gdc.isAwaitingUser()) {
             return;
         }
@@ -129,9 +129,9 @@ final class GroupBoundPromptRouter {
     /** 显式 {@code mode=direct + seatIds} → GroupOrch，不再走总管 MainLoop。 */
     private static ChatMessage startGroupOrchIfDirect(
             PromptRequestContext ctx,
-            GroupDiscussionController gdc,
+            GroupSessionState gdc,
             GroupInfo group,
-            GroupUserRoutingDecision routing) {
+            GroupRouteDecision routing) {
         if (routing == null || !routing.isDirect() || !routing.explicitRouting()) {
             return null;
         }
@@ -148,7 +148,7 @@ final class GroupBoundPromptRouter {
             } else if (SessionStateTracker.INSTANCE != null
                     && SessionStateTracker.INSTANCE.isBusy(ctx.sessionId)) {
                 UserMessageQueue.enqueue(ctx.sessionId, ctx.userContent, ctx.explicitRouting);
-                throw new GroupUserQueuedException(UserMessageQueue.depth(ctx.sessionId));
+                throw new GroupQueuedException(UserMessageQueue.depth(ctx.sessionId));
             }
         }
 
@@ -158,11 +158,11 @@ final class GroupBoundPromptRouter {
     }
 
     /** host 路径（/讨论、续议、中性文本）：后续 MainLoop 由总管 agent 承接。 */
-    private static void applyHostCoordinatorAgent(PromptRequestContext ctx, GroupUserRoutingDecision routing) {
+    private static void applyHostCoordinatorAgent(PromptRequestContext ctx, GroupRouteDecision routing) {
         if (routing == null) {
             return;
         }
-        GroupDiscussionController gdc = GroupDiscussionController.forSession(ctx.sessionId);
+        GroupSessionState gdc = GroupSessionState.forSession(ctx.sessionId);
         gdc.setLastUtteranceKind(routing.utteranceKind());
 
         String coordinator = routing.coordinatorAgent();
@@ -201,11 +201,11 @@ final class GroupBoundPromptRouter {
     }
 
     /** 会商 DISCUSS 阶段且会话 busy 或有成员 turn 进行中 → 用户插话应入队。 */
-    private static boolean shouldQueueUserMessage(String sessionId, GroupDiscussionController gdc) {
+    private static boolean shouldQueueUserMessage(String sessionId, GroupSessionState gdc) {
         if (gdc.isAwaitingUser()) {
             return false;
         }
-        if (gdc.getPhase() != GroupDiscussionController.Phase.DISCUSS) {
+        if (gdc.getPhase() != GroupSessionState.Phase.DISCUSS) {
             return false;
         }
         return SessionStateTracker.INSTANCE.isBusy(sessionId) || gdc.hasActiveMemberTurn();

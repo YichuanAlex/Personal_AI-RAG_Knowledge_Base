@@ -1,10 +1,10 @@
-package com.winning.ihs.agentrt.chat.hoster;
+package com.winning.ihs.agentrt.msg.user;
 
 import com.winning.ihs.agentrt.base.model.MessagePart;
 import com.winning.ihs.agentrt.base.service.MessageService;
 import com.winning.ihs.agentrt.chat.group.GroupRouting;
 import com.winning.ihs.agentrt.chat.group.GroupSseHelper;
-import com.winning.ihs.agentrt.chat.group.GroupUserRoutingDecision;
+import com.winning.ihs.agentrt.chat.group.GroupRouteDecision;
 import com.winning.ihs.agentrt.chat.state.SseEventEmitter;
 import com.winning.ihs.agentrt.base.utils.GlobalBus;
 import com.winning.ihs.agentrt.core.project.Storage;
@@ -21,7 +21,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * 群组会商用户消息队列 — 用户插话入队，主持动作前整批 flush 进主会话（v0.6 P2 携带 groupRouting）。
+ * 会话用户消息队列 — busy 时插话入队，flush 时写入主会话（与群组编排无关，可携带 groupRouting）。
  */
 public final class UserMessageQueue {
 
@@ -86,8 +86,6 @@ public final class UserMessageQueue {
     }
 
     /**
-     * 主持动作前 flush（legacy）：仅写 user 气泡，不 resolve 路由。
-     *
      * @deprecated 使用 {@link UserMessageQueueFlusher#flush}
      */
     @Deprecated
@@ -128,7 +126,7 @@ public final class UserMessageQueue {
             String modelId,
             String directory,
             GroupRouting routingMeta,
-            GroupUserRoutingDecision decision) {
+            GroupRouteDecision decision) {
         String effectiveModel = modelId != null && !modelId.isBlank() ? modelId : "glm-5.1";
         String effectiveDir = directory != null ? directory : "";
         ChatMessage msg = MessageCreate.createUserMessage(sessionId, text);
@@ -152,7 +150,7 @@ public final class UserMessageQueue {
     }
 
     private static Map<String, Object> buildBubbleMetadata(
-            GroupRouting routingMeta, GroupUserRoutingDecision decision) {
+            GroupRouting routingMeta, GroupRouteDecision decision) {
         Map<String, Object> meta = new LinkedHashMap<>();
         meta.put("kind", "group.user_queue");
         meta.put("flushed", true);

@@ -21,6 +21,3 @@ skills:
 mcp:
   allow: [tdx, tushare]
   deny: []
-
-on_call:
-  default: 请做暴雷与估值财报风险复核（ST、质押、解禁）

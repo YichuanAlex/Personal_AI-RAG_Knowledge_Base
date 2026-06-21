@@ -30,7 +30,7 @@ routing_hints:
     - { match: "/风险|排雷|ST|质押|解禁|估值|财报/", seat: riskct }
 
 discussion:
-  # 仅保留后端安全网；谁说话、几轮、顺序均由总管读主会话动态 relay_queue 决定
+  # 仅保留后端安全网；谁说话、几轮、顺序均由总管读主会话动态 seat_queue 决定
   convergence:
     max_rounds: 12
     max_duration_ms: 7200000
@@ -60,7 +60,7 @@ stock-team/                 ← 群组工作空间（artifacts；议题与讨论
 | 层 | 管什么 | 不管什么 |
 |----|--------|----------|
 | **group.md** | 成员索引、路由提示 | 权限细节、on_call 正文、发言/汇总规则 |
-| **seats/*.yaml** | 绑定分身、skills/mcp、capabilities、on_call | 发言顺序 |
+| **seats/*.yaml** | 绑定分身、skills/mcp、capabilities、role | 发言顺序、叫席 hint |
 | **doppel manifest** | model、steps、SOUL | skills/mcp |
 | **agents/stkhds** | 总管会务 prompt | 席位权限 |
 | **群组根目录** | 可选产出（artifacts/） | — |
@@ -70,8 +70,8 @@ stock-team/                 ← 群组工作空间（artifacts；议题与讨论
 ```text
 有效 tools/skills/mcp = seats/{id}/seat.yaml
 有效 model/steps/SOUL  = doppel manifest
-relay_queue            = coordinator 角色默认
-合成 user 的 hint      = relay_queue.hints 优先 → seat.on_call.default
+seat_queue / relay_queue  = coordinator 角色默认
+叫席 hint                 = seat_queue.hints → set_next_hint → 总管正文抽取 → role 兜底
 ```
 
 ## 成员
@@ -89,8 +89,8 @@ relay_queue            = coordinator 角色默认
 
 | 入口 | 行为 |
 |------|------|
-| **`/讨论`** | 显式开题：总管正文开题 + relay 推进（议题已在对话流） |
-| **`@` / 点成员 chip** | 直接叫该席发言，**不写 goal**（如问技能） |
+| **`/讨论`** | 显式开题：总管正文开题 + seat_queue 推进（议题已在对话流） |
+| **`@` / 点成员 chip** | GroupOrch DIRECT 叫该席，**不 wake 总管**（如问技能） |
 | **纯文本未点名** | 系统解析或总管接话；开放议题可用 `/讨论` 避免歧义 |
 
 详见 `docinfos/设计方案/群组设计.md` §8。
@@ -100,20 +100,20 @@ relay_queue            = coordinator 角色默认
 **谁说话、怎么汇总** — 均由总管读用户议题与各席主会话发言动态决定；`group.md` 不写权重、否决或免责模板。
 
 ```
-/讨论 或 OPEN_TOPIC → 总管正文开题 + relay_queue 点将
-@某席 / 点名问答   → 系统 direct 叫席（跳过总管 relay 轮）
-主持器叫席 → 成员发言 → end_turn → 总管结合群聊记录再 relay
-总管认为可收敛 → 读讨论内容汇总收尾 + pauseOrchestrator
+/讨论 或 OPEN_TOPIC → 总管正文开题 + seat_queue 点将
+@某席 / 点名问答   → GroupOrch DIRECT（跳过总管 relay 轮，答完不 wake 总管）
+GroupOrch 叫席     → 成员发言 → end_turn → 总管结合群聊记录再 seat_queue
+总管认为可收敛     → 读讨论内容汇总收尾 + seat_queue pause
 ```
 
 - `routing_hints` 不自动派席，仅供总管参考
-- `on_call` 是合成 user 的兜底 hint，不是固定发言顺序
-- `discussion.convergence` 只是后端兜底（最多 12 轮 / 2 小时），正常由总管 `pauseOrchestrator` 收尾
+- 叫席 hint 由总管 `seat_queue` 或成员 `set_next_hint` 注入，成员席 yaml 不写 on_call
+- `discussion.convergence` 只是后端兜底（最多 12 轮 / 2 小时），正常由总管 `seat_queue pause` 收尾
 
 ## 权限摘要
 
 | 能力 | 讨论席 | 总管 |
 |------|--------|------|
-| relay_queue | 角色默认无 | 角色默认有 |
+| seat_queue / relay_queue | 角色默认无 | 角色默认有 |
 | task | 可有；讨论阶段一般不用 | 执行阶段可用 |
 | skill / mcp | seats 收窄 | 禁用 |

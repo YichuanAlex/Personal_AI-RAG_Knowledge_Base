@@ -3,7 +3,7 @@ package com.winning.ihs.agentrt.chat.group;
 import com.winning.ihs.agentrt.base.model.Session;
 import com.winning.ihs.agentrt.base.server.RequestCtx;
 import com.winning.ihs.agentrt.base.service.SessionService;
-import com.winning.ihs.agentrt.chat.hoster.GroupDiscussionController;
+import com.winning.ihs.agentrt.chat.group.GroupSessionState;
 import com.winning.ihs.agentrt.asset.group.GroupInfo;
 import com.winning.ihs.agentrt.asset.group.GroupMember;
 import com.winning.ihs.agentrt.asset.group.GroupMemberResolver;
@@ -20,7 +20,7 @@ final class GroupOrchExecution {
 
     private GroupOrchExecution() { }
 
-    static void submit(GroupOrchContext ctx, GroupOrchHost host, GroupInfo group, String seatId, long generation) {
+    static void submit(GroupOrchContext ctx, GroupOrchCallbacks host, GroupInfo group, String seatId, long generation) {
         GroupOrchPools.executionExecutor.submit(() -> runWithContext(ctx, () -> {
             try {
                 if (generation != ctx.runGeneration || ctx.state != GroupOrchState.RUNNING) {
@@ -56,7 +56,7 @@ final class GroupOrchExecution {
         String extraSystemPrompt = GroupDirectSeatPrompt.buildExtraSystemPrompt(
                 ctx.utteranceKind, member, seatCount, ctx.sessionId);
 
-        GroupDiscussionController gdc = GroupDiscussionController.forSession(ctx.sessionId);
+        GroupSessionState gdc = GroupSessionState.forSession(ctx.sessionId);
         GroupSpeechContext.register(ctx.sessionId, new GroupSpeechContext.Speech(
                 group.getId(), ctx.sessionId, seatId, "DISCUSS", gdc.getRound()));
 
@@ -64,7 +64,7 @@ final class GroupOrchExecution {
                 ? ctx.modelId
                 : com.winning.ihs.agentrt.core.provider.ChatModelFactory.INSTANCE.getDefaultModelId();
 
-        GroupPromptDispatcher.promptGroupOrchSeatAsync(
+        SeatDispatcher.promptGroupOrchSeatAsync(
                 ctx.sessionId, userContent, resolved.executorAgentName(), modelId, seatId, extraSystemPrompt);
 
         log.info("GroupOrch dispatch session={} seat={} index={}/{} executor={} passthrough={}",

@@ -12,7 +12,7 @@ import com.winning.ihs.agentrt.tools.shell.BashTool;
 import com.winning.ihs.agentrt.chat.loop.LoopSubtask;
 import com.winning.ihs.agentrt.chat.loop.SessionHierarchy;
 import com.winning.ihs.agentrt.chat.input.RunSubtaskInput;
-import com.winning.ihs.agentrt.chat.hoster.GroupDiscussionController;
+import com.winning.ihs.agentrt.chat.group.GroupSessionState;
 import com.winning.ihs.agentrt.chat.group.GroupSessionBinder;
 import com.winning.ihs.agentrt.base.model.MessagePart;
 import com.winning.ihs.agentrt.msg.core.MsgPartType;
@@ -182,8 +182,8 @@ public class TaskTool extends OtherTool {
             if (parentSessionId != null && !parentSessionId.isEmpty()) {
                 String boundGroup = GroupSessionBinder.getBoundGroup(parentSessionId);
                 if (boundGroup != null) {
-                    GroupDiscussionController gdc = GroupDiscussionController.forSession(parentSessionId);
-                    if (gdc.getPhase() == GroupDiscussionController.Phase.DISCUSS) {
+                    GroupSessionState gdc = GroupSessionState.forSession(parentSessionId);
+                    if (gdc.getPhase() == GroupSessionState.Phase.DISCUSS) {
                         return Map.of(
                                 "taskId", taskId,
                                 "description", description != null ? description : "",

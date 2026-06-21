@@ -30,7 +30,7 @@ import com.winning.ihs.agentrt.chat.dispatch.PromptShell;
 import com.winning.ihs.agentrt.chat.dispatch.ShellResult;
 import com.winning.ihs.agentrt.chat.service.ChatService;
 import com.winning.ihs.agentrt.chat.group.GroupRouting;
-import com.winning.ihs.agentrt.chat.group.GroupUserQueuedException;
+import com.winning.ihs.agentrt.chat.group.GroupQueuedException;
 import com.winning.ihs.agentrt.chat.loop.ToolCallExecutor;
 import com.winning.ihs.agentrt.chat.input.CommandInput;
 import com.winning.ihs.agentrt.chat.input.ShellInput;
@@ -86,7 +86,7 @@ public class ChatController {
                     "messageId", response.getInfo().getId(),
                     "finishReason", response.getInfo().getFinish() != null ? response.getInfo().getFinish() : "unknown",
                     "suspended", suspended));
-        } catch (GroupUserQueuedException e) {
+        } catch (GroupQueuedException e) {
             log.info("User message queued for session {} depth={}", sessionID, e.getDepth());
             return Result.success(Map.of("queued", true, "depth", e.getDepth()));
         } catch (IllegalStateException e) {
@@ -322,7 +322,7 @@ public class ChatController {
             ChatService.INSTANCE.prompt(
                     sessionID, request.getContent(), request.getAgent(), resolvedModelId,
                     request.getSystem(), GroupRouting.fromMap(request.getGroupRouting()));
-        } catch (GroupUserQueuedException e) {
+        } catch (GroupQueuedException e) {
             log.info("User message queued (async) for session {} depth={}", sessionID, e.getDepth());
         } catch (Exception e) {
             String stackTrace = e.toString();

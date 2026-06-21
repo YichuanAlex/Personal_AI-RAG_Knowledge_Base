@@ -9,23 +9,24 @@ import static org.assertj.core.api.Assertions.assertThat;
 class WebSearchToolSmartSearchTest {
 
     @Test
-    void extractCoreQuery_shortQuery_returnsOriginal() {
+    void extractCoreQuery_singleWord_returnsOriginal() {
         assertThat(WebSearchTool.extractCoreQuery("卫宁健康")).isEqualTo("卫宁健康");
     }
 
     @Test
-    void extractCoreQuery_twoWordQuery_returnsOriginal() {
-        assertThat(WebSearchTool.extractCoreQuery("卫宁健康 公司信息")).isEqualTo("卫宁健康 公司信息");
+    void extractCoreQuery_twoWordQuery_returnsFirstWord() {
+        // Bing cn 对多关键词查询质量差，只取第一个核心词
+        assertThat(WebSearchTool.extractCoreQuery("卫宁健康 公司信息")).isEqualTo("卫宁健康");
     }
 
     @Test
-    void extractCoreQuery_longQuery_returnsFirstTwoWords() {
-        assertThat(WebSearchTool.extractCoreQuery("卫宁健康 科技集团 医疗信息化")).isEqualTo("卫宁健康 科技集团");
+    void extractCoreQuery_longQuery_returnsFirstWord() {
+        assertThat(WebSearchTool.extractCoreQuery("卫宁健康 科技集团 医疗信息化")).isEqualTo("卫宁健康");
     }
 
     @Test
-    void extractCoreQuery_manyWords_returnsFirstTwoWords() {
-        assertThat(WebSearchTool.extractCoreQuery("人工智能 最新进展 2024 深度学习")).isEqualTo("人工智能 最新进展");
+    void extractCoreQuery_manyWords_returnsFirstWord() {
+        assertThat(WebSearchTool.extractCoreQuery("人工智能 最新进展 2024 深度学习")).isEqualTo("人工智能");
     }
 
     @Test

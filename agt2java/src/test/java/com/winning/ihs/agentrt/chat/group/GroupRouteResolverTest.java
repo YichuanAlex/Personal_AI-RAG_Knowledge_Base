@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-class GroupUserRoutingResolverTest {
+class GroupRouteResolverTest {
 
     @Test
     void slashDiscussForcesOpenTopicHost() {
@@ -15,7 +15,7 @@ class GroupUserRoutingResolverTest {
         explicit.setMode(GroupRouting.Mode.host);
         explicit.setUtteranceKind(UtteranceKind.OPEN_TOPIC);
 
-        GroupUserRoutingDecision d = GroupUserRoutingResolver.resolve(
+        GroupRouteDecision d = GroupRouteResolver.resolve(
                 group, "卫宁健康值不值得", explicit, "ses_test");
 
         assertThat(d.mode()).isEqualTo(GroupRouting.Mode.host);
@@ -31,7 +31,7 @@ class GroupUserRoutingResolverTest {
         explicit.setSeatIds(java.util.List.of("emolin"));
         explicit.setSource("chip");
 
-        GroupUserRoutingDecision d = GroupUserRoutingResolver.resolve(
+        GroupRouteDecision d = GroupRouteResolver.resolve(
                 group, "你有什么技能", explicit, "ses_test");
 
         assertThat(d.isDirect()).isTrue();
@@ -55,7 +55,7 @@ class GroupUserRoutingResolverTest {
         explicit.setSeatIds(java.util.List.of("emolin", "ldrone"));
         explicit.setSource("mention");
 
-        GroupUserRoutingDecision d = GroupUserRoutingResolver.resolve(
+        GroupRouteDecision d = GroupRouteResolver.resolve(
                 group, "今天主线怎么看", explicit, "ses_test");
 
         assertThat(d.isDirect()).isTrue();
@@ -79,7 +79,7 @@ class GroupUserRoutingResolverTest {
         explicit.setSeatIds(java.util.List.of("ldrone", "fundfl"));
         explicit.setSource("mention");
 
-        GroupUserRoutingDecision d = GroupUserRoutingResolver.resolve(
+        GroupRouteDecision d = GroupRouteResolver.resolve(
                 group, "你觉得上面的分析如何", explicit, "ses_test");
 
         assertThat(d.utteranceKind()).isEqualTo(UtteranceKind.DIRECT_REVIEW);
@@ -88,7 +88,7 @@ class GroupUserRoutingResolverTest {
     @Test
     void plainTextWithoutExplicitRoutingFallsToNeutralHost() {
         GroupInfo group = sampleGroup();
-        GroupUserRoutingDecision d = GroupUserRoutingResolver.resolve(
+        GroupRouteDecision d = GroupRouteResolver.resolve(
                 group, "讨论一下卫宁健康值不值得", GroupRouting.empty(), "ses_test");
 
         assertThat(d.isHost()).isTrue();
@@ -104,7 +104,7 @@ class GroupUserRoutingResolverTest {
         explicit.setMode(GroupRouting.Mode.host);
         explicit.setUtteranceKind(UtteranceKind.CONTINUE);
 
-        GroupUserRoutingDecision d = GroupUserRoutingResolver.resolve(
+        GroupRouteDecision d = GroupRouteResolver.resolve(
                 group, "请资金席补充", explicit, "ses_test");
 
         assertThat(d.isHost()).isTrue();
@@ -115,7 +115,7 @@ class GroupUserRoutingResolverTest {
     @Test
     void leadingAtMentionWithoutExplicitRoutingFallsToNeutralHost() {
         GroupInfo group = sampleGroup();
-        GroupUserRoutingDecision d = GroupUserRoutingResolver.resolve(
+        GroupRouteDecision d = GroupRouteResolver.resolve(
                 group, "@情绪主线席", GroupRouting.empty(), "ses_with_assistant_history");
 
         assertThat(d.isHost()).isTrue();
@@ -129,7 +129,7 @@ class GroupUserRoutingResolverTest {
         GroupRouting explicit = GroupRouting.empty();
         explicit.setSlashCommand("close");
 
-        GroupUserRoutingDecision d = GroupUserRoutingResolver.resolve(
+        GroupRouteDecision d = GroupRouteResolver.resolve(
                 group, "结束吧", explicit, "ses_test");
 
         assertThat(d.isHost()).isTrue();

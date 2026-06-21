@@ -137,7 +137,7 @@
     <logger name="com.winning.ihs.agentrt.chat.tools.RestToolResolver" level="INFO" additivity="false">
         <appender-ref ref="REST_FILE"/>
     </logger>
-    <logger name="com.winning.ihs.agentrt.core.connector.WorkspaceRestService" level="INFO" additivity="false">
+    <logger name="com.winning.ihs.agentrt.core.connect.WorkspaceRestService" level="INFO" additivity="false">
         <appender-ref ref="REST_FILE"/>
     </logger>
 

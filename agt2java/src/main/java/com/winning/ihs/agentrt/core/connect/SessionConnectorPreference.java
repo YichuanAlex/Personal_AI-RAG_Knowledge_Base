@@ -1,4 +1,4 @@
-package com.winning.ihs.agentrt.core.connector;
+package com.winning.ihs.agentrt.core.connect;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.winning.ihs.agentrt.base.model.Session;

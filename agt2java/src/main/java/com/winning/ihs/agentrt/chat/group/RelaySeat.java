@@ -1,4 +1,4 @@
-package com.winning.ihs.agentrt.chat.hoster;
+package com.winning.ihs.agentrt.chat.group;
 
 /**
  * 接力队列中的一席 — 成员 id + 可选交棒 hint/topic。

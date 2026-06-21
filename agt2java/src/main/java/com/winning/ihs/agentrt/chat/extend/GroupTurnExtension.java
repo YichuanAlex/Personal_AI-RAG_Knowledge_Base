@@ -6,8 +6,10 @@ import com.winning.ihs.agentrt.chat.group.GroupOrch;
 import com.winning.ihs.agentrt.chat.group.GroupSessionBinder;
 import com.winning.ihs.agentrt.chat.group.GroupSpeechContext;
 import com.winning.ihs.agentrt.chat.handler.AfterLoopResult;
-import com.winning.ihs.agentrt.chat.hoster.GroupDiscussionController;
-import com.winning.ihs.agentrt.chat.hoster.GroupDiscussionOrchestrator;
+import com.winning.ihs.agentrt.chat.group.GroupSessionState;
+import com.winning.ihs.agentrt.chat.group.GroupTodoGate;
+import com.winning.ihs.agentrt.chat.orchest.TodoOrchState;
+import com.winning.ihs.agentrt.chat.orchest.TodoOrchestrator;
 import com.winning.ihs.agentrt.chat.loop.LoopStateHelper;
 import com.winning.ihs.agentrt.chat.plugin.TurnContext;
 import com.winning.ihs.agentrt.chat.plugin.TurnExtension;
@@ -66,15 +68,21 @@ public final class GroupTurnExtension implements TurnExtension {
         }
 
         String sessionId = ctx.sessionId();
+        ChatMessage assistant = ctx.processorCtx().getAssistantMessage();
+        String agent = assistant.getInfo().getAgent();
+
         if (GroupOrch.isRunning(sessionId)) {
-            String agent = ctx.processorCtx().getAssistantMessage().getInfo().getAgent();
+            if (GroupTodoGate.hasPendingAgentTodoAutoExecute(sessionId)
+                    || TodoOrchestrator.forSession(sessionId).getState() == TodoOrchState.RUNNING) {
+                return TurnExtensionResult.pass();
+            }
             GroupOrch.onSeatTurnComplete(sessionId, agent);
             return TurnExtensionResult.pass();
         }
 
-        GroupDiscussionController.restoreIfPresent(sessionId);
-        GroupDiscussionController gdc = GroupDiscussionController.forSession(sessionId);
-        if (gdc.getPhase() != GroupDiscussionController.Phase.DISCUSS) {
+        GroupSessionState.restoreIfPresent(sessionId);
+        GroupSessionState gdc = GroupSessionState.forSession(sessionId);
+        if (gdc.getPhase() != GroupSessionState.Phase.DISCUSS) {
             return TurnExtensionResult.pass();
         }
 
@@ -83,8 +91,11 @@ public final class GroupTurnExtension implements TurnExtension {
             return TurnExtensionResult.pass();
         }
 
-        ChatMessage assistant = ctx.processorCtx().getAssistantMessage();
-        String agent = assistant.getInfo().getAgent();
+        if (GroupTodoGate.hasPendingAgentTodoAutoExecute(sessionId)
+                || TodoOrchestrator.forSession(sessionId).getState() == TodoOrchState.RUNNING) {
+            return TurnExtensionResult.pass();
+        }
+
         boolean coordinator = group.isCoordinatorAgent(agent);
 
         if (coordinator) {
@@ -103,7 +114,7 @@ public final class GroupTurnExtension implements TurnExtension {
             }
         }
 
-        GroupDiscussionOrchestrator.notifyTurnComplete(sessionId, agent);
+        GroupOrch.notifyTurnComplete(sessionId, agent);
         return TurnExtensionResult.pass();
     }
 

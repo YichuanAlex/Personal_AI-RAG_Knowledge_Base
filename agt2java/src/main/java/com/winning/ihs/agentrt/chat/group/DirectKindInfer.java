@@ -3,7 +3,7 @@ package com.winning.ihs.agentrt.chat.group;
 import java.util.regex.Pattern;
 
 /** @ direct 时从用户正文推断 utteranceKind（前端未显式传 utteranceKind 时）。 */
-public final class DirectUtteranceClassifier {
+public final class DirectKindInfer {
 
     private static final Pattern QA_PATTERN = Pattern.compile(
             "有什么技能|有哪些技能|会什么技能|技能列表|"
@@ -20,7 +20,7 @@ public final class DirectUtteranceClassifier {
                     + "是否认同|靠不靠谱|有什么问题",
             Pattern.CASE_INSENSITIVE);
 
-    private DirectUtteranceClassifier() {}
+    private DirectKindInfer() {}
 
     /** 显式 utteranceKind 优先；否则按正文推断。 */
     public static UtteranceKind infer(String userText, GroupRouting explicit) {

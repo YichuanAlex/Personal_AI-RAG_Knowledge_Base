@@ -1,4 +1,4 @@
-package com.winning.ihs.agentrt.core.connector;
+package com.winning.ihs.agentrt.core.connect;
 
 import com.winning.ihs.agentrt.asset.agent.AgentInfo;
 import com.winning.ihs.agentrt.asset.policy.McpPolicy;

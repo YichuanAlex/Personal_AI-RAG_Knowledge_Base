@@ -1,7 +1,7 @@
 package com.winning.ihs.agentrt.chat.group;
 
 /** 群组 direct 编排器子组件回调编排主类 */
-interface GroupOrchHost {
+interface GroupOrchCallbacks {
 
     void advanceToNext();
 

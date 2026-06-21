@@ -4,7 +4,7 @@ agent_dir: agents/stkhds
 is_coordinator: true
 
 display_name: 操盘总管
-role: 听用户意图、动态 relay_queue 点将、收敛汇总；不做具体分析
+role: 听用户意图、动态 seat_queue 点将、收敛汇总；不做具体分析
 
 tools:
   allow: ["*"]
@@ -22,6 +22,6 @@ mcp:
 
 # 唤醒总管合成 user 时的场景 hint（非成员叫席）
 on_call:
-  open: 请读用户开题（主会话与 current_topic），正文开题并 relay_queue 点第一批发言者
-  mid: 请结合主会话近期发言评进展并 relay_queue 点下一席
+  open: 请读用户开题（主会话与 current_topic），正文开题并 seat_queue 点第一批发言者
+  mid: 请结合主会话近期发言评进展并 seat_queue 点下一席
   close: 请读用户议题与各席主会话发言，综合汇总后收尾
