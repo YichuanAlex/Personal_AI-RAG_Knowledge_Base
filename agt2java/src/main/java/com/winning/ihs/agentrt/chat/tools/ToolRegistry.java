@@ -46,7 +46,7 @@ import com.winning.ihs.agentrt.tools.mem.MemoryWriteTool;
 import com.winning.ihs.agentrt.tools.mem.SessionSearchTool;
 import com.winning.ihs.agentrt.tools.net.CodeSearchTool;
 import com.winning.ihs.agentrt.tools.net.NetTool;
-import com.winning.ihs.agentrt.tools.net.WebSearchTool;
+import com.winning.ihs.agentrt.tools.web.WebSearchTool;
 import com.winning.ihs.agentrt.tools.rest.RestCallBridgeTool;
 import com.winning.ihs.agentrt.tools.rest.RestHelpTool;
 import com.winning.ihs.agentrt.tools.rest.RestListToolsTool;
