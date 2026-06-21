@@ -5,6 +5,7 @@ import com.winning.ihs.agentrt.base.model.MessagePart;
 import com.winning.ihs.agentrt.base.service.MessageService;
 import com.winning.ihs.agentrt.chat.orchest.OrchestratorAutoStart;
 import com.winning.ihs.agentrt.chat.orchest.TodoOrchestrator;
+import com.winning.ihs.agentrt.chat.orchest.TodoOrchState;
 import com.winning.ihs.agentrt.chat.service.ChatService;
 import com.winning.ihs.agentrt.core.project.StorageTestSupport;
 import com.winning.ihs.agentrt.msg.core.ChatMessage;
@@ -105,7 +106,7 @@ class TodoAddAutoOrchestrateTest {
         OrchestratorAutoStart.tryAutoStart(sid);
 
         TodoOrchestrator orchestrator = TodoOrchestrator.forSession(sid);
-        assertThat(orchestrator.getState()).isEqualTo(TodoOrchestrator.State.RUNNING);
+        assertThat(orchestrator.getState()).isEqualTo(TodoOrchState.RUNNING);
         assertThat(orchestrator.getProgress().toMap().get("runTotal")).isEqualTo(2);
 
         orchestrator.pause();

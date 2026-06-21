@@ -1,5 +1,5 @@
 ﻿<script setup lang="ts">
-import { computed, provide, ref, watch } from "vue"
+import { computed, onBeforeUnmount, onMounted, provide, ref, watch } from "vue"
 import type { Component } from "vue"
 import { ResizeHandle } from "../widget/resize-handle/ResizeHandle"
 import { NewSessionView } from "./NewSessionView"
@@ -37,6 +37,7 @@ import type { ReasoningDisplay } from "../session/types"
 import { resolveGroupSpeakerInfo, groupMembersToSpeakerAgents, knownSpeakerDisplayName } from "../session/resolveGroupSpeakerInfo"
 import { resolveAgentAvatarSrc } from "../session/resolveAgentAvatarSrc"
 import { useSessionAgentProviderCatalog } from "../session/useSessionAgentProviderCatalog"
+import { onGroupSessionSse } from "../session/groupSessionEvents"
 import { Persist } from "../shared/utils/Persist"
 
 
@@ -146,6 +147,25 @@ function resolveTurnBotAvatar(agent?: { __avatar?: { avatarUrl?: string } }) {
 
 const selectedAgent = computed(() => props.deps.local.agent.current())
 const selectedModel = computed(() => props.deps.local.model.current())
+
+/** 切到群组总管/席位 agent 后刷新 bound，避免 @ chip 可用但 submit 未带 groupRouting */
+watch(
+  () => selectedAgent.value?.name,
+  () => void refreshGroupMemberAgents(),
+)
+
+let unsubscribeGroupSse: (() => void) | undefined
+onMounted(() => {
+  unsubscribeGroupSse = onGroupSessionSse((payload) => {
+    const sid = props.state.persistedSessionId()
+    const eventSid = payload.properties?.sessionId
+    if (sid && eventSid && eventSid !== sid) return
+    if (payload.type === "group.phase" || payload.type === "group.user_queue") {
+      void refreshGroupMemberAgents()
+    }
+  })
+})
+onBeforeUnmount(() => unsubscribeGroupSse?.())
 
 // ===== Turn identity =====
 const turnIdentity = computed(() => {
@@ -392,6 +412,14 @@ async function handleGroupBusySubmit(text: string) {
   const sid = props.state.persistedSessionId()
   const directory = props.deps.params?.dir ?? props.deps.sync.directory
   if (!sid || !directory) return
+
+  if (groupSessionBound.value) {
+    const routingErr = commitComposerGroupRouting(promptInputEl.value)
+    if (routingErr) {
+      props.deps.promptSubmitHandler.lastError.value = routingErr
+      return
+    }
+  }
 
   const plan = planGroupBusySubmit(text, promptInputEl.value)
   if (plan.action === "reject") {

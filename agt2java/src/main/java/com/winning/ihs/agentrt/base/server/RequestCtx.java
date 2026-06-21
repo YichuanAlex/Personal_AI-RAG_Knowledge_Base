@@ -153,4 +153,14 @@ public class RequestCtx {
         RequestCtx ctx = getCurrent();
         return ctx != null ? ctx.workspaceScope : null;
     }
+
+    /** 在 ThreadLocal 中设置上下文后执行 action，完成后自动清理。 */
+    public static void runWithContext(String sessionId, String userId, String providerId, Runnable action) {
+        setCurrent(sessionId, userId, providerId);
+        try {
+            action.run();
+        } finally {
+            clear();
+        }
+    }
 }

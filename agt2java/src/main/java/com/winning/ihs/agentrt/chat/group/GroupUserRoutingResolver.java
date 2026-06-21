@@ -56,6 +56,19 @@ public final class GroupUserRoutingResolver {
 
         String body = text != null ? text.trim() : "";
 
+        // L2: 行首 @ + 唯一席 → direct（优先于 CONTINUE 等 host 兜底；前端未带 groupRouting 时仍叫席）
+        if (body.startsWith("@")) {
+            GroupSeatTextResolver.SeatMatch atSeat = GroupSeatTextResolver.resolveUnique(group, body);
+            if (atSeat.kind() == GroupSeatTextResolver.MatchKind.unique) {
+                return new GroupUserRoutingDecision(
+                        GroupRouting.Mode.direct,
+                        inferDirectKind(body),
+                        atSeat.seatIds(),
+                        coordinator,
+                        false);
+            }
+        }
+
         // L2: EXECUTE
         if (GroupUtteranceClassifier.classify(body, sessionId) == UtteranceKind.EXECUTE) {
             return new GroupUserRoutingDecision(

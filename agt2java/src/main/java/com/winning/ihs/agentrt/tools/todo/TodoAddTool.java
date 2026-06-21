@@ -6,6 +6,7 @@ import org.slf4j.LoggerFactory;
 import com.winning.ihs.agentrt.core.gurad.PlanTurnGuard;
 import com.winning.ihs.agentrt.chat.loop.TodoCreationIntent;
 import com.winning.ihs.agentrt.chat.orchest.TodoOrchestrator;
+import com.winning.ihs.agentrt.chat.orchest.TodoOrchState;
 import com.winning.ihs.agentrt.sess.content.ExecutionIntent;
 import com.winning.ihs.agentrt.tools.base.ToolInfo;
 import com.winning.ihs.agentrt.tools.base.ContextHolder;
@@ -75,7 +76,7 @@ public class TodoAddTool extends TodoTool {
         }
 
         TodoOrchestrator orchestrator = TodoOrchestrator.forSession(effectiveSessionId);
-        if (orchestrator.getState() == TodoOrchestrator.State.RUNNING) {
+        if (orchestrator.getState() == TodoOrchState.RUNNING) {
             return Map.of("error", "编排器执行中禁止 todo_add，请通过当前步骤完成待办推进。");
         }
 

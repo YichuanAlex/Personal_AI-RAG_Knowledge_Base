@@ -4,6 +4,7 @@ import com.winning.ihs.agentrt.base.model.MessageInfo;
 import com.winning.ihs.agentrt.base.model.MessagePart;
 import com.winning.ihs.agentrt.base.service.MessageService;
 import com.winning.ihs.agentrt.chat.orchest.TodoOrchestrator;
+import com.winning.ihs.agentrt.chat.orchest.TodoOrchState;
 import com.winning.ihs.agentrt.chat.service.ChatService;
 import com.winning.ihs.agentrt.core.project.StorageTestSupport;
 import com.winning.ihs.agentrt.msg.core.ChatMessage;
@@ -124,9 +125,12 @@ class TodoAddToolAgentGuardTest {
     void todoAddRejectedWhileOrchestratorRunning() throws Exception {
         String sessionId = ContextHolder.getSessionID();
         TodoOrchestrator orchestrator = TodoOrchestrator.forSession(sessionId);
-        Field stateField = TodoOrchestrator.class.getDeclaredField("state");
+        Field ctxField = TodoOrchestrator.class.getDeclaredField("ctx");
+        ctxField.setAccessible(true);
+        Object ctx = ctxField.get(orchestrator);
+        Field stateField = ctx.getClass().getDeclaredField("state");
         stateField.setAccessible(true);
-        stateField.set(orchestrator, TodoOrchestrator.State.RUNNING);
+        stateField.set(ctx, TodoOrchState.RUNNING);
         Map<String, Object> result = tool.todoAdd(List.of(Map.of("content", "duplicate", "priority", "low")));
         assertThat(result).containsEntry("error", "编排器执行中禁止 todo_add，请通过当前步骤完成待办推进。");
     }

@@ -76,7 +76,7 @@ public final class OrchestratorAutoStart {
         }
 
         TodoOrchestrator orchestrator = TodoOrchestrator.forSession(sessionId);
-        if (orchestrator.getState() == TodoOrchestrator.State.RUNNING) {
+        if (orchestrator.getState() == TodoOrchState.RUNNING) {
             return;
         }
 

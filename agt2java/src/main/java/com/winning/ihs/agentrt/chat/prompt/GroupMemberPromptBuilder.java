@@ -1,9 +1,8 @@
-package com.winning.ihs.agentrt.chat.group;
+package com.winning.ihs.agentrt.chat.prompt;
 
 import com.winning.ihs.agentrt.base.model.MessagePart;
 import com.winning.ihs.agentrt.base.service.MessageService;
 import com.winning.ihs.agentrt.chat.hoster.RelaySeat;
-import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.asset.group.GroupMember;
 import com.winning.ihs.agentrt.msg.core.ChatMessage;
 import com.winning.ihs.agentrt.msg.core.ChatMsgType;
@@ -14,13 +13,26 @@ import java.util.List;
 
 /**
  * 成员发言 prompt — 注入用户议题、主持交棒语与会话内此前发言摘要。
+ *
+ * <p>继承 {@link AbsSysPromptBuilder} 体系，使用 {@code wrapTag()} 与 {@code zh()}。
+ * 群组 dispatch 参数不在 {@link SysPromptContext} 内，故保留 static {@code build()} 作为主入口；
+ * 标准 pipeline 调用 {@code build(SysPromptContext)} 时返回空串。
  */
-public final class GroupMemberPromptBuilder {
+public final class GroupMemberPromptBuilder extends AbsSysPromptBuilder {
+
+    static final GroupMemberPromptBuilder INSTANCE = new GroupMemberPromptBuilder();
 
     private static final int SESSION_TAIL_CHARS = 2400;
     private static final int MAX_PRIOR_ASSISTANT_TURNS = 8;
 
-    private GroupMemberPromptBuilder() {}
+    private GroupMemberPromptBuilder() {
+        super("group-member");
+    }
+
+    @Override
+    public String build(SysPromptContext ctx) {
+        return "";
+    }
 
     public static String build(
             GroupMember member,
@@ -39,20 +51,19 @@ public final class GroupMemberPromptBuilder {
             String relayNote,
             String userTopicOverride,
             String directNote) {
-        boolean zh = AgentRTProp.INSTANCE.isZh();
+        boolean zh = INSTANCE.zh();
         StringBuilder sb = new StringBuilder();
+
         if (member.getRole() != null && !member.getRole().isBlank()) {
-            sb.append(zh ? "【你的角色】" : "[Role] ").append(member.getRole()).append("\n");
+            sb.append(wrapTag("role", member.getRole()));
         }
         if (!member.getSkillFocus().isEmpty()) {
-            sb.append(zh ? "【须加载技能】" : "[Skills to load] ")
-                    .append(String.join("、", member.getSkillFocus()))
-                    .append(zh ? "（发言前按技能流程分析）\n" : "\n");
+            String skills = String.join(zh ? "、" : ", ", member.getSkillFocus());
+            if (zh) skills += "（发言前按技能流程分析）";
+            sb.append(wrapTag("skills", skills));
         }
         if (!member.getCapabilities().isEmpty()) {
-            sb.append(zh ? "【能力范围】" : "[Capabilities] ")
-                    .append(String.join("、", member.getCapabilities()))
-                    .append("\n");
+            sb.append(wrapTag("capabilities", String.join(zh ? "、" : ", ", member.getCapabilities())));
         }
 
         String userTopic = userTopicOverride;
@@ -60,38 +71,35 @@ public final class GroupMemberPromptBuilder {
             userTopic = resolveLatestUserTopic(groupSessionId);
         }
         if (userTopic != null && !userTopic.isBlank()) {
-            sb.append(zh ? "【用户议题】" : "[User topic] ").append(userTopic.trim()).append("\n");
+            sb.append(wrapTag("user-topic", userTopic.trim()));
         }
         if (directNote != null && !directNote.isBlank()) {
-            sb.append(directNote.trim()).append("\n");
+            sb.append(wrapTag("direct-note", directNote.trim()));
         }
         if (relayNote != null && !relayNote.isBlank()) {
-            sb.append(zh ? "【主持交棒】" : "[Host relay] ").append(relayNote.trim()).append("\n");
+            sb.append(wrapTag("host-relay", relayNote.trim()));
         }
         if (seat != null && seat.hint() != null && !seat.hint().isBlank()) {
-            sb.append(zh ? "【本轮要求】" : "[This turn] ").append(seat.hint().trim()).append("\n");
+            sb.append(wrapTag("this-turn", seat.hint().trim()));
         }
 
         String sessionTail = readSessionTail(groupSessionId);
         if (sessionTail != null && !sessionTail.isBlank()) {
-            sb.append(zh ? "【此前发言（主会话）】\n" : "[Prior turns in session]\n").append(sessionTail).append("\n");
+            sb.append(wrapTag("prior-turns", sessionTail));
         }
 
-        sb.append(zh
-                ? """
-                【模式】群组讨论接力发言：就上述议题给出可核验的专业判断。
-                【发言方式】正文用中文写结论与依据；会实时出现在群组主时间线（主会话普通 turn）。
-                【取证要求】发言前须用只读工具（read/grep/glob/list、行情与财报类 MCP 等）尝试取证；
-                若确实无数据，须在正文中写明「已尝试哪些查询、为何仍不足」，禁止空泛「等待输入/观望」敷衍。
-                【禁止】task 委派、写文件、bash。
-                """
-                : """
-                [Mode] Group relay: give verifiable professional judgment on the topic above.
-                [Evidence] Use read-only tools before concluding; if data is missing, state what you tried.
-                [Avoid] task delegation, writes, bash.
-                """);
+        sb.append(wrapTag("mode", zh
+                ? "群组讨论接力发言：就上述议题给出可核验的专业判断。\n"
+                  + "正文用中文写结论与依据；会实时出现在群组主时间线（主会话普通 turn）。\n"
+                  + "发言前须用只读工具（read/grep/glob/list、行情与财报类 MCP 等）尝试取证；\n"
+                  + "若确实无数据，须在正文中写明「已尝试哪些查询、为何仍不足」，禁止空泛「等待输入/观望」敷衍。\n"
+                  + "禁止 task 委派、写文件、bash。"
+                : "Group relay: give verifiable professional judgment on the topic above.\n"
+                  + "Use read-only tools before concluding; if data is missing, state what you tried.\n"
+                  + "Avoid task delegation, writes, bash."));
+
         if (seat != null && seat.topic() != null && !seat.topic().isBlank()) {
-            sb.append("\n").append(seat.topic().trim());
+            sb.append("\n\n").append(seat.topic().trim());
         }
         return sb.toString();
     }

@@ -1,6 +1,7 @@
 package com.winning.ihs.agentrt.tools.todo;
 
 import com.winning.ihs.agentrt.chat.orchest.TodoOrchestrator;
+import com.winning.ihs.agentrt.chat.orchest.TodoOrchState;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.sess.content.ExecutionIntent;
 import com.winning.ihs.agentrt.sess.content.SessionTodo;
@@ -120,8 +121,8 @@ public class TodoOrchestrateTool extends TodoTool {
 
                 boolean started = orchestrator.start(intent);
                 if (!started) {
-                    TodoOrchestrator.State currentState = orchestrator.getState();
-                    if (currentState == TodoOrchestrator.State.RUNNING) {
+                    TodoOrchState currentState = orchestrator.getState();
+                    if (currentState == TodoOrchState.RUNNING) {
                         return orchestratorStartResponse(
                                 intent, todos.size(), pendingCount, trigger.name(), true, true);
                     }

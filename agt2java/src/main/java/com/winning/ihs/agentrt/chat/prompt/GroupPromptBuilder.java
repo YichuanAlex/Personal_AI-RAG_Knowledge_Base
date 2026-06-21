@@ -1,7 +1,6 @@
 package com.winning.ihs.agentrt.chat.prompt;
 
 import com.winning.ihs.agentrt.base.server.RequestCtx;
-import com.winning.ihs.agentrt.chat.group.GroupMemberPromptBuilder;
 import com.winning.ihs.agentrt.chat.group.UtteranceKind;
 import com.winning.ihs.agentrt.chat.hoster.GroupDiscussionController;
 import com.winning.ihs.agentrt.chat.group.GroupSessionBinder;

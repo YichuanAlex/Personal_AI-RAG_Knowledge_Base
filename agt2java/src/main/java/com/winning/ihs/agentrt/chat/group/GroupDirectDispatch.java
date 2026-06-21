@@ -4,6 +4,7 @@ import com.winning.ihs.agentrt.base.model.MessagePart;
 import com.winning.ihs.agentrt.base.service.MessageService;
 import com.winning.ihs.agentrt.base.utils.GlobalBus;
 import com.winning.ihs.agentrt.chat.hoster.GroupDiscussionController;
+import com.winning.ihs.agentrt.chat.prompt.GroupMemberPromptBuilder;
 import com.winning.ihs.agentrt.asset.group.GroupInfo;
 import com.winning.ihs.agentrt.asset.group.GroupMember;
 import com.winning.ihs.agentrt.asset.group.GroupMemberResolver;
@@ -106,9 +107,9 @@ public final class GroupDirectDispatch {
     private static String buildDirectNote(UtteranceKind kind, String seatId, GroupMember member) {
         String name = member.getDisplayName() != null ? member.getDisplayName() : seatId;
         return switch (kind) {
-            case DIRECT_QA -> "【用户点名】" + name + " — 单席问答，直接回应即可。";
-            case DIRECT_TASK -> "【用户点名】" + name + " — 请就用户议题完成所请求的分析。";
-            default -> "【用户点名】" + name + " — 请回应用户。";
+            case DIRECT_QA -> name + " — 单席问答，直接回应即可。";
+            case DIRECT_TASK -> name + " — 请就用户议题完成所请求的分析。";
+            default -> name + " — 请回应用户。";
         };
     }
 

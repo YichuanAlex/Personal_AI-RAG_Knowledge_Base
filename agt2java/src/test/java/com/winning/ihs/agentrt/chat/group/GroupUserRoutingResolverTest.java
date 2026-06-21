@@ -88,6 +88,17 @@ class GroupUserRoutingResolverTest {
     }
 
     @Test
+    void leadingAtMentionRoutesToUniqueSeat() {
+        GroupInfo group = sampleGroup();
+        GroupUserRoutingDecision d = GroupUserRoutingResolver.resolve(
+                group, "@情绪主线席", GroupRouting.empty(), "ses_with_assistant_history");
+
+        assertThat(d.isDirect()).isTrue();
+        assertThat(d.seatIds()).containsExactly("emolin");
+        assertThat(d.explicitRouting()).isFalse();
+    }
+
+    @Test
     void slashCloseRoutesToCloseRequest() {
         GroupInfo group = sampleGroup();
         GroupRouting explicit = GroupRouting.empty();

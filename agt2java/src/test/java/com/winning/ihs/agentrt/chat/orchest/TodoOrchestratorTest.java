@@ -162,7 +162,7 @@ class TodoOrchestratorTest {
             intent.setSessionId(sid);
             TodoOrchestrator orchestrator = TodoOrchestrator.forSession(sid);
             assertFalse(orchestrator.start(intent));
-            assertEquals(TodoOrchestrator.State.IDLE, orchestrator.getState());
+            assertEquals(TodoOrchState.IDLE, orchestrator.getState());
         }
 
         @Test
@@ -215,14 +215,14 @@ class TodoOrchestratorTest {
             TodoOrchestrator orchestrator = TodoOrchestrator.forSession(sid);
 
             assertTrue(orchestrator.start(intent));
-            assertEquals(TodoOrchestrator.State.RUNNING, orchestrator.getState());
+            assertEquals(TodoOrchState.RUNNING, orchestrator.getState());
             assertEquals(2, orchestrator.getProgress().toMap().get("runTotal"));
 
             Thread.sleep(200);
             verify(mockChatService, atLeastOnce()).promptSyntheticUser(eq(sid), anyString(), eq("build"), isNull(), isNull());
 
             orchestrator.pause();
-            assertEquals(TodoOrchestrator.State.PAUSED, orchestrator.getState());
+            assertEquals(TodoOrchState.PAUSED, orchestrator.getState());
         }
 
         @Test
@@ -295,7 +295,7 @@ class TodoOrchestratorTest {
             }
             Thread.sleep(600);
 
-            assertEquals(TodoOrchestrator.State.RUNNING, orchestrator.getState());
+            assertEquals(TodoOrchState.RUNNING, orchestrator.getState());
             SessionStateTracker.INSTANCE.finish(sid);
             orchestrator.pause();
         }
@@ -327,7 +327,7 @@ class TodoOrchestratorTest {
             orchestrator.pause();
 
             assertTrue(orchestrator.resume());
-            assertEquals(TodoOrchestrator.State.RUNNING, orchestrator.getState());
+            assertEquals(TodoOrchState.RUNNING, orchestrator.getState());
             // 全量口径：第1条已完成，正在执行第2条「second」→ runStep=2（与会话整体进度一致，
             // 不再因 resume rebuild 而跳回 1）。
             assertEquals(2, orchestrator.getProgress().toMap().get("runStep"));
@@ -357,7 +357,7 @@ class TodoOrchestratorTest {
 
             TodoOrchestrator orchestrator = TodoOrchestrator.forSession(sid);
             assertTrue(orchestrator.resume());
-            assertEquals(TodoOrchestrator.State.RUNNING, orchestrator.getState());
+            assertEquals(TodoOrchState.RUNNING, orchestrator.getState());
 
             Thread.sleep(200);
             verify(mockChatService, atLeastOnce()).promptSyntheticUser(eq(sid), contains("second"), eq("build"), isNull(), isNull());
@@ -385,7 +385,7 @@ class TodoOrchestratorTest {
             emitSessionIdle(sid);
             Thread.sleep(400);
 
-            assertEquals(TodoOrchestrator.State.PAUSED, orchestrator.getState());
+            assertEquals(TodoOrchState.PAUSED, orchestrator.getState());
             assertTrue(String.valueOf(orchestrator.getProgress().toMap().get("reason")).contains("clarification_needed"));
         }
     }
