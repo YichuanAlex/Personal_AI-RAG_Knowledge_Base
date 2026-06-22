@@ -51,6 +51,8 @@ export interface BuildSessionPageDepsOptions {
   transformBeforeSubmit?: (rawText: string) => string | Promise<string>
   /** 将输入框 DOM 序列化为提交用纯文本 */
   serializePromptForSubmit?: (inputEl: HTMLDivElement) => string
+  /** 提交时解析运行 agent（群会商用 coordinator），不驱动底部 picker 展示 */
+  resolvePromptSubmitAgent?: (baseAgent: string) => string | Promise<string>
 }
 
 /**
@@ -192,6 +194,7 @@ export function buildSessionPageDeps(
     onSessionAbort: options?.onSessionAbort,
     transformBeforeSubmit: options?.transformBeforeSubmit,
     serializePromptForSubmit: options?.serializePromptForSubmit,
+    resolvePromptSubmitAgent: options?.resolvePromptSubmitAgent,
     ...s,
   }
 }

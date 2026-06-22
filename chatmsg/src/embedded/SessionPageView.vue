@@ -34,9 +34,11 @@ import {
   startGroup,
   stopGroupSession,
   fetchGroupDetail,
+  fetchGroupStatus,
 } from "../session/SessionApi"
 import {
   migratePickerStateToSession,
+  clearPreSessionPickerState,
   readAgentPickerDisplayMode,
   readPendingGroupId,
   preSessionPickerKey,
@@ -146,22 +148,34 @@ function applySessionPickerAgent(sessionId: string | undefined): void {
 async function applySessionPickerAgentAsync(sessionId: string | undefined): Promise<void> {
   const sid = sessionId?.trim()
   if (!sid || sid === pendingSessionKey()) return
-  const dir = props.directory
   if (readAgentPickerDisplayMode(sid) === "group") {
-    const groupId = readSessionPickerGroupId(sid)
-    if (groupId && dir) {
-      try {
-        const detail = await fetchGroupDetail(groupId, dir)
-        const coordinator = detail?.coordinator?.trim()
-        if (coordinator) selectedAgent.value = coordinator
-      } catch {
-        /* ignore */
-      }
-    }
     return
   }
   const stored = readPickerAgent(sid)
   selectedAgent.value = stored ?? configuredDefaultAgent()
+}
+
+/** 群会商提交用 coordinator；绝不写入 selectedAgent，避免底部 picker 变成 MDT秘书 */
+async function resolvePromptSubmitAgent(baseAgent: string): Promise<string> {
+  const sid = params.id
+  const dir = props.directory
+  if (!sid || !dir || sid === pendingSessionKey() || !isGroupPickerMode(sid, dir)) {
+    return baseAgent
+  }
+  try {
+    const status = await fetchGroupStatus(sid, dir)
+    const fromStatus = status?.group?.coordinator?.trim()
+    if (fromStatus) return fromStatus
+    const groupId = readSessionPickerGroupId(sid)
+    if (groupId) {
+      const detail = await fetchGroupDetail(groupId, dir)
+      const fromDetail = detail?.coordinator?.trim()
+      if (fromDetail) return fromDetail
+    }
+  } catch {
+    /* ignore */
+  }
+  return baseAgent
 }
 
 async function loadAgentrtServerConfig(dir: string): Promise<void> {
@@ -301,19 +315,6 @@ async function mdtFirstTurnPreparePromptSubmit(text: string): Promise<boolean | 
       writePickerAgent(sid, selectedAgent.value)
       persistPickerAgent(selectedAgent.value, sid)
     }
-    if (wasGroupMode) {
-      const groupId = readSessionPickerGroupId(sid) ?? readPendingGroupId(props.directory)
-      if (groupId) {
-        try {
-          const started = await startGroup(groupId, sid, props.directory)
-          if (started?.coordinator?.trim()) {
-            selectedAgent.value = started.coordinator.trim()
-          }
-        } catch {
-          /* 首条提交前 preparePromptSubmit 会再试 */
-        }
-      }
-    }
     if (store.message[sid] === undefined) store.message[sid] = []
     if (props.onSessionCreated) await props.onSessionCreated(sid)
     void syncEmbedRestAuth(sid)
@@ -383,6 +384,7 @@ const deps = buildSessionPageDeps(store, params, { agent: selectedAgent, model: 
   newSessionView: props.newSessionView,
   transformBeforeSubmit: props.transformBeforeSubmit,
   serializePromptForSubmit: props.serializePromptForSubmit,
+  resolvePromptSubmitAgent,
 })
 deps.promptSubmitHandler = sessionPagePromptHandler
 
@@ -441,7 +443,6 @@ async function defaultWelcomeSubmit(text: string) {
           return
         }
         promptAgent = coordinator
-        selectedAgent.value = promptAgent
       } catch (e) {
         h.sending.value = false
         h.lastError.value = e instanceof Error ? e.message : "群组会商启动失败"
@@ -827,6 +828,7 @@ watch(
       if (sid === pend) {
         if (store.message[sid] === undefined) store.message[sid] = []
       } else {
+        clearPreSessionPickerState(dir)
         await loadPersistedSessionMessages(sid, dir)
         applySessionPickerAgent(sid)
         recoverModelFromMessages(sid)

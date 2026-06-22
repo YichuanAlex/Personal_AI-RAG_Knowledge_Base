@@ -4,6 +4,7 @@ const STORAGE_PREFIX = "chatmsg:agent-picker-display:"
 const PENDING_GROUP_PREFIX = "chatmsg:pending-group-id:"
 const SESSION_AGENT_PREFIX = "chatmsg:session-picker-agent:"
 const SESSION_GROUP_PREFIX = "chatmsg:session-picker-group-id:"
+const SESSION_GROUP_LABEL_PREFIX = "chatmsg:session-picker-group-label:"
 
 /** 欢迎页 / 尚未创建会话时，用工作目录作 picker 状态键 */
 export function preSessionPickerKey(directory: string | undefined): string | undefined {
@@ -113,7 +114,28 @@ export function writeSessionPickerGroupId(storageKey: string | undefined, groupI
   }
 }
 
-/** 会话创建后：把欢迎页上的群组选择迁移到真实 sessionId */
+export function readSessionPickerGroupLabel(storageKey?: string): string | null {
+  if (!storageKey?.trim()) return null
+  try {
+    const raw = sessionStorage.getItem(`${SESSION_GROUP_LABEL_PREFIX}${storageKey.trim()}`)
+    return raw?.trim() || null
+  } catch {
+    return null
+  }
+}
+
+export function writeSessionPickerGroupLabel(storageKey: string | undefined, label: string | null): void {
+  if (!storageKey?.trim()) return
+  try {
+    const key = `${SESSION_GROUP_LABEL_PREFIX}${storageKey.trim()}`
+    if (label?.trim()) sessionStorage.setItem(key, label.trim())
+    else sessionStorage.removeItem(key)
+  } catch {
+    /* ignore */
+  }
+}
+
+/** 会话创建后：把欢迎页上的群组选择复制到真实 sessionId（不清欢迎页 storage，避免发送等待期间底部闪回 agent 名） */
 export function migratePickerStateToSession(directory: string | undefined, sessionId: string): void {
   const preKey = preSessionPickerKey(directory)
   if (!preKey || !sessionId.trim()) return
@@ -124,6 +146,8 @@ export function migratePickerStateToSession(directory: string | undefined, sessi
   const pendingGroup = readPendingGroupId(directory)
   if (pendingGroup) {
     writeSessionPickerGroupId(sessionId, pendingGroup)
+    const preLabel = readSessionPickerGroupLabel(preKey)
+    if (preLabel) writeSessionPickerGroupLabel(sessionId, preLabel)
   }
   if (mode !== "group") {
     const preAgent = readPickerAgent(preKey)
@@ -133,19 +157,26 @@ export function migratePickerStateToSession(directory: string | undefined, sessi
   } else {
     writePickerAgent(sessionId, null)
   }
+}
+
+/** 进入真实会话页或离开欢迎页后清理欢迎页 picker 缓存 */
+export function clearPreSessionPickerState(directory: string | undefined): void {
+  const preKey = preSessionPickerKey(directory)
+  if (!preKey) return
   clearAgentPickerDisplayMode(preKey)
   writePickerAgent(preKey, null)
+  writeSessionPickerGroupLabel(preKey, null)
   writePendingGroupId(directory, null)
 }
 
-/** 底部智能体触发器文案：群组模式显示群组名，单 agent 模式显示 agent display_name */
+/** 底部智能体触发器文案：群组模式只显示群组名，绝不回退到单 agent 名 */
 export function resolveAgentPickerTriggerLabel(input: {
   displayMode: AgentPickerDisplayMode
   groupDisplayName?: string
   agentDisplayName: string
 }): string {
-  if (input.displayMode === "group" && input.groupDisplayName) {
-    return input.groupDisplayName
+  if (input.displayMode === "group") {
+    return input.groupDisplayName?.trim() || "群组会商"
   }
   return input.agentDisplayName
 }

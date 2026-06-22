@@ -117,16 +117,22 @@ function createSessionPageHandlers(
     state.setUi("scrollGesture", Date.now())
   }
 
-  const getPromptSubmitRuntime = () => ({
-    sessionId: state.persistedSessionId(),
-    directory: deps.params.dir,
-    store: deps.sync.data as unknown as SessionDataStore,
-    agent: deps.local.agent.current()?.name ?? "",
-    model: {
-      providerID: deps.local.model.current()?.provider?.id ?? "",
-      modelID: deps.local.model.current()?.id ?? "",
-    },
-  })
+  const getPromptSubmitRuntime = async () => {
+    const baseAgent = deps.local.agent.current()?.name ?? ""
+    const agent = deps.resolvePromptSubmitAgent
+      ? await deps.resolvePromptSubmitAgent(baseAgent)
+      : baseAgent
+    return {
+      sessionId: state.persistedSessionId(),
+      directory: deps.params.dir,
+      store: deps.sync.data as unknown as SessionDataStore,
+      agent,
+      model: {
+        providerID: deps.local.model.current()?.provider?.id ?? "",
+        modelID: deps.local.model.current()?.id ?? "",
+      },
+    }
+  }
 
   return {
     addAssistantMessage: (sessionID: string, content: string, directory: string): void => {
@@ -383,7 +389,7 @@ function createSessionPageHandlers(
       }
       const groupRouting = resolveGroupRoutingForSubmit(pending, mentionSeatIds)
 
-      await deps.promptSubmitHandler.submitParts(parts, getPromptSubmitRuntime(), {
+      await deps.promptSubmitHandler.submitParts(parts, await getPromptSubmitRuntime(), {
         onSuccessClearPending: clearPending,
         onFailureRestore: restorePending,
         groupRouting,
@@ -392,11 +398,11 @@ function createSessionPageHandlers(
 
     abortSession: async () => {
       if (deps.skipPromptAbort?.()) return
-      const sid = getPromptSubmitRuntime().sessionId
+      const sid = (await getPromptSubmitRuntime()).sessionId
       if (sid) {
         deps.onSessionAbort?.({ sessionId: sid })
       }
-      await deps.promptSubmitHandler.abort(getPromptSubmitRuntime())
+      await deps.promptSubmitHandler.abort(await getPromptSubmitRuntime())
     },
   }
 }

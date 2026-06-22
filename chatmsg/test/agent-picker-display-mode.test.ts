@@ -7,8 +7,10 @@ import {
   readAgentPickerDisplayMode,
   writeAgentPickerDisplayMode,
   writePendingGroupId,
+  readPendingGroupId,
   readSessionPickerGroupId,
   migratePickerStateToSession,
+  clearPreSessionPickerState,
   preSessionPickerKey,
 } from "../src/prompt/agentPickerDisplayMode"
 
@@ -44,13 +46,13 @@ describe("resolveAgentPickerTriggerLabel", () => {
     ).toBe("临床协作")
   })
 
-  it("falls back to agent name when group label missing", () => {
+  it("falls back to group placeholder when group label missing", () => {
     expect(
       resolveAgentPickerTriggerLabel({
         displayMode: "group",
         agentDisplayName: "MDT秘书",
       }),
-    ).toBe("MDT秘书")
+    ).toBe("群组会商")
   })
 })
 
@@ -78,7 +80,19 @@ describe("session picker agent persistence", () => {
     writePickerAgent(preKey, "npcx")
     migratePickerStateToSession(dir, "ses_new")
     expect(readPickerAgent("ses_new")).toBe("npcx")
+    expect(readPickerAgent(preKey)).toBe("npcx")
+    clearPreSessionPickerState(dir)
     expect(readPickerAgent(preKey)).toBeNull()
+  })
+
+  it("clears pre-session picker after explicit cleanup", () => {
+    const dir = "/tmp/wspace-clear-pre"
+    const preKey = preSessionPickerKey(dir)!
+    writeAgentPickerDisplayMode(preKey, "group")
+    writePendingGroupId(dir, "g1")
+    clearPreSessionPickerState(dir)
+    expect(readAgentPickerDisplayMode(preKey)).toBeNull()
+    expect(readPendingGroupId(dir)).toBeNull()
   })
 
   it("migrates group mode without copying default agent", () => {
