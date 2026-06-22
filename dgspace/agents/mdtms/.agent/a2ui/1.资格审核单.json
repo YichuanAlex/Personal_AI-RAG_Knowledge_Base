@@ -199,10 +199,10 @@
       "action": {
         "event": {
           "name": "PatientQualificationApprove",
-          "desc": "资格审核通过，仅将会诊申请状态更新为待排期，不触发团队排期流程",
+          "desc": "资格审核通过，自动发起专家排期流程",
           "api": {
             "url": "/apimdt/api/mdt/biz/consultation/application/approve",
-            "desc": "仅更新申请状态；入参 applicationId、encounterId、modifierBy，constParams.mdtStatus=399825203",
+            "desc": "更新申请状态为待排期后自动发起排期；入参 applicationId、encounterId、modifierBy，constParams.mdtStatus=399825203",
             "constParams": [
               {
                 "name": "mdtStatus",
@@ -268,6 +268,13 @@
       "name": "modifierBy",
       "type": "string",
       "desc": "当前登录用户"
+    }
+  ],
+  "sessionCtxOutParams": [
+    {
+      "name": "mdtStatus",
+      "source": "/mdtStatus",
+      "desc": "审核操作后最新状态码，写回 sessionStorage.agentrt 供后续 A2UI 使用"
     }
   ],
   "loadEventHandler": {

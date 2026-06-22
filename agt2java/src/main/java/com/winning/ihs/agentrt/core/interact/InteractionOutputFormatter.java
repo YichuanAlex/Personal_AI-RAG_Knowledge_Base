@@ -140,6 +140,21 @@ class InteractionOutputFormatter {
             parts.add("__code=\"" + String.valueOf(codeObj) + "\"");
         }
 
+        // Optional: __a2uiActionAgentRely — 后端 API 返回的 agentRely 指令，
+        // 需要序列化到 AI 模型可见的工具结果中，驱动 agent 自动路由到后续流程。
+        Object agentRelyObj = data.get("__a2uiActionAgentRely");
+        if (agentRelyObj != null) {
+            String agentRely;
+            if (agentRelyObj instanceof List<?> list && !list.isEmpty()) {
+                agentRely = String.valueOf(list.get(0));
+            } else {
+                agentRely = String.valueOf(agentRelyObj);
+            }
+            if (!agentRely.isEmpty()) {
+                parts.add("__a2uiActionAgentRely=\"" + agentRely + "\"");
+            }
+        }
+
         return "User has responded: " + String.join(", ", parts) + ". You can now continue with the user's answers in mind.";
     }
 

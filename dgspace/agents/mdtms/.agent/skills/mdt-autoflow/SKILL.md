@@ -106,7 +106,7 @@ consultation_application_get_by_id(applicationId=$1)
 ```text
 mdtStatus === '399825201' → accept_and_qualification_precheck
 mdtStatus === '399825202' → qualification_precheck（若需 transit 则 schedule_request_transit）
-mdtStatus === '399825203' or '399825206' → schedule_plan（无 arrangement）；已有 arrangement 则 pre_consultation_prepare；准备完成后输出【等待会诊】，禁止自动 start_consultation
+mdtStatus === '399825203' or '399825206' → schedule_plan（无 arrangement）；已有 arrangement 则 pre_consultation_prepare；准备完成后输出【等待会诊】，禁止自动 start_consultation。⚠️ 注意：A2UI 资格审核单"通过"按钮已将状态推进至 399825203，此时不应再触发 qualification_precheck
 mdtStatus === '399825207' → consultation_record 或 generate_opinion_transit（视用户目标）
 mdtStatus === '399825209' → generate_opinion_doc（草稿已生成则 opinion_publish）
 mdtStatus === '399825205' → schedule_wait（等待会诊开始，无需执行）
