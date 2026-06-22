@@ -17,21 +17,39 @@ export class Sanitize {
     FORBID_TAGS: ["style"],
     FORBID_CONTENTS: ["style", "script"],
     ALLOW_DATA_ATTR: true,
-    ALLOWED_ATTR: ["data-chart-type", "data-chart-data", "data-chart-id", "class", "data-a2ui-id", "data-a2ui-data", "data-a2ui-incomplete", "data-a2ui-empty", "data-a2ui-rendered", "data-a2ui-surface-id"],
+    ALLOWED_ATTR: [
+      "href",
+      "target",
+      "rel",
+      "title",
+      "data-chart-type",
+      "data-chart-data",
+      "data-chart-id",
+      "class",
+      "data-a2ui-id",
+      "data-a2ui-data",
+      "data-a2ui-incomplete",
+      "data-a2ui-empty",
+      "data-a2ui-rendered",
+      "data-a2ui-surface-id",
+    ],
   }
 
   private static hooksInstalled = false
 
   /**
-   * 确保外链 `target=_blank` 带有 rel=noopener noreferrer
+   * 外链统一新开标签页，并补齐 rel=noopener noreferrer
    */
   private static installHooks(): void {
     if (Sanitize.hooksInstalled) return
     if (typeof window === "undefined" || !DOMPurify.isSupported) return
     DOMPurify.addHook("afterSanitizeAttributes", (node: Element) => {
       if (!(node instanceof HTMLAnchorElement)) return
-      if (node.target !== "_blank") return
+      const href = node.getAttribute("href") ?? ""
+      if (!href || href.startsWith("#") || /^javascript:/i.test(href)) return
+      if (!node.classList.contains("external-link") && !/^https?:\/\//i.test(href) && !href.startsWith("//")) return
 
+      node.setAttribute("target", "_blank")
       const rel = node.getAttribute("rel") ?? ""
       const set = new Set(rel.split(/\s+/).filter(Boolean))
       set.add("noopener")
