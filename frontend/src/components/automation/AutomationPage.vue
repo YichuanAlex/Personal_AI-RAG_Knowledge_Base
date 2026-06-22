@@ -6,8 +6,7 @@ import AutomationCard from './AutomationCard.vue'
 
 <template>
   <div
-    class="flex-1 overflow-y-auto px-6 py-6"
-    :style="{ background: C.mainBg }"
+    class="page-root"
   >
     <!-- Header -->
     <div class="mb-5 flex items-center justify-between">
@@ -46,6 +45,17 @@ import AutomationCard from './AutomationCard.vue'
 </template>
 
 <style scoped>
+.page-root {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+  background: var(--lx-main-bg);
+  padding: 24px 32px;
+}
+
 div {
   scrollbar-width: none;
 }

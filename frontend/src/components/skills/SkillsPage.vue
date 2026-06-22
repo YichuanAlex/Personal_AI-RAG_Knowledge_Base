@@ -61,7 +61,7 @@ const filteredSkills = computed(() => {
 </script>
 
 <template>
-  <div class="flex h-full flex-col px-8 py-6">
+  <div class="page-root">
     <!-- Header -->
     <div class="mb-6 flex items-start justify-between">
       <div>
@@ -140,4 +140,15 @@ const filteredSkills = computed(() => {
   </div>
 </template>
 
-<style scoped></style>
+<style scoped>
+.page-root {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+  background: var(--lx-main-bg);
+  padding: 24px 32px;
+}
+</style>

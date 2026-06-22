@@ -128,7 +128,7 @@ function closeCreate() {
 </script>
 
 <template>
-  <div class="flex h-full flex-col px-8 py-6">
+  <div class="page-root">
     <!-- Header -->
     <div class="mb-6 flex items-start justify-between">
       <div>
@@ -393,6 +393,17 @@ function closeCreate() {
 </template>
 
 <style scoped>
+.page-root {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+  background: var(--lx-main-bg);
+  padding: 24px 32px;
+}
+
 .modal-enter-active {
   transition: opacity 0.2s ease-out;
 }
