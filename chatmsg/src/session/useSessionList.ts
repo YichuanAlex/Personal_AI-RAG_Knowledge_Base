@@ -1,5 +1,11 @@
 import { ref, computed, watch, type Ref, type ComputedRef } from "vue"
-import { fetchSessionList, deleteSession as apiDeleteSession, postCreateSession, type SessionRow } from "./SessionApi"
+import {
+  fetchSessionList,
+  deleteSession as apiDeleteSession,
+  postCreateSession,
+  SessionApi,
+  type SessionRow,
+} from "./SessionApi"
 import { formatSessionTitle } from "../prompt/skillMessageDisplay"
 
 export interface SessionItem {
@@ -57,6 +63,7 @@ export interface UseSessionListReturn {
   requestDelete: (session: SessionItem) => void
   cancelDelete: () => void
   confirmDelete: () => Promise<void>
+  renameSession: (sessionId: string, title: string) => Promise<boolean>
   toggleCollapsed: () => void
 }
 
@@ -101,11 +108,29 @@ export function useSessionList(opts: UseSessionListOptions): UseSessionListRetur
     opts.onNavigate("/session")
   }
 
-  // 切换到指定会话
+  // 切换到指定会话（已在当前会话时不重复跳转，便于双击改标题）
   function navigateToSession(session: SessionItem) {
     const dir = opts.directory()
     if (!dir) return
+    if (opts.currentSessionId() === session.id) return
     opts.onNavigate(`/session/${session.id}`)
+  }
+
+  // 重命名会话标题
+  async function renameSession(sessionId: string, title: string): Promise<boolean> {
+    const next = title.trim()
+    if (!next) return false
+    const dir = opts.directory()
+    if (!dir) return false
+    const item = sessions.value.find((s) => s.id === sessionId)
+    if (!item || next === item.title) return true
+    try {
+      await SessionApi.updateSessionTitle("", sessionId, next)
+      item.title = next
+      return true
+    } catch {
+      return false
+    }
   }
 
   // 确认删除弹窗
@@ -169,6 +194,7 @@ export function useSessionList(opts: UseSessionListOptions): UseSessionListRetur
     requestDelete,
     cancelDelete,
     confirmDelete,
+    renameSession,
     toggleCollapsed,
   }
 }

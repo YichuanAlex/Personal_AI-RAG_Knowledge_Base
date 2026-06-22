@@ -1,9 +1,9 @@
 # agentrt-chat 使用文档
 
 > **npm 包名**：`agentrt-chat`  
-> **当前版本**：`0.1.0`  
+> **当前版本**：`0.4.6`  
 > **适用对象**：在 Vue 3 应用中嵌入 AgentRT 会话 UI 的前端开发者  
-> **更新日期**：2026-06-12
+> **更新日期**：2026-06-22
 
 ---
 
@@ -75,7 +75,7 @@
 本包发布在**公司内部 npm 私服**。推荐用 [nrm](https://github.com/Pana/nrm) 管理源。
 
 ```bash
-npm i agentrt-chat@0.1.0 --registry http://172.16.9.57:8081/repository/npm-group/
+npm i agentrt-chat@0.4.6 --registry http://172.16.9.57:8081/repository/npm-local/
 ```
 
 **peer 依赖**：`vue@^3.5`
@@ -1036,6 +1036,10 @@ import type {
 | **表格/工具区滚动** | Markdown 表格、工具输出等区域支持内部滚动，不抢占会话主滚动 | 内置 `data-scrollable`，无需宿主配置 |
 | **A2UI 表单工具** | interact 包重命名为 a2ui，表单错误处理与数据传递优化 | 后端/工具侧，宿主无额外配置 |
 | **库打包优化** | peer 依赖外部化，dist 体积更小 | 宿主需自行安装 peer 依赖（`vue` 等） |
+| **Agent/群组 picker** | 智能体选择器可切换 agent / group 模式 | `agentPickerDisplayMode.ts`；群组 bound 时注册 `/讨论` slash |
+| **REST Connector / DB 数据源** | 底部 picker 绑定工作区 REST 连接器与数据库 | `PromptConnectorPicker` / `PromptDatasourcePicker` |
+| **群组 @ / slash** | 群组会话 `@` 成员、`/讨论` `/续议` `/结束` | `groupRouting.ts`、`groupInlineTriggers.ts` |
+| **侧边栏标题编辑** | 会话列表项支持就地重命名 | `useSidebarItemTitleEdit.ts` |
 
 > **包名说明**：自 `f6f46fa` 起，本仓库 npm 包由 **`agentrt-chatmsg-java`** 统一重命名为 **`agentrt-chat`**，CSS 路径为 `agentrt-chat/dist/agentrt-chat.css`。`ihs_agentrt` 分支仍保留旧包名 `agentrt-chatmsg`，两者 API 基本一致，迁移时须同步更新 `package.json` 依赖与样式 import。
 

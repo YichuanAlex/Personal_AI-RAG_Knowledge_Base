@@ -152,6 +152,40 @@
   transition: background 0.15s;
   min-height: 36px;
   position: relative;
+  width: 100%;
+  box-sizing: border-box;
+  text-align: left;
+  outline: none;
+}
+
+.sidebar-item:focus,
+.sidebar-item:focus-visible {
+  outline: none;
+}
+
+.sidebar-item.editing {
+  background: var(--surface-raised-base, #f9fafb);
+  cursor: default;
+}
+
+.sidebar-item__title-input {
+  flex: 1;
+  min-width: 0;
+  height: 24px;
+  padding: 0 6px;
+  border: 1px solid var(--border-base, #d1d5db);
+  border-radius: 6px;
+  background: var(--surface-strong, #fff);
+  color: var(--text-base, #1a1a1a);
+  font-size: 13px;
+  line-height: 1.4;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.sidebar-item__title-input:focus {
+  border-color: var(--color-accent-border-hover, rgba(245, 158, 11, 0.5));
+  box-shadow: 0 0 0 1px var(--color-accent-border-hover, rgba(245, 158, 11, 0.35));
 }
 
 .sidebar-item:hover {

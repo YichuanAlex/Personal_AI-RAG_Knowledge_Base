@@ -287,6 +287,18 @@
     font-weight: 500;
   }
 
+  .stale-notice {
+    background: #fef9e7;
+    border: 1px solid #f1c40f;
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 20px;
+    font-size: 13px;
+    line-height: 1.6;
+    color: #7d6608;
+  }
+  .stale-notice strong { color: #b7950b; }
+
   @media (max-width: 900px) {
     .main-layout { flex-direction: column; }
     .right-col { width: 100%; }
@@ -302,6 +314,11 @@
 <body>
 
 <h1>灵犀智能体平台 · 整体架构</h1>
+
+<div class="stale-notice">
+  <strong>⚠️ 演示页已过时（2026-06-22）</strong>：下方「app-agents / avatar 独立仓」模型已被<strong>四仓数字空间</strong>取代。
+  实施与阅读请以 <a href="../设计方案/数字空间.md">设计方案/数字空间.md v4.0</a> 与 <code>agentrt/dgspace/</code> 实目录为准。
+</div>
 
 <div class="main-layout">
 

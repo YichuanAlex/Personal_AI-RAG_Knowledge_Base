@@ -15,6 +15,7 @@
       @update:search-query="sessionList.searchQuery.value = $event"
       @navigate="sessionList.navigateToSession($event)"
       @delete-session="sessionList.requestDelete($event)"
+      :on-rename-session="(session, title) => sessionList.renameSession(session.id, title)"
       @cancel-delete="sessionList.cancelDelete"
       @confirm-delete="sessionList.confirmDelete"
     />

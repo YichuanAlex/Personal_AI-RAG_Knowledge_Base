@@ -40,16 +40,41 @@
       <div v-else-if="sessions.length === 0" class="sidebar-list__empty">
         {{ searchQuery ? '无匹配会话' : '暂无会话' }}
       </div>
-      <button
+      <div
         v-for="session in sessions"
         :key="session.id"
-        type="button"
         class="sidebar-item"
-        :class="{ active: session.id === currentSessionId }"
-        @click="onSessionNavigate(session)"
+        :class="{
+          active: session.id === currentSessionId,
+          editing: isEditing(session.id),
+        }"
+        role="button"
+        :tabindex="isEditing(session.id) ? -1 : 0"
+        @click="onItemClick(session)"
+        @keydown="onSidebarItemKeydown(session, $event)"
       >
-        <span class="sidebar-item__title">{{ session.title }}</span>
+        <input
+          v-if="isEditing(session.id)"
+          ref="titleInputRef"
+          v-model="editingDraft"
+          type="text"
+          class="sidebar-item__title-input"
+          :disabled="editingSaving"
+          aria-label="编辑会话标题"
+          @click.stop
+          @dblclick.stop
+          @keydown.enter.stop.prevent="onTitleKeydown($event, session)"
+          @keydown.esc.stop.prevent="onTitleKeydown($event, session)"
+          @blur="onTitleBlur(session)"
+        />
         <span
+          v-else
+          class="sidebar-item__title"
+          :title="session.title"
+          @dblclick.stop="startEdit(session)"
+        >{{ session.title }}</span>
+        <button
+          type="button"
           class="sidebar-item__delete"
           title="删除会话"
           @click.stop="$emit('deleteSession', session)"
@@ -57,8 +82,8 @@
           <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
             <path d="M4.5 2a.5.5 0 0 0-.5.5v1h-1a.5.5 0 0 0 0 1h1v6.5a1.5 1.5 0 0 0 1.5 1.5h3a1.5 1.5 0 0 0 1.5-1.5v-6.5h1a.5.5 0 0 0 0-1h-1v-1a.5.5 0 0 0-.5-.5h-5zM5 3.5h4v1H5v-1zm0 2h.5v5H5v-5zm1.5 0h.5v5h-.5v-5zm1.5 0H8.5v5H8v-5z" />
           </svg>
-        </span>
-      </button>
+        </button>
+      </div>
     </div>
 
     <!-- 登录按钮（占位，正式登录后续接入） / 状态（cookie 模式） -->
@@ -126,6 +151,7 @@
 <script setup lang="ts">
 import { nextTick, ref, watch } from "vue"
 import type { SessionItem } from "../session/useSessionList"
+import { useSidebarItemTitleEdit } from "./useSidebarItemTitleEdit"
 import { isCookieRestAuthMode } from "../session/AgentrtHttp"
 import { fetchSessionRestAuth, fetchWorkspaceRestAuth } from "../session/SessionApi"
 import { getAgentrtSessionDirectory } from "../session/AgentrtSessionDirectory"
@@ -141,6 +167,7 @@ const props = defineProps<{
   showDeleteConfirm: boolean
   deleteTarget: SessionItem | null
   deleting: boolean
+  onRenameSession: (session: SessionItem, title: string) => Promise<boolean>
 }>()
 
 const emit = defineEmits<{
@@ -152,6 +179,11 @@ const emit = defineEmits<{
   cancelDelete: []
   confirmDelete: []
 }>()
+
+const titleEdit = useSidebarItemTitleEdit({
+  onRename: (session, title) => props.onRenameSession(session, title),
+})
+const { editingDraft, editingSaving, titleInputRef, isEditing, startEdit, onTitleKeydown, onTitleBlur } = titleEdit
 
 const listRef = ref<HTMLElement | null>(null)
 const scrollRestoreDone = ref(false)
@@ -175,6 +207,18 @@ function tryRestoreListScroll() {
     el.scrollTop = Number.parseFloat(raw)
     sessionStorage.removeItem(SIDEBAR_LIST_SCROLL_KEY)
   })
+}
+
+function onItemClick(session: SessionItem) {
+  if (isEditing(session.id)) return
+  onSessionNavigate(session)
+}
+
+function onSidebarItemKeydown(session: SessionItem, event: KeyboardEvent) {
+  if (isEditing(session.id)) return
+  if (event.key !== "Enter") return
+  event.preventDefault()
+  onItemClick(session)
 }
 
 function onSessionNavigate(session: SessionItem) {

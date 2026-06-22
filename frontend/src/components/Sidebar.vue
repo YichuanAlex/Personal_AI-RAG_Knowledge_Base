@@ -346,6 +346,12 @@ defineEmits<{
   position: relative;
   width: 100%;
   text-align: left;
+  outline: none;
+}
+
+.sidebar-item:focus,
+.sidebar-item:focus-visible {
+  outline: none;
 }
 
 .sidebar-item:hover {

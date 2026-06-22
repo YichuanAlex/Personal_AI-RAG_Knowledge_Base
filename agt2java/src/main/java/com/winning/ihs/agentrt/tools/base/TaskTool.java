@@ -190,8 +190,8 @@ public class TaskTool extends OtherTool {
                                 "status", "error",
                                 "subagentType", subagentType != null ? subagentType : "",
                                 "error", AgentRTProp.INSTANCE.isZh()
-                                        ? "讨论阶段禁止 task：请用 relay_queue 设队并正常发言；执行阶段再 task 派活"
-                                        : "task is blocked in DISCUSS phase; use relay_queue + normal text, then task in EXECUTE");
+                                        ? "讨论阶段禁止 task：请用 seat_queue 设队并正常发言；执行阶段再 task 派活"
+                                        : "task is blocked in DISCUSS phase; use seat_queue + normal text, then task in EXECUTE");
                     }
                 }
             }

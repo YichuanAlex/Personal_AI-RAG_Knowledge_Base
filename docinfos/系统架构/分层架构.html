@@ -161,7 +161,7 @@
 
   .agent-dual {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(3, 1fr);
     gap: 12px;
   }
   .agent-card {
@@ -172,6 +172,7 @@
   }
   .agent-card.public { border-top: 3px solid #27ae60; }
   .agent-card.private { border-top: 3px solid #e67e22; }
+  .agent-card.group { border-top: 3px solid #16a085; }
   .agent-card .ag-title {
     font-size: 14px;
     font-weight: 600;
@@ -182,6 +183,7 @@
   }
   .agent-card.public .ag-title { color: #1e8449; }
   .agent-card.private .ag-title { color: #d35400; }
+  .agent-card.group .ag-title { color: #0e6655; }
   .agent-badge {
     font-size: 10px;
     padding: 1px 7px;
@@ -191,6 +193,7 @@
   }
   .badge-public { background: #27ae60; }
   .badge-private { background: #e67e22; }
+  .badge-group { background: #16a085; }
   .agent-card ul {
     list-style: none;
     font-size: 11px;
@@ -343,6 +346,14 @@
   .em-memory  { background: linear-gradient(90deg, #2980b9, #1f618d); }
   .em-plan    { background: linear-gradient(90deg, #27ae60, #1e8449); }
   .em-multi   { background: linear-gradient(90deg, #c0392b, #922b21); }
+  .em-group   { background: linear-gradient(90deg, #16a085, #117a65); }
+
+  .engine-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    align-items: stretch;
+  }
 
   .engine-module .em-body { padding: 8px 10px; }
   .compact-ladder {
@@ -475,6 +486,7 @@
   .builtin-cat.cat-inter { border-top-color: #27ae60; }
   .builtin-cat.cat-mem   { border-top-color: #2980b9; }
   .builtin-cat.cat-agent { border-top-color: #e67e22; }
+  .builtin-cat.cat-group { border-top-color: #16a085; }
   .builtin-cat.cat-bridge{ border-top-color: #7d3c98; }
   .builtin-cat.cat-job   { border-top-color: #34495e; }
   .builtin-cat.cat-other { border-top-color: #95a5a6; }
@@ -585,6 +597,8 @@
     .module-grid-3 { grid-template-columns: repeat(2, 1fr); }
     .store-grid { grid-template-columns: 1fr; }
     .engine-grid-2 { grid-template-columns: 1fr; }
+    .engine-grid-3 { grid-template-columns: 1fr; }
+    .agent-dual { grid-template-columns: 1fr; }
     .builtin-grid { grid-template-columns: repeat(2, 1fr); }
   }
 </style>
@@ -595,7 +609,8 @@
 <h1>灵犀智能体平台 · 六层分层架构</h1>
 <p class="page-meta">
   交互入口 → 业务应用 → 智能体 → 能力层 → Agent（智能体）引擎 → 存储层 &nbsp;|&nbsp;
-  <a href="index.html">← 返回架构全景</a>
+  对齐代码 2026-06-22 · 含群组会商 v0.7.1 &nbsp;|&nbsp;
+  <a href="index.html">← 返回架构全景</a> · <a href="../设计方案/群组设计.md">群组设计</a>
 </p>
 
 <div class="arch-board">
@@ -616,7 +631,7 @@
         <div class="chip"><span class="chip-icon ic-green">🟢</span><span>企业微信<span class="chip-sub">MD（Markdown）消息</span></span></div>
         <div class="chip"><span class="chip-icon ic-blue">🐦</span><span>飞书<span class="chip-sub">卡片交互</span></span></div>
         <div class="chip"><span class="chip-icon ic-teal">🏥</span><span>WINEX / HIS（医院信息系统）<span class="chip-sub">门诊·住院·护理·医技</span></span></div>
-        <div class="chip"><span class="chip-icon ic-purple">🖥</span><span>agentrt-chatmsg（Web 对话组件）<span class="chip-sub">Web Console（Web 控制台）</span></span></div>
+        <div class="chip"><span class="chip-icon ic-purple">🖥</span><span>agentrt-chat（Web 对话组件）<span class="chip-sub">/讨论 · @成员 · 群组 picker</span></span></div>
         <div class="chip"><span class="chip-icon ic-slate">⚡</span><span>REST（接口）/ SSE（推送）/ WS（WebSocket）<span class="chip-sub">/api/v1/session（会话接口）</span></span></div>
       </div>
     </div>
@@ -664,7 +679,7 @@
       <span class="layer-en">Agent Entity（智能体实体）</span>
     </div>
     <div class="layer-body">
-      <div class="layer-desc">双形态运行实体 · 配置来源与隔离策略不同 · 共享同一套引擎与能力层</div>
+      <div class="layer-desc">三形态运行实体 · 配置来源与隔离策略不同 · 共享同一套引擎与能力层</div>
       <div class="agent-dual">
         <div class="agent-card public">
           <div class="ag-title">业务智能体 App Agent（应用智能体） <span class="agent-badge badge-public">公共</span></div>
@@ -684,8 +699,17 @@
             <li>接入：平台 UI（用户界面）/ 个人通道绑定</li>
           </ul>
         </div>
+        <div class="agent-card group">
+          <div class="ag-title">群组 Group（圆桌会商） <span class="agent-badge badge-group">组合</span></div>
+          <ul>
+            <li>总管 coordinator + 多席位 seat（绑定 doppel/agent）</li>
+            <li>groups/{groupId}/ · .agent/group.md + seats/*.yaml</li>
+            <li>示例：stock-team（短线操盘会商）</li>
+            <li>接入：agentrt-chat 选群组 · /讨论 · @点名</li>
+          </ul>
+        </div>
       </div>
-      <div class="scope-bar">会话 Scope（作用域）= system（系统）+ 当前 agent（智能体）+ 当前 doppel（分身）→ 决定可见 Skills（技能）/ Tools（工具）/ MCP（模型上下文协议）/ A2UI（交互界面）</div>
+      <div class="scope-bar">会话 Scope（作用域）= system（系统）+ agent + doppel + <strong>group 席位合并</strong> → 决定可见 Skills / Tools / MCP / REST · 群组 cwd = groups/{id}/</div>
     </div>
   </div>
 
@@ -750,7 +774,7 @@
           </div>
         </div>
       </div>
-      <div class="cap-footer">统一装配区 .agent/（装配目录）· dgspace（数字空间）Scope 加载 · 池内 allow/deny（允许/拒绝） · 详见 <a href="技能架构.html">技能</a> · <a href="MCP设计.html">MCP</a> · <a href="CLI工具.html">CLI 外部工具</a> · <a href="本体RAG.html">本体 RAG（检索增强）</a></div>
+      <div class="cap-footer">统一装配区 .agent/ · dgspace 四仓 Scope 加载 · 池内 allow/deny · 群组席位 seat.yaml 收窄 tools/skills/mcp · 详见 <a href="技能架构.html">技能</a> · <a href="MCP设计.html">MCP</a> · <a href="CLI工具.html">CLI</a> · <a href="本体RAG.html">本体 RAG</a> · <a href="../设计方案/群组设计.md">群组</a></div>
     </div>
   </div>
 
@@ -829,6 +853,8 @@
               </div>
             </div>
           </div>
+        </div>
+        <div class="engine-grid-3">
           <div class="engine-module">
             <div class="em-head em-plan">规划模式 Plan Mode（规划模式）</div>
             <div class="em-body">
@@ -841,13 +867,24 @@
             </div>
           </div>
           <div class="engine-module">
-            <div class="em-head em-multi">多智能体协作</div>
+            <div class="em-head em-multi">多智能体 Task（主从委派）</div>
             <div class="em-body">
               <div class="engine-detail">
                 <strong>Primary-Subagent（主从智能体）</strong><br>
-                task（子任务）→ LoopSubtask（子任务循环）· batch（批量并行）<br>
-                主 Agent（智能体）编排 · 子 Agent 委托 · 深度控制<br>
-                abort（中止）级联 · 结果回传合并
+                task → LoopSubtask · batch 并行<br>
+                独立 childSession · 深度控制 · abort 级联
+              </div>
+            </div>
+          </div>
+          <div class="engine-module">
+            <div class="em-head em-group">群组会商 Group（圆桌编排）</div>
+            <div class="em-body">
+              <div class="engine-detail">
+                <strong>主会话普通 turn · 非子会话</strong><br>
+                /讨论 → 总管开题 + <strong>seat_queue</strong> 叫席<br>
+                @direct → <strong>GroupOrch</strong> · 不 wake 总管<br>
+                DISCUSS → <strong>GroupRelayOrch</strong> 队列 · 薄 wake<br>
+                <span style="color:#7f8c8d;">GroupBoundPromptRouter · GroupTurnExtension</span>
               </div>
             </div>
           </div>
@@ -884,6 +921,11 @@
               <div class="bc-name">编排 tools/agent/（编排工具）</div>
               <div class="bc-tools">task（子任务）· batch（批量）· skill（技能）<br>todo_get/todo_add/todo_del（待办）<br>plan_enter/plan_exit（规划模式）</div>
             </div>
+            <div class="builtin-cat cat-group">
+              <div class="bc-name">群组 tools/group/（会商工具）</div>
+              <div class="bc-tools">seat_queue（叫席队列）· set/append/pause<br>总管 DISCUSS 设序 · 成员 set_next_hint</div>
+              <div class="bc-note">讨论阶段 deny task · EXECUTE 阶段再 task 派活</div>
+            </div>
             <div class="builtin-cat cat-bridge">
               <div class="bc-name">桥接 tools/mcp/ · tools/cli/（桥接工具）</div>
               <div class="bc-tools">mcp_status/search/call（MCP 状态/搜索/调用）<br>cli_search/cli_tool（CLI 搜索/调用）</div>
@@ -900,7 +942,7 @@
           </div>
         </div>
 
-        <div class="engine-footer">Interact（交互）suspend/resume（挂起/恢复）· PermissionGate（权限网关）· ResolveTools（工具解析）按 Agent（智能体）过滤 · 详见 <a href="推理循环.html">推理循环</a> · <a href="压缩体系.html">压缩</a> · <a href="记忆系统.html">记忆</a> · <a href="规划模式.html">规划</a> · <a href="多智能体.html">多智能体</a> · <a href="工具架构.html">工具架构</a></div>
+        <div class="engine-footer">Interact suspend/resume · PermissionGate · TurnExtension（Db/Group/Plan/Todo）· 详见 <a href="推理循环.html">推理循环</a> · <a href="压缩体系.html">压缩</a> · <a href="记忆系统.html">记忆</a> · <a href="规划模式.html">规划</a> · <a href="多智能体.html">多智能体</a> · <a href="../设计方案/群组设计.md">群组会商</a> · <a href="工具架构.html">工具架构</a></div>
       </div>
     </div>
   </div>
@@ -929,7 +971,8 @@
         <div class="store-card">
           <div class="sc-name">Gitea（Git 服务）配置即代码</div>
           <div class="sc-list">
-            三仓隔离：system（系统）/ agents（智能体）/ doppel（分身）<br>
+            四仓隔离：system / agents / doppel / <strong>groups（群组）</strong><br>
+            groups/{id}/.agent/group.md · seats/*.yaml · artifacts/<br>
             git push（推送）发布 → pull（拉取）热加载 (~30s)<br>
             按子目录 diff（差异）粒度 reload（重载）<br>
             零停机替换运行时配置
@@ -951,7 +994,7 @@
 <div class="summary-bar">
   <div class="sb-item"><div class="sb-label">数据流向</div><div class="sb-val">入口 → 应用 → 智能体 → 能力 → 引擎 → 存储</div></div>
   <div class="sb-item"><div class="sb-label">配置驱动</div><div class="sb-val">Git（版本控制）热加载 · dgspace（数字空间）Scope（作用域）</div></div>
-  <div class="sb-item"><div class="sb-label">核心亮点</div><div class="sb-val">内置工具 8 类 · 六层压缩 · 混合记忆</div></div>
+  <div class="sb-item"><div class="sb-label">核心亮点</div><div class="sb-val">内置工具 9 类 · 六层压缩 · 群组 seat_queue 编排</div></div>
   <div class="sb-item"><div class="sb-label">安全合规</div><div class="sb-val">PermissionGate（权限网关）· 审计旁路</div></div>
 </div>
 

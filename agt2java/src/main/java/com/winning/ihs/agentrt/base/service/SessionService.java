@@ -159,7 +159,7 @@ public class SessionService {
 
     /** 更新 session（标题和归档状态） */
     public Session update(String id, String title, Boolean archived) {
-        Session session = MapperHolder.INSTANCE.sessionMapper.getById(id);
+        Session session = getById(id);
         if (session == null) throw new IllegalArgumentException("Session not found: " + id);
         if (title != null) session.setTitle(title);
         if (archived != null) session.setStatus(archived ? 0 : 1);
