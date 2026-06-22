@@ -1,0 +1,31 @@
+/* 灵犀设计稿色彩系统 CSS 自定义属性 — 与 theme/colors.ts C 常量对应 */
+:root {
+  --lx-app-bg: #E8ECE5;
+  --lx-shell: #F9FAF7;
+  --lx-sidebar: #F3F5F0;
+  --lx-main-bg: #FCFCFA;
+  --lx-panel: #FFFFFF;
+  --lx-panel-alt: #F7F8F4;
+  --lx-border: rgba(24, 33, 22, 0.08);
+  --lx-border-strong: rgba(24, 33, 22, 0.14);
+  --lx-text: #1F2A1F;
+  --lx-text-dim: #445244;
+  --lx-text-mute: #7A8576;
+  --lx-text-faint: #A1A99C;
+  --lx-accent: #1F8F63;
+  --lx-accent-soft: #E3F4EC;
+  --lx-accent-strong: #146C4A;
+  --lx-olive: #6D7A53;
+  --lx-amber: #B7791F;
+  --lx-amber-soft: #FFF2DB;
+  --lx-red: #C24141;
+  --lx-red-soft: #FEE7E7;
+  --lx-blue-soft: #EAF2FF;
+  --lx-blue: #355C9B;
+  --lx-shadow: 0 20px 50px rgba(43, 54, 40, 0.10);
+
+  /* 字体栈 */
+  --lx-font-heading: 'Plus Jakarta Sans', 'Noto Sans SC', sans-serif;
+  --lx-font-body: 'Noto Sans SC', sans-serif;
+  --lx-font-mono: 'JetBrains Mono', monospace;
+}
