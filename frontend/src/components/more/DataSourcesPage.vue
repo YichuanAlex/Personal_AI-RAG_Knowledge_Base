@@ -33,7 +33,7 @@ const statusDotColor = (status: string): string => {
 </script>
 
 <template>
-  <div class="flex h-full flex-col px-8 py-6">
+  <div class="page-root">
     <!-- Header -->
     <div class="mb-5 flex items-start justify-between">
       <div>
@@ -183,10 +183,17 @@ const statusDotColor = (status: string): string => {
 </template>
 
 <style scoped>
+.page-root {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+  background: var(--lx-main-bg);
+  padding: 24px 32px;
+}
 input::placeholder {
   color: rgba(0, 0, 0, 0.3);
-}
-.overflow-y-auto::-webkit-scrollbar {
-  display: none;
 }
 </style>

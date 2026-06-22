@@ -298,7 +298,7 @@ const sidebarStyle = computed(() => ({
 .logo-title {
   font-size: 13px;
   font-weight: 600;
-  font-family: 'Plus Jakarta Sans', 'Noto Sans SC', sans-serif;
+  font-family: var(--lx-font-heading);
 }
 
 /* ---- Sidebar buttons ---- */
@@ -325,7 +325,7 @@ const sidebarStyle = computed(() => ({
 .sidebar-btn-label {
   font-size: 13px;
   font-weight: 500;
-  font-family: 'Noto Sans SC', sans-serif;
+  font-family: var(--lx-font-body);
 }
 
 /* ---- NAV section ---- */
@@ -359,14 +359,14 @@ const sidebarStyle = computed(() => ({
 .nav-label {
   font-size: 13px;
   font-weight: 500;
-  font-family: 'Noto Sans SC', sans-serif;
+  font-family: var(--lx-font-body);
 }
 
 .nav-hint {
   margin-left: auto;
   max-width: 72px;
   font-size: 11px;
-  font-family: 'Noto Sans SC', sans-serif;
+  font-family: var(--lx-font-body);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -422,7 +422,7 @@ const sidebarStyle = computed(() => ({
 .flyout-item-label {
   font-size: 13px;
   font-weight: 500;
-  font-family: 'Noto Sans SC', sans-serif;
+  font-family: var(--lx-font-body);
 }
 
 .flyout-divider {
@@ -471,7 +471,7 @@ const sidebarStyle = computed(() => ({
 .section-title {
   font-size: 11px;
   font-weight: 500;
-  font-family: 'Noto Sans SC', sans-serif;
+  font-family: var(--lx-font-body);
 }
 
 .section-header-btn {
@@ -512,7 +512,7 @@ const sidebarStyle = computed(() => ({
 
 .thread-title {
   font-size: 13px;
-  font-family: 'Noto Sans SC', sans-serif;
+  font-family: var(--lx-font-body);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -522,7 +522,7 @@ const sidebarStyle = computed(() => ({
 
 .thread-time {
   font-size: 11px;
-  font-family: 'Noto Sans SC', sans-serif;
+  font-family: var(--lx-font-body);
   flex-shrink: 0;
 }
 
@@ -552,7 +552,7 @@ const sidebarStyle = computed(() => ({
 
 .project-name {
   font-size: 13px;
-  font-family: 'Noto Sans SC', sans-serif;
+  font-family: var(--lx-font-body);
   flex: 1;
   min-width: 0;
   overflow: hidden;
@@ -591,7 +591,7 @@ const sidebarStyle = computed(() => ({
 .session-title {
   display: block;
   font-size: 12px;
-  font-family: 'Noto Sans SC', sans-serif;
+  font-family: var(--lx-font-body);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -632,7 +632,7 @@ const sidebarStyle = computed(() => ({
 .user-name {
   font-size: 13px;
   font-weight: 500;
-  font-family: 'Noto Sans SC', sans-serif;
+  font-family: var(--lx-font-body);
   flex: 1;
 }
 

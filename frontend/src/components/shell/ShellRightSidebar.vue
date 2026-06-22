@@ -242,7 +242,7 @@ const sidebarStyle = computed(() => ({
 .sidebar-title {
   font-size: 13px;
   font-weight: 600;
-  font-family: 'Noto Sans SC', sans-serif;
+  font-family: var(--lx-font-body);
 }
 
 .scroll-area {
@@ -262,13 +262,13 @@ const sidebarStyle = computed(() => ({
 .thread-title {
   font-size: 13px;
   font-weight: 600;
-  font-family: 'Noto Sans SC', sans-serif;
+  font-family: var(--lx-font-body);
   margin-bottom: 4px;
 }
 
 .thread-subtitle {
   font-size: 11px;
-  font-family: 'Noto Sans SC', sans-serif;
+  font-family: var(--lx-font-body);
 }
 
 .sections-list {
@@ -300,7 +300,7 @@ const sidebarStyle = computed(() => ({
   min-width: 0;
   flex: 1;
   font-size: 13px;
-  font-family: 'Noto Sans SC', sans-serif;
+  font-family: var(--lx-font-body);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -335,7 +335,7 @@ const sidebarStyle = computed(() => ({
 
 .section-item-text {
   font-size: 12px;
-  font-family: 'Noto Sans SC', sans-serif;
+  font-family: var(--lx-font-body);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -371,7 +371,7 @@ const sidebarStyle = computed(() => ({
 
 .log-text {
   font-size: 12px;
-  font-family: 'Noto Sans SC', sans-serif;
+  font-family: var(--lx-font-body);
   line-height: 1.5;
 }
 
@@ -406,6 +406,6 @@ const sidebarStyle = computed(() => ({
 
 .participant-status {
   font-size: 10px;
-  font-family: 'Noto Sans SC', sans-serif;
+  font-family: var(--lx-font-body);
 }
 </style>

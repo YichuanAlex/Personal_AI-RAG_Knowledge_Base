@@ -24,8 +24,8 @@
   --lx-blue: #355C9B;
   --lx-shadow: 0 20px 50px rgba(43, 54, 40, 0.10);
 
-  /* 字体栈 */
-  --lx-font-heading: 'Plus Jakarta Sans', 'Noto Sans SC', sans-serif;
-  --lx-font-body: 'Noto Sans SC', sans-serif;
-  --lx-font-mono: 'JetBrains Mono', monospace;
+  /* 字体栈 — 使用本地系统字体，无远程依赖 */
+  --lx-font-heading: system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --lx-font-body: system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --lx-font-mono: 'Menlo', 'Consolas', 'Courier New', monospace;
 }
