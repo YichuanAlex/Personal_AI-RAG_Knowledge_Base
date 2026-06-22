@@ -7,9 +7,7 @@ import {
   provideAgentrtSessionDirectory,
 } from 'agentrt-chat'
 import { useShellStore } from '@/stores/shell'
-import { useSessionList } from '@/composables/useSessionList'
 
-import Sidebar from './components/Sidebar.vue'
 import ShellSidebar from './components/shell/ShellSidebar.vue'
 import ShellRightSidebar from './components/shell/ShellRightSidebar.vue'
 
@@ -21,7 +19,7 @@ import MoreSection from './components/more/MoreSection.vue'
 
 const shellStore = useShellStore()
 
-// Session/chat state (preserved from original)
+// Session/chat state
 const directory = ref('default')
 const sessionId = ref<string | undefined>(undefined)
 const sessionPageReady = ref(false)
@@ -41,117 +39,63 @@ onMounted(() => {
   sessionPageReady.value = true
 })
 
-// Session list (preserved from original)
-const {
-  filteredSessions,
-  searchQuery,
-  loading,
-  collapsed,
-  showDeleteConfirm,
-  deleteTarget,
-  deletingId,
-  createNewSession,
-  toggleCollapsed,
-  requestDelete,
-  cancelDelete,
-  confirmDelete,
-} = useSessionList({
-  directory: () => directory.value,
-  currentSessionId: () => sessionId.value,
-  onNavigate: (id: string) => {
-    sessionId.value = id
-  },
-})
-
 async function onSessionCreated(newSessionId: string) {
   const dir = directory.value
   if (dir) {
     await ensureSessionRestAuth(newSessionId, dir)
   }
 }
-
-function onSessionNavigate(id: string) {
-  sessionId.value = id
-}
 </script>
 
 <template>
   <div class="app-root">
-    <!-- Main Shell — 直接渲染，登录由 desktop 负责 -->
     <div class="shell-container">
       <div class="shell-frame">
-        <!-- Layout: Sidebar | Content | RightSidebar -->
         <div class="shell-body">
           <ShellSidebar />
           <div class="shell-content">
             <Transition name="section-switch" mode="out-in">
-              <!-- Tasks section: mixed approach with agentrt-chat -->
+              <!-- Tasks: 只保留 chat 部分 -->
               <div v-if="shellStore.section === 'tasks'" key="tasks" class="section-page">
-                <div class="tasks-layout">
-                  <Sidebar
-                    :sessions="filteredSessions"
-                    :current-session-id="sessionId"
-                    :search-query="searchQuery"
-                    :loading="loading"
-                    :collapsed="collapsed"
-                    :show-delete-confirm="showDeleteConfirm"
-                    :delete-target="deleteTarget"
-                    :deleting="!!deletingId"
-                    @toggle-collapsed="toggleCollapsed"
-                    @create-session="createNewSession"
-                    @update:search-query="searchQuery = $event"
-                    @navigate="onSessionNavigate"
-                    @delete-session="requestDelete($event)"
-                    @cancel-delete="cancelDelete"
-                    @confirm-delete="confirmDelete"
-                  />
-                  <div class="tasks-main">
-                    <p v-if="setupError" class="tasks-error" :style="{ background: '#fff2f0', color: '#a61b1b' }">{{ setupError }}</p>
-                    <p v-else-if="!sessionPageReady" class="tasks-error" :style="{ background: '#fff2f0', color: '#a61b1b' }">准备会话数据…</p>
-                    <SessionPageView
-                      v-else
-                      :directory="directory"
-                      :session-id="sessionId"
-                      api-base="/agentrt"
-                      :navigate="navigateTo"
-                      :show-title-bar="true"
-                      :show-content-area="true"
-                      :show-prompt-bar="true"
-                      :show-turn-actions="false"
-                      show-skill-picker
-                      show-connector-picker
-                      show-datasource-picker
-                      :i18n-dict="ZhDictionary"
-                      placeholder="随便问点什么..."
-                      bot-name="灵犀助手"
-                      :on-session-created="onSessionCreated"
-                    />
-                  </div>
-                </div>
+                <p v-if="setupError" class="tasks-error" :style="{ background: '#fff2f0', color: '#a61b1b' }">{{ setupError }}</p>
+                <p v-else-if="!sessionPageReady" class="tasks-error" :style="{ background: '#fff2f0', color: '#a61b1b' }">准备会话数据…</p>
+                <SessionPageView
+                  v-else
+                  :directory="directory"
+                  :session-id="sessionId"
+                  api-base="/agentrt"
+                  :navigate="navigateTo"
+                  :show-title-bar="true"
+                  :show-content-area="true"
+                  :show-prompt-bar="true"
+                  :show-turn-actions="false"
+                  show-skill-picker
+                  show-connector-picker
+                  show-datasource-picker
+                  :i18n-dict="ZhDictionary"
+                  placeholder="随便问点什么..."
+                  bot-name="灵犀助手"
+                  :on-session-created="onSessionCreated"
+                />
               </div>
 
-              <!-- Agent Hub -->
               <div v-else-if="shellStore.section === 'agents'" key="agents" class="section-page">
                 <AgentHubPage />
               </div>
 
-              <!-- Skills -->
               <div v-else-if="shellStore.section === 'skills'" key="skills" class="section-page">
                 <SkillsPage />
               </div>
 
-              <!-- Automation -->
               <div v-else-if="shellStore.section === 'automation'" key="automation" class="section-page">
                 <AutomationPage />
               </div>
 
-              <!-- More -->
               <div v-else-if="shellStore.section === 'more'" key="more" class="section-page">
                 <MoreSection />
               </div>
             </Transition>
           </div>
-          <!-- Right sidebar only on tasks section -->
           <ShellRightSidebar v-if="shellStore.section === 'tasks'" />
         </div>
       </div>
@@ -201,28 +145,6 @@ function onSessionNavigate(id: string) {
   width: 100%;
   height: 100%;
   overflow: hidden;
-}
-
-.tasks-layout {
-  display: flex;
-  width: 100%;
-  height: 100%;
-}
-
-.tasks-main {
-  flex: 1;
-  min-width: 0;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  align-items: center;
-}
-
-.tasks-main > * {
-  width: 100%;
-  max-width: min(880px, 100%);
-  box-sizing: border-box;
 }
 
 .tasks-error {
