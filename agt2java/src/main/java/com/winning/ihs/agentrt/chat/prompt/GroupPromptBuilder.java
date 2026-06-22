@@ -26,6 +26,7 @@ final class GroupPromptBuilder extends AbsSysPromptBuilder {
     public String build(SysPromptContext ctx) {
         String sessionId = RequestCtx.currentSessionId();
         if (sessionId == null || sessionId.isBlank()) return "";
+        if (!GroupSessionBinder.isGroupConsultationActive(sessionId)) return "";
         String groupId = GroupSessionBinder.getBoundGroup(sessionId);
         if (groupId == null) return "";
         GroupInfo group = GroupRegistry.get(groupId);

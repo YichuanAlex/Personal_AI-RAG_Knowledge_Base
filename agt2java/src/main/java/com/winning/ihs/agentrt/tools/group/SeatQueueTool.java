@@ -76,10 +76,9 @@ public class SeatQueueTool extends GroupTool {
             if (sessionId == null || sessionId.isBlank()) {
                 return error("No active session");
             }
-            String groupId = GroupSessionBinder.ensureBoundForCoordinatorAgent(
-                    sessionId, ContextHolder.getAgentName());
-            if (groupId == null) {
-                return error("Session not bound to a group");
+            String groupId = GroupSessionBinder.getBoundGroup(sessionId);
+            if (groupId == null || !GroupSessionBinder.isGroupConsultationActive(sessionId)) {
+                return error("Session not in group consultation mode");
             }
             GroupInfo group = GroupRegistry.get(groupId);
             if (group == null) {

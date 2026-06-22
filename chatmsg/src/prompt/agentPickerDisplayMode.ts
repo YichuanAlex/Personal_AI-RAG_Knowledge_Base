@@ -3,6 +3,7 @@ export type AgentPickerDisplayMode = "agent" | "group"
 const STORAGE_PREFIX = "chatmsg:agent-picker-display:"
 const PENDING_GROUP_PREFIX = "chatmsg:pending-group-id:"
 const SESSION_AGENT_PREFIX = "chatmsg:session-picker-agent:"
+const SESSION_GROUP_PREFIX = "chatmsg:session-picker-group-id:"
 
 /** 欢迎页 / 尚未创建会话时，用工作目录作 picker 状态键 */
 export function preSessionPickerKey(directory: string | undefined): string | undefined {
@@ -14,6 +15,10 @@ export function preSessionPickerKey(directory: string | undefined): string | und
 export function pickerStorageKey(sessionId: string | undefined, directory: string | undefined): string | undefined {
   if (sessionId?.trim()) return sessionId.trim()
   return preSessionPickerKey(directory)
+}
+
+export function isGroupPickerMode(sessionId: string | undefined, directory: string | undefined): boolean {
+  return readAgentPickerDisplayMode(pickerStorageKey(sessionId, directory)) === "group"
 }
 
 export function readAgentPickerDisplayMode(storageKey?: string): AgentPickerDisplayMode | null {
@@ -87,6 +92,27 @@ export function writePickerAgent(storageKey: string | undefined, agentName: stri
   }
 }
 
+export function readSessionPickerGroupId(storageKey?: string): string | null {
+  if (!storageKey?.trim()) return null
+  try {
+    const raw = sessionStorage.getItem(`${SESSION_GROUP_PREFIX}${storageKey.trim()}`)
+    return raw?.trim() || null
+  } catch {
+    return null
+  }
+}
+
+export function writeSessionPickerGroupId(storageKey: string | undefined, groupId: string | null): void {
+  if (!storageKey?.trim()) return
+  try {
+    const key = `${SESSION_GROUP_PREFIX}${storageKey.trim()}`
+    if (groupId?.trim()) sessionStorage.setItem(key, groupId.trim())
+    else sessionStorage.removeItem(key)
+  } catch {
+    /* ignore */
+  }
+}
+
 /** 会话创建后：把欢迎页上的群组选择迁移到真实 sessionId */
 export function migratePickerStateToSession(directory: string | undefined, sessionId: string): void {
   const preKey = preSessionPickerKey(directory)
@@ -95,9 +121,17 @@ export function migratePickerStateToSession(directory: string | undefined, sessi
   if (mode && !readAgentPickerDisplayMode(sessionId)) {
     writeAgentPickerDisplayMode(sessionId, mode)
   }
-  const preAgent = readPickerAgent(preKey)
-  if (preAgent && !readPickerAgent(sessionId)) {
-    writePickerAgent(sessionId, preAgent)
+  const pendingGroup = readPendingGroupId(directory)
+  if (pendingGroup) {
+    writeSessionPickerGroupId(sessionId, pendingGroup)
+  }
+  if (mode !== "group") {
+    const preAgent = readPickerAgent(preKey)
+    if (preAgent && !readPickerAgent(sessionId)) {
+      writePickerAgent(sessionId, preAgent)
+    }
+  } else {
+    writePickerAgent(sessionId, null)
   }
   clearAgentPickerDisplayMode(preKey)
   writePickerAgent(preKey, null)

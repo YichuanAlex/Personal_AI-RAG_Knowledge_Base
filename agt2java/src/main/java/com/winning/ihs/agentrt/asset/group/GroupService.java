@@ -60,11 +60,11 @@ public class GroupService {
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("sessionId", sessionId);
         if (groupId == null) {
+            GroupSessionBinder.markCoordinatorAutoBindOptOut(sessionId);
             out.put("bound", false);
             return out;
         }
-        GroupSessionBinder.unbind(sessionId);
-        GroupSessionBinder.markCoordinatorAutoBindOptOut(sessionId);
+        GroupSessionBinder.stopGroupConsultation(sessionId);
         out.put("bound", false);
         out.put("releasedGroupId", groupId);
         return out;

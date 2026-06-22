@@ -44,6 +44,27 @@ public final class GroupSessionBinder {
     }
 
     /**
+     * 会话是否处于显式群会商（bind + {@link GroupSessionState#start}），
+     * 而非仅残留 binding 或 prompt 路径 silent auto-bind。
+     */
+    public static boolean isGroupConsultationActive(String sessionId) {
+        if (sessionId == null || sessionId.isBlank()) return false;
+        String bound = getBoundGroup(sessionId);
+        if (bound == null) return false;
+        GroupSessionState.restoreIfPresent(sessionId);
+        GroupSessionState gdc = GroupSessionState.forSession(sessionId);
+        return gdc.isConsultationActive() && bound.equals(gdc.getGroupId());
+    }
+
+    /** 切回单智能体：解绑、禁止 auto-bind、清除 GSS。 */
+    public static void stopGroupConsultation(String sessionId) {
+        if (sessionId == null || sessionId.isBlank()) return;
+        unbind(sessionId);
+        markCoordinatorAutoBindOptOut(sessionId);
+        GroupSessionState.forSession(sessionId).stopConsultation();
+    }
+
+    /**
      * 用户显式切回单智能体（POST /group/stop）后，禁止总管 agent 再次 auto-bind。
      */
     public static void markCoordinatorAutoBindOptOut(String sessionId) {
@@ -72,26 +93,20 @@ public final class GroupSessionBinder {
     }
 
     /**
-     * 若会话尚未绑定群组，且 {@code agentName} 为某群组总管，则自动绑定并启动会商推进器。
+     * 仅恢复已显式启动的群会商，不再因 coordinator agent 静默 auto-bind。
      *
-     * @return 绑定后的 groupId；无法绑定则返回 null
+     * @return 活跃会商 groupId；否则 null
      */
     public static String ensureBoundForCoordinatorAgent(String sessionId, String agentName) {
         if (sessionId == null || sessionId.isBlank()) return null;
         if (isCoordinatorAutoBindOptOut(sessionId)) {
             return null;
         }
-        String existing = getBoundGroup(sessionId);
-        if (existing != null) {
-            GroupSessionState.restoreIfPresent(sessionId);
-            return existing;
+        if (!isGroupConsultationActive(sessionId)) {
+            return null;
         }
-        GroupInfo group = GroupRegistry.findByCoordinatorAgent(agentName);
-        if (group == null) return null;
-        bind(sessionId, group.getId());
-        GroupSessionState.forSession(sessionId).start(group.getId());
-        log.info("Auto-bound session {} to group {} (coordinator {})", sessionId, group.getId(), agentName);
-        return group.getId();
+        GroupSessionState.restoreIfPresent(sessionId);
+        return getBoundGroup(sessionId);
     }
 
     /** 读取会话绑定的 groupId，无则返回 null。 */

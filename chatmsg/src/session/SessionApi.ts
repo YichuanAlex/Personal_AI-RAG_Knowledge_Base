@@ -9,7 +9,7 @@ import {
 } from "./AgentrtHttp"
 import { getAgentrtSessionDirectory } from "./AgentrtSessionDirectory"
 import type { GroupRoutingPayload } from "./groupRouting"
-import { readAgentPickerDisplayMode } from "../prompt/agentPickerDisplayMode"
+import { readAgentPickerDisplayMode, readSessionPickerGroupId, pickerStorageKey, isGroupPickerMode } from "../prompt/agentPickerDisplayMode"
 import type { PromptPartBody } from "../prompt/chatUploadParts"
 import type { RestAuthDefaults } from "./AgentrtHttp"
 import type { RestAuthBootstrap } from "./restAuth.types"
@@ -475,16 +475,15 @@ export async function ensureGroupBoundForSession(
   preferredGroupId?: string | null,
 ): Promise<void> {
   if (!sessionId || !directory) return
-  // 用户选单智能体（含总管）时不自动 startGroup，避免与底部 picker「agent」模式冲突
-  if (readAgentPickerDisplayMode(sessionId) !== "group") return
+  const storageKey = pickerStorageKey(sessionId, directory)
+  if (!isGroupPickerMode(sessionId, directory)) return
   const status = await fetchGroupStatus(sessionId, directory)
   if (status?.bound) return
 
-  let groupId = preferredGroupId ?? undefined
-  if (!groupId && agentName) {
-    const groups = await fetchGroups(directory)
-    groupId = groups.find((g) => g.coordinator === agentName)?.id
-  }
+  const groupId =
+    preferredGroupId?.trim() ||
+    readSessionPickerGroupId(storageKey) ||
+    undefined
   if (!groupId) return
   await startGroup(groupId, sessionId, directory)
 }

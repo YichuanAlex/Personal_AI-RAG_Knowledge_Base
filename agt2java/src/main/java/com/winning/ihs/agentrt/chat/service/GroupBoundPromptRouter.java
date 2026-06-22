@@ -48,12 +48,12 @@ final class GroupBoundPromptRouter {
 
         releaseGroupBindingIfAgentOutOfScope(ctx.sessionId, ctx.effectiveAgent, ctx.explicitRouting);
 
-        String boundGroup = GroupSessionBinder.getBoundGroup(ctx.sessionId);
-        if (boundGroup == null) {
+        if (!GroupSessionBinder.isGroupConsultationActive(ctx.sessionId)) {
             return null;
         }
 
         GroupSessionState.restoreIfPresent(ctx.sessionId);
+        String boundGroup = GroupSessionBinder.getBoundGroup(ctx.sessionId);
         GroupSessionState gdc = GroupSessionState.forSession(ctx.sessionId);
         GroupInfo group = GroupRegistry.get(boundGroup);
         if (group == null) {
@@ -184,6 +184,14 @@ final class GroupBoundPromptRouter {
         if (explicitRouting.isExplicit()) {
             return;
         }
+        if (GroupSessionBinder.isCoordinatorAutoBindOptOut(sessionId)) {
+            if (GroupSessionBinder.getBoundGroup(sessionId) != null
+                    || GroupSessionState.forSession(sessionId).isConsultationActive()) {
+                GroupSessionBinder.stopGroupConsultation(sessionId);
+                log.info("Stopped group consultation for session {} — coordinator auto-bind opt-out", sessionId);
+            }
+            return;
+        }
         String boundGroup = GroupSessionBinder.getBoundGroup(sessionId);
         if (boundGroup == null) {
             return;
@@ -194,7 +202,7 @@ final class GroupBoundPromptRouter {
             return;
         }
         if (!group.isCoordinatorAgent(agentName) && group.resolveMemberIdByAgent(agentName) == null) {
-            GroupSessionBinder.unbind(sessionId);
+            GroupSessionBinder.stopGroupConsultation(sessionId);
             log.info("Released group {} from session {} — prompt agent {} is outside group scope",
                     boundGroup, sessionId, agentName);
         }

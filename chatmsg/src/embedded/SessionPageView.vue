@@ -32,6 +32,8 @@ import {
   fetchSessionTodos, setUserId,
   ensureGroupBoundForSession,
   startGroup,
+  stopGroupSession,
+  fetchGroupDetail,
 } from "../session/SessionApi"
 import {
   migratePickerStateToSession,
@@ -41,6 +43,8 @@ import {
   pickerStorageKey,
   readPickerAgent,
   writePickerAgent,
+  readSessionPickerGroupId,
+  isGroupPickerMode,
 } from "../prompt/agentPickerDisplayMode"
 import { setPersistedSessionTodos } from "../session/sessionTodoUiState"
 import { consumePendingGroupRouting } from "../session/groupRouting"
@@ -121,17 +125,41 @@ function resolveInitialAgent(sessionId?: string): string {
     if (fromSession) return fromSession
     return configuredDefaultAgent()
   }
+  const preKey = pickerStorageKey(undefined, props.directory)
+  const fromPre = readPickerAgent(preKey)
+  if (fromPre) return fromPre
   return configuredDefaultAgent()
 }
 
 function applyWelcomeDefaultAgent(): void {
   if (!isWelcomeSessionContext(props.sessionId)) return
+  const preKey = pickerStorageKey(undefined, props.directory)
+  if (readAgentPickerDisplayMode(preKey) === "group") return
+  if (readPickerAgent(preKey)) return
   selectedAgent.value = configuredDefaultAgent()
 }
 
 function applySessionPickerAgent(sessionId: string | undefined): void {
+  void applySessionPickerAgentAsync(sessionId)
+}
+
+async function applySessionPickerAgentAsync(sessionId: string | undefined): Promise<void> {
   const sid = sessionId?.trim()
   if (!sid || sid === pendingSessionKey()) return
+  const dir = props.directory
+  if (readAgentPickerDisplayMode(sid) === "group") {
+    const groupId = readSessionPickerGroupId(sid)
+    if (groupId && dir) {
+      try {
+        const detail = await fetchGroupDetail(groupId, dir)
+        const coordinator = detail?.coordinator?.trim()
+        if (coordinator) selectedAgent.value = coordinator
+      } catch {
+        /* ignore */
+      }
+    }
+    return
+  }
   const stored = readPickerAgent(sid)
   selectedAgent.value = stored ?? configuredDefaultAgent()
 }
@@ -173,6 +201,9 @@ function persistPickerAgent(name: string, sessionIdOverride?: string) {
     sid && sid !== pendingSessionKey() ? sid : undefined,
     props.directory,
   )
+  if (storageKey && readAgentPickerDisplayMode(storageKey) === "group") {
+    return
+  }
   writePickerAgent(storageKey, trimmed)
 }
 
@@ -261,10 +292,28 @@ async function mdtFirstTurnPreparePromptSubmit(text: string): Promise<boolean | 
   try {
     const created = await postCreateSession(props.directory, text.slice(0, 50) || "MDT 对话")
     const sid = created.id
+    const preKey = preSessionPickerKey(props.directory)
+    const wasGroupMode = readAgentPickerDisplayMode(preKey) === "group"
+    migratePickerStateToSession(props.directory, sid)
     if (store.message[pend] !== undefined) delete store.message[pend]
     params.id = sid
-    writePickerAgent(sid, selectedAgent.value)
-    persistPickerAgent(selectedAgent.value, sid)
+    if (!wasGroupMode) {
+      writePickerAgent(sid, selectedAgent.value)
+      persistPickerAgent(selectedAgent.value, sid)
+    }
+    if (wasGroupMode) {
+      const groupId = readSessionPickerGroupId(sid) ?? readPendingGroupId(props.directory)
+      if (groupId) {
+        try {
+          const started = await startGroup(groupId, sid, props.directory)
+          if (started?.coordinator?.trim()) {
+            selectedAgent.value = started.coordinator.trim()
+          }
+        } catch {
+          /* 首条提交前 preparePromptSubmit 会再试 */
+        }
+      }
+    }
     if (store.message[sid] === undefined) store.message[sid] = []
     if (props.onSessionCreated) await props.onSessionCreated(sid)
     void syncEmbedRestAuth(sid)
@@ -296,8 +345,21 @@ const preparePromptSubmitEffective = async (text: string): Promise<boolean | voi
   }
   const dir = props.directory
   const sid = params.id
-  if (dir && sid) {
-    await ensureGroupBoundForSession(sid, dir, selectedAgent.value)
+  if (dir && sid && sid !== pendingSessionKey()) {
+    if (isGroupPickerMode(sid, dir)) {
+      await ensureGroupBoundForSession(
+        sid,
+        dir,
+        selectedAgent.value,
+        readSessionPickerGroupId(pickerStorageKey(sid, dir)),
+      )
+    } else {
+      try {
+        await stopGroupSession(sid, dir)
+      } catch {
+        /* ignore — 幂等解除会商 */
+      }
+    }
   }
   if (props.embedFirstTurnCreateSession) {
     return mdtFirstTurnPreparePromptSubmit(text)
@@ -364,19 +426,33 @@ async function defaultWelcomeSubmit(text: string) {
       return
     }
     const sid = created.id
-    writePickerAgent(sid, selectedAgent.value)
-    persistPickerAgent(selectedAgent.value, sid)
-    persistPickerModel(selectedModel.value)
     const pendingGroupId = readPendingGroupId(dir)
     const preKey = preSessionPickerKey(dir)
     const wasGroupMode = readAgentPickerDisplayMode(preKey) === "group"
     migratePickerStateToSession(dir, sid)
+    let promptAgent = selectedAgent.value
     if (pendingGroupId && wasGroupMode) {
       try {
-        await startGroup(pendingGroupId, sid, dir)
+        const started = await startGroup(pendingGroupId, sid, dir)
+        const coordinator = started?.coordinator?.trim()
+        if (!coordinator) {
+          h.sending.value = false
+          h.lastError.value = "群组会商启动失败，请重试"
+          return
+        }
+        promptAgent = coordinator
+        selectedAgent.value = promptAgent
       } catch (e) {
+        h.sending.value = false
+        h.lastError.value = e instanceof Error ? e.message : "群组会商启动失败"
         console.warn("[welcomeSubmit] startGroup failed", pendingGroupId, e)
+        return
       }
+    }
+    persistPickerModel(selectedModel.value)
+    if (!wasGroupMode) {
+      writePickerAgent(sid, selectedAgent.value)
+      persistPickerAgent(selectedAgent.value, sid)
     }
     const oid = `optimistic-${Date.now()}`
     store.message[sid] = [
@@ -386,7 +462,7 @@ async function defaultWelcomeSubmit(text: string) {
         sessionID: sid,
         role: "user",
         time: { created: Date.now() },
-        agent: selectedAgent.value,
+        agent: promptAgent,
         model: { providerID: selectedModel.value.providerID, modelID: selectedModel.value.modelID },
       } as UserMessage,
     ]
@@ -400,7 +476,7 @@ async function defaultWelcomeSubmit(text: string) {
 
     const groupRouting = consumePendingGroupRouting()
     await postPromptAsync("", sid, dir, userText || pending[0]?.file.name || " ", {
-      agent: selectedAgent.value,
+      agent: promptAgent,
       model: { providerID: selectedModel.value.providerID, modelID: selectedModel.value.modelID },
     }, props.systemPrompt, parts, groupRouting)
 

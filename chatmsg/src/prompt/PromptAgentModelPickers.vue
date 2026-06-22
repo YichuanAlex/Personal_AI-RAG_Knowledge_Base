@@ -10,11 +10,14 @@ import PromptFooterDropdownChevron from "./PromptFooterDropdownChevron.vue"
 import {
   readAgentPickerDisplayMode,
   readPendingGroupId,
-  resolveAgentPickerTriggerLabel,
-  writeAgentPickerDisplayMode,
   writePendingGroupId,
+  writeAgentPickerDisplayMode,
+  writePickerAgent,
   pickerStorageKey,
   migratePickerStateToSession,
+  readSessionPickerGroupId,
+  writeSessionPickerGroupId,
+  resolveAgentPickerTriggerLabel,
   type AgentPickerDisplayMode,
 } from "./agentPickerDisplayMode"
 
@@ -82,7 +85,7 @@ const boundGroupSummary = ref<GroupSummary | null>(null)
 /** 底部触发器展示模式：选群组 vs 选单 agent（按会话持久化，避免刷新/异步 restore 覆盖） */
 const agentPickerDisplayMode = ref<AgentPickerDisplayMode>("agent")
 let lastGroupDir = ""
-let restoreInFlight: Promise<void> | null = null
+let restoreGeneration = 0
 
 function currentPickerStorageKey(): string | undefined {
   return pickerStorageKey(props.sessionId?.(), props.workspaceDirectory())
@@ -121,59 +124,61 @@ async function loadGroups() {
 
 /** 刷新/切会话后，从后端绑定恢复「群组已选中」态，并同步总管 agent */
 async function restoreActiveGroup() {
-  if (restoreInFlight) return restoreInFlight
-  restoreInFlight = (async () => {
-    syncDisplayModeFromStorage()
-    const dir = props.workspaceDirectory()
-    if (!dir) {
-      activeGroupId.value = null
-      boundGroupSummary.value = null
-      return
-    }
-    const sid = props.sessionId?.()
-    if (!groups.value.length) await loadGroups()
-    if (!sid) {
-      const pendingGroupId = readPendingGroupId(dir)
-      if (agentPickerDisplayMode.value === "group" && pendingGroupId) {
-        activeGroupId.value = pendingGroupId
-        boundGroupSummary.value =
-          groups.value.find((g) => g.id === pendingGroupId) ?? boundGroupSummary.value
-      }
-      return
-    }
-    const status = await fetchGroupStatus(sid, dir)
-    if (status?.bound && status.groupId) {
-      writePendingGroupId(dir, null)
-      if (agentPickerDisplayMode.value === "group") {
-        activeGroupId.value = status.groupId
-        boundGroupSummary.value =
-          status.group ?? groups.value.find((g) => g.id === status.groupId) ?? null
-      }
-      return
-    }
-    // 用户已选群组但 startGroup 尚未完成 / 欢迎页待创建会话：保留本地选中态
-    if (agentPickerDisplayMode.value === "group" && activeGroupId.value) {
-      return
-    }
+  const gen = ++restoreGeneration
+  syncDisplayModeFromStorage()
+  const dir = props.workspaceDirectory()
+  if (!dir) {
+    activeGroupId.value = null
+    boundGroupSummary.value = null
+    return
+  }
+  const sid = props.sessionId?.()
+  if (!groups.value.length) await loadGroups()
+  if (gen !== restoreGeneration) return
+  if (!sid) {
     const pendingGroupId = readPendingGroupId(dir)
     if (agentPickerDisplayMode.value === "group" && pendingGroupId) {
       activeGroupId.value = pendingGroupId
-      boundGroupSummary.value = groups.value.find((g) => g.id === pendingGroupId) ?? boundGroupSummary.value
-      return
+      boundGroupSummary.value =
+        groups.value.find((g) => g.id === pendingGroupId) ?? boundGroupSummary.value
     }
-    if (agentPickerDisplayMode.value === "agent") {
-      activeGroupId.value = null
-      boundGroupSummary.value = null
-      return
+    return
+  }
+  if (agentPickerDisplayMode.value === "group") {
+    const storedGroupId = readSessionPickerGroupId(sid)
+    if (storedGroupId) {
+      activeGroupId.value = storedGroupId
+      boundGroupSummary.value =
+        groups.value.find((g) => g.id === storedGroupId) ?? boundGroupSummary.value
     }
+  }
+  const status = await fetchGroupStatus(sid, dir)
+  if (gen !== restoreGeneration) return
+  if (status?.bound && status.groupId) {
+    writePendingGroupId(dir, null)
+    if (agentPickerDisplayMode.value === "group") {
+      activeGroupId.value = status.groupId
+      boundGroupSummary.value =
+        status.group ?? groups.value.find((g) => g.id === status.groupId) ?? null
+    }
+    return
+  }
+  if (agentPickerDisplayMode.value === "group" && activeGroupId.value) {
+    return
+  }
+  const pendingGroupId = readPendingGroupId(dir)
+  if (agentPickerDisplayMode.value === "group" && pendingGroupId) {
+    activeGroupId.value = pendingGroupId
+    boundGroupSummary.value = groups.value.find((g) => g.id === pendingGroupId) ?? boundGroupSummary.value
+    return
+  }
+  if (agentPickerDisplayMode.value === "agent") {
     activeGroupId.value = null
     boundGroupSummary.value = null
-  })()
-  try {
-    await restoreInFlight
-  } finally {
-    restoreInFlight = null
+    return
   }
+  activeGroupId.value = null
+  boundGroupSummary.value = null
 }
 
 onMounted(() => {
@@ -221,12 +226,17 @@ async function selectGroup(g: GroupSummary) {
   boundGroupSummary.value = g
   const dir = props.workspaceDirectory()
   const sid = props.sessionId?.()
+  writePickerAgent(pickerStorageKey(undefined, dir), null)
+  if (g.coordinator?.trim()) {
+    selectAgent(g.coordinator.trim())
+  }
   if (!sid) {
     writePendingGroupId(dir, g.id)
     closeAll()
     props.onGroupBindingChanged?.()
     return
   }
+  writeSessionPickerGroupId(sid, g.id)
   writePendingGroupId(dir, null)
   if (groupStarting.value) return
   groupStarting.value = g.id
@@ -256,6 +266,7 @@ async function selectAgentItem(name: string) {
   boundGroupSummary.value = null
   writePendingGroupId(props.workspaceDirectory(), null)
   const sid = props.sessionId?.()
+  if (sid) writeSessionPickerGroupId(sid, null)
   const dir = props.workspaceDirectory()
   if (sid && dir) {
     try {

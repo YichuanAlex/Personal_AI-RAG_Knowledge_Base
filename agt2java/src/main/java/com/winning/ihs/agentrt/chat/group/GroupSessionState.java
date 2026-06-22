@@ -107,6 +107,38 @@ public final class GroupSessionState {
         INSTANCES.remove(sessionId);
     }
 
+    /** 用户切回单智能体 / POST group/stop：清除会商状态，不再注入主持人 prompt。 */
+    public synchronized void stopConsultation() {
+        this.groupId = null;
+        this.controlMode = ControlMode.HostDrive;
+        this.phase = Phase.DISCUSS;
+        this.round = 1;
+        this.interrupted = false;
+        this.awaitingUser = false;
+        this.relayQueue.clear();
+        this.activeMemberId = null;
+        this.lastRelayPrompt = null;
+        this.lastFinishedMemberId = null;
+        this.convergenceShouldConverge = null;
+        this.convergenceNeedsArbitration = null;
+        this.convergenceReason = null;
+        this.lastUtteranceKind = null;
+        this.relaySegmentSize = 0;
+        GroupConvergence.clear(sessionId);
+        try {
+            Storage.remove(storageKey(sessionId));
+        } catch (Exception ignored) {
+        }
+        broadcastStatus("stopped");
+        INSTANCES.remove(sessionId);
+        log.info("GSS[{}] consultation stopped", sessionId);
+    }
+
+    /** 显式 startGroup 之后为 true；仅 bind 未 start 或已 stop 时为 false。 */
+    public boolean isConsultationActive() {
+        return groupId != null && !groupId.isBlank();
+    }
+
     public synchronized void setAwaitingUser(boolean awaitingUser) {
         this.awaitingUser = awaitingUser;
         persist();

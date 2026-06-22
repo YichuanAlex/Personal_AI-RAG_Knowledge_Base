@@ -15,6 +15,7 @@ import com.winning.ihs.agentrt.base.service.MessageService;
 import com.winning.ihs.agentrt.base.utils.GlobalBus;
 import com.winning.ihs.agentrt.chat.group.GroupRouting;
 import com.winning.ihs.agentrt.chat.group.GroupSessionBinder;
+import com.winning.ihs.agentrt.chat.group.GroupSessionState;
 import com.winning.ihs.agentrt.chat.loop.MainLoopRunner;
 import com.winning.ihs.agentrt.chat.orchest.NlIntentDetector;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
@@ -101,7 +102,9 @@ final class PromptInternalExecutor {
         String workspaceScope = MemoryWorkspaceScope.resolveFromAgent(ctx.resolvedAgent);
         RequestCtx.setWorkspaceScope(workspaceScope);
         RequestCtx.captureSessionDirectory();
-        GroupSessionBinder.ensureBoundForCoordinatorAgent(ctx.sessionId, ctx.effectiveAgent);
+        if (GroupSessionBinder.isGroupConsultationActive(ctx.sessionId)) {
+            GroupSessionState.restoreIfPresent(ctx.sessionId);
+        }
         DgspaceService.bindForAgent(ctx.resolvedAgent);
         RuntimeAssetsLoader.ensureScopeMcpsConnected();
         log.debug("Prompt workspace scope for session {}: {}", ctx.sessionId, workspaceScope);

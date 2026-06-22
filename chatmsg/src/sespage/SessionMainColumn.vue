@@ -35,6 +35,7 @@ import {
 import type { SessionDataStore } from "../session/SessionDataContext"
 import type { ReasoningDisplay } from "../session/types"
 import { resolveGroupSpeakerInfo, groupMembersToSpeakerAgents, knownSpeakerDisplayName } from "../session/resolveGroupSpeakerInfo"
+import { readAgentPickerDisplayMode, pickerStorageKey, readSessionPickerGroupId } from "../prompt/agentPickerDisplayMode"
 import { resolveAgentAvatarSrc } from "../session/resolveAgentAvatarSrc"
 import { useSessionAgentProviderCatalog } from "../session/useSessionAgentProviderCatalog"
 import { onGroupSessionSse } from "../session/groupSessionEvents"
@@ -92,7 +93,17 @@ async function refreshGroupMemberAgents() {
     return
   }
   const status = await fetchGroupSessionStatus(sid, dir)
+  const pickerGroupId = readSessionPickerGroupId(pickerStorageKey(sid, dir))
+  const groupPickerMode = readAgentPickerDisplayMode(pickerStorageKey(sid, dir)) === "group"
   if (!status?.bound || !status.groupId) {
+    if (groupPickerMode && pickerGroupId) {
+      groupMemberAgents.value = []
+      groupSessionBound.value = false
+      const detail = await fetchGroupDetail(pickerGroupId, dir)
+      groupDisplayName.value = detail?.displayName ?? status?.group?.displayName
+      groupCoordinatorId.value = detail?.coordinator
+      return
+    }
     groupMemberAgents.value = []
     groupSessionBound.value = false
     groupDisplayName.value = undefined
@@ -148,6 +159,22 @@ function resolveTurnBotAvatar(agent?: { __avatar?: { avatarUrl?: string } }) {
 const selectedAgent = computed(() => props.deps.local.agent.current())
 const selectedModel = computed(() => props.deps.local.model.current())
 
+const agentPickerDisplayMode = computed(() => {
+  const sid = props.state.persistedSessionId()
+  const dir = props.deps.params?.dir ?? props.deps.sync.directory ?? ""
+  return readAgentPickerDisplayMode(pickerStorageKey(sid, dir)) ?? "agent"
+})
+
+const pickerGroupId = computed(() => {
+  const sid = props.state.persistedSessionId()
+  const dir = props.deps.params?.dir ?? props.deps.sync.directory ?? ""
+  return readSessionPickerGroupId(pickerStorageKey(sid, dir))
+})
+
+const inGroupPickerMode = computed(
+  () => agentPickerDisplayMode.value === "group" && (groupSessionBound.value || pickerGroupId.value),
+)
+
 /** 切到群组总管/席位 agent 后刷新 bound，避免 @ chip 可用但 submit 未带 groupRouting */
 watch(
   () => selectedAgent.value?.name,
@@ -183,12 +210,12 @@ const turnIdentity = computed(() => {
     (selectedAgent.value as { __avatar?: { instanceId?: string; instanceName?: string; avatarUrl?: string } } | undefined)?.__avatar
   let resolvedBotName = props.botName ?? agentName ?? ""
 
-  if (isCoordinator) {
+  if (inGroupPickerMode.value && isCoordinator) {
     resolvedBotName =
       fromCatalog?.display_name ??
       knownSpeakerDisplayName(agentName ?? "") ??
       "操盘总管"
-  } else if (groupDisplayName.value && groupSessionBound.value) {
+  } else if (inGroupPickerMode.value && groupDisplayName.value) {
     resolvedBotName = groupDisplayName.value
   } else {
     resolvedBotName =

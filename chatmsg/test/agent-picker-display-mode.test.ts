@@ -4,6 +4,10 @@ import {
   pickerStorageKey,
   readPickerAgent,
   writePickerAgent,
+  readAgentPickerDisplayMode,
+  writeAgentPickerDisplayMode,
+  writePendingGroupId,
+  readSessionPickerGroupId,
   migratePickerStateToSession,
   preSessionPickerKey,
 } from "../src/prompt/agentPickerDisplayMode"
@@ -75,5 +79,17 @@ describe("session picker agent persistence", () => {
     migratePickerStateToSession(dir, "ses_new")
     expect(readPickerAgent("ses_new")).toBe("npcx")
     expect(readPickerAgent(preKey)).toBeNull()
+  })
+
+  it("migrates group mode without copying default agent", () => {
+    const dir = "/tmp/wspace-migrate-group"
+    const preKey = preSessionPickerKey(dir)!
+    writeAgentPickerDisplayMode(preKey, "group")
+    writePickerAgent(preKey, "build")
+    writePendingGroupId(dir, "clinical-team")
+    migratePickerStateToSession(dir, "ses_grp")
+    expect(readAgentPickerDisplayMode("ses_grp")).toBe("group")
+    expect(readSessionPickerGroupId("ses_grp")).toBe("clinical-team")
+    expect(readPickerAgent("ses_grp")).toBeNull()
   })
 })
