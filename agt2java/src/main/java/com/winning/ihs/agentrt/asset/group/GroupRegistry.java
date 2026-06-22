@@ -153,7 +153,9 @@ public final class GroupRegistry {
             ref.setAvatarId(str(map.get("avatar_id"), null));
         } else {
             ref.setKind(GroupSeatRef.Kind.AGENT);
-            ref.setAgent(str(map.get("agent"), null));
+            String memberId = str(map.get("id"), null);
+            // legacy group.yaml：kind=agent 时常用 id 表示 agents 仓名，缺省 agent 字段
+            ref.setAgent(str(map.get("agent"), memberId));
         }
         member.setRef(ref);
         member.setId(str(map.get("id"), null));

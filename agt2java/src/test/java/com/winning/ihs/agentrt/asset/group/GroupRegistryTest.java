@@ -95,6 +95,7 @@ class GroupRegistryTest {
         assertThat(qc).isNotNull();
         assertThat(qc.getKind()).isEqualTo(GroupSeatRef.Kind.AGENT);
         assertThat(qc.resolveExecutorAgent()).isEqualTo("emrqc");
+        assertThat(qc.getAgent()).isEqualTo("emrqc");
         assertThat(qc.getCapabilities()).contains("病历质控");
 
         GroupMember avatar = g.findMember("avatar:admin/emrwrt");

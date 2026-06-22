@@ -64,6 +64,7 @@ public class GroupService {
             return out;
         }
         GroupSessionBinder.unbind(sessionId);
+        GroupSessionBinder.markCoordinatorAutoBindOptOut(sessionId);
         out.put("bound", false);
         out.put("releasedGroupId", groupId);
         return out;

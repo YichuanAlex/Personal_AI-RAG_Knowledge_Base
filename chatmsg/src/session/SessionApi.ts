@@ -9,6 +9,7 @@ import {
 } from "./AgentrtHttp"
 import { getAgentrtSessionDirectory } from "./AgentrtSessionDirectory"
 import type { GroupRoutingPayload } from "./groupRouting"
+import { readAgentPickerDisplayMode } from "../prompt/agentPickerDisplayMode"
 import type { PromptPartBody } from "../prompt/chatUploadParts"
 import type { RestAuthDefaults } from "./AgentrtHttp"
 import type { RestAuthBootstrap } from "./restAuth.types"
@@ -474,6 +475,8 @@ export async function ensureGroupBoundForSession(
   preferredGroupId?: string | null,
 ): Promise<void> {
   if (!sessionId || !directory) return
+  // 用户选单智能体（含总管）时不自动 startGroup，避免与底部 picker「agent」模式冲突
+  if (readAgentPickerDisplayMode(sessionId) !== "group") return
   const status = await fetchGroupStatus(sessionId, directory)
   if (status?.bound) return
 
@@ -527,7 +530,9 @@ export async function fetchAgentrtConfig(directory: string): Promise<Record<stri
   const url = withDirectory(`${prefix}/config`, directory)
   const res = await agentrtFetch(url, { method: "GET" })
   if (!res.ok) throw new Error(`GET /config failed: ${res.status}`)
-  return (await res.json()) as Record<string, unknown>
+  const j = await res.json()
+  const data = unwrapObject<Record<string, unknown>>(j)
+  return data ?? (typeof j === "object" && j !== null ? (j as Record<string, unknown>) : {})
 }
 
 /** PUT /session/:id/todo/:todoId — 前端编排器按 id 单条更新待办状态 */

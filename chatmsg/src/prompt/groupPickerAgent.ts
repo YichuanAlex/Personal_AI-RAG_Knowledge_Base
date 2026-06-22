@@ -5,13 +5,14 @@ export function seatIdToPickerAgent(seatId: string): string {
   return trimmed.startsWith("seat-") ? trimmed : `seat-${trimmed}`
 }
 
-/** 群组 bound 时：焦点成员 > 总管 > 单 agent 回落 */
+/**
+ * 技能 / 连接器下拉用的 agent 参数。
+ * 仅当输入框 @ 成员 chip 聚焦时切换到该席位；否则始终用用户手动选中的智能体。
+ */
 export function resolveGroupPickerAgent(
   focusSeatId: string | null | undefined,
-  coordinatorId: string | null | undefined,
-  fallbackAgent?: string,
+  selectedAgent?: string,
 ): string | undefined {
   if (focusSeatId) return seatIdToPickerAgent(focusSeatId)
-  if (coordinatorId) return coordinatorId
-  return fallbackAgent
+  return selectedAgent
 }

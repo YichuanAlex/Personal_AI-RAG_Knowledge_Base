@@ -28,14 +28,11 @@ export function resolveUserMessageAgentName(
   return agent?.name?.trim() || agent?.id?.trim() || undefined
 }
 
-/** 是否应把 user 消息的 agent 同步到底部 picker（排除 relay seat 与 synthetic turn） */
+/** 是否应把 user 消息的 agent 同步到底部 picker — 产品规则：智能体下拉仅用户手动选择，永不跟消息/agent 切换同步 */
 export function shouldSyncPickerAgentFromUserMessage(
-  messageId: string | undefined,
-  agent: string | { name?: string; id?: string } | undefined,
-  getParts: (messageId: string) => Array<{ type?: string; synthetic?: boolean; ignored?: boolean; text?: string }> | undefined,
+  _messageId: string | undefined,
+  _agent: string | { name?: string; id?: string } | undefined,
+  _getParts: (messageId: string) => Array<{ type?: string; synthetic?: boolean; ignored?: boolean; text?: string }> | undefined,
 ): boolean {
-  if (isSyntheticUserTurn(messageId, getParts)) return false
-  const name = resolveUserMessageAgentName(agent)
-  if (name?.startsWith("seat-")) return false
-  return Boolean(name)
+  return false
 }

@@ -6,5 +6,5 @@ mcp:
   mdt-clinical:
     type: remote
     enabled: true
-    url: http://127.0.0.1:8091/mcp
+    url: http://127.0.0.1:8099/mcp
     toolTimeoutMs: 30000

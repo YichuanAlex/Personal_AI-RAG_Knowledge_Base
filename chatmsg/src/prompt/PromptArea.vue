@@ -103,6 +103,23 @@ const internalPickerSelection = reactive({
   modelId: envDefaults.model.modelID,
 })
 
+watch(
+  () => props.pickerSelectedAgentName,
+  (name) => {
+    if (name?.trim()) internalPickerSelection.agentName = name.trim()
+  },
+  { immediate: true },
+)
+
+watch(
+  () => [props.pickerSelectedProviderId, props.pickerSelectedModelId] as const,
+  ([providerId, modelId]) => {
+    if (providerId) internalPickerSelection.providerId = providerId
+    if (modelId) internalPickerSelection.modelId = modelId
+  },
+  { immediate: true },
+)
+
 const effectiveSelectedAgentName = computed(
   () => props.pickerSelectedAgentName ?? internalPickerSelection.agentName,
 )
@@ -113,14 +130,9 @@ const effectiveSelectedModelId = computed(
   () => props.pickerSelectedModelId ?? internalPickerSelection.modelId,
 )
 
-const pickerAgentName = computed(() => {
-  if (!groupBound.value) return effectiveSelectedAgentName.value
-  return resolveGroupPickerAgent(
-    focusMemberSeatId.value,
-    groupCoordinatorId.value,
-    effectiveSelectedAgentName.value,
-  )
-})
+const pickerAgentName = computed(() =>
+  resolveGroupPickerAgent(focusMemberSeatId.value, effectiveSelectedAgentName.value),
+)
 
 function agentNameForPickers(): string | undefined {
   return pickerAgentName.value

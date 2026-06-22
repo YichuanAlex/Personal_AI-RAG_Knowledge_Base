@@ -29,6 +29,7 @@ public final class GroupSessionBinder {
             log.warn("GroupSessionBinder.bind: group not found {}", groupId);
             return;
         }
+        clearCoordinatorAutoBindOptOut(sessionId);
         Map<String, String> binding = new LinkedHashMap<>();
         binding.put("groupId", groupId);
         Storage.write(new String[]{"group_binding", sessionId}, binding);
@@ -43,12 +44,43 @@ public final class GroupSessionBinder {
     }
 
     /**
+     * 用户显式切回单智能体（POST /group/stop）后，禁止总管 agent 再次 auto-bind。
+     */
+    public static void markCoordinatorAutoBindOptOut(String sessionId) {
+        if (sessionId == null || sessionId.isBlank()) return;
+        Storage.write(new String[]{"group_coordinator_auto_bind_opt_out", sessionId}, Boolean.TRUE);
+    }
+
+    public static void clearCoordinatorAutoBindOptOut(String sessionId) {
+        if (sessionId == null || sessionId.isBlank()) return;
+        try {
+            Storage.remove(new String[]{"group_coordinator_auto_bind_opt_out", sessionId});
+        } catch (Exception ignored) {
+        }
+    }
+
+    public static boolean isCoordinatorAutoBindOptOut(String sessionId) {
+        if (sessionId == null || sessionId.isBlank()) return false;
+        try {
+            Object raw = Storage.read(new String[]{"group_coordinator_auto_bind_opt_out", sessionId}, Object.class);
+            return raw instanceof Boolean b && b;
+        } catch (Storage.NotFoundError ignored) {
+            return false;
+        } catch (Exception ignored) {
+            return false;
+        }
+    }
+
+    /**
      * 若会话尚未绑定群组，且 {@code agentName} 为某群组总管，则自动绑定并启动会商推进器。
      *
      * @return 绑定后的 groupId；无法绑定则返回 null
      */
     public static String ensureBoundForCoordinatorAgent(String sessionId, String agentName) {
         if (sessionId == null || sessionId.isBlank()) return null;
+        if (isCoordinatorAutoBindOptOut(sessionId)) {
+            return null;
+        }
         String existing = getBoundGroup(sessionId);
         if (existing != null) {
             GroupSessionState.restoreIfPresent(sessionId);

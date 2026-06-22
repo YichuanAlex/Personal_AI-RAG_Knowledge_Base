@@ -1,5 +1,23 @@
-import { describe, expect, it } from "vitest"
-import { resolveAgentPickerTriggerLabel } from "../src/prompt/agentPickerDisplayMode"
+import { describe, expect, it, beforeEach, vi } from "vitest"
+import {
+  resolveAgentPickerTriggerLabel,
+  pickerStorageKey,
+  readPickerAgent,
+  writePickerAgent,
+  migratePickerStateToSession,
+  preSessionPickerKey,
+} from "../src/prompt/agentPickerDisplayMode"
+
+const storage = new Map<string, string>()
+
+beforeEach(() => {
+  storage.clear()
+  vi.stubGlobal("sessionStorage", {
+    getItem: (k: string) => storage.get(k) ?? null,
+    setItem: (k: string, v: string) => storage.set(k, v),
+    removeItem: (k: string) => storage.delete(k),
+  })
+})
 
 describe("resolveAgentPickerTriggerLabel", () => {
   it("shows agent name in single-agent mode even when group exists", () => {
@@ -29,5 +47,33 @@ describe("resolveAgentPickerTriggerLabel", () => {
         agentDisplayName: "MDT秘书",
       }),
     ).toBe("MDT秘书")
+  })
+})
+
+describe("pickerStorageKey", () => {
+  it("uses session id when present", () => {
+    expect(pickerStorageKey("ses_abc", "/w")).toBe("ses_abc")
+  })
+
+  it("uses directory-scoped pre-session key before session exists", () => {
+    const dir = "/tmp/wspace-test-picker"
+    expect(pickerStorageKey(undefined, dir)).toBe(`__pre_session__:${dir}`)
+  })
+})
+
+describe("session picker agent persistence", () => {
+  it("stores and reads agent per session id", () => {
+    writePickerAgent("ses_abc", "npcx")
+    expect(readPickerAgent("ses_abc")).toBe("npcx")
+    expect(readPickerAgent("ses_other")).toBeNull()
+  })
+
+  it("migrates pre-session agent to real session on create", () => {
+    const dir = "/tmp/wspace-migrate"
+    const preKey = preSessionPickerKey(dir)!
+    writePickerAgent(preKey, "npcx")
+    migratePickerStateToSession(dir, "ses_new")
+    expect(readPickerAgent("ses_new")).toBe("npcx")
+    expect(readPickerAgent(preKey)).toBeNull()
   })
 })

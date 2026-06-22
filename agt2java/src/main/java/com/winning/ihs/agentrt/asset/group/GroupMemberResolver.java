@@ -23,11 +23,14 @@ public final class GroupMemberResolver {
         if (ref.isAvatar()) {
             return resolveAvatar(ref);
         }
-        return resolveAgent(ref);
+        return resolveAgent(ref, member.getId());
     }
 
-    private static GroupMemberResolved resolveAgent(GroupSeatRef ref) {
+    private static GroupMemberResolved resolveAgent(GroupSeatRef ref, String memberId) {
         String agentName = ref.resolveExecutorName();
+        if (agentName == null || agentName.isBlank()) {
+            agentName = memberId;
+        }
         if (agentName == null || agentName.isBlank()) {
             log.warn("Group seat agent ref has no agent name");
             return null;

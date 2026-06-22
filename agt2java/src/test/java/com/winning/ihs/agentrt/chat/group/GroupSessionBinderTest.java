@@ -26,6 +26,7 @@ class GroupSessionBinderTest {
     @AfterEach
     void cleanup() {
         GroupSessionBinder.unbind(SESSION);
+        GroupSessionBinder.clearCoordinatorAutoBindOptOut(SESSION);
         try {
             Storage.remove(new String[]{"group_discussion", SESSION});
         } catch (Exception ignored) {
@@ -50,6 +51,17 @@ class GroupSessionBinderTest {
     @Test
     void ensureBoundForCoordinatorAgent_isIdempotent() {
         GroupSessionBinder.ensureBoundForCoordinatorAgent(SESSION, "stkhds");
+        assertEquals("stock-team", GroupSessionBinder.ensureBoundForCoordinatorAgent(SESSION, "stkhds"));
+    }
+
+    @Test
+    void coordinatorAutoBindOptOut_blocksRebindUntilExplicitGroupStart() {
+        GroupSessionBinder.markCoordinatorAutoBindOptOut(SESSION);
+        assertNull(GroupSessionBinder.ensureBoundForCoordinatorAgent(SESSION, "stkhds"));
+        assertNull(GroupSessionBinder.getBoundGroup(SESSION));
+
+        GroupSessionBinder.bind(SESSION, "stock-team");
+        assertEquals("stock-team", GroupSessionBinder.getBoundGroup(SESSION));
         assertEquals("stock-team", GroupSessionBinder.ensureBoundForCoordinatorAgent(SESSION, "stkhds"));
     }
 }

@@ -43,6 +43,16 @@ export function readAgentrtDefaultsFromEnv(): { agent: string; model: { provider
   }
 }
 
+/** 从 GET /config 解析 defaultAgent（对齐 agentrt.default-agent） */
+export function configuredDefaultAgentFromConfig(config: unknown): string | undefined {
+  if (!config || typeof config !== "object") return undefined
+  const root = config as Record<string, unknown>
+  const nested =
+    root.data && typeof root.data === "object" ? (root.data as Record<string, unknown>) : root
+  const da = nested.defaultAgent
+  return typeof da === "string" && da.trim() ? da.trim() : undefined
+}
+
 /**
  * AgentRT 实例目录（ query `directory`），用于 `/agent`、`/provider` 等。
  * 宿主未传 `pickerWorkspaceDirectory` 且未调用 `provideAgentrtSessionDirectory` 时，

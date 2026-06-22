@@ -7,11 +7,12 @@ describe("groupPickerAgent", () => {
     expect(seatIdToPickerAgent("seat-emolin")).toBe("seat-emolin")
   })
 
-  it("prefers focus seat over coordinator", () => {
-    expect(resolveGroupPickerAgent("fundfl", "stkhds", "build")).toBe("seat-fundfl")
+  it("uses focus seat for skills/connectors when @ member chip active", () => {
+    expect(resolveGroupPickerAgent("fundfl", "build")).toBe("seat-fundfl")
   })
 
-  it("falls back to coordinator when no focus seat", () => {
-    expect(resolveGroupPickerAgent(null, "stkhds", "build")).toBe("stkhds")
+  it("uses selected agent when no @ member focus", () => {
+    expect(resolveGroupPickerAgent(null, "build")).toBe("build")
+    expect(resolveGroupPickerAgent(undefined, "mdtms")).toBe("mdtms")
   })
 })
