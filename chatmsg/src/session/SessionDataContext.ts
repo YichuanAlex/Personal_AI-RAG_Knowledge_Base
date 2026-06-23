@@ -56,10 +56,23 @@ export type QuestionRequestLite = {
 }
 
 /** SDK 会话树在 Provider 中注入的 store  shape（session / message / part / diff 等） */
+export type SessionCompactPhase = {
+  active?: boolean
+  startedAt?: number
+  entryPoint?: string
+  layer?: number
+  lastDurationMs?: number
+  lastCompletedAt?: number
+  lastEntryPoint?: string
+}
+
 export type SessionDataStore = {
   session: Session[]
   session_status: {
     [sessionID: string]: SessionStatus
+  }
+  session_compact?: {
+    [sessionID: string]: SessionCompactPhase
   }
   session_diff: {
     [sessionID: string]: FileDiff[]

@@ -8,6 +8,7 @@
     :loading="isLoading"
     :trigger-shimmer="isLoading"
     :collapsible="true"
+    :duration-seconds="props.durationSeconds"
     :trigger="callTrigger"
   >
     <div data-component="tool-output" class="mcp-call-detail-wrap">

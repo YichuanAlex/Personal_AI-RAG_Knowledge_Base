@@ -5,6 +5,7 @@ import {
   resolveTurnStartMs,
   coerceEpochMs,
 } from "./turnTimeUtils"
+import { computeTurnPhaseStats, buildPhaseStatSegments } from "./turnPhaseStats"
 
 export type TurnActivityStats = {
   planSteps: number
@@ -279,6 +280,9 @@ export type ProcessSummaryOptions = {
   useNowIfIncomplete?: boolean
   /** 流式中每秒 tick，驱动摘要里的实时耗时刷新 */
   tick?: number
+  /** 分阶段耗时：压缩状态等 */
+  compactPhase?: import("../session/SessionDataContext").SessionCompactPhase | null
+  allPartsByMessage?: Record<string, import("../shared/sdk/client").Part[] | undefined>
 }
 
 export function detectTurnFailure(items: FlatItem[], messages: AssistantMessage[]): boolean {
@@ -330,6 +334,19 @@ export function buildProcessCollapsedSummary(
       t("ui.sessionTurn.process.elapsedFor", { seconds: elapsedSeconds }),
     )
   }
+
+  const phaseStats = computeTurnPhaseStats(items, messages, {
+    userMessageCreated: options?.userMessageCreated,
+    useNowIfIncomplete: options?.useNowIfIncomplete,
+    tick: options?.tick,
+    compactPhase: options?.compactPhase,
+    allPartsByMessage: options?.allPartsByMessage,
+  })
+  const phaseSegments = buildPhaseStatSegments(phaseStats, t)
+  for (const seg of phaseSegments) {
+    if (!segments.includes(seg)) segments.push(seg)
+  }
+
   if (stats.filesRead > 0) {
     segments.push(t("ui.sessionTurn.contextGroup.readFiles", { count: stats.filesRead }))
   }

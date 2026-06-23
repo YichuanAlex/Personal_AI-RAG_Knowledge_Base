@@ -109,6 +109,8 @@ const props = defineProps<{
   pinnedCollapsedSummary?: string
   headerDotActive?: boolean
   showHeaderSubtitleShimmer?: boolean
+  compactPhase?: import("../session/SessionDataContext").SessionCompactPhase | null
+  allPartsByMessage?: Record<string, PartType[] | undefined>
 }>()
 
 const registeredPartErrors = ref<ProcessPartErrorMap>({})
@@ -248,6 +250,8 @@ const summaryLine = computed(() =>
     userMessageCreated: props.userMessageCreated,
     useNowIfIncomplete: Boolean(props.working || props.globalWorking),
     tick: summaryTick.value,
+    compactPhase: props.compactPhase,
+    allPartsByMessage: props.allPartsByMessage,
   }),
 )
 

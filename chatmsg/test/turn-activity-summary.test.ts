@@ -245,12 +245,17 @@ describe("turnActivitySummary", () => {
       if (key === "ui.sessionTurn.process.elapsedFor" && params?.seconds) {
         return `耗时 ${params.seconds} 秒`
       }
+      if (key === "ui.sessionTurn.reasoning.thoughtFor" && params?.seconds) {
+        return `已思考 ${params.seconds} 秒`
+      }
+      if (key === "ui.sessionTurn.process.toolsFor" && params?.seconds) {
+        return `工具 ${params.seconds} 秒`
+      }
       if (key === "ui.sessionTurn.contextGroup.separator") return "、"
       return key
     }
     const summary = buildProcessCollapsedSummary(items, [msg], t)
-    expect(summary).toBe("耗时 34 秒")
-    expect(summary).not.toContain("20")
+    expect(summary).toBe("耗时 34 秒、已思考 20 秒、工具 14 秒")
   })
 
   test("computeProcessWallClockSeconds spans reasoning gaps and tool execution", () => {

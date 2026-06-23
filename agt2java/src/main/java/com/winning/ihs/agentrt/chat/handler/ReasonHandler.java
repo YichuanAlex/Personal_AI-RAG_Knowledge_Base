@@ -76,6 +76,7 @@ public class ReasonHandler {
 
         ctx.getReasoningMap().put(canonical, reasoningPart);
         ctx.getReasoningMap().put(id, reasoningPart);
+        ctx.recordFirstChunkIfNeeded("reasoning");
 
         // NOTE: 对齐 TS ReasoningHandler.handleStart — 不在此处 emit，等 handleDelta 有文本内容时再 emit
     }

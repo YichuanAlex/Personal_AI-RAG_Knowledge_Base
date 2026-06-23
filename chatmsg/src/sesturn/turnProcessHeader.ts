@@ -1,10 +1,12 @@
 import type { Part as PartType } from "../shared/sdk/client"
 import type { UiI18nKey, UiI18nParams } from "../shared/types/i18n"
+import type { SessionCompactPhase } from "../session/SessionDataContext"
+import { coerceEpochMs } from "./turnTimeUtils"
 import { isActiveReasoningPart } from "./turnProcessReasoning"
 import { isToolPartInProgress } from "./turnProcessCollapse"
 import type { ContextToolPart } from "./PartUtils"
 
-export type ProcessHeaderPhase = "awaiting" | "reasoning" | "tooling" | "continuing" | "settled"
+export type ProcessHeaderPhase = "awaiting" | "compact" | "reasoning" | "tooling" | "continuing" | "settled"
 
 export type ProcessHeaderTranslator = (key: UiI18nKey, params?: UiI18nParams) => string
 
@@ -77,8 +79,12 @@ export function resolveProcessHeaderState(input: {
   processGroups: ProcessGroupRef[]
   canCollapse: boolean
   summaryLine?: string
+  compactPhase?: SessionCompactPhase | null
+  userMessageCreated?: unknown
+  tick?: number
   t: ProcessHeaderTranslator
 }): ProcessHeaderState {
+  void input.tick
   if (!input.working) {
     const summary = input.canCollapse ? input.summaryLine : undefined
     return {
@@ -88,10 +94,24 @@ export function resolveProcessHeaderState(input: {
       headerDotActive: false,
     }
   }
+  if (input.compactPhase?.active) {
+    const started = coerceEpochMs(input.compactPhase.startedAt)
+    const seconds = started ? Math.max(1, Math.ceil((Date.now() - started) / 1000)) : 1
+    return {
+      phase: "compact",
+      subtitle: input.t("ui.sessionTurn.process.phase.compacting", { seconds }),
+      showSubtitleShimmer: true,
+      headerDotActive: true,
+    }
+  }
   if (!input.hasContent) {
+    const started = coerceEpochMs(input.userMessageCreated)
+    const seconds = started ? Math.max(1, Math.ceil((Date.now() - started) / 1000)) : undefined
     return {
       phase: "awaiting",
-      subtitle: input.t("ui.sessionTurn.process.phase.awaiting"),
+      subtitle: seconds
+        ? input.t("ui.sessionTurn.process.phase.awaitingTtft", { seconds })
+        : input.t("ui.sessionTurn.process.phase.awaiting"),
       showSubtitleShimmer: true,
       headerDotActive: true,
     }

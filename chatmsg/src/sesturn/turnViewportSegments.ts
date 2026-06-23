@@ -1,4 +1,5 @@
 import type { AssistantMessage, Part as PartType, ToolPart } from "../shared/sdk/client"
+import type { SessionCompactPhase } from "../session/SessionDataContext"
 import type { TimelineGroupEntry } from "./TimelineGroupEntriesView"
 import { isInteractBridgeTextGroup } from "./turnDeliverables"
 import { isProcessSettled } from "./turnProcessCollapse"
@@ -337,6 +338,9 @@ export function resolveProcessSegmentHeaderState(input: {
   summaryLine: string
   hasLiveReasoning: boolean
   snapshotSummaryLine?: string
+  compactPhase?: SessionCompactPhase | null
+  userMessageCreated?: unknown
+  tick?: number
   t: ProcessHeaderTranslator
 }): ProcessHeaderState {
   const lastProcessIdx = findLastProcessSegmentIndex(input.segments)
@@ -364,6 +368,9 @@ export function resolveProcessSegmentHeaderState(input: {
     processGroups: input.processGroups,
     canCollapse: input.processSettled && (!input.working || !isActiveSegment),
     summaryLine,
+    compactPhase: isActiveSegment ? input.compactPhase : null,
+    userMessageCreated: input.userMessageCreated,
+    tick: input.tick,
     t: input.t,
   })
 }

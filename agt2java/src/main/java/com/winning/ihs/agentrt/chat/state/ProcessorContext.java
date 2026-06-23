@@ -1,5 +1,6 @@
 package com.winning.ihs.agentrt.chat.state;
 
+import com.winning.ihs.agentrt.base.service.MessageService;
 import com.winning.ihs.agentrt.base.utils.Identifier;
 import com.winning.ihs.agentrt.base.utils.GlobalBus;
 import com.winning.ihs.agentrt.base.model.MessageInfo;
@@ -44,6 +45,9 @@ public class ProcessorContext {
     private int autoExecuteNudgeCount = 0; // 非 Plan 模式：todo_add 后推动自动执行的提醒次数
     private int finalReportNudgeCount = 0; // 批量执行：全部待办完成后推动输出完整报告
     private int todoExecutionNudgeCount = 0; // 单条待办执行：过早宣称全部完成时的纠正次数
+    private Long llmRequestStartedAt; // chatModel.stream 发出时刻（毫秒）
+    private MessagePart currentStepStart; // 当前 step-start part（含 TTFT 元数据）
+    private boolean firstChunkRecorded;
 
     public ProcessorContext(ChatMessage assistantMessage, String sessionID,
                             String modelId, String providerId, GlobalBus eventBus) {
@@ -98,6 +102,30 @@ public class ProcessorContext {
         reasoningMap.clear();
         snapshot = null;
         needsCompaction = false;
+        currentStepStart = null;
+        firstChunkRecorded = false;
+    }
+
+    /** 记录 LLM 首包耗时（TTFT），写入 step-start part metadata 并推送 SSE */
+    public void recordFirstChunkIfNeeded(String kind) {
+        if (firstChunkRecorded || currentStepStart == null || kind == null || kind.isBlank()) {
+            return;
+        }
+        firstChunkRecorded = true;
+        Long requestAt = currentStepStart.getStartTime();
+        if (requestAt == null) {
+            return;
+        }
+        long ttftMs = Math.max(0L, System.currentTimeMillis() - requestAt);
+        Map<String, Object> meta = currentStepStart.getMetadata();
+        Map<String, Object> nextMeta = meta != null ? new LinkedHashMap<>(meta) : new LinkedHashMap<>();
+        nextMeta.put("ttftMs", ttftMs);
+        nextMeta.put("firstChunkKind", kind);
+        currentStepStart.setMetadata(nextMeta);
+        if (MessageService.INSTANCE != null) {
+            MessageService.INSTANCE.updatePart(currentStepStart);
+        }
+        emitPartUpdated(currentStepStart, null);
     }
 
     public void setAttempt(int attempt) { this.attempt = attempt; }
@@ -112,6 +140,18 @@ public class ProcessorContext {
     public void setSnapshot(String snapshot) { this.snapshot = snapshot; }
     public void setCurrentText(MessagePart currentText) { this.currentText = currentText; }
     public void setSuspended(boolean suspended) { this.suspended = suspended; }
+
+    public void setLlmRequestStartedAt(Long llmRequestStartedAt) {
+        this.llmRequestStartedAt = llmRequestStartedAt;
+    }
+
+    public Long getLlmRequestStartedAt() { return llmRequestStartedAt; }
+
+    public void setCurrentStepStart(MessagePart currentStepStart) {
+        this.currentStepStart = currentStepStart;
+    }
+
+    public MessagePart getCurrentStepStart() { return currentStepStart; }
 
     public int incrementPlanTodoNudgeCount() { return ++planTodoNudgeCount; }
 

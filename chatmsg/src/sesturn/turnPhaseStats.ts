@@ -1,0 +1,182 @@
+import type { AssistantMessage, Part as PartType, ReasoningPart, TextPart } from "../shared/sdk/client"
+import type { SessionCompactPhase } from "../session/SessionDataContext"
+import { coerceEpochMs, computePartWallClockSeconds } from "./turnTimeUtils"
+
+export type TurnPhaseStats = {
+  /** 各 step-start 记录的最小 TTFT（秒） */
+  ttftSeconds: number
+  reasoningSeconds: number
+  toolSeconds: number
+  textSeconds: number
+  /** 本轮累计压缩耗时（秒，含 PRE/POST） */
+  compactSeconds: number
+  processSeconds: number
+}
+
+type FlatItem = { messageID: string; message: AssistantMessage; part: PartType }
+
+type PhaseStatsOptions = {
+  userMessageCreated?: unknown
+  useNowIfIncomplete?: boolean
+  tick?: number
+  compactPhase?: SessionCompactPhase | null
+  allPartsByMessage?: Record<string, PartType[] | undefined>
+}
+
+function durationSecondsFromBounds(
+  start?: number,
+  end?: number,
+  useNowIfIncomplete?: boolean,
+): number {
+  void useNowIfIncomplete
+  if (typeof start !== "number") return 0
+  const endMs = typeof end === "number" ? end : useNowIfIncomplete ? Date.now() : undefined
+  if (!endMs || endMs <= start) return 0
+  return Math.max(1, Math.ceil((endMs - start) / 1000))
+}
+
+function resolveTextDurationSeconds(
+  part: TextPart,
+  options?: { useNowIfIncomplete?: boolean },
+): number {
+  const start = coerceEpochMs(part.time?.start)
+  const end = coerceEpochMs(part.time?.end)
+  return durationSecondsFromBounds(start, end, options?.useNowIfIncomplete)
+}
+
+function resolveToolDurationSeconds(
+  part: PartType,
+  options?: { useNowIfIncomplete?: boolean },
+): number {
+  if (part.type !== "tool") return 0
+  const st = (part as { state?: { time?: { start?: unknown; end?: unknown }; status?: string } }).state
+  const start = coerceEpochMs(st?.time?.start)
+  let end = coerceEpochMs(st?.time?.end)
+  const running = st?.status === "pending" || st?.status === "running"
+  if (!end && running && options?.useNowIfIncomplete) {
+    end = Date.now()
+  }
+  return durationSecondsFromBounds(start, end, options?.useNowIfIncomplete)
+}
+
+function collectStepStartParts(
+  assistantMessages: AssistantMessage[],
+  allPartsByMessage?: Record<string, PartType[] | undefined>,
+): PartType[] {
+  const out: PartType[] = []
+  for (const msg of assistantMessages) {
+    const parts = allPartsByMessage?.[msg.id] ?? []
+    for (const part of parts) {
+      if (part.type === "step-start") out.push(part)
+    }
+  }
+  return out
+}
+
+function resolveMinTtftSeconds(stepStarts: PartType[]): number {
+  let minMs = Number.POSITIVE_INFINITY
+  for (const part of stepStarts) {
+    const raw = (part as { metadata?: { ttftMs?: unknown } }).metadata?.ttftMs
+    const ttftMs =
+      typeof raw === "number"
+        ? raw
+        : typeof raw === "string" && /^\d+$/.test(raw.trim())
+          ? Number(raw)
+          : NaN
+    if (Number.isFinite(ttftMs) && ttftMs >= 0) {
+      minMs = Math.min(minMs, ttftMs)
+    }
+  }
+  if (!Number.isFinite(minMs)) return 0
+  return Math.max(1, Math.ceil(minMs / 1000))
+}
+
+function resolveActiveCompactSeconds(
+  compactPhase: SessionCompactPhase | null | undefined,
+  options?: { useNowIfIncomplete?: boolean; tick?: number },
+): number {
+  void options?.tick
+  if (!compactPhase?.active || !compactPhase.startedAt) return 0
+  const start = coerceEpochMs(compactPhase.startedAt)
+  if (!start) return 0
+  return Math.max(1, Math.ceil((Date.now() - start) / 1000))
+}
+
+/** 汇总一轮内的分阶段耗时（思考 / 工具 / 文本 / 首帧 / 压缩） */
+export function computeTurnPhaseStats(
+  items: FlatItem[],
+  messages: AssistantMessage[],
+  options?: PhaseStatsOptions,
+): TurnPhaseStats {
+  void options?.tick
+  let reasoningSeconds = 0
+  let toolSeconds = 0
+  let textSeconds = 0
+
+  for (const { part } of items) {
+    if (part.type === "reasoning") {
+      const r = part as ReasoningPart
+      const start = coerceEpochMs(r.time?.start)
+      const end = coerceEpochMs(r.time?.end)
+      if (!end && options?.useNowIfIncomplete && start) {
+        reasoningSeconds += durationSecondsFromBounds(start, Date.now(), true)
+      } else {
+        reasoningSeconds += durationSecondsFromBounds(start, end, options?.useNowIfIncomplete)
+      }
+    }
+    if (part.type === "tool") {
+      toolSeconds += resolveToolDurationSeconds(part, options)
+    }
+    if (part.type === "text") {
+      textSeconds += resolveTextDurationSeconds(part as TextPart, options)
+    }
+  }
+
+  const stepStarts = collectStepStartParts(messages, options?.allPartsByMessage)
+  const ttftSeconds = resolveMinTtftSeconds(stepStarts)
+
+  let compactSeconds = 0
+  const compact = options?.compactPhase
+  if (compact?.active) {
+    compactSeconds = resolveActiveCompactSeconds(compact, options)
+  } else if (compact?.lastDurationMs && compact.lastDurationMs > 0) {
+    compactSeconds = Math.max(1, Math.ceil(compact.lastDurationMs / 1000))
+  }
+
+  const processSeconds = computePartWallClockSeconds(items.map((x) => ({ part: x.part })))
+
+  return {
+    ttftSeconds,
+    reasoningSeconds,
+    toolSeconds,
+    textSeconds,
+    compactSeconds,
+    processSeconds,
+  }
+}
+
+export function buildPhaseStatSegments(
+  stats: TurnPhaseStats,
+  t: (key: string, params?: Record<string, string | number>) => string,
+  options?: { includeCompact?: boolean },
+): string[] {
+  const segments: string[] = []
+  if (stats.ttftSeconds > 0) {
+    segments.push(t("ui.sessionTurn.process.ttftFor", { seconds: stats.ttftSeconds }))
+  }
+  if (stats.compactSeconds > 0 && options?.includeCompact !== false) {
+    segments.push(t("ui.sessionTurn.process.compactFor", { seconds: stats.compactSeconds }))
+  }
+  if (stats.reasoningSeconds > 0) {
+    segments.push(t("ui.sessionTurn.reasoning.thoughtFor", { seconds: stats.reasoningSeconds }))
+  }
+  if (stats.toolSeconds > 0) {
+    segments.push(t("ui.sessionTurn.process.toolsFor", { seconds: stats.toolSeconds }))
+  }
+  if (stats.textSeconds > 0) {
+    segments.push(t("ui.sessionTurn.process.textFor", { seconds: stats.textSeconds }))
+  }
+  return segments
+}
+
+export { resolveToolDurationSeconds, resolveTextDurationSeconds }

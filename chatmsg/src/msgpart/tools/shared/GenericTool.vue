@@ -9,6 +9,7 @@
     :error-message="props.errorMessage"
     :status="props.status"
     :output="props.output"
+    :duration-seconds="props.durationSeconds"
     :trigger="{
       title: displayTitle,
       subtitle: subtitle,
@@ -34,6 +35,7 @@ const props = withDefaults(
     forceOpen?: boolean
     locked?: boolean
     defaultOpen?: boolean
+    durationSeconds?: number
   }>(),
   {
     input: () => ({}),

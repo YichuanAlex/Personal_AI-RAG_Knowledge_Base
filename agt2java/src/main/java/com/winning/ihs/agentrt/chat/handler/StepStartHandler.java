@@ -4,6 +4,7 @@ import com.winning.ihs.agentrt.base.model.MessagePart;
 import com.winning.ihs.agentrt.base.service.MessageService;
 import com.winning.ihs.agentrt.base.utils.Identifier;
 import com.winning.ihs.agentrt.chat.state.ProcessorContext;
+import com.winning.ihs.agentrt.msg.core.MsgPartType;
 
 
 /**
@@ -18,13 +19,17 @@ public class StepStartHandler {
      * Mirrors TS StepHandler.handleStartStep(ctx).
      */
     public static void handleStartStep(ProcessorContext ctx) {
-        // 与现有 Java 链路保持一致：step-start 只负责写入与推送，不改变 assistant parts
-        MessagePart stepStartPart = MessagePart.stepStartPart(
-                Identifier.ascending("part"),
-                ctx.getAssistantMessage().getInfo().getSessionId(),
-                ctx.getAssistantMessage().getInfo().getId(),
-                null
-        );
+        long requestAt = ctx.getLlmRequestStartedAt() != null
+                ? ctx.getLlmRequestStartedAt()
+                : System.currentTimeMillis();
+        MessagePart stepStartPart = MessagePart.builder()
+                .type(MsgPartType.STEP_START)
+                .id(Identifier.ascending("part"))
+                .sessionID(ctx.getAssistantMessage().getInfo().getSessionId())
+                .messageID(ctx.getAssistantMessage().getInfo().getId())
+                .startTime(requestAt)
+                .build();
+        ctx.setCurrentStepStart(stepStartPart);
         persistPart(stepStartPart);
         ctx.emitPartUpdated(stepStartPart, null);
     }

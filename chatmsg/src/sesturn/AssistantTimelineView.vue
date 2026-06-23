@@ -28,6 +28,8 @@
           :pinned-collapsed-summary="turnProcessSnapshot?.summaryLine"
           :header-dot-active="processSegmentHeaderState(seg, segIdx).headerDotActive"
           :show-header-subtitle-shimmer="processSegmentHeaderState(seg, segIdx).showSubtitleShimmer"
+          :compact-phase="sessionCompactPhase"
+          :all-parts-by-message="data.store.part"
         >
           <template
             v-for="(entry, idx) in segmentProcessDisplayEntries(seg)"
@@ -294,6 +296,12 @@ const t = (k: string, params?: Record<string, string | number>) => lang.t(k, par
 
 const timelineUx = computed(() => timelineUxFromConfig(sync.data.config))
 const sessionID = computed(() => props.assistantMessages[0]?.sessionID ?? "")
+
+const sessionCompactPhase = computed(() => {
+  const sid = sessionID.value
+  if (!sid) return null
+  return data.store.session_compact?.[sid] ?? null
+})
 
 const resolvedUserMessageCreated = computed(() => {
   const direct = coerceEpochMs(props.userMessageCreated)
@@ -844,6 +852,8 @@ function processSegmentHeaderState(
     userMessageCreated: resolvedUserMessageCreated.value,
     useNowIfIncomplete: processSegmentViewportWorking(seg, segIdx),
     tick: durationTick.value,
+    compactPhase: sessionCompactPhase.value,
+    allPartsByMessage: data.store.part,
   })
   const segmentPartIds = new Set(flat.map((x) => x.part.id))
   const hasLiveReasoning = flatItems.value.some(
@@ -860,6 +870,9 @@ function processSegmentHeaderState(
     summaryLine: summaryFromLive,
     hasLiveReasoning,
     snapshotSummaryLine: turnProcessSnapshot.value?.summaryLine,
+    compactPhase: sessionCompactPhase.value,
+    userMessageCreated: resolvedUserMessageCreated.value,
+    tick: durationTick.value,
     t,
   })
 }
