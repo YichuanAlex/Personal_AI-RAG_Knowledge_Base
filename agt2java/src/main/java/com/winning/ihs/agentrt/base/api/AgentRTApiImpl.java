@@ -1,4 +1,4 @@
-package com.winning.ihs.agentrt.chat.api;
+package com.winning.ihs.agentrt.base.api;
 
 import com.winning.ihs.agentrt.base.utils.Bus;
 import com.winning.ihs.agentrt.base.utils.GlobalBus;

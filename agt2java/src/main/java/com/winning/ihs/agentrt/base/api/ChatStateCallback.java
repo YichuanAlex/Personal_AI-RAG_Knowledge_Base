@@ -1,4 +1,4 @@
-package com.winning.ihs.agentrt.chat.api;
+package com.winning.ihs.agentrt.base.api;
 
 /**
  * Chat 状态回调接口 — 宿主应用实现此接口，通过 {@link AgentRTApi#registerCallback} 注册，
