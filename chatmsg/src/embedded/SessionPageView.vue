@@ -387,28 +387,35 @@ function syncOrchestratorState(state: string) {
 }
 
 // ===== SSE + Transport =====
+function runPromptStopSideEffects(sessionId: string) {
+  const dir = props.directory
+  if (sessionId && sessionId !== pendingSessionKey()) {
+    void fetchSessionTodos(sessionId, dir)
+      .then((todos) => {
+        setPersistedSessionTodos(sessionId, todos)
+      })
+      .catch(() => {})
+  }
+  getTodoDock()?.fetchOrchestratorStatus?.()
+}
+
 const sse = useSessionSSE({
   directory: () => props.directory,
   store,
+  promptSubmitHandler: deps.promptSubmitHandler,
   sessionId: () => {
     const id = params.id ?? ""
     return id === pendingSessionKey() ? "" : id
   },
-  onSessionIdle: () => {
-    const sid = params.id ?? ""
-    const dir = props.directory
-    if (sid && sid !== pendingSessionKey()) {
-      void fetchSessionTodos(sid, dir)
-        .then((todos) => {
-          // 仅更新 DB 缓存供 reconcile；store.todo 由 SSE todo.updated 维护
-          setPersistedSessionTodos(sid, todos)
-        })
-        .catch(() => {})
+  onPromptStop: (info) => {
+    runPromptStopSideEffects(info.sessionId)
+    if (info.reason === "round-end" && props.onPromptStop) {
+      props.onPromptStop({ sessionId: info.sessionId })
     }
-    deps.promptSubmitHandler.onSessionIdle()
-    getTodoDock()?.fetchOrchestratorStatus?.()
-    if (props.onSessionIdle) {
-      props.onSessionIdle({ sessionId: sid })
+  },
+  onPromptStart: (info) => {
+    if (props.onPromptStart) {
+      props.onPromptStart(info)
     }
   },
   suppressSessionBusy: () => deps.promptSubmitHandler.shouldSuppressSessionBusy(),

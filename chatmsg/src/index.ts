@@ -1,6 +1,6 @@
 // Vue 组件
 export { default as SessionPageView } from "./embedded/SessionPageView.vue"
-export type { SessionPageViewProps } from "./embedded/SessionPageView.types"
+export type { SessionPageViewProps, PromptLifecycleInfo } from "./embedded/SessionPageView.types"
 export { MDT_EMBED_PENDING_SESSION_ID } from "./embedded/SessionPageView.types"
 export type {
   RestAuthBootstrap,

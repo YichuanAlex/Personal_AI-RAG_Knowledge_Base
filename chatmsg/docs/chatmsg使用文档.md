@@ -1,9 +1,9 @@
 # agentrt-chat 使用文档
 
 > **npm 包名**：`agentrt-chat`  
-> **当前版本**：`0.1.1`  
+> **当前版本**：`0.5.2`  
 > **适用对象**：在 Vue 3 应用中嵌入 AgentRT 会话 UI 的前端开发者  
-> **更新日期**：2026-06-15
+> **更新日期**：2026-06-23
 
 ---
 
@@ -18,14 +18,20 @@
 - [5. 自定义底部工具栏](#5-自定义底部工具栏)
   - [5.4 技能 / 连接器 / 数据源选择器](#54-技能--连接器--数据源选择器)
 - [6. 内联触发器（`/` 命令、`@` 提及）](#6-内联触发器-命令-提及)
-- [7. 发送前钩子](#7-发送前钩子)
-- [8. 会话生命周期回调](#8-会话生命周期回调)
-- [9. 自定义欢迎页](#9-自定义欢迎页)
-- [10. 独立使用 PromptArea](#10-独立使用-promptarea)
+- [7. 生命周期与钩子（总览）](#7-生命周期与钩子总览)
+  - [7.1 时间线与组件对照](#71-时间线与组件对照)
+  - [7.2 SessionPageView — 发送前](#72-sessionpageview--发送前)
+  - [7.3 SessionPageView — prompt 轮次](#73-sessionpageview--prompt-轮次)
+  - [7.4 SessionPageView — 会话创建 / bootstrap / 程序化发送](#74-sessionpageview--会话创建--bootstrap--程序化发送)
+  - [7.5 SessionPageView — 认证 / 错误 / Events](#75-sessionpageview--认证--错误--events)
+  - [7.6 PromptArea.View — UI 层钩子](#76-promptareaview--ui-层钩子)
+- [8. 自定义欢迎页](#8-自定义欢迎页)
+- [9. 独立使用 PromptArea](#9-独立使用-promptarea)
 
 ### API 参考
 
 - [SessionPageView Props](#apiref-sessionpageview-props)
+- [生命周期钩子速查表](#apiref-生命周期钩子速查表)
 - [SessionPageView Events](#apiref-sessionpageview-events)
 - [PromptArea.View Props](#apiref-promptareaview-props)
 - [PromptArea.View Slots](#apiref-promptareaview-slots)
@@ -76,7 +82,7 @@
 本包发布在**公司内部 npm 私服**。推荐用 [nrm](https://github.com/Pana/nrm) 管理源。
 
 ```bash
-npm i agentrt-chat@0.1.1 --registry http://172.16.9.57:8081/repository/npm-group/
+npm i agentrt-chat@0.5.2 --registry http://172.16.9.57:8081/repository/npm-group/
 ```
 
 **peer 依赖**：`vue@^3.5`
@@ -629,42 +635,142 @@ const inlineTriggers: InlineTriggerSpec[] = [
 
 ---
 
-## 7. 发送前钩子
+## 7. 生命周期与钩子（总览）
 
-四个钩子支持在发送消息前对文本进行序列化、改写、拦截或跳过停止：
+宿主接入时最容易混淆的是：**同一语义在不同组件层有不同名字**。本章把所有钩子集中说明，并标明所属组件。
 
-```ts
-serializePromptForSubmit?: (inputEl: HTMLDivElement) => string
-transformBeforeSubmit?: (rawText: string) => string | Promise<string>
-preparePromptSubmit?: (text: string) => Promise<boolean | void>
-skipPromptAbort?: () => boolean
+> **选型建议**
+>
+> - 嵌入完整会话页 → 只用 **`SessionPageView` props / events**
+> - 只复用输入框 → 用 **`PromptArea.View` props**，发消息 / SSE / 流式结束需**自行实现**
+> - `PromptArea.onSubmit` **不是** `SessionPageView.onPromptStart`：前者是「用户点了发送按钮」，后者是「后端 `prompt.start` / Agent 开始推理」
+
+### 7.1 时间线与组件对照
+
+一轮用户提问从点击发送到 Agent 结束，典型顺序如下（`SessionPageView` 内部路径）：
+
+```
+用户点击发送 / Enter
+  → [PromptArea] onSubmit（UI 事件，无 sessionId）
+  → serializePromptForSubmit → transformBeforeSubmit → preparePromptSubmit
+  → POST prompt_async（乐观 busy）
+  → SSE session.status busy
+  → SSE prompt.start（或 session.status busy）
+  → onPromptStart({ sessionId })          ← 宿主：Agent 已接管 prompt
+  → … 流式吐字 / 工具调用 …
+  → SSE session.status idle + prompt.complete（库内合并去重）
+  → onPromptStop({ sessionId })           ← 宿主：一轮结束
 ```
 
-**执行顺序：**
+用户点击「停止」时：
 
-1. `serializePromptForSubmit` — 将 DOM 转为纯文本（如 chip → `@patient:123`）
-2. `transformBeforeSubmit` — 改写文本，**结果作为实际 user 正文**
-3. `preparePromptSubmit` — 异步逻辑，**返回 `false` 则取消发送**
-4. 发起请求（含乐观更新、思考态、SSE）
+```
+[PromptArea] onAbort（UI 事件）
+  → onSessionAbort({ sessionId })         ← 宿主：同步阻断 auto-flow（abort HTTP 之前）
+  → POST abort
+  → … 随后仍会 onPromptStop 一次 …
+```
 
-典型场景：`prepare` 里做路由跳转并 `return false`；到目标页后再通过 `onPromptSubmitReady` 补发。
+#### 组件对照表
+
+| 阶段 | SessionPageView（宿主 props / events） | PromptArea.View（独立输入区） | 说明 |
+|------|----------------------------------------|-------------------------------|------|
+| 发送前序列化 / 改写 | `serializePromptForSubmit`、`transformBeforeSubmit` | —（自行读 DOM） | 仅 SessionPageView |
+| 发送前拦截 | `preparePromptSubmit` | — | 返回 `false` 取消发送 |
+| 用户点击发送 | —（内部接 PromptArea） | `onSubmit` | **UI 事件**，无 `sessionId` |
+| 用户点击停止 | `onSessionAbort` | `onAbort` | SessionPageView 带 `sessionId` |
+| 跳过停止 API | `skipPromptAbort` | — | — |
+| Agent 开始推理 | `onPromptStart` | — | SSE `prompt.start` 或 `session.status → busy` |
+| 一轮 prompt 结束 | `onPromptStop` | — | 替代旧版 `onSessionIdle` |
+| 会话首次创建 | `onSessionCreated` | — | 首条消息建会话后 |
+| 外部首条文案 | `bootstrapPromptText` + `@bootstrap-prompt-consumed` | — | — |
+| 程序化发送 | `onPromptSubmitReady` | — | 暴露 `submitText` |
+| REST 登录失效 | `onRestAuthRequired` | — | — |
+| 全局错误 | `onError` | — | 含 `prompt_error` |
+| 发送/停止按钮态 | —（内部 `sending` + SSE busy） | `sending` prop | 由宿主传入 |
+| 权限弹窗决策 | — | `request`、`responding`、`onDecide` | 工具权限 |
+| 内联 `/` 直接提交 | —（SessionPageView 内建） | `onInlineSubmitPrompt` | — |
+| 数据源切换提示 | — | `onDatasourceSwitchNotice` | — |
+| 快捷按钮 | `@shortcut-click` | — | Event |
+
+#### 类型
+
+```ts
+import type { PromptLifecycleInfo } from 'agentrt-chat'
+
+interface PromptLifecycleInfo {
+  sessionId: string
+}
+```
 
 ---
 
-## 8. 会话生命周期回调
+### 7.2 SessionPageView — 发送前
 
-宿主可通过以下回调感知会话运行状态，常用于 **auto-flow 编排**、**右侧面板刷新**、**数字分身** 等场景。
+在用户点击发送之后、HTTP 发出之前执行，**不会**收到 `onPromptStart`（那时 Agent 尚未吐字）。
 
-### 8.1 `onSessionAbort` — 用户停止生成
+| 属性 | 类型 | 说明 |
+|------|------|------|
+| `serializePromptForSubmit` | `(el: HTMLDivElement) => string` | DOM → 纯文本（如 chip → `@patient:123`） |
+| `transformBeforeSubmit` | `(text: string) => string \| Promise<string>` | 改写正文 |
+| `preparePromptSubmit` | `(text: string) => Promise<boolean \| void>` | 异步前置；**`false` 取消发送** |
+| `skipPromptAbort` | `() => boolean` | 返回 `true` 时不调 abort API |
 
-用户点击输入区「停止」且 abort API 成功后触发。应在回调内**同步**阻断宿主侧的自动续发逻辑（如 auto-flow 编排器），避免停止后仍继续发下一条 prompt。
+**执行顺序：**
+
+1. `serializePromptForSubmit`
+2. `transformBeforeSubmit`
+3. `preparePromptSubmit`
+4. 发起 `prompt_async`（含乐观更新）
+
+典型场景：`preparePromptSubmit` 里先路由跳转并 `return false`；到目标页后用 `onPromptSubmitReady` 的 `submitText` 补发。
+
+---
+
+### 7.3 SessionPageView — prompt 轮次
+
+宿主感知 **Agent 一轮执行** 的核心回调（MDT 右侧面板刷新、auto-flow 编排等）。
+
+#### `onPromptStart` — Agent 开始推理
+
+- **触发时机**：当前轮内，SSE 收到后端 **`prompt.start`**（Agent 接管 prompt）；若未收到则用 **`session.status → busy`** 兜底
+- **不是**：用户点击发送、或首条 text 流式输出（比吐字更早）
+- **频率**：每轮最多 **1 次**；`onPromptStop` 后下一轮 busy 重置
+
+```vue
+<SessionPageView
+  :directory="directory"
+  :session-id="sessionId"
+  :on-prompt-start="({ sessionId }) => showStreamingIndicator(sessionId)"
+/>
+```
+
+#### `onPromptStop` — 一轮 prompt 结束
+
+- **触发时机**：SSE 合并信号 `session.status → idle`、`prompt.complete`、`prompt_error` 经**去重**后，每轮通知宿主 **1 次**
+- **替代**：旧版 `onSessionIdle`（已移除；旧版因同一 flush 内多路 idle 信号会连调 3 次）
+- **内部**：`useSessionSSE` 在 idle 时注入 `promptSubmitHandler.onSessionIdle()` 重置 sending；todo / dock 等副作用走同一 `onPromptStop` 通道，其中 `reason: 'rehydrate'`（SSE 重连）**不会**转发给宿主 prop
+- **不触发**：SSE 重连 rehydrate 时宿主 `onPromptStop` prop（仅内部 sending 重置 + todo 同步）
+
+适用：刷新右侧洞察、auto-flow 在 agent 一轮结束后推进、同步业务库状态。
+
+```vue
+<SessionPageView
+  :directory="directory"
+  :session-id="sessionId"
+  :on-prompt-stop="({ sessionId }) => refreshSidePanel(sessionId)"
+/>
+```
+
+#### `onSessionAbort` — 用户停止生成
+
+- **触发时机**：用户点击输入区「停止」时，在 abort HTTP **之前** **同步**触发
+- **用途**：立即阻断宿主侧 auto-flow 续发，避免 stop 后仍发下一条 prompt
 
 ```vue
 <script setup>
-import { SessionPageView } from 'agentrt-chat'
-
 function onSessionAbort({ sessionId }) {
-  // 例如：orchestrator.onUserAbortSession(sessionId)
+  orchestrator.onUserAbortSession(sessionId)
 }
 </script>
 
@@ -677,39 +783,78 @@ function onSessionAbort({ sessionId }) {
 </template>
 ```
 
-> 回调在 abort HTTP **之前**同步触发，确保 auto-flow 能立即感知中断。
-
-### 8.2 `onSessionIdle` — 会话进入 idle
-
-SSE 推送 `session.status → idle` 时触发（在内部 `PromptSubmitHandler.onSessionIdle()` 之后）。适用于：
-
-- MDT 工作台刷新右侧洞察面板
-- auto-flow 编排器在 agent 一轮结束后推进下一步
-- 解除发送按钮的 busy 态（组件内部已处理，宿主主要做业务联动）
+#### 组合示例（MDT 工作台）
 
 ```vue
 <SessionPageView
   :directory="directory"
   :session-id="sessionId"
-  :on-session-idle="({ sessionId }) => refreshSidePanel(sessionId)"
-/>
-```
-
-### 8.3 `userId` — 数字分身用户标识
-
-传入当前用户 ID，写入请求头 `X-Agentrt-User-Id`，用于数字分身、个人查询库等能力。未传时组件会尝试从环境变量 `VITE_AGENTRT_USER_ID` 读取。
-
-```vue
-<SessionPageView
-  :directory="directory"
-  :session-id="sessionId"
-  :user-id="currentUserId"
+  :on-prompt-start="onPromptStart"
+  :on-prompt-stop="onPromptStop"
+  :on-session-abort="onSessionAbort"
 />
 ```
 
 ---
 
-## 9. 自定义欢迎页
+### 7.4 SessionPageView — 会话创建 / bootstrap / 程序化发送
+
+| 属性 / 事件 | 触发时机 |
+|-------------|----------|
+| `onSessionCreated(sessionId)` | 会话 id 首次落库（含 `embedFirstTurnCreateSession` 首轮创建） |
+| `bootstrapPromptText` + `bootstrapPromptFiles` | 挂载后自动提交首条（须占位会话 + `embedFirstTurnCreateSession`） |
+| `@bootstrap-prompt-consumed` | 上述首条已提交，宿主应清空 bootstrap 状态 |
+| `onPromptSubmitReady(api)` | 挂载后暴露 `{ submitText, getSessionId }`；卸载时若返回函数则调用 |
+
+```ts
+onPromptSubmitReady?: (api: {
+  submitText: (text: string) => void | Promise<void>
+  getSessionId: () => string | undefined
+}) => void | (() => void)
+```
+
+> 不要直连 `prompt_async`。须通过 `submitText` 才能正确获得乐观更新、思考态与 SSE 流。
+
+---
+
+### 7.5 SessionPageView — 认证 / 错误 / Events
+
+| 属性 / 事件 | 说明 |
+|-------------|------|
+| `onRestAuthRequired` | session REST 登录失效且无法自动注入时 |
+| `onError` | 全局错误（含 SSE `prompt_error` 触发的 toast） |
+| `@shortcut-click` | 快捷按钮点击（内联命令直接提交时也会触发） |
+
+**连接参数（非生命周期，但常与此章一起配置）：**
+
+| 属性 | 说明 |
+|------|------|
+| `userId` | 写入 `X-Agentrt-User-Id`，用于数字分身等；未传时读 `VITE_AGENTRT_USER_ID` |
+
+---
+
+### 7.6 PromptArea.View — UI 层钩子
+
+独立使用 `PromptArea.View` 时，**没有** `onPromptStart` / `onPromptStop`：消息区与 SSE 由业务方负责，须自行在 SSE 里实现类似语义。
+
+| 属性 | 类型 | 说明 |
+|------|------|------|
+| `onSubmit` | `() => void` | 用户点发送或 Enter；**无参数**，须通过 `inputRef` 读 `innerText` |
+| `onAbort` | `() => void` | 用户点停止（须 `sending === true`） |
+| `sending` | `boolean` | 是否显示为停止钮；由**宿主**根据自家 busy 态传入 |
+| `responding` | `boolean` | 权限弹窗决策中，禁用按钮 |
+| `onDecide` | `("once" \| "always" \| "reject") => void` | 权限请求结果 |
+| `onInlineSubmitPrompt` | `(payload) => void` | 内联触发器返回 `{ submitPrompt }` 时 |
+| `onDatasourceSwitchNotice` | `(notice: string) => void` | 切换数据源后的系统提示 |
+| `onAddPromptFiles` / `onRemovePromptFile` | — | 附件增删 |
+| `onPickerSelectAgent` / `onPickerSelectModel` | — | 选择器变更 |
+| `onReasoningDisplayChange` | `(mode) => void` | 推理展示 layout 切换 |
+
+`SessionPageView` 内部将 `SessionMainColumn` 的 `submitPrompt` / `abortSession` 接到上述 UI 事件，再经 `PageHandlers` → `PromptSubmitHandler` → SSE，最终才触发 §7.3 的宿主回调。
+
+---
+
+## 8. 自定义欢迎页
 
 不传 `sessionId` 时默认展示内置欢迎页。可通过以下属性完全替换：
 
@@ -740,9 +885,9 @@ async function handleWelcomeSubmit(text) {
 
 ---
 
-## 10. 独立使用 PromptArea
+## 9. 独立使用 PromptArea
 
-只复用底部输入框；消息列表、SSE、发消息 API 需自行实现。
+只复用底部输入框；消息列表、SSE、发消息 API 需自行实现。**生命周期钩子见 [第 7.6 节](#76-promptareaview--ui-层钩子)**，不要与 `SessionPageView` 的 `onPromptStart` / `onPromptStop` 混用。
 
 ```js
 import { PromptArea } from 'agentrt-chat'
@@ -793,7 +938,7 @@ function onSubmit() {
 
 `onSubmit` 没有参数，需通过 `input-ref` 自行读取 `innerText`。
 
-按需扩展能力：
+按需扩展能力（UI 层，非 SessionPageView 宿主生命周期）：
 
 | 需求 | 相关属性 |
 |------|----------|
@@ -888,19 +1033,63 @@ function onSubmit() {
 | `bootstrapPromptFiles` | `File[]` | — | 配套附件 |
 | `systemPrompt` | `string` | — | 注入 `prompt_async` 的 `system` 字段 |
 
-### 钩子
+### 钩子（发送前 + 生命周期）
 
 | 属性 | 类型 | 默认值 | 说明 |
 |------|------|--------|------|
-| `serializePromptForSubmit` | `(el: HTMLDivElement) => string` | — | DOM 序列化为提交文本 |
-| `transformBeforeSubmit` | `(text: string) => string \| Promise<string>` | — | 发送前改写 |
-| `preparePromptSubmit` | `(text: string) => Promise<boolean \| void>` | — | 发送前拦截；`false` 取消 |
-| `skipPromptAbort` | `() => boolean` | — | `true` 时跳过停止生成 |
-| `onSessionAbort` | `(info: { sessionId: string }) => void` | — | 用户停止生成且 abort 成功后回调 |
-| `onSessionIdle` | `(info: { sessionId: string }) => void` | — | SSE 会话进入 idle 后回调 |
-| `onPromptSubmitReady` | 见签名 | — | 程序化发送 API |
-| `onSessionCreated` | `(id: string) => void` | — | 会话创建成功回调 |
-| `onError` | `(msg: string) => void` | — | 全局错误回调 |
+| `serializePromptForSubmit` | `(el: HTMLDivElement) => string` | — | 发送前：DOM 序列化 |
+| `transformBeforeSubmit` | `(text: string) => string \| Promise<string>` | — | 发送前：改写正文 |
+| `preparePromptSubmit` | `(text: string) => Promise<boolean \| void>` | — | 发送前：拦截；`false` 取消 |
+| `skipPromptAbort` | `() => boolean` | — | `true` 时跳过 abort API |
+| `onPromptStart` | `(info: PromptLifecycleInfo) => void` | — | Agent 开始推理（`prompt.start` / busy） |
+| `onPromptStop` | `(info: PromptLifecycleInfo) => void` | — | 一轮 prompt 结束（idle 信号去重后） |
+| `onSessionAbort` | `(info: PromptLifecycleInfo) => void` | — | 用户点停止；**abort HTTP 之前**同步触发 |
+| `onSessionCreated` | `(id: string) => void` | — | 会话首次创建成功 |
+| `onPromptSubmitReady` | 见 [§7.4](#74-sessionpageview--会话创建--bootstrap--程序化发送) | — | 程序化 `submitText` |
+| `onRestAuthRequired` | `(info: RestAuthRequiredInfo) => void` | — | REST 登录需宿主刷新 |
+| `onError` | `(msg: string) => void` | — | 全局错误 |
+
+## APIref: 生命周期钩子速查表
+
+按组件分列，便于与 [第 7 章](#7-生命周期与钩子总览) 对照。
+
+### SessionPageView — props
+
+| 钩子 | 阶段 | 参数 |
+|------|------|------|
+| `serializePromptForSubmit` | 发送前 | `HTMLDivElement` |
+| `transformBeforeSubmit` | 发送前 | `rawText: string` |
+| `preparePromptSubmit` | 发送前 | `text: string` → `false` 取消 |
+| `skipPromptAbort` | 停止 | `() => boolean` |
+| `onPromptStart` | 推理开始 | `{ sessionId }` |
+| `onPromptStop` | 一轮结束 | `{ sessionId }` |
+| `onSessionAbort` | 用户停止 | `{ sessionId }` |
+| `onSessionCreated` | 建会话 | `sessionId: string` |
+| `onPromptSubmitReady` | 挂载 | `{ submitText, getSessionId }` |
+| `onRestAuthRequired` | 认证 | `RestAuthRequiredInfo` |
+| `onError` | 错误 | `error: string` |
+
+### SessionPageView — events
+
+| 事件 | 阶段 | 参数 |
+|------|------|------|
+| `shortcutClick` | 快捷操作 | `ShortcutItem` |
+| `bootstrapPromptConsumed` | bootstrap 已提交 | — |
+
+### PromptArea.View — props（UI 层）
+
+| 钩子 | 阶段 | 参数 |
+|------|------|------|
+| `onSubmit` | 用户点发送 | —（读 `inputRef`） |
+| `onAbort` | 用户点停止 | — |
+| `onDecide` | 权限弹窗 | `"once" \| "always" \| "reject"` |
+| `onInlineSubmitPrompt` | 内联直接提交 | `InlineTriggerSubmitResult` |
+| `onDatasourceSwitchNotice` | 切换数据源 | `notice: string` |
+| `onAddPromptFiles` / `onRemovePromptFile` | 附件 | `FileList` / `id` |
+| `onPickerSelectAgent` / `onPickerSelectModel` | 选择器 | 见类型定义 |
+| `onReasoningDisplayChange` | 推理 layout | `ReasoningDisplay` |
+
+> `PromptArea` 的 `sending`、`responding` 为**状态 props**，不是回调。
 
 ## APIref: SessionPageView Events
 
@@ -910,6 +1099,8 @@ function onSubmit() {
 | `bootstrapPromptConsumed` | — | 首条文案已提交，宿主应清空 `bootstrapPromptText` |
 
 ## APIref: PromptArea.View Props
+
+> 生命周期语义见 [§7.6 PromptArea.View — UI 层钩子](#76-promptareaview--ui-层钩子)。下表为完整 props 速查。
 
 | 属性 | 类型 | 默认值 | 说明 |
 |------|------|--------|------|
@@ -964,7 +1155,15 @@ function onSubmit() {
 
 ## APIref: 类型速查
 
-### ShortcutItem
+### PromptLifecycleInfo
+
+```ts
+interface PromptLifecycleInfo {
+  sessionId: string
+}
+```
+
+用于 `onPromptStart`、`onPromptStop`、`onSessionAbort`。
 
 ```ts
 interface ShortcutItem {
@@ -1100,12 +1299,14 @@ import {
   resolveQueryFileContent,
   ZhDictionary,
 } from 'agentrt-chat'
+// PromptLifecycleInfo 等为 type-only，见下方 import type
 ```
 
 ```ts
 import type {
   SessionPageViewProps,
   PromptAreaProps,
+  PromptLifecycleInfo,
   InlineTriggerSpec,
   InlineTriggerContext,
   InlinePopupSlotProps,
@@ -1135,6 +1336,7 @@ import type {
 | `PageState` | 类 | 会话页状态（深度组装用） |
 | `PageSingletons` | 类 | 会话页单例容器（深度组装用） |
 | `SessionPageViewProps` | 类型 | `SessionPageView` props |
+| `PromptLifecycleInfo` | 类型 | `{ sessionId }` 生命周期回调入参 |
 | `PromptAreaProps` | 类型 | `PromptArea.View` props |
 | `InlineTriggerSpec` | 类型 | 触发器声明 |
 | `InlineTriggerContext` | 类型 | 触发上下文 |
@@ -1171,15 +1373,15 @@ import type {
 
 | 功能 | 说明 | 宿主接入点 |
 |------|------|-----------|
-| **底部技能/连接器/数据源** | 输入栏可选扩展选择器，默认隐藏 | `showSkillPicker`、`showConnectorPicker`、`showDatasourcePicker` |
-| **会话中止回调** | 用户点击停止后同步通知宿主 | `onSessionAbort` |
-| **会话 idle 回调** | SSE 会话结束一轮执行后通知宿主 | `onSessionIdle` |
-| **数字分身 userId** | 请求头携带当前用户 ID | `userId` prop 或 `VITE_AGENTRT_USER_ID` |
+| **`onPromptStart` / `onPromptStop`** | start=Agent 开始推理（`prompt.start`）；stop=一轮结束且 **去重** | `:on-prompt-start`、`:on-prompt-stop` |
+| **底部技能/连接器/数据源** | 输入栏可选扩展选择器，默认隐藏 | `showSkillPicker` 等 |
+| **会话中止回调** | 用户点击停止后**同步**通知宿主（abort 之前） | `onSessionAbort` |
+| **数字分身 userId** | 请求头携带当前用户 ID | `userId` 或 `VITE_AGENTRT_USER_ID` |
 | **bootstrap 附件** | 外部带入首条消息时可附带本地文件 | `bootstrapPromptFiles` |
-| **工具错误态** | 工具调用失败时卡片高亮并悬浮显示错误详情 | 内置 UI，无需宿主配置 |
-| **表格/工具区滚动** | Markdown 表格、工具输出等区域支持内部滚动，不抢占会话主滚动 | 内置 `data-scrollable`，无需宿主配置 |
-| **A2UI 表单工具** | interact 包重命名为 a2ui，表单错误处理与数据传递优化 | 后端/工具侧，宿主无额外配置 |
-| **库打包优化** | peer 依赖外部化，dist 体积更小 | 宿主需自行安装 peer 依赖（`vue` 等） |
+| **工具错误态 / 滚动 / A2UI** | 内置 UI 优化 | 无需宿主配置 |
+| **库打包优化** | peer 依赖外部化 | 宿主需安装 `vue` 等 peer |
+
+> **迁移**：`onSessionIdle` 已移除，请改为 `:on-prompt-stop`，签名仍为 `{ sessionId }`。若需在 Agent **开始输出**时联动，新增 `:on-prompt-start`。
 
 > **包名说明**：自 `f6f46fa` 起，本仓库 npm 包由 **`agentrt-chatmsg-java`** 统一重命名为 **`agentrt-chat`**，CSS 路径为 `agentrt-chat/dist/agentrt-chat.css`。`ihs_agentrt` 分支仍保留旧包名 `agentrt-chatmsg`，两者 API 基本一致，迁移时须同步更新 `package.json` 依赖与样式 import。
 
@@ -1207,7 +1409,7 @@ import type {
 
 ### C.6 想要完全自定义欢迎页
 
-使用 `newSessionView` + `welcomeSubmit`，见 [第 9 章](#9-自定义欢迎页)。
+使用 `newSessionView` + `welcomeSubmit`，见 [第 8 章](#8-自定义欢迎页)。
 
 ### C.7 模型/智能体列表为空
 
@@ -1215,11 +1417,19 @@ import type {
 
 ### C.8 auto-flow 停止后仍继续发消息
 
-确认已绑定 `:on-session-abort`，在回调内同步取消编排器状态，见 [第 8.1 节](#81-onsessionabort--用户停止生成)。
+确认已绑定 `:on-session-abort`，在回调内**同步**取消编排器，见 [§7.3 SessionPageView — prompt 轮次](#73-sessionpageview--prompt-轮次)。
 
-### C.9 右侧面板/agent 执行完成后未刷新
+### C.9 右侧面板 / agent 执行完成后未刷新
 
-确认已绑定 `:on-session-idle`，在 idle 回调中刷新业务数据，见 [第 8.2 节](#82-onsessionidle--会话进入-idle)。
+确认已绑定 `:on-prompt-stop`（非旧版 `on-session-idle`），在回调中刷新业务数据，见 [§7.3 SessionPageView — prompt 轮次](#73-sessionpageview--prompt-轮次)。
+
+### C.10 `onPromptStop` 被调用多次
+
+`0.5.2+` 已在 SSE 层对 `session.status idle`、`prompt.complete`、`prompt_error` 合并去重，**每轮应只触发 1 次**。若仍异常，请确认使用的是新版 `agentrt-chat` 且未同时监听已废弃的 `onSessionIdle`。
+
+### C.11 想在「点击发送」时就刷新 UI
+
+`onPromptStart` 在 **Agent 开始推理**（`prompt.start`）时触发，不是点击发送、也不是首字输出。发送前请用 `preparePromptSubmit`；点击发送的 UI 事件仅在独立 `PromptArea.View` 的 `onSubmit` 中可得。
 
 ---
 
