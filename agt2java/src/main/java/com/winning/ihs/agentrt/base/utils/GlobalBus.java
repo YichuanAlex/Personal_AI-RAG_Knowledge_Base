@@ -157,10 +157,40 @@ public class GlobalBus {
     }
 
     /**
-     * 广播事件到所有 SSE emitter — 对齐 SseEventBus.broadcast。
+     * 广播事件到所有 SSE emitter + 进程内静态监听器。
+     *
+     * <p>之前 broadcast 仅推送 SSE，不通知进程内监听器，
+     * 导致 {@code GlobalBus.on(event, listener)} 注册的 ChatStateCallback 等监听器收不到事件。
+     * 现统一走 SSE + 进程内双通道，与 {@link #emit} 行为一致，
+     * 避免调用者遗漏 {@code emit} 调用。</p>
+     *
+     * <p>data 格式自适应：
+     * <ul>
+     *   <li>{@code {type, properties}} 信封格式 → 提取 inner properties 作为监听器载荷</li>
+     *   <li>扁平 Map → 整个 data 作为监听器载荷</li>
+     * </ul></p>
      */
     public void broadcast(String eventType, Object data) {
         broadcastSse(eventType, data);
+
+        // 进程内监听器通知 — 从 data 中提取 properties
+        Map<String, Object> properties;
+        if (data instanceof Map<?, ?> map) {
+            Object innerProps = map.get("properties");
+            if (innerProps instanceof Map<?, ?> inner) {
+                @SuppressWarnings("unchecked")
+                Map<String, Object> casted = (Map<String, Object>) inner;
+                properties = casted;
+            } else {
+                @SuppressWarnings("unchecked")
+                Map<String, Object> casted = (Map<String, Object>) map;
+                properties = casted;
+            }
+        } else {
+            properties = Map.of("_raw", data);
+        }
+        notifyStaticListeners(eventType, new Bus.GlobalBusEventPayload(null,
+                new Bus.EventPayload(eventType, properties)));
     }
 
     /**
