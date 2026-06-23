@@ -18,6 +18,7 @@ import { useThrottledString } from "../../shared/hooks/useThrottledString"
 import MarkdownView from "../../markdown/core/MarkdownView.vue"
 import type { MessagePartProps } from "../registry/PartRenderer"
 import type { TextPart } from "../../shared/sdk"
+import { useLanguage } from "../../runtime/i18n/LanguageContext"
 
 const props = defineProps<MessagePartProps>()
 
