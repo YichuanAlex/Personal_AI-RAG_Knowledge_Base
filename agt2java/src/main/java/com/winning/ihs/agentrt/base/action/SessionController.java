@@ -42,6 +42,7 @@ import com.winning.ihs.agentrt.sess.flow.RevertMarker;
 import com.winning.ihs.agentrt.sess.flow.SessionDiffEvent;
 import com.winning.ihs.agentrt.sess.flow.SessionRevert;
 import com.winning.ihs.agentrt.sess.state.SessionStateTracker;
+import com.winning.ihs.agentrt.sess.state.SessionStatus;
 import com.winning.ihs.agentrt.msg.core.ChatMessage;
 import com.winning.ihs.agentrt.base.model.MessagePart;
 
@@ -59,7 +60,7 @@ public class SessionController {
 
     /**
      * GET / — 会话列表，支持 directory/userId/projectId/status 过滤
-     * 对齐 TS: Session.list() + query 参数过滤
+     * status 参数语义：0=IDLE, 1=ACTIVE, 5=ARCHIVED；默认列出非归档会话
      */
     @GetMapping
     public Result<List<Session>> listSessions(
@@ -70,16 +71,26 @@ public class SessionController {
             @RequestParam(required = false) Long start,
             @RequestParam(required = false) String search,
             @RequestParam(required = false) Integer limit,
-            @RequestParam(defaultValue = "1") int status) {
+            @RequestParam(required = false) Integer status) {
         List<Session> sessions;
-        if (userId != null) {
-            sessions = SessionService.INSTANCE.listByUser(userId, status);
-        } else if (directory != null) {
-            sessions = SessionService.INSTANCE.listByDirectory(directory, status);
-        } else if (projectId != null && directory != null) {
-            sessions = SessionService.INSTANCE.listByProject(projectId, directory);
+        if (status != null) {
+            // 按精确 status 筛选
+            if (userId != null) {
+                sessions = SessionService.INSTANCE.listByUser(userId, status);
+            } else if (directory != null) {
+                sessions = SessionService.INSTANCE.listByUser("usr_default", status);
+            } else {
+                sessions = SessionService.INSTANCE.listByUser("usr_default", status);
+            }
         } else {
-            sessions = SessionService.INSTANCE.listByUser("usr_default", 1);
+            // 默认列出非归档会话（排除 status=5 ARCHIVED）
+            if (userId != null) {
+                sessions = SessionService.INSTANCE.listActive(userId);
+            } else if (directory != null) {
+                sessions = SessionService.INSTANCE.listActiveByDirectory(directory);
+            } else {
+                sessions = SessionService.INSTANCE.listActive("usr_default");
+            }
         }
         if (roots != null && roots) {
             sessions = sessions.stream()

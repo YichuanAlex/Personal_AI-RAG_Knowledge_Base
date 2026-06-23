@@ -8,6 +8,9 @@ import type {
 import type { InlineTriggerSpec } from "../prompt/inline-trigger.types"
 import type { ReasoningDisplay } from "../session/types"
 import type { RestAuthBootstrapSource, RestAuthRequiredInfo } from "../session/restAuth.types"
+import type { PromptLifecycleInfo } from "../session/useSessionSSE"
+
+export type { PromptLifecycleInfo }
 
 /** MDT 等工作台嵌入：首条消息前占位会话 id，与 chatmsg 内 `persistedSessionId` 对齐 */
 export const MDT_EMBED_PENDING_SESSION_ID = "__mdt_pending__" as const
@@ -152,8 +155,13 @@ export interface SessionPageViewProps {
   /** 将输入框 DOM 序列化为提交用纯文本（如 chip → `@patient:id`） */
   serializePromptForSubmit?: (inputEl: HTMLDivElement) => string
   /**
-   * SSE 推送 session.status → idle 时回调。
-   * 在内部 PromptSubmitHandler.onSessionIdle() 之后触发，供宿主（如 MDT 工作台）刷新右侧面板等。
+   * 一轮 prompt 结束（SSE idle / prompt.complete / prompt_error 合并去重后）。
+   * 在内部 PromptSubmitHandler 重置 sending 之后触发，供宿主（如 MDT 工作台）刷新右侧面板等。
    */
-  onSessionIdle?: (info: { sessionId: string }) => void
+  onPromptStop?: (info: PromptLifecycleInfo) => void
+  /**
+   * Agent 已接管当前 prompt：SSE `prompt.start`（后端进入推理）或 `session.status → busy` 兜底。
+   * 早于首条 text 流式输出；不是用户点击发送瞬间。
+   */
+  onPromptStart?: (info: PromptLifecycleInfo) => void
 }

@@ -220,6 +220,12 @@ export function handleSSEEvent(
       break
     }
 
+    case "prompt.complete": {
+      const { sessionID } = payload.properties as { sessionID: string }
+      store.session_status[sessionID] = { type: "idle" }
+      break
+    }
+
     case "todo.updated": {
       // 全量替换：全部 completed 后 15s 整表物理删除时后端推送空列表，Dock 一次性隐藏
       const { sessionID, todos } = payload.properties as { sessionID: string; todos: Todo[] }

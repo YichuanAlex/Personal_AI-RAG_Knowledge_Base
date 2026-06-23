@@ -2,15 +2,36 @@ import { ref, onBeforeUnmount } from "vue"
 import { getAgentrtSSEUrl } from "./AgentrtHttp"
 import { handleSSEEvent, coalesceKey } from "./SseEventHandler"
 import type { SessionDataStore } from "./SessionDataContext"
-import type { Part } from "../shared/sdk"
 import type { OrchestratorProgress } from "./useTodoOrchestratorView"
 import { emitGroupSessionSse } from "./groupSessionEvents"
+import type { PromptSubmitHandler } from "../prompt/PromptSubmitHandler"
+
+/** prompt 生命周期回调入参（SessionPageView 对外暴露） */
+export interface PromptLifecycleInfo {
+  sessionId: string
+}
+
+/** useSessionSSE → SessionPageView 内部 idle 通知（含 rehydrate；宿主 prop 会过滤 rehydrate） */
+export type PromptIdleNotifyInfo = PromptLifecycleInfo & {
+  reason: "round-end" | "rehydrate"
+}
 
 export interface UseSessionSSEOptions {
   directory: string | (() => string)
   store: SessionDataStore
   sessionId: string | (() => string)
-  onSessionIdle?: () => void
+  /** 重置 sending / watchdog（每次 SSE idle 信号均会调用，含重连 rehydrate） */
+  promptSubmitHandler?: PromptSubmitHandler
+  /**
+   * 一轮 prompt 结束，或 SSE 重连 rehydrate 需同步 todo 等副作用。
+   * `reason: 'round-end'` 时 SessionPageView 才会转发宿主 `onPromptStop` prop。
+   */
+  onPromptStop?: (info: PromptIdleNotifyInfo) => void
+  /**
+   * Agent 已接管当前 prompt（后端 `prompt.start`，或 SSE `session.status → busy` 兜底）。
+   * 在用户发送且后端开始推理时触发，早于首条 text part 流式输出。
+   */
+  onPromptStart?: (info: PromptLifecycleInfo) => void
   onPromptError?: (errorMessage: string) => void
   /** SSE 重连后拉取全量 session status，修正因断线丢失的 idle/busy 状态 */
   rehydrateStatus?: (dir: string) => Promise<Record<string, { type: string }>>
@@ -43,6 +64,11 @@ export function useSessionSSE(options: UseSessionSSEOptions) {
   const queue: Array<{ payload: { type: string; properties: any }; key: string; slot: number } | undefined> = []
   const keyIndex = new Map<string, number>()
 
+  /** 当前会话是否处于一轮 prompt 执行中（busy → idle 为一轮） */
+  let promptRoundActive = false
+  /** 当前轮是否已向宿主通知过 onPromptStart */
+  let promptStartNotified = false
+
   function getDirectory(): string {
     return typeof options.directory === "function" ? options.directory() : options.directory
   }
@@ -50,6 +76,17 @@ export function useSessionSSE(options: UseSessionSSEOptions) {
   function getActiveSessionId(): string | undefined {
     const sid = typeof options.sessionId === "function" ? options.sessionId() : options.sessionId
     return sid || undefined
+  }
+
+  function syncPromptRoundFromStore(activeSessionId: string | undefined): void {
+    if (!activeSessionId) return
+    const st = options.store.session_status[activeSessionId]
+    if (st?.type === "busy") {
+      if (!promptRoundActive) {
+        promptRoundActive = true
+        promptStartNotified = false
+      }
+    }
   }
 
   function clearQueue() {
@@ -61,9 +98,34 @@ export function useSessionSSE(options: UseSessionSSEOptions) {
     keyIndex.clear()
   }
 
+  function tryFirePromptStart(activeSessionId: string | undefined): void {
+    if (!activeSessionId || !promptRoundActive || promptStartNotified) return
+    promptStartNotified = true
+    options.onPromptStart?.({ sessionId: activeSessionId })
+  }
+
+  function tryFirePromptStop(activeSessionId: string | undefined): boolean {
+    if (!activeSessionId || !promptRoundActive) return false
+    if (options.store.session_status[activeSessionId]?.type !== "idle") return false
+    promptRoundActive = false
+    promptStartNotified = false
+    options.onPromptStop?.({ sessionId: activeSessionId, reason: "round-end" })
+    return true
+  }
+
+  function notifyIdleSync(activeSessionId: string | undefined): void {
+    if (!activeSessionId) return
+    options.promptSubmitHandler?.onSessionIdle()
+    options.onPromptStop?.({ sessionId: activeSessionId, reason: "rehydrate" })
+  }
+
   function flush() {
     flushTimer = undefined
     const activeSessionId = getActiveSessionId()
+    syncPromptRoundFromStore(activeSessionId)
+
+    let internalIdleNeeded = false
+
     for (const entry of queue) {
       if (!entry) continue
       if (
@@ -77,6 +139,9 @@ export function useSessionSSE(options: UseSessionSSEOptions) {
         }
       }
       handleSSEEvent(entry.payload, options.store, activeSessionId)
+      syncPromptRoundFromStore(activeSessionId)
+
+      // ── orchestrator.* 事件 ──
       const eventType = entry.payload.type
       if (
         eventType === "group.phase" ||
@@ -112,40 +177,38 @@ export function useSessionSSE(options: UseSessionSSEOptions) {
           options.onAgentSwitch?.(agent)
         }
       }
+
       if (entry.payload.type === "session.status") {
         const status = entry.payload.properties?.status
-        if (status?.type === "idle") {
-          const eventSid = entry.payload.properties?.sessionID
-          if (activeSessionId && eventSid === activeSessionId) {
-            options.onSessionIdle?.()
+        const eventSid = entry.payload.properties?.sessionID
+        if (status?.type === "busy" && activeSessionId && eventSid === activeSessionId) {
+          if (!promptRoundActive) {
+            promptRoundActive = true
+            promptStartNotified = false
           }
+          tryFirePromptStart(activeSessionId)
+        }
+        if (status?.type === "idle" && activeSessionId && eventSid === activeSessionId) {
+          internalIdleNeeded = true
         }
       }
-      if (entry.payload.type === "message.updated") {
-        const info = entry.payload.properties?.info
-        const finish = info?.finish
-        const role = info?.role
-        const eventSid = info?.sessionID
-        const isTerminalAssistantFinish =
-          eventSid === activeSessionId &&
-          role === "assistant" &&
-          typeof finish === "string" &&
-          finish !== "tool-calls" &&
-          finish !== "unknown" &&
-          finish !== "aborted" &&
-          finish !== "error"
-        const sessionIdle =
-          activeSessionId &&
-          options.store.session_status[activeSessionId]?.type === "idle"
-        if (sessionIdle && isTerminalAssistantFinish) {
-          options.onSessionIdle?.()
+
+      if (entry.payload.type === "prompt.start") {
+        const eventSid = entry.payload.properties?.sessionID as string | undefined
+        if (activeSessionId && eventSid === activeSessionId) {
+          if (!promptRoundActive) {
+            promptRoundActive = true
+            promptStartNotified = false
+          }
+          tryFirePromptStart(activeSessionId)
         }
       }
+
       // prompt_error：后端 prompt 处理异常时广播，需重置发送态并通知用户
       if (entry.payload.type === "prompt_error") {
         const eventSid = entry.payload.properties?.sessionID
         if (activeSessionId && eventSid === activeSessionId) {
-          options.onSessionIdle?.()
+          internalIdleNeeded = true
           options.onPromptError?.(entry.payload.properties?.error ?? "Prompt failed")
         }
       }
@@ -153,10 +216,18 @@ export function useSessionSSE(options: UseSessionSSEOptions) {
       if (entry.payload.type === "prompt.complete") {
         const eventSid = entry.payload.properties?.sessionID
         if (activeSessionId && eventSid === activeSessionId) {
-          options.onSessionIdle?.()
+          internalIdleNeeded = true
         }
       }
     }
+
+    if (internalIdleNeeded && activeSessionId) {
+      options.promptSubmitHandler?.onSessionIdle()
+      if (!tryFirePromptStop(activeSessionId)) {
+        options.onPromptStop?.({ sessionId: activeSessionId, reason: "rehydrate" })
+      }
+    }
+
     queue.length = 0
     keyIndex.clear()
   }
@@ -217,10 +288,10 @@ export function useSessionSSE(options: UseSessionSSEOptions) {
             for (const [sid, status] of Object.entries(statusMap)) {
               options.store.session_status[sid] = status as any
             }
-            // If active session is now idle, fire onSessionIdle to unstick sending
+            // 重连后若会话已 idle，仅做内部 sending 清理，不通知宿主 onPromptStop
             const activeSid = getActiveSessionId()
             if (activeSid && statusMap[activeSid]?.type === "idle") {
-              options.onSessionIdle?.()
+              notifyIdleSync(activeSid)
             }
           }).catch(() => {})
         }
@@ -242,6 +313,8 @@ export function useSessionSSE(options: UseSessionSSEOptions) {
     }
     connected.value = false
     clearQueue()
+    promptRoundActive = false
+    promptStartNotified = false
   }
 
   onBeforeUnmount(disconnect)

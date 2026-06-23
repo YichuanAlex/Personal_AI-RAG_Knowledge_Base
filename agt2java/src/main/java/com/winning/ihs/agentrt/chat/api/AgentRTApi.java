@@ -1,5 +1,8 @@
 package com.winning.ihs.agentrt.chat.api;
 
+import com.winning.ihs.agentrt.sess.state.SessionStatus;
+
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -7,58 +10,73 @@ import java.util.Map;
  *
  * <p>提供与 ChatController HTTP 端点同等的能力，但以 Java API 形式暴露：
  * <ul>
- *   <li>{@link #promptAsync} — 异步发送 prompt，通过 {@link ChatStateCallback} 推送状态变化</li>
- *   <li>{@link #replyInteract} / {@link #rejectInteract} — 回复/拒绝 A2UI 交互请求</li>
+ *   <li>{@link #registerCallback} — 注册全局状态回调（启动时调用一次）</li>
+ *   <li>{@link #promptAsync} — 异步发送 prompt，状态通过回调推送</li>
  *   <li>{@link #abort} — 中止当前 prompt</li>
+ *   <li>{@link #getSessionStatus} — 查询会话忙碌/空闲状态</li>
  * </ul></p>
  *
  * <h3>使用方式</h3>
  * <pre>
- * // Spring 注入
+ * // 1. 启动时注册全局回调
  * &#64;Autowired AgentRTApi api;
- * api.promptAsync("ses_001", "请分析数据", null, null, callback);
+ * api.registerCallback(new ChatStateCallback() {
+ *     &#64;Override public void onBusy(String sid) { ... }
+ *     &#64;Override public void onIdle(String sid) { ... }
+ *     &#64;Override public void onError(String sid, String error) { ... }
+ * });
  *
- * // 静态引用（Spring 上下文初始化后可用）
- * AgentRTApiImpl.INSTANCE.promptAsync(...);
+ * // 2. 简化调用 — 无需传回调
+ * api.promptAsync("ses_001", "请分析数据", null, null);
+ *
+ * // 3. Per-call 覆盖回调
+ * api.promptAsync("ses_002", "请分析数据", null, null, specialCallback);
  * </pre>
  *
  * <p>线程安全：所有方法可从任意线程调用。
- * RequestCtx 和 InstanceContext ThreadLocal 由实现类内部管理。</p>
+ * RequestCtx 和 InstanceContext ThreadLocal 由实现类内部管理。
+ * 回调在独立线程上异步触发，不阻塞主流程。</p>
  */
 public interface AgentRTApi {
 
     /**
-     * 异步 prompt（fire-and-forget） — 所有状态通过 callback 推送。
+     * 注册全局状态回调 — 宿主在启动时调用一次。
      *
-     * <p>在启动 prompt 前注册 GlobalBus/Bus 监听器，prompt 完成/出错后自动清理。
-     * Prompt 在独立 executor 线程上执行；调用者无返回值。
-     * 所有状态变化通过 callback 推送，callback 在 GlobalBus 广播线程上触发。</p>
+     * <p>注册后，所有 promptAsync 调用（不带 per-call callback 的）
+     * 都将使用此回调推送 busy/idle/error 状态变化。</p>
      *
-     * @param sessionID       会话标识（必须已存在或已创建）
-     * @param content         用户消息文本
-     * @param agent           agent 名称（null = 默认 agent）
-     * @param modelId         解析后的模型 ID（null = 默认模型；格式："providerId/modelKey"）
-     * @param extraSystemPrompt 附加系统提示（null = 无附加）
-     * @param workspaceDir    工作目录（null = 使用会话目录或 Instance.directory()）
-     * @param userId          用户标识（null = system）
-     * @param providerId      LLM provider 标识（null = 从 modelId 解析）
-     * @param callback        状态回调；必须线程安全
+     * @param callback 状态回调；必须线程安全
      */
-    void promptAsync(String sessionID, String content, String agent, String modelId,
-                     String extraSystemPrompt, String workspaceDir,
-                     String userId, String providerId,
-                     ChatStateCallback callback);
+    void registerCallback(ChatStateCallback callback);
+
+    // ── promptAsync ──
 
     /**
-     * 简化异步 prompt — userId/providerId/workspaceDir/extraSystemPrompt 使用默认值。
+     * 异步 prompt（简化版） — 使用全局默认回调推送状态。
      *
      * @param sessionID 会话标识
      * @param content   用户消息文本
      * @param agent     agent 名称（null = 默认）
      * @param modelId   模型 ID（null = 默认）
-     * @param callback  状态回调
+     */
+    void promptAsync(String sessionID, String content, String agent, String modelId);
+
+    /**
+     * 异步 prompt（完整版） — per-call 回调覆盖全局默认。
+     *
+     * @param sessionID       会话标识
+     * @param content         用户消息文本
+     * @param agent           agent 名称（null = 默认 agent）
+     * @param modelId         解析后的模型 ID（null = 默认模型）
+     * @param extraSystemPrompt 附加系统提示（null = 无附加）
+     * @param workspaceDir    工作目录（null = 使用会话目录或 Instance.directory()）
+     * @param userId          用户标识（null = system）
+     * @param providerId      LLM provider 标识（null = 从 modelId 解析）
+     * @param callback        per-call 状态回调，覆盖全局默认；null 则使用全局默认
      */
     void promptAsync(String sessionID, String content, String agent, String modelId,
+                     String extraSystemPrompt, String workspaceDir,
+                     String userId, String providerId,
                      ChatStateCallback callback);
 
     /**
@@ -73,32 +91,35 @@ public interface AgentRTApi {
      * @param workspaceDir    工作目录（null = 默认）
      * @param userId          用户标识（null = system）
      * @param providerId      provider 标识（null = 从 modelId 解析）
-     * @param callback        状态回调
+     * @param callback        per-call 状态回调，覆盖全局默认；null 则使用全局默认
      */
     void promptAsyncSynthetic(String sessionID, String content, String agent, String modelId,
                               String extraSystemPrompt, String workspaceDir,
                               String userId, String providerId,
                               ChatStateCallback callback);
 
-    /**
-     * 回复交互请求 — agent 恢复执行。
-     *
-     * @param requestID  requestID（来自 onA2uiForm/onQuestionForm 回调中的 InteractRequest）
-     * @param replyData  回复数据。surface: {answers: {...}}；question: {answers: [[...]]}
-     * @return true 表示回复被接受；false 表示请求已被处理或不存在
-     */
-    boolean replyInteract(String requestID, Map<String, Object> replyData);
+    // ── 状态查询 ──
 
     /**
-     * 拒绝交互请求 — agent 恢复但收到拒绝信号。
+     * 查询单个会话状态 — 返回 IDLE(空闲) / ACTIVE(忙碌) / ARCHIVED(归档) 等。
      *
-     * @param requestID requestID（来自 onA2uiForm/onQuestionForm 回调）
-     * @return true 表示拒绝被接受；false 表示请求已被处理或不存在
+     * @param sessionID 会话标识
+     * @return 会话状态枚举；sessionID 不存在时返回 null
      */
-    boolean rejectInteract(String requestID);
+    SessionStatus getSessionStatus(String sessionID);
 
     /**
-     * 中止当前 prompt — 会话转入空闲状态，onPromptStop 将被调用（error 包含中止信息）。
+     * 批量查询多个会话状态 — 一条 SQL 查出，避免循环查库。
+     *
+     * @param sessionIDs 会话标识列表
+     * @return sessionID → SessionStatus 的映射；不存在的 sessionID 不会出现在结果中
+     */
+    Map<String, SessionStatus> getSessionStatuses(List<String> sessionIDs);
+
+    // ── 中止 ──
+
+    /**
+     * 中止当前 prompt — 会话转入空闲状态，onIdle 将被调用。
      *
      * @param sessionID 要中止的会话
      */

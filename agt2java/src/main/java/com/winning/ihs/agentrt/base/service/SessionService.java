@@ -7,9 +7,15 @@ import com.winning.ihs.agentrt.core.project.Storage;
 import com.winning.ihs.agentrt.base.model.Session;
 import com.winning.ihs.agentrt.base.model.Share;
 import com.winning.ihs.agentrt.rest.loader.SessionRestAuthService;
+import com.winning.ihs.agentrt.sess.state.SessionStatus;
+import com.winning.ihs.agentrt.sess.state.SessionStatus;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 import org.springframework.stereotype.Service;
@@ -28,11 +34,92 @@ public class SessionService {
         this.shareService = shareService;
         INSTANCE = this;
     }
+
+    /**
+     * 数据迁移 — 将旧语义的 status 值转换为新语义（幂等，仅执行一次）。
+     * 旧：0=归档, 1=未归档 → 新：0=IDLE(空闲), 1=ACTIVE(忙碌), 5=ARCHIVED(归档)
+     *
+     * <p>幂等保证：通过 {@code agentrt_migration_log} 表记录迁移状态，
+     * 只有标记不存在时才执行迁移，执行完毕后写入标记。</p>
+     */
+    @jakarta.annotation.PostConstruct
+    void migrateStatus() {
+        final String MIGRATION_NAME = "status_semantics_v2";
+
+        if (Storage.isDisk()) {
+            // Disk 模式：使用标记文件确保幂等
+            String[] markerKey = new String[]{"migration", "status_semantics_v2"};
+            try {
+                String marker = Storage.read(markerKey, String.class);
+                if (marker != null) {
+                    log.debug("Session status migration (disk) already applied, skipping");
+                    return;
+                }
+            } catch (Storage.NotFoundError ignored) {
+                // 标记不存在 → 需要执行迁移
+            }
+
+            int migrated = 0;
+            for (String[] key : Storage.list(new String[]{"session"})) {
+                try {
+                    Session s = Storage.read(key, Session.class);
+                    if (s != null) {
+                        int oldStatus = s.getStatus();
+                        int newStatus = migrateStatusValue(oldStatus);
+                        if (oldStatus != newStatus) {
+                            s.setStatus(newStatus);
+                            Storage.write(key, s);
+                            migrated++;
+                        }
+                    }
+                } catch (Storage.NotFoundError ignored) {}
+            }
+            // 写入迁移标记文件
+            Storage.write(markerKey, "applied");
+            if (migrated > 0) log.info("Session status migration (disk): {} records updated", migrated);
+            else log.info("Session status migration (disk): no records needed migration, marker recorded");
+            return;
+        }
+        // DB 模式：使用 agentrt_migration_log 表作为幂等标记
+        if (MapperHolder.INSTANCE != null && MapperHolder.INSTANCE.sessionMapper != null
+                && MapperHolder.INSTANCE.migrationMapper != null) {
+            try {
+                MapperHolder.INSTANCE.migrationMapper.ensureTable();
+                int count = MapperHolder.INSTANCE.migrationMapper.countByName(MIGRATION_NAME);
+                if (count > 0) {
+                    log.debug("Session status migration (db) already applied, skipping");
+                    return;
+                }
+                // 执行迁移
+                int archived = MapperHolder.INSTANCE.sessionMapper.migrateStatus(0, SessionStatus.ARCHIVED.getCode());
+                int active = MapperHolder.INSTANCE.sessionMapper.migrateStatus(1, SessionStatus.IDLE.getCode());
+                // 写入迁移标记
+                String now = String.valueOf(System.currentTimeMillis());
+                MapperHolder.INSTANCE.migrationMapper.insert(MIGRATION_NAME, now);
+                if (archived > 0 || active > 0) {
+                    log.info("Session status migration (db): {} archived(0→5), {} active(1→0)", archived, active);
+                } else {
+                    log.info("Session status migration (db): no records needed migration, marker recorded");
+                }
+            } catch (Exception e) {
+                // 迁移失败不阻断服务启动 — 表可能不存在（首次启动）
+                log.warn("Session status migration skipped (table may not exist yet): {}", e.getMessage());
+            }
+        }
+    }
+
+    /** 迁移单个 status 值：旧 0→5(ARCHIVED), 旧 1→0(IDLE), 其他值不变 */
+    private static int migrateStatusValue(int oldStatus) {
+        if (oldStatus == 0) return SessionStatus.ARCHIVED.getCode(); // 旧归档 → ARCHIVED
+        if (oldStatus == 1) return SessionStatus.IDLE.getCode();     // 旧未归档 → IDLE（当前空闲）
+        return oldStatus; // 2/3/4/5 等其他值不变
+    }
+
     /** 生成 session ID：ses_ 前缀 + UUID 去连字符截取 26 位，总计 30 字符 */
     private static String generateSessionId() {
         return "ses_" + UUID.randomUUID().toString().replace("-", "").substring(0, 26);
     }
-    /** 创建新 session */
+    /** 创建新 session — 状态为 IDLE（空闲） */
     public Session create(String userId, String projectId, String directory, String title) {
         ProjectService.INSTANCE.ensureProject(projectId, directory);
         long now = System.currentTimeMillis();
@@ -42,7 +129,7 @@ public class SessionService {
         session.setProjectId(projectId);
         session.setDirectory(directory);
         session.setTitle(title != null ? title : "New Session");
-        session.setStatus(1);
+        session.setStatus(SessionStatus.IDLE.getCode()); // 新建会话初始为空闲
         session.setCreatedAt(now);
         session.setUpdatedAt(now);
         if (Storage.isDisk()) {
@@ -69,7 +156,65 @@ public class SessionService {
         }
         return hydrateSession(MapperHolder.INSTANCE.sessionMapper.getById(id));
     }
-    /** 按用户和状态列出 session */
+
+    /** 查询单个会话状态 — 返回 SessionStatus 枚举，sessionID 不存在时返回 null */
+    public SessionStatus getStatus(String id) {
+        Session session = getById(id);
+        if (session == null) return null;
+        return SessionStatus.fromCode(session.getStatus());
+    }
+
+    /**
+     * 批量查询多个会话状态 — 一条 SQL / 一次 Disk 扫描，避免循环查库。
+     * 返回 sessionID → SessionStatus 的映射；不存在的 sessionID 不会出现在结果中。
+     */
+    public Map<String, SessionStatus> getStatuses(List<String> ids) {
+        if (ids == null || ids.isEmpty()) return Map.of();
+        Map<String, SessionStatus> result = new LinkedHashMap<>();
+        if (Storage.isDisk()) {
+            // Disk 模式：一次性扫描所有 session 文件，按 ID 集合过滤
+            Set<String> idSet = new HashSet<>(ids);
+            for (String[] key : Storage.list(new String[]{"session"})) {
+                try {
+                    Session s = Storage.read(key, Session.class);
+                    if (s != null && idSet.contains(s.getId())) {
+                        result.put(s.getId(), SessionStatus.fromCode(s.getStatus()));
+                    }
+                } catch (Storage.NotFoundError ignored) {}
+            }
+            return result;
+        }
+        // DB 模式：一条 IN 查询
+        List<Session> sessions = MapperHolder.INSTANCE.sessionMapper.listByIds(ids);
+        for (Session s : sessions) {
+            result.put(s.getId(), SessionStatus.fromCode(s.getStatus()));
+        }
+        return result;
+    }
+
+    /**
+     * 列出非归档会话 — 排除 status=ARCHIVED(5) 的记录。
+     * 不再按 exact status 筛选，改为排除归档。
+     */
+    public List<Session> listActive(String userId) {
+        if (Storage.isDisk()) {
+            List<Session> result = new java.util.ArrayList<>();
+            for (String[] key : Storage.list(new String[]{"session"})) {
+                try {
+                    Session s = Storage.read(key, Session.class);
+                    if (s != null && userId.equals(s.getUserId())
+                            && s.getStatus() != SessionStatus.ARCHIVED.getCode()) {
+                        result.add(s);
+                    }
+                } catch (Storage.NotFoundError ignored) {}
+            }
+            result.sort((a, b) -> Long.compare(b.getUpdatedAt(), a.getUpdatedAt()));
+            return result;
+        }
+        return hydrateSessions(MapperHolder.INSTANCE.sessionMapper.listActive(userId));
+    }
+
+    /** 按用户和指定状态列出 session（精确匹配） */
     public List<Session> listByUser(String userId, int status) {
         if (Storage.isDisk()) {
             List<Session> result = new java.util.ArrayList<>();
@@ -103,14 +248,15 @@ public class SessionService {
         }
         return hydrateSessions(MapperHolder.INSTANCE.sessionMapper.listByProject(projectId, directory));
     }
-    /** 按目录和状态列出 session */
-    public List<Session> listByDirectory(String directory, int status) {
+    /** 按目录列出非归档会话 */
+    public List<Session> listActiveByDirectory(String directory) {
         if (Storage.isDisk()) {
             List<Session> result = new java.util.ArrayList<>();
             for (String[] key : Storage.list(new String[]{"session"})) {
                 try {
                     Session s = Storage.read(key, Session.class);
-                    if (s != null && directory.equals(s.getDirectory()) && s.getStatus() == status) {
+                    if (s != null && directory.equals(s.getDirectory())
+                            && s.getStatus() != SessionStatus.ARCHIVED.getCode()) {
                         result.add(s);
                     }
                 } catch (Storage.NotFoundError ignored) {}
@@ -118,23 +264,40 @@ public class SessionService {
             result.sort((a, b) -> Long.compare(b.getUpdatedAt(), a.getUpdatedAt()));
             return result;
         }
-        return hydrateSessions(MapperHolder.INSTANCE.sessionMapper.listByDirectory(directory, status));
+        return hydrateSessions(MapperHolder.INSTANCE.sessionMapper.listActiveByDirectory(directory));
     }
+
+    /** 列出最近的非归档会话（用于最近活跃会话列表） */
+    public List<Session> listRecent(long cutoffTime, int maxResults) {
+        if (Storage.isDisk()) {
+            List<Session> result = new java.util.ArrayList<>();
+            for (String[] key : Storage.list(new String[]{"session"})) {
+                try {
+                    Session s = Storage.read(key, Session.class);
+                    if (s != null && s.getUpdatedAt() >= cutoffTime
+                            && s.getStatus() != SessionStatus.ARCHIVED.getCode()) {
+                        result.add(s);
+                    }
+                } catch (Storage.NotFoundError ignored) {}
+            }
+            result.sort((a, b) -> Long.compare(b.getUpdatedAt(), a.getUpdatedAt()));
+            if (result.size() > maxResults) result = result.subList(0, maxResults);
+            return result;
+        }
+        return hydrateSessions(MapperHolder.INSTANCE.sessionMapper.listRecent(cutoffTime, maxResults));
+    }
+
     /** 刷新会话最后活动时间（消息写入后调用） */
     public void touchUpdatedAt(String id) {
         if (Storage.isDisk()) {
             Session session = getById(id);
-            if (session == null) {
-                return;
-            }
+            if (session == null) return;
             session.setUpdatedAt(System.currentTimeMillis());
             Storage.write(new String[]{"session", session.getProjectId(), id}, session);
             return;
         }
         Session session = MapperHolder.INSTANCE.sessionMapper.getById(id);
-        if (session == null) {
-            return;
-        }
+        if (session == null) return;
         session.setUpdatedAt(System.currentTimeMillis());
         session.setData(SessionRowMapper.sessionToDataJson(session));
         MapperHolder.INSTANCE.sessionMapper.update(session);
@@ -157,12 +320,41 @@ public class SessionService {
         }
     }
 
+    /**
+     * 更新会话运行时状态（IDLE/ACTIVE） — 由 SessionStateTracker 调用。
+     * 仅更新 status 和 updatedAt，不修改 title/data。
+     */
+    public void updateStatus(String id, int status) {
+        if (Storage.isDisk()) {
+            Session session = getById(id);
+            if (session == null) return;
+            session.setStatus(status);
+            session.setUpdatedAt(System.currentTimeMillis());
+            Storage.write(new String[]{"session", session.getProjectId(), id}, session);
+            return;
+        }
+        Session session = MapperHolder.INSTANCE.sessionMapper.getById(id);
+        if (session == null) return;
+        session.setStatus(status);
+        session.setUpdatedAt(System.currentTimeMillis());
+        session.setData(SessionRowMapper.sessionToDataJson(session));
+        MapperHolder.INSTANCE.sessionMapper.update(session);
+        if (Storage.shouldWriteSessionToDisk()) {
+            Storage.write(new String[]{"session", session.getProjectId(), id}, session);
+        }
+    }
+
     /** 更新 session（标题和归档状态） */
     public Session update(String id, String title, Boolean archived) {
-        Session session = getById(id);
+        Session session;
+        if (Storage.isDisk()) {
+            session = getById(id);
+        } else {
+            session = MapperHolder.INSTANCE.sessionMapper.getById(id);
+        }
         if (session == null) throw new IllegalArgumentException("Session not found: " + id);
         if (title != null) session.setTitle(title);
-        if (archived != null) session.setStatus(archived ? 0 : 1);
+        if (archived != null) session.setStatus(archived ? SessionStatus.ARCHIVED.getCode() : SessionStatus.IDLE.getCode());
         session.setUpdatedAt(System.currentTimeMillis());
         if (Storage.isDisk()) {
             Storage.write(new String[]{"session", session.getProjectId(), id}, session);

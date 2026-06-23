@@ -176,12 +176,11 @@ public class MainLoopRunner {
         GlobalBus.emit("session.end", new Bus.GlobalBusEventPayload(null,
                 new Bus.EventPayload("session.end", endProps)));
         if (!errored) {
+            // broadcast 现已同时推送 SSE + 进程内静态监听器（ChatStateCallback 等），无需额外 emit
             Map<String, Object> completeProps = new LinkedHashMap<>();
             completeProps.put("sessionID", sessionId);
             GlobalBus.INSTANCE.broadcast("prompt.complete", Map.of(
                     "type", "prompt.complete", "properties", completeProps));
-            GlobalBus.emit("prompt.complete", new Bus.GlobalBusEventPayload(null,
-                    new Bus.EventPayload("prompt.complete", completeProps)));
         }
     }
 
