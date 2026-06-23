@@ -98,6 +98,50 @@ describe("turnActivitySummary", () => {
 
 
 
+  test("counts plan steps when todo_add todos is a JSON string", () => {
+
+    const todoPart = {
+
+      type: "tool",
+
+      id: "p1",
+
+      tool: "todo_add",
+
+      state: {
+
+        status: "completed",
+
+        input: {
+
+          todos: JSON.stringify([
+
+            { content: "步骤一", status: "pending" },
+
+            { content: "步骤二", status: "pending" },
+
+            { content: "步骤三", status: "pending" },
+
+          ]),
+
+        },
+
+      },
+
+    } as ToolPart
+
+
+
+    const items = [{ messageID: msg.id, message: msg, part: todoPart as PartType }]
+
+    const stats = computeTurnActivityStats(items, [msg])
+
+    expect(stats.planSteps).toBe(3)
+
+  })
+
+
+
   test("formatTurnDurationSeconds", () => {
 
     expect(formatTurnDurationSeconds(45)).toBe("45 秒")

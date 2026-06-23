@@ -8,7 +8,6 @@ import com.winning.ihs.agentrt.base.model.Session;
 import com.winning.ihs.agentrt.base.model.Share;
 import com.winning.ihs.agentrt.rest.loader.SessionRestAuthService;
 import com.winning.ihs.agentrt.sess.state.SessionStatus;
-import com.winning.ihs.agentrt.sess.state.SessionStatus;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import java.util.HashSet;
@@ -44,10 +43,18 @@ public class SessionService {
      */
     @jakarta.annotation.PostConstruct
     void migrateStatus() {
+        migrateStatusSemanticsV2();
+        repairFalseArchivedSessions();
+    }
+
+    /**
+     * 旧布尔语义 → 新枚举语义（仅 1→0）。
+     * 勿将 status=0 写成 ARCHIVED(5)：新代码早已用 0 表示 IDLE，与旧「0=归档」不可区分。
+     */
+    private void migrateStatusSemanticsV2() {
         final String MIGRATION_NAME = "status_semantics_v2";
 
         if (Storage.isDisk()) {
-            // Disk 模式：使用标记文件确保幂等
             String[] markerKey = new String[]{"migration", "status_semantics_v2"};
             try {
                 String marker = Storage.read(markerKey, String.class);
@@ -74,13 +81,11 @@ public class SessionService {
                     }
                 } catch (Storage.NotFoundError ignored) {}
             }
-            // 写入迁移标记文件
             Storage.write(markerKey, "applied");
-            if (migrated > 0) log.info("Session status migration (disk): {} records updated", migrated);
+            if (migrated > 0) log.info("Session status migration (disk): {} records updated (1→IDLE)", migrated);
             else log.info("Session status migration (disk): no records needed migration, marker recorded");
             return;
         }
-        // DB 模式：使用 agentrt_migration_log 表作为幂等标记
         if (MapperHolder.INSTANCE != null && MapperHolder.INSTANCE.sessionMapper != null
                 && MapperHolder.INSTANCE.migrationMapper != null) {
             try {
@@ -90,29 +95,75 @@ public class SessionService {
                     log.debug("Session status migration (db) already applied, skipping");
                     return;
                 }
-                // 执行迁移
-                int archived = MapperHolder.INSTANCE.sessionMapper.migrateStatus(0, SessionStatus.ARCHIVED.getCode());
                 int active = MapperHolder.INSTANCE.sessionMapper.migrateStatus(1, SessionStatus.IDLE.getCode());
-                // 写入迁移标记
                 String now = String.valueOf(System.currentTimeMillis());
                 MapperHolder.INSTANCE.migrationMapper.insert(MIGRATION_NAME, now);
-                if (archived > 0 || active > 0) {
-                    log.info("Session status migration (db): {} archived(0→5), {} active(1→0)", archived, active);
+                if (active > 0) {
+                    log.info("Session status migration (db): {} active(1→0)", active);
                 } else {
                     log.info("Session status migration (db): no records needed migration, marker recorded");
                 }
             } catch (Exception e) {
-                // 迁移失败不阻断服务启动 — 表可能不存在（首次启动）
                 log.warn("Session status migration skipped (table may not exist yet): {}", e.getMessage());
             }
         }
     }
 
-    /** 迁移单个 status 值：旧 0→5(ARCHIVED), 旧 1→0(IDLE), 其他值不变 */
+    /**
+     * 修复误迁移：曾将新语义 IDLE(0) 批量写成 ARCHIVED(5)，导致侧边栏列表为空。
+     */
+    private void repairFalseArchivedSessions() {
+        final String REPAIR_NAME = "status_semantics_v2_repair";
+
+        if (Storage.isDisk()) {
+            String[] markerKey = new String[]{"migration", REPAIR_NAME};
+            try {
+                if (Storage.read(markerKey, String.class) != null) {
+                    return;
+                }
+            } catch (Storage.NotFoundError ignored) {
+            }
+
+            int repaired = 0;
+            for (String[] key : Storage.list(new String[]{"session"})) {
+                try {
+                    Session s = Storage.read(key, Session.class);
+                    if (s != null && s.getStatus() == SessionStatus.ARCHIVED.getCode()) {
+                        s.setStatus(SessionStatus.IDLE.getCode());
+                        Storage.write(key, s);
+                        repaired++;
+                    }
+                } catch (Storage.NotFoundError ignored) {}
+            }
+            Storage.write(markerKey, "applied");
+            if (repaired > 0) {
+                log.info("Session status repair (disk): {} false-archived sessions restored to IDLE", repaired);
+            }
+            return;
+        }
+        if (MapperHolder.INSTANCE != null && MapperHolder.INSTANCE.sessionMapper != null
+                && MapperHolder.INSTANCE.migrationMapper != null) {
+            try {
+                MapperHolder.INSTANCE.migrationMapper.ensureTable();
+                if (MapperHolder.INSTANCE.migrationMapper.countByName(REPAIR_NAME) > 0) {
+                    return;
+                }
+                int repaired = MapperHolder.INSTANCE.sessionMapper.migrateStatus(
+                        SessionStatus.ARCHIVED.getCode(), SessionStatus.IDLE.getCode());
+                MapperHolder.INSTANCE.migrationMapper.insert(REPAIR_NAME, String.valueOf(System.currentTimeMillis()));
+                if (repaired > 0) {
+                    log.info("Session status repair (db): {} false-archived sessions restored to IDLE", repaired);
+                }
+            } catch (Exception e) {
+                log.warn("Session status repair skipped: {}", e.getMessage());
+            }
+        }
+    }
+
+    /** 迁移单个 status 值：旧 1→0(IDLE)；0 保持 IDLE，其他值不变 */
     private static int migrateStatusValue(int oldStatus) {
-        if (oldStatus == 0) return SessionStatus.ARCHIVED.getCode(); // 旧归档 → ARCHIVED
-        if (oldStatus == 1) return SessionStatus.IDLE.getCode();     // 旧未归档 → IDLE（当前空闲）
-        return oldStatus; // 2/3/4/5 等其他值不变
+        if (oldStatus == 1) return SessionStatus.IDLE.getCode();
+        return oldStatus;
     }
 
     /** 生成 session ID：ses_ 前缀 + UUID 去连字符截取 26 位，总计 30 字符 */

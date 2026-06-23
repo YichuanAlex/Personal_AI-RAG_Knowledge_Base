@@ -122,6 +122,21 @@ export function countProbeFailures(items: FlatItem[]): number {
   ).length
 }
 
+function countTodoAddPlanSteps(input: unknown): number {
+  if (!input || typeof input !== "object") return 0
+  const todos = (input as { todos?: unknown }).todos
+  if (Array.isArray(todos)) return todos.length
+  if (typeof todos === "string") {
+    try {
+      const parsed = JSON.parse(todos) as unknown
+      return Array.isArray(parsed) ? parsed.length : 0
+    } catch {
+      return 0
+    }
+  }
+  return 0
+}
+
 export function computeTurnActivityStats(
   items: FlatItem[],
   _messages: AssistantMessage[],
@@ -150,8 +165,7 @@ export function computeTurnActivityStats(
     if (part.type !== "tool") continue
     const tp = part as ToolPart
     if (tp.tool === "todo_add") {
-      const input = tp.state?.input as { todos?: unknown[] } | undefined
-      stats.planSteps += input?.todos?.length ?? 0
+      stats.planSteps += countTodoAddPlanSteps(tp.state?.input)
       continue
     }
     if (READ_TOOLS.has(tp.tool)) stats.filesRead++

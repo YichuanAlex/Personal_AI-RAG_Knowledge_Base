@@ -519,7 +519,7 @@
     align-items: center;
     gap: 6px;
     min-width: 0;
-    margin: 0 0 10px;
+    margin: 0;
     padding: 8px 12px;
     border-radius: 10px;
     border: 1px solid color-mix(in srgb, var(--border-weaker-base, rgba(15, 23, 42, 0.08)) 80%, transparent);
@@ -528,6 +528,22 @@
     line-height: 1.4;
     color: color-mix(in srgb, var(--text-weak) 88%, transparent);
     user-select: none;
+  }
+
+  /* inline 平铺：与前后步骤块保持对称间距（勿仅用 margin-bottom，会与 flex gap 叠成上窄下宽） */
+  [data-slot="session-turn-timeline"]:not([data-viewport-timeline]):has(> [data-slot="session-turn-phase-summary"]) {
+    padding-top: 0;
+    gap: 8px;
+  }
+
+  [data-slot="session-turn-message-container"]:not([data-synthetic-user-turn])
+    > [data-slot="session-turn-timeline"]:not([data-viewport-timeline]):has(> [data-slot="session-turn-phase-summary"]) {
+    margin-top: 2px;
+  }
+
+  [data-slot="session-turn-message-container"][data-synthetic-user-turn]
+    > [data-slot="session-turn-timeline"]:not([data-viewport-timeline]):has(> [data-slot="session-turn-phase-summary"]) {
+    margin-top: 6px;
   }
 
   [data-slot="session-turn-phase-summary-main"] {
