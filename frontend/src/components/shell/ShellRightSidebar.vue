@@ -14,7 +14,7 @@ import {
   FolderOpen,
 } from 'lucide-vue-next'
 import { useShellStore } from '@/stores/shell'
-import { THREADS, FILES, MEMORIES, EXECUTION_LOGS, PARTICIPANTS } from '@/mock/data'
+import { FILES, MEMORIES, EXECUTION_LOGS, PARTICIPANTS } from '@/mock/data'
 import { C } from '@/theme/colors'
 
 const store = useShellStore()
@@ -30,9 +30,7 @@ function toggleSection(section: keyof typeof expandedSections.value) {
   expandedSections.value[section] = !expandedSections.value[section]
 }
 
-const thread = computed(() =>
-  THREADS.find((item) => item.id === store.activeThread) ?? THREADS[0],
-)
+const threadTitle = computed(() => store.activeSessionId ? '活跃会话' : '未选择会话')
 
 // Resolve file icons
 const fileIconMap: Record<string, ReturnType<typeof FileText>> = {
@@ -74,7 +72,7 @@ const sidebarStyle = computed(() => ({
       <!-- Thread info -->
       <div v-if="store.isRightSidebarOpen" class="scroll-area">
         <div class="thread-info">
-          <h3 class="thread-title" :style="{ color: C.text }">{{ thread.title }}</h3>
+          <h3 class="thread-title" :style="{ color: C.text }">{{ threadTitle }}</h3>
           <p class="thread-subtitle" :style="{ color: C.textMute }">
             当前任务现场 · 刚刚更新
           </p>

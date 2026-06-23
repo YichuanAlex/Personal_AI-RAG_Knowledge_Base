@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
 import {
   Zap,
   SquarePen,
@@ -11,15 +11,40 @@ import {
   Link2,
   Database,
   ChevronDown,
-  FolderOpen,
-  Plus,
+  ChevronRight,
   Settings,
 } from 'lucide-vue-next'
 import { useShellStore } from '@/stores/shell'
-import { THREADS, PROJECT_GROUPS, NAV } from '@/mock/data'
+import { useWorkspaceStore } from '@/stores/workspace'
+import { useSessionList } from '@/composables/useSessionList'
+import { NAV } from '@/mock/data'
 import { C } from '@/theme/colors'
 
 const store = useShellStore()
+const workspaceStore = useWorkspaceStore()
+
+// ===== 真实会话列表 =====
+const { filteredSessions, loading: sessionsLoading, collapsed: sessionsCollapsed, loadSessions, toggleCollapsed } = useSessionList({
+  directory: () => workspaceStore.activeWorkspace || 'default',
+  currentSessionId: () => store.activeSessionId ?? undefined,
+  onNavigate: (id: string) => {
+    store.setSection('tasks')
+    store.setActiveSessionId(id)
+  },
+})
+
+// 监听 workspace 变化刷新会话列表
+watch(() => workspaceStore.activeWorkspace, () => {
+  loadSessions()
+})
+
+// 监听新建会话 — activeSessionId 从 undefined 变为有值时刷新列表
+watch(() => store.activeSessionId, (newId, oldId) => {
+  if (newId && !oldId) {
+    // 新会话刚创建，刷新列表
+    loadSessions()
+  }
+})
 
 // Resolve icon component from NAV icon name string
 const iconMap: Record<string, ReturnType<typeof Bot>> = {
@@ -55,10 +80,10 @@ function onNavClick(id: string) {
   }
 }
 
-// Thread click handler
-function onThreadClick(threadId: number) {
+// 会话点击
+function onSessionClick(sessionId: string) {
   store.setSection('tasks')
-  store.setActiveThread(threadId)
+  store.setActiveSessionId(sessionId)
 }
 
 const sidebarStyle = computed(() => ({
@@ -88,7 +113,7 @@ const sidebarStyle = computed(() => ({
       <button
         class="sidebar-btn"
         :style="{ color: C.textMute }"
-        @click="store.setSection('tasks')"
+        @click="store.setNewTask()"
       >
         <SquarePen :size="14" class="shrink-0" />
         <span class="sidebar-btn-label">新建任务</span>
@@ -156,79 +181,50 @@ const sidebarStyle = computed(() => ({
         </Transition>
       </div>
 
-      <!-- Scrollable content: threads + project groups -->
+      <!-- Scrollable content: 会话列表 -->
       <div class="scroll-area">
-        <!-- Thread list header -->
+        <!-- 会话列表 header -->
         <div class="section-header">
           <span class="section-title" :style="{ color: C.textFaint }">
-            任务（{{ THREADS.length }}）
+            任务（{{ filteredSessions.length }}）
           </span>
-          <button class="section-header-btn" :style="{ color: C.textFaint }">
-            <ChevronDown :size="12" />
+          <button
+            class="section-header-btn"
+            :style="{ color: C.textFaint }"
+            @click="toggleCollapsed()"
+          >
+            <ChevronDown v-if="!sessionsCollapsed" :size="12" />
+            <ChevronRight v-else :size="12" />
           </button>
         </div>
 
-        <!-- Thread items -->
-        <div class="thread-list">
+        <!-- 会话列表 -->
+        <div v-if="!sessionsCollapsed" class="thread-list">
+          <div v-if="sessionsLoading" class="thread-loading" :style="{ color: C.textFaint }">
+            加载中...
+          </div>
           <button
-            v-for="thread in THREADS"
-            :key="thread.id"
+            v-for="session in filteredSessions"
+            :key="session.id"
             class="thread-item"
             :style="{
-              background: store.section === 'tasks' && store.activeThread === thread.id
+              background: store.section === 'tasks' && store.activeSessionId === session.id
                 ? 'rgba(24,33,22,0.08)' : '',
             }"
-            @click="onThreadClick(thread.id)"
+            @click="onSessionClick(session.id)"
           >
             <div class="thread-row">
               <p
                 class="thread-title"
                 :style="{
-                  color: store.section === 'tasks' && store.activeThread === thread.id
+                  color: store.section === 'tasks' && store.activeSessionId === session.id
                     ? C.text : C.textMute,
                 }"
               >
-                {{ thread.title }}
+                {{ session.title }}
               </p>
-              <span class="thread-time" :style="{ color: C.textFaint }">{{ thread.updated }}</span>
             </div>
           </button>
-        </div>
-
-        <!-- Project groups header -->
-        <div class="section-header">
-          <span class="section-title" :style="{ color: C.textFaint }">
-            工作空间（{{ PROJECT_GROUPS.length }}）
-          </span>
-          <button class="section-header-btn" :style="{ color: C.textFaint }">
-            <Plus :size="12" />
-          </button>
-        </div>
-
-        <!-- Project group items -->
-        <div class="project-list">
-          <div v-for="project in PROJECT_GROUPS" :key="project.name" class="project-group">
-            <button class="project-header" :style="{ color: C.textMute }">
-              <ChevronDown :size="12" />
-              <FolderOpen :size="14" />
-              <span class="project-name">{{ project.name }}</span>
-              <span class="project-count" :style="{ color: C.textFaint }">
-                {{ project.sessions.length }}
-              </span>
-            </button>
-            <div class="project-sessions">
-              <button
-                v-for="session in project.sessions"
-                :key="`${project.name}-${session.id}`"
-                class="session-item"
-                @click="store.setSection('tasks')"
-              >
-                <span class="session-title" :style="{ color: C.textMute }">
-                  {{ session.title }}
-                </span>
-              </button>
-            </div>
-          </div>
         </div>
       </div>
 
@@ -487,6 +483,12 @@ const sidebarStyle = computed(() => ({
   margin-bottom: 8px;
 }
 
+.thread-loading {
+  padding: 8px 12px;
+  font-size: 13px;
+  font-family: var(--lx-font-body);
+}
+
 .thread-item {
   width: 100%;
   border-radius: 6px;
@@ -518,83 +520,6 @@ const sidebarStyle = computed(() => ({
   white-space: nowrap;
   flex: 1;
   min-width: 0;
-}
-
-.thread-time {
-  font-size: 11px;
-  font-family: var(--lx-font-body);
-  flex-shrink: 0;
-}
-
-/* ---- Project groups ---- */
-.project-list {
-  margin-bottom: 8px;
-}
-
-.project-group {
-  margin-bottom: 6px;
-}
-
-.project-header {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 32px;
-  width: 100%;
-  border-radius: 6px;
-  padding: 0 8px;
-  text-align: left;
-  transition: all 0.15s;
-  cursor: pointer;
-  border: none;
-  background: none;
-}
-
-.project-name {
-  font-size: 13px;
-  font-family: var(--lx-font-body);
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.project-count {
-  font-size: 11px;
-}
-
-.project-sessions {
-  margin-left: 24px;
-  margin-top: 2px;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.session-item {
-  height: 28px;
-  border-radius: 6px;
-  padding: 0 8px;
-  text-align: left;
-  transition: all 0.15s;
-  cursor: pointer;
-  border: none;
-  background: none;
-  width: 100%;
-}
-
-.session-item:hover {
-  background: rgba(0, 0, 0, 0.05);
-}
-
-.session-title {
-  display: block;
-  font-size: 12px;
-  font-family: var(--lx-font-body);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 /* ---- User section ---- */

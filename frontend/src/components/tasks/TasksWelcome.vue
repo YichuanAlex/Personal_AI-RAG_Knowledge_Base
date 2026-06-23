@@ -1,0 +1,433 @@
+<script setup lang="ts">
+import { inject, ref, computed } from 'vue'
+import { ChevronDown, FolderOpen } from 'lucide-vue-next'
+import { PromptArea, resolveQueryFileContent } from 'agentrt-chat'
+import { C } from '@/theme/colors'
+import { useWorkspaceStore } from '@/stores/workspace'
+
+const workspace = useWorkspaceStore()
+
+// ===== 注入 SessionPageView provide 的 welcome-context =====
+interface WelcomeContext {
+  deps: any
+  state: any
+  handlers: any
+  onPromptSubmit: (text: string) => Promise<void>
+  sending: { value: boolean }
+  showSkillPicker?: boolean
+  showConnectorPicker?: boolean
+  showDatasourcePicker?: boolean
+}
+
+const ctx = inject('welcome-context') as WelcomeContext
+
+// ===== PromptArea 输入区相关 =====
+const promptInputEl = ref<HTMLDivElement | null>(null)
+
+function setPromptInputRef(el: HTMLDivElement) {
+  promptInputEl.value = el
+  ctx.handlers.setInputRef(el)
+}
+
+function onWelcomePromptSubmit() {
+  if (ctx.sending.value) return
+  const el = promptInputEl.value
+  const text = el?.innerText?.trim() ?? ''
+  const hasFiles = ctx.state.store.pendingPromptFiles?.length > 0
+  if (!text && !hasFiles) return
+  if (el) el.textContent = ''
+  ctx.onPromptSubmit(text)
+  ctx.handlers.resumeScroll()
+}
+
+// PromptArea computed helpers
+const promptLanguage = computed(() => ctx.deps.language as unknown as { t: (key: string) => string })
+const selectedAgent = computed(() => ctx.deps.local.agent.current())
+const selectedModel = computed(() => ctx.deps.local.model.current())
+const contentColumnCentered = computed(() => ctx.state.centered())
+const sendCircleStop = computed(() => ctx.sending.value)
+
+const promptPendingFilesForUi = computed(() =>
+  (ctx.state.store.pendingPromptFiles ?? []).map(({ id, file }: { id: string; file: File }) => ({
+    id,
+    name: file.name,
+    size: file.size,
+    extLabel: file.name.split('.').pop()?.toUpperCase() ?? '',
+  })),
+)
+
+function onAddPromptFiles(files: FileList | File[]) {
+  for (const f of Array.from(files)) ctx.handlers.addPromptAttachment(f)
+}
+
+function onRemovePromptFile(id: string) {
+  ctx.handlers.removePromptAttachment(id)
+}
+
+function getPermissionRequest() {
+  const r = ctx.state.request()
+  if (!r || typeof (r as any).permission !== 'string') return undefined
+  const p = r as { permission: string; patterns?: string[] }
+  return { permission: p.permission, patterns: p.patterns ?? [] }
+}
+
+function onDatasourceSwitchNotice(notice: string) {
+  const sid = ctx.state.persistedSessionId()
+  const dir = ctx.deps.params?.dir ?? ctx.deps.sync.directory ?? ''
+  if (!sid || !notice.trim()) return
+  ctx.handlers.addAssistantMessage(sid, notice.trim(), dir)
+  ctx.handlers.resumeScroll()
+}
+
+// ===== 工作空间下拉选择器 =====
+const isWorkspaceDropdownOpen = ref(false)
+
+interface WorkspaceOption {
+  id: string
+  label: string
+  icon: string
+  isAction?: boolean
+}
+
+const workspaceOptions = computed<WorkspaceOption[]>(() => [
+  { id: 'default', label: '默认工作空间', icon: 'FolderOpen' },
+  { id: 'open-local', label: '打开本地工作空间', icon: 'FolderOpen', isAction: true },
+  ...workspace.workspaces.map(w => ({
+    id: w,
+    label: w,
+    icon: 'FolderOpen',
+  })),
+])
+
+const activeOptionLabel = computed(() => {
+  const active = workspace.activeWorkspace
+  if (active === 'default') return '默认工作空间'
+  return active
+})
+
+function selectWorkspace(option: WorkspaceOption) {
+  if (option.isAction && option.id === 'open-local') {
+    openFilePicker()
+  } else {
+    workspace.setActiveWorkspace(option.id)
+  }
+  isWorkspaceDropdownOpen.value = false
+}
+
+// ===== 文件选择器：desktop IPC / web showDirectoryPicker / fallback =====
+const hiddenDirInput = ref<HTMLInputElement | null>(null)
+
+async function openFilePicker() {
+  // Desktop (Electron): 使用 IPC 调用原生目录选择器
+  if (typeof window !== 'undefined' && (window as any).api?.invoke) {
+    try {
+      const selected = await (window as any).api.invoke('config:selectDgspacePath')
+      if (selected !== null && selected !== undefined) {
+        workspace.openLocalWorkspace(selected)
+      }
+    } catch (err) {
+      console.error('Desktop file picker failed:', err)
+    }
+    return
+  }
+
+  // Chrome/Edge web: showDirectoryPicker API
+  if (typeof window !== 'undefined' && 'showDirectoryPicker' in window) {
+    try {
+      const dirHandle = await (window as any).showDirectoryPicker()
+      workspace.openLocalWorkspace(dirHandle.name)
+    } catch (err) {
+      // 用户取消不报错
+      if ((err as DOMException).name !== 'AbortError') {
+        console.error('Web showDirectoryPicker failed:', err)
+      }
+    }
+    return
+  }
+
+  // Fallback: 使用隐藏的 <input webkitdirectory>
+  hiddenDirInput.value?.click()
+}
+
+function onHiddenDirInputChange(e: Event) {
+  const input = e.target as HTMLInputElement
+  const files = input.files
+  if (files?.length) {
+    const firstPath = files[0].webkitRelativePath
+    const dirName = firstPath.split('/')[0]
+    workspace.openLocalWorkspace(dirName)
+  }
+  input.value = ''
+}
+</script>
+
+<template>
+  <div class="tasks-welcome">
+    <!-- 隐藏的目录选择 input (fallback) -->
+    <input
+      ref="hiddenDirInput"
+      type="file"
+      webkitdirectory
+      style="display: none"
+      @change="onHiddenDirInputChange"
+    />
+
+    <div class="welcome-center">
+      <!-- 品牌标题 -->
+      <div class="welcome-header">
+        <div class="welcome-title">
+          <span>L</span><span>I</span><span>N</span><span>G</span><span>X</span><span>I</span>
+        </div>
+        <div class="welcome-subtitle">IHS-灵犀智能体</div>
+      </div>
+
+      <!-- 输入区 — 使用 agentrt-chat 的 PromptArea.View -->
+      <div class="welcome-composer">
+        <PromptArea.View
+          :centered="contentColumnCentered"
+          embedded
+          input-class="session-prompt-input"
+          placeholder-override="随便问点什么..."
+          :request="getPermissionRequest()"
+          :responding="ctx.state.ui.responding"
+          :on-decide="ctx.handlers.decide"
+          :prompt-ready="ctx.deps.prompt.ready()"
+          :prompt-fallback="
+            ctx.deps.handoff.session.get(ctx.state.sessionKey())?.prompt || ctx.deps.language.t('prompt.loading')
+          "
+          :input-ref="setPromptInputRef"
+          :new-session-worktree="ctx.state.newSessionWorktree()"
+          :on-new-session-worktree-reset="() => ctx.state.setStore('newSessionWorktree', 'main')"
+          :on-submit="onWelcomePromptSubmit"
+          :language="promptLanguage"
+          :resolve-query-file-content="resolveQueryFileContent"
+          :picker-workspace-directory="() => ctx.deps.params?.dir ?? ctx.deps.sync.directory ?? ''"
+          :picker-selected-agent-name="selectedAgent?.name"
+          :picker-selected-provider-id="selectedModel?.provider?.id"
+          :picker-selected-model-id="selectedModel?.id"
+          :on-picker-select-agent="(name: string) => ctx.deps.local.agent.set(name)"
+          :on-picker-select-model="
+            (providerId: string, modelId: string) =>
+              ctx.deps.local.model.set({ provider: { id: providerId }, id: modelId })
+          "
+          :picker-agents-empty-text="'暂无可用智能体'"
+          :picker-models-empty-text="'暂无可用模型'"
+          :sending="sendCircleStop"
+          :pending-prompt-files="promptPendingFilesForUi"
+          :on-add-prompt-files="onAddPromptFiles"
+          :on-remove-prompt-file="onRemovePromptFile"
+          :picker-session-id="() => ctx.state.persistedSessionId()"
+          :on-datasource-switch-notice="onDatasourceSwitchNotice"
+          :show-skill-picker="ctx.showSkillPicker"
+          :show-connector-picker="ctx.showConnectorPicker"
+          :show-datasource-picker="ctx.showDatasourcePicker"
+        />
+      </div>
+
+      <!-- 工作空间下拉选择器 -->
+      <div class="workspace-selector">
+        <button
+          class="workspace-selector-btn"
+          :style="{ background: C.panel, borderColor: C.border, color: C.textDim }"
+          @click="isWorkspaceDropdownOpen = !isWorkspaceDropdownOpen"
+        >
+          <FolderOpen :size="14" />
+          <span class="workspace-label">{{ activeOptionLabel }}</span>
+          <ChevronDown :size="14" />
+        </button>
+
+        <!-- 下拉菜单 -->
+        <div v-if="isWorkspaceDropdownOpen" class="workspace-dropdown-overlay" @click="isWorkspaceDropdownOpen = false" />
+        <Transition name="dropdown">
+          <div v-if="isWorkspaceDropdownOpen" class="workspace-dropdown" :style="{ background: C.panel, borderColor: C.border }">
+            <button
+              v-for="opt in workspaceOptions"
+              :key="opt.id"
+              class="workspace-dropdown-item"
+              :style="{
+                background: workspace.activeWorkspace === opt.id ? 'rgba(24,33,22,0.08)' : '',
+                color: workspace.activeWorkspace === opt.id ? C.text : C.textMute,
+              }"
+              @click="selectWorkspace(opt)"
+            >
+              <FolderOpen :size="14" />
+              <span class="workspace-dropdown-label">{{ opt.label }}</span>
+            </button>
+          </div>
+        </Transition>
+      </div>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.tasks-welcome {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--lx-main-bg);
+}
+
+.welcome-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-bottom: 80px;
+}
+
+.welcome-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 40px;
+}
+
+.welcome-title {
+  font-size: 28px;
+  font-weight: 700;
+  background: linear-gradient(to right, var(--lx-accent), var(--lx-olive));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  white-space: nowrap;
+  letter-spacing: 2px;
+  font-family: var(--lx-font-heading);
+}
+
+.welcome-subtitle {
+  font-size: 15px;
+  color: var(--lx-text-mute);
+  font-family: var(--lx-font-body);
+}
+
+.welcome-composer {
+  width: 640px;
+  max-width: calc(100% - 48px);
+}
+
+/* PromptArea.View 内部样式覆盖 */
+.welcome-composer :deep(.session-prompt-bar) {
+  padding-left: 0;
+  padding-right: 0;
+  max-width: 100%;
+  padding-top: 0;
+}
+
+.welcome-composer :deep(.session-prompt-input) {
+  min-height: 72px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 14px 18px 8px;
+  box-sizing: border-box;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--lx-text);
+}
+
+.welcome-composer :deep(.session-prompt-input:focus) {
+  outline: none;
+}
+
+.workspace-selector {
+  margin-top: 16px;
+  width: 640px;
+  max-width: calc(100% - 48px);
+  position: relative;
+}
+
+.workspace-selector-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid;
+  padding: 0 12px;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-size: 13px;
+  font-family: var(--lx-font-body);
+  width: 100%;
+}
+
+.workspace-selector-btn:hover {
+  opacity: 0.9;
+}
+
+.workspace-label {
+  flex: 1;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.workspace-dropdown-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+}
+
+.workspace-dropdown {
+  position: absolute;
+  top: 42px;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  border-radius: 12px;
+  border: 1px solid;
+  padding: 6px;
+  box-shadow: 0 8px 24px rgba(43, 54, 40, 0.12);
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.workspace-dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  border-radius: 8px;
+  padding: 0 12px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-size: 13px;
+  font-family: var(--lx-font-body);
+  width: 100%;
+  text-align: left;
+}
+
+.workspace-dropdown-item:hover {
+  background: rgba(0, 0, 0, 0.05);
+}
+
+.workspace-dropdown-label {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 动画 */
+.dropdown-enter-active {
+  transition: all 0.15s ease-out;
+}
+.dropdown-leave-active {
+  transition: all 0.1s ease-in;
+}
+.dropdown-enter-from {
+  opacity: 0;
+  transform: translateY(-4px);
+}
+.dropdown-leave-to {
+  opacity: 0;
+  transform: translateY(-4px);
+}
+</style>
