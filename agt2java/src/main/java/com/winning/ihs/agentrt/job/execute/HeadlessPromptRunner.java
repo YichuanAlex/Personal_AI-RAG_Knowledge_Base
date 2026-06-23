@@ -14,6 +14,7 @@ import com.winning.ihs.agentrt.chat.service.ChatService;
 import com.winning.ihs.agentrt.core.agents.AgentInfo;
 import com.winning.ihs.agentrt.core.project.Storage;
 import com.winning.ihs.agentrt.msg.core.ChatMessage;
+import com.winning.ihs.agentrt.sess.state.SessionStatus;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
@@ -129,7 +130,7 @@ public class HeadlessPromptRunner {
         session.setProjectId("job");
         session.setDirectory(directory);
         session.setTitle("job:" + todoId);
-        session.setStatus(1);
+        session.setStatus(SessionStatus.IDLE.getCode()); // 新建会话初始为空闲
         session.setCreatedAt(now);
         session.setUpdatedAt(now);
         session.setData("{\"jobExecutionId\":\"" + todoId + "\",\"agent\":\"" + agent + "\"}");
