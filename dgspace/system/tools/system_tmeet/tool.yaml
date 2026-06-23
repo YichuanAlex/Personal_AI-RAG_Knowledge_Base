@@ -1,0 +1,175 @@
+apiVersion: agentrt.tool/v1
+kind: cli-package
+
+package: system_tmeet
+display_name: 腾讯会议 CLI
+description: 封装官方 tmeet 命令行，支持会议创建/查询、录制与转写（需先 tmeet auth login）。
+version: 1.0.0
+status: active
+tags: [system, meeting, tencent, cli]
+
+install:
+  bundle:
+    path: dev
+    command: npm run build:bundle
+    note: 开发机在 dev/ 执行；运行时只需 dist/cli.bundle.cjs。另需安装官方 tmeet 并完成 auth login。
+  external:
+    name: tmeet
+    doc: https://github.com/TencentCloud/tencentmeeting-cli
+    note: 服务器 PATH 中需有 tmeet，或在 config/tmeet.yaml 指定 binary 绝对路径
+
+cli:
+  entryPoint: bin/system-tmeet-cli
+  workingDir: .
+  commands:
+    list: [list, --json]
+    run: [run, "{code}", --json, "{args}", --json-output]
+
+expose:
+  prefix: system_tmeet_
+
+timeoutMs: 120000
+
+config:
+  example: config/tmeet.example.yaml
+
+tools:
+  - code: auth_status
+    display_name: 腾讯会议登录状态
+    description: 查看 tmeet 是否已 OAuth 授权；未登录时需人工执行 tmeet auth login。
+    permission: R
+    input_schema:
+      type: object
+      properties: {}
+
+  - code: create_meeting
+    display_name: 创建腾讯会议
+    description: 创建普通或周期性会议，返回 meeting_id、会议码、入会链接等。
+    permission: W
+    input_schema:
+      type: object
+      required: [subject, start, end]
+      properties:
+        subject:
+          type: string
+          description: 会议主题
+        start:
+          type: string
+          description: 开始时间 ISO8601，如 2026-06-23T14:00+08:00
+        end:
+          type: string
+          description: 结束时间 ISO8601
+        password:
+          type: string
+          description: 4~6 位数字入会密码
+        timezone:
+          type: string
+          default: Asia/Shanghai
+        waiting_room:
+          type: boolean
+          default: false
+        auto_record_type:
+          type: string
+          enum: [none, local, cloud]
+          default: cloud
+          description: 主持人入会后的自动录制
+        auto_asr:
+          type: boolean
+          default: true
+          description: 自动文字转写
+        invitees:
+          type: string
+          description: 受邀成员 open_id，逗号分隔
+
+  - code: get_meeting
+    display_name: 查询会议详情
+    description: 按 meeting_id 或 meeting_code 查询会议。
+    permission: R
+    input_schema:
+      type: object
+      properties:
+        meeting_id:
+          type: string
+        meeting_code:
+          type: string
+
+  - code: list_meetings
+    display_name: 查询进行中/未开始会议
+    description: 分页查询即将开始或进行中的会议列表。
+    permission: R
+    input_schema:
+      type: object
+      properties:
+        start:
+          type: string
+        end:
+          type: string
+        page_token:
+          type: string
+        page_size:
+          type: integer
+          minimum: 1
+          maximum: 20
+          default: 20
+
+  - code: list_meetings_ended
+    display_name: 查询已结束会议
+    description: 按时间范围查询历史已结束会议。
+    permission: R
+    input_schema:
+      type: object
+      properties:
+        start:
+          type: string
+        end:
+          type: string
+        page_token:
+          type: string
+        page_size:
+          type: integer
+          minimum: 1
+          maximum: 30
+          default: 30
+
+  - code: list_recordings
+    display_name: 查询会议录制
+    description: 按时间范围、meeting_id 或 meeting_code 查询录制列表。
+    permission: R
+    input_schema:
+      type: object
+      properties:
+        start:
+          type: string
+        end:
+          type: string
+        meeting_id:
+          type: string
+        meeting_code:
+          type: string
+        page_token:
+          type: string
+        page_size:
+          type: integer
+          minimum: 1
+          maximum: 30
+          default: 30
+
+  - code: get_transcript
+    display_name: 获取会议转写
+    description: 按 record_file_id 获取转写详情，供诊中记录等场景导入。
+    permission: R
+    input_schema:
+      type: object
+      required: [record_file_id]
+      properties:
+        record_file_id:
+          type: string
+          description: 录制文件 ID（来自 list_recordings）
+        meeting_id:
+          type: string
+        pid:
+          type: string
+          description: 起始段落 ID，分页用
+        limit:
+          type: string
+          description: 查询段落数
