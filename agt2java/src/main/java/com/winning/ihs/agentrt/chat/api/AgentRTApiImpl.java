@@ -207,7 +207,8 @@ public class AgentRTApiImpl implements AgentRTApi {
         };
         // MainLoopRunner / ChatController 广播 "prompt_error"
         GlobalBus.on("prompt_error", errorHandler);
-        // RetryHandler 通过 ctx.emit 广播 "prompt.error"（经 Bus → GlobalBus.emit）
+        // RetryHandler 通过 ctx.emit 广播 "prompt.error"（经 SseEventEmitter → GlobalBus.broadcast）
+        // broadcast 现已同时通知进程内静态监听器
         GlobalBus.on("prompt.error", errorHandler);
         set.promptErrorListener = errorHandler;
 
