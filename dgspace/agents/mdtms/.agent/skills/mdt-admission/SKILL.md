@@ -144,7 +144,7 @@ description: "MDT准入审核Skill。基于applicationId完成资格审核业务
 
 NeedManualReview 追加一行“需人工复核原因”。Rejected 追加一行“不符合原因”。
 
-输出结论后调用 `await_surface(surfaceId="illness_summary", formId="1.资格审核单")`。A2UI 不可用或超时时，停止流程并提示表单暂不可用；不得自动推进到 `399825203/399825204`。资格审核单“通过”只确认审核结论，状态保持 `399825202`；“退回”由 A2UI 或 coordinator 状态机在明确原因后写入 `399825204`。
+输出结论后调用 `await_surface(surfaceId=”illness_summary”, formId=”1.资格审核单”, data={“applicationId”: 申请ID, “encounterId”: 就诊ID, “modifierBy”: 当前登录用户ID}, header=”资格审核”)`。**必须将模板 `sessionCtxParams` 全部字段传入 `data`**（applicationId、encounterId、modifierBy），禁止只传部分字段，否则表单加载和操作 API 会因参数缺失而失败。A2UI 不可用或超时时，停止流程并提示表单暂可用；不得自动推进到 `399825203/399825204`。资格审核单”通过”确认审核结论并将状态推进至 `399825203`（待排期）；”退回”由 A2UI 或 coordinator 状态机在明确原因后写入 `399825204`。
 
 ## 输出要求
 

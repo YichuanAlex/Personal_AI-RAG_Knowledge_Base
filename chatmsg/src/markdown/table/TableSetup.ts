@@ -1,5 +1,6 @@
 import type { TableLabels } from "../core/markdown-types"
 import { TableExport } from "./TableExport"
+import { TableCompactLayout } from "./TableCompactLayout"
 import { TableIdentity } from "./TableIdentity"
 import { TableMerge } from "./TableMerge"
 import { TableSplitLayout } from "./TableSplitLayout"
@@ -11,6 +12,25 @@ import { TableToolbar } from "./TableToolbar"
  * 为裸 table 加临时滚动或完整 markdown-table 壳，并绑定最大化/导出。
  */
 export class TableSetup {
+  /**
+   * compact 表在流式增行后超出阈值时，拆壳并重新挂载为 full
+   */
+  private static unwrapForRemount(table: HTMLTableElement, wrapper: HTMLElement): HTMLElement | null {
+    const scrollContainer = wrapper.querySelector('[data-slot="markdown-table-scroll"]')
+    if (scrollContainer && table.parentElement === scrollContainer) {
+      scrollContainer.removeChild(table)
+    } else if (table.parentElement === wrapper) {
+      wrapper.removeChild(table)
+    } else {
+      return null
+    }
+
+    const parent = wrapper.parentElement
+    if (!parent) return null
+    parent.replaceChild(table, wrapper)
+    return parent
+  }
+
   /**
    * 扫描根内所有 table，按需包装并注册点击委托
    *
@@ -31,68 +51,33 @@ export class TableSetup {
       if (!parent) return
       const tableId = table.getAttribute("data-table-id") || parent.getAttribute("data-table-id") || ""
       if (tableId) table.setAttribute("data-table-id", tableId)
-      if (parent.getAttribute("data-component") === "markdown-table") return
+
+      const wrapperAncestor = table.closest('[data-component="markdown-table"]')
+      if (wrapperAncestor instanceof HTMLElement) {
+        const mode = wrapperAncestor.getAttribute("data-table-mode")
+        const shouldBeCompact = TableIdentity.isCompactTable(table)
+        if (mode === TableCompactLayout.MODE && !shouldBeCompact) {
+          const remountParent = TableSetup.unwrapForRemount(table, wrapperAncestor)
+          if (remountParent) {
+            TableSetup.ensureWrapperOnParent(table, remountParent, tableId, labels)
+          }
+        }
+        return
+      }
+
       if (parent.getAttribute("data-slot") === "markdown-table-scroll") return
       if (parent.getAttribute("data-slot") === "markdown-table-header") return
       if (parent.getAttribute("data-slot") === "markdown-table-body") return
-      const grandParent = parent.parentElement
-      if (grandParent && grandParent.getAttribute("data-component") === "markdown-table") return
 
-      const hasHeader = TableIdentity.hasTableHeader(table)
-      if (!hasHeader) {
-        table.setAttribute("data-table-incomplete", "true")
-        table.style.margin = "0"
-        const tempScrollContainer = document.createElement("div")
-        tempScrollContainer.setAttribute("data-slot", "markdown-table-scroll-temp")
-        if (tableId) tempScrollContainer.setAttribute("data-table-id", tableId)
-        tempScrollContainer.style.overflowX = "auto"
-        tempScrollContainer.style.overflowY = "auto"
-        tempScrollContainer.style.maxWidth = "100%"
-        tempScrollContainer.style.margin = "0"
-        tempScrollContainer.style.padding = "0"
-        parent.replaceChild(tempScrollContainer, table)
-        tempScrollContainer.appendChild(table)
+      if (parent.getAttribute("data-slot") === "markdown-table-scroll-temp") {
+        const grandParent = parent.parentElement
+        if (!grandParent) return
+        grandParent.replaceChild(table, parent)
+        TableSetup.ensureWrapperOnParent(table, grandParent, tableId, labels)
         return
       }
 
-      table.style.margin = "0"
-
-      const headerRow = table.querySelector("thead tr") || table.querySelector("tr:first-child")
-      if (!headerRow) {
-        const wrapper = document.createElement("div")
-        wrapper.setAttribute("data-component", "markdown-table")
-        if (tableId) wrapper.setAttribute("data-table-id", tableId)
-        wrapper.style.margin = "0"
-        wrapper.style.width = "100%"
-        wrapper.style.maxWidth = "100%"
-        wrapper.style.boxSizing = "border-box"
-
-        const toolbar = TableToolbar.createTableToolbar(labels)
-        const scrollContainer = document.createElement("div")
-        scrollContainer.setAttribute("data-slot", "markdown-table-scroll")
-        if (tableId) scrollContainer.setAttribute("data-table-id", tableId)
-        scrollContainer.style.margin = "0"
-        scrollContainer.style.padding = "0"
-        scrollContainer.style.width = "100%"
-        scrollContainer.style.boxSizing = "border-box"
-
-        parent.replaceChild(wrapper, table)
-        wrapper.appendChild(toolbar)
-        wrapper.appendChild(scrollContainer)
-        scrollContainer.appendChild(table)
-
-        table.removeAttribute("data-table-incomplete")
-        table.removeAttribute("data-table-stabilizing")
-        return
-      }
-
-      TableSplitLayout.mount({
-        parent,
-        table,
-        tableId,
-        labels,
-        headerRow: headerRow as HTMLTableRowElement,
-      })
+      TableSetup.ensureWrapperOnParent(table, parent, tableId, labels)
     }
 
     const handleClick = async (event: MouseEvent) => {
@@ -133,5 +118,80 @@ export class TableSetup {
     return () => {
       root.removeEventListener("click", handleClick)
     }
+  }
+
+  private static ensureWrapperOnParent(
+    table: HTMLTableElement,
+    parent: HTMLElement,
+    tableId: string,
+    labels: TableLabels,
+  ): void {
+    const hasHeader = TableIdentity.hasTableHeader(table)
+    if (!hasHeader) {
+      table.setAttribute("data-table-incomplete", "true")
+      table.style.margin = "0"
+      const tempScrollContainer = document.createElement("div")
+      tempScrollContainer.setAttribute("data-slot", "markdown-table-scroll-temp")
+      if (tableId) tempScrollContainer.setAttribute("data-table-id", tableId)
+      tempScrollContainer.style.overflowX = "auto"
+      tempScrollContainer.style.overflowY = "auto"
+      tempScrollContainer.style.maxWidth = "100%"
+      tempScrollContainer.style.margin = "0"
+      tempScrollContainer.style.padding = "0"
+      parent.replaceChild(tempScrollContainer, table)
+      tempScrollContainer.appendChild(table)
+      return
+    }
+
+    table.style.margin = "0"
+
+    const headerRow = table.querySelector("thead tr") || table.querySelector("tr:first-child")
+    if (!headerRow) {
+      const wrapper = document.createElement("div")
+      wrapper.setAttribute("data-component", "markdown-table")
+      wrapper.setAttribute("data-table-mode", "full")
+      if (tableId) wrapper.setAttribute("data-table-id", tableId)
+      wrapper.style.margin = "0"
+      wrapper.style.width = "100%"
+      wrapper.style.maxWidth = "100%"
+      wrapper.style.boxSizing = "border-box"
+
+      const toolbar = TableToolbar.createTableToolbar(labels)
+      const scrollContainer = document.createElement("div")
+      scrollContainer.setAttribute("data-slot", "markdown-table-scroll")
+      if (tableId) scrollContainer.setAttribute("data-table-id", tableId)
+      scrollContainer.style.margin = "0"
+      scrollContainer.style.padding = "0"
+      scrollContainer.style.width = "100%"
+      scrollContainer.style.boxSizing = "border-box"
+
+      parent.replaceChild(wrapper, table)
+      wrapper.appendChild(toolbar)
+      wrapper.appendChild(scrollContainer)
+      scrollContainer.appendChild(table)
+
+      table.removeAttribute("data-table-incomplete")
+      table.removeAttribute("data-table-stabilizing")
+      return
+    }
+
+    if (TableIdentity.isCompactTable(table)) {
+      TableCompactLayout.mount({
+        parent,
+        table,
+        tableId,
+        labels,
+        headerRow: headerRow as HTMLTableRowElement,
+      })
+      return
+    }
+
+    TableSplitLayout.mount({
+      parent,
+      table,
+      tableId,
+      labels,
+      headerRow: headerRow as HTMLTableRowElement,
+    })
   }
 }

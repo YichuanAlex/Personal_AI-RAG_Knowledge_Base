@@ -2,6 +2,7 @@ import type { AssistantMessage, Part as PartType, ToolPart } from "../shared/sdk
 import type { TimelineGroupEntry } from "./TimelineGroupEntriesView"
 import { isInteractBridgeTextGroup } from "./turnDeliverables"
 import { isProcessSettled } from "./turnProcessCollapse"
+import { isProcessSummaryEmptyLine } from "./turnActivitySummary"
 import {
   hasActiveProcessWhileWorking,
   resolveProcessHeaderState,
@@ -340,9 +341,21 @@ export function resolveProcessSegmentHeaderState(input: {
 }): ProcessHeaderState {
   const lastProcessIdx = findLastProcessSegmentIndex(input.segments)
   const isActiveSegment = input.segmentIndex === lastProcessIdx
-  const summaryLine = input.hasLiveReasoning
+  let summaryLine = input.hasLiveReasoning
     ? input.summaryLine
     : (input.snapshotSummaryLine ?? input.summaryLine)
+  if (
+    !isProcessSummaryEmptyLine(input.summaryLine, input.t) &&
+    isProcessSummaryEmptyLine(summaryLine, input.t)
+  ) {
+    summaryLine = input.summaryLine
+  } else if (
+    isProcessSummaryEmptyLine(summaryLine, input.t) &&
+    input.snapshotSummaryLine &&
+    !isProcessSummaryEmptyLine(input.snapshotSummaryLine, input.t)
+  ) {
+    summaryLine = input.snapshotSummaryLine
+  }
 
   return resolveProcessHeaderState({
     working: isActiveSegment ? input.working : false,

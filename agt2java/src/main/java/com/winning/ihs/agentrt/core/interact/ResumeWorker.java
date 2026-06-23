@@ -5,6 +5,9 @@ import org.slf4j.LoggerFactory;
 
 import com.winning.ihs.agentrt.msg.part.ToolState;
 
+import com.winning.ihs.agentrt.base.server.RequestCtx;
+import com.winning.ihs.agentrt.core.dgspace.DgSpaceRuntimeBinder;
+import com.winning.ihs.agentrt.chat.loop.MainTurnRouter;
 import com.winning.ihs.agentrt.base.service.MessageService;
 import com.winning.ihs.agentrt.base.utils.GlobalBus;
 import com.winning.ihs.agentrt.chat.service.ChatService;
@@ -104,6 +107,12 @@ public class ResumeWorker {
             }
 
             // 启动新的 Agent 转向
+            // resume-worker 线程的 ThreadLocal 为空，需要先绑定 RequestCtx 和 DgSpaceRef，
+            // 否则 SkillService 只能加载 "system" scope（不含 agent skill），导致 skill 调用 "not found"
+            String agentName = MainTurnRouter.resolveCurrentAgentForResume(req.getSessionID());
+            RequestCtx.setCurrent(req.getSessionID(), null, null);
+            DgSpaceRuntimeBinder.bindForAgentName(agentName);
+
             ChatService.INSTANCE.mainLoopPublic(req.getSessionID());
 
         } catch (Exception e) {

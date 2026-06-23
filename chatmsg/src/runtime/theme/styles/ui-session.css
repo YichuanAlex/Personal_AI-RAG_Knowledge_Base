@@ -12,6 +12,7 @@
 @import "./icon.css" layer(components);
 @import "./icon-button.css" layer(components);
 @import "./button.css" layer(components);
+@import "../../../widget/dialog/dialog.css" layer(components);
 @import "./tooltip.css" layer(components);
 @import "./spinner.css" layer(components);
 @import "./code.css" layer(components);

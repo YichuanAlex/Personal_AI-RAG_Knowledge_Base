@@ -1,13 +1,20 @@
 import { reactive } from "vue"
 import type { AssistantMessage, Part as PartType } from "../shared/sdk/client"
 import type { UiI18nKey, UiI18nParams } from "../shared/types/i18n"
-import { buildProcessCollapsedSummary, computeTurnActivityStats, hasTurnActivityProcess } from "./turnActivitySummary"
+import {
+  buildProcessCollapsedSummary,
+  computeTurnActivityStats,
+  computeTurnTotalWallClockSeconds,
+  hasTurnActivityProcess,
+  isProcessSummaryEmptyLine,
+} from "./turnActivitySummary"
 import { isDurableProcessPart, type TimelineFlatItem } from "./turnProcessArchive"
 import type { ViewportTimelineSegment } from "./turnViewportSegments"
 
 export type TurnProcessSnapshot = {
   summaryLine: string
   reasoningSeconds: number
+  processSeconds: number
   partIds: string[]
 }
 
@@ -45,20 +52,37 @@ export function shouldCaptureTurnProcessSnapshot(
 /** turn 结束后冻结过程摘要，避免后续压缩/reconcile 清掉 part 后折叠条消失 */
 export function captureTurnProcessSnapshot(input: {
   userMessageId: string
+  userMessageCreated?: unknown
   flatItems: TimelineFlatItem[]
   assistantMessages: AssistantMessage[]
   t: Translator
 }): void {
-  const { userMessageId, flatItems, assistantMessages, t } = input
+  const { userMessageId, userMessageCreated, flatItems, assistantMessages, t } = input
   if (!userMessageId || !shouldCaptureTurnProcessSnapshot(flatItems, assistantMessages)) return
 
   const durable = flatItems.filter((x) => isDurableProcessPart(x.part))
   const stats = computeTurnActivityStats(flatItems, assistantMessages)
-  if (!hasTurnActivityProcess(stats) && durable.length === 0) return
+  const totalSeconds = computeTurnTotalWallClockSeconds(userMessageCreated, assistantMessages)
+  const effectiveProcessSeconds = Math.max(stats.processSeconds, totalSeconds)
+  if (!hasTurnActivityProcess(stats) && durable.length === 0 && effectiveProcessSeconds === 0) return
+
+  const summaryLine = buildProcessCollapsedSummary(flatItems, assistantMessages, t, {
+    userMessageCreated,
+  })
+  const existing = snapshotsByUserTurn[userMessageId]
+  if (existing) {
+    const newHasElapsed = !isProcessSummaryEmptyLine(summaryLine, t)
+    const oldHasElapsed = !isProcessSummaryEmptyLine(existing.summaryLine, t)
+    const summaryDegraded = !newHasElapsed && oldHasElapsed
+    const durationDegraded = effectiveProcessSeconds < existing.processSeconds
+    if (summaryDegraded || durationDegraded) return
+    if (!newHasElapsed && !oldHasElapsed && effectiveProcessSeconds <= existing.processSeconds) return
+  }
 
   snapshotsByUserTurn[userMessageId] = {
-    summaryLine: buildProcessCollapsedSummary(flatItems, assistantMessages, t),
-    reasoningSeconds: stats.reasoningSeconds,
+    summaryLine,
+    reasoningSeconds: Math.max(existing?.reasoningSeconds ?? 0, stats.reasoningSeconds),
+    processSeconds: Math.max(existing?.processSeconds ?? 0, effectiveProcessSeconds),
     partIds: durable.length > 0 ? durable.map((x) => x.part.id) : [`snapshot:${userMessageId}`],
   }
 }
@@ -69,6 +93,7 @@ export function flatItemsWithSnapshotFallback(
   userMessageId: string | undefined,
   assistantMessages: AssistantMessage[],
   allFlatItems?: TimelineFlatItem[],
+  userMessageCreated?: unknown,
 ): TimelineFlatItem[] {
   if (live.length > 0 || !userMessageId) return live
 
@@ -77,12 +102,22 @@ export function flatItemsWithSnapshotFallback(
   if (!snap && !shouldCaptureTurnProcessSnapshot(flatForCapture, assistantMessages)) return live
 
   const stats = snap
-    ? { reasoningSeconds: snap.reasoningSeconds }
+    ? { reasoningSeconds: snap.reasoningSeconds, processSeconds: snap.processSeconds }
     : computeTurnActivityStats(flatForCapture, assistantMessages)
   if (!snap && !hasTurnActivityProcess(stats)) return live
 
   const msg = assistantMessages.at(-1)
   if (!msg) return live
+
+  const totalSeconds = computeTurnTotalWallClockSeconds(userMessageCreated, assistantMessages)
+  const durationMs = Math.max(
+    1000,
+    (stats.processSeconds > 0
+      ? stats.processSeconds
+      : totalSeconds > 0
+        ? totalSeconds
+        : stats.reasoningSeconds) * 1000,
+  )
 
   const placeholder: PartType = {
     id: snap?.partIds[0] ?? `snapshot:${userMessageId}`,
@@ -90,7 +125,7 @@ export function flatItemsWithSnapshotFallback(
     text: "",
     time: {
       start: 0,
-      end: Math.max(1000, stats.reasoningSeconds * 1000),
+      end: durationMs,
     },
   }
 

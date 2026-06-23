@@ -22,8 +22,10 @@
           :has-content="segmentProcessHasViewportBody(seg)"
           :flat-items="segmentViewportFlatItems(seg)"
           :assistant-messages="assistantMessages"
+          :user-message-created="resolvedUserMessageCreated"
           :header-phase="processSegmentHeaderState(seg, segIdx).phase"
           :header-subtitle="processSegmentHeaderState(seg, segIdx).subtitle"
+          :pinned-collapsed-summary="turnProcessSnapshot?.summaryLine"
           :header-dot-active="processSegmentHeaderState(seg, segIdx).headerDotActive"
           :show-header-subtitle-shimmer="processSegmentHeaderState(seg, segIdx).showSubtitleShimmer"
         >
@@ -89,29 +91,29 @@
         </div>
       </template>
 
-      <div
-        v-for="entry in responseEntries"
-        :key="entry.key"
-        data-slot="session-turn-response"
-        :data-message-id="entry.messageID"
-        :data-part-id="entry.part.id"
-        :data-part-type="entry.part.type"
-        data-final-text=""
-      >
-        <ReasoningCardView
-          v-if="entry.part.type === 'reasoning'"
-          :part="(entry.part as ReasoningPart)"
-          :message="entry.message"
-          :working="working"
-          :content-after="false"
-          :promote-as-sole-reply="true"
-        />
-        <PartRendererView
-          v-else
-          :part="entry.part"
-          :message="(entry.message as any)"
-        />
-      </div>
+      <template v-for="entry in responseEntries" :key="entry.key">
+        <div
+          data-slot="session-turn-response"
+          :data-message-id="entry.messageID"
+          :data-part-id="entry.part.id"
+          :data-part-type="entry.part.type"
+          data-final-text=""
+        >
+          <ReasoningCardView
+            v-if="entry.part.type === 'reasoning'"
+            :part="(entry.part as ReasoningPart)"
+            :message="entry.message"
+            :working="working"
+            :content-after="false"
+            :promote-as-sole-reply="true"
+          />
+          <PartRendererView
+            v-else
+            :part="entry.part"
+            :message="(entry.message as any)"
+          />
+        </div>
+      </template>
     </template>
 
     <!-- inline：时间线平铺；context/mcp 默认折叠为组摘要（可点开看明细），无 Activity Band、无过程视口 -->
@@ -150,6 +152,31 @@
     </template>
 
     <div
+      v-if="showTurnResponseFooter"
+      data-slot="session-turn-response-section"
+      :data-has-duration="turnDurationAriaLabel ? '' : undefined"
+    >
+      <span
+        v-if="turnDurationAriaLabel"
+        data-slot="session-turn-turn-duration"
+        :data-settled="turnDurationSettled ? '' : undefined"
+        :aria-label="turnDurationAriaLabel"
+      >
+        <span data-slot="session-turn-turn-duration-label">{{ turnDurationPrefix }}</span>
+        <template v-if="turnDurationValue">
+          <span data-slot="session-turn-turn-duration-sep" aria-hidden="true">·</span>
+          <span data-slot="session-turn-turn-duration-value">{{ turnDurationValue }}</span>
+        </template>
+      </span>
+      <div
+        v-if="showTurnActionsSlot"
+        data-slot="session-turn-response-section-actions"
+      >
+        <slot name="turn-actions" />
+      </div>
+    </div>
+
+    <div
       v-if="error && !hasToolPartError && Boolean((errorDisplayMessage ?? '').trim())"
       class="error-card mt-2 rounded border border-red-200 bg-red-50/90 p-2 text-sm text-red-800"
     >
@@ -159,7 +186,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, watch, withDefaults } from "vue"
+import { computed, ref, useSlots, watch, withDefaults } from "vue"
 import {
   type AssistantMessage,
   type Part as PartType,
@@ -183,7 +210,8 @@ import TurnProcessViewport from "./TurnProcessViewport.vue"
 import ThinkingShimmerView from "./ThinkingShimmerView.vue"
 import { todosFromTodowritePart, isBatchExecutionActive, isTodoTransitionProgressActive, shouldShowTodosToolInTimeline, shouldShowTodosToolPart, isPlanTodowritePart } from "../session/sessionTodoUiState"
 import { PartUtils, type ContextToolPart } from "./PartUtils"
-import { buildProcessCollapsedSummary } from "./turnActivitySummary"
+import { buildProcessCollapsedSummary, computeTurnTotalWallClockSeconds, formatTurnDurationSeconds, isProcessSummaryEmptyLine } from "./turnActivitySummary"
+import { resolveMessageEpochMs, coerceEpochMs, computePartWallClockSeconds } from "./turnTimeUtils"
 import { buildProcessFlatDisplayEntries } from "./turnActivityBand"
 import {
   isInlineTimelineGroupVisible,
@@ -235,6 +263,7 @@ import {
   flatItemsWithSnapshotFallback,
   getTurnProcessSnapshot,
 } from "./turnProcessTurnSnapshot"
+import { computeTurnActionsReady, resolveExportableBodyText } from "./turnActionsVisibility"
 import type { TimelineDisplayEntry, TimelineGroupEntry } from "./TimelineGroupEntriesView"
 import type { ReasoningDisplay } from "./ViewProps"
 
@@ -245,6 +274,8 @@ const props = withDefaults(
     finalTextPartID: string | undefined
     reasoningDisplay?: ReasoningDisplay
     working: boolean
+    /** 用户消息 created 时间戳，用于整轮总耗时 */
+    userMessageCreated?: unknown
     error?: unknown
     errorDisplayMessage?: string
     thinkingHeading?: string
@@ -263,6 +294,18 @@ const t = (k: string, params?: Record<string, string | number>) => lang.t(k, par
 
 const timelineUx = computed(() => timelineUxFromConfig(sync.data.config))
 const sessionID = computed(() => props.assistantMessages[0]?.sessionID ?? "")
+
+const resolvedUserMessageCreated = computed(() => {
+  const direct = coerceEpochMs(props.userMessageCreated)
+  if (direct) return direct
+  const uid = props.userMessageID
+  if (!uid) return undefined
+  const sid = sessionID.value
+  if (!sid) return undefined
+  const msgs = data.store.message[sid] ?? []
+  const user = msgs.find((m) => m.id === uid && m.role === "user") as UserMessage | undefined
+  return resolveMessageEpochMs(user)
+})
 
 const emptyParts: PartType[] = []
 
@@ -343,6 +386,13 @@ const assistantTurnComplete = computed(() => {
 })
 
 const lastAssistantMessageFinish = computed(() => props.assistantMessages.at(-1)?.finish)
+
+/** 用时文案：assistant 已 completed 或 turn 已 end-turn 时用「本轮用时」，否则流式中用「已用时」 */
+const turnDurationSettled = computed(() => {
+  if (assistantTurnComplete.value) return true
+  const finish = lastAssistantMessageFinish.value
+  return finish === "end-turn" || finish === "aborted"
+})
 
 /** step 边界解析用 store 追加序，避免 step-start/finish 无时间戳被排乱 */
 const stepResolutionItems = computed(() => {
@@ -663,6 +713,7 @@ function segmentViewportFlatItems(seg: Extract<ViewportTimelineSegment, { kind: 
     props.userMessageID,
     props.assistantMessages,
     flatItems.value,
+    resolvedUserMessageCreated.value,
   )
 }
 
@@ -789,7 +840,11 @@ function processSegmentHeaderState(
   segIdx: number,
 ) {
   const flat = segmentViewportFlatItems(seg)
-  const summaryFromLive = buildProcessCollapsedSummary(flat, props.assistantMessages, t)
+  const summaryFromLive = buildProcessCollapsedSummary(flat, props.assistantMessages, t, {
+    userMessageCreated: resolvedUserMessageCreated.value,
+    useNowIfIncomplete: processSegmentViewportWorking(seg, segIdx),
+    tick: durationTick.value,
+  })
   const segmentPartIds = new Set(flat.map((x) => x.part.id))
   const hasLiveReasoning = flatItems.value.some(
     (x) => x.part.type === "reasoning" && segmentPartIds.has(x.part.id),
@@ -934,9 +989,79 @@ const processSettled = computed(() => {
   return processSegmentSettled(lastSeg, lastIdx)
 })
 
+const slots = useSlots()
+
+const exportableBodyText = computed(() => {
+  const responseParts = responseEntries.value.map((e) => e.part)
+  let finalTextPart: PartType | undefined
+  const finalId = effectiveFinalTextPartID.value
+  if (finalId) {
+    for (const item of visibleItems.value) {
+      if (item.part.id === finalId) {
+        finalTextPart = item.part
+        break
+      }
+    }
+  }
+  return resolveExportableBodyText({ responseParts, finalTextPart })
+})
+
+const turnActionsReady = computed(() =>
+  computeTurnActionsReady({
+    turnStillStreaming: turnStillStreaming.value,
+    timelineInProgress: timelineInProgress.value,
+    hasExportableBody: exportableBodyText.value.length > 0,
+  }),
+)
+
+const showTurnActionsSlot = computed(() => !!slots["turn-actions"] && turnActionsReady.value)
+
+const durationTick = ref(0)
+watch(
+  () => turnDurationSettled.value ? false : turnStillStreaming.value || props.working,
+  (active, _, onCleanup) => {
+    if (!active) return
+    const id = window.setInterval(() => {
+      durationTick.value++
+    }, 1000)
+    onCleanup(() => window.clearInterval(id))
+  },
+  { immediate: true },
+)
+
+const turnTotalSeconds = computed(() => {
+  void durationTick.value
+  const fromTurn = computeTurnTotalWallClockSeconds(resolvedUserMessageCreated.value, props.assistantMessages, {
+    useNowIfIncomplete: !turnDurationSettled.value,
+  })
+  if (fromTurn > 0) return fromTurn
+  return computePartWallClockSeconds(flatItems.value)
+})
+
+const turnDurationPrefix = computed(() => {
+  if (!turnDurationSettled.value || turnTotalSeconds.value <= 0) return ""
+  return t("ui.sessionTurn.turnDuration.totalLabel")
+})
+
+const turnDurationValue = computed(() => {
+  if (!turnDurationSettled.value || turnTotalSeconds.value <= 0) return ""
+  return formatTurnDurationSeconds(turnTotalSeconds.value)
+})
+
+const turnDurationAriaLabel = computed(() => {
+  if (!turnDurationPrefix.value) return ""
+  if (turnDurationValue.value) return `${turnDurationPrefix.value} ${turnDurationValue.value}`
+  return turnDurationPrefix.value
+})
+
+const showTurnResponseFooter = computed(
+  () => turnDurationAriaLabel.value.length > 0 || showTurnActionsSlot.value,
+)
+
 watch(
   () => ({
     userMessageID: props.userMessageID,
+    userMessageCreated: resolvedUserMessageCreated.value,
     settled: processSettled.value && !turnStillStreaming.value,
     flat: flatItems.value,
     assistantIds: props.assistantMessages.map((m) => m.id).join(","),
@@ -945,6 +1070,7 @@ watch(
     if (!state.userMessageID || !state.settled) return
     captureTurnProcessSnapshot({
       userMessageId: state.userMessageID,
+      userMessageCreated: state.userMessageCreated,
       flatItems: state.flat,
       assistantMessages: props.assistantMessages,
       t,

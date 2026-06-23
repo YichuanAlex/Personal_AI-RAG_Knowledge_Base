@@ -1,4 +1,5 @@
 import morphdom from "morphdom"
+import { PreMorphTables } from "../table/PreMorphTables"
 
 /**
  * Markdown 根节点与增量 HTML 之间的 morphdom 协调
@@ -119,11 +120,24 @@ export class Morphdom {
         if (fromEl.isEqualNode(toEl)) return false
         if (fromEl.getAttribute?.("data-chart-loading") === "true") return false
 
+        if (
+          toEl instanceof HTMLElement
+          && toEl.hasAttribute("data-table-synced")
+          && (
+            fromEl.getAttribute("data-component") === "markdown-table"
+            || fromEl.getAttribute("data-slot") === "markdown-table-scroll-temp"
+          )
+        ) {
+          return false
+        }
+
         if (fromEl.getAttribute("data-component") === "markdown-table") {
-          const fromTable = fromEl.querySelector("table")
-          const toTable = toEl.querySelector("table")
-          if (fromTable && toTable) {
-            morphdom(fromTable, toTable)
+          const toTable =
+            toEl instanceof HTMLTableElement
+              ? toEl
+              : (toEl.querySelector("table") as HTMLTableElement | null)
+          if (toTable instanceof HTMLTableElement) {
+            PreMorphTables.syncSourceIntoWrapper(fromEl, toTable)
             return false
           }
         }

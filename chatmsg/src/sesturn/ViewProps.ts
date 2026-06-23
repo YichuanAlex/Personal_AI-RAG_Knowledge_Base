@@ -30,7 +30,7 @@ export interface ViewProps {
   onExtractSql?: (messageID: string) => void
   onThumbsUp?: (messageID: string) => void
   onThumbsDown?: (messageID: string) => void
-  /** 是否显示每轮对话底部的操作按钮，默认 false */
+  /** 是否显示每轮对话底部的操作按钮，默认 true */
   showTurnActions?: boolean
   /** 是否显示文件变更 accordion，默认 false */
   showDiffs?: boolean

@@ -1,0 +1,79 @@
+import { describe, expect, test } from "vitest"
+
+import {
+  coerceEpochMs,
+  computePartWallClockSeconds,
+  normalizeEpochMs,
+} from "../src/sesturn/turnTimeUtils"
+import { computeTurnTotalWallClockSeconds } from "../src/sesturn/turnActivitySummary"
+import type { AssistantMessage } from "../src/shared/sdk/client"
+
+describe("turnTimeUtils", () => {
+  test("normalizeEpochMs keeps relative millisecond offsets", () => {
+    expect(normalizeEpochMs(1000)).toBe(1000)
+    expect(normalizeEpochMs(45_000)).toBe(45_000)
+  })
+
+  test("normalizeEpochMs converts 10-digit epoch seconds", () => {
+    expect(normalizeEpochMs(1_700_000_000)).toBe(1_700_000_000_000)
+  })
+
+  test("normalizeEpochMs keeps 13-digit epoch milliseconds", () => {
+    expect(normalizeEpochMs(1_700_000_000_000)).toBe(1_700_000_000_000)
+  })
+
+  test("coerceEpochMs parses numeric strings", () => {
+    expect(coerceEpochMs("1700000000")).toBe(1_700_000_000_000)
+    expect(coerceEpochMs("1700000000000")).toBe(1_700_000_000_000)
+  })
+
+  test("computePartWallClockSeconds from relative part timestamps", () => {
+    const seconds = computePartWallClockSeconds([
+      {
+        part: {
+          id: "r1",
+          type: "reasoning",
+          text: "a",
+          time: { start: 1_000, end: 12_000 },
+        },
+      },
+      {
+        part: {
+          type: "tool",
+          id: "t1",
+          tool: "grep",
+          state: { status: "completed", time: { start: 12_000, end: 35_000 } },
+        },
+      },
+    ])
+    expect(seconds).toBe(34)
+  })
+})
+
+describe("computeTurnTotalWallClockSeconds", () => {
+  test("user message to assistant completed", () => {
+    const messages = [
+      {
+        id: "a1",
+        sessionID: "s1",
+        role: "assistant",
+        time: { created: 1_700_000_000_000, completed: 1_700_000_012_000 },
+      },
+    ] as AssistantMessage[]
+
+    expect(computeTurnTotalWallClockSeconds(1_700_000_000_000, messages)).toBe(12)
+  })
+
+  test("supports second-precision epoch timestamps", () => {
+    const messages = [
+      {
+        id: "a1",
+        sessionID: "s1",
+        role: "assistant",
+        time: { created: 1_700_000_000, completed: 1_700_000_012 },
+      },
+    ] as AssistantMessage[]
+
+    expect(computeTurnTotalWallClockSeconds(1_700_000_000, messages)).toBe(12)
+  })
+})

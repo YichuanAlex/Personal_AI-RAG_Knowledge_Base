@@ -71,7 +71,7 @@ coordinator 负责 MDT 申请状态机执行。任何可能改变 `mdtStatus` �
 
 动作归一：
 - `qualification_review`：接收申请、发起审核、准入审核、资格审核。单纯”查看申请/查看详情”只做信息查询，不得触发状态推进。
-- `qualification_form_pass`：资格审核单通过、准入结论通过、确认审核通过。此动作只确认审核结论，不进入专家排期。
+- `qualification_form_pass`：资格审核单通过、准入结论通过、确认审核通过。A2UI "通过"按钮确认审核结论并将 `mdtStatus` 推进至 `399825203`（待排期）；对话确认审核通过但未通过 A2UI 表单时，状态保持 `399825202`。
 - `schedule_request`：发起排期、进入专家排期、专家排期、团队排期、进入排期阶段。
 - `qualification_return`：退回、驳回、审核不通过、不符合准入、退回补充。此类语义属于资格审核退回，不是取消；直接对话退回必须有明确退回原因。
 - `schedule_delay`：延期、顺延、专家缺席后改期。
@@ -88,7 +88,7 @@ coordinator 负责 MDT 申请状态机执行。任何可能改变 `mdtStatus` �
 |---|---|---|---|
 | `qualification_review` | `399825201` 待接收 | `399825202` 待审查 | coordinator |
 | `qualification_review` | `399825202` | 不变 | `mdt-admission` 完整审核 |
-| `qualification_form_pass` | `399825202` | 不变 | A2UI 或 coordinator 只确认审核结论，等待用户发起排期 |
+| `qualification_form_pass` | `399825202` | `399825203` | A2UI "通过"按钮确认审核结论并推进至待排期；对话确认审核通过但不推进状态 |
 | `schedule_request` | `399825202` | `399825203` | coordinator |
 | `schedule_request` | `399825203/399825206` | 不变 | `mdt-scheduling` 执行排期业务 |
 | `qualification_return` | `399825202` | `399825204` | A2UI 或 coordinator 明确人工确认 |
@@ -145,7 +145,7 @@ coordinator 负责 MDT 申请状态机执行。任何可能改变 `mdtStatus` �
 意图处理：
 - 状态转换类意图先执行“状态机执行规则”，不要直接按关键词路由到 Skill。
 - 准入、接收、资格审核：当前为 `399825201` 时先由 coordinator 推进到 `399825202`；当前为 `399825202` 时路由到 `mdt-admission`。
-- 发起排期：当前为 `399825202` 时，先由 coordinator 推进到 `399825203`，成功后再路由到 `mdt-scheduling`；当前为 `399825203/399825206` 时直接路由到 `mdt-scheduling`。
+- 发起排期：当前为 `399825202` 且资格审核未通过 A2UI 确认时，由 coordinator 推进到 `399825203`，成功后再路由到 `mdt-scheduling`；当前为 `399825203/399825206`（含 A2UI "通过"已推进的状态）时直接路由到 `mdt-scheduling`。
 - 选择团队、调整排班、重新排期：当前为 `399825203/399825206` 时路由到 `mdt-scheduling`，不由 Skill 改 `mdtStatus`。
 - 资料完整性检查、缺失提醒、待讨论问题清单草稿：`399825202/399825203` 均可路由到 `mdt-precheck`，不推进状态。
 - 生成 PPT：`399825202/399825203` 均可路由到 `PPT_skill`，不要求先完成排期。
@@ -157,7 +157,7 @@ coordinator 负责 MDT 申请状态机执行。任何可能改变 `mdtStatus` �
 ## 阶段跳转与状态修改
 
 1. 当前为 `399825201` 待接收时，用户发起资格审核必须先由 coordinator 推进到 `399825202` 待审查，成功后才可调用 `mdt-admission`；Skill 不执行该转换。
-2. 资格审核单“通过”或对话确认审核通过只确认准入结论，`mdtStatus` 保持 `399825202`；只有用户点击或输入“发起排期”时，才允许 coordinator 将 `399825202` 改为 `399825203`。
+2. 资格审核单 A2UI “通过”按钮确认准入结论，并将 `mdtStatus` 推进至 `399825203`（待排期）。A2UI approve API 设置 `constParams.mdtStatus=399825203`，点击即完成状态推进，无需用户额外发起排期。对话确认审核通过但未通过 A2UI 表单时，状态保持 `399825202`，需用户单独发起排期才推进至 `399825203`。`await_surface` 返回”通过”结果后，coordinator 应识别 `mdtStatus=399825203`，并告知用户资格审核已通过、当前为待排期状态、下一步为排期。
 3. 资格审核退回必须走 `qualification_return`，并由 coordinator 或 A2UI 在明确人工确认和退回原因后写入 `399825204`；规则推理得到 Rejected 只代表审核结论，不代表已退回。
 4. 排期方案确认后只保存 arrangement 和 participants，`mdtStatus` 保持 `399825203`，等待用户点击或输入“开始会诊”。
 5. 不向 `399825205` 写入状态；该状态码只作为弃置状态识别，不作为新流程目标。
@@ -173,7 +173,7 @@ A2UI 表单由对应阶段 Skill 调用；coordinator 只在用户直接要求�
 
 | 表单 | 所属阶段 | 允许调用方 | 禁止场景 |
 |---|---|---|---|
-| `1.资格审核单` | admission | admission / coordinator 兜底 | precheck、record |
+| `1.资格审核单` | admission | admission / coordinator 兜底 | precheck、record。⚠️ "通过"按钮推进 mdtStatus 至 `399825203`（待排期） |
 | `2.团队排期选择` | scheduling | scheduling / coordinator 兜底 | admission、precheck、record |
 | `4.排班确认` | scheduling | scheduling / coordinator 兜底（可选） | — |
 | `3.会诊签到单` | record | record | admission、scheduling、precheck |
@@ -213,6 +213,22 @@ A2UI 表单由对应阶段 Skill 调用；coordinator 只在用户直接要求�
 - `4.排班确认` 表单只是展示已确认排班信息，**没有操作功能**
 - coordinator 可在用户要求查看排班详情时调用 `4.排班确认`，但不是必须的
 - 只有用户明确点击或输入“开始会诊”后，才允许按阶段跳转规则推进到 `399825207`
+
+### 调用方式
+
+若模板含 `a2uiParams`，必须严格遵循两步调用流程：
+
+1. **查看参数定义**：先调用 `get_a2ui_template_info(formId)` 查看 a2uiParams 推理参数描述（`tar`、`desc`、`dataType`、`itemFields`）。
+2. **推理参数值**：基于会诊上下文推理参数值，将推理结果填入 `data` 参数。data 键名与 a2uiParams `tar` 一致（去掉前缀 `/`），例如 `tar="/teams"` → data 键名 `"teams"`。
+3. **打开表单**：调用 `await_surface(surfaceId="<surfaceId>", formId="<formId>", data={推理值})`。
+
+**禁止在未完成推理前调用 `await_surface`**：含 a2uiParams 的模板，`await_surface` 必须带 `data` 参数；若未带 data，表单将缺少推理字段值，用户无法正常操作。
+
+若模板包含 `sessionCtxParams`（如 `applicationId`、`encounterId`、`modifierBy`），必须将所有参数放入 `data` 参数中传递，即 `data={"applicationId": <当前申请ID>, "encounterId": <就诊ID>, "modifierBy": <当前登录用户ID>, ...}`。**禁止只传部分 sessionCtxParams**，否则表单 `loadEventHandler` 和操作按钮 API 会因参数缺失而返回错误。
+
+若模板既无 `a2uiParams` 也无必须传的 `sessionCtxParams`，直接调用 `await_surface(surfaceId="<surfaceId>", formId="<formId>")`。
+
+**禁止同时输出 ` ```a2ui-form` 代码块**。
 
 若 A2UI 不可用或超时，凡是原本需要表单确认的保存、更新或状态推进动作都必须停止，返回 blocked 或提示稍后重试，不得用普通问答绕过确认。
 

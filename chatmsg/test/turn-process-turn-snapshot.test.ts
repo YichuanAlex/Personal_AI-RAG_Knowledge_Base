@@ -1,5 +1,5 @@
 import { describe, expect, test, beforeEach } from "vitest"
-import type { AssistantMessage, TextPart } from "../src/shared/sdk/client"
+import type { AssistantMessage, ReasoningPart, TextPart, ToolPart } from "../src/shared/sdk/client"
 import {
   captureTurnProcessSnapshot,
   clearTurnProcessSnapshots,
@@ -11,8 +11,14 @@ import {
 import { computeTurnActivityStats } from "../src/sesturn/turnActivitySummary"
 
 const t = (key: string, params?: Record<string, string | number>) => {
+  if (key === "ui.sessionTurn.process.elapsedFor" && params?.seconds) {
+    return `耗时 ${params.seconds} 秒`
+  }
   if (key === "ui.sessionTurn.reasoning.thoughtFor" && params?.seconds) {
     return `已思考 ${params.seconds} 秒`
+  }
+  if (key === "ui.sessionTurn.process.summaryEmpty") {
+    return "已执行若干步骤"
   }
   return key
 }
@@ -64,15 +70,15 @@ describe("turnProcessTurnSnapshot — step-only todo turns", () => {
       t,
     })
     const snap = getTurnProcessSnapshot(userId)
-    expect(snap?.reasoningSeconds).toBeGreaterThan(0)
-    expect(snap?.summaryLine).toContain("已思考")
+    expect(snap?.processSeconds).toBeGreaterThan(0)
+    expect(snap?.summaryLine).toContain("耗时")
 
     const withFallback = flatItemsWithSnapshotFallback([], userId, [assistant])
     expect(withFallback).toHaveLength(1)
     expect(withFallback[0]?.part.type).toBe("reasoning")
   })
 
-  test("computeTurnActivityStats uses assistant message duration when no reasoning", () => {
+  test("computeTurnActivityStats uses assistant message duration when no timed parts", () => {
     const stats = computeTurnActivityStats(
       [
         {
@@ -83,7 +89,58 @@ describe("turnProcessTurnSnapshot — step-only todo turns", () => {
       ],
       [assistant],
     )
-    expect(stats.reasoningSeconds).toBe(4)
+    expect(stats.reasoningSeconds).toBe(0)
+    expect(stats.processSeconds).toBe(4)
+  })
+
+  test("does not overwrite snapshot when compaction strips part timestamps", () => {
+    const userId = "msg_user_compact"
+    const flatRich = [
+      {
+        messageID: assistant.id,
+        message: assistant,
+        part: {
+          id: "r1",
+          type: "reasoning",
+          text: "thought",
+          time: { start: 1_000, end: 12_000 },
+        } as ReasoningPart,
+      },
+      {
+        messageID: assistant.id,
+        message: assistant,
+        part: {
+          type: "tool",
+          id: "t1",
+          tool: "grep",
+          state: { status: "completed", time: { start: 12_000, end: 30_000 } },
+        } as ToolPart,
+      },
+    ]
+    captureTurnProcessSnapshot({
+      userMessageId: userId,
+      flatItems: flatRich,
+      assistantMessages: [assistant],
+      t,
+    })
+    const snap = getTurnProcessSnapshot(userId)
+    expect(snap?.summaryLine).toContain("耗时")
+
+    captureTurnProcessSnapshot({
+      userMessageId: userId,
+      flatItems: [
+        {
+          messageID: assistant.id,
+          message: assistant,
+          part: { id: "r1", type: "reasoning", text: "" } as ReasoningPart,
+        },
+      ],
+      assistantMessages: [assistant],
+      t,
+    })
+    const after = getTurnProcessSnapshot(userId)
+    expect(after?.summaryLine).toBe(snap?.summaryLine)
+    expect(after?.processSeconds).toBe(snap?.processSeconds)
   })
 
   test("flatItemsWithSnapshotFallback works before snapshot is captured", () => {

@@ -151,6 +151,8 @@ export class TableStream {
     tableScrollState: Map<HTMLElement, TableScrollState>,
     registerCleanup: (fn: () => void) => void,
   ): void {
+    if (scrollContainer.closest('[data-table-mode="compact"]')) return
+
     const table = scrollContainer.querySelector("table")
     if (!(table instanceof HTMLTableElement)) return
     requestAnimationFrame(() => {
@@ -197,6 +199,7 @@ export class TableStream {
             '[data-slot="markdown-table-body"], [data-slot="markdown-table-scroll"], [data-slot="markdown-table-scroll-temp"]',
           )
           if (scrollContainer instanceof HTMLElement) {
+            if (scrollContainer.closest('[data-table-mode="compact"]')) continue
             scrollContainers.add(scrollContainer)
           }
         }
@@ -230,6 +233,7 @@ export class TableStream {
     requestAnimationFrame(() => {
       for (const scrollContainer of scrollContainers) {
         if (scrollContainer instanceof HTMLElement) {
+          if (scrollContainer.closest('[data-table-mode="compact"]')) continue
           TableStream.scheduleCheck(scrollContainer, tableScrollState, registerCleanup)
         }
       }

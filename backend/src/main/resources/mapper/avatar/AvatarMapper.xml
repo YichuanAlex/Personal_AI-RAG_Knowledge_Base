@@ -1,0 +1,260 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.winning.ihs.agentic.modules.avatar.mapper.AvatarMapper">
+
+    <!-- selectAvatars -->
+    <select id="selectAvatars" resultType="java.util.Map">
+        SELECT * FROM agentrt_avatar_instance WHERE is_del = 0
+        <if test="keyword != null">
+            AND (instance_name LIKE '%' || #{keyword} || '%' OR avatar_code LIKE '%' || #{keyword} || '%')
+        </if>
+        <if test="instanceStatus != null">
+            AND instance_status = #{instanceStatus}
+        </if>
+        ORDER BY modified_at DESC LIMIT #{size} OFFSET #{offset}
+    </select>
+
+    <!-- countAvatars -->
+    <select id="countAvatars" resultType="int">
+        SELECT COUNT(*) FROM agentrt_avatar_instance WHERE is_del = 0
+        <if test="keyword != null">
+            AND (instance_name LIKE '%' || #{keyword} || '%' OR avatar_code LIKE '%' || #{keyword} || '%')
+        </if>
+        <if test="instanceStatus != null">
+            AND instance_status = #{instanceStatus}
+        </if>
+    </select>
+
+    <!-- countAll -->
+    <select id="countAll" resultType="int">
+        SELECT COUNT(*) FROM agentrt_avatar_instance WHERE is_del = 0
+    </select>
+
+    <!-- countByStatus -->
+    <select id="countByStatus" resultType="int">
+        SELECT COUNT(*) FROM agentrt_avatar_instance WHERE is_del = 0 AND instance_status = #{status}
+    </select>
+
+    <!-- selectAvatarById -->
+    <select id="selectAvatarById" resultType="java.util.Map">
+        SELECT * FROM agentrt_avatar_instance
+        WHERE avatar_instance_id = #{avatarInstanceId} AND is_del = 0
+    </select>
+
+    <!-- selectAvatarByCode -->
+    <select id="selectAvatarByCode" resultType="java.util.Map">
+        SELECT avatar_instance_id, avatar_code FROM agentrt_avatar_instance
+        WHERE avatar_code = #{avatarCode} AND is_del = 0
+        <if test="excludeId != null">
+            AND avatar_instance_id != #{excludeId}
+        </if>
+    </select>
+
+    <!-- insertAvatar -->
+    <insert id="insertAvatar" useGeneratedKeys="true" keyProperty="payload.avatar_instance_id">
+        INSERT INTO agentrt_avatar_instance (
+            avatar_code, instance_name, instance_desc, icon_letter, icon_config, icon_url, icon_file_key,
+            avatar_template_id, user_id, system_prompt, model_id, max_tokens, temperature,
+            instance_status, total_sessions, today_sessions, active_sessions, memory_count, workspace_size,
+            custom_config, last_active_at, scheduled_cleanup_at, is_del,
+            created_at, created_by, modified_at, modified_by
+        ) VALUES (
+            #{payload.avatarCode}, #{payload.instanceName}, #{payload.instanceDesc},
+            #{payload.iconLetter}, #{payload.iconConfig}, #{payload.iconUrl}, #{payload.iconFileKey},
+            #{payload.avatarTemplateId}, #{payload.userId}, #{payload.systemPrompt},
+            #{payload.modelId}, #{payload.maxTokens}, #{payload.temperature},
+            #{payload.instanceStatus}, #{payload.totalSessions}, #{payload.todaySessions},
+            #{payload.activeSessions}, #{payload.memoryCount}, #{payload.workspaceSize},
+            #{payload.customConfig}, #{payload.lastActiveAt}, #{payload.scheduledCleanupAt}, 0,
+            datetime('now'), #{payload.createdBy}, datetime('now'), #{payload.modifiedBy}
+        )
+    </insert>
+
+    <!-- updateAvatar -->
+    <update id="updateAvatar">
+        UPDATE agentrt_avatar_instance
+        <set>
+            <if test="payload.avatarCode != null">avatar_code = #{payload.avatarCode},</if>
+            <if test="payload.instanceName != null">instance_name = #{payload.instanceName},</if>
+            <if test="payload.instanceDesc != null">instance_desc = #{payload.instanceDesc},</if>
+            <if test="payload.iconLetter != null">icon_letter = #{payload.iconLetter},</if>
+            <if test="payload.iconConfig != null">icon_config = #{payload.iconConfig},</if>
+            <if test="payload.iconUrl != null">icon_url = #{payload.iconUrl},</if>
+            <if test="payload.iconFileKey != null">icon_file_key = #{payload.iconFileKey},</if>
+            <if test="payload.avatarTemplateId != null">avatar_template_id = #{payload.avatarTemplateId},</if>
+            <if test="payload.userId != null">user_id = #{payload.userId},</if>
+            <if test="payload.systemPrompt != null">system_prompt = #{payload.systemPrompt},</if>
+            <if test="payload.modelId != null">model_id = #{payload.modelId},</if>
+            <if test="payload.maxTokens != null">max_tokens = #{payload.maxTokens},</if>
+            <if test="payload.temperature != null">temperature = #{payload.temperature},</if>
+            <if test="payload.instanceStatus != null">instance_status = #{payload.instanceStatus},</if>
+            <if test="payload.totalSessions != null">total_sessions = #{payload.totalSessions},</if>
+            <if test="payload.todaySessions != null">today_sessions = #{payload.todaySessions},</if>
+            <if test="payload.activeSessions != null">active_sessions = #{payload.activeSessions},</if>
+            <if test="payload.memoryCount != null">memory_count = #{payload.memoryCount},</if>
+            <if test="payload.workspaceSize != null">workspace_size = #{payload.workspaceSize},</if>
+            <if test="payload.customConfig != null">custom_config = #{payload.customConfig},</if>
+            <if test="payload.lastActiveAt != null">last_active_at = #{payload.lastActiveAt},</if>
+            <if test="payload.scheduledCleanupAt != null">scheduled_cleanup_at = #{payload.scheduledCleanupAt},</if>
+            modified_at = datetime('now'),
+            modified_by = #{payload.modifiedBy},
+        </set>
+        WHERE avatar_instance_id = #{payload.avatarInstanceId} AND is_del = 0
+    </update>
+
+    <!-- updateAvatarStatus -->
+    <update id="updateAvatarStatus">
+        UPDATE agentrt_avatar_instance
+        SET instance_status = #{status}, modified_at = datetime('now')
+        WHERE avatar_instance_id = #{avatarInstanceId}
+    </update>
+
+    <!-- softDeleteAvatar -->
+    <update id="softDeleteAvatar">
+        UPDATE agentrt_avatar_instance
+        SET is_del = 1, modified_at = datetime('now')
+        WHERE avatar_instance_id = #{avatarInstanceId}
+    </update>
+
+    <!-- hardDeleteAvatar -->
+    <delete id="hardDeleteAvatar">
+        DELETE FROM agentrt_avatar_instance
+        WHERE avatar_instance_id = #{avatarInstanceId}
+    </delete>
+
+    <!-- deleteBoundSkills -->
+    <delete id="deleteBoundSkills">
+        DELETE FROM agentrt_avatar_instance_skill
+        WHERE avatar_instance_id = #{avatarInstanceId}
+    </delete>
+
+    <!-- deleteBoundTools -->
+    <delete id="deleteBoundTools">
+        DELETE FROM agentrt_avatar_instance_tool
+        WHERE avatar_instance_id = #{avatarInstanceId}
+    </delete>
+
+    <!-- deleteBoundMcp -->
+    <delete id="deleteBoundMcp">
+        DELETE FROM agentrt_avatar_instance_mcp_service
+        WHERE avatar_instance_id = #{avatarInstanceId}
+    </delete>
+
+    <!-- deleteBoundA2ui -->
+    <delete id="deleteBoundA2ui">
+        DELETE FROM agentrt_avatar_instance_a2ui_template
+        WHERE avatar_instance_id = #{avatarInstanceId}
+    </delete>
+
+    <!-- selectTemplates -->
+    <select id="selectTemplates" resultType="java.util.Map">
+        SELECT * FROM agentcc_avatar_template WHERE is_del = 0 ORDER BY created_at
+    </select>
+
+    <!-- selectBoundSkills -->
+    <select id="selectBoundSkills" resultType="java.util.Map">
+        SELECT s.instance_skill_id, s.avatar_instance_id, s.skill_id, s.is_enabled, s.config, s.bound_at,
+               sk.skill_name, sk.skill_code, sk.skill_desc, sk.skill_type, sk.skill_status
+        FROM agentrt_avatar_instance_skill s
+        LEFT JOIN agentcc_skill sk ON s.skill_id = sk.skill_id
+        WHERE s.avatar_instance_id = #{avatarInstanceId} AND s.is_del = 0 AND sk.is_del = 0
+    </select>
+
+    <!-- selectBoundTools -->
+    <select id="selectBoundTools" resultType="java.util.Map">
+        SELECT t.instance_tool_id, t.avatar_instance_id, t.tool_id, t.is_enabled, t.config, t.bound_at,
+               tl.tool_name, tl.tool_code, tl.tool_desc, tl.tool_type, tl.tool_status
+        FROM agentrt_avatar_instance_tool t
+        LEFT JOIN agentcc_tool tl ON t.tool_id = tl.tool_id
+        WHERE t.avatar_instance_id = #{avatarInstanceId} AND t.is_del = 0 AND tl.is_del = 0
+    </select>
+
+    <!-- selectBoundMcp -->
+    <select id="selectBoundMcp" resultType="java.util.Map">
+        SELECT m.avatar_instance_mcp_service_id, m.avatar_instance_id, m.mcp_service_id, m.is_enabled, m.config, m.bound_at,
+               ms.service_name, ms.service_code, ms.service_desc, ms.service_type, ms.service_status
+        FROM agentrt_avatar_instance_mcp_service m
+        LEFT JOIN agentcc_mcp_service ms ON m.mcp_service_id = ms.mcp_service_id
+        WHERE m.avatar_instance_id = #{avatarInstanceId} AND m.is_del = 0 AND ms.is_del = 0
+    </select>
+
+    <!-- selectBoundA2ui -->
+    <select id="selectBoundA2ui" resultType="java.util.Map">
+        SELECT a.avatar_instance_a2ui_template_id, a.avatar_instance_id, a.template_id, a.version_id, a.is_enabled, a.config, a.bound_at,
+               at.template_name, at.surface_id, at.template_desc, at.template_status
+        FROM agentrt_avatar_instance_a2ui_template a
+        LEFT JOIN agentcc_a2ui_template at ON a.template_id = at.template_id
+        WHERE a.avatar_instance_id = #{avatarInstanceId} AND a.is_del = 0 AND at.is_del = 0
+    </select>
+
+    <!-- selectConfigFiles -->
+    <select id="selectConfigFiles" resultType="java.util.Map">
+        SELECT * FROM agentrt_avatar_config_file
+        WHERE avatar_instance_id = #{avatarInstanceId} AND is_del = 0
+        ORDER BY file_name
+    </select>
+
+    <!-- selectConfigFileById -->
+    <select id="selectConfigFileById" resultType="java.util.Map">
+        SELECT * FROM agentrt_avatar_config_file
+        WHERE avatar_config_file_id = #{avatarConfigFileId} AND is_del = 0
+    </select>
+
+    <!-- insertConfigFile -->
+    <insert id="insertConfigFile" useGeneratedKeys="true" keyProperty="payload.avatar_config_file_id">
+        INSERT INTO agentrt_avatar_config_file (
+            avatar_instance_id, file_name, file_content, parsed_json, parse_status, parse_errors,
+            version, is_del, created_at, created_by, modified_at, modified_by
+        ) VALUES (
+            #{payload.avatarInstanceId}, #{payload.fileName}, #{payload.fileContent},
+            #{payload.parsedJson}, #{payload.parseStatus}, #{payload.parseErrors},
+            #{payload.version}, 0, datetime('now'), #{payload.createdBy}, datetime('now'), #{payload.modifiedBy}
+        )
+    </insert>
+
+    <!-- updateConfigFile -->
+    <update id="updateConfigFile">
+        UPDATE agentrt_avatar_config_file
+        <set>
+            <if test="payload.fileName != null">file_name = #{payload.fileName},</if>
+            <if test="payload.fileContent != null">file_content = #{payload.fileContent},</if>
+            <if test="payload.parsedJson != null">parsed_json = #{payload.parsedJson},</if>
+            <if test="payload.parseStatus != null">parse_status = #{payload.parseStatus},</if>
+            <if test="payload.parseErrors != null">parse_errors = #{payload.parseErrors},</if>
+            <if test="payload.version != null">version = #{payload.version},</if>
+            modified_at = datetime('now'),
+            modified_by = #{payload.modifiedBy},
+        </set>
+        WHERE avatar_config_file_id = #{payload.avatarConfigFileId}
+    </update>
+
+    <!-- insertConfigFileVersion -->
+    <insert id="insertConfigFileVersion" useGeneratedKeys="true" keyProperty="payload.avatar_config_file_version_id">
+        INSERT INTO agentrt_avatar_config_file_version (
+            avatar_config_file_id, avatar_instance_id, file_name, file_content,
+            parsed_json, parse_status, parse_errors, version, change_source,
+            is_del, created_at, created_by
+        ) VALUES (
+            #{payload.avatarConfigFileId}, #{payload.avatarInstanceId}, #{payload.fileName},
+            #{payload.fileContent}, #{payload.parsedJson}, #{payload.parseStatus},
+            #{payload.parseErrors}, #{payload.version}, #{payload.changeSource},
+            0, datetime('now'), #{payload.createdBy}
+        )
+    </insert>
+
+    <!-- deleteConfigFiles -->
+    <delete id="deleteConfigFiles">
+        DELETE FROM agentrt_avatar_config_file
+        WHERE avatar_instance_id = #{avatarInstanceId}
+    </delete>
+
+    <!-- selectActiveAvatarInstances -->
+    <select id="selectActiveAvatarInstances" resultType="java.util.Map">
+        SELECT avatar_instance_id, instance_name, avatar_code, instance_status, icon_letter, icon_config
+        FROM agentrt_avatar_instance
+        WHERE is_del = 0 AND instance_status IN (1, 2)
+        ORDER BY instance_name
+    </select>
+
+</mapper>

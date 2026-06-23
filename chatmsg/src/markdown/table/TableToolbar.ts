@@ -2,6 +2,9 @@ import type { TableLabels } from "../core/markdown-types"
 import { DomIcons } from "../core/DomIcons"
 import { TableExport } from "./TableExport"
 
+type TableToolbarAction = "maximize" | "minimize" | "export-excel" | "export-pdf"
+type TableToolbarLayout = "inline" | "overlay"
+
 /**
  * Markdown 表格工具栏与全屏预览 DOM
  *
@@ -62,18 +65,22 @@ export class TableToolbar {
     table.style.backgroundColor = "#ffffff"
     table.style.color = "#111827"
     table.style.fontSize = "16px"
-    table.style.lineHeight = "1.4"
+    table.style.lineHeight = "1.35"
+
+    const cellPaddingY = "7px"
+    const cellPaddingX = "11px"
 
     for (const headerCell of Array.from(table.querySelectorAll("th"))) {
       if (!(headerCell instanceof HTMLTableCellElement)) continue
       headerCell.style.backgroundColor = "#f3f6ff"
       headerCell.style.color = "#111827"
       headerCell.style.border = "1px solid #e5e7eb"
-      headerCell.style.padding = "10px 16px"
+      headerCell.style.padding = `${cellPaddingY} ${cellPaddingX}`
       headerCell.style.fontWeight = "600"
       headerCell.style.textAlign = "left"
       headerCell.style.verticalAlign = "middle"
       headerCell.style.whiteSpace = "nowrap"
+      headerCell.style.lineHeight = "1.35"
     }
 
     for (const bodyCell of Array.from(table.querySelectorAll("td"))) {
@@ -81,68 +88,116 @@ export class TableToolbar {
       bodyCell.style.backgroundColor = "#ffffff"
       bodyCell.style.color = "#111827"
       bodyCell.style.border = "1px solid #eef0f3"
-      bodyCell.style.padding = "10px 16px"
+      bodyCell.style.padding = `${cellPaddingY} ${cellPaddingX}`
       bodyCell.style.fontWeight = "400"
       bodyCell.style.textAlign = "left"
       bodyCell.style.verticalAlign = "middle"
       bodyCell.style.whiteSpace = "normal"
       bodyCell.style.wordBreak = "break-word"
+      bodyCell.style.lineHeight = "1.35"
     }
   }
 
+  private static actionMeta(
+    action: TableToolbarAction,
+    labels: TableLabels,
+  ): { label: string; iconName: "maximize" | "minimize" | "excel" | "pdf"; iconSlot: string; viewBox?: string } {
+    switch (action) {
+      case "maximize":
+        return { label: labels.maximize, iconName: "maximize", iconSlot: "maximize-icon" }
+      case "minimize":
+        return { label: labels.minimize, iconName: "minimize", iconSlot: "minimize-icon" }
+      case "export-excel":
+        return {
+          label: labels.exportExcel,
+          iconName: "excel",
+          iconSlot: "excel-icon",
+          viewBox: "0 0 1024 1024",
+        }
+      case "export-pdf":
+        return {
+          label: labels.exportPDF,
+          iconName: "pdf",
+          iconSlot: "pdf-icon",
+          viewBox: "0 0 1024 1024",
+        }
+    }
+  }
+
+  private static createActionButton(action: TableToolbarAction, labels: TableLabels): HTMLButtonElement {
+    const meta = TableToolbar.actionMeta(action, labels)
+    const button = document.createElement("button")
+    button.type = "button"
+    button.setAttribute("data-action", action)
+    button.setAttribute("data-component", "icon-button")
+    button.setAttribute("data-variant", "secondary")
+    button.setAttribute("data-size", "normal")
+    button.setAttribute("aria-label", meta.label)
+    button.setAttribute("title", meta.label)
+    button.appendChild(
+      DomIcons.createIcon(DomIcons.path(meta.iconName), meta.iconSlot, {
+        viewBox: meta.viewBox,
+      }),
+    )
+    return button
+  }
+
   /**
-   * 构建表格上方工具栏（最大化、Excel、PDF）
-   *
-   * @param labels - 按钮无障碍文案
+   * 统一操作组：compact 浮层 / full 内联 / 全屏顶栏共用同一 DOM 与样式
    */
-  static createTableToolbar(labels: TableLabels): HTMLDivElement {
+  static createActionGroup(labels: TableLabels, actions: TableToolbarAction[]): HTMLDivElement {
+    const group = document.createElement("div")
+    group.setAttribute("data-slot", "markdown-table-action-group")
+
+    for (let i = 0; i < actions.length; i++) {
+      const action = actions[i]
+      if (i > 0) {
+        const divider = document.createElement("span")
+        divider.setAttribute("data-slot", "markdown-table-action-divider")
+        divider.setAttribute("aria-hidden", "true")
+        group.appendChild(divider)
+      }
+      group.appendChild(TableToolbar.createActionButton(action, labels))
+    }
+
+    return group
+  }
+
+  /** @deprecated 保留以兼容旧引用，内部转 action group */
+  static createExportButtons(labels: TableLabels): DocumentFragment {
+    const fragment = document.createDocumentFragment()
+    const group = TableToolbar.createActionGroup(labels, ["export-excel", "export-pdf"])
+    while (group.firstChild) {
+      fragment.appendChild(group.firstChild)
+    }
+    return fragment
+  }
+
+  /**
+   * 构建表格工具栏（最大化 + 导出）
+   */
+  static createTableToolbar(labels: TableLabels, layout: TableToolbarLayout = "inline"): HTMLDivElement {
     const toolbar = document.createElement("div")
     toolbar.setAttribute("data-slot", "markdown-table-toolbar")
     toolbar.setAttribute("data-component", "markdown-table-toolbar")
-
-    const maximizeBtn = document.createElement("button")
-    maximizeBtn.type = "button"
-    maximizeBtn.setAttribute("data-action", "maximize")
-    maximizeBtn.setAttribute("data-component", "icon-button")
-    maximizeBtn.setAttribute("data-variant", "secondary")
-    maximizeBtn.setAttribute("data-size", "normal")
-    maximizeBtn.setAttribute("aria-label", labels.maximize)
-    maximizeBtn.setAttribute("title", labels.maximize)
-    maximizeBtn.appendChild(DomIcons.createIcon(DomIcons.path("maximize"), "maximize-icon"))
-
-    const excelBtn = document.createElement("button")
-    excelBtn.type = "button"
-    excelBtn.setAttribute("data-action", "export-excel")
-    excelBtn.setAttribute("data-component", "icon-button")
-    excelBtn.setAttribute("data-variant", "secondary")
-    excelBtn.setAttribute("data-size", "normal")
-    excelBtn.setAttribute("aria-label", labels.exportExcel)
-    excelBtn.setAttribute("title", labels.exportExcel)
-    excelBtn.appendChild(DomIcons.createIcon(DomIcons.path("excel"), "excel-icon", { viewBox: "0 0 1024 1024" }))
-
-    const pdfBtn = document.createElement("button")
-    pdfBtn.type = "button"
-    pdfBtn.setAttribute("data-action", "export-pdf")
-    pdfBtn.setAttribute("data-component", "icon-button")
-    pdfBtn.setAttribute("data-variant", "secondary")
-    pdfBtn.setAttribute("data-size", "normal")
-    pdfBtn.setAttribute("aria-label", labels.exportPDF)
-    pdfBtn.setAttribute("title", labels.exportPDF)
-    pdfBtn.appendChild(DomIcons.createIcon(DomIcons.path("pdf"), "pdf-icon", { viewBox: "0 0 1024 1024" }))
-
-    toolbar.appendChild(maximizeBtn)
-    toolbar.appendChild(excelBtn)
-    toolbar.appendChild(pdfBtn)
-
+    if (layout === "overlay") {
+      toolbar.setAttribute("data-toolbar-layout", "overlay")
+    }
+    toolbar.appendChild(TableToolbar.createActionGroup(labels, ["maximize", "export-excel", "export-pdf"]))
     return toolbar
+  }
+
+  private static createFullscreenHeader(labels: TableLabels): HTMLDivElement {
+    const header = document.createElement("div")
+    header.setAttribute("data-slot", "markdown-table-fullscreen-header")
+    header.appendChild(
+      TableToolbar.createActionGroup(labels, ["minimize", "export-excel", "export-pdf"]),
+    )
+    return header
   }
 
   /**
    * 全屏展示表格克隆，支持关闭与导出
-   *
-   * @param table - 要展示的表格（会 clone）
-   * @param labels - 工具栏与关闭按钮文案
-   * @returns 关闭全屏的函数
    */
   static createFullscreenOverlay(table: HTMLTableElement, labels: TableLabels): () => void {
     const existingOverlay = document.querySelector('[data-component="markdown-table-fullscreen"]')
@@ -152,80 +207,21 @@ export class TableToolbar {
 
     const overlay = document.createElement("div")
     overlay.setAttribute("data-component", "markdown-table-fullscreen")
-    overlay.style.cssText = `
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: rgba(0, 0, 0, 0.8);
-    z-index: 10000;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 2rem;
-  `
 
     const container = document.createElement("div")
     container.setAttribute("data-component", "markdown-table-fullscreen-container")
-    container.style.cssText = `
-    background: #ffffff;
-    color: #111827;
-    border-radius: 8px;
-    padding: 1rem;
-    max-width: 95vw;
-    max-height: 95vh;
-    display: flex;
-    flex-direction: column;
-    border: 1px solid #e5e7eb;
-    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.3);
-  `
 
-    const header = document.createElement("div")
-    header.style.cssText = `
-    display: flex;
-    justify-content: flex-end;
-    margin-bottom: 1rem;
-    gap: 0.5rem;
-  `
-
-    const closeBtn = document.createElement("button")
-    closeBtn.type = "button"
-    closeBtn.setAttribute("data-action", "close-fullscreen")
-    closeBtn.setAttribute("data-component", "icon-button")
-    closeBtn.setAttribute("data-variant", "secondary")
-    closeBtn.setAttribute("data-size", "normal")
-    closeBtn.setAttribute("aria-label", labels.minimize)
-    closeBtn.setAttribute("title", labels.minimize)
-    closeBtn.appendChild(DomIcons.createIcon(DomIcons.path("minimize"), "minimize-icon"))
-
-    const toolbar = TableToolbar.createTableToolbar(labels)
-    const maximizeBtn = toolbar.querySelector('[data-action="maximize"]')
-    if (maximizeBtn) maximizeBtn.remove()
-    header.appendChild(toolbar)
-    header.appendChild(closeBtn)
+    const header = TableToolbar.createFullscreenHeader(labels)
 
     const scrollContainer = document.createElement("div")
-    scrollContainer.setAttribute("data-slot", "markdown-table-scroll")
-    scrollContainer.style.cssText = `
-    overflow: auto;
-    max-height: calc(95vh - 120px);
-    background: #ffffff;
-  `
+    scrollContainer.setAttribute("data-slot", "markdown-table-fullscreen-scroll")
 
     const clonedTable = table.cloneNode(true) as HTMLTableElement
+    clonedTable.classList.add("markdown-table-fullscreen-preview")
     for (const colgroup of Array.from(clonedTable.querySelectorAll("colgroup"))) {
       colgroup.remove()
     }
     TableToolbar.collapseMirroredColumns(clonedTable)
-    clonedTable.style.contain = "none"
-    clonedTable.style.width = "100%"
-    clonedTable.style.minWidth = "100%"
-    clonedTable.style.margin = "0"
-    clonedTable.style.backgroundColor = "#ffffff"
-    clonedTable.style.color = "#111827"
-    clonedTable.style.position = "relative"
-    clonedTable.style.zIndex = "1"
     TableToolbar.applyFullscreenTableStyles(clonedTable)
     scrollContainer.appendChild(clonedTable)
 
@@ -258,11 +254,8 @@ export class TableToolbar {
       const button = target.closest("button[data-action]")
       if (!(button instanceof HTMLButtonElement)) return
       const action = button.getAttribute("data-action")
-      if (action === "close-fullscreen") {
+      if (action === "minimize") {
         close()
-        return
-      }
-      if (action === "maximize") {
         return
       }
       if (action === "export-excel") {

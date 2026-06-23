@@ -1,0 +1,47 @@
+// 灵犀设计稿色彩系统 — 与 agt_client_design/src/app/App.tsx 的 C 常量对应
+export const C = {
+  appBg: '#E8ECE5',
+  shell: '#F9FAF7',
+  sidebar: '#F3F5F0',
+  mainBg: '#FCFCFA',
+  panel: '#FFFFFF',
+  panelAlt: '#F7F8F4',
+  border: 'rgba(24, 33, 22, 0.08)',
+  borderStrong: 'rgba(24, 33, 22, 0.14)',
+  text: '#1F2A1F',
+  textDim: '#445244',
+  textMute: '#7A8576',
+  textFaint: '#A1A99C',
+  accent: '#1F8F63',
+  accentSoft: '#E3F4EC',
+  accentStrong: '#146C4A',
+  olive: '#6D7A53',
+  amber: '#B7791F',
+  amberSoft: '#FFF2DB',
+  red: '#C24141',
+  redSoft: '#FEE7E7',
+  blueSoft: '#EAF2FF',
+  blue: '#355C9B',
+  shadow: '0 20px 50px rgba(43, 54, 40, 0.10)',
+} as const
+
+// 状态徽章颜色映射
+export function badgeStyle(status: string): { background: string; color: string } {
+  if (
+    status === 'in_progress' || status === 'running' || status === '活跃' ||
+    status === '已连接' || status === '运行中' || status === 'active' ||
+    status === '已启用' || status === '在线'
+  ) {
+    return { background: C.accentSoft, color: C.accentStrong }
+  }
+  if (
+    status === 'waiting' || status === '待确认' || status === '试运行' ||
+    status === 'paused' || status === '空闲'
+  ) {
+    return { background: C.amberSoft, color: C.amber }
+  }
+  if (status === '待授权' || status === '上次失败需复核') {
+    return { background: C.redSoft, color: C.red }
+  }
+  return { background: C.panelAlt, color: C.textMute }
+}

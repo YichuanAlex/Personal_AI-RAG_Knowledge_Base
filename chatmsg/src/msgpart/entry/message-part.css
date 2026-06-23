@@ -213,8 +213,9 @@
 
   [data-slot="text-part-copy-wrapper"] {
     position: absolute;
-    top: 8px;
+    bottom: 8px;
     right: 8px;
+    top: auto;
     opacity: 0;
     transition: opacity 0.15s ease;
     z-index: 1;
@@ -222,6 +223,13 @@
 
   [data-slot="text-part-body"]:hover [data-slot="text-part-copy-wrapper"] {
     opacity: 1;
+  }
+
+  /* 表格 hover 时右上角已有工具栏，隐藏右下角复制避免双浮层 */
+  [data-slot="text-part-body"]:has([data-component="markdown-table"]:hover) [data-slot="text-part-copy-wrapper"],
+  [data-slot="text-part-body"]:has([data-component="markdown-table"]:focus-within) [data-slot="text-part-copy-wrapper"] {
+    opacity: 0;
+    pointer-events: none;
   }
 
   [data-slot="text-part-copy-wrapper"]:focus-within {

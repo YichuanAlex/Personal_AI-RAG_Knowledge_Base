@@ -1,4 +1,4 @@
-import type { TableLabels } from "../core/markdown-types"
+import { MARKDOWN_GENERATED_TABLE_CLASS, type TableLabels } from "../core/markdown-types"
 import { TableColumnSync } from "./TableColumnSync"
 import { TableToolbar } from "./TableToolbar"
 
@@ -21,6 +21,7 @@ export class TableSplitLayout {
     const { parent, table, tableId, labels, headerRow } = input
 
     const headerTable = document.createElement("table")
+    headerTable.classList.add(MARKDOWN_GENERATED_TABLE_CLASS)
     if (tableId) headerTable.setAttribute("data-table-id", tableId)
     headerTable.style.margin = "0"
     headerTable.style.width = "max-content"
@@ -40,6 +41,7 @@ export class TableSplitLayout {
     }
 
     const bodyTable = table.cloneNode(false) as HTMLTableElement
+    bodyTable.classList.add(MARKDOWN_GENERATED_TABLE_CLASS)
     if (tableId) bodyTable.setAttribute("data-table-id", tableId)
     bodyTable.style.margin = "0"
     bodyTable.style.width = "max-content"
@@ -62,6 +64,7 @@ export class TableSplitLayout {
 
     const wrapper = document.createElement("div")
     wrapper.setAttribute("data-component", "markdown-table")
+    wrapper.setAttribute("data-table-mode", "full")
     if (tableId) wrapper.setAttribute("data-table-id", tableId)
     wrapper.style.margin = "0.75rem auto"
     wrapper.style.width = "100%"
@@ -114,10 +117,21 @@ export class TableSplitLayout {
 
     requestAnimationFrame(() => {
       TableColumnSync.syncColumnWidths(headerTable, bodyTable, scrollContainer)
+
+      const tbody = bodyTable.querySelector("tbody")
+      if (!tbody) return
+
+      let syncScheduled = false
       const observer = new MutationObserver(() => {
-        TableColumnSync.syncColumnWidths(headerTable, bodyTable, scrollContainer)
+        if (syncScheduled) return
+        syncScheduled = true
+        requestAnimationFrame(() => {
+          syncScheduled = false
+          TableColumnSync.syncColumnWidths(headerTable, bodyTable, scrollContainer)
+        })
       })
-      observer.observe(bodyTable, { childList: true, subtree: true })
+      // 只观察 tbody 行变化；若观察 table 根节点，colgroup 写入会再次触发 observer 导致死循环卡死
+      observer.observe(tbody, { childList: true, subtree: true, characterData: true })
       setTimeout(() => observer.disconnect(), 60000)
     })
 

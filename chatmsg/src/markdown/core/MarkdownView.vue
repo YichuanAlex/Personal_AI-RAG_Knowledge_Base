@@ -22,6 +22,7 @@ import { PostMorphCharts } from "../chart/PostMorphCharts"
 import { PostMorphA2ui } from "../a2ui/PostMorphA2ui"
 import { PreMorphA2ui } from "../a2ui/PreMorphA2ui"
 import { PostMorphTables } from "../table/PostMorphTables"
+import { PreMorphTables } from "../table/PreMorphTables"
 import { RenderCache } from "./RenderCache"
 import { Sanitize } from "./Sanitize"
 import { TableIdentity } from "../table/TableIdentity"
@@ -139,12 +140,13 @@ watch(
       tableObserver.disconnect()
       tableObserver = undefined
     }
-    tableObserver = TableStream.attach(container, tableScrollState, registerCleanup)
 
-    // 在 morphdom 之前：创建 temp DOM 并预处理 A2UI 代码块
+    // 在 morphdom 之前：创建 temp DOM 并预处理 A2UI / 表格
     const temp = document.createElement("div")
     temp.innerHTML = content
     PreMorphA2ui.prepareTemp(temp, a2ui)
+    const renderKey = props.cacheKey ?? Encode.checksum(props.text) ?? "markdown"
+    const incomingTableCount = PreMorphTables.prepareTemp(container, temp, renderKey)
 
     Morphdom.apply(container, temp)
     PostMorphCharts.ensureChartSpinners(container, chart)
@@ -168,8 +170,6 @@ watch(
       exportExcel: i18n.t("ui.table.exportExcel"),
       exportPDF: i18n.t("ui.table.exportPDF"),
     }
-    const renderKey = props.cacheKey ?? Encode.checksum(props.text) ?? "markdown"
-    TableIdentity.stampStableTableIds(container, renderKey)
     PostMorphTables.pruneEmptyAndDedupe(container)
     PostMorphTables.wrapUnwrappedTables(container)
     TableIdentity.stampStableTableIds(container, renderKey)
@@ -182,6 +182,9 @@ watch(
       },
     }
     PostMorphTables.setupIfClosedTable(container, renderKey, tableLabels, tableSignatures, tableCleanupRef)
+    PreMorphTables.pruneExcessLogicalTables(container, incomingTableCount)
+    TableIdentity.dedupeLogicalTables(container)
+    tableObserver = TableStream.attach(container, tableScrollState, registerCleanup)
     TableStream.followAllTableScrollContainers(container, tableScrollState, registerCleanup)
     if (copySetupTimer) clearTimeout(copySetupTimer)
     const copyCleanupRef = {
