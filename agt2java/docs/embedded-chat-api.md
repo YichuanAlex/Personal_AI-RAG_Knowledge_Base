@@ -393,3 +393,102 @@ com.winning.ihs.agentrt.sess.state
 ├── SessionStatus.java       // 会话状态枚举（IDLE/ACTIVE/ARCHIVED 等）
 └── SessionStateTracker.java // 运行时状态跟踪器（内存+SSE+DB 同步）
 ```
+
+---
+
+## 11. 宿主业务状态对接示例
+
+`ChatStateCallback` 的 3 个标准方法可以映射宿主应用的业务级状态字段。
+以下以 MDT AUTO_STATUS 对接为例，展示完整模式。
+
+### 11.1 回调 → 业务状态映射
+
+| ChatStateCallback 方法 | MDT AUTO_STATUS | 常量 | 值 |
+|---|---|---|---|
+| `onBusy(sessionID)` | RUNNING | AUTO_STATUS_RUNNING | 1 |
+| `onError(sessionID, error)` | FAILED | AUTO_STATUS_FAILED | 4 |
+| `onIdle(sessionID)` | COMPLETED | AUTO_STATUS_COMPLETED | 3 |
+
+### 11.2 时序保护 — onIdle 条件写入
+
+按 ChatStateCallback 契约，异常场景回调顺序为 **onBusy → onError → onIdle**。
+如果 `onIdle` 无条件写 COMPLETED，会把 `onError` 先写的 FAILED 覆盖。
+
+**解决**：`onIdle` 仅在当前业务状态 == RUNNING(1) 时写入 COMPLETED(3)，否则跳过。
+
+| 场景 | 回调序列 | 最终 AUTO_STATUS | 逻辑 |
+|---|---|---|---|
+| 正常完成 | onBusy → onIdle | COMPLETED(3) | onIdle: 当前=1 → 写 3 |
+| 异常终止 | onBusy → onError → onIdle | FAILED(4) | onError 写 4，onIdle: 当前≠1 → 跳过 |
+| 手动中止（abort） | onBusy → onIdle | COMPLETED(3) | onIdle: 当前=1 → 写 3（简化映射，中止=完成） |
+
+### 11.3 完整实现示例
+
+```java
+@Component
+public class AutoFlowStatusCallback implements ChatStateCallback {
+
+    @Autowired MdtChatRecordRepository chatRecordRepo;
+    @Autowired AutoFlowStatusPushService pushService;
+    @Autowired AgentRTApi agentRTApi;
+
+    /** 启动时注册为全局默认回调 */
+    @PostConstruct
+    public void init() {
+        agentRTApi.registerCallback(this);
+    }
+
+    @Override
+    public void onBusy(String sessionID) {
+        updateAutoStatus(sessionID, AUTO_STATUS_RUNNING);
+    }
+
+    @Override
+    public void onError(String sessionID, String error) {
+        updateAutoStatus(sessionID, AUTO_STATUS_FAILED);
+    }
+
+    @Override
+    public void onIdle(String sessionID) {
+        // 时序保护：仅在当前状态为 RUNNING 时写入 COMPLETED
+        MdtChatRecordPO record = chatRecordRepo
+            .findFirstBySessionIdOrderByModifyAtDesc(sessionID).orElse(null);
+        if (record == null) return;
+        if (record.getAutoStatus() != null
+                && record.getAutoStatus() == AUTO_STATUS_RUNNING) {
+            record.setAutoStatus(AUTO_STATUS_COMPLETED);
+            chatRecordRepo.save(record);
+            pushService.pushStatusChange(record.getApplicationId(), AUTO_STATUS_COMPLETED);
+        }
+        // 当前状态 ≠ RUNNING（如已被 onError 设为 FAILED），跳过
+    }
+
+    private void updateAutoStatus(String sessionID, Integer autoStatus) {
+        MdtChatRecordPO record = chatRecordRepo
+            .findFirstBySessionIdOrderByModifyAtDesc(sessionID).orElse(null);
+        if (record == null) return;
+        record.setAutoStatus(autoStatus);
+        chatRecordRepo.save(record);
+        pushService.pushStatusChange(record.getApplicationId(), autoStatus);
+    }
+}
+```
+
+### 11.4 注册方式
+
+通过 `registerCallback` 设置为全局默认，无需每次 `promptAsync` 传 per-call callback：
+
+```java
+// 1. 启动时注册（@PostConstruct 中）
+agentRTApi.registerCallback(autoFlowStatusCallback);
+
+// 2. 调用时使用简化版（4 参数），自动使用全局默认回调
+agentRTApi.promptAsync("ses_001", "请分析数据", null, null);
+```
+
+### 11.5 关键要点
+
+1. **只映射 3 个标准方法** — 不要扩展接口；扩展方法不会被 AgentRTApiImpl 永久监听器分发
+2. **onIdle 必须条件写入** — 防止覆盖 onError 先写入的失败状态
+3. **注册为全局默认** — 所有 promptAsync 调用自动使用，无需 per-call 传递
+4. **回调在非业务线程触发** — `agentrt-callback` 独立线程，数据库操作需注意并发安全（Spring @Autowired repo 本身线程安全）
