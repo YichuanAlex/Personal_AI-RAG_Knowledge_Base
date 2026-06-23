@@ -1,52 +1,35 @@
 package com.winning.ihs.agentrt.asset.avatar;
 
+import com.winning.ihs.agentrt.asset.space.DgSpacePaths;
+
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
 /**
- * 分身人格文件加载与组合 — 对应 TS AvatarPromptComposer.ts。
+ * 分身人格文件组合。
  *
- * <p>.agent/ 文件与 prompt 段落：
- * IDENTITY.md → 身份设定；USER.md → 用户画像；SOUL.md → 人格与表达方式；AGENTS.md → 行为规则。
+ * <p>v2：{@code agent.md} 正文 → 身份设定；
+ * {@code .agent/person/user.md}、{@code soul.md}、{@code rules.md}。
  */
-public class AvatarPromptComposer {
+public final class AvatarPromptComposer {
 
-    private record Personality(String soul, String user, String identity, String agentsRules) {}
+    private record Personality(String identity, String user, String soul, String rules) {}
 
-    public static String loadComposedPersonality(Path instanceDir) {
-        return compose(loadPersonality(instanceDir));
-    }
+    private AvatarPromptComposer() {}
 
-    private static Personality loadPersonality(Path instanceDir) {
-        Path dotAgent = instanceDir.resolve(".agent");
-        if (Files.isDirectory(dotAgent)) {
-            return new Personality(
-                    readTrimmed(dotAgent.resolve("SOUL.md")),
-                    readTrimmed(dotAgent.resolve("USER.md")),
-                    readTrimmed(dotAgent.resolve("IDENTITY.md")),
-                    readTrimmed(dotAgent.resolve("AGENTS.md"))
-            );
-        }
-        Path personalityDir = instanceDir.resolve("personality");
-        return new Personality(
-                readTrimmed(personalityDir.resolve("soul.md")),
-                readTrimmed(personalityDir.resolve("user.md")),
-                readTrimmed(personalityDir.resolve("identity.md")),
-                ""
-        );
-    }
-
-    /** 从 {@code .agent/} 目录组合 SOUL / IDENTITY / USER / AGENTS.md 为 prompt */
-    public static String loadFromDotAgent(Path dotAgentDir) {
+    /** 以 {@code agent.md} 正文为身份设定，叠加 person/ 下 user/soul/rules。 */
+    public static String composeWithIdentity(Path dotAgentDir, String identityBody) {
         if (dotAgentDir == null || !Files.isDirectory(dotAgentDir)) {
-            return "";
+            return identityBody != null ? identityBody.trim() : "";
         }
+        Path personDir = dotAgentDir.resolve(DgSpacePaths.AVATAR_PERSON_DIR);
+        String identity = identityBody != null ? identityBody.trim() : "";
         return compose(new Personality(
-                readTrimmed(dotAgentDir.resolve("SOUL.md")),
-                readTrimmed(dotAgentDir.resolve("USER.md")),
-                readTrimmed(dotAgentDir.resolve("IDENTITY.md")),
-                readTrimmed(dotAgentDir.resolve("AGENTS.md"))
+                identity,
+                readRequired(personDir.resolve(DgSpacePaths.AVATAR_USER_FILE)),
+                readRequired(personDir.resolve(DgSpacePaths.AVATAR_SOUL_FILE)),
+                readRequired(personDir.resolve(DgSpacePaths.AVATAR_RULES_FILE))
         ));
     }
 
@@ -54,8 +37,8 @@ public class AvatarPromptComposer {
         StringBuilder sb = new StringBuilder();
         appendSection(sb, "身份设定", p.identity());
         appendSection(sb, "用户画像", p.user());
-        appendSection(sb, "人格与表达方式", p.soul());
-        appendSection(sb, "行为规则", p.agentsRules());
+        appendSection(sb, "灵魂文件", p.soul());
+        appendSection(sb, "行为准则", p.rules());
         return sb.toString().trim();
     }
 
@@ -65,7 +48,7 @@ public class AvatarPromptComposer {
         sb.append("## ").append(title).append("\n\n").append(body);
     }
 
-    private static String readTrimmed(Path file) {
+    private static String readRequired(Path file) {
         try {
             return Files.readString(file).trim();
         } catch (IOException e) {

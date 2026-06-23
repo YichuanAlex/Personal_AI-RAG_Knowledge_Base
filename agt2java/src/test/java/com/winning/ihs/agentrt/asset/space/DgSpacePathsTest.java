@@ -28,11 +28,11 @@ class DgSpacePathsTest {
     }
 
     @Test
-    void avatarManifestUnderPersonDir() {
-        Path manifest = DgSpacePaths.avatarManifestFile(
+    void avatarAgentFileUnderDotAgent() {
+        Path agentMd = DgSpacePaths.avatarAgentFile(
                 Path.of("/data/doppel/admin"), "emrwrt");
-        assertThat(manifest).isEqualTo(
-                Path.of("/data/doppel/admin/emrwrt/.agent/person/manifest.yaml"));
+        assertThat(agentMd).isEqualTo(
+                Path.of("/data/doppel/admin/emrwrt/.agent/agent.md"));
     }
 
     @Test

@@ -27,7 +27,33 @@ class DgSpaceV2IntegrationTest {
         assertThat(Files.isDirectory(dgspace.resolve("doppel/admin"))).isTrue();
         assertThat(Files.isDirectory(dgspace.resolve("doppel/admin/emrwrt/.agent"))).isTrue();
         assertThat(Files.isRegularFile(
-                dgspace.resolve("doppel/admin/emrwrt/.agent/person/manifest.yaml"))).isTrue();
+                dgspace.resolve("doppel/admin/emrwrt/.agent/agent.md"))).isTrue();
+        assertThat(Files.isRegularFile(
+                dgspace.resolve("doppel/admin/emrwrt/.agent/person/soul.md"))).isTrue();
+    }
+
+    @Test
+    void allAdminAvatarsHaveRequiredBundleFiles() throws Exception {
+        Path dgspace = DgspaceTestSupport.repoRoot();
+        Assumptions.assumeTrue(DgspaceTestSupport.isRepoPresent(), "dgspace not present at " + dgspace);
+        Path adminRepo = dgspace.resolve("doppel/admin");
+        Assumptions.assumeTrue(Files.isDirectory(adminRepo));
+
+        try (var stream = Files.list(adminRepo)) {
+            for (Path avatarDir : stream.filter(Files::isDirectory)
+                    .filter(p -> !DgSpacePaths.isHiddenOrSharedDir(p.getFileName().toString()))
+                    .toList()) {
+                String avatarId = avatarDir.getFileName().toString();
+                assertThat(Files.isRegularFile(avatarDir.resolve(".agent/agent.md")))
+                        .as("%s/.agent/agent.md", avatarId)
+                        .isTrue();
+                for (String personFile : DgSpacePaths.AVATAR_REQUIRED_PERSON_FILES) {
+                    assertThat(Files.isRegularFile(avatarDir.resolve(".agent/person").resolve(personFile)))
+                            .as("%s/.agent/person/%s", avatarId, personFile)
+                            .isTrue();
+                }
+            }
+        }
     }
 
     @Test

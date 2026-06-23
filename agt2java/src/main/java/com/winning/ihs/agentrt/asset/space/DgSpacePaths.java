@@ -11,7 +11,13 @@ import java.util.List;
 public final class DgSpacePaths {
     public static final String AGENT_CONFIG_DIR = ".agent";
     public static final String AVATAR_PERSON_DIR = "person";
-    public static final String AVATAR_MANIFEST_FILE = "manifest.yaml";
+    public static final String AVATAR_AGENT_FILE = "agent.md";
+    public static final String AVATAR_SOUL_FILE = "soul.md";
+    public static final String AVATAR_USER_FILE = "user.md";
+    public static final String AVATAR_RULES_FILE = "rules.md";
+    /** v2 分身 bundle 必备四文件（agent 在 .agent/，其余在 person/）。 */
+    public static final List<String> AVATAR_REQUIRED_PERSON_FILES =
+            List.of(AVATAR_SOUL_FILE, AVATAR_USER_FILE, AVATAR_RULES_FILE);
     /** 用户级共享资源目录：{@code doppel/{userCode}/shared/} */
     public static final String USER_SHARED_DIR = "shared";
     public static final List<String> HIDDEN_DIRS = List.of(".agent", ".git", ".gitkeep", USER_SHARED_DIR);
@@ -148,17 +154,17 @@ public final class DgSpacePaths {
         return doppelUserRepo.resolve(avatarDir);
     }
 
-    public static Path avatarManifestFile(Path doppelUserRepo, String avatarDir) {
+    public static Path avatarAgentFile(Path doppelUserRepo, String avatarDir) {
+        return avatarDir(doppelUserRepo, avatarDir)
+                .resolve(AGENT_CONFIG_DIR)
+                .resolve(AVATAR_AGENT_FILE);
+    }
+
+    public static Path avatarPersonFile(Path doppelUserRepo, String avatarDir, String fileName) {
         return avatarDir(doppelUserRepo, avatarDir)
                 .resolve(AGENT_CONFIG_DIR)
                 .resolve(AVATAR_PERSON_DIR)
-                .resolve(AVATAR_MANIFEST_FILE);
-    }
-
-    public static Path avatarConfigFile(Path doppelUserRepo, String avatarDir) {
-        return avatarDir(doppelUserRepo, avatarDir)
-                .resolve(AGENT_CONFIG_DIR)
-                .resolve(avatarDir + ".md");
+                .resolve(fileName);
     }
 
     public static boolean isHiddenOrSharedDir(String name) {

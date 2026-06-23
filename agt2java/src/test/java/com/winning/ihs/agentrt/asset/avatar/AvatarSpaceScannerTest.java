@@ -16,90 +16,35 @@ class AvatarSpaceScannerTest {
     Path tempDir;
 
     @Test
-    void scansAvatarDirsUnderUserRepo() throws IOException {
-        Path userRepo = tempDir.resolve("users/zhangsan");
-        Path avatarDir = userRepo.resolve("fensh1");
-        Files.createDirectories(avatarDir.resolve(".agent"));
-        Files.writeString(avatarDir.resolve(".agent/fensh1.md"), """
+    void scansAgentMdUnderDotAgent() throws IOException {
+        Path userRepo = tempDir.resolve("doppel/admin");
+        Path avatarDir = userRepo.resolve("emrwrt");
+        Files.createDirectories(avatarDir.resolve(".agent/person"));
+        Files.writeString(avatarDir.resolve(".agent/agent.md"), """
             ---
-            display_name: 分身1
+            instance_id: emrwrt
+            display_name: 病历书写
             ---
             """);
 
         List<AvatarSpaceEntry> entries = AvatarSpaceScanner.scan(userRepo);
         assertThat(entries).hasSize(1);
-        assertThat(entries.get(0).avatarDir()).isEqualTo("fensh1");
-        assertThat(entries.get(0).configFile()).isEqualTo(avatarDir.resolve(".agent/fensh1.md"));
-        assertThat(entries.get(0).legacy()).isFalse();
+        assertThat(entries.get(0).avatarDir()).isEqualTo("emrwrt");
+        assertThat(entries.get(0).configFile()).isEqualTo(avatarDir.resolve(".agent/agent.md"));
     }
 
     @Test
-    void fallsBackToLegacyInstanceAvatarYaml() throws IOException {
-        Path userRepo = tempDir.resolve("users/lisi");
-        Path instanceDir = userRepo.resolve("instance/legacy1");
-        Files.createDirectories(instanceDir);
-        Files.writeString(instanceDir.resolve("avatar.yaml"), """
-            display_name: 旧分身
-            """);
-
-        List<AvatarSpaceEntry> entries = AvatarSpaceScanner.scan(userRepo);
-        assertThat(entries).isEmpty();
-    }
-
-    @Test
-    void legacyYamlWhenTopLevelDirExistsWithoutDotAgent() throws IOException {
-        Path userRepo = tempDir.resolve("users/wangwu");
-        Path avatarDir = userRepo.resolve("avatar_old");
-        Files.createDirectories(avatarDir);
-        Path legacyYaml = userRepo.resolve("instance/avatar_old/avatar.yaml");
-        Files.createDirectories(legacyYaml.getParent());
-        Files.writeString(legacyYaml, """
-            display_name: 旧结构分身
-            """);
-
-        List<AvatarSpaceEntry> entries = AvatarSpaceScanner.scan(userRepo);
-        assertThat(entries).hasSize(1);
-        assertThat(entries.get(0).avatarDir()).isEqualTo("avatar_old");
-        assertThat(entries.get(0).configFile()).isEqualTo(legacyYaml);
-        assertThat(entries.get(0).legacy()).isTrue();
-    }
-
-    @Test
-    void prefersDotAgentConfigOverLegacyYaml() throws IOException {
-        Path userRepo = tempDir.resolve("users/zhao");
-        Path avatarDir = userRepo.resolve("both");
-        Files.createDirectories(avatarDir.resolve(".agent"));
-        Files.writeString(avatarDir.resolve(".agent/both.md"), """
-            ---
-            display_name: 新格式
-            ---
-            """);
-        Path legacyYaml = userRepo.resolve("instance/both/avatar.yaml");
-        Files.createDirectories(legacyYaml.getParent());
-        Files.writeString(legacyYaml, """
-            display_name: 旧格式
-            """);
-
-        List<AvatarSpaceEntry> entries = AvatarSpaceScanner.scan(userRepo);
-        assertThat(entries).hasSize(1);
-        assertThat(entries.get(0).configFile()).isEqualTo(avatarDir.resolve(".agent/both.md"));
-        assertThat(entries.get(0).legacy()).isFalse();
-    }
-
-    @Test
-    void skipsHiddenAndResourceDirs() throws IOException {
-        Path userRepo = tempDir.resolve("users/chen");
+    void skipsDirsWithoutAgentMd() throws IOException {
+        Path userRepo = tempDir.resolve("doppel/admin");
+        Files.createDirectories(userRepo.resolve("empty/.agent/person"));
         Files.createDirectories(userRepo.resolve("skills"));
-        Files.createDirectories(userRepo.resolve("resource"));
-        Files.createDirectories(userRepo.resolve(".git"));
-        Files.createDirectories(userRepo.resolve("instance"));
+        Files.createDirectories(userRepo.resolve("shared"));
 
         assertThat(AvatarSpaceScanner.scan(userRepo)).isEmpty();
     }
 
     @Test
     void returnsEmptyWhenUserRepoMissing() throws IOException {
-        Path userRepo = tempDir.resolve("missing");
-        assertThat(AvatarSpaceScanner.scan(userRepo)).isEmpty();
+        assertThat(AvatarSpaceScanner.scan(tempDir.resolve("missing"))).isEmpty();
     }
 }

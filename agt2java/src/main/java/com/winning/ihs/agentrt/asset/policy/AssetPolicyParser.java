@@ -3,7 +3,7 @@ package com.winning.ihs.agentrt.asset.policy;
 import java.util.List;
 import java.util.Map;
 
-/** seat.yaml / manifest / avatar.yaml / agent.md 策略段解析。 */
+/** seat.yaml / agent.md 策略段解析。 */
 public final class AssetPolicyParser {
 
     private AssetPolicyParser() {}
