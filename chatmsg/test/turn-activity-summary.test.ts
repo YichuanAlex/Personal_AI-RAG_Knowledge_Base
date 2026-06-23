@@ -98,6 +98,50 @@ describe("turnActivitySummary", () => {
 
 
 
+  test("counts plan steps when todo_add todos is a JSON string", () => {
+
+    const todoPart = {
+
+      type: "tool",
+
+      id: "p1",
+
+      tool: "todo_add",
+
+      state: {
+
+        status: "completed",
+
+        input: {
+
+          todos: JSON.stringify([
+
+            { content: "步骤一", status: "pending" },
+
+            { content: "步骤二", status: "pending" },
+
+            { content: "步骤三", status: "pending" },
+
+          ]),
+
+        },
+
+      },
+
+    } as ToolPart
+
+
+
+    const items = [{ messageID: msg.id, message: msg, part: todoPart as PartType }]
+
+    const stats = computeTurnActivityStats(items, [msg])
+
+    expect(stats.planSteps).toBe(3)
+
+  })
+
+
+
   test("formatTurnDurationSeconds", () => {
 
     expect(formatTurnDurationSeconds(45)).toBe("45 秒")
@@ -245,12 +289,17 @@ describe("turnActivitySummary", () => {
       if (key === "ui.sessionTurn.process.elapsedFor" && params?.seconds) {
         return `耗时 ${params.seconds} 秒`
       }
+      if (key === "ui.sessionTurn.reasoning.thoughtFor" && params?.seconds) {
+        return `已思考 ${params.seconds} 秒`
+      }
+      if (key === "ui.sessionTurn.process.toolsFor" && params?.seconds) {
+        return `工具 ${params.seconds} 秒`
+      }
       if (key === "ui.sessionTurn.contextGroup.separator") return "、"
       return key
     }
     const summary = buildProcessCollapsedSummary(items, [msg], t)
-    expect(summary).toBe("耗时 34 秒")
-    expect(summary).not.toContain("20")
+    expect(summary).toBe("耗时 34 秒、已思考 20 秒、工具 14 秒")
   })
 
   test("computeProcessWallClockSeconds spans reasoning gaps and tool execution", () => {

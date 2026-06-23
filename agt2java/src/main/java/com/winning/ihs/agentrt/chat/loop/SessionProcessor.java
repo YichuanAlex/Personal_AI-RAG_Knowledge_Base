@@ -78,6 +78,7 @@ public class SessionProcessor {
 
                 Prompt prompt = new Prompt(iterationMessages, chatOptions);
 
+                ctx.setLlmRequestStartedAt(System.currentTimeMillis());
                 Flux<ChatResponse> flux = chatModel.stream(prompt);
                 int chunkTimeoutMs = AgentRTProp.INSTANCE.getStability().getStreamChunkTimeout();
                 flux = flux.timeout(Duration.ofMillis(chunkTimeoutMs));

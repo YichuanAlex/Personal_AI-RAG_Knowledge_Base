@@ -28,6 +28,8 @@
           :pinned-collapsed-summary="turnProcessSnapshot?.summaryLine"
           :header-dot-active="processSegmentHeaderState(seg, segIdx).headerDotActive"
           :show-header-subtitle-shimmer="processSegmentHeaderState(seg, segIdx).showSubtitleShimmer"
+          :compact-phase="sessionCompactPhase"
+          :all-parts-by-message="data.store.part"
         >
           <template
             v-for="(entry, idx) in segmentProcessDisplayEntries(seg)"
@@ -123,6 +125,16 @@
         :visible-count="visibleItems.length"
         :heading="thinkingHeading"
       />
+      <div
+        v-if="inlinePhaseSummaryLine"
+        data-slot="session-turn-phase-summary"
+        :data-shimmer="inlinePhaseSummaryShimmer ? '' : undefined"
+        :title="inlinePhaseSummaryLine"
+      >
+        <span data-slot="session-turn-phase-summary-main">{{ t("ui.sessionTurn.process.title") }}</span>
+        <span data-slot="session-turn-phase-summary-sep" aria-hidden="true">·</span>
+        <span data-slot="session-turn-phase-summary-detail">{{ inlinePhaseSummaryLine }}</span>
+      </div>
       <TimelineEntryRenderer
         v-for="(entry, idx) in inlineDisplayEntries"
         :key="entry.key"
@@ -294,6 +306,12 @@ const t = (k: string, params?: Record<string, string | number>) => lang.t(k, par
 
 const timelineUx = computed(() => timelineUxFromConfig(sync.data.config))
 const sessionID = computed(() => props.assistantMessages[0]?.sessionID ?? "")
+
+const sessionCompactPhase = computed(() => {
+  const sid = sessionID.value
+  if (!sid) return null
+  return data.store.session_compact?.[sid] ?? null
+})
 
 const resolvedUserMessageCreated = computed(() => {
   const direct = coerceEpochMs(props.userMessageCreated)
@@ -844,6 +862,8 @@ function processSegmentHeaderState(
     userMessageCreated: resolvedUserMessageCreated.value,
     useNowIfIncomplete: processSegmentViewportWorking(seg, segIdx),
     tick: durationTick.value,
+    compactPhase: sessionCompactPhase.value,
+    allPartsByMessage: data.store.part,
   })
   const segmentPartIds = new Set(flat.map((x) => x.part.id))
   const hasLiveReasoning = flatItems.value.some(
@@ -860,6 +880,9 @@ function processSegmentHeaderState(
     summaryLine: summaryFromLive,
     hasLiveReasoning,
     snapshotSummaryLine: turnProcessSnapshot.value?.summaryLine,
+    compactPhase: sessionCompactPhase.value,
+    userMessageCreated: resolvedUserMessageCreated.value,
+    tick: durationTick.value,
     t,
   })
 }
@@ -1056,6 +1079,24 @@ const turnDurationAriaLabel = computed(() => {
 
 const showTurnResponseFooter = computed(
   () => turnDurationAriaLabel.value.length > 0 || showTurnActionsSlot.value,
+)
+
+/** 完整平铺：与精简视口顶栏同源的分阶段耗时摘要 */
+const inlinePhaseSummaryLine = computed(() => {
+  if (isViewportMode.value) return undefined
+  const line = buildProcessCollapsedSummary(flatItems.value, props.assistantMessages, t, {
+    userMessageCreated: resolvedUserMessageCreated.value,
+    useNowIfIncomplete: turnStillStreaming.value || props.working,
+    tick: durationTick.value,
+    compactPhase: sessionCompactPhase.value,
+    allPartsByMessage: data.store.part,
+  })
+  if (isProcessSummaryEmptyLine(line, t)) return undefined
+  return line
+})
+
+const inlinePhaseSummaryShimmer = computed(
+  () => (turnStillStreaming.value || props.working) && !processSettled.value,
 )
 
 watch(

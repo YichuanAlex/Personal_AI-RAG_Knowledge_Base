@@ -10,6 +10,7 @@ export interface ToolProps {
   defaultOpen?: boolean
   forceOpen?: boolean
   locked?: boolean
+  durationSeconds?: number
 }
 
 export type ToolComponent = Component<ToolProps>

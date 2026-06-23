@@ -1,0 +1,86 @@
+import { describe, expect, test } from "vitest"
+import { computeTurnPhaseStats, buildPhaseStatSegments } from "../src/sesturn/turnPhaseStats"
+import type { AssistantMessage } from "../shared/sdk/client"
+
+const t = (key: string, params?: Record<string, string | number>) => {
+  if (key === "ui.sessionTurn.process.ttftFor") return `首帧 ${params?.seconds} 秒`
+  if (key === "ui.sessionTurn.process.compactFor") return `压缩 ${params?.seconds} 秒`
+  if (key === "ui.sessionTurn.process.toolsFor") return `工具 ${params?.seconds} 秒`
+  if (key === "ui.sessionTurn.reasoning.thoughtFor") return `已思考 ${params?.seconds} 秒`
+  return key
+}
+
+describe("turnPhaseStats", () => {
+  test("aggregates ttft, reasoning, tool, text, and compact durations", () => {
+    const messages = [{ id: "m1" }] as AssistantMessage[]
+    const items = [
+      {
+        messageID: "m1",
+        message: messages[0],
+        part: {
+          id: "r1",
+          type: "reasoning" as const,
+          text: "think",
+          time: { start: 1000, end: 6000 },
+        },
+      },
+      {
+        messageID: "m1",
+        message: messages[0],
+        part: {
+          id: "tool1",
+          type: "tool" as const,
+          tool: "bash",
+          callID: "c1",
+          state: {
+            status: "completed" as const,
+            time: { start: 7000, end: 19000 },
+          },
+        },
+      },
+      {
+        messageID: "m1",
+        message: messages[0],
+        part: {
+          id: "t1",
+          type: "text" as const,
+          text: "hi",
+          time: { start: 20000, end: 26000 },
+        },
+      },
+    ]
+
+    const stats = computeTurnPhaseStats(items, messages, {
+      allPartsByMessage: {
+        m1: [
+          {
+            id: "ss1",
+            type: "step-start",
+            metadata: { ttftMs: 1200 },
+          } as any,
+        ],
+      },
+      compactPhase: { lastDurationMs: 8000 },
+    })
+
+    expect(stats.ttftSeconds).toBe(2)
+    expect(stats.reasoningSeconds).toBe(5)
+    expect(stats.toolSeconds).toBe(12)
+    expect(stats.textSeconds).toBe(6)
+    expect(stats.compactSeconds).toBe(8)
+
+    const segments = buildPhaseStatSegments(stats, t)
+    expect(segments).toContain("首帧 2 秒")
+    expect(segments).toContain("压缩 8 秒")
+    expect(segments).toContain("工具 12 秒")
+  })
+
+  test("uses live elapsed for active compact phase", () => {
+    const now = Date.now()
+    const stats = computeTurnPhaseStats([], [], {
+      compactPhase: { active: true, startedAt: now - 3500 },
+      useNowIfIncomplete: true,
+    })
+    expect(stats.compactSeconds).toBeGreaterThanOrEqual(3)
+  })
+})

@@ -134,9 +134,13 @@ public class CompactBridge {
     public PipelineResult runPipeline(String sessionId, List<ChatMessage> msgs,
                                        String modelId, EntryPoint entryPoint) {
         CompactionConfig config = AgentRTProp.INSTANCE.getCompaction();
+        EntryPoint effectiveEntry = entryPoint != null ? entryPoint : EntryPoint.PRE_CHECK;
+        long startedAt = System.currentTimeMillis();
 
         log.info("[Bridge] 开始执行压缩管道: session={}, entryPoint={}, msgs={}, model={}",
-                sessionId, entryPoint, msgs.size(), modelId);
+                sessionId, effectiveEntry, msgs.size(), modelId);
+
+        broadcastCompactStartedEvent(sessionId, effectiveEntry, startedAt);
 
         try {
             // 创建管道实例（每个 session 独立熔断器）
@@ -146,18 +150,21 @@ public class CompactBridge {
             RecoveryContext recoveryCtx = buildRecoveryContext(sessionId, msgs);
 
             // 执行管道（带 RecoveryContext，恢复管线注入文件/Skill/Plan 片段）
-            PipelineResult result = pipeline.execute(msgs, config, entryPoint, modelId, sessionId, recoveryCtx);
+            PipelineResult result = pipeline.execute(msgs, config, effectiveEntry, modelId, sessionId, recoveryCtx);
+            long durationMs = System.currentTimeMillis() - startedAt;
 
             if (result == null || result.getResultMessages() == null) {
                 log.warn("[Bridge] 管道返回空结果: session={}", sessionId);
+                broadcastCompactFinishedEvent(sessionId, effectiveEntry, durationMs, null, false);
                 return result;
             }
 
             // FATAL 不落库：保留上一次有效 compact 快照，避免会话软死锁（管道优化 §9.2 R1）
             if (result.isFatal()) {
                 log.warn("[Bridge] 压缩管道 FATAL，跳过落库保留上次快照: session={}, layer={}, entry={}",
-                        sessionId, result.getLayerReached(), entryPoint);
-                broadcastCompactFatalEvent(sessionId, result, entryPoint, msgs);
+                        sessionId, result.getLayerReached(), effectiveEntry);
+                broadcastCompactFatalEvent(sessionId, result, effectiveEntry, msgs, durationMs);
+                broadcastCompactFinishedEvent(sessionId, effectiveEntry, durationMs, result.getLayerReached(), false);
                 return result;
             }
 
@@ -169,15 +176,17 @@ public class CompactBridge {
             CompactService.INSTANCE.save(sessionId, ctx);
 
             // 广播 SSE 事件通知前端
-            broadcastCompactCreatedEvent(sessionId, ctx);
+            broadcastCompactCreatedEvent(sessionId, ctx, effectiveEntry, durationMs, result.getTotalTokensSaved());
 
-            log.info("[Bridge] 压缩管道完成: session={}, layer={}, saved={} tokens, {}→{} msgs",
-                    sessionId, result.getLayerReached(), result.getTotalTokensSaved(),
+            log.info("[Bridge] 压缩管道完成: session={}, layer={}, durationMs={}, saved={} tokens, {}→{} msgs",
+                    sessionId, result.getLayerReached(), durationMs, result.getTotalTokensSaved(),
                     msgs.size(), newMessages.size());
 
             return result;
 
         } catch (Exception e) {
+            long durationMs = System.currentTimeMillis() - startedAt;
+            broadcastCompactFinishedEvent(sessionId, effectiveEntry, durationMs, null, false);
             log.error("[Bridge] 压缩管道异常: session={}, error={}", sessionId, e.getMessage(), e);
             return null;
         }
@@ -280,13 +289,49 @@ public class CompactBridge {
 
     // ===== SSE 广播 =====
 
+    private void broadcastCompactStartedEvent(String sessionId, EntryPoint entryPoint, long startedAt) {
+        try {
+            Map<String, Object> event = new LinkedHashMap<>();
+            event.put("type", "session.compact.started");
+            Map<String, Object> props = new LinkedHashMap<>();
+            props.put("sessionID", sessionId);
+            props.put("entryPoint", entryPoint != null ? entryPoint.name() : EntryPoint.PRE_CHECK.name());
+            props.put("startedAt", startedAt);
+            event.put("properties", props);
+            GlobalBus.INSTANCE.broadcast("session.compact.started", event);
+        } catch (Exception e) {
+            log.warn("[Bridge] compact.started SSE 广播失败: session={}, error={}", sessionId, e.getMessage());
+        }
+    }
+
+    private void broadcastCompactFinishedEvent(String sessionId, EntryPoint entryPoint,
+                                               long durationMs, Integer layer, boolean success) {
+        try {
+            Map<String, Object> event = new LinkedHashMap<>();
+            event.put("type", "session.compact.finished");
+            Map<String, Object> props = new LinkedHashMap<>();
+            props.put("sessionID", sessionId);
+            props.put("entryPoint", entryPoint != null ? entryPoint.name() : EntryPoint.PRE_CHECK.name());
+            props.put("durationMs", durationMs);
+            if (layer != null) {
+                props.put("layer", layer);
+            }
+            props.put("success", success);
+            event.put("properties", props);
+            GlobalBus.INSTANCE.broadcast("session.compact.finished", event);
+        } catch (Exception e) {
+            log.warn("[Bridge] compact.finished SSE 广播失败: session={}, error={}", sessionId, e.getMessage());
+        }
+    }
+
     /**
      * 广播压缩上下文创建事件 — 通知前端压缩已完成。
      * <p>
      * 原始消息不再被替换，前端通过 session.compact.created 事件
      * 得知压缩已完成，可选择性刷新消息列表或显示压缩摘要。
      */
-    private void broadcastCompactCreatedEvent(String sessionId, CompactContext ctx) {
+    private void broadcastCompactCreatedEvent(String sessionId, CompactContext ctx,
+                                              EntryPoint entryPoint, long durationMs, int tokensSaved) {
         try {
             Map<String, Object> event = new LinkedHashMap<>();
             event.put("type", "session.compact.created");
@@ -297,8 +342,12 @@ public class CompactBridge {
             props.put("tokenCount", ctx.getTokenCount());
             props.put("lastOriginalMsgId", ctx.getLastOriginalMsgId());
             props.put("generation", ctx.getGeneration());
+            props.put("entryPoint", entryPoint != null ? entryPoint.name() : EntryPoint.PRE_CHECK.name());
+            props.put("durationMs", durationMs);
+            props.put("tokensSaved", tokensSaved);
             event.put("properties", props);
             GlobalBus.INSTANCE.broadcast("session.compact.created", event);
+            broadcastCompactFinishedEvent(sessionId, entryPoint, durationMs, ctx.getLayer(), true);
 
         } catch (Exception e) {
             log.warn("[Bridge] SSE 广播失败: session={}, error={}", sessionId, e.getMessage());
@@ -309,7 +358,8 @@ public class CompactBridge {
      * 广播 FATAL 事件 — 前端展示可操作提示（新开会话 / 清除压缩上下文）。
      */
     private void broadcastCompactFatalEvent(String sessionId, PipelineResult result,
-                                            EntryPoint entryPoint, List<ChatMessage> inputMsgs) {
+                                            EntryPoint entryPoint, List<ChatMessage> inputMsgs,
+                                            long durationMs) {
         try {
             Map<String, Object> event = new LinkedHashMap<>();
             event.put("type", "session.compact.fatal");
@@ -318,6 +368,7 @@ public class CompactBridge {
             props.put("layer", result.getLayerReached());
             props.put("entryPoint", entryPoint != null ? entryPoint.name() : EntryPoint.PRE_CHECK.name());
             props.put("inputMsgCount", inputMsgs != null ? inputMsgs.size() : 0);
+            props.put("durationMs", durationMs);
             props.put("hint", "上下文无法压缩至安全水位，请新开会话或清除压缩上下文后继续");
             event.put("properties", props);
             GlobalBus.INSTANCE.broadcast("session.compact.fatal", event);

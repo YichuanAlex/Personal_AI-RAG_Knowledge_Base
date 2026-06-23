@@ -59,6 +59,13 @@ function resolvePartTimeBounds(part: PartType): { start?: number; end?: number }
       end: coerceEpochMs(st?.time?.end),
     }
   }
+  if (part.type === "text") {
+    const tp = part as { time?: { start?: unknown; end?: unknown } }
+    return {
+      start: coerceEpochMs(tp.time?.start),
+      end: coerceEpochMs(tp.time?.end),
+    }
+  }
   return {}
 }
 

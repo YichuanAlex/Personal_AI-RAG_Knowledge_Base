@@ -110,6 +110,7 @@ import { ToolRegistry } from "../registry/ToolRegistry"
 import ProcessToolErrorTip from "../../sesturn/ProcessToolErrorTip.vue"
 import { injectProcessPartErrors } from "../../sesturn/injectProcessPartErrors"
 import { resolveToolPartProcessError } from "../../sesturn/turnProcessToolErrors"
+import { resolveToolDurationSeconds } from "../../sesturn/turnPhaseStats"
 import type { MessagePartProps, ToolComponent } from "../registry/PartRenderer"
 import { BackendUrl } from "../../shared/utils/BackendUrl"
 
@@ -330,6 +331,26 @@ const showToolWrapper = computed(() => {
   return shouldShowTodosToolPart(data.store, props.message.sessionID, props.message.id, p)
 })
 
+const toolDurationTick = ref(0)
+watch(
+  () => getPart().state?.status,
+  (status, _, onCleanup) => {
+    if (status !== "running" && status !== "pending") return
+    const id = window.setInterval(() => {
+      toolDurationTick.value++
+    }, 1000)
+    onCleanup(() => window.clearInterval(id))
+  },
+  { immediate: true },
+)
+
+const toolDurationSeconds = computed(() => {
+  void toolDurationTick.value
+  const status = getPart().state?.status
+  const running = status === "running" || status === "pending"
+  return resolveToolDurationSeconds(getPart(), { useNowIfIncomplete: running })
+})
+
 const toolBind = computed(() => ({
   input: input(),
   tool: getPart().tool,
@@ -341,6 +362,7 @@ const toolBind = computed(() => ({
   forceOpen: forceOpen.value,
   locked: showPermission.value || showAwaitSurface.value || showAskQuestion.value,
   defaultOpen: props.defaultOpen,
+  durationSeconds: toolDurationSeconds.value,
 }))
 </script>
 

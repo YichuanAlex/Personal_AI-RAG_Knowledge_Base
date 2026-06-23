@@ -5,6 +5,7 @@ import {
   resolveTurnStartMs,
   coerceEpochMs,
 } from "./turnTimeUtils"
+import { computeTurnPhaseStats, buildPhaseStatSegments } from "./turnPhaseStats"
 
 export type TurnActivityStats = {
   planSteps: number
@@ -121,6 +122,21 @@ export function countProbeFailures(items: FlatItem[]): number {
   ).length
 }
 
+function countTodoAddPlanSteps(input: unknown): number {
+  if (!input || typeof input !== "object") return 0
+  const todos = (input as { todos?: unknown }).todos
+  if (Array.isArray(todos)) return todos.length
+  if (typeof todos === "string") {
+    try {
+      const parsed = JSON.parse(todos) as unknown
+      return Array.isArray(parsed) ? parsed.length : 0
+    } catch {
+      return 0
+    }
+  }
+  return 0
+}
+
 export function computeTurnActivityStats(
   items: FlatItem[],
   _messages: AssistantMessage[],
@@ -149,8 +165,7 @@ export function computeTurnActivityStats(
     if (part.type !== "tool") continue
     const tp = part as ToolPart
     if (tp.tool === "todo_add") {
-      const input = tp.state?.input as { todos?: unknown[] } | undefined
-      stats.planSteps += input?.todos?.length ?? 0
+      stats.planSteps += countTodoAddPlanSteps(tp.state?.input)
       continue
     }
     if (READ_TOOLS.has(tp.tool)) stats.filesRead++
@@ -279,6 +294,9 @@ export type ProcessSummaryOptions = {
   useNowIfIncomplete?: boolean
   /** 流式中每秒 tick，驱动摘要里的实时耗时刷新 */
   tick?: number
+  /** 分阶段耗时：压缩状态等 */
+  compactPhase?: import("../session/SessionDataContext").SessionCompactPhase | null
+  allPartsByMessage?: Record<string, import("../shared/sdk/client").Part[] | undefined>
 }
 
 export function detectTurnFailure(items: FlatItem[], messages: AssistantMessage[]): boolean {
@@ -330,6 +348,19 @@ export function buildProcessCollapsedSummary(
       t("ui.sessionTurn.process.elapsedFor", { seconds: elapsedSeconds }),
     )
   }
+
+  const phaseStats = computeTurnPhaseStats(items, messages, {
+    userMessageCreated: options?.userMessageCreated,
+    useNowIfIncomplete: options?.useNowIfIncomplete,
+    tick: options?.tick,
+    compactPhase: options?.compactPhase,
+    allPartsByMessage: options?.allPartsByMessage,
+  })
+  const phaseSegments = buildPhaseStatSegments(phaseStats, t)
+  for (const seg of phaseSegments) {
+    if (!segments.includes(seg)) segments.push(seg)
+  }
+
   if (stats.filesRead > 0) {
     segments.push(t("ui.sessionTurn.contextGroup.readFiles", { count: stats.filesRead }))
   }

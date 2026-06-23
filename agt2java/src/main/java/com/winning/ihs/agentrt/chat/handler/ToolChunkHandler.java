@@ -38,6 +38,9 @@ final class ToolChunkHandler {
             String frontendToolName = tc.name();
             String args = tc.arguments();
             boolean firstSeen = !ctx.getToolcalls().containsKey(callId);
+            if (firstSeen) {
+                ctx.recordFirstChunkIfNeeded("tool");
+            }
             MessagePart existing = ctx.getOrCreateToolCall(callId, frontendToolName);
             String currentRaw = existing.getState() != null && existing.getState().getRaw() != null
                     ? existing.getState().getRaw() : "";

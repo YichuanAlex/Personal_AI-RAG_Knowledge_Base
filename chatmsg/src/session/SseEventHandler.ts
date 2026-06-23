@@ -235,6 +235,45 @@ export function handleSSEEvent(
       break
     }
 
+    case "session.compact.started": {
+      const { sessionID, entryPoint, startedAt } = payload.properties as {
+        sessionID: string
+        entryPoint?: string
+        startedAt?: number
+      }
+      if (!store.session_compact) store.session_compact = {}
+      store.session_compact[sessionID] = {
+        ...(store.session_compact[sessionID] ?? {}),
+        active: true,
+        startedAt,
+        entryPoint,
+      }
+      break
+    }
+
+    case "session.compact.created":
+    case "session.compact.fatal":
+    case "session.compact.finished": {
+      const { sessionID, durationMs, entryPoint, layer } = payload.properties as {
+        sessionID: string
+        durationMs?: number
+        entryPoint?: string
+        layer?: number
+        success?: boolean
+      }
+      if (!store.session_compact) store.session_compact = {}
+      const prev = store.session_compact[sessionID] ?? {}
+      store.session_compact[sessionID] = {
+        ...prev,
+        active: false,
+        lastDurationMs: typeof durationMs === "number" ? durationMs : prev.lastDurationMs,
+        lastCompletedAt: Date.now(),
+        lastEntryPoint: entryPoint ?? prev.lastEntryPoint,
+        layer: typeof layer === "number" ? layer : prev.layer,
+      }
+      break
+    }
+
     default:
       break
   }
@@ -251,6 +290,9 @@ export function coalesceKey(payload: { type: string; properties: any }): string 
       return `message.updated:${payload.properties.info?.sessionID}:${payload.properties.info?.id}`
     case "interact.asked":
       return `interact.asked:${payload.properties.sessionID}:${payload.properties.requestID}`
+    case "session.compact.started":
+    case "session.compact.finished":
+      return `${payload.type}:${payload.properties.sessionID}`
     case "prompt_error":
       return `prompt_error:${payload.properties.sessionID}`
     default:

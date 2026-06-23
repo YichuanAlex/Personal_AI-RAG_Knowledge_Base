@@ -87,6 +87,9 @@ public class StreamDispatch {
                 if (currentTextPart.getStartTime() == null) {
                     currentTextPart.setStartTime(System.currentTimeMillis());
                 }
+                if (currentTextPart.getEndTime() == null) {
+                    currentTextPart.setEndTime(System.currentTimeMillis());
+                }
                 TextSegmentMarking.mark(
                         currentTextPart,
                         PostSurfaceReplyContext.resolveStreamSegment(currentTextPart, aborted, hasToolCalls));
