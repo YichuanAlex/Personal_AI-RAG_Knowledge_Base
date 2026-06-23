@@ -85,18 +85,21 @@ public class SessionProcessor {
                 DispatchResult dispatchResult = streamDispatch.dispatch(flux, ctx);
 
                 if (MainLoopRunner.isAbortRequested(sessionId)) {
+                    AbortControl.logAbort(sessionId, "after_stream");
                     ctx.getAssistantMessage().getInfo().setFinish("aborted");
                     return AfterLoopHandler.run(ctx);
                 }
 
                 if (dispatchResult.hasToolCalls()) {
                     if (MainLoopRunner.isAbortRequested(sessionId)) {
+                        AbortControl.logAbort(sessionId, "before_tool_calls");
                         ctx.getAssistantMessage().getInfo().setFinish("aborted");
                         return AfterLoopHandler.run(ctx);
                     }
                     boolean suspended = ToolCallExecutor.executeToolCalls(
                             dispatchResult.toolCallParts(), ctx, toolCallbacks, sessionId);
                     if (MainLoopRunner.isAbortRequested(sessionId)) {
+                        AbortControl.logAbort(sessionId, "after_tool_calls");
                         ctx.getAssistantMessage().getInfo().setFinish("aborted");
                         return AfterLoopHandler.run(ctx);
                     }
@@ -139,6 +142,7 @@ public class SessionProcessor {
                     }
 
                     if (MainLoopRunner.isAbortRequested(sessionId)) {
+                        AbortControl.logAbort(sessionId, "after_post_check");
                         ctx.getAssistantMessage().getInfo().setFinish("aborted");
                         return AfterLoopHandler.run(ctx);
                     }

@@ -4,6 +4,7 @@ import com.winning.ihs.agentrt.base.mapper.JobDefMapper;
 import com.winning.ihs.agentrt.base.mapper.JobTodoMapper;
 import com.winning.ihs.agentrt.base.model.JobDef;
 import com.winning.ihs.agentrt.base.model.JobTodo;
+import com.winning.ihs.agentrt.chat.loop.AbortReason;
 import com.winning.ihs.agentrt.chat.service.ChatService;
 import com.winning.ihs.agentrt.job.execute.HeadlessPromptRunner;
 import org.slf4j.Logger;
@@ -60,7 +61,8 @@ public class JobOrphanRecovery {
         if (def == null || !"prompt.run".equals(def.getHandler())) {
             return false;
         }
-        ChatService.INSTANCE.requestAbort(HeadlessPromptRunner.jobSessionId(todo.getId()));
+        ChatService.INSTANCE.requestAbort(
+                HeadlessPromptRunner.jobSessionId(todo.getId()), AbortReason.JOB_ORPHAN);
         return true;
     }
 }

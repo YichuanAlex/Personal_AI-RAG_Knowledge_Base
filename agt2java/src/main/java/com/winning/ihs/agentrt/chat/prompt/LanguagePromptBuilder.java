@@ -1,6 +1,6 @@
 package com.winning.ihs.agentrt.chat.prompt;
 
-/** 全局输出语言约束 — 中文环境下统一要求推理过程与可见回复使用简体中文。 */
+/** 全局输出语言约束 — 中文环境下统一要求推理过程与可见回复使用简体中文；独立顶层段，紧跟 identity 之后。 */
 final class LanguagePromptBuilder extends AbsSysPromptBuilder {
 
     static final LanguagePromptBuilder INSTANCE = new LanguagePromptBuilder();

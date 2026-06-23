@@ -6,6 +6,7 @@ import com.winning.ihs.agentrt.base.model.JobDef;
 import com.winning.ihs.agentrt.base.model.JobTodo;
 import com.winning.ihs.agentrt.job.alarm.JobAlarmEvent;
 import com.winning.ihs.agentrt.job.alarm.JobAlarmSink;
+import com.winning.ihs.agentrt.chat.loop.AbortReason;
 import com.winning.ihs.agentrt.chat.service.ChatService;
 import com.winning.ihs.agentrt.job.execute.HeadlessPromptRunner;
 import com.winning.ihs.agentrt.job.execute.RunningJobRegistry;
@@ -41,7 +42,8 @@ public class JobWatchdog {
             }
             runningRegistry.cancel(todo.getId());
             if (ChatService.INSTANCE != null && "prompt.run".equals(def.getHandler())) {
-                ChatService.INSTANCE.requestAbort(HeadlessPromptRunner.jobSessionId(todo.getId()));
+                ChatService.INSTANCE.requestAbort(
+                        HeadlessPromptRunner.jobSessionId(todo.getId()), AbortReason.JOB_TIMEOUT);
             }
             todoMapper.updateStatus(todo.getId(), "timeout");
             alarmSink.onTimeout(new JobAlarmEvent(def.getJobKey(), todo.getId(), def.getOwner(), "timeout", now - started, todo.getAttempt()));

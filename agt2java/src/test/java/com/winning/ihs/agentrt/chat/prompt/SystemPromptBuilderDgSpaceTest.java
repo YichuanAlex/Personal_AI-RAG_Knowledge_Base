@@ -1,7 +1,10 @@
 package com.winning.ihs.agentrt.chat.prompt;
 
+import com.winning.ihs.agentrt.asset.agent.AgentService;
 import com.winning.ihs.agentrt.base.server.RequestCtx;
 import com.winning.ihs.agentrt.asset.space.WorkspaceRef;
+import com.winning.ihs.agentrt.chat.service.ChatTemplate;
+import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -9,6 +12,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -19,6 +23,9 @@ class SystemPromptBuilderDgSpaceTest {
 
     @BeforeEach
     void setUp() {
+        if (AgentService.INSTANCE == null) {
+            new AgentService();
+        }
         RequestCtx.setCurrent("s1", "u1", null);
     }
 
@@ -74,6 +81,33 @@ class SystemPromptBuilderDgSpaceTest {
 
         String block = EnvPromptBuilder.buildEnvBlock("m1");
         assertThat(block).contains("cwd: " + materials);
+    }
+
+    @Test
+    void envTopLevelSegmentIncludesDgSpaceWhenBound() throws Exception {
+        Path materials = tempDir.resolve("avatar-a");
+        Files.createDirectories(materials);
+        Files.writeString(materials.resolve("doc.pdf"), "x");
+
+        RequestCtx.setDgSpaceRef(new WorkspaceRef(
+                WorkspaceRef.SpaceType.AVATAR,
+                "nutrition_bot",
+                materials,
+                null,
+                "avatar-a",
+                "u1"));
+
+        AgentRTProp.INSTANCE.setLanguage("zh");
+        ChatTemplate template = new ChatTemplate();
+        template.setAgentName("build");
+
+        List<String> segments = SystemPromptBuilder.buildSystemPromptSegments(template, "m1", null);
+        String env = segments.stream().filter(s -> s.contains("<env>")).findFirst().orElse("");
+        String context = segments.stream().filter(s -> s.contains("<agent-identity>")).findFirst().orElse("");
+
+        assertThat(env).contains("<dgspace>");
+        assertThat(env).contains("doc.pdf");
+        assertThat(context).doesNotContain("<dgspace>");
     }
 
     @Test

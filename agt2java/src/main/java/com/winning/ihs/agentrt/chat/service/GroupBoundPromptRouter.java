@@ -13,6 +13,7 @@ import com.winning.ihs.agentrt.chat.group.GroupRouteResolver;
 import com.winning.ihs.agentrt.chat.group.UtteranceKind;
 import com.winning.ihs.agentrt.chat.group.GroupSessionState;
 import com.winning.ihs.agentrt.msg.user.UserMessageQueue;
+import com.winning.ihs.agentrt.chat.loop.AbortReason;
 import com.winning.ihs.agentrt.chat.loop.MainLoopRunner;
 import com.winning.ihs.agentrt.chat.orchest.TodoOrchState;
 import com.winning.ihs.agentrt.chat.orchest.TodoOrchestrator;
@@ -108,7 +109,7 @@ final class GroupBoundPromptRouter {
                 && group.getDiscussion().getTurnTaking().isAllowMentionJump();
 
         if (mentionJump) {
-            mainLoopRunner.requestAbort(ctx.sessionId);
+            mainLoopRunner.requestAbort(ctx.sessionId, AbortReason.MENTION_JUMP);
             gdc.preemptActiveMemberTurn();
             log.info("Group mention jump preempt session={} seats={}", ctx.sessionId, routing.seatIds());
             return;

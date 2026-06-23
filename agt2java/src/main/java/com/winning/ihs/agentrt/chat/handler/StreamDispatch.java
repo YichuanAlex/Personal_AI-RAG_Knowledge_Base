@@ -1,6 +1,7 @@
 package com.winning.ihs.agentrt.chat.handler;
 
 import com.winning.ihs.agentrt.base.service.MessageService;
+import com.winning.ihs.agentrt.chat.loop.AbortControl;
 import com.winning.ihs.agentrt.chat.loop.MainLoopRunner;
 import com.winning.ihs.agentrt.chat.state.ProcessorContext;
 import com.winning.ihs.agentrt.msg.token.CacheTokens;
@@ -73,6 +74,9 @@ public class StreamDispatch {
         }
         boolean hasToolCalls = !completedToolParts.isEmpty();
         boolean aborted = MainLoopRunner.isAbortRequested(ctx.getSessionID());
+        if (aborted) {
+            AbortControl.logAbort(ctx.getSessionID(), "stream_finalize");
+        }
         MessagePart currentTextPart = currentTextPartRef.get();
         if (currentTextPart != null) {
             String textToSave = !fullText.isEmpty()

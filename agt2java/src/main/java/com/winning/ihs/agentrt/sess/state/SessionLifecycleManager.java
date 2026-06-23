@@ -79,8 +79,7 @@ public class SessionLifecycleManager {
             if (SessionMcpAuthService.INSTANCE != null) SessionMcpAuthService.INSTANCE.clear(sessionId);
         });
 
-        // AbortControl — 中止标记
-        clearSafely("AbortControl", () -> AbortControl.clearAbortRequest(sessionId));
+        // AbortControl — 中止标记在 MainLoop 持锁后清除；此处不清理，避免排队线程误判 abort 已撤销
 
         // SessionTodo SESSION_LOCKS — 会话级锁
         clearSafely("SessionTodo.LOCKS", () -> SessionTodo.removeSessionLock(sessionId));

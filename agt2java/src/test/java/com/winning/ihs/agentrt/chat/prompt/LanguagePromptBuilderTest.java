@@ -29,31 +29,36 @@ class LanguagePromptBuilderTest {
     }
 
     @Test
-    void contextSegmentIncludesChineseReasoningRuleWhenLanguageZh() {
+    void topLevelSegmentIncludesChineseReasoningRuleWhenLanguageZh() {
         AgentRTProp.INSTANCE.setLanguage("zh");
 
         ChatTemplate template = new ChatTemplate();
         template.setAgentName("build");
 
         List<String> segments = SystemPromptBuilder.buildSystemPromptSegments(template, "glm-5.1", null);
-        String context = segments.stream().filter(s -> s.contains("<env>")).findFirst().orElse("");
+        String language = segments.stream().filter(s -> s.contains("<output-language>")).findFirst().orElse("");
+        String env = segments.stream().filter(s -> s.contains("<env>")).findFirst().orElse("");
+        String context = segments.stream().filter(s -> s.contains("<agent-identity>")).findFirst().orElse("");
 
-        assertThat(context).contains("<output-language>");
-        assertThat(context).contains("reasoning、thinking、thought");
-        assertThat(context).contains("禁止英文自我推理");
+        assertThat(language).contains("reasoning、thinking、thought");
+        assertThat(language).contains("禁止英文自我推理");
+        assertThat(env).contains("model:");
+        assertThat(context).doesNotContain("<output-language>");
+        assertThat(context).doesNotContain("<env>");
+        assertThat(segments.indexOf(language)).isLessThan(segments.indexOf(env));
+        assertThat(segments.indexOf(env)).isLessThan(segments.indexOf(context));
     }
 
     @Test
-    void contextSegmentOmitsChineseReasoningRuleWhenLanguageEn() {
+    void topLevelOmitsChineseReasoningRuleWhenLanguageEn() {
         AgentRTProp.INSTANCE.setLanguage("en");
 
         ChatTemplate template = new ChatTemplate();
         template.setAgentName("build");
 
         List<String> segments = SystemPromptBuilder.buildSystemPromptSegments(template, "glm-5.1", null);
-        String context = segments.stream().filter(s -> s.contains("<env>")).findFirst().orElse("");
 
-        assertThat(context).doesNotContain("<output-language>");
-        assertThat(context).doesNotContain("禁止英文自我推理");
+        assertThat(segments.stream().noneMatch(s -> s.contains("<output-language>"))).isTrue();
+        assertThat(segments.stream().noneMatch(s -> s.contains("禁止英文自我推理"))).isTrue();
     }
 }

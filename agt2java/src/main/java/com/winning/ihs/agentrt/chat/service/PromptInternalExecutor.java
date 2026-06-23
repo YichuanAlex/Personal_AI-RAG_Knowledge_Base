@@ -41,9 +41,9 @@ import java.util.function.Consumer;
  * 1. resolveAgentAndRuntime   — agent/model、工作区、MCP、分身绑定
  * 2. detectNlIntent           — 自然语言待办意图（仅真实用户消息）
  * 3. broadcastPromptStart     — SSE prompt.start
- * 4. GroupBoundPromptRouter   — 群组路由（可能短路 GroupOrch 或入队）
+ * 4. GroupBoundPromptRouter   — 群组路由（可能短路 GroupOrch 或入队；mention jump 可 requestAbort）
  * 5. buildUserMessage         — 构造 user 消息（synthetic 标记 / routing metadata）
- * 6. enterMainLoop            — 持久化 + MainLoopRunner
+ * 6. enterMainLoop            — 持久化 + MainLoopRunner（持锁后清除 abort 标记）
  * </pre>
  */
 final class PromptInternalExecutor {
@@ -72,7 +72,6 @@ final class PromptInternalExecutor {
         resolveAgentAndRuntime(ctx);
         detectNlIntent(ctx);
         broadcastPromptStart(ctx);
-        MainLoopRunner.clearAbortRequest(sessionId);
 
         ChatMessage groupShortCircuit = GroupBoundPromptRouter.tryRoute(ctx, mainLoopRunner);
         if (groupShortCircuit != null) {

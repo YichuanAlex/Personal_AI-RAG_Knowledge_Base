@@ -10,6 +10,7 @@ import com.winning.ihs.agentrt.base.model.Session;
 import com.winning.ihs.agentrt.asset.agent.AgentService;
 import com.winning.ihs.agentrt.base.service.MessageService;
 import com.winning.ihs.agentrt.base.store.SessionRowMapper;
+import com.winning.ihs.agentrt.chat.loop.AbortReason;
 import com.winning.ihs.agentrt.chat.service.ChatService;
 import com.winning.ihs.agentrt.asset.agent.AgentInfo;
 import com.winning.ihs.agentrt.core.project.Storage;
@@ -61,7 +62,7 @@ public class HeadlessPromptRunner {
             return future.get(timeoutSec, TimeUnit.SECONDS);
         } catch (TimeoutException e) {
             log.warn("prompt.run timeout todo={} session={} after {}s", ctx.todo().getId(), sessionId, timeoutSec);
-            ChatService.INSTANCE.requestAbort(sessionId);
+            ChatService.INSTANCE.requestAbort(sessionId, AbortReason.JOB_TIMEOUT);
             return JobResult.fail("timeout after " + timeoutSec + "s");
         } catch (ExecutionException e) {
             Throwable cause = e.getCause() != null ? e.getCause() : e;
@@ -69,7 +70,7 @@ public class HeadlessPromptRunner {
             return JobResult.fail(cause.getMessage() != null ? cause.getMessage() : "prompt.run failed");
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            ChatService.INSTANCE.requestAbort(sessionId);
+            ChatService.INSTANCE.requestAbort(sessionId, AbortReason.HEADLESS_INTERRUPTED);
             return JobResult.fail("interrupted");
         } finally {
             runner.shutdownNow();

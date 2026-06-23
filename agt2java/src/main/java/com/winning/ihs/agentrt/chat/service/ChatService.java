@@ -9,6 +9,7 @@ import com.winning.ihs.agentrt.chat.tools.ToolRegistry;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.interact.InteractService;
 import com.winning.ihs.agentrt.chat.group.GroupRouting;
+import com.winning.ihs.agentrt.chat.loop.AbortReason;
 import com.winning.ihs.agentrt.chat.loop.MainLoopRunner;
 import com.winning.ihs.agentrt.chat.loop.PromptStateEntry;
 import org.springframework.stereotype.Component;
@@ -120,7 +121,11 @@ public class ChatService {
     }
 
     public void requestAbort(String sessionId) {
-        mainLoopRunner.requestAbort(sessionId);
+        requestAbort(sessionId, AbortReason.USER_ABORT);
+    }
+
+    public void requestAbort(String sessionId, AbortReason reason) {
+        mainLoopRunner.requestAbort(sessionId, reason);
     }
 
     // ===== prompt 内部入口（委托 PromptInternalExecutor） =====

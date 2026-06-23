@@ -26,7 +26,11 @@ public class MainLoopRunner {
 
     /** 请求中止会话推理 — 委托 AbortControl */
     public void requestAbort(String sessionId) {
-        AbortControl.requestAbort(sessionId, promptStates);
+        requestAbort(sessionId, AbortReason.USER_ABORT);
+    }
+
+    public void requestAbort(String sessionId, AbortReason reason) {
+        AbortControl.requestAbort(sessionId, promptStates, reason);
     }
 
     /** 保持外部 API 兼容：SessionProcessor / ToolCallExecutor / StreamDispatch 等调用 */
@@ -54,12 +58,21 @@ public class MainLoopRunner {
      * 直到获得完整回复或遇到中止/错误时退出。
      */
     public ChatMessage mainLoop(String sessionId, String extraSystemPrompt, ChatMessage pendingUserMsg) {
-        PromptStateEntry stateEntry = acquireMutex(sessionId, pendingUserMsg);
+        PromptStateEntry stateEntry;
+        try {
+            stateEntry = acquireMutex(sessionId, pendingUserMsg);
+        } catch (AbortedException e) {
+            log.info("MainLoop skipped queued prompt for session {} (abort_reason={})",
+                    sessionId, AbortControl.reasonCode(sessionId));
+            return null;
+        }
+        // 持锁后再清除中止标记，避免新 prompt 在路由/抢占阶段过早 clear，抹掉仍在跑的 MainLoop 的 abort
+        AbortControl.clearAbortRequest(sessionId);
         stateEntry.depth = SessionHierarchy.INSTANCE.getDepth(sessionId);
         boolean errored = false;
         try {
             if (AbortControl.isAbortRequested(sessionId)) {
-                log.info("MainLoop abort already requested before work, exiting for session {}", sessionId);
+                AbortControl.logAbort(sessionId, "main_loop_pre_work");
                 return null;
             }
             if (pendingUserMsg != null) {
@@ -70,7 +83,7 @@ public class MainLoopRunner {
             int step = 0;
             while (true) {
                 if (AbortControl.isAbortRequested(sessionId)) {
-                    log.info("MainLoop abort flag set, exiting for session {}", sessionId);
+                    AbortControl.logAbort(sessionId, "main_loop_step");
                     break;
                 }
                 SessionStateTracker.INSTANCE.start(sessionId);
@@ -106,26 +119,44 @@ public class MainLoopRunner {
 
     // ================== 互斥锁管理 ==================
 
-    /** 获取会话互斥锁，非空闲则排队等待 */
+    /** 获取会话互斥锁，非空闲则排队等待；排队期间若 abort 则跳过本次 prompt */
     private PromptStateEntry acquireMutex(String sessionId, ChatMessage pendingUserMsg) {
         PromptStateEntry stateEntry = promptStates.computeIfAbsent(sessionId, k ->
                 new PromptStateEntry(new AtomicBoolean(false)));
-        if (!stateEntry.busy.compareAndSet(false, true)) {
-            int queueTimeoutMs = com.winning.ihs.agentrt.core.config.AgentRTProp.INSTANCE.getStability().getQueueTimeout();
-            log.info("Session {} is busy, queueing for {}ms{}", sessionId, queueTimeoutMs,
-                    pendingUserMsg != null ? " (with pending synthetic user message)" : "");
-            try {
-                synchronized (stateEntry) {
-                    stateEntry.wait(queueTimeoutMs);
+        if (stateEntry.busy.compareAndSet(false, true)) {
+            return stateEntry;
+        }
+
+        int queueTimeoutMs = com.winning.ihs.agentrt.core.config.AgentRTProp.INSTANCE.getStability().getQueueTimeout();
+        log.info("Session {} is busy, queueing for {}ms{}", sessionId, queueTimeoutMs,
+                pendingUserMsg != null ? " (with pending synthetic user message)" : "");
+        long deadline = System.currentTimeMillis() + queueTimeoutMs;
+        try {
+            while (!stateEntry.busy.compareAndSet(false, true)) {
+                if (AbortControl.isAbortRequested(sessionId)) {
+                    AbortControl.logAbort(sessionId, "mutex_queue");
+                    throw new AbortedException(sessionId);
                 }
-                if (!stateEntry.busy.compareAndSet(false, true)) {
+                long remaining = deadline - System.currentTimeMillis();
+                if (remaining <= 0) {
                     log.warn("Session {} still busy after queue timeout", sessionId);
                     throw new IllegalStateException("Session " + sessionId + " is busy (queue timeout)");
                 }
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                throw new IllegalStateException("Session " + sessionId + " queue interrupted");
+                synchronized (stateEntry) {
+                    stateEntry.wait(remaining);
+                }
             }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException("Session " + sessionId + " queue interrupted");
+        }
+        if (AbortControl.isAbortRequested(sessionId)) {
+            stateEntry.busy.set(false);
+            synchronized (stateEntry) {
+                stateEntry.notifyAll();
+            }
+            AbortControl.logAbort(sessionId, "mutex_acquire");
+            throw new AbortedException(sessionId);
         }
         return stateEntry;
     }

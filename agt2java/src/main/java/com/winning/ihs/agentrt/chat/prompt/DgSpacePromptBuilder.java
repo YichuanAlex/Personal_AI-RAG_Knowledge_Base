@@ -6,7 +6,7 @@ import com.winning.ihs.agentrt.asset.space.WorkspaceRef;
 
 import java.util.List;
 
-/** 数字空间 {@code <dgspace>} 块。 */
+/** 数字空间 {@code <dgspace>} 块 — 与 {@link EnvPromptBuilder} 合并为同一顶层段。 */
 final class DgSpacePromptBuilder extends AbsSysPromptBuilder {
 
     static final DgSpacePromptBuilder INSTANCE = new DgSpacePromptBuilder();

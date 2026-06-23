@@ -6,10 +6,11 @@ import com.winning.ihs.agentrt.core.project.Instance;
 
 import java.util.Date;
 
-/** 运行时环境块 {@code <env>}。 */
+/** 运行时环境与数字空间 — 独立顶层段（{@code <env>} + {@code <dgspace>}）。 */
 final class EnvPromptBuilder extends AbsSysPromptBuilder {
 
     static final EnvPromptBuilder INSTANCE = new EnvPromptBuilder();
+    static final EnvBlockBuilder BLOCK = new EnvBlockBuilder();
 
     private EnvPromptBuilder() {
         super("env");
@@ -17,18 +18,33 @@ final class EnvPromptBuilder extends AbsSysPromptBuilder {
 
     @Override
     public String build(SysPromptContext ctx) {
-        String modelId = ctx.modelId() != null ? ctx.modelId() : "unknown";
-        StringBuilder sb = new StringBuilder("\n\n<env>\n");
-        sb.append("  model: ").append(modelId).append("\n");
-        sb.append("  cwd: ").append(resolveCwd()).append("\n");
-        sb.append("  platform: ").append(System.getProperty("os.name").toLowerCase()).append("\n");
-        sb.append("  date: ").append(new Date()).append("\n");
-        sb.append("</env>");
-        return sb.toString();
+        return joinSegments(SysPromptRegistry.ENV, ctx);
     }
 
     static String buildEnvBlock(String modelId) {
-        return INSTANCE.buildOrEmpty(new SysPromptContext(null, modelId, null, null));
+        return BLOCK.buildOrEmpty(new SysPromptContext(null, modelId, null, null));
+    }
+
+    /** {@code <env>} 块 — 与 {@link DgSpacePromptBuilder} 合并为同一顶层段。 */
+    static final class EnvBlockBuilder extends AbsSysPromptBuilder {
+
+        static final EnvBlockBuilder INSTANCE = new EnvBlockBuilder();
+
+        private EnvBlockBuilder() {
+            super("env-block");
+        }
+
+        @Override
+        public String build(SysPromptContext ctx) {
+            String modelId = ctx.modelId() != null ? ctx.modelId() : "unknown";
+            StringBuilder sb = new StringBuilder("\n\n<env>\n");
+            sb.append("  model: ").append(modelId).append("\n");
+            sb.append("  cwd: ").append(resolveCwd()).append("\n");
+            sb.append("  platform: ").append(System.getProperty("os.name").toLowerCase()).append("\n");
+            sb.append("  date: ").append(new Date()).append("\n");
+            sb.append("</env>");
+            return sb.toString();
+        }
     }
 
     /**

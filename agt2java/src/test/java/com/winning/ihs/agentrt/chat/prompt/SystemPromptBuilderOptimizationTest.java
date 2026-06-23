@@ -53,7 +53,7 @@ class SystemPromptBuilderOptimizationTest {
         assertThat(segments).hasSizeGreaterThanOrEqualTo(2);
 
         String identity = segments.get(0);
-        String context = segments.get(1);
+        String context = segments.stream().filter(s -> s.contains("<agent-identity>")).findFirst().orElse("");
         String providerSnippet = ProviderPromptBuilder.provider("unknown-model").get(0);
 
         int identityCount = countOccurrences(identity, providerSnippet);
