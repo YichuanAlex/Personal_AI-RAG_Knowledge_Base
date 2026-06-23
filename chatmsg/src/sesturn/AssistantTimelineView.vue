@@ -125,6 +125,16 @@
         :visible-count="visibleItems.length"
         :heading="thinkingHeading"
       />
+      <div
+        v-if="inlinePhaseSummaryLine"
+        data-slot="session-turn-phase-summary"
+        :data-shimmer="inlinePhaseSummaryShimmer ? '' : undefined"
+        :title="inlinePhaseSummaryLine"
+      >
+        <span data-slot="session-turn-phase-summary-main">{{ t("ui.sessionTurn.process.title") }}</span>
+        <span data-slot="session-turn-phase-summary-sep" aria-hidden="true">·</span>
+        <span data-slot="session-turn-phase-summary-detail">{{ inlinePhaseSummaryLine }}</span>
+      </div>
       <TimelineEntryRenderer
         v-for="(entry, idx) in inlineDisplayEntries"
         :key="entry.key"
@@ -1069,6 +1079,24 @@ const turnDurationAriaLabel = computed(() => {
 
 const showTurnResponseFooter = computed(
   () => turnDurationAriaLabel.value.length > 0 || showTurnActionsSlot.value,
+)
+
+/** 完整平铺：与精简视口顶栏同源的分阶段耗时摘要 */
+const inlinePhaseSummaryLine = computed(() => {
+  if (isViewportMode.value) return undefined
+  const line = buildProcessCollapsedSummary(flatItems.value, props.assistantMessages, t, {
+    userMessageCreated: resolvedUserMessageCreated.value,
+    useNowIfIncomplete: turnStillStreaming.value || props.working,
+    tick: durationTick.value,
+    compactPhase: sessionCompactPhase.value,
+    allPartsByMessage: data.store.part,
+  })
+  if (isProcessSummaryEmptyLine(line, t)) return undefined
+  return line
+})
+
+const inlinePhaseSummaryShimmer = computed(
+  () => (turnStillStreaming.value || props.working) && !processSettled.value,
 )
 
 watch(
