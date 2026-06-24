@@ -124,7 +124,8 @@ export function useSessionSSE(options: UseSessionSSEOptions) {
     const activeSessionId = getActiveSessionId()
     syncPromptRoundFromStore(activeSessionId)
 
-    let internalIdleNeeded = false
+    let latestSessionStatus: "busy" | "idle" | undefined
+    let forceIdleSignal = false
 
     for (const entry of queue) {
       if (!entry) continue
@@ -181,15 +182,19 @@ export function useSessionSSE(options: UseSessionSSEOptions) {
       if (entry.payload.type === "session.status") {
         const status = entry.payload.properties?.status
         const eventSid = entry.payload.properties?.sessionID
+        if (
+          activeSessionId &&
+          eventSid === activeSessionId &&
+          (status?.type === "busy" || status?.type === "idle")
+        ) {
+          latestSessionStatus = status.type
+        }
         if (status?.type === "busy" && activeSessionId && eventSid === activeSessionId) {
           if (!promptRoundActive) {
             promptRoundActive = true
             promptStartNotified = false
           }
           tryFirePromptStart(activeSessionId)
-        }
-        if (status?.type === "idle" && activeSessionId && eventSid === activeSessionId) {
-          internalIdleNeeded = true
         }
       }
 
@@ -208,7 +213,7 @@ export function useSessionSSE(options: UseSessionSSEOptions) {
       if (entry.payload.type === "prompt_error") {
         const eventSid = entry.payload.properties?.sessionID
         if (activeSessionId && eventSid === activeSessionId) {
-          internalIdleNeeded = true
+          forceIdleSignal = true
           options.onPromptError?.(entry.payload.properties?.error ?? "Prompt failed")
         }
       }
@@ -216,12 +221,21 @@ export function useSessionSSE(options: UseSessionSSEOptions) {
       if (entry.payload.type === "prompt.complete") {
         const eventSid = entry.payload.properties?.sessionID
         if (activeSessionId && eventSid === activeSessionId) {
-          internalIdleNeeded = true
+          forceIdleSignal = true
         }
       }
     }
 
-    if (internalIdleNeeded && activeSessionId) {
+    const shouldGoIdle =
+      activeSessionId &&
+      latestSessionStatus !== "busy" &&
+      (latestSessionStatus === "idle" || forceIdleSignal)
+
+    if (latestSessionStatus === "busy" && activeSessionId) {
+      options.promptSubmitHandler?.onSessionBusy()
+    }
+
+    if (shouldGoIdle && activeSessionId) {
       options.promptSubmitHandler?.onSessionIdle()
       if (!tryFirePromptStop(activeSessionId)) {
         options.onPromptStop?.({ sessionId: activeSessionId, reason: "rehydrate" })

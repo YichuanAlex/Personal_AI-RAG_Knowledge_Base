@@ -18,6 +18,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -244,12 +245,34 @@ public class BatchTool extends OtherTool {
         }
         for (int index : indices) {
             if (results.get(index) == null) {
-                results.set(index, Map.of(
-                        "tool", calls.get(index).tool,
-                        "error", "Call timed out or failed",
-                        "status", "error"));
+                results.set(index, batchResult(
+                        calls.get(index).tool,
+                        "error",
+                        null,
+                        "Call timed out or failed",
+                        60_000L));
             }
         }
+    }
+
+    private static Map<String, Object> batchResult(
+            String tool,
+            String status,
+            Object result,
+            String error,
+            long durationMs) {
+        Map<String, Object> row = new LinkedHashMap<>();
+        row.put("tool", tool);
+        row.put("status", status);
+        if (error != null && !error.isBlank()) {
+            row.put("error", error);
+        } else {
+            row.put("result", result != null ? result : "");
+        }
+        if (durationMs >= 0) {
+            row.put("durationMs", durationMs);
+        }
+        return row;
     }
 
     private Map<String, Object> runWithWorkerContext(WorkerContext workerContext, Callable<Map<String, Object>> action) {
@@ -257,7 +280,7 @@ public class BatchTool extends OtherTool {
         try {
             return action.call();
         } catch (Exception e) {
-            return Map.of("error", "Call failed: " + e.getMessage(), "status", "error");
+            return Map.of("error", "Call failed: " + e.getMessage(), "status", "error", "durationMs", 0L);
         } finally {
             workerContext.clear();
         }
@@ -283,25 +306,32 @@ public class BatchTool extends OtherTool {
     }
 
     private Map<String, Object> executeSingleCall(BatchInputParser.BatchCall call, List<ToolCallback> callbacks) {
+        long startedAt = System.currentTimeMillis();
         try {
             String canonicalTool = BatchPathGuard.canonicalToolName(call.tool);
             String guardError = validateToolAllowed(canonicalTool);
             if (guardError != null) {
-                return Map.of("tool", call.tool, "error", guardError, "status", "error");
+                return batchResult(call.tool, "error", null, guardError, elapsedMs(startedAt));
             }
             ToolCallback matching = callbacks.stream()
                     .filter(cb -> cb.getToolDefinition().name().equals(canonicalTool)).findFirst().orElse(null);
             if (matching != null) {
                 String argsJson = toJson(call.parameters);
                 String result = matching.call(argsJson);
-                return Map.of("tool", call.tool, "result", result != null ? result : "", "status", "success");
+                return batchResult(call.tool, "success", result != null ? result : "", null, elapsedMs(startedAt));
             }
             Object toolResult = invokeToolByName(canonicalTool, toJson(call.parameters));
-            if (toolResult != null) return Map.of("tool", call.tool, "result", toolResult.toString(), "status", "success");
-            return Map.of("tool", call.tool, "error", "Tool not found: " + call.tool, "status", "error");
+            if (toolResult != null) {
+                return batchResult(call.tool, "success", toolResult.toString(), null, elapsedMs(startedAt));
+            }
+            return batchResult(call.tool, "error", null, "Tool not found: " + call.tool, elapsedMs(startedAt));
         } catch (Exception e) {
-            return Map.of("tool", call.tool, "error", e.getMessage(), "status", "error");
+            return batchResult(call.tool, "error", null, e.getMessage(), elapsedMs(startedAt));
         }
+    }
+
+    private static long elapsedMs(long startedAt) {
+        return Math.max(0L, System.currentTimeMillis() - startedAt);
     }
 
     private String validateToolAllowed(String toolName) {

@@ -98,6 +98,12 @@ export class PromptSubmitHandler {
     this.clearWatchdog()
   }
 
+  /** SSE 收到会话 busy 时恢复发送中态（handoff / 迟到 busy 修正误 idle） */
+  onSessionBusy(): void {
+    if (this.aborting.value || this.shouldSuppressSessionBusy()) return
+    this.sending.value = true
+  }
+
   /**
    * 提交任意 `parts`（须与后端 `prompt_async` schema 一致）。
    * 成功发起请求后调用 `onSuccessClearPending`；失败时回滚乐观消息并 `onFailureRestore`。

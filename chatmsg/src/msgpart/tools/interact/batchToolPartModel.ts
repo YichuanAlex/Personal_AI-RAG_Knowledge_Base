@@ -11,6 +11,8 @@ export type BatchResult = {
   status?: string
   result?: unknown
   error?: unknown
+  durationMs?: number
+  duration_ms?: number
 }
 
 export type BatchItem = {
@@ -19,6 +21,7 @@ export type BatchItem = {
   status: "completed" | "error" | "running"
   input: Record<string, any>
   output: string
+  durationSeconds?: number
 }
 
 export function safeParseJson(value: unknown): any {
@@ -57,6 +60,13 @@ export function normalizeStatus(raw: unknown): "completed" | "error" | "running"
   if (text === "success" || text === "completed") return "completed"
   if (text === "running" || text === "pending") return "running"
   return "error"
+}
+
+export function resolveDurationSecondsFromResult(result: BatchResult): number | undefined {
+  const raw = result.durationMs ?? result.duration_ms
+  const ms = typeof raw === "number" ? raw : typeof raw === "string" && /^\d+$/.test(raw.trim()) ? Number(raw) : NaN
+  if (!Number.isFinite(ms) || ms <= 0) return undefined
+  return Math.max(1, Math.ceil(ms / 1000))
 }
 
 export function toDisplayOutput(rawResult: unknown, rawError: unknown): string {
@@ -105,6 +115,7 @@ export function buildBatchItems(
       input: normalizeCallInput(call),
       status,
       output: toDisplayOutput(result.result, result.error),
+      durationSeconds: resolveDurationSecondsFromResult(result),
     })
   }
   return built

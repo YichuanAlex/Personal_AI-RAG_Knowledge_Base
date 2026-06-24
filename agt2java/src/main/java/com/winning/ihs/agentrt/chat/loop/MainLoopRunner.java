@@ -130,6 +130,7 @@ public class MainLoopRunner {
         int queueTimeoutMs = com.winning.ihs.agentrt.core.config.AgentRTProp.INSTANCE.getStability().getQueueTimeout();
         log.info("Session {} is busy, queueing for {}ms{}", sessionId, queueTimeoutMs,
                 pendingUserMsg != null ? " (with pending synthetic user message)" : "");
+        stateEntry.queueWaiters.incrementAndGet();
         long deadline = System.currentTimeMillis() + queueTimeoutMs;
         try {
             while (!stateEntry.busy.compareAndSet(false, true)) {
@@ -149,6 +150,8 @@ public class MainLoopRunner {
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             throw new IllegalStateException("Session " + sessionId + " queue interrupted");
+        } finally {
+            stateEntry.queueWaiters.decrementAndGet();
         }
         if (AbortControl.isAbortRequested(sessionId)) {
             stateEntry.busy.set(false);
@@ -163,9 +166,15 @@ public class MainLoopRunner {
 
     /** 释放互斥锁并触发后处理事件 */
     private void releaseMutex(String sessionId, PromptStateEntry stateEntry, boolean errored) {
+        boolean handoff;
         stateEntry.busy.set(false);
         synchronized (stateEntry) {
+            handoff = stateEntry.queueWaiters.get() > 0;
             stateEntry.notifyAll();
+        }
+        if (handoff) {
+            log.debug("Session {} mutex handoff to queued worker — defer idle/session.end", sessionId);
+            return;
         }
         SessionStateTracker.INSTANCE.finish(sessionId);
         // 保留 promptStates 条目：释放后若 remove，并发 synthetic-user 会 computeIfAbsent 出新条目，

@@ -5,6 +5,7 @@
     :default-open="props.defaultOpen"
     :force-open="props.forceOpen"
     :locked="props.locked"
+    :duration-seconds="props.durationSeconds"
     :trigger="batchTrigger"
   >
     <div v-if="items.length" class="space-y-1">
@@ -73,6 +74,7 @@ function buildChildProps(item: BatchItem): ToolProps {
     defaultOpen: item.status !== "completed",
     forceOpen: props.forceOpen,
     locked: false,
+    durationSeconds: item.durationSeconds,
   }
 }
 </script>
