@@ -124,7 +124,7 @@
         v-if="inlinePhaseSummaryVisible"
         data-slot="session-turn-phase-summary"
         :data-shimmer="inlinePhaseSummary.shimmer ? '' : undefined"
-        :title="inlinePhaseSummary.line"
+        :title="inlinePhaseSummaryTooltip"
       >
         <span data-slot="session-turn-phase-summary-main">{{ t("ui.sessionTurn.process.title") }}</span>
         <span
@@ -227,7 +227,7 @@ import TurnProcessViewport from "./TurnProcessViewport.vue"
 import ThinkingShimmerView from "./ThinkingShimmerView.vue"
 import { todosFromTodowritePart, isBatchExecutionActive, isTodoTransitionProgressActive, shouldShowTodosToolInTimeline, shouldShowTodosToolPart, isPlanTodowritePart } from "../session/sessionTodoUiState"
 import { PartUtils, type ContextToolPart } from "./PartUtils"
-import { buildProcessCollapsedSummary, computeTurnTotalWallClockSeconds, formatTurnDurationSeconds, isProcessSummaryEmptyLine, resolveInlinePhaseSummary } from "./turnActivitySummary"
+import { appendProcessSummaryHint, buildProcessCollapsedSummary, computeTurnTotalWallClockSeconds, formatTurnDurationSeconds, isProcessSummaryEmptyLine, resolveInlinePhaseSummary } from "./turnActivitySummary"
 import { resolveMessageEpochMs, coerceEpochMs, computePartWallClockSeconds } from "./turnTimeUtils"
 import { buildProcessFlatDisplayEntries } from "./turnActivityBand"
 import {
@@ -410,12 +410,8 @@ const assistantTurnComplete = computed(() => {
 
 const lastAssistantMessageFinish = computed(() => props.assistantMessages.at(-1)?.finish)
 
-/** 用时文案：assistant 已 completed 或 turn 已 end-turn 时用「本轮用时」，否则流式中用「已用时」 */
-const turnDurationSettled = computed(() => {
-  if (assistantTurnComplete.value) return true
-  const finish = lastAssistantMessageFinish.value
-  return finish === "end-turn" || finish === "aborted"
-})
+/** 用时文案：整轮 end-turn/aborted 后用「本轮用时」；多 step 中间态虽有 completed 仍视为流式 */
+const turnDurationSettled = computed(() => !turnStillStreaming.value)
 
 /** step 边界解析用 store 追加序，避免 step-start/finish 无时间戳被排乱 */
 const stepResolutionItems = computed(() => {
@@ -1101,6 +1097,10 @@ const inlinePhaseSummary = computed(() => {
 
 const inlinePhaseSummaryVisible = computed(
   () => !isViewportMode.value && Boolean(inlinePhaseSummary.value.line),
+)
+
+const inlinePhaseSummaryTooltip = computed(() =>
+  appendProcessSummaryHint(inlinePhaseSummary.value.line, t),
 )
 
 watch(

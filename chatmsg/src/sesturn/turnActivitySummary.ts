@@ -1,7 +1,6 @@
 import type { AssistantMessage, Part as PartType, ReasoningPart, ToolPart } from "../shared/sdk/client"
 import type { SessionCompactPhase } from "../session/SessionDataContext"
 import {
-  computePartWallClockSeconds,
   resolveTurnEndMs,
   resolveTurnStartMs,
   coerceEpochMs,
@@ -262,6 +261,21 @@ export function buildTurnActivityStatSegments(
   return segments
 }
 
+/** 摘要行是否包含总耗时片段（用于悬停说明） */
+export function summaryLineHasElapsedWallClock(line: string | undefined): boolean {
+  if (!line?.trim()) return false
+  return /(?:总)?耗时\s+\d+\s*秒/.test(line)
+}
+
+export function appendProcessSummaryHint(
+  line: string | undefined,
+  t: StatTranslate,
+): string | undefined {
+  if (!line?.trim()) return undefined
+  if (!summaryLineHasElapsedWallClock(line)) return line
+  return `${line}\n${t("ui.sessionTurn.process.elapsedHint")}`
+}
+
 export function formatTurnDurationSeconds(totalSeconds: number): string {
   if (totalSeconds < 60) return `${totalSeconds} 秒`
   const minutes = Math.floor(totalSeconds / 60)
@@ -335,14 +349,10 @@ export function buildProcessCollapsedSummary(
   const stats = computeTurnActivityStats(items, messages)
   const segments: string[] = []
 
-  // 耗时 = 整轮墙钟（用户发问 → 助手完成），含等待首包；分阶段指标为分解项，勿简单相加
-  const turnWallSeconds = computeTurnTotalWallClockSeconds(options?.userMessageCreated, messages, {
+  // 总耗时 = 整轮墙钟（用户发问 → 助手完成/此刻），含首帧等待与步骤间隔；分项为分类累计，勿相加
+  const elapsedSeconds = computeTurnTotalWallClockSeconds(options?.userMessageCreated, messages, {
     useNowIfIncomplete: options?.useNowIfIncomplete,
   })
-  const partSpanSeconds = computePartWallClockSeconds(items, {
-    useNowIfIncomplete: options?.useNowIfIncomplete,
-  })
-  let elapsedSeconds = Math.max(turnWallSeconds, partSpanSeconds, stats.processSeconds)
 
   const phaseStats = computeTurnPhaseStats(items, messages, {
     userMessageCreated: options?.userMessageCreated,

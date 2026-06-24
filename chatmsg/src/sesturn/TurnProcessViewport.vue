@@ -38,7 +38,7 @@
             <span
               data-slot="turn-process-panel-header-sub"
               :data-shimmer="showHeaderSubtitleShimmer ? '' : undefined"
-              :title="headerDisplaySubtitle"
+              :title="headerSubtitleTooltip"
             >{{ headerDisplaySubtitle }}</span>
           </template>
         </span>
@@ -79,6 +79,7 @@ import { useLanguage } from "../runtime/i18n/LanguageContext"
 import { ProgrammaticScrollMark } from "../shared/scroll/ProgrammaticScrollMark"
 import Icon from "../widget/icon/Icon.vue"
 import {
+  appendProcessSummaryHint,
   buildProcessCollapsedSummary,
   isProcessSummaryEmptyLine,
   resolveCollapsedProcessSummary,
@@ -295,8 +296,12 @@ const showHeaderSubtitleShimmer = computed(() => Boolean(props.showHeaderSubtitl
 
 const collapsedSummaryTitle = computed(() => {
   if (!isCollapsed.value) return undefined
-  return headerSummaryLine.value
+  return appendProcessSummaryHint(headerSummaryLine.value, t)
 })
+
+const headerSubtitleTooltip = computed(() =>
+  appendProcessSummaryHint(headerDisplaySubtitle.value, t),
+)
 
 const headerAriaLabel = computed(() =>
   isCollapsed.value ? expandLabel.value : collapseLabel.value,

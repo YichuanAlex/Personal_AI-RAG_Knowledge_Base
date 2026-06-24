@@ -110,6 +110,15 @@ export function computePartWallClockSeconds(
   return Math.max(1, Math.ceil((maxEnd - minStart) / 1000))
 }
 
+/** 整轮墙钟是否已落定（end-turn / aborted 且已有 completed） */
+export function isTurnWallClockSettled(assistantMessages: AssistantMessage[]): boolean {
+  const last = assistantMessages.at(-1)
+  if (!last) return false
+  const finish = last.finish
+  if (finish !== "end-turn" && finish !== "aborted") return false
+  return typeof resolveMessageCompletedMs(last) === "number"
+}
+
 export function resolveTurnStartMs(
   userMessageCreated: unknown,
   assistantMessages: AssistantMessage[],
@@ -152,6 +161,11 @@ export function resolveTurnEndMs(
       maxEnd = Math.max(maxEnd, created)
       sawEnd = true
     }
+  }
+
+  // 多 step 循环：step-finish 会先写 completed（finish=tool-calls），墙钟应继续走到 now
+  if (sawEnd && options?.useNowIfIncomplete && !isTurnWallClockSettled(assistantMessages)) {
+    maxEnd = Math.max(maxEnd, nowMs)
   }
 
   if (sawEnd) return maxEnd

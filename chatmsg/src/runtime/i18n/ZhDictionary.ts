@@ -115,7 +115,9 @@ export class ZhDictionary {
 
     // ─── 路线 1：reasoning 折叠摘要 ───
     "ui.sessionTurn.reasoning.thoughtFor": "已思考 {{seconds}} 秒",
-    "ui.sessionTurn.process.elapsedFor": "耗时 {{seconds}} 秒",
+    "ui.sessionTurn.process.elapsedFor": "总耗时 {{seconds}} 秒",
+    "ui.sessionTurn.process.elapsedHint":
+      "自发问起的墙钟时间，含首帧等待与步骤间隔；与各分项之和无直接关系",
     "ui.sessionTurn.process.ttftFor": "首帧 {{seconds}} 秒",
     "ui.sessionTurn.process.compactFor": "压缩 {{seconds}} 秒",
     "ui.sessionTurn.process.toolsFor": "工具 {{seconds}} 秒",
