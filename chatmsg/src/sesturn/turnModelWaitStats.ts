@@ -1,4 +1,5 @@
 import type { AssistantMessage, Part as PartType, ReasoningPart, TextPart } from "../shared/sdk/client"
+import type { UiI18nKey, UiI18nParams } from "../shared/types/i18n"
 import { coerceEpochMs } from "./turnTimeUtils"
 import { isToolPartInProgress } from "./turnProcessCollapse"
 import { isActiveReasoningPart } from "./turnProcessReasoning"
@@ -333,7 +334,7 @@ export function isAwaitingModelResponse(
 
 export function formatModelWaitFooterLine(
   stats: ModelWaitStats,
-  t: (key: string, params?: Record<string, string | number>) => string,
+  t: (key: UiI18nKey, params?: UiI18nParams) => string,
 ): string | undefined {
   const { waitsSeconds, totalSeconds } = stats
   if (waitsSeconds.length === 0 || totalSeconds <= 0) return undefined

@@ -163,7 +163,7 @@ watch(
 )
 
 const lang = useLanguage()
-const t = (k: string, params?: Record<string, string | number>) => lang.t(k, params)
+const t = lang.t
 
 const userOverride = ref<ProcessPanelUserOverride>(null)
 const autoExpandedPref = ref(false)

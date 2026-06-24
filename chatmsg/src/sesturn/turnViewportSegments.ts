@@ -198,7 +198,7 @@ export function processSegmentPlanHandoffSettled(
   let planExitIdx = -1
   for (let i = 0; i < seg.groups.length; i++) {
     const g = seg.groups[i]
-    if (isPlanExitGroupEntry(g) && (g.part as ToolPart).state?.status === "completed") {
+    if (g.kind === "part" && isPlanExitGroupEntry(g) && (g.part as ToolPart).state?.status === "completed") {
       planExitIdx = i
     }
   }

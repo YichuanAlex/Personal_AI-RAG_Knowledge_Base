@@ -70,7 +70,7 @@ const props = withDefaults(
 )
 
 const lang = useLanguage()
-const t = (k: string, params?: Record<string, string | number>) => lang.t(k, params)
+const t = lang.t
 
 const expanded = ref(false)
 

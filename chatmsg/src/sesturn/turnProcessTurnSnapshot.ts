@@ -1,5 +1,5 @@
 import { reactive } from "vue"
-import type { AssistantMessage, Part as PartType } from "../shared/sdk/client"
+import type { AssistantMessage, Part as PartType, ReasoningPart } from "../shared/sdk/client"
 import type { UiI18nKey, UiI18nParams } from "../shared/types/i18n"
 import {
   buildProcessCollapsedSummary,
@@ -8,6 +8,7 @@ import {
   hasTurnActivityProcess,
   isProcessSummaryEmptyLine,
   UI_HEADER_PROCESS_SUMMARY_OPTIONS,
+  type TurnActivityStats,
 } from "./turnActivitySummary"
 import { isDurableProcessPart, type TimelineFlatItem } from "./turnProcessArchive"
 import type { ViewportTimelineSegment } from "./turnViewportSegments"
@@ -103,8 +104,18 @@ export function flatItemsWithSnapshotFallback(
   const flatForCapture = allFlatItems ?? live
   if (!snap && !shouldCaptureTurnProcessSnapshot(flatForCapture, assistantMessages)) return live
 
-  const stats = snap
-    ? { reasoningSeconds: snap.reasoningSeconds, processSeconds: snap.processSeconds }
+  const stats: TurnActivityStats = snap
+    ? {
+        planSteps: 0,
+        filesRead: 0,
+        filesCreated: 0,
+        filesEdited: 0,
+        commandsRun: 0,
+        skillCalls: 0,
+        questionsAnswered: 0,
+        reasoningSeconds: snap.reasoningSeconds,
+        processSeconds: snap.processSeconds,
+      }
     : computeTurnActivityStats(flatForCapture, assistantMessages)
   if (!snap && !hasTurnActivityProcess(stats)) return live
 
@@ -121,9 +132,11 @@ export function flatItemsWithSnapshotFallback(
         : stats.reasoningSeconds) * 1000,
   )
 
-  const placeholder: PartType = {
+  const placeholder: ReasoningPart = {
     id: snap?.partIds[0] ?? `snapshot:${userMessageId}`,
     type: "reasoning",
+    sessionID: msg.sessionID,
+    messageID: msg.id,
     text: "",
     time: {
       start: 0,

@@ -1,5 +1,6 @@
 import type { AssistantMessage, Part as PartType, ReasoningPart, TextPart } from "../shared/sdk/client"
 import type { SessionCompactPhase } from "../session/SessionDataContext"
+import type { UiI18nKey, UiI18nParams } from "../shared/types/i18n"
 import { coerceEpochMs, computePartWallClockSeconds, resolveMessageCompletedMs } from "./turnTimeUtils"
 import { isAwaitingModelResponse } from "./turnModelWaitStats"
 
@@ -236,7 +237,7 @@ export function computeTurnPhaseStats(
 
 export function buildPhaseStatSegments(
   stats: TurnPhaseStats,
-  t: (key: string, params?: Record<string, string | number>) => string,
+  t: (key: UiI18nKey, params?: UiI18nParams) => string,
   options?: { includeCompact?: boolean; includeText?: boolean },
 ): string[] {
   const segments: string[] = []
@@ -291,7 +292,7 @@ export { isAwaitingModelResponse } from "./turnModelWaitStats"
 export function resolveAwaitingFirstFrameSubtitle(
   items: FlatItem[],
   messages: AssistantMessage[],
-  t: (key: string, params?: Record<string, string | number>) => string,
+  t: (key: UiI18nKey, params?: UiI18nParams) => string,
   options?: AwaitingFirstFrameOptions,
 ): string | undefined {
   if (!options?.working) return undefined

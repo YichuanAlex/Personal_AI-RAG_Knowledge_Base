@@ -105,6 +105,7 @@ import { shouldShowTodosToolPart, isBatchExecutionActive } from "../../session/s
 import type { ToolPart } from "../../shared/sdk"
 import GenericTool from "../tools/shared/GenericTool.vue"
 import Icon from "../../widget/icon/Icon.vue"
+import type { UiI18nKey, UiI18nParams } from "../../shared/types/i18n"
 import { useLanguage } from "../../runtime/i18n/LanguageContext"
 import { ToolRegistry } from "../registry/ToolRegistry"
 import ProcessToolErrorTip from "../../sesturn/ProcessToolErrorTip.vue"
@@ -119,7 +120,7 @@ const props = defineProps<MessagePartProps>()
 const data = SessionDataContext.use()
 const processPartErrors = injectProcessPartErrors()
 const lang = useLanguage()
-const t = (k: string, params?: Record<string, string | number>) => lang.t(k, params)
+const t = (k: UiI18nKey, params?: UiI18nParams) => lang.t(k, params)
 
 // Use a getter to preserve Vue reactivity for props.part
 const getPart = () => props.part as ToolPart

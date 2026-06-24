@@ -34,3 +34,6 @@ export type TimelineDisplayEntry =
       /** 前有不可见的结构边界（如隐藏的 transition）时禁止与下一 band 合并 */
       sealed?: boolean
     }
+
+/** 平铺过程区条目（仅 group，无 activity-band） */
+export type TimelineGroupDisplayEntry = Extract<TimelineDisplayEntry, { kind: "group" }>

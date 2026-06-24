@@ -3,6 +3,7 @@ import { isCookieRestAuthMode } from "./AgentrtHttp"
 import {
   fetchSessionRestAuth,
   fetchWorkspaceRestAuth,
+  postRestAuthContext,
   postRestAuthInject,
   syncWorkspaceRestToSession,
   type RestAuthResult,

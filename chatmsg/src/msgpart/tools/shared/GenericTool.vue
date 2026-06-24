@@ -31,6 +31,7 @@ const props = withDefaults(
     /** 与 ToolPartDisplay 注入一致：running / completed / error */
     status?: string
     errorMessage?: string
+    output?: string
     hideDetails?: boolean
     forceOpen?: boolean
     locked?: boolean

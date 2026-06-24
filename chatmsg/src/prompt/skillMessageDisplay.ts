@@ -84,7 +84,7 @@ function skillSegmentsFromNames(names: string[], body?: string): SkillMessageSeg
 export function splitSkillMessageTokens<T extends { text: string; type?: string }>(
   segments: T[],
 ): Array<{ text: string; type?: T["type"] | "skill" }> {
-  return segments.flatMap((seg) => {
+  return segments.flatMap((seg): Array<{ text: string; type?: T["type"] | "skill" }> => {
     if (seg.type) return [seg]
     const t = seg.text
     if (!t) return [{ text: t }]

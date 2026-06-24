@@ -8,17 +8,18 @@ import { ZhDictionary } from "../runtime/i18n/ZhDictionary"
 import type { LanguageShape } from "../runtime/i18n/LanguageContext"
 import { createPlaceholderGlobalSyncApi } from "../runtime/sync/GlobalSyncContext"
 import type { SessionDataContextProviderProps } from "../session/SessionDataContext"
+import type { UiI18nParams } from "../shared/types/i18n"
 
 export type DataStore = SessionDataContextProviderProps["data"]
 
 /** i18n 翻译函数签名 */
-export type TranslateFn = (key: string, params?: Record<string, string | number>) => string
+export type TranslateFn = (key: string, params?: UiI18nParams) => string
 
 /** 默认 i18n：先查用户 dict，再查 ZhDictionary，最后 fallback 到 key */
 export function createEmbeddedI18n(
   userDict?: Record<string, string>,
 ): TranslateFn & { locale: () => string } {
-  const t = (key: string, p?: Record<string, string | number>): string => {
+  const t = (key: string, p?: UiI18nParams): string => {
     let value = userDict?.[key]
     if (!value) value = ZhDictionary.dict[key]
     if (!value) return key

@@ -3,6 +3,7 @@ import { describe, expect, test } from "vitest"
 import {
   coerceEpochMs,
   computePartWallClockSeconds,
+  isTurnWallClockLive,
   isTurnWallClockSettled,
   normalizeEpochMs,
   resolveTurnEndMs,
@@ -147,6 +148,13 @@ describe("computeTurnTotalWallClockSeconds", () => {
     expect(isTurnWallClockSettled(messages)).toBe(false)
     expect(resolveTurnEndMs(messages, { useNowIfIncomplete: true, now: 39_000 })).toBe(39_000)
     expect(resolveTurnEndMs(messages)).toBe(24_000)
+  })
+
+  test("isTurnWallClockLive only when working and not settled or awaiting user", () => {
+    expect(isTurnWallClockLive(false, false, false)).toBe(false)
+    expect(isTurnWallClockLive(true, false, false)).toBe(true)
+    expect(isTurnWallClockLive(true, true, false)).toBe(false)
+    expect(isTurnWallClockLive(true, false, true)).toBe(false)
   })
 
   test("resolveTurnEndMs stops at completed when turn is end-turn", () => {

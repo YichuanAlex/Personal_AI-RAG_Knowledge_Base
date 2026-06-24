@@ -8,6 +8,7 @@ import {
   isPendingActionGroup,
   isTurnAwaitingUserInput,
 } from "../src/sesturn/turnProcessInteraction"
+import { isTurnWallClockLive } from "../src/sesturn/turnTimeUtils"
 import type { Part as PartType, ToolPart } from "../src/shared/sdk/client"
 import type { TimelineGroupEntry } from "../src/sesturn/TimelineGroupEntriesView"
 
@@ -117,13 +118,11 @@ describe("turnProcessInteraction", () => {
   })
 
   test("wall clock live only when session working on this turn", () => {
-    const live = (working: boolean, settled: boolean, awaitingUser: boolean) =>
-      working && !settled && !awaitingUser
-    expect(live(false, false, false)).toBe(false)
-    expect(live(false, false, true)).toBe(false)
-    expect(live(true, false, false)).toBe(true)
-    expect(live(true, false, true)).toBe(false)
-    expect(live(true, true, false)).toBe(false)
+    expect(isTurnWallClockLive(false, false, false)).toBe(false)
+    expect(isTurnWallClockLive(false, false, true)).toBe(false)
+    expect(isTurnWallClockLive(true, false, false)).toBe(true)
+    expect(isTurnWallClockLive(true, false, true)).toBe(false)
+    expect(isTurnWallClockLive(true, true, false)).toBe(false)
   })
 
   test("isPendingActionGroup keeps await_surface in deliverable zone", () => {

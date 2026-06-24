@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, test } from "bun:test"
+import { afterEach, beforeEach, describe, expect, test } from "vitest"
 import { A2uiHttpConfig, buildA2uiBackendUrl } from "../src/shared/a2ui/A2uiHttpConfig"
 
 type GetDirFn = null | (() => string | null | undefined)

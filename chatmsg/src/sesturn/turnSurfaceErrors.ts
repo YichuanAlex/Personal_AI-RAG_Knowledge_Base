@@ -18,7 +18,8 @@ export type SurfaceFormIssue = {
 
 function findPendingPayloadFormId(store: SessionDataStore, tp: ToolPart): string | undefined {
   const meta = resolveToolPartMetadata(tp)
-  const callID = meta.callID ?? (tp.input as { __callID?: string } | undefined)?.__callID
+  const input = (tp as { input?: { __callID?: string } }).input
+  const callID = meta.callID ?? input?.__callID
   const buckets = store.surface
   if (!buckets || !callID) return undefined
   for (const list of Object.values(buckets)) {
@@ -36,7 +37,7 @@ function findPendingPayloadFormId(store: SessionDataStore, tp: ToolPart): string
 export function resolveSurfaceToolFormId(tp: ToolPart, store?: SessionDataStore): string | undefined {
   if (!SURFACE_TOOLS.has(tp.tool)) return undefined
   const meta = resolveToolPartMetadata(tp)
-  const input = tp.input as { formId?: string; surfaceId?: string; __callID?: string } | undefined
+  const input = (tp as { input?: { formId?: string; surfaceId?: string; __callID?: string } }).input
 
   const fromInput = pickA2uiToolFormId(input?.formId, input?.surfaceId)
   if (fromInput && !getSurfaceFormIdIssue(fromInput)) return fromInput
