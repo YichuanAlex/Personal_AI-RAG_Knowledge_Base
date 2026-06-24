@@ -70,7 +70,7 @@ public class MemoryConfig {
     public static class WriteConfig {
         private int maxContentLength = 300;
         private int portraitMaxContentLength = 3000;
-        private double deduplicationThreshold = 0.95;
+        private double deduplicationThreshold = 0.85;
         public int getMaxContentLength() { return maxContentLength; }
         public void setMaxContentLength(int maxContentLength) { this.maxContentLength = maxContentLength; }
         public int getPortraitMaxContentLength() { return portraitMaxContentLength; }

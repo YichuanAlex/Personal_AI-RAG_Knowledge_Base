@@ -30,9 +30,6 @@ final class MemoryToolExecutor {
             if (memType == null) {
                 return Map.of("code", 400, "message", "Invalid type: " + type);
             }
-            if (memType == MemoryType.PROJECT_PORTRAIT && (chapter == null || chapter.isBlank())) {
-                return Map.of("code", 400, "message", "chapter is required for PROJECT_PORTRAIT");
-            }
             String userId = currentUserId();
             String scope = currentScope();
             log.info("memory_write: userId={}, scope={}, memType={}", userId, scope, memType);
@@ -65,6 +62,7 @@ final class MemoryToolExecutor {
             }
             String userId = currentUserId();
             String scope = currentScope();
+            log.info("memory_search params: userId={}, scope={}, types={}", userId, scope, typeList);
             List<Memory> results = svc().search(
                     userId, scope, query, typeList,
                     includeArchived != null && includeArchived,

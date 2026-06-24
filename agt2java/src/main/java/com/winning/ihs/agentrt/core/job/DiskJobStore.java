@@ -87,19 +87,19 @@ public class DiskJobStore {
         Storage.write(defKey(jk.getScope(), jobKey), def);
     }
 
-    /** 删除 JobDef */
+    /** 删除 JobDef 及其所有 Todo（不限状态） */
     public boolean removeDef(String jobKey) {
         if (jobKey == null) return false;
         JobDef def = getDefByKey(jobKey);
         if (def == null) return false;
         JobKey jk = JobKey.parse(jobKey);
         Storage.remove(defKey(jk.getScope(), jobKey));
-        // 同时清理该 Job 的 pending Todo
-        List<JobTodo> pending = listPendingByJobKey(jobKey);
-        for (JobTodo t : pending) {
+        // 清理该 Job 的所有 Todo（包括 completed/failed/killed/timeout）
+        List<JobTodo> allTodos = listTodosByJobKey(jobKey);
+        for (JobTodo t : allTodos) {
             Storage.remove(todoKey(t.getId()));
         }
-        log.info("DiskJobStore removeDef: jobKey={}, removed {} pending todos", jobKey, pending.size());
+        log.info("DiskJobStore removeDef: jobKey={}, removed {} todos (all statuses)", jobKey, allTodos.size());
         return true;
     }
 
@@ -219,6 +219,18 @@ public class DiskJobStore {
         if (todo == null) return false;
         Storage.remove(todoKey(id));
         return true;
+    }
+
+    /** 列出所有终态 Todo（completed/failed/killed/timeout） */
+    public List<JobTodo> listTerminalTodos() {
+        return scanAllTodos().stream()
+            .filter(t -> isTerminal(t.getStatus()))
+            .toList();
+    }
+
+    private static boolean isTerminal(String status) {
+        return "completed".equals(status) || "failed".equals(status)
+            || "killed".equals(status) || "timeout".equals(status);
     }
 
     // ==================== 内部方法 ====================

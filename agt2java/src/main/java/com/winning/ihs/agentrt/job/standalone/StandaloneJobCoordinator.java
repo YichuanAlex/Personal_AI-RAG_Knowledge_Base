@@ -77,7 +77,10 @@ public class StandaloneJobCoordinator {
         // 1. 注册 builtin memory JobDef
         registerBuiltinDefs(store);
 
-        // 2. 扫描 YAML 定义的 JobDef
+        // 2. 清理遗留的终态 Todo 文件
+        purgeTerminalTodos(store);
+
+        // 3. 扫描 YAML 定义的 JobDef
         int yamlCount = scanYamlDefs(store);
 
         log.info("StandaloneJobCoordinator initialized with DiskJobStore (builtin + {} YAML defs)", yamlCount);
@@ -282,6 +285,9 @@ public class StandaloneJobCoordinator {
             appendJobLog(def.getJobKey(), status, result.summary());
             log.info("standalone job {} -> {} ({}ms)", def.getJobKey(), status, durationMs);
 
+            // 终态 Todo 已记录到 JobLog，删除文件避免累积
+            store.deleteTodo(todo.getId());
+
             scheduleNext(store, def, System.currentTimeMillis());
 
         } catch (Exception e) {
@@ -290,6 +296,9 @@ public class StandaloneJobCoordinator {
                 null, e.getMessage());
             appendJobLog(def.getJobKey(), "FAIL", e.getMessage());
             log.warn("standalone job {} failed: {}", def.getJobKey(), e.getMessage());
+
+            // 失败的 Todo 也删除文件（结果已记录到 JobLog）
+            store.deleteTodo(todo.getId());
         }
     }
 
@@ -339,6 +348,19 @@ public class StandaloneJobCoordinator {
     }
 
     // ==================== 辅助方法 ====================
+
+    /** 启动时清理遗留的终态 Todo 文件 */
+    private void purgeTerminalTodos(DiskJobStore store) {
+        List<JobTodo> terminal = store.listTerminalTodos();
+        int purged = 0;
+        for (JobTodo t : terminal) {
+            store.deleteTodo(t.getId());
+            purged++;
+        }
+        if (purged > 0) {
+            log.info("Purged {} terminal JobTodo files on startup", purged);
+        }
+    }
 
     private DiskJobStore getStore() {
         if (DiskJobApiImpl.INSTANCE != null) {

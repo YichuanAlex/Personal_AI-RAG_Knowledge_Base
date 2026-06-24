@@ -82,6 +82,12 @@ public class PgMemoryStore implements MemoryStore {
         return mapper.findSimilar(userId, workspaceScope, type.name(), vectorStr);
     }
 
+    /** DB 模式下 embedding 总可用，文本兜底不需要实现 — 直接返回 null */
+    @Override
+    public Memory findSimilarByText(String userId, String workspaceScope, MemoryType type, String queryContent) {
+        return null;
+    }
+
     @Override
     public List<Memory> findActiveShortTerm(String userId, String workspaceScope) {
         return mapper.findActiveShortTerm(userId, workspaceScope);

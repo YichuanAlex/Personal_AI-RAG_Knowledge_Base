@@ -14,8 +14,8 @@ import java.util.stream.Collectors;
  * Disk (JSON 文件) 存储实现 — 使用 {@link Storage} 进行 CRUD，
  * 在 Java 内存中计算 cosine similarity 和关键词匹配文本搜索。
  *
- * <p>存储 key 模式：["memory", userId, memoryId]
- * — 按 userId 分目录，list 时按用户前缀扫描，避免全量扫描。</p>
+ * <p>存储 key 模式：["memory", userId, typeString, memoryId]
+ * — 按 userId + MemoryType 分两级目录，类型特定的扫描只需遍历子目录，避免全量扫描。</p>
  *
  * <p>向量搜索：内存 cosine similarity 计算。
  * 文本搜索：关键词匹配评分（简化版 pg_trgm）。
@@ -36,25 +36,27 @@ public class DiskMemoryStore implements MemoryStore {
         if (memory.getStatus() == null) memory.setStatus("ACTIVE");
         if (memory.getConfidence() == null) memory.setConfidence(1.0);
         if (memory.getWorkspaceScope() == null) memory.setWorkspaceScope("");
-        Storage.write(key(memory.getUserId(), memory.getId()), memory);
-        log.debug("Disk memory insert: id={} userId={}", memory.getId(), memory.getUserId());
+        Storage.write(key(memory.getUserId(), memory.getType(), memory.getId()), memory);
+        log.debug("Disk memory insert: id={} userId={} type={}", memory.getId(), memory.getUserId(), memory.getType());
     }
 
     @Override
     public void update(Memory memory) {
         if (memory == null || memory.getId() == null) return;
         memory.setUpdatedAt(Instant.now());
-        Storage.write(key(memory.getUserId(), memory.getId()), memory);
+        Storage.write(key(memory.getUserId(), memory.getType(), memory.getId()), memory);
         log.debug("Disk memory update: id={}", memory.getId());
     }
 
     @Override
     public Memory findById(String id) {
         if (id == null || id.isBlank()) return null;
-        // 不知道 userId，需要全量扫描查找 — 但记忆 ID 是唯一的
+        // 不知道 userId 和 type，需要全量扫描查找 — 但记忆 ID 是唯一的
         List<String[]> allMemoryKeys = Storage.list(new String[]{"memory"});
         for (String[] k : allMemoryKeys) {
-            if (k.length >= 3 && k[2].equals(id)) {
+            // 新结构 key 长度 4: ["memory", userId, type, memoryId]
+            // 旧结构 key 长度 3: ["memory", userId, memoryId]（迁移兼容）
+            if (k.length >= 3 && k[k.length - 1].equals(id)) {
                 try {
                     return Storage.read(k, Memory.class);
                 } catch (Storage.NotFoundError e) {
@@ -69,7 +71,7 @@ public class DiskMemoryStore implements MemoryStore {
     public void deleteById(String id) {
         Memory m = findById(id);
         if (m != null) {
-            Storage.remove(key(m.getUserId(), id));
+            Storage.remove(key(m.getUserId(), m.getType(), id));
             log.debug("Disk memory delete: id={}", id);
         }
     }
@@ -79,10 +81,12 @@ public class DiskMemoryStore implements MemoryStore {
     @Override
     public List<Memory> findPin(String userId, int limit) {
         if (userId == null || userId.isBlank()) return List.of();
-        List<Memory> all = scanByUser(userId);
-        return all.stream()
+        List<Memory> idList = scanByUserAndType(userId, MemoryType.IDENTITY);
+        List<Memory> prefList = scanByUserAndType(userId, MemoryType.PREFERENCE);
+        List<Memory> combined = new ArrayList<>(idList);
+        combined.addAll(prefList);
+        return combined.stream()
             .filter(m -> m.isActive())
-            .filter(m -> m.getType() == MemoryType.IDENTITY || m.getType() == MemoryType.PREFERENCE)
             .filter(m -> m.getWorkspaceScope() == null || m.getWorkspaceScope().isBlank())
             .sorted(Comparator.comparing(Memory::getConfidence, Comparator.reverseOrder()))
             .limit(limit)
@@ -148,10 +152,21 @@ public class DiskMemoryStore implements MemoryStore {
                                         List<MemoryType> types, boolean includeArchived, int maxResults) {
         if (userId == null) return List.of();
         Set<MemoryType> typeSet = (types != null && !types.isEmpty()) ? Set.copyOf(types) : null;
-        List<Memory> candidates = includeArchived ? allScoped(userId, workspaceScope) : activeScoped(userId, workspaceScope);
+        // 单类型时使用分层扫描，避免全量
+        List<Memory> candidates;
+        if (typeSet != null && typeSet.size() == 1) {
+            MemoryType singleType = typeSet.iterator().next();
+            candidates = includeArchived
+                ? allScopedByType(userId, workspaceScope, singleType)
+                : activeScopedByType(userId, workspaceScope, singleType);
+        } else {
+            candidates = includeArchived ? allScoped(userId, workspaceScope) : activeScoped(userId, workspaceScope);
+            if (typeSet != null) {
+                candidates = candidates.stream().filter(m -> typeSet.contains(m.getType())).toList();
+            }
+        }
 
         return candidates.stream()
-            .filter(m -> typeSet == null || typeSet.contains(m.getType()))
             .map(m -> {
                 double cosine = (queryVector != null && m.getEmbeddingVector() != null)
                     ? cosineSimilarity(m.getEmbeddingVector(), queryVector) : 0;
@@ -170,9 +185,9 @@ public class DiskMemoryStore implements MemoryStore {
     @Override
     public Memory findPortrait(String userId, String workspaceScope) {
         if (userId == null || userId.isBlank()) return null;
-        List<Memory> all = scanByUser(userId);
+        List<Memory> all = scanByUserAndType(userId, MemoryType.PROJECT_PORTRAIT);
         return all.stream()
-            .filter(m -> m.isActive() && m.getType() == MemoryType.PROJECT_PORTRAIT)
+            .filter(m -> m.isActive())
             .filter(m -> scopeMatch(m.getWorkspaceScope(), workspaceScope))
             .findFirst()
             .orElse(null);
@@ -183,12 +198,37 @@ public class DiskMemoryStore implements MemoryStore {
     @Override
     public Memory findSimilar(String userId, String workspaceScope, MemoryType type, float[] queryVector) {
         if (userId == null || type == null || queryVector == null) return null;
-        List<Memory> all = activeScoped(userId, workspaceScope);
+        List<Memory> all = activeScopedByType(userId, workspaceScope, type);
         return all.stream()
-            .filter(m -> m.getType() == type && m.getEmbeddingVector() != null)
+            .filter(m -> m.getEmbeddingVector() != null)
             .map(m -> new ScoredMemory(m, cosineSimilarity(m.getEmbeddingVector(), queryVector)))
             .max(Comparator.comparing(ScoredMemory::getScore))
             .filter(sm -> sm.getScore() > 0)
+            .map(ScoredMemory::getMemory)
+            .orElse(null);
+    }
+
+    /** 基于关键词重叠查找相似记忆 — embedding 不可用时的兜底去重 */
+    @Override
+    public Memory findSimilarByText(String userId, String workspaceScope, MemoryType type, String queryContent) {
+        if (userId == null || type == null || queryContent == null || queryContent.isBlank()) return null;
+        Set<String> queryKeywords = extractKeywords(queryContent);
+        if (queryKeywords.isEmpty()) return null;
+
+        List<Memory> all = activeScopedByType(userId, workspaceScope, type);
+        return all.stream()
+            .filter(m -> m.getContent() != null)
+            .map(m -> {
+                Set<String> memKeywords = extractKeywords(m.getContent());
+                int overlap = 0;
+                for (String kw : queryKeywords) {
+                    if (memKeywords.contains(kw)) overlap++;
+                }
+                double score = (double) overlap / queryKeywords.size();
+                return new ScoredMemory(m, score);
+            })
+            .filter(sm -> sm.getScore() > 0.7)  // 关键词重叠率 > 0.7 视为重复
+            .max(Comparator.comparing(ScoredMemory::getScore))
             .map(ScoredMemory::getMemory)
             .orElse(null);
     }
@@ -198,10 +238,12 @@ public class DiskMemoryStore implements MemoryStore {
     @Override
     public List<Memory> findActiveShortTerm(String userId, String workspaceScope) {
         if (userId == null) return List.of();
-        List<Memory> all = scanByUser(userId);
-        return all.stream()
+        List<Memory> journals = scanByUserAndType(userId, MemoryType.PROJECT_JOURNAL);
+        List<Memory> lessons = scanByUserAndType(userId, MemoryType.PROJECT_LESSON);
+        List<Memory> combined = new ArrayList<>(journals);
+        combined.addAll(lessons);
+        return combined.stream()
             .filter(m -> m.isActive())
-            .filter(m -> m.getType() != null && m.getType().isShortTerm())
             .filter(m -> scopeMatch(m.getWorkspaceScope(), workspaceScope))
             .toList();
     }
@@ -260,10 +302,9 @@ public class DiskMemoryStore implements MemoryStore {
     public int countTodayByType(String userId, String workspaceScope, MemoryType type) {
         if (userId == null || type == null) return 0;
         Instant todayStart = Instant.now().truncatedTo(ChronoUnit.DAYS);
-        List<Memory> all = scanByUser(userId);
+        List<Memory> all = scanByUserAndType(userId, type);
         return (int) all.stream()
             .filter(m -> m.isActive())
-            .filter(m -> m.getType() == type)
             .filter(m -> scopeMatch(m.getWorkspaceScope(), workspaceScope))
             .filter(m -> m.getCreatedAt() != null && !m.getCreatedAt().isBefore(todayStart))
             .count();
@@ -287,7 +328,7 @@ public class DiskMemoryStore implements MemoryStore {
             double newConf = m.getConfidence() * (1 - lambda * days);
             if (newConf < 0) newConf = 0;
             m.setConfidence(newConf);
-            Storage.write(key(m.getUserId(), m.getId()), m);
+            Storage.write(key(m.getUserId(), m.getType(), m.getId()), m);
             decayed++;
         }
         return decayed;
@@ -304,7 +345,7 @@ public class DiskMemoryStore implements MemoryStore {
             if (conf >= threshold) continue;
             if (m.getUpdatedAt() != null && m.getUpdatedAt().isAfter(cutoff)) continue;
             m.setStatusEnum(MemoryStatus.ARCHIVED);
-            Storage.write(key(m.getUserId(), m.getId()), m);
+            Storage.write(key(m.getUserId(), m.getType(), m.getId()), m);
             archived++;
         }
         return archived;
@@ -318,7 +359,7 @@ public class DiskMemoryStore implements MemoryStore {
         for (Memory m : all) {
             if (m.getStatusEnum() != MemoryStatus.ARCHIVED) continue;
             if (m.getUpdatedAt() != null && m.getUpdatedAt().isAfter(cutoff)) continue;
-            Storage.remove(key(m.getUserId(), m.getId()));
+            Storage.remove(key(m.getUserId(), m.getType(), m.getId()));
             deleted++;
         }
         return deleted;
@@ -330,7 +371,7 @@ public class DiskMemoryStore implements MemoryStore {
         if (m != null) {
             m.setStatusEnum(MemoryStatus.ARCHIVED);
             m.setUpdatedAt(Instant.now());
-            Storage.write(key(m.getUserId(), m.getId()), m);
+            Storage.write(key(m.getUserId(), m.getType(), m.getId()), m);
         }
     }
 
@@ -343,7 +384,7 @@ public class DiskMemoryStore implements MemoryStore {
             m.setUpdatedAt(Instant.now());
             double conf = m.getConfidence() != null ? m.getConfidence() : 1.0;
             m.setConfidence(Math.min(conf + 0.1, 1.0)); // 轻微 bump
-            Storage.write(key(m.getUserId(), m.getId()), m);
+            Storage.write(key(m.getUserId(), m.getType(), m.getId()), m);
         }
     }
 
@@ -366,16 +407,37 @@ public class DiskMemoryStore implements MemoryStore {
 
     // ==================== 内部方法 ====================
 
-    /** 构造 Storage key: ["memory", userId, memoryId] */
-    private static String[] key(String userId, String memoryId) {
-        return new String[]{"memory", userId != null ? userId : "_unknown", memoryId};
+    /** 构造 Storage key: ["memory", userId, typeString, memoryId] */
+    private static String[] key(String userId, MemoryType type, String memoryId) {
+        return new String[]{"memory",
+            userId != null ? userId : "_unknown",
+            type != null ? type.name() : "_unknown",
+            memoryId};
     }
 
-    /** 扫描指定用户的所有记忆；userId 为空时搜索全部用户 */
+    /** 扫描指定用户的所有记忆（跨所有类型） — 用于跨类型搜索 */
     private List<Memory> scanByUser(String userId) {
         String[] prefix = (userId != null && !userId.isBlank())
             ? new String[]{"memory", userId}
             : new String[]{"memory"};
+        List<String[]> keys = Storage.list(prefix);
+        List<Memory> result = new ArrayList<>();
+        for (String[] k : keys) {
+            try {
+                result.add(Storage.read(k, Memory.class));
+            } catch (Storage.NotFoundError e) {
+                // 文件已被删除，跳过
+            } catch (Exception e) {
+                log.warn("Failed to read memory key={}: {}", String.join("/", k), e.getMessage());
+            }
+        }
+        return result;
+    }
+
+    /** 扫描指定用户+类型的记忆 — 仅遍历子目录，大幅减少扫描量 */
+    private List<Memory> scanByUserAndType(String userId, MemoryType type) {
+        if (userId == null || userId.isBlank() || type == null) return List.of();
+        String[] prefix = new String[]{"memory", userId, type.name()};
         List<String[]> keys = Storage.list(prefix);
         List<Memory> result = new ArrayList<>();
         for (String[] k : keys) {
@@ -406,9 +468,17 @@ public class DiskMemoryStore implements MemoryStore {
         return result;
     }
 
-    /** 返回用户+scope 下所有 ACTIVE 记忆 */
+    /** 返回用户+scope 下所有 ACTIVE 记忆（跨类型） */
     private List<Memory> activeScoped(String userId, String workspaceScope) {
         return scanByUser(userId).stream()
+            .filter(m -> m.isActive())
+            .filter(m -> scopeMatch(m.getWorkspaceScope(), workspaceScope))
+            .toList();
+    }
+
+    /** 返回用户+scope+type 下所有 ACTIVE 记忆 — 仅扫描指定类型子目录 */
+    private List<Memory> activeScopedByType(String userId, String workspaceScope, MemoryType type) {
+        return scanByUserAndType(userId, type).stream()
             .filter(m -> m.isActive())
             .filter(m -> scopeMatch(m.getWorkspaceScope(), workspaceScope))
             .toList();
@@ -417,6 +487,13 @@ public class DiskMemoryStore implements MemoryStore {
     /** 返回用户+scope 下所有记忆（含 ARCHIVED） */
     private List<Memory> allScoped(String userId, String workspaceScope) {
         return scanByUser(userId).stream()
+            .filter(m -> scopeMatch(m.getWorkspaceScope(), workspaceScope))
+            .toList();
+    }
+
+    /** 返回用户+scope+type 下所有记忆（含 ARCHIVED） */
+    private List<Memory> allScopedByType(String userId, String workspaceScope, MemoryType type) {
+        return scanByUserAndType(userId, type).stream()
             .filter(m -> scopeMatch(m.getWorkspaceScope(), workspaceScope))
             .toList();
     }
@@ -468,6 +545,37 @@ public class DiskMemoryStore implements MemoryStore {
             .map(String::trim)
             .filter(s -> !s.isEmpty())
             .collect(Collectors.toSet());
+    }
+
+    /** 提取中文关键词 — 按 2~4 字切分 + 英文按空格分词，过滤停用词 */
+    private static Set<String> extractKeywords(String text) {
+        if (text == null || text.isBlank()) return Set.of();
+        Set<String> keywords = new LinkedHashSet<>();
+        // 英文分词
+        String[] tokens = text.toLowerCase().split("[\\s,.;!?，。；！？、：：\\n]+");
+        Set<String> stopWords = Set.of("的", "了", "是", "在", "和", "与", "也", "都", "有", "要",
+            "会", "能", "可以", "被", "把", "让", "给", "到", "从", "对", "为",
+            "a", "an", "the", "is", "are", "was", "were", "be", "been",
+            "have", "has", "had", "do", "does", "did", "will", "would",
+            "can", "could", "may", "might", "should", "shall", "to", "of",
+            "in", "for", "on", "with", "at", "by", "from", "as", "into",
+            "and", "or", "but", "not", "no", "if", "then", "than", "so");
+        for (String t : tokens) {
+            if (t.isBlank() || t.length() < 2 || stopWords.contains(t)) continue;
+            keywords.add(t);
+        }
+        // 中文 2~4 字切分（滑动窗口）
+        String lower = text.toLowerCase();
+        for (int len = 2; len <= 4; len++) {
+            for (int i = 0; i + len <= lower.length(); i++) {
+                String sub = lower.substring(i, i + len);
+                // 仅保留含至少1个中文字符的片段
+                if (sub.chars().anyMatch(c -> c >= 0x4E00 && c <= 0x9FFF)) {
+                    if (!stopWords.contains(sub)) keywords.add(sub);
+                }
+            }
+        }
+        return keywords;
     }
 
     // ── 内部类：带分数的记忆 ──
