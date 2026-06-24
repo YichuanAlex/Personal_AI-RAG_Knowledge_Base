@@ -120,21 +120,26 @@
 
     <!-- inline：时间线平铺；context/mcp 默认折叠为组摘要（可点开看明细），无 Activity Band、无过程视口 -->
     <template v-else>
+      <div
+        v-if="inlinePhaseSummaryVisible"
+        data-slot="session-turn-phase-summary"
+        :data-shimmer="inlinePhaseSummary.shimmer ? '' : undefined"
+        :title="inlinePhaseSummary.line"
+      >
+        <span data-slot="session-turn-phase-summary-main">{{ t("ui.sessionTurn.process.title") }}</span>
+        <span
+          v-if="inlinePhaseSummary.line"
+          data-slot="session-turn-phase-summary-sep"
+          aria-hidden="true"
+        >·</span>
+        <span data-slot="session-turn-phase-summary-detail">{{ inlinePhaseSummary.line }}</span>
+      </div>
       <ThinkingShimmerView
+        v-if="!inlinePhaseSummaryVisible"
         :working="working"
         :visible-count="visibleItems.length"
         :heading="thinkingHeading"
       />
-      <div
-        v-if="inlinePhaseSummaryLine"
-        data-slot="session-turn-phase-summary"
-        :data-shimmer="inlinePhaseSummaryShimmer ? '' : undefined"
-        :title="inlinePhaseSummaryLine"
-      >
-        <span data-slot="session-turn-phase-summary-main">{{ t("ui.sessionTurn.process.title") }}</span>
-        <span data-slot="session-turn-phase-summary-sep" aria-hidden="true">·</span>
-        <span data-slot="session-turn-phase-summary-detail">{{ inlinePhaseSummaryLine }}</span>
-      </div>
       <TimelineEntryRenderer
         v-for="(entry, idx) in inlineDisplayEntries"
         :key="entry.key"
@@ -222,7 +227,7 @@ import TurnProcessViewport from "./TurnProcessViewport.vue"
 import ThinkingShimmerView from "./ThinkingShimmerView.vue"
 import { todosFromTodowritePart, isBatchExecutionActive, isTodoTransitionProgressActive, shouldShowTodosToolInTimeline, shouldShowTodosToolPart, isPlanTodowritePart } from "../session/sessionTodoUiState"
 import { PartUtils, type ContextToolPart } from "./PartUtils"
-import { buildProcessCollapsedSummary, computeTurnTotalWallClockSeconds, formatTurnDurationSeconds, isProcessSummaryEmptyLine } from "./turnActivitySummary"
+import { buildProcessCollapsedSummary, computeTurnTotalWallClockSeconds, formatTurnDurationSeconds, isProcessSummaryEmptyLine, resolveInlinePhaseSummary } from "./turnActivitySummary"
 import { resolveMessageEpochMs, coerceEpochMs, computePartWallClockSeconds } from "./turnTimeUtils"
 import { buildProcessFlatDisplayEntries } from "./turnActivityBand"
 import {
@@ -1081,22 +1086,21 @@ const showTurnResponseFooter = computed(
   () => turnDurationAriaLabel.value.length > 0 || showTurnActionsSlot.value,
 )
 
-/** 完整平铺：与精简视口顶栏同源的分阶段耗时摘要 */
-const inlinePhaseSummaryLine = computed(() => {
-  if (isViewportMode.value) return undefined
-  const line = buildProcessCollapsedSummary(flatItems.value, props.assistantMessages, t, {
+/** 完整平铺：流式中逐步刷新分阶段耗时；尚无指标时用阶段占位文案 */
+const inlinePhaseSummary = computed(() => {
+  if (isViewportMode.value) return { line: undefined, shimmer: false }
+  void durationTick.value
+  return resolveInlinePhaseSummary(flatItems.value, props.assistantMessages, t, {
+    working: turnStillStreaming.value || props.working,
     userMessageCreated: resolvedUserMessageCreated.value,
-    useNowIfIncomplete: turnStillStreaming.value || props.working,
     tick: durationTick.value,
     compactPhase: sessionCompactPhase.value,
     allPartsByMessage: data.store.part,
   })
-  if (isProcessSummaryEmptyLine(line, t)) return undefined
-  return line
 })
 
-const inlinePhaseSummaryShimmer = computed(
-  () => (turnStillStreaming.value || props.working) && !processSettled.value,
+const inlinePhaseSummaryVisible = computed(
+  () => !isViewportMode.value && Boolean(inlinePhaseSummary.value.line),
 )
 
 watch(

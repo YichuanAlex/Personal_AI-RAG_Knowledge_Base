@@ -179,4 +179,16 @@ export function buildPhaseStatSegments(
   return segments
 }
 
+/** 是否已有可见的过程内容（首包之后：思考 / 工具 / 正文） */
+export function hasStreamingProcessContent(items: FlatItem[]): boolean {
+  return items.some(({ part }) => {
+    if (part.type === "reasoning") return true
+    if (part.type === "tool") return true
+    if (part.type === "text") {
+      return Boolean((part as TextPart).text?.trim())
+    }
+    return false
+  })
+}
+
 export { resolveToolDurationSeconds, resolveTextDurationSeconds }

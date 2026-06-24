@@ -1,11 +1,13 @@
 import type { AssistantMessage, Part as PartType, ReasoningPart, ToolPart } from "../shared/sdk/client"
+import type { SessionCompactPhase } from "../session/SessionDataContext"
 import {
   computePartWallClockSeconds,
   resolveTurnEndMs,
   resolveTurnStartMs,
   coerceEpochMs,
 } from "./turnTimeUtils"
-import { computeTurnPhaseStats, buildPhaseStatSegments } from "./turnPhaseStats"
+import { computeTurnPhaseStats, buildPhaseStatSegments, hasStreamingProcessContent } from "./turnPhaseStats"
+import { resolveProcessHeaderState } from "./turnProcessHeader"
 
 export type TurnActivityStats = {
   planSteps: number
@@ -333,21 +335,12 @@ export function buildProcessCollapsedSummary(
   const stats = computeTurnActivityStats(items, messages)
   const segments: string[] = []
 
-  let elapsedSeconds = stats.processSeconds
-  if (elapsedSeconds === 0) {
-    elapsedSeconds = computeTurnTotalWallClockSeconds(options?.userMessageCreated, messages, {
-      useNowIfIncomplete: options?.useNowIfIncomplete,
-    })
-  }
-  if (elapsedSeconds === 0) {
-    elapsedSeconds = computePartWallClockSeconds(items)
-  }
-
-  if (elapsedSeconds > 0) {
-    segments.push(
-      t("ui.sessionTurn.process.elapsedFor", { seconds: elapsedSeconds }),
-    )
-  }
+  // 耗时 = 整轮墙钟（用户发问 → 助手完成），含等待首包；分阶段指标为分解项，勿简单相加
+  const turnWallSeconds = computeTurnTotalWallClockSeconds(options?.userMessageCreated, messages, {
+    useNowIfIncomplete: options?.useNowIfIncomplete,
+  })
+  const partSpanSeconds = computePartWallClockSeconds(items)
+  let elapsedSeconds = Math.max(turnWallSeconds, partSpanSeconds, stats.processSeconds)
 
   const phaseStats = computeTurnPhaseStats(items, messages, {
     userMessageCreated: options?.userMessageCreated,
@@ -359,6 +352,11 @@ export function buildProcessCollapsedSummary(
   const phaseSegments = buildPhaseStatSegments(phaseStats, t)
   for (const seg of phaseSegments) {
     if (!segments.includes(seg)) segments.push(seg)
+  }
+
+  if (elapsedSeconds > 0) {
+    const elapsedLabel = t("ui.sessionTurn.process.elapsedFor", { seconds: elapsedSeconds })
+    if (!segments.includes(elapsedLabel)) segments.push(elapsedLabel)
   }
 
   if (stats.filesRead > 0) {
@@ -387,4 +385,95 @@ export function buildProcessCollapsedSummary(
     return t("ui.sessionTurn.process.summaryEmpty")
   }
   return segments.join(t("ui.sessionTurn.contextGroup.separator"))
+}
+
+export type InlinePhaseSummary = {
+  line?: string
+  shimmer: boolean
+}
+
+/** 平铺模式顶栏：流式中逐步追加耗时指标；尚无数据时用阶段文案（等待首帧/思考中等） */
+export function resolveInlinePhaseSummary(
+  items: FlatItem[],
+  messages: AssistantMessage[],
+  t: StatTranslate,
+  options?: {
+    working?: boolean
+    userMessageCreated?: unknown
+    tick?: number
+    compactPhase?: SessionCompactPhase | null
+    allPartsByMessage?: Record<string, PartType[] | undefined>
+  },
+): InlinePhaseSummary {
+  void options?.tick
+  const working = options?.working === true
+
+  if (working && options?.compactPhase?.active) {
+    const headerState = resolveProcessHeaderState({
+      working: true,
+      hasContent: hasStreamingProcessContent(items),
+      flatItems: items.map((x) => ({ part: x.part })),
+      processGroups: [],
+      canCollapse: false,
+      compactPhase: options.compactPhase,
+      userMessageCreated: options?.userMessageCreated,
+      tick: options?.tick,
+      t,
+    })
+    return {
+      line: headerState.subtitle,
+      shimmer: headerState.showSubtitleShimmer,
+    }
+  }
+
+  const phaseStats = computeTurnPhaseStats(items, messages, {
+    userMessageCreated: options?.userMessageCreated,
+    useNowIfIncomplete: working,
+    tick: options?.tick,
+    compactPhase: options?.compactPhase,
+    allPartsByMessage: options?.allPartsByMessage,
+  })
+
+  if (working && phaseStats.ttftSeconds === 0 && !hasStreamingProcessContent(items)) {
+    const started = coerceEpochMs(options?.userMessageCreated)
+    const seconds = started ? Math.max(1, Math.ceil((Date.now() - started) / 1000)) : 1
+    return {
+      line: t("ui.sessionTurn.process.phase.awaitingTtft", { seconds }),
+      shimmer: false,
+    }
+  }
+
+  const summaryLine = buildProcessCollapsedSummary(items, messages, t, {
+    userMessageCreated: options?.userMessageCreated,
+    useNowIfIncomplete: working,
+    tick: options?.tick,
+    compactPhase: options?.compactPhase,
+    allPartsByMessage: options?.allPartsByMessage,
+  })
+
+  if (!isProcessSummaryEmptyLine(summaryLine, t)) {
+    return { line: summaryLine, shimmer: false }
+  }
+
+  if (!working) {
+    return { line: undefined, shimmer: false }
+  }
+
+  const headerState = resolveProcessHeaderState({
+    working: true,
+    hasContent: hasStreamingProcessContent(items),
+    flatItems: items.map((x) => ({ part: x.part })),
+    processGroups: [],
+    canCollapse: false,
+    summaryLine,
+    compactPhase: options?.compactPhase,
+    userMessageCreated: options?.userMessageCreated,
+    tick: options?.tick,
+    t,
+  })
+
+  return {
+    line: headerState.subtitle,
+    shimmer: headerState.showSubtitleShimmer,
+  }
 }

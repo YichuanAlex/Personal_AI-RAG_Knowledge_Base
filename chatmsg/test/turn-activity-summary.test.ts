@@ -20,6 +20,8 @@ import {
 
   resolveCollapsedProcessSummary,
 
+  resolveInlinePhaseSummary,
+
 } from "../src/sesturn/turnActivitySummary"
 
 import type { AssistantMessage, Part as PartType, ReasoningPart, ToolPart } from "../src/shared/sdk/client"
@@ -298,8 +300,108 @@ describe("turnActivitySummary", () => {
       if (key === "ui.sessionTurn.contextGroup.separator") return "、"
       return key
     }
+    const summary = buildProcessCollapsedSummary(items, [msg], t, {
+      userMessageCreated: 1_700_000_000_000,
+    })
+    expect(summary).toBe("已思考 20 秒、工具 14 秒、耗时 40 秒")
+  })
+
+  test("elapsed in summary spans reasoning through text output", () => {
+    const msg = {
+      id: "m1",
+      sessionID: "s1",
+      role: "assistant",
+      time: { created: 1_000, completed: 12_000 },
+    } as AssistantMessage
+    const items = [
+      {
+        messageID: msg.id,
+        message: msg,
+        part: {
+          id: "r1",
+          type: "reasoning",
+          time: { start: 2_000, end: 5_000 },
+        } as ReasoningPart,
+      },
+      {
+        messageID: msg.id,
+        message: msg,
+        part: {
+          id: "t1",
+          type: "text",
+          text: "hello",
+          time: { start: 5_000, end: 10_000 },
+        } as PartType,
+      },
+    ]
+    const t = (key: string, params?: Record<string, string | number>) => {
+      if (key === "ui.sessionTurn.process.elapsedFor" && params?.seconds) {
+        return `耗时 ${params.seconds} 秒`
+      }
+      if (key === "ui.sessionTurn.reasoning.thoughtFor" && params?.seconds) {
+        return `已思考 ${params.seconds} 秒`
+      }
+      if (key === "ui.sessionTurn.process.textFor" && params?.seconds) {
+        return `输出 ${params.seconds} 秒`
+      }
+      if (key === "ui.sessionTurn.contextGroup.separator") return "、"
+      return key
+    }
     const summary = buildProcessCollapsedSummary(items, [msg], t)
-    expect(summary).toBe("耗时 34 秒、已思考 20 秒、工具 14 秒")
+    expect(summary).toBe("已思考 3 秒、输出 5 秒、耗时 11 秒")
+  })
+
+  test("summary lists ttft before elapsed wall clock", () => {
+    const msg = {
+      id: "m1",
+      sessionID: "s1",
+      role: "assistant",
+      time: { created: 1_000, completed: 12_000 },
+    } as AssistantMessage
+    const items = [
+      {
+        messageID: msg.id,
+        message: msg,
+        part: {
+          id: "r1",
+          type: "reasoning",
+          time: { start: 3_000, end: 5_000 },
+        } as ReasoningPart,
+      },
+      {
+        messageID: msg.id,
+        message: msg,
+        part: {
+          id: "t1",
+          type: "text",
+          text: "hello",
+          time: { start: 5_000, end: 10_000 },
+        } as PartType,
+      },
+    ]
+    const t = (key: string, params?: Record<string, string | number>) => {
+      if (key === "ui.sessionTurn.process.ttftFor" && params?.seconds) {
+        return `首帧 ${params.seconds} 秒`
+      }
+      if (key === "ui.sessionTurn.process.elapsedFor" && params?.seconds) {
+        return `耗时 ${params.seconds} 秒`
+      }
+      if (key === "ui.sessionTurn.contextGroup.separator") return "、"
+      return key
+    }
+    const summary = buildProcessCollapsedSummary(items, [msg], t, {
+      allPartsByMessage: {
+        [msg.id]: [
+          {
+            id: "ss1",
+            type: "step-start",
+            metadata: { ttftMs: 2_000 },
+          } as PartType,
+        ],
+      },
+    })
+    expect(summary.startsWith("首帧 2 秒")).toBe(true)
+    expect(summary).toContain("耗时 11 秒")
   })
 
   test("computeProcessWallClockSeconds spans reasoning gaps and tool execution", () => {
@@ -405,6 +507,107 @@ describe("turnActivitySummary", () => {
     expect(
       resolveCollapsedProcessSummary([undefined, "耗时 90 秒", "耗时 137 秒"], t),
     ).toBe("耗时 90 秒")
+  })
+
+  test("resolveInlinePhaseSummary shows awaiting ttft before first content", () => {
+    const t = (key: string, params?: Record<string, string | number>) => {
+      if (key === "ui.sessionTurn.process.phase.awaitingTtft" && params?.seconds) {
+        return `等待首包 · ${params.seconds} 秒`
+      }
+      if (key === "ui.sessionTurn.process.summaryEmpty") return "已执行若干步骤"
+      return key
+    }
+    const result = resolveInlinePhaseSummary([], [], t, {
+      working: true,
+      userMessageCreated: Date.now() - 2_500,
+    })
+    expect(result.line).toMatch(/^等待首包 · \d+ 秒$/)
+    expect(result.shimmer).toBe(false)
+  })
+
+  test("resolveInlinePhaseSummary shows live stats without shimmer after first content", () => {
+    const userCreated = Date.now() - 3_000
+    const msg = {
+      id: "m1",
+      sessionID: "s1",
+      role: "assistant",
+      time: { created: userCreated + 500 },
+    } as AssistantMessage
+    const t = (key: string, params?: Record<string, string | number>) => {
+      if (key === "ui.sessionTurn.process.elapsedFor" && params?.seconds) {
+        return `耗时 ${params.seconds} 秒`
+      }
+      if (key === "ui.sessionTurn.reasoning.thoughtFor" && params?.seconds) {
+        return `已思考 ${params.seconds} 秒`
+      }
+      if (key === "ui.sessionTurn.process.summaryEmpty") return "已执行若干步骤"
+      if (key === "ui.sessionTurn.contextGroup.separator") return "、"
+      return key
+    }
+    const result = resolveInlinePhaseSummary(
+      [
+        {
+          messageID: msg.id,
+          message: msg,
+          part: { id: "r1", type: "reasoning", time: { start: Date.now() - 1_000 } } as ReasoningPart,
+        },
+      ],
+      [msg],
+      t,
+      {
+        working: true,
+        userMessageCreated: userCreated,
+      },
+    )
+    expect(result.line).toContain("已思考")
+    expect(result.shimmer).toBe(false)
+  })
+
+  test("resolveInlinePhaseSummary appends phase segments as parts stream in", () => {
+    const t = (key: string, params?: Record<string, string | number>) => {
+      if (key === "ui.sessionTurn.process.phase.awaitingTtft" && params?.seconds) {
+        return `等待首包 · ${params.seconds} 秒`
+      }
+      if (key === "ui.sessionTurn.process.elapsedFor" && params?.seconds) {
+        return `耗时 ${params.seconds} 秒`
+      }
+      if (key === "ui.sessionTurn.reasoning.thoughtFor" && params?.seconds) {
+        return `已思考 ${params.seconds} 秒`
+      }
+      if (key === "ui.sessionTurn.process.summaryEmpty") return "已执行若干步骤"
+      if (key === "ui.sessionTurn.contextGroup.separator") return "、"
+      return key
+    }
+    const msg = {
+      id: "m1",
+      sessionID: "s1",
+      role: "assistant",
+      time: { created: 1_000 },
+    } as AssistantMessage
+    const base = resolveInlinePhaseSummary([], [msg], t, {
+      working: true,
+      userMessageCreated: 1_000,
+    })
+    const withReasoning = resolveInlinePhaseSummary(
+      [
+        {
+          messageID: msg.id,
+          message: msg,
+          part: {
+            id: "r1",
+            type: "reasoning",
+            time: { start: 2_000 },
+          } as ReasoningPart,
+        },
+      ],
+      [msg],
+      t,
+      { working: true, userMessageCreated: 1_000, tick: 1 },
+    )
+    expect(base.line).toMatch(/^等待首包 · \d+ 秒$/)
+    expect(base.shimmer).toBe(false)
+    expect(withReasoning.line).toContain("已思考")
+    expect(withReasoning.shimmer).toBe(false)
   })
 
 })

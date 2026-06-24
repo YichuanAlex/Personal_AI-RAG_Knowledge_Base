@@ -567,17 +567,25 @@
 
   [data-slot="session-turn-phase-summary"][data-shimmer] [data-slot="session-turn-phase-summary-detail"] {
     display: inline-block;
-    background: linear-gradient(
+    max-width: 100%;
+    background-image: linear-gradient(
       90deg,
-      currentColor 0%,
-      color-mix(in srgb, currentColor 35%, transparent) 50%,
-      currentColor 100%
+      var(--text-weak) 0%,
+      var(--text-weak) 26%,
+      color-mix(in srgb, var(--text-base) 72%, var(--text-weak)) 38%,
+      var(--text-base) 45%,
+      color-mix(in srgb, var(--text-base) 55%, var(--surface-raised, #f8fafc)) 50%,
+      var(--text-base) 55%,
+      color-mix(in srgb, var(--text-base) 72%, var(--text-weak)) 62%,
+      var(--text-weak) 74%,
+      var(--text-weak) 100%
     );
-    background-size: 200% 100%;
+    background-size: 220% 100%;
     -webkit-background-clip: text;
     background-clip: text;
+    -webkit-text-fill-color: transparent;
     color: transparent;
-    animation: turn-process-header-sub-shimmer 2.4s ease-in-out infinite;
+    animation: shimmer-sweep var(--motion-shimmer-duration, 2s) var(--motion-shimmer-ease, cubic-bezier(0.42, 0, 0.58, 1)) infinite;
   }
 
   [data-slot="session-turn-turn-duration"] {
