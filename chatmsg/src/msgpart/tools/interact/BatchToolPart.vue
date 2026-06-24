@@ -5,6 +5,7 @@
     :default-open="props.defaultOpen"
     :force-open="props.forceOpen"
     :locked="props.locked"
+    :duration-seconds="props.durationSeconds"
     :trigger="batchTrigger"
   >
     <div v-if="items.length" class="space-y-1">
@@ -38,7 +39,11 @@ const { t } = useI18n()
 
 const props = defineProps<ToolProps>()
 
-const items = computed(() => buildBatchItems(props.input, props.output))
+const items = computed(() =>
+  buildBatchItems(props.input, props.output, {
+    fallbackTotalSeconds: props.durationSeconds,
+  }),
+)
 
 const batchCount = computed(() => items.value.length)
 const successCount = computed(() => items.value.filter((it) => it.status === "completed").length)
@@ -73,6 +78,7 @@ function buildChildProps(item: BatchItem): ToolProps {
     defaultOpen: item.status !== "completed",
     forceOpen: props.forceOpen,
     locked: false,
+    durationSeconds: item.durationSeconds,
   }
 }
 </script>

@@ -16,15 +16,26 @@
           :aria-expanded="hasExpandableContent ? expanded : undefined"
           @click.stop="toggleExpanded"
         >
-          <span data-slot="mcp-tool-group-summary" class="flex min-w-0 flex-grow items-center gap-2">
+          <span data-slot="mcp-tool-group-summary" class="flex min-w-0 flex-1 items-center gap-2">
             <span data-slot="mcp-tool-group-icon" style="display: flex"><Icon name="mcp" size="small" /></span>
             <span
               data-slot="mcp-tool-group-summary-text"
               :data-shimmer="props.busy ? '' : undefined"
             >{{ summaryText }}</span>
           </span>
-          <span v-if="hasExpandableContent" data-slot="mcp-tool-group-chevron" aria-hidden="true">
-            <Icon name="chevron-down" size="small" />
+          <span data-slot="mcp-tool-group-trigger-tail" class="mcp-tool-group-trigger-tail">
+            <span
+              v-if="durationLabel"
+              data-slot="mcp-tool-group-duration"
+              class="tabular-nums"
+            >{{ durationLabel }}</span>
+            <span
+              data-slot="mcp-tool-group-chevron"
+              :data-placeholder="hasExpandableContent ? undefined : ''"
+              aria-hidden="true"
+            >
+              <Icon v-if="hasExpandableContent" name="chevron-down" size="small" />
+            </span>
           </span>
         </component>
       </div>
@@ -49,6 +60,7 @@ import PartRendererView from "../msgpart/registry/PartRendererView.vue"
 import type { ContextToolPart } from "./PartUtils"
 import { turnProcessPinScrollKey } from "./turnProcessViewportContext"
 import { useProcessToolGroupErrors } from "./useProcessToolGroupErrors"
+import { computePartWallClockSeconds } from "./turnTimeUtils"
 
 const props = defineProps<{
   parts: { messageID: string; message: AssistantMessage; part: ContextToolPart }[]
@@ -64,6 +76,42 @@ const { hasError, hasExpandableContent } = useProcessToolGroupErrors(props.parts
 
 const expanded = ref(props.defaultExpanded ?? false)
 const showExpanded = computed(() => expanded.value && hasExpandableContent.value)
+
+const anyPartRunning = computed(() =>
+  props.parts.some((x) => {
+    const status = x.part.state?.status
+    return status === "running" || status === "pending"
+  }),
+)
+
+const groupInProgress = computed(() => Boolean(props.busy) || anyPartRunning.value)
+
+const durationTick = ref(0)
+watch(
+  groupInProgress,
+  (active, _, onCleanup) => {
+    if (!active) return
+    const id = window.setInterval(() => {
+      durationTick.value++
+    }, 1000)
+    onCleanup(() => window.clearInterval(id))
+  },
+  { immediate: true },
+)
+
+const groupDurationSeconds = computed(() => {
+  void durationTick.value
+  return computePartWallClockSeconds(
+    props.parts.map((x) => ({ part: x.part })),
+    { useNowIfIncomplete: groupInProgress.value },
+  )
+})
+
+const durationLabel = computed(() => {
+  const sec = groupDurationSeconds.value
+  if (!sec || sec <= 0) return undefined
+  return t("ui.sessionTurn.process.toolDuration", { seconds: sec })
+})
 
 function toggleExpanded() {
   if (!hasExpandableContent.value) return

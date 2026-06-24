@@ -116,6 +116,8 @@ class BatchToolTest {
             List<Map<String, Object>> results = (List<Map<String, Object>>) result.get("results");
             assertThat(results.get(0)).containsEntry("status", "success");
             assertThat(String.valueOf(results.get(0).get("result"))).contains("hello from batch");
+            assertThat(results.get(0)).containsKey("durationMs");
+            assertThat((Long) results.get(0).get("durationMs")).isGreaterThanOrEqualTo(0L);
         }
 
         @Test

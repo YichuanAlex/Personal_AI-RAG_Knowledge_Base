@@ -3,7 +3,9 @@ import { describe, expect, test } from "vitest"
 import {
   coerceEpochMs,
   computePartWallClockSeconds,
+  isTurnWallClockSettled,
   normalizeEpochMs,
+  resolveTurnEndMs,
 } from "../src/sesturn/turnTimeUtils"
 import { computeTurnTotalWallClockSeconds } from "../src/sesturn/turnActivitySummary"
 import type { AssistantMessage } from "../src/shared/sdk/client"
@@ -48,6 +50,31 @@ describe("turnTimeUtils", () => {
     ])
     expect(seconds).toBe(34)
   })
+
+  test("computePartWallClockSeconds uses now for running tools when requested", () => {
+    const seconds = computePartWallClockSeconds(
+      [
+        {
+          part: {
+            type: "tool",
+            id: "t1",
+            tool: "mcp_call",
+            state: { status: "running", time: { start: 10_000 } },
+          },
+        },
+        {
+          part: {
+            type: "tool",
+            id: "t2",
+            tool: "mcp_help",
+            state: { status: "completed", time: { start: 10_000, end: 20_000 } },
+          },
+        },
+      ],
+      { useNowIfIncomplete: true, now: 50_000 },
+    )
+    expect(seconds).toBe(40)
+  })
 })
 
 describe("computeTurnTotalWallClockSeconds", () => {
@@ -75,5 +102,85 @@ describe("computeTurnTotalWallClockSeconds", () => {
     ] as AssistantMessage[]
 
     expect(computeTurnTotalWallClockSeconds(1_700_000_000, messages)).toBe(12)
+  })
+
+  test("resolveTurnEndMs uses now for incomplete assistant messages when streaming", () => {
+    const messages = [
+      {
+        id: "a1",
+        sessionID: "s1",
+        role: "assistant",
+        time: { created: 10_000 },
+      },
+    ] as AssistantMessage[]
+
+    expect(resolveTurnEndMs(messages, { useNowIfIncomplete: true, now: 25_000 })).toBe(25_000)
+    expect(resolveTurnEndMs(messages)).toBe(10_000)
+  })
+
+  test("computeTurnTotalWallClockSeconds grows while assistant message is incomplete", () => {
+    const messages = [
+      {
+        id: "a1",
+        sessionID: "s1",
+        role: "assistant",
+        time: { created: 5_000 },
+      },
+    ] as AssistantMessage[]
+
+    expect(
+      computeTurnTotalWallClockSeconds(1_000, messages, { useNowIfIncomplete: true, now: 9_000 }),
+    ).toBe(8)
+  })
+
+  test("resolveTurnEndMs keeps ticking after step-finish while turn still open", () => {
+    const messages = [
+      {
+        id: "a1",
+        sessionID: "s1",
+        role: "assistant",
+        finish: "tool-calls",
+        time: { created: 1_000, completed: 24_000 },
+      },
+    ] as AssistantMessage[]
+
+    expect(isTurnWallClockSettled(messages)).toBe(false)
+    expect(resolveTurnEndMs(messages, { useNowIfIncomplete: true, now: 39_000 })).toBe(39_000)
+    expect(resolveTurnEndMs(messages)).toBe(24_000)
+  })
+
+  test("resolveTurnEndMs stops at completed when turn is end-turn", () => {
+    const messages = [
+      {
+        id: "a1",
+        sessionID: "s1",
+        role: "assistant",
+        finish: "end-turn",
+        time: { created: 1_000, completed: 132_000 },
+      },
+    ] as AssistantMessage[]
+
+    expect(isTurnWallClockSettled(messages)).toBe(true)
+    expect(resolveTurnEndMs(messages, { useNowIfIncomplete: true, now: 200_000 })).toBe(132_000)
+  })
+
+  test("multi-step turn wall clock exceeds first step completed while streaming", () => {
+    const userCreated = 1_000
+    const messages = [
+      {
+        id: "a1",
+        sessionID: "s1",
+        role: "assistant",
+        finish: "tool-calls",
+        time: { created: 2_000, completed: 24_000 },
+      },
+    ] as AssistantMessage[]
+
+    expect(
+      computeTurnTotalWallClockSeconds(userCreated, messages, {
+        useNowIfIncomplete: true,
+        now: 45_000,
+      }),
+    ).toBe(44)
   })
 })

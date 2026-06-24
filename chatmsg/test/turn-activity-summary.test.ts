@@ -2,6 +2,8 @@ import { describe, expect, test } from "vitest"
 
 import {
 
+  appendProcessSummaryHint,
+
   buildProcessCollapsedSummary,
 
   computeProcessWallClockSeconds,
@@ -21,6 +23,8 @@ import {
   resolveCollapsedProcessSummary,
 
   resolveInlinePhaseSummary,
+
+  summaryLineHasElapsedWallClock,
 
 } from "../src/sesturn/turnActivitySummary"
 
@@ -289,7 +293,7 @@ describe("turnActivitySummary", () => {
 
     const t = (key: string, params?: Record<string, string | number>) => {
       if (key === "ui.sessionTurn.process.elapsedFor" && params?.seconds) {
-        return `耗时 ${params.seconds} 秒`
+        return `总耗时 ${params.seconds} 秒`
       }
       if (key === "ui.sessionTurn.reasoning.thoughtFor" && params?.seconds) {
         return `已思考 ${params.seconds} 秒`
@@ -303,7 +307,7 @@ describe("turnActivitySummary", () => {
     const summary = buildProcessCollapsedSummary(items, [msg], t, {
       userMessageCreated: 1_700_000_000_000,
     })
-    expect(summary).toBe("已思考 20 秒、工具 14 秒、耗时 40 秒")
+    expect(summary).toBe("已思考 20 秒、工具 14 秒、总耗时 40 秒")
   })
 
   test("elapsed in summary spans reasoning through text output", () => {
@@ -336,7 +340,7 @@ describe("turnActivitySummary", () => {
     ]
     const t = (key: string, params?: Record<string, string | number>) => {
       if (key === "ui.sessionTurn.process.elapsedFor" && params?.seconds) {
-        return `耗时 ${params.seconds} 秒`
+        return `总耗时 ${params.seconds} 秒`
       }
       if (key === "ui.sessionTurn.reasoning.thoughtFor" && params?.seconds) {
         return `已思考 ${params.seconds} 秒`
@@ -348,7 +352,7 @@ describe("turnActivitySummary", () => {
       return key
     }
     const summary = buildProcessCollapsedSummary(items, [msg], t)
-    expect(summary).toBe("已思考 3 秒、输出 5 秒、耗时 11 秒")
+    expect(summary).toBe("已思考 3 秒、输出 5 秒、总耗时 11 秒")
   })
 
   test("summary lists ttft before elapsed wall clock", () => {
@@ -384,7 +388,7 @@ describe("turnActivitySummary", () => {
         return `首帧 ${params.seconds} 秒`
       }
       if (key === "ui.sessionTurn.process.elapsedFor" && params?.seconds) {
-        return `耗时 ${params.seconds} 秒`
+        return `总耗时 ${params.seconds} 秒`
       }
       if (key === "ui.sessionTurn.contextGroup.separator") return "、"
       return key
@@ -401,7 +405,149 @@ describe("turnActivitySummary", () => {
       },
     })
     expect(summary.startsWith("首帧 2 秒")).toBe(true)
-    expect(summary).toContain("耗时 11 秒")
+    expect(summary).toContain("总耗时 11 秒")
+  })
+
+  test("elapsed appears after activity segments such as skill calls", () => {
+    const msg = {
+      id: "m1",
+      sessionID: "s1",
+      role: "assistant",
+      time: { created: 1_000, completed: 12_000 },
+    } as AssistantMessage
+    const items = [
+      {
+        messageID: msg.id,
+        message: msg,
+        part: {
+          id: "r1",
+          type: "reasoning",
+          time: { start: 2_000, end: 5_000 },
+        } as ReasoningPart,
+      },
+      {
+        messageID: msg.id,
+        message: msg,
+        part: {
+          type: "tool",
+          id: "s1",
+          tool: "skill",
+          state: { status: "completed", input: { name: "mdt-record" } },
+        } as ToolPart,
+      },
+    ]
+    const t = (key: string, params?: Record<string, string | number>) => {
+      if (key === "ui.sessionTurn.reasoning.thoughtFor" && params?.seconds) {
+        return `已思考 ${params.seconds} 秒`
+      }
+      if (key === "ui.sessionTurn.process.elapsedFor" && params?.seconds) {
+        return `总耗时 ${params.seconds} 秒`
+      }
+      if (key === "ui.sessionTurn.activityBand.calledSkills" && params?.count) {
+        return `技能 ${params.count} 次`
+      }
+      if (key === "ui.sessionTurn.contextGroup.separator") return "、"
+      return key
+    }
+    const summary = buildProcessCollapsedSummary(items, [msg], t, {
+      userMessageCreated: 1_000,
+    })
+    expect(summary).toBe("已思考 3 秒、技能 1 次、总耗时 11 秒")
+  })
+
+  test("total elapsed is wall clock from user message, not sum of phase segments", () => {
+    const userCreated = 1_000
+    const msg = {
+      id: "m1",
+      sessionID: "s1",
+      role: "assistant",
+      time: { created: 16_000, completed: 46_000 },
+    } as AssistantMessage
+    const items = [
+      {
+        messageID: msg.id,
+        message: msg,
+        part: {
+          id: "r1",
+          type: "reasoning",
+          time: { start: 16_000, end: 22_000 },
+        } as ReasoningPart,
+      },
+      {
+        messageID: msg.id,
+        message: msg,
+        part: {
+          type: "tool",
+          id: "mcp1",
+          tool: "mcp",
+          state: {
+            status: "completed",
+            time: { start: 22_000, end: 25_000 },
+          },
+        } as ToolPart,
+      },
+      {
+        messageID: msg.id,
+        message: msg,
+        part: {
+          id: "t1",
+          type: "text",
+          text: "done",
+          time: { start: 25_000, end: 26_000 },
+        } as PartType,
+      },
+    ]
+    const t = (key: string, params?: Record<string, string | number>) => {
+      if (key === "ui.sessionTurn.process.ttftFor" && params?.seconds) {
+        return `首帧 ${params.seconds} 秒`
+      }
+      if (key === "ui.sessionTurn.process.elapsedFor" && params?.seconds) {
+        return `总耗时 ${params.seconds} 秒`
+      }
+      if (key === "ui.sessionTurn.reasoning.thoughtFor" && params?.seconds) {
+        return `已思考 ${params.seconds} 秒`
+      }
+      if (key === "ui.sessionTurn.process.toolsFor" && params?.seconds) {
+        return `工具 ${params.seconds} 秒`
+      }
+      if (key === "ui.sessionTurn.process.textFor" && params?.seconds) {
+        return `输出 ${params.seconds} 秒`
+      }
+      if (key === "ui.sessionTurn.contextGroup.separator") return "、"
+      return key
+    }
+    const summary = buildProcessCollapsedSummary(items, [msg], t, {
+      userMessageCreated: userCreated,
+      allPartsByMessage: {
+        [msg.id]: [
+          {
+            id: "ss1",
+            type: "step-start",
+            metadata: { ttftMs: 15_000 },
+          } as PartType,
+        ],
+      },
+    })
+    // 分项可见累计约 15+6+3+1=25 秒，总耗时应为发问→完成的墙钟 45 秒
+    expect(summary).toContain("首帧 15 秒")
+    expect(summary).toContain("已思考 6 秒")
+    expect(summary).toContain("工具 3 秒")
+    expect(summary).toContain("输出 1 秒")
+    expect(summary).toContain("总耗时 45 秒")
+    expect(summary).not.toContain("总耗时 25 秒")
+  })
+
+  test("appendProcessSummaryHint adds elapsed explanation for wall clock label", () => {
+    const t = (key: string) => {
+      if (key === "ui.sessionTurn.process.elapsedHint") {
+        return "墙钟说明"
+      }
+      return key
+    }
+    expect(summaryLineHasElapsedWallClock("首帧 2 秒、总耗时 45 秒")).toBe(true)
+    expect(summaryLineHasElapsedWallClock("已思考 3 秒")).toBe(false)
+    expect(appendProcessSummaryHint("总耗时 45 秒", t)).toBe("总耗时 45 秒\n墙钟说明")
+    expect(appendProcessSummaryHint("已思考 3 秒", t)).toBe("已思考 3 秒")
   })
 
   test("computeProcessWallClockSeconds spans reasoning gaps and tool execution", () => {
@@ -494,16 +640,16 @@ describe("turnActivitySummary", () => {
     const t = (key: string, params?: Record<string, string | number>) => {
       if (key === "ui.sessionTurn.process.summaryEmpty") return "已执行若干步骤"
       if (key === "ui.sessionTurn.activityBand.calledSkills" && params?.count) {
-        return `调用技能 ${params.count} 次`
+        return `技能 ${params.count} 次`
       }
       return key
     }
     expect(
       resolveCollapsedProcessSummary(
-        [t("ui.sessionTurn.process.summaryEmpty"), "耗时 137 秒、调用技能 1 次", undefined],
+        [t("ui.sessionTurn.process.summaryEmpty"), "耗时 137 秒、技能 1 次", undefined],
         t,
       ),
-    ).toBe("耗时 137 秒、调用技能 1 次")
+    ).toBe("耗时 137 秒、技能 1 次")
     expect(
       resolveCollapsedProcessSummary([undefined, "耗时 90 秒", "耗时 137 秒"], t),
     ).toBe("耗时 90 秒")
@@ -512,7 +658,7 @@ describe("turnActivitySummary", () => {
   test("resolveInlinePhaseSummary shows awaiting ttft before first content", () => {
     const t = (key: string, params?: Record<string, string | number>) => {
       if (key === "ui.sessionTurn.process.phase.awaitingTtft" && params?.seconds) {
-        return `等待首包 · ${params.seconds} 秒`
+        return `等待首帧 · ${params.seconds} 秒`
       }
       if (key === "ui.sessionTurn.process.summaryEmpty") return "已执行若干步骤"
       return key
@@ -521,7 +667,7 @@ describe("turnActivitySummary", () => {
       working: true,
       userMessageCreated: Date.now() - 2_500,
     })
-    expect(result.line).toMatch(/^等待首包 · \d+ 秒$/)
+    expect(result.line).toMatch(/^等待首帧 · \d+ 秒$/)
     expect(result.shimmer).toBe(false)
   })
 
@@ -535,7 +681,7 @@ describe("turnActivitySummary", () => {
     } as AssistantMessage
     const t = (key: string, params?: Record<string, string | number>) => {
       if (key === "ui.sessionTurn.process.elapsedFor" && params?.seconds) {
-        return `耗时 ${params.seconds} 秒`
+        return `总耗时 ${params.seconds} 秒`
       }
       if (key === "ui.sessionTurn.reasoning.thoughtFor" && params?.seconds) {
         return `已思考 ${params.seconds} 秒`
@@ -566,10 +712,10 @@ describe("turnActivitySummary", () => {
   test("resolveInlinePhaseSummary appends phase segments as parts stream in", () => {
     const t = (key: string, params?: Record<string, string | number>) => {
       if (key === "ui.sessionTurn.process.phase.awaitingTtft" && params?.seconds) {
-        return `等待首包 · ${params.seconds} 秒`
+        return `等待首帧 · ${params.seconds} 秒`
       }
       if (key === "ui.sessionTurn.process.elapsedFor" && params?.seconds) {
-        return `耗时 ${params.seconds} 秒`
+        return `总耗时 ${params.seconds} 秒`
       }
       if (key === "ui.sessionTurn.reasoning.thoughtFor" && params?.seconds) {
         return `已思考 ${params.seconds} 秒`
@@ -604,7 +750,7 @@ describe("turnActivitySummary", () => {
       t,
       { working: true, userMessageCreated: 1_000, tick: 1 },
     )
-    expect(base.line).toMatch(/^等待首包 · \d+ 秒$/)
+    expect(base.line).toMatch(/^等待首帧 · \d+ 秒$/)
     expect(base.shimmer).toBe(false)
     expect(withReasoning.line).toContain("已思考")
     expect(withReasoning.shimmer).toBe(false)

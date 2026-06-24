@@ -84,21 +84,11 @@
               <div v-if="$slots.action" data-component="tool-action" class="shrink-0 self-center">
                 <slot name="action" />
               </div>
-              <span
-                v-if="durationLabel"
-                data-slot="basic-tool-duration"
-                class="shrink-0 self-center text-xs text-zinc-500 tabular-nums"
-              >{{ durationLabel }}</span>
             </div>
             <div v-else data-slot="basic-tool-tool-info" class="flex min-w-0 flex-1 items-center gap-2">
               <div class="min-w-0 flex-1">
                 <slot name="trigger" />
               </div>
-              <span
-                v-if="durationLabel"
-                data-slot="basic-tool-duration"
-                class="shrink-0 text-xs text-zinc-500 tabular-nums"
-              >{{ durationLabel }}</span>
               <div
                 v-if="$slots.action"
                 data-component="tool-action"
@@ -111,19 +101,27 @@
             </div>
           </div>
         </div>
-        <span
-          v-if="showCollapseControl && props.loading"
-          data-component="spinner"
-          class="basic-tool-spinner"
-          aria-hidden="true"
-        />
-        <span
-          v-else-if="showCollapseControl"
-          data-slot="basic-tool-chevron"
-          aria-hidden="true"
-        >
-          <Icon name="chevron-down" size="small" />
-        </span>
+        <div data-slot="basic-tool-trigger-tail" class="basic-tool-trigger-tail">
+          <span
+            v-if="durationLabel"
+            data-slot="basic-tool-duration"
+            class="shrink-0 text-xs text-zinc-500 tabular-nums"
+          >{{ durationLabel }}</span>
+          <span
+            v-if="showCollapseControl && props.loading"
+            data-component="spinner"
+            class="basic-tool-spinner"
+            aria-hidden="true"
+          />
+          <span
+            v-else
+            data-slot="basic-tool-chevron"
+            :data-placeholder="showCollapseControl ? undefined : ''"
+            aria-hidden="true"
+          >
+            <Icon v-if="showCollapseControl" name="chevron-down" size="small" />
+          </span>
+        </div>
       </div>
     </component>
     <div v-if="$slots['streaming-preview']" data-slot="basic-tool-streaming-preview">

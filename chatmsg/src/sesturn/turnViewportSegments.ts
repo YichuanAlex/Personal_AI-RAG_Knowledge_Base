@@ -341,6 +341,8 @@ export function resolveProcessSegmentHeaderState(input: {
   compactPhase?: SessionCompactPhase | null
   userMessageCreated?: unknown
   tick?: number
+  assistantMessages: AssistantMessage[]
+  allPartsByMessage?: Record<string, import("../shared/sdk/client").Part[] | undefined>
   t: ProcessHeaderTranslator
 }): ProcessHeaderState {
   const lastProcessIdx = findLastProcessSegmentIndex(input.segments)
@@ -368,6 +370,9 @@ export function resolveProcessSegmentHeaderState(input: {
     processGroups: input.processGroups,
     canCollapse: input.processSettled && (!input.working || !isActiveSegment),
     summaryLine,
+    processFlatItems: input.flatItems,
+    assistantMessages: input.assistantMessages,
+    allPartsByMessage: input.allPartsByMessage,
     compactPhase: isActiveSegment ? input.compactPhase : null,
     userMessageCreated: input.userMessageCreated,
     tick: input.tick,

@@ -143,7 +143,10 @@ export function computeTurnPhaseStats(
     compactSeconds = Math.max(1, Math.ceil(compact.lastDurationMs / 1000))
   }
 
-  const processSeconds = computePartWallClockSeconds(items.map((x) => ({ part: x.part })))
+  const processSeconds = computePartWallClockSeconds(
+    items.map((x) => ({ part: x.part })),
+    { useNowIfIncomplete: options?.useNowIfIncomplete },
+  )
 
   return {
     ttftSeconds,
@@ -189,6 +192,36 @@ export function hasStreamingProcessContent(items: FlatItem[]): boolean {
     }
     return false
   })
+}
+
+type AwaitingFirstFrameOptions = {
+  working?: boolean
+  userMessageCreated?: unknown
+  tick?: number
+  allPartsByMessage?: Record<string, PartType[] | undefined>
+}
+
+/** 首帧到达前：墙钟等待文案（与平铺模式一致，优先于仅含总耗时的摘要） */
+export function resolveAwaitingFirstFrameSubtitle(
+  items: FlatItem[],
+  messages: AssistantMessage[],
+  t: (key: string, params?: Record<string, string | number>) => string,
+  options?: AwaitingFirstFrameOptions,
+): string | undefined {
+  if (!options?.working) return undefined
+  void options.tick
+  if (hasStreamingProcessContent(items)) return undefined
+  const phaseStats = computeTurnPhaseStats(items, messages, {
+    userMessageCreated: options.userMessageCreated,
+    useNowIfIncomplete: true,
+    tick: options.tick,
+    allPartsByMessage: options.allPartsByMessage,
+  })
+  if (phaseStats.ttftSeconds > 0) return undefined
+  const started = coerceEpochMs(options.userMessageCreated)
+  if (!started) return undefined
+  const seconds = Math.max(1, Math.ceil((Date.now() - started) / 1000))
+  return t("ui.sessionTurn.process.phase.awaitingTtft", { seconds })
 }
 
 export { resolveToolDurationSeconds, resolveTextDurationSeconds }

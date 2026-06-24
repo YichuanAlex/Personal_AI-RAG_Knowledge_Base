@@ -1,12 +1,11 @@
 import type { AssistantMessage, Part as PartType, ReasoningPart, ToolPart } from "../shared/sdk/client"
 import type { SessionCompactPhase } from "../session/SessionDataContext"
 import {
-  computePartWallClockSeconds,
   resolveTurnEndMs,
   resolveTurnStartMs,
   coerceEpochMs,
 } from "./turnTimeUtils"
-import { computeTurnPhaseStats, buildPhaseStatSegments, hasStreamingProcessContent } from "./turnPhaseStats"
+import { computeTurnPhaseStats, buildPhaseStatSegments, hasStreamingProcessContent, resolveAwaitingFirstFrameSubtitle } from "./turnPhaseStats"
 import { resolveProcessHeaderState } from "./turnProcessHeader"
 
 export type TurnActivityStats = {
@@ -262,6 +261,21 @@ export function buildTurnActivityStatSegments(
   return segments
 }
 
+/** 摘要行是否包含总耗时片段（用于悬停说明） */
+export function summaryLineHasElapsedWallClock(line: string | undefined): boolean {
+  if (!line?.trim()) return false
+  return /(?:总)?耗时\s+\d+\s*秒/.test(line)
+}
+
+export function appendProcessSummaryHint(
+  line: string | undefined,
+  t: StatTranslate,
+): string | undefined {
+  if (!line?.trim()) return undefined
+  if (!summaryLineHasElapsedWallClock(line)) return line
+  return `${line}\n${t("ui.sessionTurn.process.elapsedHint")}`
+}
+
 export function formatTurnDurationSeconds(totalSeconds: number): string {
   if (totalSeconds < 60) return `${totalSeconds} 秒`
   const minutes = Math.floor(totalSeconds / 60)
@@ -274,7 +288,7 @@ export function formatTurnDurationSeconds(totalSeconds: number): string {
 export function computeTurnTotalWallClockSeconds(
   userMessageCreated: unknown,
   messages: AssistantMessage[],
-  options?: { useNowIfIncomplete?: boolean },
+  options?: { useNowIfIncomplete?: boolean; now?: number },
 ): number {
   const startMs = resolveTurnStartMs(userMessageCreated, messages)
   if (!startMs) {
@@ -284,7 +298,7 @@ export function computeTurnTotalWallClockSeconds(
   const endMs = resolveTurnEndMs(messages, options)
   if (!endMs || endMs <= startMs) {
     if (!options?.useNowIfIncomplete) return 0
-    const nowEnd = Date.now()
+    const nowEnd = options?.now ?? Date.now()
     if (nowEnd <= startMs) return 0
     return Math.max(1, Math.ceil((nowEnd - startMs) / 1000))
   }
@@ -335,12 +349,10 @@ export function buildProcessCollapsedSummary(
   const stats = computeTurnActivityStats(items, messages)
   const segments: string[] = []
 
-  // 耗时 = 整轮墙钟（用户发问 → 助手完成），含等待首包；分阶段指标为分解项，勿简单相加
-  const turnWallSeconds = computeTurnTotalWallClockSeconds(options?.userMessageCreated, messages, {
+  // 总耗时 = 整轮墙钟（用户发问 → 助手完成/此刻），含首帧等待与步骤间隔；分项为分类累计，勿相加
+  const elapsedSeconds = computeTurnTotalWallClockSeconds(options?.userMessageCreated, messages, {
     useNowIfIncomplete: options?.useNowIfIncomplete,
   })
-  const partSpanSeconds = computePartWallClockSeconds(items)
-  let elapsedSeconds = Math.max(turnWallSeconds, partSpanSeconds, stats.processSeconds)
 
   const phaseStats = computeTurnPhaseStats(items, messages, {
     userMessageCreated: options?.userMessageCreated,
@@ -352,11 +364,6 @@ export function buildProcessCollapsedSummary(
   const phaseSegments = buildPhaseStatSegments(phaseStats, t)
   for (const seg of phaseSegments) {
     if (!segments.includes(seg)) segments.push(seg)
-  }
-
-  if (elapsedSeconds > 0) {
-    const elapsedLabel = t("ui.sessionTurn.process.elapsedFor", { seconds: elapsedSeconds })
-    if (!segments.includes(elapsedLabel)) segments.push(elapsedLabel)
   }
 
   if (stats.filesRead > 0) {
@@ -379,6 +386,11 @@ export function buildProcessCollapsedSummary(
   }
   if (stats.planSteps > 0) {
     segments.push(t("ui.sessionTurn.activityBand.plannedSteps", { count: stats.planSteps }))
+  }
+
+  if (elapsedSeconds > 0) {
+    const elapsedLabel = t("ui.sessionTurn.process.elapsedFor", { seconds: elapsedSeconds })
+    if (!segments.includes(elapsedLabel)) segments.push(elapsedLabel)
   }
 
   if (segments.length === 0) {
@@ -426,21 +438,9 @@ export function resolveInlinePhaseSummary(
     }
   }
 
-  const phaseStats = computeTurnPhaseStats(items, messages, {
-    userMessageCreated: options?.userMessageCreated,
-    useNowIfIncomplete: working,
-    tick: options?.tick,
-    compactPhase: options?.compactPhase,
-    allPartsByMessage: options?.allPartsByMessage,
-  })
-
-  if (working && phaseStats.ttftSeconds === 0 && !hasStreamingProcessContent(items)) {
-    const started = coerceEpochMs(options?.userMessageCreated)
-    const seconds = started ? Math.max(1, Math.ceil((Date.now() - started) / 1000)) : 1
-    return {
-      line: t("ui.sessionTurn.process.phase.awaitingTtft", { seconds }),
-      shimmer: false,
-    }
+  const awaitingSubtitle = resolveAwaitingFirstFrameSubtitle(items, messages, t, options)
+  if (awaitingSubtitle) {
+    return { line: awaitingSubtitle, shimmer: false }
   }
 
   const summaryLine = buildProcessCollapsedSummary(items, messages, t, {

@@ -70,14 +70,27 @@ function resolvePartTimeBounds(part: PartType): { start?: number; end?: number }
 }
 
 /** 从 reasoning/tool part 的 start/end 计算墙钟秒数 */
-export function computePartWallClockSeconds(items: { part: PartType }[]): number {
+export function computePartWallClockSeconds(
+  items: { part: PartType }[],
+  options?: { useNowIfIncomplete?: boolean; now?: number },
+): number {
+  const nowMs = options?.now ?? Date.now()
   let minStart = Number.POSITIVE_INFINITY
   let maxEnd = 0
   let sawStart = false
   let sawEnd = false
+  let anyIncomplete = false
 
   for (const { part } of items) {
-    const { start, end } = resolvePartTimeBounds(part)
+    let { start, end } = resolvePartTimeBounds(part)
+    if (part.type === "tool") {
+      const st = (part as { state?: { status?: string } }).state
+      const running = st?.status === "pending" || st?.status === "running"
+      if (running) anyIncomplete = true
+      if (!end && running && options?.useNowIfIncomplete) {
+        end = nowMs
+      }
+    }
     if (typeof start === "number") {
       minStart = Math.min(minStart, start)
       sawStart = true
@@ -88,8 +101,22 @@ export function computePartWallClockSeconds(items: { part: PartType }[]): number
     }
   }
 
-  if (!sawStart || !sawEnd || maxEnd <= minStart) return 0
+  if (!sawStart) return 0
+  if (!sawEnd && anyIncomplete && options?.useNowIfIncomplete) {
+    maxEnd = nowMs
+    sawEnd = true
+  }
+  if (!sawEnd || maxEnd <= minStart) return 0
   return Math.max(1, Math.ceil((maxEnd - minStart) / 1000))
+}
+
+/** 整轮墙钟是否已落定（end-turn / aborted 且已有 completed） */
+export function isTurnWallClockSettled(assistantMessages: AssistantMessage[]): boolean {
+  const last = assistantMessages.at(-1)
+  if (!last) return false
+  const finish = last.finish
+  if (finish !== "end-turn" && finish !== "aborted") return false
+  return typeof resolveMessageCompletedMs(last) === "number"
 }
 
 export function resolveTurnStartMs(
@@ -111,18 +138,36 @@ export function resolveTurnStartMs(
 
 export function resolveTurnEndMs(
   assistantMessages: AssistantMessage[],
-  options?: { useNowIfIncomplete?: boolean },
+  options?: { useNowIfIncomplete?: boolean; now?: number },
 ): number | undefined {
+  const nowMs = options?.now ?? Date.now()
   let maxEnd = 0
   let sawEnd = false
+
   for (const msg of assistantMessages) {
     const completed = resolveMessageCompletedMs(msg)
+    if (completed) {
+      maxEnd = Math.max(maxEnd, completed)
+      sawEnd = true
+      continue
+    }
+    if (options?.useNowIfIncomplete) {
+      maxEnd = Math.max(maxEnd, nowMs)
+      sawEnd = true
+      continue
+    }
     const created = resolveMessageEpochMs(msg)
-    const candidate = completed ?? created
-    if (!candidate) continue
-    maxEnd = Math.max(maxEnd, candidate)
-    sawEnd = true
+    if (created) {
+      maxEnd = Math.max(maxEnd, created)
+      sawEnd = true
+    }
   }
+
+  // 多 step 循环：step-finish 会先写 completed（finish=tool-calls），墙钟应继续走到 now
+  if (sawEnd && options?.useNowIfIncomplete && !isTurnWallClockSettled(assistantMessages)) {
+    maxEnd = Math.max(maxEnd, nowMs)
+  }
+
   if (sawEnd) return maxEnd
-  return options?.useNowIfIncomplete ? Date.now() : undefined
+  return options?.useNowIfIncomplete ? nowMs : undefined
 }

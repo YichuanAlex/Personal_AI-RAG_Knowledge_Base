@@ -38,7 +38,7 @@
             <span
               data-slot="turn-process-panel-header-sub"
               :data-shimmer="showHeaderSubtitleShimmer ? '' : undefined"
-              :title="headerDisplaySubtitle"
+              :title="headerSubtitleTooltip"
             >{{ headerDisplaySubtitle }}</span>
           </template>
         </span>
@@ -79,10 +79,12 @@ import { useLanguage } from "../runtime/i18n/LanguageContext"
 import { ProgrammaticScrollMark } from "../shared/scroll/ProgrammaticScrollMark"
 import Icon from "../widget/icon/Icon.vue"
 import {
+  appendProcessSummaryHint,
   buildProcessCollapsedSummary,
   isProcessSummaryEmptyLine,
   resolveCollapsedProcessSummary,
 } from "./turnActivitySummary"
+import { resolveAwaitingFirstFrameSubtitle } from "./turnPhaseStats"
 import type { ProcessHeaderPhase } from "./turnProcessHeader"
 import { hasDurableProcessParts } from "./turnProcessArchive"
 import { resolveProcessPanelExpanded, resolveProcessPanelCollapsed, shouldClearUserOverrideForAutoCollapse, type ProcessPanelUserOverride } from "./turnProcessViewportState"
@@ -255,9 +257,25 @@ const summaryLine = computed(() =>
   }),
 )
 
+const awaitingFirstFrameSubtitle = computed(() => {
+  void summaryTick.value
+  if (!(props.working || props.globalWorking)) return undefined
+  return resolveAwaitingFirstFrameSubtitle(
+    props.flatItems,
+    props.assistantMessages,
+    t,
+    {
+      working: true,
+      userMessageCreated: props.userMessageCreated,
+      tick: summaryTick.value,
+      allPartsByMessage: props.allPartsByMessage,
+    },
+  )
+})
+
 function pickCollapsedSummary(): string | undefined {
   return resolveCollapsedProcessSummary(
-    [summaryLine.value, props.pinnedCollapsedSummary, props.headerSubtitle],
+    [awaitingFirstFrameSubtitle.value, summaryLine.value, props.pinnedCollapsedSummary, props.headerSubtitle],
     t,
   )
 }
@@ -283,20 +301,39 @@ const headerDotState = computed((): HeaderDotState => {
 })
 
 const headerDisplaySubtitle = computed(() => {
-  if (isCollapsed.value) {
-    if (props.working && !headerSummaryLine.value) return props.headerSubtitle
-    return headerSummaryLine.value
-  }
-  if (props.working) return props.headerSubtitle || headerSummaryLine.value
+  if (awaitingFirstFrameSubtitle.value) return awaitingFirstFrameSubtitle.value
+
+  const liveSummary =
+    headerSummaryLine.value && !isProcessSummaryEmptyLine(headerSummaryLine.value, t)
+      ? headerSummaryLine.value
+      : undefined
+
+  if (liveSummary) return liveSummary
+  if (props.working) return props.headerSubtitle
   return headerSummaryLine.value || props.headerSubtitle
 })
 
-const showHeaderSubtitleShimmer = computed(() => Boolean(props.showHeaderSubtitleShimmer))
+const showHeaderSubtitleShimmer = computed(() => {
+  if (awaitingFirstFrameSubtitle.value) return true
+  const line = headerDisplaySubtitle.value
+  if (
+    line &&
+    headerSummaryLine.value === line &&
+    !isProcessSummaryEmptyLine(line, t)
+  ) {
+    return false
+  }
+  return Boolean(props.showHeaderSubtitleShimmer)
+})
 
 const collapsedSummaryTitle = computed(() => {
   if (!isCollapsed.value) return undefined
-  return headerSummaryLine.value
+  return appendProcessSummaryHint(headerSummaryLine.value, t)
 })
+
+const headerSubtitleTooltip = computed(() =>
+  appendProcessSummaryHint(headerDisplaySubtitle.value, t),
+)
 
 const headerAriaLabel = computed(() =>
   isCollapsed.value ? expandLabel.value : collapseLabel.value,
