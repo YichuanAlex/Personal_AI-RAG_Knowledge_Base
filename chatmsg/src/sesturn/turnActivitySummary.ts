@@ -1,11 +1,14 @@
 import type { AssistantMessage, Part as PartType, ReasoningPart, ToolPart } from "../shared/sdk/client"
-import type { SessionCompactPhase } from "../session/SessionDataContext"
+import {
+  computeModelWaitStats,
+  formatModelWaitFooterLine,
+} from "./turnModelWaitStats"
 import {
   resolveTurnEndMs,
   resolveTurnStartMs,
   coerceEpochMs,
 } from "./turnTimeUtils"
-import { computeTurnPhaseStats, buildPhaseStatSegments, hasStreamingProcessContent, resolveAwaitingFirstFrameSubtitle } from "./turnPhaseStats"
+import { computeTurnPhaseStats, buildPhaseStatSegments, FOOTER_PHASE_SEGMENT_OPTIONS, hasStreamingProcessContent, resolveAwaitingFirstFrameSubtitle } from "./turnPhaseStats"
 import { resolveProcessHeaderState } from "./turnProcessHeader"
 
 export type TurnActivityStats = {
@@ -313,6 +316,12 @@ export type ProcessSummaryOptions = {
   /** 分阶段耗时：压缩状态等 */
   compactPhase?: import("../session/SessionDataContext").SessionCompactPhase | null
   allPartsByMessage?: Record<string, import("../shared/sdk/client").Part[] | undefined>
+  /** 是否在摘要行末尾追加整轮墙钟总耗时（UI 标题区默认 false，由底部 footer 展示） */
+  includeElapsedWallClock?: boolean
+  /** 是否包含耗时分项（首帧/压缩/已思考/工具/输出）；UI 标题区默认 false，由底部 footer 展示 */
+  includePhaseStats?: boolean
+  /** 是否包含次数分项（读取文件/技能等）；UI 底部默认 false */
+  includeActivityCounts?: boolean
 }
 
 export function detectTurnFailure(items: FlatItem[], messages: AssistantMessage[]): boolean {
@@ -339,33 +348,11 @@ export function detectTurnFlowFailure(items: FlatItem[], messages: AssistantMess
   return false
 }
 
-export function buildProcessCollapsedSummary(
-  items: FlatItem[],
-  messages: AssistantMessage[],
+function appendActivityCountSegments(
+  segments: string[],
+  stats: TurnActivityStats,
   t: (key: string, params?: Record<string, string | number>) => string,
-  options?: ProcessSummaryOptions,
-): string {
-  void options?.tick
-  const stats = computeTurnActivityStats(items, messages)
-  const segments: string[] = []
-
-  // 总耗时 = 整轮墙钟（用户发问 → 助手完成/此刻），含首帧等待与步骤间隔；分项为分类累计，勿相加
-  const elapsedSeconds = computeTurnTotalWallClockSeconds(options?.userMessageCreated, messages, {
-    useNowIfIncomplete: options?.useNowIfIncomplete,
-  })
-
-  const phaseStats = computeTurnPhaseStats(items, messages, {
-    userMessageCreated: options?.userMessageCreated,
-    useNowIfIncomplete: options?.useNowIfIncomplete,
-    tick: options?.tick,
-    compactPhase: options?.compactPhase,
-    allPartsByMessage: options?.allPartsByMessage,
-  })
-  const phaseSegments = buildPhaseStatSegments(phaseStats, t)
-  for (const seg of phaseSegments) {
-    if (!segments.includes(seg)) segments.push(seg)
-  }
-
+): void {
   if (stats.filesRead > 0) {
     segments.push(t("ui.sessionTurn.contextGroup.readFiles", { count: stats.filesRead }))
   }
@@ -387,16 +374,103 @@ export function buildProcessCollapsedSummary(
   if (stats.planSteps > 0) {
     segments.push(t("ui.sessionTurn.activityBand.plannedSteps", { count: stats.planSteps }))
   }
+}
 
-  if (elapsedSeconds > 0) {
-    const elapsedLabel = t("ui.sessionTurn.process.elapsedFor", { seconds: elapsedSeconds })
-    if (!segments.includes(elapsedLabel)) segments.push(elapsedLabel)
+/** 底部 footer：耗时分项（模型等待/压缩/已思考/工具，不含输出） */
+export function buildProcessPhaseSummaryLine(
+  items: FlatItem[],
+  messages: AssistantMessage[],
+  t: StatTranslate,
+  options?: ProcessSummaryOptions,
+): string {
+  void options?.tick
+  const segments: string[] = []
+
+  const modelWait = computeModelWaitStats(messages, {
+    userMessageCreated: options?.userMessageCreated,
+    useNowIfIncomplete: options?.useNowIfIncomplete,
+    tick: options?.tick,
+    allPartsByMessage: options?.allPartsByMessage,
+  })
+  const modelWaitLine = formatModelWaitFooterLine(modelWait, t)
+  if (modelWaitLine) segments.push(modelWaitLine)
+
+  const phaseStats = computeTurnPhaseStats(items, messages, {
+    userMessageCreated: options?.userMessageCreated,
+    useNowIfIncomplete: options?.useNowIfIncomplete,
+    tick: options?.tick,
+    compactPhase: options?.compactPhase,
+    allPartsByMessage: options?.allPartsByMessage,
+  })
+  for (const seg of buildPhaseStatSegments(phaseStats, t, FOOTER_PHASE_SEGMENT_OPTIONS)) {
+    segments.push(seg)
+  }
+
+  if (segments.length === 0) return ""
+  return segments.join(t("ui.sessionTurn.contextGroup.separator"))
+}
+
+export function buildProcessCollapsedSummary(
+  items: FlatItem[],
+  messages: AssistantMessage[],
+  t: (key: string, params?: Record<string, string | number>) => string,
+  options?: ProcessSummaryOptions,
+): string {
+  void options?.tick
+  const segments: string[] = []
+
+  if (options?.includePhaseStats !== false) {
+    const modelWait = computeModelWaitStats(messages, {
+      userMessageCreated: options?.userMessageCreated,
+      useNowIfIncomplete: options?.useNowIfIncomplete,
+      tick: options?.tick,
+      allPartsByMessage: options?.allPartsByMessage,
+    })
+    const modelWaitLine = formatModelWaitFooterLine(modelWait, t)
+    if (modelWaitLine && !segments.includes(modelWaitLine)) segments.push(modelWaitLine)
+
+    const phaseStats = computeTurnPhaseStats(items, messages, {
+      userMessageCreated: options?.userMessageCreated,
+      useNowIfIncomplete: options?.useNowIfIncomplete,
+      tick: options?.tick,
+      compactPhase: options?.compactPhase,
+      allPartsByMessage: options?.allPartsByMessage,
+    })
+    for (const seg of buildPhaseStatSegments(phaseStats, t)) {
+      if (!segments.includes(seg)) segments.push(seg)
+    }
+  }
+
+  if (options?.includeActivityCounts !== false) {
+    const stats = computeTurnActivityStats(items, messages)
+    appendActivityCountSegments(segments, stats, t)
+  }
+
+  // 总耗时 = 整轮墙钟（用户发问 → 助手完成/此刻），含首帧等待与步骤间隔；分项为分类累计，勿相加
+  if (options?.includeElapsedWallClock !== false) {
+    const elapsedSeconds = computeTurnTotalWallClockSeconds(options?.userMessageCreated, messages, {
+      useNowIfIncomplete: options?.useNowIfIncomplete,
+    })
+    if (elapsedSeconds > 0) {
+      const elapsedLabel = t("ui.sessionTurn.process.elapsedFor", { seconds: elapsedSeconds })
+      if (!segments.includes(elapsedLabel)) segments.push(elapsedLabel)
+    }
   }
 
   if (segments.length === 0) {
     return t("ui.sessionTurn.process.summaryEmpty")
   }
   return segments.join(t("ui.sessionTurn.contextGroup.separator"))
+}
+
+/** 过程视口标题副文案：仅次数分项（读取文件/技能等） */
+export const UI_HEADER_PROCESS_SUMMARY_OPTIONS: Pick<
+  ProcessSummaryOptions,
+  "includePhaseStats" | "includeActivityCounts" | "includeElapsedWallClock"
+> = {
+  includePhaseStats: false,
+  includeActivityCounts: true,
+  includeElapsedWallClock: false,
 }
 
 export type InlinePhaseSummary = {
@@ -449,6 +523,7 @@ export function resolveInlinePhaseSummary(
     tick: options?.tick,
     compactPhase: options?.compactPhase,
     allPartsByMessage: options?.allPartsByMessage,
+    ...UI_HEADER_PROCESS_SUMMARY_OPTIONS,
   })
 
   if (!isProcessSummaryEmptyLine(summaryLine, t)) {

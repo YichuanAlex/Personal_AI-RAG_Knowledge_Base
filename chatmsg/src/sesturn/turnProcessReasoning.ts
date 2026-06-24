@@ -48,13 +48,14 @@ export function reasoningHasContentAfter(
     return textEndsActiveReasoning(later.part, working)
   })
 }
-/** 是否仍在流式思考中（未结束、无后续内容） */
+/** 是否仍在流式思考中（未结束、无后续内容、且已有可见正文） */
 export function isActiveReasoningPart(
   part: PartType,
   items: TimelineItem[],
   working: boolean,
 ): boolean {
   if (part.type !== "reasoning") return false
+  if (isEmptyReasoningPart(part)) return false
   const rp = part as ReasoningPart
   if (rp.time?.end) return false
   if (!working) return false
