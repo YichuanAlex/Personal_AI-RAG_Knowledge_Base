@@ -179,8 +179,57 @@ describe("turnModelWaitStats", () => {
       allPartsByMessage: {
         m1: [
           { id: "ss1", type: "step-start", metadata: { ttftMs: 1000 } },
+          { id: "tool1", type: "tool", state: { status: "completed" } },
         ],
       },
     })).toBe(true)
+  })
+
+  test("isAwaitingModelResponse false when final response has started", () => {
+    const messages = [{ id: "m1", sessionID: "s1", role: "assistant" }] as AssistantMessage[]
+    const items = [{
+      messageID: "m1",
+      message: messages[0],
+      part: {
+        id: "r1",
+        type: "reasoning" as const,
+        text: "done thinking",
+        time: { start: 1, end: 2 },
+      },
+    }]
+    expect(isAwaitingModelResponse(items, messages, {
+      working: true,
+      hasFinalResponse: true,
+      allPartsByMessage: {
+        m1: [
+          { id: "ss1", type: "step-start", metadata: { ttftMs: 1000 } },
+          items[0].part,
+          { id: "t1", type: "text", text: "hello", metadata: { segment: "response" } },
+        ],
+      },
+    })).toBe(false)
+  })
+
+  test("isAwaitingModelResponse false after reasoning ends without another model round", () => {
+    const messages = [{ id: "m1", sessionID: "s1", role: "assistant" }] as AssistantMessage[]
+    const items = [{
+      messageID: "m1",
+      message: messages[0],
+      part: {
+        id: "r1",
+        type: "reasoning" as const,
+        text: "thought",
+        time: { start: 1, end: 2 },
+      },
+    }]
+    expect(isAwaitingModelResponse(items, messages, {
+      working: true,
+      allPartsByMessage: {
+        m1: [
+          { id: "ss1", type: "step-start", metadata: { ttftMs: 1000 } },
+          items[0].part,
+        ],
+      },
+    })).toBe(false)
   })
 })

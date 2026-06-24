@@ -20,6 +20,8 @@ type ModelWaitOptions = {
   now?: number
   tick?: number
   allPartsByMessage?: Record<string, PartType[] | undefined>
+  /** 最终回复已路由到回复区（精简视口 deliverable） */
+  hasFinalResponse?: boolean
 }
 
 /** store 追加序收集本轮所有 step-start（每次 LLM 调用一条） */
@@ -158,7 +160,77 @@ function isTextPartStreaming(part: PartType, working: boolean): boolean {
   return !coerceEpochMs(tp.time?.end)
 }
 
-/** 模型是否仍在向当前 step 输出（思考 / 工具 / 过渡正文流式） */
+function isToolPartCompleted(part: PartType): boolean {
+  if (part.type !== "tool") return false
+  const status = (part as { state?: { status?: string } }).state?.status
+  return status === "completed" || status === "error"
+}
+
+function collectTurnFlatItems(
+  messages: AssistantMessage[],
+  allPartsByMessage?: Record<string, PartType[] | undefined>,
+): FlatItem[] {
+  const out: FlatItem[] = []
+  for (const msg of messages) {
+    for (const part of allPartsByMessage?.[msg.id] ?? []) {
+      if (part) out.push({ messageID: msg.id, message: msg, part })
+    }
+  }
+  return out
+}
+
+/** 最终回复是否已开始（含已路由到 deliverable 的 response 段） */
+export function hasTurnFinalResponseStarted(
+  messages: AssistantMessage[],
+  options?: Pick<ModelWaitOptions, "allPartsByMessage" | "hasFinalResponse">,
+): boolean {
+  if (options?.hasFinalResponse === true) return true
+  for (const msg of messages) {
+    for (const part of options?.allPartsByMessage?.[msg.id] ?? []) {
+      if (part?.type !== "text") continue
+      const tp = part as TextPart & { metadata?: { segment?: string } }
+      if (!tp.text?.trim()) continue
+      if (tp.metadata?.segment === "response") return true
+    }
+  }
+  return false
+}
+
+/** 工具已结束、下一轮 step-start 尚未到达 */
+function isBetweenModelRounds(refs: StepPartRef[]): boolean {
+  const lastPart = refs[refs.length - 1]?.part
+  if (!lastPart) return false
+  if (isToolPartCompleted(lastPart)) return true
+  if (lastPart.type === "step-finish" && (lastPart as { reason?: string }).reason === "tool-calls") {
+    return true
+  }
+  return false
+}
+
+/** 当前 step-start 已有 ttft，但尚无实质输出（含空 reasoning 壳） */
+function isOpenStepAwaitingContent(refs: StepPartRef[], stepStarts: PartType[]): boolean {
+  const lastStep = stepStarts[stepStarts.length - 1]
+  const lastStepIdx = refs.findIndex((r) => r.part.id === lastStep.id)
+  if (lastStepIdx < 0) return true
+
+  for (let i = lastStepIdx + 1; i < refs.length; i++) {
+    const p = refs[i].part
+    if (p.type === "step-start") break
+    if (p.type === "tool") return false
+    if (p.type === "reasoning" && (p as ReasoningPart).text?.trim()) return false
+    if (p.type === "text" && (p as TextPart).text?.trim()) return false
+    if (p.type === "step-finish") return false
+  }
+  return true
+}
+
+function mergeTurnFlatItems(segmentItems: FlatItem[], turnItems: FlatItem[]): FlatItem[] {
+  const byId = new Map<string, FlatItem>()
+  for (const item of turnItems) byId.set(item.part.id, item)
+  for (const item of segmentItems) byId.set(item.part.id, item)
+  return [...byId.values()]
+}
+
 export function hasActiveModelOutput(items: FlatItem[], working: boolean): boolean {
   if (!working) return false
   const timeline = items.map((x) => ({ part: x.part }))
@@ -237,7 +309,12 @@ export function isAwaitingModelResponse(
   if (!options?.working) return false
   void options.tick
 
-  if (hasActiveModelOutput(items, true)) return false
+  if (hasTurnFinalResponseStarted(messages, options)) return false
+
+  const turnItems = options.allPartsByMessage
+    ? mergeTurnFlatItems(items, collectTurnFlatItems(messages, options.allPartsByMessage))
+    : items
+  if (hasActiveModelOutput(turnItems, true)) return false
 
   const stepStarts = collectOrderedStepStarts(messages, options.allPartsByMessage)
   if (stepStarts.length === 0) {
@@ -247,8 +324,11 @@ export function isAwaitingModelResponse(
   const last = stepStarts[stepStarts.length - 1]
   if (readTtftMs(last) === undefined) return true
 
-  // 上一轮首包已到、工具已结束，下一轮 step-start 尚未到达或尚未出字
-  return true
+  const refs = collectStepPartRefs(messages, options.allPartsByMessage)
+  if (isBetweenModelRounds(refs)) return true
+  if (isOpenStepAwaitingContent(refs, stepStarts)) return true
+
+  return false
 }
 
 export function formatModelWaitFooterLine(

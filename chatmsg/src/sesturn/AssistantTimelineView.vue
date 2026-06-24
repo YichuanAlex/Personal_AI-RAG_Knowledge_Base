@@ -31,6 +31,7 @@
           :show-header-subtitle-shimmer="processSegmentHeaderState(seg, segIdx).showSubtitleShimmer"
           :compact-phase="sessionCompactPhase"
           :all-parts-by-message="data.store.part"
+          :has-final-response="hasFinalResponse"
         >
           <template
             v-for="(entry, idx) in segmentProcessDisplayEntries(seg)"
@@ -1163,6 +1164,7 @@ const isAwaitingModelPlaceholder = computed(() => {
     userMessageCreated: resolvedUserMessageCreated.value,
     tick: durationTick.value,
     allPartsByMessage: data.store.part,
+    hasFinalResponse: hasFinalResponse.value,
   })
 })
 

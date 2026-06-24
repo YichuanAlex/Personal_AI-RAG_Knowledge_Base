@@ -123,6 +123,8 @@ const props = defineProps<{
   showHeaderSubtitleShimmer?: boolean
   compactPhase?: import("../session/SessionDataContext").SessionCompactPhase | null
   allPartsByMessage?: Record<string, PartType[] | undefined>
+  /** 最终回复已开始（精简视口 deliverable 区） */
+  hasFinalResponse?: boolean
 }>()
 
 const registeredPartErrors = ref<ProcessPartErrorMap>({})
@@ -248,6 +250,7 @@ const isAwaitingContent = computed(() => {
     working: props.working,
     userMessageCreated: props.userMessageCreated,
     allPartsByMessage: props.allPartsByMessage,
+    hasFinalResponse: props.hasFinalResponse,
     tick: summaryTick.value,
   })
 })

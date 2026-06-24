@@ -7,7 +7,9 @@
     role="status"
   >
     <span data-slot="reasoning-card-summary" class="flex min-w-0 flex-grow items-center gap-2">
-      <span v-if="awaitingPrompt" class="thinking-awaiting-spinner" data-slot="thinking-awaiting-spinner" aria-hidden="true" />
+      <span v-if="awaitingPrompt" data-slot="reasoning-card-icon">
+        <span class="thinking-awaiting-spinner" data-slot="thinking-awaiting-spinner" aria-hidden="true" />
+      </span>
       <span v-else data-slot="reasoning-card-icon">
         <BusyInlineDot variant="thinking" />
       </span>
@@ -58,9 +60,10 @@ const label = computed(() => {
 
 <style scoped>
 .thinking-awaiting-spinner {
-  display: inline-block;
+  display: block;
   width: 14px;
   height: 14px;
+  margin-left: 5px;
   border: 1.5px solid rgba(161, 161, 170, 0.35);
   border-top-color: rgba(113, 113, 122, 0.95);
   border-radius: 9999px;
