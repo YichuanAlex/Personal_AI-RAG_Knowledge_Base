@@ -256,7 +256,7 @@ import {
 import {
   hasActiveProcessWhileWorking,
 } from "./turnProcessHeader"
-import { isPendingActionGroup } from "./turnProcessInteraction"
+import { isPendingActionGroup, isTurnAwaitingUserInput } from "./turnProcessInteraction"
 import { isTimelineDeliverableGroup } from "./turnDeliverables"
 import { buildProcessPartErrorSeed } from "./turnProcessToolErrors"
 import {
@@ -1065,9 +1065,31 @@ const turnActionsReady = computed(() =>
 
 const showTurnActionsSlot = computed(() => !!slots["turn-actions"] && turnActionsReady.value)
 
+const assistantMessageIds = computed(() => props.assistantMessages.map((m) => m.id))
+
+/** 表单/问答等待用户操作：墙钟「已用时」冻结，不计入空等 */
+const isAwaitingUserInput = computed(() => {
+  const sid = sessionID.value
+  if (!sid) return false
+  return isTurnAwaitingUserInput(
+    data.store,
+    sid,
+    assistantMessageIds.value,
+    flatItems.value,
+  )
+})
+
+/** 墙钟是否仍以 Date.now() 续计（仅当前 turn 且会话在跑；不含等人/断线空等） */
+const turnWallClockLive = computed(
+  () =>
+    props.working
+    && !turnDurationSettled.value
+    && !isAwaitingUserInput.value,
+)
+
 const durationTick = ref(0)
 watch(
-  () => !turnDurationSettled.value,
+  () => turnWallClockLive.value,
   (active, _, onCleanup) => {
     if (!active) return
     const id = window.setInterval(() => {
@@ -1081,7 +1103,7 @@ watch(
 const turnTotalSeconds = computed(() => {
   void durationTick.value
   const fromTurn = computeTurnTotalWallClockSeconds(resolvedUserMessageCreated.value, props.assistantMessages, {
-    useNowIfIncomplete: !turnDurationSettled.value,
+    useNowIfIncomplete: turnWallClockLive.value,
   })
   if (fromTurn > 0) return fromTurn
   return computePartWallClockSeconds(flatItems.value)
@@ -1091,7 +1113,7 @@ const turnPhaseSummaryLine = computed(() => {
   void durationTick.value
   return buildProcessPhaseSummaryLine(flatItems.value, props.assistantMessages, t, {
     userMessageCreated: resolvedUserMessageCreated.value,
-    useNowIfIncomplete: !turnDurationSettled.value,
+    useNowIfIncomplete: turnWallClockLive.value,
     tick: durationTick.value,
     compactPhase: sessionCompactPhase.value,
     allPartsByMessage: data.store.part,

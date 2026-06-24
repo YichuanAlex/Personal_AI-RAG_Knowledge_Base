@@ -183,4 +183,24 @@ describe("computeTurnTotalWallClockSeconds", () => {
       }),
     ).toBe(44)
   })
+
+  test("multi-step turn wall clock freezes at last completed when not live", () => {
+    const userCreated = 1_000
+    const messages = [
+      {
+        id: "a1",
+        sessionID: "s1",
+        role: "assistant",
+        finish: "tool-calls",
+        time: { created: 2_000, completed: 24_000 },
+      },
+    ] as AssistantMessage[]
+
+    expect(
+      computeTurnTotalWallClockSeconds(userCreated, messages, {
+        useNowIfIncomplete: false,
+        now: 120_000,
+      }),
+    ).toBe(23)
+  })
 })
