@@ -71,7 +71,7 @@ class A2uiPromptTest {
         Files.writeString(blocking, """
                 {
                   "formId": "1.资格审核单",
-                  "surfaceId": "qualification_review",
+                  "surfaceId": "illness_summary",
                   "catalogMeta": {
                     "mode": "blocking",
                     "description": "资格审核",
@@ -108,7 +108,7 @@ class A2uiPromptTest {
         assertThat(catalog).contains("<a2ui-form-catalog>");
         assertThat(catalog).contains("=== Blocking forms (use await_surface) ===");
         assertThat(catalog).contains("=== Display forms (use display_surface) ===");
-        assertThat(catalog).contains("formId=\"1.资格审核单\" surfaceId=\"qualification_review\" (mode: blocking)");
+        assertThat(catalog).contains("formId=\"1.资格审核单\" surfaceId=\"illness_summary\" (mode: blocking)");
         assertThat(catalog).contains("适用：资格审核");
         assertThat(catalog).contains("关键词：审核、资格");
         assertThat(catalog).contains("formId=\"8.门诊记录\" surfaceId=\"outpatient_records\" (mode: display)");
