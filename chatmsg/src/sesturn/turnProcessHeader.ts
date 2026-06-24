@@ -2,7 +2,7 @@ import type { AssistantMessage, Part as PartType } from "../shared/sdk/client"
 import type { UiI18nKey, UiI18nParams } from "../shared/types/i18n"
 import type { SessionCompactPhase } from "../session/SessionDataContext"
 import { coerceEpochMs } from "./turnTimeUtils"
-import { isActiveReasoningPart } from "./turnProcessReasoning"
+import { isActiveReasoningPart, isOpenReasoningPart } from "./turnProcessReasoning"
 import { isToolPartInProgress } from "./turnProcessCollapse"
 import type { ContextToolPart } from "./PartUtils"
 import { resolveAwaitingFirstFrameSubtitle } from "./turnPhaseStats"
@@ -22,7 +22,7 @@ export function hasActiveReasoningInProcess(
   working: boolean,
 ): boolean {
   if (!working) return false
-  return flatItems.some((x) => isActiveReasoningPart(x.part, flatItems, working))
+  return flatItems.some((x) => isOpenReasoningPart(x.part, flatItems, working))
 }
 
 export function isProcessToolGroupBusy(parts: { part: ContextToolPart }[]): boolean {

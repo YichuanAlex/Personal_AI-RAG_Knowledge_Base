@@ -31,6 +31,7 @@
           :show-header-subtitle-shimmer="processSegmentHeaderState(seg, segIdx).showSubtitleShimmer"
           :compact-phase="sessionCompactPhase"
           :all-parts-by-message="data.store.part"
+          :has-final-response="hasFinalResponse"
         >
           <template
             v-for="(entry, idx) in segmentProcessDisplayEntries(seg)"
@@ -121,26 +122,6 @@
 
     <!-- inline：时间线平铺；context/mcp 默认折叠为组摘要（可点开看明细），无 Activity Band、无过程视口 -->
     <template v-else>
-      <div
-        v-if="inlinePhaseSummaryVisible"
-        data-slot="session-turn-phase-summary"
-        :data-shimmer="inlinePhaseSummary.shimmer ? '' : undefined"
-        :title="inlinePhaseSummaryTooltip"
-      >
-        <span data-slot="session-turn-phase-summary-main">{{ t("ui.sessionTurn.process.title") }}</span>
-        <span
-          v-if="inlinePhaseSummary.line"
-          data-slot="session-turn-phase-summary-sep"
-          aria-hidden="true"
-        >·</span>
-        <span data-slot="session-turn-phase-summary-detail">{{ inlinePhaseSummary.line }}</span>
-      </div>
-      <ThinkingShimmerView
-        v-if="!inlinePhaseSummaryVisible"
-        :working="working"
-        :visible-count="visibleItems.length"
-        :heading="thinkingHeading"
-      />
       <TimelineEntryRenderer
         v-for="(entry, idx) in inlineDisplayEntries"
         :key="entry.key"
@@ -151,6 +132,18 @@
         :tool-default-open="entry.group.kind === 'part' ? toolDefaultOpenFor(entry.group.part) : undefined"
         :tool-group-busy="isInlineTimelineGroupBusy(entry.group, idx)"
         :compact-reasoning="false"
+      />
+      <ThinkingShimmerView
+        v-if="isAwaitingModelPlaceholder"
+        :working="working"
+        :visible-count="visibleItems.length"
+        awaiting-prompt
+      />
+      <ThinkingShimmerView
+        v-else-if="!turnFooterVisible"
+        :working="working"
+        :visible-count="visibleItems.length"
+        :heading="thinkingHeading"
       />
       <div
         v-if="actionDisplayEntries.length > 0"
@@ -172,19 +165,34 @@
     <div
       v-if="showTurnResponseFooter"
       data-slot="session-turn-response-section"
-      :data-has-duration="turnDurationAriaLabel ? '' : undefined"
+      :data-has-duration="turnFooterVisible ? '' : undefined"
     >
       <span
-        v-if="turnDurationAriaLabel"
+        v-if="turnFooterVisible"
         data-slot="session-turn-turn-duration"
         :data-settled="turnDurationSettled ? '' : undefined"
-        :aria-label="turnDurationAriaLabel"
+        :aria-label="turnFooterAriaLabel"
+        :title="turnDurationTooltip"
       >
-        <span data-slot="session-turn-turn-duration-label">{{ turnDurationPrefix }}</span>
-        <template v-if="turnDurationValue">
-          <span data-slot="session-turn-turn-duration-sep" aria-hidden="true">·</span>
-          <span data-slot="session-turn-turn-duration-value">{{ turnDurationValue }}</span>
+        <template v-if="turnPhaseSummaryLine">
+          <span data-slot="session-turn-turn-duration-phases">{{ turnPhaseSummaryLine }}</span>
+          <span
+            v-if="turnDurationPrefix || turnDurationValue"
+            data-slot="session-turn-turn-duration-sep"
+            aria-hidden="true"
+          >·</span>
         </template>
+        <span
+          v-if="turnDurationPrefix || turnDurationValue"
+          data-slot="session-turn-turn-duration-total"
+        >
+          <span v-if="turnDurationPrefix" data-slot="session-turn-turn-duration-label">{{ turnDurationPrefix }}</span>
+          <span v-if="turnDurationValue" data-slot="session-turn-turn-duration-value">{{ turnDurationValue }}</span>
+        </span>
+        <span
+          v-else-if="!turnDurationSettled && !turnPhaseSummaryLine"
+          data-slot="session-turn-turn-duration-label"
+        >{{ t("ui.sessionTurn.turnDuration.measuring") }}</span>
       </span>
       <div
         v-if="showTurnActionsSlot"
@@ -228,8 +236,17 @@ import TurnProcessViewport from "./TurnProcessViewport.vue"
 import ThinkingShimmerView from "./ThinkingShimmerView.vue"
 import { todosFromTodowritePart, isBatchExecutionActive, isTodoTransitionProgressActive, shouldShowTodosToolInTimeline, shouldShowTodosToolPart, isPlanTodowritePart } from "../session/sessionTodoUiState"
 import { PartUtils, type ContextToolPart } from "./PartUtils"
-import { appendProcessSummaryHint, buildProcessCollapsedSummary, computeTurnTotalWallClockSeconds, formatTurnDurationSeconds, isProcessSummaryEmptyLine, resolveInlinePhaseSummary } from "./turnActivitySummary"
-import { resolveMessageEpochMs, coerceEpochMs, computePartWallClockSeconds } from "./turnTimeUtils"
+import {
+  appendProcessSummaryHint,
+  buildProcessCollapsedSummary,
+  buildProcessPhaseSummaryLine,
+  computeTurnTotalWallClockSeconds,
+  formatTurnDurationSeconds,
+  isProcessSummaryEmptyLine,
+  UI_HEADER_PROCESS_SUMMARY_OPTIONS,
+} from "./turnActivitySummary"
+import { resolveMessageEpochMs, coerceEpochMs, computePartWallClockSeconds, isTurnWallClockSettled } from "./turnTimeUtils"
+import { isAwaitingModelResponse } from "./turnModelWaitStats"
 import { buildProcessFlatDisplayEntries } from "./turnActivityBand"
 import {
   isInlineTimelineGroupVisible,
@@ -411,8 +428,12 @@ const assistantTurnComplete = computed(() => {
 
 const lastAssistantMessageFinish = computed(() => props.assistantMessages.at(-1)?.finish)
 
-/** 用时文案：整轮 end-turn/aborted 后用「本轮用时」；多 step 中间态虽有 completed 仍视为流式 */
-const turnDurationSettled = computed(() => !turnStillStreaming.value)
+/** 用时文案：end-turn 或会话 idle 且 assistant 已 completed 后用「本轮用时」 */
+const turnDurationSettled = computed(() => {
+  if (isTurnWallClockSettled(props.assistantMessages)) return true
+  if (!props.working && assistantTurnComplete.value) return true
+  return !isUserTurnStillStreaming(props.assistantMessages, props.working)
+})
 
 /** step 边界解析用 store 追加序，避免 step-start/finish 无时间戳被排乱 */
 const stepResolutionItems = computed(() => {
@@ -866,6 +887,7 @@ function processSegmentHeaderState(
     tick: durationTick.value,
     compactPhase: sessionCompactPhase.value,
     allPartsByMessage: data.store.part,
+    ...UI_HEADER_PROCESS_SUMMARY_OPTIONS,
   })
   const segmentPartIds = new Set(flat.map((x) => x.part.id))
   const hasLiveReasoning = flatItems.value.some(
@@ -1045,7 +1067,7 @@ const showTurnActionsSlot = computed(() => !!slots["turn-actions"] && turnAction
 
 const durationTick = ref(0)
 watch(
-  () => !turnDurationSettled.value && props.working,
+  () => !turnDurationSettled.value,
   (active, _, onCleanup) => {
     if (!active) return
     const id = window.setInterval(() => {
@@ -1059,52 +1081,92 @@ watch(
 const turnTotalSeconds = computed(() => {
   void durationTick.value
   const fromTurn = computeTurnTotalWallClockSeconds(resolvedUserMessageCreated.value, props.assistantMessages, {
-    useNowIfIncomplete: !turnDurationSettled.value && props.working,
+    useNowIfIncomplete: !turnDurationSettled.value,
   })
   if (fromTurn > 0) return fromTurn
   return computePartWallClockSeconds(flatItems.value)
 })
 
-const turnDurationPrefix = computed(() => {
-  if (!turnDurationSettled.value || turnTotalSeconds.value <= 0) return ""
-  return t("ui.sessionTurn.turnDuration.totalLabel")
-})
-
-const turnDurationValue = computed(() => {
-  if (!turnDurationSettled.value || turnTotalSeconds.value <= 0) return ""
-  return formatTurnDurationSeconds(turnTotalSeconds.value)
-})
-
-const turnDurationAriaLabel = computed(() => {
-  if (!turnDurationPrefix.value) return ""
-  if (turnDurationValue.value) return `${turnDurationPrefix.value} ${turnDurationValue.value}`
-  return turnDurationPrefix.value
-})
-
-const showTurnResponseFooter = computed(
-  () => turnDurationAriaLabel.value.length > 0 || showTurnActionsSlot.value,
-)
-
-/** 完整平铺：流式中逐步刷新分阶段耗时；尚无指标时用阶段占位文案 */
-const inlinePhaseSummary = computed(() => {
-  if (isViewportMode.value) return { line: undefined, shimmer: false }
+const turnPhaseSummaryLine = computed(() => {
   void durationTick.value
-  return resolveInlinePhaseSummary(flatItems.value, props.assistantMessages, t, {
-    working: props.working,
+  return buildProcessPhaseSummaryLine(flatItems.value, props.assistantMessages, t, {
     userMessageCreated: resolvedUserMessageCreated.value,
+    useNowIfIncomplete: !turnDurationSettled.value,
     tick: durationTick.value,
     compactPhase: sessionCompactPhase.value,
     allPartsByMessage: data.store.part,
   })
 })
 
-const inlinePhaseSummaryVisible = computed(
-  () => !isViewportMode.value && Boolean(inlinePhaseSummary.value.line),
+const showTurnDuration = computed(() => {
+  if (turnDurationSettled.value) return turnTotalSeconds.value > 0
+  return props.assistantMessages.length > 0 || props.working
+})
+
+const turnDurationPrefix = computed(() => {
+  if (!showTurnDuration.value) return ""
+  if (turnDurationSettled.value) {
+    if (turnTotalSeconds.value <= 0) return ""
+    return t("ui.sessionTurn.turnDuration.totalLabel")
+  }
+  if (turnTotalSeconds.value <= 0) return ""
+  return t("ui.sessionTurn.turnDuration.elapsedLabel")
+})
+
+const turnDurationValue = computed(() => {
+  if (!showTurnDuration.value || turnTotalSeconds.value <= 0) return ""
+  return formatTurnDurationSeconds(turnTotalSeconds.value)
+})
+
+const turnFooterAriaLabel = computed(() => {
+  const parts: string[] = []
+  if (turnPhaseSummaryLine.value) parts.push(turnPhaseSummaryLine.value)
+  if (turnDurationSettled.value) {
+    if (turnDurationPrefix.value && turnDurationValue.value) {
+      parts.push(`${turnDurationPrefix.value} ${turnDurationValue.value}`)
+    } else if (turnDurationPrefix.value) {
+      parts.push(turnDurationPrefix.value)
+    }
+  } else if (turnTotalSeconds.value > 0) {
+    parts.push(
+      t("ui.sessionTurn.turnDuration.elapsed", {
+        duration: formatTurnDurationSeconds(turnTotalSeconds.value),
+      }),
+    )
+  } else if (!turnPhaseSummaryLine.value) {
+    parts.push(t("ui.sessionTurn.turnDuration.measuring"))
+  }
+  return parts.join(" · ")
+})
+
+const turnFooterVisible = computed(
+  () =>
+  turnPhaseSummaryLine.value.length > 0
+    || turnDurationPrefix.value.length > 0
+    || turnDurationValue.value.length > 0
+    || (!turnDurationSettled.value && showTurnDuration.value),
 )
 
-const inlinePhaseSummaryTooltip = computed(() =>
-  appendProcessSummaryHint(inlinePhaseSummary.value.line, t),
+const turnDurationTooltip = computed(() => {
+  if (!turnFooterVisible.value) return undefined
+  if (turnTotalSeconds.value <= 0 && turnDurationSettled.value) return undefined
+  return t("ui.sessionTurn.process.elapsedHint")
+})
+
+const showTurnResponseFooter = computed(
+  () => turnFooterVisible.value || showTurnActionsSlot.value,
 )
+
+const isAwaitingModelPlaceholder = computed(() => {
+  void durationTick.value
+  return isAwaitingModelResponse(flatItems.value, props.assistantMessages, {
+    working: props.working,
+    userMessageCreated: resolvedUserMessageCreated.value,
+    tick: durationTick.value,
+    allPartsByMessage: data.store.part,
+    hasFinalResponse: hasFinalResponse.value,
+  })
+})
 
 watch(
   () => ({
