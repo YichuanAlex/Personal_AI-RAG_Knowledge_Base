@@ -39,7 +39,11 @@ const { t } = useI18n()
 
 const props = defineProps<ToolProps>()
 
-const items = computed(() => buildBatchItems(props.input, props.output))
+const items = computed(() =>
+  buildBatchItems(props.input, props.output, {
+    fallbackTotalSeconds: props.durationSeconds,
+  }),
+)
 
 const batchCount = computed(() => items.value.length)
 const successCount = computed(() => items.value.filter((it) => it.status === "completed").length)

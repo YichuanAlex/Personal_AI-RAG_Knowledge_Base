@@ -70,14 +70,27 @@ function resolvePartTimeBounds(part: PartType): { start?: number; end?: number }
 }
 
 /** 从 reasoning/tool part 的 start/end 计算墙钟秒数 */
-export function computePartWallClockSeconds(items: { part: PartType }[]): number {
+export function computePartWallClockSeconds(
+  items: { part: PartType }[],
+  options?: { useNowIfIncomplete?: boolean; now?: number },
+): number {
+  const nowMs = options?.now ?? Date.now()
   let minStart = Number.POSITIVE_INFINITY
   let maxEnd = 0
   let sawStart = false
   let sawEnd = false
+  let anyIncomplete = false
 
   for (const { part } of items) {
-    const { start, end } = resolvePartTimeBounds(part)
+    let { start, end } = resolvePartTimeBounds(part)
+    if (part.type === "tool") {
+      const st = (part as { state?: { status?: string } }).state
+      const running = st?.status === "pending" || st?.status === "running"
+      if (running) anyIncomplete = true
+      if (!end && running && options?.useNowIfIncomplete) {
+        end = nowMs
+      }
+    }
     if (typeof start === "number") {
       minStart = Math.min(minStart, start)
       sawStart = true
@@ -88,7 +101,12 @@ export function computePartWallClockSeconds(items: { part: PartType }[]): number
     }
   }
 
-  if (!sawStart || !sawEnd || maxEnd <= minStart) return 0
+  if (!sawStart) return 0
+  if (!sawEnd && anyIncomplete && options?.useNowIfIncomplete) {
+    maxEnd = nowMs
+    sawEnd = true
+  }
+  if (!sawEnd || maxEnd <= minStart) return 0
   return Math.max(1, Math.ceil((maxEnd - minStart) / 1000))
 }
 

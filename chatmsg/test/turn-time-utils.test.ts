@@ -48,6 +48,31 @@ describe("turnTimeUtils", () => {
     ])
     expect(seconds).toBe(34)
   })
+
+  test("computePartWallClockSeconds uses now for running tools when requested", () => {
+    const seconds = computePartWallClockSeconds(
+      [
+        {
+          part: {
+            type: "tool",
+            id: "t1",
+            tool: "mcp_call",
+            state: { status: "running", time: { start: 10_000 } },
+          },
+        },
+        {
+          part: {
+            type: "tool",
+            id: "t2",
+            tool: "mcp_help",
+            state: { status: "completed", time: { start: 10_000, end: 20_000 } },
+          },
+        },
+      ],
+      { useNowIfIncomplete: true, now: 50_000 },
+    )
+    expect(seconds).toBe(40)
+  })
 })
 
 describe("computeTurnTotalWallClockSeconds", () => {

@@ -65,8 +65,45 @@ export function normalizeStatus(raw: unknown): "completed" | "error" | "running"
 export function resolveDurationSecondsFromResult(result: BatchResult): number | undefined {
   const raw = result.durationMs ?? result.duration_ms
   const ms = typeof raw === "number" ? raw : typeof raw === "string" && /^\d+$/.test(raw.trim()) ? Number(raw) : NaN
-  if (!Number.isFinite(ms) || ms <= 0) return undefined
+  if (!Number.isFinite(ms) || ms < 0) return undefined
+  if (ms === 0) return 1
   return Math.max(1, Math.ceil(ms / 1000))
+}
+
+export type BuildBatchItemsOptions = {
+  /** 整批墙钟耗时（秒）；子项无 durationMs 时按项均分（兼容历史消息） */
+  fallbackTotalSeconds?: number
+}
+
+function distributeSeconds(items: BatchItem[], totalSec: number): void {
+  if (totalSec <= 0 || items.length === 0) return
+  const base = Math.floor(totalSec / items.length)
+  const remainder = totalSec % items.length
+  items.forEach((item, index) => {
+    const sec = base + (index < remainder ? 1 : 0)
+    if (sec > 0) item.durationSeconds = sec
+  })
+}
+
+function applyFallbackDurations(items: BatchItem[], fallbackTotalSeconds?: number): void {
+  if (!fallbackTotalSeconds || fallbackTotalSeconds <= 0) return
+  const finished = items.filter((it) => it.status !== "running")
+  const missing = finished.filter((it) => it.durationSeconds == null)
+  if (missing.length === 0) return
+
+  const knownSum = items.reduce((sum, it) => sum + (it.durationSeconds ?? 0), 0)
+  const remaining = Math.max(0, Math.floor(fallbackTotalSeconds) - knownSum)
+
+  // 纯历史 batch：每项都显示估算耗时（避免仅前 N 项有值、其余如 mcp_help 空白）
+  if (knownSum === 0 && missing.length === finished.length) {
+    const perItem = Math.max(1, Math.ceil(remaining / missing.length))
+    missing.forEach((item) => {
+      item.durationSeconds = perItem
+    })
+    return
+  }
+
+  distributeSeconds(missing, remaining)
 }
 
 export function toDisplayOutput(rawResult: unknown, rawError: unknown): string {
@@ -99,6 +136,7 @@ function normalizeCallInput(call: BatchCall): Record<string, any> {
 export function buildBatchItems(
   input: Record<string, any> | undefined,
   output: string | undefined,
+  options?: BuildBatchItemsOptions,
 ): BatchItem[] {
   const inputCalls = normalizeBatchCalls(input)
   const outputResults = normalizeBatchResults(output)
@@ -118,5 +156,6 @@ export function buildBatchItems(
       durationSeconds: resolveDurationSecondsFromResult(result),
     })
   }
+  applyFallbackDurations(built, options?.fallbackTotalSeconds)
   return built
 }
