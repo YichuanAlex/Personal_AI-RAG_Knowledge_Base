@@ -129,18 +129,31 @@ export function resolveTurnStartMs(
 
 export function resolveTurnEndMs(
   assistantMessages: AssistantMessage[],
-  options?: { useNowIfIncomplete?: boolean },
+  options?: { useNowIfIncomplete?: boolean; now?: number },
 ): number | undefined {
+  const nowMs = options?.now ?? Date.now()
   let maxEnd = 0
   let sawEnd = false
+
   for (const msg of assistantMessages) {
     const completed = resolveMessageCompletedMs(msg)
+    if (completed) {
+      maxEnd = Math.max(maxEnd, completed)
+      sawEnd = true
+      continue
+    }
+    if (options?.useNowIfIncomplete) {
+      maxEnd = Math.max(maxEnd, nowMs)
+      sawEnd = true
+      continue
+    }
     const created = resolveMessageEpochMs(msg)
-    const candidate = completed ?? created
-    if (!candidate) continue
-    maxEnd = Math.max(maxEnd, candidate)
-    sawEnd = true
+    if (created) {
+      maxEnd = Math.max(maxEnd, created)
+      sawEnd = true
+    }
   }
+
   if (sawEnd) return maxEnd
-  return options?.useNowIfIncomplete ? Date.now() : undefined
+  return options?.useNowIfIncomplete ? nowMs : undefined
 }

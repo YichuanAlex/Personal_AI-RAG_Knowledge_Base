@@ -143,7 +143,10 @@ export function computeTurnPhaseStats(
     compactSeconds = Math.max(1, Math.ceil(compact.lastDurationMs / 1000))
   }
 
-  const processSeconds = computePartWallClockSeconds(items.map((x) => ({ part: x.part })))
+  const processSeconds = computePartWallClockSeconds(
+    items.map((x) => ({ part: x.part })),
+    { useNowIfIncomplete: options?.useNowIfIncomplete },
+  )
 
   return {
     ttftSeconds,

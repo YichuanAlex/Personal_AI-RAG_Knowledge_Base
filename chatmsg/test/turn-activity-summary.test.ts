@@ -404,6 +404,53 @@ describe("turnActivitySummary", () => {
     expect(summary).toContain("耗时 11 秒")
   })
 
+  test("elapsed appears after activity segments such as skill calls", () => {
+    const msg = {
+      id: "m1",
+      sessionID: "s1",
+      role: "assistant",
+      time: { created: 1_000, completed: 12_000 },
+    } as AssistantMessage
+    const items = [
+      {
+        messageID: msg.id,
+        message: msg,
+        part: {
+          id: "r1",
+          type: "reasoning",
+          time: { start: 2_000, end: 5_000 },
+        } as ReasoningPart,
+      },
+      {
+        messageID: msg.id,
+        message: msg,
+        part: {
+          type: "tool",
+          id: "s1",
+          tool: "skill",
+          state: { status: "completed", input: { name: "mdt-record" } },
+        } as ToolPart,
+      },
+    ]
+    const t = (key: string, params?: Record<string, string | number>) => {
+      if (key === "ui.sessionTurn.reasoning.thoughtFor" && params?.seconds) {
+        return `已思考 ${params.seconds} 秒`
+      }
+      if (key === "ui.sessionTurn.process.elapsedFor" && params?.seconds) {
+        return `耗时 ${params.seconds} 秒`
+      }
+      if (key === "ui.sessionTurn.activityBand.calledSkills" && params?.count) {
+        return `调用技能 ${params.count} 次`
+      }
+      if (key === "ui.sessionTurn.contextGroup.separator") return "、"
+      return key
+    }
+    const summary = buildProcessCollapsedSummary(items, [msg], t, {
+      userMessageCreated: 1_000,
+    })
+    expect(summary).toBe("已思考 3 秒、调用技能 1 次、耗时 11 秒")
+  })
+
   test("computeProcessWallClockSeconds spans reasoning gaps and tool execution", () => {
     const msg = { id: "m1", sessionID: "s1", role: "assistant", time: { created: 1000 } } as AssistantMessage
     const items = [

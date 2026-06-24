@@ -274,7 +274,7 @@ export function formatTurnDurationSeconds(totalSeconds: number): string {
 export function computeTurnTotalWallClockSeconds(
   userMessageCreated: unknown,
   messages: AssistantMessage[],
-  options?: { useNowIfIncomplete?: boolean },
+  options?: { useNowIfIncomplete?: boolean; now?: number },
 ): number {
   const startMs = resolveTurnStartMs(userMessageCreated, messages)
   if (!startMs) {
@@ -284,7 +284,7 @@ export function computeTurnTotalWallClockSeconds(
   const endMs = resolveTurnEndMs(messages, options)
   if (!endMs || endMs <= startMs) {
     if (!options?.useNowIfIncomplete) return 0
-    const nowEnd = Date.now()
+    const nowEnd = options?.now ?? Date.now()
     if (nowEnd <= startMs) return 0
     return Math.max(1, Math.ceil((nowEnd - startMs) / 1000))
   }
@@ -339,7 +339,9 @@ export function buildProcessCollapsedSummary(
   const turnWallSeconds = computeTurnTotalWallClockSeconds(options?.userMessageCreated, messages, {
     useNowIfIncomplete: options?.useNowIfIncomplete,
   })
-  const partSpanSeconds = computePartWallClockSeconds(items)
+  const partSpanSeconds = computePartWallClockSeconds(items, {
+    useNowIfIncomplete: options?.useNowIfIncomplete,
+  })
   let elapsedSeconds = Math.max(turnWallSeconds, partSpanSeconds, stats.processSeconds)
 
   const phaseStats = computeTurnPhaseStats(items, messages, {
@@ -352,11 +354,6 @@ export function buildProcessCollapsedSummary(
   const phaseSegments = buildPhaseStatSegments(phaseStats, t)
   for (const seg of phaseSegments) {
     if (!segments.includes(seg)) segments.push(seg)
-  }
-
-  if (elapsedSeconds > 0) {
-    const elapsedLabel = t("ui.sessionTurn.process.elapsedFor", { seconds: elapsedSeconds })
-    if (!segments.includes(elapsedLabel)) segments.push(elapsedLabel)
   }
 
   if (stats.filesRead > 0) {
@@ -379,6 +376,11 @@ export function buildProcessCollapsedSummary(
   }
   if (stats.planSteps > 0) {
     segments.push(t("ui.sessionTurn.activityBand.plannedSteps", { count: stats.planSteps }))
+  }
+
+  if (elapsedSeconds > 0) {
+    const elapsedLabel = t("ui.sessionTurn.process.elapsedFor", { seconds: elapsedSeconds })
+    if (!segments.includes(elapsedLabel)) segments.push(elapsedLabel)
   }
 
   if (segments.length === 0) {

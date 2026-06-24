@@ -4,6 +4,7 @@ import {
   coerceEpochMs,
   computePartWallClockSeconds,
   normalizeEpochMs,
+  resolveTurnEndMs,
 } from "../src/sesturn/turnTimeUtils"
 import { computeTurnTotalWallClockSeconds } from "../src/sesturn/turnActivitySummary"
 import type { AssistantMessage } from "../src/shared/sdk/client"
@@ -100,5 +101,34 @@ describe("computeTurnTotalWallClockSeconds", () => {
     ] as AssistantMessage[]
 
     expect(computeTurnTotalWallClockSeconds(1_700_000_000, messages)).toBe(12)
+  })
+
+  test("resolveTurnEndMs uses now for incomplete assistant messages when streaming", () => {
+    const messages = [
+      {
+        id: "a1",
+        sessionID: "s1",
+        role: "assistant",
+        time: { created: 10_000 },
+      },
+    ] as AssistantMessage[]
+
+    expect(resolveTurnEndMs(messages, { useNowIfIncomplete: true, now: 25_000 })).toBe(25_000)
+    expect(resolveTurnEndMs(messages)).toBe(10_000)
+  })
+
+  test("computeTurnTotalWallClockSeconds grows while assistant message is incomplete", () => {
+    const messages = [
+      {
+        id: "a1",
+        sessionID: "s1",
+        role: "assistant",
+        time: { created: 5_000 },
+      },
+    ] as AssistantMessage[]
+
+    expect(
+      computeTurnTotalWallClockSeconds(1_000, messages, { useNowIfIncomplete: true, now: 9_000 }),
+    ).toBe(8)
   })
 })
