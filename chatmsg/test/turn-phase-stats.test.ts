@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest"
-import { computeTurnPhaseStats, buildPhaseStatSegments, resolveAwaitingFirstFrameSubtitle } from "../src/sesturn/turnPhaseStats"
+import { computeTurnPhaseStats, buildPhaseStatSegments, FOOTER_PHASE_SEGMENT_OPTIONS, resolveAwaitingFirstFrameSubtitle, resolveTtftWallClockSeconds } from "../src/sesturn/turnPhaseStats"
 import type { AssistantMessage } from "../shared/sdk/client"
 
 const t = (key: string, params?: Record<string, string | number>) => {
@@ -7,6 +7,7 @@ const t = (key: string, params?: Record<string, string | number>) => {
   if (key === "ui.sessionTurn.process.compactFor") return `压缩 ${params?.seconds} 秒`
   if (key === "ui.sessionTurn.process.toolsFor") return `工具 ${params?.seconds} 秒`
   if (key === "ui.sessionTurn.reasoning.thoughtFor") return `已思考 ${params?.seconds} 秒`
+  if (key === "ui.sessionTurn.process.textFor") return `输出 ${params?.seconds} 秒`
   return key
 }
 
@@ -120,5 +121,60 @@ describe("turnPhaseStats", () => {
       userMessageCreated: userCreated,
     })
     expect(line).toMatch(/^等待首帧 · \d+ 秒$/)
+  })
+
+  test("buildPhaseStatSegments omits text for footer options", () => {
+    const stats = {
+      ttftSeconds: 3,
+      reasoningSeconds: 10,
+      toolSeconds: 5,
+      textSeconds: 99,
+      compactSeconds: 0,
+      processSeconds: 20,
+    }
+    const segments = buildPhaseStatSegments(stats, t, FOOTER_PHASE_SEGMENT_OPTIONS)
+    expect(segments[0]).toBe("首帧 3 秒")
+    expect(segments).toContain("已思考 10 秒")
+    expect(segments).toContain("工具 5 秒")
+    expect(segments).not.toContain("输出 99 秒")
+  })
+
+  test("resolveTtftWallClockSeconds from user message to first reasoning", () => {
+    const messages = [{
+      id: "m1",
+      sessionID: "s1",
+      role: "assistant",
+      time: { created: 12_000 },
+    }] as AssistantMessage[]
+    const items = [{
+      messageID: "m1",
+      message: messages[0],
+      part: {
+        id: "r1",
+        type: "reasoning" as const,
+        time: { start: 17_000, end: 20_000 },
+      },
+    }]
+    expect(resolveTtftWallClockSeconds(items, messages, 10_000)).toBe(2)
+  })
+
+  test("computeTurnPhaseStats falls back to wall clock ttft without step-start metadata", () => {
+    const messages = [{
+      id: "m1",
+      sessionID: "s1",
+      role: "assistant",
+      time: { created: 15_000 },
+    }] as AssistantMessage[]
+    const items = [{
+      messageID: "m1",
+      message: messages[0],
+      part: {
+        id: "r1",
+        type: "reasoning" as const,
+        time: { start: 20_000, end: 25_000 },
+      },
+    }]
+    const stats = computeTurnPhaseStats(items, messages, { userMessageCreated: 10_000 })
+    expect(stats.ttftSeconds).toBe(5)
   })
 })

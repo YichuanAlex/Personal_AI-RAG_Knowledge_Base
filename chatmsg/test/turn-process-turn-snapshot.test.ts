@@ -71,7 +71,8 @@ describe("turnProcessTurnSnapshot — step-only todo turns", () => {
     })
     const snap = getTurnProcessSnapshot(userId)
     expect(snap?.processSeconds).toBeGreaterThan(0)
-    expect(snap?.summaryLine).toContain("总耗时")
+    expect(snap?.summaryLine).toBeDefined()
+    expect(snap?.summaryLine).not.toContain("总耗时")
 
     const withFallback = flatItemsWithSnapshotFallback([], userId, [assistant])
     expect(withFallback).toHaveLength(1)
@@ -124,7 +125,9 @@ describe("turnProcessTurnSnapshot — step-only todo turns", () => {
       t,
     })
     const snap = getTurnProcessSnapshot(userId)
-    expect(snap?.summaryLine).toContain("总耗时")
+    expect(snap?.summaryLine).toBeDefined()
+    expect(snap?.summaryLine).not.toContain("已思考")
+    expect(snap?.summaryLine).not.toContain("总耗时")
 
     captureTurnProcessSnapshot({
       userMessageId: userId,

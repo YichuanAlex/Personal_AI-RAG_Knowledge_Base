@@ -83,6 +83,7 @@ import {
   buildProcessCollapsedSummary,
   isProcessSummaryEmptyLine,
   resolveCollapsedProcessSummary,
+  UI_HEADER_PROCESS_SUMMARY_OPTIONS,
 } from "./turnActivitySummary"
 import { resolveAwaitingFirstFrameSubtitle } from "./turnPhaseStats"
 import type { ProcessHeaderPhase } from "./turnProcessHeader"
@@ -258,6 +259,7 @@ const summaryLine = computed(() =>
     tick: summaryTick.value,
     compactPhase: props.compactPhase,
     allPartsByMessage: props.allPartsByMessage,
+    ...UI_HEADER_PROCESS_SUMMARY_OPTIONS,
   }),
 )
 

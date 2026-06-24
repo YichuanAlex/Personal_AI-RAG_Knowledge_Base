@@ -18,6 +18,8 @@ type FlatItem = { messageID: string; message: AssistantMessage; part: PartType }
 type PhaseStatsOptions = {
   userMessageCreated?: unknown
   useNowIfIncomplete?: boolean
+  /** 尚无首包时，用用户发问→此刻作为首帧秒数（仅底部 footer） */
+  includeLiveTtftWait?: boolean
   tick?: number
   compactPhase?: SessionCompactPhase | null
   allPartsByMessage?: Record<string, PartType[] | undefined>
@@ -96,6 +98,69 @@ function resolveMinTtftSeconds(stepStarts: PartType[]): number {
   return Math.max(1, Math.ceil(minMs / 1000))
 }
 
+/** step-start 无 ttftMs 时：用户发问 → 首段 reasoning/tool/text 的墙钟等待 */
+export function resolveTtftWallClockSeconds(
+  items: FlatItem[],
+  messages: AssistantMessage[],
+  userMessageCreated?: unknown,
+): number {
+  const userStart = coerceEpochMs(userMessageCreated)
+  if (!userStart) return 0
+
+  let firstContentMs = Number.POSITIVE_INFINITY
+  for (const { part } of items) {
+    let start: number | undefined
+    if (part.type === "reasoning") {
+      start = coerceEpochMs((part as ReasoningPart).time?.start)
+    } else if (part.type === "tool") {
+      start = coerceEpochMs(
+        (part as { state?: { time?: { start?: unknown } } }).state?.time?.start,
+      )
+    } else if (part.type === "text" && (part as TextPart).text?.trim()) {
+      start = coerceEpochMs((part as TextPart).time?.start)
+    }
+    if (typeof start === "number") {
+      firstContentMs = Math.min(firstContentMs, start)
+    }
+  }
+
+  for (const msg of messages) {
+    const created = coerceEpochMs(msg.time?.created)
+    if (typeof created === "number") {
+      firstContentMs = Math.min(firstContentMs, created)
+    }
+  }
+
+  if (!Number.isFinite(firstContentMs) || firstContentMs <= userStart) return 0
+  return Math.max(1, Math.ceil((firstContentMs - userStart) / 1000))
+}
+
+function resolveTtftSeconds(
+  items: FlatItem[],
+  messages: AssistantMessage[],
+  stepStarts: PartType[],
+  options?: PhaseStatsOptions,
+): number {
+  const fromStep = resolveMinTtftSeconds(stepStarts)
+  if (fromStep > 0) return fromStep
+
+  const wallClock = resolveTtftWallClockSeconds(items, messages, options?.userMessageCreated)
+  if (wallClock > 0) return wallClock
+
+  if (
+    options?.includeLiveTtftWait
+    && options?.useNowIfIncomplete
+    && !hasStreamingProcessContent(items)
+  ) {
+    const userStart = coerceEpochMs(options.userMessageCreated)
+    if (userStart) {
+      return Math.max(1, Math.ceil((Date.now() - userStart) / 1000))
+    }
+  }
+
+  return 0
+}
+
 function resolveActiveCompactSeconds(
   compactPhase: SessionCompactPhase | null | undefined,
   options?: { useNowIfIncomplete?: boolean; tick?: number },
@@ -143,7 +208,7 @@ export function computeTurnPhaseStats(
   }
 
   const stepStarts = collectStepStartParts(messages, options?.allPartsByMessage)
-  const ttftSeconds = resolveMinTtftSeconds(stepStarts)
+  const ttftSeconds = resolveTtftSeconds(items, messages, stepStarts, options)
 
   let compactSeconds = 0
   const compact = options?.compactPhase
@@ -171,7 +236,7 @@ export function computeTurnPhaseStats(
 export function buildPhaseStatSegments(
   stats: TurnPhaseStats,
   t: (key: string, params?: Record<string, string | number>) => string,
-  options?: { includeCompact?: boolean },
+  options?: { includeCompact?: boolean; includeText?: boolean },
 ): string[] {
   const segments: string[] = []
   if (stats.ttftSeconds > 0) {
@@ -186,11 +251,14 @@ export function buildPhaseStatSegments(
   if (stats.toolSeconds > 0) {
     segments.push(t("ui.sessionTurn.process.toolsFor", { seconds: stats.toolSeconds }))
   }
-  if (stats.textSeconds > 0) {
+  if (options?.includeText !== false && stats.textSeconds > 0) {
     segments.push(t("ui.sessionTurn.process.textFor", { seconds: stats.textSeconds }))
   }
   return segments
 }
+
+/** 底部 footer 耗时分项：首帧 + 压缩 + 已思考 + 工具（不含输出） */
+export const FOOTER_PHASE_SEGMENT_OPTIONS = { includeText: false } as const
 
 /** 是否已有可见的过程内容（首包之后：思考 / 工具 / 正文） */
 export function hasStreamingProcessContent(items: FlatItem[]): boolean {

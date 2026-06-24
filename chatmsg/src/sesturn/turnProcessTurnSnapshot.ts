@@ -7,6 +7,7 @@ import {
   computeTurnTotalWallClockSeconds,
   hasTurnActivityProcess,
   isProcessSummaryEmptyLine,
+  UI_HEADER_PROCESS_SUMMARY_OPTIONS,
 } from "./turnActivitySummary"
 import { isDurableProcessPart, type TimelineFlatItem } from "./turnProcessArchive"
 import type { ViewportTimelineSegment } from "./turnViewportSegments"
@@ -68,6 +69,7 @@ export function captureTurnProcessSnapshot(input: {
 
   const summaryLine = buildProcessCollapsedSummary(flatItems, assistantMessages, t, {
     userMessageCreated,
+    ...UI_HEADER_PROCESS_SUMMARY_OPTIONS,
   })
   const existing = snapshotsByUserTurn[userMessageId]
   if (existing) {
