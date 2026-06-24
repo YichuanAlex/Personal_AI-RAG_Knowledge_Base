@@ -2,10 +2,9 @@ package com.winning.ihs.agentrt.tools.job;
 
 import com.winning.ihs.agentrt.tools.base.ToolInfo;
 
-import com.winning.ihs.agentrt.base.mapper.MapperHolder;
+import com.winning.ihs.agentrt.base.api.JobApi;
+import com.winning.ihs.agentrt.base.api.JobApiHolder;
 import com.winning.ihs.agentrt.base.model.JobTodo;
-import com.winning.ihs.agentrt.core.config.AgentRTProp;
-import com.winning.ihs.agentrt.job.definition.JobDefRepository;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
 
@@ -13,56 +12,45 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** 取消 pending/running todo；{@code deleteDef=true} 时从库中删除 {@code agentrt_job_def} 行。 */
+/** 取消 pending/running todo；{@code deleteDef=true} 时删除 JobDef — 通过 JobApi 支持 DB + Disk 双模式。 */
 public class JobCancelTool extends JobTool {
     private static final String PROMPT_EN = "Cancel a running or scheduled job instance.";
     private static final String PROMPT_ZH = "取消正在运行或已调度的任务实例。";
 
-
-    private final JobDefRepository repository;
-
-    public JobCancelTool() {
-        this(JobToolSupport.repository());
-    }
-
-    public JobCancelTool(JobDefRepository repository) {
-        this.repository = repository;
-    }
+    public JobCancelTool() {}
 
     @Deprecated
     public static String prompt() {
         return legacyPrompt(PROMPT_EN, PROMPT_ZH);
     }
 
-
     @Override
     public ToolInfo info() {
         return infoFromPrompts(null, PROMPT_EN, PROMPT_ZH);
     }
 
-
     @Tool(name = "job_cancel",
-            description = "Cancel pending/running todos for job_key. Set deleteDef=true to DELETE agentrt_job_def (not just disable).")
+            description = "Cancel pending/running todos for job_key. Set deleteDef=true to remove job definition entirely.")
     public Map<String, Object> jobCancel(
             @ToolParam(description = "Canonical job_key or task name (e.g. daily-mini-game)", required = true) String jobKey,
-            @ToolParam(description = "If true, DELETE job_def row from DB", required = false) Boolean deleteDef) {
-        if (!JobToolSupport.isEnabled() || repository == null) {
+            @ToolParam(description = "If true, DELETE job definition", required = false) Boolean deleteDef) {
+        JobApi api = JobApiHolder.INSTANCE;
+        if (!JobToolSupport.isEnabled() || api == null) {
             return JobToolSupport.disabled();
         }
         if (jobKey == null || jobKey.isBlank()) {
             return JobToolSupport.error("jobKey is required");
         }
-        String key = JobToolSupport.resolveJobKey(repository, jobKey)
-                .orElse(null);
+        String key = JobToolSupport.resolveJobKey(jobKey).orElse(null);
         if (key == null) {
             return JobToolSupport.error("Job not found: " + jobKey.trim()
                     + " (use job_list for canonical jobKey in scope " + JobToolSupport.workspaceScope() + ")");
         }
-        int killed = killTodos(key);
+        int killed = killTodos(api, key);
         boolean removeDef = Boolean.TRUE.equals(deleteDef);
         boolean defDeleted = false;
         if (removeDef) {
-            defDeleted = repository.delete(key);
+            defDeleted = api.removeDef(key);
             if (!defDeleted) {
                 return JobToolSupport.error("Failed to delete job_def: " + key);
             }
@@ -78,20 +66,24 @@ public class JobCancelTool extends JobTool {
         return out;
     }
 
-    private static int killTodos(String jobKey) {
-        if (MapperHolder.INSTANCE == null || MapperHolder.INSTANCE.jobTodoMapper == null) {
-            return 0;
-        }
+    /** 批量 kill pending + running todos — 通过 JobApi（DB 和 Disk 均可用） */
+    private static int killTodos(JobApi api, String jobKey) {
         int killed = 0;
-        List<JobTodo> pending = MapperHolder.INSTANCE.jobTodoMapper.listPendingByJobKey(jobKey);
+        // kill pending todos
+        List<JobTodo> pending = api.listTodosByJobKey(jobKey);
         for (JobTodo todo : pending) {
-            MapperHolder.INSTANCE.jobTodoMapper.updateStatus(todo.getId(), "killed");
-            killed++;
+            if ("pending".equals(todo.getStatus())) {
+                api.killTodo(todo.getId());
+                killed++;
+            }
         }
-        List<JobTodo> running = MapperHolder.INSTANCE.jobTodoMapper.listRunningByJobKey(jobKey);
+        // kill running todos
+        List<JobTodo> running = api.listRunningTodos();
         for (JobTodo todo : running) {
-            MapperHolder.INSTANCE.jobTodoMapper.updateStatus(todo.getId(), "killed");
-            killed++;
+            if (jobKey.equals(todo.getJobKey())) {
+                api.killTodo(todo.getId());
+                killed++;
+            }
         }
         return killed;
     }
