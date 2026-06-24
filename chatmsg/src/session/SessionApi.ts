@@ -9,6 +9,7 @@ import {
 } from "./AgentrtHttp"
 import { getAgentrtSessionDirectory } from "./AgentrtSessionDirectory"
 import type { GroupRoutingPayload } from "./groupRouting"
+import type { PromptGroup } from "./promptGroup"
 import { readAgentPickerDisplayMode, readSessionPickerGroupId, pickerStorageKey, isGroupPickerMode } from "../prompt/agentPickerDisplayMode"
 import type { PromptPartBody } from "../prompt/chatUploadParts"
 import type { RestAuthDefaults } from "./AgentrtHttp"
@@ -221,7 +222,7 @@ export async function postPromptAsync(
   system?: string,
   /** 若传入非空，则请求体 `parts` 使用该数组（与 `prompt_async` 一致）；否则为单段 `{ type: \"text\", text }` */
   partsOverride?: PromptPartBody[],
-  groupRouting?: GroupRoutingPayload | null,
+  group?: PromptGroup | null,
 ): Promise<void> {
   const prefix = getAgentrtHttpPrefix()
   const url = withDirectory(`${prefix}/session/${encodeURIComponent(sessionId)}/prompt_async`, directory)
@@ -235,8 +236,8 @@ export async function postPromptAsync(
   if (system) {
     body.system = system
   }
-  if (groupRouting) {
-    body.groupRouting = groupRouting
+  if (group) {
+    body.group = group
   }
   const res = await agentrtFetch(url, {
     method: "POST",
@@ -436,6 +437,16 @@ export async function enqueueGroupUserMessage(
   }
   const data = unwrapObject<{ depth?: number }>(await res.json())
   return { depth: data?.depth ?? 0 }
+}
+
+/** 从 /group/status 解析会话绑定的 groupId（兼容 GSS 覆盖 groupId 为 null 的旧响应） */
+export function resolveBoundGroupId(
+  status: Pick<GroupSessionStatus, "groupId" | "group"> | null | undefined,
+): string | undefined {
+  const top = status?.groupId?.trim()
+  if (top) return top
+  const summary = status?.group?.id?.trim()
+  return summary || undefined
 }
 
 /** GET /group/status — 扩展会商状态（含 controlMode / relayQueue） */

@@ -1,15 +1,22 @@
 package com.winning.ihs.agentrt.chat.group;
 
 import com.winning.ihs.agentrt.chat.orchest.TodoOrchestrator;
+import com.winning.ihs.agentrt.base.service.SessionService;
 import com.winning.ihs.agentrt.core.project.StorageTestSupport;
 import com.winning.ihs.agentrt.sess.content.ExecutionIntent;
+import com.winning.ihs.agentrt.sess.state.SessionStateTracker;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.mock;
 
 class GroupTodoGateTest {
 
@@ -19,6 +26,16 @@ class GroupTodoGateTest {
     Path tempDir;
 
     private AutoCloseable storageScope;
+    private SessionService originalSessionService;
+
+    @BeforeEach
+    void setUp() {
+        originalSessionService = SessionService.INSTANCE;
+        SessionService mockSession = mock(SessionService.class);
+        doNothing().when(mockSession).updateStatus(anyString(), anyInt());
+        SessionService.INSTANCE = mockSession;
+        new SessionStateTracker();
+    }
 
     @AfterEach
     void cleanup() throws Exception {
@@ -29,6 +46,7 @@ class GroupTodoGateTest {
             storageScope.close();
             storageScope = null;
         }
+        SessionService.INSTANCE = originalSessionService;
     }
 
     @Test
@@ -80,12 +98,11 @@ class GroupTodoGateTest {
             gdc.markMemberDispatched("emolin", "test prompt");
             assertThat(gdc.hasActiveMemberTurn()).isTrue();
 
-            GroupOrchContext ctx = new GroupOrchContext(sid);
-            ctx.state = GroupOrchState.RUNNING;
-            ctx.groupId = "stock-team";
-            ctx.runQueue = java.util.List.of("emolin", "ldrone");
-            ctx.runIndex = 0;
-            GroupOrchPersistence.persist(ctx);
+            GroupOrch orch = GroupOrch.forSession(sid);
+            orch.context().state = GroupOrchState.RUNNING;
+            orch.context().groupId = "stock-team";
+            orch.context().runQueue = java.util.List.of("emolin", "ldrone");
+            orch.context().runIndex = 0;
 
             GroupTodoGate.resumeAfterTodoOrchestrator(sid);
 
@@ -94,7 +111,6 @@ class GroupTodoGateTest {
         } finally {
             GroupSessionState.remove(sid);
             GroupOrchRegistry.remove(sid);
-            GroupOrchPersistence.clear(sid);
         }
     }
 

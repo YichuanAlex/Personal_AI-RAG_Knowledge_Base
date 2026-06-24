@@ -1,18 +1,19 @@
 package com.winning.ihs.agentrt.chat.service;
 
 import com.winning.ihs.agentrt.asset.agent.Agent;
-import com.winning.ihs.agentrt.asset.agent.AgentInfo;
 import com.winning.ihs.agentrt.asset.agent.AgentService;
 import com.winning.ihs.agentrt.asset.avatar.AvatarInfo;
 import com.winning.ihs.agentrt.asset.avatar.AvatarSessionBinder;
 import com.winning.ihs.agentrt.asset.bundle.RuntimeAssetsLoader;
 import com.winning.ihs.agentrt.asset.group.EffectiveAgentResolver;
 import com.winning.ihs.agentrt.asset.space.DgspaceService;
+import com.winning.ihs.agentrt.base.agtdto.PromptGroup;
 import com.winning.ihs.agentrt.base.model.MessageInfo;
 import com.winning.ihs.agentrt.base.model.MessagePart;
 import com.winning.ihs.agentrt.base.server.RequestCtx;
 import com.winning.ihs.agentrt.base.service.MessageService;
 import com.winning.ihs.agentrt.base.utils.GlobalBus;
+import com.winning.ihs.agentrt.base.store.SessionGroupData;
 import com.winning.ihs.agentrt.chat.group.GroupRouting;
 import com.winning.ihs.agentrt.chat.group.GroupSessionBinder;
 import com.winning.ihs.agentrt.chat.group.GroupSessionState;
@@ -46,11 +47,44 @@ import java.util.function.Consumer;
  * 6. enterMainLoop            — 持久化 + MainLoopRunner（持锁后清除 abort 标记）
  * </pre>
  */
-final class PromptInternalExecutor {
+public final class PromptInternalExecutor {
 
     private static final Logger log = LoggerFactory.getLogger(PromptInternalExecutor.class);
 
     private PromptInternalExecutor() {}
+
+    /**
+     * 在 prompt 管线开始前应用请求体中的 {@link PromptGroup}。
+     *
+     * <p>只处理会话级字段（{@code id}、{@code active}）；{@code group.routing} 由
+     * {@link GroupBoundPromptRouter} 通过 {@link PromptRequestContext#explicitRouting} 消费。
+     *
+     * <ul>
+     *   <li>{@code active=false} → {@link GroupSessionBinder#stopGroupConsultation}</li>
+     *   <li>{@code active=true} + {@code id} → bind + 必要时 {@link GroupSessionState#start}</li>
+     * </ul>
+     */
+    public static void applyGroupContext(String sessionId, PromptGroup group) {
+        if (sessionId == null || sessionId.isBlank() || group == null) {
+            return;
+        }
+        if (!group.isActive()) {
+            GroupSessionBinder.stopGroupConsultation(sessionId);
+            return;
+        }
+        String groupId = group.getId();
+        if (groupId == null || groupId.isBlank()) {
+            return;
+        }
+        GroupSessionState gss = GroupSessionState.forSession(sessionId);
+        if (gss.isConsultationActive() && groupId.equals(gss.getGroupId())) {
+            // 已在会商中：勿 bind（会把 session.data.group.active 写回 false）
+            SessionGroupData.writeGroup(sessionId, groupId, true);
+            return;
+        }
+        GroupSessionBinder.bind(sessionId, groupId);
+        gss.start(groupId);
+    }
 
     static ChatMessage execute(
             MainLoopRunner mainLoopRunner,
@@ -102,7 +136,7 @@ final class PromptInternalExecutor {
         RequestCtx.setWorkspaceScope(workspaceScope);
         RequestCtx.captureSessionDirectory();
         if (GroupSessionBinder.isGroupConsultationActive(ctx.sessionId)) {
-            GroupSessionState.restoreIfPresent(ctx.sessionId);
+            GroupSessionState.forSession(ctx.sessionId);
         }
         DgspaceService.bindForAgent(ctx.resolvedAgent);
         RuntimeAssetsLoader.ensureScopeMcpsConnected();

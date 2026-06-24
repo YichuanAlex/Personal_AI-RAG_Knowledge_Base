@@ -99,9 +99,10 @@ public class GroupService {
             return out;
         }
         out.put("bound", true);
-        GroupSessionState.restoreIfPresent(sessionId);
         GroupSessionState gdc = GroupSessionState.forSession(sessionId);
         out.putAll(gdc.toStatusMap());
+        // GSS 在 stop 后内存 groupId 为 null，会覆盖 session.data 中的绑定 id
+        out.put("groupId", groupId);
 
         GroupInfo g = group(groupId);
         if (g != null) out.put("group", toSummary(g));

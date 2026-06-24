@@ -50,6 +50,7 @@ import {
 } from "../prompt/agentPickerDisplayMode"
 import { setPersistedSessionTodos } from "../session/sessionTodoUiState"
 import { consumePendingGroupRouting } from "../session/groupRouting"
+import { resolvePromptGroupForSubmit } from "../session/promptGroup"
 import { buildPromptPartsForUpload, extractDocxWithMammoth, type PromptPartBody } from "../prompt/chatUploadParts"
 import { applyApiMessagesToStore } from "../session/ApiMessageAdapter"
 import { publishA2uiSurfaceStore, publishA2uiResolvedSurfaceIds } from "../shared/a2ui/a2uiSurfaceStoreBridge"
@@ -481,10 +482,11 @@ async function defaultWelcomeSubmit(text: string) {
     store.part[oid] = optimisticPartsFromPromptBodies(parts, oid, sid) as never[]
 
     const groupRouting = consumePendingGroupRouting()
+    const group = await resolvePromptGroupForSubmit(sid, dir, groupRouting)
     await postPromptAsync("", sid, dir, userText || pending[0]?.file.name || " ", {
       agent: promptAgent,
       model: { providerID: selectedModel.value.providerID, modelID: selectedModel.value.modelID },
-    }, props.systemPrompt, parts, groupRouting)
+    }, props.systemPrompt, parts, group)
 
     state.store.pendingPromptFiles = []
 
@@ -658,8 +660,8 @@ const sse = useSessionSSE({
 })
 
 deps.promptSubmitHandler.setTransport({
-  postPrompt: (sid, dir, legacyTextSummary, opts, partsOverride, groupRouting) =>
-    postPromptAsync("", sid, dir, legacyTextSummary, opts, props.systemPrompt, partsOverride, groupRouting),
+  postPrompt: (sid, dir, legacyTextSummary, opts, partsOverride, group) =>
+    postPromptAsync("", sid, dir, legacyTextSummary, opts, props.systemPrompt, partsOverride, group),
   abortApi: async (sid, dir) => {
     // 丢弃已排队未 flush 的 SSE，避免 abort 后迟到的 busy 覆盖乐观 idle
     sse.clearQueue()

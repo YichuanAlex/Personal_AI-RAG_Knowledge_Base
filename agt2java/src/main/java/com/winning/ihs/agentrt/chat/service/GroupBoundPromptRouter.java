@@ -53,7 +53,6 @@ final class GroupBoundPromptRouter {
             return null;
         }
 
-        GroupSessionState.restoreIfPresent(ctx.sessionId);
         String boundGroup = GroupSessionBinder.getBoundGroup(ctx.sessionId);
         GroupSessionState gdc = GroupSessionState.forSession(ctx.sessionId);
         GroupInfo group = GroupRegistry.get(boundGroup);

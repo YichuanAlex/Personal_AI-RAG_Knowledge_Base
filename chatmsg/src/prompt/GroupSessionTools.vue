@@ -6,6 +6,7 @@ import {
   fetchGroupDetail,
   fetchGroupSessionStatus,
   fetchGroupUserQueue,
+  resolveBoundGroupId,
   type GroupUserQueueItem,
 } from "../session/SessionApi"
 import { onGroupSessionSse } from "../session/groupSessionEvents"
@@ -65,9 +66,10 @@ async function refreshMembers() {
     return
   }
   const status = await fetchGroupSessionStatus(sessionId, directory)
-  groupBound.value = Boolean(status?.bound)
+  const boundGroupId = resolveBoundGroupId(status)
+  groupBound.value = Boolean(status?.bound && boundGroupId)
   emit("boundChange", groupBound.value)
-  if (!status?.bound) {
+  if (!status?.bound || !boundGroupId) {
     groupMembers.value = []
     queueItems.value = []
     emit("membersChange", [])
@@ -75,8 +77,8 @@ async function refreshMembers() {
     return
   }
   let coordinator: string | undefined
-  if (status.groupId) {
-    const detail = await fetchGroupDetail(status.groupId, directory)
+  if (boundGroupId) {
+    const detail = await fetchGroupDetail(boundGroupId, directory)
     groupMembers.value = detail?.members ?? []
     coordinator = detail?.coordinator ?? status.group?.coordinator
     emit(

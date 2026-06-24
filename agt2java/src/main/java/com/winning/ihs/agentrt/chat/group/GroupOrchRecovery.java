@@ -85,7 +85,6 @@ final class GroupOrchRecovery {
             ctx.activeSeatId = null;
             ctx.idleRetryCount = 0;
             GroupSpeechContext.unregister(ctx.sessionId);
-            GroupOrchPersistence.persist(ctx);
             GroupOrchPools.scheduler.submit(orch::advanceToNext);
         }
     }

@@ -18,6 +18,7 @@ import { CHAT_UPLOAD_MAX_FILES, CHAT_UPLOAD_MAX_TOTAL_BYTES } from "../prompt/ch
 import { assertAllowedUpload, buildPromptPartsForUpload, extractDocxWithMammoth } from "../prompt/chatUploadParts"
 import { consumePendingGroupRouting, detectMixedGroupRouting, resolveGroupRoutingForSubmit } from "../session/groupRouting"
 import { readGroupMemberMentionsFromComposer } from "../prompt/group-member-chip"
+import { resolvePromptGroupForSubmit } from "../session/promptGroup"
 
 const scrollGestureWindowMs = 250
 
@@ -377,7 +378,7 @@ function createSessionPageHandlers(
       }
 
       const mentionEl = state.refs.inputRef
-  const mentionSeatIds = mentionEl
+      const mentionSeatIds = mentionEl
         ? readGroupMemberMentionsFromComposer(mentionEl).map((m) => m.seatId)
         : []
       const pending = consumePendingGroupRouting()
@@ -388,11 +389,24 @@ function createSessionPageHandlers(
         return
       }
       const groupRouting = resolveGroupRoutingForSubmit(pending, mentionSeatIds)
+      const sid = state.persistedSessionId()
+      const dir = deps.params.dir
+      if (mentionSeatIds.length && !groupRouting) {
+        deps.promptSubmitHandler.lastError.value = "未能解析 @ 成员路由，请重试"
+        restorePending()
+        return
+      }
+      const group = await resolvePromptGroupForSubmit(sid, dir, groupRouting)
+      if (groupRouting && !group) {
+        deps.promptSubmitHandler.lastError.value = "当前会话未绑定群组，无法 @ 成员"
+        restorePending()
+        return
+      }
 
       await deps.promptSubmitHandler.submitParts(parts, await getPromptSubmitRuntime(), {
         onSuccessClearPending: clearPending,
         onFailureRestore: restorePending,
-        groupRouting,
+        group,
       })
     },
 

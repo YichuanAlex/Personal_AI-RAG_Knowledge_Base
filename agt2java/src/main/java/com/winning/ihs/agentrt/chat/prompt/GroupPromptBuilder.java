@@ -32,7 +32,6 @@ final class GroupPromptBuilder extends AbsSysPromptBuilder {
         GroupInfo group = GroupRegistry.get(groupId);
         if (group == null) return "";
 
-        GroupSessionState.restoreIfPresent(sessionId);
         GroupSessionState gdc = GroupSessionState.forSession(sessionId);
 
         boolean zh = zh();

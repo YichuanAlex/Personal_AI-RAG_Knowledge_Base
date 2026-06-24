@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import com.winning.ihs.agentrt.base.agtdto.PromptRequest;
+import com.winning.ihs.agentrt.base.agtdto.GroupRoutingMapper;
 import com.winning.ihs.agentrt.base.model.Result;
 
 import com.winning.ihs.agentrt.base.model.Session;
@@ -29,6 +30,7 @@ import com.winning.ihs.agentrt.chat.dispatch.PromptCommand;
 import com.winning.ihs.agentrt.chat.dispatch.PromptShell;
 import com.winning.ihs.agentrt.chat.dispatch.ShellResult;
 import com.winning.ihs.agentrt.chat.service.ChatService;
+import com.winning.ihs.agentrt.chat.service.PromptInternalExecutor;
 import com.winning.ihs.agentrt.chat.group.GroupRouting;
 import com.winning.ihs.agentrt.chat.group.GroupQueuedException;
 import com.winning.ihs.agentrt.chat.loop.ToolCallExecutor;
@@ -63,11 +65,12 @@ public class ChatController {
                                                @RequestBody PromptRequest request) {
         log.info("Prompt received for session {}: {}", sessionID, request.getContent());
         try {
+            PromptInternalExecutor.applyGroupContext(sessionID, request.getGroup());
             String agent = request.getAgent();
             String resolvedModelId = PromptRequestResolver.resolveModelId(request);
             ChatMessage response = ChatService.INSTANCE.prompt(
                     sessionID, request.getContent(), agent, resolvedModelId,
-                    null, GroupRouting.fromMap(request.getGroupRouting()));
+                    null, resolveRouting(request));
             if (response == null) {
                 return Result.error("No response generated");
             }
@@ -280,11 +283,12 @@ public class ChatController {
 
     private void doPromptStream(String sessionID, PromptRequest request, SseEmitter emitter) {
         try {
+            PromptInternalExecutor.applyGroupContext(sessionID, request.getGroup());
             String agent = request.getAgent();
             String resolvedModelId = PromptRequestResolver.resolveModelId(request);
             ChatMessage response = ChatService.INSTANCE.prompt(
                     sessionID, request.getContent(), agent, resolvedModelId,
-                    null, GroupRouting.fromMap(request.getGroupRouting()));
+                    null, resolveRouting(request));
             String content = response != null ? response.getParts().stream()
                     .filter(p -> p.getType() == MsgPartType.TEXT)
                     .map(p -> p.getText())
@@ -319,9 +323,10 @@ public class ChatController {
 
     private void doPromptAsync(String sessionID, PromptRequest request, String resolvedModelId) {
         try {
+            PromptInternalExecutor.applyGroupContext(sessionID, request.getGroup());
             ChatService.INSTANCE.prompt(
                     sessionID, request.getContent(), request.getAgent(), resolvedModelId,
-                    request.getSystem(), GroupRouting.fromMap(request.getGroupRouting()));
+                    request.getSystem(), resolveRouting(request));
         } catch (GroupQueuedException e) {
             log.info("User message queued (async) for session {} depth={}", sessionID, e.getDepth());
         } catch (Exception e) {
@@ -373,6 +378,14 @@ public class ChatController {
             return session.getDirectory().trim();
         }
         return Instance.directory();
+    }
+
+    /** 从请求体 {@code group.routing} 解析本条消息的群路由；无 routing 时返回空对象。 */
+    private static GroupRouting resolveRouting(PromptRequest request) {
+        if (request == null || request.getGroup() == null) {
+            return GroupRouting.empty();
+        }
+        return GroupRoutingMapper.toDomain(request.getGroup().getRouting());
     }
 
 }

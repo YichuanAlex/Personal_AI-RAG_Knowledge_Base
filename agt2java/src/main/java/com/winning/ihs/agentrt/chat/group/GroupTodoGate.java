@@ -43,7 +43,6 @@ public final class GroupTodoGate {
             log.info("GroupTodoGate resumed direct orch session={}", sessionId);
             return;
         }
-        GroupSessionState.restoreIfPresent(sessionId);
         GroupSessionState gdc = GroupSessionState.forSession(sessionId);
         if (gdc.getPhase() != GroupSessionState.Phase.DISCUSS) {
             return;

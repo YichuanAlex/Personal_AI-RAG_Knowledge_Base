@@ -33,13 +33,6 @@ public final class GroupOrch implements GroupOrchCallbacks {
     GroupOrch(String sessionId) {
         this.ctx = new GroupOrchContext(sessionId);
         this.idleHandler = new GroupOrchIdleHandler(ctx, this);
-        GroupOrchPersistence.restoreIfPresent(ctx);
-        if (ctx.state == GroupOrchState.RUNNING && ctx.runQueue != null && !ctx.runQueue.isEmpty()) {
-            idleHandler.subscribe();
-            log.info("GroupOrch recovered RUNNING session={} runIndex={}/{}",
-                    sessionId, ctx.runIndex, ctx.runQueue.size());
-            GroupOrchRecovery.reconcileRecoveredRun(this, idleHandler);
-        }
     }
 
     GroupOrchContext context() {
@@ -166,7 +159,6 @@ public final class GroupOrch implements GroupOrchCallbacks {
         ctx.runGeneration++;
         ctx.state = GroupOrchState.RUNNING;
 
-        GroupOrchPersistence.persist(ctx);
         idleHandler.subscribe();
 
         log.info("GroupOrch started session={} seats={} kind={}",
@@ -271,10 +263,6 @@ public final class GroupOrch implements GroupOrchCallbacks {
         ctx.state = success ? GroupOrchState.COMPLETED : GroupOrchState.FAILED;
         ctx.activeSeatId = null;
         GroupSpeechContext.unregister(ctx.sessionId);
-        GroupOrchPersistence.persist(ctx);
-        if (success) {
-            GroupOrchPersistence.clear(ctx.sessionId);
-        }
         String groupId = ctx.groupId;
         String modelId = ctx.modelId;
         GroupOrchRegistry.remove(ctx.sessionId);
@@ -286,7 +274,6 @@ public final class GroupOrch implements GroupOrchCallbacks {
         if (ctx.state != GroupOrchState.FAILED && ctx.state != GroupOrchState.COMPLETED) {
             return;
         }
-        GroupOrchPersistence.clear(ctx.sessionId);
         ctx.state = GroupOrchState.IDLE;
         ctx.groupId = null;
         ctx.runQueue = null;

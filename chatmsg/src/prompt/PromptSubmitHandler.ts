@@ -2,7 +2,7 @@
 import type { UserMessage } from "../shared/sdk"
 import type { SessionDataStore } from "../session/SessionDataContext"
 import type { PromptPartBody } from "./chatUploadParts"
-import type { GroupRoutingPayload } from "../session/groupRouting"
+import type { PromptGroup } from "../session/promptGroup"
 
 export interface PromptModelOpts {
   agent: string
@@ -17,7 +17,7 @@ export interface PromptSubmitTransport {
     legacyTextSummary: string,
     opts: PromptModelOpts,
     partsOverride?: PromptPartBody[],
-    groupRouting?: GroupRoutingPayload | null,
+    group?: PromptGroup | null,
   ) => Promise<void>
   abortApi: (sessionId: string, directory: string) => Promise<void>
 }
@@ -108,7 +108,7 @@ export class PromptSubmitHandler {
     options?: {
       onSuccessClearPending?: () => void
       onFailureRestore?: () => void
-      groupRouting?: GroupRoutingPayload | null
+      group?: PromptGroup | null
     },
   ): Promise<void> {
     const sid = d.sessionId
@@ -167,7 +167,7 @@ export class PromptSubmitHandler {
       await this.transport.postPrompt(sid, dir, summary, {
         agent: d.agent,
         model: { providerID: d.model.providerID, modelID: d.model.modelID },
-      }, parts, options?.groupRouting ?? null)
+      }, parts, options?.group ?? null)
       options?.onSuccessClearPending?.()
       const pre = (d.store.message[sid] ?? []).length
       this.clearWatchdog()

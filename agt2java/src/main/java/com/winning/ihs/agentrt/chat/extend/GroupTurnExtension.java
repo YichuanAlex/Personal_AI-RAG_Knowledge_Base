@@ -80,7 +80,6 @@ public final class GroupTurnExtension implements TurnExtension {
             return TurnExtensionResult.pass();
         }
 
-        GroupSessionState.restoreIfPresent(sessionId);
         GroupSessionState gdc = GroupSessionState.forSession(sessionId);
         if (gdc.getPhase() != GroupSessionState.Phase.DISCUSS) {
             return TurnExtensionResult.pass();

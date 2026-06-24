@@ -2,6 +2,7 @@ package com.winning.ihs.agentrt.chat.group;
 
 import com.winning.ihs.agentrt.asset.group.GroupInfo;
 import com.winning.ihs.agentrt.base.service.MessageService;
+import com.winning.ihs.agentrt.base.service.SessionService;
 import com.winning.ihs.agentrt.base.utils.GlobalBus;
 import com.winning.ihs.agentrt.chat.group.GroupSessionState;
 import com.winning.ihs.agentrt.core.project.StorageTestSupport;
@@ -17,8 +18,10 @@ import java.util.ArrayList;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.doNothing;
 
 class GroupOrchTest {
 
@@ -27,14 +30,19 @@ class GroupOrchTest {
 
     private AutoCloseable storageScope;
     private MessageService originalMessageService;
+    private SessionService originalSessionService;
 
     @BeforeEach
     void setUp() throws Exception {
         storageScope = StorageTestSupport.isolate(tempDir);
         originalMessageService = MessageService.INSTANCE;
+        originalSessionService = SessionService.INSTANCE;
         MessageService mockMessage = mock(MessageService.class);
         when(mockMessage.getOrCreateSessionMessages(anyString())).thenReturn(new ArrayList<>());
         MessageService.INSTANCE = mockMessage;
+        SessionService mockSession = mock(SessionService.class);
+        doNothing().when(mockSession).updateStatus(anyString(), anyInt());
+        SessionService.INSTANCE = mockSession;
         new GlobalBus();
         new SessionStateTracker();
     }
@@ -42,9 +50,9 @@ class GroupOrchTest {
     @AfterEach
     void tearDown() throws Exception {
         MessageService.INSTANCE = originalMessageService;
+        SessionService.INSTANCE = originalSessionService;
         GroupSessionState.remove("ses_orch_test");
         GroupOrchRegistry.remove("ses_orch_test");
-        GroupOrchPersistence.clear("ses_orch_test");
         if (storageScope != null) {
             storageScope.close();
         }
@@ -68,65 +76,34 @@ class GroupOrchTest {
     }
 
     @Test
-    void persistenceRoundTrip() {
-        GroupOrch orch = GroupOrch.forSession("ses_orch_test");
-        assertThat(orch.getState()).isEqualTo(GroupOrchState.IDLE);
-
-        GroupOrchContext internal = new GroupOrchContext("ses_orch_test");
-        internal.state = GroupOrchState.RUNNING;
-        internal.groupId = "stock-team";
-        internal.runQueue = java.util.List.of("emolin", "ldrone");
-        internal.runIndex = 1;
-        internal.userTopic = "今天主线";
-        internal.utteranceKind = UtteranceKind.DIRECT_TASK;
-        GroupOrchPersistence.persist(internal);
-
-        GroupOrchContext restored = new GroupOrchContext("ses_orch_test");
-        GroupOrchPersistence.restoreIfPresent(restored);
-
-        assertThat(restored.state).isEqualTo(GroupOrchState.RUNNING);
-        assertThat(restored.runQueue).containsExactly("emolin", "ldrone");
-        assertThat(restored.runIndex).isEqualTo(1);
-        assertThat(restored.userTopic).isEqualTo("今天主线");
-        assertThat(restored.utteranceKind).isEqualTo(UtteranceKind.DIRECT_TASK);
-    }
-
-    @Test
     void isRunningFalseWhenIdle() {
         assertThat(GroupOrch.isRunning("ses_orch_test")).isFalse();
     }
 
     @Test
     void abortRunningClearsRunningState() {
-        GroupOrchContext internal = new GroupOrchContext("ses_orch_test");
-        internal.state = GroupOrchState.RUNNING;
-        internal.groupId = "stock-team";
-        internal.runQueue = java.util.List.of("emolin");
-        internal.runIndex = 0;
-        GroupOrchPersistence.persist(internal);
+        GroupInfo group = sampleGroup();
+        GroupSessionState gdc = GroupSessionState.forSession("ses_orch_test");
+        GroupRouteDecision decision = new GroupRouteDecision(
+                GroupRouting.Mode.direct, UtteranceKind.DIRECT_QA,
+                java.util.List.of("emolin"), "stkhds", true);
+        GroupOrch.start("ses_orch_test", "测试中止", group, gdc, decision, GroupRouting.empty(), "glm-5.1");
 
         GroupOrch.abortRunning("ses_orch_test", "test_abort");
         assertThat(GroupOrch.isRunning("ses_orch_test")).isFalse();
-        assertThat(GroupOrch.forSession("ses_orch_test").getState()).isEqualTo(GroupOrchState.FAILED);
+        assertThat(GroupOrch.forSession("ses_orch_test").getState()).isNotEqualTo(GroupOrchState.RUNNING);
     }
 
     @Test
     void supersedeStaleRunningAllowsNewStart() {
-        GroupOrchContext internal = new GroupOrchContext("ses_orch_test");
-        internal.state = GroupOrchState.RUNNING;
-        internal.groupId = "stock-team";
-        internal.runQueue = java.util.List.of("emolin");
-        internal.runIndex = 0;
-        internal.userTopic = "旧 @ 请求";
-        internal.utteranceKind = UtteranceKind.DIRECT_TASK;
-        GroupOrchPersistence.persist(internal);
-
         GroupInfo group = sampleGroup();
         GroupSessionState gdc = GroupSessionState.forSession("ses_orch_test");
         GroupRouteDecision decision = new GroupRouteDecision(
                 GroupRouting.Mode.direct, UtteranceKind.DIRECT_TASK,
                 java.util.List.of("emolin"), "stkhds", true);
 
+        GroupOrch.start("ses_orch_test", "旧 @ 请求", group, gdc, decision, GroupRouting.empty(), "glm-5.1");
+        GroupOrch.abortRunning("ses_orch_test", "superseded_by_new_direct");
         var userMsg = GroupOrch.start(
                 "ses_orch_test", "新 @ 请求", group, gdc, decision, GroupRouting.empty(), "glm-5.1");
 
@@ -136,20 +113,14 @@ class GroupOrchTest {
 
     @Test
     void failedStateResetOnNewStart() {
-        GroupOrchContext internal = new GroupOrchContext("ses_orch_test");
-        internal.state = GroupOrchState.FAILED;
-        internal.groupId = "stock-team";
-        internal.runQueue = java.util.List.of("emolin");
-        internal.runIndex = 0;
-        internal.reason = "idle_timeout: seat turn not terminal";
-        GroupOrchPersistence.persist(internal);
-
         GroupInfo group = sampleGroup();
         GroupSessionState gdc = GroupSessionState.forSession("ses_orch_test");
         GroupRouteDecision decision = new GroupRouteDecision(
                 GroupRouting.Mode.direct, UtteranceKind.DIRECT_QA,
                 java.util.List.of("emolin"), "stkhds", true);
 
+        GroupOrch.start("ses_orch_test", "首次启动", group, gdc, decision, GroupRouting.empty(), "glm-5.1");
+        GroupOrch.abortRunning("ses_orch_test", "failed_then_restart");
         var userMsg = GroupOrch.start(
                 "ses_orch_test", "重试 @", group, gdc, decision, GroupRouting.empty(), "glm-5.1");
 

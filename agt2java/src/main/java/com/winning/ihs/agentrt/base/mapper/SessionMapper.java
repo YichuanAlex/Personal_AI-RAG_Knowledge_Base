@@ -84,10 +84,6 @@ public interface SessionMapper {
             "updated_at = #{updatedAt, typeHandler=" + CHAR19 + "} WHERE id = #{id}")
     void update(Session session);
 
-    /** 迁移旧 status 值到新语义 — 批量更新指定旧值到新值，返回受影响行数 */
-    @Update("UPDATE agentrt_session SET status = #{newStatus} WHERE status = #{oldStatus}")
-    int migrateStatus(@Param("oldStatus") int oldStatus, @Param("newStatus") int newStatus);
-
     @Select("SELECT * FROM agentrt_session WHERE data IS NOT NULL AND data LIKE CONCAT('%\"parentID\":\"', #{parentId}, '\"%') " +
             "ORDER BY created_at DESC")
     @Results({

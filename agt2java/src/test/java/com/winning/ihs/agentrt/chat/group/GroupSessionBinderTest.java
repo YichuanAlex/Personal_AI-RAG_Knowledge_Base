@@ -1,7 +1,6 @@
 package com.winning.ihs.agentrt.chat.group;
 
 import com.winning.ihs.agentrt.asset.group.GroupRegistry;
-import com.winning.ihs.agentrt.core.project.Storage;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeEach;
@@ -28,10 +27,6 @@ class GroupSessionBinderTest {
     void cleanup() {
         GroupSessionBinder.stopGroupConsultation(SESSION);
         GroupSessionBinder.clearCoordinatorAutoBindOptOut(SESSION);
-        try {
-            Storage.remove(new String[]{"group_discussion", SESSION});
-        } catch (Exception ignored) {
-        }
     }
 
     private void startStockTeamConsultation() {

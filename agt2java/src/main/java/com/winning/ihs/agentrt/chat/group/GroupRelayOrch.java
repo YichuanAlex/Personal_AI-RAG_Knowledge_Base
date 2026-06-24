@@ -38,7 +38,6 @@ public final class GroupRelayOrch {
 
     /** 群组主会话任意席位一轮 {@code end_turn} 后推进叫席队列（非 direct GroupOrch）。 */
     public static void advanceAfterTurn(String sessionId, String finishedAgent) {
-        GroupSessionState.restoreIfPresent(sessionId);
         GroupSessionState gdc = GroupSessionState.forSession(sessionId);
         if (!shouldOrchestrate(sessionId, gdc)) {
             return;

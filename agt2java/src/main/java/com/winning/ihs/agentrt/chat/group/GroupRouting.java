@@ -5,7 +5,11 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** 前端 {@code prompt_async.groupRouting} 显式路由（v0.6）。 */
+/**
+ * 领域层群路由 — 由 {@link com.winning.ihs.agentrt.base.agtdto.GroupRoutingMapper} 从
+ * {@link com.winning.ihs.agentrt.base.agtdto.PromptGroupRouting} 转换，或从 message/队列 metadata
+ * 经 {@link #fromMap(Object)} 解析。
+ */
 public final class GroupRouting {
 
     public enum Mode { host, direct }

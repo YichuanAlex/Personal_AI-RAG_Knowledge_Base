@@ -49,7 +49,6 @@ final class GroupOrchExecution {
         }
 
         ctx.activeSeatId = seatId;
-        GroupOrchPersistence.persist(ctx);
 
         int seatCount = ctx.runQueue != null ? ctx.runQueue.size() : 1;
         String userContent = GroupDirectSeatPrompt.resolveUserContent(ctx.userTopic, ctx.sessionId);

@@ -30,7 +30,7 @@ import {
   internalWorkspaceDirectory,
 } from "../session/workspaceDirectoryInternal"
 import { readAgentrtDefaultWorkspaceDirectory, readAgentrtDefaultsFromEnv } from "../session/AgentrtHttp"
-import { fetchGroupDetail, fetchGroupSessionStatus } from "../session/SessionApi"
+import { fetchGroupDetail, fetchGroupSessionStatus, resolveBoundGroupId } from "../session/SessionApi"
 import { CHAT_UPLOAD_ACCEPT } from "./chatUploadConstants"
 import { resolveGroupPickerAgent } from "./groupPickerAgent"
 
@@ -273,15 +273,16 @@ async function syncGroupContextFromServer() {
   }
   try {
     const status = await fetchGroupSessionStatus(sid, dir)
-    onGroupBoundChange(Boolean(status?.bound))
-    if (!status?.bound) {
+    const boundGroupId = resolveBoundGroupId(status)
+    onGroupBoundChange(Boolean(status?.bound && boundGroupId))
+    if (!status?.bound || !boundGroupId) {
       onGroupMembersChange([])
       onGroupCoordinatorChange(undefined)
       return
     }
     let coordinator = status.group?.coordinator
-    if (status.groupId) {
-      const detail = await fetchGroupDetail(status.groupId, dir)
+    if (boundGroupId) {
+      const detail = await fetchGroupDetail(boundGroupId, dir)
       coordinator = detail?.coordinator ?? coordinator
       onGroupMembersChange(
         (detail?.members ?? []).map((m) => ({

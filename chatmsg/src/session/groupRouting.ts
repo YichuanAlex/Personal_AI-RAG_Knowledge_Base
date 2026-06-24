@@ -1,14 +1,8 @@
-/** 与后端 {@code PromptRequest.groupRouting} 对齐（v0.6） */
 import { readGroupMemberMentionsFromComposer } from "../prompt/group-member-chip"
+import type { PromptGroupRouting } from "./promptGroup"
 
-export type GroupRoutingPayload = {
-  mode?: "host" | "direct"
-  seatIds?: string[]
-  utteranceKind?: string
-  slashCommand?: string
-  source?: string
-  resolvedBy?: string
-}
+/** 与后端 {@code PromptRequest.group.routing} 对齐；{@link GroupRoutingPayload} 为兼容别名。 */
+export type GroupRoutingPayload = PromptGroupRouting
 
 let pendingGroupRouting: GroupRoutingPayload | null = null
 
@@ -68,7 +62,12 @@ export function buildCloseRouting(): GroupRoutingPayload {
 }
 
 export function buildDirectChipRouting(seatId: string): GroupRoutingPayload {
-  return buildDirectMentionRouting([seatId])
+  return {
+    mode: "direct",
+    seatIds: [seatId],
+    source: "chip",
+    resolvedBy: "explicit",
+  }
 }
 
 export function buildDirectMentionRouting(seatIds: string | string[]): GroupRoutingPayload {

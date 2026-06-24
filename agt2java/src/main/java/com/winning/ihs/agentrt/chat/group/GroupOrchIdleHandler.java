@@ -161,7 +161,6 @@ final class GroupOrchIdleHandler {
             ctx.activeSeatId = null;
             ctx.lastAdvancedAssistantMessageId = turn.messageId();
             ctx.runIndex++;
-            GroupOrchPersistence.persist(ctx);
 
             if (ctx.runQueue == null || ctx.runIndex >= ctx.runQueue.size()) {
                 host.finishOrchestrator(true, "all_seats_completed");

@@ -30,6 +30,7 @@ import type { Todo } from "../shared/sdk"
 import {
   fetchGroupDetail,
   fetchGroupSessionStatus,
+  resolveBoundGroupId,
   enqueueGroupUserMessage,
 } from "../session/SessionApi"
 import type { SessionDataStore } from "../session/SessionDataContext"
@@ -93,9 +94,10 @@ async function refreshGroupMemberAgents() {
     return
   }
   const status = await fetchGroupSessionStatus(sid, dir)
+  const boundGroupId = resolveBoundGroupId(status)
   const pickerGroupId = readSessionPickerGroupId(pickerStorageKey(sid, dir))
   const groupPickerMode = readAgentPickerDisplayMode(pickerStorageKey(sid, dir)) === "group"
-  if (!status?.bound || !status.groupId) {
+  if (!status?.bound || !boundGroupId) {
     if (groupPickerMode && pickerGroupId) {
       groupMemberAgents.value = []
       groupSessionBound.value = false
@@ -112,7 +114,7 @@ async function refreshGroupMemberAgents() {
   }
   groupSessionBound.value = true
   groupDisplayName.value = status.group?.displayName
-  const detail = await fetchGroupDetail(status.groupId, dir)
+  const detail = await fetchGroupDetail(boundGroupId, dir)
   if (detail?.displayName) groupDisplayName.value = detail.displayName
   const members = groupMembersToSpeakerAgents(detail?.members ?? [])
   const coordinator = detail?.coordinator ?? status.group?.coordinator

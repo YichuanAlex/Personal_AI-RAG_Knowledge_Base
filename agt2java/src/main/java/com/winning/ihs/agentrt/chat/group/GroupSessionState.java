@@ -1,6 +1,6 @@
 package com.winning.ihs.agentrt.chat.group;
 
-import com.winning.ihs.agentrt.core.project.Storage;
+import com.winning.ihs.agentrt.base.store.SessionGroupData;
 import com.winning.ihs.agentrt.msg.user.UserMessageQueue;
 import com.winning.ihs.agentrt.sess.state.SessionStateTracker;
 import org.slf4j.Logger;
@@ -16,7 +16,8 @@ import java.util.concurrent.CopyOnWriteArrayList;
 /**
  * 群组会商会话状态 — 每主会话唯一：phase、seat_queue、awaitingUser、activeMember 等。
  *
- * <p>编排推进由 {@link GroupOrch} / {@link GroupRelayOrch} 负责；本类只做状态持久化，不是 LLM「主持器」。
+ * <p>编排推进由 {@link GroupOrch} / {@link GroupRelayOrch} 负责；本类仅维护进程内状态（不落盘），不是 LLM「主持器」。
+ * 会话级群身份见 {@link SessionGroupData}。
  */
 public final class GroupSessionState {
 
@@ -76,7 +77,7 @@ public final class GroupSessionState {
         this.lastUtteranceKind = null;
         this.relaySegmentSize = 0;
         GroupConvergence.startDiscussion(sessionId);
-        persist();
+        SessionGroupData.writeGroup(sessionId, groupId, true);
         broadcastStatus("start");
         log.info("GSS[{}] started group={}", sessionId, groupId);
     }
@@ -85,7 +86,6 @@ public final class GroupSessionState {
         this.interrupted = true;
         this.controlMode = ControlMode.HostDrive;
         this.relayQueue.clear();
-        persist();
         broadcastStatus("user_interrupt");
     }
 
@@ -93,7 +93,6 @@ public final class GroupSessionState {
         this.phase = Phase.EXECUTE;
         this.controlMode = ControlMode.HostDrive;
         this.relayQueue.clear();
-        persist();
         broadcastStatus("execute");
     }
 
@@ -102,7 +101,7 @@ public final class GroupSessionState {
         this.controlMode = ControlMode.HostDrive;
         this.relayQueue.clear();
         GroupConvergence.clear(sessionId);
-        persist();
+        SessionGroupData.writeGroup(sessionId, groupId, true);
         broadcastStatus("completed");
         INSTANCES.remove(sessionId);
     }
@@ -125,10 +124,7 @@ public final class GroupSessionState {
         this.lastUtteranceKind = null;
         this.relaySegmentSize = 0;
         GroupConvergence.clear(sessionId);
-        try {
-            Storage.remove(storageKey(sessionId));
-        } catch (Exception ignored) {
-        }
+        SessionGroupData.writeGroup(sessionId, groupId, false);
         broadcastStatus("stopped");
         INSTANCES.remove(sessionId);
         log.info("GSS[{}] consultation stopped", sessionId);
@@ -141,7 +137,6 @@ public final class GroupSessionState {
 
     public synchronized void setAwaitingUser(boolean awaitingUser) {
         this.awaitingUser = awaitingUser;
-        persist();
         broadcastStatus(awaitingUser ? "awaiting_user" : "resume_orchestration");
     }
 
@@ -184,7 +179,6 @@ public final class GroupSessionState {
             controlMode = ControlMode.HostDrive;
             relaySegmentSize = 0;
         }
-        persist();
         broadcastStatus("relay_queue_set");
         return listRelayQueue();
     }
@@ -209,7 +203,6 @@ public final class GroupSessionState {
             awaitingUser = false;
             relaySegmentSize = relayQueue.size();
         }
-        persist();
         broadcastStatus("relay_queue_append");
         return listRelayQueue();
     }
@@ -224,7 +217,6 @@ public final class GroupSessionState {
             controlMode = ControlMode.HostDrive;
             relaySegmentSize = 0;
         }
-        persist();
         broadcastStatus("relay_queue_remove");
         return listRelayQueue();
     }
@@ -233,7 +225,6 @@ public final class GroupSessionState {
         relayQueue.clear();
         controlMode = ControlMode.HostDrive;
         relaySegmentSize = 0;
-        persist();
         broadcastStatus("relay_queue_clear");
         return List.of();
     }
@@ -256,7 +247,6 @@ public final class GroupSessionState {
         if (relayQueue.isEmpty()) {
             controlMode = ControlMode.HostDrive;
             relaySegmentSize = 0;
-            persist();
             return null;
         }
         RelaySeat head = relayQueue.remove(0);
@@ -264,7 +254,6 @@ public final class GroupSessionState {
             controlMode = ControlMode.HostDrive;
             relaySegmentSize = 0;
         }
-        persist();
         return head;
     }
 
@@ -275,7 +264,6 @@ public final class GroupSessionState {
         }
         RelaySeat head = relayQueue.get(0);
         relayQueue.set(0, new RelaySeat(head.memberId(), hint.trim(), head.topic()));
-        persist();
         broadcastStatus("seat_queue_set_next_hint");
         return true;
     }
@@ -287,7 +275,6 @@ public final class GroupSessionState {
         this.activeMemberId = memberId;
         this.lastRelayPrompt = prompt;
         this.controlMode = ControlMode.RelayDrive;
-        persist();
         if (SessionStateTracker.INSTANCE != null) {
             SessionStateTracker.INSTANCE.start(sessionId);
         }
@@ -305,12 +292,10 @@ public final class GroupSessionState {
 
         if (relayQueue.isEmpty()) {
             controlMode = ControlMode.HostDrive;
-            persist();
             broadcastStatus("member_done_host_drive");
             log.info("GSS[{}] member {} done, queue empty -> HostDrive", sessionId, finishedMember);
         } else {
             controlMode = ControlMode.RelayDrive;
-            persist();
             broadcastStatus("member_done_relay_continue");
             log.info("GSS[{}] member {} done, {} remaining in relay", sessionId, finishedMember, relayQueue.size());
         }
@@ -321,7 +306,6 @@ public final class GroupSessionState {
         if (activeMemberId == null) return;
         activeMemberId = null;
         lastRelayPrompt = null;
-        persist();
         broadcastStatus("member_preempted");
         log.info("GSS[{}] active member preempted by user mention jump", sessionId);
     }
@@ -344,7 +328,6 @@ public final class GroupSessionState {
 
     public synchronized void setLastUtteranceKind(UtteranceKind kind) {
         this.lastUtteranceKind = kind;
-        persist();
     }
 
     public UtteranceKind getLastUtteranceKind() { return lastUtteranceKind; }
@@ -354,7 +337,6 @@ public final class GroupSessionState {
         this.convergenceShouldConverge = decision.shouldConverge();
         this.convergenceNeedsArbitration = decision.needsArbitration();
         this.convergenceReason = decision.reason();
-        persist();
         broadcastStatus("convergence");
     }
 
@@ -370,7 +352,6 @@ public final class GroupSessionState {
 
     public synchronized void nextRound() {
         round++;
-        persist();
         broadcastStatus("next_round");
     }
 
@@ -397,87 +378,10 @@ public final class GroupSessionState {
         return m;
     }
 
-    // ── persistence ──
-
-    private void persist() {
-        Map<String, Object> state = new LinkedHashMap<>();
-        state.put("groupId", groupId);
-        state.put("controlMode", controlMode.name());
-        state.put("phase", phase.name());
-        state.put("round", round);
-        state.put("interrupted", interrupted);
-        state.put("awaitingUser", awaitingUser);
-        List<Map<String, Object>> seats = new ArrayList<>();
-        for (RelaySeat seat : relayQueue) {
-            Map<String, Object> row = new LinkedHashMap<>();
-            row.put("memberId", seat.memberId());
-            if (seat.hint() != null) row.put("hint", seat.hint());
-            if (seat.topic() != null) row.put("topic", seat.topic());
-            seats.add(row);
-        }
-        state.put("relayQueue", seats);
-        state.put("activeMemberId", activeMemberId);
-        state.put("lastFinishedMemberId", lastFinishedMemberId);
-        state.put("convergenceShouldConverge", convergenceShouldConverge);
-        state.put("convergenceNeedsArbitration", convergenceNeedsArbitration);
-        state.put("convergenceReason", convergenceReason);
-        if (lastUtteranceKind != null) state.put("lastUtteranceKind", lastUtteranceKind.name());
-        state.put("relaySegmentSize", relaySegmentSize);
-        Storage.write(storageKey(sessionId), state);
-    }
-
-    @SuppressWarnings("unchecked")
-    public static void restoreIfPresent(String sessionId) {
-        if (sessionId == null || sessionId.isBlank()) return;
-        try {
-            Map<String, Object> state = Storage.read(storageKey(sessionId), Map.class);
-            if (state == null) return;
-            GroupSessionState gdc = forSession(sessionId);
-            synchronized (gdc) {
-                gdc.groupId = str(state.get("groupId"));
-                gdc.controlMode = parseControlMode(str(state.get("controlMode")));
-                gdc.phase = parsePhase(str(state.get("phase")));
-                gdc.round = intVal(state.get("round"), 1);
-                gdc.interrupted = Boolean.TRUE.equals(state.get("interrupted"));
-                gdc.awaitingUser = Boolean.TRUE.equals(state.get("awaitingUser"));
-                gdc.relayQueue.clear();
-                Object rq = state.get("relayQueue");
-                if (rq instanceof List<?> list) {
-                    for (Object o : list) {
-                        RelaySeat seat = parseRelaySeat(o);
-                        if (seat != null) gdc.relayQueue.add(seat);
-                    }
-                }
-                gdc.activeMemberId = str(state.get("activeMemberId"));
-                gdc.lastFinishedMemberId = str(state.get("lastFinishedMemberId"));
-                if (state.get("convergenceShouldConverge") instanceof Boolean b) {
-                    gdc.convergenceShouldConverge = b;
-                }
-                if (state.get("convergenceNeedsArbitration") instanceof Boolean b) {
-                    gdc.convergenceNeedsArbitration = b;
-                }
-                gdc.convergenceReason = str(state.get("convergenceReason"));
-                String kindStr = str(state.get("lastUtteranceKind"));
-                if (kindStr != null) {
-                    try {
-                        gdc.lastUtteranceKind = UtteranceKind.valueOf(kindStr);
-                    } catch (IllegalArgumentException ignored) {
-                    }
-                }
-                gdc.relaySegmentSize = intVal(state.get("relaySegmentSize"), gdc.relayQueue.size());
-            }
-        } catch (Exception ignored) {
-        }
-    }
-
     private void broadcastStatus(String reason) {
-        Map<String, Object> event = new LinkedHashMap<>(toStatusMap());
+        Map<String, Object> event = new java.util.LinkedHashMap<>(toStatusMap());
         event.put("reason", reason);
         GroupSseHelper.broadcast("group.phase", event);
-    }
-
-    private static String[] storageKey(String sessionId) {
-        return new String[]{"group_discussion", sessionId};
     }
 
     private static List<RelaySeat> toSeats(List<String> members, List<String> hints) {
@@ -492,47 +396,4 @@ public final class GroupSessionState {
         return seats;
     }
 
-    private static RelaySeat parseRelaySeat(Object o) {
-        if (o instanceof String s && !s.isBlank()) {
-            return new RelaySeat(s.trim());
-        }
-        if (o instanceof Map<?, ?> map) {
-            String memberId = str(map.get("memberId"));
-            if (memberId == null) memberId = str(map.get("member"));
-            if (memberId == null || memberId.isBlank()) return null;
-            return new RelaySeat(memberId, str(map.get("hint")), str(map.get("topic")));
-        }
-        return null;
-    }
-
-    private static ControlMode parseControlMode(String s) {
-        if (s == null) return ControlMode.HostDrive;
-        try {
-            return ControlMode.valueOf(s);
-        } catch (IllegalArgumentException e) {
-            return ControlMode.HostDrive;
-        }
-    }
-
-    private static Phase parsePhase(String s) {
-        if (s == null) return Phase.DISCUSS;
-        try {
-            return Phase.valueOf(s);
-        } catch (IllegalArgumentException e) {
-            return Phase.DISCUSS;
-        }
-    }
-
-    private static String str(Object o) {
-        return o == null ? null : String.valueOf(o);
-    }
-
-    private static int intVal(Object o, int def) {
-        if (o instanceof Number n) return n.intValue();
-        try {
-            return o != null ? Integer.parseInt(String.valueOf(o)) : def;
-        } catch (NumberFormatException e) {
-            return def;
-        }
-    }
 }

@@ -67,6 +67,17 @@ describe("resolveGroupRoutingForSubmit with mention", () => {
   })
 })
 
+describe("buildDirectChipRouting", () => {
+  it("uses chip source", () => {
+    expect(buildDirectChipRouting("emolin")).toMatchObject({
+      mode: "direct",
+      seatIds: ["emolin"],
+      source: "chip",
+      resolvedBy: "explicit",
+    })
+  })
+})
+
 describe("buildDirectMentionRouting", () => {
   it("accepts string or array without utteranceKind", () => {
     expect(buildDirectMentionRouting("a")).toMatchObject({
