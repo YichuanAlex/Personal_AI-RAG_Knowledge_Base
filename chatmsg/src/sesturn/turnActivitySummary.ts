@@ -1,5 +1,8 @@
 import type { AssistantMessage, Part as PartType, ReasoningPart, ToolPart } from "../shared/sdk/client"
-import type { SessionCompactPhase } from "../session/SessionDataContext"
+import {
+  computeModelWaitStats,
+  formatModelWaitFooterLine,
+} from "./turnModelWaitStats"
 import {
   resolveTurnEndMs,
   resolveTurnStartMs,
@@ -373,7 +376,7 @@ function appendActivityCountSegments(
   }
 }
 
-/** 底部 footer：耗时分项（首帧/压缩/已思考/工具，不含输出） */
+/** 底部 footer：耗时分项（模型等待/压缩/已思考/工具，不含输出） */
 export function buildProcessPhaseSummaryLine(
   items: FlatItem[],
   messages: AssistantMessage[],
@@ -381,17 +384,30 @@ export function buildProcessPhaseSummaryLine(
   options?: ProcessSummaryOptions,
 ): string {
   void options?.tick
+  const segments: string[] = []
+
+  const modelWait = computeModelWaitStats(messages, {
+    userMessageCreated: options?.userMessageCreated,
+    useNowIfIncomplete: options?.useNowIfIncomplete,
+    tick: options?.tick,
+    allPartsByMessage: options?.allPartsByMessage,
+  })
+  const modelWaitLine = formatModelWaitFooterLine(modelWait, t)
+  if (modelWaitLine) segments.push(modelWaitLine)
+
   const phaseStats = computeTurnPhaseStats(items, messages, {
     userMessageCreated: options?.userMessageCreated,
     useNowIfIncomplete: options?.useNowIfIncomplete,
-    includeLiveTtftWait: options?.useNowIfIncomplete === true,
     tick: options?.tick,
     compactPhase: options?.compactPhase,
     allPartsByMessage: options?.allPartsByMessage,
   })
-  const phaseSegments = buildPhaseStatSegments(phaseStats, t, FOOTER_PHASE_SEGMENT_OPTIONS)
-  if (phaseSegments.length === 0) return ""
-  return phaseSegments.join(t("ui.sessionTurn.contextGroup.separator"))
+  for (const seg of buildPhaseStatSegments(phaseStats, t, FOOTER_PHASE_SEGMENT_OPTIONS)) {
+    segments.push(seg)
+  }
+
+  if (segments.length === 0) return ""
+  return segments.join(t("ui.sessionTurn.contextGroup.separator"))
 }
 
 export function buildProcessCollapsedSummary(
@@ -404,6 +420,15 @@ export function buildProcessCollapsedSummary(
   const segments: string[] = []
 
   if (options?.includePhaseStats !== false) {
+    const modelWait = computeModelWaitStats(messages, {
+      userMessageCreated: options?.userMessageCreated,
+      useNowIfIncomplete: options?.useNowIfIncomplete,
+      tick: options?.tick,
+      allPartsByMessage: options?.allPartsByMessage,
+    })
+    const modelWaitLine = formatModelWaitFooterLine(modelWait, t)
+    if (modelWaitLine && !segments.includes(modelWaitLine)) segments.push(modelWaitLine)
+
     const phaseStats = computeTurnPhaseStats(items, messages, {
       userMessageCreated: options?.userMessageCreated,
       useNowIfIncomplete: options?.useNowIfIncomplete,

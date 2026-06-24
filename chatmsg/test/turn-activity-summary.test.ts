@@ -355,7 +355,7 @@ describe("turnActivitySummary", () => {
     expect(summary).toBe("已思考 3 秒、输出 5 秒、总耗时 11 秒")
   })
 
-  test("summary lists ttft before elapsed wall clock", () => {
+  test("summary lists model wait before elapsed wall clock", () => {
     const msg = {
       id: "m1",
       sessionID: "s1",
@@ -384,8 +384,8 @@ describe("turnActivitySummary", () => {
       },
     ]
     const t = (key: string, params?: Record<string, string | number>) => {
-      if (key === "ui.sessionTurn.process.ttftFor" && params?.seconds) {
-        return `首帧 ${params.seconds} 秒`
+      if (key === "ui.sessionTurn.process.modelWait") {
+        return `模型等待 ${params?.items} / 共 ${params?.totalSeconds}s`
       }
       if (key === "ui.sessionTurn.process.elapsedFor" && params?.seconds) {
         return `总耗时 ${params.seconds} 秒`
@@ -404,7 +404,7 @@ describe("turnActivitySummary", () => {
         ],
       },
     })
-    expect(summary.startsWith("首帧 2 秒")).toBe(true)
+    expect(summary.startsWith("模型等待 2s / 共 2s")).toBe(true)
     expect(summary).toContain("总耗时 11 秒")
   })
 
@@ -498,8 +498,8 @@ describe("turnActivitySummary", () => {
       },
     ]
     const t = (key: string, params?: Record<string, string | number>) => {
-      if (key === "ui.sessionTurn.process.ttftFor" && params?.seconds) {
-        return `首帧 ${params.seconds} 秒`
+      if (key === "ui.sessionTurn.process.modelWait") {
+        return `模型等待 ${params?.items} / 共 ${params?.totalSeconds}s`
       }
       if (key === "ui.sessionTurn.process.elapsedFor" && params?.seconds) {
         return `总耗时 ${params.seconds} 秒`
@@ -529,7 +529,7 @@ describe("turnActivitySummary", () => {
       },
     })
     // 分项可见累计约 15+6+3+1=25 秒，总耗时应为发问→完成的墙钟 45 秒
-    expect(summary).toContain("首帧 15 秒")
+    expect(summary).toContain("模型等待 15s / 共 15s")
     expect(summary).toContain("已思考 6 秒")
     expect(summary).toContain("工具 3 秒")
     expect(summary).toContain("输出 1 秒")

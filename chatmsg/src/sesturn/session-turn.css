@@ -611,6 +611,15 @@
     opacity: 0.88;
   }
 
+  [data-slot="session-turn-turn-duration-total"] {
+    display: inline;
+    white-space: nowrap;
+  }
+
+  [data-slot="session-turn-turn-duration-total"] [data-slot="session-turn-turn-duration-label"] + [data-slot="session-turn-turn-duration-value"] {
+    margin-left: 0.25em;
+  }
+
   [data-slot="session-turn-turn-duration-sep"] {
     opacity: 0.45;
     font-weight: 400;
@@ -934,6 +943,28 @@
     font-weight: var(--font-weight-regular);
     line-height: var(--line-height-large);
     color: var(--text-weak);
+  }
+
+  /* 首帧前「处理中」：静态灰字，转圈动画见 ThinkingShimmerView scoped 样式 */
+  [data-component="thinking-shimmer"][data-awaiting-prompt] [data-slot="thinking-awaiting-spinner"] {
+    flex-shrink: 0;
+  }
+
+  [data-component="thinking-shimmer"][data-awaiting-prompt] [data-slot="thinking-shimmer-text"] {
+    background-image: none;
+    -webkit-text-fill-color: var(--text-weak);
+    color: var(--text-weak);
+    animation: none;
+  }
+
+  [data-component="turn-process-viewport"] [data-component="thinking-shimmer"][data-awaiting-prompt] {
+    margin-top: 0;
+    padding: 8px 12px 4px;
+  }
+
+  [data-slot="turn-process-viewport-scroll"] > [data-component="thinking-shimmer"][data-awaiting-prompt] {
+    margin-top: 4px;
+    padding: 4px 12px 8px;
   }
 
   /*

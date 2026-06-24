@@ -1,6 +1,7 @@
 import type { AssistantMessage, Part as PartType, ReasoningPart, TextPart } from "../shared/sdk/client"
 import type { SessionCompactPhase } from "../session/SessionDataContext"
 import { coerceEpochMs, computePartWallClockSeconds, resolveMessageCompletedMs } from "./turnTimeUtils"
+import { isAwaitingModelResponse } from "./turnModelWaitStats"
 
 export type TurnPhaseStats = {
   /** 各 step-start 记录的最小 TTFT（秒） */
@@ -239,9 +240,6 @@ export function buildPhaseStatSegments(
   options?: { includeCompact?: boolean; includeText?: boolean },
 ): string[] {
   const segments: string[] = []
-  if (stats.ttftSeconds > 0) {
-    segments.push(t("ui.sessionTurn.process.ttftFor", { seconds: stats.ttftSeconds }))
-  }
   if (stats.compactSeconds > 0 && options?.includeCompact !== false) {
     segments.push(t("ui.sessionTurn.process.compactFor", { seconds: stats.compactSeconds }))
   }
@@ -257,7 +255,7 @@ export function buildPhaseStatSegments(
   return segments
 }
 
-/** 底部 footer 耗时分项：首帧 + 压缩 + 已思考 + 工具（不含输出） */
+/** 底部 footer 耗时分项：模型等待 + 压缩 + 已思考 + 工具（不含首帧单项、不含输出） */
 export const FOOTER_PHASE_SEGMENT_OPTIONS = { includeText: false } as const
 
 /** 是否已有可见的过程内容（首包之后：思考 / 工具 / 正文） */
@@ -279,7 +277,17 @@ type AwaitingFirstFrameOptions = {
   allPartsByMessage?: Record<string, PartType[] | undefined>
 }
 
-/** 首帧到达前：墙钟等待文案（与平铺模式一致，优先于仅含总耗时的摘要） */
+/** @deprecated 使用 isAwaitingModelResponse；保留别名供旧调用方 */
+export function isAwaitingFirstFrame(
+  items: FlatItem[],
+  messages: AssistantMessage[],
+  options?: AwaitingFirstFrameOptions & Pick<PhaseStatsOptions, "allPartsByMessage">,
+): boolean {
+  return isAwaitingModelResponse(items, messages, options)
+}
+
+export { isAwaitingModelResponse } from "./turnModelWaitStats"
+
 export function resolveAwaitingFirstFrameSubtitle(
   items: FlatItem[],
   messages: AssistantMessage[],
@@ -289,13 +297,6 @@ export function resolveAwaitingFirstFrameSubtitle(
   if (!options?.working) return undefined
   void options.tick
   if (hasStreamingProcessContent(items)) return undefined
-  const phaseStats = computeTurnPhaseStats(items, messages, {
-    userMessageCreated: options.userMessageCreated,
-    useNowIfIncomplete: true,
-    tick: options.tick,
-    allPartsByMessage: options.allPartsByMessage,
-  })
-  if (phaseStats.ttftSeconds > 0) return undefined
   const started = coerceEpochMs(options.userMessageCreated)
   if (!started) return undefined
   const seconds = Math.max(1, Math.ceil((Date.now() - started) / 1000))

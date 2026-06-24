@@ -121,26 +121,6 @@
 
     <!-- inline：时间线平铺；context/mcp 默认折叠为组摘要（可点开看明细），无 Activity Band、无过程视口 -->
     <template v-else>
-      <div
-        v-if="inlinePhaseSummaryVisible"
-        data-slot="session-turn-phase-summary"
-        :data-shimmer="inlinePhaseSummary.shimmer ? '' : undefined"
-        :title="inlinePhaseSummaryTooltip"
-      >
-        <span data-slot="session-turn-phase-summary-main">{{ t("ui.sessionTurn.process.title") }}</span>
-        <span
-          v-if="inlinePhaseSummary.line"
-          data-slot="session-turn-phase-summary-sep"
-          aria-hidden="true"
-        >·</span>
-        <span data-slot="session-turn-phase-summary-detail">{{ inlinePhaseSummary.line }}</span>
-      </div>
-      <ThinkingShimmerView
-        v-if="!inlinePhaseSummaryVisible"
-        :working="working"
-        :visible-count="visibleItems.length"
-        :heading="thinkingHeading"
-      />
       <TimelineEntryRenderer
         v-for="(entry, idx) in inlineDisplayEntries"
         :key="entry.key"
@@ -151,6 +131,18 @@
         :tool-default-open="entry.group.kind === 'part' ? toolDefaultOpenFor(entry.group.part) : undefined"
         :tool-group-busy="isInlineTimelineGroupBusy(entry.group, idx)"
         :compact-reasoning="false"
+      />
+      <ThinkingShimmerView
+        v-if="isAwaitingModelPlaceholder"
+        :working="working"
+        :visible-count="visibleItems.length"
+        awaiting-prompt
+      />
+      <ThinkingShimmerView
+        v-else-if="!turnFooterVisible"
+        :working="working"
+        :visible-count="visibleItems.length"
+        :heading="thinkingHeading"
       />
       <div
         v-if="actionDisplayEntries.length > 0"
@@ -189,11 +181,13 @@
             aria-hidden="true"
           >·</span>
         </template>
-        <span v-if="turnDurationPrefix" data-slot="session-turn-turn-duration-label">{{ turnDurationPrefix }}</span>
-        <template v-if="turnDurationValue">
-          <span data-slot="session-turn-turn-duration-sep" aria-hidden="true">·</span>
-          <span data-slot="session-turn-turn-duration-value">{{ turnDurationValue }}</span>
-        </template>
+        <span
+          v-if="turnDurationPrefix || turnDurationValue"
+          data-slot="session-turn-turn-duration-total"
+        >
+          <span v-if="turnDurationPrefix" data-slot="session-turn-turn-duration-label">{{ turnDurationPrefix }}</span>
+          <span v-if="turnDurationValue" data-slot="session-turn-turn-duration-value">{{ turnDurationValue }}</span>
+        </span>
         <span
           v-else-if="!turnDurationSettled && !turnPhaseSummaryLine"
           data-slot="session-turn-turn-duration-label"
@@ -248,10 +242,10 @@ import {
   computeTurnTotalWallClockSeconds,
   formatTurnDurationSeconds,
   isProcessSummaryEmptyLine,
-  resolveInlinePhaseSummary,
   UI_HEADER_PROCESS_SUMMARY_OPTIONS,
 } from "./turnActivitySummary"
 import { resolveMessageEpochMs, coerceEpochMs, computePartWallClockSeconds, isTurnWallClockSettled } from "./turnTimeUtils"
+import { isAwaitingModelResponse } from "./turnModelWaitStats"
 import { buildProcessFlatDisplayEntries } from "./turnActivityBand"
 import {
   isInlineTimelineGroupVisible,
@@ -1162,26 +1156,15 @@ const showTurnResponseFooter = computed(
   () => turnFooterVisible.value || showTurnActionsSlot.value,
 )
 
-/** 完整平铺：流式中逐步刷新分阶段耗时；尚无指标时用阶段占位文案 */
-const inlinePhaseSummary = computed(() => {
-  if (isViewportMode.value) return { line: undefined, shimmer: false }
+const isAwaitingModelPlaceholder = computed(() => {
   void durationTick.value
-  return resolveInlinePhaseSummary(flatItems.value, props.assistantMessages, t, {
+  return isAwaitingModelResponse(flatItems.value, props.assistantMessages, {
     working: props.working,
     userMessageCreated: resolvedUserMessageCreated.value,
     tick: durationTick.value,
-    compactPhase: sessionCompactPhase.value,
     allPartsByMessage: data.store.part,
   })
 })
-
-const inlinePhaseSummaryVisible = computed(
-  () => !isViewportMode.value && Boolean(inlinePhaseSummary.value.line),
-)
-
-const inlinePhaseSummaryTooltip = computed(() =>
-  appendProcessSummaryHint(inlinePhaseSummary.value.line, t),
-)
 
 watch(
   () => ({

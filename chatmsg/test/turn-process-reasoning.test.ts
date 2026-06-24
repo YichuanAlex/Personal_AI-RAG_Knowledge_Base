@@ -129,6 +129,11 @@ describe("turnProcessReasoning", () => {
     expect(isActiveReasoningPart(reasoning("r1", 100) as PartType, items, true)).toBe(false)
   })
 
+  test("isActiveReasoningPart false when reasoning shell has no text yet", () => {
+    const shell = { id: "r1", type: "reasoning", text: "" } as PartType
+    expect(isActiveReasoningPart(shell, [{ part: shell }], true)).toBe(false)
+  })
+
   test("isReasoningVisibleInProcessViewport false when reply text already below", () => {
     expect(
       isReasoningVisibleInProcessViewport(

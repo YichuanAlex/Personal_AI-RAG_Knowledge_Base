@@ -1,9 +1,8 @@
 import { describe, expect, test } from "vitest"
-import { computeTurnPhaseStats, buildPhaseStatSegments, FOOTER_PHASE_SEGMENT_OPTIONS, resolveAwaitingFirstFrameSubtitle, resolveTtftWallClockSeconds } from "../src/sesturn/turnPhaseStats"
+import { computeTurnPhaseStats, buildPhaseStatSegments, FOOTER_PHASE_SEGMENT_OPTIONS, resolveAwaitingFirstFrameSubtitle, resolveTtftWallClockSeconds, isAwaitingFirstFrame } from "../src/sesturn/turnPhaseStats"
 import type { AssistantMessage } from "../shared/sdk/client"
 
 const t = (key: string, params?: Record<string, string | number>) => {
-  if (key === "ui.sessionTurn.process.ttftFor") return `首帧 ${params?.seconds} 秒`
   if (key === "ui.sessionTurn.process.compactFor") return `压缩 ${params?.seconds} 秒`
   if (key === "ui.sessionTurn.process.toolsFor") return `工具 ${params?.seconds} 秒`
   if (key === "ui.sessionTurn.reasoning.thoughtFor") return `已思考 ${params?.seconds} 秒`
@@ -71,7 +70,6 @@ describe("turnPhaseStats", () => {
     expect(stats.compactSeconds).toBe(8)
 
     const segments = buildPhaseStatSegments(stats, t)
-    expect(segments).toContain("首帧 2 秒")
     expect(segments).toContain("压缩 8 秒")
     expect(segments).toContain("工具 12 秒")
   })
@@ -133,7 +131,7 @@ describe("turnPhaseStats", () => {
       processSeconds: 20,
     }
     const segments = buildPhaseStatSegments(stats, t, FOOTER_PHASE_SEGMENT_OPTIONS)
-    expect(segments[0]).toBe("首帧 3 秒")
+    expect(segments[0]).toBe("已思考 10 秒")
     expect(segments).toContain("已思考 10 秒")
     expect(segments).toContain("工具 5 秒")
     expect(segments).not.toContain("输出 99 秒")
@@ -176,5 +174,34 @@ describe("turnPhaseStats", () => {
     }]
     const stats = computeTurnPhaseStats(items, messages, { userMessageCreated: 10_000 })
     expect(stats.ttftSeconds).toBe(5)
+  })
+
+  test("isAwaitingFirstFrame before first content", () => {
+    const userCreated = Date.now() - 3_000
+    const messages = [{ id: "m1", sessionID: "s1", role: "assistant" }] as AssistantMessage[]
+    expect(isAwaitingFirstFrame([], messages, {
+      working: true,
+      userMessageCreated: userCreated,
+    })).toBe(true)
+    expect(isAwaitingFirstFrame([], messages, { working: false, userMessageCreated: userCreated })).toBe(false)
+  })
+
+  test("isAwaitingFirstFrame true between tool rounds when last step-start already has ttft", () => {
+    const userCreated = Date.now() - 3_000
+    const messages = [{ id: "m1", sessionID: "s1", role: "assistant" }] as AssistantMessage[]
+    const allPartsByMessage = {
+      m1: [
+        {
+          id: "ss1",
+          type: "step-start" as const,
+          metadata: { ttftMs: 2000 },
+        },
+      ],
+    }
+    expect(isAwaitingFirstFrame([], messages, {
+      working: true,
+      userMessageCreated: userCreated,
+      allPartsByMessage,
+    })).toBe(true)
   })
 })

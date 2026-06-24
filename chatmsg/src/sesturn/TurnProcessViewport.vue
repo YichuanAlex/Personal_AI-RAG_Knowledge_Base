@@ -64,6 +64,12 @@
               @pointerdown="handleProcessPointerDown"
             >
               <slot />
+              <ThinkingShimmerView
+                v-if="isAwaitingContent"
+                :working="true"
+                :visible-count="0"
+                awaiting-prompt
+              />
             </div>
           </div>
         </div>
@@ -78,6 +84,7 @@ import type { AssistantMessage, Part as PartType } from "../shared/sdk/client"
 import { useLanguage } from "../runtime/i18n/LanguageContext"
 import { ProgrammaticScrollMark } from "../shared/scroll/ProgrammaticScrollMark"
 import Icon from "../widget/icon/Icon.vue"
+import ThinkingShimmerView from "./ThinkingShimmerView.vue"
 import {
   appendProcessSummaryHint,
   buildProcessCollapsedSummary,
@@ -85,7 +92,7 @@ import {
   resolveCollapsedProcessSummary,
   UI_HEADER_PROCESS_SUMMARY_OPTIONS,
 } from "./turnActivitySummary"
-import { resolveAwaitingFirstFrameSubtitle } from "./turnPhaseStats"
+import { resolveAwaitingFirstFrameSubtitle, isAwaitingModelResponse } from "./turnPhaseStats"
 import type { ProcessHeaderPhase } from "./turnProcessHeader"
 import { hasDurableProcessParts } from "./turnProcessArchive"
 import { resolveProcessPanelExpanded, resolveProcessPanelCollapsed, shouldClearUserOverrideForAutoCollapse, type ProcessPanelUserOverride } from "./turnProcessViewportState"
@@ -235,7 +242,15 @@ const shouldShowViewport = computed(
 const processPanelExpanded = computed(() => !isCollapsed.value)
 provide(turnProcessPanelExpandedKey, processPanelExpanded)
 /** 流式已开始但尚无过程步骤：仅展示标题行，不渲染空白内容区 */
-const isAwaitingContent = computed(() => props.working && !props.hasContent)
+const isAwaitingContent = computed(() => {
+  void summaryTick.value
+  return isAwaitingModelResponse(props.flatItems, props.assistantMessages, {
+    working: props.working,
+    userMessageCreated: props.userMessageCreated,
+    allPartsByMessage: props.allPartsByMessage,
+    tick: summaryTick.value,
+  })
+})
 
 const sessionActive = computed(() => props.sessionWorking ?? props.working)
 
@@ -307,7 +322,8 @@ const headerDotState = computed((): HeaderDotState => {
 })
 
 const headerDisplaySubtitle = computed(() => {
-  if (awaitingFirstFrameSubtitle.value) return awaitingFirstFrameSubtitle.value
+  // 展开时耗时由 turn 底部 footer 展示，标题栏仅保留「推理过程」
+  if (!isCollapsed.value) return undefined
 
   const liveSummary =
     headerSummaryLine.value && !isProcessSummaryEmptyLine(headerSummaryLine.value, t)
@@ -315,12 +331,11 @@ const headerDisplaySubtitle = computed(() => {
       : undefined
 
   if (liveSummary) return liveSummary
-  if (props.working) return props.headerSubtitle
-  return headerSummaryLine.value || props.headerSubtitle
+  return props.headerSubtitle
 })
 
 const showHeaderSubtitleShimmer = computed(() => {
-  if (awaitingFirstFrameSubtitle.value) return true
+  if (!isCollapsed.value) return false
   const line = headerDisplaySubtitle.value
   if (
     line &&
@@ -516,7 +531,7 @@ watch(
 )
 
 watch(
-  () => [props.working, isCollapsed.value, props.headerSubtitle, props.flatItems.length] as const,
+  () => [props.working, isCollapsed.value, props.headerSubtitle, props.flatItems.length, isAwaitingContent.value] as const,
   () => nextTick(scheduleFollowProcessScroll),
 )
 
