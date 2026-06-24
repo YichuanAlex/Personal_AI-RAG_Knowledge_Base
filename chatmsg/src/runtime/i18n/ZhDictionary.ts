@@ -162,8 +162,8 @@ export class ZhDictionary {
     "ui.sessionTurn.activityBand.answeredQuestions": "已回答 {{count}} 个问题",
     "ui.sessionTurn.activityBand.plannedSteps": "规划 {{count}} 个步骤",
     "ui.sessionTurn.activityBand.runCommand": "运行命令",
-    "ui.sessionTurn.activityBand.skill": "调用技能",
-    "ui.sessionTurn.activityBand.calledSkills": "调用技能 {{count}} 次",
+    "ui.sessionTurn.activityBand.skill": "技能",
+    "ui.sessionTurn.activityBand.calledSkills": "技能 {{count}} 次",
 
     // ─── 补丁操作 ───
     "ui.patch.action.created": "创建",

@@ -444,7 +444,7 @@ describe("turnActivitySummary", () => {
         return `总耗时 ${params.seconds} 秒`
       }
       if (key === "ui.sessionTurn.activityBand.calledSkills" && params?.count) {
-        return `调用技能 ${params.count} 次`
+        return `技能 ${params.count} 次`
       }
       if (key === "ui.sessionTurn.contextGroup.separator") return "、"
       return key
@@ -452,7 +452,7 @@ describe("turnActivitySummary", () => {
     const summary = buildProcessCollapsedSummary(items, [msg], t, {
       userMessageCreated: 1_000,
     })
-    expect(summary).toBe("已思考 3 秒、调用技能 1 次、总耗时 11 秒")
+    expect(summary).toBe("已思考 3 秒、技能 1 次、总耗时 11 秒")
   })
 
   test("total elapsed is wall clock from user message, not sum of phase segments", () => {
@@ -640,16 +640,16 @@ describe("turnActivitySummary", () => {
     const t = (key: string, params?: Record<string, string | number>) => {
       if (key === "ui.sessionTurn.process.summaryEmpty") return "已执行若干步骤"
       if (key === "ui.sessionTurn.activityBand.calledSkills" && params?.count) {
-        return `调用技能 ${params.count} 次`
+        return `技能 ${params.count} 次`
       }
       return key
     }
     expect(
       resolveCollapsedProcessSummary(
-        [t("ui.sessionTurn.process.summaryEmpty"), "耗时 137 秒、调用技能 1 次", undefined],
+        [t("ui.sessionTurn.process.summaryEmpty"), "耗时 137 秒、技能 1 次", undefined],
         t,
       ),
-    ).toBe("耗时 137 秒、调用技能 1 次")
+    ).toBe("耗时 137 秒、技能 1 次")
     expect(
       resolveCollapsedProcessSummary([undefined, "耗时 90 秒", "耗时 137 秒"], t),
     ).toBe("耗时 90 秒")
