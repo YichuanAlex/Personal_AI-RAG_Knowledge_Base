@@ -1,47 +1,34 @@
 package com.winning.ihs.agentrt.base.action;
 
-import com.winning.ihs.agentrt.base.mapper.JobDefMapper;
-import com.winning.ihs.agentrt.base.mapper.JobTodoMapper;
+import com.winning.ihs.agentrt.base.api.JobApiHolder;
 import com.winning.ihs.agentrt.base.model.JobDef;
 import com.winning.ihs.agentrt.base.model.JobTodo;
-import com.winning.ihs.agentrt.job.config.JobProperties;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 
+/**
+ * Job HTTP Controller — 委托 {@link JobApi} 执行所有操作，DB 和 Disk 模式均可使用。
+ *
+ * <p>原条件 {@code store=db} 已移除，改为仅依赖 {@code agentrt.job.enabled=true}。
+ * JobApi 的两种实现（JobApiImpl / DiskJobApiImpl）通过 Spring 条件注解互斥保证只有一个生效。</p>
+ */
 @RestController
 @RequestMapping("/job")
-@ConditionalOnExpression(
-        "'${agentrt.job.enabled:false}' == 'true' && '${agentrt.store:db}' == 'db'")
+@ConditionalOnProperty(prefix = "agentrt.job", name = "enabled", havingValue = "true")
 public class JobController {
-
-    private final JobDefMapper defMapper;
-    private final JobTodoMapper todoMapper;
-    private final JobProperties properties;
-
-    public JobController(JobDefMapper defMapper, JobTodoMapper todoMapper, JobProperties properties) {
-        this.defMapper = defMapper;
-        this.todoMapper = todoMapper;
-        this.properties = properties;
-    }
 
     @GetMapping("/defs")
     public List<JobDef> listDefs(@RequestParam(required = false) String scope) {
-        long horizon = System.currentTimeMillis() + 365L * 86_400_000L;
-        List<JobDef> defs = defMapper.listDue(horizon, 500);
-        if (scope != null && !scope.isBlank()) {
-            return defs.stream().filter(d -> scope.equals(d.getScope())).toList();
-        }
-        return defs;
+        return JobApiHolder.INSTANCE.listDefs(scope);
     }
 
     @GetMapping("/todos")
     public ResponseEntity<JobTodo> getTodo(@RequestParam String id) {
-        JobTodo todo = todoMapper.getById(id);
+        JobTodo todo = JobApiHolder.INSTANCE.getTodoById(id);
         return todo != null ? ResponseEntity.ok(todo) : ResponseEntity.notFound().build();
     }
 
@@ -51,32 +38,17 @@ public class JobController {
         if (jobKey == null || jobKey.isBlank()) {
             return ResponseEntity.badRequest().build();
         }
-        JobDef def = defMapper.getByKey(jobKey);
-        if (def == null || def.getEnabled() != 1) {
+        try {
+            String todoId = JobApiHolder.INSTANCE.trigger(jobKey);
+            return ResponseEntity.status(201).body(Map.of("todoId", todoId));
+        } catch (IllegalArgumentException e) {
             return ResponseEntity.notFound().build();
         }
-        JobTodo todo = new JobTodo();
-        todo.setId("job_" + UUID.randomUUID().toString().replace("-", "").substring(0, 26));
-        todo.setJobKey(jobKey);
-        todo.setFireAt(System.currentTimeMillis());
-        todo.setStatus("pending");
-        todo.setTriggerMode("manual");
-        todo.setAttempt(1);
-        todo.setShardIndex(0);
-        todo.setShardTotal(1);
-        todo.setParamsSnapshot(def.getParamsJson());
-        todo.setCreatedAt(System.currentTimeMillis());
-        todoMapper.insert(todo);
-        return ResponseEntity.status(201).body(Map.of("todoId", todo.getId()));
     }
 
     @PostMapping("/todo/{id}/kill")
     public ResponseEntity<Void> kill(@PathVariable String id) {
-        JobTodo todo = todoMapper.getById(id);
-        if (todo == null) {
-            return ResponseEntity.notFound().build();
-        }
-        todoMapper.updateStatus(id, "killed");
-        return ResponseEntity.ok().build();
+        boolean killed = JobApiHolder.INSTANCE.killTodo(id);
+        return killed ? ResponseEntity.ok().build() : ResponseEntity.notFound().build();
     }
 }
