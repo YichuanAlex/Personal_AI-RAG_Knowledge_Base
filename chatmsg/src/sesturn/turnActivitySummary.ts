@@ -5,7 +5,7 @@ import {
   resolveTurnStartMs,
   coerceEpochMs,
 } from "./turnTimeUtils"
-import { computeTurnPhaseStats, buildPhaseStatSegments, hasStreamingProcessContent } from "./turnPhaseStats"
+import { computeTurnPhaseStats, buildPhaseStatSegments, hasStreamingProcessContent, resolveAwaitingFirstFrameSubtitle } from "./turnPhaseStats"
 import { resolveProcessHeaderState } from "./turnProcessHeader"
 
 export type TurnActivityStats = {
@@ -438,21 +438,9 @@ export function resolveInlinePhaseSummary(
     }
   }
 
-  const phaseStats = computeTurnPhaseStats(items, messages, {
-    userMessageCreated: options?.userMessageCreated,
-    useNowIfIncomplete: working,
-    tick: options?.tick,
-    compactPhase: options?.compactPhase,
-    allPartsByMessage: options?.allPartsByMessage,
-  })
-
-  if (working && phaseStats.ttftSeconds === 0 && !hasStreamingProcessContent(items)) {
-    const started = coerceEpochMs(options?.userMessageCreated)
-    const seconds = started ? Math.max(1, Math.ceil((Date.now() - started) / 1000)) : 1
-    return {
-      line: t("ui.sessionTurn.process.phase.awaitingTtft", { seconds }),
-      shimmer: false,
-    }
+  const awaitingSubtitle = resolveAwaitingFirstFrameSubtitle(items, messages, t, options)
+  if (awaitingSubtitle) {
+    return { line: awaitingSubtitle, shimmer: false }
   }
 
   const summaryLine = buildProcessCollapsedSummary(items, messages, t, {

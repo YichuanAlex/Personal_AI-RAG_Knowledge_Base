@@ -9,7 +9,7 @@ import type { Part as PartType } from "../src/shared/sdk/client"
 const t = (key: string) => {
   const map: Record<string, string> = {
     "ui.sessionTurn.process.phase.awaiting": "思考中",
-    "ui.sessionTurn.process.phase.awaitingTtft": "等待首包",
+    "ui.sessionTurn.process.phase.awaitingTtft": "等待首帧",
     "ui.sessionTurn.process.phase.compacting": "压缩上下文中",
     "ui.sessionTurn.process.phase.reasoning": "推理中",
     "ui.sessionTurn.process.phase.tooling": "正在调用工具",
@@ -89,6 +89,31 @@ describe("resolveProcessHeaderState", () => {
     expect(state.subtitle).toBe("处理中")
     expect(state.showSubtitleShimmer).toBe(false)
     expect(state.headerDotActive).toBe(true)
+  })
+
+  test("prefers live summary stats over generic phase label while streaming", () => {
+    const state = resolveProcessHeaderState({
+      working: true,
+      hasContent: true,
+      flatItems: [
+        { part: { id: "r1", type: "reasoning", text: "x", time: { start: 1, end: 6 } } as PartType },
+        { part: { id: "m1", type: "tool", tool: "mcp_call", state: { status: "completed" } } as PartType },
+      ],
+      processGroups: [
+        {
+          kind: "mcp",
+          parts: [{ part: { id: "m1", type: "tool", tool: "mcp_call", state: { status: "completed" } } as PartType }],
+        },
+      ],
+      canCollapse: false,
+      summaryLine: "首帧 2 秒、已思考 10 秒、工具 40 秒、技能 1 次、总耗时 49 秒",
+      t: (key) => {
+        if (key === "ui.sessionTurn.process.summaryEmpty") return "已执行若干步骤"
+        return t(key)
+      },
+    })
+    expect(state.subtitle).toBe("首帧 2 秒、已思考 10 秒、工具 40 秒、技能 1 次、总耗时 49 秒")
+    expect(state.showSubtitleShimmer).toBe(false)
   })
 })
 

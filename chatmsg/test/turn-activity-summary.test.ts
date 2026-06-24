@@ -658,7 +658,7 @@ describe("turnActivitySummary", () => {
   test("resolveInlinePhaseSummary shows awaiting ttft before first content", () => {
     const t = (key: string, params?: Record<string, string | number>) => {
       if (key === "ui.sessionTurn.process.phase.awaitingTtft" && params?.seconds) {
-        return `等待首包 · ${params.seconds} 秒`
+        return `等待首帧 · ${params.seconds} 秒`
       }
       if (key === "ui.sessionTurn.process.summaryEmpty") return "已执行若干步骤"
       return key
@@ -667,7 +667,7 @@ describe("turnActivitySummary", () => {
       working: true,
       userMessageCreated: Date.now() - 2_500,
     })
-    expect(result.line).toMatch(/^等待首包 · \d+ 秒$/)
+    expect(result.line).toMatch(/^等待首帧 · \d+ 秒$/)
     expect(result.shimmer).toBe(false)
   })
 
@@ -712,7 +712,7 @@ describe("turnActivitySummary", () => {
   test("resolveInlinePhaseSummary appends phase segments as parts stream in", () => {
     const t = (key: string, params?: Record<string, string | number>) => {
       if (key === "ui.sessionTurn.process.phase.awaitingTtft" && params?.seconds) {
-        return `等待首包 · ${params.seconds} 秒`
+        return `等待首帧 · ${params.seconds} 秒`
       }
       if (key === "ui.sessionTurn.process.elapsedFor" && params?.seconds) {
         return `总耗时 ${params.seconds} 秒`
@@ -750,7 +750,7 @@ describe("turnActivitySummary", () => {
       t,
       { working: true, userMessageCreated: 1_000, tick: 1 },
     )
-    expect(base.line).toMatch(/^等待首包 · \d+ 秒$/)
+    expect(base.line).toMatch(/^等待首帧 · \d+ 秒$/)
     expect(base.shimmer).toBe(false)
     expect(withReasoning.line).toContain("已思考")
     expect(withReasoning.shimmer).toBe(false)

@@ -124,7 +124,7 @@ export class ZhDictionary {
     "ui.sessionTurn.process.textFor": "输出 {{seconds}} 秒",
     "ui.sessionTurn.process.toolDuration": "{{seconds}} 秒",
     "ui.sessionTurn.process.phase.compacting": "压缩上下文中 · {{seconds}} 秒",
-    "ui.sessionTurn.process.phase.awaitingTtft": "等待首包 · {{seconds}} 秒",
+    "ui.sessionTurn.process.phase.awaitingTtft": "等待首帧 · {{seconds}} 秒",
     "ui.sessionTurn.turnDuration.elapsed": "已用时 {{duration}}",
     "ui.sessionTurn.turnDuration.total": "本轮用时 {{duration}}",
     "ui.sessionTurn.turnDuration.elapsedLabel": "已用时",

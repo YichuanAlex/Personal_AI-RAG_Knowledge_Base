@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest"
-import { computeTurnPhaseStats, buildPhaseStatSegments } from "../src/sesturn/turnPhaseStats"
+import { computeTurnPhaseStats, buildPhaseStatSegments, resolveAwaitingFirstFrameSubtitle } from "../src/sesturn/turnPhaseStats"
 import type { AssistantMessage } from "../shared/sdk/client"
 
 const t = (key: string, params?: Record<string, string | number>) => {
@@ -82,5 +82,20 @@ describe("turnPhaseStats", () => {
       useNowIfIncomplete: true,
     })
     expect(stats.compactSeconds).toBeGreaterThanOrEqual(3)
+  })
+
+  test("resolveAwaitingFirstFrameSubtitle before first content arrives", () => {
+    const userCreated = Date.now() - 8_000
+    const messages = [{ id: "m1", sessionID: "s1", role: "assistant" }] as AssistantMessage[]
+    const line = resolveAwaitingFirstFrameSubtitle([], messages, (key, params) => {
+      if (key === "ui.sessionTurn.process.phase.awaitingTtft") {
+        return `等待首帧 · ${params?.seconds} 秒`
+      }
+      return key
+    }, {
+      working: true,
+      userMessageCreated: userCreated,
+    })
+    expect(line).toMatch(/^等待首帧 · \d+ 秒$/)
   })
 })

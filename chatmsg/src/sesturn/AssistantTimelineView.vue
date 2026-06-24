@@ -861,7 +861,8 @@ function processSegmentHeaderState(
   const flat = segmentViewportFlatItems(seg)
   const summaryFromLive = buildProcessCollapsedSummary(flat, props.assistantMessages, t, {
     userMessageCreated: resolvedUserMessageCreated.value,
-    useNowIfIncomplete: processSegmentViewportWorking(seg, segIdx),
+    useNowIfIncomplete:
+      processSegmentViewportWorking(seg, segIdx) || processSegmentGlobalWorking(segIdx),
     tick: durationTick.value,
     compactPhase: sessionCompactPhase.value,
     allPartsByMessage: data.store.part,
@@ -883,6 +884,8 @@ function processSegmentHeaderState(
     snapshotSummaryLine: turnProcessSnapshot.value?.summaryLine,
     compactPhase: sessionCompactPhase.value,
     userMessageCreated: resolvedUserMessageCreated.value,
+    assistantMessages: props.assistantMessages,
+    allPartsByMessage: data.store.part,
     tick: durationTick.value,
     t,
   })
