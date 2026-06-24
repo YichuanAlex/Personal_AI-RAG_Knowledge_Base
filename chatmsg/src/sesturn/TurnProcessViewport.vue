@@ -94,6 +94,8 @@ import { turnProcessPartErrorKey } from "./turnProcessPartErrorContext"
 
 const props = defineProps<{
   working: boolean
+  /** 会话是否仍在推理/流式（仅此时刷新分阶段耗时） */
+  sessionWorking?: boolean
   /** 本 turn 是否仍在流式输出（用于禁止过程条在步骤切换时自动收起） */
   globalWorking?: boolean
   /** 下方已有 ask/A2UI 常显区：流式中也允许收起 */
@@ -234,9 +236,11 @@ provide(turnProcessPanelExpandedKey, processPanelExpanded)
 /** 流式已开始但尚无过程步骤：仅展示标题行，不渲染空白内容区 */
 const isAwaitingContent = computed(() => props.working && !props.hasContent)
 
+const sessionActive = computed(() => props.sessionWorking ?? props.working)
+
 const summaryTick = ref(0)
 watch(
-  () => props.working || props.globalWorking,
+  sessionActive,
   (active, _, onCleanup) => {
     if (!active) return
     const id = window.setInterval(() => {
@@ -250,7 +254,7 @@ watch(
 const summaryLine = computed(() =>
   buildProcessCollapsedSummary(props.flatItems, props.assistantMessages, t, {
     userMessageCreated: props.userMessageCreated,
-    useNowIfIncomplete: Boolean(props.working || props.globalWorking),
+    useNowIfIncomplete: sessionActive.value,
     tick: summaryTick.value,
     compactPhase: props.compactPhase,
     allPartsByMessage: props.allPartsByMessage,
@@ -259,7 +263,7 @@ const summaryLine = computed(() =>
 
 const awaitingFirstFrameSubtitle = computed(() => {
   void summaryTick.value
-  if (!(props.working || props.globalWorking)) return undefined
+  if (!sessionActive.value) return undefined
   return resolveAwaitingFirstFrameSubtitle(
     props.flatItems,
     props.assistantMessages,

@@ -1,6 +1,6 @@
 import type { AssistantMessage, Part as PartType, ReasoningPart, TextPart } from "../shared/sdk/client"
 import type { SessionCompactPhase } from "../session/SessionDataContext"
-import { coerceEpochMs, computePartWallClockSeconds } from "./turnTimeUtils"
+import { coerceEpochMs, computePartWallClockSeconds, resolveMessageCompletedMs } from "./turnTimeUtils"
 
 export type TurnPhaseStats = {
   /** 各 step-start 记录的最小 TTFT（秒） */
@@ -37,16 +37,19 @@ function durationSecondsFromBounds(
 
 function resolveTextDurationSeconds(
   part: TextPart,
-  options?: { useNowIfIncomplete?: boolean },
+  options?: { useNowIfIncomplete?: boolean; fallbackEndMs?: number },
 ): number {
   const start = coerceEpochMs(part.time?.start)
-  const end = coerceEpochMs(part.time?.end)
+  let end = coerceEpochMs(part.time?.end)
+  if (!end && !options?.useNowIfIncomplete && options?.fallbackEndMs) {
+    end = options.fallbackEndMs
+  }
   return durationSecondsFromBounds(start, end, options?.useNowIfIncomplete)
 }
 
 function resolveToolDurationSeconds(
   part: PartType,
-  options?: { useNowIfIncomplete?: boolean },
+  options?: { useNowIfIncomplete?: boolean; fallbackEndMs?: number },
 ): number {
   if (part.type !== "tool") return 0
   const st = (part as { state?: { time?: { start?: unknown; end?: unknown }; status?: string } }).state
@@ -55,6 +58,8 @@ function resolveToolDurationSeconds(
   const running = st?.status === "pending" || st?.status === "running"
   if (!end && running && options?.useNowIfIncomplete) {
     end = Date.now()
+  } else if (!end && !options?.useNowIfIncomplete && options?.fallbackEndMs) {
+    end = options.fallbackEndMs
   }
   return durationSecondsFromBounds(start, end, options?.useNowIfIncomplete)
 }
@@ -113,22 +118,27 @@ export function computeTurnPhaseStats(
   let toolSeconds = 0
   let textSeconds = 0
 
-  for (const { part } of items) {
+  for (const { part, message } of items) {
+    const fallbackEndMs = resolveMessageCompletedMs(message)
+    const partOptions = { ...options, fallbackEndMs }
     if (part.type === "reasoning") {
       const r = part as ReasoningPart
       const start = coerceEpochMs(r.time?.start)
-      const end = coerceEpochMs(r.time?.end)
+      let end = coerceEpochMs(r.time?.end)
       if (!end && options?.useNowIfIncomplete && start) {
         reasoningSeconds += durationSecondsFromBounds(start, Date.now(), true)
       } else {
+        if (!end && !options?.useNowIfIncomplete && fallbackEndMs) {
+          end = fallbackEndMs
+        }
         reasoningSeconds += durationSecondsFromBounds(start, end, options?.useNowIfIncomplete)
       }
     }
     if (part.type === "tool") {
-      toolSeconds += resolveToolDurationSeconds(part, options)
+      toolSeconds += resolveToolDurationSeconds(part, partOptions)
     }
     if (part.type === "text") {
-      textSeconds += resolveTextDurationSeconds(part as TextPart, options)
+      textSeconds += resolveTextDurationSeconds(part as TextPart, partOptions)
     }
   }
 

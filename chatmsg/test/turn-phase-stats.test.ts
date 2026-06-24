@@ -84,6 +84,29 @@ describe("turnPhaseStats", () => {
     expect(stats.compactSeconds).toBeGreaterThanOrEqual(3)
   })
 
+  test("freezes text duration at message completed when session idle", () => {
+    const messages = [{
+      id: "m1",
+      sessionID: "s1",
+      role: "assistant",
+      time: { created: 1_000, completed: 11_000 },
+    }] as AssistantMessage[]
+    const items = [{
+      messageID: "m1",
+      message: messages[0],
+      part: {
+        id: "t1",
+        type: "text" as const,
+        text: "hello",
+        time: { start: 5_000 },
+      },
+    }]
+    const live = computeTurnPhaseStats(items, messages, { useNowIfIncomplete: true })
+    expect(live.textSeconds).toBeGreaterThan(1000)
+    const settled = computeTurnPhaseStats(items, messages, { useNowIfIncomplete: false })
+    expect(settled.textSeconds).toBe(6)
+  })
+
   test("resolveAwaitingFirstFrameSubtitle before first content arrives", () => {
     const userCreated = Date.now() - 8_000
     const messages = [{ id: "m1", sessionID: "s1", role: "assistant" }] as AssistantMessage[]

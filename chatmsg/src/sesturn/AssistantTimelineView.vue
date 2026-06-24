@@ -15,6 +15,7 @@
         <TurnProcessViewport
           v-if="seg.kind === 'process' && showProcessSegmentViewport(seg, segIdx)"
           :working="processSegmentViewportWorking(seg, segIdx)"
+          :session-working="props.working"
           :global-working="processSegmentGlobalWorking(segIdx)"
           :interaction-deliverables-below="processSegmentHasInteractionBelow(seg, segIdx)"
           :process-settled="processSegmentSettled(seg, segIdx)"
@@ -861,8 +862,7 @@ function processSegmentHeaderState(
   const flat = segmentViewportFlatItems(seg)
   const summaryFromLive = buildProcessCollapsedSummary(flat, props.assistantMessages, t, {
     userMessageCreated: resolvedUserMessageCreated.value,
-    useNowIfIncomplete:
-      processSegmentViewportWorking(seg, segIdx) || processSegmentGlobalWorking(segIdx),
+    useNowIfIncomplete: props.working,
     tick: durationTick.value,
     compactPhase: sessionCompactPhase.value,
     allPartsByMessage: data.store.part,
@@ -1045,7 +1045,7 @@ const showTurnActionsSlot = computed(() => !!slots["turn-actions"] && turnAction
 
 const durationTick = ref(0)
 watch(
-  () => turnDurationSettled.value ? false : turnStillStreaming.value || props.working,
+  () => !turnDurationSettled.value && props.working,
   (active, _, onCleanup) => {
     if (!active) return
     const id = window.setInterval(() => {
@@ -1059,7 +1059,7 @@ watch(
 const turnTotalSeconds = computed(() => {
   void durationTick.value
   const fromTurn = computeTurnTotalWallClockSeconds(resolvedUserMessageCreated.value, props.assistantMessages, {
-    useNowIfIncomplete: !turnDurationSettled.value,
+    useNowIfIncomplete: !turnDurationSettled.value && props.working,
   })
   if (fromTurn > 0) return fromTurn
   return computePartWallClockSeconds(flatItems.value)
@@ -1090,7 +1090,7 @@ const inlinePhaseSummary = computed(() => {
   if (isViewportMode.value) return { line: undefined, shimmer: false }
   void durationTick.value
   return resolveInlinePhaseSummary(flatItems.value, props.assistantMessages, t, {
-    working: turnStillStreaming.value || props.working,
+    working: props.working,
     userMessageCreated: resolvedUserMessageCreated.value,
     tick: durationTick.value,
     compactPhase: sessionCompactPhase.value,
