@@ -39,7 +39,7 @@ import java.util.stream.Stream;
 /**
  * Disk 模式 Job 协调器 — 使用 {@link DiskJobStore} 持久化 JobDef 和 Todo。
  *
- * <p>替代纯内存队列（StandaloneJobQueue），进程重启后 pending Todo 从文件恢复继续执行。</p>
+ * <p>使用 DiskJobStore 持久化 JobDef 和 Todo，进程重启后 pending Todo 从文件恢复继续执行。</p>
  *
  * <p>启动时自动注册：
  * <ul>

@@ -86,6 +86,7 @@ async function onSessionCreated(newSessionId: string) {
                   placeholder="随便问点什么..."
                   :on-session-created="onSessionCreated"
                   :new-session-view="TasksWelcome"
+                  :user-id="'1776648119377593'"
                 />
               </div>
 

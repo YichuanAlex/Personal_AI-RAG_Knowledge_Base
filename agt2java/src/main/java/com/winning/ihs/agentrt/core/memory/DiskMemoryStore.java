@@ -371,10 +371,12 @@ public class DiskMemoryStore implements MemoryStore {
         return new String[]{"memory", userId != null ? userId : "_unknown", memoryId};
     }
 
-    /** 扫描指定用户的所有记忆 */
+    /** 扫描指定用户的所有记忆；userId 为空时搜索全部用户 */
     private List<Memory> scanByUser(String userId) {
-        if (userId == null || userId.isBlank()) return List.of();
-        List<String[]> keys = Storage.list(new String[]{"memory", userId});
+        String[] prefix = (userId != null && !userId.isBlank())
+            ? new String[]{"memory", userId}
+            : new String[]{"memory"};
+        List<String[]> keys = Storage.list(prefix);
         List<Memory> result = new ArrayList<>();
         for (String[] k : keys) {
             try {

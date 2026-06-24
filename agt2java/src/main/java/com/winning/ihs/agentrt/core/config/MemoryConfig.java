@@ -2,6 +2,7 @@ package com.winning.ihs.agentrt.core.config;
 
 public class MemoryConfig {
     private boolean enabled = false;
+    private String defaultUserId = "usr_default";
     private EmbeddingConfig embedding = new EmbeddingConfig();
     private PreloadConfig preload = new PreloadConfig();
     private PinConfig pin = new PinConfig();
@@ -10,6 +11,8 @@ public class MemoryConfig {
 
     public boolean isEnabled() { return enabled; }
     public void setEnabled(boolean enabled) { this.enabled = enabled; }
+    public String getDefaultUserId() { return defaultUserId; }
+    public void setDefaultUserId(String defaultUserId) { this.defaultUserId = defaultUserId; }
     public EmbeddingConfig getEmbedding() { return embedding; }
     public PreloadConfig getPreload() { return preload; }
     public PinConfig getPin() { return pin; }

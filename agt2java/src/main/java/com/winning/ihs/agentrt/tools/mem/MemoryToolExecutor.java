@@ -35,10 +35,13 @@ final class MemoryToolExecutor {
             }
             String userId = currentUserId();
             String scope = currentScope();
+            log.info("memory_write: userId={}, scope={}, memType={}", userId, scope, memType);
             Memory result = svc().write(userId, scope, memType, content, chapter);
             if (result == null) {
+                log.warn("memory_write: write returned null — blocked by scanner or avatar session");
                 return Map.of("code", 409, "message", "Write blocked");
             }
+            log.info("memory_write: success, memoryId={}, userId={}, workspaceScope={}", result.getId(), result.getUserId(), result.getWorkspaceScope());
             return Map.of("code", 200, "success", true, "memoryId", result.getId());
         } catch (Exception e) {
             log.error("memory_write error: {}", e.getMessage());
@@ -103,7 +106,14 @@ final class MemoryToolExecutor {
     }
 
     private static String currentUserId() {
-        return com.winning.ihs.agentrt.base.server.RequestCtx.currentUserId();
+        String userId = com.winning.ihs.agentrt.base.server.RequestCtx.currentUserId();
+        // userId 为空时使用默认值，避免 null userId 导致记忆存到 _unknown 目录且搜索不到
+        if (userId == null || userId.isBlank()) {
+            userId = com.winning.ihs.agentrt.core.config.AgentRTProp.INSTANCE.getMemory().getDefaultUserId();
+            if (userId == null || userId.isBlank()) userId = "usr_default";
+            log.info("memory tool: userId empty, using default={}", userId);
+        }
+        return userId;
     }
 
     private static String currentScope() {

@@ -77,7 +77,7 @@ const props = withDefaults(defineProps<SessionPageViewProps>(), {
 
 watch(
   () => (props.userId ?? readAgentrtUserIdFromEnv()) || null,
-  (uid) => setUserId(uid && uid.length > 0 ? uid : null),
+  (uid) => setUserId(uid ? String(uid) : null),
   { immediate: true },
 )
 
